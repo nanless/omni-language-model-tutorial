@@ -789,6 +789,8 @@ def _parse_slice_directive(raw_spec: str) -> tuple[str, str, int, str | None, bo
 def expand_ecosystem_slices(
     md_text: str,
     snapshot_path: str | Path | None = None,
+    *,
+    english: bool | None = None,
 ) -> str:
     """Expand `<!-- ECOSYSTEM_SLICE: ... -->` directives into single-source Markdown tables.
 
@@ -809,7 +811,7 @@ def expand_ecosystem_slices(
     def _replace(match: re.Match) -> str:
         if _inside_sorted_ranges(p_starts, p_ends, match.start()):
             return match.group(0)
-        kind, target, max_rows, subtable, english = _parse_slice_directive(match.group(1))
+        kind, target, max_rows, subtable, parsed_en = _parse_slice_directive(match.group(1))
         if not target:
             return match.group(0)
         rendered = _render_ecosystem_slice_table(
@@ -818,7 +820,7 @@ def expand_ecosystem_slices(
             target,
             max_rows=max_rows,
             subtable=subtable,
-            english=english,
+            english=parsed_en if english is None else bool(english),
         )
         return rendered if rendered is not None else match.group(0)
 

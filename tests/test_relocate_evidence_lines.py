@@ -634,7 +634,7 @@ class TestRelocateEvidenceLines(unittest.TestCase):
 
         rep = relocator.relocate_workspace(ROOT, ledgers=("paper", "catalog", "claim"), mode="check")
         self.assertEqual(rep.status, "ok", msg=f"Live errors: {rep.errors}")
-        self.assertEqual(rep.ledgers["paper"].total_count, 866)
+        self.assertEqual(rep.ledgers["paper"].total_count, 802)
         self.assertEqual(rep.ledgers["catalog"].total_count, 176)
         self.assertEqual(rep.ledgers["claim"].total_count, 92)
 

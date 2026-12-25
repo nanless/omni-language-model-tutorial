@@ -12,7 +12,7 @@
 
 | 符号 | 中文含义与工程角色 | 维度 / 单位 / 索引约定 |
 |---|---|---|
-| $\hat{\mathbf{a}}_i,\ \hat{\mathbf{t}}_j,\ T_{\mathrm{temp}}$ | 单位化音频/文本嵌入、对比温度 | $\in\mathbb{R}^d$（$\|\cdot\|_2=1$），$T_{\mathrm{temp}}>0$（CLAP 经典取 $0.07$） |
+| $\hat{\mathbf{a}}_i,\ \hat{\mathbf{t}}_j,\ T_{\mathrm{temp}}$ | 单位化音频/文本嵌入、对比温度 | $\in\mathbb{R}^d$（$\Vert \cdot\Vert _2=1$），$T_{\mathrm{temp}}>0$（CLAP 经典取 $0.07$） |
 | $S_{ij},\ L_{ij},\ \mathcal{L}_{\mathrm{CLAP}}$ | 余弦相似度、温度缩放对数几率、对称损失 | $S_{ij}\in[-1,1]$，$L_{ij}=S_{ij}/T_{\mathrm{temp}}$，单位 $\mathrm{nats}$ |
 | $\mathbf{x}[\ell],\ \bar{\mathbf{x}},\ f_r$ | 第 $\ell$ 帧声学特征、全局均值谱、输出帧率 | 帧索引 $\ell\in\{1,\dots,T\}$，帧率单位 $\mathrm{Hz}$ |
 | $f_0[\ell],\ \mathrm{Jitter}_{\mathrm{rel}},\ f_{\mathrm{cent}}[\ell]$ | 基频、相对基频微扰、活跃帧谱质心 | $f_0, f_{\mathrm{cent}}$ 单位 $\mathrm{Hz}$；微扰无量纲 |
@@ -58,13 +58,14 @@ $$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
-| $\hat{\mathbf{a}}_i,\ \hat{\mathbf{t}}_j$ | 输入 | 第 $i$ 段音频与第 $j$ 条文本的单位球面嵌入 | $\in\mathbb{R}^d$，$\|\hat{\mathbf{a}}_i\|_2=\|\hat{\mathbf{t}}_j\|_2=1$ |
+| $\hat{\mathbf{a}}_i,\ \hat{\mathbf{t}}_j$ | 输入 | 第 $i$ 段音频与第 $j$ 条文本的单位球面嵌入 | $\in\mathbb{R}^d$，$\Vert \hat{\mathbf{a}}_i\Vert _2=\Vert \hat{\mathbf{t}}_j\Vert _2=1$ |
 | $S_{ij},\ L_{ij}$ | 状态 | 音文夹角余弦相似度与温度缩放后的对数几率 | $S_{ij}\in[-1,1]$，$L_{ij}\in\mathbb{R}$ |
 | $T_{\mathrm{temp}}$ | 调控 | 控制 Softmax 尖锐程度的对比温度标量 | $T_{\mathrm{temp}}>0$；CLAP 经典值为 $0.07$ |
 | $P^{(a\to t)}_{ij},\ P^{(t\to a)}_{ij}$ | 状态 | 行方向（音检文）与列方向（文检音）匹配概率 | $\in(0,1)$，各自沿检索维求和为 $1$ |
 | $\mathcal{L}_{\mathrm{CLAP}}$ | 目标 | 双向对称交叉熵均值，越小表示跨模态越对齐 | 非负标量，单位 $\mathrm{nats}$；随机基准为 $\ln B$ |
 
 > **30 秒代入验算与退化极限**：设 $B=2$，$\hat{\mathbf{a}}_1=(1,0)^\top,\ \hat{\mathbf{a}}_2=(0,1)^\top$，$\hat{\mathbf{t}}_1=(0.8,0.6)^\top,\ \hat{\mathbf{t}}_2=(0.6,0.8)^\top$，则正对角 $S_{11}=S_{22}=0.8$、难负例 $S_{12}=S_{21}=0.6$（正负边距 $\Delta S=0.20$）。因矩阵对称，单行交叉熵化为 $\ln(1+e^{-\Delta S/T_{\mathrm{temp}}})$：
+>
 > - 当 $T_{\mathrm{temp}}=1.00$（过平缓）：正配对概率 $0.5498$，损失 `0.5981 nats`，难负例推力 $P_{12}/T_{\mathrm{temp}}=0.450$；
 > - 当 $T_{\mathrm{temp}}=0.35$（中等温度）：对数几率差 $4/7$，正配对概率 $0.6391$，损失 **`0.447706 nats`**，推力 `1.031`；
 > - 当 $T_{\mathrm{temp}}=0.07$（CLAP 经典）：对数几率差 $2.857$，正配对概率 `0.9457`，损失骤降至 **`0.0558 nats`**（两候选推力峰温位于 $T_{\mathrm{temp}}\approx 0.15644$）。
@@ -246,8 +247,8 @@ $$
 |---|---|---|---|
 | $\mathrm{Jitter}_{\mathrm{rel}}$ | 目标 | 相对基频微扰，度量相邻有声帧的基频抖动幅度 | 无量纲非负标量；$10\ \mathrm{ms}$ 帧移下同时反映快滑音与颤抖 |
 | $f_0[\ell],\ \bar{f}_0$ | 输入 | 第 $\ell$ 帧基频与有声帧平均基频 | 单位 $\mathrm{Hz}$（成人常见 $80\sim 350\ \mathrm{Hz}$） |
-| $\mathcal{V}_{\mathrm{pair}},\ |\mathcal{V}_{\mathrm{pair}}|$ | 结构 | 相邻两帧同时有声的帧索引集合及其元素个数 | 整数索引集，$|\mathcal{V}_{\mathrm{pair}}|\in\mathbb{Z}_{>0}$ |
-| $X[k,\ell],\ f_k,\ N_{\mathrm{fft}},\ f_s$ | 输入/结构 | 第 $k$ 频点复谱、对应频率、FFT 点数与采样率 | $f_k=k f_s/N_{\mathrm{fft}}\in[0, f_s/2]$（$\mathrm{Hz}$），$|X[k,\ell]|^2$ 为功率谱 |
+| $\mathcal{V}_{\mathrm{pair}},\ \lvert \mathcal{V}_{\mathrm{pair}}\rvert $ | 结构 | 相邻两帧同时有声的帧索引集合及其元素个数 | 整数索引集，$\lvert \mathcal{V}_{\mathrm{pair}}\rvert \in\mathbb{Z}_{>0}$ |
+| $X[k,\ell],\ f_k,\ N_{\mathrm{fft}},\ f_s$ | 输入/结构 | 第 $k$ 频点复谱、对应频率、FFT 点数与采样率 | $f_k=k f_s/N_{\mathrm{fft}}\in[0, f_s/2]$（$\mathrm{Hz}$），$\lvert X[k,\ell]\rvert ^2$ 为功率谱 |
 | $f_{\mathrm{cent}}[\ell],\ \epsilon$ | 目标/保护 | 第 $\ell$ 帧频谱能量重心与防除零极小常数 | $f_{\mathrm{cent}}\in[0,f_s/2]\ \mathrm{Hz}$，$\epsilon=10^{-12}$ |
 
 > **30 秒代入验算与真实人声试听对照**：① 两音组（$500\ \mathrm{Hz}$ 与 $1500\ \mathrm{Hz}$）功率比 `3:1` 时谱质心为 $(3\times 500+1\times 1500)/4=\mathbf{750\ \mathrm{Hz}}$，翻转为 `1:3` 时跃升至 **`1250 Hz`**（$16\ \mathrm{kHz}$ 均匀白噪声质心恰为 $f_s/4=4000\ \mathrm{Hz}$）；② 下表三段 $2.400\ \mathrm{s}$ 音轨基于真实英语人声母源制作并采用共享导出增益 `0.55`（`E07-07` 实测，附停顿占比 $r_{\mathrm{pause}}$ 与音节峰语速）：
@@ -342,6 +343,7 @@ $$
 | $A_{\mathrm{aud}}(s),\ \bar{A}_{\mathrm{aud}}$ | 目标 | 单步与全链平均分配给音频前缀的注意力份额 | $\in(0,1]$，无量纲概率质量 |
 
 > **30 秒代入验算与反事实核对（与 `E07-10` 100% 一致）**：代入统一参数 $T_a=200,\ \Delta_{\mathrm{mod}}=1.6,\ \lambda_{\mathrm{echo}}=0.004$：
+>
 > - $s=1$：文本项 $1\cdot e^{1.604}\approx 4.97$，$A_{\mathrm{aud}}(1)=200/204.97\approx\mathbf{97.57\%}$；
 > - $s=20$：文本项 $20\cdot e^{1.68}\approx 107.31$，单步 $A_{\mathrm{aud}}(20)=\mathbf{65.08\%}$，全链均值 $\bar{A}_{\mathrm{aud}}(20)=\mathbf{79.64\%}$；
 > - $s=60$：文本项 $60\cdot e^{1.84}\approx 377.8$，单步 $A_{\mathrm{aud}}(60)=\mathbf{34.61\%}$，全链均值 $\bar{A}_{\mathrm{aud}}(60)=\mathbf{57.91\%}$；
@@ -523,7 +525,7 @@ $$
 | $\mathbf{x},\ \hat{\mathbf{x}},\ d_{\mathrm{model}}$ | 输入/结构 | 原始隐藏激活、SAE 重构向量与主干隐藏维度 | $\mathbf{x},\hat{\mathbf{x}}\in\mathbb{R}^{d_{\mathrm{model}}}$，差值 $\mathbf{x}-\hat{\mathbf{x}}$ 为未重构残差 |
 | $\mathbf{z},\ d_{\mathrm{sae}}$ | 目标/结构 | 稀疏非负单义潜变量与过完备字典维度 | $\mathbf{z}\in\mathbb{R}_{\ge 0}^{d_{\mathrm{sae}}}$，常取 $d_{\mathrm{sae}}=4\times\sim 16\times d_{\mathrm{model}}$ |
 | $\mathbf{W}_{\mathrm{enc}},\ \mathbf{b}_{\mathrm{enc}}$ | 参数 | 编码投影矩阵与编码偏置向量 | $\mathbf{W}_{\mathrm{enc}}\in\mathbb{R}^{d_{\mathrm{sae}}\times d_{\mathrm{model}}}$，$\mathbf{b}_{\mathrm{enc}}\in\mathbb{R}^{d_{\mathrm{sae}}}$ |
-| $\mathbf{W}_{\mathrm{dec}},\ \mathbf{b}_{\mathrm{dec}}$ | 参数 | 解码字典矩阵与中心化解码偏置 | $\mathbf{W}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}\times d_{\mathrm{sae}}}$，$\mathbf{b}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}}$；每列 $\|\mathbf{W}_{\mathrm{dec},:,j}\|_2=1$ 防缩尺作弊 |
+| $\mathbf{W}_{\mathrm{dec}},\ \mathbf{b}_{\mathrm{dec}}$ | 参数 | 解码字典矩阵与中心化解码偏置 | $\mathbf{W}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}\times d_{\mathrm{sae}}}$，$\mathbf{b}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}}$；每列 $\Vert \mathbf{W}_{\mathrm{dec},:,j}\Vert _2=1$ 防缩尺作弊 |
 | $\mathcal{L}_{\mathrm{SAE}}(\mathbf{x}),\ \lambda_1$ | 目标/调控 | 重构误差与 $L_1$ 稀疏惩罚之和及惩罚系数 | 非负标量，$\lambda_1>0$ |
 
 推理期执行 **AudioSAE 残差保留干预**（记抑制强度 $\gamma\triangleq 1-\alpha$），将幻觉潜元 $z_{j^*}$ 缩放为 $\alpha z_{j^*}$ 并保住未重构残差；而在多模态安全拒答干预中，**`SARSteer`**（`2510.17633`）先把纯文本拒答向量 $\mathbf{v}_{\mathrm{ref}}$ 沿良性安全子空间正交基 $\mathbf{Q}_{\mathrm{safe}}$ 消融投影，消除过拒答偏移：
@@ -540,7 +542,7 @@ $$
 | $\tilde{\mathbf{x}},\ j^*,\ z_{j^*}$ | 目标/索引 | SAE 残差保留干预后激活、目标幻觉潜元下标与激活值 | $\tilde{\mathbf{x}}\in\mathbb{R}^{d_{\mathrm{model}}}$，$j^*\in\{1,\dots,d_{\mathrm{sae}}\}$，$z_{j^*}\ge 0$ |
 | $\alpha,\ \gamma=1-\alpha$ | 调控 | 目标潜元保留系数与等效抑制强度 | $\gamma=0$ 无干预（$\alpha=1$）、$\gamma=1$ 硬置零（$\alpha=0$）；工程甜点 $\gamma\in[1.15,1.25]$ |
 | $\mathbf{I},\ \mathbf{Q}_{\mathrm{safe}}$ | 结构 | $d_{\mathrm{model}}\times d_{\mathrm{model}}$ 单位矩阵与良性安全子空间正交基 | $\mathbf{Q}_{\mathrm{safe}}\in\mathbb{R}^{d_{\mathrm{model}}\times r}$（$r$ 为子空间维数，$\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{Q}_{\mathrm{safe}}=\mathbf{I}_r$） |
-| $\mathbf{v}_{\mathrm{ref}},\ \mathbf{v}_{\perp}$ | 输入/目标 | 原始文本拒答方向与正交消融后的纯拒答单位方向 | $\in\mathbb{R}^{d_{\mathrm{model}}}$，$\|\mathbf{v}_{\perp}\|_2=1$ 且 $\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}_{\perp}=\mathbf{0}$ |
+| $\mathbf{v}_{\mathrm{ref}},\ \mathbf{v}_{\perp}$ | 输入/目标 | 原始文本拒答方向与正交消融后的纯拒答单位方向 | $\in\mathbb{R}^{d_{\mathrm{model}}}$，$\Vert \mathbf{v}_{\perp}\Vert _2=1$ 且 $\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}_{\perp}=\mathbf{0}$ |
 | $\mathbf{h},\ \mathbf{h}',\ \eta$ | 输入/目标/调控 | 安全干预前后的同层残差隐藏态（与 $\mathbf{x}$ 同属 $\mathbb{R}^{d_{\mathrm{model}}}$）及转向步长 | $\mathbf{h},\mathbf{h}'\in\mathbb{R}^{d_{\mathrm{model}}}$，$\eta\ge 0$ |
 
 > **30 秒代入验算（2 维 $L_1$ 收缩补偿与 `E07-16`）**：设 $\mathbf{x}=(1.0,2.0)^\top$ 混有正交幻觉方向 $(1,0)^\top$ 与人声方向 $(0,1)^\top$；因 $L_1$ 软阈值收缩 `0.2`，SAE 编出 $z_{j^*}=0.8,\ z_1=1.8$。硬置零（$\gamma=1.0$）得 $(0.2,2.0)^\top$，残差虽保住人声 `2.0` 却留有 `0.2` 幻觉残余；取轻度过减 **$\gamma=1.25$（$\alpha=-0.25$，对应图 39b 工作点）**，得 $(1.0,2.0)^\top-1.25\times 0.8(1,0)^\top=\mathbf{(0.0,2.0)^\top}$，幻觉归零且人声毫发无损。在 `E07-16`（20 维 SAE，$R^2=0.9628,\ \mathrm{MCC}=0.9660$）中，取 $\gamma=1.15$（$\alpha=-0.15$）将幻觉触发率由 `1.000` 压至 **`0.050`**（降 **`95.0%`**）且干净语音 `1.000` 零损伤；`SARSteer` 将良性安全子空间漂移由 `0.6802` 精确归零至 **`0.000000`**。

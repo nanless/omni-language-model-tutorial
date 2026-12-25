@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 611" width="1140" height="611" role="img" aria-label="Speaker Sphere Geometry: Why Codec Coloration Inflates SIM-r over SIM-o (Ch15 §15.3.3)">
+  <title>Speaker Sphere Geometry: Why Codec Coloration Inflates SIM-r over SIM-o (Ch15 §15.3.3)</title>
+  <desc>Left: Sphere slice (v1 out of page) showing coloration tilt of e_ref, e_resyn, e_gen; Right: linear rank flip between Codec A and B</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="609.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Speaker Sphere Geometry: Why Codec Coloration Inflates SIM-r over SIM-o (Ch15 §15.3.3)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: Sphere slice (v1 out of page) showing coloration tilt of e_ref, e_resyn, e_gen; Right: linear rank flip between Codec A and B</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="558.96" height="446" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
+  <rect x="23" y="81" width="556.96" height="32" fill="#5B4B9A" rx="6" />
+  <rect x="23" y="106" width="556.96" height="7" fill="#5B4B9A" />
+  <text x="301.48" y="97" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) Sphere Slice (v1 Out of Page · u_s = True Timbre / c = Coloration)</text>
+  <path d="M 306.81 474.47 A 210 210 0 0 0 56.34 232.59" fill="none" stroke="#B8B09E" stroke-width="1.4" stroke-dasharray="5,4" />
+  <path d="M 100 438 L 310 438 A 210 210 0 0 0 100 228 Z" fill="#FAF8F3" opacity="0.75" />
+  <line x1="80" y1="438" x2="362" y2="438" stroke="#333E4A" stroke-width="1.3" marker-end="url(#arrow-ink)" />
+  <line x1="100" y1="458" x2="100" y2="204" stroke="#333E4A" stroke-width="1.3" marker-end="url(#arrow-ink)" />
+  <text x="110" y="202" font-size="9.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">u_s (True Speaker Timbre)</text>
+  <text x="362" y="454" font-size="9.6" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">c (Codec Coloration Axis)</text>
+  <text x="92" y="453" font-size="9.4" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">O</text>
+  <path d="M 165.52 408.14 A 72 72 0 0 0 100 366" fill="none" stroke="#1F6F4A" stroke-width="2.2" />
+  <path d="M 220.11 383.26 A 132 132 0 0 0 194.63 345.97" fill="none" stroke="#B42318" stroke-width="2.6" />
+  <line x1="100" y1="438" x2="100" y2="228" stroke="#1F6F4A" stroke-width="2.8" marker-end="url(#arrow-green)" />
+  <circle cx="100" cy="228" r="5.2" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="1.5" />
+  <line x1="100" y1="438" x2="250.55" y2="291.6" stroke="#B45309" stroke-width="2.8" marker-end="url(#arrow-amber)" />
+  <circle cx="250.55" cy="291.6" r="5.2" fill="#B45309" stroke="#FFFFFF" stroke-width="1.5" />
+  <line x1="100" y1="438" x2="291.09" y2="350.91" stroke="#B42318" stroke-width="2.8" marker-end="url(#arrow-red)" />
+  <circle cx="291.09" cy="350.91" r="5.2" fill="#B42318" stroke="#FFFFFF" stroke-width="1.5" />
+  <path d="M 248.06 275.28 A 220 220 0 0 0 115.35 218.54" fill="none" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="205.87" y="218.28" font-size="9" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Coloration tilts e_resyn east</text>
+  <rect x="114" y="232" width="124" height="34" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1" />
+  <text x="122" y="243" font-size="9.4" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_ref = u_s</text>
+  <text x="122" y="257" font-size="8.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Raw True Ref</text>
+  <rect x="264.55" y="267.6" width="198" height="36" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1" />
+  <text x="272.55" y="279.6" font-size="8.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_resyn (α=0.70, β_col = 0.72)</text>
+  <text x="272.55" y="294.6" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Resyn ref colored</text>
+  <rect x="305.09" y="328.91" width="192" height="36" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1" />
+  <text x="313.09" y="340.91" font-size="8.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_gen (γ=0.65, β_col = 0.72)</text>
+  <text x="313.09" y="355.91" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Gen shares color</text>
+  <rect x="110" y="294" width="126" height="34" fill="#FFFFFF" rx="4" stroke="#92CCB1" stroke-width="1" fill-opacity="0.96" />
+  <text x="118" y="305" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">θ_o = 53.4° (Large)</text>
+  <text x="118" y="319" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SIM-o = 0.596</text>
+  <line x1="146" y1="328" x2="124.63" y2="370.34" stroke="#1F6F4A" stroke-width="1" stroke-dasharray="3,2" />
+  <rect x="288" y="396" width="152" height="34" fill="#FFFFFF" rx="4" stroke="#B42318" stroke-width="1.1" fill-opacity="0.96" />
+  <text x="296" y="407" font-size="8.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">θ_r = 27.3° (Shrunk!)</text>
+  <text x="296" y="421" font-size="8.75" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SIM-r = 0.888 (Inflated!)</text>
+  <line x1="213.07" y1="369.14" x2="298" y2="396" stroke="#B42318" stroke-width="1.1" stroke-dasharray="3,2" />
+  <rect x="34" y="474" width="534.96" height="40" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
+  <text x="46" y="488" font-size="9.3" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Cosine Dot Breakdown: SIM-r num = α·γ + β_col²  vs  SIM-o num = γ</text>
+  <text x="46" y="504" font-size="8.9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Shared +β_col² = +0.518 shrinks angle(e_resyn, e_gen), inflating score +0.293</text>
+  <rect x="598.96" y="80" width="519.04" height="446" fill="#FFFFFF" rx="7" stroke="#E9A9A4" stroke-width="1.35" />
+  <rect x="599.96" y="81" width="517.04" height="32" fill="#B42318" rx="6" />
+  <rect x="599.96" y="106" width="517.04" height="7" fill="#B42318" />
+  <text x="858.48" y="97" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Hi-Fi Codec A vs. Colored Codec B Rank Flip &amp; Eval Redlines</text>
+  <rect x="610.96" y="128" width="495.04" height="206" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
+  <text x="622.96" y="144" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Strict Linear Cosine Similarity (0.00 – 1.00 · Ch15 §15.3.3 Closed-Form)</text>
+  <line x1="736.96" y1="160" x2="736.96" y2="302" stroke="#ECE8DE" stroke-width="0.9" />
+  <text x="736.96" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.0</text>
+  <line x1="806.37" y1="160" x2="806.37" y2="302" stroke="#ECE8DE" stroke-width="0.9" />
+  <text x="806.37" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.2</text>
+  <line x1="875.78" y1="160" x2="875.78" y2="302" stroke="#ECE8DE" stroke-width="0.9" />
+  <text x="875.78" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.4</text>
+  <line x1="945.18" y1="160" x2="945.18" y2="302" stroke="#ECE8DE" stroke-width="0.9" />
+  <text x="945.18" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.6</text>
+  <line x1="1014.59" y1="160" x2="1014.59" y2="302" stroke="#ECE8DE" stroke-width="0.9" />
+  <text x="1014.59" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.8</text>
+  <line x1="1084" y1="160" x2="1084" y2="302" stroke="#ECE8DE" stroke-width="0.9" />
+  <text x="1084" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.0</text>
+  <line x1="736.96" y1="158" x2="736.96" y2="302" stroke="#333E4A" stroke-width="1.2" />
+  <line x1="736.96" y1="302" x2="1088" y2="302" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)" />
+  <text x="728.96" y="177.75" font-size="9.1" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Hi-Fi A · SIM-o</text>
+  <rect x="736.96" y="165" width="285.01" height="25.5" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.4" />
+  <text x="1014.97" y="177.75" font-size="8.6" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.821 ✓ True #1</text>
+  <text x="728.96" y="213.25" font-size="9.1" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Colored B · SIM-o</text>
+  <rect x="736.96" y="200.5" width="206.71" height="25.5" fill="#E6F4F5" rx="3" stroke="#0F6A73" stroke-width="1.4" />
+  <text x="936.67" y="213.25" font-size="8.6" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.596 (−0.226 lag)</text>
+  <text x="728.96" y="248.75" font-size="9.1" fill="#26313E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Hi-Fi A · SIM-r</text>
+  <rect x="736.96" y="236" width="286.39" height="25.5" fill="#EFECE5" rx="3" stroke="#475569" stroke-width="1.4" />
+  <text x="1016.35" y="248.75" font-size="8.6" fill="#26313E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.825 (+0.004)</text>
+  <text x="728.96" y="284.25" font-size="9.1" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Colored B · SIM-r</text>
+  <rect x="736.96" y="271.5" width="308.26" height="25.5" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.4" />
+  <text x="1038.22" y="284.25" font-size="8.6" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.888 ✗ +0.063 Flip!</text>
+  <line x1="618.96" y1="231" x2="1084" y2="231" stroke="#B8B09E" stroke-width="1" stroke-dasharray="4,3" />
+  <rect x="610.96" y="348" width="495.04" height="166" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.35" />
+  <rect x="610.96" y="348" width="5" height="166" fill="#B42318" rx="2" />
+  <text x="626.96" y="368" font-size="10.25" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Strict Anti-Gaming Eval Redlines (Audio Eval Redline #2)</text>
+  <line x1="626.96" y1="380" x2="1092" y2="380" stroke="#E9A9A4" stroke-width="0.9" />
+  <text x="626.96" y="394.65" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="626.96" dy="0">① Cross-model leaderboards use SIM-o only: compute cosine directly against raw uncoded e_ref.</tspan></text>
+  <text x="626.96" y="422.41" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="626.96" dy="0">② Never mix metrics: pitting own SIM-r (with coloration bonus) against rivals' SIM-o invalidates</tspan><tspan x="626.96" dy="12.46">rankings.</tspan></text>
+  <text x="626.96" y="450.17" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="626.96" dy="0">③ Extreme failure mode: even with zero target timbre (SIM-o = 0.00), shared coloration boosts SIM-r</tspan><tspan x="626.96" dy="12.46">to 0.78.</tspan></text>
+  <text x="626.96" y="477.94" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="626.96" dy="0">④ Sole valid use: SIM-r is only for ablations within the same fixed codec, always paired with SIM-o.</tspan></text>
+  <rect x="22" y="540" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
+  <rect x="22" y="540" width="4.5" height="49" fill="#5B4B9A" rx="2" />
+  <text x="37" y="556.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Anti-Gaming Redline (Ch15 §15.2.2 &amp; §15.3.3): One codec pulls both e_resyn and e_gen toward coloration axis c, adding a spurious +β_col² dot-product bonus; cross-model rankings</tspan><tspan x="37" dy="15.9">must use SIM-o (vs. raw e_ref) exclusively and never pass off SIM-r as true timbre fidelity.</tspan></text>
+</svg>

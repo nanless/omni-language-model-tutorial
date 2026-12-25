@@ -18,8 +18,8 @@ class FigureEvidenceTests(unittest.TestCase):
         functions = {node.name: node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)}
         for name, expected in [
             ("make_fig80_ch18_tonal_f0_collapse", {"E03-19", "E03-20"}),
-            ("make_fig80b_ch18_codeswitch_bpe_lal", {"E05-19"}),
-            ("make_fig81_ch18_stutter_vad_and_clinical_confound", {"E19-01", "E19-03"}),
+            ("make_fig80b_ch18_codeswitch_bpe_lal", {"E04-19"}),
+            ("make_fig81_ch18_stutter_vad_and_clinical_confound", {"E20-01", "E20-03"}),
         ]:
             seen = set()
             for node in ast.walk(functions[name]):

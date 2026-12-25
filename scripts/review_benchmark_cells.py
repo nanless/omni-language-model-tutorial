@@ -25,6 +25,7 @@ NUMBER = {"same_number", "different_number", "nominal", "separate_observation"}
 HOSTS = {
     "arxiv.org", "github.com", "huggingface.co", "sonalkum.github.io", "blog.google",
     "kyutai.org", "video-mme.github.io", "avartha.ai", "storage.googleapis.com",
+    "artificialanalysis.ai", "aclanthology.org",
 }
 OUTPUT = [*FIELDS, "evidence_set"]
 

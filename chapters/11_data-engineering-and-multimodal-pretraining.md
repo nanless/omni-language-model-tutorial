@@ -218,7 +218,7 @@ $$
 |---|---|---|---|
 | $H_{\mathrm{clean}},\ H_0$ | 目标/输入 | 清洗后最终洁净总时长与原始抓取总时长 | 正标量，单位 $\mathrm{h}$（或 $\mathrm{s}$） |
 | $r_k$ | 结构 | 第 $k$ 阶段的条件通过时长比（$H_k / H_{k-1}$） | 标量 $\in[0, 1]$，$k \in \{1,\dots,6\}$ |
-| $\mathcal{S}_6$ | 状态 | 穿越全部六关后最终留存的片段集合 | 有限集合，基数 $|\mathcal{S}_6| \ge 1$ |
+| $\mathcal{S}_6$ | 状态 | 穿越全部六关后最终留存的片段集合 | 有限集合，基数 $\lvert \mathcal{S}_6\rvert  \ge 1$ |
 | $c_i$ | 标签 | 片段 $i$ 真实干净可用的二值指示量 | $c_i \in \{0, 1\}$（`1` 为真干净） |
 | $\mathrm{Contam}_6$ | 结果 | 留存集中的残余噪声污染占比 | 标量 $\in[0, 1]$，等于 $1 - \mathrm{Prec}_6$ |
 
@@ -364,7 +364,7 @@ $$
 |---|---|---|---|
 | $\Delta\tau$（$\tau_{\mathrm{lag}}$） | 输入 | 互相关检索滞后量 $t_{\mathrm{audio}} - t_{\mathrm{video}}$（正为声滞后） | 离散偏移，单位 $\mathrm{ms}$；等于 $-\Delta_{\mathrm{AV}}$，区别于流时间 $\tau\in[0,1]$ |
 | $\mathbf{v}_t,\ \mathbf{a}_{t+\Delta\tau}$ | 输入 | 第 $t$ 帧视觉同步特征与平移 $\Delta\tau$ 后的音频特征 | $d$ 维实向量（`E11-05` 取 $d = 16$），非零范数 |
-| $T,\ \tau_{\max}$ | 结构 | 有效重叠帧数与最大搜索时延半径 | $T$ 按 $T_{\mathrm{tot}} - |\Delta k|$ 计；`25 fps` 下每帧 `40 ms`（帧移 $\Delta k = \Delta\tau / 40\ \mathrm{ms}$） |
+| $T,\ \tau_{\max}$ | 结构 | 有效重叠帧数与最大搜索时延半径 | $T$ 按 $T_{\mathrm{tot}} - \lvert \Delta k\rvert $ 计；`25 fps` 下每帧 `40 ms`（帧移 $\Delta k = \Delta\tau / 40\ \mathrm{ms}$） |
 | $S(\Delta\tau),\ \Delta\hat{\tau}$ | 目标 | 时延 $\Delta\tau$ 处平均余弦相似度与峰值检出滞后 | $S \in [-1, 1]$；$\Delta\hat{\tau} \in [-\tau_{\max}, \tau_{\max}]$ |
 | $\mathrm{SyncMargin}$ | 门控 | 峰值高于全域中位基线的显著度边距 | 标量 $\in [0, 2]$，常规门限 $\ge 0.20$（用中位数抗周期旁瓣） |
 
@@ -493,7 +493,7 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathcal{L}_{\mathrm{omni}}(\theta)$ | 目标 | 四模态均衡加权后的单步交叉熵总损失 | 非负标量（nats），可写成模态均损凸组合 |
-| $\mathcal{M}_{\mathrm{act}},\ \mathcal{I}_m,\ N_m$ | 状态 | 当前批活跃模态集、模态 $m$ 的位置集与 token 数 | $N_m = |\mathcal{I}_m| \ge 1$（仅计入活跃模态） |
+| $\mathcal{M}_{\mathrm{act}},\ \mathcal{I}_m,\ N_m$ | 状态 | 当前批活跃模态集、模态 $m$ 的位置集与 token 数 | $N_m = \lvert \mathcal{I}_m\rvert  \ge 1$（仅计入活跃模态） |
 | $\omega_m$ | 调控 | 模态 $m$ 的业务先验优先级权重 | 正标量（默认 $\omega_m = 1$） |
 | $\gamma$ | 调控 | 长度衰减均衡指数（`0` 等权、`0.5` 平方根、`1` 均权） | 标量 $\in [0, 1]$，工程主力常取 `0.5` |
 | $Z_{\mathrm{omni}}$ | 结构 | 保证各模态总权重之和恒为 `1` 的归一化分母 | 正标量，模态份额 $s_m(\gamma) = \omega_m N_m^{1-\gamma}/Z_{\mathrm{omni}}$ |

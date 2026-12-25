@@ -2,13 +2,13 @@
 
 🌐 [简体中文](../research/06_benchmarks_errata_and_licenses.md) ｜ **English**
 
-> **Handbook scope and information cutoff, 2026-12-15.** Start with §0 for selection. Sections 1A and 1B list 88 datasets and 88 benchmarks. Section 2 covers system reports and quantitative snapshots. Section 3 separates code, weights, data and dependencies for [251 pinned repositories](../SOURCES.lock.json). Section 4 records corrections.
+> **Handbook scope and information cutoff, 2026-12-25.** Start with §0 for selection. Sections 1A and 1B list 88 datasets and 88 groups (89 rows) of benchmarks. Section 2 covers system reports and quantitative snapshots. Section 3 separates code, weights, data and dependencies for [268 pinned repositories](../SOURCES.lock.json). Section 4 records corrections.
 >
 > **Evidence.** The [index](README.md) distinguishes source code from reports and documentation. A matching identifier locates a publication. Check the cited table, version and protocol for each claim. Unreported results are marked `—`.
 
 ---
 
-## 0. Quick reference for tasks, benchmarks and licensing (`2026-12-15`)
+## 0. Quick reference for tasks, benchmarks and licensing (`2026-12-25`)
 
 Readers jumping in from Chapter 15 do not need to scan 176 catalog rows first. Use the three cards below to lock in **anti-saturation benchmarks, commercially clean open anchors, Top-10 must-know assets, and license red/yellow/green lights** within 60 seconds, then jump by ID to the full ledgers.
 
@@ -211,7 +211,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B17** | **OpenAudioBench** | HF `baichuan-inc/OpenAudioBench` | **2,701** samples (5 subsets: Reasoning/LlamaQ/WebQ/TriviaQA/AlpacaEval); EN | Speech QA, logical reasoning & open instruction QA; Acc / GPT-4 judge | **Apache-2.0** | Heavily TTS-derived from text QA datasets; watch text pre-training contamination |
 | **B18** | **Big-Bench Audio** | Artificial Analysis (2025); HF `ArtificialAnalysis/big_bench_audio` | **1,000** TTS-synthesized questions (4 BBH categories); EN | S2T & S2S multi-step logical reasoning quantifying the "voice tax" vs text BBH | Open eval dataset (HF) | Synthetic TTS over BBH text; rapidly saturating on S2T (`Step-Audio-R1` 98.7%) |
 | **B19** | **SD-Eval** | `arXiv:2406.13340` (NeurIPS 2024); GH `amphionspace/SD-Eval` | **7,303** utterances / **8.76 h** (8 upstream datasets); EN | Spoken dialogue *beyond words*: Emotion, Accent, Age, Background Sound; text metrics, LLM judges and human ratings | Wrapper **Apache-2.0**; mixed upstream audio | Single-turn; test on minimal acoustic-contrast pairs to block text shortcuts |
-| **B20** | **URO-Bench** | `arXiv:2502.17810` (ACL 2025); GH `Ruiqi-Yan/URO-Bench` | `Basic`/`Pro` tracks x 20 = **40 datasets** (mini 1k); EN, ZH multilingual | Understanding (U), Reasoning (R), Oral multi-round conversation (O); multi-metric | Harness **MIT**; mixed 40-set licenses | Report Basic and Pro tracks separately so macro averages do not hide failure modes |
+| **B20** | **URO-Bench** | `arXiv:2502.17810` (EMNLP 2025 Findings); GH `Ruiqi-Yan/URO-Bench` | `Basic`/`Pro` tracks x 20 = **40 datasets** (mini 1k); EN, ZH multilingual | Understanding (U), Reasoning (R), Oral multi-round conversation (O); multi-metric | Harness **MIT**; mixed 40-set licenses | Report Basic and Pro tracks separately so macro averages do not hide failure modes |
 | **B21** | **WildSpeech-Bench** | `arXiv:2506.21875` (Tencent) | **1,100** English queries with synthetic and human speech plus noise augmentation | 5 intent axes incl. **Paralinguistic-Featured** (pauses, stress, tone, stuttering, homophones) | **CC-BY-4.0** | Use query-specific checklists and report the 100 paralinguistic queries separately |
 | **B22** | **VoxEval** | `arXiv:2501.04962` (ACL 2025) | **13,938** SpeechQA pairs (MMLU + spoken math); EN diverse accents/timbres | Pure audio-in/audio-out S2S knowledge, acoustic robustness, spoken math; S2S Acc (%) | **CC-BY-4.0** | Measures spoken-math voice tax; control for underlying MMLU text memorization |
 | **B23** | **S2S-Arena** | `arXiv:2503.05085` | **1,243** spoken queries across four interaction levels | Compare two anonymous spoken responses for semantic and paralinguistic instruction following. Update Elo by wins and losses | Academic research | Report human preferences, automatic judgments and their agreement separately |
@@ -250,7 +250,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B46** | **Real-Time Audio Tool Bench** | Mao et al., [withdrawn OpenReview submission](https://openreview.net/forum?id=Ik1wWn6iIr) | **1,040** live streaming tasks (**7 domains, 44 tools**); EN | Check tool choice, arguments and timing for explicit requests, implicit intent and interruptions | Check source terms | Use the withdrawn submission for study design only. Exclude its scores from API rankings |
 | **B47** | **Talking Turns** | `arXiv:2503.01174` | Prosodic turn-taking dynamics suite; EN | Fluent turn succession, overlaps, awkward silences & backchanneling; supervised fluency judge | Open research | Complementary turn-timing prosodic diagnostic for Chapter 9 |
 | **B48** | **Talk Arena (*Mind the Gap!*)** | `arXiv:2502.15919` (ACL 2025, first author M. Li) | 6 speech-in, text-out systems | 484 participants, 7,500 interactions and pairwise preferences over written responses | Open academic | See also `CAVA`. The experiment did not assess synthesized speech quality. |
-| **B49** | **CAVA** | [Official repository](https://github.com/SALT-NLP/CAVA) | Six-axis voice assistant evaluation suite; EN | Turn-taking, instruction following, function calling, tone awareness, safety and latency | Open academic (GH) | Separate non-arXiv companion suite by the same team; never conflate with `2502.15919` |
+| **B49** | **CAVA** | [Official repository](https://github.com/SALT-NLP/CAVA) | Six-axis voice assistant evaluation suite; EN | Turn-taking, instruction following, function calling, tone awareness, safety and latency | Open academic (GH) | Separate companion evaluation suite by the same team; never conflate with `2502.15919` |
 
 ### 1B.4 ASR, Speaker Diarization & Simultaneous Speech Translation Benchmarks (9 Benchmarks)
 
@@ -266,7 +266,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B57** | **FLEURS-R** | `arXiv:2408.06227` | Miipher-restored 102-language FLEURS parallel speech; **102 languages** | Multilingual high-fidelity TTS & neural codec reconstruction; UTMOS / PESQ / WER | **CC-BY-4.0** | Unpacked from FLEURS; fixes microphone noise and replaces nonexistent shorthand names |
 | **B58** | **RealSI** | `arXiv:2507.17527` (*Seed-LiveInterpret 2.0*) | Long-form multi-speaker ZH↔EN SI evaluation; **ZH ↔ EN** | Simultaneous S2ST under real disfluencies w/ speaker voice cloning; **FLAL**, BLEURT, human Acc | Closed/research (ByteDance Seed) | Benchmarks realistic long-form simultaneous interpretation vs segmented CVSS |
 
-### 1B.5 TTS, Aesthetics & Speech Quality Assessment Benchmarks (7 Benchmarks)
+### 1B.5 TTS, Aesthetics & Speech Quality Assessment Benchmarks (7 Groups / 8 Entries)
 
 | ID | Benchmark Name | Verified Citation / URL | Scale & Languages | Task Taxonomy & Metrics | License | Contamination, Drift & Misuse Notes |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -276,7 +276,8 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B62** | **CV3-Eval** | `arXiv:2505.17589` (*CosyVoice 3*); GH `FunAudioLLM/CosyVoice` | Objective + subjective in-the-wild splits; **9+ langs + Chinese dialects/accents** | In-the-wild zero-shot, cross-lingual, emotion/accent cloning & expressive continuation | Scripts **Apache-2.0**; mixed clips | Remedies EN/ZH-only clean studio bias of `SEED-TTS-Eval` |
 | **B63** | **InstructTTSEval** | `arXiv:2506.16381`; HF | **6,000** test cases (3 tiers x 1k EN + 1k ZH); EN, ZH | 3-tier natural-language TTS control: Acoustic Specs, Style Directives, Role-Play | Open research (HF) | Canonical prompt-controlled TTS benchmark; monitor Audio-LLM judge calibration |
 | **B64** | **Meta Audiobox-Aesthetics** | `arXiv:2502.05139`; GH `facebookresearch/audiobox-aesthetics` | Unified aesthetic model across speech, music & SFX; universal audio | 4-axis non-intrusive scoring (1–10): **CE**, **CU**, **PC**, **PQ** | **CC-BY-4.0 (commercial OK)** | Universal perceptual metric; pair w/ `UTMOSv2` (`2409.09305`), `SCOREQ` (`2410.06675`), `NISQA` (`2104.09494`) |
-| **B65** | **TTS-Arena-V2 & Speech Arena** | GH `TTS-AGI/TTS-Arena-V2` + Artificial Analysis Speech Arena | Continuous crowdsourced blind A/B preference votes; multilingual | Blind human perceptual preference ranking of commercial & open TTS; Bradley-Terry / Elo | Platform **Apache-2.0** | Gold subjective proxy, yet sensitive to short-utterance bias and prompt selection skew |
+| **B65** | **TTS-Arena-V2** | GH `TTS-AGI/TTS-Arena-V2` | Continuous crowdsourced blind A/B preference votes; multilingual | Blind pairwise perceptual preference ranking across open & commercial TTS; Bradley-Terry / Elo | Platform **Apache-2.0** | Strong subjective proxy, yet sensitive to short-utterance bias and prompt skew; scored independently from Artificial Analysis and must not be merged |
+| **B65b** | **Artificial Analysis Speech Arena** | [Artificial Analysis Speech Arena](https://artificialanalysis.ai/text-to-speech/arena) | Continuous crowdsourced blind A/B preference votes (incl. Provider Voice Arena); multilingual | Independent-panel blind human preference ranking for commercial & open TTS and voice agents; Bradley-Terry / Elo | Public leaderboard (independent commercial platform) | Each panel fits its own Bradley-Terry model and Elo scale with a different prompt pool than `TTS-Arena-V2`; never splice Elo scores across leaderboards |
 
 ### 1B.6 Music Reasoning & Speech Enhancement / Separation Benchmarks (5 Benchmarks)
 
@@ -334,7 +335,7 @@ The seven legacy corpora and benchmarks below are saturated or structurally obso
 
 ## 2. Closed-Source Technical Reports, System Cards, 2026 Frontier Dossiers & SOTA Snapshots (`[B-Official Docs & Paper]`)
 
-The [snapshot](../../../../reports/snapshots/2026-12.json) has a **2026-12-15** cutoff. The selection covers 17 systems across 10 families, including retired services for migration planning. Check the model version separately for lifecycle notices, workload estimates and earlier test results.
+The [snapshot](../../../../reports/snapshots/2026-12.json) has a **2026-12-25** cutoff. The selection covers 17 systems across 10 families, including retired services for migration planning. Check the model version separately for lifecycle notices, workload estimates and earlier test results.
 
 ### 2.1 Closed-Source Technical Reports & System Cards Ledger (10 Families / 17 Systems)
 
@@ -457,25 +458,25 @@ All rows normalize to a **5.0-minute, 10-turn workload**: 40% user speech, 40% a
 
 Relying solely on a GitHub root `LICENSE` badge exposes commercial deployments to legal risk. Paired with [`upstream/fetch_upstreams.py`](../upstream/fetch_upstreams.py), [`SOURCES.lock.json`](../SOURCES.lock.json) audits every repository across **four layers**: **(1) code x (2) weights x (3) training-data inheritance x (4) embedded dependencies**.
 
-### 3.1 `SOURCES.lock.json` Taxonomy & Five-Tier Fetch Policy
+### 3.1 `SOURCES.lock.json` Taxonomy (268 Repositories) & Five-Tier Fetch Policy
 
-The lockfile [`SOURCES.lock.json`](../SOURCES.lock.json) spans nine domains (Cat 1–Cat 9), with live counts and 40-hex SHAs authoritative in [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
+The lockfile [`SOURCES.lock.json`](../SOURCES.lock.json) (`schema_version: 2.1`, `verified_date: 2026-12-25`) registers and locks **268 upstream repositories** across nine domains (Cat 1–Cat 9): **259 GitHub + 9 Hugging Face**, 100% pinned to verified 40-hex Git commit SHAs with 0 `unverified_upstream`; full entries are authoritative in the lockfile and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
 
-Its fetcher enforces a **five-tier gate**: `permissive`, `weak_copyleft`, **`strong_copyleft`** (refused by default to block GPL-3.0 / AGPL-3.0 contagion), `non_commercial_research`, and `closed_api_metadata_only`, checking out source code only while excluding 42 binary suffixes.
+Its fetcher enforces a **five-tier gate**: **201 default-allowed repositories** (197 `permissive` + 4 `weak_copyleft`) and **67 explicitly isolated repositories**. The isolated set covers **2 `strong_copyleft` repos** (`Plachtaa/seed-vc` GPL-3.0 and `unslothai/unsloth` AGPL-3.0 Studio/CLI, refused by default and requiring `--allow-copyleft`) plus **65 `non_commercial_research` repos** (requiring `--allow-non-commercial`), alongside a `closed_api_metadata_only` tier for closed-API metadata. Default sparse checkouts fetch source code only while excluding 42 binary weight and dataset suffixes.
 
 Distinguish read-only source checkout clearance from production deployment rights. Repositories such as `open-mmlab/Amphion` and `KwaiVGI/LivePortrait` hold MIT source trees (`permissive` for source inspection), yet shipping companion `Emilia` weights (`L05`) or bundled `InsightFace` detectors (`L11`) still triggers non-commercial traps.
 
-| Category | Domain | Representative Four-Layer License Patterns |
+| Category | Domain (Locked Repo Count) | Representative Four-Layer License Patterns |
 | :-: | :--- | :--- |
-| **Cat 1** | Audio Encoders, Neural Codecs & Tokenizers | Mimi (MIT/Apache + CC-BY-4.0), EnCodec/X-Codec 2.0 (MIT + CC-BY-NC), NeuCodec (full Apache-2.0), Stable Codec (`<$1M ARR`) |
-| **Cat 2** | Open Omni-Modal & End-to-End S2S Models | Qwen2.5-Omni size split, Gemma 4 shift & audio subset, LFM2/3 `<= $10M` cap, Baichuan `<1M DAU`, AF/Freeze-Omni NC |
-| **Cat 3** | ASR, TTS, Music, SFX & AV Generation Models | Emilia NC contagion, NeMo commercial fix, Higgs/Kitten/Supertonic weight caps, HunyuanVideo-Foley geo-ban, SongBloom switch |
-| **Cat 4** | Training, Fine-Tuning & RL Frameworks | `ms-swift`/`verl-omni`/`Lhotse`/`TRL` Apache-2.0; `Unsloth` core vs AGPL-3.0 Studio UI split |
-| **Cat 5** | Serving & On-Device Inference Runtimes | `vLLM`/`SGLang`/`llama.cpp`/`whisper.cpp` mostly Apache-2.0/MIT; inspect loaded weights and container EULAs separately |
-| **Cat 6** | Voice Agents, Full-Duplex, VAD & Turn Detection | `livekit/turn-detector` lock-in, `TEN` non-OSI clauses, `pyannote` gated commercial OK, `NemotronLabs VoiceChat` OpenMDW v1.1 |
-| **Cat 7** | Evaluation Frameworks, Benchmarks & Metrics | `MMAR` (Apache-2.0), `EmoBox` (MIT), `Full-Duplex-Bench` (CC-BY-NC), `dynamic-superb` missing root LICENSE |
-| **Cat 8** | Safety, Watermarking, Forensics & Avatars | `AudioSeal`/`WavMark`/`SilentCipher` unified MIT; `LivePortrait`/`Ditto` InsightFace; `Audio2Face-3D-SDK` emotion clause |
-| **Cat 9** | Enhancement, Editing, VC, Clinical & Bioacoustics | **`Seed-VC` GPL-3.0 strong copyleft**, `LLaSE-G1` transitive NC, `XTTS-v2`/`VoiceCraft` CPML, `HeAR` HAI-DEF, `BirdNET 3.0+` Apache-2.0+AUP |
+| **Cat 1** | Audio Encoders, Neural Codecs & Tokenizers (31 repos) | Mimi (MIT/Apache + CC-BY-4.0), EnCodec/X-Codec 2.0 (MIT + CC-BY-NC), NeuCodec (full Apache-2.0), Stable Codec (`<$1M ARR`) |
+| **Cat 2** | Open Omni-Modal & End-to-End S2S Models (48 repos) | Qwen2.5-Omni size split, Gemma 4 shift & audio subset, LFM2/3 `<= $10M` cap, Baichuan `<1M DAU`, AF/Freeze-Omni NC |
+| **Cat 3** | ASR, TTS, Music, SFX & AV Generation Models (68 repos) | Emilia NC contagion, NeMo commercial fix, Higgs/Kitten/Supertonic weight caps, HunyuanVideo-Foley geo-ban, SongBloom switch |
+| **Cat 4** | Training, Fine-Tuning & RL Frameworks (16 repos) | `ms-swift`/`verl-omni`/`Lhotse`/`TRL` Apache-2.0; `Unsloth` core vs AGPL-3.0 Studio UI split |
+| **Cat 5** | Serving & On-Device Inference Runtimes (18 repos) | `vLLM`/`SGLang`/`llama.cpp`/`whisper.cpp` mostly Apache-2.0/MIT; inspect loaded weights and container EULAs separately |
+| **Cat 6** | Voice Agents, Full-Duplex, VAD & Turn Detection (23 repos) | `livekit/turn-detector` lock-in, `TEN` non-OSI clauses, `pyannote` gated commercial OK, `NemotronLabs VoiceChat` OpenMDW v1.1 |
+| **Cat 7** | Evaluation Frameworks, Benchmarks & Metrics (31 repos) | `MMAR` (Apache-2.0), `EmoBox` (MIT), `Full-Duplex-Bench` (CC-BY-NC), `dynamic-superb` missing root LICENSE |
+| **Cat 8** | Safety, Watermarking, Forensics & Avatars (16 repos) | `AudioSeal`/`WavMark`/`SilentCipher` unified MIT; `LivePortrait`/`Ditto` InsightFace; `Audio2Face-3D-SDK` emotion clause |
+| **Cat 9** | Enhancement, Editing, VC, Clinical & Bioacoustics (17 repos) | **`Seed-VC` GPL-3.0 strong copyleft**, `LLaSE-G1` transitive NC, `XTTS-v2`/`VoiceCraft` CPML, `HeAR` HAI-DEF, `BirdNET 3.0+` Apache-2.0+AUP |
 
 ### 3.2 Three Major "False Non-Commercial" Claims Corrected (Commercial OK)
 
@@ -602,7 +603,7 @@ The machine-readable JSON block below documents all **21 denylisted arXiv IDs** 
 ```json
 {
   "policy": "PERMANENT_CI_DENYLIST_NEVER_CITE",
-  "verified_date": "2026-12-15",
+  "verified_date": "2026-12-25",
   "denylisted_arxiv_ids_21": [
     {"id": "1906.06735", "actual": "math.AP random waveguides (Garnier)", "use_instead": "MTG-Jamendo: Bogdanov et al., ICML 2019 ML4MD / Zenodo (no arXiv)"},
     {"id": "1909.06249", "actual": "cs.CL KB relations (Parekh et al.)", "use_instead": "EEND: arXiv:1909.05952 / SA-EEND: arXiv:1909.06247"},

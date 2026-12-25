@@ -126,7 +126,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 | $y,\ d$ | 标签 | 真实疾病标签与录音设备/医院站点标签 | 二值 $\{0, 1\}$ |
 | $\rho_{\mathrm{conf}}$ | 调控 | 训练集内阳性患者与特定设备绑定的混杂相关概率 | 标量 $\in [0.5, 1)$（`E20-03` 取 `0.90`） |
 | $\boldsymbol{\mu}_{d,y}$ | 状态 | 设备 $d$ 且疾病标签 $y$ 子群的样本特征均值向量 | $\mathbb{R}^D$，需保证四类子群均有样本 |
-| $\mathbf{v}_{\mathrm{within}},\ \hat{\mathbf{u}}_{\mathrm{dev}}$ | 状态 | 类内平均设备偏移向量及其单位化方向向量 | $\|\hat{\mathbf{u}}_{\mathrm{dev}}\|_2 = 1$ |
+| $\mathbf{v}_{\mathrm{within}},\ \hat{\mathbf{u}}_{\mathrm{dev}}$ | 状态 | 类内平均设备偏移向量及其单位化方向向量 | $\Vert \hat{\mathbf{u}}_{\mathrm{dev}}\Vert _2 = 1$ |
 | $\mathbf{P}_\perp$ | 调控 | 设备轴的正交补投影算子 $\mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ | $\mathbb{R}^{D\times D}$ 对称幂等阵 |
 
 为何不能跨病种直接求全局设备均值差 $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$？代数展开可得该混合差等于 $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$：在 $\rho_{\mathrm{conf}} = 0.90$ 时它会混入 `80%` 的真实病理信号，正交消除后会连病灶一起抹平；而式 `(20-5)` 在同病种内部相减则将病理分量精确抵消。实验 `E20-03` 表明：在 $\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$ 下，朴素岭分类器在随机划分集拿到虚假 **`0.8646`**（设备泄漏 AUC 高达 **`0.9850`**），换至设备均衡集与反转集跌至 `0.4786` 与 `0.1067`；经式 `(20-5)` 投影后，设备泄漏压至 `0.5763`，均衡与反转两集均稳定回到随机线以上（`0.5879 / 0.5559`）。

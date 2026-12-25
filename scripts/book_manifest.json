@@ -3,7 +3,7 @@
   "project_slug": "omni-language-model-tutorial",
   "phase": "bilingual_complete",
   "edition_cutoff_date": "2026-12-25",
-  "workflow_stage": "zh_rewrite",
+  "workflow_stage": "bilingual_release",
   "title_zh": "全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践",
   "short_title_zh": "全模态与语音语言模型教程",
   "title_en": "Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents",
@@ -1490,7 +1490,7 @@
       "id": "fig123",
       "file": "figures/fig123_concept_audio_rl_taxonomy.png",
       "script": "scripts/concept_part3.py",
-      "chapter": "12_multimodal-sft-and-preference.md",
+      "chapter": "13_audio-reinforcement-learning.md",
       "authored": true
     },
     {

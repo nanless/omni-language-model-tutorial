@@ -694,7 +694,7 @@ SimPO 净边距扶正为 **`+0.200000`**，损失 $\ln(1 + e^{-0.2}) = \mathbf{0
 **实战手册衔接与下一章导航**：
 
 - **多卡 SFT 与离线偏好实战**：完整 `ms-swift` / `LLaMA-Factory` 微调配置见 **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**，500 条双语 `Qwen2.5-Omni` LoRA 端到端全流程见 **[HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**；KL 正则变分最优策略证明归口 **[附录 C §23.1](23_appendix-advanced-math.md#sec-23-1)**。
-- **下一章导航**：离线偏好对齐简洁稳健，但上限受限于静态日志，模型无法自主采样探索更优的声学推理链或全双工插话时机。下一章进入 **[第 13 章：在线音频强化学习、流匹配策略优化与全双工对齐](13_audio-reinforcement-learning.md)**，从三页极简 MDP 与统一在线策略方程起步（§13.1），系统攻克 GRPO / GSPO、音频原生流匹配与扩散 RL（`FlowTTS-GRPO`、`DiffusionNFT`）、DiffRO 与关键窗口全双工对齐 DuplexPO。
+- **下一章导航**：离线偏好对齐简洁稳健，但上限受限于静态日志，模型无法自主采样探索更优的声学推理链或全双工插话时机。下一章进入 **[第 13 章：在线音频强化学习、流匹配策略优化与全双工对齐](13_audio-reinforcement-learning.md)**，从三页极简 MDP 与统一在线策略方程起步（§13.1），系统攻克 GRPO / GSPO、音频原生流匹配与扩散 RL（`FlowTTS-GRPO`、`DiffusionNFT`）、DiffRO 与关键窗口全双工对齐 DuplexPO，并可联动离线浏览器实验室 **[Lab 5（GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室）](../assets/readme/lab/lab05_grpo_diffro_alignment.html)** 直观对比离线与在线对齐行为。
 
 ---
 

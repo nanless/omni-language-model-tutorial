@@ -3609,7 +3609,7 @@ def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
     ax.set_ylabel("闭环误差放大谱半径 $\\lambda_{\\mathrm{cl}}$（左轴）")
     ax_r.set_ylabel("声学重建失真 MSE（右轴）")
     style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["plum"])
-    ax.set_title("(b) 单路 1 kbps 与双路 500 bps 双级 $\\sigma$-VAE 安全设计走廊", fontsize=9.8, pad=8)
+    ax.set_title("(b) 单路 1 kbps 与双路 500 bps 双级 $\\sigma$-VAE 安全设计走廊（机理模型）", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()

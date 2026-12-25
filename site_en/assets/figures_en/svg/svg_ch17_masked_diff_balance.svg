@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 722" width="1140" height="722" role="img" aria-label="Absorbing Masked Diffusion 4-Token Balance &amp; Time-Axis Contrast (Ch17 §17.3)">
+  <title>Absorbing Masked Diffusion 4-Token Balance &amp; Time-Axis Contrast (Ch17 §17.3)</title>
+  <desc>Light vs. heavy masking contribute identically to expected ELBO (2.7726 nats) after 1/τ_mask weighting; bottom contrasts opposite time axes vs. Flow Matching</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="720.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Absorbing Masked Diffusion 4-Token Balance &amp; Time-Axis Contrast (Ch17 §17.3)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Light vs. heavy masking contribute identically to expected ELBO (2.7726 nats) after 1/τ_mask weighting; bottom contrasts opposite time axes vs. Flow Matching</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="1096" height="386" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
+  <rect x="23" y="81" width="1094" height="30" fill="#0F6A73" rx="6" />
+  <rect x="23" y="104" width="1094" height="7" fill="#0F6A73" />
+  <text x="570" y="96" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) "It will rain today" 4-Token Balance: raw H = ln 2 ≈ 0.6931 nats/tok, equal after × 1/τ_mask</text>
+  <rect x="38" y="128" width="432" height="248" fill="#F2F9FA" rx="7" stroke="#8BC5CB" stroke-width="1.3" />
+  <rect x="39" y="129" width="430" height="28" fill="#E6F4F5" rx="6" />
+  <line x1="39" y1="157" x2="469" y2="157" stroke="#8BC5CB" stroke-width="1" />
+  <text x="254" y="143" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left Pan: Light Mask τ_mask = 0.25 (1 masked / 3 visible)</text>
+  <rect x="66" y="170" width="82" height="54" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="107" y="191" font-size="15" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">It</text>
+  <text x="107" y="211" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Visible</text>
+  <rect x="164" y="170" width="82" height="54" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="205" y="191" font-size="15" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">will</text>
+  <text x="205" y="211" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Visible</text>
+  <rect x="262" y="170" width="82" height="54" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="303" y="190" font-size="13.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="303" y="210" font-size="9.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Mask "rain"</text>
+  <rect x="360" y="170" width="82" height="54" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="401" y="191" font-size="15" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">today</text>
+  <text x="401" y="211" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Visible</text>
+  <text x="54" y="250" font-size="9.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Raw CE sum</text>
+  <rect x="170" y="240" width="284" height="20" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="170" y="240" width="61.51" height="20" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.2" />
+  <text x="239.51" y="250" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.6931 nats</text>
+  <text x="54" y="282" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ELBO weight 1/τ_mask</text>
+  <rect x="170" y="272" width="284" height="20" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="170" y="272" width="236.67" height="20" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.2" />
+  <text x="414.67" y="282" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">× 4.0000</text>
+  <text x="54" y="315" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Weighted ELBO</text>
+  <rect x="170" y="304" width="284" height="22" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="170" y="304" width="246.07" height="22" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.5" />
+  <text x="408.07" y="315" font-size="10" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.7726 nats</text>
+  <text x="254" y="360" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1 × 0.6931 × (1 / 0.25) = 0.6931 × 4.0000 = 2.7726 nats</text>
+  <rect x="670" y="128" width="432" height="248" fill="#FFF9F0" rx="7" stroke="#E8C38A" stroke-width="1.3" />
+  <rect x="671" y="129" width="430" height="28" fill="#FDF3E2" rx="6" />
+  <line x1="671" y1="157" x2="1101" y2="157" stroke="#E8C38A" stroke-width="1" />
+  <text x="886" y="143" font-size="11" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Right Pan: Heavy Mask τ_mask = 0.75 (3 masked / 1 visible)</text>
+  <rect x="698" y="170" width="82" height="54" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="739" y="191" font-size="15" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">It</text>
+  <text x="739" y="211" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Visible</text>
+  <rect x="796" y="170" width="82" height="54" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="837" y="190" font-size="13.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="837" y="210" font-size="9.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Mask "will"</text>
+  <rect x="894" y="170" width="82" height="54" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="935" y="190" font-size="13.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="935" y="210" font-size="9.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Mask "rain"</text>
+  <rect x="992" y="170" width="82" height="54" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="1033" y="190" font-size="13.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[M]</text>
+  <text x="1033" y="210" font-size="9.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Mask "today"</text>
+  <text x="686" y="250" font-size="9.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Raw CE sum</text>
+  <rect x="802" y="240" width="284" height="20" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="802" y="240" width="184.55" height="20" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.2" />
+  <text x="994.55" y="250" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.0794 nats</text>
+  <text x="686" y="282" font-size="9.8" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ELBO weight 1/τ_mask</text>
+  <rect x="802" y="272" width="284" height="20" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="802" y="272" width="78.89" height="20" fill="#FDF3E2" rx="4" stroke="#B45309" stroke-width="1.2" />
+  <text x="888.89" y="282" font-size="9.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">× 1.3333</text>
+  <text x="686" y="315" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Weighted ELBO</text>
+  <rect x="802" y="304" width="284" height="22" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="802" y="304" width="246.07" height="22" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.5" />
+  <text x="1040.07" y="315" font-size="10" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.7726 nats</text>
+  <text x="886" y="360" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3 × 0.6931 × (1 / 0.75) = 2.0794 × 1.3333 = 2.7726 nats</text>
+  <rect x="478" y="220" width="184" height="64" fill="#E7F4EE" rx="8" stroke="#1F6F4A" stroke-width="1.6" />
+  <text x="570" y="240" font-size="11" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Exact Equal</text>
+  <text x="570" y="259" font-size="12" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">= 2.7726</text>
+  <text x="570" y="275" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">nats (0° level)</text>
+  <line x1="254" y1="376" x2="254" y2="402" stroke="#333E4A" stroke-width="2" />
+  <line x1="886" y1="376" x2="886" y2="402" stroke="#333E4A" stroke-width="2" />
+  <circle cx="254" cy="402" r="4.5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.2" />
+  <circle cx="886" cy="402" r="4.5" fill="#B45309" stroke="#FFFFFF" stroke-width="1.2" />
+  <line x1="254" y1="402" x2="886" y2="402" stroke="#14191F" stroke-width="3.2" />
+  <path d="M 570 404 L 548 436 L 592 436 Z" fill="#F0EEF9" stroke="#5B4B9A" stroke-width="1.6" />
+  <circle cx="570" cy="402" r="5.5" fill="#5B4B9A" stroke="#FFFFFF" stroke-width="1.5" />
+  <text x="254" y="422" font-size="9.6" fill="#0A4C53" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Fewer masks (prob ∝ τ_mask) → higher weight (1/τ_mask = 4.0)</text>
+  <text x="886" y="422" font-size="9.6" fill="#803905" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">More masks (prob ∝ τ_mask) → lower weight (1/τ_mask = 1.33)</text>
+  <text x="570" y="451" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Fulcrum Conservation: expected mask ratio τ_mask × weight (1/τ_mask) ≡ 1, canceling τ_mask → 0 singularity</text>
+  <rect x="22" y="480" width="1096" height="158" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
+  <rect x="23" y="481" width="1094" height="30" fill="#5B4B9A" rx="6" />
+  <rect x="23" y="504" width="1094" height="7" fill="#5B4B9A" />
+  <text x="570" y="496" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Reversed Time Axis: Masked Diffusion (τ_mask) vs. Flow Matching (τ) Endpoints</text>
+  <rect x="38" y="530" width="210" height="34" fill="#E6F4F5" rx="5" stroke="#8BC5CB" stroke-width="1.1" />
+  <text x="48" y="547" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Masked Diffusion τ_mask</text>
+  <rect x="262" y="537" width="822" height="18" fill="#F2F9FA" rx="9" stroke="#8BC5CB" stroke-width="1.1" />
+  <rect x="262" y="533" width="166" height="26" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="345" y="546" font-size="7.75" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ_mask = 0 (Clean "It will rain today")</text>
+  <rect x="906" y="533" width="178" height="26" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.3" />
+  <text x="995" y="546" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ_mask = 1 (Full [M][M][M][M])</text>
+  <line x1="444" y1="543" x2="888" y2="543" stroke="#B42318" stroke-width="1.6" marker-end="url(#arrow-red)" />
+  <text x="666" y="530" font-size="9" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Forward masking: τ_mask increases 0 → 1</text>
+  <line x1="888" y1="551" x2="444" y2="551" stroke="#0F6A73" stroke-width="1.6" marker-end="url(#arrow-teal)" />
+  <text x="666" y="565" font-size="9" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">← Parallel unmasking inference: τ_mask goes 1 → 0</text>
+  <rect x="38" y="592" width="210" height="34" fill="#F0EEF9" rx="5" stroke="#BEB5E0" stroke-width="1.1" />
+  <text x="48" y="609" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Flow Matching OT-CFM τ</text>
+  <rect x="262" y="599" width="822" height="18" fill="#F8F7FC" rx="9" stroke="#BEB5E0" stroke-width="1.1" />
+  <rect x="262" y="595" width="166" height="26" fill="#FDF3E2" rx="5" stroke="#B45309" stroke-width="1.3" />
+  <text x="345" y="608" font-size="9.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ = 0 (Gaussian noise x0)</text>
+  <rect x="906" y="595" width="178" height="26" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="995" y="608" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ = 1 (Clean audio target x1)</text>
+  <line x1="444" y1="608" x2="888" y2="608" stroke="#5B4B9A" stroke-width="1.8" marker-end="url(#arrow-indigo)" />
+  <text x="666" y="594" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ODE inference: integrate τ from 0 → 1 (opposite to masked diff.)</text>
+  <rect x="22" y="652" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="652" width="4.5" height="49" fill="#0F6A73" rx="2" />
+  <text x="37" y="668.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Key Takeaway: Masked token count grows linearly with τ_mask, exactly canceled by the continuous-time ELBO weight 1/τ_mask—at H = ln 2 ≈ 0.6931 nats/tok, masking 1 token (×4.0)</tspan><tspan x="37" dy="15.9">and 3 tokens (×1.3333) both yield 2.7726 nats. Never confuse τ_mask (0 clean → 1 full mask) with Flow Matching τ (0 noise → 1 clean) in code.</tspan></text>
+</svg>

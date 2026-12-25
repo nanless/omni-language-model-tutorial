@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 606" width="1140" height="606" role="img" aria-label="Streaming 6.25 Hz Framing Floor vs. arXiv:2606.16969 Offline 1.6–3.1 Hz (Ch03)">
+  <title>Streaming 6.25 Hz Framing Floor vs. arXiv:2606.16969 Offline 1.6–3.1 Hz (Ch03)</title>
+  <desc>Key correction: arXiv:2606.16969 disproves the '&lt;6.25 Hz phoneme cliff'; live streaming stops at 6.25–12.5 Hz due to physical framing latency</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="604.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Streaming 6.25 Hz Framing Floor vs. arXiv:2606.16969 Offline 1.6–3.1 Hz (Ch03)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Key correction: arXiv:2606.16969 disproves the '&lt;6.25 Hz phoneme cliff'; live streaming stops at 6.25–12.5 Hz due to physical framing latency</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="76.5" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="38" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sweet spot (80 ms)</text>
+  <rect x="181.26" y="76.5" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B45309" stroke-width="1.3" />
+  <text x="197.26" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Stream floor (133–160 ms)</text>
+  <rect x="368.93" y="76.5" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9A" stroke-width="1.3" />
+  <text x="384.93" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Offline OK / stream lag (320–640 ms)</text>
+  <rect x="601.83" y="76.5" width="11" height="11" fill="#FCECEB" rx="2.5" stroke="#B42318" stroke-width="1.3" />
+  <text x="617.83" y="82" font-size="8.5" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Full-duplex latency limit</text>
+  <rect x="22" y="100" width="1096" height="436" fill="#FFFFFF" rx="7" stroke="#B8B09E" stroke-width="1.2" />
+  <line x1="254" y1="136" x2="254" y2="494" stroke="#ECE8DE" stroke-width="1" />
+  <text x="254" y="505" font-size="10.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 ms</text>
+  <line x1="356.06" y1="136" x2="356.06" y2="494" stroke="#ECE8DE" stroke-width="1" />
+  <text x="356.06" y="505" font-size="10.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80 ms</text>
+  <line x1="458.12" y1="136" x2="458.12" y2="494" stroke="#ECE8DE" stroke-width="1" />
+  <text x="458.12" y="505" font-size="10.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">160 ms</text>
+  <line x1="662.24" y1="136" x2="662.24" y2="494" stroke="#ECE8DE" stroke-width="1" />
+  <text x="662.24" y="505" font-size="10.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">320 ms</text>
+  <line x1="866.36" y1="136" x2="866.36" y2="494" stroke="#ECE8DE" stroke-width="1" />
+  <text x="866.36" y="505" font-size="10.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">480 ms</text>
+  <line x1="1070.48" y1="136" x2="1070.48" y2="494" stroke="#ECE8DE" stroke-width="1" />
+  <text x="1070.48" y="505" font-size="10.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">640 ms</text>
+  <rect x="32" y="140" width="210" height="60" fill="#FAF9F5" rx="5" stroke="#C5BEB0" stroke-width="1.1" />
+  <text x="42" y="161" font-size="11.6" fill="#26313E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">50 Hz High FPS</text>
+  <text x="42" y="179" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="42" dy="0">EnCodec / Whisper front-end · 20</tspan><tspan x="42" dy="13.2">ms/frame</tspan></text>
+  <rect x="254" y="146" width="842" height="48" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="32" y="212" width="210" height="60" fill="#F3FAF6" rx="5" stroke="#92CCB1" stroke-width="1.1" />
+  <text x="42" y="233" font-size="11.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">12.5 Hz Sweet Spot</text>
+  <text x="42" y="251" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="42" dy="0">Mimi / Qwen3-TTS / Voxtral · 80</tspan><tspan x="42" dy="13.2">ms/frame</tspan></text>
+  <rect x="254" y="218" width="842" height="48" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="32" y="284" width="210" height="60" fill="#FFF9F0" rx="5" stroke="#E8C38A" stroke-width="1.1" />
+  <text x="42" y="305" font-size="11.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">6.25–7.5 Hz Stream Floor</text>
+  <text x="42" y="323" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="42" dy="0">VibeVoice 7.5 Hz / AuT 6.25 Hz</tspan></text>
+  <rect x="254" y="290" width="842" height="48" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="32" y="356" width="210" height="60" fill="#F8F7FC" rx="5" stroke="#BEB5E0" stroke-width="1.1" />
+  <text x="42" y="377" font-size="11.6" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3.125 Hz Offline Comp.</text>
+  <text x="42" y="395" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="42" dy="0">arXiv:2606.16969 · High-quality</tspan><tspan x="42" dy="13.2">recon.</tspan></text>
+  <rect x="254" y="362" width="842" height="48" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="32" y="428" width="210" height="60" fill="#FFF6F5" rx="5" stroke="#E9A9A4" stroke-width="1.1" />
+  <text x="42" y="449" font-size="11.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1.56 Hz Offline Limit</text>
+  <text x="42" y="467" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="42" dy="0">arXiv:2606.16969 · 640 ms/frame</tspan></text>
+  <rect x="254" y="434" width="842" height="48" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <line x1="458.12" y1="134" x2="458.12" y2="492" stroke="#B45309" stroke-width="1.6" stroke-dasharray="5,3" stroke-opacity="0.75" />
+  <line x1="662.24" y1="134" x2="662.24" y2="492" stroke="#B42318" stroke-width="1.6" stroke-dasharray="5,3" stroke-opacity="0.75" />
+  <rect x="254" y="150" width="25.52" height="40" fill="#EFECE5" rx="4.5" stroke="#475569" stroke-width="1.35" />
+  <text x="266.76" y="170" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">20</text>
+  <rect x="282.07" y="150" width="25.52" height="40" fill="#EFECE5" rx="4.5" stroke="#475569" stroke-width="1.35" />
+  <text x="294.82" y="170" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" />
+  <rect x="310.13" y="150" width="25.52" height="40" fill="#EFECE5" rx="4.5" stroke="#475569" stroke-width="1.35" />
+  <text x="322.89" y="170" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" />
+  <rect x="338.2" y="150" width="25.52" height="40" fill="#EFECE5" rx="4.5" stroke="#475569" stroke-width="1.35" />
+  <text x="369.72" y="170" font-size="10" fill="#26313E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">20 ms/frame (long seq: 500 tok / 10 s)</text>
+  <rect x="254" y="222" width="102.06" height="40" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.35" />
+  <text x="305.03" y="242" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 1 (80 ms)</text>
+  <rect x="358.61" y="222" width="102.06" height="40" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.35" />
+  <text x="409.64" y="242" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 2 (80 ms)</text>
+  <rect x="463.22" y="222" width="102.06" height="40" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.35" />
+  <text x="514.25" y="242" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 3</text>
+  <rect x="567.84" y="222" width="102.06" height="40" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.35" />
+  <text x="675.9" y="242" font-size="10" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 4 (low latency &amp; short seq)</text>
+  <rect x="254" y="294" width="169.68" height="40" fill="#E6F4F5" rx="4.5" stroke="#0F6A73" stroke-width="1.35" />
+  <text x="338.84" y="314" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">7.5 Hz = 133 ms</text>
+  <rect x="426.23" y="294" width="204.12" height="40" fill="#FDF3E2" rx="4.5" stroke="#B45309" stroke-width="1.35" />
+  <text x="528.29" y="308" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">6.25 Hz = 160 ms</text>
+  <text x="528.29" y="324.8" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Near duplex limit</text>
+  <rect x="254" y="366" width="408.24" height="40" fill="#F0EEF9" rx="4.5" stroke="#5B4B9A" stroke-width="1.35" />
+  <text x="458.12" y="380" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 1 alone takes 320 ms (exceeds duplex TTFA!)</text>
+  <text x="458.12" y="396.8" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Acoustics intact, but unacceptable for live streaming</text>
+  <rect x="667.35" y="366" width="408.24" height="40" fill="#F0EEF9" rx="4.5" stroke="#5B4B9A" stroke-width="1.35" stroke-dasharray="4,3" />
+  <text x="871.47" y="386" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 2 (320 ms)</text>
+  <rect x="254" y="438" width="816.48" height="40" fill="#FCECEB" rx="4.5" stroke="#B42318" stroke-width="1.35" stroke-dasharray="4,3" />
+  <text x="662.24" y="452" font-size="10.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">640 ms/frame (viable for offline long-audio understanding/retrieval; disproves 6.25 Hz phoneme cliff)</text>
+  <text x="662.24" y="468.8" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Compressible to 1.6–3.1 Hz in theory; causal framing latency limits full-duplex</text>
+  <rect x="368.53" y="108" width="179.18" height="21" fill="#FDF3E2" rx="4" stroke="#B45309" stroke-width="1.1" />
+  <text x="458.12" y="118.5" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">6.25 Hz Frame Line (160 ms)</text>
+  <rect x="579.16" y="108" width="166.17" height="21" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1.1" />
+  <text x="662.24" y="118.5" font-size="10" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Duplex TTFA Limit (~320 ms)</text>
+  <line x1="254" y1="492" x2="1102" y2="492" stroke="#333E4A" stroke-width="1.3" marker-end="url(#arrow-ink)" />
+  <text x="675" y="519" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Linear causal framing delay Δt = 1000 / f_r (ms) — excludes network &amp; model inference</text>
+  <rect x="22" y="548" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#E8C38A" stroke-width="1.2" />
+  <rect x="22" y="548" width="4.5" height="34" fill="#B45309" rx="2" />
+  <text x="37" y="565" font-size="9.45" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Engineering takeaway: Use 12.5 Hz (80 ms/frame) or 7.5/6.25 Hz (133–160 ms/frame) for real-time full-duplex; offline long-audio understanding and summarization can use 1.6–3.1 Hz to sharply compress context.</tspan></text>
+</svg>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -307,7 +307,7 @@ $$</p>
 <td>$\mathcal{M}(y)$</td>
 <td>旋钮 4</td>
 <td>允许回传梯度的有效位置掩码（如打断关键窗或非平局组）</td>
-<td>时间步索引子集 $\subseteq \{1,\dots,|y|\}$</td>
+<td>时间步索引子集 $\subseteq \{1,\dots,\lvert y\rvert \}$</td>
 </tr>
 <tr>
 <td>$\beta_{\mathrm{KL}},\; \pi_{\mathrm{ref}}$</td>
@@ -674,7 +674,7 @@ $$</p>
 <td>非负实数，当 $\pi_\theta = \pi_{\mathrm{ref}}$ 时为 <code>0</code></td>
 </tr>
 <tr>
-<td>$|y_j|$</td>
+<td>$\lvert y_j\rvert $</td>
 <td>轨迹长度</td>
 <td>第 $j$ 条采样回复的 token 总数，用于句内归一化</td>
 <td>正整数</td>
@@ -898,7 +898,7 @@ $$</p>
 <td>正实数，同策略时等于 $1$</td>
 </tr>
 <tr>
-<td>$|y_j|$</td>
+<td>$\lvert y_j\rvert $</td>
 <td>序列长度</td>
 <td>用于把整句联合似然比拉回 token 尺度的开方次数</td>
 <td>正整数</td>
@@ -1129,7 +1129,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Dr. GRPO</strong>（<code>2503.20783</code>）</td>
-<td>$1/|y_j|$ 改为固定 $1/L_{\max}$；删去分母 $\sigma_R$，纯中心化 $A_j = r_j - \mu_R$</td>
+<td>$1/\lvert y_j\rvert $ 改为固定 $1/L_{\max}$；删去分母 $\sigma_R$，纯中心化 $A_j = r_j - \mu_R$</td>
 <td>长错句“凑废话”摊薄负罚；近乎平局噪声放大</td>
 <td>消除长度偏置与微小 WER 抖动导致的梯度过冲</td>
 </tr>
@@ -1210,7 +1210,7 @@ $$</p>
 <td>$\sigma_\tau,\; d\bar{\mathbf{w}}_\tau,\; \boldsymbol{\mu}_\theta$</td>
 <td>SDE 扩散与均值</td>
 <td>噪声强度、反向时间标准维纳（布朗运动）噪声增量与单步转移均值</td>
-<td>$\sigma_\tau > 0$；$d\bar{\mathbf{w}}_\tau \sim \mathcal{N}(\mathbf{0}, |\Delta\tau|\mathbf{I})$；$\boldsymbol{\mu}_\theta$ 与 $\mathbf{x}_\tau$ 同维</td>
+<td>$\sigma_\tau > 0$；$d\bar{\mathbf{w}}_\tau \sim \mathcal{N}(\mathbf{0}, \lvert \Delta\tau\rvert \mathbf{I})$；$\boldsymbol{\mu}_\theta$ 与 $\mathbf{x}_\tau$ 同维</td>
 </tr>
 <tr>
 <td>$\mathbf{v}_\theta,\; \mathbf{v}_{\mathrm{old}},\; \mathbf{v}_\theta^{\pm}$</td>
@@ -1766,7 +1766,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>第 11 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -607,7 +607,7 @@ $$</p>
 <td>$\mathcal{S}_6$</td>
 <td>状态</td>
 <td>穿越全部六关后最终留存的片段集合</td>
-<td>有限集合，基数 $|\mathcal{S}_6| \ge 1$</td>
+<td>有限集合，基数 $\lvert \mathcal{S}_6\rvert  \ge 1$</td>
 </tr>
 <tr>
 <td>$c_i$</td>
@@ -911,7 +911,7 @@ $$</p>
 <td>$T,\ \tau_{\max}$</td>
 <td>结构</td>
 <td>有效重叠帧数与最大搜索时延半径</td>
-<td>$T$ 按 $T_{\mathrm{tot}} - |\Delta k|$ 计；<code>25 fps</code> 下每帧 <code>40 ms</code>（帧移 $\Delta k = \Delta\tau / 40\ \mathrm{ms}$）</td>
+<td>$T$ 按 $T_{\mathrm{tot}} - \lvert \Delta k\rvert $ 计；<code>25 fps</code> 下每帧 <code>40 ms</code>（帧移 $\Delta k = \Delta\tau / 40\ \mathrm{ms}$）</td>
 </tr>
 <tr>
 <td>$S(\Delta\tau),\ \Delta\hat{\tau}$</td>
@@ -1251,7 +1251,7 @@ $$</p>
 <td>$\mathcal{M}_{\mathrm{act}},\ \mathcal{I}_m,\ N_m$</td>
 <td>状态</td>
 <td>当前批活跃模态集、模态 $m$ 的位置集与 token 数</td>
-<td>$N_m = |\mathcal{I}_m| \ge 1$（仅计入活跃模态）</td>
+<td>$N_m = \lvert \mathcal{I}_m\rvert  \ge 1$（仅计入活跃模态）</td>
 </tr>
 <tr>
 <td>$\omega_m$</td>
@@ -1703,7 +1703,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

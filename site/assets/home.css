@@ -268,7 +268,7 @@ main.course .course-online-note {
 .course-frontier-bar a { font-weight:620; text-decoration:none; }
 .course-frontier-bar a:hover { text-decoration:underline; }
 
-/* Section 4: #course-labs (6 Zero-Install Browser Labs Strip) */
+/* Section 4: #course-labs (14 Zero-Install Browser Labs & Micro-Simulators) */
 .course-labs { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
 .course-labs-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .course-lab-card {

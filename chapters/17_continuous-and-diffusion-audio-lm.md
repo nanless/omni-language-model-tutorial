@@ -171,7 +171,7 @@ $$R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}
 | $\boldsymbol{\mu}_\phi(\mathbf{x})_t,\ \mathbf{z}_t$ | 输入/输出 | 声学编码器均值与注入高斯噪声后的带噪潜向量 | $\mathbb{R}^{64}$，帧率 $f_r = 7.5\ \mathrm{Hz}$ |
 | $\sigma_{\mathrm{inj}},\ \sigma_z^2$ | 调控/状态 | 等效训练噪声注入标准差与单维信号方差 | 本例 $\sigma_z^2 = 0.50$（$\sigma_z \approx 0.7071$） |
 | $a,\ \eta$ | 状态/调控 | 一维平稳潜轨迹自回归转移系数与开环分布外反馈放大增益 | 基准取 $a = 0.96,\ \eta = 0.08$（$a + \eta = 1.04$） |
-| $\gamma(\sigma_{\mathrm{inj}}),\ \lambda_{\mathrm{cl}}$ | 状态 | 维纳岭收缩因子 $\sigma_z^2/(\sigma_z^2+\sigma_{\mathrm{inj}}^2)$ 与反馈谱半径 | 稳定要求 $|\lambda_{\mathrm{cl}}| < 1$ |
+| $\gamma(\sigma_{\mathrm{inj}}),\ \lambda_{\mathrm{cl}}$ | 状态 | 维纳岭收缩因子 $\sigma_z^2/(\sigma_z^2+\sigma_{\mathrm{inj}}^2)$ 与反馈谱半径 | 稳定要求 $\lvert \lambda_{\mathrm{cl}}\rvert  < 1$ |
 | $\sigma_{\min},\ \sigma_{\max}$ | 目标 | 李雅普诺夫稳定下界与香农信息率上界 | 稳定下界 `0.1414`；上界 `0.172`（1 kbps）/ `0.393`（500 bps） |
 
 > **30 秒代入验算**：设一维平稳轨 $z_{t+1} = a z_t + u_t$，取 $a = 0.96$、反馈增益 $\eta = 0.08$（$a+\eta=1.04$）、$\sigma_z^2 = 0.50$。无噪声时 120 步误差放大 $1.04^{120} \approx \mathbf{110.7\times}$。临界下界 $\sigma_{\min} = \sqrt{0.50\times(1.04-1)} = \mathbf{0.1414}$。取 $\sigma_{\mathrm{inj}} = 0.35$ 时，岭收缩因子 $\gamma = 0.50/(0.50+0.1225) = \mathbf{0.8032}$，同步收缩反馈谱半径 $\lambda_{\mathrm{cl}} = 0.8032\times 1.04 = \mathbf{0.8353} < 1$；代入 $D=64, f_r=7.5\ \mathrm{Hz}$ 的香农容量公式，单通道信噪比 $0.50/0.1225 = 4.0816$，有效声学码率 $7.5\times 32\log_2(1+4.0816) = 240\times 2.3453 = \mathbf{562.9\ \mathrm{bps}}$（精确 `562.87 bps`），大于 `500 bps` 双路残差门槛且远低于 $\sigma_{\max}^{(500)} = 0.393$，彻底消除了与单路 `0.172` 严带的表面冲突。
@@ -355,6 +355,7 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \m
 | $p_\theta(r_{0,i}\mid\mathbf{p}_0,\mathbf{r}_{\tau_{\mathrm{mask}}})$ | 输出 | 双向 Transformer 对第 $i$ 个遮挡位预测原词的条件概率 | 标量 $\in(0, 1]$，取负对数得单字交叉熵（单位 `nats`） |
 
 > **30 秒代入验算**：拿 4 字短语`“今天下雨”`（$L'=4$）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$（权重 $w(\tau_{\mathrm{mask}})=1/\tau_{\mathrm{mask}}$）下做蒙眼填空天平验算。设模型对每个被遮挡的字都只猜对一半概率（$p_\theta = 0.5$），单字交叉熵为 $-\ln 0.5 = \mathbf{0.6931\ \mathrm{nats}}$：
+>
 > - **轻掩码 $\tau_{\mathrm{mask}} = 0.25$**：期望盖住 $4\times 0.25 = \mathbf{1}$ 个字（如`“今天[M]雨”`），未加权损失为 `0.6931 nats`，乘以天平配重 $w(0.25) = 1/0.25 = \mathbf{4.0}$，加权总损失 $= \mathbf{0.6931 \times 4.0 = 2.7726\ \mathrm{nats}}$；
 > - **重掩码 $\tau_{\mathrm{mask}} = 0.75$**：期望盖住 $4\times 0.75 = \mathbf{3}$ 个字（如`“今[M][M][M]”`），未加权损失为 $3\times 0.6931 = \mathbf{2.0794\ \mathrm{nats}}$，乘以配重 $w(0.75) = 1/0.75 = \mathbf{1.3333}$，加权总损失 $= \mathbf{2.0794 \times 1.3333 = 2.7726\ \mathrm{nats}}$！
 >

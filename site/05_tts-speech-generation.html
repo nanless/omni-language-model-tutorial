@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -274,8 +274,8 @@ window.MathJax = {
 <tr>
 <td><strong>Fish Audio S2-Pro / Drama 3</strong>（<code>L10</code> 分化）</td>
 <td>纯 LLM 双层离散 AR + <code>44.1 kHz</code> 流式 DAC</td>
-<td>强多语克隆与戏剧表现力；商业 API 另为闭源 <strong>S3 Pro</strong>（<code>$15/1M</code> 字节）</td>
-<td><strong>许可纠偏</strong>：<code>S2-Pro</code> 为 Research License（零免费商用），<code>Drama 3</code> 为 FACL（<code>&lt;$500k</code> 营收）</td>
+<td>强多语克隆与戏剧表现力；商业 API 另为闭源 <strong>S3 Pro</strong>（<code>$15/1M</code> 字节） \mid  <strong>许可纠偏</strong>：<code>S2-Pro</code> 为 Research License（零免费商用），<code>Drama 3</code> 为 FACL（<code>&lt;$500k</code> 营收）</td>
+<td></td>
 </tr>
 <tr>
 <td><strong>VibeVoice-Realtime-0.5B</strong> / <strong>Kyutai Pocket TTS</strong></td>
@@ -641,13 +641,13 @@ $$</p>
 <td>$\mathbf{m}_{\mathrm{bin}}$</td>
 <td>调控</td>
 <td>帧级二值掩码（$0$ 保留已知提示，$1$ 参与损失回归）</td>
-<td>$\{0, 1\}^L$，活跃帧数 $\|\mathbf{m}_{\mathrm{bin}}\|_1 = \sum_\ell m_\ell \ge 1$</td>
+<td>$\{0, 1\}^L$，活跃帧数 $\Vert \mathbf{m}_{\mathrm{bin}}\Vert _1 = \sum_\ell m_\ell \ge 1$</td>
 </tr>
 <tr>
-<td>$\odot,\; \|\cdot\|_F$</td>
+<td>$\odot,\; \Vert \cdot\Vert _F$</td>
 <td>算子</td>
 <td>沿特征维 $D$ 广播的逐元素乘与矩阵 Frobenius 范数</td>
-<td>$\mathbf{m}_{\mathrm{bin}}$ 广播至 $L \times D$；$\|\mathbf{A}\|_F^2 = \sum_{\ell,d} A_{\ell,d}^2$</td>
+<td>$\mathbf{m}_{\mathrm{bin}}$ 广播至 $L \times D$；$\Vert \mathbf{A}\Vert _F^2 = \sum_{\ell,d} A_{\ell,d}^2$</td>
 </tr>
 <tr>
 <td>$\mathbf{c},\; \mathcal{U}[0,1]$</td>
@@ -1182,7 +1182,8 @@ $$</p>
 \mathrm{GOP}_{\mathrm{SF\text{-}max}}(u;\, \mathbf{y}, \mathbf{X}) &= \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \max_{q \in \mathcal{V}} \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X}) \le 0
 \end{aligned} \tag{5-24}
 $$</p>
-<p>在 <code>E05-17</code> 的 6 帧 <code>/k/ /ae/ /t/</code> 算例上（对照<a href="../figures/fig34_ch06_capt_gop_scoring.png">图 34</a>），当 <code>/k/</code> 拖长 1 帧使 <code>/ae/</code> 右移至 <code>[3, 4]</code> 时，沿用旧窗 <code>[2, 4)</code> 的经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌至 <strong><code>-1.5102</code></strong> 触发误报，而无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 稳守 <strong><code>-0.00994</code></strong>（干净态 <code>-0.01029</code>，真错音 <code>/e/</code> 骤跌至 <code>-4.7633</code>）；注意短录音若出现相邻同音替换不可达，须同步报告可达竞争数并按需并入删除路径（<code>include_deletion=True</code>）。在可解释诊断方向，<code>TextPA</code>（<code>2509.14187</code>）将声学统计转译为结构化文本交由 LLM 给出纠音建议；歌唱评估涵盖 <code>VocalCritic</code>（<code>2512.02523</code>）、<code>Sing-MD / VocalVerse</code>（<code>2512.06999</code>）与 30 年综述（<code>2601.12153</code>），实际产品仍应与基频 DSP 或 <code>GOP-SF</code> 证据耦合。</p>
+<p>在 <code>E05-17</code> 的 6 帧 <code>/k/ /ae/ /t/</code> 算例上（见下图 <strong><a class="fig-ref" href="#fig-34">图 34</a></strong>），当 <code>/k/</code> 拖长 1 帧使 <code>/ae/</code> 右移至 <code>[3, 4]</code> 时，沿用旧窗 <code>[2, 4)</code> 的经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌至 <strong><code>-1.5102</code></strong> 触发误报，而无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 稳守 <strong><code>-0.00994</code></strong>（干净态 <code>-0.01029</code>，真错音 <code>/e/</code> 骤跌至 <code>-4.7633</code>）；注意短录音若出现相邻同音替换不可达，须同步报告可达竞争数并按需并入删除路径（<code>include_deletion=True</code>）。在可解释诊断方向，<code>TextPA</code>（<code>2509.14187</code>）将声学统计转译为结构化文本交由 LLM 给出纠音建议；歌唱评估涵盖 <code>VocalCritic</code>（<code>2512.02523</code>）、<code>Sing-MD / VocalVerse</code>（<code>2512.06999</code>）与 30 年综述（<code>2601.12153</code>），实际产品仍应与基频 DSP 或 <code>GOP-SF</code> 证据耦合。</p>
+<figure id="fig-34" class="book-figure"><a class="figure-original" href="../figures/fig34_ch06_capt_gop_scoring.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 34：强制对齐 GOP-FA 与无切分 GOP-SF 在切分漂移下的对比" src="../figures/fig34_ch06_capt_gop_scoring.png" /></a><figcaption>图 34：强制对齐 GOP-FA 与无切分 GOP-SF 在切分漂移下的对比</figcaption></figure>
 </details>
 <blockquote>
 <p><strong>本节失效边界</strong>：属性解耦若缺对抗或互信息约束，跨性别或极端情绪迁移仍会串音色；多人播客超过 10～15 分钟易发角色漂移，需要长上下文或持续状态锚定；<code>GOP-SF</code> 逐槽替换重算 CTC 前向的复杂度随词表大小 $|\mathcal{V}|$ 线性增长，线上需配 Top-$K$ 竞争剪枝。</p>
@@ -1466,7 +1467,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="04_asr-translation-speaker.html">← 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

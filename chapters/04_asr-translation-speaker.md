@@ -3,6 +3,7 @@
 🌐 **简体中文** ｜ [English](../chapters_en/04_asr-translation-speaker.md)
 
 > **前置与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，承接[第 0～2 章](02_acoustic-frontends-ssl.md)信号、注意力与听觉前端基础（[第 3 章](03_neural-codecs-tokenizers.md)离散编解码器对 §4.1–§4.2 可选），先攻克“单流怎么听”，再衔接[第 5 章](05_tts-speech-generation.md)“单流怎么说”与[第 6 章](06_multistream-omni-architectures.md)“多流听说合脑”。
+>
 > - **首遍主干必读（Track A 直通第 5 章）**：§4.1.1–§4.1.4（CTC、RNN-T、TDT、AED 与 LLM-ASR 四大识别范式）与 §4.2.2 / §4.2.4 / §4.2.5（热词偏置、与第 5 章 G2P 互逆的 Post-ASR ITN 文本规整及语码转换）。
 > - **进阶选读 `[★★]`**：§4.2.1 / §4.2.3、§4.3 同声传译与等时配音、§4.4 声纹验证与多说话人日志，以及完整开源谱系 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 与课程站 [`ecosystem.html`](../site/ecosystem.html)。
 > - **代码与实验联动**：零 GPU 算法核冻结路径为 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，统一入口 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py) 原生接受 `E04-01..E04-20`；并可联动 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 与 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)。
@@ -10,6 +11,7 @@
 把真实人声变成可用文本，难点远不止声学识别准确率。静音诱发的字幕幻觉、生僻词漏识、流式字幕反复闪回、数字与成语被误改写的逆文本归一化事故，以及多人重叠插话时的身份串轨，才是决定语音系统能否稳定上线的真正瓶颈。本章按真实信号流依次打通四关：`§4.1 听清字` → `§4.2 稳流式` → `§4.3 边听边译` → `§4.4 分清谁在说`。
 
 > **最小操作指标盒 #2（按需速查，详表与陷阱见[第 15 章](15_evaluation-benchmarks-selection.md)）**
+>
 > - **词/字错误率（§4.1–4.2）**：$\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$、$\mathrm{CER}\ (\downarrow)$，分别计替换、删除、插入数除以参考长度 $N$（与第 3 章判别器 $\mathcal{D}_\phi$ 区分）。跨模型对比须锁定统一的大小写、标点与填充词归一化脚本。
 > - **翻译质量与同传滞后（§4.3）**：$\mathrm{BLEU}\ (\uparrow)$、$\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ 与无中转语义分 `BLASER 2.0` 衡量译文忠实度；$\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ 度量相对匀速参考的滞后。
 > - **声纹与多说话人日志（§4.4）**：$\mathrm{EER}\ (\downarrow)$ 与 $\mathrm{minDCF}\ (\downarrow)$ 评估声纹核身；$\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ 拆解漏检、虚警与混淆时长；$\mathrm{cpWER}\ (\downarrow)$ 与时间容差版 $\mathrm{tcpWER}\ (\downarrow)$ 评估多人会议转写。
@@ -117,7 +119,7 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathbf{h}_t,\ \mathbf{g}_u$ | 输入 | 第 $t$ 帧声学编码向量与前 $u$ 个非空白字的预测网络状态 | $\mathbb{R}^{d}$，$t \in \{1,\dots,T\}$、$u \in \{0,\dots,U\}$ |
-| $\mathbf{W}_{\mathrm{enc}}, \mathbf{W}_{\mathrm{pred}}, \mathbf{W}_{\mathrm{out}}, \mathbf{b}$ | 调控 | 联合网络投影矩阵与偏置；$\phi$ 为 $\tanh$ 或 $\mathrm{ReLU}$ 激活 | 投影输出 logits $\mathbf{z}_{t,u} \in \mathbb{R}^{|\mathcal{V}|+1}$ |
+| $\mathbf{W}_{\mathrm{enc}}, \mathbf{W}_{\mathrm{pred}}, \mathbf{W}_{\mathrm{out}}, \mathbf{b}$ | 调控 | 联合网络投影矩阵与偏置；$\phi$ 为 $\tanh$ 或 $\mathrm{ReLU}$ 激活 | 投影输出 logits $\mathbf{z}_{t,u} \in \mathbb{R}^{\lvert \mathcal{V}\rvert +1}$ |
 | $\varnothing(t,u),\ y(t,u)$ | 状态 | 在格点 $(t,u)$ 发射空白换帧 $P(\varnothing\mid t,u)$ 与发射下一实字 $P(y_{u+1}\mid t,u)$ 的概率 | 标量 $\in (0, 1)$，与其余词概率之和为 $1$ |
 | $\alpha(t, u)$ | 状态 | 从 $(1,0)$ 出发抵达 $(t,u)$ 且尚未在该格发射的所有合法路径总概率 | 越界项 $\alpha(0,u)=\alpha(t,-1)=0$ |
 | $P_{\mathrm{RNN\text{-}T}},\ \mathcal{L}_{\mathrm{RNN\text{-}T}}$ | 目标 | 完整序列边缘似然（乘末帧终止空白 $\varnothing(T,U)$）与训练负对数似然 | $P \in (0,1]$，$\mathcal{L} \ge 0$ |
@@ -390,7 +392,7 @@ $$
 |---|---|---|---|
 | $\mathcal{Q}_t,\ W$ | 输入 | 最近 $W$ 步原始流式假设组成的滑动队列及其窗长 | 队列长度 $\le W$，常用 $W \in \{2, 4\}$ |
 | $\mathrm{cnt}_W(\mathbf{s}),\ m_{\mathrm{vote}}$ | 调控 | 完整字符串 $\mathbf{s}$ 在滑窗内精确出现的次数与提前提交票数门槛 | 整数，$1 \le m_{\mathrm{vote}} \le W$；$W=m_{\mathrm{vote}}=2$ 即 `LocalAgreement-2` |
-| $\mathrm{LCP}(\mathcal{Q}_t)$ | 状态 | 滑窗内全部假设按字符对齐的最长公共前缀（空格计入字符） | 字符串，须满窗 $|\mathcal{Q}_t|=W$ 才纳入候选 |
+| $\mathrm{LCP}(\mathcal{Q}_t)$ | 状态 | 滑窗内全部假设按字符对齐的最长公共前缀（空格计入字符） | 字符串，须满窗 $\lvert \mathcal{Q}_t\rvert =W$ 才纳入候选 |
 | $\mathbf{c}_{t-1} \preceq \mathbf{p}$ | 调控 | 强制单调前缀约束（新提交串必须严格延续旧提交串） | 保证已提交区回退次数恒为 `0` |
 | $\mathbf{c}_t$ | 目标 | 第 $t$ 步落盘锁死的已提交前缀（同长按票数与新近度择优） | 单调递增字符串，滞后上界 $(W-1)\Delta t_{\mathrm{hop}}$（$\Delta t_{\mathrm{hop}}$ 为相邻两次部分结果刷新的步进时长，单位 `s`） |
 
@@ -473,11 +475,11 @@ $$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
-| $k,\ g(t)$ | 调控 | 固定先听步数 $k$ 与吐第 $t$ 个目标词时已读入的源前缀长度 | 正整数；$g(1)=k$，封顶于总块数 $|\mathbf{X}|$ |
+| $k,\ g(t)$ | 调控 | 固定先听步数 $k$ 与吐第 $t$ 个目标词时已读入的源前缀长度 | 正整数；$g(1)=k$，封顶于总块数 $\lvert \mathbf{X}\rvert $ |
 | $d(t)$ | 状态 | 输出第 $t$ 个目标词时累计已消耗的源语音时长 | 秒（`s`）或源词块数，单调非降 |
-| $|\mathbf{y}|,\ |\mathbf{y}^*|,\ |\mathbf{X}|$ | 输入 | 生成译文长度、参考译文长度与源音频总时长 | 词/子词数、词/子词数、秒或块数 |
+| $\lvert \mathbf{y}\rvert ,\ \lvert \mathbf{y}^*\rvert ,\ \lvert \mathbf{X}\rvert $ | 输入 | 生成译文长度、参考译文长度与源音频总时长 | 词/子词数、词/子词数、秒或块数 |
 | $\gamma^*$ | 调控 | 长度自适应参考速率（取假设与参考长度之大者除以源长） | 词/秒，$\gamma^* = \max(\gamma_{\mathrm{hyp}}, \gamma_{\mathrm{ref}})$ |
-| $t_{\mathrm{cut}}(|\mathbf{X}|)$ | 调控 | 首次读满源句的截断步 $\min\{t : d(t) \ge |\mathbf{X}|\}$（防句末倾倒刷分） | 正整数，若未读满则取 $|\mathbf{y}|$ |
+| $t_{\mathrm{cut}}(\lvert \mathbf{X}\rvert )$ | 调控 | 首次读满源句的截断步 $\min\{t : d(t) \ge \lvert \mathbf{X}\rvert \}$（防句末倾倒刷分） | 正整数，若未读满则取 $\lvert \mathbf{y}\rvert $ |
 | $\mathrm{LAAL}$ | 目标 | 相对自适应匀速译员的平均滞后时长（越低越实时） | 秒（`s`），需配 `BLEU` / `BLASER 2.0` 共看 |
 
 > **30 秒代入验算**：先看语序盲区（`E04-12`）：6 块日语 SOV 源句（每块 `320 ms`，核心动词在第 `6` 块）译向英语 SVO（动词须在第 `2` 步输出），代入 $g(2)=\min(k+1, 6)$：$k=1, 3$ 时仅见 `2, 4` 块仍在盲区；直到 $k=5$ 才看见第 `6` 块动词，但首词延迟已飙至 $5\times 320 = \mathbf{1{,}600\ \mathrm{ms}}$。再验 `AL` 漏洞（`E04-13`，源长 $|\mathbf{X}|=10\ \mathrm{s}$、参考 $|\mathbf{y}^*|=10$ 词）：① 过生成 $|\mathbf{y}|=20$ 词且 $d(t)=0.5t$，旧 $\mathrm{AL}_{\mathrm{ref}} = \frac{1}{20}\sum_{t=1}^{20}(0.5t-(t-1)) = \mathbf{-4.25\ \mathrm{s}}$，而 LAAL 取 $\gamma^*=2.0$ 修正为 **`+0.50 s`**；② 欠生成 $|\mathbf{y}|=5$ 词且 $d(t)=t$，旧 $\mathrm{AL}_{\mathrm{hyp}} = \mathbf{-1.00\ \mathrm{s}}$，LAAL 取 $\gamma^*=1.0$ 修正为 **`+1.00 s`**；③ 等长 Wait-3（$t_{\mathrm{cut}}=8$）三者精确重合为 **`3.0 s`**。

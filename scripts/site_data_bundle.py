@@ -34,7 +34,9 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-DEFAULT_CUTOFF_DATE = "2026-12-25"
+from scripts.manifest_utils import DEFAULT_EDITION_CUTOFF_DATE, edition_cutoff_date
+
+DEFAULT_CUTOFF_DATE = DEFAULT_EDITION_CUTOFF_DATE
 SCHEMA_VERSION = 2
 
 _WS_RE = re.compile(r"\s+")
@@ -266,17 +268,14 @@ def _is_safe_url(url: str) -> bool:
 
 
 def resolve_cutoff_date(manifest: dict[str, Any] | None = None, *, root: Path = ROOT) -> str:
-    """Read edition_cutoff_date from book_manifest.json, falling back to 2026-12-25."""
+    """Read edition_cutoff_date dynamically from book_manifest.json via manifest_utils."""
     if manifest is None:
         m_path = root / "scripts" / "book_manifest.json"
         if m_path.is_file():
             manifest = json.loads(m_path.read_text(encoding="utf-8"))
         else:
             manifest = {}
-    val = str(manifest.get("edition_cutoff_date") or "").strip()
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", val):
-        return val
-    return DEFAULT_CUTOFF_DATE
+    return edition_cutoff_date(manifest)
 
 
 def _build_chapter_num_map(manifest: dict[str, Any]) -> dict[int, str]:
@@ -967,7 +966,7 @@ def _normalize_lifecycle_entries(
         )
 
     for entry in _LIFECYCLE_2026_12_25_SUPPLEMENTS:
-        _add(entry, "2026-12-25")
+        _add(entry, cutoff_date)
     for entry in snapshot_notices:
         if isinstance(entry, dict):
             _add(entry, "snapshot")
@@ -1672,7 +1671,7 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append(f"sota matrices {eco['counts']['sota_matrices']} < 7")
     if eco["counts"]["license_gotchas"] < 25:
         errors.append(f"license gotchas {eco['counts']['license_gotchas']} < 25")
-    if eco["cutoff_date"] != DEFAULT_CUTOFF_DATE and not manifest.get("edition_cutoff_date"):
+    if eco["cutoff_date"] != edition_cutoff_date(manifest):
         errors.append(f"unexpected cutoff_date: {eco['cutoff_date']}")
     min_expected_labs = max(
         6,

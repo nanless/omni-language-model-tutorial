@@ -63,7 +63,7 @@ $$
 | $\pi_{\mathrm{samp}}$ | 旋钮 1 | 产生训练样本的采样策略（离线静态日志或在线旧策略 $\pi_{\mathrm{old}}$） | 条件概率分布；在线组采样隐含组均值 $\frac{1}{G}\sum_{j=1}^{G}$ |
 | $A_j(x, y)$ | 旋钮 2 | 第 $j$ 条轨迹的相对优势或信用打分（决定推高还是压低概率） | 无量纲标量；正值强化、负值抑制 |
 | $w_{j,t}(\theta)$ | 旋钮 3 | 信任域权重或软硬门控（抑制离策略比率尖峰或 MoE 抖动） | 非负标量；同策略未裁剪时等于 $1$ |
-| $\mathcal{M}(y)$ | 旋钮 4 | 允许回传梯度的有效位置掩码（如打断关键窗或非平局组） | 时间步索引子集 $\subseteq \{1,\dots,|y|\}$ |
+| $\mathcal{M}(y)$ | 旋钮 4 | 允许回传梯度的有效位置掩码（如打断关键窗或非平局组） | 时间步索引子集 $\subseteq \{1,\dots,\lvert y\rvert \}$ |
 | $\beta_{\mathrm{KL}},\; \pi_{\mathrm{ref}}$ | 旋钮 5 | KL 惩罚系数与冻结参考策略（防止策略漂移或音质崩坏） | $\beta_{\mathrm{KL}} \ge 0$；参考条件分布 |
 | $\nabla_\theta \ln \pi_\theta$ | 旋钮 6 | 参数更新梯度通道（黑盒对数导数、Gumbel-ST 或连续速度场梯度） | 与模型参数 $\theta$ 同维向量 |
 
@@ -264,7 +264,7 @@ $$
 |---|---|---|---|
 | $\rho_{j,t}(\theta)$ | 重要性比率 | 第 $j$ 条轨迹第 $t$ 步的新旧概率比 $\pi_\theta/\pi_{\mathrm{old}}$ | 正实数标量 |
 | $\widehat{D}_{\mathrm{KL}}^{(k_3)}$ | 正则估计量 | 恒非负的 Schulman $k_3$ 逐 token 散度估计（比值方向 $\pi_{\mathrm{ref}}/\pi_\theta$） | 非负实数，当 $\pi_\theta = \pi_{\mathrm{ref}}$ 时为 `0` |
-| $|y_j|$ | 轨迹长度 | 第 $j$ 条采样回复的 token 总数，用于句内归一化 | 正整数 |
+| $\lvert y_j\rvert $ | 轨迹长度 | 第 $j$ 条采样回复的 token 总数，用于句内归一化 | 正整数 |
 | $\varepsilon_{\mathrm{clip}},\; \beta_{\mathrm{KL}}$ | 稳定超参 | 对称裁剪半宽与 KL 锚定权重 | $\varepsilon_{\mathrm{clip}} \approx 0.20$；$\beta_{\mathrm{KL}} \ge 0$ |
 
 > **30 秒代入验算**：承接 `E13-01`（6 秒街头录音问“警笛声响起前狗叫了几声？”），设定 4 条各 3 token 轨迹、奖励 $\mathbf{r}=[1,1,0,0]$、$\varepsilon_{\mathrm{clip}}=0.20$（`20%` 上下限）与 $\beta_{\mathrm{KL}}=0.04$。均值 $\mu_R=0.5$、总体标准差 $\sigma_R=0.5$，得 $\hat{\mathbf{A}}=[+1, +1, -1, -1]$。12 个 token 中，轨迹 2 首 token 对数差 `+0.25` 对应 $\rho=e^{0.25}=\mathbf{1.284 > 1.20}$（概率拉高 `28.4%`，正优势触发上裁剪），轨迹 4 首 token 对数差 `-0.30` 对应 $\rho=e^{-0.30}=\mathbf{0.741 < 0.80}$（负优势触发下裁剪），裁剪占比精确为 $2/12 = \mathbf{16.67\%}$；整组得 $\mathcal{J}_{\mathrm{GRPO}} = \mathbf{0.053966}$、平均 $k_3 = \mathbf{0.008356}$。若四条全对（`[1,1,1,1]`），纯代理梯度范数严格归 `0.0`，保留 KL 项时 12 个 token 的逐对数概率偏导二范数仅余 `0.001474`。
@@ -367,7 +367,7 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $s_j(\theta)$ | 序列比率 | 第 $j$ 条完整回复逐 token 比率的几何均值 | 正实数，同策略时等于 $1$ |
-| $|y_j|$ | 序列长度 | 用于把整句联合似然比拉回 token 尺度的开方次数 | 正整数 |
+| $\lvert y_j\rvert $ | 序列长度 | 用于把整句联合似然比拉回 token 尺度的开方次数 | 正整数 |
 | $\varepsilon_{\mathrm{GSPO}}$ | 序列裁剪半宽 | 远窄于 token 级裁剪的信任域阈值（量级约 $O(1/L)$） | 正实数，长句典型取 $4\times 10^{-4}$ |
 | $\hat{A}_j$ | 组相对优势 | 同式 `(13-3)` 计算的第 $j$ 条轨迹优势 | 无量纲标量 |
 
@@ -492,7 +492,7 @@ $$
 | 算法与出处 | 相对 GRPO 式 `(13-5)` 的精准改动项 | 解决的音频 RL 病灶 | 工程要点 |
 |---|---|---|---|
 | **DAPO**（`2503.14476`） | 非对称裁剪 $[1-\varepsilon_l, 1+\varepsilon_h]$（`0.20 / 0.28`）+ 置 $\beta_{\mathrm{KL}}=0$ + 动态丢弃 $\sigma_R=0$ 组 + 全局 token 聚合 | 探索熵坍缩、全平局空转、长错句惩罚稀释 | 放宽上界鼓励探索；开放语音 Talker 仍需保留韵律护栏 |
-| **Dr. GRPO**（`2503.20783`） | $1/|y_j|$ 改为固定 $1/L_{\max}$；删去分母 $\sigma_R$，纯中心化 $A_j = r_j - \mu_R$ | 长错句“凑废话”摊薄负罚；近乎平局噪声放大 | 消除长度偏置与微小 WER 抖动导致的梯度过冲 |
+| **Dr. GRPO**（`2503.20783`） | $1/\lvert y_j\rvert $ 改为固定 $1/L_{\max}$；删去分母 $\sigma_R$，纯中心化 $A_j = r_j - \mu_R$ | 长错句“凑废话”摊薄负罚；近乎平局噪声放大 | 消除长度偏置与微小 WER 抖动导致的梯度过冲 |
 | **SAPO**（`2511.20347`） | 以温度可控连续软门控 $g_{\tau_{\mathrm{sapo}}}(\rho_{j,t})$ 取代硬截断 $\operatorname{clip}(\cdot)$ | 稀疏 MoE 比率抖动触发硬裁剪零梯度死区 | 离群比率梯度平滑衰减而非骤断归零 |
 | **CISPO**（`2506.13585`） | 置 $\beta_{\mathrm{KL}}=0$，改为 $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln\pi_\theta$ | 硬裁剪常数分支截断关键纠错 token 梯度 | 比率权重封顶但始终保留 $\nabla_\theta \ln\pi_\theta$ 更新通道 |
 
@@ -537,7 +537,7 @@ $$
 | $\tau,\; \Delta\tau$ | 流时间与步长 | 连续流匹配时间轴（逆向约定 $\tau=1$ 噪声至 $\tau=0$ 语音）与离散步长 | $\tau \in (0, 1)$；$\Delta\tau > 0$ |
 | $\mathbf{x}_0,\; \boldsymbol{\epsilon},\; \mathbf{x}_\tau$ | 语音、噪声与状态 | 真实语音声学特征、标准高斯先验噪声 $\mathcal{N}(\mathbf{0},\mathbf{I})$ 与 $\tau$ 时刻加噪状态 | 均与梅尔谱或潜变量同维 $\mathbb{R}^{D\times L}$ |
 | $\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)$ | 边际得分函数 | $\tau$ 时刻边际密度 $p_\tau(\mathbf{x}_\tau)$ 的对数梯度，指向高概率语音流形 | 与 $\mathbf{x}_\tau$ 同维向量（Tweedie 闭式见下） |
-| $\sigma_\tau,\; d\bar{\mathbf{w}}_\tau,\; \boldsymbol{\mu}_\theta$ | SDE 扩散与均值 | 噪声强度、反向时间标准维纳（布朗运动）噪声增量与单步转移均值 | $\sigma_\tau > 0$；$d\bar{\mathbf{w}}_\tau \sim \mathcal{N}(\mathbf{0}, |\Delta\tau|\mathbf{I})$；$\boldsymbol{\mu}_\theta$ 与 $\mathbf{x}_\tau$ 同维 |
+| $\sigma_\tau,\; d\bar{\mathbf{w}}_\tau,\; \boldsymbol{\mu}_\theta$ | SDE 扩散与均值 | 噪声强度、反向时间标准维纳（布朗运动）噪声增量与单步转移均值 | $\sigma_\tau > 0$；$d\bar{\mathbf{w}}_\tau \sim \mathcal{N}(\mathbf{0}, \lvert \Delta\tau\rvert \mathbf{I})$；$\boldsymbol{\mu}_\theta$ 与 $\mathbf{x}_\tau$ 同维 |
 | $\mathbf{v}_\theta,\; \mathbf{v}_{\mathrm{old}},\; \mathbf{v}_\theta^{\pm}$ | 速度场与推拉速度 | 当前与旧策略速度预测器，以及按 $\pm\beta_{\mathrm{nft}}$ 构造的正例/负例隐式速度场 | 均与 $\mathbf{x}_\tau$ 同维向量 |
 | $\mathbf{u}_\tau$ | 前向流目标 | 直线条件流匹配目标速度 $\boldsymbol{\epsilon} - \mathbf{x}_0$（或 $\mathbf{x}_1 - \mathbf{x}_0$） | 与 $\mathbf{x}_\tau$ 同维向量 |
 | $r_j \in [0, 1],\; \beta_{\mathrm{nft}}$ | 奖励与推拉强度 | 归一化音频复合奖励（高分拉近、低分推离）与策略混合步长 | $r_j \in [0, 1]$；$\beta_{\mathrm{nft}} > 0$ |

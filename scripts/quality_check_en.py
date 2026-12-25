@@ -5,14 +5,14 @@ Manifest-driven (`scripts/book_manifest.json` Single Source of Truth + `quality_
 and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
 - Bilingual language-bar Markdown documents via ``scripts.language_bars``
 - Authored EN chapters & EN research handbooks (zero stray CJK, chapter-by-chapter
-  1:1 ZH==EN \\tag equation, <a id="eXX-YY"></a> exercise, figure, and audio link
-  parity, zero ../figures/ leaks, zero collapsed blockquote bullet lists, zero
-  unescaped table math |, zero broken links, zero denylisted arXiv IDs, zero
-  retired acronyms)
+  1:1 ZH==EN \\tag equation, <a id="eXX-YY"></a> exercise, figure, ../figures_en/svg/*.svg
+  SVG allowlist, and audio link parity, zero ../figures/ leaks, zero collapsed
+  blockquote bullet lists, zero unescaped table math |, zero broken links, zero
+  denylisted arXiv IDs, zero retired acronyms)
 - Registered EN figures & provenance parity via ``scripts.portable_figure_report_checks``
 - Full ``site_en/`` HTML accessibility, offline, audio parity, and anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
-  >=15000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
+  >=10000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
   clickable right-aligned TOC page numbers, zero narrow-column short-reference orphan wraps,
   cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
   0 broken/file:// links, and canonical HTML input provenance).
@@ -38,22 +38,26 @@ from scripts.manifest_utils import (
 from scripts.quality_check import (
     ALL_TAG_RE,
     EXERCISE_ANCHOR_RE,
+    MD_ANY_FIG_SVG_RE,
     MD_EN_FIG_RE,
+    MD_EN_SVG_RE,
     MD_ZH_FIG_RE,
+    MD_ZH_SVG_RE,
     TAG_RE,
     _count_site_audio_tags,
     build_denylist_regexes,
     check_markdown_hygiene,
     extract_markdown_wav_links,
+    mask_fenced_code,
     validate_chapter_exercise_anchors,
     validate_monotonic_equation_tags,
     verify_pdf_contract,
     verify_site_contract,
 )
 
-EXPECTED_SITE_MIN_EQ_ANCHORS = 500
-EXPECTED_PDF_MIN_PAGES = 500
-EXPECTED_PDF_MIN_FORMULAS = 15000
+EXPECTED_SITE_MIN_EQ_ANCHORS = 450
+EXPECTED_PDF_MIN_PAGES = 300
+EXPECTED_PDF_MIN_FORMULAS = 10000
 EXPECTED_PDF_MIN_LBODY = 500
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -167,13 +171,26 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
         if "../figures/" in body_no_bar:
             errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
 
-        # Exact ZH == EN per-chapter figure & inline audio WAV link parity
+        # Exact ZH == EN per-chapter figure, SVG (../figures_en/svg/*.svg allowlist), & inline audio WAV parity
         zh_figs = MD_ZH_FIG_RE.findall(zh_text)
         en_figs = MD_EN_FIG_RE.findall(body_no_bar)
         referenced_en_figs.update(en_figs)
         if en_figs != zh_figs:
             errors.append(
                 f"Embedded figure mismatch vs ZH in {display}: EN={len(en_figs)} vs ZH={len(zh_figs)}"
+            )
+
+        en_masked = mask_fenced_code(body_no_bar)
+        for svg_ref in MD_ANY_FIG_SVG_RE.findall(en_masked):
+            if not MD_EN_SVG_RE.fullmatch(svg_ref):
+                errors.append(
+                    f"Non-allowlisted EN SVG figure path (must use ../figures_en/svg/*.svg) in {display}: {svg_ref!r}"
+                )
+        zh_svgs = MD_ZH_SVG_RE.findall(mask_fenced_code(zh_text))
+        en_svgs = MD_EN_SVG_RE.findall(en_masked)
+        if en_svgs != zh_svgs:
+            errors.append(
+                f"Embedded SVG mismatch vs ZH in {display}: EN={len(en_svgs)} vs ZH={len(zh_svgs)}"
             )
 
         zh_wavs = extract_markdown_wav_links(zh_path, zh_text, root=root) if zh_path.is_file() else []

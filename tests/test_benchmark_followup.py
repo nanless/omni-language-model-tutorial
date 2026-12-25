@@ -19,13 +19,13 @@ class FollowupTest(unittest.TestCase):
     def test_frozen_transcriptions(self):
         contents = json.dumps(self.rows, sort_keys=True, ensure_ascii=False).encode()
         self.assertEqual(hashlib.sha256(contents).hexdigest(),
-                         "e7f65c562b7c5086a9b1d5f822532e3686114225ab974d97cd24aebb35ce298d")
+                         "6b05367279680537879b516386766659d983f0395a7113d56074b2ca39e3c441")
         values = cells.review()
-        self.assertEqual(len({r["pointer"] for r in values}), 1154)
-        self.assertEqual(Counter(r["evidence_set"] for r in values), dict(primary=794, followup=360))
+        self.assertEqual(len({r["pointer"] for r in values}), 1211)
+        self.assertEqual(Counter(r["evidence_set"] for r in values), dict(primary=824, followup=387))
         extra = [r for r in values if r["evidence_set"] == "followup"]
         self.assertEqual({r["checked_on"] for r in extra}, {"2026-12-13"})
-        self.assertEqual(sum(r["reviewed_value"] == "null" for r in extra), 158)
+        self.assertEqual(sum(r["reviewed_value"] == "null" for r in extra), 194)
         world, = [r for r in extra if r["metric"] == "worldsense_pct" and r["value"] == "54.1"]
         self.assertEqual((world["review"], world["reviewed_value"]), ("unmatched", "null"))
         rate, = [r for r in extra if r["review"] == "nominal"]

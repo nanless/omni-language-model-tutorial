@@ -2,8 +2,8 @@
 """Manifest-driven A4 tagged PDF monograph builder using offline MathJax 3.2.2 SVG + Chrome + pypdf.
 
 Usage (from repository root):
-    .venv/bin/python scripts/build_pdf.py --build-date 2026-12-15
-    .venv/bin/python scripts/build_pdf.py --html-only --build-date 2026-12-15
+    .venv/bin/python scripts/build_pdf.py --build-date 2026-12-25
+    .venv/bin/python scripts/build_pdf.py --html-only --build-date 2026-12-25
 """
 from __future__ import annotations
 
@@ -80,7 +80,13 @@ from scripts.shared_content_render import (
     render_markdown,
 )
 from scripts.publication_inputs import publication_assets
-from scripts.manifest_utils import authored_chapters, authored_research, load_manifest, pdf_manifest_digest_bytes
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_research,
+    edition_cutoff_date,
+    load_manifest,
+    pdf_manifest_digest_bytes,
+)
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
     html_input_identity,
@@ -208,6 +214,38 @@ td code, th code { font-size: 0.90em; }
 td code, th code, td a, th a { overflow-wrap: break-word; word-break: normal; }
 thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; max-height: 220mm; height: auto; display: block; margin: 12px auto; object-fit: contain; }
+p.pdf-figure { text-align: center; margin: 10px auto 12px; break-inside: avoid; page-break-inside: avoid; }
+p.pdf-figure img { margin: 0 auto; }
+p.pdf-figure-svg img { width: 100%; max-width: 100%; max-height: 210mm; height: auto; display: block; margin: 0 auto; }
+.pdf-sim-card {
+  margin: 6px 0 9px;
+  padding: 5px 10px;
+  background: #FAF8F3;
+  border: 0.75px solid #D8D1E6;
+  border-left: 3px solid #5B4B9A;
+  border-radius: 0 3px 3px 0;
+  font-size: 9pt;
+  line-height: 1.42;
+  color: #2B3038;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.pdf-sim-badge {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0.5px 5px;
+  border-radius: 2px;
+  background: #EFEAF7;
+  border: 0.6px solid #C8BCE0;
+  color: #4A3984;
+  font-size: 7.8pt;
+  font-weight: 700;
+  vertical-align: 0.5px;
+}
+.pdf-sim-title { color: #16191D; font-weight: 700; }
+.pdf-sim-desc { color: #4A4F57; }
+.pdf-sim-link { margin-left: 6px; color: #1F5A92; font-weight: 600; white-space: nowrap; }
+.sim-embed-stage, .sim-activate-btn, .audio-wave-player { display: none !important; }
 mjx-container { font-size: 100% !important; max-width: 100%; min-width: 0 !important; break-inside: avoid; page-break-inside: avoid; }
 mjx-container[jax="SVG"][display="true"] { display: block !important; width: 100%; max-width: 100%; min-width: 0 !important; text-align: center; padding: 4px 0; box-sizing: border-box; }
 mjx-container[jax="SVG"][display="true"] svg { max-width: 100% !important; min-width: 0 !important; height: auto; }
@@ -494,7 +532,7 @@ blockquote > p:has(+ table) {
   .cover, .cover *, h1, h2, h3, h4, th, td, code, pre, blockquote,
   .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card,
   .tutorial-problem-box, .tutorial-solution-box, .tutorial-solution-lead,
-  .tutorial-hint-box, details, details > summary {
+  .tutorial-hint-box, .pdf-sim-card, .pdf-sim-badge, details, details > summary {
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }
@@ -901,6 +939,169 @@ def strip_per_chapter_chrome(html_body: str) -> str:
     return strip_terminal_rule(html_body).strip()
 
 
+_DIV_TOKEN_RE = re.compile(r"</?div\b[^>]*>", re.S | re.I)
+_SIM_EMBED_OPEN_RE = re.compile(r'<div\b[^>]*\bclass=(["\'])[^"\']*\bsim-embed-card\b[^"\']*\1[^>]*>', re.S | re.I)
+_AUDIO_WAVE_OPEN_RE = re.compile(r'<div\b[^>]*\bclass=(["\'])[^"\']*\baudio-wave-player\b[^"\']*\1[^>]*>', re.S | re.I)
+_AUDIO_TAG_BLOCK_RE = re.compile(r"<audio\b[^>]*>.*?</audio>", re.S | re.I)
+_DATA_SIM_SRC_RE = re.compile(r'\bdata-sim-src=(["\'])(.*?)\1', re.S | re.I)
+_DATA_SIM_TITLE_RE = re.compile(r'\bdata-sim-title=(["\'])(.*?)\1', re.S | re.I)
+_SIM_SUB_RE = re.compile(
+    r'<(?:span|p|div)\b[^>]*\bclass=(["\'])[^"\']*\b(?:sim-embed-sub|sim-embed-desc)\b[^"\']*\1[^>]*>(.*?)</(?:span|p|div)>',
+    re.S | re.I,
+)
+_SIM_TITLE_FALLBACK_RE = re.compile(
+    r'<(?:strong|span)\b[^>]*(?:\bclass=(["\'])[^"\']*\bsim-embed-title\b[^"\']*\1)?[^>]*>(.*?)</(?:strong|span)>',
+    re.S | re.I,
+)
+_SIM_INFO_RE = re.compile(
+    r'<div\b[^>]*\bclass=(["\'])[^"\']*\bsim-embed-info\b[^"\']*\1[^>]*>(.*?)</div>',
+    re.S | re.I,
+)
+_FIRST_HREF_RE = re.compile(r'\bhref=(["\'])([^"\']+)\1', re.S | re.I)
+
+
+def _find_balanced_div_spans(html_body: str, open_re: re.Pattern[str]) -> list[tuple[int, int]]:
+    """Locate non-overlapping balanced <div>...</div> spans outside code/script/style blocks."""
+    code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    while pos < len(html_body):
+        m = open_re.search(html_body, pos)
+        if not m:
+            break
+        if _inside_sorted_ranges(c_starts, c_ends, m.start()):
+            pos = m.end()
+            continue
+        depth = 0
+        end_pos = -1
+        for tm in _DIV_TOKEN_RE.finditer(html_body, m.start()):
+            if _inside_sorted_ranges(c_starts, c_ends, tm.start()):
+                continue
+            tok = tm.group(0)
+            if tok.lower().startswith("</"):
+                depth -= 1
+                if depth == 0:
+                    end_pos = tm.end()
+                    break
+            elif not tok.endswith("/>"):
+                depth += 1
+        if end_pos == -1:
+            pos = m.end()
+            continue
+        spans.append((m.start(), end_pos))
+        pos = end_pos
+    return spans
+
+
+def _strip_embed_query_param(raw_url: str) -> str:
+    """Drop embed=1 from micro-simulator links so PDF links open the standalone full interactive page."""
+    if not raw_url or "?" not in raw_url:
+        return raw_url
+    base, rest = raw_url.split("?", 1)
+    query, frag = (rest.split("#", 1) + [""])[:2]
+    kept = [
+        part
+        for part in query.split("&")
+        if part and part.lower() not in ("embed=1", "embed=true")
+    ]
+    out = base + (f"?{'&'.join(kept)}" if kept else "")
+    if frag:
+        out += f"#{frag}"
+    return out
+
+
+def sanitize_pdf_sim_embed_cards(html_body: str, *, english: bool = False) -> str:
+    """Convert interactive .sim-embed-card blocks into compact 1-line print cards without buttons/iframes."""
+    if "sim-embed-card" not in html_body:
+        return html_body
+    spans = _find_balanced_div_spans(html_body, _SIM_EMBED_OPEN_RE)
+    if not spans:
+        return html_body
+
+    badge_txt = "Interactive Lab" if english else "交互微模拟器"
+    link_txt = "Open Interactive Edition ↗" if english else "在线交互版 ↗"
+    sep_txt = " — " if english else "："
+
+    out: list[str] = []
+    cursor = 0
+    for start, end in spans:
+        block = html_body[start:end]
+        open_tag_end = block.find(">") + 1
+        open_tag = block[:open_tag_end]
+
+        src_m = _DATA_SIM_SRC_RE.search(open_tag)
+        href = unescape(src_m.group(2)).strip() if src_m else ""
+        if not href:
+            href_m = _FIRST_HREF_RE.search(block)
+            href = unescape(href_m.group(2)).strip() if href_m else ""
+        href = _strip_embed_query_param(href)
+
+        title_m = _DATA_SIM_TITLE_RE.search(open_tag)
+        title = re.sub(r"\s+", " ", unescape(title_m.group(2))).strip() if title_m else ""
+        if not title:
+            info_m = _SIM_INFO_RE.search(block)
+            if info_m:
+                info_clean = _SIM_SUB_RE.sub("", info_m.group(2))
+                title = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", info_clean))).strip()
+        if not title:
+            tf_m = _SIM_TITLE_FALLBACK_RE.search(block)
+            if tf_m:
+                title = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", tf_m.group(2)))).strip()
+        if not title:
+            title = "Interactive Micro-Simulator" if english else "交互微模拟器"
+
+        sub_m = _SIM_SUB_RE.search(block)
+        desc = ""
+        if sub_m:
+            desc = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", sub_m.group(2)))).strip()
+            desc = re.sub(r"^(?:按需加载\s*[·:：]\s*|点击展开(?:即可)?\s*|On-demand\s*[·:]\s*)", "", desc, flags=re.I)
+            max_len = 135 if english else 78
+            if len(desc) > max_len:
+                desc = desc[: max_len - 1].rstrip(" ,;，；、。") + "…"
+
+        parts = [
+            '<div class="pdf-sim-card">',
+            f'<span class="pdf-sim-badge">{escape(badge_txt)}</span>',
+            f'<strong class="pdf-sim-title">{escape(title)}</strong>',
+        ]
+        if desc:
+            parts.append(f'<span class="pdf-sim-desc">{escape(sep_txt + desc)}</span>')
+        if href:
+            parts.append(f' <a class="pdf-sim-link" href="{escape(href, quote=True)}">{escape(link_txt)}</a>')
+        parts.append("</div>")
+
+        out.append(html_body[cursor:start])
+        out.append("".join(parts))
+        cursor = end
+    out.append(html_body[cursor:])
+    return "".join(out)
+
+
+def strip_pdf_audio_placeholders(html_body: str) -> str:
+    """Remove any Web-only audio waveform placeholders or <audio> widgets outside code blocks."""
+    if "audio-wave-player" in html_body:
+        spans = _find_balanced_div_spans(html_body, _AUDIO_WAVE_OPEN_RE)
+        if spans:
+            pieces: list[str] = []
+            cursor = 0
+            for start, end in spans:
+                pieces.append(html_body[cursor:start])
+                cursor = end
+            pieces.append(html_body[cursor:])
+            html_body = "".join(pieces)
+    if "<audio" in html_body.lower():
+        code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
+        c_starts = [a for a, _ in code_ranges]
+        c_ends = [b for _, b in code_ranges]
+        html_body = _AUDIO_TAG_BLOCK_RE.sub(
+            lambda m: m.group(0) if _inside_sorted_ranges(c_starts, c_ends, m.start()) else "",
+            html_body,
+        )
+    return html_body
+
+
 def monograph_end_banner(manifest: dict, *, english: bool = False) -> str:
     if english:
         return "— End of Monograph —"
@@ -942,7 +1143,7 @@ def append_book_end(html_body: str, banner: str) -> str:
 
 
 def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, dict[str, str]]:
-    """Anchor numbered figure paragraphs with id='fig-N' without adding local file:// zoom links."""
+    """Anchor numbered PNG figures (id='fig-N') and vector SVG figures (id='fig-svg-...') for PDF export."""
     existing_ids = {m.group(2) for m in ID_ATTR_RE.finditer(html_body)}
     fig_map: dict[str, str] = {}
     code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
@@ -956,9 +1157,19 @@ def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, d
         src_m = IMG_SRC_RE.search(img_tag)
         if not src_m:
             return match.group(0)
-        num_m = FIG_NUM_IN_SRC_RE.search(unescape(src_m.group(2)))
+        src = unescape(src_m.group(2))
+        is_svg = src.lower().split("?", 1)[0].endswith(".svg")
+        num_m = FIG_NUM_IN_SRC_RE.search(src)
         if not num_m:
-            return match.group(0)
+            if not is_svg:
+                return match.group(0)
+            stem = re.sub(r"[^0-9A-Za-z_-]+", "-", Path(src.split("?", 1)[0]).stem).strip("-").lower()
+            fig_id = f"fig-{stem}" if stem.startswith("svg") else f"fig-svg-{stem or 'diagram'}"
+            id_attr = ""
+            if fig_id not in existing_ids:
+                existing_ids.add(fig_id)
+                id_attr = f' id="{fig_id}"'
+            return f'<p{id_attr} class="pdf-figure pdf-figure-svg">{img_tag}</p>'
         fig_num_key = f"{int(num_m.group(1))}{num_m.group(2)}"
         fig_id = f"fig-{fig_num_key}"
         id_attr = ""
@@ -972,7 +1183,8 @@ def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, d
             sub_m = (ALT_SUBFIG_EN_RE if english else ALT_SUBFIG_ZH_RE).match(alt_text)
             if sub_m and sub_m.group(1) not in fig_map:
                 fig_map[sub_m.group(1)] = fig_id
-        return f'<p{id_attr} class="pdf-figure">{img_tag}</p>'
+        cls = "pdf-figure pdf-figure-svg" if is_svg else "pdf-figure"
+        return f'<p{id_attr} class="{cls}">{img_tag}</p>'
 
     return STANDALONE_IMG_P_RE.sub(repl, html_body), fig_map
 
@@ -1827,6 +2039,8 @@ def build_combined_html_for_edition(
         raw_md = md_path.read_text(encoding="utf-8")
         body_html = render_markdown(raw_md)
         body_html = strip_per_chapter_chrome(body_html)
+        body_html = sanitize_pdf_sim_embed_cards(body_html, english=english)
+        body_html = strip_pdf_audio_placeholders(body_html)
         body_html = force_open_pdf_details(body_html)
         body_html, eq_ids = anchor_numbered_equations(body_html)
         body_html, fig_map = anchor_pdf_figures(body_html, english=english)
@@ -1940,6 +2154,7 @@ def build_combined_html_for_edition(
     inline_js = INLINE_LAYOUT_SCRIPT.read_text(encoding="utf-8")
     lang_attr = "en" if english else "zh-CN"
     doc_title = cfg["title_en"] if english else cfg["title_zh"]
+    cutoff = edition_cutoff_date(cfg)
     style_text = f"{PDF_CSS}\n{extra_css}" if extra_css else PDF_CSS
     if english:
         cover_html = (
@@ -1950,7 +2165,7 @@ def build_combined_html_for_edition(
             '  <div class="cover-meta">\n'
             f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} chapters with links to {len(authored_research(cfg))} handbooks and 6 browser labs)</div>\n'
             f'    <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
-            '    <div><strong>Information Cutoff: 2026-12-15</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
+            f'    <div><strong>Information Cutoff: {escape(cutoff)}</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
             '    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0</div>\n'
             '  </div>\n'
             '</section>'
@@ -1964,7 +2179,7 @@ def build_combined_html_for_edition(
             '  <div class="cover-meta">\n'
             f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录 {len(chapters)} 篇正文，另附 {len(authored_research(cfg))} 篇手册和 6 个实验室的链接）</div>\n'
             f'    <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
-            '    <div><strong>信息截止日期：2026-12-15</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
+            f'    <div><strong>信息截止日期：{escape(cutoff)}</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
             '    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0</div>\n'
             '  </div>\n'
             '</section>'

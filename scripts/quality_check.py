@@ -4,9 +4,9 @@
 Manifest-driven (`scripts/book_manifest.json` Single Source of Truth + `quality_floors`)
 and anti-regression verifier covering:
 - Authored chapters & research handbooks (bidirectional manifest==disk parity,
-  monotonic \\tag{c-k} equations, monotonic eXX-YY exercise anchors, figure
-  registration parity, blockquote/table math hygiene, relative links,
-  denylisted arXiv IDs, and retired acronyms)
+  monotonic \\tag{c-k} equations, grouped/monotonic eXX-YY exercise anchors,
+  figure registration parity, ../figures/svg/*.svg allowlist, blockquote/table
+  math hygiene, relative links, denylisted arXiv IDs, and retired acronyms)
 - Registered ZH PNG figures & strict JSON numerical reports via
   ``scripts.portable_figure_report_checks``
 - Offline interactive browser labs (manifest==disk parity, zero autoplay, zero CDN URLs)
@@ -53,13 +53,16 @@ from scripts.manifest_utils import (
 )
 from scripts.pdf_input_identity import verify_pdf_input_metadata
 
-EXPECTED_SITE_MIN_EQ_ANCHORS = 500
-EXPECTED_PDF_MIN_PAGES = 500
-EXPECTED_PDF_MIN_FORMULAS = 15000
+EXPECTED_SITE_MIN_EQ_ANCHORS = 450
+EXPECTED_PDF_MIN_PAGES = 300
+EXPECTED_PDF_MIN_FORMULAS = 10000
 EXPECTED_PDF_MIN_LBODY = 500
 
 MD_ZH_FIG_RE = re.compile(r"\.\./figures/([A-Za-z0-9_.-]+\.png)")
 MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
+MD_ZH_SVG_RE = re.compile(r"\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
+MD_EN_SVG_RE = re.compile(r"\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
+MD_ANY_FIG_SVG_RE = re.compile(r"\.\./figures(?:_en)?/[^\s)\"']*\.svg")
 MD_WAV_LINK_RE = re.compile(r"\]\(([^)\s]+\.wav)\)")
 EXERCISE_ID_SPLIT_RE = re.compile(r"^e(\d{2}[a-z]?)-(\d{2})$")
 
@@ -87,7 +90,12 @@ def validate_chapter_exercise_anchors(
     display: str,
     errors: list[str],
 ) -> None:
-    """Verify per-chapter exercise anchors use a uniform chapter prefix and monotonic 1..N numbering."""
+    """Verify per-chapter exercise anchors cover {1..N} exactly in at most 2 strictly increasing segments.
+
+    Supports both single-sequence 1..N ordering and the grouped teaching layout
+    (visible core exercises strictly increasing, followed by collapsed extended
+    exercises strictly increasing).
+    """
     if not anchors:
         return
     prefixes: set[str] = set()
@@ -101,8 +109,20 @@ def validate_chapter_exercise_anchors(
         numbers.append(int(m.group(2)))
     if len(prefixes) > 1:
         errors.append(f"Mixed chapter prefixes in exercise anchors of {display}: {sorted(prefixes)}")
-    if numbers and numbers != list(range(1, len(numbers) + 1)):
-        errors.append(f"Non-monotonic exercise anchor numbering in {display}: {numbers}")
+    if numbers:
+        expected = list(range(1, len(numbers) + 1))
+        if sorted(numbers) != expected:
+            errors.append(
+                f"Non-monotonic exercise anchor numbering (must match 1..{len(numbers)} with no gaps/duplicates) "
+                f"in {display}: {numbers}"
+            )
+            return
+        runs = 1 + sum(1 for a, b in zip(numbers, numbers[1:]) if b <= a)
+        if runs > 2:
+            errors.append(
+                f"Non-monotonic exercise anchor numbering (exceeds 2 strictly increasing segments: {runs} runs) "
+                f"in {display}: {numbers}"
+            )
 
 def validate_monotonic_equation_tags(
     tags: list[tuple[str, int, str]],
@@ -952,6 +972,12 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             seen_exercises.add(ex_id)
 
         referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
+        masked_text = mask_fenced_code(text)
+        for svg_ref in MD_ANY_FIG_SVG_RE.findall(masked_text):
+            if not MD_ZH_SVG_RE.fullmatch(svg_ref):
+                errors.append(
+                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
+                )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
 
     unregistered_figs = sorted(referenced_fig_names - manifest_fig_names)

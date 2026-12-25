@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
 """Manifest-driven English static course website builder (site_en/).
 
+Mirrors the modern architecture of `scripts/build_site.py` while keeping every
+UI label, interactive workbench (`glossary.html`, `ecosystem.html`), and data
+bundle (`glossary_data.js`, `ecosystem_data.js`, `labs_data.js`) strictly English
+(zero CJK leakage).
+
 Usage (from repository root):
     .venv/bin/python scripts/build_site_en.py
+    .venv/bin/python scripts/build_site_en.py --out-dir /tmp/site_en
 """
 from __future__ import annotations
 
-from collections import Counter
+import argparse
+from datetime import date
 import hashlib
 from html import escape
+import inspect
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -24,15 +34,16 @@ from scripts.build_markdown_helpers import (
     validate_url_schemes,
 )
 from scripts.build_site import (
-    LEGACY_HTML_REDIRECTS,
-    load_redirect_spec,
-    render_in_page_fragment_redirect_script,
-    _render_legacy_redirect_html,
-    render_legacy_redirect_html,
+    COURSE_HEADER_STRIP_RE,
     COURSE_HOME_FILES,
+    FALLBACK_HIGHLIGHT_JS,
+    FALLBACK_SITE_HELPER_JS,
     INLINE_LAYOUT_PATH,
+    LEGACY_HTML_REDIRECTS,
     SITE_CSS,
     WEB_MATH_FIT_JS,
+    WORKBENCH_CSS,
+    _render_legacy_redirect_html,
     anchor_numbered_equations,
     assign_heading_ids,
     enhance_body_html,
@@ -42,24 +53,39 @@ from scripts.build_site import (
     link_equation_references,
     link_figure_references,
     load_course_home,
+    load_redirect_spec,
+    render_in_page_fragment_redirect_script,
+    render_legacy_redirect_html,
     render_markdown,
     render_topbar,
     wrap_and_anchor_figures,
 )
-from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import (
     authored_chapters,
     authored_research,
+    edition_cutoff_date,
     load_manifest,
 )
+from scripts.publication_inputs import publication_assets
+from scripts.shared_content_render import enhance_callouts, expand_ecosystem_slices
+from scripts import site_data_bundle
+
+try:
+    from scripts import site_shell as _site_shell
+except Exception:
+    _site_shell = None
 
 SRC_EN = ROOT / "chapters_en"
 RESEARCH_SRC_EN = ROOT / "codes" / "chapters" / "ch00" / "research_en"
 OUT_EN = ROOT / "site_en"
 COURSE_HOME_EN_ROOT = ROOT / "scripts" / "course_home_en"
 
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+_GLOSSARY_NUM_RE = re.compile(r"^#?(\d{1,4})$")
+
 PART_EN_MAP = {
     "导读与预备": "Overview & Foundations",
+    "第 0 部分 · 零 GPU 入门与全景导览": "Part 0: Zero-GPU Entry & Panoramic Navigation",
     "第一部分 · 底层原理与核心架构": "Part I · Core Principles & Architectures",
     "第二部分 · 核心任务体系": "Part II · Core Speech & Audio Tasks",
     "第三部分 · 训练、实时对话与生产工程": "Part III · Training, Full-Duplex Dialogue & Production",
@@ -74,7 +100,7 @@ HB_TITLE_EN = {
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
     "hb05": "HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
-    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 251-Repo Licenses",
+    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
 
@@ -94,6 +120,96 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 """
 
+WORKBENCH_EN_DARK_CSS = """
+/* Dark-mode overrides for glossary.html & ecosystem.html workbenches */
+[data-theme="dark"] .wb-hero {
+  background: linear-gradient(135deg, #1A222C 0%, #151B23 100%);
+  border-color: var(--line, #2A333E);
+}
+[data-theme="dark"] .wb-kpi,
+[data-theme="dark"] .gl-card,
+[data-theme="dark"] .calc-bar-row,
+[data-theme="dark"] .ruler-card {
+  background: var(--bg-panel, #171D25);
+  border-color: var(--line, #2A333E);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .gl-card.is-collision {
+  background: rgba(240, 122, 106, 0.08);
+}
+[data-theme="dark"] .gl-def { color: var(--ink-2, #C8D1DC); }
+[data-theme="dark"] .wb-search,
+[data-theme="dark"] .wb-select {
+  background: var(--bg-soft, #1C242E);
+  border-color: var(--line-strong, #3E4B5B);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .wb-chip,
+[data-theme="dark"] .wb-letter,
+[data-theme="dark"] .wb-tab,
+[data-theme="dark"] .eco-proto,
+[data-theme="dark"] .calc-grid {
+  background: var(--bg-soft, #1C242E);
+  border-color: var(--line, #2A333E);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .wb-chip.is-active,
+[data-theme="dark"] .wb-letter.is-active,
+[data-theme="dark"] .wb-tab.is-active {
+  background: var(--cobalt, #79AEF2);
+  border-color: var(--cobalt, #79AEF2);
+  color: #101419;
+}
+[data-theme="dark"] .calc-bar-track { background: #26303D; }
+[data-theme="dark"] .ruler-tier--excellent { background: rgba(73, 184, 174, 0.14); border-color: rgba(73, 184, 174, 0.36); }
+[data-theme="dark"] .ruler-tier--good { background: rgba(121, 174, 242, 0.14); border-color: rgba(121, 174, 242, 0.36); }
+[data-theme="dark"] .ruler-tier--warn { background: rgba(233, 166, 77, 0.14); border-color: rgba(233, 166, 77, 0.36); }
+[data-theme="dark"] .ruler-tier--bad { background: rgba(240, 122, 106, 0.14); border-color: rgba(240, 122, 106, 0.36); }
+[data-theme="dark"] .ruler-redline { color: #F07A6A; border-top-color: #2A333E; }
+"""
+
+
+def _strip_cjk(text: str) -> str:
+    """Remove any stray CJK characters and tidy punctuation/whitespace for strict EN output."""
+    if not text:
+        return ""
+    cleaned = _CJK_RE.sub(" ", text)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _strip_cjk_deep(obj: Any) -> Any:
+    if isinstance(obj, str):
+        return _strip_cjk(obj)
+    if isinstance(obj, list):
+        return [_strip_cjk_deep(v) for v in obj]
+    if isinstance(obj, dict):
+        return {k: _strip_cjk_deep(v) for k, v in obj.items()}
+    return obj
+
+
+def _call_shell_compat(fn_name: str, *args, **kwargs):
+    """Safely invoke an optional helper exported by scripts/site_shell.py."""
+    if _site_shell is None:
+        return None
+    fn = getattr(_site_shell, fn_name, None)
+    if not callable(fn):
+        return None
+    try:
+        sig = inspect.signature(fn)
+        accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+        filtered_kw = kwargs if accepts_var_kw else {k: v for k, v in kwargs.items() if k in sig.parameters}
+        return fn(*args, **filtered_kw)
+    except Exception:
+        return None
+
+
+def _append_lang_en(url_without_frag: str) -> str:
+    """Append lang=en query parameter cleanly without duplicating existing lang params."""
+    if re.search(r"(?:^|[?&])lang=", url_without_frag, re.I):
+        return url_without_frag
+    sep = "&" if "?" in url_without_frag else "?"
+    return f"{url_without_frag}{sep}lang=en"
+
 
 def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
     chapter_map = {ch["file"]: ch["html"] for ch in manifest["chapters"] if ch.get("authored")}
@@ -103,23 +219,26 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
         attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
         if href.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
-        base, frag = (href.split("#", 1) + [""])[:2]
+        base_with_q, frag = (href.split("#", 1) + [""])[:2]
+        base, query = (base_with_q.split("?", 1) + [""])[:2]
+        query_part = f"?{query}" if query else ""
         frag_part = f"#{frag}" if frag else ""
         if not in_research:
             if base in chapter_map:
-                return f'{attr}={quote_ch}{chapter_map[base]}{frag_part}{quote_ch}'
+                return f'{attr}={quote_ch}{chapter_map[base]}{query_part}{frag_part}{quote_ch}'
             if base.startswith(("chapters_en/", "chapters/")):
                 fname = Path(base).name
                 if fname in chapter_map:
-                    return f'{attr}={quote_ch}{chapter_map[fname]}{frag_part}{quote_ch}'
+                    return f'{attr}={quote_ch}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
             if base in ("../codes/chapters/ch00/research_en/README.md", "../codes/chapters/ch00/research/README.md"):
                 return f'{attr}={quote_ch}research/index.html{frag_part}{quote_ch}'
             if base.startswith(("../codes/chapters/ch00/research_en/", "../codes/chapters/ch00/research/")):
                 fname = Path(base).name
                 if fname in research_map:
                     return f'{attr}={quote_ch}research/{research_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith("../assets/readme/lab/lab0") and base.endswith(".html"):
-                return f'{attr}={quote_ch}{base}?lang=en{frag_part}{quote_ch}'
+            if base.startswith(("../assets/readme/lab/lab0", "../assets/readme/lab/sim")) and base.endswith(".html"):
+                target = _append_lang_en(base_with_q)
+                return f'{attr}={quote_ch}{target}{frag_part}{quote_ch}'
         else:
             if base in research_map:
                 return f'{attr}={quote_ch}{research_map[base]}{frag_part}{quote_ch}'
@@ -127,31 +246,82 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
                 fname = Path(base).name
                 if fname in chapter_map:
                     return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith("../../../../assets/readme/lab/lab0") and base.endswith(".html"):
-                return f'{attr}={quote_ch}../../{base[len("../../../../"):]}?lang=en{frag_part}{quote_ch}'
+            if base.startswith(("../../../../assets/readme/lab/lab0", "../../../../assets/readme/lab/sim")) and base.endswith(".html"):
+                rel_lab = f"../../{base_with_q[len('../../../../'):]}"
+                return f'{attr}={quote_ch}{_append_lang_en(rel_lab)}{frag_part}{quote_ch}'
             if base.startswith("../../../../"):
-                return f'{attr}={quote_ch}../../{base[len("../../../../"):]}{frag_part}{quote_ch}'
+                return f'{attr}={quote_ch}../../{base_with_q[len("../../../../"):]}{frag_part}{quote_ch}'
             if base.startswith("../../../"):
-                return f'{attr}={quote_ch}../../codes/{base[len("../../../"):]}{frag_part}{quote_ch}'
+                return f'{attr}={quote_ch}../../codes/{base_with_q[len("../../../"):]}{frag_part}{quote_ch}'
             if base.startswith("../../"):
-                return f'{attr}={quote_ch}../../codes/chapters/{base[len("../../"):]}{frag_part}{quote_ch}'
+                return f'{attr}={quote_ch}../../codes/chapters/{base_with_q[len("../../"):]}{frag_part}{quote_ch}'
             if base.startswith("../"):
-                return f'{attr}={quote_ch}../../codes/chapters/ch00/{base[len("../"):]}{frag_part}{quote_ch}'
+                return f'{attr}={quote_ch}../../codes/chapters/ch00/{base_with_q[len("../"):]}{frag_part}{quote_ch}'
         return match.group(0)
 
-    return re.sub(r'(href|src)=(["\'])([^"\']+)\2', fix_href, html_body)
+    return re.sub(r'(href|src|data-sim-src)=(["\'])([^"\']+)\2', fix_href, html_body)
+
+
+def render_topbar_en(
+    manifest: dict,
+    current_html: str = "",
+    *,
+    in_research: bool = False,
+    counterpart_rel: str = "../site/index.html",
+) -> str:
+    """Render unified English 5-item top navigation bar via site_shell (zero CJK)."""
+    active_tab = (
+        "home"
+        if (not in_research and current_html == "index.html")
+        else (
+            "handbooks"
+            if in_research
+            else (
+                "ecosystem"
+                if current_html == "ecosystem.html"
+                else ("glossary" if current_html == "glossary.html" else "")
+            )
+        )
+    )
+    shell_bar = _call_shell_compat(
+        "render_topbar",
+        active_tab=active_tab,
+        lang="en",
+        rel_prefix="../" if in_research else "",
+        manifest=manifest,
+        counterpart_href=counterpart_rel,
+        current_html=current_html,
+    )
+    if isinstance(shell_bar, str) and shell_bar.strip():
+        return shell_bar
+    return render_topbar(
+        manifest,
+        current_html,
+        in_research=in_research,
+        counterpart_rel=counterpart_rel,
+        english=True,
+    )
 
 
 def render_sidebar_en(
     manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False
 ) -> str:
     prefix = "../" if in_research else ""
+    cutoff = edition_cutoff_date(manifest)
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
-        '<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>',
+        f'<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff {escape(cutoff)}</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
+        '<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">',
+        f'<li><a href="{prefix}ecosystem.html"'
+        + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "")
+        + '>Ecosystem &amp; 3-Track Cost Workbench</a></li>',
+        f'<li><a href="{prefix}glossary.html"'
+        + (' class="active"' if (not in_research and current_html == "glossary.html") else "")
+        + '>Interactive Glossary &amp; Symbol Disambiguation</a></li>',
+        '</ul>',
     ]
     current_part = None
     in_list = False
@@ -201,6 +371,2076 @@ def render_sidebar_en(
     return "\n".join(parts_html)
 
 
+# ---------------------------------------------------------------------------
+# Strict Zero-CJK English Data Bundles (glossary_data.js, ecosystem_data.js, labs_data.js)
+# ---------------------------------------------------------------------------
+
+_LIFECYCLE_EN_SUPPLEMENTS: list[dict[str, Any]] = [
+    {
+        "provider": "OpenAI",
+        "apis": ["Sora 2", "Sora 2 Pro"],
+        "status": "permanently_shutdown",
+        "effective_date": "2026-09-24",
+        "recommended_replacement": "OpenMOSS MOVA / LTX-2.5 / Kling 4.5 Preview",
+        "note": "Hard shutdown on 2026-09-24; retained only as a historical joint audio-video generation reference.",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["lyria-realtime-exp"],
+        "status": "permanently_shutdown",
+        "effective_date": "2026-12-15",
+        "recommended_replacement": "Lyria 4 ($0.10/track, 48 kHz stereo)",
+        "note": "Hard shutdown on 2026-12-15; superseded by GA Lyria 4.",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
+        "status": "price_change_upcoming",
+        "scheduled_shutdown": "2027-01-01",
+        "recommended_replacement": "New official rate card effective 2027-01-01 (2x adjustment)",
+        "note": "Flash TTS increases from $9 to $18 / 1M audio output tokens; Flash-Lite TTS from $6 to $12 / 1M.",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["gpt-4o", "gpt-4.1 (audio/chat legacy)"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-01-14",
+        "recommended_replacement": "gpt-live-1.2 / gpt-realtime-2.1",
+        "note": "OpenAI 2027 Q1 retirement wave 2; migrate legacy audio chat entrypoints ahead of cutoff.",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["gpt-realtime (legacy)", "gpt-audio (legacy)"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-01-20",
+        "recommended_replacement": "gpt-live-1.2 / gpt-realtime-2.1",
+        "note": "OpenAI 2027 Q1 retirement wave 3; legacy realtime and audio endpoints sunset.",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["gemini-3.1-flash-tts-preview"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-01-30",
+        "recommended_replacement": "gemini-3.8-flash-tts",
+        "note": "Official deprecation window extended to 2027-01-30 (still in transition as of 2026-12-25).",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["whisper-1", "gpt-4o-transcribe (legacy)"],
+        "status": "deprecated",
+        "scheduled_shutdown": "2027-02-26",
+        "recommended_replacement": "gpt-transcribe ($0.0045/min) / gpt-live-transcribe ($0.017/min)",
+        "note": "OpenAI 2027 Q1 retirement wave 4; classic whisper-1 hosted API retires.",
+    },
+    {
+        "provider": "Google DeepMind",
+        "apis": ["gemini-live-1", "gemini-live-duplex-1"],
+        "status": "active",
+        "release_date": "2026-12-16",
+        "recommended_replacement": "GA production flagship",
+        "note": "gemini-live-1 offers 95% implicit context caching and 1 FPS video at $0.015/min; gemini-live-duplex-1 bills per-second linearly ($0.09/min audio, $0.105/min A/V, $0.02/min standby).",
+    },
+    {
+        "provider": "Meta",
+        "apis": ["muse-realtime-voice-1.0 (Meta Muse)"],
+        "status": "active",
+        "release_date": "2026-12-17",
+        "recommended_replacement": "GA production flagship",
+        "note": "Meta's native full-duplex S2S API (wss://api.meta.ai/v1/voice/realtime) at $0.02/min with async background task delegation.",
+    },
+    {
+        "provider": "OpenAI",
+        "apis": ["gpt-live-1.2"],
+        "status": "active",
+        "release_date": "2026-12-18",
+        "recommended_replacement": "GA production flagship",
+        "note": "Native full-duplex audio, video, and screen sharing at $0.05/min audio, $0.07/min A/V, and $0.02/min standby (backend LLM tokens billed separately).",
+    },
+    {
+        "provider": "Mistral AI",
+        "apis": ["Voxtral 3.1 (Transcribe / Realtime / Mini TTS 3.1)"],
+        "status": "active",
+        "release_date": "2026-12-21",
+        "recommended_replacement": "Replaces Voxtral 3",
+        "note": "Mini Transcribe 3.1 $0.0035/min, Realtime 3.1 $0.008/min, and Mini TTS 3.1 $13/1M chars across 39 languages / 43 voices.",
+    },
+    {
+        "provider": "Alibaba",
+        "apis": ["qwen3.8-omni-flash-realtime"],
+        "status": "active",
+        "release_date": "2026-12-23",
+        "recommended_replacement": "Model Studio OpenAI-compatible Realtime API",
+        "note": "Sub-second multimodal realtime audio endpoint (distinct from text-output qwen3.8-omni-flash).",
+    },
+]
+
+_METRIC_RULERS_EN: list[dict[str, Any]] = [
+    {
+        "id": "wer",
+        "name": "WER / CER / MER (Word / Char / Mixed Error Rate)",
+        "direction": "Lower is better (↓)",
+        "unit": "%",
+        "tiers": [
+            {"level": "excellent", "label": "Excellent", "range": "< 3% (clean) / < 7% (complex)", "feel": "Virtually zero manual cleanup; occasional rare named-entity spelling slips."},
+            {"level": "good", "label": "Production-Ready", "range": "3%-6% (clean) / 7%-12% (noisy)", "feel": "Fluent daily dialogue and captions; long-tail domain terms benefit from hotwords/RAG."},
+            {"level": "warn", "label": "Caution", "range": "12%-20%", "feel": "1-3 wrong words per utterance; downstream LLM intent understanding starts drifting."},
+            {"level": "bad", "label": "Unusable", "range": "> 20%", "feel": "Severe semantic gaps causing repeated clarification loops in voice agents."},
+        ],
+        "redline": "Lock the exact text normalizer (e.g. Whisper Normalizer) across systems; report MER on code-switching rather than English-only WER.",
+        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+    },
+    {
+        "id": "v2v",
+        "name": "V2V End-to-End Latency / TTFA (Time-to-First-Audio)",
+        "direction": "Lower is better (↓)",
+        "unit": "ms",
+        "tiers": [
+            {"level": "excellent", "label": "Live Phone Feel", "range": "V2V < 350 ms / TTFA < 180 ms", "feel": "Matches natural ~200 ms human turn-taking cadence with almost zero perceived pause."},
+            {"level": "good", "label": "Smooth Dialogue", "range": "V2V 350-550 ms / TTFA 180-300 ms", "feel": "Responsive conversation; feels natural when paired with <=150 ms barge-in yield."},
+            {"level": "warn", "label": "Noticeable Lag", "range": "V2V 600-1000 ms", "feel": "Users often think the agent missed them and speak again, causing double barge-ins."},
+            {"level": "bad", "label": "Walkie-Talkie Dead Air", "range": "V2V > 1100 ms", "feel": "Classic 3-stage serial cascade pause that breaks natural conversational flow."},
+        ],
+        "redline": "Always report P50/P95/P99 tail latencies over the full pipeline (including VAD/EOT and network jitter), not single-module first-frame time.",
+        "chapter_url": "09_full-duplex-dialogue.html#sec-9-1",
+    },
+    {
+        "id": "utmos",
+        "name": "Blind Human MOS / UTMOS Proxy Naturalness",
+        "direction": "Higher is better (↑)",
+        "unit": "1-5 scale",
+        "tiers": [
+            {"level": "excellent", "label": "Near-Human", "range": ">= 4.2", "feel": "Rich timbre and fluid prosody; difficult to distinguish from human speech in blind tests."},
+            {"level": "good", "label": "Commercial Quality", "range": "3.8-4.2", "feel": "Clean and intelligible; subtle flatness may appear on long emotional shifts or breaths."},
+            {"level": "warn", "label": "Audible Synthesis", "range": "3.2-3.8", "feel": "Metallic sheen, flat intonation, or splice seams cause listener fatigue over long sessions."},
+            {"level": "bad", "label": "Severe Degradation", "range": "< 3.2", "feel": "Robotic buzzing, muffled syllables, or tone collapse unsuitable for live dialogue."},
+        ],
+        "redline": "Redline 1: Never compare absolute MOS across separate listening panels. Redline 2: Proxy scores (UTMOS/FAD/LLM judges) never replace blind human listening.",
+        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-2",
+    },
+    {
+        "id": "sim",
+        "name": "SIM-o (Speaker Similarity vs. Original Reference)",
+        "direction": "Higher is better (↑)",
+        "unit": "Cosine [-1, 1]",
+        "tiers": [
+            {"level": "excellent", "label": "High Fidelity", "range": ">= 0.72", "feel": "Timbre, vocal tract placement, and voiceprint closely match the enrolled speaker."},
+            {"level": "good", "label": "Clearly Recognizable", "range": "0.60-0.72", "feel": "Identifiable as the same speaker, with mild drift under strong emotion or cross-lingual transfer."},
+            {"level": "warn", "label": "Loose Resemblance", "range": "0.45-0.60", "feel": "Only gender and rough age match; familiar listeners notice a different voice."},
+            {"level": "bad", "label": "Identity Lost", "range": "< 0.45", "feel": "Collapses back toward the model's average default voice."},
+        ],
+        "redline": "Always lock cross-model comparisons to SIM-o (original reference waveform); never inflate scores using SIM-r (codec-reconstructed reference).",
+        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+    },
+    {
+        "id": "rtf",
+        "name": "Hop-Normalized RTF / RTFx (Real-Time Factor)",
+        "direction": "RTF lower is better (↓) / RTFx higher is better (↑)",
+        "unit": "ratio / speedup",
+        "tiers": [
+            {"level": "excellent", "label": "High-Concurrency Headroom", "range": "RTF < 0.10 (RTFx > 10x)", "feel": "One GPU sustains dozens of concurrent streaming sessions with rock-solid tail latency."},
+            {"level": "good", "label": "Stable Real-Time", "range": "RTF 0.10-0.50 (RTFx 2-10x)", "feel": "Handles single to moderate concurrent streaming without queue buildup."},
+            {"level": "warn", "label": "Queue Edge", "range": "RTF 0.50-0.95", "feel": "Minor traffic bursts trigger backlog accumulation and chunk-to-chunk jitter spikes."},
+            {"level": "bad", "label": "Non-Real-Time", "range": "RTF >= 1.0 (RTFx <= 1x)", "feel": "Slower than playback; lag grows linearly as (RTF - 1)*T over continuous speech."},
+        ],
+        "redline": "Redline 3: Streaming RTF must divide by newly emitted hop duration D_hop, never by overlapped window duration D_win.",
+        "chapter_url": "14_streaming-serving-edge.html#sec-14-1",
+    },
+    {
+        "id": "erle",
+        "name": "ERLE (Echo Return Loss Enhancement)",
+        "direction": "Higher is better (↑)",
+        "unit": "dB",
+        "tiers": [
+            {"level": "excellent", "label": "Clean Full-Duplex", "range": ">= 25 dB", "feel": "Loudspeaker playback rarely bleeds into the mic; safe for simultaneous talk-and-listen."},
+            {"level": "good", "label": "Production Acceptable", "range": "15-25 dB", "feel": "Reliable at normal room volume; residual echo suppression handles close-mic peaks."},
+            {"level": "warn", "label": "Echo Leakage", "range": "8-15 dB", "feel": "High speaker volume frequently triggers false self-barge-in interruptions."},
+            {"level": "bad", "label": "Self-Barge-In Loop", "range": "< 8 dB", "feel": "Agent cuts itself off within 100 ms of speaking, causing stutter loops."},
+        ],
+        "redline": "Verify on real speakerphone / laptop loudspeaker hardware (not headphones alone) to catch WebAudio AEC bypass bugs.",
+        "chapter_url": "10_voice-agent-engineering.html#sec-10-3",
+    },
+    {
+        "id": "sync",
+        "name": "Audio-Visual Sync Offset Δ_sync (ITU-R BT.1359)",
+        "direction": "Closer to 0 ms is better",
+        "unit": "ms (- = audio late, + = audio early)",
+        "tiers": [
+            {"level": "excellent", "label": "Imperceptible", "range": "-45 ms to +15 ms", "feel": "Broadcast-grade lip-sync lock between speech acoustics and visemes."},
+            {"level": "good", "label": "Acceptable Window", "range": "-125 ms to +45 ms", "feel": "Within ITU-R BT.1359 acceptability bounds (humans tolerate lagging audio more than early audio)."},
+            {"level": "warn", "label": "Visible Drift", "range": "-185 to -125 ms or +45 to +90 ms", "feel": "Viewers immediately notice lip-movement mismatch, hurting immersion."},
+            {"level": "bad", "label": "Desynchronized", "range": "< -185 ms or > +90 ms", "feel": "Audio and visual channels feel detached, degrading comprehension and trust."},
+        ],
+        "redline": "Human perception is sharply asymmetric: audio leading video by +45 ms already feels broken, far stricter than audio lag.",
+        "chapter_url": "19_embodied-av-avatars-gui-agents.html#sec-19-1",
+    },
+]
+
+_SOTA_META_EN: dict[str, tuple[str, str]] = {
+    "matrix_1_open_asr_leaderboard": ("ASR & Multilingual Transcription", "Ch 04 / Ch 15"),
+    "matrix_2_seed_tts_and_emergent_tts": ("TTS & Zero-Shot Voice Cloning", "Ch 05 / Ch 15"),
+    "matrix_3_neural_codec_reconstruction": ("Neural Audio Codecs & Low-Bitrate Reconstruction", "Ch 03 / Ch 15"),
+    "matrix_4_audio_understanding_and_reasoning": ("Audio Understanding & Acoustic Reasoning (MMAU / MMAR)", "Ch 07 / Ch 15"),
+    "matrix_5_full_duplex_and_voice_agent": ("Full-Duplex Dialogue & Voice Agents (Tau / FDB)", "Ch 09-10 / Ch 15"),
+    "matrix_6_omni_modal_and_long_audio": ("Omni-Modal Understanding & Long Audio (Video-MME)", "Ch 06 / Ch 15"),
+    "matrix_7_audiogen_v2a_music_sep": ("Music, SFX, Video-to-Audio & Separation", "Ch 08 / Ch 15"),
+}
+
+_SOTA_SUBTABLE_EN: dict[str, str] = {
+    "entries": "Core Leaderboard",
+    "granite_speech_5_0_paper_7set": "7-Set Paper Harness (Granite 5.0)",
+    "revised_2026_9set_with_urgent24": "Revised 2026 9-Set (with URGENT24 Noise)",
+    "same_harness_multilingual_qwen3_asr_tab3": "Same-Harness Multilingual (Qwen3-ASR Tab.3)",
+    "same_harness_mandarin_4set_firered": "Same-Harness Mandarin 4-Set (FireRed)",
+    "seed_tts_eval": "Seed-TTS-Eval Zero-Shot",
+    "minimax_multilingual_tts_fish_s2": "Multilingual TTS Same-Harness",
+    "edge_and_expressive_tts_2026": "2026 Edge & Expressive TTS",
+    "emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy": "EmergentTTS-Eval Win Rate (vs. 2025-05 Baseline)",
+    "signal_and_perceptual_table": "Signal Reconstruction & Perceptual Metrics",
+    "librispeech_2026_transformer_codecs": "2026 Transformer Codecs",
+    "specialized_and_continuous_codecs_2026": "Low-Frame-Rate & Continuous Latent Codecs",
+    "ultra_low_bitrate_generative_codecs": "Ultra-Low-Bitrate Generative Codecs",
+    "full_duplex_bench_v1_v15": "Full-Duplex-Bench v1 / v1.5",
+    "full_duplex_2026_frontier": "2026 Full-Duplex Frontier",
+    "full_duplex_bench_v3": "Full-Duplex-Bench v3",
+    "voice_agent_bench_table3": "VoiceAgentBench",
+    "tau3_voice_late_2026": "Tau-Voice / Tau3 Late-2026",
+    "long_audio_benchmarks": "Long-Audio Benchmarks",
+    "subtable_a_v2a_foley": "A. Video-to-Audio / Foley",
+    "subtable_b_full_song_music": "B. Full-Song Music Generation",
+    "subtable_c_prompted_separation_and_se": "C. Prompted Separation & SE",
+}
+
+
+def _classify_license_traffic_light_en(code: str, trap: str) -> tuple[str, list[str]]:
+    low = f"{code} {trap}".lower()
+    layers: list[str] = []
+    if any(k in low for k in ("gpl", "agpl", "copyleft", "code")):
+        layers.append("Code")
+    if any(k in low for k in ("weight", "checkpoint", "research", "nc", "non-commercial", "cpml", "revenue", "mau", "rail", "community", "facl", "closed")):
+        layers.append("Weights")
+    if any(k in low for k in ("dataset", "corpus", "emilia", "wham", "ears", "indicvoices", "provenance", "taint", "data")):
+        layers.append("Data")
+    if any(k in low for k in ("dep", "whisper", "hubert", "wavlm", "muq", "phonemizer", "espeak", "llama", "gemma")):
+        layers.append("Dependencies")
+    if not layers:
+        layers.append("Weights")
+
+    if any(
+        k in low
+        for k in (
+            "non-commercial",
+            "cc-by-nc",
+            "gpl-3",
+            "agpl",
+            "cpml",
+            "research license",
+            "oneway nc",
+            "closed",
+            "prohibits",
+            "no free commercial",
+        )
+    ):
+        light = "red"
+    elif any(
+        k in low
+        for k in ("revenue", "mau", "threshold", "terms of use", "aup", "gated", "attribution", "community", "hosted", "clause", "sa-4.0", "mit/apache")
+    ):
+        light = "yellow"
+    else:
+        light = "green"
+    return light, layers
+
+
+def parse_glossary_bundle_en(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Parse docs/glossary.md (EN section) + chapters_en/21_appendix-symbols-math.md (strictly 0 CJK)."""
+    cutoff = edition_cutoff_date(manifest)
+    chapter_by_num = site_data_bundle._build_chapter_num_map(manifest)
+    strip_md = site_data_bundle._strip_md
+    split_row = site_data_bundle._split_md_table_row
+    tex_plain = site_data_bundle._tex_to_readable_plain
+    initial_bucket = site_data_bundle._initial_bucket
+    resolve_ref = site_data_bundle._resolve_ref_url
+    classify_term = site_data_bundle._classify_glossary_term
+
+    glossary_path = root / "docs" / "glossary.md"
+    glossary_text = glossary_path.read_text(encoding="utf-8") if glossary_path.is_file() else ""
+
+    in_english = False
+    in_az = False
+    current_group = 0
+    az_abbr_by_zh: dict[str, str] = {}
+    zh_meta_by_num: dict[str, dict[str, Any]] = {}
+    en_rows: dict[str, dict[str, Any]] = {}
+
+    for raw_line in glossary_text.splitlines():
+        line = raw_line.strip()
+        if re.match(r"^##\s+English\b", line, re.IGNORECASE):
+            in_english = True
+            in_az = False
+            current_group = 0
+            continue
+        if ("A–Z" in line or "A-Z" in line) and line.startswith("##"):
+            in_az = True
+            continue
+        if line.startswith("## "):
+            in_az = False
+            gm = re.match(r"^##\s+([一二三四五六七])、(.+)$", line)
+            if gm:
+                cn_map = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7}
+                current_group = cn_map.get(gm.group(1), 0)
+            continue
+        if not line.startswith("|"):
+            continue
+        cells = split_row(line)
+        if len(cells) < 4 or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+            continue
+        if in_az and not in_english and len(cells) >= 2:
+            abbr = _strip_cjk(strip_md(cells[0]))
+            zh_name = strip_md(cells[1])
+            if abbr and zh_name and abbr.lower() != "abbreviation":
+                az_abbr_by_zh[zh_name] = abbr
+            continue
+
+        num_raw = strip_md(cells[0])
+        num_m = _GLOSSARY_NUM_RE.match(num_raw)
+        if not num_m:
+            continue
+        num = num_m.group(1).zfill(3)
+
+        if not in_english and len(cells) >= 5:
+            zh_name = strip_md(cells[1])
+            en_name = _strip_cjk(strip_md(cells[2]))
+            ref = _strip_cjk(strip_md(cells[4]))
+            zh_meta_by_num[num] = {
+                "group": current_group,
+                "en": en_name,
+                "ref": ref,
+                "abbr": az_abbr_by_zh.get(zh_name, ""),
+            }
+        elif in_english and len(cells) >= 4:
+            en_rows[num] = {
+                "en": _strip_cjk(strip_md(cells[1])),
+                "def_en": _strip_cjk(strip_md(cells[2])),
+                "ref": _strip_cjk(strip_md(cells[3])),
+            }
+
+    terms: list[dict[str, Any]] = []
+    for num in sorted(set(en_rows.keys()) | set(zh_meta_by_num.keys()), key=int):
+        zm = zh_meta_by_num.get(num, {})
+        er = en_rows.get(num, {})
+        en_term = er.get("en") or zm.get("en") or f"Term #{num}"
+        def_en = er.get("def_en") or en_term
+        ref = er.get("ref") or zm.get("ref") or ""
+        ref_clean = re.sub(r"\bCh\s*20\s*§\s*21\.3\b", "Ch 20 §20.3", ref)
+        abbr = zm.get("abbr") or site_data_bundle._extract_abbr(en_term, {})
+        abbr = _strip_cjk(abbr)
+        cat = classify_term(int(zm.get("group") or 0), ref_clean, en_term)
+        url = resolve_ref(ref_clean, chapter_by_num)
+        initial = initial_bucket(abbr or en_term)
+        plain_def = _strip_cjk(tex_plain(def_en))
+        terms.append(
+            {
+                "id": f"gl-{num}",
+                "num": num,
+                "term": en_term,
+                "en": en_term,
+                "abbr": abbr,
+                "cat": cat,
+                "category": cat,
+                "def_en": def_en,
+                "plain": plain_def,
+                "ref": ref_clean,
+                "url": url,
+                "initial": initial,
+            }
+        )
+
+    # Parse English Appendix A (supports both 54-symbol 6-domain and 94-symbol 5-column layouts)
+    appendix_candidates = [
+        root / "chapters_en" / "21_appendix-symbols-math.md",
+        root / "chapters_en" / "21_appendix-symbols-glossary.md",
+    ]
+    appendix_path = next((p for p in appendix_candidates if p.is_file()), None)
+    appendix_text = appendix_path.read_text(encoding="utf-8") if appendix_path else ""
+
+    rules_n1_n9: list[dict[str, str]] = []
+    collisions: list[dict[str, Any]] = []
+    symbols: list[dict[str, Any]] = []
+
+    section_mode = ""
+    current_domain = ""
+    sym_idx = 0
+
+    for raw_line in appendix_text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("### 21.1.1"):
+            section_mode = "rules"
+            continue
+        if line.startswith("### 21.1.2"):
+            section_mode = "collisions"
+            continue
+        if line.startswith("### 21.1.3"):
+            section_mode = "symbols"
+            continue
+        if line.startswith("## 21.2") or line.startswith("## 21.3"):
+            section_mode = ""
+            continue
+        if section_mode == "symbols" and line.startswith("#### "):
+            heading = _strip_cjk(strip_md(line[5:]))
+            if "reverse-lookup" in heading.lower() or "reverse lookup" in heading.lower():
+                section_mode = ""
+            else:
+                current_domain = heading
+            continue
+        if not section_mode or not line.startswith("|"):
+            continue
+        cells = split_row(line)
+        if len(cells) < 4 or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+            continue
+        h0 = _strip_cjk(strip_md(cells[0])).lower()
+        if h0 in (
+            "rule",
+            "rule id",
+            "colliding symbol",
+            "original colliding symbol",
+            "raw colliding symbol",
+            "symbol",
+            "letter / greek block",
+        ):
+            continue
+
+        if section_mode == "rules":
+            rules_n1_n9.append(
+                {
+                    "id": _strip_cjk(strip_md(cells[0])),
+                    "dimension": _strip_cjk(strip_md(cells[1])),
+                    "convention": _strip_cjk(strip_md(cells[2])),
+                    "anti_collision": _strip_cjk(strip_md(cells[3])),
+                }
+            )
+        elif section_mode == "collisions":
+            sym_tex = _strip_cjk(cells[0])
+            sym_plain = _strip_cjk(tex_plain(sym_tex))
+            conflict_clean = _strip_cjk(strip_md(cells[1]))
+            canonical_clean = _strip_cjk(strip_md(cells[2]))
+            chapters_clean = _strip_cjk(strip_md(cells[3]))
+            collisions.append(
+                {
+                    "id": f"col-{len(collisions) + 1:02d}",
+                    "symbol_tex": sym_tex,
+                    "symbol": sym_plain,
+                    "conflict": conflict_clean,
+                    "canonical": canonical_clean,
+                    "plain": _strip_cjk(
+                        tex_plain(f"Common conflict: {conflict_clean}. Unified book convention: {canonical_clean}")
+                    ),
+                    "chapters": chapters_clean,
+                    "cat": "symbols",
+                    "initial": initial_bucket(sym_plain),
+                    "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                }
+            )
+        elif section_mode == "symbols":
+            sym_idx += 1
+            sym_tex = _strip_cjk(cells[0])
+            sym_plain = _strip_cjk(tex_plain(sym_tex))
+            meaning_clean = _strip_cjk(strip_md(cells[1]))
+            anchor_clean = _strip_cjk(strip_md(cells[2]))
+            ref_clean = _strip_cjk(strip_md(cells[3]))
+            intuition_clean = _strip_cjk(strip_md(cells[4])) if len(cells) >= 5 else ""
+            plain_parts = [meaning_clean]
+            if anchor_clean:
+                plain_parts.append(f"({anchor_clean})")
+            if intuition_clean:
+                plain_parts.append(f"— {intuition_clean}")
+            symbols.append(
+                {
+                    "id": f"sym-{sym_idx:03d}",
+                    "symbol_tex": sym_tex,
+                    "symbol": sym_plain,
+                    "meaning": meaning_clean,
+                    "anchor": anchor_clean,
+                    "intuition": intuition_clean,
+                    "plain": _strip_cjk(tex_plain(" ".join(plain_parts))),
+                    "ref": ref_clean,
+                    "domain": current_domain,
+                    "cat": "symbols",
+                    "category": "Symbols",
+                    "initial": initial_bucket(sym_plain),
+                    "url": resolve_ref(ref_clean, chapter_by_num),
+                }
+            )
+
+    tooltip_map: dict[str, dict[str, str]] = {}
+    for t in terms:
+        entry = {
+            "id": t["id"],
+            "title": _strip_cjk(tex_plain(t["en"])),
+            "def": t["plain"],
+            "ref": t["ref"],
+            "url": f"glossary.html#{t['id']}",
+            "chapter_url": t["url"],
+            "cat": t["cat"],
+        }
+        if t["abbr"] and len(t["abbr"]) >= 2:
+            tooltip_map.setdefault(t["abbr"], entry)
+        if t["en"] and 2 <= len(t["en"]) <= 36:
+            tooltip_map.setdefault(t["en"], entry)
+    for col in collisions:
+        key = col["symbol"].split(",")[0].strip()
+        if key and key not in tooltip_map:
+            tooltip_map[key] = {
+                "id": col["id"],
+                "title": _strip_cjk(tex_plain(f"Symbol Collision · {col['symbol']}")),
+                "def": col["plain"],
+                "ref": col["chapters"],
+                "url": f"glossary.html#{col['id']}",
+                "chapter_url": col["url"],
+                "cat": "symbols",
+            }
+
+    categories_en = [
+        {"id": c["id"], "label_en": c["label_en"]}
+        for c in site_data_bundle.GLOSSARY_CATEGORIES
+    ]
+    payload: dict[str, Any] = {
+        "schema": site_data_bundle.SCHEMA_VERSION,
+        "lang": "en",
+        "cutoff_date": cutoff,
+        "categories": categories_en,
+        "counts": {
+            "terms": len(terms),
+            "symbols": len(symbols),
+            "collisions": len(collisions),
+            "rules": len(rules_n1_n9),
+            "tooltips": len(tooltip_map),
+        },
+        "terms": terms,
+        "symbols": symbols,
+        "collisions": collisions,
+        "rules_n1_n9": rules_n1_n9,
+        "tooltip_map": tooltip_map,
+    }
+    payload["bundle_sha256"] = site_data_bundle._canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+    return payload
+
+
+def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str) -> list[dict[str, Any]]:
+    strip_md = site_data_bundle._strip_md
+    items: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    def _days_until(target_date_str: str) -> int | None:
+        try:
+            return (date.fromisoformat(target_date_str) - date.fromisoformat(cutoff)).days
+        except Exception:
+            return None
+
+    def _add(raw: dict[str, Any], source_tag: str) -> None:
+        provider = _strip_cjk(strip_md(str(raw.get("provider") or "")))
+        apis_raw = raw.get("apis") or (
+            [raw["api"]] if raw.get("api") else raw.get("models") or ([raw["product"]] if raw.get("product") else [])
+        )
+        apis = [_strip_cjk(strip_md(str(a))) for a in apis_raw if str(a).strip()]
+        if not apis:
+            return
+        dedup_key = f"{provider.lower()}::{'|'.join(a.lower() for a in apis)}"
+        if dedup_key in seen_keys:
+            return
+        seen_keys.add(dedup_key)
+
+        status = str(raw.get("status") or "active").strip()
+        target_date = str(
+            raw.get("scheduled_shutdown")
+            or raw.get("effective_date")
+            or raw.get("release_date")
+            or raw.get("notice_date")
+            or ""
+        ).strip()
+        days_left = _days_until(target_date) if target_date and status in ("deprecated", "price_change_upcoming") else None
+        if status in ("permanently_shutdown", "deprecated_auto_routed"):
+            urgency = "shutdown"
+        elif status == "deprecated":
+            urgency = "critical" if (days_left is not None and days_left <= 30) else "warn"
+        elif status == "price_change_upcoming":
+            urgency = "critical" if (days_left is not None and days_left <= 14) else "warn"
+        elif status in ("archived_unmaintained", "active_no_native_audio_input"):
+            urgency = "caution"
+        else:
+            urgency = "active"
+
+        items.append(
+            {
+                "provider": provider,
+                "apis": apis,
+                "status": status,
+                "urgency": urgency,
+                "target_date": target_date,
+                "days_left": days_left,
+                "replacement": _strip_cjk(strip_md(str(raw.get("recommended_replacement") or ""))),
+                "note": _strip_cjk(strip_md(str(raw.get("note") or ""))),
+                "source_tag": source_tag,
+            }
+        )
+
+    for entry in _LIFECYCLE_EN_SUPPLEMENTS:
+        _add(entry, cutoff)
+    for entry in snapshot_notices:
+        if isinstance(entry, dict):
+            _add(entry, "snapshot")
+
+    urgency_rank = {"shutdown": 0, "critical": 1, "warn": 2, "caution": 3, "active": 4}
+    items.sort(
+        key=lambda x: (
+            urgency_rank.get(x["urgency"], 9),
+            x["days_left"] if isinstance(x["days_left"], int) else 99999,
+            x["provider"],
+        )
+    )
+    return items
+
+
+def _clean_sota_matrices_en(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
+    strip_md = site_data_bundle._strip_md
+    strip_deep = site_data_bundle._strip_md_deep
+    out: list[dict[str, Any]] = []
+    for idx, (m_key, m_val) in enumerate(raw_matrices.items(), start=1):
+        if not isinstance(m_val, dict):
+            continue
+        title, ch_ref = _SOTA_META_EN.get(m_key, (m_key, "Ch 15"))
+        proto = m_val.get("protocol_8_elements") or {}
+        tables: list[dict[str, Any]] = []
+        for sub_key, sub_val in m_val.items():
+            if sub_key == "protocol_8_elements":
+                continue
+            if isinstance(sub_val, list) and sub_val and all(isinstance(r, dict) for r in sub_val):
+                cols: list[str] = []
+                rows: list[dict[str, Any]] = []
+                for row in sub_val:
+                    flat: dict[str, Any] = {}
+                    for rk, rv in row.items():
+                        if isinstance(rv, (dict, list)):
+                            flat[rk] = _strip_cjk(json.dumps(strip_deep(rv), ensure_ascii=False))
+                        elif isinstance(rv, str):
+                            flat[rk] = _strip_cjk(strip_md(rv))
+                        else:
+                            flat[rk] = rv
+                        if rk not in cols:
+                            cols.append(rk)
+                    rows.append(flat)
+                tables.append(
+                    {
+                        "key": sub_key,
+                        "label": _SOTA_SUBTABLE_EN.get(sub_key, sub_key),
+                        "columns": cols,
+                        "rows": rows,
+                    }
+                )
+        out.append(
+            {
+                "id": f"m{idx}",
+                "key": m_key,
+                "title": title,
+                "chapter_ref": ch_ref,
+                "protocol": {
+                    "dataset": _strip_cjk(strip_md(str(proto.get("dataset_and_split") or ""))),
+                    "metric": _strip_cjk(strip_md(str(proto.get("metric_definition") or ""))),
+                    "baseline": _strip_cjk(strip_md(str(proto.get("baseline") or ""))),
+                    "caveat": _strip_cjk(strip_md(str(proto.get("stats_caveat") or ""))),
+                    "hardware": _strip_cjk(strip_md(str(proto.get("hardware_context") or ""))),
+                },
+                "tables": tables,
+                "total_rows": sum(len(t["rows"]) for t in tables),
+            }
+        )
+    return out
+
+
+def parse_labs_bundle_en(manifest: dict[str, Any], *, root: Path = ROOT) -> dict[str, Any]:
+    cutoff = edition_cutoff_date(manifest)
+    raw_labs = site_data_bundle.extract_lab_records(manifest, root=root)
+    labs_en: list[dict[str, Any]] = []
+    for rec in raw_labs:
+        labs_en.append(
+            {
+                "id": rec["id"],
+                "badge": _strip_cjk(rec["badge"]),
+                "file": rec["file"],
+                "chapters": _strip_cjk(rec.get("chapters") or ""),
+                "title_en": _strip_cjk(rec["title_en"]),
+                "summary_en": _strip_cjk(rec["summary_en"]),
+                "keywords_en": _strip_cjk(rec["keywords_en"]),
+                "authored": bool(rec.get("authored", True)),
+            }
+        )
+    payload: dict[str, Any] = {
+        "schema": site_data_bundle.SCHEMA_VERSION,
+        "lang": "en",
+        "cutoff_date": cutoff,
+        "count": len(labs_en),
+        "labs": labs_en,
+    }
+    payload["bundle_sha256"] = site_data_bundle._canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+    return payload
+
+
+def parse_ecosystem_bundle_en(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+    labs_count: int = 14,
+) -> dict[str, Any]:
+    """Build strictly-English ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json."""
+    cutoff = edition_cutoff_date(manifest)
+    strip_md = site_data_bundle._strip_md
+
+    sources_path = root / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
+    sources_raw = json.loads(sources_path.read_text(encoding="utf-8")) if sources_path.is_file() else {}
+    snap_path = root / "reports" / "snapshots" / "2026-12.json"
+    snap_raw = json.loads(snap_path.read_text(encoding="utf-8")) if snap_path.is_file() else {}
+
+    repos: list[dict[str, Any]] = []
+    cat_counts: dict[str, int] = {}
+    tier_counts: dict[str, int] = {}
+    for r in sources_raw.get("repositories", []):
+        if not isinstance(r, dict):
+            continue
+        url = str(r.get("url") or "").strip()
+        if not site_data_bundle._is_safe_url(url):
+            url = ""
+        cat_raw = str(r.get("category") or "Other").strip()
+        cat_m = re.match(r"^(Cat\s*\d+)\s*:\s*([^(]+)", cat_raw)
+        cat_code = cat_m.group(1).replace(" ", "") if cat_m else "Other"
+        cat_label = _strip_cjk(strip_md(cat_m.group(2) if cat_m else cat_raw)) or "Other"
+        tier = str(r.get("license_tier") or "unknown").strip()
+        cat_counts[cat_label] = cat_counts.get(cat_label, 0) + 1
+        tier_counts[tier] = tier_counts.get(tier, 0) + 1
+        sha = str(r.get("commit_sha") or "").strip()
+        repos.append(
+            {
+                "id": _strip_cjk(strip_md(str(r.get("id") or ""))),
+                "cat_code": cat_code,
+                "cat_label": cat_label,
+                "name": _strip_cjk(strip_md(str(r.get("name") or ""))),
+                "org": _strip_cjk(strip_md(str(r.get("org") or ""))),
+                "url": url,
+                "lang": _strip_cjk(strip_md(str(r.get("language") or ""))),
+                "code_license": _strip_cjk(strip_md(str(r.get("code_license") or ""))),
+                "weight_license": _strip_cjk(strip_md(str(r.get("weight_license") or ""))),
+                "license_tier": tier,
+                "notes": _strip_cjk(strip_md(str(r.get("data_or_dep_notes") or ""))),
+                "capabilities": _strip_cjk(strip_md(str(r.get("capabilities") or ""))),
+                "sha_short": sha[:10] if sha else "",
+                "verified_date": str(r.get("verified_date") or ""),
+            }
+        )
+
+    sota_matrices = _clean_sota_matrices_en(snap_raw.get("sota_matrices") or {})
+
+    license_gotchas: list[dict[str, Any]] = []
+    for item in snap_raw.get("four_layer_license_gotchas") or []:
+        if not isinstance(item, dict):
+            continue
+        lid = _strip_cjk(strip_md(str(item.get("id") or "")))
+        proj = _strip_cjk(strip_md(str(item.get("project") or "")))
+        code_lic = _strip_cjk(strip_md(str(item.get("code") or "")))
+        trap = _strip_cjk(strip_md(str(item.get("weight_or_dep_trap") or "")))
+        light, layers = _classify_license_traffic_light_en(code_lic, trap)
+        license_gotchas.append(
+            {
+                "id": lid,
+                "project": proj,
+                "code": code_lic,
+                "trap": trap,
+                "light": light,
+                "layers": layers,
+            }
+        )
+
+    api_lifecycle = _normalize_lifecycle_en(snap_raw.get("api_lifecycle_notices") or [], cutoff)
+
+    cp = snap_raw.get("commercial_voice_pricing_2026_12") or {}
+    be = cp.get("self_hosted_breakeven_monthly_minutes") or {}
+    pricing_tracks = {
+        "cutoff_date": cutoff,
+        "defaults": {
+            "turns_k": 10,
+            "turn_sec": 30,
+            "cache_hit_pct": 95,
+            "video_enabled": False,
+            "standby_ratio_pct": 15,
+            "monthly_minutes": 300000,
+        },
+        "self_hosted": {
+            "mlops_fte_usd_per_month": float(be.get("assumed_mlops_fte_usd_per_month", 15000)),
+            "dual_gpu_ha_fixed_usd_per_month": 3600.0,
+            "marginal_compute_transport_usd_per_min": float(
+                be.get("assumed_self_host_compute_transport_usd_per_min", 0.006)
+            ),
+            "note": "Dual-GPU HA monthly fixed cost = MLOps FTE ($15,000) + Dual-GPU HA floor ($3,600) = $18,600/mo, plus $0.006/min elastic compute & WebRTC transport.",
+        },
+        "reference_tables": _strip_cjk_deep(
+            {
+                "streaming_stt": site_data_bundle._strip_md_deep(cp.get("streaming_stt_usd_per_min") or []),
+                "streaming_tts": site_data_bundle._strip_md_deep(cp.get("streaming_tts_rates") or []),
+                "architecture_comparison": site_data_bundle._strip_md_deep(
+                    cp.get("architecture_cost_comparison_usd_per_min") or []
+                ),
+            }
+        ),
+    }
+
+    payload: dict[str, Any] = {
+        "schema": site_data_bundle.SCHEMA_VERSION,
+        "lang": "en",
+        "cutoff_date": cutoff,
+        "snapshot_date": str(snap_raw.get("snapshot_date") or cutoff),
+        "counts": {
+            "repos": len(repos),
+            "sota_matrices": len(sota_matrices),
+            "sota_rows": sum(m["total_rows"] for m in sota_matrices),
+            "license_gotchas": len(license_gotchas),
+            "api_lifecycle": len(api_lifecycle),
+            "metric_rulers": len(_METRIC_RULERS_EN),
+            "interactive_labs": labs_count,
+        },
+        "repo_categories": sorted(
+            [{"label": k, "count": v} for k, v in cat_counts.items()],
+            key=lambda x: -x["count"],
+        ),
+        "license_tiers": tier_counts,
+        "repos": repos,
+        "sota_matrices": sota_matrices,
+        "license_gotchas": license_gotchas,
+        "api_lifecycle": api_lifecycle,
+        "pricing_tracks": pricing_tracks,
+        "metric_rulers": _METRIC_RULERS_EN,
+    }
+    payload["bundle_sha256"] = site_data_bundle._canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+    return payload
+
+
+def build_data_bundles_en(
+    out_dir: Path,
+    *,
+    manifest: dict[str, Any],
+    root: Path = ROOT,
+) -> dict[str, dict[str, Any]]:
+    """Write strictly-English glossary_data.js, ecosystem_data.js, and labs_data.js."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    labs = parse_labs_bundle_en(manifest, root=root)
+    glossary = parse_glossary_bundle_en(manifest, root=root)
+    ecosystem = parse_ecosystem_bundle_en(manifest, root=root, labs_count=int(labs["count"]))
+
+    files = (
+        ("glossary_data.js", "OMNI_GLOSSARY_DATA", glossary, "English glossary & Appendix A symbols data"),
+        ("ecosystem_data.js", "OMNI_ECOSYSTEM_DATA", ecosystem, "English ecosystem workbench data"),
+        ("labs_data.js", "OMNI_LABS_DATA", labs, "English interactive labs & micro-simulators catalog"),
+    )
+    for fname, var_name, payload, comment in files:
+        js_text = site_data_bundle.serialize_window_bundle(var_name, payload, comment=comment)
+        if _CJK_RE.search(js_text):
+            raise ValueError(f"Stray CJK character detected in English data bundle {fname}")
+        (out_dir / fname).write_text(js_text, encoding="utf-8")
+    return {"glossary": glossary, "ecosystem": ecosystem, "labs": labs}
+
+
+# ---------------------------------------------------------------------------
+# English Interactive Workbench Apps (strictly 0 CJK, pure DOM API)
+# ---------------------------------------------------------------------------
+
+GLOSSARY_APP_EN_JS = r"""/* Interactive English Glossary & Symbol Collision App (pure DOM API, zero innerHTML, zero CJK) */
+(function () {
+  "use strict";
+  var data = window.OMNI_GLOSSARY_DATA;
+  if (!data) return;
+
+  var rootEl = document.getElementById("glossary-app");
+  if (!rootEl) return;
+
+  var searchInput = document.getElementById("gl-search");
+  var catRow = document.getElementById("gl-cats");
+  var letterRow = document.getElementById("gl-letters");
+  var statusEl = document.getElementById("gl-status");
+  var gridEl = document.getElementById("gl-grid");
+  var rulesEl = document.getElementById("gl-rules-body");
+
+  var state = {
+    cat: "all",
+    letter: "ALL",
+    q: "",
+    targetId: ""
+  };
+
+  var mathTimer = null;
+  var mathChain = Promise.resolve();
+  var mathPendingTargets = [];
+  var mathStartupBound = false;
+  var mathGridEpoch = 0;
+
+  function addMathTargets(targets) {
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      if (el && mathPendingTargets.indexOf(el) === -1) {
+        mathPendingTargets.push(el);
+      }
+    }
+  }
+
+  function safeTypesetClear(nodes) {
+    var mjx = window.MathJax;
+    if (!mjx || typeof mjx.typesetClear !== "function" || !nodes || !nodes.length) return;
+    try {
+      mjx.typesetClear(nodes);
+    } catch (_e) {}
+  }
+
+  function flushMathTypeset() {
+    var mjx = window.MathJax;
+    if (!mjx) return;
+    if (typeof mjx.typesetPromise !== "function") {
+      if (mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        if (!mathStartupBound) {
+          mathStartupBound = true;
+          mjx.startup.promise.then(function () {
+            mathStartupBound = false;
+            flushMathTypeset();
+          }, function () {
+            mathStartupBound = false;
+          });
+        }
+      } else if (!mathStartupBound) {
+        mathStartupBound = true;
+        var tries = 0;
+        var poll = setInterval(function () {
+          tries += 1;
+          var cur = window.MathJax;
+          if (cur && typeof cur.typesetPromise === "function") {
+            clearInterval(poll);
+            mathStartupBound = false;
+            flushMathTypeset();
+          } else if (cur && cur.startup && cur.startup.promise && typeof cur.startup.promise.then === "function") {
+            clearInterval(poll);
+            cur.startup.promise.then(function () {
+              mathStartupBound = false;
+              flushMathTypeset();
+            }, function () {
+              mathStartupBound = false;
+            });
+          } else if (tries >= 50) {
+            clearInterval(poll);
+            mathStartupBound = false;
+          }
+        }, 80);
+      }
+      return;
+    }
+
+    var batch = mathPendingTargets.slice();
+    mathPendingTargets = [];
+    if (!batch.length) return;
+
+    var capturedEpoch = mathGridEpoch;
+    var startReady = (mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function")
+      ? mjx.startup.promise
+      : Promise.resolve();
+
+    mathChain = mathChain
+      .then(function () { return startReady; })
+      .then(function () {
+        var cur = window.MathJax;
+        if (!cur || typeof cur.typesetPromise !== "function") return;
+        var live = [];
+        for (var j = 0; j < batch.length; j++) {
+          var node = batch[j];
+          if (!node || node.isConnected === false) continue;
+          if (node === gridEl && capturedEpoch !== mathGridEpoch) continue;
+          live.push(node);
+        }
+        if (!live.length) return;
+        safeTypesetClear(live);
+        return cur.typesetPromise(live);
+      })
+      .catch(function () {});
+  }
+
+  function scheduleMathTypeset(targets, debounceMs) {
+    if (!targets || !targets.length) return;
+    addMathTargets(targets);
+    if (mathTimer) {
+      clearTimeout(mathTimer);
+      mathTimer = null;
+    }
+    var delay = typeof debounceMs === "number" ? debounceMs : 0;
+    if (delay > 0) {
+      mathTimer = setTimeout(function () {
+        mathTimer = null;
+        flushMathTypeset();
+      }, delay);
+    } else {
+      flushMathTypeset();
+    }
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().trim();
+  }
+
+  function buildAllItems() {
+    var items = [];
+    var terms = Array.isArray(data.terms) ? data.terms : [];
+    for (var i = 0; i < terms.length; i++) {
+      var t = terms[i];
+      items.push({
+        kind: "term",
+        id: t.id,
+        badge: "#" + t.num,
+        subBadge: t.abbr || "",
+        title: t.en || t.term || "",
+        sub: t.abbr ? ("Abbreviation: " + t.abbr) : "",
+        def: t.def_en || t.plain || "",
+        ref: t.ref,
+        url: t.url,
+        cat: t.cat,
+        initial: t.initial || "#",
+        searchBlob: norm(t.num + " " + t.en + " " + t.abbr + " " + t.def_en + " " + (t.plain || "") + " " + t.ref)
+      });
+    }
+    var cols = Array.isArray(data.collisions) ? data.collisions : [];
+    for (var c = 0; c < cols.length; c++) {
+      var col = cols[c];
+      items.push({
+        kind: "collision",
+        id: col.id,
+        badge: "Collision Alert",
+        subBadge: col.symbol,
+        title: "High-Collision Symbol: " + (col.symbol_tex || col.symbol),
+        sub: "Literature Conflict: " + col.conflict,
+        def: "Unified Book Disambiguation: " + col.canonical,
+        ref: col.chapters,
+        url: col.url,
+        cat: "symbols",
+        initial: col.initial || "#",
+        searchBlob: norm(col.symbol + " " + col.conflict + " " + col.canonical + " " + (col.plain || "") + " " + col.chapters + " collision symbol")
+      });
+    }
+    var syms = Array.isArray(data.symbols) ? data.symbols : [];
+    for (var s = 0; s < syms.length; s++) {
+      var sym = syms[s];
+      var defText = "Units & Anchor: " + (sym.anchor || "See Appendix A");
+      if (sym.intuition) defText += " — " + sym.intuition;
+      items.push({
+        kind: "symbol",
+        id: sym.id,
+        badge: "Core Symbol",
+        subBadge: sym.symbol,
+        title: (sym.symbol_tex || sym.symbol) + " — " + sym.meaning,
+        sub: sym.domain || "",
+        def: defText,
+        ref: sym.ref,
+        url: sym.url,
+        cat: "symbols",
+        initial: sym.initial || "#",
+        searchBlob: norm(sym.symbol + " " + sym.meaning + " " + sym.anchor + " " + (sym.intuition || "") + " " + (sym.plain || "") + " " + sym.ref + " " + sym.domain)
+      });
+    }
+    return items;
+  }
+
+  var ALL_ITEMS = buildAllItems();
+
+  function renderRules() {
+    if (!rulesEl) return;
+    safeTypesetClear([rulesEl]);
+    clear(rulesEl);
+    var rules = Array.isArray(data.rules_n1_n9) ? data.rules_n1_n9 : [];
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      var tr = document.createElement("tr");
+      var cells = [r.id, r.dimension, r.convention, r.anti_collision];
+      for (var j = 0; j < cells.length; j++) {
+        var td = document.createElement("td");
+        td.textContent = cells[j] || "";
+        tr.appendChild(td);
+      }
+      rulesEl.appendChild(tr);
+    }
+    scheduleMathTypeset([rulesEl], 16);
+  }
+
+  function renderCategoryButtons() {
+    clear(catRow);
+    var cats = Array.isArray(data.categories) ? data.categories : [];
+    var q = norm(state.q);
+    for (var i = 0; i < cats.length; i++) {
+      (function (catInfo) {
+        var cnt = 0;
+        for (var k = 0; k < ALL_ITEMS.length; k++) {
+          var it = ALL_ITEMS[k];
+          if (q && it.searchBlob.indexOf(q) === -1) continue;
+          if (catInfo.id === "all" || it.cat === catInfo.id) cnt += 1;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (state.cat === catInfo.id ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", state.cat === catInfo.id ? "true" : "false");
+        btn.textContent = catInfo.label_en + " (" + cnt + ")";
+        btn.addEventListener("click", function () {
+          state.cat = catInfo.id;
+          render();
+        });
+        catRow.appendChild(btn);
+      })(cats[i]);
+    }
+  }
+
+  function renderLetters() {
+    clear(letterRow);
+    var letters = ["ALL"];
+    for (var code = 65; code <= 90; code++) letters.push(String.fromCharCode(code));
+    letters.push("Greek", "#");
+    for (var i = 0; i < letters.length; i++) {
+      (function (L) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-letter" + (state.letter === L ? " is-active" : "");
+        btn.textContent = L === "ALL" ? "All" : L;
+        btn.addEventListener("click", function () {
+          state.letter = L;
+          render();
+        });
+        letterRow.appendChild(btn);
+      })(letters[i]);
+    }
+  }
+
+  function renderCards() {
+    mathGridEpoch += 1;
+    safeTypesetClear([gridEl]);
+    clear(gridEl);
+    var q = norm(state.q);
+    var matched = [];
+    for (var i = 0; i < ALL_ITEMS.length; i++) {
+      var it = ALL_ITEMS[i];
+      if (state.cat !== "all" && it.cat !== state.cat) continue;
+      if (state.letter !== "ALL" && it.initial !== state.letter) continue;
+      if (q && it.searchBlob.indexOf(q) === -1) continue;
+      matched.push(it);
+    }
+
+    statusEl.textContent =
+      "Showing " + matched.length + " / " + ALL_ITEMS.length + " entries (" +
+      (data.counts ? data.counts.terms : 0) + " terms + " +
+      (data.counts ? data.counts.symbols : 0) + " core symbols + " +
+      (data.counts ? data.counts.collisions : 0) + " collision alerts)";
+
+    if (!matched.length) {
+      var empty = document.createElement("p");
+      empty.textContent = "No matching entries found. Clear filters or try an acronym (e.g., RVQ, OT-CFM, GRPO, FOA).";
+      gridEl.appendChild(empty);
+      return;
+    }
+
+    for (var j = 0; j < matched.length; j++) {
+      var item = matched[j];
+      var card = document.createElement("article");
+      card.id = item.id;
+      card.className = "gl-card" + (item.kind === "collision" ? " is-collision" : "") + (state.targetId === item.id ? " is-target" : "");
+
+      var head = document.createElement("div");
+      head.className = "gl-card-head";
+      var badges = document.createElement("div");
+      badges.className = "gl-badges";
+      var b1 = document.createElement("span");
+      b1.className = "gl-badge" + (item.kind === "collision" ? " gl-badge--warn" : (item.kind === "symbol" ? " gl-badge--ok" : ""));
+      b1.textContent = item.badge;
+      badges.appendChild(b1);
+      if (item.subBadge) {
+        var b2 = document.createElement("span");
+        b2.className = "gl-badge";
+        b2.textContent = item.subBadge;
+        badges.appendChild(b2);
+      }
+      head.appendChild(badges);
+
+      var letterTag = document.createElement("span");
+      letterTag.className = "gl-en";
+      letterTag.textContent = item.initial;
+      head.appendChild(letterTag);
+      card.appendChild(head);
+
+      var titleEl = document.createElement("div");
+      titleEl.className = "gl-title";
+      titleEl.textContent = item.title;
+      card.appendChild(titleEl);
+
+      if (item.sub) {
+        var subEl = document.createElement("div");
+        subEl.className = "gl-en";
+        subEl.textContent = item.sub;
+        card.appendChild(subEl);
+      }
+
+      var defEl = document.createElement("p");
+      defEl.className = "gl-def";
+      defEl.textContent = item.def;
+      card.appendChild(defEl);
+
+      var foot = document.createElement("div");
+      foot.className = "gl-foot";
+      var refSpan = document.createElement("span");
+      refSpan.textContent = "Home: " + (item.ref || "Monograph");
+      foot.appendChild(refSpan);
+      if (item.url) {
+        var link = document.createElement("a");
+        link.href = item.url;
+        link.textContent = "Go to chapter →";
+        foot.appendChild(link);
+      }
+      card.appendChild(foot);
+      gridEl.appendChild(card);
+    }
+  }
+
+  function render(typesetDebounceMs) {
+    renderCategoryButtons();
+    renderLetters();
+    renderCards();
+    scheduleMathTypeset([gridEl], typeof typesetDebounceMs === "number" ? typesetDebounceMs : 16);
+  }
+
+  function applyHash() {
+    var h = (window.location.hash || "").replace(/^#/, "");
+    if (!h) return;
+    state.cat = "all";
+    state.letter = "ALL";
+    state.q = "";
+    if (searchInput) searchInput.value = "";
+    state.targetId = h;
+    render(16);
+    var target = document.getElementById(h);
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      state.q = searchInput.value || "";
+      state.targetId = "";
+      render(90);
+    });
+  }
+  var rulesDetails = rulesEl ? rulesEl.closest("details") : null;
+  if (rulesDetails) {
+    rulesDetails.addEventListener("toggle", function () {
+      if (rulesDetails.open && rulesEl && !rulesEl.querySelector("mjx-container")) {
+        scheduleMathTypeset([rulesEl], 0);
+      }
+    });
+  }
+  window.addEventListener("hashchange", applyHash);
+  renderRules();
+  render(16);
+  applyHash();
+})();
+"""
+
+ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-Track Live Cost Calculator (pure DOM API, zero CJK) */
+(function () {
+  "use strict";
+  var data = window.OMNI_ECOSYSTEM_DATA;
+  if (!data) return;
+
+  function clear(node) {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  }
+  function norm(s) {
+    return String(s || "").toLowerCase().trim();
+  }
+  function fmtUsd(v) {
+    return "$" + Number(v || 0).toFixed(4);
+  }
+  function fmtMoney(v) {
+    return "$" + Math.round(Number(v || 0)).toLocaleString("en-US");
+  }
+
+  /* ---- Tab Controller ---- */
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll("[data-eco-tab]"));
+  var tabPanels = Array.prototype.slice.call(document.querySelectorAll("[data-eco-panel]"));
+
+  function activateTab(tabId, updateHash) {
+    var matched = false;
+    for (var i = 0; i < tabButtons.length; i++) {
+      var id = tabButtons[i].getAttribute("data-eco-tab");
+      var active = id === tabId;
+      if (active) matched = true;
+      tabButtons[i].classList.toggle("is-active", active);
+      tabButtons[i].setAttribute("aria-selected", active ? "true" : "false");
+    }
+    if (!matched && tabButtons.length) {
+      tabId = tabButtons[0].getAttribute("data-eco-tab");
+      tabButtons[0].classList.add("is-active");
+      tabButtons[0].setAttribute("aria-selected", "true");
+    }
+    for (var p = 0; p < tabPanels.length; p++) {
+      var pid = tabPanels[p].getAttribute("data-eco-panel");
+      tabPanels[p].hidden = pid !== tabId;
+    }
+    if (updateHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "#" + tabId);
+    }
+  }
+
+  for (var tb = 0; tb < tabButtons.length; tb++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        activateTab(btn.getAttribute("data-eco-tab"), true);
+      });
+    })(tabButtons[tb]);
+  }
+
+  /* ---- Tab 1: Open-Source Repo Library ---- */
+  var repoQ = document.getElementById("repo-q");
+  var repoCat = document.getElementById("repo-cat");
+  var repoTier = document.getElementById("repo-tier");
+  var repoStatus = document.getElementById("repo-status");
+  var repoBody = document.getElementById("repo-body");
+
+  var TIER_META = {
+    permissive: { label: "Permissive Commercial", cls: "eco-pill--green" },
+    weak_copyleft: { label: "Weak Copyleft", cls: "eco-pill--yellow" },
+    community_threshold: { label: "Revenue / Community Gate", cls: "eco-pill--yellow" },
+    strong_copyleft: { label: "Strong Copyleft GPL/AGPL", cls: "eco-pill--red" },
+    non_commercial_research: { label: "Non-Commercial Research", cls: "eco-pill--red" }
+  };
+
+  function initRepoFilters() {
+    if (!repoCat) return;
+    var cats = Array.isArray(data.repo_categories) ? data.repo_categories : [];
+    for (var i = 0; i < cats.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = cats[i].label;
+      opt.textContent = cats[i].label + " (" + cats[i].count + ")";
+      repoCat.appendChild(opt);
+    }
+  }
+
+  function renderRepos() {
+    if (!repoBody) return;
+    clear(repoBody);
+    var repos = Array.isArray(data.repos) ? data.repos : [];
+    var q = norm(repoQ ? repoQ.value : "");
+    var cat = repoCat ? repoCat.value : "ALL";
+    var tier = repoTier ? repoTier.value : "ALL";
+    var hits = [];
+    for (var i = 0; i < repos.length; i++) {
+      var r = repos[i];
+      if (cat !== "ALL" && r.cat_label !== cat) continue;
+      if (tier !== "ALL" && r.license_tier !== tier) continue;
+      if (q) {
+        var blob = norm(r.id + " " + r.name + " " + r.org + " " + r.cat_label + " " + r.code_license + " " + r.weight_license + " " + r.capabilities + " " + r.notes);
+        if (blob.indexOf(q) === -1) continue;
+      }
+      hits.push(r);
+    }
+    if (repoStatus) {
+      repoStatus.textContent = "Matched " + hits.length + " / " + repos.length + " pinned upstream repositories (cutoff " + data.cutoff_date + ")";
+    }
+    for (var k = 0; k < hits.length; k++) {
+      var item = hits[k];
+      var tr = document.createElement("tr");
+
+      var tdId = document.createElement("td");
+      var codeId = document.createElement("code");
+      codeId.textContent = item.id;
+      tdId.appendChild(codeId);
+      tr.appendChild(tdId);
+
+      var tdName = document.createElement("td");
+      if (item.url && /^https?:\/\//i.test(item.url)) {
+        var a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.name;
+        tdName.appendChild(a);
+      } else {
+        tdName.textContent = item.name;
+      }
+      if (item.org) {
+        var orgDiv = document.createElement("div");
+        orgDiv.className = "gl-en";
+        orgDiv.textContent = item.org + " · " + item.cat_code;
+        tdName.appendChild(orgDiv);
+      }
+      tr.appendChild(tdName);
+
+      var tdLic = document.createElement("td");
+      var tm = TIER_META[item.license_tier] || { label: item.license_tier, cls: "eco-pill--blue" };
+      var pill = document.createElement("span");
+      pill.className = "eco-pill " + tm.cls;
+      pill.textContent = tm.label;
+      tdLic.appendChild(pill);
+      var licText = document.createElement("div");
+      licText.className = "gl-en";
+      licText.textContent = "Code: " + item.code_license + " | Weights: " + item.weight_license;
+      tdLic.appendChild(licText);
+      tr.appendChild(tdLic);
+
+      var tdCap = document.createElement("td");
+      tdCap.textContent = item.capabilities + (item.notes ? " (Note: " + item.notes + ")" : "");
+      tr.appendChild(tdCap);
+
+      var tdSha = document.createElement("td");
+      var shaCode = document.createElement("code");
+      shaCode.textContent = item.sha_short || "—";
+      tdSha.appendChild(shaCode);
+      tr.appendChild(tdSha);
+
+      repoBody.appendChild(tr);
+    }
+  }
+
+  /* ---- Tab 2: 7 SOTA Matrices ---- */
+  var sotaChips = document.getElementById("sota-chips");
+  var sotaProto = document.getElementById("sota-proto");
+  var sotaSubChips = document.getElementById("sota-subchips");
+  var sotaFilter = document.getElementById("sota-filter");
+  var sotaHead = document.getElementById("sota-thead");
+  var sotaBody = document.getElementById("sota-tbody");
+  var sotaState = { mIdx: 0, tIdx: 0 };
+
+  function renderSota() {
+    var mats = Array.isArray(data.sota_matrices) ? data.sota_matrices : [];
+    if (!mats.length || !sotaChips) return;
+    if (sotaState.mIdx >= mats.length) sotaState.mIdx = 0;
+    var mat = mats[sotaState.mIdx];
+
+    clear(sotaChips);
+    for (var i = 0; i < mats.length; i++) {
+      (function (idx, m) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (idx === sotaState.mIdx ? " is-active" : "");
+        btn.textContent = (idx + 1) + ". " + m.title + " (" + m.total_rows + ")";
+        btn.addEventListener("click", function () {
+          sotaState.mIdx = idx;
+          sotaState.tIdx = 0;
+          renderSota();
+        });
+        sotaChips.appendChild(btn);
+      })(i, mats[i]);
+    }
+
+    if (sotaProto) {
+      clear(sotaProto);
+      var p1 = document.createElement("p");
+      p1.textContent = "Home Chapter: " + mat.chapter_ref + " | Dataset & Split: " + (mat.protocol.dataset || "See source table");
+      var p2 = document.createElement("p");
+      p2.textContent = "Metrics: " + (mat.protocol.metric || "—") + " | Baseline: " + (mat.protocol.baseline || "—");
+      var p3 = document.createElement("p");
+      p3.textContent = "Same-Harness Guard: " + (mat.protocol.caveat || "Compare only under identical test splits and decoding conditions.");
+      sotaProto.appendChild(p1);
+      sotaProto.appendChild(p2);
+      sotaProto.appendChild(p3);
+    }
+
+    var tables = Array.isArray(mat.tables) ? mat.tables : [];
+    if (sotaState.tIdx >= tables.length) sotaState.tIdx = 0;
+    if (sotaSubChips) {
+      clear(sotaSubChips);
+      for (var t = 0; t < tables.length; t++) {
+        (function (tidx, tbl) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "wb-chip" + (tidx === sotaState.tIdx ? " is-active" : "");
+          b.textContent = tbl.label + " (" + tbl.rows.length + ")";
+          b.addEventListener("click", function () {
+            sotaState.tIdx = tidx;
+            renderSota();
+          });
+          sotaSubChips.appendChild(b);
+        })(t, tables[t]);
+      }
+    }
+
+    clear(sotaHead);
+    clear(sotaBody);
+    if (!tables.length) return;
+    var tbl = tables[sotaState.tIdx];
+    var cols = tbl.columns || [];
+    var trH = document.createElement("tr");
+    for (var c = 0; c < cols.length; c++) {
+      var th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = cols[c];
+      trH.appendChild(th);
+    }
+    sotaHead.appendChild(trH);
+
+    var q = norm(sotaFilter ? sotaFilter.value : "");
+    for (var r = 0; r < tbl.rows.length; r++) {
+      var row = tbl.rows[r];
+      if (q) {
+        var rowBlob = "";
+        for (var ci = 0; ci < cols.length; ci++) rowBlob += " " + String(row[cols[ci]] || "");
+        if (norm(rowBlob).indexOf(q) === -1) continue;
+      }
+      var tr = document.createElement("tr");
+      for (var cj = 0; cj < cols.length; cj++) {
+        var td = document.createElement("td");
+        var val = row[cols[cj]];
+        td.textContent = val === null || val === undefined ? "—" : String(val);
+        tr.appendChild(td);
+      }
+      sotaBody.appendChild(tr);
+    }
+  }
+
+  /* ---- Tab 3: Four-Layer License Traffic Light ---- */
+  var licLight = "ALL";
+  var licLayer = "ALL";
+  var licQ = document.getElementById("lic-q");
+  var licLightRow = document.getElementById("lic-lights");
+  var licLayerRow = document.getElementById("lic-layers");
+  var licBody = document.getElementById("lic-body");
+  var licStatus = document.getElementById("lic-status");
+
+  var LIGHT_LABEL = {
+    ALL: "All Traffic Lights",
+    red: "Red · Non-Commercial / Strong Copyleft",
+    yellow: "Yellow · Threshold / Clause Guard",
+    green: "Green · Commercial-Friendly"
+  };
+
+  function renderLicenses() {
+    if (!licBody) return;
+    var items = Array.isArray(data.license_gotchas) ? data.license_gotchas : [];
+    if (licLightRow && !licLightRow.children.length) {
+      ["ALL", "red", "yellow", "green"].forEach(function (lk) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (licLight === lk ? " is-active" : "");
+        btn.textContent = LIGHT_LABEL[lk];
+        btn.addEventListener("click", function () {
+          licLight = lk;
+          Array.prototype.forEach.call(licLightRow.children, function (b, idx) {
+            b.classList.toggle("is-active", ["ALL", "red", "yellow", "green"][idx] === licLight);
+          });
+          renderLicenses();
+        });
+        licLightRow.appendChild(btn);
+      });
+    }
+    if (licLayerRow && !licLayerRow.children.length) {
+      ["ALL", "Code", "Weights", "Data", "Dependencies"].forEach(function (ly) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (licLayer === ly ? " is-active" : "");
+        btn.textContent = ly === "ALL" ? "All 4 Layers" : ly;
+        btn.addEventListener("click", function () {
+          licLayer = ly;
+          Array.prototype.forEach.call(licLayerRow.children, function (b, idx) {
+            b.classList.toggle("is-active", ["ALL", "Code", "Weights", "Data", "Dependencies"][idx] === licLayer);
+          });
+          renderLicenses();
+        });
+        licLayerRow.appendChild(btn);
+      });
+    }
+
+    clear(licBody);
+    var q = norm(licQ ? licQ.value : "");
+    var shown = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (licLight !== "ALL" && it.light !== licLight) continue;
+      if (licLayer !== "ALL" && (!Array.isArray(it.layers) || it.layers.indexOf(licLayer) === -1)) continue;
+      if (q && norm(it.id + " " + it.project + " " + it.code + " " + it.trap).indexOf(q) === -1) continue;
+      shown += 1;
+
+      var tr = document.createElement("tr");
+      var td0 = document.createElement("td");
+      var c0 = document.createElement("code");
+      c0.textContent = it.id;
+      td0.appendChild(c0);
+      tr.appendChild(td0);
+
+      var td1 = document.createElement("td");
+      var pill = document.createElement("span");
+      pill.className = "eco-pill eco-pill--" + (it.light === "red" ? "red" : (it.light === "yellow" ? "yellow" : "green"));
+      pill.textContent = it.light === "red" ? "Red" : (it.light === "yellow" ? "Yellow" : "Green");
+      td1.appendChild(pill);
+      tr.appendChild(td1);
+
+      var td2 = document.createElement("td");
+      td2.textContent = it.project;
+      var lyDiv = document.createElement("div");
+      lyDiv.className = "gl-en";
+      lyDiv.textContent = "Layers: " + (it.layers || []).join(" / ") + " · Code: " + it.code;
+      td2.appendChild(lyDiv);
+      tr.appendChild(td2);
+
+      var td3 = document.createElement("td");
+      td3.textContent = it.trap;
+      tr.appendChild(td3);
+
+      licBody.appendChild(tr);
+    }
+    if (licStatus) licStatus.textContent = "Showing " + shown + " / " + items.length + " four-layer license audit rules";
+  }
+
+  /* ---- Tab 4: API Sunset Countdown & Three-Track Live Cost Calculator ---- */
+  var lifeBody = document.getElementById("life-body");
+  var calcBars = document.getElementById("calc-bars");
+  var calcBeBody = document.getElementById("calc-be-body");
+
+  var inTurns = document.getElementById("calc-turns");
+  var inTurnSec = document.getElementById("calc-turnsec");
+  var inCache = document.getElementById("calc-cache");
+  var inVideo = document.getElementById("calc-video");
+  var inStandby = document.getElementById("calc-standby");
+  var inMonthly = document.getElementById("calc-monthly");
+  var inHa = document.getElementById("calc-ha");
+
+  function renderLifecycle() {
+    if (!lifeBody) return;
+    clear(lifeBody);
+    var items = Array.isArray(data.api_lifecycle) ? data.api_lifecycle : [];
+    var badgeText = {
+      shutdown: { txt: "Shut Down", cls: "eco-pill--red" },
+      critical: { txt: "Urgent Countdown", cls: "eco-pill--red" },
+      warn: { txt: "Deprecation Notice", cls: "eco-pill--yellow" },
+      caution: { txt: "Boundary Note", cls: "eco-pill--yellow" },
+      active: { txt: "Active GA", cls: "eco-pill--green" }
+    };
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var tr = document.createElement("tr");
+
+      var tdSt = document.createElement("td");
+      var bm = badgeText[it.urgency] || badgeText.active;
+      var sp = document.createElement("span");
+      sp.className = "eco-pill " + bm.cls;
+      if (typeof it.days_left === "number") {
+        sp.textContent = bm.txt + " · " + it.days_left + "d left";
+      } else {
+        sp.textContent = bm.txt;
+      }
+      tdSt.appendChild(sp);
+      tr.appendChild(tdSt);
+
+      var tdApi = document.createElement("td");
+      var strong = document.createElement("strong");
+      strong.textContent = it.provider + " · " + (it.apis || []).join(" / ");
+      tdApi.appendChild(strong);
+      tr.appendChild(tdApi);
+
+      var tdDate = document.createElement("td");
+      tdDate.textContent = it.target_date || "—";
+      tr.appendChild(tdDate);
+
+      var tdNote = document.createElement("td");
+      tdNote.textContent = (it.note || "") + (it.replacement ? " [Recommended: " + it.replacement + "]" : "");
+      tr.appendChild(tdNote);
+
+      lifeBody.appendChild(tr);
+    }
+  }
+
+  function updateCalculator() {
+    if (!calcBars || !data.pricing_tracks) return;
+    var K = Number(inTurns ? inTurns.value : 10);
+    var turnSec = Number(inTurnSec ? inTurnSec.value : 30);
+    var cachePct = Number(inCache ? inCache.value : 95);
+    var videoOn = Boolean(inVideo && inVideo.checked);
+    var standbyPct = Number(inStandby ? inStandby.value : 15);
+    var monthlyMins = Number(inMonthly ? inMonthly.value : 300000);
+    var dualHa = Boolean(!inHa || inHa.checked);
+
+    var lblMap = {
+      "val-turns": K + " turns",
+      "val-turnsec": turnSec + " s/turn (total " + ((K * turnSec) / 60).toFixed(1) + " min)",
+      "val-cache": cachePct + "%",
+      "val-standby": standbyPct + "%",
+      "val-monthly": Math.round(monthlyMins / 1000).toLocaleString("en-US") + "k min/mo"
+    };
+    Object.keys(lblMap).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = lblMap[id];
+    });
+
+    var callMins = Math.max(0.5, (K * turnSec) / 60.0);
+    var activeFrac = Math.max(0.2, 1.0 - standbyPct / 100.0);
+    var standbyFrac = 1.0 - activeFrac;
+
+    var tokPerSec = 32.0;
+    var userTokPerTurn = turnSec * 0.45 * tokPerSec;
+    var sysTokPerTurn = turnSec * 0.45 * tokPerSec;
+    var sysPromptTok = 1000.0;
+    var uncachedFactor = 1.0 - (cachePct / 100.0) * 0.90;
+    var replayInTok = 0.0;
+    for (var t = 1; t <= K; t++) {
+      var historyTok = sysPromptTok + (t - 1) * (userTokPerTurn + sysTokPerTurn);
+      replayInTok += historyTok * uncachedFactor + userTokPerTurn;
+    }
+    var totalOutTok = K * sysTokPerTurn;
+    var geminiLive1PerMin =
+      ((replayInTok / 1e6) * 3.0 + (totalOutTok / 1e6) * 12.0) / callMins +
+      (videoOn ? 0.015 : 0.0);
+
+    var rawReplay = 0.0;
+    for (var t2 = 1; t2 <= K; t2++) {
+      rawReplay += sysPromptTok + (t2 - 1) * (userTokPerTurn + sysTokPerTurn) + userTokPerTurn;
+    }
+    var geminiLive1NoCache = ((rawReplay / 1e6) * 3.0 + (totalOutTok / 1e6) * 12.0) / callMins + (videoOn ? 0.015 : 0.0);
+
+    var geminiDuplex1 = activeFrac * (videoOn ? 0.105 : 0.09) + standbyFrac * 0.02;
+    var gptLive12 = activeFrac * (videoOn ? 0.07 : 0.05) + standbyFrac * 0.02 + 0.008;
+    var metaMuse = activeFrac * 0.02 + standbyFrac * 0.008;
+    var xaiGrok = activeFrac * 0.08 + standbyFrac * 0.02;
+
+    var sh = data.pricing_tracks.self_hosted || {};
+    var fixedMonth = (sh.mlops_fte_usd_per_month || 15000) + (dualHa ? (sh.dual_gpu_ha_fixed_usd_per_month || 3600) : 0);
+    var marginal = sh.marginal_compute_transport_usd_per_min || 0.006;
+    var selfHostPerMin = fixedMonth / Math.max(1000, monthlyMins) + marginal;
+
+    var rows = [
+      {
+        name: "Meta Muse Realtime Voice (Per-Second Audio)",
+        cost: metaMuse,
+        detail: videoOn
+          ? "Audio-only full-duplex (no native video input) · $0.02/min + async task delegation"
+          : "Linear $0.02/min per-second billing; does not scale quadratically with turn count K"
+      },
+      {
+        name: "Google gemini-live-1 (Token + " + cachePct + "% Implicit Cache)",
+        cost: geminiLive1PerMin,
+        detail: "Without cache (0%), same session costs " + fmtUsd(geminiLive1NoCache) + "/min" + (videoOn ? " (incl. 1 FPS video $0.015/min)" : "")
+      },
+      {
+        name: "OpenAI gpt-live-1.2 (" + (videoOn ? "A/V $0.07/min" : "Audio $0.05/min") + " + Backend LLM)",
+        cost: gptLive12,
+        detail: "Per-second front-end + $0.02/min standby + ~$0.008/min cached backend LLM tokens"
+      },
+      {
+        name: "xAI Grok Voice 3.0 (Per-Second $0.08/min)",
+        cost: xaiGrok,
+        detail: "Includes ZDR / DTMF / remote MCP" + (videoOn ? " (audio-only, no native video)" : "")
+      },
+      {
+        name: "Google gemini-live-duplex-1 (" + (videoOn ? "A/V $0.105/min" : "Audio $0.09/min") + ")",
+        cost: geminiDuplex1,
+        detail: "True full-duplex linear per-second billing + $0.02/min standby (excludes background thinking tokens)"
+      },
+      {
+        name: "Self-Hosted Open-Weight Omni (" + (dualHa ? "Dual-GPU HA Fixed " : "Single-Node Floor ") + fmtMoney(fixedMonth) + "/mo)",
+        cost: selfHostPerMin,
+        detail: "Amortized across " + Math.round(monthlyMins / 1000).toLocaleString("en-US") + "k min/mo + " + fmtUsd(marginal) + "/min compute & transport"
+      }
+    ];
+
+    var maxCost = 0.01;
+    var minCost = 999;
+    for (var r = 0; r < rows.length; r++) {
+      if (rows[r].cost > maxCost) maxCost = rows[r].cost;
+      if (rows[r].cost < minCost) minCost = rows[r].cost;
+    }
+
+    clear(calcBars);
+    for (var j = 0; j < rows.length; j++) {
+      var item = rows[j];
+      var wrap = document.createElement("div");
+      wrap.className = "calc-bar-row";
+
+      var top = document.createElement("div");
+      top.className = "calc-bar-top";
+      var nm = document.createElement("span");
+      nm.textContent = item.name;
+      var val = document.createElement("span");
+      val.textContent = fmtUsd(item.cost) + " / min (~" + fmtMoney(item.cost * monthlyMins) + "/mo)";
+      top.appendChild(nm);
+      top.appendChild(val);
+      wrap.appendChild(top);
+
+      var track = document.createElement("div");
+      track.className = "calc-bar-track";
+      var fill = document.createElement("div");
+      var pct = Math.max(4, Math.min(100, (item.cost / maxCost) * 100));
+      var cls = "calc-bar-fill";
+      if (item.cost <= minCost * 1.15) cls += " calc-bar-fill--best";
+      else if (item.cost >= 0.08) cls += " calc-bar-fill--high";
+      else if (item.cost >= 0.05) cls += " calc-bar-fill--warn";
+      fill.className = cls;
+      fill.style.width = pct.toFixed(1) + "%";
+      track.appendChild(fill);
+      wrap.appendChild(track);
+
+      var sub = document.createElement("div");
+      sub.className = "calc-bar-sub";
+      sub.textContent = item.detail;
+      wrap.appendChild(sub);
+
+      calcBars.appendChild(wrap);
+    }
+
+    if (calcBeBody) {
+      clear(calcBeBody);
+      for (var b = 0; b < rows.length - 1; b++) {
+        var apiRow = rows[b];
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td");
+        td1.textContent = apiRow.name;
+        var td2 = document.createElement("td");
+        td2.textContent = fmtUsd(apiRow.cost) + "/min";
+        var td3 = document.createElement("td");
+        var diff = apiRow.cost - marginal;
+        if (diff <= 0.0005) {
+          td3.textContent = "Self-hosting never breaks even (API below marginal cost)";
+        } else {
+          var mStar = Math.ceil(fixedMonth / diff);
+          var verdict = monthlyMins >= mStar ? "Current scale: Self-hosted cheaper" : "Current scale: API cheaper";
+          td3.textContent = Math.round(mStar).toLocaleString("en-US") + " min/mo (" + verdict + ")";
+        }
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        calcBeBody.appendChild(tr);
+      }
+    }
+  }
+
+  /* ---- Tab 5: Evaluation Metric Rulers ---- */
+  function renderMetricRulers() {
+    var box = document.getElementById("metric-rulers");
+    if (!box) return;
+    clear(box);
+    var list = Array.isArray(data.metric_rulers) ? data.metric_rulers : [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var card = document.createElement("article");
+      card.className = "ruler-card";
+
+      var head = document.createElement("div");
+      head.className = "ruler-head";
+      var h3 = document.createElement("h3");
+      h3.textContent = m.name;
+      var dir = document.createElement("span");
+      dir.className = "gl-badge";
+      dir.textContent = m.direction + " · Unit: " + m.unit;
+      head.appendChild(h3);
+      head.appendChild(dir);
+      card.appendChild(head);
+
+      var tiers = document.createElement("div");
+      tiers.className = "ruler-tiers";
+      for (var t = 0; t < (m.tiers || []).length; t++) {
+        var trItem = m.tiers[t];
+        var tdv = document.createElement("div");
+        tdv.className = "ruler-tier ruler-tier--" + trItem.level;
+        var st = document.createElement("strong");
+        st.textContent = trItem.label + " · " + trItem.range;
+        var desc = document.createElement("div");
+        desc.textContent = trItem.feel;
+        tdv.appendChild(st);
+        tdv.appendChild(desc);
+        tiers.appendChild(tdv);
+      }
+      card.appendChild(tiers);
+
+      var rl = document.createElement("p");
+      rl.className = "ruler-redline";
+      rl.textContent = "Evaluation Redline: " + m.redline + " ";
+      if (m.chapter_url) {
+        var a = document.createElement("a");
+        a.href = m.chapter_url;
+        a.textContent = "Read chapter →";
+        rl.appendChild(a);
+      }
+      card.appendChild(rl);
+      box.appendChild(card);
+    }
+  }
+
+  initRepoFilters();
+  renderRepos();
+  renderSota();
+  renderLicenses();
+  renderLifecycle();
+  updateCalculator();
+  renderMetricRulers();
+
+  if (repoQ) repoQ.addEventListener("input", renderRepos);
+  if (repoCat) repoCat.addEventListener("change", renderRepos);
+  if (repoTier) repoTier.addEventListener("change", renderRepos);
+  if (sotaFilter) sotaFilter.addEventListener("input", renderSota);
+  if (licQ) licQ.addEventListener("input", renderLicenses);
+
+  [inTurns, inTurnSec, inCache, inVideo, inStandby, inMonthly, inHa].forEach(function (ctrl) {
+    if (!ctrl) return;
+    ctrl.addEventListener("input", updateCalculator);
+    ctrl.addEventListener("change", updateCalculator);
+  });
+
+  function syncTabFromHash() {
+    var h = (window.location.hash || "").replace(/^#/, "");
+    if (h && /^tab-/.test(h)) {
+      activateTab(h, false);
+    } else {
+      activateTab("tab-repos", false);
+    }
+  }
+  window.addEventListener("hashchange", syncTabFromHash);
+  syncTabFromHash();
+})();
+"""
+
+
+def copy_shared_assets_en(
+    site_dir: Path,
+    manifest: dict,
+    *,
+    root: Path = ROOT,
+    course_home: tuple[str, str, str] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Copy/sync shared site_en/assets/* and compile strictly-English JS data bundles."""
+    assets_dir = site_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    _call_shell_compat("copy_site_assets", site_dir)
+
+    site_css_path = assets_dir / "site.css"
+    if not site_css_path.is_file():
+        site_css_path.write_text(SITE_CSS.strip() + "\n" + SITE_EN_EXTRA_CSS.strip() + "\n", encoding="utf-8")
+
+    site_js_path = assets_dir / "site.js"
+    if not site_js_path.is_file():
+        inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8") if INLINE_LAYOUT_PATH.is_file() else ""
+        site_js_path.write_text(
+            inline_js + "\n" + WEB_MATH_FIT_JS + "\n" + FALLBACK_SITE_HELPER_JS,
+            encoding="utf-8",
+        )
+
+    hl_js_path = assets_dir / "highlight.js"
+    if not hl_js_path.is_file():
+        hl_js_path.write_text(FALLBACK_HIGHLIGHT_JS, encoding="utf-8")
+
+    peaks_src = root / "assets" / "audio" / "audio_peaks.json"
+    peaks_dst = assets_dir / "audio_peaks.json"
+    if peaks_src.is_file() and not peaks_dst.is_file():
+        shutil.copy2(peaks_src, peaks_dst)
+
+    (assets_dir / "workbench.css").write_text(
+        WORKBENCH_CSS.strip() + "\n" + WORKBENCH_EN_DARK_CSS.strip() + "\n",
+        encoding="utf-8",
+    )
+    (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_EN_JS, encoding="utf-8")
+    (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_EN_JS, encoding="utf-8")
+
+    if course_home is not None:
+        _, home_css, home_js = course_home
+        if home_css:
+            (assets_dir / "home.css").write_text(home_css, encoding="utf-8")
+        if home_js:
+            (assets_dir / "home.js").write_text(home_js, encoding="utf-8")
+
+    return build_data_bundles_en(assets_dir, manifest=manifest, root=root)
+
+
+def sync_figures_en_assets(
+    site_dir: Path,
+    *,
+    root: Path = ROOT,
+    copy_png: bool = False,
+) -> tuple[int, int]:
+    """Sync figures_en/svg/*.svg (when present) and optionally figures_en/*.png into site_en/assets/figures_en/."""
+    svg_copied = 0
+    png_copied = 0
+    src_svg_dir = root / "figures_en" / "svg"
+    if src_svg_dir.is_dir():
+        dst_svg_dir = site_dir / "assets" / "figures_en" / "svg"
+        dst_svg_dir.mkdir(parents=True, exist_ok=True)
+        for p in sorted(src_svg_dir.glob("*.svg")):
+            if p.is_file():
+                shutil.copy2(p, dst_svg_dir / p.name)
+                svg_copied += 1
+    if copy_png:
+        src_png_dir = root / "figures_en"
+        if src_png_dir.is_dir():
+            dst_png_dir = site_dir / "assets" / "figures_en"
+            dst_png_dir.mkdir(parents=True, exist_ok=True)
+            for p in sorted(src_png_dir.glob("*.png")):
+                if p.is_file():
+                    shutil.copy2(p, dst_png_dir / p.name)
+                    png_copied += 1
+    return svg_copied, png_copied
+
+
+def _render_head_links_en(
+    *,
+    prefix: str,
+    extra_stylesheets: tuple[str, ...] = (),
+) -> str:
+    shell_links = _call_shell_compat("site_head_links", rel_prefix=prefix)
+    if isinstance(shell_links, str) and shell_links.strip():
+        base_links = shell_links.strip()
+    else:
+        base_links = f'<link rel="stylesheet" href="{prefix}assets/site.css">'
+    extras = [
+        f'<link rel="stylesheet" href="{prefix}{href}">'
+        for href in extra_stylesheets
+        if href
+    ]
+    return "\n".join([base_links, *extras])
+
+
+def _render_body_scripts_en(
+    *,
+    prefix: str,
+    extra_scripts: tuple[str, ...] = (),
+) -> str:
+    shell_scripts = _call_shell_compat(
+        "site_body_scripts",
+        rel_prefix=prefix,
+        include_glossary_data=True,
+        include_search=True,
+        include_highlight=True,
+    )
+    if isinstance(shell_scripts, str) and shell_scripts.strip():
+        base_scripts = shell_scripts.strip()
+    else:
+        base_scripts = "\n".join(
+            [
+                f'<script defer src="{prefix}assets/site.js"></script>',
+                f'<script defer src="{prefix}assets/highlight.js"></script>',
+                f'<script defer src="{prefix}assets/glossary_data.js"></script>',
+            ]
+        )
+    parts = [base_scripts]
+    for src in extra_scripts:
+        if src and src not in base_scripts:
+            parts.append(f'<script defer src="{prefix}{src}"></script>')
+    if f"{prefix}site_search.js" not in base_scripts:
+        parts.append(f'<script defer src="{prefix}site_search.js"></script>')
+    return "\n".join(parts)
+
+
 def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
     base = Path(root)
     h = hashlib.sha256()
@@ -210,12 +2450,18 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "scripts" / "legacy_redirects.py",
         base / "scripts" / "build_site.py",
         base / "scripts" / "build_site_en.py",
+        base / "scripts" / "site_data_bundle.py",
         base / "scripts" / "shared_content_render.py",
         base / "scripts" / "build_markdown_helpers.py",
         base / "scripts" / "site_search.py",
         base / "docs" / "glossary.md",
+        base / "reports" / "snapshots" / "2026-12.json",
+        base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
     ]
+    shell_path = base / "scripts" / "site_shell.py"
+    if shell_path.is_file():
+        paths.append(shell_path)
     course_home_en_root = base / "scripts" / "course_home_en"
     for name in COURSE_HOME_FILES:
         candidate = course_home_en_root / name
@@ -227,10 +2473,11 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         paths.append(base / "codes" / "chapters" / "ch00" / "research_en" / hb["file"])
     paths.extend(publication_assets(base, manifest, english=True))
     for p in paths:
-        h.update(p.relative_to(base).as_posix().encode("utf-8"))
-        h.update(b"\0")
-        h.update(p.read_bytes())
-        h.update(b"\0")
+        if p.is_file():
+            h.update(p.relative_to(base).as_posix().encode("utf-8"))
+            h.update(b"\0")
+            h.update(p.read_bytes())
+            h.update(b"\0")
     return h.hexdigest()[:12]
 
 
@@ -247,42 +2494,64 @@ def render_page_en(
     course_home: tuple[str, str, str] | None = None,
     site_title: str = "Omni & Speech LM Tutorial",
     topbar_html: str | None = None,
+    cutoff_date: str | None = None,
+    extra_stylesheets: tuple[str, ...] = (),
+    extra_scripts: tuple[str, ...] = (),
+    load_mathjax: bool = True,
+    show_page_tools: bool | None = None,
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
-    inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8")
+    resolved_cutoff = cutoff_date or edition_cutoff_date()
     body_class = ""
     course_html = ""
-    extra_css = ""
-    course_script_tag = ""
+    stylesheets = list(extra_stylesheets)
+    scripts = list(extra_scripts)
+
     if course_home is not None:
-        course_html, home_css, home_js = course_home
+        raw_course_html, home_css, home_js = course_home
+        course_html = COURSE_HEADER_STRIP_RE.sub("", raw_course_html, count=1)
         body_class = ' class="course-page"'
-        if home_css:
-            extra_css = "\n" + home_css
-        if home_js:
-            course_script_tag = f"\n<script>{home_js}</script>"
+        if home_css and "assets/home.css" not in stylesheets:
+            stylesheets.append("assets/home.css")
+        if home_js and "assets/home.js" not in scripts:
+            scripts.append("assets/home.js")
         if re.search(r"<h1\b", course_html, re.I):
             body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
+
     if topbar_html is None:
-        topbar_html = render_topbar(
+        topbar_html = render_topbar_en(
             load_manifest(),
             in_research=in_research,
             counterpart_rel=zh_counterpart_rel,
-            english=True,
         )
+
+    page_tools_block = ""
+    want_page_tools = (course_home is None and load_mathjax) if show_page_tools is None else bool(show_page_tools)
+    if want_page_tools:
+        tools_html = _call_shell_compat("render_page_tools_bar", lang="en")
+        if isinstance(tools_html, str) and tools_html.strip():
+            page_tools_block = f"    {tools_html}\n"
+
     main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
     content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
     course_block = f"\n    {course_html}" if course_html.strip() else ""
-    page = f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="{digest}">
-<title>{escape(title)} · {escape(site_title)}</title>
-<style>{SITE_CSS}\n{SITE_EN_EXTRA_CSS}{extra_css}</style>
-<script>
+    breadcrumb_block = (
+        ""
+        if course_home is not None
+        else (
+            f'    <nav class="breadcrumb" aria-label="Breadcrumb">\n'
+            f'      <span><a href="{prefix}index.html">Home</a> / {escape(breadcrumb_label)}</span>\n'
+            f'      <span class="lang-pill">\n'
+            f'        <a href="{escape(zh_counterpart_rel)}" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>\n'
+            f'        <a href="{prefix}../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>\n'
+            f'      </span>\n'
+            f'    </nav>\n'
+        )
+    )
+    mathjax_block = ""
+    if load_mathjax:
+        mathjax_block = f"""<script>
 window.MathJax = {{
   tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
   svg: {{ fontCache: "global" }},
@@ -296,7 +2565,20 @@ window.MathJax = {{
   }}
 }};
 </script>
-<script defer src="{mathjax_local}"></script>
+<script defer src="{mathjax_local}"></script>"""
+
+    head_links = _render_head_links_en(prefix=prefix, extra_stylesheets=tuple(stylesheets))
+    body_scripts = _render_body_scripts_en(prefix=prefix, extra_scripts=tuple(scripts))
+
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="{digest}">
+<title>{escape(title)} · {escape(site_title)}</title>
+{head_links}
+{mathjax_block}
 </head>
 <body{body_class}>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -308,26 +2590,18 @@ window.MathJax = {{
   <div class="page-col">
   {topbar_html}
   {main_open}{course_block}
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="{prefix}index.html">Home</a> / {escape(breadcrumb_label)}</span>
-      <span class="lang-pill">
-        <a href="{escape(zh_counterpart_rel)}" lang="zh-CN" hreflang="zh-CN">简体中文</a>
-        <a href="{prefix}../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
-      </span>
-    </nav>
-    {content_open}
+{breadcrumb_block}{page_tools_block}    {content_open}
       {body_html}
     </div>
     {pager_html}
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-15</div>
+      <div>Information cutoff: {escape(resolved_cutoff)}</div>
       <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code></div>
     </footer>
   </main>
   </div>
 </div>
-<script>{inline_js}</script><script>{WEB_MATH_FIT_JS}</script>{course_script_tag}
-<script defer src="{prefix}site_search.js"></script>
+{body_scripts}
 </body>
 </html>
 """
@@ -335,23 +2609,279 @@ window.MathJax = {{
     return page
 
 
-def build() -> int:
+def render_glossary_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
+    """Build the strictly-English interactive site_en/glossary.html workbench."""
+    cutoff = edition_cutoff_date(manifest)
+    gl_counts = (bundles.get("glossary") or {}).get("counts") or {}
+    sidebar = render_sidebar_en(manifest, "glossary.html", [], in_research=False)
+    topbar = render_topbar_en(
+        manifest,
+        "glossary.html",
+        in_research=False,
+        counterpart_rel="../site/glossary.html",
+    )
+    body_html = f"""<div id="glossary-app">
+  <section class="wb-hero" aria-labelledby="gl-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">Interactive Glossary · Appendix A Global Notation &amp; Collision Disambiguation</span>
+      <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
+    </div>
+    <h1 id="gl-page-title">Interactive Glossary &amp; Symbol Disambiguation</h1>
+    <p>Combines the full English glossary from <code>docs/glossary.md</code> with Appendix A core mathematical symbols and cross-domain collision alerts. Filter across 8 technical tracks, jump by A-Z or Greek initials, search offline, and inspect rendered MathJax equations.</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{int(gl_counts.get("terms", 151))}</strong><span>Core Glossary Terms</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("symbols", 94))}</strong><span>Appendix A Core Symbols</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("collisions", 18))}</strong><span>High-Collision Symbol Alerts</span></div>
+      <div class="wb-kpi"><strong>{int(gl_counts.get("rules", 9))}</strong><span>N1-N9 Global Rules</span></div>
+    </div>
+  </section>
+
+  <div class="wb-toolbar">
+    <input id="gl-search" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+      placeholder="Filter by term, acronym, symbol, or chapter (e.g., RVQ, OT-CFM, GRPO, FOA, collision)..."
+      aria-label="Filter glossary terms and symbols">
+  </div>
+  <div id="gl-cats" class="wb-chips" role="tablist" aria-label="Filter by topic category"></div>
+  <div id="gl-letters" class="wb-letters" role="navigation" aria-label="Jump by initial letter"></div>
+  <div id="gl-status" class="wb-status" aria-live="polite">Loading offline glossary bundle...</div>
+  <div id="gl-grid" class="gl-grid"></div>
+
+  <details class="tutorial-disclosure" style="margin-top:1.5rem;">
+    <summary>Quick Reference: Nine Global Conflict-Free Notation Rules (N1-N9)</summary>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="N1 through N9 Global Notation Rules">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">Rule</th><th scope="col">Domain Scope</th><th scope="col">Unified Book Notation &amp; Units</th><th scope="col">Anti-Collision Guards</th></tr>
+        </thead>
+        <tbody id="gl-rules-body"></tbody>
+      </table>
+    </div>
+  </details>
+</div>"""
+
+    page = render_page_en(
+        title="Interactive Glossary & Symbol Disambiguation",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="Glossary",
+        digest=digest,
+        zh_counterpart_rel="../site/glossary.html",
+        in_research=False,
+        site_title=manifest["short_title_en"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        extra_scripts=("assets/glossary_app.js",),
+        load_mathjax=True,
+        show_page_tools=False,
+    )
+    if _CJK_RE.search(page):
+        raise ValueError("Stray CJK character detected in rendered site_en/glossary.html")
+    return page
+
+
+def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
+    """Build the strictly-English 5-tab interactive site_en/ecosystem.html workbench."""
+    cutoff = edition_cutoff_date(manifest)
+    eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
+    repo_count = int(eco_counts.get("repos", 268))
+    labs_count = int(eco_counts.get("interactive_labs", 14))
+    sidebar = render_sidebar_en(manifest, "ecosystem.html", [], in_research=False)
+    topbar = render_topbar_en(
+        manifest,
+        "ecosystem.html",
+        in_research=False,
+        counterpart_rel="../site/ecosystem.html",
+    )
+    body_html = f"""<div id="ecosystem-app">
+  <section class="wb-hero" aria-labelledby="eco-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">Three-Track Ecosystem Workbench · Pinned Repos / Same-Harness SOTA / 4-Layer Licenses / Live Billing</span>
+      <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
+    </div>
+    <h1 id="eco-page-title">Omni &amp; Speech Ecosystem Dashboard &amp; 3-Track Cost Workbench</h1>
+    <p>Compiled from single-source <code>SOURCES.lock.json</code> and <code>reports/snapshots/2026-12.json</code> to isolate dated ecosystem snapshots from timeless textbook derivations. Explore {repo_count} pinned repositories, 7 same-harness SOTA matrices, 4-layer license traffic lights, API sunset countdowns, and {labs_count} interactive browser labs &amp; micro-simulators.</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{repo_count}</strong><span>Pinned Open-Source Repos</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} Tracks</strong><span>{int(eco_counts.get("sota_rows", 137))} Same-Harness Rows</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 25))} Rules</strong><span>4-Layer License Gotchas</span></div>
+      <div class="wb-kpi"><strong>{labs_count} Labs</strong><span>6 Browser Labs + {max(0, labs_count - 6)} Micro-Sims</span></div>
+    </div>
+  </section>
+
+  <div class="wb-tabs" role="tablist" aria-label="Ecosystem workbench tabs">
+    <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-repos">1. Open-Source Repos</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">2. 7 SOTA Matrices</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">3. 4-Layer License Audit</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">4. API Sunset &amp; 3-Track Cost</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-metrics">5. Metric Rulers</button>
+  </div>
+
+  <section id="tab-repos" class="eco-panel" data-eco-panel="tab-repos" aria-label="Open-Source Repository Library">
+    <div class="wb-toolbar">
+      <input id="repo-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Search repo, organization, capability, or license (e.g., moshi, Qwen, Mimi, vLLM, Apache)..." aria-label="Filter open-source repositories">
+      <select id="repo-cat" class="wb-select" aria-label="Filter by domain category"><option value="ALL">All 9 Domains</option></select>
+      <select id="repo-tier" class="wb-select" aria-label="Filter by license tier">
+        <option value="ALL">All License Tiers</option>
+        <option value="permissive">Permissive Commercial</option>
+        <option value="weak_copyleft">Weak Copyleft (LGPL/MPL)</option>
+        <option value="community_threshold">Revenue / Community Gate</option>
+        <option value="strong_copyleft">Strong Copyleft (GPL/AGPL)</option>
+        <option value="non_commercial_research">Non-Commercial Research (NC)</option>
+      </select>
+    </div>
+    <div id="repo-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Pinned open-source repositories table">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">Repository &amp; Org</th><th scope="col">License Tier (Code / Weights)</th><th scope="col">Capabilities &amp; Data/Dependency Notes</th><th scope="col">Pinned SHA</th></tr>
+        </thead>
+        <tbody id="repo-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-sota" class="eco-panel" data-eco-panel="tab-sota" aria-label="Seven SOTA Matrices" hidden>
+    <div id="sota-chips" class="wb-chips" role="tablist" aria-label="Select benchmark track"></div>
+    <div id="sota-proto" class="eco-proto"></div>
+    <div id="sota-subchips" class="wb-chips" role="tablist" aria-label="Select same-harness subtable"></div>
+    <div class="wb-toolbar">
+      <input id="sota-filter" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Filter rows by model or metric (e.g., Qwen, Parakeet, VibeVoice, Gemini, Mimi)..." aria-label="Filter SOTA rows">
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Same-harness SOTA comparison table">
+      <table class="eco-table">
+        <thead id="sota-thead"></thead>
+        <tbody id="sota-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="Four-Layer License Traffic Light" hidden>
+    <p>Before commercial deployment, audit all four layers: <strong>Code, Weights, Training Data, and External Dependencies</strong>. An Apache-2.0 codebase does not imply commercially unrestricted weights or training corpora.</p>
+    <div class="wb-toolbar">
+      <input id="lic-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Search project, ID, or clause (e.g., L01, Qwen, Fish, Voxtral, LTX, Emilia, GPL)..." aria-label="Filter four-layer license gotchas">
+    </div>
+    <div id="lic-lights" class="wb-chips" role="group" aria-label="Filter by traffic light"></div>
+    <div id="lic-layers" class="wb-chips" role="group" aria-label="Filter by triggered layer"></div>
+    <div id="lic-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Four-layer license traffic light table">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">Status</th><th scope="col">Project &amp; Triggered Layers</th><th scope="col">Restriction &amp; Mitigation Details</th></tr>
+        </thead>
+        <tbody id="lic-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="API Sunset Countdown and Three-Track Cost Calculator" hidden>
+    <h2>Three-Track Live Cost Calculator (Cutoff {escape(cutoff)})</h2>
+    <p>Adjust dialogue turns <strong>K</strong>, implicit cache hit rate, live 1 FPS video toggle, and monthly call volume to compare Track A (token + 95% implicit cache), Track B (linear per-second full-duplex APIs), and Track C (self-hosted dual-GPU HA breakeven).</p>
+    <div class="calc-grid">
+      <label class="calc-field">
+        <span class="calc-field-head"><span>Dialogue Turns K</span><span id="val-turns">10 turns</span></span>
+        <input id="calc-turns" type="range" min="1" max="40" step="1" value="10">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>Duration per Turn</span><span id="val-turnsec">30 s/turn</span></span>
+        <input id="calc-turnsec" type="range" min="10" max="60" step="5" value="30">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>Implicit Cache Hit Rate (gemini-live-1)</span><span id="val-cache">95%</span></span>
+        <input id="calc-cache" type="range" min="0" max="95" step="5" value="95">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>Standby / Silence Share</span><span id="val-standby">15%</span></span>
+        <input id="calc-standby" type="range" min="0" max="50" step="5" value="15">
+      </label>
+      <label class="calc-field">
+        <span class="calc-field-head"><span>Monthly Call Volume</span><span id="val-monthly">300k min/mo</span></span>
+        <input id="calc-monthly" type="range" min="50000" max="2000000" step="50000" value="300000">
+      </label>
+      <div class="calc-field">
+        <label class="calc-toggle"><input id="calc-video" type="checkbox"><span>Enable live 1 FPS video / screen sharing</span></label>
+        <label class="calc-toggle"><input id="calc-ha" type="checkbox" checked><span>Include dual-GPU HA redundancy (+$3,600/mo)</span></label>
+      </div>
+    </div>
+
+    <div id="calc-bars" class="calc-bars" aria-live="polite"></div>
+
+    <h3>Self-Hosted Dual-GPU HA Breakeven Volume (Monthly Minutes M*)</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Self-hosted breakeven comparison table">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">Commercial API Baseline</th><th scope="col">Est. Rate / Min</th><th scope="col">Breakeven Threshold M* &amp; Verdict</th></tr>
+        </thead>
+        <tbody id="calc-be-body"></tbody>
+      </table>
+    </div>
+
+    <h2>Commercial API Sunset Countdown &amp; Lifecycle Ledger (Reference Date {escape(cutoff)})</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Commercial API lifecycle and sunset countdown">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">Status / Countdown</th><th scope="col">Provider &amp; Endpoints</th><th scope="col">Key Date</th><th scope="col">Change Summary &amp; Migration Path</th></tr>
+        </thead>
+        <tbody id="life-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-metrics" class="eco-panel" data-eco-panel="tab-metrics" aria-label="Evaluation Metric Rulers" hidden>
+    <p>Build practical intuition for audio evaluation metrics: what does a specific WER, UTMOS, RTF, ERLE, or lip-sync offset actually sound and feel like in production? Includes the four non-negotiable audio evaluation redlines.</p>
+    <div id="metric-rulers" class="ruler-list"></div>
+  </section>
+</div>"""
+
+    page = render_page_en(
+        title="Ecosystem Dashboard & 3-Track Cost Workbench",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="Ecosystem",
+        digest=digest,
+        zh_counterpart_rel="../site/ecosystem.html",
+        in_research=False,
+        site_title=manifest["short_title_en"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        extra_scripts=("assets/ecosystem_data.js", "assets/ecosystem_app.js"),
+        load_mathjax=False,
+    )
+    if _CJK_RE.search(page):
+        raise ValueError("Stray CJK character detected in rendered site_en/ecosystem.html")
+    return page
+
+
+def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
     manifest = load_manifest()
     redirect_spec = load_redirect_spec(manifest=manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     digest = site_en_source_digest(manifest)
+    cutoff = edition_cutoff_date(manifest)
     course_home = load_course_home(COURSE_HOME_EN_ROOT)
+    target_out = Path(out_dir).resolve() if out_dir is not None else OUT_EN
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix=".site-en-build-", dir=ROOT))
+    tmp_parent = target_out.parent if target_out.parent.exists() else ROOT
+    target_out.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = Path(tempfile.mkdtemp(prefix=".site-en-build-", dir=tmp_parent))
     os.chmod(tmp_dir, 0o755)
     try:
         (tmp_dir / "research").mkdir(parents=True, exist_ok=True)
         os.chmod(tmp_dir / "research", 0o755)
+
+        bundles = copy_shared_assets_en(tmp_dir, manifest, root=ROOT, course_home=course_home)
+        svg_n, png_n = sync_figures_en_assets(tmp_dir, root=ROOT, copy_png=copy_figures)
+
         for idx, ch in enumerate(chapters):
             md_path = SRC_EN / ch["file"]
-            raw_md = md_path.read_text(encoding="utf-8")
+            raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=True)
             html_body = render_markdown(raw_md)
+            html_body = enhance_callouts(html_body)
             html_body = rewrite_links_for_site_en(html_body, manifest, in_research=False)
             html_body, toc = enhance_body_html(html_body, english=True)
             sidebar = render_sidebar_en(manifest, ch["html"], toc, in_research=False)
@@ -362,7 +2892,8 @@ def build() -> int:
                 prev_link = f'<a href="{prev_ch["html"]}">← {escape(prev_ch["title_en"])}</a>'
                 next_link = (
                     f'<a href="{chapters[idx + 1]["html"]}">{escape(chapters[idx + 1]["title_en"])} →</a>'
-                    if idx + 1 < len(chapters) else "<span></span>"
+                    if idx + 1 < len(chapters)
+                    else "<span></span>"
                 )
                 pager = f'<nav class="pager" aria-label="Chapter Pagination">{prev_link}{next_link}</nav>'
 
@@ -377,7 +2908,13 @@ def build() -> int:
                 in_research=False,
                 course_home=course_home if ch["html"] == "index.html" else None,
                 site_title=manifest["short_title_en"],
-                topbar_html=render_topbar(manifest, ch["html"], in_research=False, counterpart_rel=f'../site/{ch["html"]}', english=True),
+                topbar_html=render_topbar_en(
+                    manifest,
+                    ch["html"],
+                    in_research=False,
+                    counterpart_rel=f'../site/{ch["html"]}',
+                ),
+                cutoff_date=cutoff,
             )
             in_page_js = render_in_page_fragment_redirect_script(
                 ch["html"], redirect_spec["in_page_fragment_redirects"]
@@ -388,8 +2925,9 @@ def build() -> int:
 
         for hb in handbooks:
             md_path = RESEARCH_SRC_EN / hb["file"]
-            raw_md = md_path.read_text(encoding="utf-8")
+            raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=True)
             html_body = render_markdown(raw_md)
+            html_body = enhance_callouts(html_body)
             html_body = rewrite_links_for_site_en(html_body, manifest, in_research=True)
             html_body, toc = enhance_body_html(html_body, english=True)
             sidebar = render_sidebar_en(manifest, hb["html"], toc, in_research=True)
@@ -403,11 +2941,28 @@ def build() -> int:
                 zh_counterpart_rel=f'../../site/research/{hb["html"]}',
                 in_research=True,
                 site_title=manifest["short_title_en"],
-                topbar_html=render_topbar(manifest, hb["html"], in_research=True, counterpart_rel=f'../../site/research/{hb["html"]}', english=True),
+                topbar_html=render_topbar_en(
+                    manifest,
+                    hb["html"],
+                    in_research=True,
+                    counterpart_rel=f'../../site/research/{hb["html"]}',
+                ),
+                cutoff_date=cutoff,
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 
+        # Dedicated strictly-English interactive workbenches
+        (tmp_dir / "glossary.html").write_text(
+            render_glossary_page_en(manifest, digest, bundles),
+            encoding="utf-8",
+        )
+        (tmp_dir / "ecosystem.html").write_text(
+            render_ecosystem_page_en(manifest, digest, bundles),
+            encoding="utf-8",
+        )
+
         from scripts import site_search
+
         site_search.build_search_assets(tmp_dir, manifest, english=True, root=ROOT, site_digest=digest)
 
         for old_html in redirect_spec["active_redirects"]:
@@ -421,14 +2976,14 @@ def build() -> int:
             )
 
         backup = None
-        if OUT_EN.exists():
-            backup = Path(tempfile.mkdtemp(prefix=".publish-backup-", dir=ROOT)) / "site_en"
-            shutil.move(str(OUT_EN), str(backup))
+        if target_out.exists():
+            backup = Path(tempfile.mkdtemp(prefix=".publish-backup-", dir=tmp_parent)) / target_out.name
+            shutil.move(str(target_out), str(backup))
         try:
-            shutil.move(str(tmp_dir), str(OUT_EN))
+            shutil.move(str(tmp_dir), str(target_out))
         except Exception:
             if backup and backup.exists():
-                shutil.move(str(backup), str(OUT_EN))
+                shutil.move(str(backup), str(target_out))
             raise
         finally:
             if backup and backup.parent.exists():
@@ -437,9 +2992,20 @@ def build() -> int:
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    print(f"Built site_en/: {len(chapters)} chapters + {len(handbooks)} research pages (digest={digest})")
+    print(
+        f"Built {target_out}: {len(chapters)} chapters + {len(handbooks)} research pages + "
+        f"glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
+    )
     return 0
 
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=None, help="Optional custom output directory (default: site_en/)")
+    parser.add_argument("--copy-figures", action="store_true", help="Also copy figures_en/*.png into assets/figures_en/")
+    args = parser.parse_args(argv)
+    return build(out_dir=args.out_dir, copy_figures=args.copy_figures)
+
+
 if __name__ == "__main__":
-    raise SystemExit(build())
+    raise SystemExit(main())

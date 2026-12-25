@@ -628,38 +628,40 @@
 </head>
 <body>
 <main>
-  <nav class="top-nav" aria-label="课程导航">
+  <nav class="top-nav" id="topNav" aria-label="课程导航">
     <div class="top-nav-group">
-      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html">← 返回中文课程站</a>
-      <a href="../../../site/00_math-foundations.html" data-site-page="00_math-foundations.html">返回第 0 章：数学与信号底座 →</a>
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 返回中文课程站</a>
+      <a href="../../../site/00_math-foundations.html" data-site-page="00_math-foundations.html" data-i18n="backCh0">返回第 0 章：数学与信号底座 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" aria-pressed="false">切换暗黑模式</button>
-      <button id="resetAllBtn" type="button" class="btn-subtle">全部复位</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+      <button id="resetAllBtn" type="button" class="btn-subtle" data-i18n="resetAll">全部复位</button>
     </div>
   </nav>
 
   <header class="hero">
     <div class="badge-row">
-      <span class="tier-badge" id="tierBadge">[Tier A · 真实数学/信号处理核]</span>
-      <p class="kicker">Ch00 交互式真核微模拟器 · Sim-01</p>
+      <span class="tier-badge" id="tierBadge" data-i18n="tierBadge">[Tier A · 真实数学/信号处理核]</span>
+      <p class="kicker" data-i18n="kicker">Ch00 交互式真核微模拟器 · Sim-01</p>
     </div>
-    <h1>采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</h1>
-    <p class="sub hero-sub-full">
-      本页零外部依赖、离线运行。所有曲线与热力图均由真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与正交旋转矩阵实时算得，参数口径严格对齐 <code>codes/chapters/ch00/core/math_foundations.py</code>。
+    <h1 data-i18n="heroTitle">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</h1>
+    <p class="sub hero-sub-full" id="heroSub">
+      <span data-i18n="heroSubPre">本页零外部依赖、离线运行。所有曲线与热力图均由真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与正交旋转矩阵实时算得，参数口径严格对齐 </span><code>codes/chapters/ch00/core/math_foundations.py</code><span data-i18n="heroSubPost">。</span>
     </p>
   </header>
 
-  <div class="module-bar" role="region" aria-label="模块切换与全局工具">
-    <div class="tab-group" role="tablist" aria-label="模拟器模块">
-      <button id="tabBtnAll" type="button" role="tab" aria-selected="true" class="is-active" data-tab="all">三合一总览</button>
-      <button id="tabBtnA" type="button" role="tab" aria-selected="false" data-tab="a">A · 采样混叠与真 FFT</button>
-      <button id="tabBtnB" type="button" role="tab" aria-selected="false" data-tab="b">B · STFT 窗长权衡</button>
-      <button id="tabBtnC" type="button" role="tab" aria-selected="false" data-tab="c">C · RoPE 复平面旋转</button>
+  <div class="module-bar" id="moduleBar" role="region" aria-label="模块切换与全局工具">
+    <div class="tab-group" id="tabGroup" role="tablist" aria-label="模拟器模块">
+      <button id="tabBtnAll" type="button" role="tab" aria-selected="true" class="is-active" data-tab="all" data-i18n="tabAll">三合一总览</button>
+      <button id="tabBtnA" type="button" role="tab" aria-selected="false" data-tab="a" data-i18n="tabA">A · 采样混叠与真 FFT</button>
+      <button id="tabBtnB" type="button" role="tab" aria-selected="false" data-tab="b" data-i18n="tabB">B · STFT 窗长权衡</button>
+      <button id="tabBtnC" type="button" role="tab" aria-selected="false" data-tab="c" data-i18n="tabC">C · RoPE 复平面旋转</button>
     </div>
     <div class="bar-tools">
+      <button id="embedLangBtn" type="button" class="btn-subtle" hidden>EN</button>
       <button id="embedThemeBtn" type="button" class="btn-subtle" aria-pressed="false" hidden>暗黑</button>
-      <button id="embedResetBtn" type="button" class="btn-subtle" hidden>全部复位</button>
+      <button id="embedResetBtn" type="button" class="btn-subtle" hidden data-i18n="resetAll">全部复位</button>
     </div>
   </div>
 
@@ -667,48 +669,48 @@
   <section id="modA" class="sim-module mod-a" aria-labelledby="modA-h">
     <div class="mod-head">
       <div class="mod-head-main">
-        <h2 id="modA-h"><span class="mod-tag">模块 A</span>奈奎斯特采样混叠、真实 Radix-2 FFT 与均匀量化 SQNR</h2>
-        <p class="sub">把连续正弦波按采样率 f<sub>s</sub> 切片并用 b 位均匀刻度量化。一旦真实频率 f<sub>0</sub> 越过折叠频率 f<sub>s</sub>/2，离散采样点就会彻底伪装成低频假波；同时每减 1 bit 位深，FFT 频谱中的量化噪底会真实抬高约 6.02 dB。</p>
+        <h2 id="modA-h"><span class="mod-tag" data-i18n="modATag">模块 A</span><span data-i18n="modATitle">奈奎斯特采样混叠、真实 Radix-2 FFT 与均匀量化 SQNR</span></h2>
+        <p class="sub" data-i18n="modASub">把连续正弦波按采样率 f_s 切片并用 b 位均匀刻度量化。一旦真实频率 f_0 越过折叠频率 f_s/2，离散采样点就会彻底伪装成低频假波；同时每减 1 bit 位深，FFT 频谱中的量化噪底会真实抬高约 6.02 dB。</p>
       </div>
-      <button id="resetABtn" type="button" class="btn-subtle">复位模块 A</button>
+      <button id="resetABtn" type="button" class="btn-subtle" data-i18n="resetA">复位模块 A</button>
     </div>
 
     <div class="sim-grid">
       <div class="sim-controls">
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderF0">信号真实频率 f<sub>0</sub></label>
+            <label for="sliderF0"><span data-i18n="lblF0">信号真实频率</span> f<sub>0</sub></label>
             <output id="outF0">6500 Hz</output>
           </div>
           <input id="sliderF0" type="range" min="500" max="12000" step="100" value="6500">
-          <p class="slider-hint">500 ～ 12000 Hz。超过 f<sub>s</sub>/2 时触发奈奎斯特混叠折返。</p>
+          <p class="slider-hint" data-i18n="hintF0">500 ～ 12000 Hz。超过 f_s/2 时触发奈奎斯特混叠折返。</p>
         </div>
 
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderFs">采样率 f<sub>s</sub>（折叠界 f<sub>s</sub>/2）</label>
+            <label for="sliderFs"><span data-i18n="lblFs">采样率</span> f<sub>s</sub><span data-i18n="lblFsTrail">（折叠界 f_s/2）</span></label>
             <output id="outFs">8000 Hz</output>
           </div>
           <input id="sliderFs" type="range" min="4000" max="24000" step="500" value="8000">
-          <p class="slider-hint">常见档位：电话 8 kHz、宽带语音 16 kHz、高质量音频 24 kHz。</p>
+          <p class="slider-hint" data-i18n="hintFs">常见档位：电话 8 kHz、宽带语音 16 kHz、高质量音频 24 kHz。</p>
         </div>
 
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderBits">均匀量化位深 b</label>
+            <label for="sliderBits"><span data-i18n="lblBits">均匀量化位深</span> b</label>
             <output id="outBits">8 bit (256 级)</output>
           </div>
           <input id="sliderBits" type="range" min="2" max="16" step="1" value="8">
-          <p class="slider-hint">2 ～ 16 bit。实时对真实采样序列做对称均匀量化，并直接送入 1024 点 Radix-2 FFT。</p>
+          <p class="slider-hint" data-i18n="hintBits">2 ～ 16 bit。实时对真实采样序列做对称均匀量化，并直接送入 1024 点 Radix-2 FFT。</p>
         </div>
 
         <div class="ctrl-card">
-          <h3>教学预设（一键直达关键现象）</h3>
+          <h3 data-i18n="presetAH">教学预设（一键直达关键现象）</h3>
           <div class="preset-row">
-            <button id="presetACh00" type="button" class="btn-warm">Ch00 手算混叠 (6.5k @ 8k)</button>
-            <button id="presetASafe" type="button" class="btn-ok">安全语音 (1.5k @ 16k, 16-bit)</button>
-            <button id="presetANyq" type="button">奈奎斯特死角 (4k @ 8k)</button>
-            <button id="presetAQuant" type="button">粗糙 3-bit 噪底 (1.5k @ 16k)</button>
+            <button id="presetACh00" type="button" class="btn-warm" data-i18n="presetACh00">Ch00 手算混叠 (6.5k @ 8k)</button>
+            <button id="presetASafe" type="button" class="btn-ok" data-i18n="presetASafe">安全语音 (1.5k @ 16k, 16-bit)</button>
+            <button id="presetANyq" type="button" data-i18n="presetANyq">奈奎斯特死角 (4k @ 8k)</button>
+            <button id="presetAQuant" type="button" data-i18n="presetAQuant">粗糙 3-bit 噪底 (1.5k @ 16k)</button>
           </div>
           <div class="formula-strip" id="formulaA">f_alias = |6500 - 1×8000| = 1500 Hz</div>
         </div>
@@ -717,35 +719,35 @@
       <div class="sim-stage">
         <div class="kpi-grid cols-4">
           <div class="kpi-card">
-            <p class="kpi-label">折叠频率 f<sub>nyq</sub> = f<sub>s</sub>/2</p>
+            <p class="kpi-label"><span data-i18n="kpiNyqLbl">折叠频率</span> f<sub>nyq</sub> = f<sub>s</sub>/2</p>
             <p class="kpi-val" id="kpiNyq">4000 Hz</p>
             <p class="kpi-sub" id="kpiNyqSub">无混叠上限</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">精确混叠频率 f<sub>alias</sub></p>
+            <p class="kpi-label"><span data-i18n="kpiAliasLbl">精确混叠频率</span> f<sub>alias</sub></p>
             <p class="kpi-val is-warm" id="kpiAlias">1500 Hz</p>
             <p class="kpi-sub" id="kpiAliasSub">k = 1（反相折返）</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">实测信号 SQNR</p>
+            <p class="kpi-label" data-i18n="kpiSqnrMeasLbl">实测信号 SQNR</p>
             <p class="kpi-val is-accent" id="kpiSqnrMeas">49.90 dB</p>
             <p class="kpi-sub" id="kpiSqnrDiff">1024 点真实量化</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">理论 6.02b + 1.76</p>
+            <p class="kpi-label"><span data-i18n="kpiSqnrTheoryLbl">理论</span> 6.02b + 1.76</p>
             <p class="kpi-val is-ok" id="kpiSqnrTheory">49.93 dB</p>
-            <p class="kpi-sub">Bennett 满量程公式</p>
+            <p class="kpi-sub" data-i18n="kpiSqnrTheorySub">Bennett 满量程公式</p>
           </div>
         </div>
 
         <div class="viz-stack">
           <div class="viz-card">
             <div class="viz-head">
-              <p class="viz-cap">(a) 时域波形：真实高频原波 vs 离散采样点与折返伪波</p>
+              <p class="viz-cap" data-i18n="capATime">(a) 时域波形：真实高频原波 vs 离散采样点与折返伪波</p>
               <div class="viz-legend">
-                <span class="leg-item"><span class="leg-dot" style="background:var(--a)"></span>连续原波 f<sub>0</sub></span>
-                <span class="leg-item"><span class="leg-dot" style="background:var(--b)"></span>折返伪波 f<sub>alias</sub></span>
-                <span class="leg-item"><span class="leg-circle" style="background:var(--ok)"></span>量化采样点</span>
+                <span class="leg-item"><span class="leg-dot" style="background:var(--a)"></span><span data-i18n="legOrigWave">连续原波</span> f<sub>0</sub></span>
+                <span class="leg-item"><span class="leg-dot" style="background:var(--b)"></span><span data-i18n="legAliasWave">折返伪波</span> f<sub>alias</sub></span>
+                <span class="leg-item"><span class="leg-circle" style="background:var(--ok)"></span><span data-i18n="legSamples">量化采样点</span></span>
               </div>
             </div>
             <canvas id="canvasATime" width="760" height="190" role="img" aria-label="时域采样与混叠波形对比图"></canvas>
@@ -753,11 +755,11 @@
 
           <div class="viz-card">
             <div class="viz-head">
-              <p class="viz-cap">(b) 真实 1024 点 Cooley-Tukey Radix-2 FFT 单边幅度谱（周期 Hann 窗，dBFS）</p>
+              <p class="viz-cap" data-i18n="capAFft">(b) 真实 1024 点 Cooley-Tukey Radix-2 FFT 单边幅度谱（周期 Hann 窗，dBFS）</p>
               <div class="viz-legend">
-                <span class="leg-item"><span class="leg-dot" style="background:var(--a)"></span>FFT 实测幅度谱</span>
-                <span class="leg-item"><span class="leg-dot" style="background:var(--b)"></span>f<sub>alias</sub> 理论峰位</span>
-                <span class="leg-item"><span class="leg-dot" style="background:var(--ochre)"></span>理论量化噪底参考</span>
+                <span class="leg-item"><span class="leg-dot" style="background:var(--a)"></span><span data-i18n="legFftSpec">FFT 实测幅度谱</span></span>
+                <span class="leg-item"><span class="leg-dot" style="background:var(--b)"></span>f<sub>alias</sub> <span data-i18n="legAliasPeak">理论峰位</span></span>
+                <span class="leg-item"><span class="leg-dot" style="background:var(--ochre)"></span><span data-i18n="legQuantFloor">理论量化噪底参考</span></span>
               </div>
             </div>
             <canvas id="canvasAFft" width="760" height="205" role="img" aria-label="真实 Radix-2 FFT 单边幅度谱"></canvas>
@@ -773,48 +775,48 @@
   <section id="modB" class="sim-module mod-b" aria-labelledby="modB-h">
     <div class="mod-head">
       <div class="mod-head-main">
-        <h2 id="modB-h"><span class="mod-tag">模块 B</span>STFT 时频测不准（窗长权衡）与窗函数频谱泄漏真热力图</h2>
-        <p class="sub">测试信号固定为 16 kHz / 0.64 s 真实合成波形，按顺序放入三段试金石：① 仅隔 25 ms 的双音瞬态脉冲；② 仅差 220 Hz（1500 Hz 与 1720 Hz）的双频稳态音；③ 800 → 6400 Hz 线性扫频 Chirp。拖动窗长 N，亲眼观察时间清晰度与频率清晰度无法兼得的跷跷板。</p>
+        <h2 id="modB-h"><span class="mod-tag" data-i18n="modBTag">模块 B</span><span data-i18n="modBTitle">STFT 时频测不准（窗长权衡）与窗函数频谱泄漏真热力图</span></h2>
+        <p class="sub" data-i18n="modBSub">测试信号固定为 16 kHz / 0.64 s 真实合成波形，按顺序放入三段试金石：① 仅隔 25 ms 的双音瞬态脉冲；② 仅差 220 Hz（1500 Hz 与 1720 Hz）的双频稳态音；③ 800 → 6400 Hz 线性扫频 Chirp。拖动窗长 N，亲眼观察时间清晰度与频率清晰度无法兼得的跷跷板。</p>
       </div>
-      <button id="resetBBtn" type="button" class="btn-subtle">复位模块 B</button>
+      <button id="resetBBtn" type="button" class="btn-subtle" data-i18n="resetB">复位模块 B</button>
     </div>
 
     <div class="sim-grid">
       <div class="sim-controls">
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderWinIdx">STFT 窗长 N（固定 75% 重叠 COLA）</label>
+            <label for="sliderWinIdx" data-i18n="lblWinN">STFT 窗长 N（固定 75% 重叠 COLA）</label>
             <output id="outWinN">N = 256 (16.00 ms)</output>
           </div>
           <input id="sliderWinIdx" type="range" min="0" max="4" step="1" value="2">
-          <div class="preset-row" role="group" aria-label="快捷选择窗长">
+          <div class="preset-row" id="winSizeGroup" role="group" aria-label="快捷选择窗长">
             <button type="button" data-win-idx="0">64</button>
             <button type="button" data-win-idx="1">128</button>
             <button type="button" data-win-idx="2" aria-pressed="true">256</button>
             <button type="button" data-win-idx="3">512</button>
             <button type="button" data-win-idx="4">1024</button>
           </div>
-          <p class="slider-hint">短窗（64/128）切得准时间但频率糊成一片；长窗（512/1024）分得清谐波但脉冲被横向拖糊。</p>
+          <p class="slider-hint" data-i18n="hintWinN">短窗（64/128）切得准时间但频率糊成一片；长窗（512/1024）分得清谐波但脉冲被横向拖糊。</p>
         </div>
 
         <div class="ctrl-card">
-          <h3>窗函数形状（对比频谱泄漏）</h3>
-          <div class="preset-row" role="group" aria-label="选择窗函数">
-            <button id="btnWinHann" type="button" aria-pressed="true">周期 Hann 窗（-31.5 dB 旁瓣）</button>
-            <button id="btnWinRect" type="button" aria-pressed="false">矩形窗（-13.3 dB 高旁瓣泄漏）</button>
+          <h3 data-i18n="winShapeH">窗函数形状（对比频谱泄漏）</h3>
+          <div class="preset-row" id="winTypeGroup" role="group" aria-label="选择窗函数">
+            <button id="btnWinHann" type="button" aria-pressed="true" data-i18n="btnWinHann">周期 Hann 窗（-31.5 dB 旁瓣）</button>
+            <button id="btnWinRect" type="button" aria-pressed="false" data-i18n="btnWinRect">矩形窗（-13.3 dB 高旁瓣泄漏）</button>
           </div>
-          <p class="slider-hint">矩形窗两端硬截断，会在频谱上溅出明显的上下拖尾；周期 Hann 窗平滑归零，背景干净得多。</p>
+          <p class="slider-hint" data-i18n="hintWinShape">矩形窗两端硬截断，会在频谱上溅出明显的上下拖尾；周期 Hann 窗平滑归零，背景干净得多。</p>
         </div>
 
         <div class="seesaw-box">
-          <h3>Gabor 测不准反向跷跷板（Δt · Δf = 1）</h3>
+          <h3 data-i18n="seesawH">Gabor 测不准反向跷跷板（Δt · Δf = 1）</h3>
           <div class="meter-row">
-            <span>时间窗长 Δt</span>
+            <span data-i18n="meterDtLbl">时间窗长 Δt</span>
             <div class="meter-track"><span id="barDt" class="meter-fill" style="width:50%"></span></div>
             <span id="valDt" class="meter-val">16.00 ms</span>
           </div>
           <div class="meter-row">
-            <span>频率间距 Δf</span>
+            <span data-i18n="meterDfLbl">频率间距 Δf</span>
             <div class="meter-track"><span id="barDf" class="meter-fill is-warm" style="width:50%"></span></div>
             <span id="valDf" class="meter-val">62.50 Hz</span>
           </div>
@@ -825,11 +827,11 @@
         </div>
 
         <div class="ctrl-card">
-          <h3>关键反例一键切换</h3>
+          <h3 data-i18n="presetBH">关键反例一键切换</h3>
           <div class="preset-row">
-            <button id="presetBShort" type="button" class="btn-warm">极短窗反例 (N=64 · 双频糊成一条)</button>
-            <button id="presetBLong" type="button" class="btn-warm">极长窗反例 (N=1024 · 双脉冲黏连)</button>
-            <button id="presetBLeak" type="button">矩形窗泄漏 (N=256 · Rect)</button>
+            <button id="presetBShort" type="button" class="btn-warm" data-i18n="presetBShort">极短窗反例 (N=64 · 双频糊成一条)</button>
+            <button id="presetBLong" type="button" class="btn-warm" data-i18n="presetBLong">极长窗反例 (N=1024 · 双脉冲黏连)</button>
+            <button id="presetBLeak" type="button" data-i18n="presetBLeak">矩形窗泄漏 (N=256 · Rect)</button>
           </div>
         </div>
       </div>
@@ -837,22 +839,22 @@
       <div class="sim-stage">
         <div class="kpi-grid cols-4">
           <div class="kpi-card">
-            <p class="kpi-label">时间窗宽 Δt = N/f<sub>s</sub></p>
+            <p class="kpi-label"><span data-i18n="kpiDtLbl">时间窗宽</span> Δt = N/f<sub>s</sub></p>
             <p class="kpi-val is-accent" id="kpiDt">16.00 ms</p>
             <p class="kpi-sub" id="kpiHop">帧移 H = 64 点 (4.0 ms)</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">瑞利间距 Δf = f<sub>s</sub>/N</p>
+            <p class="kpi-label"><span data-i18n="kpiDfLbl">瑞利间距</span> Δf = f<sub>s</sub>/N</p>
             <p class="kpi-val is-warm" id="kpiDf">62.50 Hz</p>
             <p class="kpi-sub" id="kpiBins">单边频点 129 个</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">时频积 Δt · Δf</p>
+            <p class="kpi-label"><span data-i18n="kpiProdLbl">时频积</span> Δt · Δf</p>
             <p class="kpi-val is-ok" id="kpiProd">1.0000</p>
-            <p class="kpi-sub">几何面积守恒</p>
+            <p class="kpi-sub" data-i18n="kpiProdSub">几何面积守恒</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">STFT 有效帧数</p>
+            <p class="kpi-label" data-i18n="kpiFramesLbl">STFT 有效帧数</p>
             <p class="kpi-val" id="kpiFrames">157 帧</p>
             <p class="kpi-sub" id="kpiWinType">周期 Hann 窗</p>
           </div>
@@ -861,11 +863,11 @@
         <div class="viz-stack">
           <div class="viz-card">
             <div class="viz-head">
-              <p class="viz-cap">(a) 实时 STFT 功率谱热力图（固定 -75 ～ 0 dB 色标，真实逐帧 Radix-2 FFT 计算）</p>
+              <p class="viz-cap" data-i18n="capBSpec">(a) 实时 STFT 功率谱热力图（固定 -75 ～ 0 dB 色标，真实逐帧 Radix-2 FFT 计算）</p>
               <div class="viz-legend">
-                <span class="leg-item"><span class="leg-dot" style="background:#19123B"></span>-75 dB 底噪</span>
-                <span class="leg-item"><span class="leg-dot" style="background:#B5365B"></span>中能量</span>
-                <span class="leg-item"><span class="leg-dot" style="background:#F7DF7B"></span>0 dB 主峰</span>
+                <span class="leg-item"><span class="leg-dot" style="background:#19123B"></span><span data-i18n="legFloor">-75 dB 底噪</span></span>
+                <span class="leg-item"><span class="leg-dot" style="background:#B5365B"></span><span data-i18n="legMid">中能量</span></span>
+                <span class="leg-item"><span class="leg-dot" style="background:#F7DF7B"></span><span data-i18n="legPeak">0 dB 主峰</span></span>
               </div>
             </div>
             <canvas id="canvasBSpec" width="760" height="255" role="img" aria-label="真实 STFT 时频热力图"></canvas>
@@ -873,11 +875,11 @@
 
           <div class="viz-card">
             <div class="viz-head">
-              <p class="viz-cap">(b) 合成测试波形总览（0.64 s，16 kHz · 标注三段试金石位置）</p>
+              <p class="viz-cap" data-i18n="capBWave">(b) 合成测试波形总览（0.64 s，16 kHz · 标注三段试金石位置）</p>
               <div class="viz-legend">
-                <span class="leg-item">① 0.120 / 0.145 s 双脉冲</span>
-                <span class="leg-item">② 1500 / 1720 Hz 双音</span>
-                <span class="leg-item">③ 800→6400 Hz 扫频</span>
+                <span class="leg-item" data-i18n="legProbe1">① 0.120 / 0.145 s 双脉冲</span>
+                <span class="leg-item" data-i18n="legProbe2">② 1500 / 1720 Hz 双音</span>
+                <span class="leg-item" data-i18n="legProbe3">③ 800→6400 Hz 扫频</span>
               </div>
             </div>
             <canvas id="canvasBWave" width="760" height="96" role="img" aria-label="测试合成波形总览"></canvas>
@@ -893,58 +895,58 @@
   <section id="modC" class="sim-module mod-c" aria-labelledby="modC-h">
     <div class="mod-head">
       <div class="mod-head-main">
-        <h2 id="modC-h"><span class="mod-tag">模块 C</span>1D RoPE 二维复平面旋转与相对距离内积不变性</h2>
-        <p class="sub">RoPE 把向量成对放进二维复平面，按位置乘以角速度 θ<sub>k</sub> 匀速旋转。Query 转 mθ<sub>k</sub>、Key 转 nθ<sub>k</sub> 后，两者内积只看相对位移 m − n；无论把整段对话整体往后平移多少步，复平面箭头一起大转弯，但点积数值纹丝不动。</p>
+        <h2 id="modC-h"><span class="mod-tag" data-i18n="modCTag">模块 C</span><span data-i18n="modCTitle">1D RoPE 二维复平面旋转与相对距离内积不变性</span></h2>
+        <p class="sub" data-i18n="modCSub">RoPE 把向量成对放进二维复平面，按位置乘以角速度 θ_k 匀速旋转。Query 转 mθ_k、Key 转 nθ_k 后，两者内积只看相对位移 m − n；无论把整段对话整体往后平移多少步，复平面箭头一起大转弯，但点积数值纹丝不动。</p>
       </div>
-      <button id="resetCBtn" type="button" class="btn-subtle">复位模块 C</button>
+      <button id="resetCBtn" type="button" class="btn-subtle" data-i18n="resetC">复位模块 C</button>
     </div>
 
     <div class="sim-grid">
       <div class="sim-controls">
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderM">Query 位置 m</label>
+            <label for="sliderM" data-i18n="lblM">Query 位置 m</label>
             <output id="outM">m = 2</output>
           </div>
           <input id="sliderM" type="range" min="0" max="200" step="1" value="2">
-          <p class="slider-hint">旋转角 mθ<sub>k</sub>。与 Key 位置 n 一起决定相对位移 m − n。</p>
+          <p class="slider-hint" data-i18n="hintM">旋转角 mθ_k。与 Key 位置 n 一起决定相对位移 m − n。</p>
         </div>
 
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderN">Key 位置 n</label>
+            <label for="sliderN" data-i18n="lblN">Key 位置 n</label>
             <output id="outN">n = 3</output>
           </div>
           <input id="sliderN" type="range" min="0" max="200" step="1" value="3">
-          <p class="slider-hint">旋转角 nθ<sub>k</sub>。滑动 m 或 n 观察两根箭头张角如何变化。</p>
+          <p class="slider-hint" data-i18n="hintN">旋转角 nθ_k。滑动 m 或 n 观察两根箭头张角如何变化。</p>
         </div>
 
         <div class="ctrl-card">
           <div class="slider-head">
-            <label for="sliderTheta">角速度 θ<sub>k</sub>（rad / token）</label>
+            <label for="sliderTheta"><span data-i18n="lblTheta">角速度</span> θ<sub>k</sub><span data-i18n="lblThetaUnit">（rad / token）</span></label>
             <output id="outTheta">1.5708 rad (π/2)</output>
           </div>
           <input id="sliderTheta" type="range" min="0.05" max="1.60" step="0.0001" value="1.5708">
           <div class="preset-row">
-            <button id="presetCAnchor" type="button" class="btn-ok">Ch00 锚点 θ = π/2</button>
-            <button id="presetCFast" type="button">秒针 θ = 1.00</button>
-            <button id="presetCMid" type="button">中频 θ = 0.30</button>
-            <button id="presetCSlow" type="button">时针 θ = 0.05</button>
+            <button id="presetCAnchor" type="button" class="btn-ok" data-i18n="presetCAnchor">Ch00 锚点 θ = π/2</button>
+            <button id="presetCFast" type="button" data-i18n="presetCFast">秒针 θ = 1.00</button>
+            <button id="presetCMid" type="button" data-i18n="presetCMid">中频 θ = 0.30</button>
+            <button id="presetCSlow" type="button" data-i18n="presetCSlow">时针 θ = 0.05</button>
           </div>
         </div>
 
         <div class="ctrl-card">
-          <h3>保持 m − n 不变 · 整体平移验证</h3>
-          <p class="slider-hint">把 m 和 n 同步加上相同步长，观察左图两箭头同步绕圆旋转，而右图点积与下方误差保持纹丝不动。</p>
+          <h3 data-i18n="shiftH">保持 m − n 不变 · 整体平移验证</h3>
+          <p class="slider-hint" data-i18n="hintShift">把 m 和 n 同步加上相同步长，观察左图两箭头同步绕圆旋转，而右图点积与下方误差保持纹丝不动。</p>
           <div class="preset-row">
-            <button id="btnShift1" type="button" class="btn-ok">同步平移 +1 步</button>
-            <button id="btnShift10" type="button" class="btn-ok">同步平移 +10 步</button>
-            <button id="btnShift50" type="button" class="btn-ok">同步平移 +50 步</button>
-            <button id="btnSwapMN" type="button" class="btn-warm">互换 m ↔ n（反序翻号）</button>
+            <button id="btnShift1" type="button" class="btn-ok" data-i18n="btnShift1">同步平移 +1 步</button>
+            <button id="btnShift10" type="button" class="btn-ok" data-i18n="btnShift10">同步平移 +10 步</button>
+            <button id="btnShift50" type="button" class="btn-ok" data-i18n="btnShift50">同步平移 +50 步</button>
+            <button id="btnSwapMN" type="button" class="btn-warm" data-i18n="btnSwapMN">互换 m ↔ n（反序翻号）</button>
           </div>
           <div class="preset-row" style="margin-top:0.5rem;">
-            <button id="btnVecAnchor" type="button" aria-pressed="true">Ch00 手算向量 q=[2,0], k=[0,3]</button>
-            <button id="btnVecGeneral" type="button" aria-pressed="false">一般向量 q=[1.8,0.9], k=[1.2,1.6]</button>
+            <button id="btnVecAnchor" type="button" aria-pressed="true" data-i18n="btnVecAnchor">Ch00 手算向量 q=[2,0], k=[0,3]</button>
+            <button id="btnVecGeneral" type="button" aria-pressed="false" data-i18n="btnVecGeneral">一般向量 q=[1.8,0.9], k=[1.2,1.6]</button>
           </div>
         </div>
       </div>
@@ -952,22 +954,22 @@
       <div class="sim-stage">
         <div class="kpi-grid cols-4">
           <div class="kpi-card">
-            <p class="kpi-label">相对位移 m − n</p>
+            <p class="kpi-label" data-i18n="kpiRelDeltaLbl">相对位移 m − n</p>
             <p class="kpi-val is-accent" id="kpiRelDelta">-1</p>
             <p class="kpi-sub" id="kpiRelAngle">相对转角 -90.0°</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">直接内积 ⟨R<sub>m</sub>q, R<sub>n</sub>k⟩</p>
+            <p class="kpi-label"><span data-i18n="kpiDotDirectLbl">直接内积</span> ⟨R<sub>m</sub>q, R<sub>n</sub>k⟩</p>
             <p class="kpi-val is-ok" id="kpiDotDirect">-6.000000</p>
             <p class="kpi-sub" id="kpiNormCheck">模长保持零误差</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">相对公式 qᵀR<sub>n−m</sub>k</p>
+            <p class="kpi-label"><span data-i18n="kpiDotRelLbl">相对公式</span> qᵀR<sub>n−m</sub>k</p>
             <p class="kpi-val is-ok" id="kpiDotRel">-6.000000</p>
             <p class="kpi-sub" id="kpiDotErr">|差值| = 0.00e+0</p>
           </div>
           <div class="kpi-card">
-            <p class="kpi-label">同步平移 +100 步内积</p>
+            <p class="kpi-label" data-i18n="kpiDotShiftLbl">同步平移 +100 步内积</p>
             <p class="kpi-val is-accent" id="kpiDotShift">-6.000000</p>
             <p class="kpi-sub" id="kpiShiftCoords">(m+100, n+100)</p>
           </div>
@@ -976,7 +978,7 @@
         <div class="viz-pair">
           <div class="viz-card">
             <div class="viz-head">
-              <p class="viz-cap">(a) 二维复平面旋转箭头（Re / Im）</p>
+              <p class="viz-cap" data-i18n="capCPlane">(a) 二维复平面旋转箭头（Re / Im）</p>
               <div class="viz-legend">
                 <span class="leg-item"><span class="leg-dot" style="background:var(--a)"></span>R<sub>m</sub>q</span>
                 <span class="leg-item"><span class="leg-dot" style="background:var(--b)"></span>R<sub>n</sub>k</span>
@@ -987,10 +989,10 @@
 
           <div class="viz-card">
             <div class="viz-head">
-              <p class="viz-cap">(b) 内积随相对位移 Δ = m − n 变化曲线</p>
+              <p class="viz-cap" data-i18n="capCCurve">(b) 内积随相对位移 Δ = m − n 变化曲线</p>
               <div class="viz-legend">
-                <span class="leg-item"><span class="leg-dot" style="background:var(--ok)"></span>内积曲线</span>
-                <span class="leg-item"><span class="leg-circle" style="background:var(--b)"></span>当前 (m−n)</span>
+                <span class="leg-item"><span class="leg-dot" style="background:var(--ok)"></span><span data-i18n="legDotCurve">内积曲线</span></span>
+                <span class="leg-item"><span class="leg-circle" style="background:var(--b)"></span><span data-i18n="legCurDelta">当前 (m−n)</span></span>
               </div>
             </div>
             <canvas id="canvasCCurve" width="380" height="300" role="img" aria-label="RoPE 内积随相对位移变化曲线"></canvas>
@@ -1004,8 +1006,8 @@
   </section>
 
   <footer class="page-footer">
-    <span>Sim-01 · 对应第 0 章 §0.1.1（采样混叠）、§0.1.2（均匀 PCM SQNR）、§0.2.1（STFT 窗长权衡）、§0.2.5（1D RoPE）</span>
-    <span>Tier A 真实核 · 零 CDN 离线可运行 · 支持 <code>?embed=1</code> 与暗黑模式</span>
+    <span data-i18n="footerLeft">Sim-01 · 对应第 0 章 §0.1.1（采样混叠）、§0.1.2（均匀 PCM SQNR）、§0.2.1（STFT 窗长权衡）、§0.2.5（1D RoPE）</span>
+    <span><span data-i18n="footerRightPre">Tier A 真实核 · 零 CDN 离线可运行 · 支持 </span><code>?embed=1</code><span data-i18n="footerRightPost"> 与暗黑模式</span></span>
   </footer>
 </main>
 
@@ -1453,6 +1455,253 @@ const Sim01Core = (function () {
   const Core = Sim01Core;
   const WIN_SIZES = [64, 128, 256, 512, 1024];
 
+  const I18N = {
+    zh: {
+      pageTitle: "Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转",
+      navAria: "课程导航",
+      moduleBarAria: "模块切换与全局工具",
+      tabGroupAria: "模拟器模块",
+      winSizeAria: "快捷选择窗长",
+      winTypeAria: "选择窗函数",
+      backHome: "← 返回中文课程站",
+      backCh0: "返回第 0 章：数学与信号底座 →",
+      themeToDark: "切换暗黑模式",
+      themeToLight: "切换暖纸模式",
+      embedDark: "暗黑",
+      embedLight: "暖纸",
+      resetAll: "全部复位",
+      tierBadge: "[Tier A · 真实数学/信号处理核]",
+      kicker: "Ch00 交互式真核微模拟器 · Sim-01",
+      heroTitle: "采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转",
+      heroSubPre: "本页零外部依赖、离线运行。所有曲线与热力图均由真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与正交旋转矩阵实时算得，参数口径严格对齐 ",
+      heroSubPost: "。",
+      tabAll: "三合一总览",
+      tabA: "A · 采样混叠与真 FFT",
+      tabB: "B · STFT 窗长权衡",
+      tabC: "C · RoPE 复平面旋转",
+      modATag: "模块 A",
+      modATitle: "奈奎斯特采样混叠、真实 Radix-2 FFT 与均匀量化 SQNR",
+      modASub: "把连续正弦波按采样率 f_s 切片并用 b 位均匀刻度量化。一旦真实频率 f_0 越过折叠频率 f_s/2，离散采样点就会彻底伪装成低频假波；同时每减 1 bit 位深，FFT 频谱中的量化噪底会真实抬高约 6.02 dB。",
+      resetA: "复位模块 A",
+      lblF0: "信号真实频率",
+      hintF0: "500 ～ 12000 Hz。超过 f_s/2 时触发奈奎斯特混叠折返。",
+      lblFs: "采样率",
+      lblFsTrail: "（折叠界 f_s/2）",
+      hintFs: "常见档位：电话 8 kHz、宽带语音 16 kHz、高质量音频 24 kHz。",
+      lblBits: "均匀量化位深",
+      hintBits: "2 ～ 16 bit。实时对真实采样序列做对称均匀量化，并直接送入 1024 点 Radix-2 FFT。",
+      presetAH: "教学预设（一键直达关键现象）",
+      presetACh00: "Ch00 手算混叠 (6.5k @ 8k)",
+      presetASafe: "安全语音 (1.5k @ 16k, 16-bit)",
+      presetANyq: "奈奎斯特死角 (4k @ 8k)",
+      presetAQuant: "粗糙 3-bit 噪底 (1.5k @ 16k)",
+      kpiNyqLbl: "折叠频率",
+      kpiAliasLbl: "精确混叠频率",
+      kpiSqnrMeasLbl: "实测信号 SQNR",
+      kpiSqnrTheoryLbl: "理论",
+      kpiSqnrTheorySub: "Bennett 满量程公式",
+      capATime: "(a) 时域波形：真实高频原波 vs 离散采样点与折返伪波",
+      legOrigWave: "连续原波",
+      legAliasWave: "折返伪波",
+      legSamples: "量化采样点",
+      ariaATime: "时域采样与混叠波形对比图",
+      capAFft: "(b) 真实 1024 点 Cooley-Tukey Radix-2 FFT 单边幅度谱（周期 Hann 窗，dBFS）",
+      legFftSpec: "FFT 实测幅度谱",
+      legAliasPeak: "理论峰位",
+      legQuantFloor: "理论量化噪底参考",
+      ariaAFft: "真实 Radix-2 FFT 单边幅度谱",
+      modBTag: "模块 B",
+      modBTitle: "STFT 时频测不准（窗长权衡）与窗函数频谱泄漏真热力图",
+      modBSub: "测试信号固定为 16 kHz / 0.64 s 真实合成波形，按顺序放入三段试金石：① 仅隔 25 ms 的双音瞬态脉冲；② 仅差 220 Hz（1500 Hz 与 1720 Hz）的双频稳态音；③ 800 → 6400 Hz 线性扫频 Chirp。拖动窗长 N，亲眼观察时间清晰度与频率清晰度无法兼得的跷跷板。",
+      resetB: "复位模块 B",
+      lblWinN: "STFT 窗长 N（固定 75% 重叠 COLA）",
+      hintWinN: "短窗（64/128）切得准时间但频率糊成一片；长窗（512/1024）分得清谐波但脉冲被横向拖糊。",
+      winShapeH: "窗函数形状（对比频谱泄漏）",
+      btnWinHann: "周期 Hann 窗（-31.5 dB 旁瓣）",
+      btnWinRect: "矩形窗（-13.3 dB 高旁瓣泄漏）",
+      hintWinShape: "矩形窗两端硬截断，会在频谱上溅出明显的上下拖尾；周期 Hann 窗平滑归零，背景干净得多。",
+      seesawH: "Gabor 测不准反向跷跷板（Δt · Δf = 1）",
+      meterDtLbl: "时间窗长 Δt",
+      meterDfLbl: "频率间距 Δf",
+      presetBH: "关键反例一键切换",
+      presetBShort: "极短窗反例 (N=64 · 双频糊成一条)",
+      presetBLong: "极长窗反例 (N=1024 · 双脉冲黏连)",
+      presetBLeak: "矩形窗泄漏 (N=256 · Rect)",
+      kpiDtLbl: "时间窗宽",
+      kpiDfLbl: "瑞利间距",
+      kpiProdLbl: "时频积",
+      kpiProdSub: "几何面积守恒",
+      kpiFramesLbl: "STFT 有效帧数",
+      capBSpec: "(a) 实时 STFT 功率谱热力图（固定 -75 ～ 0 dB 色标，真实逐帧 Radix-2 FFT 计算）",
+      legFloor: "-75 dB 底噪",
+      legMid: "中能量",
+      legPeak: "0 dB 主峰",
+      ariaBSpec: "真实 STFT 时频热力图",
+      capBWave: "(b) 合成测试波形总览（0.64 s，16 kHz · 标注三段试金石位置）",
+      legProbe1: "① 0.120 / 0.145 s 双脉冲",
+      legProbe2: "② 1500 / 1720 Hz 双音",
+      legProbe3: "③ 800→6400 Hz 扫频",
+      ariaBWave: "测试合成波形总览",
+      modCTag: "模块 C",
+      modCTitle: "1D RoPE 二维复平面旋转与相对距离内积不变性",
+      modCSub: "RoPE 把向量成对放进二维复平面，按位置乘以角速度 θ_k 匀速旋转。Query 转 mθ_k、Key 转 nθ_k 后，两者内积只看相对位移 m − n；无论把整段对话整体往后平移多少步，复平面箭头一起大转弯，但点积数值纹丝不动。",
+      resetC: "复位模块 C",
+      lblM: "Query 位置 m",
+      hintM: "旋转角 mθ_k。与 Key 位置 n 一起决定相对位移 m − n。",
+      lblN: "Key 位置 n",
+      hintN: "旋转角 nθ_k。滑动 m 或 n 观察两根箭头张角如何变化。",
+      lblTheta: "角速度",
+      lblThetaUnit: "（rad / token）",
+      presetCAnchor: "Ch00 锚点 θ = π/2",
+      presetCFast: "秒针 θ = 1.00",
+      presetCMid: "中频 θ = 0.30",
+      presetCSlow: "时针 θ = 0.05",
+      shiftH: "保持 m − n 不变 · 整体平移验证",
+      hintShift: "把 m 和 n 同步加上相同步长，观察左图两箭头同步绕圆旋转，而右图点积与下方误差保持纹丝不动。",
+      btnShift1: "同步平移 +1 步",
+      btnShift10: "同步平移 +10 步",
+      btnShift50: "同步平移 +50 步",
+      btnSwapMN: "互换 m ↔ n（反序翻号）",
+      btnVecAnchor: "Ch00 手算向量 q=[2,0], k=[0,3]",
+      btnVecGeneral: "一般向量 q=[1.8,0.9], k=[1.2,1.6]",
+      kpiRelDeltaLbl: "相对位移 m − n",
+      kpiDotDirectLbl: "直接内积",
+      kpiDotRelLbl: "相对公式",
+      kpiDotShiftLbl: "同步平移 +100 步内积",
+      capCPlane: "(a) 二维复平面旋转箭头（Re / Im）",
+      ariaCPlane: "RoPE 二维复平面旋转向量图",
+      capCCurve: "(b) 内积随相对位移 Δ = m − n 变化曲线",
+      legDotCurve: "内积曲线",
+      legCurDelta: "当前 (m−n)",
+      ariaCCurve: "RoPE 内积随相对位移变化曲线",
+      footerLeft: "Sim-01 · 对应第 0 章 §0.1.1（采样混叠）、§0.1.2（均匀 PCM SQNR）、§0.2.1（STFT 窗长权衡）、§0.2.5（1D RoPE）",
+      footerRightPre: "Tier A 真实核 · 零 CDN 离线可运行 · 支持 ",
+      footerRightPost: " 与暗黑模式"
+    },
+    en: {
+      pageTitle: "Sim-01 · Nyquist Aliasing FFT, STFT Window Trade-off & RoPE Complex Rotation",
+      navAria: "Course navigation",
+      moduleBarAria: "Module switcher and global tools",
+      tabGroupAria: "Simulator modules",
+      winSizeAria: "Quick window length selection",
+      winTypeAria: "Window function selection",
+      backHome: "← Back to English Course Site",
+      backCh0: "Back to Chapter 0: Math & Signal Foundations →",
+      themeToDark: "Dark Mode",
+      themeToLight: "Warm Paper Mode",
+      embedDark: "Dark",
+      embedLight: "Light",
+      resetAll: "Reset All",
+      tierBadge: "[Tier A · True Math & DSP Kernel]",
+      kicker: "Ch00 Interactive True-Kernel Micro-Simulator · Sim-01",
+      heroTitle: "Nyquist Aliasing FFT, STFT Window Trade-off & RoPE Complex Rotation",
+      heroSubPre: "Zero external dependencies, fully offline. Every curve and spectrogram is computed live via Cooley-Tukey Radix-2 FFT, mid-rise uniform quantization, periodic Hann STFT, and orthogonal rotation matrices aligned with ",
+      heroSubPost: ".",
+      tabAll: "All 3 Modules",
+      tabA: "A · Aliasing & Real FFT",
+      tabB: "B · STFT Window Trade-off",
+      tabC: "C · RoPE Plane Rotation",
+      modATag: "Module A",
+      modATitle: "Nyquist Sampling Aliasing, Real Radix-2 FFT & Uniform Quantization SQNR",
+      modASub: "Sample a continuous sine wave at rate f_s and quantize with b uniform bits. Once true frequency f_0 crosses the folding limit f_s/2, discrete samples masquerade as a low-frequency ghost tone; each 1-bit drop lifts the FFT quantization noise floor by ~6.02 dB.",
+      resetA: "Reset Module A",
+      lblF0: "True signal frequency",
+      hintF0: "500 to 12000 Hz. Crossing f_s/2 triggers Nyquist frequency folding.",
+      lblFs: "Sampling rate",
+      lblFsTrail: " (folding bound f_s/2)",
+      hintFs: "Common rates: telephony 8 kHz, wideband speech 16 kHz, high-fidelity audio 24 kHz.",
+      lblBits: "Uniform quantization bit depth",
+      hintBits: "2 to 16 bits. Applies live mid-rise uniform quantization to real samples before a 1024-point Radix-2 FFT.",
+      presetAH: "Guided Presets (One-Click Phenomena)",
+      presetACh00: "Ch00 Worked Alias (6.5k @ 8k)",
+      presetASafe: "Safe Speech (1.5k @ 16k, 16-bit)",
+      presetANyq: "Nyquist Null (4k @ 8k)",
+      presetAQuant: "Coarse 3-bit Floor (1.5k @ 16k)",
+      kpiNyqLbl: "Folding limit",
+      kpiAliasLbl: "Exact aliased freq",
+      kpiSqnrMeasLbl: "Measured SQNR",
+      kpiSqnrTheoryLbl: "Theory",
+      kpiSqnrTheorySub: "Bennett full-scale law",
+      capATime: "(a) Time Domain: True High-Freq Wave vs. Quantized Samples & Aliased Ghost",
+      legOrigWave: "Continuous wave",
+      legAliasWave: "Aliased ghost",
+      legSamples: "Quantized samples",
+      ariaATime: "Time-domain sampling and aliasing waveform comparison",
+      capAFft: "(b) Real 1024-Point Cooley-Tukey Radix-2 FFT Single-Sided Magnitude Spectrum (Periodic Hann, dBFS)",
+      legFftSpec: "Measured FFT magnitude",
+      legAliasPeak: "theoretical peak",
+      legQuantFloor: "Theoretical quantization floor",
+      ariaAFft: "Real Radix-2 FFT single-sided magnitude spectrum",
+      modBTag: "Module B",
+      modBTitle: "STFT Time-Frequency Uncertainty (Window Trade-off) & Spectral Leakage Heatmap",
+      modBSub: "Fixed 16 kHz / 0.64 s synthetic probe containing three test regions: (1) twin transient pulses 25 ms apart; (2) dual steady tones separated by 220 Hz (1500 & 1720 Hz); (3) an 800 → 6400 Hz linear chirp. Drag N to see the time vs. frequency seesaw.",
+      resetB: "Reset Module B",
+      lblWinN: "STFT Window N (Fixed 75% Overlap COLA)",
+      hintWinN: "Short windows (64/128) resolve crisp pulses but smear frequencies; long windows (512/1024) split close tones but blur transients.",
+      winShapeH: "Window Shape (Spectral Leakage Comparison)",
+      btnWinHann: "Periodic Hann (-31.5 dB sidelobe)",
+      btnWinRect: "Rectangular (-13.3 dB high leakage)",
+      hintWinShape: "Hard truncation in a rectangular window splashes vertical leakage streaks; periodic Hann tapers smoothly for a clean floor.",
+      seesawH: "Gabor Uncertainty Seesaw (Δt · Δf = 1)",
+      meterDtLbl: "Time window Δt",
+      meterDfLbl: "Freq spacing Δf",
+      presetBH: "One-Click Failure Counterexamples",
+      presetBShort: "Ultra-Short Window (N=64 · Tones Merge)",
+      presetBLong: "Ultra-Long Window (N=1024 · Pulses Blur)",
+      presetBLeak: "Rect Window Leakage (N=256 · Rect)",
+      kpiDtLbl: "Time width",
+      kpiDfLbl: "Rayleigh bin",
+      kpiProdLbl: "Area product",
+      kpiProdSub: "Time-frequency area conserved",
+      kpiFramesLbl: "Valid STFT Frames",
+      capBSpec: "(a) Live STFT Power Spectrogram (-75 to 0 dB fixed scale, frame-by-frame Radix-2 FFT)",
+      legFloor: "-75 dB floor",
+      legMid: "Mid energy",
+      legPeak: "0 dB peak",
+      ariaBSpec: "Real STFT time-frequency power spectrogram",
+      capBWave: "(b) Synthetic Probe Waveform Overview (0.64 s, 16 kHz · 3 Diagnostic Regions)",
+      legProbe1: "① 0.120 / 0.145 s Twin Pulses",
+      legProbe2: "② 1500 / 1720 Hz Dual Tones",
+      legProbe3: "③ 800→6400 Hz Chirp",
+      ariaBWave: "Synthetic probe waveform overview",
+      modCTag: "Module C",
+      modCTitle: "1D RoPE 2D Complex-Plane Rotation & Relative-Position Inner-Product Invariance",
+      modCSub: "RoPE pairs coordinates in the 2D complex plane and rotates Query by mθ_k and Key by nθ_k. Their inner product depends strictly on relative offset m − n: shifting the entire sequence forward rotates both arrows around the circle while keeping the dot product identical.",
+      resetC: "Reset Module C",
+      lblM: "Query position m",
+      hintM: "Rotation angle mθ_k. Together with Key position n, sets relative offset m − n.",
+      lblN: "Key position n",
+      hintN: "Rotation angle nθ_k. Drag m or n to inspect the angle between both arrows.",
+      lblTheta: "Angular rate",
+      lblThetaUnit: " (rad / token)",
+      presetCAnchor: "Ch00 Anchor θ = π/2",
+      presetCFast: "Fast Hand θ = 1.00",
+      presetCMid: "Mid Freq θ = 0.30",
+      presetCSlow: "Slow Hand θ = 0.05",
+      shiftH: "Hold m − n Constant · Global Shift Verification",
+      hintShift: "Add the same offset to both m and n: watch both vectors spin together on the left while the dot product on the right stays unchanged.",
+      btnShift1: "Shift Both +1",
+      btnShift10: "Shift Both +10",
+      btnShift50: "Shift Both +50",
+      btnSwapMN: "Swap m ↔ n (Reverse Sign)",
+      btnVecAnchor: "Ch00 Hand Vectors q=[2,0], k=[0,3]",
+      btnVecGeneral: "General Vectors q=[1.8,0.9], k=[1.2,1.6]",
+      kpiRelDeltaLbl: "Relative Offset m − n",
+      kpiDotDirectLbl: "Direct Dot",
+      kpiDotRelLbl: "Relative Form",
+      kpiDotShiftLbl: "Shifted +100 Dot Product",
+      capCPlane: "(a) 2D Complex-Plane Rotated Vectors (Re / Im)",
+      ariaCPlane: "RoPE 2D complex-plane rotated vectors",
+      capCCurve: "(b) Inner Product vs. Relative Offset Δ = m − n",
+      legDotCurve: "Inner-product curve",
+      legCurDelta: "Current (m−n)",
+      ariaCCurve: "RoPE inner product versus relative offset curve",
+      footerLeft: "Sim-01 · Covers Ch 0 §0.1.1 (Nyquist Aliasing), §0.1.2 (Uniform PCM SQNR), §0.2.1 (STFT Trade-off), §0.2.5 (1D RoPE)",
+      footerRightPre: "Tier A True Kernel · Zero-CDN Offline · Supports ",
+      footerRightPost: " & Dark Mode"
+    }
+  };
+
   // Defaults
   const DEFAULTS = {
     a: { f0: 6500, fs: 8000, bits: 8 },
@@ -1461,6 +1710,7 @@ const Sim01Core = (function () {
   };
 
   const state = {
+    lang: "zh",
     tab: "all",
     theme: "light",
     embed: false,
@@ -1535,13 +1785,85 @@ const Sim01Core = (function () {
     return lut;
   })();
 
+  function syncSiteLinks(lang) {
+    if (window.LabCore && typeof window.LabCore.syncSiteLinks === "function") {
+      window.LabCore.syncSiteLinks(lang);
+      return;
+    }
+    const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(a => {
+      a.setAttribute("href", base + a.dataset.sitePage);
+    });
+  }
+
   // ========================================================================
-  // Theme, Embed Mode & Tab Control
+  // Language, Theme, Embed Mode & Tab Control
   // ========================================================================
+  function applyLang(lang) {
+    state.lang = lang === "en" ? "en" : "zh";
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+
+    const ariaPairs = [
+      ["topNav", dict.navAria],
+      ["moduleBar", dict.moduleBarAria],
+      ["tabGroup", dict.tabGroupAria],
+      ["winSizeGroup", dict.winSizeAria],
+      ["winTypeGroup", dict.winTypeAria],
+      ["canvasATime", dict.ariaATime],
+      ["canvasAFft", dict.ariaAFft],
+      ["canvasBSpec", dict.ariaBSpec],
+      ["canvasBWave", dict.ariaBWave],
+      ["canvasCPlane", dict.ariaCPlane],
+      ["canvasCCurve", dict.ariaCCurve]
+    ];
+    for (const [id, label] of ariaPairs) {
+      const el = $(id);
+      if (el) el.setAttribute("aria-label", label);
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+
+    const langBtn = $("langBtn");
+    if (langBtn) {
+      langBtn.lang = isEn ? "zh-CN" : "en";
+      langBtn.textContent = isEn ? "Chinese (ZH)" : "English";
+      langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    }
+    const eLangBtn = $("embedLangBtn");
+    if (eLangBtn) {
+      eLangBtn.textContent = isEn ? "ZH" : "EN";
+      eLangBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    }
+
+    syncSiteLinks(state.lang);
+    updateThemeLabels();
+  }
+
+  function updateThemeLabels() {
+    const dict = I18N[state.lang];
+    const isDark = state.theme === "dark";
+    const btn = $("themeBtn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.textContent = isDark ? dict.themeToLight : dict.themeToDark;
+    }
+    const eBtn = $("embedThemeBtn");
+    if (eBtn) {
+      eBtn.setAttribute("aria-pressed", String(isDark));
+      eBtn.textContent = isDark ? dict.embedLight : dict.embedDark;
+    }
+  }
+
   function applyTheme(theme, persist = false) {
     state.theme = theme === "dark" ? "dark" : "light";
     if (window.LabCore && typeof window.LabCore.applyTheme === "function") {
-      // Sync data-theme & optional localStorage via LabCore without recursion
       document.documentElement.setAttribute("data-theme", state.theme);
       if (persist) {
         try { window.localStorage.setItem("omni_tutorial_theme", state.theme); } catch (_) {}
@@ -1551,17 +1873,7 @@ const Sim01Core = (function () {
     } else {
       document.documentElement.removeAttribute("data-theme");
     }
-    const isDark = state.theme === "dark";
-    const btn = $("themeBtn");
-    if (btn) {
-      btn.setAttribute("aria-pressed", String(isDark));
-      btn.textContent = isDark ? "切换暖纸模式" : "切换暗黑模式";
-    }
-    const eBtn = $("embedThemeBtn");
-    if (eBtn) {
-      eBtn.setAttribute("aria-pressed", String(isDark));
-      eBtn.textContent = isDark ? "暖纸" : "暗黑";
-    }
+    updateThemeLabels();
   }
 
   function applyTab(tab) {
@@ -1602,6 +1914,7 @@ const Sim01Core = (function () {
   // ========================================================================
   function renderModuleA() {
     const { f0, fs, bits } = state.a;
+    const isEn = state.lang === "en";
     const res = Core.runSamplingExperiment(f0, fs, bits, 1024);
     const al = res.alias;
 
@@ -1611,58 +1924,76 @@ const Sim01Core = (function () {
     $("sliderBits").value = String(bits);
     $("outF0").textContent = f0 + " Hz";
     $("outFs").textContent = fs + " Hz";
-    $("outBits").textContent = bits + " bit (" + res.levels.toLocaleString("en-US") + " 级)";
+    $("outBits").textContent = bits + " bit (" + res.levels.toLocaleString("en-US") + (isEn ? " levels)" : " 级)");
 
     $("kpiNyq").textContent = fmt(al.nyquist, 0) + " Hz";
-    $("kpiNyqSub").textContent = f0 < al.nyquist ? "当前 f0 < fs/2（安全）" : (al.isNyquistEdge ? "临界点 f0 = k·fs/2" : "已越界（触发折返）");
+    $("kpiNyqSub").textContent = f0 < al.nyquist
+      ? (isEn ? "f0 < fs/2 (alias-free)" : "当前 f0 < fs/2（安全）")
+      : (al.isNyquistEdge
+        ? (isEn ? "Boundary f0 = k·fs/2" : "临界点 f0 = k·fs/2")
+        : (isEn ? "Above Nyquist (folding)" : "已越界（触发折返）"));
 
     const aliasEl = $("kpiAlias");
     aliasEl.textContent = fmt(al.fAlias, 0) + " Hz";
     aliasEl.className = "kpi-val " + (al.isAliased || al.isNyquistEdge ? "is-warm" : "is-ok");
     if (al.isNyquistEdge) {
-      $("kpiAliasSub").textContent = "临界静音：正弦点全落零线";
+      $("kpiAliasSub").textContent = isEn ? "Critical null: all samples hit 0" : "临界静音：正弦点全落零线";
     } else if (al.isAliased) {
-      $("kpiAliasSub").textContent = "k = " + al.k + (al.phaseSign < 0 ? "（反相折返）" : "（同相折返）");
+      $("kpiAliasSub").textContent = isEn
+        ? ("k = " + al.k + (al.phaseSign < 0 ? " (phase-inverted fold)" : " (in-phase fold)"))
+        : ("k = " + al.k + (al.phaseSign < 0 ? "（反相折返）" : "（同相折返）"));
     } else {
-      $("kpiAliasSub").textContent = "k = 0（无混叠）";
+      $("kpiAliasSub").textContent = isEn ? "k = 0 (no aliasing)" : "k = 0（无混叠）";
     }
 
     if (res.sqnrStatus === "nyquist_null") {
-      $("kpiSqnrMeas").textContent = "信号消隐";
-      $("kpiSqnrDiff").textContent = "采样全零（能量为 0）";
+      $("kpiSqnrMeas").textContent = isEn ? "Signal Null" : "信号消隐";
+      $("kpiSqnrDiff").textContent = isEn ? "All samples equal 0" : "采样全零（能量为 0）";
     } else {
       $("kpiSqnrMeas").textContent = fmt(res.measuredSqnrDb, 2) + " dB";
       const diff = res.measuredSqnrDb - res.theorySqnrDb;
-      $("kpiSqnrDiff").textContent = "与理论差 " + (diff >= 0 ? "+" : "") + fmt(diff, 2) + " dB";
+      $("kpiSqnrDiff").textContent = (isEn ? "vs. theory " : "与理论差 ") + (diff >= 0 ? "+" : "") + fmt(diff, 2) + " dB";
     }
     $("kpiSqnrTheory").textContent = fmt(res.theorySqnrDb, 2) + " dB";
 
-    const signLabel = al.phaseSign < 0 ? "（反相 -sin）" : "（同相 +sin）";
+    const signLabel = isEn
+      ? (al.phaseSign < 0 ? "(inverted -sin)" : "(in-phase +sin)")
+      : (al.phaseSign < 0 ? "（反相 -sin）" : "（同相 +sin）");
     $("formulaA").textContent =
       "f_alias = |" + f0 + " - " + al.k + "×" + fs + "| = " + fmt(al.fAlias, 0) + " Hz " + signLabel +
-      "   |   FFT 实测主峰 = " + fmt(res.peakFreqHz, 1) + " Hz";
+      (isEn ? "   |   Measured FFT Peak = " : "   |   FFT 实测主峰 = ") + fmt(res.peakFreqHz, 1) + " Hz";
 
     // Diagnostic box
     const diag = $("diagA");
     if (res.sqnrStatus === "nyquist_null") {
       diag.className = "diag-box is-warn";
-      diag.textContent =
-        "踩中奈奎斯特死角：当前真实频率 " + f0 + " Hz 恰好是折叠频率 " + fmt(al.nyquist, 0) +
-        " Hz 的整数倍，正弦采样点全部精准落在 0 线上，整段波形在离散世界里消失成静音。这也是采样定理要求严格不等号 fs > 2·fmax 的直接原因。";
+      diag.textContent = isEn
+        ? ("Nyquist null hit: true frequency " + f0 + " Hz is an exact integer multiple of folding limit " + fmt(al.nyquist, 0) +
+          " Hz, so every sine sample lands on zero and vanishes into silence. This directly demonstrates why Nyquist requires the strict inequality fs > 2·fmax.")
+        : ("踩中奈奎斯特死角：当前真实频率 " + f0 + " Hz 恰好是折叠频率 " + fmt(al.nyquist, 0) +
+          " Hz 的整数倍，正弦采样点全部精准落在 0 线上，整段波形在离散世界里消失成静音。这也是采样定理要求严格不等号 fs > 2·fmax 的直接原因。");
     } else if (al.isAliased) {
       diag.className = "diag-box is-alert";
-      diag.textContent =
-        "发生奈奎斯特混叠：原波频率 " + f0 + " Hz 超过折叠上限 " + fmt(al.nyquist, 0) +
-        " Hz。上图中绿色采样点同时完美落在红色低频伪波（" + fmt(al.fAlias, 0) + " Hz" +
-        (al.phaseSign < 0 ? "，且相位反转" : "") + "）上；下图 1024 点真实 FFT 也在 " +
-        fmt(res.peakFreqHz, 1) + " Hz 处立起主峰。当前 " + bits + " bit 实测 SQNR = " +
-        fmt(res.measuredSqnrDb, 2) + " dB（理论 " + fmt(res.theorySqnrDb, 2) + " dB）。";
+      diag.textContent = isEn
+        ? ("Nyquist aliasing active: true frequency " + f0 + " Hz exceeds folding bound " + fmt(al.nyquist, 0) +
+          " Hz. Green discrete samples fit the dashed red low-frequency ghost (" + fmt(al.fAlias, 0) + " Hz" +
+          (al.phaseSign < 0 ? ", phase-inverted" : "") + "), and the 1024-pt FFT peaks at " +
+          fmt(res.peakFreqHz, 1) + " Hz. Current " + bits + "-bit measured SQNR = " +
+          fmt(res.measuredSqnrDb, 2) + " dB (theory " + fmt(res.theorySqnrDb, 2) + " dB).")
+        : ("发生奈奎斯特混叠：原波频率 " + f0 + " Hz 超过折叠上限 " + fmt(al.nyquist, 0) +
+          " Hz。上图中绿色采样点同时完美落在红色低频伪波（" + fmt(al.fAlias, 0) + " Hz" +
+          (al.phaseSign < 0 ? "，且相位反转" : "") + "）上；下图 1024 点真实 FFT 也在 " +
+          fmt(res.peakFreqHz, 1) + " Hz 处立起主峰。当前 " + bits + " bit 实测 SQNR = " +
+          fmt(res.measuredSqnrDb, 2) + " dB（理论 " + fmt(res.theorySqnrDb, 2) + " dB）。");
     } else {
       diag.className = "diag-box";
-      diag.textContent =
-        "安全无混叠：信号频率 " + f0 + " Hz 严格低于折叠上限 " + fmt(al.nyquist, 0) +
-        " Hz，FFT 实测主峰准确落在 " + fmt(res.peakFreqHz, 1) + " Hz。拖动位深滑块从 16 bit 降到 2 bit，可以看到下图 FFT 噪底随之逐级抬升，实测 SQNR 从 " +
-        fmt(res.measuredSqnrDb, 2) + " dB 与理论 " + fmt(res.theorySqnrDb, 2) + " dB 同步变化。";
+      diag.textContent = isEn
+        ? ("Alias-free sampling: true frequency " + f0 + " Hz stays strictly below folding limit " + fmt(al.nyquist, 0) +
+          " Hz, so the real FFT peaks accurately at " + fmt(res.peakFreqHz, 1) + " Hz. Slide bit depth from 16 down to 2 bits to watch the quantization noise floor rise step-by-step; measured SQNR (" +
+          fmt(res.measuredSqnrDb, 2) + " dB) tracks theoretical " + fmt(res.theorySqnrDb, 2) + " dB.")
+        : ("安全无混叠：信号频率 " + f0 + " Hz 严格低于折叠上限 " + fmt(al.nyquist, 0) +
+          " Hz，FFT 实测主峰准确落在 " + fmt(res.peakFreqHz, 1) + " Hz。拖动位深滑块从 16 bit 降到 2 bit，可以看到下图 FFT 噪底随之逐级抬升，实测 SQNR 从 " +
+          fmt(res.measuredSqnrDb, 2) + " dB 与理论 " + fmt(res.theorySqnrDb, 2) + " dB 同步变化。");
     }
 
     drawATimeCanvas(res);
@@ -1686,10 +2017,8 @@ const Sim01Core = (function () {
     const midY = padT + plotH * 0.5;
     const ampY = plotH * 0.42;
 
-    // Display window: adapt to show ~1.6ms - 3.0ms so both samples & alias are crisp
     const tWin = Math.min(0.0032, Math.max(0.0012, 14 / res.alias.fs));
 
-    // Grid
     ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1706,7 +2035,6 @@ const Sim01Core = (function () {
     }
     ctx.stroke();
 
-    // Zero line
     ctx.strokeStyle = P.axis;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
@@ -1714,7 +2042,6 @@ const Sim01Core = (function () {
     ctx.lineTo(W - padR, midY);
     ctx.stroke();
 
-    // Continuous original wave f0
     ctx.strokeStyle = P.a;
     ctx.lineWidth = res.alias.isAliased ? 1.5 : 2.2;
     ctx.globalAlpha = res.alias.isAliased ? 0.52 : 0.92;
@@ -1732,7 +2059,6 @@ const Sim01Core = (function () {
     ctx.stroke();
     ctx.globalAlpha = 1.0;
 
-    // Aliased ghost wave when aliased
     if (res.alias.isAliased || res.alias.isNyquistEdge) {
       ctx.strokeStyle = P.b;
       ctx.lineWidth = 2.4;
@@ -1753,7 +2079,6 @@ const Sim01Core = (function () {
       ctx.setLineDash([]);
     }
 
-    // Quantized sample stems & dots
     const maxSample = Math.min(res.xQuant.length - 1, Math.floor(tWin * res.alias.fs));
     for (let n = 0; n <= maxSample; n++) {
       const t = n / res.alias.fs;
@@ -1761,7 +2086,6 @@ const Sim01Core = (function () {
       const yQ = midY - res.xQuant[n] * ampY;
       const yRaw = midY - res.xRaw[n] * ampY;
 
-      // Stem
       ctx.strokeStyle = P.ok;
       ctx.globalAlpha = 0.45;
       ctx.lineWidth = 1.2;
@@ -1771,7 +2095,6 @@ const Sim01Core = (function () {
       ctx.stroke();
       ctx.globalAlpha = 1.0;
 
-      // Raw sample tiny ring when quantization error is visible (low bits)
       if (res.bits <= 5) {
         ctx.strokeStyle = P.ochre;
         ctx.lineWidth = 1.3;
@@ -1780,14 +2103,12 @@ const Sim01Core = (function () {
         ctx.stroke();
       }
 
-      // Quantized sample dot
       ctx.fillStyle = P.ok;
       ctx.beginPath();
       ctx.arc(x, yQ, 3.6, 0, 2 * Math.PI);
       ctx.fill();
     }
 
-    // Axis labels
     ctx.fillStyle = P.muted;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "right";
@@ -1811,6 +2132,7 @@ const Sim01Core = (function () {
     const W = canvas.width;
     const H = canvas.height;
     const P = getPalette();
+    const isEn = state.lang === "en";
 
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = P.bg;
@@ -1826,7 +2148,6 @@ const Sim01Core = (function () {
     const xOfFreq = f => padL + (f / nyq) * plotW;
     const yOfDb = db => padT + ((dbMax - Math.max(dbMin, Math.min(dbMax, db))) / (dbMax - dbMin)) * plotH;
 
-    // Grid
     ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1843,8 +2164,6 @@ const Sim01Core = (function () {
     }
     ctx.stroke();
 
-    // Theoretical FFT quantization noise floor line:
-    // -(6.02*b + 1.76) - 10*log10(N/2) + 1.76 (Hann processing gain offset ~ +1.8 dB)
     const fftFloorDb = -res.theorySqnrDb - 10 * Math.log10(res.nFft / 2) + 1.76;
     if (fftFloorDb > dbMin && fftFloorDb < dbMax) {
       const yf = yOfDb(fftFloorDb);
@@ -1860,10 +2179,13 @@ const Sim01Core = (function () {
       ctx.font = "11px system-ui, -apple-system, sans-serif";
       ctx.textAlign = "right";
       ctx.textBaseline = "bottom";
-      ctx.fillText("理论 FFT 量化噪底 ≈ " + fmt(fftFloorDb, 1) + " dB", W - padR - 4, yf - 3);
+      ctx.fillText(
+        (isEn ? "Theory FFT Quant. Floor ≈ " : "理论 FFT 量化噪底 ≈ ") + fmt(fftFloorDb, 1) + " dB",
+        W - padR - 4,
+        yf - 3
+      );
     }
 
-    // Aliased frequency vertical marker
     const xAl = xOfFreq(res.alias.fAlias);
     ctx.strokeStyle = P.b;
     ctx.lineWidth = 1.6;
@@ -1874,7 +2196,6 @@ const Sim01Core = (function () {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Spectrum area + line
     ctx.beginPath();
     for (let k = 0; k < res.freqs.length; k++) {
       const x = xOfFreq(res.freqs[k]);
@@ -1886,7 +2207,6 @@ const Sim01Core = (function () {
     ctx.lineWidth = 1.9;
     ctx.stroke();
 
-    // Subtle fill under curve
     ctx.lineTo(W - padR, padT + plotH);
     ctx.lineTo(padL, padT + plotH);
     ctx.closePath();
@@ -1895,7 +2215,6 @@ const Sim01Core = (function () {
     ctx.fill();
     ctx.globalAlpha = 1.0;
 
-    // Peak label
     const xPeak = xOfFreq(res.peakFreqHz);
     const yPeak = yOfDb(res.peakMagDb);
     ctx.fillStyle = P.b;
@@ -1908,11 +2227,12 @@ const Sim01Core = (function () {
     ctx.textBaseline = "top";
     const lblX = xPeak > W * 0.65 ? xPeak - 8 : xPeak + 8;
     const peakTag = res.alias.isAliased
-      ? "折返峰 " + fmt(res.alias.fAlias, 0) + " Hz (原 " + res.alias.f0 + " Hz)"
-      : "主峰 " + fmt(res.peakFreqHz, 0) + " Hz";
+      ? (isEn
+        ? ("Aliased Peak " + fmt(res.alias.fAlias, 0) + " Hz (True " + res.alias.f0 + " Hz)")
+        : ("折返峰 " + fmt(res.alias.fAlias, 0) + " Hz (原 " + res.alias.f0 + " Hz)"))
+      : ((isEn ? "Peak " : "主峰 ") + fmt(res.peakFreqHz, 0) + " Hz");
     ctx.fillText(peakTag, lblX, Math.max(padT + 3, yPeak - 4));
 
-    // Axes labels
     ctx.fillStyle = P.muted;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "right";
@@ -1937,6 +2257,7 @@ const Sim01Core = (function () {
   function renderModuleB() {
     const nFft = WIN_SIZES[state.b.winIdx];
     const winType = state.b.winType;
+    const isEn = state.lang === "en";
     const stft = getStftResult(nFft, winType);
 
     $("sliderWinIdx").value = String(state.b.winIdx);
@@ -1950,14 +2271,19 @@ const Sim01Core = (function () {
     $("btnWinRect").setAttribute("aria-pressed", String(winType === "rect"));
 
     $("kpiDt").textContent = fmt(stft.dtMs, 2) + " ms";
-    $("kpiHop").textContent = "帧移 H = " + stft.hop + " 点 (" + fmt(stft.hopMs, 1) + " ms)";
+    $("kpiHop").textContent = isEn
+      ? ("Hop H = " + stft.hop + " smp (" + fmt(stft.hopMs, 1) + " ms)")
+      : ("帧移 H = " + stft.hop + " 点 (" + fmt(stft.hopMs, 1) + " ms)");
     $("kpiDf").textContent = fmt(stft.dfHz, 2) + " Hz";
-    $("kpiBins").textContent = "单边频点 " + stft.nBins + " 个";
+    $("kpiBins").textContent = isEn
+      ? (stft.nBins + " single-sided bins")
+      : ("单边频点 " + stft.nBins + " 个");
     $("kpiProd").textContent = fmt(stft.product, 4);
-    $("kpiFrames").textContent = stft.nFrames + " 帧";
-    $("kpiWinType").textContent = winType === "hann" ? "周期 Hann 窗" : "矩形窗（高泄漏）";
+    $("kpiFrames").textContent = isEn ? (stft.nFrames + " frames") : (stft.nFrames + " 帧");
+    $("kpiWinType").textContent = winType === "hann"
+      ? (isEn ? "Periodic Hann" : "周期 Hann 窗")
+      : (isEn ? "Rectangular (High Leakage)" : "矩形窗（高泄漏）");
 
-    // Seesaw bars (log-spaced across 64..1024 -> 15%..95%)
     const frac = state.b.winIdx / 4;
     const dtPct = 16 + frac * 80;
     const dfPct = 96 - frac * 80;
@@ -1966,41 +2292,50 @@ const Sim01Core = (function () {
     $("valDt").textContent = fmt(stft.dtMs, 2) + " ms";
     $("valDf").textContent = fmt(stft.dfHz, 2) + " Hz";
 
-    // Physical resolvability pills:
-    // Twin pulses are 25 ms apart -> need window duration <= ~20 ms (N <= 256) to separate cleanly
-    // Dual tones are 220 Hz apart -> Hann mainlobe width is 2*df (Rayleigh ~ 1.5*df), N=64 has df=250 Hz -> blurred
     const pulseClear = stft.dtMs <= 20.0;
     const toneClear = (winType === "hann" ? stft.dfHz * 1.5 : stft.dfHz) < 190.0;
 
     const pPulse = $("pillPulse");
     pPulse.className = "status-pill " + (pulseClear ? "ok" : "bad");
-    pPulse.textContent = pulseClear ? "25 ms 双脉冲：清晰分离" : "25 ms 双脉冲：时间糊连";
+    pPulse.textContent = pulseClear
+      ? (isEn ? "25 ms Twin Pulses: Resolved" : "25 ms 双脉冲：清晰分离")
+      : (isEn ? "25 ms Twin Pulses: Time-Blurred" : "25 ms 双脉冲：时间糊连");
 
     const pTone = $("pillTone");
     pTone.className = "status-pill " + (toneClear ? "ok" : "bad");
-    pTone.textContent = toneClear ? "220 Hz 双频：清晰分叉" : "220 Hz 双频：频率糊成粗带";
+    pTone.textContent = toneClear
+      ? (isEn ? "220 Hz Dual Tones: Resolved" : "220 Hz 双频：清晰分叉")
+      : (isEn ? "220 Hz Dual Tones: Freq-Merged" : "220 Hz 双频：频率糊成粗带");
 
     const diag = $("diagB");
     if (winType === "rect") {
       diag.className = "diag-box is-warn";
-      diag.textContent =
-        "矩形窗泄漏提示：窗长 N = " + nFft + "（Δt = " + fmt(stft.dtMs, 2) + " ms，Δf = " + fmt(stft.dfHz, 2) +
-        " Hz）。矩形窗边缘一刀切导致第一旁瓣高达 -13.3 dB，可以看到双音与扫频 Chirp 上下拖出明显紫红色能量晕影；切回周期 Hann 窗后旁瓣压至 -31.5 dB，背景立刻洁净。";
+      diag.textContent = isEn
+        ? ("Rectangular window leakage: at N = " + nFft + " (Δt = " + fmt(stft.dtMs, 2) + " ms, Δf = " + fmt(stft.dfHz, 2) +
+          " Hz), abrupt edge truncation produces -13.3 dB first sidelobes, casting purple-red vertical smear around the dual tones and chirp. Switch back to periodic Hann (-31.5 dB) to clean the floor.")
+        : ("矩形窗泄漏提示：窗长 N = " + nFft + "（Δt = " + fmt(stft.dtMs, 2) + " ms，Δf = " + fmt(stft.dfHz, 2) +
+          " Hz）。矩形窗边缘一刀切导致第一旁瓣高达 -13.3 dB，可以看到双音与扫频 Chirp 上下拖出明显紫红色能量晕影；切回周期 Hann 窗后旁瓣压至 -31.5 dB，背景立刻洁净。");
     } else if (!toneClear) {
       diag.className = "diag-box is-alert";
-      diag.textContent =
-        "短窗过头（N = " + nFft + "）：时间窗宽仅 " + fmt(stft.dtMs, 2) + " ms，左侧 0.120 s / 0.145 s 双脉冲像两把尖刀一样分开；但频率间距宽达 " +
-        fmt(stft.dfHz, 2) + " Hz，中间 1500 Hz 与 1720 Hz 双音彻底糊成一条宽色带。";
+      diag.textContent = isEn
+        ? ("Window too short (N = " + nFft + "): time width is only " + fmt(stft.dtMs, 2) + " ms, slicing the 0.120 s / 0.145 s twin pulses like sharp spikes, but the " +
+          fmt(stft.dfHz, 2) + " Hz bin spacing merges the 1500 Hz and 1720 Hz tones into one thick horizontal band.")
+        : ("短窗过头（N = " + nFft + "）：时间窗宽仅 " + fmt(stft.dtMs, 2) + " ms，左侧 0.120 s / 0.145 s 双脉冲像两把尖刀一样分开；但频率间距宽达 " +
+          fmt(stft.dfHz, 2) + " Hz，中间 1500 Hz 与 1720 Hz 双音彻底糊成一条宽色带。");
     } else if (!pulseClear) {
       diag.className = "diag-box is-alert";
-      diag.textContent =
-        "长窗过头（N = " + nFft + "）：频率间距细至 " + fmt(stft.dfHz, 2) + " Hz，中间两根相距 220 Hz 的水平音线分得清清楚楚；但时间窗宽达 " +
-        fmt(stft.dtMs, 2) + " ms，超过双脉冲 25 ms 间隔，左侧两记短脉冲在横轴上重叠成一团。";
+      diag.textContent = isEn
+        ? ("Window too long (N = " + nFft + "): fine " + fmt(stft.dfHz, 2) + " Hz bin spacing crisply splits the 220 Hz dual tones, but the " +
+          fmt(stft.dtMs, 2) + " ms time window exceeds the 25 ms pulse gap, smearing the two impulses into one horizontal blob.")
+        : ("长窗过头（N = " + nFft + "）：频率间距细至 " + fmt(stft.dfHz, 2) + " Hz，中间两根相距 220 Hz 的水平音线分得清清楚楚；但时间窗宽达 " +
+          fmt(stft.dtMs, 2) + " ms，超过双脉冲 25 ms 间隔，左侧两记短脉冲在横轴上重叠成一团。");
     } else {
       diag.className = "diag-box";
-      diag.textContent =
-        "折中甜点（N = " + nFft + "，周期 Hann 窗）：Δt = " + fmt(stft.dtMs, 2) + " ms、Δf = " + fmt(stft.dfHz, 2) +
-        " Hz，既能看清 25 ms 双脉冲边界，也能分辨 220 Hz 双频裂隙，这正是语音前端普遍采用 16～25 ms 窗长的物理依据。";
+      diag.textContent = isEn
+        ? ("Balanced sweet spot (N = " + nFft + ", periodic Hann): Δt = " + fmt(stft.dtMs, 2) + " ms and Δf = " + fmt(stft.dfHz, 2) +
+          " Hz resolve both the 25 ms twin pulses and the 220 Hz dual-tone gap — the physical reason speech front-ends favor 16-25 ms windows.")
+        : ("折中甜点（N = " + nFft + "，周期 Hann 窗）：Δt = " + fmt(stft.dtMs, 2) + " ms、Δf = " + fmt(stft.dfHz, 2) +
+          " Hz，既能看清 25 ms 双脉冲边界，也能分辨 220 Hz 双频裂隙，这正是语音前端普遍采用 16～25 ms 窗长的物理依据。");
     }
 
     drawBSpecCanvas(stft);
@@ -2013,6 +2348,7 @@ const Sim01Core = (function () {
     const W = canvas.width;
     const H = canvas.height;
     const P = getPalette();
+    const isEn = state.lang === "en";
 
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = P.bg;
@@ -2032,7 +2368,6 @@ const Sim01Core = (function () {
     const powerDb = stft.powerDb;
 
     for (let py = 0; py < plotH; py++) {
-      // Top = Nyquist (8 kHz), Bottom = 0 Hz
       const freqFrac = 1.0 - py / Math.max(1, plotH - 1);
       const bin = Math.min(nBins - 1, Math.round(freqFrac * (nBins - 1)));
       for (let px = 0; px < plotW; px++) {
@@ -2051,7 +2386,6 @@ const Sim01Core = (function () {
     }
     ctx.putImageData(img, padL, padT);
 
-    // Region guide annotations above heatmap
     const xOfT = t => padL + (t / Core.STFT_DUR) * plotW;
     ctx.strokeStyle = "rgba(255,255,255,0.45)";
     ctx.lineWidth = 1;
@@ -2065,16 +2399,14 @@ const Sim01Core = (function () {
     }
     ctx.setLineDash([]);
 
-    // Top captions for the 3 probes
     ctx.fillStyle = P.text;
     ctx.font = "bold 11px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
-    ctx.fillText("① 25 ms 双脉冲（看横向分离）", xOfT(0.115), padT - 4);
-    ctx.fillText("② 1500/1720 Hz 双音（看纵向分离）", xOfT(0.32), padT - 4);
-    ctx.fillText("③ 线性扫频 Chirp（看斜线与泄漏）", xOfT(0.535), padT - 4);
+    ctx.fillText(isEn ? "① 25 ms Twin Pulses (Time Res.)" : "① 25 ms 双脉冲（看横向分离）", xOfT(0.115), padT - 4);
+    ctx.fillText(isEn ? "② 1500/1720 Hz Tones (Freq Res.)" : "② 1500/1720 Hz 双音（看纵向分离）", xOfT(0.32), padT - 4);
+    ctx.fillText(isEn ? "③ Linear Chirp (Slope & Leakage)" : "③ 线性扫频 Chirp（看斜线与泄漏）", xOfT(0.535), padT - 4);
 
-    // Y-axis ticks (0..8 kHz)
     ctx.fillStyle = P.muted;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "right";
@@ -2084,7 +2416,6 @@ const Sim01Core = (function () {
       ctx.fillText(khz + " kHz", padL - 6, y);
     }
 
-    // X-axis ticks (0..0.64 s)
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (const t of [0, 0.16, 0.32, 0.48, 0.64]) {
@@ -2098,6 +2429,7 @@ const Sim01Core = (function () {
     const W = canvas.width;
     const H = canvas.height;
     const P = getPalette();
+    const isEn = state.lang === "en";
 
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = P.bg;
@@ -2116,7 +2448,6 @@ const Sim01Core = (function () {
     ctx.lineTo(W - padR, midY);
     ctx.stroke();
 
-    // Min-max envelope per pixel column
     ctx.strokeStyle = P.a;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
@@ -2140,7 +2471,7 @@ const Sim01Core = (function () {
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillText("振幅", padL - 6, midY);
+    ctx.fillText(isEn ? "Amp" : "振幅", padL - 6, midY);
   }
 
   // ========================================================================
@@ -2148,6 +2479,7 @@ const Sim01Core = (function () {
   // ========================================================================
   function renderModuleC() {
     const { m, n, theta, vecMode } = state.c;
+    const isEn = state.lang === "en";
     const preset = VEC_PRESETS[vecMode] || VEC_PRESETS.anchor;
     const res = Core.ropePlaneExperiment(preset.q, preset.k, m, n, theta, 100);
 
@@ -2164,16 +2496,16 @@ const Sim01Core = (function () {
 
     const relDeg = ((res.relDelta * theta * 180) / Math.PI);
     $("kpiRelDelta").textContent = (res.relDelta > 0 ? "+" : "") + res.relDelta;
-    $("kpiRelAngle").textContent = "相对转角 " + fmt(relDeg, 1) + "°";
+    $("kpiRelAngle").textContent = (isEn ? "Rel angle " : "相对转角 ") + fmt(relDeg, 1) + "°";
 
     $("kpiDotDirect").textContent = fmt(res.dotDirect, 6);
-    $("kpiNormCheck").textContent = "模长误差 " + res.normError.toExponential(1);
+    $("kpiNormCheck").textContent = (isEn ? "Norm err " : "模长误差 ") + res.normError.toExponential(1);
 
     $("kpiDotRel").textContent = fmt(res.dotRelative, 6);
-    $("kpiDotErr").textContent = "|差值| = " + res.invarianceError.toExponential(2);
+    $("kpiDotErr").textContent = (isEn ? "|diff| = " : "|差值| = ") + res.invarianceError.toExponential(2);
 
     $("kpiDotShift").textContent = fmt(res.dotShifted, 6);
-    $("kpiShiftCoords").textContent = "m'=" + res.mShift + ", n'=" + res.nShift + " (差 " + res.shiftError.toExponential(1) + ")";
+    $("kpiShiftCoords").textContent = "m'=" + res.mShift + ", n'=" + res.nShift + (isEn ? " (err " : " (差 ") + res.shiftError.toExponential(1) + ")";
 
     $("formulaC").textContent =
       "R_m q = [" + fmt(res.qm[0], 3) + ", " + fmt(res.qm[1], 3) + "]  ·  " +
@@ -2182,12 +2514,17 @@ const Sim01Core = (function () {
 
     const diag = $("diagC");
     diag.className = "diag-box";
-    diag.textContent =
-      "不变性实测验证：当前 m = " + m + "、n = " + n + "（相对位移 m − n = " + res.relDelta +
-      "），正交旋转后直接算得内积为 " + fmt(res.dotDirect, 6) +
-      "，与只含相对位移的公式 qᵀR(n−m)k = " + fmt(res.dotRelative, 6) +
-      " 完全一致；把对话整体往后平移 +100 步到 (m'=" + res.mShift + ", n'=" + res.nShift +
-      ")，内积仍是 " + fmt(res.dotShifted, 6) + "，误差仅 " + res.shiftError.toExponential(1) + "。";
+    diag.textContent = isEn
+      ? ("Shift-invariance verified: at m = " + m + ", n = " + n + " (relative offset m − n = " + res.relDelta +
+        "), direct orthogonal rotation yields inner product " + fmt(res.dotDirect, 6) +
+        ", matching relative form qᵀR(n−m)k = " + fmt(res.dotRelative, 6) +
+        ". Shifting both positions +100 steps to (m'=" + res.mShift + ", n'=" + res.nShift +
+        ") keeps the dot product at " + fmt(res.dotShifted, 6) + " (error " + res.shiftError.toExponential(1) + ").")
+      : ("不变性实测验证：当前 m = " + m + "、n = " + n + "（相对位移 m − n = " + res.relDelta +
+        "），正交旋转后直接算得内积为 " + fmt(res.dotDirect, 6) +
+        "，与只含相对位移的公式 qᵀR(n−m)k = " + fmt(res.dotRelative, 6) +
+        " 完全一致；把对话整体往后平移 +100 步到 (m'=" + res.mShift + ", n'=" + res.nShift +
+        ")，内积仍是 " + fmt(res.dotShifted, 6) + "，误差仅 " + res.shiftError.toExponential(1) + "。");
 
     drawCPlaneCanvas(res);
     drawCCurveCanvas(res);
@@ -2222,6 +2559,7 @@ const Sim01Core = (function () {
     const W = canvas.width;
     const H = canvas.height;
     const P = getPalette();
+    const isEn = state.lang === "en";
 
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = P.bg;
@@ -2235,7 +2573,6 @@ const Sim01Core = (function () {
     const toX = x => cx + x * scale;
     const toY = y => cy - y * scale;
 
-    // Concentric reference circles for ||q|| and ||k||
     ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     for (const r of [res.normQ, res.normK]) {
@@ -2244,7 +2581,6 @@ const Sim01Core = (function () {
       ctx.stroke();
     }
 
-    // Real & Imag axes
     ctx.strokeStyle = P.axis;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
@@ -2263,13 +2599,11 @@ const Sim01Core = (function () {
     ctx.textBaseline = "top";
     ctx.fillText("Im (x₁)", cx + 6, 16);
 
-    // Original unrotated vectors (faint dashed)
     ctx.globalAlpha = 0.36;
     drawArrow(ctx, cx, cy, toX(res.q[0]), toY(res.q[1]), P.a, 1.5, true);
     drawArrow(ctx, cx, cy, toX(res.k[0]), toY(res.k[1]), P.b, 1.5, true);
     ctx.globalAlpha = 1.0;
 
-    // Angle arc between rotated qm and kn
     const aQ = Math.atan2(res.qm[1], res.qm[0]);
     const aK = Math.atan2(res.kn[1], res.kn[0]);
     let diffAng = aK - aQ;
@@ -2280,16 +2614,13 @@ const Sim01Core = (function () {
     ctx.strokeStyle = P.ok;
     ctx.lineWidth = 2.0;
     ctx.beginPath();
-    // Canvas y points down -> invert mathematical angles
     ctx.arc(cx, cy, arcR, -aQ, -(aQ + diffAng), diffAng > 0);
     ctx.stroke();
     ctx.restore();
 
-    // Rotated vectors
     drawArrow(ctx, cx, cy, toX(res.qm[0]), toY(res.qm[1]), P.a, 2.8, false);
     drawArrow(ctx, cx, cy, toX(res.kn[0]), toY(res.kn[1]), P.b, 2.8, false);
 
-    // Vector tip labels
     const placeTipLabel = (vec, text, color) => {
       const r = Math.hypot(vec[0], vec[1]) || 1;
       const lx = toX(vec[0] + (vec[0] / r) * 0.38);
@@ -2303,13 +2634,12 @@ const Sim01Core = (function () {
     placeTipLabel(res.qm, "R_m q", P.a);
     placeTipLabel(res.kn, "R_n k", P.b);
 
-    // Bottom info caption inside canvas
     const gapDeg = (Math.abs(diffAng) * 180) / Math.PI;
     ctx.fillStyle = P.ok;
     ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("两箭头实测夹角 = " + fmt(gapDeg, 1) + "°", 14, H - 8);
+    ctx.fillText((isEn ? "Measured Angle = " : "两箭头实测夹角 = ") + fmt(gapDeg, 1) + "°", 14, H - 8);
   }
 
   function drawCCurveCanvas(res) {
@@ -2327,7 +2657,6 @@ const Sim01Core = (function () {
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
-    // Show window centered around current relDelta (half-width 10 steps)
     const centerD = res.relDelta;
     const span = 10;
     const dMin = centerD - span;
@@ -2337,7 +2666,6 @@ const Sim01Core = (function () {
     const xOfD = d => padL + ((d - dMin) / (dMax - dMin)) * plotW;
     const yOfV = v => padT + ((maxDot - v) / (2 * maxDot)) * plotH;
 
-    // Grid & zero line
     ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -2355,7 +2683,6 @@ const Sim01Core = (function () {
     ctx.lineTo(W - padR, yOfV(0));
     ctx.stroke();
 
-    // Smooth curve of <R_d q, k> = q^T R_{-d} k vs d = m - n
     ctx.strokeStyle = P.ok;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -2371,7 +2698,6 @@ const Sim01Core = (function () {
     }
     ctx.stroke();
 
-    // Discrete integer points along curve
     for (let d = dMin; d <= dMax; d++) {
       const kRel = Core.rotate2D(res.k, -d * res.theta);
       const val = Core.dot2D(res.q, kRel);
@@ -2384,9 +2710,7 @@ const Sim01Core = (function () {
       ctx.fill();
     }
 
-    // Highlight current point
     const cxCur = xOfD(res.relDelta);
-    const cyCur = yOfV(res.dotDirect);
     ctx.strokeStyle = P.b;
     ctx.lineWidth = 1.2;
     ctx.setLineDash([4, 3]);
@@ -2402,7 +2726,6 @@ const Sim01Core = (function () {
     ctx.textBaseline = "bottom";
     ctx.fillText("Δ=" + res.relDelta + " → " + fmt(res.dotDirect, 3), cxCur, padT - 4);
 
-    // Axis ticks
     ctx.fillStyle = P.muted;
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "right";
@@ -2430,7 +2753,6 @@ const Sim01Core = (function () {
   // Event Binding
   // ========================================================================
   function bindEvents() {
-    // Tabs
     ["tabBtnAll", "tabBtnA", "tabBtnB", "tabBtnC"].forEach(id => {
       const btn = $(id);
       if (!btn) return;
@@ -2440,7 +2762,6 @@ const Sim01Core = (function () {
       });
     });
 
-    // Theme toggles
     const toggleTheme = () => {
       applyTheme(state.theme === "dark" ? "light" : "dark", true);
       renderAll();
@@ -2448,7 +2769,19 @@ const Sim01Core = (function () {
     $("themeBtn").addEventListener("click", toggleTheme);
     $("embedThemeBtn").addEventListener("click", toggleTheme);
 
-    // Resets
+    const toggleLang = () => {
+      const nextLang = state.lang === "en" ? "zh" : "en";
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", nextLang);
+        window.history.replaceState(window.history.state, "", url);
+      } catch (_) {}
+      applyLang(nextLang);
+      renderAll();
+    };
+    $("langBtn").addEventListener("click", toggleLang);
+    $("embedLangBtn").addEventListener("click", toggleLang);
+
     const resetA = () => { state.a = { ...DEFAULTS.a }; renderModuleA(); };
     const resetB = () => { state.b = { ...DEFAULTS.b }; renderModuleB(); };
     const resetC = () => { state.c = { ...DEFAULTS.c }; renderModuleC(); };
@@ -2464,7 +2797,6 @@ const Sim01Core = (function () {
     $("resetAllBtn").addEventListener("click", resetAll);
     $("embedResetBtn").addEventListener("click", resetAll);
 
-    // Module A sliders & presets
     $("sliderF0").addEventListener("input", e => { state.a.f0 = Number(e.target.value); renderModuleA(); });
     $("sliderFs").addEventListener("input", e => { state.a.fs = Number(e.target.value); renderModuleA(); });
     $("sliderBits").addEventListener("input", e => { state.a.bits = Number(e.target.value); renderModuleA(); });
@@ -2474,7 +2806,6 @@ const Sim01Core = (function () {
     $("presetANyq").addEventListener("click", () => { state.a = { f0: 4000, fs: 8000, bits: 8 }; renderModuleA(); });
     $("presetAQuant").addEventListener("click", () => { state.a = { f0: 1500, fs: 16000, bits: 3 }; renderModuleA(); });
 
-    // Module B sliders & presets
     $("sliderWinIdx").addEventListener("input", e => { state.b.winIdx = Number(e.target.value); renderModuleB(); });
     document.querySelectorAll("[data-win-idx]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2489,7 +2820,6 @@ const Sim01Core = (function () {
     $("presetBLong").addEventListener("click", () => { state.b = { winIdx: 4, winType: "hann" }; renderModuleB(); });
     $("presetBLeak").addEventListener("click", () => { state.b = { winIdx: 2, winType: "rect" }; renderModuleB(); });
 
-    // Module C sliders & presets
     $("sliderM").addEventListener("input", e => { state.c.m = Number(e.target.value); renderModuleC(); });
     $("sliderN").addEventListener("input", e => { state.c.n = Number(e.target.value); renderModuleC(); });
     $("sliderTheta").addEventListener("input", e => { state.c.theta = Number(e.target.value); renderModuleC(); });
@@ -2500,7 +2830,6 @@ const Sim01Core = (function () {
     $("presetCSlow").addEventListener("click", () => { state.c.theta = 0.05; renderModuleC(); });
 
     const shiftBoth = delta => {
-      // Keep m - n strictly unchanged while staying within [0, 200]
       const maxM = 200 - state.c.m;
       const maxN = 200 - state.c.n;
       const allowed = Math.min(delta, maxM, maxN);
@@ -2508,7 +2837,6 @@ const Sim01Core = (function () {
         state.c.m += allowed;
         state.c.n += allowed;
       } else {
-        // Wrap back cleanly preserving m - n
         const base = Math.min(state.c.m, state.c.n);
         state.c.m -= base;
         state.c.n -= base;
@@ -2527,7 +2855,6 @@ const Sim01Core = (function () {
     $("btnVecAnchor").addEventListener("click", () => { state.c.vecMode = "anchor"; renderModuleC(); });
     $("btnVecGeneral").addEventListener("click", () => { state.c.vecMode = "general"; renderModuleC(); });
 
-    // Listen for parent theme messages when embedded
     window.addEventListener("message", ev => {
       if (ev && ev.data && ev.data.type === "omni-theme") {
         applyTheme(ev.data.theme === "dark" ? "dark" : "light");
@@ -2537,8 +2864,18 @@ const Sim01Core = (function () {
   }
 
   // ========================================================================
-  // Initialization (URL params: ?embed=1, ?theme=dark|light, ?tab=all|a|b|c)
+  // Initialization (URL params: ?lang=en|zh, ?embed=1, ?theme=dark|light, ?tab=all|a|b|c)
   // ========================================================================
+  function detectInitialLang(params) {
+    const qLang = (params.get("lang") || "").toLowerCase();
+    if (qLang.startsWith("en")) return "en";
+    if (qLang.startsWith("zh")) return "zh";
+    if (window.LabCore && typeof window.LabCore.detectLang === "function") {
+      return window.LabCore.detectLang() === "en" ? "en" : "zh";
+    }
+    return "zh";
+  }
+
   function init() {
     const params = new URLSearchParams(window.location.search);
     const hasLabCore = Boolean(window.LabCore && typeof window.LabCore.initThemeAndEmbed === "function");
@@ -2548,6 +2885,7 @@ const Sim01Core = (function () {
     if (state.embed) {
       document.body.classList.add("is-embed");
       document.documentElement.classList.add("lab-embed");
+      $("embedLangBtn").hidden = false;
       $("embedThemeBtn").hidden = false;
       $("embedResetBtn").hidden = false;
     }
@@ -2562,6 +2900,8 @@ const Sim01Core = (function () {
     } else {
       applyTheme("light", false);
     }
+
+    applyLang(detectInitialLang(params));
 
     if (hasLabCore && typeof window.LabCore.onThemeChange === "function") {
       window.LabCore.onThemeChange(t => {

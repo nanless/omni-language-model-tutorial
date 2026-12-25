@@ -28,9 +28,9 @@ SPECIAL_H1_RULES: dict[str, tuple[int, str, str]] = {
 APPENDIX_LETTERS: dict[int, str] = {21: "A", 22: "B", 23: "C"}
 
 ZH_H1_NUM_RE = re.compile(r"^#\s*第\s*(\d+)\s*章(?:\s*[·:：]|\s+)\S")
-EN_H1_NUM_RE = re.compile(r"^#\s*Chapter\s+(\d+)\s*:\s*\S")
+EN_H1_NUM_RE = re.compile(r"^#\s*Chapter\s+(\d+)\s*(?:·|:)\s*\S")
 ZH_TITLE_NUM_RE = re.compile(r"^第\s*(\d+)\s*章(?:\s*[·:：]|\s+)\S")
-EN_TITLE_NUM_RE = re.compile(r"^Chapter\s+(\d+)\s*:\s*\S")
+EN_TITLE_NUM_RE = re.compile(r"^Chapter\s+(\d+)\s*(?:·|:)\s*\S")
 HTML_H1_RE = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.S | re.I)
 HTML_TITLE_RE = re.compile(r"<title\b[^>]*>(.*?)</title>", re.S | re.I)
 HTML_TAG_RE = re.compile(r"<[^>]+>")
@@ -138,10 +138,10 @@ def validate_manifest_and_chapter_h1_alignment(
                     h1_plain = HTML_TAG_RE.sub("", hm.group(1)).strip()
                     title_plain = HTML_TAG_RE.sub("", tm.group(1)).strip() if tm else ""
                     if is_en:
-                        if not re.match(rf"^Chapter\s+{expected_num}\s*:\s*\S", h1_plain):
+                        if not re.match(rf"^Chapter\s+{expected_num}\s*(?:·|:)\s*\S", h1_plain):
                             errors.append(f"{sdir}/{html_fn}: HTML <h1> {h1_plain!r} != Chapter {expected_num}")
-                        if f"Chapter {expected_num}:" not in title_plain:
-                            errors.append(f"{sdir}/{html_fn}: HTML <title> {title_plain!r} missing Chapter {expected_num}:")
+                        if not re.search(rf"\bChapter\s+{expected_num}\s*(?:·|:)", title_plain):
+                            errors.append(f"{sdir}/{html_fn}: HTML <title> {title_plain!r} missing Chapter {expected_num}:/·")
                     else:
                         if not re.match(rf"^第\s*{expected_num}\s*章(?:\s*[·:：]|\s+)\S", h1_plain):
                             errors.append(f"{sdir}/{html_fn}: HTML <h1> {h1_plain!r} != 第 {expected_num} 章")
@@ -163,21 +163,21 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
                 4,
                 "ch05",
                 '# 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能',
-                "# Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
+                "# Chapter 4: ASR, Post-ASR Text Layer, Simultaneous Translation & Speaker Intelligence",
             ),
             (
                 "05_tts-speech-generation.md",
                 5,
                 "ch06",
                 '# 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声',
-                '# Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation',
+                '# Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis',
             ),
             (
                 "06_multistream-omni-architectures.md",
                 6,
                 "ch04",
                 '# 第 6 章 · 多流自回归与统一全模态主干架构',
-                '# Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures',
+                '# Chapter 6: Multi-Stream Autoregressive & Unified Omni-Modal Backbone Architectures',
             ),
         ]
         bm = mu.load_manifest()
@@ -230,6 +230,11 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
                     "04_asr-translation-speaker.md: EN Markdown H1",
                 ),
                 (
+                    "chapters_en/04_asr-translation-speaker.md",
+                    "# Chapter 6 · ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence\n",
+                    "04_asr-translation-speaker.md: EN Markdown H1",
+                ),
+                (
                     "chapters/05_tts-speech-generation.md",
                     "# 第 4 章 语音合成、零样本克隆与对话式发声\n",
                     "05_tts-speech-generation.md: ZH Markdown H1",
@@ -276,10 +281,10 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
             self.assertTrue(any("title_zh" in e for e in errs_bm), errs_bm)
 
     def test_part0_entry_overhaul_6_tables_hooks_4_drawers_and_rl_untouched(self) -> None:
-        # 1. 00_overview.md slimmed to exactly 6 Markdown tables in both ZH & EN
+        # 1. 00_overview.md slimmed to exactly 5 Markdown tables in both ZH & EN (2026-12-25 edition)
         for cdir in ("chapters", "chapters_en"):
             ov = (ROOT / cdir / "00_overview.md").read_text(encoding="utf-8")
-            self.assertEqual(len(inventory(ov)[2]), 6, f"{cdir}/00_overview.md must have exactly 6 tables")
+            self.assertEqual(len(inventory(ov)[2]), 5, f"{cdir}/00_overview.md must have exactly 5 tables")
             idx_04 = ov.index("04_asr-translation-speaker.md")
             idx_05 = ov.index("05_tts-speech-generation.md")
             idx_06 = ov.index("06_multistream-omni-architectures.md")
@@ -354,20 +359,20 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
             self.assertEqual(len(errs), 2, errs)
 
     def test_legacy_equation_fragment_redirects_and_ch00_flashattention_ref(self) -> None:
-        """RT-A1 & RT-B6: Ch00 FlashAttention cites Ch 9 & 10; all 83 legacy #eq-* fragments resolve to live DOM anchors."""
+        """RT-A1 & RT-B6: Ch00 FlashAttention O(T) reference & live #eq-* redirect DOM anchors."""
         self.assertIn(
-            '第 11 章与第 12 章使用的 FlashAttention',
+            "FlashAttention 片上分块在线 Softmax 压回 $\\mathcal{O}(T)$",
             (ROOT / "chapters/00_math-foundations.md").read_text(encoding="utf-8"),
         )
         self.assertIn(
-            'FlashAttention (used in Chapters 11 and 12)',
+            "FlashAttention tiles online Softmax on-chip to hold memory at $\\mathcal{O}(T)$",
             (ROOT / "chapters_en/00_math-foundations.md").read_text(encoding="utf-8"),
         )
         spec = lr.load_redirect_spec()
         active = spec["active_redirects"]
         expected_eq_counts = {
-            "04_multistream-omni-architectures.html": ("06_multistream-omni-architectures.html", 34, "eq-4-27a", "eq-6-27a"),
-            "05_asr-translation-speaker.html": ("04_asr-translation-speaker.html", 25, "eq-5-25", "eq-4-25"),
+            "04_multistream-omni-architectures.html": ("06_multistream-omni-architectures.html", 34, "eq-4-27", "eq-6-27"),
+            "05_asr-translation-speaker.html": ("04_asr-translation-speaker.html", 25, "eq-5-15", "eq-4-15"),
             "06_tts-speech-generation.html": ("05_tts-speech-generation.html", 24, "eq-6-24", "eq-5-24"),
         }
         for old_html, (target_html, exp_cnt, sample_old, sample_new) in expected_eq_counts.items():
@@ -375,11 +380,20 @@ class TestPhase2Batch2H1AndReorderContracts(unittest.TestCase):
             eq_frags = {k: v for k, v in frags.items() if k.startswith("eq-")}
             self.assertEqual(len(eq_frags), exp_cnt, old_html)
             self.assertEqual(eq_frags[sample_old], (target_html, sample_new) if isinstance(eq_frags[sample_old], tuple) else sample_new)
+            target_md = target_html[:-5] + ".md"
+            live_eq_ids = {
+                f"eq-{t}"
+                for t in re.findall(r"\\tag\{([^}]+)\}", (ROOT / "chapters" / target_md).read_text(encoding="utf-8"))
+            }
+            matched_live = 0
             for sdir in ("site", "site_en"):
                 dom_ids = lr.collect_html_anchor_ids((ROOT / sdir / target_html).read_text(encoding="utf-8"))
                 for old_eq, dest in eq_frags.items():
                     new_eq = dest[1] if isinstance(dest, tuple) else dest
-                    self.assertIn(new_eq, dom_ids, f"Missing DOM id {new_eq!r} in {sdir}/{target_html} for {old_eq!r}")
+                    if new_eq in live_eq_ids:
+                        matched_live += 1
+                        self.assertIn(new_eq, dom_ids, f"Missing DOM id {new_eq!r} in {sdir}/{target_html} for {old_eq!r}")
+            self.assertGreaterEqual(matched_live, 2 * len(live_eq_ids), f"Incomplete live eq redirect coverage for {target_html}")
 
 
 if __name__ == "__main__":

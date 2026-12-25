@@ -18,7 +18,7 @@
 | $\mathbf{h}_i^{\mathrm{think}},\ \mathbf{Z}_{\mathrm{mm}},\ \pi(t)$ | Thinker 隐态、直连多模态特征、读字游标 | $\mathbf{h}_i^{\mathrm{think}}\in\mathbb{R}^{d_T}$，$\pi(t)$ 为单调非降整数映射 |
 | $\mathbf{p},\ \Delta t_{\mathrm{tick}},\ \mathbf{R}_{\Theta}$ | 3D TMRoPE 坐标、挂钟刻度、分块旋转阵 | $\mathbf{p}=(p_t,p_h,p_w)$，$\Delta t_{\mathrm{tick}}\in\{40,80,160\}\ \mathrm{ms}$，$\mathbf{R}_{\Theta}\in\mathbb{R}^{d_h\times d_h}$ |
 | $E,\ k,\ f_e,\ P_e$ | MoE 总专家数、激活数、派发比、平均概率 | $1\le k\le E$，$\sum_e f_e=\sum_e P_e=1$ |
-| $\mathbf{S}_t,\ \mathbf{k}_t,\ \mathbf{v}_t,\ \alpha_t,\ \beta_t$ | Gated DeltaNet 黑板、单位键、新值、衰减/擦写门 | $\mathbf{S}_t\in\mathbb{R}^{d_v\times d_k}$（FP32 定长），$\|\mathbf{k}_t\|_2=1$，$\alpha_t,\beta_t\in[0,1]$ |
+| $\mathbf{S}_t,\ \mathbf{k}_t,\ \mathbf{v}_t,\ \alpha_t,\ \beta_t$ | Gated DeltaNet 黑板、单位键、新值、衰减/擦写门 | $\mathbf{S}_t\in\mathbb{R}^{d_v\times d_k}$（FP32 定长），$\Vert \mathbf{k}_t\Vert _2=1$，$\alpha_t,\beta_t\in[0,1]$ |
 
 ---
 
@@ -676,7 +676,7 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathbf{S}_{t-1},\ \mathbf{S}_t$ | 状态 | 上一步与更新后的定长磁力黑板（记忆矩阵） | $\in\mathbb{R}^{d_v\times d_k}$，推理按 FP32 常驻固定显存 |
-| $\mathbf{k}_t$ | 输入 | 写入槽位的地址标签（须经 $L_2$ 归一化） | 单位列向量 $\in\mathbb{R}^{d_k}$，$\|\mathbf{k}_t\|_2 = 1$ |
+| $\mathbf{k}_t$ | 输入 | 写入槽位的地址标签（须经 $L_2$ 归一化） | 单位列向量 $\in\mathbb{R}^{d_k}$，$\Vert \mathbf{k}_t\Vert _2 = 1$ |
 | $\mathbf{v}_t$ | 输入 | 准备写入该槽位的新内容向量 | 列向量 $\in\mathbb{R}^{d_v}$ |
 | $\mathbf{q}_t,\ \mathbf{o}_t$ | 输入/目标 | 当前查询钥匙向量与黑板回读输出向量 | $\mathbf{q}_t\in\mathbb{R}^{d_k}$，$\mathbf{o}_t\in\mathbb{R}^{d_v}$ |
 | $\alpha_t,\ \beta_t$ | 调控 | 全局留存门（遗忘旧背景）与定向擦写力度 | 标量 $\in[0, 1]$（由输入经门控网络动态生成） |

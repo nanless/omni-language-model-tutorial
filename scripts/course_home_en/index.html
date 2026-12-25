@@ -6,7 +6,7 @@
       <a href="#course-three-tracks">3-Track Entry</a>
       <a href="#course-cases">Audio Contrasts</a>
       <a href="#course-tasks">Six Pillars</a>
-      <a href="#course-labs">6 Browser Labs</a>
+      <a href="#course-labs">14 Interactive Labs</a>
       <a href="#course-path">Tracks</a>
       <a href="#course-engineering">Production</a>
       <a href="#main-content">Overview</a>
@@ -19,21 +19,21 @@
     <div class="course-intro">
       <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">Cutoff: 2026-12-25</span></p>
       <h1 id="course-title" tabindex="-1">Omni &amp; Speech Language Model Tutorial<br> <span>From Foundations to Voice Agents</span></h1>
-      <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 6 browser labs, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
+      <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 14 interactive labs &amp; micro-simulators, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
       <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human meaning flows at just 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this textbook guides you step by step through neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and low-VRAM streaming serving.</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15-Min Zero-GPU Quickstart <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">Ch 0 · Gates 1A–1B Bedrock</a>
-        <a class="course-secondary" href="#course-labs">▶ 6 Zero-Install Browser Labs</a>
+        <a class="course-secondary" href="#course-labs">▶ 14 Interactive Labs &amp; Simulators</a>
         <a class="course-quiet" href="#course-cases">🔊 Hear 4 Failure-Mode Contrasts <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope overview">
         <div><strong>26 Chapters + 8 Handbooks</strong><span>Overview, Quickstart, Ch 0–20, App A–C &amp; Capstone</span></div>
         <div><strong>338 Exercises · 36 NumPy Kernels</strong><span>Every core math idea runs deterministically on laptop CPU</span></div>
-        <div><strong>112 Audio Demos + 6 Browser Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
+        <div><strong>112 Audio Demos + 14 Labs &amp; Sims</strong><span>6 core browser labs + 8 chapter micro-simulators (offline)</span></div>
         <div><strong>169 Bilingual Figs · 100% Offline</strong><span>Self-contained bilingual static sites &amp; tagged A4 PDFs</span></div>
       </div>
-      <p class="course-note">26 bilingual chapters · 8 source &amp; capstone handbooks · 169 bilingual figures · 112 audition WAVs · 6 offline browser labs<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-25</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</span></p>
+      <p class="course-note">26 bilingual chapters · 8 source &amp; capstone handbooks · 169 bilingual figures · 112 audition WAVs · 14 offline interactive labs &amp; micro-simulators<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-25</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
@@ -384,7 +384,7 @@
         <p class="course-track3-who">For researchers, post-training/serving specialists, and teams shipping sub-400 ms WebRTC Voice Agents.</p>
         <ol class="course-track3-steps">
           <li>Read Ch07–Ch08 and frontier extensions Ch17–Ch20, plus <a href="23_appendix-advanced-math.html">Appendix C (Ch23)</a> Gate 3 proofs.</li>
-          <li>Use <a href="research/index.html">HB-00</a>–<a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> (<code>251</code> SHA-pinned repos): <a href="research/01_codecs_and_tokenizers.html">HB-01</a> codecs, <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> recipes, <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL, <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> serving, <a href="research/05_exercises_audio_and_labs.html">HB-05</a> labs.</li>
+          <li>Use <a href="research/index.html">HB-00</a>–<a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> (<code>268</code> SHA-pinned repos): <a href="research/01_codecs_and_tokenizers.html">HB-01</a> codecs, <a href="research/02_asr_tts_and_omni_models.html">HB-02</a> recipes, <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL, <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> serving, <a href="research/05_exercises_audio_and_labs.html">HB-05</a> labs.</li>
           <li>Build <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>: sub-400 ms WebRTC Voice Agent with MCP &amp; Omni LoRA SFT deployment.</li>
         </ol>
         <div class="course-track3-cta">
@@ -603,8 +603,8 @@
 
   <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
     <p class="course-kicker">Single-File Offline HTML5 + WebAudio · One-Click Failure Toggles</p>
-    <h2 id="course-labs-title">6 Zero-Install Interactive Browser Labs</h2>
-    <p class="course-section-intro">No GPU and no Python install needed. Drag sliders, watch live waveforms and spectra update, and flip one-click failure switches to break—and then repair—six core mechanisms right in your browser.</p>
+    <h2 id="course-labs-title">14 Zero-Install Interactive Browser Labs &amp; Micro-Simulators</h2>
+    <p class="course-section-intro">No GPU and no Python install needed. Drag sliders, watch live waveforms and spectra update, and flip one-click failure switches to break—and then repair—core mechanisms right in your browser (6 comprehensive labs + 8 chapter micro-simulators, all bilingual offline).</p>
     <div class="course-labs-grid">
       <a class="course-lab-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">Quickstart · Ch 2, 3, 20</span></div>
@@ -643,9 +643,20 @@
         <span class="course-lab-fail">Failure toggle: INT4 vocoder buzz &amp; mono center collapse</span>
       </a>
     </div>
+    <div class="course-frontier-bar" aria-label="8 Chapter Micro-Simulators">
+      <span>8 Chapter Micro-Simulators (Sim-01–Sim-16):</span>
+      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en">Sim-01 · Ch 0 Sampling/STFT/RoPE</a>
+      <a href="../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en">Sim-02 · Ch 2 Mel &amp; Receptive Field</a>
+      <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en">Sim-04 · Ch 4 CTC/RNN-T/TDT Lattice</a>
+      <a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09 · Ch 11–12 Data Mix &amp; Replay</a>
+      <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en">Sim-12 · Ch 15 WER/CER/MER Diff</a>
+      <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13 · Ch 16 Watermarks &amp; Compliance</a>
+      <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en">Sim-14 · Ch 17 Masked Diffusion &amp; σ-VAE</a>
+      <a href="../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en">Sim-16 · Ch 19 AV Lip-Sync &amp; E-Stop</a>
+    </div>
     <p class="course-lab-footer">
-      <span>Every lab has zero external dependencies and runs directly from local disk.</span>
-      <a href="../assets/readme/lab/README_EN.md">Browse the full 6-lab guide and offline instructions →</a>
+      <span>All 14 labs and micro-simulators have zero external dependencies and run directly from local disk.</span>
+      <a href="../assets/readme/lab/README_EN.md">Browse the full browser lab guide and offline instructions →</a>
     </p>
   </section>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -357,7 +357,7 @@ $$</p>
 <td>$\mathbf{W}_{\mathrm{enc}}, \mathbf{W}_{\mathrm{pred}}, \mathbf{W}_{\mathrm{out}}, \mathbf{b}$</td>
 <td>调控</td>
 <td>联合网络投影矩阵与偏置；$\phi$ 为 $\tanh$ 或 $\mathrm{ReLU}$ 激活</td>
-<td>投影输出 logits $\mathbf{z}_{t,u} \in \mathbb{R}^{|\mathcal{V}|+1}$</td>
+<td>投影输出 logits $\mathbf{z}_{t,u} \in \mathbb{R}^{\lvert \mathcal{V}\rvert +1}$</td>
 </tr>
 <tr>
 <td>$\varnothing(t,u),\ y(t,u)$</td>
@@ -805,7 +805,7 @@ $$</p>
 <td>$\mathrm{LCP}(\mathcal{Q}_t)$</td>
 <td>状态</td>
 <td>滑窗内全部假设按字符对齐的最长公共前缀（空格计入字符）</td>
-<td>字符串，须满窗 $|\mathcal{Q}_t|=W$ 才纳入候选</td>
+<td>字符串，须满窗 $\lvert \mathcal{Q}_t\rvert =W$ 才纳入候选</td>
 </tr>
 <tr>
 <td>$\mathbf{c}_{t-1} \preceq \mathbf{p}$</td>
@@ -888,7 +888,7 @@ $$</p>
 <td>$k,\ g(t)$</td>
 <td>调控</td>
 <td>固定先听步数 $k$ 与吐第 $t$ 个目标词时已读入的源前缀长度</td>
-<td>正整数；$g(1)=k$，封顶于总块数 $|\mathbf{X}|$</td>
+<td>正整数；$g(1)=k$，封顶于总块数 $\lvert \mathbf{X}\rvert $</td>
 </tr>
 <tr>
 <td>$d(t)$</td>
@@ -897,7 +897,7 @@ $$</p>
 <td>秒（<code>s</code>）或源词块数，单调非降</td>
 </tr>
 <tr>
-<td>$|\mathbf{y}|,\ |\mathbf{y}^*|,\ |\mathbf{X}|$</td>
+<td>$\lvert \mathbf{y}\rvert ,\ \lvert \mathbf{y}^*\rvert ,\ \lvert \mathbf{X}\rvert $</td>
 <td>输入</td>
 <td>生成译文长度、参考译文长度与源音频总时长</td>
 <td>词/子词数、词/子词数、秒或块数</td>
@@ -909,10 +909,10 @@ $$</p>
 <td>词/秒，$\gamma^* = \max(\gamma_{\mathrm{hyp}}, \gamma_{\mathrm{ref}})$</td>
 </tr>
 <tr>
-<td>$t_{\mathrm{cut}}(|\mathbf{X}|)$</td>
+<td>$t_{\mathrm{cut}}(\lvert \mathbf{X}\rvert )$</td>
 <td>调控</td>
-<td>首次读满源句的截断步 $\min\{t : d(t) \ge |\mathbf{X}|\}$（防句末倾倒刷分）</td>
-<td>正整数，若未读满则取 $|\mathbf{y}|$</td>
+<td>首次读满源句的截断步 $\min\{t : d(t) \ge \lvert \mathbf{X}\rvert \}$（防句末倾倒刷分）</td>
+<td>正整数，若未读满则取 $\lvert \mathbf{y}\rvert $</td>
 </tr>
 <tr>
 <td>$\mathrm{LAAL}$</td>
@@ -1446,7 +1446,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

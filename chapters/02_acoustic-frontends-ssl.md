@@ -319,7 +319,7 @@ $$
 | $\mathcal{M}$ | 调控 | 被替换成可学习掩码向量 `[M]` 的连续时间帧索引集合 | 索引子集 $\subset \{1,\dots,T\}$，连续多帧防邻帧插值作弊 |
 | $\mathbf{c}_t$ | 状态 | 双向 Transformer 在掩码位置 $t$ 输出的上下文预测向量 | 列向量 $\mathbb{R}^{d_c}$ |
 | $\mathbf{q}_t, \tilde{\mathbf{q}}_{t,j}$ | 目标 / 负例 | 位置 $t$ 的真实量化目标与同句采样的第 $j$ 个干扰量化向量 | 列向量 $\mathbb{R}^{d_c}$，$j \in \{1,\dots,N_{\mathrm{neg}}\}$ |
-| $\operatorname{sim}(\cdot,\cdot)$ | 状态 | 单位归一化余弦相似度 $\mathbf{a}^\top\mathbf{b}/(\|\mathbf{a}\|_2\|\mathbf{b}\|_2)$ | 实标量 $\in [-1, 1]$ |
+| $\operatorname{sim}(\cdot,\cdot)$ | 状态 | 单位归一化余弦相似度 $\mathbf{a}^\top\mathbf{b}/(\Vert \mathbf{a}\Vert _2\Vert \mathbf{b}\Vert _2)$ | 实标量 $\in [-1, 1]$ |
 | $\kappa, N_{\mathrm{neg}}$ | 调控 | 缩放余弦打分的温度系数与同句负样本数量 | $\kappa = 0.1 > 0$；原论文取 $N_{\mathrm{neg}} = 100$ |
 | $\mathcal{L}_{\mathrm{InfoNCE}}$ | 输出·目标 | 掩码对比损失（单位 `nats`），理论下界为 `0` | 非负实标量，越小表示上下文与真量化目标越一致 |
 | $\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}}$ | 输出·参考 | 全正交盲猜参考值 $\ln(1+N_{\mathrm{neg}})$ | 正实标量（单位 `nats`），对应均匀概率 $1/(1+N_{\mathrm{neg}})$ |

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 585" width="1140" height="585" role="img" aria-label="End-to-End Voice Latency Waterfall: Legacy (1,150 ms) vs. Streaming (550 ms) vs. Native Full-Duplex (320 ms)">
+  <title>End-to-End Voice Latency Waterfall: Legacy (1,150 ms) vs. Streaming (550 ms) vs. Native Full-Duplex (320 ms)</title>
+  <desc>Strict linear timeline (0–1,200 ms): how serial waiting stretches latency to 5.75× the 200 ms human pause, and how full-duplex eliminates intermediate bottlenecks</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="583.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">End-to-End Voice Latency Waterfall: Legacy (1,150 ms) vs. Streaming (550 ms) vs. Native Full-Duplex (320 ms)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Strict linear timeline (0–1,200 ms): how serial waiting stretches latency to 5.75× the 200 ms human pause, and how full-duplex eliminates intermediate bottlenecks</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="76.5" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B45309" stroke-width="1.3" />
+  <text x="38" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">VAD / Sem. EOT</text>
+  <rect x="143.95" y="76.5" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#0F6A73" stroke-width="1.3" />
+  <text x="159.95" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Enc. / Stream ASR</text>
+  <rect x="295.3" y="76.5" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9A" stroke-width="1.3" />
+  <text x="311.3" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">LLM / Dual-Stream</text>
+  <rect x="468.39" y="76.5" width="11" height="11" fill="#FCECEB" rx="2.5" stroke="#B42318" stroke-width="1.3" />
+  <text x="484.39" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">TTS 1st-Pkt</text>
+  <rect x="579.47" y="76.5" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="595.47" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Vocoder / Human Ref</text>
+  <rect x="765.17" y="76.5" width="11" height="11" fill="#EFECE5" rx="2.5" stroke="#475569" stroke-width="1.3" />
+  <text x="781.17" y="82" font-size="11" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Net Buffer</text>
+  <rect x="22" y="102" width="1096" height="398" fill="#FFFFFF" rx="7" stroke="#B8B09E" stroke-width="1.2" />
+  <line x1="248" y1="136" x2="248" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="248" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 ms</text>
+  <line x1="368.33" y1="136" x2="368.33" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="368.33" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">200 ms</text>
+  <line x1="488.67" y1="136" x2="488.67" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="488.67" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">400 ms</text>
+  <line x1="609" y1="136" x2="609" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="609" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">600 ms</text>
+  <line x1="729.33" y1="136" x2="729.33" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="729.33" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">800 ms</text>
+  <line x1="849.67" y1="136" x2="849.67" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="849.67" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1000 ms</text>
+  <line x1="970" y1="136" x2="970" y2="452" stroke="#ECE8DE" stroke-width="1" />
+  <text x="970" y="465" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1200 ms</text>
+  <rect x="32" y="140" width="206" height="66" fill="#F3FAF6" rx="5" stroke="#92CCB1" stroke-width="1.1" />
+  <text x="42" y="162" font-size="10.75" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Human Conversation Ref.</text>
+  <text x="42" y="185" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Stivers et al. (2009) · w/ pre-start</text>
+  <rect x="248" y="146" width="722" height="54" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="980" y="154" width="124" height="38" fill="#E7F4EE" rx="5" stroke="#92CCB1" stroke-width="1.1" />
+  <text x="1042" y="173" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">200 ms Ref</text>
+  <rect x="32" y="220" width="206" height="66" fill="#FFF6F5" rx="5" stroke="#E9A9A4" stroke-width="1.1" />
+  <text x="42" y="242" font-size="11.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">① Legacy Cascade</text>
+  <text x="42" y="265" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">VAD + ASR + LLM + TTS + Net</text>
+  <rect x="248" y="226" width="722" height="54" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="980" y="234" width="124" height="38" fill="#FCECEB" rx="5" stroke="#E9A9A4" stroke-width="1.1" />
+  <text x="1042" y="253" font-size="10.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1,150 ms (+950)</text>
+  <rect x="32" y="300" width="206" height="66" fill="#FFF9F0" rx="5" stroke="#E8C38A" stroke-width="1.1" />
+  <text x="42" y="322" font-size="11.5" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">② Streaming Cascade</text>
+  <text x="42" y="345" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sem. EOT + Stream ASR/LLM/TTS</text>
+  <rect x="248" y="306" width="722" height="54" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="980" y="314" width="124" height="38" fill="#FDF3E2" rx="5" stroke="#E8C38A" stroke-width="1.1" />
+  <text x="1042" y="333" font-size="10.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">550 ms (2.09×)</text>
+  <rect x="32" y="380" width="206" height="66" fill="#F2F9FA" rx="5" stroke="#8BC5CB" stroke-width="1.1" />
+  <text x="42" y="402" font-size="10.75" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">③ Native Full-Duplex S2S</text>
+  <text x="42" y="425" font-size="9.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">E2E causal audio (no text ASR)</text>
+  <rect x="248" y="386" width="722" height="54" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="980" y="394" width="124" height="38" fill="#E6F4F5" rx="5" stroke="#8BC5CB" stroke-width="1.1" />
+  <text x="1042" y="413" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">320 ms (3.59×)</text>
+  <line x1="368.33" y1="132" x2="368.33" y2="450" stroke="#1F6F4A" stroke-width="1.8" stroke-dasharray="5,3" />
+  <rect x="318.67" y="110" width="167.33" height="21" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.1" />
+  <text x="402.33" y="120.5" font-size="9.25" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Human natural pause ref: 200 ms</text>
+  <line x1="440.53" y1="376" x2="440.53" y2="450" stroke="#0F6A73" stroke-width="1.3" stroke-dasharray="3,3" />
+  <rect x="248" y="151" width="120.33" height="44" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="308.17" y="173" font-size="10" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">200 ms gap</text>
+  <text x="378.33" y="173" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Pre-plans 400 ms before turn end</text>
+  <rect x="248" y="231" width="180.5" height="44" fill="#FDF3E2" rx="4" stroke="#B45309" stroke-width="1.3" />
+  <text x="338.25" y="245.96" font-size="9.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">VAD/EOT</text>
+  <text x="338.25" y="262.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">300ms</text>
+  <rect x="428.5" y="231" width="120.33" height="44" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.3" />
+  <text x="488.67" y="245.96" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ASR</text>
+  <text x="488.67" y="262.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">200ms</text>
+  <rect x="548.83" y="231" width="210.58" height="44" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.3" />
+  <text x="654.12" y="245.96" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">LLM TTFT</text>
+  <text x="654.12" y="262.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">350ms</text>
+  <rect x="759.42" y="231" width="132.37" height="44" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1.3" />
+  <text x="825.6" y="245.96" font-size="9.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">TTS 1st</text>
+  <text x="825.6" y="262.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">220ms</text>
+  <rect x="891.78" y="231" width="48.13" height="44" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.3" />
+  <text x="915.85" y="245.96" font-size="9.8" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Net</text>
+  <text x="915.85" y="262.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80ms</text>
+  <rect x="248" y="311" width="90.25" height="44" fill="#FDF3E2" rx="4" stroke="#B45309" stroke-width="1.3" />
+  <text x="293.12" y="325.96" font-size="9.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sem EOT</text>
+  <text x="293.12" y="342.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">150ms</text>
+  <rect x="338.25" y="311" width="60.17" height="44" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.3" />
+  <text x="368.33" y="325.96" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Str ASR</text>
+  <text x="368.33" y="342.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100ms</text>
+  <rect x="398.42" y="311" width="84.23" height="44" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.3" />
+  <text x="440.53" y="325.96" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">LLM 1st</text>
+  <text x="440.53" y="342.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">140ms</text>
+  <rect x="482.65" y="311" width="60.17" height="44" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1.3" />
+  <text x="512.73" y="325.96" font-size="9.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Str TTS</text>
+  <text x="512.73" y="342.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100ms</text>
+  <rect x="542.82" y="311" width="36.1" height="44" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.3" />
+  <text x="560.87" y="325.96" font-size="8.8" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Net</text>
+  <text x="560.87" y="342.68" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
+  <text x="588.92" y="333" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Speculative pre-gen cuts to 370–410 ms</text>
+  <rect x="248" y="391" width="48.13" height="44" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.3" />
+  <text x="272.07" y="405.96" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Enc</text>
+  <text x="272.07" y="422.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80ms</text>
+  <rect x="296.13" y="391" width="60.17" height="44" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.3" />
+  <text x="326.22" y="405.96" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dual-Str</text>
+  <text x="326.22" y="422.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100ms</text>
+  <rect x="356.3" y="391" width="36.1" height="44" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.3" />
+  <text x="374.35" y="405.96" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dec</text>
+  <text x="374.35" y="422.68" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
+  <rect x="392.4" y="391" width="48.13" height="44" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.3" />
+  <text x="416.47" y="405.96" font-size="9.8" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Net</text>
+  <text x="416.47" y="422.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80ms</text>
+  <text x="450.53" y="413" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Causal core 240 ms · near 200 ms human pace</text>
+  <line x1="248" y1="450" x2="976" y2="450" stroke="#333E4A" stroke-width="1.3" marker-end="url(#arrow-ink)" />
+  <text x="609" y="482" font-size="10.6" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Strict Linear End-to-End Voice-to-Voice Latency (ms, 0% scale error)</text>
+  <rect x="22" y="514" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="514" width="4.5" height="49" fill="#0F6A73" rx="2" />
+  <text x="37" y="530.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Quantitative takeaway (Ch01 §1.4.2 &amp; E01-10): legacy cascade totals 300+200+350+220+80 = 1,150 ms (up to 1,500 ms under noisy VAD); streaming cascade cuts this to ~550 ms via</tspan><tspan x="37" dy="15.9">incremental decoding (370–410 ms with deep speculation); native S2S runs in a 240 ms causal core plus 80 ms network buffer (320 ms total), 3.59× faster than legacy cascade.</tspan></text>
+</svg>

@@ -1,18 +1,50 @@
-/* Offline Site Search Engine & UI (dependency-free, zero-CDN, XSS-hardened) */
+/* Offline Site Search Engine & UI v2 (dependency-free, zero-CDN, XSS-hardened, synonym-aware) */
 (function (root) {
   "use strict";
 
-  var UI = {"dialog_label": "Offline Site Search", "input_placeholder": "Search chapters, glossary, exercises (e.g. E00-07), handbooks, or labs (L01)...", "close_label": "Close search (Esc)", "clear_label": "Clear", "loading": "Loading offline search index...", "load_error": "Failed to load the offline search index. Verify that search_index.js is accessible.", "retry": "Retry", "empty_hint": "Type keywords to search, or try a quick query:", "no_results": "No matching entries found for your query.", "result_count_prefix": "", "result_count_suffix": " matching results", "result_count_singular": " matching result", "result_truncated_prefix": " (showing top ", "result_truncated_suffix": ")", "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open", "filter_all": "All", "filter_chapter_section": "📖 Chapters", "filter_glossary": "🔖 Glossary", "filter_exercise": "✍️ Exercises", "filter_handbook_section": "🛠️ Handbooks", "filter_lab": "🧪 Labs", "quick_queries": ["Gibbs", "SEANet", "GQA", "FCDR", "E00-07", "L01", "importance sampling"]};
+  var UI = {"dialog_label": "Offline Site Search", "input_placeholder": "Search chapters, glossary, ecosystem/APIs, exercises (E00-07), handbooks, or labs...", "close_label": "Close search (Esc)", "clear_label": "Clear", "loading": "Loading offline search index...", "load_error": "Failed to load the offline search index. Verify that search_index.js is accessible.", "retry": "Retry", "empty_hint": "Type keywords to search, or try a quick query:", "no_results": "No matching entries found for your query.", "result_count_prefix": "", "result_count_suffix": " matching results", "result_count_singular": " matching result", "result_truncated_prefix": " (showing top ", "result_truncated_suffix": ")", "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open", "filter_all": "All", "filter_chapter_section": "Chapters", "filter_glossary": "Glossary", "filter_ecosystem": "Ecosystem", "filter_exercise": "Exercises", "filter_handbook_section": "Handbooks", "filter_lab": "Labs", "quick_queries": ["Gibbs", "SEANet", "GQA", "FCDR", "E00-07", "Lab 1", "importance sampling"], "synonyms": [["spectrogram", "mel", "log-mel", "stft"], ["barge-in", "bargein", "interrupt", "rollback", "duplex"], ["pitch", "f0", "tone", "fundamental"], ["wer", "cer", "mer", "cpwer"], ["quantization", "rvq", "fsq", "int4", "int8", "sqnr"], ["flow matching", "ot-cfm", "diffusion", "ode"], ["sunset", "deprecated", "shutdown", "eol"]]};
   var MAX_RESULTS = 40;
   var SNIPPET_RADIUS = 64;
   var FILTER_KINDS = [
     { key: "all", label: UI.filter_all },
     { key: "chapter_section", label: UI.filter_chapter_section },
     { key: "glossary", label: UI.filter_glossary },
+    { key: "ecosystem", label: UI.filter_ecosystem || "Ecosystem" },
     { key: "exercise", label: UI.filter_exercise },
     { key: "handbook_section", label: UI.filter_handbook_section },
     { key: "lab", label: UI.filter_lab }
   ];
+  var SYNONYM_LOOKUP = (function () {
+    var map = Object.create(null);
+    var groups = Array.isArray(UI.synonyms) ? UI.synonyms : [];
+    for (var g = 0; g < groups.length; g++) {
+      var grp = groups[g];
+      if (!Array.isArray(grp)) continue;
+      var normGrp = [];
+      for (var i = 0; i < grp.length; i++) {
+        var v = String(grp[i] || "").toLowerCase().trim();
+        if (v) normGrp.push(v);
+      }
+      for (var j = 0; j < normGrp.length; j++) {
+        var key = normGrp[j];
+        if (!map[key]) map[key] = [];
+        for (var k = 0; k < normGrp.length; k++) {
+          if (normGrp[k] !== key && map[key].indexOf(normGrp[k]) === -1) {
+            map[key].push(normGrp[k]);
+          }
+        }
+      }
+    }
+    return map;
+  })();
+
+  function expandTokenVariants(tok) {
+    var alts = SYNONYM_LOOKUP[tok];
+    if (!alts || !alts.length) {
+      return [tok];
+    }
+    return [tok].concat(alts);
+  }
 
   /* ---------------- Security & URL Helpers ---------------- */
 
@@ -174,11 +206,23 @@
     var idCodes = extractIdCodes(entry);
 
     var combined = title + " " + docTitle + " " + keywords + " " + text + " " + badge + " " + idNorm;
-    /* Strict multi-token AND matching */
+    var matchedTerms = [];
+    /* Multi-token AND matching with synonym expansion per token */
     for (var k = 0; k < tokens.length; k++) {
-      if (combined.indexOf(tokens[k]) === -1) {
+      var variants = expandTokenVariants(tokens[k]);
+      var hitVariant = null;
+      var isDirect = false;
+      for (var v = 0; v < variants.length; v++) {
+        if (combined.indexOf(variants[v]) !== -1) {
+          hitVariant = variants[v];
+          isDirect = (v === 0);
+          break;
+        }
+      }
+      if (!hitVariant) {
         return 0;
       }
+      matchedTerms.push({ tok: hitVariant, direct: isDirect });
     }
 
     var score = 0;
@@ -202,8 +246,10 @@
       }
     }
 
-    for (var i = 0; i < tokens.length; i++) {
-      var tok = tokens[i];
+    for (var i = 0; i < matchedTerms.length; i++) {
+      var tok = matchedTerms[i].tok;
+      var factor = matchedTerms[i].direct ? 1 : 0.72;
+      var tokScore = 0;
       var tokMatchedExactCode = false;
       for (var j = 0; j < idCodes.length; j++) {
         if (idCodes[j] === tok) {
@@ -212,44 +258,45 @@
         }
       }
       if (tokMatchedExactCode) {
-        score += 200;
+        tokScore += 200;
       } else if (idNorm.indexOf(tok) !== -1) {
-        score += 40;
+        tokScore += 40;
       }
 
       if (title.indexOf(tok) === 0) {
-        score += 100;
+        tokScore += 100;
       } else if (title.indexOf(tok) !== -1) {
-        score += 80;
+        tokScore += 80;
       }
 
       if (keywords.indexOf(tok) !== -1) {
-        score += 50;
+        tokScore += 50;
       }
 
-      if (kind === "glossary" || kind === "exercise") {
+      if (kind === "glossary" || kind === "exercise" || kind === "ecosystem") {
         if (title === tok || hasExactWord(title, tok) || hasExactWord(keywords, tok)) {
-          score += 60;
+          tokScore += 60;
         }
       }
 
       if (docTitle.indexOf(tok) !== -1) {
-        score += 20;
+        tokScore += 20;
       }
 
       if (badge.indexOf(tok) !== -1) {
-        score += 25;
+        tokScore += 25;
       }
 
       if (text.indexOf(tok) !== -1) {
-        score += 20;
+        tokScore += 20;
       }
+      score += Math.round(tokScore * factor);
     }
 
     /* Slight deterministic nudge for curated definitions/chapters on ties */
     if (kind === "glossary" || kind === "chapter_section") {
       score += 2;
-    } else if (kind === "lab" || kind === "handbook_section") {
+    } else if (kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
       score += 1;
     }
     return score;
@@ -263,6 +310,7 @@
       all: 0,
       chapter_section: 0,
       glossary: 0,
+      ecosystem: 0,
       exercise: 0,
       handbook_section: 0,
       lab: 0
@@ -276,6 +324,16 @@
         totalForKind: 0,
         results: []
       };
+    }
+
+    var highlightTokens = [];
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var vars = expandTokenVariants(tokens[ti]);
+      for (var vi = 0; vi < vars.length; vi++) {
+        if (highlightTokens.indexOf(vars[vi]) === -1) {
+          highlightTokens.push(vars[vi]);
+        }
+      }
     }
 
     for (var i = 0; i < entries.length; i++) {
@@ -301,6 +359,7 @@
 
     return {
       tokens: tokens,
+      highlightTokens: highlightTokens,
       counts: counts,
       totalForKind: matchedAll.length,
       results: matchedAll.slice(0, MAX_RESULTS)
@@ -450,6 +509,7 @@
       resolveEntryUrl: resolveEntryUrl,
       normalizeText: normalizeText,
       tokenize: tokenize,
+      expandTokenVariants: expandTokenVariants,
       scoreEntry: scoreEntry,
       searchIndex: searchIndex,
       extractSnippet: extractSnippet,
@@ -557,12 +617,16 @@
     if (!target) {
       return;
     }
-    var node = target;
-    while (node && node !== doc.body) {
-      if (node.tagName && node.tagName.toLowerCase() === "details" && !node.open) {
-        node.open = true;
+    if (typeof root.ensureArchiveOpenForTarget === "function") {
+      root.ensureArchiveOpenForTarget(target);
+    } else {
+      var node = target;
+      while (node && node !== doc.body) {
+        if (node.tagName && node.tagName.toLowerCase() === "details" && !node.open) {
+          node.open = true;
+        }
+        node = node.parentNode;
       }
-      node = node.parentNode;
     }
     if (typeof target.scrollIntoView === "function") {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -894,6 +958,7 @@
     }
 
     var searchOut = searchIndex(loadedIndex, query, activeKind);
+    var hlTokens = searchOut.highlightTokens || searchOut.tokens;
     renderFilterChips(searchOut.tokens.length ? searchOut.counts : null);
 
     if (!searchOut.tokens.length) {
@@ -962,14 +1027,14 @@
 
         var title = doc.createElement("div");
         title.className = "omni-search-title";
-        appendHighlightedText(doc, title, entry.title || entry.id || "", searchOut.tokens);
+        appendHighlightedText(doc, title, entry.title || entry.id || "", hlTokens);
         link.appendChild(title);
 
-        var snippetText = extractSnippet(entry.text || entry.keywords || "", searchOut.tokens);
+        var snippetText = extractSnippet(entry.text || entry.keywords || "", hlTokens);
         if (snippetText) {
           var snippet = doc.createElement("div");
           snippet.className = "omni-search-snippet";
-          appendHighlightedText(doc, snippet, snippetText, searchOut.tokens);
+          appendHighlightedText(doc, snippet, snippetText, hlTokens);
           link.appendChild(snippet);
         }
 

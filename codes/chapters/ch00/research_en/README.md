@@ -2,9 +2,22 @@
 
 🌐 [简体中文](../research/README.md) ｜ **English**
 
-This directory hosts all **8 Layer-2 source-code and engineering reproduction handbooks**, accompanying the book's **25 core chapters, 169 bilingual architecture figures, 99 quantitative JSON reports (729 paths / 54 oracles), 338 runnable exercises, 634 unit tests, 112 listening WAV clips (spanning 18 chapters), 9 LibriVox real-voice clips, 6 browser labs, and 36 pure-NumPy kernels**. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream source anatomies, GPU training and serving recipes, four-layer license audits, and end-to-end delivery.
+This directory hosts all **8 Layer-2 source-code and engineering reproduction handbooks**, accompanying the book's **26 core documents, 169 bilingual architecture figures, 99 quantitative JSON reports (729 paths / 54 oracles), 338 runnable exercises, 634 unit tests, 18 bundled real-audio master clips + 112 real-source deterministic contrastive WAVs (spanning 18 chapters), 9 LibriVox real-voice clips, 14 interactive browser labs & micro-simulators (6 labs + 8 micro-simulators), 268 locked upstream repositories (259 GitHub + 9 Hugging Face; 201 default-allowed / 67 explicitly isolated), and 36 pure-NumPy kernels**. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream source anatomies, GPU training and serving recipes, four-layer license audits, and end-to-end delivery.
 
-> **Information cutoff: 2026-12-15**. This edition adds 22 papers and technical reports from December 2026 plus an earlier analysis of binary gradient estimators. Check the model version, split and measurement conditions before reusing a benchmark or cost estimate.
+> **Information cutoff: 2026-12-25**. Building on the `2026-12-15` baseline, this edition incorporates incremental checks of full-duplex APIs and open-weight models released between `2026-12-15` and `2026-12-25`, including `gemini-live-1/duplex-1`, `gpt-live-1.2`, `Meta Muse Realtime Voice`, `Voxtral 3.1`, `ZONOS3-Small`, `LongCat-AudioDiT2`, `Hy-SimulMT`, and `Ming-3.0`. API status, model version, and measurement dates are tracked separately; verify split and input conditions before citing a benchmark or cost estimate.
+
+> **26-Chapter ↔ Compatibility Code Package (`chXX`) Quick Lookup**: To preserve import stability across 7,000+ historical test and script references, physical package directories retain their initial names (`code_pkg` in `scripts/book_manifest.json`). Map current 26-document chapter IDs to compatibility packages below, or invoke the unified semantic CLI `omni-lab run <chID> <exerciseID>` for automatic routing:
+>
+> | Current Chapter Number & Topic | Compatibility Package (`code_pkg`) | Current Chapter Number & Topic | Compatibility Package (`code_pkg`) |
+> | :--- | :---: | :--- | :---: |
+> | `00a`, `Ch 00–03` (Math / Problem / Front-Ends / Codecs) | `ch00`–`ch03` (identical) | `Ch 12` (SFT & Offline Pref.) / `Ch 13` (Online Audio RL) | **`ch10`** (shared) |
+> | `Ch 04` (ASR / S2ST / Speaker) | **`ch05`** | `Ch 14` (Streaming Serving & Edge) | **`ch13`** |
+> | `Ch 05` (TTS Speech Generation) | **`ch06`** | `Ch 15` (Evaluation & Selection) | **`ch14`** |
+> | `Ch 06` (Multi-Stream Omni Backbones) | **`ch04`** | `Ch 16` (Safety, Watermarks & Law) | **`ch17`** |
+> | `Ch 07–08` (Understanding / Music, SFX & AV) | `ch07`–`ch08` (identical) | `Ch 17` (Continuous & Diffusion LMs) | **`ch16`** |
+> | `Ch 09` (Full-Duplex Dialogue) | **`ch11`** | `Ch 18` (Spatial Audio & Array Bridge) | **`ch15`** |
+> | `Ch 10` (Voice Agent Engineering) | **`ch12`** | `Ch 19` (Embodied Avatars & GUI) | **`ch18`** |
+> | `Ch 11` (Data & Multimodal Pre-Training) | **`ch09`** | `Ch 20` (Clinical, Neural & Bio) / `App A–C` | **`ch19`** / `appendix_a..c` |
 
 > **Beginner Reading Convention**: [`HB-01`](01_codecs_and_tokenizers.md)–[`HB-04`](04_serving_edge_and_voice_agents.md) follow a uniform **four-step progressive structure**: start with a **20-line minimal runnable Hello-World**, walk through a **line-by-line core upstream source anatomy**, review a **critical flag red-line table** (why each flag exists and what breaks when misconfigured), and keep full model-selection and license catalogs at the end as lookup dictionaries so beginners never hit a wall of tables up front.
 
@@ -47,8 +60,8 @@ After reading the textbook equations and running the pure-NumPy experiments, jum
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | Ch. 4–8 | Streaming ASR source anatomy, `Pocket TTS`, `Granite 5.0 TurboCTC`, `CosyVoice 3`, `Qwen3/3.5/3.8-Omni`, `AF-Next`, `MiDashengLM`, `SAM Audio` | Published |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | Ch. 11–13 | 10-minute overfit check, `ms-swift` (LoRA / ZeRO-3 deadlock anatomy / Megatron MoE / GRPO / GSPO), `verl-omni`, `Emilia-Pipe`/`Lhotse`, `TRL`, `OpenRLHF` | Published |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | Ch. 9–10, 14 | `MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`, `vLLM-Omni`, `SGLang-Omni`, `VoxServe`, heterogeneous quantization, edge runtimes & `LiveKit`/`Pipecat`/MCP | Published |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | Ch. 0–23 | 338 zero-GPU exercises (with `--mode student` / `--check-student` workbench), 634 unit tests, 36 pure-NumPy kernels, 112 WAVs across 18 chapters with `--guide --lang {zh,en}` & `--custom-*` tweak-and-listen + 9 LibriVox clips, 169 figures, 99 quantitative JSON reports (729 paths / 54 oracles) & 6 browser labs | Published |
-| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | Ch. 15 & full book | Single-entity corpora & benchmark catalogs, `2026-12` 7-matrix snapshot, full locked-repo four-layer license audit & errata ledger | Published |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | Ch. 0–23 | 338 zero-GPU exercises (with `omni-lab` semantic CLI & `--mode student` workbench), 634 unit tests, 36 pure-NumPy kernels, 18 bundled real-audio master clips + 112 real-source contrastive WAVs across 18 chapters (`--guide --lang {zh,en}` & `--custom-*`) + 9 LibriVox clips, 169 figures, 99 quantitative JSON reports (729 paths / 54 oracles) & 14 interactive browser labs & micro-simulators (6 labs + 8 micro-simulators) | Published |
+| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | Ch. 15 & full book | Single-entity corpora & benchmark catalogs, `2026-12-25` 7-matrix snapshot, 268 locked-repo four-layer license audit & errata ledger | Published |
 | **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | Ch. 9–16, 22 | 4-stage beginner capstone roadmap (`Stage A–D`) & 6-dimension acceptance rubric; End-to-End WebRTC Voice Agent (Pipecat/LiveKit + MCP + phantom rollback) & bilingual Omni LoRA fine-tuning and deployment | Published |
 
 ---

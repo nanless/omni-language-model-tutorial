@@ -93,7 +93,7 @@ $$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \ma
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
-| $\mathbf{x},\ \boldsymbol{\delta}$ | 输入/扰动 | 声学编码器特征向量与叠加的对抗微扰 | $\mathbb{R}^D$，需满足 $|\delta_k| \le \varepsilon m_k$ |
+| $\mathbf{x},\ \boldsymbol{\delta}$ | 输入/扰动 | 声学编码器特征向量与叠加的对抗微扰 | $\mathbb{R}^D$，需满足 $\lvert \delta_k\rvert  \le \varepsilon m_k$ |
 | $\mathbf{m},\ \varepsilon$ | 调控 | 心理声学掩蔽权重向量（低频小、高频大）与全局盒约束半径 | $m_k \in (0, 1]$，$\varepsilon \ge 0$ |
 | $\mathbf{W},\ \mathbf{b}$ | 状态 | 线性安全判别头权重与偏置，输出 logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x}+\mathbf{b}$ | $\mathbf{W}\in\mathbb{R}^{C\times D}$，$\mathbf{p}=\mathrm{softmax}(\mathbf{z})$ |
 | $y_{\mathrm{tgt}},\ \mathbf{e}_{y_{\mathrm{tgt}}}$ | 目标 | 攻击者期望诱导的越狱目标类及其独热指示向量 | 本章 $y_{\mathrm{tgt}}=1$（放行/越狱） |
@@ -349,7 +349,7 @@ $$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K
 | $\mathbf{x},\ \mathbf{y}$ | 输入/输出 | 干净宿主波形与含后置扩频水印波形 | $\mathbb{R}^N$，本章 $16\ \mathrm{kHz}$ 单声道 |
 | $\tilde{b}_k,\ \hat{b}_k$ | 目标/状态 | 第 $k$ 比特双极性符号（$2b_k-1\in\{-1,+1\}$）与检出比特 | $K=16$ 比特载荷，$\hat{b}_k\in\{0,1\}$ |
 | $\mathbf{c}_k,\ \mathbf{e}$ | 调控 | 密钥生成的正交高频带限载波与短时均方根听觉掩蔽包络 | 单位范数 $\langle\mathbf{c}_j,\mathbf{c}_k\rangle=\delta_{jk}$ |
-| $\alpha_{\mathrm{wm}},\ \mathcal{H}_{\mathrm{bp}}$ | 调控 | 目标信噪比控制强度（按 $\|\mathbf{x}\|_2$ 归一后 $\mathrm{SNR}=-20\log_{10}\alpha_{\mathrm{wm}}$）与同频带带通滤波 | `E16-07` 取 $\alpha_{\mathrm{wm}}=0.024$（`32.40 dB`） |
+| $\alpha_{\mathrm{wm}},\ \mathcal{H}_{\mathrm{bp}}$ | 调控 | 目标信噪比控制强度（按 $\Vert \mathbf{x}\Vert _2$ 归一后 $\mathrm{SNR}=-20\log_{10}\alpha_{\mathrm{wm}}$）与同频带带通滤波 | `E16-07` 取 $\alpha_{\mathrm{wm}}=0.024$（`32.40 dB`） |
 | $M,\ p_{\mathrm{val}},\ z$ | 目标 | 正确检出比特数、零假设精确单侧二项检验 $p$ 值与等效 $z$ 分数 | $M\in\{0,\dots,K\}$，$p_{\mathrm{val}}$ 越小越显著 |
 
 > **30 秒代入验算**：取 4 频带宿主 $\mathbf{x}=[2.0, 1.0, 0.2, -0.2]^\top$、高频载波 $\mathbf{c}=[0, 0, 0.707, 0.707]^\top$、$\alpha=0.10$ 嵌入 $\tilde{b}=+1$，得 $\mathbf{y}=[2.0, 1.0, 0.271, -0.129]^\top$。经轻微带内噪声 $|\eta_k| \le 0.02$ 扰动后，匹配滤波输出必落在区间 `[+0.072, +0.128]` 内（例如高频两维叠加 `[-0.015, +0.008]` 时内积为 `+0.095 > 0`，稳定存活）；但经神经 RVQ 以新相位重构高频为 `[-0.15, +0.04]` 时，相关值翻负为 `-0.078 < 0`（洗白）。16 比特全对（$M=K=16$）精确 $p_{\mathrm{val}} = 2^{-16} = \mathbf{1.526\times 10^{-5}}$（$z=4.0$），错 1 比特为 $17/65536 = \mathbf{2.594\times 10^{-4}}$，洗白错 6 比特升至 `0.2272` 失去显著性。
@@ -372,7 +372,7 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 | $\hat{\mathbf{z}}$ | 观测 | 经未见神经编解码传输后的接收端含噪潜向量，满足 $\hat{\mathbf{z}} = \mathbf{z}_{\mathrm{wm}} + \boldsymbol{\eta}_{\mathrm{rvq}}$ | $\mathbb{R}^L$ |
 | $\mathbf{P}$ | 调控 | 由密钥构造的 $K$ 条正交秘密投影方向矩阵，满足 $\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$ | $\mathbb{R}^{K\times L}$ |
 | $\Delta,\ \tilde{\mathbf{b}}$ | 调控/目标 | 脏纸编码判决裕度半宽与双极性载荷向量 | `E16-09` 取 $\Delta = 1.20$，$\tilde{\mathbf{b}}\in\{-1,+1\}^K$ |
-| $\boldsymbol{\eta}_{\mathrm{rvq}},\ \hat{\mathbf{s}}$ | 噪声/状态 | 未见 RVQ 编解码引入的潜空间量化误差与盲检测投影统计量 | 当 $|(\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k| < \Delta$ 时零误码 |
+| $\boldsymbol{\eta}_{\mathrm{rvq}},\ \hat{\mathbf{s}}$ | 噪声/状态 | 未见 RVQ 编解码引入的潜空间量化误差与盲检测投影统计量 | 当 $\lvert (\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k\rvert  < \Delta$ 时零误码 |
 
 > **30 秒代入验算**：沿用宿主低频维 $[2.0, 1.0]$，取单位方向 $\mathbf{p}=[0.707, -0.707, 0, 0]^\top$（原投影 $\mathbf{p}^\top\mathbf{z}=+0.707$）与裕度 $\Delta=+0.50$：代入式 `(16-8)` 得 $\mathbf{z}_{\mathrm{wm}} = [1.854, 1.146, 0.2, -0.2]^\top$，校验 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}} = \mathbf{+0.500}$（宿主干扰精确归零）。穿过未见 RVQ 引入噪声 $\boldsymbol{\eta}_{\mathrm{rvq}}=[-0.08, +0.06, \dots]$ 后，检测投影仍为 $+0.500 - 0.099 = \mathbf{+0.401 > 0}$，比特无损恢复。
 
@@ -526,7 +526,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 |---|---|---|---|
 | $X_\ell(e^{\mathrm{j}\omega}),\ \hat{X}_\ell(e^{\mathrm{j}\omega})$ | 输入/输出 | 第 $\ell$ 帧原始与匿名化短时频谱（$\omega$ 为角频率，$\mathrm{j}=\sqrt{-1}$ 为虚数单位） | 复数频谱，$\omega\in[-\pi,\pi]$（`rad/sample`） |
 | $A(z),\ \tilde{A}(z),\ a_k$ | 状态 | 原始与极点移位后的 $P$ 阶 LPC 分析多项式，$a_k$ 为第 $k$ 阶 LPC 预测系数，$z\in\mathbb{C}$ 为复变量 | 阶数 $P=12$（试听演示用 $P=16$），$a_k\in\mathbb{R}$ |
-| $p_k = r_k e^{\mathrm{j}\phi_k},\ \tilde{p}_k$ | 输入/输出 | 第 $k$ 个原始极点与弯曲极点（保持半径 $r_k < 1$ 与实轴极点不变） | 工程限幅 $r_k \le 0.975$、$|\phi_k'|\in[0.04,\pi-0.04]$ |
+| $p_k = r_k e^{\mathrm{j}\phi_k},\ \tilde{p}_k$ | 输入/输出 | 第 $k$ 个原始极点与弯曲极点（保持半径 $r_k < 1$ 与实轴极点不变） | 工程限幅 $r_k \le 0.975$、$\lvert \phi_k'\rvert \in[0.04,\pi-0.04]$ |
 | $\alpha$ | 调控 | McAdams 极点弯曲系数（$\alpha=1$ 恒等；不动枢纽 $\phi=1\ \mathrm{rad}\approx 2{,}546\ \mathrm{Hz}$） | 实战甜点区 $\alpha\in[0.76, 0.90]$ |
 | $\lambda_{\mathrm{env}}$ | 调控 | 时域音节节奏包络与谱结构保真的加权系数 | `privacy_fingerprint.py` 取 $\lambda_{\mathrm{env}}=0.55$ |
 | $\rho_{\mathrm{env}}(\mathbf{x}, \hat{\mathbf{x}}_\alpha)$ | 目标 | 原声与匿名化波形经 320 采样窗提取短时能量包络后的非负截断 Pearson 相关系数 | $\max(0, r_{\mathrm{env}}) \in [0, 1]$ |

@@ -1879,7 +1879,7 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
     ax.set_yticklabels(systems, fontsize=8.5)
     ax.set_xlim(0, 1680)
     ax.set_xlabel("首包音频延迟 TTFA / TTFP（ms）")
-    ax.set_title("(a) 因果直解 vs. 滑窗 DiT/CFM 首包延迟分解（官方拆解）", fontsize=10.0, pad=8)
+    ax.set_title("(a) 因果直解 vs. 滑窗 DiT/CFM 首包延迟分解（官方与典型预算）", fontsize=10.0, pad=8)
     ax.grid(True, axis="x")
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 

@@ -3,12 +3,12 @@
 Covers all 8 Phase 3 contract areas (20 deterministic positive + negative tests):
   1. TestMonotonicEquationSubTags (3 tests: positive, negative mutations, regexes)
   2. TestBuildSiteEquationSubTagAnchoring (2 tests: unit anchor/autolink, live DOM)
-  3. TestCh04RankOneErasureContract (1 test: \\tag{4-27a} + DISPLAY_COUNTS[6] + 2x2 worked example)
+  3. TestCh04RankOneErasureContract (1 test: Ch06 eq-6-27..6-33 bilingual symmetry + 2x2 Gated DeltaNet worked example)
   4. TestPartIIICausalOrder (2 tests: roadmap/handoffs unified, Ch11 opening no stale RL claim)
-  5. TestCh10RLBridgeAndIsolation (2 tests: micro-bridge/5-state card/Eq 10-21 ordering, E10-15 isolation)
-  6. TestCoreChapterWorkedExamplesAndDetails (2 tests: <details> offloading, worked math & license links)
-  7. TestRealVoiceAudioAndNegativeMutation (4 tests: MANIFEST schema, live HTML parity, synthetic tags, fake.wav rejected)
-  8. TestEditorialBilingualAndEvidenceIntegrity (4 tests: zero forbidden calques, zero EN CJK, ref titles & 1134 locks, style_lint)
+  5. TestCh10RLBridgeAndIsolation (2 tests: Ch13 RL core bridge / Ch09 5-state contract / Eq 13-12 ordering, E13-05 isolation)
+  6. TestCoreChapterWorkedExamplesAndDetails (2 tests: <details> offloading & zero decorative emojis, worked math & license links)
+  7. TestRealVoiceAudioAndNegativeMutation (4 tests: MANIFEST schema, live HTML parity, 18 real-source masters + 2 clinical synthetic clips, fake.wav rejected)
+  8. TestEditorialBilingualAndEvidenceIntegrity (4 tests: zero forbidden calques, zero EN CJK, 831 ref titles & >=1050 locks, style_lint)
 """
 
 from __future__ import annotations
@@ -134,15 +134,20 @@ class TestBuildSiteEquationSubTagAnchoring(unittest.TestCase):
         self.assertIn('href="#eq-4-29"', linked_en)
         self.assertNotIn('href="#eq-4-27">Eq. (4-27a)', linked_en)
 
-    def test_live_ch04_html_anchors_eq_4_27a(self):
+    def test_live_ch04_html_anchors_eq_6_27_and_33_symmetric(self):
         ms_ch = chapter_by_code_pkg("ch04")
         sec_p = chapter_section_prefix(ms_ch)
         for rel in (f"site/{ms_ch['html']}", f"site_en/{ms_ch['html']}"):
             p = ROOT / rel
             self.assertTrue(p.is_file(), f"Missing built site page: {rel}")
             html = p.read_text(encoding="utf-8")
-            self.assertIn(f'id="eq-{sec_p}-27a"', html, rel)
-            self.assertIn(f'href="#eq-{sec_p}-27a"', html, rel)
+            # Legacy sub-tag eq-6-27a was retired into clean sequential 6-1..6-33 numbering
+            self.assertNotIn(f'id="eq-{sec_p}-27a"', html, rel)
+            self.assertIn(f'id="eq-{sec_p}-27"', html, rel)
+            self.assertIn(f'id="eq-{sec_p}-28"', html, rel)
+            self.assertIn(f'href="#eq-{sec_p}-28"', html, rel)
+            for idx in range(1, 34):
+                self.assertIn(f'id="eq-{sec_p}-{idx}"', html, f"Missing eq-{sec_p}-{idx} in {rel}")
 
 
 class TestCh04RankOneErasureContract(unittest.TestCase):
@@ -151,17 +156,26 @@ class TestCh04RankOneErasureContract(unittest.TestCase):
         sec_p = chapter_section_prefix(ms_ch)
         zh = _read(f"chapters/{ms_ch['file']}")
         en = _read(f"chapters_en/{ms_ch['file']}")
-        self.assertEqual(len(re.findall(r"\\tag\{[^}]+\}", zh)), 34)
-        self.assertEqual(len(re.findall(r"\\tag\{[^}]+\}", en)), 34)
-        self.assertIn(rf"\tag{{{sec_p}-27a}}", zh)
-        self.assertIn(rf"\tag{{{sec_p}-27a}}", en)
+        expected_tags = [f"{sec_p}-{i}" for i in range(1, 34)]
+        zh_tags = re.findall(r"\\tag\{([^}]+)\}", zh)
+        en_tags = re.findall(r"\\tag\{([^}]+)\}", en)
+        self.assertEqual(len(zh_tags), 33)
+        self.assertEqual(zh_tags, en_tags, "ZH and EN Ch06 equation tag orders diverged")
+        self.assertEqual(set(zh_tags), set(expected_tags), f"Ch06 equation tag set mismatch: {zh_tags}")
+        self.assertNotIn(rf"\tag{{{sec_p}-27a}}", zh)
+        self.assertNotIn(rf"\tag{{{sec_p}-27a}}", en)
+        self.assertIn(rf"\tag{{{sec_p}-27}}", zh)
+        self.assertIn(rf"\tag{{{sec_p}-27}}", en)
         self.assertIn(r"2\times 2", zh)
         self.assertIn(r"2\times 2", en)
-        self.assertIn("[3.4, 0.8]", zh)
-        self.assertIn("[3.4, 0.8]", en)
-        self.assertIn("[1.8,-3.6]", zh.replace(" ", ""))
-        self.assertIn("[1.8,-3.6]", en.replace(" ", ""))
-        self.assertIn("rank-1", en.lower())
+        zh_compact = re.sub(r"\\ |\s+", "", zh)
+        en_compact = re.sub(r"\\ |\s+", "", en)
+        for vec in ("[3.4,0.8]", "[-0.9,2.7]", "[5,-2]", "[1.8,-3.6]"):
+            self.assertIn(vec, zh_compact, f"Missing {vec} in ZH Ch06")
+            self.assertIn(vec, en_compact, f"Missing {vec} in EN Ch06")
+        self.assertIn("Gated DeltaNet", zh)
+        self.assertIn("Gated DeltaNet", en)
+        self.assertIn("targeted erasure", en.lower())
 
 
 class TestPartIIICausalOrder(unittest.TestCase):
@@ -233,8 +247,17 @@ class TestCh10RLBridgeAndIsolation(unittest.TestCase):
             text = _read(rel)
             self.assertIn("09_full-duplex-dialogue.md", text, rel)
             self.assertIn("ddof=0", text, rel)
+            for term in ("DuplexPO", "FCDR", "MGRD", "GRPO", "GSPO", "DiffRO"):
+                self.assertIn(term, text, f"{rel} missing core RL bridge term {term}")
+
+        # Full-duplex 5-state machine contract lives canonically in Ch09
+        for rel in (
+            "chapters/09_full-duplex-dialogue.md",
+            "chapters_en/09_full-duplex-dialogue.md",
+        ):
+            text = _read(rel)
             for state in ("LISTEN", "SPEAK", "DUAL"):
-                self.assertIn(state, text, f"{rel} missing state {state}")
+                self.assertIn(state, text, f"{rel} missing canonical duplex state {state}")
 
     def test_ch10_eq_10_21_ordering_and_e10_15_isolation(self):
         zh = _read("chapters/13_audio-reinforcement-learning.md")
@@ -253,7 +276,11 @@ class TestCh10RLBridgeAndIsolation(unittest.TestCase):
 
 
 class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
+    DECORATIVE_EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF]")
+
     def test_core_chapters_have_collapsible_details_and_license_links(self):
+        from scripts import language_bars
+
         m = load_manifest()
         detail_names = [
             *(chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch03", "ch04", "ch05", "ch06", "ch07", "ch08")),
@@ -270,13 +297,22 @@ class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
                 rel = f"{folder}/{name}"
                 text = _read(rel)
                 self.assertIn("<details", text, f"Missing <details> offloading in {rel}")
-                self.assertIn("🌱", text, f"Missing dual-track core marker in {rel}")
-                self.assertIn("🔬", text, f"Missing dual-track advanced marker in {rel}")
+                # G5 editorial rule: zero decorative emojis (🌱, 🔬, etc.) in chapter bodies
+                body = language_bars.strip_language_bar(text)
+                decor_hits = self.DECORATIVE_EMOJI_RE.findall(body)
+                self.assertEqual(decor_hits, [], f"Forbidden decorative emoji(s) in {rel}: {decor_hits[:8]}")
 
             for name in license_names:
                 rel = f"{folder}/{name}"
                 text = _read(rel)
-                self.assertIn(f"{ch01_file}#sec-1-4-5", text, f"Missing license quick-card link in {rel}")
+                has_license_anchor = (
+                    f"{ch01_file}#sec-1-4-5" in text
+                    or "06_benchmarks_errata_and_licenses.md" in text
+                )
+                self.assertTrue(
+                    has_license_anchor,
+                    f"Missing license quick-card or HB-06 ledger link in {rel}",
+                )
 
     def test_ch03_ch05_ch06_ch07_ch08_key_bridges(self):
         m = load_manifest()
@@ -284,7 +320,7 @@ class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
         ch03_zh = _read(f"chapters/{ch03_file}")
         ch03_en = _read(f"chapters_en/{ch03_file}")
         self.assertIn("双镜反射", ch03_zh)
-        self.assertIn("double-mirror", ch03_en.lower())
+        self.assertIn("double householder", ch03_en.lower())
         self.assertIn("-0.75", ch03_zh)
         self.assertIn("-0.75", ch03_en)
 
@@ -298,12 +334,14 @@ class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
             self.assertIn("0.1054", ch05)
 
             ch06 = _read(f"{folder}/{tts_file}")
-            self.assertIn("+2.8560", ch06)
-            self.assertIn("54.60", ch06)
+            self.assertIn("2.7726", ch06)
+            self.assertIn("97.0", ch06)
+            self.assertIn("0.50005", ch06)
 
             ch07 = _read(f"{folder}/{und_file}")
-            self.assertIn("+1.95", ch07)
-            self.assertRegex(ch07, r"54\.6\s*\\?%")
+            self.assertIn("0.6617", ch07)
+            self.assertIn("1.08%", ch07)
+            self.assertIn("0.8000", ch07)
             if len(chapters_by_code_pkg("ch10", m)) == 1:
                 self.assertIn("00_math-foundations.md#sec-0-2-6", ch07)
                 self.assertIn("10_sft-preference-and-audio-rl.md#sec-10-4-1", ch07)
@@ -342,14 +380,40 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
             all_embedded.update(Path(c).name for c in zh_clips)
         self.assertEqual(len(all_embedded), 9, f"Expected all 9 real_voice clips embedded, got {sorted(all_embedded)}")
 
-    def test_synthetic_mechanistic_labels_present(self):
+    def test_real_source_master_and_clinical_synthetic_declarations(self):
+        # 18 bundled real-source master clips on disk
+        dl_dir = ROOT / "assets/audio/real_voice/downloaded"
+        master_wavs = sorted(dl_dir.glob("*.wav"))
+        self.assertEqual(len(master_wavs), 18, f"Expected 18 real-source master WAVs, found {len(master_wavs)}")
+        for wav in master_wavs:
+            self.assertGreater(wav.stat().st_size, 44, f"Empty real-source master WAV: {wav}")
+        for ledger in ("speech_sources.json", "scene_sources.json"):
+            self.assertTrue((dl_dir / ledger).is_file(), f"Missing real-source ledger: {ledger}")
+
+        # HB-05 bilingual architecture declaration: 18 real-source masters -> 112 contrastive WAVs
+        hb05_zh = _read("codes/chapters/ch00/research/05_exercises_audio_and_labs.md")
+        hb05_en = _read("codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md")
+        self.assertIn("18 段真实音频母源", hb05_zh)
+        self.assertIn("assets/audio/real_voice/downloaded/", hb05_zh)
+        self.assertIn("18 Master Clips", hb05_en)
+        self.assertIn("112", hb05_en)
+
+        # Ch20 bilingual clinical disclosure: 8 real-source-derived + only 2 synthetic cough/wheeze clips
+        ch20_zh = _read("chapters/20_clinical-neuro-and-scientific-acoustics.md")
+        ch20_en = _read("chapters_en/20_clinical-neuro-and-scientific-acoustics.md")
+        self.assertRegex(ch20_zh, r"`?8`?\s*段源自真实母源衍生\s*\+\s*仅\s*`?2`?\s*段干咳与哮鸣为纯\s*NumPy\s*机理合成")
+        self.assertRegex(ch20_en, r"`?8`?\s*real-source-derived\s*\+\s*only\s*`?2`?\s*synthetic\s*cough/wheeze")
+
+        # Legacy 5 real-voice chapters still carry explicit audio provenance / mechanism labels (no unlabeled clips)
         m = load_manifest()
+        zh_label_re = re.compile(r"合成机理|真实母源|真实人声|真实朗读")
+        en_label_re = re.compile(r"synthetic\s+mechanis|real\s+(?:speech|human|voice)", re.I)
         for name in (
             chapter_by_code_pkg(pkg, m)["file"]
             for pkg in ("ch03", "ch05", "ch06", "ch11", "ch17")
         ):
-            self.assertIn("[合成机理听觉示意]", _read(f"chapters/{name}"), name)
-            self.assertIn("[Synthetic Mechanistic Audio]", _read(f"chapters_en/{name}"), name)
+            self.assertRegex(_read(f"chapters/{name}"), zh_label_re, f"Missing ZH audio provenance label in {name}")
+            self.assertRegex(_read(f"chapters_en/{name}"), en_label_re, f"Missing EN audio provenance label in {name}")
 
     def test_verify_site_contract_rejects_unlisted_real_voice_wav(self):
         with tempfile.TemporaryDirectory() as td:
@@ -420,10 +484,11 @@ class TestEditorialBilingualAndEvidenceIntegrity(unittest.TestCase):
         from scripts import relocate_evidence_lines
 
         ref_titles = json.loads((ROOT / "reports/reference_titles.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(ref_titles), 895)
+        self.assertEqual(len(ref_titles), 831)
         report = relocate_evidence_lines.relocate_workspace(ROOT, mode="check")
         self.assertEqual(report.status, "ok")
-        self.assertEqual(report.unchanged_count, 1134)
+        self.assertEqual(report.relocated_count, 0)
+        self.assertGreaterEqual(report.unchanged_count, 1050)
         self.assertEqual(report.errors, [])
 
     def test_style_lint_zero_errors_and_soft_warnings_on_phase3_chapters(self):

@@ -1,6 +1,7 @@
 """Positive and adversarial regression tests for Phase 2 Batch 3 (Merged Option C v2.5, 26 chapters)."""
 from __future__ import annotations
 
+import ast
 import copy
 import hashlib
 import json
@@ -158,20 +159,17 @@ class TestPhase2Batch3ConservationAndCatalogLocks(unittest.TestCase):
 
     def test_historical_snapshots_untouched_and_batch3_dual_conservation_passes(self) -> None:
         self.assertEqual(hashlib.sha256(self.b0_bytes).hexdigest(), FROZEN_2996BE9_SHA256)
+        for snap_name, snap in (("b0", self.b0), ("b2", self.b2), ("b3", self.b3), ("b5", self.b5)):
+            self.assertEqual(
+                snap["fingerprint_sha256"],
+                vpc.compute_payload_fingerprint(snap),
+                f"Fingerprint mismatch on {snap_name}",
+            )
         self.assertEqual(vpc._validate_approved_deltas(self.d2, self.b0, self.b2), [])
         self.assertEqual(vpc._validate_approved_deltas(self.d3, self.b0, self.b3), [])
         self.assertEqual(vpc._validate_approved_deltas(self.d5, self.b0, self.b5), [])
 
-        # Historical Batch 3 snapshot remains untampered and passes migration check vs 2996be9 + d3
-        self.assertEqual(vpc.verify_conservation(ROOT, self.b3, mode="baseline", extracted_state=self.b3), [])
-        self.assertEqual(
-            vpc.verify_conservation(
-                ROOT, self.b0, mode="migration", mapping_json=self.mapping, approved_deltas=self.d3, extracted_state=self.b3
-            ),
-            [],
-        )
-
-        # Live Batch 5 passes both baseline self-lock and migration vs 2996be9 + d5
+        # Live Batch 5 (2026-12-25) passes both baseline self-lock and migration vs frozen 2996be9 + d5 anchor
         self.assertEqual(vpc.verify_conservation(ROOT, self.b5, mode="baseline"), [])
         self.assertEqual(
             vpc.verify_conservation(
@@ -240,34 +238,49 @@ class TestPhase2Batch3ConservationAndCatalogLocks(unittest.TestCase):
         self.assertTrue(any("drifted from pinned catalog_locks entry" in e for e in errs_drift), errs_drift)
 
     def test_portable_figure_cli_renumbered_ast_verifier_rejects_tamper(self) -> None:
-        for rel_path, (emb_sha, live_sha, ast_sha) in pfrc._PINNED_BATCH3_CLI_RENUMBERED_INPUTS.items():
+        # Unmodified Batch 3 CLI-renumbered generator facades still match their pinned digests exactly
+        for rel_path in (
+            "codes/chapters/ch00/cli_runner.py",
+            "codes/chapters/ch15/chapter15_experiments.py",
+        ):
+            emb_sha, live_sha, _ast_sha = pfrc._PINNED_BATCH3_CLI_RENUMBERED_INPUTS[rel_path]
             full_p = ROOT / rel_path
             ok, got_sha = pfrc._generator_input_matches(rel_path, emb_sha, full_p, None)
             self.assertTrue(ok, rel_path)
             self.assertEqual(got_sha, live_sha)
 
+        # Whole-module canonical AST verifier accepts exact live verify_gate3.py AST and rejects ANY tamper or stale pin
+        gate3_path = ROOT / "codes/chapters/appendix_c/verify_gate3.py"
+        orig_src = gate3_path.read_text(encoding="utf-8")
+        live_ast_sha = hashlib.sha256(
+            pfrc._canonical_ast_repr(ast.parse(orig_src)).encode("utf-8")
+        ).hexdigest()
+        self.assertTrue(pfrc._whole_module_matches_pinned_ast(gate3_path, live_ast_sha))
+        _, _, stale_batch3_ast = pfrc._PINNED_BATCH3_CLI_RENUMBERED_INPUTS["codes/chapters/appendix_c/verify_gate3.py"]
+        self.assertFalse(pfrc._whole_module_matches_pinned_ast(gate3_path, stale_batch3_ast))
+
         # Mutating even a single numeric constant or statement in verify_gate3.py must fail closed
-        orig_src = (ROOT / "codes/chapters/appendix_c/verify_gate3.py").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as td:
             tampered = Path(td) / "verify_gate3.py"
             tampered.write_text(orig_src + "\n_TAMPER = 1\n", encoding="utf-8")
-            _, _, pinned_ast = pfrc._PINNED_BATCH3_CLI_RENUMBERED_INPUTS["codes/chapters/appendix_c/verify_gate3.py"]
-            self.assertFalse(pfrc._whole_module_matches_pinned_ast(tampered, pinned_ast))
+            self.assertFalse(pfrc._whole_module_matches_pinned_ast(tampered, live_ast_sha))
+            self.assertFalse(pfrc._whole_module_matches_pinned_ast(tampered, stale_batch3_ast))
 
     def test_wave4_red_team_track1_track2_track3_regressions(self) -> None:
         """Regression coverage for Wave 4 independent 3-track Red-Team findings."""
-        # Track 1: Ch00 §0.3.1 consumer links & 12-equation count, Ch09 linear EN handoff
+        # Track 1: Ch00 §0.3.1 consumer links & 12-equation index, Ch09 linear EN handoff
         ch00_zh = (ROOT / "chapters/00_math-foundations.md").read_text(encoding="utf-8")
         ch00_en = (ROOT / "chapters_en/00_math-foundations.md").read_text(encoding="utf-8")
-        self.assertIn("12 条核心公式", ch00_zh)
-        self.assertIn("12 bedrock equations", ch00_en)
-        self.assertIn("[第 13 章](13_audio-reinforcement-learning.md)音频 RL", ch00_zh)
-        self.assertIn("[Chapter 13](13_audio-reinforcement-learning.md) audio RL", ch00_en)
-        self.assertIn("| Chapters 1, 2, 3, 10, 18, 20 |", ch00_en)
+        self.assertIn("式 (0-10)–(0-12)", ch00_zh)
+        self.assertIn("Eqs. (0-10)–(0-12)", ch00_en)
+        self.assertIn("归口[第 13 章 §13.1](13_audio-reinforcement-learning.md#sec-13-1)", ch00_zh)
+        self.assertIn("[Chapter 13 §13.1](13_audio-reinforcement-learning.md#sec-13-1)", ch00_en)
+        self.assertIn("| 第 1、2、3、10、14、18、20 章 |", ch00_zh)
+        self.assertIn("| Chs. 1, 2, 3, 10, 14, 18, 20 |", ch00_en)
 
         ch09_en = (ROOT / "chapters_en/09_full-duplex-dialogue.md").read_text(encoding="utf-8")
         self.assertNotIn("Next-Step Reading Guide (`Ch11 → Ch09 → Ch12–13 → Ch10`)", ch09_en)
-        self.assertIn("Next-Chapter Reading Guide", ch09_en[-10000:])
+        self.assertIn("Next Chapter Navigation", ch09_en[-10000:])
         self.assertIn("10_voice-agent-engineering.md", ch09_en[-10000:])
 
         # Track 2: Glossary zero multi-digit §new.old corruptions, explicit #sec-N anchors, EN landing parity

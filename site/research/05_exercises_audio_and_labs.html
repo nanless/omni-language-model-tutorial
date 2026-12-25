@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -804,6 +804,59 @@ assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
+<h3 id="sec-5-3">5.3 八枚真核章节微模拟器（全站共 14 枚交互式浏览器工具，<code>[A-一手源码核验]</code>）</h3>
+<p>除上述 6 枚综合浏览器实验室外，<code>assets/readme/lab/</code> 还内置 <strong>8 枚轻量真核章节微模拟器</strong>（全站共 <strong>14 枚交互式浏览器工具</strong>）。每枚微模拟器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 <code>?lang=en</code> 中英实时切换：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（编号与文件路径 / 关联章节）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">编号与文件路径</th>
+<th scope="col" style="text-align: center;">关联章节</th>
+<th scope="col" style="text-align: left;">核心真核互动机制与反例验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Sim-01</strong><br><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html"><code>sim01_math_sampling_stft_rope.html</code></a></td>
+<td style="text-align: center;">第 0 章</td>
+<td style="text-align: left;">实 FFT 奈奎斯特混叠折叠、STFT 窗长时频权衡与二维复平面 RoPE 旋转</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-02</strong><br><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html"><code>sim02_frontend_mel_rf.html</code></a></td>
+<td style="text-align: center;">第 2 章</td>
+<td style="text-align: left;">HTK 与 Slaney 梅尔滤波器组增益斜率对比及因果膨胀一维卷积感受野增长</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-04</strong><br><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><code>sim04_ctc_rnnt_lattice.html</code></a></td>
+<td style="text-align: center;">第 4 章</td>
+<td style="text-align: left;">CTC 空白符路径坍缩与二维 RNN-T / TDT 网格动态规划转移</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-09</strong><br><a href="../../assets/readme/lab/sim09_data_mix_replay.html"><code>sim09_data_mix_replay.html</code></a></td>
+<td style="text-align: center;">第 11–12 章</td>
+<td style="text-align: left;">多域温度混合配比、文本回放抗遗忘常微分方程与长句 DPO 对比 SimPO 符号反转</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-12</strong><br><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html"><code>sim12_wer_cer_mer_diff.html</code></a></td>
+<td style="text-align: center;">第 15 章</td>
+<td style="text-align: left;">真实 Levenshtein 编辑距离逐词对比，拆解中英混说 WER/CER/MER 归一化陷阱</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-13</strong><br><a href="../../assets/readme/lab/sim13_watermark_privacy.html"><code>sim13_watermark_privacy.html</code></a></td>
+<td style="text-align: center;">第 16 章</td>
+<td style="text-align: left;">三代音频水印编解码攻击 BER、McAdams 极点角扭曲与 <code>2026-12-25</code> 全球合规清单</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-14</strong><br><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html"><code>sim14_masked_diffusion_lm.html</code></a></td>
+<td style="text-align: center;">第 17 章</td>
+<td style="text-align: left;">吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-16</strong><br><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html"><code>sim16_av_lipsync_estop.html</code></a></td>
+<td style="text-align: center;">第 19 章</td>
+<td style="text-align: left;">ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-6">6. 维护者参考：<code>io_contracts.py</code> 安全契约与全仓 CI 校验（<code>[A-一手源码核验]</code>）</h2>
 <blockquote>
@@ -851,7 +904,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

@@ -2,76 +2,46 @@
   "sections": {
     "chapters/00_overview.md": [
       {
-        "zh": "1. 这是一份什么样的教程",
-        "en": "1. What Kind of Tutorial Is This?",
-        "claim": "用处理速率、可还原细节和交接等待三个问题连接六类任务。",
-        "boundary": "区分双向交互耗时的起止事件，特别是网络是否计入。"
+        "zh": "1. 这是一份什么样的教程：三大底层矛盾与延迟口径",
+        "en": "1. What Kind of Tutorial Is This? Three Core Tensions and Latency Tiers",
+        "claim": "用处理速率、可还原细节和交接等待三个问题连接六类任务，并统一三档 V2V 延迟口径。",
+        "boundary": "区分双向交互耗时的起止事件，特别是网络/排队预算与单段中位数之和是否计入。"
       },
       {
-        "zh": "2. 全书 26 篇主文档与 8 篇实战手册一览",
-        "en": "2. Overview of All 26 Chapters and 8 Handbooks",
-        "claim": "目录用先修关系串起正文，源码手册承接运行与治理工作。",
-        "boundary": "目录按教学阶段安排，不严格按编号排序。"
+        "zh": "2. 全书 26 篇主文档、8 篇实战手册与工具体系",
+        "en": "2. All 26 Main Chapters, 8 Practical Handbooks, and Tooling Ecosystem",
+        "claim": "按先修顺序串起 26 篇主文档与 8 篇源码手册，把章节主题映射到可完成任务与十条核心主线。",
+        "boundary": "目录按教学阶段与先修关系组织，单章示例或预设不能覆盖同主题全部模型。"
       },
       {
-        "zh": "3. 四条阅读轨道与四关卡数学阶梯（Track A–D）",
-        "en": "3. Four Reading Tracks & Four-Gate Math Ladder (Tracks A–D)",
-        "claim": "按已有背景裁剪学习内容，数学按使用点分配。",
-        "boundary": "时间预算只是建议，按正文中的节编号跳读要核实落点。"
+        "zh": "3. 选轨导航：四条路线、四关卡数学阶梯与 14 天最小主线",
+        "en": "3. Track Navigation: Four Routes, the Four-Gate Math Ladder, and the 14-Day Minimal Spine",
+        "claim": "按已有背景在 Track A–D、四关卡数学阶梯与 14 天最小主线间裁剪内容，并配四组动手预测自检。",
+        "boundary": "时间预算仅为建议，沿图 143 虚线拱桥或节编号跳读前仍须核实前置关卡与落点。"
       },
       {
-        "zh": "4. 26 篇各章学习目标：读完这章你能解决什么问题",
-        "en": "4. Chapter-by-Chapter Learning Objectives: What You Will Be Able to Solve",
-        "claim": "把章节主题翻译为可以完成的判断、计算或设计任务。",
-        "boundary": "列为学习目标的一个预设不能覆盖同主题全部模型。"
-      },
-      {
-        "zh": "5. 全书 169 张插图视觉导航地图",
-        "en": "5. Visual Navigation Map: All 169 Bilingual Figures",
-        "claim": "按可复算数据与结构示意区分两类图，再按题材反查。",
-        "boundary": "字母后缀是独立图，不能用最大整数编号代替总张数。"
-      },
-      {
-        "zh": "6. 贯穿全书的十条核心概念主线",
-        "en": "6. Ten Conceptual Threads Connecting All 26 Chapters",
-        "claim": "把因果性贯穿到听说并行、字幕和回滚。",
-        "boundary": "边听边播允许固定前瞻，严格因果才要求零前瞻。"
-      },
-      {
-        "zh": "7. 动手复现与全书 18 章 112 段试听音频地图",
-        "en": "7. Local Reproduction & Complete 18-Chapter, 112-WAV Audio Map",
-        "claim": "按听觉现象定位章节、清单和演示素材。",
-        "boundary": "可见名称与实际点击目标要分别核对。"
-      },
-      {
-        "zh": "8. 初学者高频常见问题（FAQ）",
-        "en": "8. Frequently Asked Questions (FAQ)",
-        "claim": "按 CPU 学习、工程选型、同条件比较及离线渲染分流。",
-        "boundary": "路线名称一致不表示 FAQ 和正式课表包含完全相同的章节。"
-      },
-      {
-        "zh": "9. 第一周动手起手清单",
-        "en": "9. Week-1 Hands-On Starter Checklist",
-        "claim": "第一周按听辨、运行、调整参数、解释系统约束逐日推进。",
-        "boundary": "第六天的路线分支要按同一 Track 核对，不能混用两个轨道的课表。"
+        "zh": "4. 动手复现、工具资产与第一周起手清单",
+        "en": "4. Hands-On Reproduction, Tooling Assets, and Week-1 Checklist",
+        "claim": "通过统一入口 omni_lab.py 串联 169 张双语插图、18 章 112 段试听音频、FAQ 与第一周逐日清单。",
+        "boundary": "试听前须调低音量，各工具入口的可见名称、实测目标与所选 Track 课表应分别核对。"
       }
     ],
     "chapters/00a_quickstart.md": [
       {
-        "zh": "1. 零安装听觉体验与 5 分钟本地环境配置",
-        "en": "1. Zero-Install Audition & 5-Minute Local Setup",
+        "zh": "1. 先听见核心矛盾，再 5 分钟配好环境",
+        "en": "1. Hear the Core Tension First, Then Set Up Locally in 5 Minutes",
         "claim": "以听辨建立实验直觉，再配置本地 NumPy 运行环境。",
         "boundary": "同一输入和增益不能替代单因素对照，须固定内部位宽。"
       },
       {
         "zh": "2. 15 分钟第一个语音实验：波形、Log-Mel、RVQ 与全双工延迟",
-        "en": "2. Your First 15-Minute Omni Speech Lab (End-to-End Pure NumPy)",
+        "en": "2. Your First 15-Minute Speech Lab: Waveform, Log-Mel, RVQ & Full-Duplex Latency",
         "claim": "让读者在运行前推算每级索引位数和首响预算，再用输出核验。",
         "boundary": "净索引率假定码本共享，第一包的关键路径与稳态流水线吞吐量不同。"
       },
       {
         "zh": "3. 选定学习轨道与本地实验台自检",
-        "en": "3. Pick Your Study Track & Verify Your Workbench",
+        "en": "3. Pick Your Study Track & Verify Your Local Workbench",
         "claim": "从课程轨道转到三条最小自检命令及应看到的标志。",
         "boundary": "自检命令和对照读数必须来自同一入口。"
       }
@@ -79,19 +49,19 @@
     "chapters/00_math-foundations.md": [
       {
         "zh": "0.1 关卡 1A：采样定理、量化信噪比、分贝与信息论概率",
-        "en": "0.1 Gate 1A: Sampling Theory, Quantization SNR, Decibels & Information Theory",
+        "en": "0.1 Gate 1A: Sampling Theory, Quantization SNR, Decibels & Probability",
         "claim": "先从余弦周期性推采样序列等价，再解释声学线索为什么在采样后混淆。",
         "boundary": "未编号推导为零初相实余弦，折返时若带相位要反转相位符号。"
       },
       {
         "zh": "0.2 关卡 1B：时频分析、因果卷积感受野、注意力与 1D 旋转位置编码",
-        "en": "0.2 Gate 1B: Time–Frequency Analysis, Causal Conv Receptive Fields, Attention & 1D RoPE",
+        "en": "0.2 Gate 1B: Time–Frequency Analysis, Causal Conv RF, Attention & 1D RoPE",
         "claim": "在压低时间分辨率的同时改变旋转位置和历史键值存储开销。",
         "boundary": "图中使用固定向量、有限滞后和特定头数，不足以给出普遍上界。"
       },
       {
-        "zh": "0.3 全书按需数学工具即时索引与 8 道零 GPU 基础练习（E00-01 ～ E00-08）",
-        "en": "0.3 Just-in-Time Downstream Math Index & 8 Zero-GPU Exercises (E00-01 to E00-08)",
+        "zh": "0.3 全书按需数学工具即时索引与零 GPU 基础练习",
+        "en": "0.3 Book-Wide Just-in-Time Math Index & Zero-GPU Exercises",
         "claim": "把通用工具、专用方法和高阶证明分开，按需找回推导。",
         "boundary": "同一单元格内列几个小节时，单一超链接只会跳至第一个落点。"
       }
@@ -99,119 +69,119 @@
     "chapters/01_problem-definition.md": [
       {
         "zh": "1.1 五类核心概念的严格边界（ALM、SLM、SDM、OLM 与 Voice Agent）",
-        "en": "1.1 Strict Boundaries Among Five Core Concepts (ALM, SLM, SDM, OLM & Voice Agent)",
+        "en": "1.1 Strict Boundaries Among Five Core Concepts (ALM, SLM, SDM, OLM, and Voice Agent)",
         "claim": "用改签指令区分字面内容、语调、说话人和环境四种信息。",
         "boundary": "采样数可由时长求出，语义比特率另需符号分布和编码假设。"
       },
       {
-        "zh": "1.2 音频到文本的模态速率鸿沟与上下文爆炸",
-        "en": "1.2 The Audio-to-Text Modality Rate Mismatch and Context Explosion",
+        "zh": "1.2 音频到文本的模态速率鸿沟、上下文爆炸与 KV 显存主讲",
+        "en": "1.2 Audio-to-Text Rate Mismatch, Context Explosion, and the KV-Cache Memory Ledger",
         "claim": "把展平后序列密度与文本速率比较，先估上下文再选骨干结构。",
         "boundary": "图 7 的倍数是全局稠密配对的比值，不含其他算子。"
       },
       {
-        "zh": "1.3 六大架构范式全景（范式 A～F）与历史演进",
-        "en": "1.3 Landscape of Six Architectural Paradigms (Paradigms A–F) & Historical Evolution",
+        "zh": "1.3 六大架构范式全景（范式 A～F）与演化因果链",
+        "en": "1.3 Panorama of the Six Architectural Paradigms (Paradigms A–F) and Their Causal Evolution",
         "claim": "用同一句话比较六种信息路径和各自的瓶颈。",
         "boundary": "帧率、单流或多流、是否双工是不同属性，单个示例不能代表整类。"
       },
       {
-        "zh": "1.4 实时性度量（RTF、TTFA、V2V）与“语音税”现象",
-        "en": "1.4 Real-Time Metrics (RTF, TTFA, V2V) and the \"Voice Tax\"",
+        "zh": "1.4 实时性度量（RTF 主讲、TTFA、V2V）与“语音税”现象",
+        "en": "1.4 Real-Time Metrics (Primary RTF Ledger, TTFA, V2V) and the \"Voice Tax\"",
         "claim": "从处理速度推断队列能否长期跟上，并区分话轮感受与模型得分。",
         "boundary": "恒定服务时长与波动服务时长需分开讨论，逐帧时限强于队列不发散。"
       },
       {
-        "zh": "1.5 本章小结、选型直觉与 12 道练习（E01-01 ～ E01-12）",
-        "en": "1.5 Chapter Summary, Selection Intuition & 12 Exercises (E01-01 to E01-12)",
+        "zh": "1.5 本章小结、选型直觉与分阶练习（E01-01 ～ E01-12）",
+        "en": "1.5 Chapter Summary, Selection Intuition, and Tiered Exercises (E01-01 to E01-12)",
         "claim": "以业务场景给出可以否决候选架构的上线检查。",
         "boundary": "严格小于和不超过在临界值时不同，结构本身不能保证通过。"
       },
       {
         "zh": "参考文献与延伸阅读",
-        "en": "References & Further Reading",
+        "en": "References and Further Reading",
         "claim": "用成组文献追溯模型史、交互节拍和评测。",
         "boundary": "仅核查正文标识能否在书目中找到，未验证外部论文的内容。"
       }
     ],
     "chapters/02_acoustic-frontends-ssl.md": [
       {
-        "zh": "2.1 从声波到对数梅尔谱：HTK/Slaney 标度、MFCC 与物理信息保留",
-        "en": "2.1 From Waveforms to Log-Mel Spectrograms: HTK/Slaney Scales, MFCCs, and Physical Information Preservation",
+        "zh": "2.1 时频前端增量：HTK 与 Slaney 标度、空带陷阱及 SpecAugment",
+        "en": "2.1 Time-Frequency Front-End Deltas: HTK vs. Slaney Scales, Empty-Band Traps & SpecAugment",
         "claim": "沿图 95 检查从波形到编码特征的尺寸变化。",
         "boundary": "压缩倍率比较序列长度，频率轴与通道轴还会被重新编码。"
       },
       {
-        "zh": "2.2 步幅卷积、因果感受野与时间下采样链",
-        "en": "2.2 Strided Convolutions, Causal Receptive Fields, and Temporal Downsampling Chains",
+        "zh": "2.2 二维步幅下采样、因果前瞻边界与工业听觉前端",
+        "en": "2.2 2D Strided Subsampling, Causal Lookahead Boundaries & Production Front-Ends",
         "claim": "通过不同前端区分无参数拼接、卷积降采样与注意力后压缩。",
         "boundary": "拼接后的特征维度与序列长度可反向变化。"
       },
       {
-        "zh": "2.3 自监督语音与通用音频编码器（HuBERT、WavLM、Whisper 编码器、BEATs/EAT/AuT）",
-        "en": "2.3 Self-Supervised Speech and General Audio Encoders (HuBERT, WavLM, Whisper Encoder, BEATs/EAT/AuT)",
+        "zh": "2.3 自监督语音、通用音频与音乐表征编码器",
+        "en": "2.3 Self-Supervised Speech, General Audio & Music Encoders",
         "claim": "根据探测任务选取自监督中间层，比较音素和说话人信息。",
         "boundary": "按相对深度选层需要明确层号基准，合成曲线只是教学对照。"
       },
       {
         "zh": "2.4 五类跨模态投影适配器与帧率压缩",
-        "en": "2.4 Five Cross-Modal Projection Adapters and Frame-Rate Compression",
+        "en": "2.4 Five Cross-Modal Projector Families & Frame-Rate Compression",
         "claim": "固定帧率、窗口查询和内容驱动的投影器有不同的长度估计方式。",
         "boundary": "名义速率取整与实际切窗分组会产生不同的短片步数。"
       },
       {
-        "zh": "2.5 失效边界、编码器选型与 16 道练习（E02-01 ～ E02-16）",
-        "en": "2.5 Failure Boundaries, Encoder Selection, and 16 Exercises (E02-01 to E02-16)",
+        "zh": "2.5 失效边界总账、工程选型与 16 道零 GPU 练习（E02-01 ～ E02-16）",
+        "en": "2.5 Failure-Boundary Ledger, Engineering Selection & 16 Zero-GPU Exercises (E02-01 – E02-16)",
         "claim": "按转写、通用理解、双工、长录音与教师蒸馏选择前端。",
         "boundary": "表内编码器和适配器不能任意交叉组合，需先看编码器原始速率。"
       },
       {
         "zh": "原始资料与延伸阅读",
-        "en": "Primary References and Further Reading",
+        "en": "Primary References & Further Reading",
         "claim": "五组资料分别覆盖信号分析、自监督、多语种、通用音频与适配器。",
         "boundary": "统计唯一标识时，Markdown 链接标签和目标重复出现应去重。"
       }
     ],
     "chapters/03_neural-codecs-tokenizers.md": [
       {
-        "zh": "3.1 神经编解码器目标函数：多分辨率 STFT、对抗 GAN 与量化梯度",
-        "en": "3.1 Neural Codec Objectives: Multi-Resolution STFT, Adversarial GANs, and Quantization Gradients",
+        "zh": "3.1 重建损失与量化梯度：如何把连续潜特征稳定映射为整数",
+        "en": "3.1 Reconstruction Losses and Quantization Gradients: Mapping Continuous Latents to Integers",
         "claim": "在重建、判别器和特征匹配联合训练时控制各分支梯度尺度。",
         "boundary": "梯度平衡器已经含权重。若再次按相同权重缩放，同样本约束下会改变各分量的相对比例。"
       },
       {
-        "zh": "3.2 声学编解码器谱系：RVQ、量化器 Dropout 与无查表标量量化",
-        "en": "3.2 Acoustic Codec Taxonomy: RVQ, Quantizer Dropout, and Lookup-Free Scalar Quantization",
+        "zh": "3.2 量化架构与码率算术：RVQ、非均匀码本、FSQ 与混合量化",
+        "en": "3.2 Quantization Architectures and Bitrate Arithmetic: RVQ, Non-Uniform Codebooks, FSQ, and Hybrid Quantization",
         "claim": "多层小码本以离散组合换取有限存储。",
         "boundary": "索引串容量并非可区分重建向量的保证，向量相加可能碰撞。"
       },
       {
-        "zh": "3.3 语义-声学解耦与统一语音 Tokenizer：Mimi、Qwen-TTS-12Hz、S3Tokenizer 与 X-Codec 2.0",
-        "en": "3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers: Mimi, Qwen-TTS-12Hz, S3Tokenizer, and X-Codec 2.0",
+        "zh": "3.3 语义-声学解耦与主流架构支柱：Mimi、Qwen3-TTS-12Hz 与 MOSS",
+        "en": "3.3 Semantic-Acoustic Decoupling and Core Architecture Pillars: Mimi, Qwen3-TTS-12Hz, and MOSS",
         "claim": "表 3-1 和图 17 借码率与宽带语音质量展示取舍。",
         "boundary": "先固定候选集合与评测口径，同分时选更低码率。"
       },
       {
-        "zh": "3.4 超低帧率、变帧率与声学 BPE 前沿",
+        "zh": "3.4 超低帧率辨析、变帧率与声学 BPE 前沿",
         "en": "3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers",
         "claim": "极低码率方案允许相位松动，需分开观察自然度代理、字错变化与说话人相似度。",
         "boundary": "不能从代理打分单独推出听者偏好或识别准确性。"
       },
       {
-        "zh": "3.5 神经声码器与流式还原：滑窗 DiT vs. 因果卷积 Code2Wav",
-        "en": "3.5 Neural Vocoders and Streaming Reconstruction: Sliding-Window DiT vs. Causal Conv Code2Wav",
+        "zh": "3.5 神经声码器与流式还原：零咔哒与 97 ms 首包的工程机理",
+        "en": "3.5 Neural Vocoders and Streaming Synthesis: Mechanics of Zero-Click Audio and 97 ms First Packets",
         "claim": "以首个可播块和求解步数比较因果声码器与滑窗生成。",
         "boundary": "相同总时长可来自不同的分项定义，图例预算不能替代系统实测拆分。"
       },
       {
-        "zh": "3.6 失效边界、编解码器选型与 20 道练习（E03-01 ～ E03-20）",
-        "en": "3.6 Failure Boundaries, Codec Selection, and 20 Exercises (E03-01 to E03-20)",
+        "zh": "3.6 域外退化、工程选型与分阶练习（E03-01 ～ E03-20）",
+        "en": "3.6 Out-of-Domain Degradation, Production Selection, and Tiered Exercises (E03-01 to E03-20)",
         "claim": "按实时对话、合成、文本主干、带宽、音乐和长篇生成筛选方案。",
         "boundary": "需区分码率、表征方式与是否保留输入的频带。"
       },
       {
         "zh": "原始资料与延伸阅读",
-        "en": "Primary References and Further Reading",
+        "en": "Primary Sources and Further Reading",
         "claim": "六组书目把量化器、声学、解耦、低帧率、声码器和声调研究串起来。",
         "boundary": "并列多篇的汇总条目不能按条目数当论文数。"
       }
@@ -219,75 +189,75 @@
     "chapters/04_asr-translation-speaker.md": [
       {
         "zh": "4.1 语音识别范式演进：CTC、RNN-T 格点、AED 与 LLM-ASR",
-        "en": "4.1 Evolution of ASR Paradigms: CTC, RNN-T Lattice, AED, and LLM-ASR",
+        "en": "4.1 Evolution of ASR Paradigms: CTC, RNN-T Lattice, AED & LLM-ASR",
         "claim": "编码器输出先降帧，再映到语言模型的特征宽度。",
         "boundary": "按例中 10 ms 帧移、两倍下采样且尾组补齐计算，不能套用到不同前端。"
       },
       {
         "zh": "4.2 流式转写、热词偏置、幻觉抑制与后 ASR 文本层",
-        "en": "4.2 Streaming Transcription, Hotword Biasing, Hallucination Suppression, and the Post-ASR Text Layer",
+        "en": "4.2 Streaming Transcription, Hotword Biasing, Hallucination Suppression & Post-ASR Text",
         "claim": "用可提交前缀隔离逐步修订的字幕尾部，再做格式与口语保真处理。",
         "boundary": "保留字符、按词切分和去尾空格会给出不同公共前缀。"
       },
       {
-        "zh": "4.3 [★★ 进阶选读] 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0",
-        "en": "4.3 [★★ Advanced] Speech Translation, Simultaneous Interpretation & Isochronic Dubbing: SeamlessM4T, AlignAtt, Hibiki & Seed-LiveInterpret 2.0",
+        "zh": "4.3 `[★★ 进阶选读]` 语音翻译、同声传译与等时配音",
+        "en": "4.3 `[★★ Advanced]` Speech Translation, Simultaneous Interpretation & Isochronic Dubbing",
         "claim": "同声翻译用注意力峰到边界的距离决定读写，配音另约束语句时长。",
         "boundary": "峰位置可随新音频移动，总时长约束未约束句内气口。"
       },
       {
-        "zh": "4.4 [★★ 进阶选读] 说话人验证、多说话人日志与重叠语音识别",
-        "en": "4.4 [★★ Advanced] Speaker Verification, Speaker Diarization, and Overlapped Speech Recognition",
+        "zh": "4.4 `[★★ 进阶选读]` 说话人验证、多说话人日志与重叠语音识别",
+        "en": "4.4 `[★★ Advanced]` Speaker Verification, Diarization & Overlapped Speech Recognition",
         "claim": "说话人日志需要能同时表达重叠说话人，串行转写另解决词序与归属。",
         "boundary": "合成轨道给出了规定的起止位置，并未测量真实会议的重叠比例。"
       },
       {
-        "zh": "4.5 失效边界与 20 道练习（E04-01 ～ E04-20）",
-        "en": "4.5 Failure Boundaries and 20 Exercises (E04-01 to E04-20)",
+        "zh": "4.5 失效边界与分阶练习（E04-01 ～ E04-20）",
+        "en": "4.5 Failure Boundaries & Tiered Exercises (E04-01 – E04-20)",
         "claim": "总表把解码器、语言规则和同传策略的失效条件放回部署语境。",
         "boundary": "给定录音的路径后验和数据集上的漏字概率属于不同统计量。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core References",
         "claim": "按识别、流式、翻译与多说话人路线逐条列文献。",
         "boundary": "同条可列多篇或多版本，重复出现要单独处理。"
       }
     ],
     "chapters/05_tts-speech-generation.md": [
       {
-        "zh": "5.1 自回归语音合成与混合流式架构：VALL-E、CosyVoice 2/3、Qwen3-TTS 与 Spark-TTS",
-        "en": "5.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS",
+        "zh": "5.1 自回归语音合成与混合流式架构：从 VALL-E 到 Qwen3-TTS 与 CosyVoice 3",
+        "en": "5.1 Autoregressive & Hybrid Streaming TTS: From VALL-E to Qwen3-TTS & CosyVoice 3",
         "claim": "用恒速直线路径解释流匹配与逐帧续写的区别。",
         "boundary": "一次并行生成避开逐步反馈循环，仍可能得到重复音节。"
       },
       {
-        "zh": "5.2 非自回归流匹配与掩码生成 TTS：F5-TTS、Matcha-TTS、MaskGCT 与 Kokoro",
-        "en": "5.2 Non-Autoregressive Flow Matching and Masked Generation TTS: F5-TTS, Matcha-TTS, MaskGCT, and Kokoro",
+        "zh": "5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）",
+        "en": "5.2 Non-Autoregressive Flow Matching & Masked TTS: OT-CFM, Sway Sampling & Dual-CFG (SSOT)",
         "claim": "由分量内协方差导出条件速度，试听用合成信号演示过强引导的听觉表象。",
         "boundary": "协方差需独立噪声与目标，试听还改变带宽、谐波衰减、振幅与过驱动。"
       },
       {
         "zh": "5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽",
-        "en": "5.3 The Pre-TTS Text Hygiene Layer: Spoken Rewriting, Homograph/Polyphone G2P, and Forbidden-Token Masking",
+        "en": "5.3 Pre-TTS Text Hygiene: Spoken Rewriting, Polyphone G2P & Forbidden-Token Masking",
         "claim": "口语改写、符号屏蔽和读音选择各自承担清洗的一部分。",
         "boundary": "清除视觉字符不代表数字、日期已经转成逐字朗读文本。"
       },
       {
-        "zh": "5.4 副语言情感控制、多人对话合成、声音编辑与发音评测（CAPT）",
-        "en": "5.4 Paralinguistic Emotion Control, Multi-Speaker Dialogue Synthesis, Speech Editing, and Pronunciation Assessment (CAPT)",
+        "zh": "5.4 副语言情感解耦、多人播客合成与声音编辑",
+        "en": "5.4 Paralinguistic Disentanglement, Multi-Speaker Podcasts & Voice Editing",
         "claim": "以不同基频、语速、频谱和气声组合展示表达差异，随后区分换声与改词。",
         "boundary": "多参数联动的合成例适于听辨整体差异，不能单独归因于音高。"
       },
       {
-        "zh": "5.5 TTS 失效模式、奖励信号接口（零 RL 推导）与 18 道练习（E05-01 ～ E05-18）",
-        "en": "5.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E05-01 to E05-18)",
+        "zh": "5.5 失效模式总览、奖励接口（零 RL 推导）与练习（E05-01 ～ E05-18）",
+        "en": "5.5 Failure Modes, Reward Interface (Zero RL Derivation) & Exercises (E05-01 – E05-18)",
         "claim": "把可懂度、音色、时长、重复分开，说明单独提高一个分量的副作用。",
         "boundary": "时长比必须为正，对数绝对值惩罚相同倍数的伸长和缩短。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core References",
         "claim": "开头按语音续写与合成系统列举来源，再列出编辑、评测等文献。",
         "boundary": "系统家族合并在同一条，条目数量不等于论文数量。"
       }
@@ -295,43 +265,43 @@
     "chapters/06_multistream-omni-architectures.md": [
       {
         "zh": "6.1 多流自回归因子分解：展平、并行、延迟模式与 RQ-Transformer",
-        "en": "6.1 Multi-Stream Autoregressive Factorization: Flattening, Parallel, Delay Pattern, and RQ-Transformer",
+        "en": "6.1 Multi-Stream Autoregressive Factorization: Flatten, Parallel, Delay Pattern & RQ-Transformer",
         "claim": "延迟模式以跨帧错位换取同帧码本的依赖关系。",
         "boundary": "首帧集齐按帧钟推进，不能从码本深度单独推出实测延迟。"
       },
       {
-        "zh": "6.2 单流与交错式语音-文本自回归架构：GLM-4-Voice、Step-Audio 与 Kimi-Audio",
-        "en": "6.2 Single-Stream and Interleaved Speech-Text Autoregression: GLM-4-Voice, Step-Audio, and Kimi-Audio",
+        "zh": "6.2 单流与交错式语音-文本自回归：GLM-4-Voice、Step-Audio 与 Kimi-Audio",
+        "en": "6.2 Single-Stream & Interleaved Speech–Text AR: GLM-4-Voice, Step-Audio & Kimi-Audio",
         "claim": "固定比例交错让文字提示先行，分离输出头减少同一归一化分母中的跨模态竞争。",
         "boundary": "码元数与生成用时不同，语料中的文字密度随语言、数字读法变化。"
       },
       {
         "zh": "6.3 解耦 Thinker–Talker 双系统与 3D 时间对齐位置编码（TMRoPE）",
-        "en": "6.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)",
+        "en": "6.3 Decoupled Thinker–Talker Dual Systems & 3D Time-Aligned RoPE (TMRoPE)",
         "claim": "推理和发声可独立推进，但需回传实际已播位置。",
         "boundary": "时间刻度决定离散位置分辨率，解码器生成进度不能代替播放进度。"
       },
       {
-        "zh": "6.4 开源全模态旗舰深度剖析：Qwen2.5/3/3.5/3.8-Omni、MiMo-Audio 与 Gemma 4",
-        "en": "6.4 Open-Source Omni Flagships: Qwen2.5/3/3.5/3.8-Omni, MiMo-Audio, and Gemma 4",
+        "zh": "6.4 稀疏 MoE、Gated DeltaNet 定长磁力黑板与开源全模态生态",
+        "en": "6.4 Sparse MoE, Gated DeltaNet Fixed Blackboards & Open Omni Ecosystem",
         "claim": "按键向量投影展开全局衰减、局部擦除与写入三项。",
         "boundary": "沿单位键的旧值系数为 α(1−β)。即使新键与旧键正交，α 小于 1 仍会缩小旧键读数。"
       },
       {
-        "zh": "6.5 闭源商业全模态前沿（2026-12 快照）与架构选型边界",
-        "en": "6.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries",
+        "zh": "6.5 闭源商业全模态前沿（2026-12-25 快照）与选型边界",
+        "en": "6.5 Closed Commercial Omni Frontier (2026-12-25 Snapshot) & Selection Boundaries",
         "claim": "按实时响应和后台推理的分工比较架构，再筛选部署候选。",
         "boundary": "显存要分开算权重、KV、激活与运行时；产品表带有日期。"
       },
       {
-        "zh": "6.6 失效边界与 18 道练习（E06-01 ～ E06-18）",
-        "en": "6.6 Failure Boundaries and 18 Exercises (E06-01 to E06-18)",
+        "zh": "6.6 失效边界总表与 18 道零 GPU 练习（E06-01 ～ E06-18）",
+        "en": "6.6 Failure-Boundary Summary & 18 Zero-GPU Exercises (E06-01 – E06-18)",
         "claim": "汇总表把训练、在线调度、播放回写三个层次放在一起。",
         "boundary": "应按故障发生位置找主责章节。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Primary References and Further Reading",
+        "en": "Further Reading & Core References",
         "claim": "由多流分解、统一词表、双系统到商业架构分成五组参考资料。",
         "boundary": "条目组数和其中的文献数口径不同，按编号只能核对引用的一致性。"
       }
@@ -339,81 +309,81 @@
     "chapters/07_audio-understanding-reasoning.md": [
       {
         "zh": "7.1 广义声学感知与 CLAP 对比对齐",
-        "en": "7.1 General Acoustic Perception and CLAP Contrastive Alignment",
+        "en": "7.1 General Acoustic Perception & CLAP Contrastive Alignment",
         "claim": "对比学习中，难负例梯度由温度、边距和其他候选共同决定。",
         "boundary": "两候选与六候选的正负边距相同，归一化分母仍不同。"
       },
       {
-        "zh": "7.2 大型音频语言模型：音频字幕与音频问答（SALMONN、Qwen2-Audio、AF-Next 与 MiDashengLM）",
-        "en": "7.2 Large Audio-Language Models: Audio Captioning and Audio QA (SALMONN, Qwen2-Audio, AF-Next, and MiDashengLM)",
+        "zh": "7.2 大型音频语言模型、音乐理解与三大感知盲区",
+        "en": "7.2 Large Audio Language Models, Music Understanding & Three Structural Blind Spots",
         "claim": "单塔或双塔先提取声音信息，再由适配器压缩后供任务解码。",
         "boundary": "50 Hz 再四拼适用于示例前端，不能再次施加到已输出 12.5 Hz 的编码器。"
       },
       {
-        "zh": "7.3 语音情感理解与副语言感知（Emotion2Vec、Emotion-LLaMA、Omni-Emotion）",
-        "en": "7.3 Speech Emotion Recognition and Paralinguistics (Emotion2Vec, Emotion-LLaMA, Omni-Emotion)",
+        "zh": "7.3 语音情感理解与副语言感知（Emotion2Vec、SECap 与 Omni-Emotion）",
+        "en": "7.3 Speech Emotion Recognition & Paralinguistics (Emotion2Vec, SECap & Omni-Emotion)",
         "claim": "情感识别需区别类别加权和宏平均，并观察韵律、发声时长与谱质心。",
         "boundary": "三轨共用元音基形，但还改变了共振峰位置及包络。"
       },
       {
-        "zh": "7.4 音频与多模态声学推理、CoT 倒置扩展与测试时计算扩展",
-        "en": "7.4 Audio & Multimodal Reasoning, CoT Inverted Scaling, and Test-Time Compute Scaling",
+        "zh": "7.4 声学推理、长思维链倒置扩展与测试时计算",
+        "en": "7.4 Acoustic Reasoning, Long-CoT Inverted Scaling & Test-Time Compute",
         "claim": "视觉或文字可使融合输出偏离音频证据，需借反事实输入查明来源。",
         "boundary": "不等式只比较两个指定类，若文字也支持视觉候选，应先单独去掉视觉再看是否翻转。"
       },
       {
-        "zh": "7.5 [★★ 进阶选读] 音频语言模型的机理可解释性：表征探针、因果修补与 AudioSAE",
-        "en": "7.5 [★★ Advanced] Mechanistic Interpretability for Audio LMs: Probing, Causal Patching, and AudioSAE",
+        "zh": "7.5 [★★ 进阶选读] 音频语言模型的机理可解释性：探针、因果修补与 AudioSAE",
+        "en": "7.5 `[★★ Advanced]` Mechanistic Interpretability: Probes, Causal Patching & AudioSAE",
         "claim": "激活修补比较干净与受损轨迹，稀疏干预则测试特征方向。",
         "boundary": "恢复率需分母非零，过减而保留人声取决于示例两方向正交。"
       },
       {
-        "zh": "7.6 失效边界与 16 道练习（E07-01 ～ E07-16）",
-        "en": "7.6 Failure Boundaries and 16 Exercises (E07-01 to E07-16)",
+        "zh": "7.6 失效边界、工程选型与 16 道零 GPU 练习（E07-01 ～ E07-16）",
+        "en": "7.6 Failure Boundaries, Engineering Selection & 16 Zero-GPU Exercises (E07-01 – E07-16)",
         "claim": "把事件计数、音频推理和机理诊断的限制转为选型与检查项。",
         "boundary": "示例峰值检测器的失败依赖池化方式和步长，通用帧率建议需结合待测事件间隔。"
       },
       {
         "zh": "原始资料与延伸阅读",
-        "en": "Further Reading and Primary References",
+        "en": "Primary Sources & Further Reading",
         "claim": "按感知、问答、情感、推理和机理分析分成五组。",
         "boundary": "重复显式编号与链接中的编号应折叠统计。"
       }
     ],
     "chapters/08_music-sfx-av-generation.md": [
       {
-        "zh": "8.1 潜在扩散与流匹配音效生成：AdaLN-Zero、v-预测与 Dual-CFG",
-        "en": "8.1 Latent Diffusion and Flow-Matching SFX Generation: AdaLN-Zero, v-Prediction, and Dual-CFG",
+        "zh": "8.1 潜在扩散与流匹配音效生成：AdaLN-Zero、v-预测与 REPA",
+        "en": "8.1 Latent Diffusion & Flow-Matching SFX Generation: AdaLN-Zero, v-Prediction & REPA",
         "claim": "调制、速度预测和双条件引导分别作用于残差支路、输出参数化和推理组合，REPA 曲线针对训练步数。",
         "boundary": "训练曲线取决于预设衰减参数和目标 FAD，不能直接推断单次推理时延。"
       },
       {
-        "zh": "8.2 音乐理解、全曲生成与符号对齐（MusicGen、YuE2、ACE-Step 1.5 与 DiffRhythm 2）",
-        "en": "8.2 Music Understanding, Full-Length Song Generation, and Symbolic Alignment (MusicGen, YuE2, ACE-Step 1.5, and DiffRhythm 2)",
+        "zh": "8.2 全曲音乐生成与长时节拍结构控制",
+        "en": "8.2 Full-Song Music Generation & Long-Horizon Beat Control",
         "claim": "乐谱给离散拍位，音频承载音色和混音；起音落在同帧时，纯时间索引不足以逐个区分。",
         "boundary": "碰撞率取决于速度、音符数与第一音符相对帧界的相位，帧内向量仍可能保留细节。"
       },
       {
-        "zh": "8.3 视频配音（V2A Foley）与原生音视频联合生成（MMAudio、Veo 3、LTX-2 与 Ovi）",
-        "en": "8.3 Video-to-Audio Foley and Native Joint Audio-Video Generation (MMAudio, Veo 3, LTX-2, and Ovi)",
+        "zh": "8.3 视频配音（V2A Foley）与原生音视频联合生成（JAVG）",
+        "en": "8.3 Video-to-Audio Foley (V2A) & Native Joint Audio-Visual Generation (JAVG)",
         "claim": "同一视频帧的空间块共享时间坐标，音频旋转角按速率比统一到同一时间轴。",
         "boundary": "时间相位相同不指定哪一个空间块发声，仍靠内容特征和监督；内积用音频时刻减视频时刻。"
       },
       {
         "zh": "8.4 指令音频编辑与通用提示分离（深度解剖：Meta SAM Audio）",
-        "en": "8.4 Instruction-Based Audio Editing and Universal Prompted Separation (Deep Dive: Meta SAM Audio)",
+        "en": "8.4 Instruction Audio Editing & Prompted Separation (Deep Dive: Meta SAM Audio)",
         "claim": "统一提示分离把逐帧条件与目标、残余拼接，变长文本经交叉注意力传入。",
         "boundary": "跨度计数依赖帧时间定义，教学拼接维数与真实权重规格应分开读。"
       },
       {
-        "zh": "8.5 失效边界与 16 道练习（E08-01 ～ E08-16）",
-        "en": "8.5 Failure Boundaries and 16 Exercises (E08-01 to E08-16)",
+        "zh": "8.5 全章失效边界总表与 16 道零 GPU 练习（E08-01 ～ E08-16）",
+        "en": "8.5 Failure-Boundary Summary & 16 Zero-GPU Exercises (E08-01 – E08-16)",
         "claim": "任务约束决定离线重排还是连续低延迟增强，代价由候选数和积分调用共同决定。",
         "boundary": "函数评估总数衡量工作量，无法直接推出首包或实时率，需结合调度和硬件。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core References",
         "claim": "从音效、音乐和音画联合生成过渡到通用提示分离，末尾扩展到指令编辑。",
         "boundary": "同一条目可并列多篇论文，不能把条目数当论文数。"
       }
@@ -439,19 +409,19 @@
       },
       {
         "zh": "9.4 `[★★ 进阶选读]` 连续时间马尔可夫轮次风险率与语音活动预测（VAP）",
-        "en": "9.4 `[★★ Advanced]` Continuous-Time Markov Turn Hazard Rates & Voice Activity Projection (VAP)",
+        "en": "9.4 `[★★ Second-Pass Advanced]` Continuous-Time Markov Turn Hazards & Voice Activity Projection (VAP)",
         "claim": "四态链提供局部驻留基线，活动预测把双人四个未来窗归为联合状态后再聚合。",
         "boundary": "整段活跃占优、近窗内双方都曾发声和同窗重叠是三种不同事件。"
       },
       {
-        "zh": "9.5 全双工定量前沿、许可选型与 18 道零 GPU 练习",
-        "en": "9.5 Full-Duplex Quantitative Frontier, Licensing & 18 Zero-GPU Exercises",
+        "zh": "9.5 全双工定量前沿、许可选型与零 GPU 练习",
+        "en": "9.5 Full-Duplex Quantitative Frontier, Licensing & Zero-GPU Exercises",
         "claim": "把平滑接话、停顿克制、打断退让与打断后内容质量分开评估。",
         "boundary": "读图时需确认停顿子集、指标方向、补数及分数归一化，缺失格不能按零处理。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Primary References and Further Reading",
+        "en": "Further Reading & Core References",
         "claim": "会话分析、神经架构与评测谱系并列，为双工行为和实现对照提供不同入口。",
         "boundary": "同一条参考可含多个基准版本，延伸阅读也包括正文未逐一展开的系统。"
       }
@@ -465,37 +435,37 @@
       },
       {
         "zh": "10.2 实时传输协议与端到端 V2V 关键路径延迟工程",
-        "en": "10.2 Real-Time Transport Protocols & End-to-End V2V Critical-Path Latency",
+        "en": "10.2 Real-Time Transport Protocols & End-to-End V2V Critical-Path Latency Engineering",
         "claim": "实时媒体需按播放期限权衡丢包和重传，传输只占整轮延迟的一部分。",
         "boundary": "单向延迟与RTT分开，丢弃过期包的前提是实际媒体通道走UDP。"
       },
       {
         "zh": "10.3 异步工具调用、打断回滚与客户端音频工程陷阱",
-        "en": "10.3 Async Tool Calling, Interruption Rollback & Client Audio Traps",
+        "en": "10.3 Asynchronous Tool Calling, Barge-In Rollback & Client Audio Traps",
         "claim": "工具是否阻塞、回包何时说以及客户端播到哪里是三个决策。",
         "boundary": "深度模式可异步不代表可选三档调度，播放进度还需设备反馈。"
       },
       {
-        "zh": "10.4 Voice Agent 成本经济学与自建 GPU 盈亏平衡（2026-12 快照）",
-        "en": "10.4 Voice Agent Unit Economics & Self-Hosted GPU Break-Even (2026-12 Snapshot)",
+        "zh": "10.4 Voice Agent 三轨成本经济学与自建 GPU 盈亏平衡（2026-12-25 快照）",
+        "en": "10.4 Three-Track Voice Agent Cost Economics & Self-Hosted GPU Break-Even (2026-12-25 Snapshot)",
         "claim": "同长轮次重复发送历史，累计账单二次增长，每分钟均价线性增长。",
         "boundary": "每轮半分钟、固定负载、无压缩，改轮长或滑窗须重算。"
       },
       {
         "zh": "10.5 `[★★ 进阶选读]` `<100 ms` 持久化记忆、4 层自动化 QA 与双声道取证",
-        "en": "10.5 `[★★ Advanced]` `<100 ms` Persistent Memory, 4-Tier QA & Dual-Channel Forensics",
+        "en": "10.5 `[★★ Advanced]` `<100 ms` Persistent Memory, 4-Tier Automated QA & Dual-Channel Forensics",
         "claim": "记忆检索可异步预取，质量回放还要保留双声道时间关系。",
         "boundary": "同步预算依赖同一次请求剩余时间，以及网络和排队预留。"
       },
       {
         "zh": "10.6 失效边界总表与 18 道零 GPU 练习（E10-01 ～ E10-18）",
-        "en": "10.6 Failure-Boundary Summary & 18 Zero-GPU Exercises (E10-01 – E10-18)",
+        "en": "10.6 Master Failure-Boundary Table & 18 Zero-GPU Exercises (E10-01–E10-18)",
         "claim": "失效表把传输、动作和计费前提集中到运行时检查。",
         "boundary": "尤其需识别TURN经TCP中继这一例外。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Primary References and Further Reading",
+        "en": "Further Reading & Primary References",
         "claim": "文献将协议约束、模型报告和计费来源分列供回查。",
         "boundary": "计费表依赖快照日期，条目相同不能证明现价。"
       }
@@ -503,37 +473,37 @@
     "chapters/11_data-engineering-and-multimodal-pretraining.md": [
       {
         "zh": "11.1 语音与全模态预训练的缩放律与数据瓶颈",
-        "en": "11.1 Speech & Omni LM Scaling Laws and the Data Bottleneck",
+        "en": "11.1 Speech and Omni-Modal Pretraining Scaling Laws and Data Bottlenecks",
         "claim": "以十秒口语比较表示长度，随后区分文本初始化与软标签对齐的作用。",
         "boundary": "声学码元、帧与语言主干调用次数不同，不能把长度倍数直接解释成训练时间。"
       },
       {
-        "zh": "11.2 旗舰开源语料架构与四层数据许可治理",
-        "en": "11.2 Flagship Open Corpora Landscape & Four-Layer Data Licensing",
+        "zh": "11.2 旗舰开源语料支柱与四层数据许可治理",
+        "en": "11.2 Flagship Open Corpora Pillars and Four-Layer Data License Governance",
         "claim": "分开记录原始分片、逐条条件与可进入该示例训练池的时长。",
         "boundary": "条目占比不自动等于时长占比，表中结论受分片组成和设定规则约束。"
       },
       {
         "zh": "11.3 工业级野生音频清洗漏斗与流式打包基础设施",
-        "en": "11.3 End-to-End Wild Audio Curation Funnel & Streaming Packing",
+        "en": "11.3 Industrial Wild-Audio Curation Funnel and Streaming Packing Infrastructure",
         "claim": "先把长音轨切为可选样本，再用分桶、累积长度和块内因果掩码减少计算。",
         "boundary": "边界数组只描述分段，执行端须据此隔离注意力；位置重置本身不够。"
       },
       {
         "zh": "11.4 声学去重、基准防污染、音画同步与合成退化防线",
-        "en": "11.4 Acoustic Deduplication, Contamination Defense, A/V Sync & Synthetic Collapse",
+        "en": "11.4 Acoustic Deduplication, Benchmark Decontamination, Audiovisual Sync, and Synthetic Collapse Defenses",
         "claim": "用四元组交并比识别重复，再检查说话人、时间对齐与合成语料跨代退化。",
         "boundary": "哈希命中是候选信号，韵律方差的递推需在同一参数下比较。"
       },
       {
-        "zh": "11.5 四模态（图文音视）全模态联合预训练与防遗忘调度",
-        "en": "11.5 Four-Modality Omni Pretraining & Anti-Forgetting Curricula",
+        "zh": "11.5 四模态全模态联合预训练、温度混合与防遗忘调度",
+        "en": "11.5 Four-Modality Omni Pretraining, Temperature Mixing, and Anti-Forgetting Scheduling",
         "claim": "课程按编码接入、交错续训、发声、微调和偏好训练分期，文本回放比例由当前阶段决定。",
         "boundary": "按何种单位定义混合比例、哪些模块可训练须随阶段说明。"
       },
       {
-        "zh": "11.6 零 GPU 手算工作例题、失效边界总账与实战衔接",
-        "en": "11.6 Worked Numerical Examples, Failure-Boundary Ledger & Hands-On Exercises",
+        "zh": "11.6 失效边界总账与 8 道零 GPU 动手练习",
+        "en": "11.6 Failure-Boundary Ledger and Eight Zero-GPU Hands-On Exercises",
         "claim": "在清洗预算、近重复筛查、模态配权中分别计算时长、概率与相对份额。",
         "boundary": "连乘应保留全精度，样例倍率取决于对应样本数量。"
       },
@@ -547,57 +517,57 @@
     "chapters/12_multimodal-sft-and-preference.md": [
       {
         "zh": "12.1 多模态指令微调、遵循评估与反遗忘防线",
-        "en": "12.1 Multimodal SFT, Instruction Adherence & Anti-Forgetting Defenses",
+        "en": "12.1 Multimodal Instruction Tuning, Adherence Audits, and Anti-Forgetting Defenses",
         "claim": "把语音格式遵循、同题跨模态表现和微调前后文本能力分开，混合采样控制稀有域曝光。",
         "boundary": "同一模型的文本与语音差分不能单独证明微调带来遗忘，还要有微调前对照。"
       },
       {
-        "zh": "12.2 微调数据质量门禁、合成口语对话与无填充序列打包",
-        "en": "12.2 SFT Quality Gating, Synthetic Spoken Dialogue & Leak-Free Packing",
+        "zh": "12.2 合成口语对话、多流掩码与无填充序列打包",
+        "en": "12.2 Synthetic Spoken Dialogues, Multi-Stream Masking, and Pad-Free Sequence Packing",
         "claim": "合成口语样本区分真实话筒输入与助手目标，再给静音填充和多码本不同权重。",
         "boundary": "同一组预测改权重可改变加权总损失，不能把损失降低解释为模型刚学会了新能力。"
       },
       {
-        "zh": "12.3 一条主音频强化学习方程、六大旋钮与离线偏好家族",
-        "en": "12.3 One Master Audio-RL Equation, Six Architectural Knobs & Offline Preference Families",
+        "zh": "12.3 离线偏好对齐：DPO 翻号陷阱、SimPO 校正与 KTO",
+        "en": "12.3 Offline Preference Alignment: DPO Sign-Flip Trap, SimPO Fix, and KTO",
         "claim": "把偏好对的胜负概率写成与参考策略的相对边距，辨别样本当前排序与优化方向。",
         "boundary": "同一提示的配分函数才可消去；负边距表示当前相对排序有误，并不决定下降后将进一步抢读。"
       },
       {
-        "zh": "12.4 失效边界、工程选型矩阵与 10 道零 GPU 动手练习（`E12-01` ～ `E12-10`）",
-        "en": "12.4 Failure Boundaries, Engineering Selection Matrix & 10 Zero-GPU Exercises (`E12-01` – `E12-10`)",
+        "zh": "12.4 失效边界、选型与框架对照及零 GPU 练习（`E12-01` ～ `E12-10`）",
+        "en": "12.4 Failure Boundaries, Framework Selection Matrix, and Zero-GPU Exercises (`E12-01`–`E12-10`)",
         "claim": "工程故障清单把调参风险对应到可观测信号，需要检查经验阈值能否从本章数据推出。",
         "boundary": "按 DNSMOS 阈值估算留存率需要分数分布。若样本都恰在门槛，严格大于与大于等于的留存率差 100 个百分点。"
       },
       {
         "zh": "原始资料与延伸阅读",
-        "en": "Primary References and Further Reading",
+        "en": "Primary Sources and Further Reading",
         "claim": "按指令微调、合成数据门禁与离线偏好优化三组脉络归档文献，便于按训练阶段追源。",
         "boundary": "同组文献不代表共享同一过滤阈值或参考模型协议，须逐篇核查实验划分。"
       }
     ],
     "chapters/13_audio-reinforcement-learning.md": [
       {
-        "zh": "13.1 极简序列决策（MDP）与离策略重要性采样桥接",
-        "en": "13.1 Minimal Sequential Decision-Making (MDP) & Off-Policy Importance Sampling Bridge",
+        "zh": "13.1 在线 RL 统一主方程、极简序列决策与裁剪重要性采样",
+        "en": "13.1 Unified Online RL Master Equation, Minimal Sequential Decision-Making & Clipped Importance Sampling",
         "claim": "用回合制 MDP 对数导数、离策略重要性采样裁剪与总体标准差（ddof=0）组内优势搭起在线音频 RL 底座。",
         "boundary": "重要性采样要求旧策略支撑覆盖新策略，长序列逐 token 比率连乘会指数发散，全平局组优势恒为零。"
       },
       {
-        "zh": "13.2 在线可验证强化学习与可微 token 优化：GRPO、GSPO 与 DiffRO",
-        "en": "13.2 Online Verifiable RL & Differentiable Token Optimization: GRPO, GSPO & DiffRO",
+        "zh": "13.2 在线可验证强化学习、音频原生流匹配 RL 与可微 DiffRO",
+        "en": "13.2 Online Verifiable RL, Audio-Native Flow-Matching RL & Differentiable DiffRO",
         "claim": "在线优化需要区分奖励符号和裁剪方向，连续生成还要定义条件转移密度。",
         "boundary": "未加噪的 ODE 仅在给定初始噪声时确定；局部高斯离散化有步长误差。"
       },
       {
-        "zh": "13.3 `[★★ 进阶选读]` 全双工 RL、声学锚定过滤、2026 后 RLVR 音频 RLHF 与分布式稳定",
-        "en": "13.3 `[★★ Advanced]` Full-Duplex RL, Grounded Filtering, 2026 Post-RLVR Audio RLHF & Distributed Stability",
+        "zh": "13.3 `[★★ 进阶选读]` 全双工对齐、声学锚定、后 RLVR RLHF 与分布式显存总账",
+        "en": "13.3 `[★★ Advanced]` Full-Duplex Alignment, Acoustic Grounding, Post-RLVR RLHF & Distributed VRAM Ledger",
         "claim": "按时序、证据和表达分开施加监督，再按训练对象和数据轴估算开销。",
         "boundary": "文本输出模型的表现不能直接验证合成韵律；码本是否展平会改变序列预算。"
       },
       {
         "zh": "13.4 失效边界、工程选型矩阵与 8 道零 GPU 动手练习（`E13-01` ～ `E13-08`）",
-        "en": "13.4 Failure Boundaries, Engineering Selection Matrix & 8 Zero-GPU Exercises (`E13-01` – `E13-08`)",
+        "en": "13.4 Failure Boundaries, Engineering Selection Matrix & 8 Zero-GPU Exercises (`E13-01`–`E13-08`)",
         "claim": "汇总零方差平局、单指标拖腔、MoE 裁剪尺度、ZeRO-3 音频头分支与纯 RLVR 答题机五类失效判据及选型矩阵。",
         "boundary": "全平局仅令纯代理项梯度归零（非零 KL 仍留梯度），长序列 GSPO 裁剪端点须换算回整句似然比。"
       },
@@ -610,38 +580,38 @@
     ],
     "chapters/14_streaming-serving-edge.md": [
       {
-        "zh": "14.1 流式推理硬件物理：Prefill/Decode Roofline、双流 KV 缓存与解耦显存账本",
-        "en": "14.1 Hardware Physics of Streaming Inference: Prefill/Decode Roofline, Dual-Stream KV Cache, and Disaggregated Memory Accounting",
+        "zh": "14.1 流式推理硬件物理：Prefill/Decode Roofline、双流 KV 增量与流式延迟雪球",
+        "en": "14.1 Hardware Physics of Streaming Inference: Prefill/Decode Roofline, Dual-Stream KV Increments & Streaming Latency Snowball",
         "claim": "以算术强度和硬件平衡点定位瓶颈，另计双流KV常驻字节。",
         "boundary": "理论峰值、理想数据复用、指定精度，不含实测利用率。"
       },
       {
         "zh": "14.2 生产级全模态流式 Serving 引擎：阶段解耦与 GPU SM 空间切分",
-        "en": "14.2 Production Omni Streaming Serving Engines: Stage Disaggregation and Spatial GPU SM Partitioning",
+        "en": "14.2 Production Omni Streaming Serving Engines: Stage Disaggregation & GPU SM Spatial Partitioning",
         "claim": "跨请求分池隔离排队，单请求首包还受分块交接影响。",
         "boundary": "吞吐需同并发与服务目标，首包、稳态RTF和整链倍速各有计量范围。"
       },
       {
-        "zh": "14.3 三子系统异构量化铁律：从均匀量化数学到词义盲点与声码器悬崖",
-        "en": "14.3 The Three-Subsystem Heterogeneous Quantization Law: From Uniform Quantization Math to the Lexical Blindspot and the Vocoder Cliff",
+        "zh": "14.3 三子系统异构量化铁律：从均匀量化与 1.6-bit 三值到 Snake 悬崖",
+        "en": "14.3 Three-Subsystem Heterogeneous Quantization Law: From Uniform & 1.6-bit Ternary to the Snake Cliff",
         "claim": "编码器、主干和波形末层各自对量化误差敏感，位宽选择要分层。",
         "boundary": "SI-SDR比较必须使用同一波形与参考，须区分图示基准与程序输出。"
       },
       {
         "zh": "14.4 `[★★ 进阶选读]` 少步流匹配蒸馏与长音频动态计算",
-        "en": "14.4 `[★★ Advanced]` Few-Step Flow-Matching Distillation and Dynamic Compute for Long Audio",
+        "en": "14.4 `[★★ Advanced]` Few-Step Flow-Matching Distillation & Long-Audio Dynamic Compute",
         "claim": "蒸馏后少次求值能释放帧内时间，同时应检查复杂声纹。",
         "boundary": "按3.2 ms每次、80 ms帧移，无排队抖动；质量曲线有示意成分。"
       },
       {
-        "zh": "14.5 端侧与边缘全模态部署：运行时栈、滑动 KV 平移与异构芯片现实",
-        "en": "14.5 On-Device and Edge Omni Deployment: Runtime Stacks, Sliding KV Shifts, and Heterogeneous Silicon Realities",
+        "zh": "14.5 端侧与边缘全模态部署：滑窗 RoPE 平移、2026-12 生态与异构芯片现实",
+        "en": "14.5 On-Device & Edge Omni Deployment: Sliding RoPE Shift, 2026-12 Runtimes & Heterogeneous SoC Realities",
         "claim": "滑窗控制缓存上界，模态组合决定多久触发首次淘汰。",
         "boundary": "保留256前缀，以4000为上界；设备单块响应不能直接代表整链。"
       },
       {
-        "zh": "14.6 失效边界、8 段确定性试听音频与 18 道零 GPU 练习（E14-01 ～ E14-18）",
-        "en": "14.6 Failure Boundaries, 8 Deterministic Listening Audios, and 18 Zero-GPU Exercises (E14-01 – E14-18)",
+        "zh": "14.6 失效边界、8 段试听清单与 18 道零 GPU 练习（E14-01 ～ E14-18）",
+        "en": "14.6 Failure Boundaries, 8 Audition Clips & 18 Zero-GPU Exercises (E14-01–E14-18)",
         "claim": "三组试听分别隔离声码器、编码器和少步求解的影响。",
         "boundary": "组内增益固定，试听素材长度与图61小实验不同。"
       },
@@ -655,49 +625,49 @@
     "chapters/15_evaluation-benchmarks-selection.md": [
       {
         "zh": "15.1 评测数据污染审计、分片防漏与双轨试听策略",
-        "en": "15.1 Evaluation Dataset Contamination Audit, Split-Leakage Defense, and Dual-Track Listening",
+        "en": "15.1 Evaluation Contamination Audits, Split-Leakage Defense & Dual-Track Listening",
         "claim": "用来源与分片隔离降低污染风险，合成与真人试听承担不同验证任务。",
         "boundary": "需要分别标记已交付样本和有待取得的授权素材。"
       },
       {
         "zh": "15.2 四条音频评测红线与八要素性能报告口径",
-        "en": "15.2 Four Audio Evaluation Red Lines and the Eight-Element Performance Reporting Protocol",
+        "en": "15.2 Four Audio Evaluation Red Lines & Eight-Element Performance Reporting",
         "claim": "性能比较先对齐划分、参考信号、延迟分母与听测面板。",
         "boundary": "SIM-r有编解码共同染色，参考必须一致。"
       },
       {
         "zh": "15.3 客观指标数学内核、WER 归一化陷阱与相似度失真剖析",
-        "en": "15.3 Mathematical Kernels of Objective Metrics, WER Normalization Traps, and Similarity Distortion",
+        "en": "15.3 Mathematical Kernels of Objective Metrics, WER Normalization Traps & Similarity Distortion",
         "claim": "同一句替换因分词和归一化改变编辑距离的分母。",
         "boundary": "中文按字、英文按词的MER与空格WER分别定义，需锁定具体输入串。"
       },
       {
-        "zh": "15.4 从拆解 1 张榜到七赛道前沿锚点（2026-12 快照）",
-        "en": "15.4 From Dissecting One Leaderboard to Seven Frontier Anchors (2026-12 Snapshot)",
+        "zh": "15.4 榜单取证示范与 2026-12 七赛道前沿支柱切片",
+        "en": "15.4 Leaderboard Forensics & Late-2026 Seven-Track Pillar Slices",
         "claim": "榜单版本改变会使相同系统的平均错误率移动。",
         "boundary": "需掌握新旧集合交集和聚合权重，无法从两个均值隔离单集贡献。"
       },
       {
         "zh": "15.5 开源四层许可证合规审计与生产雷区",
-        "en": "15.5 Four-Layer Open-Source License Compliance Audit and Production Minefields",
+        "en": "15.5 Four-Layer Open-Source License Compliance Audit & Production Minefields",
         "claim": "代码、权重、数据与依赖要分别判定，仓库徽章仅给局部信息。",
         "boundary": "统计需指定锁表版本，以及混合和附加限制许可的计入规则。"
       },
       {
         "zh": "15.6 硬约束帕累托选型树与四大真实工程场景验收",
-        "en": "15.6 Hard-Constraint Pareto Selection Tree and Four Real-World Engineering Acceptance Scenarios",
+        "en": "15.6 Hard-Constraint Pareto Selection Tree & Four Real-World Production Sign-Offs",
         "claim": "先用场景硬约束淘汰候选，再在可行集合中找帕累托前沿。",
         "boundary": "客服首音、端侧单块、配音双语错误率与会议转写各用不同目标。"
       },
       {
-        "zh": "15.7 [★★ 进阶选读] Bradley-Terry 极大似然置信区间、代理校准与非半正定 FAD",
-        "en": "15.7 [★★ Advanced] Bradley-Terry MLE Confidence Intervals, Proxy Calibration, and Non-PSD FAD",
+        "zh": "15.7 [★★ 进阶选读] Bradley–Terry 置信区间、代理校准与减偏 $\\mathrm{FAD}_\\infty$",
+        "en": "15.7 [★★ Advanced] Bradley–Terry Confidence Intervals, Proxy Calibration & Bias-Reduced $\\mathrm{FAD}_\\infty$",
         "claim": "全局相关性可能掩盖头部逆序，校准和分布距离需另看尺度。",
         "boundary": "校准沿用全样本拟合，单变量FAD中的尺度是标准差。"
       },
       {
         "zh": "15.8 本章失效边界总账与 16 道零 GPU 动手练习（E15-01 ～ E15-16）",
-        "en": "15.8 Chapter Failure-Boundary Ledger and 16 Zero-GPU Hands-On Exercises (E15-01 – E15-16)",
+        "en": "15.8 Chapter Failure-Boundary Ledger & 16 Zero-GPU Exercises (E15-01–E15-16)",
         "claim": "小样本会拉高经验FAD，决策时还要检查不可妥协条件。",
         "boundary": "偏差比例取决于总体距离与方差，样本维度比不足以给统一下限。"
       },
@@ -711,43 +681,43 @@
     "chapters/16_safety-watermarking-privacy.md": [
       {
         "zh": "16.1 音频越狱、对抗扰动、环境音注入与多模态护栏",
-        "en": "16.1 Audio Jailbreaks, Adversarial Perturbations, Ambient Injection, and Multimodal Guardrails",
+        "en": "16.1 Audio Jailbreaks, Adversarial Perturbations, Ambient Injection & Multimodal Guardrails",
         "claim": "区分波形、连续表征、帧级真实性与语义层，判断转写遗漏了哪些信息。",
         "boundary": "四维分类演示、批量模拟和试听音频对应不同证据，不能共用一个效果结论。"
       },
       {
         "zh": "16.2 语音深度伪造检测与局部篡改时间定位（TFL）",
-        "en": "16.2 Speech Deepfake Detection and Temporal Forgery Localization (TFL)",
+        "en": "16.2 Speech Deepfake Detection & Temporal Forgery Localization (TFL)",
         "claim": "整段打分、分帧定位与时间片匹配回答不同问题，得分平移保留排序。",
         "boundary": "边际分布只能决定固定阈值下的召回与误报，段级F1还依赖时间结构。"
       },
       {
-        "zh": "16.3 神经音频水印、编解码洗白难题与神经音频指纹",
-        "en": "16.3 Neural Audio Watermarking, Codec Washing, and Neural Audio Fingerprinting",
+        "zh": "16.3 三代神经音频水印、抗重编码机理与神经音频指纹",
+        "en": "16.3 Three Generations of Neural Audio Watermarking, Codec Resistance & Neural Fingerprinting",
         "claim": "由四频带例比较投影方向与宿主干扰，再用位匹配显著性和稀疏峰点区分水印与指纹。",
         "boundary": "每个频带只给误差幅度上限，不能唯一决定加噪后投影值。"
       },
       {
-        "zh": "16.4 [★★ 进阶选读] 重编码信道水印容量上限与 PartialSpoof 边界校准",
-        "en": "16.4 [★★ Advanced] Re-Encoding Channel Watermark Capacity Bounds and PartialSpoof Boundary Calibration",
+        "zh": "16.4 [★★ 进阶选读] 重编码信道水印容量界与 PartialSpoof 概率校准",
+        "en": "16.4 [★★ Advanced] Re-Encoding Channel Watermark Capacity Bounds & PartialSpoof Calibration",
         "claim": "分别考察信道携带信息的理论限制与跨域概率校准效果。",
         "boundary": "概率校准与段检测性能需共享数据划分和同一个输入分支，才能将改善归给某个部件。"
       },
       {
-        "zh": "16.5 语音隐私保护、声纹匿名化与 2026 年 12 月全球合规治理矩阵",
-        "en": "16.5 Voice Privacy, Speaker Anonymization, and the December 2026 Global Compliance Matrix",
+        "zh": "16.5 声纹隐私保护、McAdams 匿名化与 2026-12-25 全球合规治理",
+        "en": "16.5 Voiceprint Privacy Protection, McAdams Anonymization & Global Compliance Governance (2026-12-25)",
         "claim": "以共振峰频率向角频率的变换说明音色控制，再将匿名化的评测条件与治理清单分开。",
         "boundary": "低训练成本、逐帧计算耗时、整段算法等待是三种量，整帧分析依赖采集时长。"
       },
       {
-        "zh": "16.6 失效边界、8 段确定性试听音频与 14 道零 GPU 练习（E16-01 ～ E16-14）",
-        "en": "16.6 Failure-Boundary Ledger, Eight Deterministic Audition Clips, and 14 Zero-GPU Exercises (`E16-01` – `E16-14`)",
+        "zh": "16.6 失效边界总表、试听音频索引与 14 道零 GPU 练习（E16-01 ～ E16-14）",
+        "en": "16.6 Failure-Boundary Ledger, Audition Index & 14 Zero-GPU Exercises (E16-01–E16-14)",
         "claim": "把适用条件和可听示例放在同一索引中，方便回听局部拼接片段。",
         "boundary": "参考真声在这里是合成基线标签，未改变区间与真人录制来源须区分。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core Literature",
         "claim": "列出串联评测、局部定位、水印、语音匿名化与治理相关资料。",
         "boundary": "文献中的规定和日期在这里只作文本对应检查。"
       }
@@ -755,37 +725,37 @@
     "chapters/17_continuous-and-diffusion-audio-lm.md": [
       {
         "zh": "17.1 为何突破离散 Tokenizer：量化天花板、多码本开销与范式 F 全景",
-        "en": "17.1 Why Move Beyond Discrete Tokenizers: Quantization Ceilings, Multi-Codebook Overhead, and the Paradigm F Map",
+        "en": "17.1 Why Break Past Discrete Tokenizers: Quantization Ceilings, Multi-Codebook Costs, and Paradigm F",
         "claim": "第17章用两条轴区分声学表示是否连续、序列是否因果生成。",
         "boundary": "连续声学表示仍可搭配离散语义层，不能从音频主干推断全模型无量化。"
       },
       {
-        "zh": "17.2 无 Tokenizer 连续潜空间音频语言模型（MELLE、CALM、VibeVoice、VoxCPM2）",
-        "en": "17.2 Tokenizer-Free Continuous Latent Audio LMs (MELLE, CALM, VibeVoice, VoxCPM2)",
+        "zh": "17.2 无 Tokenizer 连续潜空间音频语言模型（MELLE、VibeVoice、CALM、VoxCPM2）",
+        "en": "17.2 Tokenizer-Free Continuous Latent Audio LMs (MELLE, VibeVoice, CALM, VoxCPM2)",
         "claim": "高斯回归、先验中心和负通量分别约束重建、分布和跨帧变化。",
         "boundary": "目标帧全零时 MELLE 先验中心就是原点。改变预细化预测而固定高斯均值，负通量应保持不变。"
       },
       {
-        "zh": "17.3 吸收掩码离散扩散音频与全模态模型及 VRPO 偏好对齐（DIFFA-2、LLaDA-TTS、Omni-Diffusion、VRPO）",
-        "en": "17.3 Absorbing-Mask Discrete Diffusion Audio & Omni Models and VRPO Preference Alignment (DIFFA-2, LLaDA-TTS, Omni-Diffusion, VRPO)",
+        "zh": "17.3 吸收态掩码离散扩散、块扩散与 VRPO 偏好对齐",
+        "en": "17.3 Absorbing-Mask Discrete Diffusion, Block Diffusion, and VRPO Alignment",
         "claim": "局部解蔽减少首块等待，对偶抽样降低特定估计的抖动。",
         "boundary": "区分首块计算、总配对数与音频实长。方差、对偶相关和损失偏差的统计样本不同。"
       },
       {
-        "zh": "17.4 [★★ 进阶选读] 连续时间吸收态 ELBO 似然界与 $\\sigma$-VAE 暴露偏差稳定性分析",
-        "en": "17.4 [★★ Advanced] Continuous-Time Absorbing ELBO Tightness and $\\sigma$-VAE Exposure-Bias Stability Analysis",
+        "zh": "17.4 [★★ 进阶选读] 连续时间吸收态 ELBO 零间隙与 $\\sigma$-VAE 稳定走廊界",
+        "en": "17.4 [★★ Advanced] Continuous-Time Zero-Gap Absorbing ELBO and $\\sigma$-VAE Corridor Bounds",
         "claim": "从已掩位置的条件后验过渡到连续时间积分，再分析线性预测稳定区间。",
         "boundary": "解蔽概率的一阶近似只适合离端点足够远的小步长，有限步不能一律采用导数式。"
       },
       {
-        "zh": "17.5 失效边界总账、6 段试听音频与 14 道零 GPU 练习（E17-01 ～ E17-14）",
-        "en": "17.5 Failure-Boundary Ledger, Six Audition WAVs, and 14 Zero-GPU Exercises (`E17-01` – `E17-14`)",
+        "zh": "17.5 失效边界总表、试听音频索引与 14 道零 GPU 练习（E17-01 ～ E17-14）",
+        "en": "17.5 Failure-Boundary Summary, Audio Index, and 14 Zero-GPU Exercises (E17-01 – E17-14)",
         "claim": "按多峰、漂移、超分、生成步数汇总选型，并用六个声音样例展示差别。",
         "boundary": "实时率依赖每帧运算和帧移，人工合成音色只说明听觉特征。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core References",
         "claim": "按文后条目回溯连续生成和离散扩散等文献。",
         "boundary": "一个参考条目可包含多个资料标识，条数不能替代独立文献数。"
       }
@@ -793,37 +763,37 @@
     "chapters/18_spatial-array-enhancement-bridge.md": [
       {
         "zh": "18.1 姊妹书物理阵列前端与全模态模型的系统衔接",
-        "en": "18.1 System Bridging Between Companion-Book Physical Array Front-Ends and Omni-Modal Models",
+        "en": "18.1 System Bridge Between Physical Mic Arrays and Omni-Modal Models",
         "claim": "从阵列方向响应、相位失配一路追踪到增强输出的失真。",
         "boundary": "源方向、噪声功率和相位是否共模需明确，信号指标不能代替词错率。"
       },
       {
-        "zh": "18.2 生成式语音增强与通用语音修复",
-        "en": "18.2 Generative Speech Enhancement and Universal Speech Restoration",
+        "zh": "18.2 生成式语音增强、单步流匹配与通用语音修复",
+        "en": "18.2 Generative Speech Enhancement, Single-Step Flow Matching, and Universal Restoration",
         "claim": "修复模型要在多解声学后验中平衡保真和生成风险。",
         "boundary": "平方损失取条件均值，逐坐标绝对损失取中位数；维纳增益须用线性信噪比。"
       },
       {
-        "zh": "18.3 空间音频语言模型、一阶全景声（FOA/AmbiX）与单麦微结构传感",
-        "en": "18.3 Spatial Audio Language Models, First-Order Ambisonics (FOA/AmbiX), and Monaural Microstructure Sensing",
+        "zh": "18.3 空间音频大模型、一阶全景声（FOA/AmbiX）与单麦微结构传感",
+        "en": "18.3 Spatial Audio LLMs, First-Order Ambisonics (FOA/AmbiX), and Single-Mic Microstructure Sensing",
         "claim": "FOA用通道关系解方向，单麦腔体靠频谱凹口区分方向。",
         "boundary": "FOA需相位参考，单麦还需声源激励凹口。"
       },
       {
-        "zh": "18.4 [★★ 进阶选读] FOA 球谐 $\\mathrm{SO}(3)$ 旋转等变与助听器 `<5 ms` 声学延迟墙",
-        "en": "18.4 [★★ Advanced] FOA Spherical-Harmonic $\\mathrm{SO}(3)$ Rotation Equivariance and the Hearing-Aid `<5 ms` Acoustic Latency Wall",
+        "zh": "18.4 [★★ 进阶选读] FOA 球谐 $\\mathrm{SO}(3)$ 旋转等变与助听器 `≤ 5 ms` 声学延迟墙",
+        "en": "18.4 [★★ Advanced] FOA $\\mathrm{SO}(3)$ Rotation Equivariance and the Hearing-Aid `≤ 5 ms` Latency Wall",
         "claim": "方向分量按ACN置换后旋转，佩戴设备还受直达漏声干涉限制。",
         "boundary": "主动旋转场景和头部转动造成的相对坐标变换方向相反。"
       },
       {
-        "zh": "18.5 系统选型验收矩阵、全章失效边界与 14 道零 GPU 练习",
-        "en": "18.5 Hard-Constraint Selection Matrix, Failure-Boundary Ledger, and 14 Zero-GPU Exercises",
+        "zh": "18.5 系统选型验收矩阵与 14 道零 GPU 练习",
+        "en": "18.5 System Selection Matrix and 14 Zero-GPU Exercises",
         "claim": "选型表将阵列、生成增强和单麦的不同失效条件并列。",
         "boundary": "纯音缺激励与低通后仍有信息应分开统计。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Primary Sources & Further Reading",
+        "en": "Further Reading & Core References",
         "claim": "文献覆盖物理阵列、再生成、方向表征与助听应用。",
         "boundary": "引用同一篇文章不保证沿用同一坐标轴或输入带宽。"
       }
@@ -831,75 +801,75 @@
     "chapters/19_embodied-av-avatars-gui-agents.md": [
       {
         "zh": "19.1 统一主线：多时钟音频驱动同步接口与跨速率对齐数学",
-        "en": "19.1 Unifying Thread: Multi-Clock Audio-Driven Synchronization Interfaces and Cross-Rate Alignment Math",
+        "en": "19.1 Unifying Thread: Multi-Clock Audio-Driven Synchronization Interfaces",
         "claim": "把晶振偏差、插值等待与音画对齐分开计算。",
         "boundary": "频偏是两个硬件时钟的相对差。中间时刻等下一帧的时间有别于保证任意相位可播放的固定缓冲。"
       },
       {
         "zh": "19.2 实时音频驱动数字人：感知窗口、渲染谱系与双论文消歧",
-        "en": "19.2 Real-Time Audio-Driven Talking Avatars: Perceptual Windows, Rendering Taxonomies, and Dual-Paper Disambiguation",
+        "en": "19.2 Real-Time Audio-Driven Talking Avatars: Sync Windows, Rendering Lineages, and Paper Disambiguation",
         "claim": "同时考察口型偏差、渲染帧时长和双向回应，分清两个近同名模型。",
         "boundary": "单帧渲染只在不计其他差分延迟时等同于实际音画偏差，不能拿它代替首响。"
       },
       {
         "zh": "19.3 `[★★ 进阶选读]` 音视频感知增强与伴随手势：ASD、AV-ASR 与躯干协同",
-        "en": "19.3 `[★★ Advanced]` Audiovisual Perception Enhancement and Co-Speech Gestures: ASD, AV-ASR, and Body Synergy",
+        "en": "19.3 `[★★ Advanced]` Audiovisual Perception and Co-Speech Gestures: ASD, AV-ASR, and Torso Coordination",
         "claim": "联合声音和唇动将归属集中到候选人脸，视觉辅助识别受语料中的同口型歧义制约。",
         "boundary": "给定的视觉误差参数属于模拟。即便口型完全相同，类别先验也能改变最优错误率。"
       },
       {
         "zh": "19.4 实时摄像头 / 屏幕流与 Voice-to-GUI 智能体",
-        "en": "19.4 Real-Time Camera / Screen Streaming and Voice-to-GUI Agents",
+        "en": "19.4 Live Camera / Screen Streams and Voice-to-GUI Agents",
         "claim": "用抽帧比例估算视觉开销，用四步示例区分界面定位、执行和等待确认。",
         "boundary": "授权以布尔量输入，计时未包含听取或等待口头授权的时间。"
       },
       {
         "zh": "19.5 具身 Audio-VLA 机器人与智能眼镜端云协同",
-        "en": "19.5 Embodied Audio-VLA Robotics and Smart-Glasses Edge–Cloud Synergy",
+        "en": "19.5 Embodied Audio-VLA Robots and Smart-Glasses Edge–Cloud Split",
         "claim": "将不同采样节奏、事件识别与眼镜端云占空比放在同一时间轴。",
         "boundary": "时间占空比等于上传帧比例还须满足激活帧率固定、无额外批传或重传。"
       },
       {
         "zh": "19.6 失效边界总表与 12 道零 GPU 练习（E19-01 ～ E19-12）",
-        "en": "19.6 Failure-Boundary Ledger and 12 Zero-GPU Exercises (`E19-01` – `E19-12`)",
+        "en": "19.6 Failure-Boundary Summary and 12 Zero-GPU Exercises (E19-01 – E19-12)",
         "claim": "把数字人、视觉融合、界面操作和具身设备的适用条件收束为四行。",
         "boundary": "边界表中出现的数值须保留上文配置，渲染延迟可以低于或高于具体示例。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core References",
         "claim": "按文献题名和编号区分跨时钟、数字人及具身交互研究。",
         "boundary": "近同名文章需按完整题名与编号逐条区分，不能只按空格归并。"
       }
     ],
     "chapters/20_clinical-neuro-and-scientific-acoustics.md": [
       {
-        "zh": "20.1 域偏移轴二：无障碍非典型语音、口吃/构音障碍与临床声学生物标志物",
-        "en": "20.1 Domain-Shift Axis 2: Accessible Atypical Speech, Stuttering/Dysarthria, and Clinical Acoustic Biomarkers",
+        "zh": "20.1 域偏移轴二：无障碍非典型语音、口吃/构音障碍与临床声学去混杂",
+        "en": "20.1 Domain-Shift Axis II: Accessible Atypical Speech, Stuttering/Dysarthria, and Clinical Deconfounding",
         "claim": "固定时间窗的截断率由持续时间右尾决定，自适应门控另受前缀信息影响。",
         "boundary": "对数时间以毫秒计，固定门限的尾概率和自适应实测比例不可混为一项。"
       },
       {
-        "zh": "20.2 `[★★ 进阶选读]` 域偏移轴三：神经/无声语音解码与构音运动学编码",
-        "en": "20.2 `[★★ Advanced]` Domain-Shift Axis 3: Neural/Silent Speech Decoding and Articulatory Kinematic Coding",
+        "zh": "20.2 `[★★ 进阶选读]` 域偏移轴三：神经脑机瞬时语音、内心言语隐私门控与构音运动学编码",
+        "en": "20.2 `[★★ Advanced]` Domain-Shift Axis III: Instantaneous Neural Speech, Inner-Speech Privacy Gating, and Articulatory Coding",
         "claim": "二阶差分惩罚弯曲，用时间谱分解将整体反演拆成逐模态线性方程。",
         "boundary": "常数与斜坡同属零空间，前向矩阵秩亏时仅靠二阶差分不能保证解唯一。"
       },
       {
-        "zh": "20.3 `[★★ 进阶选读]` 域偏移轴四：生物声学与工业旋转机械声学异常检测",
-        "en": "20.3 `[★★ Advanced]` Domain-Shift Axis 4: Bioacoustics and Industrial Rotating-Machinery Anomaly Detection",
+        "zh": "20.3 `[★★ 进阶选读]` 域偏移轴四：宽带生物声学与工业旋转轴承异常检测",
+        "en": "20.3 `[★★ Advanced]` Domain-Shift Axis IV: Wideband Bioacoustics and Industrial Rotating-Bearing Anomaly Detection",
         "claim": "先判断频率能否被采集，再用表征和工况评估分布迁移。",
         "boundary": "参与率取决于奇异值对应哪个矩阵，投影谱和输出协方差谱不能互用。"
       },
       {
-        "zh": "20.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E20-01 ～ E20-11）",
-        "en": "20.4 Four-Axis Failure-Boundary Ledger and 11 Zero-GPU Exercises (`E20-01` – `E20-11`)",
+        "zh": "20.4 全章域偏移选型总表与 11 道零 GPU 练习（E20-01 ～ E20-11）",
+        "en": "20.4 Domain-Shift Selection Matrix and 11 Zero-GPU Exercises (E20-01 – E20-11)",
         "claim": "用分布偏移对照表归纳窗口截断、观测噪声和频谱局限。",
         "boundary": "输入到反演的噪声增益与正则化前后 RMSE 比有不同分母。"
       },
       {
         "zh": "延伸阅读与核心文献",
-        "en": "Further Reading and Primary References",
+        "en": "Further Reading & Core References",
         "claim": "按文献线索从声调、语码转换追到构音、跨类群表征与异常声检测。",
         "boundary": "编号是一条书目记录，合列多篇时不能直接当篇数。"
       }
@@ -913,13 +883,13 @@
       },
       {
         "zh": "21.2 跨仓库张量轴序与实现约定桥接表（N9）",
-        "en": "21.2 Cross-Repository Tensor Axis Order and Implementation Convention Bridge (N9)",
+        "en": "21.2 Cross-Repository Tensor Axis Order and Convention Bridge (N9)",
         "claim": "移植时核对数据布局、特征标度、速度方向和量纲。",
         "boundary": "换轴保留元素意义不保证特征标度一致，梅尔映射的分段连接须单独核算。"
       },
       {
-        "zh": "21.3 全书中英双语核心术语词典与 `docs/glossary.md` 总索引（覆盖第 0～23 篇）",
-        "en": "21.3 Core Technical Glossary & `docs/glossary.md` Master Index (Covering Documents 0–23)",
+        "zh": "21.3 Top-25 最核心术语速查与双语词典单源入口",
+        "en": "21.3 Top-25 Core Glossary Quick Reference & Single-Source Dictionary Entry",
         "claim": "术语表按主题检索，直觉卡再把数学量对应到教学任务。",
         "boundary": "估计对象须保留，边际和梯度的方差不能互换。"
       },
@@ -931,15 +901,15 @@
       },
       {
         "zh": "21.5 十五道数值与工程口径陷阱复算题（E21-01～E21-15）",
-        "en": "21.5 Fifteen Numerical and Convention Trap Re-Calculations (E21-01–E21-15)",
+        "en": "21.5 Fifteen Numerical and Engineering-Convention Trap Drills (E21-01–E21-15)",
         "claim": "比较同一帧移下的计算供需，检查用错误分母产生的乐观结论。",
         "boundary": "队列积压、每步空余时间和固定缓冲延迟需要分开。"
       }
     ],
     "chapters/22_appendix-guide.md": [
       {
-        "zh": "22.1 全书阅读路线回链、26 篇主文档与 8 手册资产速查及关卡自测",
-        "en": "22.1 Canonical Reading-Route Pointer, 26-Document & 8-Handbook Asset Index, and Oral Gate Self-Check",
+        "zh": "22.1 全书阅读路线回链、26 篇资产与 `omni_lab.py` 速查及关卡自测",
+        "en": "22.1 Reading-Route Pointer, 26-Document Assets, `omni_lab.py` & Oral Gate Checks",
         "claim": "口头自测用速率、算术强度与表示失真连接相邻学习阶段。",
         "boundary": "单步读取全部权重与位宽是假设，单路条件本身不能限定硬件利用率。"
       },
@@ -957,7 +927,7 @@
       },
       {
         "zh": "22.4 十二道跨章综合工程诊断题与毕业实战蓝图（E22-01～E22-12）",
-        "en": "22.4 Twelve Cross-Chapter Diagnostic Exercises and Capstone Blueprints (E22-01–E22-12)",
+        "en": "22.4 Twelve Cross-Chapter Engineering Diagnostics & Capstone Blueprint (E22-01–E22-12)",
         "claim": "综合实战从基线到原型、反例压力测试与验收。",
         "boundary": "观察比例与总体误差率的置信上界不同，回馈与真实打断应使用不同分母。"
       }
@@ -965,43 +935,43 @@
     "chapters/23_appendix-advanced-math.md": [
       {
         "zh": "23.1 音频强化学习、偏好对齐与直通 Gumbel-Softmax 推导",
-        "en": "23.1 Audio Reinforcement Learning, Preference Alignment, and Straight-Through Gumbel-Softmax",
+        "en": "23.1 Audio Reinforcement Learning, Preference Alignment & Straight-Through Gumbel-Softmax",
         "claim": "先计算梯度迹方差，再用指数矩描述对数比率扰动。",
         "boundary": "真实重要性比率在旧策略抽样且支撑覆盖时均值为 1，零均值高斯的指数均值更大。"
       },
       {
         "zh": "23.2 吸收态掩码连续时间离散扩散 ELBO 与 VRPO 偏好下界",
-        "en": "23.2 Absorbing-Mask Continuous-Time Discrete Diffusion ELBO and VRPO Bounds",
+        "en": "23.2 Absorbing-Mask Continuous-Time Discrete Diffusion ELBO & VRPO Bound",
         "claim": "离散扩散的路径目标由先验、逆向 KL、重构三项组成。",
         "boundary": "当路径后验与辅助分布相同才取紧界，终点先验匹配只消第一项。"
       },
       {
         "zh": "23.3 InfoNCE 互信息下界与 PSD 安全 Fréchet 音频距离（FAD）",
-        "en": "23.3 InfoNCE Mutual Information Lower Bound and PSD-Safe Fréchet Audio Distance (FAD)",
+        "en": "23.3 InfoNCE Mutual-Information Lower Bound & PSD-Safe Fréchet Audio Distance (FAD)",
         "claim": "指数倾斜证明对比学习界，平方传输成本先用标量高斯核对。",
         "boundary": "常量加到倾斜函数上会在归一化时消去，单调仿射搬运须源标准差非零。"
       },
       {
         "zh": "23.4 一阶全景声（FOA）有功声强矢量与 $\\mathrm{SO}(3)$ 旋转等变性",
-        "en": "23.4 First-Order Ambisonics (FOA) Active Intensity and $\\mathrm{SO}(3)$ Rotational Equivariance",
+        "en": "23.4 First-Order Ambisonics (FOA) Active Intensity & $\\mathrm{SO}(3)$ Rotation Equivariance",
         "claim": "方向与能量的低阶统计量可以检验一阶声场的极限。",
         "boundary": "二阶各向同性并不唯一确定球面分布。"
       },
       {
         "zh": "23.5 G/G/1 Kingman 排队尾延迟与连续时间马尔可夫轮次风险率",
-        "en": "23.5 G/G/1 Kingman Queueing Tail Latency and Continuous-Time Markov Turn Hazards",
+        "en": "23.5 G/G/1 Kingman Queueing Tail Latency & Continuous-Time Markov Turn Hazards",
         "claim": "先分离空闲项，再用重载极限校准平均等待。",
         "boundary": "两种重载表达一阶相同，绝对值不一定趋同。"
       },
       {
         "zh": "23.6 二阶泰勒海森迹 $\\operatorname{Tr}(\\mathbf{H}_l)$ 量化扰动与 KKT 最优异构分配",
-        "en": "23.6 Second-Order Taylor Hessian Trace $\\operatorname{Tr}(\\mathbf{H}_l)$ Quantization Perturbation and KKT Bit Allocation",
+        "en": "23.6 Second-Order Hessian Trace $\\operatorname{Tr}(\\mathbf{H}_l)$ Perturbation & KKT Optimal Bit Allocation",
         "claim": "对角缩放在改变量化范围时保持未量化矩阵乘积。",
         "boundary": "算术几何均值不等式对应等权峰值目标，改变两侧代价会移动极小点。"
       },
       {
         "zh": "23.7 关卡 3 数学全景统一与零 GPU 校验总览",
-        "en": "23.7 Gate 3 Mathematical Unification and Zero-GPU Verification Summary",
+        "en": "23.7 Gate 3 Unified Theory Map & Zero-GPU Verification Overview",
         "claim": "把基础数学、六组工具及工程主章连成双向检索路径。",
         "boundary": "图中主箭头、辅助箭头和章节扩展说明应分别理解。"
       }
@@ -1065,7 +1035,7 @@
       },
       {
         "zh": "5. 全景选型与四层开源许可字典（后置参考，资料截止：2026-12-25）",
-        "en": "5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (As of 2026-12-15)",
+        "en": "5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (As of 2026-12-25)",
         "claim": "按输入类型、因果性及符号空间建立候选，再看代码和具体权重条件。",
         "boundary": "同为 12.5 Hz 不代表相同比特预算，立体声通道、单码本与多层轴序也需另外核定。"
       },
@@ -1115,7 +1085,7 @@
       },
       {
         "zh": "5. 2026 旗舰开源模型四层许可与架构谱系字典（后置参考，资料截止：2026-12-25）",
-        "en": "5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (As of 2026-12-15)",
+        "en": "5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (As of 2026-12-25)",
         "claim": "架构谱系把模型规模、解码路径、运行环境与权重变体放在一起选型。",
         "boundary": "同一型号的变体要逐个核标识。跨测试集平均与单硬件吞吐无法推定具体流式服务效果。"
       },
@@ -1203,7 +1173,7 @@
       },
       {
         "zh": "6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-25）",
-        "en": "6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-15)",
+        "en": "6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-25)",
         "claim": "选择端侧运行时需核对算子支持、内存通路以及精度回退。",
         "boundary": "能加载量化权重还需知道算子实际落在哪个设备。硬件型号出现不代表最低支持条件。"
       },
@@ -1267,7 +1237,7 @@
     "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md": [
       {
         "zh": "0. 初学者速查：任务、基准与许可边界（`2026-12-25`）",
-        "en": "0. Quick reference for tasks, benchmarks and licensing (`2026-12-15`)",
+        "en": "0. Quick reference for tasks, benchmarks and licensing (`2026-12-25`)",
         "claim": "速查卡先选任务与测试集，再按 D/B 主键回查来源和限制。",
         "boundary": "推荐清单中既有语料也有时间戳索引，条目仍需逐条筛选。"
       },
@@ -1342,128 +1312,16 @@
     ]
   },
   "display_differences": {
-    "chapters/04_asr-translation-speaker.md": [
+    "chapters/00_math-foundations.md": [
       {
-        "sha256": "1ca56ff4ee9d8cf8a740000a1c338e890ff00c6aee260c6fedf7b5d930c4705f",
-        "reading": "波形、频谱、卷积与堆叠的箭头标签互译，80000→500→250→63 的形状相同。第 63 个堆叠需给最后两帧补齐。"
+        "sha256": "fd5a0b8cf36573a1a6ac123f32e4f74dbd4490c70ebdbd9a0a12c374a0616e93",
+        "reading": "仅 NOLA 与 COLA 标签的直立字体命令不同（\\text 与 \\mathrm），W_2[n] 条件与标签 (0-8) 完全一致。"
       }
     ],
     "chapters/05_tts-speech-generation.md": [
       {
-        "sha256": "7491b30d9c93610d4c5d7df4c04379dbcefe95dce8399e6df8db730063aa2cf0",
-        "reading": "英文省略两个坐标逐项展开的中间式，检查 0.2+1.6+0.9=2.7、−0.1−0.6−1.5=−2.2。"
-      }
-    ],
-    "chapters/10_voice-agent-engineering.md": [
-      {
-        "sha256": "d5a2e2e7fb89ed0e3c36f47de3b628bf6e6ea35f952bb72b9673e58795c01dce",
-        "reading": "差异为句末标点，14/35×1000+100=500 ms。"
-      }
-    ],
-    "chapters/12_multimodal-sft-and-preference.md": [
-      {
-        "sha256": "8c5a2c99ce497b6923ce9f262134cde20109577e06685fcdc6d98074df842bec",
-        "reading": "强化学习各控制项下方的说明文字不同，数学操作与作用对象一致。"
-      }
-    ],
-    "chapters/17_continuous-and-diffusion-audio-lm.md": [
-      {
-        "sha256": "4175a6ea958594af98ee43e6738161084e03810ef249ffb3dec97ca75cea0bbc",
-        "reading": "括注区分 Jensen 膨胀与方差造成的膨胀，两版均示 1.1269 及 +62.6%。"
-      }
-    ],
-    "chapters/19_embodied-av-avatars-gui-agents.md": [
-      {
-        "sha256": "787fe01b1100f1af9725c280455c40441b3d72891ae7f870c39dc2cfc7e88951",
-        "reading": "130 与 130.0 的精度写法不同，均得持音 250 ms。"
-      },
-      {
-        "sha256": "dc0bffea5ba6225d65ae9b30cfde12d0b369cc4defc74007d377cc077f03e1ab",
-        "reading": "英文省略 40/2，半帧上界 20 ms。"
-      },
-      {
-        "sha256": "b83c44ed1d80d9b37f4898a3911c295c6e613e236bd78b3db2e46a8f79cc9772",
-        "reading": "英文省略三个延迟项符号，数值均为 140+250+15=405 ms。"
-      },
-      {
-        "sha256": "5d533792ec91e149d6c5498a6bd5382862726af2e0face87b2d0e2425e487410",
-        "reading": "frames 单位用不同 TeX 命令，0.02/1.64 约 0.0122 帧。"
-      },
-      {
-        "sha256": "d0d9b9716aeaf4c2916be387aa368d4578bbcaf57bd1aa5863c4a8fa900b3f6c",
-        "reading": "标点不同，时钟漂移均为 360 ms。"
-      },
-      {
-        "sha256": "1ada6e64e175dde720081c822412488ffb9afe30036b53113feefc4da31b8569",
-        "reading": "英文省略标准差乘时间平方根的符号表达，0.025√1500 约 0.9682。"
-      },
-      {
-        "sha256": "98ee861bd41cd005b9262fb84b5f06b1c7f25c231f11d5342473e3ab42b91478",
-        "reading": "英文省略稳态误差一般式，代入时 2×0.18 与 2(0.18) 等价。"
-      },
-      {
-        "sha256": "c45ba66233f9079bfe0eb1685b6e03c14524d7ee473e7e11d613e61ddb0b5cae",
-        "reading": "英文首项已为 0.1108。按未舍入权重计算熵约 0.318209 bit，中文先显示舍入权重，两版最终值均为 0.3182。"
-      },
-      {
-        "sha256": "9fe498479aa16796df61339de761f99bad180205b797049e4950c24b462dc9d2",
-        "reading": "英文写 −5−(−2)，中文写 −5+2。乘 0.30 均为 −0.90。"
-      },
-      {
-        "sha256": "4e4e195950f0d25c6b2c19d5a2ee5b63f92eb14191ed46408ead08276e5260f7",
-        "reading": "英文简化对数比值中间步，ln(5)/0.30 约 5.36 dB。"
-      },
-      {
-        "sha256": "d2e1f27d10d956319dc5f5e15f696f610458a32a053f220e8776a00d40b5bc06",
-        "reading": "1710 与 1,710，token 与 tokens 的展示差异，均为 441180。"
-      },
-      {
-        "sha256": "f6e3f4f6a1ee05ac614ff8484a3ec9608d836c111c0f0d055cced9268e5ea702",
-        "reading": "英文省略一般式，0.35²/(2×2.5)=0.0245 m。"
-      },
-      {
-        "sha256": "50dc9227ffe7c749588f3aa56fda8bb3814412439b16024bd34ac3264b57183d",
-        "reading": "英文减负数，中文加正数，第 5 帧 2.6216 未到阈值。"
-      },
-      {
-        "sha256": "219a388891c14c902dc42a520af6ffbbcf78fd5dac25268a289391a05be3fe42",
-        "reading": "中文保留两个对数，英文直接写近似值；3.6982+2.3254=6.0236。"
-      },
-      {
-        "sha256": "beea27632e9b22b1e7b8f02d15744ab5a81ba7e48b35f45e6011e6750230ce91",
-        "reading": "仅句末标点有异，0.35×0.320 m=11.20 cm。"
-      },
-      {
-        "sha256": "d32d038c445cc645c984609dd87eecd1188572986b0d37be79568930243e5603",
-        "reading": "英文显式写功耗自变量 1.0，结果均 1655 mW。"
-      },
-      {
-        "sha256": "1b0fddee283baadff23005c5bd9dbf6c71785a026318db401c25da5fa9880be0",
-        "reading": "英文显式写运行时间自变量 1.0，均约 27.9 分钟。"
-      },
-      {
-        "sha256": "f38cd9fd0d26bf4f70c04e5d9024dc46a617c6dbbe8721596f8f8696e0219ef0",
-        "reading": "英文显式写功耗自变量 0.08，均为 321 mW。"
-      },
-      {
-        "sha256": "ef10a45f38e972ac8a5c801fd0ed5ab70bf4c2b0463254cf7effb90d835c149c",
-        "reading": "英文显式写运行时间自变量 0.08，均约 143.9 分钟。"
-      }
-    ],
-    "chapters/21_appendix-symbols-math.md": [
-      {
-        "sha256": "255607a9cc35d9f6469c1c9d41809b4526cab6bd90fa92805e0ff791bd0db281",
-        "reading": "仅句末标点差异，175/256=68.359375%。"
-      },
-      {
-        "sha256": "92975402b24eea9bfdf2f5f27df0dfd68478f95da23814e30690421c4da27fff",
-        "reading": "英文公式多写单位 samples，右前瞻 1+2+4=7。"
-      }
-    ],
-    "chapters/23_appendix-advanced-math.md": [
-      {
-        "sha256": "6f3ca8b16655cc09ef1a600ca11947953c351169dcf285359971c36174149070",
-        "reading": "余量不等式结尾标点不同，方向相同。"
+        "sha256": "6d224ad3d0ef0c192e6eb33148ba8449b77490065180a248db1e9e507a59f550",
+        "reading": "仅下括号记号下标连字符写法不同（txt\\_wait/LM\\_gen 与 txt-wait/LM-gen），TTFA 四段时延公式与标签 (5-7) 完全一致。"
       }
     ]
   }

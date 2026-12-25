@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/04_serving_edge_and_voice_agents.md) ｜ **English**
 
-> **Handbook Scope**: Companion to Chapters 11–13, organized in four progressive steps—**20-line Hello-World & flag red lines → core upstream source anatomies (`MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`) → cloud serving & heterogeneous quantization recipes → postponed edge-runtime catalog & Voice Agent blueprints**—guiding you from a local streaming endpoint to a sub-400 ms WebRTC + MCP voice agent.
+> **Handbook Scope (Information cutoff: 2026-12-25)**: Companion to [Chapter 9](../../../../chapters_en/09_full-duplex-dialogue.md) (full-duplex dialogue), [Chapter 10](../../../../chapters_en/10_voice-agent-engineering.md) (Voice Agent engineering), and [Chapter 14](../../../../chapters_en/14_streaming-serving-edge.md) (streaming serving and edge deployment), organized in four progressive steps—**20-line Hello-World & flag red lines → core upstream source anatomies (`MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`) → cloud serving & heterogeneous quantization recipes → postponed edge-runtime catalog & Voice Agent blueprints**—guiding you from a local streaming endpoint to a sub-400 ms WebRTC + MCP voice agent.
 >
 > **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repositories and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end sub-400 ms WebRTC + MCP production build, see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
 
@@ -477,9 +477,9 @@ if __name__ == "__main__":
 
 ---
 
-## 6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-15)
+## 6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-25)
 
-The table retains the December 8 selection baseline. **December 9 update.** [LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) fixed excess Metal buffer bindings during GPU subgraph partitioning in open-source Bazel builds. If Gemma 4 E2B fails shader compilation on Apple Silicon, check whether the runtime came from source or a binary distribution. The 0.20.1 Swift XCFramework and C API archives already contained the fix.
+The table reflects the `2026-12-25` information cutoff while keeping per-runtime historical verification dates and release notes intact. **December 9 update.** [LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) fixed excess Metal buffer bindings during GPU subgraph partitioning in open-source Bazel builds. If Gemma 4 E2B fails shader compilation on Apple Silicon, check whether the runtime came from source or a binary distribution. The 0.20.1 Swift XCFramework and C API archives already contained the fix.
 
 | Edge Runtime & Repo | Backend & Quantization Traits | Verified Models & Measured Performance | Engineering & Silicon / License Traps |
 | :--- | :--- | :--- | :--- |
@@ -781,4 +781,4 @@ async def test_barge_in_backchannel_and_generation_fence():
 - Array enhancement and generative SE hallucination boundaries: see Chapter 18 ([`18_spatial-array-enhancement-bridge.md`](../../../../chapters_en/18_spatial-array-enhancement-bridge.md)) and [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).
 - Embodied audio-visual avatar sync drift and edge paradigms: see Chapter 19 ([`19_embodied-av-avatars-gui-agents.md`](../../../../chapters_en/19_embodied-av-avatars-gui-agents.md)) and [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png).
 - End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
-- Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E11`, `E12`, `E13`).
+- Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E09`, `E10`, and `E14`, matching compatibility packages `ch11`, `ch12`, and `ch13`).

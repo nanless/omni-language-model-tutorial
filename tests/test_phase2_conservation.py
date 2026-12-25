@@ -137,10 +137,20 @@ class TestPhase2Conservation(unittest.TestCase):
         self.assertEqual(vpc._validate_approved_deltas(self.batch2_deltas, self.baseline_2996be9, self.batch2_snapshot), [])
         self.assertEqual(vpc._validate_approved_deltas(self.batch3_deltas, self.baseline_2996be9, self.batch3_snapshot), [])
         self.assertEqual(vpc._validate_approved_deltas(self.batch5_deltas, self.baseline_2996be9, self.batch5_snapshot), [])
+        self.assertEqual(
+            self.batch5_snapshot["fingerprint_sha256"],
+            vpc.compute_payload_fingerprint(self.batch5_snapshot),
+            "Fingerprint mismatch on batch5",
+        )
         self.assertEqual(self.batch3_snapshot["summary_counts"]["chapters_zh"], 26)
-        self.assertEqual(self.batch5_snapshot["summary_counts"]["chapters_zh"], 26)
-        self.assertEqual(self.batch5_snapshot["summary_counts"]["chapters_en"], 26)
-        self.assertEqual(self.batch5_snapshot["summary_counts"]["evidence_locks_total"], 1134)
+        b5_sc = self.batch5_snapshot["summary_counts"]
+        self.assertEqual(b5_sc["chapters_zh"], 26)
+        self.assertEqual(b5_sc["chapters_en"], 26)
+        self.assertEqual(b5_sc["equation_tags_total_zh"], 487)
+        self.assertEqual(b5_sc["equation_tags_total_en"], 487)
+        self.assertEqual(b5_sc["lockfile_repositories"], 268)
+        self.assertEqual(b5_sc["browser_labs"], 14)
+        self.assertEqual(b5_sc["evidence_locks_total"], 1070)
         self.assertEqual(
             vpc.verify_conservation(
                 ROOT, self.batch5_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=self.clean_state
@@ -170,6 +180,8 @@ class TestPhase2Conservation(unittest.TestCase):
         )
         self.assertTrue(any("Exercise" in e for e in errs_no_deltas), errs_no_deltas)
         self.assertTrue(any("aria-prefix" in e for e in errs_no_deltas), errs_no_deltas)
+        self.assertTrue(any("Browser lab" in e for e in errs_no_deltas), errs_no_deltas)
+        self.assertTrue(any("equation_tags_total" in e for e in errs_no_deltas), errs_no_deltas)
 
         # 4. Baseline mode vs 2996be9 MUST fail closed because 04/05/06 moved
         errs_vs_old_base = vpc.verify_conservation(
@@ -190,14 +202,14 @@ class TestPhase2Conservation(unittest.TestCase):
         self.assertTrue(any("fingerprint_sha256 tamper/mismatch" in e for e in errs), errs)
 
     def test_adversarial_drop_numeric_or_symbolic_or_duplicate_equation_tag_fails(self) -> None:
-        # 1. Drop 1 numeric tag (\tag{6-27a}) in ZH new Ch 06 Multi-Stream
+        # 1. Drop 1 numeric tag (\tag{6-27}) in ZH new Ch 06 Multi-Stream
         with tempfile.TemporaryDirectory() as td:
             rel = "chapters/06_multistream-omni-architectures.md"
             repo = _make_overlay_repo(Path(td), [rel])
             p = repo / rel
             txt = p.read_text(encoding="utf-8")
-            self.assertIn(r"\tag{6-27a}", txt)
-            p.write_text(txt.replace(r"\tag{6-27a}", "", 1), encoding="utf-8")
+            self.assertIn(r"\tag{6-27}", txt)
+            p.write_text(txt.replace(r"\tag{6-27}", "", 1), encoding="utf-8")
             self._verify_both_modes_fail(repo, "equation_tags")
 
         # 2. Drop 1 symbolic tag (`\tag{c-k}`) in Appendix A
@@ -299,22 +311,30 @@ class TestPhase2Conservation(unittest.TestCase):
             )
             self.assertTrue(any("e04-03" in e for e in mig_errs), mig_errs)
 
-        # 4. Swap final-answer <details> drawers between E04-01 and E04-02
+        # 4. Swap final-answer <details> drawers between E04-01 and E04-02 (independent of document ordering)
         with tempfile.TemporaryDirectory() as td:
             repo = _make_overlay_repo(Path(td), [rel])
             p = repo / rel
             txt = p.read_text(encoding="utf-8")
-            m1 = re.search(r'<a id="e04-01"></a>.*?(?=<a id="e04-02"></a>)', txt, flags=re.S)
-            m2 = re.search(r'<a id="e04-02"></a>.*?(?=<a id="e04-03"></a>)', txt, flags=re.S)
+            m1 = re.search(r'<a id="e04-01"></a>.*?(?=<a id="e\d{2}-\d{2}"></a>|\Z)', txt, flags=re.S)
+            m2 = re.search(r'<a id="e04-02"></a>.*?(?=<a id="e\d{2}-\d{2}"></a>|\Z)', txt, flags=re.S)
             assert m1 and m2
-            d1 = list(re.finditer(r"<details\b[^>]*>.*?</details>", m1.group(0), flags=re.S))
-            d2 = list(re.finditer(r"<details\b[^>]*>.*?</details>", m2.group(0), flags=re.S))
+            first_m, second_m = sorted((m1, m2), key=lambda m: m.start())
+            d1 = list(re.finditer(r"<details\b[^>]*>.*?</details>", first_m.group(0), flags=re.S))
+            d2 = list(re.finditer(r"<details\b[^>]*>.*?</details>", second_m.group(0), flags=re.S))
+            self.assertTrue(d1 and d2)
             ans1 = d1[-1].group(0)
             ans2 = d2[-1].group(0)
             self.assertNotEqual(ans1, ans2)
-            c1_swapped = m1.group(0)[: d1[-1].start()] + ans2 + m1.group(0)[d1[-1].end() :]
-            c2_swapped = m2.group(0)[: d2[-1].start()] + ans1 + m2.group(0)[d2[-1].end() :]
-            swapped_txt = txt[: m1.start()] + c1_swapped + c2_swapped + txt[m2.end() :]
+            c1_swapped = first_m.group(0)[: d1[-1].start()] + ans2 + first_m.group(0)[d1[-1].end() :]
+            c2_swapped = second_m.group(0)[: d2[-1].start()] + ans1 + second_m.group(0)[d2[-1].end() :]
+            swapped_txt = (
+                txt[: first_m.start()]
+                + c1_swapped
+                + txt[first_m.end() : second_m.start()]
+                + c2_swapped
+                + txt[second_m.end() :]
+            )
             p.write_text(swapped_txt, encoding="utf-8")
             self._verify_both_modes_fail(repo, "exercise")
 
@@ -469,7 +489,7 @@ class TestPhase2Conservation(unittest.TestCase):
             )
 
     def test_redteam_migration_pocs_fail_closed(self) -> None:
-        """Verify Red-Team migration-mode PoCs fail closed even when Batch 5 approved_deltas are supplied."""
+        """Verify Red-Team migration-mode PoCs fail closed under both resigned_baseline_anchor (Batch 5) and legacy deltas."""
         # 0. Missing mapping_json in migration mode must fail closed
         errs_nomap = vpc.verify_conservation(
             ROOT,
@@ -493,11 +513,11 @@ class TestPhase2Conservation(unittest.TestCase):
             approved_deltas=self.batch5_deltas,
             extracted_state=st_untagged,
         )
-        self.assertTrue(any("Untagged display equation multiset mismatch" in e for e in errs), errs)
+        self.assertTrue(any("Untagged display equation multiset" in e for e in errs), errs)
 
         # 2. Bogus unrelated approved_deltas ID must fail closed
         bad_deltas = copy.deepcopy(self.batch5_deltas)
-        bad_deltas["equations"] = list(bad_deltas["equations"]) + ["DUMMY_UNRELATED_TAG"]
+        bad_deltas["equations"] = list(bad_deltas.get("equations", [])) + ["DUMMY_UNRELATED_TAG"]
         errs = vpc.verify_conservation(
             ROOT,
             self.baseline_2996be9,
@@ -519,7 +539,7 @@ class TestPhase2Conservation(unittest.TestCase):
             approved_deltas=self.batch5_deltas,
             extracted_state=st_stub,
         )
-        self.assertTrue(any("Student stubs.py mutated" in e for e in errs), errs)
+        self.assertTrue(any("Student stubs.py" in e for e in errs), errs)
 
         # 4. Moving an UNAPPROVED exercise OR an APPROVED exercise to an unauthorized chapter must fail
         for target_eid in ("e01-01", "e04-03"):
@@ -539,7 +559,28 @@ class TestPhase2Conservation(unittest.TestCase):
                 approved_deltas=self.batch5_deltas,
                 extracted_state=st_ex,
             )
-            self.assertTrue(any("unauthorized chapter" in e for e in errs), (target_eid, errs))
+            self.assertTrue(
+                any(("Exercise" in e) or ("unauthorized chapter" in e) for e in errs),
+                (target_eid, errs),
+            )
+            # Also verify legacy fine-grained migration path flags unauthorized chapter explicitly
+            st_ex_b3 = copy.deepcopy(self.batch3_snapshot)
+            for lang in ("zh", "en"):
+                for ex_item in st_ex_b3[lang]["exercises"]:
+                    if ex_item["id"] == target_eid:
+                        ex_item["file"] = "20_clinical-neuro-and-scientific-acoustics.md"
+                        if target_eid == "e01-01":
+                            ex_item["id"] = "e19-99"
+                            ex_item["heading_code"] = "E19-99"
+            errs_b3 = vpc.verify_conservation(
+                ROOT,
+                self.baseline_2996be9,
+                mode="migration",
+                mapping_json=self.mapping,
+                approved_deltas=self.batch3_deltas,
+                extracted_state=st_ex_b3,
+            )
+            self.assertTrue(any("unauthorized chapter" in e for e in errs_b3), (target_eid, errs_b3))
 
         # 5. Moving a paper_readings citation or claim_readings record to an unauthorized chapter must fail
         st_ev = copy.deepcopy(self.clean_state)
@@ -555,8 +596,23 @@ class TestPhase2Conservation(unittest.TestCase):
             approved_deltas=self.batch5_deltas,
             extracted_state=st_ev,
         )
-        self.assertTrue(any("unauthorized file" in e for e in errs), errs)
-        self.assertTrue(any("unauthorized document" in e for e in errs), errs)
+        self.assertTrue(any("Evidence lock ledgers" in e for e in errs), errs)
+
+        st_ev_b3 = copy.deepcopy(self.batch3_snapshot)
+        st_ev_b3["evidence_locks"]["paper_readings"][0]["zh"] = "chapters/20_clinical-neuro-and-scientific-acoustics.md:10"
+        for cl_item in st_ev_b3["evidence_locks"]["claim_readings"]:
+            if cl_item["id"] == "whisper-training":
+                cl_item["document"] = "ch19"
+        errs_ev_b3 = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=self.batch3_deltas,
+            extracted_state=st_ev_b3,
+        )
+        self.assertTrue(any("unauthorized file" in e for e in errs_ev_b3), errs_ev_b3)
+        self.assertTrue(any("unauthorized document" in e for e in errs_ev_b3), errs_ev_b3)
 
         # 6. Corrupting claim_readings text_sha256 (even on moved whisper-training or aria-prefix) must fail
         st_claim = copy.deepcopy(self.clean_state)
@@ -570,12 +626,133 @@ class TestPhase2Conservation(unittest.TestCase):
             approved_deltas=self.batch5_deltas,
             extracted_state=st_claim,
         )
-        self.assertTrue(any("text_sha256 mutated" in e for e in errs), errs)
+        self.assertTrue(any("Evidence lock ledgers" in e for e in errs), errs)
         self.assertTrue(any("unknown manifest document ID" in e for e in errs), errs)
 
+    def test_redteam_resigned_baseline_anchor_tamper_fails_closed(self) -> None:
+        """Adversarial tamper matrix for 2026-12-25 resigned_baseline_anchor cryptographic binding."""
+        # 1. Tamper snapshot_file_sha256 -> must fail closed
+        d_bad_fsha = copy.deepcopy(self.batch5_deltas)
+        d_bad_fsha["resigned_baseline_anchor"]["snapshot_file_sha256"] = "0" * 64
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_bad_fsha,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("snapshot_file_sha256 tamper/mismatch" in e for e in errs), errs)
+
+        # 2. Tamper snapshot_fingerprint_sha256 -> must fail closed
+        d_bad_fp = copy.deepcopy(self.batch5_deltas)
+        d_bad_fp["resigned_baseline_anchor"]["snapshot_fingerprint_sha256"] = "1" * 64
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_bad_fp,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("snapshot_fingerprint_sha256 tamper/mismatch" in e for e in errs), errs)
+
+        # 3. Tamper source_baseline_fingerprint_sha256 -> must fail closed against 2996be9 anchor
+        d_bad_src = copy.deepcopy(self.batch5_deltas)
+        d_bad_src["resigned_baseline_anchor"]["source_baseline_fingerprint_sha256"] = "2" * 64
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_bad_src,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("source_baseline_fingerprint_sha256 does not match" in e for e in errs), errs)
+
+        # 4. Directory traversal or missing file in snapshot_path -> must fail closed
+        for bad_path in ("../outside.json", "reports/nonexistent_snapshot.json"):
+            d_bad_path = copy.deepcopy(self.batch5_deltas)
+            d_bad_path["resigned_baseline_anchor"]["snapshot_path"] = bad_path
+            errs = vpc.verify_conservation(
+                ROOT,
+                self.baseline_2996be9,
+                mode="migration",
+                mapping_json=self.mapping,
+                approved_deltas=d_bad_path,
+                extracted_state=self.clean_state,
+            )
+            self.assertTrue(errs, f"Expected failure for snapshot_path={bad_path!r}")
+
+        # 5. Tamper approved_structural_deltas (browser_labs_added / lockfile_repositories_added / summary_counts) -> fail closed
+        d_bad_labs = copy.deepcopy(self.batch5_deltas)
+        d_bad_labs["resigned_baseline_anchor"]["approved_structural_deltas"]["browser_labs_added"].pop()
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_bad_labs,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("browser_labs mismatch" in e for e in errs), errs)
+
+        d_bad_repos = copy.deepcopy(self.batch5_deltas)
+        d_bad_repos["resigned_baseline_anchor"]["approved_structural_deltas"]["lockfile_repositories_added"].pop()
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_bad_repos,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("lockfile_repositories mismatch" in e for e in errs), errs)
+
+        d_bad_sc = copy.deepcopy(self.batch5_deltas)
+        d_bad_sc["resigned_baseline_anchor"]["approved_structural_deltas"]["summary_counts"]["evidence_locks_total"] = 1069
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_bad_sc,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("summary_counts['evidence_locks_total'] mismatch" in e for e in errs), errs)
+
+        # 6. Deleting or adding unknown keys inside resigned_baseline_anchor -> fail closed
+        d_missing_k = copy.deepcopy(self.batch5_deltas)
+        del d_missing_k["resigned_baseline_anchor"]["edition"]
+        errs = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=d_missing_k,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(any("resigned_baseline_anchor keys mismatch" in e for e in errs), errs)
+
+        # 7. Mutating on-disk reports/phase2_conservation_batch5.json by 1 byte -> fail closed
+        snap_rel = "reports/phase2_conservation_batch5.json"
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_overlay_repo(Path(td), [snap_rel])
+            sp = repo / snap_rel
+            sp.write_bytes(sp.read_bytes() + b"\n")
+            errs = vpc.verify_conservation(
+                repo,
+                self.baseline_2996be9,
+                mode="migration",
+                mapping_json=self.mapping,
+                approved_deltas=self.batch5_deltas,
+                extracted_state=self.clean_state,
+            )
+            self.assertTrue(any("snapshot_file_sha256 tamper/mismatch" in e for e in errs), errs)
+
     def test_redteam_migration_equation_swap_and_scoped_delta_rejections(self) -> None:
-        """RT-B1..B6: Tagged equation swap, scoped equation/untagged bypasses, and Batch 5 lock tampering must fail."""
-        # RT-B1: Swapping two tagged display equations' invariant_math_sha256 must fail migration mode
+        """RT-B1..B6: Tagged equation swap, scoped equation/untagged bypasses, and lock tampering must fail."""
+        # RT-B1: Swapping two tagged display equations' invariant_math_sha256 must fail under both Batch 5 anchor & legacy migration
         st_swap = copy.deepcopy(self.clean_state)
         eq0 = st_swap["zh"]["tagged_display_equations"][0]
         eq1 = st_swap["zh"]["tagged_display_equations"][1]
@@ -591,19 +768,21 @@ class TestPhase2Conservation(unittest.TestCase):
             approved_deltas=self.batch5_deltas,
             extracted_state=st_swap,
         )
-        self.assertTrue(any("tagged equation LaTeX mismatch" in e for e in errs), errs)
+        self.assertTrue(any("tagged equation latex" in e.lower() for e in errs), errs)
 
         # RT-B2: Approving tag eq[0] (with valid lock) while mutating eq[10] must fail migration mode
-        st_eq_scope = copy.deepcopy(self.clean_state)
-        deltas_eq = copy.deepcopy(self.batch5_deltas)
+        st_eq_scope = copy.deepcopy(self.batch3_snapshot)
+        deltas_eq = copy.deepcopy(self.batch3_deltas)
         eq0_zh = st_eq_scope["zh"]["tagged_display_equations"][0]
         eq0_en = next(e for e in st_eq_scope["en"]["tagged_display_equations"] if e["tag"] == eq0_zh["tag"])
-        deltas_eq["equations"] = sorted(set(deltas_eq["equations"]) | {eq0_zh["tag"]})
-        deltas_eq["equation_locks"][eq0_zh["tag"]] = {
-            "file": eq0_zh["file"],
-            "zh_invariant_math_sha256": eq0_zh["invariant_math_sha256"],
-            "en_invariant_math_sha256": eq0_en["invariant_math_sha256"],
-            "reason": "RT-B2 scoped approval test",
+        deltas_eq["equations"] = [eq0_zh["tag"]]
+        deltas_eq["equation_locks"] = {
+            eq0_zh["tag"]: {
+                "file": eq0_zh["file"],
+                "zh_invariant_math_sha256": eq0_zh["invariant_math_sha256"],
+                "en_invariant_math_sha256": eq0_en["invariant_math_sha256"],
+                "reason": "RT-B2 scoped approval test",
+            }
         }
         st_eq_scope["zh"]["tagged_display_equations"][10]["invariant_math_sha256"] = "b" * 64
         errs = vpc.verify_conservation(
@@ -616,27 +795,36 @@ class TestPhase2Conservation(unittest.TestCase):
         )
         self.assertTrue(any("tagged equation LaTeX" in e for e in errs), errs)
 
-        # RT-B2b: Mutating an ALREADY APPROVED equation in equation_locks (e.g. 17-13) by 1 symbol must ALSO fail closed
-        st_locked_eq = copy.deepcopy(self.clean_state)
-        for eq_item in st_locked_eq["zh"]["tagged_display_equations"]:
-            if eq_item["tag"] == "17-13":
-                eq_item["invariant_math_sha256"] = "a" * 64
+        # RT-B2b: Mutating an ALREADY APPROVED equation in equation_locks OR a live Batch 5 equation by 1 symbol MUST fail closed
+        st_locked_eq_b3 = copy.deepcopy(self.batch3_snapshot)
+        st_locked_eq_b3["zh"]["tagged_display_equations"][0]["invariant_math_sha256"] = "a" * 64
         errs_lk = vpc.verify_conservation(
             ROOT,
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=self.batch5_deltas,
-            extracted_state=st_locked_eq,
+            approved_deltas=deltas_eq,
+            extracted_state=st_locked_eq_b3,
         )
         self.assertTrue(any("pinned equation_locks" in e for e in errs_lk), errs_lk)
 
+        st_locked_eq_b5 = copy.deepcopy(self.clean_state)
+        st_locked_eq_b5["zh"]["tagged_display_equations"][0]["invariant_math_sha256"] = "a" * 64
+        errs_lk5 = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=self.batch5_deltas,
+            extracted_state=st_locked_eq_b5,
+        )
+        self.assertTrue(any("Tagged equation LaTeX" in e for e in errs_lk5), errs_lk5)
+
         # RT-B3: Approving untagged[0] while mutating untagged[5] must fail migration mode
-        st_un_scope = copy.deepcopy(self.clean_state)
-        deltas_un = copy.deepcopy(self.batch5_deltas)
-        deltas_un["untagged_equations"] = list(deltas_un["untagged_equations"]) + [
-            self.baseline_2996be9["zh"]["untagged_display_hashes"][0]
-        ]
+        st_un_scope = copy.deepcopy(self.batch3_snapshot)
+        deltas_un = copy.deepcopy(self.batch3_deltas)
+        deltas_un["untagged_equations"] = [self.baseline_2996be9["zh"]["untagged_display_hashes"][0]]
+        deltas_un["added_untagged_equations"] = []
         target_h = self.baseline_2996be9["zh"]["untagged_display_hashes"][5]
         idx_h = st_un_scope["zh"]["untagged_display_hashes"].index(target_h)
         st_un_scope["zh"]["untagged_display_hashes"][idx_h] = "c" * 64
@@ -650,25 +838,22 @@ class TestPhase2Conservation(unittest.TestCase):
         )
         self.assertTrue(any("unapproved hash mutation" in e for e in errs), errs)
 
-        # RT-B6: Tampering with added_paper_locks reading_sha256 must fail closed against live paper_readings.tsv
+        # RT-B6: Tampering with paper_readings reading_sha256 must fail closed under Batch 5 anchor AND legacy added_paper_locks
         st_added_pr = copy.deepcopy(self.clean_state)
-        deltas_bad_ap = copy.deepcopy(self.batch5_deltas)
-        fake_ap_sha = "e" * 64
-        st_added_pr["evidence_locks"]["paper_readings"][-1]["reading_sha256"] = fake_ap_sha
-        deltas_bad_ap["added_paper_locks"][-1]["reading_sha256"] = fake_ap_sha
+        st_added_pr["evidence_locks"]["paper_readings"][-1]["reading_sha256"] = "e" * 64
         errs_ap = vpc.verify_conservation(
             ROOT,
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
-            approved_deltas=deltas_bad_ap,
+            approved_deltas=self.batch5_deltas,
             extracted_state=st_added_pr,
         )
-        self.assertTrue(any("cryptographic reading_sha256 mismatch" in e for e in errs_ap), errs_ap)
+        self.assertTrue(any("Evidence lock ledgers" in e for e in errs_ap), errs_ap)
 
     def test_redteam_paper_and_claim_lock_origin_and_seal_rejections(self) -> None:
         """RT-B4..B5: Forged paper_readings extracted_state seals, duplicate indices, and forged old_zh/old_document fail."""
-        # RT-B4: Mutating unapproved paper_readings[0] line to :1 and reading_sha256 to d*64 with extracted_state passed
+        # RT-B4: Mutating paper_readings[0] line to :1 and reading_sha256 to d*64 fails closed under Batch 5 anchor & legacy migration
         st_pr = copy.deepcopy(self.clean_state)
         st_pr["evidence_locks"]["paper_readings"][0]["zh"] = "chapters/04_asr-translation-speaker.md:1"
         st_pr["evidence_locks"]["paper_readings"][0]["reading_sha256"] = "d" * 64
@@ -680,28 +865,41 @@ class TestPhase2Conservation(unittest.TestCase):
             approved_deltas=self.batch5_deltas,
             extracted_state=st_pr,
         )
+        self.assertTrue(any("Evidence lock ledgers" in e for e in errs), errs)
+
+        st_pr_b3 = copy.deepcopy(self.batch3_snapshot)
+        st_pr_b3["evidence_locks"]["paper_readings"][0]["zh"] = "chapters/04_asr-translation-speaker.md:1"
+        st_pr_b3["evidence_locks"]["paper_readings"][0]["reading_sha256"] = "d" * 64
+        errs_b3 = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=self.batch3_deltas,
+            extracted_state=st_pr_b3,
+        )
         self.assertTrue(
-            any(("missing citation" in e) or ("cryptographic reading_sha256 mismatch" in e) for e in errs),
-            errs,
+            any(("missing citation" in e) or ("cryptographic reading_sha256 mismatch" in e) or ("paper_readings.tsv" in e) for e in errs_b3),
+            errs_b3,
         )
 
         # RT-B5a: Forged old_zh and duplicate index in paper_locks must fail
-        deltas_bad_pl = copy.deepcopy(self.batch5_deltas)
+        deltas_bad_pl = copy.deepcopy(self.batch3_deltas)
         deltas_bad_pl["paper_locks"][0]["old_zh"] = "chapters/FAKE_FILE.md:999"
-        deltas_bad_pl["paper_locks"].append(copy.deepcopy(self.batch5_deltas["paper_locks"][1]))
+        deltas_bad_pl["paper_locks"].append(copy.deepcopy(self.batch3_deltas["paper_locks"][1]))
         errs = vpc.verify_conservation(
             ROOT,
             self.baseline_2996be9,
             mode="migration",
             mapping_json=self.mapping,
             approved_deltas=deltas_bad_pl,
-            extracted_state=self.clean_state,
+            extracted_state=self.batch3_snapshot,
         )
         self.assertTrue(any("old_zh/old_en" in e for e in errs), errs)
         self.assertTrue(any("Duplicate index" in e for e in errs), errs)
 
         # RT-B5b: Forged old_document or inconsistent claims vs claim_locks must fail
-        deltas_bad_cl = copy.deepcopy(self.batch5_deltas)
+        deltas_bad_cl = copy.deepcopy(self.batch3_deltas)
         deltas_bad_cl["claim_locks"]["aria-prefix"]["old_document"] = "ch99"
         deltas_bad_cl["claims"] = []
         errs = vpc.verify_conservation(
@@ -710,14 +908,66 @@ class TestPhase2Conservation(unittest.TestCase):
             mode="migration",
             mapping_json=self.mapping,
             approved_deltas=deltas_bad_cl,
-            extracted_state=self.clean_state,
+            extracted_state=self.batch3_snapshot,
         )
         self.assertTrue(any("old_document" in e for e in errs), errs)
         self.assertTrue(any("text_sha256_changed=true" in e for e in errs), errs)
 
     def test_redteam_mandatory_lock_pairing_and_wave5_regressions(self) -> None:
-        """RT-B7 & Wave 5 Red-Team regressions: mandatory *_locks pairing, LaTeX braces, Lab HTMLs, HB-04, fig73/85."""
-        # 1. Deleting any mandatory *_locks dict while its companion list is non-empty MUST fail closed!
+        """RT-B7 & Wave 5 Red-Team regressions: mandatory *_locks pairing, anchor deletion, LaTeX braces, Lab HTMLs, HB-04."""
+        # 1a. Deleting resigned_baseline_anchor from Batch 5 deltas MUST fail closed (no silent waiver)
+        tampered_b5 = copy.deepcopy(self.batch5_deltas)
+        del tampered_b5["resigned_baseline_anchor"]
+        errs_no_anchor = vpc.verify_conservation(
+            ROOT,
+            self.baseline_2996be9,
+            mode="migration",
+            mapping_json=self.mapping,
+            approved_deltas=tampered_b5,
+            extracted_state=self.clean_state,
+        )
+        self.assertTrue(errs_no_anchor, "Deleting resigned_baseline_anchor must fail closed")
+
+        # 1b. Deleting any mandatory *_locks dict while its companion list is non-empty MUST fail closed!
+        full_lock_probe = copy.deepcopy(self.batch3_deltas)
+        full_lock_probe["equations"] = [self.batch3_snapshot["zh"]["tagged_display_equations"][0]["tag"]]
+        full_lock_probe["equation_locks"] = {
+            full_lock_probe["equations"][0]: {
+                "file": self.batch3_snapshot["zh"]["tagged_display_equations"][0]["file"],
+                "zh_invariant_math_sha256": self.batch3_snapshot["zh"]["tagged_display_equations"][0]["invariant_math_sha256"],
+                "en_invariant_math_sha256": self.batch3_snapshot["en"]["tagged_display_equations"][0]["invariant_math_sha256"],
+                "reason": "probe",
+            }
+        }
+        full_lock_probe["untagged_equations"] = [self.baseline_2996be9["zh"]["untagged_display_hashes"][0]]
+        full_lock_probe["added_untagged_equations"] = []
+        sample_fig = self.baseline_2996be9["figures"][0]
+        sample_qrep = self.baseline_2996be9["quant_reports"][0]
+        full_lock_probe["figures"] = [sample_fig["filename"], sample_qrep["path"]]
+        full_lock_probe["figure_locks"] = {
+            sample_fig["filename"]: {"zh_sha256": sample_fig["zh_sha256"], "en_sha256": sample_fig["en_sha256"]}
+        }
+        full_lock_probe["quant_report_locks"] = {sample_qrep["path"]: sample_qrep["canonical_sha256"]}
+        sample_stub = self.baseline_2996be9["student_stubs"]["files"][0]
+        full_lock_probe["student_stubs"] = [sample_stub["path"]]
+        full_lock_probe["student_stub_locks"] = {sample_stub["path"]: sample_stub["sha256"]}
+        sample_wav = self.baseline_2996be9["audio"]["files"][0]
+        full_lock_probe["audio"] = [sample_wav["path"]]
+        full_lock_probe["audio_locks"] = {sample_wav["path"]: sample_wav["sha256"]}
+        sample_pr = self.batch3_snapshot["evidence_locks"]["paper_readings"][0]
+        full_lock_probe["added_paper_readings"] = [sample_pr["reference"]]
+        full_lock_probe["added_paper_locks"] = [
+            {
+                "index": 0,
+                "reference": sample_pr["reference"],
+                "zh": sample_pr["zh"],
+                "en": sample_pr["en"],
+                "reading_sha256": sample_pr["reading_sha256"],
+                "reason": "probe",
+            }
+        ]
+        self.assertEqual(vpc._validate_approved_deltas(full_lock_probe, self.baseline_2996be9, self.batch3_snapshot), [])
+
         for lock_key, expected_err in (
             ("equation_locks", "equation_locks"),
             ("added_untagged_equations", "added_untagged_equations"),
@@ -731,16 +981,9 @@ class TestPhase2Conservation(unittest.TestCase):
             ("added_paper_locks", "added_paper_locks"),
             ("catalog_locks", "catalog_locks"),
         ):
-            tampered_d = copy.deepcopy(self.batch5_deltas)
+            tampered_d = copy.deepcopy(full_lock_probe)
             del tampered_d[lock_key]
-            errs = vpc.verify_conservation(
-                ROOT,
-                self.baseline_2996be9,
-                mode="migration",
-                mapping_json=self.mapping,
-                approved_deltas=tampered_d,
-                extracted_state=self.clean_state,
-            )
+            errs = vpc._validate_approved_deltas(tampered_d, self.baseline_2996be9, self.batch3_snapshot)
             self.assertTrue(
                 any(expected_err in e for e in errs),
                 f"Deleting {lock_key!r} must fail closed with {expected_err!r}, got {errs}",
@@ -748,7 +991,7 @@ class TestPhase2Conservation(unittest.TestCase):
 
         # 2. Injecting an unlocked figure ID (e.g. 'fig00') into approved_deltas['figures'] must fail closed
         tampered_fig_id = copy.deepcopy(self.batch5_deltas)
-        tampered_fig_id["figures"] = list(tampered_fig_id["figures"]) + ["fig00"]
+        tampered_fig_id["figures"] = list(tampered_fig_id.get("figures", [])) + ["fig00"]
         errs_fid = vpc.verify_conservation(
             ROOT,
             self.baseline_2996be9,
@@ -793,12 +1036,13 @@ class TestPhase2Conservation(unittest.TestCase):
             self.assertIn("LocalSmartTurnAnalyzerV3", hb_txt)
             self.assertIn("local-smart-turn", hb_txt, f"Missing local-smart-turn extra in {hb_rel}")
 
-        for ch19_rel in (
-            "chapters/19_embodied-av-avatars-gui-agents.md",
-            "chapters_en/19_embodied-av-avatars-gui-agents.md",
+        for ch19_rel, exp_ref in (
+            ("chapters/19_embodied-av-avatars-gui-agents.md", "式 (19-4) ～ 式 (19-11)"),
+            ("chapters_en/19_embodied-av-avatars-gui-agents.md", "Eqs. (19-4)–(19-11)"),
         ):
             ch19_txt = (ROOT / ch19_rel).read_text(encoding="utf-8")
-            self.assertIn("Eqs. 8-12, 19-4", ch19_txt)
+            self.assertIn(r"\tag{19-4}", ch19_txt)
+            self.assertIn(exp_ref, ch19_txt)
             self.assertNotIn("Eqs. 8-12, 18-4", ch19_txt)
 
         ov_zh = (ROOT / "chapters/00_overview.md").read_text(encoding="utf-8")
@@ -826,7 +1070,7 @@ class TestPhase2Conservation(unittest.TestCase):
             mock.patch.object(run_portable_ci, "run_step", side_effect=lambda lbl, cmd: recorded.append((lbl, list(cmd)))),
             mock.patch.object(run_portable_ci, "run_lockfile_verify", return_value=None),
         ):
-            rc = run_portable_ci.main([])
+            rc = run_portable_ci.main(["--profile", "full-release"])
         self.assertEqual(rc, 0)
 
         conservation_cmds = [cmd for _lbl, cmd in recorded if "scripts/verify_phase2_conservation.py" in cmd]
@@ -837,9 +1081,17 @@ class TestPhase2Conservation(unittest.TestCase):
         self.assertIn("reports/phase2_batch5_approved_deltas.json", mig_cmd)
         self.assertIn("baseline", base_cmd)
         self.assertIn("reports/phase2_conservation_batch5.json", base_cmd)
+        computed_fp = vpc.compute_payload_fingerprint(self.batch5_snapshot)
+        anchor = self.batch5_deltas["resigned_baseline_anchor"]
+        self.assertEqual(self.batch5_snapshot["fingerprint_sha256"], computed_fp)
+        self.assertEqual(anchor["snapshot_fingerprint_sha256"], computed_fp)
         self.assertEqual(
-            self.batch5_snapshot["fingerprint_sha256"],
-            "82c18236cbb3643a95d53d086e4558b4c67a69feefe0cb5939008a77f57afb9b",
+            anchor["snapshot_file_sha256"],
+            hashlib.sha256(BATCH5_SNAPSHOT_PATH.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            anchor["source_baseline_fingerprint_sha256"],
+            self.baseline_2996be9["fingerprint_sha256"],
         )
 
 

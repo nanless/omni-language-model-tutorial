@@ -48,12 +48,12 @@ class ClaimEvidenceTests(unittest.TestCase):
     def test_cited_passage_changes_require_review_even_when_terms_still_match(self):
         for key, language, before, after in [
             ("aria-prefix", "zh", r"\le", r"\ge"),
-            ("video-mme", "en", "Short, simplex", "Long, duplex"),
+            ("video-mme", "en", "Short w/ audio", "Long w/o audio"),
             ("codec-pair", "zh", "2602.10934", "2604.27393v1"),
             ("mmau-coverage", "en", "110127f54c0dfba3faa5ec9feee4a7e4148679c5", "1" * 40),
             ("omni-audio", "en", "Plus", "Minus"),
-            ("gap-scope", "zh", "没有测量", "测量了"),
-            ("rt-hit", "zh", "1000 × 4", "1000 × 4000"),
+            ("gap-scope", "zh", "未测", "已测"),
+            ("rt-hit", "zh", "10 轮", "100 轮"),
         ]:
             with self.subTest(claim=key):
                 row = self.rows[key]
@@ -171,14 +171,30 @@ class ClaimEvidenceTests(unittest.TestCase):
             self.assertIsNone(row["source"])
             with self.assertRaisesRegex(ValueError, "missing primary source"):
                 self.check_one({**self.rows[key], "review": "source_read"})
-        for lang, term in [("zh", "均为练习假设"), ("en", "use hypothetical values")]:
-            self.assertTrue(any("S1" in s and "S2" in s and term in s for s in self.docs["ch15", lang][1]))
+        for lang, terms in [
+            ("zh", ("练习假设", "不作产品跨测排名")),
+            ("en", ("synthetic teaching figures, not cross-product rankings",)),
+        ]:
+            lines = self.docs["ch15", lang][1]
+            idx = next(i for i, s in enumerate(lines) if "E15-12" in s and "S1" in s and "S2" in s)
+            window = "\n".join(lines[idx:idx + 4])
+            for term in terms:
+                self.assertIn(term, window)
 
     def test_two_sessions_and_later_rate_are_not_one_calibration_result(self):
         for key in ("card-calibration", "card-table"):
             row = self.check_one(self.rows[key])
-            self.assertTrue(row["ordered"])
-            self.assertEqual(row["same_line"][-5:], ["30", "50", "1.4", "125,000", "32 WPM"])
+            self.assertEqual(row["same_line"][-5:], ["30", "50", "1.4", "125,000", "31.6 WPM"])
+            for lang, expected_order in [
+                ("zh", ["30", "50", "1.4", "125,000", "31.6 WPM"]),
+                ("en", ["50", "30", "125,000", "1.4", "31.6 WPM"]),
+            ]:
+                loc = row["locations"][0 if lang == "zh" else 1]
+                line_no = int(loc.rsplit(":", 1)[1])
+                line = self.docs["ch20", lang][1][line_no - 1]
+                pos = 0
+                for token in expected_order:
+                    pos = line.index(token, pos) + len(token)
         for key in ("gap-panel", "gap-publication"):
             self.assertTrue({"484", "7,500"} <= set(self.rows[key]["same_line"]))
 

@@ -264,6 +264,21 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 '
 ```
 
+### 5.3 八枚真核章节微模拟器（全站共 14 枚交互式浏览器工具，`[A-一手源码核验]`）
+
+除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **8 枚轻量真核章节微模拟器**（全站共 **14 枚交互式浏览器工具**）。每枚微模拟器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
+
+| 编号与文件路径 | 关联章节 | 核心真核互动机制与反例验证 |
+| :--- | :---: | :--- |
+| **Sim-01**<br>[`sim01_math_sampling_stft_rope.html`](../../../../assets/readme/lab/sim01_math_sampling_stft_rope.html) | 第 0 章 | 实 FFT 奈奎斯特混叠折叠、STFT 窗长时频权衡与二维复平面 RoPE 旋转 |
+| **Sim-02**<br>[`sim02_frontend_mel_rf.html`](../../../../assets/readme/lab/sim02_frontend_mel_rf.html) | 第 2 章 | HTK 与 Slaney 梅尔滤波器组增益斜率对比及因果膨胀一维卷积感受野增长 |
+| **Sim-04**<br>[`sim04_ctc_rnnt_lattice.html`](../../../../assets/readme/lab/sim04_ctc_rnnt_lattice.html) | 第 4 章 | CTC 空白符路径坍缩与二维 RNN-T / TDT 网格动态规划转移 |
+| **Sim-09**<br>[`sim09_data_mix_replay.html`](../../../../assets/readme/lab/sim09_data_mix_replay.html) | 第 11–12 章 | 多域温度混合配比、文本回放抗遗忘常微分方程与长句 DPO 对比 SimPO 符号反转 |
+| **Sim-12**<br>[`sim12_wer_cer_mer_diff.html`](../../../../assets/readme/lab/sim12_wer_cer_mer_diff.html) | 第 15 章 | 真实 Levenshtein 编辑距离逐词对比，拆解中英混说 WER/CER/MER 归一化陷阱 |
+| **Sim-13**<br>[`sim13_watermark_privacy.html`](../../../../assets/readme/lab/sim13_watermark_privacy.html) | 第 16 章 | 三代音频水印编解码攻击 BER、McAdams 极点角扭曲与 `2026-12-25` 全球合规清单 |
+| **Sim-14**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html) | 第 17 章 | 吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核 |
+| **Sim-16**<br>[`sim16_av_lipsync_estop.html`](../../../../assets/readme/lab/sim16_av_lipsync_estop.html) | 第 19 章 | ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器 |
+
 ---
 
 ## 6. 维护者参考：`io_contracts.py` 安全契约与全仓 CI 校验（`[A-一手源码核验]`）

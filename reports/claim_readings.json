@@ -6,9 +6,9 @@
       "id": "tm-rope",
       "document": "ch06",
       "same_line": [
-        "24, 20, 20",
-        "80 ms",
-        "2509.17765"
+        "TM-RoPE",
+        "24,20,20",
+        "80 ms"
       ],
       "reference": "2509.17765v1",
       "source": "https://arxiv.org/html/2509.17765v1",
@@ -17,10 +17,10 @@
       "statement": "时间、高和宽的旋转角数依次为 24、20、20，时间单位为 80 ms。",
       "boundary": "报告里的位置编码约定不能保证各软件版本与时间戳逐点相同。",
       "text_sha256": {
-        "zh": "50833e1443f1044e782ccfdd851ff2e7cb688b1d56ee836deab6ca16dca92529",
-        "en": "87ab6ba5d9e05d8025de5499d63a63342f66a1427a476a1a3d1668343b951f2f"
+        "zh": "9b9890940b6d9772db2d3c522cff347e97a2f83c8dfde85285d22c70ef8e6c8c",
+        "en": "c99eb4392f577257de04f0879e1c2f00d75b85b864ffddfddf7420528394685d"
       },
-      "reading_sha256": "94f1d290c86f21d1d1c9f977fe3963bae505b41c1b5d119281a224b7fbe83db8"
+      "reading_sha256": "26361857aae0050bd74002b71c10427d290fe39be1ade53f954b76a3dbba5746"
     },
     {
       "id": "omni-latency",
@@ -36,18 +36,18 @@
       "statement": "Qwen3-Omni 单并发理论冷启首包为 72 + 88 + 57 + 14 + 3 = 234 ms。",
       "boundary": "并发 4 和 6 时为 728 和 1172 ms。视频列另计，未做本机压测。",
       "text_sha256": {
-        "zh": "74d8515a3c8ab1a0226bee62d164b810c0529dc05289e484268833dbe5330665",
-        "en": "c6a45fce909beee4997070487ba946bbecacf1dbe6df255f3e89445ddff77f33"
+        "zh": "9b9890940b6d9772db2d3c522cff347e97a2f83c8dfde85285d22c70ef8e6c8c",
+        "en": "c99eb4392f577257de04f0879e1c2f00d75b85b864ffddfddf7420528394685d"
       },
-      "reading_sha256": "682e2e8a827a1507e6a01e1316f798795a8311d44f4176569ae3f4c89a6b4a1d"
+      "reading_sha256": "d7a7d2617a172ba68bcdf59b9b5dbad99143a950bece94f1231005c3be98679a"
     },
     {
       "id": "aria-prefix",
       "document": "ch06",
       "same_line": [
-        "\\tag{6-31}",
         "prefix",
-        "+ 1"
+        "R_{\\mathrm{global}}",
+        "N_{\\mathrm{sp}}+1"
       ],
       "reference": "2604.15804v1",
       "source": "https://arxiv.org/html/2604.15804v1",
@@ -56,10 +56,10 @@
       "statement": "累计语音与文本 token 之比不超过该样本总比。式 6-31 检验再发一个语音 token 的情形。",
       "boundary": "需要正的文本计数与给定总比。报告中的约束本身不能决定未知终长时的估计方法。",
       "text_sha256": {
-        "zh": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a",
-        "en": "ac8a50f1939c1bbf929dad9077e53c2138cac8f49c6308e73ee1385f1408bc5a"
+        "zh": "5c76e38a5bd9c8c02fbed185ea131a13ef03ef46fd867c14591b4aee3b685af3",
+        "en": "97138f6614ab65289a516b995e7e2ecaf4e71d17f46eb6ca93f3920e26914087"
       },
-      "reading_sha256": "8c89a2a018b1e185adc5620e0ebd17cd9ce8a1ad50709525bc64df77b158d9f0"
+      "reading_sha256": "ef5b71b3ad8ed6ff07d00b9684736de29acc93b5eb2ffe35810a2b713b0aada0"
     },
     {
       "id": "listening",
@@ -75,10 +75,10 @@
       "statement": "合并四个模型，假设静音与真实音频给出逐 token 相同输出的块占 95.3%。",
       "boundary": "分母是被比较的块，不可解释成用户下一秒保持静音的概率。",
       "text_sha256": {
-        "zh": "fdc3dfd3ab21bf50f623ea51f69d0771e6ea791a876b892b76264514462e0e38",
-        "en": "4f09d6e0376a7d6218d2b95a3a3d1a16c701c3fc30e754e864528716d5055e06"
+        "zh": "b2b5fbcdcad2fa543aa26ba9e2bc367a22ec0412450399e2a85c055bba00e4e9",
+        "en": "1a3cc1cc4235651e077c5174386a58db8133f4b714be2b9ed1a04c5b27ad94b4"
       },
-      "reading_sha256": "30f4234b64c9fa7ff48275fb51518599888e82be73a5d594ac89bdcd8087f3ff"
+      "reading_sha256": "1d9a25e52a80d294311ca850a1b2d40a41ed05c5eabc371c4b5b612e23fded35"
     },
     {
       "id": "ravdess",
@@ -96,14 +96,14 @@
       "boundary": "7 位配置的区间包含零。与书中自建分类实验分开。",
       "ordered": true,
       "text_sha256": {
-        "zh": "91855545984f3ad2533aab9c36900a1d17afa58afcd6663f8b4fb180e8d3a4f0",
-        "en": "4112e0a3d62709395a6e5b567e495a207b3248bd6034964a9138c42611b2dc70"
+        "zh": "1b8aaa5780de0a72873065e09f71f7c3a50ae3d54be128d751170750a7de7351",
+        "en": "57900157baf897cc235eeb58c38f56df4f4c8bbd0a5475236f8e4b81979fd907"
       },
-      "reading_sha256": "0b47e5d8c0f6c513a9b17490248a036936ffb171b18ea49d6acbb791222079e9"
+      "reading_sha256": "0ff0d0fae4ffdf172a4da3c96c9a39ca6260a25fcc6fc2b79c69577b6cabfdd0"
     },
     {
       "id": "asr-hardware",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
         "NVIDIA Canary-Qwen-2.5B",
         "5.63",
@@ -118,10 +118,10 @@
       "boundary": "A100-SXM4-80GB，批量通常为 64，显存不足时调小。与其他硬件的吞吐分列。",
       "ordered": true,
       "text_sha256": {
-        "zh": "e52b93d99385a2d9df87ab1bd21e3c32c273b1d296ec6a22445e518a66fc0da8",
-        "en": "f5a34341fc536e01104ee28a356b1d4a2bf9bafdd46cb15dbbefcd9c197c15dc"
+        "zh": "288f173dc5cd7d732aeff2e57f7d8c68ea4af125f17b3a5605cfdb725ccbc702",
+        "en": "6a74ad0cc597100248d3eeeda75e3d9efb77de8db4144afaa474d26af51da9a0"
       },
-      "reading_sha256": "908b2fea15eadd0c449e261af1231137a84cab4deadf35fa284173fedc9a80a5"
+      "reading_sha256": "b1a9fe6ca280a85d44fce40fb345f94b2ab6a37affec3ff6d435c5ec8d984ade"
     },
     {
       "id": "asr-mandarin",
@@ -140,10 +140,10 @@
       "boundary": "保留检查点与测试划分，不能据此推断单流延迟。",
       "ordered": true,
       "text_sha256": {
-        "zh": "ecda28c72e945d1b90b0ad202d9244f512ae225f5f8673d2f41317fab46dae8f",
-        "en": "af1d2c123fd340ad29a5eec7fde5ef83e7d7a3541811918b3ee9852d36bcc9ec"
+        "zh": "623e5f96a4aec735e48842ef543e0c5e8936e2c6e0b2a68417d2eceb4075799d",
+        "en": "4fe64c186032640cc0130c3a894bbbdaa30c25f4b05937cada1d8e19d64a18f9"
       },
-      "reading_sha256": "4a5f1a38a88f5a965be14fe5de6b5d1c3aa561116d37d46b59594f4aaed532bc"
+      "reading_sha256": "378839140d3f745e400a197ab60b88e95b0049cd66ba570afe98006dece0e227"
     },
     {
       "id": "asr-dialects",
@@ -159,16 +159,17 @@
       "statement": "FireRedASR2-LLM 的普通话四集平均 CER 为 2.89%。",
       "boundary": "方言与口音十九集为 11.55%，需要分开报告。",
       "text_sha256": {
-        "zh": "ecda28c72e945d1b90b0ad202d9244f512ae225f5f8673d2f41317fab46dae8f",
-        "en": "af1d2c123fd340ad29a5eec7fde5ef83e7d7a3541811918b3ee9852d36bcc9ec"
+        "zh": "623e5f96a4aec735e48842ef543e0c5e8936e2c6e0b2a68417d2eceb4075799d",
+        "en": "4fe64c186032640cc0130c3a894bbbdaa30c25f4b05937cada1d8e19d64a18f9"
       },
-      "reading_sha256": "3f1250688e57fb9d0b9810242d0165c7370c9c4ceeb85b6513448e788f80b408"
+      "reading_sha256": "135dd0e473304270332ab149024a2c8e62d1701ef119b41949637125e0afdd10"
     },
     {
       "id": "tts-packet",
-      "document": "ch15",
+      "document": "ch05",
       "same_line": [
-        "Qwen3-TTS-12Hz-1.7B",
+        "Qwen3-TTS-12Hz",
+        "Apache-2.0",
         "101 ms",
         "97 + 4"
       ],
@@ -180,10 +181,10 @@
       "boundary": "0.6B 的 93 + 4 = 97 ms 属于另一行。",
       "ordered": true,
       "text_sha256": {
-        "zh": "144b93375833b48a78eeabdaf5e4c5d1e8546bf06862dc7a936d68ef8357f1bb",
-        "en": "82062315582adc143b0a1011ac5de9642359a0c97f40e66aa53531717fa9bb2e"
+        "zh": "2cc64d8d38d3291944c123cbdd077c9d9e922bae0d68249359f42fd6346a9e39",
+        "en": "a72815a864f5792fb8145a9b25e728fb5e49dd5bce6a0e599542f09aa934d998"
       },
-      "reading_sha256": "6c64d27f345286dd1e51da36d3464962ebf0da115d46ee75fb8243497ca5179a"
+      "reading_sha256": "ae65a16acbf4e30a0593f1f52545b9daeb78cb55f6d02366acafe9dbb2621c48"
     },
     {
       "id": "codec-self",
@@ -200,20 +201,18 @@
       "boundary": "同表 Mimi 行为 16 层，不能据此推断 8 层得分。",
       "ordered": true,
       "text_sha256": {
-        "zh": "3bdf5becc90d80350b9c10c294155f594352d5eea4ab5fb6074e0e87d4435c1c",
-        "en": "718840c2f6dc969a884215ee97f6fc2580f92631ca45419c7237754fbeafc864"
+        "zh": "17d88b043c6609f9c8bc0ed881d131131049ab8ef23eb78c16897b0a2bccdd82",
+        "en": "6944024036c0f55a172ae548db90813c9011fff53561a7c5eaeffd4ebcd370c0"
       },
-      "reading_sha256": "f2df4ab581d16da09797a23e15d6fd22251f378d72171bf73e81132f9878ea3d"
+      "reading_sha256": "19a8bba1e660f38f621eb5a28b668d44e61bf7efa427ea7aad1b07c5faec5c2b"
     },
     {
       "id": "codec-pair",
       "document": "ch15",
       "same_line": [
+        "PESQ-WB",
         "3.41",
-        "3.19",
-        "0.22",
-        "2.96",
-        "2.62"
+        "3.19"
       ],
       "reference": "2602.10934v2",
       "source": "https://arxiv.org/pdf/2602.10934v2#page=8",
@@ -223,10 +222,10 @@
       "boundary": "中文对应为 2.96 与 2.62。自报 3.21 不进入同表差值。",
       "ordered": true,
       "text_sha256": {
-        "zh": "7adadfbf3fe078746a90b7ef8b5a30be8e33e90358d04b3c5b5c9261a579d54d",
-        "en": "52a9246f79d7fcdcd06f22c2345311fc947278ce8f799c34c1c5bcbed01c28b7"
+        "zh": "3d7d9e8cc36de965dbbf4ad036efbff0b9075bd66677ea9030773542ea0fd6ab",
+        "en": "fd0fa5020c03a6c356798dc71c5b77da1de99ba49bd67e4e36f4fa9531b0a091"
       },
-      "reading_sha256": "ed4e86847a0f7aacbbd3723b73fa89ddd7d778a12191193e7cc3874630f3c034"
+      "reading_sha256": "ab17972b86ca8b7357696699eb645c9fd33cd4347cca3811a123403bcc9d9ff6"
     },
     {
       "id": "omni-audio",
@@ -245,10 +244,10 @@
       "boundary": "MMAU-Pro 是另一项测试，本表不提供该成绩。",
       "ordered": true,
       "text_sha256": {
-        "zh": "e674037fc8e001ea13e924a2aad014829637d9e85f8f55e2ad90bd48eddefd4f",
-        "en": "25b47559e9e66d09d0d8dd8078663566540c0d7950f22fc8483ae5fbe225f9dc"
+        "zh": "a637f28c1c5f77a9624dfa7ea67dd222cc2cada1a4ce26b9e51d1ac625ba29bc",
+        "en": "622eb855ef6b84a8da3a2ad854fee3fc18fd2041002f490fb44bd86701396759"
       },
-      "reading_sha256": "a61de8e030dac50fdc58e992c9a33b5b403e74d159e5d90e8473ffaf58d218f5"
+      "reading_sha256": "a4da8d9a7e3d1405ac47a54542c976024fbf14af36fbb9ba886b1a4caaba72e4"
     },
     {
       "id": "task-latency",
@@ -264,10 +263,10 @@
       "statement": "GPT-Realtime 任务完成延迟为 6.89 秒。",
       "boundary": "首词、工具调用与任务完成分列，不推断其他版本。",
       "text_sha256": {
-        "zh": "36129026bb69e91641269af7203c68ae8bd2da2bd85155731314d6aaa01ee748",
-        "en": "6db001c1190105d2d9354564c5457e0d55deba705afabeacea2415ed2a647950"
+        "zh": "28558446f4fc8a91653093e589b8277d32c56be9a191640cc0b32c5ceaf0e91a",
+        "en": "bf712e936b708d7bc0bd20b4b6f0d84afa8c23210c1fe1aceebca0b94e652356"
       },
-      "reading_sha256": "8b047757f8d6ed648095e8487d05b219b48a8f63b6559b4046248f9952066330"
+      "reading_sha256": "9d5652fd421bebb8d27394d23cb20a720bfef39a282de4dafe344cd54575e145"
     },
     {
       "id": "tool-selection",
@@ -286,16 +285,17 @@
       "boundary": "PF 由模型裁判比较参数内容与真值，分数不能单独诊断语法错误。",
       "ordered": true,
       "text_sha256": {
-        "zh": "d58ab550e489450ca995ac6c6903c566609fda6e8ab77be2103ceb93f9f00f1f",
-        "en": "f1141aa4096a8d5fe4410eb087ed27910b0fc23737392f22b12a91be6761b783"
+        "zh": "ee3591a92a6fc01ce7c96f7c363d329b3b8e32300ccd1266fe9cf87493d7396d",
+        "en": "763a1bf2d428f8fb35d7a60bbac294a37b3019c0b9b49313dd95bc843d1a35c3"
       },
-      "reading_sha256": "9c0709afb0cd06fba3026c06c879aebd7849b68243e1ae5e407527700c49fd53"
+      "reading_sha256": "ab66fcebaf0668aa6e39e1018a0e980e537871a3e0f77a7b21ba63903fe126e5"
     },
     {
       "id": "E14-08",
       "document": "ch15",
       "same_line": [
-        "(1.25+0+0.29)/3=0.5133"
+        "0.5133%",
+        "16.12%"
       ],
       "reference": "2510.07978v1",
       "source": "https://arxiv.org/html/2510.07978v1",
@@ -304,14 +304,15 @@
       "statement": "三种任务的填参分数为 1.25%、0%、0.29%，算术均值约为 0.5133%。",
       "boundary": "单工具选择率 99.75% 只覆盖一种任务。条件成功率需要同批查询的联合结果。",
       "text_sha256": {
-        "zh": "1316a645ce88ce032b85cadd0f6c34d1fab8331349e7ffb0eb3b87f561c0a858",
-        "en": "37fdb42b5271d0d2fe8ca240c2750c1315aafeada8c37da125c53d3b8775e137"
+        "zh": "38624010b6be0ae9737da6f0bf968c187a4ddaec3a5c8ced78a09b702466f997",
+        "en": "740ea0d8bc136a303edd749b4da17326828c1609930f85d96c5d8b3a24e3a9f3"
       },
-      "reading_sha256": "566e747651e4e7ccaebe9994e98777a1d914cb8e73412b5740f0a773cab296dc"
+      "reading_sha256": "737c76341ba380cc206957fc75584e1bbe42feb1ea11525abbdc2c755323a558",
+      "ordered": false
     },
     {
       "id": "video-mme",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
         "55.7",
         "80.2",
@@ -326,17 +327,17 @@
       "boundary": "仅核单工协议，保留短视频与带音频两个条件。",
       "ordered": true,
       "text_sha256": {
-        "zh": "fb91262f4ae6e420c6998dc027749b9fb1c36835561b92b3f952812232823a37",
-        "en": "35caf9b9d86af98f988bdb435c4dbe9fc623a06fb4066549f81a2f0a5841dfa2"
+        "zh": "793b1c3a34dc3899987a39674f8886c741ebd798e27741a7e9105962bdf98862",
+        "en": "922bcc18facb7693bece499fb2bd449334311857796ef27261a6950cfd9b9fd1"
       },
-      "reading_sha256": "80a926296d2401b93f4582e0f0f62971c16465bbfe0f432b45f5a10c2bdd3d54"
+      "reading_sha256": "583be2f08d58cd49b9d02a5bc3c84e2b748e3da7edb787bdb709e096f51308a4"
     },
     {
       "id": "desync",
       "document": "ch15",
       "same_line": [
         "MMAudio-L",
-        "DeSync 0.44"
+        "DeSync 0.442 s"
       ],
       "reference": "2412.15322v1",
       "source": "https://arxiv.org/html/2412.15322v1",
@@ -345,10 +346,11 @@
       "statement": "MMAudio-L-44.1kHz 的 VGGSound 同步偏差为 0.442 秒。",
       "boundary": "相邻 Time 列的 1.96 秒为生成耗时，不能对调。",
       "text_sha256": {
-        "zh": "3ce8e57372d54e044199028d1a068e1751e4ac227e42ee34b23477354cf13435",
-        "en": "2b2e64f55b5d6cdff204be93f1497279835ba15c1ea65082a8a921297f50fecf"
+        "zh": "6b93ea79dcbcfbd84bb679a807215ccb628bd38acf47c10ff79dcca3fee2308c",
+        "en": "091eab203cf55e55118cc6613db4f9082ac939b0ea8908e02d0489e8bea83211"
       },
-      "reading_sha256": "a9a37f4a4f7b88531f2f4681e18feb43f3baae9531d36e2b2a2c78b7b152aec4"
+      "reading_sha256": "bab2762212078c3c446af888e4622cb0b841a8e795ac88e80ebea215838aa85c",
+      "ordered": false
     },
     {
       "id": "song-budget",
@@ -364,10 +366,10 @@
       "statement": "WildSongBench 上八选一 SongBench 汇总分为 6.9632。",
       "boundary": "常规两候选预算为 6.7316，比较时需注明候选数。",
       "text_sha256": {
-        "zh": "f927bd65f254b55f80235d7a1bc902c0d9255bd7fa494c1eb4f4815f97e1f1c0",
-        "en": "28899b619dbd9e7982b6d7051f89f1637918a1f1d8e5d44f6832b9f195953af1"
+        "zh": "11b25166f5f75d1953b32fddbdd54dfda608950d9ac1e0530de0b8e15bc3d353",
+        "en": "86bbf746847fd96e6b8561b17e6f6a2d9405b292214fb3138e3a922edfb05d67"
       },
-      "reading_sha256": "0ca964600cff7ce22dd81b425f4f2264b87dae7116ee36a477c6e1173dccc6f6"
+      "reading_sha256": "113090f43d97759581aec2e8c5de0832214098003cd0dd8994faf084bf15564f"
     },
     {
       "id": "mmau-coverage",
@@ -406,10 +408,10 @@
       "boundary": "仅核许可文本标题，未判定权重、数据和依赖授权，也不推断特定用途是否合法。",
       "upstream": "C9-08",
       "text_sha256": {
-        "zh": "32ee482b4e34eced90f60d6183b0fd2f6f2102d8283151663ef871c590e6dd7c",
-        "en": "7f14db45b5b1cb0a283b1fb6f02855fa558dded9dd12580902e9441eaba33345"
+        "zh": "5cd9e05f7873a853a68ec8abf8b5f9200ebbf26014e71ac55a7632b6ba2f72ae",
+        "en": "7d71dff71f8eb539d74cff669c8d6e96b03cac298f65f80f5fd98fda19d22729"
       },
-      "reading_sha256": "a1b8a360f966a096353b87ac4aafb56ad794ffd972bd896c6868823c3274bbed"
+      "reading_sha256": "1d46d7d04231a8c538e16c013e1c664f62d0742120d6d2e4cc8f4fd6af6c77c4"
     },
     {
       "id": "audioseal-card",
@@ -427,10 +429,10 @@
       "statement": "AudioSeal 模型卡标出 MIT。",
       "boundary": "仅记录该页面当时的元数据，不推断其他模型、检测效果或发行义务。",
       "text_sha256": {
-        "zh": "44ae4a2e0204a61d2fadb43e68539daac290ff7869a09a907965295f433ac657",
-        "en": "910ad7bb4f21d0258de54ce425fefce5bc018506af0ed1bb9b0551db6c5c5393"
+        "zh": "3ab98c607d0fa3fbc82cdd345d35c019e68db121575186694a2810c11e506a61",
+        "en": "715300369f40900854a0151052f233e68aca7bb8fd0ddb257a4f40b79848837e"
       },
-      "reading_sha256": "5a084c9ad64cd207c49f62e204054b4a4da860d490af0323e720d4ac9bafab6b"
+      "reading_sha256": "f937ea7c3f3a54f7ad6960462719f4e4ecd55a499a912e6c42c66cad8f79e594"
     },
     {
       "id": "clinical-access",
@@ -477,10 +479,10 @@
     },
     {
       "id": "watermark-scope",
-      "document": "ch15",
+      "document": "ch16",
       "same_line": [
-        "AudioSeal",
-        "45438-2025"
+        "45438-2025",
+        "2025-09-01"
       ],
       "reference": null,
       "source": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
@@ -489,10 +491,11 @@
       "statement": "办法分别涉及适用主体、音频显式提示、文件元数据和相关强制性标准。第五条另列对数字水印的鼓励。",
       "boundary": "只核对场景 C 提醒另查标识要求的依据。没有判定该场景是否适用、AudioSeal 的检测效果、任何具体产品或发行是否合规。",
       "text_sha256": {
-        "zh": "e3d57973d8889572ec45fdd434b569d69e9d24a3b50208411fc683bf02287127",
-        "en": "881b4f6c72740c9673270464625e8df78533156b66ba9bf3dbe1c8e93b7b5f5c"
+        "zh": "849b38ced58627734eb35275bdcd2e3e9611b6d296564d0f32370a369e8541c0",
+        "en": "f53b5a01a94564fb5ca9c60021aad4162637ef9b91356738c754f459480fb65e"
       },
-      "reading_sha256": "4a020e1439e1a2515553c140a07b914c8fda906a0878c3617f95ec02deee3457"
+      "reading_sha256": "aac10911a2ee77c3327d92d10c7212aa28134250d5963a1a819e4abd16249a44",
+      "ordered": false
     },
     {
       "id": "gap-scope",
@@ -509,10 +512,10 @@
       "statement": "参与者比较文字回答。研究考察 20 项基准，筛选后混合效应回归中基准固定效应的边际 R² 为 0.30。",
       "boundary": "含模型身份随机效应时条件 R² 为 0.99。两者均不能用来推断合成音质 MOS 与通话满意度的关系。",
       "text_sha256": {
-        "zh": "091c210ec525e4c947e681dcbdbdb5529e049c28245b140e49999fbf6338cc99",
-        "en": "c5736fa21fd42fc91e1d4e4248c5af7568dd4852c475d64c6f47f51a9821018d"
+        "zh": "679e0aecaa49ea59df734dac2cf17561df8bc0587aebc4c5909dd1a80b8b7470",
+        "en": "477d29c45eb21e59af750f3b46d9b2b26049ed7a79558060ddd7e68752280c48"
       },
-      "reading_sha256": "af53ca1a00c653e543d1a0277750e5eed4a9827bc677a0168c1c0aa6c5cece44"
+      "reading_sha256": "e307293634a3e1cdbc77348d9c7e5839c3cc4080605b61ca2ccfc68eaff93379"
     },
     {
       "id": "gap-panel",
@@ -530,10 +533,10 @@
       "statement": "484 位有商用聊天模型使用经历的参与者，7,500 次交互，6 套语音输入、文字输出系统。",
       "boundary": "交互数与参与者人数分开统计。没有盲听合成语音。",
       "text_sha256": {
-        "zh": "599e56d8d8c93c07faaa0266558fcf8bead994dc87c482c8a00c2a497cba9c59",
-        "en": "69e2fad2b8d92ebd30968a4314392e4ae0b5c71e77d5ffc2eeb4ec6e859f25b6"
+        "zh": "271d2a0325ef8e70038ce7d65ddc72f6205e8f2065c87a23bec01aa94c06ea50",
+        "en": "49a5025a8b51badb1bf5de66adcc523b38ef8875da99a09ff2fb35dc78b88d52"
       },
-      "reading_sha256": "20649d570037652c843ff8f723899f79d1bfcec62d6c7ce311f377fca52df530"
+      "reading_sha256": "d298e500a9d37bde2a0495752d709e127d2a6e7e656ac5da54fa9a80e0c40e62"
     },
     {
       "id": "gap-publication",
@@ -558,11 +561,11 @@
     },
     {
       "id": "mimi-bits",
-      "document": "ch03",
+      "document": "ch01",
       "same_line": [
         "Mimi",
         "Q=8",
-        "1{,}100"
+        "1{,}100.0"
       ],
       "reference": "2410.00037v1",
       "source": "https://arxiv.org/html/2410.00037v1",
@@ -571,14 +574,15 @@
       "statement": "8 层、每层 2048 个码字、每秒 12.5 帧，固定长度索引预算为 8 × 11 × 12.5 = 1100 bps。",
       "boundary": "未计容器开销。其他研究中的 16 层设置需要单列。",
       "text_sha256": {
-        "zh": "58274110751d2073c4dc79f545be65353c4ba7110956c571b100cb29bafb57d8",
-        "en": "58274110751d2073c4dc79f545be65353c4ba7110956c571b100cb29bafb57d8"
+        "zh": "65bb8dd490f3a382751515c3612414b7678ba53ad37354325b90efb9c86a240c",
+        "en": "59dc87ab823d25d2130155cc2e5dd86204aac41a6b6cb81c2290fe176fe3f4df"
       },
-      "reading_sha256": "d52f003b76c5c63c8976e87300397581fd9c07c2ea2430f0a6b7c79d4877fd3e"
+      "reading_sha256": "a83da9a8f9855717bdf477c6f831f7e47484cba9d78fb5e5da6261bb16da67d4",
+      "ordered": false
     },
     {
       "id": "mimi-window",
-      "document": "ch03",
+      "document": "hb01",
       "same_line": [
         "Transformer",
         "250",
@@ -592,14 +596,15 @@
       "statement": "前段把 250 帧写成 20 秒，训练说明明确在最后降采样前取 250 帧，写为 10 秒。",
       "boundary": "两段表述不一致。按固定实现的降采样顺序核算窗口，另见 mimi-loader 和 mimi-order。",
       "text_sha256": {
-        "zh": "0a93429b5e6f020d42042a559f6127969a4d3bfd5553d4cbef3a9f6ff958ceb4",
-        "en": "176fb9e2331ddf4557e835b8799a8c18c88f56d3de275eb64e897009918dda5b"
+        "zh": "0e88a32aa7876179f24a93c5b5aa07f27e79532a2e28611832747cbb38877e0c",
+        "en": "d3efff691acc86023f4dd85454b0313ba4fb96f22ec7bb97cb01159d2075e964"
       },
-      "reading_sha256": "82c039a34cf722f656575e0cce9af7cc183eb0073f2adb10833bb865e0cccf2f"
+      "reading_sha256": "d4b62e947c77ded69c09dd24ea63c839371a54ac06a546246aeac656237e465c",
+      "ordered": false
     },
     {
       "id": "mimi-loader",
-      "document": "ch03",
+      "document": "hb01",
       "same_line": [
         "Transformer",
         "250",
@@ -615,14 +620,15 @@
       "upstream": "C1-01",
       "blob_sha": "fd0e56a571e1a7f0de9d53827503a0669c1787f2",
       "text_sha256": {
-        "zh": "0a93429b5e6f020d42042a559f6127969a4d3bfd5553d4cbef3a9f6ff958ceb4",
-        "en": "176fb9e2331ddf4557e835b8799a8c18c88f56d3de275eb64e897009918dda5b"
+        "zh": "0e88a32aa7876179f24a93c5b5aa07f27e79532a2e28611832747cbb38877e0c",
+        "en": "d3efff691acc86023f4dd85454b0313ba4fb96f22ec7bb97cb01159d2075e964"
       },
-      "reading_sha256": "60c7461dcb4a2ca03374a0e5160cd14ebde6614013c0cce1563b3f60b4770416"
+      "reading_sha256": "be87f1e39105ec96a5114b6aeb3ae521ce7732a8c588b16f9c8cf14af6a29dd4",
+      "ordered": false
     },
     {
       "id": "mimi-order",
-      "document": "ch03",
+      "document": "hb01",
       "same_line": [
         "Transformer",
         "250",
@@ -638,10 +644,11 @@
       "upstream": "C1-01",
       "blob_sha": "33730232ebf320addc7a7ebfb7f61a978c6e8434",
       "text_sha256": {
-        "zh": "0a93429b5e6f020d42042a559f6127969a4d3bfd5553d4cbef3a9f6ff958ceb4",
-        "en": "176fb9e2331ddf4557e835b8799a8c18c88f56d3de275eb64e897009918dda5b"
+        "zh": "0e88a32aa7876179f24a93c5b5aa07f27e79532a2e28611832747cbb38877e0c",
+        "en": "d3efff691acc86023f4dd85454b0313ba4fb96f22ec7bb97cb01159d2075e964"
       },
-      "reading_sha256": "77511d7a4f0db3ad3323e9a0939a2e9c918ef43e814570a0f0dc90f58890f512"
+      "reading_sha256": "fc5b0ee7dae54acff386da6d13e4a97299651093839da78d35542ab24e89ccfc",
+      "ordered": false
     },
     {
       "id": "mimi-reconstruction",
@@ -661,10 +668,10 @@
       "boundary": "仅核该表的 16 层重建结果，UTMOS 仍为代理指标。",
       "ordered": true,
       "text_sha256": {
-        "zh": "1fee71674ce8d90fc17b5fc6e516fc3f540474daf0ba8e11a0dd43c9dadfe94e",
-        "en": "2708e6a9f7ad8ade6ea8c5228c04cbf6a1b52b3d4f6ab4053dee2a0feb08deb6"
+        "zh": "f5efe85248825cd2278fc21ebb31b05781de2eb3e28fff43e354cc51f1fa3d4f",
+        "en": "7e95acfb50445cf1167d9a5a626d5fa40471eb2eb2bac78923189a629eeb7018"
       },
-      "reading_sha256": "df35b07c15d562a35b35d27ff7b2465ed60bc5fddd8d9c53bc6c3dce6cfca852"
+      "reading_sha256": "63dee4634bad291181ba22fbd83179093251c43a7413e3588ef257d7508b1384"
     },
     {
       "id": "moshi-delay",
@@ -684,20 +691,20 @@
       "upstream": "C1-01",
       "blob_sha": "36ec8a5f46c18bf048a4ba225a30430eeffe110a",
       "text_sha256": {
-        "zh": "7c1dca5b86375c088c61acb0417cf9c2e2943fec3312d505741e114324916545",
-        "en": "c2559af3be0fa42b4a620a23edb1b500fd1b7b4f94863b73d61a9e313fb26efd"
+        "zh": "27618e980c2fdf984e345894e6bb7f0ddcdd7c3fb525b0bebc4b0e7e9b459aaa",
+        "en": "1982dccb60be0bc4f9aa817455f7dfea3ed6e97f882fe3a6b934a8082c55eeeb"
       },
-      "reading_sha256": "adf0aa02ff7fa09742c58b68be099d4d5e6a597a8d30c1f23f0a79e40cabed39"
+      "reading_sha256": "e8a783d7cc315884bd82f3701d813bc5ea3c96e8bd0761726d270b17c873f408"
     },
     {
       "id": "whisper-frontend",
-      "document": "ch02",
+      "document": "ch04",
       "same_line": [
         "Whisper",
-        "100",
-        "50",
         "30",
-        "3000"
+        "3,000",
+        "100 Hz",
+        "50 Hz"
       ],
       "reference": null,
       "source": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/whisper/audio.py#L12-L157",
@@ -708,10 +715,11 @@
       "upstream": "C1-11",
       "blob_sha": "826250f372c9234e13b8f06a24373d9fa7ceeca0",
       "text_sha256": {
-        "zh": "91cbeb0d1c7caf34b6d36c3dc3b464bbe6abe37716b081873d86e833d4fbc8c6",
-        "en": "4a4a6ede899b12c29a1104598de0df5a74958ef75a093ed4709aaeb8257ea32a"
+        "zh": "503ef62566aa1a88ff245f94119b90c04114a95ba4d61b87dda456728698dd3f",
+        "en": "c928a58a3d2dde6056550eeb3caa02696bfa99723fead92741437ceef58d4e6d"
       },
-      "reading_sha256": "08eca81aaa9ea476d40102f12fb8010c29ed577f67cea4435d97ba540b6d3da4"
+      "reading_sha256": "8364dd37f09700f27fe72e385cdf5bfa4639065cc90d8234b4f2f900a215355a",
+      "ordered": false
     },
     {
       "id": "encodec-segments",
@@ -783,8 +791,9 @@
       "id": "musicgen-delay",
       "document": "ch06",
       "same_line": [
-        "MusicGen Delay",
-        "4 + 4"
+        "MusicGen",
+        "640.0 ms",
+        "7×4"
       ],
       "reference": null,
       "source": "https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/modules/codebooks_patterns.py#L328-L356",
@@ -795,10 +804,11 @@
       "upstream": "C3-21",
       "blob_sha": "386df5826937178e29eec670280f8bea57f1a19e",
       "text_sha256": {
-        "zh": "d46cca3d789ba42fd4c5d28689af2a93479fd5e5b99a16e2de677aed6781ea7b",
-        "en": "5f9d45df08381e998758544a4412de222e2dc2168b23f2a2fb97d3f7fb0e5817"
+        "zh": "196e8160b7e6479f5b8e636d29250aafd8e9dd4da4b21591de50eec97d715226",
+        "en": "8eada4ee1840b34d9da0276f6e4413c2102cc34881f7408052124c6aefdb3e5a"
       },
-      "reading_sha256": "3bde857b5dafe7f372124baf89ec73a1154b12b6447ef1a5e39e5084c1cbfa1e"
+      "reading_sha256": "ff5d8fe176da5a4b3f595198e6346629417fa94828f43e3536d596de228300e3",
+      "ordered": false
     },
     {
       "id": "vap-discrete",
@@ -807,7 +817,8 @@
         "VAP",
         "2205.09812",
         "256",
-        "8-bit"
+        "2.0 s",
+        "0.8 s"
       ],
       "reference": "2205.09812v1",
       "source": "https://arxiv.org/pdf/2205.09812v1#page=2",
@@ -816,10 +827,11 @@
       "statement": "每人 4 个未来活动位，双人共 8 位，对应 256 个联合状态。",
       "boundary": "状态个数与本书的整数位序分开验证。",
       "text_sha256": {
-        "zh": "f53e8e5360a0ae2c5fff3ae17fb04be33ecb074150a18831217ebf1a6a3dcade",
-        "en": "d3a2a8857672bf8ebacef9b9c84d07b1d8ec6b35e091a99962d4e6298fbad92b"
+        "zh": "480add6f2bc79ef87f2db0a9710ccb31ac17b3cb92a7078c130b62b46dcbe459",
+        "en": "5d6324231fcea09630e15dd45604a8a318aaf368974d13a2f031ee4ef4300d4e"
       },
-      "reading_sha256": "623f01fd85fdb39b8e3ee2a3285b9cda58f6ce72702b77488f95682249dc3ed5"
+      "reading_sha256": "331692741296d0366e4375e36f2b0a84176bfa3b348b36370fcb7615a9788cd7",
+      "ordered": false
     },
     {
       "id": "vap-shift",
@@ -836,10 +848,10 @@
       "statement": "静默后的交接判断比较两组单方活动状态。末两窗要求活跃，前两窗任意，每组 4 种。",
       "boundary": "全状态按总时长划分是教学规则，不能由这项二选一判据推出。",
       "text_sha256": {
-        "zh": "242a8dd18cc02d55db72cefe054e0e72e122d5cd1b026c8c164a4ac2d313eddf",
-        "en": "c81248020ed3c6a377ce8bb16c150b9297810a96bab7919028a2e8d5546f3e8f"
+        "zh": "480add6f2bc79ef87f2db0a9710ccb31ac17b3cb92a7078c130b62b46dcbe459",
+        "en": "5d6324231fcea09630e15dd45604a8a318aaf368974d13a2f031ee4ef4300d4e"
       },
-      "reading_sha256": "8b685f1fdf30ed360795f402351cbf9b086a57ad3d3a344b0428804572f924ff"
+      "reading_sha256": "8003a2cd6cad005e23fbd8bfa922531ea493b73a471c2b159f4090a09b90d479"
     },
     {
       "id": "cpwer-assignment",
@@ -869,7 +881,6 @@
       "same_line": [
         "Gander",
         "2609.08977",
-        "**`Gander`**",
         "NemotronLabs"
       ],
       "reference": "2609.08977v1",
@@ -879,10 +890,11 @@
       "statement": "前台实时模型可单独完成日常对话，并决定何时调用后台。",
       "boundary": "架构说明不保证某一硬件的响应时间。",
       "text_sha256": {
-        "zh": "d82acdf4b5260c5f83cb717196eb07c76d6af83a14a28c83b542a03572e0f17b",
-        "en": "44583c8b263febafd1be2e9a8d0911fc310f9438a29e73bf7b3abd5ef06debe8"
+        "zh": "a75e7dee354b827158d916d8fb2187485a22a9881f75c65c147b09ae5a4ca1d9",
+        "en": "61c756a9496e2245fdcb2243df1a0bcb3670c7806464cb64cc37ff52625f4a7e"
       },
-      "reading_sha256": "071d48d0c4618e2d639cbea8f444f1b3f9f7b282a15fc1951c768d175a9f5ec8"
+      "reading_sha256": "9c8c90c6b68322566833b50a52de6cbb22385864a0e6e5a0b9212053edd040e1",
+      "ordered": false
     },
     {
       "id": "gander-generation",
@@ -933,12 +945,13 @@
       "document": "ch10",
       "same_line": [
         "gpt-realtime-2.1",
-        "$32.00",
-        "$0.40",
-        "$64.00",
-        "$4.00",
-        "$0.40",
-        "$24.00"
+        "32",
+        "0.40",
+        "64",
+        "4",
+        "0.40",
+        "24",
+        "1,000"
       ],
       "reference": null,
       "source": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
@@ -948,19 +961,18 @@
       "boundary": "只核本次查阅时的型号和单位单价。每秒 token 数及每轮用量为本题假设。",
       "ordered": true,
       "text_sha256": {
-        "zh": "e9092e68210f7507172c91bdf2c5a56f66ae0f5212851218f97fb35a09eec3b9",
-        "en": "04b7f3c1bc82e6e61b0266df662f1ee9e38da85c19314c1af94b31432c8c72c3"
+        "zh": "e4f991f05370397cb060ac97d46a3d802ef91f2086023a6bd4b7e5bf1e7f671c",
+        "en": "75d3b912db7fd859d737cce2490043c6ba4799b43a22a1f8243438d013d8aace"
       },
-      "reading_sha256": "2d0932e8442aebbf406af0b19cb86072dd695ac905339e2483c64745909f8619"
+      "reading_sha256": "8d194d9079db730abb65f63c6fc301647228ae3d038ca9a31acb77ec3af5b356"
     },
     {
       "id": "rt-hit",
       "document": "ch10",
       "same_line": [
-        "$0.00648",
-        "$0.0172",
-        "$0.21568",
-        "$0.043136/min"
+        "16,200",
+        "0.21568",
+        "0.0431/min"
       ],
       "reference": null,
       "source": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
@@ -970,10 +982,10 @@
       "boundary": "仅核课堂算例，不含工具费用、文本历史重送、重试和其他附加项。",
       "ordered": true,
       "text_sha256": {
-        "zh": "00b2099631da56e34eccaa644800b7382bc22316f7718d9936ce9cf67fa4048c",
-        "en": "8a984060feadb52e6f3214d3a509a9b8a9f58b5c299a11359eacca1e7440c861"
+        "zh": "21afc6db677d36e28cfc74046acdccbf2f3d09c6700f9aeb14352246683c1e3f",
+        "en": "c9ba2b7fbf1a5915d31f0cefadb8a23d3d48b3d150b084ab216472a3bdc1ad6f"
       },
-      "reading_sha256": "11cad51e4a799edae86fcf96b2730d4d0cd19f6d8a1314ccb3e3bfe2385223e3"
+      "reading_sha256": "56605d47707cf7274f9e6ad7e6014511bc32acc38188340048eb13a92e440933"
     },
     {
       "id": "rt-miss",
@@ -1001,29 +1013,30 @@
       "id": "rt-cap",
       "document": "ch10",
       "same_line": [
-        "gpt-realtime-2.1",
-        "0.110/min",
-        "0.470/min"
+        "E10-13",
+        "0.0431",
+        "0.1520",
+        "gpt-live-1.1/1.2"
       ],
       "reference": null,
       "source": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
-      "locator": "第 12 章图 52(b) 读图说明与历史预算上界",
+      "locator": "第 10 章图 52(b) 读图说明与双层全栈估算假设",
       "review": "pending",
-      "statement": "旧缓存命中和失效上界 0.110 与 0.470 美元/分钟缺逐轮用量记录。",
-      "boundary": "型号页给出 token 单价。图中仅绘制按 10 轮算例重算的两个点，旧上界不参与绘图或排序。",
+      "statement": "图 52(b) 中 gpt-live-1.1/1.2 全栈纯音频约 0.057～0.070 美元/分钟的区间依赖独立后端 token 假设，缺逐轮真实用量日志。",
+      "boundary": "官方页给出前端按秒计费，柱条区间随后端模型与缓存命中率变化，不替代实测账单。",
       "text_sha256": {
-        "zh": "28d51ac7fb1b557919f11132e746845a7666f0240caf8e37daeb20b6597bf1fb",
-        "en": "177ab098c742ad954877bb6ee51112990751c305e0d012ffaa3e7753de7e0bde"
+        "zh": "71de9d59343089725d0007184a0bb0202270014ec2ccdaec24e583abe8002d99",
+        "en": "9f12ba6e74625e46bca636fcbbf47181e02fe9d82d8818a9363e529f3019dbc9"
       },
-      "reading_sha256": "449a59787d76f21473e1411941939a571076bfbc3f27d9ae144ac5036514b9b3"
+      "reading_sha256": "edea0b275bbcd2e625bcad9a3a4cd352e26cdbece46bc2b0fa36edf43b768b52",
+      "ordered": false
     },
     {
       "id": "rt-truncate",
       "document": "ch10",
       "same_line": [
-        "WebSocket",
-        "audio_end_ms",
-        "conversation.item.truncate"
+        "conversation.item.truncate",
+        "audio_end_ms"
       ],
       "reference": null,
       "source": "https://developers.openai.com/api/docs/guides/realtime-conversations?site_locale=en",
@@ -1032,19 +1045,20 @@
       "statement": "打断后以被打断项目的标识、内容索引和已播放时长请求截断。时间单位为毫秒。",
       "boundary": "接口未承诺精确的逐词边界。本书按词时戳计算的是本地模拟值。",
       "text_sha256": {
-        "zh": "a78a3a80298c503fc49e27a820b52b1803e8c248b21c0db4022da15c527282d8",
-        "en": "747c1c9dacceed59b1fb9833480fced35bbb58fd22d083a0d5f0c21aff739f4c"
+        "zh": "17d1db75338f6692d669d06fca04c09923d1f75814dc9b37e81cb807e5c0b17e",
+        "en": "1e05cfba46d422ede1d39fd8d49196a8f591ed84afea269c09e48357df4f9e12"
       },
-      "reading_sha256": "af1606924882c59a4ad67f646b490f59256495142d3603d6c7c1536957b7ba5c"
+      "reading_sha256": "0b21835e4b8f6e36a3418ff0c717c9ed06e201ee6b81384e7ae7a4dff2569881",
+      "ordered": false
     },
     {
       "id": "twilio-clear",
       "document": "ch10",
       "same_line": [
-        "Twilio",
-        "clear",
+        "Twilio Media Streams",
         "mark",
-        "10-10"
+        "clear",
+        "conversation.item.truncate"
       ],
       "reference": null,
       "source": "https://www.twilio.com/docs/voice/media-streams/websocket-messages",
@@ -1053,10 +1067,11 @@
       "statement": "清空缓冲还会触发剩余 mark 的回传。",
       "boundary": "清空后收到的回执不单独证明对应片段播放完毕。仅核双向流协议。",
       "text_sha256": {
-        "zh": "1f5398f01dc905ce27c1e2efe07c4369dac502278d856a977fd19a1a764f77c4",
-        "en": "a3f23e17b1f81a6f98a7704d5d64b8e917e5cce871318b1666a0aefd1f102349"
+        "zh": "17d1db75338f6692d669d06fca04c09923d1f75814dc9b37e81cb807e5c0b17e",
+        "en": "1e05cfba46d422ede1d39fd8d49196a8f591ed84afea269c09e48357df4f9e12"
       },
-      "reading_sha256": "872559e34fd9581a046ee17eb617dbb072ebecbcf3cf4a9fc1b220f7110ae54a"
+      "reading_sha256": "162763aafb54f0bc82dc6106f001402ebcd3bc117c304e913d3af1c60afcc8ce",
+      "ordered": false
     },
     {
       "id": "twilio-format",
@@ -1073,10 +1088,10 @@
       "statement": "双向流中音频载荷采用 8 kHz μ-law 与 Base64。",
       "boundary": "不能将网关要求直接套给其他提供商或本机模型。",
       "text_sha256": {
-        "zh": "a5be3ac53e0d21c6d2bb43098806878c898d42671a0a2409021c6b3330601aee",
-        "en": "49a03016b55f7499cc89e551a9189d727e33572d2a3248aa4d2a55bfebbf83f4"
+        "zh": "af48a820608b06122b7a383e3c9131591e052398f67415b35df993f52e2e3834",
+        "en": "07fde26f160a50bbd0113f53bb47b5d61a93bd871dbd5da7453b7195bd8bc790"
       },
-      "reading_sha256": "53c412b0b60652572d56b87e6d74a1eed79284a71de89d8ebd8d49a6f0b9d5b3"
+      "reading_sha256": "9db1fbb2065b442731b1749bb538d7dd6f6a02787d32ebec8dfecf38bbead3a5"
     },
     {
       "id": "rtp-pcm",
@@ -1094,18 +1109,17 @@
       "statement": "PCMA 和 PCMU 每样本 8 位。按 8000 Hz 单声道，载荷为 64000 bps。",
       "boundary": "未计 RTP 头、传输层或重传开销。",
       "text_sha256": {
-        "zh": "c5b4cd73a1c7479bfcdbc2bbd10cdc0cd45fbbb9fc6f1bc5a6ee08c9a7622b0a",
-        "en": "ec951ab9cf3c6c713513af8afd47ae0a3557ea959bbdf6d85a78c56dd4143107"
+        "zh": "37828258481a9f8b7cc9da7ae2305aed9eabc2142348f64d42735071d4c4b454",
+        "en": "97730a668da53abfdaa9ef878fa25a9e11201fbd2c2daef05538785097326869"
       },
-      "reading_sha256": "7c0a17ec5de8262d430fff6a4adc33bdf066756827575fb3ce6f84265aaa7580"
+      "reading_sha256": "6e773ca9ef12810b99354a9afbcc0b2bce50ad244b45b26b11ba6109e57f9832"
     },
     {
       "id": "rtp-dtmf",
       "document": "ch10",
       "same_line": [
-        "RFC 4733",
-        "DTMF",
-        "2833"
+        "G.711",
+        "RFC 4733 DTMF"
       ],
       "reference": null,
       "source": "https://www.rfc-editor.org/rfc/rfc4733.html#section-2",
@@ -1114,10 +1128,11 @@
       "statement": "RFC 4733 取代 RFC 2833，描述 RTP 的电话事件载荷。",
       "boundary": "只核标准和事件类型。实际负载类型、时钟与协商结果另查。",
       "text_sha256": {
-        "zh": "c0b938ecf60c8f7a26204e959fcb818a74e0f263c8182b8c919326993b653cfc",
-        "en": "335bb1098f5006d1e615f7e48151092d094ec9521b7f212d9e806151b69999f7"
+        "zh": "37828258481a9f8b7cc9da7ae2305aed9eabc2142348f64d42735071d4c4b454",
+        "en": "97730a668da53abfdaa9ef878fa25a9e11201fbd2c2daef05538785097326869"
       },
-      "reading_sha256": "a93713668d8e87de41da4a1f005817892c9d3f714ac24bc381f40e6bd091a61b"
+      "reading_sha256": "678380596245fd1dc73382af83e441f08906997bccd15c10a5d09b305bde5eeb",
+      "ordered": false
     },
     {
       "id": "opus-rate",
@@ -1134,10 +1149,10 @@
       "statement": "编码器目标码率覆盖 6 至 510 kbit/s。20 ms 是可选帧长之一。",
       "boundary": "所选码率或帧长不足以说明整条通话链路的延迟和吞吐。",
       "text_sha256": {
-        "zh": "9e956e122e60d24e1adc419c775f791f7a8c73ae769fb48abb6c927e2237b25f",
-        "en": "fe6fc12f7f0ebcb8da6c5ef5438fa9f334f317d7a274592526edfcddb91a51da"
+        "zh": "914472d7991c79a5cc0f08e4bed64362f4fd9ceed3a5ae65c6a299a63a675c39",
+        "en": "1ff90af5584adfc84d868441e899170b38fe7dd3049a9d6ca39e711c41ad12b8"
       },
-      "reading_sha256": "abc5f46e06595a159c676f44e56707cd2c30388959e0262b248a718a33e55199"
+      "reading_sha256": "f2172fcf9fd7fe54fe15efd98ae0d84493f3fc380d97341ad71afb4dec17203c"
     },
     {
       "id": "fdb-three-metrics",
@@ -1145,8 +1160,8 @@
       "same_line": [
         "GPT-Realtime",
         "0.600",
-        "6.89",
-        "0.680"
+        "6.89 s",
+        "13.5%"
       ],
       "reference": "2604.04847v1",
       "source": "https://arxiv.org/html/2604.04847v1",
@@ -1156,42 +1171,42 @@
       "boundary": "第 4 节脚注 3 指向 gpt-realtime-1.5。首词 6.36 秒、工具调用 3.89 秒与任务完成分列。gpt-live-1 的 81.7% 来自另一基准。",
       "ordered": true,
       "text_sha256": {
-        "zh": "36129026bb69e91641269af7203c68ae8bd2da2bd85155731314d6aaa01ee748",
-        "en": "6db001c1190105d2d9354564c5457e0d55deba705afabeacea2415ed2a647950"
+        "zh": "28558446f4fc8a91653093e589b8277d32c56be9a191640cc0b32c5ceaf0e91a",
+        "en": "bf712e936b708d7bc0bd20b4b6f0d84afa8c23210c1fe1aceebca0b94e652356"
       },
-      "reading_sha256": "f65f23eb51316400508b0c172ebe172592b7a3f239bb90020026cce1be03a0ff"
+      "reading_sha256": "3d87bf590401f9cae8b1c1e5b2641b17de0abd7478fd4587033fa3a0dbf746d3"
     },
     {
       "id": "fdb-turn",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
-        "Gemini Live 3.1",
-        "0.540",
-        "4.25",
-        "19.2%",
-        "78.0%"
+        "B38",
+        "2604.04847",
+        "0.600",
+        "6.89 s",
+        "0.450",
+        "10.12 s"
       ],
       "reference": "2604.04847v1",
       "source": "https://arxiv.org/html/2604.04847v1",
       "locator": "表 2、表 6 与结果说明",
       "review": "source_read",
-      "statement": "Gemini Live 3.1 的任务延迟为 4.25 秒，Pass@1 为 0.540，接话率为 78%。",
+      "statement": "Full-Duplex-Bench v3 实测 GPT-Realtime 为 0.600 @ 6.89 s，级联基线为 0.450 @ 10.12 s。",
       "boundary": "第 4 节脚注 5 指向 gemini-3.1-flash-live-preview。接话率 78%，需同时报告未响应。HB-06 所列 4-live 的 0.39 秒和 79.6% 不属于这套测试。",
       "ordered": true,
       "text_sha256": {
-        "zh": "3870e5c3c50008bc56e7e114dc57079a80bf0f4c87b532e6c5b18e799626a3c4",
-        "en": "6c219333f241360525afd59e8bcad1032c06d81246d993596e0ac85d6e20c5d7"
+        "zh": "a10e05a49faefae373cae1e5a4d0dd35aa189466c8a464b22e8b62790909c8ba",
+        "en": "9805aeab29e6677000b3bb6dbb4aa437236d1cbb16f313cfae8e1a44d9759655"
       },
-      "reading_sha256": "10e308395f87f0dd1808683bde30e371c8546725fe8b654f15267d1c1183acd3"
+      "reading_sha256": "5f5132253f0fca51da883096c5ce115573aba643415d4789b2e7a63cfb0912c8"
     },
     {
       "id": "fdb-cascaded",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
         "0.450",
-        "10.12",
-        "33.0%",
-        "8.78 s"
+        "10.12 s",
+        "33.0%"
       ],
       "reference": "2604.04847v1",
       "source": "https://arxiv.org/html/2604.04847v1",
@@ -1201,10 +1216,10 @@
       "boundary": "首词为 8.78 秒，不外推到其他级联架构。",
       "ordered": true,
       "text_sha256": {
-        "zh": "6ed0a2d3e1fab26c013396fcc031478819f548952f44890e91b1cdad4fe43ccd",
-        "en": "9c3283abf8ecaf33c2c6d5448ccb67ee51892f88cae60bd01bdf3412fdb7a04e"
+        "zh": "45f85bc8e3f2bd656cce1894292ec48f6f0597815be5e9edaa87d779ea95a001",
+        "en": "f82e385e0350bb70d556ea9327bdd00a7024a9c784a8b5df7e11ea7f83335539"
       },
-      "reading_sha256": "546fc7918e9c92db0d2b5ff22f9554da9dcd9ba2ac71c1376f6c02a13eeccfe3"
+      "reading_sha256": "99ddab25b7f63681a29d928406c7c37daa89eb6d3465288d0dc3f12e3d1b0a7e"
     },
     {
       "id": "gb-date",
@@ -1221,10 +1236,10 @@
       "statement": "GB 45438-2025 对应人工智能生成合成内容标识方法，实施日期为 2025 年 9 月 1 日。",
       "boundary": "目录只核名称及日期，不从目录推导实施细节或责任。",
       "text_sha256": {
-        "zh": "77f167eb627b81fcc9a813063bb847425d26ae96cc46b5bcfc71b693f018c494",
-        "en": "06ded4814a9a9969c40bf0fb1f40d138fcd6aa9c14afd68a16a156835656ed51"
+        "zh": "849b38ced58627734eb35275bdcd2e3e9611b6d296564d0f32370a369e8541c0",
+        "en": "f53b5a01a94564fb5ca9c60021aad4162637ef9b91356738c754f459480fb65e"
       },
-      "reading_sha256": "c5539c36702bedd491f80ee146cbe116b7cbd3770ceaaf77db7ee56c0dc9c56c"
+      "reading_sha256": "aaf7078818f9e562ab0f6539fd39abc048dc95c9a7a5a719b5a03b9543f9a62d"
     },
     {
       "id": "audioseal-bits",
@@ -1241,10 +1256,10 @@
       "statement": "归属实验采用 100 条随机的 16 比特消息和 1000 段各 5 秒语音。",
       "boundary": "仅支持实验所用消息长度，不能推断重编码后的可靠性或法规符合性。",
       "text_sha256": {
-        "zh": "484c7a1c4a535b18407a3a931a2d25db178a24f9df22ab1652d0df6b9922bc76",
-        "en": "36a93ec3f509f8fa8076d87b9818542ff1772049504af4b6f6a98a9e923e6cd2"
+        "zh": "62fc20fbb63d0b7aa09c6b9be72b7345d87feac57446ddfef0fe25c3a837b08b",
+        "en": "10a2c68b8d8a6482240dcb3d17782c15fbff9a1e93ab1c4b3dd5624dedca965d"
       },
-      "reading_sha256": "29392daca92231dc2049d4288a44b5df96a615a5df874facdcc0059dfbc65a2f"
+      "reading_sha256": "86cbc9311337d015a366e1412a7e924d95e3aabdc2855a4dbc687c717a25fffd"
     },
     {
       "id": "marvel-input",
@@ -1261,10 +1276,10 @@
       "statement": "MARVEL 的不同分支处理 MFCC 与对数梅尔谱等派生特征，模型可以不直接使用原始波形。",
       "boundary": "派生特征并不保证匿名。这里没有验证医学效果或推广性。",
       "text_sha256": {
-        "zh": "b2d27a597b4decfda303ba2e44ccd35bb087d4f9aa3cca208ac45326aa9c13e9",
-        "en": "eaed601d7b636a51c00c690c0507124025a736e1d19b5cd0193b140e373d812c"
+        "zh": "e517a771b62fc752e56344d1e3062fb3c8a554fd04983595619552fb22e9825a",
+        "en": "40b62809661e8fa8f70b6172445a7651e26d2d5300dc81213f654ca11410e69f"
       },
-      "reading_sha256": "641202d48d551f476faf4a57327beba9a8d522aba3dd8d57b81de63d4630a566"
+      "reading_sha256": "0d52b0f748097b440a1b788da28856c9c189a72e6e17632dd4a84671e90778e0"
     },
     {
       "id": "coppock-matching",
@@ -1281,10 +1296,10 @@
       "statement": "英国数据集有 67,842 名参与者。按年龄、性别和自报症状匹配后的音频区分能力低于未匹配结果。",
       "boundary": "设备偏移为教学仿真，不是原文识别出的特定麦克风效应。结果不涉及对个体的诊断。",
       "text_sha256": {
-        "zh": "0452ff19e5d4e5c6ea8a6d578b8a393989edb06a0003a7cd2bfd7c0839fe5db6",
-        "en": "0ed5fec07923bcc662bbb527565e279c0782bb0ac0aef462afb1f0e297f323a3"
+        "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
+        "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "13752513795ba42a9eb07f9e796a9d08fd2737714d6c21dc30574b092f0cb3a5"
+      "reading_sha256": "54b9ecfd68e3f5b014a7caf758d662e10997d00fa1249499cae8ae43190bbbc2"
     },
     {
       "id": "hipaa-subjects",
@@ -1301,10 +1316,10 @@
       "statement": "美国 HHS 分列受规制实体和业务伙伴。",
       "boundary": "这里只支持先核主体的提醒。没有按录音类型一概认定 HIPAA 适用。",
       "text_sha256": {
-        "zh": "9101c779b1c9c55e5ead88c595e89528d650e7f94069b962c55814cecd2c5b39",
-        "en": "090b8d2c91262a3c1d8c0f4157482208f4cc86936ed0972eced4f4ccfd7c48b3"
+        "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
+        "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "82ac32d7d92673393222a665f71a5f1c7200464263c4adb88ac98718acb259dc"
+      "reading_sha256": "7f4c811c9e8109d8f6f3649596727a8b481a837931e2a72b9a1630c4ea13cd1b"
     },
     {
       "id": "gdpr-scope",
@@ -1321,10 +1336,10 @@
       "statement": "第 9 条分别涉及健康数据、用于唯一识别自然人的生物识别数据等类别，并列明例外情形。",
       "boundary": "具体处理目的、主体和适用例外须另查。",
       "text_sha256": {
-        "zh": "9101c779b1c9c55e5ead88c595e89528d650e7f94069b962c55814cecd2c5b39",
-        "en": "090b8d2c91262a3c1d8c0f4157482208f4cc86936ed0972eced4f4ccfd7c48b3"
+        "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
+        "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "cece80dee7139a86ac9f0e0e6a712c8f9b8c5539938d6a2d53b4b3b27a826de6"
+      "reading_sha256": "3228fd99b7be736a7f0dd4349c7cbbad43d883edaea79d28dad11c1c5e43dba1"
     },
     {
       "id": "pccp-scope",
@@ -1340,21 +1355,22 @@
       "statement": "PCCP 涉及对器械的计划变更，并受预期用途等条件限制。",
       "boundary": "没有认定所有教学模型必须提交 PCCP，也没有判断具体产品的医疗器械身份。",
       "text_sha256": {
-        "zh": "9cc74f4437767d3384d811dadc017ef616cccee67e5dbb386f8bea5d347965d0",
-        "en": "157238fed0c0c53d8cd6802e8f567fedaa4f6ad9e70821edd6f3d5e12db1ddf7"
+        "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
+        "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "1ea33ea5f0a09e945f5cf7fd143fa4f59b60eaf1809ce4349687bd284dc8e315"
+      "reading_sha256": "e55a8b575021afc94505920a738f5f119dd6a7436ced17538e558c455e2fb77c"
     },
     {
       "id": "card-calibration",
       "document": "ch20",
       "same_line": [
-        "NEJMoa2314132",
+        "Card",
+        "*NEJM*",
         "30",
         "50",
         "1.4",
         "125,000",
-        "32 WPM"
+        "31.6 WPM"
       ],
       "reference": null,
       "source": "https://www.nejm.org/doi/10.1056/NEJMoa2314132",
@@ -1362,12 +1378,12 @@
       "review": "source_read",
       "statement": "同一参与者首日录制 30 分钟数据，对应 50 词词表。次日再增加 1.4 小时，使用 125,000 词词表。",
       "boundary": "约 32 WPM 来自后续自主会话，不能视为首日半小时校准后便达成的指标。",
-      "ordered": true,
+      "ordered": false,
       "text_sha256": {
-        "zh": "4f6687aa139726c6d007f7b2991004e698ce9522a2d3ba957d34acc8937fd2ef",
-        "en": "60662bdfdf53a2cd58865fa1fbc1a79ecf6a00898a1951a6370484131b98255c"
+        "zh": "205bc2fbe5c32c1a428939fb6d58db77e42706546150cfa70a0eab95b555e2b4",
+        "en": "3e157e234a672e16b673b8117c72ce8a45aa436330ab019160c2ccb503959d12"
       },
-      "reading_sha256": "2fcfc6b1e9d0a410f233f9561dd1770666807722abb709b43448dda605e03e25"
+      "reading_sha256": "704c7f61366fad62f2c84e46cbdf50e77a0b38f551571b446b5f7412c9322b0a"
     },
     {
       "id": "card-table",
@@ -1379,7 +1395,7 @@
         "50",
         "1.4",
         "125,000",
-        "32 WPM"
+        "31.6 WPM"
       ],
       "reference": null,
       "source": "https://www.nejm.org/doi/10.1056/NEJMoa2314132",
@@ -1387,20 +1403,21 @@
       "review": "source_read",
       "statement": "12.5 万词词表与首日 50 词词表来自不同训练阶段。后续的交流速率约为每分钟 32 词。",
       "boundary": "单例神经假体研究，不能外推至其他人群或器械。",
-      "ordered": true,
+      "ordered": false,
       "text_sha256": {
-        "zh": "aeb937b62ee27e61d5c02c7f0c0b1a1a027e7dc9ae960cdd0218d4c012cf4ff6",
-        "en": "4831318ee3ea6fb6be8c69e380cad46594eeb4b44d82fee0e44cef534829967f"
+        "zh": "205bc2fbe5c32c1a428939fb6d58db77e42706546150cfa70a0eab95b555e2b4",
+        "en": "3e157e234a672e16b673b8117c72ce8a45aa436330ab019160c2ccb503959d12"
       },
-      "reading_sha256": "eaaac471ee79078e10bc2c7d26633748e94635c6850124b6452693b4c46acb2e"
+      "reading_sha256": "de34b2d258f9a4b5c98c611bbb377aa9a8ca1a26c47f9043693e08c9ac0753be"
     },
     {
       "id": "littlejohn-step",
       "document": "ch20",
       "same_line": [
         "Littlejohn",
-        "s41593-025-01905-6",
-        "80 ms"
+        "253",
+        "80 ms",
+        "Brain2Qwerty"
       ],
       "reference": null,
       "source": "https://www.nature.com/articles/s41593-025-01905-6",
@@ -1409,18 +1426,18 @@
       "statement": "使用高密度皮层表面记录和循环神经换能器，以 80 ms 为增量解码。",
       "boundary": "步长是更新间隔，不能直接当作端到端首音延迟。",
       "text_sha256": {
-        "zh": "2e3466815ebfa8872a658a3902714791cc5635edeb24ad56d1f527e05996ae89",
-        "en": "15151db476b7cf8a451d38722674b6661012e345a7799ef6f79dbbb705870f1b"
+        "zh": "f868f8cc4427285837ceb25ad820e6ff27e764f5f8e523621668fb8e4868cf69",
+        "en": "85a74375baef74641bedb99e3cd46c212105ee63a9c02a85c289a5a3228eba0e"
       },
-      "reading_sha256": "fcec0508a02dcb5794c780aa8cce3473a472b0aa3746ac7998728bc07a817429"
+      "reading_sha256": "d846c59d802cda6b8bcc4d9396c82f1775f6e0f285b3626b0ed6811326f1d77d",
+      "ordered": false
     },
     {
       "id": "littlejohn-budget",
       "document": "ch20",
       "same_line": [
-        "Littlejohn",
+        "Littlejohn 2025",
         "80 ms",
-        "130 ms",
         "210 ms"
       ],
       "reference": null,
@@ -1430,16 +1447,17 @@
       "statement": "用论文的 80 ms 步进加上本书假设的 28 + 22 + 45 + 35 = 130 ms，得到 210 ms 首音预算。",
       "boundary": "原论文只用于该式的步长。210 ms 和加速比均非临床测量。",
       "text_sha256": {
-        "zh": "8ff7e5229a734d172856d42b5ac4ca4d9465ed524de2d8ce0d4bfdfa1be30452",
-        "en": "7cf2cdfa5f0a5070e6f40a75feb17769b9ffc95b5d1e2ae5aacedcb3f6673770"
+        "zh": "9f0de1ac79aa0830dc9b2fcfe3a4b7125b8086681aba017b283c10b8e9582eed",
+        "en": "3248a597790c459294692682c66709e99b69021bd4fddf00de80614a55b67e09"
       },
-      "reading_sha256": "b239179ecea5e44833b84581036f8cad7fa8f4a863a34fdefd1cc628f57ead40"
+      "reading_sha256": "bc8bff10134918f60cf31cf7b3e8b2f24dc6b9baf216a6e3573b76a29f742d9e",
+      "ordered": false
     },
     {
       "id": "rt-25-turns",
       "document": "ch10",
       "same_line": [
-        "1.3824",
+        "43,200",
         "1.6840",
         "0.3368/min",
         "7.81"
@@ -1452,10 +1470,10 @@
       "boundary": "约 7.81 倍同时改变了轮数和缓存状态。不能当作单一缓存效应。",
       "ordered": true,
       "text_sha256": {
-        "zh": "91031fd0f5348769e5903fb7c8dfaeef47528d24b2a8ab059767419c627b3d44",
-        "en": "f5e216b630e066f8301a1a06499573fd186e778eaa5270e91e56400e0380ba05"
+        "zh": "317de5c4d880d46abd12463d39c9ce05485f81241a3ed8e02a6aa3b3dda30b52",
+        "en": "bc8f6382d1023877a977b323bc4bf28c5effc8c238f6e9958ff363422eabe3ea"
       },
-      "reading_sha256": "459e768cf8dc6247bbbf22125cfbe8a3cd45b720ac6ae474196b21fab9fc810e"
+      "reading_sha256": "cb6c88ecfc5444e4ce6fa83f7e56c68754ffbd1d7ac602a75ac8bc886e98d35b"
     },
     {
       "id": "wav2vec-contrast",
@@ -1472,10 +1490,10 @@
       "statement": "通过对比学习从干扰项中辨认真实的量化目标，使用上下文特征进行预测。",
       "boundary": "该配置感受野为 400 个采样点。感受野时长不同于相邻帧中心间隔。",
       "text_sha256": {
-        "zh": "e85d8bdd4e5f8b2abc6968e1d8e69f7013295ec70876881ced8a0c86f17ef6a0",
-        "en": "25970a5e93b02edfff093764ee4d4d6991b150c5f2804d2f415f4b0d8653a40d"
+        "zh": "9505c84c811e3a83ffd9962c08da68f6a7c47aa233f3fae7217ab08554557268",
+        "en": "4f784f25a12337e86fabd0d7f0070b82c654595e0544170b5cba48dd4542d459"
       },
-      "reading_sha256": "b7195e30bb22710b4248248d6baaf9d962aa6adae2cabcafa32fba77d53c001e"
+      "reading_sha256": "6babcbb4ca328156e5638315a38c2393488c9a1cb9d1b62a15834f2cff434004"
     },
     {
       "id": "hubert-labels",
@@ -1492,10 +1510,10 @@
       "statement": "通过离线聚类提供对齐标签，在掩蔽区间学习预测。",
       "boundary": "只支持此训练目标。不能从聚类策略本身证明任何数据集都不会坍塌。",
       "text_sha256": {
-        "zh": "9941dd1e555ca4b5afbe63eaaa58b2e503f580f1b8ab7943977d12191b5ca105",
-        "en": "79e3a8473df0a236bbba1a8f92e2b33aa0c9748e077ff25e6ae3c4491db23ae1"
+        "zh": "230b8116d3e6e721fd06501855408bdfbfc0bb307866fff8830397be2c9a14f6",
+        "en": "1490592ba0d8b60cb9b3068ac00af31514bda4c37213e23ba177187962fcd6f8"
       },
-      "reading_sha256": "98ed56cea6b6819087f0bb31e829e543ac570cdd1842c40fe4ca731803187547"
+      "reading_sha256": "fdc928048528c1e1ccd1280e045cb86a83c9cc6c25afd78db2db433a83e896eb"
     },
     {
       "id": "whisper-training",
@@ -1504,7 +1522,7 @@
         "Whisper",
         "AED",
         "2212.04356",
-        "Transformer"
+        "3,000"
       ],
       "reference": "2212.04356v1",
       "source": "https://arxiv.org/pdf/2212.04356v1#page=2",
@@ -1513,18 +1531,19 @@
       "statement": "原论文的多任务弱监督语料总计约 68 万小时，按 30 秒音频片段组织。",
       "boundary": "后续版本的数据配比和准确率不从初版论文推断。",
       "text_sha256": {
-        "zh": "069c890eba789e69ff373a4e7cc16cc889ac3db2a660244ad50624c4875c1343",
-        "en": "95f29e85ad29d74b0699e31942ed1aeeb57c4fa97bd99dda2f2f4b5afa9163d6"
+        "zh": "503ef62566aa1a88ff245f94119b90c04114a95ba4d61b87dda456728698dd3f",
+        "en": "c928a58a3d2dde6056550eeb3caa02696bfa99723fead92741437ceef58d4e6d"
       },
-      "reading_sha256": "c79857d08f5208e638e1113d3558fc284f15d081092dc0fbdc775e1df5116d3a"
+      "reading_sha256": "97aec96fa2c78e913cb7ed7fed7e23b5e9f1349e5a558d7ce81615d6041f6a1a",
+      "ordered": false
     },
     {
       "id": "encodec-balancer",
       "document": "ch03",
       "same_line": [
         "EnCodec",
-        "2210.13438",
-        "EMA"
+        "EMA",
+        "RVQ"
       ],
       "reference": "2210.13438v1",
       "source": "https://arxiv.org/pdf/2210.13438v1#page=6",
@@ -1533,10 +1552,11 @@
       "statement": "在解码输出处考察不同损失的梯度，利用梯度范数的指数滑动平均调节相对贡献。",
       "boundary": "此处核对尺度归一化机制，绝对更新幅度还受总缩放与优化器影响。",
       "text_sha256": {
-        "zh": "a2edbc5eff1e8264864ac5659213b3dff6e9601961e7b7aa59d3e1c9f070bc6a",
-        "en": "cb011d0c2bfaafe929fd033b8823e938918fc28f08dd61f9634a6ad5198f06fe"
+        "zh": "bdea1f73a0353eb6e67073aa3b2ce260876c77c5376875d36d696fb051db90fe",
+        "en": "32b951eeb2dc0ca7d311e41bbb7dbb5bd99380660043003494a2b2a3de395d47"
       },
-      "reading_sha256": "01a55eb2974f3a8740166df112f5e9587bf308e8fb3a422752341bb515f147f7"
+      "reading_sha256": "546ffd03975e12829180af6fb4161ed0fbafb0901bf75d6fddefaf62275f24e4",
+      "ordered": false
     },
     {
       "id": "dpo-objective",
@@ -1553,16 +1573,16 @@
       "statement": "借助成对偏好和参考策略构造二分类目标，直接优化策略。",
       "boundary": "原论文讨论语言模型。音频序列的粒度和长度归一化属于附加设计。",
       "text_sha256": {
-        "zh": "395c89389423c5aa1415ba04dbfb53d65553813ae862563d6f63f13ffb928c0c",
-        "en": "9d57422ea31ce9bff718fc49f158c975e52a9ac77808830d58daf3dc10161300"
+        "zh": "7a51e155f81d5f927783f00e8a827c1cb411a66546d266edd3a37f8e1dcf8627",
+        "en": "fdf4f0128e849cf5924c196ba7c6b6fdea861c3ced1413e6d24c40372d09b4a1"
       },
-      "reading_sha256": "1a721398dae3b8cc80bb4533ead33ac862b1c4695f7497bf2ae230248cef224e"
+      "reading_sha256": "e27f0f709d45412c9a68644ecc02173c02bca460a2574e2bc31939e1a2d4c0dd"
     },
     {
       "id": "grpo-outcome",
       "document": "ch13",
       "same_line": [
-        "GRPO",
+        "RLVR",
         "2402.03300",
         "Shao"
       ],
@@ -1573,10 +1593,11 @@
       "statement": "同一问题的一组奖励减去组内均值，再除以组内标准差。结果监督时同一输出的各 token 共用该优势。",
       "boundary": "零方差需要实现另行处理。原文不为任意音频模型的显存比例背书。",
       "text_sha256": {
-        "zh": "6c4998c2e515e5c4cbf93c5710c53eab48e34017427e82499a6a73af04737554",
-        "en": "f0c3e175ce68c9ade4e94b781de17dbb3acd8d4476251381a53d927beff56a83"
+        "zh": "5c56b13ce6d2fd98272273a244c34b375b74c04459d894ad149969e16160da5e",
+        "en": "fe1bba467ac30b77ce0246fc9807ec6aee9b22d2bf2ef70bd867f6763708f524"
       },
-      "reading_sha256": "13d1f3f5be5c73be456a4fd5af4a24aa565f90d88568087169f79b1e94fe2d99"
+      "reading_sha256": "252ae51f445284ac0d94095a260e9cf14c7745a5699cf554cd5e7ff834b19990",
+      "ordered": false
     },
     {
       "id": "tau-ava",
@@ -1603,20 +1624,20 @@
         }
       },
       "text_sha256": {
-        "zh": "0954c275629643e5777e722a54b9fb30e46db47253725be228725624a45fa0fe",
-        "en": "34011ab500cd8aafc076ba869b98df3e6130eb0f548e4a3829a95d9ef2e02c0f"
+        "zh": "017ae3bddcefb8563654fd2396041efd3632d009e5afe9ed043120215f8948d7",
+        "en": "b9c8d2c6eb1bc26bfea98e2c4674e7a13ef99e10f642e4a32f8e41995babc54d"
       },
-      "reading_sha256": "804c606e351fd3041015d9a7a73cb9be0d76a643b612684f37a805f927963f89"
+      "reading_sha256": "b2421af0fdd008842147a3bb92f82ebdb61aec6fcefe1f75e007797ae26e0266"
     },
     {
       "id": "tau-phonic",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
         "phonic-1.1",
         "89.9%",
         "v1.1"
       ],
-      "ordered": true,
+      "ordered": false,
       "reference": null,
       "source": "https://github.com/sierra-research/tau2-bench/blob/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions/phonic-1-1-user-sim-v1-1_phonic_2026-11-23/submission.json#L2-L50",
       "locator": "results 各域 pass_1 和 methodology.user_simulator",
@@ -1633,20 +1654,20 @@
         }
       },
       "text_sha256": {
-        "zh": "70211ffa103aa54dd9749eae66cc5160921422c3e2ebcf0bca02b6f821f430dc",
-        "en": "bb40c731d12a34b1f5ce0823ef2c88e7bf0538567064ff2d1038c529966ab34c"
+        "zh": "9a291852c8d78995373c0cb47786de04eb56981004710cbf53619acabdeee7fe",
+        "en": "56516c6e2ea13bf70d4f75f40164344f1acf652d7b6408b9be805d8497dc40ca"
       },
-      "reading_sha256": "bac236e5ccbb9c8a52e8f7b08fd7c8e403be669382e9d4a7c9ba1faad29804bb"
+      "reading_sha256": "3838e88924182f477207c6f52b84e58c7993fd64eae3f94fe36523eb605a20e9"
     },
     {
       "id": "tau-gpt",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
         "gpt-live-1",
         "81.7%",
         "v1.0"
       ],
-      "ordered": true,
+      "ordered": false,
       "reference": null,
       "source": "https://github.com/sierra-research/tau2-bench/blob/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions/gpt-live-1-diamond-alpha_openai_2026-09-09/submission.json#L2-L54",
       "locator": "results 各域 pass_1 和 methodology.user_simulator",
@@ -1663,10 +1684,10 @@
         }
       },
       "text_sha256": {
-        "zh": "4546e79474339bc8d6d42daff61ccb0485ee25d4389eabb966ee6ab2a006c8d2",
-        "en": "16cbd23c6574b1ac671706ccaff76cb5ea83da72b3a3a2626b075a7125ec0ee6"
+        "zh": "9a291852c8d78995373c0cb47786de04eb56981004710cbf53619acabdeee7fe",
+        "en": "56516c6e2ea13bf70d4f75f40164344f1acf652d7b6408b9be805d8497dc40ca"
       },
-      "reading_sha256": "42e270fb2baf7e6497776e6a07fddb3c2dd8cfc8b40ccbc903d5da78d669f664"
+      "reading_sha256": "41f8f045a6bfc4864ba00562ec08ba4777bc29155a5f9de6abd346435f7c6e3a"
     },
     {
       "id": "tau-livekit",
@@ -1693,10 +1714,10 @@
         }
       },
       "text_sha256": {
-        "zh": "3d47092cb07114f15b26ddf11750f276ab2df0e97259bc417c081c0c43669a94",
-        "en": "26f3d132fff83ff63723682cf4c051800e0a9038460bb80fbbb35386b4b23ee7"
+        "zh": "017ae3bddcefb8563654fd2396041efd3632d009e5afe9ed043120215f8948d7",
+        "en": "b9c8d2c6eb1bc26bfea98e2c4674e7a13ef99e10f642e4a32f8e41995babc54d"
       },
-      "reading_sha256": "ae9fd65f76d26880b3415c37968b013025f824f4e28fc2c84cb5a7e884709f7c"
+      "reading_sha256": "be98c64abe14ea3f549d72beaa5501f9cab56777b3ce8ef795e6cadba37f44e2"
     },
     {
       "id": "tau-repeat",
@@ -1713,10 +1734,10 @@
       "statement": "同一任务独立同分布地执行 k 次，全部成功的概率为 p 的 k 次方。",
       "boundary": "一个任务中的 k 个对话轮次不能替代 k 次完整试验。pass@k 另计至少一次成功。",
       "text_sha256": {
-        "zh": "2aa8b760a5e2ada39c67922c535674d49a0629b6b5a70e0e50728dc54ad93da0",
-        "en": "fac2cd46d10c32afdb82b43df5f9af09f22ae4bfff491f1c53f1466f3e8b3967"
+        "zh": "c7259312f3cc06688e8fa013688921f498b7976b88cd90f18e878361431d669f",
+        "en": "df472cf853f6f562e97af2d7e20b565068cb51e2c458cbdc876f99869e368279"
       },
-      "reading_sha256": "86108b494e9b1931005968e84ac7b2305404fe052da69cb520de5ab2add41b1b"
+      "reading_sha256": "de77c41559e3bc14b9929caf22fee28c04a61f1ab1f00c46663599d6b7786eb9"
     },
     {
       "id": "tau-macro",
@@ -1734,10 +1755,10 @@
       "statement": "对逐个任务的全成功概率取平均。两任务单次成功概率为 1 和 0 时，重复四次的平均通过率为 1/2。",
       "boundary": "若先平均再乘方则为 1/16。不同任务的单次平均成功率不足以恢复重复可靠性。",
       "text_sha256": {
-        "zh": "12a3b0abf1d2bce3ca5b5e204114f79d09bf80d2c8bc4419707f39e7943b0e61",
-        "en": "0df0168824fadd47e36e08fb89e2f8ba268d7087efd76d847a54c27f9e320981"
+        "zh": "b162b438b9d80dbd2db030be03f300b9953db61c98681360575f68135a0edca9",
+        "en": "3c111f0e261b0d675728e5a0077f1a03f5ee136b1958fa093e270cc721729fea"
       },
-      "reading_sha256": "cabc7f99dab349de2671eb4ec3721a6e105099962c9d0b34936aa996a5efc201"
+      "reading_sha256": "2273f37f1aee1100bbb0368bdcb37e9f7fcbb9d08ad53e993986a514136c7773"
     },
     {
       "id": "tau-voice",
@@ -1763,7 +1784,7 @@
     },
     {
       "id": "mmau-score",
-      "document": "ch07",
+      "document": "hb06",
       "same_line": [
         "MiMo-Audio",
         "v05.15.25",
@@ -1777,10 +1798,11 @@
       "statement": "v05.15.25 的 Test-mini，Sound 为 81.68%，Avg 为 74.70%。",
       "boundary": "该榜单标识为 MiMo-Audio、7B，未注明 Instruct 后缀。不能据此确认完整检查点或解码方式。",
       "text_sha256": {
-        "zh": "269280c9ab0b400300d2387c8c1c79fe16fe7567cb82fb61ecaa3394fd8cee6d",
-        "en": "2f496d4dde66c040785ea0a90ab2517fdedf82213714144cea439390afb32588"
+        "zh": "4f4f3b3074f600bf2b970aee9f1fe66e6431b3ad2ffea5f785503c6ed980f002",
+        "en": "65784328a103802b606ebbacf45247d2cc6c8a491a0c4b998218c7a8699c65b5"
       },
-      "reading_sha256": "013ee8a71da5cad3c96fe5fd4699e5886c9e1b00569be218e427c64a87ecf01e"
+      "reading_sha256": "7ed1d0e1f8bac54bebb444fa30531e93c805dd5ebf4ec4eb14c51c796c2d9bd9",
+      "ordered": false
     },
     {
       "id": "mmau-handbook",
@@ -1808,8 +1830,8 @@
       "document": "ch07",
       "same_line": [
         "MiMo-Audio-7B-Instruct",
-        "82.58",
-        "74.90"
+        "2512.23808",
+        "74.90%"
       ],
       "reference": "2512.23808v1",
       "source": "https://arxiv.org/html/2512.23808v1",
@@ -1818,14 +1840,15 @@
       "statement": "论文表 8 在 MMAU 报告 Sound 82.58 和 Overall 74.90。",
       "boundary": "这项记录用于区分论文和榜单。论文表 8 不支持榜单 81.68 与 74.70 两数，不能根据相近名称对齐两个检查点。",
       "text_sha256": {
-        "zh": "269280c9ab0b400300d2387c8c1c79fe16fe7567cb82fb61ecaa3394fd8cee6d",
-        "en": "2f496d4dde66c040785ea0a90ab2517fdedf82213714144cea439390afb32588"
+        "zh": "2d6ace0b0a04fa3c698cdc3a6d5eb2c7cb796284e9817cfd840bd05e54a2b873",
+        "en": "7191cb29ccf175b5752c53d641b82bfed211a3a06ba2301fc975c6b0100cfd7c"
       },
-      "reading_sha256": "f9da3a753548e007339395f09a235f26b7237bc3c7d47c6c2cc5065a4543da1e"
+      "reading_sha256": "9f82c6b176ddbe2d7143124a56b6d73f1db58020f42e2a356ff950f5c98e1566",
+      "ordered": false
     },
     {
       "id": "daily-denominator",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
         "Qwen3.5-Omni-Plus",
         "Daily-Omni",
@@ -1840,19 +1863,19 @@
       "statement": "Qwen3.5-Omni-Plus 的 84.68 只用 1,197 题中的 1,175 个有效回答。",
       "boundary": "重复请求后 13 项因请求大小受限、9 项因内容过滤未计。不能把分数当作全题集命中率。",
       "text_sha256": {
-        "zh": "e7c813b5719780ea6d602f1c0d6fc154a60125bc2b2d705733b2d2f69d55f1ff",
-        "en": "d1ced0d3a5d4650a64e1b483913296681559b293628a8fd23a3f6785540ca034"
+        "zh": "6e3ae51130608b676720647744ff093525d9f3d96aa75ec00a36fe1d8602cd87",
+        "en": "dcd7ce5a66668bcac19fe7fc16b881c1bd5ff8106c9a0e8ea6799bef40383d4c"
       },
-      "reading_sha256": "994866c5fa71e3ca50a6d1ceb6007e4a0e305a0cbcb047d7e2674990b4a1afd3"
+      "reading_sha256": "54c68609fae74b8e2de3367e41a049ec4eb59e1694b4210094c87c82917c1590",
+      "ordered": false
     },
     {
       "id": "qwen-worldsense",
-      "document": "ch15",
+      "document": "hb06",
       "same_line": [
-        "Qwen3-Omni-30B-A3B",
+        "Qwen3-Omni-30B-A3B-Thinking",
         "54.0",
-        "54.1",
-        "2509.17765v1"
+        "73.60"
       ],
       "reference": "2509.17765v1",
       "source": "https://arxiv.org/html/2509.17765v1",
@@ -1861,19 +1884,19 @@
       "statement": "WorldSense 的 54.0 属于 30B-A3B-Instruct，54.1 属于 Flash-Instruct。",
       "boundary": "不能将 Flash-Instruct 的成绩移给 30B-A3B-Thinking。",
       "text_sha256": {
-        "zh": "ed459498aea3e57b0bf902d0fb05b014a42d696bc33ecb3feddfa5ac2bbe0f97",
-        "en": "ed2fcd398648ed50f9a0945421d78d73b7dbcae992a6d41db7c68cd80ea46087"
+        "zh": "5409f94c9fe2c2631a5821544902b3762f6baa95a49591f1a55aaf2840058614",
+        "en": "ab77fdf35e9be84cee1b2738750cf2ff39c93504d5faa21b084451249e3cf6b3"
       },
-      "reading_sha256": "ca7940a37a0554b20a5fdd17aa2e3b8599db381b430358db748699cc7663d14e"
+      "reading_sha256": "2cd15d46db6aa6a5f40e9f77a37679163ccb1f96cfd2ad97aa744e8ece185d53",
+      "ordered": false
     },
     {
       "id": "qwen-video-mme",
       "document": "ch15",
       "same_line": [
-        "Qwen3-Omni-30B-A3B",
-        "69.7",
-        "70.5",
-        "w/o sub"
+        "Qwen3-Omni",
+        "69.7/70.5",
+        "Video-MME"
       ],
       "reference": "2509.17765v1",
       "source": "https://arxiv.org/html/2509.17765v1",
@@ -1882,18 +1905,18 @@
       "statement": "30B-A3B 在无字幕条件下，Thinking 为 69.7，Instruct 为 70.5。",
       "boundary": "这两行没有采用短视频带音频的 MiniCPM-o 评测条件。",
       "text_sha256": {
-        "zh": "ed459498aea3e57b0bf902d0fb05b014a42d696bc33ecb3feddfa5ac2bbe0f97",
-        "en": "ed2fcd398648ed50f9a0945421d78d73b7dbcae992a6d41db7c68cd80ea46087"
+        "zh": "4ca71ae2384dc04cf62d0e5846cc637ae83bdcd8dddc89d1520bffb9f5a2a824",
+        "en": "c3d6cd4578a3cfab06540eb12a7e690e7bacd1f38d325b381549c85d4ca7db3d"
       },
-      "reading_sha256": "6aefb9c8255b6c1fd8f3e4f5fe25c9334c762e566aad2275fd49e5f6e92ce19f"
+      "reading_sha256": "5f4dd9b7baac173e4eca04dc0e039b4e4641061dda239e28177bd5a588e977a7",
+      "ordered": false
     },
     {
       "id": "qwen-voice",
-      "document": "ch07",
+      "document": "hb06",
       "same_line": [
         "75.4",
         "77.5",
-        "2509.17765",
         "88.8"
       ],
       "reference": "2509.17765v1",
@@ -1903,10 +1926,11 @@
       "statement": "MMAU-v05.15.25 上 Thinking 为 75.4、Instruct 为 77.5。30B-A3B-Thinking 的 VoiceBench Overall 为 88.8。",
       "boundary": "Flash-Thinking 列的 89.5 与这里的 88.8 分开。",
       "text_sha256": {
-        "zh": "3e31a68ae079902700477f4efdc7bdf76bf22a105c9aa51d2ab4bed675000b96",
-        "en": "465df99e16eb44120ad7bc671bbb55e30f30dadf433951b5179757242b5a4cab"
+        "zh": "5409f94c9fe2c2631a5821544902b3762f6baa95a49591f1a55aaf2840058614",
+        "en": "ab77fdf35e9be84cee1b2738750cf2ff39c93504d5faa21b084451249e3cf6b3"
       },
-      "reading_sha256": "bfb34e6099150a9d706b6cc2c58953d5fb6b798c528c86704d5452a36b7e1874"
+      "reading_sha256": "5ac4a0963f20d2ca92a61c571b0b4ed6e24bde72aa2154fbf38127f2c452e16a",
+      "ordered": false
     },
     {
       "id": "tau-exercise",
@@ -1925,10 +1949,10 @@
       "statement": "重复试验是完整任务的独立重做，不是一次会话内的多个话轮。",
       "boundary": "三个假设概率都是教学输入，不是此论文的产品评测结果。工具参数分数另查 VoiceAgentBench。",
       "text_sha256": {
-        "zh": "13fdeb55fa16fd35c1c978b5f68f9cad5c68443b9a19e4a97f17fa65ef114c02",
-        "en": "11610ea12afae5f21f8c1ad72f78cf6d8eda177536260a259e97d95c6805f065"
+        "zh": "14857815af900fd338eb5efd4a7cdd2e1e11ce71a163172874039ad7b3d8581e",
+        "en": "d07caab64c5be874e836d968fef4c41f1f935260acc3a31e83d00cd07a256f12"
       },
-      "reading_sha256": "59b3287ca56f467b265c12a0447e34b8088831468648462c2951c32af2622ad8"
+      "reading_sha256": "6e9dc797d958ca999c78c15ad0b6536522c40795b0f60b4c250686e6d72ddf50"
     },
     {
       "id": "selection-s1",
@@ -1952,10 +1976,10 @@
       "statement": "六个候选及其准入标记和分数仅用于硬约束和帕累托筛选练习。",
       "boundary": "79.6 和 81.7 不是同一次比较的产品实测值，不能将它们解释为两套服务的同条件排名。",
       "text_sha256": {
-        "zh": "4bf38e16439f36ec8241353dcc657e9a69c60e3dba07f34cb1b83137b9424851",
-        "en": "ede7b5aa94e0f6ae7ece107aad2ab6d8ea30343dcfa4b5f6b6ac332c615d35fd"
+        "zh": "dd9dbb685c90cfd895da086ed401589c77ce79eece146375363924309b5b5008",
+        "en": "f9ea4dc44b8fd538a0a6908808c974c285eaccd5fa6c250330dfe068836e2ff2"
       },
-      "reading_sha256": "4a45253ed3332056f72ebfc0ed4c56f56939d69b482bb63ec71232dfe6aea965"
+      "reading_sha256": "c465abf6565b4b0b0cc1716d8ff7b3aad2e904bf6943ba94bd1ee778bb1ea263"
     },
     {
       "id": "selection-s2",
@@ -1976,10 +2000,10 @@
       "statement": "端侧内存、延迟、质量和可用标记均为练习输入。",
       "boundary": "没有使用真实手机测量这些性能值。",
       "text_sha256": {
-        "zh": "9e6c581d5bd96c2379efe7ccaef92a2905fd2c17afb2858d79979d5fc4f102dd",
-        "en": "a31a6283eb678730b6bbb159f1cc6fa2e1298fd16458996e9897f68113e817f7"
+        "zh": "0dade55b83d18176d45370c10b3666bb414f6eab63aba66449bba1d857e91d27",
+        "en": "b8fe047f8805c6e3e071d20e697040c9f5814d3c96165b50f3eb4aaa4b147825"
       },
-      "reading_sha256": "409bb58647335fa736e524f3fb1251152e834995e7a101467c054d7fcc7c7096"
+      "reading_sha256": "22736c8586df47e8be8a952b4e320599e943d0c78976def17b371431b57637cb"
     }
   ]
 }

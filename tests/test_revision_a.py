@@ -183,7 +183,7 @@ class OpeningChapters(unittest.TestCase):
 
         metrics = json.loads(next((ROOT / "codes/chapters/ch03/reports").glob("figure17_*.json")).read_text())["metrics"]
         points = [(row["bitrate_kbps"], row["pesq_wb"]) for row in metrics["codecs"]]
-        self.assertEqual(len(points), 17)
+        self.assertEqual(len(points), 18)
         for third in (1.00, 1.04):
             expected = sorted((r, q) for r, q in points if not any(
                 x <= r and y >= q and (x < r or y > q) for x, y in points))

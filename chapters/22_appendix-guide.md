@@ -374,7 +374,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 | **L3** | 音画偏移越出 `[-60, +40] ms`；KV $>0.85$ 或 RoPE 错位 | EBU R37 窗内且长程滞后误差近零 | 按严重度参与 `L2–L6` 排序 |
 | **L4** | GRPO 零方差 $>0.35$；$\Delta\mathrm{WER} < -3\ \mathrm{pp}$ 且 MOS 跌 $>0.35$ | 文本掉分 $\le 1.5\ \mathrm{pp}$ 且盲听达标 | 音频 CoT $\alpha_{\mathrm{aud}} < 0.05$ 作离线 `L4` 探针 |
 | **L5** | 幻影比 $>0.15$ 或旧工具 $>0$；误打断 $>25\%$；$p95 > 800\ \mathrm{ms}$ | 泄漏 $=0$；误打断 $<5\%$；$p95 \le 400\ \mathrm{ms}$ | 按严重度参与 `L2–L6` 排序 |
-| **L6** | $\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$；SER 跌 $>3\ \mathrm{pp}$ 且 $|\Delta\mathrm{WER}|<1.5$；缓存 $<40\%$ 且 $>0.12\ \mathrm{USD/min}$ | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$；SER 跌 $\le 1.5\ \mathrm{pp}$；缓存 $\ge 80\%$ | 按严重度参与 `L2–L6` 排序 |
+| **L6** | $\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$；SER 跌 $>3\ \mathrm{pp}$ 且 $\lvert \Delta\mathrm{WER}\rvert <1.5$；缓存 $<40\%$ 且 $>0.12\ \mathrm{USD/min}$ | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$；SER 跌 $\le 1.5\ \mathrm{pp}$；缓存 $\ge 80\%$ | 按严重度参与 `L2–L6` 排序 |
 
 > **值班实录：一次由浏览器 AEC 旁路引发的四重告警风暴**
 > 网页客服上线后同时爆出打断率 `60%`、ASR 识别出助手台词、上下文频繁截断、延迟超 `1.5 s` 四重红灯。值班工程师先按图 141 在 `L1` 抓 30 秒双声道录音，测得 $\mathrm{ERLE} = 3\ \mathrm{dB} < 10\ \mathrm{dB}$；排查发现 WebAudio 直连 `audioContext.destination` 绕过了 Chromium AEC3 参考，改经 `MediaStreamAudioDestinationNode` 绑定至 DOM `<audio>` 后，ERLE 恢复至 `24 dB`，四条告警同步归零。
@@ -812,6 +812,7 @@ $\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$，$\mathcal{D}_{\mathr
 | **Tier 2 · 单卡 GPU 微调** | 主线二 LoRA SFT + 量化部署 | 单卡 RTX 4090（24 GiB）或 A100（80 GiB） | 2～4 天 |
 
 > **前 30 分钟冷启动 Checklist**：
+>
 > 1. 运行 `.venv/bin/python scripts/omni_lab.py run appendix_b`（或 `run C08 --trace`），确认 12 案排障快照全部命中；
 > 2. 打开 **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** 跑通 Workshop 1 的 Tier 0 零费用本地干跑（验证 `GenerationFence` 与 `PhantomRollbackController`）；
 > 3. 按硬件二选一：配置麦克风与 API Key 拉起主线一 WebRTC 通话，或备齐 24 GiB 单卡启动主线二 10 条样本过拟合自检。

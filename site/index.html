@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -145,21 +145,21 @@ window.MathJax = {
     <div class="course-intro">
       <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">信息截止 2026-12-25</span></p>
       <h1 id="course-title" tabindex="-1">全模态与语音语言模型教程<br><span>从底层原理到 Voice Agent 实践</span></h1>
-      <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、6 个实验室与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
+      <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、14 枚交互实验室/微模拟器与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
       <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类开口说话每秒只有约 3～5 个文本 token。本书从这道跨越三个数量级的速率鸿沟出发，由浅入深讲清神经编解码、多流全模态主干、语音生成、全双工实时打断、音频强化学习与低显存流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">第 0 章关卡 1A–1B 底座</a>
-        <a class="course-secondary" href="#course-labs">▶ 6 个免安装实验室</a>
+        <a class="course-secondary" href="#course-labs">▶ 14 枚免安装实验室与微模拟器</a>
         <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
         <div><strong>26 篇主文档 + 8 篇实战手册</strong><span>导读、前哨、第 0～20 章、附录 A/B/C 与端到端实战</span></div>
         <div><strong>338 道零 GPU 练习 · 36 个核</strong><span>纯 NumPy 逐行可复算，普通笔记本即可跑通</span></div>
-        <div><strong>112 段试听音频 + 6 个实验室</strong><span>共享增益失效对照 + 免安装离线 WebAudio</span></div>
+        <div><strong>112 段试听音频 + 14 枚实验室</strong><span>6 个综合实验室 + 8 个章节微模拟器（免安装离线）</span></div>
         <div><strong>169 张双语原理图 · 全离线</strong><span>自带中英静态课程站与标签化 A4 合订本 PDF</span></div>
       </div>
-      <p class="course-note">26 篇中英双语主文档 · 8 篇源码与实战手册 · 169 张双语原理图 · 112 段确定性试听 WAV · 6 个离线互动实验室<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">信息截止日期：2026-12-25</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</span></p>
+      <p class="course-note">26 篇中英双语主文档 · 8 篇源码与实战手册 · 169 张双语原理图 · 112 段确定性试听 WAV · 14 枚离线交互实验室/微模拟器<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">信息截止日期：2026-12-25</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
@@ -513,7 +513,7 @@ window.MathJax = {
         <p class="course-track3-who">面向学术研究者、后训练与推理专家，以及复现开源权重或上线子 400 ms 语音智能体的团队。</p>
         <ol class="course-track3-steps">
           <li>精读 Ch07–Ch08 与前沿四篇（Ch17–Ch20），并按需查 <a href="23_appendix-advanced-math.html">附录 C（Ch23）</a> 关卡 3 严格证明。</li>
-          <li>查阅 <a href="research/index.html">HB-00</a>–<a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>（<code>251</code> 个 SHA 固定仓库）：<a href="research/01_codecs_and_tokenizers.html">HB-01</a> 编解码、<a href="research/02_asr_tts_and_omni_models.html">HB-02</a> 配方、<a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL、<a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 部署、<a href="research/05_exercises_audio_and_labs.html">HB-05</a> 练习。</li>
+          <li>查阅 <a href="research/index.html">HB-00</a>–<a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>（<code>268</code> 个 SHA 固定仓库）：<a href="research/01_codecs_and_tokenizers.html">HB-01</a> 编解码、<a href="research/02_asr_tts_and_omni_models.html">HB-02</a> 配方、<a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL、<a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 部署、<a href="research/05_exercises_audio_and_labs.html">HB-05</a> 练习。</li>
           <li>完成 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>：子 400 ms WebRTC 智能体工坊与双语 Omni LoRA SFT 部署工坊。</li>
         </ol>
         <div class="course-track3-cta">
@@ -732,8 +732,8 @@ window.MathJax = {
 
   <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
     <p class="course-kicker">单文件离线 HTML5 + WebAudio · 一键触发关键反例</p>
-    <h2 id="course-labs-title">6 个免安装浏览器互动实验室</h2>
-    <p class="course-section-intro">无需显卡、无需装 Python，点开网页就能拖滑块、看实时波形与频谱，并用一键“反例开关”亲手把系统弄坏再修好（均支持页内中英切换）。</p>
+    <h2 id="course-labs-title">14 枚免安装浏览器交互实验室与章节微模拟器</h2>
+    <p class="course-section-intro">无需显卡、无需装 Python，点开网页就能拖滑块、看实时波形与频谱，并用一键“反例开关”亲手把系统弄坏再修好（含 6 个综合浏览器实验室 + 8 个章节专题微模拟器，均支持页内中英切换）。</p>
     <div class="course-labs-grid">
       <a class="course-lab-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">前哨 · 第 2、3、20 章</span></div>
@@ -772,9 +772,20 @@ window.MathJax = {
         <span class="course-lab-fail">一键反例：声码器全 INT4 电流蜂鸣 &amp; 混成单声道声像坍缩正中</span>
       </a>
     </div>
+    <div class="course-frontier-bar" aria-label="8 个章节专题微模拟器">
+      <span>8 个章节微模拟器（Sim-01～Sim-16）：</span>
+      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 第 0 章采样/STFT/RoPE</a>
+      <a href="../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · 第 2 章梅尔谱与感受野</a>
+      <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · 第 4 章 CTC/RNN-T/TDT 格点</a>
+      <a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 第 11–12 章混合配比与遗忘</a>
+      <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 第 15 章混说 WER/CER/MER</a>
+      <a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 第 16 章三代水印与合规</a>
+      <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 第 17 章掩码扩散与 σ-VAE</a>
+      <a href="../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · 第 19 章音画同步与急停</a>
+    </div>
     <p class="course-lab-footer">
-      <span>所有实验室零外部依赖，双击本地 HTML 即可离线运行。</span>
-      <a href="../assets/readme/lab/README.md">查看 6 个实验室完整实验清单与使用说明 →</a>
+      <span>全部 14 枚实验室与微模拟器零外部依赖，双击本地 HTML 即可离线运行。</span>
+      <a href="../assets/readme/lab/README.md">查看实验室完整实验清单与使用说明 →</a>
     </p>
   </section>
 
@@ -1066,13 +1077,13 @@ window.MathJax = {
 <tr>
 <td>阶段 4 · 第 12 章</td>
 <td><a href="12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>（关卡 2b）</td>
-<td>3 张</td>
+<td>2 张</td>
 <td>部署五大反遗忘防线、实现 <code>varlen</code> 打包并化解 DPO 时长偏置（SimPO/KTO）</td>
 </tr>
 <tr>
 <td>阶段 4 · 第 13 章</td>
 <td><a href="13_audio-reinforcement-learning.html"><code>13_audio-reinforcement-learning.md</code></a>（关卡 2b+3）</td>
-<td>6 张</td>
+<td>7 张</td>
 <td>从极简 MDP 攻克在线 GRPO/GSPO、Flow-GRPO、DiffRO 与全双工 DuplexPO</td>
 </tr>
 <tr>
@@ -1461,7 +1472,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

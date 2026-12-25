@@ -3,755 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f28e90476263">
+<meta name="tutorial-source-digest" content="15d05ed23c47">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
-<style>
-:root {
-  color-scheme: light;
-  --bg: #F6F4EF;
-  --panel: #FFFFFF;
-  --panel-soft: #FAF8F3;
-  --ink: #1C1E21;
-  --muted: #5A554D;
-  --accent: #1F5A92;
-  --accent-warm: #B84A2E;
-  --ok: #237263;
-  --line: #DDD7CB;
-  --code-bg: #F3EFE6;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-html:has(:target) { scroll-behavior: auto; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-}
-.skip-link {
-  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
-}
-.skip-link:focus {
-  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
-  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
-  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
-  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
-  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
-}
-.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
-.sidebar, .main { min-width: 0; max-width: 100%; }
-.sidebar {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  background: var(--panel-soft); border-right: 1px solid var(--line);
-  padding: 1.2rem 1rem 2rem; font-size: .9rem;
-}
-.sidebar-drawer { display: block; }
-.sidebar-toggle { display: none; }
-.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
-.content { min-width: 0; max-width: 100%; }
-.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
-.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
-.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
-.nav-list { list-style: none; padding: 0; margin: 0; }
-.nav-list li { margin: .18rem 0; }
-.nav-list a {
-  display: block; padding: .28rem .48rem; border-radius: .34rem;
-  color: var(--ink); text-decoration: none; line-height: 1.38;
-}
-.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
-.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
-.brand:focus-visible,
-.nav-list a:focus-visible,
-.lang-pill a:focus-visible,
-.breadcrumb a:focus-visible,
-.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
-.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
-.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
-.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
-.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
-body.course-page #main-content {
-  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
-  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
-}
-body.course-page .footer-meta {
-  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
-  padding: .85rem .25rem 0;
-}
-.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
-.breadcrumb a { color: var(--accent); text-decoration: none; }
-.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
-.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
-.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 72px; }
-#main-content:focus { outline: none; }
-h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
-h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
-h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
-h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
-p { margin: .78rem 0; }
-p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
-a { color: var(--accent); text-underline-offset: .2em; }
-a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
-a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
-a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
-span.equation-anchor { display: block; }
-.equation-anchor { max-width: 100%; min-width: 0; }
-.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
-blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
-blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
-code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
-.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
-pre code { background: none; padding: 0; overflow-wrap: normal; }
-.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
-.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
-.table-wrap > table { margin: 0; }
-th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
-img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-.book-figure {
-  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
-  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
-  text-align: center;
-}
-.book-figure .figure-original { display: block; text-decoration: none; }
-.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
-.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
-audio { max-width: 100%; display: block; }
-.audio-sample {
-  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
-  margin: .42rem 0 .65rem; border-radius: 8px;
-}
-.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
-td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
-.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
-.pager a { text-decoration: none; font-weight: 600; }
-.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[jax="SVG"][display="true"],
-mjx-container[display="true"] {
-  display: flex !important;
-  justify-content: safe center;
-  overflow-x: auto;
-  overflow-y: hidden;
-  max-width: 100%;
-  min-width: 0 !important;
-  padding: 4px 2px;
-  -webkit-overflow-scrolling: touch;
-}
-mjx-container[display="true"] > svg {
-  flex: 0 0 auto;
-  max-width: none;
-}
-@media screen {
-  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
-    min-width: 0 !important;
-  }
-  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
-  .equation-anchor[data-stacked-tag]::after {
-    display: block;
-    text-align: right;
-    content: attr(data-stacked-tag);
-    margin-top: -.5em;
-    font-variant-numeric: tabular-nums;
-  }
-}
-mjx-container[display="true"].math-scrollable {
-  justify-content: flex-start;
-  padding: 4px 2px 9px;
-  border-radius: 4px;
-  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
-}
-@supports (-moz-appearance: none) {
-  mjx-container[display="true"].math-scrollable {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
-  }
-}
-mjx-container[display="true"].math-scrollable.math-scrolled-end {
-  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
-}
-mjx-container[display="true"].math-scrollable:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
-  height: 6px;
-}
-mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
-  background: rgba(221, 215, 203, .55);
-  border-radius: 999px;
-}
-mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
-  background: rgba(31, 90, 146, .48);
-  border-radius: 999px;
-}
-mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
-  background: rgba(31, 90, 146, .72);
-}
-mjx-container:not([display="true"]) {
-  max-width: 100%;
-}
-mjx-container:not([display="true"]) > svg {
-  max-width: 100%;
-  height: auto;
-}
-mjx-assistive-mml {
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-  max-width: 1px !important;
-}
-.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
-.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
-.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
-a .tutorial-exercise-id { color: inherit; }
-h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
-h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
-p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
-.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
-.tutorial-exercise-card > :first-child { margin-top: 0; }
-.tutorial-exercise-card > :last-child { margin-bottom: 0; }
-.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
-.tutorial-problem-box > :first-child { margin-top: 0; }
-.tutorial-problem-box > :last-child { margin-bottom: 0; }
-p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
-p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
-.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
-.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
-.tutorial-solution-box > :first-child { margin-top: 0; }
-.tutorial-solution-box > :last-child { margin-bottom: 0; }
-p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
-p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
-.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
-details.tutorial-disclosure,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) {
-  margin: .62rem 0 .92rem;
-  padding: .62rem .95rem;
-  border: 1px solid var(--line);
-  border-left: 3.5px solid var(--accent);
-  border-radius: 0 5px 5px 0;
-  background: var(--panel-soft);
-  min-width: 0;
-  max-width: 100%;
-}
-details.tutorial-disclosure > summary,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary {
-  position: relative;
-  display: block;
-  margin: -.62rem -.95rem;
-  padding: .54rem 2.3rem .54rem .95rem;
-  list-style: none;
-  cursor: pointer;
-  font-weight: 650;
-  line-height: 1.45;
-  color: #184775;
-  border-radius: 0 4px 4px 0;
-  user-select: none;
-  transition: background-color .14s ease, color .14s ease;
-}
-details.tutorial-disclosure > summary::-webkit-details-marker,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::-webkit-details-marker { display: none; }
-details.tutorial-disclosure > summary::marker,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::marker { content: ""; }
-details.tutorial-disclosure > summary::after,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::after {
-  content: "▸";
-  position: absolute;
-  right: .85rem;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: .92em;
-  color: currentColor;
-  opacity: .78;
-  transition: transform .16s ease;
-}
-details.tutorial-disclosure[open] > summary,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown)[open] > summary {
-  margin-bottom: .65rem;
-  border-bottom: 1px solid rgba(28, 30, 33, .10);
-  border-radius: 0 4px 0 0;
-}
-details.tutorial-disclosure[open] > summary::after,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown)[open] > summary::after {
-  transform: translateY(-50%) rotate(90deg);
-}
-details.tutorial-disclosure > summary:hover,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary:hover { background: rgba(31, 90, 146, .06); }
-details.tutorial-disclosure > summary:focus-visible,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary:focus-visible {
-  outline: 2.5px solid var(--accent-warm);
-  outline-offset: 2px;
-}
-details.tutorial-disclosure > summary + *,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary + * { margin-top: 0; }
-details.tutorial-disclosure > :last-child,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > :last-child { margin-bottom: 0; }
-details.tutorial-disclosure > p.tutorial-solution-lead,
-details.tutorial-disclosure > p.tutorial-problem-lead,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > p.tutorial-solution-lead,
-.main details:not(.sidebar-drawer):not(.topnav-dropdown) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
-details.tutorial-hint,
-.tutorial-hint-box {
-  border-color: #E7D7B9;
-  border-left-color: #B87324;
-  background: #FDF8EE;
-}
-details.tutorial-hint > summary,
-.tutorial-hint-box > summary { color: #7A4B0C; }
-details.tutorial-hint > summary:hover,
-.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
-details.tutorial-hint[open] > summary,
-.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
-details.tutorial-solution,
-details.tutorial-solution-box {
-  border-color: #CFE0DA;
-  border-left-color: var(--ok);
-  background: #F3F7F5;
-}
-details.tutorial-solution > summary,
-details.tutorial-solution-box > summary { color: #1D5E51; }
-details.tutorial-solution > summary:hover,
-details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
-details.tutorial-solution[open] > summary,
-details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
-.tutorial-disclosure-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem;
-  margin: .85rem 0 1rem;
-  padding: .48rem .72rem;
-  background: var(--panel-soft);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.tutorial-disclosure-btn {
-  appearance: none;
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 600;
-  line-height: 1.3;
-  padding: .32rem .72rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
-}
-.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
-.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
-.tutorial-disclosure-btn[data-kind="hint"]:hover,
-.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
-.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
-.tutorial-disclosure-btn[data-kind="solution"]:hover,
-.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
-.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
-@media print {
-  .tutorial-disclosure-toolbar { display: none !important; }
-  details.tutorial-disclosure,
-  .main details:not(.sidebar-drawer):not(.topnav-dropdown) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
-  details.tutorial-disclosure > summary,
-  .main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary { break-after: avoid; page-break-after: avoid; }
-  details.tutorial-disclosure > summary::after,
-  .main details:not(.sidebar-drawer):not(.topnav-dropdown) > summary::after { display: none; }
-}
-@media (max-width: 920px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
-  .brand { margin-bottom: .15rem; font-size: .98rem; }
-  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
-  .sidebar-toggle {
-    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
-    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
-    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
-    cursor: pointer; list-style: none; user-select: none;
-  }
-  .sidebar-toggle::-webkit-details-marker { display: none; }
-  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
-  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
-  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
-  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
-}
-
-.page-col { min-width: 0; max-width: 100%; display: flex; flex-direction: column; }
-.site-topbar {
-  position: sticky; top: 0; z-index: 40;
-  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line, #DDD7CB);
-  padding: 0.45rem 1rem; width: 100%; box-sizing: border-box;
-}
-.site-topnav {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 0.45rem 0.7rem; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;
-}
-.topnav-links, .topnav-actions {
-  display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; min-width: 0;
-}
-.topnav-link, .topnav-btn, .topnav-search-btn, .topnav-lang {
-  display: inline-flex; align-items: center; gap: 0.3rem;
-  padding: 0.3rem 0.58rem; border-radius: 7px; border: 1px solid transparent;
-  font-size: 0.85rem; line-height: 1.25; color: var(--ink, #1C1E21);
-  background: transparent; text-decoration: none; white-space: nowrap;
-  cursor: pointer; font-family: inherit;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-}
-.topnav-link:hover, .topnav-btn:hover, .topnav-search-btn:hover, .topnav-lang:hover {
-  background: var(--panel-soft, #FAF8F3); border-color: var(--line, #DDD7CB); color: var(--accent, #1F5A92);
-}
-.topnav-link[aria-current="page"], .topnav-menu-item[aria-current="page"] {
-  background: var(--panel-soft, #FAF8F3); border-color: var(--accent, #1F5A92);
-  color: var(--accent, #1F5A92); font-weight: 600;
-}
-.topnav-dropdown {
-  position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: transparent;
-}
-.topnav-btn { list-style: none; font-weight: 500; }
-.topnav-btn::-webkit-details-marker { display: none; }
-.topnav-btn::marker { content: ""; }
-.topnav-btn::after { content: "▾"; font-size: 0.72em; opacity: 0.72; margin-left: 0.1rem; }
-.topnav-dropdown[open] > .topnav-btn {
-  background: var(--panel-soft, #FAF8F3); border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92);
-}
-.topnav-menu {
-  position: absolute; top: calc(100% + 6px); left: 0; z-index: 90;
-  min-width: 280px; max-width: min(390px, calc(100vw - 24px));
-  max-height: min(68vh, 440px); overflow-y: auto; padding: 0.38rem;
-  border-radius: 10px; border: 1px solid var(--line, #DDD7CB);
-  background: var(--panel, #FFFFFF); box-shadow: 0 12px 30px rgba(28, 30, 33, 0.12);
-  display: flex; flex-direction: column; gap: 0.18rem;
-}
-.topnav-dropdown[data-topnav-menu="labs"] > .topnav-menu {
-  left: auto; right: 0;
-}
-.topnav-menu-item {
-  display: flex; align-items: baseline; gap: 0.5rem;
-  padding: 0.42rem 0.55rem; border-radius: 7px; border: 1px solid transparent;
-  font-size: 0.84rem; line-height: 1.32; color: var(--ink, #1C1E21); text-decoration: none;
-}
-.topnav-menu-item:hover { background: var(--panel-soft, #FAF8F3); color: var(--accent, #1F5A92); }
-.topnav-badge {
-  flex: 0 0 auto; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
-  padding: 0.1rem 0.38rem; border-radius: 4px;
-  background: rgba(31, 90, 146, 0.1); color: var(--accent, #1F5A92);
-}
-.topnav-badge--lab { background: rgba(184, 74, 46, 0.1); color: var(--accent-warm, #B84A2E); }
-.topnav-item-title { min-width: 0; overflow-wrap: anywhere; }
-.topnav-search-btn {
-  border-color: var(--line, #DDD7CB); background: var(--panel-soft, #FAF8F3); color: var(--ink, #1C1E21);
-}
-.topnav-search-btn kbd {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem;
-  padding: 0.05rem 0.32rem; border-radius: 4px; border: 1px solid var(--line, #DDD7CB);
-  background: var(--panel, #FFFFFF); color: var(--ink, #1C1E21);
-}
-.topnav-lang { border-color: var(--line, #DDD7CB); font-weight: 600; color: var(--accent, #1F5A92); }
-.topnav-link:focus-visible, .topnav-btn:focus-visible, .topnav-search-btn:focus-visible,
-.topnav-lang:focus-visible, .topnav-menu-item:focus-visible {
-  outline: 2.5px solid var(--accent-warm, #B84A2E); outline-offset: 2px;
-}
-@media (max-width: 920px) {
-  h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 112px; }
-  .site-topbar { flex-wrap: wrap; gap: 0.38rem; padding: 0.48rem 0.75rem; }
-  .site-topnav { gap: 0.36rem; }
-  .topnav-menu,
-  .topnav-dropdown[data-topnav-menu="labs"] > .topnav-menu {
-    position: fixed; left: 12px; right: 12px; top: auto; width: auto;
-    max-width: calc(100vw - 24px); max-height: min(68vh, 440px); overflow-y: auto; z-index: 90;
-  }
-}
-@media (max-width: 639px) {
-  .topnav-search-btn kbd { display: none; }
-  .topnav-link, .topnav-btn, .topnav-search-btn, .topnav-lang { padding: 0.28rem 0.46rem; font-size: 0.81rem; }
-}
-@media print {
-  .site-topbar, .omni-search-backdrop { display: none !important; }
-}
-
-/* Offline Site Search Modal (zero-CDN, mobile-friendly, matches SITE_CSS tokens) */
-html.omni-search-open,
-html.omni-search-open body {
-  overflow: hidden;
-}
-
-.omni-search-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: max(12px, 5vh) 10px 16px;
-  background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  box-sizing: border-box;
-}
-
-.omni-search-backdrop[hidden] {
-  display: none !important;
-}
-
-.omni-search-dialog {
-  width: min(720px, calc(100vw - 20px));
-  max-height: min(82vh, 680px);
-  display: flex;
-  flex-direction: column;
-  background: var(--card, var(--surface, #ffffff));
-  color: var(--text, #0f172a);
-  border: 1px solid var(--border, #dbe3ee);
-  border-radius: 14px;
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.omni-search-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border, #dbe3ee);
-  flex-shrink: 0;
-  background: var(--card, var(--surface, #ffffff));
-}
-
-.omni-search-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
-  line-height: 1.4;
-  padding: 8px 10px;
-  border: 1px solid var(--border, #cbd5e1);
-  border-radius: 8px;
-  background: var(--bg, #f8fafc);
-  color: var(--text, #0f172a);
-  outline: none;
-  box-sizing: border-box;
-}
-
-.omni-search-input:focus {
-  border-color: var(--accent, #2563eb);
-  box-shadow: 0 0 0 3px var(--accent-soft, rgba(37, 99, 235, 0.16));
-}
-
-.omni-search-clear,
-.omni-search-close {
-  flex: 0 0 auto;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--muted, #475569);
-  background: var(--bg, #f1f5f9);
-  border: 1px solid var(--border, #cbd5e1);
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.omni-search-clear:hover,
-.omni-search-close:hover {
-  color: var(--text, #0f172a);
-  border-color: var(--accent, #2563eb);
-}
-
-.omni-search-chips {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 6px;
-  padding: 8px 14px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border-bottom: 1px solid var(--border, #e2e8f0);
-  flex-shrink: 0;
-  scrollbar-width: thin;
-}
-
-.omni-search-chip {
-  flex: 0 0 auto;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--muted, #475569);
-  background: transparent;
-  border: 1px solid var(--border, #cbd5e1);
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.omni-search-chip:hover {
-  border-color: var(--accent, #2563eb);
-  color: var(--text, #0f172a);
-}
-
-.omni-search-chip.is-active {
-  background: var(--accent, #2563eb);
-  border-color: var(--accent, #2563eb);
-  color: #ffffff;
-}
-
-.omni-search-status {
-  padding: 6px 14px;
-  font-size: 12px;
-  color: var(--muted, #64748b);
-  flex-shrink: 0;
-  min-height: 18px;
-}
-
-.omni-search-results {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 10px 12px;
-  box-sizing: border-box;
-}
-
-.omni-search-item {
-  display: block;
-  padding: 10px 12px;
-  margin-bottom: 6px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  text-decoration: none;
-  color: inherit;
-  background: transparent;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.omni-search-item:hover,
-.omni-search-item.is-active {
-  background: var(--accent-soft, rgba(37, 99, 235, 0.08));
-  border-color: var(--accent, rgba(37, 99, 235, 0.35));
-}
-
-.omni-search-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 3px;
-}
-
-.omni-search-badge {
-  display: inline-block;
-  padding: 2px 7px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
-  border-radius: 5px;
-  color: var(--accent, #1d4ed8);
-  background: var(--accent-soft, rgba(37, 99, 235, 0.12));
-}
-
-.omni-search-doc {
-  font-size: 11px;
-  color: var(--muted, #64748b);
-}
-
-.omni-search-title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text, #0f172a);
-}
-
-.omni-search-snippet {
-  margin-top: 3px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted, #475569);
-}
-
-.omni-search-mark {
-  background: rgba(250, 204, 21, 0.42);
-  color: inherit;
-  border-radius: 2px;
-  padding: 0 2px;
-}
-
-.omni-search-empty {
-  padding: 18px 12px;
-  text-align: center;
-  color: var(--muted, #64748b);
-  font-size: 13px;
-}
-
-.omni-search-hint {
-  margin: 0 0 12px;
-}
-
-.omni-search-quick {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.omni-search-quick-btn {
-  padding: 6px 12px;
-  font-size: 12.5px;
-  color: var(--text, #0f172a);
-  background: var(--bg, #f1f5f9);
-  border: 1px solid var(--border, #cbd5e1);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.omni-search-quick-btn:hover {
-  border-color: var(--accent, #2563eb);
-  color: var(--accent, #2563eb);
-}
-
-.omni-search-footer {
-  padding: 8px 14px;
-  font-size: 11.5px;
-  color: var(--muted, #64748b);
-  border-top: 1px solid var(--border, #e2e8f0);
-  flex-shrink: 0;
-  text-align: center;
-}
-
-@media (max-width: 640px) {
-  .omni-search-backdrop {
-    padding: 8px 6px 12px;
-  }
-
-  .omni-search-dialog {
-    width: calc(100vw - 12px);
-    max-height: 88vh;
-    border-radius: 12px;
-  }
-
-  .omni-search-header {
-    padding: 10px;
-  }
-
-  .omni-search-chips {
-    padding: 6px 10px;
-  }
-
-  .omni-search-footer {
-    display: none;
-  }
-}
-
-
-body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
-.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
-.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
-.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-</style>
+<meta name="omni-site-root" content="../">
+<meta name="omni-repo-root" content="../../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/site.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -773,10 +30,14 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-15</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">
+<li><a href="../ecosystem.html">Ecosystem &amp; 3-Track Cost Workbench</a></li>
+<li><a href="../glossary.html">Interactive Glossary &amp; Symbol Disambiguation</a></li>
+</ul>
 <div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
 <li><a href="../index.html">Overview &amp; Navigation</a>
 </li>
@@ -852,7 +113,7 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -867,35 +128,51 @@ window.MathJax = {
   </aside>
   <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><a class="topnav-link" href="../index.html#course-three-tracks"><span>3-Track Guide</span></a><a class="topnav-link" href="../00a_quickstart.html"><span>15-Min Start</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks (HB-00-07)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html" aria-current="page"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Browser Labs (Lab 1-6)</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../../docs/glossary.md#english"><span>Glossary</span></a></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html" aria-current="page"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Labs</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="Toggle beginner concise mode">Beginner</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span>
       <span class="lang-pill">
-        <a href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
         <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
+    <div class="beginner-banner" role="status"><span>Beginner concise mode active: advanced proofs and extended readings are hidden.</span><button type="button" class="page-tool-btn" data-toggle-beginner>Show full derivations</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div>
     <div class="content">
       <h1>Handbook 05: Guide to 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs (HB-05)</h1>
 <blockquote>
-<p><strong>Scope.</strong> Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. The 112 synthetic recordings, nine separately indexed real excerpts and six browser labs serve different checks.</p>
+<p><strong>Scope (Information cutoff: 2026-12-25).</strong> Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. All 18 chapter audio generators deterministically derive 112 contrastive WAVs from 18 bundled real-audio master clips (alongside nine separately indexed LibriVox excerpts), paired with 14 interactive browser labs &amp; micro-simulators (6 full labs + 8 chapter micro-simulators) for listening and numerical checks.</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>; every path, exercise ID, CLI flag, and audio manifest is verified directly against the current repository tree.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Learner Onboarding: Unified CLI Cheat Sheet &amp; 30-Minute Route (<code>[A-Source Verified]</code>)</h2>
-<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>338 exercises</strong>, auditions all <strong>112 controlled WAVs</strong>, and opens all <strong>6 interactive browser labs</strong> completely offline.</p>
+<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>338 exercises</strong>, auditions all <strong>112 real-source contrastive WAVs</strong> (from 18 bundled master clips), and opens all <strong>14 interactive browser labs &amp; micro-simulators</strong> (6 labs + 8 micro-simulators) completely offline.</p>
 <h3 id="sec-1-1">1.1 Unified Zero-GPU Runner CLI Cheat Sheet</h3>
-<p>The <a href="../../codes/chapters/ch00/cli_runner.py">CLI runner</a> covers <code>ch00</code> through <code>ch19</code> and the three appendices. Use <code>--list</code> to check local keys first.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Unified Flag / Syntax &amp; Meaning)"><table>
+<p>The <a href="../../codes/chapters/ch00/cli_runner.py">CLI runner</a> covers the underlying compatibility packages (<code>ch00</code> through <code>ch19</code> and <code>appendix_a</code> through <code>appendix_c</code>) backing all 26 core documents. <strong>Prefer the unified semantic CLI <code>omni-lab</code></strong> (routed automatically via <code>scripts/book_manifest.json</code> by current 26-document chapter ID so you never have to memorize compatibility package names); when invoking modules directly via <code>python -m codes.chapters.&lt;code_pkg&gt;.*</code>, run <code>--list</code> first to confirm local keys.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Unified Entry / Flag / Syntax &amp; Meaning)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Unified Flag</th>
+<th scope="col" style="text-align: left;">Unified Entry / Flag</th>
 <th scope="col" style="text-align: left;">Syntax &amp; Meaning</th>
 <th scope="col" style="text-align: left;">Typical Beginner Usage</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td style="text-align: left;"><strong><code>omni-lab run &lt;chID&gt; &lt;EID&gt;</code></strong></td>
+<td style="text-align: left;">Route by <strong>current 26-chapter ID</strong> to its compatibility package and run one exercise (supports <code>--trace</code>, <code>--json</code>, <code>--mode student</code>)</td>
+<td style="text-align: left;"><code>omni-lab run ch04 E04-01 --trace</code> or <code>omni-lab run ch11 E11-01</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>omni-lab list &lt;chID&gt;</code></strong></td>
+<td style="text-align: left;">List all exercises, difficulty badges, and compatibility package paths for a current chapter</td>
+<td style="text-align: left;"><code>omni-lab list ch09</code> or <code>omni-lab list appendix_b</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>omni-lab audio &lt;chID&gt;</code></strong></td>
+<td style="text-align: left;">Dispatch <code>--guide</code>, <code>--check</code>, or <code>--custom-*</code> to the chapter's audio generator by current chapter ID</td>
+<td style="text-align: left;"><code>omni-lab audio ch09 --guide --lang en</code></td>
+</tr>
 <tr>
 <td style="text-align: left;"><code>--list</code></td>
 <td style="text-align: left;">List chapter exercises without running compute, showing tier, epistemic badge, and equations</td>
@@ -938,7 +215,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><code>--check-student</code></td>
-<td style="text-align: left;">Verify <code>codes/chapters/ch00..ch19/student/</code> (<code>STUDENT_TASKS</code>) fill-ins (exit code <code>1</code> on incomplete/mismatch, zero oracle leak)</td>
+<td style="text-align: left;">Verify <code>codes/chapters/&lt;code_pkg&gt;/student/</code> (<code>STUDENT_TASKS</code>) fill-ins (exit code <code>1</code> on incomplete/mismatch, zero oracle leak)</td>
 <td style="text-align: left;"><code>--mode student --check-student</code></td>
 </tr>
 <tr>
@@ -952,11 +229,17 @@ window.MathJax = {
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Run the 15-minute quickstart demo and Chapter 0 foundational math exercises
+# 1. Recommended: unified semantic CLI omni-lab (routes directly by current 26-chapter ID)
+omni-lab list ch04                              # Ch. 4 ASR (auto-routes to compatibility pkg ch05)
+omni-lab run ch04 E04-01 --trace                # Run Ch. 4 Ex. 1 with step-by-step trace
+omni-lab run ch11 E11-01 --json                 # Run Ch. 11 Data Eng. Ex. 1 (compat pkg ch09)
+omni-lab audio ch09 --guide --lang en           # Ch. 9 full-duplex audio guide (compat pkg ch11)
+
+# 2. Direct module invocation: 15-minute quickstart demo and Chapter 0 foundational math exercises
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 
-# 2. Unified CLI demo (using Chapter 11's 8 data-engineering &amp; pretraining labs)
+# 3. Direct module CLI demo (Chapter 11's 8 data-engineering &amp; pretraining labs in compat pkg ch09)
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
@@ -965,7 +248,8 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student --lang en
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0 --lang en
 
-# 3. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
+# 4. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
+# Current chapter &lt;-&gt; compat pkg: Ch. 6 (ch04), Ch. 11 (ch09), Ch. 12-13 (ch10), Ch. 14 (ch13)
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
@@ -982,14 +266,14 @@ pip install -r requirements.txt
 <h3 id="sec-1-2">1.2 Only 30 Minutes? Three-Step Auditory &amp; Lab Starter Route</h3>
 <ol>
 <li><strong>Minutes 0–10 (Two Zero-Install Browser Labs)</strong>: Double-click <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, sweep <code>Q=1-&gt;8</code>, and toggle the Mandarin four-tone counterexample; then open <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> and toggle cafe-noise backchanneling to see 1150 ms cascade cutoff vs. 320 ms full-duplex continuation.</li>
-<li><strong>Minutes 10–20</strong>. Follow <code>--guide</code> for <code>ch04</code> delayed echo, <code>ch09</code> recursive collapse, <code>ch10</code> frozen-ASR artifacts and <code>ch13</code> vocoder buzz.</li>
-<li><strong>Minutes 20–30 (Single-Exercise <code>--trace</code> Check)</strong>: Run <code>chapter09_experiments --exercise E11-01 --trace --lang en</code> and <code>quickstart_demo</code> (pipeline map in <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>), matching every printed shape and decibel readout against the textbook equations.</li>
+<li><strong>Minutes 10–20</strong>. Follow <code>--guide</code> for Chapter 6 (<code>ch04</code>) delayed echo, Chapter 11 (<code>ch09</code>) recursive collapse, Chapter 13 (<code>ch10</code>) frozen-ASR artifacts, and Chapter 14 (<code>ch13</code>) vocoder buzz.</li>
+<li><strong>Minutes 20–30 (Single-Exercise <code>--trace</code> Check)</strong>: Run <code>omni-lab run ch11 E11-01 --trace</code> (equivalent to <code>chapter09_experiments --exercise E11-01 --trace --lang en</code>) and <code>quickstart_demo</code> (pipeline map in <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>), matching every printed shape and decibel readout against the textbook equations.</li>
 </ol>
 <hr />
 <h2 id="sec-2">2. Canonical Map of 26 Core Documents, 338 Exercises &amp; 36 Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
-<p>The table counts textbook IDs. There are 338 IDs and 338 CLI keys, with different mappings. Chapter 11 has eight numbered exercises and four CLI-only extensions <code>E11-09</code> through <code>E11-12</code>. In Appendix B, CLI keys <code>E22-01</code> through <code>E22-04</code> cover consecutive textbook pairs 01–02, 03–04, 05–06 and 07–08 respectively. Keys 05–08 cover textbook 09–12 in order.</p>
-<p>For the rollback exercise <code>E22-09</code>, run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05</code>. Appendix C maps <code>E23-01</code> through <code>E23-06</code> to <code>23.1</code> through <code>23.6</code>. Verify both editions with <code>.venv/bin/python scripts/check_exercise_catalog.py</code>.</p>
-<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> (imported across chapters without duplication; the 6 facade modules in <code>ch14</code>–<code>ch19</code> are factored into 20 focused <code>&lt;= 570</code>-line sub-modules).</p>
+<p>The table counts <strong>current 26-chapter textbook IDs</strong> while listing each underlying compatibility package (<code>code_pkg</code> in <code>scripts/book_manifest.json</code>; prefer <code>omni-lab run &lt;chID&gt; &lt;EID&gt;</code> to avoid memorizing offsets). Chapter 11 has eight numbered exercises and four CLI-only extensions <code>E11-09</code> through <code>E11-12</code> (in <code>ch09</code>). Appendix B (Document 22) decouples its 12 textbook exercises (<code>--exercise E22-01..12</code>) from 8 triage cards (<code>--triage-card C01..C08</code>); under legacy direct CLI keys, <code>E22-01</code>–<code>E22-04</code> cover pairs 01–02 through 07–08 and <code>E22-05</code>–<code>E22-08</code> cover 09–12.</p>
+<p>For the Appendix B rollback exercise <code>E22-09</code>, prefer <code>omni-lab run appendix_b E22-09</code> (or in legacy direct mode, <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05</code>). Appendix C (Document 23) maps <code>E23-01</code> through <code>E23-06</code> to <code>23.1</code> through <code>23.6</code>. Verify both editions with <code>.venv/bin/python scripts/check_exercise_catalog.py</code>.</p>
+<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> imported across chapters without duplication. The 6 facade modules in compatibility packages <code>ch14</code>–<code>ch19</code> (Chapters 15–20) are factored into 20 focused <code>&lt;= 570</code>-line sub-modules.</p>
 <h3 id="sec-2-1">2.1 Overview, Math Foundations &amp; Core Architectures (Chapters 0–3: 56 Exercises)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
 <thead>
@@ -1222,13 +506,13 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. All 18 Deterministic Synthetic Audio Suites (112 WAVs) &amp; <code>--guide</code> Audition (<code>[A-Source Verified]</code>)</h2>
-<p>The 18 sets contain 112 synthetic WAVs; Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate synthesis suite. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.</p>
-<p>Every single one of the <strong>18/18</strong> audio generators supports both zero-write read-only <strong><code>--check</code></strong> verification and 3-step <strong><code>--guide</code></strong> blind-audition cards:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Chapter Dir / Clips)"><table>
+<h2 id="sec-3">3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) &amp; <code>--guide</code> Audition (<code>[A-Source Verified]</code>)</h2>
+<p>The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a unified <strong>real-source master + deterministic DSP mechanism transform</strong> architecture: starting from the 18 real recordings and CWRU bearing vibration masters under <code>assets/audio/real_voice/downloaded/</code> (retaining pure physical test sweeps only for Chapter 0's 400–3600 Hz Nyquist aliasing test), each script applies reproducible quantization, resampling, stream misalignment, noise mixing, packet loss, or spatial rendering to produce controlled A/B contrasts. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.</p>
+<p>The table below maps all <strong>18 suites / 112 WAVs</strong> by <strong>current chapter</strong>, compatibility directory, script path, and controlled auditory contrast; every single one of the <strong>18/18</strong> generators supports zero-write <strong><code>--check</code></strong> verification and 3-step <strong><code>--guide</code></strong> blind-audition cards (also routable via <code>omni-lab audio &lt;chID&gt; --guide --lang en</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Current Chapter (Compat Audio Dir) / Clips)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Chapter Dir</th>
+<th scope="col" style="text-align: left;">Current Chapter (Compat Audio Dir)</th>
 <th scope="col" style="text-align: center;">Clips</th>
 <th scope="col" style="text-align: left;">Generator &amp; Verification Script (All Support <code>--check</code> &amp; <code>--guide</code>)</th>
 <th scope="col" style="text-align: left;">Controlled Auditory Comparison &amp; Key Filenames</th>
@@ -1236,156 +520,156 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>ch00/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 0</strong> (<code>ch00/audio/</code>)</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch00/examples/generate_ch00_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">16 kHz clean chirp vs. 4 kHz aliasing fold; 16-bit vs. 4-bit uniform PCM quantization noise</td>
+<td style="text-align: left;">16 kHz clean physical sweep vs. 4 kHz aliasing fold; real Mandarin female speech (<code>zh_female_clean.wav</code>) 16-bit vs. 4-bit uniform PCM quantization noise</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch02/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 2</strong> (<code>ch02/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch02/examples/generate_ch02_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Clean vowel, STFT COLA perfect reconstruction, 40-bin vs. 8-bin Mel inversion, 50 Hz vs. 12.5 Hz stride</td>
+<td style="text-align: left;">Real Mandarin female dry speech (<code>zh_female_clean.wav</code>), STFT COLA exact reconstruction, 40-bin vs. 8-bin Mel inversion, 50 Hz vs. 12.5 Hz stride compression</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch03/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 3</strong> (<code>ch03/audio/</code>)</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch03/examples/generate_ch03_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Reference vs. RVQ <code>Q=1/2/4</code> (50–200 bps for indices, plus reference phase with varying jitter for reconstruction), 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA</td>
+<td style="text-align: left;">Real English female reference (<code>en_female_clean.wav</code>) vs. RVQ <code>Q=1/2/4</code> (50–200 bps, reconstructed with reference phase and controlled phase jitter), 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>ch04/audio/</code></strong></td>
+<td style="text-align: left;"><strong>Ch. 6</strong> (compat <code>ch04/audio/</code>)</td>
 <td style="text-align: center;"><strong>2</strong></td>
 <td style="text-align: left;"><code>ch04/examples/generate_ch04_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;"><strong>New multi-stream alignment contrast</strong>: <code>ch04_multistream_aligned.wav</code> (<code>q=1</code> &amp; <code>q=2..8</code> 0 ms fused) vs. <code>ch04_multistream_misaligned.wav</code> (<code>+80 ms</code> 1-Mimi-frame shift causing ghost double-echo metallic smearing)</td>
+<td style="text-align: left;"><strong>Real two-speaker multi-stream alignment contrast</strong> (<code>zh_female_clean.wav</code> + <code>zh_male_clean.wav</code>): <code>ch04_multistream_aligned.wav</code> (<code>q=1</code> &amp; <code>q=2..8</code> 0 ms fused) vs. <code>ch04_multistream_misaligned.wav</code> (<code>+80 ms</code> 1-Mimi-frame shift causing double-echo metallic smearing)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch05/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 4</strong> (compat <code>ch05/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch05/examples/generate_ch05_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Clean speech, 5 dB SNR over the whole clip, silence hallucination trigger, speakers A/B, double-talk overlap mix</td>
+<td style="text-align: left;">Real English male speech (<code>en_male_clean.wav</code>), mixed with real restaurant babble (<code>env_cafe_babble_real.wav</code>) at 5 dB full-clip SNR, silence hallucination trigger, real speakers A/B reference, and double-talk overlap mix</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch06/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 5</strong> (compat <code>ch06/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch06/examples/generate_ch06_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Neutral, bright high-$f_0$, and slow low prosody; CFG <code>w=1</code> under-guided, <code>w=3</code> balanced, <code>w=8</code> formant overshoot</td>
+<td style="text-align: left;">Real English neutral (<code>en_female_clean.wav</code>), expressive fast (<code>en_expressive_fast.wav</code>), and calm slow (<code>en_calm_slow.wav</code>) prosody contrasts; CFG <code>w=1</code> under-guided, <code>w=3</code> balanced, and <code>w=8</code> formant overshoot</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch07/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 7</strong> (<code>ch07/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch07/examples/generate_ch07_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes (same export gain, no peak matching), temporal order <code>A-&gt;B</code> vs. <code>B-&gt;A</code></td>
+<td style="text-align: left;">Real high-arousal excited, calm low-arousal, and hesitant English paralinguistics; real siren+voice and real rain+piano polyphonic scenes (shared 0.55 export gain, no per-clip peak matching); temporal order <code>A-&gt;B</code> vs. <code>B-&gt;A</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch08/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 8</strong> (<code>ch08/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch08/examples/generate_ch08_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Chord target + percussion residual → mixture → SAM Audio separated target; AV in-sync vs. 120 ms lag</td>
+<td style="text-align: left;">Real Bach piano harmonic target (<code>music_harmonic_real.wav</code>) + real ceramic djembe percussion residual (<code>music_percussion_real.wav</code>) → mixture → SAM Audio separated target; AV in-sync vs. 120 ms lag</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
+<td style="text-align: left;"><strong>Ch. 11</strong> (compat <code>ch09/audio/</code>)</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;"><strong>Synthetic examples.</strong> The generator adds interference to a clean reference and sets two pitch contours independently, without recursive training.  <code>ch09_wild_noisy_bgm_clipped.wav</code> (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. <code>ch09_emilia_cleaned_speech.wav</code> (clean reference); <code>ch09_collapse_gen0_natural_prosody.wav</code> (standard deviation of $f_0$ at 33.57 Hz) vs. <code>ch09_collapse_gen8_monotone.wav</code> (simulated monotone standard deviation of 1.44 Hz, variance down 99.82%)</td>
+<td style="text-align: left;"><strong>Real-source degradation contrast</strong> (deterministic DSP, no multi-generation model retraining). <code>ch09_wild_noisy_bgm_clipped.wav</code> (real Mandarin female + real cafe babble, piano, 60 Hz hum, and hard clipping: <code>-2.2 dB</code> SNR, <code>0.92%</code> clipping, 1.02 s trailing background) vs. <code>ch09_emilia_cleaned_speech.wav</code> (1.92 s clean ref); <code>ch09_collapse_gen0_natural_prosody.wav</code> (real English speech, $f_0$ std 44.15 Hz) vs. <code>ch09_collapse_gen8_monotone.wav</code> (8 passes of low-pass, compression, and STFT smearing: $f_0$ std 0.79 Hz, variance down 99.97%)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>ch10/audio/</code></strong></td>
+<td style="text-align: left;"><strong>Ch. 12–13</strong> (compat <code>ch10/audio/</code>)</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;"><strong>Synthetic contrasts.</strong> The generator sets the pitch trajectories and inserts stutters. The values describe the control trajectories and cannot establish a difference between training algorithms.  <code>ch10_wer_reward_hacking_robotic.wav</code> (3.20 s flat 142 Hz + 240 ms robotic pauses) vs. <code>ch10_prosody_kl_guarded_natural.wav</code> (2.20 s natural prosody); <code>ch10_grpo_collapse_high_temp_jitter.wav</code> (63.31 Hz frame jump + stutter) vs. <code>ch10_gspo_aligned_smooth_speech.wav</code> (3.50 Hz smooth pitch)</td>
+<td style="text-align: left;"><strong>Real-source perturbation contrast</strong> (controlled DSP, not a direct comparison of training algorithms). <code>ch10_wer_reward_hacking_robotic.wav</code> (time-stretched flattened Mandarin female 3.20 s + 240 ms mechanical pauses, $f_0$ std 16.90 Hz) vs. <code>ch10_prosody_kl_guarded_natural.wav</code> (2.20 s natural prosody, $f_0$ std 54.69 Hz); <code>ch10_grpo_collapse_high_temp_jitter.wav</code> (real English speech with 40 ms frame jitter + two 64 ms stutter repeats, frame-to-frame $f_0$ jump RMS 105.04 Hz) vs. <code>ch10_gspo_aligned_smooth_speech.wav</code> (99.89 Hz smooth control)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch11/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 9</strong> (compat <code>ch11/audio/</code>)</td>
 <td style="text-align: center;"><strong>10</strong></td>
 <td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">200 ms smooth turn vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, 440 Hz prefill</td>
+<td style="text-align: left;">Real bilingual multi-speaker stereo dialogue: 200 ms smooth handoff vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, 440 Hz prefill</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch12/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 10</strong> (compat <code>ch12/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">16 kHz wideband, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, AEC echo leak</td>
+<td style="text-align: left;">Real Mandarin 16 kHz wideband speech, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, and AEC echo leak</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch13/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 14</strong> (compat <code>ch13/audio/</code>)</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch13/examples/generate_ch13_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">FP32 ref, mixed precision (INT8+FP32 tail) vs. all-INT4 vocoder buzz, W4A8 vs. W4A4 fricative loss, 16-step ODE vs. 2-step Euler collapse vs. 2-step MeanFlow</td>
+<td style="text-align: left;">FP32 real speech references (<code>en_female_clean.wav</code> / <code>zh_female_clean.wav</code>), mixed precision (INT8+FP32 tail) vs. all-INT4 vocoder buzz, W4A8 vs. W4A4 fricative loss, 16-step ODE vs. 2-step Euler collapse vs. 2-step MeanFlow</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch15/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 18</strong> (compat <code>ch15/audio/</code>)</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch15/examples/generate_ch15_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Noisy/reverberant input, aggressive musical noise, observation-addition balance, clean synthetic reference, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb</td>
+<td style="text-align: left;">Noisy reverberant real Mandarin female input (<code>zh_female_clean.wav</code> + <code>env_cafe_babble_real.wav</code>), aggressive musical noise, observation-addition balance, dry reference, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch16/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 17</strong> (compat <code>ch16/audio/</code>)</td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch16/examples/generate_ch16_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Reference phrase, coarse quantization with added synthetic buzz, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking</td>
+<td style="text-align: left;">Real English male reference (<code>en_male_clean.wav</code>), low-bitrate 12.5 Hz coarse quantization collapse, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch17/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 16</strong> (compat <code>ch17/audio/</code>)</td>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><code>ch17/examples/generate_ch17_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Synthetic reference, partial splice tamper, high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization</td>
+<td style="text-align: left;">Real female reference (<code>en_female_clean.wav</code>), real male partial splice tamper (<code>PartialSpoof</code>), high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch18/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 19</strong> (compat <code>ch18/audio/</code>)</td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch18/examples/generate_ch18_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Avatar lip-sync anchor vs. 120 ms lag, robot contact slip/impact acoustics, VoiceGuard emergency stop in shop noise</td>
+<td style="text-align: left;">Real Mandarin male lip-sync anchor vs. 120 ms lag, real CWRU bearing contact/fault acoustics, VoiceGuard emergency stop in shop noise</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch19/audio/</code></td>
+<td style="text-align: left;"><strong>Ch. 20</strong> (compat <code>ch19/audio/</code>; tone theory in Ch. 3 §3.3.4)</td>
 <td style="text-align: center;"><strong>10</strong></td>
 <td style="text-align: left;"><code>ch19/examples/generate_ch19_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">Mandarin 4-tone clear vs. low-bitrate collapse, stuttering block, dysarthric slurring, dry cough &amp; wheeze, bird chirp vs. 8 kHz aliasing, healthy vs. BPFO bearing fault</td>
+<td style="text-align: left;">Real Mandarin four-tone recording (<code>zh_four_tones.wav</code>) clear vs. flattened-$f_0$ tone collapse, real-speech stuttering block and dysarthria, respiratory sounds, real wild nightingale song (<code>bio_birdsong_real.wav</code>) preserving 4–8 kHz highs vs. 8 kHz aliasing, and real CWRU healthy bearing (<code>97.mat</code>) vs. outer-race fault BPFO impulses (<code>135.mat</code>, measured envelope peak 107.75 Hz matching theoretical BPFO 107.3 Hz)</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Listening Safety &amp; Blind-Audition Tip</strong>: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (<code>ch11</code>, <code>ch15</code>); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.</p>
+<p><strong>Listening Safety &amp; Blind-Audition Tip</strong>: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (Ch. 9 <code>ch11</code>, Ch. 18 <code>ch15</code>); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.</p>
 </blockquote>
 <h3 id="sec-3-1">3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss &amp; Reverb/Array)</h3>
 <p>All <strong>18/18</strong> audio generators now support <strong><code>--guide --lang {zh,en}</code></strong> bilingual walkthroughs (<code>--lang en</code> strictly emits <strong>0 CJK characters</strong>). In addition, six core generators expose <strong><code>--custom-*</code></strong> tweak-and-listen flags that export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified <code>MANIFEST.json</code> (<code>sha256</code> and <code>bytes</code>, <strong>zero fabricated <code>mos</code> keys</strong>), and an offline zero-CDN <code>index.html</code> player (no <code>autoplay</code>, visible <code>.vol-warn</code> banner) to <code>/tmp/omni_custom_audio/&lt;ch&gt;</code> <strong>without touching the 112 canonical WAVs</strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Chapter / Generator --custom-* Flags)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Current Chapter (Compat Dir) / Generator --custom-* Flags)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Chapter</th>
+<th scope="col" style="text-align: left;">Current Chapter (Compat Dir)</th>
 <th scope="col" style="text-align: left;">Generator <code>--custom-*</code> Flags</th>
 <th scope="col" style="text-align: left;">Example Tweak-and-Listen Command (Writes to <code>/tmp/omni_custom_audio/&lt;ch&gt;</code>)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>ch00</code></td>
+<td style="text-align: left;"><strong>Ch. 0</strong> (<code>ch00</code>)</td>
 <td style="text-align: left;"><code>--custom-sr</code>, <code>--custom-bits</code>, <code>--custom-out</code></td>
 <td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch03</code></td>
+<td style="text-align: left;"><strong>Ch. 3</strong> (<code>ch03</code>)</td>
 <td style="text-align: left;"><code>--custom-q</code>, <code>--custom-fsq-levels</code>, <code>--custom-overlap-ms</code>, <code>--custom-out</code></td>
 <td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch05</code></td>
+<td style="text-align: left;"><strong>Ch. 4</strong> (<code>ch05</code>)</td>
 <td style="text-align: left;"><code>--custom-snr-db</code>, <code>--custom-sir-db</code>, <code>--custom-out</code></td>
 <td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch12</code></td>
+<td style="text-align: left;"><strong>Ch. 10</strong> (<code>ch12</code>)</td>
 <td style="text-align: left;"><code>--custom-loss-rate</code>, <code>--custom-burst-prob</code>, <code>--custom-out</code></td>
 <td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch13</code></td>
+<td style="text-align: left;"><strong>Ch. 14</strong> (<code>ch13</code>)</td>
 <td style="text-align: left;"><code>--custom-vocoder-bits</code>, <code>--custom-ode-steps</code>, <code>--custom-out</code></td>
 <td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch15</code></td>
+<td style="text-align: left;"><strong>Ch. 18</strong> (<code>ch15</code>)</td>
 <td style="text-align: left;"><code>--custom-rt60</code>, <code>--custom-oa-alpha</code>, <code>--custom-azimuth-deg</code>, <code>--custom-comb-ms</code>, <code>--custom-out</code></td>
 <td style="text-align: left;"><code>.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15</code></td>
 </tr>
@@ -1393,11 +677,15 @@ pip install -r requirements.txt
 </table></div>
 <p>Out-of-range values or pointing <code>--custom-out</code> at a canonical <code>audio/</code> directory are refused with exit code <code>2</code>, leaving canonical manifests untouched.</p>
 <hr />
-<h2 id="sec-4">4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (<code>[A-Source Verified]</code>)</h2>
+<h2 id="sec-4">4. Bundled Real-Audio Source Library (18 Master Clips + 9 LibriVox Excerpts &amp; Admission Rules) (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
-<p><strong>Inventory.</strong> The <a href="../../assets/audio/real_voice/MANIFEST.json">real-voice manifest</a> records nine LibriVox excerpts marked Public Domain Mark 1.0. These are separate from the 112 synthetic WAVs. The following 16-excerpt plan describes admission rules, not additional files. See the <a href="../../docs/audio-listening.md#english">listening protocol</a>.</p>
+<p><strong>Inventory Boundary.</strong> The repository ships two independently verified real-audio asset tiers that form a two-layer "real master → deterministic DSP → auditory contrast" pipeline alongside the 112 chapter WAVs (see <a href="../../docs/audio-listening.md#english">listening protocol</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>):</p>
+<ol>
+<li><strong>18 Bundled Real-Audio Master Clips (<code>assets/audio/real_voice/downloaded/</code>, 2,324,312 bytes / 2.22 MiB total)</strong>: Uniform 16 kHz mono 16-bit PCM WAV. <strong>10 Mandarin &amp; English speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>, 1.24 MiB) comprise 9 LibriVox Public Domain Mark 1.0 readings and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip; <strong>8 real non-speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>, 0.98 MiB) cover ESC-50 / Freesound CC0 rain and siren, Wikimedia Commons restaurant ambience, Bach piano, ceramic djembe, wild nightingale song, and 3:1 anti-aliased 16 kHz downsamples of CWRU Bearing Data Center 48 kHz drive-end healthy and outer-race fault vibrations. Complete per-file sources, licenses, and SHA-256 digests are registered in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
+<li><strong>9 Standalone LibriVox Speech Excerpts (<code>assets/audio/real_voice/</code>, 693,690 bytes / 0.66 MiB total)</strong>: <a href="../../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a> indexes 9 Public Domain Mark 1.0 2.4 s clips from <code>sestinas_1808_librivox</code>, verified separately from both the 112 chapter WAVs and the 18 master clips.</li>
+</ol>
 </blockquote>
-<p>Under <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>, each planned real short speech anchor (2–4 s, covering clean read speech, Mandarin tones, code-switching, noise, backchannels, and mild reverb) must satisfy six hard admission gates before merge:</p>
+<p>Beyond these 18 bundled master clips and 9 standalone excerpts, any future expansion of the planned 16 real short speech anchors specified in Chapter 15 (<code>§15.1.2</code>, excluded from current asset totals) must satisfy six hard admission gates before merge. Each 2–4 s anchor targets clean read speech, Mandarin tones, code-switching, noise, backchannels, or mild reverb:</p>
 <ol>
 <li><strong>License allowlist</strong>: Sources must be <strong>CC0 1.0</strong> (e.g., Mozilla Common Voice public-domain subset) or <strong>CC-BY-4.0</strong> (e.g., LibriSpeech, FLEURS, or explicitly CC-BY AISHELL-3/VoxPopuli clips). Never admit <strong>CC-BY-NC</strong> corpora (Emilia, WenetSpeech, Expresso) or gated/paid collections (Fisher, Switchboard, IEMOCAP, CANDOR).</li>
 <li><strong>Duration &amp; size cap</strong>: Trim strictly to 2–4 s instructional excerpts encoded as mono 16 kHz or 24 kHz PCM16; never bundle full recordings.</li>
@@ -1408,7 +696,7 @@ pip install -r requirements.txt
 </ol>
 <hr />
 <h2 id="sec-5">5. Six Upgraded Zero-Install Offline Browser Labs &amp; Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p><code>assets/readme/lab/</code> ships <strong>6 single-file, zero-build, zero-CDN bilingual offline browser labs</strong>: <strong>1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)</strong>, all verified by <code>node assets/readme/lab/export-labs.mjs --check --verbose</code>.</p>
+<p><code>assets/readme/lab/</code> ships <strong>14 single-file, zero-build, zero-CDN bilingual offline interactive browser tools</strong>: <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>), all verified by <code>node assets/readme/lab/export-labs.mjs --check --verbose</code>—plus <strong>8 real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim02</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim14</code>, <code>sim16</code>)</strong> listed in §5.3.</p>
 <p>All six labs share four engineering guarantees: accessible warm high-contrast styling, live <code>?lang=zh|en</code> switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices, and at least one one-click <strong>"Critical Counterexample"</strong> toggle. To prevent cognitive overload, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 14 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 18 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong>.</p>
 <h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs &amp; Critical Counterexamples</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
@@ -1515,13 +803,66 @@ assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
+<h3 id="sec-5-3">5.3 Eight Real-Kernel Chapter Micro-Simulators (14 Interactive Browser Tools Total, <code>[A-Source Verified]</code>)</h3>
+<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>8 lightweight real-kernel chapter micro-simulators</strong> (making <strong>14 interactive browser tools</strong> in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (ID &amp; File Path / Linked Chapters)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">ID &amp; File Path</th>
+<th scope="col" style="text-align: center;">Linked Chapters</th>
+<th scope="col" style="text-align: left;">Core Interactive Real-Kernel Mechanics &amp; Counterexamples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Sim-01</strong><br><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en"><code>sim01_math_sampling_stft_rope.html</code></a></td>
+<td style="text-align: center;">Ch. 0</td>
+<td style="text-align: left;">Real-FFT Nyquist aliasing fold, STFT window-length time-frequency trade-off, and 2D complex-plane RoPE rotation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-02</strong><br><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><code>sim02_frontend_mel_rf.html</code></a></td>
+<td style="text-align: center;">Ch. 2</td>
+<td style="text-align: left;">HTK vs. Slaney Mel filterbank gain tilt and causal dilated 1D convolution receptive-field growth</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-04</strong><br><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><code>sim04_ctc_rnnt_lattice.html</code></a></td>
+<td style="text-align: center;">Ch. 4</td>
+<td style="text-align: left;">CTC blank-path collapse and 2D RNN-T / TDT lattice dynamic programming transitions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-09</strong><br><a href="../../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><code>sim09_data_mix_replay.html</code></a></td>
+<td style="text-align: center;">Ch. 11–12</td>
+<td style="text-align: left;">Multi-domain temperature mixing, text-replay anti-forgetting ODE, and long-utterance DPO vs. SimPO sign flip</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-12</strong><br><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><code>sim12_wer_cer_mer_diff.html</code></a></td>
+<td style="text-align: center;">Ch. 15</td>
+<td style="text-align: left;">True Levenshtein edit-distance diff exposing code-switched Mandarin-English WER/CER/MER normalizer traps</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-13</strong><br><a href="../../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><code>sim13_watermark_privacy.html</code></a></td>
+<td style="text-align: center;">Ch. 16</td>
+<td style="text-align: left;">Three-generation audio watermark BER under codec attacks, McAdams pole-angle warping, and <code>2026-12-25</code> global compliance checklist</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-14</strong><br><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><code>sim14_masked_diffusion_lm.html</code></a></td>
+<td style="text-align: center;">Ch. 17</td>
+<td style="text-align: left;">Absorbing-mask parallel unmasking, $1/\tau$ logit flattening, and $\sigma$-VAE dual-level Shannon band check</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-16</strong><br><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><code>sim16_av_lipsync_estop.html</code></a></td>
+<td style="text-align: center;">Ch. 19</td>
+<td style="text-align: left;">ITU-R BT.1359 lip-sync perceptor and embodied robot voice emergency-stop braking clearance calculator</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-6">6. Maintainer Reference: <code>io_contracts.py</code> Safety Contracts &amp; Repo-Wide CI (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
 <p><strong>For Contributors &amp; Reviewers</strong>: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.</p>
 </blockquote>
-<h3 id="sec-6-1">6.1 Shared Export Gain &amp; Five Iron Laws of <code>io_contracts.py</code></h3>
-<p>Chapter 0 lists inputs explicitly. The other 17 suites use <a href="../../codes/chapters/audio_inputs.py">audio_inputs.py</a> to follow explicit local module imports and their dependencies. <a href="../../codes/chapters/ch00/io_contracts.py">io_contracts.py</a> provides file checks.</p>
+<h3 id="sec-6-1">6.1 Shared Export Gain, Real-Source Loader &amp; Five Iron Laws of <code>io_contracts.py</code></h3>
+<p>Chapter 0 and compatibility packages <code>ch02</code>–<code>ch06</code> load real master WAVs under <code>assets/audio/real_voice/downloaded/</code> through <a href="../../codes/chapters/ch00/real_audio_loader.py"><code>real_audio_loader.py</code></a> and record each master path and SHA-256 inside <code>generator_inputs</code> of every chapter <code>MANIFEST.json</code> via <code>merge_generator_inputs</code>. The remaining 12 suites deterministically read the same master directory with Python stdlib <code>wave</code> + pure NumPy while <a href="../../codes/chapters/audio_inputs.py">audio_inputs.py</a> tracks local module dependencies. Byte and SHA-256 integrity of all 18 master WAVs is locked in <a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>, <a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>, and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>, while <a href="../../codes/chapters/ch00/io_contracts.py">io_contracts.py</a> provides filesystem safety checks.</p>
 <ol>
 <li><strong>Group gain.</strong> WAVs in a group share an export multiplier. Both Chapter 7 scene mixes use 0.55. Generators apply 20 ms squared-sine fades where needed to limit endpoint jumps.</li>
 <li><strong>PCM16 encoding.</strong> Chapter 0 uses <code>np.rint(scaled * 32768.0)</code> and clips to <code>[-32768, 32767]</code>. The other 17 suites round after scaling by 32767. All write signed little-endian PCM16. Use the appropriate multiplier for byte comparisons.</li>
@@ -1531,10 +872,10 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 </ol>
 <h3 id="sec-6-2">6.2 Non-Circular Unit Tests &amp; Portable CI Gate Commands</h3>
 <p>Unit tests enforce <strong>non-circular verification</strong>: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error <code>&lt; 1e-6</code>), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.</p>
-<pre><code class="language-bash"># 1. Run all 634 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
+<pre><code class="language-bash"># 1. Run all unit tests (covering Chapters 0–20 compatibility packages ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 14 browser labs &amp; micro-simulators, layout/evidence audits, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
@@ -1561,943 +902,15 @@ node assets/readme/lab/check-labs-browser.mjs
     </div>
     
     <footer class="footer-meta">
-      <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f28e90476263</code></div>
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>15d05ed23c47</code></div>
     </footer>
   </main>
   </div>
 </div>
-<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
-(function () {
-  "use strict";
-  const mathClass = "tutorial-math-tail";
-  const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
-  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
-  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
-  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
-  let ready = false;
-  let scheduled = false;
-  let printing = false;
-
-  function isNavDisclosure(el) {
-    return !!(el && el.classList && (el.classList.contains("sidebar-drawer") || el.classList.contains("topnav-dropdown")));
-  }
-
-  function roots() {
-    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
-    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
-  }
-
-  function unwrapMath(root) {
-    for (const wrapper of root.querySelectorAll("." + mathClass)) {
-      const children = Array.from(wrapper.childNodes);
-      wrapper.replaceWith(...children);
-      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
-      for (const node of children) {
-        if (node.nodeType !== Node.TEXT_NODE) continue;
-        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
-          node.data += node.nextSibling.data;
-          node.nextSibling.remove();
-        }
-      }
-    }
-  }
-
-  function protectExerciseIds(root) {
-    let count = 0;
-    {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      let node;
-      while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
-      }
-      for (const text of nodes) {
-        // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
-        const matches = Array.from(text.data.matchAll(pattern));
-        for (const match of matches.reverse()) {
-          const start = match.index + match[1].length;
-          text.splitText(start + match[2].length);
-          const middle = text.splitText(start);
-          const span = document.createElement("span");
-          span.className = idClass;
-          middle.before(span);
-          span.append(middle);
-          count++;
-        }
-      }
-      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
-      // without changing their visual typography or link color.
-      const hbNodes = [];
-      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      while ((node = hbWalker.nextNode())) {
-        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
-          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
-        }
-      }
-      for (const text of hbNodes) {
-        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
-        const matches = Array.from(text.data.matchAll(hbPattern));
-        for (const match of matches.reverse()) {
-          const start = match.index + match[1].length;
-          text.splitText(start + match[2].length);
-          const middle = text.splitText(start);
-          const span = document.createElement("span");
-          span.className = "tutorial-nowrap-id";
-          span.style.whiteSpace = "nowrap";
-          span.style.wordBreak = "keep-all";
-          span.style.overflowWrap = "normal";
-          middle.before(span);
-          span.append(middle);
-          count++;
-        }
-      }
-      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
-      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
-      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
-      for (const codeEl of root.querySelectorAll("code")) {
-        if (codeEl.closest("pre")) continue;
-        if (codeIdRe.test((codeEl.textContent || "").trim())) {
-          codeEl.classList.add("tutorial-ex-id");
-          codeEl.style.whiteSpace = "nowrap";
-          codeEl.style.wordBreak = "keep-all";
-          codeEl.style.overflowWrap = "normal";
-        }
-      }
-    }
-    return count;
-  }
-
-  function markShortLeads(root) {
-    let count = 0;
-    for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
-      const significant = Array.from(paragraph.childNodes).filter(node =>
-        node.nodeType !== Node.TEXT_NODE || node.data.trim());
-      const next = paragraph.nextElementSibling;
-      const isEmptyAnchor = node =>
-        node.nodeType === Node.ELEMENT_NODE &&
-        node.tagName === "A" && node.id &&
-        !node.hasAttribute("href") &&
-        Array.from(node.childNodes).every(child =>
-          child.nodeType === Node.TEXT_NODE && !child.data.trim());
-      const isAnchorAlias = node =>
-        node.nodeType === Node.ELEMENT_NODE &&
-        node.tagName === "SPAN" && node.id &&
-        node.classList.contains("anchor-alias") &&
-        Array.from(node.childNodes).every(child =>
-          child.nodeType === Node.TEXT_NODE && !child.data.trim());
-      const anchorOnly = significant.length >= 1 &&
-        significant.some(isEmptyAnchor) &&
-        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
-      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
-      const labelOnly = significant.length === 1 || (
-        significant.length === 2 &&
-        significant[1].nodeType === Node.TEXT_NODE &&
-        /^[：:.。]$/.test(significant[1].data.trim()) &&
-        significant[0].textContent.trim().length > 0);
-      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
-        next.querySelector('mjx-container[display="true"]') ||
-        /^\$\$/.test(next.textContent.trim())
-      ));
-      const trimmedPara = paragraph.textContent.trim();
-      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
-        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
-      const short = (labelOnly &&
-        significant[0].nodeType === Node.ELEMENT_NODE &&
-        significant[0].tagName === "STRONG" &&
-        trimmedPara.length <= 60 &&
-        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0) || shortColonToMath;
-      paragraph.classList.toggle("tutorial-short-lead", !!short);
-      if (short) count++;
-
-      const firstSig = significant[0];
-      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
-        firstSig.tagName === "STRONG" ? firstSig : null;
-      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
-      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
-      const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
-      const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
-      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
-      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
-      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
-    }
-    for (const heading of root.querySelectorAll("h3,h4")) {
-      const text = heading.textContent.trim();
-      const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
-      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
-      heading.classList.toggle("tutorial-worked-heading", isWorked);
-    }
-    for (const heading of root.querySelectorAll("h2,h3")) {
-      const text = heading.textContent.trim();
-      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
-        let sib = heading.nextElementSibling;
-        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
-          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
-          sib = sib.nextElementSibling;
-        }
-      }
-    }
-    for (const item of root.querySelectorAll("ol > li")) {
-      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
-      const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
-      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
-      if ((hasSolution || startsQuestion) && !existingCard) {
-        const card = document.createElement("article");
-        card.className = "tutorial-exercise-card";
-        card.append(...Array.from(item.childNodes));
-        item.append(card);
-      }
-      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
-    }
-    return count;
-  }
-
-  function classifyDisclosures(root, isPrintA4) {
-    let count = 0;
-    for (const details of root.querySelectorAll("details")) {
-      if (isNavDisclosure(details)) continue;
-      details.classList.add("tutorial-disclosure");
-      const summary = details.querySelector(":scope > summary");
-      const summaryText = summary ? summary.textContent.trim() : "";
-      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
-      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
-      if (!isHint && !isSolution) {
-        const matchHint = hintSummaryRe.test(summaryText);
-        const matchSol = solutionSummaryRe.test(summaryText);
-        if (matchHint && !matchSol) isHint = true;
-        else if (matchSol) isSolution = true;
-        else if (matchHint) isHint = true;
-      }
-      if (isHint) {
-        details.classList.add("tutorial-hint");
-        if (isPrintA4) details.classList.add("tutorial-hint-box");
-      } else if (isSolution) {
-        details.classList.add("tutorial-solution");
-        if (isPrintA4) details.classList.add("tutorial-solution-box");
-      }
-      if (isPrintA4) {
-        if (!details.hasAttribute("open")) details.setAttribute("open", "");
-      } else if (details.dataset.tutorialToggleBound !== "1") {
-        details.dataset.tutorialToggleBound = "1";
-        details.addEventListener("toggle", () => {
-          syncDisclosureToolbars(root);
-          if (details.open) {
-            schedule();
-            if (typeof window.fitWideDisplayMath === "function") {
-              requestAnimationFrame(() => window.fitWideDisplayMath());
-            }
-          }
-        });
-      }
-      count++;
-    }
-    return count;
-  }
-
-  function syncDisclosureToolbars(root) {
-    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
-    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
-      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
-        const kind = btn.dataset.kind || "all";
-        const selector = kind === "hint" ? "details.tutorial-hint"
-          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
-        const targets = Array.from(root.querySelectorAll(selector));
-        const allOpen = targets.length > 0 && targets.every(d => d.open);
-        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
-        if (kind === "hint") {
-          btn.textContent = english
-            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
-            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
-        } else if (kind === "solution") {
-          btn.textContent = english
-            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
-            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
-        } else {
-          btn.textContent = english
-            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
-            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
-        }
-      }
-    }
-  }
-
-  function initDisclosureToolbar(root, english) {
-    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
-    if (!allDisclosures.length) return;
-    if (root.querySelector(".tutorial-disclosure-toolbar")) {
-      syncDisclosureToolbars(root);
-      return;
-    }
-    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
-    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
-    const kinds = [];
-    if (hints.length > 0) kinds.push("hint");
-    if (solutions.length > 0) kinds.push("solution");
-    if (!kinds.length) kinds.push("all");
-
-    const bar = document.createElement("div");
-    bar.className = "tutorial-disclosure-toolbar";
-    bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
-
-    for (const kind of kinds) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tutorial-disclosure-btn";
-      btn.dataset.kind = kind;
-      btn.addEventListener("click", () => {
-        const selector = kind === "hint" ? "details.tutorial-hint"
-          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
-        const targets = Array.from(root.querySelectorAll(selector));
-        const shouldOpen = !targets.every(d => d.open);
-        for (const d of targets) d.open = shouldOpen;
-        syncDisclosureToolbars(root);
-        if (shouldOpen) {
-          schedule();
-          if (typeof window.fitWideDisplayMath === "function") {
-            requestAnimationFrame(() => window.fitWideDisplayMath());
-          }
-        }
-      });
-      bar.append(btn);
-    }
-
-    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
-    let anchor = allDisclosures.find(d =>
-      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
-    let probe = anchor.previousElementSibling;
-    let firstExHeading = null;
-    while (probe) {
-      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
-        firstExHeading = probe;
-      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
-        break;
-      }
-      probe = probe.previousElementSibling;
-    }
-    if (firstExHeading) {
-      anchor = firstExHeading;
-      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
-        anchor = anchor.previousElementSibling;
-      }
-    }
-    anchor.before(bar);
-    syncDisclosureToolbars(root);
-  }
-
-  function groupExerciseBoxes(root) {
-    let count = 0;
-    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
-      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
-      const firstNext = heading.nextElementSibling;
-      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
-          firstNext.classList.contains("tutorial-solution-box"))) {
-        heading.dataset.tutorialExerciseGrouped = "1";
-        continue;
-      }
-      const sibs = [];
-      let el = firstNext;
-      while (el) {
-        if (/^H[1-6]$/.test(el.tagName) ||
-            el.tagName === "HR" || el.tagName === "SECTION" ||
-            el.tagName === "NAV" || el.tagName === "FOOTER" ||
-            el.classList.contains("tutorial-anchor-only") ||
-            el.classList.contains("tutorial-problem-box") ||
-            el.classList.contains("tutorial-solution-box") ||
-            el.classList.contains("tutorial-disclosure-toolbar") ||
-            el.classList.contains("book-ending") ||
-            el.classList.contains("book-end")) {
-          break;
-        }
-        if (el.tagName === "P" &&
-            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
-          break;
-        }
-        sibs.push(el);
-        el = el.nextElementSibling;
-      }
-      const firstDetailsIdx = sibs.findIndex(node =>
-        node.tagName === "DETAILS" && !isNavDisclosure(node));
-      const solIdx = sibs.findIndex(node =>
-        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (firstDetailsIdx === -1 && solIdx === -1) continue;
-
-      if (firstDetailsIdx === -1) {
-        const problemNodes = sibs.slice(0, solIdx);
-        const solutionNodes = sibs.slice(solIdx);
-        if (problemNodes.length > 0) {
-          const pBox = document.createElement("div");
-          pBox.className = "tutorial-problem-box";
-          problemNodes[0].before(pBox);
-          pBox.append(...problemNodes);
-          count++;
-        }
-        if (solutionNodes.length > 0) {
-          const sBox = document.createElement("div");
-          sBox.className = "tutorial-solution-box";
-          solutionNodes[0].before(sBox);
-          sBox.append(...solutionNodes);
-          count++;
-        }
-      } else {
-        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
-        const problemNodes = sibs.slice(0, problemEnd);
-        if (problemNodes.length > 0) {
-          const pBox = document.createElement("div");
-          pBox.className = "tutorial-problem-box";
-          problemNodes[0].before(pBox);
-          pBox.append(...problemNodes);
-          count++;
-        }
-        if (solIdx !== -1) {
-          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
-            node.tagName === "DETAILS" && !isNavDisclosure(node));
-          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
-          const solutionNodes = sibs.slice(solIdx, solEnd);
-          if (solutionNodes.length > 0) {
-            const sBox = document.createElement("div");
-            sBox.className = "tutorial-solution-box";
-            solutionNodes[0].before(sBox);
-            sBox.append(...solutionNodes);
-            count++;
-          }
-        }
-      }
-      heading.dataset.tutorialExerciseGrouped = "1";
-    }
-    return count;
-  }
-
-  function apply() {
-    const content = roots();
-    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
-    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
-    for (const root of content) unwrapMath(root);
-    const plans = [];
-    const hosts = new Map();
-    let skippedWide = 0;
-    let idCount = 0;
-    let leadCount = 0;
-    let boxCount = 0;
-    let disclosureCount = 0;
-    for (const root of content) {
-      idCount += protectExerciseIds(root);
-      disclosureCount += classifyDisclosures(root, isPrintA4);
-      leadCount += markShortLeads(root);
-      boxCount += groupExerciseBoxes(root);
-      if (!isPrintA4) initDisclosureToolbar(root, english);
-      // Read every width before any math wrapper is inserted, to avoid repeated
-      // synchronous layout across thousands of formulas in the combined book.
-      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
-        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
-        const text = math.nextSibling;
-        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
-        const match = text.data.match(suffix);
-        if (!match || match[0].length > 16) continue;
-        // English prose can reuse short unit spellings as variables or words.
-        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
-        if (!host) continue;
-        if (!hosts.has(host)) {
-          const style = getComputedStyle(host);
-          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
-            parseFloat(style.paddingRight || 0));
-        }
-        const range = document.createRange();
-        range.setStart(text, 0);
-        range.setEnd(text, match[0].length);
-        const style = getComputedStyle(math);
-        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
-          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
-        if (width > hosts.get(host) - 8) {
-          skippedWide++;
-          continue;
-        }
-        plans.push({math, text, length: match[0].length});
-      }
-    }
-    for (const {math, text, length} of plans) {
-      const wrapper = document.createElement("span");
-      wrapper.className = mathClass;
-      math.before(wrapper);
-      wrapper.append(math);
-      text.splitText(length);
-      wrapper.append(text);
-    }
-    ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
-    window.OmniTutorialLayout.lastRun = result;
-    return result;
-  }
-
-  function schedule() {
-    if (!ready || scheduled || printing) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      if (printing) return;
-      apply();
-    });
-  }
-
-  window.OmniTutorialLayout = {apply, lastRun: null};
-  window.addEventListener("resize", schedule);
-
-  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
-  document.addEventListener("play", (event) => {
-    const target = event.target;
-    if (!target || target.tagName !== "AUDIO") return;
-    for (const audio of document.querySelectorAll("audio")) {
-      if (audio !== target && !audio.paused) audio.pause();
-    }
-  }, true);
-
-  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
-  (function initSidebarDrawer() {
-    const drawer = document.querySelector(".sidebar-drawer");
-    if (!drawer || !window.matchMedia) return;
-    const mq = window.matchMedia("(max-width: 920px)");
-    const sync = () => {
-      if (mq.matches) drawer.removeAttribute("open");
-      else drawer.setAttribute("open", "");
-    };
-    sync();
-    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
-    else if (typeof mq.addListener === "function") mq.addListener(sync);
-  })();
-
-  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
-  function canonicalCrossLangHash() {
-    const h = location.hash || "";
-    return canonicalHashRe.test(h) ? h : "";
-  }
-  function syncLangPillHash() {
-    const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang]")) {
-      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
-      if (!base) continue;
-      link.dataset.baseHref = base;
-      link.setAttribute("href", safeHash ? base + safeHash : base);
-    }
-  }
-  function openDetailsForHash() {
-    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
-    const raw = (location.hash || "").replace(/^#/, "");
-    if (!raw) return;
-    let target = document.getElementById(raw);
-    if (!target) {
-      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
-    }
-    if (!target) return;
-    let opened = false;
-    let parent = target.parentElement;
-    while (parent) {
-      if (parent.tagName === "DETAILS" && !isNavDisclosure(parent) && !parent.open) {
-        parent.open = true;
-        opened = true;
-      }
-      parent = parent.parentElement;
-    }
-    if (opened && typeof target.scrollIntoView === "function") {
-      requestAnimationFrame(() => target.scrollIntoView());
-    }
-  }
-  (function initTopnavDropdowns() {
-    const dropdowns = Array.from(document.querySelectorAll("details.topnav-dropdown"));
-    if (!dropdowns.length) return;
-    function clearMenuTop(dd) {
-      const menu = dd.querySelector(".topnav-menu");
-      if (menu) menu.style.top = "";
-    }
-    function clampMenuOnMobile(dd) {
-      const menu = dd.querySelector(".topnav-menu");
-      const summary = dd.querySelector("summary");
-      if (!menu || !summary) return;
-      if (window.innerWidth <= 920) {
-        const rect = summary.getBoundingClientRect();
-        menu.style.top = Math.max(8, Math.round(rect.bottom + 6)) + "px";
-      } else {
-        menu.style.top = "";
-      }
-    }
-    function closeAll(except) {
-      for (const dd of dropdowns) {
-        if (dd !== except && dd.open) {
-          dd.open = false;
-          clearMenuTop(dd);
-        }
-      }
-    }
-    for (const dd of dropdowns) {
-      dd.addEventListener("toggle", () => {
-        if (dd.open) {
-          closeAll(dd);
-          clampMenuOnMobile(dd);
-        } else {
-          clearMenuTop(dd);
-        }
-      });
-    }
-    document.addEventListener("click", (ev) => {
-      if (!ev.target || !(ev.target instanceof Element)) return;
-      if (ev.target.closest("details.topnav-dropdown")) return;
-      closeAll(null);
-    });
-    document.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Escape") return;
-      const openDd = dropdowns.find((dd) => dd.open);
-      if (!openDd) return;
-      openDd.open = false;
-      clearMenuTop(openDd);
-      const summary = openDd.querySelector("summary");
-      if (summary) summary.focus();
-    });
-    window.addEventListener("resize", () => {
-      for (const dd of dropdowns) {
-        if (dd.open) clampMenuOnMobile(dd);
-      }
-    });
-  })();
-  syncLangPillHash();
-  openDetailsForHash();
-  window.addEventListener("hashchange", () => {
-    syncLangPillHash();
-    openDetailsForHash();
-  });
-  document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang]") : null;
-    const safeHash = canonicalCrossLangHash();
-    if (link && safeHash && !link.hash) link.hash = safeHash;
-  });
-
-  // Fallback invocation for site pages if MathJax pageReady hook did not run.
-  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-    const runSiteFallback = () => {
-      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
-      const mjx = window.MathJax;
-      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
-        mjx.startup.promise.then(
-          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
-          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
-        );
-      } else {
-        apply();
-      }
-    };
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
-    } else {
-      runSiteFallback();
-    }
-  }
-  // Chrome fires beforeprint while screen styles still apply. Remove screen
-  // groups before they can enlarge the print layout. The combined book is
-  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
-  // thousands of nodes after the browser has begun its print snapshot: this
-  // can truncate the final pages even when a small fixture prints correctly.
-  // A synthetic beforeprint event is not a print test.
-  window.addEventListener("beforeprint", () => {
-    printing = true;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) {
-        if (ready) unwrapMath(root);
-        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
-          details.dataset.tutorialPrintOpened = "1";
-          details.setAttribute("open", "");
-        }
-      }
-    }
-  });
-  window.addEventListener("afterprint", () => {
-    printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) {
-        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
-          details.removeAttribute("open");
-          delete details.dataset.tutorialPrintOpened;
-        }
-        syncDisclosureToolbars(root);
-      }
-      schedule();
-    }
-  });
-  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
-})();
-</script><script>(function () {
-  "use strict";
-  const MIN_SCALE = 0.76;
-  const TARGET_TAG_GAP_PX = 16;
-  const MIN_TAG_GAP_PX = 14;
-  let fitScheduled = false;
-  let fitPrinting = false;
-
-  function syncScrollHint(container) {
-    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
-    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
-  }
-
-  function measureLabeledEquation(svg) {
-    let worst = null;
-    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
-      const parentG = lblSvg.parentElement;
-      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
-      if (!tblSvg) continue;
-      const bodyRect = tblSvg.getBoundingClientRect();
-      const labelRect = lblSvg.getBoundingClientRect();
-      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
-      const gap = labelRect.left - bodyRect.right;
-      if (!worst || gap < worst.gap) {
-        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
-      }
-    }
-    if (worst) return worst;
-    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
-      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
-      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
-      if (rects.length < 2) continue;
-      rects.sort((a, b) => a.left - b.left);
-      const labelRect = rects[rects.length - 1];
-      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
-      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
-      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
-      const gap = labelRect.left - bodyRect.right;
-      if (!worst || gap < worst.gap) {
-        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
-      }
-    }
-    return worst;
-  }
-
-  function restoreLabeledViewBoxes(svg) {
-    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
-      if (tblSvg.dataset.origViewBox) {
-        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
-      }
-    }
-  }
-
-  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
-    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
-    const vbAttr = tblSvg.getAttribute("viewBox");
-    if (!vbAttr) return false;
-    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
-    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
-    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
-    const unitsPerPx = parts[3] / outerRect.height;
-    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
-    tblSvg.setAttribute("viewBox", parts.join(" "));
-    return true;
-  }
-
-  function fitWideDisplayMath() {
-    if (fitPrinting) return 0;
-    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
-    if (!containers.length) return 0;
-
-    const items = [];
-    for (const c of containers) {
-      const svg = c.querySelector(":scope > svg");
-      if (!svg) continue;
-      const anchor = c.closest(".equation-anchor");
-      if (anchor) delete anchor.dataset.stackedTag;
-      c.style.removeProperty("font-size");
-      svg.style.removeProperty("width");
-      restoreLabeledViewBoxes(svg);
-      c.classList.remove("math-scrollable", "math-scrolled-end");
-      items.push({c, svg});
-    }
-    if (!items.length) return 0;
-
-    const plans = [];
-    const labeledItems = [];
-    for (const {c, svg} of items) {
-      const cs = getComputedStyle(c);
-      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
-      const availW = c.clientWidth - padX;
-      if (availW <= 40) continue;
-      const labeled = measureLabeledEquation(svg);
-      if (labeled) {
-        const outerR = svg.getBoundingClientRect();
-        const effW = Math.min(availW, outerR.width || availW);
-        const leftGap0 = labeled.bodyRect.left - outerR.left;
-        if (
-          labeled.gap < TARGET_TAG_GAP_PX ||
-          leftGap0 < -0.5 ||
-          labeled.bodyRect.width > effW ||
-          outerR.width > availW + 1 ||
-          c.scrollWidth > c.clientWidth + 2
-        ) {
-          const neededW = Math.max(
-            outerR.width,
-            c.scrollWidth - padX,
-            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
-          );
-          const rawScale = (availW - 6) / Math.max(neededW, 1);
-          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
-          plans.push({c, svg, scale, availW, isLabeled: true});
-          labeledItems.push({c, svg, scale, availW});
-        }
-        continue;
-      }
-      let naturalW = svg.getBoundingClientRect().width;
-      for (const child of svg.children) {
-        const cw = child.getBoundingClientRect().width;
-        if (cw > naturalW) naturalW = cw;
-      }
-      if (naturalW > availW + 1) {
-        const rawScale = (availW - 4) / naturalW;
-        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
-        plans.push({c, svg, scale, availW, isLabeled: false});
-      }
-    }
-
-    for (const {c, scale} of plans) {
-      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
-    }
-
-    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
-    for (const item of labeledItems) {
-      const {c, svg, availW} = item;
-      let scale = item.scale;
-      for (let pass = 0; pass < 2; pass++) {
-        const afterOuter = svg.getBoundingClientRect();
-        const after = measureLabeledEquation(svg);
-        if (!after) break;
-        const afterLeft = after.bodyRect.left - afterOuter.left;
-        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
-        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
-        if (scale > MIN_SCALE) {
-          const denom = Math.max(
-            afterOuter.width,
-            after.bodyRect.width + 2 * after.labelRect.width,
-            1
-          );
-          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
-          const ratio = targetSpan / denom;
-          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
-          if (nextScale < scale - 0.001) {
-            scale = nextScale;
-            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
-            continue;
-          }
-        }
-        break;
-      }
-      const floorOuter = svg.getBoundingClientRect();
-      const floorPair = measureLabeledEquation(svg);
-      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
-        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
-        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
-        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
-          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
-          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
-        } else {
-          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
-          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
-          if (minSvgW > floorOuter.width + 1) {
-            svg.style.width = minSvgW + "px";
-          }
-        }
-      }
-    }
-
-    // Preserve MathJax's own label (including the assistive tree). If only
-    // reserving the side columns causes overflow, show its tag on a second line.
-    for (const {c, svg} of items) {
-      const anchor = c.closest(".equation-anchor");
-      const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
-      const width = c.clientWidth;
-      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
-      const oldWidth = svg.style.width;
-      const oldBox = pair.tblSvg.getAttribute("viewBox");
-      restoreLabeledViewBoxes(svg);
-      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
-      svg.style.width = (width - 6) + "px";
-      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
-      if (box.left < bounds.left || box.right > bounds.right) {
-        delete anchor.dataset.stackedTag;
-        svg.style.width = oldWidth;
-        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
-      }
-    }
-    for (const {c} of items) {
-      if (c.scrollWidth > c.clientWidth + 2) {
-        c.classList.add("math-scrollable");
-        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
-        if (!c.dataset.mathScrollBound) {
-          c.dataset.mathScrollBound = "1";
-          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
-        }
-        syncScrollHint(c);
-      }
-    }
-    return plans.length;
-  }
-
-  function scheduleFit() {
-    if (fitScheduled || fitPrinting) return;
-    fitScheduled = true;
-    requestAnimationFrame(() => {
-      fitScheduled = false;
-      fitWideDisplayMath();
-    });
-  }
-
-  window.fitWideDisplayMath = fitWideDisplayMath;
-  window.addEventListener("resize", scheduleFit);
-  document.addEventListener("toggle", (event) => {
-    const target = event.target;
-    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
-  }, true);
-  if (document.fonts && typeof document.fonts.addEventListener === "function") {
-    document.fonts.addEventListener("loadingdone", scheduleFit);
-  }
-  window.addEventListener("beforeprint", () => {
-    fitPrinting = true;
-    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
-      c.style.removeProperty("font-size");
-      const svg = c.querySelector(":scope > svg");
-      if (svg) {
-        svg.style.removeProperty("width");
-        restoreLabeledViewBoxes(svg);
-      }
-      c.classList.remove("math-scrollable", "math-scrolled-end");
-    }
-  });
-  window.addEventListener("afterprint", () => {
-    fitPrinting = false;
-    scheduleFit();
-  });
-
-  const bootFit = () => {
-    const mjx = window.MathJax;
-    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
-      mjx.startup.promise.then(scheduleFit, scheduleFit);
-    } else {
-      scheduleFit();
-    }
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
-  } else {
-    bootFit();
-  }
-})();</script>
+<script defer src="../assets/highlight.js"></script>
+<script defer src="../assets/glossary_data.js"></script>
+<script defer src="../assets/site.js"></script>
 <script defer src="../site_search.js"></script>
 </body>
 </html>

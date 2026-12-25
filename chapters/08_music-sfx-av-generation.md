@@ -444,7 +444,7 @@ $$\alpha^* = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathbf{s},\ \hat{\mathbf{s}}$ | 输入 | 非零真实参考目标波形与模型分离估计波形 | $\in \mathbb{R}^{N}$，实现前通常各自去均值 |
-| $\alpha^*$ | 状态 | 使 $\|\hat{\mathbf{s}}-\alpha\mathbf{s}\|_2^2$ 最小的最优投影缩放系数 | 实标量；若估出反相波形则 $\alpha^*<0$ |
+| $\alpha^*$ | 状态 | 使 $\Vert \hat{\mathbf{s}}-\alpha\mathbf{s}\Vert _2^2$ 最小的最优投影缩放系数 | 实标量；若估出反相波形则 $\alpha^*<0$ |
 | $\hat{\mathbf{s}}-\alpha^*\mathbf{s}$ | 误差 | 与参考正交的误差分量（残余干扰 + 生成伪影） | $\in \mathbb{R}^{N}$，与 $\alpha^*\mathbf{s}$ 严格正交 |
 | $c$ | 检验 | 任意非零实数增益缩放因子 | $c\ne 0$ 时分子分母同乘 $c^2$ 精确消去（单位 dB） |
 

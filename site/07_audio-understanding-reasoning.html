@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4c6a3290a37">
+<meta name="tutorial-source-digest" content="7fd672295b2c">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
@@ -189,7 +189,7 @@ window.MathJax = {
 <tr>
 <td>$\hat{\mathbf{a}}_i,\ \hat{\mathbf{t}}_j,\ T_{\mathrm{temp}}$</td>
 <td>单位化音频/文本嵌入、对比温度</td>
-<td>$\in\mathbb{R}^d$（$\|\cdot\|_2=1$），$T_{\mathrm{temp}}>0$（CLAP 经典取 $0.07$）</td>
+<td>$\in\mathbb{R}^d$（$\Vert \cdot\Vert _2=1$），$T_{\mathrm{temp}}>0$（CLAP 经典取 $0.07$）</td>
 </tr>
 <tr>
 <td>$S_{ij},\ L_{ij},\ \mathcal{L}_{\mathrm{CLAP}}$</td>
@@ -262,7 +262,7 @@ $$</p>
 <td>$\hat{\mathbf{a}}_i,\ \hat{\mathbf{t}}_j$</td>
 <td>输入</td>
 <td>第 $i$ 段音频与第 $j$ 条文本的单位球面嵌入</td>
-<td>$\in\mathbb{R}^d$，$\|\hat{\mathbf{a}}_i\|_2=\|\hat{\mathbf{t}}_j\|_2=1$</td>
+<td>$\in\mathbb{R}^d$，$\Vert \hat{\mathbf{a}}_i\Vert _2=\Vert \hat{\mathbf{t}}_j\Vert _2=1$</td>
 </tr>
 <tr>
 <td>$S_{ij},\ L_{ij}$</td>
@@ -550,16 +550,16 @@ $$</p>
 <td>单位 $\mathrm{Hz}$（成人常见 $80\sim 350\ \mathrm{Hz}$）</td>
 </tr>
 <tr>
-<td>$\mathcal{V}_{\mathrm{pair}},\ |\mathcal{V}_{\mathrm{pair}}|$</td>
+<td>$\mathcal{V}_{\mathrm{pair}},\ \lvert \mathcal{V}_{\mathrm{pair}}\rvert $</td>
 <td>结构</td>
 <td>相邻两帧同时有声的帧索引集合及其元素个数</td>
-<td>整数索引集，$|\mathcal{V}_{\mathrm{pair}}|\in\mathbb{Z}_{>0}$</td>
+<td>整数索引集，$\lvert \mathcal{V}_{\mathrm{pair}}\rvert \in\mathbb{Z}_{>0}$</td>
 </tr>
 <tr>
 <td>$X[k,\ell],\ f_k,\ N_{\mathrm{fft}},\ f_s$</td>
 <td>输入/结构</td>
 <td>第 $k$ 频点复谱、对应频率、FFT 点数与采样率</td>
-<td>$f_k=k f_s/N_{\mathrm{fft}}\in[0, f_s/2]$（$\mathrm{Hz}$），$|X[k,\ell]|^2$ 为功率谱</td>
+<td>$f_k=k f_s/N_{\mathrm{fft}}\in[0, f_s/2]$（$\mathrm{Hz}$），$\lvert X[k,\ell]\rvert ^2$ 为功率谱</td>
 </tr>
 <tr>
 <td>$f_{\mathrm{cent}}[\ell],\ \epsilon$</td>
@@ -995,7 +995,7 @@ $$</p>
 <td>$\mathbf{W}_{\mathrm{dec}},\ \mathbf{b}_{\mathrm{dec}}$</td>
 <td>参数</td>
 <td>解码字典矩阵与中心化解码偏置</td>
-<td>$\mathbf{W}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}\times d_{\mathrm{sae}}}$，$\mathbf{b}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}}$；每列 $\|\mathbf{W}_{\mathrm{dec},:,j}\|_2=1$ 防缩尺作弊</td>
+<td>$\mathbf{W}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}\times d_{\mathrm{sae}}}$，$\mathbf{b}_{\mathrm{dec}}\in\mathbb{R}^{d_{\mathrm{model}}}$；每列 $\Vert \mathbf{W}_{\mathrm{dec},:,j}\Vert _2=1$ 防缩尺作弊</td>
 </tr>
 <tr>
 <td>$\mathcal{L}_{\mathrm{SAE}}(\mathbf{x}),\ \lambda_1$</td>
@@ -1044,7 +1044,7 @@ $$</p>
 <td>$\mathbf{v}_{\mathrm{ref}},\ \mathbf{v}_{\perp}$</td>
 <td>输入/目标</td>
 <td>原始文本拒答方向与正交消融后的纯拒答单位方向</td>
-<td>$\in\mathbb{R}^{d_{\mathrm{model}}}$，$\|\mathbf{v}_{\perp}\|_2=1$ 且 $\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}_{\perp}=\mathbf{0}$</td>
+<td>$\in\mathbb{R}^{d_{\mathrm{model}}}$，$\Vert \mathbf{v}_{\perp}\Vert _2=1$ 且 $\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}_{\perp}=\mathbf{0}$</td>
 </tr>
 <tr>
 <td>$\mathbf{h},\ \mathbf{h}',\ \eta$</td>
@@ -1393,7 +1393,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_multistream-omni-architectures.html">← 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4c6a3290a37</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>7fd672295b2c</code></div>
     </footer>
   </main>
   </div>

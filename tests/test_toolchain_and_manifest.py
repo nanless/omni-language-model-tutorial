@@ -152,7 +152,7 @@ class TestPhase0Toolchain(unittest.TestCase):
     def test_edition_cutoff_date_workflow_stage_and_slimmed_quality_floors(self):
         m = load_manifest()
         self.assertEqual(edition_cutoff_date(m), "2026-12-25")
-        self.assertEqual(workflow_stage(m), "zh_rewrite")
+        self.assertEqual(workflow_stage(m), "bilingual_release")
 
         # Fallbacks on empty manifest dict & validation on malformed values
         self.assertEqual(edition_cutoff_date({}), "2026-12-25")

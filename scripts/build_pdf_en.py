@@ -6,8 +6,8 @@ Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pd
 + lossless Form XObject glyph deduplication, PNG Up image recompression, and /ObjStm streams.
 
 Usage (from repository root):
-    .venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-15
-    .venv/bin/python scripts/build_pdf_en.py --html-only --build-date 2026-12-15
+    .venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-25
+    .venv/bin/python scripts/build_pdf_en.py --html-only --build-date 2026-12-25
 """
 from __future__ import annotations
 
@@ -33,7 +33,12 @@ from scripts.build_pdf import (
     print_pdf_with_chrome,
 )
 from scripts.publication_inputs import publication_assets
-from scripts.manifest_utils import authored_chapters, load_manifest, pdf_manifest_digest_bytes
+from scripts.manifest_utils import (
+    authored_chapters,
+    edition_cutoff_date,
+    load_manifest,
+    pdf_manifest_digest_bytes,
+)
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
     html_input_identity,

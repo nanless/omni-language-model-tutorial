@@ -4,7 +4,7 @@
 
 > **Handbook scope**. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for `ms-swift` LoRA tuning, the Four Red Lines audit and quantized deployment in the cloud and at the edge.
 >
-> **Environment & Evidence**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json).
+> **Environment & Evidence (Information cutoff: 2026-12-25)**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json) (268 locked repositories).
 
 ---
 
@@ -1558,6 +1558,6 @@ Before signing off your capstone debrief, answer these four concise reflection p
 
 ## Further Navigation
 
-- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
+- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises, 18 real-audio masters / 112 contrastive WAVs, and 14 browser labs & micro-simulators (Labs 1–6 + 8 micro-simulators): [HB-05](05_exercises_audio_and_labs.md); benchmarks and 268-repo 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
 - Companion core chapters: [`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md), [`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [`12_multimodal-sft-and-preference.md`](../../../../chapters_en/12_multimodal-sft-and-preference.md), [`14_streaming-serving-edge.md`](../../../../chapters_en/14_streaming-serving-edge.md), [`15_evaluation-benchmarks-selection.md`](../../../../chapters_en/15_evaluation-benchmarks-selection.md), and [`22_appendix-guide.md`](../../../../chapters_en/22_appendix-guide.md); duplex replay logs live in [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md#english).
 - Core acceptance figures: VAD Schmitt hysteresis bounds [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png), multi-stream SFT mask and anti-forgetting [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), and generative SE artifact bounds [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).

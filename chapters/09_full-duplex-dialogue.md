@@ -162,6 +162,7 @@ $$
 | $r^{(\mathrm{sys})}_t$ | 状态 | 系统待播音频剩余帧数 | 非负整数帧（`80 ms`/帧），打断清零 |
 
 > **30 秒代入验算**：取帧率 $f_r = 12.5\ \mathrm{Hz}$（`80 ms`/帧）、$\theta_{\mathrm{vad}}=0.50,\ \theta_{\mathrm{eot}}=0.65,\ \theta_{\mathrm{int}}=0.60$ 与 $K_{\mathrm{int}}=2,\ K_{\mathrm{bc}}=6,\ K_{\mathrm{wait}}=8$（对应 `E09-05` 共 22 帧 `1.76 s` 轨迹）：
+>
 > - $t \in [5,8]$（`320 ms` 犹豫，$p_{\mathrm{eot}}=0.20$）：$c^{\mathrm{wait}}$ 升至 `4 < 8`，稳守 `WAIT` 实现 **`0` 次误抢**，随后 $t=9$ 丝滑回切 `LISTEN`（二态基线在 $t=7$ 发生 `2` 帧误抢）；
 > - $t=11$（$p_{\mathrm{eot}}=0.88 \ge 0.65$）：立刻入 `SPEAK` 装填 $r^{(\mathrm{sys})}=14$；$t \in [14,16]$（`240 ms` 轻声“嗯”，$p^{\mathrm{int}}=0.18$）：$c^{\mathrm{ov}}=3 \le 6,\ c^{\mathrm{int}}=0$，进 `DUAL` 边听边说并在 $t=17$ 回到 `SPEAK` 完成 **`1` 次回馈穿越**（二态基线当场误停）；
 > - $t \in [19,20]$（强插“等等！”，$p^{\mathrm{int}}=0.85$）：$t=20$ 时 $c^{\mathrm{int}}=2 \ge K_{\mathrm{int}}$，触发 **`1` 次果断退让 + 回滚**并清空 $r^{(\mathrm{sys})}=0$。

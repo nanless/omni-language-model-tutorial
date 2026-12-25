@@ -2,156 +2,187 @@
 
 🌐 [简体中文](../chapters/00a_quickstart.md) ｜ **English**
 
-> Quickstart · Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0 Just-in-Time Signal, Information & Attention Foundations](00_math-foundations.md) | [Appendix C Advanced Math Toolbox](23_appendix-advanced-math.md)
+> **Prerequisites & Reading Guide**: Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](00_math-foundations.md) | [Appendix C: Gate 3 Advanced Math Toolbox](23_appendix-advanced-math.md). This guide downloads no model weights and skips lengthy proofs. Within 15 minutes, you will complete three concrete steps: hear codec distortion and full-duplex latency without installing anything, run your first pure-NumPy speech lab on a standard laptop CPU with an optional `.wav` export, and pick the study track that fits your background.
 
----
-
-Right after reading [Overview & Navigation](00_overview.md), take 15 minutes before Chapter 0 to hear the core tensions of speech language models and run your first end-to-end CPU experiment. Newcomers rarely stall because the math is hard; they stall because they hit cross-disciplinary symbols before ever hearing quantization artifacts or seeing the 6,000× rate cliff and zero-WER sarcasm collapse with their own eyes.
-
-This guide skips heavy proofs and downloads zero model weights. It walks you through four quick wins: zero-install browser auditioning, two eye-opening quantitative hooks, a 5-minute pure-NumPy setup with a standalone speech lab (including an option to export a playable `.wav` file), and choosing your study track.
-
-### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
-
-| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+| Chapter Highlights | Core Topics | Figures / Interactive | Companion Labs / Exercises |
 |---|---|---|---|
-| Zero-Install Ear Intuition + Rate & Irony Hooks ([§1](#sec-1)) | — (Zero-theorem quickstart) | — (Browser synth) | `Lab 1`, `Lab 4`, `E01-02`, `E01-11` |
-| 5-Minute Pure-NumPy Local Setup ([§1](#sec-1)) | — | — | `pyproject.toml` |
-| 15-Minute First Lab: Waveform→Mel→RVQ→Latency ([§2](#sec-2)) | — | Fig. 165 | `first_omni_lab.py --save-wav` |
-| Track Selection & Chapter 0 Testbench Check ([§3](#sec-3)) | — | — | `E00-01`–`E00-08` |
+| Auditory intuition, rate cliff & local setup ([§1](#sec-1)) | Browser auditioning, 6,000× length gap, sarcasm intent loss & `.venv` setup | Overview vector diagram, micro-simulator | `Lab 1`, `Lab 4`, `E01-02`, `E01-11` |
+| 15-minute pure-NumPy first lab ([§2](#sec-2)) | Four-vowel waveform → Log-Mel → RVQ compression → latency budget & 4 sweeps | Fig. 165 | `omni_lab.py run quickstart`, `first_omni_lab.py` |
+| Study tracks & workbench self-check ([§3](#sec-3)) | Track A–D selection, listening safety notice & 4 health-check commands | — | `E00-01`–`E00-08` |
 
 ---
 
 <a name="sec-1"></a>
 
-## 1. Zero-Install Audition & 5-Minute Local Setup
+## 1. Hear the Core Tension First, Then Set Up Locally in 5 Minutes
+
+Beginners exploring speech language models rarely stall because the equations are too deep. More often, they hit a wall of cross-disciplinary jargon before ever hearing quantization artifacts or a sluggish conversational pause with their own ears. The pipeline diagram below lays out the book's central thread up front: how raw sound is compressed step by step into discrete tokens that a language model can read and write, and then spoken back with low latency.
+
+![How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline](../figures_en/svg/svg_00a_wave_to_token.svg)
+
+- **How to read**: Follow the five cards from left to right across the acoustic front-end domain (Chapters 0 and 2), the codec and backbone domain (Chapters 3 and 6), and the real-time interaction domain (Chapter 9). The bottom bar marks the exact checkpoints observed in this quickstart lab.
+- **Numbers to watch**: Track the rate drop along the bottom of the cards: `256 kbps` raw audio passes through `100 → 12.5 Hz` downsampling and `>200×` discrete compression before entering the unified backbone. On the far right, compare `1150 ms` half-duplex cascading against `320 ms` native full-duplex first-audio response. The former acts like a walkie-talkie (listen, then think, then speak), while the latter behaves like a phone call (listen and speak simultaneously).
+- **What it proves**: Speech language models do not feed raw microphone samples directly into a text Transformer. Instead, they rely on an acoustic front-end and neural codec to shorten the sequence, followed by end-to-end dual-stream processing to eliminate serial waiting.
+
+The discrete tokens produced at the model's output are just integer IDs that human ears cannot hear directly. A **vocoder** or the decoder side of a neural codec must convert those discrete tokens or spectral features back into continuous, playable waveform amplitudes before sound comes out of your headphones (see [Chapter 3](03_neural-codecs-tokenizers.md) and [Chapter 5](05_tts-speech-generation.md)).
 
 ### Step 1: Build Auditory Intuition First (3 Minutes, No Python Needed)
 
-Before opening a terminal, try two zero-install single-file browser labs and the four A/B homepage contrasts. Everything synthesizes 16 kHz audio locally in your browser without microphone access and with autoplay disabled (please lower your playback volume first):
+Before typing a single terminal command, open the embedded codec micro-simulator below, or launch the full-screen browser labs and the four homepage failure contrasts. Every demo synthesizes 16 kHz audio locally inside your browser, asks for no microphone permission, and disables autoplay by default. Please lower your headphone or speaker volume before pressing play.
 
-1. **Lab 1 (Compression & Distortion)**: [Open Lab 1 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), or open [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) offline. Step codebook depth across $Q=1, 2, 4, 8$ and hear metallic quantization noise fade away; then enable the **"Mandarin Four-Tone"** counterexample to hear pitch ($f_0$) collapse.
-2. **Lab 4 (Full-Duplex Barge-In & Latency)**: [Open Lab 4 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), or open [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) offline. Feel the 1,150 ms walkie-talkie wait of a classic cascade, switch to 320 ms native full-duplex, click **"Barge In Now"**, and test the **"Cafe Noise & Backchannels"** toggle. All six labs live in the [Browser Labs Index](../assets/readme/lab/README_EN.md).
-3. **4 Featured A/B Failure Contrasts**: Open the [online showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) or local [`site_en/index.html#course-cases`](../site_en/index.html#course-cases). Export gain is locked equally inside every pair so four production failures stand out immediately:
-   - **Case 01 (Ch. 3)**: Gluing 0.16 s streaming chunks end-to-end produces sharp seam pops (click ratio measures boundary spikes: `57.38`); blending seams with a complementary crossfade (Hann OLA, where adjacent window weights sum to 1) lowers clicks to `3.06` (`18.7×` smoother).
-   - **Case 02 (Ch. 9, headphones recommended)**: Left ear = you, right ear = assistant. Hear a polite 320 ms "uh-huh" stay smoothly in `DUAL` mode without stopping, versus a real barge-in where the assistant yields within `150 ms`.
-   - **Case 03 (Ch. 14)**: This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. With 4-bit internals, compare 4/4 to 4/32 (14.62 dB). With 8-bit internals, compare 8/4 (12.33 dB) to 8/32. The tail includes several operations, so the two audition clips alone cannot isolate the final layer.
-   - **Case 04 (Ch. 3 §3.3.4)**: Listen for the missing pitch cue. The simulation keeps the vowel formants of Mandarin `/ma/` while setting the fundamental frequency of all four tones to `192 Hz`.
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en&embed=1" data-sim-title="RVQ/FSQ Speech Codec Live Simulator">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">Interactive Micro-Simulator: RVQ (Residual Vector Quantization) / FSQ (Finite Scalar Quantization) Speech Codec · Lab 1<span class="sim-embed-sub">Drag codebook depth Q (1 → 8) and toggle the Mandarin four-tone counterexample to hear low-bitrate noise fade and pitch collapse</span></div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Simulator</button>
+      <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
 
-### Two Eye-Opening Numbers First: Why Speech Is Not Just "Faster Text"
+1. **Lab 1 (Bitrate & Tonal Distortion)**: [Open Lab 1 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) or double-click [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) offline. Step the residual codebook depth from $Q=1$ up to $2, 4, 8$ to hear muffled quantization noise recede, then enable the **Mandarin Four-Tone** counterexample to hear how ultra-low bitrates flatten pitch (fundamental frequency $f_0$) and blur tones together.
+2. **Lab 4 (Full-Duplex Barge-In & Latency Waterfall)**: [Open Lab 4 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) or double-click [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) offline. First listen to the `1,150 ms` walkie-talkie silence of a cascaded pipeline, then switch to `320 ms` native full-duplex and click **Barge In Now**, and finally enable the **Cafe Noise & Backchannels** counterexample. All six labs are indexed in the [Browser Labs Index](../assets/readme/lab/README_EN.md).
+3. **4 Featured A/B Failure Contrasts on the Homepage**: Open the [online failure showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) or local [`site_en/index.html#course-cases`](../site_en/index.html#course-cases) to audition four production defects at matched gain:
+   - **Case 01 (Chapter 3)**: Concatenating streaming audio in hard `0.16 s` chunks produces sharp boundary clicks (click spike strength `57.38`). Blending seams with overlap-add crossfading (Hann OLA) drops the spike to `3.06` (`18.7×` lower).
+   - **Case 02 (Chapter 9, headphones recommended)**: Your voice is in the left ear and the assistant is in the right ear. Compare a soft `320 ms` backchannel ("uh-huh"), where the system stays in `DUAL` state (user and assistant streaming in parallel) and finishes smoothly, against a genuine interruption where the assistant yields within `150 ms`.
+   - **Case 03 (Chapter 14)**: On the same five-syllable vocoder test clip, compare waveform fidelity (SI-SDR, where higher dB means closer to the reference) across internal/tail quantization bit-widths: `4/4` bits reaches only `10.10 dB`, `8/4` bits gets `12.33 dB`, `4/32` bits reaches `14.62 dB`, and `8/32` bits climbs to `38.63 dB`. The difference between coarse quantization artifacts and a high-precision tail is immediate to the ear.
+   - **Case 04 (Chapter 3 §3.3.4)**: While preserving the vowel formants of Mandarin `/ma/`, flattening the fundamental frequency of all four tones to a single level of `192 Hz` lets you hear directly which acoustic cue separates tones 1–4 ("mother", "hemp", "horse", "scold").
 
-Readers arriving from pure-text LLMs almost always ask two natural questions: (1) *"If Transformers handle token sequences, why not feed raw microphone numbers directly into the LLM?"* and (2) *"Even if raw waveforms are too long, why isn't an accurate `ASR → LLM → TTS` text pipeline good enough?"* Two zero-theorem ledgers make the physical barrier unmistakable:
+### Two Deterministic Numbers: Why Speech Cannot Be Handled Like Plain Text
 
-**Hook 1: The `6,000×` sequence-length cliff in one minute of everyday speech.** Normal conversation produces roughly `240` text tokens per minute (`~4 tok/s`, carrying only `~48–60 bps` of lexical content). Yet that exact same 60-second mono clip expands dramatically across representation tiers—and blows up quadratically under $O(N^2)$ full self-attention:
+Readers transitioning from text LLMs usually raise two immediate questions: why not feed raw microphone samples directly into a Transformer (the standard attention backbone), or simply transcribe speech with a zero-error automatic speech recognizer (ASR) and hand the text to a large language model (LLM)? Two concrete ledgers define the physical boundary.
 
-| Representation of 60 s Spoken Audio | Raw Bitrate / Frame Rate | 60 s Sequence Units $N$ | Ratio vs. Text Length | Full $N^2$ Attention Cost Ratio |
+**Ledger 1: The `6,000×` sequence-length cliff in one minute of everyday speech.** Normal conversation produces roughly `240` text tokens per minute (`~4 tok/s`, carrying a semantic rate of `~48–60 bps`). Across representation tiers, the sequence length $N$ and quadratic $O(N^2)$ full-attention cost of that same 60-second mono clip diverge sharply:
+
+| Representation Tier for 60 s of Spoken Audio | Raw Bitrate / Frame Rate | 60 s Discrete Units $N$ | Length Ratio vs. Text | Full-Attention $N^2$ Cost |
 |---|---|---:|---:|---:|
-| **24 kHz 16-bit raw PCM** (16 kHz is `256 kbps` / `960,000` samples) | `384 kbps` (`24,000` samples/s) | `1,440,000` | `6,000.0×` | `36,000,000×` (`16,000,000×` at 16 kHz) |
+| **24 kHz 16-bit raw waveform** (16 kHz is `256 kbps` / `960,000` samples) | `384 kbps` (`24,000` samples/s) | `1,440,000` | `6,000.0×` | `36,000,000×` (`16,000,000×` at 16 kHz) |
 | **100 Hz Log-Mel spectrogram** (10 ms hop) | `100` frames/s | `6,000` | `25.0×` | `625×` |
 | **50 Hz SSL encoder features** (Whisper / HuBERT tier) | `50` frames/s | `3,000` | `12.5×` | `156.25×` |
-| **12.5 Hz neural codec steps** (Mimi; 8 RVQ streams flatten to `6,000`) | `12.5` steps/s (`1.65 kbps` tier) | `750` | `3.125×` | `9.77×` |
+| **12.5 Hz neural codec steps** (Mimi; 8 flattened layers give `6,000`) | `12.5` steps/s (`1.65 kbps` tier) | `750` | `3.125×` | `9.77×` |
 | **Spoken text transcript baseline** | `~48–60 bps` (`4 tok/s`) | `240` | `1.0×` | `1.0×` |
 
-Feeding one minute of raw audio straight into standard self-attention inflates the attention matrix by **16 million to 36 million times** relative to text—which is why [Chapters 2–3](02_acoustic-frontends-ssl.md) must compress waveforms down to `50 Hz` and `12.5 Hz` tokens first.
+Passing one minute of raw waveform straight into standard self-attention expands the attention matrix by **16 million to 36 million times** compared to text of the same duration. That quadratic explosion is the direct physical reason [Chapters 2–3](02_acoustic-frontends-ssl.md) compress audio down to `50 Hz` and `12.5 Hz`.
 
-**Hook 2: Even at `0%` Word Error Rate (WER), a text choke point erases `81.13%` of speaker intent under sarcasm.** Picture a tired teammate sighing flatly at 6 PM: *"Oh, that's just wonderful."* Suppose literal wording $W \in \{0:\text{negative},\ 1:\text{positive}\}$ is balanced ($P(W=1)=0.5$), while speakers use an ironic tone $p_{\mathrm{irony}} = 25\%$ of the time ($S=1$ flips true intent via XOR: $Y = W \oplus S$). Even if your ASR achieves **perfect `0%` WER** ($\hat{W} = W$) before passing text to the LLM:
+**Ledger 2: Even with `0%` word error rate (WER), a text-only bottleneck destroys `81.13%` of intent information.** Imagine a coworker sighing during overtime and saying, "Oh, that's just wonderful." Suppose literal wording $W \in \{0, 1\}$ (`0` negative, `1` positive) is balanced 50/50, and speakers use an ironic tone with probability $p_{\mathrm{irony}} = 25\%$. Let the prosody flag be $S \in \{0, 1\}$, and express true speaker intent with XOR (modulo-2 addition $\oplus$, returning `0` when equal and `1` when different) as $Y = W \oplus S$, so $S=1$ flips intent. Even with an exact transcript ($\hat{W} = W$), text alone cannot separate sincere praise from a sarcastic sigh:
 
-| Literal Wording $W$ & Prosody $S$ | Probability | `0%` WER Transcript $\hat{W}$ | True Speaker Intent $Y = W \oplus S$ | Optimal Text-Only Guess $\hat{Y}$ |
+| Literal Wording $W$ & Prosody $S$ | Probability | `0%` WER Transcript $\hat{W}$ | True Intent $Y = W \oplus S$ | Best Text-Only Guess $\hat{Y}$ |
 |---|---:|---|---:|---|
-| Literal complaint $W=0$ + Sincere $S=0$ | `0.375` | `"That's awful"` | `0` (truly upset) | `0` (correct) |
-| Literal complaint $W=0$ + Playful irony $S=1$ | `0.125` | `"That's awful"` | `1` (teasing praise) | `0` (**blind prosody miss**) |
-| Literal praise $W=1$ + Sincere $S=0$ | `0.375` | `"That's wonderful"` | `1` (truly pleased) | `1` (correct) |
-| Literal praise $W=1$ + Flat sarcasm $S=1$ | `0.125` | `"That's wonderful"` | `0` (sarcastic complaint) | `1` (**blind prosody miss**) |
+| Complaint $W=0$ + Sincere $S=0$ | `0.375` | `"That's awful"` | `0` (truly upset) | `0` (correct) |
+| Complaint $W=0$ + Playful teasing $S=1$ | `0.125` | `"That's awful"` | `1` (playful praise) | `0` (prosody lost, guaranteed error) |
+| Praise $W=1$ + Sincere $S=0$ | `0.375` | `"That's wonderful"` | `1` (truly pleased) | `1` (correct) |
+| Praise $W=1$ + Sarcasm $S=1$ | `0.125` | `"That's wonderful"` | `0` (sarcastic complaint) | `1` (prosody lost, guaranteed error) |
 
-Because sincere praise and flat sarcasm produce the exact same transcript `"That's wonderful"`, no text-only LLM—regardless of parameter count—can ever beat **`0.375 + 0.375 = 75.0%` Bayes accuracy**! In information-theoretic terms, full speech carries $I(Y; X) = 1.0000\ \mathrm{bit}$ about intent, whereas the `0%` WER transcript retains only $I(Y; \hat{W}) = 0.1887\ \mathrm{bit}$—**permanently destroying `81.13%` of intent information** at the text bottleneck. At $p_{\mathrm{irony}} = 50\%$, text mutual information hits `0.0000 bit` (`50.0%` coin-flip accuracy); even over a noisy channel with $\varepsilon_a=0.10, \varepsilon_w=0.05$, native audio keeps `0.6010 bit` vs. `0.1515 bit` for text (**`3.97×`** more signal). Right after the 5-minute `.venv` setup in Step 2 below, verify every single figure here with one command (derived in [Ch. 1 §1.2 & §1.4.3](01_problem-definition.md#sec-1-2)):
+No matter how large the downstream text LLM is, its theoretical accuracy ceiling from text alone is locked at `0.375 + 0.375 = 75.0%`. Denote the full raw speech signal by $X$; mutual information $I(Y; X)$ measures how much uncertainty about true intent is resolved by the observed signal (`1 bit` maximum for balanced binary intent). Full speech carries $I(Y; X) = 1.0000\ \mathrm{bit}$, whereas the error-free transcript retains only $I(Y; \hat{W}) = 0.1887\ \mathrm{bit}$, permanently losing `81.13%`.
+
+When the irony rate rises to `50%`, text-only mutual information collapses to `0.0000 bit` (`50.0%` accuracy). Under noisy channels with audio decision error rate $\varepsilon_a=0.10$ and text decision error rate $\varepsilon_w=0.05$, native audio still preserves `0.6010 bit`—`3.97×` the `0.1515 bit` kept by text. After completing the environment setup below, reproduce all of these numbers in one line (see [Chapter 1 §1.2 and §1.4.3](01_problem-definition.md#sec-1-2) for the full derivation):
 
 ```bash
 .venv/bin/python -m codes.chapters.ch01.chapter01_experiments --exercise E01-02,E01-11 --trace --lang en
 ```
 
-### Step 2: Know the 5 Top Folders & Install Zero-GPU Python in 5 Minutes
+### Step 2: Set Up Your Pure-NumPy Zero-GPU Environment in 5 Minutes
 
-After cloning the repository, five top-level folders tell you where everything lives:
+Only five top-level directories in the repository matter day to day: `chapters/` and `chapters_en/` (26 bilingual main chapters), `codes/chapters/` (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), `assets/readme/lab/` (6 browser labs), `figures/` and `figures_en/` (bilingual numbered figures), plus `scripts/` and `tests/` (build and verification utilities). Root `pyproject.toml` and `requirements.txt` depend only on six lightweight packages—`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`—requiring neither PyTorch nor CUDA.
 
-| Folder | What Lives Inside | Typical Use |
-|---|---|---|
-| `chapters/` & `chapters_en/` | 26 bilingual chapters, overview, and Appendices A–C | Primary reading and formula lookup |
-| `codes/chapters/` | 36 pure-NumPy kernels, 338 exercises, 112 WAVs & 8 handbooks | Running labs, auditioning, checking GPU recipes |
-| `assets/readme/lab/` | Six zero-install standalone bilingual browser labs | Instant visual/audio walkthroughs or demos |
-| `figures/` & `figures_en/` | 2 × 169 high-resolution bilingual numbered PNG figures | Inspecting curves, knees & architectures up close |
-| `scripts/` & `tests/` | Build scripts, style linter & automated unit tests | Verifying local setup health or edits |
-
-Next, set up the lightweight Python environment. Root `pyproject.toml` and `requirements.txt` pin only six small packages (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`)—no PyTorch and no CUDA—and usually install in under thirty seconds.
-
-On **macOS or Linux**, confirm `python3 --version` is `3.12+` (substitute `python3.13` if older) in the repository root, then run:
+From the repository root, confirm your Python version is `3.12` or newer, then run the setup commands below. On Windows PowerShell, replace the first command with `py -3.13 -m venv .venv` and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 ```
 
-In **Windows PowerShell**, run the matching four commands from the repository root:
-
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises --lang en
-```
-
-The final command runs all 8 zero-GPU foundational math exercises in Chapter 0 (`E00-01` through `E00-08`), exiting with code `0`. If setup hits a snag, check these four common fixes:
+The second command executes all 8 zero-GPU exercises in Chapter 0 (`E00-01`–`E00-08`) and exits with status `0`. If you hit an error, check the troubleshooting table below:
 
 | Common Symptom | Likely Cause | One-Step Fix |
 |---|---|---|
-| `python3: command not found` | Python `3.12+` missing, or binary named `py` / `python` on Windows | Check `python --version` (`3.12+`) or call explicit binary path |
-| `No module named 'codes'` | Launched from `chapters/` or `codes/`, or omitted `-m` | `cd` back to the repo root with `requirements.txt` and keep `-m` |
-| Slow or timed-out `pip` | Temporary congestion on the default PyPI index | Retry or specify a nearby mirror via `-i <mirror_url>` |
-| Missing `numpy` after install | Shell invoked global `python` instead of `.venv` | Always run `.venv/bin/python` (`.\.venv\Scripts\python.exe` on Windows) |
-
-Once Chapter 0 exercises pass, run your first end-to-end speech lab below.
+| `python3: command not found` | Python 3.12+ is not installed, or Windows uses a different binary name | Check `python --version >= 3.12` or invoke `py -3.13` |
+| `No module named 'codes'` | Running outside the repository root, or omitted `-m` | `cd` back to the root directory containing `requirements.txt` and keep `-m` |
+| Slow or timed-out `pip install` | Temporary PyPI index congestion | Retry or append a mirror such as `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
+| Installed `numpy` not found | Shell called the system global `python` binary | Explicitly run `.venv/bin/python` (`.\.venv\Scripts\python.exe` on Windows) |
 
 ---
 
 <a name="sec-2"></a>
 
-## 2. Your First 15-Minute Omni Speech Lab (End-to-End Pure NumPy)
+## 2. Your First 15-Minute Speech Lab: Waveform, Log-Mel, RVQ & Full-Duplex Latency
 
-With zero repository imports, the pure-NumPy script below builds a miniature speech tokenization and turn-taking workbench from scratch. One run connects all four physical pillars of this book: **waveform synthesis → Log-Mel compression → multi-stage RVQ → turn-taking latency budgeting**.
+This section connects four physical links of a speech language model in one pure-NumPy script: **four-vowel waveform synthesis → Mel time-frequency compression → multi-stage residual vector quantization (RVQ) → end-to-end first-audio latency budgeting**. Start with plain-English definitions of the core terms used immediately below:
 
-Before reading the code, ground three key terms in plain English:
-
-- **Harmonics & Formants**: Vibrating vocal folds produce a fundamental pitch $f_0$ plus integer multiples ($2f_0, 3f_0, \dots$, called harmonics). Your mouth and tongue act like a resonant chamber that boosts a few narrow frequency peaks—these **formants** ($F_1, F_2, F_3$) tell human ears whether you are saying `/a/`, `/i/`, `/u/`, or `/e/`.
-- **Residual Vector Quantization (RVQ) & $k$-Means**: To turn continuous speech frames into discrete token IDs, $k$-means groups similar frames around $K$ representative centroids (a codebook). Stage 1 captures the coarse outline, and each later stage quantizes only the leftover error ("residual") missed by earlier stages.
-- **Time-to-First-Audio (TTFA)**: The milliseconds between the moment you finish speaking and the moment the assistant's first sound reaches your ear—deciding whether the call feels like a walkie-talkie or a live chat.
-
-Trace the signal flow and rate-reduction stages first so every printed number makes immediate sense:
+- **Waveform, Harmonics & Formants**: **PCM** refers to uncompressed raw digital waveform samples, and the **Nyquist frequency** is half the sampling rate, above which aliasing distorts the signal. Vocal-fold vibration sets the base pitch called the fundamental frequency $f_0$, whose integer multiples are harmonics. Your vocal tract amplifies specific frequency bands into energy peaks called **formants** ($F_1, F_2, F_3$), which distinguish vowels such as `/a/`, `/i/`, `/u/`, and `/e/`.
+- **Time-Frequency Framing & Downsampling**: **STFT** (short-time Fourier transform) slices audio into short overlapping segments for frequency analysis, where segment duration is the **window length** and the spacing between consecutive starts is the **hop stride**. **Log-Mel** merges frequency bins on a logarithmic scale matching human sensitivity to low frequencies and coarser resolution at high frequencies, while **pooling** averages adjacent frames to lower the frame rate.
+- **RVQ & Units**: **Residual Vector Quantization (RVQ)** stacks multiple stages of **VQ** (vector quantization, which uses $k$-means clustering to map similar speech frames to finite codebook IDs). Stage 1 captures the coarse outline, and each later stage quantizes only the leftover error from previous stages. Bitrate is measured in **bps / kbps** (bits or kilobits per second), while **SNR / dB** measures signal-to-noise ratio in decibels, where higher values match the reference more closely.
+- **Causality & Time-to-First-Audio (TTFA)**: In signal processing, **causal** means using only present and past frames without peeking at future audio. **TTFA** is the elapsed time in milliseconds from the end of a user's utterance until the assistant's first syllable plays in the headphones.
 
 ![Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison](../figures_en/fig165_concept_quickstart_lab_pipeline.png)
 
-### Predict the Numbers by Hand Before Running
+- **How to read**: Follow steps 1 through 5 in order, and watch the dashed green line at the bottom—the fixed 100 Hz reference `ref` from step 2 feeds into step 4 so reconstruction SNR is scored on one consistent yardstick across different pooling factors and RVQ depths.
+- **Numbers to watch**: `40,960` waveform samples (`2.56 s`) → `40×254` Log-Mel frames → `2×` pooling into `127` frames (`20 ms/frame`) → `Q=1..8` stepped bitrates from `0.15` to `1.20 kbps` → far-right comparison of `320 ms` versus `1150 ms` (`3.59×`).
+- **What it proves**: One zero-dependency script ties Chapter 2 acoustic front-ends, Chapter 3 bitrate compression, and Chapter 9 full-duplex latency budgets into a single reproducible pipeline.
 
-1. **Nyquist frequency and frame rate**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, to preserve arbitrary phase keep the highest frequency strictly below the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
-2. **RVQ bitrate, hop and PCM baseline**. Each codebook has $V_q=8$ entries, so an index takes 3 bits. With fixed codebooks, RVQ stages process residuals within the same frame without waiting for another frame. Frame rate sets the token hop $L_{\mathrm{buf}}$. Chapter 6 covers the separate generation schedule.
+### Two 30-Second Arithmetic Cards Before Running the Script
 
-    $$
-    R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-    L_{\mathrm{buf}} = \frac{1}{f_r}.
-    $$
+**Arithmetic Card 1: RVQ Bitrate and Nominal Output Step**. At sampling rate $f_s = 16000\ \mathrm{Hz}$, the Nyquist frequency is $f_s/2 = 8000\ \mathrm{Hz}$. An STFT window of `400` samples (`25 ms`) and hop of `160` samples (`10 ms`) produce a `100 Hz` Mel spectrogram, which `2×` pooling reduces to `50 Hz` token frames. With fixed codebooks, all residual stages operate within the same frame, while downstream autoregressive scheduling is covered separately in Chapter 6:
 
-    For $Q \in \{1, 2, 4, 8\}$, bitrates should equal **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$**, while the nominal token hop at $50\ \mathrm{Hz}$ stays a constant **$20.0\ \mathrm{ms}$** regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.
+$$
+R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
+L_{\mathrm{buf}} = \frac{1}{f_r}.
+$$
 
-    With no padding, the first group of $P$ frames spans $400+(P-1)\times160$ samples. At 16 kHz, groups of two and eight require 560 and 1520 samples (35 and 95 ms), while later groups advance by 20 or 80 ms (`frame_buf_ms`). Across all $40{,}960$ samples, unpadded valid STFT yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames (2 fewer than nominal 256), giving $254 / 2 = 127$ pooled tokens. Because centering and codebook fitting run offline, neither interval measures time to the first audible reply.
+> **Symbol Key**: Here $R$ denotes total bitrate (in `bps`), $f_r$ denotes the token frame rate (`50 Hz` by default in this lab), $Q$ denotes the number of residual quantization stages (integers `1..8`), $V_q$ denotes the codebook size per stage (`8` here, so each index takes $\log_2 8 = 3\ \mathrm{bit}$), and $L_{\mathrm{buf}}$ denotes the nominal time step between adjacent token frames (in `s` or `ms`). In the code and tables below, codebook size is written as $K = V_q$ and output frame rate as `f_tok` $= f_r$.
 
-3. **Cascaded vs. native full-duplex TTFA budget**: A classic cascade waits serially across silence endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. For the first packet, add causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$) for $320\ \mathrm{ms}$:
+<!-- callout-sep -->
+
+> **30-Second Verification**: Plugging $Q \in \{1, 2, 4, 8\}$ into the formula yields bitrates of **`0.15`, `0.30`, `0.60`, and `1.20 kbps`**, achieving over `200×` compression relative to `16 kHz / 16-bit` raw PCM (`256 kbps`, where a full-scale sine wave has a theoretical 16-bit quantization ceiling of $6.02 \times 16 + 1.76 \approx 98.09\ \mathrm{dB}$). The nominal step $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ does not depend on $Q$. Boundary check: unpadded valid STFT over `40,960` samples yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames, and forming the first pooled group requires `400 + (pool - 1) × 160` samples—so `2×` pooling gives `127` frames with a first group of `560` samples (`35 ms`), while `8×` pooling gives `31` frames with a first group of `1,520` samples (`95 ms`) and an `80 ms` step thereafter.
+
+**Arithmetic Card 2: Half-Duplex Cascaded vs. Native Full-Duplex TTFA Ratio**:
 
 $$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
 $$
 
-### Complete Readable Teaching Script (Pass `--save-wav` to Hear Your Vowel!)
+> **Symbol Key**: Here $L_{\mathrm{cascade}}$ denotes total first-audio latency for a traditional half-duplex cascade (in `ms`), summing silence endpointing `300`, ASR finalization `200`, LLM first token `350`, TTS first packet `220`, and network buffering `80` in series; $L_{\mathrm{duplex}}$ denotes total first-audio latency for native full-duplex (in `ms`), summing causal codec framing `80`, dual-stream backbone `100`, causal vocoding `60`, and network buffering `80`.
 
-Run `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav` at the repository root to export `first_vowel.wav` at 16 kHz. Append `--pool 8` for Experiment B. Save the standalone script below in a separate working directory. It accepts only `--save-wav`. Edit parameters at the top, for example by changing `pool = 2` to `pool = 8`.
+<!-- callout-sep -->
+
+> **30-Second Verification**: The cascade's silence wait alone (`300 ms`) nearly equals the entire native full-duplex pipeline (`320 ms`). Dividing the two gives `1150 / 320 ≈ 3.59×`, matching the terminal printout to the last digit.
+
+### Run It in One Command (15-Line Skeleton + Complete Copyable Script)
+
+Run the first command from the repository root to export the raw synthesized four-vowel waveform `first_vowel.wav` from step 1 and print all 8 RVQ stages scored in the Log-Mel domain. You can also run the second unified entry point `omni_lab.py run quickstart` (which invokes `quickstart_demo`) to reproduce the lighter `25 Hz / Q=1..4` configuration used in [Overview Figure 0](00_overview.md):
+
+```bash
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
+.venv/bin/python scripts/omni_lab.py run quickstart
+```
+
+The 15-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 127-line script:
+
+```py
+# Core knobs: fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
+# 1. Synthesize four-vowel waveform (/a/ -> /i/ -> /u/ -> /e/): 27 harmonics shaped by F1/F2/F3 formants
+wav = synthesize_four_vowels(fs=16000, dur=2.56, f0_base=135.0, seed=2026)
+if "--save-wav" in sys.argv: write_pcm16_wav("first_vowel.wav", wav, fs=16000)
+
+# 2. Extract 100 Hz Log-Mel (40 triangular bands, 254 frames), keep zero-mean ref as yardstick, pool to 50 Hz
+ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)             # shape: (40, 254)
+t_tok = ref.shape[1] // pool                                        # t_tok=127 when pool=2
+x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T   # shape: (t_tok, 40)
+
+# 3. Fit Q=1..8 residual codebooks (K=2**bits=8), accumulate reconstruction, upsample to 100 Hz for SNR
+residual, recon = x.copy(), np.zeros_like(x)
+for q in range(1, q_max + 1):
+    q_vec = fit_kmeans_and_quantize(residual, k_size=2**bits, iters=12)
+    recon += q_vec; residual -= q_vec
+    print_stage_snr(ref, np.repeat(recon.T, pool, axis=1), q, bitrate_kbps=f_tok * q * bits / 1000)
+
+# 4. Sum 5-stage serial cascade (1150 ms) vs 4-stage native full-duplex (320 ms) TTFA for 3.59x speedup
+print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
+```
+
+<details>
+<summary>Reference Script: Complete Zero-Dependency Pure-NumPy Lab Script (127 lines; click to expand and copy; standalone execution accepts only <code>--save-wav</code>)</summary>
 
 ```python
 import sys
@@ -287,7 +318,9 @@ duplex_ms = 80.0 + 100.0 + 60.0 + 80.0
 print(f"TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | Speedup={cascaded_ms / duplex_ms:.2f}x")
 ```
 
-With the default parameters and fixed seed (`2026`), your terminal prints the exact verified output below:
+</details>
+
+Under the default seed (`2026`), your terminal prints the exact lines below. The companion `omni_lab.py run quickstart` (`quickstart_demo`) uses a lighter `25 Hz / Q=4 / bits=2` setting (`50–200 bps`) scored on 25 Hz frames, so its SNR spans `3.35 dB → 9.43 dB`; this script evaluates all 8 stages uniformly against the 100 Hz Mel reference `ref`:
 
 ```text
 Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
@@ -299,108 +332,60 @@ First group: 560 samples (35.0 ms of audio)
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
-If you passed `--save-wav` and open `first_vowel.wav` (lower your volume first), listen along the timeline to hear three transitions matching the code line for line:
-
-- **0.00 s → 0.85 s (`/a/` gliding into `/i/`)**: The first formant $F_1$ drops from `730 Hz` to `270 Hz` while $F_2$ rises from `1090 Hz` to `2290 Hz`, shifting the open vowel "ah" smoothly into a bright "ee".
-- **0.85 s → 1.71 s (`/i/` gliding into `/u/`)**: $F_2$ sweeps down to `870 Hz`, darkening the timbre into a rounded "oo".
-- **1.71 s → 2.56 s (`/u/` gliding into `/e/`)**: Both $F_1$ and $F_2$ lift toward `530 / 1840 Hz`, while the underlying pitch $f_0$ gently rises and falls around `135 Hz` like natural spoken intonation.
-
-Because one audio stream packs **pitch intonation, vowel formants, and breath texture** together, every neural codec in Chapters 2–3 must shrink frame rates aggressively without washing out these perceptual cues.
-
-> **Why Do the Two Starter Scripts Report Different SNR Numbers?**
+> **Listening Comparison**: Keep the boundary clear first—the exported `first_vowel.wav` is the raw synthesized waveform from step 1, whereas step 4 in Figure 165 (block 3 of the script) computes SNR strictly in the Log-Mel domain without running a vocoder back to audio. To hear how reducing RVQ depth muffles timbre, drag $Q$ inside the `Lab 1` simulator in §1 or open [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en).
 >
-> You may notice that the repo's quick check `codes/chapters/ch00/quickstart_demo.py` (which draws [Overview Figure 0](00_overview.md)) prints `3.35 → 9.43 dB`, whereas `first_omni_lab.py` above prints `6.86 → 15.19 dB`. Both share the same four-vowel idea and `1150 ms / 320 ms` latency budget, with two intentional teaching settings: `quickstart_demo.py` runs a lighter **`25 Hz / Q=4 / bits=2`** configuration (`50–200 bps`, scored on 25 Hz pooled frames) for Figure 0, while this lab expands to **`50 Hz / Q=8 / bits=3`** (`0.15–1.20 kbps`, upsampled back to a fixed 100 Hz reference) so you can watch 8-stage in-frame residual refinement clearly.
+> Lower your volume and play `first_vowel.wav` along the timeline to follow three formant glides: from `0.00 → 0.85 s`, an open `/a/` glides into a bright `/i/` as $F_1$ drops from `730 Hz` to `270 Hz` and $F_2$ climbs from `1090 Hz` to `2290 Hz`; from `0.85 → 1.71 s`, it settles into a rounded `/u/` ($F_2$ falls to `870 Hz`); from `1.71 → 2.56 s`, it rises into `/e/` ($F_1 / F_2$ at `530 / 1840 Hz`), all riding on a pitch contour $f_0$ undulating around `135 Hz`. Three takeaways follow from the printout: pooling `254 → 127` frames cuts full-attention entries to $(127/254)^2 = 1/4$; RVQ gains diminish per stage (`+2.13 dB` from $Q=1 \to 2$, `+1.62 dB`/stage across $Q=2 \to 4$, and `+0.74 dB`/stage across $Q=4 \to 8$) while the nominal step stays fixed at `20.0 ms`; and serial waiting, rather than single-step compute, drives cascaded latency.
 
-These four rows summarize what each block of the script does:
+### Change One Parameter Line: Four Hands-On Breakdown Mini-Labs
 
-| Code Block | Role | Beginner Reading Tip |
-|---|---|---|
-| Block 1 (`f0 / f1..f3 / wav`) | Synthesizes a 16 kHz four-vowel waveform | Shapes 27 harmonics with 3 moving formants + breath noise; pass `--save-wav` to listen |
-| Block 2 (`frames / fb / ref, x`) | Computes 100 Hz Log-Mel and pools to 50 Hz | Windows 25 ms slices, runs `rfft`, applies 40 Mel bands; keeps `ref` as fixed target |
-| Block 3 (`cb / residual / recon`) | Fits 8 residual codebooks and logs SNR | Runs $k$-means on leftover `residual`, sums `recon`, scores on 100 Hz `ref` |
-| Block 4 (`cascaded_ms / duplex_ms`) | Sums cascaded vs. native full-duplex TTFA | Contrasts 5 serial waits vs. 4 causal dual-stream stages (`3.59×` faster); downstream diagonal scheduling without a depth head adds cross-frame lag only during generation (Chapter 6) |
+Append each CLI flag below to `.venv/bin/python -m codes.chapters.ch00.first_omni_lab` (or edit the corresponding parameter at the top of the standalone script) to observe four hard engineering trade-offs directly:
 
-Take away three core physical intuitions from these seven lines of output:
-
-1. **Attention and hop size**. The 40960 samples yield 254 Mel frames and then 127 tokens. Holding all else fixed reduces the full attention matrix to $(127/254)^2=1/4$ as many entries and doubles the hop from 10 to 20 ms.
-2. **Pure RVQ encoding adds zero cross-frame delay with diminishing SNR returns**: Jumping from $Q=1 \to 2$ gains `+2.13 dB`, $Q=2 \to 4$ averages `+1.62 dB`/stage, and $Q=4 \to 8$ averages only `+0.74 dB`/stage—while stacking all 8 residual stages inside the same frame keeps the token hop fixed at `20.0 ms`. Routing semantic content into stage 1 while avoiding cross-frame scheduling lag during downstream generation is the heart of [Chapter 3](03_neural-codecs-tokenizers.md) and [Chapter 6](06_multistream-omni-architectures.md).
-3. **Serial waiting—not single-step compute—builds the half-duplex wall**: Even with an identical `80 ms` network buffer, the cascaded silence wait alone (`300 ms`) nearly equals the entire native full-duplex budget (`320 ms`).
-
-### Change One Line: Four Verified Intuition Experiments
-
-Starting from your original `first_omni_lab.py` each time, edit **one parameter line** at the top of the file and re-run to verify four fundamental system laws firsthand:
-
-#### Experiment A: Keep Only One Codebook Stage (`q_max = 8` → `q_max = 1`)
-
-- **What you see**: Bitrate drops 8× (`1.20` → `0.15 kbps`), the nominal token hop stays `20.0 ms`, yet 100 Hz Mel SNR plunges `-8.33 dB` (`15.19` → `6.86 dB`).
-- **Why it matters**: Single-stage VQ maximizes compression, but strips speaker timbre and tonal pitch detail (see [Ch. 3 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)).
-
-#### Experiment B: Squeeze to Ultra-Low 12.5 Hz (`pool = 2` → `pool = 8`)
-
-- **What you see**: Frame count falls from `127` to `31`, $Q=8$ bitrate drops 4× (`1.20` → `0.30 kbps`), SNR dips only `-2.13 dB` (`15.19` → `13.06 dB`), while the nominal token hop quadruples (`20.0` → `80.0 ms`).
-- **Interpretation**. The input hop is 80 ms, but the first group requires 95 ms of audio. The TTFA budget assumes a separate `Codec 80 ms`. See [§6.1](06_multistream-omni-architectures.md#sec-6-1) for scheduling across codebooks during generation.
-
-#### Experiment C: Drop One Bit Per Stage (`bits = 3` → `bits = 2`)
-
-- **What you see**: Codebook size halves from $K=8$ to $K=4$; at $Q=8$, bitrate drops one-third (`1.20` → `0.80 kbps`) and SNR falls `-2.98 dB` (`15.19` → `12.21 dB`); at $Q=1$, SNR drops from `6.86` to `3.71 dB`.
-- **Why it matters**: Removing a single bit halves available centroids $V_q = 2^b$, sharply coarsening stage-1 semantic clustering (see [Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)).
-
-#### Experiment D: Lengthen Silence Hangover (`vad_eot = 300.0` → `vad_eot = 700.0`)
-
-- **What you see**: Cascaded TTFA jumps `+400 ms` (`1150` → `1550 ms`) while full-duplex holds at `320 ms`, widening the speedup to `4.84×`.
-- **Why it matters**: Waiting longer avoids cutting users off mid-thought but turns chat sluggish—directly motivating semantic endpoint prediction in [Chapter 9](09_full-duplex-dialogue.md#sec-9-2).
+| Mini-Lab | CLI Flag (or Top Parameter Edit) | Observed Measurement Shift | Underlying Principle & Deep-Dive Section |
+|---|---|---|---|
+| **Lab A: Keep 1 Codebook Stage** | `--q-max 1` (`q_max = 1`) | Bitrate drops 8× (`1.20 → 0.15 kbps`), SNR plunges `-8.33 dB` (`15.19 → 6.86 dB`), step stays `20.0 ms` | Single-stage VQ saves the most bits but strips timbre and tonal contour ([Ch. 3 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)) |
+| **Lab B: Squeeze to 12.5 Hz** | `--pool 8` (`pool = 8`) | Frames fall `127 → 31`, bitrate drops 4× (`0.30 kbps`), SNR dips only `-2.13 dB` (`15.19 → 13.06 dB`), first group rises to `95.0 ms` and step to `80.0 ms` | Low frame rates slash sequence compute but stretch input accumulation windows ([Ch. 6 §6.1](06_multistream-omni-architectures.md#sec-6-1)) |
+| **Lab C: Drop 1 Bit Per Stage** | `--bits 2` (`bits = 2`) | Codebook capacity halves ($K=8 \to 4$), `Q=8` bitrate falls to `0.80 kbps` and SNR drops `-2.98 dB` (`15.19 → 12.21 dB`), while `Q=1` falls to `3.71 dB` | Losing one bit halves available centroids, sharpening coarse quantization grit ([Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)) |
+| **Lab D: Conservative Silence Wait** | `--vad-eot 700` (`vad_eot = 700.0`) | Cascaded TTFA grows `+400 ms` (`1150 → 1550 ms`), full-duplex holds at `320 ms`, speedup widens to `4.84×` | Extending silence hangover avoids false cutoffs yet stalls dialogue, motivating semantic EOT ([Ch. 9 §9.2](09_full-duplex-dialogue.md#sec-9-2)) |
 
 ---
 
 <a name="sec-3"></a>
 
-## 3. Pick Your Study Track & Verify Your Workbench
+## 3. Pick Your Study Track & Verify Your Local Workbench
 
-Core prerequisites follow three tiers: **Gate 1A → 1B** progress strictly linearly inside [Chapter 0](00_math-foundations.md) with zero forward jumps (and four collapsible proof drawers), while **Gate 2a → 2b** are derived just in time in Chapters 3–6 (indexed in [Ch. 0 §0.3.1](00_math-foundations.md#sec-0-3-1)). Specialized **Gate 3** proofs live in [Appendix C](23_appendix-advanced-math.md)—skip them on your first pass and consult on demand.
+Prerequisite math across the book is staged into three on-demand tiers. Essential **Gates 1A → 1B** run linearly inside [Chapter 0](00_math-foundations.md) with four long proofs tucked into collapsible drawers. Backbone-specific **Gates 2a → 2b** are derived just in time across Chapters 3–6 (indexed in [§0.3.1](00_math-foundations.md#sec-0-3-1)), while frontier **Gate 3** proofs live in [Appendix C](23_appendix-advanced-math.md) and can be skipped on your first pass. Choose one of the four site-wide tracks below (week-by-week schedules and dual-background skip tables live in [Overview Section 3](00_overview.md#sec-3)):
 
-Pick one of the four canonical site-wide tracks (**Tracks A–D**) below; detailed week-by-week sequences and dual-background fast-tracks live in [Section 3 of Overview & Navigation](00_overview.md#sec-3):
-
-| Study Track | Time Budget | Recommended Starting Spine | What You Will Build |
+| Study Track | Time Budget | Recommended Starting Spine | Outcome Upon Completion |
 |---|---|---|---|
-| **Track A · Weekend Architecture Sprint** | `6–8 hours` | Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, Ch. 15 | Six paradigms, latency/cost math & red lines |
-| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A–2b → Ch. 0–16 + §3.3.4 + §4.2.5 + §4.3 + HB-07 | Full core mastery & a live Voice Agent |
-| **Track C · DSP & LLM Background Fast-Track** | `2–4 weeks` | Skip familiar basics via [Overview §3](00_overview.md#sec-3) | Close acoustic or LLM blind spots fast |
-| **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + App. C Gate 3 + Ch. 17–20 + 8 HBs | Gate 3 proofs, frontiers & GPU runs |
+| **Track A · Weekend Overview Sprint** | `6–8 hours` | Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, Ch. 15 | Master six paradigms, latency/cost math & selection red lines |
+| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A→2b linearly through Ch. 0–16 + §3.3.4 + §4.2.5 + §4.3 + HB-07 | Reproduce core algorithms and ship a real-time Voice Agent |
+| **Track C · DSP / LLM Dual-Background Fast-Track** | `2–4 weeks` | Skip familiar sections via [Overview Section 3](00_overview.md#sec-3) to target blind spots | Close cross-disciplinary acoustic or LLM gaps quickly |
+| **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + Appendix C Gate 3 + Ch. 17–20 + all 8 handbooks | Derive frontier methods and run multi-GPU source reproductions |
 
-Keep three helpful habits as you read: inspect plots and small hand-worked examples before algebra, look up unfamiliar symbols in [Appendix A](21_appendix-symbols-math.md), and debug live latency, clicks, or quantization drops via [Appendix B §22.3](22_appendix-guide.md#sec-22-3). When ready to deploy a live sub-400 ms WebRTC Voice Agent and bilingual Omni LoRA, continue straight into [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+While reading, inspect each figure and small hand-worked example before stepping through algebra. Look up unfamiliar symbols in [Appendix A](21_appendix-symbols-math.md), diagnose latency spikes, clicks, or fidelity drops with [Appendix B §22.3 Triage Tree](22_appendix-guide.md#sec-22-3), and turn directly to [HB-07 End-to-End Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) when ready to build a sub-400 ms WebRTC Voice Agent and omni fine-tuning pipeline.
 
-### Audio Listening Safety & Quick Workbench Check
+### Audio Listening Safety & Four Local Workbench Health Checks
 
-> **Listening Safety Notice**: Lower your playback volume before opening any of the 112 companion `.wav` clips—pure tones, clicks, and buzzing counterexamples sound louder than speech. Headphones are recommended for stereo full-duplex (Ch. 9) and binaural spatial clips (Ch. 18).
+> **Listening Safety Notice**: Always lower playback volume before playing any of the book's 112 `.wav` clips, as pure tones, clicks, and quantization artifacts sound noticeably louder than speech. Headphones are recommended for stereo full-duplex clips in Chapter 9 and 3D spatial soundfields in Chapter 18.
 
-Run these four commands from the repository root anytime to confirm your local zero-GPU workbench is healthy (substitute `.\.venv\Scripts\python.exe` on Windows PowerShell):
+Run the four commands below from the repository root to verify your local zero-GPU environment (on Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`):
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-# This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
-.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python scripts/omni_lab.py run quickstart
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Check four quick landmarks on your first run:
+Confirm four signature readings before moving on: `first_omni_lab` prints `50.0 Hz / 127` frames and a `35.0 ms` first group by default (or `12.5 Hz / 31` frames and `95.0 ms` with `--pool 8`); `omni_lab.py run quickstart` (`quickstart_demo`) prints `shape=(63, 40)` and `3.35 → 9.43 dB`; `chapter00_exercises` exits with code `0`, reporting `65.0184 / 137.2656 dB` for wide-dynamic-range SNR in `E00-01` plus STFT and RoPE (Rotary Position Embedding) errors below $10^{-13}$; and `unittest` finishes with `OK`. Full script usage lives in [`scripts/README_EN.md`](../scripts/README_EN.md), the index of all 338 exercises and 112 WAV clips lives in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
 
-- **`first_omni_lab`** prints 127 frames at 50 Hz and a 35 ms first group. Add `--pool 8` for 31 frames at 12.5 Hz and a 95 ms first group.
-- **`quickstart_demo` (Figure 0 source)**: Prints `40960` waveform samples, 25 Hz frames `shape=(63, 40)`, $Q=1\text{–}4$ Mel SNR rising `3.35` → `9.43 dB`, and cascaded `1150 ms` vs. full-duplex `320 ms` (`3.59×`).
-- **`chapter00_exercises` (8 Chapter 0 problems)**: Exits with code `0`, prints `65.0184 / 137.2656 dB` for `E00-01`, and confirms double-precision STFT and RoPE reconstruction errors below $10^{-13}$.
-- **`unittest` (cross-chapter test suite)**: Ends with `OK`, confirming all 36 pure-NumPy teaching kernels and cross-chapter checks pass. For full site/PDF rebuilds or repository automation commands, see [`scripts/README_EN.md`](../scripts/README_EN.md).
+### 15-Minute Readiness Check
 
-Indexes for all 338 exercises, 112 WAV clips, and 6 browser labs live in [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
-
-### 15-Minute Readiness Check Before Chapter 0
-
-- **Auditory & quantitative hooks locked in**: You have heard chunk-seam clicks, flattened Mandarin tones, INT4 vocoder buzz, and the cascaded pause, and seen the `6,000×` 60-second rate cliff plus the `81.13%` zero-WER sarcasm intent loss.
-- **Zero-GPU workbench verified**: `.venv` passed `chapter00_exercises` and ran `first_omni_lab.py` (optionally exporting `first_vowel.wav`).
-- **Four system trade-offs tested**: Editing `q_max`, `pool`, `bits`, and `vad_eot` showed how bitrate, fidelity, frame rate, and conversational latency push against one another.
-- **Study track selected**: You know whether you are taking **Track A, B, C, or D**, and you know you can skip [Appendix C](23_appendix-advanced-math.md) on your first pass.
-
-Your zero-GPU workbench is ready—continue into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) or [Chapter 1](01_problem-definition.md)!
+- You have heard chunk-seam clicks, flattened four tones, vocoder quantization distortion, and cascaded pauses firsthand, and locked in the `6,000×` rate cliff and `81.13%` sarcasm intent loss.
+- Your `.venv` ran `chapter00_exercises` and `first_omni_lab` cleanly, and you listened to your exported `first_vowel.wav`.
+- You edited `q_max`, `pool`, `bits`, and `vad_eot` yourself to verify the hard trade-offs among bitrate, fidelity, frame rate, and latency.
+- You chose **Track A, B, C, or D** and are ready to step into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) or [Chapter 1](01_problem-definition.md).
 
 ---
 
-> 📄 Page Info: 1 figure (Fig. 165) | Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0 Just-in-Time Signal, Information & Attention Foundations](00_math-foundations.md)
+> Page Info: 2 figures (overview vector diagram + Fig. 165) | Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](00_math-foundations.md)

@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/05_exercises_audio_and_labs.md) ｜ **English**
 
-> **Scope.** Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. The 112 synthetic recordings, nine separately indexed real excerpts and six browser labs serve different checks.
+> **Scope (Information cutoff: 2026-12-25).** Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. All 18 chapter audio generators deterministically derive 112 contrastive WAVs from 18 bundled real-audio master clips (alongside nine separately indexed LibriVox excerpts), paired with 14 interactive browser labs & micro-simulators (6 full labs + 8 chapter micro-simulators) for listening and numerical checks.
 >
 > **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[C-Isolated GPU Recipe]`**; every path, exercise ID, CLI flag, and audio manifest is verified directly against the current repository tree.
 
@@ -10,14 +10,17 @@
 
 ## 1. Learner Onboarding: Unified CLI Cheat Sheet & 30-Minute Route (`[A-Source Verified]`)
 
-Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **338 exercises**, auditions all **112 controlled WAVs**, and opens all **6 interactive browser labs** completely offline.
+Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **338 exercises**, auditions all **112 real-source contrastive WAVs** (from 18 bundled master clips), and opens all **14 interactive browser labs & micro-simulators** (6 labs + 8 micro-simulators) completely offline.
 
 ### 1.1 Unified Zero-GPU Runner CLI Cheat Sheet
 
-The [CLI runner](../cli_runner.py) covers `ch00` through `ch19` and the three appendices. Use `--list` to check local keys first.
+The [CLI runner](../cli_runner.py) covers the underlying compatibility packages (`ch00` through `ch19` and `appendix_a` through `appendix_c`) backing all 26 core documents. **Prefer the unified semantic CLI `omni-lab`** (routed automatically via `scripts/book_manifest.json` by current 26-document chapter ID so you never have to memorize compatibility package names); when invoking modules directly via `python -m codes.chapters.<code_pkg>.*`, run `--list` first to confirm local keys.
 
-| Unified Flag | Syntax & Meaning | Typical Beginner Usage |
+| Unified Entry / Flag | Syntax & Meaning | Typical Beginner Usage |
 | :--- | :--- | :--- |
+| **`omni-lab run <chID> <EID>`** | Route by **current 26-chapter ID** to its compatibility package and run one exercise (supports `--trace`, `--json`, `--mode student`) | `omni-lab run ch04 E04-01 --trace` or `omni-lab run ch11 E11-01` |
+| **`omni-lab list <chID>`** | List all exercises, difficulty badges, and compatibility package paths for a current chapter | `omni-lab list ch09` or `omni-lab list appendix_b` |
+| **`omni-lab audio <chID>`** | Dispatch `--guide`, `--check`, or `--custom-*` to the chapter's audio generator by current chapter ID | `omni-lab audio ch09 --guide --lang en` |
 | `--list` | List chapter exercises without running compute, showing tier, epistemic badge, and equations | Scan `[T1 Warmup]` and `[T2 Derivation]` items before running |
 | `-e` / `--exercise` | Run one or comma-separated IDs (case-insensitive, with close-match suggestions on typos) | `--exercise E11-01` or `-e E11-02,E11-03` |
 | `--tier` | Filter by difficulty tier: `1`=`T1 Warmup`, `2`=`T2 Derivation`, `3`=`T3 Code Lab`, `4`=`T4 System` | `--tier 1` to warm up, or `--tier 1,2` for hand-check alignment |
@@ -26,7 +29,7 @@ The [CLI runner](../cli_runner.py) covers `ch00` through `ch19` and the three ap
 | `--lang` | Switch terminal output language: `zh` (default Chinese) or `en` (English) | `--list --lang en` |
 | `-q` / `--quiet` | Execute silently and return the result dictionary without stdout printing | Used by unit tests and downstream teaching scripts |
 | `--mode` | Execution mode: `ref` (default reference) or `student` (zero-leakage fill-in workbench) | `--mode student --exercise E11-03` |
-| `--check-student` | Verify `codes/chapters/ch00..ch19/student/` (`STUDENT_TASKS`) fill-ins (exit code `1` on incomplete/mismatch, zero oracle leak) | `--mode student --check-student` |
+| `--check-student` | Verify `codes/chapters/<code_pkg>/student/` (`STUDENT_TASKS`) fill-ins (exit code `1` on incomplete/mismatch, zero oracle leak) | `--mode student --check-student` |
 | `--param` | `KEY=VAL` parameter override (works in both `ref` and `student` modes; out-of-range exits `2`) | `--exercise E00-01 --param cf_db=15.0` |
 
 ```bash
@@ -34,11 +37,17 @@ The [CLI runner](../cli_runner.py) covers `ch00` through `ch19` and the three ap
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Run the 15-minute quickstart demo and Chapter 0 foundational math exercises
+# 1. Recommended: unified semantic CLI omni-lab (routes directly by current 26-chapter ID)
+omni-lab list ch04                              # Ch. 4 ASR (auto-routes to compatibility pkg ch05)
+omni-lab run ch04 E04-01 --trace                # Run Ch. 4 Ex. 1 with step-by-step trace
+omni-lab run ch11 E11-01 --json                 # Run Ch. 11 Data Eng. Ex. 1 (compat pkg ch09)
+omni-lab audio ch09 --guide --lang en           # Ch. 9 full-duplex audio guide (compat pkg ch11)
+
+# 2. Direct module invocation: 15-minute quickstart demo and Chapter 0 foundational math exercises
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 
-# 2. Unified CLI demo (using Chapter 11's 8 data-engineering & pretraining labs)
+# 3. Direct module CLI demo (Chapter 11's 8 data-engineering & pretraining labs in compat pkg ch09)
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
@@ -47,7 +56,8 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student --lang en
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0 --lang en
 
-# 3. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
+# 4. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
+# Current chapter <-> compat pkg: Ch. 6 (ch04), Ch. 11 (ch09), Ch. 12-13 (ch10), Ch. 14 (ch13)
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
@@ -63,18 +73,18 @@ pip install -r requirements.txt
 ### 1.2 Only 30 Minutes? Three-Step Auditory & Lab Starter Route
 
 1. **Minutes 0–10 (Two Zero-Install Browser Labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1->8`, and toggle the Mandarin four-tone counterexample; then open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling to see 1150 ms cascade cutoff vs. 320 ms full-duplex continuation.
-2. **Minutes 10–20**. Follow `--guide` for `ch04` delayed echo, `ch09` recursive collapse, `ch10` frozen-ASR artifacts and `ch13` vocoder buzz.
-3. **Minutes 20–30 (Single-Exercise `--trace` Check)**: Run `chapter09_experiments --exercise E11-01 --trace --lang en` and `quickstart_demo` (pipeline map in [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png)), matching every printed shape and decibel readout against the textbook equations.
+2. **Minutes 10–20**. Follow `--guide` for Chapter 6 (`ch04`) delayed echo, Chapter 11 (`ch09`) recursive collapse, Chapter 13 (`ch10`) frozen-ASR artifacts, and Chapter 14 (`ch13`) vocoder buzz.
+3. **Minutes 20–30 (Single-Exercise `--trace` Check)**: Run `omni-lab run ch11 E11-01 --trace` (equivalent to `chapter09_experiments --exercise E11-01 --trace --lang en`) and `quickstart_demo` (pipeline map in [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png)), matching every printed shape and decibel readout against the textbook equations.
 
 ---
 
 ## 2. Canonical Map of 26 Core Documents, 338 Exercises & 36 Pure-NumPy Kernels (`[A-Source Verified]`)
 
-The table counts textbook IDs. There are 338 IDs and 338 CLI keys, with different mappings. Chapter 11 has eight numbered exercises and four CLI-only extensions `E11-09` through `E11-12`. In Appendix B, CLI keys `E22-01` through `E22-04` cover consecutive textbook pairs 01–02, 03–04, 05–06 and 07–08 respectively. Keys 05–08 cover textbook 09–12 in order.
+The table counts **current 26-chapter textbook IDs** while listing each underlying compatibility package (`code_pkg` in `scripts/book_manifest.json`; prefer `omni-lab run <chID> <EID>` to avoid memorizing offsets). Chapter 11 has eight numbered exercises and four CLI-only extensions `E11-09` through `E11-12` (in `ch09`). Appendix B (Document 22) decouples its 12 textbook exercises (`--exercise E22-01..12`) from 8 triage cards (`--triage-card C01..C08`); under legacy direct CLI keys, `E22-01`–`E22-04` cover pairs 01–02 through 07–08 and `E22-05`–`E22-08` cover 09–12.
 
-For the rollback exercise `E22-09`, run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05`. Appendix C maps `E23-01` through `E23-06` to `23.1` through `23.6`. Verify both editions with `.venv/bin/python scripts/check_exercise_catalog.py`.
+For the Appendix B rollback exercise `E22-09`, prefer `omni-lab run appendix_b E22-09` (or in legacy direct mode, `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-05`). Appendix C (Document 23) maps `E23-01` through `E23-06` to `23.1` through `23.6`. Verify both editions with `.venv/bin/python scripts/check_exercise_catalog.py`.
 
-The complete workbench spans **1 foundational script + 19 chapter runners + 3 appendix verifiers** (**23 suites total**), backed by **36 unique pure-NumPy logical kernels** (imported across chapters without duplication; the 6 facade modules in `ch14`–`ch19` are factored into 20 focused `<= 570`-line sub-modules).
+The complete workbench spans **1 foundational script + 19 chapter runners + 3 appendix verifiers** (**23 suites total**), backed by **36 unique pure-NumPy logical kernels** imported across chapters without duplication. The 6 facade modules in compatibility packages `ch14`–`ch19` (Chapters 15–20) are factored into 20 focused `<= 570`-line sub-modules.
 
 ### 2.1 Overview, Math Foundations & Core Architectures (Chapters 0–3: 56 Exercises)
 
@@ -125,45 +135,45 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 
 ## 3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
 
-The 18 sets contain 112 synthetic WAVs; Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate synthesis suite. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
+The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a unified **real-source master + deterministic DSP mechanism transform** architecture: starting from the 18 real recordings and CWRU bearing vibration masters under `assets/audio/real_voice/downloaded/` (retaining pure physical test sweeps only for Chapter 0's 400–3600 Hz Nyquist aliasing test), each script applies reproducible quantization, resampling, stream misalignment, noise mixing, packet loss, or spatial rendering to produce controlled A/B contrasts. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
 
-Every single one of the **18/18** audio generators supports both zero-write read-only **`--check`** verification and 3-step **`--guide`** blind-audition cards:
+The table below maps all **18 suites / 112 WAVs** by **current chapter**, compatibility directory, script path, and controlled auditory contrast; every single one of the **18/18** generators supports zero-write **`--check`** verification and 3-step **`--guide`** blind-audition cards (also routable via `omni-lab audio <chID> --guide --lang en`):
 
-| Chapter Dir | Clips | Generator & Verification Script (All Support `--check` & `--guide`) | Controlled Auditory Comparison & Key Filenames |
+| Current Chapter (Compat Audio Dir) | Clips | Generator & Verification Script (All Support `--check` & `--guide`) | Controlled Auditory Comparison & Key Filenames |
 | :--- | :---: | :--- | :--- |
-| `ch00/audio/` | **4** | `ch00/examples/generate_ch00_audio.py` (`--check` / `--guide`) | 16 kHz clean chirp vs. 4 kHz aliasing fold; 16-bit vs. 4-bit uniform PCM quantization noise |
-| `ch02/audio/` | **6** | `ch02/examples/generate_ch02_audio.py` (`--check` / `--guide`) | Clean vowel, STFT COLA perfect reconstruction, 40-bin vs. 8-bin Mel inversion, 50 Hz vs. 12.5 Hz stride |
-| `ch03/audio/` | **8** | `ch03/examples/generate_ch03_audio.py` (`--check` / `--guide`) | Reference vs. RVQ `Q=1/2/4` (50–200 bps for indices, plus reference phase with varying jitter for reconstruction), 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA |
-| **`ch04/audio/`** | **2** | `ch04/examples/generate_ch04_audio.py` (`--check` / `--guide`) | **New multi-stream alignment contrast**: `ch04_multistream_aligned.wav` (`q=1` & `q=2..8` 0 ms fused) vs. `ch04_multistream_misaligned.wav` (`+80 ms` 1-Mimi-frame shift causing ghost double-echo metallic smearing) |
-| `ch05/audio/` | **6** | `ch05/examples/generate_ch05_audio.py` (`--check` / `--guide`) | Clean speech, 5 dB SNR over the whole clip, silence hallucination trigger, speakers A/B, double-talk overlap mix |
-| `ch06/audio/` | **6** | `ch06/examples/generate_ch06_audio.py` (`--check` / `--guide`) | Neutral, bright high-$f_0$, and slow low prosody; CFG `w=1` under-guided, `w=3` balanced, `w=8` formant overshoot |
-| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py` (`--check` / `--guide`) | Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes (same export gain, no peak matching), temporal order `A->B` vs. `B->A` |
-| `ch08/audio/` | **6** | `ch08/examples/generate_ch08_audio.py` (`--check` / `--guide`) | Chord target + percussion residual → mixture → SAM Audio separated target; AV in-sync vs. 120 ms lag |
-| **`ch09/audio/`** | **4** | `ch09/examples/generate_ch09_audio.py` (`--check` / `--guide`) | **Synthetic examples.** The generator adds interference to a clean reference and sets two pitch contours independently, without recursive training.  `ch09_wild_noisy_bgm_clipped.wav` (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. `ch09_emilia_cleaned_speech.wav` (clean reference); `ch09_collapse_gen0_natural_prosody.wav` (standard deviation of $f_0$ at 33.57 Hz) vs. `ch09_collapse_gen8_monotone.wav` (simulated monotone standard deviation of 1.44 Hz, variance down 99.82%) |
-| **`ch10/audio/`** | **4** | `ch10/examples/generate_ch10_audio.py` (`--check` / `--guide`) | **Synthetic contrasts.** The generator sets the pitch trajectories and inserts stutters. The values describe the control trajectories and cannot establish a difference between training algorithms.  `ch10_wer_reward_hacking_robotic.wav` (3.20 s flat 142 Hz + 240 ms robotic pauses) vs. `ch10_prosody_kl_guarded_natural.wav` (2.20 s natural prosody); `ch10_grpo_collapse_high_temp_jitter.wav` (63.31 Hz frame jump + stutter) vs. `ch10_gspo_aligned_smooth_speech.wav` (3.50 Hz smooth pitch) |
-| `ch11/audio/` | **10** | `ch11/examples/generate_ch11_audio.py` (`--check` / `--guide`) | 200 ms smooth turn vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, 440 Hz prefill |
-| `ch12/audio/` | **6** | `ch12/examples/generate_ch12_audio.py` (`--check` / `--guide`) | 16 kHz wideband, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, AEC echo leak |
-| `ch13/audio/` | **8** | `ch13/examples/generate_ch13_audio.py` (`--check` / `--guide`) | FP32 ref, mixed precision (INT8+FP32 tail) vs. all-INT4 vocoder buzz, W4A8 vs. W4A4 fricative loss, 16-step ODE vs. 2-step Euler collapse vs. 2-step MeanFlow |
-| `ch15/audio/` | **8** | `ch15/examples/generate_ch15_audio.py` (`--check` / `--guide`) | Noisy/reverberant input, aggressive musical noise, observation-addition balance, clean synthetic reference, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb |
-| `ch16/audio/` | **6** | `ch16/examples/generate_ch16_audio.py` (`--check` / `--guide`) | Reference phrase, coarse quantization with added synthetic buzz, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking |
-| `ch17/audio/` | **8** | `ch17/examples/generate_ch17_audio.py` (`--check` / `--guide`) | Synthetic reference, partial splice tamper, high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization |
-| `ch18/audio/` | **4** | `ch18/examples/generate_ch18_audio.py` (`--check` / `--guide`) | Avatar lip-sync anchor vs. 120 ms lag, robot contact slip/impact acoustics, VoiceGuard emergency stop in shop noise |
-| `ch19/audio/` | **10** | `ch19/examples/generate_ch19_audio.py` (`--check` / `--guide`) | Mandarin 4-tone clear vs. low-bitrate collapse, stuttering block, dysarthric slurring, dry cough & wheeze, bird chirp vs. 8 kHz aliasing, healthy vs. BPFO bearing fault |
+| **Ch. 0** (`ch00/audio/`) | **4** | `ch00/examples/generate_ch00_audio.py` (`--check` / `--guide`) | 16 kHz clean physical sweep vs. 4 kHz aliasing fold; real Mandarin female speech (`zh_female_clean.wav`) 16-bit vs. 4-bit uniform PCM quantization noise |
+| **Ch. 2** (`ch02/audio/`) | **6** | `ch02/examples/generate_ch02_audio.py` (`--check` / `--guide`) | Real Mandarin female dry speech (`zh_female_clean.wav`), STFT COLA exact reconstruction, 40-bin vs. 8-bin Mel inversion, 50 Hz vs. 12.5 Hz stride compression |
+| **Ch. 3** (`ch03/audio/`) | **8** | `ch03/examples/generate_ch03_audio.py` (`--check` / `--guide`) | Real English female reference (`en_female_clean.wav`) vs. RVQ `Q=1/2/4` (50–200 bps, reconstructed with reference phase and controlled phase jitter), 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA |
+| **Ch. 6** (compat `ch04/audio/`) | **2** | `ch04/examples/generate_ch04_audio.py` (`--check` / `--guide`) | **Real two-speaker multi-stream alignment contrast** (`zh_female_clean.wav` + `zh_male_clean.wav`): `ch04_multistream_aligned.wav` (`q=1` & `q=2..8` 0 ms fused) vs. `ch04_multistream_misaligned.wav` (`+80 ms` 1-Mimi-frame shift causing double-echo metallic smearing) |
+| **Ch. 4** (compat `ch05/audio/`) | **6** | `ch05/examples/generate_ch05_audio.py` (`--check` / `--guide`) | Real English male speech (`en_male_clean.wav`), mixed with real restaurant babble (`env_cafe_babble_real.wav`) at 5 dB full-clip SNR, silence hallucination trigger, real speakers A/B reference, and double-talk overlap mix |
+| **Ch. 5** (compat `ch06/audio/`) | **6** | `ch06/examples/generate_ch06_audio.py` (`--check` / `--guide`) | Real English neutral (`en_female_clean.wav`), expressive fast (`en_expressive_fast.wav`), and calm slow (`en_calm_slow.wav`) prosody contrasts; CFG `w=1` under-guided, `w=3` balanced, and `w=8` formant overshoot |
+| **Ch. 7** (`ch07/audio/`) | **6** | `ch07/examples/generate_ch07_audio.py` (`--check` / `--guide`) | Real high-arousal excited, calm low-arousal, and hesitant English paralinguistics; real siren+voice and real rain+piano polyphonic scenes (shared 0.55 export gain, no per-clip peak matching); temporal order `A->B` vs. `B->A` |
+| **Ch. 8** (`ch08/audio/`) | **6** | `ch08/examples/generate_ch08_audio.py` (`--check` / `--guide`) | Real Bach piano harmonic target (`music_harmonic_real.wav`) + real ceramic djembe percussion residual (`music_percussion_real.wav`) → mixture → SAM Audio separated target; AV in-sync vs. 120 ms lag |
+| **Ch. 11** (compat `ch09/audio/`) | **4** | `ch09/examples/generate_ch09_audio.py` (`--check` / `--guide`) | **Real-source degradation contrast** (deterministic DSP, no multi-generation model retraining). `ch09_wild_noisy_bgm_clipped.wav` (real Mandarin female + real cafe babble, piano, 60 Hz hum, and hard clipping: `-2.2 dB` SNR, `0.92%` clipping, 1.02 s trailing background) vs. `ch09_emilia_cleaned_speech.wav` (1.92 s clean ref); `ch09_collapse_gen0_natural_prosody.wav` (real English speech, $f_0$ std 44.15 Hz) vs. `ch09_collapse_gen8_monotone.wav` (8 passes of low-pass, compression, and STFT smearing: $f_0$ std 0.79 Hz, variance down 99.97%) |
+| **Ch. 12–13** (compat `ch10/audio/`) | **4** | `ch10/examples/generate_ch10_audio.py` (`--check` / `--guide`) | **Real-source perturbation contrast** (controlled DSP, not a direct comparison of training algorithms). `ch10_wer_reward_hacking_robotic.wav` (time-stretched flattened Mandarin female 3.20 s + 240 ms mechanical pauses, $f_0$ std 16.90 Hz) vs. `ch10_prosody_kl_guarded_natural.wav` (2.20 s natural prosody, $f_0$ std 54.69 Hz); `ch10_grpo_collapse_high_temp_jitter.wav` (real English speech with 40 ms frame jitter + two 64 ms stutter repeats, frame-to-frame $f_0$ jump RMS 105.04 Hz) vs. `ch10_gspo_aligned_smooth_speech.wav` (99.89 Hz smooth control) |
+| **Ch. 9** (compat `ch11/audio/`) | **10** | `ch11/examples/generate_ch11_audio.py` (`--check` / `--guide`) | Real bilingual multi-speaker stereo dialogue: 200 ms smooth handoff vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, 440 Hz prefill |
+| **Ch. 10** (compat `ch12/audio/`) | **6** | `ch12/examples/generate_ch12_audio.py` (`--check` / `--guide`) | Real Mandarin 16 kHz wideband speech, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, and AEC echo leak |
+| **Ch. 14** (compat `ch13/audio/`) | **8** | `ch13/examples/generate_ch13_audio.py` (`--check` / `--guide`) | FP32 real speech references (`en_female_clean.wav` / `zh_female_clean.wav`), mixed precision (INT8+FP32 tail) vs. all-INT4 vocoder buzz, W4A8 vs. W4A4 fricative loss, 16-step ODE vs. 2-step Euler collapse vs. 2-step MeanFlow |
+| **Ch. 18** (compat `ch15/audio/`) | **8** | `ch15/examples/generate_ch15_audio.py` (`--check` / `--guide`) | Noisy reverberant real Mandarin female input (`zh_female_clean.wav` + `env_cafe_babble_real.wav`), aggressive musical noise, observation-addition balance, dry reference, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb |
+| **Ch. 17** (compat `ch16/audio/`) | **6** | `ch16/examples/generate_ch16_audio.py` (`--check` / `--guide`) | Real English male reference (`en_male_clean.wav`), low-bitrate 12.5 Hz coarse quantization collapse, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking |
+| **Ch. 16** (compat `ch17/audio/`) | **8** | `ch17/examples/generate_ch17_audio.py` (`--check` / `--guide`) | Real female reference (`en_female_clean.wav`), real male partial splice tamper (`PartialSpoof`), high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization |
+| **Ch. 19** (compat `ch18/audio/`) | **4** | `ch18/examples/generate_ch18_audio.py` (`--check` / `--guide`) | Real Mandarin male lip-sync anchor vs. 120 ms lag, real CWRU bearing contact/fault acoustics, VoiceGuard emergency stop in shop noise |
+| **Ch. 20** (compat `ch19/audio/`; tone theory in Ch. 3 §3.3.4) | **10** | `ch19/examples/generate_ch19_audio.py` (`--check` / `--guide`) | Real Mandarin four-tone recording (`zh_four_tones.wav`) clear vs. flattened-$f_0$ tone collapse, real-speech stuttering block and dysarthria, respiratory sounds, real wild nightingale song (`bio_birdsong_real.wav`) preserving 4–8 kHz highs vs. 8 kHz aliasing, and real CWRU healthy bearing (`97.mat`) vs. outer-race fault BPFO impulses (`135.mat`, measured envelope peak 107.75 Hz matching theoretical BPFO 107.3 Hz) |
 
-> **Listening Safety & Blind-Audition Tip**: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (`ch11`, `ch15`); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.
+> **Listening Safety & Blind-Audition Tip**: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (Ch. 9 `ch11`, Ch. 18 `ch15`); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.
 
 ### 3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss & Reverb/Array)
 
 All **18/18** audio generators now support **`--guide --lang {zh,en}`** bilingual walkthroughs (`--lang en` strictly emits **0 CJK characters**). In addition, six core generators expose **`--custom-*`** tweak-and-listen flags that export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified `MANIFEST.json` (`sha256` and `bytes`, **zero fabricated `mos` keys**), and an offline zero-CDN `index.html` player (no `autoplay`, visible `.vol-warn` banner) to `/tmp/omni_custom_audio/<ch>` **without touching the 112 canonical WAVs**:
 
-| Chapter | Generator `--custom-*` Flags | Example Tweak-and-Listen Command (Writes to `/tmp/omni_custom_audio/<ch>`) |
+| Current Chapter (Compat Dir) | Generator `--custom-*` Flags | Example Tweak-and-Listen Command (Writes to `/tmp/omni_custom_audio/<ch>`) |
 | :--- | :--- | :--- |
-| `ch00` | `--custom-sr`, `--custom-bits`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00` |
-| `ch03` | `--custom-q`, `--custom-fsq-levels`, `--custom-overlap-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03` |
-| `ch05` | `--custom-snr-db`, `--custom-sir-db`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05` |
-| `ch12` | `--custom-loss-rate`, `--custom-burst-prob`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12` |
-| `ch13` | `--custom-vocoder-bits`, `--custom-ode-steps`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13` |
-| `ch15` | `--custom-rt60`, `--custom-oa-alpha`, `--custom-azimuth-deg`, `--custom-comb-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15` |
+| **Ch. 0** (`ch00`) | `--custom-sr`, `--custom-bits`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --custom-sr 4000 --custom-bits 4 --custom-out /tmp/omni_custom_audio/ch00` |
+| **Ch. 3** (`ch03`) | `--custom-q`, `--custom-fsq-levels`, `--custom-overlap-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --custom-q 2 --custom-fsq-levels 4 --custom-overlap-ms 0 --custom-out /tmp/omni_custom_audio/ch03` |
+| **Ch. 4** (`ch05`) | `--custom-snr-db`, `--custom-sir-db`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --custom-snr-db 0 --custom-sir-db -3 --custom-out /tmp/omni_custom_audio/ch05` |
+| **Ch. 10** (`ch12`) | `--custom-loss-rate`, `--custom-burst-prob`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --custom-loss-rate 0.15 --custom-burst-prob 0.5 --custom-out /tmp/omni_custom_audio/ch12` |
+| **Ch. 14** (`ch13`) | `--custom-vocoder-bits`, `--custom-ode-steps`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --custom-vocoder-bits 4 --custom-ode-steps 2 --custom-out /tmp/omni_custom_audio/ch13` |
+| **Ch. 18** (`ch15`) | `--custom-rt60`, `--custom-oa-alpha`, `--custom-azimuth-deg`, `--custom-comb-ms`, `--custom-out` | `.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --custom-rt60 0.6 --custom-oa-alpha 0.3 --custom-azimuth-deg -60 --custom-comb-ms 10 --custom-out /tmp/omni_custom_audio/ch15` |
 
 Out-of-range values or pointing `--custom-out` at a canonical `audio/` directory are refused with exit code `2`, leaving canonical manifests untouched.
 
@@ -171,9 +181,12 @@ Out-of-range values or pointing `--custom-out` at a canonical `audio/` directory
 
 ## 4. Bundled Real-Audio Source Library (18 Master Clips + 9 LibriVox Excerpts & Admission Rules) (`[A-Source Verified]`)
 
-> **Inventory.** The [real-voice manifest](../../../../assets/audio/real_voice/MANIFEST.json) records nine LibriVox excerpts marked Public Domain Mark 1.0. These are separate from the 112 synthetic WAVs. The following 16-excerpt plan describes admission rules, not additional files. See the [listening protocol](../../../../docs/audio-listening.md#english).
+> **Inventory Boundary.** The repository ships two independently verified real-audio asset tiers that form a two-layer "real master → deterministic DSP → auditory contrast" pipeline alongside the 112 chapter WAVs (see [listening protocol](../../../../docs/audio-listening.md#english) and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md)):
+>
+> 1. **18 Bundled Real-Audio Master Clips (`assets/audio/real_voice/downloaded/`, 2,324,312 bytes / 2.22 MiB total)**: Uniform 16 kHz mono 16-bit PCM WAV. **10 Mandarin & English speech masters** ([`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json), 1.24 MiB) comprise 9 LibriVox Public Domain Mark 1.0 readings and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip; **8 real non-speech masters** ([`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json), 0.98 MiB) cover ESC-50 / Freesound CC0 rain and siren, Wikimedia Commons restaurant ambience, Bach piano, ceramic djembe, wild nightingale song, and 3:1 anti-aliased 16 kHz downsamples of CWRU Bearing Data Center 48 kHz drive-end healthy and outer-race fault vibrations. Complete per-file sources, licenses, and SHA-256 digests are registered in [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
+> 2. **9 Standalone LibriVox Speech Excerpts (`assets/audio/real_voice/`, 693,690 bytes / 0.66 MiB total)**: [`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) indexes 9 Public Domain Mark 1.0 2.4 s clips from `sestinas_1808_librivox`, verified separately from both the 112 chapter WAVs and the 18 master clips.
 
-Under [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md), each planned real short speech anchor (2–4 s, covering clean read speech, Mandarin tones, code-switching, noise, backchannels, and mild reverb) must satisfy six hard admission gates before merge:
+Beyond these 18 bundled master clips and 9 standalone excerpts, any future expansion of the planned 16 real short speech anchors specified in Chapter 15 (`§15.1.2`, excluded from current asset totals) must satisfy six hard admission gates before merge. Each 2–4 s anchor targets clean read speech, Mandarin tones, code-switching, noise, backchannels, or mild reverb:
 
 1. **License allowlist**: Sources must be **CC0 1.0** (e.g., Mozilla Common Voice public-domain subset) or **CC-BY-4.0** (e.g., LibriSpeech, FLEURS, or explicitly CC-BY AISHELL-3/VoxPopuli clips). Never admit **CC-BY-NC** corpora (Emilia, WenetSpeech, Expresso) or gated/paid collections (Fisher, Switchboard, IEMOCAP, CANDOR).
 2. **Duration & size cap**: Trim strictly to 2–4 s instructional excerpts encoded as mono 16 kHz or 24 kHz PCM16; never bundle full recordings.
@@ -186,7 +199,7 @@ Under [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md), each planned real short speec
 
 ## 5. Six Upgraded Zero-Install Offline Browser Labs & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-`assets/readme/lab/` ships **6 single-file, zero-build, zero-CDN bilingual offline browser labs**: **1 WebAudio `AudioContext` lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (`lab02`)**, all verified by `node assets/readme/lab/export-labs.mjs --check --verbose`.
+`assets/readme/lab/` ships **14 single-file, zero-build, zero-CDN bilingual offline interactive browser tools**: **6 full browser labs (`lab01`–`lab06`)**—1 WebAudio `AudioContext` lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (`lab02`), all verified by `node assets/readme/lab/export-labs.mjs --check --verbose`—plus **8 real-kernel chapter micro-simulators (`sim01`, `sim02`, `sim04`, `sim09`, `sim12`, `sim13`, `sim14`, `sim16`)** listed in §5.3.
 
 All six labs share four engineering guarantees: accessible warm high-contrast styling, live `?lang=zh|en` switching over `file://`, autoplay disabled with locked shared export gain and volume notices, and at least one one-click **"Critical Counterexample"** toggle. To prevent cognitive overload, **Lab 5** organizes the four audio-RL algorithms into **4 focused tabs**, and **Lab 6** splits Chapter 14 heterogeneous quantization VRAM (`6A`) from Chapter 18 FOA spatial acoustics (`6B`) across **2 focused tabs**.
 
@@ -250,15 +263,30 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 '
 ```
 
+### 5.3 Eight Real-Kernel Chapter Micro-Simulators (14 Interactive Browser Tools Total, `[A-Source Verified]`)
+
+Complementing the 6 full browser labs above, `assets/readme/lab/` ships **8 lightweight real-kernel chapter micro-simulators** (making **14 interactive browser tools** in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual `?lang=en` switching:
+
+| ID & File Path | Linked Chapters | Core Interactive Real-Kernel Mechanics & Counterexamples |
+| :--- | :---: | :--- |
+| **Sim-01**<br>[`sim01_math_sampling_stft_rope.html`](../../../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en) | Ch. 0 | Real-FFT Nyquist aliasing fold, STFT window-length time-frequency trade-off, and 2D complex-plane RoPE rotation |
+| **Sim-02**<br>[`sim02_frontend_mel_rf.html`](../../../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en) | Ch. 2 | HTK vs. Slaney Mel filterbank gain tilt and causal dilated 1D convolution receptive-field growth |
+| **Sim-04**<br>[`sim04_ctc_rnnt_lattice.html`](../../../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en) | Ch. 4 | CTC blank-path collapse and 2D RNN-T / TDT lattice dynamic programming transitions |
+| **Sim-09**<br>[`sim09_data_mix_replay.html`](../../../../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | Ch. 11–12 | Multi-domain temperature mixing, text-replay anti-forgetting ODE, and long-utterance DPO vs. SimPO sign flip |
+| **Sim-12**<br>[`sim12_wer_cer_mer_diff.html`](../../../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en) | Ch. 15 | True Levenshtein edit-distance diff exposing code-switched Mandarin-English WER/CER/MER normalizer traps |
+| **Sim-13**<br>[`sim13_watermark_privacy.html`](../../../../assets/readme/lab/sim13_watermark_privacy.html?lang=en) | Ch. 16 | Three-generation audio watermark BER under codec attacks, McAdams pole-angle warping, and `2026-12-25` global compliance checklist |
+| **Sim-14**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en) | Ch. 17 | Absorbing-mask parallel unmasking, $1/\tau$ logit flattening, and $\sigma$-VAE dual-level Shannon band check |
+| **Sim-16**<br>[`sim16_av_lipsync_estop.html`](../../../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en) | Ch. 19 | ITU-R BT.1359 lip-sync perceptor and embodied robot voice emergency-stop braking clearance calculator |
+
 ---
 
 ## 6. Maintainer Reference: `io_contracts.py` Safety Contracts & Repo-Wide CI (`[A-Source Verified]`)
 
 > **For Contributors & Reviewers**: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.
 
-### 6.1 Shared Export Gain & Five Iron Laws of `io_contracts.py`
+### 6.1 Shared Export Gain, Real-Source Loader & Five Iron Laws of `io_contracts.py`
 
-Chapter 0 lists inputs explicitly. The other 17 suites use [audio_inputs.py](../../audio_inputs.py) to follow explicit local module imports and their dependencies. [io_contracts.py](../io_contracts.py) provides file checks.
+Chapter 0 and compatibility packages `ch02`–`ch06` load real master WAVs under `assets/audio/real_voice/downloaded/` through [`real_audio_loader.py`](../real_audio_loader.py) and record each master path and SHA-256 inside `generator_inputs` of every chapter `MANIFEST.json` via `merge_generator_inputs`. The remaining 12 suites deterministically read the same master directory with Python stdlib `wave` + pure NumPy while [audio_inputs.py](../../audio_inputs.py) tracks local module dependencies. Byte and SHA-256 integrity of all 18 master WAVs is locked in [`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json), [`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json), and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md), while [io_contracts.py](../io_contracts.py) provides filesystem safety checks.
 
 1. **Group gain.** WAVs in a group share an export multiplier. Both Chapter 7 scene mixes use 0.55. Generators apply 20 ms squared-sine fades where needed to limit endpoint jumps.
 2. **PCM16 encoding.** Chapter 0 uses `np.rint(scaled * 32768.0)` and clips to `[-32768, 32767]`. The other 17 suites round after scaling by 32767. All write signed little-endian PCM16. Use the appropriate multiplier for byte comparisons.
@@ -271,10 +299,10 @@ Chapter 0 lists inputs explicitly. The other 17 suites use [audio_inputs.py](../
 Unit tests enforce **non-circular verification**: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error `< 1e-6`), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.
 
 ```bash
-# 1. Run all 634 unit tests (ch00-ch19, 3 appendices, and adversarial gates)
+# 1. Run all unit tests (covering Chapters 0–20 compatibility packages ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 6 labs, layout/evidence audits, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 14 browser labs & micro-simulators, layout/evidence audits, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check

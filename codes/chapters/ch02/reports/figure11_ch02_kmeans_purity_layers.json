@@ -4,12 +4,12 @@
   "chapter": "ch02",
   "seed": 2026,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "fd6a352b48c7ec9c10add57b11dc9a47584ac7044187cbd78a85f252e5253216",
+  "source_script_sha256": "1ad424739777fac3e562309bc47159bacbee216368e070fc226bfb653d625db6",
   "generator_inputs": {
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch00/quickstart_demo.py": "78d776d7b002bbb3376930f921a1db9d45d56df3b364e7e230e8f34686f858f4",
-    "scripts/make_quant_part1.py": "fd6a352b48c7ec9c10add57b11dc9a47584ac7044187cbd78a85f252e5253216",
+    "scripts/make_quant_part1.py": "1ad424739777fac3e562309bc47159bacbee216368e070fc226bfb653d625db6",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {

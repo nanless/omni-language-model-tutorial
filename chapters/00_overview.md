@@ -67,8 +67,8 @@
 | 阶段 3 · 第 9 章 | [`09_full-duplex-dialogue.md`](09_full-duplex-dialogue.md)（关卡 2b） | 10 张 | 设计 L0～L3 五态全双工对话机，用语义端点分辨附和词与真实插话 |
 | 阶段 3 · 第 10 章 | [`10_voice-agent-engineering.md`](10_voice-agent-engineering.md)（关卡 1A+2b） | 8 张 | 落地 WebRTC/SIP 通话、按已播毫秒回滚历史、排查蓝牙窄带与核算单分钟成本 |
 | 阶段 4 · 第 11 章 | [`11_data-engineering-and-multimodal-pretraining.md`](11_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 6 张 | 搭建野生音频清洗去重漏斗、执行许可门禁并设计文本回放与四模态预训练 |
-| 阶段 4 · 第 12 章 | [`12_multimodal-sft-and-preference.md`](12_multimodal-sft-and-preference.md)（关卡 2b） | 3 张 | 部署五大反遗忘防线、实现 `varlen` 打包并化解 DPO 时长偏置（SimPO/KTO） |
-| 阶段 4 · 第 13 章 | [`13_audio-reinforcement-learning.md`](13_audio-reinforcement-learning.md)（关卡 2b+3） | 6 张 | 从极简 MDP 攻克在线 GRPO/GSPO、Flow-GRPO、DiffRO 与全双工 DuplexPO |
+| 阶段 4 · 第 12 章 | [`12_multimodal-sft-and-preference.md`](12_multimodal-sft-and-preference.md)（关卡 2b） | 2 张 | 部署五大反遗忘防线、实现 `varlen` 打包并化解 DPO 时长偏置（SimPO/KTO） |
+| 阶段 4 · 第 13 章 | [`13_audio-reinforcement-learning.md`](13_audio-reinforcement-learning.md)（关卡 2b+3） | 7 张 | 从极简 MDP 攻克在线 GRPO/GSPO、Flow-GRPO、DiffRO 与全双工 DuplexPO |
 | 阶段 5 · 第 14 章 | [`14_streaming-serving-edge.md`](14_streaming-serving-edge.md)（关卡 1B+2b+3） | 9 张 | 画清首段编码与逐帧解码（Prefill/Decode）算力带宽瓶颈，应用阶段解耦、少步蒸馏与三子系统异构量化 |
 | 阶段 5 · 第 15 章 | [`15_evaluation-benchmarks-selection.md`](15_evaluation-benchmarks-selection.md)（关卡 1A+2b） | 7 张 | 用四条评测红线识别水分榜单，结合同口径矩阵与四层许可树完成商用选型 |
 | 阶段 5 · 第 16 章 | [`16_safety-watermarking-privacy.md`](16_safety-watermarking-privacy.md)（关卡 2b+3） | 7 张 | 防御声学越狱与局部伪造，理解潜空间水印抗编解码机理与音频合规门禁 |

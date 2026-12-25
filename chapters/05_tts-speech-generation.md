@@ -67,7 +67,7 @@
 | **Qwen3-TTS-12Hz**（开源，**Apache-2.0**） | 纯离散双轨 AR，$12.5\ \mathrm{Hz}$（1 语义 + 15 RVQ） | 因果卷积直出波形，免多步 ODE；原生适配 vLLM 流式栈 | 官方单并发首包 `0.6B = 97 ms`（`93 + 4`），`1.7B = 101 ms`（`97 + 4`） |
 | **CosyVoice 3**（论文 1.5B 闭源 / 开源 `0.5B-2512` **Apache-2.0**） | 混合流式，$25\ \mathrm{Hz}$ FSQ + 块感知因果 CFM | 上下文续写 + DiffRO/RL 对齐；严区分闭源 1.5B 与开源 0.5B 口径 | CosyVoice 2 实测 `150 ms`（2-token 前瞻）；1.5B RL `ZH 0.71%`、0.5B CV3-Eval `ZH 2.89%` |
 | **FireRedTTS-2** / **MOSS-TTS**（开源，**Apache-2.0**） | $12.5\ \mathrm{Hz}$ 因果离散 AR（双 Transformer / MOSS Tokenizer） | 原生长对话上下文、多说话人播客与跨轮音色锚定 | FireRedTTS-2 首包约 `140 ms`；Seed-TTS-Eval `ZH 1.14% / EN 1.95%` |
-| **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式 DAC | 强多语克隆与戏剧表现力；商业 API 另为闭源 **S3 Pro**（`$15/1M` 字节） | **许可纠偏**：`S2-Pro` 为 Research License（零免费商用），`Drama 3` 为 FACL（`<$500k` 营收） |
+| **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式 DAC | 强多语克隆与戏剧表现力；商业 API 另为闭源 **S3 Pro**（`$15/1M` 字节） \mid  **许可纠偏**：`S2-Pro` 为 Research License（零免费商用），`Drama 3` 为 FACL（`<$500k` 营收） |
 | **VibeVoice-Realtime-0.5B** / **Kyutai Pocket TTS** | 轻量连续流式 AR（`7.5 Hz` / CALM，Pocket 为门控 CC-BY-4.0） | 打破离散量化上限，面向轻量实时流式与纯 CPU 端侧 | Pocket 100M 纯 CPU `6×` 实时、首包约 `200 ms`；完整连续 AR 见第 17 章 |
 
 > **2026-12 商业云端与退市提醒**：商业线截至 `2026-12-25` 由 **Qwen-Audio-3.1-TTS**（AA Voice Arena #1，约 `1365 Elo`）、**Mistral Voxtral Mini TTS 3.1**（`2026-12-21` 发布，39 语 / 43 音色 / 约 `90 ms` 首包，统一 `$13/1M` 字符，AA #4）、**Fish Audio S3 Pro**（`2026-12-02` 发布，AA #5）、**Seed TTS 3.0**、**MiniMax Speech 2.5 / 2.6**（`$60/$100` 每百万字，`<250 ms` 流式）、**Google Gemini 3.8 Flash / Flash-Lite TTS**（2026 年底前 `$9 / $6` 每百万输出音频 token，`2027-01-01` 起翻倍至 `$18 / $12`）与 **ElevenLabs Eleven v4 / v4 Turbo**（`$0.08 / $0.04` 每千字）主导。已于 `2026-11-13` 永久停服的 Hume Octave，以及排定于 `2027-01-06` 退市的 OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`（官方迁移目标为 `gpt-realtime-2.1-mini`）不再列入现役主表，历史归档见 [`ecosystem.html`](../site/ecosystem.html)。
@@ -190,6 +190,7 @@ $$
 > **符号速译**：沿用式 (5-7) 单位——$t_{\mathrm{LM}}, t_{\mathrm{dec}}$ 为毫秒（`ms`），编解码帧率 $f_r$ 为赫兹（`Hz`）；分子显式除以 `1000` 将单块总计算耗时换算为秒，再除以该块新增音频时长 $N_{\mathrm{chunk}}/f_r$（秒），化简后得无量纲稳态实时率；仅当比值严格小于 $1$ 时，播放队列才不会在第二包起持续欠载卡顿。
 
 > **30 秒代入验算与严格口径区隔（必读）**：工程汇报必须将**官方实测口径**与**教学参数化拆解**彻底分开：
+>
 > - **官方实测锚点 1（Qwen3-TTS-12Hz，`arXiv:2601.15621` 表 2）**：内部 vLLM V0 单并发实测 `0.6B` 首包 **`97 ms = 93 ms`（LM TTFP）+ `4 ms`（因果解码）**，`1.7B` 为 **`101 ms = 97 + 4 ms`**（解码器零前瞻，但每包打包 4 帧 = `320 ms` 语音；音频包时长与首包计算延迟须分开记录，vLLM-Omni H100/H200 优化可达 `64 ms`）。
 > - **官方实测锚点 2（CosyVoice 2，`arXiv:2412.10117`）**：2-token 前瞻实测首包约 **`150 ms`**（3-token 前瞻算法下界为 `160 ms`），对应下方教学四段分解为 `110 ms` 切分与 LM 生成加 `40 ms` 解码与 OLA，不可与 Qwen3-TTS 的 `97 ms` 口径混用。
 > - **教学参数化演练（`E05-04`）**：按式 (5-7) 逐段加法对比，Qwen3-TTS 教学参数 $25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$、FireRedTTS-2 $50 + 60 + 22 + 8 = \mathbf{140.0\ \mathrm{ms}}$、CosyVoice 2/3 $50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$，而离线整句 NAR 等满 24 词（$800\ \mathrm{ms}$）加 $260\ \mathrm{ms}$ 积分合计 $\mathbf{1{,}060.0\ \mathrm{ms}}$，流式方案起播快 **`10.93×`**。
@@ -293,8 +294,8 @@ $$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
-| $\mathbf{m}_{\mathrm{bin}}$ | 调控 | 帧级二值掩码（$0$ 保留已知提示，$1$ 参与损失回归） | $\{0, 1\}^L$，活跃帧数 $\|\mathbf{m}_{\mathrm{bin}}\|_1 = \sum_\ell m_\ell \ge 1$ |
-| $\odot,\; \|\cdot\|_F$ | 算子 | 沿特征维 $D$ 广播的逐元素乘与矩阵 Frobenius 范数 | $\mathbf{m}_{\mathrm{bin}}$ 广播至 $L \times D$；$\|\mathbf{A}\|_F^2 = \sum_{\ell,d} A_{\ell,d}^2$ |
+| $\mathbf{m}_{\mathrm{bin}}$ | 调控 | 帧级二值掩码（$0$ 保留已知提示，$1$ 参与损失回归） | $\{0, 1\}^L$，活跃帧数 $\Vert \mathbf{m}_{\mathrm{bin}}\Vert _1 = \sum_\ell m_\ell \ge 1$ |
+| $\odot,\; \Vert \cdot\Vert _F$ | 算子 | 沿特征维 $D$ 广播的逐元素乘与矩阵 Frobenius 范数 | $\mathbf{m}_{\mathrm{bin}}$ 广播至 $L \times D$；$\Vert \mathbf{A}\Vert _F^2 = \sum_{\ell,d} A_{\ell,d}^2$ |
 | $\mathbf{c},\; \mathcal{U}[0,1]$ | 输入 | 文本字符/音素或语义 token 条件表示；流时间均匀分布 | 文本/语义特征张量；$\tau \in [0, 1]$ |
 | $\mathbf{v}_\theta(\cdot)$ | 目标 | 待训练神经网络在当前状态预测的瞬时速度场 | $\mathbb{R}^{L \times D}$ |
 | $\mathcal{L}_{\mathrm{OT\text{-}CFM}}$ | 目标 | 仅覆盖待生成区域的掩码条件流匹配均方误差 | 非负标量 |
@@ -639,7 +640,9 @@ $$
 \end{aligned} \tag{5-24}
 $$
 
-在 `E05-17` 的 6 帧 `/k/ /ae/ /t/` 算例上（对照[图 34](../figures/fig34_ch06_capt_gop_scoring.png)），当 `/k/` 拖长 1 帧使 `/ae/` 右移至 `[3, 4]` 时，沿用旧窗 `[2, 4)` 的经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌至 **`-1.5102`** 触发误报，而无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 稳守 **`-0.00994`**（干净态 `-0.01029`，真错音 `/e/` 骤跌至 `-4.7633`）；注意短录音若出现相邻同音替换不可达，须同步报告可达竞争数并按需并入删除路径（`include_deletion=True`）。在可解释诊断方向，`TextPA`（`2509.14187`）将声学统计转译为结构化文本交由 LLM 给出纠音建议；歌唱评估涵盖 `VocalCritic`（`2512.02523`）、`Sing-MD / VocalVerse`（`2512.06999`）与 30 年综述（`2601.12153`），实际产品仍应与基频 DSP 或 `GOP-SF` 证据耦合。
+在 `E05-17` 的 6 帧 `/k/ /ae/ /t/` 算例上（见下图 **图 34**），当 `/k/` 拖长 1 帧使 `/ae/` 右移至 `[3, 4]` 时，沿用旧窗 `[2, 4)` 的经典 $\mathrm{GOP}_{\mathrm{FA}}$ 暴跌至 **`-1.5102`** 触发误报，而无切分 $\mathrm{GOP}_{\mathrm{SF}}$ 稳守 **`-0.00994`**（干净态 `-0.01029`，真错音 `/e/` 骤跌至 `-4.7633`）；注意短录音若出现相邻同音替换不可达，须同步报告可达竞争数并按需并入删除路径（`include_deletion=True`）。在可解释诊断方向，`TextPA`（`2509.14187`）将声学统计转译为结构化文本交由 LLM 给出纠音建议；歌唱评估涵盖 `VocalCritic`（`2512.02523`）、`Sing-MD / VocalVerse`（`2512.06999`）与 30 年综述（`2601.12153`），实际产品仍应与基频 DSP 或 `GOP-SF` 证据耦合。
+
+![图 34：强制对齐 GOP-FA 与无切分 GOP-SF 在切分漂移下的对比](../figures/fig34_ch06_capt_gop_scoring.png)
 
 </details>
 
