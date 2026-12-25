@@ -4,110 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab 6 · 三子系统异构量化显存与 FOA 空间声场坍缩实验室 / Heterogeneous Quantization, VRAM &amp; FOA Spatial Lab</title>
+<link rel="stylesheet" href="lab_core.css">
 <style>
+  /* Local layout overrides compatible with lab_core.css light & dark themes */
   :root {
-    color-scheme: light;
-    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
-    --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
-    --line:#DDD7CB; --line-strong:#C5BEB0;
+    --plum: var(--lab-indigo);
   }
-  * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.62 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:64rem; margin:auto; padding:clamp(1rem,3.2vw,2.2rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.8rem; margin-bottom:1.05rem; border-bottom:1px solid var(--line); font-size:.91rem; }
   .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
-  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
-  .top-nav a:hover { text-decoration:underline; }
-  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
-  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
-  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.56rem,3.6vw,2.2rem); line-height:1.18; margin:.3rem 0 .45rem; color:#14171A; }
-  h2 { font-size:1.06rem; margin:0 0 .5rem; color:#181B1F; }
-  h3 { font-size:.96rem; margin:0 0 .42rem; color:#181B1F; }
-  p { margin:.42rem 0; }
-  .sub { color:var(--muted); font-size:.91rem; }
 
   /* 3-Step Guided Discovery Card */
-  .guide-card { background:linear-gradient(135deg,#FDFBF6 0%,#F3F7F5 100%); border:1px solid #C9D9D3; border-left:4px solid var(--ok); border-radius:.52rem; padding:.88rem 1.08rem; margin:.85rem 0 .95rem; box-shadow:0 4px 14px rgba(28,30,33,.04); }
+  .guide-card { background:var(--lab-card); border:1px solid var(--lab-line); border-left:4px solid var(--lab-green); border-radius:.52rem; padding:.88rem 1.08rem; margin:.85rem 0 .95rem; box-shadow:var(--lab-shadow-sm); }
   .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.52rem; }
-  .guide-title { font-weight:750; font-size:.93rem; color:var(--ok); margin:0; }
-  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
-  .guide-step { background:rgba(255,255,255,.86); border:1px solid #DCE5E1; border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; }
-  .guide-step strong { display:block; color:#181B1F; font-size:.85rem; margin-bottom:.16rem; }
-  .guide-step .gnum { display:inline-block; background:var(--ok); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
+  .guide-title { font-weight:750; font-size:.93rem; color:var(--lab-green); margin:0; }
+  .guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+  .guide-step { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; color:var(--lab-ink-2); }
+  .guide-step strong { display:block; color:var(--lab-ink); font-size:.85rem; margin-bottom:.16rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-green); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
 
   /* Quick Counterexample Strip */
   .ce-bar { display:grid; grid-template-columns:1fr 1fr auto; gap:.52rem; align-items:stretch; margin:0 0 .92rem; }
-  button { min-height:36px; border-radius:.38rem; padding:.34rem .74rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.86rem; font-weight:600; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
-  button:hover { border-color:var(--a); color:var(--a); }
-  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.80rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
-  button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
-  button.secondary:hover, button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
-  button.ce-btn { text-align:left; background:#FDF5F3; border:1px solid #DFB0A4; border-left:3.5px solid var(--b); color:#7D2C18; padding:.48rem .76rem; font-size:.84rem; line-height:1.36; }
-  button.ce-btn:hover { background:#FBE8E3; border-color:var(--b); color:#641F0E; }
-  button.ce-btn[aria-pressed="true"] { background:var(--b); border-color:var(--b); color:#fff; }
+  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.80rem; font-family:var(--lab-font-mono); }
+  button.secondary { background:var(--lab-green-soft); border-color:var(--lab-green-border); color:var(--lab-green); }
+  button.secondary:hover:not(:disabled), button.secondary[aria-pressed="true"] { background:var(--lab-green); border-color:var(--lab-green); color:#fff; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.48rem .76rem; font-size:.84rem; line-height:1.36; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
 
   /* Accessible 2-Tab Bar (6A / 6B) */
   .tab-bar { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:0 0 .95rem; }
-  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.12rem; text-align:left; padding:.62rem .88rem; background:var(--panel); border:1.5px solid var(--line-strong); border-radius:.48rem; color:var(--ink); min-height:58px; }
-  .tab-btn:hover { border-color:var(--a); color:var(--a); background:#F5F9FC; }
-  .tab-btn[aria-selected="true"] { background:var(--a); border-color:var(--a); color:#fff; box-shadow:0 4px 12px rgba(31,90,146,.18); }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.12rem; text-align:left; padding:.62rem .88rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.48rem; color:var(--lab-ink); min-height:58px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
   .tab-btn .t-k { font-size:.74rem; font-weight:750; opacity:.82; letter-spacing:.03em; text-transform:uppercase; }
   .tab-btn .t-name { font-size:.93rem; font-weight:720; line-height:1.28; }
   .tab-panel { display:none; }
   .tab-panel.active { display:block; }
 
-  section.card { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.05rem 1.18rem; margin:0 0 1rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .punchline { background:#FDF5F3; border:1px solid #E5B7AB; border-left:4px solid var(--b); border-radius:.42rem; padding:.56rem .84rem; margin:.45rem 0 .78rem; font-size:.88rem; color:#6D2412; line-height:1.5; }
-  .punchline strong { color:#8D2B14; }
-  .analogy { background:#FBF8F0; border:1px solid #E6DEC8; border-left:3.5px solid var(--ochre); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:#4A3A1A; margin:.3rem 0 .76rem; line-height:1.5; }
+  section.card { background:var(--lab-card); border:1px solid var(--lab-line); border-top:2.5px solid var(--lab-ink-2); border-radius:.5rem; padding:1.05rem 1.18rem; margin:0 0 1rem; box-shadow:var(--lab-shadow-md); }
+  .punchline { background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:4px solid var(--lab-red); border-radius:.42rem; padding:.56rem .84rem; margin:.45rem 0 .78rem; font-size:.88rem; color:var(--lab-ink); line-height:1.5; }
+  .punchline strong { color:var(--lab-red); }
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.3rem 0 .76rem; line-height:1.5; }
 
   .grid-two { display:grid; grid-template-columns:1.03fr .97fr; gap:1rem; margin-top:.45rem; align-items:start; }
-  .actions { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
-  .subsys-box { padding:.54rem .74rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; margin:.46rem 0; }
+  .subsys-box { padding:.54rem .74rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; margin:.46rem 0; }
   .subsys-head { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.87rem; font-weight:660; margin-bottom:.28rem; }
-  .subsys-head span.tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.76rem; color:var(--muted); font-weight:600; white-space:nowrap; flex-shrink:0; }
-  .slider-block { margin:.5rem 0; padding:.54rem .74rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
-  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.87rem; font-weight:620; margin-bottom:.22rem; }
-  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
-  .slider-hint { font-size:.78rem; color:var(--muted); margin:.18rem 0 0; line-height:1.38; }
-  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
-
-  audio { width:100%; display:block; margin:.45rem 0 .18rem; }
-  .vol-warn { font-size:.82rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.34rem; padding:.4rem .7rem; margin:.45rem 0 .32rem; line-height:1.44; }
+  .subsys-head span.tag { font-family:var(--lab-font-mono); font-size:.76rem; color:var(--lab-muted); font-weight:600; white-space:nowrap; flex-shrink:0; }
 
   /* KPI Cards with Plain-Language Glosses */
-  .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.56rem; margin:.35rem 0 .56rem; }
-  .kpi-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.54rem .68rem; display:flex; flex-direction:column; gap:.1rem; }
-  .kpi-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
-  .kpi-card.good { background:#F2F8F6; border-color:#B9D8CE; }
-  .kpi-card .k { font-size:.75rem; font-weight:650; color:var(--muted); margin:0; }
-  .kpi-card .v { font-size:clamp(.92rem,1.35vw,1.06rem); font-weight:780; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--ink); margin:.08rem 0; font-variant-numeric:tabular-nums; }
-  .kpi-card.danger .v { color:var(--b); }
-  .kpi-card.good .v { color:var(--ok); }
-  .kpi-card .s { font-size:.75rem; font-weight:650; color:var(--a); margin:0; }
-  .kpi-card.danger .s { color:var(--b); }
-  .kpi-card.good .s { color:var(--ok); }
-  .kpi-card .gloss { font-size:.74rem; color:var(--muted); line-height:1.34; margin:.14rem 0 0; padding-top:.2rem; border-top:1px dashed var(--line); }
+  .kpi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.56rem; margin:.35rem 0 .56rem; }
+  .kpi-card { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.54rem .68rem; display:flex; flex-direction:column; gap:.1rem; min-width:0; }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card .k { font-size:.75rem; font-weight:650; color:var(--lab-muted); margin:0; }
+  .kpi-card .v { font-size:clamp(.92rem,1.35vw,1.06rem); font-weight:780; font-family:var(--lab-font-mono); color:var(--lab-ink); margin:.08rem 0; font-variant-numeric:tabular-nums; }
+  .kpi-card.danger .v { color:var(--lab-red); }
+  .kpi-card.good .v { color:var(--lab-green); }
+  .kpi-card .s { font-size:.75rem; font-weight:650; color:var(--lab-teal); margin:0; }
+  .kpi-card.danger .s { color:var(--lab-red); }
+  .kpi-card.good .s { color:var(--lab-green); }
+  .kpi-card .gloss { font-size:.74rem; color:var(--lab-muted); line-height:1.34; margin:.14rem 0 0; padding-top:.2rem; border-top:1px dashed var(--lab-line); }
 
   .metric-row { display:grid; grid-template-columns:8.8rem 1fr 6.2rem; gap:.48rem; align-items:center; margin:.4rem 0; font-size:.86rem; }
-  .meter { height:.6rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
-  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
-  .meter.warn span { background:var(--b); }
-  .meter.ok span { background:var(--ok); }
-  .meter.ochre span { background:var(--ochre); }
-  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
-
-  .note-box { padding:.6rem .84rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.86rem; margin-top:.56rem; line-height:1.52; }
-  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
+  .meter.ochre span { background:var(--lab-amber); }
+  output.val { font-family:var(--lab-font-mono); text-align:right; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
 
   .viz-grid { display:grid; grid-template-columns:1fr 1fr; gap:.86rem; margin-top:.7rem; }
   .viz-grid.panel-b-viz { grid-template-columns:0.74fr 1.26fr; }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; min-width:0; }
-  .viz-cap { font-size:.82rem; font-weight:660; color:#262A30; margin:0 0 .38rem; }
+  .viz-cap { font-size:.82rem; font-weight:660; color:var(--lab-ink-2); margin:0 0 .38rem; }
   canvas { display:block; width:100%; height:auto; aspect-ratio:520 / 252; }
   #vramCanvas, #quantCanvas { aspect-ratio:520 / 252; }
   #kurtCanvas { aspect-ratio:640 / 248; }
@@ -115,14 +78,17 @@
   #bfmtCanvas { aspect-ratio:520 / 272; }
   canvas.interactive { cursor:crosshair; touch-action:none; }
 
-  /* Interactive Kurtosis Sub-Card in Tab 6A */
-  .kurt-card { margin-top:.85rem; padding:.88rem 1rem; background:#FAF7F2; border:1px solid #DED5C5; border-left:4px solid var(--plum); border-radius:.48rem; }
+  /* Interactive Kurtosis & Edge-Cloud Deploy Sub-Cards in Tab 6A */
+  .kurt-card { margin-top:.85rem; padding:.88rem 1rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-left:4px solid var(--lab-indigo); border-radius:.48rem; }
+  .deploy-card { margin-top:.85rem; padding:.88rem 1rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-left:4px solid var(--lab-teal); border-radius:.48rem; }
+  .deploy-detail { margin:.48rem 0 .62rem; padding:.58rem .82rem; border-radius:.38rem; background:var(--lab-teal-soft); border:1px solid var(--lab-teal-border); border-left:3.5px solid var(--lab-teal); font-size:.85rem; line-height:1.52; color:var(--lab-ink); }
+  .table-wrap { width:100%; overflow-x:auto; }
   .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.32rem; }
-  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--stone); border:1px solid var(--line-strong); color:#262A30; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
 
-  details { margin-top:.75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
-  summary { cursor:pointer; font-weight:650; color:var(--a); }
-  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em; background:#EFECE4; padding:.08rem .3rem; border-radius:.22rem; }
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:650; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.85em; background:var(--lab-stone); padding:.08rem .3rem; border-radius:.22rem; color:var(--lab-ink); }
 
   @media (max-width:860px) {
     .guide-grid, .ce-bar, .tab-bar, .grid-two, .viz-grid, .viz-grid.panel-b-viz, .kpi-grid { grid-template-columns:1fr; }
@@ -137,17 +103,24 @@
 <body>
 <main>
   <nav id="topNav" class="top-nav" aria-label="课程导航">
-    <div>
+    <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/14_streaming-serving-edge.html" data-site-page="14_streaming-serving-edge.html" data-i18n="backCh12">第 14 章正文</a>
       <a href="../../../site/18_spatial-array-enhancement-bridge.html" data-site-page="18_spatial-array-enhancement-bridge.html" data-i18n="backCh14">第 18 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
   </nav>
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 06</p>
     <h1 data-i18n="title">怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 显存/SQNR/1.6-bit 三值与 FOA 真计算核 + 文献表 2 锚点]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch13/core/hetero_quantization.py &amp; ch15/core/foa_ambix_so3.py · 含 KittenTTS 2 (1.6-bit) 与端云预设</span>
+    </div>
     <p class="sub" data-i18n="intro">关联第 14 章、第 18 章与附录 C（§23.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
   </header>
 
@@ -219,6 +192,7 @@
             <button type="button" class="chip" data-llm="fp16" aria-pressed="false">FP16</button>
             <button type="button" class="chip" data-llm="int8" aria-pressed="true">INT8</button>
             <button type="button" class="chip" data-llm="int4" aria-pressed="false">INT4</button>
+            <button type="button" class="chip" data-llm="t16" aria-pressed="false" data-i18n="btnT16">1.6-bit 三值</button>
           </div>
         </div>
 
@@ -245,6 +219,10 @@
             <button type="button" class="chip" data-voc="int8" aria-pressed="false">INT8</button>
             <button type="button" class="chip" data-voc="int4" aria-pressed="false">INT4 (Full)</button>
           </div>
+          <label class="toggle">
+            <input id="vocProtectToggle" type="checkbox">
+            <span data-i18n="vocProtectLbl">声码器 FP16 保护开关（防止极端量化压垮声码器尾层，显存增量 &lt;0.3 GiB）</span>
+          </label>
         </div>
 
         <div class="slider-block">
@@ -370,6 +348,55 @@
         <canvas id="kurtCanvas" width="640" height="248" role="img" aria-label="激活重尾峰度与 2 至 8 比特均匀量化 SQNR 曲线"></canvas>
       </div>
     </div>
+
+    <!-- 2026-12-25 Edge-Cloud Deployment Presets & 1.6-bit Ternary Packing Accounting -->
+    <div class="deploy-card" role="region" aria-labelledby="deploy-h">
+      <div class="step-bar">
+        <h3 id="deploy-h" style="margin:0" data-i18n="deployTitle">2026 端云部署预设与 1.6-bit 三值打包账本（KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot）</h3>
+        <span class="badge" id="deployBadge">KittenTTS 2 · 492.0 MB</span>
+      </div>
+      <div class="preset-bar" role="group" aria-label="端云部署预设选择" id="deployPresetGroup">
+        <button type="button" class="preset-btn" data-deploy-preset="kittentts2" aria-pressed="true" data-i18n="dpKitten">KittenTTS 2 (1.7B · 1.6-bit ≈ 492 MB)</button>
+        <button type="button" class="preset-btn" data-deploy-preset="trt_edge" aria-pressed="false" data-i18n="dpTrt">TensorRT-Edge-LLM (Jetson 端侧)</button>
+        <button type="button" class="preset-btn" data-deploy-preset="sglang_v030" aria-pressed="false" data-i18n="dpSglang">SGLang-Omni v0.3.0 (云端控/数解耦)</button>
+        <button type="button" class="preset-btn" data-deploy-preset="neuropilot" aria-pressed="false" data-i18n="dpNeuro">MediaTek NeuroPilot (手机 NPU)</button>
+      </div>
+      <div class="kpi-grid" style="margin-top:.35rem">
+        <div class="kpi-card good">
+          <p class="k" data-i18n="kTernBits">三值打包位宽 / 效率</p>
+          <p class="v" id="outTernBits">1.60 bit/wt</p>
+          <p class="s" id="subTernBits">5-trit/B · 99.06%</p>
+          <p class="gloss" data-i18n="gTernBits">理论熵 log2(3)=1.585 bit；3^5=243 ≤ 256，单字节装 5 个三值权重。</p>
+        </div>
+        <div class="kpi-card">
+          <p class="k" data-i18n="kTernSize">KittenTTS 2 (1.7B) 体积</p>
+          <p class="v" id="outTernSize">492.0 MB</p>
+          <p class="s" id="subTernSize">340 MB 权重 + 152 MB 头/声码</p>
+          <p class="gloss" data-i18n="gTernSize">较 FP16 压缩 10×；未量化词表与声码器尾层保留 FP16 防破音。</p>
+        </div>
+        <div class="kpi-card" id="cardDeployGuard">
+          <p class="k" data-i18n="kDeployGuard">当前预设声码保护</p>
+          <p class="v" id="outDeployGuard">FP16 / 尾层保留</p>
+          <p class="s" id="subDeployGuard">遵循异构量化律</p>
+          <p class="gloss" data-i18n="gDeployGuard">勾选上方“声码器 FP16 保护开关”可强制锁定声码器不被压至 INT4。</p>
+        </div>
+      </div>
+      <div id="deployDetail" class="deploy-detail" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table class="lab-table" id="deployTable" aria-label="端云部署预设对照表">
+          <thead>
+            <tr>
+              <th data-i18n="thDpName">端云栈 / 预设</th>
+              <th data-i18n="thDpTarget">目标硬件</th>
+              <th data-i18n="thDpQuant">推荐量化策略</th>
+              <th data-i18n="thDpVoc">声码器保护</th>
+              <th data-i18n="thDpNote">核心特性与适用边界</th>
+            </tr>
+          </thead>
+          <tbody id="deployTbody"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <!-- ====================================================================== -->
@@ -491,6 +518,7 @@
   </details>
 </main>
 
+<script src="lab_core.js"></script>
 <script id="lab-model">
 const Lab6 = (function () {
   "use strict";
@@ -531,8 +559,36 @@ const Lab6 = (function () {
     if (prec === "fp16") return 2.0;
     if (prec === "int8") return 1.0;
     if (prec === "int4") return 0.5;
+    if (prec === "t16") return 0.2; // 1.6-bit ternary: 5 trits per byte (8 / 5 = 1.6 bits = 0.20 B/param)
     if (prec === "tmimi") return isVocoder ? 1.684 : 1.25;
     return 2.0;
+  }
+
+  // Exact 1.6-bit ternary weight packing accounting matching ch13/core/hetero_quantization.py:ternary_1_6bit_stats
+  function computeTernary16Stats(modelParamsBillions, unquantizedOverheadMb, packedWeightsPerByte) {
+    const paramsB = modelParamsBillions !== undefined ? Number(modelParamsBillions) : 1.7;
+    const overheadMb = unquantizedOverheadMb !== undefined ? Number(unquantizedOverheadMb) : 152.0;
+    const perByte = packedWeightsPerByte !== undefined ? Math.round(Number(packedWeightsPerByte)) : 5;
+    const entropyBits = Math.log2(3.0);
+    const packedBits = 8.0 / perByte;
+    const packingEfficiencyPct = 100.0 * entropyBits / packedBits;
+    const statesPerByte = Math.pow(3, perByte);
+    const packedWeightsMb = (paramsB * 1e9 / perByte) / 1e6;
+    const packedWeightsMib = (paramsB * 1e9 / perByte) / (1024 * 1024);
+    const estimatedTotalModelMb = packedWeightsMb + overheadMb;
+    return {
+      modelParamsBillions: paramsB,
+      unquantizedOverheadMb: overheadMb,
+      packedWeightsPerByte: perByte,
+      statesPerByte,
+      theoreticalBitsPerWeight: entropyBits,
+      packedBitsPerWeight: packedBits,
+      packingEfficiencyPct,
+      fp16CompressionRatio: 16.0 / packedBits,
+      packedWeightsMb,
+      packedWeightsMib,
+      estimatedTotalModelMb
+    };
   }
 
   // E14-08 plus an 8-bit control, simulate_llm_lexical_blindspot((16, 8, 6, 4), 500, 1208).
@@ -578,7 +634,7 @@ const Lab6 = (function () {
     const h100Streams = Math.min(cMaxVram, cMaxBw);
     const bottleneck = cMaxVram <= cMaxBw ? "VRAM" : "HBM-BW";
 
-    const llmMetrics = TOY_ACCURACY[llmPrec];
+    const llmMetrics = TOY_ACCURACY[llmPrec] ?? null;
     // E14-09 compares W4A4 with W4A8, not an all-INT8 encoder.
     const encMetrics = { fricErrDb: encPrec === "int4" ? -2.06 : null };
     const vocMetrics = TMIMI_50K[vocPrec] ?? null;
@@ -1019,7 +1075,7 @@ const Lab6 = (function () {
 
   return {
     FS, EXPORT_GAIN, GIB, H100_VRAM_GIB, TOY_ACCURACY, TMIMI_50K,
-    computeQuantSystem, computeUniformQuantSqnr, computeHeavyTailSqnr, computeFOA,
+    computeQuantSystem, computeTernary16Stats, computeUniformQuantSqnr, computeHeavyTailSqnr, computeFOA,
     estimateBinauralRms, synthesizeVocoderAudio, synthesizeBinauralFOA, encodeWav16Bytes
   };
 })();
@@ -1028,13 +1084,36 @@ const Lab6 = (function () {
 <script>
 (function () {
   "use strict";
-  function detectInitialLang() {
-    try {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "zh") return q;
-    } catch (_) {}
-    return "zh";
-  }
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "lab06-quantization-vram-spatial" });
 
   const TAB_IDS = ["6a", "6b"];
 
@@ -1045,13 +1124,15 @@ const Lab6 = (function () {
     llmPrec: "int8",
     encPrec: "int8",
     vocPrec: "tmimi",
+    vocProtectFp16: false,
+    deployPreset: "kittentts2",
     kurtScale: 7.0,
     azDeg: 45,
     elDeg: 0,
     monoDownmix: false,
     ceA: false,
     ceB: false,
-    lang: detectInitialLang()
+    lang: Core.detectLang("zh")
   };
 
   let vocBlobUrl = null;
@@ -1069,6 +1150,30 @@ const Lab6 = (function () {
     zh: {
       pageTitle: "Lab 6 · 三子系统异构量化显存与 FOA 空间声场坍缩实验室",
       navLabel: "课程导航",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
+      tierBadge: "[Tier A · 显存/SQNR/1.6-bit 三值与 FOA 真计算核 + 文献表 2 锚点]",
+      tierMeta: "对齐 ch13/core/hetero_quantization.py & ch15/core/foa_ambix_so3.py · 含 KittenTTS 2 (1.6-bit) 与端云预设",
+      btnT16: "1.6-bit 三值",
+      vocProtectLbl: "声码器 FP16 保护开关（防止极端量化压垮声码器尾层，显存增量 <0.3 GiB）",
+      deployTitle: "2026 端云部署预设与 1.6-bit 三值打包账本（KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot）",
+      deployPresetGroupLabel: "端云部署预设选择",
+      deployTableLabel: "端云部署预设对照表",
+      dpKitten: "KittenTTS 2 (1.7B · 1.6-bit ≈ 492 MB)",
+      dpTrt: "TensorRT-Edge-LLM (Jetson 端侧)",
+      dpSglang: "SGLang-Omni v0.3.0 (云端控/数解耦)",
+      dpNeuro: "MediaTek NeuroPilot (手机 NPU)",
+      kTernBits: "三值打包位宽 / 效率",
+      gTernBits: "理论熵 log2(3)=1.585 bit；3^5=243 ≤ 256，单字节装 5 个三值权重。",
+      kTernSize: "KittenTTS 2 (1.7B) 体积",
+      gTernSize: "较 FP16 压缩 10×；未量化词表与声码器尾层保留 FP16 防破音。",
+      kDeployGuard: "当前预设声码保护",
+      gDeployGuard: "勾选上方“声码器 FP16 保护开关”可强制锁定声码器不被压至 INT4。",
+      thDpName: "端云栈 / 预设",
+      thDpTarget: "目标硬件",
+      thDpQuant: "推荐量化策略",
+      thDpVoc: "声码器保护",
+      thDpNote: "核心特性与适用边界",
       ceGroupLabel: "一键关键反例触发器",
       tablistLabel: "实验 6A 与 6B 页签切换",
       modelGroupLabel: "LLM 模型规模",
@@ -1167,6 +1272,30 @@ const Lab6 = (function () {
     en: {
       pageTitle: "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Audio Lab",
       navLabel: "Course navigation",
+      themeDark: "Dark",
+      themeLight: "Light",
+      tierBadge: "[Tier A · Real VRAM/SQNR/1.6-bit Ternary & FOA Kernels + Table 2 Anchors]",
+      tierMeta: "Matches ch13/core/hetero_quantization.py & ch15/core/foa_ambix_so3.py · Adds KittenTTS 2 (1.6-bit) & Edge/Cloud Presets",
+      btnT16: "1.6-bit Ternary",
+      vocProtectLbl: "Vocoder FP16 Protection Switch (locks vocoder against INT4 buzz for <0.3 GiB extra VRAM)",
+      deployTitle: "2026 Edge-Cloud Deployment Presets & 1.6-bit Ternary Packing (KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot)",
+      deployPresetGroupLabel: "Edge-cloud deployment preset selector",
+      deployTableLabel: "Edge-cloud deployment preset comparison table",
+      dpKitten: "KittenTTS 2 (1.7B · 1.6-bit ≈ 492 MB)",
+      dpTrt: "TensorRT-Edge-LLM (Jetson Edge)",
+      dpSglang: "SGLang-Omni v0.3.0 (Cloud Disagg.)",
+      dpNeuro: "MediaTek NeuroPilot (Mobile NPU)",
+      kTernBits: "Ternary Packing / Eff.",
+      gTernBits: "Shannon floor log2(3)=1.585 bit; 3^5=243 <= 256 packs 5 trits per byte.",
+      kTernSize: "KittenTTS 2 (1.7B) Size",
+      gTernSize: "10x smaller than FP16; embedding & vocoder tail remain FP16 to prevent buzz.",
+      kDeployGuard: "Preset Vocoder Guard",
+      gDeployGuard: "Toggle Vocoder FP16 Protection above to prevent vocoder INT4 downgrade.",
+      thDpName: "Runtime / Preset",
+      thDpTarget: "Target Hardware",
+      thDpQuant: "Quantization Profile",
+      thDpVoc: "Vocoder Guard",
+      thDpNote: "Key Traits & Operating Boundary",
       ceGroupLabel: "One-click key counterexamples",
       tablistLabel: "Lab 6A and 6B tabs",
       modelGroupLabel: "LLM model scale",
@@ -1264,6 +1393,203 @@ const Lab6 = (function () {
     }
   };
 
+  const TERNARY_REF = Lab6.computeTernary16Stats(1.7, 152.0, 5);
+
+  const DEPLOY_PRESETS = {
+    kittentts2: {
+      badge: `KittenTTS 2 · ${TERNARY_REF.estimatedTotalModelMb.toFixed(1)} MB`,
+      zh: {
+        name: "KittenTTS 2 (1.7B · 1.6-bit)",
+        target: "笔记本 CPU / 端侧 NPU / 消费级 GPU",
+        quant: "主干 1.6-bit 三值 {-1,0,+1}（5-trit/B，340 MB）",
+        voc: "词表与声码器尾层保留 FP16（152 MB 开销）",
+        guardVal: "FP16 尾层保留",
+        guardSub: "总计 492.0 MB",
+        note: "权重压缩 10× 仍保 16 语种零样本克隆；权重受 Stellon Community License（L22）约束",
+        detail: `KittenTTS 2（1.7B 参数）采用对称三值量化 {-1, 0, +1} 与 5-trit/byte 字节对齐打包（3^5 = 243 ≤ 256，实测 1.60 bit/weight，打包效率 ${TERNARY_REF.packingEfficiencyPct.toFixed(2)}%）。1.7B 权重仅占 ${TERNARY_REF.packedWeightsMb.toFixed(1)} MB，叠加未量化词表与 FP16 声码器/解码头 ${TERNARY_REF.unquantizedOverheadMb.toFixed(1)} MB 后总计 ${TERNARY_REF.estimatedTotalModelMb.toFixed(1)} MB（≈492 MB）。`
+      },
+      en: {
+        name: "KittenTTS 2 (1.7B · 1.6-bit)",
+        target: "Laptop CPU / Edge NPU / Consumer GPU",
+        quant: "Backbone 1.6-bit ternary {-1,0,+1} (5-trit/B, 340 MB)",
+        voc: "Embeddings & vocoder tail kept in FP16 (152 MB overhead)",
+        guardVal: "FP16 Tail Kept",
+        guardSub: "Total 492.0 MB",
+        note: "10x weight compression vs FP16 for 16-language zero-shot TTS; weights under Stellon Community License (L22)",
+        detail: `KittenTTS 2 (1.7B) uses symmetric ternary quantization {-1, 0, +1} with byte-aligned 5-trit/byte packing (3^5 = 243 <= 256, exact 1.60 bit/weight, ${TERNARY_REF.packingEfficiencyPct.toFixed(2)}% efficiency). Packed weights occupy ${TERNARY_REF.packedWeightsMb.toFixed(1)} MB plus ${TERNARY_REF.unquantizedOverheadMb.toFixed(1)} MB unquantized embeddings and FP16 vocoder tail = ${TERNARY_REF.estimatedTotalModelMb.toFixed(1)} MB (~492 MB).`
+      }
+    },
+    trt_edge: {
+      badge: "TensorRT-Edge-LLM",
+      zh: {
+        name: "TensorRT-Edge-LLM",
+        target: "NVIDIA Jetson Orin / Thor 嵌入式边缘",
+        quant: "LLM W4A16 / FP8 + 音频编码器 INT8",
+        voc: "声码器锁定 FP16（或 T-Mimi 尾层 FP32）",
+        guardVal: "FP16 保护推荐",
+        guardSub: "C++ 零 Python 开销",
+        note: "纯 C++/TensorRT 引擎面向车载/机器人低抖动部署；需按 sm_87/sm_100 编译目标引擎",
+        detail: "NVIDIA TensorRT-Edge-LLM 面向 Jetson 嵌入式设备提供纯 C++/TensorRT 多模态语音推理图：将语言主干压至 W4A16/INT8 以适配统一内存带宽，同时将连续音频编码器维持 W8A8、声码器保留 FP16 以守住高频擦音与波形信噪比。"
+      },
+      en: {
+        name: "TensorRT-Edge-LLM",
+        target: "NVIDIA Jetson Orin / Thor Embedded Edge",
+        quant: "LLM W4A16 / FP8 + Audio Encoder INT8",
+        voc: "Vocoder locked in FP16 (or T-Mimi FP32 tail)",
+        guardVal: "FP16 Guard Rec.",
+        guardSub: "Pure C++ Runtime",
+        note: "Pure C++/TensorRT runtime for robotics/automotive low-jitter serving; engines compile per SM target",
+        detail: "NVIDIA TensorRT-Edge-LLM compiles pure C++/TensorRT multimodal speech engines for Jetson edge hardware: quantizing the LLM backbone to W4A16/INT8 for unified-memory bandwidth while holding audio encoders at W8A8 and vocoders in FP16 to prevent high-frequency artifacts."
+      }
+    },
+    sglang_v030: {
+      badge: "SGLang-Omni v0.3.0",
+      zh: {
+        name: "SGLang-Omni v0.3.0",
+        target: "云端 H100 / H200 / B200 集群",
+        quant: "Thinker FP8/W8A8 + RadixAttention 前缀复用",
+        voc: "解耦 Talker / 声码器节点保留 FP16 + CUDA Graph",
+        guardVal: "跨卡独立 FP16",
+        guardSub: "RTF 0.0513 · 19.65×RT",
+        note: "控制面与中继数据面（SHM/NCCL/NIXL/Mooncake）解耦，支持 /v1/realtime 全双工打断",
+        detail: "SGLang-Omni v0.3.0 采用控制面与中继数据面纵向解耦架构，将 Thinker 前缀缓存（RadixAttention）与 Talker/声码器静态 CUDA Graph 隔离部署，配合声码器 FP16 保护实现高并发低首包延迟（H200 单流实测 RTF 0.0513 / 19.65× RT，原生支持全双工取消）。"
+      },
+      en: {
+        name: "SGLang-Omni v0.3.0",
+        target: "Cloud H100 / H200 / B200 Clusters",
+        quant: "Thinker FP8/W8A8 + RadixAttention Prefix Reuse",
+        voc: "Disaggregated Talker/Vocoder in FP16 + CUDA Graph",
+        guardVal: "Dedicated FP16",
+        guardSub: "RTF 0.0513 · 19.65x RT",
+        note: "Disaggregated control/data planes (SHM/NCCL/NIXL/Mooncake) with /v1/realtime duplex barge-in",
+        detail: "SGLang-Omni v0.3.0 disaggregates control and data planes, pairing Thinker RadixAttention prefix caching with CUDA-Graph-captured Talker/Vocoder stages in FP16—achieving 0.0513 RTF (19.65x real-time) on H200 with native WebSocket /v1/realtime cancellation."
+      }
+    },
+    neuropilot: {
+      badge: "MediaTek NeuroPilot",
+      zh: {
+        name: "MediaTek NeuroPilot",
+        target: "天玑旗舰手机 SoC / 端侧 NPU (APU)",
+        quant: "LLM W4A16 / 1.6-bit + 音频前端 INT8",
+        voc: "声码器尾层回退 FP16（防移动端蜂鸣失真）",
+        guardVal: "NPU FP16 尾层",
+        guardSub: "低功耗端侧隐私闭环",
+        note: "适配手机端功耗墙与 LPDDR5X 带宽约束；须避开全 INT4 声码器与单声道空间混缩",
+        detail: "MediaTek NeuroPilot 面向移动端天玑 NPU/APU 部署端侧语音与多模态模型：利用 W4A16/三值权重压缩缓解 LPDDR5X 带宽墙，同时把对离群值与周期激活最敏感的声码器尾层固定在 NPU FP16 通道，以极小带宽代价守住手机外放与耳机听感。"
+      },
+      en: {
+        name: "MediaTek NeuroPilot",
+        target: "Dimensity Flagship Smartphone NPU (APU)",
+        quant: "LLM W4A16 / 1.6-bit + Audio Frontend INT8",
+        voc: "Vocoder tail pinned to FP16 on NPU",
+        guardVal: "NPU FP16 Tail",
+        guardSub: "On-Device Privacy Loop",
+        note: "Targets mobile thermal & LPDDR5X memory limits; avoids full-INT4 vocoders and mono spatial collapse",
+        detail: "MediaTek NeuroPilot targets on-device speech and multimodal inference on Dimensity NPUs: combining W4A16 or ternary LLM compression for LPDDR5X bandwidth savings with FP16 vocoder-tail execution to preserve headphone and loudspeaker audio fidelity."
+      }
+    }
+  };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function setRichParagraphs(parent, paraList) {
+    if (!parent) return;
+    if (typeof document.createElement !== "function") {
+      parent.innerHTML = paraList.map(parts => "<p>" + parts.map(part => {
+        if (typeof part === "string") return Core.escHtml(part);
+        if (part.b) return `<strong>${Core.escHtml(part.b)}</strong>`;
+        if (part.code) return `<code>${Core.escHtml(part.code)}</code>`;
+        return "";
+      }).join("") + "</p>").join("");
+      return;
+    }
+    clearEl(parent);
+    paraList.forEach(parts => {
+      const p = document.createElement("p");
+      for (const part of parts) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+        else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+      }
+      parent.appendChild(p);
+    });
+  }
+
+  function renderDeployPresets() {
+    const langKey = state.lang === "en" ? "en" : "zh";
+    const active = DEPLOY_PRESETS[state.deployPreset] || DEPLOY_PRESETS.kittentts2;
+    document.querySelectorAll("button[data-deploy-preset]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.deployPreset === state.deployPreset));
+    });
+    const badgeEl = document.getElementById("deployBadge");
+    if (badgeEl) badgeEl.textContent = active.badge;
+    const outBits = document.getElementById("outTernBits");
+    if (outBits) outBits.textContent = `${TERNARY_REF.packedBitsPerWeight.toFixed(2)} bit/wt`;
+    const subBits = document.getElementById("subTernBits");
+    if (subBits) subBits.textContent = `5-trit/B · ${TERNARY_REF.packingEfficiencyPct.toFixed(2)}%`;
+    const outSize = document.getElementById("outTernSize");
+    if (outSize) outSize.textContent = `${TERNARY_REF.estimatedTotalModelMb.toFixed(1)} MB`;
+    const subSize = document.getElementById("subTernSize");
+    if (subSize) {
+      subSize.textContent = langKey === "zh"
+        ? `${TERNARY_REF.packedWeightsMb.toFixed(0)} MB 权重 + ${TERNARY_REF.unquantizedOverheadMb.toFixed(0)} MB 头/声码`
+        : `${TERNARY_REF.packedWeightsMb.toFixed(0)} MB wt + ${TERNARY_REF.unquantizedOverheadMb.toFixed(0)} MB head/voc`;
+    }
+    const outGuard = document.getElementById("outDeployGuard");
+    const subGuard = document.getElementById("subDeployGuard");
+    const cardGuard = document.getElementById("cardDeployGuard");
+    if (outGuard && subGuard) {
+      if (state.vocProtectFp16) {
+        outGuard.textContent = langKey === "zh" ? "FP16 保护已锁定" : "FP16 Guard Locked";
+        subGuard.textContent = langKey === "zh" ? "禁止声码器降至 INT4" : "INT4 vocoder blocked";
+        if (cardGuard) cardGuard.className = "kpi-card good";
+      } else {
+        outGuard.textContent = active[langKey].guardVal;
+        subGuard.textContent = active[langKey].guardSub;
+        if (cardGuard) cardGuard.className = "kpi-card";
+      }
+    }
+    const detailEl = document.getElementById("deployDetail");
+    if (detailEl) detailEl.textContent = active[langKey].detail;
+
+    const tbody = document.getElementById("deployTbody");
+    if (!tbody) return;
+    const keys = ["kittentts2", "trt_edge", "sglang_v030", "neuropilot"];
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = keys.map(k => {
+        const row = DEPLOY_PRESETS[k][langKey];
+        const cls = k === state.deployPreset ? ' class="is-selected"' : "";
+        return `<tr${cls}><td><strong>${Core.escHtml(row.name)}</strong></td><td>${Core.escHtml(row.target)}</td><td>${Core.escHtml(row.quant)}</td><td>${Core.escHtml(row.voc)}</td><td>${Core.escHtml(row.note)}</td></tr>`;
+      }).join("");
+      return;
+    }
+    clearEl(tbody);
+    keys.forEach(k => {
+      const row = DEPLOY_PRESETS[k][langKey];
+      const tr = document.createElement("tr");
+      if (k === state.deployPreset) tr.className = "is-selected";
+      [row.name, row.target, row.quant, row.voc, row.note].forEach((val, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) {
+          const st = document.createElement("strong");
+          st.textContent = val;
+          td.appendChild(st);
+        } else {
+          td.textContent = val;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
   function encodeWav16(channels) {
     return new Blob([Lab6.encodeWav16Bytes(channels)], { type: "audio/wav" });
   }
@@ -1298,29 +1624,30 @@ const Lab6 = (function () {
     const canvas = document.getElementById("vramCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const padL = 16, padR = 16;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? `单路显存分解 vs H100 80 GiB 上限 (${sys.totalVram1StreamGib.toFixed(2)} GiB)` : `1-Stream VRAM vs H100 80 GiB Cap (${sys.totalVram1StreamGib.toFixed(2)} GiB)`, padL, 18);
 
     const barX = padL, barY = 30, barW = W - padL - padR, barH = 34;
     const capGib = 80.0;
-    ctx.fillStyle = "#EAE5DA";
+    ctx.fillStyle = pal.pillBg;
     ctx.fillRect(barX, barY, barW, barH);
-    ctx.strokeStyle = "#C5BEB0"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.pillBorder; ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY, barW, barH);
 
     const segs = [
-      { v: sys.llmGib, col: "#1F5A92", lbl: `LLM ${sys.llmGib.toFixed(1)}G` },
-      { v: sys.encGib, col: "#7A4B7B", lbl: `Enc ${sys.encGib.toFixed(2)}G` },
-      { v: sys.vocGib, col: "#B84A2E", lbl: `Voc ${sys.vocGib.toFixed(2)}G` },
-      { v: sys.kvPerStreamGib, col: "#237263", lbl: `KV1 ${sys.kvPerStreamGib.toFixed(2)}G` },
-      { v: sys.runtimeGib, col: "#B88428", lbl: `Run ${sys.runtimeGib.toFixed(1)}G` }
+      { v: sys.llmGib, col: pal.teal, lbl: `LLM ${sys.llmGib.toFixed(1)}G` },
+      { v: sys.encGib, col: pal.indigo, lbl: `Enc ${sys.encGib.toFixed(2)}G` },
+      { v: sys.vocGib, col: pal.red, lbl: `Voc ${sys.vocGib.toFixed(2)}G` },
+      { v: sys.kvPerStreamGib, col: pal.green, lbl: `KV1 ${sys.kvPerStreamGib.toFixed(2)}G` },
+      { v: sys.runtimeGib, col: pal.amber, lbl: `Run ${sys.runtimeGib.toFixed(1)}G` }
     ];
     let curX = barX;
     segs.forEach(sg => {
@@ -1335,35 +1662,35 @@ const Lab6 = (function () {
     segs.forEach(sg => {
       ctx.fillStyle = sg.col;
       ctx.fillRect(lx, barY + barH + 10, 9, 9);
-      ctx.fillStyle = "#262A30";
+      ctx.fillStyle = pal.ink;
       ctx.fillText(sg.lbl, lx + 12, barY + barH + 18);
       lx += 96;
     });
 
     const compY0 = 112;
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "H100 并发估算（末两行仅切换声码器）" : "Estimated H100 streams (last two rows vary the vocoder only)", padL, compY0);
 
     const fp16Ref = Lab6.computeQuantSystem(state.model, "fp16", "fp16", "fp16");
     const recRef = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "tmimi");
     const voc4Ref = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "int4");
     const rows = [
-      { lbl: zh ? "当前配置" : "Current", val: sys.h100Streams, col: "#1F5A92", sub: `${sys.bottleneck}` },
-      { lbl: zh ? "全 FP16 基线" : "All FP16", val: fp16Ref.h100Streams, col: "#7C8794", sub: `${fp16Ref.totalVram1StreamGib.toFixed(1)}G` },
-      { lbl: zh ? "混合精度" : "Mixed", val: recRef.h100Streams, col: "#237263", sub: `${recRef.totalVram1StreamGib.toFixed(1)}G` },
-      { lbl: zh ? "声码器 INT4" : "Voc INT4", val: voc4Ref.h100Streams, col: "#B84A2E", sub: `${voc4Ref.totalVram1StreamGib.toFixed(1)}G` }
+      { lbl: zh ? "当前配置" : "Current", val: sys.h100Streams, col: pal.teal, sub: `${sys.bottleneck}` },
+      { lbl: zh ? "全 FP16 基线" : "All FP16", val: fp16Ref.h100Streams, col: pal.muted, sub: `${fp16Ref.totalVram1StreamGib.toFixed(1)}G` },
+      { lbl: zh ? "混合精度" : "Mixed", val: recRef.h100Streams, col: pal.green, sub: `${recRef.totalVram1StreamGib.toFixed(1)}G` },
+      { lbl: zh ? "声码器 INT4" : "Voc INT4", val: voc4Ref.h100Streams, col: pal.red, sub: `${voc4Ref.totalVram1StreamGib.toFixed(1)}G` }
     ];
     const maxS = Math.max(50, ...rows.map(r => r.val)) * 1.15;
     rows.forEach((r, idx) => {
       const y = compY0 + 16 + idx * 29;
-      ctx.fillStyle = "#262A30"; ctx.font = "10.5px sans-serif";
+      ctx.fillStyle = pal.ink; ctx.font = "10.5px sans-serif";
       ctx.fillText(r.lbl, padL, y + 14);
       const bx = 116, bwMax = W - bx - 112;
-      ctx.fillStyle = "#EAE5DA";
+      ctx.fillStyle = pal.pillBg;
       ctx.fillRect(bx, y + 2, bwMax, 17);
       ctx.fillStyle = r.col;
       ctx.fillRect(bx, y + 2, Math.max(4, (r.val / maxS) * bwMax), 17);
-      ctx.fillStyle = "#181B1F"; ctx.font = "bold 10px monospace";
+      ctx.fillStyle = pal.ink; ctx.font = "bold 10px monospace";
       ctx.fillText(`${r.val} (${r.sub})`, bx + bwMax + 6, y + 14);
     });
   }
@@ -1372,23 +1699,24 @@ const Lab6 = (function () {
     const canvas = document.getElementById("quantCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.49);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 10.5px sans-serif";
     ctx.fillText(zh ? "E14-08 · 模拟准确率 (%)" : "E14-08 · Toy accuracy (%)", 10, 16);
     const lPadL = 32, lPadR = 10, lTop = 47, lBot = H - 30;
     const lw = midX - lPadL - lPadR;
     const yZero = lBot;
     const toLY = val => lBot - (val / 100) * (lBot - lTop);
-    ctx.strokeStyle = "#DDD7CB";
-    ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
+    ctx.strokeStyle = pal.grid;
+    ctx.fillStyle = pal.muted; ctx.font = "9px monospace";
     for (const tick of [0, 25, 50, 75, 100]) {
       const y = toLY(tick);
       ctx.beginPath(); ctx.moveTo(lPadL, y); ctx.lineTo(midX - lPadR, y); ctx.stroke();
@@ -1403,43 +1731,43 @@ const Lab6 = (function () {
       const cx = lPadL + idx * step + step * 0.5;
       const active = pt.k === sys.llmPrec;
       if (active) {
-        ctx.fillStyle = "rgba(31, 90, 146, 0.10)";
+        ctx.fillStyle = "rgba(31, 90, 146, 0.14)";
         ctx.fillRect(cx - step * 0.44, lTop, step * 0.88, lBot - lTop);
       }
       const yLex = toLY(pt.lex);
-      ctx.fillStyle = "#237263";
+      ctx.fillStyle = pal.green;
       ctx.fillRect(cx - 13, Math.min(yZero, yLex), 11, Math.max(2, Math.abs(yLex - yZero)));
       const ySer = toLY(pt.ser);
-      ctx.fillStyle = "#B84A2E";
+      ctx.fillStyle = pal.red;
       ctx.fillRect(cx + 2, Math.min(yZero, ySer), 11, Math.max(2, Math.abs(ySer - yZero)));
-      ctx.fillStyle = active ? "#14171A" : "#5A554D";
+      ctx.fillStyle = active ? pal.ink : pal.muted;
       ctx.font = active ? "bold 9.5px monospace" : "9.5px monospace";
       ctx.fillText(pt.lbl, cx - 14, H - 10);
     });
-    ctx.fillStyle = "#237263"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.green; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "■ 词义" : "■ Lexical", lPadL, lTop - 13);
-    ctx.fillStyle = "#B84A2E";
+    ctx.fillStyle = pal.red;
     ctx.fillText(zh ? "■ 情感" : "■ Emotion", lPadL + 84, lTop - 13);
 
     const rL = midX + 34, rR = 10, rTop = 32, rBot = H - 30;
     const rw = W - rL - rR;
     const toRY = pesq => rBot - ((pesq - 2.0) / (3.4 - 2.0)) * (rBot - rTop);
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 10.5px sans-serif";
     ctx.fillText(zh ? "T-Mimi · 50k 步 PESQ-WB" : "T-Mimi · 50k-step PESQ-WB", midX + 10, 16);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [2.2, 2.6, 3.0, 3.2].forEach(pv => {
       const y = toRY(pv);
       ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "9px monospace";
       ctx.fillText(pv.toFixed(1), midX + 8, y + 3);
     });
 
     const vocPts = [
-      { k: "tmimi", lbl: zh ? "混合" : "Mixed", col: "#237263" },
-      { k: "int8", lbl: "INT8", col: "#B88428" },
-      { k: "int4", lbl: "INT4", col: "#B84A2E" }
+      { k: "tmimi", lbl: zh ? "混合" : "Mixed", col: pal.green },
+      { k: "int8", lbl: "INT8", col: pal.amber },
+      { k: "int4", lbl: "INT4", col: pal.red }
     ].map(pt => ({ ...pt, pesq: Lab6.TMIMI_50K[pt.k].pesq }));
     const vStep = rw / vocPts.length;
     vocPts.forEach((pt, idx) => {
@@ -1452,10 +1780,10 @@ const Lab6 = (function () {
       ctx.fillRect(cx - bw / 2, y, bw, rBot - y);
       ctx.globalAlpha = 1.0;
       if (active) {
-        ctx.strokeStyle = "#14171A"; ctx.lineWidth = 1.8;
+        ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.8;
         ctx.strokeRect(cx - bw / 2, y, bw, rBot - y);
       }
-      ctx.fillStyle = active ? "#14171A" : "#5A554D";
+      ctx.fillStyle = active ? pal.ink : pal.muted;
       ctx.font = active ? "bold 10px monospace" : "9.5px monospace";
       ctx.fillText(pt.pesq.toFixed(2), cx - 13, y - 5);
       ctx.fillText(pt.lbl, cx - 15, H - 10);
@@ -1467,16 +1795,16 @@ const Lab6 = (function () {
     const canvas = document.getElementById("kurtCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.48);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    // LEFT: Unit-variance activation density (log Y to expose heavy tails)
     const padL = 38, padR = 14, padT = 28, padB = 32;
     const lw = midX - padL - padR, lh = H - padT - padB;
     const nBins = ht.histGauss.length;
@@ -1486,7 +1814,7 @@ const Lab6 = (function () {
       return H - padB - ((lf - logMin) / (logMax - logMin)) * lh;
     };
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? `等方差激活分布（对数密度 · κ=${ht.kurtosisHeavy.toFixed(1)}）` : `Unit-Var Activations (Log Density · κ=${ht.kurtosisHeavy.toFixed(1)})`, 10, 17);
 
     const bw = lw / nBins;
@@ -1494,53 +1822,49 @@ const Lab6 = (function () {
       const bx = padL + b * bw;
       if (ht.histGauss[b] > 1e-4) {
         const yg = toHY(ht.histGauss[b]);
-        ctx.fillStyle = "rgba(35, 114, 99, 0.42)";
+        ctx.fillStyle = "rgba(35, 114, 99, 0.45)";
         ctx.fillRect(bx, yg, Math.max(2, bw - 1), H - padB - yg);
       }
       if (ht.histHeavy[b] > 1e-4) {
         const yh = toHY(ht.histHeavy[b]);
-        ctx.fillStyle = "rgba(184, 74, 46, 0.58)";
+        ctx.fillStyle = "rgba(184, 74, 46, 0.62)";
         ctx.fillRect(bx + 1, yh, Math.max(1.5, bw - 2), H - padB - yh);
       }
     }
 
-    // Annotate x_max stretch
-    ctx.fillStyle = "#1E6356"; ctx.font = "9.5px monospace";
+    ctx.fillStyle = pal.green; ctx.font = "9.5px monospace";
     ctx.fillText(zh ? `高斯 max=${ht.maxAbsGauss.toFixed(1)}σ` : `Gauss max=${ht.maxAbsGauss.toFixed(1)}σ`, padL + 4, padT + 12);
-    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px monospace";
+    ctx.fillStyle = pal.red; ctx.font = "bold 9.5px monospace";
     ctx.fillText(zh ? `重尾 max=${ht.maxAbsHeavy.toFixed(1)}σ!` : `Heavy max=${ht.maxAbsHeavy.toFixed(1)}σ!`, padL + 4, padT + 26);
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
     ctx.fillText("-10σ", padL - 6, H - 15);
     ctx.fillText("0", padL + lw * 0.5 - 3, H - 15);
     ctx.fillText("+10σ", padL + lw - 24, H - 15);
-    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "红尾撑爆 x_max → 4-bit 步长 Δ 翻倍" : "Red tails stretch x_max → 4-bit Δ explodes", padL + 22, H - 3);
 
-    // RIGHT: 2..8-bit SQNR curves (App C fig87b!)
     const rL = midX + 44, rR = 16, rT = 28, rB = H - 32;
     const rw = W - rL - rR, rh = rB - rT;
     const toBX = b => rL + ((b - 2) / 6) * rw;
     const toBY = db => rB - ((Math.max(-6, Math.min(48, db)) - (-6)) / 54.0) * rh;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "2–8 bit 均匀量化 SQNR (dB) · 4-bit 坍缩" : "2–8 Bit Uniform SQNR (dB) · 4-Bit Drop", midX + 12, 17);
 
-    // Highlight 4-bit column
     const x4 = toBX(4);
-    ctx.fillStyle = "rgba(184, 74, 46, 0.09)";
+    ctx.fillStyle = "rgba(184, 74, 46, 0.11)";
     ctx.fillRect(x4 - 14, rT, 28, rh);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [0, 10, 20, 30, 40].forEach(db => {
       const y = toBY(db);
       ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
       ctx.fillText(`${db}`, midX + 14, y + 3);
     });
 
-    // Gaussian SQNR curve (teal solid)
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 2.4;
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 2.4;
     ctx.beginPath();
     ht.bitsGrid.forEach((b, i) => {
       const x = toBX(b), y = toBY(ht.sqnrGaussCurve[i]);
@@ -1548,8 +1872,7 @@ const Lab6 = (function () {
     });
     ctx.stroke();
 
-    // Heavy-tail SQNR curve (terracotta dashed)
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 3]);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 2.4; ctx.setLineDash([6, 3]);
     ctx.beginPath();
     ht.bitsGrid.forEach((b, i) => {
       const x = toBX(b), y = toBY(ht.sqnrHeavyCurve[i]);
@@ -1557,16 +1880,14 @@ const Lab6 = (function () {
     });
     ctx.stroke(); ctx.setLineDash([]);
 
-    // 4-bit vertical drop arrow & markers
     const y4G = toBY(ht.sqnr4GaussDb), y4H = toBY(ht.sqnr4HeavyDb);
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2;
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x4, y4G + 5); ctx.lineTo(x4, y4H - 5); ctx.stroke();
-    [[y4G, "#237263"], [y4H, "#B84A2E"]].forEach(([yy, col]) => {
-      ctx.fillStyle = col; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.6;
+    [[y4G, pal.green], [y4H, pal.red]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(x4, yy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
 
-    // Place INT4 drop callout inside an opaque #FAF8F3 pill in clear upper-left margin above both curves
     const dropTxt = `INT4: -${ht.drop4Db.toFixed(1)} dB`;
     ctx.font = "bold 10px monospace";
     const dropTw = ctx.measureText(dropTxt).width;
@@ -1574,24 +1895,24 @@ const Lab6 = (function () {
     const pillH = 19;
     const pillX = rL + 8;
     const pillY = Math.min(y4G - 38, rT + 46);
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 2]);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.1; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.moveTo(x4, pillY + pillH); ctx.lineTo(x4, y4G - 6); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.pillBg;
     ctx.fillRect(pillX, pillY, pillW, pillH);
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1;
     ctx.strokeRect(pillX, pillY, pillW, pillH);
-    ctx.fillStyle = "#B84A2E";
+    ctx.fillStyle = pal.red;
     ctx.fillText(dropTxt, pillX + 6, pillY + 13);
 
-    ctx.fillStyle = "#237263"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.green; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "— 高斯 (κ=3)" : "— Gauss (κ=3)", rL + 6, rT + 12);
-    ctx.fillStyle = "#B84A2E";
+    ctx.fillStyle = pal.red;
     ctx.fillText(zh ? `-- 重尾 (κ=${ht.kurtosisHeavy.toFixed(1)})` : `-- Heavy (κ=${ht.kurtosisHeavy.toFixed(1)})`, rL + 92, rT + 12);
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
     ht.bitsGrid.forEach(b => ctx.fillText(`${b}b`, toBX(b) - 6, H - 15));
-    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "量化位宽（每增 1 bit 理论 +6 dB）" : "Bit-Width (+6 dB/bit theoretical slope)", rL + 42, H - 3);
   }
 
@@ -1599,15 +1920,16 @@ const Lab6 = (function () {
     const canvas = document.getElementById("compassCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const cx = W * 0.50, cy = H * 0.51;
     const R = Math.min(W, H) * 0.275;
 
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1.3;
     [0.35, 0.70, 1.0].forEach(f => {
       ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke();
     });
@@ -1616,7 +1938,7 @@ const Lab6 = (function () {
     ctx.moveTo(cx - R - 8, cy); ctx.lineTo(cx + R + 8, cy);
     ctx.stroke();
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "bold 11.5px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "bold 11.5px monospace";
     ctx.textAlign = "center";
     ctx.fillText(zh ? "0° 正前 (+X)" : "0° Front (+X)", cx, cy - R - 16);
     ctx.fillText(zh ? "±180° 后 (-X)" : "±180° Back (-X)", cx, cy + R + 24);
@@ -1639,10 +1961,10 @@ const Lab6 = (function () {
     if (!foa.collapsed && Math.abs(Math.abs(foa.azDeg) - 90) > 4) {
       const [sx, sy] = azToXY(foa.azDeg, 1.0);
       const [mx, my] = azToXY(foa.mirrorAz, 1.0);
-      ctx.strokeStyle = "rgba(184, 132, 40, 0.55)"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(mx, my); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#8C6319"; ctx.font = "10.5px sans-serif";
+      ctx.fillStyle = pal.amber; ctx.font = "10.5px sans-serif";
       ctx.textAlign = mx < cx ? "right" : "left";
       const labelX = Math.max(82, Math.min(W - 82, mx + (mx < cx ? -8 : 8)));
       const labelY = Math.abs(my - cy) < 22 ? (my < cy ? my - 14 : my + 20) : (my + 4);
@@ -1652,51 +1974,51 @@ const Lab6 = (function () {
 
     const earGlowL = foa.collapsed ? 0.2 : Math.max(0.15, Math.min(1.0, 0.5 + foa.ildDb / 14));
     const earGlowR = foa.collapsed ? 0.2 : Math.max(0.15, Math.min(1.0, 0.5 - foa.ildDb / 14));
-    ctx.fillStyle = `rgba(31, 90, 146, ${earGlowL})`;
+    ctx.fillStyle = `rgba(69, 184, 196, ${earGlowL})`;
     ctx.beginPath(); ctx.ellipse(cx - 19, cy, 5, 9.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `rgba(31, 90, 146, ${earGlowR})`;
+    ctx.fillStyle = `rgba(69, 184, 196, ${earGlowR})`;
     ctx.beginPath(); ctx.ellipse(cx + 19, cy, 5, 9.5, 0, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = "#EFEAE0"; ctx.strokeStyle = "#262A30"; ctx.lineWidth = 1.8;
+    ctx.fillStyle = pal.pillBg; ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#262A30";
+    ctx.fillStyle = pal.ink;
     ctx.beginPath(); ctx.moveTo(cx, cy - 24); ctx.lineTo(cx - 5.5, cy - 16); ctx.lineTo(cx + 5.5, cy - 16); ctx.closePath(); ctx.fill();
 
     const [srcX, srcY] = azToXY(foa.azDeg, 1.0);
-    ctx.fillStyle = foa.collapsed ? "#9A9386" : "#1F5A92";
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2.2;
+    ctx.fillStyle = foa.collapsed ? pal.muted : pal.teal;
+    ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(srcX, srcY, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     if (foa.collapsed) {
-      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.8;
+      ctx.strokeStyle = pal.red; ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 10, cy + 10);
       ctx.moveTo(cx + 10, cy - 10); ctx.lineTo(cx - 10, cy + 10);
       ctx.stroke();
-      ctx.fillStyle = "#B84A2E"; ctx.font = "bold 12px sans-serif";
+      ctx.fillStyle = pal.red; ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(zh ? "I_a = (0,0,0) · 声像坍缩正中！" : "I_a = (0,0,0) · Center Collapse!", cx, 24);
       ctx.textAlign = "left";
     } else {
       const horizLen = Math.hypot(foa.Ia[0], foa.Ia[1]);
       const [ix, iy] = azToXY(foa.estAzDeg, Math.max(0.20, horizLen * 0.88));
-      ctx.strokeStyle = "#237263"; ctx.lineWidth = 3.4;
+      ctx.strokeStyle = pal.green; ctx.lineWidth = 3.4;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ix, iy); ctx.stroke();
       const ang = Math.atan2(iy - cy, ix - cx);
-      ctx.fillStyle = "#237263";
+      ctx.fillStyle = pal.green;
       ctx.beginPath();
       ctx.moveTo(ix, iy);
       ctx.lineTo(ix - 12 * Math.cos(ang - 0.42), iy - 12 * Math.sin(ang - 0.42));
       ctx.lineTo(ix - 12 * Math.cos(ang + 0.42), iy - 12 * Math.sin(ang + 0.42));
       ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = "#237263"; ctx.font = "bold 12px monospace";
+      ctx.fillStyle = pal.green; ctx.font = "bold 12px monospace";
       ctx.textAlign = "center";
       ctx.fillText(`I_a → φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}°`, cx, 24);
       ctx.textAlign = "left";
     }
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "11px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "11px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(zh ? "提示：直接点击或拖动罗盘移动声源" : "Tip: Click/drag compass to move source", cx, H - 14);
     ctx.textAlign = "left";
@@ -1706,40 +2028,41 @@ const Lab6 = (function () {
     const canvas = document.getElementById("bfmtCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.56);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "AmbiX B-Format 4 通道增益" : "AmbiX B-Format 4-Ch Gains", 10, 16);
 
     const padL = 34, padR = 12, top = 30, bot = H - 34;
     const zeroY = top + (bot - top) * 0.50;
     const scaleY = (bot - top) * 0.42;
-    ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1.1;
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(midX - padR, zeroY); ctx.stroke();
-    ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "9px monospace";
     ctx.fillText("+1", 8, top + 6);
     ctx.fillText(" 0", 8, zeroY + 3);
     ctx.fillText("-1", 8, bot);
 
     const chs = [
-      { lbl: "W_FOA", val: foa.W_FOA, col: "#1F5A92" },
-      { lbl: "Y (L/R)", val: foa.Y, col: "#237263" },
-      { lbl: "Z (U/D)", val: foa.Z, col: "#7A4B7B" },
-      { lbl: "X (F/B)", val: foa.X, col: "#B88428" }
+      { lbl: "W_FOA", val: foa.W_FOA, col: pal.teal },
+      { lbl: "Y (L/R)", val: foa.Y, col: pal.green },
+      { lbl: "Z (U/D)", val: foa.Z, col: pal.indigo },
+      { lbl: "X (F/B)", val: foa.X, col: pal.amber }
     ];
     const cw = (midX - padL - padR) / chs.length;
     chs.forEach((c, idx) => {
       const cx = padL + idx * cw + cw * 0.5;
       const bw = 32;
       const bh = c.val * scaleY;
-      ctx.fillStyle = (foa.collapsed && idx > 0) ? "#B84A2E" : c.col;
+      ctx.fillStyle = (foa.collapsed && idx > 0) ? pal.red : c.col;
       if (Math.abs(bh) < 1.5) {
         ctx.fillRect(cx - bw / 2, zeroY - 1.5, bw, 3);
       } else if (bh > 0) {
@@ -1748,30 +2071,30 @@ const Lab6 = (function () {
         ctx.fillRect(cx - bw / 2, zeroY, bw, -bh);
       }
       ctx.textAlign = "center";
-      ctx.fillStyle = "#181B1F"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = pal.ink; ctx.font = "9.5px monospace";
       ctx.fillText(c.val.toFixed(2), cx, bh >= 0 ? (zeroY - bh - 5) : (zeroY - bh + 11));
-      ctx.fillStyle = "#5A554D";
+      ctx.fillStyle = pal.muted;
       ctx.fillText(c.lbl, cx, H - 12);
     });
     ctx.textAlign = "left";
 
     const rL = midX + 26, rR = 14, rTop = 36, rBot = H - 56;
     const rw = W - rL - rR;
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "双耳合成电平 (dBFS)" : "Binaural L/R RMS (dBFS)", midX + 12, 16);
 
     const dbToY = db => rBot - ((Math.max(-36, Math.min(-6, db)) - (-36)) / 30.0) * (rBot - rTop);
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [-30, -20, -10].forEach(d => {
       const y = dbToY(d);
       ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "9px monospace";
       ctx.fillText(`${d}`, midX + 4, y + 3);
     });
 
     const ears = [
-      { lbl: zh ? "左耳 L" : "Left L", db: bin.rmsLDbfs, col: foa.collapsed ? "#B84A2E" : "#1F5A92" },
-      { lbl: zh ? "右耳 R" : "Right R", db: bin.rmsRDbfs, col: foa.collapsed ? "#B84A2E" : "#237263" }
+      { lbl: zh ? "左耳 L" : "Left L", db: bin.rmsLDbfs, col: foa.collapsed ? pal.red : pal.teal },
+      { lbl: zh ? "右耳 R" : "Right R", db: bin.rmsRDbfs, col: foa.collapsed ? pal.red : pal.green }
     ];
     ctx.textAlign = "center";
     ears.forEach((e, idx) => {
@@ -1780,13 +2103,13 @@ const Lab6 = (function () {
       const y = dbToY(e.db);
       ctx.fillStyle = e.col;
       ctx.fillRect(cx - bw / 2, y, bw, rBot - y);
-      ctx.fillStyle = "#181B1F"; ctx.font = "bold 9.5px monospace";
+      ctx.fillStyle = pal.ink; ctx.font = "bold 9.5px monospace";
       ctx.fillText(`${e.db.toFixed(1)}`, cx, y - 5);
-      ctx.fillStyle = "#5A554D"; ctx.font = "10px sans-serif";
+      ctx.fillStyle = pal.muted; ctx.font = "10px sans-serif";
       ctx.fillText(e.lbl, cx, rBot + 16);
     });
 
-    ctx.fillStyle = foa.collapsed ? "#B84A2E" : "#237263";
+    ctx.fillStyle = foa.collapsed ? pal.red : pal.green;
     ctx.font = "bold 10px monospace";
     const diffDb = bin.rmsLDbfs - bin.rmsRDbfs;
     ctx.fillText(
@@ -1842,12 +2165,15 @@ const Lab6 = (function () {
     document.getElementById("barSisdr").style.width = score ? `${100 * score.sisdr / 25}%` : "0%";
 
     const control = state.llmPrec === "fp16";
-    const head = control ? (zh ? "未量化参考" : "Unquantized ref.") : state.llmPrec.toUpperCase();
-    document.getElementById("valLex").textContent = `${sys.llmMetrics.lexical.toFixed(1)}%`;
-    document.getElementById("subLex").textContent = head;
-    document.getElementById("outSer").textContent = `${sys.llmMetrics.emotion.toFixed(1)}%`;
-    document.getElementById("subSer").textContent = head;
+    const isT16 = state.llmPrec === "t16";
+    const head = control ? (zh ? "未量化参考" : "Unquantized ref.") : (isT16 ? (zh ? "1.6-bit 三值" : "1.6-bit Ternary") : state.llmPrec.toUpperCase());
+    document.getElementById("valLex").textContent = sys.llmMetrics ? `${sys.llmMetrics.lexical.toFixed(1)}%` : "—";
+    document.getElementById("subLex").textContent = isT16 ? (zh ? "5-trit/B · 0.20 B/param" : "5-trit/B · 0.20 B/param") : head;
+    document.getElementById("outSer").textContent = sys.llmMetrics ? `${sys.llmMetrics.emotion.toFixed(1)}%` : "—";
+    document.getElementById("subSer").textContent = isT16 ? (zh ? "1.6-bit 需独立听测" : "1.6-bit needs listening eval") : head;
     document.getElementById("cardSer").className = state.llmPrec === "int4" ? "kpi-card danger" : "kpi-card";
+    const vocProtEl = document.getElementById("vocProtectToggle");
+    if (vocProtEl) vocProtEl.checked = state.vocProtectFp16;
 
     const error = sys.encMetrics.fricErrDb;
     document.getElementById("valFric").textContent = error === null ? "—" : `${error.toFixed(2)} dB`;
@@ -1998,13 +2324,20 @@ const Lab6 = (function () {
 
     const sqClean = SQ_CLEAN_REF;
     const sqOutlier = SQ_OUTLIER_REF;
-    document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 14-3～14-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。假设可用显存 80 GiB、带宽 3.35 TB/s、带宽利用率 75%、帧率 12.5 Hz。</p>
-         <p>• <b>Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E14-07）</b>：1% 离群激活放大 <code>α</code> 倍把等方差峰度推高至 <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>，令 4-bit 逐张量 SQNR 由 <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> 骤跌至 <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code>（<code>-${ht.drop4Db.toFixed(1)} dB</code>）；在 E14-07 32×64 矩阵（<code>12×</code> 离群通道，超额峰度 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>）上，逐通道缩放立即挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（相对纯净 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>）。</p>
-         <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 18-12～18-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
-      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 14-3–14-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. The bandwidth estimate assumes 75% utilization.</p>
-         <p>• <b>Tab 6A · Heavy-Tail Kurtosis κ &amp; 4-Bit SQNR Collapse (App. C Fig. 87, E14-07)</b>: Scaling 1% outlier activations by <code>α=${state.kurtScale.toFixed(1)}×</code> raises kurtosis to <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>, dropping 4-bit per-tensor SQNR from <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> to <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code> (<code>-${ht.drop4Db.toFixed(1)} dB</code>); on E14-07's 32×64 matrix (12× channel, excess kurtosis <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>), per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (vs clean <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>).</p>
-         <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 18-12–18-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 6A · 双流显存账本与 H100 并发（式 14-3～14-4）：" }, "统一采用二进制 ", { code: "GiB = 2³⁰ B" }, "；", { code: "C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)" }, "。假设可用显存 80 GiB、带宽 3.35 TB/s、带宽利用率 75%、帧率 12.5 Hz。"],
+      [{ b: "• Tab 6A · 1.6-bit 三值打包账本（KittenTTS 2 · 1.7B ≈ 492 MB）：" }, "理论熵 ", { code: "log2(3) ≈ 1.585 bit/wt" }, "；5-trit/byte 打包（", { code: "3⁵ = 243 ≤ 256" }, "）实占 ", { code: "1.60 bit/wt" }, "（打包效率 ", { code: "99.06%" }, "），1.7B 权重占 ", { code: "340.0 MB" }, "，加未量化词表与 FP16 声码器头 ", { code: "152.0 MB" }, " 共计 ", { code: "492.0 MB" }, "。"],
+      [{ b: "• Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E14-07）：" }, "1% 离群激活放大 ", { code: "α" }, " 倍把等方差峰度推高至 ", { code: `κ=${ht.kurtosisHeavy.toFixed(1)}` }, "，令 4-bit 逐张量 SQNR 由 ", { code: `${ht.sqnr4GaussDb.toFixed(1)} dB` }, " 骤跌至 ", { code: `${ht.sqnr4HeavyDb.toFixed(1)} dB` }, "（", { code: `-${ht.drop4Db.toFixed(1)} dB` }, "）；在 E14-07 32×64 矩阵（", { code: "12×" }, " 离群通道，超额峰度 ", { code: `${sqOutlier.excessKurtosis.toFixed(1)}` }, "）上，逐通道缩放立即挽回 ", { code: `+${sqOutlier.perChannelGainDb.toFixed(2)} dB` }, "（相对纯净 ", { code: `${sqClean.sqnrPerTensorDb.toFixed(2)} dB` }, "）。"],
+      [{ b: "• Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 18-12～18-16）：" }, { code: "[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]" }, "，", { code: "I_a = Re(W_FOA* · [X, Y, Z]ᵀ)" }, "，", { code: "φ̂ = atan2(I_y, I_x)" }, "，", { code: "ψ = 1 - ||I_a|| / E" }, "；单声道混缩置 ", { code: "Y=Z=X=0 ⇒ I_a ≡ 0" }, " 且方向 Fisher 信息恒为零。"]
+    ] : [
+      [{ b: "• Tab 6A · Omni VRAM Ledger & H100 Streams (Eqs. 14-3–14-4): " }, "Binary ", { code: "GiB = 2³⁰ B" }, "; ", { code: "C_max = min(C_max^VRAM, C_max^BW)" }, " under H100 80 GiB & 3.35 TB/s HBM3 at 12.5 Hz (75% BW utilization)."],
+      [{ b: "• Tab 6A · 1.6-bit Ternary Weight Packing (KittenTTS 2 · 1.7B ≈ 492 MB): " }, "Shannon floor ", { code: "log2(3) ≈ 1.585 bit/wt" }, "; 5-trit/byte (", { code: "3⁵ = 243 <= 256" }, ") packs at ", { code: "1.60 bit/wt" }, " (", { code: "99.06%" }, " efficiency), giving ", { code: "340.0 MB" }, " packed weights + ", { code: "152.0 MB" }, " unquantized head/FP16 vocoder = ", { code: "492.0 MB" }, "."],
+      [{ b: "• Tab 6A · Heavy-Tail Kurtosis κ & 4-Bit SQNR Collapse (App. C Fig. 87, E14-07): " }, "Scaling 1% outlier activations by ", { code: `α=${state.kurtScale.toFixed(1)}×` }, " raises kurtosis to ", { code: `κ=${ht.kurtosisHeavy.toFixed(1)}` }, ", dropping 4-bit per-tensor SQNR from ", { code: `${ht.sqnr4GaussDb.toFixed(1)} dB` }, " to ", { code: `${ht.sqnr4HeavyDb.toFixed(1)} dB` }, " (", { code: `-${ht.drop4Db.toFixed(1)} dB` }, "); on E14-07's 32×64 matrix (12× channel, excess kurtosis ", { code: `${sqOutlier.excessKurtosis.toFixed(1)}` }, "), per-channel scaling recovers ", { code: `+${sqOutlier.perChannelGainDb.toFixed(2)} dB` }, " (vs clean ", { code: `${sqClean.sqnrPerTensorDb.toFixed(2)} dB` }, ")."],
+      [{ b: "• Tab 6B · AmbiX FOA Active Intensity & Zero-Fisher Mono Collapse (Eqs. 18-12–18-16): " }, { code: "[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]" }, ", ", { code: "I_a = Re(W_FOA* v)" }, ", ", { code: "φ̂ = atan2(I_y, I_x)" }, ", ", { code: "ψ = 1 - ||I_a||/E" }, "; mono downmix sets ", { code: "Y=Z=X=0 ⇒ I_a = 0" }, " and zero Fisher information."]
+    ]);
+
+    renderDeployPresets();
+    Core.schedulePostHeight();
   }
 
   // ---- Tab Events (Click + Keyboard Arrows) ----
@@ -2074,9 +2407,35 @@ const Lab6 = (function () {
   });
   document.querySelectorAll("button[data-voc]").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.vocPrec = btn.dataset.voc;
+      let nextVoc = btn.dataset.voc;
+      if (state.vocProtectFp16 && (nextVoc === "int4" || nextVoc === "int8")) {
+        nextVoc = "fp16";
+      }
+      state.vocPrec = nextVoc;
       state.ceA = state.vocPrec === "int4";
       updateAll(true, false);
+    });
+  });
+
+  const vocProtectEl = document.getElementById("vocProtectToggle");
+  if (vocProtectEl) {
+    vocProtectEl.addEventListener("change", e => {
+      state.vocProtectFp16 = Boolean(e.target.checked);
+      let needAudio = false;
+      if (state.vocProtectFp16 && (state.vocPrec === "int4" || state.vocPrec === "int8")) {
+        state.vocPrec = "fp16";
+        state.ceA = false;
+        needAudio = true;
+      }
+      updateAll(needAudio, false);
+    });
+  }
+
+  document.querySelectorAll("button[data-deploy-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.deployPreset = btn.dataset.deployPreset;
+      renderDeployPresets();
+      Core.schedulePostHeight();
     });
   });
 
@@ -2126,6 +2485,7 @@ const Lab6 = (function () {
   document.getElementById("ceABtn").addEventListener("click", () => {
     state.ceA = !state.ceA;
     setActiveTab("6a", false);
+    if (state.ceA) state.vocProtectFp16 = false;
     state.vocPrec = state.ceA ? "int4" : "tmimi";
     updateAll(true, false);
   });
@@ -2144,6 +2504,8 @@ const Lab6 = (function () {
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     state.model = "7b"; state.llmPrec = "int8"; state.encPrec = "int8"; state.vocPrec = "tmimi";
+    state.vocProtectFp16 = false;
+    state.deployPreset = "kittentts2";
     state.kurtScale = 7.0;
     state.target = 140;
     state.azDeg = 45; state.elDeg = 0; state.monoDownmix = false;
@@ -2167,6 +2529,8 @@ const Lab6 = (function () {
       ["vocPrecGroup", dict.vocPrecLabel],
       ["vocPlayer", dict.vocPlayerLabel],
       ["kurtPresetGroup", dict.kurtPresetLabel],
+      ["deployPresetGroup", dict.deployPresetGroupLabel],
+      ["deployTable", dict.deployTableLabel],
       ["spatialGroup", dict.spatialGroupLabel],
       ["azPresetGroup", dict.azPresetLabel],
       ["foaPlayer", dict.foaPlayerLabel],
@@ -2181,20 +2545,39 @@ const Lab6 = (function () {
       if (el) el.setAttribute("aria-label", lbl);
     });
 
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
 
     document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
 
-    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(a => {
-      a.setAttribute("href", siteBase + a.dataset.sitePage);
+    Core.syncSiteLinks(state.lang);
+  }
+
+  const themeBtnEl = document.getElementById("themeBtn");
+  if (themeBtnEl) {
+    themeBtnEl.addEventListener("click", () => {
+      const next = Core.getTheme() === "dark" ? "light" : "dark";
+      Core.applyTheme(next, true);
+      applyLang();
+      updateAll(false, false);
     });
   }
+  Core.onThemeChange(() => {
+    applyLang();
+    updateAll(false, false);
+  });
 
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";

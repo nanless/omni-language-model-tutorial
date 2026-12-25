@@ -1,0 +1,1748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-13 · 三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 合规检查台 / Audio Watermark BER, McAdams Warping &amp; Compliance Workbench</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:#fff; border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .7rem; font-size:.82rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
+  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.8rem; font-family:var(--lab-font-mono); }
+
+  .tab-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.58rem .78rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:56px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.82; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-btn .t-name { font-size:.88rem; font-weight:710; line-height:1.28; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.25rem 0 .76rem; line-height:1.5; }
+  .kpi-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.28rem 0 .64rem; }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.warn { background:var(--lab-amber-soft); border-color:var(--lab-amber-border); }
+  .kpi-card.good .kpi-val { color:var(--lab-green); }
+  .kpi-card.danger .kpi-val { color:var(--lab-red); }
+  .kpi-card.warn .kpi-val { color:var(--lab-amber); }
+  .kpi-gloss { font-size:.73rem; color:var(--lab-muted); line-height:1.35; margin:.18rem 0 0; padding-top:.18rem; border-top:1px dashed var(--lab-line); }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:680 / 290; }
+
+  .check-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.42rem .58rem; margin:.45rem 0; }
+  .check-grid label.toggle { margin-top:0; min-height:36px; padding:.38rem .6rem; font-size:.82rem; }
+  .select-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .65rem; margin:.48rem 0; font-size:.84rem; }
+  .select-row select { font:inherit; padding:.26rem .54rem; border-radius:.34rem; border:1px solid var(--lab-line-strong); background:var(--lab-soft); color:var(--lab-ink); }
+
+  .verdict-pill { display:inline-block; padding:.2rem .66rem; border-radius:999px; font-family:var(--lab-font-mono); font-weight:760; font-size:.82rem; }
+  .verdict-COMPLIANT { background:var(--lab-green-soft); color:var(--lab-green); border:1px solid var(--lab-green-border); }
+  .verdict-HIGH_RISK_SINGLE_LAYER { background:var(--lab-amber-soft); color:var(--lab-amber); border:1px solid var(--lab-amber-border); }
+  .verdict-NON_COMPLIANT, .verdict-PROHIBITED { background:var(--lab-red-soft); color:var(--lab-red); border:1px solid var(--lab-red-border); }
+
+  .table-wrap { width:100%; overflow-x:auto; margin-top:.55rem; }
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.84em; background:var(--lab-stone); padding:.06rem .28rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:860px) {
+    .ce-strip, .tab-bar, .kpi-grid-3, .check-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/16_safety-watermarking-privacy.html" data-site-page="16_safety-watermarking-privacy.html" data-i18n="backCh16">返回第 16 章正文 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-13</p>
+    <h1 data-i18n="title">三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 全球合规检查台</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch17/core/latent_watermarks.py &amp; privacy_fingerprint.py · 含 CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com</span>
+    </div>
+    <p class="sub" data-i18n="intro">将第 16 章三大可验证安全与隐私核心放入同一实验台：扩频/心理声学/Codec-in-the-loop 三代水印的精确二项显著性 p 值、香农容量与 Deepfake-Eval-2024 野外 AUC 暴跌 48% 压测；McAdams 声道极角 φ^α 实时弯曲；以及 2026-12-25 全球音频 AI 法规合规审计器。</p>
+  </header>
+
+  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规闭环”）</p>
+      <span id="statusBadge" class="badge">RVQ Washout · α=0.80 · 2026-12-25 Audit</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">对比三代水印抗 RVQ 洗白</span></p>
+        <p class="guide-step-p" data-i18n="g1p">在 Tab 1 选「未见神经 RVQ 重编码」：看扩频水印 BER 飙至 ~37.5%（p 失守），而 Codec-in-the-loop 潜水印仍守住 p &lt; 10⁻⁵，同时查看 Deepfake-Eval-2024 野外 AUC 暴跌 48%。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">拖动 McAdams α 看极点漂移</span></p>
+        <p class="guide-step-p" data-i18n="g2p">在 Tab 2 拖动 α=0.80（复现 E16-13 手算：f1=800 Hz → 1008.0 Hz）与 α=1.00（精确恒等），直观读懂声道共振峰弯曲。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">亲测 CA SB 1000 废除 100 万门槛</span></p>
+        <p class="guide-step-p" data-i18n="g3p">在 Tab 3 点「5 万 MAU 中小语音产品」并在 2026-12-07 与 2026-12-25 间切换，立即看到 CA SB 1000 与 BIPA SB 2979 / C2PA 2.5 / SynthID.com 的精准判定。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+    <button type="button" id="ceWmBtn" class="ce-btn" aria-pressed="false" data-i18n="ceWmBtn">反例 A：未见 RVQ 洗白扩频水印 + 野外 AUC 跌 48%</button>
+    <button type="button" id="ceMcBtn" class="ce-btn" aria-pressed="false" data-i18n="ceMcBtn">反例 B：固定 α=0.80 遭知情攻击者击穿</button>
+    <button type="button" id="ceLawBtn" class="ce-btn" aria-pressed="false" data-i18n="ceLawBtn">反例 C：5 万 MAU 踩 CA SB 1000（无百万门槛）</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim13Tablist">
+    <button type="button" role="tab" id="tab-wm" class="tab-btn" data-tab="wm" aria-selected="true" aria-controls="panel-wm" tabindex="0">
+      <span class="t-k" data-i18n="t1k">TAB 1 · 水印与野外鉴伪</span>
+      <span class="t-name" data-i18n="t1n">三代水印 BER 与 Deepfake-Eval-2024 压测</span>
+    </button>
+    <button type="button" role="tab" id="tab-mc" class="tab-btn" data-tab="mc" aria-selected="false" aria-controls="panel-mc" tabindex="-1">
+      <span class="t-k" data-i18n="t2k">TAB 2 · 声纹匿名化</span>
+      <span class="t-name" data-i18n="t2n">McAdams 极角 φ^α 共振峰实时弯曲</span>
+    </button>
+    <button type="button" role="tab" id="tab-law" class="tab-btn" data-tab="law" aria-selected="false" aria-controls="panel-law" tabindex="-1">
+      <span class="t-k" data-i18n="t3k">TAB 3 · 2026-12-25 合规</span>
+      <span class="t-name" data-i18n="t3n">CA SB 1000 / BIPA / C2PA 2.5 / SynthID 检查台</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: 3-GEN WATERMARK BER & DEEPFAKE-EVAL-2024 WILD AUC STRESS        -->
+  <!-- ====================================================================== -->
+  <section id="panel-wm" class="tab-panel active" role="tabpanel" aria-labelledby="tab-wm">
+    <h2 data-i18n="m1Head">Tab 1 / 三代音频水印 BER 精确二项 p 值与 Deepfake-Eval-2024 野外压测</h2>
+    <div class="analogy" data-i18n="m1Note">波形级扩频水印藏在高频或弱幅相位中，一经神经编解码器（EnCodec/Mimi/DAC）重编码就会被声码器“洗白”；同时，纯被动深度伪造检测在 Deepfake-Eval-2024 野外音频上相对实验室基准 AUC 暴跌约 48%，因此高可靠溯源需要 C2PA + Codec-in-the-loop 潜水印双层协同。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="actions" role="group" aria-label="信道攻击场景选择" id="attackGroup">
+          <button type="button" class="chip" data-attack="clean" aria-pressed="false" data-i18n="atkClean">无攻击 (Clean)</button>
+          <button type="button" class="chip" data-attack="mp3_64k" aria-pressed="false" data-i18n="atkMp3">MP3 64 kbps</button>
+          <button type="button" class="chip" data-attack="opus_24k" aria-pressed="false" data-i18n="atkOpus">Opus 24 kbps</button>
+          <button type="button" class="chip" data-attack="rvq_reencode" aria-pressed="true" data-i18n="atkRvq">未见 RVQ 重编码</button>
+          <button type="button" class="chip" data-attack="wild_cascade" aria-pressed="false" data-i18n="atkWild">野外级联 (混响+RVQ)</button>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="bitsRange" data-i18n="lblBits">水印有效载荷位数 K（bits）</label>
+            <output id="bitsVal">32 bits</output>
+          </div>
+          <input id="bitsRange" type="range" min="16" max="128" step="8" value="32">
+          <p class="slider-hint" data-i18n="hintBits">精确二项单侧检验 p = 2^(-K) Σ C(K, k)，通常要求 p &lt; 10⁻³ 才算统计显著检出。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="wildRange" data-i18n="lblWild">Deepfake-Eval-2024 野外域偏移压测强度（0%=实验室，100%=全野外）</label>
+            <output id="wildVal">100%</output>
+          </div>
+          <input id="wildRange" type="range" min="0" max="100" step="5" value="100">
+          <p class="slider-hint" data-i18n="hintWild">100% 对应 Deepfake-Eval-2024 公开野外域偏移：被动检测 AUC 较实验室 0.960 暴跌 48% 至 ~0.499（近随机猜测）。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card danger" id="cardGen1">
+            <p class="kpi-label" data-i18n="kGen1">Gen-1 扩频水印 BER / p</p>
+            <p class="kpi-val" id="outGen1">—</p>
+            <p class="kpi-sub" id="subGen1">—</p>
+            <p class="kpi-gloss" data-i18n="gGen1">未见神经 RVQ 会抹除高频扩频载波，导致 p 失效。</p>
+          </div>
+          <div class="kpi-card good" id="cardGen3">
+            <p class="kpi-label" data-i18n="kGen3">Gen-3 潜水印 BER / p</p>
+            <p class="kpi-val" id="outGen3">—</p>
+            <p class="kpi-sub" id="subGen3">—</p>
+            <p class="kpi-gloss" data-i18n="gGen3">Codec-in-the-loop 在感知低频潜子空间脏纸嵌入，扛住 RVQ。</p>
+          </div>
+          <div class="kpi-card danger" id="cardWildAuc">
+            <p class="kpi-label" data-i18n="kWildAuc">被动鉴伪野外 AUC</p>
+            <p class="kpi-val" id="outWildAuc">—</p>
+            <p class="kpi-sub" id="subWildAuc">—</p>
+            <p class="kpi-gloss" data-i18n="gWildAuc">相对实验室 0.960 的跌幅；0.50 等价抛硬币盲猜。</p>
+          </div>
+        </div>
+        <div id="explainWm" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capWm">(1a) 三代水印 BER 与检出显著性对比 与 (1b) Deepfake-Eval-2024 野外域偏移下被动鉴伪 AUC 暴跌 48% 压测</p>
+        <span class="badge" id="badgeWm">K=32 · RVQ</span>
+      </div>
+      <canvas id="wmCanvas" width="680" height="290" role="img" aria-label="三代音频水印 BER 与野外 Deepfake AUC 压测对比"></canvas>
+    </div>
+
+    <div class="table-wrap">
+      <table class="lab-table" id="wmTable" aria-label="三代音频水印精确统计表">
+        <thead>
+          <tr>
+            <th data-i18n="thWmGen">水印代际</th>
+            <th data-i18n="thWmBer">误码率 BER</th>
+            <th data-i18n="thWmErr">错/总比特</th>
+            <th data-i18n="thWmPval">精确二项 p 值 / z</th>
+            <th data-i18n="thWmCap">信道香农容量 C</th>
+          </tr>
+        </thead>
+        <tbody id="wmTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: McADAMS POLE-ANGLE WARPING                                      -->
+  <!-- ====================================================================== -->
+  <section id="panel-mc" class="tab-panel" role="tabpanel" aria-labelledby="tab-mc" hidden style="display:none">
+    <h2 data-i18n="m2Head">Tab 2 / McAdams 系数 φ^α 共振峰极角实时弯曲与 z 平面可视化（对齐 E16-13）</h2>
+    <div class="analogy" data-i18n="m2Note">McAdams 匿名化保持 LPC 极点半径 r_k 不变，仅把复共轭极点角度按 φ'_k = clip(φ_k^α, 0.04, π-0.04) 幂次弯曲：α &lt; 1 将共振峰向高频拉升（声道变短/音色更亮），α &gt; 1 将共振峰向低频压低（声道变长/音色更浑厚），α = 1.00 严格退化为恒等算子。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="alphaRange" data-i18n="lblAlpha">McAdams 弯曲系数 α（α=0.80 对应 E16-13 手算例）</label>
+            <output id="alphaVal">0.80</output>
+          </div>
+          <input id="alphaRange" type="range" min="0.50" max="1.35" step="0.01" value="0.80">
+          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="McAdams α 预设" id="alphaPresets">
+            <button type="button" class="chip" data-alpha="0.65" aria-pressed="false">0.65</button>
+            <button type="button" class="chip" data-alpha="0.80" aria-pressed="true">0.80 (E16-13)</button>
+            <button type="button" class="chip" data-alpha="1.00" aria-pressed="false">1.00 (Id)</button>
+            <button type="button" class="chip" data-alpha="1.15" aria-pressed="false">1.15</button>
+          </div>
+          <p class="slider-hint" data-i18n="hintAlpha">安全实践建议按会话在 [0.76, 0.90] 随机抽样 α，避免固定 α 遭知情攻击者重训 ASV 逆向击穿。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="f1Range" data-i18n="lblF1">第一共振峰基准频率 f₁（Hz，f_s = 16,000 Hz）</label>
+            <output id="f1Val">800 Hz</output>
+          </div>
+          <input id="f1Range" type="range" min="300" max="1200" step="20" value="800">
+        </div>
+
+        <label class="toggle">
+          <input id="fixedAlphaToggle" type="checkbox">
+          <span data-i18n="lblFixedAlpha">模拟固定静态 α 暴露给“知情攻击者”（展示 EER 防护被重训 ASV 击穿风险）</span>
+        </label>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardF1Shift">
+            <p class="kpi-label" data-i18n="kF1Shift">f₁ 弯曲后频率</p>
+            <p class="kpi-val" id="outF1Shift">—</p>
+            <p class="kpi-sub" id="subF1Shift">—</p>
+            <p class="kpi-gloss" data-i18n="gF1Shift">f₁' = (f_s / 2π) · clip((2π f₁ / f_s)^α)。</p>
+          </div>
+          <div class="kpi-card" id="cardPhi1">
+            <p class="kpi-label" data-i18n="kPhi1">极角 φ₁ → φ₁' (rad)</p>
+            <p class="kpi-val" id="outPhi1">—</p>
+            <p class="kpi-sub" id="subPhi1">—</p>
+            <p class="kpi-gloss" data-i18n="gPhi1">仅改变极角，极点半径 r_k 保持不变以维持滤波器稳定。</p>
+          </div>
+          <div class="kpi-card" id="cardMcRisk">
+            <p class="kpi-label" data-i18n="kMcRisk">攻击者威胁模型评估</p>
+            <p class="kpi-val" id="outMcRisk">—</p>
+            <p class="kpi-sub" id="subMcRisk">—</p>
+            <p class="kpi-gloss" data-i18n="gMcRisk">无知攻击者难匹配声纹；知情攻击者可针对固定 α 重训。</p>
+          </div>
+        </div>
+        <div id="explainMc" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capMc">(2a) z 平面上半单位圆极点角度 φ → φ^α 移动轨迹 与 (2b) 0–8 kHz 全极点声道对数幅度谱对比</p>
+        <span class="badge" id="badgeMc">α=0.80 · f₁: 800→1008.0 Hz</span>
+      </div>
+      <canvas id="mcCanvas" width="680" height="290" role="img" aria-label="McAdams 极点弯曲 z 平面与声道共振峰包络图"></canvas>
+    </div>
+
+    <div class="table-wrap">
+      <table class="lab-table" id="mcTable" aria-label="四阶共振峰极角弯曲明细表">
+        <thead>
+          <tr>
+            <th data-i18n="thFormant">共振峰</th>
+            <th data-i18n="thFOrig">原频率 f_k (Hz)</th>
+            <th data-i18n="thPhiOrig">原极角 φ_k (rad)</th>
+            <th data-i18n="thPhiNew">弯曲极角 φ'_k (rad)</th>
+            <th data-i18n="thFNew">弯曲频率 f'_k (Hz) / 偏移</th>
+          </tr>
+        </thead>
+        <tbody id="mcTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: 2026-12-25 GLOBAL AUDIO AI COMPLIANCE AUDIT WORKBENCH           -->
+  <!-- ====================================================================== -->
+  <section id="panel-law" class="tab-panel" role="tabpanel" aria-labelledby="tab-law" hidden style="display:none">
+    <h2 data-i18n="m3Head">Tab 3 / 2026-12-25 全球音频 AI 合规决策检查台（精确移植 privacy_fingerprint.py）</h2>
+    <div class="analogy" data-i18n="m3Note">重点变化：加州 SB 1000（2026-09-30 签署）已废除 SB 942 / AB 853 的 100 万 MAU 豁免门槛，任意服务加州用户的生成式音频产品均须提供免费公开检测工具（如 SynthID.com）并嵌入隐式溯源标识；伊利诺伊 BIPA 经 SB 2979 修订为按受侵害人单次计赔；C2PA 2.5（2026-10）承接 2.2 软绑定与 2.3 原生 OGG 音频清单。</div>
+
+    <div class="preset-bar" role="group" aria-label="合规场景一键预设" id="lawPresetGroup">
+      <button type="button" class="preset-btn" data-law-preset="ca_startup" aria-pressed="true" data-i18n="lpCaStartup">预设 1：5 万 MAU 语音创业公司（踩 CA SB 1000）</button>
+      <button type="button" class="preset-btn" data-law-preset="eu_emotion" aria-pressed="false" data-i18n="lpEuEmo">预设 2：欧盟职场情感识别（Art. 5 禁用）</button>
+      <button type="button" class="preset-btn" data-law-preset="single_layer" aria-pressed="false" data-i18n="lpSingle">预设 3：单层 C2PA 2.1 无水印（高风险 + 升级建议）</button>
+      <button type="button" class="preset-btn" data-law-preset="compliant" aria-pressed="false" data-i18n="lpOk">预设 4：全球满配合规（C2PA 2.5 + 潜水印 + SynthID.com）</button>
+    </div>
+
+    <div class="grid-two">
+      <div>
+        <div class="select-row">
+          <label for="asOfSelect"><strong data-i18n="lblAsOf">规则基准日：</strong></label>
+          <select id="asOfSelect">
+            <option value="2026-12-25" selected>2026-12-25 (CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com)</option>
+            <option value="2026-12-07">2026-12-07 (Legacy SB 942 1M MAU threshold)</option>
+          </select>
+          <label for="c2paVerSelect"><strong data-i18n="lblC2paVer">C2PA 版本：</strong></label>
+          <select id="c2paVerSelect">
+            <option value="2.5">2.5</option>
+            <option value="2.3">2.3</option>
+            <option value="2.1">2.1</option>
+            <option value="">None</option>
+          </select>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="mauRange" data-i18n="lblMau">月活用户规模 MAU（验证 100 万门槛是否已废除）</label>
+            <output id="mauVal">50,000</output>
+          </div>
+          <input id="mauRange" type="range" min="10000" max="2000000" step="10000" value="50000">
+        </div>
+
+        <div class="check-grid">
+          <label class="toggle"><input id="chkEU" type="checkbox"><span data-i18n="cEU">服务欧盟 (EU)</span></label>
+          <label class="toggle"><input id="chkUS" type="checkbox" checked><span data-i18n="cUS">服务美国/加州 (US)</span></label>
+          <label class="toggle"><input id="chkCN" type="checkbox"><span data-i18n="cCN">服务中国大陆 (CN)</span></label>
+          <label class="toggle"><input id="chkGenAudio" type="checkbox" checked><span data-i18n="cGenAudio">生成合成音频</span></label>
+          <label class="toggle"><input id="chkC2pa" type="checkbox"><span data-i18n="cC2pa">嵌入 C2PA 凭证</span></label>
+          <label class="toggle"><input id="chkWm" type="checkbox"><span data-i18n="cWm">嵌入抗编码潜水印</span></label>
+          <label class="toggle"><input id="chkSynthid" type="checkbox"><span data-i18n="cSynthid">接入 SynthID.com 公开检测</span></label>
+          <label class="toggle"><input id="chkCnMark" type="checkbox"><span data-i18n="cCnMark">显式提示 + GB 45438-2025</span></label>
+          <label class="toggle"><input id="chkVoiceprint" type="checkbox"><span data-i18n="cVoiceprint">存储声纹（无 BIPA 书面授权）</span></label>
+          <label class="toggle"><input id="chkEmotion" type="checkbox"><span data-i18n="cEmotion">职场/教育场景情感识别</span></label>
+          <label class="toggle"><input id="chkClone" type="checkbox"><span data-i18n="cClone">无授权克隆第三方声音</span></label>
+          <label class="toggle"><input id="chkAgentNoDisclose" type="checkbox"><span data-i18n="cAgent">AI 语音代理未开场披露</span></label>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card" id="cardVerdict">
+            <p class="kpi-label" data-i18n="kVerdict">综合合规裁定</p>
+            <p class="kpi-val" id="outVerdict">—</p>
+            <p class="kpi-sub" id="subVerdict">—</p>
+          </div>
+          <div class="kpi-card" id="cardViol">
+            <p class="kpi-label" data-i18n="kViol">触发违规条数</p>
+            <p class="kpi-val" id="outViol">0</p>
+            <p class="kpi-sub" id="subViol">—</p>
+          </div>
+          <div class="kpi-card" id="cardAdv">
+            <p class="kpi-label" data-i18n="kAdvCount">标准/立法提示</p>
+            <p class="kpi-val" id="outAdvCount">0</p>
+            <p class="kpi-sub" id="subAdvCount">NO FAKES: PENDING</p>
+          </div>
+        </div>
+        <div id="explainLaw" class="note-box" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="lab-table" id="lawTable" aria-label="合规审计明细表">
+            <thead>
+              <tr>
+                <th data-i18n="thLawType">类型 / 级别</th>
+                <th data-i18n="thLawStat">法规或标准</th>
+                <th data-i18n="thLawDesc">审计结论与整改要点</th>
+              </tr>
+            </thead>
+            <tbody id="lawTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Sim-13 精确公式与 Python 代码核对拍契约</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim13 = (function () {
+  "use strict";
+
+  // High-precision Lanczos log-gamma for large-payload binomial tails
+  function lgamma(z) {
+    const g = 7;
+    const p = [
+      0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+      771.32342877765313, -176.61502916214059, 12.507343278686905,
+      -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+    const zm = z - 1;
+    let x = p[0];
+    for (let i = 1; i < g + 2; i++) x += p[i] / (zm + i);
+    const t = zm + g + 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (zm + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+
+  // 1. Exact binomial p-value & Shannon-Hartley capacity (matches ch17/core/latent_watermarks.py:watermark_capacity_and_pvalue)
+  function watermarkCapacityAndPvalue(nBits, nErrors, bandwidthHz, snrEffLinear) {
+    const K = Math.round(Number(nBits));
+    const E = Math.round(Number(nErrors));
+    if (K < 1 || E < 0 || E > K) throw new Error("require nBits >= 1 and 0 <= nErrors <= nBits");
+    const nCorrect = K - E;
+    const ber = E / K;
+    let pValue;
+    if (K <= 1000 && typeof BigInt === "function") {
+      // Exact integer combinatorics matching Python math.comb + math.ldexp
+      let comb = 1n;
+      let tail = 0n;
+      const nBig = BigInt(K);
+      for (let k = 0; k <= K; k++) {
+        if (k > 0) comb = (comb * (nBig - BigInt(k) + 1n)) / BigInt(k);
+        if (k >= nCorrect) tail += comb;
+      }
+      // Divide exact integer tail by 2^K safely in float64 via bit-length scaling
+      const tailStr = tail.toString(2);
+      const shift = Math.max(0, tailStr.length - 53);
+      const top = Number(tail >> BigInt(shift));
+      pValue = top * Math.pow(2.0, shift - K);
+    } else {
+      const logHalf = -Math.log(2.0);
+      const logNFact = lgamma(K + 1);
+      const terms = [];
+      let maxLt = -Infinity;
+      for (let k = nCorrect; k <= K; k++) {
+        const lt = logNFact - lgamma(k + 1) - lgamma(K - k + 1) + K * logHalf;
+        terms.push(lt);
+        if (lt > maxLt) maxLt = lt;
+      }
+      let sumExp = 0.0;
+      for (let i = 0; i < terms.length; i++) sumExp += Math.exp(terms[i] - maxLt);
+      pValue = Math.min(1.0, Math.max(0.0, Math.exp(maxLt) * sumExp));
+    }
+    const zScore = (nCorrect - 0.5 * K) / Math.sqrt(0.25 * K);
+    const out = {
+      nBits: K,
+      nCorrect,
+      nErrors: E,
+      ber,
+      pValue,
+      zScore
+    };
+    if (snrEffLinear !== undefined && snrEffLinear !== null) {
+      const bw = bandwidthHz !== undefined ? Number(bandwidthHz) : 2000.0;
+      const snr = Math.max(0.0, Number(snrEffLinear));
+      out.capacityBps = bw * Math.log2(1.0 + snr);
+    }
+    return out;
+  }
+
+  // Three-generation watermark channel profiles (aligned with Ch16 §16.3.1–16.3.3 & AudioMarkBench)
+  const ATTACK_PROFILES = {
+    clean: {
+      gen1: { berTarget: 0.00, snrLin: 1.20, bwHz: 3200 },
+      gen2: { berTarget: 0.00, snrLin: 1.40, bwHz: 2600 },
+      gen3: { berTarget: 0.00, snrLin: 1.80, bwHz: 2000 }
+    },
+    mp3_64k: {
+      gen1: { berTarget: 0.125, snrLin: 0.24, bwHz: 2600 },
+      gen2: { berTarget: 0.0625, snrLin: 0.52, bwHz: 2400 },
+      gen3: { berTarget: 0.03125, snrLin: 0.95, bwHz: 2000 }
+    },
+    opus_24k: {
+      gen1: { berTarget: 0.25, snrLin: 0.09, bwHz: 2200 },
+      gen2: { berTarget: 0.125, snrLin: 0.28, bwHz: 2100 },
+      gen3: { berTarget: 0.03125, snrLin: 0.85, bwHz: 2000 }
+    },
+    rvq_reencode: {
+      gen1: { berTarget: 0.375, snrLin: 0.025, bwHz: 1800 },
+      gen2: { berTarget: 0.28125, snrLin: 0.065, bwHz: 1800 },
+      gen3: { berTarget: 0.0625, snrLin: 0.62, bwHz: 2000 }
+    },
+    wild_cascade: {
+      gen1: { berTarget: 0.46875, snrLin: 0.008, bwHz: 1600 },
+      gen2: { berTarget: 0.375, snrLin: 0.028, bwHz: 1600 },
+      gen3: { berTarget: 0.09375, snrLin: 0.42, bwHz: 2000 }
+    }
+  };
+
+  function evaluateThreeGenWatermark(attackId, nBits) {
+    const prof = ATTACK_PROFILES[attackId] || ATTACK_PROFILES.rvq_reencode;
+    const K = Math.max(8, Math.min(256, Math.round(Number(nBits || 32))));
+    const calc = cfg => {
+      const nErr = Math.min(K, Math.max(0, Math.round(cfg.berTarget * K)));
+      return watermarkCapacityAndPvalue(K, nErr, cfg.bwHz, cfg.snrLin);
+    };
+    return {
+      attackId,
+      nBits: K,
+      gen1: calc(prof.gen1),
+      gen2: calc(prof.gen2),
+      gen3: calc(prof.gen3)
+    };
+  }
+
+  // Deepfake-Eval-2024 in-the-wild AUC drop stress model (48% relative collapse at full wild shift)
+  function evaluateDeepfakeWildStress(wildShiftPct) {
+    const s = Math.max(0.0, Math.min(1.0, Number(wildShiftPct) / 100.0));
+    const labAuc = 0.960;
+    const relDrop = 0.48 * s;
+    const passiveWildAuc = labAuc * (1.0 - relDrop);
+    // Active two-layer provenance (C2PA 2.5 + Codec-in-the-loop latent watermark) detection AUC proxy
+    const activeTwoLayerAuc = 0.995 - 0.045 * s * s;
+    return {
+      wildShift: s,
+      labAuc,
+      relDropPct: relDrop * 100.0,
+      passiveWildAuc,
+      activeTwoLayerAuc
+    };
+  }
+
+  // 2. Exact McAdams LPC pole-angle warping (matches ch17/core/privacy_fingerprint.py:mcadams_anonymize Eq. 16-26..28)
+  function mcadamsPoleWarp(formantsHz, alpha, sampleRate, radii) {
+    const fs = sampleRate !== undefined ? Number(sampleRate) : 16000.0;
+    const a = Number(alpha);
+    if (!Number.isFinite(a) || a <= 0.0) throw new Error("alpha must be finite and > 0");
+    const isIdentity = Math.abs(a - 1.0) < 1e-12;
+    const defaultRadii = [0.955, 0.935, 0.915, 0.890];
+    const poles = formantsHz.map((fHz, idx) => {
+      const f = Number(fHz);
+      const r = Math.min((radii && radii[idx] !== undefined) ? Number(radii[idx]) : defaultRadii[idx % defaultRadii.length], 0.975);
+      const phiOrig = (2.0 * Math.PI * f) / fs;
+      const phiWarped = isIdentity
+        ? phiOrig
+        : Math.max(0.04, Math.min(Math.PI - 0.04, Math.pow(Math.abs(phiOrig), a)));
+      const fWarped = (phiWarped * fs) / (2.0 * Math.PI);
+      return {
+        index: idx + 1,
+        radius: r,
+        freqOrigHz: f,
+        phiOrigRad: phiOrig,
+        phiWarpedRad: phiWarped,
+        freqWarpedHz: fWarped,
+        shiftHz: fWarped - f,
+        shiftRatio: fWarped / Math.max(1e-9, f)
+      };
+    });
+
+    // Compute exact all-pole vocal-tract magnitude response |H(e^jw)| in dB on [0, fs/2]
+    const nBins = 200;
+    const freqs = new Float64Array(nBins);
+    const dbOrig = new Float64Array(nBins);
+    const dbWarped = new Float64Array(nBins);
+    const evalAllPoleDb = (omega, useWarped) => {
+      let magSqInv = 1.0;
+      for (let k = 0; k < poles.length; k++) {
+        const r = poles[k].radius;
+        const ph = useWarped ? poles[k].phiWarpedRad : poles[k].phiOrigRad;
+        // Conjugate pair (1 - r e^{j(ph-w)})(1 - r e^{j(-ph-w)})
+        const c1 = 1.0 - r * Math.cos(ph - omega), s1 = -r * Math.sin(ph - omega);
+        const c2 = 1.0 - r * Math.cos(-ph - omega), s2 = -r * Math.sin(-ph - omega);
+        magSqInv *= (c1 * c1 + s1 * s1) * (c2 * c2 + s2 * s2);
+      }
+      return -10.0 * Math.log10(Math.max(1e-12, magSqInv));
+    };
+    for (let i = 0; i < nBins; i++) {
+      const f = (i / (nBins - 1)) * (fs * 0.5);
+      const w = (2.0 * Math.PI * f) / fs;
+      freqs[i] = f;
+      dbOrig[i] = evalAllPoleDb(w, false);
+      dbWarped[i] = evalAllPoleDb(w, true);
+    }
+    return {
+      alpha: a,
+      sampleRate: fs,
+      isIdentity,
+      poles,
+      freqs,
+      dbOrig,
+      dbWarped
+    };
+  }
+
+  // 3. Exact 2026-12-25 Global Audio AI Compliance Auditor (1:1 port of ch17/core/privacy_fingerprint.py:audit_global_audio_compliance)
+  function auditGlobalAudioCompliance(profile, asOfDate) {
+    const dateStr = String(asOfDate || "2026-12-25");
+    const regions = new Set((profile.regions || []).map(r => String(r).toUpperCase()));
+    const findings = [];
+    const advisories = [];
+
+    if (regions.has("EU")) {
+      if (profile.emotion_recognition && (profile.context === "workplace" || profile.context === "education")) {
+        findings.push({
+          statute: "EU AI Act Art. 5 (in force 2025-02-02)",
+          severity: "PROHIBITED",
+          issue: "Emotion recognition in workplace or educational settings is strictly banned."
+        });
+      }
+      if (profile.generates_synthetic_audio) {
+        const hasC2pa = Boolean(profile.has_c2pa_metadata);
+        const hasWm = Boolean(profile.has_robust_watermark);
+        if (!hasC2pa && !hasWm) {
+          findings.push({
+            statute: "EU AI Act Art. 50(2) (in force 2026-08-02; grace expired 2026-12-02)",
+            severity: "NON_COMPLIANT",
+            issue: "Missing any machine-readable provenance mark (neither C2PA metadata nor robust audio watermark)."
+          });
+        } else if (!(hasC2pa && hasWm)) {
+          findings.push({
+            statute: "EU AI Act Art. 50(2) & EU Code of Practice on AI Transparency (2026-08-02)",
+            severity: "HIGH_RISK_SINGLE_LAYER",
+            issue: "Single-layer marking only (e.g., C2PA without codec-resilient watermark); EU Code of Practice recommends multilayer C2PA + robust watermark because container metadata strips easily."
+          });
+        }
+      }
+      if (profile.is_conversational_agent && !profile.discloses_ai_at_onset) {
+        findings.push({
+          statute: "EU AI Act Art. 50(1) (in force 2026-08-02)",
+          severity: "NON_COMPLIANT",
+          issue: "Voice agent must disclose artificial nature at the point of interaction."
+        });
+      }
+    }
+
+    if (regions.has("CN")) {
+      if (profile.generates_synthetic_audio) {
+        if (!(profile.has_explicit_notice && profile.has_gb45438_implicit_metadata)) {
+          findings.push({
+            statute: "China CAC Labeling Measures & GB 45438-2025 (in force 2025-09-01)",
+            severity: "NON_COMPLIANT",
+            issue: "Requires both explicit user-facing notice and GB 45438-2025 implicit metadata."
+          });
+        }
+      }
+    }
+
+    if (regions.has("US")) {
+      const is20261225 = dateStr >= "2026-12-25";
+      if (profile.outbound_ai_calls && !profile.prior_express_consent) {
+        findings.push({
+          statute: "US FCC TCPA AI Voice Ruling ($500-$1,500/call)",
+          severity: "NON_COMPLIANT",
+          issue: "Outbound AI-synthesized voice calls require prior express consent."
+        });
+      }
+      if (profile.stores_voiceprint_biometrics && !profile.bipa_written_release) {
+        findings.push({
+          statute: is20261225
+            ? "Illinois BIPA Section 15 (as amended by SB 2979: per-person single recovery)"
+            : "Illinois BIPA Section 15",
+          severity: "NON_COMPLIANT",
+          issue: is20261225
+            ? "Collecting/storing voiceprint biometrics requires written release and retention policy (under SB 2979, statutory damages accrue once per aggrieved person rather than per scan)."
+            : "Collecting/storing voiceprint biometrics requires written release and retention policy."
+        });
+      }
+      if (profile.clones_third_party_voice && !profile.voice_rights_license) {
+        findings.push({
+          statute: "Tennessee ELVIS Act (in force 2024-07-01)",
+          severity: "NON_COMPLIANT",
+          issue: "Unauthorized commercial AI voice cloning violates state voice publicity rights."
+        });
+        advisories.push({
+          bill: "US Federal NO FAKES Act (S.4591 / H.R.8915)",
+          status: "PENDING_NOT_ENACTED",
+          note: `Unanimously passed Senate Judiciary on 2026-06-18; still pending full Congressional passage as of ${dateStr} (prepare DMCA-style takedown hooks).`
+        });
+      }
+
+      if (is20261225) {
+        const isCaCovered = profile.ca_sb942_covered_provider === undefined ? true : Boolean(profile.ca_sb942_covered_provider);
+        if (profile.generates_synthetic_audio && isCaCovered) {
+          const hasLatent = Boolean(profile.has_latent_disclosure) || (Boolean(profile.has_c2pa_metadata) && Boolean(profile.has_robust_watermark));
+          const hasDetector = Boolean(profile.has_free_detection_tool) || Boolean(profile.uses_synthid_public_portal);
+          if (!(hasDetector && hasLatent)) {
+            findings.push({
+              statute: "California SB 1000 (amending SB 942 / AB 853, signed 2026-09-30; 1M MAU threshold repealed)",
+              severity: "NON_COMPLIANT",
+              issue: "California SB 1000 repealed the 1M monthly-user exemption: any generative audio provider serving California must offer a free public detection tool (e.g. SynthID.com or equivalent) and embed latent provenance disclosures."
+            });
+          }
+        }
+      } else {
+        const isCaSb942Covered = Boolean(profile.ca_sb942_covered_provider) || (Number(profile.monthly_users || 0) >= 1000000);
+        if (profile.generates_synthetic_audio && isCaSb942Covered) {
+          const hasLatent = Boolean(profile.has_latent_disclosure) || (Boolean(profile.has_c2pa_metadata) && Boolean(profile.has_robust_watermark));
+          if (!(Boolean(profile.has_free_detection_tool) && hasLatent)) {
+            findings.push({
+              statute: "California SB 942 as amended by AB 853 (in force 2026-08-02)",
+              severity: "NON_COMPLIANT",
+              issue: "Covered large generative AI provider (>=1M monthly users) must offer a free public AI detection tool and embed latent provenance disclosures."
+            });
+          }
+        }
+      }
+    }
+
+    if (dateStr >= "2026-12-25") {
+      const c2paVer = String(profile.c2pa_version || "").trim();
+      if (profile.has_c2pa_metadata && c2paVer && c2paVer < "2.5") {
+        advisories.push({
+          standard: "C2PA 2.5 (released 2026-10)",
+          status: "UPGRADE_RECOMMENDED",
+          note: `Declared C2PA ${c2paVer} predates C2PA 2.5 (which builds on 2.2 soft-binding APIs and 2.3 native OGG Vorbis audio manifest embedding).`
+        });
+      }
+      if (profile.uses_synthid_public_portal) {
+        advisories.push({
+          portal: "SynthID.com (public verification portal)",
+          status: "PUBLICLY_AVAILABLE",
+          note: "Google SynthID.com is open to the public for watermark verification as of 2026-12-25."
+        });
+      }
+    }
+
+    let verdict = "COMPLIANT";
+    if (findings.some(f => f.severity === "PROHIBITED")) verdict = "PROHIBITED";
+    else if (findings.some(f => f.severity === "NON_COMPLIANT")) verdict = "NON_COMPLIANT";
+    else if (findings.some(f => f.severity === "HIGH_RISK_SINGLE_LAYER")) verdict = "HIGH_RISK_SINGLE_LAYER";
+
+    const res = {
+      as_of_date: dateStr,
+      verdict,
+      n_violations: findings.length,
+      violations: findings,
+      pending_legislation_advisories: advisories,
+      no_fakes_act_status: "PENDING_NOT_ENACTED"
+    };
+    if (dateStr >= "2026-12-25") {
+      res.framework_updates_2026_12_25 = {
+        ca_sb1000_mau_threshold_repealed: true,
+        bipa_sb2979_damages_basis: "per_person_single_recovery",
+        c2pa_latest_version: "2.5",
+        c2pa_supports_soft_binding_and_ogg: true,
+        synthid_public_portal: "https://synthid.com"
+      };
+    }
+    return res;
+  }
+
+  return {
+    ATTACK_PROFILES,
+    watermarkCapacityAndPvalue,
+    evaluateThreeGenWatermark,
+    evaluateDeepfakeWildStress,
+    mcadamsPoleWarp,
+    auditGlobalAudioCompliance
+  };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim13-watermark-privacy" });
+
+  const TAB_IDS = ["wm", "mc", "law"];
+
+  let state = {
+    activeTab: "wm",
+    attackId: "rvq_reencode",
+    nBits: 32,
+    wildShiftPct: 100,
+    alpha: 0.80,
+    f1Hz: 800,
+    fixedAlphaAttack: false,
+    lawPreset: "ca_startup",
+    asOfDate: "2026-12-25",
+    c2paVer: "2.5",
+    mau: 50000,
+    chkEU: false,
+    chkUS: true,
+    chkCN: false,
+    chkGenAudio: true,
+    chkC2pa: false,
+    chkWm: false,
+    chkSynthid: false,
+    chkCnMark: false,
+    chkVoiceprint: false,
+    chkEmotion: false,
+    chkClone: false,
+    chkAgentNoDisclose: false,
+    ceMode: "",
+    lang: Core.detectLang("zh")
+  };
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim-13 · 三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 合规检查台",
+      navLabel: "课程导航",
+      ceGroupLabel: "快捷反例触发器",
+      tablistLabel: "实验模块切换",
+      attackGroupLabel: "信道攻击场景选择",
+      alphaPresetsLabel: "McAdams α 预设",
+      lawPresetGroupLabel: "合规场景一键预设",
+      wmTableLabel: "三代音频水印精确统计表",
+      mcTableLabel: "四阶共振峰极角弯曲明细表",
+      lawTableLabel: "合规审计明细表",
+      wmAria: "三代音频水印 BER 与野外 Deepfake AUC 压测对比",
+      mcAria: "McAdams 极点弯曲 z 平面与声道共振峰包络图",
+      backHome: "← 中文课程站",
+      backCh16: "返回第 16 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
+      kicker: "全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-13",
+      title: "三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 全球合规检查台",
+      tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
+      tierMeta: "对齐 ch17/core/latent_watermarks.py & privacy_fingerprint.py · 含 CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com",
+      intro: "将第 16 章三大可验证安全与隐私核心放入同一实验台：扩频/心理声学/Codec-in-the-loop 三代水印的精确二项显著性 p 值、香农容量与 Deepfake-Eval-2024 野外 AUC 暴跌 48% 压测；McAdams 声道极角 φ^α 实时弯曲；以及 2026-12-25 全球音频 AI 法规合规审计器。",
+      guideTitle: "3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规闭环”）",
+      g1h: "对比三代水印抗 RVQ 洗白",
+      g1p: "在 Tab 1 选「未见神经 RVQ 重编码」：看扩频水印 BER 飙至 ~37.5%（p 失守），而 Codec-in-the-loop 潜水印仍守住 p < 10⁻⁵，同时查看 Deepfake-Eval-2024 野外 AUC 暴跌 48%。",
+      g2h: "拖动 McAdams α 看极点漂移",
+      g2p: "在 Tab 2 拖动 α=0.80（复现 E16-13 手算：f1=800 Hz → 1008.0 Hz）与 α=1.00（精确恒等），直观读懂声道共振峰弯曲。",
+      g3h: "亲测 CA SB 1000 废除 100 万门槛",
+      g3p: "在 Tab 3 点「5 万 MAU 中小语音产品」并在 2026-12-07 与 2026-12-25 间切换，立即看到 CA SB 1000 与 BIPA SB 2979 / C2PA 2.5 / SynthID.com 的精准判定。",
+      ceWmBtn: "反例 A：未见 RVQ 洗白扩频水印 + 野外 AUC 跌 48%",
+      ceMcBtn: "反例 B：固定 α=0.80 遭知情攻击者击穿",
+      ceLawBtn: "反例 C：5 万 MAU 踩 CA SB 1000（无百万门槛）",
+      btnReset: "恢复默认",
+      t1k: "TAB 1 · 水印与野外鉴伪",
+      t1n: "三代水印 BER 与 Deepfake-Eval-2024 压测",
+      t2k: "TAB 2 · 声纹匿名化",
+      t2n: "McAdams 极角 φ^α 共振峰实时弯曲",
+      t3k: "TAB 3 · 2026-12-25 合规",
+      t3n: "CA SB 1000 / BIPA / C2PA 2.5 / SynthID 检查台",
+      m1Head: "Tab 1 / 三代音频水印 BER 精确二项 p 值与 Deepfake-Eval-2024 野外压测",
+      m1Note: "波形级扩频水印藏在高频或弱幅相位中，一经神经编解码器（EnCodec/Mimi/DAC）重编码就会被声码器“洗白”；同时，纯被动深度伪造检测在 Deepfake-Eval-2024 野外音频上相对实验室基准 AUC 暴跌约 48%，因此高可靠溯源需要 C2PA + Codec-in-the-loop 潜水印双层协同。",
+      atkClean: "无攻击 (Clean)",
+      atkMp3: "MP3 64 kbps",
+      atkOpus: "Opus 24 kbps",
+      atkRvq: "未见 RVQ 重编码",
+      atkWild: "野外级联 (混响+RVQ)",
+      lblBits: "水印有效载荷位数 K（bits）",
+      hintBits: "精确二项单侧检验 p = 2^(-K) Σ C(K, k)，通常要求 p < 10⁻³ 才算统计显著检出。",
+      lblWild: "Deepfake-Eval-2024 野外域偏移压测强度（0%=实验室，100%=全野外）",
+      hintWild: "100% 对应 Deepfake-Eval-2024 公开野外域偏移：被动检测 AUC 较实验室 0.960 暴跌 48% 至 ~0.499（近随机猜测）。",
+      kGen1: "Gen-1 扩频水印 BER / p",
+      gGen1: "未见神经 RVQ 会抹除高频扩频载波，导致 p 失效。",
+      kGen3: "Gen-3 潜水印 BER / p",
+      gGen3: "Codec-in-the-loop 在感知低频潜子空间脏纸嵌入，扛住 RVQ。",
+      kWildAuc: "被动鉴伪野外 AUC",
+      gWildAuc: "相对实验室 0.960 的跌幅；0.50 等价抛硬币盲猜。",
+      capWm: "(1a) 三代水印 BER 与检出显著性对比 与 (1b) Deepfake-Eval-2024 野外域偏移下被动鉴伪 AUC 暴跌 48% 压测",
+      thWmGen: "水印代际",
+      thWmBer: "误码率 BER",
+      thWmErr: "错/总比特",
+      thWmPval: "精确二项 p 值 / z",
+      thWmCap: "信道香农容量 C",
+      m2Head: "Tab 2 / McAdams 系数 φ^α 共振峰极角实时弯曲与 z 平面可视化（对齐 E16-13）",
+      m2Note: "McAdams 匿名化保持 LPC 极点半径 r_k 不变，仅把复共轭极点角度按 φ'_k = clip(φ_k^α, 0.04, π-0.04) 幂次弯曲：α < 1 将共振峰向高频拉升（声道变短/音色更亮），α > 1 将共振峰向低频压低（声道变长/音色更浑厚），α = 1.00 严格退化为恒等算子。",
+      lblAlpha: "McAdams 弯曲系数 α（α=0.80 对应 E16-13 手算例）",
+      hintAlpha: "安全实践建议按会话在 [0.76, 0.90] 随机抽样 α，避免固定 α 遭知情攻击者重训 ASV 逆向击穿。",
+      lblF1: "第一共振峰基准频率 f₁（Hz，f_s = 16,000 Hz）",
+      lblFixedAlpha: "模拟固定静态 α 暴露给“知情攻击者”（展示 EER 防护被重训 ASV 击穿风险）",
+      kF1Shift: "f₁ 弯曲后频率",
+      gF1Shift: "f₁' = (f_s / 2π) · clip((2π f₁ / f_s)^α)。",
+      kPhi1: "极角 φ₁ → φ₁' (rad)",
+      gPhi1: "仅改变极角，极点半径 r_k 保持不变以维持滤波器稳定。",
+      kMcRisk: "攻击者威胁模型评估",
+      gMcRisk: "无知攻击者难匹配声纹；知情攻击者可针对固定 α 重训。",
+      capMc: "(2a) z 平面上半单位圆极点角度 φ → φ^α 移动轨迹 与 (2b) 0–8 kHz 全极点声道对数幅度谱对比",
+      thFormant: "共振峰",
+      thFOrig: "原频率 f_k (Hz)",
+      thPhiOrig: "原极角 φ_k (rad)",
+      thPhiNew: "弯曲极角 φ'_k (rad)",
+      thFNew: "弯曲频率 f'_k (Hz) / 偏移",
+      m3Head: "Tab 3 / 2026-12-25 全球音频 AI 合规决策检查台（精确移植 privacy_fingerprint.py）",
+      m3Note: "重点变化：加州 SB 1000（2026-09-30 签署）已废除 SB 942 / AB 853 的 100 万 MAU 豁免门槛，任意服务加州用户的生成式音频产品均须提供免费公开检测工具（如 SynthID.com）并嵌入隐式溯源标识；伊利诺伊 BIPA 经 SB 2979 修订为按受侵害人单次计赔；C2PA 2.5（2026-10）承接 2.2 软绑定与 2.3 原生 OGG 音频清单。",
+      lpCaStartup: "预设 1：5 万 MAU 语音创业公司（踩 CA SB 1000）",
+      lpEuEmo: "预设 2：欧盟职场情感识别（Art. 5 禁用）",
+      lpSingle: "预设 3：单层 C2PA 2.1 无水印（高风险 + 升级建议）",
+      lpOk: "预设 4：全球满配合规（C2PA 2.5 + 潜水印 + SynthID.com）",
+      lblAsOf: "规则基准日：",
+      lblC2paVer: "C2PA 版本：",
+      lblMau: "月活用户规模 MAU（验证 100 万门槛是否已废除）",
+      cEU: "服务欧盟 (EU)",
+      cUS: "服务美国/加州 (US)",
+      cCN: "服务中国大陆 (CN)",
+      cGenAudio: "生成合成音频",
+      cC2pa: "嵌入 C2PA 凭证",
+      cWm: "嵌入抗编码潜水印",
+      cSynthid: "接入 SynthID.com 公开检测",
+      cCnMark: "显式提示 + GB 45438-2025",
+      cVoiceprint: "存储声纹（无 BIPA 书面授权）",
+      cEmotion: "职场/教育场景情感识别",
+      cClone: "无授权克隆第三方声音",
+      cAgent: "AI 语音代理未开场披露",
+      kVerdict: "综合合规裁定",
+      kViol: "触发违规条数",
+      kAdvCount: "标准/立法提示",
+      thLawType: "类型 / 级别",
+      thLawStat: "法规或标准",
+      thLawDesc: "审计结论与整改要点",
+      mathSum: "展开查看 Sim-13 精确公式与 Python 代码核对拍契约"
+    },
+    en: {
+      pageTitle: "Sim-13 · 3-Gen Watermark BER, McAdams Pole Warping & 2026-12-25 Compliance Workbench",
+      navLabel: "Course navigation",
+      ceGroupLabel: "Quick counterexample triggers",
+      tablistLabel: "Simulator module tabs",
+      attackGroupLabel: "Channel attack scenario selector",
+      alphaPresetsLabel: "McAdams alpha presets",
+      lawPresetGroupLabel: "Compliance scenario presets",
+      wmTableLabel: "Three-generation audio watermark exact statistics table",
+      mcTableLabel: "Four-formant pole-angle warping table",
+      lawTableLabel: "Compliance audit findings table",
+      wmAria: "Three-generation audio watermark BER and in-the-wild Deepfake AUC stress comparison",
+      mcAria: "McAdams z-plane pole warping and vocal-tract spectral envelope comparison",
+      backHome: "← English Site",
+      backCh16: "Chapter 16 Text →",
+      themeDark: "Dark",
+      themeLight: "Light",
+      kicker: "OMNI & SPEECH LM · TIER A MATH KERNEL SIM-13",
+      title: "3-Gen Audio Watermark BER, McAdams Pole Warping & 2026-12-25 Compliance Workbench",
+      tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
+      tierMeta: "Matches ch17/core/latent_watermarks.py & privacy_fingerprint.py · CA SB 1000 / BIPA SB 2979 / C2PA 2.5 / SynthID.com",
+      intro: "Unifies three Chapter 16 verifiable security and privacy kernels: exact binomial p-values & Shannon capacity across 3 watermark generations plus Deepfake-Eval-2024 48% wild AUC collapse stress testing, real-time McAdams pole-angle phi^alpha warping, and the 2026-12-25 global audio AI compliance auditor.",
+      guideTitle: "3-Step Guided Discovery (From Watermark Washout to Voice Privacy & Statutory Compliance)",
+      g1h: "Test 3 Watermark Generations Under RVQ",
+      g1p: "In Tab 1 select Unseen RVQ Re-Encode: spread-spectrum BER spikes to ~37.5% (p fails) while Codec-in-the-loop stays p < 1e-5; inspect the 48% wild AUC drop.",
+      g2h: "Drag McAdams alpha on the z-Plane",
+      g2p: "In Tab 2 test alpha=0.80 (E16-13 hand calc: f1=800 Hz -> 1008.0 Hz) and alpha=1.00 (exact identity) to watch formant poles rotate.",
+      g3h: "Verify CA SB 1000 (No 1M MAU Threshold)",
+      g3p: "In Tab 3 click the 50k MAU startup preset and toggle between 2026-12-07 and 2026-12-25 to see CA SB 1000, BIPA SB 2979, C2PA 2.5 & SynthID.com rulings.",
+      ceWmBtn: "Counterexample A: Unseen RVQ Washout + 48% Wild AUC Collapse",
+      ceMcBtn: "Counterexample B: Static alpha=0.80 Broken by Informed Attacker",
+      ceLawBtn: "Counterexample C: 50k MAU Startup Hits CA SB 1000 (No 1M Cap)",
+      btnReset: "Reset",
+      t1k: "TAB 1 · WATERMARK & WILD AUC",
+      t1n: "3-Gen Watermark BER & Deepfake-Eval-2024 Stress",
+      t2k: "TAB 2 · VOICE PRIVACY",
+      t2n: "McAdams Pole-Angle phi^alpha Formant Warping",
+      t3k: "TAB 3 · 2026-12-25 COMPLIANCE",
+      t3n: "CA SB 1000 / BIPA / C2PA 2.5 / SynthID Workbench",
+      m1Head: "Tab 1 / 3-Gen Audio Watermark Exact Binomial p-Value & Deepfake-Eval-2024 Wild AUC Stress",
+      m1Note: "Waveform spread-spectrum watermarks hide in high bands or weak phases and are washed out by neural RVQ re-encoding (AudioMarkBench). Meanwhile, passive deepfake detectors lose ~48% relative AUC on Deepfake-Eval-2024 wild social audio—motivating multilayer C2PA + Codec-in-the-loop provenance.",
+      atkClean: "Clean (No Attack)",
+      atkMp3: "MP3 64 kbps",
+      atkOpus: "Opus 24 kbps",
+      atkRvq: "Unseen RVQ Re-Encode",
+      atkWild: "Wild Cascade (Reverb+RVQ)",
+      lblBits: "Watermark Payload Length K (bits)",
+      hintBits: "Exact one-sided binomial null p = 2^(-K) sum C(K,k); detection typically requires p < 1e-3.",
+      lblWild: "Deepfake-Eval-2024 In-the-Wild Domain Shift (0%=Lab, 100%=Full Wild)",
+      hintWild: "100% reflects Deepfake-Eval-2024 wild domain shift: passive AUC drops 48% from 0.960 lab baseline to ~0.499 (near chance).",
+      kGen1: "Gen-1 Spread-Spec BER / p",
+      gGen1: "Unseen neural RVQ erases high-band carriers, breaking p-value detection.",
+      kGen3: "Gen-3 Latent WM BER / p",
+      gGen3: "Codec-in-the-loop dirty-paper embedding survives unseen RVQ re-encoding.",
+      kWildAuc: "Passive Wild Detector AUC",
+      gWildAuc: "Relative drop vs 0.960 lab baseline; 0.50 equals random guessing.",
+      capWm: "(1a) 3-Gen Watermark BER & Significance vs. (1b) Deepfake-Eval-2024 48% Wild AUC Drop",
+      thWmGen: "Watermark Generation",
+      thWmBer: "Bit Error Rate",
+      thWmErr: "Err / Total Bits",
+      thWmPval: "Exact Binomial p / z",
+      thWmCap: "Shannon Capacity C",
+      m2Head: "Tab 2 / McAdams Coefficient phi^alpha Formant Pole Warping & z-Plane (E16-13)",
+      m2Note: "McAdams anonymization preserves LPC pole radii r_k and warps complex pole angles via phi'_k = clip(phi_k^alpha, 0.04, pi-0.04): alpha < 1 shifts formants upward (shorter tract), alpha > 1 shifts downward, and alpha = 1.00 is an exact identity.",
+      lblAlpha: "McAdams Warping Coefficient alpha (alpha=0.80 matches E16-13 hand calc)",
+      hintAlpha: "Sample alpha randomly per session in [0.76, 0.90] so an informed attacker cannot retrain ASV on a static alpha.",
+      lblF1: "First Formant Base Frequency f1 (Hz, f_s = 16,000 Hz)",
+      lblFixedAlpha: "Simulate static fixed alpha exposed to an informed attacker (ASV retrain bypass risk)",
+      kF1Shift: "Warped f1 Frequency",
+      gF1Shift: "f1' = (f_s / 2pi) * clip((2pi f1 / f_s)^alpha).",
+      kPhi1: "Pole Angle phi1 -> phi1' (rad)",
+      gPhi1: "Only pole angles warp; radii r_k stay fixed for filter stability.",
+      kMcRisk: "Threat Model Assessment",
+      gMcRisk: "Ignorant ASV fails to match; informed ASV retrains against static alpha.",
+      capMc: "(2a) Upper Unit-Circle z-Plane Pole Shift phi -> phi^alpha & (2b) 0-8 kHz All-Pole Spectral Envelope",
+      thFormant: "Formant",
+      thFOrig: "Original f_k (Hz)",
+      thPhiOrig: "Orig Angle phi_k (rad)",
+      thPhiNew: "Warped phi'_k (rad)",
+      thFNew: "Warped f'_k (Hz) / Shift",
+      m3Head: "Tab 3 / 2026-12-25 Global Audio AI Compliance Audit Workbench (Exact privacy_fingerprint.py Port)",
+      m3Note: "Key updates: California SB 1000 (signed 2026-09-30) repealed SB 942/AB 853's 1M MAU exemption—any provider serving California needs a free public detector (e.g. SynthID.com) + latent disclosure; Illinois BIPA SB 2979 sets per-person single recovery; C2PA 2.5 (2026-10) builds on 2.2 soft-binding & 2.3 native OGG manifests.",
+      lpCaStartup: "Preset 1: 50k MAU Voice Startup (Triggers CA SB 1000)",
+      lpEuEmo: "Preset 2: EU Workplace Emotion AI (Art. 5 PROHIBITED)",
+      lpSingle: "Preset 3: Single-Layer C2PA 2.1 Only (High Risk + Upgrade)",
+      lpOk: "Preset 4: Global Full Compliance (C2PA 2.5 + Latent WM + SynthID.com)",
+      lblAsOf: "Rule Date:",
+      lblC2paVer: "C2PA Ver:",
+      lblMau: "Monthly Active Users MAU (tests repeal of 1M MAU exemption)",
+      cEU: "Serves EU",
+      cUS: "Serves US / California",
+      cCN: "Serves Mainland China (CN)",
+      cGenAudio: "Generates synthetic audio",
+      cC2pa: "Embeds C2PA manifest",
+      cWm: "Embeds codec-resilient watermark",
+      cSynthid: "Uses SynthID.com public portal",
+      cCnMark: "Explicit notice + GB 45438-2025",
+      cVoiceprint: "Stores voiceprints (no BIPA release)",
+      cEmotion: "Workplace/education emotion AI",
+      cClone: "Clones 3rd-party voice unlicensed",
+      cAgent: "AI voice agent omits onset notice",
+      kVerdict: "Compliance Verdict",
+      kViol: "Violations Count",
+      kAdvCount: "Standard / Bill Advisories",
+      thLawType: "Type / Severity",
+      thLawStat: "Statute or Standard",
+      thLawDesc: "Audit Finding & Actionable Note",
+      mathSum: "Expand Sim-13 Exact Equations & Python Verification Contract"
+    }
+  };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function setRichParagraphs(parent, paraList) {
+    if (!parent) return;
+    if (typeof document.createElement !== "function") {
+      parent.innerHTML = paraList.map(parts => "<p>" + parts.map(part => {
+        if (typeof part === "string") return Core.escHtml(part);
+        if (part.b) return `<strong>${Core.escHtml(part.b)}</strong>`;
+        if (part.code) return `<code>${Core.escHtml(part.code)}</code>`;
+        return "";
+      }).join("") + "</p>").join("");
+      return;
+    }
+    clearEl(parent);
+    paraList.forEach(parts => {
+      const p = document.createElement("p");
+      for (const part of parts) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+        else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+      }
+      parent.appendChild(p);
+    });
+  }
+
+  function fmtPval(p) {
+    if (p < 1e-4) return p.toExponential(2);
+    return p.toFixed(4);
+  }
+
+  function setActiveTab(tabId, focusTab) {
+    if (!TAB_IDS.includes(tabId)) return;
+    state.activeTab = tabId;
+    TAB_IDS.forEach(id => {
+      const active = id === tabId;
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      if (btn) {
+        btn.setAttribute("aria-selected", String(active));
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+        if (active && focusTab && typeof btn.focus === "function") btn.focus();
+      }
+      if (panel) {
+        panel.className = active ? "tab-panel active" : "tab-panel";
+        panel.style.display = active ? "block" : "none";
+        if (active) {
+          if (typeof panel.removeAttribute === "function") panel.removeAttribute("hidden");
+          panel.hidden = false;
+        } else {
+          panel.setAttribute("hidden", "");
+          panel.hidden = true;
+        }
+      }
+    });
+  }
+
+  function drawWmCanvas(wm, wild) {
+    const canvas = document.getElementById("wmCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.48);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // Left (1a): Three generations BER bars
+    const pL = 40, pR = 14, pT = 32, pB = 42;
+    const lw = midX - pL - pR, lh = H - pT - pB;
+    const toBY = ber => H - pB - (Math.min(0.55, ber) / 0.55) * lh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? `(1a) 三代水印误码率 BER (K=${wm.nBits})` : `(1a) 3-Gen Watermark BER (K=${wm.nBits})`, 10, 18);
+
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(v => {
+      const y = toBY(v);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(midX - pR, y); ctx.stroke();
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(`${Math.round(v * 100)}%`, 4, y + 3);
+    });
+
+    // Random coin-flip 50% line
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pL, toBY(0.5)); ctx.lineTo(midX - pR, toBY(0.5)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const gens = [
+      { lbl: zh ? "Gen1 扩频" : "Gen1 Spread", stat: wm.gen1, col: pal.red },
+      { lbl: zh ? "Gen2 心理" : "Gen2 Psycho", stat: wm.gen2, col: pal.amber },
+      { lbl: zh ? "Gen3 潜空间" : "Gen3 Latent", stat: wm.gen3, col: pal.green }
+    ];
+    const step = lw / 3;
+    ctx.textAlign = "center";
+    gens.forEach((g, idx) => {
+      const cx = pL + idx * step + step * 0.5;
+      const bw = 42;
+      const y = toBY(g.stat.ber);
+      ctx.fillStyle = g.col;
+      ctx.fillRect(cx - bw / 2, y, bw, Math.max(3, H - pB - y));
+      ctx.fillStyle = pal.ink; ctx.font = "bold 9.5px monospace";
+      ctx.fillText(`${(g.stat.ber * 100).toFixed(1)}%`, cx, Math.max(pT + 9, y - 5));
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
+      ctx.fillText(g.lbl, cx, H - 22);
+      ctx.fillStyle = g.stat.pValue < 1e-3 ? pal.green : pal.red;
+      ctx.font = "bold 8.5px monospace";
+      ctx.fillText(`p=${fmtPval(g.stat.pValue)}`, cx, H - 8);
+    });
+    ctx.textAlign = "left";
+
+    // Right (1b): Deepfake-Eval-2024 Wild Domain Shift AUC Stress
+    const rL = midX + 42, rR = 16, rT = 32, rB = H - 38;
+    const rw = W - rL - rR, rh = rB - rT;
+    const toWX = pct => rL + (pct / 100.0) * rw;
+    const toAY = auc => rB - ((Math.max(0.40, Math.min(1.02, auc)) - 0.40) / 0.62) * rh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(1b) Deepfake-Eval-2024 野外 AUC 暴跌 48%" : "(1b) Deepfake-Eval-2024 48% Wild AUC Drop", midX + 10, 18);
+
+    // Random guess 0.50 floor
+    const yChance = toAY(0.50);
+    ctx.fillStyle = "rgba(180, 35, 24, 0.10)";
+    ctx.fillRect(rL, yChance, rw, rB - yChance);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(rL, yChance); ctx.lineTo(W - rR, yChance); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [0.5, 0.65, 0.80, 0.95].forEach(a => {
+      const y = toAY(a);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      if (Math.abs(a - 0.5) > 0.01) { ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke(); }
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(a.toFixed(2), midX + 6, y + 3);
+    });
+
+    // Active 2-layer provenance curve (green)
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let p = 0; p <= 100; p += 5) {
+      const st = Sim13.evaluateDeepfakeWildStress(p);
+      const x = toWX(p), y = toAY(st.activeTwoLayerAuc);
+      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Passive deepfake detector curve (red)
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let p = 0; p <= 100; p += 5) {
+      const st = Sim13.evaluateDeepfakeWildStress(p);
+      const x = toWX(p), y = toAY(st.passiveWildAuc);
+      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const cx = toWX(state.wildShiftPct);
+    ctx.strokeStyle = pal.indigo; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, rT); ctx.lineTo(cx, rB); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [[toAY(wild.passiveWildAuc), pal.red], [toAY(wild.activeTwoLayerAuc), pal.green]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, yy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    ctx.fillStyle = pal.green; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(zh ? "— 双层溯源 (C2PA+潜水印)" : "— 2-Layer (C2PA+Latent)", rL + 6, rT + 14);
+    ctx.fillStyle = pal.red;
+    ctx.fillText(zh ? `— 被动鉴伪 (-${wild.relDropPct.toFixed(0)}%)` : `— Passive (-${wild.relDropPct.toFixed(0)}%)`, rL + 6, rB - 24);
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    [0, 50, 100].forEach(p => ctx.fillText(`${p}%`, toWX(p) - 10, H - 19));
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "野外域偏移强度（100% = Deepfake-Eval-2024）" : "Wild Domain Shift (100% = Deepfake-Eval-2024)", rL + 22, H - 5);
+  }
+
+  function drawMcCanvas(mc) {
+    const canvas = document.getElementById("mcCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.44);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // Left (2a): Upper half unit circle z-plane
+    const cx = midX * 0.50, cy = H - 54;
+    const R = Math.min(midX * 0.40, H - 96);
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? `(2a) z 平面极角弯曲 φ → φ^${mc.alpha.toFixed(2)}` : `(2a) z-Plane Pole Warp phi -> phi^${mc.alpha.toFixed(2)}`, 10, 18);
+
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, 0, false); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - R - 10); ctx.stroke();
+
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    ctx.fillText("0 Hz", cx + R + 4, cy + 12);
+    ctx.fillText("4 kHz", cx - 14, cy - R - 14);
+    ctx.fillText("8 kHz", cx - R - 26, cy + 12);
+
+    mc.poles.forEach(p => {
+      const ox = cx + p.radius * R * Math.cos(p.phiOrigRad);
+      const oy = cy - p.radius * R * Math.sin(p.phiOrigRad);
+      const wx = cx + p.radius * R * Math.cos(p.phiWarpedRad);
+      const wy = cy - p.radius * R * Math.sin(p.phiWarpedRad);
+
+      // Arc showing angular warp
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const anticlockwise = p.phiWarpedRad > p.phiOrigRad;
+      ctx.arc(cx, cy, p.radius * R, -p.phiOrigRad, -p.phiWarpedRad, anticlockwise);
+      ctx.stroke();
+
+      // Original pole (teal open circle)
+      ctx.fillStyle = pal.plotBg; ctx.strokeStyle = pal.teal; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ox, oy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Warped pole (red solid dot)
+      ctx.fillStyle = pal.red; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(wx, wy, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = pal.ink; ctx.font = "bold 9px monospace";
+      ctx.fillText(`F${p.index}`, wx + (wx >= cx ? 6 : -18), wy - 4);
+    });
+
+    ctx.fillStyle = pal.teal; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "○ 原始极点  ● 弯曲后极点 (r_k 不变)" : "o Orig Pole  * Warped Pole (fixed r_k)", 12, H - 10);
+
+    // Right (2b): 0-8 kHz All-Pole Log Magnitude Spectrum
+    const rL = midX + 42, rR = 16, rT = 32, rB = H - 36;
+    const rw = W - rL - rR, rh = rB - rT;
+    const toFX = f => rL + (f / (mc.sampleRate * 0.5)) * rw;
+    const dbMin = -25, dbMax = 55;
+    const toDY = db => rB - ((Math.max(dbMin, Math.min(dbMax, db)) - dbMin) / (dbMax - dbMin)) * rh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(2b) 声道全极点频率响应 |H(e^jω)| (dB)" : "(2b) Vocal-Tract All-Pole Envelope |H(e^jw)| (dB)", midX + 12, 18);
+
+    [-20, 0, 20, 40].forEach(db => {
+      const y = toDY(db);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(`${db}`, midX + 12, y + 3);
+    });
+
+    // Original envelope (teal dashed)
+    ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.0; ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    for (let i = 0; i < mc.freqs.length; i++) {
+      const x = toFX(mc.freqs[i]), y = toDY(mc.dbOrig[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Warped envelope (red solid)
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i < mc.freqs.length; i++) {
+      const x = toFX(mc.freqs[i]), y = toDY(mc.dbWarped[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    [0, 2, 4, 6, 8].forEach(khz => ctx.fillText(`${khz}k`, toFX(khz * 1000) - 8, H - 19));
+    ctx.fillStyle = pal.teal; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "-- 原始包络  — McAdams 弯曲包络" : "-- Original Envelope  — Warped Envelope", rL + 6, H - 5);
+  }
+
+  function renderWmTable(wm) {
+    const tbody = document.getElementById("wmTbody");
+    if (!tbody) return;
+    const zh = state.lang === "zh";
+    const rows = [
+      { name: zh ? "Gen-1 波形扩频 (Spread-Spectrum)" : "Gen-1 Waveform Spread-Spectrum", s: wm.gen1, hi: false },
+      { name: zh ? "Gen-2 心理声学掩蔽 (Psychoacoustic)" : "Gen-2 Psychoacoustic Masked", s: wm.gen2, hi: false },
+      { name: zh ? "Gen-3 编解码潜空间 (Codec-in-the-loop)" : "Gen-3 Codec-in-the-Loop Latent", s: wm.gen3, hi: true }
+    ];
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = rows.map(r =>
+        `<tr${r.hi ? ' class="is-selected"' : ""}><td><strong>${Core.escHtml(r.name)}</strong></td><td>${(r.s.ber * 100).toFixed(2)}%</td><td>${r.s.nErrors} / ${r.s.nBits}</td><td>p=${fmtPval(r.s.pValue)} (z=${r.s.zScore.toFixed(2)})</td><td>${r.s.capacityBps.toFixed(1)} bps</td></tr>`
+      ).join("");
+      return;
+    }
+    clearEl(tbody);
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      if (r.hi) tr.className = "is-selected";
+      [
+        r.name,
+        `${(r.s.ber * 100).toFixed(2)}%`,
+        `${r.s.nErrors} / ${r.s.nBits}`,
+        `p=${fmtPval(r.s.pValue)} (z=${r.s.zScore.toFixed(2)})`,
+        `${r.s.capacityBps.toFixed(1)} bps`
+      ].forEach((txt, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) { const st = document.createElement("strong"); st.textContent = txt; td.appendChild(st); }
+        else td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderMcTable(mc) {
+    const tbody = document.getElementById("mcTbody");
+    if (!tbody) return;
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = mc.poles.map(p =>
+        `<tr><td><strong>F${p.index}</strong></td><td>${p.freqOrigHz.toFixed(1)}</td><td>${p.phiOrigRad.toFixed(6)}</td><td>${p.phiWarpedRad.toFixed(6)}</td><td>${p.freqWarpedHz.toFixed(2)} (${p.shiftHz >= 0 ? "+" : ""}${p.shiftHz.toFixed(1)} Hz)</td></tr>`
+      ).join("");
+      return;
+    }
+    clearEl(tbody);
+    mc.poles.forEach(p => {
+      const tr = document.createElement("tr");
+      if (p.index === 1) tr.className = "is-selected";
+      [
+        `F${p.index} (r=${p.radius.toFixed(3)})`,
+        p.freqOrigHz.toFixed(1),
+        p.phiOrigRad.toFixed(6),
+        p.phiWarpedRad.toFixed(6),
+        `${p.freqWarpedHz.toFixed(2)} (${p.shiftHz >= 0 ? "+" : ""}${p.shiftHz.toFixed(1)} Hz)`
+      ].forEach((txt, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) { const st = document.createElement("strong"); st.textContent = txt; td.appendChild(st); }
+        else td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderLawTable(audit) {
+    const tbody = document.getElementById("lawTbody");
+    if (!tbody) return;
+    const zh = state.lang === "zh";
+    const rows = [];
+    audit.violations.forEach(v => rows.push({ kind: v.severity, stat: v.statute, desc: v.issue, isViol: true }));
+    audit.pending_legislation_advisories.forEach(a => rows.push({
+      kind: a.status,
+      stat: a.standard || a.portal || a.bill || "Advisory",
+      desc: a.note,
+      isViol: false
+    }));
+    if (rows.length === 0) {
+      rows.push({
+        kind: "COMPLIANT",
+        stat: `As of ${audit.as_of_date}`,
+        desc: zh ? "当前所选区域与业务配置未检出违规项，请继续保留 C2PA 2.5 与潜水印双层溯源及周期复核。" : "No statutory violations detected for the selected regions and flags; retain C2PA 2.5 + latent watermark provenance.",
+        isViol: false
+      });
+    }
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = rows.map(r =>
+        `<tr><td><strong>${Core.escHtml(r.kind)}</strong></td><td>${Core.escHtml(r.stat)}</td><td>${Core.escHtml(r.desc)}</td></tr>`
+      ).join("");
+      return;
+    }
+    clearEl(tbody);
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      if (r.isViol) tr.className = "is-selected";
+      [r.kind, r.stat, r.desc].forEach((txt, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) { const st = document.createElement("strong"); st.textContent = txt; td.appendChild(st); }
+        else td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyLawPreset(presetKey) {
+    state.lawPreset = presetKey;
+    state.asOfDate = "2026-12-25";
+    if (presetKey === "ca_startup") {
+      Object.assign(state, {
+        mau: 50000, c2paVer: "2.5",
+        chkEU: false, chkUS: true, chkCN: false, chkGenAudio: true,
+        chkC2pa: false, chkWm: false, chkSynthid: false, chkCnMark: false,
+        chkVoiceprint: true, chkEmotion: false, chkClone: false, chkAgentNoDisclose: false
+      });
+    } else if (presetKey === "eu_emotion") {
+      Object.assign(state, {
+        mau: 200000, c2paVer: "2.5",
+        chkEU: true, chkUS: false, chkCN: false, chkGenAudio: false,
+        chkC2pa: false, chkWm: false, chkSynthid: false, chkCnMark: false,
+        chkVoiceprint: false, chkEmotion: true, chkClone: false, chkAgentNoDisclose: true
+      });
+    } else if (presetKey === "single_layer") {
+      Object.assign(state, {
+        mau: 150000, c2paVer: "2.1",
+        chkEU: true, chkUS: false, chkCN: false, chkGenAudio: true,
+        chkC2pa: true, chkWm: false, chkSynthid: false, chkCnMark: false,
+        chkVoiceprint: false, chkEmotion: false, chkClone: false, chkAgentNoDisclose: false
+      });
+    } else if (presetKey === "compliant") {
+      Object.assign(state, {
+        mau: 50000, c2paVer: "2.5",
+        chkEU: true, chkUS: true, chkCN: true, chkGenAudio: true,
+        chkC2pa: true, chkWm: true, chkSynthid: true, chkCnMark: true,
+        chkVoiceprint: false, chkEmotion: false, chkClone: false, chkAgentNoDisclose: false
+      });
+    }
+  }
+
+  function buildComplianceProfile() {
+    const regions = [];
+    if (state.chkEU) regions.push("EU");
+    if (state.chkUS) regions.push("US");
+    if (state.chkCN) regions.push("CN");
+    return {
+      regions,
+      generates_synthetic_audio: state.chkGenAudio,
+      has_c2pa_metadata: state.chkC2pa,
+      c2pa_version: state.c2paVer,
+      has_robust_watermark: state.chkWm,
+      uses_synthid_public_portal: state.chkSynthid,
+      has_free_detection_tool: state.chkSynthid,
+      has_latent_disclosure: state.chkC2pa && state.chkWm,
+      has_explicit_notice: state.chkCnMark,
+      has_gb45438_implicit_metadata: state.chkCnMark,
+      stores_voiceprint_biometrics: state.chkVoiceprint,
+      bipa_written_release: false,
+      emotion_recognition: state.chkEmotion,
+      context: state.chkEmotion ? "workplace" : "consumer",
+      clones_third_party_voice: state.chkClone,
+      voice_rights_license: false,
+      is_conversational_agent: state.chkAgentNoDisclose,
+      discloses_ai_at_onset: !state.chkAgentNoDisclose,
+      monthly_users: state.mau,
+      ca_sb942_covered_provider: state.asOfDate >= "2026-12-25" ? true : (state.mau >= 1000000)
+    };
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const wm = Sim13.evaluateThreeGenWatermark(state.attackId, state.nBits);
+    const wild = Sim13.evaluateDeepfakeWildStress(state.wildShiftPct);
+    const mc = Sim13.mcadamsPoleWarp([state.f1Hz, 1650, 2650, 3600], state.alpha, 16000);
+    const audit = Sim13.auditGlobalAudioCompliance(buildComplianceProfile(), state.asOfDate);
+
+    // Sync controls
+    document.querySelectorAll("button[data-attack]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.attack === state.attackId)));
+    document.getElementById("bitsRange").value = String(state.nBits);
+    document.getElementById("bitsVal").textContent = `${state.nBits} bits`;
+    document.getElementById("wildRange").value = String(state.wildShiftPct);
+    document.getElementById("wildVal").textContent = `${state.wildShiftPct}%`;
+
+    document.getElementById("alphaRange").value = state.alpha.toFixed(2);
+    document.getElementById("alphaVal").textContent = state.alpha.toFixed(2);
+    document.querySelectorAll("button[data-alpha]").forEach(b => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.alpha) - state.alpha) < 0.015)));
+    document.getElementById("f1Range").value = String(state.f1Hz);
+    document.getElementById("f1Val").textContent = `${state.f1Hz} Hz`;
+    document.getElementById("fixedAlphaToggle").checked = state.fixedAlphaAttack;
+
+    document.querySelectorAll("button[data-law-preset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lawPreset === state.lawPreset)));
+    document.getElementById("asOfSelect").value = state.asOfDate;
+    document.getElementById("c2paVerSelect").value = state.c2paVer;
+    document.getElementById("mauRange").value = String(state.mau);
+    document.getElementById("mauVal").textContent = state.mau.toLocaleString("en-US");
+    [
+      "chkEU", "chkUS", "chkCN", "chkGenAudio", "chkC2pa", "chkWm",
+      "chkSynthid", "chkCnMark", "chkVoiceprint", "chkEmotion", "chkClone", "chkAgentNoDisclose"
+    ].forEach(id => { document.getElementById(id).checked = Boolean(state[id]); });
+
+    document.getElementById("ceWmBtn").setAttribute("aria-pressed", String(state.ceMode === "wm"));
+    document.getElementById("ceMcBtn").setAttribute("aria-pressed", String(state.ceMode === "mc"));
+    document.getElementById("ceLawBtn").setAttribute("aria-pressed", String(state.ceMode === "law"));
+
+    const statusBadge = document.getElementById("statusBadge");
+    if (statusBadge) statusBadge.textContent = `Gen3 BER ${(wm.gen3.ber * 100).toFixed(1)}% · α=${mc.alpha.toFixed(2)} · ${audit.verdict}`;
+
+    // Tab 1 KPIs
+    const g1Pass = wm.gen1.pValue < 1e-3;
+    document.getElementById("outGen1").textContent = `${(wm.gen1.ber * 100).toFixed(1)}%`;
+    document.getElementById("subGen1").textContent = `p=${fmtPval(wm.gen1.pValue)} (${g1Pass ? "PASS" : "WASHED"})`;
+    document.getElementById("cardGen1").className = g1Pass ? "kpi-card good" : "kpi-card danger";
+
+    const g3Pass = wm.gen3.pValue < 1e-3;
+    document.getElementById("outGen3").textContent = `${(wm.gen3.ber * 100).toFixed(1)}%`;
+    document.getElementById("subGen3").textContent = `p=${fmtPval(wm.gen3.pValue)} (z=${wm.gen3.zScore.toFixed(2)})`;
+    document.getElementById("cardGen3").className = g3Pass ? "kpi-card good" : "kpi-card warn";
+
+    document.getElementById("outWildAuc").textContent = wild.passiveWildAuc.toFixed(3);
+    document.getElementById("subWildAuc").textContent = `-${wild.relDropPct.toFixed(1)}% vs lab 0.960`;
+    document.getElementById("cardWildAuc").className = wild.relDropPct >= 25 ? "kpi-card danger" : "kpi-card good";
+    document.getElementById("badgeWm").textContent = `K=${wm.nBits} · ${state.attackId} · Wild -${wild.relDropPct.toFixed(0)}%`;
+
+    const exWm = document.getElementById("explainWm");
+    exWm.className = (!g1Pass || wild.relDropPct >= 25) ? "note-box alert" : "note-box";
+    exWm.textContent = zh
+      ? `当前信道（${state.attackId}，K=${wm.nBits} bits）：Gen-1 扩频水印错 ${wm.gen1.nErrors} 位（BER ${(wm.gen1.ber * 100).toFixed(1)}%，p=${fmtPval(wm.gen1.pValue)}），Gen-3 编解码潜水印仅错 ${wm.gen3.nErrors} 位（BER ${(wm.gen3.ber * 100).toFixed(1)}%，p=${fmtPval(wm.gen3.pValue)}，容量 ${wm.gen3.capacityBps.toFixed(0)} bps）。同时在 ${state.wildShiftPct}% 野外域偏移下，被动鉴伪 AUC 从 0.960 跌至 ${wild.passiveWildAuc.toFixed(3)}（相对暴跌 ${wild.relDropPct.toFixed(1)}%）。`
+      : `Channel (${state.attackId}, K=${wm.nBits} bits): Gen-1 spread-spectrum suffers ${wm.gen1.nErrors} bit errors (BER ${(wm.gen1.ber * 100).toFixed(1)}%, p=${fmtPval(wm.gen1.pValue)}), while Gen-3 Codec-in-the-loop stays at ${wm.gen3.nErrors} errors (BER ${(wm.gen3.ber * 100).toFixed(1)}%, p=${fmtPval(wm.gen3.pValue)}, capacity ${wm.gen3.capacityBps.toFixed(0)} bps). At ${state.wildShiftPct}% wild shift, passive detector AUC drops ${wild.relDropPct.toFixed(1)}% from 0.960 to ${wild.passiveWildAuc.toFixed(3)}.`;
+
+    // Tab 2 KPIs
+    const p1 = mc.poles[0];
+    document.getElementById("outF1Shift").textContent = `${p1.freqWarpedHz.toFixed(2)} Hz`;
+    document.getElementById("subF1Shift").textContent = `${p1.shiftHz >= 0 ? "+" : ""}${p1.shiftHz.toFixed(2)} Hz (${(p1.shiftRatio * 100).toFixed(1)}%)`;
+    document.getElementById("outPhi1").textContent = `${p1.phiOrigRad.toFixed(4)} -> ${p1.phiWarpedRad.toFixed(4)}`;
+    document.getElementById("subPhi1").textContent = mc.isIdentity ? (zh ? "α=1.00 严格恒等" : "alpha=1.00 exact identity") : `α = ${mc.alpha.toFixed(2)}`;
+    document.getElementById("cardF1Shift").className = mc.isIdentity ? "kpi-card warn" : "kpi-card good";
+
+    const riskHigh = state.fixedAlphaAttack || mc.isIdentity;
+    document.getElementById("outMcRisk").textContent = mc.isIdentity
+      ? (zh ? "无匿名化" : "Unprotected")
+      : (state.fixedAlphaAttack ? (zh ? "知情攻击高危" : "Informed Bypass") : (zh ? "会话随机安全" : "Session-Random OK"));
+    document.getElementById("subMcRisk").textContent = state.fixedAlphaAttack
+      ? (zh ? "固定 α 可被重训逆向" : "Static alpha retrainable")
+      : (zh ? "建议 α ~ U[0.76, 0.90]" : "Sample alpha in [0.76, 0.90]");
+    document.getElementById("cardMcRisk").className = riskHigh ? "kpi-card danger" : "kpi-card good";
+    document.getElementById("badgeMc").textContent = `α=${mc.alpha.toFixed(2)} · f₁: ${p1.freqOrigHz.toFixed(0)}->${p1.freqWarpedHz.toFixed(1)} Hz`;
+
+    const exMc = document.getElementById("explainMc");
+    exMc.className = riskHigh ? "note-box alert" : "note-box";
+    exMc.textContent = state.fixedAlphaAttack
+      ? (zh ? `知情攻击者警告：虽然固定 α=${mc.alpha.toFixed(2)} 把 f₁ 从 ${p1.freqOrigHz.toFixed(0)} Hz 移至 ${p1.freqWarpedHz.toFixed(2)} Hz（可迷惑无知声纹模型），但一旦攻击者获知固定 α 并用同参数重训 ASV，即可逆向还原声纹匹配！必须每会话随机化 α 或升级神经解耦匿名器。`
+            : `Informed-attacker warning: static alpha=${mc.alpha.toFixed(2)} shifts f1 from ${p1.freqOrigHz.toFixed(0)} Hz to ${p1.freqWarpedHz.toFixed(2)} Hz (fooling ignorant ASV), yet an informed attacker retraining ASV with the same static alpha largely breaks privacy. Randomize alpha per session or use neural disentanglement.`)
+      : (zh ? `McAdams 极角弯曲精确计算（f_s=16 kHz, α=${mc.alpha.toFixed(2)}）：f₁=${p1.freqOrigHz.toFixed(0)} Hz（φ₁=${p1.phiOrigRad.toFixed(6)} rad）弯曲为 φ₁'=${p1.phiWarpedRad.toFixed(6)} rad，对应 f₁'=${p1.freqWarpedHz.toFixed(2)} Hz（偏移 ${p1.shiftHz >= 0 ? "+" : ""}${p1.shiftHz.toFixed(2)} Hz）。极点半径 r_k 保持不变，保证声道滤波器稳定。`
+            : `Exact McAdams pole warping (f_s=16 kHz, alpha=${mc.alpha.toFixed(2)}): f1=${p1.freqOrigHz.toFixed(0)} Hz (phi1=${p1.phiOrigRad.toFixed(6)} rad) warps to phi1'=${p1.phiWarpedRad.toFixed(6)} rad -> f1'=${p1.freqWarpedHz.toFixed(2)} Hz (${p1.shiftHz >= 0 ? "+" : ""}${p1.shiftHz.toFixed(2)} Hz), keeping radii r_k fixed for stability.`);
+
+    // Tab 3 KPIs
+    document.getElementById("outVerdict").textContent = audit.verdict;
+    document.getElementById("subVerdict").textContent = `as_of=${audit.as_of_date}`;
+    document.getElementById("cardVerdict").className = audit.verdict === "COMPLIANT"
+      ? "kpi-card good"
+      : (audit.verdict === "HIGH_RISK_SINGLE_LAYER" ? "kpi-card warn" : "kpi-card danger");
+    document.getElementById("outViol").textContent = String(audit.n_violations);
+    document.getElementById("subViol").textContent = state.asOfDate >= "2026-12-25" ? "CA SB 1000: 0 MAU cap" : "SB 942: 1M MAU cap";
+    document.getElementById("cardViol").className = audit.n_violations > 0 ? "kpi-card danger" : "kpi-card good";
+    document.getElementById("outAdvCount").textContent = String(audit.pending_legislation_advisories.length);
+
+    const exLaw = document.getElementById("explainLaw");
+    exLaw.className = audit.verdict === "COMPLIANT" ? "note-box" : "note-box alert";
+    exLaw.textContent = zh
+      ? `规则日 ${audit.as_of_date} 裁定：${audit.verdict}（检出 ${audit.n_violations} 项违规、${audit.pending_legislation_advisories.length} 项标准/立法提示；联邦 NO FAKES Act 状态仍为 PENDING_NOT_ENACTED）。${state.asOfDate >= "2026-12-25" ? "2026-12-25 口径已启用 CA SB 1000（废除 100 万 MAU 门槛）、BIPA SB 2979（按人单次计赔）、C2PA 2.5 与 SynthID.com 核验规则。" : "当前为 2026-12-07 旧口径（保留 100 万 MAU 豁免门槛），可切回 2026-12-25 对比差异。"}`
+      : `Ruling as of ${audit.as_of_date}: ${audit.verdict} (${audit.n_violations} violation(s), ${audit.pending_legislation_advisories.length} advisory note(s); US Federal NO FAKES Act remains PENDING_NOT_ENACTED). ${state.asOfDate >= "2026-12-25" ? "Active 2026-12-25 rules enforce CA SB 1000 (1M MAU repealed), BIPA SB 2979 (per-person single recovery), C2PA 2.5 & SynthID.com." : "Legacy 2026-12-07 rules keep the 1M MAU threshold—switch to 2026-12-25 to see the difference."}`;
+
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 1 · 精确二项检验与香农水印容量（Eq. 16-14 & 16-21）：" }, { code: "p = 2^(-K) Σ_{k=K-e}^K C(K, k)" }, "，", { code: "z = (K - e - 0.5K) / sqrt(0.25K)" }, "，", { code: "C = B · log2(1 + SNR_eff)" }, "（与 ", { code: "latent_watermarks.watermark_capacity_and_pvalue" }, " 误差 ≤ 1e-12）。"],
+      [{ b: "• Tab 2 · McAdams 共振峰极角弯曲（Eq. 16-26～16-28）：" }, { code: "φ_k = 2π f_k / f_s" }, "，", { code: "φ'_k = clip(φ_k^α, 0.04, π - 0.04)" }, "，", { code: "f'_k = (f_s / 2π) φ'_k" }, "，保持半径 ", { code: "r_k" }, " 不变；", { code: "α=1.00" }, " 精确退化为恒等（与 ", { code: "privacy_fingerprint.mcadams_anonymize" }, " 逐位一致）。"],
+      [{ b: "• Tab 3 · 2026-12-25 全球音频 AI 合规矩阵：" }, "逐条等价移植 ", { code: "privacy_fingerprint.audit_global_audio_compliance_2026_12_25" }, "，覆盖 ", { code: "CA SB 1000" }, "（废除 100 万 MAU 门槛）、", { code: "BIPA SB 2979" }, "、", { code: "C2PA 2.5" }, "、", { code: "SynthID.com" }, "、EU Art. 5/50 与 GB 45438-2025。"]
+    ] : [
+      [{ b: "• Tab 1 · Exact Binomial Null p-Value & Shannon Capacity (Eqs. 16-14, 16-21): " }, { code: "p = 2^(-K) sum_{k=K-e}^K C(K,k)" }, ", ", { code: "z = (K-e-0.5K)/sqrt(0.25K)" }, ", ", { code: "C = B*log2(1+SNR_eff)" }, " (matches ", { code: "latent_watermarks.watermark_capacity_and_pvalue" }, " within 1e-12)."],
+      [{ b: "• Tab 2 · McAdams Pole-Angle Warping (Eqs. 16-26–16-28): " }, { code: "phi_k = 2*pi*f_k/f_s" }, ", ", { code: "phi'_k = clip(phi_k^alpha, 0.04, pi-0.04)" }, ", ", { code: "f'_k = (f_s/2pi)*phi'_k" }, " with fixed radii ", { code: "r_k" }, " and exact identity at ", { code: "alpha=1.00" }, " (matches ", { code: "privacy_fingerprint.mcadams_anonymize" }, ")."],
+      [{ b: "• Tab 3 · 2026-12-25 Global Audio AI Compliance Matrix: " }, "Exact 1:1 port of ", { code: "privacy_fingerprint.audit_global_audio_compliance_2026_12_25" }, " covering ", { code: "CA SB 1000" }, " (1M MAU repealed), ", { code: "BIPA SB 2979" }, ", ", { code: "C2PA 2.5" }, ", ", { code: "SynthID.com" }, ", EU Art. 5/50 & GB 45438-2025."]
+    ]);
+
+    renderWmTable(wm);
+    renderMcTable(mc);
+    renderLawTable(audit);
+    drawWmCanvas(wm, wild);
+    drawMcCanvas(mc);
+    Core.schedulePostHeight();
+  }
+
+  // Events
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => { setActiveTab(id, false); update(); });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      else if (e.key === "ArrowLeft") setActiveTab(TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+    });
+  });
+
+  document.querySelectorAll("button[data-attack]").forEach(btn => {
+    btn.addEventListener("click", () => { state.attackId = btn.dataset.attack; state.ceMode = ""; update(); });
+  });
+  document.getElementById("bitsRange").addEventListener("input", e => { state.nBits = Number(e.target.value); update(); });
+  document.getElementById("wildRange").addEventListener("input", e => { state.wildShiftPct = Number(e.target.value); update(); });
+
+  document.getElementById("alphaRange").addEventListener("input", e => { state.alpha = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-alpha]").forEach(btn => {
+    btn.addEventListener("click", () => { state.alpha = Number(btn.dataset.alpha); state.ceMode = ""; update(); });
+  });
+  document.getElementById("f1Range").addEventListener("input", e => { state.f1Hz = Number(e.target.value); update(); });
+  document.getElementById("fixedAlphaToggle").addEventListener("change", e => { state.fixedAlphaAttack = e.target.checked; update(); });
+
+  document.querySelectorAll("button[data-law-preset]").forEach(btn => {
+    btn.addEventListener("click", () => { applyLawPreset(btn.dataset.lawPreset); state.ceMode = ""; update(); });
+  });
+  document.getElementById("asOfSelect").addEventListener("change", e => { state.asOfDate = e.target.value; update(); });
+  document.getElementById("c2paVerSelect").addEventListener("change", e => { state.c2paVer = e.target.value; update(); });
+  document.getElementById("mauRange").addEventListener("input", e => { state.mau = Number(e.target.value); update(); });
+  [
+    "chkEU", "chkUS", "chkCN", "chkGenAudio", "chkC2pa", "chkWm",
+    "chkSynthid", "chkCnMark", "chkVoiceprint", "chkEmotion", "chkClone", "chkAgentNoDisclose"
+  ].forEach(id => {
+    document.getElementById(id).addEventListener("change", e => { state[id] = e.target.checked; state.lawPreset = ""; update(); });
+  });
+
+  document.getElementById("ceWmBtn").addEventListener("click", () => {
+    state.ceMode = "wm";
+    state.attackId = "rvq_reencode"; state.nBits = 32; state.wildShiftPct = 100;
+    setActiveTab("wm", false);
+    update();
+  });
+  document.getElementById("ceMcBtn").addEventListener("click", () => {
+    state.ceMode = "mc";
+    state.alpha = 0.80; state.f1Hz = 800; state.fixedAlphaAttack = true;
+    setActiveTab("mc", false);
+    update();
+  });
+  document.getElementById("ceLawBtn").addEventListener("click", () => {
+    state.ceMode = "law";
+    applyLawPreset("ca_startup");
+    setActiveTab("law", false);
+    update();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.attackId = "rvq_reencode"; state.nBits = 32; state.wildShiftPct = 100;
+    state.alpha = 0.80; state.f1Hz = 800; state.fixedAlphaAttack = false;
+    applyLawPreset("ca_startup");
+    state.ceMode = "";
+    update();
+  });
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    [
+      ["topNav", dict.navLabel],
+      ["ceGroup", dict.ceGroupLabel],
+      ["sim13Tablist", dict.tablistLabel],
+      ["attackGroup", dict.attackGroupLabel],
+      ["alphaPresets", dict.alphaPresetsLabel],
+      ["lawPresetGroup", dict.lawPresetGroupLabel],
+      ["wmTable", dict.wmTableLabel],
+      ["mcTable", dict.mcTableLabel],
+      ["lawTable", dict.lawTableLabel],
+      ["wmCanvas", dict.wmAria],
+      ["mcCanvas", dict.mcAria]
+    ].forEach(([id, lbl]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", lbl);
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    Core.syncSiteLinks(state.lang);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => { applyLang(); update(); });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  setActiveTab("wm", false);
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

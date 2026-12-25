@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-09 · 多域温度混合、文本回放防遗忘 ODE 与长语音 DPO / SimPO 翻号实验室 / Domain Mixing, Replay ODE &amp; DPO vs SimPO Lab</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  /* Local layout overrides compatible with lab_core.css light & dark themes */
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:#fff; border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .7rem; font-size:.82rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
+  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.8rem; font-family:var(--lab-font-mono); }
+
+  .tab-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.58rem .78rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:56px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.82; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-btn .t-name { font-size:.88rem; font-weight:710; line-height:1.28; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.25rem 0 .76rem; line-height:1.5; }
+  .kpi-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.28rem 0 .64rem; }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.good .kpi-val { color:var(--lab-green); }
+  .kpi-card.danger .kpi-val { color:var(--lab-red); }
+  .kpi-gloss { font-size:.73rem; color:var(--lab-muted); line-height:1.35; margin:.18rem 0 0; padding-top:.18rem; border-top:1px dashed var(--lab-line); }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:680 / 290; }
+
+  .table-wrap { width:100%; overflow-x:auto; margin-top:.55rem; }
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.84em; background:var(--lab-stone); padding:.06rem .28rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:860px) {
+    .ce-strip, .tab-bar, .kpi-grid-3 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/11_data-engineering-and-multimodal-pretraining.html" data-site-page="11_data-engineering-and-multimodal-pretraining.html" data-i18n="backCh11">第 11 章正文</a>
+      <a href="../../../site/12_multimodal-sft-and-preference.html" data-site-page="12_multimodal-sft-and-preference.html" data-i18n="backCh12">第 12 章正文 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-09</p>
+    <h1 data-i18n="title">多域温度混合、文本回放防遗忘 ODE 与长语音 DPO / SimPO 翻号实验台</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch09/core/data_pretraining.py · ch10/core/data_curriculum_mixer.py · grpo_dpo_diffro_toy.py</span>
+    </div>
+    <p class="sub" data-i18n="intro">将第 11–12 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE 与 Eq. (9-10) 漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。</p>
+  </header>
+
+  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（看清多模态继续预训练与离线偏好对齐的三道数学门槛）</p>
+      <span id="statusBadge" class="badge">T_mix=2.00 · ρ_txt=0.55 · Δ_DPO=-1.84 vs Δ_SimPO=+0.20</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">温度 T_mix 拉起低资源域</span></p>
+        <p class="guide-step-p" data-i18n="g1p">在 Tab 1 把 T_mix 从 1.0 拉到 2.0：观察占比仅 2% 的低资源语音域如何被放大 3.6× 以上而不压垮主语料。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">文本回放守住“语音税”拐点</span></p>
+        <p class="guide-step-p" data-i18n="g2p">在 Tab 2 比较 ρ_txt=0（文本崩塌）与最优拐点 ρ*=0.55（联合调和均值 70.86%），再开启冻结骨干 μ_iso 看零漂移边界。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">亲眼看长语音 DPO 边际翻负</span></p>
+        <p class="guide-step-p" data-i18n="g3p">在 Tab 3 拉长好回答长度 |y_w| 至 160（2× 于差回答 80）：未归一化似然与偏移参考 DPO 翻负，SimPO 始终稳守正边际。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+    <button type="button" id="ceMixBtn" class="ce-btn" aria-pressed="false" data-i18n="ceMixBtn">反例 A：低温 T_mix=0.35 头部垄断（低资源域归零）</button>
+    <button type="button" id="ceReplayBtn" class="ce-btn" aria-pressed="false" data-i18n="ceReplayBtn">反例 B：零文本回放 ρ_txt=0（语音税灾难遗忘）</button>
+    <button type="button" id="ceDpoBtn" class="ce-btn" aria-pressed="false" data-i18n="ceDpoBtn">反例 C：2× 长语音 DPO 翻号（Δ=-1.84 &lt; 0）</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="sim09Tablist">
+    <button type="button" role="tab" id="tab-mix" class="tab-btn" data-tab="mix" aria-selected="true" aria-controls="panel-mix" tabindex="0">
+      <span class="t-k" data-i18n="t1k">TAB 1 · CH11 语料混合</span>
+      <span class="t-name" data-i18n="t1n">温度缩放 p_i ∝ D_i^(1/T_mix) 与有效熵</span>
+    </button>
+    <button type="button" role="tab" id="tab-replay" class="tab-btn" data-tab="replay" aria-selected="false" aria-controls="panel-replay" tabindex="-1">
+      <span class="t-k" data-i18n="t2k">TAB 2 · CH11–12 反遗忘</span>
+      <span class="t-name" data-i18n="t2n">文本回放防遗忘 ODE 与语音税拐点</span>
+    </button>
+    <button type="button" role="tab" id="tab-dpo" class="tab-btn" data-tab="dpo" aria-selected="false" aria-controls="panel-dpo" tabindex="-1">
+      <span class="t-k" data-i18n="t3k">TAB 3 · CH12 离线偏好</span>
+      <span class="t-name" data-i18n="t3n">长语音 DPO vs SimPO 长度偏置翻号</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: TEMPERATURE-SCALED MULTI-DOMAIN MIXING                          -->
+  <!-- ====================================================================== -->
+  <section id="panel-mix" class="tab-panel active" role="tabpanel" aria-labelledby="tab-mix">
+    <h2 data-i18n="m1Head">Tab 1 / 温度缩放多域混合 p_i ∝ D_i^(1/T_mix) 与有效香农熵（对齐 fig55a）</h2>
+    <div class="analogy" data-i18n="m1Note">自然语料分布严重长尾（如 50 : 25 : 15 : 8 : 2）。按自然比例采样（T_mix=1）会饿死低资源语音域；强行均匀采样（T_mix→∞）又会反复背诵小语料导致过拟合。温度缩放是对数空间下的平滑折中。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="tmixRange" data-i18n="lblTmix">混合温度 T_mix</label>
+            <output id="tmixVal">2.00</output>
+          </div>
+          <input id="tmixRange" type="range" min="0.25" max="8.00" step="0.05" value="2.00">
+          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="混合温度预设" id="tmixPresets">
+            <button type="button" class="chip" data-tmix="0.35" aria-pressed="false">0.35</button>
+            <button type="button" class="chip" data-tmix="1.00" aria-pressed="false">1.00 (Nat)</button>
+            <button type="button" class="chip" data-tmix="2.00" aria-pressed="true">2.00 (Rec)</button>
+            <button type="button" class="chip" data-tmix="3.50" aria-pressed="false">3.50</button>
+            <button type="button" class="chip" data-tmix="8.00" aria-pressed="false">8.00</button>
+          </div>
+          <p class="slider-hint" data-i18n="hintTmix">T_mix=1 保持自然比例；T_mix→∞ 逼近均匀 1/D=20%；T_mix→0+ 塌缩到最大域。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="lowResRange" data-i18n="lblLowRes">第 5 域（低资源/副语言）原始规模 D_5</label>
+            <output id="lowResVal">2.0</output>
+          </div>
+          <input id="lowResRange" type="range" min="0.5" max="12.0" step="0.5" value="2.0">
+          <p class="slider-hint" data-i18n="hintLowRes">默认 5 域规模 [50, 25, 15, 8, 2] 与 five_domain_temperature_mix 完全一致。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardEnt">
+            <p class="kpi-label" data-i18n="kEnt">有效香农熵 H(p)</p>
+            <p class="kpi-val" id="outEnt">—</p>
+            <p class="kpi-sub" id="subEnt">—</p>
+            <p class="kpi-gloss" data-i18n="gEnt">满熵 ln(5)=1.6094 nats；有效域数 N_eff = exp(H)。</p>
+          </div>
+          <div class="kpi-card" id="cardBoost">
+            <p class="kpi-label" data-i18n="kBoost">低资源域提升倍率</p>
+            <p class="kpi-val" id="outBoost">—</p>
+            <p class="kpi-sub" id="subBoost">—</p>
+            <p class="kpi-gloss" data-i18n="gBoost">p_min / p_min(natural)；倍率过高易引起小语料多轮过拟合。</p>
+          </div>
+          <div class="kpi-card" id="cardDom">
+            <p class="kpi-label" data-i18n="kDom">最大域占比 / L₁ 距离</p>
+            <p class="kpi-val" id="outDom">—</p>
+            <p class="kpi-sub" id="subDom">—</p>
+            <p class="kpi-gloss" data-i18n="gDom">L₁ 距离 = Σ|p_i - 1/D|，为 0 时完全均匀。</p>
+          </div>
+        </div>
+        <div id="explainMix" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capMix">(1a) 5 域自然占比 vs 温度缩放占比 与 (1b) T_mix 扫描下的有效熵及低资源提升倍率</p>
+        <span class="badge" id="badgeMix">T_mix=2.00</span>
+      </div>
+      <canvas id="mixCanvas" width="680" height="290" role="img" aria-label="多域温度混合占比与有效熵曲线"></canvas>
+    </div>
+
+    <div class="table-wrap">
+      <table class="lab-table" id="mixTable" aria-label="五域温度混合明细表">
+        <thead>
+          <tr>
+            <th data-i18n="thDom">语料域</th>
+            <th data-i18n="thRaw">原始规模 D_i</th>
+            <th data-i18n="thNat">自然占比</th>
+            <th data-i18n="thScaled">缩放后占比 p_i</th>
+            <th data-i18n="thMult">相对过采样倍率</th>
+          </tr>
+        </thead>
+        <tbody id="mixTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: TEXT-REPLAY ANTI-FORGETTING ODE & VOICE TAX PARETO KNEE         -->
+  <!-- ====================================================================== -->
+  <section id="panel-replay" class="tab-panel" role="tabpanel" aria-labelledby="tab-replay" hidden style="display:none">
+    <h2 data-i18n="m2Head">Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E10-02）</h2>
+    <div class="analogy" data-i18n="m2Note">纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE 与 Eq. (9-10) 漂移解析上界。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="rhoRange" data-i18n="lblRho">文本回放比例 ρ_txt</label>
+            <output id="rhoVal">0.55</output>
+          </div>
+          <input id="rhoRange" type="range" min="0.00" max="1.00" step="0.01" value="0.55">
+          <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="文本回放比例预设" id="rhoPresets">
+            <button type="button" class="chip" data-rho="0.00" aria-pressed="false">0.00</button>
+            <button type="button" class="chip" data-rho="0.25" aria-pressed="false">0.25</button>
+            <button type="button" class="chip" data-rho="0.55" aria-pressed="true">0.55 (ρ*)</button>
+            <button type="button" class="chip" data-rho="0.75" aria-pressed="false">0.75</button>
+            <button type="button" class="chip" data-rho="1.00" aria-pressed="false">1.00</button>
+          </div>
+          <p class="slider-hint" data-i18n="hintRho">默认 S=1000 步下，调和均值 H(ρ) 峰值在 ρ*=0.55（70.86%）。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="stepsRange" data-i18n="lblSteps">继续预训练步数 S</label>
+            <output id="stepsVal">1000</output>
+          </div>
+          <input id="stepsRange" type="range" min="100" max="2000" step="50" value="1000">
+          <label class="toggle">
+            <input id="freezeToggle" type="checkbox">
+            <span data-i18n="lblFreeze">开启参数隔离/冻结骨干（μ_iso = ∞，模拟 MoLoRA / Stage 1 &amp; 3 零文本漂移）</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card" id="cardTxtAcc">
+            <p class="kpi-label" data-i18n="kTxtAcc">文本准确率 / 语音税</p>
+            <p class="kpi-val" id="outTxtAcc">—</p>
+            <p class="kpi-sub" id="subTxtAcc">—</p>
+            <p class="kpi-gloss" data-i18n="gTxtAcc">基线 78.0%，无保护时随步数跌向 30.0% 下界。</p>
+          </div>
+          <div class="kpi-card" id="cardAudAcc">
+            <p class="kpi-label" data-i18n="kAudAcc">音频能力习得</p>
+            <p class="kpi-val" id="outAudAcc">—</p>
+            <p class="kpi-sub" id="subAudAcc">—</p>
+            <p class="kpi-gloss" data-i18n="gAudAcc">a_aud(S) = 0.86 × (1 - exp(-γ_a(1-ρ)S))。</p>
+          </div>
+          <div class="kpi-card good" id="cardHarm">
+            <p class="kpi-label" data-i18n="kHarm">联合调和均值 H(ρ)</p>
+            <p class="kpi-val" id="outHarm">—</p>
+            <p class="kpi-sub" id="subHarm">—</p>
+            <p class="kpi-gloss" data-i18n="gHarm">Eq. (9-10) 漂移上界随 ρ 升高单调收紧，ρ=0 且未冻结时为 ∞。</p>
+          </div>
+        </div>
+        <div id="explainReplay" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capReplay">(2a) 步数 s ∈ [0, S] 文本保留 vs 音频习得 ODE 轨迹 与 (2b) ρ_txt 帕累托曲线与最优拐点 ρ*</p>
+        <span class="badge" id="badgeReplay">ρ=0.55 · H=70.86%</span>
+      </div>
+      <canvas id="replayCanvas" width="680" height="290" role="img" aria-label="文本回放防遗忘 ODE 曲线与帕累托拐点"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: LONG-SPEECH DPO vs SimPO LENGTH BIAS SIGN FLIP                  -->
+  <!-- ====================================================================== -->
+  <section id="panel-dpo" class="tab-panel" role="tabpanel" aria-labelledby="tab-dpo" hidden style="display:none">
+    <h2 data-i18n="m3Head">Tab 3 / 长语音 DPO vs SimPO 长度偏置翻号实时算例（对齐 E12 / grpo_dpo_diffro_toy.py）</h2>
+    <div class="analogy" data-i18n="m3Note">语音帧长动辄数百步：一条更有表现力的好回答 y_w 往往比仓促敷衍的差回答 y_l 长 2 倍。即使 y_w 的逐 token 质量明显更高（-1.10 &gt; -1.35），未归一化序列求和仍会让原始似然和偏移参考下的 DPO 边际翻负，反向惩罚好回答！</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="lenWRange" data-i18n="lblLenW">好回答长度 |y_w|（tokens，12.5 Hz 下 160 tok = 12.8 s）</label>
+            <output id="lenWVal">160</output>
+          </div>
+          <input id="lenWRange" type="range" min="40" max="280" step="10" value="160">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="lenLRange" data-i18n="lblLenL">差回答长度 |y_l|（tokens，默认 80 tok = 6.4 s）</label>
+            <output id="lenLVal">80</output>
+          </div>
+          <input id="lenLRange" type="range" min="40" max="200" step="10" value="80">
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="avgWRange" data-i18n="lblAvgW">好回答逐 token 平均对数似然 log π(y_w)/|y_w|</label>
+            <output id="avgWVal">-1.10</output>
+          </div>
+          <input id="avgWRange" type="range" min="-1.60" max="-0.60" step="0.05" value="-1.10">
+          <p class="slider-hint" data-i18n="hintAvgW">差回答固定为 -1.35/tok；偏移参考模型 ref 分别为 -1.02（好）与 -1.42（差），对齐 dpo_duration_bias_demo。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="gammaRange" data-i18n="lblGamma">SimPO 目标间隔 γ_SimPO（β_SimPO=2.0, β_DPO=0.1）</label>
+            <output id="gammaVal">0.30</output>
+          </div>
+          <input id="gammaRange" type="range" min="0.00" max="1.00" step="0.05" value="0.30">
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card danger" id="cardRawGap">
+            <p class="kpi-label" data-i18n="kRawGap">原始序列对数似然差</p>
+            <p class="kpi-val" id="outRawGap">—</p>
+            <p class="kpi-sub" id="subRawGap">—</p>
+            <p class="kpi-gloss" data-i18n="gRawGap">Σ log π(y_w) - Σ log π(y_l)，长序列天然背负更多负对数项。</p>
+          </div>
+          <div class="kpi-card danger" id="cardDpo">
+            <p class="kpi-label" data-i18n="kDpo">DPO 边际（偏移参考）</p>
+            <p class="kpi-val" id="outDpo">—</p>
+            <p class="kpi-sub" id="subDpo">—</p>
+            <p class="kpi-gloss" data-i18n="gDpo">Δ_DPO &lt; 0 说明策略被误判为“不如差回答”，产生长度偏置。</p>
+          </div>
+          <div class="kpi-card good" id="cardSimpo">
+            <p class="kpi-label" data-i18n="kSimpo">SimPO 归一化边际</p>
+            <p class="kpi-val" id="outSimpo">—</p>
+            <p class="kpi-sub" id="subSimpo">—</p>
+            <p class="kpi-gloss" data-i18n="gSimpo">按 1/|y| 消除长度尺度，无需参考模型即可守住正确符号。</p>
+          </div>
+        </div>
+        <div id="explainDpo" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capDpo">(3a) 长度比 |y_w|/|y_l| 扫描下的边际翻号穿越零线 与 (3b) 当前点 DPO vs SimPO 边际与损失对照</p>
+        <span class="badge" id="badgeDpo">ratio=2.00×</span>
+      </div>
+      <canvas id="dpoCanvas" width="680" height="290" role="img" aria-label="DPO 与 SimPO 长度偏置翻号曲线对比"></canvas>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Sim-09 全部闭式数学公式与 Python 代码核对拍契约</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim09 = (function () {
+  "use strict";
+
+  function sigmoid(x) {
+    return x >= 0.0 ? 1.0 / (1.0 + Math.exp(-x)) : Math.exp(x) / (1.0 + Math.exp(x));
+  }
+
+  function softplus(x) {
+    return Math.max(x, 0.0) + Math.log1p(Math.exp(-Math.abs(x)));
+  }
+
+  // 1. Exact temperature-scaled multi-domain mixing (ch10/core/data_curriculum_mixer.py & ch09/core/data_pretraining.py)
+  function temperatureScaledMix(domainSizes, tMix) {
+    const sizes = Array.from(domainSizes, Number);
+    const T = Number(tMix);
+    if (sizes.length === 0 || sizes.some(v => !Number.isFinite(v) || v <= 0.0)) {
+      throw new Error("domainSizes must be non-empty strictly positive numbers");
+    }
+    if (!Number.isFinite(T) || T <= 0.0) {
+      throw new Error("tMix must be strictly positive");
+    }
+    const sumSizes = sizes.reduce((a, b) => a + b, 0.0);
+    const naturalProbs = sizes.map(s => s / sumSizes);
+    const logs = sizes.map(s => Math.log(s));
+    const maxLog = Math.max(...logs);
+    const weights = logs.map(l => Math.exp((l - maxLog) / T));
+    const sumW = weights.reduce((a, b) => a + b, 0.0);
+    const probs = weights.map(w => w / sumW);
+    const relOversample = probs.map((p, i) => p / naturalProbs[i]);
+    const entropyNats = -probs.reduce((acc, p) => acc + p * Math.log(Math.max(p, 1e-30)), 0.0);
+    const uniformEntropyNats = Math.log(sizes.length);
+    let minIdx = 0, maxIdx = 0;
+    for (let i = 1; i < sizes.length; i++) {
+      if (sizes[i] < sizes[minIdx]) minIdx = i;
+      if (sizes[i] > sizes[maxIdx]) maxIdx = i;
+    }
+    const unif = 1.0 / sizes.length;
+    const l1ToUniform = probs.reduce((acc, p) => acc + Math.abs(p - unif), 0.0);
+    return {
+      tMix: T,
+      sizes,
+      naturalProbs,
+      probs,
+      relOversample,
+      entropyNats,
+      uniformEntropyNats,
+      effectiveDomains: Math.exp(entropyNats),
+      normalizedEntropy: uniformEntropyNats > 0 ? entropyNats / uniformEntropyNats : 1.0,
+      lowResourceShare: probs[minIdx],
+      lowResourceBoost: relOversample[minIdx],
+      dominantShare: probs[maxIdx],
+      l1ToUniform
+    };
+  }
+
+  // 2. Closed-form Voice-Tax text-replay ODE & Eq. (9-10) bound (ch09/core/data_pretraining.py & ch10/core/data_curriculum_mixer.py)
+  function voiceTaxReplayPoint(rho, opts) {
+    const cfg = opts || {};
+    const nSteps = cfg.nSteps !== undefined ? Number(cfg.nSteps) : 1000;
+    const textBaseAcc = cfg.textBaseAcc !== undefined ? Number(cfg.textBaseAcc) : 0.78;
+    const textFloorAcc = cfg.textFloorAcc !== undefined ? Number(cfg.textFloorAcc) : 0.30;
+    const audioCeilingAcc = cfg.audioCeilingAcc !== undefined ? Number(cfg.audioCeilingAcc) : 0.86;
+    const gammaForget = cfg.gammaForget !== undefined ? Number(cfg.gammaForget) : 0.0024;
+    const gammaRestore = cfg.gammaRestore !== undefined ? Number(cfg.gammaRestore) : 0.0060;
+    const gammaAudio = cfg.gammaAudio !== undefined ? Number(cfg.gammaAudio) : 0.0048;
+    const kappaRep = cfg.kappaRep !== undefined ? Number(cfg.kappaRep) : 4.0;
+    const muIso = cfg.muIso !== undefined ? Number(cfg.muIso) : 0.0;
+    const gInterfSq = cfg.gInterfSq !== undefined ? Number(cfg.gInterfSq) : 0.64;
+    const betaAnchor = cfg.betaAnchor !== undefined ? Number(cfg.betaAnchor) : 0.10;
+    const klAnchorNats = cfg.klAnchorNats !== undefined ? Number(cfg.klAnchorNats) : 0.05;
+
+    const r = Math.max(0.0, Math.min(1.0, Number(rho)));
+    const rMin = textFloorAcc / textBaseAcc;
+    let rTxt;
+    if (!Number.isFinite(muIso) && muIso > 0) {
+      rTxt = 1.0;
+    } else {
+      const lamF = gammaForget * (1.0 - r);
+      const lamR = gammaRestore * r;
+      const lamTot = lamF + lamR;
+      const rEq = lamTot > 0.0 ? (lamR + lamF * rMin) / Math.max(lamTot, 1e-30) : 1.0;
+      rTxt = rEq + (1.0 - rEq) * Math.exp(-lamTot * nSteps);
+    }
+    const textAcc = textBaseAcc * rTxt;
+    const audioAcc = audioCeilingAcc * (1.0 - Math.exp(-gammaAudio * (1.0 - r) * nSteps));
+    const voiceTaxDrop = textBaseAcc - textAcc;
+    const denomH = textAcc + audioAcc;
+    const jointHarmonic = denomH > 0.0 ? (2.0 * textAcc * audioAcc) / Math.max(denomH, 1e-30) : 0.0;
+
+    let driftBound;
+    if (!Number.isFinite(muIso) && muIso > 0) {
+      driftBound = 0.0;
+    } else {
+      const denom = r * kappaRep + muIso;
+      const num = (1.0 - r) * gInterfSq;
+      const term = denom > 0.0 ? num / denom : Infinity;
+      driftBound = term + betaAnchor * klAnchorNats * (1.0 - r);
+    }
+    return {
+      rho: r,
+      nSteps,
+      textRetention: rTxt,
+      textAcc,
+      audioAcc,
+      voiceTaxDrop,
+      jointHarmonic,
+      driftBoundEq0910: driftBound
+    };
+  }
+
+  function voiceTaxReplaySweep(opts) {
+    const pts = [];
+    let bestIdx = 0;
+    for (let i = 0; i <= 100; i++) {
+      const rho = i / 100.0;
+      const pt = voiceTaxReplayPoint(rho, opts);
+      pts.push(pt);
+      if (pt.jointHarmonic > pts[bestIdx].jointHarmonic) bestIdx = i;
+    }
+    return {
+      points: pts,
+      optimalReplayRatio: pts[bestIdx].rho,
+      optimalJointHarmonic: pts[bestIdx].jointHarmonic
+    };
+  }
+
+  // 3. Exact DPO & SimPO loss, margin, gradients & duration bias (ch10/core/grpo_dpo_diffro_toy.py)
+  function dpoLossAndGrad(logpW, logpL, refLogpW, refLogpL, beta) {
+    const b = beta !== undefined ? Number(beta) : 0.1;
+    const rHatW = b * (logpW - refLogpW);
+    const rHatL = b * (logpL - refLogpL);
+    const margin = rHatW - rHatL;
+    const loss = softplus(-margin);
+    const weight = sigmoid(-margin);
+    return {
+      loss,
+      margin,
+      implicitRW: rHatW,
+      implicitRL: rHatL,
+      gradWeight: weight,
+      gradLogpW: -b * weight,
+      gradLogpL: b * weight
+    };
+  }
+
+  function simpoLossAndGrad(logpW, logpL, lenW, lenL, beta, gamma) {
+    const b = beta !== undefined ? Number(beta) : 2.0;
+    const g = gamma !== undefined ? Number(gamma) : 0.3;
+    const nw = Math.max(1.0, Number(lenW));
+    const nl = Math.max(1.0, Number(lenL));
+    const rW = b * (logpW / nw);
+    const rL = b * (logpL / nl);
+    const margin = rW - rL - g;
+    const loss = softplus(-margin);
+    const weight = sigmoid(-margin);
+    return {
+      loss,
+      margin,
+      normRW: rW,
+      normRL: rL,
+      gradWeight: weight,
+      gradLogpW: (-b / nw) * weight,
+      gradLogpL: (b / nl) * weight
+    };
+  }
+
+  function dpoDurationBiasDemo(opts) {
+    const cfg = opts || {};
+    const avgLogpW = cfg.avgLogpW !== undefined ? Number(cfg.avgLogpW) : -1.10;
+    const avgLogpL = cfg.avgLogpL !== undefined ? Number(cfg.avgLogpL) : -1.35;
+    const lenW = cfg.lenW !== undefined ? Number(cfg.lenW) : 160;
+    const lenL = cfg.lenL !== undefined ? Number(cfg.lenL) : 80;
+    const refMatchedW = cfg.refAvgLogpW !== undefined ? Number(cfg.refAvgLogpW) : -1.15;
+    const refMatchedL = cfg.refAvgLogpL !== undefined ? Number(cfg.refAvgLogpL) : -1.40;
+    const refSkewW = cfg.refSkewW !== undefined ? Number(cfg.refSkewW) : -1.02;
+    const refSkewL = cfg.refSkewL !== undefined ? Number(cfg.refSkewL) : -1.42;
+    const betaDpo = cfg.betaDpo !== undefined ? Number(cfg.betaDpo) : 0.1;
+    const betaSimpo = cfg.betaSimpo !== undefined ? Number(cfg.betaSimpo) : 2.0;
+    const gammaSimpo = cfg.gammaSimpo !== undefined ? Number(cfg.gammaSimpo) : 0.3;
+
+    const logpW = avgLogpW * lenW;
+    const logpL = avgLogpL * lenL;
+    const rawSeqGap = logpW - logpL;
+
+    const dpoMatched = dpoLossAndGrad(logpW, logpL, refMatchedW * lenW, refMatchedL * lenL, betaDpo);
+    const dpoSkewed = dpoLossAndGrad(logpW, logpL, refSkewW * lenW, refSkewL * lenL, betaDpo);
+    const simpo = simpoLossAndGrad(logpW, logpL, lenW, lenL, betaSimpo, gammaSimpo);
+
+    return {
+      avgLogpW, avgLogpL, lenW, lenL,
+      lengthRatio: lenW / lenL,
+      rawSeqLogpW: logpW,
+      rawSeqLogpL: logpL,
+      rawSeqGap,
+      dpoMatchedMargin: dpoMatched.margin,
+      dpoSkewedMargin: dpoSkewed.margin,
+      dpoSkewedLoss: dpoSkewed.loss,
+      dpoSkewedGradW: dpoSkewed.gradLogpW,
+      dpoSkewedGradL: dpoSkewed.gradLogpL,
+      simpoMargin: simpo.margin,
+      simpoLoss: simpo.loss,
+      simpoGradW: simpo.gradLogpW,
+      simpoGradL: simpo.gradLogpL
+    };
+  }
+
+  return {
+    sigmoid, softplus,
+    temperatureScaledMix,
+    voiceTaxReplayPoint,
+    voiceTaxReplaySweep,
+    dpoLossAndGrad,
+    simpoLossAndGrad,
+    dpoDurationBiasDemo
+  };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim09-data-mix-replay" });
+
+  const TAB_IDS = ["mix", "replay", "dpo"];
+  const DOMAIN_NAMES = {
+    zh: ["D1 纯文本主干", "D2 高资源中英语音", "D3 多语/方言语音", "D4 音乐与环境声", "D5 低资源/副语言"],
+    en: ["D1 Text Backbone", "D2 High-Res EN/ZH", "D3 Multilingual Speech", "D4 Music & SFX", "D5 Low-Res / Paraling."]
+  };
+
+  let state = {
+    activeTab: "mix",
+    tMix: 2.00,
+    d5Size: 2.0,
+    rhoTxt: 0.55,
+    nSteps: 1000,
+    freezeBackbone: false,
+    lenW: 160,
+    lenL: 80,
+    avgLogpW: -1.10,
+    gammaSimpo: 0.30,
+    ceMode: "",
+    lang: Core.detectLang("zh")
+  };
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim-09 · 多域温度混合、文本回放防遗忘 ODE 与长语音 DPO / SimPO 翻号实验台",
+      navLabel: "课程导航",
+      ceGroupLabel: "快捷反例触发器",
+      tablistLabel: "实验模块切换",
+      tmixPresetsLabel: "混合温度预设",
+      rhoPresetsLabel: "文本回放比例预设",
+      mixTableLabel: "五域温度混合明细表",
+      mixAria: "多域温度混合占比与有效熵曲线",
+      replayAria: "文本回放防遗忘 ODE 曲线与帕累托拐点",
+      dpoAria: "DPO 与 SimPO 长度偏置翻号曲线对比",
+      backHome: "← 中文课程站",
+      backCh11: "第 11 章正文",
+      backCh12: "第 12 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
+      kicker: "全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-09",
+      title: "多域温度混合、文本回放防遗忘 ODE 与长语音 DPO / SimPO 翻号实验台",
+      tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
+      tierMeta: "对齐 ch09/core/data_pretraining.py · ch10/core/data_curriculum_mixer.py · grpo_dpo_diffro_toy.py",
+      intro: "将第 11–12 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE 与 Eq. (9-10) 漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。",
+      guideTitle: "3 步引导探索（看清多模态继续预训练与离线偏好对齐的三道数学门槛）",
+      g1h: "温度 T_mix 拉起低资源域",
+      g1p: "在 Tab 1 把 T_mix 从 1.0 拉到 2.0：观察占比仅 2% 的低资源语音域如何被放大 3.6× 以上而不压垮主语料。",
+      g2h: "文本回放守住“语音税”拐点",
+      g2p: "在 Tab 2 比较 ρ_txt=0（文本崩塌）与最优拐点 ρ*=0.55（联合调和均值 70.86%），再开启冻结骨干 μ_iso 看零漂移边界。",
+      g3h: "亲眼看长语音 DPO 边际翻负",
+      g3p: "在 Tab 3 拉长好回答长度 |y_w| 至 160（2× 于差回答 80）：未归一化似然与偏移参考 DPO 翻负，SimPO 始终稳守正边际。",
+      ceMixBtn: "反例 A：低温 T_mix=0.35 头部垄断（低资源域归零）",
+      ceReplayBtn: "反例 B：零文本回放 ρ_txt=0（语音税灾难遗忘）",
+      ceDpoBtn: "反例 C：2× 长语音 DPO 翻号（Δ=-1.84 < 0）",
+      btnReset: "恢复默认",
+      t1k: "TAB 1 · CH11 语料混合",
+      t1n: "温度缩放 p_i ∝ D_i^(1/T_mix) 与有效熵",
+      t2k: "TAB 2 · CH11–12 反遗忘",
+      t2n: "文本回放防遗忘 ODE 与语音税拐点",
+      t3k: "TAB 3 · CH12 离线偏好",
+      t3n: "长语音 DPO vs SimPO 长度偏置翻号",
+      m1Head: "Tab 1 / 温度缩放多域混合 p_i ∝ D_i^(1/T_mix) 与有效香农熵（对齐 fig55a）",
+      m1Note: "自然语料分布严重长尾（如 50 : 25 : 15 : 8 : 2）。按自然比例采样（T_mix=1）会饿死低资源语音域；强行均匀采样（T_mix→∞）又会反复背诵小语料导致过拟合。温度缩放是对数空间下的平滑折中。",
+      lblTmix: "混合温度 T_mix",
+      hintTmix: "T_mix=1 保持自然比例；T_mix→∞ 逼近均匀 1/D=20%；T_mix→0+ 塌缩到最大域。",
+      lblLowRes: "第 5 域（低资源/副语言）原始规模 D_5",
+      hintLowRes: "默认 5 域规模 [50, 25, 15, 8, 2] 与 five_domain_temperature_mix 完全一致。",
+      kEnt: "有效香农熵 H(p)",
+      gEnt: "满熵 ln(5)=1.6094 nats；有效域数 N_eff = exp(H)。",
+      kBoost: "低资源域提升倍率",
+      gBoost: "p_min / p_min(natural)；倍率过高易引起小语料多轮过拟合。",
+      kDom: "最大域占比 / L₁ 距离",
+      gDom: "L₁ 距离 = Σ|p_i - 1/D|，为 0 时完全均匀。",
+      capMix: "(1a) 5 域自然占比 vs 温度缩放占比 与 (1b) T_mix 扫描下的有效熵及低资源提升倍率",
+      thDom: "语料域",
+      thRaw: "原始规模 D_i",
+      thNat: "自然占比",
+      thScaled: "缩放后占比 p_i",
+      thMult: "相对过采样倍率",
+      m2Head: "Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E10-02）",
+      m2Note: "纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE 与 Eq. (9-10) 漂移解析上界。",
+      lblRho: "文本回放比例 ρ_txt",
+      hintRho: "默认 S=1000 步下，调和均值 H(ρ) 峰值在 ρ*=0.55（70.86%）。",
+      lblSteps: "继续预训练步数 S",
+      lblFreeze: "开启参数隔离/冻结骨干（μ_iso = ∞，模拟 MoLoRA / Stage 1 & 3 零文本漂移）",
+      kTxtAcc: "文本准确率 / 语音税",
+      gTxtAcc: "基线 78.0%，无保护时随步数跌向 30.0% 下界。",
+      kAudAcc: "音频能力习得",
+      gAudAcc: "a_aud(S) = 0.86 × (1 - exp(-γ_a(1-ρ)S))。",
+      kHarm: "联合调和均值 H(ρ)",
+      gHarm: "Eq. (9-10) 漂移上界随 ρ 升高单调收紧，ρ=0 且未冻结时为 ∞。",
+      capReplay: "(2a) 步数 s ∈ [0, S] 文本保留 vs 音频习得 ODE 轨迹 与 (2b) ρ_txt 帕累托曲线与最优拐点 ρ*",
+      m3Head: "Tab 3 / 长语音 DPO vs SimPO 长度偏置翻号实时算例（对齐 E12 / grpo_dpo_diffro_toy.py）",
+      m3Note: "语音帧长动辄数百步：一条更有表现力的好回答 y_w 往往比仓促敷衍的差回答 y_l 长 2 倍。即使 y_w 的逐 token 质量明显更高（-1.10 > -1.35），未归一化序列求和仍会让原始似然和偏移参考下的 DPO 边际翻负，反向惩罚好回答！",
+      lblLenW: "好回答长度 |y_w|（tokens，12.5 Hz 下 160 tok = 12.8 s）",
+      lblLenL: "差回答长度 |y_l|（tokens，默认 80 tok = 6.4 s）",
+      lblAvgW: "好回答逐 token 平均对数似然 log π(y_w)/|y_w|",
+      hintAvgW: "差回答固定为 -1.35/tok；偏移参考模型 ref 分别为 -1.02（好）与 -1.42（差），对齐 dpo_duration_bias_demo。",
+      lblGamma: "SimPO 目标间隔 γ_SimPO（β_SimPO=2.0, β_DPO=0.1）",
+      kRawGap: "原始序列对数似然差",
+      gRawGap: "Σ log π(y_w) - Σ log π(y_l)，长序列天然背负更多负对数项。",
+      kDpo: "DPO 边际（偏移参考）",
+      gDpo: "Δ_DPO < 0 说明策略被误判为“不如差回答”，产生长度偏置。",
+      kSimpo: "SimPO 归一化边际",
+      gSimpo: "按 1/|y| 消除长度尺度，无需参考模型即可守住正确符号。",
+      capDpo: "(3a) 长度比 |y_w|/|y_l| 扫描下的边际翻号穿越零线 与 (3b) 当前点 DPO vs SimPO 边际与损失对照",
+      mathSum: "展开查看 Sim-09 全部闭式数学公式与 Python 代码核对拍契约"
+    },
+    en: {
+      pageTitle: "Sim-09 · Domain Mixing, Text-Replay Anti-Forgetting ODE & DPO vs SimPO Length Bias",
+      navLabel: "Course navigation",
+      ceGroupLabel: "Quick counterexample triggers",
+      tablistLabel: "Simulator module tabs",
+      tmixPresetsLabel: "Mixing temperature presets",
+      rhoPresetsLabel: "Text replay ratio presets",
+      mixTableLabel: "Five-domain temperature mixing table",
+      mixAria: "Multi-domain temperature-scaled shares and Shannon entropy curves",
+      replayAria: "Text-replay anti-forgetting ODE trajectory and Pareto knee",
+      dpoAria: "DPO vs SimPO length-bias margin sign-flip comparison",
+      backHome: "← English Site",
+      backCh11: "Chapter 11 Text",
+      backCh12: "Chapter 12 Text →",
+      themeDark: "Dark",
+      themeLight: "Light",
+      kicker: "OMNI & SPEECH LM · TIER A MATH KERNEL SIM-09",
+      title: "Temperature Domain Mixing, Text-Replay Anti-Forgetting ODE & Long-Speech DPO vs. SimPO",
+      tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
+      tierMeta: "Matches ch09/core/data_pretraining.py · ch10/core/data_curriculum_mixer.py · grpo_dpo_diffro_toy.py",
+      intro: "Unifies three Chapter 11–12 mathematical kernels in one offline workbench: log-stabilized temperature-scaled domain mixing (p_i ~ D_i^(1/T_mix)) & Shannon entropy, closed-form text-replay anti-forgetting ODE with Eq. (9-10) drift bound, and real-time long-speech DPO vs. SimPO length-bias sign-flip arithmetic.",
+      guideTitle: "3-Step Guided Discovery (Three Math Bottlenecks in Omni Pretraining & Preference Alignment)",
+      g1h: "Lift Low-Resource Domains with T_mix",
+      g1p: "In Tab 1, move T_mix from 1.0 to 2.0 and watch the 2% low-resource speech slice gain >3.6x share without starving the text backbone.",
+      g2h: "Find the Voice-Tax Replay Knee",
+      g2p: "In Tab 2, compare rho_txt=0 (catastrophic forgetting) with the Pareto knee rho*=0.55 (70.86% harmonic mean), then toggle frozen backbone mu_iso.",
+      g3h: "Watch Long-Speech DPO Flip Sign",
+      g3p: "In Tab 3, stretch the winning utterance |y_w| to 160 (2x loser 80): unnormalized likelihood and skewed-ref DPO turn negative while SimPO stays positive.",
+      ceMixBtn: "Counterexample A: Cold T_mix=0.35 Head Monopoly (Tail Starves)",
+      ceReplayBtn: "Counterexample B: Zero Text Replay rho_txt=0 (Voice-Tax Crash)",
+      ceDpoBtn: "Counterexample C: 2x Long Speech DPO Sign Flip (Margin = -1.84)",
+      btnReset: "Reset",
+      t1k: "TAB 1 · CH11 DATA MIXING",
+      t1n: "Temperature Scaling p_i ~ D_i^(1/T_mix) & Entropy",
+      t2k: "TAB 2 · CH11–12 REPLAY ODE",
+      t2n: "Text-Replay Anti-Forgetting & Voice-Tax Knee",
+      t3k: "TAB 3 · CH12 PREFERENCE",
+      t3n: "Long-Speech DPO vs. SimPO Length Bias",
+      m1Head: "Tab 1 / Temperature-Scaled Multi-Domain Mixing p_i ~ D_i^(1/T_mix) & Shannon Entropy (Fig. 55a)",
+      m1Note: "Raw multimodal corpora are heavily skewed (e.g. 50:25:15:8:2). Natural sampling (T_mix=1) starves rare audio domains; uniform sampling (T_mix->inf) overfits tiny slices. Temperature scaling smoothly interpolates in log space.",
+      lblTmix: "Mixing Temperature T_mix",
+      hintTmix: "T_mix=1 keeps natural shares; T_mix->inf approaches uniform 20%; T_mix->0+ collapses to the largest domain.",
+      lblLowRes: "Domain 5 (Low-Resource / Paralinguistic) Raw Size D_5",
+      hintLowRes: "Default 5-domain sizes [50, 25, 15, 8, 2] match five_domain_temperature_mix exactly.",
+      kEnt: "Shannon Entropy H(p)",
+      gEnt: "Max uniform entropy ln(5)=1.6094 nats; effective domains N_eff = exp(H).",
+      kBoost: "Low-Resource Boost",
+      gBoost: "p_min / p_min(natural); excessive oversampling risks memorizing tiny corpora.",
+      kDom: "Dominant Share / L1 Dist",
+      gDom: "L1 distance = sum|p_i - 1/D|; equals 0 at exact uniform mix.",
+      capMix: "(1a) Natural vs. Scaled 5-Domain Shares & (1b) Entropy and Low-Resource Boost Across T_mix",
+      thDom: "Corpus Domain",
+      thRaw: "Raw Size D_i",
+      thNat: "Natural Share",
+      thScaled: "Scaled Share p_i",
+      thMult: "Relative Oversample",
+      m2Head: "Tab 2 / Text-Replay Anti-Forgetting ODE & Voice-Tax Pareto Knee (Fig. 55b / E10-02)",
+      m2Note: "Audio-only continual pretraining (rho_txt=0) lifts speech accuracy quickly while pulling text reasoning from 78% toward the 30% floor (Voice Tax). Solves the exact closed-form two-state relaxation ODE and Eq. (9-10) analytical drift bound.",
+      lblRho: "Text Replay Ratio rho_txt",
+      hintRho: "At default S=1000 steps, harmonic mean H(rho) peaks at rho*=0.55 (70.86%).",
+      lblSteps: "Continual Pretraining Steps S",
+      lblFreeze: "Enable Parameter Isolation / Frozen Backbone (mu_iso = inf, MoLoRA / Stage 1 & 3 zero drift)",
+      kTxtAcc: "Text Acc / Voice Tax",
+      gTxtAcc: "Starts at 78.0%; decays toward 30.0% floor without replay or isolation.",
+      kAudAcc: "Audio Acquisition",
+      gAudAcc: "a_aud(S) = 0.86 * (1 - exp(-gamma_a*(1-rho)*S)).",
+      kHarm: "Joint Harmonic H(rho)",
+      gHarm: "Eq. (9-10) drift bound tightens monotonically with rho; unbounded (inf) at rho=0 unfrozen.",
+      capReplay: "(2a) Step-Wise Text Retention vs. Audio Growth ODE & (2b) Replay Pareto Knee rho*",
+      m3Head: "Tab 3 / Long-Speech DPO vs. SimPO Length-Bias Sign Flip (E12 / grpo_dpo_diffro_toy.py)",
+      m3Note: "Expressive speech spans hundreds of codec frames: a natural winning reply y_w is often 2x longer than a rushed losing reply y_l. Even with better per-token log-prob (-1.10 > -1.35), unnormalized sums flip raw gap and skewed-ref DPO negative!",
+      lblLenW: "Winner Length |y_w| (tokens; at 12.5 Hz, 160 tok = 12.8 s)",
+      lblLenL: "Loser Length |y_l| (tokens; default 80 tok = 6.4 s)",
+      lblAvgW: "Winner Per-Token Log-Prob log pi(y_w)/|y_w|",
+      hintAvgW: "Loser fixed at -1.35/tok; skewed ref at -1.02 (win) / -1.42 (lose), matching dpo_duration_bias_demo.",
+      lblGamma: "SimPO Target Margin gamma_SimPO (beta_SimPO=2.0, beta_DPO=0.1)",
+      kRawGap: "Raw Sequence LogP Gap",
+      gRawGap: "sum log pi(y_w) - sum log pi(y_l); longer clips accumulate more negative terms.",
+      kDpo: "DPO Margin (Skewed Ref)",
+      gDpo: "Delta_DPO < 0 means DPO penalizes the better longer utterance (length bias).",
+      kSimpo: "SimPO Normalized Margin",
+      gSimpo: "Normalizing by 1/|y| removes duration bias with zero reference model.",
+      capDpo: "(3a) Margin Sign-Flip Across Length Ratio |y_w|/|y_l| & (3b) Current Margin and Loss Breakdown",
+      mathSum: "Expand Sim-09 Closed-Form Equations & Python Verification Contract"
+    }
+  };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function setRichParagraphs(parent, paraList) {
+    if (!parent) return;
+    if (typeof document.createElement !== "function") {
+      parent.innerHTML = paraList.map(parts => "<p>" + parts.map(part => {
+        if (typeof part === "string") return Core.escHtml(part);
+        if (part.b) return `<strong>${Core.escHtml(part.b)}</strong>`;
+        if (part.code) return `<code>${Core.escHtml(part.code)}</code>`;
+        return "";
+      }).join("") + "</p>").join("");
+      return;
+    }
+    clearEl(parent);
+    paraList.forEach(parts => {
+      const p = document.createElement("p");
+      for (const part of parts) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+        else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+      }
+      parent.appendChild(p);
+    });
+  }
+
+  function setActiveTab(tabId, focusTab) {
+    if (!TAB_IDS.includes(tabId)) return;
+    state.activeTab = tabId;
+    TAB_IDS.forEach(id => {
+      const active = id === tabId;
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      if (btn) {
+        btn.setAttribute("aria-selected", String(active));
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+        if (active && focusTab && typeof btn.focus === "function") btn.focus();
+      }
+      if (panel) {
+        panel.className = active ? "tab-panel active" : "tab-panel";
+        panel.style.display = active ? "block" : "none";
+        if (active) {
+          if (typeof panel.removeAttribute === "function") panel.removeAttribute("hidden");
+          panel.hidden = false;
+        } else {
+          panel.setAttribute("hidden", "");
+          panel.hidden = true;
+        }
+      }
+    });
+  }
+
+  function drawMixCanvas(mix) {
+    const canvas = document.getElementById("mixCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.50);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // Left: Natural vs Scaled bar chart
+    const pL = 38, pR = 14, pT = 32, pB = 38;
+    const lw = midX - pL - pR, lh = H - pT - pB;
+    const toY = v => H - pB - Math.min(1.0, v) * lh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(1a) 5 域自然占比 vs 温度缩放占比" : "(1a) Natural vs. Scaled 5-Domain Shares", 12, 18);
+
+    [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(v => {
+      const y = toY(v);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(midX - pR, y); ctx.stroke();
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(`${Math.round(v * 100)}%`, 4, y + 3);
+    });
+
+    // Uniform 20% guide
+    ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pL, toY(0.2)); ctx.lineTo(midX - pR, toY(0.2)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const step = lw / 5;
+    for (let i = 0; i < 5; i++) {
+      const cx = pL + i * step + step * 0.5;
+      const bw = 15;
+      const yn = toY(mix.naturalProbs[i]);
+      const ys = toY(mix.probs[i]);
+      ctx.fillStyle = pal.muted;
+      ctx.globalAlpha = 0.42;
+      ctx.fillRect(cx - bw - 1, yn, bw, H - pB - yn);
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = i === 4 ? pal.green : pal.teal;
+      ctx.fillRect(cx + 1, ys, bw, H - pB - ys);
+      ctx.fillStyle = pal.ink; ctx.font = "bold 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${(mix.probs[i] * 100).toFixed(1)}%`, cx + 1 + bw / 2, Math.max(pT + 9, ys - 4));
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(`D${i + 1}`, cx, H - 20);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "■ 灰=自然占比  ■ 青/绿=缩放占比  -- 20% 均匀" : "■ Gray=Natural  ■ Teal/Green=Scaled  -- 20% Uniform", pL, H - 5);
+
+    // Right: Sweep T_mix in [0.25, 8.0] -> Entropy (left axis) & Low-Resource Boost (right axis)
+    const rL = midX + 44, rR = 40, rT = 32, rB = H - 38;
+    const rw = W - rL - rR, rh = rB - rT;
+    const toTX = t => rL + ((t - 0.25) / 7.75) * rw;
+    const maxH = Math.log(5);
+    const toHY = h => rB - (h / maxH) * rh;
+    const maxB = 12.0;
+    const toBY = b => rB - (Math.min(maxB, b) / maxB) * rh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(1b) T_mix 扫描：有效熵 H(p) 与 D5 提升倍率" : "(1b) T_mix Sweep: Entropy H(p) & D5 Boost", midX + 12, 18);
+
+    [0.0, 0.4, 0.8, 1.2, 1.6].forEach(h => {
+      const y = toHY(h);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = pal.teal; ctx.font = "9.5px monospace";
+      ctx.fillText(h.toFixed(1), midX + 10, y + 3);
+    });
+    [0, 4, 8, 12].forEach(b => {
+      ctx.fillStyle = pal.green; ctx.font = "9.5px monospace";
+      ctx.fillText(`${b}×`, W - rR + 5, toBY(b) + 3);
+    });
+
+    const sizes = mix.sizes;
+    ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 77; i++) {
+      const tv = 0.25 + (i / 77) * 7.75;
+      const m = Sim09.temperatureScaledMix(sizes, tv);
+      const x = toTX(tv), y = toHY(m.entropyNats);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 2.2; ctx.setLineDash([6, 3]);
+    ctx.beginPath();
+    for (let i = 0; i <= 77; i++) {
+      const tv = 0.25 + (i / 77) * 7.75;
+      const m = Sim09.temperatureScaledMix(sizes, tv);
+      const x = toTX(tv), y = toBY(m.lowResourceBoost);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const cx = toTX(mix.tMix);
+    ctx.strokeStyle = pal.indigo; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, rT); ctx.lineTo(cx, rB); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [[toHY(mix.entropyNats), pal.teal], [toBY(mix.lowResourceBoost), pal.green]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, yy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    [0.5, 1.0, 2.0, 4.0, 8.0].forEach(tv => ctx.fillText(tv.toFixed(1), toTX(tv) - 9, H - 20));
+    ctx.fillStyle = pal.teal; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "— 熵 H(p) (左)" : "— Entropy H (L)", rL + 4, H - 5);
+    ctx.fillStyle = pal.green;
+    ctx.fillText(zh ? "-- D5 倍率 (右)" : "-- D5 Boost (R)", rL + 110, H - 5);
+  }
+
+  function drawReplayCanvas(rep, sweep) {
+    const canvas = document.getElementById("replayCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.50);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // Left (2a): Step trajectory s in [0, S]
+    const pL = 40, pR = 14, pT = 32, pB = 36;
+    const lw = midX - pL - pR, lh = H - pT - pB;
+    const toSX = s => pL + (s / state.nSteps) * lw;
+    const toAY = a => H - pB - a * lh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? `(2a) 步数 s ∈ [0, ${state.nSteps}] ODE 轨迹` : `(2a) Step-Wise ODE s in [0, ${state.nSteps}]`, 12, 18);
+
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+      const y = toAY(v);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(midX - pR, y); ctx.stroke();
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(`${Math.round(v * 100)}%`, 4, y + 3);
+    });
+
+    const muIso = state.freezeBackbone ? Infinity : 0.0;
+    // Reference: rho=0 text collapse dashed red
+    ctx.strokeStyle = pal.redSoft; ctx.lineWidth = 1.8; ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    for (let k = 0; k <= 40; k++) {
+      const sv = (k / 40) * state.nSteps;
+      const pt = Sim09.voiceTaxReplayPoint(0.0, { nSteps: sv, muIso: 0.0 });
+      const x = toSX(sv), y = toAY(pt.textAcc);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Active text accuracy (teal solid)
+    ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let k = 0; k <= 40; k++) {
+      const sv = (k / 40) * state.nSteps;
+      const pt = Sim09.voiceTaxReplayPoint(state.rhoTxt, { nSteps: sv, muIso });
+      const x = toSX(sv), y = toAY(pt.textAcc);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Active audio accuracy (green solid)
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let k = 0; k <= 40; k++) {
+      const sv = (k / 40) * state.nSteps;
+      const pt = Sim09.voiceTaxReplayPoint(state.rhoTxt, { nSteps: sv, muIso });
+      const x = toSX(sv), y = toAY(pt.audioAcc);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    ctx.fillText("0", pL - 2, H - 19);
+    ctx.fillText(String(Math.round(state.nSteps / 2)), pL + lw * 0.5 - 12, H - 19);
+    ctx.fillText(String(state.nSteps), midX - pR - 22, H - 19);
+    ctx.fillStyle = pal.teal; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "— 文本  — 音频  -- ρ=0 遗忘" : "— Text  — Audio  -- rho=0 Crash", pL + 4, H - 5);
+
+    // Right (2b): Pareto sweep over rho in [0, 1]
+    const rL = midX + 42, rR = 16, rT = 32, rB = H - 36;
+    const rw = W - rL - rR, rh = rB - rT;
+    const toRX = r => rL + r * rw;
+    const toRY = a => rB - a * rh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? `(2b) 回放比例 ρ 帕累托曲线 (ρ*=${sweep.optimalReplayRatio.toFixed(2)})` : `(2b) Replay Pareto Sweep (rho*=${sweep.optimalReplayRatio.toFixed(2)})`, midX + 12, 18);
+
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+      const y = toRY(v);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(`${Math.round(v * 100)}%`, midX + 6, y + 3);
+    });
+
+    const drawSeries = (key, col, lwLine, dash) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lwLine; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      sweep.points.forEach((pt, idx) => {
+        const x = toRX(pt.rho), y = toRY(pt[key]);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawSeries("textAcc", pal.teal, 2.0, [4, 3]);
+    drawSeries("audioAcc", pal.green, 2.0, [4, 3]);
+    drawSeries("jointHarmonic", pal.indigo, 2.8, []);
+
+    // Optimal knee star marker
+    const ox = toRX(sweep.optimalReplayRatio), oy = toRY(sweep.optimalJointHarmonic);
+    ctx.fillStyle = pal.amber; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(ox, oy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Current rho vertical cursor
+    const cx = toRX(rep.rho);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, rT); ctx.lineTo(cx, rB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pal.indigo; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, toRY(rep.jointHarmonic), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    [0.0, 0.25, 0.5, 0.75, 1.0].forEach(rv => ctx.fillText(rv.toFixed(2), toRX(rv) - 10, H - 19));
+    ctx.fillStyle = pal.indigo; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? `— 联合调和均值 H(ρ) · 峰值 ${(sweep.optimalJointHarmonic * 100).toFixed(2)}%` : `— Harmonic H(rho) · Peak ${(sweep.optimalJointHarmonic * 100).toFixed(2)}%`, rL + 4, H - 5);
+  }
+
+  function drawDpoCanvas(dpo) {
+    const canvas = document.getElementById("dpoCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.56);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // Left (3a): Sweep length ratio |y_w| / |y_l| in [0.5, 3.5]
+    const pL = 44, pR = 14, pT = 32, pB = 36;
+    const lw = midX - pL - pR, lh = H - pT - pB;
+    const toRX = r => pL + ((r - 0.5) / 3.0) * lw;
+    const yMin = -3.0, yMax = 2.0;
+    const toMY = m => H - pB - ((Math.max(yMin, Math.min(yMax, m)) - yMin) / (yMax - yMin)) * lh;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(3a) 长度比 |y_w|/|y_l| 下的偏好边际翻号" : "(3a) Preference Margin Sign-Flip vs. |y_w|/|y_l|", 10, 18);
+
+    // Negative danger zone shaded below 0
+    const y0 = toMY(0.0);
+    ctx.fillStyle = "rgba(180, 35, 24, 0.09)";
+    ctx.fillRect(pL, y0, lw, H - pB - y0);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pL, y0); ctx.lineTo(midX - pR, y0); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [-2, -1, 0, 1, 2].forEach(v => {
+      const y = toMY(v);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      if (v !== 0) { ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(midX - pR, y); ctx.stroke(); }
+      ctx.fillStyle = v === 0 ? pal.red : pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(0), 10, y + 3);
+    });
+
+    const sweepSeries = (key, col, dash) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const ratio = 0.5 + (i / 60) * 3.0;
+        const sim = Sim09.dpoDurationBiasDemo({
+          avgLogpW: state.avgLogpW,
+          lenW: ratio * state.lenL,
+          lenL: state.lenL,
+          gammaSimpo: state.gammaSimpo
+        });
+        const x = toRX(ratio), y = toMY(sim[key]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+
+    sweepSeries("dpoMatchedMargin", pal.teal, [4, 3]);
+    sweepSeries("dpoSkewedMargin", pal.red, []);
+    sweepSeries("simpoMargin", pal.green, []);
+
+    const curRatio = Math.max(0.5, Math.min(3.5, dpo.lengthRatio));
+    const cx = toRX(curRatio);
+    ctx.strokeStyle = pal.indigo; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, pT); ctx.lineTo(cx, H - pB); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [[toMY(dpo.dpoSkewedMargin), pal.red], [toMY(dpo.simpoMargin), pal.green]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, yy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    ctx.fillStyle = pal.red; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(zh ? "Δ<0 翻号惩罚长好句！" : "Delta<0 Penalizes Winner!", pL + 6, H - pB - 8);
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    [0.5, 1.0, 2.0, 3.0].forEach(rv => ctx.fillText(`${rv.toFixed(1)}×`, toRX(rv) - 10, H - 19));
+    ctx.fillStyle = pal.green; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "— SimPO  — 偏移DPO  -- 配对DPO" : "— SimPO  — Skew DPO  -- Matched DPO", pL + 4, H - 5);
+
+    // Right (3b): Bar comparison of current margins
+    const rL = midX + 34, rR = 14, rT = 36, rB = H - 46;
+    const rw = W - rL - rR;
+    const bZero = rT + (rB - rT) * 0.48;
+    const scale = (rB - rT) * 0.44 / 2.5;
+
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(3b) 当前点边际对照" : "(3b) Current Margins", midX + 12, 18);
+
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(rL, bZero); ctx.lineTo(W - rR, bZero); ctx.stroke();
+
+    const items = [
+      { lbl: zh ? "配对DPO" : "Match DPO", val: dpo.dpoMatchedMargin, col: pal.teal },
+      { lbl: zh ? "偏移DPO" : "Skew DPO", val: dpo.dpoSkewedMargin, col: dpo.dpoSkewedMargin < 0 ? pal.red : pal.teal },
+      { lbl: "SimPO", val: dpo.simpoMargin, col: dpo.simpoMargin < 0 ? pal.red : pal.green }
+    ];
+    const cw = rw / items.length;
+    ctx.textAlign = "center";
+    items.forEach((it, idx) => {
+      const bx = rL + idx * cw + cw * 0.5;
+      const bw = 38;
+      const clamped = Math.max(-2.5, Math.min(2.5, it.val));
+      const bh = clamped * scale;
+      ctx.fillStyle = it.col;
+      if (bh >= 0) ctx.fillRect(bx - bw / 2, bZero - bh, bw, Math.max(2, bh));
+      else ctx.fillRect(bx - bw / 2, bZero, bw, Math.max(2, -bh));
+      ctx.fillStyle = pal.ink; ctx.font = "bold 9.5px monospace";
+      ctx.fillText((it.val >= 0 ? "+" : "") + it.val.toFixed(3), bx, bh >= 0 ? (bZero - bh - 5) : (bZero - bh + 12));
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
+      ctx.fillText(it.lbl, bx, rB + 16);
+    });
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    ctx.fillText(`L_DPO=${dpo.dpoSkewedLoss.toFixed(3)} · L_SimPO=${dpo.simpoLoss.toFixed(3)}`, rL + rw * 0.5, H - 8);
+    ctx.textAlign = "left";
+  }
+
+  function renderMixTable(mix) {
+    const tbody = document.getElementById("mixTbody");
+    if (!tbody) return;
+    const names = DOMAIN_NAMES[state.lang === "en" ? "en" : "zh"];
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = mix.sizes.map((sz, i) =>
+        `<tr><td>${Core.escHtml(names[i])}</td><td>${sz.toFixed(1)}</td><td>${(mix.naturalProbs[i] * 100).toFixed(2)}%</td><td><strong>${(mix.probs[i] * 100).toFixed(2)}%</strong></td><td>${mix.relOversample[i].toFixed(3)}×</td></tr>`
+      ).join("");
+      return;
+    }
+    clearEl(tbody);
+    mix.sizes.forEach((sz, i) => {
+      const tr = document.createElement("tr");
+      if (i === 4) tr.className = "is-selected";
+      [
+        names[i],
+        sz.toFixed(1),
+        `${(mix.naturalProbs[i] * 100).toFixed(2)}%`,
+        `${(mix.probs[i] * 100).toFixed(2)}%`,
+        `${mix.relOversample[i].toFixed(3)}×`
+      ].forEach((txt, colIdx) => {
+        const td = document.createElement("td");
+        if (colIdx === 3) {
+          const st = document.createElement("strong");
+          st.textContent = txt;
+          td.appendChild(st);
+        } else {
+          td.textContent = txt;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const sizes = [50.0, 25.0, 15.0, 8.0, state.d5Size];
+    const mix = Sim09.temperatureScaledMix(sizes, state.tMix);
+    const muIso = state.freezeBackbone ? Infinity : 0.0;
+    const rep = Sim09.voiceTaxReplayPoint(state.rhoTxt, { nSteps: state.nSteps, muIso });
+    const sweep = Sim09.voiceTaxReplaySweep({ nSteps: state.nSteps, muIso });
+    const dpo = Sim09.dpoDurationBiasDemo({
+      avgLogpW: state.avgLogpW,
+      lenW: state.lenW,
+      lenL: state.lenL,
+      gammaSimpo: state.gammaSimpo
+    });
+
+    // Controls sync
+    document.getElementById("tmixRange").value = state.tMix.toFixed(2);
+    document.getElementById("tmixVal").textContent = state.tMix.toFixed(2);
+    document.getElementById("lowResRange").value = state.d5Size.toFixed(1);
+    document.getElementById("lowResVal").textContent = state.d5Size.toFixed(1);
+    document.querySelectorAll("button[data-tmix]").forEach(b => {
+      b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.tmix) - state.tMix) < 0.03));
+    });
+
+    document.getElementById("rhoRange").value = state.rhoTxt.toFixed(2);
+    document.getElementById("rhoVal").textContent = state.rhoTxt.toFixed(2);
+    document.getElementById("stepsRange").value = String(state.nSteps);
+    document.getElementById("stepsVal").textContent = String(state.nSteps);
+    document.getElementById("freezeToggle").checked = state.freezeBackbone;
+    document.querySelectorAll("button[data-rho]").forEach(b => {
+      b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.rho) - state.rhoTxt) < 0.015));
+    });
+
+    document.getElementById("lenWRange").value = String(state.lenW);
+    document.getElementById("lenWVal").textContent = String(state.lenW);
+    document.getElementById("lenLRange").value = String(state.lenL);
+    document.getElementById("lenLVal").textContent = String(state.lenL);
+    document.getElementById("avgWRange").value = state.avgLogpW.toFixed(2);
+    document.getElementById("avgWVal").textContent = state.avgLogpW.toFixed(2);
+    document.getElementById("gammaRange").value = state.gammaSimpo.toFixed(2);
+    document.getElementById("gammaVal").textContent = state.gammaSimpo.toFixed(2);
+
+    document.getElementById("ceMixBtn").setAttribute("aria-pressed", String(state.ceMode === "mix"));
+    document.getElementById("ceReplayBtn").setAttribute("aria-pressed", String(state.ceMode === "replay"));
+    document.getElementById("ceDpoBtn").setAttribute("aria-pressed", String(state.ceMode === "dpo"));
+
+    const statusBadge = document.getElementById("statusBadge");
+    if (statusBadge) {
+      statusBadge.textContent = `T_mix=${state.tMix.toFixed(2)} · ρ_txt=${state.rhoTxt.toFixed(2)} · Δ_DPO=${dpo.dpoSkewedMargin.toFixed(2)} vs Δ_SimPO=${dpo.simpoMargin >= 0 ? "+" : ""}${dpo.simpoMargin.toFixed(2)}`;
+    }
+
+    // Tab 1 KPIs
+    document.getElementById("outEnt").textContent = `${mix.entropyNats.toFixed(4)} nats`;
+    document.getElementById("subEnt").textContent = `N_eff = ${mix.effectiveDomains.toFixed(2)} / 5 (${(mix.normalizedEntropy * 100).toFixed(1)}%)`;
+    document.getElementById("cardEnt").className = mix.normalizedEntropy < 0.55 ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outBoost").textContent = `${mix.lowResourceBoost.toFixed(3)}×`;
+    document.getElementById("subBoost").textContent = `D5: ${(mix.naturalProbs[4] * 100).toFixed(1)}% -> ${(mix.lowResourceShare * 100).toFixed(2)}%`;
+    document.getElementById("cardBoost").className = (mix.lowResourceShare < 0.015 || mix.lowResourceBoost > 7.5) ? "kpi-card danger" : "kpi-card";
+
+    document.getElementById("outDom").textContent = `${(mix.dominantShare * 100).toFixed(1)}%`;
+    document.getElementById("subDom").textContent = `L₁ = ${mix.l1ToUniform.toFixed(4)}`;
+    document.getElementById("badgeMix").textContent = `T_mix=${mix.tMix.toFixed(2)} · H=${mix.entropyNats.toFixed(3)} · D5 ${mix.lowResourceBoost.toFixed(2)}×`;
+
+    const exMix = document.getElementById("explainMix");
+    const starved = mix.lowResourceShare < 0.015;
+    const overfit = mix.lowResourceBoost > 7.5;
+    exMix.className = (starved || overfit) ? "note-box alert" : "note-box";
+    exMix.textContent = starved
+      ? (zh ? `头部垄断警示（T_mix=${mix.tMix.toFixed(2)}）：最大域吞噬 ${(mix.dominantShare * 100).toFixed(1)}% 预算，低资源域 D5 被压至 ${(mix.lowResourceShare * 100).toFixed(3)}%，几乎无梯度更新。`
+            : `Head-monopoly alert (T_mix=${mix.tMix.toFixed(2)}): dominant domain consumes ${(mix.dominantShare * 100).toFixed(1)}% while D5 shrinks to ${(mix.lowResourceShare * 100).toFixed(3)}%.`)
+      : (overfit
+        ? (zh ? `过采样风险警示（T_mix=${mix.tMix.toFixed(2)}）：低资源域 D5 被放大 ${mix.lowResourceBoost.toFixed(2)}×，多 epoch 重复背诵极易诱发局部过拟合。`
+              : `Oversampling alert (T_mix=${mix.tMix.toFixed(2)}): D5 is boosted ${mix.lowResourceBoost.toFixed(2)}x, risking multi-epoch memorization.`)
+        : (zh ? `平衡温区（T_mix=${mix.tMix.toFixed(2)}）：有效域数 N_eff=${mix.effectiveDomains.toFixed(2)}，D5 由 ${(mix.naturalProbs[4] * 100).toFixed(1)}% 稳健抬升至 ${(mix.lowResourceShare * 100).toFixed(2)}%（${mix.lowResourceBoost.toFixed(2)}×）。`
+              : `Balanced regime (T_mix=${mix.tMix.toFixed(2)}): N_eff=${mix.effectiveDomains.toFixed(2)} domains; D5 lifts cleanly from ${(mix.naturalProbs[4] * 100).toFixed(1)}% to ${(mix.lowResourceShare * 100).toFixed(2)}% (${mix.lowResourceBoost.toFixed(2)}x).`));
+
+    // Tab 2 KPIs
+    document.getElementById("outTxtAcc").textContent = `${(rep.textAcc * 100).toFixed(2)}%`;
+    document.getElementById("subTxtAcc").textContent = zh ? `语音税 -${(rep.voiceTaxDrop * 100).toFixed(2)} pp` : `Voice tax -${(rep.voiceTaxDrop * 100).toFixed(2)} pp`;
+    document.getElementById("cardTxtAcc").className = rep.voiceTaxDrop > 0.20 ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outAudAcc").textContent = `${(rep.audioAcc * 100).toFixed(2)}%`;
+    document.getElementById("subAudAcc").textContent = zh ? `音频配额 ${((1 - rep.rho) * 100).toFixed(0)}%` : `Audio share ${((1 - rep.rho) * 100).toFixed(0)}%`;
+
+    document.getElementById("outHarm").textContent = `${(rep.jointHarmonic * 100).toFixed(2)}%`;
+    const boundTxt = Number.isFinite(rep.driftBoundEq0910) ? rep.driftBoundEq0910.toFixed(4) : "∞";
+    document.getElementById("subHarm").textContent = `Eq.(9-10) <= ${boundTxt}`;
+    document.getElementById("cardHarm").className = rep.jointHarmonic < 0.50 ? "kpi-card danger" : "kpi-card good";
+    document.getElementById("badgeReplay").textContent = `ρ=${rep.rho.toFixed(2)} · H=${(rep.jointHarmonic * 100).toFixed(2)}% · ρ*=${sweep.optimalReplayRatio.toFixed(2)}`;
+
+    const exRep = document.getElementById("explainReplay");
+    exRep.className = (!state.freezeBackbone && rep.rho < 0.05) ? "note-box alert" : "note-box";
+    exRep.textContent = state.freezeBackbone
+      ? (zh ? `冻结骨干模式（μ_iso=∞，对应 Stage 1/3 或 MoLoRA 路由冻结）：文本准确率严格锁定 78.00%（零语音税），Eq. (9-10) 漂移上界恒为 0.0000。`
+            : `Frozen backbone mode (mu_iso=inf, Stage 1/3 or MoLoRA): text accuracy stays locked at 78.00% (zero voice tax) with Eq. (9-10) drift bound identically 0.0000.`)
+      : (rep.rho < 0.05
+        ? (zh ? `灾难性遗忘警示（ρ_txt=${rep.rho.toFixed(2)}）：缺少文本回放锚定，S=${state.nSteps} 步后文本准确率暴跌 ${(rep.voiceTaxDrop * 100).toFixed(2)} 个百分点，Eq. (9-10) 上界发散为 ${boundTxt}。`
+              : `Catastrophic forgetting alert (rho_txt=${rep.rho.toFixed(2)}): without text replay, text accuracy drops ${(rep.voiceTaxDrop * 100).toFixed(2)} pp after ${state.nSteps} steps (Eq. 9-10 bound = ${boundTxt}).`)
+        : (zh ? `当前 ρ_txt=${rep.rho.toFixed(2)}，文本保留 ${(rep.textAcc * 100).toFixed(2)}%，音频习得 ${(rep.audioAcc * 100).toFixed(2)}%，联合调和均值 ${(rep.jointHarmonic * 100).toFixed(2)}%（当前 S=${state.nSteps} 最优拐点 ρ*=${sweep.optimalReplayRatio.toFixed(2)}，峰值 ${(sweep.optimalJointHarmonic * 100).toFixed(2)}%）。`
+              : `At rho_txt=${rep.rho.toFixed(2)}, text=${(rep.textAcc * 100).toFixed(2)}%, audio=${(rep.audioAcc * 100).toFixed(2)}%, harmonic H=${(rep.jointHarmonic * 100).toFixed(2)}% (optimal knee rho*=${sweep.optimalReplayRatio.toFixed(2)}, peak ${(sweep.optimalJointHarmonic * 100).toFixed(2)}%).`));
+
+    // Tab 3 KPIs
+    document.getElementById("outRawGap").textContent = `${dpo.rawSeqGap >= 0 ? "+" : ""}${dpo.rawSeqGap.toFixed(2)}`;
+    document.getElementById("subRawGap").textContent = `win ${dpo.rawSeqLogpW.toFixed(1)} vs lose ${dpo.rawSeqLogpL.toFixed(1)}`;
+    document.getElementById("cardRawGap").className = dpo.rawSeqGap < 0 ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outDpo").textContent = `${dpo.dpoSkewedMargin >= 0 ? "+" : ""}${dpo.dpoSkewedMargin.toFixed(4)}`;
+    document.getElementById("subDpo").textContent = `Loss ${dpo.dpoSkewedLoss.toFixed(4)} · Match ${dpo.dpoMatchedMargin >= 0 ? "+" : ""}${dpo.dpoMatchedMargin.toFixed(2)}`;
+    document.getElementById("cardDpo").className = dpo.dpoSkewedMargin < 0 ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outSimpo").textContent = `${dpo.simpoMargin >= 0 ? "+" : ""}${dpo.simpoMargin.toFixed(4)}`;
+    document.getElementById("subSimpo").textContent = `Loss ${dpo.simpoLoss.toFixed(4)}`;
+    document.getElementById("cardSimpo").className = dpo.simpoMargin < 0 ? "kpi-card danger" : "kpi-card good";
+    document.getElementById("badgeDpo").textContent = `|y_w|/|y_l|=${dpo.lengthRatio.toFixed(2)}× · DPO ${dpo.dpoSkewedMargin.toFixed(2)} vs SimPO ${dpo.simpoMargin >= 0 ? "+" : ""}${dpo.simpoMargin.toFixed(2)}`;
+
+    const exDpo = document.getElementById("explainDpo");
+    const flipped = dpo.dpoSkewedMargin < 0 && dpo.simpoMargin > 0;
+    exDpo.className = flipped ? "note-box alert" : "note-box";
+    exDpo.textContent = flipped
+      ? (zh ? `长度偏置翻号触发：好回答逐 token 质量明显更高（${dpo.avgLogpW.toFixed(2)} > ${dpo.avgLogpL.toFixed(2)}），但长度比达 ${dpo.lengthRatio.toFixed(2)}×。未归一化原始似然差翻负为 ${dpo.rawSeqGap.toFixed(2)}，偏移参考 DPO 边际翻负为 ${dpo.dpoSkewedMargin.toFixed(4)}（Loss=${dpo.dpoSkewedLoss.toFixed(4)}），而长度归一化的 SimPO 仍稳稳判胜（+${dpo.simpoMargin.toFixed(4)}）！`
+            : `Length-bias sign flip triggered: winner has higher per-token log-prob (${dpo.avgLogpW.toFixed(2)} > ${dpo.avgLogpL.toFixed(2)}), yet at ${dpo.lengthRatio.toFixed(2)}x duration raw gap flips to ${dpo.rawSeqGap.toFixed(2)} and skewed-ref DPO flips to ${dpo.dpoSkewedMargin.toFixed(4)} (Loss=${dpo.dpoSkewedLoss.toFixed(4)}), while length-normalized SimPO stays positive (+${dpo.simpoMargin.toFixed(4)})!`)
+      : (zh ? `当前长度比 ${dpo.lengthRatio.toFixed(2)}×：偏移参考 DPO 边际 ${dpo.dpoSkewedMargin >= 0 ? "+" : ""}${dpo.dpoSkewedMargin.toFixed(4)}，SimPO 边际 ${dpo.simpoMargin >= 0 ? "+" : ""}${dpo.simpoMargin.toFixed(4)}。试着拉大 |y_w| 观察 DPO 穿越零线。`
+            : `At length ratio ${dpo.lengthRatio.toFixed(2)}x: skewed-ref DPO margin is ${dpo.dpoSkewedMargin >= 0 ? "+" : ""}${dpo.dpoSkewedMargin.toFixed(4)}, SimPO margin is ${dpo.simpoMargin >= 0 ? "+" : ""}${dpo.simpoMargin.toFixed(4)}. Increase |y_w| to see DPO cross zero.`);
+
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 1 · 温度缩放多域混合：" }, { code: "p_i(T_mix) = exp((ln D_i - max_j ln D_j) / T_mix) / Σ_k exp((ln D_k - max_j ln D_j) / T_mix)" }, "，有效香农熵 ", { code: "H(p) = -Σ p_i ln p_i" }, "，有效域数 ", { code: "N_eff = exp(H)" }, "（与 ", { code: "data_curriculum_mixer.temperature_scaled_mix" }, " 逐位一致）。"],
+      [{ b: "• Tab 2 · 文本回放防遗忘 ODE 与 Eq. (9-10) 上界：" }, { code: "r_txt(S) = r_eq + (1 - r_eq)·exp(-(λ_f + λ_r)S)" }, "，", { code: "a_aud(S) = 0.86·(1 - exp(-γ_a(1 - ρ)S))" }, "，", { code: "ΔL_txt <= ((1 - ρ)ḡ²) / (ρκ_rep + μ_iso) + β_anc D_KL (1 - ρ)" }, "（与 ", { code: "data_pretraining.text_replay_pareto_and_bound" }, " 误差 ≤ 1e-12）。"],
+      [{ b: "• Tab 3 · DPO vs SimPO 长度偏置：" }, { code: "Δ_DPO = β_DPO [(log π(y_w) - log π_ref(y_w)) - (log π(y_l) - log π_ref(y_l))]" }, "；", { code: "Δ_SimPO = (β_SimPO/|y_w|) log π(y_w) - (β_SimPO/|y_l|) log π(y_l) - γ_SimPO" }, "，损失 ", { code: "L = softplus(-Δ)" }, "（与 ", { code: "grpo_dpo_diffro_toy.dpo_duration_bias_demo" }, " 误差 ≤ 1e-12）。"]
+    ] : [
+      [{ b: "• Tab 1 · Temperature-Scaled Domain Mixing: " }, { code: "p_i(T_mix) = exp((ln D_i - max ln D) / T_mix) / Z" }, ", Shannon entropy ", { code: "H(p) = -sum p_i ln p_i" }, ", effective domains ", { code: "N_eff = exp(H)" }, " (exact match to ", { code: "data_curriculum_mixer.temperature_scaled_mix" }, ")."],
+      [{ b: "• Tab 2 · Text-Replay Anti-Forgetting ODE & Eq. (9-10) Bound: " }, { code: "r_txt(S) = r_eq + (1 - r_eq)*exp(-(lam_f + lam_r)*S)" }, ", ", { code: "a_aud(S) = 0.86*(1 - exp(-gamma_a*(1-rho)*S))" }, ", ", { code: "Delta L_txt <= ((1-rho)*g^2)/(rho*kappa_rep + mu_iso) + beta_anc*KL*(1-rho)" }, " (matches ", { code: "data_pretraining.text_replay_pareto_and_bound" }, " within 1e-12)."],
+      [{ b: "• Tab 3 · DPO vs. SimPO Length Bias: " }, { code: "Delta_DPO = beta_DPO*((log pi_w - log ref_w) - (log pi_l - log ref_l))" }, "; ", { code: "Delta_SimPO = (beta_SimPO/|y_w|)log pi_w - (beta_SimPO/|y_l|)log pi_l - gamma" }, ", ", { code: "L = softplus(-Delta)" }, " (matches ", { code: "grpo_dpo_diffro_toy.dpo_duration_bias_demo" }, " within 1e-12)."]
+    ]);
+
+    renderMixTable(mix);
+    drawMixCanvas(mix);
+    drawReplayCanvas(rep, sweep);
+    drawDpoCanvas(dpo);
+    Core.schedulePostHeight();
+  }
+
+  // Events
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => { setActiveTab(id, false); update(); });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      else if (e.key === "ArrowLeft") setActiveTab(TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+    });
+  });
+
+  document.getElementById("tmixRange").addEventListener("input", e => { state.tMix = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-tmix]").forEach(btn => {
+    btn.addEventListener("click", () => { state.tMix = Number(btn.dataset.tmix); state.ceMode = ""; update(); });
+  });
+  document.getElementById("lowResRange").addEventListener("input", e => { state.d5Size = Number(e.target.value); update(); });
+
+  document.getElementById("rhoRange").addEventListener("input", e => { state.rhoTxt = Number(e.target.value); state.ceMode = ""; update(); });
+  document.querySelectorAll("button[data-rho]").forEach(btn => {
+    btn.addEventListener("click", () => { state.rhoTxt = Number(btn.dataset.rho); state.ceMode = ""; update(); });
+  });
+  document.getElementById("stepsRange").addEventListener("input", e => { state.nSteps = Number(e.target.value); update(); });
+  document.getElementById("freezeToggle").addEventListener("change", e => { state.freezeBackbone = e.target.checked; update(); });
+
+  document.getElementById("lenWRange").addEventListener("input", e => { state.lenW = Number(e.target.value); state.ceMode = ""; update(); });
+  document.getElementById("lenLRange").addEventListener("input", e => { state.lenL = Number(e.target.value); state.ceMode = ""; update(); });
+  document.getElementById("avgWRange").addEventListener("input", e => { state.avgLogpW = Number(e.target.value); update(); });
+  document.getElementById("gammaRange").addEventListener("input", e => { state.gammaSimpo = Number(e.target.value); update(); });
+
+  document.getElementById("ceMixBtn").addEventListener("click", () => {
+    state.ceMode = "mix";
+    state.tMix = 0.35; state.d5Size = 2.0;
+    setActiveTab("mix", false);
+    update();
+  });
+  document.getElementById("ceReplayBtn").addEventListener("click", () => {
+    state.ceMode = "replay";
+    state.rhoTxt = 0.00; state.nSteps = 1000; state.freezeBackbone = false;
+    setActiveTab("replay", false);
+    update();
+  });
+  document.getElementById("ceDpoBtn").addEventListener("click", () => {
+    state.ceMode = "dpo";
+    state.lenW = 160; state.lenL = 80; state.avgLogpW = -1.10; state.gammaSimpo = 0.30;
+    setActiveTab("dpo", false);
+    update();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.tMix = 2.00; state.d5Size = 2.0;
+    state.rhoTxt = 0.55; state.nSteps = 1000; state.freezeBackbone = false;
+    state.lenW = 160; state.lenL = 80; state.avgLogpW = -1.10; state.gammaSimpo = 0.30;
+    state.ceMode = "";
+    update();
+  });
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    [
+      ["topNav", dict.navLabel],
+      ["ceGroup", dict.ceGroupLabel],
+      ["sim09Tablist", dict.tablistLabel],
+      ["tmixPresets", dict.tmixPresetsLabel],
+      ["rhoPresets", dict.rhoPresetsLabel],
+      ["mixTable", dict.mixTableLabel],
+      ["mixCanvas", dict.mixAria],
+      ["replayCanvas", dict.replayAria],
+      ["dpoCanvas", dict.dpoAria]
+    ].forEach(([id, lbl]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", lbl);
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    Core.syncSiteLinks(state.lang);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => { applyLang(); update(); });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  setActiveTab("mix", false);
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

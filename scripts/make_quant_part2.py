@@ -1723,8 +1723,9 @@ def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]
 
 
 def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
-    # Non-redundant 2-panel view: (a) Soft vs ST variance-reduction vs REINFORCE;
-    # (b) ST Bias-Variance Pareto trajectory with gradient cosine fidelity across T_g (E13-04).
+    # (a) Gumbel-Softmax temperature tradeoff: forward discreteness vs. backward ST variance (E13-04);
+    # (b) Audio-native flow-matching / diffusion RL routes: DiffRO vs. FlowTTS-GRPO vs. DiffusionNFT.
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
     from codes.chapters.ch10.chapter10_experiments import run_all_experiments as _run_ch11
 
     e13_04 = _run_ch11()["E13-04"]
@@ -1733,95 +1734,202 @@ def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
     sweep = e13_04["temp_sweep"]
     soft_vars = np.array([float(sweep[f"Tg_{t:.1f}"]["soft_var"]) for t in temps], dtype=float)
     st_vars = np.array([float(sweep[f"Tg_{t:.1f}"]["st_var"]) for t in temps], dtype=float)
-    st_bias = np.array([float(sweep[f"Tg_{t:.1f}"]["st_bias"]) for t in temps], dtype=float)
     st_cos = np.array([float(sweep[f"Tg_{t:.1f}"]["st_cos"]) for t in temps], dtype=float)
-    soft_red = np.array([float(sweep[f"Tg_{t:.1f}"]["soft_var_red_vs_rf"]) for t in temps], dtype=float)
-    st_red = np.array([float(sweep[f"Tg_{t:.1f}"]["st_var_red_vs_rf"]) for t in temps], dtype=float)
     soft_red_1 = float(sweep["Tg_1.0"]["soft_var_red_vs_rf"])
     st_red_1 = float(sweep["Tg_1.0"]["st_var_red_vs_rf"])
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
-    fig.subplots_adjust(wspace=0.32, top=0.82)
-    add_takeaway_suptitle(fig, "DiffRO 温度扫描：T_g=1.0 平衡方差压缩 (5.11× / 1.31×)\n与直通梯度方向保真 (cos = 0.971)")
+    # Exact forward discreteness (1 - H(y)/ln K) on the same E13-04 logits & seed=2026
+    z_d = np.array([0.8, 0.2, -0.4, 0.5, -0.9, 0.1], dtype=np.float64)
+    rng_disc = np.random.default_rng(2026)
+    u_mc = rng_disc.uniform(1e-7, 1.0 - 1e-7, size=(2000, len(z_d)))
+    g_mc = -np.log(-np.log(u_mc))
+    fwd_disc_list: list[float] = []
+    ln_k = math.log(len(z_d))
+    for tg in temps:
+        lg = (z_d[None, :] + g_mc) / tg
+        lg -= lg.max(axis=1, keepdims=True)
+        p = np.exp(lg)
+        p /= p.sum(axis=1, keepdims=True)
+        ent = float(np.mean(-np.sum(p * np.log(np.clip(p, 1e-12, 1.0)), axis=1)))
+        fwd_disc_list.append(1.0 - ent / ln_k)
+    fwd_disc = np.array(fwd_disc_list, dtype=float)
 
-    # (a) Soft vs Straight-Through variance-reduction ratio over REINFORCE
-    ax = axes[0]
-    ax.axhspan(0.02, 1.0, color=PALETTE["rust"], alpha=0.08, label="低于 1×：方差反超 REINFORCE 恶化区")
-    ax.axvspan(0.5, 1.0, color=PALETTE["teal"], alpha=0.10, label="工程作业带 $T_g \\in [0.5, 1.0]$")
-    ax.axhline(1.0, color=PALETTE["rust"], linestyle="--", linewidth=1.5, label=f"REINFORCE 基线 (1.0×, var={rf_var:.3f})")
-    ax.axvline(1.0, color=PALETTE["slate"], linestyle=":", linewidth=1.4)
-    ax.plot(temps, soft_red, marker="o", markersize=6.5, linewidth=2.4, color=PALETTE["blue"],
-            label="DiffRO 纯软分支方差压缩比")
-    ax.plot(temps, st_red, marker="D", markersize=6.0, linewidth=2.2, linestyle="--", color=PALETTE["teal"],
-            label="DiffRO 直通 ST 方差压缩比")
+    fig = plt.figure(figsize=(13.2, 5.2))
+    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.00, 1.15], wspace=0.33, top=0.81, bottom=0.14, left=0.068, right=0.988)
+    add_takeaway_suptitle(
+        fig,
+        "Ch13 DiffRO 温度权衡（前向离散度 vs. 反向直通方差）与音频原生流匹配/扩散 RL 对比",
+    )
 
-    ax.scatter([1.0, 1.0], [soft_red_1, st_red_1], color=[PALETTE["blue"], PALETTE["teal"]], s=80, edgecolor="#111111", zorder=6)
-    ax.annotate(f"$T_g=1.0$ 纯软降噪 {soft_red_1:.2f}×",
-                xy=(1.0, soft_red_1), xytext=(0.12, 16.0), fontsize=8.1, fontweight="bold", color=PALETTE["blue"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.7})
-    ax.annotate(f"$T_g=1.0$ 直通 ST：{st_red_1:.2f}×",
-                xy=(1.0, st_red_1), xytext=(0.12, 3.6), fontsize=8.1, color=PALETTE["teal"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
-    ax.annotate("$T_g=0.1$ 低温抖动\nST 方差为 REINFORCE 23×",
-                xy=(0.1, float(st_red[0])), xytext=(0.68, 0.068), fontsize=8.0, color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
-    add_better_corner(ax, "down-right", "↑ 越上方差越小", xy=(0.97, 0.30))
+    # ---- (a) Forward Discreteness vs. Backward Straight-Through Variance across T_g ----
+    ax = fig.add_subplot(gs[0, 0])
+    ax.axhspan(rf_var, 45.0, color=PALETTE["rust"], alpha=0.07, zorder=0)
+    ax.axvspan(0.5, 1.0, color=PALETTE["teal"], alpha=0.09, zorder=0)
+    l_rf = ax.axhline(
+        rf_var, color=PALETTE["rust"], linestyle="--", linewidth=1.45,
+        label=f"REINFORCE 基线 ({rf_var:.3f})", zorder=2,
+    )
+    ax.axvline(1.0, color=PALETTE["slate"], linestyle=":", linewidth=1.2, zorder=2)
+    l_st, = ax.plot(
+        temps, st_vars, marker="D", markersize=6.2, linewidth=2.4, color=PALETTE["teal"],
+        label="反向直通 ST 方差（左轴）", zorder=4,
+    )
+    l_soft, = ax.plot(
+        temps, soft_vars, marker="o", markersize=5.6, linewidth=2.0, linestyle="--", color=PALETTE["blue"],
+        label="纯软分支方差（左轴）", zorder=4,
+    )
+    ax.scatter([1.0], [st_vars[3]], color=PALETTE["teal"], s=92, marker="D", edgecolor="#111111", zorder=6)
+
+    ax_r = ax.twinx()
+    l_disc, = ax_r.plot(
+        temps, fwd_disc, marker="^", markersize=6.2, linewidth=2.3, linestyle="-.", color=PALETTE["ochre"],
+        label="前向离散度 1-H/lnK（右轴）", zorder=5,
+    )
+    ax_r.set_ylim(0.0, 1.08)
+    ax_r.set_ylabel("前向软分布离散度（1 = 独热，右轴）")
+    style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["ochre"])
+
+    ax.annotate(
+        "$T_g=0.1$ 低温高离散\nST 方差反超基线 23×",
+        xy=(0.1, float(st_vars[0])), xytext=(0.22, 13.0),
+        fontsize=8.3, fontweight="bold", color=PALETTE["rust"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
+        bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7},
+        zorder=7,
+    )
+    ax.annotate(
+        f"$T_g=1.0$ 作业甜点\nST {st_red_1:.2f}× / 软 {soft_red_1:.2f}×\n$\\cos={st_cos[3]:.3f}$",
+        xy=(1.0, float(st_vars[3])), xytext=(1.22, 2.35),
+        fontsize=8.2, fontweight="bold", color=PALETTE["teal"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
+        bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.75},
+        zorder=7,
+    )
+    ax_r.annotate(
+        f"$T_g=4.0$ 过热松弛\n离散度仅 {fwd_disc[-1]:.2f}",
+        xy=(4.0, float(fwd_disc[-1])), xytext=(1.58, 0.27),
+        fontsize=8.2, color=PALETTE["ochre"], fontweight="bold",
+        arrowprops={"arrowstyle": "->", "color": PALETTE["ochre"], "lw": 0.95},
+        bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FAF3E4", "edgecolor": PALETTE["ochre"], "lw": 0.7},
+        zorder=7,
+    )
 
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([0.1, 0.3, 0.5, 1.0, 2.0, 4.0])
     ax.set_xticklabels(["0.1", "0.3", "0.5", "1.0", "2.0", "4.0"])
-    ax.set_xlim(0.085, 4.8)
-    ax.set_ylim(0.025, 1200.0)
+    ax.set_xlim(0.085, 4.9)
+    ax.set_ylim(0.00055, 42.0)
     ax.set_xlabel("Gumbel-Softmax 温度 $T_g$（对数刻度，对应 E13-04）")
-    ax.set_ylabel("相对 REINFORCE 方差压缩倍数（$\\times$，对数刻度）")
-    ax.set_title("(a) 纯软 vs. 直通 ST 相对 REINFORCE 方差压缩比", fontsize=10.0, pad=8)
+    ax.set_ylabel("反向梯度估计总方差（对数刻度，越低越稳）")
+    ax.set_title("(a) 前向离散度 vs. 反向直通方差温度权衡", fontsize=10.2, pad=8)
     ax.grid(True, which="both", alpha=0.45)
-    ax.legend(loc="upper left", fontsize=7.8, frameon=True)
 
-    # (b) Bias-Variance-Cosine Pareto Trajectory (eliminates inverse-axis redundancy!)
-    ax = axes[1]
-    ax.axvline(rf_var, color=PALETTE["rust"], linestyle=":", linewidth=1.6,
-               label=f"REINFORCE 无偏基线方差 ({rf_var:.3f})")
-    ax.plot(st_vars, st_bias, color=PALETTE["blue"], linewidth=2.2, zorder=3,
-            label="直通 ST 温度扫描帕累托轨迹 ($T_g: 0.1 \\to 4.0$)")
-    pt_cols = [PALETTE["rust"], PALETTE["ochre"], PALETTE["teal"], PALETTE["teal"], PALETTE["blue"], PALETTE["plum"]]
-    pt_offsets = [
-        (-86, 20),   # 0.1
-        (-22, -32),  # 0.3
-        (10, 22),    # 0.5
-        (16, 12),    # 1.0
-        (18, -4),    # 2.0
-        (14, -22),   # 4.0
+    handles = [l_st, l_soft, l_rf, l_disc]
+    labels = [h.get_label() for h in handles]
+    ax.legend(handles, labels, loc="lower left", fontsize=8.0, frameon=True)
+
+    # ---- (b) Audio-Native Flow-Matching / Diffusion RL Route Comparison ----
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_b.set_xlim(0.0, 10.0)
+    ax_b.set_ylim(0.0, 10.0)
+    ax_b.set_axis_off()
+    ax_b.set_title("(b) 音频原生离散直通与流匹配/扩散 RL 路线对比（Ch13）", fontsize=10.2, pad=8, color=INK_DARK)
+
+    routes = [
+        {
+            "y": 7.06,
+            "h": 2.72,
+            "col": PALETTE["teal"],
+            "tint": "#EAF4F1",
+            "title": "DiffRO",
+            "sub": "CosyVoice 3\n离散 Token 直通",
+            "flow": "机制：Logits → Gumbel-ST ($T_g$)\n直连冻结 ASR/SER（跳过声码器）",
+            "tradeoff": "权衡：免多步采样、低方差；\n受 $T_g$ 约束且仅限离散 Token",
+        },
+        {
+            "y": 4.04,
+            "h": 2.72,
+            "col": PALETTE["blue"],
+            "tint": "#EBF2F8",
+            "title": "FlowTTS-GRPO",
+            "sub": "Interspeech 2026\nODE 噪声轨迹",
+            "flow": "机制：确定性 Flow ODE → 等价 SDE\n轨迹采样接组相对优势（GRPO）",
+            "tradeoff": "权衡：直连不可微裁判 WER/SIM-o；\n多步 SDE 开销高且强噪易损高频",
+        },
+        {
+            "y": 1.02,
+            "h": 2.72,
+            "col": PALETTE["plum"],
+            "tint": "#F4EDF5",
+            "title": "DiffusionNFT",
+            "sub": "ICLR 2026 Oral\n前向加噪免反向 ODE",
+            "flow": "机制：前向加噪流匹配速度场 $v_\\theta$\n正/负奖励加权直接微调",
+            "tradeoff": "权衡：免反向 ODE 展开、保高频且\n兼容少步蒸馏；依赖奖励排序护栏",
+        },
     ]
-    for idx_t, (tv, sv, sb, sc, col, offs) in enumerate(zip(temps, st_vars, st_bias, st_cos, pt_cols, pt_offsets)):
-        sz = 115 if tv in (0.5, 1.0) else 72
-        mk = "D" if tv in (0.5, 1.0) else "o"
-        ax.scatter([sv], [sb], s=sz, marker=mk, color=col, edgecolor="#111111", zorder=6)
-        ax.annotate(f"$T_g={tv:g}$\n($\\cos={sc:.3f}$)",
-                    xy=(sv, sb), textcoords="offset points", xytext=offs,
-                    fontsize=8.0, fontweight=("bold" if tv == 1.0 else "normal"), color=col,
-                    arrowprops={"arrowstyle": "-", "color": col, "lw": 0.75})
 
-    ax.axvspan(0.18, 1.50, color=PALETTE["teal"], alpha=0.07, zorder=0)
-    ax.annotate("工程折衷拐点\n低方差 + 高余弦 (>0.97)",
-                xy=(float(st_vars[3]), float(st_bias[3])), xytext=(0.035, 0.12),
-                ha="left", va="center", fontsize=8.0, fontweight="bold", color=PALETTE["teal"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
-    add_better_corner(ax, "down-left", "↙ 越左下（低方差+低偏差）越优", xy=(0.03, 0.04))
+    for rt in routes:
+        y0, rh, col, tint = rt["y"], rt["h"], rt["col"], rt["tint"]
+        ax_b.add_patch(
+            FancyBboxPatch(
+                (0.06, y0), 9.88, rh,
+                boxstyle="round,pad=0.02,rounding_size=0.18",
+                facecolor=PANEL_BG, edgecolor=col, linewidth=1.35, zorder=2,
+            )
+        )
+        ax_b.add_patch(
+            FancyBboxPatch(
+                (0.20, y0 + 0.18), 2.38, rh - 0.36,
+                boxstyle="round,pad=0.02,rounding_size=0.14",
+                facecolor=col, edgecolor=col, linewidth=0.8, zorder=3,
+            )
+        )
+        ax_b.text(
+            1.39, y0 + rh * 0.68, rt["title"],
+            ha="center", va="center", fontsize=9.6, fontweight="bold", color="#FFFFFF", zorder=4,
+        )
+        ax_b.text(
+            1.39, y0 + rh * 0.29, rt["sub"],
+            ha="center", va="center", fontsize=8.4, color="#F4F7FA", linespacing=1.22, zorder=4,
+        )
+        ax_b.add_patch(
+            FancyBboxPatch(
+                (2.76, y0 + rh * 0.49), 7.02, rh * 0.43,
+                boxstyle="round,pad=0.02,rounding_size=0.12",
+                facecolor=tint, edgecolor=col, linewidth=0.85, zorder=3,
+            )
+        )
+        ax_b.text(
+            2.96, y0 + rh * 0.705, rt["flow"],
+            ha="left", va="center", fontsize=8.4, fontweight="bold", color=col, linespacing=1.22, zorder=4,
+        )
+        ax_b.text(
+            2.96, y0 + rh * 0.235, rt["tradeoff"],
+            ha="left", va="center", fontsize=8.3, color=INK_DARK, linespacing=1.22, zorder=4,
+        )
 
-    ax.set_xscale("log")
-    ax.set_xlim(0.010, 26.0)
-    ax.set_ylim(0.0, 0.56)
-    ax.set_xlabel("直通 ST 梯度估计总方差（对数刻度，越左越稳）")
-    ax.set_ylabel("直通 ST 梯度 $L_2$ 偏差（越下越准）")
-    ax.set_title("(b) 直通 ST 偏差—方差帕累托轨迹与梯度方向余弦", fontsize=10.0, pad=8)
-    ax.grid(True, which="both", alpha=0.45)
-    ax.legend(loc="upper right", fontsize=7.9, frameon=True)
+    for ay0, ay1 in [(7.02, 6.80), (4.00, 3.78)]:
+        ax_b.add_patch(
+            FancyArrowPatch(
+                (1.39, ay0), (1.39, ay1),
+                arrowstyle="-|>,head_length=4.5,head_width=2.8",
+                color=PALETTE["slate"], linewidth=1.35, zorder=5,
+            )
+        )
+
+    ax_b.add_patch(
+        FancyBboxPatch(
+            (0.06, 0.04), 9.88, 0.72,
+            boxstyle="round,pad=0.02,rounding_size=0.14",
+            facecolor="#FAF3E4", edgecolor=PALETTE["ochre"], linewidth=1.0, zorder=2,
+        )
+    )
+    ax_b.text(
+        5.00, 0.40,
+        "演进：DiffRO 离散直通 → FlowTTS-GRPO 噪声轨迹 → DiffusionNFT 前向微调",
+        ha="center", va="center", fontsize=8.4, fontweight="bold", color=PALETTE["ochre"], zorder=4,
+    )
 
     return save_with_provenance(
         fig,
@@ -2576,52 +2684,72 @@ def make_fig65_ch13_wer_normalizer_bias() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig66_ch13_proxy_vs_human_mos() -> tuple[Path, dict[str, Any]]:
-    # Redesign #4: Strict left-to-right Red-Line 1 -> 2 -> 3 order + divider & right-only CMOS=0 line!
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.2))
-    fig.subplots_adjust(wspace=0.52, top=0.81)
-    add_takeaway_suptitle(fig, "音频评测三大红线：跨面板 MOS 漂移、UTMOS 天花板压缩与 SIM-r 信道染色反转")
+    # Strict Red-Line 1 -> 2A (7 regular vs +8th adversarial outlier Spearman collapse, E15-15) -> 2B (SIM-o vs SIM-r)
+    from codes.chapters.ch14.core.proxy_mos_metrics import (
+        proxy_calibration_and_ceiling_audit as _proxy_audit,
+        spearman_rank_corr as _spearman,
+    )
 
-    # (a) Red-Line 1: Exact E14-05 Cross-Panel Absolute MOS Drift (+0.83) vs Same-Panel Paired CMOS
+    fig, axes = plt.subplots(1, 3, figsize=(15.6, 5.4))
+    fig.subplots_adjust(wspace=0.48, top=0.81, bottom=0.14)
+    add_takeaway_suptitle(
+        fig,
+        "音频评测三大红线：跨面板 MOS 漂移、UTMOS 过优化秩反转（7 点 vs. 8 点）与 SIM-r 染色反转",
+    )
+
+    # (a) Red-Line 1: Exact E15-05 Cross-Panel Absolute MOS Drift (+0.83) vs Same-Panel Paired CMOS
     ax = axes[0]
     cats = ["弱锚点面板\n绝对 MOS", "强锚点面板\n绝对 MOS", "同面板配对\nCMOS (对基线)"]
     vals = [3.818, 2.989, 1.345]
     cis = [0.18, 0.16, 0.091]
-    xc = np.array([0.0, 1.0])
-    b_mos = ax.bar(xc, vals[:2], yerr=cis[:2], capsize=5, width=0.46,
-                   color=[PALETTE["ochre"], PALETTE["blue"]], edgecolor="#222222", lw=0.6)
+    xc = np.array([0.0, 1.12])
+    b_mos = ax.bar(
+        xc, vals[:2], yerr=cis[:2], capsize=5, width=0.46,
+        color=[PALETTE["ochre"], PALETTE["blue"]], edgecolor="#222222", lw=0.6,
+    )
     for bar, v, ci in zip(b_mos, vals[:2], cis[:2]):
-        ax.text(bar.get_x() + bar.get_width() / 2, v + ci + 0.07, f"{v:.3f}",
-                ha="center", fontsize=8.2, fontweight="bold", color=INK_DARK)
-    ax.plot([0.23, 0.50], [3.818, 3.818], color=PALETTE["rust"], linestyle=":", linewidth=1.1, alpha=0.8)
-    ax.plot([0.38, 0.77], [2.989, 2.989], color=PALETTE["rust"], linestyle=":", linewidth=1.1, alpha=0.8)
-    ax.annotate("", xy=(0.45, 2.989), xytext=(0.45, 3.818),
-                arrowprops={"arrowstyle": "<->", "color": PALETTE["rust"], "lw": 1.5, "shrinkA": 0, "shrinkB": 0})
-    ax.annotate("跨面板漂移\n$\\Delta = +0.83$ 分!",
-                xy=(0.46, 3.44), xytext=(0.94, 4.02), ha="center", va="center",
-                fontsize=8.0, fontweight="bold", color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0, "connectionstyle": "arc3,rad=0.12"},
-                bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+        ax.text(
+            bar.get_x() + bar.get_width() / 2, v + ci + 0.07, f"{v:.3f}",
+            ha="center", fontsize=8.3, fontweight="bold", color=INK_DARK,
+        )
+    ax.plot([0.23, 0.56], [3.818, 3.818], color=PALETTE["rust"], linestyle=":", linewidth=1.1, alpha=0.8)
+    ax.plot([0.44, 0.89], [2.989, 2.989], color=PALETTE["rust"], linestyle=":", linewidth=1.1, alpha=0.8)
+    ax.annotate(
+        "", xy=(0.51, 2.989), xytext=(0.51, 3.818),
+        arrowprops={"arrowstyle": "<->", "color": PALETTE["rust"], "lw": 1.5, "shrinkA": 0, "shrinkB": 0},
+    )
+    ax.annotate(
+        "跨面板漂移\n$\\Delta = +0.83$ 分!",
+        xy=(0.52, 3.44), xytext=(1.04, 4.02), ha="center", va="center",
+        fontsize=8.0, fontweight="bold", color=PALETTE["rust"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0, "connectionstyle": "arc3,rad=0.12"},
+        bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7},
+    )
 
-    # Vertical dashed divider separating Left Absolute MOS (1-5) from Right Paired CMOS
-    ax.axvline(1.56, color="#555555", linestyle="--", linewidth=1.3)
-    ax.text(0.48, 5.02, "绝对 MOS 标尺\n(左轴 1–5)", ha="center", va="top",
-            fontsize=8.0, fontweight="bold", color=PALETTE["blue"],
-            bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.6})
-    ax.text(2.27, 5.02, "配对 CMOS 标尺\n(右轴相对差)", ha="center", va="top",
-            fontsize=8.0, fontweight="bold", color=PALETTE["teal"],
-            bbox={"boxstyle": "round,pad=0.14", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.6})
+    ax.axvline(1.74, color="#555555", linestyle="--", linewidth=1.3)
+    ax.text(
+        0.56, 5.02, "绝对 MOS 标尺\n(左轴 1–5)", ha="center", va="top",
+        fontsize=8.0, fontweight="bold", color=PALETTE["blue"],
+        bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.6},
+    )
+    ax.text(
+        2.50, 5.02, "配对 CMOS 标尺\n(右轴相对差)", ha="center", va="top",
+        fontsize=8.0, fontweight="bold", color=PALETTE["teal"],
+        bbox={"boxstyle": "round,pad=0.14", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.6},
+    )
 
     ax_r = ax.twinx()
-    ax_r.bar([2.27], [vals[2]], yerr=[cis[2]], capsize=5, width=0.46, color=PALETTE["teal"],
-             edgecolor="#222222", lw=0.6, hatch="//", alpha=0.84)
-    # Draw CMOS=0 dashed line ONLY in the right half to eliminate floating-bar optical illusion!
-    ax_r.hlines(0.0, 1.56, 2.98, color=PALETTE["teal"], linestyle="--", linewidth=1.3)
-    ax_r.text(2.27, -0.14, "CMOS = 0 基线", ha="center", va="top", fontsize=8.0, fontweight="bold", color=PALETTE["teal"])
-    ax_r.text(2.27, vals[2] + 0.18, "+1.345±0.091\n(无锚点漂移)", ha="center", fontsize=8.0, fontweight="bold", color=PALETTE["teal"])
+    ax_r.bar(
+        [2.50], [vals[2]], yerr=[cis[2]], capsize=5, width=0.46, color=PALETTE["teal"],
+        edgecolor="#222222", lw=0.6, hatch="//", alpha=0.84,
+    )
+    ax_r.hlines(0.0, 1.74, 3.24, color=PALETTE["teal"], linestyle="--", linewidth=1.3)
+    ax_r.text(2.50, -0.14, "CMOS = 0 基线", ha="center", va="top", fontsize=8.0, fontweight="bold", color=PALETTE["teal"])
+    ax_r.text(2.50, vals[2] + 0.18, "+1.345±0.091\n(无锚点漂移)", ha="center", fontsize=8.0, fontweight="bold", color=PALETTE["teal"])
 
-    ax.set_xticks([0.0, 1.0, 2.27])
+    ax.set_xticks([0.0, 1.12, 2.50])
     ax.set_xticklabels(cats, fontsize=8.0)
-    ax.set_xlim(-0.56, 2.98)
+    ax.set_xlim(-0.56, 3.24)
     ax.set_ylim(2.0, 5.18)
     ax_r.set_ylim(-0.6, 2.58)
     ax.set_ylabel("绝对 MOS（1–5，左轴）")
@@ -2630,55 +2758,108 @@ def make_fig66_ch13_proxy_vs_human_mos() -> tuple[Path, dict[str, Any]]:
     ax.set_title("(a) 红线一：跨面板 MOS 漂移 vs. 同面板 CMOS", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
-    # (b) Red-Line 2: UTMOS ceiling compression >4.1 vs TTSDS2 monotonic tracking
+    # (b) Red-Line 2A: Exact E15-15 7 regular systems vs. +8th adversarial over-smoothed system
     ax = axes[1]
-    bt_mos = np.array([2.85, 3.25, 3.60, 3.92, 4.18, 4.38, 4.56])
-    utmos_pred = np.array([2.92, 3.40, 3.82, 4.09, 4.18, 4.21, 4.16])
-    ttsds2_scaled = np.array([2.88, 3.28, 3.62, 3.94, 4.16, 4.35, 4.52])
+    cal = _proxy_audit()
+    systems = cal["systems"]
+    adv_idx = 4  # OverSmooth-Monotone: human=4.06, utmos=4.38, ttsds2=77.2
+    reg_idxs = [i for i in range(len(systems)) if i != adv_idx]
 
-    ax.plot([2.7, 4.7], [2.7, 4.7], color="#888888", linestyle=":", linewidth=1.2, label="理想一致线 $y=x$")
-    ax.plot(bt_mos, utmos_pred, marker="o", linewidth=2.3, color=PALETTE["rust"], label="UTMOS 代理（$>4.1$ 压缩）")
-    ax.plot(bt_mos, ttsds2_scaled, marker="s", linewidth=2.2, linestyle="--", color=PALETTE["teal"],
-            label="TTSDS2 示意线 (基准文献 $\\rho=0.67$)")
-    ax.axvspan(4.1, 4.7, color=PALETTE["rust"], alpha=0.11)
-    ax.text(4.42, 3.66, ">4.1\n压缩区", ha="center", va="bottom", fontsize=8.1, fontweight="bold", color=PALETTE["rust"])
-    ax.annotate("高保真区饱和/反转\n过平滑语音反获高分", xy=(4.56, 4.16), xytext=(2.82, 4.44),
-                fontsize=8.1, color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
-    ax.set_xlim(2.7, 4.72)
-    ax.set_ylim(2.7, 4.82)
-    ax.set_xlabel("真人盲听 Bradley-Terry MOS")
-    ax.set_ylabel("代理指标映射得分")
-    ax.set_title("(b) 红线二：UTMOS 天花板压缩与过平滑偏置", fontsize=9.8, pad=8)
+    h_all = np.array([float(s["human_mos"]) for s in systems], dtype=float)
+    u_all = np.array([float(s["utmos"]) for s in systems], dtype=float)
+    t_all = np.array([float(s["ttsds2"]) for s in systems], dtype=float)
+    # Monotonic linear rescaling of TTSDS2 [58.2..91.6] -> [2.45..4.65] preserves all ranks exactly
+    t_min, t_max = float(t_all.min()), float(t_all.max())
+    t_scaled = 2.45 + (t_all - t_min) / (t_max - t_min) * (4.65 - 2.45)
+
+    h_reg, u_reg, t_reg = h_all[reg_idxs], u_all[reg_idxs], t_scaled[reg_idxs]
+    rho_u7 = float(_spearman(u_reg.tolist(), h_reg.tolist()))
+    rho_u8 = float(cal["full_utmos_spearman"])
+    rho_u_top4 = float(cal["top4_utmos_spearman"])
+    rho_t7 = float(_spearman(t_reg.tolist(), h_reg.tolist()))
+    rho_t8 = float(cal["full_ttsds2_spearman"])
+
+    ax.axvspan(4.0, 4.82, color=PALETTE["rust"], alpha=0.09, zorder=0)
+    ax.plot([2.35, 4.75], [2.35, 4.75], color="#888888", linestyle=":", linewidth=1.2, label="理想一致线 $y=x$", zorder=1)
+    ax.plot(
+        h_reg, u_reg, marker="o", markersize=5.8, linewidth=2.2, color=PALETTE["rust"],
+        label=f"UTMOS（7 常规点 $\\rho_7={rho_u7:+.2f}$）", zorder=3,
+    )
+    ax.plot(
+        h_reg, t_reg, marker="s", markersize=5.4, linewidth=2.1, linestyle="--", color=PALETTE["teal"],
+        label=f"TTSDS2 映射（7 点 $\\rho_7={rho_t7:+.2f}$）", zorder=3,
+    )
+
+    # Highlight 8th adversarial over-smoothed outlier (OverSmooth-Monotone)
+    h_adv, u_adv, t_adv = float(h_all[adv_idx]), float(u_all[adv_idx]), float(t_scaled[adv_idx])
+    ax.plot([h_adv, h_adv], [t_adv, u_adv], color=PALETTE["rust"], linestyle=":", linewidth=1.35, zorder=4)
+    ax.scatter(
+        [h_adv], [u_adv], marker="*", s=195, color=PALETTE["rust"], edgecolor="#111111", linewidth=0.8,
+        label="第 8 点：过平滑对抗 (UTMOS=4.38)", zorder=6,
+    )
+    ax.scatter(
+        [h_adv], [t_adv], marker="D", s=58, facecolor="#FFFFFF", edgecolor=PALETTE["teal"], linewidth=1.5, zorder=6,
+    )
+
+    # Causal comparison banner cleanly placed in top headroom above all data points (y <= 4.65)
+    ax.text(
+        2.34, 5.28,
+        f"7常规→+第8点(E15-15): UTMOS $\\rho$ {rho_u7:+.2f}→{rho_u8:+.2f}\n"
+        f"Top-4 坍塌至 ${rho_u_top4:+.2f}$! ｜ TTSDS2 {rho_t7:+.2f}→{rho_t8:+.2f}",
+        ha="left", va="top", fontsize=7.6, color=INK_DARK, linespacing=1.22,
+        bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FFFFFF", "edgecolor": PALETTE["slate"], "lw": 0.75},
+        zorder=7,
+    )
+    ax.annotate(
+        "第 8 点过平滑\n反超真人 4.18",
+        xy=(h_adv, u_adv), xytext=(2.88, 3.92), ha="center", va="center",
+        fontsize=7.9, fontweight="bold", color=PALETTE["rust"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0, "connectionstyle": "arc3,rad=-0.12"},
+        bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65},
+        zorder=7,
+    )
+    ax.text(4.42, 3.40, "Top-4 过平滑\n反转区 (>4.0)", ha="center", va="center", fontsize=7.9, fontweight="bold", color=PALETTE["rust"])
+
+    ax.set_xlim(2.28, 4.82)
+    ax.set_ylim(2.15, 5.38)
+    ax.set_yticks([2.5, 3.0, 3.5, 4.0, 4.5, 5.0])
+    ax.set_xlabel("真人盲听 Bradley-Terry MOS（E15-15）")
+    ax.set_ylabel("代理得分（TTSDS2 单调映射至 MOS 标尺）")
+    ax.set_title("(b) 红线二：UTMOS 天花板与第 8 点秩坍塌", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
-    ax.legend(loc="lower right", fontsize=8.0, frameon=True)
+    ax.legend(loc="lower right", fontsize=7.6, frameon=True)
 
-    # (c) Red-Line 3: SIM-o vs SIM-r Rank Reversal (E14-06 exact numbers)
+    # (c) Red-Line 2B: SIM-o vs SIM-r Rank Reversal (E15-06 exact numbers)
     ax = axes[2]
     codecs = ["编解码器 A\n(真实音色高保真)", "编解码器 B\n(强信道染色失真)"]
     sim_o = [0.7867, 0.6019]
     sim_r = [0.7911, 0.8609]
     x = np.arange(len(codecs))
     w = 0.34
-    b1 = ax.bar(x - w / 2, sim_o, width=w, color=PALETTE["teal"], edgecolor="#222222", lw=0.6,
-                label="SIM-o（对比原始波形，规范）")
-    b2 = ax.bar(x + w / 2, sim_r, width=w, color=PALETTE["rust"], edgecolor="#222222", lw=0.6,
-                hatch="//", alpha=0.84, label="SIM-r（对比重建波形，染色虚高）")
+    b1 = ax.bar(
+        x - w / 2, sim_o, width=w, color=PALETTE["teal"], edgecolor="#222222", lw=0.6,
+        label="SIM-o（对比原始波形，规范）",
+    )
+    b2 = ax.bar(
+        x + w / 2, sim_r, width=w, color=PALETTE["rust"], edgecolor="#222222", lw=0.6,
+        hatch="//", alpha=0.84, label="SIM-r（对比重建波形，染色虚高）",
+    )
     for bar, v in zip(b1, sim_o):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 0.016, f"{v:.4f}", ha="center", fontsize=8.1, fontweight="bold", color=PALETTE["teal"])
     for bar, v in zip(b2, sim_r):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 0.016, f"{v:.4f}", ha="center", fontsize=8.1, fontweight="bold", color=PALETTE["rust"])
-    ax.annotate("染色项 +0.26 致排名反转:\nSIM-r 错判 B > A!",
-                xy=(1 + w / 2 - 0.14, 0.862), xytext=(-0.25, 0.96), fontsize=8.1, fontweight="bold", color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    ax.annotate(
+        "染色项 +0.26 致排名反转:\nSIM-r 错判 B > A!",
+        xy=(1 + w / 2 - 0.14, 0.862), xytext=(-0.25, 0.96), fontsize=8.1, fontweight="bold", color=PALETTE["rust"],
+        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
+        bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7},
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(codecs, fontsize=8.2)
     ax.set_ylim(0.45, 1.30)
     ax.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylabel("WavLM 说话人余弦相似度")
-    ax.set_title("(c) 红线二：SIM-o vs. SIM-r 染色排名反转", fontsize=9.8, pad=8)
+    ax.set_title("(c) 红线二(续)：SIM-o vs. SIM-r 染色反转", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper center", fontsize=8.0, frameon=True)
 

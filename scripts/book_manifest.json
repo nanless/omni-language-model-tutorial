@@ -572,12 +572,30 @@
       "authored": true
     },
     {
+      "id": "sim09",
+      "badge": "Sim-09",
+      "file": "assets/readme/lab/sim09_data_mix_replay.html",
+      "chapters": "Ch 11 / Ch 12",
+      "title_zh": "Sim-09 · 温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台",
+      "title_en": "Sim-09 · Temperature Domain Mixing, Text-Replay ODE & DPO vs SimPO Length Bias",
+      "authored": true
+    },
+    {
       "id": "sim12",
       "badge": "Sim-12",
       "file": "assets/readme/lab/sim12_wer_cer_mer_diff.html",
       "chapters": "Ch 15",
       "title_zh": "Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff",
       "title_en": "Sim-12 · Code-Switching WER / CER / MER Normalization Traps & Levenshtein Diff",
+      "authored": true
+    },
+    {
+      "id": "sim13",
+      "badge": "Sim-13",
+      "file": "assets/readme/lab/sim13_watermark_privacy.html",
+      "chapters": "Ch 16",
+      "title_zh": "Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台",
+      "title_en": "Sim-13 · Three-Gen Watermarks, McAdams Anonymization & Global Compliance Audit",
       "authored": true
     }
   ],

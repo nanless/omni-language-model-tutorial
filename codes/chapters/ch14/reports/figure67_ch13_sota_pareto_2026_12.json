@@ -4,16 +4,16 @@
   "chapter": "ch14",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "1787151ded01f7b37757c2061da3d1a08dfa620c29be3bf9919fa6b6c0d19f0e",
+  "source_script_sha256": "84abafc1616d923c0e7bff43835f597fd3ae6189bb7c2a30873ffe3877259f3e",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "reports/benchmark_sources.json": "9be000320193741fcc3f07cc02357c1ea48b6a4f62545cf39a3f9fae06af8c7e",
     "reports/snapshots/2026-12.json": "ce0b2868804bde62f11e0892c92fdee4dc6220d87d1b7baef442c3c1d6d2768f",
     "scripts/asr_plot_data.py": "043a1f772f72bb7eef21995de2372056015e51d4db688adcd7c9e6458aed37c3",
     "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
-    "scripts/book_manifest.json": "c82af48fc310be508ffd4ab86eb59e87229b5d340669255dca0d1785f22c1699",
+    "scripts/book_manifest.json": "de50321694bad9635afdee5079e57f0fc55559256facffe9d0c1f0bfe8c50417",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "1787151ded01f7b37757c2061da3d1a08dfa620c29be3bf9919fa6b6c0d19f0e",
+    "scripts/make_quant_part2.py": "84abafc1616d923c0e7bff43835f597fd3ae6189bb7c2a30873ffe3877259f3e",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {

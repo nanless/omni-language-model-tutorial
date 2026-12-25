@@ -4,118 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab 5 · GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室 / GRPO/GSPO, DiffRO &amp; WER Alignment Lab</title>
+<link rel="stylesheet" href="lab_core.css">
 <style>
+  /* Local layout overrides compatible with lab_core.css light & dark themes */
   :root {
-    color-scheme: light;
-    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
-    --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
-    --line:#DDD7CB; --line-strong:#C5BEB0;
+    --plum: var(--lab-indigo);
   }
-  * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.62 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:64rem; margin:auto; padding:clamp(1rem,3.2vw,2.2rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.8rem; margin-bottom:1.05rem; border-bottom:1px solid var(--line); font-size:.91rem; }
   .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
-  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
-  .top-nav a:hover { text-decoration:underline; }
-  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
-  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
-  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.58rem,3.6vw,2.22rem); line-height:1.18; margin:.3rem 0 .45rem; color:#14171A; }
-  h2 { font-size:1.06rem; margin:0 0 .5rem; color:#181B1F; }
-  p { margin:.42rem 0; }
-  .sub { color:var(--muted); font-size:.91rem; }
 
   /* 3-Step Guided Discovery Card */
-  .guide-card { background:linear-gradient(135deg,#FDFBF6 0%,#F3F7F5 100%); border:1px solid #C9D9D3; border-left:4px solid var(--ok); border-radius:.52rem; padding:.88rem 1.08rem; margin:.85rem 0 .95rem; box-shadow:0 4px 14px rgba(28,30,33,.04); }
+  .guide-card { background:var(--lab-card); border:1px solid var(--lab-line); border-left:4px solid var(--lab-green); border-radius:.52rem; padding:.88rem 1.08rem; margin:.85rem 0 .95rem; box-shadow:var(--lab-shadow-sm); }
   .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.52rem; }
-  .guide-title { font-weight:750; font-size:.93rem; color:var(--ok); margin:0; }
-  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
-  .guide-step { background:rgba(255,255,255,.86); border:1px solid #DCE5E1; border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; }
-  .guide-step strong { display:block; color:#181B1F; font-size:.85rem; margin-bottom:.16rem; }
-  .guide-step .gnum { display:inline-block; background:var(--ok); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
+  .guide-title { font-weight:750; font-size:.93rem; color:var(--lab-green); margin:0; }
+  .guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+  .guide-step { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; color:var(--lab-ink-2); }
+  .guide-step strong { display:block; color:var(--lab-ink); font-size:.85rem; margin-bottom:.16rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-green); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
 
   /* Quick Counterexample Bar */
   .ce-strip { display:grid; grid-template-columns:1fr 1fr auto; gap:.52rem; margin:0 0 .92rem; }
-  button { min-height:36px; border-radius:.38rem; padding:.34rem .74rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.86rem; font-weight:600; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
-  button:hover { border-color:var(--a); color:var(--a); }
-  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  button.chip { min-height:30px; padding:.18rem .56rem; font-size:.81rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
-  button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
-  button.secondary:hover, button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
-  button.ce-btn { text-align:left; background:#FDF5F3; border:1px solid #DFB0A4; border-left:3.5px solid var(--b); color:#7D2C18; padding:.46rem .76rem; font-size:.84rem; line-height:1.36; }
-  button.ce-btn:hover { background:#FBE8E3; border-color:var(--b); color:#641F0E; }
-  button.ce-btn[aria-pressed="true"] { background:var(--b); border-color:var(--b); color:#fff; }
+  button.chip { min-height:30px; padding:.18rem .56rem; font-size:.81rem; font-family:var(--lab-font-mono); }
+  button.secondary { background:var(--lab-green-soft); border-color:var(--lab-green-border); color:var(--lab-green); }
+  button.secondary:hover:not(:disabled), button.secondary[aria-pressed="true"] { background:var(--lab-green); border-color:var(--lab-green); color:#fff; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.46rem .76rem; font-size:.84rem; line-height:1.36; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:#fff; }
 
   /* Accessible 4-Tab Bar */
-  .tab-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:.45rem; margin:0 0 .92rem; }
-  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.56rem .74rem; background:var(--panel); border:1.5px solid var(--line-strong); border-radius:.46rem; color:var(--ink); min-height:54px; }
-  .tab-btn:hover { border-color:var(--a); color:var(--a); background:#F5F9FC; }
-  .tab-btn[aria-selected="true"] { background:var(--a); border-color:var(--a); color:#fff; box-shadow:0 4px 12px rgba(31,90,146,.18); }
-  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.78; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.56rem .74rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:54px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:#fff; box-shadow:var(--lab-shadow-sm); }
+  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.82; letter-spacing:.03em; text-transform:uppercase; }
   .tab-btn .t-name { font-size:.87rem; font-weight:700; line-height:1.28; }
   .tab-panel { display:none; }
   .tab-panel.active { display:block; }
 
-  section.card { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.05rem 1.18rem; margin:0 0 1rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  section.card { background:var(--lab-card); border:1px solid var(--lab-line); border-top:2.5px solid var(--lab-ink-2); border-radius:.5rem; padding:1.05rem 1.18rem; margin:0 0 1rem; box-shadow:var(--lab-shadow-md); }
   .grid-two { display:grid; grid-template-columns:1.02fr .98fr; gap:1rem; align-items:start; }
-  .analogy { background:#FBF8F0; border:1px solid #E6DEC8; border-left:3.5px solid var(--ochre); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:#4A3A1A; margin:.25rem 0 .78rem; line-height:1.5; }
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.25rem 0 .78rem; line-height:1.5; }
   .ctrl-row { display:flex; align-items:center; gap:.42rem; flex-wrap:wrap; margin:.48rem 0; font-size:.88rem; }
-  .ctrl-row span.lbl { color:var(--muted); font-weight:620; }
-  .actions { display:flex; gap:.42rem; flex-wrap:wrap; margin:.45rem 0; }
-  .slider-block { margin:.52rem 0; padding:.54rem .74rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
-  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.87rem; font-weight:620; margin-bottom:.2rem; }
-  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
-  .slider-hint { font-size:.79rem; color:var(--muted); margin:.18rem 0 0; line-height:1.38; }
-  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
-  label.toggle { display:flex; min-height:36px; align-items:center; gap:.55rem; cursor:pointer; padding:.36rem .72rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.42rem; font-size:.84rem; line-height:1.38; }
-  input[type=checkbox] { width:1.06rem; height:1.06rem; accent-color:var(--ok); flex-shrink:0; }
-
-  audio { width:100%; display:block; margin:.45rem 0 .2rem; }
-  .vol-warn { font-size:.82rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.34rem; padding:.4rem .7rem; margin:.48rem 0 .35rem; line-height:1.44; }
+  .ctrl-row span.lbl { color:var(--lab-muted); font-weight:620; }
 
   /* KPI Cards with Plain-Language Glosses */
-  .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:.2rem 0 .68rem; }
-  .kpi-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.58rem .72rem; display:flex; flex-direction:column; gap:.12rem; }
-  .kpi-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
-  .kpi-card.good { background:#F2F8F6; border-color:#B9D8CE; }
-  .kpi-card .k { font-size:.77rem; font-weight:650; color:var(--muted); margin:0; }
-  .kpi-card .v { font-size:1.15rem; font-weight:780; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--ink); margin:.08rem 0; font-variant-numeric:tabular-nums; }
-  .kpi-card.danger .v { color:var(--b); }
-  .kpi-card.good .v { color:var(--ok); }
-  .kpi-card .s { font-size:.77rem; font-weight:650; color:var(--a); margin:0; }
-  .kpi-card.danger .s { color:var(--b); }
-  .kpi-card.good .s { color:var(--ok); }
-  .kpi-card .gloss { font-size:.75rem; color:var(--muted); line-height:1.36; margin:.16rem 0 0; padding-top:.22rem; border-top:1px dashed var(--line); }
+  .kpi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; margin:.2rem 0 .68rem; }
+  .kpi-card { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.58rem .72rem; display:flex; flex-direction:column; gap:.12rem; min-width:0; }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card .k { font-size:.77rem; font-weight:650; color:var(--lab-muted); margin:0; }
+  .kpi-card .v { font-size:1.15rem; font-weight:780; font-family:var(--lab-font-mono); color:var(--lab-ink); margin:.08rem 0; font-variant-numeric:tabular-nums; }
+  .kpi-card.danger .v { color:var(--lab-red); }
+  .kpi-card.good .v { color:var(--lab-green); }
+  .kpi-card .s { font-size:.77rem; font-weight:650; color:var(--lab-teal); margin:0; }
+  .kpi-card.danger .s { color:var(--lab-red); }
+  .kpi-card.good .s { color:var(--lab-green); }
+  .kpi-card .gloss { font-size:.75rem; color:var(--lab-muted); line-height:1.36; margin:.16rem 0 0; padding-top:.22rem; border-top:1px dashed var(--lab-line); }
 
   .metric-row { display:grid; grid-template-columns:8.8rem 1fr 5.8rem; gap:.48rem; align-items:center; margin:.42rem 0; font-size:.86rem; }
-  .meter { height:.58rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
-  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
-  .meter.warn span { background:var(--b); }
-  .meter.ok span { background:var(--ok); }
-  .meter.ochre span { background:var(--ochre); }
-  .meter.plum span { background:var(--plum); }
-  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
+  .meter.ochre span { background:var(--lab-amber); }
+  .meter.plum span { background:var(--lab-indigo); }
+  output.val { font-family:var(--lab-font-mono); text-align:right; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
 
-  .note-box { padding:.6rem .84rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.86rem; margin-top:.6rem; line-height:1.54; }
-  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; margin-top:.72rem; }
   .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
-  .viz-cap { font-size:.84rem; font-weight:680; color:#262A30; margin:0; }
-  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--stone); border:1px solid var(--line-strong); color:#262A30; }
+  .viz-cap { font-size:.84rem; font-weight:680; color:var(--lab-ink-2); margin:0; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
   canvas { display:block; width:100%; height:auto; aspect-ratio:640 / 280; }
 
-  details { margin-top:.72rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
-  summary { cursor:pointer; font-weight:660; color:var(--a); }
-  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em; background:#EFECE4; padding:.08rem .3rem; border-radius:.22rem; }
+  details { margin-top:.72rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.85em; background:var(--lab-stone); padding:.08rem .3rem; border-radius:.22rem; color:var(--lab-ink); }
   .ext-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-top:.55rem; align-items:start; }
+  .preset-detail { margin:.55rem 0 .65rem; padding:.62rem .84rem; border-radius:.38rem; background:var(--lab-indigo-soft); border:1px solid var(--lab-indigo-border); border-left:3.5px solid var(--lab-indigo); font-size:.86rem; line-height:1.54; color:var(--lab-ink); }
+  .table-wrap { width:100%; overflow-x:auto; }
 
   @media (max-width:860px) {
     .guide-grid, .ce-strip, .tab-bar, .grid-two, .kpi-grid, .ext-grid { grid-template-columns:1fr; }
-    .tab-bar { grid-template-columns:repeat(2,1fr); }
+    .tab-bar { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
   @media (max-width:520px) {
     .tab-bar { grid-template-columns:1fr; }
@@ -126,16 +90,23 @@
 <body>
 <main>
   <nav id="topNav" class="top-nav" aria-label="课程导航">
-    <div>
+    <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/13_audio-reinforcement-learning.html" data-site-page="13_audio-reinforcement-learning.html" data-i18n="backCh11">返回第 13 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
   </nav>
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 05</p>
     <h1 data-i18n="title">音频强化学习中的韵律、组内优势与梯度方差</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--b" data-i18n="tierBadge">[现象学教学模型 · 基于显式假设，非真实模型实测]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">Tab 2–4 为精确解析/蒙特卡洛公式（GRPO/GSPO/DiffRO）；Tab 1 为显式解析代理曲线</span>
+    </div>
     <p class="sub" data-i18n="intro">关联第 13 章与附录 C（§23.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
   </header>
 
@@ -512,12 +483,42 @@
     </div>
   </section>
 
+  <!-- Audio-Native Alignment Presets (2026-12-25: FlowTTS-GRPO / DiffusionNFT / AudioRubrics-7B) -->
+  <section id="audioRlPresetsCard" class="card" aria-labelledby="rl-preset-h">
+    <div class="viz-head">
+      <h2 id="rl-preset-h" style="margin:0" data-i18n="presetHead">音频原生在线对齐预设对照（FlowTTS-GRPO / DiffusionNFT / AudioRubrics-7B）</h2>
+      <span class="badge" id="rlPresetBadge">FlowTTS-GRPO</span>
+    </div>
+    <div class="analogy" data-i18n="presetNote">口径纠偏：视觉领域的 Flow-GRPO（arXiv:2505.05470）针对文生图流匹配设计，不宜误作 TTS 原生在线 RL 代表。音频与语音模型落地时，应区分声学连续流对齐（FlowTTS-GRPO、DiffusionNFT）与音频理解过程评分细则（AudioRubrics-7B）。</div>
+    <div class="preset-bar" role="group" aria-label="音频原生对齐预设选择" id="rlPresetGroup">
+      <button type="button" class="preset-btn" data-rl-preset="flowtts" aria-pressed="true" data-i18n="prFlowTts">FlowTTS-GRPO（音频原生流匹配 RL）</button>
+      <button type="button" class="preset-btn" data-rl-preset="diffnft" aria-pressed="false" data-i18n="prDiffNft">DiffusionNFT（前向负感知微调）</button>
+      <button type="button" class="preset-btn" data-rl-preset="audiorubrics" aria-pressed="false" data-i18n="prRubrics">AudioRubrics-7B（波形过程细则 RLVR）</button>
+    </div>
+    <div id="rlPresetDetail" class="preset-detail" aria-live="polite"></div>
+    <div class="table-wrap">
+      <table class="lab-table" id="rlPresetTable" aria-label="音频原生对齐方法对照表">
+        <thead>
+          <tr>
+            <th data-i18n="thMethod">方法 / 预设</th>
+            <th data-i18n="thDomain">主责音频场景</th>
+            <th data-i18n="thPath">优化路径与采样器</th>
+            <th data-i18n="thReward">核心奖励 / 护栏信号</th>
+            <th data-i18n="thAnchor">已知锚点与边界</th>
+          </tr>
+        </thead>
+        <tbody id="rlPresetTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
   <details>
     <summary data-i18n="mathSum">展开查看第 13 章 &amp; 附录 C（§23.1）全部核心公式与数学校验口径</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
 
+<script src="lab_core.js"></script>
 <script id="lab-model">
 const Lab5 = (function () {
   "use strict";
@@ -1044,13 +1045,36 @@ const Lab5 = (function () {
 <script>
 (function () {
   "use strict";
-  function detectInitialLang() {
-    try {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "zh") return q;
-    } catch (_) {}
-    return "zh";
-  }
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "lab05-grpo-diffro-alignment" });
 
   const TAB_IDS = ["wer", "grpo", "gspo", "diffro"];
 
@@ -1069,7 +1093,8 @@ const Lab5 = (function () {
     ceA: false,
     ceB: false,
     audioMode: "policy",
-    lang: detectInitialLang()
+    rlPreset: "flowtts",
+    lang: Core.detectLang("zh")
   };
   let blobUrl = null;
   let lastAudioKey = null;
@@ -1082,7 +1107,23 @@ const Lab5 = (function () {
     zh: {
       pageTitle: "Lab 5 · GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室",
       navLabel: "课程导航",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
+      tierBadge: "[现象学教学模型 · 基于显式假设，非真实模型实测]",
+      tierMeta: "Tab 2–4 为精确解析/蒙特卡洛公式（GRPO/GSPO/DiffRO）；Tab 1 为显式解析代理曲线",
       ceGroupLabel: "快捷反例触发器",
+      rlPresetGroupLabel: "音频原生对齐预设选择",
+      rlPresetTableLabel: "音频原生对齐方法对照表",
+      presetHead: "音频原生在线对齐预设对照（FlowTTS-GRPO / DiffusionNFT / AudioRubrics-7B）",
+      presetNote: "口径纠偏：视觉领域的 Flow-GRPO（arXiv:2505.05470）针对文生图流匹配设计，不宜误作 TTS 原生在线 RL 代表。音频与语音模型落地时，应区分声学连续流对齐（FlowTTS-GRPO、DiffusionNFT）与音频理解过程评分细则（AudioRubrics-7B）。",
+      prFlowTts: "FlowTTS-GRPO（音频原生流匹配 RL）",
+      prDiffNft: "DiffusionNFT（前向负感知微调）",
+      prRubrics: "AudioRubrics-7B（波形过程细则 RLVR）",
+      thMethod: "方法 / 预设",
+      thDomain: "主责音频场景",
+      thPath: "优化路径与采样器",
+      thReward: "核心奖励 / 护栏信号",
+      thAnchor: "已知锚点与边界",
       tablistLabel: "实验模块切换",
       playerLabel: "韵律对齐试听播放器",
       gGroupLabel: "GRPO 组大小选择",
@@ -1189,7 +1230,23 @@ const Lab5 = (function () {
     en: {
       pageTitle: "Lab 5 · GRPO/GSPO, DiffRO & WER Alignment Lab",
       navLabel: "Course navigation",
+      themeDark: "Dark",
+      themeLight: "Light",
+      tierBadge: "[Phenomenological Teaching Model · Explicit Assumptions, Not Real Model Measurements]",
+      tierMeta: "Tabs 2–4 use exact analytic/Monte Carlo equations (GRPO/GSPO/DiffRO); Tab 1 uses explicit proxy curves",
       ceGroupLabel: "Quick counterexample triggers",
+      rlPresetGroupLabel: "Audio-native alignment preset selector",
+      rlPresetTableLabel: "Audio-native alignment preset comparison table",
+      presetHead: "Audio-Native Online Alignment Presets (FlowTTS-GRPO / DiffusionNFT / AudioRubrics-7B)",
+      presetNote: "Terminology correction: Flow-GRPO (arXiv:2505.05470) originated in visual text-to-image flow matching and should not be cited as a native TTS RL representative. For speech and audio models, separate native acoustic flow alignment (FlowTTS-GRPO, DiffusionNFT) from waveform-grounded reasoning rubrics (AudioRubrics-7B).",
+      prFlowTts: "FlowTTS-GRPO (Audio-Native Flow RL)",
+      prDiffNft: "DiffusionNFT (Forward Negative-Aware FT)",
+      prRubrics: "AudioRubrics-7B (Waveform Rubric RLVR)",
+      thMethod: "Method / Preset",
+      thDomain: "Audio Task Domain",
+      thPath: "Optimization Path & Sampler",
+      thReward: "Reward / Guardrail Signal",
+      thAnchor: "Anchors & Failure Boundary",
       tablistLabel: "Experiment module tabs",
       playerLabel: "Prosody alignment audio player",
       gGroupLabel: "GRPO group size selector",
@@ -1295,6 +1352,140 @@ const Lab5 = (function () {
     }
   };
 
+  const AUDIO_RL_PRESETS = {
+    flowtts: {
+      badge: "FlowTTS-GRPO",
+      zh: {
+        name: "FlowTTS-GRPO",
+        domain: "连续潜空间 / Mel 流匹配 TTS",
+        path: "ODE 转 SDE 随机探索 + 时间步组相对优势（无需 Critic）",
+        reward: "ASR WER + 说话人 SIM + 韵律/时长护栏（防单指标刷分）",
+        anchor: "面向语音流匹配专门适配；若仅靠低 WER 奖励仍会诱发平调顿读，须配韵律与 KL 约束",
+        detail: "FlowTTS-GRPO 将流匹配声学生成的确定性 ODE 轨迹转为受控随机 SDE，在同一文本条件下组内采样多条声学轨迹，按可验证语音指标（ASR WER、说话人相似度与韵律自然度）计算组相对优势。与视觉 Flow-GRPO 不同，它针对语音帧率、时长对齐与声学副语言护栏做音频原生适配。"
+      },
+      en: {
+        name: "FlowTTS-GRPO",
+        domain: "Continuous Latent / Mel Flow-Matching TTS",
+        path: "ODE-to-SDE stochastic exploration + per-step group advantage (critic-free)",
+        reward: "ASR WER + speaker SIM + prosody/duration guardrail against reward hacking",
+        anchor: "Audio-native flow RL; optimizing WER alone still flattens prosody without prosody + KL guardrails",
+        detail: "FlowTTS-GRPO converts deterministic acoustic flow-matching ODE trajectories into stochastic SDE rollouts, sampling multiple utterances per prompt and updating with group-relative advantages over verifiable speech signals (WER, speaker similarity, and prosody guardrails) tailored specifically for speech rather than image generation."
+      }
+    },
+    diffnft: {
+      badge: "DiffusionNFT",
+      zh: {
+        name: "DiffusionNFT",
+        domain: "少步流匹配 / 扩散语音生成与蒸馏",
+        path: "前向流匹配损失直接加权（无需反向 SDE 与精确轨迹似然）",
+        reward: "正/负样本隐式权重（兼容 1–2 步少步推理与黑盒奖励）",
+        anchor: "避开多步反向 SDE 数值误差与高显存开销；若正负样本分界噪声过大，隐式梯度会退化",
+        detail: "DiffusionNFT（Negative-Aware Fine-Tuning）绕开反向采样链的精确对数似然计算，直接在流匹配前向速度预测目标上引入正/负反馈隐式加权，天然兼容确定性高阶 ODE 求解器与 2-NFE 少步蒸馏流水线（如 Ch5/Ch14 少步声学生成）。"
+      },
+      en: {
+        name: "DiffusionNFT",
+        domain: "Few-Step Flow / Diffusion Speech Generation",
+        path: "Direct forward flow-matching loss weighting (no reverse SDE likelihood)",
+        reward: "Positive/negative implicit weighting compatible with black-box rewards & few-step solvers",
+        anchor: "Avoids reverse-SDE discretization error and memory overhead; noisy preference splits weaken implicit gradients",
+        detail: "DiffusionNFT (Negative-Aware Fine-Tuning) bypasses exact reverse-SDE trajectory likelihoods by weighting positive and negative outcomes directly inside the forward flow-matching velocity loss, staying compatible with deterministic ODE solvers and few-step (1-2 NFE) distilled speech pipelines."
+      }
+    },
+    audiorubrics: {
+      badge: "AudioRubrics-7B",
+      zh: {
+        name: "AudioRubrics-7B (2608.02831)",
+        domain: "音频理解、声学事件与复杂推理 RLVR",
+        path: "基于原始波形构造逐样本评分细则 + 组内动态调整细则与权重",
+        reward: "多维细粒度过程评分规则（突破单选最终答案稀疏奖励）",
+        anchor: "公开快照锚点：MMAU 78.0%（v05.15.25 test-mini）、MMAR 65.8%；边界：仍受细则生成器与裁判误差制约",
+        detail: "AudioRubrics-7B（arXiv:2608.02831）面向音频理解与推理任务，从原始音频波形自动生成样本专属的评分细则（Rubrics），并按当前策略的组内采样回答动态调整规则与权重。它在开放式音频推理中显著缓解二元终局奖励的零方差坍塌，但过程奖励上限仍取决于规则生成器与裁判模型的判别精度。"
+      },
+      en: {
+        name: "AudioRubrics-7B (2608.02831)",
+        domain: "Audio Understanding & Acoustic Reasoning RLVR",
+        path: "Waveform-grounded per-sample rubrics + group-adaptive rubric weighting",
+        reward: "Fine-grained process rubrics beyond sparse binary final-answer checks",
+        anchor: "Snapshot anchor: MMAU 78.0% (v05.15.25 test-mini), MMAR 65.8%; boundary: still bounded by rubric/judge error",
+        detail: "AudioRubrics-7B (arXiv:2608.02831) builds sample-specific evaluation rubrics directly from raw audio waveforms and adapts rubric items and weights across on-policy group rollouts. It reduces sparse-reward zero-variance ties on open-ended audio reasoning, though judge and rubric-generator errors remain an explicit upper bound."
+      }
+    }
+  };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function setRichParagraphs(parent, paraList) {
+    if (!parent) return;
+    if (typeof document.createElement !== "function") {
+      parent.innerHTML = paraList.map(parts => "<p>" + parts.map(part => {
+        if (typeof part === "string") return Core.escHtml(part);
+        if (part.b) return `<strong>${Core.escHtml(part.b)}</strong>`;
+        if (part.code) return `<code>${Core.escHtml(part.code)}</code>`;
+        return "";
+      }).join("") + "</p>").join("");
+      return;
+    }
+    clearEl(parent);
+    paraList.forEach(parts => {
+      const p = document.createElement("p");
+      for (const part of parts) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+        else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+      }
+      parent.appendChild(p);
+    });
+  }
+
+  function renderAudioRlPresets() {
+    const langKey = state.lang === "en" ? "en" : "zh";
+    const active = AUDIO_RL_PRESETS[state.rlPreset] || AUDIO_RL_PRESETS.flowtts;
+    document.querySelectorAll("button[data-rl-preset]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.rlPreset === state.rlPreset));
+    });
+    const badgeEl = document.getElementById("rlPresetBadge");
+    if (badgeEl) badgeEl.textContent = active.badge;
+    const detailEl = document.getElementById("rlPresetDetail");
+    if (detailEl) detailEl.textContent = active[langKey].detail;
+
+    const tbody = document.getElementById("rlPresetTbody");
+    if (!tbody) return;
+    const keys = ["flowtts", "diffnft", "audiorubrics"];
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = keys.map(k => {
+        const row = AUDIO_RL_PRESETS[k][langKey];
+        const cls = k === state.rlPreset ? ' class="is-selected"' : "";
+        return `<tr${cls}><td><strong>${Core.escHtml(row.name)}</strong></td><td>${Core.escHtml(row.domain)}</td><td>${Core.escHtml(row.path)}</td><td>${Core.escHtml(row.reward)}</td><td>${Core.escHtml(row.anchor)}</td></tr>`;
+      }).join("");
+      return;
+    }
+    clearEl(tbody);
+    keys.forEach(k => {
+      const row = AUDIO_RL_PRESETS[k][langKey];
+      const tr = document.createElement("tr");
+      if (k === state.rlPreset) tr.className = "is-selected";
+      [row.name, row.domain, row.path, row.reward, row.anchor].forEach((val, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) {
+          const st = document.createElement("strong");
+          st.textContent = val;
+          td.appendChild(st);
+        } else {
+          td.textContent = val;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
   const DIFFRO_SWEEP = (function () {
     const pts = [];
     for (let i = 0; i <= 59; i++) pts.push(Lab5.computeDiffRO((i + 1) / 20));
@@ -1339,13 +1530,14 @@ const Lab5 = (function () {
     const canvas = document.getElementById("paretoCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.52);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
     // LEFT: simulated score versus WER
@@ -1354,20 +1546,20 @@ const Lab5 = (function () {
     const toX = wer => padL + ((19.0 - wer) / (19.0 - 2.0)) * pw;
     const toY = mos => H - padB - ((mos - 3.0) / (4.6 - 3.0)) * ph;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(1a) 模拟 WER 与自然度 S" : "(1a) Simulated WER and naturalness S", 12, 18);
 
     // Better-corner pill
-    ctx.fillStyle = "rgba(35,114,99,0.12)";
+    ctx.fillStyle = "rgba(35,114,99,0.16)";
     ctx.fillRect(midX - padR - 92, padT + 2, 90, 18);
-    ctx.fillStyle = "#1E6356"; ctx.font = "bold 10px sans-serif";
+    ctx.fillStyle = pal.green; ctx.font = "bold 10px sans-serif";
     ctx.fillText(zh ? "↗ 右上更优" : "↗ Best Corner", midX - padR - 86, padT + 14);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [3.2, 3.6, 4.0, 4.4].forEach(m => {
       const y = toY(m);
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(midX - padR, y); ctx.stroke();
-      ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
       ctx.fillText(m.toFixed(1), 8, y + 3);
     });
 
@@ -1382,25 +1574,25 @@ const Lab5 = (function () {
       ctx.stroke(); ctx.setLineDash([]);
     };
 
-    plotTraj(PARETO_HACK, "rgba(184, 74, 46, 0.52)", true, 1.8);
-    plotTraj(PARETO_GUARD, "rgba(35, 114, 99, 0.55)", true, 1.8);
-    plotTraj(werSim, werSim.finalUd > 0.7 ? "#B84A2E" : "#1F5A92", false, 2.8);
+    plotTraj(PARETO_HACK, pal.redSoft, true, 1.8);
+    plotTraj(PARETO_GUARD, pal.tealSoft, true, 1.8);
+    plotTraj(werSim, werSim.finalUd > 0.7 ? pal.red : pal.teal, false, 2.8);
 
     const ex = toX(werSim.finalWer), ey = toY(werSim.finalMos);
-    ctx.fillStyle = werSim.finalUd > 0.7 ? "#B84A2E" : "#237263";
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2;
+    ctx.fillStyle = werSim.finalUd > 0.7 ? pal.red : pal.green;
+    ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 10px sans-serif";
+    ctx.fillStyle = pal.red; ctx.font = "bold 10px sans-serif";
     ctx.fillText(zh ? "纯 WER 作弊崩塌 ↓" : "WER Hack Crash ↓", toX(9.0), toY(3.15));
-    ctx.fillStyle = "#237263";
+    ctx.fillStyle = pal.green;
     ctx.fillText(zh ? "护栏帕累托" : "Guarded", toX(12.2), toY(4.42));
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
     ctx.fillText("18%", padL - 6, H - 18);
     ctx.fillText("10%", toX(10) - 10, H - 18);
     ctx.fillText("2%", toX(2.5) - 6, H - 18);
-    ctx.fillStyle = "#6E685F"; ctx.font = "10px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "10px sans-serif";
     ctx.fillText(zh ? "代理 ASR WER（越往右越低 →）" : "Proxy ASR WER (Lower Right →)", padL + 24, H - 5);
 
     // RIGHT: F0 Pitch Contour (0.0s - 2.4s)
@@ -1408,19 +1600,19 @@ const Lab5 = (function () {
     const rw = W - rL - rR, rh = rB - rT;
     const fY = hz => rB - ((hz - 100) / (260 - 100)) * rh;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(1b) 合成语音基频 F0 语调轨迹 (Hz)" : "(1b) Synthesized F0 Pitch Contour (Hz)", midX + 12, 18);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [120, 160, 200, 240].forEach(hz => {
       const y = fY(hz);
       ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
       ctx.fillText(`${hz}`, midX + 10, y + 3);
     });
 
     // Natural reference dashed
-    ctx.strokeStyle = "#7C8794"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
     ctx.beginPath();
     f0Trace.forEach((pt, idx) => {
       const x = rL + pt.u * rw, y = fY(pt.f0Natural);
@@ -1430,7 +1622,7 @@ const Lab5 = (function () {
 
     // Active audio solid
     const isFlat = state.audioMode === "policy" && werSim.finalUd > 0.7;
-    ctx.strokeStyle = state.audioMode === "ref" ? "#237263" : (isFlat ? "#B84A2E" : "#1F5A92");
+    ctx.strokeStyle = state.audioMode === "ref" ? pal.green : (isFlat ? pal.red : pal.teal);
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     f0Trace.forEach((pt, idx) => {
@@ -1439,11 +1631,11 @@ const Lab5 = (function () {
     });
     ctx.stroke();
 
-    ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
     ["0.0s", "1.2s", "2.4s"].forEach((lbl, idx) => {
       ctx.fillText(lbl, rL + idx * (rw * 0.46), H - 18);
     });
-    ctx.fillStyle = isFlat ? "#B84A2E" : "#237263"; ctx.font = "bold 10.5px sans-serif";
+    ctx.fillStyle = isFlat ? pal.red : pal.green; ctx.font = "bold 10.5px sans-serif";
     ctx.fillText(
       state.audioMode === "ref"
         ? (zh ? "虚/实重合：自然抑扬参考音" : "Active: Natural expressive reference")
@@ -1463,13 +1655,14 @@ const Lab5 = (function () {
     const canvas = document.getElementById("grpoCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.46);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
     // LEFT: GRPO Group Advantages Â_j
@@ -1479,12 +1672,12 @@ const Lab5 = (function () {
     const scaleY = (H - padT - padB) * 0.5;
     const maxAdv = Math.max(2, Math.ceil(Math.max(...grpo.advantages.map(Math.abs))));
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? `(2a) 组内相对优势 Â_j (G=${grpo.G})` : `(2a) Group Advantages Â_j (G=${grpo.G})`, 12, 18);
 
-    ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(midX - padR, zeroY); ctx.stroke();
-    ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
     ctx.fillText("+" + maxAdv, 8, padT + 6);
     ctx.fillText(" 0", 8, zeroY + 3);
     ctx.fillText("-" + maxAdv, 8, H - padB);
@@ -1495,7 +1688,7 @@ const Lab5 = (function () {
       const a = grpo.advantages[j];
       const x = padL + j * (bw + barGap);
       const bh = (a / maxAdv) * scaleY;
-      ctx.fillStyle = grpo.isCollapsed ? "#B84A2E" : (a >= 0 ? "#237263" : "#B84A2E");
+      ctx.fillStyle = grpo.isCollapsed ? pal.red : (a >= 0 ? pal.green : pal.red);
       if (Math.abs(bh) < 1.5) {
         ctx.fillRect(x, zeroY - 1.5, bw, 3);
       } else if (bh > 0) {
@@ -1504,17 +1697,17 @@ const Lab5 = (function () {
         ctx.fillRect(x, zeroY, bw, -bh);
       }
       if (grpo.G <= 8 || j % 2 === 0) {
-        ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+        ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
         ctx.fillText(`y${j + 1}`, x + Math.max(0, bw / 2 - 7), H - 10);
       }
     }
 
     if (grpo.isCollapsed) {
-      ctx.fillStyle = "#FDF2EF";
+      ctx.fillStyle = pal.pillBg;
       ctx.fillRect(padL, zeroY - 24, lw, 48);
-      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = pal.red; ctx.lineWidth = 1.4;
       ctx.strokeRect(padL, zeroY - 24, lw, 48);
-      ctx.fillStyle = "#B84A2E"; ctx.font = "bold 10.5px sans-serif";
+      ctx.fillStyle = pal.red; ctx.font = "bold 10.5px sans-serif";
       const alertTxt = zh ? "示例同分：σ_R = 0 ⇒ 全部 Â_j = 0" : "Tied example: σ_R = 0 ⇒ all Â_j = 0";
       const tw = Math.min(lw - 16, ctx.measureText(alertTxt).width);
       ctx.fillText(alertTxt, padL + (lw - tw) / 2, zeroY + 4, lw - 16);
@@ -1526,27 +1719,27 @@ const Lab5 = (function () {
     const toX = p => rL + p * rw;
     const toY = v => rB - v * rh;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(2b) 零方差坍塌 U 形墙 p^G + (1-p)^G" : "(2b) Zero-Variance Collapse U-Wall p^G + (1-p)^G", midX + 12, 18);
 
     // Dead zones shaded at p < 0.15 and p > 0.85
-    ctx.fillStyle = "rgba(184, 74, 46, 0.08)";
+    ctx.fillStyle = "rgba(184, 74, 46, 0.10)";
     ctx.fillRect(toX(0.0), rT, toX(0.15) - toX(0.0), rh);
     ctx.fillRect(toX(0.85), rT, toX(1.0) - toX(0.85), rh);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [0, 0.25, 0.5, 0.75, 1.0].forEach(yv => {
       const y = toY(yv);
       ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
       ctx.fillText(`${Math.round(yv * 100)}%`, midX + 8, y + 3);
     });
 
     const gList = [
-      { g: 2, col: "#B88428" },
-      { g: 4, col: "#7A4B7B" },
-      { g: 8, col: "#1F5A92" },
-      { g: 16, col: "#237263" }
+      { g: 2, col: pal.amber },
+      { g: 4, col: pal.indigo },
+      { g: 8, col: pal.teal },
+      { g: 16, col: pal.green }
     ];
     gList.forEach(item => {
       const active = item.g === grpo.G;
@@ -1569,7 +1762,7 @@ const Lab5 = (function () {
     gList.forEach(item => {
       ctx.fillStyle = item.col;
       ctx.fillRect(lx, rT + 6, 9, 9);
-      ctx.fillStyle = item.g === grpo.G ? "#14171A" : "#6E685F";
+      ctx.fillStyle = item.g === grpo.G ? pal.ink : pal.muted;
       ctx.font = item.g === grpo.G ? "bold 10px monospace" : "9.5px monospace";
       ctx.fillText(`G=${item.g}`, lx + 12, rT + 14);
       lx += 48;
@@ -1577,19 +1770,19 @@ const Lab5 = (function () {
 
     // Operating point
     const cx = toX(grpo.p), cy = toY(grpo.pCollapse);
-    ctx.fillStyle = grpo.pCollapse > 0.35 ? "#B84A2E" : "#1F5A92";
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2;
+    ctx.fillStyle = grpo.pCollapse > 0.35 ? pal.red : pal.teal;
+    ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillStyle = pal.red; ctx.font = "bold 9.5px sans-serif";
     ctx.fillText(zh ? "太难" : "Hard", toX(0.02), rB - 8);
     ctx.fillText(zh ? "太易" : "Easy", toX(0.87), rB - 8);
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
     ctx.fillText("p=0.0", rL - 4, H - 17);
     ctx.fillText("p=0.5", toX(0.5) - 16, H - 17);
     ctx.fillText("p=1.0", toX(1.0) - 28, H - 17);
-    ctx.fillStyle = grpo.pCollapse > 0.35 ? "#B84A2E" : "#1F5A92";
+    ctx.fillStyle = grpo.pCollapse > 0.35 ? pal.red : pal.teal;
     ctx.font = "bold 10px monospace";
     ctx.fillText(`G=${grpo.G}, p=${grpo.p.toFixed(2)} -> ${probabilityText(grpo.pCollapse)}`, toX(0.24), H - 4);
   }
@@ -1599,13 +1792,14 @@ const Lab5 = (function () {
     const canvas = document.getElementById("gspoCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.50);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
     // LEFT: Per-token ratios r_{i,t} vs GSPO geometric mean s_i (log Y)
@@ -1617,25 +1811,25 @@ const Lab5 = (function () {
       return H - padB - ((lv - logMin) / (logMax - logMin)) * lh;
     };
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(3a) 单句 Token 尖峰 vs GSPO 几何均值" : "(3a) Token Spikes r_{i,t} vs. GSPO s_i", 12, 18);
 
     // Safe [0.8, 1.2] band
     const yHi = toLY(1.2), yLo = toLY(0.8), y1 = toLY(1.0);
-    ctx.fillStyle = "rgba(35, 114, 99, 0.15)";
+    ctx.fillStyle = "rgba(35, 114, 99, 0.16)";
     ctx.fillRect(padL, yHi, lw, yLo - yHi);
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(padL, y1); ctx.lineTo(midX - padR, y1); ctx.stroke();
     ctx.setLineDash([]);
 
     [20, 5, 1, 0.2].forEach(rv => {
       const y = toLY(rv);
-      ctx.fillStyle = "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
       ctx.fillText(`${rv}×`, 6, y + 3);
     });
 
     const tokArr = gspo.tokenRatiosSample;
-    ctx.strokeStyle = state.clipMode === "token" ? "#B84A2E" : "rgba(184, 74, 46, 0.38)";
+    ctx.strokeStyle = state.clipMode === "token" ? pal.red : pal.redSoft;
     ctx.lineWidth = state.clipMode === "token" ? 2.0 : 1.2;
     ctx.beginPath();
     for (let t = 0; t < tokArr.length; t++) {
@@ -1646,14 +1840,14 @@ const Lab5 = (function () {
     ctx.stroke();
 
     const s0 = gspo.allSeqRatios[0] || 1.0;
-    ctx.strokeStyle = state.clipMode === "gspo" ? "#237263" : "rgba(35, 114, 99, 0.55)";
+    ctx.strokeStyle = state.clipMode === "gspo" ? pal.green : pal.tealSoft;
     ctx.lineWidth = state.clipMode === "gspo" ? 3.0 : 1.6;
     ctx.beginPath();
     ctx.moveTo(padL, toLY(s0));
     ctx.lineTo(midX - padR, toLY(s0));
     ctx.stroke();
 
-    ctx.fillStyle = state.clipMode === "gspo" ? "#1E6356" : "#B84A2E";
+    ctx.fillStyle = state.clipMode === "gspo" ? pal.green : pal.red;
     ctx.font = "bold 10px monospace";
     ctx.fillText(
       state.clipMode === "gspo"
@@ -1661,7 +1855,7 @@ const Lab5 = (function () {
         : `max r_t = ${gspo.maxTokRatio.toFixed(1)}× · out = ${gspo.tokOutOfBandPct.toFixed(1)}%`,
       padL + 4, H - 14
     );
-    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? `前 ${tokArr.length} 个 token（绿带=[0.8,1.2]）` : `First ${tokArr.length} tokens (green=[0.8,1.2])`, padL + 4, H - 3);
 
     // RIGHT: Log-Density Histogram exposing 3.2+ Heavy Tail (Fig 85a style!)
@@ -1685,25 +1879,25 @@ const Lab5 = (function () {
     addSample(gspo.allTokenRatios, tokCounts);
     addSample(gspo.allSeqRatios, seqCounts);
 
-    const logDMin = -2.0, logDMax = 1.6; // density 10^-2 .. 40
+    const logDMin = -2.0, logDMax = 1.6;
     const toDX = v => rL + ((v - xMin) / (xMax - xMin)) * rw;
     const toDY = d => {
       const ld = d <= 1e-4 ? logDMin : Math.max(logDMin, Math.min(logDMax, Math.log10(d)));
       return rB - ((ld - logDMin) / (logDMax - logDMin)) * rh;
     };
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(3b) 对数密度分布（暴露 3.2+ 重尾）" : "(3b) Log-Density Tail (Exposes 3.2+ Spikes)", midX + 12, 18);
 
     // [0.8, 1.2] band
-    ctx.fillStyle = "rgba(31, 90, 146, 0.10)";
+    ctx.fillStyle = "rgba(31, 90, 146, 0.14)";
     ctx.fillRect(toDX(0.8), rT, toDX(1.2) - toDX(0.8), rh);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [-2, -1, 0, 1].forEach(p10 => {
       const y = toDY(Math.pow(10, p10));
       ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
       ctx.fillText(`10^${p10}`, midX + 8, y + 3);
     });
 
@@ -1712,26 +1906,26 @@ const Lab5 = (function () {
       const bx = rL + b * pixBinW;
       if (tokCounts[b] > 1e-4) {
         const yt = toDY(tokCounts[b]);
-        ctx.fillStyle = "rgba(184, 74, 46, 0.48)";
+        ctx.fillStyle = "rgba(184, 74, 46, 0.55)";
         ctx.fillRect(bx, yt, Math.max(2, pixBinW - 1), rB - yt);
       }
       if (seqCounts[b] > 1e-4) {
         const ys = toDY(seqCounts[b]);
-        ctx.fillStyle = "rgba(35, 114, 99, 0.78)";
+        ctx.fillStyle = "rgba(35, 114, 99, 0.80)";
         ctx.fillRect(bx + 1, ys, Math.max(2, pixBinW - 2), rB - ys);
       }
     }
 
-    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillStyle = pal.red; ctx.font = "bold 9.5px sans-serif";
     ctx.fillText(zh ? "红柱：GRPO 重尾 →" : "Red: GRPO Tail →", toDX(1.65), rT + 18);
-    ctx.fillStyle = "#1E6356";
+    ctx.fillStyle = pal.green;
     ctx.fillText(zh ? "绿柱：序列比率" : "Teal: Sequence ratios", toDX(1.30), rT + 33);
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
     [0.5, 1.0, 2.0, 3.2].forEach(xv => {
       ctx.fillText(xv === 3.2 ? "3.2+" : xv.toFixed(1), toDX(xv) - 10, H - 17);
     });
-    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "重要性比率（对数纵轴防误判）" : "Importance Ratio (log Y-axis)", rL + 36, H - 4);
   }
 
@@ -1740,13 +1934,14 @@ const Lab5 = (function () {
     const canvas = document.getElementById("diffroCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
     const midX = Math.floor(W * 0.54);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
     // LEFT (4a): Variance (Pure-Soft blue vs ST teal dashed vs REINFORCE dotted) + Right-axis ST Bias L2
@@ -1758,34 +1953,34 @@ const Lab5 = (function () {
     const bMax = 0.50;
     const toYBias = b => H - padB - (Math.min(bMax, b) / bMax) * ph;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(4a) 纯软 vs 直通 ST 方差与偏差" : "(4a) Pure-Soft vs. ST Var & Bias", 10, 18);
 
     // Highlight the comparison interval in the exercise.
-    ctx.fillStyle = "rgba(35, 114, 99, 0.12)";
+    ctx.fillStyle = "rgba(35, 114, 99, 0.14)";
     ctx.fillRect(toX(0.5), padT, toX(1.0) - toX(0.5), ph);
 
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [-2, -1, 0, 1].forEach(lv => {
       const y = toYVar(Math.pow(10, lv));
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(midX - padR, y); ctx.stroke();
-      ctx.fillStyle = "#1F5A92"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = pal.teal; ctx.font = "9.5px monospace";
       ctx.fillText(`10^${lv}`, 4, y + 3);
     });
 
     [0.0, 0.2, 0.4].forEach(bv => {
-      ctx.fillStyle = "#B84A2E"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = pal.red; ctx.font = "9.5px monospace";
       ctx.fillText(bv.toFixed(1), midX - padR + 4, toYBias(bv) + 3);
     });
 
     // REINFORCE baseline
     const yRf = toYVar(diff.reinforceVar);
-    ctx.strokeStyle = "#8C6319"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(padL, yRf); ctx.lineTo(midX - padR, yRf); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Pure-Soft Var (blue solid)
-    ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2.4;
+    // Pure-Soft Var (teal solid)
+    ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.4;
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
       const x = toX(pt.Tg), y = toYVar(pt.softVar);
@@ -1793,8 +1988,8 @@ const Lab5 = (function () {
     });
     ctx.stroke();
 
-    // ST Var (teal dashed)
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 2.3; ctx.setLineDash([6, 3]);
+    // ST Var (green dashed)
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 2.3; ctx.setLineDash([6, 3]);
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
       const x = toX(pt.Tg), y = toYVar(pt.stVar);
@@ -1802,8 +1997,8 @@ const Lab5 = (function () {
     });
     ctx.stroke(); ctx.setLineDash([]);
 
-    // ST Bias L2 (terracotta)
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.0; ctx.setLineDash([2, 2]);
+    // ST Bias L2 (red dotted)
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 2.0; ctx.setLineDash([2, 2]);
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
       const x = toX(pt.Tg), y = toYBias(pt.stBiasL2);
@@ -1813,62 +2008,62 @@ const Lab5 = (function () {
 
     // Cursor
     const cx = toX(diff.Tg);
-    ctx.strokeStyle = "#7A4B7B"; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = pal.indigo; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
     ctx.setLineDash([]);
 
-    [[toYVar(diff.softVar), "#1F5A92"], [toYVar(diff.stVar), "#237263"], [toYBias(diff.stBiasL2), "#B84A2E"]].forEach(([yy, col]) => {
-      ctx.fillStyle = col; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5;
+    [[toYVar(diff.softVar), pal.teal], [toYVar(diff.stVar), pal.green], [toYBias(diff.stBiasL2), pal.red]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(cx, yy, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
 
-    // Mini legend (placed cleanly right of T_g = 1.0 dashed guide inside opaque pill)
+    // Mini legend
     const legX = Math.round(toX(1.0) + 8);
     const legW = (midX - padR - 4) - legX;
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.pillBg;
     ctx.fillRect(legX, padT + 2, legW, 17);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 0.9;
+    ctx.strokeStyle = pal.pillBorder; ctx.lineWidth = 0.9;
     ctx.strokeRect(legX, padT + 2, legW, 17);
     ctx.font = "9px sans-serif";
-    ctx.fillStyle = "#237263"; ctx.fillText(zh ? "-- ST方差" : "-- ST Var", legX + 5, padT + 13.5);
-    ctx.fillStyle = "#1F5A92"; ctx.fillText(zh ? "— 纯软方差" : "— Soft Var", legX + 58, padT + 13.5);
-    ctx.fillStyle = "#B84A2E"; ctx.fillText(zh ? "·· 偏差" : "·· Bias", legX + 120, padT + 13.5);
-    ctx.fillStyle = "#8C6319"; ctx.font = "9px monospace";
+    ctx.fillStyle = pal.green; ctx.fillText(zh ? "-- ST方差" : "-- ST Var", legX + 5, padT + 13.5);
+    ctx.fillStyle = pal.teal; ctx.fillText(zh ? "— 纯软方差" : "— Soft Var", legX + 58, padT + 13.5);
+    ctx.fillStyle = pal.red; ctx.fillText(zh ? "·· 偏差" : "·· Bias", legX + 120, padT + 13.5);
+    ctx.fillStyle = pal.amber; ctx.font = "9px monospace";
     ctx.fillText(`RF=${diff.reinforceVar.toFixed(2)}`, midX - padR - 56, yRf - 4);
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
     [0.05, 0.5, 1.0, 2.0, 3.0].forEach(tv => ctx.fillText(tv.toFixed(tv < 0.1 ? 2 : 1), toX(tv) - 9, H - 17));
-    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "温度 T_g（绿带 [0.5,1.0]）" : "Temp T_g (green [0.5,1.0])", padL + 42, H - 4);
 
     // RIGHT (4b): Variance Reduction Ratio vs REINFORCE (RF_Var / Var, log Y)
     const rL = midX + 46, rR = 14, rT = 30, rB = H - 34;
     const rw = W - rL - rR, rh = rB - rT;
     const rx = tg => rL + ((tg - 0.05) / 2.95) * rw;
-    const rMin = -1.6, rMax = 2.4; // 0.025x .. 250x
+    const rMin = -1.6, rMax = 2.4;
     const ry = ratio => rB - ((Math.max(rMin, Math.min(rMax, Math.log10(Math.max(0.03, ratio)))) - rMin) / (rMax - rMin)) * rh;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "bold 11.5px sans-serif";
     ctx.fillText(zh ? "(4b) 相对 REINFORCE 降噪倍数" : "(4b) Var Reduction vs. REINFORCE", midX + 10, 18);
 
     // Below 1x danger zone
     const yOne = ry(1.0);
-    ctx.fillStyle = "rgba(184, 74, 46, 0.09)";
+    ctx.fillStyle = "rgba(184, 74, 46, 0.11)";
     ctx.fillRect(rL, yOne, rw, rB - yOne);
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(rL, yOne); ctx.lineTo(W - rR, yOne); ctx.stroke();
     ctx.setLineDash([]);
 
     [0.1, 1, 10, 100].forEach(val => {
       const y = ry(val);
-      ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
       if (val !== 1) { ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke(); }
-      ctx.fillStyle = val === 1 ? "#B84A2E" : "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillStyle = val === 1 ? pal.red : pal.muted; ctx.font = "9.5px monospace";
       ctx.fillText(`${val}×`, midX + 8, y + 3);
     });
 
-    // Soft reduction curve (blue)
-    ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2.4;
+    // Soft reduction curve (teal)
+    ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.4;
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
       const x = rx(pt.Tg), y = ry(pt.softVarRedVsRf);
@@ -1876,8 +2071,8 @@ const Lab5 = (function () {
     });
     ctx.stroke();
 
-    // ST reduction curve (teal dashed)
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 3]);
+    // ST reduction curve (green dashed)
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 2.4; ctx.setLineDash([6, 3]);
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
       const x = rx(pt.Tg), y = ry(pt.stVarRedVsRf);
@@ -1887,21 +2082,21 @@ const Lab5 = (function () {
 
     // Active points
     const rcx = rx(diff.Tg);
-    ctx.fillStyle = "#1F5A92"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = pal.teal; ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(rcx, ry(diff.softVarRedVsRf), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#237263";
+    ctx.fillStyle = pal.green;
     ctx.beginPath(); ctx.arc(rcx, ry(diff.stVarRedVsRf), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9px sans-serif";
+    ctx.fillStyle = pal.red; ctx.font = "bold 9px sans-serif";
     ctx.fillText(zh ? "<1× 方差反超恶化区" : "<1× Worse than RF", rL + 6, rB - 8);
-    ctx.fillStyle = "#1F5A92"; ctx.font = "bold 9.5px monospace";
+    ctx.fillStyle = pal.teal; ctx.font = "bold 9.5px monospace";
     ctx.fillText(`Soft ${diff.softVarRedVsRf.toFixed(2)}×`, rL + 6, rT + 14);
-    ctx.fillStyle = "#237263";
+    ctx.fillStyle = pal.green;
     ctx.fillText(`ST ${diff.stVarRedVsRf.toFixed(2)}×`, rL + 6, rT + 28);
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
     [0.05, 1.0, 2.0, 3.0].forEach(tv => ctx.fillText(tv.toFixed(tv < 0.1 ? 2 : 1), rx(tv) - 9, H - 17));
-    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "↑ 比值越大，方差越低" : "↑ Higher = Lower variance", rL + 36, H - 4);
   }
 
@@ -2094,21 +2289,25 @@ const Lab5 = (function () {
       ? `本次模拟 T_g=${diff.Tg.toFixed(2)}。直通估计的方差是 REINFORCE 的 ${diff.stVarRatioToReinforce.toFixed(2)} 倍，纯软估计为 ${diff.softVarRatioToReinforce.toFixed(2)} 倍。直通估计的 L₂ 偏差为 ${diff.stBiasL2.toFixed(3)}。方差较低时，仍要检查偏差。`
       : `At T_g=${diff.Tg.toFixed(2)}, the simulated ST variance is ${diff.stVarRatioToReinforce.toFixed(2)} times the REINFORCE variance. The soft estimate gives ${diff.softVarRatioToReinforce.toFixed(2)} times that variance. ST bias has L₂ norm ${diff.stBiasL2.toFixed(3)}. Check bias even when variance falls.`;
 
-    // Math details drawer
-    document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>Tab 1 · 模拟自然度（式 13-7，E13-02）</b>。<code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code>，WER 用小数表示。滑块联动 <code>β_KL = 0.001 + 0.03 w_pro</code>。</p>
-         <p>• <b>Tab 2 · GRPO 组相对优势与坍塌律（式 13-5～13-6）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励坍塌率 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对/全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
-         <p>• <b>Tab 3 · GSPO 序列比率（式 13-8～13-9）</b>。<code>s_i = exp(Σ_t ln r_{i,t} / L)</code>。若各步对数比独立且标准差均为 σ，对数比均值的标准差为 σ/√L。取指数后，原比率的标准差之比需另算。</p>
-         <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 13-10～13-11，E13-04，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (diag(y_soft) − y_soft y_softᵀ) / T_g</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
-      : `<p>• <b>Tab 1 · Simulated naturalness (Eq. 13-7, E13-02)</b>. <code>S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)</code> with WER as a fraction. The slider sets <code>β_KL = 0.001 + 0.03 w_pro</code>.</p>
-         <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 13-5–13-6)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
-         <p>• <b>Tab 3 · GSPO sequence ratio (Eqs. 13-8–13-9)</b>. <code>s_i = exp(Σ_t ln r_{i,t} / L)</code>. Independent log ratios with common SD σ give the mean log ratio SD σ/√L. Compute the SDs of the exponentiated ratios separately.</p>
-         <p>• <b>Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 13-10–13-11, E13-04, Fig. 57)</b>: Under nonlinear frozen MTR loss <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>, Pure-Soft uses <code>y_soft</code> forward (~5.2× var reduction at <code>T_g=1.0</code>) while true ST uses discrete <code>y_hard</code> forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment).</p>`;
+    // Math details drawer (safe DOM API)
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 1 · 模拟自然度（式 13-7，E13-02）：" }, { code: "S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)" }, "，WER 用小数表示。滑块联动 ", { code: "β_KL = 0.001 + 0.03 w_pro" }, "。"],
+      [{ b: "• Tab 2 · GRPO 组相对优势与坍塌律（式 13-5～13-6）：" }, { code: "Â_j = (r_j - μ_R) / (σ_R + δ)" }, "；二元奖励坍塌率 ", { code: "P_collapse(p, G) = p^G + (1 - p)^G" }, "，全对/全错时 ", { code: "σ_R = 0 ⇒ Â_j ≡ 0" }, "。"],
+      [{ b: "• Tab 3 · GSPO 序列比率（式 13-8～13-9）：" }, { code: "s_i = exp(Σ_t ln r_{i,t} / L)" }, "。若各步对数比独立且标准差均为 σ，对数比均值的标准差为 σ/√L。取指数后，原比率的标准差之比需另算。"],
+      [{ b: "• Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 13-10～13-11，E13-04，图 57）：" }, "非线性冻结 MTR 损失 ", { code: "L(y) = ½‖yᵀE_MTR - e_tgt‖²" }, "；纯软前向用 ", { code: "y_soft" }, "，直通 ST 前向用离散 ", { code: "y_hard" }, "、反向沿 ", { code: "∂y_soft/∂z = (diag(y_soft) − y_soft y_softᵀ) / T_g" }, " 回传。", { code: "T_g=1.0" }, " 时纯软降噪 ", { code: "~5.2×" }, "、直通 ST 降噪 ", { code: "~1.4×" }, "。"]
+    ] : [
+      [{ b: "• Tab 1 · Simulated naturalness (Eq. 13-7, E13-02): " }, { code: "S = clip(2.65 + 1.85 R_pro + 0.50 (0.20 − WER), 1, 5)" }, " with WER as a fraction. The slider sets ", { code: "β_KL = 0.001 + 0.03 w_pro" }, "."],
+      [{ b: "• Tab 2 · GRPO Advantages & Collapse U-Wall (Eqs. 13-5–13-6): " }, { code: "Â_j = (r_j - μ_R)/(σ_R + δ)" }, "; for Bernoulli(p) rewards, ", { code: "P_collapse(p, G) = p^G + (1 - p)^G" }, "; identical ties force ", { code: "σ_R = 0 ⇒ Â_j ≡ 0" }, "."],
+      [{ b: "• Tab 3 · GSPO sequence ratio (Eqs. 13-8–13-9): " }, { code: "s_i = exp(Σ_t ln r_{i,t} / L)" }, ". Independent log ratios with common SD σ give the mean log ratio SD σ/√L. Compute the SDs of the exponentiated ratios separately."],
+      [{ b: "• Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 13-10–13-11, E13-04, Fig. 57): " }, "Under nonlinear frozen MTR loss ", { code: "L(y) = ½‖yᵀE_MTR - e_tgt‖²" }, ", Pure-Soft uses ", { code: "y_soft" }, " forward (~5.2× var reduction at ", { code: "T_g=1.0" }, ") while true ST uses discrete ", { code: "y_hard" }, " forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment)."]
+    ]);
 
+    renderAudioRlPresets();
     drawParetoAndF0(werSim, f0Trace);
     drawGrpoWall(grpo);
     drawGspoCanvas(gspo);
     drawDiffRO(diff);
+    Core.schedulePostHeight();
   }
 
   // ---- Tab Events (Click + Keyboard Arrows) ----
@@ -2217,11 +2416,20 @@ const Lab5 = (function () {
     update(false);
   });
 
+  document.querySelectorAll("button[data-rl-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.rlPreset = btn.dataset.rlPreset;
+      renderAudioRlPresets();
+      Core.schedulePostHeight();
+    });
+  });
+
   document.getElementById("resetBtn").addEventListener("click", () => {
     state.G = 8; state.p = 0.50; state.sigmaR = 0.24;
     state.clipMode = "gspo"; state.seqLen = 128; state.jitterProb = 0.10;
     state.Tg = 1.00; state.fcdrWeight = 1.00; state.useWindowMask = true;
     state.wPro = 0.80; state.ceA = false; state.ceB = false; state.audioMode = "policy";
+    state.rlPreset = "flowtts";
     update(true);
   });
 
@@ -2240,6 +2448,8 @@ const Lab5 = (function () {
       ["clipGroup", dict.clipGroupLabel],
       ["seqLenGroup", dict.seqLenGroupLabel],
       ["tgPresetGroup", dict.tgPresetLabel],
+      ["rlPresetGroup", dict.rlPresetGroupLabel],
+      ["rlPresetTable", dict.rlPresetTableLabel],
       ["paretoCanvas", dict.paretoAria],
       ["grpoCanvas", dict.grpoAria],
       ["gspoCanvas", dict.gspoAria],
@@ -2250,12 +2460,20 @@ const Lab5 = (function () {
       if (el) el.setAttribute("aria-label", lbl);
     });
 
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
 
     document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
 
@@ -2266,11 +2484,22 @@ const Lab5 = (function () {
       else if (b.dataset.tg === "3.00") b.textContent = dict.tg30;
     });
 
-    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(a => {
-      a.setAttribute("href", siteBase + a.dataset.sitePage);
+    Core.syncSiteLinks(state.lang);
+  }
+
+  const themeBtnEl = document.getElementById("themeBtn");
+  if (themeBtnEl) {
+    themeBtnEl.addEventListener("click", () => {
+      const next = Core.getTheme() === "dark" ? "light" : "dark";
+      Core.applyTheme(next, true);
+      applyLang();
+      update(false);
     });
   }
+  Core.onThemeChange(() => {
+    applyLang();
+    update(false);
+  });
 
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";

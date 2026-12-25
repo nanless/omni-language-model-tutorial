@@ -851,261 +851,336 @@ def make_fig121_concept_voice_agent_4tier_qa() -> Path:
 
 
 def make_fig122_concept_five_stage_training() -> Path:
-    """Visual Redesign: Compact Emilia-Pipe input ribbon -> 5-Stage Freeze/Unfreeze Matrix + Data-Mix Bars."""
+    """Slimmed & Airy Redesign: Emilia-Pipe ribbon -> 5-Stage Unfreeze Matrix (Ch11/Ch12/Ch13) + Data-Mix Bars."""
     fig, ax = setup_canvas(
         (12.8, 6.4), (0, 12.8), (0, 6.4),
-        "Emilia-Pipe 清洗输入 → 五阶段全模态训练冻/训状态矩阵与多模态数据配比",
+        "Ch11–Ch13 五阶段全模态训练路线：数据清洗入口、逐级解冻矩阵与数据配比",
     )
 
-    # ---- Top Compact Input Ribbon (a): Emilia-Pipe S1..S6 citing Fig 54 ----
-    draw_box(ax, 0.18, 5.44, 12.44, 0.78, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.2, rounding=0.09)
-    ax.text(0.34, 5.83, "(a) Emilia-Pipe\n清洗漏斗 (图 54)", ha="left", va="center",
-            fontsize=7.8, fontweight=600, color=PALETTE["teal"], linespacing=1.25)
+    # ---- Top Airy Input Ribbon (a): Emilia-Pipe S1..S6 (minimal framing, high readability) ----
+    ax.add_patch(
+        FancyBboxPatch(
+            (0.18, 5.44), 12.44, 0.72,
+            boxstyle="round,pad=0.02,rounding_size=0.10",
+            facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.1, zorder=1,
+        )
+    )
+    ax.text(
+        0.38, 5.80, "(a) Ch11 清洗入口",
+        ha="left", va="center", fontsize=8.8, fontweight=600, color=PALETTE["teal"], zorder=3,
+    )
+    ax.text(
+        5.82, 5.80,
+        "S1 响度  →  S2 源分离  →  S3 日志  →  S4 VAD 切分  →  S5 DNSMOS≥3  →  S6 多ASR",
+        ha="center", va="center", fontsize=8.4, fontweight=600, color=PALETTE["ink"], zorder=3,
+    )
+    draw_arrow(
+        ax, (9.62, 5.80), (9.96, 5.80),
+        color=PALETTE["teal"], lw=1.45, style="-|>,head_length=4.4,head_width=2.6", zorder=4,
+    )
+    draw_box(
+        ax, 10.02, 5.56, 2.46, 0.48, "留存 36% 洁净语料\n见 Ch11 图 54 / 图 148",
+        fc="#FFFFFF", ec=PALETTE["teal"], lw=1.0, fontsize=8.0, text_color=PALETTE["teal"],
+        fontweight=600, rounding=0.07, linespacing=1.18, zorder=4,
+    )
 
-    pipe_steps = [
-        ("S1 响度", PALETTE["slate"], TINTS["slate"]),
-        ("S2 源分离", PALETTE["blue"], TINTS["blue"]),
-        ("S3 日志", PALETTE["blue"], TINTS["blue"]),
-        ("S4 VAD 切", PALETTE["teal"], TINTS["teal"]),
-        ("S5 质量≥3", PALETTE["ochre"], TINTS["ochre"]),
-        ("S6 多ASR", PALETTE["rust"], TINTS["rust"]),
-    ]
-    px = 2.02
-    pw, pgap = 1.18, 0.20
-    for i, (plbl, pec, pfc) in enumerate(pipe_steps):
-        draw_box(ax, px, 5.62, pw, 0.42, plbl, fc=pfc, ec=pec, lw=0.95, fontsize=7.6,
-                 text_color=pec, fontweight=600, rounding=0.05)
-        if i < 5:
-            draw_arrow(ax, (px + pw + 0.02, 5.83), (px + pw + pgap - 0.02, 5.83),
-                       color=PALETTE["slate"], lw=1.15, style="-|>,head_length=3.4,head_width=2.2")
-        px += pw + pgap
+    # Downward feed arrow to matrix
+    draw_arrow(ax, (6.40, 5.40), (6.40, 5.10), color=PALETTE["teal"], lw=1.6, zorder=4)
 
-    draw_arrow(ax, (10.14, 5.83), (10.42, 5.83), color=PALETTE["teal"], lw=1.4,
-               style="-|>,head_length=4.2,head_width=2.6")
-    draw_box(ax, 10.46, 5.56, 2.02, 0.54, "留存 36% 洁净语料\n无填充打包见图 148",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=7.4, text_color=PALETTE["teal"],
-             fontweight=600, rounding=0.05)
+    # ---- Central Body (b): Airy 5-Stage Unfreeze Matrix (zebra rows, pill-only active states) ----
+    ax.add_patch(
+        FancyBboxPatch(
+            (0.18, 0.84), 12.44, 4.22,
+            boxstyle="round,pad=0.02,rounding_size=0.11",
+            facecolor=PALETTE["bg"], edgecolor=PALETTE["blue"], lw=1.15, zorder=1,
+        )
+    )
 
-    # Downward feed arrow from input ribbon to central matrix
-    draw_arrow(ax, (6.40, 5.42), (6.40, 5.14), color=PALETTE["teal"], lw=1.65)
-
-    # ---- Central Body (b): 5-Stage Multimodal Freeze/Unfreeze Matrix + Data-Mix Bars ----
-    draw_box(ax, 0.18, 0.88, 12.44, 4.24, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=1.25, rounding=0.10)
-    ax.text(0.36, 4.88, "(b) 五阶段全模态训练矩阵（模块冻/训切换 × 文本/音频数据配比）",
-            ha="left", va="center", fontsize=8.8, fontweight=600, color=PALETTE["blue"])
-
-    # Compact status legend in top-right of Panel (b)
-    leg_items = [
-        (7.52, TINTS["slate"], PALETTE["slate"], "冻结"),
-        (8.46, TINTS["teal"], PALETTE["teal"], "解冻全训"),
-        (9.64, TINTS["ochre"], PALETTE["ochre"], "LoRA/微调"),
-        (10.92, TINTS["rust"], PALETTE["rust"], "偏好/RL"),
-    ]
-    for lx, lfc, lec, ltxt in leg_items:
-        ax.add_patch(Rectangle((lx, 4.78), 0.22, 0.20, facecolor=lfc, edgecolor=lec, lw=1.0, zorder=5))
-        ax.text(lx + 0.28, 4.88, ltxt, ha="left", va="center", fontsize=7.5, fontweight=600, color=lec, zorder=5)
-
-    # Column geometry (5 stages)
-    col_x0 = 2.28
-    col_w = 1.94
-    col_gap = 0.12
+    # Column geometry (5 stages with generous horizontal breathing room)
+    col_x0 = 2.24
+    col_w = 1.92
+    col_gap = 0.15
     col_xs = [col_x0 + i * (col_w + col_gap) for i in range(5)]
 
+    # Chapter ownership grouping band above stages (Ch11 vs Ch12 vs Ch13)
+    ch11_w = col_xs[2] + col_w - col_xs[0]
+    ax.add_patch(Rectangle((col_xs[0], 4.78), ch11_w, 0.18, facecolor=TINTS["blue"], edgecolor="none", zorder=2))
+    ax.text(
+        col_xs[0] + ch11_w / 2, 4.87, "Ch11 · 三阶段渐进预训练",
+        ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["blue"], zorder=3,
+    )
+    ax.add_patch(Rectangle((col_xs[3], 4.78), col_w, 0.18, facecolor=TINTS["ochre"], edgecolor="none", zorder=2))
+    ax.text(
+        col_xs[3] + col_w / 2, 4.87, "Ch12 · 多模态 SFT",
+        ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["ochre"], zorder=3,
+    )
+    ax.add_patch(Rectangle((col_xs[4], 4.78), col_w, 0.18, facecolor=TINTS["rust"], edgecolor="none", zorder=2))
+    ax.text(
+        col_xs[4] + col_w / 2, 4.87, "Ch13 · 在线 RL",
+        ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["rust"], zorder=3,
+    )
+
+    ax.text(
+        0.36, 4.84, "(b) 模块冻/训矩阵",
+        ha="left", va="center", fontsize=8.8, fontweight=600, color=PALETTE["blue"], zorder=3,
+    )
+
+    # 5 stage column headers
     stage_headers = [
-        ("Stage 1 · 编码对齐", PALETTE["slate"]),
-        ("Stage 2 · 交错续训", PALETTE["blue"]),
-        ("Stage 3 · 发声预训", PALETTE["teal"]),
-        ("Stage 4 · 多模态 SFT", PALETTE["ochre"]),
-        ("Stage 5 · 偏好与 RL", PALETTE["rust"]),
+        ("S1 · 编码对齐", PALETTE["slate"]),
+        ("S2 · 交错续训", PALETTE["blue"]),
+        ("S3 · 发声预训", PALETTE["teal"]),
+        ("S4 · 多模态 SFT", PALETTE["ochre"]),
+        ("S5 · 偏好与 RL", PALETTE["rust"]),
     ]
     for i, (stitle, scol) in enumerate(stage_headers):
-        draw_box(ax, col_xs[i], 4.28, col_w, 0.36, stitle, fc=scol, ec=scol, lw=0.7,
-                 fontsize=7.8, text_color="#FFFFFF", fontweight=600, rounding=0.05)
+        draw_box(
+            ax, col_xs[i], 4.24, col_w, 0.44, stitle,
+            fc=scol, ec=scol, lw=0.7, fontsize=8.6, text_color="#FFFFFF",
+            fontweight=600, rounding=0.07, zorder=4,
+        )
         if i < 4:
-            draw_arrow(ax, (col_xs[i] + col_w + 0.01, 4.46), (col_xs[i + 1] - 0.01, 4.46),
-                       color=PALETTE["slate"], lw=1.1, style="-|>,head_length=3.2,head_width=2.0")
+            draw_arrow(
+                ax, (col_xs[i] + col_w + 0.02, 4.46), (col_xs[i + 1] - 0.02, 4.46),
+                color=PALETTE["slate"], lw=1.1, style="-|>,head_length=3.4,head_width=2.2", zorder=5,
+            )
 
-    # 4 Module rows (top-to-bottom)
-    row_labels = [
-        ("音频编码器\nWhisper / AuT", 3.60),
-        ("跨模态投影器\nAdapter / Pool", 2.98),
-        ("语言主干\nThinker LLM", 2.36),
-        ("语音发声头\nTalker / Flow", 1.74),
+    # Compact legend placed cleanly on left above rows
+    ax.text(
+        0.36, 4.46, "青=全训 · 赭=微调 · 红=RL",
+        ha="left", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=3,
+    )
+
+    # 4 Module rows: zebra bands instead of 20 dense bordered rectangles
+    row_specs = [
+        ("音频编码器", "Whisper / AuT", 3.58),
+        ("跨模态投影", "Adapter / Pool", 2.94),
+        ("语言主干", "Thinker LLM", 2.30),
+        ("语音发声头", "Talker / Flow", 1.66),
     ]
-    # Cell matrix: (text, fc, ec, text_color, ls)
-    F = (TINTS["slate"], PALETTE["slate"], PALETTE["muted"], "-")
-    U = (TINTS["teal"], PALETTE["teal"], PALETTE["teal"], "-")
-    L = (TINTS["ochre"], PALETTE["ochre"], PALETTE["ochre"], "-")
-    R = (TINTS["rust"], PALETTE["rust"], PALETTE["rust"], "-")
-    OFF = ("#FFFFFF", PALETTE["line"], PALETTE["muted"], "--")
+    # None -> muted borderless text; tuple -> highlighted active status pill (fc, ec, tc)
+    U = (TINTS["teal"], PALETTE["teal"], PALETTE["teal"])
+    L = (TINTS["ochre"], PALETTE["ochre"], PALETTE["ochre"])
+    R = (TINTS["rust"], PALETTE["rust"], PALETTE["rust"])
 
     matrix_cells = [
         # Row 0: Encoder
-        [("冻结", *F), ("解冻微调", *L), ("冻结", *F), ("冻结", *F), ("冻结", *F)],
+        [("冻结", None), ("解冻微调", L), ("冻结", None), ("冻结", None), ("冻结", None)],
         # Row 1: Projector
-        [("解冻全训", *U), ("解冻全训", *U), ("冻结", *F), ("解冻微调", *L), ("冻结", *F)],
+        [("解冻全训", U), ("解冻全训", U), ("冻结", None), ("解冻微调", L), ("冻结", None)],
         # Row 2: Thinker LLM
-        [("冻结", *F), ("全解冻 (50%文)", *U), ("冻结", *F), ("MoLoRA / 续训", *L), ("GRPO / MGRD", *R)],
+        [("冻结", None), ("全解冻 (50%文)", U), ("冻结", None), ("MoLoRA / 续训", L), ("GRPO / MGRD", R)],
         # Row 3: Talker / Flow
-        [("未启用", *OFF), ("旁路预热", *OFF), ("解冻全训", *U), ("解冻 (双工节拍)", *U), ("DPO / DiffRO", *R)],
+        [("未启用", None), ("旁路预热", None), ("解冻全训", U), ("解冻 (双工)", U), ("DPO / DiffRO", R)],
     ]
 
-    row_h = 0.50
-    for r_idx, (rlbl, ry) in enumerate(row_labels):
-        draw_box(ax, 0.34, ry, 1.80, row_h, rlbl, fc="#FFFFFF", ec=PALETTE["slate"], lw=0.95,
-                 fontsize=7.6, text_color=PALETTE["ink"], fontweight=600, rounding=0.05)
+    row_h = 0.54
+    for r_idx, (rname, rsub, ry) in enumerate(row_specs):
+        band_fc = "#FFFFFF" if r_idx % 2 == 0 else "#F5F2EA"
+        ax.add_patch(
+            Rectangle((0.32, ry), 12.14, row_h, facecolor=band_fc, edgecolor="none", zorder=2)
+        )
+        ax.plot([0.32, 12.46], [ry, ry], color=PALETTE["line"], lw=0.65, zorder=2)
+        # Left module title (no heavy box)
+        ax.text(
+            1.22, ry + row_h * 0.64, rname,
+            ha="center", va="center", fontsize=8.6, fontweight=600, color=PALETTE["ink"], zorder=3,
+        )
+        ax.text(
+            1.22, ry + row_h * 0.25, rsub,
+            ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=3,
+        )
         for c_idx in range(5):
-            ctxt, cfc, cec, ctc, cls = matrix_cells[r_idx][c_idx]
-            draw_box(ax, col_xs[c_idx], ry, col_w, row_h, ctxt, fc=cfc, ec=cec, lw=1.0, ls=cls,
-                     fontsize=7.6, text_color=ctc, fontweight=600 if cfc != "#FFFFFF" else "normal", rounding=0.05)
+            ctxt, style = matrix_cells[r_idx][c_idx]
+            cx = col_xs[c_idx]
+            if style is None:
+                ax.text(
+                    cx + col_w / 2, ry + row_h / 2, ctxt,
+                    ha="center", va="center", fontsize=8.2, color=PALETTE["muted"], zorder=4,
+                )
+            else:
+                cfc, cec, ctc = style
+                draw_box(
+                    ax, cx + 0.08, ry + 0.07, col_w - 0.16, row_h - 0.14, ctxt,
+                    fc=cfc, ec=cec, lw=1.05, fontsize=8.3, text_color=ctc,
+                    fontweight=600, rounding=0.08, zorder=4,
+                )
 
-    # Row 5: Stacked Text/Audio Data-Mix Bars (y=1.02..1.58)
-    draw_box(ax, 0.34, 1.02, 1.80, 0.56, "数据配比\n文本 vs 音频", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.95,
-             fontsize=7.6, text_color=PALETTE["blue"], fontweight=600, rounding=0.05)
+    # Row 5: Clean Stacked Text/Audio Data-Mix Bars (no nested boxes)
+    ax.text(
+        1.22, 1.38, "数据配比",
+        ha="center", va="center", fontsize=8.6, fontweight=600, color=PALETTE["blue"], zorder=3,
+    )
+    ax.text(
+        1.22, 1.07, "文本 vs 音频",
+        ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=3,
+    )
 
-    # (txt_frac, aud_frac, left_lbl, right_lbl, sub_caption)
     mix_specs = [
-        (0.00, 1.00, "", "100% 音文", "ASR / 音频字幕对齐"),
-        (0.50, 0.50, "50% 文", "50% 音", "50% 纯文本防语音税"),
-        (0.15, 0.85, "文", "85% 语音", "12.5 Hz 声学码本预训"),
-        (0.35, 0.65, "35% 文", "65% 对话", "指令 + DuplexChat"),
-        (0.20, 0.80, "规则", "在线 RL", "可验证声学奖励闭环"),
+        (0.00, 1.00, "", "100% 音文", "ASR / 音频字幕"),
+        (0.50, 0.50, "50%文", "50%音", "半数文本防遗忘"),
+        (0.15, 0.85, "", "85% 语音", "12.5 Hz 声学码本"),
+        (0.35, 0.65, "35%文", "65%对话", "指令 + 双工对话"),
+        (0.20, 0.80, "", "在线 RL", "可验证声学奖励"),
     ]
     for c_idx, (tf, af, tlbl, albl, subcap) in enumerate(mix_specs):
-        bx = col_xs[c_idx]
-        bar_y, bar_h = 1.30, 0.24
-        draw_box(ax, bx, 1.02, col_w, 0.56, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, rounding=0.05)
-        inner_x, inner_w = bx + 0.08, col_w - 0.16
+        bx = col_xs[c_idx] + 0.06
+        bw = col_w - 0.12
+        bar_y, bar_h = 1.24, 0.28
         if tf > 0:
-            tw = inner_w * tf
-            ax.add_patch(Rectangle((inner_x, bar_y), tw, bar_h, facecolor=PALETTE["blue"], edgecolor="#FFFFFF", lw=0.6, alpha=0.88, zorder=5))
-            if tw >= 0.36:
-                ax.text(inner_x + tw / 2, bar_y + bar_h / 2, tlbl, ha="center", va="center",
-                        fontsize=7.0, color="#FFFFFF", fontweight=600, zorder=6)
+            tw = bw * tf
+            ax.add_patch(
+                Rectangle((bx, bar_y), tw, bar_h, facecolor=PALETTE["blue"], edgecolor="#FFFFFF", lw=0.7, alpha=0.88, zorder=4)
+            )
+            if tlbl:
+                ax.text(bx + tw / 2, bar_y + bar_h / 2, tlbl, ha="center", va="center",
+                        fontsize=7.8, color="#FFFFFF", fontweight=600, zorder=5)
         if af > 0:
-            aw = inner_w * af
-            ax.add_patch(Rectangle((inner_x + inner_w * tf, bar_y), aw, bar_h,
-                                   facecolor=PALETTE["rust"] if c_idx == 4 else PALETTE["teal"],
-                                   edgecolor="#FFFFFF", lw=0.6, alpha=0.88, zorder=5))
-            ax.text(inner_x + inner_w * tf + aw / 2, bar_y + bar_h / 2, albl, ha="center", va="center",
-                    fontsize=7.0, color="#FFFFFF", fontweight=600, zorder=6)
-        ax.text(bx + col_w / 2, 1.14, subcap, ha="center", va="center", fontsize=7.2, color=PALETTE["muted"], zorder=5)
+            aw = bw * af
+            ax.add_patch(
+                Rectangle(
+                    (bx + bw * tf, bar_y), aw, bar_h,
+                    facecolor=PALETTE["rust"] if c_idx == 4 else PALETTE["teal"],
+                    edgecolor="#FFFFFF", lw=0.7, alpha=0.88, zorder=4,
+                )
+            )
+            ax.text(bx + bw * tf + aw / 2, bar_y + bar_h / 2, albl, ha="center", va="center",
+                    fontsize=7.8, color="#FFFFFF", fontweight=600, zorder=5)
+        ax.text(bx + bw / 2, 1.04, subcap, ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=4)
 
-    # ---- Compact Footer Pointer -> Ch 12 §12.1.2 & fig166 ----
-    draw_box(ax, 0.18, 0.18, 12.44, 0.50,
-             "反遗忘防线与多流 SFT 损失掩码归口 → 第 12 章 §12.1.2、§12.2.2 与图 166（MoLoRA / 50% 文本回放 / Thinker–Talker / DeSTA / 激活微调）",
-             fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.05, fontsize=7.9, text_color=PALETTE["plum"], fontweight=600, rounding=0.07)
+    # ---- Compact Footer Cross-Chapter Pointer (strictly Ch12 + Ch13) ----
+    draw_box(
+        ax, 0.18, 0.16, 12.44, 0.48,
+        "反遗忘防线与多流 SFT 掩码 → Ch12 §12.1.2 / 图 166   ｜   在线音频 RL 算法族 → Ch13 §13.2 / 图 123",
+        fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.05, fontsize=8.6, text_color=PALETTE["plum"],
+        fontweight=600, rounding=0.07, zorder=3,
+    )
 
     return save_concept_png(fig, FIG_DIR / "fig122_concept_five_stage_training.png")
 
 
 def make_fig123_concept_audio_rl_taxonomy() -> Path:
-    """TRUE 2D Visual Quadrant & Gradient-Mechanism Map (NO text-table grid!)."""
+    """Ch13 2D Quadrant & Gradient-Mechanism Map (Audio-Native: FlowTTS-GRPO + DiffusionNFT + GRPO/GSPO/DiffRO)."""
     fig, ax = setup_canvas(
         (12.8, 6.4), (0, 12.8), (0, 6.4),
-        "音频强化学习与偏好优化二维机制图谱（采样模式 × 信用与梯度粒度）",
+        "Ch13 音频强化学习与偏好优化二维机制图谱（采样模式 × 信用与梯度粒度）",
     )
 
-    # 2D Quadrant canvas area: x in [1.10, 12.45], y in [0.85, 5.95]
-    x0, x1, xm = 1.10, 12.45, 5.95
-    y0, y1, ym = 0.85, 5.95, 3.40
+    # 2D Quadrant canvas area: x in [1.06, 12.48], y in [0.88, 5.96]
+    x0, x1, xm = 1.06, 12.48, 5.66
+    y0, y1, ym = 0.88, 5.96, 3.36
 
     # Soft quadrant fills
-    ax.add_patch(Rectangle((x0, y0), xm - x0, ym - y0, facecolor=TINTS["blue"], alpha=0.55, edgecolor="none", zorder=1))
-    ax.add_patch(Rectangle((xm, y0), x1 - xm, ym - y0, facecolor=TINTS["teal"], alpha=0.55, edgecolor="none", zorder=1))
-    ax.add_patch(Rectangle((x0, ym), xm - x0, y1 - ym, facecolor=TINTS["rust"], alpha=0.45, edgecolor="none", zorder=1))
-    ax.add_patch(Rectangle((xm, ym), x1 - xm, y1 - ym, facecolor=TINTS["ochre"], alpha=0.48, edgecolor="none", zorder=1))
+    ax.add_patch(Rectangle((x0, y0), xm - x0, ym - y0, facecolor=TINTS["blue"], alpha=0.52, edgecolor="none", zorder=1))
+    ax.add_patch(Rectangle((xm, y0), x1 - xm, ym - y0, facecolor=TINTS["teal"], alpha=0.52, edgecolor="none", zorder=1))
+    ax.add_patch(Rectangle((x0, ym), xm - x0, y1 - ym, facecolor=TINTS["rust"], alpha=0.42, edgecolor="none", zorder=1))
+    ax.add_patch(Rectangle((xm, ym), x1 - xm, y1 - ym, facecolor=TINTS["ochre"], alpha=0.45, edgecolor="none", zorder=1))
 
-    # Quadrant dashed dividers + crisp outer axes arrows
+    # Quadrant dashed dividers + outer axes arrows
     ax.plot([xm, xm], [y0, y1], color=PALETTE["line"], lw=1.3, ls="--", zorder=2)
     ax.plot([x0, x1], [ym, ym], color=PALETTE["line"], lw=1.3, ls="--", zorder=2)
-    draw_arrow(ax, (x0, y0), (x1 + 0.15, y0), color=PALETTE["ink"], lw=1.7, style="-|>,head_length=6.5,head_width=4.0", zorder=3)
-    draw_arrow(ax, (x0, y0), (x0, y1 + 0.15), color=PALETTE["ink"], lw=1.7, style="-|>,head_length=6.5,head_width=4.0", zorder=3)
+    draw_arrow(ax, (x0, y0), (x1 + 0.16, y0), color=PALETTE["ink"], lw=1.7, style="-|>,head_length=6.5,head_width=4.0", zorder=3)
+    draw_arrow(ax, (x0, y0), (x0, y1 + 0.16), color=PALETTE["ink"], lw=1.7, style="-|>,head_length=6.5,head_width=4.0", zorder=3)
 
     # Axis labels
-    ax.text(3.45, 0.50, "离线静态偏好 (Offline Preference)", ha="center", va="center", fontsize=8.4, fontweight=600, color=PALETTE["blue"])
-    ax.text(9.35, 0.50, "在线策略探索 (Online Policy RLVR)", ha="center", va="center", fontsize=8.4, fontweight=600, color=PALETTE["teal"])
-    ax.text(6.80, 0.18, "采样与探索轴：固定离线对 → 在线组采样客观验证 →", ha="center", va="center", fontsize=7.9, color=PALETTE["muted"])
+    ax.text(3.36, 0.52, "离线静态偏好（衔接 Ch12）", ha="center", va="center", fontsize=8.8, fontweight=600, color=PALETTE["blue"])
+    ax.text(9.08, 0.52, "在线策略探索与音频原生 RL（Ch13 主线）", ha="center", va="center", fontsize=8.8, fontweight=600, color=PALETTE["teal"])
+    ax.text(6.77, 0.18, "采样与探索轴：固定离线对 → 在线组采样与流匹配客观验证 →", ha="center", va="center", fontsize=8.2, color=PALETTE["muted"])
 
-    ax.text(0.54, 2.15, "序列 / token 级\n黑盒优势信用", ha="center", va="center", fontsize=8.2, fontweight=600,
+    ax.text(0.50, 2.12, "序列 / Token 级\n黑盒优势信用", ha="center", va="center", fontsize=8.6, fontweight=600,
             color=PALETTE["slate"], rotation=90)
-    ax.text(0.54, 4.70, "声学 / 时域\n精细或可微奖励", ha="center", va="center", fontsize=8.2, fontweight=600,
+    ax.text(0.50, 4.66, "声学 / 连续流\n精细或可微梯度", ha="center", va="center", fontsize=8.6, fontweight=600,
             color=PALETTE["rust"], rotation=90)
 
-    # ---- Quadrant 3 (Bottom-Left): DPO / SimPO / KTO ----
-    draw_box(ax, 1.42, 1.18, 4.18, 1.96, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.35, rounding=0.10, zorder=4)
-    draw_box(ax, 1.56, 2.74, 3.90, 0.32, "DPO / SimPO / KTO（离线成对推拉）",
-             fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.1, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
-    # Mini push-pull mechanism icon
-    draw_box(ax, 1.64, 1.96, 1.24, 0.58, r"正例 $y_w$" + "\n" + r"$\pi_\theta \uparrow$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, zorder=5)
-    draw_box(ax, 4.16, 1.96, 1.24, 0.58, r"负例 $y_l$" + "\n" + r"$\pi_\theta \downarrow$", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.95, fontsize=7.7, zorder=5)
-    draw_arrow(ax, (2.94, 2.25), (4.10, 2.25), color=PALETTE["blue"], lw=1.5, style="<|-|>,head_length=4.5,head_width=2.8", zorder=6)
-    ax.text(3.52, 2.48, "拉大边际", ha="center", va="center", fontsize=7.5, color=PALETTE["blue"], fontweight=600, zorder=6)
-    ax.text(3.51, 1.52, "闭式消去 Z(x) · 免在线采样 · 受制静态数据集上限", ha="center", va="center", fontsize=7.5, color=PALETTE["ink"], zorder=5)
+    # ---- Quadrant 3 (Bottom-Left): Offline Preference (DPO / SimPO / KTO) ----
+    draw_box(ax, 1.32, 1.14, 4.06, 1.98, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.3, rounding=0.10, zorder=4)
+    draw_box(
+        ax, 1.46, 2.70, 3.78, 0.34, "DPO / SimPO / KTO（离线偏好）",
+        fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.5, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+    )
+    draw_box(ax, 1.54, 1.90, 1.24, 0.60, r"正例 $y_w$" + "\n" + r"$\pi_\theta \uparrow$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=8.2, zorder=5)
+    draw_box(ax, 3.92, 1.90, 1.24, 0.60, r"负例 $y_l$" + "\n" + r"$\pi_\theta \downarrow$", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.95, fontsize=8.2, zorder=5)
+    draw_arrow(ax, (2.84, 2.20), (3.86, 2.20), color=PALETTE["blue"], lw=1.5, style="<|-|>,head_length=4.5,head_width=2.8", zorder=6)
+    ax.text(3.35, 2.46, "拉大边际", ha="center", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600, zorder=6)
+    ax.text(3.35, 1.44, "闭式消去 Z(x) · 免在线采样 · 受静态数据约束", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=5)
 
-    # ---- Quadrant 2 (Top-Left): DiffRO (CosyVoice 3) ----
-    draw_box(ax, 1.42, 3.68, 4.18, 2.08, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.4, rounding=0.10, zorder=4)
-    draw_box(ax, 1.56, 5.34, 3.90, 0.32, "DiffRO（可微 token 直通梯度 · CosyVoice 3）",
-             fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=8.0, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
-    # Forward flow + red STE gradient bypass icon
-    draw_box(ax, 1.60, 4.54, 1.06, 0.54, "Logits\n25 Hz", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.9, fontsize=7.5, zorder=5)
-    draw_box(ax, 2.94, 4.54, 1.12, 0.54, "Gumbel\nSTE", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=7.5, fontweight=600, zorder=5)
-    draw_box(ax, 4.34, 4.54, 1.10, 0.54, "冻奖励器\nASR/SER", fc=TINTS["plum"], ec=PALETTE["plum"], lw=0.9, fontsize=7.5, zorder=5)
-    draw_arrow(ax, (2.68, 4.81), (2.92, 4.81), color=PALETTE["ink"], lw=1.25, style="-|>,head_length=3.6,head_width=2.2", zorder=6)
-    draw_arrow(ax, (4.08, 4.81), (4.32, 4.81), color=PALETTE["ink"], lw=1.25, style="-|>,head_length=3.6,head_width=2.2", zorder=6)
-    # Red dashed gradient bypass underneath
-    draw_arrow(ax, (4.88, 4.50), (2.12, 4.50), color=PALETTE["rust"], lw=1.6, ls="--", rad=-0.26, zorder=6)
-    ax.text(3.52, 4.02, "反向梯度直穿（跳过声码器 · 方差骤降）", ha="center", va="center", fontsize=7.5, fontweight=600, color=PALETTE["rust"], zorder=6)
+    # ---- Quadrant 2 (Top-Left): DiffRO (Ch13) ----
+    draw_box(ax, 1.32, 3.60, 4.06, 2.16, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.35, rounding=0.10, zorder=4)
+    draw_box(
+        ax, 1.46, 5.32, 3.78, 0.34, "DiffRO（Ch13 · 离散直通 · CosyVoice 3）",
+        fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+    )
+    draw_box(ax, 1.48, 4.50, 1.06, 0.58, "Logits\n25 Hz", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.9, fontsize=8.0, zorder=5)
+    draw_box(ax, 2.82, 4.50, 1.08, 0.58, "Gumbel\nST", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=8.0, fontweight=600, zorder=5)
+    draw_box(ax, 4.18, 4.50, 1.06, 0.58, "冻奖励器\nASR/SER", fc=TINTS["plum"], ec=PALETTE["plum"], lw=0.9, fontsize=8.0, zorder=5)
+    draw_arrow(ax, (2.56, 4.79), (2.80, 4.79), color=PALETTE["ink"], lw=1.25, style="-|>,head_length=3.6,head_width=2.2", zorder=6)
+    draw_arrow(ax, (3.92, 4.79), (4.16, 4.79), color=PALETTE["ink"], lw=1.25, style="-|>,head_length=3.6,head_width=2.2", zorder=6)
+    draw_arrow(ax, (4.70, 4.46), (2.02, 4.46), color=PALETTE["rust"], lw=1.6, ls="--", rad=-0.25, zorder=6)
+    ax.text(3.35, 3.92, "反向梯度直穿跳过声码器 · 显著降方差", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["rust"], zorder=6)
 
-    # ---- Quadrant 4 (Bottom-Right): GRPO & GSPO ----
-    draw_box(ax, 6.26, 1.18, 2.86, 1.96, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=1.35, rounding=0.10, zorder=4)
-    draw_box(ax, 6.38, 2.74, 2.62, 0.32, "GRPO（组相对优势）",
-             fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=8.0, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
-    # Mini G=4 sampling fan-out
-    draw_box(ax, 6.42, 1.98, 0.64, 0.46, "提示\nx", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.85, fontsize=7.4, zorder=5)
-    for k, (gy, gcol) in enumerate([(2.44, PALETTE["teal"]), (2.22, PALETTE["slate"]), (2.00, PALETTE["teal"]), (1.78, PALETTE["rust"])]):
-        draw_arrow(ax, (7.08, 2.21), (7.48, gy), color=gcol, lw=1.1, style="-|>,head_length=3.2,head_width=2.0", zorder=6)
-        ax.add_patch(Rectangle((7.50, gy - 0.06), 0.46, 0.12, fc=gcol, ec="none", alpha=0.85, zorder=5))
-    draw_box(ax, 8.08, 1.88, 0.90, 0.64, r"组归一化" + "\n" + r"$\hat{A}_j - \beta k_3$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.4, zorder=5)
-    ax.text(7.69, 1.44, "省 Critic · 须防零方差坍塌", ha="center", va="center", fontsize=7.4, color=PALETTE["ink"], zorder=5)
+    # ---- Quadrant 4 (Bottom-Right): GRPO & GSPO (Ch13) ----
+    draw_box(ax, 5.94, 1.14, 3.04, 1.98, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=1.3, rounding=0.10, zorder=4)
+    draw_box(
+        ax, 6.06, 2.70, 2.80, 0.34, "GRPO（Ch13 · 组相对优势）",
+        fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+    )
+    draw_box(ax, 6.10, 1.94, 0.66, 0.48, "提示\nx", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.85, fontsize=8.0, zorder=5)
+    for gy, gcol in [(2.42, PALETTE["teal"]), (2.20, PALETTE["slate"]), (1.98, PALETTE["teal"]), (1.76, PALETTE["rust"])]:
+        draw_arrow(ax, (6.78, 2.18), (7.20, gy), color=gcol, lw=1.1, style="-|>,head_length=3.2,head_width=2.0", zorder=6)
+        ax.add_patch(Rectangle((7.22, gy - 0.06), 0.46, 0.12, fc=gcol, ec="none", alpha=0.85, zorder=5))
+    draw_box(ax, 7.82, 1.84, 1.02, 0.66, "组归一化\n" + r"$\hat{A}_j - \beta k_3$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=8.0, zorder=5)
+    ax.text(7.46, 1.42, "省 Critic · 须防零方差坍塌", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=5)
 
-    draw_box(ax, 9.32, 1.18, 2.94, 1.96, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.35, rounding=0.10, zorder=4)
-    draw_box(ax, 9.44, 2.74, 2.70, 0.32, "GSPO（序列几何均值）",
-             fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.0, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
-    # Mini spiky MoE token ratio -> flattened sequence ratio visual
+    draw_box(ax, 9.18, 1.14, 3.12, 1.98, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.3, rounding=0.10, zorder=4)
+    draw_box(
+        ax, 9.30, 2.70, 2.88, 0.34, "GSPO（Ch13 · 序列几何均值）",
+        fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+    )
     for k, bh in enumerate([0.16, 0.56, 0.14, 0.48, 0.18]):
-        ax.add_patch(Rectangle((9.52 + k * 0.22, 1.88), 0.15, bh, fc=PALETTE["rust"] if bh > 0.3 else PALETTE["slate"], ec="none", zorder=5))
-    draw_arrow(ax, (10.68, 2.16), (11.02, 2.16), color=PALETTE["teal"], lw=1.4, style="-|>,head_length=4.0,head_width=2.4", zorder=6)
-    ax.add_patch(Rectangle((11.08, 1.88), 0.96, 0.26, fc=PALETTE["teal"], ec=PALETTE["teal"], alpha=0.85, zorder=5))
-    ax.text(11.56, 2.34, r"$s_j = (\prod \rho_t)^{1/L}$", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6)
-    ax.text(10.79, 1.44, "拉平 MoE 路由尖峰防训崩", ha="center", va="center", fontsize=7.4, color=PALETTE["ink"], zorder=5)
+        ax.add_patch(Rectangle((9.42 + k * 0.23, 1.84), 0.16, bh, fc=PALETTE["rust"] if bh > 0.3 else PALETTE["slate"], ec="none", zorder=5))
+    draw_arrow(ax, (10.64, 2.12), (10.98, 2.12), color=PALETTE["teal"], lw=1.4, style="-|>,head_length=4.0,head_width=2.4", zorder=6)
+    ax.add_patch(Rectangle((11.04, 1.84), 1.06, 0.28, fc=PALETTE["teal"], ec=PALETTE["teal"], alpha=0.85, zorder=5))
+    ax.text(11.57, 2.34, r"$s_j = (\prod \rho_t)^{1/L}$", ha="center", va="center", fontsize=8.1, color=PALETTE["teal"], fontweight=600, zorder=6)
+    ax.text(10.74, 1.42, "拉平 MoE 路由尖峰防训崩", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=5)
 
-    # ---- Quadrant 1 (Top-Right): DuplexPO, MGRD+AudioRubrics/DeepThinker, FlowTTS-GRPO+DiffusionNFT ----
-    draw_box(ax, 6.26, 3.68, 6.00, 2.08, "", fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.4, rounding=0.10, zorder=4)
-    draw_box(ax, 6.40, 5.34, 5.72, 0.32, "在线细粒度声学 / 流匹配 RL：DuplexPO · AudioRubrics · FlowTTS-GRPO",
-             fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=7.75, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=5)
+    # ---- Quadrant 1 (Top-Right): Audio-Native Flow/Diffusion RL + Fine-Grained Gating (Ch13) ----
+    draw_box(ax, 5.94, 3.60, 6.36, 2.16, "", fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.35, rounding=0.10, zorder=4)
+    draw_box(
+        ax, 6.08, 5.32, 6.08, 0.34, "Ch13 音频原生流匹配/扩散 RL 与细粒度声学门控",
+        fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+    )
 
-    # Top row inside Q1: DuplexPO (left) + MGRD & AudioRubrics/Audio-DeepThinker (right)
-    draw_box(ax, 6.42, 4.44, 2.74, 0.82, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=0.95, rounding=0.06, zorder=5)
-    ax.text(7.79, 5.10, "DuplexPO（时间窗掩码）", ha="center", va="center", fontsize=7.4, fontweight=600, color=PALETTE["blue"], zorder=6)
-    draw_box(ax, 6.54, 4.54, 0.68, 0.38, "m=0", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=7.1, zorder=6)
-    draw_box(ax, 7.30, 4.54, 0.96, 0.38, "m=1 打断窗", fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=7.0, text_color="#FFFFFF", fontweight=600, zorder=6)
-    draw_box(ax, 8.34, 4.54, 0.68, 0.38, "m=0", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=7.1, zorder=6)
+    # Top row inside Q1: Audio-Native FlowTTS-GRPO + DiffusionNFT (side-by-side featured cards)
+    draw_box(
+        ax, 6.08, 4.44, 2.96, 0.78,
+        "FlowTTS-GRPO (Interspeech 2026)\nODE 噪声轨迹 · WER / SIM-o 组优势",
+        fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=8.0, text_color=PALETTE["blue"],
+        fontweight=600, linespacing=1.25, rounding=0.07, zorder=5,
+    )
+    draw_box(
+        ax, 9.20, 4.44, 2.96, 0.78,
+        "DiffusionNFT (ICLR 2026 Oral)\n前向加噪速度场直微调 · 免反向 ODE",
+        fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.0, fontsize=8.0, text_color=PALETTE["plum"],
+        fontweight=600, linespacing=1.25, rounding=0.07, zorder=5,
+    )
 
-    draw_box(ax, 9.32, 4.44, 2.78, 0.82, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=0.95, rounding=0.06, zorder=5)
-    ax.text(10.71, 5.10, "MGRD · AudioRubrics / DeepThinker", ha="center", va="center", fontsize=7.15, fontweight=600, color=PALETTE["teal"], zorder=6)
-    draw_box(ax, 9.44, 4.54, 2.54, 0.38, "声学锚定评分 · MMAR 74.0%  ", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.1, text_color=PALETTE["teal"], fontweight=600, zorder=6)
-    draw_check_icon(ax, 11.78, 4.73, r=0.085, circle_fc=PALETTE["teal"], lw=1.2, zorder=8)
+    # Bottom row inside Q1: DuplexPO + MGRD / AudioRubrics (2-line balanced, zero icon collision)
+    draw_box(
+        ax, 6.08, 3.70, 2.96, 0.64,
+        "DuplexPO (Ch13)\n打断关键窗掩码 m=1 · 护语义",
+        fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=8.0, text_color=PALETTE["rust"],
+        fontweight=600, linespacing=1.22, rounding=0.06, zorder=5,
+    )
+    draw_box(
+        ax, 9.20, 3.70, 2.96, 0.64,
+        "MGRD / AudioRubrics (Ch13)\n声学锚定裁判门控 · MMAR 74.0%",
+        fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=8.0, text_color=PALETTE["teal"],
+        fontweight=600, linespacing=1.22, rounding=0.06, zorder=5,
+    )
 
-    # Bottom row inside Q1: Audio-Native Flow/Diffusion RL (FlowTTS-GRPO + DiffusionNFT replacing visual Flow-GRPO)
-    draw_box(ax, 6.42, 3.80, 5.68, 0.56,
-             "音频原生流匹配 / 扩散 RL：FlowTTS-GRPO + DiffusionNFT（替换视觉 Flow-GRPO）\n"
-             "直接对齐连续速度场与声学可验证奖励（WER / SIM-o / 韵律），免视觉 SDE 迁移失配",
-             fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.0, fontsize=7.2, text_color=PALETTE["plum"], fontweight=600, linespacing=1.25, rounding=0.06, zorder=6)
-
-    # Subtle evolution arrow linking Q3 -> Q4 -> Q1
-    draw_arrow(ax, (5.66, 2.15), (6.20, 2.15), color=PALETTE["slate"], lw=1.6, zorder=7)
-    draw_arrow(ax, (9.20, 3.20), (9.20, 3.62), color=PALETTE["ochre"], lw=1.6, zorder=7)
+    # Evolution arrows linking Q3 -> Q4 -> Q1
+    draw_arrow(ax, (5.42, 2.13), (5.90, 2.13), color=PALETTE["slate"], lw=1.55, zorder=7)
+    draw_arrow(ax, (9.12, 3.16), (9.12, 3.56), color=PALETTE["ochre"], lw=1.55, zorder=7)
 
     return save_concept_png(fig, FIG_DIR / "fig123_concept_audio_rl_taxonomy.png")
 
