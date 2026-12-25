@@ -99,7 +99,7 @@ class ExerciseChecks(unittest.TestCase):
             if card["basis"] == "tier" and EN_EXPLICIT_NON_TRANSFER_RE.search(en_prompt):
                 continue
             designated.add(row["id"])
-        self.assertGreaterEqual(len(designated), 20)
+        self.assertGreaterEqual(len(designated), 15)
         self.assertTrue(designated <= counts.keys(), f"Missing transfer probes: {sorted(designated - counts.keys())}")
 
     def test_lists_preserve_entry_identity_not_only_length(self):

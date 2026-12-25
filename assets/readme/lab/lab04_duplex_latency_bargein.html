@@ -3,125 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室 / Full-Duplex Barge-In, Backchannels &amp; V2V Latency Lab</title>
+<title>Lab 4 · 全双工打断、V2V 延迟瀑布与三轨实时计费实验室 / Full-Duplex Barge-In, V2V Latency &amp; 3-Track Billing Lab</title>
+<link rel="stylesheet" href="lab_core.css">
 <style>
-  :root {
-    color-scheme: light;
-    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
-    --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
-    --line:#DDD7CB; --line-strong:#C5BEB0;
+  /* Local layout overrides & explicit canvas aspect-ratio contract */
+  canvas { display: block; width: 100%; height: auto; }
+  #timelineCanvas { aspect-ratio: 840 / 235; }
+  #billingCanvas { aspect-ratio: 840 / 260; }
+  button.barge {
+    background: var(--lab-red-soft);
+    border-color: var(--lab-red-border);
+    color: var(--lab-red);
   }
-  * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:59rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.15rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
-  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
-  .top-nav a:hover { text-decoration:underline; }
-  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
-  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
-  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .vol-warn { font-size:.85rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.36rem; padding:.44rem .74rem; margin:.6rem 0 .42rem; }
-  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.7rem,4.1vw,2.4rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
-  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
-  p { margin:.5rem 0; }
-  .sub { color:var(--muted); font-size:.93rem; }
-  .guide-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--a); border-radius:.5rem; padding:.85rem 1rem; margin:1rem 0 1.1rem; box-shadow:0 4px 14px rgba(28,30,33,.035); }
-  .guide-title { font-size:.86rem; font-weight:750; color:var(--a); letter-spacing:.03em; margin:0 0 .55rem; }
-  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
-  .guide-step { background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.58rem .7rem; font-size:.85rem; line-height:1.48; }
-  .guide-step-h { font-weight:720; color:#181B1F; margin:0 0 .22rem; font-size:.86rem; }
-  .guide-step-p { margin:0; color:var(--muted); }
-  .grid-two { display:grid; grid-template-columns:1.05fr .95fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.48rem; flex-wrap:wrap; margin:.65rem 0; }
-  button { min-height:40px; border-radius:.38rem; padding:.4rem .86rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; }
-  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  button.barge { background:#FDF2EE; border-color:var(--b); color:var(--b); }
-  button.barge:hover { background:var(--b); color:#fff; }
-  button.barge.standby { opacity:.66; background:var(--stone); border-color:var(--line-strong); color:var(--muted); }
-  button.barge.standby:hover { opacity:.9; background:var(--stone); color:var(--ink); }
-  .slider-grid { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:.55rem 0 .45rem; }
-  .slider-block { padding:.5rem .68rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; }
-  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.35rem; font-size:.83rem; font-weight:620; margin-bottom:.22rem; }
-  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; font-size:.83rem; }
-  .slider-hint { font-size:.75rem; color:var(--muted); margin:.12rem 0 0; line-height:1.35; }
-  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
-  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.38rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.32rem; font-size:.9rem; }
-  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); flex-shrink:0; }
-  .bar-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.2rem .6rem; margin:.62rem 0 .28rem; font-size:.82rem; color:var(--muted); }
-  .bar-total { font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .bar-stack { display:flex; height:28px; border-radius:4px; overflow:hidden; border:1px solid #262A30; background:var(--stone); margin:0 0 .5rem; font-size:11px; color:#fff; font-weight:700; font-variant-numeric:tabular-nums; }
-  .bar-stack .bar-seg { display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; flex:0 0 auto; }
-  .bar-stack .bar-seg + .bar-seg { box-shadow:inset 1px 0 0 rgba(255,255,255,.32); }
-  .bar-legend { display:flex; flex-wrap:wrap; gap:.35rem .45rem; margin:0 0 .45rem; }
-  .legend-item { display:inline-flex; align-items:center; gap:.34rem; padding:.2rem .5rem; border-radius:.34rem; background:var(--panel-soft); border:1px solid var(--line); font-size:.79rem; line-height:1.35; color:var(--ink); max-width:100%; }
-  .legend-swatch { width:10px; height:10px; border-radius:2px; flex:0 0 auto; border:1px solid rgba(28,30,33,.2); }
-  .legend-name { font-weight:620; }
-  .legend-val { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .metric-gloss { font-size:.79rem; color:var(--muted); margin:.18rem 0 .45rem; line-height:1.42; }
-  .fsm-row { display:flex; gap:.4rem; flex-wrap:wrap; margin:.55rem 0 .25rem; }
-  .fsm-pill { padding:.24rem .6rem; border-radius:999px; border:1px solid var(--line-strong); background:var(--panel-soft); font-size:.82rem; font-family:ui-monospace,monospace; }
-  .fsm-pill.active { background:var(--ok); color:#fff; border-color:var(--ok); font-weight:700; }
-  .fsm-pill.warn { background:var(--ochre); color:#fff; border-color:var(--ochre); font-weight:700; }
-  .fsm-pill.err { background:var(--b); color:#fff; border-color:var(--b); font-weight:700; }
-  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.65rem; }
-  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.68rem; margin:.5rem 0 .75rem; min-width:0; }
-  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.4rem; }
-  .viz-cap { font-size:.83rem; font-weight:650; color:#32363C; margin:0; }
-  .playhead-badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:.78rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); color:#181B1F; }
-  .canvas-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  canvas { display:block; width:100%; height:auto; aspect-ratio:840 / 235; }
-  .log { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.83rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.68rem .85rem; min-height:96px; line-height:1.58; white-space:pre-wrap; word-break:break-word; }
-  .log.is-ready { color:var(--muted); }
-  @media (max-width:760px) { .grid-two, .guide-grid, .slider-grid { grid-template-columns:1fr; } }
-  @media (max-width:640px) { .canvas-scroll canvas { min-width:620px; width:100%; height:auto; } }
+  button.barge:hover:not(:disabled) {
+    background: var(--lab-red);
+    color: #FFFFFF;
+    border-color: var(--lab-red);
+  }
+  button.barge.standby {
+    opacity: 0.68;
+    background: var(--lab-stone);
+    border-color: var(--lab-line-strong);
+    color: var(--lab-muted);
+  }
+  button.barge.standby:hover:not(:disabled) {
+    opacity: 0.92;
+    background: var(--lab-stone);
+    color: var(--lab-ink);
+  }
+  .ep-preset-box {
+    margin: 0.48rem 0 0.52rem;
+    padding: 0.5rem 0.68rem;
+    background: var(--lab-soft);
+    border: 1px solid var(--lab-line);
+    border-radius: var(--lab-radius-sm);
+  }
+  .ep-preset-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--lab-indigo);
+    margin: 0 0 0.35rem;
+  }
+  .slider-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.52rem; margin: 0.5rem 0 0.42rem; }
+  .slider-grid .slider-block { margin: 0; padding: 0.48rem 0.64rem; }
+  .bar-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin: 0.58rem 0 0.26rem; font-size: 0.82rem; color: var(--lab-muted); }
+  .bar-total { font-weight: 700; color: var(--lab-ink); font-variant-numeric: tabular-nums; }
+  .bar-stack { display: flex; height: 28px; border-radius: 4px; overflow: hidden; border: 1px solid var(--lab-line-strong); background: var(--lab-stone); margin: 0 0 0.48rem; font-size: 11px; color: #FFFFFF; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-stack .bar-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; flex: 0 0 auto; }
+  .bar-stack .bar-seg + .bar-seg { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.32); }
+  .bar-legend { display: flex; flex-wrap: wrap; gap: 0.32rem 0.42rem; margin: 0 0 0.42rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.48rem; border-radius: 0.34rem; background: var(--lab-soft); border: 1px solid var(--lab-line); font-size: 0.78rem; line-height: 1.35; color: var(--lab-ink); max-width: 100%; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 auto; border: 1px solid rgba(28, 30, 33, 0.2); }
+  .legend-name { font-weight: 620; }
+  .legend-val { color: var(--lab-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fsm-row { display: flex; gap: 0.38rem; flex-wrap: wrap; margin: 0.5rem 0 0.24rem; }
+  .fsm-pill { padding: 0.22rem 0.56rem; border-radius: 999px; border: 1px solid var(--lab-line-strong); background: var(--lab-soft); font-size: 0.8rem; font-family: var(--lab-font-mono); color: var(--lab-ink); }
+  .fsm-pill.active { background: var(--lab-green); color: #FFFFFF; border-color: var(--lab-green); font-weight: 700; }
+  .fsm-pill.warn { background: var(--lab-amber); color: #FFFFFF; border-color: var(--lab-amber); font-weight: 700; }
+  .fsm-pill.err { background: var(--lab-red); color: #FFFFFF; border-color: var(--lab-red); font-weight: 700; }
+  .viz-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.38rem; }
+  .playhead-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-family: var(--lab-font-mono); background: var(--lab-stone); border: 1px solid var(--lab-line-strong); color: var(--lab-ink); }
+  .log { font-family: var(--lab-font-mono); font-size: 0.82rem; background: var(--lab-soft); border: 1px solid var(--lab-line); border-radius: var(--lab-radius-sm); padding: 0.65rem 0.82rem; min-height: 92px; line-height: 1.56; white-space: pre-wrap; word-break: break-word; color: var(--lab-ink); }
+  .log.is-ready { color: var(--lab-muted); }
+  .billing-card { border-top-color: var(--lab-indigo); }
+  .billing-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem 0.8rem; margin-bottom: 0.45rem; }
+  .snapshot-pill { font-family: var(--lab-font-mono); font-size: 0.77rem; padding: 0.16rem 0.56rem; border-radius: 999px; background: var(--lab-indigo-soft); border: 1px solid var(--lab-indigo-border); color: var(--lab-indigo); font-weight: 680; }
+  .billing-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 0.5rem 0 0.65rem; }
+  .billing-toggles { display: flex; flex-wrap: wrap; gap: 0.45rem 0.85rem; margin: 0.45rem 0 0.6rem; }
+  .billing-toggles label.toggle { margin-top: 0; }
+  @media (max-width: 760px) { .slider-grid, .billing-controls { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .canvas-scroll canvas { min-width: 620px; width: 100%; height: auto; } }
 </style>
 </head>
 <body>
 <main>
   <nav id="topNav" class="top-nav" aria-label="课程导航">
-    <div>
+    <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/00a_quickstart.html" data-site-page="00a_quickstart.html" data-i18n="backQuick">15 分钟入门前哨</a>
       <a href="../../../site/09_full-duplex-dialogue.html" data-site-page="09_full-duplex-dialogue.html" data-i18n="backCh9">第 9 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
   </nav>
+
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 04</p>
     <h1 data-i18n="title">为什么 1 秒延迟会毁掉自然对话？</h1>
-    <p class="sub" data-i18n="intro">人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，点“发送提问”看实时时间线播放头推进，待助手进入 SPEAK 发声后再点击“立即打断 / 回馈词”，直观对比五态机与回滚行为。</p>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--b" data-i18n="tierBadge">[现象学教学模型 · 基于显式假设，非真实模型实测]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">含 FireRedVAD / Parakeet-Realtime-EOU 预设 + 2026-12-25 三轨实时计费账单 (reports/snapshots/2026-12.json)</span>
+    </div>
+    <p class="sub" data-i18n="intro">人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线、FireRedVAD / Parakeet-Realtime-EOU 端点预设与原生全双工，观察播放头推进与打断回滚，并在下方用 2026-12-25 公开费率快照核算三轨实时账单与双 H100 HA 盈亏平衡。</p>
   </header>
 
-  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
-    <p class="guide-title" data-i18n="guideTitle">🧭 3 步引导探索（亲眼看见 1 秒冷场与咖啡馆误打断）</p>
+  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+    <p class="guide-title" data-i18n="guideTitle">3 步引导探索（看懂 1 秒冷场、端点预设与三轨实时计费账单）</p>
     <div class="guide-grid">
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g1h">① 点这里（触发咖啡馆反例）</p>
-        <p class="guide-step-p" data-i18n="g1p">保持「级联管线」，勾选「咖啡馆反例」，点「▶ 发送一轮用户提问」看播放头熬过 1150 ms，进 SPEAK 后点「✋ 打断」——看它把“嗯”误判成硬打断丢掉 620 ms！</p>
+        <p class="guide-step-h" data-i18n="g1h">1. 触发咖啡馆反例与端点对比</p>
+        <p class="guide-step-p" data-i18n="g1p">在级联管线勾选「咖啡馆反例」，点「发送提问」待进入 SPEAK 后点「打断」看误删 620 ms；再试 FireRedVAD 与 Parakeet-Realtime-EOU 预设。</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g2h">② 拖这里（改瓶颈滑块并切模式）</p>
-        <p class="guide-step-p" data-i18n="g2p">拖动「VAD 静音等待」与「网络 RTT」滑块发现串行级联难破 500 ms；再切到「原生全双工 (320 ms)」重跑，看 DUAL 态吸收“嗯/对”！</p>
+        <p class="guide-step-h" data-i18n="g2h">2. 切原生全双工吸收回馈词</p>
+        <p class="guide-step-p" data-i18n="g2p">切到「原生全双工 (320 ms)」重跑，在 SPEAK 时点打断——看 DUAL 态平稳吸收“嗯/对”，只在取消咖啡馆反例时执行精准 ROLLBACK。</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g3h">③ 推广到大模型（为什么这样做）</p>
-        <p class="guide-step-p" data-i18n="g3p">Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 9～10 章）。</p>
+        <p class="guide-step-h" data-i18n="g3h">3. 核对 2026-12-25 三轨计费账单</p>
+        <p class="guide-step-p" data-i18n="g3p">滑动下方月通话量（5 万 → 112 万 min/月）与对话轮数，直接对比 gemini-live-1 95% 缓存、按秒会话表与双 H100 HA 盈亏平衡线。</p>
       </div>
     </div>
   </div>
 
   <div class="grid-two">
     <section aria-labelledby="c-h">
-      <h2 id="c-h" data-i18n="step1">01 / 选择语音智能体架构并模拟对话</h2>
+      <h2 id="c-h" data-i18n="step1">01 / 选择语音智能体架构、端点预设并模拟对话</h2>
       <div class="actions" role="group" aria-labelledby="c-h">
         <button type="button" data-mode="cascaded" aria-pressed="true" data-i18n="mCas">级联管线 (1150 ms)</button>
         <button type="button" data-mode="duplex" aria-pressed="false" data-i18n="mDup">原生全双工 (320 ms)</button>
+      </div>
+
+      <div id="epPresetBox" class="ep-preset-box" role="group" aria-label="端点与 VAD 教学预设">
+        <p class="ep-preset-title" data-i18n="epTitle">端点 / VAD 现象学教学预设（非实机测量）：</p>
+        <div class="preset-bar" style="margin:0">
+          <button type="button" class="btn-subtle preset-btn" data-ep-preset="default" aria-pressed="true" data-i18n="epDefault">默认静音 VAD (300 ms)</button>
+          <button type="button" class="btn-subtle preset-btn" data-ep-preset="fireredvad" aria-pressed="false" data-i18n="epFireRed">FireRedVAD (0.6M DFSMN · 160 ms)</button>
+          <button type="button" class="btn-subtle preset-btn" data-ep-preset="parakeet_eou" aria-pressed="false" data-i18n="epParakeet">Parakeet-Realtime-EOU (语义 EOU · 120 ms)</button>
+        </div>
+        <p id="epPresetNote" class="metric-gloss" style="margin:0.32rem 0 0"></p>
       </div>
 
       <div class="slider-grid">
@@ -143,11 +154,11 @@
         </div>
       </div>
 
-      <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。</div>
+      <div class="vol-warn" data-i18n="volWarn">音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。</div>
       <div class="actions">
         <button type="button" id="runBtn" data-i18n="runTurn">▶ 发送一轮用户提问</button>
         <button type="button" id="bargeBtn" class="barge standby" data-i18n="bargeIn">✋ 立即打断 / 回馈词</button>
-        <button type="button" id="resetBtn" data-i18n="resetBtn">↺ 重置</button>
+        <button type="button" id="resetBtn" class="btn-reset" data-i18n="resetBtn">↺ 重置</button>
       </div>
       <label class="toggle">
         <input id="cafeToggle" type="checkbox">
@@ -191,7 +202,99 @@
     </div>
     <div id="eventLog" class="log" aria-live="polite"></div>
   </section>
+
+  <!-- ==================== 2026-12-25 THREE-TRACK REALTIME BILLING PANEL ==================== -->
+  <section class="billing-card" aria-labelledby="bill-h">
+    <div class="billing-head">
+      <h2 id="bill-h" style="margin:0" data-i18n="billTitle">04 / 2026-12-25 三轨实时计费账单与双 H100 HA 盈亏平衡核算</h2>
+      <span class="snapshot-pill" data-i18n="billSnap">数据口径：reports/snapshots/2026-12.json (2026-12-25) &amp; Ch10 E10-14/15</span>
+    </div>
+    <p class="sub" data-i18n="billIntro">把商业实时语音成本拆成三条独立轨道同屏核算：① Token + 95% 隐式前缀缓存（gemini-live-1 对照无缓存二次方膨胀）；② 按秒会话费率表（Meta Muse / gpt-live-1.2 / gemini-live-duplex-1）；③ 自建双 H100 HA 集群（含 $15,000/mo MLOps 人力与 $5,110/mo 双卡 HA 地板）。</p>
+
+    <div id="volPresetBar" class="preset-bar" role="group" aria-label="月通话量快捷档位">
+      <button type="button" class="btn-subtle" data-vol="50000" aria-pressed="false" data-i18n="vol50k">起步 5 万 min/月</button>
+      <button type="button" class="btn-subtle" data-vol="346915" aria-pressed="true" data-i18n="vol347k">对标 $0.060 平衡点 (34.7 万)</button>
+      <button type="button" class="btn-subtle" data-vol="609981" aria-pressed="false" data-i18n="vol610k">对标 $0.035 平衡点 (61.0 万)</button>
+      <button type="button" class="btn-subtle" data-vol="1119197" aria-pressed="false" data-i18n="vol1120k">对标 $0.020 平衡点 (111.9 万)</button>
+    </div>
+
+    <div class="billing-controls">
+      <div class="slider-block" style="margin:0">
+        <div class="slider-head">
+          <label for="volRange" data-i18n="lblVol">月通话总量 M (分钟/月)</label>
+          <output id="volOut">346,915 min/mo</output>
+        </div>
+        <input id="volRange" type="range" min="10000" max="1500000" step="5000" value="346915">
+        <p class="slider-hint" data-i18n="hintVol">拖动观察低流量期双 H100 HA 固定摊销如何远高于商业 API，以及跨越 M* 后的成本反转。</p>
+      </div>
+      <div class="slider-block" style="margin:0">
+        <div class="slider-head">
+          <label for="turnsRange" data-i18n="lblTurns">单通对话轮数 K（影响 Token 重送）</label>
+          <output id="turnsOut">10 轮 (5 min)</output>
+        </div>
+        <input id="turnsRange" type="range" min="2" max="40" step="2" value="10">
+        <p class="slider-hint" data-i18n="hintTurns">对齐 Ch10 E10-14 基准（每 2 轮合 1 分钟）；拉高至 40 轮直击无缓存 O(K²) 膨胀 vs 95% 缓存。</p>
+      </div>
+    </div>
+
+    <div class="billing-toggles">
+      <label class="toggle">
+        <input id="avBillingToggle" type="checkbox">
+        <span data-i18n="avBillingLbl">开启 1 FPS 实时视频/屏幕共享（叠加视频费率：gemini-live-1 +$0.015/min，gpt-live-1.2 $0.070，duplex-1 $0.105）</span>
+      </label>
+      <label class="toggle">
+        <input id="haFloorToggle" type="checkbox" checked>
+        <span data-i18n="haFloorLbl">计入双 H100 HA 冗余保底地板（2×730h×$3.50 = $5,110/mo；取消勾选则退化为无冗余 $0 地板）</span>
+      </label>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <p class="kpi-label" data-i18n="bkTrack1">轨道 1 · gemini-live-1 (95% 缓存)</p>
+        <p class="kpi-val" id="outTrack1">$0.0154/min</p>
+        <p class="kpi-sub" id="subTrack1">—</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label" data-i18n="bkTrack2">轨道 2 · 按秒表 (Muse / GPT / Duplex)</p>
+        <p class="kpi-val" id="outTrack2">$0.020–$0.090</p>
+        <p class="kpi-sub" id="subTrack2">—</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label" data-i18n="bkTrack3">轨道 3 · 自建双 H100 HA</p>
+        <p class="kpi-val" id="outTrack3">$0.0600/min</p>
+        <p class="kpi-sub" id="subTrack3">—</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label" data-i18n="bkBreakeven">三档官方盈亏平衡量 M*</p>
+        <p class="kpi-val" id="outBreakeven">347k / 610k / 1.12M</p>
+        <p class="kpi-sub" id="subBreakeven">vs $0.060 / $0.035 / $0.020</p>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <p class="viz-cap" data-i18n="capBilling">三轨每分钟全口径成本 ($/min) 随月通话量变化与双 H100 HA 盈亏平衡交点</p>
+      <div class="canvas-scroll">
+        <canvas id="billingCanvas" width="840" height="260" role="img" aria-labelledby="bill-h"></canvas>
+      </div>
+    </div>
+
+    <table id="billingTable" class="lab-table" aria-label="2026-12-25 三轨实时计费明细表">
+      <thead>
+        <tr>
+          <th data-i18n="thTrack">计费轨道 / 系统</th>
+          <th data-i18n="thBasis">计费机制</th>
+          <th data-i18n="thPerMin">当前口径单价 ($/min)</th>
+          <th data-i18n="thMonthly">当前月账单 (USD)</th>
+          <th data-i18n="thBillNote">快照边界与关键提醒</th>
+        </tr>
+      </thead>
+      <tbody id="billingTableBody"></tbody>
+    </table>
+    <div id="billingSummary" class="note-box info" aria-live="polite"></div>
+  </section>
 </main>
+
+<script src="lab_core.js"></script>
 <script id="lab-model">
 const Lab4 = (function () {
   "use strict";
@@ -211,19 +314,150 @@ const Lab4 = (function () {
     { id: "net", n: "Net 80", zh: "网络往返 (Net)", en: "Network RTT", v: 80, c: "#7A4B7B" }
   ];
 
+  // Phenomenological endpointing presets (explicitly labeled as teaching assumptions)
+  const EP_PRESETS = {
+    default: {
+      vadMs: 300,
+      asrMs: 200,
+      zhNote: "保守静音计时基线（300 ms VAD + 200 ms ASR 定稿），在嘈杂环境容易触发长停顿等待或咖啡馆误打断。",
+      enNote: "Conservative silence timer baseline (300 ms VAD + 200 ms ASR finalize); prone to slow turn gaps or cafe false barge-ins."
+    },
+    fireredvad: {
+      vadMs: 160,
+      asrMs: 200,
+      zhNote: "FireRedVAD（arXiv:2603.10420，0.6M DFSMN，Apache-2.0，97.57% F1）：教学预设将静音尾判压至 160 ms（避开 TEN-VAD 非 OSI 条款），但纯声学门控仍难分辨“嗯”类语义回馈词。",
+      enNote: "FireRedVAD (arXiv:2603.10420, 0.6M DFSMN, Apache-2.0, 97.57% F1): teaching preset lowers silence wait to 160 ms (avoiding TEN-VAD non-OSI terms), yet acoustic VAD alone still cannot separate backchannels."
+    },
+    parakeet_eou: {
+      vadMs: 120,
+      asrMs: 140,
+      zhNote: "Parakeet-Realtime-EOU（流式 ASR 联合语义 EOU）：教学预设将端点等待压至 120 ms 且流式定稿缩至 140 ms，在级联管线内显著削减句末冷场（具体毫秒数为现象学教学预设）。",
+      enNote: "Parakeet-Realtime-EOU (streaming ASR + semantic EOU): teaching preset cuts endpoint wait to 120 ms and ASR finalize to 140 ms inside a cascaded stack (values are explicit phenomenological assumptions)."
+    }
+  };
+
+  // 2026-12-25 Three-Track Billing Model aligned with reports/snapshots/2026-12.json & Ch10 E10-14/E10-15
+  const BILLING_SNAPSHOT = {
+    date: "2026-12-25",
+    // Track 1: Gemini Live token rates (Ch10 E10-14 workload: 2 turns/min; 750 aud_in + 300 aud_out + 80 txt_out + 1000 sys_prompt)
+    geminiAudioInPer1M: 3.0,
+    geminiAudioOutPer1M: 12.0,
+    geminiTextInPer1M: 0.75,
+    geminiTextOutPer1M: 4.5,
+    geminiLive1CacheDiscount: 0.95,
+    geminiLive1Video1FpsPerMin: 0.015,
+    // Track 2: Per-second session meters (2026-12-25 snapshot)
+    museAudioPerMin: 0.02,
+    gptLive12AudioPerMin: 0.05,
+    gptLive12AvPerMin: 0.07,
+    gptLive12BackendCachedPerMin: 0.008,
+    gptLive12StandbyPerMin: 0.02,
+    geminiDuplex1AudioPerMin: 0.09,
+    geminiDuplex1AvPerMin: 0.105,
+    geminiDuplex1StandbyPerMin: 0.02,
+    // Track 3: Self-hosted Dual H100 HA (vLLM-Omni FP8, 42 streams @ 35% util, Ch10 E10-15 & 2026-12.json)
+    mlopsFteMonthlyUsd: 15000,
+    dualH100HaFloorUsd: 5110, // 2 x 730 h x $3.50/h
+    selfHostVarPerMin: 0.006,
+    selfHostComputePerMin: 3.50 / (60 * 42 * 0.35), // ~0.00396825397
+    breakevenDualHa: {
+      vs0060: 346915,
+      vs0035: 609981,
+      vs0020: 1119197
+    },
+    breakevenNoHa: {
+      vs0060: 278000,
+      vs0035: 517000,
+      vs0020: 1071000
+    }
+  };
+
+  function computeThreeTrackBilling(monthlyMinutes, turnsK, includeVideo, useDualHaFloor) {
+    const M = Math.max(1000, Number(monthlyMinutes) || 346915);
+    const K = Math.max(2, Math.min(40, Math.round(turnsK || 10)));
+    const av = Boolean(includeVideo);
+    const ha = useDualHaFloor !== false;
+    const S = BILLING_SNAPSHOT;
+
+    // Track 1: Ch10 E10-14 exact arithmetic (2 turns = 1 min; call duration = K/2 min)
+    // Per turn fresh cost: (750*3 + 300*12 + 1000*0.75 + 80*4.5)/1e6 = $0.00696 -> $0.01392/min
+    // Resent audio history per turn pair: 1050 audio tokens @ $3/1M = $0.00315/min*(K-1) uncached
+    const baseFreshPerMin = 0.01392;
+    const historyUncachedPerMin = 0.00315 * (K - 1);
+    const gemini4NoCachePerMin = baseFreshPerMin + historyUncachedPerMin + (av ? 0.0231 * (K / 10) : 0);
+    // gemini-live-1 applies 95% implicit context caching to resent history (and system prompt reuse)
+    const historyCachedPerMin = historyUncachedPerMin * (1.0 - S.geminiLive1CacheDiscount);
+    const geminiLive1PerMin = baseFreshPerMin + historyCachedPerMin + (av ? S.geminiLive1Video1FpsPerMin : 0);
+
+    // Track 2: Per-second session meters
+    const musePerMin = S.museAudioPerMin;
+    const gptLive12FrontendPerMin = av ? S.gptLive12AvPerMin : S.gptLive12AudioPerMin;
+    const gptLive12AllInPerMin = gptLive12FrontendPerMin + S.gptLive12BackendCachedPerMin;
+    const geminiDuplex1PerMin = av ? S.geminiDuplex1AvPerMin : S.geminiDuplex1AudioPerMin;
+
+    // Track 3: Self-hosted Dual H100 HA (exact piecewise cost from Ch10 E10-15)
+    const cComp = S.selfHostComputePerMin;
+    const cTrans = S.selfHostVarPerMin - cComp;
+    const haFloor = ha ? S.dualH100HaFloorUsd : 0;
+    const gpuMonthly = Math.max(haFloor, cComp * M);
+    const selfHostMonthly = S.mlopsFteMonthlyUsd + gpuMonthly + cTrans * M;
+    const selfHostPerMin = selfHostMonthly / M;
+
+    // Exact breakeven solver for any target commercial rate cApi
+    const solveBreakeven = cApi => {
+      if (cApi <= S.selfHostVarPerMin) return Infinity;
+      const mFloor = Math.ceil((S.mlopsFteMonthlyUsd + haFloor) / Math.max(1e-9, cApi - cTrans));
+      const mVar = Math.ceil(S.mlopsFteMonthlyUsd / Math.max(1e-9, cApi - S.selfHostVarPerMin));
+      return Math.max(mFloor, mVar);
+    };
+
+    return {
+      M, K, av, ha,
+      track1: {
+        geminiLive1PerMin,
+        geminiLive1Monthly: geminiLive1PerMin * M,
+        gemini4NoCachePerMin,
+        gemini4NoCacheMonthly: gemini4NoCachePerMin * M,
+        cacheSavingPct: (1.0 - geminiLive1PerMin / Math.max(gemini4NoCachePerMin, 1e-9)) * 100.0
+      },
+      track2: {
+        musePerMin,
+        museMonthly: musePerMin * M,
+        gptLive12FrontendPerMin,
+        gptLive12AllInPerMin,
+        gptLive12Monthly: gptLive12AllInPerMin * M,
+        geminiDuplex1PerMin,
+        geminiDuplex1Monthly: geminiDuplex1PerMin * M
+      },
+      track3: {
+        selfHostPerMin,
+        selfHostMonthly,
+        fixedFloorUsd: S.mlopsFteMonthlyUsd + haFloor,
+        gpuMonthly,
+        breakeven0060: ha ? S.breakevenDualHa.vs0060 : S.breakevenNoHa.vs0060,
+        breakeven0035: ha ? S.breakevenDualHa.vs0035 : S.breakevenNoHa.vs0035,
+        breakeven0020: ha ? S.breakevenDualHa.vs0020 : S.breakevenNoHa.vs0020,
+        breakevenVsLive1: solveBreakeven(geminiLive1PerMin),
+        breakevenVsGpt12: solveBreakeven(gptLive12AllInPerMin)
+      }
+    };
+  }
+
   function computePipeline(mode, opts) {
     const isCascaded = mode === "cascaded";
     const vadMs = (opts && typeof opts.vadMs === "number") ? opts.vadMs : 300;
+    const asrMs = (opts && typeof opts.asrMs === "number") ? opts.asrMs : 200;
     const netMs = (opts && typeof opts.netMs === "number") ? opts.netMs : 80;
     const baseStages = isCascaded ? CASCADED_STAGES : DUPLEX_STAGES;
     const stages = baseStages.map(s => {
       let v = s.v;
       if (isCascaded && s.id === "vad") v = vadMs;
+      if (isCascaded && s.id === "asr") v = asrMs;
       if (s.id === "net") v = netMs;
       return { ...s, v };
     });
     const totalMs = stages.reduce((acc, s) => acc + s.v, 0);
-    const cascadedTotalMs = CASCADED_STAGES.reduce((acc, s) => acc + (s.id === "vad" ? vadMs : (s.id === "net" ? netMs : s.v)), 0);
+    const cascadedTotalMs = CASCADED_STAGES.reduce((acc, s) => acc + (s.id === "vad" ? vadMs : (s.id === "asr" ? asrMs : (s.id === "net" ? netMs : s.v))), 0);
     const duplexTotalMs = DUPLEX_STAGES.reduce((acc, s) => acc + (s.id === "net" ? netMs : s.v), 0);
     return {
       mode: isCascaded ? "cascaded" : "duplex",
@@ -238,7 +472,6 @@ const Lab4 = (function () {
 
   function simulateBargeIn(mode, cafe, currentFsm) {
     const isCascaded = mode === "cascaded";
-    // When caller passes currentFsm, prevent false barge-in/rollback while assistant is NOT speaking!
     if (currentFsm !== undefined && currentFsm !== "SPEAK" && currentFsm !== "DUAL") {
       return {
         mode: isCascaded ? "cascaded" : "duplex",
@@ -275,26 +508,55 @@ const Lab4 = (function () {
     };
   }
 
-  return { HUMAN_TURN_GAP_MS, BEEP_GAIN, CASCADED_STAGES, DUPLEX_STAGES, computePipeline, simulateBargeIn };
+  return {
+    HUMAN_TURN_GAP_MS, BEEP_GAIN, CASCADED_STAGES, DUPLEX_STAGES, EP_PRESETS, BILLING_SNAPSHOT,
+    computePipeline, simulateBargeIn, computeThreeTrackBilling
+  };
 })();
 </script>
+
 <script>
 (function () {
   "use strict";
-  function detectInitialLang() {
-    try {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "zh") return q;
-    } catch (_) {}
-    return "zh";
-  }
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "lab04-duplex-fsm-latency" });
 
   let state = {
     mode: "cascaded",
+    epPreset: "default",
     cafe: false,
     vadMs: 300,
+    asrMs: 200,
     netMs: 80,
-    lang: detectInitialLang(),
+    lang: Core.detectLang("zh"),
     fsm: "IDLE",
     fsmTone: "active",
     timers: [],
@@ -303,37 +565,50 @@ const Lab4 = (function () {
     turnActive: false,
     playheadMs: 0,
     speakStartMs: null,
-    bargeEvent: null, // { tMs, outcome }
-    logs: []
+    bargeEvent: null,
+    logs: [],
+    // Billing panel state
+    monthlyMin: 346915,
+    turnsK: 10,
+    avBilling: false,
+    haFloor: true
   };
 
   const I18N = {
     zh: {
-      pageTitle: "Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室",
+      pageTitle: "Lab 4 · 全双工打断、V2V 延迟瀑布与三轨实时计费实验室",
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backQuick: "15 分钟入门前哨",
       backCh9: "第 9 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 04",
       title: "为什么 1 秒延迟会毁掉自然对话？",
-      intro: "人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，点“发送提问”看实时时间线播放头推进，待助手进入 SPEAK 发声后再点击“立即打断 / 回馈词”，直观对比五态机与回滚行为。",
-      guideTitle: "🧭 3 步引导探索（亲眼看见 1 秒冷场与咖啡馆误打断）",
-      g1h: "① 点这里（触发咖啡馆反例）",
-      g1p: "保持「级联管线」，勾选「咖啡馆反例」，点「▶ 发送一轮用户提问」看播放头熬过 1150 ms，进 SPEAK 后点「✋ 打断」——看它把“嗯”误判成硬打断丢掉 620 ms！",
-      g2h: "② 拖这里（改瓶颈滑块并切模式）",
-      g2p: "拖动「VAD 静音等待」与「网络 RTT」滑块发现串行级联难破 500 ms；再切到「原生全双工 (320 ms)」重跑，看 DUAL 态吸收“嗯/对”！",
-      g3h: "③ 推广到大模型（为什么这样做）",
-      g3p: "Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 9～10 章）。",
-      step1: "01 / 选择语音智能体架构并模拟对话",
+      tierBadge: "[现象学教学模型 · 基于显式假设，非真实模型实测]",
+      tierMeta: "含 FireRedVAD / Parakeet-Realtime-EOU 预设 + 2026-12-25 三轨实时计费账单 (reports/snapshots/2026-12.json)",
+      intro: "人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线、FireRedVAD / Parakeet-Realtime-EOU 端点预设与原生全双工，观察播放头推进与打断回滚，并在下方用 2026-12-25 公开费率快照核算三轨实时账单与双 H100 HA 盈亏平衡。",
+      guideTitle: "3 步引导探索（看懂 1 秒冷场、端点预设与三轨实时计费账单）",
+      g1h: "1. 触发咖啡馆反例与端点对比",
+      g1p: "在级联管线勾选「咖啡馆反例」，点「发送提问」待进入 SPEAK 后点「打断」看误删 620 ms；再试 FireRedVAD 与 Parakeet-Realtime-EOU 预设。",
+      g2h: "2. 切原生全双工吸收回馈词",
+      g2p: "切到「原生全双工 (320 ms)」重跑，在 SPEAK 时点打断——看 DUAL 态平稳吸收“嗯/对”，只在取消咖啡馆反例时执行精准 ROLLBACK。",
+      g3h: "3. 核对 2026-12-25 三轨计费账单",
+      g3p: "滑动下方月通话量（5 万 → 112 万 min/月）与对话轮数，直接对比 gemini-live-1 95% 缓存、按秒会话表与双 H100 HA 盈亏平衡线。",
+      step1: "01 / 选择语音智能体架构、端点预设并模拟对话",
       mCas: "级联管线 (1150 ms)",
       mDup: "原生全双工 (320 ms)",
+      epTitle: "端点 / VAD 现象学教学预设（非实机测量）：",
+      epDefault: "默认静音 VAD (300 ms)",
+      epFireRed: "FireRedVAD (0.6M DFSMN · 160 ms)",
+      epParakeet: "Parakeet-Realtime-EOU (语义 EOU · 120 ms)",
       lblVad: "VAD 静音等待",
       hintVad: "仅级联使用 VAD 等待。调整预算后需重新发送。",
       hintVadBypass: "原生全双工由 80 ms 因果 Codec 替代静音 VAD，无需苦等停顿！",
       lblNet: "网络往返 RTT",
       hintNet: "两种架构都计入 RTT。修改滑块后重新发送。",
-      volWarn: "🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。",
+      volWarn: "音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。",
       runTurn: "▶ 发送一轮用户提问",
       bargeIn: "✋ 立即打断 / 回馈词",
       resetBtn: "↺ 重置",
@@ -341,34 +616,68 @@ const Lab4 = (function () {
       step2: "02 / 全双工状态机与端到端延迟瀑布",
       v2vGloss: "人话：V2V（端到端语音延迟）= 你说完到听见 AI 第一个字的等待；人类停顿约 200 ms，超过 800 ms 就会明显冷场尴尬。",
       step3: "03 / 实时双轨可视化时间线播放头与打断回滚日志",
-      tlCap: "实时同步播放头（用户语音 / 内部管线与状态 / 助手发声与回滚）"
+      tlCap: "实时同步播放头（用户语音 / 内部管线与状态 / 助手发声与回滚）",
+      billTitle: "04 / 2026-12-25 三轨实时计费账单与双 H100 HA 盈亏平衡核算",
+      billSnap: "数据口径：reports/snapshots/2026-12.json (2026-12-25) & Ch10 E10-14/15",
+      billIntro: "把商业实时语音成本拆成三条独立轨道同屏核算：① Token + 95% 隐式前缀缓存（gemini-live-1 对照无缓存二次方膨胀）；② 按秒会话费率表（Meta Muse / gpt-live-1.2 / gemini-live-duplex-1）；③ 自建双 H100 HA 集群（含 $15,000/mo MLOps 人力与 $5,110/mo 双卡 HA 地板）。",
+      vol50k: "起步 5 万 min/月",
+      vol347k: "对标 $0.060 平衡点 (34.7 万)",
+      vol610k: "对标 $0.035 平衡点 (61.0 万)",
+      vol1120k: "对标 $0.020 平衡点 (111.9 万)",
+      lblVol: "月通话总量 M (分钟/月)",
+      hintVol: "拖动观察低流量期双 H100 HA 固定摊销如何远高于商业 API，以及跨越 M* 后的成本反转。",
+      lblTurns: "单通对话轮数 K（影响 Token 重送）",
+      hintTurns: "对齐 Ch10 E10-14 基准（每 2 轮合 1 分钟）；拉高至 40 轮直击无缓存 O(K²) 膨胀 vs 95% 缓存。",
+      avBillingLbl: "开启 1 FPS 实时视频/屏幕共享（叠加视频费率：gemini-live-1 +$0.015/min，gpt-live-1.2 $0.070，duplex-1 $0.105）",
+      haFloorLbl: "计入双 H100 HA 冗余保底地板（2×730h×$3.50 = $5,110/mo；取消勾选则退化为无冗余 $0 地板）",
+      bkTrack1: "轨道 1 · gemini-live-1 (95% 缓存)",
+      bkTrack2: "轨道 2 · 按秒表 (Muse / GPT / Duplex)",
+      bkTrack3: "轨道 3 · 自建双 H100 HA",
+      bkBreakeven: "三档官方盈亏平衡量 M*",
+      capBilling: "三轨每分钟全口径成本 ($/min) 随月通话量变化与双 H100 HA 盈亏平衡交点",
+      thTrack: "计费轨道 / 系统",
+      thBasis: "计费机制",
+      thPerMin: "当前口径单价 ($/min)",
+      thMonthly: "当前月账单 (USD)",
+      thBillNote: "快照边界与关键提醒",
+      epBoxAria: "端点与 VAD 教学预设",
+      volBarAria: "月通话量快捷档位",
+      billTableAria: "2026-12-25 三轨实时计费明细表"
     },
     en: {
-      pageTitle: "Lab 4 · Full-Duplex Barge-In, Backchannels & V2V Latency Lab",
+      pageTitle: "Lab 4 · Full-Duplex Barge-In, V2V Latency & 3-Track Billing Lab",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backQuick: "15-Min Quickstart",
       backCh9: "Chapter 9 Text →",
+      themeDark: "Dark",
+      themeLight: "Light",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 04",
       title: "Why Does a 1-Second Latency Break Natural Conversation?",
-      intro: "Human face-to-face turn gaps average ~200 ms. Toggle Cascaded vs. Native Full-Duplex, click Send to watch the live timeline playhead advance, and trigger Barge-In / Backchannel once SPEAK starts to compare FSM & rollback behavior.",
-      guideTitle: "🧭 3-Step Guided Discovery (Watch 1 s Dead Air & Café False Barge-In)",
-      g1h: "① Click Here (Trigger Café Counterexample)",
-      g1p: "Keep Cascaded, check Café backchannel, click Send to watch the playhead crawl across 1150 ms, then click Barge-In during SPEAK to see a false halt drop 620 ms!",
-      g2h: "② Drag Bottlenecks & Switch Mode",
-      g2p: "Drag VAD Wait & Network RTT sliders to see why serial pipelines struggle below 500 ms; then switch to Native Full-Duplex (320 ms) and watch DUAL absorb 'uh-huh'!",
-      g3h: "③ Scale to Real Models (Why Systems Do This)",
-      g3p: "Moshi, MiniCPM-o, and Qwen-Omni listen while speaking in DUAL, triggering precise KV ROLLBACK only on real interruptions to prevent phantom memory (Ch 9–10).",
-      step1: "01 / Pick Voice Agent Mode & Simulate Turn",
+      tierBadge: "[Phenomenological Teaching Model · Explicit Assumptions, Not Live Model Telemetry]",
+      tierMeta: "Includes FireRedVAD / Parakeet-Realtime-EOU Presets + 2026-12-25 3-Track Billing (reports/snapshots/2026-12.json)",
+      intro: "Human face-to-face turn gaps average ~200 ms. Compare Cascaded, FireRedVAD / Parakeet-Realtime-EOU endpointing presets, and Native Full-Duplex, inspect live barge-in rollback, and audit the 2026-12-25 three-track realtime billing and dual-H100 HA breakeven below.",
+      guideTitle: "3-Step Guided Discovery (Dead Air, Endpointing Presets & 3-Track Billing)",
+      g1h: "1. Trigger Cafe Counterexample & Endpoint Presets",
+      g1p: "Keep Cascaded, check Cafe backchannel, click Send then Barge-In during SPEAK to see 620 ms dropped; then test FireRedVAD and Parakeet-Realtime-EOU presets.",
+      g2h: "2. Switch to Native Full-Duplex",
+      g2p: "Switch to Native Full-Duplex (320 ms), run a turn, and click Barge-In during SPEAK to see DUAL absorb 'uh-huh' without halting.",
+      g3h: "3. Audit 2026-12-25 3-Track Billing",
+      g3p: "Sweep monthly minutes (50k -> 1.12M min/mo) and turns K below to compare gemini-live-1 95% cache, per-second meters, and dual-H100 HA breakeven.",
+      step1: "01 / Pick Voice Agent Mode, Endpointing Preset & Simulate Turn",
       mCas: "Cascaded (1150 ms)",
       mDup: "Native Full-Duplex (320 ms)",
+      epTitle: "Endpointing / VAD Phenomenological Presets (not live telemetry):",
+      epDefault: "Default Silence VAD (300 ms)",
+      epFireRed: "FireRedVAD (0.6M DFSMN · 160 ms)",
+      epParakeet: "Parakeet-Realtime-EOU (Semantic EOU · 120 ms)",
       lblVad: "Acoustic VAD Wait",
       hintVad: "Only the cascade waits for VAD. Restart the turn after a budget change.",
       hintVadBypass: "Native Full-Duplex uses 80 ms causal codec frames instead of silence VAD!",
       lblNet: "Network RTT",
       hintNet: "Both budgets include RTT. Send again after adjusting a slider.",
-      volWarn: "🔊 Volume Safety Notice: Lower your volume first. Autoplay is disabled; clicking Send or Barge-In plays a brief fixed low-gain (0.06) WebAudio cue tone to mark first-packet onset.",
+      volWarn: "Volume Safety Notice: Lower your volume first. Autoplay is disabled; clicking Send or Barge-In plays a brief fixed low-gain (0.06) WebAudio cue tone to mark first-packet onset.",
       runTurn: "▶ Send User Utterance",
       bargeIn: "✋ Barge-In / Backchannel",
       resetBtn: "↺ Reset",
@@ -376,7 +685,33 @@ const Lab4 = (function () {
       step2: "02 / Duplex State Machine & End-to-End Latency Waterfall",
       v2vGloss: "Plain meaning: V2V = total wait from end of your sentence until the AI's first spoken sound (human gap ~200 ms; >800 ms feels awkward).",
       step3: "03 / Live Synchronized Visual Timeline Playhead & Rollback Trace",
-      tlCap: "Live playhead (User Mic / Pipeline & FSM State / Assistant Speaker & Rollback)"
+      tlCap: "Live playhead (User Mic / Pipeline & FSM State / Assistant Speaker & Rollback)",
+      billTitle: "04 / 2026-12-25 Three-Track Realtime Billing & Dual-H100 HA Breakeven",
+      billSnap: "Source: reports/snapshots/2026-12.json (2026-12-25) & Ch10 E10-14/15",
+      billIntro: "Audit commercial voice-agent economics across three distinct billing tracks: (1) Token + 95% implicit cache (gemini-live-1 vs uncached quadratic growth); (2) Per-second session meters (Meta Muse / gpt-live-1.2 / gemini-live-duplex-1); (3) Self-hosted Dual-H100 HA cluster ($15,000/mo MLOps FTE + $5,110/mo HA GPU floor).",
+      vol50k: "Startup 50k min/mo",
+      vol347k: "vs $0.060 Breakeven (347k)",
+      vol610k: "vs $0.035 Breakeven (610k)",
+      vol1120k: "vs $0.020 Breakeven (1.12M)",
+      lblVol: "Monthly Call Volume M (min/mo)",
+      hintVol: "Drag to see how Dual-H100 HA fixed amortization dominates at low volume and flips past M*.",
+      lblTurns: "Turns per Call K (affects token resend)",
+      hintTurns: "Matches Ch10 E10-14 workload (2 turns/min); push K to 40 to expose uncached O(K^2) blowup vs 95% cache.",
+      avBillingLbl: "Enable 1 FPS Video / Screen Share (+$0.015/min gemini-live-1, $0.070 gpt-live-1.2, $0.105 duplex-1)",
+      haFloorLbl: "Include Dual-H100 HA Redundancy Floor (2x730h x $3.50 = $5,110/mo; uncheck for $0 no-HA floor)",
+      bkTrack1: "Track 1 · gemini-live-1 (95% Cache)",
+      bkTrack2: "Track 2 · Per-Second (Muse / GPT / Duplex)",
+      bkTrack3: "Track 3 · Self-Hosted Dual H100 HA",
+      bkBreakeven: "Snapshot Breakeven M*",
+      capBilling: "Three-Track All-In Cost ($/min) vs Monthly Call Volume & Dual-H100 HA Breakeven Crossings",
+      thTrack: "Billing Track / System",
+      thBasis: "Billing Mechanism",
+      thPerMin: "All-In Rate ($/min)",
+      thMonthly: "Monthly Bill (USD)",
+      thBillNote: "Snapshot Scope & Key Caveat",
+      epBoxAria: "Endpointing and VAD teaching presets",
+      volBarAria: "Monthly call volume presets",
+      billTableAria: "2026-12-25 three-track realtime billing breakdown table"
     }
   };
 
@@ -398,6 +733,15 @@ const Lab4 = (function () {
       ROLLBACK: "State ROLLBACK: speaker halted immediately and unplayed tokens truncated from history to prevent phantom context."
     }
   };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
 
   function beep(freq, ms) {
     try {
@@ -444,7 +788,7 @@ const Lab4 = (function () {
   function renderLog() {
     const el = document.getElementById("eventLog");
     if (state.logs.length === 0) {
-      const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
+      const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, asrMs: state.asrMs, netMs: state.netMs });
       const isZh = state.lang === "zh";
       const modeName = isZh
         ? (state.mode === "cascaded" ? "级联管线" : "原生全双工")
@@ -469,70 +813,64 @@ const Lab4 = (function () {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
-    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, asrMs: state.asrMs, netMs: state.netMs });
     const tMin = -400, tMax = 2600;
     const padL = 104, padR = 18, padT = 30, padB = 28;
     const plotW = W - padL - padR;
     const toX = t => padL + ((t - tMin) / (tMax - tMin)) * plotW;
 
-    // Update live playhead badge
     const badge = document.getElementById("playheadBadge");
     if (badge) {
       const tShown = Math.max(0, Math.round(state.playheadMs));
       badge.textContent = `t = ${tShown} ms · ${state.fsm}`;
     }
 
-    // Track definitions
     const tracks = [
       { y: 42, h: 42, lbl: zh ? "用户麦克风" : "User Mic" },
       { y: 100, h: 46, lbl: zh ? "内部流水线" : "Pipeline/FSM" },
       { y: 162, h: 42, lbl: zh ? "助手扬声器" : "Assistant Out" }
     ];
 
-    // Background track bands & vertical time ticks
     tracks.forEach(tr => {
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = pal.plotBg;
       ctx.fillRect(padL, tr.y, plotW, tr.h);
-      ctx.strokeStyle = "#E0DAD0"; ctx.lineWidth = 1;
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
       ctx.strokeRect(padL, tr.y, plotW, tr.h);
-      ctx.fillStyle = "#1C1E21"; ctx.font = "11.5px sans-serif";
+      ctx.fillStyle = pal.ink; ctx.font = "11.5px sans-serif";
       ctx.fillText(tr.lbl, 10, tr.y + tr.h / 2 + 4);
     });
 
-    // Time gridlines every 500 ms + t=0 EOT line
     for (let t = 0; t <= 2500; t += 500) {
       const x = toX(t);
-      ctx.strokeStyle = t === 0 ? "#262A30" : "#EAE4DA";
+      ctx.strokeStyle = t === 0 ? pal.border : pal.grid;
       ctx.lineWidth = t === 0 ? 1.4 : 1;
       ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
-      ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
       ctx.fillText(`${t}ms`, x - 12, H - 9);
     }
-    ctx.fillStyle = "#4E5968"; ctx.font = "10px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "10px sans-serif";
     ctx.fillText(zh ? "句末 t=0" : "EOT t=0", toX(0) - 22, 18);
 
-    // 200 ms human natural turn-gap benchmark line
     const x200 = toX(200);
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(x200, padT); ctx.lineTo(x200, H - padB); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#237263"; ctx.font = "10px sans-serif";
+    ctx.fillStyle = pal.green; ctx.font = "10px sans-serif";
     ctx.fillText(zh ? "200ms 人类停顿" : "200ms Human Gap", x200 + 4, 18);
 
-    // Track 1: User initial utterance [-380, 0]
     const ux0 = toX(-380), ux1 = toX(0);
-    ctx.fillStyle = "#D9E6F2"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 1.1;
+    ctx.fillStyle = pal.tealSoft; ctx.strokeStyle = pal.teal; ctx.lineWidth = 1.1;
     ctx.fillRect(ux0, tracks[0].y + 6, ux1 - ux0, tracks[0].h - 12);
     ctx.strokeRect(ux0, tracks[0].y + 6, ux1 - ux0, tracks[0].h - 12);
-    ctx.fillStyle = "#1F5A92"; ctx.font = "10.5px sans-serif";
+    ctx.fillStyle = pal.ink; ctx.font = "10.5px sans-serif";
     ctx.fillText(zh ? "用户提问" : "User Ask", ux0 + 12, tracks[0].y + 25);
 
-    // Track 2: Pipeline stages starting at t=0
     let cursor = 0;
     pipe.stages.forEach(st => {
       const sx0 = toX(cursor);
@@ -540,28 +878,25 @@ const Lab4 = (function () {
       const sw = Math.max(2, sx1 - sx0);
       ctx.fillStyle = st.c;
       ctx.fillRect(sx0, tracks[1].y + 7, sw, tracks[1].h - 14);
-      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 0.8;
       ctx.strokeRect(sx0, tracks[1].y + 7, sw, tracks[1].h - 14);
-      if (sw >= 36) {
+      if (sw >= 34) {
         ctx.fillStyle = "#FFFFFF"; ctx.font = "9.5px monospace";
-        const tag = `${st.id.toUpperCase()}`;
-        ctx.fillText(tag, sx0 + 4, tracks[1].y + 26);
+        ctx.fillText(st.id.toUpperCase(), sx0 + 4, tracks[1].y + 26);
       }
       cursor += st.v;
     });
 
-    // Dead-air bracket label above Track 3 during [0, totalMs]
     const xSpeak = toX(pipe.totalMs);
-    ctx.fillStyle = state.mode === "cascaded" ? "rgba(184,74,46,0.08)" : "rgba(35,114,99,0.08)";
+    ctx.fillStyle = state.mode === "cascaded" ? "rgba(180,35,24,0.09)" : "rgba(31,111,74,0.09)";
     ctx.fillRect(toX(0), tracks[2].y + 4, xSpeak - toX(0), tracks[2].h - 8);
-    ctx.fillStyle = state.mode === "cascaded" ? "#B84A2E" : "#237263";
+    ctx.fillStyle = state.mode === "cascaded" ? pal.red : pal.green;
     ctx.font = "10px monospace";
     const waitLbl = zh ? `静默等待 ${pipe.totalMs}ms` : `Wait ${pipe.totalMs}ms`;
     if (xSpeak - toX(0) >= 68) {
       ctx.fillText(waitLbl, toX(0) + 8, tracks[2].y + 25);
     }
 
-    // Track 2 & Track 3: SPEAK region [totalMs, endSpeak]
     const be = state.bargeEvent;
     const speakEndT = (be && (be.outcome === "false_barge_in" || be.outcome === "true_barge_in"))
       ? be.tMs
@@ -570,24 +905,20 @@ const Lab4 = (function () {
       ? pipe.totalMs
       : Math.min(speakEndT, Math.max(pipe.totalMs, state.playheadMs));
 
-    // Planned assistant speech ghost envelope
     const xEndGhost = toX(2520);
-    ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+    ctx.fillStyle = "rgba(31, 111, 74, 0.08)";
     ctx.fillRect(xSpeak, tracks[2].y + 6, xEndGhost - xSpeak, tracks[2].h - 12);
 
-    // Active SPEAK / DUAL ribbon on Track 2
     if (visibleSpeakEnd > pipe.totalMs) {
       const xVis = toX(visibleSpeakEnd);
       const isDual = be && be.outcome === "backchannel_continue";
-      ctx.fillStyle = isDual ? "#237263" : "#2D8272";
+      ctx.fillStyle = pal.green;
       ctx.fillRect(xSpeak, tracks[1].y + 7, xVis - xSpeak, tracks[1].h - 14);
       ctx.fillStyle = "#FFFFFF"; ctx.font = "10.5px monospace";
       if (xVis - xSpeak >= 46) {
         ctx.fillText(isDual ? "SPEAK -> DUAL" : "SPEAK", xSpeak + 6, tracks[1].y + 26);
       }
-
-      // Synthesized visual speech waveform bars on Track 3
-      ctx.fillStyle = "#237263";
+      ctx.fillStyle = pal.green;
       for (let t = pipe.totalMs + 15; t < visibleSpeakEnd; t += 24) {
         const amp = 6 + 9 * Math.abs(Math.sin(t * 0.025) * Math.cos(t * 0.011));
         const bx = toX(t);
@@ -595,73 +926,287 @@ const Lab4 = (function () {
       }
     }
 
-    // Barge-in / Backchannel overlay on Track 1, 2, 3
     if (be) {
       const bx = toX(be.tMs);
       const bW = toX(be.tMs + 280) - bx;
-      // Track 1: User speech trigger bubble
       const isBack = state.cafe;
-      ctx.fillStyle = isBack ? "#FBF0D9" : "#FBEAE5";
-      ctx.strokeStyle = isBack ? "#B88428" : "#B84A2E";
+      ctx.fillStyle = pal.pillBg;
+      ctx.strokeStyle = isBack ? pal.amber : pal.red;
       ctx.lineWidth = 1.3;
       ctx.fillRect(bx, tracks[0].y + 6, bW, tracks[0].h - 12);
       ctx.strokeRect(bx, tracks[0].y + 6, bW, tracks[0].h - 12);
-      ctx.fillStyle = isBack ? "#7A5512" : "#9E361B";
+      ctx.fillStyle = isBack ? pal.amber : pal.red;
       ctx.font = "10.5px sans-serif";
       ctx.fillText(isBack ? (zh ? "回馈词“嗯”" : "Backchannel") : (zh ? "打断“等等!”" : "Barge 'Wait!'"), bx + 5, tracks[0].y + 25);
 
       if (be.outcome === "false_barge_in") {
-        // Track 2 & 3: Red false rollback + 620 ms dropped zone
         const dropW = Math.min(toX(2550) - bx, toX(be.tMs + 620) - bx);
-        ctx.fillStyle = "rgba(184, 74, 46, 0.22)";
-        ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+        ctx.fillStyle = "rgba(180, 35, 24, 0.22)";
+        ctx.strokeStyle = pal.red; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
         ctx.fillRect(bx, tracks[2].y + 6, dropW, tracks[2].h - 12);
         ctx.strokeRect(bx, tracks[2].y + 6, dropW, tracks[2].h - 12);
         ctx.setLineDash([]);
-        ctx.fillStyle = "#9E361B"; ctx.font = "10.5px sans-serif";
+        ctx.fillStyle = pal.red; ctx.font = "10.5px sans-serif";
         ctx.fillText(zh ? "✕ 误杀 620ms 缓冲" : "X 620ms Dropped", bx + 6, tracks[2].y + 25);
-        ctx.fillStyle = "#B84A2E";
+        ctx.fillStyle = pal.red;
         ctx.fillRect(bx, tracks[1].y + 7, Math.max(88, dropW * 0.65), tracks[1].h - 14);
         ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
         ctx.fillText("ROLLBACK (ERR)", bx + 5, tracks[1].y + 26);
       } else if (be.outcome === "backchannel_continue") {
-        // Track 2: Green DUAL highlight box
-        ctx.fillStyle = "rgba(35, 114, 99, 0.18)";
-        ctx.strokeStyle = "#237263"; ctx.lineWidth = 1.4;
+        ctx.fillStyle = "rgba(31, 111, 74, 0.18)";
+        ctx.strokeStyle = pal.green; ctx.lineWidth = 1.4;
         ctx.fillRect(bx, tracks[2].y + 5, Math.min(toX(2550) - bx, 170), tracks[2].h - 10);
         ctx.strokeRect(bx, tracks[2].y + 5, Math.min(toX(2550) - bx, 170), tracks[2].h - 10);
-        ctx.fillStyle = "#184F45"; ctx.font = "10px sans-serif";
+        ctx.fillStyle = pal.green; ctx.font = "10px sans-serif";
         ctx.fillText(zh ? "DUAL: 平稳续播" : "DUAL: Continue", bx + 6, tracks[2].y + 18);
       } else if (be.outcome === "true_barge_in") {
-        // Track 2 & 3: Intentional amber/blue ROLLBACK of unplayed KV
         const rbW = Math.min(toX(2550) - bx, 180);
-        ctx.fillStyle = "#B88428";
+        ctx.fillStyle = pal.amber;
         ctx.fillRect(bx, tracks[1].y + 7, Math.max(92, rbW * 0.7), tracks[1].h - 14);
         ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
         ctx.fillText("ROLLBACK (KV)", bx + 6, tracks[1].y + 26);
-        ctx.fillStyle = "rgba(184, 132, 40, 0.16)";
-        ctx.strokeStyle = "#B88428"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+        ctx.fillStyle = "rgba(180, 83, 9, 0.16)";
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
         ctx.fillRect(bx, tracks[2].y + 6, rbW, tracks[2].h - 12);
         ctx.strokeRect(bx, tracks[2].y + 6, rbW, tracks[2].h - 12);
         ctx.setLineDash([]);
-        ctx.fillStyle = "#7A5512"; ctx.font = "10px sans-serif";
+        ctx.fillStyle = pal.amber; ctx.font = "10px sans-serif";
         ctx.fillText(zh ? "截断未播文本历史" : "Truncate unplayed KV", bx + 6, tracks[2].y + 25);
       }
     }
 
-    // Live vertical moving playhead needle!
     const px = toX(Math.max(tMin, Math.min(tMax, state.playheadMs)));
-    ctx.strokeStyle = state.fsm === "ROLLBACK" ? "#B84A2E" : "#1F5A92";
+    ctx.strokeStyle = state.fsm === "ROLLBACK" ? pal.red : pal.teal;
     ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(px, padT - 4); ctx.lineTo(px, H - padB + 2); ctx.stroke();
-    // Playhead top triangle cap
-    ctx.fillStyle = state.fsm === "ROLLBACK" ? "#B84A2E" : "#1F5A92";
+    ctx.fillStyle = state.fsm === "ROLLBACK" ? pal.red : pal.teal;
     ctx.beginPath();
     ctx.moveTo(px, padT + 4);
     ctx.lineTo(px - 5, padT - 5);
     ctx.lineTo(px + 5, padT - 5);
     ctx.closePath();
     ctx.fill();
+  }
+
+  function drawBillingCanvas(bill) {
+    const canvas = document.getElementById("billingCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
+    const zh = state.lang === "zh";
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 58, padR = 24, padT = 30, padB = 36;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    ctx.fillStyle = pal.plotBg;
+    ctx.fillRect(padL, padT, pW, pH);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pW, pH);
+
+    // Log-scale X axis from 20k to 1.5M min/mo so all 3 breakeven points are cleanly visible
+    const logMin = Math.log10(20000), logMax = Math.log10(1500000);
+    const toX = m => padL + ((Math.log10(Math.max(20000, Math.min(1500000, m))) - logMin) / (logMax - logMin)) * pW;
+    const yMax = 0.16;
+    const toY = c => padT + pH - (Math.min(yMax, Math.max(0, c)) / yMax) * pH;
+
+    // Gridlines
+    ctx.font = "10px monospace";
+    [0, 0.02, 0.04, 0.06, 0.09, 0.12, 0.15].forEach(c => {
+      const y = toY(c);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pW, y); ctx.stroke();
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(`$${c.toFixed(2)}`, 8, y + 3);
+    });
+    [50000, 100000, 346915, 609981, 1119197].forEach(m => {
+      const x = toX(m);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + pH); ctx.stroke();
+      ctx.fillStyle = pal.muted;
+      const lbl = m >= 1000000 ? `${(m / 1e6).toFixed(2)}M` : `${Math.round(m / 1000)}k`;
+      ctx.fillText(lbl, x - 14, H - 14);
+    });
+
+    // Horizontal commercial reference lines:
+    const drawHoriz = (val, col, dash, label) => {
+      const y = toY(val);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.7; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pW, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.font = "10px sans-serif";
+      ctx.fillText(label, padL + 8, y - 4);
+    };
+
+    drawHoriz(bill.track2.geminiDuplex1PerMin, pal.red, [6, 3], `gemini-live-duplex-1 ($${bill.track2.geminiDuplex1PerMin.toFixed(3)}/m)`);
+    drawHoriz(bill.track2.gptLive12AllInPerMin, pal.amber, [4, 3], `gpt-live-1.2 all-in ($${bill.track2.gptLive12AllInPerMin.toFixed(3)}/m)`);
+    drawHoriz(bill.track1.geminiLive1PerMin, pal.teal, [], `gemini-live-1 95% cache ($${bill.track1.geminiLive1PerMin.toFixed(4)}/m)`);
+    drawHoriz(bill.track2.musePerMin, pal.green, [2, 2], `Meta Muse ($${bill.track2.musePerMin.toFixed(3)}/m)`);
+
+    // Self-hosted Dual H100 HA curve (smooth across log M)
+    ctx.strokeStyle = pal.indigo; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    const steps = 90;
+    for (let i = 0; i <= steps; i++) {
+      const logM = logMin + (i / steps) * (logMax - logMin);
+      const m = Math.pow(10, logM);
+      const sub = Lab4.computeThreeTrackBilling(m, state.turnsK, state.avBilling, state.haFloor);
+      const x = toX(m), y = toY(sub.track3.selfHostPerMin);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Mark active monthly volume M
+    const xNow = toX(bill.M);
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xNow, padT); ctx.lineTo(xNow, padT + pH); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ySelf = toY(bill.track3.selfHostPerMin);
+    ctx.fillStyle = pal.indigo;
+    ctx.beginPath(); ctx.arc(xNow, ySelf, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.5; ctx.stroke();
+
+    ctx.fillStyle = pal.ink; ctx.font = "10.5px monospace";
+    const curLbl = `M=${Math.round(bill.M / 1000)}k · Self=$${bill.track3.selfHostPerMin.toFixed(4)}/m`;
+    const lblX = Math.min(W - padR - 200, Math.max(padL + 6, xNow + 6));
+    ctx.fillText(curLbl, lblX, padT - 10);
+
+    ctx.fillStyle = pal.indigo; ctx.font = "10.5px sans-serif";
+    ctx.fillText(
+      zh ? "实线紫：自建双 H100 HA + MLOps ($/min)" : "Solid purple: Self-Hosted Dual H100 HA + MLOps ($/min)",
+      padL + pW - 295, padT + 15
+    );
+    ctx.fillStyle = pal.muted; ctx.font = "10px sans-serif";
+    ctx.fillText(zh ? "月通话总量 M（对数刻度，分钟/月）" : "Monthly Call Volume M (log scale, min/mo)", padL, H - 2);
+  }
+
+  function renderBilling() {
+    const zh = state.lang === "zh";
+    const bill = Lab4.computeThreeTrackBilling(state.monthlyMin, state.turnsK, state.avBilling, state.haFloor);
+
+    document.getElementById("volRange").value = String(state.monthlyMin);
+    document.getElementById("volOut").textContent = `${state.monthlyMin.toLocaleString()} min/mo`;
+    document.getElementById("turnsRange").value = String(state.turnsK);
+    document.getElementById("turnsOut").textContent = zh
+      ? `${state.turnsK} 轮 (${(state.turnsK / 2).toFixed(0)} min)`
+      : `${state.turnsK} turns (${(state.turnsK / 2).toFixed(0)} min)`;
+    document.getElementById("avBillingToggle").checked = state.avBilling;
+    document.getElementById("haFloorToggle").checked = state.haFloor;
+
+    document.querySelectorAll("button[data-vol]").forEach(b => {
+      b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.vol) - state.monthlyMin) <= 2500));
+    });
+
+    document.getElementById("outTrack1").textContent = `$${bill.track1.geminiLive1PerMin.toFixed(4)}/m`;
+    document.getElementById("subTrack1").textContent = zh
+      ? `较无缓存 ($${bill.track1.gemini4NoCachePerMin.toFixed(4)}) 省 ${bill.track1.cacheSavingPct.toFixed(1)}%`
+      : `Saves ${bill.track1.cacheSavingPct.toFixed(1)}% vs uncached ($${bill.track1.gemini4NoCachePerMin.toFixed(4)})`;
+
+    document.getElementById("outTrack2").textContent = `$${bill.track2.musePerMin.toFixed(2)}–$${bill.track2.geminiDuplex1PerMin.toFixed(3)}`;
+    document.getElementById("subTrack2").textContent = `gpt-live-1.2 all-in $${bill.track2.gptLive12AllInPerMin.toFixed(3)}/m`;
+
+    document.getElementById("outTrack3").textContent = `$${bill.track3.selfHostPerMin.toFixed(4)}/m`;
+    document.getElementById("subTrack3").textContent = zh
+      ? `月合计 $${Math.round(bill.track3.selfHostMonthly).toLocaleString()}`
+      : `Monthly $${Math.round(bill.track3.selfHostMonthly).toLocaleString()}`;
+
+    document.getElementById("outBreakeven").textContent =
+      `${Math.round(bill.track3.breakeven0060 / 1000)}k / ${Math.round(bill.track3.breakeven0035 / 1000)}k / ${(bill.track3.breakeven0020 / 1e6).toFixed(2)}M`;
+    document.getElementById("subBreakeven").textContent = state.haFloor
+      ? (zh ? "双 H100 HA 地板 ($20,110 固定)" : "Dual H100 HA floor ($20,110 fixed)")
+      : (zh ? "无 HA 地板 ($15,000 MLOps)" : "No-HA floor ($15,000 MLOps)");
+
+    const tbody = document.getElementById("billingTableBody");
+    clearEl(tbody);
+
+    const rows = [
+      {
+        track: "Track 1 · Google gemini-live-1",
+        basis: zh ? "Token + 95% 隐式前缀缓存" : "Tokens + 95% implicit cache",
+        rate: `$${bill.track1.geminiLive1PerMin.toFixed(4)}`,
+        monthly: `$${Math.round(bill.track1.geminiLive1Monthly).toLocaleString()}`,
+        note: zh
+          ? `2026-12-16 GA 默认；${state.turnsK} 轮重送历史享 95% 折扣${state.avBilling ? " + $0.015/min 1FPS 视频" : ""}（对比无缓存 $${bill.track1.gemini4NoCachePerMin.toFixed(4)}/m）`
+          : `2026-12-16 GA default; 95% cache on ${state.turnsK}-turn history${state.avBilling ? " + $0.015/m 1FPS video" : ""} (vs uncached $${bill.track1.gemini4NoCachePerMin.toFixed(4)}/m)`
+      },
+      {
+        track: "Track 2A · Meta Muse Realtime Voice",
+        basis: zh ? "按秒/按分钟纯音频会话" : "Per-minute audio session",
+        rate: `$${bill.track2.musePerMin.toFixed(4)}`,
+        monthly: `$${Math.round(bill.track2.museMonthly).toLocaleString()}`,
+        note: zh ? "2026-12-17 上线（muse-realtime-voice-1.0）；固定 $0.020/min（仅音频前台 + 异步后台委派）" : "2026-12-17 launch (muse-realtime-voice-1.0); flat $0.020/min (audio-only foreground + async delegation)"
+      },
+      {
+        track: "Track 2B · OpenAI gpt-live-1.2",
+        basis: zh ? "按秒前端 + 单独计费后端 LLM" : "Per-second frontend + backend LLM",
+        rate: `$${bill.track2.gptLive12AllInPerMin.toFixed(4)}`,
+        monthly: `$${Math.round(bill.track2.gptLive12Monthly).toLocaleString()}`,
+        note: zh
+          ? `2026-12-18 上线；前端 $${bill.track2.gptLive12FrontendPerMin.toFixed(3)}/m（待机 $0.020）+ 缓存后端约 $0.008/m`
+          : `2026-12-18 launch; frontend $${bill.track2.gptLive12FrontendPerMin.toFixed(3)}/m ($0.020 standby) + ~$0.008/m cached backend LLM`
+      },
+      {
+        track: "Track 2C · Google gemini-live-duplex-1",
+        basis: zh ? "按秒原生全双工 + 后台思考 token" : "Per-second duplex + thinking tokens",
+        rate: `$${bill.track2.geminiDuplex1PerMin.toFixed(4)}`,
+        monthly: `$${Math.round(bill.track2.geminiDuplex1Monthly).toLocaleString()}`,
+        note: zh
+          ? `2026-12-16 上线；音频 $0.090 / 音视频 $0.105 / 待机 $0.020/min（另计后台思考 token）`
+          : `2026-12-16 launch; $0.090 audio / $0.105 AV / $0.020 standby (+ background thinking tokens)`
+      },
+      {
+        track: zh ? "Track 3 · 自建双 H100 HA (vLLM-Omni FP8)" : "Track 3 · Self-Hosted Dual H100 HA (FP8)",
+        basis: zh ? "MLOps $15k + HA 地板 + $0.006 可变" : "MLOps $15k + HA floor + $0.006 var",
+        rate: `$${bill.track3.selfHostPerMin.toFixed(4)}`,
+        monthly: `$${Math.round(bill.track3.selfHostMonthly).toLocaleString()}`,
+        note: zh
+          ? `双卡 HA 盈亏平衡：vs $0.060 = 346,915、vs $0.035 = 609,981、vs $0.020 = 1,119,197 min/月`
+          : `Dual-H100 HA breakeven: vs $0.060 = 346,915, vs $0.035 = 609,981, vs $0.020 = 1,119,197 min/mo`
+      }
+    ];
+
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = rows.map(r =>
+        `<tr><td>${Core.escHtml(r.track)}</td><td>${Core.escHtml(r.basis)}</td><td><code>${Core.escHtml(r.rate)}</code></td><td><code>${Core.escHtml(r.monthly)}</code></td><td>${Core.escHtml(r.note)}</td></tr>`
+      ).join("");
+    } else {
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        [r.track, r.basis, r.rate, r.monthly, r.note].forEach((txt, idx) => {
+          const td = document.createElement("td");
+          if (idx === 2 || idx === 3) {
+            const c = document.createElement("code");
+            c.textContent = txt;
+            td.appendChild(c);
+          } else {
+            td.textContent = txt;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    const bSum = document.getElementById("billingSummary");
+    const cheapestApi = Math.min(bill.track1.geminiLive1PerMin, bill.track2.musePerMin, bill.track2.gptLive12AllInPerMin);
+    if (bill.track3.selfHostPerMin < cheapestApi) {
+      bSum.className = "note-box";
+      bSum.textContent = zh
+        ? `在月量 ${bill.M.toLocaleString()} min 下，自建双 H100 HA 单位成本 ($${bill.track3.selfHostPerMin.toFixed(4)}/min) 已低于全部商业 API（最低 $${cheapestApi.toFixed(4)}/min），跨过自建盈亏平衡点！`
+        : `At ${bill.M.toLocaleString()} min/mo, self-hosted Dual H100 HA ($${bill.track3.selfHostPerMin.toFixed(4)}/min) undercuts all commercial APIs (lowest $${cheapestApi.toFixed(4)}/min)—past breakeven!`;
+    } else {
+      bSum.className = "note-box info";
+      bSum.textContent = zh
+        ? `在月量 ${bill.M.toLocaleString()} min、${state.turnsK} 轮对话下，自建全口径成本为 $${bill.track3.selfHostPerMin.toFixed(4)}/min（固定摊销主导），而商业最低价为 $${cheapestApi.toFixed(4)}/min；建议先用缓存友好的商业 API，待月量跨过 34.7 万～111.9 万分钟平衡带后再自建。`
+        : `At ${bill.M.toLocaleString()} min/mo (${state.turnsK} turns), self-hosting costs $${bill.track3.selfHostPerMin.toFixed(4)}/min (fixed-cost dominated) vs $${cheapestApi.toFixed(4)}/min commercial floor; prefer cached commercial APIs until crossing the 347k–1.12M min/mo breakeven band.`;
+    }
+
+    drawBillingCanvas(bill);
+    Core.schedulePostHeight();
   }
 
   function applyLang() {
@@ -673,17 +1218,25 @@ const Lab4 = (function () {
     if (nav) nav.setAttribute("aria-label", dict.navLabel);
     const guide = document.getElementById("guideCard");
     if (guide) guide.setAttribute("aria-label", dict.guideAria);
+    const epBox = document.getElementById("epPresetBox");
+    if (epBox) epBox.setAttribute("aria-label", dict.epBoxAria);
+    const volBar = document.getElementById("volPresetBar");
+    if (volBar) volBar.setAttribute("aria-label", dict.volBarAria);
+    const bTbl = document.getElementById("billingTable");
+    if (bTbl) bTbl.setAttribute("aria-label", dict.billTableAria);
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    const themeBtn = document.getElementById("themeBtn");
+    const isDark = Core.getTheme() === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
     document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.dataset.i18n === "themeDark") return;
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
-    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(a => {
-      a.setAttribute("href", siteBase + a.dataset.sitePage);
-    });
+    Core.syncSiteLinks(state.lang);
     const gEl = document.getElementById("fsmGloss");
     if (gEl) gEl.textContent = FSM_GLOSS[state.lang][state.fsm] || "";
     renderLog();
@@ -696,7 +1249,7 @@ const Lab4 = (function () {
     const totalBadge = document.getElementById("barTotalBadge");
     const box = document.getElementById("summaryBox");
     const zh = state.lang === "zh";
-    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, asrMs: state.asrMs, netMs: state.netMs });
     const total = pipe.totalMs;
     const saved = pipe.cascadedTotalMs - total;
     document.getElementById("budgetNote").textContent =
@@ -712,7 +1265,17 @@ const Lab4 = (function () {
       vadHint.textContent = state.mode === "duplex" ? I18N[state.lang].hintVadBypass : I18N[state.lang].hintVad;
     }
 
-    // Update mode button labels dynamically so slider changes stay transparent
+    document.querySelectorAll("button[data-ep-preset]").forEach(b => {
+      b.setAttribute("aria-pressed", String(state.mode === "cascaded" && b.dataset.epPreset === state.epPreset));
+    });
+    const epNote = document.getElementById("epPresetNote");
+    if (epNote) {
+      const pInfo = Lab4.EP_PRESETS[state.epPreset] || Lab4.EP_PRESETS.default;
+      epNote.textContent = state.mode === "duplex"
+        ? (zh ? "当前为原生全双工模式：直接按 80 ms 因果 Codec 帧持续听写，跳过静音 VAD 预设。" : "Native Full-Duplex active: continuous 80 ms causal codec frames bypass silence VAD presets.")
+        : (zh ? pInfo.zhNote : pInfo.enNote);
+    }
+
     const casBtn = document.querySelector('button[data-mode="cascaded"]');
     const dupBtn = document.querySelector('button[data-mode="duplex"]');
     if (casBtn) casBtn.textContent = zh ? `级联管线 (${pipe.cascadedTotalMs} ms)` : `Cascaded (${pipe.cascadedTotalMs} ms)`;
@@ -729,14 +1292,33 @@ const Lab4 = (function () {
         : (saved > 0 ? `Total ${total} ms · -${saved} ms` : `Total ${total} ms`);
     }
 
-    bar.innerHTML = pipe.stages.map(p => {
-      const name = zh ? p.zh : p.en;
-      const trackPct = (p.v / pipe.cascadedTotalMs) * 100;
-      const sharePct = (p.v / total) * 100;
-      const tip = `${name}: ${p.v} ms (${sharePct.toFixed(1)}%)`;
-      const segText = trackPct >= 14 ? `${p.v} ms` : "";
-      return `<span class="bar-seg" style="width:${trackPct.toFixed(3)}%;background:${p.c}" title="${tip}" aria-label="${tip}">${segText}</span>`;
-    }).join("");
+    // Safe DOM construction for latency bar (with escHtml fallback for mock DOM)
+    if (typeof document.createElement !== "function") {
+      bar.innerHTML = pipe.stages.map(p => {
+        const name = zh ? p.zh : p.en;
+        const trackPct = (p.v / pipe.cascadedTotalMs) * 100;
+        const sharePct = (p.v / total) * 100;
+        const tip = `${name}: ${p.v} ms (${sharePct.toFixed(1)}%)`;
+        const segText = trackPct >= 14 ? `${p.v} ms` : "";
+        return `<span class="bar-seg" style="width:${trackPct.toFixed(3)}%;background:${Core.escHtml(p.c)}" title="${Core.escHtml(tip)}" aria-label="${Core.escHtml(tip)}">${Core.escHtml(segText)}</span>`;
+      }).join("");
+    } else {
+      clearEl(bar);
+      pipe.stages.forEach(p => {
+        const name = zh ? p.zh : p.en;
+        const trackPct = (p.v / pipe.cascadedTotalMs) * 100;
+        const sharePct = (p.v / total) * 100;
+        const tip = `${name}: ${p.v} ms (${sharePct.toFixed(1)}%)`;
+        const seg = document.createElement("span");
+        seg.className = "bar-seg";
+        seg.style.width = `${trackPct.toFixed(3)}%`;
+        seg.style.background = p.c;
+        seg.setAttribute("title", tip);
+        seg.setAttribute("aria-label", tip);
+        if (trackPct >= 14) seg.textContent = `${p.v} ms`;
+        bar.appendChild(seg);
+      });
+    }
     bar.setAttribute(
       "aria-label",
       zh
@@ -746,18 +1328,43 @@ const Lab4 = (function () {
 
     if (legend) {
       legend.setAttribute("aria-label", zh ? "各阶段延迟图例" : "Latency stage legend");
-      legend.innerHTML = pipe.stages.map(p => {
-        const name = zh ? p.zh : p.en;
-        const sharePct = (p.v / total) * 100;
-        return `<span class="legend-item" role="listitem"><span class="legend-swatch" style="background:${p.c}" aria-hidden="true"></span><span class="legend-name">${name}</span><span class="legend-val">${p.v} ms (${sharePct.toFixed(1)}%)</span></span>`;
-      }).join("");
+      if (typeof document.createElement !== "function") {
+        legend.innerHTML = pipe.stages.map(p => {
+          const name = zh ? p.zh : p.en;
+          const sharePct = (p.v / total) * 100;
+          return `<span class="legend-item" role="listitem"><span class="legend-swatch" style="background:${Core.escHtml(p.c)}" aria-hidden="true"></span><span class="legend-name">${Core.escHtml(name)}</span><span class="legend-val">${Core.escHtml(`${p.v} ms (${sharePct.toFixed(1)}%)`)}</span></span>`;
+        }).join("");
+      } else {
+        clearEl(legend);
+        pipe.stages.forEach(p => {
+          const name = zh ? p.zh : p.en;
+          const sharePct = (p.v / total) * 100;
+          const item = document.createElement("span");
+          item.className = "legend-item";
+          item.setAttribute("role", "listitem");
+          const sw = document.createElement("span");
+          sw.className = "legend-swatch";
+          sw.style.background = p.c;
+          sw.setAttribute("aria-hidden", "true");
+          const nm = document.createElement("span");
+          nm.className = "legend-name";
+          nm.textContent = name;
+          const vl = document.createElement("span");
+          vl.className = "legend-val";
+          vl.textContent = `${p.v} ms (${sharePct.toFixed(1)}%)`;
+          item.appendChild(sw);
+          item.appendChild(nm);
+          item.appendChild(vl);
+          legend.appendChild(item);
+        });
+      }
     }
 
     if (state.cafe && state.mode === "cascaded") {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 9～10 章）。`
-        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 9–10).`;
+        ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 9～10 章，旧版章号 11～12）。`
+        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 9–10; legacy Ch 11–12).`;
     } else if (state.mode === "duplex") {
       box.className = "note-box";
       box.textContent = zh
@@ -771,11 +1378,12 @@ const Lab4 = (function () {
     }
     if (state.logs.length === 0) renderLog();
     drawTimeline();
+    renderBilling();
   }
 
   document.getElementById("runBtn").addEventListener("click", () => {
     clearTimers();
-    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, asrMs: state.asrMs, netMs: state.netMs });
     state.logs = [];
     state.bargeEvent = null;
     state.playheadMs = 0;
@@ -786,7 +1394,6 @@ const Lab4 = (function () {
     setFsm("LISTEN", "active");
     log("[t=0 ms] 用户结束提问，进入 LISTEN -> WAIT", "[t=0 ms] User finishes utterance: LISTEN -> WAIT");
 
-    // Start live moving playhead animation (user-initiated only, auto-stops at 2520 ms)
     state.animTimer = setInterval(() => {
       if (!state.turnActive) { clearInterval(state.animTimer); state.animTimer = null; return; }
       const elapsed = Date.now() - state.turnStartWall;
@@ -801,10 +1408,10 @@ const Lab4 = (function () {
 
     if (state.mode === "cascaded") {
       const tVad = state.vadMs;
-      const tAsr = tVad + 200;
+      const tAsr = tVad + state.asrMs;
       const tLlm = tAsr + 350;
       const tOut = pipe.totalMs;
-      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tVad); setFsm("WAIT", "active"); log(`[t=${tVad} ms] 声学 VAD 静音超时确认句末`, `[t=${tVad} ms] VAD silence timeout confirms EOT`); }, tVad));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tVad); setFsm("WAIT", "active"); log(`[t=${tVad} ms] 声学/EOU 端点确认句末`, `[t=${tVad} ms] VAD/EOU endpointing confirms EOT`); }, tVad));
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tAsr); drawTimeline(); log(`[t=${tAsr} ms] 流式 ASR 定稿完成 -> 发送文本至 LLM`, `[t=${tAsr} ms] Streaming ASR finalized -> dispatch to LLM`); }, tAsr));
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tLlm); drawTimeline(); log(`[t=${tLlm} ms] LLM 首词到达 (TTFT) -> 切句送入 TTS`, `[t=${tLlm} ms] LLM TTFT -> chunked to TTS`); }, tLlm));
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut); setFsm("SPEAK", "active"); beep(520, 120); log(`[t=${tOut} ms] 扬声器播放首包语音 (TTFA=${tOut} ms) — 现在可点击“✋ 立即打断 / 回馈词”`, `[t=${tOut} ms] First audio packet played (V2V=${tOut} ms) — click Barge-In now`); }, tOut));
@@ -819,7 +1426,6 @@ const Lab4 = (function () {
   });
 
   document.getElementById("bargeBtn").addEventListener("click", () => {
-    // Fix IDLE false barge-in bug: ONLY transition to ROLLBACK / DUAL when assistant is actually speaking!
     const res = Lab4.simulateBargeIn(state.mode, state.cafe, state.fsm);
     if (res.outcome === "not_speaking") {
       log(
@@ -863,7 +1469,10 @@ const Lab4 = (function () {
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     clearTimers();
-    Object.assign(state, { mode: "cascaded", cafe: false, vadMs: 300, netMs: 80, speakStartMs: null, turnStartWall: 0 });
+    Object.assign(state, {
+      mode: "cascaded", epPreset: "default", cafe: false, vadMs: 300, asrMs: 200, netMs: 80,
+      speakStartMs: null, turnStartWall: 0, monthlyMin: 346915, turnsK: 10, avBilling: false, haFloor: true
+    });
     document.getElementById("cafeToggle").checked = false;
     document.getElementById("vadRange").value = String(state.vadMs);
     document.getElementById("netRange").value = String(state.netMs);
@@ -890,7 +1499,28 @@ const Lab4 = (function () {
     });
   });
 
-  // A changed stage budget invalidates the timers and markers for the previous run.
+  document.querySelectorAll("button[data-ep-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.epPreset;
+      const p = Lab4.EP_PRESETS[key];
+      if (!p) return;
+      clearTimers();
+      state.mode = "cascaded";
+      state.epPreset = key;
+      state.vadMs = p.vadMs;
+      state.asrMs = p.asrMs;
+      state.speakStartMs = null;
+      state.logs = [];
+      state.bargeEvent = null;
+      state.playheadMs = 0;
+      document.getElementById("vadRange").value = String(state.vadMs);
+      document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === "cascaded")));
+      setFsm("IDLE", "active");
+      renderStatic();
+      renderLog();
+    });
+  });
+
   function invalidateTurn() {
     clearTimers();
     Object.assign(state, { logs: [], bargeEvent: null, playheadMs: 0, speakStartMs: null });
@@ -899,6 +1529,7 @@ const Lab4 = (function () {
   document.getElementById("vadRange").addEventListener("input", e => {
     invalidateTurn();
     state.vadMs = Number(e.target.value);
+    state.epPreset = "custom";
     renderStatic();
   });
   document.getElementById("netRange").addEventListener("input", e => {
@@ -908,6 +1539,42 @@ const Lab4 = (function () {
   });
 
   document.getElementById("cafeToggle").addEventListener("change", e => { state.cafe = e.target.checked; renderStatic(); });
+
+  // Billing controls
+  document.querySelectorAll("button[data-vol]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.monthlyMin = Number(btn.dataset.vol);
+      renderBilling();
+    });
+  });
+  document.getElementById("volRange").addEventListener("input", e => {
+    state.monthlyMin = Number(e.target.value);
+    renderBilling();
+  });
+  document.getElementById("turnsRange").addEventListener("input", e => {
+    state.turnsK = Number(e.target.value);
+    renderBilling();
+  });
+  document.getElementById("avBillingToggle").addEventListener("change", e => {
+    state.avBilling = Boolean(e.target.checked);
+    renderBilling();
+  });
+  document.getElementById("haFloorToggle").addEventListener("change", e => {
+    state.haFloor = Boolean(e.target.checked);
+    renderBilling();
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const next = Core.getTheme() === "dark" ? "light" : "dark";
+    Core.applyTheme(next, true);
+    applyLang();
+    renderStatic();
+  });
+  Core.onThemeChange(() => {
+    applyLang();
+    renderStatic();
+  });
+
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
     try {

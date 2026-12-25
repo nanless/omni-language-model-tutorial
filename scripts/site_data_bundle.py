@@ -1344,21 +1344,21 @@ _LAB_ENRICHED_FALLBACK: dict[str, dict[str, str]] = {
     },
     "lab02": {
         "chapters": "Ch 06",
-        "summary_zh": "逐格演示展平（Flatten）、并行（Parallel）、斜梯延迟模式（Delay Pattern）与 3D 时间对齐旋转位置编码（TMRoPE），一键触发 10 分钟多码本展平撑爆显存反例。",
-        "summary_en": "Interactive grid comparing Flatten, Parallel, Delay Pattern, and 3D TMRoPE multimodal sequence packing with a 10-minute VRAM overflow failure switch.",
-        "keywords": "Delay Pattern TMRoPE 延迟模式 多流 全模态 位置编码 显存 flatten parallel multistream",
+        "summary_zh": "逐格演示展平（Flatten）、并行（Parallel）、斜梯延迟模式（Delay Pattern）、两代 3D TMRoPE（40/80 ms）以及 Qwen3.8-Omni-Flash 51.2B O(1) Engram 查表与 6B 激活计算显存分解（含主机 RAM 卸载与 BF16/FP8/INT4 精度），一键触发 10 分钟展平撑爆显存反例。",
+        "summary_en": "Interactive grid comparing Flatten, Parallel, Delay Pattern, two generations of 3D TMRoPE (40/80 ms), and Qwen3.8-Omni-Flash 51.2B O(1) Engram compute-vs-lookup memory decomposition (with host-RAM offload and BF16/FP8/INT4 precision), plus a 10-minute VRAM overflow failure toggle.",
+        "keywords": "Delay Pattern TMRoPE 延迟模式 多流 全模态 位置编码 显存 flatten parallel multistream Qwen3.8-Omni-Flash Engram 51.2B O(1) 查表 RAM offload",
     },
     "lab03": {
         "chapters": "Ch 05 / Ch 08 / Ch 14",
-        "summary_zh": "拖动采样步数 NFE 与无分类器引导权重 CFG，直观对比直线最优传输流匹配（OT-CFM）、弯曲扩散轨迹与少步蒸馏，一键触发高 CFG 金属过冲与 2 步弯曲塌缩。",
-        "summary_en": "Compare straight OT-CFM flow matching, curved diffusion trajectories, classifier-free guidance (CFG), and 2-step distillation with live formant synthesis.",
-        "keywords": "OT-CFM 流匹配 CFG 无分类器引导 扩散 ODE 少步蒸馏 TTS 语音合成 flow matching distillation",
+        "summary_zh": "实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流、弯曲扩散 VP-SDE、2 步 MeanFlow、LongCat-AudioDiT2 2 步蒸馏与 MeanFlowSE 1-NFE 单步），拖动步数 NFE 与 CFG 权重对比轨迹误差与 16 kHz 元音合成，一键触发高 CFG 金属过冲与 2 步弯曲塌缩。",
+        "summary_en": "Solve five acoustic generative ODEs and few-step distillation kernels (OT-CFM straight flow, curved VP-SDE diffusion, 2-step MeanFlow, LongCat-AudioDiT2 2-step distilled, and MeanFlowSE 1-NFE single-step), tuning NFE and CFG with live 16 kHz formant synthesis and failure toggles.",
+        "keywords": "OT-CFM 流匹配 CFG 无分类器引导 扩散 ODE 少步蒸馏 TTS 语音合成 flow matching distillation MeanFlow LongCat-AudioDiT2 2-NFE MeanFlowSE 1-NFE",
     },
     "lab04": {
         "chapters": "00a / Ch 09 / Ch 10",
-        "summary_zh": "对比 1150 ms 传统三级级联与 320 ms 原生全双工 V2V 延迟瀑布，模拟轻声回馈词（DUAL 保流）与真实打断抢话（150 ms 收声 + KV 精确回滚），含咖啡馆噪声误打断反例。",
-        "summary_en": "Compare 1150 ms serial cascade vs 320 ms native full-duplex V2V latency waterfalls, backchannel DUAL hold, 150 ms barge-in KV rollback, and cafe false-interruption toggles.",
-        "keywords": "全双工 打断 barge-in 回馈词 backchannel V2V 延迟 级联 回滚 AEC duplex latency rollback",
+        "summary_zh": "对比 1150 ms 级联管线、FireRedVAD（0.6M DFSMN · 160 ms）与 Parakeet-Realtime-EOU（120 ms）端点预设及 320 ms 原生全双工 V2V 延迟瀑布，模拟回馈词 DUAL 保流与 150 ms 精准回滚，并用 2026-12-25 公开费率核算三轨实时计费与双 H100 HA 盈亏平衡。",
+        "summary_en": "Compare 1150 ms cascaded pipelines, FireRedVAD (0.6M DFSMN, 160 ms) and Parakeet-Realtime-EOU (120 ms) endpointing presets, and 320 ms native full-duplex V2V latency waterfalls with DUAL backchannel hold, 150 ms rollback, and 2026-12-25 three-track realtime billing plus dual-H100 HA breakeven.",
+        "keywords": "全双工 打断 barge-in 回馈词 backchannel V2V 延迟 级联 回滚 AEC duplex latency rollback FireRedVAD Parakeet-Realtime-EOU EOU 三轨计费 3-track billing H100 HA",
     },
     "lab05": {
         "chapters": "Ch 13 / App C",
@@ -1380,6 +1380,15 @@ _LAB_ENRICHED_FALLBACK: dict[str, dict[str, str]] = {
         "summary_zh": "基于真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与 1D RoPE 正交旋转矩阵的离线微模拟器，实时交互观察奈奎斯特混叠折返、每减 1 bit 量化噪底抬升 6.02 dB、Gabor 时频测不准与 RoPE 相对距离内积不变性。",
         "summary_en": "Offline true-kernel micro-simulator using Cooley-Tukey Radix-2 FFT, uniform quantization (6.02 dB/bit SQNR), periodic Hann STFT spectrograms, and 1D RoPE complex-plane rotation to explore Nyquist aliasing, Gabor time-frequency trade-offs, and relative-position inner-product invariance.",
         "keywords": "Sim-01 采样混叠 奈奎斯特 Nyquist aliasing FFT Radix-2 SQNR 均匀量化 STFT 窗长 Hann 频谱泄漏 Gabor RoPE 复平面旋转 相对位置内积 Ch00",
+    },
+    "sim02": {
+        "badge": "Sim-02",
+        "chapters": "Ch 02",
+        "title_zh": "Sim 02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野",
+        "title_en": "Sim 02 · HTK/Slaney Mel Filterbanks & Dilated Conv Receptive Field",
+        "summary_zh": "基于第 2 章真实数学核的离线微模拟器，精确对比 HTK 单位峰与 Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应，并逐层核算 wav2vec 2.0、Whisper、SenseVoice LFR、Qwen3-Omni AuT 与 Voxtral Realtime 扩张卷积栈的累计步长、精确感受野与居中填充右侧前瞻泄露。",
+        "summary_en": "Offline true-kernel Chapter 2 micro-simulator comparing HTK unit-peak vs Slaney area-normalized triangular Mel filterbanks and white-noise spectral tilt, plus exact multi-layer Conv1D cumulative stride, receptive field, and centered-padding right-side lookahead leakage across wav2vec 2.0, Whisper, SenseVoice LFR, Qwen3-Omni AuT, and Voxtral Realtime.",
+        "keywords": "Sim-02 Sim 02 HTK Slaney Mel 梅尔滤波器组 filterbank 白噪声高频倾斜 spectral tilt Conv1D 因果卷积 扩张卷积 dilated convolution 感受野 receptive field 前瞻 lookahead wav2vec Whisper SenseVoice Qwen3-Omni AuT Voxtral Ch02",
     },
     "sim04": {
         "badge": "Sim-04",
@@ -1629,8 +1638,12 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append(f"license gotchas {eco['counts']['license_gotchas']} < 25")
     if eco["cutoff_date"] != DEFAULT_CUTOFF_DATE and not manifest.get("edition_cutoff_date"):
         errors.append(f"unexpected cutoff_date: {eco['cutoff_date']}")
-    if labs["count"] < 6:
-        errors.append(f"labs count {labs['count']} < 6")
+    min_expected_labs = max(
+        6,
+        len(manifest.get("browser_labs") or []) + len(manifest.get("micro_simulators") or []),
+    )
+    if labs["count"] < min_expected_labs:
+        errors.append(f"labs count {labs['count']} < {min_expected_labs}")
     for item in labs["labs"]:
         if len(item.get("summary_zh", "")) < 20 or len(item.get("summary_en", "")) < 20:
             errors.append(f"lab {item.get('id')} has insufficient extracted text")

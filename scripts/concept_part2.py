@@ -1096,14 +1096,17 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
         (13.6, 5.8),
         (0, 13.6),
         (0, 5.8),
-        "音频思维链倒置缩放病灶 vs. Step-Audio-R1 MGRD 模态锚定蒸馏（反讽声学实例对比）",
+        "音频思维链倒置扩展病灶 (TSR) vs. Step-Audio-R1 MGRD 模态锚定蒸馏（反讽声学实例 · 式 7-7）",
     )
 
-    # Top-Left Failure Branch: Bloated STT Self-Gaslighting on Concrete Sarcasm Example
+    # Top-Left Failure Branch: Bloated TSR Self-Gaslighting on Concrete Sarcasm Example
     draw_box(ax, 0.20, 3.16, 9.22, 2.30, "", fc="#FDF5F3", ec=PALETTE["rust"], lw=1.35, ls="--", rounding=0.12, zorder=2)
-    draw_box(ax, 0.36, 4.96, 6.20, 0.40,
-             "病灶 STT（文本替代思考）：冗长自我说服 → 音频注意力坍塌",
-             fc=PALETTE["rust"], ec=PALETTE["rust"], fontsize=8.0, text_color="#FFFFFF", rounding=0.06, zorder=4)
+    draw_box(ax, 0.36, 4.96, 5.64, 0.40,
+             "病灶 TSR（文本替代思考）：冗长自我说服 → 音频注意力坍塌",
+             fc=PALETTE["rust"], ec=PALETTE["rust"], fontsize=7.9, text_color="#FFFFFF", rounding=0.06, zorder=4)
+    draw_box(ax, 6.12, 4.96, 3.14, 0.40,
+             "式 7-7：$T_a=200,\\,\\Delta_{\\mathrm{mod}}=1.6,\\,\\lambda_{\\mathrm{echo}}=0.004$",
+             fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, fontsize=7.45, text_color=PALETTE["rust"], rounding=0.06, zorder=5)
 
     # Concrete sarcasm audio input box with mini falling cynical tone contour
     draw_box(ax, 0.36, 3.34, 2.32, 1.48, "", fc="#FFFFFF", ec=PALETTE["slate"], lw=1.0, rounding=0.08, zorder=4)
@@ -1121,18 +1124,18 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
              " → 语义偏正面 → 应选【开心】”(错)",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.05, fontsize=7.5, ha="left", pad_x=0.12, rounding=0.08, zorder=4)
 
-    # Mini Audio-Attention Collapse Bar Chart (42% -> 18% -> 7%)
+    # Mini Audio-Attention Collapse Bar Chart — EXACT Eq. (7-7) checkpoints (65.1% -> 12.9% -> 2.0%)
     draw_box(ax, 7.06, 3.34, 2.20, 1.48, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, rounding=0.08, zorder=4)
-    ax.text(8.16, 4.64, "音频注意力坍塌", ha="center", va="center", fontsize=7.6, color=PALETTE["rust"], zorder=5)
+    ax.text(8.16, 4.64, "音频注意力坍塌 (式 7-7)", ha="center", va="center", fontsize=7.45, color=PALETTE["rust"], zorder=5)
     ax.plot([7.24, 9.10], [3.62, 3.62], color=PALETTE["line"], lw=0.9, zorder=4)
-    stt_bars = [
-        (7.50, 0.72, "42%", "L=20", PALETTE["ochre"]),
-        (8.16, 0.34, "18%", "L=150", PALETTE["rust"]),
-        (8.82, 0.14, "7%", "L=400", PALETTE["rust"]),
+    tsr_bars = [
+        (7.50, 0.72, "65%", "s=20", PALETTE["ochre"]),
+        (8.16, 0.22, "13%", "s=150", PALETTE["rust"]),
+        (8.82, 0.07, "2%", "s=400", PALETTE["rust"]),
     ]
-    for bx, bh, bpct, blbl, bcol in stt_bars:
+    for bx, bh, bpct, blbl, bcol in tsr_bars:
         ax.add_patch(Rectangle((bx - 0.18, 3.62), 0.36, bh, facecolor=bcol, alpha=0.85, edgecolor="none", zorder=5))
-        ax.text(bx, 3.62 + bh + 0.10, bpct, ha="center", va="center", fontsize=7.5, color=bcol, zorder=6)
+        ax.text(bx, 3.62 + bh + 0.11, bpct, ha="center", va="center", fontsize=7.5, color=bcol, zorder=6)
         ax.text(bx, 3.46, blbl, ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=6)
 
     draw_arrow(ax, (2.71, 4.08), (2.97, 4.08), color=PALETTE["rust"], lw=1.55)
@@ -1144,22 +1147,22 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
              "解方 ATT / MGRD：短链声学锚定思考 + 三步迭代蒸馏闭环",
              fc=PALETTE["teal"], ec=PALETTE["teal"], fontsize=7.95, text_color="#FFFFFF", rounding=0.06, zorder=4)
 
-    # Top row inside Bottom Panel: Short grounded <think> vs sustained attention bars (with L=20/150/400 labels!)
+    # Top row inside Bottom Panel: Short grounded <think> vs sustained attention bars (exact fig38(b) ATT floor!)
     draw_box(ax, 0.36, 1.62, 6.38, 0.82,
              "简短锚定 <think>（直连声学证据，零自我洗脑）：\n"
              "“‘太棒了’尾音下沉 + 重叹气 → 韵律与字面冲突 → 判【反讽不满】”(对)",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=1.05, fontsize=7.5, ha="left", pad_x=0.14, rounding=0.07, zorder=4)
-    # Sustained attention mini-bars with explicit % values AND L=20 / L=150 / L=400 x-labels
+    # Sustained attention mini-bars unified with fig38(b) ATT curve (80.8% / 52.1% / 46.1% -> floor >= 45%)
     draw_box(ax, 7.06, 1.62, 2.20, 0.82, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, rounding=0.07, zorder=4)
-    ax.text(8.16, 2.32, "音频注意力保底 ≥44%", ha="center", va="center", fontsize=7.4, color=PALETTE["teal"], zorder=5)
+    ax.text(8.16, 2.33, "声学锚定保底 ≥45%", ha="center", va="center", fontsize=7.4, color=PALETTE["teal"], zorder=5)
     ax.plot([7.20, 9.12], [1.84, 1.84], color=PALETTE["line"], lw=0.85, zorder=4)
     for bx, bh, bpct, blbl in [
-        (7.48, 0.34, "48%", "L=20"),
-        (8.16, 0.33, "46%", "L=150"),
-        (8.84, 0.32, "44%", "L=400"),
+        (7.48, 0.37, "81%", "s=20"),
+        (8.16, 0.27, "52%", "s=150"),
+        (8.84, 0.24, "46%", "s=400"),
     ]:
         ax.add_patch(Rectangle((bx - 0.22, 1.84), 0.44, bh, facecolor=PALETTE["teal"], alpha=0.86, edgecolor="none", zorder=5))
-        ax.text(bx, 1.84 + bh / 2.0, bpct, ha="center", va="center", fontsize=7.3, color="#FFFFFF", zorder=6)
+        ax.text(bx, 1.84 + bh / 2.0, bpct, ha="center", va="center", fontsize=7.25, color="#FFFFFF", zorder=6)
         ax.text(bx, 1.72, blbl, ha="center", va="center", fontsize=7.2, color=PALETTE["muted"], zorder=6)
 
     # Bottom row inside Bottom Panel: Compact ① → ② → ③ MGRD Closed Loop (widened ③->② corridor: y=1.22..1.62!)
@@ -1175,7 +1178,6 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
 
     draw_arrow(ax, (2.91, 0.77), (3.21, 0.77), color=PALETTE["teal"], lw=1.55)
     draw_arrow(ax, (6.17, 0.77), (6.47, 0.77), color=PALETTE["teal"], lw=1.55)
-    # Clean feedback rail in the widened y=1.22..1.62 corridor from ③ -> ② (clear visible shaft + arrowhead!)
     ax.plot([7.88, 7.88, 4.69], [1.24, 1.48, 1.48], color=PALETTE["ochre"], lw=1.45, ls="--", zorder=5)
     draw_arrow(ax, (4.69, 1.48), (4.69, 1.25), color=PALETTE["ochre"], lw=1.45, ls="--", head_length=4.4, head_width=2.8, zorder=6)
     draw_box(ax, 6.42, 2.52, 2.84, 0.38, "外层迭代 M 轮自蒸馏 (ATT 强化)",
@@ -1184,7 +1186,7 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
     # Right Visual-Proof Panel: Inverted vs Positive Scaling Mini-Plot
     draw_header_card(
         ax, 9.72, 0.22, 3.68, 5.24,
-        "测试期思考预算缩放对比",
+        "测试期思考预算扩展对比",
         ec=PALETTE["slate"], fc=PALETTE["bg"], header_h=0.42, title_fs=8.2, rounding=0.12,
     )
 
@@ -1205,14 +1207,14 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
     ys_att = py0 + (att_acc - 50.0) / 55.0 * (py1 - py0)
     ax.plot(xs_p, ys_att, color=PALETTE["teal"], lw=2.3, zorder=6)
     ax.scatter([xs_p[-1]], [ys_att[-1]], color=PALETTE["teal"], s=30, zorder=7)
-    ax.text(xs_p[-1] - 0.05, ys_att[-1] - 0.24, "ATT / MGRD\n98.7% (正缩放)",
+    ax.text(xs_p[-1] - 0.05, ys_att[-1] - 0.24, "ATT / MGRD\n98.7% (正向扩展)",
             ha="right", va="top", fontsize=7.5, color=PALETTE["teal"], zorder=7)
 
-    stt_acc = 72.0 - 12.9 * (ts ** 1.15)
-    ys_stt = py0 + (stt_acc - 50.0) / 55.0 * (py1 - py0)
-    ax.plot(xs_p, ys_stt, color=PALETTE["rust"], lw=2.1, ls="--", zorder=6)
-    ax.scatter([xs_p[-1]], [ys_stt[-1]], color=PALETTE["rust"], s=28, zorder=7)
-    ax.text(xs_p[-1] - 0.05, 3.24, "STT 倒置缩放\n59.1% (越想越错)",
+    tsr_acc = 72.0 - 12.9 * (ts ** 1.15)
+    ys_tsr = py0 + (tsr_acc - 50.0) / 55.0 * (py1 - py0)
+    ax.plot(xs_p, ys_tsr, color=PALETTE["rust"], lw=2.1, ls="--", zorder=6)
+    ax.scatter([xs_p[-1]], [ys_tsr[-1]], color=PALETTE["rust"], s=28, zorder=7)
+    ax.text(xs_p[-1] - 0.05, 3.24, "TSR 倒置扩展\n59.1% (越想越错)",
             ha="right", va="center", fontsize=7.5, color=PALETTE["rust"], zorder=7)
 
     draw_box(
@@ -1237,35 +1239,39 @@ def make_fig112_concept_audio_sae_patching() -> Path:
         "音频大模型机理可解释性闭环：① 逐层探测 → ② 激活因果修补 → ③ AudioSAE 单义干预（式 7-17/7-18）",
     )
 
-    # Panel ①: Layer-wise Probing & Depth Curves
+    # Panel ①: Layer-wise Probing & Depth Curves (aligned to fig39(a) & E07-13: L2 ochre, L7 teal, L11 blue)
     draw_header_card(ax, 0.20, 0.22, 4.14, 4.94, "① 逐层探测与 Logit Lens",
                      ec=PALETTE["blue"], fc=TINTS["blue"], title_fs=8.2, rounding=0.12)
 
     layers_info = [
-        (3.66, "深层 ℓ=9–12\n语义 / 情感", TINTS["plum"], PALETTE["plum"]),
-        (2.70, "中层 ℓ=5–8\n音素 / 韵律", TINTS["teal"], PALETTE["teal"]),
-        (1.74, "浅层 ℓ=1–4\n频谱 / 基频", TINTS["ochre"], PALETTE["ochre"]),
+        (3.66, "深层 ℓ=9～12\n语义 / 情感 (峰ℓ=11)", TINTS["blue"], PALETTE["blue"]),
+        (2.70, "中层 ℓ=5～8\n音素 / 韵律 (峰ℓ=7)", TINTS["teal"], PALETTE["teal"]),
+        (1.74, "浅层 ℓ=1～4\n频谱 / 基频 (峰ℓ=2)", TINTS["ochre"], PALETTE["ochre"]),
     ]
     for ly, ltxt, lfc, lec in layers_info:
-        draw_box(ax, 0.36, ly, 1.92, 0.68, ltxt, fc=lfc, ec=lec, lw=0.95, fontsize=7.6, rounding=0.06, zorder=4)
-    draw_arrow(ax, (1.32, 2.45), (1.32, 2.67), color=PALETTE["ink"], lw=1.3, head_length=4.2, head_width=2.6)
-    draw_arrow(ax, (1.32, 3.41), (1.32, 3.63), color=PALETTE["ink"], lw=1.3, head_length=4.2, head_width=2.6)
+        draw_box(ax, 0.36, ly, 1.96, 0.68, ltxt, fc=lfc, ec=lec, lw=0.95, fontsize=7.4, rounding=0.06, zorder=4)
+    draw_arrow(ax, (1.34, 2.45), (1.34, 2.67), color=PALETTE["ink"], lw=1.3, head_length=4.2, head_width=2.6)
+    draw_arrow(ax, (1.34, 3.41), (1.34, 3.63), color=PALETTE["ink"], lw=1.3, head_length=4.2, head_width=2.6)
 
-    draw_box(ax, 2.44, 1.74, 1.74, 2.60, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, rounding=0.06, zorder=4)
-    ax.text(3.31, 4.18, "探针准确率", ha="center", va="center", fontsize=7.5, color=PALETTE["blue"], zorder=5)
-    ys_l = np.linspace(2.08, 3.98, 50)
-    u_l = (ys_l - 2.08) / 1.90
-    ax.plot(2.58 + 1.38 * np.exp(-((u_l - 0.16) / 0.26) ** 2), ys_l, color=PALETTE["ochre"], lw=1.7, zorder=5)
-    ax.plot(2.58 + 1.38 * np.exp(-((u_l - 0.52) / 0.26) ** 2), ys_l, color=PALETTE["teal"], lw=1.7, zorder=5)
-    ax.plot(2.58 + 1.38 * np.exp(-((u_l - 0.88) / 0.28) ** 2), ys_l, color=PALETTE["plum"], lw=1.7, zorder=5)
+    draw_box(ax, 2.46, 1.74, 1.72, 2.60, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, rounding=0.06, zorder=4)
+    ax.text(3.32, 4.18, "探针准确率 (同图39a)", ha="center", va="center", fontsize=7.3, color=PALETTE["blue"], zorder=5)
+    # Exact 12-layer curves shared with fig39(a) & E07-13
+    l_idx = np.arange(1, 13, dtype=float)
+    ys_12 = 2.10 + (l_idx - 1.0) / 11.0 * 1.84
+    p_ac = np.array([0.88, 0.91, 0.89, 0.84, 0.77, 0.68, 0.61, 0.56, 0.53, 0.52, 0.54, 0.58])
+    p_ph = np.array([0.42, 0.54, 0.66, 0.76, 0.84, 0.90, 0.92, 0.91, 0.88, 0.81, 0.72, 0.60])
+    p_se = np.array([0.22, 0.27, 0.34, 0.43, 0.54, 0.65, 0.74, 0.82, 0.88, 0.91, 0.93, 0.80])
+    ax.plot(2.58 + 1.44 * p_ac, ys_12, color=PALETTE["ochre"], lw=1.75, zorder=5)
+    ax.plot(2.58 + 1.44 * p_ph, ys_12, color=PALETTE["teal"], lw=1.75, zorder=5)
+    ax.plot(2.58 + 1.44 * p_se, ys_12, color=PALETTE["blue"], lw=1.75, ls="--", zorder=5)
     ax.plot([2.58, 4.04], [2.08, 2.08], color=PALETTE["line"], lw=0.85, zorder=4)
     ax.plot([2.58, 2.58], [2.08, 3.98], color=PALETTE["line"], lw=0.85, zorder=4)
-    ax.text(3.31, 1.90, "探针分数 →", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
+    ax.text(3.32, 1.90, "探针分数 →", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
 
     draw_box(
         ax, 0.36, 0.38, 3.82, 1.18,
-        "• 定位各声学属性富集深度\n• Whisper LoRA 情感微调呈现\n  “浅层不变、深层特化”规律",
-        fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.6, ha="left", pad_x=0.14, zorder=4,
+        "• 定位各声学属性富集深度（ℓ=2 / 7 / 11）\n• Whisper LoRA 情感微调呈现\n  “浅层不变、深层特化”规律",
+        fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.55, ha="left", pad_x=0.14, zorder=4,
     )
 
     # Panel ②: Activation Patching / Causal Mediation
@@ -1337,8 +1343,8 @@ def make_fig112_concept_audio_sae_patching() -> Path:
     )
     draw_box(
         ax, 9.42, 0.38, 3.82, 1.22,
-        "• α=-0.15 (γ=1.15) 抵消 L1 收缩残余\n• Whisper 非人声幻觉降 ~70%–95%\n• SARSteer 正交消融保安全子空间",
-        fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.6, ha="left", pad_x=0.14, zorder=4,
+        "• α∈[−0.25,−0.15] (γ=1.15～1.25) 抵消 L1 收缩\n• Whisper 非人声幻觉降约 70%～95%\n• SARSteer 正交消融保安全子空间",
+        fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.5, ha="left", pad_x=0.14, zorder=4,
     )
 
     # Inter-panel progression arrows ① → ② → ③
@@ -1357,107 +1363,103 @@ def make_fig113_concept_adaln_zero_dit() -> Path:
         (14.0, 5.8),
         (0, 14.0),
         (0, 5.8),
-        "音频流匹配 DiT 严格左→右数据流：AdaLN-Zero 显式调制连线 + 块外 Dual-CFG 与 REPA",
+        "音频流匹配 DiT 严格左→右数据流：标准 AdaLN-Zero (1+γ) 零初始化残差 + 块外 Dual-CFG 与 REPA",
     )
 
-    # Left Column: ① Inputs (strictly aligned left-to-right into DiT; c feeds c_emb per Eq. 8-1!)
+    # Left Column: ① Inputs (clean zero-crossing left outer rail for c -> c_emb per Eq. 8-1!)
     draw_box(
-        ax, 0.16, 3.92, 1.82, 1.38,
+        ax, 0.38, 3.92, 1.72, 1.38,
         "① 条件汇总嵌入 $c_{\\mathrm{emb}}$\n流时间 $\\tau$ + 时长 + 条件 $c$\nSiLU + 零初始 MLP\n→ $(\\gamma, \\beta, \\alpha)\\times 2$",
-        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.2, fontsize=7.25, rounding=0.09, zorder=4,
+        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.2, fontsize=7.2, rounding=0.09, zorder=4,
     )
     draw_box(
-        ax, 0.16, 2.18, 1.82, 1.36,
+        ax, 0.38, 2.18, 1.72, 1.36,
         "音频潜态 $X = z_\\tau$\n$[B, T, D]$ (25 Hz)\nDAC-VAE + RoPE",
         fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.2, fontsize=7.35, rounding=0.09, zorder=4,
     )
     draw_box(
-        ax, 0.16, 0.42, 1.82, 1.38,
+        ax, 0.38, 0.42, 1.72, 1.38,
         "全局多模态条件 $c$\n文本 T5 / CLAP\n视频 SigLIP2",
         fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.2, fontsize=7.35, rounding=0.09, zorder=4,
     )
-    # Route global condition c cleanly along left outer rail into ① c_emb (zero crossings!)
-    ax.plot([2.00, 2.12, 2.12], [1.11, 1.11, 4.18], color=PALETTE["blue"], lw=1.35, ls="--", zorder=4)
-    draw_arrow(ax, (2.12, 4.18), (2.00, 4.18), color=PALETTE["blue"], lw=1.35, head_length=4.0, head_width=2.5, zorder=5)
+    # Route global condition c cleanly along far-left outer rail into ① c_emb (ZERO wire crossings!)
+    ax.plot([0.36, 0.14, 0.14], [1.11, 1.11, 4.61], color=PALETTE["blue"], lw=1.35, ls="--", zorder=4)
+    draw_arrow(ax, (0.14, 4.61), (0.36, 4.61), color=PALETTE["blue"], lw=1.35, head_length=4.0, head_width=2.5, zorder=5)
 
     # Center Card: ② Pure AdaLN-Zero DiT Block (EXACT Eq. 8-1/8-2: Self-Attn + FFN only -> exact ∂Z/∂X = I!)
     draw_header_card(
-        ax, 2.24, 0.30, 8.12, 5.10,
+        ax, 2.34, 0.30, 8.04, 5.10,
         "② 标准 AdaLN-Zero DiT 块（式 8-1/8-2 · 重复 L 层 · 初始 $\\alpha_1=\\alpha_2=0$ 严格恒等直通）",
-        ec=PALETTE["blue"], fc=PALETTE["bg"], header_h=0.44, title_fs=7.95, rounding=0.14,
+        ec=PALETTE["blue"], fc=PALETTE["bg"], header_h=0.44, title_fs=7.9, rounding=0.14,
     )
 
-    # Top Ochre Modulation Bus carrying (γ, β, α) explicitly into Self-Attn & FFN!
+    # Top Ochre Modulation Bus carrying (γ, β, α) explicitly into Self-Attn & FFN
     bus_y = 4.46
-    ax.plot([2.00, 9.28], [bus_y, bus_y], color=PALETTE["ochre"], lw=1.8, zorder=4)
-    ax.text(5.86, 4.66, "AdaLN-Zero 六参数调制总线：尺度 $\\gamma$ · 平移 $\\beta$ · 残差门控 $\\alpha$",
+    ax.plot([2.12, 9.32], [bus_y, bus_y], color=PALETTE["ochre"], lw=1.8, zorder=4)
+    ax.text(5.92, 4.66, "AdaLN-Zero 六参数调制总线：尺度 $(1+\\gamma)$ · 平移 $\\beta$ · 残差门控 $\\alpha$",
             ha="center", va="center", fontsize=7.6, color=PALETTE["ochre"], zorder=5)
 
     # Explicit downward modulation wires into Sub-block 1 (Self-Attn) and Sub-block 2 (FFN)
-    # Wire -> Mod1 (γ₁, β₁)
-    draw_arrow(ax, (3.22, bus_y), (3.22, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(3.22, 3.92, "$\\gamma_1, \\beta_1$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
+    draw_arrow(ax, (3.28, bus_y), (3.28, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(3.28, 3.92, "$\\gamma_1, \\beta_1$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
-    # Wire -> Gate1 (α₁)
-    draw_arrow(ax, (5.42, bus_y), (5.42, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(5.42, 3.92, "$\\alpha_1$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
+    draw_arrow(ax, (5.46, bus_y), (5.46, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(5.46, 3.92, "$\\alpha_1$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
-    # Wire -> Mod2 (γ₂, β₂)
-    draw_arrow(ax, (7.16, bus_y), (7.16, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(7.16, 3.92, "$\\gamma_2, \\beta_2$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
+    draw_arrow(ax, (7.20, bus_y), (7.20, 3.36), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(7.20, 3.92, "$\\gamma_2, \\beta_2$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
-    # Wire -> Gate2 (α₂)
-    draw_arrow(ax, (9.28, bus_y), (9.28, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
-    ax.text(9.28, 3.92, "$\\alpha_2$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
+    draw_arrow(ax, (9.32, bus_y), (9.32, 3.24), color=PALETTE["ochre"], lw=1.45, head_length=4.5, head_width=2.8, zorder=5)
+    ax.text(9.32, 3.92, "$\\alpha_2$", ha="center", va="center", fontsize=7.5, color=PALETTE["ochre"],
             bbox=dict(boxstyle="round,pad=0.08", facecolor="#FFFFFF", edgecolor=PALETTE["ochre"], lw=0.7), zorder=6)
 
-    # Main Left-to-Right Highway (y_mid = 2.86): TWO clean sub-blocks matching Eq. (8-2) exactly!
+    # Main Left-to-Right Highway (y_mid = 2.86): TWO clean sub-blocks matching Eq. (8-2) exactly
     ym = 2.86
-    # Sub-block 1: LN(X) -> ×(1+γ₁)+β₁ -> Self-Attn -> ×α₁ -> ⊕ (= Y)
-    draw_box(ax, 2.54, 2.40, 1.36, 0.92, "LN(X)\n×(1+γ₁)+β₁",
+    # Sub-block 1: (1+γ₁)⊙LN(X)+β₁ -> Self-Attn -> ×α₁ -> ⊕ (= Y)
+    draw_box(ax, 2.60, 2.40, 1.36, 0.92, "LN(X)\n×(1+γ₁)+β₁",
              fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.05, fontsize=7.5, rounding=0.07, zorder=4)
-    draw_box(ax, 4.18, 2.44, 0.80, 0.84, "Self-\nAttn",
+    draw_box(ax, 4.24, 2.44, 0.78, 0.84, "Self-\nAttn",
              fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.05, fontsize=7.6, rounding=0.07, zorder=4)
-    draw_box(ax, 5.18, 2.50, 0.48, 0.72, "×α₁",
+    draw_box(ax, 5.22, 2.50, 0.48, 0.72, "×α₁",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, fontsize=7.6, rounding=0.06, zorder=4)
-    ax.add_patch(Circle((6.02, ym), 0.16, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.25, zorder=5))
-    ax.text(6.02, ym, "+", ha="center", va="center", fontsize=10.2, color=PALETTE["slate"], zorder=6)
+    ax.add_patch(Circle((6.06, ym), 0.16, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.25, zorder=5))
+    ax.text(6.06, ym, "+", ha="center", va="center", fontsize=10.2, color=PALETTE["slate"], zorder=6)
 
-    # Sub-block 2: LN(Y) -> ×(1+γ₂)+β₂ -> FFN -> ×α₂ -> ⊕ (= Z)
-    draw_box(ax, 6.48, 2.40, 1.36, 0.92, "LN(Y)\n×(1+γ₂)+β₂",
+    # Sub-block 2: (1+γ₂)⊙LN(Y)+β₂ -> FFN -> ×α₂ -> ⊕ (= Z)
+    draw_box(ax, 6.52, 2.40, 1.36, 0.92, "LN(Y)\n×(1+γ₂)+β₂",
              fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.05, fontsize=7.5, rounding=0.07, zorder=4)
-    draw_box(ax, 8.12, 2.44, 0.70, 0.84, "FFN",
+    draw_box(ax, 8.16, 2.44, 0.70, 0.84, "FFN",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=7.6, rounding=0.07, zorder=4)
-    draw_box(ax, 9.04, 2.50, 0.48, 0.72, "×α₂",
+    draw_box(ax, 9.08, 2.50, 0.48, 0.72, "×α₂",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, fontsize=7.6, rounding=0.06, zorder=4)
-    ax.add_patch(Circle((9.94, ym), 0.16, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.25, zorder=5))
-    ax.text(9.94, ym, "+", ha="center", va="center", fontsize=10.2, color=PALETTE["slate"], zorder=6)
+    ax.add_patch(Circle((9.98, ym), 0.16, facecolor="#FFFFFF", edgecolor=PALETTE["slate"], lw=1.25, zorder=5))
+    ax.text(9.98, ym, "+", ha="center", va="center", fontsize=10.2, color=PALETTE["slate"], zorder=6)
 
-    # Highway arrows left -> right (generous spacing, crisp visible shafts)
-    draw_arrow(ax, (2.00, ym), (2.51, ym), color=PALETTE["teal"], lw=1.65)
-    draw_arrow(ax, (3.92, ym), (4.16, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
-    draw_arrow(ax, (5.00, ym), (5.16, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
-    draw_arrow(ax, (5.68, ym), (5.84, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
-    draw_arrow(ax, (6.20, ym), (6.45, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
-    draw_arrow(ax, (7.86, ym), (8.10, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
-    draw_arrow(ax, (8.84, ym), (9.02, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
-    draw_arrow(ax, (9.54, ym), (9.76, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    # Highway arrows left -> right
+    draw_arrow(ax, (2.12, ym), (2.57, ym), color=PALETTE["teal"], lw=1.65)
+    draw_arrow(ax, (3.98, ym), (4.22, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (5.04, ym), (5.20, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (5.72, ym), (5.88, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (6.24, ym), (6.49, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (7.90, ym), (8.14, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (8.88, ym), (9.06, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
+    draw_arrow(ax, (9.58, ym), (9.80, ym), color=PALETTE["ink"], lw=1.25, head_length=3.8, head_width=2.3)
 
     # Residual bypass rail #1 (Self-Attn): X -> ⊕ (Y = X when α₁ = 0)
-    ax.plot([2.38, 2.38, 6.02], [ym, 1.84, 1.84], color=PALETTE["slate"], lw=1.2, ls=":", zorder=3)
-    draw_arrow(ax, (6.02, 1.84), (6.02, 2.68), color=PALETTE["slate"], lw=1.2, ls=":", head_length=4.2, head_width=2.6, zorder=4)
-    ax.text(4.20, 1.66, "残差直通 X（$\\alpha_1=0 \\Rightarrow Y=X$）", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
+    ax.plot([2.44, 2.44, 6.06], [ym, 1.84, 1.84], color=PALETTE["slate"], lw=1.2, ls=":", zorder=3)
+    draw_arrow(ax, (6.06, 1.84), (6.06, 2.68), color=PALETTE["slate"], lw=1.2, ls=":", head_length=4.2, head_width=2.6, zorder=4)
+    ax.text(4.25, 1.66, "残差直通 X（$\\alpha_1=0 \\Rightarrow Y=X$）", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
 
     # Residual bypass rail #2 (FFN): Y -> ⊕ (Z = Y when α₂ = 0)
-    ax.plot([6.30, 6.30, 9.94], [ym, 1.84, 1.84], color=PALETTE["slate"], lw=1.2, ls=":", zorder=3)
-    draw_arrow(ax, (9.94, 1.84), (9.94, 2.68), color=PALETTE["slate"], lw=1.2, ls=":", head_length=4.2, head_width=2.6, zorder=4)
-    ax.text(8.12, 1.66, "残差直通 Y（$\\alpha_2=0 \\Rightarrow Z=Y$）", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
+    ax.plot([6.34, 6.34, 9.98], [ym, 1.84, 1.84], color=PALETTE["slate"], lw=1.2, ls=":", zorder=3)
+    draw_arrow(ax, (9.98, 1.84), (9.98, 2.68), color=PALETTE["slate"], lw=1.2, ls=":", head_length=4.2, head_width=2.6, zorder=4)
+    ax.text(8.16, 1.66, "残差直通 Y（$\\alpha_2=0 \\Rightarrow Z=Y$）", ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
 
     # Exact Zero-Init Identity Valve Callout at bottom of DiT card
     draw_box(
-        ax, 2.44, 0.46, 7.72, 0.88,
-        "零初始化水阀（式 8-1/8-2）：初始 $\\alpha_1=\\alpha_2=0$，严格保证恒等直通 $Y=Z=X$ 与 $\\partial Z/\\partial X = I$\n"
-        "无多余块内 Cross-Attn 破坏恒等映射；文本/视频条件通过 $c_{\\mathrm{emb}}$ 调制或序列拼接进入联合注意力",
+        ax, 2.52, 0.46, 7.68, 0.88,
+        "零初始化恒等水阀（式 8-1/8-2）：初始 $\\alpha_1=\\alpha_2=0$ 严格满足 $Y=Z=X$ 与 $\\partial Z/\\partial X = I$\n"
+        "$(1+\\gamma)$ 保证第 0 步 LN 输出非零以唤醒 $\\alpha$ 梯度；条件经 $c_{\\mathrm{emb}}$ 调制或序列拼接接入",
         fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.95, fontsize=7.15, text_color=PALETTE["ink"], linespacing=1.38, rounding=0.07, zorder=4,
     )
 
@@ -1494,14 +1496,14 @@ def make_fig113_concept_adaln_zero_dit() -> Path:
     )
     draw_box(
         ax, 10.92, 0.44, 2.78, 0.80,
-        "• 音乐教师：MERT / m-HuBERT\n• 音效教师：ATST (提速 5–10×)",
+        "• 音乐教师：MERT / m-HuBERT\n• 音效教师：ATST (提速 5～10×)",
         fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.35, ha="left", pad_x=0.10, zorder=4,
     )
 
     # Smooth orthogonal output routing from DiT to right outside-block panels
     ax.plot([10.22, 10.52, 10.52], [ym, ym, 3.84], color=PALETTE["teal"], lw=1.7, zorder=5)
     draw_arrow(ax, (10.52, 3.84), (10.76, 3.84), color=PALETTE["teal"], lw=1.7, head_length=4.5, head_width=2.8, zorder=6)
-    draw_arrow(ax, (10.38, 1.48), (10.76, 1.48), color=PALETTE["rust"], lw=1.55, ls="--")
+    draw_arrow(ax, (10.40, 1.48), (10.76, 1.48), color=PALETTE["rust"], lw=1.55, ls="--")
 
     return save_concept_png(fig, FIG_DIR / "fig113_concept_adaln_zero_dit.png")
 

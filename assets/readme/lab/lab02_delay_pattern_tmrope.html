@@ -3,111 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室 / Multi-Stream Delay &amp; 3D TMRoPE Lab</title>
+<title>Lab 2 · 多流延迟模式、3D TMRoPE 与 Qwen3.8-Omni Engram 实验室 / Multi-Stream Delay, 3D TMRoPE &amp; Engram Lab</title>
+<link rel="stylesheet" href="lab_core.css">
 <style>
-  :root {
-    color-scheme: light;
-    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
-    --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
-    --line:#DDD7CB; --line-strong:#C5BEB0;
+  /* Local layout overrides & explicit canvas aspect-ratio contract */
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 305; }
+  .dur-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin: 0.5rem 0 0.65rem; font-size: 0.89rem; }
+  .dur-row span.lbl { color: var(--lab-muted); font-weight: 620; }
+  .engram-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+    margin: 0.5rem 0 0.35rem;
+    padding: 0.48rem 0.68rem;
+    background: var(--lab-indigo-soft);
+    border: 1px solid var(--lab-indigo-border);
+    border-radius: var(--lab-radius-sm);
+    font-size: 0.83rem;
   }
-  * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:60rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.15rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
-  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
-  .top-nav a:hover { text-decoration:underline; }
-  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
-  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
-  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.7rem,4vw,2.38rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
-  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
-  p { margin:.5rem 0; }
-  .sub { color:var(--muted); font-size:.93rem; }
-  .guide-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--a); border-radius:.5rem; padding:.85rem 1rem; margin:1rem 0 1.1rem; box-shadow:0 4px 14px rgba(28,30,33,.035); }
-  .guide-title { font-size:.86rem; font-weight:750; color:var(--a); letter-spacing:.03em; margin:0 0 .55rem; }
-  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
-  .guide-step { background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.58rem .7rem; font-size:.85rem; line-height:1.48; }
-  .guide-step-h { font-weight:720; color:#181B1F; margin:0 0 .22rem; font-size:.86rem; }
-  .guide-step-p { margin:0; color:var(--muted); }
-  .grid-two { display:grid; grid-template-columns:1.06fr .94fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.46rem; flex-wrap:wrap; margin:.65rem 0; }
-  button { min-height:39px; border-radius:.38rem; padding:.38rem .82rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.89rem; font-weight:600; cursor:pointer; }
-  button:hover { border-color:var(--a); color:var(--a); }
-  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
-  button.secondary:hover { background:var(--ok); color:#fff; }
-  button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
-  .dur-row { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:.55rem 0 .7rem; font-size:.9rem; }
-  .dur-row span.lbl { color:var(--muted); font-weight:600; }
-  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.42rem .82rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.35rem; font-size:.9rem; line-height:1.4; }
-  input[type=checkbox] { width:1.12rem; height:1.12rem; accent-color:var(--b); flex-shrink:0; }
-  .metric-item { margin:.55rem 0; }
-  .metric-row { display:grid; grid-template-columns:8.8rem 1fr 7.4rem; gap:.55rem; align-items:center; font-size:.91rem; }
-  .metric-gloss { font-size:.79rem; color:var(--muted); margin:.15rem 0 0; line-height:1.4; }
-  .meter { height:.68rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
-  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .22s ease; }
-  .meter.warn span { background:var(--b); }
-  .meter.ok span { background:var(--ok); }
-  .meter.ochre span { background:var(--ochre); }
-  output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.88rem; font-variant-numeric:tabular-nums; }
-  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.72rem; }
-  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; min-width:0; }
-  .canvas-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  canvas { display:block; width:100%; height:auto; aspect-ratio:900 / 305; }
-  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.5rem; }
-  .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.8rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
-  .cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; margin-top:.65rem; }
-  .cmp-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.72rem .85rem; }
-  .cmp-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
-  .cmp-card .k { font-size:.8rem; color:var(--muted); margin:0; }
-  .cmp-card .v { font-size:clamp(.95rem,1.45vw,1.08rem); font-weight:750; font-family:ui-monospace,monospace; margin:.2rem 0; color:var(--ink); }
-  .cmp-card .nowrap { white-space:nowrap; }
-  .cmp-card.danger .v { color:var(--b); }
-  .cmp-card .d { font-size:.8rem; color:var(--muted); margin:0; }
-  details { margin-top:.75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.6rem .9rem; font-size:.89rem; }
-  summary { cursor:pointer; font-weight:650; color:var(--a); }
-  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:#EFECE4; padding:.08rem .32rem; border-radius:.22rem; }
-  @media (max-width:780px) { .grid-two, .guide-grid, .cmp-grid { grid-template-columns:1fr; } .metric-row { grid-template-columns:7.6rem 1fr 6.4rem; } }
-  @media (max-width:640px) { .canvas-scroll canvas { min-width:640px; width:100%; height:auto; } }
+  .engram-subbar[hidden] { display: none; }
+  .engram-subbar .subbar-lbl { font-weight: 700; color: var(--lab-indigo); }
+  button.secondary {
+    background: var(--lab-green-soft);
+    border-color: var(--lab-green-border);
+    color: var(--lab-green);
+  }
+  button.secondary:hover:not(:disabled),
+  button.secondary[aria-pressed="true"] {
+    background: var(--lab-green);
+    color: #FFFFFF;
+    border-color: var(--lab-green);
+  }
+  .step-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.16rem 0.56rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-family: var(--lab-font-mono);
+    background: var(--lab-stone);
+    border: 1px solid var(--lab-line-strong);
+    color: var(--lab-ink);
+  }
+  .cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.65rem; }
+  .cmp-card { background: var(--lab-soft); border: 1px solid var(--lab-line); border-radius: var(--lab-radius-sm); padding: 0.68rem 0.82rem; min-width: 0; }
+  .cmp-card.danger { background: var(--lab-red-soft); border-color: var(--lab-red-border); }
+  .cmp-card .k { font-size: 0.79rem; color: var(--lab-muted); margin: 0; }
+  .cmp-card .v { font-size: clamp(0.92rem, 1.4vw, 1.05rem); font-weight: 750; font-family: var(--lab-font-mono); margin: 0.2rem 0; color: var(--lab-ink); }
+  .cmp-card .nowrap { white-space: nowrap; }
+  .cmp-card.danger .v { color: var(--lab-red); }
+  .cmp-card .d { font-size: 0.79rem; color: var(--lab-muted); margin: 0; }
+  details { margin-top: 0.72rem; background: var(--lab-soft); border: 1px solid var(--lab-line); border-radius: var(--lab-radius-sm); padding: 0.56rem 0.86rem; font-size: 0.87rem; }
+  summary { cursor: pointer; font-weight: 660; color: var(--lab-teal); }
+  code { font-family: var(--lab-font-mono); font-size: 0.84em; background: var(--lab-stone); padding: 0.06rem 0.28rem; border-radius: 0.22rem; }
+  @media (max-width: 780px) { .cmp-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .canvas-scroll canvas { min-width: 640px; width: 100%; height: auto; } }
 </style>
 </head>
 <body>
 <main>
   <nav id="topNav" class="top-nav" aria-label="课程导航">
-    <div>
+    <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/06_multistream-omni-architectures.html" data-site-page="06_multistream-omni-architectures.html" data-i18n="backCh4">返回第 6 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
   </nav>
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 02</p>
     <h1 data-i18n="title">多码本怎样排布才不会撑爆上下文？</h1>
-    <p class="sub" data-i18n="intro">本实验在浏览器本地实时演算多流自回归与两代 3D TMRoPE 音视频时钟（Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5-Omni 40 ms 基准 / Qwen3-Omni 80 ms 交错预设）。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。</p>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 codes/chapters/ch00/core/math_foundations.py &amp; Ch06 §6.3–6.4 (arXiv:2609.25611)</span>
+    </div>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时演算多流自回归、两代 3D TMRoPE 音视频时钟以及 Qwen3.8-Omni-Flash 51.2B Engram 计算 vs 查表显存分解。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。</p>
   </header>
 
-  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
-    <p class="guide-title" data-i18n="guideTitle">🧭 3 步引导探索（从“显存爆炸”看懂现代多流排布）</p>
+  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+    <p class="guide-title" data-i18n="guideTitle">3 步引导探索（从“显存爆炸”看懂现代多流排布与 Engram 解耦）</p>
     <div class="guide-grid">
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g1h">① 点这里（触发反例）</p>
+        <p class="guide-step-h" data-i18n="g1h">1. 触发 75 Hz × 8 展平反例</p>
         <p class="guide-step-p" data-i18n="g1p">勾选下方「关键反例 (10 min · 75 Hz × 8 Flatten)」——看步数飙到 360,000 步、32 头 MHA 显存飙到 175.8 GiB 直接撑爆 80 GB 单卡！</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g2h">② 切模式 + 单步推进</p>
-        <p class="guide-step-p" data-i18n="g2p">取消反例，依次切 Parallel（看红叉盲猜）→ MusicGen Delay → Moshi RQ-Depth，多点几次「单步推进 +1」追踪网格上的虚线因果箭头。</p>
+        <p class="guide-step-h" data-i18n="g2h">2. 切模式 + 单步推进追踪箭头</p>
+        <p class="guide-step-p" data-i18n="g2p">取消反例，依次切 Parallel（看红叉盲猜）→ MusicGen Delay → Moshi RQ-Depth，多点「单步推进 +1」追踪网格上的虚线因果箭头。</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g3h">③ 对比两代物理时钟（40 ms vs 80 ms）</p>
-        <p class="guide-step-p" data-i18n="g3p">依次切换「Qwen2.5 TMRoPE (40ms)」基准与「Qwen3 TM-RoPE (80ms)」预设，对比 [16,24,24] 2 秒分块与 [24,20,20] 交错无分块时钟对齐（第 6 章图 21/102/103）。</p>
+        <p class="guide-step-h" data-i18n="g3h">3. 对比 40/80 ms 时钟与 Engram 查表</p>
+        <p class="guide-step-p" data-i18n="g3p">依次点 Qwen2.5 TMRoPE (40ms)、Qwen3 TM-RoPE (80ms) 与 Qwen3.8-Omni-Flash Engram，看 125B 主干 + 51.2B 查表如何把单步计算锁在 6.0B（3.41%）。</p>
       </div>
     </div>
   </div>
@@ -122,6 +119,18 @@
         <button type="button" data-mode="rq" aria-pressed="false" data-i18n="mRq">Moshi RQ-Depth</button>
         <button type="button" data-mode="tmrope" aria-pressed="false" data-i18n="mTmrope">Qwen2.5 TMRoPE (40ms)</button>
         <button type="button" data-mode="tmrope80" aria-pressed="false" data-i18n="mTmrope80">Qwen3 TM-RoPE (80ms)</button>
+        <button type="button" data-mode="engram" aria-pressed="false" data-i18n="mEngram">Qwen3.8-Omni-Flash (51.2B Engram)</button>
+      </div>
+
+      <div id="engramSubbar" class="engram-subbar" hidden>
+        <span class="subbar-lbl" data-i18n="engramPrecLbl">Engram 权重存储精度：</span>
+        <button type="button" class="btn-subtle" data-prec="bf16" aria-pressed="true">BF16 (2 B/p)</button>
+        <button type="button" class="btn-subtle" data-prec="fp8" aria-pressed="false">FP8 (1 B/p)</button>
+        <button type="button" class="btn-subtle" data-prec="int4" aria-pressed="false">W4A16 (0.5 B/p)</button>
+        <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;margin-left:0.25rem">
+          <input id="engramOffloadToggle" type="checkbox">
+          <span data-i18n="engramOffloadLbl">将 51.2B Engram 查表卸载至主机 RAM</span>
+        </label>
       </div>
 
       <div class="dur-row" role="group" aria-label="Duration selector">
@@ -134,7 +143,7 @@
       <div class="actions">
         <button type="button" id="stepBtn" class="secondary" data-i18n="btnStep">单步推进 +1 →</button>
         <button type="button" id="playBtn" class="secondary" aria-pressed="false" data-i18n="btnPlay">▶ 自动步进演示</button>
-        <button type="button" id="resetBtn" data-i18n="btnReset">⏮ 重置步骤</button>
+        <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">⏮ 重置步骤</button>
       </div>
 
       <label class="toggle">
@@ -157,18 +166,18 @@
       <div class="metric-item">
         <div class="metric-row">
           <span data-i18n="mLatency">首包算法延迟</span>
-          <div class="meter ochre"><span id="barLatency" style="width:45%"></span></div>
+          <div class="meter amber"><span id="barLatency" style="width:45%"></span></div>
           <output id="outLatency">640 ms</output>
         </div>
         <p class="metric-gloss" data-i18n="gLatency">人话：凑齐第 0 帧全部码本最少要等几毫秒（↓ 越低对话越跟手；人类对话停顿 ≈ 200 ms）。</p>
       </div>
       <div class="metric-item">
         <div class="metric-row">
-          <span data-i18n="mKv">KV Cache (BF16)</span>
+          <span id="lblKv" data-i18n="mKv">KV Cache (BF16)</span>
           <div class="meter warn"><span id="barKv" style="width:10%"></span></div>
           <output id="outKv">47.8 MiB</output>
         </div>
-        <p class="metric-gloss" data-i18n="gKv">人话：模型边聊边记的“草稿纸”显存（↓ 越小单卡能同时服务越多并发用户；按 0.125 MiB/步计）。</p>
+        <p class="metric-gloss" id="glossKv" data-i18n="gKv">人话：模型边聊边记的“草稿纸”显存（↓ 越小单卡能同时服务越多并发用户；按 0.125 MiB/步计）。</p>
       </div>
       <div class="metric-item">
         <div class="metric-row">
@@ -184,10 +193,10 @@
 
   <section aria-labelledby="viz-h">
     <div class="step-bar">
-      <h2 id="viz-h" style="margin:0" data-i18n="step3">03 / 交互式多流调度网格与 3D TMRoPE 时钟视图</h2>
+      <h2 id="viz-h" style="margin:0" data-i18n="step3">03 / 交互式多流调度网格、3D TMRoPE 时钟与 Engram 拆解视图</h2>
       <span id="stepBadge" class="badge">Step 5 / 11</span>
     </div>
-    <p id="vizSubtitle" class="sub" data-i18n="vizDesc">下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：实色格为已发射历史 token，砖红色边框为当前步，虚线箭头直观标出当前格对同帧粗码本与前一时刻的因果依赖（Parallel 红叉表示帧内盲猜）。</p>
+    <p id="vizSubtitle" class="sub" data-i18n="vizDesc">下方展示 8 帧 × 4 码本（或 4 秒 TMRoPE 时钟 / Qwen3.8-Omni-Flash Engram 计算与查表显存分解）交互视图：实色格为已发射历史 token，砖红色边框为当前步，虚线箭头直观标出因果依赖。</p>
     <div class="viz-wrap">
       <div class="canvas-scroll">
         <canvas id="gridCanvas" width="900" height="305" role="img" aria-labelledby="viz-h"></canvas>
@@ -196,29 +205,30 @@
 
     <div class="cmp-grid" id="cmpGrid">
       <div class="cmp-card" id="card30">
-        <p class="k" data-i18n="c30Title">30 s 基准（当前模式）</p>
-        <p class="v" id="c30Val">382&nbsp;步 · 47.8&nbsp;MiB</p>
+        <p class="k" id="c30Title" data-i18n="c30Title">30 s 基准（当前模式）</p>
+        <p class="v" id="c30Val">382 步 · 47.8 MiB</p>
         <p class="d" id="c30Desc">12.5 Hz × 8 码本 · 32L GQA-8 BF16</p>
       </div>
       <div class="cmp-card" id="card600">
-        <p class="k" data-i18n="c600Title">10 min 扩展（当前模式）</p>
-        <p class="v" id="c600Val">7,507&nbsp;步 · 938.4&nbsp;MiB</p>
+        <p class="k" id="c600Title" data-i18n="c600Title">10 min 扩展（当前模式）</p>
+        <p class="v" id="c600Val">7,507 步 · 938.4 MiB</p>
         <p class="d" id="c600Desc">仍在 32k 上下文内，单卡轻松容纳</p>
       </div>
       <div class="cmp-card danger" id="cardCe">
-        <p class="k" data-i18n="cCeTitle">反例对比：75 Hz × 8 展平 (10 min)</p>
-        <p class="v" id="cCeVal">360,000&nbsp;步 · 43.95&nbsp;GiB</p>
+        <p class="k" id="cCeTitle" data-i18n="cCeTitle">反例对比：75 Hz × 8 展平 (10 min)</p>
+        <p class="v" id="cCeVal">360,000 步 · 43.95 GiB</p>
         <p class="d" id="cCeDesc">相对 30 s 注意力膨胀 400×，相对 12.5 Hz 膨胀 2,304×！</p>
       </div>
     </div>
 
     <details>
-      <summary data-i18n="mathSum">展开查看精确数学公式与模型假设（与 ch00/core/math_foundations.py 及第 6 章一致）</summary>
-      <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+      <summary data-i18n="mathSum">展开查看精确数学公式、KV 假设与 Qwen3.8-Omni Engram 参数拆解（与第 6 章一致）</summary>
+      <div id="mathBody" style="margin-top:0.55rem;line-height:1.65;"></div>
     </details>
   </section>
 </main>
 
+<script src="lab_core.js"></script>
 <script id="lab-model">
 const Lab2 = (function () {
   "use strict";
@@ -231,6 +241,49 @@ const Lab2 = (function () {
   const MROPE_SECTION = [16, 24, 24];
   const TMROPE_QWEN3_TICK_MS = 80; // Qwen3-Omni 80 ms interleaved [24, 20, 20] (arXiv:2509.17765)
   const MROPE_QWEN3_SECTION = [24, 20, 20];
+
+  // Qwen3.8-Omni-Flash (arXiv:2609.25611, Ch06 §6.4.1 & 2026-12.json)
+  // 125.0B MoE backbone (~6.0B active compute = 4.80% of backbone) + 51.2B O(1) Engram lookup memory
+  // Total stored params = 176.2B; active compute share = 6.0 / 176.2 = 3.4052% (~3.41%)
+  const ENGRAM_SPEC = {
+    backboneTotalB: 125.0,
+    backboneActiveB: 6.0,
+    engramLookupB: 51.2,
+    totalStoredB: 176.2,
+    qwen3TotalB: 30.53,
+    qwen3ActiveB: 3.35,
+    ttft6sMs: 591,
+    ttfc6sMs: 978,
+    rtf6s: 0.1538
+  };
+
+  function computeEngramBreakdown(precision = "bf16", offloadEngram = false) {
+    const bpp = precision === "int4" ? 0.5 : (precision === "fp8" ? 1.0 : 2.0);
+    const gibPerBillion = (1e9 / (1024 ** 3)) * bpp;
+    const backboneGib = ENGRAM_SPEC.backboneTotalB * gibPerBillion;
+    const engramGib = ENGRAM_SPEC.engramLookupB * gibPerBillion;
+    const activeReadGib = ENGRAM_SPEC.backboneActiveB * gibPerBillion;
+    const hbmTotalGib = offloadEngram ? backboneGib : (backboneGib + engramGib);
+    const hostRamGib = offloadEngram ? engramGib : 0.0;
+    const backboneActivePct = (ENGRAM_SPEC.backboneActiveB / ENGRAM_SPEC.backboneTotalB) * 100.0;
+    const totalActivePct = (ENGRAM_SPEC.backboneActiveB / ENGRAM_SPEC.totalStoredB) * 100.0;
+    const computeSavingVsDense = ENGRAM_SPEC.totalStoredB / ENGRAM_SPEC.backboneActiveB;
+    return {
+      precision,
+      bpp,
+      offloadEngram: Boolean(offloadEngram),
+      backboneGib,
+      engramGib,
+      activeReadGib,
+      hbmTotalGib,
+      hostRamGib,
+      totalStoredGib: backboneGib + engramGib,
+      backboneActivePct,
+      totalActivePct,
+      computeSavingVsDense,
+      min80GbGpus: Math.ceil((hbmTotalGib * 1.12) / 80.0)
+    };
+  }
 
   function tmropeTick(timeMs, tickMs) {
     return Math.floor(Number(timeMs) / (tickMs || TMROPE_TICK_MS));
@@ -254,7 +307,7 @@ const Lab2 = (function () {
     return (steps * KV_BYTES_PER_STEP * mult) / (1024 * 1024);
   }
 
-  function computeMetrics(mode, durSec, counterexample) {
+  function computeMetrics(mode, durSec, counterexample, opts) {
     if (counterexample) {
       // Counterexample: 75 Hz x 8 codebooks flattened at 10 min (600 s) vs 30 s
       const fr = 75.0, Q = 8;
@@ -315,30 +368,43 @@ const Lab2 = (function () {
       unmergedAvSteps = Math.round(durSec * 25.0) + Math.round(durSec * 2.0) * 256 + txtTok;
       firstPktMs = 234.0;      // Qwen3-Omni, Table 2, audio input, concurrency 1.
       previewMaxStep = 20;     // 4 seconds in 0.2 s increments (80 ms ticks 0..50)
+    } else if (mode === "engram") {
+      // Qwen3.8-Omni-Flash (arXiv:2609.25611): 125B/6B MoE + 51.2B O(1) Engram + Gated DeltaNet/QSA
+      audTok = Math.round(durSec * 12.5);
+      txtTok = Math.round(durSec * 3.5);
+      steps = audTok + txtTok;
+      firstPktMs = ENGRAM_SPEC.ttft6sMs; // 591 ms TTFT on 6 s audio (Tab. 10)
+      previewMaxStep = 8;
     }
 
     const isTmropeMode = mode === "tmrope" || mode === "tmrope80";
+    const isEngramMode = mode === "engram";
     const activeTickMs = mode === "tmrope80" ? TMROPE_QWEN3_TICK_MS : TMROPE_TICK_MS;
     const activeAudioHz = mode === "tmrope" ? 25.0 : fr;
     const base12 = Math.round(durSec * 12.5);
-    const kv = kvMiB(steps, false);
+    // For Gated DeltaNet + QSA (3:1 hybrid), only ~1/4 of layers keep sliding/full KV while 3/4 use constant-size DeltaNet state
+    const kv = isEngramMode ? (kvMiB(steps, false) * 0.25 + 16.0) : kvMiB(steps, false);
     const flopsMult = isTmropeMode
       ? (steps / unmergedAvSteps) ** 2
-      : (steps / base12) ** 2;
+      : (isEngramMode ? (ENGRAM_SPEC.backboneActiveB / ENGRAM_SPEC.totalStoredB) : (steps / base12) ** 2);
     audioFlopsMult = (audTok / base12) ** 2;
     const ticksPerSec = 1000 / activeTickMs;
     const audioTickStride = ticksPerSec / activeAudioHz;
+    const engram = isEngramMode
+      ? computeEngramBreakdown(opts && opts.precision ? opts.precision : "bf16", Boolean(opts && opts.offloadEngram))
+      : null;
 
     return {
       fr: activeAudioHz, Q, tFrames, steps, firstPktMs, kvMiB: kv, kvMhaGiB: (kv * 4) / 1024,
       flopsMult, audioFlopsMult, audTok, vidTok, txtTok, unmergedAvSteps,
-      tickMs: activeTickMs, ticksPerSec, audioTickStride, previewMaxStep, counterexample: false
+      tickMs: activeTickMs, ticksPerSec, audioTickStride, previewMaxStep, counterexample: false,
+      engram
     };
   }
 
   return {
-    computeMetrics, kvMiB, tmropeTick, delayScheduleSteps, delayGrid,
-    KV_BYTES_PER_STEP, TMROPE_TICK_MS, MROPE_SECTION, TMROPE_QWEN3_TICK_MS, MROPE_QWEN3_SECTION
+    computeMetrics, computeEngramBreakdown, kvMiB, tmropeTick, delayScheduleSteps, delayGrid,
+    KV_BYTES_PER_STEP, TMROPE_TICK_MS, MROPE_SECTION, TMROPE_QWEN3_TICK_MS, MROPE_QWEN3_SECTION, ENGRAM_SPEC
   };
 })();
 </script>
@@ -346,13 +412,36 @@ const Lab2 = (function () {
 <script>
 (function () {
   "use strict";
-  function detectInitialLang() {
-    try {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "zh") return q;
-    } catch (_) {}
-    return "zh";
-  }
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "lab02-multistream-tmrope" });
 
   let state = {
     mode: "delay",
@@ -361,26 +450,32 @@ const Lab2 = (function () {
     step: 4,
     playing: false,
     timer: null,
-    lang: detectInitialLang(),
+    precision: "bf16",
+    offloadEngram: false,
+    lang: Core.detectLang("zh")
   };
 
   const I18N = {
     zh: {
-      pageTitle: "Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室",
+      pageTitle: "Lab 2 · 多流延迟模式、3D TMRoPE 与 Qwen3.8-Omni Engram 实验室",
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backCh4: "返回第 6 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 02",
       title: "多码本怎样排布才不会撑爆上下文？",
-      intro: "本实验在浏览器本地实时演算多流自回归与两代 3D TMRoPE 音视频时钟（Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5-Omni 40 ms 基准 / Qwen3-Omni 80 ms 交错预设）。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。",
-      guideTitle: "🧭 3 步引导探索（从“显存爆炸”看懂现代多流排布）",
-      g1h: "① 点这里（触发反例）",
+      tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
+      tierMeta: "对齐 codes/chapters/ch00/core/math_foundations.py & Ch06 §6.3–6.4 (arXiv:2609.25611)",
+      intro: "本实验在浏览器本地实时演算多流自回归、两代 3D TMRoPE 音视频时钟以及 Qwen3.8-Omni-Flash 51.2B Engram 计算 vs 查表显存分解。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。",
+      guideTitle: "3 步引导探索（从“显存爆炸”看懂现代多流排布与 Engram 解耦）",
+      g1h: "1. 触发 75 Hz × 8 展平反例",
       g1p: "勾选下方「关键反例 (10 min · 75 Hz × 8 Flatten)」——看步数飙到 360,000 步、32 头 MHA 显存飙到 175.8 GiB 直接撑爆 80 GB 单卡！",
-      g2h: "② 切模式 + 单步推进",
-      g2p: "取消反例，依次切 Parallel（看红叉盲猜）→ MusicGen Delay → Moshi RQ-Depth，多点几次「单步推进 +1」追踪网格上的虚线因果箭头。",
-      g3h: "③ 对比两代物理时钟（40 ms vs 80 ms）",
-      g3p: "依次切「Qwen2.5 TMRoPE (40ms)」基准与「Qwen3 TM-RoPE (80ms)」预设，对比 [16,24,24] 2 秒分块与 [24,20,20] 交错无分块时钟（第 6 章图 21/102/103）。",
+      g2h: "2. 切模式 + 单步推进追踪箭头",
+      g2p: "取消反例，依次切 Parallel（看红叉盲猜）→ MusicGen Delay → Moshi RQ-Depth，多点「单步推进 +1」追踪网格上的虚线因果箭头。",
+      g3h: "3. 对比 40/80 ms 时钟与 Engram 查表",
+      g3p: "依次点 Qwen2.5 TMRoPE (40ms)、Qwen3 TM-RoPE (80ms) 与 Qwen3.8-Omni-Flash Engram，看 125B 主干 + 51.2B 查表如何把单步计算锁在 6.0B（3.41%）。",
       step1: "01 / 选择多流调度模式与音频时长",
       mFlat: "Flatten 展平",
       mPar: "Parallel 并行",
@@ -388,6 +483,9 @@ const Lab2 = (function () {
       mRq: "Moshi RQ-Depth",
       mTmrope: "Qwen2.5 TMRoPE (40ms)",
       mTmrope80: "Qwen3 TM-RoPE (80ms)",
+      mEngram: "Qwen3.8-Omni-Flash (51.2B Engram)",
+      engramPrecLbl: "Engram 权重存储精度：",
+      engramOffloadLbl: "将 51.2B Engram 查表卸载至主机 RAM",
       durLbl: "评估音频时长：",
       btnStep: "单步推进 +1 →",
       btnPlay: "▶ 自动步进演示",
@@ -403,29 +501,33 @@ const Lab2 = (function () {
       gKv: "人话：模型边聊边记的“草稿纸”显存（↓ 越小单卡能同时服务越多并发用户；按 0.125 MiB/步计）。",
       mFlops: "注意力倍率 O(S²)",
       gFlops: "人话：自注意力随长度平方暴涨（序列长 8 倍 → 算力涨 64 倍！↓ 越接近 1× 越省算力）。",
-      step3: "03 / 交互式多流调度网格与 3D TMRoPE 时钟视图",
-      vizDesc: "下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：实色格为已发射历史 token，砖红色边框为当前步，虚线箭头直观标出当前格对同帧粗码本与前一时刻的因果依赖（Parallel 红叉表示帧内盲猜）。",
+      step3: "03 / 交互式多流调度网格、3D TMRoPE 时钟与 Engram 拆解视图",
+      vizDesc: "下方展示 8 帧 × 4 码本（或 4 秒 TMRoPE 时钟 / Qwen3.8-Omni-Flash Engram 计算与查表显存分解）交互视图：实色格为已发射历史 token，砖红色边框为当前步，虚线箭头直观标出因果依赖。",
       c30Title: "30 s 基准（当前模式）",
       c600Title: "10 min 扩展（当前模式）",
       cCeTitle: "反例对比：75 Hz × 8 展平 (10 min)",
-      mathSum: "展开查看精确数学公式与模型假设（与 ch00/core/math_foundations.py 及第 6 章一致）"
+      mathSum: "展开查看精确数学公式、KV 假设与 Qwen3.8-Omni Engram 参数拆解（与第 6 章一致）"
     },
     en: {
-      pageTitle: "Lab 2 · Multi-Stream Delay Pattern & 3D TMRoPE Lab",
+      pageTitle: "Lab 2 · Multi-Stream Delay Pattern, 3D TMRoPE & Qwen3.8-Omni Engram Lab",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backCh4: "Chapter 6 Text →",
+      themeDark: "Dark",
+      themeLight: "Light",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 02",
       title: "How Do Multi-Stream Patterns Prevent Context Explosion?",
-      intro: "Interactively step through multi-codebook and two generations of 3D TMRoPE clocks directly in your browser (Flatten, Parallel, MusicGen Delay, Moshi RQ-Depth, Qwen2.5-Omni 40 ms baseline, and Qwen3-Omni 80 ms interleaved preset). Inspect causal arrows, step counts, first-packet latency, and BF16 KV memory.",
-      guideTitle: "🧭 3-Step Guided Discovery (From Context Explosion to 40/80 ms Omni Clocks)",
-      g1h: "① Click Here (Trigger Counterexample)",
+      tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
+      tierMeta: "Matches codes/chapters/ch00/core/math_foundations.py & Ch06 §6.3–6.4 (arXiv:2609.25611)",
+      intro: "Interactively step through multi-codebook patterns, two generations of 3D TMRoPE clocks, and Qwen3.8-Omni-Flash 51.2B Engram compute-vs-lookup memory decomposition directly in your browser. Inspect causal arrows, step counts, first-packet latency, and BF16 KV memory.",
+      guideTitle: "3-Step Guided Discovery (Context Explosion, Omni Clocks & Engram Separation)",
+      g1h: "1. Trigger 75 Hz x 8 Flatten Counterexample",
       g1p: "Check Key Counterexample (10 min, 75 Hz x 8 Flatten) below—watch steps explode to 360,000 and 32-head MHA KV hit 175.8 GiB, OOMing an 80 GB GPU!",
-      g2h: "② Switch Modes & Step +1",
+      g2h: "2. Switch Modes & Step +1",
       g2p: "Uncheck it, compare Parallel (red X = blind guess) vs. MusicGen Delay vs. Moshi RQ-Depth, and click Step +1 to trace the dashed causal arrows.",
-      g3h: "③ Compare Two Omni Clocks (40 ms vs. 80 ms)",
-      g3p: "Toggle between Qwen2.5 TMRoPE (40ms) baseline ([16,24,24], 2 s chunks) and Qwen3 TM-RoPE (80ms) preset (interleaved [24,20,20], chunk-free; Ch 6 Figs 21/102/103).",
+      g3h: "3. Compare 40/80 ms Clocks & Engram Lookup",
+      g3p: "Toggle Qwen2.5 TMRoPE (40ms), Qwen3 TM-RoPE (80ms), and Qwen3.8-Omni-Flash Engram to see 125B MoE + 51.2B lookup keep per-step compute at 6.0B (3.41%).",
       step1: "01 / Choose Schedule Pattern & Audio Duration",
       mFlat: "Flatten",
       mPar: "Parallel",
@@ -433,6 +535,9 @@ const Lab2 = (function () {
       mRq: "Moshi RQ-Depth",
       mTmrope: "Qwen2.5 TMRoPE (40ms)",
       mTmrope80: "Qwen3 TM-RoPE (80ms)",
+      mEngram: "Qwen3.8-Omni-Flash (51.2B Engram)",
+      engramPrecLbl: "Engram weight precision:",
+      engramOffloadLbl: "Offload 51.2B Engram lookup table to host RAM",
       durLbl: "Audio Duration:",
       btnStep: "Step +1 →",
       btnPlay: "▶ Step Animation",
@@ -448,14 +553,66 @@ const Lab2 = (function () {
       gKv: "Plain meaning: GPU scratchpad memory for history (smaller = more concurrent users; 0.125 MiB/step GQA-8).",
       mFlops: "Attn FLOPs O(S²)",
       gFlops: "Plain meaning: quadratic self-attention cost (8x length = 64x compute; closer to 1x is cheaper).",
-      step3: "03 / Interactive Multi-Stream Grid & 3D TMRoPE Timeline",
-      vizDesc: "Interactive 8-frame x 4-codebook schedule window (or 4-second 12.5 Hz audio + 2 fps video 3D TMRoPE clock): filled cells are emitted tokens, terracotta marks the active step, and dashed arrows show exact causal dependencies (red X in Parallel marks broken intra-frame links).",
+      step3: "03 / Interactive Multi-Stream Grid, 3D TMRoPE Clock & Engram View",
+      vizDesc: "Interactive 8-frame x 4-codebook schedule window (or 4-second 3D TMRoPE clock / Qwen3.8-Omni-Flash Engram compute-vs-lookup memory view): filled cells are emitted tokens, terracotta marks the active step, and dashed arrows show exact causal dependencies.",
       c30Title: "30 s Baseline (Active Mode)",
       c600Title: "10 min Scaling (Active Mode)",
       cCeTitle: "Counterexample: 75 Hz × 8 Flattened (10 min)",
-      mathSum: "Expand Exact Mathematical Equations & KV Assumptions (matches ch00/core/math_foundations.py & Ch 6)"
+      mathSum: "Expand Exact Equations, KV Assumptions & Qwen3.8-Omni Engram Breakdown (matches Ch 6)"
     }
   };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function setCardStepsAndMem(el, steps, mib, zh) {
+    if (!el) return;
+    const t1 = `${steps.toLocaleString()} ${zh ? "步" : "st"}`;
+    const t2 = fmtMem(mib);
+    if (typeof document.createElement !== "function") {
+      el.innerHTML = `<span class="nowrap">${Core.escHtml(t1)}</span> · <span class="nowrap">${Core.escHtml(t2)}</span>`;
+      return;
+    }
+    clearEl(el);
+    const s1 = document.createElement("span");
+    s1.className = "nowrap";
+    s1.textContent = t1;
+    const s2 = document.createElement("span");
+    s2.className = "nowrap";
+    s2.textContent = t2;
+    el.appendChild(s1);
+    el.appendChild(document.createTextNode(" · "));
+    el.appendChild(s2);
+  }
+
+  function setRichParagraphs(parent, paraList) {
+    if (!parent) return;
+    if (typeof document.createElement !== "function") {
+      parent.innerHTML = paraList.map(parts => "<p>" + parts.map(part => {
+        if (typeof part === "string") return Core.escHtml(part);
+        if (part.b) return `<strong>${Core.escHtml(part.b)}</strong>`;
+        if (part.code) return `<code>${Core.escHtml(part.code)}</code>`;
+        return "";
+      }).join("") + "</p>").join("");
+      return;
+    }
+    clearEl(parent);
+    paraList.forEach(parts => {
+      const p = document.createElement("p");
+      for (const part of parts) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+        else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+      }
+      parent.appendChild(p);
+    });
+  }
 
   function fmtMem(mib) {
     if (mib >= 1024) return `${(mib / 1024).toFixed(2)}\u00A0GiB`;
@@ -494,17 +651,181 @@ const Lab2 = (function () {
     ctx.fill();
   }
 
+  function drawEngramCanvas(ctx, W, H, metrics, pal, zh) {
+    const eg = metrics.engram;
+    const spec = Lab2.ENGRAM_SPEC;
+    const activeTokenIdx = state.step % 8;
+
+    // Left panel: Compute vs Lookup Parameter & Memory Breakdown (3 horizontal stacked bars)
+    const lx = 22, ly = 36, lw = 480, lh = 216;
+    ctx.fillStyle = pal.plotBg;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    ctx.fillStyle = pal.ink; ctx.font = "12px sans-serif";
+    ctx.fillText(
+      zh ? `计算参 vs 查表显存分解 (${eg.precision.toUpperCase()} · ${eg.bpp} B/param)`
+         : `Compute vs Lookup Memory (${eg.precision.toUpperCase()} · ${eg.bpp} B/param)`,
+      lx + 10, ly - 11
+    );
+
+    const maxB = 185.0;
+    const bx0 = lx + 142, bw = lw - 160;
+    const rows = [
+      {
+        y: ly + 26,
+        lbl: zh ? "Qwen3.8 存储总量" : "Qwen3.8 Stored",
+        sub: "176.2B",
+        segs: [
+          { val: spec.backboneActiveB, col: pal.green, tag: zh ? "6B 算" : "6B act" },
+          { val: spec.backboneTotalB - spec.backboneActiveB, col: pal.tealSoft, tag: zh ? "119B 休眠MoE" : "119B idle MoE" },
+          { val: spec.engramLookupB, col: pal.indigo, tag: zh ? "51.2B Engram 查表" : "51.2B Engram" }
+        ]
+      },
+      {
+        y: ly + 90,
+        lbl: zh ? "Qwen3.8 单步计算" : "Qwen3.8 Per-Step",
+        sub: "6.0B (3.41%)",
+        segs: [
+          { val: spec.backboneActiveB, col: pal.green, tag: "6.0B MATMUL" }
+        ]
+      },
+      {
+        y: ly + 154,
+        lbl: zh ? "Qwen3-Omni 对比" : "Qwen3-Omni Ref",
+        sub: "30.53B / 3.35B",
+        segs: [
+          { val: spec.qwen3ActiveB, col: pal.amber, tag: "3.35B" },
+          { val: spec.qwen3TotalB - spec.qwen3ActiveB, col: pal.grid, tag: "27.18B MoE" }
+        ]
+      }
+    ];
+
+    rows.forEach(r => {
+      ctx.fillStyle = pal.ink; ctx.font = "11px sans-serif";
+      ctx.fillText(r.lbl, lx + 10, r.y + 13);
+      ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
+      ctx.fillText(r.sub, lx + 10, r.y + 27);
+
+      // Bar track
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(bx0, r.y, bw, 30);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.strokeRect(bx0, r.y, bw, 30);
+
+      let curX = bx0;
+      r.segs.forEach(s => {
+        const sw = (s.val / maxB) * bw;
+        ctx.fillStyle = s.col;
+        ctx.fillRect(curX, r.y, Math.max(4, sw), 30);
+        if (sw >= 42) {
+          ctx.fillStyle = (s.col === pal.tealSoft || s.col === pal.grid) ? pal.ink : "#FFFFFF";
+          ctx.font = "9.5px monospace";
+          drawCenteredText(ctx, s.tag, curX, sw, r.y + 19);
+        }
+        curX += sw;
+      });
+    });
+
+    // Memory readout pill inside left card
+    ctx.fillStyle = pal.pillBg;
+    ctx.strokeStyle = pal.pillBorder; ctx.lineWidth = 1;
+    ctx.fillRect(lx + 10, ly + 190, lw - 20, 20);
+    ctx.strokeRect(lx + 10, ly + 190, lw - 20, 20);
+    ctx.fillStyle = pal.ink; ctx.font = "10px monospace";
+    const memLine = zh
+      ? `HBM=${eg.hbmTotalGib.toFixed(1)} GiB | 主机RAM=${eg.hostRamGib.toFixed(1)} GiB | 单步搬运=${eg.activeReadGib.toFixed(2)} GiB (${eg.min80GbGpus}×80G)`
+      : `HBM=${eg.hbmTotalGib.toFixed(1)} GiB | Host=${eg.hostRamGib.toFixed(1)} GiB | ActiveRead=${eg.activeReadGib.toFixed(2)} GiB (${eg.min80GbGpus}x80G)`;
+    ctx.fillText(memLine, lx + 16, ly + 204);
+
+    // Right panel: O(1) Engram N-gram Hash Lookup vs Top-k MoE Compute Flow
+    const rx = lx + lw + 18, ry = 36, rw = W - rx - 18, rh = 216;
+    ctx.fillStyle = pal.plotBg;
+    ctx.strokeStyle = pal.indigo; ctx.lineWidth = 1.3;
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeRect(rx, ry, rw, rh);
+
+    ctx.fillStyle = pal.indigo; ctx.font = "12px sans-serif";
+    ctx.fillText(
+      zh ? `Step ${activeTokenIdx + 1}: O(1) Engram 查表旁路示意`
+         : `Step ${activeTokenIdx + 1}: O(1) Engram Lookup Bypass`,
+      rx + 12, ry - 11
+    );
+
+    // Input token window
+    const boxW = rw - 28;
+    const drawNode = (y, h, bg, bd, title, sub) => {
+      ctx.fillStyle = bg; ctx.strokeStyle = bd; ctx.lineWidth = 1.2;
+      ctx.fillRect(rx + 14, y, boxW, h); ctx.strokeRect(rx + 14, y, boxW, h);
+      ctx.fillStyle = pal.ink; ctx.font = "10.5px sans-serif";
+      ctx.fillText(title, rx + 22, y + 16);
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      ctx.fillText(sub, rx + 22, y + 30);
+    };
+
+    drawNode(ry + 12, 38, pal.bg, pal.teal,
+      zh ? `局部 N-gram 窗口 (token #${activeTokenIdx + 1})` : `Local N-gram Window (tok #${activeTokenIdx + 1})`,
+      zh ? "多哈希映射 h_1..h_m -> 整数桶索引" : "Multi-hash h_1..h_m -> integer bucket IDs"
+    );
+    drawDashedArrow(ctx, rx + 14 + boxW * 0.25, ry + 50, rx + 14 + boxW * 0.25, ry + 70, pal.indigo, [3, 2], 1.6);
+    drawDashedArrow(ctx, rx + 14 + boxW * 0.75, ry + 50, rx + 14 + boxW * 0.75, ry + 70, pal.green, [3, 2], 1.6);
+
+    // Split two parallel boxes: Engram O(1) Lookup (left) vs MoE 6B Compute (right)
+    const halfW = (boxW - 10) / 2;
+    ctx.fillStyle = pal.bg; ctx.strokeStyle = pal.indigo; ctx.lineWidth = 1.3;
+    ctx.fillRect(rx + 14, ry + 72, halfW, 64); ctx.strokeRect(rx + 14, ry + 72, halfW, 64);
+    ctx.fillStyle = pal.indigo; ctx.font = "10.5px sans-serif";
+    ctx.fillText(zh ? "Engram 51.2B" : "Engram 51.2B", rx + 20, ry + 90);
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    ctx.fillText(zh ? "O(1) 静态查表" : "O(1) Lookup", rx + 20, ry + 106);
+    ctx.fillText(zh ? "0 次大矩阵乘" : "0 Dense GEMM", rx + 20, ry + 122);
+
+    ctx.fillStyle = pal.bg; ctx.strokeStyle = pal.green; ctx.lineWidth = 1.3;
+    ctx.fillRect(rx + 24 + halfW, ry + 72, halfW, 64); ctx.strokeRect(rx + 24 + halfW, ry + 72, halfW, 64);
+    ctx.fillStyle = pal.green; ctx.font = "10.5px sans-serif";
+    ctx.fillText(zh ? "MoE 主干 125B" : "MoE 125B", rx + 30 + halfW, ry + 90);
+    ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+    ctx.fillText(zh ? "仅唤醒 ~6.0B" : "Active ~6.0B", rx + 30 + halfW, ry + 106);
+    ctx.fillText("Gated DeltaNet", rx + 30 + halfW, ry + 122);
+
+    drawDashedArrow(ctx, rx + 14 + halfW / 2, ry + 136, rx + 14 + boxW / 2 - 16, ry + 158, pal.indigo, [3, 2], 1.6);
+    drawDashedArrow(ctx, rx + 24 + halfW * 1.5, ry + 136, rx + 14 + boxW / 2 + 16, ry + 158, pal.green, [3, 2], 1.6);
+
+    drawNode(ry + 160, 42, pal.bg, pal.amber,
+      zh ? "轻量门控融合 -> 残差流" : "Gated Fusion -> Residual Stream",
+      zh ? "6s音频实测 TTFT 591ms / RTF 0.154" : "6s audio TTFT 591ms / RTF 0.154 (Tab.10)"
+    );
+
+    // Bottom summary ribbon
+    ctx.fillStyle = pal.pillBg; ctx.strokeStyle = pal.teal; ctx.lineWidth = 1;
+    ctx.fillRect(14, H - 36, W - 28, 26); ctx.strokeRect(14, H - 36, W - 28, 26);
+    ctx.fillStyle = pal.ink; ctx.font = "10.5px sans-serif";
+    ctx.fillText(
+      zh
+        ? "Qwen3.8-Omni-Flash (arXiv:2609.25611): 125B 主干 + 51.2B Engram 查表 = 176.2B 总存储，单步算力锚定 ~6.0B（主干 4.80% / 总参 3.41%，省 29.4× 算力）。"
+        : "Qwen3.8-Omni-Flash (arXiv:2609.25611): 125B MoE + 51.2B Engram = 176.2B stored, yet per-step GEMM stays at ~6.0B (4.80% backbone / 3.41% total; 29.4x compute cut).",
+      24, H - 19, W - 48
+    );
+  }
+
   function drawCanvas(metrics) {
     const canvas = document.getElementById("gridCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
-    const qCols = ["#1F5A92", "#237263", "#B88428", "#7A4B7B"];
+    const qCols = [pal.teal, pal.green, pal.amber, pal.indigo];
     const step = state.step;
+
+    if (!state.ce && state.mode === "engram" && metrics.engram) {
+      drawEngramCanvas(ctx, W, H, metrics, pal, zh);
+      return;
+    }
 
     if (!state.ce && (state.mode === "tmrope" || state.mode === "tmrope80")) {
       const is80 = state.mode === "tmrope80";
@@ -516,32 +837,32 @@ const Lab2 = (function () {
       const toX = (pt) => x0 + (pt / maxTicks) * span;
 
       if (!is80) {
-        ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+        ctx.fillStyle = "rgba(35, 114, 99, 0.10)";
         ctx.fillRect(toX(0), 28, toX(50) - toX(0), 192);
-        ctx.fillStyle = "rgba(184, 132, 40, 0.09)";
+        ctx.fillStyle = "rgba(184, 132, 40, 0.10)";
         ctx.fillRect(toX(50), 28, toX(100) - toX(50), 192);
-        ctx.fillStyle = "#237263"; ctx.font = "11.5px sans-serif";
+        ctx.fillStyle = pal.green; ctx.font = "11.5px sans-serif";
         ctx.fillText(zh ? "Qwen2.5: 2 s 交错块 #1 (p_t ∈ [0, 50))" : "Qwen2.5: 2 s Chunk #1 (p_t in [0, 50))", toX(2), 20);
-        ctx.fillStyle = "#B88428";
+        ctx.fillStyle = pal.amber;
         ctx.fillText(zh ? "2 s 交错块 #2 (p_t ∈ [50, 100))" : "2 s Chunk #2 (p_t in [50, 100))", toX(52), 20);
       } else {
-        ctx.fillStyle = "rgba(31, 90, 146, 0.07)";
+        ctx.fillStyle = "rgba(15, 106, 115, 0.09)";
         ctx.fillRect(toX(0), 28, toX(50) - toX(0), 192);
-        ctx.fillStyle = "#1F5A92"; ctx.font = "11.5px sans-serif";
+        ctx.fillStyle = pal.teal; ctx.font = "11.5px sans-serif";
         ctx.fillText(zh ? "Qwen3-Omni: 80 ms 连续流式时钟 (p_t ∈ [0, 50), 废除固定 2 s 分块 · SigLIP2)" : "Qwen3-Omni: 80 ms Continuous Clock (p_t in [0, 50), chunk-free · SigLIP2)", toX(1), 20);
       }
 
       const tracks = [
-        { y: 66, lbl: is80 ? "AuT 12.5 Hz" : "Whisper 25 Hz", sub: "Δp_t = 1", col: "#237263" },
-        { y: 126, lbl: is80 ? "SigLIP2 2fps" : "Qwen-ViT 2fps", sub: "500ms/f", col: "#B84A2E" },
-        { y: 184, lbl: zh ? "文本 (n,n,n)" : "Text (n,n,n)", sub: "1D RoPE", col: "#7A4B7B" },
+        { y: 66, lbl: is80 ? "AuT 12.5 Hz" : "Whisper 25 Hz", sub: "Δp_t = 1", col: pal.green },
+        { y: 126, lbl: is80 ? "SigLIP2 2fps" : "Qwen-ViT 2fps", sub: "500ms/f", col: pal.red },
+        { y: 184, lbl: zh ? "文本 (n,n,n)" : "Text (n,n,n)", sub: "1D RoPE", col: pal.indigo }
       ];
       tracks.forEach(tr => {
-        ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x0, tr.y); ctx.lineTo(x1, tr.y); ctx.stroke();
-        ctx.fillStyle = "#1C1E21"; ctx.font = "11.5px sans-serif";
+        ctx.fillStyle = pal.ink; ctx.font = "11.5px sans-serif";
         ctx.fillText(tr.lbl, 12, tr.y + 1);
-        ctx.fillStyle = "#6F685E"; ctx.font = "9.5px monospace";
+        ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
         ctx.fillText(tr.sub, 12, tr.y + 14);
       });
 
@@ -549,7 +870,7 @@ const Lab2 = (function () {
       for (let pt = 0; pt < maxTicks; pt += audPlotStep) {
         const active = pt <= curTick;
         const isNow = Math.abs(pt - curTick) <= 1;
-        ctx.fillStyle = isNow ? "#B84A2E" : (active ? "#237263" : "#D6D1C6");
+        ctx.fillStyle = isNow ? pal.red : (active ? pal.green : pal.grid);
         ctx.fillRect(toX(pt) - 3, 52, 6, 26);
       }
 
@@ -558,61 +879,61 @@ const Lab2 = (function () {
       vidTicks.forEach((pt, idx) => {
         const active = pt <= curTick;
         if (active) latestVid = idx;
-        ctx.strokeStyle = active ? "rgba(184,74,46,0.4)" : "rgba(0,0,0,0.07)";
+        ctx.strokeStyle = active ? "rgba(180,35,24,0.38)" : "rgba(128,128,128,0.12)";
         ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.moveTo(toX(pt), 42); ctx.lineTo(toX(pt), 208); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = active ? "#B84A2E" : "#D6D1C6";
+        ctx.fillStyle = active ? pal.red : pal.grid;
         ctx.fillRect(toX(pt) - 10, 108, 20, 32);
         ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
         drawCenteredText(ctx, `F${idx}`, toX(pt) - 10, 20, 128);
       });
 
       const syncPt = vidTicks[latestVid];
-      drawDashedArrow(ctx, toX(syncPt), 108, toX(syncPt), 80, "#B84A2E", [3, 2], 1.7);
+      drawDashedArrow(ctx, toX(syncPt), 108, toX(syncPt), 80, pal.red, [3, 2], 1.7);
 
       for (let i = 0; i < 14; i++) {
         const pt = Math.round(i * (maxTicks / 13.9));
         const active = pt <= curTick;
-        ctx.fillStyle = active ? "#7A4B7B" : "#D6D1C6";
+        ctx.fillStyle = active ? pal.indigo : pal.grid;
         ctx.beginPath();
         ctx.arc(toX(pt), 184, 5.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2;
+      ctx.strokeStyle = pal.teal; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(toX(curTick), 28); ctx.lineTo(toX(curTick), 224); ctx.stroke();
-      ctx.fillStyle = "#1F5A92"; ctx.font = "11.5px monospace";
+      ctx.fillStyle = pal.teal; ctx.font = "11.5px monospace";
       const clkTxt = `p_t=${curTick} (${(curTick * tickMs / 1000).toFixed(2)}s)`;
       ctx.fillText(clkTxt, Math.min(x1 - 125, Math.max(x0, toX(curTick) + 5)), 240);
 
       const px0 = x1 + 22, py0 = 56, cs = 42, cgap = 4;
       const boxW = 4 * cs + 3 * cgap + 20;
-      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 1.4;
+      ctx.fillStyle = pal.plotBg; ctx.strokeStyle = pal.teal; ctx.lineWidth = 1.4;
       ctx.fillRect(px0 - 10, 28, boxW, 224); ctx.strokeRect(px0 - 10, 28, boxW, 224);
-      ctx.fillStyle = "#1F5A92"; ctx.font = "11.5px sans-serif";
+      ctx.fillStyle = pal.teal; ctx.font = "11.5px sans-serif";
       const vidPtNow = vidTicks[latestVid];
       ctx.fillText(zh ? `帧 F${latestVid} 空间切片 (p_t=${vidPtNow})` : `Frame F${latestVid} Slice (p_t=${vidPtNow})`, px0, 47);
 
-      drawDashedArrow(ctx, toX(syncPt) + 10, 124, px0 - 11, 124, "#1F5A92", [4, 3], 1.4);
+      drawDashedArrow(ctx, toX(syncPt) + 10, 124, px0 - 11, 124, pal.teal, [4, 3], 1.4);
 
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 4; c++) {
           const cx = px0 + c * (cs + cgap);
           const cy = py0 + r * (cs + cgap);
-          ctx.fillStyle = "#EBF2F8"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 0.8;
+          ctx.fillStyle = pal.bg; ctx.strokeStyle = pal.teal; ctx.lineWidth = 0.8;
           ctx.fillRect(cx, cy, cs, cs);
           ctx.strokeRect(cx, cy, cs, cs);
-          ctx.fillStyle = "#1C1E21"; ctx.font = "9px monospace";
+          ctx.fillStyle = pal.ink; ctx.font = "9px monospace";
           drawCenteredText(ctx, `${vidPtNow},${r},${c}`, cx, cs, cy + 24);
         }
       }
-      ctx.fillStyle = "#5A554D"; ctx.font = "10.5px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "10.5px monospace";
       ctx.fillText(is80 ? `interleaved [24, 20, 20]` : `mrope_section = [16, 24, 24]`, px0, 244);
 
-      ctx.fillStyle = "#EEF4F2"; ctx.strokeStyle = "#237263"; ctx.lineWidth = 1;
+      ctx.fillStyle = pal.pillBg; ctx.strokeStyle = pal.green; ctx.lineWidth = 1;
       ctx.fillRect(12, H - 38, W - 24, 28); ctx.strokeRect(12, H - 38, W - 24, 28);
-      ctx.fillStyle = "#184F45"; ctx.font = "10.5px sans-serif";
+      ctx.fillStyle = pal.ink; ctx.font = "10.5px sans-serif";
       ctx.fillText(
         is80
           ? (zh
@@ -631,7 +952,6 @@ const Lab2 = (function () {
     const modeEff = state.ce ? "flatten" : state.mode;
     const leftPad = 114, topPad = 44, rowStep = 50;
 
-    // Row labels
     for (let q = 0; q < Q; q++) {
       ctx.fillStyle = qCols[q]; ctx.font = "12px sans-serif";
       const lbl = q === 0 ? (zh ? "CB 1 (语义)" : "CB 1 (Sem)") : (zh ? `CB ${q + 1} (声学)` : `CB ${q + 1} (Ac)`);
@@ -639,14 +959,13 @@ const Lab2 = (function () {
     }
 
     if (modeEff === "flatten") {
-      // Show 32 raster steps across 8 frames x 4 codebooks (compact width, centered labels)
       const cw = 22.5, ch = 36;
       const cellCenter = (t, q) => {
         const s = t * Q + q;
         return [leftPad + s * (cw + 1) + (cw - 1) / 2, topPad + q * rowStep + ch / 2];
       };
       for (let t = 0; t < T; t++) {
-        ctx.fillStyle = "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillStyle = pal.muted; ctx.font = "11px monospace";
         ctx.fillText(`t=${t}`, leftPad + t * 4 * (cw + 1) + 32, 28);
         for (let q = 0; q < Q; q++) {
           const s = t * Q + q;
@@ -654,36 +973,34 @@ const Lab2 = (function () {
           const y = topPad + q * rowStep;
           const done = s < step;
           const cur = s === step;
-          ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#EAE6DD");
-          ctx.globalAlpha = done || cur ? 0.92 : 0.72;
+          ctx.fillStyle = cur ? pal.red : (done ? qCols[q] : pal.plotBg);
+          ctx.globalAlpha = done || cur ? 0.92 : 0.85;
           ctx.fillRect(x, y, cw - 1, ch);
           ctx.globalAlpha = 1.0;
-          ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.7;
+          ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.7;
           ctx.strokeRect(x, y, cw - 1, ch);
-          ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#7A746A"; ctx.font = "8.5px monospace";
+          ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "8.5px monospace";
           drawCenteredText(ctx, `${s}`, x, cw - 1, y + 21);
         }
       }
-      // Draw dashed causal dependency arrow into current flattened step
       const curT = Math.floor(step / Q), curQ = step % Q;
       if (step > 0) {
         const prevS = step - 1;
         const prevT = Math.floor(prevS / Q), prevQ = prevS % Q;
         const [px, py] = cellCenter(prevT, prevQ);
         const [cx, cy] = cellCenter(curT, curQ);
-        drawDashedArrow(ctx, px + 6, py + (curQ > prevQ ? 14 : -14), cx - 6, cy + (curQ > prevQ ? -14 : 14), "#111111", [3, 2], 1.7);
+        drawDashedArrow(ctx, px + 6, py + (curQ > prevQ ? 14 : -14), cx - 6, cy + (curQ > prevQ ? -14 : 14), pal.ink, [3, 2], 1.7);
       }
-      // Also draw intra-frame causal diagonal arrows on previous completed frame
       if (curT > 0 || curQ >= 2) {
         const refT = curQ >= 2 ? curT : curT - 1;
         for (let q = 0; q < (refT === curT ? curQ : Q - 1); q++) {
           const [x1, y1] = cellCenter(refT, q);
           const [x2, y2] = cellCenter(refT, q + 1);
-          drawDashedArrow(ctx, x1 + 6, y1 + 14, x2 - 6, y2 - 14, "#B84A2E", [3, 2], 1.3);
+          drawDashedArrow(ctx, x1 + 6, y1 + 14, x2 - 6, y2 - 14, pal.red, [3, 2], 1.3);
         }
       }
 
-      ctx.fillStyle = "#B84A2E"; ctx.font = "12px sans-serif";
+      ctx.fillStyle = pal.red; ctx.font = "12px sans-serif";
       ctx.fillText(
         state.ce
           ? (zh ? "反例警告：75 Hz × 8 码本展平每分钟 36,000 步，10 分钟飙至 360,000 步（虚线箭头逐格串行，序列膨胀 8×）！"
@@ -699,35 +1016,33 @@ const Lab2 = (function () {
       const cw = 76, ch = 36, gap = 16;
       for (let t = 0; t < T; t++) {
         const x = leftPad + t * (cw + gap);
-        ctx.fillStyle = t === step ? "#B84A2E" : "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillStyle = t === step ? pal.red : pal.muted; ctx.font = "11px monospace";
         drawCenteredText(ctx, `s=${t}`, x, cw, 28);
         const done = t < step;
         const cur = t === step;
         for (let q = 0; q < Q; q++) {
           const y = topPad + q * rowStep;
-          ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#EAE6DD");
+          ctx.fillStyle = cur ? pal.red : (done ? qCols[q] : pal.plotBg);
           ctx.fillRect(x, y, cw, ch);
-          ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.8;
+          ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.8;
           ctx.strokeRect(x, y, cw, ch);
-          ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#7A746A"; ctx.font = "10.5px monospace";
+          ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "10.5px monospace";
           drawCenteredText(ctx, `c(${t},${q + 1})`, x, cw, y + 22);
         }
         if (cur) {
-          // Horizontal dashed arrows from prior time step (s-1 -> s) ARE visible
           if (t > 0) {
             const prevX = leftPad + (t - 1) * (cw + gap) + cw;
             for (let q = 0; q < Q; q++) {
               const my = topPad + q * rowStep + ch / 2;
-              drawDashedArrow(ctx, prevX + 1, my, x - 1, my, "#1F5A92", [3, 2], 1.4);
+              drawDashedArrow(ctx, prevX + 1, my, x - 1, my, pal.teal, [3, 2], 1.4);
             }
           }
-          // Broken intra-frame vertical links (crossed out red dashed lines!)
           for (let q = 0; q < Q - 1; q++) {
             const mx = x + cw / 2;
             const yTop = topPad + q * rowStep + ch;
             const yBot = topPad + (q + 1) * rowStep;
             const yMid = (yTop + yBot) / 2;
-            ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
+            ctx.strokeStyle = pal.red; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
             ctx.beginPath(); ctx.moveTo(mx, yTop + 1); ctx.lineTo(mx, yBot - 1); ctx.stroke();
             ctx.setLineDash([]);
             ctx.beginPath();
@@ -735,13 +1050,13 @@ const Lab2 = (function () {
             ctx.moveTo(mx + 5, yMid - 4); ctx.lineTo(mx - 5, yMid + 4);
             ctx.stroke();
           }
-          ctx.fillStyle = "#FDF5F3"; ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.3;
+          ctx.fillStyle = pal.pillBg; ctx.strokeStyle = pal.red; ctx.lineWidth = 1.3;
           ctx.fillRect(x - 6, topPad + 198, cw + 12, 22); ctx.strokeRect(x - 6, topPad + 198, cw + 12, 22);
-          ctx.fillStyle = "#B84A2E"; ctx.font = "10.5px sans-serif";
+          ctx.fillStyle = pal.red; ctx.font = "10.5px sans-serif";
           drawCenteredText(ctx, zh ? "✕ 帧内盲猜" : "X Blind guess", x - 6, cw + 12, topPad + 213);
         }
       }
-      ctx.fillStyle = "#B84A2E"; ctx.font = "12px sans-serif";
+      ctx.fillStyle = pal.red; ctx.font = "12px sans-serif";
       ctx.fillText(
         zh ? "并行模式只有跨帧蓝虚线、缺少帧内因果箭头（红叉）：CB 2..4 无法看见同帧 CB 1，导致声学失真。"
            : "Parallel has cross-frame arrows but NO intra-frame links (red X): CB 2..4 cannot see same-frame CB 1.",
@@ -757,7 +1072,7 @@ const Lab2 = (function () {
       const cellRect = (s, q) => ({ x: leftPad + s * (cw + gap), y: topPad + q * rowStep });
       for (let s = 0; s < totalS; s++) {
         const x = leftPad + s * (cw + gap);
-        ctx.fillStyle = s === step ? "#B84A2E" : "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillStyle = s === step ? pal.red : pal.muted; ctx.font = "11px monospace";
         drawCenteredText(ctx, `s=${s}`, x, cw, 28);
         for (let q = 0; q < Q; q++) {
           const t = grid[s][q];
@@ -766,34 +1081,30 @@ const Lab2 = (function () {
           const done = valid && s < step;
           const cur = valid && s === step;
           if (!valid) {
-            ctx.fillStyle = "#F0EDE6";
+            ctx.fillStyle = pal.bg;
             ctx.fillRect(x, y, cw, ch);
-            ctx.strokeStyle = "#D4CEC2"; ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = pal.grid; ctx.setLineDash([3, 3]);
             ctx.strokeRect(x, y, cw, ch); ctx.setLineDash([]);
-            ctx.fillStyle = "#9C9488"; ctx.font = "10px monospace";
+            ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
             drawCenteredText(ctx, "PAD", x, cw, y + 22);
           } else {
-            ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#E8E3D8");
+            ctx.fillStyle = cur ? pal.red : (done ? qCols[q] : pal.plotBg);
             ctx.fillRect(x, y, cw, ch);
-            ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.8;
+            ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.8;
             ctx.strokeRect(x, y, cw, ch);
-            ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#6B655C"; ctx.font = "10px monospace";
+            ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "10px monospace";
             drawCenteredText(ctx, `(${t},${q + 1})`, x, cw, y + 22);
           }
         }
       }
-
-      // Draw actual dashed causal dependency arrows for Delay pattern!
-      // 1) Diagonal intra-frame arrows: (t, q) at step s depends on same-frame (t, q-1) at step s-1!
       for (let q = 1; q < Q; q++) {
         const t = grid[step][q];
         if (t >= 0 && t < T && step - 1 >= 0) {
           const from = cellRect(step - 1, q - 1);
           const to = cellRect(step, q);
-          drawDashedArrow(ctx, from.x + cw - 4, from.y + ch - 2, to.x + 4, to.y + 3, "#111111", [4, 2.5], 1.85);
+          drawDashedArrow(ctx, from.x + cw - 4, from.y + ch - 2, to.x + 4, to.y + 3, pal.ink, [4, 2.5], 1.85);
         }
       }
-      // 2) Highlight full same-frame diagonal chain for the frame currently completing/advancing
       const chainFrame = Math.max(0, Math.min(T - 1, step - 1));
       for (let q = 0; q < Q - 1; q++) {
         const sFrom = chainFrame + q;
@@ -801,17 +1112,16 @@ const Lab2 = (function () {
         if (sTo <= step && sTo < totalS) {
           const from = cellRect(sFrom, q);
           const to = cellRect(sTo, q + 1);
-          drawDashedArrow(ctx, from.x + cw - 4, from.y + ch - 2, to.x + 4, to.y + 3, "#237263", [4, 3], 1.6);
+          drawDashedArrow(ctx, from.x + cw - 4, from.y + ch - 2, to.x + 4, to.y + 3, pal.green, [4, 3], 1.6);
         }
       }
-      // 3) Temporal causal arrow on CB 1 from prior time step (s-1 -> s)
       if (step > 0 && step < T) {
         const from = cellRect(step - 1, 0);
         const to = cellRect(step, 0);
-        drawDashedArrow(ctx, from.x + cw + 1, from.y + ch / 2, to.x - 1, to.y + ch / 2, "#1F5A92", [3, 2], 1.6);
+        drawDashedArrow(ctx, from.x + cw + 1, from.y + ch / 2, to.x - 1, to.y + ch / 2, pal.teal, [3, 2], 1.6);
       }
 
-      ctx.fillStyle = "#237263"; ctx.font = "12px sans-serif";
+      ctx.fillStyle = pal.green; ctx.font = "12px sans-serif";
       ctx.fillText(
         zh ? "MusicGen Delay 斜向虚线箭头：同帧 c(t,q) 严格可见上一步已生成的 c(t,q-1)，总步数仅多 Q-1 步！"
            : "MusicGen Delay diagonal dashed arrows: c(t,q) attends to same-frame c(t,q-1) emitted 1 step earlier (+Q-1 steps only).",
@@ -821,43 +1131,40 @@ const Lab2 = (function () {
     }
 
     if (modeEff === "rq") {
-      // Moshi RQ-Transformer: Temporal step = floor(step / 4), Depth micro-step = step % 4
       const curT = Math.min(T - 1, Math.floor(step / Q));
       const curQ = step % Q;
       const cw = 76, ch = 36, gap = 16;
       for (let t = 0; t < T; t++) {
         const x = leftPad + t * (cw + gap);
-        ctx.fillStyle = t === curT ? "#1F5A92" : "#5A554D"; ctx.font = "10.5px monospace";
+        ctx.fillStyle = t === curT ? pal.teal : pal.muted; ctx.font = "10.5px monospace";
         drawCenteredText(ctx, `T=${t} (${t * 80}ms)`, x, cw, 28);
         for (let q = 0; q < Q; q++) {
           const y = topPad + q * rowStep;
           const done = t < curT || (t === curT && q < curQ);
           const cur = t === curT && q === curQ;
-          ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#EAE6DD");
+          ctx.fillStyle = cur ? pal.red : (done ? qCols[q] : pal.plotBg);
           ctx.fillRect(x, y, cw, ch);
-          ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.8;
+          ctx.strokeStyle = cur ? pal.ink : pal.grid; ctx.lineWidth = cur ? 2 : 0.8;
           ctx.strokeRect(x, y, cw, ch);
-          ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#7A746A"; ctx.font = "10px monospace";
+          ctx.fillStyle = (done || cur) ? "#FFFFFF" : pal.muted; ctx.font = "10px monospace";
           drawCenteredText(ctx, `d${q + 1}:(${t},${q + 1})`, x, cw, y + 22);
         }
       }
-      // Horizontal Temporal dashed arrow from T-1 -> T
       const xCur = leftPad + curT * (cw + gap);
       if (curT > 0) {
         const xPrev = leftPad + (curT - 1) * (cw + gap);
-        drawDashedArrow(ctx, xPrev + cw + 1, topPad + ch / 2, xCur - 1, topPad + ch / 2, "#1F5A92", [4, 2.5], 1.9);
+        drawDashedArrow(ctx, xPrev + cw + 1, topPad + ch / 2, xCur - 1, topPad + ch / 2, pal.teal, [4, 2.5], 1.9);
       }
-      // Vertical Depth Transformer dashed causal arrows inside active frame curT (CB1 -> CB2 -> ... -> curQ)
       for (let q = 0; q < curQ; q++) {
         const mx = xCur + cw / 2;
         const y1 = topPad + q * rowStep + ch + 1;
         const y2 = topPad + (q + 1) * rowStep - 1;
-        drawDashedArrow(ctx, mx, y1, mx, y2, "#111111", [3, 2], 1.8);
+        drawDashedArrow(ctx, mx, y1, mx, y2, pal.ink, [3, 2], 1.8);
       }
 
-      ctx.fillStyle = "#1F5A92"; ctx.font = "12px sans-serif";
+      ctx.fillStyle = pal.teal; ctx.font = "12px sans-serif";
       ctx.fillText(
-        zh ? `Moshi RQ-Depth：蓝色横虚线为主干 80 ms 步进（T=${curT}），黑色竖虚线为 6 层小 Depth 子网帧内串行预测 q=${curQ + 1}。`
+        zh ? `Moshi RQ-Depth：蓝色横虚线为主干 80 ms 步进（T=${curT}），竖虚线为 6 层小 Depth 子网帧内串行预测 q=${curQ + 1}。`
            : `Moshi RQ-Depth: blue horizontal arrow = 80 ms Temporal step (T=${curT}); vertical arrows = 6L Depth micro-step q=${curQ + 1}.`,
         leftPad, H - 16
       );
@@ -867,10 +1174,22 @@ const Lab2 = (function () {
   function update() {
     const zh = state.lang === "zh";
     const durEff = state.ce ? 600 : state.dur;
-    const m = Lab2.computeMetrics(state.mode, durEff, state.ce);
-    const m30 = Lab2.computeMetrics(state.mode, 30, false);
-    const m600 = Lab2.computeMetrics(state.mode, 600, false);
+    const opts = { precision: state.precision, offloadEngram: state.offloadEngram };
+    const m = Lab2.computeMetrics(state.mode, durEff, state.ce, opts);
+    const m30 = Lab2.computeMetrics(state.mode, 30, false, opts);
+    const m600 = Lab2.computeMetrics(state.mode, 600, false, opts);
     const mCe600 = Lab2.computeMetrics("flatten", 600, true);
+
+    const isTmrope = !state.ce && (state.mode === "tmrope" || state.mode === "tmrope80");
+    const isEngram = !state.ce && state.mode === "engram";
+
+    const engramBar = document.getElementById("engramSubbar");
+    if (engramBar) engramBar.hidden = !isEngram;
+    document.querySelectorAll("button[data-prec]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.prec === state.precision));
+    });
+    const offloadEl = document.getElementById("engramOffloadToggle");
+    if (offloadEl) offloadEl.checked = state.offloadEngram;
 
     const T = Math.round(durEff * m.fr), Q = m.Q;
     const schedule = steps => steps + (zh ? " 步" : " steps") + " (" + Lab2.kvMiB(steps, false).toFixed(3) + " MiB)";
@@ -881,32 +1200,59 @@ const Lab2 = (function () {
       ". GQA L=32, B=1, Hkv=8, d=128, BF16 (0.125 MiB/" + (zh ? "步)。" : "step).");
     if (state.step >= m.previewMaxStep) state.step = 0;
 
-    const isTmrope = !state.ce && (state.mode === "tmrope" || state.mode === "tmrope80");
     document.getElementById("outSteps").textContent = `${m.steps.toLocaleString()} ${zh ? "步" : "steps"}`;
     document.getElementById("barSteps").style.width = `${Math.min(100, (Math.log10(Math.max(10, m.steps)) / 5.6) * 100)}%`;
 
-    document.getElementById("glossSteps").textContent = isTmrope
-      ? (zh
+    if (isEngram && m.engram) {
+      document.getElementById("glossSteps").textContent = zh
+        ? `12.5 Hz AuT 音频 ${m.audTok.toLocaleString()} + 文本 ${m.txtTok.toLocaleString()} 步；Gated DeltaNet + QSA 支持 1M 长窗。`
+        : `12.5 Hz AuT audio ${m.audTok.toLocaleString()} + text ${m.txtTok.toLocaleString()} steps; Gated DeltaNet + QSA supports 1M context.`;
+    } else if (isTmrope) {
+      document.getElementById("glossSteps").textContent = zh
         ? `分模态明细：${m.audTok.toLocaleString()} 音频 + ${m.vidTok.toLocaleString()} 视频(64p/帧) + ${m.txtTok.toLocaleString()} 文本（比未合并 256p 视听流省 ${(m.unmergedAvSteps / m.steps).toFixed(1)}×）。`
-        : `Modal breakdown: ${m.audTok.toLocaleString()} audio + ${m.vidTok.toLocaleString()} video (64p/f) + ${m.txtTok.toLocaleString()} text (${(m.unmergedAvSteps / m.steps).toFixed(1)}x shorter than unmerged 256p AV).`)
-      : I18N[state.lang].gSteps;
+        : `Modal breakdown: ${m.audTok.toLocaleString()} audio + ${m.vidTok.toLocaleString()} video (64p/f) + ${m.txtTok.toLocaleString()} text (${(m.unmergedAvSteps / m.steps).toFixed(1)}x shorter than unmerged 256p AV).`;
+    } else {
+      document.getElementById("glossSteps").textContent = I18N[state.lang].gSteps;
+    }
 
     const missing = m.firstPktMs === null;
-    document.querySelector('[data-i18n="mLatency"]').textContent = isTmrope
-      ? (zh ? "音频首包参考" : "Audio reference") : I18N[state.lang].mLatency;
-    document.querySelector('[data-i18n="gLatency"]').textContent = !isTmrope ? I18N[state.lang].gLatency
-      : missing ? (zh ? "40 ms 是位置编码的时间单位，无法据此推算首包延迟。" : "The 40 ms position tick alone gives no first-packet latency.")
-      : (zh ? "Qwen3-Omni 报告表 2 的单路冷启动理论值。音频输入为 234 ms，视频输入为 547 ms。此处未测量模拟序列的耗时。"
-            : "Qwen3-Omni Table 2 estimates cold starts at concurrency one. Audio input takes 234 ms and video input 547 ms. This lab does not time the animated sequence.");
+    document.querySelector('[data-i18n="mLatency"]').textContent = isEngram
+      ? (zh ? "6s 音频 TTFT 参考" : "6s Audio TTFT Ref")
+      : (isTmrope ? (zh ? "音频首包参考" : "Audio reference") : I18N[state.lang].mLatency);
+    document.querySelector('[data-i18n="gLatency"]').textContent = isEngram
+      ? (zh ? "arXiv:2609.25611 表 10：Qwen3.8-Omni-Flash 在 6 s 音频下实测 TTFT 591 ms / TTFC 978 ms / RTF 0.154（未测量浏览器耗时）。"
+            : "arXiv:2609.25611 Table 10: Qwen3.8-Omni-Flash 6 s audio TTFT 591 ms / TTFC 978 ms / RTF 0.154 (browser run is not timed).")
+      : (!isTmrope ? I18N[state.lang].gLatency
+        : (missing ? (zh ? "40 ms 是位置编码的时间单位，无法据此推算首包延迟。" : "The 40 ms position tick alone gives no first-packet latency.")
+          : (zh ? "Qwen3-Omni 报告表 2 的单路冷启动理论值。音频输入为 234 ms，视频输入为 547 ms。此处未测量模拟序列的耗时。"
+                : "Qwen3-Omni Table 2 estimates cold starts at concurrency one. Audio input takes 234 ms and video input 547 ms. This lab does not time the animated sequence.")));
     document.getElementById("outLatency").textContent = missing ? (zh ? "未给定" : "N/A") : `${Math.round(m.firstPktMs)} ms`;
     document.getElementById("barLatency").style.width = missing ? "0%" : `${Math.min(100, (m.firstPktMs / 700) * 100)}%`;
 
-    document.getElementById("outKv").textContent = fmtMem(m.kvMiB);
-    document.getElementById("barKv").style.width = `${Math.min(100, (m.kvMiB / 8192) * 100)}%`;
+    if (isEngram && m.engram) {
+      document.getElementById("lblKv").textContent = zh ? `模型权重 HBM (${state.precision.toUpperCase()})` : `Model HBM (${state.precision.toUpperCase()})`;
+      document.getElementById("outKv").textContent = `${m.engram.hbmTotalGib.toFixed(1)} GiB`;
+      document.getElementById("barKv").style.width = `${Math.min(100, (m.engram.hbmTotalGib / 340) * 100)}%`;
+      document.getElementById("glossKv").textContent = zh
+        ? `125B 主干 ${m.engram.backboneGib.toFixed(1)} GiB + 51.2B Engram ${m.engram.engramGib.toFixed(1)} GiB（${state.offloadEngram ? "已卸载至主机 RAM" : "驻留 HBM"}）；单步仅搬运 6B 活跃权重 ${m.engram.activeReadGib.toFixed(2)} GiB！`
+        : `125B MoE ${m.engram.backboneGib.toFixed(1)} GiB + 51.2B Engram ${m.engram.engramGib.toFixed(1)} GiB (${state.offloadEngram ? "offloaded to host RAM" : "resident in HBM"}); active decode read is only ${m.engram.activeReadGib.toFixed(2)} GiB/step!`;
+    } else {
+      document.getElementById("lblKv").textContent = I18N[state.lang].mKv;
+      document.getElementById("outKv").textContent = fmtMem(m.kvMiB);
+      document.getElementById("barKv").style.width = `${Math.min(100, (m.kvMiB / 8192) * 100)}%`;
+      document.getElementById("glossKv").textContent = I18N[state.lang].gKv;
+    }
 
     const lblFlops = document.getElementById("lblFlops");
     const glossFlops = document.getElementById("glossFlops");
-    if (isTmrope) {
+    if (isEngram && m.engram) {
+      lblFlops.textContent = zh ? "单步活跃算力比" : "Active Compute %";
+      document.getElementById("outFlops").textContent = `${m.engram.totalActivePct.toFixed(2)}%`;
+      document.getElementById("barFlops").style.width = `${Math.max(4, m.engram.totalActivePct)}%`;
+      glossFlops.textContent = zh
+        ? `仅 6.0B 活跃参做稠密矩阵乘（主干活跃 4.80%，占 176.2B 总存参 3.41%）；51.2B Engram 走 O(1) 查表，较等规模稠密省 ${m.engram.computeSavingVsDense.toFixed(1)}× 算力！`
+        : `Only 6.0B active params run GEMM (4.80% of 125B backbone, 3.41% of 176.2B total); 51.2B Engram is O(1) lookup (${m.engram.computeSavingVsDense.toFixed(1)}x fewer FLOPs than dense 176.2B).`;
+    } else if (isTmrope) {
       lblFlops.textContent = zh ? "多模态算力比" : "Multimodal FLOPs";
       document.getElementById("outFlops").textContent = `${m.flopsMult.toFixed(2)}× AV`;
       document.getElementById("barFlops").style.width = `${Math.max(6, Math.min(100, m.flopsMult * 100))}%`;
@@ -924,35 +1270,41 @@ const Lab2 = (function () {
     const maxClockTicks = state.mode === "tmrope80" ? 50 : 100;
     const curClockTick = Math.min(maxClockTicks, Math.round(state.step * (state.mode === "tmrope80" ? 2.5 : 5)));
     document.getElementById("stepBadge").textContent =
-      isTmrope
-        ? `Clock p_t = ${curClockTick} / ${maxClockTicks}`
-        : `Step ${state.step + 1} / ${m.previewMaxStep}`;
+      isEngram
+        ? `Engram Lookup Step ${(state.step % 8) + 1} / 8`
+        : (isTmrope
+          ? `Clock p_t = ${curClockTick} / ${maxClockTicks}`
+          : `Step ${state.step + 1} / ${m.previewMaxStep}`);
 
-    // Comparison cards
-    const fmtCard = (steps, mib) =>
-      `<span class="nowrap">${steps.toLocaleString()} ${zh ? "步" : "st"}</span> · <span class="nowrap">${fmtMem(mib)}</span>`;
-    document.getElementById("c30Val").innerHTML = fmtCard(m30.steps, m30.kvMiB);
-    document.getElementById("c30Desc").textContent = isTmrope
-      ? (zh ? `音频 ${m30.audTok} + 视频 ${m30.vidTok} + 文本 ${m30.txtTok} · ${m30.tickMs} ms 时钟` : `${m30.audTok} aud + ${m30.vidTok} vid + ${m30.txtTok} txt · ${m30.tickMs} ms clock`)
-      : (zh ? `32L GQA-8 BF16（0.125 MiB/步）` : `32L GQA-8 BF16 (0.125 MiB/step)`);
+    // Safe DOM construction for comparison cards (zero unescaped innerHTML)
+    setCardStepsAndMem(document.getElementById("c30Val"), m30.steps, m30.kvMiB, zh);
+    document.getElementById("c30Desc").textContent = isEngram
+      ? (zh ? `混合 Gated DeltaNet + QSA（1/4 层 KV + 定长状态）` : `Hybrid Gated DeltaNet + QSA (1/4 KV + constant state)`)
+      : (isTmrope
+        ? (zh ? `音频 ${m30.audTok} + 视频 ${m30.vidTok} + 文本 ${m30.txtTok} · ${m30.tickMs} ms 时钟` : `${m30.audTok} aud + ${m30.vidTok} vid + ${m30.txtTok} txt · ${m30.tickMs} ms clock`)
+        : (zh ? `32L GQA-8 BF16（0.125 MiB/步）` : `32L GQA-8 BF16 (0.125 MiB/step)`));
 
-    document.getElementById("c600Val").innerHTML = fmtCard(m600.steps, m600.kvMiB);
+    setCardStepsAndMem(document.getElementById("c600Val"), m600.steps, m600.kvMiB, zh);
     document.getElementById("c600Desc").textContent = zh
       ? (m600.steps <= 32768 ? "仍在 32k 上下文内，单卡轻松容纳" : "超过 32k 上下文，需长窗口或混合线性注意力")
       : (m600.steps <= 32768 ? "Fits cleanly inside 32k context on 1 GPU" : "Exceeds 32k context — requires long-ctx or hybrid attn");
 
-    document.getElementById("cCeVal").innerHTML = fmtCard(mCe600.steps, mCe600.kvMiB);
+    setCardStepsAndMem(document.getElementById("cCeVal"), mCe600.steps, mCe600.kvMiB, zh);
     document.getElementById("cCeDesc").textContent = zh
       ? `若为 32 头 MHA 则 KV 达 ${mCe600.kvMhaGiB.toFixed(1)} GiB（击穿 80 GB 显存），注意力放大 2,304×！`
       : `Under 32-head MHA KV hits ${mCe600.kvMhaGiB.toFixed(1)} GiB (OOMs 80 GB GPU); 2,304× attention FLOPs!`;
 
-    // Explain box
     const box = document.getElementById("explainBox");
     if (state.ce) {
       box.className = "note-box alert";
       box.textContent = zh
         ? `关键反例触发：将 EnCodec 经典 75 Hz × 8 码本直接展平并拉长至 10 分钟，序列骤增至 360,000 步（相对 30 s 膨胀 20×，自注意力 FLOPs 暴涨 400×）！仅 1 路并发 BF16 KV Cache 在 GQA-8 下即占 ${fmtMem(m.kvMiB)}，在 32 头 MHA 下高达 ${m.kvMhaGiB.toFixed(1)} GiB，彻底击穿单卡推理显存——这正是工业界转向 12.5 Hz + Delay/RQ/MTP 的根本原因。`
         : `Counterexample triggered: Flattening 75 Hz x 8-codebook tokens across 10 minutes explodes sequence length to 360,000 steps (20x vs 30 s -> 400x quadratic attention FLOPs!). Even at batch size 1, BF16 KV cache reaches ${fmtMem(m.kvMiB)} under GQA-8 and ${m.kvMhaGiB.toFixed(1)} GiB under 32-head MHA, OOMing an 80 GB H100—explaining why modern omni models converged on 12.5 Hz + Delay/RQ/MTP.`;
+    } else if (isEngram && m.engram) {
+      box.className = "note-box info";
+      box.textContent = zh
+        ? `Qwen3.8-Omni-Flash（arXiv:2609.25611，Ch06 §6.4.1）：125B MoE 主干仅激活 ~6.0B（4.80%）做稠密推理，另配 51.2B 外挂 Engram 静态查表记忆（占总存储 176.2B 的 29.1%，却不增加矩阵乘算力，单步计算仅占总存参 3.41%）。在 ${state.precision.toUpperCase()} 下，51.2B Engram 占 ${m.engram.engramGib.toFixed(1)} GiB，可卸载至主机 RAM 释放 HBM！`
+        : `Qwen3.8-Omni-Flash (arXiv:2609.25611, Ch06 §6.4.1): 125B MoE backbone activates only ~6.0B (4.80%) for dense matmuls while 51.2B Engram handles O(1) static N-gram lookup (29.1% of 176.2B stored params at zero dense GEMM cost; active compute = 3.41% of total). In ${state.precision.toUpperCase()}, offloading the ${m.engram.engramGib.toFixed(1)} GiB Engram table to host RAM frees HBM directly.`;
     } else if (state.mode === "parallel") {
       box.className = "note-box alert";
       box.textContent = zh
@@ -985,16 +1337,20 @@ const Lab2 = (function () {
         : `Qwen3-Omni 80 ms Interleaved Preset (arXiv:2509.17765): Frequency-interleaved [24, 20, 20] at 80 ms/tick (1:1 with 12.5 Hz AuT Delta p_t=1, no fixed 2 s chunks) + SigLIP2-So400m (~543M) vision; MoE Talker consumes discrete text tokens + direct bottom multimodal features and the Code2Wav stage accounts for 3 ms of the estimated 234 ms audio cold start (${m.steps.toLocaleString()} tokens: ${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt)!`;
     }
 
-    // Exact math details drawer
-    document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>步数公式</b>：Flatten <code>S = Q·T</code>；Parallel / Moshi 主干 <code>S = T</code>；Delay <code>S = T + Q - 1</code>；TMRoPE <code>S = T_aud + N_vid·P + L_txt</code>（其中 <code>P=64</code> 合并视觉块，对比未合并 <code>P=256</code> 块大幅压缩）。</p>
-         <p>• <b>KV 显存公式</b>：<code>KV_bytes = 2 · L · B · H_kv · S · d_h · b</code>。本页默认 <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code>，单步精确占 <code>131,072 B = 0.125 MiB</code>（若为 <code>H_kv=32</code> 标准 MHA 则为 <code>0.50 MiB/步</code>）。</p>
-         <p>• <b>两代 3D TMRoPE 时钟演进（第 6 章 §6.3.2）</b>：Qwen2.5-Omni 基准采用 <code>40 ms</code> 挂钟（<code>[16, 24, 24]</code> 连续分块 + <code>2 s</code> 块交错）；Qwen3-Omni 升级为 <code>80 ms</code> 挂钟（<code>[24, 20, 20]</code> 频段交错 + 废除固定 <code>2 s</code> 分块，<code>12.5 Hz</code> AuT <code>Δp_t = 1</code>，视觉采用 <code>SigLIP2-So400m</code>）。</p>`
-      : `<p>• <b>Step Counts</b>: Flatten <code>S = Q*T</code>; Parallel / Moshi Temporal <code>S = T</code>; Delay <code>S = T + Q - 1</code>; TMRoPE <code>S = T_aud + N_vid*P + L_txt</code> (<code>P=64</code> merged patches vs. <code>P=256</code> unmerged AV baseline).</p>
-         <p>• <b>KV Memory</b>: <code>KV_bytes = 2 * L * B * H_kv * S * d_h * b</code>. Default uses <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code> = exact <code>131,072 B = 0.125 MiB/step</code> (4x higher = <code>0.50 MiB/step</code> for 32-head MHA).</p>
-         <p>• <b>Two-Gen 3D TMRoPE Clocks (Ch 6 §6.3.2)</b>: Qwen2.5-Omni baseline uses a <code>40 ms</code> tick (contiguous <code>[16, 24, 24]</code> + <code>2 s</code> chunks); Qwen3-Omni upgrades to an <code>80 ms</code> tick (interleaved <code>[24, 20, 20]</code>, chunk-free, <code>12.5 Hz</code> AuT <code>Delta p_t = 1</code>, <code>SigLIP2-So400m</code> vision).</p>`;
+    // Safe DOM construction for exact math drawer (with escHtml fallback for mock DOM)
+    const mathBody = document.getElementById("mathBody");
+    setRichParagraphs(mathBody, zh ? [
+      [{ b: "• 步数公式：" }, "Flatten ", { code: "S = Q·T" }, "；Parallel / Moshi 主干 ", { code: "S = T" }, "；Delay ", { code: "S = T + Q - 1" }, "；TMRoPE ", { code: "S = T_aud + N_vid·P + L_txt" }, "（", { code: "P=64" }, " 合并视觉块对比 ", { code: "P=256" }, "）。"],
+      [{ b: "• KV 显存公式：" }, { code: "KV_bytes = 2 · L · B · H_kv · S · d_h · b" }, "。本页默认 ", { code: "L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)" }, "，单步精确占 ", { code: "131,072 B = 0.125 MiB" }, "（32 头 MHA 为 ", { code: "0.50 MiB/步" }, "）。"],
+      [{ b: "• Qwen3.8-Omni-Flash Engram 分离（Ch06 §6.4.1）：" }, "主干 ", { code: "125.0B" }, " MoE 每步仅激活 ", { code: "~6.0B (4.80%)" }, " 参与稠密矩阵乘；外挂 ", { code: "51.2B" }, " Engram 按局部 N-gram 哈希 O(1) 查表，不增稠密 FLOPs，单步活跃参仅占 ", { code: "176.2B" }, " 总存参的 ", { code: "3.41%" }, "。"]
+    ] : [
+      [{ b: "• Step Counts: " }, "Flatten ", { code: "S = Q*T" }, "; Parallel / Moshi Temporal ", { code: "S = T" }, "; Delay ", { code: "S = T + Q - 1" }, "; TMRoPE ", { code: "S = T_aud + N_vid*P + L_txt" }, " (", { code: "P=64" }, " merged vs. ", { code: "P=256" }, ")."],
+      [{ b: "• KV Memory: " }, { code: "KV_bytes = 2 * L * B * H_kv * S * d_h * b" }, ". Default ", { code: "L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)" }, " = exact ", { code: "131,072 B = 0.125 MiB/step" }, " (4x = ", { code: "0.50 MiB/step" }, " for 32-head MHA)."],
+      [{ b: "• Qwen3.8-Omni-Flash Engram Separation (Ch06 §6.4.1): " }, { code: "125.0B" }, " MoE activates only ", { code: "~6.0B (4.80%)" }, " for dense GEMMs while ", { code: "51.2B" }, " Engram serves O(1) local N-gram hash lookups at zero dense FLOPs (", { code: "3.41%" }, " active share of ", { code: "176.2B" }, " stored params)."]
+    ]);
 
     drawCanvas(m);
+    Core.schedulePostHeight();
   }
 
   function stopAnim() {
@@ -1014,6 +1370,18 @@ const Lab2 = (function () {
       document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       update();
     });
+  });
+
+  document.querySelectorAll("button[data-prec]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.precision = btn.dataset.prec;
+      update();
+    });
+  });
+
+  document.getElementById("engramOffloadToggle").addEventListener("change", e => {
+    state.offloadEngram = Boolean(e.target.checked);
+    update();
   });
 
   document.querySelectorAll("button[data-dur]").forEach(btn => {
@@ -1075,15 +1443,28 @@ const Lab2 = (function () {
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    const themeBtn = document.getElementById("themeBtn");
+    const isDark = Core.getTheme() === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
     document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.dataset.i18n === "themeDark") return;
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
     document.getElementById("playBtn").textContent = state.playing ? dict.btnPause : dict.btnPlay;
-    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(a => {
-      a.setAttribute("href", siteBase + a.dataset.sitePage);
-    });
+    Core.syncSiteLinks(state.lang);
   }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const next = Core.getTheme() === "dark" ? "light" : "dark";
+    Core.applyTheme(next, true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => {
+    applyLang();
+    update();
+  });
 
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";

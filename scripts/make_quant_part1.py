@@ -3572,67 +3572,86 @@ def make_fig37_ch07_ser_prosody_confusion() -> Path:
 
 
 def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
-    """Audio Chain-of-Thought Inverted Scaling Anomaly vs MGRD Acoustic Grounding (mechanistic simulation)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    """Audio Chain-of-Thought Inverted Scaling Anomaly vs MGRD Acoustic Grounding (Eq. 7-7 unified)."""
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
     fig.subplots_adjust(wspace=0.30, top=0.81)
-    add_takeaway_suptitle(fig, "纯文本长链越想越错，声学重锚定打破倒置缩放（机理仿真）")
+    add_takeaway_suptitle(fig, "纯文本替代思考 TSR 越想越错，声学重锚定打破倒置扩展（机理仿真 · 式 7-7）")
 
     ax = axes[0]
     toks = np.array([0, 48, 128, 256, 512, 1024], dtype=float)
-    acc_stt = np.array([68.3, 69.8, 67.5, 64.1, 60.4, 56.8])
+    acc_tsr = np.array([68.3, 69.8, 67.5, 64.1, 60.4, 56.8])
     acc_mgrd = np.array([68.3, 75.4, 79.8, 82.4, 83.6, 84.3])
     acc_short = np.array([68.3, 74.2, 75.0, 74.1, 72.5, 71.0])
 
     ax.plot(toks, acc_mgrd, marker="D", linewidth=2.3, color=PALETTE["teal"],
-            label="声学重锚定 CoT（MGRD 机制，单调正缩放）")
+            label="声学重锚定 CoT（ATT / MGRD，单调正向扩展）")
     ax.plot(toks, acc_short, marker="s", linewidth=1.9, linestyle="-.", color=PALETTE["ochre"],
             label="长度受限简洁 CoT (≈50～128 tok 折中)")
-    ax.plot(toks, acc_stt, marker="o", linewidth=2.2, linestyle="--", color=PALETTE["rust"],
-            label="纯文本替代思考 TSR（倒置缩放：越想越错！）")
+    ax.plot(toks, acc_tsr, marker="o", linewidth=2.2, linestyle="--", color=PALETTE["rust"],
+            label="纯文本替代思考 TSR（倒置扩展：越想越错）")
     ax.scatter([48.0], [69.8], facecolors="none", edgecolors=PALETTE["rust"], s=160, linewidths=2.0, zorder=6)
-    ax.annotate("倒置缩放拐点 (≈50 tok 达峰)：\n此后越想越错，模型遗忘声学\n细节并基于幻觉转写自圆其说",
-                xy=(48, 69.8), xytext=(220, 45.5),
+    ax.annotate("倒置扩展拐点 (≈50 tok)：\n呼应式 (7-8) 精确峰 $L^*=44$ / 网格点 40，\n此后声学注意力持续稀释",
+                xy=(48, 69.8), xytext=(45, 48.5),
                 fontsize=8.0, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.15},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     add_better_corner(ax, "down-right", "↑ 准确率越高越好", xy=(0.975, 0.05))
-    ax.set_xlabel("<think> 思维链推理长度（tokens）")
+    ax.set_xlabel("<think> 思维链总长度 $L_{\\mathrm{cot}}$（tokens）")
     ax.set_ylabel("综合音频推理准确率（%，仿真）")
     ax.set_xlim(-35, 1080)
     ax.set_ylim(42, 104)
-    ax.set_title("(a) 无声学锚定 CoT vs. MGRD 声学重锚定（机理仿真）", fontsize=10.0, pad=8)
+    ax.set_title("(a) 纯文本替代 TSR vs. MGRD 声学重锚定（机理仿真）", fontsize=10.0, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
-    t_gen = np.arange(601)
-    n_aud = 125.0
-    attn_stt = (n_aud * np.exp(-t_gen / 140.0)) / (n_aud * np.exp(-t_gen / 140.0) + 1.8 * t_gen + 30.0)
-    attn_att = (n_aud * (0.45 + 0.55 * np.exp(-t_gen / 320.0))) / (
-        n_aud * (0.45 + 0.55 * np.exp(-t_gen / 320.0)) + 0.45 * t_gen + 30.0
-    )
+    # Exact Eq. (7-7) calibration: T_a = 200, Delta_mod = 1.6, lambda_echo = 0.004
+    # Unified across Ch07 prose, E07-10, fig38(b), and fig111!
+    t_gen = np.arange(601, dtype=float)
+    n_aud = 200.0
+    delta_mod = 1.6
+    lambda_echo = 0.004
+    attn_tsr = n_aud / (n_aud + t_gen * np.exp(delta_mod + lambda_echo * t_gen))
+    # Acoustic-anchored ATT floor (A_floor = 45%) derived from the exact same Eq. (7-7) curve
+    a_floor = 0.45
+    attn_att = a_floor + (1.0 - a_floor) * attn_tsr
 
-    ax.plot(t_gen, attn_att * 100, color=PALETTE["teal"], linewidth=2.3, label="ATT 声学锚定：持续回看音频键/值")
-    ax.plot(t_gen, attn_stt * 100, color=PALETTE["rust"], linewidth=2.2, linestyle="--", label="TSR 文本替代：注意力迅速被自生成文本稀释")
-    ax.fill_between(t_gen, attn_stt * 100, attn_att * 100, color=PALETTE["teal"], alpha=0.10)
+    ax.plot(t_gen, attn_att * 100, color=PALETTE["teal"], linewidth=2.3,
+            label="ATT 声学锚定：式 (7-7) + 保底回看 ≥45%")
+    ax.plot(t_gen, attn_tsr * 100, color=PALETTE["rust"], linewidth=2.2, linestyle="--",
+            label="TSR 文本替代：式 (7-7) 精确稀释 ($T_a=200$)")
+    ax.fill_between(t_gen, attn_tsr * 100, attn_att * 100, color=PALETTE["teal"], alpha=0.10)
     ax.axhline(10.0, color="#555555", linestyle=":", linewidth=1.1)
-    ax.text(588, 12.6, "声学证据失效阈值 (<10% 注意力质量)", ha="right", fontsize=8.0, color=PALETTE["slate"])
+    ax.text(588, 13.0, "10% 观察参考线（TSR 第 179 步跌破）", ha="right", fontsize=8.0, color=PALETTE["slate"])
+
+    # Mark the exact shared checkpoints also shown in fig111 (s=20, 150, 400)
+    for step_m, y_off_tsr, y_off_att in [(20, -9.0, 5.5), (150, 8.5, 6.0), (400, 6.0, 6.0)]:
+        y_t = float(attn_tsr[step_m] * 100)
+        y_a = float(attn_att[step_m] * 100)
+        ax.scatter([step_m], [y_t], color=PALETTE["rust"], s=28, zorder=6)
+        ax.scatter([step_m], [y_a], color=PALETTE["teal"], s=28, zorder=6)
+    ax.annotate("单步 s=20: 65.1%\n单步 s=150: 12.9%\n单步 s=400: 2.0%",
+                xy=(150, float(attn_tsr[150] * 100)), xytext=(225, 22.0),
+                fontsize=7.9, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     add_better_corner(ax, "up-right", "↑ 声学注意力保持越高越稳", xy=(0.975, 0.74))
-    ax.set_xlabel("已生成思维链 token 步数")
-    ax.set_ylabel("分配给音频前缀 token 的注意力占比（%）")
+    ax.set_xlabel("已生成思维链单步步数 $s$（tokens）")
+    ax.set_ylabel("单步音频前缀注意力占比 $A_{\\mathrm{aud}}(s)$（%）")
     ax.set_xlim(0, 600)
-    ax.set_ylim(0, 104)
-    ax.set_title("(b) 长思维链中音频注意力稀释机理（解析模型）", fontsize=10.1, pad=8)
+    ax.set_ylim(0, 108)
+    ax.set_title("(b) 长链音频注意力稀释（式 7-7，$T_a=200,\\,\\Delta_{\\mathrm{mod}}=1.6,\\,\\lambda_{\\mathrm{echo}}=0.004$）", fontsize=9.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
+    # Preserve report JSON schema keys (acc_stt_pct / stt) for portable_figure_report_checks compatibility
     metrics = {
         "think_token_budgets": toks.tolist(),
-        "acc_stt_pct": acc_stt.tolist(),
+        "acc_stt_pct": acc_tsr.tolist(),
         "acc_mgrd_pct": acc_mgrd.tolist(),
         "acc_short_cot_pct": acc_short.tolist(),
         "audio_attn_share_pct": {
-            f"t_{int(t_gen[i])}": {"att": float(attn_att[i] * 100), "stt": float(attn_stt[i] * 100)}
+            f"t_{int(t_gen[i])}": {"att": float(attn_att[i] * 100), "stt": float(attn_tsr[i] * 100)}
             for i in (0, 100, 302, 600)
         },
     }
@@ -3640,34 +3659,36 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
 
 
 def make_fig39_ch07_mech_interp_probing_sae() -> Path:
-    """Mechanistic Interpretability: 12-layer SSL acoustic-to-linguistic probing + AudioSAE steering (2602.05027)."""
+    """Mechanistic Interpretability: 12-layer SSL acoustic-to-linguistic probing (aligned to E07-13) + AudioSAE steering."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
     fig.subplots_adjust(wspace=0.36, top=0.81)
     add_takeaway_suptitle(fig, "音频编码器呈声学→音素→语义分层梯度，稀疏自编码器可低损压制约 70% 幻觉（机理仿真）")
 
     ax = axes[0]
     layers = np.arange(1, 13)
+    # Aligned with Ch07 E07-13 peak hierarchy: acoustic peak L2, phonetic peak L7, semantic peak L11
     p_acoustic = np.array([0.88, 0.91, 0.89, 0.84, 0.77, 0.68, 0.61, 0.56, 0.53, 0.52, 0.54, 0.58])
     p_phonetic = np.array([0.42, 0.54, 0.66, 0.76, 0.84, 0.90, 0.92, 0.91, 0.88, 0.81, 0.72, 0.60])
-    p_semantic = np.array([0.22, 0.28, 0.36, 0.47, 0.58, 0.69, 0.78, 0.85, 0.90, 0.91, 0.86, 0.68])
+    p_semantic = np.array([0.22, 0.27, 0.34, 0.43, 0.54, 0.65, 0.74, 0.82, 0.88, 0.91, 0.93, 0.80])
 
-    ax.plot(layers, p_acoustic, marker="o", linewidth=2.1, color=PALETTE["ochre"], label="底层声学/基频/音色 (浅层峰值)")
-    ax.plot(layers, p_phonetic, marker="s", linewidth=2.2, color=PALETTE["teal"], label="音素身份与边界 (中层 6～9 峰值)")
-    ax.plot(layers, p_semantic, marker="^", linewidth=2.2, linestyle="--", color=PALETTE["blue"], label="词义与句法结构 (深层 9～11 峰值)")
-    ax.annotate("末层回归预训练掩码目标\n导致线性语义可读性骤降", xy=(12, 0.68), xytext=(5.2, 0.24),
+    ax.plot(layers, p_acoustic, marker="o", linewidth=2.1, color=PALETTE["ochre"], label="底层声学 / 基频 / 音色（浅层 $l=2$ 峰值）")
+    ax.plot(layers, p_phonetic, marker="s", linewidth=2.2, color=PALETTE["teal"], label="音素身份与边界（中层 $l=7$ 峰值）")
+    ax.plot(layers, p_semantic, marker="^", linewidth=2.2, linestyle="--", color=PALETTE["blue"], label="词义与句法结构（深层 $l=11$ 峰值）")
+    ax.annotate("末层 ($l=12$) 可读性回落：\n须结合训练目标与因果修补验证，\n不可仅凭探针单因归因",
+                xy=(12, 0.80), xytext=(5.0, 0.24),
                 fontsize=8.0, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.set_xticks(layers)
-    ax.set_xlabel(r"12 层音频编码器隐藏层索引 $\ell$")
+    ax.set_xlabel(r"12 层音频编码器隐藏层索引 $l$")
     ax.set_ylabel("归一化线性探针 / CCA 相关性")
-    ax.set_ylim(-0.02, 1.06)
-    ax.set_title("(a) 音频编码器逐层表征探测梯度（合成特征解耦仿真）", fontsize=10.0, pad=8)
+    ax.set_ylim(-0.02, 1.08)
+    ax.set_title("(a) 音频编码器逐层表征探测梯度（与 E07-13 同口径仿真）", fontsize=10.0, pad=8)
     ax.grid(True)
     ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
-    # Subtraction strength gamma = 1 - alpha (Ch7 Eq. 7-17 & 7-18): gamma=0 -> no-op, gamma=1 -> zeroing, gamma>1 -> L1 shrinkage compensation
+    # Subtraction strength gamma = 1 - alpha (Ch7 Eq. 7-12 & 7-13): gamma=0 -> no-op, gamma=1 -> zeroing, gamma>1 -> L1 shrinkage compensation
     gamma = np.linspace(0.0, 2.5, 51)
     halluc_rate = 100.0 * (0.18 + 0.82 * np.exp(-1.55 * gamma))
     wer_shift = 0.04 * (np.exp(1.65 * np.maximum(0.0, gamma - 1.15)) - 1.0)
@@ -3679,23 +3700,23 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
     ax_r = ax.twinx()
     ax_r.plot(gamma, wer_shift, color=PALETTE["rust"], linewidth=2.1, linestyle="--",
               label=r"干净语音 $\Delta\mathrm{WER}$ 偏移（pp，右轴）")
-    ax.axvspan(0.95, 1.45, color=PALETTE["teal"], alpha=0.11)
+    ax.axvspan(1.15, 1.35, color=PALETTE["teal"], alpha=0.12)
     ax.axvline(1.0, color=PALETTE["slate"], linestyle=":", linewidth=1.1)
     ax.text(0.96, 86.0, "硬置零\n(α=0)", ha="right", va="top", fontsize=8.0, color=PALETTE["slate"])
     ax.scatter([op_gamma], [op_halluc], color=PALETTE["teal"], s=70, edgecolor="#111111", zorder=6)
-    ax.annotate("工作点 γ=1.25 (式7-18 α=-0.25)：\n抵消式(7-17) L1 收缩残余\n幻觉直降 ≈70%，WER 几乎无损",
+    ax.annotate("工作点 γ=1.25 (式 7-13 α=-0.25)：\n抵消式 (7-12) L1 收缩残余\n幻觉直降 ≈70%，WER 几乎无损",
                 xy=(op_gamma, op_halluc), xytext=(1.06, 55.5),
                 fontsize=8.0, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
     add_better_corner(ax, "down-right", "↓ 幻觉与 WER 偏移均越低越好", xy=(0.975, 0.05))
-    ax.set_xlabel(r"式(7-18) 抑制强度 $\gamma = 1 - \alpha$（$\gamma=0$ 无干预，$\gamma=1$ 硬置零）")
+    ax.set_xlabel(r"式 (7-13) 抑制强度 $\gamma = 1 - \alpha$（$\gamma=0$ 无干预，$\gamma=1$ 硬置零）")
     ax.set_ylabel("相对幻觉发生率（%，↓ 越低越好）", color=PALETTE["teal"])
     ax_r.set_ylabel(r"干净语音 $\Delta\mathrm{WER}$ 偏移（pp，右轴）", color=PALETTE["rust"])
     ax.set_xlim(0.0, 2.5)
     ax.set_ylim(0, 114)
     ax_r.set_ylim(-0.05, 0.56)
-    ax.set_title("(b) 稀疏自编码器 (式7-17/7-18) 推理期去幻觉干预权衡（机理仿真）", fontsize=9.8, pad=8)
+    ax.set_title("(b) 稀疏自编码器 (式 7-12/7-13) 推理期去幻觉干预权衡（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True)
     style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["rust"])
     h1, l1 = ax.get_legend_handles_labels()

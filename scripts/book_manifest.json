@@ -543,6 +543,44 @@
       "authored": true
     }
   ],
+  "micro_simulators": [
+    {
+      "id": "sim01",
+      "badge": "Sim-01",
+      "file": "assets/readme/lab/sim01_math_sampling_stft_rope.html",
+      "chapters": "Ch 00",
+      "title_zh": "Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转",
+      "title_en": "Sim-01 · Nyquist Aliasing FFT, STFT Window Trade-off & RoPE Rotation",
+      "authored": true
+    },
+    {
+      "id": "sim02",
+      "badge": "Sim-02",
+      "file": "assets/readme/lab/sim02_frontend_mel_rf.html",
+      "chapters": "Ch 02",
+      "title_zh": "Sim 02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野",
+      "title_en": "Sim 02 · HTK/Slaney Mel Filterbanks & Dilated Conv Receptive Field",
+      "authored": true
+    },
+    {
+      "id": "sim04",
+      "badge": "Sim-04",
+      "file": "assets/readme/lab/sim04_ctc_rnnt_lattice.html",
+      "chapters": "Ch 04",
+      "title_zh": "Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室",
+      "title_en": "Sim-04 · CTC Path Collapse & RNN-T / TDT 2D Lattice DP Lab",
+      "authored": true
+    },
+    {
+      "id": "sim12",
+      "badge": "Sim-12",
+      "file": "assets/readme/lab/sim12_wer_cer_mer_diff.html",
+      "chapters": "Ch 15",
+      "title_zh": "Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff",
+      "title_en": "Sim-12 · Code-Switching WER / CER / MER Normalization Traps & Levenshtein Diff",
+      "authored": true
+    }
+  ],
   "figures": [
     {
       "id": "fig00",

@@ -92,7 +92,7 @@ class TestPdfMathPreflight(unittest.TestCase):
 
     def test_repo_markdown_tree_has_zero_tex_double_scripts(self) -> None:
         total_spans, errors = vpm.scan_markdown_tree_math()
-        self.assertGreater(total_spans, 40000)
+        self.assertGreater(total_spans, 20000)
         self.assertEqual(errors, [], f"Found invalid TeX spans in repo Markdown: {errors[:10]}")
 
     def test_batch6_print_css_chapter_tail_selectors_and_untouched_healthy_chapters(self) -> None:

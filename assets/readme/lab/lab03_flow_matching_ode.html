@@ -3,117 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室 / OT-CFM Flow Matching, CFG &amp; Distillation Lab</title>
+<title>Lab 3 · OT-CFM 流匹配、CFG 与 1–2 步蒸馏实验室 / OT-CFM Flow Matching, CFG &amp; 1–2 Step Distillation Lab</title>
+<link rel="stylesheet" href="lab_core.css">
 <style>
-  :root {
-    color-scheme: light;
-    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
-    --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
-    --line:#DDD7CB; --line-strong:#C5BEB0;
+  /* Local layout overrides & explicit canvas aspect-ratio contract */
+  canvas { display: block; width: 100%; height: auto; }
+  #fieldCanvas { aspect-ratio: 540 / 300; }
+  #specCanvas { aspect-ratio: 360 / 300; }
+  button.chip {
+    min-height: 30px;
+    padding: 0.18rem 0.56rem;
+    font-size: 0.81rem;
+    font-family: var(--lab-font-mono);
   }
-  * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:60rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.15rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
-  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
-  .top-nav a:hover { text-decoration:underline; }
-  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
-  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
-  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .vol-warn { font-size:.85rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.36rem; padding:.42rem .72rem; margin:.5rem 0 .35rem; }
-  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.65rem,3.9vw,2.32rem); line-height:1.17; margin:.35rem 0 .5rem; color:#14171A; }
-  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
-  p { margin:.5rem 0; }
-  .sub { color:var(--muted); font-size:.93rem; }
-  .guide-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--a); border-radius:.5rem; padding:.85rem 1rem; margin:1rem 0 1.1rem; box-shadow:0 4px 14px rgba(28,30,33,.035); }
-  .guide-title { font-size:.86rem; font-weight:750; color:var(--a); letter-spacing:.03em; margin:0 0 .55rem; }
-  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
-  .guide-step { background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.58rem .7rem; font-size:.85rem; line-height:1.48; }
-  .guide-step-h { font-weight:720; color:#181B1F; margin:0 0 .22rem; font-size:.86rem; }
-  .guide-step-p { margin:0; color:var(--muted); }
-  .grid-two { display:grid; grid-template-columns:1.08fr .92fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.45rem; flex-wrap:wrap; margin:.6rem 0; }
-  button { min-height:38px; border-radius:.38rem; padding:.36rem .78rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.88rem; font-weight:600; cursor:pointer; }
-  button:hover { border-color:var(--a); color:var(--a); }
-  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  button.chip { min-height:31px; padding:.2rem .58rem; font-size:.82rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
-  button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
-  button.secondary:hover, button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
-  .slider-block { margin:.65rem 0; padding:.6rem .76rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
-  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.89rem; font-weight:620; margin-bottom:.28rem; }
-  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
-  .slider-hint { font-size:.78rem; color:var(--muted); margin:.18rem 0 0; }
-  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
-  .audio-status { display:flex; justify-content:space-between; align-items:center; font-size:.79rem; color:var(--muted); margin:.35rem 0 .15rem; }
-  .audio-pill { display:inline-block; padding:.1rem .48rem; border-radius:999px; font-family:ui-monospace,monospace; font-size:.74rem; background:#EEF4F2; color:var(--ok); border:1px solid #C5DDD7; }
-  .audio-pill.pending { background:#FBF6EA; color:#8C6319; border-color:#E5D4AD; }
-  audio { width:100%; display:block; margin:.28rem 0 .45rem; }
-  label.toggle { display:flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.42rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.45rem; font-size:.88rem; line-height:1.4; }
-  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); flex-shrink:0; }
-  .metric-item { margin:.52rem 0; }
-  .metric-row { display:grid; grid-template-columns:8.8rem 1fr 6.6rem; gap:.55rem; align-items:center; font-size:.9rem; }
-  .metric-gloss { font-size:.78rem; color:var(--muted); margin:.14rem 0 0; line-height:1.38; }
-  .meter { height:.66rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
-  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
-  .meter.warn span { background:var(--b); }
-  .meter.ok span { background:var(--ok); }
-  .meter.ochre span { background:var(--ochre); }
-  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.88rem; font-variant-numeric:tabular-nums; }
-  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.89rem; margin-top:.7rem; }
-  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .gloss-card { margin-top:.72rem; padding:.65rem .82rem; border-radius:.4rem; background:var(--panel-soft); border:1px solid var(--line); font-size:.81rem; line-height:1.5; color:var(--muted); }
-  .gloss-card-h { font-weight:720; color:#181B1F; margin:0 0 .25rem; font-size:.83rem; }
-  .gloss-card p { margin:.22rem 0; }
-  .viz-grid { display:grid; grid-template-columns:540fr 360fr; gap:.85rem; margin-top:.65rem; }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.68rem; min-width:0; }
-  .viz-cap { font-size:.83rem; font-weight:650; color:var(--muted); margin:0 0 .42rem; }
-  canvas { display:block; width:100%; height:auto; }
-  #fieldCanvas { aspect-ratio:540 / 300; }
-  #specCanvas { aspect-ratio:360 / 300; }
-  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.4rem; }
-  .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.8rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
-  details { margin-top:.78rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.6rem .9rem; font-size:.89rem; }
-  summary { cursor:pointer; font-weight:650; color:var(--a); }
-  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:#EFECE4; padding:.08rem .32rem; border-radius:.22rem; }
-  @media (max-width:780px) { .grid-two, .guide-grid, .viz-grid { grid-template-columns:1fr; } .metric-row { grid-template-columns:7.6rem 1fr 5.8rem; } }
+  button.secondary {
+    background: var(--lab-green-soft);
+    border-color: var(--lab-green-border);
+    color: var(--lab-green);
+  }
+  button.secondary:hover:not(:disabled),
+  button.secondary[aria-pressed="true"] {
+    background: var(--lab-green);
+    color: #FFFFFF;
+    border-color: var(--lab-green);
+  }
+  .audio-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.79rem;
+    color: var(--lab-muted);
+    margin: 0.32rem 0 0.14rem;
+  }
+  .audio-pill {
+    display: inline-block;
+    padding: 0.1rem 0.48rem;
+    border-radius: 999px;
+    font-family: var(--lab-font-mono);
+    font-size: 0.74rem;
+    background: var(--lab-green-soft);
+    color: var(--lab-green);
+    border: 1px solid var(--lab-green-border);
+  }
+  .audio-pill.pending {
+    background: var(--lab-amber-soft);
+    color: var(--lab-amber);
+    border-color: var(--lab-amber-border);
+  }
+  .gloss-card {
+    margin-top: 0.7rem;
+    padding: 0.62rem 0.8rem;
+    border-radius: var(--lab-radius-sm);
+    background: var(--lab-soft);
+    border: 1px solid var(--lab-line);
+    font-size: 0.81rem;
+    line-height: 1.5;
+    color: var(--lab-muted);
+  }
+  .gloss-card-h { font-weight: 720; color: var(--lab-ink); margin: 0 0 0.24rem; font-size: 0.83rem; }
+  .gloss-card p { margin: 0.2rem 0; }
+  .viz-grid { display: grid; grid-template-columns: 540fr 360fr; gap: 0.82rem; margin-top: 0.62rem; }
+  .step-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .badge {
+    display: inline-block;
+    padding: 0.16rem 0.56rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-family: var(--lab-font-mono);
+    background: var(--lab-stone);
+    border: 1px solid var(--lab-line-strong);
+    color: var(--lab-ink);
+  }
+  details { margin-top: 0.75rem; background: var(--lab-soft); border: 1px solid var(--lab-line); border-radius: var(--lab-radius-sm); padding: 0.56rem 0.86rem; font-size: 0.87rem; }
+  summary { cursor: pointer; font-weight: 660; color: var(--lab-teal); }
+  code { font-family: var(--lab-font-mono); font-size: 0.84em; background: var(--lab-stone); padding: 0.06rem 0.28rem; border-radius: 0.22rem; }
+  @media (max-width: 780px) { .viz-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
   <nav id="topNav" class="top-nav" aria-label="课程导航">
-    <div>
+    <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/05_tts-speech-generation.html" data-site-page="05_tts-speech-generation.html" data-i18n="backCh6">返回第 5 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
   </nav>
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 03</p>
     <h1 data-i18n="title">把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？</h1>
-    <p class="sub" data-i18n="intro">本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音音频。顺着带箭头的 2D 速度场看轨道走向，拖动步数 NFE 与引导强度 w_cfg，或一键触发反例听破音与坍缩。</p>
-    <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 2D 闭式速度场真数值积分核 + 共振峰试听代理]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch06/core/tts_flow_g2p.py &amp; Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)</span>
+    </div>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow / LongCat-AudioDiT2 2 步蒸馏 / MeanFlowSE 1-NFE 单步），并将终点潜态合成为 16 kHz 元音音频。</p>
+    <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:0.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
   </header>
 
-  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
-    <p class="guide-title" data-i18n="guideTitle">🧭 3 步引导探索（用 2D 向量场与耳朵秒懂流匹配与 CFG）</p>
+  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+    <p class="guide-title" data-i18n="guideTitle">3 步引导探索（用 2D 向量场与耳朵秒懂流匹配、CFG 与 1–2 步蒸馏）</p>
     <div class="guide-grid">
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g1h">① 点这里（触发双反例）</p>
+        <p class="guide-step-h" data-i18n="g1h">1. 触发双反例（弯曲坍缩 vs CFG 破音）</p>
         <p class="guide-step-p" data-i18n="g1p">先勾「反例 B（2 步弯曲扩散坍缩）」播放——听共振峰糊掉跑调；再勾「反例 A（w_cfg=8.0）」——看红线冲过目标并听刺耳金属破音！</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g2h">② 拖这里（改 NFE 与 w_cfg）</p>
-        <p class="guide-step-p" data-i18n="g2p">拖动 NFE（雕琢步数）与 w_cfg（听话旋钮），切换「OT-CFM 直线流」和「2 步 MeanFlow」，看灰色箭头如何直线指向绿色目标区。</p>
+        <p class="guide-step-h" data-i18n="g2h">2. 对比 2026 前沿 1–2 步蒸馏预设</p>
+        <p class="guide-step-p" data-i18n="g2p">依次点击「LongCat-AudioDiT2 (2 步蒸馏)」与「MeanFlowSE (1-NFE 单步)」，观察前向次数如何从 16 pass 压至 2 pass 与 1 pass 且保持极低漂移。</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g3h">③ 推广到大模型（为什么这样做）</p>
-        <p class="guide-step-p" data-i18n="g3p">弯路扩散要跑 32–64 步太慢；F5-TTS / CosyVoice / 语音 DiT 采用 OT-CFM 直线流 + 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 5 / 8 章）。</p>
+        <p class="guide-step-h" data-i18n="g3h">3. 推广到大模型（为什么这样做）</p>
+        <p class="guide-step-p" data-i18n="g3p">弯路扩散要跑 32–64 步太慢；现代语音 DiT 采用 OT-CFM 直线流 + NFT/DMDR/MeanFlow 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 5 / 8 / 14 章）。</p>
       </div>
     </div>
   </div>
@@ -125,6 +129,8 @@
         <button type="button" data-mode="otcfm" aria-pressed="true" data-i18n="mOtcfm">OT-CFM 直线流</button>
         <button type="button" data-mode="curved" aria-pressed="false" data-i18n="mCurved">弯曲扩散 (VP-SDE)</button>
         <button type="button" data-mode="meanflow" aria-pressed="false" data-i18n="mMean">2 步 MeanFlow 蒸馏</button>
+        <button type="button" data-mode="longcat2" aria-pressed="false" data-i18n="mLongcat2">LongCat-AudioDiT2 (2 步蒸馏)</button>
+        <button type="button" data-mode="meanflowse" aria-pressed="false" data-i18n="mMeanflowse">MeanFlowSE (1-NFE 单步)</button>
       </div>
 
       <div class="slider-block">
@@ -133,7 +139,7 @@
           <output id="nfeVal">8 步</output>
         </div>
         <input id="nfeRange" type="range" min="1" max="32" step="1" value="8">
-        <div class="actions" style="margin:.35rem 0 0">
+        <div class="actions" style="margin:0.35rem 0 0">
           <button type="button" class="chip" data-nfe="1">1</button>
           <button type="button" class="chip" data-nfe="2">2</button>
           <button type="button" class="chip" data-nfe="4">4</button>
@@ -153,17 +159,17 @@
         <p class="slider-hint" data-i18n="hintCfg">1.5～2.5 为甜点区（清晰自然）；超过 4.0 会把频谱拉爆过冲。</p>
       </div>
 
-      <div class="actions" style="margin:.45rem 0 .2rem">
+      <div class="actions" style="margin:0.45rem 0 0.2rem">
         <button type="button" id="refToggle" class="secondary" aria-pressed="false" data-i18n="btnRef">对比试听：纯净目标参考音 (Oracle)</button>
+        <button type="button" id="resetBtn" class="btn-reset"></button>
       </div>
-      <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益（0.24），严格禁用自动播放，避免响度差干扰听辨。</div>
+      <div class="vol-warn" data-i18n="volWarn">音量安全提示：请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益（0.24），严格禁用自动播放，避免响度差干扰听辨。</div>
       <div class="audio-status">
         <span data-i18n="audioLbl">本地 16 kHz 合成音频（零自动播放）：</span>
         <span id="audioSyncBadge" class="audio-pill">音频已同步</span>
       </div>
       <audio id="player" controls preload="metadata" aria-labelledby="ctrl-h"></audio>
 
-      <button type="button" id="resetBtn"></button>
       <label class="toggle">
         <input id="ceCfgToggle" type="checkbox">
         <span data-i18n="ceCfgLabel">关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）</span>
@@ -204,10 +210,10 @@
       <div class="metric-item">
         <div class="metric-row">
           <span data-i18n="mLat">单块声码 TTFA</span>
-          <div class="meter ochre"><span id="barLat" style="width:30%"></span></div>
+          <div class="meter amber"><span id="barLat" style="width:30%"></span></div>
           <output class="val" id="outLat">122 ms</output>
         </div>
-        <p class="metric-gloss" data-i18n="gLat">人话：算出第一段声音要等多久（↓ 越低越跟手；<100 ms 才适合实时全双工对话）。</p>
+        <p class="metric-gloss" data-i18n="gLat">人话：算出第一段声音要等多久（↓ 越低越跟手；&lt;100 ms 才适合实时全双工对话）。</p>
       </div>
       <div class="metric-item">
         <div class="metric-row">
@@ -221,7 +227,7 @@
       <div id="explainBox" class="note-box" aria-live="polite"></div>
 
       <div class="gloss-card">
-        <p class="gloss-card-h" data-i18n="glossH">💡 新手人话速查：图中三个核心词什么意思？</p>
+        <p class="gloss-card-h" data-i18n="glossH">新手人话速查：图中三个核心词什么意思？</p>
         <p data-i18n="gloss1">• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必翻车。</p>
         <p data-i18n="gloss2">• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。</p>
         <p data-i18n="gloss3">• z₁(F1) / z₂(F2)：决定人声元音（a/i/u/e）的两个核心共振峰坐标，落进绿色圆才算发准音。</p>
@@ -247,13 +253,28 @@
       </div>
     </div>
 
+    <h3 style="margin-top:0.85rem" data-i18n="cmpTableH">04 / 同口径 2D 数值积分与少步蒸馏预设对照（当前 w_cfg 下实算）</h3>
+    <table id="distillTable" class="lab-table" aria-label="少步蒸馏预设对比表">
+      <thead>
+        <tr>
+          <th data-i18n="thPreset">范式 / 预设</th>
+          <th data-i18n="thNfe">步数 / 实际前向</th>
+          <th data-i18n="thErr">2D L₂ 漂移</th>
+          <th data-i18n="thTtfa">模拟 TTFA</th>
+          <th data-i18n="thNotes">核心机制与 2026 参考锚点</th>
+        </tr>
+      </thead>
+      <tbody id="distillTableBody"></tbody>
+    </table>
+
     <details>
-      <summary data-i18n="mathSum">展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 5/8/14 章及附录 A 符号一致）</summary>
-      <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+      <summary data-i18n="mathSum">展开查看精确 ODE 速度场、CFG、LongCat-AudioDiT2 与 MeanFlow 恒等式</summary>
+      <div id="mathBody" style="margin-top:0.55rem;line-height:1.65;"></div>
     </details>
   </section>
 </main>
 
+<script src="lab_core.js"></script>
 <script id="lab-model">
 const Lab3 = (function () {
   "use strict";
@@ -273,6 +294,10 @@ const Lab3 = (function () {
     if (mode === "curved") {
       return [-3.25 * Math.sin(Math.PI * tau), 3.45 * Math.sin(Math.PI * tau) - 0.55 * Math.sin(2 * Math.PI * tau)];
     }
+    if (mode === "longcat2") {
+      // NFT + DMDR 2-step rectified/distribution-matched flow leaves near-zero residual curvature
+      return [0.04 * Math.sin(Math.PI * tau), -0.02 * Math.sin(Math.PI * tau)];
+    }
     return [0.0, 0.0];
   }
 
@@ -282,6 +307,9 @@ const Lab3 = (function () {
     }
     if (mode === "curved") {
       return [-3.25 * Math.PI * Math.cos(Math.PI * tau), 3.45 * Math.PI * Math.cos(Math.PI * tau) - 1.10 * Math.PI * Math.cos(2 * Math.PI * tau)];
+    }
+    if (mode === "longcat2") {
+      return [0.04 * Math.PI * Math.cos(Math.PI * tau), -0.02 * Math.PI * Math.cos(Math.PI * tau)];
     }
     return [0.0, 0.0];
   }
@@ -348,10 +376,21 @@ const Lab3 = (function () {
   }
 
   function evalFieldVelocity(mode, x, y, tau, w) {
-    if (mode === "meanflow") {
+    if (mode === "meanflow" || mode === "meanflowse") {
+      // Exact interval average velocity u(z_tau, tau, 1): 1-NFE (MeanFlowSE) or 2-NFE (MeanFlow) direct chord
       const rem = Math.max(1e-3, 1.0 - tau);
       const ov = Math.max(0.0, w - 2.5) * 0.45;
       return [(XC[0] - x) / rem + ov * (XC[0] - XU[0]), (XC[1] - y) / rem + ov * (XC[1] - XU[1])];
+    }
+    if (mode === "longcat2") {
+      // LongCat-AudioDiT2 NFT + DMDR 2-step distilled velocity: folds CFG into 1 forward pass with tiny residual bow
+      const rem = Math.max(1e-3, 1.0 - tau);
+      const cDer = curveDeriv("longcat2", tau);
+      const ov = Math.max(0.0, w - 2.5) * 0.42;
+      return [
+        (XC[0] - x) / rem + 0.35 * cDer[0] + ov * (XC[0] - XU[0]),
+        (XC[1] - y) / rem + 0.35 * cDer[1] + ov * (XC[1] - XU[1])
+      ];
     }
     const cOff = curveOffset(mode, tau);
     const cDer = curveDeriv(mode, tau);
@@ -401,7 +440,6 @@ const Lab3 = (function () {
       traj.push([x, y]);
     }
 
-    // Target vowel manifold is anchored directly at true conditional mode XC
     const idealX = XC[0];
     const idealY = XC[1];
     const errX = x - idealX;
@@ -412,7 +450,8 @@ const Lab3 = (function () {
     const clipPct = Math.min(68.0, 42.0 * (overshoot ** 1.65) + (mode === "curved" && N <= 2 ? 12.0 : 0.0));
     const snrDb = Math.max(1.8, 23.5 - 6.8 * Math.log10(1.0 + 18.0 * (l2Err ** 2) + 45.0 * (overshoot ** 2.4)));
 
-    const cfgMult = (mode === "meanflow" || w <= 1.001) ? 1 : 2;
+    const isCfgDistilled = mode === "meanflow" || mode === "meanflowse" || mode === "longcat2";
+    const cfgMult = (isCfgDistilled || w <= 1.001) ? 1 : 2;
     const effNfe = N * cfgMult;
     const ttfaMs = Math.round(effNfe * 6.5 + 18.0);
 
@@ -427,7 +466,7 @@ const Lab3 = (function () {
   const FS = 16000;
   const DUR = 1.8;
   const NSAMP = Math.round(FS * DUR);
-  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL modes + reference (no per-clip peak normalization)
+  const EXPORT_GAIN = 0.24;
 
   function computeSpectrum(sim, isRef) {
     const nBins = 120;
@@ -549,13 +588,36 @@ const Lab3 = (function () {
 <script>
 (function () {
   "use strict";
-  function detectInitialLang() {
-    try {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "zh") return q;
-    } catch (_) {}
-    return "zh";
-  }
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    escHtml: s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+    )),
+    detectLang: () => {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "zh") return q;
+      } catch (_) {}
+      return "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A",
+      indigo: "#5B4B9A", pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => a.setAttribute("href", base + a.dataset.sitePage));
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "lab03-flow-matching-cfg" });
 
   let state = {
     mode: "otcfm",
@@ -564,40 +626,46 @@ const Lab3 = (function () {
     playRef: false,
     ceCfg: false,
     ceCollapse: false,
-    lang: detectInitialLang()
+    lang: Core.detectLang("zh")
   };
   let blobUrl = null;
   let lastAudioKey = "";
 
   const I18N = {
     zh: {
-      pageTitle: "Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室",
+      pageTitle: "Lab 3 · OT-CFM 流匹配、CFG 与 1–2 步蒸馏实验室",
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backCh6: "返回第 5 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
       title: "把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？",
-      intro: "本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音音频。顺着带箭头的 2D 速度场看轨道走向，拖动步数 NFE 与引导强度 w_cfg，或一键触发反例听破音与坍缩。",
+      tierBadge: "[Tier A · 2D 闭式速度场真数值积分核 + 共振峰试听代理]",
+      tierMeta: "对齐 ch06/core/tts_flow_g2p.py & Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
+      intro: "本实验在浏览器本地实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow / LongCat-AudioDiT2 2 步蒸馏 / MeanFlowSE 1-NFE 单步），并将终点潜态合成为 16 kHz 元音音频。",
       implnote: "实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。",
-      guideTitle: "🧭 3 步引导探索（用 2D 向量场与耳朵秒懂流匹配与 CFG）",
-      g1h: "① 点这里（触发双反例）",
+      guideTitle: "3 步引导探索（用 2D 向量场与耳朵秒懂流匹配、CFG 与 1–2 步蒸馏）",
+      g1h: "1. 触发双反例（弯曲坍缩 vs CFG 破音）",
       g1p: "先勾「反例 B（2 步弯曲扩散坍缩）」播放——听共振峰糊掉跑调；再勾「反例 A（w_cfg=8.0）」——看红线冲过目标并听刺耳金属破音！",
-      g2h: "② 拖这里（改 NFE 与 w_cfg）",
-      g2p: "拖动 NFE（雕琢步数）与 w_cfg（听话旋钮），切换「OT-CFM 直线流」和「2 步 MeanFlow」，看灰色箭头如何直线指向绿色目标区。",
-      g3h: "③ 推广到大模型（为什么这样做）",
-      g3p: "弯路扩散要跑 32–64 步太慢；F5-TTS / CosyVoice / 语音 DiT 采用 OT-CFM 直线流 + 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 5 / 8 章）。",
+      g2h: "2. 对比 2026 前沿 1–2 步蒸馏预设",
+      g2p: "依次点击「LongCat-AudioDiT2 (2 步蒸馏)」与「MeanFlowSE (1-NFE 单步)」，观察前向次数如何从 16 pass 压至 2 pass 与 1 pass 且保持极低漂移。",
+      g3h: "3. 推广到大模型（为什么这样做）",
+      g3p: "弯路扩散要跑 32–64 步太慢；现代语音 DiT 采用 OT-CFM 直线流 + NFT/DMDR/MeanFlow 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 5 / 8 / 14 章）。",
       step1: "01 / 选择向量场范式、NFE 步数与 CFG 强度",
       mOtcfm: "OT-CFM 直线流",
       mCurved: "弯曲扩散 (VP-SDE)",
       mMean: "2 步 MeanFlow 蒸馏",
+      mLongcat2: "LongCat-AudioDiT2 (2 步蒸馏)",
+      mMeanflowse: "MeanFlowSE (1-NFE 单步)",
       lblNfe: "Euler ODE 积分步数 NFE",
       hintNfe: "拖动滑块实时刷新 2D 轨道与频谱（不中断当前播放），松手自动更新试听音频。",
       lblCfg: "无分类器引导强度 w_cfg",
       hintCfg: "1.5～2.5 为甜点区（清晰自然）；超过 4.0 会把频谱拉爆过冲。",
       btnRef: "对比试听：纯净目标参考音 (Oracle)",
       btnRefOn: "当前试听：纯净目标参考音（点击切回 ODE）",
-      volWarn: "🔊 音量安全提示：请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益（0.24），严格禁用自动播放，避免响度差干扰听辨。",
+      volWarn: "音量安全提示：请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益（0.24），严格禁用自动播放，避免响度差干扰听辨。",
       audioLbl: "本地 16 kHz 合成音频（零自动播放）：",
       audioSynced: "音频已同步",
       audioPending: "松手更新音频",
@@ -614,7 +682,7 @@ const Lab3 = (function () {
       gLat: "人话：算出第一段声音要等多久（↓ 越低越跟手；<100 ms 才适合实时全双工对话）。",
       mClip: "预设削波估计",
       gClip: "按 CFG 和步数映射。令 u=max(0,w−2.5)/5.5，估计为 42u^1.65%，弯曲路径不超过两步再加 12 个百分点，上限 68%。",
-      glossH: "💡 新手人话速查：图中三个核心词什么意思？",
+      glossH: "新手人话速查：图中三个核心词什么意思？",
       gloss1: "• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必翻车。",
       gloss2: "• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。",
       gloss3: "• z₁(F1) / z₂(F2)：决定人声元音（a/i/u/e）的两个核心共振峰坐标，落进绿色圆才算发准音。",
@@ -622,36 +690,49 @@ const Lab3 = (function () {
       vizDesc: "左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 速度向量场（带箭头灰色向量指向输运方向）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。",
       capField: "(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)",
       capSpec: "(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)",
-      mathSum: "展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 5/8/14 章及附录 A 符号一致）"
+      cmpTableH: "04 / 同口径 2D 数值积分与少步蒸馏预设对照（当前 w_cfg 下实算）",
+      distillTableAria: "少步蒸馏预设对比表",
+      thPreset: "范式 / 预设",
+      thNfe: "步数 / 实际前向",
+      thErr: "2D L₂ 漂移",
+      thTtfa: "模拟 TTFA",
+      thNotes: "核心机制与 2026 参考锚点",
+      mathSum: "展开查看精确 ODE 速度场、CFG、LongCat-AudioDiT2 与 MeanFlow 恒等式"
     },
     en: {
-      pageTitle: "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation Lab",
+      pageTitle: "Lab 3 · OT-CFM Flow Matching, CFG & 1–2 Step Distillation Lab",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backCh6: "Chapter 5 Text →",
+      themeDark: "Dark",
+      themeLight: "Light",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
       title: "Sculpting Noise into Speech: Why Straight Paths Beat Curves & Why High CFG Clips?",
-      intro: "Solves three acoustic generative ODEs directly in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, and 2-Step MeanFlow Distillation) and synthesizes a 16 kHz formant utterance from the terminal state. Follow the 2D velocity arrowheads, drag NFE & CFG sliders, or trigger both counterexamples.",
+      tierBadge: "[Tier A · Real 2D Closed-Form Velocity Integrator + Formant Surrogate]",
+      tierMeta: "Matches ch06/core/tts_flow_g2p.py & Ch14 §14.4 · Adds LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
+      intro: "Solves five acoustic generative ODEs and few-step distillation kernels in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, 2-Step MeanFlow, LongCat-AudioDiT2 2-Step Distilled, and MeanFlowSE 1-NFE) and synthesizes a 16 kHz formant utterance from the terminal state.",
       implnote: "Implementation note: This browser lab uses an exact closed-form 2-Gaussian velocity field plus a deterministic harmonic formant-to-waveform analytical surrogate (zero neural DiT weights and zero neural vocoder in the browser) so learners can isolate and hear ODE trajectory curvature, Euler discretization truncation error (N=1..32), and CFG over-sharpening saturation without neural confounders. Real multi-million-parameter flow-matching TTS and neural vocoder behavior is covered in Chapter 5 (§5.2) and Chapter 14 (§14.4); the analytical velocity field is ported from ch06/core/tts_flow_g2p.py.",
-      guideTitle: "🧭 3-Step Guided Discovery (Intuition for Flow Matching & CFG)",
-      g1h: "① Click Here (Trigger Counterexamples)",
+      guideTitle: "3-Step Guided Discovery (Flow Matching, CFG & 1–2 Step Distillation)",
+      g1h: "1. Trigger Both Counterexamples",
       g1p: "Check Counterexample B (2-step curved collapse) and press Play to hear smeared vowels; then check Counterexample A (w_cfg=8.0) to hear harsh metallic clipping!",
-      g2h: "② Drag Here (NFE & CFG Sliders)",
-      g2p: "Sweep NFE (denoising steps) & w_cfg (guidance dial), then toggle OT-CFM vs. 2-Step MeanFlow to see straight vector arrowheads point directly to the green target.",
-      g3h: "③ Scale to Real Models (Why Systems Do This)",
-      g3p: "Curved diffusion needs 32-64 passes; F5-TTS, CosyVoice, and speech DiTs use straight OT-CFM + few-step distillation with w_cfg in [1.5, 2.5] (Ch 5 & 8).",
+      g2h: "2. Compare 2026 1–2 Step Distillation Presets",
+      g2p: "Click LongCat-AudioDiT2 (2-Step Distilled) and MeanFlowSE (1-NFE) to see forward passes drop from 16 to 2 and 1 with near-zero endpoint drift.",
+      g3h: "3. Scale to Real Models (Why Systems Do This)",
+      g3p: "Curved diffusion needs 32-64 passes; modern speech DiTs use straight OT-CFM + NFT/DMDR/MeanFlow distillation with w_cfg in [1.5, 2.5] (Ch 5, 8 & 14).",
       step1: "01 / Choose Vector Field, NFE Steps & CFG Scale",
       mOtcfm: "OT-CFM Straight Path",
       mCurved: "Curved Diffusion (VP-SDE)",
       mMean: "2-Step MeanFlow Distilled",
+      mLongcat2: "LongCat-AudioDiT2 (2-Step)",
+      mMeanflowse: "MeanFlowSE (1-NFE)",
       lblNfe: "Euler ODE Steps (NFE)",
       hintNfe: "Dragging updates 2D trajectories & spectra live without interrupting playback; audio updates on release.",
       lblCfg: "CFG Guidance Scale w_cfg",
       hintCfg: "Sweet spot is 1.5-2.5 (crisp & natural); pushing >4.0 overshoots formants into clipping.",
       btnRef: "A/B Compare: Clean Target Reference (Oracle)",
       btnRefOn: "Listening: Clean Reference (click for ODE)",
-      volWarn: "🔊 Volume Safety Notice: Lower your volume before playing. All modes and the clean reference share a fixed export gain (0.24) with autoplay strictly disabled.",
+      volWarn: "Volume Safety Notice: Lower your volume before playing. All modes and the clean reference share a fixed export gain (0.24) with autoplay strictly disabled.",
       audioLbl: "Local 16 kHz synthesized audio (zero autoplay):",
       audioSynced: "Audio synced",
       audioPending: "Release to update audio",
@@ -668,7 +749,7 @@ const Lab3 = (function () {
       gLat: "Plain meaning: time until first audio chunk plays (lower = snappier; <100 ms suits real-time chat).",
       mClip: "Clipping estimate",
       gClip: "Preset mapping with u=max(0,w−2.5)/5.5. Use 42u^1.65%, add 12 points for curved paths of at most two steps, cap at 68%.",
-      glossH: "💡 Plain-English Quick Key: What do these 3 terms mean?",
+      glossH: "Plain-English Quick Key: What do these 3 terms mean?",
       gloss1: "• NFE (steps): like chisel strokes sculpting speech from noise—straight paths need few strokes, curved paths fail at 2.",
       gloss2: "• w_cfg (guidance dial): how strongly to push toward the prompt; cranking too high blasts formants past clipping.",
       gloss3: "• z1(F1) / z2(F2): two core vowel formant coordinates—landing inside the green target means accurate pronunciation.",
@@ -676,9 +757,48 @@ const Lab3 = (function () {
       vizDesc: "Left: 2D latent velocity field (gray arrowheads showing transport direction), continuous ODE path (dashed), and discrete solver polyline (solid) from noise x0 toward speech x1(c). Right: resulting 0-6 kHz formant log-spectrum exposing few-step drift and CFG ringing.",
       capField: "(a) 2D Acoustic Latent Vector Field & Trajectory (z₁: F1, z₂: F2)",
       capSpec: "(b) Synthesized Formant Log-Spectrum (dashed = target, solid = output)",
-      mathSum: "Expand Exact OT-CFM, CFG & MeanFlow Equations (consistent with Ch 5, 8, 14 & App. A)"
+      cmpTableH: "04 / Side-by-Side 2D Numerical Integration Across Few-Step Presets (at current w_cfg)",
+      distillTableAria: "Few-step distillation preset comparison table",
+      thPreset: "Paradigm / Preset",
+      thNfe: "Steps / Forward Passes",
+      thErr: "2D L₂ Drift",
+      thTtfa: "Simulated TTFA",
+      thNotes: "Mechanism & 2026 Reference Anchor",
+      mathSum: "Expand Exact OT-CFM, CFG, LongCat-AudioDiT2 & MeanFlow Equations"
     }
   };
+
+  function clearEl(el) {
+    if (!el) return;
+    if (typeof document.createElement === "function") {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function setRichParagraphs(parent, paraList) {
+    if (!parent) return;
+    if (typeof document.createElement !== "function") {
+      parent.innerHTML = paraList.map(parts => "<p>" + parts.map(part => {
+        if (typeof part === "string") return Core.escHtml(part);
+        if (part.b) return `<strong>${Core.escHtml(part.b)}</strong>`;
+        if (part.code) return `<code>${Core.escHtml(part.code)}</code>`;
+        return "";
+      }).join("") + "</p>").join("");
+      return;
+    }
+    clearEl(parent);
+    paraList.forEach(parts => {
+      const p = document.createElement("p");
+      for (const part of parts) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+        else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+      }
+      parent.appendChild(p);
+    });
+  }
 
   function encodeWav16(samples) {
     return new Blob([Lab3.encodeWav16Bytes(samples)], { type: "audio/wav" });
@@ -688,12 +808,12 @@ const Lab3 = (function () {
     const canvas = document.getElementById("fieldCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
-    // Expanded headroom so both w_cfg=8 (y~4.26) & curved N=2 (y~4.56) sit cleanly inside viewport!
     const xmin = -3.2, xmax = 4.95, ymin = -2.65, ymax = 5.15;
     const inside = ([x, y]) => x >= xmin && x <= xmax && y >= ymin && y <= ymax;
     const outside = sim.traj.filter(pt => !inside(pt)).length;
@@ -706,8 +826,7 @@ const Lab3 = (function () {
     const toX = x => padL + ((x - xmin) / (xmax - xmin)) * (W - padL - padR);
     const toY = y => H - padB - ((y - ymin) / (ymax - ymin)) * (H - padT - padB);
 
-    // Subtle coordinate grid
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     for (let gx = -2; gx <= 4; gx += 1) {
       ctx.beginPath(); ctx.moveTo(toX(gx), padT); ctx.lineTo(toX(gx), H - padB); ctx.stroke();
     }
@@ -715,10 +834,9 @@ const Lab3 = (function () {
       ctx.beginPath(); ctx.moveTo(padL, toY(gy)); ctx.lineTo(W - padR, toY(gy)); ctx.stroke();
     }
 
-    // Background 2D velocity vector field driven by the EXACT same marginal GMM field as simulateODE!
     const chordDx = Lab3.XC[0] - Lab3.X0[0], chordDy = Lab3.XC[1] - Lab3.X0[1];
     const chordLen2 = chordDx * chordDx + chordDy * chordDy;
-    ctx.strokeStyle = "#B8B0A2"; ctx.fillStyle = "#A9A090"; ctx.lineWidth = 1.05;
+    ctx.strokeStyle = pal.muted; ctx.fillStyle = pal.muted; ctx.lineWidth = 1.0; ctx.globalAlpha = 0.55;
     for (let gx = -2.6; gx <= 4.3; gx += 0.78) {
       for (let gy = -2.0; gy <= 4.4; gy += 0.78) {
         const proj = ((gx - Lab3.X0[0]) * chordDx + (gy - Lab3.X0[1]) * chordDy) / chordLen2;
@@ -732,12 +850,10 @@ const Lab3 = (function () {
         const ux = sx / slen, uy = sy / slen;
         const x2 = x1 + ux * drawLen;
         const y2 = y1 + uy * drawLen;
-        // Shaft
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2 - ux * 3.5, y2 - uy * 3.5);
         ctx.stroke();
-        // Filled triangular arrowhead
         const head = 4.8, halfW = 2.2;
         ctx.beginPath();
         ctx.moveTo(x2, y2);
@@ -747,37 +863,34 @@ const Lab3 = (function () {
         ctx.fill();
       }
     }
+    ctx.globalAlpha = 1.0;
 
-    // Gaussian Prior Cloud p0
-    ctx.fillStyle = "rgba(78, 89, 104, 0.14)";
-    ctx.strokeStyle = "#4E5968"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.fillStyle = "rgba(78, 89, 104, 0.16)";
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.ellipse(toX(Lab3.X0[0]), toY(Lab3.X0[1]), 32, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#4E5968"; ctx.font = "11px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "11px sans-serif";
     ctx.fillText(zh ? "先验噪声 p₀" : "Prior p₀", toX(Lab3.X0[0]) - 28, toY(Lab3.X0[1]) + 37);
 
-    // Unconditional Average Mode p1(x | uncond)
     ctx.fillStyle = "rgba(184, 132, 40, 0.16)";
-    ctx.strokeStyle = "#B88428"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.ellipse(toX(Lab3.XU[0]), toY(Lab3.XU[1]), 22, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#8C6319"; ctx.font = "10.5px sans-serif";
+    ctx.fillStyle = pal.amber; ctx.font = "10.5px sans-serif";
     ctx.fillText(zh ? "无条件均值" : "Uncond mean", toX(Lab3.XU[0]) - 28, toY(Lab3.XU[1]) + 27);
 
-    // Conditional Target Speech Manifold p1(x | c) — label placed cleanly below-right so upper-right overshoot never collides!
     const idealPx = toX(sim.ideal[0]), idealPy = toY(sim.ideal[1]);
-    ctx.fillStyle = "rgba(35, 114, 99, 0.16)";
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = "rgba(31, 111, 74, 0.16)";
+    ctx.strokeStyle = pal.green; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.ellipse(idealPx, idealPy, 28, 20, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#237263"; ctx.font = "11px sans-serif";
+    ctx.fillStyle = pal.green; ctx.font = "11px sans-serif";
     const tgtLbl = zh ? "目标声学流形 x₁(c)" : "Target x₁(c)";
     const tgtLblY = sim.overshoot > 0.25 ? (idealPy + 34) : (idealPy - 26);
     const tgtLblX = Math.min(W - padR - ctx.measureText(tgtLbl).width - 4, Math.max(padL + 4, idealPx - 38));
     ctx.fillText(tgtLbl, tgtLblX, tgtLblY);
 
-    // True Continuous Path (dashed)
     const cont = Lab3.trueContinuousPath(state.mode, 64);
-    ctx.strokeStyle = "#6F6A61"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
     ctx.beginPath();
     cont.forEach((pt, idx) => {
       const px = toX(pt[0]), py = toY(pt[1]);
@@ -785,9 +898,10 @@ const Lab3 = (function () {
     });
     ctx.stroke(); ctx.setLineDash([]);
 
-    // Discrete Solver Polyline
-    const trajCol = sim.overshoot > 0.35 || sim.l2Err > 0.65 ? "#B84A2E"
-      : (state.mode === "meanflow" ? "#7A4B7B" : (state.mode === "otcfm" ? "#237263" : "#1F5A92"));
+    const trajCol = sim.overshoot > 0.35 || sim.l2Err > 0.65 ? pal.red
+      : (state.mode === "meanflow" || state.mode === "meanflowse" ? pal.indigo
+        : (state.mode === "longcat2" ? pal.amber
+          : (state.mode === "otcfm" ? pal.green : pal.teal)));
     ctx.strokeStyle = trajCol; ctx.lineWidth = 2.6;
     ctx.beginPath();
     sim.traj.forEach((pt, idx) => {
@@ -797,21 +911,19 @@ const Lab3 = (function () {
     });
     ctx.stroke();
 
-    // Draw step markers
     const maxDraw = sim.traj.length;
     sim.traj.forEach((pt, idx) => {
       if (!inside(pt)) return;
       const px = toX(pt[0]), py = toY(pt[1]);
       const isEnd = idx === maxDraw - 1;
-      ctx.fillStyle = isEnd ? "#B84A2E" : trajCol;
-      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.2;
+      ctx.fillStyle = isEnd ? pal.red : trajCol;
+      ctx.strokeStyle = pal.plotBg; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(px, py, isEnd ? 5.6 : (maxDraw <= 10 ? 3.8 : 2.3), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
 
-    // Error vector + collision-free pill callout placed cleanly in open margin/headroom!
     if (sim.l2Err > 0.15 && inside(sim.end)) {
       const endPx = toX(sim.end[0]), endPy = toY(sim.end[1]);
-      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = pal.red; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(idealPx, idealPy);
       ctx.lineTo(endPx, endPy);
@@ -824,30 +936,26 @@ const Lab3 = (function () {
       const textW = ctx.measureText(lbl).width;
       const boxW = textW + 14;
       const boxH = 21;
-      // Place pill strictly in open space opposite incoming slope (left for upper-right overshoot, right for upper-left collapse!)
       const placeLeft = endPx > W * 0.54;
       let boxX = placeLeft ? (endPx - boxW - 18) : (endPx + 14);
       boxX = Math.max(padL + 6, Math.min(W - padR - boxW - 4, boxX));
       let boxY = Math.max(padT + 4, Math.min(H - padB - boxH - 6, endPy - boxH / 2));
 
-      // Subtle leader line connecting pill to red terminal dot
-      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.1;
+      ctx.strokeStyle = pal.red; ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(placeLeft ? boxX + boxW : boxX, boxY + boxH / 2);
       ctx.lineTo(endPx + (placeLeft ? -6 : 6), endPy);
       ctx.stroke();
 
-      // Opaque warm pill backdrop so label NEVER collides with grid/arrows/curves
-      ctx.fillStyle = "rgba(253, 245, 243, 0.96)";
-      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.2;
+      ctx.fillStyle = pal.pillBg;
+      ctx.strokeStyle = pal.red; ctx.lineWidth = 1.2;
       ctx.fillRect(boxX, boxY, boxW, boxH);
       ctx.strokeRect(boxX, boxY, boxW, boxH);
-      ctx.fillStyle = "#9C341A";
+      ctx.fillStyle = pal.red;
       ctx.fillText(lbl, boxX + 7, boxY + 14);
     }
 
-    // Axes labels
-    ctx.fillStyle = "#5A554D"; ctx.font = "11px sans-serif";
+    ctx.fillStyle = pal.muted; ctx.font = "11px sans-serif";
     ctx.fillText("z₁ (F1)", W - 52, H - 8);
     ctx.fillText("z₂ (F2)", 6, 14);
   }
@@ -856,8 +964,9 @@ const Lab3 = (function () {
     const canvas = document.getElementById("specCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
+    const pal = Core.getCanvasPalette();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
@@ -865,20 +974,18 @@ const Lab3 = (function () {
     const toX = f => padL + (f / 6000.0) * (W - padL - padR);
     const toY = db => H - padB - ((db - (-35)) / (24 - (-35))) * (H - padT - padB);
 
-    // Horizontal grid
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     [-30, -15, 0, 10].forEach(db => {
       const y = toY(db);
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "10px monospace";
+      ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
       ctx.fillText(`${db}`, 4, y + 3);
     });
 
-    // Display reference only. PCM limiting is applied in the time domain.
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = pal.red; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(padL, toY(10)); ctx.lineTo(W - padR, toY(10)); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#B84A2E"; ctx.font = "10px sans-serif";
+    ctx.fillStyle = pal.red; ctx.font = "10px sans-serif";
     ctx.fillText(zh ? "谱参考线" : "Spectrum guide", W - 108, toY(10) - 5);
 
     const plotCurve = (arr, col, dashed, lw) => {
@@ -893,17 +1000,89 @@ const Lab3 = (function () {
       ctx.stroke(); ctx.setLineDash([]);
     };
 
-    plotCurve(spec.targetDb, "#7C8794", true, 1.8);
-    const outCol = state.playRef ? "#237263" : (sim.overshoot > 0.35 || sim.l2Err > 0.65 ? "#B84A2E" : "#1F5A92");
+    plotCurve(spec.targetDb, pal.muted, true, 1.8);
+    const outCol = state.playRef ? pal.green : (sim.overshoot > 0.35 || sim.l2Err > 0.65 ? pal.red : pal.teal);
     plotCurve(spec.outDb, outCol, false, 2.4);
 
-    // Frequency axis labels
-    ctx.fillStyle = "#5A554D"; ctx.font = "10.5px monospace";
+    ctx.fillStyle = pal.muted; ctx.font = "10.5px monospace";
     [0, 2, 4, 6].forEach(khz => {
       ctx.fillText(`${khz}k`, toX(khz * 1000) - 8, H - 8);
     });
-    ctx.fillStyle = "#1F5A92"; ctx.font = "10.5px sans-serif";
+    ctx.fillStyle = pal.teal; ctx.font = "10.5px sans-serif";
     ctx.fillText(zh ? "F1 / F2 / F3 共振峰" : "F1 / F2 / F3 formants", padL + 6, 15);
+  }
+
+  function renderDistillTable(zh) {
+    const tbody = document.getElementById("distillTableBody");
+    if (!tbody) return;
+    clearEl(tbody);
+
+    const rows = [
+      {
+        mode: "otcfm",
+        n: 8,
+        name: zh ? "OT-CFM 直线流 (默认 8 步)" : "OT-CFM Straight Flow (8 steps)",
+        note: zh ? "条件最优传输直线路径；未蒸馏 CFG 每步 2× 前向" : "Linear OT-CFM path; un-distilled CFG uses 2x passes/step"
+      },
+      {
+        mode: "curved",
+        n: 2,
+        name: zh ? "弯曲扩散 VP-SDE (2 步反例)" : "Curved Diffusion VP-SDE (2-step CE)",
+        note: zh ? "强弯曲路径一阶 Euler 大步外推，严重脱靶与共振峰失真" : "Strong curvature breaks coarse 2-step Euler integration"
+      },
+      {
+        mode: "longcat2",
+        n: 2,
+        name: zh ? "LongCat-AudioDiT2 (2 步蒸馏)" : "LongCat-AudioDiT2 (2-Step Distilled)",
+        note: zh ? "MIT 开源 (NAR 3.5B / AR 2.5B)；NFT+DMDR 2 步蒸馏达 33.6× RTFx，ZH CER 1.08% / EN WER 1.31%" : "MIT open (3.5B NAR / 2.5B AR); NFT+DMDR 2-step reaches 33.6x RTFx, ZH CER 1.08% / EN WER 1.31%"
+      },
+      {
+        mode: "meanflow",
+        n: 2,
+        name: zh ? "MeanFlow 2 步蒸馏" : "MeanFlow 2-Step Distilled",
+        note: zh ? "拟合区间平均速度 u(z_t, r, t) 并折叠 CFG，2 pass 命中流形" : "Learns interval average velocity u(z_t, r, t) with CFG folded into 2 passes"
+      },
+      {
+        mode: "meanflowse",
+        n: 1,
+        name: zh ? "MeanFlowSE (1-NFE 单步)" : "MeanFlowSE (1-NFE Single-Step)",
+        note: zh ? "1-NFE 单步平均弦速度流映射 z1 = z0 + u_theta(z0,0,1)，单次前向直达目标流形" : "1-NFE single-step average chord velocity map z1 = z0 + u_theta(z0,0,1) in 1 forward pass"
+      }
+    ];
+
+    if (typeof document.createElement !== "function") {
+      tbody.innerHTML = rows.map(r => {
+        const s = Lab3.simulateODE(r.mode, r.n, state.wCfg);
+        const cls = state.mode === r.mode ? ' class="is-selected"' : "";
+        return `<tr${cls}><td>${Core.escHtml(r.name)}</td><td><code>${Core.escHtml(`${s.N} / ${s.effNfe} pass`)}</code></td><td><code>${Core.escHtml(s.l2Err.toFixed(2))}</code></td><td><code>${Core.escHtml(`${s.ttfaMs} ms`)}</code></td><td>${Core.escHtml(r.note)}</td></tr>`;
+      }).join("");
+      return;
+    }
+
+    rows.forEach(r => {
+      const s = Lab3.simulateODE(r.mode, r.n, state.wCfg);
+      const tr = document.createElement("tr");
+      if (state.mode === r.mode) tr.className = "is-selected";
+      const vals = [
+        r.name,
+        `${s.N} / ${s.effNfe} pass`,
+        s.l2Err.toFixed(2),
+        `${s.ttfaMs} ms`,
+        r.note
+      ];
+      vals.forEach((txt, idx) => {
+        const td = document.createElement("td");
+        if (idx === 1 || idx === 2 || idx === 3) {
+          const c = document.createElement("code");
+          c.textContent = txt;
+          td.appendChild(c);
+        } else {
+          td.textContent = txt;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
   }
 
   function applyLang() {
@@ -915,17 +1094,21 @@ const Lab3 = (function () {
     if (nav) nav.setAttribute("aria-label", dict.navLabel);
     const guide = document.getElementById("guideCard");
     if (guide) guide.setAttribute("aria-label", dict.guideAria);
+    const dTbl = document.getElementById("distillTable");
+    if (dTbl) dTbl.setAttribute("aria-label", dict.distillTableAria);
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    const themeBtn = document.getElementById("themeBtn");
+    const isDark = Core.getTheme() === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
     document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.dataset.i18n === "themeDark") return;
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
-    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
-    document.querySelectorAll("a[data-site-page]").forEach(a => {
-      a.setAttribute("href", siteBase + a.dataset.sitePage);
-    });
+    Core.syncSiteLinks(state.lang);
   }
 
   function update(opts) {
@@ -969,17 +1152,18 @@ const Lab3 = (function () {
     document.getElementById("cfgRange").value = String(state.wCfg);
     document.getElementById("cfgVal").textContent = state.wCfg.toFixed(1);
 
-    // Highlight matching preset chip
     document.querySelectorAll("button.chip").forEach(b => {
       b.setAttribute("aria-pressed", String(Number(b.dataset.nfe) === state.nfe));
     });
 
-    const modeName = state.mode === "otcfm" ? "OT-CFM" : (state.mode === "curved" ? "Curved Diff" : "MeanFlow");
+    const modeName = state.mode === "otcfm" ? "OT-CFM"
+      : (state.mode === "curved" ? "Curved Diff"
+        : (state.mode === "longcat2" ? "LongCat-AudioDiT2"
+          : (state.mode === "meanflowse" ? "MeanFlowSE" : "MeanFlow")));
     document.getElementById("statusBadge").textContent = state.playRef
       ? (zh ? "Oracle 纯净参考音" : "Oracle Clean Reference")
       : `${modeName} · N=${sim.N} · w_cfg=${sim.w.toFixed(1)}`;
 
-    // Metrics
     const errDisp = state.playRef ? 0.0 : sim.l2Err;
     const snrDisp = state.playRef ? Infinity : sim.snrDb;
     const clipDisp = state.playRef ? 0.0 : sim.clipPct;
@@ -1013,8 +1197,18 @@ const Lab3 = (function () {
     } else if (state.mode === "curved" && sim.N <= 3) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `关键反例 B（${sim.N} 步弯曲扩散坍缩）：一阶 Euler 沿初始切线大步外推，完全错过弯曲轨道终点（L₂ 漂移高达 ${sim.l2Err.toFixed(2)}，谱 SNR 跌至 ${sim.snrDb.toFixed(1)} dB），听感共振峰严重跑调且伴随去噪底噪！试着点击上方“2 步 MeanFlow 蒸馏”立刻听对比。`
-        : `Counterexample B (${sim.N}-step Curved Diffusion collapse): Coarse Euler leaps along the initial tangent miss the curved manifold badly (L2 drift ${sim.l2Err.toFixed(2)}, SNR ${sim.snrDb.toFixed(1)} dB), smearing formants and adding hiss. Click "2-Step MeanFlow Distilled" above to compare!`;
+        ? `关键反例 B（${sim.N} 步弯曲扩散坍缩）：一阶 Euler 沿初始切线大步外推，完全错过弯曲轨道终点（L₂ 漂移高达 ${sim.l2Err.toFixed(2)}，谱 SNR 跌至 ${sim.snrDb.toFixed(1)} dB），听感共振峰严重跑调且伴随去噪底噪！试着点击上方“2 步 MeanFlow 蒸馏”或“LongCat-AudioDiT2”立刻听对比。`
+        : `Counterexample B (${sim.N}-step Curved Diffusion collapse): Coarse Euler leaps along the initial tangent miss the curved manifold badly (L2 drift ${sim.l2Err.toFixed(2)}, SNR ${sim.snrDb.toFixed(1)} dB), smearing formants and adding hiss. Click "2-Step MeanFlow Distilled" or "LongCat-AudioDiT2" above to compare!`;
+    } else if (state.mode === "longcat2") {
+      box.className = "note-box info";
+      box.textContent = zh
+        ? `LongCat-AudioDiT2 2 步蒸馏预设（MIT，NAR 3.5B / AR 2.5B，2026-12-09）：通过 NFT + DMDR 联合拉直轨迹并折叠 CFG，将前向压缩至 ${sim.effNfe} pass（TTFA ${sim.ttfaMs} ms，2D 数值积分漂移 ${sim.l2Err.toFixed(2)}，SNR ${sim.snrDb.toFixed(1)} dB）。公开模型卡报告 33.6× RTFx、Seed-TTS-Eval ZH CER 1.08% / ZH SIM 0.822 / EN WER 1.31%。`
+        : `LongCat-AudioDiT2 2-Step Distilled Preset (MIT, 3.5B NAR / 2.5B AR, 2026-12-09): NFT + DMDR straightens transport and folds CFG into ${sim.effNfe} pass (${sim.ttfaMs} ms TTFA, 2D L2 drift ${sim.l2Err.toFixed(2)}, SNR ${sim.snrDb.toFixed(1)} dB). Official card reports 33.6x RTFx and Seed-TTS-Eval ZH CER 1.08% / ZH SIM 0.822 / EN WER 1.31%.`;
+    } else if (state.mode === "meanflowse") {
+      box.className = "note-box info";
+      box.textContent = zh
+        ? `MeanFlowSE 1-NFE 单步预设：直接学习全区间平均速度 u_θ(z₀, 0, 1) 并消除 CFG 的 2× 推理开销，仅需 ${sim.effNfe} pass（TTFA ${sim.ttfaMs} ms）即可在 2D 数值积分中一步直抵目标流形（L₂ 漂移 ${sim.l2Err.toFixed(2)}，SNR ${sim.snrDb.toFixed(1)} dB），较 8 步 OT-CFM（16 pass）削减 16× 神经网络前向！`
+        : `MeanFlowSE 1-NFE Single-Step Preset: learns the full-interval average velocity u_theta(z0, 0, 1) with CFG folded in, reaching the target manifold in ${sim.effNfe} pass (${sim.ttfaMs} ms TTFA, 2D L2 drift ${sim.l2Err.toFixed(2)}, SNR ${sim.snrDb.toFixed(1)} dB)—16x fewer passes than 8-step OT-CFM (16 passes)!`;
     } else if (state.mode === "meanflow") {
       box.className = "note-box";
       box.textContent = zh
@@ -1028,20 +1222,25 @@ const Lab3 = (function () {
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `弯曲扩散路径（VP-SDE）在 ${sim.N} 步下逐渐收敛（SNR ${sim.snrDb.toFixed(1)} dB），但配合 CFG 需要 ${sim.effNfe} 次神经网络前向（TTFA ${sim.ttfaMs} ms），实时语音成本明显高于 OT-CFM 与 MeanFlow。`
-        : `Curved Diffusion (VP-SDE) converges at ${sim.N} steps (SNR ${sim.snrDb.toFixed(1)} dB), yet requires ${sim.effNfe} neural passes with CFG (${sim.ttfaMs} ms TTFA)—far costlier for streaming speech than OT-CFM or MeanFlow.`;
+        ? `弯曲扩散路径（VP-SDE）在 ${sim.N} 步下逐渐收敛（SNR ${sim.snrDb.toFixed(1)} dB），但配合 CFG 需要 ${sim.effNfe} 次神经网络前向（TTFA ${sim.ttfaMs} ms），实时语音成本明显高于 OT-CFM 与 1–2 步蒸馏。`
+        : `Curved Diffusion (VP-SDE) converges at ${sim.N} steps (SNR ${sim.snrDb.toFixed(1)} dB), yet requires ${sim.effNfe} neural passes with CFG (${sim.ttfaMs} ms TTFA)—far costlier for streaming speech than OT-CFM or 1-2 step distillation.`;
     }
 
-    document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>OT-CFM 直线流匹配</b>：令 <code>x_τ = (1-τ)x₀ + τx₁</code>，目标速度 <code>u_τ = x₁ - x₀</code> 为常向量，单步 Euler 更新 <code>x ← x + (1/N)·v_θ(x, τ, c)</code>。</p>
-         <p>• <b>无分类器引导 (CFG)</b>：<code>v_cfg = v_u + w_cfg · (v_c - v_u)</code>（与 <code>math_foundations.cfg_velocity</code> 完全一致）；开启 CFG 需两次前向（2× NFE），本页另用 <code>w_cfg</code> 控制合成音频的限幅。</p>
-         <p>• <b>MeanFlow 恒等式 (arXiv:2505.13447)</b>：直接学习区间平均速度 <code>u(z_t, r, t) = v(z_t, t) - (t-r)·du/dt</code>，推理一步直达 <code>z₁ = z₀ + u_θ(z₀, 0, 1)</code>，并可联合去 CFG 蒸馏省去 2× 开销。</p>`
-      : `<p>• <b>OT-CFM Straight Flow</b>: <code>x_t = (1-t)x0 + t*x1</code> has constant conditional velocity <code>u_t = x1 - x0</code>; Euler integrates via <code>x &lt;- x + (1/N)*v_theta(x, t, c)</code>.</p>
-         <p>• <b>Classifier-Free Guidance (CFG)</b>: <code>v_cfg = v_u + w_cfg * (v_c - v_u)</code> (matches <code>math_foundations.cfg_velocity</code>); costs 2x NFE unless distilled, and this demo separately uses <code>w_cfg</code> to control audio limiting.</p>
-         <p>• <b>MeanFlow Identity (arXiv:2505.13447)</b>: Parameterizes average velocity <code>u(z_t, r, t) = v(z_t, t) - (t-r)*du/dt</code> for 1-2 NFE jumps <code>z1 = z0 + u_theta(z0, 0, 1)</code> with CFG folded in.</p>`;
+    const mathBody = document.getElementById("mathBody");
+    setRichParagraphs(mathBody, zh ? [
+      [{ b: "• OT-CFM 直线流匹配：" }, "令 ", { code: "x_τ = (1-τ)x₀ + τx₁" }, "，目标速度 ", { code: "u_τ = x₁ - x₀" }, " 为常向量，单步 Euler 更新 ", { code: "x ← x + (1/N)·v_θ(x, τ, c)" }, "。"],
+      [{ b: "• 无分类器引导 (CFG)：" }, { code: "v_cfg = v_u + w_cfg · (v_c - v_u)" }, "（与 ", { code: "math_foundations.cfg_velocity" }, " 完全一致）；未蒸馏 CFG 需 2× NFE，本页另用 ", { code: "w_cfg" }, " 控制合成音频限幅。"],
+      [{ b: "• MeanFlow / MeanFlowSE (1-NFE) 与 LongCat-AudioDiT2 (2-NFE)：" }, "MeanFlow 拟合平均速度 ", { code: "u(z_t, r, t) = v(z_t, t) - (t-r)·du/dt" }, "，单步直达 ", { code: "z₁ = z₀ + u_θ(z₀, 0, 1)" }, "；LongCat-AudioDiT2 结合 NFT + DMDR 实现 2 步高保真语音蒸馏并折叠 CFG。"]
+    ] : [
+      [{ b: "• OT-CFM Straight Flow: " }, { code: "x_t = (1-t)x0 + t*x1" }, " has constant conditional velocity ", { code: "u_t = x1 - x0" }, "; Euler integrates via ", { code: "x <- x + (1/N)*v_theta(x, t, c)" }, "."],
+      [{ b: "• Classifier-Free Guidance (CFG): " }, { code: "v_cfg = v_u + w_cfg * (v_c - v_u)" }, " (matches ", { code: "math_foundations.cfg_velocity" }, "); raw CFG costs 2x NFE unless distilled, and this demo separately uses ", { code: "w_cfg" }, " for PCM limiting."],
+      [{ b: "• MeanFlow / MeanFlowSE (1-NFE) & LongCat-AudioDiT2 (2-NFE): " }, "MeanFlow learns average velocity ", { code: "u(z_t, r, t) = v(z_t, t) - (t-r)*du/dt" }, " for 1-step ", { code: "z1 = z0 + u_theta(z0, 0, 1)" }, "; LongCat-AudioDiT2 combines NFT + DMDR for 2-step CFG-folded speech generation."]
+    ]);
 
+    renderDistillTable(zh);
     drawField(sim);
     drawSpec(spec, sim);
+    Core.schedulePostHeight();
   }
 
   function syncModeButtons() {
@@ -1055,6 +1254,8 @@ const Lab3 = (function () {
       state.mode = btn.dataset.mode;
       state.playRef = false;
       if (state.mode === "meanflow" && state.nfe > 4) state.nfe = 2;
+      if (state.mode === "longcat2") { state.nfe = 2; if (state.wCfg > 2.5) { state.wCfg = 2.0; state.ceCfg = false; document.getElementById("ceCfgToggle").checked = false; } }
+      if (state.mode === "meanflowse") { state.nfe = 1; if (state.wCfg > 2.5) { state.wCfg = 2.0; state.ceCfg = false; document.getElementById("ceCfgToggle").checked = false; } }
       if (state.mode !== "curved") {
         state.ceCollapse = false;
         document.getElementById("ceCollapseToggle").checked = false;
@@ -1066,7 +1267,6 @@ const Lab3 = (function () {
     });
   });
 
-  // Non-killing sliders: live visual updates on input, clean audio rebuild on change!
   document.getElementById("nfeRange").addEventListener("input", e => {
     state.nfe = Number(e.target.value);
     state.playRef = false;
@@ -1150,6 +1350,17 @@ const Lab3 = (function () {
     }
     syncModeButtons();
     update({ rebuildAudio: true });
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const next = Core.getTheme() === "dark" ? "light" : "dark";
+    Core.applyTheme(next, true);
+    applyLang();
+    update({ rebuildAudio: false });
+  });
+  Core.onThemeChange(() => {
+    applyLang();
+    update({ rebuildAudio: false });
   });
 
   document.getElementById("langBtn").addEventListener("click", () => {

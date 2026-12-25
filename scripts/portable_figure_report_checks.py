@@ -766,6 +766,14 @@ def _check_ordinary_png_directory(
     actual_names: set[str] = set()
     for entry in checked_dir.iterdir():
         info = entry.lstat()
+        if entry.name == "svg" and stat.S_ISDIR(info.st_mode):
+            for svg_entry in entry.iterdir():
+                svg_info = svg_entry.lstat()
+                if not stat.S_ISREG(svg_info.st_mode) or svg_info.st_nlink != 1:
+                    raise ValueError(
+                        f"{label}svg/: entry must be a singly linked ordinary file: {svg_entry.name}"
+                    )
+            continue
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError(
                 f"{label}: entry must be a singly linked ordinary file: {entry.name}"
