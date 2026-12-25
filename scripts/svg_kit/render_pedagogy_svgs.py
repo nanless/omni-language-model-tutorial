@@ -1507,12 +1507,13 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
     zwm_pt = (origin_x + delta_px, z_pt[1])
     # RVQ noise radius < Δ (safe circle does not cross origin_x)
     r_rvq = 66.0
-    zhat_pt = (zwm_pt[0] - 40.0, zwm_pt[1] + 28.0)
+    zhat_pt = (zwm_pt[0] - 40.0, zwm_pt[1] + 26.0)
 
     # Draw RVQ safe noise circle centered at z_wm
     c.circle(zwm_pt[0], zwm_pt[1], r_rvq, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.6)
-    # Dashed margin line at x = +Δ (broken cleanly around bottom caption text so zero line-text crossing)
-    c.line(zwm_pt[0], zwm_pt[1] + 6, zwm_pt[0], zwm_pt[1] + r_rvq + 2, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
+    # Dashed margin line at x = +Δ (broken cleanly around inner z_hat label & bottom caption so zero line-text crossing)
+    c.line(zwm_pt[0], zwm_pt[1] + 6, zwm_pt[0], zwm_pt[1] + 24, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
+    c.line(zwm_pt[0], zwm_pt[1] + 50, zwm_pt[0], zwm_pt[1] + r_rvq + 2, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
     c.line(zwm_pt[0], zwm_pt[1] + 104, zwm_pt[0], origin_y, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="4,3")
     c.text(zwm_pt[0], origin_y + 16, "+Δ", size=10.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
     c.line(z_pt[0], z_pt[1] + 6, z_pt[0], origin_y, stroke=PALETTE["muted"], stroke_width=1.0, dash="3,3")
@@ -1522,22 +1523,25 @@ def build_ch16_tdcf_dirtypaper() -> tuple[str, SvgCanvas]:
     c.line(z_pt[0] + 6, z_pt[1], origin_x - 4, z_pt[1], stroke=SEMANTIC["amber"]["fg"], stroke_width=2.5, arrow_end="amber")
     c.line(origin_x + 4, z_pt[1], zwm_pt[0] - 7, zwm_pt[1], stroke=SEMANTIC["indigo"]["fg"], stroke_width=2.8, arrow_end="indigo")
     c.text((z_pt[0] + origin_x) / 2.0, z_pt[1] - 16, "① 先减底纹 −p^T z", size=9.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text((origin_x + zwm_pt[0]) / 2.0 - 6, z_pt[1] - 16, "② 再写入 +Δ", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    # Place step-2 label in open upper-left space outside the green circle (>= 18 px from arc) with vertical leader to purple arrow
+    step2_lx, step2_ly = origin_x + 43.2, zwm_pt[1] - 76.0
+    c.line(origin_x + 37.2, step2_ly + 10, origin_x + 37.2, z_pt[1] - 7, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.0, dash="2,2")
+    c.text(step2_lx, step2_ly, "② 再写入 +Δ", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
 
     # RVQ noise perturbation arrow inside safe circle
-    c.line(zwm_pt[0], zwm_pt[1], zhat_pt[0] + 3, zhat_pt[1] - 2, stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, arrow_end="red")
+    c.line(zwm_pt[0], zwm_pt[1], zhat_pt[0] + 4, zhat_pt[1] - 2.5, stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, arrow_end="red")
     c.text(zwm_pt[0], zwm_pt[1] + 78, "RVQ 噪声圆 r < Δ", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
     c.text(zwm_pt[0], zwm_pt[1] + 95, "安全不跨原点边界！", size=8.9, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
 
-    # Points z, z_wm, z_hat (labels offset cleanly away from dashed vertical guides)
+    # Points z, z_wm, z_hat (labels kept well clear of green circle arc and dashed guides in both ZH & EN)
     c.circle(z_pt[0], z_pt[1], 5.5, fill=PALETTE["muted"], stroke="#FFFFFF", stroke_width=1.4)
     c.text(z_pt[0] - 8, z_pt[1] + 18, "宿主 z", size=9.6, fill=PALETTE["ink_2"], weight=700, anchor="end")
 
     c.circle(zwm_pt[0], zwm_pt[1], 6.0, fill=SEMANTIC["indigo"]["fg"], stroke="#FFFFFF", stroke_width=1.5)
-    c.text(zwm_pt[0] + 6, zwm_pt[1] - 22, "含水印 z_wm", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start")
+    c.text(zwm_pt[0], zwm_pt[1] - 24, "含水印 z_wm", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
 
     c.circle(zhat_pt[0], zhat_pt[1], 5.0, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.3)
-    c.text(zhat_pt[0] - 8, zhat_pt[1] + 16, "接收 z_hat", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end")
+    c.text(zhat_pt[0] + 9, zhat_pt[1] + 11, "接收 z_hat", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="start")
 
     # Bottom equation & numerical verification card
     ey_d = py0 + ph + 16.0

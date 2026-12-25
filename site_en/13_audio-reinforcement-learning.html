@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -477,9 +477,11 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. Reusing one rollout batch from old snapshot $\pi_{\mathrm{old}}$ across multiple updates breaks into two intuitive pieces:
-- <strong>Step 1: Importance sampling (reweighting yesterday's tasting menu)</strong>. Suppose we sampled dishes under yesterday's probabilities $\pi_{\mathrm{old}}$ while today's updated policy $\pi_\theta$ shifted order weights; instead of cooking everything again, multiply each old sample by the probability ratio $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ to estimate expectations under $\pi_\theta$ without bias.
-- <strong>Step 2: PPO pessimistic lower-bound clipping</strong>. If a rare high-reward token spikes to <code>15×</code>, raw reweighting blows up weights. PPO computes both the raw gain $\rho_t \hat{A}$ and a capped gain locking $\rho_t$ inside $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$, then takes the pessimistic $\min$—preferring slightly smaller gains over destabilizing step jumps:</p>
+<p>In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. Reusing one rollout batch from old snapshot $\pi_{\mathrm{old}}$ across multiple updates breaks into two intuitive pieces:</p>
+<ul>
+<li><strong>Step 1: Importance sampling (reweighting yesterday's tasting menu)</strong>. Suppose we sampled dishes under yesterday's probabilities $\pi_{\mathrm{old}}$ while today's updated policy $\pi_\theta$ shifted order weights; instead of cooking everything again, multiply each old sample by the probability ratio $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ to estimate expectations under $\pi_\theta$ without bias.</li>
+<li><strong>Step 2: PPO pessimistic lower-bound clipping</strong>. If a rare high-reward token spikes to <code>15×</code>, raw reweighting blows up weights. PPO computes both the raw gain $\rho_t \hat{A}$ and a capped gain locking $\rho_t$ inside $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$, then takes the pessimistic $\min$—preferring slightly smaller gains over destabilizing step jumps:</li>
+</ul>
 <p id="eq-13-2" class="equation-anchor">$$
 \mathbb{E}_{y\sim\pi_\theta}[f(y)]
 = \mathbb{E}_{y\sim\pi_{\mathrm{old}}}\!\left[\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{old}}(y\mid x)}\,f(y)\right],
@@ -2246,7 +2248,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_multimodal-sft-and-preference.html">← Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

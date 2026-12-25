@@ -891,13 +891,13 @@ Across vendors, live audio-visual APIs follow two durable laws: (1) **decoupling
 
 | Commercial Platform / Active Model (2026-12-25) | Core Paradigm & Interaction | Published Pricing & Architectural Scope |
 |---|---|---|
-| **Google `gemini-live-1` & `gemini-live-duplex-1`** (`2026-12-16`) | Live Interactions `v1beta` (WebRTC/WS); default live vs. native AV full-duplex | `gemini-live-1` with **95% implicit cache** (`1 FPS` video `` `$0.015/min` ``, 70+ langs, 2,000+ voices); `duplex-1` per-second: audio `` `$0.09/min` ``, AV `` `$0.105/min` ``, idle `` `$0.02/min` `` + background thinking tokens |
-| **OpenAI `gpt-live-1.2`** (`2026-12-18`) & `gpt-realtime-2.1` | `gpt-live-1.2` adds **native full-duplex live video & screen sharing** + async delegation | Per-second billing: audio `` `$0.05/min` ``, AV `` `$0.07/min` ``, idle `` `$0.02/min` ``; note `gpt-live-1.2 Quip` is consumer-only in ChatGPT with no developer API |
-| **Meta `Muse Realtime Voice`** (`2026-12-17`) | Rebranded from Llama to Muse; Meta's first developer native S2S live API | Fluent foreground voice + async background delegation at `` `$0.02/min` `` |
+| **Google `gemini-live-1` & `gemini-live-duplex-1`** (`2026-12-16`) | Live Interactions `v1beta` (WebRTC/WS); default live vs. native AV full-duplex | `gemini-live-1` with **95% implicit cache** (`1 FPS` video `$0.015/min`, 70+ langs, 2,000+ voices); `duplex-1` per-second: audio `$0.09/min`, AV `$0.105/min`, idle `$0.02/min` + background thinking tokens |
+| **OpenAI `gpt-live-1.2`** (`2026-12-18`) & `gpt-realtime-2.1` | `gpt-live-1.2` adds **native full-duplex live video & screen sharing** + async delegation | Per-second billing: audio `$0.05/min`, AV `$0.07/min`, idle `$0.02/min`; note `gpt-live-1.2 Quip` is consumer-only in ChatGPT with no developer API |
+| **Meta `Muse Realtime Voice`** (`2026-12-17`) | Rebranded from Llama to Muse; Meta's first developer native S2S live API | Fluent foreground voice + async background delegation at `$0.02/min` |
 | **Alibaba `Qwen3.8-Omni-Flash` / `Realtime`** (`2026-12-23`) | `125B-A6B + 51.2B Engram`, Gated DeltaNet + QSA, 1M window | Separate non-realtime text `qwen3.8-omni-flash` vs. `2026-12-23` live voice `qwen3.8-omni-flash-realtime` (with [Qwen-Live-Harness](https://github.com/QwenLM/Qwen-Live-Harness)) |
 | **Amazon `Nova 2.5 Sonic`** | Event-driven bidirectional S2S (256K) | Async tool calling + anti-hallucination for numbers & addresses |
-| **xAI `Grok Voice 3.0`** | Bidirectional WebSocket voice agent (20+ languages) | Active `3.0` at `` `$0.08/min` `` + `` `$0.004/msg` `` text injection; legacy `grok-voice-think-fast-1.0` deprecated |
-| **Mistral `Voxtral 3.1` Stack** (`2026-12-21`) | Four-part enterprise live voice suite (replacing Oct Voxtral 3) | `Realtime 3.1` (`<500 ms` + EOT, `` `$0.008/min` ``) + `Mini TTS 3.1` (`` `$13/1M` `` chars) + `Transcribe / Small 3.1` |
+| **xAI `Grok Voice 3.0`** | Bidirectional WebSocket voice agent (20+ languages) | Active `3.0` at `$0.08/min` + `$0.004/msg` text injection; legacy `grok-voice-think-fast-1.0` deprecated |
+| **Mistral `Voxtral 3.1` Stack** (`2026-12-21`) | Four-part enterprise live voice suite (replacing Oct Voxtral 3) | `Realtime 3.1` (`<500 ms` + EOT, `$0.008/min`) + `Mini TTS 3.1` (`$13/1M` chars) + `Transcribe / Small 3.1` |
 | **ByteDance `SeedRealtime`** | Native audiovisual full-duplex, proactive speech | **Consumer Doubao App only**; no public Volcengine developer API as of `2026-12-25` |
 
 Clear status boundaries for two frequently asked vendors (as of `2026-12-25`):

@@ -857,7 +857,7 @@ Identifying repeat callers with zero-shot speaker embeddings (ECAPA-TDNN / TitaN
 | Test Tier | Cadence | Fidelity & Defect Coverage | Representative 2025–2026 Tooling |
 |---|---|---|---|
 | **Tier 1: Turn & Tool Unit Tests** | Every commit (`<30 s`) | Headless text sessions; verifies tool schemas and state transitions, no acoustics | LiveKit `pytest`/`Vitest`, Pipecat frame tests |
-| **Tier 2: Local Audio CI** | Nightly / daily build | Zero-API local **Kokoro TTS + Moonshine/Whisper STT** verifying real audio barge-in | Pipecat Evals Audio, [`replay-duplex.md`](../docs/replay-duplex.md) |
+| **Tier 2: Local Audio CI** | Nightly / daily build | Zero-API local **Kokoro TTS + Moonshine/Whisper STT** verifying real audio barge-in | Pipecat Evals Audio, [`replay-duplex.md`](../docs/replay-duplex.md#english) |
 | **Tier 3: Adversarial Call Sim** | Pre-release / nightly soak | Full WebRTC/SIP with `5–15 dB` noise, accents, `1%–5%` loss, and G.711 | Hamming AI, Cekura, Coval, Vapi simulations |
 | **Tier 4: Live Stereo Replay** | Continuous monitoring | Real dual-channel incident audio + mocked tool replies frozen as regressions | Roark, Cekura, Langfuse, Arize Phoenix |
 

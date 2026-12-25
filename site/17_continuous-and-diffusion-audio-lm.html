@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1350,7 +1350,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_{\mathrm{mask},k}})\Bigr), \\
 \frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_{\mathrm{mask},k}})\Bigr)
 \end{aligned} \tag{17-21}$$</p>
-<p>这组公式拆成三块人话积木就一目了然：① <strong>全局拉扯力度</strong> $\frac{\beta_{\mathrm{DPO}}(1-\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}}))}{N_{\mathrm{mc}}}$，胜败拉得越开，更新力度自动变小；② <strong>局部掩码开关与天平权重</strong> $w(\tau_{\mathrm{mask},k})m_{k,i}$，未遮挡位（$m_{k,i}=0$）梯度恒为零；③ <strong>Softmax 推拉项</strong> $\mathbb{I}[v=y_i]-p_\theta(v\mid\dots)$，胜出支前带负号推高好答案概率、落败支前带正号压低差答案概率（<code>E17-12</code> 有限差分最大误差仅 <strong><code>8.79e-11</code></strong>）。</p>
+<p>这组公式拆成三块人话积木就清晰可读：① <strong>全局拉扯力度</strong> $\frac{\beta_{\mathrm{DPO}}(1-\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}}))}{N_{\mathrm{mc}}}$，胜败拉得越开，更新力度自动变小；② <strong>局部掩码开关与天平权重</strong> $w(\tau_{\mathrm{mask},k})m_{k,i}$，未遮挡位（$m_{k,i}=0$）梯度恒为零；③ <strong>Softmax 推拉项</strong> $\mathbb{I}[v=y_i]-p_\theta(v\mid\dots)$，胜出支前带负号推高好答案概率、落败支前带正号压低差答案概率（<code>E17-12</code> 有限差分最大误差仅 <strong><code>8.79e-11</code></strong>）。</p>
 <p>在固定总预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$ 下（截断采样区间 $[\epsilon_{\tau_{\mathrm{mask}}}, 1]$ 保有限二阶矩，如 <code>E17-13</code> 取 <code>[0.02, 1]</code>），<strong>VRPO</strong> 靠两根零额外算力支柱斩断方差。记 $Z$ 为单次前向随机抽样得到的条件 ELBO 值，$\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}$ 为抽 $n_{\tau_{\mathrm{mask}}}$ 个时间步、每步抽 $n_{\mathrm{mask}}$ 份掩码求出的样本均值。全方差分解给出第一根支柱：</p>
 <p id="eq-17-22" class="equation-anchor">$$\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{n_{\tau_{\mathrm{mask}}}\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$</p>
 <p>其中 $\mu(\tau_{\mathrm{mask}})=\mathbb{E}[Z\mid\tau_{\mathrm{mask}}]$ 与 $v(\tau_{\mathrm{mask}})=\mathrm{Var}(Z\mid\tau_{\mathrm{mask}})$ 为给定掩码时间的条件均值与方差。打个“全校量身高”的比方：若只有 8 次测量预算，把 8 次全花在同 1 个年级里（$1\times 8$），只压低了年级内波动，抽中矮年级还是高年级的跨年级误差丝毫未降；改去 8 个不同年级各量 1 人（$8\times 1$），才能最大化削减外层波动。<a class="eq-ref" href="#eq-17-22">式 (17-22)</a> 第二项在固定 $N_{\mathrm{mc}}$ 下恒定，因此唯有把时间步数拉满（$n_{\mathrm{mask}}=1, n_{\tau_{\mathrm{mask}}}=N_{\mathrm{mc}}$）才能最小化总方差。</p>
@@ -1876,7 +1876,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="16_safety-watermarking-privacy.html">← 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

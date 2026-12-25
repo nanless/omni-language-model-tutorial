@@ -463,7 +463,7 @@ $$
 > | Convention Pair | Figures (Fig. 7-SVG / Fig. 38b / Fig. 111) | Equations (Eq. 7-8 / Lab `E07-11`) |
 > |---|---|---|
 > | **Grounding floor** | Single-step audio attention $A_{\mathrm{aud}}(s)$ floor **$\ge 45\%$** (instantaneous look-back) | Chain-average grounding $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$ floor **`0.78`** (whole-chain mean) |
-> | **Turning-point peak** | Coarse 7-point grid peak at **`L = 40`** (`0.6613`; Fig. 7-SVG shades `L* ≈ 40`) | Exact token-by-token discrete peak at **`L* = 44`** (`0.6617`, `0.0004` apart) |
+> | **Turning-point peak** | Fig. 7-SVG shades the analytic peak **`L* ≈ 44`** (coarse 7-point grid peak sits at `L = 40`, `0.6613`) | Exact token-by-token discrete peak at **`L* = 44`** (`0.6617`, `0.0004` apart) |
 > | **Fig. 38(a) simulation** | Independent pedagogical curve peaks near **`48–50 tokens`** | Matches Eq. `(7-8)`'s inverted-U regime around `44` |
 
 <details data-pdf-mode="open-compact">

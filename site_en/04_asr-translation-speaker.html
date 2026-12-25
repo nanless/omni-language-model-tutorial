@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -420,7 +420,7 @@ $$</p>
 </ol>
 </details>
 <blockquote class="callout callout-boundary">
-<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: CTC assumes conditional independence across frames, lacks an internal language model, and emits at most one non-blank symbol per frame, strictly requiring $U \le T$ (even tighter with repeated letters, e.g., <code>"aa"</code> needs at least 3 frames). Fast speech that violates $U > T$ drives valid path count to zero.</p>
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: CTC assumes conditional independence across frames, lacks an internal language model, and emits at most one non-blank symbol per frame, strictly requiring $U \le T$ (even tighter with repeated letters, e.g., <code>"aa"</code> needs at least 3 frames). Fast speech that violates $U \le T$ (i.e., $U > T$) drives valid path count to zero.</p>
 </blockquote>
 <p>At inference time, framewise <strong>greedy decoding</strong> picks only the single brightest path $\arg\max_{\boldsymbol{\pi}} P(\boldsymbol{\pi}\mid\mathbf{X})$ rather than the text with highest marginal probability. As Table 4-1a shows (<code>E04-02</code>), greedy picks $(\varnothing,\varnothing)$ at $0.3025$ (empty string <code>""</code>), missing three paths collapsing to <code>"a"</code> with total marginal probability <strong><code>0.6975</code></strong>.</p>
 <p><strong>Prefix Beam Search</strong> merges equivalent paths frame by frame, but it must split every candidate prefix $\ell$ into <strong>two tracks</strong>: paths ending in blank $P_{\mathrm{b}}(\ell, t)$ and paths ending in non-blank $P_{\mathrm{nb}}(\ell, t)$ (with total $P(\ell, t) = P_{\mathrm{b}}(\ell, t) + P_{\mathrm{nb}}(\ell, t)$). Why are two tracks mandatory? Suppose our prefix is <code>"a"</code> and the next frame emits <code>'a'</code> again. If the previous frame ended in blank (like <code>a ∅</code>), the new <code>'a'</code> appends to form <strong><code>"aa"</code></strong>; if the previous frame was already <code>'a'</code> (like <code>∅ a</code>), the new <code>'a'</code> merges away and the text <strong>stays <code>"a"</code></strong>. Without remembering whether the last frame was blank, you cannot tell whether to merge or append. Below, $\ell \oplus k$ denotes <strong>string concatenation</strong> (e.g., <code>"a" ⊕ "b" = "ab"</code>), and $\mathrel{+}=$ accumulates probability from all paths feeding the same target prefix:</p>
@@ -2051,7 +2051,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

@@ -196,12 +196,12 @@ Mastering these eight inference switches prevents 90% of silent outputs, garbled
 
 | Flag / Switch | Why Set It | What Breaks When Misconfigured |
 | :--- | :--- | :--- |
-| **`use_audio_in_video` (`Qwen3-Omni` 3-way sync)** | Synchronizes video audio extraction, `<\|AUDIO\|>` expansion, and 3D TMRoPE clocks | Omitting it in any one of the three calls triggers placeholder-count mismatch errors or silently drops video audio |
+| **`use_audio_in_video` (`Qwen3-Omni` 3-way sync)** | Synchronizes video audio extraction, <code>&lt;&#124;AUDIO&#124;&gt;</code> expansion, and 3D TMRoPE clocks | Omitting it in any one of the three calls triggers placeholder-count mismatch errors or silently drops video audio |
 | **`sway_sampling_coef = -1.0` (`F5-TTS`)** | Concentrates flow-matching steps toward $t \to 0$ to lock in early acoustic structure | Changing to `0.0` (uniform) or `+1.0` visibly degrades clarity and blurs consonants at `nfe_step=16` |
 | **`cfg_strength` (`1.5–2.5`, `F5-TTS` flow TTS)** | Balances prompt adherence against latent distribution stability (`SAM Audio` runs CFG-free) | Exceeding `3.0` triggers guidance overshoot, causing harsh metallic clipping and unstable speaker timbre |
 | **`nfe_step` (`16–32`, undistilled flow matching)** | Keeps ODE numerical integration error bounded | Dropping below `8` steps without few-step distillation blurs spectra and strips high-frequency detail |
 | **`reranking_candidates = 8` (`SAM Audio`)** | Scores multiple generated candidates to pick the cleanest target separation | Lowering to `1` cuts reranking latency nearly linearly, yet leaves noticeably more multi-source crosstalk |
-| **`<\|endofprompt\|>` & `[háng][zhǎng]` (`CosyVoice 3`)** | Separates system instructions from reference transcripts and pins polyphone readings | Omitting `<\|endofprompt\|>` makes TTS speak the system prompt aloud; skipping inline pinyin misreads polyphones |
+| **<code>&lt;&#124;endofprompt&#124;&gt;</code> & `[háng][zhǎng]` (`CosyVoice 3`)** | Separates system instructions from reference transcripts and pins polyphone readings | Omitting <code>&lt;&#124;endofprompt&#124;&gt;</code> makes TTS speak the system prompt aloud; skipping inline pinyin misreads polyphones |
 | **Audio `<think>` budget cap (`64–128` tok)** | Stops non-grounded models from drifting into text-only speculation | Uncapped chains dilute acoustic attention and lower accuracy as thinking length grows (inverted scaling) |
 | **Streaming lookahead `160 ms` vs `480 ms` (`X-ASR`)** | `480 ms` hits the accuracy-latency elbow for streaming recognition | Squeezing below `160 ms` raises WER by over 1 percentage point on meetings and reverberant audio |
 

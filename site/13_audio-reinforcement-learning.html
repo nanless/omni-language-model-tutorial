@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -477,9 +477,11 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>实际音频训练中，采样一批完整语音轨迹耗时远大于反向传播，不能采一次就只更新一步。要复用旧快照 $\pi_{\mathrm{old}}$ 采好的样本连训多步，需拆成两步直觉：
-- <strong>第一步：重要性采样（老菜单试吃重加权）</strong>。昨天按老菜单概率 $\pi_{\mathrm{old}}$ 抽样试吃了一批菜，今天新策略 $\pi_\theta$ 调了各道菜的点单概率；不必重做一遍菜，只需把每条旧样本乘上新旧概率比 $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ 重加权，就能无偏估算新策略的期望。
-- <strong>第二步：PPO 悲观下界裁剪</strong>。如果某道冷门高分菜新旧比率冲到 <code>15×</code>，直接重加权会把参数一步拉飞。PPO 同时算出原始收益 $\rho_t \hat{A}$ 与把比率锁死在 $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ 里的保守收益，两者取较小值 $\min$——相当于“宁可少赚一点，也不冒着训崩的风险一步迈太远”：</p>
+<p>实际音频训练中，采样一批完整语音轨迹耗时远大于反向传播，不能采一次就只更新一步。要复用旧快照 $\pi_{\mathrm{old}}$ 采好的样本连训多步，需拆成两步直觉：</p>
+<ul>
+<li><strong>第一步：重要性采样（老菜单试吃重加权）</strong>。昨天按老菜单概率 $\pi_{\mathrm{old}}$ 抽样试吃了一批菜，今天新策略 $\pi_\theta$ 调了各道菜的点单概率；不必重做一遍菜，只需把每条旧样本乘上新旧概率比 $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ 重加权，就能无偏估算新策略的期望。</li>
+<li><strong>第二步：PPO 悲观下界裁剪</strong>。如果某道冷门高分菜新旧比率冲到 <code>15×</code>，直接重加权会把参数一步拉飞。PPO 同时算出原始收益 $\rho_t \hat{A}$ 与把比率锁死在 $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ 里的保守收益，两者取较小值 $\min$——相当于“宁可少赚一点，也不冒着训崩的风险一步迈太远”：</li>
+</ul>
 <p id="eq-13-2" class="equation-anchor">$$
 \mathbb{E}_{y\sim\pi_\theta}[f(y)]
 = \mathbb{E}_{y\sim\pi_{\mathrm{old}}}\!\left[\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{old}}(y\mid x)}\,f(y)\right],
@@ -726,7 +728,7 @@ $$</p>
 k_3(x) = x - \ln x - 1 \ge 0, \qquad
 x \triangleq \frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,\lt t})}{\pi_\theta(y_{j,t}\mid x, y_{j,\lt t})}
 $$</p>
-<p>其中 $x$ 表示参考策略与当前策略在同一步动作上的概率比，$k_3(x)$ 保证单步估计恒非负且在 $x = 1$ 处精确归零，三点手算一目了然：</p>
+<p>其中 $x$ 表示参考策略与当前策略在同一步动作上的概率比，$k_3(x)$ 保证单步估计恒非负且在 $x = 1$ 处精确归零，看三点手算对比即可分明：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（概率比 / 对数值）"><table>
 <thead>
 <tr>
@@ -1869,9 +1871,11 @@ $$</p>
 </details>
 <h3 id="sec-13-3-4">13.3.4 分布式显存总账、DeepSpeed ZeRO-2/3 音频头边界与训练框架分工</h3>
 <p><strong>一、帧率序列地板、BF16 显存会计与 Megatron 34 字节拆解（式 <code>13-15</code>）</strong></p>
-<p><code>50 / 25 / 12.5 / 6.25 Hz</code> 编码器每 10 分钟分别展开 <code>30,000 / 15,000 / 7,500 / 3,750</code> token（远超文本 <code>3.5 tok/s</code>），长音频训练须配 FlashAttention <code>varlen</code> 与激活重计算，并统一用 <strong><code>bfloat16</code> 计算 + <code>fp32</code> AdamW</strong> 防指数溢出。核心字节拆解：
-- <strong>静态 <code>16 B</code>/参数</strong>：BF16 权重 <code>2 B</code> + BF16 梯度 <code>2 B</code> + FP32 主权重 <code>4 B</code> + Adam 一阶矩 $m$ <code>4 B</code> + 二阶矩 $v$ <code>4 B</code>（ZeRO-1/2/3 依次切分 <code>12 / 14 / 16 B</code>）。
-- <strong>重计算峰值系数 <code>34 B</code></strong>：每层留 <code>2 B</code> 输入边界（$2L_{\mathrm{lyr}}$），反向重算单块时省去 FlashAttention 二次分数后，须暂存注意力子层（归一化/QKV/输出 <code>11 B</code>）与 $4d$ 前馈子层（升降维/激活 <code>23 B</code>），合 <code>34 B</code> 每 <code>B·S·d_model</code> 元素（Megatron-LM，<code>arXiv:2205.05198</code>）。</p>
+<p><code>50 / 25 / 12.5 / 6.25 Hz</code> 编码器每 10 分钟分别展开 <code>30,000 / 15,000 / 7,500 / 3,750</code> token（远超文本 <code>3.5 tok/s</code>），长音频训练须配 FlashAttention <code>varlen</code> 与激活重计算，并统一用 <strong><code>bfloat16</code> 计算 + <code>fp32</code> AdamW</strong> 防指数溢出。核心字节拆解：</p>
+<ul>
+<li><strong>静态 <code>16 B</code>/参数</strong>：BF16 权重 <code>2 B</code> + BF16 梯度 <code>2 B</code> + FP32 主权重 <code>4 B</code> + Adam 一阶矩 $m$ <code>4 B</code> + 二阶矩 $v$ <code>4 B</code>（ZeRO-1/2/3 依次切分 <code>12 / 14 / 16 B</code>）。</li>
+<li><strong>重计算峰值系数 <code>34 B</code></strong>：每层留 <code>2 B</code> 输入边界（$2L_{\mathrm{lyr}}$），反向重算单块时省去 FlashAttention 二次分数后，须暂存注意力子层（归一化/QKV/输出 <code>11 B</code>）与 $4d$ 前馈子层（升降维/激活 <code>23 B</code>），合 <code>34 B</code> 每 <code>B·S·d_model</code> 元素（Megatron-LM，<code>arXiv:2205.05198</code>）。</li>
+</ul>
 <p>记单卡局部参数 $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$，各 ZeRO 阶段单卡静态与重计算激活显存为：</p>
 <p id="eq-13-15" class="equation-anchor">$$
 M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
@@ -2244,7 +2248,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

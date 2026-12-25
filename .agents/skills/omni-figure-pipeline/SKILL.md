@@ -9,7 +9,7 @@ description: >-
 
 # Omni Figure Pipeline Runbook
 
-Ground truth: **169 + 169** bilingual figures (**99** quant: 44 Part 1 + 55 Part 2; **70** concept, with concept/architecture diagrams migrating progressively to declarative SVG via `scripts/svg_kit/*.py`; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,927** SHA-256 digests), **3,557** exact EN translation keys + **18** figure-specific overrides across **3** figures (`fig133`: 12, `fig117`: 4, `fig153`: 2), and **6** README SVGs (`<text>` floor `>= 9.6 px`, `<tspan>` subscripts `>= 8.4 px`).
+Ground truth: **169 + 169** bilingual figures (**99** quant: 44 Part 1 + 55 Part 2; **70** concept, with concept/architecture diagrams migrating progressively to declarative SVG via `scripts/svg_kit/*.py`; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,930** SHA-256 digests), **3,633** exact EN translation keys + **18** figure-specific overrides across **3** figures (`fig133`: 12, `fig117`: 4, `fig153`: 2), and **6** README SVGs (`<text>` floor `>= 9.6 px`, `<tspan>` subscripts `>= 8.4 px`).
 
 ## 1. Styling & Raster Format Contract
 

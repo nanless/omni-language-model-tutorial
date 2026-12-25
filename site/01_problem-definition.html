@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1159,10 +1159,10 @@ $$</p>
 <blockquote>
 <p><strong>30 秒代入验算</strong>：取 <code>12.5 Hz</code> 流式系统 $T_{\mathrm{hop}} = 80\ \mathrm{ms}$、$T_{\mathrm{proc}} = 35\ \mathrm{ms}$、$L_{\mathrm{net}} = 60\ \mathrm{ms}$（对应 <code>E01-09</code>）。严格因果（$N_{\mathrm{look}} = 0$）只攒当前 1 帧，$L_{\mathrm{alg}} = \mathbf{80.0\ \mathrm{ms}}$、总 TTFA 为 $80 + 35 + 60 = \mathbf{175.0\ \mathrm{ms}}$；若换作需要 <code>3</code> 帧右前瞻的流式模型，仅前瞻等待就多出 $3 \times 80 = \mathbf{240.0\ \mathrm{ms}}$，$L_{\mathrm{alg}}$ 跳至 <strong><code>320.0 ms</code></strong>、总 TTFA 升至 <strong><code>415.0 ms</code></strong>。</p>
 <p><strong>失效边界</strong>：<a class="eq-ref" href="#eq-1-8">式 (1-8)</a> 计量稳态帧移步进；无左端补零的冷启动第 0 帧须先攒齐完整分析窗长，比稳态多耗 $\Delta L_0 = T_{\mathrm{win}} - T_{\mathrm{hop}}$。以 <code>25 ms</code> 窗、<code>10 ms</code> 帧移做 2 帧合并为例，稳态每 <code>20 ms</code> 吐一组，但冷启动首组两帧重叠如下，必须等到 <code>35 ms</code> 才能凑齐（与<a href="00a_quickstart.html">入门前哨</a>一致；多层感受野见<a href="00_math-foundations.html#sec-0-2-3">第 0 章 §0.2.3</a>与<a href="02_acoustic-frontends-ssl.html">第 2 章</a>）：</p>
-<p><code>text
-帧0 (25 ms 窗): |--------- 0..25 ms ---------|
-帧1 (右移10ms):     |--------- 10..35 ms ---------|  -&gt; 首组 2 帧在 35 ms 齐备</code></p>
 </blockquote>
+<pre><code class="language-text">帧0 (25 ms 窗): |--------- 0..25 ms ---------|
+帧1 (右移10ms):     |--------- 10..35 ms ---------|  -&gt; 首组 2 帧在 35 ms 齐备
+</code></pre>
 <h3 id="sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</h3>
 <p>Stivers 等人（2009）跨十种语言的实证研究表明，人类自然对话的轮次停顿集中在约 <strong><code>200 ms</code></strong>。Levinson（2016）指出人脑组织一个词的发声本身需要超过 <code>600 ms</code>，人类之所以能卡在 <code>200 ms</code> 接话，是因为早在对方话音未落前约 <code>400 ms</code> 就已预测句尾并悄悄起跑。反观范式 A 级联管线，五个模块被迫串行等待，总语音到语音延迟（V2V）是关键路径五段耗时的简单相加：</p>
 <p id="eq-1-9" class="equation-anchor">$$
@@ -1722,7 +1722,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 声音信号、信息论与序列注意力按需基石</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

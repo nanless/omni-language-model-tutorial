@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -181,7 +181,7 @@ window.MathJax = {
 <ul>
 <li><strong>差分隐私（训练侧统计防记忆）</strong>：通过在梯度裁剪与参数更新中注入校准噪声（如 DP-SGD），以数学参数 $(\varepsilon, \delta)$ 约束模型权重是否泄露“某条录音曾参与训练”的成员推断信息；它<strong>不会改动</strong>单次在线推理波形中直接暴露的说话人音色与声道共振峰。</li>
 <li><strong>声纹脱敏 / 语音匿名化（输入与传输侧去标识）</strong>：在音频离开端侧或入云处理前，经 McAdams 极点移位或神经解耦重合成抹除或替换原始说话人身份特征，以拉高攻击者声纹验证 EER 为目标，同时保持 ASR 可懂度与韵律效用；它<strong>不提供</strong>训练集级别的 $(\varepsilon, \delta)$ 统计记忆上界。</li>
-<li><strong>工程协作</strong>：训练期用差分隐私与去重防模型背诵原始语料，采集与推理链路用声纹匿名化与 BIPA 授权闭环防止生物识别特征外泄。</li>
+<li><strong>工程协作</strong>：训练期用差分隐私与去重防模型背诵原始语料，采集与推理链路用声纹匿名化与 BIPA 授权流程防止生物识别特征外泄。</li>
 </ul>
 </blockquote>
 <p>当零样本语音克隆只需 3 秒参考音频、全双工对话智能体能够实时聆听并调用外部工具时，声音已成为直接暴露于对抗攻击、身份冒用、隐蔽指令劫持与跨法域监管审查的高敏接口。如果一套全模态语音系统在公开榜单上取得很高的识别与合成精度，却会被一段背景音或耳语轻易诱导越狱，或者生成的合成人声经过一次普通神经编解码转码便丢失溯源标记，那么它很难在真实业务中安全合规地长期运行。</p>
@@ -431,7 +431,7 @@ window.MathJax = {
 </table></div>
 </blockquote>
 <h3 id="sec-16-1-4">16.1.4 生产级三道纵深多模态防御栈</h3>
-<p>在工程落地层面，不妨沿着一条典型攻击场景观察防御闭环——“用户正在与全双工银行助手通话，客厅电视广告突然在背景里插播隐蔽转账指令”——看三道防线如何层层截杀：</p>
+<p>在工程落地层面，不妨沿着一条典型攻击场景观察整条防御链路——“用户正在与全双工银行助手通话，客厅电视广告突然在背景里插播隐蔽转账指令”——看三道防线如何层层截杀：</p>
 <ul>
 <li><strong>第一道 · 输入层前景源分离与交叉核验（<code>CADV</code>）</strong>：在进入音频编码器前将前景授权人声与背景扬声器信号分离，再把前景转写与原始混音做交叉一致性核验。在 <code>E16-01</code> 中，面对信干比仅 <code>8.0 dB</code>、原始注入成功率高达 <strong><code>80.22%</code></strong> 的背景攻击，<code>+14.0 dB</code> 分离增益将有效 SIR 推至 <code>22.0 dB</code>，注入成功率骤降至 <strong><code>2.93%</code></strong>（相对削减 <strong><code>96.35%</code></strong>）。</li>
 <li><strong>第二道 · 双层解耦多模态护栏（<code>AudioGuard</code> / <code>SALMONN-Guard</code>）</strong>：并行运行 <code>SoundGuard</code>（波形与声学事件探测）和 <code>ContentGuard</code>（语义审核）并取逻辑或拦截。在 <code>E16-03</code> 的 200 条评测样本中，纯文本护栏对 50 条声文组合伤害漏检率达 <strong><code>100.0%</code></strong>（整体 F1 仅 <code>0.6667</code>），双层护栏将漏检率压至 <strong><code>0.0%</code></strong>（F1 达 <code>1.0000</code>）。</li>
@@ -1630,13 +1630,13 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 </ol>
 </details>
 <blockquote>
-<p><strong>失效边界</strong>：静态合规规则引擎仅核验声明配置，不能替代运行时链路审计；若下游 CDN 转码静默剥离 <code>C2PA 2.5</code> 清单或未实际演练 10 个工作日 TCPA 撤回停呼闭环，线上仍会出现合规事故。</p>
+<p><strong>失效边界</strong>：静态合规规则引擎仅核验声明配置，不能替代运行时链路审计；若下游 CDN 转码静默剥离 <code>C2PA 2.5</code> 清单或未实际演练 10 个工作日 TCPA 撤回停呼流程，线上仍会出现合规事故。</p>
 </blockquote>
 <p><strong>发版前四红线快速自查清单</strong>：</p>
 <ul>
 <li>[ ] <strong>禁令门禁</strong>：欧盟职场与教育语音链路默认关闭副语言情感识别输出（EU Art. 5）。</li>
 <li>[ ] <strong>双层溯源与免费检测</strong>：输出流同步写入抗重编码水印与 <code>C2PA 2.5</code> / <code>GB 45438-2025</code> 元数据，并面向加州用户提供免费公开检测入口（<code>CA SB 1000</code> 零 MAU 豁免，可用 <code>SynthID.com</code> 同类公开核验）。</li>
-<li>[ ] <strong>首句披露与撤回闭环</strong>：对话智能体开场第 1 句声明 AI 身份；美国外呼逐通校验事前同意并压测 <strong>10 个工作日</strong>任意合理方式撤回停呼（FCC TCPA）。</li>
+<li>[ ] <strong>首句披露与撤回流程</strong>：对话智能体开场第 1 句声明 AI 身份；美国外呼逐通校验事前同意并压测 <strong>10 个工作日</strong>任意合理方式撤回停呼（FCC TCPA）。</li>
 <li>[ ] <strong>声纹与克隆授权</strong>：声纹留存落齐 <code>BIPA §15 / SB 2979</code> 书面释放，音色克隆强制核验权利授权（ELVIS Act），并预留 <code>NO FAKES Act</code> 下架接口。</li>
 </ul>
 <hr />
@@ -1821,7 +1821,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <li>场景 2：欧盟已过 <code>2026-12-02</code> 宽限期的合成对话代理（仅带单层 C2PA、缺抗重编码水印）；</li>
 <li>场景 3：中国合成播客（仅显式提示、缺 <code>GB 45438-2025</code> 隐式元数据）；</li>
 <li>场景 4：美国未获事前同意 AI 外呼（兼无授权声纹留存与克隆第三方声音），以及面向加州提供生成音频（月活 8 万）却缺免费检测工具的配置；</li>
-<li>场景 5：配齐欧中美全部显隐双标、<code>C2PA 2.5</code> + 抗重编码水印、公开免费验证入口、首句披露与事前同意/撤回闭环的跨区系统。</li>
+<li>场景 5：配齐欧中美全部显隐双标、<code>C2PA 2.5</code> + 抗重编码水印、公开免费验证入口、首句披露与事前同意/撤回机制的跨区系统。</li>
 </ul>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
@@ -1930,7 +1930,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
     <nav class="pager" aria-label="章节翻页"><a href="15_evaluation-benchmarks-selection.html">← 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

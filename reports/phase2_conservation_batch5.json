@@ -1,6 +1,6 @@
 {
   "schema_version": "phase2_conservation_v1",
-  "baseline_git_head": "37f9a400fa8bed7ac2962b9fe16e62f7f3884eae",
+  "baseline_git_head": "41e7f1f6eee98be35ec59f9f9c358ac2f82a9de5",
   "baseline_commit_date": "2026-12-25",
   "summary_counts": {
     "chapters_zh": 26,
@@ -82,7 +82,7 @@
         "file": "00_math-foundations.md",
         "bytes": 105809,
         "lines": 1106,
-        "sha256": "44d3a4159c739fbde40eca315d3d58ef1a79cdb25dabdf9c46198ad5002b899f"
+        "sha256": "f36a00cf1dc952d6a90e44cce0998355c395ed2f9f79e51a1a1c2f8abc3ba229"
       },
       {
         "file": "00_overview.md",
@@ -98,9 +98,9 @@
       },
       {
         "file": "01_problem-definition.md",
-        "bytes": 91833,
+        "bytes": 91824,
         "lines": 873,
-        "sha256": "70af8b157b5d4f329d6c58c02f66c71f36b84a0ae4e3b53da5888913ad4d7710"
+        "sha256": "4e591558ce0e283aab66ddb5f95c81553b5d264d2dfc28acea564e074b3d82d2"
       },
       {
         "file": "02_acoustic-frontends-ssl.md",
@@ -110,9 +110,9 @@
       },
       {
         "file": "03_neural-codecs-tokenizers.md",
-        "bytes": 120596,
+        "bytes": 120605,
         "lines": 1320,
-        "sha256": "d340c429cbe2ba82eedcec1a2f5360b4fa34e65f57bf258d157eb3012de7e56b"
+        "sha256": "54833a27bb8d149c011cde6ed0314a36df8ad35a770cf371ffb1780408bd4236"
       },
       {
         "file": "04_asr-translation-speaker.md",
@@ -122,21 +122,21 @@
       },
       {
         "file": "05_tts-speech-generation.md",
-        "bytes": 122158,
+        "bytes": 122173,
         "lines": 1179,
-        "sha256": "7dfcb7bb48b9d18ff01bde9c7f3ec45fa302245fe89a83bd10de7da088969810"
+        "sha256": "ff5c1854de8a3744dc1198faca19a995b76d5381658542c04ed64dbbf0c50e15"
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "bytes": 109471,
+        "bytes": 109399,
         "lines": 1500,
-        "sha256": "6226d6bd43f02e3cdde7c001e47b2285fe208ec3d83b78c717ff3a66a823c943"
+        "sha256": "afb22c3d5d189bc4df12ed7ca4d94839de972f7ab24697fff6d142141c029d2b"
       },
       {
         "file": "07_audio-understanding-reasoning.md",
-        "bytes": 108363,
+        "bytes": 108381,
         "lines": 1206,
-        "sha256": "6395d00984781e369f2e1461d1bf005ee7f750c11f5572d4fabc74c63189cfc5"
+        "sha256": "9d1e260f7a3f40cd31242bce21f2db192d72ca2992c297f6008b5736b735088a"
       },
       {
         "file": "08_music-sfx-av-generation.md",
@@ -158,9 +158,9 @@
       },
       {
         "file": "11_data-engineering-and-multimodal-pretraining.md",
-        "bytes": 110345,
+        "bytes": 110363,
         "lines": 903,
-        "sha256": "d8b520fab2137929465bbb255a5f554697fc74dcce0fb7b48677cb7bb0e5fae3"
+        "sha256": "f5159ea206cc48a43c4e2ab83304d9d11abf64f3fba764d29be9716dbfc48327"
       },
       {
         "file": "12_multimodal-sft-and-preference.md",
@@ -170,33 +170,33 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "bytes": 116760,
-        "lines": 1069,
-        "sha256": "7068f991088d8ce958d24b82c85a96db0a8bbc9faade18209b0536025a4eefff"
+        "bytes": 116771,
+        "lines": 1071,
+        "sha256": "3e1bda02383636050f6fe2b7165d53bc8cbdc272c5ba8937da2ce8e670594c7d"
       },
       {
         "file": "14_streaming-serving-edge.md",
         "bytes": 130406,
         "lines": 1123,
-        "sha256": "5a9201101b531d1af47cbf2d4714c9c7f3917d5227df78e67958ca06790a7d1c"
+        "sha256": "690cec1d185f928289fd67818aab1109b053d3b5a8e6b94f4171929fb02d2c92"
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "bytes": 109268,
-        "lines": 1022,
-        "sha256": "2cf87763854ca53b49520cb9a6774cb3d56f533587e7471b3bc2577857c9f4b7"
+        "bytes": 109653,
+        "lines": 1028,
+        "sha256": "5d9d22d6fe72e5a57e1aa59ee6de6a7431b68e01072aa52025e1c9fb2fffb2cf"
       },
       {
         "file": "16_safety-watermarking-privacy.md",
-        "bytes": 124250,
+        "bytes": 124256,
         "lines": 1007,
-        "sha256": "ddeee30a1d0343dbe3823bc33d25c578f605a344cce5115a7a183aeb49be904c"
+        "sha256": "48b720c46e1c1d56f216e3a1724384fe56400d4e9051fb245263aaf0ef5316bb"
       },
       {
         "file": "17_continuous-and-diffusion-audio-lm.md",
         "bytes": 120595,
         "lines": 951,
-        "sha256": "c78047c26d6ddc1c320f99e51c468d92506437ae740491168271f9bd08b6dac1"
+        "sha256": "1fe0f538902629c9699c04d261b3f27aa17c105f33f1f8ccd703a40981e200a7"
       },
       {
         "file": "18_spatial-array-enhancement-bridge.md",
@@ -206,15 +206,15 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "bytes": 102101,
-        "lines": 811,
-        "sha256": "5465f2be574119b423ab4a01cba75d2300abc2c969b1d0c049cb0eafdd786114"
+        "bytes": 102102,
+        "lines": 812,
+        "sha256": "ad99205dd05bda211bf9584fe3a282d1a643e193a6be30a2733f044e70e85264"
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "bytes": 93947,
-        "lines": 699,
-        "sha256": "a465d0079f35d253b5f01d483e164663be8a67f841b09a6b092635f587075bdd"
+        "bytes": 93948,
+        "lines": 700,
+        "sha256": "f5662ab765f944b79dedc81cc4827a89e6cbafb307485130a65a43658c3d7805"
       },
       {
         "file": "21_appendix-symbols-math.md",
@@ -1926,98 +1926,98 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 141,
+        "line": 142,
         "tag": "13-2",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 191,
+        "line": 192,
         "tag": "13-3",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 257,
+        "line": 258,
         "tag": "13-4",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 293,
+        "line": 294,
         "tag": "13-5",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 338,
+        "line": 339,
         "tag": "13-6",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 368,
+        "line": 369,
         "tag": "13-7",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 415,
+        "line": 416,
         "tag": "13-8",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 432,
+        "line": 433,
         "tag": "13-9",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 483,
+        "line": 484,
         "tag": "13-10",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 513,
+        "line": 514,
         "tag": "13-11",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 716,
+        "line": 717,
         "tag": "13-12",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 733,
+        "line": 734,
         "tag": "13-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 780,
+        "line": 781,
         "tag": "13-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 832,
+        "line": 834,
         "tag": "13-15",
         "is_numeric": true,
         "in_display_math": true
@@ -2241,35 +2241,35 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 652,
+        "line": 658,
         "tag": "15-11, 15-12, 15-15",
         "is_numeric": false,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 667,
+        "line": 673,
         "tag": "15-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 668,
+        "line": 674,
         "tag": "15-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 700,
+        "line": 706,
         "tag": "15-16",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 710,
+        "line": 716,
         "tag": "15-17",
         "is_numeric": true,
         "in_display_math": true
@@ -2920,14 +2920,14 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 562,
+        "line": 563,
         "tag": "19-21",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 592,
+        "line": 593,
         "tag": "19-22",
         "is_numeric": true,
         "in_display_math": true
@@ -3018,21 +3018,21 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 431,
+        "line": 432,
         "tag": "20-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 439,
+        "line": 440,
         "tag": "20-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 453,
+        "line": 454,
         "tag": "20-15",
         "is_numeric": true,
         "in_display_math": true
@@ -5819,7 +5819,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 134,
+        "line": 135,
         "section": "sec-13-1-2",
         "tag": "13-2",
         "is_numeric": true,
@@ -5828,7 +5828,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 185,
+        "line": 186,
         "section": "sec-13-1-3",
         "tag": "13-3",
         "is_numeric": true,
@@ -5837,7 +5837,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 251,
+        "line": 252,
         "section": "sec-13-2-1",
         "tag": "13-4",
         "is_numeric": true,
@@ -5846,7 +5846,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 279,
+        "line": 280,
         "section": "sec-13-2-1",
         "tag": "13-5",
         "is_numeric": true,
@@ -5855,7 +5855,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 334,
+        "line": 335,
         "section": "sec-13-2-1",
         "tag": "13-6",
         "is_numeric": true,
@@ -5864,7 +5864,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 362,
+        "line": 363,
         "section": "sec-13-2-1",
         "tag": "13-7",
         "is_numeric": true,
@@ -5873,7 +5873,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 404,
+        "line": 405,
         "section": "sec-13-2-2",
         "tag": "13-8",
         "is_numeric": true,
@@ -5882,7 +5882,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 429,
+        "line": 430,
         "section": "sec-13-2-2",
         "tag": "13-9",
         "is_numeric": true,
@@ -5891,7 +5891,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 479,
+        "line": 480,
         "section": "sec-13-2-3",
         "tag": "13-10",
         "is_numeric": true,
@@ -5900,7 +5900,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 501,
+        "line": 502,
         "section": "sec-13-2-3",
         "tag": "13-11",
         "is_numeric": true,
@@ -5909,7 +5909,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 706,
+        "line": 707,
         "section": "sec-13-3-1",
         "tag": "13-12",
         "is_numeric": true,
@@ -5918,7 +5918,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 723,
+        "line": 724,
         "section": "sec-13-3-1",
         "tag": "13-13",
         "is_numeric": true,
@@ -5927,7 +5927,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 771,
+        "line": 772,
         "section": "sec-13-3-2",
         "tag": "13-14",
         "is_numeric": true,
@@ -5936,7 +5936,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 822,
+        "line": 824,
         "section": "sec-13-3-4",
         "tag": "13-15",
         "is_numeric": true,
@@ -6224,7 +6224,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 646,
+        "line": 652,
         "section": "sec-15-7-1",
         "tag": "15-11, 15-12, 15-15",
         "is_numeric": false,
@@ -6233,7 +6233,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 667,
+        "line": 673,
         "section": "sec-15-7-1",
         "tag": "15-13",
         "is_numeric": true,
@@ -6242,7 +6242,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 668,
+        "line": 674,
         "section": "sec-15-7-1",
         "tag": "15-14",
         "is_numeric": true,
@@ -6251,7 +6251,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 699,
+        "line": 705,
         "section": "sec-15-7-3",
         "tag": "15-16",
         "is_numeric": true,
@@ -6260,7 +6260,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 709,
+        "line": 715,
         "section": "sec-15-7-3",
         "tag": "15-17",
         "is_numeric": true,
@@ -7097,7 +7097,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 562,
+        "line": 563,
         "section": "sec-19-5-3",
         "tag": "19-21",
         "is_numeric": true,
@@ -7106,7 +7106,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 592,
+        "line": 593,
         "section": "sec-19-5-4",
         "tag": "19-22",
         "is_numeric": true,
@@ -7223,7 +7223,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 431,
+        "line": 432,
         "section": "sec-20-3-4",
         "tag": "20-13",
         "is_numeric": true,
@@ -7232,7 +7232,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 435,
+        "line": 436,
         "section": "sec-20-3-4",
         "tag": "20-14",
         "is_numeric": true,
@@ -7241,7 +7241,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 453,
+        "line": 454,
         "section": "sec-20-3-4",
         "tag": "20-15",
         "is_numeric": true,
@@ -11906,7 +11906,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 919,
+        "line": 921,
         "section": "sec-13-4-3",
         "id": "e13-01",
         "heading_code": "E13-01",
@@ -11928,7 +11928,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 944,
+        "line": 946,
         "section": "sec-13-4-3",
         "id": "e13-02",
         "heading_code": "E13-02",
@@ -11950,7 +11950,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 972,
+        "line": 974,
         "section": "sec-13-4-3",
         "id": "e13-03",
         "heading_code": "E13-03",
@@ -11972,7 +11972,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 997,
+        "line": 999,
         "section": "sec-13-4-3",
         "id": "e13-07",
         "heading_code": "E13-07",
@@ -11994,7 +11994,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1024,
+        "line": 1026,
         "section": "sec-13-4-3",
         "id": "e13-04",
         "heading_code": "E13-04",
@@ -12008,7 +12008,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1033,
+        "line": 1035,
         "section": "sec-13-4-3",
         "id": "e13-05",
         "heading_code": "E13-05",
@@ -12022,7 +12022,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1042,
+        "line": 1044,
         "section": "sec-13-4-3",
         "id": "e13-06",
         "heading_code": "E13-06",
@@ -12036,7 +12036,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1050,
+        "line": 1052,
         "section": "sec-13-4-3",
         "id": "e13-08",
         "heading_code": "E13-08",
@@ -12322,7 +12322,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 768,
+        "line": 774,
         "section": "sec-15-8-2",
         "id": "e15-01",
         "heading_code": "E15-01",
@@ -12344,7 +12344,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 794,
+        "line": 800,
         "section": "sec-15-8-2",
         "id": "e15-02",
         "heading_code": "E15-02",
@@ -12364,7 +12364,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 811,
+        "line": 817,
         "section": "sec-15-8-2",
         "id": "e15-06",
         "heading_code": "E15-06",
@@ -12384,7 +12384,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 829,
+        "line": 835,
         "section": "sec-15-8-2",
         "id": "e15-10",
         "heading_code": "E15-10",
@@ -12402,7 +12402,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 841,
+        "line": 847,
         "section": "sec-15-8-2",
         "id": "e15-12",
         "heading_code": "E15-12",
@@ -12420,7 +12420,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 859,
+        "line": 865,
         "section": "sec-15-8-2",
         "id": "e15-03",
         "heading_code": "E15-03",
@@ -12438,7 +12438,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 871,
+        "line": 877,
         "section": "sec-15-8-2",
         "id": "e15-04",
         "heading_code": "E15-04",
@@ -12456,7 +12456,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 883,
+        "line": 889,
         "section": "sec-15-8-2",
         "id": "e15-05",
         "heading_code": "E15-05",
@@ -12474,7 +12474,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 895,
+        "line": 901,
         "section": "sec-15-8-2",
         "id": "e15-07",
         "heading_code": "E15-07",
@@ -12492,7 +12492,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 907,
+        "line": 913,
         "section": "sec-15-8-2",
         "id": "e15-08",
         "heading_code": "E15-08",
@@ -12510,7 +12510,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 919,
+        "line": 925,
         "section": "sec-15-8-2",
         "id": "e15-09",
         "heading_code": "E15-09",
@@ -12528,7 +12528,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 933,
+        "line": 939,
         "section": "sec-15-8-2",
         "id": "e15-11",
         "heading_code": "E15-11",
@@ -12546,7 +12546,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 945,
+        "line": 951,
         "section": "sec-15-8-2",
         "id": "e15-13",
         "heading_code": "E15-13",
@@ -12564,7 +12564,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 961,
+        "line": 967,
         "section": "sec-15-8-2",
         "id": "e15-14",
         "heading_code": "E15-14",
@@ -12582,7 +12582,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 973,
+        "line": 979,
         "section": "sec-15-8-2",
         "id": "e15-15",
         "heading_code": "E15-15",
@@ -12600,7 +12600,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 985,
+        "line": 991,
         "section": "sec-15-8-2",
         "id": "e15-16",
         "heading_code": "E15-16",
@@ -12677,12 +12677,12 @@
         "id": "e16-14",
         "heading_code": "E16-14",
         "details_count": 1,
-        "raw_chunk_sha256": "6e8d0f1875472677637c50aa26728661ab5f17bf4419092d939e473407d816f0",
-        "raw_stem_sha256": "9d46446cb34dfe6304c127cbff60992d3de054a455b6ffdfd0898ccd0c7d710f",
+        "raw_chunk_sha256": "8792d6a8ad74cca10211d9f909825a5a296ac2c73e099c4b6e65c57b96265747",
+        "raw_stem_sha256": "1f9f31260efe20b89946de97af27bdcf1b97b36884b47d8f3325f38a4e4fc9e5",
         "drawer_raw_sha256s": [
           "225fbd8ef8dbb96be440c89855c7ea6663ab32c44c88c5821ad2bd26fd888df3"
         ],
-        "migration_stem_sha256": "ed4bbdbfc36eb21c3aa7f75360f69d47beb3c5e4949f8c4895b91617c3fe102a",
+        "migration_stem_sha256": "0600c16cc5218034591b97a2a4a32a1d9d2d09c93ba084d670c85df1fffab77c",
         "migration_drawers_sha256s": [
           "653add28af1b70fd04aad375448a905e9e8e0430c45999ce04a4f2973772ac61"
         ],
@@ -13338,7 +13338,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 633,
+        "line": 634,
         "section": "sec-19-6-2",
         "id": "e19-01",
         "heading_code": "E19-01",
@@ -13356,7 +13356,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 648,
+        "line": 649,
         "section": "sec-19-6-2",
         "id": "e19-02",
         "heading_code": "E19-02",
@@ -13374,7 +13374,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 663,
+        "line": 664,
         "section": "sec-19-6-2",
         "id": "e19-04",
         "heading_code": "E19-04",
@@ -13392,7 +13392,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 678,
+        "line": 679,
         "section": "sec-19-6-2",
         "id": "e19-07",
         "heading_code": "E19-07",
@@ -13410,7 +13410,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 695,
+        "line": 696,
         "section": "sec-19-6-2",
         "id": "e19-10",
         "heading_code": "E19-10",
@@ -13428,7 +13428,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 714,
+        "line": 715,
         "section": "sec-19-6-2",
         "id": "e19-03",
         "heading_code": "E19-03",
@@ -13446,7 +13446,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 727,
+        "line": 728,
         "section": "sec-19-6-2",
         "id": "e19-05",
         "heading_code": "E19-05",
@@ -13464,7 +13464,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 740,
+        "line": 741,
         "section": "sec-19-6-2",
         "id": "e19-06",
         "heading_code": "E19-06",
@@ -13482,7 +13482,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 753,
+        "line": 754,
         "section": "sec-19-6-2",
         "id": "e19-08",
         "heading_code": "E19-08",
@@ -13500,7 +13500,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 765,
+        "line": 766,
         "section": "sec-19-6-2",
         "id": "e19-09",
         "heading_code": "E19-09",
@@ -13518,7 +13518,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 778,
+        "line": 779,
         "section": "sec-19-6-2",
         "id": "e19-11",
         "heading_code": "E19-11",
@@ -13536,7 +13536,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 790,
+        "line": 791,
         "section": "sec-19-6-2",
         "id": "e19-12",
         "heading_code": "E19-12",
@@ -13554,7 +13554,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 529,
+        "line": 530,
         "section": "sec-20-4-2",
         "id": "e20-01",
         "heading_code": "E20-01",
@@ -13572,7 +13572,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 542,
+        "line": 543,
         "section": "sec-20-4-2",
         "id": "e20-02",
         "heading_code": "E20-02",
@@ -13590,7 +13590,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 555,
+        "line": 556,
         "section": "sec-20-4-2",
         "id": "e20-03",
         "heading_code": "E20-03",
@@ -13608,7 +13608,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 572,
+        "line": 573,
         "section": "sec-20-4-2",
         "id": "e20-04",
         "heading_code": "E20-04",
@@ -13626,7 +13626,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 589,
+        "line": 590,
         "section": "sec-20-4-2",
         "id": "e20-05",
         "heading_code": "E20-05",
@@ -13644,7 +13644,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 610,
+        "line": 611,
         "section": "sec-20-4-2",
         "id": "e20-06",
         "heading_code": "E20-06",
@@ -13662,7 +13662,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 623,
+        "line": 624,
         "section": "sec-20-4-2",
         "id": "e20-07",
         "heading_code": "E20-07",
@@ -13680,7 +13680,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 640,
+        "line": 641,
         "section": "sec-20-4-2",
         "id": "e20-08",
         "heading_code": "E20-08",
@@ -13698,7 +13698,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 653,
+        "line": 654,
         "section": "sec-20-4-2",
         "id": "e20-09",
         "heading_code": "E20-09",
@@ -13716,7 +13716,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 665,
+        "line": 666,
         "section": "sec-20-4-2",
         "id": "e20-10",
         "heading_code": "E20-10",
@@ -13734,7 +13734,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 679,
+        "line": 680,
         "section": "sec-20-4-2",
         "id": "e20-11",
         "heading_code": "E20-11",
@@ -15273,49 +15273,49 @@
       {
         "figure": "svg/svg_ch13_grpo_diffro.svg",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 215,
+        "line": 216,
         "section": "sec-13-1-3"
       },
       {
         "figure": "fig56_ch11_grpo_zero_variance_collapse.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 383,
+        "line": 384,
         "section": "sec-13-2-1"
       },
       {
         "figure": "fig151_concept_grpo_vs_gspo_moe_routing.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 456,
+        "line": 457,
         "section": "sec-13-2-2"
       },
       {
         "figure": "fig57_ch11_diffro_gumbel_temp.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 554,
+        "line": 555,
         "section": "sec-13-2-3"
       },
       {
         "figure": "fig158_ch10_rl_gate_dapo_sapo_cispo.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 583,
+        "line": 584,
         "section": "sec-13-2-4"
       },
       {
         "figure": "fig58_ch11_duplexpo_fcdr_pareto.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 694,
+        "line": 695,
         "section": "sec-13-3-1"
       },
       {
         "figure": "fig124_concept_duplexpo_mgrd_windows.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 759,
+        "line": 760,
         "section": "sec-13-3-2"
       },
       {
         "figure": "svg/svg_ch13_flow_rl_zero_grid.svg",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 861,
+        "line": 863,
         "section": "sec-13-3-4"
       },
       {
@@ -15417,13 +15417,13 @@
       {
         "figure": "fig129_concept_selection_decision_tree.png",
         "chapter": "15_evaluation-benchmarks-selection.md",
-        "line": 579,
+        "line": 585,
         "section": "sec-15-6-1"
       },
       {
         "figure": "fig160_ch14_bt_elo_ci_fad_inf.png",
         "chapter": "15_evaluation-benchmarks-selection.md",
-        "line": 724,
+        "line": 730,
         "section": "sec-15-7-3"
       },
       {
@@ -15609,7 +15609,7 @@
       {
         "figure": "fig79_ch17_audiovla_multiclock_control.png",
         "chapter": "19_embodied-av-avatars-gui-agents.md",
-        "line": 582,
+        "line": 583,
         "section": "sec-19-5-3"
       },
       {
@@ -15657,7 +15657,7 @@
       {
         "figure": "fig82b_ch18_industrial_dcase_shift.png",
         "chapter": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 457,
+        "line": 458,
         "section": "sec-20-3-4"
       },
       {
@@ -15750,9 +15750,9 @@
       },
       {
         "file": "01_problem-definition.md",
-        "bytes": 98929,
+        "bytes": 98920,
         "lines": 873,
-        "sha256": "4365a14531cbb9e9affa2257222f2f525447590372f79a7d8b00ad33c518f0ec"
+        "sha256": "69392e728f28494a5da57dab4cb7e46948da35f609ed59d047229c2cee9a1a35"
       },
       {
         "file": "02_acoustic-frontends-ssl.md",
@@ -15768,27 +15768,27 @@
       },
       {
         "file": "04_asr-translation-speaker.md",
-        "bytes": 136914,
+        "bytes": 136932,
         "lines": 1228,
-        "sha256": "27bb289c30d29e49f0e6a031fcf11938a45d2ff0a97f3d0571ba86043d4b0146"
+        "sha256": "fd369478eaccb31236eb228a0f14dde3512cab59c61c2aa3c1f970f64b765946"
       },
       {
         "file": "05_tts-speech-generation.md",
-        "bytes": 119457,
+        "bytes": 119472,
         "lines": 1137,
-        "sha256": "fee858a1201778dd9618bc1a44fc1eec75e37b1bcb188fe5cf7e465613e19080"
+        "sha256": "fb0f8545e523d29031a6ffcd6f291511eea5386063bc58acabad2cc1ce5eb9d6"
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "bytes": 107607,
+        "bytes": 107535,
         "lines": 1494,
-        "sha256": "6293380246221b2c509b37bde1931c5a1fd70d0fcb270c9a95a0d003610da32d"
+        "sha256": "b29f6dab32ad9a9a1e353057c058ab306a2cc111085cd6472b2137b7b915a116"
       },
       {
         "file": "07_audio-understanding-reasoning.md",
-        "bytes": 102695,
+        "bytes": 102718,
         "lines": 1206,
-        "sha256": "e822e6386db0bc8d816fe173c05b217005060c664335f6248f708f0a7e9c4363"
+        "sha256": "bb0c2ee323d385c1969d565647bcf1bf1bc69b441389de82f53c8bf9e7bc3f06"
       },
       {
         "file": "08_music-sfx-av-generation.md",
@@ -15804,9 +15804,9 @@
       },
       {
         "file": "10_voice-agent-engineering.md",
-        "bytes": 138486,
+        "bytes": 138494,
         "lines": 1186,
-        "sha256": "bade3981b6404af7ca04d7cfd1f22b85b7e99c2f07127d882fcfb964b906cbb0"
+        "sha256": "8af7c6fe5675a894e06591fee4b522886817501bbc20eacc5699a66e8551bf48"
       },
       {
         "file": "11_data-engineering-and-multimodal-pretraining.md",
@@ -15822,21 +15822,21 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "bytes": 126698,
-        "lines": 1070,
-        "sha256": "bea64e5f86ee42527dde3c369acee0cf807538425cba75ec9b00a94b13d1043d"
+        "bytes": 126699,
+        "lines": 1071,
+        "sha256": "0597e5e13c8e1fc4c3fa5cec766fdc8cc34ca243610c303a1a74ac394207186a"
       },
       {
         "file": "14_streaming-serving-edge.md",
-        "bytes": 134635,
+        "bytes": 134651,
         "lines": 1123,
-        "sha256": "c37d220069006cbae8f18210b2085d1bfbc796afc2f3a503ba98b162f287d1d5"
+        "sha256": "c8374113fdc4c00d17052fec58a2d482d732b88ba932cb670e2791761aed903c"
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "bytes": 110870,
-        "lines": 1022,
-        "sha256": "3c48958f55ef40a7f4ffc19222c4952d2a4d30e7ea02c4f780ad59a3084a13e2"
+        "bytes": 111277,
+        "lines": 1028,
+        "sha256": "8c7c511cf7a045b4c8ab279cfddf3f159b3da146da7af7ab20f1779ff464e73e"
       },
       {
         "file": "16_safety-watermarking-privacy.md",
@@ -15858,15 +15858,15 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "bytes": 98880,
-        "lines": 809,
-        "sha256": "ad19c6a012226c90ed9fc5ea41cf4b887d097786e27eb24ac72ada46a0131e2b"
+        "bytes": 98881,
+        "lines": 810,
+        "sha256": "24ce7d700ad7947dc5fadfaf5cd000860143ac92c63a7a748f35f9f4d6049c43"
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "bytes": 88741,
-        "lines": 697,
-        "sha256": "d2ff38742bc02a81c6145d54ea897e1e3b4d74f648d503d503b7f8d6fd1ad4fd"
+        "bytes": 88742,
+        "lines": 698,
+        "sha256": "fd086b07368ff757d010071e54c1350b75e54ad3fec4e60711d545c5d4dbc033"
       },
       {
         "file": "21_appendix-symbols-math.md",
@@ -17578,98 +17578,98 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 141,
+        "line": 142,
         "tag": "13-2",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 191,
+        "line": 192,
         "tag": "13-3",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 257,
+        "line": 258,
         "tag": "13-4",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 293,
+        "line": 294,
         "tag": "13-5",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 338,
+        "line": 339,
         "tag": "13-6",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 368,
+        "line": 369,
         "tag": "13-7",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 415,
+        "line": 416,
         "tag": "13-8",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 432,
+        "line": 433,
         "tag": "13-9",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 483,
+        "line": 484,
         "tag": "13-10",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 513,
+        "line": 514,
         "tag": "13-11",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 716,
+        "line": 717,
         "tag": "13-12",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 733,
+        "line": 734,
         "tag": "13-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 780,
+        "line": 781,
         "tag": "13-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 833,
+        "line": 834,
         "tag": "13-15",
         "is_numeric": true,
         "in_display_math": true
@@ -17893,35 +17893,35 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 652,
+        "line": 658,
         "tag": "15-11, 15-12, 15-15",
         "is_numeric": false,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 667,
+        "line": 673,
         "tag": "15-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 668,
+        "line": 674,
         "tag": "15-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 700,
+        "line": 706,
         "tag": "15-16",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 710,
+        "line": 716,
         "tag": "15-17",
         "is_numeric": true,
         "in_display_math": true
@@ -18572,14 +18572,14 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 562,
+        "line": 563,
         "tag": "19-21",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 592,
+        "line": 593,
         "tag": "19-22",
         "is_numeric": true,
         "in_display_math": true
@@ -18670,21 +18670,21 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 429,
+        "line": 430,
         "tag": "20-13",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 437,
+        "line": 438,
         "tag": "20-14",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 451,
+        "line": 452,
         "tag": "20-15",
         "is_numeric": true,
         "in_display_math": true
@@ -21471,7 +21471,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 134,
+        "line": 135,
         "section": "sec-13-1-2",
         "tag": "13-2",
         "is_numeric": true,
@@ -21480,7 +21480,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 185,
+        "line": 186,
         "section": "sec-13-1-3",
         "tag": "13-3",
         "is_numeric": true,
@@ -21489,7 +21489,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 251,
+        "line": 252,
         "section": "sec-13-2-1",
         "tag": "13-4",
         "is_numeric": true,
@@ -21498,7 +21498,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 279,
+        "line": 280,
         "section": "sec-13-2-1",
         "tag": "13-5",
         "is_numeric": true,
@@ -21507,7 +21507,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 334,
+        "line": 335,
         "section": "sec-13-2-1",
         "tag": "13-6",
         "is_numeric": true,
@@ -21516,7 +21516,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 362,
+        "line": 363,
         "section": "sec-13-2-1",
         "tag": "13-7",
         "is_numeric": true,
@@ -21525,7 +21525,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 404,
+        "line": 405,
         "section": "sec-13-2-2",
         "tag": "13-8",
         "is_numeric": true,
@@ -21534,7 +21534,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 429,
+        "line": 430,
         "section": "sec-13-2-2",
         "tag": "13-9",
         "is_numeric": true,
@@ -21543,7 +21543,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 479,
+        "line": 480,
         "section": "sec-13-2-3",
         "tag": "13-10",
         "is_numeric": true,
@@ -21552,7 +21552,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 501,
+        "line": 502,
         "section": "sec-13-2-3",
         "tag": "13-11",
         "is_numeric": true,
@@ -21561,7 +21561,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 706,
+        "line": 707,
         "section": "sec-13-3-1",
         "tag": "13-12",
         "is_numeric": true,
@@ -21570,7 +21570,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 723,
+        "line": 724,
         "section": "sec-13-3-1",
         "tag": "13-13",
         "is_numeric": true,
@@ -21579,7 +21579,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 771,
+        "line": 772,
         "section": "sec-13-3-2",
         "tag": "13-14",
         "is_numeric": true,
@@ -21588,7 +21588,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 823,
+        "line": 824,
         "section": "sec-13-3-4",
         "tag": "13-15",
         "is_numeric": true,
@@ -21876,7 +21876,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 646,
+        "line": 652,
         "section": "sec-15-7-1",
         "tag": "15-11, 15-12, 15-15",
         "is_numeric": false,
@@ -21885,7 +21885,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 667,
+        "line": 673,
         "section": "sec-15-7-1",
         "tag": "15-13",
         "is_numeric": true,
@@ -21894,7 +21894,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 668,
+        "line": 674,
         "section": "sec-15-7-1",
         "tag": "15-14",
         "is_numeric": true,
@@ -21903,7 +21903,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 699,
+        "line": 705,
         "section": "sec-15-7-3",
         "tag": "15-16",
         "is_numeric": true,
@@ -21912,7 +21912,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 709,
+        "line": 715,
         "section": "sec-15-7-3",
         "tag": "15-17",
         "is_numeric": true,
@@ -22749,7 +22749,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 562,
+        "line": 563,
         "section": "sec-19-5-3",
         "tag": "19-21",
         "is_numeric": true,
@@ -22758,7 +22758,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 592,
+        "line": 593,
         "section": "sec-19-5-4",
         "tag": "19-22",
         "is_numeric": true,
@@ -22875,7 +22875,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 429,
+        "line": 430,
         "section": "sec-20-3-4",
         "tag": "20-13",
         "is_numeric": true,
@@ -22884,7 +22884,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 433,
+        "line": 434,
         "section": "sec-20-3-4",
         "tag": "20-14",
         "is_numeric": true,
@@ -22893,7 +22893,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 451,
+        "line": 452,
         "section": "sec-20-3-4",
         "tag": "20-15",
         "is_numeric": true,
@@ -27558,7 +27558,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 920,
+        "line": 921,
         "section": "sec-13-4-3",
         "id": "e13-01",
         "heading_code": "E13-01",
@@ -27580,7 +27580,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 945,
+        "line": 946,
         "section": "sec-13-4-3",
         "id": "e13-02",
         "heading_code": "E13-02",
@@ -27602,7 +27602,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 973,
+        "line": 974,
         "section": "sec-13-4-3",
         "id": "e13-03",
         "heading_code": "E13-03",
@@ -27624,7 +27624,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 998,
+        "line": 999,
         "section": "sec-13-4-3",
         "id": "e13-07",
         "heading_code": "E13-07",
@@ -27646,7 +27646,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1025,
+        "line": 1026,
         "section": "sec-13-4-3",
         "id": "e13-04",
         "heading_code": "E13-04",
@@ -27660,7 +27660,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1034,
+        "line": 1035,
         "section": "sec-13-4-3",
         "id": "e13-05",
         "heading_code": "E13-05",
@@ -27674,7 +27674,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1043,
+        "line": 1044,
         "section": "sec-13-4-3",
         "id": "e13-06",
         "heading_code": "E13-06",
@@ -27688,7 +27688,7 @@
       },
       {
         "file": "13_audio-reinforcement-learning.md",
-        "line": 1051,
+        "line": 1052,
         "section": "sec-13-4-3",
         "id": "e13-08",
         "heading_code": "E13-08",
@@ -27974,7 +27974,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 768,
+        "line": 774,
         "section": "sec-15-8-2",
         "id": "e15-01",
         "heading_code": "E15-01",
@@ -27996,7 +27996,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 794,
+        "line": 800,
         "section": "sec-15-8-2",
         "id": "e15-02",
         "heading_code": "E15-02",
@@ -28016,7 +28016,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 811,
+        "line": 817,
         "section": "sec-15-8-2",
         "id": "e15-06",
         "heading_code": "E15-06",
@@ -28036,7 +28036,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 829,
+        "line": 835,
         "section": "sec-15-8-2",
         "id": "e15-10",
         "heading_code": "E15-10",
@@ -28054,7 +28054,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 841,
+        "line": 847,
         "section": "sec-15-8-2",
         "id": "e15-12",
         "heading_code": "E15-12",
@@ -28072,7 +28072,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 859,
+        "line": 865,
         "section": "sec-15-8-2",
         "id": "e15-03",
         "heading_code": "E15-03",
@@ -28090,7 +28090,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 871,
+        "line": 877,
         "section": "sec-15-8-2",
         "id": "e15-04",
         "heading_code": "E15-04",
@@ -28108,7 +28108,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 883,
+        "line": 889,
         "section": "sec-15-8-2",
         "id": "e15-05",
         "heading_code": "E15-05",
@@ -28126,7 +28126,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 895,
+        "line": 901,
         "section": "sec-15-8-2",
         "id": "e15-07",
         "heading_code": "E15-07",
@@ -28144,7 +28144,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 907,
+        "line": 913,
         "section": "sec-15-8-2",
         "id": "e15-08",
         "heading_code": "E15-08",
@@ -28162,7 +28162,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 919,
+        "line": 925,
         "section": "sec-15-8-2",
         "id": "e15-09",
         "heading_code": "E15-09",
@@ -28180,7 +28180,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 933,
+        "line": 939,
         "section": "sec-15-8-2",
         "id": "e15-11",
         "heading_code": "E15-11",
@@ -28198,7 +28198,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 945,
+        "line": 951,
         "section": "sec-15-8-2",
         "id": "e15-13",
         "heading_code": "E15-13",
@@ -28216,7 +28216,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 961,
+        "line": 967,
         "section": "sec-15-8-2",
         "id": "e15-14",
         "heading_code": "E15-14",
@@ -28234,7 +28234,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 973,
+        "line": 979,
         "section": "sec-15-8-2",
         "id": "e15-15",
         "heading_code": "E15-15",
@@ -28252,7 +28252,7 @@
       },
       {
         "file": "15_evaluation-benchmarks-selection.md",
-        "line": 985,
+        "line": 991,
         "section": "sec-15-8-2",
         "id": "e15-16",
         "heading_code": "E15-16",
@@ -28990,7 +28990,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 633,
+        "line": 634,
         "section": "sec-19-6-2",
         "id": "e19-01",
         "heading_code": "E19-01",
@@ -29008,7 +29008,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 648,
+        "line": 649,
         "section": "sec-19-6-2",
         "id": "e19-02",
         "heading_code": "E19-02",
@@ -29026,7 +29026,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 663,
+        "line": 664,
         "section": "sec-19-6-2",
         "id": "e19-04",
         "heading_code": "E19-04",
@@ -29044,7 +29044,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 676,
+        "line": 677,
         "section": "sec-19-6-2",
         "id": "e19-07",
         "heading_code": "E19-07",
@@ -29062,7 +29062,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 693,
+        "line": 694,
         "section": "sec-19-6-2",
         "id": "e19-10",
         "heading_code": "E19-10",
@@ -29080,7 +29080,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 712,
+        "line": 713,
         "section": "sec-19-6-2",
         "id": "e19-03",
         "heading_code": "E19-03",
@@ -29098,7 +29098,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 725,
+        "line": 726,
         "section": "sec-19-6-2",
         "id": "e19-05",
         "heading_code": "E19-05",
@@ -29116,7 +29116,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 738,
+        "line": 739,
         "section": "sec-19-6-2",
         "id": "e19-06",
         "heading_code": "E19-06",
@@ -29134,7 +29134,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 751,
+        "line": 752,
         "section": "sec-19-6-2",
         "id": "e19-08",
         "heading_code": "E19-08",
@@ -29152,7 +29152,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 763,
+        "line": 764,
         "section": "sec-19-6-2",
         "id": "e19-09",
         "heading_code": "E19-09",
@@ -29170,7 +29170,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 776,
+        "line": 777,
         "section": "sec-19-6-2",
         "id": "e19-11",
         "heading_code": "E19-11",
@@ -29188,7 +29188,7 @@
       },
       {
         "file": "19_embodied-av-avatars-gui-agents.md",
-        "line": 788,
+        "line": 789,
         "section": "sec-19-6-2",
         "id": "e19-12",
         "heading_code": "E19-12",
@@ -29206,7 +29206,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 527,
+        "line": 528,
         "section": "sec-20-4-2",
         "id": "e20-01",
         "heading_code": "E20-01",
@@ -29224,7 +29224,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 540,
+        "line": 541,
         "section": "sec-20-4-2",
         "id": "e20-02",
         "heading_code": "E20-02",
@@ -29242,7 +29242,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 553,
+        "line": 554,
         "section": "sec-20-4-2",
         "id": "e20-03",
         "heading_code": "E20-03",
@@ -29260,7 +29260,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 570,
+        "line": 571,
         "section": "sec-20-4-2",
         "id": "e20-04",
         "heading_code": "E20-04",
@@ -29278,7 +29278,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 587,
+        "line": 588,
         "section": "sec-20-4-2",
         "id": "e20-05",
         "heading_code": "E20-05",
@@ -29296,7 +29296,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 608,
+        "line": 609,
         "section": "sec-20-4-2",
         "id": "e20-06",
         "heading_code": "E20-06",
@@ -29314,7 +29314,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 621,
+        "line": 622,
         "section": "sec-20-4-2",
         "id": "e20-07",
         "heading_code": "E20-07",
@@ -29332,7 +29332,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 638,
+        "line": 639,
         "section": "sec-20-4-2",
         "id": "e20-08",
         "heading_code": "E20-08",
@@ -29350,7 +29350,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 651,
+        "line": 652,
         "section": "sec-20-4-2",
         "id": "e20-09",
         "heading_code": "E20-09",
@@ -29368,7 +29368,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 663,
+        "line": 664,
         "section": "sec-20-4-2",
         "id": "e20-10",
         "heading_code": "E20-10",
@@ -29386,7 +29386,7 @@
       },
       {
         "file": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 677,
+        "line": 678,
         "section": "sec-20-4-2",
         "id": "e20-11",
         "heading_code": "E20-11",
@@ -30925,49 +30925,49 @@
       {
         "figure": "svg/svg_ch13_grpo_diffro.svg",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 215,
+        "line": 216,
         "section": "sec-13-1-3"
       },
       {
         "figure": "fig56_ch11_grpo_zero_variance_collapse.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 383,
+        "line": 384,
         "section": "sec-13-2-1"
       },
       {
         "figure": "fig151_concept_grpo_vs_gspo_moe_routing.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 456,
+        "line": 457,
         "section": "sec-13-2-2"
       },
       {
         "figure": "fig57_ch11_diffro_gumbel_temp.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 554,
+        "line": 555,
         "section": "sec-13-2-3"
       },
       {
         "figure": "fig158_ch10_rl_gate_dapo_sapo_cispo.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 583,
+        "line": 584,
         "section": "sec-13-2-4"
       },
       {
         "figure": "fig58_ch11_duplexpo_fcdr_pareto.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 694,
+        "line": 695,
         "section": "sec-13-3-1"
       },
       {
         "figure": "fig124_concept_duplexpo_mgrd_windows.png",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 759,
+        "line": 760,
         "section": "sec-13-3-2"
       },
       {
         "figure": "svg/svg_ch13_flow_rl_zero_grid.svg",
         "chapter": "13_audio-reinforcement-learning.md",
-        "line": 862,
+        "line": 863,
         "section": "sec-13-3-4"
       },
       {
@@ -31069,13 +31069,13 @@
       {
         "figure": "fig129_concept_selection_decision_tree.png",
         "chapter": "15_evaluation-benchmarks-selection.md",
-        "line": 579,
+        "line": 585,
         "section": "sec-15-6-1"
       },
       {
         "figure": "fig160_ch14_bt_elo_ci_fad_inf.png",
         "chapter": "15_evaluation-benchmarks-selection.md",
-        "line": 724,
+        "line": 730,
         "section": "sec-15-7-3"
       },
       {
@@ -31261,7 +31261,7 @@
       {
         "figure": "fig79_ch17_audiovla_multiclock_control.png",
         "chapter": "19_embodied-av-avatars-gui-agents.md",
-        "line": 582,
+        "line": 583,
         "section": "sec-19-5-3"
       },
       {
@@ -31309,7 +31309,7 @@
       {
         "figure": "fig82b_ch18_industrial_dcase_shift.png",
         "chapter": "20_clinical-neuro-and-scientific-acoustics.md",
-        "line": 455,
+        "line": 456,
         "section": "sec-20-3-4"
       },
       {
@@ -31389,8 +31389,8 @@
       },
       {
         "file": "02_asr_tts_and_omni_models.md",
-        "bytes": 53320,
-        "sha256": "7ba71e8c53c3a8e1703790725911d732fa54733418a52e1539d93cc41900b339"
+        "bytes": 53395,
+        "sha256": "ce4d57b39831a3546b26687ef435f9a07ef0614794daa76680234e11db11dfd2"
       },
       {
         "file": "03_training_sft_and_rl_recipes.md",
@@ -31399,8 +31399,8 @@
       },
       {
         "file": "04_serving_edge_and_voice_agents.md",
-        "bytes": 64089,
-        "sha256": "08bb8313092229d28aaf5d1ad382c297a399bf8c6ac98d7682dca88efa048715"
+        "bytes": 64764,
+        "sha256": "86824e9781d15996bc09cd92f53639ceac03cf483bd68e546e6bf90a45aae8b7"
       },
       {
         "file": "05_exercises_audio_and_labs.md",
@@ -31431,8 +31431,8 @@
       },
       {
         "file": "02_asr_tts_and_omni_models.md",
-        "bytes": 53798,
-        "sha256": "db972623febd1be29bf035b609801318122104cad5e5cebf2ddf54b6d7459d1f"
+        "bytes": 53873,
+        "sha256": "336b5795534468764ce3110836ebe43d7a244f24b4ca49d70e064c016504f45a"
       },
       {
         "file": "03_training_sft_and_rl_recipes.md",
@@ -31441,8 +31441,8 @@
       },
       {
         "file": "04_serving_edge_and_voice_agents.md",
-        "bytes": 63240,
-        "sha256": "b57ad9c98a01cb0d27c7db2a73bc24aaf41c831af394a5e4ee98cd2da7b4d26d"
+        "bytes": 63915,
+        "sha256": "ad43f6ed8d029eca45266dba9956c43019d7fa7a677cd805f0b8a48f7c599793"
       },
       {
         "file": "05_exercises_audio_and_labs.md",
@@ -40427,10 +40427,10 @@
         "reading_sha256": "c747b509b6588cb1ae7c6b19cd5be411132f84ca17511563f2a9c4484db799bf"
       },
       {
-        "zh": "chapters/15_evaluation-benchmarks-selection.md:1017",
-        "en": "chapters_en/15_evaluation-benchmarks-selection.md:1017",
+        "zh": "chapters/15_evaluation-benchmarks-selection.md:1023",
+        "en": "chapters_en/15_evaluation-benchmarks-selection.md:1023",
         "reference": "1812.08466v1",
-        "reading_sha256": "8256456b2569359802d91a35df9d5c25987057882e55f2999adda290b6bfb358"
+        "reading_sha256": "55b5c67209b8e1c395401599432bfd0b10da24fcf89afb919d4dcd757ae80690"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:84",
@@ -40517,10 +40517,10 @@
         "reading_sha256": "40c1359bcdbb7785152321917e349cfececc68859f18ed12420ab39913b7f203"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:700",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:698",
         "reference": "1912.10211v5",
-        "reading_sha256": "9c39ad0eced161d85338d39e204dcf32e7e8fdfa7255faf6bb4983018dd096a0"
+        "reading_sha256": "b1ce0cc364c0027966d308544d65902ee446166cc8d7684b44da031f1e83e379"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:288",
@@ -40685,10 +40685,10 @@
         "reading_sha256": "a4e694d6b571c40714e962741dc589eb7e7a8c62d29245a008f184989a906d16"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:696",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:694",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:697",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:695",
         "reference": "2102.12394v1",
-        "reading_sha256": "e23fa02682c0fb8bd817ac689e5473b7fc70df1896af4f63cec6158ac8594915"
+        "reading_sha256": "5e3be508e9da4c87e006435d62962eab788360f3839cd1196bb90fbad97a6c3f"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:31",
@@ -40763,10 +40763,10 @@
         "reading_sha256": "b29be6a7fb0e0d57d1b0912ec36331b98ada477e98ffeba5f796b6e18998f114"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:537",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:537",
+        "zh": "chapters/13_audio-reinforcement-learning.md:538",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:538",
         "reference": "2110.03549v2",
-        "reading_sha256": "da0fa9a73234c3ded90572229b1b3b0e31d6a224975c3f83d75830bfc2121490"
+        "reading_sha256": "c350314909f0a369f5c59727be3303c2348c07a8d4b91c810e0ab686474d1018"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:31",
@@ -40931,10 +40931,10 @@
         "reading_sha256": "bd9b7ca40574154207a50d704c795709d4abbfa8c3daa49870e0cbd81d9e1abb"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:1068",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:1069",
+        "zh": "chapters/13_audio-reinforcement-learning.md:1070",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:1070",
         "reference": "2205.05198v1",
-        "reading_sha256": "8a292cbcc88e2102141fe6525ecb6df02e448c7a66dd04b44cd193e69e7f1eca"
+        "reading_sha256": "34013ddab62fe4cf5de4755860903bf0599d074221cb3b0cf654d73d4124b719"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1044",
@@ -41021,16 +41021,16 @@
         "reading_sha256": "97c12546d9debf3ea848810006ccbe5aaaff4bf37703b23b14dafc79eef15cab"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:698",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:696",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
         "reference": "2210.12300v1",
-        "reading_sha256": "d5eee428cf07274a42383111937d0e964b1800f40e0f4cf93d25b4facacf4588"
+        "reading_sha256": "1625fc4afb03426af042926538f0876fac80f12ab8e7ed5191d3a0c168dc41c5"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:698",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:696",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
         "reference": "2210.14493v1",
-        "reading_sha256": "aafad70468b5ca1a8ba45cd4fc99eb90c2e3c68ea29c67c56c2c799bbe20c516"
+        "reading_sha256": "c23b9629bf728dc1a9658ec1882c16d2dfbe159c59f9c9959166aaeb4eef4b8c"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1179",
@@ -41309,10 +41309,10 @@
         "reading_sha256": "09b69cd01b794261416edb1a853dde3abfbf58c582fb7ea1214ba59259c58388"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:698",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:696",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
         "reference": "2308.04978v1",
-        "reading_sha256": "ef981398aa6348311d332ecfaf461086372b265abd523a842f22c49054939037"
+        "reading_sha256": "7376c2b0023c02595bc4dda39ba24f661eaab6e66111179734f14690c1fb5687"
       },
       {
         "zh": "chapters/08_music-sfx-av-generation.md:494",
@@ -41465,10 +41465,10 @@
         "reading_sha256": "361dd5c0d0c370cfde9f777c9c90a8f9078e61c1db51a87399417869ac0f7bd7"
       },
       {
-        "zh": "chapters/15_evaluation-benchmarks-selection.md:707",
-        "en": "chapters_en/15_evaluation-benchmarks-selection.md:707",
+        "zh": "chapters/15_evaluation-benchmarks-selection.md:713",
+        "en": "chapters_en/15_evaluation-benchmarks-selection.md:713",
         "reference": "2311.01616v1",
-        "reading_sha256": "bb1a38ebae480d1328d398d69558b3b6ece96626c9afac607b1a0e67bd819559"
+        "reading_sha256": "f445e33bfb6207c1f57e95fd5e120132ceae629171ec058f1d2f0310215433a5"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:145",
@@ -41675,10 +41675,10 @@
         "reading_sha256": "be19663bd7c84ff6f5c66d367d9039dbd1dd77c7cf735150cd71f54241007476"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2402.17485v3",
-        "reading_sha256": "dc448acbef47503fa5da3e7f165096a4d6324e32eb69b05ec638b3432fdb07f1"
+        "reading_sha256": "aa21c514a1f9c6beebfef9eb764694a6478537799e27c54528a608118bd4f2cd"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:845",
@@ -41831,10 +41831,10 @@
         "reading_sha256": "ca20c8b5c51478a20a0cd9ef6abf8e43d9c39e05dd3e63cf9b62a6d8a08b9377"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:698",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:696",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
         "reference": "2406.01253v3",
-        "reading_sha256": "4f10b3051b3f1a170ca4bae595b43fc978df1c80a62af7c8bce8acef9bff7fc8"
+        "reading_sha256": "61855ff2abc1a019da91c03139dd1751bbba475f91a00d5bc00fe50978eb68fe"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1176",
@@ -41915,10 +41915,10 @@
         "reading_sha256": "58f64b633e690ac30a7ec39a7645f37b555b6cfd2e8f51f515217d2d37d34a16"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:488",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:486",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:489",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:487",
         "reference": "2406.07250v1",
-        "reading_sha256": "1a73a4d56d2913a69d5cf3585e228d602473d9fae5f1127a57355b56679037c4"
+        "reading_sha256": "110f59f942021cde4e044deefbc6b630109869faad05a99ccbcd3f9c35fa57f0"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:274",
@@ -41963,10 +41963,10 @@
         "reading_sha256": "26283def22fdb22c385dc3766b1a00233218b4e886c81d7c265ba26fe2e1866e"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2406.08801v2",
-        "reading_sha256": "87157ca363b187a5ac5d8662a890d73dba7fae86468138525ba67148219a6a5b"
+        "reading_sha256": "8b25e3443c638e3111c8c8f42369577e6e24035bc9ad097390af0d220a510e76"
       },
       {
         "zh": "chapters/03_neural-codecs-tokenizers.md:703",
@@ -42083,10 +42083,10 @@
         "reading_sha256": "d2ea493753e217f6da7a447df114ad4413db248e47769ef5af144aba34d20502"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2407.08136v2",
-        "reading_sha256": "e9bfa552398454b4976e0031c1440f90c6a758e77af37f821c10f210a9c09747"
+        "reading_sha256": "ab047195fd476012821f333a50fb96293eb1eb1ea8e7480aa20e8271bc0d83b5"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:534",
@@ -42305,10 +42305,10 @@
         "reading_sha256": "1ed048ececa68d226296b3583603dbd6660b376fb368496a1a2c7b8fab163131"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2409.13268v1",
-        "reading_sha256": "28b8742d8089cbb3fe0ec94ede125a8304ca0248bf331934d0c31d772450757a"
+        "reading_sha256": "ef49f4c0165595b6dad96e0b0c4f96ffe57b8be48ed934c7a8af6ee1212577b7"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:259",
@@ -42413,10 +42413,10 @@
         "reading_sha256": "edc247e91a11852a4ce3988923f6dedd371e1f9e2795021bb7f89d1b5f55d97d"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2410.07718v2",
-        "reading_sha256": "0a2936825ba3845e6dfc5b863c3d5b26d3a0fad4e2c13b777ed897f562f6843b"
+        "reading_sha256": "7eadbe932f703895bb3526b323b66364c443dc82f8297d6bffb36473b5c1dc36"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:212",
@@ -42437,10 +42437,10 @@
         "reading_sha256": "b63b7aa2873b39facdc67cb0559ee15c3f4302fa0f6b7a9982c67b10b78eb2f9"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:656",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:656",
+        "zh": "chapters/13_audio-reinforcement-learning.md:657",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:657",
         "reference": "2410.11097v2",
-        "reading_sha256": "d5f79031aa15f33415fac69b1609cebe289228ba8d124453164fe74ea4a5accc"
+        "reading_sha256": "b7385179fcaa02d3848d5f4e0d2c1fd607d462e29b58d035823af69ecafc5379"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1048",
@@ -42497,10 +42497,10 @@
         "reading_sha256": "101aa2eaa472bb08a978f40bbd82e7a8718252599dd5275eebc828145e5a0f41"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:811",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:809",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:812",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:810",
         "reference": "2410.24164v4",
-        "reading_sha256": "26db3d5965fb42c4fabc46a35d2425c9c60b92dc71e5a40b6cd918d28abd13a3"
+        "reading_sha256": "e61b5aea89dfa99671e38477a1bffb8847bcc5a75d4955a0f72a4fb4f19fb6b9"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:495",
@@ -42527,10 +42527,10 @@
         "reading_sha256": "c09769b1b569bb262191d2ed8f8c26cefd66ff214760f0fc812bfb56a673dfad"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:487",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:485",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:488",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:486",
         "reference": "2411.07186v2",
-        "reading_sha256": "0ddabc6a5ea06b5fbd396490f27b532b63835d4247bdb8c6f8ed38d9874387cc"
+        "reading_sha256": "b4cce2aa947ca8843b9edfe748d337f18d6e79263368ce1bfb62a85cc7f8a64f"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1179",
@@ -42545,10 +42545,10 @@
         "reading_sha256": "5549bf8485a6cf49d55b4183c3a05e29460d23e31e10d356818637b44e74b3d1"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2411.10061v4",
-        "reading_sha256": "7fc977b7395d948f6aec4f4514bc81807eb7f3288cbb55ab065fba07266514fc"
+        "reading_sha256": "7db58eac1875d39960880bb14023c735e640b80eff2a56079ec217dc59607fce"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:70",
@@ -42557,10 +42557,10 @@
         "reading_sha256": "b9b5f38171cf3334b922ec6bf75f7b6d9cc72b1b47031d0e22a3d7c87e66bdab"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2411.16331v3",
-        "reading_sha256": "17fc39afe22a53dd4c50f4c5079eb64660a7a1b9c3bc604f0e8c89a07ca63a88"
+        "reading_sha256": "3f98dceb284064b684373770f9eabbbf45f00f536519cdfd9e17cf86962ca1e2"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1051",
@@ -42581,16 +42581,16 @@
         "reading_sha256": "a313715eaad009ddc54b66ee51b280f2604f241cf3c42f84eff5b4af6459d48a"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2412.00733v4",
-        "reading_sha256": "52f52d97a1544ce618a2fc7f55154715aaaaa34eeb08c939fb5d9a7b7ab7e258"
+        "reading_sha256": "41efe8b6327425f0ddfe9fb351158bcd3685978492f45af864bba7c506841b5b"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:489",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:487",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:490",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:488",
         "reference": "2412.01218v1",
-        "reading_sha256": "6b321d9ac342c00404d55464c2f8a57b6fcd125b4abd1ae08d222ed4ee4d6eea"
+        "reading_sha256": "0cf2aae489eee05b5101418d9cb4eee532d3dd4b9b8dfee801aab5b359fd6a2f"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:230",
@@ -42611,16 +42611,16 @@
         "reading_sha256": "20cb6367456afde93de6de34f8afa7d2a0b635f23e0248aeb88013f7d13ee717"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2412.04037v1",
-        "reading_sha256": "85142da4b2fc31285369191bde5135d406ccb9b6d3de1c79a262adb6c5130883"
+        "reading_sha256": "2d15ad8e4813b78e1c2b4dcbe757cd1ca83ba7781020eecb566f7b407c91de19"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2412.04448v1",
-        "reading_sha256": "94d4d5e2181aa86caa0d27c84e34247c3e1dfa799020418e6e641de25e906ad6"
+        "reading_sha256": "225e8cc91aba30029d6dccc886f2b080a7ab796be47eef7d6a6686b4ddc98c97"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:710",
@@ -42707,10 +42707,10 @@
         "reading_sha256": "ea4d2f1003a1001126a8ba460bcb422f5236c19a54adbdfaa2e86f62a8ae255c"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2501.10687v1",
-        "reading_sha256": "cc3499126ddd65e685bf5fb83dd304a0c609eb1898d3a93f69dffd9e6e3cc8d4"
+        "reading_sha256": "cbd0a60173780d289fcc39073eb475913e27b43d4251716ae16396cfe73affd3"
       },
       {
         "zh": "chapters/10_voice-agent-engineering.md:823",
@@ -42743,10 +42743,10 @@
         "reading_sha256": "02fab971d77487eeb84502d7451c53bd6d6af3fbfa10fa20a0a48932775974e7"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2502.01061v3",
-        "reading_sha256": "eddf585e898c0486e4210630bcb717e1629cab29454d6941b1e0d29be1506995"
+        "reading_sha256": "d6ccc1fb9761d754e27ce7fe80d701cb1cd08fcacd396e3d66dfa4d58a829561"
       },
       {
         "zh": "chapters/12_multimodal-sft-and-preference.md:326",
@@ -42953,10 +42953,10 @@
         "reading_sha256": "ddcb5af7a8ebdb3d6eb84cafed8e79fd3cd7b013e2fe65a8d4b6cfd4b5e35736"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:324",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:324",
+        "zh": "chapters/13_audio-reinforcement-learning.md:325",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:325",
         "reference": "2503.05379v2",
-        "reading_sha256": "7e2d446747fb1071c487e8621b358c42437eb2d95acc99e2eb8384ad842c9cdc"
+        "reading_sha256": "057dfed313533df356455e8c841d612c17ed8a60ea27503c2beaab7f8948eb8f"
       },
       {
         "zh": "chapters/08_music-sfx-av-generation.md:832",
@@ -42977,16 +42977,16 @@
         "reading_sha256": "c3a63072585305a767d647be1189cad59a671f584bbf53a380554f24539f19f4"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:574",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:574",
+        "zh": "chapters/13_audio-reinforcement-learning.md:575",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:575",
         "reference": "2503.14476v1",
-        "reading_sha256": "215778a9b58dda8ad19527a1ecdc69e1a3bfa8fef0471026234d14a0f2fca0ab"
+        "reading_sha256": "bc1b31b75fa4a217f76fcf5d345b174fa082d5f39a1718d39527b9e18454ab5c"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:811",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:809",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:812",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:810",
         "reference": "2503.14734v2",
-        "reading_sha256": "40f9147377538e72d8798e0a61677bafb8e6e1d2b5a949f2711032384f2c07fb"
+        "reading_sha256": "0149c0bc79878f3a1afef8df13a302237f6f4e084f2c1b47f88a9ac2b74d1890"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:233",
@@ -43013,10 +43013,10 @@
         "reading_sha256": "7018aa18196252eac9aaddda40b5a4555e26eecf9e854684a73bb184e5a01fbb"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:575",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:575",
+        "zh": "chapters/13_audio-reinforcement-learning.md:576",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:576",
         "reference": "2503.20783v2",
-        "reading_sha256": "4ea431f511eb122f1ae8c85cb4c3ae033b78132852f6f69cdefc72e53e5b86d4"
+        "reading_sha256": "b1167e0cad52dc135beea37c7aedf4462589b4346604ec6c28302cb1efe2aa9e"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1177",
@@ -43025,16 +43025,16 @@
         "reading_sha256": "9faf2e2f8e8295df38875165e948f411be9ee9a0373084168e2d57ff71a4305e"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:326",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:326",
+        "zh": "chapters/13_audio-reinforcement-learning.md:327",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:327",
         "reference": "2504.02407v3",
-        "reading_sha256": "bcc2f79b6a2ff0ad2a9d6ef4c44cc08a769b03f065f91ede627815f2f70b0323"
+        "reading_sha256": "6b957bf5975354b4ae48498f0a2458a9558c9ba3102b1b1852f97868ee014b56"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2504.04842v1",
-        "reading_sha256": "344c3b4128f3a036c88240d85e548ebe27c48f9e840c4e02e6d1eda053f2140b"
+        "reading_sha256": "9a186ba14a709f7b7981bf457311af0d050889b00c4509ea815d429d59fa95dd"
       },
       {
         "zh": "chapters/01_problem-definition.md:49",
@@ -43055,10 +43055,10 @@
         "reading_sha256": "504f156d598cb1eab8955952af89256a403fed0f5a08d6f77cc5b046465ee0f4"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:698",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:696",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
         "reference": "2504.12880v4",
-        "reading_sha256": "c5104838d38e37535f3599eede09bb17c5dfad0afbfd30323bdce99c82b72a3b"
+        "reading_sha256": "d41b6191de1a112e611424f2611436bf8f21b30dbf282783c38ff0f2c6126e57"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:527",
@@ -43067,16 +43067,16 @@
         "reading_sha256": "1df988058af6c38e8bd295beaadd09c58019e2b6318f28cc2428fe99397f8221"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:324",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:324",
+        "zh": "chapters/13_audio-reinforcement-learning.md:325",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:325",
         "reference": "2504.15900v3",
-        "reading_sha256": "209f53461fb09fabb12e1429c38af813c1f3b50fdeb526d83eab06b5d871dd5f"
+        "reading_sha256": "7574b02ebf3a9f2029f142557401ce8e8dde5367b2443baae20b320b17d558c9"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:696",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:694",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:697",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:695",
         "reference": "2504.18004v1",
-        "reading_sha256": "666c62e9359a7344d1bead52a67ef208d1ed1483ba12e7b2037234a7e2f46832"
+        "reading_sha256": "d5496437f91ebf877f8474af4295b066874ff5d0fe22f57f4ca6dd48e0c5c4ab"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:368",
@@ -43121,16 +43121,16 @@
         "reading_sha256": "c80c51d824ba34b4a2816f58d1afdc4d1ff052a701fd17b958c9133bd6aca9bb"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:325",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:325",
+        "zh": "chapters/13_audio-reinforcement-learning.md:326",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:326",
         "reference": "2505.04623v1",
-        "reading_sha256": "0302f186456ad25a673aa85d2e0379d9c92c6b071a29389c506b493296594c9f"
+        "reading_sha256": "2c2a0863b7edc631eac5a48a57aac636aa5bd85e3eee8e733c7e8b70796e6fe2"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:655",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:655",
+        "zh": "chapters/13_audio-reinforcement-learning.md:656",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:656",
         "reference": "2505.05470v5",
-        "reading_sha256": "52d69fbcdb7f3adb9dc1691e7106eb07ad84a80876ffbea90da3bf43a819ec48"
+        "reading_sha256": "0154886144e93b47727a8b4f193d1d1675677fa3bd205957515a709cf99fee3a"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:137",
@@ -43139,10 +43139,10 @@
         "reading_sha256": "81f5825462774d01ea4bc934c539185c9831a6fd4a96f3d5c4e8b0e7dd4f79e4"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:655",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:655",
+        "zh": "chapters/13_audio-reinforcement-learning.md:656",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:656",
         "reference": "2505.07818v4",
-        "reading_sha256": "76531f0e9bb4dcab2c24eb99e8466ae83e2fb681de53285a01fbdfddc979fa2c"
+        "reading_sha256": "9cc4a7c72eec4d172f82d3b18ad48a646571b5d52646c439aad4937805d7faa3"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1176",
@@ -43163,16 +43163,16 @@
         "reading_sha256": "0d1515e0e80931fb399a6fed69dadc16b9d4a60816562f62f78f915b0210a95e"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:793",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:793",
+        "zh": "chapters/13_audio-reinforcement-learning.md:794",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:794",
         "reference": "2505.09439v3",
-        "reading_sha256": "64cded91e2992eec224837a97529b155738986b164bac63a2f0d8346d282124a"
+        "reading_sha256": "286986df9fa026b6ff71e64c70bec772dbfcc6e84f61d0db6d2cea015b25ce74"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:690",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:690",
+        "zh": "chapters/13_audio-reinforcement-learning.md:691",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:691",
         "reference": "2505.09558v2",
-        "reading_sha256": "d973b7cdb82ea8ac98bcb810100f48a5c75d34063b0e11a65754800a7b813f70"
+        "reading_sha256": "2b9f3e23567809ec09265914d14f6ef58f2d51598b8d71b2e38c96a7e51013d1"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:487",
@@ -43271,10 +43271,10 @@
         "reading_sha256": "d670af3bad864464bf5d07b20cddb929eb19ac27eb3aafb470cdef9989671dfa"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2505.18096v2",
-        "reading_sha256": "a537c475ae5dbd7bda42fab4b05d2a5386050a9386b3367208524a8214e4b335"
+        "reading_sha256": "538888d51bc8f017bc5151a7645be1a3e1089848c3544c984d97dc20ef72c6c3"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:656",
@@ -43289,10 +43289,10 @@
         "reading_sha256": "d71a74702575caa6dd068212ed38af0cf320f71ccbd4ab364b59fd33864789ba"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:676",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:676",
+        "zh": "chapters/13_audio-reinforcement-learning.md:677",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:677",
         "reference": "2505.19223v2",
-        "reading_sha256": "ddd1b04e8793a37e2848f4e2d8ce74b1bec095c4d71ac6f29536617859f39bb0"
+        "reading_sha256": "937ee3a6eb7bb05c8aedbb422f551376db75fe9e3410d8320c187ec1fb435c6d"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:311",
@@ -43301,10 +43301,10 @@
         "reading_sha256": "641a334c0f94e3b51282159d60278503942ca66e47020740cb47b46592766e6b"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:696",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:694",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:697",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:695",
         "reference": "2505.20745v2",
-        "reading_sha256": "9a975c831dcfbf21e790bb8bdfaee4df54580d51cc2a6633b94e0e1bc2384fd9"
+        "reading_sha256": "13f892a42b19921aacbe3d7ab0dd2435513f4f2671c165dcb8621d3f1c088ec0"
       },
       {
         "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:178",
@@ -43385,10 +43385,10 @@
         "reading_sha256": "58c25828ef7102a233e8845c4dd608bed90b36fa62f3178bde5c3339a75cf781"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:488",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:486",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:489",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:487",
         "reference": "2506.10097v2",
-        "reading_sha256": "500a01339e1ab03ff7419e7619eae22c67dec7ce19d8d1b9d83c5380553f3b1e"
+        "reading_sha256": "ade9907f9e3a689c591f85d1fd03b4477c1a4ad7442029d3bb4607655779a7fb"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:845",
@@ -43397,10 +43397,10 @@
         "reading_sha256": "8cfe8d1d51fd129b2a54d714ae113e842f0e9963b926a207829c9b140c800402"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:811",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:809",
         "reference": "2506.11127v3",
-        "reading_sha256": "d554e697dbc0c01e406997fd23c071118ae8aa0273d926a402bd96e41872cba3"
+        "reading_sha256": "663c286f2562cb57ff7e571afea9c687c48bb2bea293a2054ee8e9b167f43141"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1177",
@@ -43409,10 +43409,10 @@
         "reading_sha256": "ae4a1589679887fa8bea1d4665d6de239f3a1274a4f016f147f87d6bb7b2edfa"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:577",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:577",
+        "zh": "chapters/13_audio-reinforcement-learning.md:578",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:578",
         "reference": "2506.13585v1",
-        "reading_sha256": "5e4c99a75af6b2faca6bea5dd2271558bc52375e5f09364dc7b0e6416d0ce280"
+        "reading_sha256": "8d8bb09ba98b1f474da884c8c3cacbf1b1ce73df8c10dcf98d28aa28a4e2f9f3"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1051",
@@ -43433,10 +43433,10 @@
         "reading_sha256": "8a56c995f6d01ce5ca5b519e8bc8d6091f0a366e25792d0de1b3f4fc9e9a39f0"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:489",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:487",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:490",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:488",
         "reference": "2506.16225v2",
-        "reading_sha256": "b58bc3e46a982834722de22f3d7455b9438a13497f7e82e836671fe9b593f803"
+        "reading_sha256": "5dd8d5fcd1db4dee2f20bb4cc014fda0a2c6b7000527425d63ff94ca97120142"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:612",
@@ -43481,10 +43481,10 @@
         "reading_sha256": "9c4f8e2f1e68ed54b21f0b3c07a3c9364a407e0f94e7cc074cbc3c2de98ad57b"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2506.22554v1",
-        "reading_sha256": "244407f4866e0e96cf6c4140755660bc8dca5117d6f72a94b8f4a20a7306d453"
+        "reading_sha256": "3f6550630024c13f3ff18978cec2bdd247f90986104f1bb91ddd9c8c8d99c967"
       },
       {
         "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:612",
@@ -43511,10 +43511,10 @@
         "reading_sha256": "5bf3c4ad2ec5f3e345ae8512d3f6a9af66260156144eff47fb3e11d46b815b5c"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2507.03905v5",
-        "reading_sha256": "5c98ef9a16c2ebf81b29736bc159c147f47831460caa83701b18a52611e88536"
+        "reading_sha256": "a6fa1e54b1e8d4d77bf64078b9967c736ddaf788e17bc3339ecbcce61540552b"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1179",
@@ -43565,10 +43565,10 @@
         "reading_sha256": "3a39c0a065c0fb76c67762b86077311fe535df2f0eca4795bfdddc9aadee2620"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:656",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:656",
+        "zh": "chapters/13_audio-reinforcement-learning.md:657",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:657",
         "reference": "2507.14988v1",
-        "reading_sha256": "8cb0fe0782fc03dce09265612514f154d31a1bdccd89aa101523dc589dd8e31c"
+        "reading_sha256": "7395e80254726d9f5cca516c37fb630ccff09dc4de93dfe26a426658953199c2"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1497",
@@ -43589,10 +43589,10 @@
         "reading_sha256": "491f472866cf147cba1425167c7a7c84696ada27b1e44525685012a26136e501"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:402",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:402",
+        "zh": "chapters/13_audio-reinforcement-learning.md:403",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:403",
         "reference": "2507.18071v1",
-        "reading_sha256": "1dd78bbe119085d6c4e8a571dc490051a8ef9fd6598226cf6248340422258942"
+        "reading_sha256": "f6268fd515bb4d8aad56ae19bb74095cd3b5e2085cd978813050e82a05e84d36"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:843",
@@ -43637,10 +43637,10 @@
         "reading_sha256": "37fcc91ef99a6a232a5a58ad1d7f2889e3b5b0ef064338dc5549b994809a6eae"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:485",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:483",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:486",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:484",
         "reference": "2508.04665v2",
-        "reading_sha256": "6d60ea364f2462e4f0b87a9cec000809c86dde50577b3730da55cd4f4c6e30ec"
+        "reading_sha256": "3f1a94f40dea1dcd10d7dda823c39a9a42a86be8d195dfc458779b57c648f792"
       },
       {
         "zh": "chapters/03_neural-codecs-tokenizers.md:1318",
@@ -43667,22 +43667,22 @@
         "reading_sha256": "7bedde22802021869728b0c70c818500c680a0d6162549d3c0c480ed16b0bee2"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:325",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:325",
+        "zh": "chapters/13_audio-reinforcement-learning.md:326",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:326",
         "reference": "2508.08039v3",
-        "reading_sha256": "a4c94a742ca5253f08637be8a5384375eda49c520468cfc066a05e49589cb552"
+        "reading_sha256": "9e8ed552dac19ff4908db1ba00b2d087df226e5be98b9a5e63c5b8895a499fa6"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2508.11255v1",
-        "reading_sha256": "9d508d3dcecb30eb3f520d78a246037bc75a4617a642e0485282863f267d1f25"
+        "reading_sha256": "3a7219b8474ea23174a220c0dbd0e779ce860002843cbf0cc30a10808493e33c"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:698",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:696",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:699",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:697",
         "reference": "2508.11845v3",
-        "reading_sha256": "e112c159836e45c0e438e003b12cc50fd221afd037d01ad472e69acb5fee0617"
+        "reading_sha256": "8474c04f8f27ae06f449d5b18f49c50a7fe2f660afa84fcdb3c4a90795c23deb"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:196",
@@ -43691,10 +43691,10 @@
         "reading_sha256": "b6b71b04aeadcb4b4d425158ef137c37154ca49cb7ec38f03be62f5399763f8b"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2508.14033v1",
-        "reading_sha256": "4a5a0ff34f311d773476229c22aa3c4446b5056404765ebbfe8132a87949a4ae"
+        "reading_sha256": "9057f836323ab04c5c2af177b00018df7de2dc98842f04627b89301652f174a9"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:737",
@@ -43721,10 +43721,10 @@
         "reading_sha256": "2edfe00bb3cf76f0fe023b09c4fdec40a71c74e30018d771032dc274d6ef04ea"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2508.18621v1",
-        "reading_sha256": "7ab599e9418ca6ec3d54bfa87905aa18a393c03075c76a13b1a9107e6272f92f"
+        "reading_sha256": "97c4527fd7f504487e7cce0892149de22bc418da6f3fc316911256737a4419d4"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1177",
@@ -43817,10 +43817,10 @@
         "reading_sha256": "7db81a9a916d4aeb7fe988c68078f1e9d59d74bec976ef2f3346656efb75c538"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:1068",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:1069",
+        "zh": "chapters/13_audio-reinforcement-learning.md:1070",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:1070",
         "reference": "2509.16117v2",
-        "reading_sha256": "3be384b95539331389846effe1ad1da01ee17f9e5eee6b13261ee9099680a106"
+        "reading_sha256": "80528bc24394456f271f7ccf656398fb824811147c9deec9cb63727f1d1afd26"
       },
       {
         "zh": "chapters/03_neural-codecs-tokenizers.md:755",
@@ -44081,10 +44081,10 @@
         "reading_sha256": "97d9d24c555ad470a0d5bd0a1721f95c6f8c71130181bc57c71a3229e581ce7e"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:576",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:576",
+        "zh": "chapters/13_audio-reinforcement-learning.md:577",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:577",
         "reference": "2511.20347v2",
-        "reading_sha256": "35ae0b8d01b9c3a9960b41c5b524e87375069f65b993d8d5c612aa4ef9e2a99d"
+        "reading_sha256": "394b9db0752bc98d040d37a3c7f08d91c92808158ab271afa73218bf3ebd1b80"
       },
       {
         "zh": "codes/chapters/ch00/research/02_asr_tts_and_omni_models.md:524",
@@ -44099,10 +44099,10 @@
         "reading_sha256": "b08bbbd648185d6630e0d077b0132dbc8715a23bab5767357c4e3c4bc01b6ae6"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:485",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:483",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:486",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:484",
         "reference": "2512.03219v1",
-        "reading_sha256": "995dad983fa8bc5f6ce3f5610d80d4174492916dd64634062f14282417ae8346"
+        "reading_sha256": "7beb4edd0395f4541cde49d865c619aa0b49c0675055a8851646b1c5f6aaa9d4"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:232",
@@ -44117,16 +44117,16 @@
         "reading_sha256": "d6c3bac369fedabccc1a33067f3f68ed6f7b640a18f910a1be38b7d996be5f79"
       },
       {
-        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:809",
-        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:807",
+        "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
+        "en": "chapters_en/19_embodied-av-avatars-gui-agents.md:808",
         "reference": "2512.11253v1",
-        "reading_sha256": "aa728405e3744baa7e487420235780e4698d1be26342a1df6023c9b1f8c7bcc9"
+        "reading_sha256": "8cdaa8ea9c66c786dc794c7bcb948ed333580ae045f96c2bcef164e6960f991d"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:797",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:797",
+        "zh": "chapters/13_audio-reinforcement-learning.md:798",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:798",
         "reference": "2512.14865v1",
-        "reading_sha256": "d31ead59572181cbbb7b5cc6e0de503722ac7ba73f03afa7b7fb02e0ab1d8d4c"
+        "reading_sha256": "48feff3d2252e536efab6a702f45804dbe2dab8795c1d7ce3358c32d8ce1103e"
       },
       {
         "zh": "chapters/08_music-sfx-av-generation.md:497",
@@ -44234,7 +44234,7 @@
         "zh": "chapters/14_streaming-serving-edge.md:560",
         "en": "chapters_en/14_streaming-serving-edge.md:560",
         "reference": "2601.20094v1",
-        "reading_sha256": "9c58856feb503e0331b3f4688d94be2277c06e0475fb5be9cd74c2ceb9947bb2"
+        "reading_sha256": "978d3be9f3ba95280b950cf147bb1f3655539bc1a1cb4f819b4335d1a94410c3"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:595",
@@ -44261,10 +44261,10 @@
         "reading_sha256": "b3a846fe629c5443e8ebe26df8f093d8cb98f9c650fc78a0bcf348f93e1349b3"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:676",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:676",
+        "zh": "chapters/13_audio-reinforcement-learning.md:677",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:677",
         "reference": "2601.23161v1",
-        "reading_sha256": "b9df011fa6f9829cc57757998f37f028920ef4b82401826ec1665ae6f34a5456"
+        "reading_sha256": "1a1cd5b211fbc35aec29f83c2864f9d273b84d10f3184ff30c6f98f9878453e3"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:378",
@@ -44483,10 +44483,10 @@
         "reading_sha256": "f4e84960710a265945f11976063463596aa98be45f26be4215d2173267fa8b2b"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:690",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:690",
+        "zh": "chapters/13_audio-reinforcement-learning.md:691",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:691",
         "reference": "2604.14920v1",
-        "reading_sha256": "af09bc0bd796264b35199f0b82aef75d6a3dbb8ad8b7cbc568d7ae3f64c8083f"
+        "reading_sha256": "e2aaab0eb3f85b069a7fd9ef0fed41b595c5af98d03867134851c808a0a63433"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:409",
@@ -44555,10 +44555,10 @@
         "reading_sha256": "5f1729d1bc0b5ed3bf547713708cfb39c3a6257bd8b930e089cb632f04337908"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:798",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:798",
+        "zh": "chapters/13_audio-reinforcement-learning.md:799",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:799",
         "reference": "2605.23463v1",
-        "reading_sha256": "5838880bb02335f6cb7400264e521b986f344e8c64198b3195e8ecf5b904b431"
+        "reading_sha256": "41c3d881e29468cfb8a2ac35f9c92933fa8f575ba58a12b8e5d2be31d60234b7"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:501",
@@ -44573,10 +44573,10 @@
         "reading_sha256": "b709fca5354a7f708f57f7b6a5855074027253b82685682c146b9c941a854f59"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:488",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:486",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:489",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:487",
         "reference": "2606.01578v1",
-        "reading_sha256": "789687bf1002c5bc8995543ffd800a3a8758f8c6f3384503c0f545e45f00667a"
+        "reading_sha256": "de926626d801fbb13640e4f2dda1acdbba26ef6121cb1eccc9f10a9d3f2fe94e"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:622",
@@ -44603,10 +44603,10 @@
         "reading_sha256": "80eb1faa10a073baf416ec60e81e15c53d4fb8161dd044248a01cce616e7e069"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:690",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:690",
+        "zh": "chapters/13_audio-reinforcement-learning.md:691",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:691",
         "reference": "2606.11167v2",
-        "reading_sha256": "9eacadd9ceccf1b6597bcf06a1d841554c56ae11d5031624de6fc93ee5d3540d"
+        "reading_sha256": "3cccc175aca407f201007a049b380513899d9f20a824fb901f48ce2edb16adcf"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:698",
@@ -44645,16 +44645,16 @@
         "reading_sha256": "ab484cf42bf3835455b8caf0f069afd6c66d225d57c5d03e5d10834a9c9b0ba3"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:1068",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:1069",
+        "zh": "chapters/13_audio-reinforcement-learning.md:1070",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:1070",
         "reference": "2606.23190v2",
-        "reading_sha256": "1ce862c3446a365cccb29789ae8f166f9fdcc5db3276c5b5e4f265a3d6a9fb78"
+        "reading_sha256": "e5585aea0696d5695e70a8e146adec91e03c1dcf93af2990b428c483ecd08f37"
       },
       {
-        "zh": "chapters/15_evaluation-benchmarks-selection.md:1018",
-        "en": "chapters_en/15_evaluation-benchmarks-selection.md:1018",
+        "zh": "chapters/15_evaluation-benchmarks-selection.md:1024",
+        "en": "chapters_en/15_evaluation-benchmarks-selection.md:1024",
         "reference": "2606.24648v1",
-        "reading_sha256": "f42857e62527016eba04414f79a9dd26f1caadfea6a1a06e69556f3b7d97361f"
+        "reading_sha256": "a8a57663c8826533a95ecf24ff6ced4fc0e5fe32968107f4676b46a4d28c016c"
       },
       {
         "zh": "chapters/08_music-sfx-av-generation.md:832",
@@ -44675,10 +44675,10 @@
         "reading_sha256": "351c2fb41b711c17753db1d919035b0e16a12a80e6673bb53e69ba7dc920df76"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:690",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:690",
+        "zh": "chapters/13_audio-reinforcement-learning.md:691",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:691",
         "reference": "2607.07148v1",
-        "reading_sha256": "6ea88ed143dba7c7210b94709a07ce3d8bdf838768f3244cc1220f9e2e8d8a3e"
+        "reading_sha256": "ac2ed7e0b1026430c9f3ebdac2e3ceeeba97c7590ce4d7c1629dbde30865f1a8"
       },
       {
         "zh": "chapters/17_continuous-and-diffusion-audio-lm.md:528",
@@ -44711,10 +44711,10 @@
         "reading_sha256": "bc67c6a24cd625b925c49691714b82d8c0c12877794e7bebd720570ee1bec16b"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:325",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:325",
+        "zh": "chapters/13_audio-reinforcement-learning.md:326",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:326",
         "reference": "2608.02831v1",
-        "reading_sha256": "6a7e6c77705e85151bd504ffd9e10fc548a35b114ed0bd12d79461098fdedfd6"
+        "reading_sha256": "508560186ccc892731a3cf102b1f1117a56847480c1865e0f20ff1d6a3d7f5fc"
       },
       {
         "zh": "chapters/14_streaming-serving-edge.md:1117",
@@ -44927,10 +44927,10 @@
         "reading_sha256": "d7ea98def34e911faac5787cc133471c23bb65c8541acc38308e5540e5c5de2e"
       },
       {
-        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:487",
-        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:485",
+        "zh": "chapters/20_clinical-neuro-and-scientific-acoustics.md:488",
+        "en": "chapters_en/20_clinical-neuro-and-scientific-acoustics.md:486",
         "reference": "2610.10663v1",
-        "reading_sha256": "334aeacf82b918a4223c1293a04402f85ba4e55723d1d7dc3da51fd30ad10bd0"
+        "reading_sha256": "b4dd5af3e2fec8e43fad3a204ab5be58a79154ecc90cb94ac049a7f671d36ed5"
       },
       {
         "zh": "chapters/18_spatial-array-enhancement-bridge.md:524",
@@ -45095,10 +45095,10 @@
         "reading_sha256": "7409142e2f8d10db8838438f2bf27359851a80d5a8f1ce9628a8dbbec7c332bb"
       },
       {
-        "zh": "chapters/13_audio-reinforcement-learning.md:360",
-        "en": "chapters_en/13_audio-reinforcement-learning.md:360",
+        "zh": "chapters/13_audio-reinforcement-learning.md:361",
+        "en": "chapters_en/13_audio-reinforcement-learning.md:361",
         "reference": "2612.18324v1",
-        "reading_sha256": "69677dff2e9f029499eb924c2958e38ddfe783b13f8bf2534e4f6239561fd6f5"
+        "reading_sha256": "9e780fa37c13b02170217c6f3d5479d25c038f188d07fde6e4ed64a9603ff70c"
       },
       {
         "zh": "chapters/15_evaluation-benchmarks-selection.md:84",
@@ -47330,5 +47330,5 @@
       }
     ]
   },
-  "fingerprint_sha256": "f277e82c72bc78af764334e8000cbe1eb7be23f302fe133ba4d20d6461c054c4"
+  "fingerprint_sha256": "f5d4cff2b299e610c519c3f166d7ae1067d5129f2004f74ce28d6b7745d6ce98"
 }

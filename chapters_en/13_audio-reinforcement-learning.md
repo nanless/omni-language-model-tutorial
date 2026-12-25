@@ -128,6 +128,7 @@ $$
 | $R(x, y)$ | Utterance return | Scalar verifiable score awarded by an external judge after completion | Real scalar (independent of $\theta$) |
 
 In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. Reusing one rollout batch from old snapshot $\pi_{\mathrm{old}}$ across multiple updates breaks into two intuitive pieces:
+
 - **Step 1: Importance sampling (reweighting yesterday's tasting menu)**. Suppose we sampled dishes under yesterday's probabilities $\pi_{\mathrm{old}}$ while today's updated policy $\pi_\theta$ shifted order weights; instead of cooking everything again, multiply each old sample by the probability ratio $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ to estimate expectations under $\pi_\theta$ without bias.
 - **Step 2: PPO pessimistic lower-bound clipping**. If a rare high-reward token spikes to `15×`, raw reweighting blows up weights. PPO computes both the raw gain $\rho_t \hat{A}$ and a capped gain locking $\rho_t$ inside $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$, then takes the pessimistic $\min$—preferring slightly smaller gains over destabilizing step jumps:
 

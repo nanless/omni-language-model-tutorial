@@ -897,13 +897,13 @@ $$
 
 | 商业体系 / 现役主力（2026-12-25） | 核心范型与交互形态 | 公开计费与关键架构口径 |
 |---|---|---|
-| **Google `gemini-live-1` & `gemini-live-duplex-1`**（`2026-12-16`） | Live Interactions `v1beta`（WebRTC/WS）；前者生产默认，后者原生真全双工音视频 | `gemini-live-1` 带 **95% 隐式缓存**（`1 FPS` 视频 `` `$0.015/min` ``，70+ 语种 / 2,000+ 音色）；`duplex-1` 按秒双表：音频 `` `$0.09/min` ``、音视频 `` `$0.105/min` ``、待机 `` `$0.02/min` `` + 后台思考 token |
-| **OpenAI `gpt-live-1.2`**（`2026-12-18`）& `gpt-realtime-2.1` | `gpt-live-1.2` 新增**原生全双工实时视频与屏幕共享** + 异步后端委派 | 按秒计费：纯音频 `` `$0.05/min` ``、音视频 `` `$0.07/min` ``、待机 `` `$0.02/min` ``；注：`gpt-live-1.2 Quip` 仅限 ChatGPT 免费消费端，无开发者 API |
-| **Meta `Muse Realtime Voice`**（`2026-12-17`） | 品牌由 Llama 切至 Muse；首款开发者原生 S2S 实时 API | 前台流畅对话 + 异步后台任务委派，定价 `` `$0.02/min` `` |
+| **Google `gemini-live-1` & `gemini-live-duplex-1`**（`2026-12-16`） | Live Interactions `v1beta`（WebRTC/WS）；前者生产默认，后者原生真全双工音视频 | `gemini-live-1` 带 **95% 隐式缓存**（`1 FPS` 视频 `$0.015/min`，70+ 语种 / 2,000+ 音色）；`duplex-1` 按秒双表：音频 `$0.09/min`、音视频 `$0.105/min`、待机 `$0.02/min` + 后台思考 token |
+| **OpenAI `gpt-live-1.2`**（`2026-12-18`）& `gpt-realtime-2.1` | `gpt-live-1.2` 新增**原生全双工实时视频与屏幕共享** + 异步后端委派 | 按秒计费：纯音频 `$0.05/min`、音视频 `$0.07/min`、待机 `$0.02/min`；注：`gpt-live-1.2 Quip` 仅限 ChatGPT 免费消费端，无开发者 API |
+| **Meta `Muse Realtime Voice`**（`2026-12-17`） | 品牌由 Llama 切至 Muse；首款开发者原生 S2S 实时 API | 前台流畅对话 + 异步后台任务委派，定价 `$0.02/min` |
 | **Alibaba `Qwen3.8-Omni-Flash` / `Realtime`**（`2026-12-23`） | `125B-A6B + 51.2B Engram`，Gated DeltaNet + QSA，1M 窗口 | 明确区分非实时文本输出 `qwen3.8-omni-flash` 与 `2026-12-23` 开放的实时语音流 `qwen3.8-omni-flash-realtime`（配 [Qwen-Live-Harness](https://github.com/QwenLM/Qwen-Live-Harness)） |
 | **Amazon `Nova 2.5 Sonic`** | 事件驱动双向 S2S（256K） | 异步工具调用 + 数字与地址防幻觉 |
-| **xAI `Grok Voice 3.0`** | 双向 WebSocket 语音智能体（20+ 语种） | 现役 `3.0` 按 `` `$0.08/min` `` + 文本注入 `` `$0.004/条` ``；已弃用早期 `grok-voice-think-fast-1.0` |
-| **Mistral `Voxtral 3.1` 栈**（`2026-12-21`） | 企业实时语音四件套（替代 10 月 Voxtral 3） | `Realtime 3.1`（`<500 ms` + EOT，`` `$0.008/min` ``）+ `Mini TTS 3.1`（`` `$13/1M` `` 字符）+ `Transcribe / Small 3.1` |
+| **xAI `Grok Voice 3.0`** | 双向 WebSocket 语音智能体（20+ 语种） | 现役 `3.0` 按 `$0.08/min` + 文本注入 `$0.004/条`；已弃用早期 `grok-voice-think-fast-1.0` |
+| **Mistral `Voxtral 3.1` 栈**（`2026-12-21`） | 企业实时语音四件套（替代 10 月 Voxtral 3） | `Realtime 3.1`（`<500 ms` + EOT，`$0.008/min`）+ `Mini TTS 3.1`（`$13/1M` 字符）+ `Transcribe / Small 3.1` |
 | **ByteDance `SeedRealtime`** | 原生音视频全双工、主动发言 | **仅落地 C 端豆包 App**，截至 `2026-12-25` 无火山引擎公开开发者 API |
 
 两家高频被问及厂商的明确边界（截至 `2026-12-25`）：

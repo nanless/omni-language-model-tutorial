@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1391,20 +1391,29 @@ $$</p>
 </table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Theoretical Properties: Scale Invariance, Non-Convex Concavity Sketch, and Missing-Value Isolation</summary>
-<ol>
-<li><strong>Positive scale invariance</strong>: Multiplying any objective by $c_k > 0$ (e.g., milliseconds to seconds) leaves componentwise ordering and $\mathcal{P}^*$ unchanged, whereas linear weighted sums flip ranks when units change.</li>
-<li><strong>Non-convex frontier completeness (why linear weights miss concave trade-offs)</strong>: On a 2D minimization plane (lower-left is better), place three non-dominated points in an inward-denting curve: A <code>(1, 9)</code>, interior compromise C <code>(4, 4)</code>, and B <code>(9, 1)</code>. Every positive weighted sum $w_1 f_1 + w_2 f_2 = c$ defines a downward-sloping line; pushing that line from the lower-left upward always hits outer vertices A or B first and can never touch C tucked above segment AB:</li>
-</ol>
+<ul>
+<li><strong>(1) Positive scale invariance</strong>: Multiplying any objective by $c_k > 0$ (e.g., milliseconds to seconds) leaves componentwise ordering and $\mathcal{P}^*$ unchanged, whereas linear weighted sums flip ranks when units change.</li>
+<li>
+<p><strong>(2) Non-convex frontier completeness (why linear weights miss concave trade-offs)</strong>: On a 2D minimization plane (lower-left is better), place three non-dominated points in an inward-denting curve: A <code>(1, 9)</code>, interior compromise C <code>(6, 6)</code>, and B <code>(9, 1)</code> (mutually non-dominated, with $6 + 6 = 12 > 10$ strictly tucked into the concave pocket above-right of segment AB). For any positive weighted sum $S(x) = w_1 f_1 + w_2 f_2$ ($w_1, w_2 > 0,\ w_1 + w_2 = 1$), $\min(S(A), S(B)) = \min(1 + 8w_2,\ 9 - 8w_2) \le 5 \lt  6 = S(C)$: pushing any downward-sloping line from the lower-left upward always hits outer vertices A or B first and can never touch C tucked above segment AB:</p>
 <pre><code class="language-text">  f2 (Latency ↓)
-   9 |  A(1,9)
-     |    \  &lt;-- Any weighted line sweeping from lower-left hits A or B first
-   4 |     \   * C(4,4)   &lt;-- Concave trade-off: unreachable by linear weights, yet non-dominated
-   1 |      \_________ B(9,1)
+   9 |  * A(1,9)
+   8 |    \
+   7 |      \
+   6 |        \   * C(6,6)  &lt;-- Concave trade-off above AB: unreachable by linear weights, non-dominated
+   5 |          \           &lt;-- Any weighted line sweeping from lower-left hits A or B first (min &lt;= 5 &lt; 6)
+   4 |            \
+   3 |              \
+   2 |                \
+   1 |                  * B(9,1)
      +-------------------------&gt; f1 (Error Rate ↓)
-        1      4       9
+        1         6     9
 </code></pre>
-<p>Componentwise dominance recovers all non-convex Pareto points without omission.
-3. <strong>Missing-value isolation (<code>None → pending</code>)</strong>: Candidates lacking matched measurements are neither passed nor imputed optimistically—they stay quarantined in <code>pending</code> until evaluated under the same protocol.</p>
+<p>Componentwise dominance recovers all non-convex Pareto points without omission.</p>
+</li>
+<li>
+<p><strong>(3) Missing-value isolation (<code>None → pending</code>)</strong>: Candidates lacking matched measurements are neither passed nor imputed optimistically—they stay quarantined in <code>pending</code> until evaluated under the same protocol.</p>
+</li>
+</ul>
 </details>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: A Pareto frontier returns the optimal trade-off set rather than one point—final choice still incorporates MLOps staffing and break-even call volume. Omitting a critical dimension (such as native 48 kHz output) can also wrongly mark a specialized candidate as dominated in lower-dimensional projection.</p>
@@ -1929,7 +1938,7 @@ Continuing from <a href="14_streaming-serving-edge.html#omni-mini-9a">Station 9a
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_streaming-serving-edge.html">← Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

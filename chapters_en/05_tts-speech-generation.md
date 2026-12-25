@@ -653,7 +653,7 @@ $$
 | `**` (forbidden Markdown) | `3.1` | `44.815%` | `0.000%` |
 | `#` (forbidden heading) | `1.5` | `9.048%` | `0.000%` |
 | ```` ``` ```` (forbidden fence) | `0.9` | `4.966%` | `0.000%` |
-| `\|` (forbidden pipe) | `1.2` | `6.703%` | `0.000%` |
+| <code>&#124;</code> (forbidden pipe) | `1.2` | `6.703%` | `0.000%` |
 
 > **Failure Boundary**: If an application simultaneously renders rich Markdown tables on screen or emits JSON tool calls, banning `*`, `#`, `{`, `}` on a single text stream breaks UI and tool execution—split into independent screen-display and speech-synthesis streams. Masking the entire vocabulary zeroes the denominator and must raise an explicit error rather than emitting `NaN`.
 

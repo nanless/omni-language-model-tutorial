@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1352,20 +1352,29 @@ $$</p>
 </table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>理论性质：正尺度不变性、非凸凹槽盲区示意与缺失值隔离</summary>
-<ol>
-<li><strong>正尺度不变性</strong>：将任一目标乘正常数 $c_k > 0$（如毫秒换秒），不改变分量大小关系，帕累托前沿 $\mathcal{P}^*$ 严格不变；线性加权排名则会随量纲翻转。</li>
-<li><strong>非凸前沿完整性（为何线性加权漏掉凹槽折中点）</strong>：在二维极小化平面上（越左下越好），把 3 个互不支配点排成向右上凹进的折线——A <code>(1, 9)</code>、凹槽折中点 C <code>(4, 4)</code>、B <code>(9, 1)</code>。任意正权线性加权 $w_1 f_1 + w_2 f_2 = c$ 在图上都是一条负斜率直线，从左下方往右上平移时，无论怎么调权重斜率，直线永远先撞到外凸顶点 A 或 B，绝无可能先切到凹在连线 AB 右上方的折中点 C：</li>
-</ol>
+<ul>
+<li><strong>（1）正尺度不变性</strong>：将任一目标乘正常数 $c_k > 0$（如毫秒换秒），不改变分量大小关系，帕累托前沿 $\mathcal{P}^*$ 严格不变；线性加权排名则会随量纲翻转。</li>
+<li>
+<p><strong>（2）非凸前沿完整性（为何线性加权漏掉凹槽折中点）</strong>：在二维极小化平面上（越左下越好），把 3 个互不支配点排成向右上凹进的折线——A <code>(1, 9)</code>、凹槽折中点 C <code>(6, 6)</code>、B <code>(9, 1)</code>（三点互不支配，且 $6 + 6 = 12 > 10$，严格落在连线 AB 右上方内凹处）。对任意正权线性加权 $S(x) = w_1 f_1 + w_2 f_2$（$w_1, w_2 > 0,\ w_1 + w_2 = 1$），有 $\min(S(A), S(B)) = \min(1 + 8w_2,\ 9 - 8w_2) \le 5 \lt  6 = S(C)$：负斜率直线从左下方往右上平移时，无论怎么调权重斜率，直线永远先撞到外凸顶点 A 或 B，绝无可能先切到凹在连线 AB 右上方的折中点 C：</p>
 <pre><code class="language-text">  f2 (延迟 ↓)
-   9 |  A(1,9)
-     |    \  &lt;-- 任意斜率直线从左下推过来，都先碰到 A 或 B
-   4 |     \   * C(4,4)   &lt;-- 凹槽内有效折中点：线性加权永远选不到，但 A/B 均不能支配 C
-   1 |      \_________ B(9,1)
+   9 |  * A(1,9)
+   8 |    \
+   7 |      \
+   6 |        \   * C(6,6)  &lt;-- 凹槽内有效折中点：在 AB 连线右上方，A/B 均不能支配 C
+   5 |          \           &lt;-- 任意正权直线从左下推过来，必先撞到 A 或 B（min ≤ 5 &lt; 6）
+   4 |            \
+   3 |              \
+   2 |                \
+   1 |                  * B(9,1)
      +-------------------------&gt; f1 (错误率 ↓)
-        1      4       9
+        1         6     9
 </code></pre>
-<p>因此，逐维支配比较可无遗漏找回全部非凸帕累托点。
-3. <strong>缺失值隔离（<code>None → pending</code>）</strong>：候选缺少同口径硬约束或目标读数时，既不放行也不填乐观估值，隔离进待测队列避免未测项误夺前沿。</p>
+<p>因此，逐维支配比较可无遗漏找回全部非凸帕累托点。</p>
+</li>
+<li>
+<p><strong>（3）缺失值隔离（<code>None → pending</code>）</strong>：候选缺少同口径硬约束或目标读数时，既不放行也不填乐观估值，隔离进待测队列避免未测项误夺前沿。</p>
+</li>
+</ul>
 </details>
 <blockquote>
 <p><strong>失效边界</strong>：帕累托前沿输出的是“无明显短板的最优折中集合”而非唯一单点，最终拍板仍须结合团队运维人力与盈亏平衡月呼量；同时，若遗漏关键业务维度（如 48 kHz 原生采样率），对应优势方案可能在低维投影下被误判为受支配。</p>
@@ -1890,7 +1899,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_streaming-serving-edge.html">← 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

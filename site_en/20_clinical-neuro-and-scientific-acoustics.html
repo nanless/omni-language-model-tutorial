@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -966,9 +966,11 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <li><strong>(3) What diagnostic proof does Step (3) provide, and where is the controlled synthetic check?</strong> Across <code>0–360 Hz</code>, red <code>135.mat</code> peaks at <strong><code>107.8 Hz</code></strong> (<code>0.5 Hz</code> from theory) with crisp <code>2× (215.6 Hz)</code> and <code>3× (323.4 Hz)</code> harmonics, while green dashed <code>97.mat</code> stays flat; for controllable damage-level verification in pure NumPy, run <a href="#e20-10"><code>E20-10</code></a>.</li>
 </ul>
 <h3 id="sec-20-3-4">20.3.4 DCASE Task 2 Operating-Regime Shift Inflation, Dual-Center Adaptation, and Dual-Mic Noise Cancellation</h3>
-<p>Factories rarely gather fault recordings before breakdowns, so <strong>DCASE Task 2</strong> frames <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (<code>PANNs / Audio-MAE / BEATs / EAT</code>) and compute two complementary anomaly scores:
-- <strong>Regularized Mahalanobis distance $d_M^2$</strong>: Squeezes the elongated normal-data ellipsoid back into a unit sphere by dividing each axis by its normal variance, then measures distance from center; even a tiny shift along an ordinarily motionless quiet axis divides by near-zero variance and triggers an alarm immediately.
-- <strong>PCA-AE reconstruction error $e_{\mathrm{AE}}$</strong>: Lays down a "normal floor" spanned by the top-$r$ principal directions $\mathbf{V}_r$ (projector $\mathbf{V}_r\mathbf{V}_r^\top$); $e_{\mathrm{AE}}$ is the squared residual height of a new sample dropping off that floor.</p>
+<p>Factories rarely gather fault recordings before breakdowns, so <strong>DCASE Task 2</strong> frames <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (<code>PANNs / Audio-MAE / BEATs / EAT</code>) and compute two complementary anomaly scores:</p>
+<ul>
+<li><strong>Regularized Mahalanobis distance $d_M^2$</strong>: Squeezes the elongated normal-data ellipsoid back into a unit sphere by dividing each axis by its normal variance, then measures distance from center; even a tiny shift along an ordinarily motionless quiet axis divides by near-zero variance and triggers an alarm immediately.</li>
+<li><strong>PCA-AE reconstruction error $e_{\mathrm{AE}}$</strong>: Lays down a "normal floor" spanned by the top-$r$ principal directions $\mathbf{V}_r$ (projector $\mathbf{V}_r\mathbf{V}_r^\top$); $e_{\mathrm{AE}}$ is the squared residual height of a new sample dropping off that floor.</li>
+</ul>
 <p id="eq-20-13" class="equation-anchor">$$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}$$</p>
 <p>Here $\boldsymbol{\mu}_{\mathrm{src}}$ and $\boldsymbol{\Sigma}_{\mathrm{src}}$ denote the source-domain normal embedding mean and covariance, $\varepsilon > 0$ is the covariance regularizer, and $\mathbf{V}_r\in\mathbb{R}^{D\times r}$ is the top-$r$ source PCA basis. Setting $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$, a load or speed change shifts target normal embeddings to $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ ($\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$), inflating expected Mahalanobis score cleanly as:</p>
 <p id="eq-20-14" class="equation-anchor">$$\begin{aligned}
@@ -1439,7 +1441,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_embodied-av-avatars-gui-agents.html">← Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

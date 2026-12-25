@@ -556,21 +556,27 @@ $$
 
 <details data-pdf-mode="open-compact"><summary>Theoretical Properties: Scale Invariance, Non-Convex Concavity Sketch, and Missing-Value Isolation</summary>
 
-1. **Positive scale invariance**: Multiplying any objective by $c_k > 0$ (e.g., milliseconds to seconds) leaves componentwise ordering and $\mathcal{P}^*$ unchanged, whereas linear weighted sums flip ranks when units change.
-2. **Non-convex frontier completeness (why linear weights miss concave trade-offs)**: On a 2D minimization plane (lower-left is better), place three non-dominated points in an inward-denting curve: A `(1, 9)`, interior compromise C `(4, 4)`, and B `(9, 1)`. Every positive weighted sum $w_1 f_1 + w_2 f_2 = c$ defines a downward-sloping line; pushing that line from the lower-left upward always hits outer vertices A or B first and can never touch C tucked above segment AB:
+- **(1) Positive scale invariance**: Multiplying any objective by $c_k > 0$ (e.g., milliseconds to seconds) leaves componentwise ordering and $\mathcal{P}^*$ unchanged, whereas linear weighted sums flip ranks when units change.
+- **(2) Non-convex frontier completeness (why linear weights miss concave trade-offs)**: On a 2D minimization plane (lower-left is better), place three non-dominated points in an inward-denting curve: A `(1, 9)`, interior compromise C `(6, 6)`, and B `(9, 1)` (mutually non-dominated, with $6 + 6 = 12 > 10$ strictly tucked into the concave pocket above-right of segment AB). For any positive weighted sum $S(x) = w_1 f_1 + w_2 f_2$ ($w_1, w_2 > 0,\ w_1 + w_2 = 1$), $\min(S(A), S(B)) = \min(1 + 8w_2,\ 9 - 8w_2) \le 5 < 6 = S(C)$: pushing any downward-sloping line from the lower-left upward always hits outer vertices A or B first and can never touch C tucked above segment AB:
 
-```text
-  f2 (Latency ↓)
-   9 |  A(1,9)
-     |    \  <-- Any weighted line sweeping from lower-left hits A or B first
-   4 |     \   * C(4,4)   <-- Concave trade-off: unreachable by linear weights, yet non-dominated
-   1 |      \_________ B(9,1)
-     +-------------------------> f1 (Error Rate ↓)
-        1      4       9
-```
+    ```text
+      f2 (Latency ↓)
+       9 |  * A(1,9)
+       8 |    \
+       7 |      \
+       6 |        \   * C(6,6)  <-- Concave trade-off above AB: unreachable by linear weights, non-dominated
+       5 |          \           <-- Any weighted line sweeping from lower-left hits A or B first (min <= 5 < 6)
+       4 |            \
+       3 |              \
+       2 |                \
+       1 |                  * B(9,1)
+         +-------------------------> f1 (Error Rate ↓)
+            1         6     9
+    ```
 
-Componentwise dominance recovers all non-convex Pareto points without omission.
-3. **Missing-value isolation (`None → pending`)**: Candidates lacking matched measurements are neither passed nor imputed optimistically—they stay quarantined in `pending` until evaluated under the same protocol.
+    Componentwise dominance recovers all non-convex Pareto points without omission.
+
+- **(3) Missing-value isolation (`None → pending`)**: Candidates lacking matched measurements are neither passed nor imputed optimistically—they stay quarantined in `pending` until evaluated under the same protocol.
 
 </details>
 

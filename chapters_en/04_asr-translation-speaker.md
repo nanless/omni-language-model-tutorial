@@ -142,7 +142,7 @@ Summing the two terminal states gives $P_{\mathrm{CTC}}(\text{"a"}) = 0.4500 + 0
 
 </details>
 
-> **Failure Boundary**: CTC assumes conditional independence across frames, lacks an internal language model, and emits at most one non-blank symbol per frame, strictly requiring $U \le T$ (even tighter with repeated letters, e.g., `"aa"` needs at least 3 frames). Fast speech that violates $U > T$ drives valid path count to zero.
+> **Failure Boundary**: CTC assumes conditional independence across frames, lacks an internal language model, and emits at most one non-blank symbol per frame, strictly requiring $U \le T$ (even tighter with repeated letters, e.g., `"aa"` needs at least 3 frames). Fast speech that violates $U \le T$ (i.e., $U > T$) drives valid path count to zero.
 
 At inference time, framewise **greedy decoding** picks only the single brightest path $\arg\max_{\boldsymbol{\pi}} P(\boldsymbol{\pi}\mid\mathbf{X})$ rather than the text with highest marginal probability. As Table 4-1a shows (`E04-02`), greedy picks $(\varnothing,\varnothing)$ at $0.3025$ (empty string `""`), missing three paths collapsing to `"a"` with total marginal probability **`0.6975`**.
 

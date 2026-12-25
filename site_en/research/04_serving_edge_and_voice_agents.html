@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -224,7 +224,7 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>listen_prob_scale</code> / <code>force_listen_count</code></strong></td>
-<td style="text-align: left;">Tunes how conservatively <code>MiniCPM-o 4.5</code> samples <code>&lt;\|listen\|&gt;</code> vs <code>&lt;\|speak\|&gt;</code> on step 1 of each 1 s slice</td>
+<td style="text-align: left;">Tunes how conservatively <code>MiniCPM-o 4.5</code> samples <code>&lt;&#124;listen&#124;&gt;</code> vs <code>&lt;&#124;speak&#124;&gt;</code> on step 1 of each 1 s slice</td>
 <td style="text-align: left;">Setting too low triggers constant premature interruptions; setting too high creates awkward silent stalls after user speech</td>
 </tr>
 <tr>
@@ -265,27 +265,27 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Audio &amp; Speaker Bounds</strong></td>
-<td style="text-align: left;"><code>&lt;\|audio_start\|&gt;</code> (<code>151697</code>), <code>&lt;\|audio\|&gt;</code> (<code>151698</code>), <code>&lt;\|audio_end\|&gt;</code> (<code>151699</code>)<br><code>&lt;\|spk_bos\|&gt;</code> (<code>151700</code>), <code>&lt;\|spk\|&gt;</code> (<code>151701</code>), <code>&lt;\|spk_eos\|&gt;</code> (<code>151702</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;audio_start&#124;&gt;</code> (<code>151697</code>), <code>&lt;&#124;audio&#124;&gt;</code> (<code>151698</code>), <code>&lt;&#124;audio_end&#124;&gt;</code> (<code>151699</code>)<br><code>&lt;&#124;spk_bos&#124;&gt;</code> (<code>151700</code>), <code>&lt;&#124;spk&#124;&gt;</code> (<code>151701</code>), <code>&lt;&#124;spk_eos&#124;&gt;</code> (<code>151702</code>)</td>
 <td style="text-align: left;">Anchors continuous projected Whisper features and zero-shot speaker timbre prompts</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>TTS Branch Bounds</strong></td>
-<td style="text-align: left;"><code>&lt;\|tts_bos\|&gt;</code> (<code>151703</code>), <code>&lt;\|tts_eos\|&gt;</code> (<code>151704</code>), <code>&lt;\|tts_pad\|&gt;</code> (<code>151722</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;tts_bos&#124;&gt;</code> (<code>151703</code>), <code>&lt;&#124;tts_eos&#124;&gt;</code> (<code>151704</code>), <code>&lt;&#124;tts_pad&#124;&gt;</code> (<code>151722</code>)</td>
 <td style="text-align: left;">Triggers and aligns streaming projection from LLM hidden states into 25 Hz discrete speech tokens</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Full-Duplex Turn Primitives</strong></td>
-<td style="text-align: left;"><code>&lt;\|listen\|&gt;</code> (<code>151705</code>), <code>&lt;\|speak\|&gt;</code> (<code>151706</code>), <code>&lt;\|interrupt\|&gt;</code> (<code>151707</code>)<br><code>&lt;\|vad_start\|&gt;</code> (<code>151708</code>), <code>&lt;\|vad_end\|&gt;</code> (<code>151709</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;listen&#124;&gt;</code> (<code>151705</code>), <code>&lt;&#124;speak&#124;&gt;</code> (<code>151706</code>), <code>&lt;&#124;interrupt&#124;&gt;</code> (<code>151707</code>)<br><code>&lt;&#124;vad_start&#124;&gt;</code> (<code>151708</code>), <code>&lt;&#124;vad_end&#124;&gt;</code> (<code>151709</code>)</td>
 <td style="text-align: left;">First decision per 1 s slice: continue listening silently, start speaking, or yield to user barge-in</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Turn &amp; Chunk Markers</strong></td>
-<td style="text-align: left;"><code>&lt;\|turn_bos\|&gt;</code> (<code>151716</code>), <code>&lt;\|turn_eos\|&gt;</code> (<code>151717</code>), <code>&lt;\|chunk_eos\|&gt;</code> (<code>151718</code>)<br><code>&lt;\|chunk_bos\|&gt;</code> (<code>151719</code>), <code>&lt;\|chunk_tts_bos\|&gt;</code> (<code>151720</code>), <code>&lt;\|chunk_tts_eos\|&gt;</code> (<code>151721</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;turn_bos&#124;&gt;</code> (<code>151716</code>), <code>&lt;&#124;turn_eos&#124;&gt;</code> (<code>151717</code>), <code>&lt;&#124;chunk_eos&#124;&gt;</code> (<code>151718</code>)<br><code>&lt;&#124;chunk_bos&#124;&gt;</code> (<code>151719</code>), <code>&lt;&#124;chunk_tts_bos&#124;&gt;</code> (<code>151720</code>), <code>&lt;&#124;chunk_tts_eos&#124;&gt;</code> (<code>151721</code>)</td>
 <td style="text-align: left;">Synchronizes chunked text generation clocks with chunked TTS acoustic synthesis</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Prosody &amp; Timbre Control</strong></td>
-<td style="text-align: left;"><code>&lt;\|emotion_{start,end}\|&gt;</code> (<code>151710</code>/<code>151711</code>), <code>&lt;\|speed_{start,end}\|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;\|pitch_{start,end}\|&gt;</code> (<code>151714</code>/<code>151715</code>), <code>&lt;\|timbre_7\|&gt;</code>–<code>&lt;\|timbre_31\|&gt;</code> (<code>151723</code>–<code>151747</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;emotion_{start,end}&#124;&gt;</code> (<code>151710</code>/<code>151711</code>), <code>&lt;&#124;speed_{start,end}&#124;&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;&#124;pitch_{start,end}&#124;&gt;</code> (<code>151714</code>/<code>151715</code>), <code>&lt;&#124;timbre_7&#124;&gt;</code>–<code>&lt;&#124;timbre_31&#124;&gt;</code> (<code>151723</code>–<code>151747</code>)</td>
 <td style="text-align: left;">Steers emotion, speaking rate, pitch contour, and discrete timbre anchors</td>
 </tr>
 </tbody>
@@ -1096,7 +1096,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

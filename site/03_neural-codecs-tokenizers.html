@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1479,7 +1479,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>表底一行一目了然：$K=5$ 导致内部叠盖重数在 <strong><code>3, 2, 3, 2, 3</code></strong> 间锯齿交替，$K=4$ 则处处齐平为 <strong><code>2, 2, 2, 2, 2</code></strong>，棋盘嗡声彻底消失。</p>
+<p>看表底一行即可分明：$K=5$ 导致内部叠盖重数在 <strong><code>3, 2, 3, 2, 3</code></strong> 间锯齿交替，$K=4$ 则处处齐平为 <strong><code>2, 2, 2, 2, 2</code></strong>，棋盘嗡声彻底消失。</p>
 <blockquote>
 <p><strong>失效边界</strong>：满足 $S \mid K$ 只消除了静态重叠不均，无法阻止逐点非线性激活产生超过奈奎斯特频率 $f_s / 2$（采样率 $f_s$ 下无失真记录的最高频率上限）的高频混叠，因此 BigVGAN 还需配对升采低通 Snake 周期激活模块。</p>
 </blockquote>
@@ -1619,7 +1619,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30 秒手算验算（四套旗舰系统首包横向账本）</strong>：对照<a class="fig-ref" href="#fig-19">图 19</a> 左栏，记住单帧换算（<code>12.5 Hz → 80 ms/帧</code>、<code>25 Hz → 40 ms/帧</code>、<code>50 Hz → 20 ms/帧</code>），四套系统的分项延迟一目了然：</p>
+<p><strong>30 秒手算验算（四套旗舰系统首包横向账本）</strong>：对照<a class="fig-ref" href="#fig-19">图 19</a> 左栏，记住单帧换算（<code>12.5 Hz → 80 ms/帧</code>、<code>25 Hz → 40 ms/帧</code>、<code>50 Hz → 20 ms/帧</code>），四套系统的分项延迟对比如表所示：</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（代表系统（帧率与口径） / 块等待 / LM TTFP）"><table>
 <thead>
@@ -1991,7 +1991,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

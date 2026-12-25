@@ -423,6 +423,7 @@ How does Hilbert demodulation strip the high-frequency carrier? The bandpass bel
 ### 20.3.4 DCASE Task 2 Operating-Regime Shift Inflation, Dual-Center Adaptation, and Dual-Mic Noise Cancellation
 
 Factories rarely gather fault recordings before breakdowns, so **DCASE Task 2** frames **Unsupervised Anomalous Sound Detection (UASD)** trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (`PANNs / Audio-MAE / BEATs / EAT`) and compute two complementary anomaly scores:
+
 - **Regularized Mahalanobis distance $d_M^2$**: Squeezes the elongated normal-data ellipsoid back into a unit sphere by dividing each axis by its normal variance, then measures distance from center; even a tiny shift along an ordinarily motionless quiet axis divides by near-zero variance and triggers an alarm immediately.
 - **PCA-AE reconstruction error $e_{\mathrm{AE}}$**: Lays down a "normal floor" spanned by the top-$r$ principal directions $\mathbf{V}_r$ (projector $\mathbf{V}_r\mathbf{V}_r^\top$); $e_{\mathrm{AE}}$ is the squared residual height of a new sample dropping off that floor.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1266,10 +1266,12 @@ $$</p>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: This kinematics model assumes instantaneous constant deceleration; varying payloads, joint compliance, torque ramp-up, and workshop false triggers lengthen real stopping distance, requiring ISO/TS 15066 torque limiters and hardware calibration.</p>
 </blockquote>
-<p>At the proactive layer, <strong><code>SocialVLA</code></strong> (<code>2610.02360</code>) catches non-verbal human reactions before a full stop word finishes. Three Bayesian steps make the fusion formula transparent:
-1. <strong>Odds and log-odds</strong>: An event with probability $p$ has odds $p/(1-p)$; taking the natural logarithm $\ln\frac{p}{1-p}$ (measured in <code>nats</code>) turns Bayesian products into simple sums.
-2. <strong>Subtracting the prior isolates net evidence</strong>: By Bayes' rule, <code>posterior odds = likelihood ratio × prior odds</code>; taking logs gives each sensor's pure hazard evidence increment $\mathrm{LLR}_c = \ln\frac{p_c(t)}{1-p_c(t)} - \ln\frac{\pi_0}{1-\pi_0}$. Without subtracting prior log-odds, summing three channels would triple-count the <code>5%</code> baseline hazard.
-3. <strong>Accumulating independent sensors</strong>: Summing net evidence across conditionally independent channels $c \in \{g, v, s\}$ triggers an early hold once the total clears threshold $\theta_{\mathrm{hold}}$:</p>
+<p>At the proactive layer, <strong><code>SocialVLA</code></strong> (<code>2610.02360</code>) catches non-verbal human reactions before a full stop word finishes. Three Bayesian steps make the fusion formula transparent:</p>
+<ol>
+<li><strong>Odds and log-odds</strong>: An event with probability $p$ has odds $p/(1-p)$; taking the natural logarithm $\ln\frac{p}{1-p}$ (measured in <code>nats</code>) turns Bayesian products into simple sums.</li>
+<li><strong>Subtracting the prior isolates net evidence</strong>: By Bayes' rule, <code>posterior odds = likelihood ratio × prior odds</code>; taking logs gives each sensor's pure hazard evidence increment $\mathrm{LLR}_c = \ln\frac{p_c(t)}{1-p_c(t)} - \ln\frac{\pi_0}{1-\pi_0}$. Without subtracting prior log-odds, summing three channels would triple-count the <code>5%</code> baseline hazard.</li>
+<li><strong>Accumulating independent sensors</strong>: Summing net evidence across conditionally independent channels $c \in \{g, v, s\}$ triggers an early hold once the total clears threshold $\theta_{\mathrm{hold}}$:</li>
+</ol>
 <p id="eq-19-21" class="equation-anchor">$$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{19-21}$$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Symbol / Role)"><table>
 <thead>
@@ -1556,7 +1558,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

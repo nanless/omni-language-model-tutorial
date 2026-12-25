@@ -6,7 +6,7 @@
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
-第 3 章 §3.3、图 16、图 17、第 15 章图 67(d)、HB-01 §6.1 与 HB-06 §2.3 都涉及 LibriSpeech `test-clean` 重建。相同划分下，不同报告仍可能采用不同配置和评测脚本。横向比较应固定论文、表号和协议。[Matrix 3 快照](../reports/snapshots/2026-12.json)保留原值。Mimi 8 层在图 16、17、67(d) 中采用 [SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6)，下表采用 [Llasa 复测](../reports/benchmark_followup.tsv#L125-L131)。
+第 3 章 §3.3、图 16、图 17、第 15 章图 67(d)、HB-01 §6.1 与 HB-06 §2.3 都涉及 LibriSpeech `test-clean` 重建。相同划分下，不同报告仍可能采用不同配置和评测脚本。横向比较应固定论文、表号和协议。[Matrix 3 快照](../reports/snapshots/2026-12.json)保留原值。Mimi 8 层在图 16、17、67(d) 中采用 [SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6)，下表采用 [Llasa 复测](../reports/benchmark_sources.json#L3903-L3943)（SAC 与 FlowTokenizer 异口径对照见 [benchmark_followup.tsv](../reports/benchmark_followup.tsv#L125-L131)）。
 
 | 模型与配置 | 因果性 / 帧率 / 码率 | `PESQ-WB / NB` ($\uparrow$) | `STOI` ($\uparrow$) | `UTMOS` ($\uparrow$) | `SIM` ($\uparrow$) | 一手权威来源与协议消歧说明 |
 |---|---|---|---:|---:|---:|---|

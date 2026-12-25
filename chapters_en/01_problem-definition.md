@@ -417,11 +417,11 @@ $$
 > **30-Second Numerical Check**: Take a `12.5 Hz` streaming system with $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and $L_{\mathrm{net}} = 60\ \mathrm{ms}$ (`E01-09`). Under strict causality ($N_{\mathrm{look}} = 0$), buffering only the current frame gives $L_{\mathrm{alg}} = \mathbf{80.0\ \mathrm{ms}}$ and total TTFA $80 + 35 + 60 = \mathbf{175.0\ \mathrm{ms}}$. Switching to `3` frames of right lookahead adds $3 \times 80 = \mathbf{240.0\ \mathrm{ms}}$ of wait time alone, jumping $L_{\mathrm{alg}}$ to **`320.0 ms`** and total TTFA to **`415.0 ms`**.
 
 > **Failure Boundary**: Eq. `(1-8)` measures steady-state hop stepping. Without left zero-padding, cold-start frame 0 must fill the full analysis window first, adding $\Delta L_0 = T_{\mathrm{win}} - T_{\mathrm{hop}}$. For a `25 ms` window and `10 ms` hop with $2\times$ pooling, steady-state steps advance every `20 ms`, yet the first pair overlaps as shown below and finishes only at `35 ms`, matching the [Quickstart](00a_quickstart.md) (see [Chapter 0 §0.2.3](00_math-foundations.md#sec-0-2-3) and [Chapter 2](02_acoustic-frontends-ssl.md) for multi-layer receptive fields):
->
-> ```text
-> Frame 0 (25 ms win): |--------- 0..25 ms ---------|
-> Frame 1 (+10 ms):        |--------- 10..35 ms ---------|  -> 1st pair ready at 35 ms
-> ```
+
+```text
+Frame 0 (25 ms win): |--------- 0..25 ms ---------|
+Frame 1 (+10 ms):        |--------- 10..35 ms ---------|  -> 1st pair ready at 35 ms
+```
 
 <a name="sec-1-4-2"></a>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -967,9 +967,11 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <li><strong>③ 右栏 <code>(b)</code> 步骤 ③ 包络谱给出了怎样的诊断证据？可控合成对照在哪里？</strong> 在 <code>0–360 Hz</code> 包络谱中，红线 <code>135.mat</code> 在 <strong><code>107.8 Hz</code></strong> 精准命中理论 <code>BPFO = 107.3 Hz</code>（仅差 <code>0.5 Hz</code>）并清晰现出 <code>2× (215.6 Hz)</code> 与 <code>3× (323.4 Hz)</code> 谐波，而绿虚线 <code>97.mat</code> 贴近平坦底噪；若需可控调节损伤程度并验证纯 NumPy 算法核，可转至文末合成对照实验 <a href="#e20-10"><code>E20-10</code></a>。</li>
 </ul>
 <h3 id="sec-20-3-4">20.3.4 DCASE Task 2 工况域偏移膨胀分解、双中心适配与双麦噪声感知</h3>
-<p>工业产线极难在停机前攒齐故障样本，<strong>DCASE Task 2</strong> 因此将任务界定为仅用正常录音训练的<strong>无监督异常声检测（UASD）</strong>。现代系统通常借 <code>PANNs / Audio-MAE / BEATs / EAT</code> 提取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建两类经典异常打分：
-- <strong>正则化马氏距离 $d_M^2$</strong>：先把正常数据云按每个方向的抖动幅度（方差）把扁椭圆捏回标准圆球，再量新样本离圆心多远；谁敢在平时纹丝不动的安静轴上挪动一点点，除以极小方差就会立刻报警。
-- <strong>PCA 自编码器重构误差 $e_{\mathrm{AE}}$</strong>：用正常数据的前 $r$ 个主方向 $\mathbf{V}_r$ 铺出一张“正常地板”（投影阵 $\mathbf{V}_r\mathbf{V}_r^\top$），新样本垂直掉出地板的残差平方就是 $e_{\mathrm{AE}}$。</p>
+<p>工业产线极难在停机前攒齐故障样本，<strong>DCASE Task 2</strong> 因此将任务界定为仅用正常录音训练的<strong>无监督异常声检测（UASD）</strong>。现代系统通常借 <code>PANNs / Audio-MAE / BEATs / EAT</code> 提取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建两类经典异常打分：</p>
+<ul>
+<li><strong>正则化马氏距离 $d_M^2$</strong>：先把正常数据云按每个方向的抖动幅度（方差）把扁椭圆捏回标准圆球，再量新样本离圆心多远；谁敢在平时纹丝不动的安静轴上挪动一点点，除以极小方差就会立刻报警。</li>
+<li><strong>PCA 自编码器重构误差 $e_{\mathrm{AE}}$</strong>：用正常数据的前 $r$ 个主方向 $\mathbf{V}_r$ 铺出一张“正常地板”（投影阵 $\mathbf{V}_r\mathbf{V}_r^\top$），新样本垂直掉出地板的残差平方就是 $e_{\mathrm{AE}}$。</li>
+</ul>
 <p id="eq-20-13" class="equation-anchor">$$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}$$</p>
 <p>其中 $\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}$ 为源域正常嵌入的均值与协方差矩阵，$\varepsilon > 0$ 为协方差正则项，$\mathbf{V}_r\in\mathbb{R}^{D\times r}$ 为源域主成分正交基矩阵。令 $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$。当换负载或变速使目标域正常嵌入平移 $\boldsymbol{\delta}_{\mathrm{dom}}$ 时，可记目标正常样本为 $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ 且 $\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$，代入<a class="eq-ref" href="#eq-20-13">式 (20-13)</a> 展开期望定位膨胀根源：</p>
 <p id="eq-20-14" class="equation-anchor">$$\begin{aligned}
@@ -1440,7 +1442,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="章节翻页"><a href="19_embodied-av-avatars-gui-agents.html">← 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

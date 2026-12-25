@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -224,7 +224,7 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>listen_prob_scale</code> / <code>force_listen_count</code></strong></td>
-<td style="text-align: left;">调节 <code>MiniCPM-o 4.5</code> 在 1 Hz 切片首步采样 <code>&lt;\|listen\|&gt;</code> 与 <code>&lt;\|speak\|&gt;</code> 的保守度</td>
+<td style="text-align: left;">调节 <code>MiniCPM-o 4.5</code> 在 1 Hz 切片首步采样 <code>&lt;&#124;listen&#124;&gt;</code> 与 <code>&lt;&#124;speak&#124;&gt;</code> 的保守度</td>
 <td style="text-align: left;">设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场</td>
 </tr>
 <tr>
@@ -265,27 +265,27 @@ uv pip install &quot;livekit-agents[openai]==1.9.3&quot; &quot;livekit-plugins-o
 </tr>
 <tr>
 <td style="text-align: left;"><strong>音频与说话人定界</strong></td>
-<td style="text-align: left;"><code>&lt;\|audio_start\|&gt;</code> (<code>151697</code>)、<code>&lt;\|audio\|&gt;</code> (<code>151698</code>)、<code>&lt;\|audio_end\|&gt;</code> (<code>151699</code>)<br><code>&lt;\|spk_bos\|&gt;</code> (<code>151700</code>)、<code>&lt;\|spk\|&gt;</code> (<code>151701</code>)、<code>&lt;\|spk_eos\|&gt;</code> (<code>151702</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;audio_start&#124;&gt;</code> (<code>151697</code>)、<code>&lt;&#124;audio&#124;&gt;</code> (<code>151698</code>)、<code>&lt;&#124;audio_end&#124;&gt;</code> (<code>151699</code>)<br><code>&lt;&#124;spk_bos&#124;&gt;</code> (<code>151700</code>)、<code>&lt;&#124;spk&#124;&gt;</code> (<code>151701</code>)、<code>&lt;&#124;spk_eos&#124;&gt;</code> (<code>151702</code>)</td>
 <td style="text-align: left;">标定连续 Whisper 投影特征与参考音色提示的插入位置</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>TTS 支路定界</strong></td>
-<td style="text-align: left;"><code>&lt;\|tts_bos\|&gt;</code> (<code>151703</code>)、<code>&lt;\|tts_eos\|&gt;</code> (<code>151704</code>)、<code>&lt;\|tts_pad\|&gt;</code> (<code>151722</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;tts_bos&#124;&gt;</code> (<code>151703</code>)、<code>&lt;&#124;tts_eos&#124;&gt;</code> (<code>151704</code>)、<code>&lt;&#124;tts_pad&#124;&gt;</code> (<code>151722</code>)</td>
 <td style="text-align: left;">触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>全双工轮次原语</strong></td>
-<td style="text-align: left;"><code>&lt;\|listen\|&gt;</code> (<code>151705</code>)、<code>&lt;\|speak\|&gt;</code> (<code>151706</code>)、<code>&lt;\|interrupt\|&gt;</code> (<code>151707</code>)<br><code>&lt;\|vad_start\|&gt;</code> (<code>151708</code>)、<code>&lt;\|vad_end\|&gt;</code> (<code>151709</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;listen&#124;&gt;</code> (<code>151705</code>)、<code>&lt;&#124;speak&#124;&gt;</code> (<code>151706</code>)、<code>&lt;&#124;interrupt&#124;&gt;</code> (<code>151707</code>)<br><code>&lt;&#124;vad_start&#124;&gt;</code> (<code>151708</code>)、<code>&lt;&#124;vad_end&#124;&gt;</code> (<code>151709</code>)</td>
 <td style="text-align: left;">每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>轮次与分块标记</strong></td>
-<td style="text-align: left;"><code>&lt;\|turn_bos\|&gt;</code> (<code>151716</code>)、<code>&lt;\|turn_eos\|&gt;</code> (<code>151717</code>)、<code>&lt;\|chunk_eos\|&gt;</code> (<code>151718</code>)<br><code>&lt;\|chunk_bos\|&gt;</code> (<code>151719</code>)、<code>&lt;\|chunk_tts_bos\|&gt;</code> (<code>151720</code>)、<code>&lt;\|chunk_tts_eos\|&gt;</code> (<code>151721</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;turn_bos&#124;&gt;</code> (<code>151716</code>)、<code>&lt;&#124;turn_eos&#124;&gt;</code> (<code>151717</code>)、<code>&lt;&#124;chunk_eos&#124;&gt;</code> (<code>151718</code>)<br><code>&lt;&#124;chunk_bos&#124;&gt;</code> (<code>151719</code>)、<code>&lt;&#124;chunk_tts_bos&#124;&gt;</code> (<code>151720</code>)、<code>&lt;&#124;chunk_tts_eos&#124;&gt;</code> (<code>151721</code>)</td>
 <td style="text-align: left;">对齐多块流式文本生成与逐块 TTS 声学合成时钟</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>韵律与音色控制</strong></td>
-<td style="text-align: left;"><code>&lt;\|emotion_{start,end}\|&gt;</code> (<code>151710</code>/<code>151711</code>)、<code>&lt;\|speed_{start,end}\|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;\|pitch_{start,end}\|&gt;</code> (<code>151714</code>/<code>151715</code>)、<code>&lt;\|timbre_7\|&gt;</code>～<code>&lt;\|timbre_31\|&gt;</code> (<code>151723</code>～<code>151747</code>)</td>
+<td style="text-align: left;"><code>&lt;&#124;emotion_{start,end}&#124;&gt;</code> (<code>151710</code>/<code>151711</code>)、<code>&lt;&#124;speed_{start,end}&#124;&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;&#124;pitch_{start,end}&#124;&gt;</code> (<code>151714</code>/<code>151715</code>)、<code>&lt;&#124;timbre_7&#124;&gt;</code>～<code>&lt;&#124;timbre_31&#124;&gt;</code> (<code>151723</code>～<code>151747</code>)</td>
 <td style="text-align: left;">控制情感、语速、基频轮廓与离散音色锚点</td>
 </tr>
 </tbody>
@@ -1091,7 +1091,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

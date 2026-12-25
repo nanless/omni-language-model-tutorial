@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -392,7 +392,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>use_audio_in_video</code> (<code>Qwen3-Omni</code> 3-way sync)</strong></td>
-<td style="text-align: left;">Synchronizes video audio extraction, <code>&lt;\|AUDIO\|&gt;</code> expansion, and 3D TMRoPE clocks</td>
+<td style="text-align: left;">Synchronizes video audio extraction, <code>&lt;&#124;AUDIO&#124;&gt;</code> expansion, and 3D TMRoPE clocks</td>
 <td style="text-align: left;">Omitting it in any one of the three calls triggers placeholder-count mismatch errors or silently drops video audio</td>
 </tr>
 <tr>
@@ -416,9 +416,9 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 <td style="text-align: left;">Lowering to <code>1</code> cuts reranking latency nearly linearly, yet leaves noticeably more multi-source crosstalk</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>&lt;\|endofprompt\|&gt;</code> &amp; <code>[háng][zhǎng]</code> (<code>CosyVoice 3</code>)</strong></td>
+<td style="text-align: left;"><strong><code>&lt;&#124;endofprompt&#124;&gt;</code> &amp; <code>[háng][zhǎng]</code> (<code>CosyVoice 3</code>)</strong></td>
 <td style="text-align: left;">Separates system instructions from reference transcripts and pins polyphone readings</td>
-<td style="text-align: left;">Omitting <code>&lt;\|endofprompt\|&gt;</code> makes TTS speak the system prompt aloud; skipping inline pinyin misreads polyphones</td>
+<td style="text-align: left;">Omitting <code>&lt;&#124;endofprompt&#124;&gt;</code> makes TTS speak the system prompt aloud; skipping inline pinyin misreads polyphones</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Audio <code>&lt;think&gt;</code> budget cap (<code>64–128</code> tok)</strong></td>
@@ -1014,7 +1014,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

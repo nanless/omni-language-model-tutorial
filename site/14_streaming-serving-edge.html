@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -763,7 +763,7 @@ $$</p>
 <p><strong>三问读懂图 14-SVG</strong>：① <strong>上栏 <code>(a)</code> 为何仅超载 5% 就触发断音？</strong> 在 <code>D_hop = 80 ms</code> 下，恒定超载 <code>RTF = 1.05</code> 每块耗时 <code>84 ms</code>、欠 <code>+4 ms</code>（前 4 块排程累积 <code>+4/+8/+12/+16 ms</code>），至第 <code>k = 20</code> 块（<code>1.6 s</code>）积压达 <code>+80 ms</code> 击穿单块时限；反观 <code>RTF = 0.70</code> 每块 <code>56 ms</code>、余 <code>24 ms</code> 稳态零积压。该图与 <code>E14-04</code>（平均 <code>RTF = 0.9125</code> 突发尖峰）构成持续超载与瞬时抖动两种互补视角；② <strong>下栏 <code>(b)</code> 预告了哪座量化悬崖？</strong> BigVGAN <code>Snake(x), α=5</code>（式 <code>14-13</code>）放大 INT4 相偏杂散；右侧三子系统红线卡片对应组 A 真实女声试听 <code>SI-SDR 34.7→7.4 dB</code>（区别于 <code>E14-10</code> 玩具核 <code>41.54→12.45 dB</code>）与 <code>T-Mimi</code> 50k 步 <code>PESQ −0.67</code>，明示声码器须守住 FP16 红线；③ <strong>上下两栏合定哪两条底线？</strong> 时间轴留足 <code>RTF ≤ 0.70</code> 裕度，波形轴守住声码器精度。</p>
 <h4 id="h4-核心式-5-编解码器投机解码期望步数与有效加速比-e14-04">核心式 5：编解码器投机解码期望步数与有效加速比（<code>E14-04</code>）</h4>
 <p>把投机解码想象成“<strong>学徒快速起草 + 师傅一眼批改</strong>”：轻量草稿模型像学徒先低成本写好 $K$ 步草稿（单步耗时仅为主模型的 $\gamma$ 倍），主模型像师傅把几十亿权重从 HBM 搬进厨房一次，趁着 $B=1$ 带宽受限区（$I \approx 1 \ll 295$）空转的 Tensor Core，一眼并行校验全部 $K+1$ 个位置——耗时几乎与主模型单独算 <code>1</code> 步持平，从而在分母仅付出 $1 + K\gamma$ 的代价。</p>
-<p><strong>零跳步推导期望接收步数</strong>：设主模型逐位独立验证的几何接受率为 $\alpha \in [0, 1)$，单轮产出有效 token 数 $L_{\mathrm{acc}} \in \{1, 2, \dots, K+1\}$（即便第 1 步草稿被拒，主模型仍顺手纠正输出 1 个正确 token）。为何期望等于尾概率之和？先用 $K=2$ 手算拆开即一目了然：</p>
+<p><strong>零跳步推导期望接收步数</strong>：设主模型逐位独立验证的几何接受率为 $\alpha \in [0, 1)$，单轮产出有效 token 数 $L_{\mathrm{acc}} \in \{1, 2, \dots, K+1\}$（即便第 1 步草稿被拒，主模型仍顺手纠正输出 1 个正确 token）。为何期望等于尾概率之和？先用 $K=2$ 手算拆开即清楚可见：</p>
 <p>$$
 \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = 1\cdot\mathbb{P}(L=1) + 2\cdot\mathbb{P}(L=2) + 3\cdot\mathbb{P}(L=3) = \mathbb{P}(L\ge 1) + \mathbb{P}(L\ge 2) + \mathbb{P}(L\ge 3) = 1 + \alpha + \alpha^2
 $$</p>
@@ -2198,7 +2198,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_audio-reinforcement-learning.html">← 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

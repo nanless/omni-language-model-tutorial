@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -331,7 +331,7 @@ $$</p>
 </table></div>
 <p>四个采样点小数点后六位逐点重合，任何后续神经网络都无法把这串数字再分辨回 $6.5\ \mathrm{kHz}$。</p>
 <p>为什么不能只设 $f_s = 2 f_{\max}$？因为恰好落在折叠边界 $f = f_s / 2$ 时，每步相位刚好走 $\pi$ 弧度：对正弦波有 $\sin(\pi n) = 0$，整段波形在离散序列里凭空消失为静音；对余弦波有 $\cos(\pi n + \phi) = (-1)^n\cos\phi$，初始相位 $\phi$ 与振幅缩放 $\cos\phi$ 彻底混在一起。因此语音工程按目标频带留出余量：电话窄带 $8\ \mathrm{kHz}$（可用带宽 $4\ \mathrm{kHz}$，覆盖声带振动音高即基频 $f_0 \approx 80\text{–}300\ \mathrm{Hz}$ 与前三个口腔共鸣峰 $F_1\text{–}F_3$，但声音发闷）、宽带 ASR $16\ \mathrm{kHz}$（保留 <code>/s/, /f/</code> 等清脆齿擦音）、高质量对话与 TTS $24\ \mathrm{kHz}$（自然还原气声唇齿音）、音乐制作 $44.1 / 48\ \mathrm{kHz}$（超出人耳极限 $20\ \mathrm{kHz}$ 并预留过渡带）。</p>
-<p>更进一步，为了在降采样前挡住高于 $f_s / 2$ 的高频，也不能采用“一刀切”的理想陡峭滤网：数学上强行垂直截断高频，相当于把突变的波形边缘拉扯出不断来回晃动的余波。遇到 <code>/p/, /t/, /k/</code> 等瞬间炸开的爆破音时，无论滤网设计得多精细，阶跃边缘旁始终会甩出约 <strong>8.95%</strong> 的恒定多余波纹（双边 $-1\to +1$ 跳变合计峰峰值过冲 $17.90\%$），称为<strong>吉布斯现象</strong>。工程抗混叠重采样器因此都会在 $0.45 f_s \to 0.50 f_s$ 预留平滑过渡带，在把无用高频压低 80 dB 至 100 dB 的同时消解爆破音前的振铃（其频域截断与时域振荡的精确对应将在学完 <a href="#sec-0-2-1">§0.2.1</a> 的傅里叶变换后变得一目了然）。注意区分：<strong>吉布斯现象</strong>是硬截断高频导致的波形振铃，<a href="#sec-0-1-4">§0.1.4</a> 的<strong>吉布斯不等式</strong>则是 KL 散度非负的信息论定理。</p>
+<p>更进一步，为了在降采样前挡住高于 $f_s / 2$ 的高频，也不能采用“一刀切”的理想陡峭滤网：数学上强行垂直截断高频，相当于把突变的波形边缘拉扯出不断来回晃动的余波。遇到 <code>/p/, /t/, /k/</code> 等瞬间炸开的爆破音时，无论滤网设计得多精细，阶跃边缘旁始终会甩出约 <strong>8.95%</strong> 的恒定多余波纹（双边 $-1\to +1$ 跳变合计峰峰值过冲 $17.90\%$），称为<strong>吉布斯现象</strong>。工程抗混叠重采样器因此都会在 $0.45 f_s \to 0.50 f_s$ 预留平滑过渡带，在把无用高频压低 80 dB 至 100 dB 的同时消解爆破音前的振铃（其频域截断与时域振荡的精确对应将在学完 <a href="#sec-0-2-1">§0.2.1</a> 的傅里叶变换后就会清晰呈现）。注意区分：<strong>吉布斯现象</strong>是硬截断高频导致的波形振铃，<a href="#sec-0-1-4">§0.1.4</a> 的<strong>吉布斯不等式</strong>则是 KL 散度非负的信息论定理。</p>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：混叠三角折叠恒等式、理想低通 sinc 逆变换与吉布斯常数 Si(π)</summary>
 <blockquote>
@@ -2058,7 +2058,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 听觉与延迟体验</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>

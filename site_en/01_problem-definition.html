@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d3ef1df95c06">
+<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1159,10 +1159,10 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Numerical Check</strong>: Take a <code>12.5 Hz</code> streaming system with $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and $L_{\mathrm{net}} = 60\ \mathrm{ms}$ (<code>E01-09</code>). Under strict causality ($N_{\mathrm{look}} = 0$), buffering only the current frame gives $L_{\mathrm{alg}} = \mathbf{80.0\ \mathrm{ms}}$ and total TTFA $80 + 35 + 60 = \mathbf{175.0\ \mathrm{ms}}$. Switching to <code>3</code> frames of right lookahead adds $3 \times 80 = \mathbf{240.0\ \mathrm{ms}}$ of wait time alone, jumping $L_{\mathrm{alg}}$ to <strong><code>320.0 ms</code></strong> and total TTFA to <strong><code>415.0 ms</code></strong>.</p>
 <p><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-1-8">Eq. (1-8)</a> measures steady-state hop stepping. Without left zero-padding, cold-start frame 0 must fill the full analysis window first, adding $\Delta L_0 = T_{\mathrm{win}} - T_{\mathrm{hop}}$. For a <code>25 ms</code> window and <code>10 ms</code> hop with $2\times$ pooling, steady-state steps advance every <code>20 ms</code>, yet the first pair overlaps as shown below and finishes only at <code>35 ms</code>, matching the <a href="00a_quickstart.html">Quickstart</a> (see <a href="00_math-foundations.html#sec-0-2-3">Chapter 0 §0.2.3</a> and <a href="02_acoustic-frontends-ssl.html">Chapter 2</a> for multi-layer receptive fields):</p>
-<p><code>text
-Frame 0 (25 ms win): |--------- 0..25 ms ---------|
-Frame 1 (+10 ms):        |--------- 10..35 ms ---------|  -&gt; 1st pair ready at 35 ms</code></p>
 </blockquote>
+<pre><code class="language-text">Frame 0 (25 ms win): |--------- 0..25 ms ---------|
+Frame 1 (+10 ms):        |--------- 10..35 ms ---------|  -&gt; 1st pair ready at 35 ms
+</code></pre>
 <h3 id="sec-1-4-2">1.4.2 Human 200 ms Conversational Gaps and the Machine V2V Latency Waterfall</h3>
 <p>Cross-linguistic measurements across ten languages by Stivers et al. (2009) show that natural human turn-taking pauses cluster tightly around <strong><code>200 ms</code></strong>. Levinson (2016) notes that planning a spoken word in the human brain takes over <code>600 ms</code>; people still answer in <code>200 ms</code> because they predict the end of their partner's turn and start preparing roughly <code>400 ms</code> early. By contrast, a Paradigm A cascade forces five stages to wait serially, so total voice-to-voice latency (V2V) sums all five critical-path hops:</p>
 <p id="eq-1-9" class="equation-anchor">$$
@@ -1722,7 +1722,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d3ef1df95c06</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
     </footer>
   </main>
   </div>

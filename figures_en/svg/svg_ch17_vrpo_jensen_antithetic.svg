@@ -101,7 +101,7 @@
   <circle cx="826.82" cy="182" r="3.8" fill="#B42318" stroke="#FFFFFF" stroke-width="0.9" />
   <circle cx="829.02" cy="174" r="3.8" fill="#B42318" stroke="#FFFFFF" stroke-width="0.9" />
   <circle cx="831.22" cy="182" r="3.8" fill="#B42318" stroke="#FFFFFF" stroke-width="0.9" />
-  <text x="967.12" y="173" font-size="8.8" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Outer time variance unaveraged</text>
+  <text x="993.12" y="173" font-size="8.8" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Outer time variance unaveraged</text>
   <text x="603" y="230" font-size="9.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">② 8×1 Indep.</text>
   <text x="603" y="246" font-size="8.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1 mask at 8 times</text>
   <line x1="723" y1="236" x2="1082" y2="236" stroke="#B8B09E" stroke-width="1.4" />

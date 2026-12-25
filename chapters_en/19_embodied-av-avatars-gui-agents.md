@@ -555,6 +555,7 @@ Rounded to two decimals, half-up formatting gives `4.73 / 33.43 / 50.93 cm` (mat
 > **Failure Boundary**: This kinematics model assumes instantaneous constant deceleration; varying payloads, joint compliance, torque ramp-up, and workshop false triggers lengthen real stopping distance, requiring ISO/TS 15066 torque limiters and hardware calibration.
 
 At the proactive layer, **`SocialVLA`** (`2610.02360`) catches non-verbal human reactions before a full stop word finishes. Three Bayesian steps make the fusion formula transparent:
+
 1. **Odds and log-odds**: An event with probability $p$ has odds $p/(1-p)$; taking the natural logarithm $\ln\frac{p}{1-p}$ (measured in `nats`) turns Bayesian products into simple sums.
 2. **Subtracting the prior isolates net evidence**: By Bayes' rule, `posterior odds = likelihood ratio × prior odds`; taking logs gives each sensor's pure hazard evidence increment $\mathrm{LLR}_c = \ln\frac{p_c(t)}{1-p_c(t)} - \ln\frac{\pi_0}{1-\pi_0}$. Without subtracting prior log-odds, summing three channels would triple-count the `5%` baseline hazard.
 3. **Accumulating independent sensors**: Summing net evidence across conditionally independent channels $c \in \{g, v, s\}$ triggers an early hold once the total clears threshold $\theta_{\mathrm{hold}}$:

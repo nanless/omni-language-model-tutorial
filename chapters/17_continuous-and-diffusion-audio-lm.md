@@ -573,7 +573,7 @@ $$\begin{aligned}
 \frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_{\mathrm{mask},k})\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_{\mathrm{mask},k}})\Bigr)
 \end{aligned} \tag{17-21}$$
 
-这组公式拆成三块人话积木就一目了然：① **全局拉扯力度** $\frac{\beta_{\mathrm{DPO}}(1-\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}}))}{N_{\mathrm{mc}}}$，胜败拉得越开，更新力度自动变小；② **局部掩码开关与天平权重** $w(\tau_{\mathrm{mask},k})m_{k,i}$，未遮挡位（$m_{k,i}=0$）梯度恒为零；③ **Softmax 推拉项** $\mathbb{I}[v=y_i]-p_\theta(v\mid\dots)$，胜出支前带负号推高好答案概率、落败支前带正号压低差答案概率（`E17-12` 有限差分最大误差仅 **`8.79e-11`**）。
+这组公式拆成三块人话积木就清晰可读：① **全局拉扯力度** $\frac{\beta_{\mathrm{DPO}}(1-\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}}))}{N_{\mathrm{mc}}}$，胜败拉得越开，更新力度自动变小；② **局部掩码开关与天平权重** $w(\tau_{\mathrm{mask},k})m_{k,i}$，未遮挡位（$m_{k,i}=0$）梯度恒为零；③ **Softmax 推拉项** $\mathbb{I}[v=y_i]-p_\theta(v\mid\dots)$，胜出支前带负号推高好答案概率、落败支前带正号压低差答案概率（`E17-12` 有限差分最大误差仅 **`8.79e-11`**）。
 
 在固定总预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$ 下（截断采样区间 $[\epsilon_{\tau_{\mathrm{mask}}}, 1]$ 保有限二阶矩，如 `E17-13` 取 `[0.02, 1]`），**VRPO** 靠两根零额外算力支柱斩断方差。记 $Z$ 为单次前向随机抽样得到的条件 ELBO 值，$\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}$ 为抽 $n_{\tau_{\mathrm{mask}}}$ 个时间步、每步抽 $n_{\mathrm{mask}}$ 份掩码求出的样本均值。全方差分解给出第一根支柱：
 

@@ -79,7 +79,7 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 | **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | 遵循 `T-Mimi` 异构量化守则，将声码器末两层与波形输出头锁在 FP32 | 全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 14 章反例 WAV） |
 | **`llama_memory_seq_add(..., -n_discard)`** | `llama.cpp-omni` 驱逐滑窗旧 KV 后，把存活后缀的 RoPE 位置统一左移 | 漏调该行会在 KV 位置编码中留下空洞，长通话约 40 秒后位置错位导致模型突然输出乱码 |
 | **`VADParams(stop_secs=0.2)` 配 `Smart-Turn v3`** | 在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束 | 若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟（施密特滞回空可行域见 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)） |
-| **`listen_prob_scale` / `force_listen_count`** | 调节 `MiniCPM-o 4.5` 在 1 Hz 切片首步采样 `<\|listen\|>` 与 `<\|speak\|>` 的保守度 | 设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场 |
+| **`listen_prob_scale` / `force_listen_count`** | 调节 `MiniCPM-o 4.5` 在 1 Hz 切片首步采样 <code>&lt;&#124;listen&#124;&gt;</code> 与 <code>&lt;&#124;speak&#124;&gt;</code> 的保守度 | 设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场 |
 | **`audioEl.muted = false`（Chromium Bug 687574）** | 将 WebAudio 输出经 `MediaStreamDestination` 桥接至隐藏 `<audio>` 以激活 AEC3 参考 | 设 `muted=true` 或直连 `audioCtx.destination` 会切断回声消除参考支路，触发剧烈啸叫与自打断 |
 | **`generation_id` 代际围栏（`Gander`）** | 每次用户打断改向立即递增任务代际号，拦截旧后台任务的迟到回调 | 缺失围栏会导致旧工具调用在话题切换后异步返回，向用户播报早已过期的错误结果 |
 
@@ -97,11 +97,11 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 | :--- | :--- | :--- |
 | **时间切片单元边界** | `<unit>` (`151683`)、`</unit>` (`151684`) | 界定每个 1 秒同步音视频-对话切片的起止，兼作滑窗 KV 淘汰的原子粒度 |
 | **思维链边界** | `<think>` (`151667`)、`</think>` (`151668`) | 区分内部推理片段与可发声文本，避免把思考过程送入 TTS 支路 |
-| **音频与说话人定界** | `<\|audio_start\|>` (`151697`)、`<\|audio\|>` (`151698`)、`<\|audio_end\|>` (`151699`)<br>`<\|spk_bos\|>` (`151700`)、`<\|spk\|>` (`151701`)、`<\|spk_eos\|>` (`151702`) | 标定连续 Whisper 投影特征与参考音色提示的插入位置 |
-| **TTS 支路定界** | `<\|tts_bos\|>` (`151703`)、`<\|tts_eos\|>` (`151704`)、`<\|tts_pad\|>` (`151722`) | 触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影 |
-| **全双工轮次原语** | `<\|listen\|>` (`151705`)、`<\|speak\|>` (`151706`)、`<\|interrupt\|>` (`151707`)<br>`<\|vad_start\|>` (`151708`)、`<\|vad_end\|>` (`151709`) | 每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断 |
-| **轮次与分块标记** | `<\|turn_bos\|>` (`151716`)、`<\|turn_eos\|>` (`151717`)、`<\|chunk_eos\|>` (`151718`)<br>`<\|chunk_bos\|>` (`151719`)、`<\|chunk_tts_bos\|>` (`151720`)、`<\|chunk_tts_eos\|>` (`151721`) | 对齐多块流式文本生成与逐块 TTS 声学合成时钟 |
-| **韵律与音色控制** | `<\|emotion_{start,end}\|>` (`151710`/`151711`)、`<\|speed_{start,end}\|>` (`151712`/`151713`)<br>`<\|pitch_{start,end}\|>` (`151714`/`151715`)、`<\|timbre_7\|>`～`<\|timbre_31\|>` (`151723`～`151747`) | 控制情感、语速、基频轮廓与离散音色锚点 |
+| **音频与说话人定界** | <code>&lt;&#124;audio_start&#124;&gt;</code> (`151697`)、<code>&lt;&#124;audio&#124;&gt;</code> (`151698`)、<code>&lt;&#124;audio_end&#124;&gt;</code> (`151699`)<br><code>&lt;&#124;spk_bos&#124;&gt;</code> (`151700`)、<code>&lt;&#124;spk&#124;&gt;</code> (`151701`)、<code>&lt;&#124;spk_eos&#124;&gt;</code> (`151702`) | 标定连续 Whisper 投影特征与参考音色提示的插入位置 |
+| **TTS 支路定界** | <code>&lt;&#124;tts_bos&#124;&gt;</code> (`151703`)、<code>&lt;&#124;tts_eos&#124;&gt;</code> (`151704`)、<code>&lt;&#124;tts_pad&#124;&gt;</code> (`151722`) | 触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影 |
+| **全双工轮次原语** | <code>&lt;&#124;listen&#124;&gt;</code> (`151705`)、<code>&lt;&#124;speak&#124;&gt;</code> (`151706`)、<code>&lt;&#124;interrupt&#124;&gt;</code> (`151707`)<br><code>&lt;&#124;vad_start&#124;&gt;</code> (`151708`)、<code>&lt;&#124;vad_end&#124;&gt;</code> (`151709`) | 每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断 |
+| **轮次与分块标记** | <code>&lt;&#124;turn_bos&#124;&gt;</code> (`151716`)、<code>&lt;&#124;turn_eos&#124;&gt;</code> (`151717`)、<code>&lt;&#124;chunk_eos&#124;&gt;</code> (`151718`)<br><code>&lt;&#124;chunk_bos&#124;&gt;</code> (`151719`)、<code>&lt;&#124;chunk_tts_bos&#124;&gt;</code> (`151720`)、<code>&lt;&#124;chunk_tts_eos&#124;&gt;</code> (`151721`) | 对齐多块流式文本生成与逐块 TTS 声学合成时钟 |
+| **韵律与音色控制** | <code>&lt;&#124;emotion_{start,end}&#124;&gt;</code> (`151710`/`151711`)、<code>&lt;&#124;speed_{start,end}&#124;&gt;</code> (`151712`/`151713`)<br><code>&lt;&#124;pitch_{start,end}&#124;&gt;</code> (`151714`/`151715`)、<code>&lt;&#124;timbre_7&#124;&gt;</code>～<code>&lt;&#124;timbre_31&#124;&gt;</code> (`151723`～`151747`) | 控制情感、语速、基频轮廓与离散音色锚点 |
 
 ### 2.2 流式音频编码、1 秒全双工循环与热切换源码解剖（`[A-一手源码核验]`）
 

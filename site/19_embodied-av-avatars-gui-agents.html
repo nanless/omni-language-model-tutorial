@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f52e7c006939">
+<meta name="tutorial-source-digest" content="424044dd5c2f">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1266,10 +1266,12 @@ $$</p>
 <blockquote>
 <p><strong>失效边界</strong>：模型假定瞬时建立恒定减速度且仅反映反应与减速阶段；真机负载变化、关节柔性、力矩斜坡建压与车间强噪误检均会拉长实测停机距离，必须配合 ISO/TS 15066 物理力矩限制器与实机标定。</p>
 </blockquote>
-<p>在高层预警侧，<strong><code>SocialVLA</code></strong>（<code>2610.02360</code>）在完整停止词说出之前捕获人类非语言反应。下面用三步贝叶斯直觉看懂多传感器打分公式：
-1. <strong>几率与对数几率</strong>：事件发生概率为 $p$ 时，其“几率（Odds）”是 $p/(1-p)$；取自然对数 $\ln\frac{p}{1-p}$（自然对数信息单位称作 <code>nat</code>）可把贝叶斯概率连乘化为简单加减法。
-2. <strong>扣除先验提取净证据</strong>：由贝叶斯律“后验几率 = 似然比 × 先验几率”，两边取对数移项便可得到单个传感器新提供的纯净危险证据分 $\mathrm{LLR}_c = \ln\frac{p_c(t)}{1-p_c(t)} - \ln\frac{\pi_0}{1-\pi_0}$——若不减先验对数几率，三路相加会把平时 <code>5%</code> 的基线危险概率重复扣三遍。
-3. <strong>独立传感器证据累加</strong>：对三类条件独立传感通道 $c \in \{g, v, s\}$ 的净证据分求和，一旦跨过门限即触发急停：</p>
+<p>在高层预警侧，<strong><code>SocialVLA</code></strong>（<code>2610.02360</code>）在完整停止词说出之前捕获人类非语言反应。下面用三步贝叶斯直觉看懂多传感器打分公式：</p>
+<ol>
+<li><strong>几率与对数几率</strong>：事件发生概率为 $p$ 时，其“几率（Odds）”是 $p/(1-p)$；取自然对数 $\ln\frac{p}{1-p}$（自然对数信息单位称作 <code>nat</code>）可把贝叶斯概率连乘化为简单加减法。</li>
+<li><strong>扣除先验提取净证据</strong>：由贝叶斯律“后验几率 = 似然比 × 先验几率”，两边取对数移项便可得到单个传感器新提供的纯净危险证据分 $\mathrm{LLR}_c = \ln\frac{p_c(t)}{1-p_c(t)} - \ln\frac{\pi_0}{1-\pi_0}$——若不减先验对数几率，三路相加会把平时 <code>5%</code> 的基线危险概率重复扣三遍。</li>
+<li><strong>独立传感器证据累加</strong>：对三类条件独立传感通道 $c \in \{g, v, s\}$ 的净证据分求和，一旦跨过门限即触发急停：</li>
+</ol>
 <p id="eq-19-21" class="equation-anchor">$$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{19-21}$$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（符号 / 角色）"><table>
 <thead>
@@ -1557,7 +1559,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>f52e7c006939</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
     </footer>
   </main>
   </div>
