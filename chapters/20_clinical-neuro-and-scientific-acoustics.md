@@ -42,11 +42,11 @@
 
 ### 20.1.2 核心式 1：口吃阻塞截断概率与句法—障碍自适应挂起
 
-记口吃用户的句中静默阻塞时长 $T_{\mathrm{block}} > 0$ 服从右偏对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$。对任意固定静音挂起阈值 $T_{\mathrm{hang}} > 0$，过早打断的概率由标准正态右尾互补误差函数给出：
+为何选用右偏对数正态分布刻画口吃静默阻塞？阻塞时长 $T_{\mathrm{block}}$ 恒为正数，多数集中在 `0.5～1.2 s`，却常伴随 `2～3 s` 的长拖尾，只有先取对数 $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$ 才会对称落成标准钟形正态分布（例如 $\mu_{\ln}=6.75$ 对应中位阻塞时长 $e^{6.75}\approx 854\ \mathrm{ms}$）。对任意固定静音挂起阈值 $T_{\mathrm{hang}} > 0$，先将其标准化为正态分位数 $z = (\ln T_{\mathrm{hang}}-\mu_{\ln})/\sigma_{\ln}$，过早打断的概率就是标准正态累积分布 $\Phi(z)$ 右侧的尾面积 $1-\Phi(z)$，用标准库互补误差函数 $\operatorname{erfc}$（等于正态右尾面积的 `2` 倍）可写作：
 
-$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$
+$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = 1 - \Phi\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sigma_{\ln}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$
 
-其中 $T_{\mathrm{block}} > 0$ 为阻塞时长、$T_{\mathrm{hang}} > 0$ 为固定静音阈值、$(\mu_{\ln}, \sigma_{\ln})$ 为对数正态分布参数。若全局无条件把挂起阈值放大到 `2,000 ms`，流利对话的轮次响应会变得迟钝。工程解法是在流式解码前缀 $y_{1:t}$ 上联合估计句法未完结度与口吃事件检测（SED）紧绷分，动态调制挂起窗：
+其中 $\Phi(\cdot)$ 为标准正态累积分布函数，$\operatorname{erfc}(\cdot)$ 为互补误差函数，$(\mu_{\ln}, \sigma_{\ln})$ 为对数正态分布参数。若全局无条件把挂起阈值放大到 `2,000 ms`，流利对话的轮次响应会变得迟钝。工程解法是在流式解码前缀 $y_{1:t}$ 上联合估计句法未完结度与口吃事件检测（SED）紧绷分，动态调制挂起窗：
 
 $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max}}\cdot \operatorname{clip}\!\Bigl(p_{\mathrm{cont}}(y_{1:t})\bigl(1 + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\bigr),\; 0,\; 1\Bigr) \tag{20-2}$$
 
@@ -60,7 +60,14 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 | $s_{\mathrm{disf}},\ \alpha_{\mathrm{sed}}$ | 输入/调控 | 前端 SED 输出的口吃紧绷/延长置信分与门控增益系数 | $s_{\mathrm{disf}} \in [0, 1]$，$\alpha_{\mathrm{sed}} \ge 0$（默认 `0.5`） |
 | $T_{\mathrm{hang}}^{\mathrm{adapt}}$ | 目标 | 动态输出的单次自适应静音等待门限 | 单位 `ms`，落在 $[T_{\mathrm{base}},\, T_{\mathrm{base}} + \Delta T_{\mathrm{max}}]$ |
 
-> **30 秒代入验算**：取 $\mu_{\ln}=6.75, \sigma_{\ln}=0.45$。固定窄阈值 `550 ms` 对应标准化分位数 $z = (\ln 550 - 6.75)/0.45 \approx -0.978$，右尾截断率高达 **`83.60%`**；常规 `600 ms` 处理论截断率仍达 **`78.37%`**。启用式 `(20-2)` 并设 $p_{\mathrm{cont}}=0.90, s_{\mathrm{disf}}=0.80, \alpha_{\mathrm{sed}}=0.5$ 时，门控乘积 $0.90\times 1.40 = 1.26$ 经截断至 `1.0`，挂起窗自动放宽至 `2,000 ms`（在 `1,900 ms` 处 $z \approx +1.777$，右尾截断率已降至 **`3.78%`**）；而在流利句尾 $p_{\mathrm{cont}}=0.05, s_{\mathrm{disf}}=0$ 时，式 `(20-2)` 仅给 **`670.0 ms`**。
+> **30 秒代入验算与 4 档对照（`E20-01`，$\mu_{\ln}=6.75,\ \sigma_{\ln}=0.45$）**：下表对照 `550 / 600 / 1,500 ms` 固定阈值与式 `(20-2)` 自适应策略。句中取 $p_{\mathrm{cont}}=0.90,\ s_{\mathrm{disf}}=0.80,\ \alpha_{\mathrm{sed}}=0.5$ 时，门控乘积 $0.90\times 1.40 = 1.26$ 截断至 `1.0`，挂起窗自动放宽至 `2,000 ms`（在 `1,900 ms` 处 $z \approx +1.777$、理论截断率已降至 `3.78%`）；而流利句尾 $p_{\mathrm{cont}}=0.05,\ s_{\mathrm{disf}}=0$ 仅给 **`670.0 ms`**。
+
+| 静音挂起策略 | 标准化分位数 $z$ | 理论误截率（式 20-1） | `200` 次实测误截率（`E20-01`） |
+|---|---:|---:|---:|
+| 固定窄窗 `550 ms` | `-0.978` | **`83.60%`** | —（手算参考档） |
+| 常规固定 `600 ms` | `-0.785` | **`78.37%`** | **`75.0%`**（`150 / 200`） |
+| 宽松固定 `1,500 ms` | `+1.252` | `10.54%` | `10.0%`（`20 / 200`） |
+| **自适应门限（均值 `1,989 ms`）** | `+1.879` | `3.01%` | **`4.5%`**（`9 / 200`，挽救 `94.0%`） |
 
 <details data-pdf-mode="open-compact"><summary>推导证明：对数正态尾积分换元、饱和拐点与 E20-01 实测对照</summary>
 
@@ -76,9 +83,11 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 
 ### 20.1.3 核心式 2：构音障碍元音空间面积（VSA）与共振峰中心化比率（FCR）
 
-给定 `/a/, /i/, /u/` 三个锚点元音的一、二共振峰坐标，定义二维鞋带面积 **VSA** 与对男女老幼声道长度更稳健的无量纲 **FCR**：
+给定 `/a/, /i/, /u/` 三个锚点元音的一、二共振峰坐标，利用三角形面积等于两边叉积模长一半的二维鞋带公式定义 **VSA**，并构造对男女老幼声道长度更稳健的无量纲 **FCR**：
 
 $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}} \tag{20-3}$$
+
+> **一句口诀记住 FCR 分子与分母**：**分母放两座高峰，分子放四处低谷**。健康说话时，`/i/` 的 $F_2$（`2,290 Hz`）和 `/a/` 的 $F_1$（`730 Hz`）是口腔能发出的最高极值（放分母），其余四项共振峰相对较低（放分子）；舌肌无力向中间收缩时，高峰变矮、低谷变高，FCR 必然一路飙升；若三元音全缩成同一点，分子 4 项恰好是分母 2 项的 `2` 倍，因此极限恒等于 `2.0`。
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
@@ -88,7 +97,13 @@ $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) +
 | $\mathrm{VSA}$ | 目标 | 三个锚点元音在 $(F_1, F_2)$ 平面围成的三角形面积 | 单位 $\mathrm{Hz}^2$，越大代表构音分化越清晰 |
 | $\mathrm{FCR}$ | 目标 | 四个低值共振峰之和与两个极值共振峰之和的比值 | 无量纲，健康约 `0.84`，完全塌缩趋近 `2.0` |
 
-> **30 秒代入验算**：取健康成人坐标 `/a/(730, 1090)`、`/i/(270, 2290)`、`/u/(300, 870)`，算得 $\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}|270(220) + 730(-1420) + 300(1200)| = \mathbf{308{,}600\ \mathrm{Hz}^2}$，$\mathrm{FCR} = (870+1090+270+300)/(2290+730) = \mathbf{0.8377}$。重度构音障碍收拢至 `/a/(560, 1280)`、`/i/(390, 1760)`、`/u/(410, 1160)` 时，面积塌缩 **`85.03%`** 至 `46,200 Hz^2`，$\mathrm{FCR} = (1160+1280+390+410)/(1760+560) = \mathbf{1.3966} \approx \mathbf{1.397}$（即下方图 20-SVG1 绘制的重度塌缩示例）；中度样例（`E20-02`：`/a/(580, 1260)`、`/i/(380, 1790)`、`/u/(400, 1140)`）则塌缩 **`80.65%`** 至 `59,700 Hz^2`，$\mathrm{FCR}$ 升至 **`1.3418`**。
+> **30 秒代入验算与三档对照**：以健康成人为例，$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}|270(220) + 730(-1420) + 300(1200)| = \mathbf{308{,}600\ \mathrm{Hz}^2}$，$\mathrm{FCR} = (870+1090+270+300)/(2290+730) = \mathbf{0.8377}$。三档典型坐标与指标对比如下：
+
+| 构音状态与出处 | 三元音坐标 `/a/`, `/i/`, `/u/`（`Hz`） | 元音面积 VSA（$\mathrm{Hz}^2$） | 面积塌缩率 | 共振峰中心化 FCR |
+|---|---|---:|---:|---:|
+| **健康成人参考** | `(730, 1090)`, `(270, 2290)`, `(300, 870)` | **`308,600`** | `0.00%` | **`0.8377`** |
+| **中度构音障碍（`E20-02`）** | `(580, 1260)`, `(380, 1790)`, `(400, 1140)` | `59,700` | **`80.65%`** | `1.3418` |
+| **重度构音障碍（图 20-SVG1）** | `(560, 1280)`, `(390, 1760)`, `(410, 1160)` | **`46,200`** | **`85.03%`** | **`1.3966`**（约 `1.397`） |
 
 <details data-pdf-mode="open-compact"><summary>推导证明：FCR 声道尺度不变性、央元音退化极限与 30 s 截断审计</summary>
 
@@ -118,7 +133,9 @@ $$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(
 
 其中 $N_+, N_-$ 分别为阳性与阴性测试样本数，$s(\mathbf{x}_i)$ 为分类器对第 $i$ 条样本输出的连续打分，$\mathbb{I}[\cdot]$ 为示性函数。以极简 2 阳 2 阴手算为例：若阳性样本得分为 `[0.9, 0.5]`、阴性样本得分为 `[0.7, 0.2]`，在全部 $2\times 2 = 4$ 个阳—阴配对中，`(0.9, 0.7)`、`(0.9, 0.2)`、`(0.5, 0.2)` 三对排序正确而 `(0.5, 0.7)` 一对倒序，故精确 $\mathrm{AUC} = 3/4 = \mathbf{0.75}$。纯设备捷径打分 $s = d$ 在混杂测试集上期望 AUC 高达 $\rho_{\mathrm{conf}}$（如 `0.90`），在设备均衡集退至 `0.50`，在设备反转的新医院更会翻转为 $1 - \rho_{\mathrm{conf}} = 0.10$。为消去设备方向而不伤及病理信号，必须在**同病种内部**分别计算两类设备均值差再平均，构造类内正交消除投影：
 
-$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{20-5}$$
+$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} = \mathbf{x} - \bigl(\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}\bigr)\hat{\mathbf{u}}_{\mathrm{dev}} \tag{20-5}$$
+
+> **向量“抹影子”直觉与 2D 玩具例**：把矩阵乘法 $\mathbf{P}_\perp\mathbf{x}$ 拆开看，本质就是“原向量减去它在设备方向上的影子”——先用内积 $\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}$ 量出特征沿设备轴的投影长度，再沿该轴精确扣除，留下的 $\tilde{\mathbf{x}}$ 便与设备差异完全垂直。为何不能跨病种直接算全局均值差 $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$？想象横轴是病理（$\boldsymbol{\delta}_{\mathrm{bio}}=[1, 0]^\top$）、纵轴是设备（$\boldsymbol{\delta}_{\mathrm{dev}}=[0, 3]^\top$）：若设备 1 里 `90%` 是患者而设备 0 里 `90%` 是健康人，全局相减会算出斜向向量 $[0.8, 3.0]^\top$（一般式为 $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$），顺着它抹影子会连带抹平 `80%` 的真实病理信号；而式 `(20-5)` 先在健康组和患者组内部各自相减，再取平均，准确抓出纯竖直设备轴 $[0, 3]^\top$，水平拍扁后只去设备、不伤病理。
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
@@ -129,7 +146,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 | $\mathbf{v}_{\mathrm{within}},\ \hat{\mathbf{u}}_{\mathrm{dev}}$ | 状态 | 类内平均设备偏移向量及其单位化方向向量 | $\Vert \hat{\mathbf{u}}_{\mathrm{dev}}\Vert _2 = 1$ |
 | $\mathbf{P}_\perp$ | 调控 | 设备轴的正交补投影算子 $\mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ | $\mathbb{R}^{D\times D}$ 对称幂等阵 |
 
-为何不能跨病种直接求全局设备均值差 $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$？代数展开可得该混合差等于 $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$：在 $\rho_{\mathrm{conf}} = 0.90$ 时它会混入 `80%` 的真实病理信号，正交消除后会连病灶一起抹平；而式 `(20-5)` 在同病种内部相减则将病理分量精确抵消。实验 `E20-03` 表明：在 $\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$ 下，朴素岭分类器在随机划分集拿到虚假 **`0.8646`**（设备泄漏 AUC 高达 **`0.9850`**），换至设备均衡集与反转集跌至 `0.4786` 与 `0.1067`；经式 `(20-5)` 投影后，设备泄漏压至 `0.5763`，均衡与反转两集均稳定回到随机线以上（`0.5879 / 0.5559`）。
+实验 `E20-03` 表明：在 $\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$ 下，朴素岭分类器在随机划分集拿到虚假 **`0.8646`**（设备泄漏 AUC 高达 **`0.9850`**），换至设备均衡集与反转集跌至 `0.4786` 与 `0.1067`；经式 `(20-5)` 投影后，设备泄漏压至 `0.5763`，均衡与反转两集均稳定回到随机线以上（`0.5879 / 0.5559`）。
 
 ![图81 口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比](../figures/fig81_ch18_stutter_vad_and_clinical_confound.png)
 
@@ -233,7 +250,9 @@ $$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T
 
 在 `E20-05` 算例中，后段固定管线 $28+22+45+35 = 130\ \mathrm{ms}$：`3,500 ms` 整句批处理延迟高达 **`3,630 ms`**，`500 ms` 滑窗降至 `630 ms`，`80 ms` 因果 ECoG 压至 **`210 ms`**（较整句提速 **`17.29×`**，远低于 `1,000 ms` 自然对话门限，但仍为第 18 章助听器 `5 ms` 梳状滤波红线的 `42.0×`）。
 
-当串行 $\mathrm{RTF}_{\mathrm{causal}} = 95/80 = 1.1875 > 1$ 时，须改用三级流水线并行，只要最慢单级 $\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) = 45\ \mathrm{ms} < 80\ \mathrm{ms}$ 即可无积压运行。反之，若任意单级耗时超过增量帧移（$\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) > T_{\mathrm{inc}}$，例如把帧移缩至 `40 ms` 而声码器仍需 `45 ms`），即便启用三级并行，队列每步也会净积压 `5 ms`，延迟随时间线性发散而失稳。相比之下，Wairagkar 等（*Nature* 2025）凭借单神经元高瞬时信噪比与轻量化因果网络，将整条端到端链路进一步压缩至 **`10 ms`** 帧移级（仅助听器红线的 `2.0×`），打破了 ECoG 因高伽马包络时窗信噪比受限（$\propto \sqrt{T_{\mathrm{win}}}$）而难以低于 `80 ms` 步长的物理瓶颈。
+当串行 $\mathrm{RTF}_{\mathrm{causal}} = 95/80 = 1.1875 > 1$ 时，为何拆成三级流水线反而不堵车？好比餐厅后厨的“洗菜、切菜、炒菜”三级接力：第一道菜上桌仍需等完三级总耗时（首音延迟仍为 `210 ms`），但只要第 1 帧进入声码器“炒锅”（`45 ms`），第 2 帧即可进入编码器/换能器同步“洗切”，出帧节拍只受最慢单级 $\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) = 45\ \mathrm{ms} < 80\ \mathrm{ms}$ 限制，稳态无积压。
+
+反之，若任意单级耗时超过帧移（例如帧移缩至 `40 ms` 而声码器仍需 `45 ms`），队列每步净积压 `5 ms` 而失稳。相比之下，Wairagkar 等（*Nature* 2025）凭借单神经元高瞬时信噪比与轻量化因果网络，将端到端链路压缩至 **`10 ms`** 帧移级（仅助听器红线的 `2.0×`），打破了 ECoG 因高伽马频段（`70–150 Hz` 高频脑电波动，反映局部神经元群放电强度）包络时窗信噪比受限（$\propto \sqrt{T_{\mathrm{win}}}$）而难以低于 `80 ms` 的物理瓶颈。
 
 理解这三道延迟标尺时，须区分各自的实时听觉反馈回路：助听器 `5 ms` 红线约束的是开放耳道直达声与放大声叠加引发的梳状滤波染色；`210 ms` 流式 ECoG 约束的是双人自然对话轮次节奏（`< 1,000 ms`）；而 `10 ms` 微电极瞬时合成则让使用者能边发声边听见自身音高变化，首次实现脑机实时听觉调音与歌唱。
 
@@ -243,11 +262,15 @@ $$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T
 
 UC Berkeley 提出的 **SPARC**（`2406.12998`）从语音中反演 `50 Hz`、`12` 路类似电磁构音仪（EMA）的声道运动轨迹与 `2` 路主声源特征（基频与响度，合共 `14` 维标准特征，可扩展至 `17` 通道）外加说话人嵌入；后续 **Sylber / Sylber 2.0**（`2410.07168`、`2601.22306`）沿音节边界进一步压缩至 `4.5 Hz`（`60 s` 语音仅 `270` 单元，较 `50 Hz` 压缩 **`11.11×`**，每单元 `12 bit` 折合 **`54.0 bps`**）。
 
-由于不同舌唇组合可能产生相近声学共振峰，前向声道矩阵 $\mathbf{A}$ 往往病态。为此把构音器官的 `5～15 Hz` 惯性低通先验写成二阶时间差分加速度惩罚，极小化二次变分泛函：
+由于不同舌唇组合可能产生相近声学共振峰，前向声道矩阵 $\mathbf{A}$ 往往病态——以 `E20-06` 为例，矩阵最小奇异值仅 `0.06`（倒数 `16.7`），直接求逆会把仅 `0.08` 的声学噪点放大 **`16.7×`** 变成 `1.33` 的舌位高频狂震（无正则 RMSE 飙至 **`0.7590`**）。怎么压住高频锯齿？先看单通道 1 维标量直觉：一阶差分 $u_t - u_{t-1}$ 是舌头移动速度，二阶差分 $u_{t+1} - 2u_t + u_{t-1}$ 就是速度的变化率（离散加速度）。舌头受肌肉惯性约束（带宽 `5～15 Hz`），可以匀速滑移但不可能每秒剧烈折返，因此在“声学贴合项”后加一项加速度平方惩罚 $\lambda_{\mathrm{kin}}(u_{t+1}-2u_t+u_{t-1})^2$，就能放行平滑音节运动、专杀高频噪点：
 
 $$\mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf{u}_t - \mathbf{y}_t\big\|_2^2 + \lambda_{\mathrm{kin}}\sum_{t=2}^{T-1}\big\|\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}\big\|_2^2 = \big\|\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\big\|_F^2 + \lambda_{\mathrm{kin}}\big\|\mathbf{D}_2\mathbf{U}\big\|_F^2 \tag{20-8}$$
 
-其中 $\mathbf{U}\in\mathbb{R}^{T\times M}$ 为待求解构音轨迹、$\mathbf{Y}\in\mathbb{R}^{T\times D}$ 为声学观测、$\mathbf{D}_2$ 为二阶差分加速度算子、$\lambda_{\mathrm{kin}} \ge 0$ 为平滑权重。对 $\mathbf{U}$ 求导置零并记对称半正定平滑矩阵 $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$，得到连续西尔维斯特（Sylvester）方程：
+> **符号速译与频域直觉（`E20-06`）**：式中把每帧列向量 $\mathbf{u}_t, \mathbf{y}_t$ 按行堆成矩阵 $\mathbf{U}\in\mathbb{R}^{T\times M}$ 与 $\mathbf{Y}\in\mathbb{R}^{T\times D}$，所以前向矩阵转置后写作 $\mathbf{U}\mathbf{A}^\top$；$\mathbf{D}_2$ 为二阶差分加速度算子，$\lambda_{\mathrm{kin}} \ge 0$ 为平滑权重。在时间频率域上，二阶加速度惩罚等价于按频率四次方 $\mu_k \approx \omega_k^4$ 给病态矩阵加对角正则托底——高频锯齿噪点被四阶压死，低频慢动几乎零失真。取 $\lambda_{\mathrm{kin}} = 0.35$ 求解后，`E20-06` 反演 RMSE 从 `0.7590` 骤降至 **`0.2640`**（降幅 **`2.88×`**），一阶梯度残差仅 **`8.56e-12`**。
+
+<details data-pdf-mode="open-compact"><summary>进阶推导：西尔维斯特矩阵方程、正交特征频域解耦与四阶衰减证明</summary>
+
+对式 `(20-8)` 关于 $\mathbf{U}$ 求导置零并记对称半正定平滑矩阵 $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$，得到连续西尔维斯特（Sylvester）方程：
 
 $$\begin{aligned}
 \frac{1}{2}\nabla_{\mathbf{U}}\mathcal{L}_{\mathrm{AAI}}(\mathbf{U})
@@ -255,9 +278,13 @@ $$\begin{aligned}
 &\iff \mathbf{U}\bigl(\mathbf{A}^\top\mathbf{A}\bigr) + \lambda_{\mathrm{kin}}\,\mathbf{L}\,\mathbf{U} = \mathbf{Y}\mathbf{A}
 \end{aligned} \tag{20-9}$$
 
-式中 $\mathbf{A}^\top\mathbf{A}$ 与 $\mathbf{L}$ 分别从右侧耦合构音通道、从左侧耦合时间帧。对 $\mathbf{L}$ 作正交特征分解 $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$ 并左乘 $\mathbf{Q}^\top$，记频域矩阵 $\tilde{\mathbf{U}} = \mathbf{Q}^\top\mathbf{U}$、$\tilde{\mathbf{B}} = \mathbf{Q}^\top(\mathbf{Y}\mathbf{A})$，原大规模耦合系统便解耦为 $T$ 个独立的 $M \times M$ 小方程组：
+式中 $\mathbf{A}^\top\mathbf{A}$ 与 $\mathbf{L}$ 分别从右侧耦合构音通道、从左侧耦合时间帧。对 $\mathbf{L}$ 作正交特征分解 $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$ 并左乘 $\mathbf{Q}^\top$，记频域矩阵 $\tilde{\mathbf{U}} = \mathbf{Q}^\top\mathbf{U}$、$\tilde{\mathbf{B}} = \mathbf{Q}^\top(\mathbf{Y}\mathbf{A})$。提取第 $k$ 行 $\tilde{\mathbf{u}}_k^\top(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\mu_k \tilde{\mathbf{u}}_k^\top = \tilde{\mathbf{b}}_k^\top$ 并利用 $\mathbf{A}^\top\mathbf{A}$ 对称性整体转置，原大规模耦合系统便解耦为 $T$ 个独立的 $M \times M$ 小方程组（总复杂度由 $O(T^3 M^3)$ 降至 $O(T^2 M + T M^3)$）：
 
 $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\bigr)\,\tilde{\mathbf{u}}_k = \tilde{\mathbf{b}}_k, \qquad k = 1, \dots, T, \qquad \hat{\mathbf{U}} = \mathbf{Q}\tilde{\mathbf{U}} \tag{20-10}$$
+
+其中 $\mu_k = |1 - 2e^{-\mathrm{j}\omega_k} + e^{-2\mathrm{j}\omega_k}|^2 = 16\sin^4(\omega_k/2) \approx \omega_k^4$ 为第 $k$ 个时间频率模态特征值，$\tilde{\mathbf{u}}_k, \tilde{\mathbf{b}}_k \in \mathbb{R}^M$ 为频域行转置列向量。常数与匀速斜坡落在 $\mathbf{L}$ 的二维零空间（$\mu_1=\mu_2=0$）中零失真放行；但若 $\lambda_{\mathrm{kin}} \to \infty$ 过度平滑，也会把 `2～4.5 Hz` 的真实音节舌动拉平成直线。
+
+</details>
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
@@ -268,15 +295,6 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 | $\lambda_{\mathrm{kin}}$ | 调控 | 运动学加速度平滑正则强度 | $\lambda_{\mathrm{kin}} \ge 0$（`E20-06` 取 `0.35`） |
 | $\mathbf{Q},\ \mu_k$ | 状态 | $\mathbf{L}$ 的正交特征基与非负特征值（对应频率四次方 $\approx \omega_k^4$） | $\mathbf{Q}^\top\mathbf{Q}=\mathbf{I}_T$，$\mu_k \ge 0$（含两维零空间） |
 | $\tilde{\mathbf{u}}_k,\ \tilde{\mathbf{b}}_k$ | 状态 | 频域变量 $\tilde{\mathbf{U}}$ 与右端项 $\tilde{\mathbf{B}}$ 的第 $k$ 行转置列向量 | $\mathbb{R}^M$，$k = 1,\dots,T$ |
-
-> **30 秒代入验算**：若前向矩阵奇异值为 $(1.5, 0.9, 0.35, 0.06)$，条件数 $\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$。幅度仅 `0.08` 的观测噪声沿最小奇异方向经伪逆 $\mathbf{A}^+$ 被放大 $1/0.06 \approx \mathbf{16.7\times}$，把光滑舌位撕成高频锯齿（无正则 $\lambda_{\mathrm{kin}}=0$ 时 `E20-06` RMSE 飙至 **`0.7590`**）。加入 $\lambda_{\mathrm{kin}}=0.35$ 求解式 `(20-10)` 后，高频模态获四阶托底，RMSE 骤降至 **`0.2640`**（降幅 **`2.88×`**），KKT 一阶梯度残差仅 **`8.56e-12`**。
-
-<details data-pdf-mode="open-compact"><summary>推导证明：二阶差分频响四次方衰减、行方程转置解耦与过平滑极限</summary>
-
-1. **行方程转置解耦**：对式 `(20-9)` 左乘 $\mathbf{Q}^\top$ 得 $\tilde{\mathbf{U}}(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\boldsymbol{\Lambda}\tilde{\mathbf{U}} = \tilde{\mathbf{B}}$。提取第 $k$ 行 $\tilde{\mathbf{u}}_k^\top(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\mu_k \tilde{\mathbf{u}}_k^\top = \tilde{\mathbf{b}}_k^\top$，利用 $\mathbf{A}^\top\mathbf{A}$ 对称性对等式两边整体转置，由此推出式 `(20-10)`，总复杂度由 $O(T^3 M^3)$ 降至 $O(T^2 M + T M^3)$。
-2. **四阶低通与退化极限**：对复指数 $e^{\mathrm{j}\omega_k t}$ 施加二阶差分得特征值 $\mu_k = |1 - 2e^{-\mathrm{j}\omega_k} + e^{-2\mathrm{j}\omega_k}|^2 = 16\sin^4(\omega_k/2) \approx \omega_k^4$。常数与匀速斜坡落在 $\mathbf{L}$ 的二维零空间（$\mu_1=\mu_2=0$）中零失真放行；但若 $\lambda_{\mathrm{kin}} \to \infty$ 过度平滑，也会把 `2～4.5 Hz` 的真实音节舌动拉平成直线。
-
-</details>
 
 > **失效边界**：低频构音运动学编码（SPARC / Sylber 2.0）高度贴合人类声道物理，难以忠实重建非语音宽带环境音效、复调音乐或高频金属摩擦声；在跨语种齿龈/咽化辅音上也须补充对应声源辅助通道。
 
@@ -318,7 +336,7 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 
 大象与蓝鲸次声低至 `< 20 Hz`，鸣禽快速调频扫频（FM Chirp）密集分布于 `3～12 kHz`，海豚哨声与蝙蝠超声更延伸至 `20～100 kHz`；而滚动轴承早期外圈剥落会以 `50～300 Hz` 的低频周期撞击，反复激振 `2～10+ kHz` 的金属外壳高频结构共振。直接套用语音前端会立即触发两项硬失真：
 
-对第 0 章 HTK 梅尔映射 $m(f) = 2595\log_{10}(1 + f/700)$ 求导取倒数，乘以均匀步长 $\Delta m = (m(f_{\max}) - m(f_{\min}))/(M + 1)$，得到单个梅尔通道的局部物理带宽 $\Delta f(f)$ 与任意高频 $f$ 在采样率 $f_s$ 下的精确折叠频率：
+对第 0 章 HTK 梅尔映射换底求导：$\frac{\mathrm{d}}{\mathrm{d}f}\!\left[2595\log_{10}\!\left(1+\frac{f}{700}\right)\right] = \frac{\mathrm{d}}{\mathrm{d}f}\!\left[\frac{2595}{\ln 10}\ln\!\left(1+\frac{f}{700}\right)\right] = \frac{2595}{\ln 10}\cdot\frac{1}{700+f}$。取其倒数乘以均匀步长 $\Delta m = (m(f_{\max}) - m(f_{\min}))/(M + 1)$，得到单个梅尔通道的局部物理带宽 $\Delta f(f)$ 与任意高频 $f$ 在采样率 $f_s$ 下的精确折叠频率：
 
 $$\begin{aligned}
 \Delta f(f) &= \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \frac{\ln 10}{2595}\bigl(700 + f\bigr)\,\Delta m, \\
@@ -332,7 +350,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 | $\Delta f(f)$ | 目标 | 频率 $f$ 处单个梅尔通道覆盖的物理频率宽度 | 单位 `Hz`，严格随 $(700 + f)$ 线性展宽 |
 | $f_{\mathrm{alias}}(f; f_s)$ | 目标 | 无抗混叠滤波时高频成分倒折落入基带的假频率 | 单位 `Hz`，落在 $[0, f_s/2]$ |
 
-因为 $\Delta f(f) \propto (700 + f)$，标准 `80` 维语音梅尔（`0～8 kHz`）在 `6,000 Hz` 处的局部带宽（**`208.44 Hz`**）精确是 `300 Hz` 处（`31.11 Hz`）的 $(700+6000)/(700+300) = \mathbf{6.70\times}$（`7,500 Hz` 处达 `255.11 Hz`），足以把间隔 `107 Hz` 的轴承调制边带挤进同一通道；升级至 `32 kHz / 256-Mel` 后，`6,000 Hz` 带宽细化至 **`82.70 Hz`**。更危险的是在奇数奈奎斯特区 $\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$：若无抗混叠滤波，`8 kHz` 窄带采样会把 `6.2 kHz` 鸟鸣倒折为 `1,800 Hz` 幽灵降调，`16 kHz` 采样会把 `45 kHz` 蝙蝠超声折成 `3,000 Hz` 假人声擦音。
+因为 $\Delta f(f) \propto (700 + f)$，标准 `80` 维语音梅尔（`0～8 kHz`）在 `6,000 Hz` 处的局部带宽（**`208.44 Hz`**）精确是 `300 Hz` 处（`31.11 Hz`）的 $(700+6000)/(700+300) = \mathbf{6.70\times}$（`7,500 Hz` 处达 `255.11 Hz`），足以把间隔 `107 Hz` 的轴承调制边带挤进同一通道；升级至 `32 kHz / 256-Mel` 后，`6,000 Hz` 带宽细化至 **`82.70 Hz`**。再用手风琴折叠尺理解奈奎斯特折叠：采样率 $f_s$ 像一把折叠尺，频谱每超过半采样率 $f_s/2$ 就往回对折一次——`4–8 kHz` 刚好倒扣在 `4–0 kHz` 上（奇数奈奎斯特区斜率 $\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$），所以 `8 kHz` 采样下向上扬起的 `6.2 kHz` 真鸟鸣折回来反成往下降调的 `1,800 Hz` 假声音，`16 kHz` 采样也会把 `45 kHz` 蝙蝠超声折成 `3,000 Hz` 假人声擦音。
 
 ![图82 80 ms 因果流式 ECoG 脑机起音延迟对比及 8 kHz 高频鸟鸣奈奎斯特混叠折叠](../figures/fig82_ch18_neuro_bio_domain_shift.png)
 
@@ -348,7 +366,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 
 野外生物声学在 2024～2026 年完成了从单物种分类器到跨类群基础模型的跃升：
 
-- **Google `Perch 2.0`“麻鳽教训”与水下迁移**：`Perch 2.0`（`2508.04665`）在 **`14,597` 个陆生动物与鸟类物种**上联合细粒度监督、自蒸馏与原型学习预训练；后续研究（`2512.03219`）证实，尽管训练期几乎不含海洋哺乳动物，其嵌入仅配少量水下标注做线性探针就在多数水下任务上优于对照。实验 `E20-09` 用 `16` 维线性投影模拟该几何效应：设投影矩阵奇异值为 $\{\sigma_1,\dots,\sigma_D\}$，有效秩 $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \sigma_j^4$ 在细粒度满秩谱下为 **`16.00`**，而在仅保留两维的粗粒度谱（两维为 `1`、其余十四维为 `0.08`）下塌缩至 **`2.18259`**（注意若误代输出协方差谱 $\sigma_j^2$ 只得 `2.00115`），导致未见海洋类群 `5-shot` 准确率从 **`98.67%`**（`148/150`）跌至 **`55.33%`**（`83/150`，差值 `43.33 pp`）。
+- **Google `Perch 2.0`“麻鳽教训”与水下迁移**：所谓**“麻鳽教训（Bittern Lesson）”**双关了强化学习经典的“苦涩教训（Bitter Lesson）”——把上万种陆生鸟兽的细微叫声分得足够细，迫使神经网络撑开满维度的通用声学特征空间，迁移到从未见过的海洋鲸豚任务上反而远胜粗粒度模型。`Perch 2.0`（`2508.04665`）在 **`14,597` 个陆生动物与鸟类物种**上联合细粒度监督、自蒸馏与原型学习预训练；后续研究（`2512.03219`）证实，尽管训练期几乎不含海洋哺乳动物，其嵌入仅配少量水下标注做线性探针就在多数水下任务上优于对照。实验 `E20-09` 在 `16` 维空间量化这一维度塌缩效应：有效秩 $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \sigma_j^4$ 衡量 `16` 根坐标轴中真正撑起信号的有效维度数——细粒度均等奇异值撑满 **`16.00`** 维，而粗粒度谱（仅两根主轴为 `1`、其余十四维萎缩为 `0.08`）塌缩至 **`2.18`** 维（精确 `2.18259`），令未见海洋类群 `5-shot` 准确率从 **`98.67%`**（`148/150`）跌至 **`55.33%`**（`83/150`，差值 `43.33 pp`）。
 - **Google `DolphinGemma`（2025）**：由 Google、佐治亚理工与 Wild Dolphin Project 联合推出的约 **`400M` 参数**轻量级开源海豚声学基础模型，借助 **SoundStream** 将宽带水下发声编码为离散音频单元，面向大西洋斑点海豚的签名哨声与突发脉冲序列进行序列建模与模式生成，并部署于 Google **Pixel** 手机驱动的 **CHAT** 水下系统，定位为海洋生物声学研究辅助模型（用于模式发现与受控声学信号生成，并非“海豚自然语言互译”）。
 - **生态自监督与鸟声基准三支柱（`animal2vec`、`BirdMAE`、`AVEX`）**：**`animal2vec`**（`2406.01253`）直接对稀疏、强噪原始动物波形做自监督 Transformer 建模并开源 `MeerKAT` 陆生哺乳动物大型参考语料；**`BirdMAE`**（`2504.12880`）针对 **`BirdSet`**（`2403.10380`，逾 `52 万` 段焦距训练录音与 `8` 个野外远场声景测试集，涵盖远场 $1/r^2$ 衰减、风雨低噪与 `> 90%` 负帧漂移）定制域内 MAE 与原型探针，在多标签鸟声基准刷新表现；地球物种计划则通过 **`AVEX`**（`2508.11845`）在 `26` 项跨类群基准上系统厘清动物编码器缩放规律，并连同 **`NatureLM-audio`**（`2411.07186`）与 **`BEANS-Next`**（`2610.10663`，`45` 项任务、`37,718` 条样本）把动物声学推进至开放音频—语言问答时代。
 
@@ -358,11 +376,17 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 
 > **跨学科物理第一课：轴承 BPFO 的“AM 调幅收音机”类比与 $\mathrm{pAUC}_{0.1}$**
 >
-> 滚动轴承保持架公转频率约为主轴转频的一半，每颗滚珠滚过外圈剥落坑时，就像小锤敲响一只 `3.4 kHz` 金属钟，每秒敲击 `107.3` 下——高频共振是载波，周期敲击起伏是低频包络。直接对原始波形做低频 FFT 易被轴频与底噪淹没，必须先经高频带通滤出“钟声”，再用希尔伯特变换剥离包络，最后对去均值包络做 FFT 揪出故障谱线。工业监控则采用假阳性率 $\mathrm{FPR}\in[0,0.1]$ 内的标准化面积 $\mathrm{pAUC}_{0.1}$，因为误报超 `10%` 会让车间工人直接关闭报警。
+> 滚动轴承保持架公转频率约为主轴转频的一半，每颗滚珠滚过外圈剥落坑时，就像小锤敲响一只 `3.4 kHz` 金属钟，每秒敲击 `107.3` 下——高频共振是载波，周期敲击起伏是低频包络。直接对原始波形做低频 FFT 易被轴频与底噪淹没，必须先经高频带通滤出“钟声”，再用希尔伯特变换剥离包络，最后对去均值包络做 FFT 揪出故障谱线。工业监控关注假阳性率 $\mathrm{FPR}\in[0, p]$（$p = 0.1$）内的局部曲线下面积，因为误报超 `10%` 会让工人直接关掉报警。为何横轴宽度才 `0.1`、随机基线却仍是 `0.50`？工业标准采用 **McClish 标准化公式**：
+
+$$\mathrm{pAUC}_p = \frac{1}{2}\!\left(1 + \frac{\mathrm{AUC}_{\mathrm{raw}}(p) - p^2/2}{p - p^2/2}\right)$$
+
+> **符号速译**：式中 $p$ 为假阳性率截断上限（`DCASE` 取 `0.1`），$\mathrm{AUC}_{\mathrm{raw}}(p)$ 为 ROC 曲线在 $[0, p]$ 内的原始面积。该窄矩形最大可能面积为 $p$（`0.1`），随机对角线下方的三角形面积为 $p^2/2$（`0.005`）；上式把原始面积区间 $[p^2/2,\, p]$ 线性拉伸到 $[0.5,\, 1.0]$，从而保持“随机猜测 = `0.50`、完美检测 = `1.00`”的直觉标尺。
 
 由纯滚动运动学（静止外圈与旋转内圈线速度均值决定保持架公转频率，再乘滚珠数 $N_b$），滚动轴承外圈故障通过频率（Ball Pass Frequency Outer-race, **BPFO**）记为（轴承接触角统一记为 $\alpha_c$，避免与声道极点角/相位角 $\phi$ 冲突）：
 
 $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\alpha_c\right) \tag{20-12}$$
+
+> **结构因子直觉**：滚珠公转速度约为主轴一半，且滚珠贴着比节圆直径 $D_p$ 更小的内圈滚道滚动，因此相对纯粹的 $\frac{N_b}{2}f_{\mathrm{shaft}}$ 略打一个 $(1 - \frac{d_b}{D_p}\cos\alpha_c)$ 的折扣。
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
@@ -372,7 +396,7 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 | $\alpha_c$ | 输入 | 轴承滚珠与滚道的额定接触角（区别于相位角 $\phi$） | 单位度或弧度（深沟球轴承 $\alpha_c = 0^\circ$） |
 | $\mathrm{BPFO}$ | 目标 | 滚珠每秒碾过外圈单点剥落缺陷的冲击频率 | 单位 `Hz`，受轻载打滑影响常有 `1%～3%` 实测偏移 |
 
-对带通信号 $x_{\mathrm{bp}}[n]$ 构造希尔伯特解析信号 $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$，取去均值包络 $e[n] = |z_a[n]| - \bar{e}$ 后做 FFT 提取 `1× / 2× BPFO` 信噪比，并配合时域**超额峰度** $\kappa_{\mathrm{ex}} = \frac{1}{N}\sum_{n}((x[n]-\bar{x})/\sigma_x)^4 - 3 = \kappa_{\mathrm{raw}} - 3$ 捕捉早期微冲击脉冲。
+希尔伯特包络如何瞬间剥离高频载波？带通滤出的敲钟声近似振幅慢变的高频余弦 $A(t)\cos(\omega_c t)$；希尔伯特变换 $\mathcal{H}\{\cdot\}$ 把余弦精准相移 $90^\circ$ 变出正弦 $A(t)\sin(\omega_c t)$，拼成解析复信号 $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$ 后取模长 $\sqrt{A^2\cos^2 + A^2\sin^2} = A(t)$，干净脱掉 `3.4 kHz` 钟声载波，只留 `107.3 Hz` 敲击节奏包络。对去均值包络 $e[n] = |z_a[n]| - \bar{e}$ 做 FFT 提取 `1× / 2× BPFO` 信噪比，并配合时域**超额峰度** $\kappa_{\mathrm{ex}} = \frac{1}{N}\sum_{n}((x[n]-\bar{x})/\sigma_x)^4 - 3 = \kappa_{\mathrm{raw}} - 3$ 捕捉早期微冲击脉冲。
 
 > **30 秒代入验算与 CWRU SKF 6205 实测呼应**：
 >
@@ -400,11 +424,13 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 
 ### 20.3.4 DCASE Task 2 工况域偏移膨胀分解、双中心适配与双麦噪声感知
 
-工业产线极难在停机前攒齐故障样本，**DCASE Task 2** 因此将任务界定为仅用正常录音训练的**无监督异常声检测（UASD）**。现代系统通常借 `PANNs / Audio-MAE / BEATs / EAT` 提取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建正则化马氏距离或 PCA 自编码器重构误差：
+工业产线极难在停机前攒齐故障样本，**DCASE Task 2** 因此将任务界定为仅用正常录音训练的**无监督异常声检测（UASD）**。现代系统通常借 `PANNs / Audio-MAE / BEATs / EAT` 提取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建两类经典异常打分：
+- **正则化马氏距离 $d_M^2$**：先把正常数据云按每个方向的抖动幅度（方差）把扁椭圆捏回标准圆球，再量新样本离圆心多远；谁敢在平时纹丝不动的安静轴上挪动一点点，除以极小方差就会立刻报警。
+- **PCA 自编码器重构误差 $e_{\mathrm{AE}}$**：用正常数据的前 $r$ 个主方向 $\mathbf{V}_r$ 铺出一张“正常地板”（投影阵 $\mathbf{V}_r\mathbf{V}_r^\top$），新样本垂直掉出地板的残差平方就是 $e_{\mathrm{AE}}$。
 
 $$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}$$
 
-其中 $\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}$ 为源域正常嵌入的均值与协方差矩阵，$\varepsilon > 0$ 为协方差正则项，$\mathbf{V}_r\in\mathbb{R}^{D\times r}$ 为源域主成分正交基矩阵。令 $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$。当换负载或变速使目标域正常嵌入平移 $\boldsymbol{\delta}_{\mathrm{dom}}$ 时，可记目标正常样本为 $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ 且 $\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$，代入式 `(20-13)` 展开期望即可定位膨胀根源：
+其中 $\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}$ 为源域正常嵌入的均值与协方差矩阵，$\varepsilon > 0$ 为协方差正则项，$\mathbf{V}_r\in\mathbb{R}^{D\times r}$ 为源域主成分正交基矩阵。令 $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$。当换负载或变速使目标域正常嵌入平移 $\boldsymbol{\delta}_{\mathrm{dom}}$ 时，可记目标正常样本为 $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ 且 $\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$，代入式 `(20-13)` 展开期望定位膨胀根源：
 
 $$\begin{aligned}
 \mathbb{E}\!\left[d_M^2(\mathbf{z}_{\mathrm{tgt}};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}})\right]
@@ -420,11 +446,13 @@ $$\begin{aligned}
 | $\boldsymbol{\delta}_{\mathrm{dom}},\ \Delta_{\mathrm{shift}}$ | 状态/目标 | 负载/转速工况平移向量及其引发的马氏距离均值膨胀项 | 二次型 $\sum_j (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2/(\lambda_j+\varepsilon)$ |
 | $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}},\ d_{\mathrm{adapt}}^2$ | 调控/目标 | 少样本目标工况正常均值与源/目标双中心最小马氏距离 | `E20-11` 仅用 `16` 条正常样本估计 $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ |
 
-由式 `(20-14)` 可见，二次型 $\Delta_{\mathrm{shift}}$ 按逆方差 $1/(\lambda_j + \varepsilon)$ 放大低方差静默轴上的任何工况平移：`E20-11` 中理论膨胀高达 **`62.58`**（实测 `60.17`），令未适配 $\mathrm{pAUC}_{0.1}$ 从 `1.0000` 骤跌至 **`0.6957`**。面对 **DCASE 2024–2025 First-Shot** 赛道，利用少量目标域正常样本估计目标中心 $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ 并取双中心最小马氏距离即可消除平移偏置：
+> **2D 极简手算看懂“安静轴膨胀”**：设二维正常数据沿第 1 轴方差 $\lambda_1 = 1.0$、沿安静第 2 轴方差仅 $\lambda_2 = 0.01$（无正则极限）。若换载工况只在安静第 2 轴平移了 $\boldsymbol{\delta}_{\mathrm{dom}} = [0, 0.8]^\top$，普通欧氏距离平方才 $0.8^2 = 0.64$，但马氏距离平方直接除以小方差而原地膨胀至 $0.8^2 / 0.01 = \mathbf{64.0}$（整整放大 `100×`）。按特征分解 $\Delta_{\mathrm{shift}} = \sum_j (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2/(\lambda_j+\varepsilon)$，正是安静轴把 `E20-11` 的工况平移膨胀推高至理论 **`62.58`**（实测 `60.17`），令未适配 $\mathrm{pAUC}_{0.1}$ 从 `1.0000` 骤跌至 **`0.6957`**。
+
+面对 **DCASE 2024–2025 First-Shot** 赛道，利用少量目标域正常样本估计目标中心 $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ 并取双中心最小马氏距离即可消除平移偏置：
 
 $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{20-15}$$
 
-式中 $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ 为目标工况少样本正常嵌入均值（共享源域协方差 $\boldsymbol{\Sigma}_{\mathrm{src}}$）。`E20-11` 仅用 `16` 条目标正常样本便将马氏 $\mathrm{pAUC}_{0.1}$ 拉回 **`0.9997`**（PCA-AE AUC 回升至 `1.0000`）。进一步地，**DCASE 2026 噪声感知赛道**（`2606.01578`）引入近场目标麦与远场参考麦双通道录音，噪声感知骨干 **`NA-BEATs`** 在双通道基准上取得 **`70.24%`** 调和均值；`E20-11` 的双麦噪声参考抵消也将强车间突噪下崩溃的单麦 $\mathrm{pAUC}_{0.1}$（`0.5432`）拉升至 **`0.9937`**（落地时须警惕机器异常声串入远场参考麦导致的信号对消）。
+式中 $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ 为目标工况少样本正常嵌入均值（共享源域协方差 $\boldsymbol{\Sigma}_{\mathrm{src}}$）。`E20-11` 仅用 `16` 条目标正常样本便将马氏 $\mathrm{pAUC}_{0.1}$ 拉回 **`0.9997`**（PCA-AE AUC 回升至 `1.0000`）。进一步地，**DCASE 2026 噪声感知赛道**（`2606.01578`）采用近场目标麦加远场参考麦的双通道录音：远场参考麦单独捕获车间背景噪声，在特征或频域减去背景参考投影，即可避免把邻机突噪误判为本机故障。噪声感知骨干 **`NA-BEATs`** 在双通道基准上取得 **`70.24%`** 调和均值；`E20-11` 的双麦噪声参考抵消也将强车间突噪下崩溃的单麦 $\mathrm{pAUC}_{0.1}$（`0.5432`）拉升至 **`0.9937`**（落地时须警惕机器异常声串入远场参考麦导致的信号对消）。
 
 ![图82b DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比](../figures/fig82b_ch18_industrial_dcase_shift.png)
 
@@ -630,7 +658,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 <details><summary>参考解答</summary>
 
-细粒度投影有效秩 **`16.00`**，未见海洋 `5-shot` 准确率 **`98.67%`**（`148/150`）；粗粒度投影有效秩 **`2.18`**（精确 `2.18259`），准确率仅 **`55.33%`**（`83/150`），细粒度净增益 **`+43.33 pp`**。
+细粒度投影有效秩 **`16.00`**，未见海洋 `5-shot` 准确率 **`98.67%`**（`148/150`）；粗粒度投影有效秩 **`2.18`**（精确 `2.18259`；注意应代入投影矩阵奇异值 $\sigma_j$，若误代输出协方差特征值 $\sigma_j^2$ 只会算出 `2.00115`），准确率仅 **`55.33%`**（`83/150`），细粒度净增益 **`+43.33 pp`**。
 
 </details>
 

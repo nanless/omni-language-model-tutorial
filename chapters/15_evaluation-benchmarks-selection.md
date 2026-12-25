@@ -79,19 +79,25 @@
 
 **三问读懂图 128**：① **上排红线 1 与红线 2 拦住了什么假分数？** 左上展示同一音频在弱/强面板绝对 MOS 凭空相差 `+0.83` 分，正解是同组配对 `CMOS` + 95% CI；右上揭示 `UTMOS` 在近真人区拐入反转区、`SIM-r` 借染色虚高，以及模型裁判换序翻转率达 `52%`。② **左下红线 3 如何识破虚假实时？** 当窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、单步耗时 $91\ \mathrm{ms}$ 时，误除窗长会把真实超时的 `RTF = 1.14` 压低 4 倍成 `0.28`。③ **右下红线 4 与底部蓝条有何作用？** 量化和低码率上线须同时通过情感、基频 $f_0$ 与高频擦音三探针，且所有结论须建立在底部八要素同口径底座之上。
 
-**红线一：不可跨听测面板直接比较绝对 MOS 分**。人类听评员按 ITU-T P.800/P.808 打 1～5 分时存在强烈的上下文锚定偏置（范围均衡效应）。在 `E15-05` 中，真实质量 3.6 的同一系统放入弱锚点面板得 **`3.818`**，移入强锚点面板跌至 **`2.989`**，仅换面板就凭空产生 **`+0.830` 分**虚假落差；改用同面板配对 `CMOS` 后，同一评委偏移 $b_u$ 精确相消，95% 置信区间半宽收窄至 **`0.091`**。执行 [ITU-R BS.1534-3](https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1534-3-201510-I!!PDF-E.pdf) MUSHRA 盲听（0～100 分）须同屏放入隐藏参考、`3.5 kHz` 与 `7.0 kHz` 低通锚点，凡隐藏参考 `< 90` 分比例 `> 15%` 或 `7.0 kHz` 锚点 `> 90` 分比例 `> 15%` 的评委整卷剔除。
+**红线一：不可跨听测面板直接比较绝对 MOS 分**。人类评委打 1～5 分时受同批参考音频锚定影响（范围均衡效应）：设评委 $u$ 的个人宽严偏移为 $b_u$，则单条打分写作 $y_{u,A} = q_A + b_u + \varepsilon_A$。在 `E15-05` 中，真值 3.6 的同一系统在弱锚点面板得 **`3.818`**，移入强锚点面板跌至 **`2.989`**，仅换面板就多出 **`+0.830` 分**虚差；改用同面板配对 `CMOS` 做差，$y_{u,A} - y_{u,B} = (q_A + b_u + \varepsilon_A) - (q_B + b_u + \varepsilon_B) = (q_A - q_B) + (\varepsilon_A - \varepsilon_B)$，评委偏移 $b_u$ 精确相消，95% 区间半宽收窄至 **`0.091`**。[ITU-R BS.1534-3](https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1534-3-201510-I!!PDF-E.pdf) MUSHRA 盲听（0～100 分）则放入隐藏参考与 `3.5 / 7.0 kHz` 低通锚点，既作低分标尺又当抓敷衍评委的测谎仪（隐藏参考 `< 90` 或 `7.0 kHz` 锚点 `> 90` 占比超 `15%` 即整卷剔除）。
 
-**红线二：代理指标与模型裁判不等同于真人盲听**。① `UTMOS` 在 MOS `> 4.1` 近真人区倾向奖励平淡过平滑的合成音，反而压低含自然气声与韵律起伏的真人参考；② 16 kHz `VGGish-FAD` 对 8 kHz 以上高频失聪且小样本严重正偏，须换用 `fadtk` 的 CLAP/EnCodec 嵌入与 $\mathrm{FAD}_\infty$ 外推；③ 跨模型对比说话人相似度只采纳 `SIM-o`，不可混用 `SIM-r`（详见 §15.3.3）。
+**红线二：代理指标与模型裁判不等同于真人盲听**。① `UTMOS` 在 MOS `> 4.1` 近真人区偏向平淡过平滑语音，压低自然气声与韵律起伏的真人参考；② 16 kHz `VGGish-FAD` 对 8 kHz 以上失聪且小样本正偏，须用 `fadtk` CLAP/EnCodec 与 $\mathrm{FAD}_\infty$；③ 跨模型说话人相似度只采纳 `SIM-o`（见 §15.3.3）。音频大模型裁判同样存在文本劫持与位置偏置：[VoiceJudge](https://arxiv.org/html/2612.18832v1)、DEAF（`2603.18048`）、AudioJudge（`2507.12705`）、ParaPairAudioBench 与 LALM-as-a-Judge（文末文献 14 与 [`HB-06 §1B`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）均证实这一偏置；`E15-07` 录得文本劫持率 `84.0%`、换序翻转率 `52.0%`，须双序互换复评并锚定人工抽检。
 
-音频大模型裁判同样存在文本劫持与位置偏置。[VoiceJudge](https://arxiv.org/html/2612.18832v1) 实证跨系统一致率高于同系统内候选排序；DEAF（`2603.18048`）、AudioJudge（`2507.12705`）、ParaPairAudioBench 与 LALM-as-a-Judge（详见文末文献 14 与 [`HB-06 §1B`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）均证实文本与位置偏置。教学仿真 `E15-07` 录得文本劫持率 `84.0%`、换序翻转率 `52.0%`，实际落地须强制执行双序互换复评并锚定人工抽检。
-
-**红线三：严格区分 `streaming`、`strictly causal` 与实测实时**。分块流式模型常在编码器或声码器中藏有未来前瞻帧，不属于零前瞻的严格因果；而流式实时因子 RTF 的基础定义与排队积压主讲账本已归口[第 1 章 §1.4.1 式 (1-6)–(1-7)](01_problem-definition.md#sec-1-4-1)。在评测验收现场，须把该账本固定为**帧移归一化评测口径与算法成帧延迟核查式**，防堵以窗长代帧移的虚报：
+**红线三：严格区分 `streaming`、`strictly causal` 与实测实时**。分块流式模型常含未来前瞻帧，非零前瞻严格因果；流式 RTF 主账本归口[第 1 章 §1.4.1 式 (1-6)–(1-7)](01_problem-definition.md#sec-1-4-1)，验收现场须固定为帧移归一化实时率与算法延迟核查式：
 
 #### 核心式 1：流式评测帧移归一化 RTF 与前瞻算法延迟口径（回引第 1 章式 `(1-6)`，`E15-09`）
 
+先按新增帧移 $D_{\mathrm{hop}}$（而非滑窗总长 $D_{\mathrm{win}}$）核算实时因子与倍速：
+
 $$
-\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{D_{\mathrm{hop}}}, \qquad
-\mathrm{RTFx}_{\mathrm{hop}} = \frac{1}{\mathrm{RTF}_{\mathrm{hop}}}, \qquad
+\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{D_{\mathrm{hop}}}, \qquad \mathrm{RTFx}_{\mathrm{hop}} = \frac{1}{\mathrm{RTF}_{\mathrm{hop}}}
+$$
+
+> **符号速译**：$T_{\mathrm{compute}}$ 为单步有效计算耗时（`ms`），$D_{\mathrm{hop}}$ 为每次前进的新增音频帧移时长（`ms`），持续实时要求 $\mathrm{RTF}_{\mathrm{hop}} \le 1$。
+
+再核算算法成帧延迟下界（括号里的 `+1` 表示哪怕零前瞻 $L_{\mathrm{la}}=0$，也必须先等当前这一块语音攒齐才可开算）：
+
+$$
 L_{\mathrm{algo}} = D_{\mathrm{hop}}\,(1 + L_{\mathrm{la}})
 \tag{15-1}
 $$
@@ -102,9 +108,9 @@ $$
 | $D_{\mathrm{hop}}$ | 输入 | 每次推理前进的新增音频帧移时长（非滑窗总长 $D_{\mathrm{win}}$） | 实标量，单位 `ms`，$> 0$ |
 | $L_{\mathrm{la}}$ | 调控 | 模型依赖的未来前瞻帧数（严格因果须满足 $L_{\mathrm{la}} = 0$） | 非负整数，典型 $0 \sim 4$ 帧 |
 | $\mathrm{RTF}_{\mathrm{hop}},\ \mathrm{RTFx}_{\mathrm{hop}}$ | 输出·目标 | 真实帧移实时因子与实时吞吐倍率 | 无量纲；可持续实时须 $\mathrm{RTF}_{\mathrm{hop}} \le 1$ |
-| $L_{\mathrm{algo}}$ | 输出·目标 | 由当前块采集加未来前瞻构成的算法成帧延迟下界 | 实标量，单位 `ms`，至少为 $D_{\mathrm{hop}}$ |
+| $L_{\mathrm{algo}}$ | 输出·目标 | 当前块采集（`1` 帧）加未来前瞻（$L_{\mathrm{la}}$ 帧）构成的算法延迟下界 | 实标量，单位 `ms`，至少为 $D_{\mathrm{hop}}$ |
 
-> **30 秒代入验算（`E15-09`）**：某 75% 重叠滑窗模型帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、前瞻 $L_{\mathrm{la}} = 2$ 帧，6 路并发单步耗时升至 $T_{\mathrm{compute}} = 91.0\ \mathrm{ms}$。代入式 `(15-1)` 得真实 $\mathrm{RTF}_{\mathrm{hop}} = 91.0 / 80.0 = \mathbf{1.1375} > 1$（每秒净增队列积压 $(91-80)/0.08 = \mathbf{+137.5\ \mathrm{ms/s}}$，每分钟滞后 `8.25 s`），算法延迟 $L_{\mathrm{algo}} = 80 \times 3 = \mathbf{240\ \mathrm{ms}}$（非严格因果）；若误除窗长 `320 ms`，虚假 $\mathrm{RTF}_{\mathrm{win}} = 91.0 / 320.0 = \mathbf{0.2844}$ 将负载压低 4 倍。对照 Meta **T-Mimi**（`arXiv:2601.20094`）手机端解码 80 ms 零前瞻严格因果块仅耗 `4.4 ms`，真实 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.055}$。
+> **30 秒代入验算（`E15-09`）**：某 75% 重叠滑窗模型帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、前瞻 $L_{\mathrm{la}} = 2$ 帧，6 路并发单步耗时 $T_{\mathrm{compute}} = 91.0\ \mathrm{ms}$。代入得真实 $\mathrm{RTF}_{\mathrm{hop}} = 91.0 / 80.0 = \mathbf{1.1375} > 1$：每秒包含 $1000/80 = 12.5$ 块，每块净欠 $91 - 80 = 11\ \mathrm{ms}$，每秒净增队列积压 $12.5 \times 11 = \mathbf{+137.5\ \mathrm{ms/s}}$（每分钟滞后 `8.25 s`），算法延迟 $L_{\mathrm{algo}} = 80 \times (1 + 2) = \mathbf{240\ \mathrm{ms}}$（非严格因果）；误除窗长 `320 ms` 会把负载虚压 4 倍成 `0.2844`。对照 Meta **T-Mimi**（`2601.20094`）80 ms 零前瞻块仅耗 `4.4 ms`，真实 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.055}$。
 
 > **失效边界**：任何仅报 `RTF < 1` 而隐去帧移 $D_{\mathrm{hop}}$、前瞻 $L_{\mathrm{la}}$、硬件 SKU 或并发路数 $C$ 的流式指标均无法复现线上实时性。
 
@@ -124,34 +130,73 @@ $$
 
 #### 核心式 2：最小编辑距离动态规划、长度守恒律与 WER / CER / MER（`E15-01`、`E15-03`）
 
+第一步用动态规划逐格求最少编辑步数 $D(i, j)$，三个分支依次对应**左上（匹配或替换）**、**正上（删除漏识）**与**正左（插入多识）**：
+
 $$
-\begin{aligned}
-D(i, j) &= \min\!\Big\{D(i-1, j-1) + \mathbb{I}[r_i \neq h_j],\; D(i-1, j) + 1,\; D(i, j-1) + 1\Big\}, \\
-N_C + N_S + N_D &= N, \qquad N_C + N_S + N_I = M, \qquad \mathrm{WER} = \frac{N_S + N_D + N_I}{N}
-\end{aligned}
+D(i, j) = \min\begin{cases}
+D(i-1, j-1) + \mathbb{I}[r_i \neq h_j] & \text{(diag: match / sub)}, \\
+D(i-1, j) + 1 & \text{(up: del)}, \\
+D(i, j-1) + 1 & \text{(left: ins)}.
+\end{cases}
+$$
+
+> **符号速译**：$D(i, j)$ 为前 $i$ 个参考单元改写为前 $j$ 个假设单元的最少步数（边界 $D(i,0)=i,\ D(0,j)=j$），示性函数 $\mathbb{I}[r_i \neq h_j]$ 在单元不同时取 `1`、相同时取 `0`。三个分支依次对应：**左上 `diag`（一致加 0 或替换加 1）**、**正上 `up`（漏识参考词 $r_i$，删除加 1）**与**正左 `left`（多识假设词 $h_j$，插入加 1）**。
+
+第二步沿最优路径回溯统计四类操作数，满足两条长度守恒律并定义错误率：
+
+$$
+N_C + N_S + N_D = N, \qquad N_C + N_S + N_I = M, \qquad \mathrm{WER} = \frac{N_S + N_D + N_I}{N}
 \tag{15-2, 15-3, 15-4}
 $$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $R = (r_1,\dots,r_N),\ H = (h_1,\dots,h_M)$ | 输入 | 人工参考与模型假设的切分单元序列（词/字符/中字英词） | 长度分别为 $N \ge 1$ 与 $M \ge 0$ |
-| $D(i, j)$ | 状态 | 把前 $i$ 个参考单元改写为前 $j$ 个假设单元的最少步数 | 非负整数；边界 $D(i,0)=i,\ D(0,j)=j$ |
-| $\mathbb{I}[r_i \neq h_j]$ | 状态 | 示性函数：当前参考单元 $r_i$ 与假设单元 $h_j$ 不同时取 `1`、相同时取 `0` | 二值整数 $\in \{0, 1\}$ |
 | $N_C,\ N_S,\ N_D,\ N_I$ | 状态 | 回溯路径上的正确匹配数、替换数、删除数（漏识）与插入数（多识） | 非负整数，满足两条长度守恒律 |
 | $\mathrm{WER}$ / $\mathrm{CER}$ / $\mathrm{MER}$ | 输出·目标 | 词错率、字错率与中英混合错误率（越低越好） | 非负实数，**无 100% 上限** |
 
-> **30 秒代入验算**：参考 6 词 `["turn", "on", "living", "room", "warm", "lights"]` 对假设 `["turn", "off", "living", "warm", "white", "lights"]`：4 词匹配（$N_C=4$），`on→off` 替换 1 次（$N_S=1$），漏 `room` 删除 1 次（$N_D=1$），多 `white` 插入 1 次（$N_I=1$），核对守恒律 $4+1+1=6=N$，得 $\mathrm{WER} = (1+1+1)/6 = \mathbf{50.00\%}$。将两式相减得 $\mathrm{WER} - 1 = (N_I - N_C)/N$，由此看清**突破 100% 当且仅当 $N_I > N_C$**：若 2 词参考 `"hello world"` 后被静音幻觉重复插入 4 遍 `"thank you"`（$N_I = 8$），$\mathrm{WER} = 8/2 = \mathbf{400\%}$（`E15-01`）。汉语切单字算 **CER**（`"今天天气非常好"` 漏 `"天"` 插 `"的"` 得 $2/7 = \mathbf{28.57\%}$）；中英混说按“汉字逐字 + 英文数字按词”切分算 **MER**。
+> **30 秒代入验算**：参考 6 词 `["turn", "on", "living", "room", "warm", "lights"]` 对假设 `["turn", "off", "living", "warm", "white", "lights"]`：$N_C=4$，`on→off`（$N_S=1$），漏 `room`（$N_D=1$），多 `white`（$N_I=1$），守恒 $4+1+1=6=N$，得 $\mathrm{WER} = 3/6 = \mathbf{50.00\%}$。把 $N = N_C + N_S + N_D$ 代入 $\mathrm{WER} - 1 = \frac{N_S+N_D+N_I-(N_C+N_S+N_D)}{N} = \frac{N_I - N_C}{N}$，看清**突破 100% 当且仅当 $N_I > N_C$**（2 词参考后静音幻觉插 8 词得 `400%`，`E15-01`）。汉语切单字算 **CER**（`2/7 = 28.57%`）；中英混说按“汉字逐字 + 英文数字按词”算 **MER**。
 
-<details data-pdf-mode="open-compact"><summary>推导证明与统计检验：4×4 填格回溯、配对自助法与 MAPSSWE</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明与统计检验：4×4 填格回溯表、Bootstrap 配对自助法与 MAPSSWE</summary>
 
-1. **极小 4×4 填格表**：参考 `["we", "train", "fast"]` 对假设 `["we", "serve", "fast"]`，边界为 `0, 1, 2, 3`，沿主对角填得 $D(1,1)=0$（匹配）、$D(2,2)=1$（`train→serve` 替换）、$D(3,3)=1$（匹配）。注意最小编辑总步数唯一，但平局回溯路径未必唯一，脚本须固定平局优先级。
-2. **微平均显著性检验**：两套 ASR 微平均 WER 相差 `0.2～0.4 pp` 时，不可用未加权逐句 $t$ 检验。工业标准采用 Bisani & Ney 配对自助法（$B = 10{,}000$ 轮按句或按说话人重抽，重算词数加权微平均差 $\Delta\mathrm{WER}^{(b)}$ 并取 95% 区间与改进概率 $\mathrm{POI}$），辅以 NIST `sclite` 的 **MAPSSWE** 在双系统共同对齐词边界切段做配对检验。
+- **（1）极小 4×4 Levenshtein 填格与最优回溯表**：参考 `["we", "train", "fast"]` 对假设 `["we", "serve", "fast"]`，边界为 `0, 1, 2, 3`，逐格取三方向最小值（加粗为最优回溯路径 `0 → 0 → 1 → 1`）：
+
+| `Ref \ Hyp` | `ε`（空） | `we` | `serve` | `fast` |
+|---|---:|---:|---:|---:|
+| **`ε`（空）** | **`0`** | `1` | `2` | `3` |
+| **`we`** | `1` | **`0`**（匹配） | `1` | `2` |
+| **`train`** | `2` | `1` | **`1`**（替换） | `2` |
+| **`fast`** | `3` | `2` | `2` | **`1`**（匹配） |
+
+总最小编辑步数唯一（`1`），但遇到平局时回溯路径未必唯一，评测脚本须固定平局优先级。
+
+- **（2）为何 ASR 显著性不可用逐句 $t$ 检验？** 两套 ASR 微平均 WER 相差 `0.2～0.4 pp` 时，每句话词数 $N_u$ 悬殊（3 词短句与 40 词长句权重不同），语料级微平均是“总错词 ÷ 总词数”的比率而非逐句简单均值，且大量全对句子使误差呈严重零膨胀偏态，常规逐句 $t$ 检验失效。
+- **（3）Bisani & Ney 配对自助法（Paired Bootstrap）公式与 4 句算例**：设测试集共 $U$ 句，第 $u$ 句词数为 $N_u$，系统 A、B 的错词数分别为 $E_{A,u}, E_{B,u}$。第 $b$ 轮从 $U$ 句中有放回随机抽取 $U$ 句组成多重集 $\mathcal{U}_b$，重算词数加权微平均差与改进概率 $\mathrm{POI}$：
+
+$$
+\Delta\mathrm{WER}^{(b)} = \frac{\sum_{u \in \mathcal{U}_b} E_{A,u}}{\sum_{u \in \mathcal{U}_b} N_u} - \frac{\sum_{u \in \mathcal{U}_b} E_{B,u}}{\sum_{u \in \mathcal{U}_b} N_u}, \qquad
+\mathrm{POI} = \frac{1}{B}\sum_{b=1}^{B} \mathbb{I}\!\left[\Delta\mathrm{WER}^{(b)} < 0\right]
+$$
+
+下表用 4 句微型测试集演示单轮有放回重抽样（假设该轮抽中 `[句1, 句1, 句3, 句4]`，句 1 被抽两次、句 2 未抽中）：
+
+| 重抽样本槽位 | 抽中句号 | 句词数 $N_u$ | 系统 A 错词 $E_{A,u}$ | 系统 B 错词 $E_{B,u}$ |
+|---|---|---:|---:|---:|
+| 槽位 1 | 句 1（原 `N=5, A=0, B=1`） | `5` | `0` | `1` |
+| 槽位 2 | 句 1（有放回再次抽中） | `5` | `0` | `1` |
+| 槽位 3 | 句 3（原 `N=8, A=1, B=1`） | `8` | `1` | `1` |
+| 槽位 4 | 句 4（原 `N=7, A=0, B=1`） | `7` | `0` | `1` |
+| **本轮重抽汇总** | 4 句合计 | **`25`** | **`1`（`4.0%`）** | **`4`（`16.0%`）** |
+
+本轮词数加权差 $\Delta\mathrm{WER}^{(b)} = 4.0\% - 16.0\% = \mathbf{-12.0\ \mathrm{pp}} < 0$（A 胜）。重复 $B = 10{,}000$ 轮后把全部 $\Delta\mathrm{WER}^{(b)}$ 从小到大排队，掐头去尾各砍 `2.5%` 便可框出 95% 置信区间（不含 0 即显著）；$\mathrm{POI} \ge 0.95$ 表明 A 稳定优于 B。
+
+- **（4）MAPSSWE（配对句段词错检验，Matched-Pair Sentence-Segment Word Error）**：NIST `sclite` 在两套系统共同对齐正确的词边界处把长录音切成独立短段，再对各段错词差 $E_{A,k} - E_{B,k}$ 做配对显著性检验，适合按整场会议评测的长音频。
 
 </details>
 
-> **失效边界**：单报语料级微平均 WER 会同时掩盖极端静音循环插入与文本归一化口径偏移；报告须按语种锁定 WER/CER/MER 并同步列出 $N_S/N_D/N_I$ 分项与逐句中位数。
+> **失效边界**：单报语料级微平均 WER 会掩盖静音循环插入与归一化偏移；须按语种锁死 WER/CER/MER 并同步列 $N_S/N_D/N_I$ 与逐句中位数。
 
-在多人会议转写中，聚类输出的说话人编号（`spk_0`, `spk_1`）与真实身份（`spk_A`, `spk_B`）不存在固定顺序，直接逐轨比对会因标签互换把高准确转写判成高错率。MeetEval 采用**拼接最小置换词错率（cpWER）**；若进一步约束每个对齐词的时间戳偏差不超过容差窗 $\Delta_{\mathrm{tol}}$（回引第 4 章式 `(4-15)`），则得到防跨句错配的**时间约束最小置换词错率（tcpWER）**：
+在多人会议转写中，聚类输出的说话人编号（`spk_0`, `spk_1`）与真实身份（`spk_A`, `spk_B`）无固定顺序。MeetEval 采用**拼接最小置换词错率（cpWER）**；若进一步约束对齐词的时间戳偏差不超过容差窗 $\Delta_{\mathrm{tol}}$（回引第 4 章式 `(4-15)`；超出容差即禁止对齐，记为删加插），则得**时间约束最小置换词错率（tcpWER）**：
 
 #### 核心式 3：多说话人会议最小置换 cpWER 与时间约束 tcpWER（`E15-04`）
 
@@ -164,20 +209,28 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $K$ | 输入 | 参考与假设通道数较大者（不足者以空串补齐） | 正整数，会议场景常见 $2 \sim 15$ |
-| $R_s,\ H_{\pi(s)}$ | 输入 | 第 $s$ 位真实说话人与被映射到其上的第 $\pi(s)$ 条预测拼接序列 | 词序列，总参考词数 $\sum_s \lvert R_s\rvert $ |
-| $\pi \in \mathfrak{S}_K$ | 调控 | 遍历全体 $K$ 阶一一置换，由匈牙利算法在 $O(K^3)$ 内精确求最优 | 无需穷举 $K!$ 次 |
-| $\Delta_{\mathrm{tol}}$ | 调控 | `tcpWER` 允许参考词与预测词起止时间重叠的容差边界（CHiME-8 常用 `5 s`） | 非负实数，单位 `s`；$\Delta_{\mathrm{tol}}\to\infty$ 退化为 `cpWER` |
-| $\mathrm{cpWER},\ \mathrm{tcpWER}$ | 输出·目标 | 置换不变多说话人词错率与时间约束多说话人词错率 | 非负实数，越低越好 |
+| $R_s,\ H_{\pi(s)}$ | 输入 | 第 $s$ 位真实说话人与被映射到其上的第 $\pi(s)$ 条预测拼接序列 | 词序列，总参考词数 $\sum_s \lvert R_s\rvert$ |
+| $\pi \in \mathfrak{S}_K$ | 调控 | $\mathfrak{S}_K$ 为全部 $K!$ 种说话人一一配对方案集合，由匈牙利算法 $O(K^3)$ 求解 | 无需穷举 $K!$ 次 |
+| $\Delta_{\mathrm{tol}}$ | 调控 | `tcpWER` 允许参考词与预测词时间重合的容差窗（CHiME-8 取 `5 s`） | 非负实数，`s`；$\Delta_{\mathrm{tol}}\to\infty$ 退化为 `cpWER` |
+| $\mathrm{cpWER},\ \mathrm{tcpWER}$ | 输出·目标 | 置换不变与时间约束多说话人词错率 | 非负实数，越低越好 |
 
-> **30 秒代入验算（`E15-04`）**：3 人共 25 词会议中，模型仅把 `spk_A` 与 `spk_B` 轨道编号互换，并在 `spk_A` 轨错认 1 词（`faster→lower`）。直接按轨号计算未置换 WER 高达 $18/25 = \mathbf{72.00\%}$；按式 `(15-5)` 以匈牙利算法锁定最优映射 `(A→1, B→0, C→2)` 后，精确复原真实错率 $\mathrm{cpWER} = 1/25 = \mathbf{4.00\%}$。若某词在 1 s 处被说出却延迟到 25 s 处才吐出，`cpWER` 会放过这一错位，而 $\Delta_{\mathrm{tol}} = 5\ \mathrm{s}$ 的 `tcpWER` 会精确记为 1 删 + 1 插。
+> **30 秒 $3\times 3$ 代价矩阵表（`E15-04`，3 人 25 词会议）**：模型把 `spk_A` 与 `spk_B` 轨道互换且在 `spk_A` 错认 1 词（`faster→lower`）。下表列出两两轨道编辑距离：
 
-> **失效边界**：当无说话人日志或需单独剥离日志误差时，`cpWER` 会混合说话人切换惩罚，应同步加报允许语段自由归轨的 **ORC-WER**；而跨数十秒延迟输出时，须以 `tcpWER` 替代无时间窗的 `cpWER`。
+| 真实轨道（词数） | 预测 `spk_0` | 预测 `spk_1` | 预测 `spk_2` |
+|---|---:|---:|---:|
+| **`spk_A`（10 词）** | `9`（原对角） | **`1`**（最优配对） | `9` |
+| **`spk_B`（10 词）** | **`0`**（最优配对） | `9`（原对角） | `9` |
+| **`spk_C`（5 词）** | `9` | `9` | **`0`**（原对角/最优） |
+
+原对角直算错词和为 $9+9+0 = 18$（`72.00%`）；匈牙利最优配对 `(A→1, B→0, C→2)` 错词和仅 $1+0+0 = 1$，精确复原 $\mathrm{cpWER} = 1/25 = \mathbf{4.00\%}$。若某词在 1 s 说出却延迟至 25 s 吐出，`tcpWER`（$\Delta_{\mathrm{tol}}=5\ \mathrm{s}$）记为 1 删 + 1 插。
+
+> **失效边界**：需单独剥离日志切分误差时，应加报允许语段自由归轨的 **ORC-WER（最优参考组合词错率）**；跨多秒延迟吐字时须以 `tcpWER` 替代 `cpWER`。
 
 <a name="sec-15-3-2"></a>
 
 ### 15.3.2 Whisper 文本归一化器的五大实证陷阱与 Sim-12 互动核验
 
-Hugging Face Open ASR Leaderboard 默认在计算 WER 前先调用 Whisper 英文文本归一化器，统一大小写、标点、英美拼写与数字表达。这一操作虽剥离格式差异，却频繁引发五大偏差：① **ITN 数字与货币掩盖**（将 `500 USD` 与文字写法折平，掩盖金融/医疗关键数字错误）；② **标点与断句失明**；③ **英文空格正则破坏中英混说**（把无空格汉字粘成单个巨词）；④ **单边归一化错配**（只改假设句漏改参考句，制造数十个百分点幽灵误差）；⑤ **静音循环插入拉爆微平均**。
+Hugging Face Open ASR Leaderboard 默认在计算 WER 前调用 Whisper 英文归一化器统一大小写、标点、拼写与数字，常引发五大偏差：① **ITN（逆文本归一化，如把口语 `"five hundred dollars"` 转为书面 `"$500"`）数字货币掩盖**；② **标点断句失明**；③ **英文空格正则粘连中英混说汉字**；④ **单边归一化错配**（仅改假设句漏改参考句）；⑤ **静音循环插入拉爆微平均**。
 
 下表列出 `E15-02` 的 5 条英语句对（规范后 33 词，仅第 5 句 `Boston → Austin` 为 1 处真错，真值 WER 为 $1/33 = 3.03\%$）：
 
@@ -191,7 +244,15 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先调用 Whisper 英�
 
 ![图65 Whisper 文本归一化器五大陷阱与中英混读 MER 偏差实测](../figures/fig65_ch13_wer_normalizer_bias.png)
 
-**三问读懂图 65**：① **左图 `(a)` 的 WER 为何从 `62.50%` 骤降到 `3.03%` 又飙至 `71.88%`？** 未归一化与基础小写把格式差异全算错词，双边同步运行 Whisper 规则还原出真实 `3.03%`，而仅归一化假设句的单边错配反而炸出 `+68.84 pp` 幽灵误差（Earnings22、SPGISpeech 等真实语料上开关归一化仍常差 `2～4 pp`）。② **右图 `(b)` 中英混说为何不能用空格 WER 或纯字符 CER？** `"请打开 Whisper 模型"` 错换一个英文词为 `WavLM` 时，空格 WER 把无空格汉字黏连得 `33.33%`，纯字符 CER 按 6/12 字母放大惩罚至 `50.00%`，唯有汉字按字、英文按词的 MER 给出合理的 `16.67%`（1/6 单元）。③ **工程落地如何防错？** 合格归一化器 $\mathcal{N}$ 满足幂等性 $\mathcal{N}(\mathcal{N}(x))=\mathcal{N}(x)$ 但有损不可逆；评审报告须锁死双边同一脚本，并同时披露原始与归一化两套读数。
+**三问读懂图 65**：① **左图 `(a)` 的 WER 为何从 `62.50%` 骤降到 `3.03%` 又飙至 `71.88%`？** 未归一化与基础小写把格式差异全算错词，双边同步运行 Whisper 规则还原出真实 `3.03%`，而仅归一化假设句的单边错配反而炸出 `+68.84 pp` 幽灵误差（Earnings22、SPGISpeech 等真实语料上开关归一化仍常差 `2～4 pp`）。② **右图 `(b)` 中英混说为何不能用空格 WER 或纯字符 CER？** 下表直接拆解 `"请打开 Whisper 模型"` 错认成 `"请打开 WavLM 模型"` 的切分差异：
+
+| 评测口径 | 切分出的参考单元列表（分母） | 错配数 / 分母 | 错误率 | 偏差诊断 |
+|---|---|---:|---:|---|
+| **空格 WER** | `["请打开", "Whisper", "模型"]`（`3`） | `1 / 3` | `33.33%` | 无空格汉字粘成整词，分母虚小 |
+| **纯字符 CER** | `["请","打","开","W","h","i","s","p","e","r","模","型"]`（`12`） | `6 / 12` | `50.00%` | 错 1 个英文词被按字母重复罚 6 次 |
+| **标准 MER** | `["请","打","开","Whisper","模","型"]`（`6`） | `1 / 6` | **`16.67%`** | 汉字按字、英文按词，准确反映 1/6 错 |
+
+③ **工程落地如何防错？** 合格归一化器 $\mathcal{N}$ 满足**幂等性** $\mathcal{N}(\mathcal{N}(x))=\mathcal{N}(x)$（洗两遍和洗一遍结果完全一致），但有损不可逆（洗完后猜不回原本写的是 `"$500"` 还是 `"five hundred dollars"`）；评审报告须锁死双边同一脚本，并同时披露原始与归一化两套读数。
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim12_wer_cer_mer_diff.html?embed=1" data-sim-title="Sim-12 真核实验室：中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff">
   <div class="sim-embed-bar">
@@ -201,6 +262,7 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先调用 Whisper 英�
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a class="btn-link" href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">全屏打开</a>
     </div>
   </div>
   <div class="sim-embed-stage"></div>
@@ -216,13 +278,20 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先调用 Whisper 英�
 
 #### 核心式 4：超球面正交子空间建模与 `SIM-o` / `SIM-r` 染色偏置（`E15-06`）
 
+先在三维互相垂直的单位方向（真实音色 $\mathbf{u}_s$、内容韵律 $\mathbf{v}_1$、编解码染色 $\mathbf{c}$）上构造单位化向量——因三轴互相正交，分母直接由勾股定理开根号保证向量模长为 1：
+
 $$
-\begin{aligned}
-\mathbf{e}_{\mathrm{resyn}} &= \frac{\alpha \mathbf{u}_s + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}, \qquad
-\mathbf{e}_{\mathrm{gen}} = \frac{\gamma \mathbf{u}_s + \eta \mathbf{v}_1 + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \\
-\mathrm{SIM\text{-}o} &= \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
+\mathbf{e}_{\mathrm{resyn}} = \frac{\alpha \mathbf{u}_s + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}, \qquad
+\mathbf{e}_{\mathrm{gen}} = \frac{\gamma \mathbf{u}_s + \eta \mathbf{v}_1 + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}
+$$
+
+> **符号速译**：$\mathbf{e}_{\mathrm{resyn}}$ 与 $\mathbf{e}_{\mathrm{gen}}$ 分别为重建提示音与生成语音的单位声纹向量，$\alpha, \gamma$ 为真实音色权重，$\eta$ 为新句内容权重，$\beta_{\mathrm{col}}$ 为编解码染色强度。
+
+做点积时，正交轴的交叉项（$\mathbf{u}_s^\top\mathbf{c} = \mathbf{u}_s^\top\mathbf{v}_1 = \mathbf{v}_1^\top\mathbf{c} = 0$）全部消去，只剩同轴分量相乘，写出 `SIM-o` 与 `SIM-r`：
+
+$$
+\mathrm{SIM\text{-}o} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
 \mathrm{SIM\text{-}r} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}
-\end{aligned}
 \tag{15-6, 15-7}
 $$
 
@@ -233,17 +302,36 @@ $$
 | $\eta,\ \beta_{\mathrm{col}}$ | 调控 | 内容差异权重与编解码器染色强度（显式下标区别于 $\beta_{\mathrm{DPO}}$ 与实力参数 $\beta_i$） | $\eta > 0,\ \beta_{\mathrm{col}} \ge 0$ |
 | $\mathrm{SIM\text{-}o},\ \mathrm{SIM\text{-}r}$ | 输出·目标 | 对比原始提示音与对比重建提示音的余弦相似度，偏置 $\Delta_{\mathrm{SIM}} = \mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}$ | $[-1, 1]$，跨模型只采纳 `SIM-o` |
 
-> **30 秒代入验算**：对比高保真编解码器 A（$\alpha=0.96, \gamma=0.80, \eta=0.55, \beta_{\mathrm{col}}=0.08$）与强染色编解码器 B（$\alpha=0.70, \gamma=0.65, \eta=0.50, \beta_{\mathrm{col}}=0.72$）。算真实音色 `SIM-o`：A 得 $0.80/0.9741 = \mathbf{0.8213}$，B 得 $0.65/1.0913 = \mathbf{0.5956}$，A 领先 `0.226`。改算 `SIM-r` 后，B 分子出现巨大共同染色项 $\beta_{\mathrm{col}}^2 = 0.5184$：A 为 **`0.8252`**，B 暴涨至 **`0.8883`**，有损系统反超 `+0.063`。在 64 维含噪实验 `E15-06`（A 取 $\beta_{\mathrm{col}}=0.10$，B 取 $\beta_{\mathrm{col}}=0.68$）中，B 的理论偏置达 `+0.2617`，实测 A 得 `0.7867 / 0.7911`，B 得 `0.6019 / 0.8609`，精准复现排名反转。
+> **30 秒 A vs B 参数与分子分母对照表（排名反转实算）**：
 
-<details data-pdf-mode="open-compact"><summary>推导证明：SIM-r 系统性正偏与真实音色归零的极端退化</summary>
+| 编解码器 | 参数 $(\alpha,\ \gamma,\ \eta,\ \beta_{\mathrm{col}})$ | 共同染色项 $\beta_{\mathrm{col}}^2$ | `SIM-o`（分子 / 分母） | `SIM-r`（分子 / 分母） | 排序结论 |
+|---|---|---:|---|---|---|
+| **高保真 A** | `(0.96, 0.80, 0.55, 0.08)` | `0.0064` | `0.80 / 0.9741` = **`0.8213`** | `0.7744 / 0.9384` = `0.8252` | `SIM-o` 真冠军 |
+| **强染色 B** | `(0.70, 0.65, 0.50, 0.72)` | **`0.5184`** | `0.65 / 1.0913` = `0.5956` | `0.9734 / 1.0958` = **`0.8883`** | 靠染色虚高反超 `+0.063` |
 
-将 $\Delta_{\mathrm{SIM}} = \mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}$ 通分，并对分子第二项做有理化 $\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}-\alpha = \beta_{\mathrm{col}}^2/(\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha)$，可得分子为：
+在 64 维含噪实验 `E15-06`（A 取 $\beta_{\mathrm{col}}=0.10$，B 取 $\beta_{\mathrm{col}}=0.68$）中，B 的理论偏置达 `+0.2617`，实测 A 得 `0.7867 / 0.7911`，B 得 `0.6019 / 0.8609`，精准复现排名反转。
 
-$$\beta_{\mathrm{col}}^2\!\left(1 - \frac{\gamma}{\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha}\right)$$
+<details data-pdf-mode="open-compact"><summary>推导证明：通分有理化证明 SIM-r 系统性正偏与真实音色归零退化</summary>
 
-1. **零染色退化极限**：当编解码器完全无染色（$\beta_{\mathrm{col}}\to 0$）时，$\Delta_{\mathrm{SIM}} = 0$，两指标精确重合。
-2. **非零染色必然正偏**：只要满足自然能量界 $\gamma < \alpha + \sqrt{\alpha^2+\beta_{\mathrm{col}}^2}$ 且 $\beta_{\mathrm{col}} > 0$，括号项恒正，`SIM-r` 必然系统性高于 `SIM-o`。
-3. **真实音色归零的极端失效**：当 $\alpha,\gamma\to 0$ 时，$\mathrm{SIM\text{-}o}\to 0$，但 $\mathrm{SIM\text{-}r}\to \beta_{\mathrm{col}}/\sqrt{\eta^2+\beta_{\mathrm{col}}^2}$；取 $\beta_{\mathrm{col}}=0.68, \eta=0.55$ 时，毫无目标音色的音频在 `SIM-r` 上仍高达 **`0.778`**。
+1. **三行通分与初中平方差有理化**：记公共分母 $D = \sqrt{\alpha^2+\beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2+\eta^2+\beta_{\mathrm{col}}^2}$，通分并重组分子：
+   $$
+   \begin{aligned}
+   \Delta_{\mathrm{SIM}} = \mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}
+   &= \frac{\alpha\gamma + \beta_{\mathrm{col}}^2 - \gamma\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}}{D}
+   = \frac{\beta_{\mathrm{col}}^2 - \gamma\!\left(\sqrt{\alpha^2+\beta_{\mathrm{col}}^2} - \alpha\right)}{D}
+   \end{aligned}
+   $$
+   对括号项用平方差公式 $(a-b)(a+b)=a^2-b^2$ 分子分母同乘 $\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha$：
+   $$
+   \sqrt{\alpha^2+\beta_{\mathrm{col}}^2} - \alpha = \frac{(\alpha^2+\beta_{\mathrm{col}}^2) - \alpha^2}{\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha} = \frac{\beta_{\mathrm{col}}^2}{\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha}
+   $$
+   代回并提公因式 $\beta_{\mathrm{col}}^2$，得到分子精确表达式：
+   $$
+   \beta_{\mathrm{col}}^2\!\left(1 - \frac{\gamma}{\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha}\right)
+   $$
+2. **零染色退化极限**：当编解码器完全无染色（$\beta_{\mathrm{col}}\to 0$）时，$\Delta_{\mathrm{SIM}} = 0$，两指标精确重合。
+3. **非零染色必然正偏**：只要满足自然能量界 $\gamma < \alpha + \sqrt{\alpha^2+\beta_{\mathrm{col}}^2}$ 且 $\beta_{\mathrm{col}} > 0$，括号项恒正，`SIM-r` 必然系统性高于 `SIM-o`。
+4. **真实音色归零的极端失效**：当 $\alpha,\gamma\to 0$ 时，$\mathrm{SIM\text{-}o}\to 0$，但 $\mathrm{SIM\text{-}r}\to \beta_{\mathrm{col}}/\sqrt{\eta^2+\beta_{\mathrm{col}}^2}$；取 $\beta_{\mathrm{col}}=0.68, \eta=0.55$ 时，毫无目标音色的音频在 `SIM-r` 上仍高达 **`0.778`**。
 
 </details>
 
@@ -266,9 +354,9 @@ $$\beta_{\mathrm{col}}^2\!\left(1 - \frac{\gamma}{\sqrt{\alpha^2+\beta_{\mathrm{
 | 指标族 | 代表指标与方向 | 初学者体感刻度尺 | 适用场景与主要局限 |
 |---|---|---|---|
 | **全参考信号级** | SI-SDR（$\uparrow$）、PESQ-WB（$\uparrow$）、STOI（$\uparrow$）、ViSQOL v3（$\uparrow$） | `PESQ` 满 4.64 / `3.2` 清晰 / `2.3` 电话损；`STOI > 0.90` 可懂；`SI-SDR > 20 dB` 透明 | 编解码重构与降噪；生成式相位重写导致原始 SI-SDR 失效，PESQ 限 16 kHz |
-| **无参考感知打分** | UTMOS/v2、DNSMOS P.835、NISQA、SCOREQ、Audiobox-Aesthetics（均 $\uparrow$） | `UTMOS > 4.1` 进入高分反转警戒区；`Audiobox` 四轴 `1～10` 分（`>7.5` 偏优） | 合成语音、音效与音乐初筛；高保真区须配真人盲听 |
-| **分布与同步指标** | `fadtk` $\mathrm{FAD}_\infty$（$\downarrow$）、KLD（$\downarrow$）、CLAP（$\uparrow$）、TTSDS2（$\uparrow$）、DeSync（$\downarrow$） | `DeSync < 0.4 s` 音画紧锁；`TTSDS2` 文献跨轴均 $\rho=0.67$；$\mathrm{FAD}_\infty$ 须查拟合区间 | 音频与音乐生成逼真度、图文匹配与音画同步；CLAP 缺事件顺序感知 |
-| **全双工与智能体** | TOR / FIR（$\downarrow$）、止语延迟（$\downarrow$）、TS / PF（$\uparrow$）、$\mathrm{pass}^k$（$\uparrow$） | 单次 `0.8` 时 4 次全通仅 `0.4096`；须同时报告 p50 与 p95/p99 尾延迟 | 实时对话与工具调用语音智能体；区分独立完整通话与同通话话轮 |
+| **无参考感知打分** | UTMOS/v2、DNSMOS P.835、NISQA、SCOREQ（无参考语音质量打分）、Audiobox-Aesthetics（均 $\uparrow$） | `UTMOS > 4.1` 进入高分反转警戒区；`Audiobox` 四轴 `1～10` 分（`>7.5` 偏优） | 合成语音、音效与音乐初筛；高保真区须配真人盲听 |
+| **分布与同步指标** | `fadtk` $\mathrm{FAD}_\infty$（$\downarrow$）、KLD（KL 散度分布差，$\downarrow$）、CLAP（图文音语义匹配，$\uparrow$）、TTSDS2（$\uparrow$）、DeSync（音画错位秒数，$\downarrow$） | `DeSync < 0.4 s` 音画紧锁；`TTSDS2` 文献跨轴均 $\rho=0.67$；$\mathrm{FAD}_\infty$ 须查拟合区间 | 音频与音乐生成逼真度、图文匹配与音画同步；CLAP 缺事件顺序感知 |
+| **全双工与智能体** | TOR（抢话接管率）/ FIR（误打断率，均 $\downarrow$）、止语延迟（$\downarrow$）、TS（切轮成功率）/ PF（流畅度，均 $\uparrow$）、$\mathrm{pass}^k$（$\uparrow$） | 单次 `0.8` 时 4 次全通仅 `0.4096`；须同时报告 p50 与 p95/p99 尾延迟 | 实时对话与工具调用语音智能体；区分独立完整通话与同通话话轮 |
 
 按 [$\tau$-bench 原始定义](https://arxiv.org/html/2406.12045v1)，同一任务独立完整执行 $k$ 次且全部成功才记通过。若单任务每次独立通话成功概率固定为 $p$，则连乘得重复可靠性公式：
 
@@ -305,7 +393,7 @@ HF Open ASR Leaderboard 存在三套不可混排的套件版本：**经典 8 集
 
 ### 15.4.2–15.4.3 语音生成支柱切片：零样本 TTS（矩阵 2）与神经编解码器（矩阵 3）
 
-洁净英/中朗读在 `Seed-TTS-Eval` 上已低于真人真值（EN `2.14%` / ZH `1.26%`），现代验收须绑定 `CV3-Eval`（多语与方言）、`EmergentTTS-Eval`、`InstructTTSEval`、`TTSDS2` 与独立真人盲听榜 **`Artificial Analysis Voice Arena 2026-12`**。截至 `2026-12-25`，该盲测榜商业前列为 `Qwen-Audio-3.1-TTS`（约 `1365 Elo`，#1）、`Mistral Voxtral Mini TTS 3.1`（#4）与 `Fish Audio S3 Pro`（#5）；其 Elo 独立拟合，不可与 `TTS-Arena-V2` 或 `Seed-TTS-Eval` 混排。
+洁净英/中朗读在 `Seed-TTS-Eval` 上已低于真人真值（EN `2.14%` / ZH `1.26%`），现代验收须绑定 `CV3-Eval`（多语与方言）、`EmergentTTS-Eval`、`InstructTTSEval`、`TTSDS2` 与独立真人盲听榜 **`Artificial Analysis Voice Arena 2026-12`**。截至 `2026-12-25`，该盲测榜商业前列为 `Qwen-Audio-3.1-TTS`（约 `1365 Elo`，Elo 为成对盲测相对实力分，详见 §15.7.1，高出 100 分约对应 64% 胜率，#1）、`Mistral Voxtral Mini TTS 3.1`（#4）与 `Fish Audio S3 Pro`（#5）；其 Elo 独立拟合，不可与 `TTS-Arena-V2` 或 `Seed-TTS-Eval` 混排。
 
 神经编解码器评测则须锁死 LibriSpeech `test-clean`、码率与 80 ms 严格因果边界。[MOSS 表 2](https://arxiv.org/pdf/2602.10934#page=8) 同表测得 16 级 `MOSS` 与 `Qwen-12Hz` 英文 PESQ-WB 分别为 `3.41` 与 `3.19`；另须留意 `Distill-NeuCodec` 的 `0.003` 仅为 42M 编码 RTF，`TaDiCodec` `87.5 bps` 为文本感知扩散配置。下表精选 5 行开源商用支柱（完整双表见 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-06 §2.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
 
@@ -342,10 +430,10 @@ HF Open ASR Leaderboard 存在三套不可混排的套件版本：**经典 8 集
 | 赛道与权威基准 | 代表支柱模型 | 核心同口径指标 | 关键许可与评测边界 |
 |---|---|---|---|
 | **三模态音视频**（WorldSense / Daily-Omni） | `Qwen3.5-Omni-Plus` / `MiniCPM-o 4.5`（9B） | Daily-Omni `84.68` / **`80.2`**；Video-MME `83.7` / `84.7`(Short) | `MiniCPM-o 4.5` 端侧 9B 标杆；`Qwen3-Omni` Think/Inst 分别 `69.7/70.5` |
-| **V2A 视频拟音**（VGGSound） | `MMAudio-L` / `HunyuanVideo-Foley` | `DeSync 0.442 s` / `PQ 6.12` | `MMAudio` 权重 `L06` NC；`Hunyuan` 含 `L18` 欧英韩地域禁令 |
+| **V2A 视频拟音**（VGGSound） | `MMAudio-L` / `HunyuanVideo-Foley` | `DeSync 0.442 s` / `PQ`（制作质量）`6.12` | `MMAudio` 权重 `L06` NC；`Hunyuan` 含 `L18` 欧英韩地域禁令 |
 | **全曲音乐生成**（WildSongBench） | `ACE-Step 1.5` / `YuE2 (Bo8)` / `Lyria 4` | `PQ 8.35`（`<2 s/首`）/ `SongBench 6.96` | **`ACE-Step 1.5` 纯 MIT**；`YuE2 (Bo8)` 为 8 抽择优；`DiffRhythm 2` 含 `L27` NC 依赖 |
-| **分离与通用增强**（URGENT 2026） | `Meta SAM Audio` / `MossFormer2` / `UniPASE` | `SAJ 3.12–4.49` / `24.1 dB` / URGENT 第一 | `SAM Audio` 门控 SAM 协议；生成式分离禁用原始 SI-SDR |
-| **防伪与生物声学**（ASVspoof 5 / BEANS-Next） | `ASVspoof 5`（32 攻击）/ `BEANS-Next`（45 任务） | `minDCF / a-DCF / EER` / 四层推理 | 淘汰 `ASVspoof 2019` 静音偏置旧集；`LTX-2.5` 免费商用限合并年营收 `<10M USD` |
+| **分离与通用增强**（URGENT 2026） | `Meta SAM Audio` / `MossFormer2` / `UniPASE` | `SAJ`（分离质量裁判）`3.12–4.49` / `24.1 dB` / URGENT 第一 | `SAM Audio` 门控 SAM 协议；生成式分离禁用原始 SI-SDR |
+| **防伪与生物声学**（ASVspoof 5 / BEANS-Next） | `ASVspoof 5`（32 攻击）/ `BEANS-Next`（45 任务） | `minDCF / a-DCF`（检测代价）/ `EER`（等错误率） | 淘汰 `ASVspoof 2019` 静音偏置旧集；`LTX-2.5` 免费商用限合并年营收 `<10M USD` |
 
 ![图67 2026-12 跨任务 SOTA 帕累托前沿全景图（四图统一越右上越优）](../figures/fig67_ch13_sota_pareto_2026_12.png)
 
@@ -377,12 +465,21 @@ $$
 | $m \in \{1,\dots,M\}$ | 输入 | 整条生产流水线包含的第 $m$ 个软件、模型或语料组件 | 正整数索引 |
 | $l \in \{\mathrm{code},\mathrm{weight},\mathrm{data},\mathrm{dep}\}$ | 输入 | 代码、权重、训练数据遗传、第三方依赖与框架四层审计维度 | 4 元离散集合 |
 | $\mathcal{P}$ | 调控 | 目标部署策略（商用/学术、云端/端侧、年营收、运行框架、纯 OSI 要求） | 策略参数元组 |
-| $r_{m,l}(\mathcal{P})$ | 状态 | 单组件在单层上的策略合规判定（遵循缺许可即阻断的 Fail-Closed 原则） | $\{0:\mathrm{PASS},\; 1:\mathrm{WARN},\; 2:\mathrm{BLOCK}\}$ |
+| $r_{m,l}(\mathcal{P})$ | 状态 | 单组件单层合规判定，遵循 **Fail-Closed（遇未知默认阻断，缺许可即拒签）**原则 | $\{0:\mathrm{PASS},\; 1:\mathrm{WARN},\; 2:\mathrm{BLOCK}\}$ |
 | $R_{\mathrm{sys}}$ | 输出·目标 | 整套系统的最终发布风控结论（任意一格为 `2` 即全栈拒签） | $\{0, 1, 2\}$ |
 
-> **30 秒代入验算（Pipecat 商用客服栈拒签与解封）**：若团队选用 `F5-TTS + LiveKit Turn-Detector` 跑在 Pipecat 云端，虽然两个仓库 L1 代码均挂 MIT/Apache-2.0（`0`），但 `F5-TTS` 在 L2/L3 继承原版 `Emilia` 非商用条款（`2`），`LiveKit Turn-Detector` 在 L2/L4 限定仅能在 LiveKit Agents 内使用（`2`），代入式 `(15-9)` 取最大值得 $R_{\mathrm{sys}} = \mathbf{2\ (BLOCK)}$。替换为 `Qwen3-TTS-12Hz + pipecat-smart-turn-v3 + silero-vad` 后，四层全为 Apache-2.0 / BSD-2 / MIT，式 `(15-9)` 归零得 $R_{\mathrm{sys}} = \mathbf{0\ (PASS)}$。
+> **30 秒组件 × 4 层扫雷矩阵表（Pipecat 商用客服栈拒签与解封）**：哪怕 L1 代码全绿，只要任意一格出现 `2`，式 `(15-9)` 取最大值即触发整栈拒签；换掉雷区组件后全格归 `0` 放行：
 
-> **失效边界**：$r_{m,l}$ 随部署策略 $\mathcal{P}$ 动态变化——年营收跨过千万美元或从云端迁往端侧时，原本 `WARN` 的组件会直接翻为 `BLOCK`（见 `E15-11`）；凡缺根 `LICENSE` 或上游语料未核实的组件（`L14`）须默认判 `BLOCK`。
+| 方案与组件 | L1 代码 | L2 权重 | L3 数据 | L4 依赖/框架 | 组件结论 |
+|---|---|---|---|---|---|
+| **原栈：`F5-TTS`** | `0`（MIT） | **`2`（NC）** | **`2`（Emilia NC）** | `0` | **`2 (BLOCK)`** |
+| **原栈：`LiveKit Turn-Det`** | `0`（Apache） | **`2`（限框）** | `0` | **`2`（仅 LiveKit）** | **`2 (BLOCK)`** |
+| **替换：`Qwen3-TTS-12Hz`** | `0`（Apache） | `0`（Apache） | `0`（洁净） | `0` | **`0 (PASS)`** |
+| **替换：`smart-turn-v3 + silero`** | `0`（BSD/MIT） | `0`（开放） | `0`（洁净） | `0`（不限框） | **`0 (PASS)`** |
+
+原栈取最大值 $R_{\mathrm{sys}} = \max\{0, 2, 2, 0\} = \mathbf{2\ (BLOCK)}$；替换后四层全零，$R_{\mathrm{sys}} = \mathbf{0\ (PASS)}$。
+
+> **失效边界**：$r_{m,l}$ 随部署策略 $\mathcal{P}$ 动态变化——年营收跨过千万美元或从云端迁往端侧时，原本 `WARN` 的组件会直接翻为 `BLOCK`（见 `E15-11`）；凡缺根 `LICENSE` 或上游语料未核实的组件（`L14`）须默认判 `BLOCK`。阅读下表前先统一四个法律词白话：**著佐权（copyleft）**指传染性开源条款，要求衍生发布物沿用同协议公开源码；**OSI** 指开放源代码促进会，界定无附加禁令的标准开源许可；**AUP** 指可接受使用政策，在许可外另附用途禁令清单；**门控（gated）**指下载前须登记账号或同意条款，用于合规追踪，不等同于禁止商用。
 
 将四层排查固化为可直接贴入工程立项评审单的 **《四层合规选型红线决策表》**：
 
@@ -395,7 +492,7 @@ $$
 
 <a name="sec-15-5-2"></a>
 
-### 15.5.2 三项易误判的合规案例、251 仓基线审计分布（2026-12-25 增补至 268 仓）与生态台账切片
+### 15.5.2 三项易误判的合规案例、268 仓全量审计分布与生态台账切片
 
 > **三项易被误判为非商用的合规核验案例（经一手模型卡确认商用洁净，详见 [`HB-06 §3.2`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）**
 >
@@ -407,9 +504,9 @@ $$
 
 <!-- ECOSYSTEM_SLICE: ch15 max=5 -->
 
-![图68 开源音频栈四层许可合规风险矩阵与 251 仓基线审计分布（2026-12-25 锁存扩充至 268 仓）](../figures/fig68_ch13_license_4layer_risk.png)
+![图68 开源音频栈四层许可合规风险矩阵与 268 仓审计分布](../figures/fig68_ch13_license_4layer_risk.png)
 
-**三问读懂图 68**：① **左图 `(a)` 如何展示一票否决？** 前 4 行（`Qwen3-Omni`、`Gemma 4`、`PersonaPlex-7B`、`Pipecat`）四层全绿；后 6 行各在单/双层阻断：`F5-TTS` 命中 L2+L3、`LiveKit Turn-Det` 命中 L2 限框、`TEN-VAD` 命中 L1+L2、`LivePortrait` 命中 L4、`LTX-2/2.5`（`<10M USD` 门槛）超限命中 L2。② **右图 `(b)` 251 仓基线与 268 仓终版有何衔接？** 图 68 呈现 251 仓基线（184 宽松 + 4 弱著佐权 = 188 默认拉取；61 非商 + 2 强著佐权 `unsloth/Seed-VC` 隔离）；`2026-12-25` 终版 `SOURCES.lock.json` 已增至 **`268` 仓**（`201` 默认拉取：197 宽松 + 4 弱著佐权；`67` 显式授权：65 非商 + 2 强著佐权）。③ **自动化核验结果？** `E15-10` 拦截 8 组中 5 组，`E15-11` 演示 `LTX-2/2.5` 由 `3M USD` 的 `WARN` 在 `25M USD` 翻为 `BLOCK`。
+**三问读懂图 68**：① **左图 `(a)` 如何展示一票否决？** 前 4 行（`Qwen3-Omni`、`Gemma 4`、`PersonaPlex-7B`、`Pipecat`）四层全绿；后 6 行各在单/双层阻断：`Qwen2.5-Omni-3B` 命中 L2 权重研究 NC、`F5-TTS` 命中 L2+L3、`LiveKit Turn-Det` 命中 L2 限框、`TEN-VAD` 命中 L1+L2、`LivePortrait` 命中 L4、`LTX-2/2.5`（`<10M USD` 门槛）超限命中 L2。② **右图 `(b)` 的 268 仓全量审计分布如何分层？** 全书锁定的 **`268` 个上游仓库**分为 **`201` 个默认拉取仓**（197 宽松 + 4 弱著佐权）与 **`67` 个显式授权隔离仓**（65 非商 + 2 强著佐权 `unsloth Studio / Seed-VC`）。③ **自动化核验结果？** `E15-10` 拦截 8 组中 5 组，`E15-11` 演示 `LTX-2/2.5` 由 `3M USD` 的 `WARN` 在 `25M USD` 翻为 `BLOCK`。
 
 ---
 
@@ -425,6 +522,16 @@ $$
 
 #### 核心式 6：硬约束可行域门禁与多目标分量支配帕累托前沿（`E15-12`、`E15-13`）
 
+任何上下限硬约束移项后都可统一写成 $g_r(x) \le 0$（例如内存上限 $M(x) \le 3.0\ \mathrm{GiB}$ 移项得 $M(x) - 3.0 \le 0$）。在全部目标均化为“越小越好”后，先精确定义**方案 $x$ 严格支配方案 $y$**（记作 $x \prec y$）：$x$ 在每一项指标上都不输给 $y$，且至少在一项上严格更优：
+
+$$
+x \prec y \;\Longleftrightarrow\; \bigl(\forall k \in \{1,\dots,K\},\; f_k(x) \le f_k(y)\bigr) \;\land\; \bigl(\exists k_0,\; f_{k_0}(x) < f_{k_0}(y)\bigr)
+$$
+
+> **符号速译**：$x \prec y$ 表示方案 $x$ 全面压制方案 $y$（因此 $y$ 可直接淘汰），$f_k(\cdot)$ 为第 $k$ 项极小化目标（越大越好的指标如 $\mathrm{RTFx}$ 取负号）。
+
+先过全部 $R$ 条硬约束得到可行集 $\mathcal{F}$，再删去所有被支配方案，留下帕累托前沿 $\mathcal{P}^*$：
+
 $$
 \mathcal{F} = \bigl\{\,x \in \mathcal{C} \;\big|\; g_r(x) \le 0,\ r = 1, \dots, R\,\bigr\}, \qquad
 \mathcal{P}^* = \mathrm{NonDominated}\!\left(\mathcal{F},\, \mathbf{f}\right)
@@ -434,16 +541,35 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathcal{C},\ \mathcal{F}$ | 输入 / 状态 | 全部候选方案集合，与通过全部 $R$ 条硬约束后的可行集合 | 有限离散集合，$\mathcal{F} \subseteq \mathcal{C}$ |
-| $g_r(x) \le 0$ | 调控 | 第 $r$ 条不可妥协的硬约束红线（如商用合规、内存上限、延迟红线） | 标量不等式；任一不满足直接淘汰 |
+| $g_r(x) \le 0$ | 调控 | 第 $r$ 条不可妥协的硬约束红线（移项统一为非正不等式） | 标量不等式；任一不满足直接淘汰 |
 | $\mathbf{f}(x) = (f_1,\dots,f_K)$ | 状态 | 优化目标向量（统一转极小化，越大越好项取负号如 $-\mathrm{RTFx}$） | $\mathbb{R}^K$，$k = 1,\dots,K$ |
-| $\mathcal{P}^*$ | 输出·目标 | 非支配帕累托前沿：剔除在全部维均不占优且至少一维更差的方案后所留集合 | $\mathcal{P}^* \subseteq \mathcal{F}$，无量纲尺度漂移 |
+| $\mathcal{P}^*$ | 输出·目标 | 非支配帕累托前沿：剔除所有存在对手 $x \prec y$ 的劣势方案后所留集合 | $\mathcal{P}^* \subseteq \mathcal{F}$，无量纲尺度漂移 |
 
-> **30 秒代入验算（4 候选会议转写演练）**：硬约束为本地私有化 + 商用合规 + 8 集 WER $\le 7.5\%$，目标为最小 WER + 最大 RTFx。① `GPT-4o-Transcribe`（云端）第一步违背私有化直接淘汰；② `Qwen3-ASR-1.7B` 缺同口径 8 集读数，按 **缺失值隔离规则（`None → pending`）** 移入待测队列不参评；③ 剩余两可行方案中 `Whisper-large-v3`（`7.44%`, `145.51×`）两维全部劣于 `Parakeet-TDT-0.6B v2`（`6.05%`, `3,386.02×`）被严格支配划掉，最终 `Parakeet v2` 胜出进入前沿 $\mathcal{P}^*$。
+> **30 秒 4 候选淘汰对照表（会议转写演练）**：硬约束为本地私有化 + 商用合规 + 8 集 WER $\le 7.5\%$，目标为最小 WER + 最大 RTFx：
 
-<details data-pdf-mode="open-compact"><summary>理论性质：正尺度不变性、非凸前沿完整性与缺失值隔离</summary>
+| 候选方案 | 硬约束门禁核查 | 8 集 WER（$\downarrow$） | RTFx（$\uparrow$） | 最终判定 |
+|---|---|---:|---:|---|
+| **`GPT-4o-Transcribe`** | 违背本地私有化 | `5.80%` | `500×` | **第 1 步门禁淘汰** |
+| **`Qwen3-ASR-1.7B`** | 缺同口径 8 集读数 | 待测 | 待测 | **隔离入 `pending`** |
+| **`Whisper-large-v3`** | 通过门禁 | `7.44%` | `145.51×` | **被 `Parakeet v2` 严格支配淘汰** |
+| **`Parakeet-TDT-0.6B v2`** | 通过门禁 | **`6.05%`** | **`3,386.02×`** | **胜出进入前沿 $\mathcal{P}^*$** |
+
+<details data-pdf-mode="open-compact"><summary>理论性质：正尺度不变性、非凸凹槽盲区示意与缺失值隔离</summary>
 
 1. **正尺度不变性**：将任一目标乘正常数 $c_k > 0$（如毫秒换秒），不改变分量大小关系，帕累托前沿 $\mathcal{P}^*$ 严格不变；线性加权排名则会随量纲翻转。
-2. **非凸前沿完整性**：正权线性加权 $\min_x \mathbf{w}^\top \mathbf{f}(x)$ 只能命中下凸包顶点，会漏掉凹槽内的有效折中方案，而逐维支配比较可无遗漏找回全部非凸帕累托点。
+2. **非凸前沿完整性（为何线性加权漏掉凹槽折中点）**：在二维极小化平面上（越左下越好），把 3 个互不支配点排成向右上凹进的折线——A `(1, 9)`、凹槽折中点 C `(4, 4)`、B `(9, 1)`。任意正权线性加权 $w_1 f_1 + w_2 f_2 = c$ 在图上都是一条负斜率直线，从左下方往右上平移时，无论怎么调权重斜率，直线永远先撞到外凸顶点 A 或 B，绝无可能先切到凹在连线 AB 右上方的折中点 C：
+
+```text
+  f2 (延迟 ↓)
+   9 |  A(1,9)
+     |    \  <-- 任意斜率直线从左下推过来，都先碰到 A 或 B
+   4 |     \   * C(4,4)   <-- 凹槽内有效折中点：线性加权永远选不到，但 A/B 均不能支配 C
+   1 |      \_________ B(9,1)
+     +-------------------------> f1 (错误率 ↓)
+        1      4       9
+```
+
+因此，逐维支配比较可无遗漏找回全部非凸帕累托点。
 3. **缺失值隔离（`None → pending`）**：候选缺少同口径硬约束或目标读数时，既不放行也不填乐观估值，隔离进待测队列避免未测项误夺前沿。
 
 </details>
@@ -465,7 +591,7 @@ $$
 | **级联语音栈** | 廉价 WebRTC `0.016～0.020`；标准 SIP/PSTN `0.035～0.046` | 串行延迟高；用户打断预合成浪费再增 `15%～35%` |
 | **按量原生 S2S** | `Meta Muse Realtime` `0.020`；`gemini-4-live` 滑窗 `~0.029` / 未压 `0.0423`；`Nova 2.5 Sonic` `0.025～0.042` | `gemini-live-1` 新增 `95%` 隐式缓存；无缓存长通话须开滑窗压缩 |
 | **高阶全双工商用 API** | `gpt-live-1.2` 语音 `0.050` / 音视频 `0.070`（待机 `0.020` + 后端 token）；`Grok Voice 3.0` `0.080`；`gemini-live-duplex-1` `0.090 / 0.105` | 报价前须逐项核验模型版本、缓存命中率、后端 LLM 计费与适用日期 |
-| **自建 GPU 集群（H100）** | `vLLM-Omni` FP8 算力 `0.0033～0.0048`（含传输约 `0.006`）；`PersonaPlex-7B` `0.033～0.042` | 计入 `15k USD/月` MLOps 人力与双卡 HA 底噪后，约 `34.7 万～111.9 万分/月` 达盈亏平衡 |
+| **自建 GPU 集群（H100）** | `vLLM-Omni` FP8 算力 `0.0033～0.0048`（含传输约 `0.006`）；`PersonaPlex-7B` `0.033～0.042` | 按速算式 `月固定成本 ÷ 每分钟单价差`（含 `15k USD/月` MLOps 与双卡 HA 底噪），约 `34.7 万～111.9 万分/月` 盈亏平衡 |
 
 结合图 129、[`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与求解器 `E15-12`、`E15-13`，四大真实场景的门禁淘汰与帕累托胜出栈对照如下：
 
@@ -507,6 +633,16 @@ $$
 
 #### 核心式 7：Bradley–Terry 胜率模型、400 分制 Elo 映射与自助法置信区间（`E15-14`）
 
+系数 $400 / \ln 10 \approx 173.72$ 从哪来？把自然指数改写成以 10 为底即可对上国际象棋 400 分制：
+
+$$
+\exp\!\big(-(\beta_i - \beta_j)\big) = 10^{-(\beta_i - \beta_j)/\ln 10} = 10^{(R_j - R_i)/400} \;\Longrightarrow\; R_i - R_j = \frac{400}{\ln 10}(\beta_i - \beta_j)
+$$
+
+> **符号速译**：上式把自然对数实力差 $\beta_i - \beta_j$ 线性拉伸为国际象棋 400 分制 Elo 差 $R_i - R_j$，其中 $400 / \ln 10 \approx 173.72$。
+
+因胜率只取决于差值 $\beta_i - \beta_j$（所有模型同时加减 100 胜率不变），须先减去均值 $\frac{1}{M}\sum \beta_k$ 像“定海平面基准”一样锁死平均分在 $R_0 = 1000$；再把 $B$ 次有放回重抽算出的 Elo 从小到大排队，掐掉最矮 2.5% 与最高 2.5%（即 $Q_{0.025}$ 与 $Q_{0.975}$）框出 95% 置信区间：
+
 $$
 \begin{aligned}
 P(i \succ j) &= \sigma(\beta_i - \beta_j) = \frac{1}{1 + \exp\!\big(-(\beta_i - \beta_j)\big)} = \frac{1}{1 + 10^{(R_j - R_i)/400}}, \\
@@ -519,35 +655,71 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $P(i \succ j)$ | 状态 | 盲听投票中模型 $i$ 击败模型 $j$ 的理论胜率 | 概率标量 $\in (0, 1)$ |
-| $\beta_i$ | 状态 | 模型 $i$ 的隐含对数实力参数（仅差值可辨识，须中心化固定平移零空间） | 实标量，$i = 1,\dots,M$ |
-| $R_i,\ R_0$ | 输出·目标 | 400 分制 Arena Elo 评分与基准锚点（常规取 $R_0 = 1000$） | 实标量；分差 173.72 对应 $\Delta\beta = 1$ |
-| $\hat{R}_i^{(b)},\ Q_{\alpha/2}$ | 状态 / 输出 | 第 $b$ 轮有放回重抽重算的 Elo 与分位数（95% 区间取 $\alpha = 0.05$） | $b = 1,\dots,B$（典型 $B \ge 200$） |
+| $\beta_i$ | 状态 | 模型 $i$ 的隐含对数实力参数（减均值“定海平面”锚定平移零空间） | 实标量，$i = 1,\dots,M$ |
+| $R_i,\ R_0$ | 输出·目标 | 400 分制 Arena Elo 评分与海平面基准（常规取 $R_0 = 1000$） | 实标量；分差 173.72 对应 $\Delta\beta = 1$ |
+| $\hat{R}_i^{(b)},\ Q_{\alpha/2}$ | 状态 / 输出 | 第 $b$ 轮重抽 Elo 与排队掐头去尾分位数（95% 区间取 $\alpha = 0.05$） | $b = 1,\dots,B$（典型 $B \ge 200$） |
 
-> **30 秒代入验算**：双模型对决 40 场，模型 0 胜 30 场、模型 1 胜 10 场。令 $\sigma(\beta_0 - \beta_1) = 30/40 = 0.75$，解得 $\beta_0 - \beta_1 = \ln 3 \approx 1.0986$；代入式 `(15-12)` 得两模型 Elo 相差 $(400/\ln 10)\ln 3 \approx \mathbf{190.85}$ 分（锚定 1000 下为 **`1095.4`** 对 **`904.6`**）。在 `E15-14` 的 6 模型 600 场模拟擂台中，阻尼牛顿法把梯度压至 **`1.18e-14`**，6 模型 Elo 为 `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`，200 轮自助法 95% CI 宽 `84.8～92.8` 分；按费雪信息导出的标度律，分辨 `20 / 10` Elo 差距需约 **`1,160 / 4,640`** 场直接投票。
+> **30 秒代入验算**：双模型对决 40 场，模型 0 胜 30 场、模型 1 胜 10 场。令 $\sigma(\beta_0 - \beta_1) = 30/40 = 0.75$，解得 $\beta_0 - \beta_1 = \ln 3 \approx 1.0986$；代入式 `(15-12)` 得两模型 Elo 相差 $(400/\ln 10)\ln 3 \approx \mathbf{190.85}$ 分（锚定 1000 下为 **`1095.4`** 对 **`904.6`**）。在 `E15-14` 的 6 模型 600 场模拟擂台中，阻尼牛顿法把梯度压至 **`1.18e-14`**，6 模型 Elo 为 `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`，200 轮自助法 95% CI 宽 `84.8～92.8` 分；按下方推导的标度律，分辨 `20 / 10` Elo 差距需约 **`1,160 / 4,640`** 场直接投票。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：对数似然凹性、海森拉普拉斯矩阵与样本量标度律（式 15-13 与 15-14）</summary>
 
-1. **带岭正则对数似然与梯度海森**：记 $W_{ij}$ 为 $i$ 胜 $j$ 次数、$N_{ij} = W_{ij} + W_{ji}$、$w_i = \sum_{j \neq i} W_{ij}$、$p_{ij} = \sigma(\beta_i - \beta_j)$，正则系数 $\lambda \ge 0$：
+1. **带岭正则对数似然与梯度海森**：记 $W_{ij}$ 为 $i$ 胜 $j$ 次数、$N_{ij} = W_{ij} + W_{ji}$ 为总交手数、$w_i = \sum_{j \neq i} W_{ij}$ 为模型 $i$ 总胜场、$p_{ij} = \sigma(\beta_i - \beta_j)$ 为预测胜率，岭正则系数 $\lambda \ge 0$：
    $$\ell(\boldsymbol{\beta}) = \sum_{i=1}^{M}\sum_{j \neq i} W_{ij}\,\ln \sigma(\beta_i - \beta_j) - \frac{\lambda}{2}\|\boldsymbol{\beta}\|_2^2 \tag{15-13}$$
    $$\frac{\partial \ell}{\partial \beta_i} = w_i - \sum_{j \neq i} N_{ij}\,p_{ij} - \lambda \beta_i, \qquad H_{ii} = -\sum_{j \neq i} N_{ij}\,p_{ij}(1 - p_{ij}) - \lambda, \qquad H_{ij} = N_{ij}\,p_{ij}(1 - p_{ij})\ (i \neq j) \tag{15-14}$$
-   因 $-\mathbf{H}$ 为加权图拉普拉斯矩阵加 $\lambda\mathbf{I}$，$\ell(\boldsymbol{\beta})$ 严格凹；加秩一锚定 $\frac{1}{M}\mathbf{1}\mathbf{1}^\top$ 消除全 1 平移零空间后，阻尼牛顿法 5～8 步即达机器精度，且无正则 MLE 最优点满足预测总胜场精确等于观测总胜场。
-2. **标度律与成对显著性**：实力相近两模型直面对决 $n$ 场时，$\mathrm{Var}(\widehat{\Delta\beta}) \approx 4/n$，换算 Elo 95% CI 全宽约 $1{,}362/\sqrt{n}$ 分。因不同模型估值存在协方差，判定两指定模型分差是否显著须统计逐轮配对分差 $\hat{R}_i^{(b)} - \hat{R}_j^{(b)}$ 的 95% 区间是否含零，不可仅目视边缘区间是否重叠。
+   负海森阵 $-\mathbf{H}$ 恰好是“节点总权减边权”的**加权图拉普拉斯矩阵**加 $\lambda\mathbf{I}$（对称半正定），保证 $\ell(\boldsymbol{\beta})$ 严格凹；加**秩一锚定** $\frac{1}{M}\mathbf{1}\mathbf{1}^\top$（把平均实力固定在海平面上，消除全 1 平移零空间）后，阻尼牛顿法 5～8 步即达机器精度，且无正则 MLE 最优点满足预测总胜场精确等于观测总胜场。
+2. **三行推导 `1,160` 场样本量标度律**：
+   - **第一步（费雪信息与方差）**：两实力相近模型（胜率 $p \approx 0.5$）直面对决 $n$ 场，每场费雪信息为 $p(1-p) = 0.25$，$n$ 场累计信息 $n/4$，故实力差估计方差 $\mathrm{Var}(\widehat{\Delta\beta}) \approx 1/(n/4) = 4/n$，标准误 $\mathrm{SE}(\widehat{\Delta\beta}) \approx 2/\sqrt{n}$。
+   - **第二步（换算 Elo 95% 全宽）**：乘以 95% 双侧全宽因子 $2 \times 1.96 = 3.92$ 与 Elo 缩放系数 $400/\ln 10 \approx 173.72$，得 95% CI 全宽 $\approx 3.92 \times 173.72 \times (2/\sqrt{n}) \approx \mathbf{1{,}362/\sqrt{n}}$ 分（半宽约 $681/\sqrt{n}$ 分）。
+   - **第三步（反解分辨 20 Elo 所需场次）**：令半宽压到 `20` 分以下（$681/\sqrt{n} \le 20$），解得 $n \ge (681/20)^2 \approx \mathbf{1{,}160}$ 场（分辨 `10` 分需 $4 \times 1160 = \mathbf{4{,}640}$ 场）。
+   判定两指定模型分差是否显著须统计逐轮配对分差 $\hat{R}_i^{(b)} - \hat{R}_j^{(b)}$ 的 95% 区间是否含零，不可仅目视边缘区间是否重叠。
 
 </details>
 
 > **失效边界**：比较图若从胜者指向败者不强连通（如全胜孤岛或互不交手的两个分组），无正则 MLE 不唯一或发散；加岭正则虽得有限值，但缺少直接或间接交手的分组间仍无统计排序证据。
 
-<details data-pdf-mode="open-compact"><summary>扩展审校清点：§15.7.2 UTMOS 天花板 8 系统校准明细（E15-15）与 §15.7.3 减偏 FAD 外推及非半正定截断（式 15-16、15-17 与 E15-16）</summary>
+<a name="sec-15-7-2"></a>
 
-1. **§15.7.2 UTMOS 高保真反转（`E15-15`）**：在横跨 `2.45～4.65` 模拟 MOS 的 8 个合成系统上，UTMOS 全局 Spearman $\rho_S = \mathbf{0.7619}$（线性校准 RMSE `0.2324`），`TTSDS2` 达 $\mathbf{0.9762}$。但聚焦 MOS `> 4.0` 的前 4 名（`#1 真人参考 4.65 → UTMOS 4.18`、`#2 表现力合成 4.48 → 4.24`、`#3 均衡流式 4.28 → 4.29`、`#4 过平滑单调 4.06 → UTMOS 4.38`）时，UTMOS 的 $\rho_S$ 与 Kendall $\tau_a$ 双双翻为 **`-1.0000`**（RMSE 恶化至 `0.3051`），同期 `TTSDS2` 仍守住 **`+1.0000`**。
-2. **§15.7.3 Fréchet 音频距离与半正定安全截断（式 15-16）**：一维退化为 $\mathrm{FAD}_{1\mathrm{D}} = (\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$；$d$ 维矩阵形式为：
-   $$\mathrm{FAD} = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}\!\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2\!\left(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g\right)^{1/2}\right) \tag{15-16}$$
-   其中 $\boldsymbol{\mu}_r,\boldsymbol{\mu}_g \in \mathbb{R}^d$ 与 $\boldsymbol{\Sigma}_r,\boldsymbol{\Sigma}_g \in \mathbb{R}^{d\times d}$ 分别为参考集与生成集在 $d$ 维嵌入空间中的样本均值向量与协方差矩阵，$\operatorname{Tr}(\cdot)$ 为矩阵迹。当样本量 $n \le d$ 或受浮点舍入影响时，直接对非对称积 $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ 开方会产生虚数；稳健实现须对称分解求 $\boldsymbol{\Sigma}_r^{1/2}$，构造严格对称阵 $\mathbf{M} = \frac{1}{2}(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2} + (\cdot)^\top)$，对其第 $k$ 个特征值 $\lambda_k$ 做非负截断 $\lambda_k^+ = \max(\lambda_k, 0)$ 后以 $\sum_{k=1}^{d}\sqrt{\lambda_k^+}$ 替代矩阵平方根迹（详见附录 C §23.3）。
-3. **有限样本 $+O(1/n)$ 正偏与 $\mathrm{FAD}_\infty$ 外推（式 15-17、`E15-16`）**：参照 `fadtk`（`2311.01616`）在多档样本量上拟合：
-   $$\widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n} \tag{15-17}$$
-   式中 $n$ 为抽样样本量，$\widehat{\mathrm{FAD}}(n)$ 为对应有限样本估计值，$\mathrm{FAD}_\infty$ 为 $n\to\infty$ 外推截距，斜率常数 $c$ 刻画有限样本 $O(1/n)$ 正偏系数。在 `E15-16` 的 12 维高斯实验（理论真值 **`1.2500`**）中，$n = 40$ 朴素 FAD 虚高至 **`3.9252`**（正偏 `+2.6752`，误差超 200%；注意该偏置由实测均值项偏差 `0.630385` 与协方差项偏差 `2.044795` 组成，不可与理论均值期望偏差 `0.65625` 混减）；$n = 800$ 仍残留 `1.4647`。沿 $n \in \{100, 160, 250, 400, 800\}$ 线性外推（$R^2 = \mathbf{0.9975}$）得 $\mathrm{FAD}_\infty = \mathbf{1.3058}$，绝对误差压低 98% 至 **`0.0558`**；极端秩亏（$n = 8 < 12$）下对称截断吸收 `-8.08e-16` 微负特征值，稳定输出实数 **`12.1162`**。
+### 15.7.2 UTMOS 高保真天花板与 Top-4 秩反转（`E15-15`）
 
-</details>
+在横跨 `2.45～4.65` 模拟 MOS 的 8 个合成系统上，UTMOS 全局 Spearman $\rho_S = \mathbf{0.7619}$（线性校准 RMSE `0.2324`），多维基准 `TTSDS2` 达 $\mathbf{0.9762}$。一旦聚焦 MOS `> 4.0` 的近真人前 4 名，UTMOS 会系统性偏好平淡过平滑的语音，导致排序彻底颠倒（$\rho_S$ 与 Kendall $\tau_a$ 双双翻为 **`-1.0000`**，RMSE 恶化至 `0.3051`），而 `TTSDS2` 仍守住 **`+1.0000`**：
+
+| 真人盲听排名 | 代表系统类型 | 模拟真人 MOS（$\uparrow$） | UTMOS 代理分（代理排名） | `TTSDS2` 排名 |
+|---:|---|---:|---|---:|
+| **`#1`** | 真人自然参考（含气声韵律） | **`4.65`** | `4.18`（误判为 **`#4`**） | **`#1`** |
+| **`#2`** | 强表现力合成系统 | `4.48` | `4.24`（误判为 `#3`） | `#2` |
+| **`#3`** | 均衡流式合成系统 | `4.28` | `4.29`（误判为 `#2`） | `#3` |
+| **`#4`** | 过平滑单调合成系统 | `4.06` | **`4.38`**（误判为 **`#1`**） | `#4` |
+
+<a name="sec-15-7-3"></a>
+
+### 15.7.3 Fréchet 音频距离（FAD）与减偏 $\mathrm{FAD}_\infty$ 外推（`E15-16`）
+
+把真实音频与生成音频在嵌入空间里各自近似成一团高维高斯云，**Fréchet 音频距离（FAD）**度量的就是把一团云平移并重新塑形成另一团云所需的最小搬运功（2-Wasserstein 距离平方）。先看一维退化：$\mathrm{FAD}_{1\mathrm{D}} = (\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$（即中心均值平方差 + 离散半径平方差）；推广至 $d$ 维嵌入空间得：
+
+$$
+\mathrm{FAD} = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}\!\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2\!\left(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g\right)^{1/2}\right) \tag{15-16}
+$$
+
+> **符号速译**：$\boldsymbol{\mu}_r,\boldsymbol{\mu}_g \in \mathbb{R}^d$ 与 $\boldsymbol{\Sigma}_r,\boldsymbol{\Sigma}_g \in \mathbb{R}^{d\times d}$ 分别为参考集与生成集在 $d$ 维嵌入空间中的样本均值向量与协方差矩阵，$\operatorname{Tr}(\cdot)$ 为矩阵对角元素之和（迹）。
+
+**对称相似变换与非负截断**：样本量 $n \le d$ 或遇浮点舍入时，直接对非对称乘积 $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ 开方会产生虚数。因为矩阵 $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ 与对称矩阵 $\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$ 相似、特征值完全相同，故平方根迹相等且后者严格实对称；只需构造 $\mathbf{M} = \frac{1}{2}(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2} + (\cdot)^\top)$，对特征值做非负截断 $\lambda_k^+ = \max(\lambda_k, 0)$ 并以 $\sum_{k=1}^{d}\sqrt{\lambda_k^+}$ 替代矩阵平方根迹（详见附录 C §23.3）。
+
+**小样本“抽样抖动税” $+c/n$ 与 $\mathrm{FAD}_\infty$ 外推**：哪怕生成集与参考集来自完全相同的分布，只抽 $n$ 个样本时，样本均值平方差仍自带 $\frac{1}{n}\operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g)$ 的随机抖动方差，且有限样本协方差同样带来 $O(1/n)$ 正偏——样本越少，这笔“抽样抖动税”越重。参照 `fadtk`（`2311.01616`），在多档样本量上对 $1/n$ 做线性外推即可剥离正偏：
+
+$$
+\widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n} \tag{15-17}
+$$
+
+> **符号速译**：$n$ 为抽样样本量，$\widehat{\mathrm{FAD}}(n)$ 为有限样本朴素估计，$\mathrm{FAD}_\infty$ 为 $n\to\infty$ 外推截距，斜率 $c > 0$ 刻画小样本抽样抖动税。
+
+在 `E15-16` 的 12 维高斯实验（解析真值 **`1.2500`**）中，四档样本量与外推效果对照如下（沿 $n \in \{100, 160, 250, 400, 800\}$ 线性拟合得 $R^2 = \mathbf{0.9975}$）：
+
+| 样本量 $n$ | 估计方式 | 实测 FAD 读数 | 相对真值 `1.2500` 的误差 |
+|---|---|---:|---|
+| **`n = 40`** | 朴素有限样本 FAD | **`3.9252`** | 虚高 `+2.6752`（正偏超 `200%`） |
+| **`n = 800`** | 朴素有限样本 FAD | `1.4647` | 仍残留 `+0.2147` 正偏 |
+| **`n → ∞`** | $1/n$ 线性外推 $\mathrm{FAD}_\infty$ | **`1.3058`** | 仅差 **`0.0558`**（绝对误差压低 `98%`） |
+| **`n = 8 < 12`** | 秩亏对称半正定截断 | **`12.1162`** | 吸收 `-8.08e-16` 负特征值，稳定无虚数 |
 
 ![图160 Bradley-Terry Elo 95% 自助法置信区间重叠判定与有限样本 FAD(n) 按 1/n 线性外推至 FAD_∞](../figures/fig160_ch14_bt_elo_ci_fad_inf.png)
 

@@ -173,7 +173,7 @@
 
       <label class="toggle">
         <input id="ceCfgToggle" type="checkbox">
-        <span data-i18n="ceCfgLabel">关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）</span>
+        <span data-i18n="ceCfgLabel">关键反例 A：将 CFG 调至上限 w_cfg = 8.0（触发共振峰过冲与高频削波失真）</span>
       </label>
       <label class="toggle">
         <input id="ceCollapseToggle" type="checkbox">
@@ -230,7 +230,7 @@
       <div class="gloss-card">
         <p class="gloss-card-h" data-i18n="glossH">新手人话速查：图中三个核心词什么意思？</p>
         <p data-i18n="gloss1">• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必失真。</p>
-        <p data-i18n="gloss2">• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。</p>
+        <p data-i18n="gloss2">• w_cfg（条件引导倍率）：将生成轨迹推向条件方向的权重系数；取值过高会使共振峰幅度过冲并引发削波失真。</p>
         <p data-i18n="gloss3">• z₁(F1) / z₂(F2)：决定人声元音（a/i/u/e）的两个核心共振峰坐标，落进绿色圆才算发准音。</p>
       </div>
     </section>
@@ -670,7 +670,7 @@ const Lab3 = (function () {
       audioLbl: "本地 16 kHz 合成音频（零自动播放）：",
       audioSynced: "音频已同步",
       audioPending: "松手更新音频",
-      ceCfgLabel: "关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）",
+      ceCfgLabel: "关键反例 A：将 CFG 调至上限 w_cfg = 8.0（触发共振峰过冲与高频削波失真）",
       ceColLabel: "关键反例 B：2 步朴素 Euler 弯曲扩散轨线坍缩（再切“2 步 MeanFlow”听对比）",
       step2: "02 / 终点误差、谱保真度与推理延迟",
       mErr: "终点漂移 L₂ 误差",
@@ -685,7 +685,7 @@ const Lab3 = (function () {
       gClip: "按 CFG 和步数映射。令 u=max(0,w−2.5)/5.5，估计为 42u^1.65%，弯曲路径不超过两步再加 12 个百分点，上限 68%。",
       glossH: "新手人话速查：图中三个核心词什么意思？",
       gloss1: "• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必失真。",
-      gloss2: "• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。",
+      gloss2: "• w_cfg（条件引导倍率）：将生成轨迹推向条件方向的权重系数；取值过高会使共振峰幅度过冲并引发削波失真。",
       gloss3: "• z₁(F1) / z₂(F2)：决定人声元音（a/i/u/e）的两个核心共振峰坐标，落进绿色圆才算发准音。",
       step3: "03 / 2D 声学潜空间向量场轨道与共振峰包络实时对比",
       vizDesc: "左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 速度向量场（带箭头灰色向量指向输运方向）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b3791f33f25b">
+<meta name="tutorial-source-digest" content="56562bbeee6b">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -237,7 +237,7 @@ window.MathJax = {
 <td><strong>N3</strong></td>
 <td>张量、向量、掩码与词表</td>
 <td>列向量 $\mathbf{h}_t,\mathbf{z}_t,\mathbf{e}_{q,k}$；矩阵 $\mathbf{W},\mathbf{Q},\mathbf{K},\mathbf{V}$；梅尔谱 $\mathbf{M}_{\mathrm{mel}}$；二值掩码 $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^T$；词表大小 $V_{\mathrm{txt}},V_{\mathrm{aud}}$（第 $q$ 层 $V_q$）</td>
-<td>仅第 18 章与附录 C §23.4 三维声学保留顶箭头 $\vec{u},\vec{I}_a$；区分码本数 $Q$、查询阵 $\mathbf{Q}$ 与转移阵 $\mathbf{Q}_{\mathrm{abs}}$</td>
+<td>仅附录 C §23.4 三维声学保留顶箭头 $\vec{u},\vec{I}_a$（第 18 章采用等价粗体 $\mathbf{u},\mathbf{I}_a$）；区分码本数 $Q$、查询阵 $\mathbf{Q}$ 与转移阵 $\mathbf{Q}_{\mathrm{abs}}$</td>
 </tr>
 <tr>
 <td><strong>N4</strong></td>
@@ -370,7 +370,7 @@ window.MathJax = {
 <tr>
 <td>$V,\ \mathcal{V}$</td>
 <td>词表 / 注意力值阵 / 粒子速度</td>
-<td>$V_{\mathrm{txt}},V_q$：词表/码本；$\mathbf{V}$：值矩阵；$\vec{V}$：声学粒子速度</td>
+<td>$V_{\mathrm{txt}},V_q$：词表/码本；$\mathbf{V}$：值矩阵；$\vec{V}$：声学粒子速度（第 18 章采用等价粗体 $\mathbf{v}$）</td>
 <td>Ch 0, 3, 6, 18, App C</td>
 </tr>
 <tr>
@@ -382,7 +382,7 @@ window.MathJax = {
 <tr>
 <td>$u,\ \vec{u}$</td>
 <td>RNN-T 步 / 条件速度 / 方向矢量</td>
-<td>$u$：RNN-T 标签步；$\mathbf{u}_\tau$：OT-CFM 速度；$\vec{u}$：3D 单位方向矢量</td>
+<td>$u$：RNN-T 标签步；$\mathbf{u}_\tau$：OT-CFM 速度；$\vec{u}$：3D 单位方向矢量（第 18 章采用等价粗体 $\mathbf{u}$）</td>
 <td>Ch 4, 5, 8, 18, App C</td>
 </tr>
 <tr>
@@ -675,7 +675,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\vec{I}_a,\ \psi$</td>
-<td>有功声强矢量与声场扩散度</td>
+<td>有功声强矢量（第 18 章采用等价粗体 $\mathbf{I}_a$）与声场扩散度</td>
 <td>自由场 $\psi=0$，全混响 $1$</td>
 <td>Ch 18 §18.3, App C §23.4</td>
 <td>声源罗盘与混响占比</td>
@@ -1621,7 +1621,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：<code>float16</code> 安全上限为 $\ln 65504$；Softmax 对常数平移具有精确不变性。</li>
+<li><strong>解题要点</strong>：<code>float16</code> 安全上限为 $\ln 65504$；Softmax 对常数平移具有精确不变性。</li>
 <li><strong>常见误区</strong>：以为切换到 <code>bfloat16</code> 就可省去最大值平移——大对数几率下两步 <code>log(softmax)</code> 仍会下溢。</li>
 </ul>
 </details>
@@ -1649,7 +1649,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：比较 $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E+\varepsilon)=1/(E+\varepsilon)$ 在 $E=0$ 处的爆炸导数与钳位死区的零导数。</li>
+<li><strong>解题要点</strong>：比较 $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E+\varepsilon)=1/(E+\varepsilon)$ 在 $E=0$ 处的爆炸导数与钳位死区的零导数。</li>
 <li><strong>常见误区</strong>：误以为加性常数越小越精确——越小反而越拉偏整句 CMVN 统计量。</li>
 </ul>
 </details>
@@ -1699,7 +1699,7 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：按<a class="eq-ref" href="#eq-21-1">式 (21-1)</a>，Slaney 在 $1\ \mathrm{kHz}$ 以下线性等距并乘面积因子 $2/(f_r-f_l)$，导致频点与幅值双偏移。</li>
+<li><strong>解题要点</strong>：按<a class="eq-ref" href="#eq-21-1">式 (21-1)</a>，Slaney 在 $1\ \mathrm{kHz}$ 以下线性等距并乘面积因子 $2/(f_r-f_l)$，导致频点与幅值双偏移。</li>
 <li><strong>常见误区</strong>：只核对 <code>n_mels=80</code> 和 <code>n_fft=512</code>，漏查 <code>htk=False</code> 与 <code>norm="slaney"</code> 默认开关。</li>
 </ul>
 </details>
@@ -1717,7 +1717,7 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：$\tanh(z)\in(-1,1)$ 使 $1.5\tanh(z)$ 达不到 $\pm 1.5$，单维仅得 3 级，$D$ 维可达比为 $(3/4)^D$（对照<a class="fig-ref" href="#fig-83">图 83</a>(b) 插图与第 3 章 §3.2.4）。</li>
+<li><strong>解题要点</strong>：$\tanh(z)\in(-1,1)$ 使 $1.5\tanh(z)$ 达不到 $\pm 1.5$，单维仅得 3 级，$D$ 维可达比为 $(3/4)^D$（对照<a class="fig-ref" href="#fig-83">图 83</a>(b) 插图与第 3 章 §3.2.4）。</li>
 <li><strong>常见误区</strong>：随手改乘 $L/2 = 2.0$ 凑级数，反而产出 5 级击穿词表上界。</li>
 </ul>
 </details>
@@ -1743,7 +1743,7 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：<code>reshape</code> 不换步幅，$Q=T$ 时形状完全相同却把不同时刻的语义拼进同一帧的粗细层。</li>
+<li><strong>解题要点</strong>：<code>reshape</code> 不换步幅，$Q=T$ 时形状完全相同却把不同时刻的语义拼进同一帧的粗细层。</li>
 <li><strong>常见误区</strong>：单测用 $Q=T=8$ 仅校验形状，漏查真实元素配对；接口测试应使用 $Q\ne T$ 并断言元素值。</li>
 </ul>
 </details>
@@ -1767,7 +1767,7 @@ ok_btq = np.swapaxes(codes_bqt, 1, 2)
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：常速度直线路径单步步长无关，正向到达 $\mathbf{x}_1$，反号则从 $\mathbf{x}_0$ 背向走完整弦长到 $2\mathbf{x}_0 - \mathbf{x}_1$。</li>
+<li><strong>解题要点</strong>：常速度直线路径单步步长无关，正向到达 $\mathbf{x}_1$，反号则从 $\mathbf{x}_0$ 背向走完整弦长到 $2\mathbf{x}_0 - \mathbf{x}_1$。</li>
 <li><strong>常见误区</strong>：把逆向扩散网络直接塞进 <code>x = x + dt * v</code> 循环，误以为只是步长没调好。</li>
 </ul>
 </details>
@@ -1790,7 +1790,7 @@ x_ok = x_ok - dt * v_rev
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：把 $\mathbf{v}_c$ 改写为 $\mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$，可得 $w_{\mathrm{eff}} = \alpha + 1$。</li>
+<li><strong>解题要点</strong>：把 $\mathbf{v}_c$ 改写为 $\mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$，可得 $w_{\mathrm{eff}} = \alpha + 1$。</li>
 <li><strong>常见误区</strong>：消融关 CFG 时习惯性传 <code>1.0</code>，在形式 B 下其实施加了 2 倍引导，须传 <code>0.0</code>。</li>
 </ul>
 </details>
@@ -1817,7 +1817,7 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：每 $80\ \mathrm{ms}$ 来一帧新音频、耗时 $100\ \mathrm{ms}$，每步净欠 $20\ \mathrm{ms}$，10 秒共 125 步（见<a class="fig-ref" href="#fig-83">图 83</a>(b)）。</li>
+<li><strong>解题要点</strong>：每 $80\ \mathrm{ms}$ 来一帧新音频、耗时 $100\ \mathrm{ms}$，每步净欠 $20\ \mathrm{ms}$，10 秒共 125 步（见<a class="fig-ref" href="#fig-83">图 83</a>(b)）。</li>
 <li><strong>常见误区</strong>：误把 $\mathrm{RTF}_{\mathrm{win}} = 0.3125$ 当作 3 倍实时，忽略了相邻窗共享 <code>240 ms</code> 历史。</li>
 </ul>
 </details>
@@ -1843,7 +1843,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：$1\ \mathrm{GiB} = 1024^3 \approx 1.07374\times 10^9\ \mathrm{B}$；小写 <code>b</code> 为 bit、大写 <code>B</code> 为 Byte（$1\ \mathrm{B}=8\ \mathrm{b}$）。</li>
+<li><strong>解题要点</strong>：$1\ \mathrm{GiB} = 1024^3 \approx 1.07374\times 10^9\ \mathrm{B}$；小写 <code>b</code> 为 bit、大写 <code>B</code> 为 Byte（$1\ \mathrm{B}=8\ \mathrm{b}$）。</li>
 <li><strong>常见误区</strong>：把 <code>kbps</code> 当 <code>KiB/s</code> 瞬间将带宽预算算错 $8.192\times$。</li>
 </ul>
 </details>
@@ -1861,7 +1861,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：三基底两两正交，模长由勾股定理给出，内积仅留同基底系数乘积之和。</li>
+<li><strong>解题要点</strong>：三基底两两正交，模长由勾股定理给出，内积仅留同基底系数乘积之和。</li>
 <li><strong>常见误区</strong>：拿一篇论文的 <code>SIM-r</code> 去和另一篇的 <code>SIM-o</code> 直接比高低，把编解码染色项 $\alpha_{\mathrm{codec}}^2$ 错当加分项。</li>
 </ul>
 </details>
@@ -1884,7 +1884,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：盯住 <code>l, l, _, l</code> 与 <code>o, _, o</code> 中的下划线——先合并时它充当分隔同字母的挡板。</li>
+<li><strong>解题要点</strong>：盯住 <code>l, l, _, l</code> 与 <code>o, _, o</code> 中的下划线——先合并时它充当分隔同字母的挡板。</li>
 <li><strong>常见误区</strong>：把 $\varnothing$ 误当普通静音，以为先删后删结果一致。</li>
 </ul>
 </details>
@@ -1944,7 +1944,7 @@ ok = &quot;&quot;.join(c for c in dedup if c != &quot;_&quot;)
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：单层对称填充向右借用 $(k_l-1)d_l/2$ 点，三层直接相加。</li>
+<li><strong>解题要点</strong>：单层对称填充向右借用 $(k_l-1)d_l/2$ 点，三层直接相加。</li>
 <li><strong>常见误区</strong>：图省事直接写 <code>padding="same"</code>，上线逐块流式拿不到未来帧导致音质暴跌。</li>
 </ul>
 </details>
@@ -1967,7 +1967,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：角频率 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；同基数点积仅依赖相对距离 $m-n$，混基数则残留绝对位置项 $(\omega_i^{(q)}-\omega_i^{(k)})m$。</li>
+<li><strong>解题要点</strong>：角频率 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；同基数点积仅依赖相对距离 $m-n$，混基数则残留绝对位置项 $(\omega_i^{(q)}-\omega_i^{(k)})m$。</li>
 <li><strong>常见误区</strong>：仅取首对坐标非零时角频率恒为 <code>1</code>，会掩盖混基数错相缺陷。</li>
 </ul>
 </details>
@@ -2008,7 +2008,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：写出两个长度为 8 的索引序列——<code>repeat([0,1], 4)</code> 连续分块，<code>tile([0,1], 4)</code> 周期交错。</li>
+<li><strong>解题要点</strong>：写出两个长度为 8 的索引序列——<code>repeat([0,1], 4)</code> 连续分块，<code>tile([0,1], 4)</code> 周期交错。</li>
 <li><strong>常见误区</strong>：两者输出张量形状一致且无运行时报错，须写单测断言每个头的分组映射。</li>
 </ul>
 </details>
@@ -2031,7 +2031,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：逐项清点大小写、数字 <code>2026</code>、称谓 <code>Dr.</code>、连读 <code>gonna</code>、填充词 <code>uh</code>、拼写 <code>colour</code> 与货币 <code>$20</code>。</li>
+<li><strong>解题要点</strong>：逐项清点大小写、数字 <code>2026</code>、称谓 <code>Dr.</code>、连读 <code>gonna</code>、填充词 <code>uh</code>、拼写 <code>colour</code> 与货币 <code>$20</code>。</li>
 <li><strong>常见误区</strong>：跨论文直接拼表比 WER，却未锁定同一版本归一化脚本。</li>
 </ul>
 </details>
@@ -2243,7 +2243,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="20_clinical-neuro-and-scientific-acoustics.html">← 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
     </footer>
   </main>
   </div>

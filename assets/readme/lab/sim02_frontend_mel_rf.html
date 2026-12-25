@@ -1509,8 +1509,8 @@ const Sim02 = (function () {
     document.getElementById("barWavRf").style.width = `${Math.min(100, (wavMs / 700) * 100).toFixed(1)}%`;
     document.getElementById("glossWavRf").textContent = isMel
       ? (zh
-        ? `按式 (2-17) 换算：R_wav = N_win + (R_mel − 1)·H = 400 + (${analysis.receptiveField} − 1)×160 = ${wavSamples} 样本（16 kHz 下 ${wavMs.toFixed(1)} ms）。`
-        : `Eq. (2-17): R_wav = N_win + (R_mel - 1)*H = 400 + (${analysis.receptiveField} - 1)*160 = ${wavSamples} samples (${wavMs.toFixed(1)} ms at 16 kHz).`)
+        ? `按式 (2-5) 换算：R_wav = N_win + (R_mel − 1)·H = 400 + (${analysis.receptiveField} − 1)×160 = ${wavSamples} 样本（16 kHz 下 ${wavMs.toFixed(1)} ms）。`
+        : `Eq. (2-5): R_wav = N_win + (R_mel - 1)*H = 400 + (${analysis.receptiveField} - 1)*160 = ${wavSamples} samples (${wavMs.toFixed(1)} ms at 16 kHz).`)
       : (zh
         ? `直接作用在 16 kHz 原始波形：R_wav = ${wavSamples} 样本 = ${wavMs.toFixed(2)} ms；单步推进 ${analysis.cumStride} 样本（${hopMs.toFixed(1)} ms）。`
         : `Applied directly to 16 kHz raw waveform: R_wav = ${wavSamples} samples = ${wavMs.toFixed(2)} ms; hop = ${analysis.cumStride} samples (${hopMs.toFixed(1)} ms).`);
@@ -1571,11 +1571,11 @@ const Sim02 = (function () {
     const mathBody = document.getElementById("rfMathBody");
     clearEl(mathBody);
     if (zh) {
-      appendRichParagraph(mathBody, [{ b: "• 感受野与累计步长递推（式 0-10 / 2-12）：" }, { code: "R_l = R_{l-1} + (k_l - 1)·d_l·S_{l-1}" }, "，", { code: "S_l = S_{l-1}·s_l" }, "（初值 ", { code: "R_0 = 1, S_0 = 1" }, "）。"]);
-      appendRichParagraph(mathBody, [{ b: "• 精确输入区间与右前瞻（式 2-13..2-15）：" }, { code: "p_L,eff = Σ p_{L,l}·S_{l-1}" }, "，", { code: "n_min(t) = S_L·t - p_L,eff" }, "，", { code: "right_lookahead = max(0, R_L - 1 - p_L,eff)" }, "。因果模式令 ", { code: "p_{L,l} = (k_l - 1)d_l" }, " 恒有 ", { code: "right_lookahead = 0" }, "。"]);
+      appendRichParagraph(mathBody, [{ b: "• 感受野与累计步长递推（式 0-10 / 2-4）：" }, { code: "R_l = R_{l-1} + (k_l - 1)·d_l·S_{l-1}" }, "，", { code: "S_l = S_{l-1}·s_l" }, "（初值 ", { code: "R_0 = 1, S_0 = 1" }, "）。"]);
+      appendRichParagraph(mathBody, [{ b: "• 精确输入区间与右前瞻（式 2-4）：" }, { code: "p_L,eff = Σ p_{L,l}·S_{l-1}" }, "，", { code: "n_min(t) = S_L·t - p_L,eff" }, "，", { code: "right_lookahead = max(0, R_L - 1 - p_L,eff)" }, "。因果模式令 ", { code: "p_{L,l} = (k_l - 1)d_l" }, " 恒有 ", { code: "right_lookahead = 0" }, "。"]);
     } else {
-      appendRichParagraph(mathBody, [{ b: "• RF & Stride Recursion (Eq. 0-10 / 2-12): " }, { code: "R_l = R_{l-1} + (k_l - 1)*d_l*S_{l-1}" }, ", ", { code: "S_l = S_{l-1}*s_l" }, " (with ", { code: "R_0 = 1, S_0 = 1" }, ")."]);
-      appendRichParagraph(mathBody, [{ b: "• Exact Span & Lookahead (Eq. 2-13..2-15): " }, { code: "p_L,eff = sum p_{L,l}*S_{l-1}" }, ", ", { code: "n_min(t) = S_L*t - p_L,eff" }, ", ", { code: "right_lookahead = max(0, R_L - 1 - p_L,eff)" }, ". Causal sets ", { code: "p_{L,l} = (k_l - 1)d_l" }, " so ", { code: "right_lookahead = 0" }, "."]);
+      appendRichParagraph(mathBody, [{ b: "• RF & Stride Recursion (Eq. 0-10 / 2-4): " }, { code: "R_l = R_{l-1} + (k_l - 1)*d_l*S_{l-1}" }, ", ", { code: "S_l = S_{l-1}*s_l" }, " (with ", { code: "R_0 = 1, S_0 = 1" }, ")."]);
+      appendRichParagraph(mathBody, [{ b: "• Exact Span & Lookahead (Eq. 2-4): " }, { code: "p_L,eff = sum p_{L,l}*S_{l-1}" }, ", ", { code: "n_min(t) = S_L*t - p_L,eff" }, ", ", { code: "right_lookahead = max(0, R_L - 1 - p_L,eff)" }, ". Causal sets ", { code: "p_{L,l} = (k_l - 1)d_l" }, " so ", { code: "right_lookahead = 0" }, "."]);
     }
 
     document.querySelectorAll("button[data-rf-preset]").forEach(b => {

@@ -206,7 +206,7 @@ Under soft targets, Eq. `(23-14)` matches centered finite differences to `< 5e-1
 <details>
 <summary>Hint</summary>
 
-Exiting $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ does not automatically zero gradients; PPO's $\min(\cdot,\cdot)$ surrogate is directionally asymmetric. Check Eq. (23-5) and the 2x3 truth table.
+Exiting $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ does not automatically zero gradients; PPO's $\min(\cdot,\cdot)$ surrogate is directionally asymmetric. Check Eq. (23-5) and the 2×3 truth table.
 
 </details>
 
@@ -400,7 +400,7 @@ $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\bol
 
 **Three Questions to Read Fig. 23-SVG2**: ① **Why do small batches miss high-MI acoustic detail?** The left panel shows the InfoNCE bound hard-capped at $\ln K$; at true MI $5.0\ \mathrm{nats}$, $K=32$ tops out at `3.47 nats` (`1.53 nats` blind gap), requiring $K\ge 149$; ② **How does eigenvalue truncation in right inset ① stop complex roots?** When $n<d$, zero eigenvalues of symmetric $\mathbf{M}$ drift to `~-4.3e-16`, crashing direct square roots into complex `NaN`; `eigvalsh` plus $\lambda_k^+=\max(\lambda_k,0)$ zeroes them safely; ③ **How does PSD cone projection in inset ② link to positive bias?** Truncation equals exact Frobenius projection $\mathbf{M}_+$ onto cone $\mathbb{S}_+^d$ (`n=5<d=12` gives `17.7858`), while joint concavity in Eq. `(23-34)` plus mean-variance terms guarantees $\mathbb{E}[\widehat{\mathrm{FAD}}]\ge \mathrm{FAD}_\infty$.
 
-<details data-pdf-mode="open-compact"><summary>Proof Card and Counterexamples: InfoNCE Variational Bound, Negative Independent Counterexample, Bures-Wasserstein OT, and Finite-Sample FAD Bias (Eq. 23-24 to 23-34)</summary>
+<details data-pdf-mode="open-compact"><summary>Proof Card: InfoNCE Variational Bound, Bures-Wasserstein OT & Finite-Sample FAD Bias (Eq. 23-24 to 23-34)</summary>
 
 **(1) InfoNCE Bayes critic, self-contained Donsker–Varadhan proof, and CLAP gradient (Eq. `23-24`–`23-27`)**: Define batch loss and uniform-prior posterior:
 
@@ -634,7 +634,7 @@ $$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathr
 
 **Three-Step Guide to Fig. 86**: ① **Watch the `ρ > 0.80` cliff and `19.0×` callout in Panel `(a)`**: blue M/M/1 mean wait surges **`19.0×`** (`20 → 380 ms`) from `0.50` to `0.95` utilization, while red Lindley-simulated $p_{99}$ hugs the vertical asymptote; ② **Compare service-jitter impact**: at $\rho_{\mathrm{util}}=0.8$, M/M/1 is `80 ms`, deterministic M/D/1 is `40 ms`, and high-jitter $c_a^2=c_s^2=2$ hits `160 ms` (`2×` M/M/1); ③ **Separate the two models overlaid in Panel `(b)`**: four solid curves trace Eq. `(23-49)` (allowing re-entry into silence), whereas dashed rust tracks Eq. `(23-50)` first-exit survival under distinct rates (red dot `0.368`; within-window system win `~44.25%`).
 
-<details data-pdf-mode="open-compact"><summary>Proof Card and Extensions: Lindley Idle Cancellation, Kingman Calibration, CTMC Conservation, Weibull Hazards, and Fenton-Wilkinson Convolution (Eq. 23-45 to 23-52)</summary>
+<details data-pdf-mode="open-compact"><summary>Proof Card: Lindley & Kingman Bounds, CTMC Conservation, Weibull Hazards & Tail Convolution (Eq. 23-45 to 23-52)</summary>
 
 **(1) Lindley recursion, idle-time orthogonality, and Kingman calibration (Eq. `23-45`–`23-46`)**: With inter-arrival $A_n$, service $S_n$, and net step $U_n=S_n-A_{n+1}$ (mean $\mathbb{E}[U]=\mathbb{E}[S]\,(1-1/\rho_{\mathrm{util}})<0$, variance $\sigma_U^2=\operatorname{Var}(S)+\operatorname{Var}(A)$), waiting time obeys:
 
@@ -771,7 +771,7 @@ $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)
 
 > **Symbol Key**: $\mathbf{X},\mathbf{W}$ are input activations and linear weights; $s_j>0$ is channel-$j$ scale; $\alpha_{\mathrm{sq}}\in[0,1]$ sets migration strength. At balanced $\alpha_{\mathrm{sq}}=0.5$, $s_j^*=\sqrt{M_X/M_W}$ simultaneously minimizes the sum and maximum of scaled peaks (e.g., $M_X=64, M_W=1 \Rightarrow s_j^*=8$, balancing both at `8`); if either peak is zero, set $s_j=1$ and skip scaling.
 
-<details data-pdf-mode="open-compact"><summary>Proof Card and Counterexamples: Second-Order Taylor and Hutchinson Trace, Non-Monotone Heavy-Tail Gap, KKT Lagrangian, and SmoothQuant Boundaries (Eq. 23-53 to 23-60)</summary>
+<details data-pdf-mode="open-compact"><summary>Proof Card: Second-Order Taylor, Hutchinson Trace, Heavy-Tail Counterexample, KKT & SmoothQuant (Eq. 23-53 to 23-60)</summary>
 
 **(1) Second-order block expansion and Hutchinson trace estimator (Eq. `23-53`, `23-55`)**: Expand around converged minimum $\nabla_{\mathbf{w}_l}\mathcal{L}(\mathbf{w}^*)\approx\mathbf{0}$:
 

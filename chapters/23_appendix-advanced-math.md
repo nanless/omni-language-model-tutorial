@@ -400,7 +400,7 @@ $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\bol
 
 **三问读懂图 23-SVG2**：① **小批量为何学不出高互信息细节？** 左栏示出 InfoNCE 下界被 $\ln K$ 硬封顶，真值 $5.0\ \mathrm{nats}$ 时 $K=32$ 最多触及 `3.47 nats`（盲区 `1.53 nats`），须扩至 $K\ge 149$；② **右栏 ① 特征值谱截断如何防复根？** 秩亏（$n<d$）下对称矩阵 $\mathbf{M}$ 零特征值漂移至微负区间（约 `-4.3e-16`），直接开方报复数 `NaN`，须用 `eigvalsh` 提取实谱并按 $\lambda_k^+=\max(\lambda_k,0)$ 截断归零；③ **右栏 ② 半正定锥投影与正偏如何衔接？** 子图 ② 示出 $\lambda_k^+$ 等价于向半正定锥 $\mathbb{S}_+^d$ 做最近 Frobenius 正交投影 $\mathbf{M}_+$（`n=5<d=12` 得 `17.7858`）；再衔接式 `(23-34)` 联合凹性与均值方差项，小样本期望 $\mathbb{E}[\widehat{\mathrm{FAD}}]\ge \mathrm{FAD}_\infty$。
 
-<details data-pdf-mode="open-compact"><summary>推导证明与边界反例：InfoNCE 变分证明与负值反例、Bures-Wasserstein 最优传输及有限样本 FAD 偏差证明（式 23-24 ～ 23-34）</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明与反例：InfoNCE 变分界、Bures-Wasserstein 最优传输与有限样本 FAD 偏差（式 23-24 ～ 23-34）</summary>
 
 **（1）InfoNCE 贝叶斯最优打分、Donsker–Varadhan 自证与 CLAP 梯度（式 `23-24`～`23-27`）**：定义批次损失与均匀先验后验：
 
@@ -634,7 +634,7 @@ $$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathr
 
 **三步读图 86**：① **盯左图 `(a)` 的 `ρ > 0.80` 雪崩区与 `19.0×` 标尺**：蓝色 M/M/1 均值在利用率由 `0.50` 升至 `0.95` 时暴涨 **`19.0×`**（`20 → 380 ms`），红点 Lindley 仿真 $p_{99}$ 尾延迟贴近垂直渐近线；② **对比不同服务抖动的平均等待**：$\rho_{\mathrm{util}}=0.8$ 时，M/M/1 为 `80 ms`、定长 M/D/1 为 `40 ms`，若 $c_a^2=c_s^2=2$ 则式 `(23-47)` 给出 `160 ms`（M/M/1 的 `2×`）；③ **区分右图 `(b)` 叠加的两组模型**：四条实线来自式 `(23-49)` 允许离开后再回静默，锈红虚线来自式 `(23-50)` 另一组速率、仅统计首次离开前存活率，红点高度 `0.368`（窗内系统先接管另算得约 `44.25%`）。
 
-<details data-pdf-mode="open-compact"><summary>推导证明与扩展模型：Lindley 空闲抵消与 Kingman 校准、CTMC 守恒律、Weibull 风险率与 Fenton-Wilkinson 尾延迟卷积（式 23-45 ～ 23-52）</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明与扩展：Lindley 与 Kingman 校准、CTMC 守恒律、Weibull 风险与尾延迟卷积（式 23-45 ～ 23-52）</summary>
 
 **（1）Lindley 递推、空闲时长互斥与 Kingman 校准（式 `23-45`～`23-46`）**：记到达间隔 $A_n$、服务耗时 $S_n$ 与净增量 $U_n=S_n-A_{n+1}$（均值 $\mathbb{E}[U]=\mathbb{E}[S](1-1/\rho_{\mathrm{util}})<0$，方差 $\sigma_U^2=\operatorname{Var}(S)+\operatorname{Var}(A)$），排队等待满足：
 
@@ -771,7 +771,7 @@ $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)
 
 > **符号速译**：$\mathbf{X},\mathbf{W}$ 为输入激活与线性层权重；$s_j>0$ 为第 $j$ 通道缩放因子；$\alpha_{\mathrm{sq}}\in[0,1]$ 控制迁移强度。当两侧等权取 $\alpha_{\mathrm{sq}}=0.5$ 时，$s_j^*=\sqrt{M_X/M_W}$ 同时最小化缩放后两侧峰值之和与最大值（例如 $M_X=64, M_W=1 \Rightarrow s_j^*=8$，两侧均衡为 `8`）；若任一侧峰值为零，令 $s_j=1$ 跳过缩放。
 
-<details data-pdf-mode="open-compact"><summary>推导证明与边界反例：二阶泰勒与 Hutchinson 迹估计、重尾非单调降幅反例、KKT 拉格朗日推导与 SmoothQuant 边界（式 23-53 ～ 23-60）</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明与反例：二阶泰勒与 Hutchinson 迹、重尾反例、KKT 与 SmoothQuant 边界（式 23-53 ～ 23-60）</summary>
 
 **（1）二阶块对角展开与 Hutchinson 随机迹估计（式 `23-53`、`23-55`）**：在极小点 $\nabla_{\mathbf{w}_l}\mathcal{L}(\mathbf{w}^*)\approx\mathbf{0}$ 处做二阶泰勒展开：
 

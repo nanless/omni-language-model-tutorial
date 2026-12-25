@@ -19,7 +19,7 @@ This chapter unfolds along three threads—building an online RL foundation via 
 |---|---|---|---|
 | Online RL Master Equation, MDP Policy Gradient, Clipped Ratios & Group Advantage ([§13.1](#sec-13-1)) | Master Eq., Eqs. (13-1)–(13-3) | Fig. 123, Fig. 13-SVG | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), [`E13-01`](#e13-01) |
 | Online GRPO Collapse, MoE Sequence GSPO, DiffRO & Audio-Native Flow-Matching RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-11) & Flow-RL Eqs. | Fig. 56, Fig. 151, Fig. 57, Fig. 158 | [`E13-01`](#e13-01)–[`E13-04`](#e13-04) |
-| Full-Duplex DuplexPO, Grounded MGRD, Post-RLVR RLHF & Distributed VRAM Ledger ([§13.3](#sec-13-3)) | Eqs. (13-12)–(13-15) | Fig. 58, Fig. 124 | [`E13-05`](#e13-05)–[`E13-08`](#e13-08) |
+| Full-Duplex DuplexPO, Grounded MGRD, Post-RLVR RLHF & Distributed VRAM Ledger ([§13.3](#sec-13-3)) | Eqs. (13-12)–(13-15) | Fig. 58, Fig. 124, Fig. 13-SVG-2 | [`E13-05`](#e13-05)–[`E13-08`](#e13-08) |
 
 ### Core Notation Quick Reference (Disambiguation)
 
@@ -43,7 +43,11 @@ Chapter 12's supervised fine-tuning and offline preference optimization teach an
 
 ### 13.1.1 Unified Online Audio RL Master Equation, Six Knobs & Figure 123 Two-Dimensional Taxonomy
 
-Confronted with more than a dozen algorithm names—DPO, SimPO, KTO, GRPO, GSPO, DAPO, SAPO, CISPO, DiffRO, `FlowTTS-GRPO`, `DiffusionNFT`, DuplexPO, and MGRD—readers do not need to treat them as disconnected mathematical systems. Recall the simplest policy-update intuition: sample a spoken reply $y$ for prompt $x$, push its probability up along $+\nabla_\theta \ln \pi_\theta$ when relative advantage $A_j > 0$, push it down when $A_j < 0$, and subtract a KL anchor to reference policy $\pi_{\mathrm{ref}}$ to prevent forgetting. That single intuition crystallizes into the **Unified Online Audio RL Master Equation** governing Chapters 12–13:
+Confronted with more than a dozen algorithm names—DPO, SimPO, KTO, GRPO, GSPO, DAPO, SAPO, CISPO, DiffRO, `FlowTTS-GRPO`, `DiffusionNFT`, DuplexPO, and MGRD—readers do not need to treat them as disconnected systems. Grasp the plain-English skeleton first, then use the master equation below as a **chapter roadmap**:
+
+> **Chapter Roadmap (Skeleton First; Unpacked Piece by Piece in §13.1.2–§13.2)**: `Policy Update = Avg over Rollouts [ Trust-Region Gate × Relative Advantage (+ push / − suppress) × Active-Mask Log-Prob Gradient ] − KL Anchor Pull`
+
+Sample a spoken reply $y$ for prompt $x$, push its probability up along $+\nabla_\theta \ln \pi_\theta$ when relative advantage $A_j > 0$, push it down when $A_j < 0$, and subtract a KL anchor to reference policy $\pi_{\mathrm{ref}}$ to prevent forgetting. That intuition crystallizes into the **Unified Online Audio RL Master Equation** governing Chapters 12–13 (every piece is derived step by step in the sections that follow):
 
 $$
 \nabla_\theta \mathcal{J}_{\mathrm{master}}(\theta)
@@ -67,7 +71,14 @@ $$
 | $\beta_{\mathrm{KL}},\; \pi_{\mathrm{ref}}$ | Knob 5 | KL penalty weight and frozen reference policy (guards against policy drift or audio degradation) | $\beta_{\mathrm{KL}} \ge 0$; reference conditional distribution |
 | $\nabla_\theta \ln \pi_\theta$ | Knob 6 | Parameter gradient channel (black-box log-derivative, Gumbel-ST, or continuous velocity-field gradient) | Vector matching parameter dimension of $\theta$ |
 
-> **30-Second Plug-In Check**: Fix one spoken prompt $x$ and watch two knob turns specialize the master equation into two contrasting algorithms. (1) **Dial to offline pairwise preference (Chapter 12 DPO)**: take static pair $(y_w, y_l)$ and $\mathcal{M}(y)=\{1,\dots,|y|\}$, set the implicit-margin weight $w = \beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}})$, assign $A_w=+1$ to the winner and $A_l=-1$ to the loser, recovering Eq. `(12-10)`. (2) **Dial to online group sampling (this chapter's GRPO)**: set $\pi_{\mathrm{samp}}=\pi_{\mathrm{old}}$ to draw $G=4$ utterances online with rewards $[1,1,0,0]$ and group advantages $\hat{\mathbf{A}}=[+1,+1,-1,-1]$, let $w_{j,t}=\rho_{j,t}$ inside the clip band, and pair with the non-negative Schulman $k_3$ KL anchor to land directly on Eq. `(13-5)` in §13.2.1.
+> **Qualitative Roadmap Quick-View (No Premature Math)**: Turning these knobs specializes the same master equation into the book's four flagship algorithms (full equations and worked numbers follow in their dedicated sections):
+
+| Target Algorithm | Knob 1: Rollout Source | Knob 2: Credit Signal | Knobs 3 / 4 / 6: Gate & Gradient Path | Section |
+|---|---|---|---|---|
+| **DPO** | Offline static winner/loser pairs | Push winner up, loser down | Inverted-rank weight over full reply | Ch. 12 §12.3.1 |
+| **GRPO** | Online group sampled per prompt | Above-mean up, below-mean down | Per-token ratio clip + KL anchor | §13.2.1 |
+| **GSPO** | Online group sampled per prompt | Same group-relative advantage | Sequence geometric mean flattens MoE spikes | §13.2.2 |
+| **DiffRO** | Policy emits soft/hard tokens | Frozen multi-task scorer | Gumbel-ST bypass skips vocoder | §13.2.3 |
 
 > **Failure Boundary**: The master equation assumes each step exposes an explicit or differentiable probability or velocity density; for masked discrete diffusion audio models such as `DIFFA-2`, single-step likelihoods cannot be evaluated exactly and require absorbing-state variational lower bounds with antithetic sampling (VRPO, homed in [Chapter 17 §17.3](17_continuous-and-diffusion-audio-lm.md#sec-17-3)).
 
@@ -108,9 +119,17 @@ $$
 \tag{13-1}
 $$
 
-> **Symbol Gloss**: $x$ is the audio or text prompt; $a_{1:T}$ is the $T$-token generated trajectory; $s_t = (x, a_{1:t-1})$ is the step-$t$ prefix state; $\pi_\theta(a_t \mid s_t)$ is the conditional vocabulary probability; $R(x, y)$ is the black-box utterance return independent of $\theta$.
+| Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
+|---|---|---|---|
+| $x$ | Prompt | Audio features or text instruction fed into the model | Conditioning context sequence |
+| $a_{1:T},\; T$ | Rollout | $T$-token discrete reply trajectory $y$ emitted frame by frame | Action sequence $a_t \in \mathcal{V}$, $T \in \mathbb{Z}_{\ge 1}$ |
+| $s_t$ | Prefix state | History generated prior to step $t$, $(x, a_{1:t-1})$ | Deterministic prefix concatenation |
+| $\pi_\theta(a_t \mid s_t)$ | Policy prob | Transformer Softmax probability assigned to action $a_t$ at step $t$ | Scalar $\in (0, 1]$ |
+| $R(x, y)$ | Utterance return | Scalar verifiable score awarded by an external judge after completion | Real scalar (independent of $\theta$) |
 
-In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. To reuse one batch rolled out from a frozen snapshot $\pi_{\mathrm{old}}$ for multiple off-policy gradient steps without letting rare high-reward tokens trigger gradient explosions, we introduce the **importance sampling ratio $\rho_t(\theta)$** and the **PPO clipped surrogate objective**:
+In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. Reusing one rollout batch from old snapshot $\pi_{\mathrm{old}}$ across multiple updates breaks into two intuitive pieces:
+- **Step 1: Importance sampling (reweighting yesterday's tasting menu)**. Suppose we sampled dishes under yesterday's probabilities $\pi_{\mathrm{old}}$ while today's updated policy $\pi_\theta$ shifted order weights; instead of cooking everything again, multiply each old sample by the probability ratio $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ to estimate expectations under $\pi_\theta$ without bias.
+- **Step 2: PPO pessimistic lower-bound clipping**. If a rare high-reward token spikes to `15×`, raw reweighting blows up weights. PPO computes both the raw gain $\rho_t \hat{A}$ and a capped gain locking $\rho_t$ inside $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$, then takes the pessimistic $\min$—preferring slightly smaller gains over destabilizing step jumps:
 
 $$
 \mathbb{E}_{y\sim\pi_\theta}[f(y)]
@@ -159,7 +178,9 @@ Substituting $\ln \prod_{t=1}^T \pi_\theta(a_t\mid s_t) = \sum_{t=1}^T \ln \pi_\
 
 ### 13.1.3 Critic-Free Group-Relative Advantage & Population Standard Deviation `ddof=0` (Eq. `13-3`)
 
-Classic PPO maintains a value network (Critic) matching the policy's parameter count to estimate baseline $b(x)$, inflating VRAM by `40%–50%` on 7B–32B omni backbones. **Group Relative Policy Optimization (GRPO)** removes the entire Critic cleanly: sample $G$ candidate spoken replies $\{y_1, \dots, y_G\}$ in parallel for the same prompt $x$, and standardize their scalar rewards using the group mean and population standard deviation (`ddof=0`):
+Classic PPO maintains a value network (Critic) matching the policy's parameter count to estimate baseline $b(x)$, inflating VRAM by `40%–50%` on 7B–32B omni backbones. **Group Relative Policy Optimization (GRPO)** removes the entire Critic cleanly: sample $G$ candidate spoken replies $\{y_1, \dots, y_G\}$ in parallel for the same prompt $x$, center by the group mean, and divide by the group's population standard deviation $\sigma_R$.
+
+Why **divide by $\sigma_R$** and specifically use **`ddof=0`** (dividing by $G$ rather than $G - 1$)? Dividing by $\sigma_R$ normalizes differing scorer scales—such as `0–1` accuracy versus `0–100` prosody scores—onto one gradient magnitude; `ddof=0` treats the $G$ rollouts as the complete finite set for this update step rather than an unbiased sample estimate, yielding unit variance across the group and matching official DeepSeek-R1/GRPO implementations:
 
 $$
 \mu_R = \frac{1}{G}\sum_{j=1}^{G} r_j,
@@ -238,13 +259,25 @@ $$
 
 > **Symbol Gloss**: $\lambda_{\mathrm{acc}}, \lambda_{\mathrm{fmt}}, \lambda_{\mathrm{pen}}$ are non-negative weights; $R_{\mathrm{ASR}} \in [0, 1]$ maps transcription WER into a monotonically increasing return; $\mathrm{tIoU} \in [0, 1]$ is the temporal intersection-over-union between predicted event window $[t_s, t_e]$ and ground truth $[t_s^*, t_e^*]$.
 
-Combining the group-relative advantage of Eq. `(13-3)`, the token-level clipped surrogate, and the non-negative unbiased Schulman $k_3$ KL estimator gives the complete GRPO objective:
+Before assembling the full GRPO objective, unpack the **Schulman $k_3$ non-negative KL estimator** on its own. A plain per-token log ratio $-\ln(\pi_{\mathrm{ref}}/\pi_\theta)$ can turn negative on individual tokens and fluctuate sharply. Letting $x = \pi_{\mathrm{ref}}/\pi_\theta > 0$, concavity of the logarithm keeps $\ln x$ strictly below its tangent line $x - 1$ at $x = 1$ ($x - 1 \ge \ln x$), so their vertical gap is never negative and vanishes only at $x = 1$:
+
+$$
+k_3(x) = x - \ln x - 1 \ge 0, \qquad
+x \triangleq \frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,<t})}{\pi_\theta(y_{j,t}\mid x, y_{j,<t})}
+$$
+
+Here $x$ denotes the reference-to-policy probability ratio at step $t$, ensuring $k_3(x) \ge 0$ everywhere with an exact zero at $x = 1$:
+
+| Ratio $x = \pi_{\mathrm{ref}} / \pi_\theta$ | $\ln x$ | $k_3(x) = x - \ln x - 1$ | Geometric & Engineering Meaning |
+|---:|---:|---:|---|
+| `0.5` (policy prob doubled) | `-0.6931` | **`+0.1931`** | Drifted from ref → positive KL penalty |
+| **`1.0` (exact match)** | `0.0000` | **`0.0000`** | Tangent point → zero penalty |
+| `2.0` (policy prob halved) | `+0.6931` | **`+0.3069`** | Drifted from ref → positive KL penalty |
+
+Reusing the group-relative advantage $\hat{A}_j$ directly from Eq. `(13-3)` without repeating its definition, we combine the token-level clipped surrogate with the $k_3$ KL anchor into the complete GRPO objective:
 
 $$
 \begin{aligned}
-\hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta_r}, \qquad
-\mu_R = \frac{1}{G}\sum_{k=1}^{G} r_k, \qquad
-\sigma_R = \sqrt{\frac{1}{G}\sum_{k=1}^{G}(r_k - \mu_R)^2}, \\
 \widehat{D}_{\mathrm{KL}}^{(k_3)}\!\left(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\right)_{j,t}
 &= \frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,<t})}{\pi_\theta(y_{j,t}\mid x, y_{j,<t})}
  - \ln\frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,<t})}{\pi_\theta(y_{j,t}\mid x, y_{j,<t})} - 1 \ge 0, \\
@@ -312,9 +345,19 @@ $$
 | $P_{\mathrm{collapse}}$ | Collapse rate | Probability that all rollouts tie and lose within-group ranking signal | Probability, $[0, 1]$ |
 | $U_{\mathrm{eff}}$ | Effective utilization | Fraction of sampled groups producing nonzero relative advantages | Probability, $[0, 1]$ |
 
-> **30-Second Plug-In Check**: Fix $G = 8$ in Eq. `(13-6)` (`E13-01` confirms this via 2,000 Monte Carlo trials with max error `0.0256`). At balanced difficulty $p = 0.50$, collapse is only $P_{\mathrm{collapse}} = 2 \times 0.5^8 = 1/128 \approx \mathbf{0.78\%}$, keeping utilization at `99.22%`. Once curriculum calibration drifts to easy ($p = 0.95$) or hard ($p = 0.05$) items, collapse jumps to $0.95^8 + 0.05^8 \approx \mathbf{66.34\%}$, idling roughly two-thirds of rollout compute. Beyond exact ties, dividing by $\sigma_R$ triggers **near-tie variance amplification**: 7 passes and 1 fail at $G=8$ ($\mu_R=0.875, \sigma_R=\sqrt{7}/8$) hands the lone failure $\hat{A}=-\sqrt{7}\approx \mathbf{-2.646}$, while a tiny `0.1%` WER jitter (`[0.040, 0.041, 0.040, 0.040]`, $\sigma_R \approx 4.33\times 10^{-4}$) inflates into full-strength **`-1.732`** and `+0.577` gradients. Practical fixes include **dynamic sampling filters** (DAPO / SARI discarding $\sigma_R=0$ groups), smooth continuous rewards, or dropping $1/\sigma_R$ via `Dr. GRPO` (§13.2.4).
+> **30-Second Plug-In Check**: Two compact tables separate exact all-tie idling from near-tie variance amplification (`E13-01` confirms Eq. `13-6` over 2,000 Monte Carlo trials with max error `0.0256`). Practical fixes include **dynamic sampling filters** (DAPO / SARI discarding $\sigma_R=0$ groups), smooth continuous rewards, or dropping $1/\sigma_R$ via `Dr. GRPO` (§13.2.4).
 
-Second, examine **single-metric reward hacking**. [WaveRL (`arXiv:2612.18324v1`)](https://arxiv.org/html/2612.18324v1) decodes student speech into waveforms and re-encodes them with a frozen TTS teacher to evaluate quality across differing vocabularies; empirically, inserting `0.5–3 s` of silence into 500 utterances without altering text content artificially inflates raw teacher likelihood rewards, requiring averaging strictly over valid prediction units alongside independent blind listening. To quantify how a bare WER objective bends natural speech into robotic drawling, experiment `E13-02` constructs an analytical proxy objective in a 2D speaking-style space $\boldsymbol{\theta} = (u_c, u_d)$ (genuine articulation clarity $u_c \ge 0$, mechanical drawl $u_d \ge 0$):
+| Prompt Pass Rate $p$ ($G = 8$) | Collapse Rate $P_{\mathrm{collapse}}$ | Effective Compute $U_{\mathrm{eff}}$ | Curriculum Regime |
+|---:|---:|---:|---|
+| **`0.50` (balanced difficulty)** | **`0.78%`** ($2 \times 0.5^8$) | **`99.22%`** | Peak learning efficiency |
+| `0.95` (too easy) or `0.05` (too hard) | **`66.34%`** ($0.95^8 + 0.05^8$) | **`33.66%`** | Two-thirds of rollouts idle |
+
+| Near-Tie Case | Group Rewards $\mathbf{r}$ | Pop. Std $\sigma_R$ | Amplified Advantage $\hat{A}$ | Engineering Risk |
+|---|---|---:|---:|---|
+| 7 pass, 1 fail ($G=8$) | `[1,1,1,1,1,1,1,0]` | `0.3307` ($\sqrt{7}/8$) | Lone fail **`-2.646`** ($-\sqrt{7}$) | Single-sample overshoot |
+| `0.1%` WER jitter ($G=4$) | `[0.040,0.041,0.040,0.040]` | `4.33e-4` | **`-1.732`** / `+0.577` | Noise becomes full gradient |
+
+Second, examine **single-metric reward hacking**. [WaveRL (`arXiv:2612.18324v1`)](https://arxiv.org/html/2612.18324v1) decodes student speech into waveforms and re-encodes them with a frozen TTS teacher to evaluate quality across differing vocabularies; empirically, inserting `0.5–3 s` of silence into 500 utterances without altering text content artificially inflates raw teacher likelihood rewards, requiring averaging strictly over valid prediction units alongside independent blind listening. To reproduce how a bare WER objective bends natural speech into robotic drawling, experiment `E13-02` defines a **pedagogical synthetic proxy function** in 2D style space $\boldsymbol{\theta} = (u_c, u_d)$ (an analytical teaching model, not a physical acoustic law):
 
 $$
 \begin{aligned}
@@ -325,7 +368,15 @@ J_{\mathrm{proxy}}(u_c, u_d) &= w_{\mathrm{wer}}\!\left(1 - \mathrm{WER} + 0.045
 \tag{13-7}
 $$
 
-> **Symbol Gloss**: $u_c, u_d \ge 0$ represent true articulation clarity and robotic drawl; $w_{\mathrm{wer}}, w_{\mathrm{pro}}$ weight intelligibility and prosody guardrails; $\boldsymbol{\theta}_0 = (0.10, 0)$ is the reference anchor; simulated naturalness is $S = \operatorname{clip}(2.65 + 1.85 R_{\mathrm{prosody}} + 0.50(0.20 - \mathrm{WER}), 1, 5)$. Over 90 ascent steps in `E13-02`, the weak-guardrail single-metric regime ($w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) drives WER from `17.73%` down to `2.87%` yet expands drawl to `1.848`, pulling simulated naturalness down by `-0.8816` from its step-9 peak `4.1488` to `3.2672`. Turning on prosody and moderate KL guardrails ($w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$) still brings WER to `4.36%`, pins drawl at `0.178`, and lifts simulated naturalness to **`4.4080`**. In addition, $1/|y_j|$ normalization in Eq. `(13-5)` induces length bias on negative-advantage errors (padding filler tokens dilutes per-step penalties), remedied by global valid-token normalization or `Dr. GRPO`.
+| Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
+|---|---|---|---|
+| $u_c,\; u_d$ | Control vars | Genuine articulation clarity and mechanical drawl intensity | Non-negative reals, $u_c, u_d \ge 0$ |
+| $\boldsymbol{\theta}_0$ | Ref anchor | Frozen initial policy coordinates (worked case $(0.10, 0)$) | 2D real vector |
+| $\mathrm{WER},\; R_{\mathrm{prosody}}$ | Synthetic proxies | Modeled WER (lowered by drawl too) and prosody (drops as $-u_d^2$) | Dimensionless scalars |
+| $w_{\mathrm{wer}},\; w_{\mathrm{pro}},\; \beta_{\mathrm{KL}}$ | Weights | Intelligibility weight, prosody guardrail weight, and KL pull | Non-negative reals |
+| $J_{\mathrm{proxy}}$ | Teaching objective | Composite proxy return (naturalness $S = \operatorname{clip}(2.65 + 1.85 R_{\mathrm{prosody}} + 0.50(0.20 - \mathrm{WER}), 1, 5)$) | Real scalar |
+
+Over 90 ascent steps in `E13-02`, the weak-guardrail single-metric regime ($w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) drives WER from `17.73%` down to `2.87%` yet expands drawl to `1.848`, pulling simulated naturalness down by `-0.8816` from its step-9 peak `4.1488` to `3.2672`. Turning on prosody and moderate KL guardrails ($w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$) still brings WER to `4.36%`, pins drawl at `0.178`, and lifts simulated naturalness to **`4.4080`**. In addition, $1/|y_j|$ normalization in Eq. `(13-5)` induces length bias on negative-advantage errors (padding filler tokens dilutes per-step penalties), remedied by global valid-token normalization or `Dr. GRPO`.
 
 > **Failure Boundary**: Binary verifiable rewards stall rapidly on all-tie extremes; falling proxy WER or rising simulated scores cannot independently prove real listener preference and must be audited via matched blind listening and multi-axis worst-metric monitors.
 
@@ -371,7 +422,9 @@ $$
 | $\varepsilon_{\mathrm{GSPO}}$ | Sequence clip half-width | Tight trust-region threshold scaling roughly as $O(1/L)$, far narrower than token clipping | Positive real; typically $4\times 10^{-4}$ for long replies |
 | $\hat{A}_j$ | Group advantage | Relative advantage of trajectory $j$ from Eq. `(13-3)` | Dimensionless scalar |
 
-Applying the chain rule to an unclipped sequence $j$ factors the single scalar $s_j(\theta)$ outside the token sum, giving every token in the utterance one shared weight and preventing GRPO's noisy $\rho_{j,t}$ from tearing apart intra-sequence gradients:
+**Why geometric mean rather than arithmetic mean? (Killer Contrast)** Suppose two adjacent tokens suffer opposite MoE expert switches $\Delta\ln\pi = (+1.50, -1.50)$, yielding token ratios $e^{+1.50} = \mathbf{4.4817}$ and $e^{-1.50} = \mathbf{0.2231}$. Their **arithmetic mean** explodes to $(4.4817 + 0.2231)/2 = \mathbf{2.3524}$—the upward spike completely dominates—whereas their **geometric mean** evaluates to $\sqrt{4.4817 \times 0.2231} = e^{(+1.50 - 1.50)/2} = \mathbf{1.0000}$, canceling opposite routing jitters identically.
+
+Applying one line of exponential chain-rule differentiation to unclipped sequence $j$—with $u_j(\theta) = \frac{1}{|y_j|}\sum_t(\ln\pi_\theta - \ln\pi_{\mathrm{old}})$ and $\nabla_\theta \ln\pi_{\mathrm{old}} = 0$, so $\nabla_\theta e^{u_j(\theta)} = e^{u_j(\theta)}\nabla_\theta u_j(\theta)$—factors the single scalar $s_j(\theta)$ cleanly outside the token sum:
 
 $$
 \nabla_\theta \mathcal{J}_{\mathrm{GSPO}}^{(j)}(\theta)
@@ -380,6 +433,13 @@ $$
 $$
 
 > **Symbol Gloss**: $\nabla_\theta \mathcal{J}_{\mathrm{GSPO}}^{(j)}$ is the parameter gradient for unclipped trajectory $j$; every position $t$ accumulates $\nabla_\theta \ln\pi_\theta$ with identical weight $s_j(\theta)\hat{A}_j/|y_j|$, eliminating GRPO's unclipped single-token explosion on negative advantages.
+
+| Comparison Axis | Token-Level GRPO (Eq. `13-5`) | Sequence-Level GSPO (Eqs. `13-8`–`13-9`) |
+|---|---|---|
+| Importance ratio scope | Independent per-token $\rho_{j,t}$ | Whole-sequence geometric mean $s_j = (\prod_t \rho_{j,t})^{1/\lvert y_j \rvert}$ |
+| `+1.50 / -1.50` jitter average | Arithmetic mean **`2.3524`** (spike remains) | Geometric mean **`1.0000`** (exact cancellation) |
+| Intra-sequence gradient weight | Jumps per token; up to `63×` on negative $\hat{A}$ | Uniform scalar $s_j(\theta)\hat{A}_j/\lvert y_j \rvert$ across utterance |
+| Clip scale & best-fit backbone | $\varepsilon_{\mathrm{clip}} \approx 0.20$, dense models | $\varepsilon_{\mathrm{GSPO}} \approx 4\times 10^{-4}$ ($O(1/L)$), sparse MoE |
 
 > **30-Second Plug-In Check**: (1) **Five-token routing-flip hand check**: consider two 5-token replies hit by MoE boundary switches with log-probability shifts $\Delta\ln\pi_1 = (+1.50, -1.50, +0.0005, 0, 0)$ and $\Delta\ln\pi_2 = (-1.10, +1.10, -0.0005, 0, 0)$. Under token-level GRPO, the first token spikes to $\rho_{1,1}=e^{1.50}\approx \mathbf{4.4817}$; if $\hat{A}_1=-1$, `min` picks the unclipped branch and magnifies that token's negative gradient by **`4.48×`**. Under GSPO, the sequence-mean log shift is only $+0.0001$, holding $s_1 = e^{0.0001} \approx \mathbf{1.0001}$. (2) **`E13-03` sparse-MoE benchmark ($G=8, L=128$, 10% flip rate, std `1.15`)**: GRPO token ratios show std **`0.9761`** and extreme spikes up to **`63.69`** (unclipped negative amplification of **`63.69×`**, `4.31%` tokens clipped); GSPO compresses ratio std **`32.8×`** down to **`0.029723`** and caps peaks at **`1.120405`** (`55.94%` sequences clipped at $\varepsilon_{\mathrm{GSPO}}=4\times 10^{-4}$).
 
@@ -412,7 +472,9 @@ Why must $\varepsilon_{\mathrm{GSPO}}$ be orders of magnitude smaller than `0.20
 
 ### 13.2.3 DiffRO Straight-Through Gumbel-Softmax Differentiable Token Optimization (Eqs. `13-10` and `13-11`)
 
-In neural-codec TTS (such as `CosyVoice 3`, `2505.17589`, 25 Hz 6,561-code FSQ), standard online RL must decode every rollout back into a `24 kHz` waveform before calling external Whisper for scoring, creating severe throughput bottlenecks and high discrete-sampling variance. **Differentiable Reward Optimization (DiffRO, Gao et al., `arXiv:2507.05911`)** freezes a **Multi-Task Rewarder (MTR)** directly inside discrete speech-token space (jointly scoring ASR, SER, SQA, and speaker attributes) and bridges hard forward sampling with smooth backward gradients via the **Straight-Through (ST) Gumbel-Softmax estimator**:
+In neural-codec TTS (such as `CosyVoice 3`, `2505.17589`, 25 Hz 6,561-code FSQ), standard online RL must decode every rollout back into a `24 kHz` waveform before calling external Whisper for scoring, creating severe throughput bottlenecks and high discrete-sampling variance. **Differentiable Reward Optimization (DiffRO, Gao et al., `arXiv:2507.05911`)** freezes a **Multi-Task Rewarder (MTR)** directly inside discrete speech-token space (jointly scoring ASR, SER, SQA, and speaker attributes) and bridges hard forward sampling with smooth backward gradients via the **Straight-Through (ST) Gumbel-Softmax estimator**.
+
+Why inject **Gumbel noise $g_{t,v}$**? Taking a deterministic `argmax` over logits $\mathbf{z}_t$ always picks the top word without exploration. Adding i.i.d. standard Gumbel draws $g_{t,v} = -\ln(-\ln u_{t,v})$ before `argmax` guarantees that every token wins with probability matching $\operatorname{softmax}(\mathbf{z}_t)$ identically—turning random categorical sampling into "add noise, then take max":
 
 $$
 \tilde{y}_{t,v} = \frac{\exp\!\left((z_{t,v} + g_{t,v}) / T_g\right)}{\sum_{v'=1}^{V}\exp\!\left((z_{t,v'} + g_{t,v'}) / T_g\right)},
@@ -421,12 +483,17 @@ $$
 \tag{13-10}
 $$
 
+> **Two-Line Straight-Through Estimator (STE) Split**:
+>
+> - **Forward value (loss evaluation)**: $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = \mathbf{0}$ cancels numerically, sending an exact hard one-hot token $\operatorname{one\_hot}(\arg\max_v \tilde{y}_{t,v})$ into the frozen MTR so its input distribution stays undistorted.
+> - **Backward derivative (backprop)**: both $\operatorname{one\_hot}(\cdot)$ and $\operatorname{sg}(\tilde{\mathbf{y}}_t)$ have zero derivative, leaving only $+\tilde{\mathbf{y}}_t$ alive so upstream gradients flow smoothly through the soft Softmax Jacobian into $\mathbf{z}_t$.
+
 | Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
 |---|---|---|---|
 | $\mathbf{z}_t \in \mathbb{R}^V$ | Policy logits | Step-$t$ TTS language-model logits over the discrete speech vocabulary | $V$-dim real vector (e.g., `6,561`-dim) |
 | $g_{t,v}$ | Random noise | Standard Gumbel draw $-\ln(-\ln u_{t,v})$ from $u_{t,v}\sim\mathcal{U}(0,1)$ | Real scalar, i.i.d. across vocabulary items |
 | $T_g$ | Relaxation temperature | Controls softness of $\tilde{\mathbf{y}}_t$ and the bias–variance trade-off | Positive real; engineering sweet band `0.5–1.0` |
-| $\tilde{\mathbf{y}}_t,\; \hat{\mathbf{y}}_t^{\mathrm{ST}}$ | Soft / ST vectors | Soft probability simplex vector and straight-through vector (hard one-hot forward, $\tilde{\mathbf{y}}_t$ backward) | Simplex $\Delta^{V-1}$ and one-hot vertex |
+| $\tilde{\mathbf{y}}_t,\; \hat{\mathbf{y}}_t^{\mathrm{ST}}$ | Soft / ST vectors | Soft probability vector and straight-through vector (hard one-hot forward, $\tilde{\mathbf{y}}_t$ backward) | Prob vector (sum `1`) and one-hot vertex |
 | $\operatorname{sg}(\cdot)$ | Operator | Stop-gradient operator yielding $\tilde{\mathbf{y}}_t - \tilde{\mathbf{y}}_t = \mathbf{0}$ forward and retaining $\nabla\tilde{\mathbf{y}}_t$ backward | Identity forward, zero derivative backward |
 
 Feeding differentiable embedding lookups $\tilde{\mathbf{e}}_t = (\hat{\mathbf{y}}_t^{\mathrm{ST}})^\top \mathbf{E}_{\mathrm{MTR}}$ into the frozen MTR alongside a reference KL anchor—and applying the temperature-scaled Softmax Jacobian $\frac{\partial \tilde{y}_{t,v}}{\partial z_{t,k}} = \frac{1}{T_g}\tilde{y}_{t,k}(\mathbb{I}[v=k] - \tilde{y}_{t,v})$—gives the analytical logit gradient:
@@ -446,9 +513,22 @@ $$
 \tag{13-11}
 $$
 
-> **Symbol Gloss**: $w_k$ weights each MTR task loss; $U$ is the discrete speech token sequence, $Y$ is the input text, and $\mathrm{attr}$ specifies target emotion or speaker attributes; the second line automatically satisfies logit shift invariance $\sum_{k=1}^V \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} = 0$.
+| Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
+|---|---|---|---|
+| $\tilde{\mathbf{e}}_{1:T},\; \mathbf{E}_{\mathrm{MTR}}$ | Lookup embeddings | Differentiable MTR input sequence and frozen embedding table | Real matrices $\mathbb{R}^{T\times D}$ and $\mathbb{R}^{V\times D}$ |
+| $w_k,\; \mathcal{L}_k$ | Multi-task terms | Weights and perceptual losses for ASR, SER, SQA, and speaker heads | Non-negative scalars |
+| $U,\; Y,\; \mathrm{attr}$ | I/O & targets | Discrete speech token sequence, input text, and target emotion/speaker tags | Discrete sequences & attribute labels |
+| $\beta_{\mathrm{KL}},\; \pi_{\mathrm{ref}}$ | Anchor | KL penalty weight and frozen reference TTS policy | $\beta_{\mathrm{KL}} \ge 0$ |
+| $\bar{g}_t = \sum_v \tilde{y}_{t,v}\frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial\tilde{y}_{t,v}}$ | Centering baseline | Soft-weighted average upstream gradient across vocabulary | Real scalar (guarantees $\sum_k \frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} \equiv 0$) |
 
-> **30-Second Plug-In Check**: (1) **Two-token forward–backward check**: set $V=2$, $\mathbf{z}=(0.8, 0.2)$, $\mathbf{g}=(0.4, 0.0)$, and $T_g=1.0$. Perturbed logits `(1.2, 0.2)` yield soft probabilities $\tilde{\mathbf{y}}=(0.7311, 0.2689)$ and hard forward one-hot `(1, 0)`. Given frozen MTR upstream gradient $\partial\mathcal{L}_{\mathrm{MTR}}/\partial\tilde{\mathbf{y}}=(0.2, 1.0)$ (token 1 is better), the soft average is $\bar{g}=0.7311\times 0.2 + 0.2689\times 1.0 = \mathbf{0.4152}$, so Eq. `(13-11)` produces $\partial\mathcal{L}/\partial z_1 = 0.7311\times(0.2 - 0.4152) = \mathbf{-0.1573}$ and $\partial\mathcal{L}/\partial z_2 = \mathbf{+0.1573}$, cleanly boosting token 1 under gradient descent. (2) **`E13-04` six-token verification (350 draws, REINFORCE baseline variance `0.51733`)**: at $T_g=0.8$, the soft-branch analytical gradient matches central finite differences within **`1.03e-10`** max absolute error; at sweet spot $T_g=1.0$, Soft variance drops to `0.10128` (**`5.11×`** reduction) and ST variance drops to `0.39613` (**`1.31×`** reduction, higher than Soft because forward evaluations jump between discrete vertices) with true-gradient cosine **`0.9707`**.
+**Centering intuition**: subtracting the soft-weighted average $\bar{g}_t$ inside the parentheses means any token whose loss derivative beats the vocabulary average gets a negative gradient (pushed up under descent), while worse-than-average tokens get pushed down, with all token gradients summing strictly to `0`.
+
+> **30-Second Plug-In Check**: The 2-token toy ($V=2, T_g=1.0$, soft mean $\bar{g} = 0.7311\times 0.2 + 0.2689\times 1.0 = \mathbf{0.4152}$) is tabulated below. In `E13-04`'s 6-token check (350 draws, REINFORCE baseline `0.51733`), $T_g=0.8$ soft-branch error is **`1.03e-10`**, and sweet spot $T_g=1.0$ cuts Soft/ST variance **`5.11×` / `1.31×`** with cosine **`0.9707`**:
+
+| Vocab Token $k$ ($T_g=1.0, \bar{g}=0.4152$) | Logit $z_k$ + Noise $g_k$ | Soft $\tilde{y}_k$ / Hard Pick | MTR Upstream Grad | Final $\partial\mathcal{L}/\partial z_k$ |
+|---|---:|---:|---:|---:|
+| **Token 1 (better phoneme)** | `0.8 + 0.4 = 1.2` | `0.7311` / **`1`** | `0.2` (below mean) | **`-0.1573`** (boosts $z_1$) |
+| Token 2 (worse phoneme) | `0.2 + 0.0 = 0.2` | `0.2689` / `0` | `1.0` (above mean) | **`+0.1573`** (suppresses $z_2$) |
 
 <details data-pdf-mode="open-compact"><summary>Derivation Proof: Gumbel-Max CDF Integral and Cold vs. Hot Bias-Variance Limits</summary>
 
@@ -498,6 +578,8 @@ The table below pinpoints the exact algebraic change each algorithm makes to GRP
 
 Both `DAPO` (§2.3, Eq. `8`) and `CISPO` (§3.1, Eq. `4`) explicitly set $\beta_{\mathrm{KL}} = 0$ in long-CoT RLVR, freeing reasoning exploration from reference anchoring and saving a reference forward pass. In open-ended speech synthesis (such as **GRPO for LLM-TTS**), however, omitting independent prosody and acoustic quality guardrails still requires a gentle $\beta_{\mathrm{KL}} > 0$ (see `E13-02`) to prevent robotic drawling and timbre drift.
 
+**Plain-English Note on SAPO & CISPO**: SAPO replaces hard clipping with the smooth gate $g_{\tau_{\mathrm{sapo}}}(\rho) = \frac{4}{\tau_{\mathrm{sapo}}}\sigma\bigl(\tau_{\mathrm{sapo}}(\rho - 1)\bigr)$, whose derivative weight $\psi_{\mathrm{SAPO}}(\rho) = 4\sigma\bigl(\tau_{\mathrm{sapo}}(\rho - 1)\bigr)\bigl(1 - \sigma(\tau_{\mathrm{sapo}}(\rho - 1))\bigr)$ peaks at `1.0` around $\rho = 1$ and tapers smoothly without ever hitting zero. CISPO wraps the clipped ratio in stop-gradient $\operatorname{sg}(\operatorname{clip}(\rho))$—a safety valve that caps outlier multipliers while keeping $\nabla_\theta \ln\pi_\theta$ alive on critical corrective tokens.
+
 ![Figure 158: GRPO, DAPO, SAPO, and CISPO gradient gating curves and Dr. GRPO removal of long-error penalty dilution](../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png)
 
 **Three-Step Guide to Reading Figure 158**:
@@ -508,20 +590,39 @@ Both `DAPO` (§2.3, Eq. `8`) and `CISPO` (§3.1, Eq. `4`) explicitly set $\beta_
 
 **2. Two Audio-Native Continuous Flow-Matching & Diffusion RL Routes: `FlowTTS-GRPO` and `DiffusionNFT`**
 
-[Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)'s OT-CFM speech synthesis follows a deterministic ordinary differential equation (ODE): given initial noise, the denoising path is unique, collapsing the conditional transition into a zero-width Dirac spike without finite step log-likelihoods. Early cross-modal vision papers introduced reverse-SDE bridges for images and video (vision `Flow-GRPO` and `DanceGRPO`), yet porting vision noise schedules directly to audio tends to blur high-frequency fricatives and formant texture. By 2026, continuous flow-matching TTS has converged on two **audio-native routes** directly interfacing with Chapter 5 §5.5 and `E05-18`'s four-dimensional reward contract:
+[Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2)'s OT-CFM speech synthesis follows a deterministic ordinary differential equation (ODE): given initial noise, the denoising path is unique, collapsing the conditional transition into a zero-width Dirac spike without finite step log-likelihoods. By 2026, continuous flow-matching TTS has converged on two **audio-native routes** interfacing directly with Chapter 5 §5.5 and `E05-18`'s four-dimensional reward contract (see §13.3.4 Figure 13-SVG-2 for the unified route geometry and sharded VRAM grid).
 
-- **Route A (`FlowTTS-GRPO`, `arXiv:2606.23190`, Interspeech 2026)**: Audio-native online GRPO for flow-matching TTS. It rewrites the deterministic flow-matching ODE into a marginally equivalent reverse stochastic differential equation (SDE), injecting calibrated Gaussian noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ at each step to expose exact Gaussian transition log-likelihoods and feed group advantages from arbitrary non-differentiable ASR WER, `SIM-o`, and prosody judges.
-- **Route B (`DiffusionNFT`, `arXiv:2509.16117`, ICLR 2026 Oral)**: **Negative-aware Fine-Tuning** for continuous diffusion and flow matching. Rather than injecting reverse-SDE exploration noise, it operates directly on the **forward flow-matching velocity target**, splitting the predicted velocity into implicit positive and negative pull/push directions weighted by scalar rewards. This preserves high-frequency acoustic fidelity naturally and integrates cleanly with few-step distillation (also paired with DMDR in `LongCat-AudioDiT2`).
+> **Explicit Time-Axis Convention**: Both routes below adopt the reverse denoising clock **$\tau = 1 \to 0$** ($\tau = 1$ is pure Gaussian noise; $\tau = 0$ is clean speech, with interpolation $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$).
 
-Placing both audio-native update equations side by side highlights the contrast:
+**Block (A): `FlowTTS-GRPO` Reverse-SDE Exploration (`arXiv:2606.23190`, Interspeech 2026)**. Rewrites the deterministic flow ODE into a marginally equivalent reverse SDE by injecting Gaussian exploration noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ at each step, exposing explicit transition mean $\boldsymbol{\mu}_\theta$ and closed-form Gaussian log-likelihoods for black-box WER and `SIM-o` group advantages:
 
 $$
 \begin{aligned}
-\text{(A) FlowTTS-GRPO:}\quad
 d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigma_\tau^2}{2}\,\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)\right]d\tau + \sigma_\tau\, d\bar{\mathbf{w}}_\tau, \\
+\boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau) &= \mathbf{x}_\tau - \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) + \frac{\sigma_\tau^2}{2\tau}\bigl(\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\bigr)\right]\Delta\tau, \\
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
-&= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}, \\[4pt]
-\text{(B) DiffusionNFT:}\quad
+&= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
+\end{aligned}
+$$
+
+| Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
+|---|---|---|---|
+| $\tau,\; \Delta\tau$ | Flow time & step | Reverse denoising axis ($\tau=1$ noise to $\tau=0$ speech) and step size | $\tau \in (0, 1)$; $\Delta\tau > 0$ |
+| $\mathbf{x}_\tau,\; \mathbf{v}_\theta$ | State & velocity | Noisy speech state at $\tau$ and policy velocity predictor | Mel/latent shape $\mathbb{R}^{D\times L}$ |
+| $\nabla_{\mathbf{x}_\tau}\ln p_\tau$ | Marginal score | Log-density gradient toward clean speech manifold (Tweedie form in drawer) | Same shape as $\mathbf{x}_\tau$ |
+| $\sigma_\tau,\; d\bar{\mathbf{w}}_\tau,\; \boldsymbol{\mu}_\theta$ | Diffusion & mean | Exploration noise scale, reverse Wiener increment, and step Gaussian mean | $\sigma_\tau > 0$; step variance $\sigma_\tau^2\Delta\tau$ |
+
+> **30-Second Hand-Math Table (`FlowTTS-GRPO` 1D Step Ratio)**: Set $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$, sampled state $x_{\tau-\Delta\tau}=0.88$, score factor $\sigma_\tau^2/(2\tau)=0.04$, and step variance $\sigma_\tau^2\Delta\tau=0.0040$. Plugging directly into $\boldsymbol{\mu}_\theta$ above gives $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$ and $\rho = e^{0.0747} = \mathbf{1.0776}$:
+
+| Policy Snapshot | Velocity $v$ | Step Mean $\mu = 1 - [v + 0.04(1 + 0.5v)]\times 0.1$ | Sq. Dist to `0.88` | Step GRPO Ratio $\rho$ |
+|---|---:|---:|---:|---:|
+| Old policy $\mathbf{v}_{\mathrm{old}}$ | `0.8` | **`0.9144`** | `0.001183` | Baseline `1.0000` |
+| New policy $\mathbf{v}_\theta$ | `0.9` | **`0.9042`** (closer to `0.88`) | `0.000586` | **`1.0776`** (prob raised) |
+
+**Block (B): `DiffusionNFT` Forward Pull–Push Fine-Tuning (`arXiv:2509.16117`, ICLR 2026 Oral)**. Skips reverse-SDE noise altogether and stays on the **forward flow-matching velocity loss**, weighting positive ($\mathbf{v}_\theta^+$) and negative ($\mathbf{v}_\theta^-$) implicit fields by normalized reward $r_j \in [0, 1]$ (preserving crisp fricatives and few-step distillation compatibility):
+
+$$
+\begin{aligned}
 \mathcal{L}_{\mathrm{NFT}}(\theta)
 &= \mathbb{E}_{\tau,\, \mathbf{x}_0,\, \boldsymbol{\epsilon}}\!\left[
 r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
@@ -534,15 +635,16 @@ $$
 
 | Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
 |---|---|---|---|
-| $\tau,\; \Delta\tau$ | Flow time & step | Continuous flow axis (reverse convention $\tau=1$ noise to $\tau=0$ speech) and discrete step | $\tau \in (0, 1)$; $\Delta\tau > 0$ |
-| $\mathbf{x}_0,\; \boldsymbol{\epsilon},\; \mathbf{x}_\tau$ | Speech, noise & state | Clean speech features, standard Gaussian prior $\mathcal{N}(\mathbf{0},\mathbf{I})$, and noisy state at $\tau$ | Match Mel/latent shape $\mathbb{R}^{D\times L}$ |
-| $\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)$ | Marginal score | Log-density gradient at $\tau$ pointing toward the high-probability speech manifold | Same shape as $\mathbf{x}_\tau$ (Tweedie form below) |
-| $\sigma_\tau,\; d\bar{\mathbf{w}}_\tau,\; \boldsymbol{\mu}_\theta$ | SDE diffusion & mean | Noise scale, reverse-time standard Wiener increment, and single-step transition mean | $\sigma_\tau > 0$; $d\bar{\mathbf{w}}_\tau \sim \mathcal{N}(\mathbf{0}, \lvert \Delta\tau \rvert \mathbf{I})$; same shape as $\mathbf{x}_\tau$ |
-| $\mathbf{v}_\theta,\; \mathbf{v}_{\mathrm{old}},\; \mathbf{v}_\theta^{\pm}$ | Velocity fields | Current and old velocity predictors plus $\pm\beta_{\mathrm{nft}}$ positive/negative implicit fields | Same shape as $\mathbf{x}_\tau$ |
-| $\mathbf{u}_\tau$ | Forward flow target | Straight-line conditional flow velocity target $\boldsymbol{\epsilon} - \mathbf{x}_0$ (or $\mathbf{x}_1 - \mathbf{x}_0$) | Same shape as $\mathbf{x}_\tau$ |
-| $r_j \in [0, 1],\; \beta_{\mathrm{nft}}$ | Reward & step scale | Normalized composite audio reward (pulling high scores closer, pushing low scores away) and mix step | $r_j \in [0, 1]$; $\beta_{\mathrm{nft}} > 0$ |
+| $\mathbf{x}_0,\; \boldsymbol{\epsilon},\; \mathbf{u}_\tau$ | Flow target | Clean speech features, standard Gaussian noise, and straight target $\boldsymbol{\epsilon} - \mathbf{x}_0$ | Same shape as $\mathbf{x}_\tau$ |
+| $\mathbf{v}_\theta,\; \mathbf{v}_{\mathrm{old}},\; \mathbf{v}_\theta^{\pm}$ | Pull–push fields | Current/old velocity predictors and $\pm\beta_{\mathrm{nft}}$ positive/negative implicit fields | Same shape as $\mathbf{x}_\tau$ |
+| $r_j,\; \beta_{\mathrm{nft}}$ | Reward & step | Normalized composite audio reward and implicit mix step size | $r_j \in [0, 1]$; $\beta_{\mathrm{nft}} > 0$ |
 
-> **30-Second Plug-In Check**: (1) **1D `FlowTTS-GRPO` step ratio**: set $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$, old/new velocities $v_{\mathrm{old}}=0.8, v_\theta=0.9$, and sampled state $x_{\tau-\Delta\tau}=0.88$. With score factor $\sigma_\tau^2/(2\tau)=0.04$ and step variance $\sigma_\tau^2\Delta\tau=0.0040$, means evaluate to $\mu_{\mathrm{old}}=0.9144$ and $\mu_\theta=0.9042$, yielding log-ratio $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$ and GRPO ratio $\rho = e^{0.0747} = \mathbf{1.0776}$. (2) **1D `DiffusionNFT` forward push–pull**: take target velocity $u_\tau=1.0$, old prediction $v_{\mathrm{old}}=0.8$, and $\beta_{\mathrm{nft}}=0.5$. If the updated policy moves a positive sample ($r_j=1.0$) up to $v_\theta=1.0$, its positive implicit velocity becomes $v^+ = 0.5\times 0.8 + 0.5\times 1.0 = \mathbf{0.90}$, cutting squared error from `0.04` to `0.01`; if the sample is a low-scoring negative ($r_j=0.0$), $v^- = 1.5\times 0.8 - 0.5 v_\theta$ drives $v_\theta$ away from the erroneous velocity with zero SDE sampling noise.
+**Negative-sign push intuition**: on a positive sample ($r_j=1$), $\mathbf{v}_\theta^+ = (1-\beta)\mathbf{v}_{\mathrm{old}} + \beta\mathbf{v}_\theta$ carries a plus sign, so minimizing squared distance to $\mathbf{u}_\tau$ **pulls** $\mathbf{v}_\theta$ toward the good target. On a negative sample ($r_j=0$), $\mathbf{v}_\theta^- = (1+\beta)\mathbf{v}_{\mathrm{old}} - \beta\mathbf{v}_\theta$ carries a minus sign, forcing $\mathbf{v}_\theta$ to **push away** from the low-reward velocity with zero SDE noise ($u_\tau=1.0, v_{\mathrm{old}}=0.8, \beta_{\mathrm{nft}}=0.5$):
+
+| Sample Type & Reward $r_j$ | Implicit Velocity Formula | Value & Error at $v_\theta = 1.0$ | Update Direction on $v_\theta$ |
+|---|---|---:|---|
+| **Positive sample ($r_j = 1.0$)** | $v^+ = 0.5\,v_{\mathrm{old}} + 0.5\,v_\theta$ | `0.90` (sq. err `0.04 → 0.01`) | **Pulls toward** target `1.0` |
+| **Negative sample ($r_j = 0.0$)** | $v^- = 1.5\,v_{\mathrm{old}} - 0.5\,v_\theta$ | Lower loss pushes $v_\theta$ off `1.0` | **Pushes away** via minus sign |
 
 <details data-pdf-mode="open-compact"><summary>Derivation Proof: Reverse SDE Score, Singular Boundaries & Vision Contrast (Flow-GRPO / DMOSpeech 2)</summary>
 
@@ -645,7 +747,14 @@ $$
 
 [Chapter 7 §7.4](07_audio-understanding-reasoning.md#sec-7-4) analyzed how long audio `<think>` traces degrade into audio-blind **Surrogate Text Thinking (STT)**. **Step-Audio-R1** (`arXiv:2511.15848`) closes that loophole through **Modality-Grounded Reasoning Distillation (MGRD)**. Faced with a sarcastic recording saying *"Great!"* over a scoff and falling pitch tail, a text-shortcut trace guessing "positive praise" from transcript words alone gets rejected even if it guesses the right option; only genuinely acoustic-anchored traces (ATT) citing the `0.8–1.4 s` pitch drop and scoff conflict enter self-distillation and earn top advantages.
 
-In `E13-06`'s 8-trajectory benchmark (3 genuinely grounded correct traces, 2 low-grounding lucky text shortcuts, and 3 wrong traces), naive accuracy-only GRPO retains all 5 correct traces (mean grounding only `0.5900`) and hands both shortcuts the full `+0.7746` positive advantage. MGRD rejects both shortcuts cleanly, lifting distilled mean grounding to **`0.8500`**, boosting grounded-trace advantage to **`+0.9884`**, cutting shortcut advantage to **`+0.3565`**, and admitting an exact closed-form weight window **`1.33 < λ_g < 2.50`**.
+In `E13-06`'s 8-trajectory benchmark (3 genuinely grounded correct traces, 2 low-grounding lucky text shortcuts, and 3 wrong traces; $\theta_g=0.65, \lambda_g=0.60, \lambda_{\mathrm{fmt}}=0.20$), naive accuracy-only GRPO retains all 5 correct traces (mean grounding only `0.5900`) and hands both shortcuts the full `+0.7746` positive advantage. MGRD rejects both shortcuts cleanly, lifting distilled mean grounding to **`0.8500`**, boosting grounded-trace advantage to **`+0.9884`**, cutting shortcut advantage to **`+0.3565`**, and admitting an exact closed-form weight window **`1.33 < λ_g < 2.50`**. The raw 8-trajectory scores and filtering verdicts appear below:
+
+| Trajectory & Type (`E13-06`) | Acc $r_{\mathrm{acc}}$ / Fmt $r_{\mathrm{fmt}}$ | Grounding $r_{\mathrm{ground}}$ | Score $R_{\mathrm{MGRD}}$ | MGRD Adv $\hat{A}$ | Distillation Verdict |
+|---|---:|---:|---:|---:|---|
+| $y_1$ / $y_2$ / $y_3$ (grounded correct) | `1` / `1` | `0.92` / `0.85` / `0.78` | `1.752` / `1.710` / `1.668` | `+1.057` / `+0.988` / `+0.920` | **Kept in $\mathcal{D}_{\mathrm{ATT}}$** (mean `0.850`) |
+| $y_4$ / $y_5$ (lucky text shortcuts) | `1` / `1` | **`0.22` / `0.18`** | `1.332` / `1.308` | **`+0.376` / `+0.337`** (cut) | **Rejected** (`< 0.65`) |
+| $y_6$ / $y_7$ (wrong, valid format) | `0` / `1` | `0.60` / `0.30` | `0.560` / `0.380` | `-0.875` / `-1.167` | Rejected (wrong) |
+| $y_8$ (wrong & bad format) | `0` / `0` | `0.15` | `0.090` | **`-1.637`** | Rejected (both fail) |
 
 ![Figure 124: Dual-axis gradient gating comparing DuplexPO frame-level window mask (m_t) and trajectory-level acoustic-judge gating (w_i) in an RLVR loop](../figures_en/fig124_concept_duplexpo_mgrd_windows.png)
 
@@ -742,9 +851,26 @@ $$
 | 7B BF16 LoRA 1-GPU (1.5% params) | `17.47 GiB` | Runs lightweight alignment on one `24 GiB` GPU |
 | 30B-A3B MoE 8-GPU `EP=4` + `DP=2` ZeRO-2 | `87.53 GiB` | Sharding non-expert states across all 8 GPUs saves another `~17.6 GiB` |
 
+**ZeRO-1 / ZeRO-2 / ZeRO-3 Sharding Cheat Sheet**: Remembering the `16 B`/param static footprint as "weights `2` + grads `2` + optimizer `12`" makes all three stages peel like onion layers:
+
+| ZeRO Stage | Rule: What Shards / What Stays Replicated | Static Bytes/Param ($P$ GPUs) | 7B 4-GPU w/ Act | Talker Audio-Head Safety |
+|---|---|---:|---:|---|
+| **ZeRO-1** | **Shards optimizer only** (`12 B`); weights & grads stay full | `4 + 12/P` (`7.0 B`) | `48.7 GiB` | Natively safe |
+| **ZeRO-2** | **Shards optimizer + grads** (`14 B`); weights stay full | `2 + 14/P` (`5.5 B`) | **`38.9 GiB`** | **Default for joint Talker** |
+| **ZeRO-3** | **Shards optimizer + grads + weights** (`16 B`) | `16/P` (`4.0 B`) | `29.1 GiB` | Thinker-only (disable audio head) |
+
+![Figure 13-SVG-2 Audio Flow-Matching RL Routes and ZeRO Sharding Memory Layout](../figures_en/svg/svg_ch13_flow_rl_zero_grid.svg)
+
+**Two Questions to Read Figure 13-SVG-2**:
+
+1. **How do the three flow-matching routes in panel `(a)` trade off exploration against high-frequency fidelity?** (1) Deterministic ODE rails have zero exploration width and no finite step log-likelihood; (2) **`FlowTTS-GRPO`** injects reverse-SDE noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ to obtain closed-form Gaussian $\ln\pi$ for external WER and `SIM-o`, risking high-frequency blur if noise is too large; (3) **`DiffusionNFT`** stays on the forward velocity loss with positive pull ($v^+$) and negative push ($v^-$), preserving crisp fricatives and 2-step distillation compatibility.
+2. **Why is ZeRO-2 the practical sweet spot across the 4-GPU layout in panel `(b)`?** Optimizer states consume `75%` of static memory (`12/16 B`), so ZeRO-1/2 already slash 7B per-GPU VRAM from `107.4 GiB` down to `48.7` and `38.9 GiB`. ZeRO-3 trims another `9.8 GiB` to `29.1 GiB`, but sharding weights triggers AllGather deadlocks whenever Talker branches are conditionally skipped.
+
 **2. ZeRO-3 Audio-Head Deadlock Guard, Differential Learning Rates & Online RL Framework Division**
 
-> **Failure Boundary (ZeRO-3 Audio-Head Safety Rule)**: When training omni models with decoupled Talker audio heads in `ms-swift`, **DeepSpeed ZeRO-3** can hit cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped. Set `ENABLE_AUDIO_OUTPUT=0` explicitly for Thinker-only ZeRO-3 or Megatron-Core runs, and default to **DeepSpeed ZeRO-2** or Megatron `EP` + sequence parallelism for joint Talker tuning. Cross-modal updates also require **differential learning rates** obeying $\eta < 2/H$: in `E13-08`, a uniform `0.08` LR explodes the stiff LLM step to `3.24e+44`, whereas differential LRs `0.08 / 0.015 / 0.004` plus global clip `12.0` converge smoothly to `0.0003` in 40 steps.
+> **Failure Boundary (ZeRO-3 Audio-Head Safety & Quadratic-Bowl Step Limit)**: When training omni models with decoupled Talker audio heads in `ms-swift`, **DeepSpeed ZeRO-3** can hit cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped. Set `ENABLE_AUDIO_OUTPUT=0` explicitly for Thinker-only ZeRO-3 or Megatron-Core runs, and default to **DeepSpeed ZeRO-2** or Megatron `EP` + sequence parallelism for joint Talker tuning.
+>
+> Cross-modal updates must also obey the **differential learning-rate stability limit $\eta < 2/H$**. Picture a local loss basin as a quadratic bowl $L(w) = \frac{1}{2}Hw^2$ of curvature $H$: one gradient step gives $w_{k+1} = (1 - \eta H)w_k$, so whenever $|1 - \eta H| \ge 1$ ($\eta \ge 2/H$), the ball overshoots the opposite wall and rings with growing amplitude until divergence. In `E13-08`, a uniform `0.08` LR explodes the stiff LLM branch ($2/H = 0.0111$) to `3.24e+44`, whereas differential LRs `0.08 / 0.015 / 0.004` plus global clip `12.0` converge smoothly to `0.0003` in 40 steps.
 
 | Open-Source Framework | Core Role | Primary Online RL Capabilities | Selection & Chapter Home |
 |---|---|---|---|

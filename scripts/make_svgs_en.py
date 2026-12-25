@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically translate all 31 Chinese SVGs in figures/svg/ into figures_en/svg/.
+"""Deterministically translate all Chinese SVGs in figures/svg/ into figures_en/svg/.
 
 Features:
 1. Translates root aria-label, <title>, <desc>, single-line <text>, and multi-line

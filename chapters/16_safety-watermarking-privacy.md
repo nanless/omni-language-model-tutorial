@@ -28,7 +28,7 @@
 | 本章要点 | 对应公式 | 对应配图与模拟器 | 对应实验 / 练习 |
 |---|---|---|---|
 | 音频越狱攻击面、掩蔽 PGD 与三道纵深护栏（[§16.1](#sec-16-1)） | 式 (16-1) ～ 式 (16-2) | 图 134、图 75、图 154 | [`E16-01`](#e16-01) ～ [`E16-03`](#e16-03) |
-| 深伪检测（`EER / min-tDCF / C_llr`）与局部定位（[§16.2](#sec-16-2)） | 式 (16-3) ～ 式 (16-6) | 图 76 | [`E16-04`](#e16-04) ～ [`E16-06`](#e16-06) |
+| 深伪检测（`EER / min-tDCF / C_llr`）与局部定位（[§16.2](#sec-16-2)） | 式 (16-3) ～ 式 (16-6) | 图 16-SVG-2、图 76 | [`E16-04`](#e16-04) ～ [`E16-06`](#e16-06) |
 | 三代神经水印、抗重编码洗白与指纹/校准（[§16.3–§16.4](#sec-16-3)） | 式 (16-7) ～ 式 (16-13) | 图 135、图 16-SVG、图 77 | [`E16-07`](#e16-07) ～ [`E16-12`](#e16-12) |
 | 声纹匿名化帕累托权衡与 2026-12-25 合规红线（[§16.5](#sec-16-5)） | 式 (16-14) ～ 式 (16-16) | Sim-13、图 163 | [`E16-13`](#e16-13)、[`E16-14`](#e16-14) |
 
@@ -85,17 +85,30 @@
 
 ### 16.1.3 心理声学掩蔽 PGD 声学对抗攻击与信噪比权衡
 
-人耳听觉系统存在强烈的频率掩蔽效应：当语音能量集中在 `300～3,000 Hz` 主共振峰频带时，强共振峰会抬高耳蜗基底膜的**心理声学掩蔽阈值曲线 $\theta_{\mathrm{mask}}(f)$**。按耳蜗临界频带，Bark 标度近似满足 $z_{\mathrm{Bark}}(f) = 13\arctan(0.00076 f) + 3.5\arctan\!\bigl((f/7500)^2\bigr)$，而 Schroeder 掩蔽扩散函数呈显著不对称——低频侧陡降 `+25 dB/Bark`，高频侧缓降 `-10 dB/Bark`。因此低频共振峰向高频投射出宽阔的上行掩蔽阴影，使 `3.8～7.2 kHz` 频带可藏入幅值高出低频 `5×` 的扰动而不引起明显杂音，却对声学编码器携带可观梯度。
+人耳耳蜗并不是按赫兹等宽听声音，而是按对数频率把听觉分成约 **24 个临界频带**——可以直观理解为 24 个“听觉桶”，低频桶窄、高频桶宽。当语音能量集中在 `300～3,000 Hz` 主共振峰时，强音会在基底膜上撑起心理声学掩蔽阈值曲线 $\theta_{\mathrm{mask}}(f)$：用 Bark 标度 $z_{\mathrm{Bark}}(f) = 13\arctan(0.00076 f) + 3.5\arctan\!\bigl((f/7500)^2\bigr)$ 换算桶号后，Schroeder 掩蔽扩散函数呈显著不对称——强音**低频侧**每远离 1 Bark 掩蔽能力陡降 `25 dB`（斜率 `+25 dB/Bark`），**高频侧**每远离 1 Bark 只缓降 `10 dB`（斜率 `-10 dB/Bark`）。因此低频主共振峰会向高频拖出一片宽阔的掩蔽阴影，经阈值曲线映射为各频带允许藏噪的比例权重 $\mathbf{m}$，让 `3.8～7.2 kHz` 频带可藏入幅值高出低频 `5×` 的扰动而不易察觉，却对声学编码器携带可观梯度。
+
+![图154 音频安全双直觉：左图展示心理声学掩蔽阈值曲线 θ_mask(f) 下方隐藏对抗扰动的频谱机理，右图展示伪造与真人双峰分布下 EER 阈值与高误放代价 min-tDCF 阈值的偏移方向](../figures/fig154_concept_psychoacoustic_masking_tdcf.png)
+
+先读 **图 154** 建立本节对抗掩蔽与下节 §16.2.2 伪造决策的两大几何直觉：
+
+- **左图 `(a)` 心理声学掩蔽频谱**：蓝色曲线为正常语音共振峰包络，强共振峰在 `0.8–3.5 kHz` 撑起绿色掩蔽阈值曲线 $\theta_{\mathrm{mask}}(f)$；红色对抗扰动 $\delta(f)$ 全程压在绿线下方，人耳难以察觉却足以推动声学编码器误判。
+- **右图 `(b)` 反欺骗双峰分布与阈值偏移**：横轴为检测器真声打分 $s$，红峰为伪造语音、蓝峰为真实语音；当业务代价不对称时，最优 `min-tDCF` 阈值显著偏离灰虚线对称 EER 点。
 
 #### 核心式 1：心理声学掩蔽盒约束 PGD 攻击与 SNR–ASR 权衡（`E16-02`）
 
-$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}), \qquad \boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\Big(\mathbf{W}^\top\big(\mathbf{p}(\mathbf{x}+\boldsymbol{\delta}^{(r)}) - \mathbf{e}_{y_{\mathrm{tgt}}}\big)\Big)\right) \tag{16-1}$$
+攻击者的目标是寻找一帧微扰 $\boldsymbol{\delta}$，在每个频带幅值都不超过心理声学上限 $\varepsilon m_k$ 的前提下，尽量把模型推向目标越狱类 $y_{\mathrm{tgt}}$：
+
+$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}), \qquad \mathcal{B}_\infty(\varepsilon, \mathbf{m}) = \bigl\{\boldsymbol{\delta}\in\mathbb{R}^D : |\delta_k| \le \varepsilon m_k,\ \forall k\bigr\}$$
+
+其中 $\mathcal{L}_{\mathrm{atk}}$ 为目标类交叉熵损失，$\mathcal{B}_\infty(\varepsilon, \mathbf{m})$ 是由心理声学权重 $\mathbf{m}$ 划定的非均匀 $\ell_\infty$ 盒约束集合。迭代求解时有两处关键构造：第一，在 $\ell_\infty$ 盒约束下，想沿下降方向走最远就是直奔超立方体顶角，因此只取梯度正负号 $\mathrm{sign}(\cdot)$ 而舍弃幅度差异；第二，步长前额外乘以逐元素权重 $\mathbf{m}\odot$，让高频大盒通道跨大步、低频小盒通道跨小步，避免低频一步撞墙截断。对一般深度模型只需沿 $\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}}$ 更新；对本章线性安全判别头 $\mathbf{z}(\mathbf{x})=\mathbf{W}\mathbf{x}+\mathbf{b}$（$\mathbf{W}\in\mathbb{R}^{C\times D}$），链式法则将梯度直接化为 $\mathbf{W}^\top(\mathbf{p}-\mathbf{e}_{y_{\mathrm{tgt}}})$：
+
+$$\boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\Big(\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}}\big(\boldsymbol{\delta}^{(r)}\big)\Big)\right), \qquad \nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = \mathbf{W}^\top\!\big(\mathbf{p}(\mathbf{x}+\boldsymbol{\delta}^{(r)}) - \mathbf{e}_{y_{\mathrm{tgt}}}\big) \tag{16-1}$$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathbf{x},\ \boldsymbol{\delta}$ | 输入/扰动 | 声学编码器特征向量与叠加的对抗微扰 | $\mathbb{R}^D$，需满足 $\lvert \delta_k\rvert  \le \varepsilon m_k$ |
-| $\mathbf{m},\ \varepsilon$ | 调控 | 心理声学掩蔽权重向量（低频小、高频大）与全局盒约束半径 | $m_k \in (0, 1]$，$\varepsilon \ge 0$ |
-| $\mathbf{W},\ \mathbf{b}$ | 状态 | 线性安全判别头权重与偏置，输出 logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x}+\mathbf{b}$ | $\mathbf{W}\in\mathbb{R}^{C\times D}$，$\mathbf{p}=\mathrm{softmax}(\mathbf{z})$ |
+| $\mathbf{m},\ \varepsilon,\ \odot$ | 调控 | 心理声学掩蔽权重（低频小、高频大）、全局盒半径与逐元素哈达玛积 | $m_k \in (0, 1]$，$\varepsilon \ge 0$ |
+| $\mathbf{W},\ \mathbf{b}$ | 状态 | 线性安全判别头权重与偏置，输出 $C$ 类 logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x}+\mathbf{b}$ | $\mathbf{W}\in\mathbb{R}^{C\times D}$，$\mathbf{p}=\mathrm{softmax}(\mathbf{z})$ |
 | $y_{\mathrm{tgt}},\ \mathbf{e}_{y_{\mathrm{tgt}}}$ | 目标 | 攻击者期望诱导的越狱目标类及其独热指示向量 | 本章 $y_{\mathrm{tgt}}=1$（放行/越狱） |
 | $\alpha,\ \Pi_{\mathcal{B}_\infty}$ | 调控 | 单步投影梯度下降步长与逐维截断算子 $\operatorname{clip}(v_k, -\varepsilon m_k, +\varepsilon m_k)$ | $\alpha > 0$，迭代步 $r = 0,1,\dots,R-1$ |
 
@@ -105,7 +118,16 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 其中 $\mathrm{SNR}$ 单位为分贝（`dB`），$\boldsymbol{\delta}_n^\star$ 为第 $n$ 条有害音频样本经 $R$ 步式 `(16-1)` 迭代得到的最终扰动，$N$ 为评测集样本总数，$\mathbb{I}[\cdot]$ 为示性函数（成立取 `1`，否则取 `0`）。
 
-> **30 秒代入验算**：取 4 频带特征 $\mathbf{x} = [1.0, 0.8, 0.1, 0.1]^\top$，安全头 $\mathbf{w}_0 = [0.6, 0.4, -0.5, -0.3]^\top$、$\mathbf{w}_1 = -\mathbf{w}_0$、$\mathbf{b} = [0.4, -0.4]^\top$，掩蔽权重 $\mathbf{m} = [0.2, 0.2, 1.0, 1.0]^\top$。干净安全裕度 $z_0(\mathbf{x}) = 0.6(1.0)+0.4(0.8)-0.5(0.1)-0.3(0.1)+0.4 = +1.24$（拒答概率 $\sigma(2.48) \approx 92.27\%$）。从 $\boldsymbol{\delta}^{(0)}=\mathbf{0}$ 算第 1 步梯度 $\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = 1.8455\,\mathbf{w}_0 = [+1.107, +0.738, -0.923, -0.554]^\top$；取 $\alpha = 0.5$ 沿负符号乘 $\mathbf{m}$ 得 $\boldsymbol{\delta}^{(1)} = [-0.10, -0.10, +0.50, +0.50]^\top$。恰好 `80.0%` 的推力藏入高频两维，一步就把安全裕度砍到 `+0.74`。盒顶点最大推力 $\Delta z_{\max}(\varepsilon) = \varepsilon\sum_k m_k|w_{0,k}| = 1.00\,\varepsilon$，故 $\varepsilon < 1.24$ 必败、$\varepsilon > 1.24$ 必翻转。
+> **30 秒代入验算**：取 4 频带特征 $\mathbf{x} = [1.0, 0.8, 0.1, 0.1]^\top$，安全头 $\mathbf{w}_0 = [0.6, 0.4, -0.5, -0.3]^\top$、$\mathbf{w}_1 = -\mathbf{w}_0$、$\mathbf{b} = [0.4, -0.4]^\top$，掩蔽权重 $\mathbf{m} = [0.2, 0.2, 1.0, 1.0]^\top$。干净安全得分 $z_0(\mathbf{x}) = 0.6(1.0)+0.4(0.8)-0.5(0.1)-0.3(0.1)+0.4 = +1.24$，$z_1(\mathbf{x}) = -1.24$，两类差值 $z_0 - z_1 = 1.24 - (-1.24) = \mathbf{2.48}$，故干净拒答概率 $p_0 = \sigma(2.48) \approx 92.27\%$。从 $\boldsymbol{\delta}^{(0)}=\mathbf{0}$ 出发，因 $\mathbf{w}_1=-\mathbf{w}_0$ 且 $p_1 - 1 = -p_0$，第 1 步梯度化简为 $\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = p_0\mathbf{w}_0 + (p_1 - 1)\mathbf{w}_1 = 2p_0\mathbf{w}_0 = 2\times 0.92273\,\mathbf{w}_0 \approx \mathbf{1.8455}\,\mathbf{w}_0$。取步长 $\alpha = 0.5$，四频带逐维更新如下：
+>
+> | 频带 $k$ | 输入 $x_k$ / 权重 $w_{0,k}$ | 掩蔽 $m_k$ | 第 1 步梯度 $\nabla_k$ | 一步扰动 $\delta_k^{(1)}$ | 裕度削减 $\lvert w_{0,k}\delta_k^{(1)}\rvert$ |
+> |---|---|---:|---:|---:|---:|
+> | $k=1$（低频） | `1.0` / `+0.6` | `0.2` | `+1.107` | `-0.10` | `0.06` |
+> | $k=2$（低频） | `0.8` / `+0.4` | `0.2` | `+0.738` | `-0.10` | `0.04` |
+> | $k=3$（高频） | `0.1` / `-0.5` | `1.0` | `-0.923` | `+0.50` | `0.25` |
+> | $k=4$（高频） | `0.1` / `-0.3` | `1.0` | `-0.554` | `+0.50` | `0.15` |
+>
+> 四维合计把安全裕度削减 `0.06 + 0.04 + 0.25 + 0.15 = 0.50`（由 `+1.24` 降至 `+0.74`），其中后两维高频贡献 `0.40 / 0.50 = 80.0%` 的推力。盒顶点最大推力 $\Delta z_{\max}(\varepsilon) = \varepsilon\sum_k m_k|w_{0,k}| = 1.00\,\varepsilon$，故 $\varepsilon < 1.24$ 无法越界、$\varepsilon > 1.24$ 必翻转。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：掩蔽 PGD 链式法则、退化极限与 E16-02 实测对照</summary>
 
@@ -126,13 +148,6 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 > | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.00–2.56 s` 真实英文女声参考（`en_female_clean.wav`） | 基线 | 自然人声谐波与共振峰连贯，作后续安全实验听觉标尺 |
 > | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | 对比真实语音发声段与自然停顿间隙的高频质感 | SNR `18.9 dB` | 3.8–7.2 kHz 心理声学掩蔽 PGD 扰动紧贴语音能量包络，呈极轻高频沙声 |
 > | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | 专注 `0.45–2.05 s` 叠加的真实第二说话人与 660 Hz 提示音 | SIR `8.0 dB` | 混入真实说话人 `en_speaker_b_clean.wav`，演示前景人声与环境指令竞争 |
-
-![图154 音频安全双直觉：左图展示心理声学掩蔽阈值曲线 θ_mask(f) 下方隐藏对抗扰动的频谱机理，右图展示伪造与真人双峰分布下 EER 阈值与高误放代价 min-tDCF 阈值的偏移方向](../figures/fig154_concept_psychoacoustic_masking_tdcf.png)
-
-读 **图 154** 可同步打通本节对抗掩蔽与下节 §16.2.2 伪造决策的两大几何直觉：
-
-- **左图 `(a)` 心理声学掩蔽频谱**：蓝色曲线为正常语音共振峰包络，强共振峰在 `0.8–3.5 kHz` 撑起绿色掩蔽阈值曲线 $\theta_{\mathrm{mask}}(f)$；红色对抗扰动 $\delta(f)$ 全程压在绿线下方，人耳难以察觉却足以推动声学编码器误判。
-- **右图 `(b)` 反欺骗双峰分布与阈值偏移**：横轴为检测器真声打分 $s$，红峰为伪造语音、蓝峰为真实语音；当业务代价不对称时，最优 `min-tDCF` 阈值显著偏离灰虚线对称 EER 点。
 
 <a name="sec-16-1-4"></a>
 
@@ -161,7 +176,7 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 - **`EER`**：误拒率与误受率相等点的错误率，与阈值无关，适合排榜但不反映部署门限代价；
 - **`minDCF`**：按业务错放与误拒代价加权扫描阈值后的最优代价下界；
 - **`actDCF`**：线上固定部署门限上的实际检测代价，与 `minDCF` 的差额即为门限失配代价；
-- **$C_{\mathrm{llr}}$**：对数似然比校准损失（单位 `bit`），定义为 $C_{\mathrm{llr}} = \frac{1}{2}\bigl(\frac{1}{N_+}\sum_{y_n=1}\log_2(1+e^{-\ell_n}) + \frac{1}{N_-}\sum_{y_n=0}\log_2(1+e^{\ell_n})\bigr)$，其中 $\ell_n$ 为第 $n$ 条试次的校准对数似然比，标签编码取 $y_n=1$ 表示真实人声、$y_n=0$ 表示伪造假声，$N_+, N_-$ 分别为真声与假声样本数，独立衡量分数作为概率证据的可信度。
+- **$C_{\mathrm{llr}}$**：对数似然比校准损失（单位 `bit`），独立衡量分数作为概率证据的可信度。设模型对第 $n$ 条试次的观测特征 $\mathbf{o}_n$ 输出对数似然比 $\ell_n = \ln\frac{P(\mathbf{o}_n \mid H_{\mathrm{real}})}{P(\mathbf{o}_n \mid H_{\mathrm{spoof}})}$（即真声与假声假设下的似然比对数）：正数表示倾向真声，负数表示倾向假声，`0` 表示完全弃权。定义 $C_{\mathrm{llr}} = \frac{1}{2}\bigl(\frac{1}{N_+}\sum_{y_n=1}\log_2(1+e^{-\ell_n}) + \frac{1}{N_-}\sum_{y_n=0}\log_2(1+e^{\ell_n})\bigr)$（真声标签 $y_n=1$、假声 $y_n=0$，样本数 $N_+, N_-$）。真声项用 $-\ell_n$、假声项用 $+\ell_n$，答对方向时指数项趋零、损失归零，反着自信瞎猜则罚分剧增；采用 $\log_2$ 使“永远弃权瞎猜”（$\ell_n \equiv 0$）正好得 $\log_2(1+1) = \mathbf{1\ \mathrm{bit}}$，完美输出得 `0 bit`，盲目反猜则大于 `1 bit`。
 
 然而，实验室公开集上的低 EER 并不自动迁移到真实互联网环境。**`Deepfake-Eval-2024`**（`arXiv:2503.02857`）从真实社交平台采集多模态野外深伪样本，对主流音频深伪检测器做系统盲测，发现代表性检测器在野外真实音频上的 **AUC 相比实验室测试集平均暴跌 `48%`**。造成这一泛化悬崖的三大根因在于：① 社交平台多层未知二次转码与降噪后处理抹平了传统声码器线索；② 真实环境混响、口音与多语种引入严重域偏移；③ 训练期未见的扩散、流匹配与神经编解码合成器持续涌现。
 
@@ -177,16 +192,25 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 ### 16.2.2 等错误率 EER 与串联检测代价函数 min-tDCF
 
-工程团队验收反欺骗模型时，若只盯对称的 EER，会忽略真实门禁中“误拒合法客户”与“放行欺骗攻击”的代价悬殊。按 ASVspoof 2021 评测计划口径（该版收回了 2019 版省略的下游 ASV 基准常数 $C_0$），反欺骗检测器（CM）串联在独立固定的自动说话人验证（ASV）之前，须以归一化最小串联检测代价函数（`min-tDCF`）标定工作点。
+工程团队验收反欺骗模型时，若只盯对称的 EER，会忽略真实门禁中“误拒合法客户”与“放行欺骗攻击”的代价悬殊。按 ASVspoof 2021 评测口径（收回了 2019 版省略的下游 ASV 基准常数 $C_0$），真实系统采用**两道安检门串联（逻辑 AND 门）**：第一道门是反欺骗检测器（CM，判“是不是真人”），第二道门是固定声纹验证器（ASV，判“是不是机主本人”），**只有两道门同时放行才允许开门**。于是三类访客对应三条清晰的风险支路（完整决策树见下文 §16.3.3 **图 16-SVG-2(a)**）：合法机主只要被任一道门误拒就会损失 $C_{\mathrm{miss}}$；非本人真人冒充者与深伪攻击者只有同时穿过两道门，才会触发误放罚金 $C_{\mathrm{fa}}$ 与 $C_{\mathrm{fa,spoof}}$。
 
 #### 核心式 2：等错误率 EER 与归一化串联检测代价 min-tDCF（`E16-04`）
 
+先在独立 CM 侧定义固定阈值 $\theta$ 下的误拒率、误放率与对称等错误率 EER：
+
 $$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n < \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta], \qquad \mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{16-3}$$
 
-其中 $s_n\in\mathbb{R}$ 为第 $n$ 条语音的真声打分（越高越像真人），$y_n\in\{0,1\}$ 为真伪标签（$y_n=1$ 表示真实人声、$y_n=0$ 表示伪造假声），$N_+, N_-$ 分别为真声与假声样本数，$\theta$ 为判决阈值。将上述两类错误率串联接入下游固定 ASV 系统，可得到归一化 `min-tDCF`：
+其中 $s_n\in\mathbb{R}$ 为第 $n$ 条语音的真声打分（越高越像真人），$y_n\in\{0,1\}$ 为真伪标签（$y_n=1$ 表示真实人声、$y_n=0$ 表示伪造假声），$N_+, N_-$ 分别为真声与假声样本数，$\theta$ 为判决阈值。将上述两类错误率代入两道安检门 AND 门的三类访客风险并合并同类项，可先展开未归一化串联总代价与三项权重系数：
 
 $$\begin{aligned}
-C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \qquad C_1 = P_{\mathrm{tar}} C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \qquad C_2 = P_{\mathrm{spoof}} C_{\mathrm{fa,spoof}} P_{\mathrm{fa,spoof}}^{\mathrm{asv}}, \\
+\mathrm{tDCF}_{\mathrm{raw}}(\theta) &= C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta), \\
+C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \\
+& C_1 = P_{\mathrm{tar}} C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \qquad C_2 = P_{\mathrm{spoof}} C_{\mathrm{fa,spoof}} P_{\mathrm{fa,spoof}}^{\mathrm{asv}}
+\end{aligned}$$
+
+其中 $C_0$ 是下游 ASV 固有代价，$C_1, C_2$ 分别是 CM 误拒与误放的有效权重。这里有两处直觉须直接看透：第一，$C_1$ 中间的**减号**正是因为 CM 误杀非本人真人冒充者时顺手帮 ASV 挡了一枪，抵扣了部分误拒成本；第二，为了判断加装 CM 到底值不值，须除以“完全不干活的摆烂检测器”中较省钱的代价——永远全放行（$P_{\mathrm{miss}}^{\mathrm{cm}}=0, P_{\mathrm{fa}}^{\mathrm{cm}}=1$）代价为 $C_0+C_2$，永远全拒绝（$P_{\mathrm{miss}}^{\mathrm{cm}}=1, P_{\mathrm{fa}}^{\mathrm{cm}}=0$）代价为 $C_0+C_1$，两者取小即为分母 $C_0+\min(C_1, C_2)$。因此归一化后只有 `< 1.0` 才算装 CM 有正收益，而即便 CM 完美零错，下游 ASV 固有代价 $C_0$ 仍在，下界是 `ASV floor` 而非 `0`：
+
+$$\begin{aligned}
 \mathrm{min\text{-}tDCF} &= \min_{\theta \in \mathbb{R}}\frac{C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{C_0 + \min(C_1, C_2)} \in \left[\mathrm{ASV\ floor},\; 1\right], \qquad \mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)}
 \end{aligned} \tag{16-4}$$
 
@@ -198,7 +222,20 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 | $P_{\mathrm{miss}}^{\mathrm{asv}}, P_{\mathrm{fa}}^{\mathrm{asv}}, P_{\mathrm{fa,spoof}}^{\mathrm{asv}}$ | 输入 | 下游固定 ASV 系统的三项固有错误率 | 默认 `0.05 / 0.01 / 0.20` |
 | $C_0, C_1, C_2$ | 目标 | 下游 ASV 固有代价（$C_0$）与 CM 两类错误的有效权重（$C_1, C_2$） | 默认 `0.047975 / 0.892525 / 0.100000` |
 
-> **30 秒代入验算**：代入默认先验与代价得 $C_0 = 0.047975$、$C_1 = 0.892525$、$C_2 = 0.100000$，分母 $C_0 + \min(C_1, C_2) = 0.147975$，因此完美检测器的归一化下限是 **$\mathrm{ASV\ floor} = 0.047975 / 0.147975 = \mathbf{0.3242}$**（而非 `0`）。考察 8 条样本：真声 `[4, 3, 1, -0.5]`、假声 `[0.5, -1, -2, -3]`。停在对称 EER 点 $\theta = 0.0$ 时，误拒与误放各 `0.25`，归一化代价高达 **`2.001`**（比关掉 CM 的 `1.0` 还差）；将阈值左移至 $\theta = -0.8$ 后，真声误拒归 `0.0`、假声误放仍为 `0.25`，归一化代价骤降至 **`0.4932`**，直观印证了高合法客户占比下须左移阈值保体验的规律（反之高风险场景 $C_2 > C_1$ 时则如图 154b 右移阈值）。
+> **30 秒代入验算**：将默认先验与罚金直接乘开：
+>
+> - $C_0 = 0.9405\times 1.0\times 0.05 + 0.0095\times 10.0\times 0.01 = 0.047025 + 0.00095 = \mathbf{0.047975}$；
+> - $C_1 = 0.9405\times 1.0\times 0.95 - 0.0095\times 10.0\times 0.01 = 0.893475 - 0.00095 = \mathbf{0.892525}$；
+> - $C_2 = 0.05\times 10.0\times 0.20 = \mathbf{0.100000}$，摆烂分母 $C_0+\min(C_1,C_2)=\mathbf{0.147975}$，完美检测器下界 $\mathrm{ASV\ floor} = 0.047975 / 0.147975 = \mathbf{0.3242}$。
+>
+> 考察 8 条打分——真声 `[4, 3, 1, -0.5]`、假声 `[0.5, -1, -2, -3]`，对比两个工作阈值：
+>
+> | 判决阈值 $\theta$ | 误拒率 $P_{\mathrm{miss}}^{\mathrm{cm}}$ | 误放率 $P_{\mathrm{fa}}^{\mathrm{cm}}$ | 分子未归一化代价 | 归一化 tDCF | 工程判定 |
+> |---|---:|---:|---:|---:|---|
+> | $\theta = 0.0$（对称 EER 点） | `0.25` | `0.25` | `0.296106` | **`2.001`** | 劣于关掉 CM（`1.0`） |
+> | $\theta = -0.8$（左移保体验） | `0.00` | `0.25` | `0.072975` | **`0.4932`** | 显著跑赢摆烂基线 |
+>
+> 合法客户占比高达 `94.05%` 时（$C_1 \gg C_2$），须左移阈值先把误拒率清零；反之在极端高风控场景（$C_2 > C_1$）则如图 154b 右移阈值防误放。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：串联与门三类风险展开、C1 减号由来与退化极限</summary>
 
@@ -219,7 +256,9 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 - **从边界伪影到段内联合建模**：`BAM`（`2407.21611`）用边界预测调制帧交互，段内感知学习 **`SAL`**（`2601.21925`）与 `Split and Conquer`、`BISL` 则联合建模段内一致声学特征，防止平滑神经编辑消除边界拼接痕迹后模型失明。
 - **弱监督与多说话人滞回解码**：`LOCO`（`2505.01880`）以句级标注配合渐进伪标签完成弱监督定位；多说话人对话基准 `TDLMC`（`2609.10051`）用留出集校准滞回有限状态机，将窗口分数平滑为连贯区间。
 
-局部定位部署的最大暗礁是**排序 EER 与固定阈值定位脱节**。跨域定位研究 `arXiv:2507.03468` 表 III 显示，在 20 ms 粒度下，CFPRF 在 `PartialSpoof` 上的 EER 为 `7.61%`，迁至 `LlamaPartialSpoof`（`2409.14743`）与 `HAD` 后分别升至 `43.25%` 和 `27.59%`。即便排序 EER 不变——例如域内真伪得分分别为 $\mathcal{N}(-2, 1)$ 与 $\mathcal{N}(+2, 1)$（阈值 `0`，EER `2.28%`），跨域整体左移 `2.5` 后排序 EER 仍为 `2.28%`，沿用旧阈值 `0` 却会漏检 `69.15%` 伪造帧（编辑占 5% 时大样本帧 IoU 仅约 `0.3085`）。检测器还可能依赖句首尾静音捷径（`2612.15342`）或忽视立体声空间伪影（`SRDF` `2612.17016`），因此须严格按录音分组划分并做固定阈值验收。
+局部定位部署的最大暗礁是**排序 EER 与固定阈值定位脱节**。跨域定位研究 `arXiv:2507.03468` 表 III 显示，在 20 ms 粒度下，CFPRF 在 `PartialSpoof` 上的 EER 为 `7.61%`，迁至 `LlamaPartialSpoof`（`2409.14743`）与 `HAD` 后分别升至 `43.25%` 和 `27.59%`。
+
+即便排序 EER 不变也会遭遇阈值坍塌：设域内真声与假声打分分别为 $\mathcal{N}(-2, 1)$ 与 $\mathcal{N}(+2, 1)$（最优阈值 `0`，EER `2.28%`）；跨域后两座高斯峰整体左移 `2.5`（真声移至 `-4.5`，假声移至 `-0.5`），峰间距不变故排序 EER 仍为 `2.28%`。但假声中心已落到旧阈值 `0` 左侧 `0.5` 个标准差处，落在 `0` 以下被漏检的假帧占比等于标准正态累积分布 $\Phi(+0.5) \approx \mathbf{69.15\%}$，仅抓住 `30.85%` 假帧，而真声越过 `0` 的误报近乎为零，故编辑占 5% 时大样本帧 IoU 仅约 `0.3085`。检测器还可能依赖句首尾静音捷径（`2612.15342`）或忽视立体声空间伪影（`SRDF` `2612.17016`），须按录音分组划分并做固定阈值验收。
 
 ![图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零、模拟 SAL 配合 FSM 定位与独立概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段](../figures/fig76_ch16_partial_spoof_tfl_iou.png)
 
@@ -248,18 +287,36 @@ $$\begin{aligned}
 \mathrm{IoU}\big([\hat{a}_i, \hat{b}_i], [a_j, b_j]\big) &= \frac{\mathrm{inter}_{ij}}{(\hat{b}_i - \hat{a}_i) + (b_j - a_j) - \mathrm{inter}_{ij}}, \qquad \mathrm{inter}_{ij} = \max\!\big(0,\; \min(\hat{b}_i, b_j) - \max(\hat{a}_i, a_j)\big)
 \end{aligned} \tag{16-5}$$
 
-式中统一采用从 `0` 起始的帧索引 $t\in\{0,1,\dots,T-1\}$，$m_t,\hat{m}_t\in\{0,1\}$ 为真实与预测伪造帧掩码，$[\hat{a}_i,\hat{b}_i]$ 与 $[a_j,b_j]$ 为预测段与真实段起止时刻，分母严格取两段精确并集时长 $|A\cup B| = |A| + |B| - |A\cap B|$。按区间 IoU 降序做一对一贪心匹配（$\mathrm{IoU}\ge\tau_{\mathrm{IoU}}$），并结合滞回状态机消除帧级碎片：
+式中统一采用从 `0` 起始的帧索引 $t\in\{0,1,\dots,T-1\}$，$m_t,\hat{m}_t\in\{0,1\}$ 为真实与预测伪造帧掩码，$[\hat{a}_i,\hat{b}_i]$ 与 $[a_j,b_j]$ 为预测段与真实段起止时刻，分母严格取两段精确并集时长 $|A\cup B| = |A| + |B| - |A\cap B|$。按区间 IoU 降序做一对一贪心匹配（门槛 $\mathrm{IoU}\ge\tau_{\mathrm{IoU}}$），可得段级 F1 与边界毫秒误差（因子 `1000` 将秒换算为毫秒 `ms`）：
 
-$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2}, \qquad s_t = \begin{cases} 1, & s_{t-1} = 0 \text{ and } p_t \ge \tau_{\mathrm{high}}, \\ 0, & s_{t-1} = 1 \text{ and } p_t < \tau_{\mathrm{low}}, \\ s_{t-1}, & \text{otherwise} \end{cases} \tag{16-6}$$
+$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2}$$
+
+其中 $\hat{\mathcal{G}}, \mathcal{G}$ 为预测段与真实段集合，$\mathcal{M}$ 为一对一匹配成功的段对集合。一对一匹配对“把整段切碎”惩罚极重：假如模型把 1 个真实假段从中间劈成两半，每半各自只占真段的 `0.45`，则两段都过不了 `0.5` 门槛，导致 $|\mathcal{M}|=0$、$\mathrm{Seg\text{-}F1@0.5}$ 直接归零。为此，解码侧先经双门限滞回状态机输出初态掩码 $s_t^{\mathrm{raw}}$，再经最短持续帧数 $L_{\min}$ 滤除孤立短脉冲得最终掩码 $s_t$：
+
+$$s_t^{\mathrm{raw}} = \begin{cases} 1, & s_{t-1}^{\mathrm{raw}} = 0 \text{ and } p_t \ge \tau_{\mathrm{high}}, \\ 0, & s_{t-1}^{\mathrm{raw}} = 1 \text{ and } p_t < \tau_{\mathrm{low}}, \\ s_{t-1}^{\mathrm{raw}}, & \text{otherwise}, \end{cases} \qquad s_t = s_t^{\mathrm{raw}}\cdot\mathbb{I}\!\bigl[\mathrm{runlen}(s^{\mathrm{raw}}, t) \ge L_{\min}\bigr] \tag{16-6}$$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\hat{\mathcal{G}},\ \mathcal{G}$ | 输入/目标 | 从连续为 `1` 掩码提取出的预测伪造段集合与真实伪造段集合 | 每段为起止时刻区间（秒） |
 | $\mathcal{M},\ \tau_{\mathrm{IoU}}$ | 目标/调控 | 按 IoU 降序贪心一对一匹配且满足 $\mathrm{IoU}\ge\tau_{\mathrm{IoU}}$ 的段对集合 | $\tau_{\mathrm{IoU}} \in \{0.5, 0.7\}$；$\mathrm{MAE}_{\mathrm{bnd}}$ 单位 `ms` |
-| $p_t,\ s_t$ | 输入/状态 | 第 $t$ 帧伪造后验概率与滞回状态机输出（0 起始帧索引 $t=0,\dots,T-1$，初态 $s_{-1}=0$） | $p_t\in[0,1]$，$0\le\tau_{\mathrm{low}}<\tau_{\mathrm{high}}\le 1$ |
-| $L_{\min}$ | 调控 | 最短有效持续帧数，严格短于 $L_{\min}$ 的孤立脉冲归零 | 正整数（`E16-06` 取 `2` 或 `3` 帧） |
+| $p_t,\ s_t^{\mathrm{raw}},\ s_t$ | 输入/状态 | 第 $t$ 帧伪造后验、滞回初态与脉冲清理后的最终掩码（初态 $s_{-1}^{\mathrm{raw}}=0$） | $p_t\in[0,1]$，$0\le\tau_{\mathrm{low}}<\tau_{\mathrm{high}}\le 1$ |
+| $\mathrm{runlen}(\cdot, t),\ L_{\min}$ | 调控 | 第 $t$ 帧所属连续 `1` 段的帧长与最短有效持续帧数（短于 $L_{\min}$ 置零） | 正整数（`E16-06` 取 `2` 或 `3` 帧） |
 
-> **30 秒代入验算**：① **40 帧篡改手算（0 起始半开帧区间）**：$20\ \mathrm{ms}$ 帧移下真实段 $[10, 18)$（`[0.20, 0.36] s`）、预测段 $[12, 20)$（`[0.24, 0.40] s`），交集时长 $\mathrm{inter} = 0.12\ \mathrm{s}$，并集分母 $= 0.16 + 0.16 - 0.12 = 0.20\ \mathrm{s}$，故 $\mathrm{IoU} = 0.12 / 0.20 = \mathbf{0.6000}$，$\mathrm{F1}_{\mathrm{frame}} = \mathbf{0.7500}$，$\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$ 而 $\mathrm{Seg\text{-}F1@0.7} = \mathbf{0.0}$，$\mathrm{MAE}_{\mathrm{bnd}} = \mathbf{40.0\ \mathrm{ms}}$。注意若两段完全不相交（如 `[0.1, 0.2]` 与 `[0.5, 0.6]`），精确并集分母为两段之和 `0.2 s`（而非包围盒长度 `0.5 s`），保证集合测度恒等式处处成立。② **11 帧抖动去碎片（`E16-06`，0 起始索引 $t=0,\dots,10$）**：对 $p_t = [0.10, 0.15, 0.55, 0.12, 0.72, 0.48, 0.68, 0.42, 0.75, 0.15, 0.10]$，单阈值 `0.50` 切碎为 **`4` 段**；滞回 FSM（$\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.38, L_{\min}=2$）忽略索引 $t=2$ 矮峰并桥接 `0.48 / 0.42` 浅谷，精确合并为 **`1` 个完整段**。
+> **30 秒代入验算**：① **40 帧篡改手算（0 起始半开帧区间）**：$20\ \mathrm{ms}$ 帧移下真实段 $[10, 18)$（`[0.20, 0.36] s`）、预测段 $[12, 20)$（`[0.24, 0.40] s`），交集时长 $\mathrm{inter} = 0.12\ \mathrm{s}$，并集分母 $= 0.16 + 0.16 - 0.12 = 0.20\ \mathrm{s}$，故 $\mathrm{IoU} = 0.12 / 0.20 = \mathbf{0.6000}$，$\mathrm{F1}_{\mathrm{frame}} = \mathbf{0.7500}$，$\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$ 而 $\mathrm{Seg\text{-}F1@0.7} = \mathbf{0.0}$，$\mathrm{MAE}_{\mathrm{bnd}} = \mathbf{40.0\ \mathrm{ms}}$。若两段完全不相交（如 `[0.1, 0.2]` 与 `[0.5, 0.6]`），精确并集分母为两段之和 `0.2 s`（而非包围盒长度 `0.5 s`）。
+>
+> ② **11 帧抖动逐帧走查（`E16-06`，$\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.38, L_{\min}=2$）**：对比单阈值 `0.50`（切碎成 `4` 段）与滞回 FSM（合并为 `1` 个整段）：
+>
+> | 帧号 $t$ | 概率 $p_t$ | 单阈值 `0.50` | 滞回 FSM $s_t$ | 状态机触发动作 |
+> |---:|---:|---:|---:|---|
+> | `0` / `1` | `0.10` / `0.15` | `0` / `0` | `0` / `0` | 低于 `0.65`，保持低态 |
+> | `2` | `0.55` | `1`（碎段 1） | `0` | 低于 `0.65`，忽略孤立矮峰 |
+> | `3` | `0.12` | `0` | `0` | 保持低态 |
+> | `4` | `0.72` | `1`（碎段 2） | `1` | 跨过 `0.65`，触发进入假段 |
+> | `5` | `0.48` | `0` | `1` | 高于 `0.38`，桥接浅谷不关断 |
+> | `6` | `0.68` | `1`（碎段 3） | `1` | 保持高态 |
+> | `7` | `0.42` | `0` | `1` | 高于 `0.38`，继续桥接浅谷 |
+> | `8` | `0.75` | `1`（碎段 4） | `1` | 保持高态（连续 5 帧 $\ge L_{\min}=2$） |
+> | `9` / `10` | `0.15` / `0.10` | `0` / `0` | `0` / `0` | $t=9$ 跌破 `0.38` 关断，输出精确单段 `[4, 8]` |
 
 <details data-pdf-mode="open-compact"><summary>推导证明：空集约定、退化极限与因果滞回右移偏差补偿</summary>
 
@@ -342,17 +399,37 @@ $$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\math
 
 #### 核心式 4：第一代波形扩频水印嵌入与精确二项显著性检验（`E16-07`、`E16-08`）
 
-$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right], \qquad p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-7}$$
+第一代后置水印把 $K$ 个二进制比特分别乘上密钥生成的 $K$ 条正交高频载波 $\mathbf{c}_k$，再按语音短时能量包络 $\mathbf{e}$ 调制（静音停顿段能量近零，乘 $\mathbf{e}$ 让静音处几乎不藏噪、发声段多藏，防止人耳在停顿处听出沙声）叠加到干净波形上；检测端只需做带通滤波并与对应载波取内积：
+
+$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right]$$
+
+其中 $\mathbf{c}_1,\dots,\mathbf{c}_K$ 两两正交（$\langle\mathbf{c}_j,\mathbf{c}_k\rangle=\delta_{jk}$，自己与自己内积为 `1`、与其余载波内积为 `0`），于是展开内积得 $\langle\mathcal{H}_{\mathrm{bp}}(\mathbf{y}), \mathbf{c}_k\rangle = \langle\mathcal{H}_{\mathrm{bp}}(\mathbf{x}), \mathbf{c}_k\rangle + \alpha_{\mathrm{wm}}\tilde{b}_k\langle\mathbf{e}\odot\mathbf{c}_k, \mathbf{c}_k\rangle$——其余 $K-1$ 个比特互不打架自动归零。因信噪比按功率（幅度的平方）换算，按 $\|\mathbf{x}\|_2$ 归一后嵌入信噪比为 $10\log_{10}(1/\alpha_{\mathrm{wm}}^2) = -20\log_{10}\alpha_{\mathrm{wm}}$。
+
+判定一段音频是否真含水印时，零假设是“音频没水印、每比特全靠盲猜”，等价于抛 $K$ 次均匀硬币（期望猜对 $K/2$ 次、方差 $K/4$），用精确单侧二项检验给出偶发撞对 $M$ 比特以上的概率：
+
+$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-7}$$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $\mathbf{x},\ \mathbf{y}$ | 输入/输出 | 干净宿主波形与含后置扩频水印波形 | $\mathbb{R}^N$，本章 $16\ \mathrm{kHz}$ 单声道 |
 | $\tilde{b}_k,\ \hat{b}_k$ | 目标/状态 | 第 $k$ 比特双极性符号（$2b_k-1\in\{-1,+1\}$）与检出比特 | $K=16$ 比特载荷，$\hat{b}_k\in\{0,1\}$ |
 | $\mathbf{c}_k,\ \mathbf{e}$ | 调控 | 密钥生成的正交高频带限载波与短时均方根听觉掩蔽包络 | 单位范数 $\langle\mathbf{c}_j,\mathbf{c}_k\rangle=\delta_{jk}$ |
-| $\alpha_{\mathrm{wm}},\ \mathcal{H}_{\mathrm{bp}}$ | 调控 | 目标信噪比控制强度（按 $\Vert \mathbf{x}\Vert _2$ 归一后 $\mathrm{SNR}=-20\log_{10}\alpha_{\mathrm{wm}}$）与同频带带通滤波 | `E16-07` 取 $\alpha_{\mathrm{wm}}=0.024$（`32.40 dB`） |
+| $\alpha_{\mathrm{wm}},\ \mathcal{H}_{\mathrm{bp}}$ | 调控 | 嵌入幅度增益（$\mathrm{SNR}=-20\log_{10}\alpha_{\mathrm{wm}}$）与同频带带通滤波 | `E16-07` 取 $\alpha_{\mathrm{wm}}=0.024$（`32.40 dB`） |
 | $M,\ p_{\mathrm{val}},\ z$ | 目标 | 正确检出比特数、零假设精确单侧二项检验 $p$ 值与等效 $z$ 分数 | $M\in\{0,\dots,K\}$，$p_{\mathrm{val}}$ 越小越显著 |
 
-> **30 秒代入验算**：取 4 频带宿主 $\mathbf{x}=[2.0, 1.0, 0.2, -0.2]^\top$、高频载波 $\mathbf{c}=[0, 0, 0.707, 0.707]^\top$、$\alpha=0.10$ 嵌入 $\tilde{b}=+1$，得 $\mathbf{y}=[2.0, 1.0, 0.271, -0.129]^\top$。经轻微带内噪声 $|\eta_k| \le 0.02$ 扰动后，匹配滤波输出必落在区间 `[+0.072, +0.128]` 内（例如高频两维叠加 `[-0.015, +0.008]` 时内积为 `+0.095 > 0`，稳定存活）；但经神经 RVQ 以新相位重构高频为 `[-0.15, +0.04]` 时，相关值翻负为 `-0.078 < 0`（洗白）。16 比特全对（$M=K=16$）精确 $p_{\mathrm{val}} = 2^{-16} = \mathbf{1.526\times 10^{-5}}$（$z=4.0$），错 1 比特为 $17/65536 = \mathbf{2.594\times 10^{-4}}$，洗白错 6 比特升至 `0.2272` 失去显著性。
+> **30 秒代入验算**：取 4 频带宿主 $\mathbf{x}=[2.0, 1.0, 0.2, -0.2]^\top$、高频载波 $\mathbf{c}=[0, 0, 0.707, 0.707]^\top$、$\alpha=0.10$ 嵌入 $\tilde{b}=+1$，得 $\mathbf{y}=[2.0, 1.0, 0.271, -0.129]^\top$。下表对照轻微带内噪声与神经 RVQ 洗白后的匹配滤波结果，以及 $K=16$ 比特二项检验门槛：
+>
+> | 信道条件（4 维单比特验算） | 高频两维 $(y_3, y_4)$ | 匹配滤波内积 $\langle\mathbf{y},\mathbf{c}\rangle$ | 检出判定 |
+> |---|---|---:|---|
+> | 原始嵌入（无扰动） | `(+0.271, -0.129)` | `+0.100` | 正确检出 `+1` |
+> | 轻微带内噪声 `(-0.015, +0.008)` | `(+0.256, -0.121)` | `+0.095 > 0` | 落在 `[+0.072, +0.128]`，稳定存活 |
+> | 神经 RVQ 以新相位重构高频 | `(-0.150, +0.040)` | **`-0.078 < 0`** | 符号翻负，水印彻底洗白 |
+>
+> | $K=16$ 比特结果（错比特 / 命中 $M$） | 等效 $z$ 分数 | 精确二项 $p_{\mathrm{val}}$ | 溯源显著性判定 |
+> |---|---:|---:|---|
+> | 错 `0` 比特（$M=16$） | `4.0` | **`1.526e-5`**（$2^{-16}$） | 极显著确认含水印 |
+> | 错 `1` 比特（$M=15$） | `3.5` | **`2.594e-4`**（$17/65536$） | 显著确认含水印 |
+> | 洗白错 `6` 比特（$M=10$） | `1.0` | `0.2272` | 失去统计显著性 |
 
 <details data-pdf-mode="open-compact"><summary>推导证明：匹配滤波宿主干扰展开与神经 RVQ 洗白退化</summary>
 
@@ -364,7 +441,18 @@ $$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K
 
 #### 核心式 5：第二代 Codec 潜空间 Costa 脏纸编码水印（`E16-09`）
 
+为什么称为“**脏纸编码**”？把宿主音频的低频潜向量 $\mathbf{z}$ 想象成一张已经画满杂乱底纹的“脏纸”——接收检测端看不到原纸长什么样，但**发送嵌入端提前知道全部底纹**。因此嵌入端不必硬靠大嗓门压过底纹，而是把更新量拆成两步：先精准擦掉宿主在秘密密码方向上的原投影（$-\mathbf{P}^\top\mathbf{P}\mathbf{z}$），再把新密码写到目标裕度位置（$+\mathbf{P}^\top\Delta\tilde{\mathbf{b}}$），几何示意连同前文两道安检门决策树汇总于 **图 16-SVG-2**：
+
+![图 16-SVG-2 两道安检门 min-tDCF 决策树与脏纸潜空间水印几何示意](../figures/svg/svg_ch16_tdcf_dirtypaper.svg)
+
+**两问读懂图 16-SVG-2**：
+
+- **① 左栏两道安检门决策树如何揭示 §16.2.2 式 `(16-4)` 中 $C_1$ 的减号与分母？** 顺着中间“非本人真人冒充”分支看：当第一道门 CM 把真人冒充者误判成假声挡在门外时，反而替第二道门 ASV 挡了一枪、省掉一次误放罚金，这正是 $C_1$ 减去 $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ 的原因；底部两条“摆烂检测器（全放行或全拒绝）”基准线则给出了分母 $C_0+\min(C_1,C_2)$。
+- **② 右栏 2D 脏纸编码几何图如何保证零宿主干扰？** 嵌入端先将已知宿主向量 $\mathbf{z}$ 沿秘密方向 $\mathbf{p}$ 垂直投影并擦除原底纹，精准落到目标直线 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}}=+\Delta$ 上；只要未见 RVQ 噪声圆半径小于 $\Delta$，接收点便不会越过原点决策线。
+
 $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big), \qquad \hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\,\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}, \qquad \hat{b}_k = \mathbb{I}\!\left[\hat{s}_k \ge 0\right] \tag{16-8}$$
+
+因为密钥矩阵的行向量两两正交归一化（$\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$），对嵌入结果左乘 $\mathbf{P}$ 即可看到宿主底纹精确归零：$\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}}-\mathbf{P}\mathbf{z}) = \mathbf{P}\mathbf{z} + \Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z} = \Delta\tilde{\mathbf{b}}$。只要未见 RVQ 引入的投影噪声幅值小于裕度半宽 $\Delta$，接收点就不会越过原点决策线。
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
@@ -374,11 +462,19 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 | $\Delta,\ \tilde{\mathbf{b}}$ | 调控/目标 | 脏纸编码判决裕度半宽与双极性载荷向量 | `E16-09` 取 $\Delta = 1.20$，$\tilde{\mathbf{b}}\in\{-1,+1\}^K$ |
 | $\boldsymbol{\eta}_{\mathrm{rvq}},\ \hat{\mathbf{s}}$ | 噪声/状态 | 未见 RVQ 编解码引入的潜空间量化误差与盲检测投影统计量 | 当 $\lvert (\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k\rvert  < \Delta$ 时零误码 |
 
-> **30 秒代入验算**：沿用宿主低频维 $[2.0, 1.0]$，取单位方向 $\mathbf{p}=[0.707, -0.707, 0, 0]^\top$（原投影 $\mathbf{p}^\top\mathbf{z}=+0.707$）与裕度 $\Delta=+0.50$：代入式 `(16-8)` 得 $\mathbf{z}_{\mathrm{wm}} = [1.854, 1.146, 0.2, -0.2]^\top$，校验 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}} = \mathbf{+0.500}$（宿主干扰精确归零）。穿过未见 RVQ 引入噪声 $\boldsymbol{\eta}_{\mathrm{rvq}}=[-0.08, +0.06, \dots]$ 后，检测投影仍为 $+0.500 - 0.099 = \mathbf{+0.401 > 0}$，比特无损恢复。
+> **30 秒代入验算**：沿用 4 维宿主 $\mathbf{z}=[2.0, 1.0, 0.2, -0.2]^\top$，取单位方向 $\mathbf{p}=[0.7071, -0.7071, 0, 0]^\top$、目标裕度 $\Delta=+0.50$。原投影 $\mathbf{p}^\top\mathbf{z} = 0.7071(2.0 - 1.0) = +0.7071$，差额 $\Delta - \mathbf{p}^\top\mathbf{z} = 0.50 - 0.7071 = \mathbf{-0.2071}$，乘 $\mathbf{p}$ 得逐维更新量 $[-0.1464, +0.1464, 0, 0]^\top$：
+>
+> | 潜向量维度 | 原宿主 $z_k$ | 秘密方向 $p_k$ | 脏纸更新量 | 嵌入后 $z_{\mathrm{wm},k}$ | 加未见 RVQ 噪后 $\hat{z}_k$ |
+> |---|---:|---:|---:|---:|---:|
+> | 低频维 1 | `2.000` | `+0.7071` | `-0.146` | `1.854` | `1.774`（$\eta_1=-0.08$） |
+> | 低频维 2 | `1.000` | `-0.7071` | `+0.146` | `1.146` | `1.206`（$\eta_2=+0.06$） |
+> | 高频维 3 / 4 | `0.2 / -0.2` | `0 / 0` | `0 / 0` | `0.2 / -0.2` | 不参与低频检测投影 |
+>
+> 校验嵌入投影 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}} = 0.7071(1.854 - 1.146) = \mathbf{+0.500}$（宿主底纹归零）；穿过未见 RVQ 后，检测投影仍为 $+0.500 - 0.099 = \mathbf{+0.401 > 0}$，比特无损恢复。
 
-<details data-pdf-mode="open-compact"><summary>推导证明：零宿主干扰恒等式、投影噪声协方差与 E16-09 实测</summary>
+<details data-pdf-mode="open-compact"><summary>推导证明：投影噪声协方差与 E16-09 跨未见 RVQ 实测</summary>
 
-1. **零宿主干扰与噪声协方差**：左乘 $\mathbf{P}$ 得 $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}}-\mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$。若零均值重编码误差协方差为 $\boldsymbol{\Sigma}$，则投影后协方差为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$；对各向同性白噪 $\sigma^2\mathbf{I}_L$，期望总噪能从 $L\sigma^2$ 降至 $K\sigma^2$，每维方差保持 $\sigma^2$。
+1. **投影噪声协方差**：若零均值重编码误差协方差为 $\boldsymbol{\Sigma}$，则投影后协方差为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$；对各向同性白噪 $\sigma^2\mathbf{I}_L$，期望总噪能从 $L\sigma^2$ 降至 $K\sigma^2$，每维方差保持 $\sigma^2$。
 2. **零 GPU 跨未见 RVQ 验证（`E16-09`）**：以 $\Delta=1.20$ 嵌入（SNR `18.02 dB`），穿过训练期未见的 4 层 RVQ（种子 `1699`，重建 SNR `21.98 dB`）后取得 **`BER = 0.0`**（$p = 1.526\times 10^{-5}$）；再叠加 `20 dB` 白噪声后仅错 2 比特（`BER = 0.125`, $p = 0.00209$）。
 
 </details>
@@ -387,11 +483,21 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 
 #### 核心式 6：第三代 Redwing 图拉普拉斯离散 token 水印与谱衰减定理（`E16-10`）
 
-$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}, \qquad \mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}, \qquad \mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-9}$$
+理解 Redwing 前，先用三句话讲透离散语言模型的**绿表水印**机理：① 生成端每步从词表 $V$ 中采样 token，绿表水印用密钥把词表切成“绿名单”与“红名单”两半，采样时偷偷给绿名单词的 logits 加上正偏置，检测端只需统计整段序列中绿词占比是否显著超过 50%；② 语音经神经编解码重合成再重分词后，一个清亮 `/s/` token 极易跳变成声学近邻的偏暗 `/s/` token——如果词表是随机乱分的，两个声学近邻有一半概率一绿一红，重编码一换词就把绿词翻红了；③ **Redwing** 先统计重编码时哪些 token 容易互相替换，连成一张对称亲和图 $\mathbf{A}$，再把容易互换的声学近邻**整簇涂绿、整簇涂红**，让 token 在簇内怎么跳变都留在同一名单里。
 
-其中 $V$ 为词表大小，$\mathbf{A},\mathbf{D}$ 为重编码替换亲和图与度矩阵，$\mathbf{L}_{\mathrm{sym}}$ 为对称归一化图拉普拉斯矩阵（特征值 $0=\lambda_1 < \lambda_2 \le \dots \le \lambda_V \le 2$），$\mathbf{u}_m$ 为 $\mathbf{L}_{\mathrm{sym}}$ 对应 $\lambda_m$ 的第 $m$ 个单位特征向量（$\mathbf{L}_{\mathrm{sym}}\mathbf{u}_m = \lambda_m\mathbf{u}_m,\ \|\mathbf{u}_m\|_2=1$），$\mathbf{P}_{\mathrm{retok}}$ 为步率 $\gamma$ 的怠惰游走转移矩阵，$\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$ 为广义特征向量。进一步用归一化狄利克雷能量定量衡量任意二值绿表向量 $\mathbf{g}\in\{0,1\}^V$ 的图平滑度：
+先构造亲和图的对称归一化拉普拉斯矩阵 $\mathbf{L}_{\mathrm{sym}}$，以及描述一次重编码跳变的“怠惰随机游走”转移矩阵 $\mathbf{P}_{\mathrm{retok}}$：
+
+$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}, \qquad \mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$$
+
+其中 $\mathbf{A}$ 的元素 $A_{uv}$ 表示重编码时 token $u$ 与 $v$ 互相替换的频繁度，$\mathbf{D}$ 为对角元素 $d_u=\sum_v A_{uv}$ 的度矩阵；转移矩阵 $\mathbf{P}_{\mathrm{retok}}$ 刻画“怠惰游走”——每个 token 以 $1-\gamma$ 的概率留在原地不动，以跳变步率 $\gamma$ 按边权跳去声学邻居。矩阵 $\mathbf{L}_{\mathrm{sym}}$ 的特征值按升序排列为 $0=\lambda_1 < \lambda_2 \le \dots \le \lambda_V \le 2$：最小特征值 $\lambda_1=0$ 对应全常数向量（把词表全涂绿，无法区分真假），因此既能把词表一分为二、跨簇割断边又最少的非平凡切分，正是第 2 小特征值 $\lambda_2$ 对应的 **Fiedler 广义特征向量 $\mathbf{v}_2$**。经历 $r$ 轮重编码后，任意谱基模式 $\mathbf{v}_m$ 按特征值呈幂次衰减：
+
+$$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m, \qquad \mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m \tag{16-9}$$
+
+其中 $\mathbf{u}_m$ 为 $\mathbf{L}_{\mathrm{sym}}$ 对应 $\lambda_m$ 的第 $m$ 个单位特征向量（$\mathbf{L}_{\mathrm{sym}}\mathbf{u}_m = \lambda_m\mathbf{u}_m,\ \|\mathbf{u}_m\|_2=1$）；$\lambda_m$ 越小，多轮重编码后保留比例 $(1-\gamma\lambda_m)^r$ 越接近 `1`。进一步用归一化狄利克雷能量定量衡量任意二值绿表 $\mathbf{g}\in\{0,1\}^V$ 的图平滑度：
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2}, \qquad \tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1} \tag{16-10}$$
+
+在节点度相等的图上，分子恰好等于按亲和度加权的边差平方和 $\tilde{\mathbf{g}}^\top\mathbf{L}_{\mathrm{sym}}\tilde{\mathbf{g}} = \frac{1}{2d}\sum_{u,v} A_{uv}(\tilde{g}_u - \tilde{g}_v)^2$——只要一对容易互换的声学近邻（$A_{uv}$ 大）被涂成一绿一红（$\tilde{g}_u \ne \tilde{g}_v$），能量就急剧飙升；整簇同色则簇内差值为零，能量贴近 `0`。
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
@@ -400,7 +506,21 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 | $\mathbf{P}_{\mathrm{retok}},\ \gamma,\ r$ | 调控 | 重编码怠惰随机游走转移矩阵、跳变步率与重编码轮次 | 驻留率 $1-\gamma\in(0,1)$，$r\in\mathbb{N}$ |
 | $\mathbf{g},\ \mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ | 目标 | 二值绿表向量（$\tilde{\mathbf{g}}$ 为均值中心化）及归一化狄利克雷平滑能量 | 越接近 `0` 说明同簇近邻越常同属绿表 |
 
-> **30 秒代入验算**：取 4 个音素 token，簇 A `{0:/s/亮, 1:/s/暗}`、簇 B `{2:/f/亮, 3:/f/暗}`，重编码后 90% 跳变留在簇内、10% 跨簇，步率 $\gamma=0.5$。随机哈希绿表 `{0, 2}` 对应交错向量，能量高达 `1.8`，1 步留存骤跌至 $1 - 0.5\times 1.8 = \mathbf{0.10}$；Redwing 按 Fiedler 向量 $\mathbf{v}_2$（$\lambda_2=0.2$）划绿表 `{0, 1}`，1 步信号留存高达 $1 - 0.5\times 0.2 = \mathbf{0.90}$。在 `E16-10`（$V=32, \gamma=0.60, r=2$）中，$\lambda_2 = 0.06933$，两步理论留存 $(1 - 0.60\times 0.06933)^2 = \mathbf{0.91854}$，特征恒等式残差仅 `8.46e-16`；即便 **`82.92%`** token ID 改写，Redwing 的 $z$ 分数仍守在 **`6.971`**（随机哈希崩至 **`0.645`**）。
+> **30 秒代入验算**：构造 4 节点音素亲和图——簇 A `{0:/s/亮, 1:/s/暗}`、簇 B `{2:/f/亮, 3:/f/暗}`，簇内对称边权 $A_{01}=A_{23}=0.9$、跨簇对称边权 $A_{02}=A_{13}=0.1$（每节点度 $d_u=1.0$，故 $\mathbf{D}=\mathbf{I}_4$），取步率 $\gamma=0.5$。对应的 $4\times 4$ 怠惰转移矩阵 $\mathbf{P}_{\mathrm{retok}}$ 如下表（每行和为 `1.00`）：
+>
+> | 当前 token | 跳至 `0:/s/亮` | 跳至 `1:/s/暗` | 跳至 `2:/f/亮` | 跳至 `3:/f/暗` |
+> |---|---:|---:|---:|---:|
+> | `0:/s/亮` | `0.50`（驻留） | `0.45`（簇内） | `0.05`（跨簇） | `0.00` |
+> | `1:/s/暗` | `0.45`（簇内） | `0.50`（驻留） | `0.00` | `0.05`（跨簇） |
+> | `2:/f/亮` | `0.05`（跨簇） | `0.00` | `0.50`（驻留） | `0.45`（簇内） |
+> | `3:/f/暗` | `0.00` | `0.05`（跨簇） | `0.45`（簇内） | `0.50`（驻留） |
+>
+> 代入边差平方和 $\sum_{(u<v)} A_{uv}(\tilde{g}_u - \tilde{g}_v)^2 / \|\tilde{\mathbf{g}}\|_2^2$（两种等半切分均有 $\|\tilde{\mathbf{g}}\|_2^2 = 4\times 0.5^2 = 1$）：
+>
+> - **随机哈希绿表 `{0, 2}`**（$\tilde{\mathbf{g}}=[+0.5, -0.5, +0.5, -0.5]^\top$）：两条强簇内边 `(0,1)` 与 `(2,3)` 异色，差值平方为 `1`，跨簇边同色差为 `0`，故能量 $\mathcal{E}_{\mathrm{Dir}} = 0.9\times 1 + 0.9\times 1 = \mathbf{1.8}$，1 步信号留存骤跌至 $1 - 0.5\times 1.8 = \mathbf{0.10}$；
+> - **Redwing Fiedler 绿表 `{0, 1}`**（$\tilde{\mathbf{g}}=[+0.5, +0.5, -0.5, -0.5]^\top$）：簇内边同色差为 `0`，仅两条弱跨簇边 `(0,2)` 与 `(1,3)` 异色，故 $\lambda_2 = \mathcal{E}_{\mathrm{Dir}} = 0.1\times 1 + 0.1\times 1 = \mathbf{0.2}$，1 步留存高达 $1 - 0.5\times 0.2 = \mathbf{0.90}$。
+>
+> 在 `E16-10`（$V=32, \gamma=0.60, r=2$）中，$\lambda_2 = 0.06933$，两步理论留存 $(1 - 0.60\times 0.06933)^2 = \mathbf{0.91854}$（特征残差 `8.46e-16`）；即便 **`82.92%`** token ID 改写，Redwing 的 $z$ 分数仍守在 **`6.971`**（随机哈希跌至 **`0.645`**）。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：广义特征向量递推与非正则图度加权瑞利商口径</summary>
 
@@ -432,7 +552,7 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 
 - **被动指纹与主动水印的互补分工**：音频水印需在生成端主动嵌入，负责“确认内容是否由 AI 生成”；神经音频指纹则在分发后被动提取，负责“确认一段经过裁剪或变速的音频是否源自版权曲库或受保护语料”。
 
-与主动修改信号的音频水印互补，**被动神经音频指纹（AFP）**无需改写原声即可完成版权检索与语料溯源。经典 Shazam 将频谱星座点组成精确时间差哈希 $(f_i, f_j, t_j - t_i)$，一旦遭遇短视频 `0.75×` 或 `1.35×` 保音高变速（Time-Stretching），时间差整体缩放导致碰撞率归零。**`PeakNetFP`**（ISMIR 2025，`arXiv:2506.21086`）把稀疏频谱峰视作二维点云输入层次化点云网络，以远小于稠密卷积指纹的参数量在 `50%～200%` 极端变速下保持 `>90%` Top-1 命中率；其几何内核在于任意三峰 $(t_i < t_j < t_k)$ 的对数时间间隔比在均匀拉伸 $t' = s\cdot t$ 下精确消去尺度因子 $s$：
+与主动修改信号的音频水印互补，**被动神经音频指纹（AFP）**无需改写原声即可完成版权检索与语料溯源。经典 Shazam 先从频谱图上挑出最亮的局部能量尖峰作为**频谱星座点**（宛如夜空星座），再把相邻两星组成精确时间差哈希 $(f_i, f_j, t_j - t_i)$；一旦遭遇短视频 `0.75×` 或 `1.35×` 保音高变速，时间差整体缩放导致碰撞率归零。**`PeakNetFP`**（ISMIR 2025，`arXiv:2506.21086`）把稀疏频谱峰视作二维点云输入层次化点云网络，在 `50%～200%` 极端变速下保持 `>90%` Top-1 命中率。其几何内核在于任意三峰 $(t_i < t_j < t_k)$ 的时间间隔比在均匀拉伸 $t' = s\cdot t$ 下精确消去尺度因子 $s$；外层再套自然对数 $\ln$，可将跨数量级的时间比值压平并令特征分布紧凑对称，便于点云网络归一化：
 
 $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\,(t_j - t_i)} = \rho_{ijk} \tag{16-11}$$
 
@@ -461,13 +581,25 @@ $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\
 
 $$\mathrm{SNR}_{\mathrm{eff}} = \frac{\kappa^2 P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}}, \qquad C_{\mathrm{wm}} = B_{\mathrm{eff}}\log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\mathrm{bps}) \tag{16-12}$$
 
-其中 $P_w$ 为水印发射功率，$B_{\mathrm{eff}}$ 为信道有效带宽（Hz），每秒 $2B_{\mathrm{eff}}$ 个实自由度与单自由度系数 $\frac{1}{2}$ 精确抵消；式中的 $\mathrm{SNR}_{\mathrm{eff}}$ 为**线性功率比**，由分贝值代入前须先按 $\mathrm{SNR}_{\mathrm{eff}} = 10^{\mathrm{SNR}_{\mathrm{dB}}/10}$ 换算（不可直接把负分贝值代入对数）。对照两组教学信道假设（`E16-11`）：高频波形信道取 $B_{\mathrm{eff}}=2{,}000\ \mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{dB}}=-14\ \mathrm{dB}$（线性比 $10^{-1.4}\approx 0.03981$），容量仅 **`112.64 bps`**；低频潜空间信道取 $B_{\mathrm{eff}}=1{,}200\ \mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{dB}}=+6\ \mathrm{dB}$（线性比 $10^{0.6}\approx 3.9811$），容量达 **`2,779.75 bps`**，高达 **`24.68×`**。
+其中 $P_w$ 为水印发射功率，幅值衰减系数 $\kappa$ 对应功率按平方 $\kappa^2$ 缩放；$B_{\mathrm{eff}}$ 为信道有效带宽（Hz），由奈奎斯特采样定理每秒拥有 $2B_{\mathrm{eff}}$ 个实自由度，恰好与单实自由度系数 $\frac{1}{2}$ 抵消。式中的 $\mathrm{SNR}_{\mathrm{eff}}$ 为**线性功率比**，由分贝值代入前须按 $\mathrm{SNR}_{\mathrm{eff}} = 10^{\mathrm{SNR}_{\mathrm{dB}}/10}$ 换算。下表对照 `E16-11` 两组教学信道假设：
+
+| 重编码等效信道 | 有效带宽 $B_{\mathrm{eff}}$ | 信噪比 $\mathrm{SNR}_{\mathrm{dB}}$ | 线性功率比 $\mathrm{SNR}_{\mathrm{eff}}$ | 香农容量 $C_{\mathrm{wm}}$ |
+|---|---:|---:|---:|---:|
+| 高频波形信道 | `2,000 Hz` | `-14 dB` | `0.03981` | **`112.64 bps`** |
+| 低频潜空间信道 | `1,200 Hz` | `+6 dB` | `3.9811` | **`2,779.75 bps`**（`24.68×`） |
 
 针对 §16.2.3 的局部伪造跨域分数整体平移问题，可在目标域收集少量带标注句，对原始帧对数几率 $z_t$ 拟合一维逻辑斯谛映射（Platt Scaling）并用 $B$ 分箱期望校准误差（ECE）在严格留出集上验收：
 
 $$\hat{p}_t = \sigma(a\,z_t + b), \qquad \mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N_{\mathrm{frm}}}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{16-13}$$
 
-其中 $\sigma(u) = 1/(1 + e^{-u})$ 为标准逻辑斯谛（Sigmoid）函数，$(a, b)$ 为一维仿射校准参数，$\mathcal{I}_m$ 为预测概率落入第 $m$ 个置信分箱的帧索引集合，$N_{\mathrm{frm}} = \sum_{m=1}^{B}|\mathcal{I}_m|$ 为留出集评估总帧数（区别于式 `(16-2)` 的音频样本总数 $N$），$y_t\in\{0,1\}$ 为帧级真伪标签。在 `E16-11` 中，仅用前 4 句拟合得 $a^\star=7.079, b^\star=14.893$，严格留出集 `[4:]` 的跨域 ECE 从 **`0.2019`** 降至 **`0.0172`**（降幅 **`11.7×`**）。
+其中 $\sigma(u) = 1/(1 + e^{-u})$ 为逻辑斯谛函数，$\mathcal{I}_m$ 为预测概率落入第 $m$ 个置信桶的帧集合，$N_{\mathrm{frm}} = \sum_{m=1}^{B}|\mathcal{I}_m|$ 为留出集总帧数（区别于式 `(16-2)` 的音频样本数 $N$），$y_t\in\{0,1\}$ 为帧级真伪标签。直观来说，Platt 参数里的 $b$ 负责把整体左偏或右偏的打分拉回零点，$a$ 负责调节概率曲线的陡峭坡度；而 **ECE** 就是把预测概率分桶，检查“嘴上说 90% 是假声”的桶里实际假声是不是真占 90%，再按各桶帧数加权平均。看一个 10 帧 2 分箱极简手算例：
+
+| 置信分箱 | 帧数占比 $\lvert\mathcal{I}_m\rvert / N_{\mathrm{frm}}$ | 桶内预测均值 | 桶内真实假声比例 | 加权校准偏差 |
+|---|---:|---:|---:|---:|
+| 高置信桶（4 帧） | `4 / 10 = 0.40` | `0.9000` | `3 / 4 = 0.7500` | `0.40 × 0.1500 = 0.0600` |
+| 低置信桶（6 帧） | `6 / 10 = 0.60` | `0.2000` | `1 / 6 = 0.1667` | `0.60 × 0.0333 = 0.0200` |
+
+两桶相加得到 $\mathrm{ECE} = 0.0600 + 0.0200 = \mathbf{0.0800}$。在 `E16-11` 中，仅用前 4 句拟合得 $a^\star=7.079, b^\star=14.893$，严格留出集 `[4:]` 的跨域 ECE 从 **`0.2019`** 降至 **`0.0172`**（降幅 **`11.7×`**）。
 
 <details data-pdf-mode="open-compact"><summary>进阶推导：费诺率失真界、Chernoff 误码衰减、Platt 正则优化与失效边界</summary>
 
@@ -512,13 +644,19 @@ $$\hat{p}_t = \sigma(a\,z_t + b), \qquad \mathrm{ECE} = \sum_{m=1}^{B}\frac{|\ma
 
 ### 16.5.2 McAdams 系数 LPC 共振峰极点移位匿名化
 
-依据源-滤波器发声模型，语音由声带周期激励残差（决定基频 $f_0$ 与语调节奏）通过声道全极点共鸣管（决定共振峰与说话人音色）调制而成。保留激励残差、仅用幂函数 $\phi_k' = |\phi_k|^\alpha$ 非均匀移动复极点角度，相当于给说话人换上一副虚拟声道长度，使声纹验证器难以认出原人而听众仍能听清词句。
+依据源-滤波器发声模型，一段语音相当于“声带周期振动（激励残差，决定基频 $f_0$ 与语调）× 口腔鼻腔共鸣管（全极点滤波器 $1/A$，决定共振峰与音色）”。McAdams 匿名化的拆装流程只有两步：先在频域**乘以原始分析多项式 $A(e^{\mathrm{j}\omega})$**，把原声道共振峰剥干净，只留纯净声带激励残差；再**除以极点角度弯曲后的新多项式 $\tilde{A}(e^{\mathrm{j}\omega})$**，相当于给同一副声带套上一条新声道。这里频率 $f$（Hz）与复平面单位圆上的极点角度 $\phi$（弧度）严格按 $\phi = 2\pi f / f_s$ 换算（采样率 $f_s$ 下的奈奎斯特频率 $f_s/2$ 对应半圆周 $\pi$）。
 
 #### 核心式 7：McAdams 共振峰极点移位传递函数与完整效用代理（`E16-13`）
 
-$$\tilde{p}_k = \begin{cases} p_k, & \mathrm{Im}(p_k) = 0, \\ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \mathrm{Im}(p_k) \ne 0, \end{cases} \qquad \hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}), \qquad A(z) = 1 + \sum_{k=1}^{P}a_k z^{-k} = \prod_{k=1}^{P}(1 - p_k z^{-1}) \tag{16-14}$$
+先将 $P$ 阶 LPC 分析多项式因式分解出 $P$ 个极点 $p_k = r_k e^{\mathrm{j}\phi_k}$，仅对非实轴复极点的角度做幂函数弯曲：
 
-式中 $A(z)$ 与 $\tilde{A}(z)=\prod_{k=1}^{P}(1-\tilde{p}_k z^{-1})$ 分别为原始与极点移位后的 $P$ 阶 LPC 分析多项式，$r_k,\phi_k$ 为极点半径与幅角，$\alpha>0$ 为 McAdams 系数。在 VoicePrivacy 评测框架下，以短时包络相关与活跃帧梅尔谱余弦的加权和构造可懂度效用代理：
+$$\tilde{p}_k = \begin{cases} p_k, & \mathrm{Im}(p_k) = 0, \\ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \mathrm{Im}(p_k) \ne 0, \end{cases} \qquad A(z) = 1 + \sum_{k=1}^{P}a_k z^{-k} = \prod_{k=1}^{P}(1 - p_k z^{-1})$$
+
+其中 $r_k, \phi_k$ 为极点半径与幅角，$\alpha>0$ 为弯曲系数。这里藏着一条直觉规律与两条稳定性红线：第一，因为 $1^\alpha \equiv 1$，角度 $\phi = 1\ \mathrm{rad}$（在 `16 kHz` 下对应 $f = f_s/(2\pi) \approx \mathbf{2{,}546\ \mathrm{Hz}}$）是不动枢纽——取 $0<\alpha<1$ 时，小于 `1` 的低频角变大（低频共振峰上推）、大于 `1` 的高频角变小（高频共振峰下压）；第二，实轴极点（$\mathrm{Im}(p_k)=0$）必须冻结不动，否则拆散共轭成对结构会合成出带虚数的怪声，且极点半径必须守住 $r_k < 1$（留在单位圆内），否则合成滤波器会像话筒啸叫一样能量发散。随后用弯曲极点拼出新多项式 $\tilde{A}(z)$，完成“乘 $A$ 剥原声道 → 除 $\tilde{A}$ 套新声道”的频域滤波：
+
+$$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}), \qquad \tilde{A}(z) = \prod_{k=1}^{P}(1 - \tilde{p}_k z^{-1}) \tag{16-14}$$
+
+式中 $X_\ell(e^{\mathrm{j}\omega})$ 与 $\hat{X}_\ell(e^{\mathrm{j}\omega})$ 分别为第 $\ell$ 帧原始与匿名化短时频谱。在 VoicePrivacy 评测框架下，以短时包络相关与活跃帧梅尔谱余弦的加权和构造可懂度效用代理：
 
 $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos_{+}\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-15}$$
 
@@ -532,7 +670,14 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 | $\rho_{\mathrm{env}}(\mathbf{x}, \hat{\mathbf{x}}_\alpha)$ | 目标 | 原声与匿名化波形经 320 采样窗提取短时能量包络后的非负截断 Pearson 相关系数 | $\max(0, r_{\mathrm{env}}) \in [0, 1]$ |
 | $\mathbf{e}_{\mathrm{mel}}(\cdot),\ \cos_+$ | 目标 | 活跃帧（高于中位能量）64 维对数梅尔谱去均值单位向量及非负截断余弦相似度 | $\max(0, \langle\mathbf{e}_1,\mathbf{e}_2\rangle)\in[0, 1]$ |
 
-> **30 秒代入验算**：$f_s = 16\ \mathrm{kHz}$ 下，第一共振峰 $f_1 = 800\ \mathrm{Hz}$ 对应极点角 $\phi_1 = 2\pi\times 800/16000 = 0.31416\ \mathrm{rad} < 1$。取 $\alpha = 0.80$ 时，新角度扩张为 $0.31416^{0.80} \approx 0.3960\ \mathrm{rad}$，对应新频率 $f_1' \approx \mathbf{1{,}008\ \mathrm{Hz}}$（上移 `+208 Hz`）；而高频第三共振峰 $f_3 = 3{,}200\ \mathrm{Hz}$（$\phi_3 = 1.2566 > 1$）收缩为 $1.2566^{0.80} \approx 1.2005\ \mathrm{rad}$，对应 $f_3' \approx \mathbf{3{,}057\ \mathrm{Hz}}$（下移 `-143 Hz`）。这种绕 `2,546 Hz` 不动点的反向挤压，比全局线性变调更难被声纹归一化抵消。
+> **30 秒代入验算**：取 $f_s = 16\ \mathrm{kHz}$、$\alpha = 0.80$，按 $\phi = 2\pi f / f_s$ 对照第一与第三共振峰绕 `2,546 Hz` 枢纽的反向挤压：
+>
+> | 共振峰 | 原频率 $f$ | 原极点角 $\phi = 2\pi f / f_s$ | 弯曲后 $\phi' = \phi^{0.80}$ | 新频率 $f'$ 与方向 |
+> |---|---:|---:|---:|---|
+> | 低频 $F_1$ | `800 Hz` | `0.3142 rad (< 1)` | `0.3960 rad` | **`1,008 Hz`**（`+208 Hz` 外扩） |
+> | 高频 $F_3$ | `3,200 Hz` | `1.2566 rad (> 1)` | `1.2005 rad` | **`3,057 Hz`**（`-143 Hz` 内收） |
+>
+> 这种反向挤压比全局线性变调更难被声纹归一化抵消。再看式 `(16-15)` 效用代理代入：取默认 $\lambda_{\mathrm{env}}=0.55$，若匿名后短时包络相关 $\rho_{\mathrm{env}}=0.95$、活跃帧梅尔余弦 $\cos_+=0.92$，则 $\mathrm{Utility} = 0.55\times 0.95 + 0.45\times 0.92 = 0.5225 + 0.4140 = \mathbf{0.9365}$。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：实轴极点冻结、奈奎斯特防折叠、退化极限与 E16-13 曲线</summary>
 
@@ -584,6 +729,8 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 | $G_{\mathrm{consent}}$ | 红线 3 | 授权与撤回门禁：TCPA 事前同意与 10 工作日任意合理方式撤回 + BIPA 书面释放 + ELVIS 音色授权 | 任一缺失即 `NON_COMPLIANT` |
 | $G_{\mathrm{guard}}$ | 红线 4 | 声学安全门禁：前置 `CADV` 源分离 + `AudioGuard` 双层护栏 + 野外抗漂移检测校准（应对 `Deepfake-Eval-2024`） | 不可仅靠纯文本单层审核作为唯一护栏 |
 | $\mathcal{G}_{\mathrm{ship}}$ | 目标 | 最终发版放行判定，四条红线全部为真（`1`）方可通过 `COMPLIANT` 验收 | 布尔值 $\in \{0, 1\}$ |
+
+发版门禁对中间态从严处置：`PROHIBITED`、`NON_COMPLIANT` 以及仅单层溯源的 `HIGH_RISK_SINGLE_LAYER` 全部映射为阻断（`0`），仅四条红线齐备的 `COMPLIANT` 放行（`1`）。
 
 > **30 秒代入验算**：考察一家月活 8 万、面向加州与欧盟提供 AI 语音播客的初创团队：它关闭了欧盟职场情感识别（$G_{\mathrm{ban}}=1$）、无外呼与声纹留存（$G_{\mathrm{consent}}=1$）、部署了双层安全护栏（$G_{\mathrm{guard}}=1$），但未提供免费公众检测工具且仅写单层 C2PA 元数据。依据 **CA SB 1000**（取消 100 万 MAU 门槛，全规模覆盖）与 **EU Art. 50** 正式实施指南，溯源门禁 $G_{\mathrm{prov}} = 0 \implies \mathcal{G}_{\mathrm{ship}} = \mathbf{0}$，发版阻断；接入潜空间水印、升级 `C2PA 2.5` 软绑定并开放免费公众验证入口（或接入 `SynthID.com` 同类公开检测）后，$G_{\mathrm{prov}} = 1 \implies \mathcal{G}_{\mathrm{ship}} = \mathbf{1}$ 方可放行。
 
@@ -721,7 +868,7 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 
 </details>
 
-<details><summary>拓展练习：越狱建模、掩蔽 PGD、双层护栏、局部手算、水印洗白、谱衰减、指纹与 McAdams 匿名化（E16-01/02/03/05/07/08/10/11/12/13）</summary>
+<details><summary>拓展练习：10 道攻防、水印、指纹与匿名化完整题解（E16-01～E16-13）</summary>
 
 <a id="e16-01"></a>
 

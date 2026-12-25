@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b443b249b1c4">
+<meta name="tutorial-source-digest" content="290e0f1f4f64">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -421,7 +421,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 <p><strong>Problem</strong>: With PPO clipping radius $\varepsilon_{\mathrm{clip}} = 0.2$, an audio token has advantage $\hat{A}_t = +1.5$, while the current policy ratio unexpectedly drops to $\rho_t = 0.65$. Does PPO clipping zero out this token's gradient?</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<p>Exiting $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ does not automatically zero gradients; PPO's $\min(\cdot,\cdot)$ surrogate is directionally asymmetric. Check <a class="eq-ref" href="#eq-23-5">Eq. (23-5)</a> and the 2x3 truth table.</p>
+<p>Exiting $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ does not automatically zero gradients; PPO's $\min(\cdot,\cdot)$ surrogate is directionally asymmetric. Check <a class="eq-ref" href="#eq-23-5">Eq. (23-5)</a> and the 2×3 truth table.</p>
 </details>
 <details class="tutorial-disclosure details-keystep tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
@@ -577,7 +577,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <p><img alt="Fig. 23-SVG2 InfoNCE lnK Ceiling and PSD Eigenvalue Truncation Geometry" src="../figures_en/svg/svg_ch23_infonce_psd.svg" /></p>
 <p><strong>Three Questions to Read Fig. 23-SVG2</strong>: ① <strong>Why do small batches miss high-MI acoustic detail?</strong> The left panel shows the InfoNCE bound hard-capped at $\ln K$; at true MI $5.0\ \mathrm{nats}$, $K=32$ tops out at <code>3.47 nats</code> (<code>1.53 nats</code> blind gap), requiring $K\ge 149$; ② <strong>How does eigenvalue truncation in right inset ① stop complex roots?</strong> When $n\lt d$, zero eigenvalues of symmetric $\mathbf{M}$ drift to <code>~-4.3e-16</code>, crashing direct square roots into complex <code>NaN</code>; <code>eigvalsh</code> plus $\lambda_k^+=\max(\lambda_k,0)$ zeroes them safely; ③ <strong>How does PSD cone projection in inset ② link to positive bias?</strong> Truncation equals exact Frobenius projection $\mathbf{M}_+$ onto cone $\mathbb{S}_+^d$ (<code>n=5&lt;d=12</code> gives <code>17.7858</code>), while joint concavity in <a class="eq-ref" href="#eq-23-34">Eq. (23-34)</a> plus mean-variance terms guarantees $\mathbb{E}[\widehat{\mathrm{FAD}}]\ge \mathrm{FAD}_\infty$.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Proof Card and Counterexamples: InfoNCE Variational Bound, Negative Independent Counterexample, Bures-Wasserstein OT, and Finite-Sample FAD Bias (Eq. 23-24 to 23-34)</summary>
+<summary>Proof Card: InfoNCE Variational Bound, Bures-Wasserstein OT & Finite-Sample FAD Bias (Eq. 23-24 to 23-34)</summary>
 <p><strong>(1) InfoNCE Bayes critic, self-contained Donsker–Varadhan proof, and CLAP gradient (Eq. <code>23-24</code>–<code>23-27</code>)</strong>: Define batch loss and uniform-prior posterior:</p>
 <p id="eq-23-24" class="equation-anchor">$$\mathcal{L}_{\mathrm{InfoNCE}}(f; K) = -\mathbb{E}\!\left[\ln\frac{e^{f(a, t_1)}}{e^{f(a, t_1)} + \sum_{j=2}^{K} e^{f(a, t_j)}}\right] \tag{23-24}$$</p>
 <p id="eq-23-25" class="equation-anchor">$$P(\text{pos}=1 \mid a, t_{1:K}) = \frac{p(t_1\mid a)\prod_{j=2}^K p(t_j)}{\sum_{m=1}^K p(t_m\mid a)\prod_{j\ne m} p(t_j)} = \frac{\dfrac{p(t_1\mid a)}{p(t_1)}}{\sum_{m=1}^K \dfrac{p(t_m\mid a)}{p(t_m)}} \tag{23-25}$$</p>
@@ -723,7 +723,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <figure id="fig-86" class="book-figure"><a class="figure-original" href="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" title="Open full-size figure"><img loading="lazy" alt="Fig. 86 G/G/1 Kingman Heavy-Traffic Tail Latency Divergence and Four-State Turn-Taking CTMC Evolution" src="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" /></a><figcaption>Fig. 86 G/G/1 Kingman Heavy-Traffic Tail Latency Divergence and Four-State Turn-Taking CTMC Evolution</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-86">Fig. 86</a></strong>: ① <strong>Watch the <code>ρ &gt; 0.80</code> cliff and <code>19.0×</code> callout in Panel <code>(a)</code></strong>: blue M/M/1 mean wait surges <strong><code>19.0×</code></strong> (<code>20 → 380 ms</code>) from <code>0.50</code> to <code>0.95</code> utilization, while red Lindley-simulated $p_{99}$ hugs the vertical asymptote; ② <strong>Compare service-jitter impact</strong>: at $\rho_{\mathrm{util}}=0.8$, M/M/1 is <code>80 ms</code>, deterministic M/D/1 is <code>40 ms</code>, and high-jitter $c_a^2=c_s^2=2$ hits <code>160 ms</code> (<code>2×</code> M/M/1); ③ <strong>Separate the two models overlaid in Panel <code>(b)</code></strong>: four solid curves trace <a class="eq-ref" href="#eq-23-49">Eq. (23-49)</a> (allowing re-entry into silence), whereas dashed rust tracks <a class="eq-ref" href="#eq-23-50">Eq. (23-50)</a> first-exit survival under distinct rates (red dot <code>0.368</code>; within-window system win <code>~44.25%</code>).</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Proof Card and Extensions: Lindley Idle Cancellation, Kingman Calibration, CTMC Conservation, Weibull Hazards, and Fenton-Wilkinson Convolution (Eq. 23-45 to 23-52)</summary>
+<summary>Proof Card: Lindley & Kingman Bounds, CTMC Conservation, Weibull Hazards & Tail Convolution (Eq. 23-45 to 23-52)</summary>
 <p><strong>(1) Lindley recursion, idle-time orthogonality, and Kingman calibration (Eq. <code>23-45</code>–<code>23-46</code>)</strong>: With inter-arrival $A_n$, service $S_n$, and net step $U_n=S_n-A_{n+1}$ (mean $\mathbb{E}[U]=\mathbb{E}[S]\,(1-1/\rho_{\mathrm{util}})\lt 0$, variance $\sigma_U^2=\operatorname{Var}(S)+\operatorname{Var}(A)$), waiting time obeys:</p>
 <p id="eq-23-45" class="equation-anchor">$$W_{n+1} = \max\!\bigl(0,\; W_n + S_n - A_{n+1}\bigr) \tag{23-45}$$</p>
 <p>Introduce idle time $I_n=\max(0,-(W_n+U_n))$, so $W_{n+1}-I_n=W_n+U_n$ with mutual exclusion $W_{n+1}I_n\equiv 0$. Squaring and taking steady-state expectations ($\mathbb{E}[W^2]\lt \infty$, $W_n\perp U_n$):</p>
@@ -883,7 +883,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <p><strong>Symbol Key</strong>: $\mathbf{X},\mathbf{W}$ are input activations and linear weights; $s_j>0$ is channel-$j$ scale; $\alpha_{\mathrm{sq}}\in[0,1]$ sets migration strength. At balanced $\alpha_{\mathrm{sq}}=0.5$, $s_j^*=\sqrt{M_X/M_W}$ simultaneously minimizes the sum and maximum of scaled peaks (e.g., $M_X=64, M_W=1 \Rightarrow s_j^*=8$, balancing both at <code>8</code>); if either peak is zero, set $s_j=1$ and skip scaling.</p>
 </blockquote>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Proof Card and Counterexamples: Second-Order Taylor and Hutchinson Trace, Non-Monotone Heavy-Tail Gap, KKT Lagrangian, and SmoothQuant Boundaries (Eq. 23-53 to 23-60)</summary>
+<summary>Proof Card: Second-Order Taylor, Hutchinson Trace, Heavy-Tail Counterexample, KKT & SmoothQuant (Eq. 23-53 to 23-60)</summary>
 <p><strong>(1) Second-order block expansion and Hutchinson trace estimator (Eq. <code>23-53</code>, <code>23-55</code>)</strong>: Expand around converged minimum $\nabla_{\mathbf{w}_l}\mathcal{L}(\mathbf{w}^*)\approx\mathbf{0}$:</p>
 <p id="eq-23-53" class="equation-anchor">$$\Delta\mathcal{L} = \mathcal{L}(\mathbf{w}^* + \Delta\mathbf{w}) - \mathcal{L}(\mathbf{w}^*) \approx \sum_{l=1}^{L} \frac{1}{2}\,\Delta\mathbf{w}_l^\top \mathbf{H}_l\, \Delta\mathbf{w}_l \tag{23-53}$$</p>
 <p>Under Bennett's assumption $\mathbb{E}[e_{l,j}e_{l,k}]=\frac{\Delta_l^2}{12}\delta_{jk}$, cyclic trace invariance gives <a class="eq-ref" href="#eq-23-54">Eq. (23-54)</a>. Because forming $N_l\times N_l$ Hessians is infeasible, Rademacher probes $\mathbf{v}\in\{-1,+1\}^{N_l}$ ($\mathbb{E}[\mathbf{v}\mathbf{v}^\top]=\mathbf{I}_{N_l}$) estimate the trace via Hessian-vector products $\mathbf{H}_l\mathbf{v}=\nabla_{\mathbf{w}_l}(\mathbf{v}^\top\nabla_{\mathbf{w}_l}\mathcal{L})$:</p>
@@ -1034,7 +1034,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="22_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
     </footer>
   </main>
   </div>

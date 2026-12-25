@@ -66,7 +66,7 @@
 
 ## 结合章节代码与综合实战
 
-完成四站判断练习后，可按以下三步把直觉转成可运行代码：
+完成四站判断练习后，可按以下四步把直觉转成可运行代码：
 
 1. **零泄露填空工作台**：按章在 `codes/chapters/ch00..ch19/student/` 补全待填函数，运行 `--mode student --check-student` 校验通过（不会泄露参考数值）；也可用 `--param KEY=VAL` 改变输入条件做对照。
 2. **参数化改参试听**：18 套音频生成器全部支持 `--guide --lang {zh,en}`；对 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 可用 `--custom-*` 将共享增益的 A/B 对比 WAV、`MANIFEST.json` 与离线 `index.html` 播放器导出到 `/tmp/omni_custom_audio/<ch>`，听清采样率、码率、信噪比、丢包与混响的物理影响。

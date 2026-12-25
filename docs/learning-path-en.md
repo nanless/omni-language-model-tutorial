@@ -1,12 +1,14 @@
 # Four stations · Change one condition at a time
 
-[简体中文](learning-path.md) · [Orientation](../site_en/index.html#sec-3) · [Script](../scripts/learning_path.py)
+[简体中文](learning-path.md) · [Orientation](../chapters_en/00_overview.md#sec-3) · [Script](../scripts/learning_path.py)
+
+> **Link note**: Chapter links on this page point directly to source paths `../chapters_en/*.md` for GitHub and local editors; the static site stager (`scripts/stage_pages.py`) rewrites them automatically to `../site_en/*.html` when building GitHub Pages.
 
 An assistant has enough audio to process an order request, and a lookup has succeeded. Should it read the result aloud? Predict what happens at each station, then identify the evidence still missing. Apply the same reasoning to a birdsong recording at the last stop.
 
 ## Start here
 
-Work at the root of the repository or the fully extracted course bundle. The script uses Python 3.12 or later and NumPy. Check the interpreter with the first command. If it is missing or too old, follow the [quickstart](../site_en/00a_quickstart.html). On Windows PowerShell, replace `.venv/bin/python` with `.venv\Scripts\python.exe`.
+Work at the root of the repository or the fully extracted course bundle. The script uses Python 3.12 or later and NumPy. Check the interpreter with the first command. If it is missing or too old, follow the [quickstart](../chapters_en/00a_quickstart.md). On Windows PowerShell, replace `.venv/bin/python` with `.venv\Scripts\python.exe`.
 
 ```bash
 .venv/bin/python --version
@@ -20,7 +22,7 @@ Keep three columns for each round. Write **your prediction, what the result esta
 
 ## 1　Synthesize a vowel. When is the first group complete?
 
-Start by converting samples to milliseconds. Run the quickstart module and compare it with the [response budget](../site_en/01_problem-definition.html#sec-1-4-2).
+Start by converting samples to milliseconds. Run the quickstart module and compare it with the [response budget](../chapters_en/01_problem-definition.md#sec-1-4-2).
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab
@@ -33,7 +35,7 @@ The default two-frame group advances by 20 ms. The first window spans 25 ms and 
 
 ## 2　Interrupt a lookup. What happens to a late result?
 
-Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../site_en/09_full-duplex-dialogue.html#sec-9-2). Distinguish [playback rollback](../site_en/10_voice-agent-engineering.html#sec-10-3-2) from [task generations](../site_en/10_voice-agent-engineering.html#e10-11). Lower the volume before listening. Follow Part III directly in natural `Ch09 → Ch10` order: master `Ch09` turn-taking and barge-in before `Ch10` generation-id rollback, then connect online RL alignment in Part IV `Ch13 §13.3.1 DuplexPO`.
+Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../chapters_en/09_full-duplex-dialogue.md#sec-9-2). Distinguish [playback rollback](../chapters_en/10_voice-agent-engineering.md#sec-10-3-2) from [task generations](../chapters_en/10_voice-agent-engineering.md#e10-11). Lower the volume before listening. Follow Part III directly in natural `Ch09 → Ch10` order: master `Ch09` turn-taking and barge-in before `Ch10` generation-id rollback, then connect online RL alignment in Part IV `Ch13 §13.3.1 DuplexPO`.
 
 Chunks end at 300 and 500 ms. Playback stops at 350 ms. Keeping only fully acknowledged chunks retains the first one. The receipt cannot tell us whether the listener understood the first 50 ms of the next chunk. Playback is the same in both rounds. The user's request changes.
 
@@ -44,7 +46,7 @@ Chunks end at 300 and 500 ms. Playback stops at 350 ms. Keeping only fully ackno
 
 ## 3　Do perfect transcripts guarantee correct intent?
 
-Review the [sarcasm example](../site_en/01_problem-definition.html#e01-11) and [paralinguistic cues](../site_en/07_audio-understanding-reasoning.html#sec-7-3). The two literal polarities are equally likely. Sarcasm independently flips intent. The transcript is perfect. Compare the success rates of trusting the words and reversing their polarity.
+Review the [sarcasm example](../chapters_en/01_problem-definition.md#e01-11) and [paralinguistic cues](../chapters_en/07_audio-understanding-reasoning.md#sec-7-3). The two literal polarities are equally likely. Sarcasm independently flips intent. The transcript is perfect. Compare the success rates of trusting the words and reversing their polarity.
 
 At 25% sarcasm, trusting the words gives 75% accuracy. At 50%, either rule gives 50%, with zero bits of mutual information. At 75%, reversing the words gives 75% accuracy and about 0.1887 bit. The first and last conditions share an accuracy but require opposite rules.
 
@@ -52,7 +54,7 @@ At 25% sarcasm, trusting the words gives 75% accuracy. At 50%, either rule gives
 
 ## 4　What can a spectral peak tell us about a field recording?
 
-Read about [sampling](../site_en/00_math-foundations.html#sec-0-1-1) and [birdsong aliasing](../site_en/20_clinical-neuro-and-scientific-acoustics.html#e20-08). The chapter uses a 6200 Hz tone, which folds to 1800 Hz at 8 kHz. Here a one-second cosine at an integer frequency stands in for a bird call. The script compares the spectral peak with the folding formula under direct sampling without an anti-alias filter.
+Read about [sampling](../chapters_en/00_math-foundations.md#sec-0-1-1) and [birdsong aliasing](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md#e20-08). The chapter uses a 6200 Hz tone, which folds to 1800 Hz at 8 kHz. Here a one-second cosine at an integer frequency stands in for a bird call. The script compares the spectral peak with the folding formula under direct sampling without an anti-alias filter.
 
 A 6412 Hz tone produces peaks at 1588 and 6412 Hz when sampled at 8 and 16 kHz respectively. At 9600 Hz both rates alias, yielding 1600 and 6400 Hz. A low-pass filter before sampling can suppress the peak. Upsampling an 8 kHz file cannot restore lost frequencies.
 
@@ -64,9 +66,9 @@ A caller says “That was fast” and then changes the order number. How would y
 
 ## Combining Chapter Code with the Capstone
 
-After completing the four-station reasoning checks, turn your intuition into executable code in three steps:
+After completing the four-station reasoning checks, turn your intuition into executable code in four steps:
 
 1. **Zero-leakage student workspace**: Fill in `todo_*` functions under `codes/chapters/ch00..ch19/student/` and run `--mode student --check-student` to verify implementations without leaking reference answers; pass `--param KEY=VAL` to test perturbed inputs.
 2. **Parameterized A/B listening**: All 18 deterministic audio generators support `--guide --lang {zh,en}`; for `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, and `ch15`, pass `--custom-*` flags to export gain-matched A/B WAV pairs, `MANIFEST.json`, and an offline `index.html` player to `/tmp/omni_custom_audio/<ch>` so you can hear sample-rate, bitrate, SNR, packet-loss, and reverberation trade-offs directly.
 3. **End-to-end capstone**: Proceed to [HB-07 End-to-End Voice Agent & Omni SFT Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and work through its four-stage `Stage A–D` roadmap and six-dimension rubric.
-4. **14-day 9-station `Omni-Mini` zero-GPU build thread**: Follow the [14-day sprint schedule](../site_en/index.html#omni-mini-14d) across Station 1a (`Ch00` PCM/causal SDPA) → Station 1b (`Ch02` receptive field & projector) → Station 2 (`Ch03` RVQ loop) → Station 3 (`Ch04` CTC marginals) → Station 4 (`Ch05` 1D OT-CFM) → Station 5 (`Ch06` Delay Pattern/TMRoPE) → Station 6 (`Ch09` 5-state duplex FSM) → Station 7 (`Ch10` `played_ms` rollback into `HB-07 Stage A`) → Stations 8a/8b (`Ch12–13` text-replay knee, DPO & GRPO) → Stations 9a/9b (`Ch14–15` hop-normalized RTF, hetero quant & 4-layer license sign-off).
+4. **14-day 9-station `Omni-Mini` zero-GPU build thread**: Follow the [14-day sprint schedule](../chapters_en/00_overview.md#omni-mini-14d) across Station 1a (`Ch00` PCM/causal SDPA) → Station 1b (`Ch02` receptive field & projector) → Station 2 (`Ch03` RVQ loop) → Station 3 (`Ch04` CTC marginals) → Station 4 (`Ch05` 1D OT-CFM) → Station 5 (`Ch06` Delay Pattern/TMRoPE) → Station 6 (`Ch09` 5-state duplex FSM) → Station 7 (`Ch10` `played_ms` rollback into `HB-07 Stage A`) → Stations 8a/8b (`Ch12–13` text-replay knee, DPO & GRPO) → Stations 9a/9b (`Ch14–15` hop-normalized RTF, hetero quant & 4-layer license sign-off).

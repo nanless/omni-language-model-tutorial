@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 637" width="1140" height="637" role="img" aria-label="Audio Flow-Matching RL Routes &amp; ZeRO-0/1/2/3 4-GPU Memory Grid (Ch13 §13.2.4 &amp; §13.3.4)">
+  <title>Audio Flow-Matching RL Routes &amp; ZeRO-0/1/2/3 4-GPU Memory Grid (Ch13 §13.2.4 &amp; §13.3.4)</title>
+  <desc>Left: deterministic ODE vs. FlowTTS-GRPO reverse SDE vs. DiffusionNFT push-pull; Right: progressive 16 B/param sharding across 4 GPUs</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="635.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2" />
+  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Audio Flow-Matching RL Routes &amp; ZeRO-0/1/2/3 4-GPU Memory Grid (Ch13 §13.2.4 &amp; §13.3.4)</text>
+  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: deterministic ODE vs. FlowTTS-GRPO reverse SDE vs. DiffusionNFT push-pull; Right: progressive 16 B/param sharding across 4 GPUs</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="539" height="472" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
+  <rect x="23" y="81" width="537" height="30" fill="#0F6A73" rx="6" />
+  <rect x="23" y="104" width="537" height="7" fill="#0F6A73" />
+  <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) Audio-Native Flow-Matching RL: 3 Geometric Routes (§13.2.4)</text>
+  <rect x="34" y="124" width="515" height="128" fill="#FAF9F5" rx="6" stroke="#C5BEB0" stroke-width="1.2" />
+  <text x="46" y="142" font-size="10.2" fill="#26313E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">① Baseline: Deterministic Flow-Matching ODE Rail (Zero Width)</text>
+  <line x1="76" y1="188" x2="507" y2="188" stroke="#333E4A" stroke-width="3" marker-end="url(#arrow-ink)" />
+  <circle cx="76" cy="188" r="5" fill="#66707C" stroke="#FFFFFF" stroke-width="1.2" />
+  <circle cx="507" cy="188" r="5" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.2" />
+  <text x="76" y="206" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">x_0 Noise</text>
+  <text x="507" y="206" font-size="9" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">x_1 Speech</text>
+  <rect x="184" y="162" width="212" height="22" fill="#FFFFFF" rx="4" stroke="#B8B09E" stroke-width="1" />
+  <text x="290" y="173" font-size="8.9" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Dirac delta transition: no step log π</text>
+  <text x="46" y="232" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Limit: fixed trajectory from x_0; non-differentiable WER / SIM-o cannot backprop.</text>
+  <rect x="34" y="264" width="515" height="128" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.2" />
+  <text x="46" y="282" font-size="10.2" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">② Route A: FlowTTS-GRPO Reverse-SDE Stochastic Exploration</text>
+  <path d="M 76 328 L 507 300 L 507 356 Z" fill="#FDF3E2" opacity="0.75" />
+  <path d="M 76 328 L 111.92 326.67 L 147.83 324.13 L 183.75 323.83 L 219.67 323.37 L 255.58 318.9 L 291.5 318.27 L 327.42 320.15 L 363.33 315.02 L 399.25 312 L 435.17 315.89 L 471.08 312.37 L 507 306.16" fill="none" stroke="#1F6F4A" stroke-width="2" />
+  <path d="M 76 328 L 111.92 327.81 L 147.83 328.93 L 183.75 329.59 L 219.67 327.48 L 255.58 329.12 L 291.5 331.76 L 327.42 328.27 L 363.33 328.23 L 399.25 333.28 L 435.17 330.47 L 471.08 327.3 L 507 333.38" fill="none" stroke="#B45309" stroke-width="2" />
+  <path d="M 76 328 L 111.92 329.71 L 147.83 330.49 L 183.75 333.68 L 219.67 335.7 L 255.58 334.45 L 291.5 337.96 L 327.42 342.18 L 363.33 339.58 L 399.25 341.2 L 435.17 347.98 L 471.08 346.12 L 507 344.44" fill="none" stroke="#B42318" stroke-width="2" />
+  <circle cx="76" cy="328" r="5" fill="#B45309" stroke="#FFFFFF" stroke-width="1.2" />
+  <text x="503" y="298" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">High r+</text>
+  <text x="503" y="358" font-size="8.8" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Low r−</text>
+  <text x="274" y="304" font-size="9" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+ σ_τ d w_bar Gaussian noise</text>
+  <text x="46" y="372" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Gain: closed-form Gaussian log π per step enables group advantage on any reward.</text>
+  <rect x="34" y="404" width="515" height="128" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2" />
+  <text x="46" y="422" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">③ Route B: DiffusionNFT Forward Velocity Push-Pull (No SDE Noise)</text>
+  <circle cx="222" cy="472" r="5" fill="#66707C" stroke="#FFFFFF" stroke-width="1.2" />
+  <text x="212" y="476" font-size="9.2" fill="#333E4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">v_old</text>
+  <line x1="222" y1="472" x2="342" y2="450" stroke="#1F6F4A" stroke-width="2.6" marker-end="url(#arrow-green)" />
+  <text x="350" y="450" font-size="9" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">v^+ pulls to positive target u_τ (r=1)</text>
+  <line x1="222" y1="472" x2="336" y2="492" stroke="#B42318" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#arrow-red)" />
+  <text x="350" y="492" font-size="9" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">v^− pushes off negative path (r=0)</text>
+  <text x="46" y="512" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Gain: avoids reverse-SDE blur, preserves fricatives &amp; 2-step distillation.</text>
+  <rect x="579" y="80" width="539" height="472" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
+  <rect x="580" y="81" width="537" height="30" fill="#5B4B9A" rx="6" />
+  <rect x="580" y="104" width="537" height="7" fill="#5B4B9A" />
+  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) ZeRO-0/1/2/3 Memory Sharding Across P = 4 GPUs (16 B/param, Eq. 13-15)</text>
+  <rect x="597" y="128" width="12" height="12" fill="#E6F4F5" rx="2.5" stroke="#0F6A73" stroke-width="1.2" />
+  <text x="614" y="134" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">BF16 Weights 2B</text>
+  <rect x="723" y="128" width="12" height="12" fill="#F0EEF9" rx="2.5" stroke="#5B4B9A" stroke-width="1.2" />
+  <text x="740" y="134" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">BF16 Grads 2B</text>
+  <rect x="849" y="128" width="12" height="12" fill="#FDF3E2" rx="2.5" stroke="#B45309" stroke-width="1.2" />
+  <text x="866" y="134" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">FP32 Optim 12B (master+m+v)</text>
+  <text x="715" y="152" font-size="8.8" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GPU 0</text>
+  <text x="781" y="152" font-size="8.8" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GPU 1</text>
+  <text x="847" y="152" font-size="8.8" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GPU 2</text>
+  <text x="913" y="152" font-size="8.8" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GPU 3</text>
+  <rect x="591" y="162" width="515" height="84" fill="#FAF9F5" rx="6" stroke="#C5BEB0" stroke-width="1.1" />
+  <text x="601" y="192" font-size="10.6" fill="#26313E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ZeRO-0</text>
+  <text x="601" y="212" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Full Replica</text>
+  <rect x="687" y="175" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="687" y="227.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="687" y="220" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="687" y="175" width="56" height="45" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="753" y="175" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="753" y="227.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="753" y="220" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="753" y="175" width="56" height="45" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="819" y="175" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="819" y="227.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="819" y="220" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="819" y="175" width="56" height="45" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="885" y="175" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="885" y="227.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="885" y="220" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="885" y="175" width="56" height="45" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <text x="1030.5" y="188" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">16 B/param</text>
+  <text x="1030.5" y="210" font-size="10" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7B: 107.4 GiB</text>
+  <text x="1030.5" y="230" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+3.06 GiB act.</text>
+  <rect x="591" y="256" width="515" height="84" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.1" />
+  <text x="601" y="286" font-size="10.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ZeRO-1</text>
+  <text x="601" y="306" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Shard Optim</text>
+  <rect x="687" y="269" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="687" y="321.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="687" y="314" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="687" y="302.75" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="753" y="269" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="753" y="321.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="753" y="314" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="753" y="302.75" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="819" y="269" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="819" y="321.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="819" y="314" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="819" y="302.75" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="885" y="269" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="885" y="321.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="885" y="314" width="56" height="7.5" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="885" y="302.75" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <text x="1030.5" y="282" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 + 12/P = 7 B</text>
+  <text x="1030.5" y="304" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7B: 48.7 GiB</text>
+  <text x="1030.5" y="324" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+3.06 GiB act.</text>
+  <rect x="591" y="350" width="515" height="84" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.1" />
+  <text x="601" y="380" font-size="10.6" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ZeRO-2</text>
+  <text x="601" y="400" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Shard Opt+Grad</text>
+  <rect x="687" y="363" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="687" y="415.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="687" y="413.62" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="687" y="402.38" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="753" y="363" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="753" y="415.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="753" y="413.62" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="753" y="402.38" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="819" y="363" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="819" y="415.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="819" y="413.62" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="819" y="402.38" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="885" y="363" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="885" y="415.5" width="56" height="7.5" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="885" y="413.62" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="885" y="402.38" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <text x="1030.5" y="376" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2 + 14/P = 5.5 B</text>
+  <text x="1030.5" y="398" font-size="10" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7B: 38.9 GiB</text>
+  <text x="1030.5" y="418" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+3.06 GiB act.</text>
+  <rect x="591" y="444" width="515" height="84" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.1" />
+  <text x="601" y="474" font-size="10.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ZeRO-3</text>
+  <text x="601" y="494" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Shard All 3</text>
+  <rect x="687" y="457" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="687" y="515.12" width="56" height="1.88" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="687" y="513.25" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="687" y="502" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="753" y="457" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="753" y="515.12" width="56" height="1.88" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="753" y="513.25" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="753" y="502" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="819" y="457" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="819" y="515.12" width="56" height="1.88" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="819" y="513.25" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="819" y="502" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <rect x="885" y="457" width="56" height="60" fill="#FFFFFF" rx="3" stroke="#ECE8DE" stroke-width="0.9" />
+  <rect x="885" y="515.12" width="56" height="1.88" fill="#E6F4F5" rx="1.5" stroke="#0F6A73" stroke-width="1" />
+  <rect x="885" y="513.25" width="56" height="1.88" fill="#F0EEF9" rx="1.5" stroke="#5B4B9A" stroke-width="1" />
+  <rect x="885" y="502" width="56" height="11.25" fill="#FDF3E2" rx="1.5" stroke="#B45309" stroke-width="1" />
+  <text x="1030.5" y="470" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">16/P = 4 B</text>
+  <text x="1030.5" y="492" font-size="10" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7B: 29.1 GiB</text>
+  <text x="1030.5" y="512" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+3.06 GiB act.</text>
+  <rect x="22" y="566" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
+  <rect x="22" y="566" width="4.5" height="49" fill="#5B4B9A" rx="2" />
+  <text x="37" y="582.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Method &amp; memory ledger: FlowTTS-GRPO uses reverse SDE Gaussian log π for non-differentiable WER/SIM-o; DiffusionNFT pushes/pulls forward velocities and supports 2-step</tspan><tspan x="37" dy="15.9">distillation. Dense 7B full fine-tuning (E13-07, +3.06 GiB activations): 107.4 GiB (1-GPU ZeRO-0) → 38.9 GiB (4-GPU ZeRO-2) → 29.1 GiB (ZeRO-3).</tspan></text>
+</svg>

@@ -93,7 +93,7 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 | [`ch06/audio`](ch06/audio/MANIFEST.json) | 6 | `codes.chapters.ch06.examples.generate_ch06_audio --check` / `--guide` | 中性/兴奋/低沉韵律对照；CFG `w=1/3/8` 欠引导、均衡与共振峰过冲削波 |
 | [`ch07/audio`](ch07/audio/MANIFEST.json) | 6 | `codes.chapters.ch07.examples.generate_ch07_audio --check` / `--guide` | 兴奋/平静/迟疑副语言情绪、复合声学场景与 `A→B` / `B→A` 时序反转 |
 | [`ch08/audio`](ch08/audio/MANIFEST.json) | 6 | `codes.chapters.ch08.examples.generate_ch08_audio --check` / `--guide` | 和弦目标轨、打击乐残差轨、混合与 SAM Audio 分离；音画同步 vs 120 ms 失步 |
-| [`ch09/audio`](ch09/audio/MANIFEST.json) | 4 | `codes.chapters.ch09.examples.generate_ch09_audio --check` / `--guide` | 野外 2.88 dB 带噪削波 vs Emilia 46.9 dB 清洗；Gen-0 自然语调 vs Gen-8 递归平调塌缩 |
+| [`ch09/audio`](ch09/audio/MANIFEST.json) | 4 | `codes.chapters.ch09.examples.generate_ch09_audio --check` / `--guide` | 野外 -2.2 dB 带噪削波 vs Emilia 44.48 dB 清洗；Gen-0 自然语调 vs Gen-8 递归平调塌缩 |
 | [`ch10/audio`](ch10/audio/MANIFEST.json) | 4 | `codes.chapters.ch10.examples.generate_ch10_audio --check` / `--guide` | WER reward hacking 机械慢速平调 vs KL 韵律护栏；GRPO 高温抖动毛刺 vs GSPO 平滑对齐 |
 | [`ch11/audio`](ch11/audio/MANIFEST.json) | 10 | `codes.chapters.ch11.examples.generate_ch11_audio --check` / `--guide` | 200 ms vs 1200 ms 接话、回馈词续说 vs 误打断、真打断退让、回声自打断与 440 Hz Prefill |
 | [`ch12/audio`](ch12/audio/MANIFEST.json) | 6 | `codes.chapters.ch12.examples.generate_ch12_audio --check` / `--guide` | 16 kHz 原声、5% 丢包零填充 vs 线性 PLC、蓝牙 HFP 8 kHz、PSTN 3.4 kHz 与回声泄漏 |
@@ -104,7 +104,7 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | 数字人口型同步 vs 120 ms 滞后、机械臂接触撞击声与车间噪声下 VoiceGuard 急停 |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | 普通话四声低码率坍塌、口吃与构音障碍、干咳/哮鸣、鸟鸣混叠与轴承 BPFO 故障 |
 
-注：18 套音频生成器中，16 套的 `--guide` 导听文本输出英文，仅 `ch05` 与 `ch06` 输出中文导听。
+注：全部 18 套生成器均原生支持 `--guide --lang zh` 与 `--lang en` 双语导听。
 
 除上述基于 18 段真实音频母源衍生的 112 段确定性对照音频外，仓库已在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片，合计 `0.66 MiB`，采用 Public Domain Mark 1.0 许可，并由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
 
@@ -117,6 +117,6 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 - **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 338 道练习、18 段真实母源 / 112 段 WAV 与 14 枚离线交互工具指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L29` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 - **算法覆盖矩阵与第三方许可边界**：[`ch00/COVERAGE.md`](ch00/COVERAGE.md) · [`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md)。
 - **268 仓上游锁表（9 大领域、5 级许可，2026-12-25）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——268 仓（259 GitHub + 9 Hugging Face）100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **201 仓**（`permissive` 197 + `weak_copyleft` 4），**67 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（65 仓，传 `--allow-non-commercial`）。
-- **插图（169 张）、站点（34 活页/站 + 28 份旧章号重定向页）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。
+- **插图（169 张）、站点（36 活页/站 + 28 份旧章号重定向页）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。
 
 **双重许可**：本目录原创数值核、实验脚本与测试采用 **MIT 许可证**（[`LICENSE`](../../LICENSE)）；教材正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0 许可证**（[`LICENSE-DOCS`](../../LICENSE-DOCS)）。所有第三方上游仓库、权重与公开语料均保留其原始许可，不经由本仓库重新许可。

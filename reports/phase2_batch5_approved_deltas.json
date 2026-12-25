@@ -5,8 +5,8 @@
   "resigned_baseline_anchor": {
     "edition": "2026-12-25",
     "snapshot_path": "reports/phase2_conservation_batch5.json",
-    "snapshot_file_sha256": "43dd0fd5780ef66a2bdb78be333da8a83d197713b59f7520f33600c3bf899827",
-    "snapshot_fingerprint_sha256": "2bbddad4051cd0889f263aafdb89f35065bfc24f024f05c0d53e76e3aabff898",
+    "snapshot_file_sha256": "09db9ad7b98ecc44050e2a4050e5d6d69da142b2f870b4129869d9779637a2da",
+    "snapshot_fingerprint_sha256": "8efe58c290276cc6efac399b60d7ce4611be2e37c032e51160c3941ecc2a3119",
     "source_baseline_fingerprint_sha256": "97621b1a8a3b9dab9b501c316a4425a78210efc8968a84bb59505400023fe172",
     "approved_structural_deltas": {
       "browser_labs_added": [
@@ -52,13 +52,13 @@
         "equation_tags_numeric_en": 483,
         "equation_tags_symbolic_en": 4,
         "display_equations_tagged_zh": 486,
-        "display_equations_untagged_zh": 31,
+        "display_equations_untagged_zh": 114,
         "display_equations_tagged_en": 486,
-        "display_equations_untagged_en": 31,
+        "display_equations_untagged_en": 114,
         "exercises_zh": 338,
         "exercises_en": 338,
-        "details_total_zh": 678,
-        "details_total_en": 678,
+        "details_total_zh": 679,
+        "details_total_en": 679,
         "student_stub_files": 20,
         "student_todos": 48,
         "figures_zh": 169,

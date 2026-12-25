@@ -18,33 +18,31 @@
 
 ## 合并两轮核查
 
-运行 `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` 将[补核记录](../reports/benchmark_followup.tsv)按快照路径与首轮摘录配对。可用 `evidence_set` 区分两轮。首轮留下的 155 个协议线索与 205 个空值都已逐格记录。补核的 360 格中，123 格数字相同，25 格数字不同，53 格有单独观测，1 格仅确认标称值。数字相同也要对照报告版本、测试划分和推理预算。
+运行 `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` 将[补核记录](../reports/benchmark_followup.tsv)按快照路径与首轮摘录配对。可用 `evidence_set` 区分两轮。首轮留下的 150 个协议线索与 237 个空值都已逐格记录。补核的 387 格中，145 格数字相同（`same_number`），47 格有单独观测（`separate_observation`），1 格仅确认标称值（`nominal`）。数字相同也要对照报告版本、测试划分和推理预算。
 
-其余 158 格保持空值。其中 67 格在所引原表未列出，65 格未能匹配，18 格来源未给出值，5 格不适用，3 格属元数据。例如，不能把其他任务的 54.1% 记到 WorldSense。FocalCodec 的训练说明写标称 50 Hz，表 1 给出的值为 50.5。两者均可由 `note` 和 `locator` 回查。
+其余 194 格保持空值。其中 103 格在所引原表未列出（`not_listed`），65 格未能匹配（`unmatched`），18 格来源未给出值（`source_missing`），5 格不适用（`not_applicable`），3 格属元数据（`metadata`）。例如，不能把其他任务的 54.1% 记到 WorldSense。FocalCodec 的训练说明写标称 50 Hz，表 1 给出的值为 50.5。两者均可由 `note` 和 `locator` 回查。
 
 ## 首轮字段的证据范围
 
-2026-12-13 复核覆盖 51 份资料的 160 个表内模型行。分母包含参数、测试条件、空值及部分元数据。共 1,154 个字段，其中 794 个已有原始出处定位。自动检查能发现转录和口径漂移，未复跑上游实验。
+2026-12-25 复核覆盖 57 份资料的 204 个表内模型行（此前纠偏与增补值已并入 2026-12-25 快照基线）。分母包含参数、测试条件、空值及部分元数据。共 1,211 个字段，其中 824 个已有原始出处定位。自动检查能发现转录和口径漂移，未复跑上游实验。
 
 | 字段状态 | 数量 | 怎样解读 |
 |---|---:|---|
-| `table_checked` | 722 | 数值与标明的来源一致。单位换算见原表列名。 |
-| `corrected_context` | 40 | 原值能定位，但原测试集、硬件或指标名称需要修正。 |
-| `corrected` | 11 | 指定来源的数值与旧值不同。须连同版本和配置引用。 |
-| `supplemented` | 18 | 快照留空，指定版本提供了数值。 |
+| `table_checked` | 784 | 数值与标明的来源一致。单位换算见原表列名。 |
+| `corrected_context` | 37 | 原值能定位，但原测试集、硬件或指标名称需要修正。 |
 | `source_missing` | 3 | 原表以横线注明缺值。 |
-| `protocol_only` | 155 | 仅有协议或来源线索，尚未确认该项。 |
-| `missing` | 205 | 快照留空，无法从本轮摘录判断缺值原因。 |
+| `protocol_only` | 150 | 仅有协议或来源线索，尚未确认该项。 |
+| `missing` | 237 | 快照留空，无法从本轮摘录判断缺值原因。 |
 
 | 矩阵 | 有独立定位 / 全部字段 | 阅读时先查 |
 |---|---:|---|
 | 1 语音识别 | 146 / 153 | 数据集组成、发布日期、测吞吐的设备和批量 |
-| 2 语音合成 | 148 / 231 | 测试集、参考音频、提示策略和评分面板 |
-| 3 音频编解码 | 141 / 220 | 码本数、采样率、码率、带宽与测试语种 |
-| 4 音频理解 | 47 / 133 | 测试划分、推理模式和评委 |
+| 2 语音合成 | 148 / 250 | 测试集、参考音频、提示策略和评分面板 |
+| 3 音频编解码 | 162 / 226 | 码本数、采样率、码率、带宽与测试语种 |
+| 4 音频理解 | 54 / 165 | 测试划分、推理模式和评委 |
 | 5 全双工与语音助手 | 114 / 156 | 事件分母、版本、时间单位和测试检查点 |
-| 6 多模态与长音频 | 11 / 70 | 视频长度、音轨、字幕和单工模式 |
-| 7 视频配音、音乐与分离 | 187 / 191 | 采样预算、声学评测条件、主观面板 |
+| 6 多模态与长音频 | 13 / 71 | 视频长度、音轨、字幕和单工模式 |
+| 7 视频配音、音乐与分离 | 187 / 190 | 采样预算、声学评测条件、主观面板 |
 
 ## 容易误读的地方
 
@@ -66,9 +64,9 @@ Use `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` or replac
 
 Run the commands above to audit the frozen snapshot, export the queue, or inspect a JSON pointer. The original eight TSV columns preserve the snapshot value and its location. Read `reviewed_metric`, `reviewed_value`, `checked_on` and `note` alongside the source URL and locator.
 
-Of 1,154 fields, 794 have source-specific evidence, including eleven differing values, 40 changes of context, 18 additions to previously empty cells and three explicit dashes. The [second reading](../reports/benchmark_followup.tsv) covers the remaining 360 fields; run `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` for both rounds.
+Of 1,211 fields, 824 have source-specific evidence (`table_checked=784`, `corrected_context=37`, and `source_missing=3` explicit dashes). The [second reading](../reports/benchmark_followup.tsv) covers the remaining 387 fields (`protocol_only=150` and `missing=237`); run `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` for both rounds.
 
-Filter by `evidence_set`. The follow-up records 123 numeric matches, 25 differences, 53 separate observations and one nominal rate, while 158 cells stay null. Identical numbers do not establish equivalent protocols. A null reviewed value can mean a dash in the paper or an unresolved field. Check the status before interpreting it.
+Filter by `evidence_set`. The follow-up records 145 numeric matches (`same_number`), 47 separate observations (`separate_observation`), and 1 nominal rate (`nominal`), while 194 cells stay null (103 `not_listed`, 65 `unmatched`, 18 `source_missing`, 5 `not_applicable`, and 3 `metadata`). Identical numbers do not establish equivalent protocols. A null reviewed value can mean a dash in the paper or an unresolved field. Check the status before interpreting it.
 
 Use `legacy_asr_points()` for the six paired WER and RTFx results from [Open ASR Table 3](https://arxiv.org/html/2510.06961v1). The list includes the Instruct checkpoint of Phi 4 Multimodal. The Turbo variant of Whisper is absent from that table.
 

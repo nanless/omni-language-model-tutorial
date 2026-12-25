@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b443b249b1c4">
+<meta name="tutorial-source-digest" content="290e0f1f4f64">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -916,7 +916,7 @@ window.MathJax = {
       <h2>Omni &amp; Speech Language Model Tutorial: Overview &amp; Navigation</h2>
 <p>You whisper to your phone, "Check tomorrow's flights for me." Before the screen lights up, the voice assistant catches the hesitation in your pause and begins replying in under half a second. In richer settings, it also sees a live camera feed, notices a whistling kettle in the kitchen, senses urgency or sarcasm in your tone, and yields the floor the moment you cut in to change your mind. Starting from basic one-dimensional sound-wave sampling, this book follows a zero-forward-reference physical causal order to explain the mathematical principles, training and reinforcement learning methods, and real-time voice agent systems engineering behind speech, general-audio, and omni-modal language models.</p>
 <blockquote class="callout callout-guide">
-<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h4.2a1.8 1.8 0 0 1 1.8 1.8V13a1.4 1.4 0 0 0-1.4-1.4H3V3Z"/><path d="M13 3H8.8A1.8 1.8 0 0 0 7 4.8V13a1.4 1.4 0 0 1 1.4-1.4H13V3Z"/></svg><strong>Prerequisites &amp; Reading Guide</strong>: Information cutoff: 2026-12-25. All 26 main chapters, 8 source handbooks, 268 pinned upstream open-source repositories, 36 pure-NumPy kernels, 338 exercises, 169 bilingual figures, 112 deterministic audition clips (built from 18 real audio masters + 9 standalone real-voice excerpts), and 14 offline interactive tools (6 full labs + 8 chapter micro-simulators) run on an ordinary CPU laptop with zero GPU. Model API status, experiment versions, and measurement dates are listed separately; check the data split and input conditions before citing a leaderboard or estimating costs.</p>
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h4.2a1.8 1.8 0 0 1 1.8 1.8V13a1.4 1.4 0 0 0-1.4-1.4H3V3Z"/><path d="M13 3H8.8A1.8 1.8 0 0 0 7 4.8V13a1.4 1.4 0 0 1 1.4-1.4H13V3Z"/></svg><strong>Prerequisites &amp; Reading Guide</strong>: Information cutoff: 2026-12-25. All 26 main chapters, 8 source handbooks, 268 pinned upstream open-source repositories, 36 pure-NumPy kernels, 338 exercises, 39 pairs of bilingual chapter teaching SVGs + 169 bilingual figures, 112 deterministic audition clips (built from 18 real audio masters + 9 standalone real-voice excerpts), and 14 offline interactive tools (6 full labs + 8 chapter micro-simulators) run on an ordinary CPU laptop with zero GPU. Model API status, experiment versions, and measurement dates are listed separately; check the data split and input conditions before citing a leaderboard or estimating costs.</p>
 <ul>
 <li><strong>First-time setup &amp; auditory intuition</strong>: Open the zero-install <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 (Compression Bitrate &amp; Distortion)</a> and <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 (Full-Duplex Barge-In &amp; Latency)</a> first (see all 14 offline interactive tools in the <a href="../assets/readme/lab/README_EN.md">Interactive Tools Index</a>), then spend 15 minutes running your first pure-NumPy experiment in the <a href="00a_quickstart.html">Quickstart</a>.</li>
 <li><strong>Three high-frequency tool entry points</strong>: Look up terms as you read in the <a href="../site_en/glossary.html">Interactive Plain-Language Glossary (glossary.html)</a> (backed by the source <a href="../docs/glossary.md#english">151-Term Bilingual Glossary</a>); inspect the <a href="../site_en/ecosystem.html">Ecosystem &amp; Three-Track Cost Dashboard (ecosystem.html)</a> as of 2026-12-25, covering 268-repo license audits, 7 like-for-like state-of-the-art (SOTA) benchmark matrices, and shutdown/three-track pricing; and browse semantic lab commands with <code>python3 scripts/omni_lab.py list</code>.</li>
@@ -1278,7 +1278,7 @@ window.MathJax = {
 </blockquote>
 <details class="tutorial-disclosure details-reading">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/></svg>Further Reading: Visual Navigation Table of All 169 Figures and Three Figure-Reading Rules</summary>
-<p>The book includes 169 numbered bilingual figures (99 pure-NumPy quantitative plots + 70 conceptual architecture and mechanism diagrams) plus the hero global vector relay map. Three figure-reading habits help most: (1) on architecture diagrams, locate inputs and outputs first, then trace arrows to see where tensor dimensions shrink; (2) on quantitative plots, scan axis units, log scales, and red threshold lines first; (3) on comparison charts, look for knees, crossovers, and failure boundaries before reading the derivation.</p>
+<p>The book includes 39 pairs of bilingual chapter teaching SVGs (including the hero global vector relay map) and 169 numbered bilingual figures (99 pure-NumPy quantitative plots + 70 conceptual architecture and mechanism diagrams). Three figure-reading habits help most: (1) on architecture diagrams, locate inputs and outputs first, then trace arrows to see where tensor dimensions shrink; (2) on quantitative plots, scan axis units, log scales, and red threshold lines first; (3) on comparison charts, look for knees, crossovers, and failure boundaries before reading the derivation.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Chapter Scope / Figure Count)"><table>
 <thead>
 <tr>
@@ -1471,7 +1471,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
     </footer>
   </main>
   </div>

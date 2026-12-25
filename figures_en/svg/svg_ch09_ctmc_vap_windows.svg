@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 633" width="1140" height="633" role="img" aria-label="Full-Duplex 4-State CTMC Rate Ring &amp; VAP Future 2.0 s Windows (Ch09 §9.4)">
+  <title>Full-Duplex 4-State CTMC Rate Ring &amp; VAP Future 2.0 s Windows (Ch09 §9.4)</title>
+  <desc>Left: 4-state transition hazards and mean holding times from generator Q (Eq. 9-22); Right: VAP 4-window 8-bit 256-state aggregation</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="631.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2" />
+  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Full-Duplex 4-State CTMC Rate Ring &amp; VAP Future 2.0 s Windows (Ch09 §9.4)</text>
+  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: 4-state transition hazards and mean holding times from generator Q (Eq. 9-22); Right: VAP 4-window 8-bit 256-state aggregation</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="539" height="468" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
+  <rect x="23" y="81" width="537" height="30" fill="#0F6A73" rx="6" />
+  <rect x="23" y="104" width="537" height="7" fill="#0F6A73" />
+  <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) 4-State CTMC Transition-Rate Ring (Generator Q, s^−1, Eq. 9-22)</text>
+  <path d="M 223.5 162 Q 118 182 102 268" fill="none" stroke="#0F6A73" stroke-width="1.9" marker-end="url(#arrow-teal)" />
+  <rect x="114" y="182" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#8BC5CB" stroke-width="1" />
+  <text x="138" y="192" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.5</text>
+  <path d="M 148 270 Q 186 232 245.5 194" fill="none" stroke="#475569" stroke-width="1.9" marker-end="url(#arrow-slate)" />
+  <rect x="178" y="228" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#C5BEB0" stroke-width="1" />
+  <text x="202" y="238" font-size="9.2" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.6</text>
+  <path d="M 359.5 162 Q 465 182 481 268" fill="none" stroke="#5B4B9A" stroke-width="1.9" marker-end="url(#arrow-indigo)" />
+  <rect x="421" y="182" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#BEB5E0" stroke-width="1" />
+  <text x="445" y="192" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3.0</text>
+  <path d="M 435 270 Q 397 232 337.5 194" fill="none" stroke="#475569" stroke-width="1.9" marker-end="url(#arrow-slate)" />
+  <rect x="357" y="228" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#C5BEB0" stroke-width="1" />
+  <text x="381" y="238" font-size="9.2" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.4</text>
+  <path d="M 102 328 Q 118 414 223.5 434" fill="none" stroke="#B45309" stroke-width="1.9" marker-end="url(#arrow-amber)" />
+  <rect x="114" y="396" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#E8C38A" stroke-width="1" />
+  <text x="138" y="406" font-size="9.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.4</text>
+  <path d="M 245.5 404 Q 186 364 148 326" fill="none" stroke="#0F6A73" stroke-width="1.9" marker-end="url(#arrow-teal)" />
+  <rect x="178" y="348" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#8BC5CB" stroke-width="1" />
+  <text x="202" y="358" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.8</text>
+  <path d="M 481 328 Q 465 414 359.5 434" fill="none" stroke="#B45309" stroke-width="1.9" marker-end="url(#arrow-amber)" />
+  <rect x="421" y="396" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#E8C38A" stroke-width="1" />
+  <text x="445" y="406" font-size="9.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.8</text>
+  <path d="M 337.5 404 Q 397 364 435 326" fill="none" stroke="#5B4B9A" stroke-width="1.9" marker-end="url(#arrow-indigo)" />
+  <rect x="357" y="348" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#BEB5E0" stroke-width="1" />
+  <text x="381" y="358" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.0</text>
+  <line x1="291.5" y1="402" x2="291.5" y2="196" stroke="#B42318" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-red)" />
+  <rect x="235.5" y="286" width="112" height="24" fill="#FFF6F5" rx="5" stroke="#E9A9A4" stroke-width="1" />
+  <text x="291.5" y="298" font-size="9" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Both stop λ_30=0.2</text>
+  <rect x="223.5" y="136" width="136" height="56" fill="#EFECE5" rx="8" stroke="#475569" stroke-width="1.7" />
+  <text x="291.5" y="154" font-size="10.2" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">0:(0,0) Silence</text>
+  <text x="291.5" y="175" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hold 0.222 s</text>
+  <rect x="42" y="270" width="136" height="56" fill="#E6F4F5" rx="8" stroke="#0F6A73" stroke-width="1.7" />
+  <text x="110" y="288" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1:(1,0) User Only</text>
+  <text x="110" y="309" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hold 0.500 s</text>
+  <rect x="405" y="270" width="136" height="56" fill="#F0EEF9" rx="8" stroke="#5B4B9A" stroke-width="1.7" />
+  <text x="473" y="288" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2:(0,1) System Only</text>
+  <text x="473" y="309" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hold 0.455 s</text>
+  <rect x="223.5" y="404" width="136" height="56" fill="#FDF3E2" rx="8" stroke="#B45309" stroke-width="1.7" />
+  <text x="291.5" y="422" font-size="10.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3:(1,1) Overlap</text>
+  <text x="291.5" y="443" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hold 0.200 s</text>
+  <rect x="34" y="476" width="515" height="60" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1" />
+  <text x="46" y="495" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Competing-Risk Jump Ratios R_ij = Q_ij / (−Q_ii) (Eq. 9-22, E09-17):</text>
+  <text x="46" y="517" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Silence exit: System 66.7% vs. User 33.3% | • Overlap: User barge-in 56.0%</text>
+  <rect x="579" y="80" width="539" height="468" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
+  <rect x="580" y="81" width="537" height="30" fill="#5B4B9A" rx="6" />
+  <rect x="580" y="104" width="537" height="7" fill="#5B4B9A" />
+  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) VAP Future 2.0 s Non-Uniform 4 Windows, 8-bit &amp; 256-State Sum (Eq. 9-25)</text>
+  <line x1="673" y1="138" x2="673" y2="286" stroke="#B42318" stroke-width="2" stroke-dasharray="4,2" />
+  <text x="673" y="132" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Now t</text>
+  <text x="663" y="160" font-size="9.4" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Window</text>
+  <text x="663" y="206" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">User u_k</text>
+  <text x="663" y="252" font-size="9.6" fill="#3E326E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sys. v_k</text>
+  <rect x="674.5" y="144" width="39.3" height="32" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.2" />
+  <text x="694.15" y="160" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.2s</text>
+  <rect x="674.5" y="188" width="39.3" height="34" fill="#FAF8F3" rx="4" stroke="#B8B09E" stroke-width="1" />
+  <text x="694.15" y="205" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="674.5" y="234" width="39.3" height="34" fill="#FAF8F3" rx="4" stroke="#B8B09E" stroke-width="1" />
+  <text x="694.15" y="251" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <text x="715.3" y="282" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+0.2s</text>
+  <rect x="716.8" y="144" width="81.6" height="32" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.2" />
+  <text x="757.6" y="160" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W1: 0.4 s</text>
+  <rect x="716.8" y="188" width="81.6" height="34" fill="#FAF8F3" rx="4" stroke="#B8B09E" stroke-width="1" />
+  <text x="757.6" y="205" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="716.8" y="234" width="81.6" height="34" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.5" />
+  <text x="757.6" y="251" font-size="10.5" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="799.9" y="282" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+0.6s</text>
+  <rect x="801.4" y="144" width="123.9" height="32" fill="#FDF3E2" rx="4" stroke="#B45309" stroke-width="1.2" />
+  <text x="863.35" y="160" font-size="9.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W2: 0.6 s</text>
+  <rect x="801.4" y="188" width="123.9" height="34" fill="#FAF8F3" rx="4" stroke="#B8B09E" stroke-width="1" />
+  <text x="863.35" y="205" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="801.4" y="234" width="123.9" height="34" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.5" />
+  <text x="863.35" y="251" font-size="10.5" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="926.8" y="282" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+1.2s</text>
+  <rect x="928.3" y="144" width="166.2" height="32" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.2" />
+  <text x="1011.4" y="160" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W3: 0.8 s</text>
+  <rect x="928.3" y="188" width="166.2" height="34" fill="#FAF8F3" rx="4" stroke="#B8B09E" stroke-width="1" />
+  <text x="1011.4" y="205" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <rect x="928.3" y="234" width="166.2" height="34" fill="#F0EEF9" rx="4" stroke="#5B4B9A" stroke-width="1.5" />
+  <text x="1011.4" y="251" font-size="10.5" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="1096" y="282" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">+2.0s</text>
+  <rect x="591" y="298" width="515" height="64" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.15" />
+  <text x="603" y="318" font-size="9.6" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Single 8-bit Joint Softmax (low 4 bits user u, high 4 bits system v):</text>
+  <text x="603" y="342" font-size="9.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s = Σ 2^k (u_k + 16 v_k) ∈ {0..255} | Example: s = 224 (System Shift)</text>
+  <text x="591" y="376" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Exact Mutually Exclusive Partition of 256 States (115 + 26 + 115 = 256):</text>
+  <rect x="591" y="392" width="231.35" height="44" fill="#E6F4F5" rx="5" stroke="#0F6A73" stroke-width="1.4" />
+  <text x="706.67" y="407" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">115 Hold States</text>
+  <text x="706.67" y="424" font-size="8.9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">usr &gt; sys (44.9%)</text>
+  <rect x="822.35" y="392" width="52.3" height="44" fill="#FDF3E2" rx="2" stroke="#B45309" stroke-width="1.4" />
+  <text x="848.5" y="407" font-size="9.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">26</text>
+  <text x="848.5" y="424" font-size="8.6" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Tie</text>
+  <rect x="874.65" y="392" width="231.35" height="44" fill="#F0EEF9" rx="5" stroke="#5B4B9A" stroke-width="1.4" />
+  <text x="990.33" y="407" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">115 Shift States</text>
+  <text x="990.33" y="424" font-size="8.9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">sys &gt; usr (44.9%)</text>
+  <rect x="591" y="452" width="515" height="78" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.15" />
+  <text x="603" y="472" font-size="9.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">TRP Yielding Anchor (E09-18, Exact Sum = 1.0000):</text>
+  <text x="603" y="494" font-size="9.6" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">P_shift = 0.9074   &gt;&gt;   P_hold = 0.0570   |   P_tie = 0.0355</text>
+  <text x="603" y="514" font-size="9.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">One joint distribution captures mutual exclusion, avoiding 8 independent Sigmoids.</text>
+  <rect x="22" y="562" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="562" width="4.5" height="49" fill="#0F6A73" rx="2" />
+  <text x="37" y="578.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Complementary models: 4-state CTMC solves sub-second turn competition via p(t) = p(0)exp(tQ) (from silence, system takes floor 66.7% vs. user 33.3%); VAP predicts future 2.0 s joint</tspan><tspan x="37" dy="15.9">activity via one 256-state Softmax split into 115 Hold / 115 Shift / 26 Tie states.</tspan></text>
+</svg>

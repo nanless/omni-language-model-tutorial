@@ -987,9 +987,9 @@
       "source_script_digest": "0062d524590fe28e",
       "source_script_sha256": "0062d524590fe28e1eb4b03e818b81b3ea87a31254de922b6bd39eda0bd405f4",
       "numerical_report": "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json",
-      "numerical_report_digest": "6f4f5356d43fdc1053b864ff99dfefd503404ea049b6a15fb748d820f8630c49",
+      "numerical_report_digest": "f7ab9671829a9fac3d6c762923e79f7e08e327675a5ae66c3760db18a542b9d4",
       "generator_inputs": {
-        "codes/chapters/ch00/SOURCES.lock.json": "01b3e9b6d332e7b6d908db9b7f41cfdab2ffd191828e0f2b4e48979a06116b75",
+        "codes/chapters/ch00/SOURCES.lock.json": "ecafa1bf51bf61968b2e4ed0bd0b3cdb35c303a631c766fdb648ca40a09e94ac",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
         "scripts/make_quant_part2.py": "0062d524590fe28e1eb4b03e818b81b3ea87a31254de922b6bd39eda0bd405f4",

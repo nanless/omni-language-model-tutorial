@@ -36,7 +36,7 @@ The canonical weekly schedules for all 26 documents live in Section 3 of **[Over
 
 ### 22.1.1 26 Main Documents, 8 Source Handbooks & Unified CLI `scripts/omni_lab.py`
 
-> **Canonical Repository Asset Baseline (2026-12 Freeze)**: **26** main monograph documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), **8** Layer-2 source and capstone handbooks (`HB-00`–`HB-07`), **268** pinned upstream open-source repositories across **9** categories (`SOURCES.lock.json`: 259 GitHub + 9 Hugging Face), **18** real audio master sources + **9** standalone LibriVox clips + **18** suites of **112** deterministic mechanism-verification WAVs, **169** bilingual figures (99 quant + 70 concept) plus **31** pairs of chapter instructional SVGs, **99** JSON verification reports, **36** pure-NumPy kernels, **338** runnable exercises, **14** offline interactive tools (6 integrated labs + 8 chapter micro-simulators), **7** apples-to-apples SOTA matrices, and **29** license traps (`L01–L29`).
+> **Canonical Repository Asset Baseline (2026-12 Freeze)**: **26** main monograph documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), **8** Layer-2 source and capstone handbooks (`HB-00`–`HB-07`), **268** pinned upstream open-source repositories across **9** categories (`SOURCES.lock.json`: 259 GitHub + 9 Hugging Face), **18** real audio master sources + **9** standalone LibriVox clips + **18** suites of **112** deterministic mechanism-verification WAVs, **169** bilingual figures (99 quant + 70 concept) plus **39** pairs of chapter instructional SVGs, **99** JSON verification reports, **36** pure-NumPy kernels, **338** runnable exercises, **14** offline interactive tools (6 integrated labs + 8 chapter micro-simulators), **7** apples-to-apples SOTA matrices, and **29** license traps (`L01–L29`).
 
 **Unified Semantic CLI (`scripts/omni_lab.py`)**: Because several chapters evolved past their original code package numbers (for example, Chapter 6 maps to `ch04` and Chapter 14 maps to `ch13`), invoke experiments by current chapter number, exercise ID, or triage card via `omni_lab.py`:
 
@@ -150,7 +150,7 @@ See [Chapter 15](15_evaluation-benchmarks-selection.md) and [HB-06](../codes/cha
 
 <a name="sec-22-2-3"></a>
 
-### 22.2.3 2020–2026 Evolution Timeline & Five-Tier Licensing Compliance Index
+### 22.2.3 2020–2026 Evolution Timeline
 
 | Evolution Wave | Window | Core Paradigm Breakthrough | Representative Systems & Papers |
 |---|---|---|---|
@@ -159,7 +159,9 @@ See [Chapter 15](15_evaluation-benchmarks-selection.md) and [HB-06](../codes/cha
 | **Wave 3: Native Full-Duplex & Thinker–Talker** | `2024.05–2025` | End-to-end duplex breaks the 300 ms barrier; 3D TMRoPE and decoupled backbones dominate | GPT-4o, Moshi/Mimi, SyncLLM, GLM-4-Voice, CosyVoice 2, Qwen2.5/3-Omni, SAM Audio |
 | **Wave 4: Ultra-Low-Hz, Audio RL, Tokenizer-Free & Dual-Brain Agents** | `2025.11–2026.12` | 6.25–12.5 Hz causal tokens; audio RL aligns reasoning and timing; continuous/diffusion LMs and cerebellum–brain fencing productionize | Step-Audio-R1, MiMo-Audio, Qwen-TTS-12Hz, ZipCodec, PersonaPlex-7B, MiniCPM-o 4.5, Qwen3.5/3.8-Omni, T-Mimi, VoxServe, VibeVoice, DIFFA-2, Gander, DuplexPO, `gemini-live-1/duplex-1`, `gemini-4-live`, `gpt-live-1.1/1.2`, Meta Muse Realtime Voice, Voxtral 3.1, ZONOS3-Small, `qwen3.8-omni-flash-realtime` |
 
-#### Five-Tier Open-Source License Policy & Commercial API Compliance (Single-Source Index)
+<a name="sec-22-2-4"></a>
+
+### 22.2.4 Five-Tier Open-Source License Policy & Commercial API Compliance (Single-Source Index)
 
 Before commercial launch, consult the **five-tier open-source license policy** maintained in [Chapter 15 §15.5.2](15_evaluation-benchmarks-selection.md#sec-15-5-2) and [HB-06 §3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) (`permissive`, `weak_copyleft`, `strong_copyleft (GPL-3.0)`, `non_commercial`, `custom_commercial_terms`), layered with four-layer audits (code, weights, corpora, embedded dependencies) and synthetic watermarking rules (EU AI Act Art. 50, GB 45438-2025). The full ledger pins **268 upstream repositories across 9 categories** (`SOURCES.lock.json`) and **29 license traps (`L01–L29`)**.
 
@@ -354,7 +356,7 @@ The table below unifies all **three V2V latency benchmarks** across the book (ma
 | Offline `RTF=0.31`, yet live streams pile up timeouts | Divided by overlapping window instead of hop (`E21-08`), or decode hits HBM wall | Recompute hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$; check HBM util & CUDA Graph | Decouple Thinker–Talker, partition SMs, enable CUDA Graph, FP8 & 12.5 Hz codec |
 | 6/4-bit quantization keeps translation chrF flat while SER drops | Violates heterogeneous rule: Lexical Blindspot (`2609.26823v2` 6-bit `-3.71 pp`) & vocoder INT4 cliff | Run emotion & 4–7 kHz fricative probes (Red Line 4); audit Hessian sensitivity | LLM FP8/INT8, encoder FP16/W4A8, vocoder final two layers & head locked FP16/FP32 |
 | Commercial Realtime API bills surge `5–6×` on long calls | Dynamic per-turn timestamps or changing tool schemas break prefix cache (`O(K^2)` billing) | Audit `cached_tokens` hit rate & per-turn input token growth | Freeze static system prompt prefix, move dynamic state to tail, or evaluate break-even |
-| Self-hosted H100 cluster costs more than API after 6 months | Fixed GPU depreciation & MLOps payroll overlooked below break-even volume $M^*$ | Plug fully loaded costs into Eq. `(22-8)` (`280k–1,070k min/mo` typical) | Use cache-friendly API at low/mid scale; migrate to `vLLM-Omni / VoxServe` past $M^*$ |
+| Self-hosted H100 cluster costs more than API after 6 months | Fixed GPU depreciation & MLOps payroll overlooked below break-even volume $M^*$ | Plug fully loaded costs into Eq. `(22-8)`: typical `347k–1,119k min/mo` (`278k–1,071k min/mo` under `h_ha_0` if dual-GPU HA is amortized across workloads) | Use cache-friendly API at low/mid scale; migrate to `vLLM-Omni / VoxServe` past $M^*$ |
 
 <a name="sec-22-3-3"></a>
 

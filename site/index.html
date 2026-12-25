@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b3791f33f25b">
+<meta name="tutorial-source-digest" content="56562bbeee6b">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -919,7 +919,7 @@ window.MathJax = {
       <h2>全模态与语音语言模型教程 · 导读与导航</h2>
 <p>对着手机轻声说一句“帮我查一下明天的航班”，屏幕尚未亮起，语音助手已经听出你的犹豫停顿，在不到半秒内开口回应。在更复杂的场景里，它还要同时看见摄像头画面、分辨厨房里的水壶鸣叫、听出焦急或反讽语气，并在你临时插话改口时立刻收声。本书从最基础的一维声波采样出发，按零先用后定义的物理因果顺序，讲清语音、通用音频与全模态语言模型的数学原理、训练与强化学习方法，以及实时语音智能体的系统工程。</p>
 <blockquote>
-<p><strong>前置与阅读指引</strong>：信息截止日期：2026-12-25。全书 26 篇主文档、8 篇源码手册、268 个锁定上游开源仓、36 套纯 NumPy 内核、338 道练习、169 张双语插图、112 段确定性试听音频（基于 18 段真实音频母源 + 9 段独立真人切片）与 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）均可在普通 CPU 笔记本上零 GPU 运行；模型接口状态、实验版本与实测日期分列标注，引用榜单或核算成本前请核对数据划分与输入条件。</p>
+<p><strong>前置与阅读指引</strong>：信息截止日期：2026-12-25。全书 26 篇主文档、8 篇源码手册、268 个锁定上游开源仓、36 套纯 NumPy 内核、338 道练习、39 对章节教学 SVG + 169 张双语插图、112 段确定性试听音频（基于 18 段真实音频母源 + 9 段独立真人切片）与 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）均可在普通 CPU 笔记本上零 GPU 运行；模型接口状态、实验版本与实测日期分列标注，引用榜单或核算成本前请核对数据划分与输入条件。</p>
 <ul>
 <li><strong>首次上手与听觉直觉</strong>：先打开免安装的<a href="../assets/readme/lab/lab01_mel_rvq_codec.html">实验室 1（压缩码率与失真）</a>与<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">实验室 4（全双工打断与延迟）</a>（全部 14 枚离线交互工具见<a href="../assets/readme/lab/README.md">交互工具总索引</a>），再花 15 分钟跑通<a href="00a_quickstart.html">入门前哨</a>的第一个纯 NumPy 实验。</li>
 <li><strong>三大高频工具入口</strong>：随读随查的<a href="../site/glossary.html">互动白话词典（glossary.html）</a>（含源码版<a href="../docs/glossary.md">151 词双语术语表</a>）；截至 2026-12-25 的<a href="../site/ecosystem.html">全景生态与三轨成本看板（ecosystem.html）</a>，涵盖 268 仓许可体检、7 组同口径前沿基准（SOTA，当前公开最优水平）矩阵与停服/三轨计费；以及统一语义实验命令 <code>python3 scripts/omni_lab.py list</code>。</li>
@@ -1281,13 +1281,13 @@ window.MathJax = {
 </blockquote>
 <details class="tutorial-disclosure details-reading">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/></svg>扩展阅读：全书 169 张插图视觉导航总表与三句读图心法</summary>
-<p>全书配有 169 张中英双语编号图（99 张纯 NumPy 定量图 + 70 张架构与机理概念图）以及首屏矢量全局接力图。三句读图心法：① 看架构图先找输入和输出，顺箭头看张量尺寸如何缩小；② 看定量图先扫横纵轴单位、是否对数刻度以及红线阈值；③ 看对比图先找拐点、交叉点与失效边界，再回正文看推导。</p>
+<p>全书配有 39 对中英双语章节教学 SVG（含首屏矢量全局接力图）与 169 张中英双语编号图（99 张纯 NumPy 定量图 + 70 张架构与机理概念图）。三句读图心法：① 看架构图先找输入和输出，顺箭头看张量尺寸如何缩小；② 看定量图先扫横纵轴单位、是否对数刻度以及红线阈值；③ 看对比图先找拐点、交叉点与失效边界，再回正文看推导。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（篇段范围 / 配图总数）"><table>
 <thead>
 <tr>
 <th scope="col">篇段范围</th>
 <th scope="col" style="text-align: right;">配图总数</th>
-<th scope="col">各章图号分布与核心视觉抓手</th>
+<th scope="col">各章图号分布与核心图示要点</th>
 </tr>
 </thead>
 <tbody>
@@ -1474,7 +1474,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
     </footer>
   </main>
   </div>

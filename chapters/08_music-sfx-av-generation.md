@@ -8,7 +8,7 @@
 
 > **前置与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已了解[第 0 章](00_math-foundations.md)的 STFT/梅尔谱与 RoPE、[第 3 章](03_neural-codecs-tokenizers.md)的连续 VAE 与神经编解码器，以及[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 的 OT-CFM 直线流、Euler/中点积分与无分类器引导（CFG）。首遍顺读 §8.1～§8.4 主干与 5 道核心练习，二遍再展开各题提示与答案及拓展练习抽屉。全章 16 道零 GPU 纯 NumPy 验证脚本位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)，全量 268 仓模型谱系、同口径榜单与四层许可核验见[全景生态看板](../site/ecosystem.html)、[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) 与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
-> **最小操作指标盒 #3（音乐、音效、音视频生成与分离核心口径）**：以下五项指标贯穿全章，完整定义与四条音频评测红线见[第 15 章](15_evaluation-benchmarks-selection.md)与[附录 C §23.3](23_appendix-advanced-math.md#sec-23-3)。
+> **最小操作指标盒 #3（音乐、音效、音视频生成与分离核心口径）**：以下五项指标贯穿全章，完整定义与四条音频评测红线见[第 15 章](15_evaluation-benchmarks-selection.md)与[附录 C §23.3](23_appendix-advanced-math.md#sec-23-3)。其中 **FAD** 可理解为把真实录音与生成音频的特征点各看作一团高维“高斯椭圆云”，同时量出两团云中心点的距离和胖瘦朝向的差异；**SI-SDR** 则是逐采样点严格对齐波形，哪怕生成音色听起来一模一样、仅整体漂移 `1 ms`，在 `250 Hz` 处波峰已撞上零点，得分仍会瞬间崩塌。
 >
 > | 指标 | 方向 | 最小操作含义 | 工程红线提示 |
 > |---|---|---|---|
@@ -53,7 +53,7 @@
 
 ### 8.1.1 AdaLN-Zero 零初始化水阀（核心机制 1）
 
-**物理直觉**：把每层自注意力与前馈网络（FFN）出口的残差门控 $\boldsymbol{\alpha}$ 想象成一只水阀。训练第 0 步时把水阀拧紧（$\boldsymbol{\alpha}=\mathbf{0}$），音频潜特征直接沿残差主干原封不动流到输出，深层网络起步不会因为随机权重叠加而发散。
+**物理直觉**：把每层自注意力与前馈网络（FFN）上的三组 AdaLN-Zero 参数想象成录音台上的三排调音旋钮——$\boldsymbol{\gamma}$ 是通道增益旋钮（调信号幅度）、$\boldsymbol{\beta}$ 是直流偏置旋钮（抬高或压低基线）、出口处的 $\boldsymbol{\alpha}$ 则是一只总控水阀。训练第 0 步时把水阀拧紧（$\boldsymbol{\alpha}=\mathbf{0}$），音频潜特征直接沿残差主干原封不动流到输出，深层网络起步不会因为随机权重叠加而发散。
 
 给定音频潜序列 $\mathbf{X} \in \mathbb{R}^{T \times D}$ 与条件汇总向量 $\mathbf{c}_{\mathrm{emb}} \in \mathbb{R}^{D_c}$（由连续流时间 $\tau \in [0, 1]$ 的正弦傅里叶嵌入与时长、全局条件相加而成），单个 DiT 块先经零初始化线性层回归六组调制参数：
 
@@ -78,9 +78,21 @@ $$\begin{aligned}
 | $\boldsymbol{\beta}_1,\ \boldsymbol{\beta}_2$ | 调控 | 注入条件语义的通道级平移偏置 | $\in \mathbb{R}^{D}$，初始化为 $\mathbf{0}$ |
 | $\boldsymbol{\alpha}_1,\ \boldsymbol{\alpha}_2$ | 调控 | 残差支路出口门控“水阀” | $\in \mathbb{R}^{D}$，初始化为 $\mathbf{0}$ 实现严格恒等直通 |
 
-> **30 秒手算与退化极限检验**：取单帧二维向量 $\mathbf{h}=[1.0, 3.0]^\top$，经 $\mathrm{LN}$ 减均值 $2.0$ 除标准差 $1.0$ 得 $\bar{\mathbf{h}}=[-1.0, 1.0]^\top$。零初始化下 $\mathbf{W}_{\mathrm{mod}}=\mathbf{0}, \mathbf{b}_{\mathrm{mod}}=\mathbf{0}$，式 `(8-1)` 全零，代入式 `(8-2)` 得 $\mathbf{Y}=\mathbf{Z}=\mathbf{X}$，单块雅可比 $\partial\mathbf{Z}/\partial\mathbf{X}=\mathbf{I}$，实验 `E08-01` 测得输出误差 `0.0`、雅可比偏差 `< 1e-9`。待训练打开阀门，若 $\boldsymbol{\gamma}=[0.5, -0.5]^\top$、$\boldsymbol{\beta}=[2.0, -1.0]^\top$，则 $\tilde{\mathbf{h}}=[1.5\times(-1.0)+2.0,\; 0.5\times 1.0-1.0]^\top=[0.5, -0.5]^\top$。
->
-> **为何必须写 `(1+γ)` 而非裸写 `γ`？** 当 $\boldsymbol{\gamma}=\mathbf{0}$ 时，$(1+\boldsymbol{\gamma})\odot\mathrm{LN}(\mathbf{X})=\mathrm{LN}(\mathbf{X})\ne\mathbf{0}$，使第 0 步门控梯度 $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1 = \sum_{t}(\partial\mathcal{L}/\partial\mathbf{Y}_t)\odot\mathrm{Attn}(\mathrm{LN}(\mathbf{X}))_t \ne \mathbf{0}$ 顺利推开水阀；若改写为 $\boldsymbol{\gamma}\odot\mathrm{LN}(\mathbf{X})$，零初始化会把 $\mathbf{H}_1$ 清零并将 $\boldsymbol{\alpha},\boldsymbol{\gamma}$ 锁死在零梯度鞍点。
+**30 秒单帧 4 步手算与退化极限检验**：零初始化下 $\mathbf{W}_{\mathrm{mod}}=\mathbf{0}, \mathbf{b}_{\mathrm{mod}}=\mathbf{0}$，式 `(8-1)` 全零，代入式 `(8-2)` 得 $\mathbf{Y}=\mathbf{Z}=\mathbf{X}$，单块雅可比 $\partial\mathbf{Z}/\partial\mathbf{X}=\mathbf{I}$（实验 `E08-01` 测得输出误差 `0.0`、雅可比偏差 `< 1e-9`）。待训练打开阀门，取单帧二维向量 $\mathbf{h}=[1.0, 3.0]^\top$、$\boldsymbol{\gamma}=[0.5, -0.5]^\top$、$\boldsymbol{\beta}=[2.0, -1.0]^\top$，四步算清变换过程：
+
+| 步骤 | 运算操作 | 本步算式 | 输出向量 |
+|---|---|---|---|
+| `1` | 原始帧输入 | $\mathbf{h}$ | `[1.0, 3.0]` |
+| `2` | 无仿射 $\mathrm{LN}$ | 减均值 `2.0`、除标准差 `1.0` | `[-1.0, 1.0]` |
+| `3` | 通道缩放 $(1+\boldsymbol{\gamma})\odot\bar{\mathbf{h}}$ | `[1.5×(-1.0), 0.5×1.0]` | `[-1.5, 0.5]` |
+| `4` | 叠加偏置 $+\boldsymbol{\beta}$ | `[-1.5+2.0, 0.5-1.0]` | **`[0.5, -0.5]`** |
+
+**为何必须写 `(1+γ)` 而非裸写 `γ`？** 下表直接对照两种写法在第 0 步零初始化（$\boldsymbol{\gamma}=\mathbf{0},\ \boldsymbol{\alpha}=\mathbf{0}$）时的梯度命运：
+
+| 缩放写法 | 第 0 步支路输入 $\mathbf{H}_1$ | 门控梯度 $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1$ 与缩放梯度 | 训练起步状态 |
+|---|---|---|---|
+| **裸写 `γ`**：$\boldsymbol{\gamma}\odot\mathrm{LN}(\mathbf{X})$ | 恒等于 $\mathbf{0}$，注意力输入清零 | $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1=\mathbf{0}$ 且 $\partial\mathcal{L}/\partial\boldsymbol{\gamma}_1=\mathbf{0}$ | 陷入双向零梯度死锁，水阀永远拧不开 |
+| **标准 `(1+γ)`**：$(\mathbf{1}+\boldsymbol{\gamma})\odot\mathrm{LN}(\mathbf{X})$ | 保持 $\mathrm{LN}(\mathbf{X})\ne\mathbf{0}$ 正常通过 | $\sum_t(\partial\mathcal{L}/\partial\mathbf{Y}_t)\odot\mathrm{Attn}(\mathrm{LN}(\mathbf{X}))_t\ne\mathbf{0}$ | 门控梯度率先推开水阀，随后带动 $\boldsymbol{\gamma}$ 正常更新 |
 
 ![图113 音频流匹配 DiT 严格左到右数据流：AdaLN-Zero 显式调制连线与块外 Dual-CFG 和 REPA](../figures/fig113_concept_adaln_zero_dit.png)
 
@@ -114,15 +126,47 @@ $$\begin{aligned}
 | $\mathbf{z}_0,\ \mathbf{z}_1,\ \mathbf{z}_\tau$ | 状态 | 高斯先验噪声、目标干净潜变量与当前带噪潜变量 | $\in \mathbb{R}^{T\times D}$ |
 | $\mathbf{v}_\tau$ | 目标 | 沿单位圆切向定义的正交速度预测目标 | $\in \mathbb{R}^{T\times D}$，消元反演无分母奇点 |
 
-> **30 秒手算与对比检验**：取 $\tau=0.05$，得 $\alpha_{0.05}=\sin(0.025\pi)\approx 0.07846$、$\sigma_{0.05}\approx 0.99692$，信噪比 $\mathrm{SNR}=10\log_{10}(\alpha_\tau^2/\sigma_\tau^2)\approx \mathbf{-22.08\ \mathrm{dB}}$。固定 $\mathbf{z}_\tau$，对预测施加 $+0.001$ 扰动：$\epsilon$-预测反演放大倍数为 $\sigma_\tau/\alpha_\tau\approx 12.71\times$（还原误差 $-0.012706$），而式 `(8-3)` 的 $v$-预测放大倍数仅为 $\sigma_\tau\approx 0.9969\times$（还原误差 $-0.000997$），实验 `E08-02` 测得精确反演误差仅浮点精度 $2.22\times 10^{-16}$。退化极限：$\tau=0.5$ 时 $\alpha=\sigma=\sqrt{2}/2$，两种预测误差增益相等均为 $1.0$。
+**两行三角恒等消元与 $\epsilon$-预测对比**：把式 `(8-3)` 第一行两式分别乘以 $\alpha_\tau$ 与 $\sigma_\tau$ 做加减消元，利用 $\alpha_\tau^2 + \sigma_\tau^2 = 1$ 直接得到无分母的精确反演：
+
+$$\begin{aligned}
+\alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau &= (\alpha_\tau^2+\sigma_\tau^2)\mathbf{z}_1 + (\alpha_\tau\sigma_\tau - \sigma_\tau\alpha_\tau)\mathbf{z}_0 = \mathbf{z}_1, \\
+\sigma_\tau\mathbf{z}_\tau + \alpha_\tau\mathbf{v}_\tau &= (\sigma_\tau\alpha_\tau - \alpha_\tau\sigma_\tau)\mathbf{z}_1 + (\sigma_\tau^2+\alpha_\tau^2)\mathbf{z}_0 = \mathbf{z}_0
+\end{aligned}$$
+
+其中交叉项恰好一正一负抵消，全程无需任何除法。反观传统 $\epsilon$-预测（直接预测噪声 $\hat{\boldsymbol{\epsilon}}\approx\mathbf{z}_0$），反推干净信号必须除以信号系数 $\alpha_\tau$：
+
+$$\hat{\mathbf{z}}_1^{(\epsilon)} = \frac{\mathbf{z}_\tau - \sigma_\tau\,\hat{\boldsymbol{\epsilon}}}{\alpha_\tau}$$
+
+式中分母 $\alpha_\tau$ 在 $\tau\to 0$ 极低信噪比区趋近于 `0`，会成倍放大预测偏差。取 $\tau=0.05$（$\alpha_{0.05}\approx 0.07846,\ \sigma_{0.05}\approx 0.99692,\ \mathrm{SNR}\approx\mathbf{-22.08\ \mathrm{dB}}$），固定 $\mathbf{z}_\tau$ 并施加 `+0.001` 预测扰动，下表对比两种预测方式（实验 `E08-02` 精确反演误差仅浮点精度 $2.22\times 10^{-16}$；退化极限 $\tau=0.5$ 时 $\alpha=\sigma=\sqrt{2}/2$，两者增益均为 `1.0`）：
+
+| 预测目标 | 干净信号反演公式 | $\tau=0.05$ 误差放大倍数 | `+0.001` 扰动还原误差 |
+|---|---|---|---|
+| **$\epsilon$-预测**（预测噪声） | $(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$ | $\sigma_\tau/\alpha_\tau\approx\mathbf{12.71\times}$ | `-0.012706`（低信噪比剧烈放大） |
+| **$v$-预测**（式 `8-3` 切向速度） | $\alpha_\tau\mathbf{z}_\tau - \sigma_\tau\hat{\mathbf{v}}_\tau$ | $\sigma_\tau\approx\mathbf{0.9969\times}$ | **`-0.000997`**（有界平滑无奇点） |
 
 **与 OT-CFM 直线流的增量对比（回引[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 式 `5-9`～`5-10`）**：第 5 章已完整推导 OT-CFM 匀速直线插值 $\mathbf{z}_\tau=(1-\tau)\mathbf{z}_0+\tau\mathbf{z}_1$ 与常速度回归目标 $\mathbf{u}_\tau=\mathbf{z}_1-\mathbf{z}_0$。在宽带音效与长曲生成中，OT-CFM 取代式 `(8-3)` 三角弯曲路径的关键优势是**路径曲率归零**：对式 `(8-3)` 求二阶导得加速度 $\ddot{\mathbf{z}}_\tau=-(\frac{\pi}{2})^2\mathbf{z}_\tau$，正交端点弧弦曲折度 $\rho_{\mathrm{len}}=\pi/(2\sqrt{2})\approx 1.1107$；而 OT-CFM 加速度恒为零，曲折度为 `1`、曲率为 `0`。
 
 实验 `E08-03` 在四维潜向量上验证了这一阶数律：弯曲 VP 轨迹在 4 步 Euler 下终点误差达 `0.2895`，换 4 步中点法（RK2，共 8 次前向）降至 `0.0204`，16 步中点法再压至 `0.0014`；OT-CFM 直线轨迹 1 步 Euler 即精确归零。真实网络因多条条件路径在空间交叉、平方损失输出条件期望 $\mathbb{E}[\mathbf{z}_1-\mathbf{z}_0\mid\mathbf{z}_\tau,\tau,\mathbf{c}]$ 而仍需 $10\sim 25$ 步积分，进一步压缩至 1～4 步的 MeanFlow 蒸馏见[第 14 章 §14.4](14_streaming-serving-edge.md#sec-14-4)。
 
-**Dual-CFG 跨模态排序与削波红线（回引[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 式 `5-16`）**：当音频生成同时受两组异质条件 $(\mathbf{c}_1, \mathbf{c}_2)$ 控制（如视频画面 $\mathbf{c}_v$ 与文本音色 $\mathbf{c}_t$，或歌词与风格标签），直接复用第 5 章式 `(5-16)` 的块外三路链式差分 $\tilde{\mathbf{v}}_\theta=\mathbf{v}_\theta(\varnothing,\varnothing)+w_1(\mathbf{v}_\theta(\mathbf{c}_1,\varnothing)-\mathbf{v}_\theta(\varnothing,\varnothing))+w_2(\mathbf{v}_\theta(\mathbf{c}_1,\mathbf{c}_2)-\mathbf{v}_\theta(\mathbf{c}_1,\varnothing))$。由贝叶斯链式法则可知该分解不满足交换律，**时序锚点更严的模态（视频帧或歌词）须排在首位 $\mathbf{c}_1$**，让第二项仅提取增量语义而不重复计数。
+**Dual-CFG 跨模态排序与削波红线（回引[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 式 `5-16`）**：当音频生成同时受两组异质条件 $(\mathbf{c}_1, \mathbf{c}_2)$ 控制（如视频画面 $\mathbf{c}_v$ 与文本音色 $\mathbf{c}_t$，或歌词与风格标签），把第 5 章式 `(5-16)` 的块外三路链式差分展开为三行：
 
-实操还须盯紧 VAE 流形半径带来的削波上限：正相关双增量会斜切 $(w_v, w_t)$ 平面，当联合权重超出动态余量时引发高频金属啸叫。实验 `E08-05` 固定 $w_1=3.0$、截断半径 $3.5$，当 $w_2$ 从 $1.0$ 升至 $10.0$ 时，削波溢出由 `0.0` 飙升至 `6.379`；同时每步需做 3 次网络前向，推理开销为单 CFG 的 $1.5\times$。
+$$\begin{aligned}
+\tilde{\mathbf{v}}_\theta(\mathbf{z}_\tau, \tau)
+&= \mathbf{v}_\theta(\varnothing, \varnothing) \\
+&\quad + w_1\Bigl(\mathbf{v}_\theta(\mathbf{c}_1, \varnothing) - \mathbf{v}_\theta(\varnothing, \varnothing)\Bigr) \\
+&\quad + w_2\Bigl(\mathbf{v}_\theta(\mathbf{c}_1, \mathbf{c}_2) - \mathbf{v}_\theta(\mathbf{c}_1, \varnothing)\Bigr)
+\end{aligned}$$
+
+其中第一行是无条件底噪速度，第二行以权重 $w_1$ 单独拉入首要条件 $\mathbf{c}_1$ 的净增量，第三行在已固定 $\mathbf{c}_1$ 的前提下以权重 $w_2$ 仅提取次要条件 $\mathbf{c}_2$ 的增量语义。打个生活比方：配乐时应先让鼓手盯着无声画面踩准每一个撞击重拍（固定时序骨架 $\mathbf{c}_1$），再请音色师在不挪动鼓点的前提下按文本提示把鼓皮调成潮湿木质或清脆金属（微调音色 $\mathbf{c}_2$）；由贝叶斯链式法则可知该分解不可交换，**时序锚点更严的模态（视频帧或歌词）须排在首位 $\mathbf{c}_1$**。
+
+实操还须盯紧 VAE 流形半径带来的削波上限：正相关双增量会斜切 $(w_v, w_t)$ 平面，当联合权重越过动态余量时引发高频金属啸叫，且每步需 3 次网络前向（为单 CFG 的 `1.5×`）。下表列出实验 `E08-05` 固定 $w_1=3.0$、截断半径 `3.5` 时的四档削波实测：
+
+| 文本权重 $w_2$（固定 $w_1=3.0$） | 合成速度模长 $\Vert \tilde{\mathbf{v}}\Vert _2$ | 越界削波溢出量（超半径 `3.5`） | 听感状态 |
+|---|---|---|---|
+| `1.0` | `2.587` | **`0.000000`** | 落在流形安全区内，音色自然 |
+| `3.0` | `3.836` | `0.336014` | 轻度触边，高频开始发硬 |
+| `6.0` | `6.308` | `2.808328` | 明显越界，出现金属过饱和 |
+| `10.0` | `9.879` | **`6.379018`** | 严重削顶啸叫，瞬态波形失真 |
 
 ![图40 Dual-CFG 双条件权重帕累托等高面与同参数三步速度矢量几何分解](../figures/fig40_ch08_dual_cfg_pareto.png)
 
@@ -132,15 +176,19 @@ $$\begin{aligned}
 
 ### 8.1.3 时长条件、掩码 ODE 局部重绘与 REPA 语义对齐（核心机制 3）
 
-**时长条件与掩码 ODE 重绘**：Stable Audio（`arXiv:2402.04825`）向模型注入片段起点 `seconds_start` 与总时长 `seconds_total` 嵌入，使模型区分“180 秒长曲前奏”与“10 秒独立短音效”（实验 `E08-04` 中二者 10 秒窗口嵌入余弦仅 `0.4950`，前奏对比尾奏低至 `0.3009`）。若要在不重生成整曲的前提下修补局部瑕疵区间（Inpainting / DAW 重绘），记已知潜序列为 $\mathbf{z}_{\mathrm{known}}$、二值掩码为 $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^{T}$（`1` 为待重绘区，`0` 为保留区）。保留区不能直接填干净潜态，否则流时间 $\tau=0.2$ 时相邻区域出现巨大信噪比断层；须在每步将保留区钳位在同水位直线桥上：
+**时长条件与掩码 ODE 重绘**：Stable Audio（`arXiv:2402.04825`）向模型注入片段起点 `seconds_start` 与总时长 `seconds_total` 嵌入，使模型区分“180 秒长曲前奏”与“10 秒独立短音效”（实验 `E08-04` 中二者 10 秒窗口嵌入余弦仅 `0.4950`，前奏对比尾奏低至 `0.3009`）。若要在不重生成整曲的前提下修补局部瑕疵区间（Inpainting / DAW 重绘），记已知潜序列为 $\mathbf{z}_{\mathrm{known}}$、二值掩码为 $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^{T}$（`1` 为待重绘区，`0` 为保留区）。把正在去噪的音频想象成笼罩在雾气里的雕塑：在流时间 $\tau=0.2$ 时待重绘区还有 `80%` 浓雾，如果直接把完全清晰的保留区硬贴在旁边，接缝就会像晴天撞上浓雾墙产生突变爆音；因此每一步都要按当前进度 $\tau$ 给保留区也罩上**同浓度雾气**，等 $\tau$ 走到 `1` 时全段一起散雾无缝贴合：
 
 $$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-4}$$
 
-> **符号速译**：$\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^T$ 为时间维二值重绘掩码；$\mathbf{z}_{\mathrm{known}}\in\mathbb{R}^{T\times D}$ 为已知上下文干净潜序列；$\mathbf{z}_0$ 为与待重绘区共享起点的初始高斯噪声；$\tau=1$ 时保留区精确回归 $\mathbf{z}_{\mathrm{known}}$。
->
-> **30 秒边界修复验算**：在实验 `E08-06` 中，先抹去隐藏区 `[10, 22)`，仅由第 9、22 帧线性插值出边界目标 $h$ 并驱动松弛速度场 $\mathrm{d}z/\mathrm{d}\tau=h-z$，其精确解析解为 $z(1)=h+(z_0-h)/e$。16 步中点法使 20 帧保留区最大误差严格为 **`0.0`**，隐藏区积分 RMSE 仅 `0.000303`，而相对真实隐藏正弦的修复 RMSE 为 `0.694878`——这清晰区分了“数值积分误差”与“模型先验修复误差”。
+| 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
+|---|---|---|---|
+| $\mathbf{m}_{\mathrm{bin}}$ | 调控 | 时间维二值掩码，`1` 标待重绘区、`0` 标保留区 | $\in\{0,1\}^T$ |
+| $\mathbf{z}_{\mathrm{known}},\ \mathbf{z}_0$ | 输入 | 保留区干净上下文潜序列与全段共享的初始高斯噪声 | 各 $\in\mathbb{R}^{T\times D}$ |
+| $\mathbf{z}_\tau^{\mathrm{clamp}}$ | 目标 | 经同浓度加噪钳位后送入本步 ODE 的完整潜态 | $\in\mathbb{R}^{T\times D}$；$\tau=1$ 时保留区精确回归 $\mathbf{z}_{\mathrm{known}}$ |
 
-**REPA 中间层表征对齐（核心机制 3）**：让纯随机初始化的音频 DiT 同时学会底层去噪与高层语义收敛很慢。**表征对齐损失（REPA，Yu 等，`arXiv:2410.06940`）**像给中途爬山的模型配一名向导：用轻量投影 $h_\phi$ 把 DiT 早中第 $l$ 层隐状态 $\mathbf{h}_t^{(l)}$ 对齐到冻结音频自监督教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame），仅在训练期生效、推理期完全丢弃：
+> **30 秒边界修复验算**：实验 `E08-06` 抹去隐藏区 `[10, 22)`，仅由可见边界第 9、22 帧线性插值出目标 $h$，并构造一个有精确解析解的**积分器测试玩具标尺** $\mathrm{d}z/\mathrm{d}\tau=h-z$（非真实神经网络速度场，精确解为 $z(1)=h+(z_0-h)/e$）。16 步中点法使 20 帧保留区最大误差严格为 **`0.0`**，隐藏区相对解析解的数值积分 RMSE 仅 `0.000303`，而相对真实隐藏正弦的修复 RMSE 为 `0.694878`——借此把“ODE 数值积分误差”与“模型先验修复误差”彻底拆开。
+
+**REPA 中间层表征对齐（核心机制 3）**：让纯随机初始化的音频 DiT 同时学会底层去噪与高层语义收敛很慢。**表征对齐损失（REPA，Yu 等，`arXiv:2410.06940`）**像给中途爬山的模型配一名向导：用轻量投影 $h_\phi$ 把 DiT 早中第 $l$ 层隐状态 $\mathbf{h}_t^{(l)}$ 对齐到冻结音频自监督教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame），仅在训练期生效、推理期完全丢弃。由于余弦相似度越大代表越对齐（上限 `+1`），而优化器执行梯度下降“最小化”损失，式前加**负号**就把“最大化相似度”转为标准的最小化目标（理想最优值 `-1`）：
 
 $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-5}$$
 
@@ -157,10 +205,10 @@ $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\
 
 **三步读懂图 41**：① 左图 (a) 中绿色 OT-CFM 沿恒定速度走 4 步 Euler 准确命中目标星标，而深蓝弯曲轨迹走 4 步 Euler 沿切线外飘至 $z_2\approx 2.5$（红叉）。② 右图 (b) 为**教学示意曲线（本书参数化设定，非真实训练实测）**：在预设阈值 `CLAP-FAD = 2.5` 处，示意挂接 REPA 教师后将优化步数由 `288k` 压至 `60k`（`4.8×` 趋势加速）。③ OT-CFM 压缩**推理步数**，REPA 压缩**训练步数**，共同构成现代 1D 音频 DiT 主干配方。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Sim-08 互动实验室：OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 过冲">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3 互动实验室：OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 过冲">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Sim-08 互动实验室：OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 过冲
+      Lab 3 互动实验室：OT-CFM 直线 ODE 轨迹、弯曲路径与高 CFG 过冲
       <span class="sim-embed-sub">拖动步数与引导权重滑块，直观对比直线流、弯曲 VP 漂移与高 CFG 金属削波反例</span>
     </div>
     <div class="sim-embed-actions">
@@ -207,7 +255,15 @@ $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\
 
 **物理直觉**：让纯开环自回归模型一口气写完四分钟歌曲，就像让没有节拍器和总谱的乐手闭眼即兴演奏上百小节——哪怕每小节只抢拍 $2.5\ \mathrm{ms}$ 并带一点随机抖动，误差也会逐小节累加，到第三分钟彻底脱轨；同时，高帧率多码本会把四分钟音乐拉成近五万步序列，二次注意力迅速触顶。
 
-设歌曲时长 $D$ 秒、编解码帧率 $f_r$、有效码本数 $Q_{\mathrm{eff}}$，记开环自回归每小节引入独立同分布定时误差 $\delta_k \sim (\mu_{\mathrm{bias}}, \sigma_{\mathrm{jit}}^2)$，则全曲序列长度与第 $b$ 小节累积节拍漂移 $E_b=\sum_{k=1}^{b}\delta_k$ 的均方误差满足：
+**先拆解节拍漂移的“均值平方 + 方差”展开**：开环自回归每小节独立引入定时误差 $\delta_k\sim(\mu_{\mathrm{bias}}, \sigma_{\mathrm{jit}}^2)$，经过 $b$ 小节累积误差 $E_b=\sum_{k=1}^{b}\delta_k$ 的均值与方差各自叠加，再利用随机变量二阶矩恒等式 $\mathbb{E}[E_b^2]=(\mathbb{E}[E_b])^2+\mathrm{Var}(E_b)$ 展开：
+
+$$\begin{aligned}
+\mathbb{E}[E_b] &= \sum_{k=1}^{b}\mathbb{E}[\delta_k] = b\,\mu_{\mathrm{bias}}, \qquad
+\mathrm{Var}(E_b) = \sum_{k=1}^{b}\mathrm{Var}(\delta_k) = b\,\sigma_{\mathrm{jit}}^2, \\
+\mathbb{E}[E_b^2] &= \bigl(\mathbb{E}[E_b]\bigr)^2 + \mathrm{Var}(E_b) = b^2\,\mu_{\mathrm{bias}}^2 + b\,\sigma_{\mathrm{jit}}^2
+\end{aligned}$$
+
+其中系统偏置项按 $b^2$ 增长、随机抖动项只按 $b$ 增长——小节数翻倍时固定抢拍的能量膨胀 4 倍，而随机手抖只膨胀 2 倍。将该节拍漂移方程与歌曲总序列长度预算 $L_{\mathrm{seq}}$ 合记为：
 
 $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}}, \qquad \mathbb{E}\!\left[E_b^2\right] = b^2\,\mu_{\mathrm{bias}}^2 + b\,\sigma_{\mathrm{jit}}^2 \tag{8-6}$$
 
@@ -219,9 +275,31 @@ $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}}, \qquad \mathbb{E}\!\lef
 | $\mu_{\mathrm{bias}},\ \sigma_{\mathrm{jit}}$ | 参数 | 单小节系统性拍速偏置与零均值随机抖动标准差 | 单位 ms；偏置按 $b$ 线性累积，抖动按 $\sqrt{b}$ 扩散 |
 | $\mathbb{E}[E_b^2]$ | 目标 | 第 $b$ 小节累积节拍相位误差的均方值 | 单位 $\mathrm{ms}^2$，开方即均方根（RMS）漂移 |
 
-> **30 秒手算与退化极限检验**：对 $D=240\ \mathrm{s}$ 四分钟歌曲，MusicGen（$50\ \mathrm{Hz}\times 4$ 码本）需 `48,000` 码元，Stable Audio 2（$21.5\ \mathrm{Hz}$）需 `5,160` 帧，HeartCodec（$12.5\ \mathrm{Hz}$）需 `3,000` 帧，而 DiffRhythm 2（$5\ \mathrm{Hz}$ VAE）仅需 **`1,200`** 帧（较 MusicGen 压缩 **`40×`**）。取 $\mu_{\mathrm{bias}}=2.5\ \mathrm{ms}$、$\sigma_{\mathrm{jit}}=14.0\ \mathrm{ms}$，第 $b=96$ 小节理论 RMS 漂移达 $\sqrt{(96\times 2.5)^2 + 96\times 14^2} = \mathbf{276.43\ \mathrm{ms}}$（在 120 BPM 下已超半拍 `250 ms`）。实验 `E08-08` 64 次蒙特卡洛测得开环 AR 实测 `262.61 ms`，8 小节周期锚点压至 `24.78 ms`，全局网格混合 LM+DiT 全程钉死在 **`12.33 ms`**（缩小超 `21×`）。退化极限：$\mu_{\mathrm{bias}}=0$ 时式 `(8-6)` 退化为纯布朗扩散 $\sqrt{b}\,\sigma_{\mathrm{jit}}$。
->
-> **低帧率下的符号音符帧碰撞**：压低帧率虽能大幅省算力，却会带来高速音符的时间坍缩。实验 `E08-09` 计算了一首 $160\ \mathrm{BPM}$ 快曲中连续 8 个三十二分音符（起始间隔 $46.875\ \mathrm{ms}$）：落到 $12.5\ \mathrm{Hz}$（每帧 $80\ \mathrm{ms}$）网格上仅占 `5` 个独立帧槽，碰撞坍缩率达 **`37.5%`**；反观 ABC/MIDI 符号总谱可精确无损记录半音程与拍位，因此现代旗舰普遍采用“符号/宏观结构规划 + 连续流匹配音频渲染”双层协同。
+**30 秒双表验算与退化极限**：① **四分钟（$D=240\ \mathrm{s}$）全曲序列长度预算对比**：
+
+| 代表系统 / 编解码器 | 帧率 $f_r$ | 有效码本 $Q_{\mathrm{eff}}$ | 4 分钟总步数 $L_{\mathrm{seq}}$ | 相对 MusicGen 压缩比 |
+|---|---|---|---|---|
+| **MusicGen**（EnCodec 4 码本） | `50 Hz` | `4` | `48,000` | `1.0×`（基线） |
+| **Stable Audio 2**（连续 VAE） | `21.5 Hz` | `1` | `5,160` | `9.3×` |
+| **HeartCodec**（低帧率结构码） | `12.5 Hz` | `1` | `3,000` | `16.0×` |
+| **DiffRhythm 2**（5 Hz VAE） | **`5 Hz`** | `1` | **`1,200`** | **`40.0×`** |
+
+② **96 小节漂移手算**：取 $\mu_{\mathrm{bias}}=2.5\ \mathrm{ms}$、$\sigma_{\mathrm{jit}}=14.0\ \mathrm{ms}$，第 $b=96$ 小节理论 RMS 漂移达 $\sqrt{(96\times 2.5)^2 + 96\times 14^2} = \mathbf{276.43\ \mathrm{ms}}$（在 120 BPM 下已超半拍 `250 ms`）。实验 `E08-08` 64 次蒙特卡洛测得开环 AR 实测 `262.61 ms`，8 小节周期锚点压至 `24.78 ms`，全局网格混合 LM+DiT 全程钉死在 **`12.33 ms`**（缩小超 `21×`）。退化极限：$\mu_{\mathrm{bias}}=0$ 时式 `(8-6)` 退化为纯布朗扩散 $\sqrt{b}\,\sigma_{\mathrm{jit}}$。
+
+③ **低帧率下的符号音符落格碰撞表（`E08-09`）**：压低帧率虽省算力，却会让高速音符撞进同一帧。对 $160\ \mathrm{BPM}$ 快曲中连续 8 个三十二分音符（起始间隔 $60{,}000/160/8 = 46.875\ \mathrm{ms}$），逐个映射到 `12.5 Hz`（每帧 `80 ms`）潜网格得帧号 $\lfloor t/80\rfloor$：
+
+| 音符序号 | 起始时刻（ms） | 落入帧槽 $\lfloor t/80\rfloor$ | 落格与碰撞状态 |
+|---|---|---|---|
+| `1` | `0.000` | 帧 `0` | 首次占位（槽 `0`） |
+| `2` | `46.875` | 帧 `0` | **碰撞 #1**（与音符 1 挤入同帧） |
+| `3` | `93.750` | 帧 `1` | 新占槽 `1` |
+| `4` | `140.625` | 帧 `1` | **碰撞 #2**（与音符 3 挤入同帧） |
+| `5` | `187.500` | 帧 `2` | 新占槽 `2` |
+| `6` | `234.375` | 帧 `2` | **碰撞 #3**（与音符 5 挤入同帧） |
+| `7` | `281.250` | 帧 `3` | 新占槽 `3` |
+| `8` | `328.125` | 帧 `4` | 新占槽 `4` |
+
+8 个音符落入槽序 **`0, 0, 1, 1, 2, 2, 3, 4`**，仅占 `5` 个独立帧槽、发生 `3` 次起音碰撞，坍缩率高达 **`3 / 8 = 37.5%`**；反观 ABC/MIDI 符号总谱可零损记录半音程与拍位，因此现代旗舰普遍采用“符号/宏观结构规划 + 连续流匹配音频渲染”双层协同。
 
 ![图42 四分钟全曲调性节拍结构一致性演进与结构化全曲副歌再现自相似矩阵（机理仿真）](../figures/fig42_ch08_music_longform_drift.png)
 
@@ -281,7 +359,14 @@ $$-125\ \mathrm{ms} \;\le\; \Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\math
 | $\Delta_{\mathrm{AV}}$ | 目标 | 全书统一 ITU-R 音画偏移（负值声滞后，正值声超前） | 可察觉窗 $[-125, +45]\ \mathrm{ms}$；EBU R37 严格口型窗 $[-60, +40]\ \mathrm{ms}$ |
 | $\tau_{\mathrm{lag}}$ | 换算 | 互相关脚本打印的声滞后量，与 $\Delta_{\mathrm{AV}}$ 严格互为相反数 | $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$ |
 
-> **30 秒手算判定**：取 `25 Hz`（每帧 $40\ \mathrm{ms}$）的 5 帧序列，画面撞击在第 1 帧 $\mathbf{v}=[0,1,0,0,0]$，拟音在第 3 帧 $\mathbf{a}=[0,0,0,1,0]$。声音晚到 2 帧即 $\Delta_{\mathrm{AV}}=-80\ \mathrm{ms}$，落入 `[-125, +45] ms` 安全窗；若同样 `80 ms` 变为声超前（$\Delta_{\mathrm{AV}}=+80\ \mathrm{ms}>+45\ \mathrm{ms}$），立刻产生早响穿帮。验收不能只报绝对值 `|DeSync|`，须显式保留正负号。
+**30 秒 5 帧对齐手算判定**：取 `25 Hz`（每帧 `40 ms`）的 5 帧序列，画面撞击在第 1 帧、拟音起音在第 3 帧：
+
+| 帧序号（`25 Hz`） | `0`（`0 ms`） | `1`（`40 ms`） | `2`（`80 ms`） | `3`（`120 ms`） | `4`（`160 ms`） |
+|---|---|---|---|---|---|
+| **视频撞击 $\mathbf{v}$** | `0` | **`1`（画到）** | `0` | `0` | `0` |
+| **音频起音 $\mathbf{a}$** | `0` | `0` | `0` | **`1`（声晚 2 帧）** | `0` |
+
+声音晚到 2 帧即 $\Delta_{\mathrm{AV}}=40-120=\mathbf{-80\ \mathrm{ms}}$，落入 `[-125, +45] ms` 安全窗；若同样 `80 ms` 变为声超前（$\Delta_{\mathrm{AV}}=+80\ \mathrm{ms}>+45\ \mathrm{ms}$），立刻产生早响穿帮。验收不能只报绝对值 `|DeSync|`，须显式保留正负号。
 
 | 国际广播同步标准 | 全书统一符号 $\Delta_{\mathrm{AV}}=t_{\mathrm{video}}-t_{\mathrm{audio}}$ | 等价脚本滞后量 $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | 典型适用场景 |
 |---|---|---|---|
@@ -295,9 +380,23 @@ $$R[k] = \frac{\sum_{\ell} \tilde{v}[\ell]\,\tilde{a}[\ell + k]}{\|\tilde{\mathb
 \delta^* = \frac{R[k^* - 1] - R[k^* + 1]}{2\bigl(R[k^* - 1] - 2R[k^*] + R[k^* + 1]\bigr)}, \qquad
 \hat{\Delta}_{\mathrm{AV}} = -\frac{k^* + \delta^*}{f_r} \times 1000\ \mathrm{ms} \tag{8-8}$$
 
-> **符号速译**：$\tilde{v}[\ell], \tilde{a}[\ell]$ 为去均值后的视频运动与音频频谱通量起音包络；$k^*=\arg\max_k R[k]$ 为峰值整数帧移（正值表示声滞后）；$\delta^*\in(-0.5,0.5)$ 为抛物线亚帧细化量；末尾取负号换算回 ITU-R 符号。实验 `E08-10` 在 6 组偏移 `{+80, +30, 0, -40, -120, -200} ms` 上最大误差仅 **`0.0112 ms`**。**失效边界**：周期鼓点须令搜索半窗小于半拍以防错锁一拍，雨声等平坦包络需改用神经同步器 Synchformer（`arXiv:2401.16423`）。
+| 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
+|---|---|---|---|
+| $\tilde{v}[\ell],\ \tilde{a}[\ell]$ | 输入 | 统一帧率 $f_r$ 下去均值后的视频运动与音频起音包络 | 实数序列，去均值避免直流能量偏置 |
+| $R[k],\ k^*$ | 状态 | 偏移 $k$ 帧时的归一化互相关与整数峰值位置 | $R[k]\in[-1,1]$；$k^*>0$ 代表音频滞后 |
+| $\delta^*$ | 目标 | 过峰顶与左右邻点拟合二次抛物线的亚帧微调量 | $\delta^*\in(-0.5, +0.5)$ 帧 |
+| $\hat{\Delta}_{\mathrm{AV}}$ | 目标 | 末尾取负号换算回全书统一 ITU-R 口径的估计偏移 | 单位 ms（负值声滞后，正值声超前） |
 
-**Scaled-RoPE 跨帧率物理时钟锁相（核心机制 6）**：神经网络内部同步音视频面临几何错拍——视频潜帧常为 $r_v \in \{8, 24, 25\}\ \mathrm{FPS}$，音频潜帧常为 $r_a \in \{21.5, 25, 43.07\}\ \mathrm{Hz}$。若共用相同旋转角频率，同一物理秒里音频帧号跑得比视频快，数秒内就会相位失锁。将音频侧旋转角频率乘以帧率比 $r_v / r_a$ 后，同一物理时刻 $t_{\mathrm{sec}}$ 在双模态上转出完全相等的旋转角，时间旋转内积只取决于真实物理时差 $t_a - t_v$：
+> **抛物线求导人话与 3 点手算例**：把整数峰与左右邻点 $(-1, R[k^*-1]),\ (0, R[k^*]),\ (+1, R[k^*+1])$ 拟合成开口向下的抛物线 $y(x)=ax^2+bx+c$，令一阶导数 $2ax+b=0$ 求出真正顶点横坐标 $x=-b/(2a)$，代入三点坐标由此得到式 `(8-8)` 中的 $\delta^*$。例如测得 `100 Hz` 下三点相关值 $R[k^*-1]=0.80,\ R[k^*]=0.95,\ R[k^*+1]=0.86$，代入得分子 `0.80 - 0.86 = -0.06`、分母 `2×(0.80 - 1.90 + 0.86) = -0.48`，故 $\delta^* = -0.06/(-0.48) = \mathbf{+0.125}$ 帧（真实峰偏右 `1.25 ms`）。实验 `E08-10` 在 6 组偏移 `{+80, +30, 0, -40, -120, -200} ms` 上最大误差仅 **`0.0112 ms`**。**失效边界**：周期鼓点须令搜索半窗小于半拍以防错锁一拍，雨声等平坦包络需改用神经同步器 Synchformer（`arXiv:2401.16423`）。
+
+**Scaled-RoPE 跨帧率物理时钟锁相（核心机制 6）**：神经网络内部同步音视频面临几何错拍——视频潜帧常为 $r_v \in \{8, 24, 25\}\ \mathrm{FPS}$，音频潜帧常为 $r_a \in \{21.5, 25, 43.07\}\ \mathrm{Hz}$。若共用相同旋转角频率，同一物理秒里音频帧号跑得比视频快，数秒内就会相位失锁。将音频侧角频率乘以帧率比 $r_v / r_a$ 后，两步代数直接锁定物理时差：
+
+$$\begin{aligned}
+\theta^{(\mathrm{aud})}\,r_a t_a &= \left(\theta^{(\mathrm{vid})}\cdot\frac{r_v}{r_a}\right) r_a t_a = \theta^{(\mathrm{vid})}\,r_v t_a, \\
+\mathbf{R}\!\left(\theta^{(\mathrm{vid})}r_v t_v\right)^\top \mathbf{R}\!\left(\theta^{(\mathrm{vid})}r_v t_a\right) &= \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)
+\end{aligned}$$
+
+其中第一步把分子分母的 $r_a$ 精确约掉，使音频转角自动换算回视频物理秒尺；第二步利用正交旋转矩阵转置相乘等于角度相减的性质，让跨模态内积严格只依赖真实物理时差 $t_a - t_v$：
 
 $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \implies \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a} \tag{8-9}$$
 
@@ -309,7 +408,9 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \i
 | $\mathbf{R}(\cdot)$ | 算子 | RoPE 分块二维正交旋转矩阵 | 满足 $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$ |
 | $\mathbf{q}_{v,t_v},\ \mathbf{k}_{a,t_a}$ | 输入 | 物理时刻 $t_v$ 的视频查询向量与时刻 $t_a$ 的音频键向量 | $\in\mathbb{R}^{D_{\mathrm{head}}}$，单个注意力头的旋转前特征 |
 
-> **30 秒手算与极限检验**：取 $t=2.0\ \mathrm{s}$、`24 FPS` 视频走到第 48 帧、`25 Hz` 音频走到第 50 帧；将音频角频率乘以 $24/25=0.96$，第 50 帧转角恰为 $50\times 0.96\theta=\mathbf{48\theta}$ 严丝合缝锁相。实验 `E08-11` 在 $r_v=25\ \mathrm{Hz}$、$r_a=43.0664\ \mathrm{Hz}$ 上测得：未缩放 RoPE 在 $1.0\ \mathrm{s}$ 相位误差高达 `3.0705 rad`（近乎反相），施加式 `(8-9)` 后在 $1.0\ \mathrm{s}$ 与 $3.5\ \mathrm{s}$ 均降至机器零 $10^{-15}\ \mathrm{rad}$。当推理超出训练窗长时，仍须叠加 NTK/YaRN 长时外推防中频失锁；而在流式块因果化中，**OmniForcing**（`2603.11647`）在前缀加入零旋转 **Audio Sink Token** 防止早期音频块注意力过集中（实验 `E08-11` 中单个零值汇聚槽吸走 `74.08%` 冗余权重，将噪声范数由 `2.0799` 降至 `0.5390`）。
+> **30 秒手算与 Attention Sink 人话**：取 $t=2.0\ \mathrm{s}$、`24 FPS` 视频走到第 48 帧、`25 Hz` 音频走到第 50 帧；将音频角频率乘以 $24/25=0.96$，第 50 帧转角恰为 $50\times 0.96\theta=\mathbf{48\theta}$ 严丝合缝锁相。实验 `E08-11` 在 $r_v=25\ \mathrm{Hz},\ r_a=43.0664\ \mathrm{Hz}$ 上也将 `1.0 s` 的相位误差从 `3.0705 rad` 压至机器零 $10^{-15}\ \mathrm{rad}$；超出训练窗长时仍须叠加 NTK/YaRN 长时外推。
+>
+> **流式块的 Attention Sink（注意力汇聚槽）怎么工作？** Softmax 强制每步所有注意力权重之和必须等于 `1`；当某帧音频与历史画面都无关时，多余权重会被迫灌进早期正常帧造成噪声串扰。**OmniForcing**（`2603.11647`）在前缀放一个零旋转、值全零的“吸音废纸篓”槽位（Audio Sink Token），让无处安放的冗余权重全倒进空槽（`E08-11` 吸走 `74.08%` 冗余权重，将噪声范数由 `2.0799` 压至 `0.5390`），既守住总和为 `1` 又零污染音画。
 
 ![图 8-SVG 跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗](../figures/svg/svg_ch08_scaled_rope_av.svg)
 
@@ -317,7 +418,7 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \i
 
 1. **上栏 (a) 的跨帧率刻度对比在看什么？** 以 `24 fps` 视频（`41.7 ms`/帧）与 `12.5 Hz` 音频（`80.0 ms`/帧）为例，将音频角频率乘以缩放因子 $24/12.5 = 1.92$（$\theta_a = 1.92\,\theta_v$）后，两条异构时间轴在 `v6↔a3 (≈0.25 s)`、`v12↔a6 (≈0.50 s)`、`v19↔a10 (≈0.80 s)` 等同一物理秒刻度上严格锁相，消除跨模态相位滑移（`25 Hz` 与 `43.07 Hz` 跨帧率相位误差数值对照见 `E08-11`）。
 2. **下栏 (b) 的非对称同步窗与它是什么关系？** Scaled-RoPE 是在模型内部把帧间物理时钟钉齐的**结构手段**，而 ITU-R BT.1359（`[-125, +45] ms`）与 EBU R37（`[-60, +40] ms`）非对称容忍带则是交付端的**感知验收裁判**——只有内部时钟锁死，外部输出偏移才能稳收于窄窗内而不撞穿 `+45 ms` 声超前红线。
-3. **这幅图支撑哪句判断？** 音视频跨模态对齐不是靠暴力堆配对数据碰运气，而是由“统一物理时间坐标 + 严格带符号窗口验收”闭环保障的（也可在[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 互动核对三维时钟网格）。
+3. **这幅图支撑哪句判断？** 音视频跨模态对齐不是靠暴力堆配对数据碰运气，而是由“统一物理时间坐标 + 严格带符号窗口验收”协同保障的（也可在[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 互动核对三维时钟网格）。
 
 ![图43 ITU-R BT.1359 与 EBU R37 非对称音画同步容忍窗及跨模态起音互相关曲线（机理仿真）](../figures/fig43_ch08_av_sync_offset_curve.png)
 
@@ -358,7 +459,7 @@ $$\mathcal{L}_{\mathrm{JAVG}}(\theta) = \mathbb{E}_{\tau_v,\tau_a,\mathbf{z}_0,\
 | $\mathbf{v}_\theta^{(v)},\ \mathbf{v}_\theta^{(a)}$ | 目标 | 联合 DiT 在共享 Scaled-RoPE 交互下同步预测的双模态速度场 | 分别匹配直线目标 $\mathbf{z}_1^{(v)}-\mathbf{z}_0^{(v)}$ 与 $\mathbf{z}_1^{(a)}-\mathbf{z}_0^{(a)}$ |
 | $\lambda_a$ | 调控 | 音频分支梯度平衡权重，防止多出约 54 倍的视频 token 淹没音频 | 正实标量；若 $\lambda_a=0$ 退化为纯无声视频生成 |
 
-> **30 秒算量与退化极限检验**：2 秒 `24 FPS` 视频经 $8\times$ 时域压缩为 6 步、每步 $16\times 28=448$ 空间块共 `2,688` token；同长 `25 Hz` 音频仅 `50` token，比值 `2,688 / 50 = 53.76×`。若按 token 均值直接求和且取 $\lambda_a=1$，音频梯度信号会被视觉淹没近两个数量级，须对单模态独立归一化并配适度 $\lambda_a$。退化极限：固定 $\mathbf{z}_1^{(v)}$（$\tau_v\equiv 1$）且只优化第二项时，式 `(8-10)` 精确退化为同步 V2A Foley 生成。
+> **30 秒算量与退化极限检验**：2 秒 `24 FPS` 视频经 $8\times$ 时域压缩为 6 步、每步 $16\times 28=448$ 空间块共 `2,688` token；同长 `25 Hz` 音频仅 `50` token，比值 `2,688 / 50 = 53.76×`。若将全部 `2,688` 个视频 token 与 `50` 个音频 token 混在一起按全序列总和（或统一除以总 token 数 `2,738` 均分）计算损失且取 $\lambda_a=1$，音频梯度占比仅 `50 / 2,738 ≈ 1.8%`，会被视觉淹没近 `54` 倍；因此必须先按模态各自独立对 token 求均值，再配合适度 $\lambda_a$ 加权。退化极限：固定 $\mathbf{z}_1^{(v)}$（$\tau_v\equiv 1$）且只优化第二项时，式 `(8-10)` 精确退化为同步 V2A Foley 生成。
 
 ![图114 原生联合音视频生成 JAVG：异构潜态、双塔锁相 DiT（ITU-R BT.1359 统一符号）与离线/流式解码](../figures/fig114_concept_joint_av_ltx2.png)
 
@@ -411,12 +512,24 @@ $$\begin{aligned}
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
-| $\mathbf{z}_{\mathrm{tgt}},\ \mathbf{z}_{\mathrm{res}}$ | 目标 | 25 Hz DAC-VAE 目标声源与残余背景潜序列 | 各 $\in \mathbb{R}^{T\times 128}$，拼接为 $\mathbf{x}_1\in\mathbb{R}^{T\times 256}$ |
+| $\mathbf{z}_{\mathrm{tgt}},\ \mathbf{z}_{\mathrm{res}}$ | 目标 | 25 Hz DAC-VAE 目标声源与残余背景潜序列 | 各 $\in \mathbb{R}^{T\times 128}$，拼接为干净双轨 $\mathbf{x}_1\in\mathbb{R}^{T\times 256}$ |
+| $\mathbf{x}_0,\ \mathbf{x}_\tau,\ \tau$ | 状态 | 双轨初始高斯噪声、流时间 $\tau\in[0,1]$ 处的插值带噪态 | $\mathbf{x}_0,\mathbf{x}_\tau\in\mathbb{R}^{T\times 256}$，速度回归目标 $\mathbf{x}_1-\mathbf{x}_0$ |
+| $\mathbf{v}_\theta(\cdot)$ | 模型 | 双轨 DiT 预测的 `256d` 联合速度场 | 接收拼接后的 `464d` 帧序列与文本交叉注意力 |
 | $\mathbf{z}_{\mathrm{mix}},\ \mathbf{c}_{\mathrm{vis}},\ \mathbf{c}_{\mathrm{span}}$ | 输入 | 逐帧对齐的混音、SAM 2 视觉掩码与起止时间跨度锚点 | 依次为 `128d`、`64d`、`16d`，与 `256d` 噪声态拼成 `464d` |
 | $\mathbf{c}_{\mathrm{text}}$ | 输入 | 冻结 T5-base 变长自然语言描述嵌入 | 经每层 Cross-Attention 注入，不与时间帧硬绑定 |
-| $\mathbf{f}_{\mathrm{AED}},\ \lambda_{\mathrm{aux}}$ | 调控 | 冻结声音事件检测（AED/SED）教师帧特征与辅助权重 | 在早中第 $l$ 层（第 2/4/6 块）监督，防语义漂移 |
+| $\mathbf{h}^{(l)},\ \mathrm{MLP}_l,\ \mathbf{f}_{\mathrm{AED}},\ \lambda_{\mathrm{aux}}$ | 调控 | DiT 早中第 $l$ 层隐态、辅助投影头、AED/SED 教师与权重 | 第 2/4/6 块对齐监督，推理时丢弃，防语义漂移 |
 
-> **30 秒手算规格核验**：取一段 $3.0\ \mathrm{s}$ 混音，25 Hz 下共 $T=75$ 帧；标注 `[0.4, 1.0] s` 与 `[1.8, 2.4] s` 两段目标区各占 15 帧，合计活跃 `30` 帧（`40.0%`）；DiT 逐帧拼接入口宽度正好 `256 + 128 + 64 + 16 = 464`（实验 `E08-15`）。推理阶段不启用 CFG，每条候选跑 16 步二阶中点 ODE 需 $16\times 2 = \mathbf{32\ \mathrm{NFE}}$（实验 `E08-13` 较 4 步 Euler 潜 RMSE 缩小 `37.8×`），默认并行采样 `k=8` 条重排共 **`256 NFE`**。
+**30 秒 `464d` 积木清单与 Midpoint 算力核验**：取一段 $3.0\ \mathrm{s}$ 混音，25 Hz 下共 $T=75$ 帧；标注 `[0.4, 1.0] s` 与 `[1.8, 2.4] s` 两段目标区各占 15 帧，合计活跃 `30` 帧（`40.0%`）。DiT 每帧入口恰好由五块 25 Hz 对齐通道积木拼出 **`464d`**（`E08-15`；T5 文本走每层交叉注意力，不占这 464 维）：
+
+| 积木编号 | 拼接分量 | 通道宽度 | 物理含义 |
+|---|---|---|---|
+| `1` | 目标轨带噪潜态（$\mathbf{x}_\tau$ 前半） | `128d` | 正在去噪的目标声源 |
+| `2` | 残余轨带噪潜态（$\mathbf{x}_\tau$ 后半） | `128d` | 同步去噪的其余背景声（1+2 合为 `256d`） |
+| `3` | 原始混音潜态 $\mathbf{z}_{\mathrm{mix}}$ | `128d` | 完整混音参考基底 |
+| `4` | 视觉掩码特征 $\mathbf{c}_{\mathrm{vis}}$ | `64d` | SAM 2 + Meta PE 重采至 25 Hz 的目标画面线索 |
+| `5` | 时间跨度锚点 $\mathbf{c}_{\mathrm{span}}$ | `16d` | 起止时间戳编码的 `+`/`<sil>` 帧级开关（总计 **`464d`**） |
+
+推理阶段不启用 CFG（无需额外无条件前向）。每条候选跑 **16 步二阶中点 ODE（Midpoint）**：中点法每前进一小步都要调用两次神经网络——先在起点算斜率试探走到半程中点，再在中点重算一次更准的斜率迈出整步，因此单条候选耗费 $16\times 2 = \mathbf{32\ \mathrm{NFE}}$（实验 `E08-13` 较 4 步 Euler 潜 RMSE 缩小 `37.8×`），默认并行采样 `k=8` 条重排共 **`256 NFE`**。
 
 ![图115 Meta SAM Audio 三模态统一分离架构：左到右三步走通多模态编码、双轨流匹配与双路解码重排](../figures/fig115_concept_sam_audio_dual_stem.png)
 
@@ -448,20 +561,48 @@ $$\alpha^* = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_
 | $\hat{\mathbf{s}}-\alpha^*\mathbf{s}$ | 误差 | 与参考正交的误差分量（残余干扰 + 生成伪影） | $\in \mathbb{R}^{N}$，与 $\alpha^*\mathbf{s}$ 严格正交 |
 | $c$ | 检验 | 任意非零实数增益缩放因子 | $c\ne 0$ 时分子分母同乘 $c^2$ 精确消去（单位 dB） |
 
-> **30 秒反例与相移坍缩检验**：① **尺度不变但极性失察**：实验 `E08-14` 将估计波形放大 $3.7\times$，SI-SDR 变化精确为 `0.0 dB`；但取 $c=-1$（彻底反相）时 $(\alpha')^2=(-\alpha^*)^2$ 分数照样不变，混音回加却会发生抵消，须另查符号 $\alpha^*>0$。② **生成式相移坍缩**：对纯音 $\cos(\omega n)$ 与相移 $\phi$ 的 $\cos(\omega n+\phi)$，有 $\mathrm{SI\text{-}SDR}=10\log_{10}(\cot^2\phi)$——仅 `1 ms` 相移施加在 `250 Hz` 正弦波上即令 $\phi=\pi/2$、分数砸向 $-\infty\ \mathrm{dB}$！这正是生成式分离必须配合无参考感知裁判 **SAJ** 与盲听评测的根本原因。
+**两步推懂正交投影与 `1 ms @ 250 Hz` 相移崩塌**：① **为什么 $\alpha^*$ 恰好是垂线投影？** 把误差能量写成关于缩放系数 $\alpha$ 的二次函数并求导置零：
 
-**双轨线性混音守恒投影与 Best-of-$k$ 重排**：记混音一致性残差 $\mathbf{e}_{\mathrm{cons}}=\mathbf{x}_{\mathrm{mix}}-(\hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}})$。当电影母带单轨替换要求双轨求和零误差还原原混音时，施加最小二乘均分投影：
+$$J(\alpha) = \|\hat{\mathbf{s}} - \alpha\mathbf{s}\|_2^2 = \|\hat{\mathbf{s}}\|_2^2 - 2\alpha\langle\hat{\mathbf{s}},\mathbf{s}\rangle + \alpha^2\|\mathbf{s}\|_2^2 \;\Longrightarrow\; \frac{\mathrm{d}J}{\mathrm{d}\alpha}=0 \;\Longrightarrow\; \alpha^* = \frac{\langle\hat{\mathbf{s}},\mathbf{s}\rangle}{\|\mathbf{s}\|_2^2}$$
+
+其中几何上等同于从估计点 $\hat{\mathbf{s}}$ 向参考直线 $\mathbf{s}$ 做一条垂线，垂足就是 $\alpha^*\mathbf{s}$，误差向量 $\hat{\mathbf{s}}-\alpha^*\mathbf{s}$ 与参考严格垂直。② **为何 `1 ms` 微小相移能把 SI-SDR 砸穿？** 对纯音 $s(t)=\cos(\omega t)$ 与相移 $\hat{s}(t)=\cos(\omega t+\phi)$ 按三角和角公式展开，并代入 `250 Hz`（周期 $T=1/250=4\ \mathrm{ms}$）：
+
+$$\begin{aligned}
+\hat{s}(t) &= \cos(\omega t + \phi) = \underbrace{\cos\phi\,\cos(\omega t)}_{s_\parallel = \alpha^* s} - \underbrace{\sin\phi\,\sin(\omega t)}_{e_\perp} \;\Longrightarrow\; \mathrm{SI\text{-}SDR} = 10\log_{10}\!\left(\frac{\cos^2\phi}{\sin^2\phi}\right) = 10\log_{10}\!\left(\cot^2\phi\right), \\
+\Delta t &= 1\ \mathrm{ms} = \frac{1}{4}\,T_{250\mathrm{Hz}} \;\Longrightarrow\; \phi = \frac{\pi}{2} \;\Longrightarrow\; \cot^2\!\left(\frac{\pi}{2}\right) = 0 \;\Longrightarrow\; \mathrm{SI\text{-}SDR} = -\infty\ \mathrm{dB}
+\end{aligned}$$
+
+其中 $s_\parallel$ 为沿参考方向的平行投影分量、$e_\perp$ 为正交残差分量；第一步利用 $\cos(\omega t)$ 与 $\sin(\omega t)$ 在整周期内正交且等能量，第二步说明区区 `1 ms` 偏移正好让 `250 Hz` 正弦波错开四分之一周期（$\pi/2$），平行投影瞬间归零。此外实验 `E08-14` 验证 `3.7×` 增益缩放下 SI-SDR 变化精确为 `0.0 dB`，但彻底反相（$c=-1$）也会令 $(\alpha')^2=(-\alpha^*)^2$ 分数不变而混音回加抵消，须另查 $\alpha^*>0$。这正是生成式分离必须配合无参考感知裁判 **SAJ**（SAM Audio Judge，Meta 训练的 1–5 分制自动感知裁判）与真人盲听综合分 **OVR**（Overall，1–5 分制）的根本原因。
+
+![图 8-SVG-2 SI-SDR 正交投影与 250 Hz 相移归零陷阱示意](../figures/svg/svg_ch08_sisdr_phase_trap.svg)
+
+**两问读懂图 8-SVG-2 原理图**：
+
+1. **左图如何直观证明尺度不变性与正交误差分解？** 从估计向量 $\hat{\mathbf{s}}$ 向参考轴 $\mathbf{s}$ 做垂线得到平行分量 $\alpha^*\mathbf{s}$ 与垂直误差 $\mathbf{e}_\perp=\hat{\mathbf{s}}-\alpha^*\mathbf{s}$；把 $\hat{\mathbf{s}}$ 整体拉伸任意非零倍数 $c$，直角三角形按等比例放大，夹角 $\theta$ 与邻边对边比 $\cot^2\theta$ 丝毫不变，故 SI-SDR 严格与音量无关。
+2. **右图为何显示 `1 ms` 偏移就能把 `250 Hz` 纯音的 SI-SDR 砸成 $-\infty\ \mathrm{dB}$？** `250 Hz` 正弦波一个完整周期只有 `4 ms`，`1 ms` 延迟正好错开 `1/4` 周期（$\phi=\pi/2$），波形波峰恰好撞上参考波形零点，导致向量夹角张成 $90^\circ$、平行投影归零，哪怕人耳听感毫无差异，逐点指标也彻底失效。
+
+**双轨线性混音守恒投影与 Best-of-$k$ 重排**：记混音一致性残差 $\mathbf{e}_{\mathrm{cons}}=\mathbf{x}_{\mathrm{mix}}-(\hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}})$。当电影母带单轨替换要求双轨求和零误差还原原混音时，设两轨分别修正 $\delta_1, \delta_2$ 且满足 $\delta_1+\delta_2=\mathbf{e}_{\mathrm{cons}}$；由基本不等式 $a^2+b^2\ge\frac{1}{2}(a+b)^2$ 可知，当且仅当 $\delta_1=\delta_2=\frac{1}{2}\mathbf{e}_{\mathrm{cons}}$ 时总修改平方代价最小：
 
 $$\tilde{\mathbf{s}}_{\mathrm{tgt}} = \hat{\mathbf{s}}_{\mathrm{tgt}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}}, \qquad
 \tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{res}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}} \implies \tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}} \tag{8-13}$$
 
-> **符号速译**：$\mathbf{e}_{\mathrm{cons}}\in\mathbb{R}^N$ 为双轨预测之和与原始混音 $\mathbf{x}_{\mathrm{mix}}$ 的差值；均分一半回灌两轨是满足守恒约束且总修改平方代价最小的唯一解（实验 `E08-14` 将 `9.85%` 守恒误差压至机器零 $6.71\times 10^{-17}$，并保持 `+15.61 dB` SI-SDRi；代价是残余轨误差有一半会反灌进目标轨）。
+> **符号速译与超简手算**：$\mathbf{e}_{\mathrm{cons}}\in\mathbb{R}^N$ 为双轨预测之和与原始混音 $\mathbf{x}_{\mathrm{mix}}$ 的差值。拿单个采样点手算：若原始混音 $x_{\mathrm{mix}}=10$，预测目标 $\hat{s}_{\mathrm{tgt}}=6$、残余 $\hat{s}_{\mathrm{res}}=2$，相加只得 `8`、缺口 $e_{\mathrm{cons}}=+2$；均分各补 `+1` 得 $\tilde{s}_{\mathrm{tgt}}=7,\ \tilde{s}_{\mathrm{res}}=3$（和精确为 `10`），总平方代价 $1^2+1^2=2$ 严格小于全塞给一轨的 $2^2+0^2=4$。实验 `E08-14` 将 `9.85%` 守恒误差压至机器零 $6.71\times 10^{-17}$ 并保持 `+15.61 dB` SI-SDRi（代价是残余轨误差有一半会反灌进目标轨）。
 
 最后，设 $k$ 条随机 ODE 候选的真实质量 $Q_j$（标准差 $\sigma_Q$）与无参考裁判综合分 $S_j$（CLAP + SAJ）的相关系数为 $\rho\in[0,1]$，择优 $j^*=\arg\max_j S_j$ 的期望真实收益满足次线性对数极值律：
 
 $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \rho\,\sigma_Q\,\mathbb{E}\!\left[\max_{1 \le j \le k} Z_j\right] \tag{8-14}$$
 
-> **符号速译**：$\bar{Q}=\mathbb{E}[Q_j]$ 为单次无重排采样的真实质量期望；$\rho$ 为代理裁判与真实听感的相关系数；$\sigma_Q$ 为单次采样真实质量标准差；$Z_j\sim\mathcal{N}(0,1)$ 为独立标准正态变量，其最大值期望仅按 $\sim\sqrt{2\ln k}$ 缓慢增长。实验 `E08-16` 表明：校准裁判下 $k=1\to 2\to 4\to 8$ 带来 `0.0 → +1.46 → +2.06 → +2.90 dB` 增益；但若分布外失配令 $\rho=0$，理论期望归零（实测仅 `+0.29 dB` 随机涨落），白耗 $8\times$ 算力。
+> **符号速译**：$\bar{Q}=\mathbb{E}[Q_j]$ 为单次无重排采样的真实质量期望；$\rho$ 为代理裁判与真实听感的相关系数；$\sigma_Q$ 为单次采样真实质量标准差；$Z_j\sim\mathcal{N}(0,1)$ 为独立标准正态变量，其最大值期望仅按 $\sim\sqrt{2\ln k}$ 缓慢增长。下表展开 $k\in\{1,2,4,8,16\}$ 的算力与收益对照，定位 **`k = 8` 黄金拐点**：
+
+| 候选数 $k$ | 总前向次数（`32k` NFE） | 理论极值因子 $\mathbb{E}[\max Z_j]$ | `E08-16` 校准实测增益 | 性价比结论 |
+|---|---|---|---|---|
+| `1` | `32` | `0.0000` | `0.000 dB` | 基准单次采样，偶发分离瑕疵 |
+| `2` | `64` | `0.5642` | `+1.459 dB` | 首轮翻倍收益最显著 |
+| `4` | `128` | `1.0294` | `+2.064 dB` | 收益稳步抬升，算力适中 |
+| **`8`（默认拐点）** | **`256`** | **`1.4237`** | **`+2.902 dB`** | 质量与延迟平衡的黄金拐点 |
+| `16` | `512`（算力再翻倍） | `1.7661`（仅增 `+0.34`） | 边际递减（图 44b 仅 `+0.62` 仿真单位） | 算力加倍而听感增量微薄 |
+
+若分布外失配令裁判与真人听感不相关（$\rho=0$），理论期望收益直接归零（`E08-16` 实测仅 `+0.29 dB` 随机涨落），白耗 `8×` 算力。
 
 ![图44 Meta SAM Audio 六域文本提示分离实测 SAJ/主观 OVR 得分与测试期 Best-of-k 重排边际递减规律](../figures/fig44_ch08_sam_audio_stem_snr.png)
 

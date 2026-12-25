@@ -8,16 +8,18 @@ Speech and omni-modal language models span three separate notational traditions:
 
 ### Core Symbol Quick Reference
 
+> You do not need to memorize this table on a first pass; treat it as a quick lookup while reading.
+
 | Symbol | Meaning & Role | Typical Shape / Units / Range | Confusable-Boundary Reminder |
 |---|---|---|---|
-| $x[n], f_s$ | Discrete waveform sample sequence and sampling rate (input) | $n\in\mathbb{Z}_{\ge 0}$, units $\mathrm{Hz}$ | Never confuse $f_s$ with vocal fundamental pitch $f_0$ |
+| $x[n], f_s$ | Discrete waveform sample sequence and sampling rate (input) | $n\in\mathbb{Z}_{\ge 0}$, units $\mathrm{Hz}$ | $f_s$ is sampling rate, never vocal pitch $f_0$ |
 | $B_{\mathrm{bit}}, \Delta_{\mathrm{pcm}}$ | Uniform quantization bit depth and step size (control) | $B_{\mathrm{bit}}\in\mathbb{Z}_{>0}$, $\Delta_{\mathrm{pcm}}=2A_{\max}/2^{B_{\mathrm{bit}}}$ | Bitrates use decimal `kbps`; memory uses binary `GiB` |
-| $\mathbf{z}, T_{\mathrm{temp}}, \mathbf{p}, \mathbf{q}$ | Raw logits, temperature, true and predicted distributions | $\mathbf{z}\in\mathbb{R}^V$, $T_{\mathrm{temp}}>0$, $\sum p_i=1$ | Always write $T_{\mathrm{temp}}$ for temperature, never bare $T$ |
-| $X[k, \ell], H$ | STFT complex spectrum and hop length (state / control) | Shape `(F, L)`, $k$ frequency bin, $\ell$ frame index | Frame index uses $\ell$; network layer depth uses $l$, matching Ch02/App. A |
+| $\mathbf{z}, T_{\mathrm{temp}}, \mathbf{p}, \mathbf{q}$ | Raw candidate scores (positive or negative, not yet probabilities), temperature, true & predicted distributions | $\mathbf{z}\in\mathbb{R}^V$, $T_{\mathrm{temp}}>0$, $\sum p_i=1$ | Always write $T_{\mathrm{temp}}$ for temperature, never bare $T$ |
+| $X[k, \ell], H$ | Short-Time Fourier Transform (STFT) complex spectrum and hop length | Shape `(F, L)`, $k$ frequency bin, $\ell$ frame index | Frame index uses $\ell$; network layer depth uses $l$ |
 | $\mathbf{W}_{\mathrm{mel}}, \mathbf{M}_{\mathrm{mel}}$ | Triangular Mel filterbank matrix and log-Mel spectrogram | $\mathbf{W}_{\mathrm{mel}}\in\mathbb{R}^{B_{\mathrm{mel}}\times F}$, output `(B_mel, L)` | Compresses only frequency; frame rate $f_s/H$ is unchanged |
 | $k_l, s_l, d_l, S_l, R_l$ | Layer-$l$ kernel width, stride, dilation, cumulative stride, and RF | All positive integers, $S_0=1, R_0=1$ | RF increment multiplies **input** stride $S_{l-1}$, not $S_l$ |
-| $H_q, H_{\mathrm{kv}}, d_k, d_h, M_{\mathrm{KV}}$ | Query heads, KV heads, per-head dim, and KV-cache bytes | $d_k=d_v=d_h$, $g_{\mathrm{gqa}}=H_q/H_{\mathrm{kv}}$, units `GiB` | Fully aligned with Figure 90 and Chapter 1 |
-| $\mathbf{R}_{\Theta, m}^{(i)}, \theta_i, B_{\mathrm{rope}}$ | 1D RoPE $i$-th 2D rotation matrix, angular speed, and base | $\theta_i=B_{\mathrm{rope}}^{-2i/d_h}\ (\mathrm{rad/token})$ | Inner product depends only on relative offset $n-m$; preserves norm |
+| $H_q, H_{\mathrm{kv}}, d_k, d_h, M_{\mathrm{KV}}$ | Query heads, KV heads, per-head dim, and KV-cache bytes | $d_k=d_v=d_h$, $g_{\mathrm{gqa}}=H_q/H_{\mathrm{kv}}$, units `GiB` | Per-head dim $d_k=d_h$; memory uses binary `GiB` |
+| $\mathbf{R}_{\Theta, m}^{(i)}, \theta_i, B_{\mathrm{rope}}$ | 1D RoPE $i$-th 2D rotation matrix, angle step per token, and base | $\theta_i=B_{\mathrm{rope}}^{-2i/d_h}$ (rad/token) | Inner product depends only on $n-m$; preserves vector length |
 
 ---
 
@@ -35,7 +37,9 @@ Sound in nature is a continuous fluctuation of air pressure, whereas GPUs proces
 
 ### 0.1.1 Sampling Theorem, Nyquist Aliasing & the Gibbs Phenomenon
 
-Speeding car wheels in movies often appear to spin backward. The wheel has not reversed; the camera simply captures too few frames per second. When a spoke rotates more than half a turn between frames, your brain picks the shorter angular shortcut and perceives slow backward motion. Audio time sampling obeys the exact same trigonometric periodicity: a microphone records the instantaneous voltage of continuous pressure $x(t_{\mathrm{c}})$ every $T_s = 1 / f_s$ seconds, yielding the discrete sequence $x[n] = x(n T_s)$. Whenever a frequency exceeds half the sampling rate (the folding frequency $f_{\mathrm{nyq}} = f_s / 2$), its discrete samples coincide point-for-point with a lower-frequency impostor—an irreversible distortion called **aliasing**.
+Speeding car wheels in movies often appear to spin backward. The wheel has not reversed; the camera simply captures too few frames per second. When a spoke rotates more than half a turn between frames, your brain picks the shorter angular shortcut and perceives slow backward motion. Audio time sampling obeys the exact same trigonometric periodicity: a microphone records the instantaneous voltage of continuous pressure $x(t_{\mathrm{c}})$ every $T_s = 1 / f_s$ seconds, yielding the discrete sequence $x[n] = x(n T_s)$.
+
+Why does any frequency above half the sampling rate fold back? High-school trigonometry gives the whole picture: shifting a frequency by one full $f_s$ changes the phase between adjacent samples by exactly one full turn ($2\pi$), so the sampled sine or cosine values are identical. If subtracting the nearest integer multiple of $f_s$ yields a negative number (such as $6500 - 8000 = -1500$), that negative frequency simply means an inverted wave spinning backward, and its apparent pitch magnitude is the absolute value. Thus, once a true frequency exceeds the folding frequency $f_{\mathrm{nyq}} = f_s / 2$, its discrete samples coincide point-for-point with a lower-frequency impostor—an irreversible distortion called **aliasing**:
 
 $$
 \begin{aligned}
@@ -55,14 +59,29 @@ $$
 | $\operatorname{round}(\cdot)$ | State | Rounds to the nearest integer to locate the closest multiple of $f_s$ | Integer map, $\mathbb{R}\to\mathbb{Z}$ |
 | $f_{\mathrm{alias}}(f)$ | Output / Target | Apparent fake frequency observed in the discrete sequence after folding | Real scalar, units $\mathrm{Hz}$, always in $[0, f_s/2]$ |
 
-> **30-Second Worked Calculation**: Set $f_s = 8000\ \mathrm{Hz}$ (folding frequency $4000\ \mathrm{Hz}$) and directly sample a pure $f = 6500\ \mathrm{Hz}$ sine wave $\sin(2\pi \cdot 6500\,t_{\mathrm{c}})$. First compute $f / f_s = 6500 / 8000 = 0.8125$, then round to $\operatorname{round}(0.8125) = 1$. Substituting into Eq. `(0-1)` yields $f_{\mathrm{alias}} = \lvert 6500 - 8000 \times 1 \rvert = 1500\ \mathrm{Hz}$. Checking the first four samples $n=0,1,2,3$ directly confirms this: the true wave $\sin(13\pi n / 8)$ evaluates to `0, -0.923880, -0.707107, +0.382683`, and the inverted low-frequency impostor $-\sin(3\pi n / 8)$ produces the exact same four numbers to six decimal places. No downstream neural network can ever recover $6.5\ \mathrm{kHz}$ from that sequence.
+> **30-Second Worked Calculation**: Set $f_s = 8000\ \mathrm{Hz}$ (folding frequency $4000\ \mathrm{Hz}$) and directly sample a pure $f = 6500\ \mathrm{Hz}$ sine wave $\sin(2\pi \cdot 6500\,t_{\mathrm{c}})$.
+>
+> - **(1) Compute the apparent fake frequency**: First take $f / f_s = 6500 / 8000 = 0.8125$, round to $\operatorname{round}(0.8125) = 1$, and plug into Eq. `(0-1)` to get $f_{\mathrm{alias}} = \lvert 6500 - 8000 \times 1 \rvert = 1500\ \mathrm{Hz}$.
+> - **(2) Why the low-frequency impostor carries a minus sign**: Plugging sample times $t_{\mathrm{c}} = n / 8000$ into the angle gives $2\pi \cdot 6500 \cdot (n/8000) = 13\pi n / 8$. Splitting out full turns yields $13\pi n / 8 = 2\pi n - 3\pi n / 8$. By the identity $\sin(2\pi n - \alpha) = -\sin\alpha$, we obtain $\sin(13\pi n/8) = -\sin(3\pi n/8)$, where the minus sign comes directly from phase inversion.
+> - **(3) Point-by-point check on the first 4 samples**:
 
-Why is the inequality $f_s > 2 f_{\max}$ strict rather than allowing $f_s = 2 f_{\max}$? Right on the folding boundary $f = f_s / 2$, each sample advances phase by exactly $\pi$ radians. A sine wave $\sin(\pi n) = 0$ vanishes completely into silence, while a cosine wave $\cos(\pi n + \phi) = (-1)^n \cos\phi$ tangles initial phase $\phi$ inseparably with amplitude scaling $\cos\phi$. Speech engineering therefore leaves headroom matched to target bandwidth: narrowband telephony uses $8\ \mathrm{kHz}$ (covering pitch $f_0 \approx 80\text{–}300\ \mathrm{Hz}$ and formants $F_1\text{–}F_3$, though muffled), wideband ASR uses $16\ \mathrm{kHz}$ (preserving fricatives `/s/` and `/f/`), high-fidelity dialogue and TTS use $24\ \mathrm{kHz}$ (retaining breathiness and sibilance), and music uses $44.1 / 48\ \mathrm{kHz}$ (clearing the $20\ \mathrm{kHz}$ hearing ceiling with transition headroom).
+| Sample index $n$ | True high-freq $\sin(13\pi n / 8)$ | Inverted impostor $-\sin(3\pi n / 8)$ | Difference |
+|---|---|---|---|
+| $n = 0$ | $0.000000$ | $0.000000$ | $0$ |
+| $n = 1$ | $-0.923880$ | $-0.923880$ | $0$ |
+| $n = 2$ | $-0.707107$ | $-0.707107$ | $0$ |
+| $n = 3$ | $+0.382683$ | $+0.382683$ | $0$ |
 
-Nor can we block frequencies above $f_s / 2$ before downsampling using an infinitely sharp "brick-wall" low-pass filter. A vertical cutoff in frequency corresponds in time to a $\operatorname{sinc}$ kernel whose ripples decay slowly as $1 / \lvert t_{\mathrm{c}} \rvert$. Whenever a sharp plosive burst such as `/p/`, `/t/`, or `/k/` hits that filter, a stubborn **8.95%** overshoot appears beside the step regardless of how high the cutoff is pushed (a two-sided $-1\to +1$ jump shows $17.90\%$ peak-to-peak overshoot). This is the **Gibbs phenomenon**. Practical anti-aliasing resamplers—such as polyphase Kaiser-windowed FIR filters—reserve a smooth transition band across $0.45 f_s \to 0.50 f_s$, achieving 80 dB to 100 dB stopband attenuation while eliminating audible pre-ringing before plosives. Keep the two names distinct: the **Gibbs phenomenon** is time-domain ringing from hard frequency truncation, whereas **Gibbs' inequality** in [§0.1.4](#sec-0-1-4) is the information-theoretic theorem that KL divergence is non-negative.
+All four samples match to six decimal places; no downstream neural network can ever recover $6.5\ \mathrm{kHz}$ from that sequence.
+
+Why is the inequality $f_s > 2 f_{\max}$ strict rather than allowing $f_s = 2 f_{\max}$? Right on the folding boundary $f = f_s / 2$, each sample advances phase by exactly $\pi$ radians. A sine wave $\sin(\pi n) = 0$ vanishes completely into silence, while a cosine wave $\cos(\pi n + \phi) = (-1)^n \cos\phi$ tangles initial phase $\phi$ inseparably with amplitude scaling $\cos\phi$. Speech engineering therefore leaves headroom matched to target bandwidth: narrowband telephony uses $8\ \mathrm{kHz}$ (covering vocal-cord pitch $f_0 \approx 80\text{–}300\ \mathrm{Hz}$ and the first three vocal-tract resonance peaks $F_1\text{–}F_3$, though muffled), wideband ASR uses $16\ \mathrm{kHz}$ (preserving crisp fricatives `/s/` and `/f/`), high-fidelity dialogue and TTS use $24\ \mathrm{kHz}$ (retaining breathiness and sibilance), and music uses $44.1 / 48\ \mathrm{kHz}$ (clearing the $20\ \mathrm{kHz}$ hearing ceiling with transition headroom).
+
+Nor can we block frequencies above $f_s / 2$ before downsampling using an infinitely sharp "brick-wall" filter. Cutting off high frequencies abruptly forces sharp waveform edges to overshoot and oscillate with lingering ripples. Whenever a sudden plosive burst such as `/p/`, `/t/`, or `/k/` hits that hard cutoff, a stubborn **8.95%** overshoot appears beside the step regardless of how fine the filter is (a two-sided $-1\to +1$ jump shows $17.90\%$ peak-to-peak overshoot). This is the **Gibbs phenomenon**. Practical anti-aliasing resamplers therefore reserve a smooth transition band across $0.45 f_s \to 0.50 f_s$, suppressing unwanted highs by 80 dB to 100 dB while eliminating audible pre-ringing before plosives. The exact link between frequency cutoffs and time-domain ripples will become transparent once we cover the Fourier transform in [§0.2.1](#sec-0-2-1). Keep the two names distinct: the **Gibbs phenomenon** is time-domain ringing from hard frequency truncation, whereas **Gibbs' inequality** in [§0.1.4](#sec-0-1-4) is the information-theoretic theorem that KL divergence is non-negative.
 
 <details data-pdf-mode="open-compact">
 <summary>Derivation Proof: Aliasing Trigonometric Folding Identity, Ideal Low-Pass sinc Inverse Transform & Gibbs Constant Si(π)</summary>
+
+> Note: Proof 2 below uses the inverse Fourier transform. First-time readers may read Proof 1 now and return to Proof 2 after finishing [§0.2.1](#sec-0-2-1).
 
 **Proof 1 · Arbitrary Integer-Multiple Folding Algebra**: For any positive integer $k$ and frequency $f' = k f_s \pm f$, because $2\pi k n$ is always an integer multiple of $2\pi$, trigonometric periodicity and parity give:
 
@@ -117,9 +136,9 @@ where $\operatorname{Si}(x) = \int_0^x (\sin u / u)\,\mathrm{d}u$ is the sine in
 
 ### 0.1.2 Uniform PCM Quantization Integral, Crest Factor, Bitrate & Decibels
 
-Sampling decides *how often* we measure voltage; **quantization** decides *how many binary bits* each measurement gets. Dividing the continuous amplitude range $[-A_{\max}, +A_{\max}]$ into $2^{B_{\mathrm{bit}}}$ equal ticks works like measuring height with a coarse staircase ruler: every sample rounds to the nearest tick, leaving a quantization error $e[n] = \hat{x}[n] - x[n]$. Speech codecs use a **mid-tread** staircase centered on a flat tread at `0` so tiny silence noise inside $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ snaps cleanly to zero instead of chattering around zero.
+Sampling decides *how often* we measure voltage; **quantization** decides *how many binary bits* each measurement gets. Dividing the continuous amplitude range $[-A_{\max}, +A_{\max}]$ into $2^{B_{\mathrm{bit}}}$ equal ticks works like measuring height with a coarse staircase ruler: every sample rounds to the nearest tick, leaving a quantization error $e[n] = \hat{x}[n] - x[n]$. Speech codecs use a **mid-tread** staircase with an explicit tick right on `0` (such as `..., -0.25, 0, +0.25, ...`) so tiny silence noise inside $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ snaps cleanly to zero instead of chattering between `-0.125` and `+0.125` as in a mid-riser staircase.
 
-Under Bennett's four high-resolution assumptions (no clipping, high bit depth, smooth density inside each bin, and sufficient excitation to whiten error), the step size is $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$, the error is uniform on $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ with variance $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$, and a full-scale sine wave has mean power $P_s = A_{\max}^2 / 2$. Taking the decibel ratio cancels $A_{\max}$ completely:
+Under Bennett's four high-resolution assumptions—no clipping, high bit depth, smooth density inside each bin, and rich enough signal variation that rounding remainders behave like random noise—the step size is $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$, the error is uniform on $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ with variance $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$, and a full-scale sine wave has mean power $P_s = A_{\max}^2 / 2$. Taking the decibel ratio cancels $A_{\max}$ and splits the log of a product into a sum:
 
 $$
 \begin{aligned}
@@ -128,11 +147,14 @@ $$
 &= 10\log_{10}\!\left(
    \frac{A_{\max}^2 / 2}{(4 A_{\max}^2 / 2^{2 B_{\mathrm{bit}}}) / 12}
    \right) \\
-&= 10\log_{10}\!\left(\frac{3}{2} \cdot 2^{2 B_{\mathrm{bit}}}\right)
- \approx 6.0206\,B_{\mathrm{bit}} + 1.7609
+&= 10\log_{10}\!\left(\frac{3}{2}\right)
+ + B_{\mathrm{bit}} \cdot 10\log_{10}(4) \\
+&\approx 6.0206\,B_{\mathrm{bit}} + 1.7609
 \end{aligned}
 \tag{0-2}
 $$
+
+Both classic constants have clear physical origins: **$6.0206 = 10\log_{10}(4)$** comes from doubling the number of steps per extra bit, which halves step size $\Delta_{\mathrm{pcm}}$ and shrinks error power $\Delta_{\mathrm{pcm}}^2/12$ to $1/4$ (a guaranteed $+6.02\ \mathrm{dB}$ per bit); **$1.7609 = 10\log_{10}(3/2)$** comes from dividing the full-scale sine power factor $1/2$ by the uniform-error factor $4/12 = 1/3$ to get $3/2$.
 
 | Symbol | Role | Plain-English Meaning | Shape, Units & Valid Range |
 |---|---|---|---|
@@ -143,7 +165,15 @@ $$
 | $\sigma_e^2$ | State | Mean-square power (variance) of uniform quantization error | Real scalar, $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12 > 0$ |
 | $\mathrm{SQNR}_{\mathrm{dB}}$ | Output / Target | Signal-to-quantization-noise ratio in decibels | Real scalar, units $\mathrm{dB}$; higher means cleaner audio |
 
-> **30-Second Worked Calculation**: Start with a `3-bit` staircase ($A_{\max} = 1.0$, $Q_{\mathrm{lvl}} = 2^3 = 8$ levels). The step size is $\Delta_{\mathrm{pcm}} = 2.0 / 8 = 0.25$, spanning 8 two's-complement levels from $-1.00$ to $+0.75$ with an error box of $\pm 0.125$. A sample at $+0.31$ rounds to $+0.25$ (error $-0.06$, inside the box), $-0.62$ rounds to $-0.50$ (error $+0.12$, near the edge), and $+0.95$ exceeds the top tick $+0.75$ (error $-0.20$, clipping). Now plug standard `16-bit` recording into Eq. `(0-2)`: $6.0206 \times 16 = 96.3296\ \mathrm{dB}$, plus the $1.7609\ \mathrm{dB}$ sine intercept gives **$98.09\ \mathrm{dB}$** ($65{,}536$ steps, $\Delta_{\mathrm{pcm}} \approx 0.00003052$). By comparison, `4-bit` (16 levels) yields only $25.84\ \mathrm{dB}$, `8-bit` (256 levels) yields $49.93\ \mathrm{dB}$, and `24-bit` ($16{,}777{,}216$ levels) reaches $146.26\ \mathrm{dB}$.
+> **30-Second Worked Calculation**: Start with a `3-bit` two's-complement staircase ($A_{\max} = 1.0$, $2^3 = 8$ levels, step $\Delta_{\mathrm{pcm}} = 2.0 / 8 = 0.25$, error box $\pm 0.125$). Because signed integers devote 1 slot to `0`, the negative side gets 4 ticks (`-4` to `-1`) while the positive side has only 3 (`+1` to `+3`), yielding the 8 valid ticks `[-1.00, -0.75, -0.50, -0.25, 0.00, +0.25, +0.50, +0.75]`—which is why the upper ceiling stops at `+0.75` rather than `+1.00`. Three sample readings land as follows:
+
+| Raw 3-bit sample $x[n]$ | Nearest tick $\hat{x}[n]$ (signed code) | Error $e = \hat{x} - x$ | Clipped? |
+|---|---|---|---|
+| $+0.31$ | $+0.25$ (`+1`) | $-0.06$ | No (within $\pm 0.125$) |
+| $-0.62$ | $-0.50$ (`-2`) | $+0.12$ | No (near edge) |
+| $+0.95$ | $+0.75$ (`+3`) | $-0.20$ | Yes (exceeds top tick) |
+
+Plugging common recording bit depths into Eq. `(0-2)` gives: `4-bit` (16 levels) = $25.84\ \mathrm{dB}$; `8-bit` (256 levels) = $49.93\ \mathrm{dB}$; standard `16-bit` ($65{,}536$ levels, $\Delta_{\mathrm{pcm}} \approx 0.00003052$) = $6.0206 \times 16 + 1.7609 =$ **$98.09\ \mathrm{dB}$**; and `24-bit` ($16{,}777{,}216$ levels) = $146.26\ \mathrm{dB}$.
 
 <details data-pdf-mode="open-compact">
 <summary>Derivation Proof: Uniform Quantization Noise Variance Δ²/12 & Full-Scale Sine Power Integral</summary>
@@ -187,9 +217,9 @@ where $f_0$ is the sine frequency and $T_0 = 1/f_0$ is its period; integrating t
 
 *Figure 168 Reading Guide: What to look for—from left to right, observe the 3-bit staircase approximation, bounded sawtooth error inside the normal range, and hard flat-top clipping beyond full scale; Axes—all three panels plot discrete sample index horizontally, with pressure amplitude, quantization error $e[n]$, and overloaded amplitude relative to $\pm A_{\max}$ vertically; Claim verified—without overload, error stays strictly inside $[-\Delta/2, +\Delta/2]$ (variance $\Delta^2/12$), whereas crossing $\pm A_{\max}$ slices off wave peaks and injects harsh odd harmonics, explaining why real speech needs headroom.*
 
-Real human speech is far spikier than a steady sine wave. A sine wave's peak-to-RMS ratio—its **crest factor** $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\mathrm{peak}} / A_{\mathrm{rms}})$—is only $3.01\ \mathrm{dB}$, whereas natural speech reaches $12\text{–}18\ \mathrm{dB}$. Consequently, the effective SQNR of `16-bit` PCM on real speech drops linearly with crest factor: at $\mathrm{CF} = 12\ \mathrm{dB}$ it falls to roughly $98.09 + (3.01 - 12.0) = 89.10\ \mathrm{dB}$ ($14.51$ effective bits); at $\mathrm{CF} = 15\ \mathrm{dB}$ it is about $86.10\ \mathrm{dB}$ ($14.01$ bits); and at $\mathrm{CF} = 18\ \mathrm{dB}$ it drops to $83.10\ \mathrm{dB}$ ($13.51$ bits).
+Real human speech is far spikier than a steady sine wave. Average loudness is measured by the root-mean-square amplitude $A_{\mathrm{rms}} = \sqrt{\frac{1}{N}\sum_{n} x[n]^2}$ (square each voltage, average, then take the square root), and the peak-to-RMS ratio is the **crest factor** $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\mathrm{peak}} / A_{\mathrm{rms}})$. A full-scale sine wave has $A_{\mathrm{rms}} = A_{\mathrm{peak}} / \sqrt{2}$, giving a crest factor of only $20\log_{10}\sqrt{2} \approx 3.01\ \mathrm{dB}$, whereas natural speech stays quiet most of the time and spikes sharply on loud vowels or bursts, reaching $12\text{–}18\ \mathrm{dB}$. Turning down recording gain to protect those peaks leaves $(\mathrm{CF}_{\mathrm{dB}} - 3.01)\ \mathrm{dB}$ of unused dynamic range. Consequently, the effective SQNR of `16-bit` PCM on real speech drops to roughly $98.09 + (3.01 - 12.0) = 89.10\ \mathrm{dB}$ ($14.51$ effective bits) at $\mathrm{CF} = 12\ \mathrm{dB}$, $86.10\ \mathrm{dB}$ ($14.01$ bits) at $\mathrm{CF} = 15\ \mathrm{dB}$, and $83.10\ \mathrm{dB}$ ($13.51$ bits) at $\mathrm{CF} = 18\ \mathrm{dB}$.
 
-Studio pipelines therefore record in `24-bit` with nominal peaks parked near `-18 dBFS`: sudden laughter never clips, yet more than `18 bit` of clean dynamic range remains intact. When reducing `24-bit` audio down to `16-bit`, engineers add tiny triangular-PDF random dither (TPDF dither) to break periodic low-level truncation distortion into a smooth, benign noise floor.
+Studio pipelines therefore record in `24-bit` with nominal peaks parked near `-18 dBFS` (leaving $18\ \mathrm{dB}$ of headroom below digital full scale): sudden laughter never clips, yet more than `18 bit` of clean dynamic range remains intact. When reducing `24-bit` audio down to `16-bit`, engineers add tiny random dither (TPDF dither) to break periodic low-level truncation distortion into a smooth noise floor.
 
 | Audio Format / Codec | Sampling Rate $f_s$ | Channels & Bit Depth / Rate | Bitrate (`kbps`) | Hourly Size (`MiB/hr`) | Typical Role |
 |---|---|---|---|---|---|
@@ -200,12 +230,13 @@ Studio pipelines therefore record in `24-bit` with nominal peaks parked near `-1
 | Mimi (8-layer RVQ) | $24\ \mathrm{kHz}$ | $12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bit}$ | $1.1$ | $\approx 0.47$ | Full-duplex discrete acoustic tokens |
 | GLM-4-Voice (single code) | $16\ \mathrm{kHz}$ | $12.5\ \mathrm{Hz} \times 1 \times 14\ \mathrm{bit}$ | $0.175$ | $\approx 0.08$ | Ultra-low-bitrate semantic speech LM |
 
-Decibels turn ratios spanning a dozen orders of magnitude into simple additions and subtractions. Because acoustic power scales with the square of amplitude ($P \propto A^2$), power ratios carry a factor of `10` whereas amplitude ratios carry a factor of `20`:
+Decibels turn ratios spanning a dozen orders of magnitude into simple additions and subtractions. Because acoustic power scales with amplitude squared ($P \propto A^2$) and $\log_{10}(A^2) = 2\log_{10} A$, power ratios carry a factor of `10` whereas amplitude ratios carry a factor of `20`:
 
 $$
 \begin{aligned}
 \mathrm{SNR}_{\mathrm{dB}}
-&= 10\log_{10}\!\left(\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}\right) \\
+&= 10\log_{10}\!\left(\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}\right)
+ = 10\log_{10}\!\left(\frac{A_{\mathrm{rms,sig}}^2}{A_{\mathrm{rms,noise}}^2}\right) \\
 &= 20\log_{10}\!\left(\frac{A_{\mathrm{rms,sig}}}{A_{\mathrm{rms,noise}}}\right)
 \end{aligned}
 \tag{0-3}
@@ -213,7 +244,7 @@ $$
 
 > **Symbol Quick-Read**: $P_{\mathrm{signal}}$ and $P_{\mathrm{noise}}$ are mean signal and noise powers (inputs, $>0$); $A_{\mathrm{rms,sig}}$ and $A_{\mathrm{rms,noise}}$ are their corresponding RMS amplitudes (inputs, $>0$); $\mathrm{SNR}_{\mathrm{dB}}$ is the signal-to-noise ratio in decibels (output). Quick anchors: a $4\times$ power increase is $+6.02\ \mathrm{dB}$, whereas a $4\times$ amplitude increase is $+12.04\ \mathrm{dB}$.
 
-> **30-Second Worked Calculation**: Never take the arithmetic mean of decibel values across clips (the Jensen's inequality trap). Suppose clip A sits at $0\ \mathrm{dB}$ (linear power ratio $10^0 = 1$) and clip B sits at $20\ \mathrm{dB}$ (linear power ratio $10^2 = 100$). Averaging dB directly gives $(0 + 20) / 2 = 10.00\ \mathrm{dB}$. Converting back to the linear power domain first gives $(1 + 100) / 2 = 50.50$, whose logarithm is $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$—a **$7.03\ \mathrm{dB}$** error!
+> **30-Second Worked Calculation**: Do not take the arithmetic mean of decibel values across clips—because the logarithm bends concave upward, averaging after taking logs systematically understates the true mean. Suppose clip A sits at $0\ \mathrm{dB}$ (linear power ratio $10^0 = 1$) and clip B sits at $20\ \mathrm{dB}$ (linear power ratio $10^2 = 100$). Averaging dB directly gives $(0 + 20) / 2 = 10.00\ \mathrm{dB}$. Converting back to the linear power domain first gives $(1 + 100) / 2 = 50.50$, whose logarithm is $10\log_{10}(50.50) \approx 17.03\ \mathrm{dB}$—a **$7.03\ \mathrm{dB}$** gap!
 
 > **Audition Comparison**: Put on headphones and compare two deterministic WAV groups separating controlled physical sweeps from real speech quantization: (1) **Controlled linear chirp aliasing** (2.0 s `400 → 3,600 Hz` linear sweep, shared export gain `0.50`): clean reference [ch00_alias_clean_16k.wav](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav) ($16\ \mathrm{kHz}$, alias-free) vs. undersampled aliasing [ch00_alias_folded_4k.wav](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav) ($4\ \mathrm{kHz}$ decimation folding highs into harsh false tones); (2) **Real Mandarin female speech quantization** (2.0 s `zh_female_clean.wav`, LibriVox PD, crest factor $\mathrm{CF} = 16.08\ \mathrm{dB}$, shared export gain `0.65`): `16-bit` [ch00_pcm_16bit.wav](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav) (full-scale sine ceiling $98.09\ \mathrm{dB}$; measured SQNR **$85.04\ \mathrm{dB}$** on this real speech) vs. `4-bit` [ch00_pcm_4bit_quant.wav](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav) (full-scale sine ceiling $25.84\ \mathrm{dB}$; measured SQNR **$13.70\ \mathrm{dB}$**, leaving obvious gritty hiss on decaying tails).
 
@@ -247,15 +278,17 @@ $$
 
 > **30-Second Worked Calculation**: Fix $\mathbf{u} = [3, 4]^\top$ (norm $\sqrt{3^2+4^2}=5$) and compare it against a $2\times$ scaled copy $\mathbf{v}_1 = [6, 8]^\top$ (norm $10$) and a rotated equal-length vector $\mathbf{v}_2 = [4, 3]^\top$ (norm $5$). Their dot products are $3\times 6 + 4\times 8 = 50$ and $3\times 4 + 4\times 3 = 24$, while their cosine similarities are $50/(5\times 10) = 1.0000$ and $24/(5\times 5) = 0.9600$. That is why speaker similarity (`SIM-o`) must divide out vector norms to stay invariant to loudness, whereas a classifier head's dot product sharpens logits whenever hidden-state norms grow.
 
-A model's final linear layer outputs raw scores (logits) $\mathbf{z} \in \mathbb{R}^V$, which Softmax converts into probabilities summing to 1. On GPU half-precision hardware, dynamic range is tight: the largest finite `float16` value is just $65{,}504$, so a single logit reaching $z_i = 12$ sends $\exp(12) \approx 162{,}755$ straight to `Inf`, immediately causing `Inf / Inf = NaN` (`bfloat16` and `float32` overflow near $88.72$). Multiplying numerator and denominator by $e^{-m / T_{\mathrm{temp}}}$ (subtracting the maximum $m = \max_j z_j$) prevents overflow, and pairing it with `LogSumExp` avoids `log(0)` underflow during cross-entropy:
+A model's final linear layer outputs raw scores (logits) $\mathbf{z} \in \mathbb{R}^V$ that can be positive or negative, which must be turned into positive probabilities summing to `1`. Why not simply divide $z_i / \sum_j z_j$? Negative scores would create negative probabilities or a zero denominator, and adding a constant to every score would alter the ratios. Applying the exponential $e^{z_i}$ solves all three issues at once: every value becomes strictly positive, gaps between top candidates stand out, and any uniform constant shift cancels between numerator and denominator.
+
+On GPU half-precision hardware, however, dynamic range is tight: the largest finite `float16` value is just $65{,}504$, so a single score reaching $z_i = 12$ sends $\exp(12) \approx 162{,}755$ straight to `Inf`, immediately causing `Inf / Inf = NaN` (`bfloat16` and `float32` overflow near $88.72$). Multiplying numerator and denominator by $e^{-m / T_{\mathrm{temp}}}$ (where $m = \max_j z_j$) caps the largest exponent at $e^0 = 1$:
 
 $$
-\begin{aligned}
-p_i &= \frac{e^{z_i / T_{\mathrm{temp}}}}{\sum_{j=1}^{V} e^{z_j / T_{\mathrm{temp}}}}
-     = \frac{e^{(z_i - m) / T_{\mathrm{temp}}}}{\sum_{j=1}^{V} e^{(z_j - m) / T_{\mathrm{temp}}}}, \\
-\operatorname{LSE}(\mathbf{z})
-    &= m + \ln\!\left(\sum_{j=1}^{V} e^{z_j - m}\right)
-\end{aligned}
+p_i
+= \frac{e^{z_i / T_{\mathrm{temp}}}}{\sum_{j=1}^{V} e^{z_j / T_{\mathrm{temp}}}}
+= \frac{e^{z_i / T_{\mathrm{temp}}} \cdot e^{-m / T_{\mathrm{temp}}}}
+       {\sum_{j=1}^{V} e^{z_j / T_{\mathrm{temp}}} \cdot e^{-m / T_{\mathrm{temp}}}}
+= \frac{e^{(z_i - m) / T_{\mathrm{temp}}}}
+       {\sum_{j=1}^{V} e^{(z_j - m) / T_{\mathrm{temp}}}}
 \tag{0-5}
 $$
 
@@ -265,10 +298,26 @@ $$
 | $V$ | Control | Vocabulary or codebook size | Positive integer (merged omni vocabularies reach $152{,}000$) |
 | $m$ | State | Maximum entry of $\mathbf{z}$, subtracted to stop exponent overflow | Real scalar, ensuring all $z_j - m \le 0$ |
 | $T_{\mathrm{temp}}$ | Control | Sampling temperature governing distribution sharpness | Real scalar, $T_{\mathrm{temp}} > 0$ (low sharpens, high flattens) |
-| $Z$ | State | Softmax partition function, $Z = \sum_{j=1}^{V} e^{(z_j - m)/T_{\mathrm{temp}}}$ | Positive scalar; must accumulate in `float32` to prevent overflow |
-| $p_i, \operatorname{LSE}(\mathbf{z})$ | Output / Target | Class-$i$ probability and log-partition function ($\ln p_i = z_i - \operatorname{LSE}(\mathbf{z})$ at $T_{\mathrm{temp}}=1$) | $p_i \in (0, 1]$ with $\sum p_i = 1$; $\operatorname{LSE} \in \mathbb{R}$ |
+| $Z$ | State | Shifted partition function, $Z = \sum_{j=1}^{V} e^{(z_j - m)/T_{\mathrm{temp}}}$ | Positive scalar; must accumulate in `float32` to prevent overflow |
+| $p_i$ | Output / Target | Normalized predicted probability for class $i$ | $p_i \in (0, 1]$ with $\sum_{i=1}^V p_i = 1$ |
 
-> **30-Second Worked Calculation**: Compare $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with the shifted vector $\mathbf{z}' = [100.0, 99.0, 98.0]^\top$ obtained by adding 98. Naive $\exp(100)$ overflows immediately in both `float16` and `float32`. Subtracting the maximum $m$ maps both vectors identically to $[0, -1, -2]^\top$. At $T_{\mathrm{temp}}=1.0$, the shifted denominator is $Z = e^0 + e^{-1} + e^{-2} = 1 + 0.367879 + 0.135335 = 1.503215$, yielding $\mathbf{p} = [0.665241, 0.244728, 0.090031]^\top$ (entropy $0.8324\ \mathrm{nats}$). Cooling to $T_{\mathrm{temp}}=0.25$ tightens the peak to $0.9817$ (entropy $0.0930\ \mathrm{nats}$, nearly greedy); warming to $T_{\mathrm{temp}}=4.0$ flattens it to $[0.4192, 0.3265, 0.2543]^\top$ (entropy $1.0781\ \mathrm{nats}$, near the uniform ceiling $\ln 3 \approx 1.0986$).
+During cross-entropy training, we need log-probabilities $\ln p_i$. Computing $p_i$ first and then taking $\ln$ fails whenever a tiny probability underflows to `0`, triggering $\ln(0) = -\infty$. At $T_{\mathrm{temp}}=1$, production code computes the stable log-partition function $\operatorname{LSE}(\mathbf{z})$ and subtracts it directly:
+
+$$
+\operatorname{LSE}(\mathbf{z}) = m + \ln\!\left(\sum_{j=1}^{V} e^{z_j - m}\right),
+\qquad
+\ln p_i = z_i - \operatorname{LSE}(\mathbf{z})
+$$
+
+Here $\operatorname{LSE}(\mathbf{z}) = \ln\!\bigl(\sum_{j=1}^V e^{z_j}\bigr)$ is the log of the unshifted denominator; factoring $e^m$ outside keeps every summed term at most `1`, preventing both overflow and underflow.
+
+> **30-Second Worked Calculation**: Compare $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with the shifted vector $\mathbf{z}' = [100.0, 99.0, 98.0]^\top$ obtained by adding 98. Naive $\exp(100)$ overflows immediately in both `float16` and `float32`, whereas subtracting $m$ maps both identically to $[0, -1, -2]^\top$. At $T_{\mathrm{temp}}=1.0$, the denominator is $Z = e^0 + e^{-1} + e^{-2} = 1 + 0.367879 + 0.135335 = 1.503215$, yielding $\mathbf{p} = [0.665241, 0.244728, 0.090031]^\top$. The table below compares three temperature settings (the exact uncertainty metric for these distributions is introduced in the next section):
+
+| Temperature $T_{\mathrm{temp}}$ | Scaled shifted logits $(z - m)/T_{\mathrm{temp}}$ | Output probabilities $\mathbf{p}$ | Shape of distribution |
+|---|---|---|---|
+| $0.25$ (cold) | $[0,\ -4,\ -8]^\top$ | $[0.9817,\ 0.0180,\ 0.0003]^\top$ | Razor-sharp, nearly greedy |
+| $1.0$ (standard) | $[0,\ -1,\ -2]^\top$ | $[0.6652,\ 0.2447,\ 0.0900]^\top$ | Preserves raw logit gaps |
+| $4.0$ (hot) | $[0,\ -0.25,\ -0.50]^\top$ | $[0.4192,\ 0.3265,\ 0.2543]^\top$ | Flattened toward uniform $[0.333, 0.333, 0.333]^\top$ |
 
 > **Failure Boundary**: Even after max-subtraction, summing $V \approx 152{,}000$ near-unit terms in `float16` during model initialization crosses $65{,}504$ on the $65{,}505$-th term and overflows to `Inf`. Always upcast Softmax denominator reductions, $\operatorname{LSE}$, and cross-entropy loss to `float32`. Also, as $T_{\mathrm{temp}} \to 0^+$, always **subtract $m$ before dividing by $T_{\mathrm{temp}}$**, avoiding `Inf - Inf = NaN`.
 
@@ -276,32 +325,47 @@ $$
 
 ### 0.1.4 Surprisal, Entropy, Cross-Entropy, Gibbs' Inequality & Asymmetric KL
 
-Define an event's **surprisal** as $I(x) = -\ln p(x)$ in `nats` (or using $\log_2$ in `bits`, where $1\ \mathrm{nat} \approx 1.4427\ \mathrm{bits}$): a sunny day in the desert ($p=0.99$) brings almost no surprise ($0.0145\ \mathrm{bits}$), while a desert blizzard ($p=0.01$) carries $6.6439\ \mathrm{bits}$. Averaging a true distribution $\mathbf{p}$'s own surprisal gives **Shannon entropy** $H(\mathbf{p})$. Averaging a model distribution $\mathbf{q}$'s surprisal under the true weights $\mathbf{p}$ gives **cross-entropy** $H(\mathbf{p}, \mathbf{q})$. The extra coding detour paid because $\mathbf{q}$ disagrees with $\mathbf{p}$ is the **KL divergence**:
+Define an event's **surprisal** as $I(x) = -\ln p(x)$ in `nats` (or using $\log_2$ in `bits`, where $1\ \mathrm{nat} \approx 1.4427\ \mathrm{bits}$): a sunny day in the desert ($p=0.99$) brings almost no surprise ($0.0145\ \mathrm{bits}$), while a desert blizzard ($p=0.01$) carries $6.6439\ \mathrm{bits}$. Two foundational averages come first: averaging a true distribution $\mathbf{p}$'s own surprisal gives **Shannon entropy** $H(\mathbf{p})$, and averaging a model distribution $\mathbf{q}$'s surprisal under the true weights $\mathbf{p}$ gives **cross-entropy** $H(\mathbf{p}, \mathbf{q})$:
 
 $$
-\begin{aligned}
-H(\mathbf{p}) &= -\sum_{i} p_i \ln p_i, \qquad
-H(\mathbf{p}, \mathbf{q}) = -\sum_{i} p_i \ln q_i, \\
+H(\mathbf{p}) = -\sum_{i} p_i \ln p_i, \qquad
+H(\mathbf{p}, \mathbf{q}) = -\sum_{i} p_i \ln q_i
+$$
+
+where $p_i$ is the true probability of class $i$ and $q_i$ is the model's predicted probability. For the $T_{\mathrm{temp}}=1.0$ distribution $[0.6652, 0.2447, 0.0900]^\top$ from §0.1.3, entropy equals $0.8324\ \mathrm{nats}$, dropping to $0.0930\ \mathrm{nats}$ at $T_{\mathrm{temp}}=0.25$ and climbing to $1.0781\ \mathrm{nats}$ at $T_{\mathrm{temp}}=4.0$ (close to the uniform ceiling $\ln 3 \approx 1.0986\ \mathrm{nats}$).
+
+The extra coding detour paid because $\mathbf{q}$ disagrees with $\mathbf{p}$ is the **KL divergence**. The double bar `||` is directional—remember this rule of thumb: **in $D_{\mathrm{KL}}(\mathbf{A}\parallel\mathbf{B})$, whichever distribution sits on the left supplies the probability weights that tally every term**:
+
+$$
 D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q})
-&= \sum_{i} p_i \ln\frac{p_i}{q_i}
- = H(\mathbf{p}, \mathbf{q}) - H(\mathbf{p})
-\end{aligned}
+= \sum_{i} p_i \ln\frac{p_i}{q_i}
+= H(\mathbf{p}, \mathbf{q}) - H(\mathbf{p})
 \tag{0-6}
 $$
 
 | Symbol | Role | Plain-English Meaning | Shape, Units & Valid Range |
 |---|---|---|---|
-| $\mathbf{p}, p_i$ | Input | Ground-truth target probability distribution and class-$i$ mass | Probability simplex, $p_i \ge 0$, $\sum_i p_i = 1$ |
-| $\mathbf{q}, q_i$ | State | Model's predicted probability distribution and class-$i$ mass | Probability simplex, $q_i \ge 0$, $\sum_i q_i = 1$ |
+| $\mathbf{p}, p_i$ | Input | Ground-truth target probability distribution and class-$i$ mass | Non-negative numbers summing to 1: $p_i \ge 0$, $\sum_i p_i = 1$ |
+| $\mathbf{q}, q_i$ | State | Model's predicted probability distribution and class-$i$ mass | Non-negative numbers summing to 1: $q_i \ge 0$, $\sum_i q_i = 1$ |
 | $H(\mathbf{p})$ | State | Intrinsic uncertainty of the true distribution (constant in training) | Non-negative scalar, units `nats`, $H(\mathbf{p}) \in [0, \ln V]$ |
 | $H(\mathbf{p}, \mathbf{q})$ | Output / Target | Mean coding cost of true distribution $\mathbf{p}$ under model $\mathbf{q}$ | Non-negative scalar, units `nats`, always $H(\mathbf{p}, \mathbf{q}) \ge H(\mathbf{p})$ |
-| $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q})$ | Output / Target | Directed relative entropy from $\mathbf{q}$ to $\mathbf{p}$ (with $0\ln 0 = 0$) | Non-negative scalar, units `nats`, asymmetric: $\mathrm{KL}(\mathbf{p}\parallel\mathbf{q}) \neq \mathrm{KL}(\mathbf{q}\parallel\mathbf{p})$ |
+| $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q})$ | Output / Target | Relative entropy weighted by left-hand $\mathbf{p}$ (with $0\ln 0 = 0$) | Non-negative scalar, units `nats`, asymmetric: $\mathrm{KL}(\mathbf{p}\parallel\mathbf{q}) \neq \mathrm{KL}(\mathbf{q}\parallel\mathbf{p})$ |
 
-Swapping $\mathbf{p}$ and $\mathbf{q}$ yields the **reverse KL** $D_{\mathrm{KL}}(\mathbf{q} \parallel \mathbf{p}) = \sum_i q_i \ln(q_i / p_i)$. Because the expectation weights now belong to the model ($q_i$), putting non-zero mass $q_i > 0$ into a low-probability valley where $p_i \approx 0$ blows up $q_i / p_i$ and incurs a massive penalty. Conversely, dropping $q_i \approx 0$ on a second true mode barely costs anything. The model therefore avoids valleys and locks onto a single sharp mode. That asymmetry explains why supervised fine-tuning (SFT, minimizing forward KL) spreads mass to cover every valid pronunciation, whereas reinforcement learning (RL, anchored by reverse KL) locks onto one crisp prosodic mode.
+Swapping $\mathbf{p}$ and $\mathbf{q}$ yields the **reverse KL** $D_{\mathrm{KL}}(\mathbf{q} \parallel \mathbf{p}) = \sum_i q_i \ln(q_i / p_i)$. Because the model $\mathbf{q}$ now sits on the left, putting non-zero mass $q_i > 0$ into a low-probability valley where $p_i \approx 0$ blows up $q_i / p_i$ and incurs a massive penalty. Conversely, dropping $q_i \approx 0$ on a second true mode barely costs anything, so the model avoids valleys and locks onto one crisp mode. That asymmetry explains why supervised fine-tuning (SFT, minimizing forward KL) spreads mass to cover every valid pronunciation, whereas reinforcement learning (RL, anchored by reverse KL) locks onto one sharp prosodic mode.
 
-> **30-Second Worked Calculation (with Anchor Calculation 0-1)**: (1) **Anchor Calculation 0-1 (Cross-Entropy & Perplexity PPL)**: Reuse $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with one-hot target $\mathbf{p} = [1, 0, 0]^\top$. From §0.1.3, $Z = 1.503215$ and $q_0 = 0.665241$, so $\mathrm{CE} = -\ln q_0 = \ln(1.503215) = 0.407606\ \mathrm{nats}$ ($0.588051\ \mathrm{bits}$) and $\mathrm{PPL} = e^{\mathrm{CE}} = 1.503215$ (as uncertain as guessing a fair 1.50-sided die).
+> **30-Second Worked Calculation (with Anchor Calculation 0-1)**:
 >
-> (2) **Forward vs. Reverse KL Reversal on a Bimodal Target**: Take a bimodal prosody target $\mathbf{p} = [0.49, 0.02, 0.49]^\top$ ($H(\mathbf{p}) = 0.7773\ \mathrm{nats}$, with a $0.02$ valley in the middle), and compare a valley-bridging wide guess $\mathbf{q}_{\mathrm{broad}} = [0.34, 0.32, 0.34]^\top$ against a single-mode guess $\mathbf{q}_{\mathrm{mode}} = [0.96, 0.02, 0.02]^\top$. Under **forward KL**, $\mathbf{q}_{\mathrm{broad}}$ scores $0.49\ln(0.49/0.34) + 0.02\ln(0.02/0.32) + 0.49\ln(0.49/0.34) = \mathbf{0.3027\ \mathrm{nats}}$, whereas $\mathbf{q}_{\mathrm{mode}}$ scores $0.49\ln(0.49/0.96) + 0 + 0.49\ln(0.49/0.02) = \mathbf{1.2378\ \mathrm{nats}}$ (missing the right peak alone adds $+1.5673$, so $\mathbf{q}_{\mathrm{broad}}$ wins by over $4\times$). Under **reverse KL**, $\mathbf{q}_{\mathrm{broad}}$ pays $0.34\ln(0.34/0.49) + 0.32\ln(0.32/0.02) + 0.34\ln(0.34/0.49) = \mathbf{0.6387\ \mathrm{nats}}$ (the valley costs $+0.8872$), while $\mathbf{q}_{\mathrm{mode}}$ pays only $0.96\ln(0.96/0.49) + 0 + 0.02\ln(0.02/0.49) = \mathbf{0.5817\ \mathrm{nats}}$—completely reversing the winner!
+> - **(1) Anchor Calculation 0-1 (Cross-Entropy & Perplexity PPL)**: In supervised training, a ground-truth label is encoded as a **one-hot vector** (`1` on the sole correct class, `0` everywhere else). Reusing $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with $\mathbf{p} = [1, 0, 0]^\top$ gives $q_0 = 0.665241$ from §0.1.3, so $\mathrm{CE} = -\ln q_0 = \ln(1.503215) = 0.407606\ \mathrm{nats}$ ($0.588051\ \mathrm{bits}$). **Perplexity** $\mathrm{PPL} = e^{\mathrm{CE}}$ measures how many equally likely choices the model is effectively guessing among—here $\mathrm{PPL} = 1.503215$, equivalent to rolling a fair 1.50-sided die.
+> - **(2) Forward vs. Reverse KL Reversal on a Bimodal Target**: Take a bimodal prosody target $\mathbf{p} = [0.49, 0.02, 0.49]^\top$ ($H(\mathbf{p}) = 0.7773\ \mathrm{nats}$, with class 2 as a $0.02$ valley), and compare a valley-bridging wide guess $\mathbf{q}_{\mathrm{broad}} = [0.34, 0.32, 0.34]^\top$ against a single-mode guess $\mathbf{q}_{\mathrm{mode}} = [0.96, 0.02, 0.02]^\top$. Breaking down every term by class makes the reversal unmistakable:
+
+| Class | True $p_i$ | Broad $q_{\mathrm{broad}}$ | Mode $q_{\mathrm{mode}}$ | Forward $p_i\ln(p_i/q_i)$ (broad / mode) | Reverse $q_i\ln(q_i/p_i)$ (broad / mode) |
+|---|---|---|---|---|---|
+| 1 (left peak) | $0.49$ | $0.34$ | $0.96$ | $+0.1791$ / $-0.3295$ | $-0.1243$ / $+0.6456$ |
+| 2 (valley) | $0.02$ | $0.32$ | $0.02$ | $-0.0555$ / $0.0000$ | **$+0.8872$** / $0.0000$ |
+| 3 (right peak) | $0.49$ | $0.34$ | $0.02$ | $+0.1791$ / **$+1.5673$** | $-0.1243$ / $-0.0640$ |
+| **Total (`nats`)** | $1.00$ | $1.00$ | $1.00$ | **0.3027** (broad wins) / 1.2378 | 0.6387 / **0.5817** (mode wins) |
+
+The two bold cells tell the whole story: forward KL weights by true $p_i$, penalizing the missed right peak by **$+1.5673$** so the broad guess wins cleanly ($0.3027$ vs. $1.2378$); reverse KL weights by model $q_i$, penalizing the filled valley by **$+0.8872$** so the single-mode guess flips ahead ($0.5817$ vs. $0.6387$).
 
 <details data-pdf-mode="open-compact">
 <summary>Derivation Proof: Proving Gibbs Inequality via the Logarithm Tangent Bound ln u ≤ u - 1</summary>
@@ -337,7 +401,9 @@ Language models cannot directly swallow $16{,}000\text{–}24{,}000$ raw wavefor
 
 ### 0.2.1 Complex Phasors, 4-Point DFT Trace, Uncertainty & Hann NOLA/COLA
 
-Measuring a pure sine wave with a single cosine probe fails completely: positive and negative halves cancel over a full period, giving zero inner product. Shift the wave by a quarter cycle and a single-probe detector goes totally blind. The Discrete Fourier Transform (DFT) uses Euler's formula $e^{-\mathrm{j}\theta} = \cos\theta - \mathrm{j}\sin\theta$ to deploy two $90^\circ$-orthogonal probes at once—cosine (real) and negative sine (imaginary). No matter how far the wave shifts in time, the squared magnitude stays invariant while the complex phase angle records the exact shift. To track spectra changing over time, we slide an analysis window $w[m]$ of length $N_{\mathrm{win}}$ in steps of hop length $H$ and compute local DFTs—the **Short-Time Fourier Transform (STFT)**. Matching `torch.stft`, `librosa`, Chapter 2, and Appendix A, we standardize on axis order `(F, L)` and write $X[k, \ell]$:
+Measuring a pure sine wave with a single cosine probe fails completely: positive and negative halves cancel over a full period, giving zero inner product. Shift the wave by a quarter cycle and a single-probe detector goes totally blind. The Discrete Fourier Transform (DFT) uses Euler's formula $e^{-\mathrm{j}\theta} = \cos\theta - \mathrm{j}\sin\theta$ to deploy two $90^\circ$-orthogonal probes at once—cosine (real) and negative sine (imaginary). No matter how far the wave shifts in time, the squared magnitude stays invariant while the complex phase angle records the exact shift.
+
+Start with a minimal **4-point single-frame DFT**: for $N_{\mathrm{fft}}=4$, the unit twiddle factor is $W_4 = e^{-\mathrm{j}\pi/2} = -\mathrm{j}$ (whose powers cycle $1, -\mathrm{j}, -1, \mathrm{j}$), so bin $k$ is simply the dot product of the 4 samples with the $k$-th complex ruler in the table below. Because speech pitch and timbre change every fraction of a second, we multiply each slice by a smooth window $w[m]$ of length $N_{\mathrm{win}}$ and slide it forward in steps of $H$ samples (zero-padding on the right whenever $N_{\mathrm{fft}} > N_{\mathrm{win}}$) to obtain the **Short-Time Fourier Transform (STFT)**. Matching `torch.stft`, `librosa`, Chapter 2, and Appendix A, we standardize on axis order `(F, L)` and write $X[k, \ell]$:
 
 $$
 \begin{aligned}
@@ -355,25 +421,47 @@ $$
 | $x[n]$ | Input | Raw discrete time-domain waveform | 1D real sequence, $n \in \mathbb{Z}_{\ge 0}$ |
 | $w[m]$ | Control | Analysis window of length $N_{\mathrm{win}}$ (typically periodic Hann) | Real sequence, $0 \le m < N_{\mathrm{win}}$, smoothly tapers to zero |
 | $m$ | State | Local sample summation index inside the current analysis window | Non-negative integer, $m \in \{0, 1, \dots, N_{\mathrm{win}} - 1\}$ |
-| $H, N_{\mathrm{win}}, N_{\mathrm{fft}}$ | Control | Hop length, true window length, and FFT grid size | Positive integers, $N_{\mathrm{fft}} \ge N_{\mathrm{win}}$, one-sided bins $F = N_{\mathrm{fft}}/2 + 1$ |
+| $H, N_{\mathrm{win}}, N_{\mathrm{fft}}$ | Control | Hop length, true window length, and FFT grid size | Positive integers, $N_{\mathrm{fft}} \ge N_{\mathrm{win}}$; one-sided bins $F = N_{\mathrm{fft}}/2 + 1$ (`+1` keeps both $0\ \mathrm{Hz}$ DC and $f_s/2$) |
 | $k, \ell$ | State | Frequency bin index $k$ and STFT time frame index $\ell$ | Non-negative integers; physical freq $k f_s / N_{\mathrm{fft}}$, frame rate $f_s / H$ |
 | $L$ | Output / Target | Total number of STFT time frames across the utterance | Positive integer; unpadded $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$ ($N$ total samples) |
 | $\mathrm{j}$ | State | Imaginary unit $\sqrt{-1}$, typeset upright to avoid index clashes | Constant, $\mathrm{j}^2 = -1$ |
-| $X[k, \ell]$ | Output / Target | Complex spectrum at frame $\ell$ and bin $k$ (magnitude + phase) | Complex matrix $\mathbb{C}^{F \times L}$ (real signals satisfy $X[N_{\mathrm{fft}}-k,\ell]=X^*[k,\ell]$) |
+| $X[k, \ell]$ | Output / Target | Complex spectrum at frame $\ell$ and bin $k$ (magnitude + phase) | Complex matrix $\mathbb{C}^{F \times L}$; real signals obey $X[N_{\mathrm{fft}}-k,\ell]=X^*[k,\ell]$ (`*` flips the imaginary sign) |
 
-> **30-Second Worked Calculation**: Take a rectangular window with $N_{\mathrm{fft}} = 4$ and twiddle factor $W_4 = e^{-\mathrm{j}\pi/2} = -\mathrm{j}$ (powers cycle $1, -\mathrm{j}, -1, \mathrm{j}$). Compare two 4-point waves offset by a quarter cycle: (1) cosine phase $x = [1, 0, -1, 0]^\top$ gives $X[0]=0$, $X[1]=2$, $X[2]=0$, $X[3]=2$; (2) sine phase $x_{\mathrm{shift}} = [0, 1, 0, -1]^\top$ gives $X_{\mathrm{shift}} = [0, -2\mathrm{j}, 0, 2\mathrm{j}]^\top$. Three laws jump out immediately: peak magnitude $\lvert X[1] \rvert = \lvert X_{\mathrm{shift}}[1] \rvert = 2$ (shift leaves magnitude unchanged), phase rotates from $0$ to $-\pi/2$ (phase encodes time shift), and $X[3] = X^*[1]$ (real signals only need $F = N_{\mathrm{fft}}/2 + 1$ one-sided bins, e.g. $257$ bins for $N_{\mathrm{fft}}=512$).
+> **30-Second Worked Calculation**:
 >
-> For an $N$-sample waveform, unpadded frame count is $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$. On `10 s` of `16 kHz` speech ($N=160{,}000$) with $N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$, `center=False` yields $\lfloor(160000 - 512)/160\rfloor + 1 = 997$ frames (`[257, 997]`), whereas `center=True` pads $N_{\mathrm{fft}}/2 = 256$ samples on each end ($160{,}512$ total) and yields $1001$ frames (`[257, 1001]`).
+> - **(1) 4-Point DFT Ruler Table** (rectangular window $w[m]\equiv 1$, comparing cosine-phase $x = [1, 0, -1, 0]^\top$ and quarter-shifted sine-phase $x_{\mathrm{shift}} = [0, 1, 0, -1]^\top$):
 
-Window length $N_{\mathrm{win}}$ is rigidly bounded by the **Gabor time–frequency uncertainty principle** $\Delta t \cdot \Delta f \ge 1 / (4\pi)$, where $\Delta t$ and $\Delta f$ are the energy standard deviations of the window in time and frequency. Shrinking the window to $5\ \mathrm{ms}$ ($N_{\mathrm{win}}=80, H=40$, $400\ \mathrm{Hz}$ frame rate) pinpoints `/p/, /t/, /k/` transients, but smears frequency main lobes across $200\ \mathrm{Hz}$, blurring male pitch harmonics together. Stretching to $64\ \mathrm{ms}$ ($N_{\mathrm{win}}=1024, H=256$, $62.5\ \mathrm{Hz}$) resolves harmonics down to $15.6\ \mathrm{Hz}$, yet blurs fast transitions. The standard $25\ \mathrm{ms}$ window ($N_{\mathrm{win}}=400, H=160$, $100\ \mathrm{Hz}$ frame rate, $40\ \mathrm{Hz}$ Rayleigh resolution) is the classic ASR compromise, while neural vocoders combine short, medium, and long windows in a multi-resolution STFT loss.
+| Bin $k$ | 4-point DFT ruler $W_4^{km}$ | Dot product with $x=[1,0,-1,0]^\top$ | Dot product with $x_{\mathrm{shift}}=[0,1,0,-1]^\top$ |
+|---|---|---|---|
+| $k = 0$ | $[1,\ 1,\ 1,\ 1]$ | $1 + 0 - 1 + 0 = 0$ | $0 + 1 + 0 - 1 = 0$ |
+| $k = 1$ | $[1,\ -\mathrm{j},\ -1,\ \mathrm{j}]$ | $1 + 0 + 1 + 0 = \mathbf{2}$ | $0 - \mathrm{j} + 0 - \mathrm{j} = \mathbf{-2\mathrm{j}}$ |
+| $k = 2$ | $[1,\ -1,\ 1,\ -1]$ | $1 + 0 - 1 + 0 = 0$ | $0 - 1 + 0 + 1 = 0$ |
+| $k = 3$ | $[1,\ \mathrm{j},\ -1,\ -\mathrm{j}]$ | $1 + 0 + 1 + 0 = 2$ | $0 + \mathrm{j} + 0 + \mathrm{j} = +2\mathrm{j}$ |
 
-Replacing a hard-cut rectangular window with a smoothly tapered periodic Hann window suppresses the first sidelobe from $-13.3\ \mathrm{dB}$ down to $-31.5\ \mathrm{dB}$ (single-frame mean squared energy $\frac{1}{N_{\mathrm{win}}}\sum w^2 = 3/8 = 0.3750$), curbing spectral leakage (Hamming hits $-42.7\ \mathrm{dB}$; Blackman hits $-58.1\ \mathrm{dB}$). Note that zero-padding $N_{\mathrm{fft}} > N_{\mathrm{win}}$ only interpolates a denser frequency grid without improving true physical resolution.
+Three laws jump out from the table: peak magnitude $\lvert X[1] \rvert = \lvert X_{\mathrm{shift}}[1] \rvert = 2$ (time shift leaves magnitude intact), phase rotates from $0$ to $-\pi/2$ (phase encodes shift), and $X[3] = X^*[1]$ (real signals only need $F = N_{\mathrm{fft}}/2 + 1$ one-sided bins, e.g. $257$ bins for $N_{\mathrm{fft}}=512$).
+
+> - **(2) 10-Second Speech Frame Count**: For $N$ samples, unpadded frame count is $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$. On `10 s` of `16 kHz` speech ($N=160{,}000$) with $N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$:
+>   - `center=False` (no end padding): $L = \lfloor(160000 - 512)/160\rfloor + 1 = \mathbf{997}$ frames, shape `[257, 997]`;
+>   - `center=True` (padding $N_{\mathrm{fft}}/2 = 256$ on each end, total $160{,}512$): $L = \lfloor(160512 - 512)/160\rfloor + 1 = \mathbf{1001}$ frames, shape `[257, 1001]`.
+
+Window length $N_{\mathrm{win}}$ is rigidly bounded by the **Gabor time–frequency uncertainty principle** $\Delta t \cdot \Delta f \ge 1 / (4\pi)$, where $\Delta t$ and $\Delta f$ are the energy standard deviations of the window in time and frequency. Shrinking the window to $5\ \mathrm{ms}$ ($N_{\mathrm{win}}=80, H=40$, $400\ \mathrm{Hz}$ frame rate) pinpoints `/p/, /t/, /k/` transients, but smears frequency main lobes across $200\ \mathrm{Hz}$, blurring male pitch harmonics together. Stretching to $64\ \mathrm{ms}$ ($N_{\mathrm{win}}=1024, H=256$, $62.5\ \mathrm{Hz}$) resolves harmonics down to $15.6\ \mathrm{Hz}$, yet blurs fast transitions. The standard $25\ \mathrm{ms}$ window ($N_{\mathrm{win}}=400, H=160$, $100\ \mathrm{Hz}$ frame rate, minimum distinguishable frequency spacing or Rayleigh resolution $40\ \mathrm{Hz}$) is the classic ASR compromise, while neural vocoders combine short, medium, and long windows in a multi-resolution STFT loss.
+
+Chopping a waveform abruptly with a rectangular window creates sharp cliffs at both ends, splashing energy into neighboring false frequencies (known as **spectral leakage**). Switching to a smoothly tapered periodic Hann window drops the strongest false sidelobe from $-13.3\ \mathrm{dB}$ down to $-31.5\ \mathrm{dB}$ (single-frame mean squared energy $\frac{1}{N_{\mathrm{win}}}\sum w^2 = 3/8 = 0.3750$; Hamming reaches $-42.7\ \mathrm{dB}$, Blackman $-58.1\ \mathrm{dB}$). Note that zero-padding $N_{\mathrm{fft}} > N_{\mathrm{win}}$ only interpolates a denser frequency grid without improving true physical resolution.
 
 ![Figure 89: Gabor time-frequency uncertainty across short, standard, and long windows motivating multi-resolution STFT](../figures_en/fig89_concept_stft_uncertainty.png)
 
 *Figure 89 Reading Guide: What to look for—three panels compare the time–frequency tiles carved by short ($5\ \mathrm{ms}$), standard ($25\ \mathrm{ms}$), and long ($64\ \mathrm{ms}$) windows; Axes—horizontal shows time resolution and vertical shows frequency resolution, with single-tile area locked by the uncertainty floor; Claim verified—no single window resolves both sharp transients and tight harmonics simultaneously, explaining why ASR favors $25\ \mathrm{ms}$ while vocoders require multi-resolution STFT losses.*
 
-To invert an STFT back to a waveform (`torch.istft` or Griffin–Lim), each frame is multiplied by $w[m]$ during both analysis and synthesis and then overlap-added (**Weighted Overlap-Add, WOLA**). Lossless waveform recovery hinges on the **squared-window sum envelope** $W_2[n]$:
+To invert an STFT back to a waveform (`torch.istft` or Griffin–Lim), why multiply by $w[m]$ a **second time** during synthesis (forming $w^2[m]$) and overlap-add (**Weighted Overlap-Add, WOLA**), instead of simply dividing out the analysis window $w[m]$? First, a Hann window hits `0` at its endpoints, so direct division would explode by dividing by zero. Second, when a neural network edits a spectrogram, adjacent reconstructed frames no longer match seamlessly; multiplying by the window again fades each frame smoothly in and out to prevent audible clicks. The sliding overlap pattern looks like this (each block marks length $N_{\mathrm{win}}/4$):
+
+```text
+50% overlap (H = N_win/2): Frame0 [====]       Frame2 [====]     (2 frames overlap, W_2 ripples)
+                               Frame1 [====]       Frame3 [====]
+75% overlap (H = N_win/4): Frame0 [====]   Frame1 [====]         (4 frames overlap, W_2 = 1.5)
+                             Frame2 [====]   Frame3 [====]
+```
+
+Lossless waveform recovery therefore hinges on the **squared-window sum envelope** $W_2[n]$:
 
 $$
 W_2[n] = \sum_{\ell} w^2[n - \ell H]
@@ -435,7 +523,7 @@ where $n$ is the global sample index.
 
 ### 0.2.2 Mel Filterbank Matrix Projection, Log Compression & Double Irreversibility
 
-The human cochlea perceives both frequency and loudness nonlinearly. Stepping from $100\ \mathrm{Hz}$ to $200\ \mathrm{Hz}$ spans a full musical octave, whereas the same $100\ \mathrm{Hz}$ step from $4000\ \mathrm{Hz}$ to $4100\ \mathrm{Hz}$ is barely perceptible. Similarly, vowels carry tens of thousands of times more power than unvoiced fricatives, so feeding raw power into a network lets loud vowels dominate every gradient. A **log-Mel spectrogram** applies a fixed triangular bandpass matrix $\mathbf{W}_{\mathrm{mel}}$—narrow at low frequencies, wide at high frequencies—to compress $F$ linear power bins into $B_{\mathrm{mel}}$ Mel bands (e.g., 40, 80, or 128), then takes the natural log to pack a `10,000×` dynamic range into roughly `9.21` log units (turning any global gain factor $a$ into a simple additive constant $+2\ln a$ that layer normalization removes):
+The human cochlea perceives both frequency and loudness nonlinearly. Stepping from $100\ \mathrm{Hz}$ to $200\ \mathrm{Hz}$ spans a full musical octave, whereas the same $100\ \mathrm{Hz}$ step from $4000\ \mathrm{Hz}$ to $4100\ \mathrm{Hz}$ is barely perceptible. Similarly, vowels carry tens of thousands of times more power than unvoiced fricatives, so feeding raw power into a network lets loud vowels dominate every gradient. A **log-Mel spectrogram** first maps physical Hz onto the perceptual Mel scale (where `700` sets the corner frequency transitioning from roughly linear to logarithmic spacing, and `2595` calibrates the scale so $1000\ \mathrm{Hz} \approx 1000\ \mathrm{Mel}$). Next, a fixed triangular bandpass matrix $\mathbf{W}_{\mathrm{mel}}$—narrow at low frequencies, wide at high frequencies—compresses $F$ linear power bins (computed as $\lvert X[k,\ell]\rvert^2 = \mathrm{Re}^2 + \mathrm{Im}^2$) into $B_{\mathrm{mel}}$ Mel bands (e.g., 40, 80, or 128), and taking the natural log packs a `10,000×` dynamic range into roughly `9.21` log units (turning any global gain factor $a$ into an additive constant $+2\ln a$ that normalization removes):
 
 $$
 \begin{aligned}
@@ -461,9 +549,14 @@ $$
 | $\varepsilon$ | Control | Floor clamp preventing $\ln(0)$ and exploding gradients on silence | Tiny positive constant, typically $10^{-5}$ ($\approx -100\ \mathrm{dB}$) |
 | $\mathbf{M}_{\mathrm{mel}}[\ell]$ | Output / Target | Log-Mel feature column vector at frame $\ell$ | Real vector $\mathbb{R}^{B_{\mathrm{mel}}}$, stacked into shape `(B_mel, L)` |
 
-> **30-Second Worked Calculation**: First check HTK warping strength: $100\to 200\ \mathrm{Hz}$ jumps from $150.49$ to $283.23\ \mathrm{Mel}$ (a span of $132.74\ \mathrm{Mel}$), whereas $4000\to 4100\ \mathrm{Hz}$ moves only from $2146.06$ to $2169.79\ \mathrm{Mel}$ (a span of $23.73\ \mathrm{Mel}$—over $5.5\times$ narrower). Next trace a $2\times 5$ projection at $f_s = 8\ \mathrm{kHz}, N_{\mathrm{fft}} = 8$ (5 one-sided bins at $0, 1, 2, 3, 4\ \mathrm{kHz}$). Given complex spectrum $\mathbf{X} = [0, 2\mathrm{j}, 1+3\mathrm{j}, \sqrt{6}, -\sqrt{2}]^\top$, the power vector is $\mathbf{p} = \lvert\mathbf{X}\rvert^2 = [0, 4, 10, 6, 2]^\top$. Left-multiplying by $\mathbf{W}_{\mathrm{mel}} = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0.5 & 0 \end{bmatrix}$ gives $\mathbf{e} = [4, 10 + 0.5\times 6]^\top = [4, 13]^\top$, whose log is $\mathbf{M}_{\mathrm{mel}} \approx [1.3863, 2.5649]^\top$. Now swap in $\mathbf{p}' = [0, 4, 7, 12, 99]^\top$ (injecting a huge 99-power screech at $4\ \mathrm{kHz}$): $\mathbf{W}_{\mathrm{mel}}\mathbf{p}' = [4, 7 + 6]^\top = [4, 13]^\top$—byte-for-byte identical, exposing the projection's irreversible null space!
+> **30-Second Worked Calculation**: First check HTK warping strength: $100\to 200\ \mathrm{Hz}$ jumps from $150.49$ to $283.23\ \mathrm{Mel}$ (a span of $132.74\ \mathrm{Mel}$), whereas $4000\to 4100\ \mathrm{Hz}$ moves only from $2146.06$ to $2169.79\ \mathrm{Mel}$ (a span of $23.73\ \mathrm{Mel}$—over $5.5\times$ narrower). Next trace a $2\times 5$ projection at $f_s = 8\ \mathrm{kHz}, N_{\mathrm{fft}} = 8$ (5 one-sided bins at $0, 1, 2, 3, 4\ \mathrm{kHz}$) with $\mathbf{W}_{\mathrm{mel}} = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0.5 & 0 \end{bmatrix}$. From complex spectrum $\mathbf{X} = [0, 2\mathrm{j}, 1+3\mathrm{j}, \sqrt{6}, -\sqrt{2}]^\top$, computing $\mathrm{Re}^2 + \mathrm{Im}^2$ gives $\mathbf{p} = [0, 4, 10, 6, 2]^\top$. Compare $\mathbf{p}$ side by side against a tampered spectrum $\mathbf{p}' = [0, 4, 7, 12, 99]^\top$ hiding a massive 99-power screech at $4\ \mathrm{kHz}$:
+>
+> - **Original power $\mathbf{p}$**: $\mathbf{e} = \mathbf{W}_{\mathrm{mel}}\mathbf{p} = [4,\ 10 + 0.5\times 6]^\top = [4,\ 13]^\top \;\Rightarrow\; \mathbf{M}_{\mathrm{mel}} \approx [1.3863,\ 2.5649]^\top$;
+> - **Tampered power $\mathbf{p}'$**: $\mathbf{e}' = \mathbf{W}_{\mathrm{mel}}\mathbf{p}' = [4,\ 7 + 0.5\times 12]^\top = [4,\ 13]^\top \;\Rightarrow\; \mathbf{M}'_{\mathrm{mel}} \approx [1.3863,\ 2.5649]^\top$.
+>
+> Two totally different power spectra produce byte-for-byte identical Mel outputs!
 
-In linear-algebra terms, the wide matrix $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times F}$ (e.g., Whisper-v3 maps $F=201$ to $B_{\mathrm{mel}}=128$, a $1.57\times$ reduction; Kaldi maps $257$ to $40/80$, a $6.43\times / 3.21\times$ reduction) retains at most $B_{\mathrm{mel}}$ non-zero singular values, collapsing the remaining $F - B_{\mathrm{mel}}$ dimensions into its null space. Combined with discarding all phase in the squared-magnitude step, log-Mel extraction is a **doubly irreversible one-way street**: reconstructing speech from Mel spectrograms requires neural vocoders such as HiFi-GAN or BigVGAN (Chapter 3) to hallucinate plausible phase and fine harmonics from data priors. Always remember too that **Mel filtering compresses only the frequency axis; the time frame rate stays strictly $f_s / H$** (so $H=160$ at $16\ \mathrm{kHz}$ remains $100\ \mathrm{Hz}$, giving $3{,}000$ frames per `30 s` clip).
+The reason mirrors middle-school algebra: **2 equations cannot uniquely solve for 5 unknowns**. Once the wide matrix $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times F}$ (e.g., Whisper-v3 maps $F=201$ to $B_{\mathrm{mel}}=128$, a $1.57\times$ reduction; Kaldi maps $257$ to $40/80$, a $6.43\times / 3.21\times$ reduction) compresses $F$ bins into $B_{\mathrm{mel}}$ bands, infinitely many distinct raw power spectra map to the exact same Mel vector (called null-space collapse in linear algebra). Combined with discarding all phase in the squared-magnitude step, log-Mel extraction is a **doubly irreversible one-way street**: reconstructing speech from Mel spectrograms requires neural vocoders such as HiFi-GAN or BigVGAN (Chapter 3) to hallucinate plausible phase and fine harmonics from data priors. Always remember too that **Mel filtering compresses only the frequency axis; the time frame rate stays strictly $f_s / H$** (so $H=160$ at $16\ \mathrm{kHz}$ remains $100\ \mathrm{Hz}$, giving $3{,}000$ frames per `30 s` clip).
 
 ![Figure 2: Periodic Hann NOLA vs. 75% COLA comparison, 40-band HTK Mel filterbank, and log-Mel spectrogram](../figures_en/fig02_ch00_stft_cola_mel.png)
 
@@ -475,13 +568,27 @@ In linear-algebra terms, the wide matrix $\mathbf{W}_{\mathrm{mel}} \in \mathbb{
 
 ### 0.2.3 1D Causal Dilated Conv Receptive Fields, Leakage & Mimi SEANet Ledger
 
-Compressing $16{,}000\text{–}24{,}000\ \mathrm{Hz}$ waveforms or $100\ \mathrm{Hz}$ Mel frames down to $12.5\text{–}50\ \mathrm{Hz}$ while giving each token tens or hundreds of milliseconds of history uses two 1D convolution levers: **stride $s_l > 1$** cuts the frame rate step by step, and **dilation $d_l > 1$** inserts $d_l - 1$ gaps between kernel taps to expand context without adding parameters. In streaming dialogue, future audio does not exist yet, so all zero-padding $p_l^{\mathrm{left}}$ must sit strictly on the **left** (right padding is `0`). For single-channel input $x$ and kernel $w$, layer $l$ computes $y[t] = \sum_{j=0}^{k_l - 1} w[j] \, x[t s_l - j d_l]$ (with $x[n] = 0$ for negative indices, looking strictly backward). The kernel spans $(k_l - 1)d_l$ input steps, and each input step represents the **previous layer's cumulative stride** $S_{l-1}$ raw samples, giving the exact receptive field recurrence:
+Compressing $16{,}000\text{–}24{,}000\ \mathrm{Hz}$ waveforms or $100\ \mathrm{Hz}$ Mel frames down to $12.5\text{–}50\ \mathrm{Hz}$ while giving each token tens or hundreds of milliseconds of history relies on **1D convolution**. A 1D convolution slides a small weighted ruler of width $k_l$ from left to right across time, multiplying each covered sample by its weight and summing them into one output. Three knobs govern its behavior: **kernel width $k_l$** (number of taps), **stride $s_l$** (how many slots the ruler hops rightward after each output), and **dilation $d_l$** (inserting $d_l - 1$ gaps between taps to widen span without adding parameters):
+
+```text
+Input:       x0   x1   x2   x3   x4   x5   x6
+k=3,s=1,d=1: [w0   w1   w2]  -> next step hops 1 right to [x1, x2, x3]
+k=3,s=2,d=1: [w0   w1   w2]  -> next step hops 2 right to [x2, x3, x4] (halves rate)
+k=3,s=1,d=2: [w0   .    w1   .    w2]  (3 weights span 5 input slots)
+```
+
+In live streaming dialogue, future audio has not arrived yet, so every output may look only into the past. For $k=3, d=1$, aligning the kernel's right tip with $x_0$ at $t=0$ leaves its two left taps hanging at indices $-1$ and $-2$. Padding $(k_l - 1)d_l = 2$ zeros strictly on the **left** (and `0` on the right) enforces strict causality, computed as $y[t] = \sum_{j=0}^{k_l - 1} w[j]\, x[t s_l - j d_l]$ with zero for negative indices. First write the left-padding count and cumulative stride update:
 
 $$
-\begin{aligned}
-p_l^{\mathrm{left}} &= (k_l - 1) d_l, \qquad S_l = S_{l-1} s_l, \\
-R_l &= R_{l-1} + (k_l - 1) d_l S_{l-1} \qquad (S_0 = 1,\ R_0 = 1)
-\end{aligned}
+p_l^{\mathrm{left}} = (k_l - 1) d_l, \qquad S_l = S_{l-1} s_l \qquad (S_0 = 1)
+$$
+
+where $p_l^{\mathrm{left}}$ is the left-only zero padding needed at layer $l$ and $S_l$ is the cumulative downsampling stride through layer $l$.
+
+Now for the crucial question: **why does layer $l$'s receptive-field growth multiply the incoming stride $S_{l-1}$ rather than its own stride $s_l$ or $S_l$?** Because two neighboring slots on layer $l$'s input grid already lie $S_{l-1}$ raw audio samples apart at the bottom waveform. Spanning $(k_l - 1)d_l$ gaps on that input grid therefore adds $(k_l - 1)d_l S_{l-1}$ raw samples to the current output's view. Layer $l$'s own stride $s_l$ only dictates how far the *next* output hops rightward—it does not change how wide the current output sees, and only takes effect once the *next* layer combines those spaced-out outputs:
+
+$$
+R_l = R_{l-1} + (k_l - 1) d_l S_{l-1} \qquad (R_0 = 1)
 \tag{0-10}
 $$
 
@@ -493,7 +600,22 @@ $$
 | $S_{l-1}, S_l$ | State | Cumulative downsampling stride entering and exiting layer $l$ | Positive integers; output frame rate equals $f_s / S_l$ |
 | $R_{l-1}, R_l$ | Output / Target | Number of raw input waveform samples covered by one output step | Positive integers; physical history span $\tau_{\mathrm{hist}} = R_l / f_s$ |
 
-> **30-Second Worked Calculation**: (1) **3-Layer Dilated Stack ($k=3, s=1, d=[1,2,4]$)**: With $S_l \equiv 1$, the receptive field grows as $R_1 = 1 + 2\times 1 = 3$, $R_2 = 3 + 2\times 2 = 7$, and $R_3 = 7 + 2\times 4 = 15$ samples. Symmetric `padding="same"` spans $[t_0-7, t_0+7]$ (peeking $+7$ samples into the future), whereas causal left padding $p^{\mathrm{left}}=[2,4,8]$ spans $[t_0-14, t_0]$—the same 15-sample window with zero future leakage. (2) **wav2vec 2.0 7-Layer Front-End ($16\ \mathrm{kHz}, d_l=1$)**: Given `(k,s)` stages `(10,5), (3,2)x4, (2,2)x2` starting at $(S_0,R_0)=(1,1)$, stepping through Eq. `(0-10)` yields $(5,10) \to (10,20) \to (20,40) \to (40,80) \to (80,160) \to (160,240) \to (320, 400)$. The final $R_7 = 400$ samples equals exactly **$25.0\ \mathrm{ms}$** (matching a classic Mel window) at a frame rate of $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$.
+> **30-Second Worked Calculation**:
+>
+> - **(1) 3-Layer Dilated Stack ($k=3, s=1, d=[1,2,4]$)**: Since every stride is $1$, $S_l \equiv 1$, and the receptive field grows as $R_1 = 1 + 2\times 1 = 3$, $R_2 = 3 + 2\times 2 = 7$, and $R_3 = 7 + 2\times 4 = 15$ samples. Symmetric `padding="same"` spans $[t_0-7, t_0+7]$ (peeking $+7$ samples into the future), whereas causal left padding $p^{\mathrm{left}}=[2,4,8]$ spans $[t_0-14, t_0]$—the same 15-sample window with zero future leakage.
+> - **(2) wav2vec 2.0 7-Layer Front-End ($16\ \mathrm{kHz}, d_l=1$)**: Stepping `(k, s)` stages `(10,5)`, four `(3,2)`, and two `(2,2)` from $(S_0, R_0) = (1, 1)$ through Eq. `(0-10)` yields:
+
+| Layer $l$ | $(k_l, s_l)$ | Incoming stride $S_{l-1}$ | RF increment $(k_l-1)S_{l-1}$ | Cumulative RF $R_l$ | Outgoing stride $S_l$ |
+|---|---|---|---|---|---|
+| $1$ | $(10, 5)$ | $1$ | $9 \times 1 = 9$ | $1 + 9 = 10$ | $5$ |
+| $2$ | $(3, 2)$ | $5$ | $2 \times 5 = 10$ | $10 + 10 = 20$ | $10$ |
+| $3$ | $(3, 2)$ | $10$ | $2 \times 10 = 20$ | $20 + 20 = 40$ | $20$ |
+| $4$ | $(3, 2)$ | $20$ | $2 \times 20 = 40$ | $40 + 40 = 80$ | $40$ |
+| $5$ | $(3, 2)$ | $40$ | $2 \times 40 = 80$ | $80 + 80 = 160$ | $80$ |
+| $6$ | $(2, 2)$ | $80$ | $1 \times 80 = 80$ | $160 + 80 = 240$ | $160$ |
+| $7$ | $(2, 2)$ | $160$ | $1 \times 160 = 160$ | $240 + 160 = \mathbf{400}$ | $\mathbf{320}$ |
+
+The final $R_7 = 400$ samples equals exactly **$25.0\ \mathrm{ms}$** (matching a classic Mel window) at a frame rate of $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$.
 
 ![Figure 145: 3-layer dilated 1D conv receptive field comparing symmetric Same future leakage vs. strict causal left padding](../figures_en/fig145_concept_conv1d_causal_padding.png)
 
@@ -510,19 +632,19 @@ Let us clear up the number-one conceptual bug in streaming audio engineering: **
 <details>
 <summary>Further Reading: Mimi 24 kHz SEANet 11-Stage Causal Conv Receptive Field Table & Four Front-End Comparison</summary>
 
-| Layer & Module | $(k_l, s_l, d_l)$ | Left Pad $p_l^{\mathrm{left}}$ | Stride $S_{l-1}\to S_l$ | $\Delta R_l$ | Cumulative RF $R_l$ (Duration) | Frame Rate ($\mathrm{Hz}$) |
-|---|---|---|---|---|---|---|
-| $1$ · Stem Conv | $(7, 1, 1)$ | $6$ | $1 \to 1$ | $6$ | $7$ ($0.29\ \mathrm{ms}$) | $24{,}000.0$ |
-| $2$ · ResBlock-1 | $(3, 1, 1)$ | $2$ | $1 \to 1$ | $2$ | $9$ ($0.38\ \mathrm{ms}$) | $24{,}000.0$ |
-| $3$ · Downsample-1 | $(8, 4, 1)$ | $7$ | $1 \to 4$ | $7$ | $16$ ($0.67\ \mathrm{ms}$) | $6{,}000.0$ |
-| $4$ · ResBlock-2 | $(3, 1, 1)$ | $2$ | $4 \to 4$ | $8$ | $24$ ($1.00\ \mathrm{ms}$) | $6{,}000.0$ |
-| $5$ · Downsample-2 | $(10, 5, 1)$ | $9$ | $4 \to 20$ | $36$ | $60$ ($2.50\ \mathrm{ms}$) | $1{,}200.0$ |
-| $6$ · ResBlock-3 | $(3, 1, 1)$ | $2$ | $20 \to 20$ | $40$ | $100$ ($4.17\ \mathrm{ms}$) | $1{,}200.0$ |
-| $7$ · Downsample-3 | $(12, 6, 1)$ | $11$ | $20 \to 120$ | $220$ | $320$ ($13.33\ \mathrm{ms}$) | $200.0$ |
-| $8$ · ResBlock-4 | $(3, 1, 1)$ | $2$ | $120 \to 120$ | $240$ | $560$ ($23.33\ \mathrm{ms}$) | $200.0$ |
-| $9$ · Downsample-4 | $(16, 8, 1)$ | $15$ | $120 \to 960$ | $1{,}800$ | $2{,}360$ ($98.33\ \mathrm{ms}$) | $25.0$ |
-| $10$ · Latent Tail | $(3, 1, 1)$ | $2$ | $960 \to 960$ | $1{,}920$ | **4,280** (**178.33 ms**) | **25.0** |
-| $11$ · Post-Attn Down\* | $(4, 2, 1)$ | $3$ | $960 \to 1{,}920$ | $2{,}880$ | **7,160**\* (**298.33 ms**\*) | **12.5** |
+| Layer & Module | $(k_l, s_l, d_l)$ | Left Pad $p_l^{\mathrm{left}}$ | Stride $S_{l-1}\to S_l$ (Rate) | $\Delta R_l$ | Cumulative RF $R_l$ (Duration) |
+|---|---|---|---|---|---|
+| $1$ · Stem Conv | $(7, 1, 1)$ | $6$ | $1 \to 1$ ($24{,}000.0\ \mathrm{Hz}$) | $6$ | $7$ ($0.29\ \mathrm{ms}$) |
+| $2$ · ResBlock-1 | $(3, 1, 1)$ | $2$ | $1 \to 1$ ($24{,}000.0\ \mathrm{Hz}$) | $2$ | $9$ ($0.38\ \mathrm{ms}$) |
+| $3$ · Downsample-1 | $(8, 4, 1)$ | $7$ | $1 \to 4$ ($6{,}000.0\ \mathrm{Hz}$) | $7$ | $16$ ($0.67\ \mathrm{ms}$) |
+| $4$ · ResBlock-2 | $(3, 1, 1)$ | $2$ | $4 \to 4$ ($6{,}000.0\ \mathrm{Hz}$) | $8$ | $24$ ($1.00\ \mathrm{ms}$) |
+| $5$ · Downsample-2 | $(10, 5, 1)$ | $9$ | $4 \to 20$ ($1{,}200.0\ \mathrm{Hz}$) | $36$ | $60$ ($2.50\ \mathrm{ms}$) |
+| $6$ · ResBlock-3 | $(3, 1, 1)$ | $2$ | $20 \to 20$ ($1{,}200.0\ \mathrm{Hz}$) | $40$ | $100$ ($4.17\ \mathrm{ms}$) |
+| $7$ · Downsample-3 | $(12, 6, 1)$ | $11$ | $20 \to 120$ ($200.0\ \mathrm{Hz}$) | $220$ | $320$ ($13.33\ \mathrm{ms}$) |
+| $8$ · ResBlock-4 | $(3, 1, 1)$ | $2$ | $120 \to 120$ ($200.0\ \mathrm{Hz}$) | $240$ | $560$ ($23.33\ \mathrm{ms}$) |
+| $9$ · Downsample-4 | $(16, 8, 1)$ | $15$ | $120 \to 960$ ($25.0\ \mathrm{Hz}$) | $1{,}800$ | $2{,}360$ ($98.33\ \mathrm{ms}$) |
+| $10$ · Latent Tail | $(3, 1, 1)$ | $2$ | $960 \to 960$ (**$25.0\ \mathrm{Hz}$**) | $1{,}920$ | **4,280** (**178.33 ms**) |
+| $11$ · Post-Attn Down\* | $(4, 2, 1)$ | $3$ | $960 \to 1{,}920$ (**$12.5\ \mathrm{Hz}$**) | $2{,}880$ | **7,160**\* (**298.33 ms**\*) |
 
 \*Note: Row 11 reports the pure-conv skeleton lower bound; real Mimi inserts an 8-layer causal Transformer between layers 10 and 11, extending effective historical context to several seconds.
 
@@ -541,7 +663,17 @@ Let us clear up the number-one conceptual bug in streaming audio engineering: **
 
 ### 0.2.4 Scaled Dot-Product Attention, Causal Mask, KV Cache & GQA Memory Ledger
 
-Once audio is downsampled to $12.5\text{–}50$ tokens per second, the backbone links distant frames via **scaled dot-product attention**. Projecting each hidden vector into three roles resembles searching a recorded meeting archive: the **query $\mathbf{Q}$** asks a question at the current step ("which earlier proposal was just referenced?"), the **key $\mathbf{K}$** acts as the folder-tab index label on each past record, and the **value $\mathbf{V}$** holds the acoustic and semantic payload stored inside that folder. Decoupling index matching from payload retrieval lets a query match pause prosody while fetching speaker intent from the value. Because the dot product of two $d_k$-dimensional i.i.d. unit-variance vectors has variance $d_k$ (standard deviation $\sqrt{d_k}$, e.g. $11.31$ at $d_k = d_h = 128$), scores must be divided by $\sqrt{d_k}$ so Softmax does not saturate into zero-gradient regions, and future positions must receive $-\infty$ **before** Softmax:
+Once audio is downsampled to $12.5\text{–}50$ tokens per second, the backbone links distant frames via **scaled dot-product attention**. First, the input feature matrix $\mathbf{X} \in \mathbb{R}^{T\times d_{\mathrm{model}}}$ is multiplied by three learnable weight matrices to create three roles, much like searching a recorded meeting archive: the **query $\mathbf{Q}$** asks a question at the current step ("which earlier proposal was just referenced?"), the **key $\mathbf{K}$** serves as the folder-tab label on each past record, and the **value $\mathbf{V}$** holds the acoustic and semantic payload stored inside:
+
+$$
+\mathbf{Q} = \mathbf{X}\mathbf{W}_Q, \qquad
+\mathbf{K} = \mathbf{X}\mathbf{W}_K, \qquad
+\mathbf{V} = \mathbf{X}\mathbf{W}_V
+$$
+
+where $\mathbf{W}_Q, \mathbf{W}_K \in \mathbb{R}^{d_{\mathrm{model}}\times d_k}$ and $\mathbf{W}_V \in \mathbb{R}^{d_{\mathrm{model}}\times d_v}$ are the learnable projection matrices for one head. Decoupling index matching from payload retrieval lets a query match pause prosody while fetching speaker intent from the value.
+
+After computing match scores $\mathbf{Q}\mathbf{K}^\top$, two safeguards apply. First, we **divide by $\sqrt{d_k}$**: summing $d_k$ dimensions makes dot-product magnitudes grow by $\sqrt{d_k}$ ($11.31\times$ at $d_k = 128$), which would push Softmax into extreme near-0/near-1 saturation where gradients vanish. Second, we **add $-\infty$ to future positions before Softmax**: adding $-\infty$ rather than multiplying by `0` guarantees $e^{-\infty} = 0$, zeroing future weights while letting valid past weights automatically normalize to `1`:
 
 $$
 \begin{aligned}
@@ -568,9 +700,17 @@ $$
 | $\mathbf{A}$ | State | Row-wise stable-Softmax attention weight matrix | Matrix $[0,1]^{T\times T}$, every row sums exactly to $1$ |
 | $\operatorname{Attn}(\mathbf{Q},\mathbf{K},\mathbf{V})$ | Output / Target | Attention-weighted mixture of historical value vectors | Matrix $\mathbb{R}^{T\times d_h}$; row $t$ depends only on $s \le t$ |
 
-> **30-Second Worked Calculation (Asymmetric $2\times 2$ Causal Attention Trace)**: Set $T=2, d_h=2$ with $\mathbf{Q}=\begin{bmatrix}1&0\\1&1\end{bmatrix}$, $\mathbf{K}=\begin{bmatrix}1&-1\\2&0\end{bmatrix}$, and $\mathbf{V}=\begin{bmatrix}2&4\\6&0\end{bmatrix}$. (1) Raw dot products give $\mathbf{S}=\mathbf{Q}\mathbf{K}^\top=\begin{bmatrix}1&2\\0&2\end{bmatrix}$. (2) Dividing by $\sqrt{2}$ yields $\begin{bmatrix}0.7071&1.4142\\0&1.4142\end{bmatrix}$. (3) Adding the causal mask **before** Softmax turns row 1 into $[0.7071, -\infty]$ while leaving row 2 as $[0, 1.4142]$. (4) Row-wise max-shifted Softmax gives $[1, 0]$ for row 1, and $[e^{-\sqrt{2}}, 1] = [0.243117, 1]$ normalized to $[0.195570, 0.804430]$ for row 2. (5) Multiplying by $\mathbf{V}$ gives $\mathbf{O} \approx \begin{bmatrix}2.0000&4.0000\\5.2177&0.7823\end{bmatrix}$. Notice row 1 equals $\mathbf{v}_1^\top$ exactly—even changing $\mathbf{v}_2$ to `[999, -999]` cannot alter row 1. Zeroing the upper triangle *after* Softmax instead leaves row 1 summing to $0.330238 \ne 1$, breaking both normalization and causality.
+> **30-Second Worked Calculation (5-Step Asymmetric $2\times 2$ Causal Attention Trace)**: Set $T=2, d_h=2$ with $\mathbf{Q}=\begin{bmatrix}1&0\\1&1\end{bmatrix}$, $\mathbf{K}=\begin{bmatrix}1&-1\\2&0\end{bmatrix}$, and $\mathbf{V}=\begin{bmatrix}2&4\\6&0\end{bmatrix}$.
+>
+> 1. **Raw dot products**: $\mathbf{S}=\mathbf{Q}\mathbf{K}^\top=\begin{bmatrix}1&2\\0&2\end{bmatrix}$;
+> 2. **Divide by $\sqrt{2}$**: $\mathbf{S}/\sqrt{2} \approx \begin{bmatrix}0.7071&1.4142\\0&1.4142\end{bmatrix}$;
+> 3. **Add causal mask before Softmax**: row 1 masks its future entry to $[0.7071,\ -\infty]$, while row 2 keeps both past entries $[0,\ 1.4142]$;
+> 4. **Row-wise stable Softmax**: row 1 becomes exactly $[1,\ 0]$; row 2 subtracts $\sqrt{2}$ to get $[e^{-\sqrt{2}},\ 1] = [0.243117,\ 1]$, dividing by $1.243117$ for $[0.195570,\ 0.804430]$;
+> 5. **Multiply by $\mathbf{V}$**: $\mathbf{O} = \mathbf{A}\mathbf{V} \approx \begin{bmatrix}2.0000&4.0000\\5.2177&0.7823\end{bmatrix}$.
+>
+> Row 1 equals $\mathbf{v}_1^\top$ exactly—even replacing $\mathbf{v}_2$ with `[999, -999]` leaves row 1 untouched. Zeroing the upper triangle *after* Softmax instead leaves row 1 summing to $0.330238 \ne 1$, breaking both normalization and causality.
 
-Because the causal mask guarantees past keys and values $(\mathbf{k}_s, \mathbf{v}_s)$ never change as future tokens arrive, autoregressive decoding stores past $(\mathbf{K}_{1:t-1}, \mathbf{V}_{1:t-1})$ in GPU memory (**KV cache**) and computes only one new row $(\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t)$ per step, cutting total sequence compute from $\mathcal{O}(T^3 d_h)$ to $\mathcal{O}(T^2 d_h)$. Yet each decode step must stream the entire cached history out of VRAM, quickly turning real-time long audio **memory-bandwidth bound**. **Grouped-Query Attention (GQA)** keeps $H_q$ distinct query heads asking diverse questions, while every $g_{\mathrm{gqa}} = H_q / H_{\mathrm{kv}}$ query heads share one key/value head pair, slashing both VRAM and bandwidth by $g_{\mathrm{gqa}}\times$ ($H_{\mathrm{kv}}=H_q$ recovers MHA; $H_{\mathrm{kv}}=1$ gives MQA). The binary memory ledger below matches Figure 90 and [Chapter 1 Eq. (1-5)](01_problem-definition.md#sec-1-2) exactly:
+Real models never run just one attention head; they split the hidden width into $H_q$ parallel heads (**Multi-Head Attention, MHA**)—like seating 32 specialists around one audio track, where one tracks pitch contours, another tracks pronoun references, and another watches turn pauses, then concatenating their findings. Moreover, because the causal mask guarantees past keys and values $(\mathbf{k}_s, \mathbf{v}_s)$ never change as new tokens arrive, autoregressive decoding caches past $(\mathbf{K}_{1:t-1}, \mathbf{V}_{1:t-1})$ in GPU memory (**KV cache**) and computes only one new row per step, avoiding recomputing the whole prefix every step (which would sum $\sum_{t=1}^T t^2 \approx T^3/3$, cutting total compute from $\mathcal{O}(T^3 d_h)$ to $\mathcal{O}(T^2 d_h)$). Yet each decode step must stream the entire cached history out of VRAM, quickly turning real-time long audio **memory-bandwidth bound**. **Grouped-Query Attention (GQA)** keeps $H_q$ distinct query heads while every $g_{\mathrm{gqa}} = H_q / H_{\mathrm{kv}}$ query heads share one key/value head pair, slashing both VRAM and bandwidth by $g_{\mathrm{gqa}}\times$ ($H_{\mathrm{kv}}=H_q$ is MHA; $H_{\mathrm{kv}}=1$ is Multi-Query Attention, MQA). The unnumbered binary memory ledger below shares its exact formulation with Figure 90 and [Chapter 1 Eq. (1-5)](01_problem-definition.md#sec-1-2):
 
 $$
 \begin{aligned}
@@ -604,7 +744,7 @@ $$
 
 *Figure 90 Reading Guide: What to look for—left shows the dark visible lower triangle and pale $-\infty$ masked upper triangle, center shows $H_q=8$ query heads sharing $H_{\mathrm{kv}}=2$ KV head pairs, and right shows incremental decoding appending one new KV row per step; Axes—left plots query step $q_t$ vs. past key step $k_s$, center/right depict tensor dimensions and cache flow; Claim verified—unifies Eq. `(0-11)`'s causal mask, GQA's $H_q / H_{\mathrm{kv}}$ reduction, and incremental cache reuse in one diagram.*
 
-Stacking these pieces, a 32-layer audio language model simply repeats four operations 32 times: RMS normalization (`RMSNorm`) → causal GQA attention with `RoPE` ([§0.2.5](#sec-0-2-5)) → residual addition $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ → another `RMSNorm` plus feed-forward network (FFN) residual addition.
+Stacking these pieces, a 32-layer audio language model simply repeats four operations 32 times: RMS normalization (`RMSNorm`, which rescales each vector by its root-mean-square to steady numerical scale) → causal GQA attention with `RoPE` ([§0.2.5](#sec-0-2-5)) → a residual shortcut $\mathbf{h} = \mathbf{x} + \operatorname{Attn}(\operatorname{RMSNorm}(\mathbf{x}))$ (adding the raw input back so gradients flow cleanly through deep stacks) → another `RMSNorm` plus a per-frame nonlinear feed-forward network (FFN) residual addition.
 
 > **Failure Boundary**: When expanding $H_{\mathrm{kv}}=2$ KV heads to match $H_q=4$ query heads by hand, using cyclic `tile` (head order `[0,1,0,1]`) instead of contiguous grouping `repeat_interleave` (`[0,0,1,1]`) passes every shape assertion without raising an error, yet silently scrambles pretrained query–key pairings and collapses output quality (see Appendix A `E21-14`).
 
@@ -612,7 +752,9 @@ Stacking these pieces, a 32-layer audio language model simply repeats four opera
 
 ### 0.2.5 1D Rotary Position Embedding (1D RoPE): Relative Rotation & Decay
 
-Pure attention dot products are completely blind to order: shuffling audio tokens simply shuffles the outputs. Adding absolute positional vectors directly to features ($\mathbf{x}_m + \mathbf{p}_m$) injects noisy content–coordinate cross-terms into every dot product and breaks translation invariance once a streaming sliding window evicts old cache entries. **1D Rotary Position Embedding (1D RoPE)** splits an even head dimension $d_h$ into $d_h/2$ independent 2D planes, each acting like a clock hand turning at a different speed. Fast high-frequency hands ($i=0$, $\theta_0=1\ \mathrm{rad/token}$, one full cycle every $2\pi \approx 6.28$ frames) distinguish adjacent consonants within 200 ms, while slow low-frequency hands ($i=d_h/2-1$) track dialogue turns across minutes. Rotating query $m$ and key $n$ makes absolute coordinates cancel inside the dot product, leaving only the **relative offset $n - m$**:
+Pure attention dot products are completely blind to order: shuffling audio tokens simply shuffles the outputs. If we simply add absolute position vectors to content features, the dot product expands as $(\mathbf{x}_m+\mathbf{p}_m)^\top(\mathbf{x}_n+\mathbf{p}_n) = \mathbf{x}_m^\top\mathbf{x}_n + \mathbf{x}_m^\top\mathbf{p}_n + \mathbf{p}_m^\top\mathbf{x}_n + \mathbf{p}_m^\top\mathbf{p}_n$, where the middle cross-terms mix content with absolute coordinates as noise and break shift invariance whenever a streaming sliding window evicts old cache entries.
+
+**1D Rotary Position Embedding (1D RoPE)** instead borrows high-school 2D plane rotation: rotating a point $(x, y)$ counterclockwise by angle $\alpha$ yields $(x\cos\alpha - y\sin\alpha,\ x\sin\alpha + y\cos\alpha)$, written in matrix form as $\mathbf{R}_{\Theta, m}^{(i)}$ below. RoPE pairs an even head dimension $d_h$ into $d_h/2$ independent 2D planes, each acting like a clock hand turning at its own speed. Because there are $d_h/2$ pairs, indexing by $i / (d_h/2) = 2i/d_h$ explains the factor of `2` in the exponent—it spaces angular speeds evenly from the fast hand ($i=0$, $\theta_0=1\ \mathrm{rad/token}$, one full circle every $2\pi \approx 6.28$ frames to separate adjacent consonants within 200 ms) down to the ultra-slow hand ($i=d_h/2-1$, tracking turns across minutes). Rotating query $m$ and key $n$ makes absolute positions cancel inside the dot product, leaving only the **relative offset $n - m$**:
 
 $$
 \begin{aligned}
@@ -630,7 +772,7 @@ $$
 \tag{0-12}
 $$
 
-Two elementary trigonometric identities explain why absolute positions $m$ and $n$ disappear. First, the transpose of an orthogonal rotation matrix equals its inverse rotation: $\bigl(\mathbf{R}_{\Theta, m}^{(i)}\bigr)^\top = \mathbf{R}_{\Theta, -m}^{(i)}$. Second, multiplying $\mathbf{R}_{\Theta, -m}^{(i)} \mathbf{R}_{\Theta, n}^{(i)}$ entrywise via angle-addition identities puts $\cos(-m\theta_i)\cos(n\theta_i) - \sin(-m\theta_i)\sin(n\theta_i) = \cos((n-m)\theta_i)$ in the top-left corner, collapsing the product into a single relative rotation $\mathbf{R}_{\Theta, n-m}^{(i)}$.
+Two elementary trigonometric identities explain why absolute positions $m$ and $n$ disappear. First, the transpose of a rotation matrix rotates backward by the same angle: $\bigl(\mathbf{R}_{\Theta, m}^{(i)}\bigr)^\top = \mathbf{R}_{\Theta, -m}^{(i)}$. Second, multiplying $\mathbf{R}_{\Theta, -m}^{(i)} \mathbf{R}_{\Theta, n}^{(i)}$ entrywise via angle-addition identities puts $\cos(-m\theta_i)\cos(n\theta_i) - \sin(-m\theta_i)\sin(n\theta_i) = \cos((n-m)\theta_i)$ in the top-left corner, collapsing the product into a single relative rotation $\mathbf{R}_{\Theta, n-m}^{(i)}$.
 
 | Symbol | Role | Plain-English Meaning | Shape, Units & Valid Range |
 |---|---|---|---|
@@ -638,10 +780,18 @@ Two elementary trigonometric identities explain why absolute positions $m$ and $
 | $d_h, i$ | Control / State | Per-head dim (identical to $d_k = d_h$ in Eq. 0-11) and 2D plane index | Even positive integer $d_h$; $i \in \{0, 1, \dots, d_h/2 - 1\}$ |
 | $B_{\mathrm{rope}}$ | Control | Rotary base controlling the slowest clock hand's wavelength | Positive real, commonly $10^4$ (standard) or $10^6$ (long audio) |
 | $\Theta, \theta_i$ | State | Set of 2D angular speeds $\Theta = \{\theta_i\}_{i=0}^{d_h/2-1}$ and $i$-th speed | $\theta_i = B_{\mathrm{rope}}^{-2i/d_h}$, $\mathrm{rad/token}$, wavelength $\lambda_i = 2\pi / \theta_i$ |
-| $\mathbf{R}_{\Theta, m}^{(i)}$ | State | $2\times 2$ orthogonal rotation matrix at step $m$ (transpose = inverse) | Orthogonal matrix $\in \mathrm{SO}(2)$, determinant $1$, norm-preserving |
+| $\mathbf{R}_{\Theta, m}^{(i)}$ | State | $2\times 2$ length-preserving 2D rotation matrix at step $m$ (transpose = inverse) | Orthogonal matrix, determinant $1$, strictly norm-preserving |
 | $\mathbf{q}_m^{(i)}, \mathbf{k}_n^{(i)}$ | Input | 2D sub-vectors of query $m$ and key $n$ in the $i$-th coordinate pair | Column vectors $\mathbb{R}^2$; dot product depends only on $n - m$ |
 
-> **30-Second Worked Calculation (Anchor Calculation 0-2: Relative-Distance Invariance)**: Fix one plane $d_h=2$ with $\theta_0 = \pi/2$ and content vectors $\mathbf{q}=[2, 0]^\top$, $\mathbf{k}=[0, 3]^\top$. Because an orthogonal matrix's transpose is its inverse, Eq. `(0-12)`'s relative inner product equals $\mathbf{q}^\top \mathbf{R}_{\Theta, n-m} \mathbf{k} = (\mathbf{R}_{\Theta, m-n}\mathbf{q})^\top \mathbf{k}$. At $(m, n)=(2, 3)$ ($m-n = -1$), rotating $\mathbf{q}$ by $-\pi/2$ gives $\begin{bmatrix}0&1\\-1&0\end{bmatrix}\begin{bmatrix}2\\0\end{bmatrix} = \begin{bmatrix}0\\-2\end{bmatrix}$, whose dot product with $\mathbf{k}=[0, 3]^\top$ is **$-6$**. Shifting the entire conversation forward by 100 frames to $(102, 103)$ keeps $m-n = -1$, so the dot product stays exactly **$-6$**; swapping the order to $(3, 2)$ ($m-n=+1$) rotates by $+\pi/2$ and flips the sign to **$+6$**.
+![Figure 0-SVG-3 1D RoPE 2D Clock-Hand Rotation and Relative-Angle Invariance](../figures_en/svg/svg_ch00_rope_clock.svg)
+
+*Figure 0-SVG-3 Reading Guide: What to look for—the left and right clock faces compare $(m,n)=(2,3)$ with the 100-step shifted pair $(102,103)$, rotating both hands together by $100\theta_i$; Claim verified—even though absolute orientations change completely, the angle between $\mathbf{q}$ and $\mathbf{k}$ stays locked at $(n-m)\theta_i$, keeping their dot product strictly invariant.*
+
+> **30-Second Worked Calculation (Anchor Calculation 0-2: Direct $n-m$ Check)**: Fix one plane $d_h=2$ with $\theta_0 = \pi/2$ and content vectors $\mathbf{q}=[2, 0]^\top$, $\mathbf{k}=[0, 3]^\top$, and evaluate $\mathbf{q}^\top \mathbf{R}_{\Theta, n-m} \mathbf{k}$ directly from Eq. `(0-12)`:
+>
+> 1. **At $(m, n)=(2, 3)$**: relative offset $n - m = +1$ (angle $+\pi/2$), rotating $\mathbf{k}$ counterclockwise by $90^\circ$ gives $\mathbf{R}_{+1}\mathbf{k} = \begin{bmatrix}0&-1\\1&0\end{bmatrix}\begin{bmatrix}0\\3\end{bmatrix} = \begin{bmatrix}-3\\0\end{bmatrix}$, and its dot product with $\mathbf{q}=[2, 0]^\top$ is **$-6$**;
+> 2. **Shift 100 frames to $(m, n)=(102, 103)$**: relative offset $n - m$ is still $+1$, so the matrix and dot product remain exactly **$-6$**;
+> 3. **Swap order to $(m, n)=(3, 2)$**: relative offset flips to $n - m = -1$ (angle $-\pi/2$), giving $\mathbf{R}_{-1}\mathbf{k} = [3, 0]^\top$ and flipping the dot product to **$+6$**.
 >
 > Next check how $B_{\mathrm{rope}}$ stretches the slowest hand's wavelength $\lambda_i = 2\pi B_{\mathrm{rope}}^{2i/d_h}$ at $d_h=128, i=63$: $B_{\mathrm{rope}}=10^4$ gives $\lambda_{63} \approx 54{,}410$ frames, whereas raising $B_{\mathrm{rope}}$ to $10^6$ stretches it to **$5{,}063{,}256$ frames**. A full 1-hour $12.5\ \mathrm{Hz}$ audio session ($45{,}000$ frames) covers less than $1\%$ of one revolution, preventing slow-hand wrap-around confusion.
 
@@ -816,7 +966,7 @@ The 10-layer pre-attention stride product is $S_{\mathrm{pre}} = 1\times 1\times
 
 <a id="e00-08"></a>
 
-#### E00-08: Asymmetric 2x2 Causal Scaled Dot-Product Attention & 1D RoPE Relative-Offset Invariance
+#### E00-08: Asymmetric 2×2 Causal Scaled Dot-Product Attention & 1D RoPE Relative-Offset Invariance
 
 **Problem**: Set $d_h = 2$, $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$, $\mathbf{K} = \mathbf{I}_2$, and $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$. Compute the causally masked attention weights $\mathbf{A}$ and output matrix $\mathbf{A}\mathbf{V}$. Next, using default base $B_{\mathrm{rope}} = 10{,}000$ on 4D vectors $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top$ and $\mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$, verify $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$.
 

@@ -18,12 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # An edition checksum, intentionally independent from the manifest's growth floors.
 # Keep math, overview and quickstart separate. Update only after reviewing additions.
-# 2026-12-25 final baseline: 26 ZH & 26 EN chapters, 100% chapter-for-chapter parity
-# (483 single-tag display blocks + 34 other display blocks; 487 raw \tag occurrences).
+# 2026-12-25 pedagogical rewrite baseline: 26 ZH & 26 EN chapters, 100% chapter-for-chapter parity
+# (483 single-tag display blocks + 115 untagged pedagogical step blocks; 487 raw \tag occurrences).
 DISPLAY_COUNTS = (
-    (12, 9), (0, 0), (0, 2), (10, 0), (16, 3), (33, 2), (15, 3), (24, 0),
-    (33, 0), (13, 0), (14, 0), (25, 0), (21, 1), (12, 0), (12, 0), (15, 3),
-    (24, 0), (9, 4), (16, 0), (27, 0), (29, 1), (22, 0), (15, 0), (18, 5),
+    (12, 13), (0, 0), (0, 2), (10, 0), (16, 10), (33, 5), (15, 10), (24, 8),
+    (33, 1), (13, 5), (14, 7), (25, 2), (21, 5), (12, 4), (12, 0), (15, 5),
+    (24, 9), (9, 12), (16, 6), (27, 1), (29, 5), (22, 0), (15, 1), (18, 5),
     (8, 1), (60, 0),
 )
 

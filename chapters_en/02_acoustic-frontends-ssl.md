@@ -32,7 +32,7 @@ For the foundational derivations of complex STFT spectra, the time-frequency unc
 
 ### 2.1.1 HTK vs. Slaney Mel Frequency Mapping: Scale Divergence & Splice Smoothness
 
-The most insidious source of silent accuracy degradation in production auditory front-ends is mixing the **HTK / Kaldi** and **Slaney / librosa / Whisper** Mel implementations. Their divergence begins with the frequency-warping formula itself. HTK applies a single logarithmic curve across the entire spectrum, whereas Slaney stays strictly linear below $1{,}000\ \mathrm{Hz}$ to protect low-frequency pitch and the first two formants, switching to a logarithmic curve only above $1{,}000\ \mathrm{Hz}$ (multiplying frequency by $6.4$ for every $27$ Mel steps):
+The most insidious source of silent accuracy degradation in production auditory front-ends is mixing the **HTK / Kaldi** and **Slaney / librosa / Whisper** Mel implementations. Their divergence begins with the frequency-warping formula itself. HTK applies a single logarithmic curve across the entire spectrum, whereas Slaney stays strictly linear below $1{,}000\ \mathrm{Hz}$ to protect low-frequency pitch and the first two formants, switching to a logarithmic curve only above $1{,}000\ \mathrm{Hz}$. Slaney's four constants are easy to decode: below $1{,}000\ \mathrm{Hz}$, every $200/3 \approx 66.7\ \mathrm{Hz}$ equals `1 mel` (so $1{,}000\ \mathrm{Hz}$ sits at exactly `15 mel`); above $1{,}000\ \mathrm{Hz}$, every `6.4×` frequency jump adds `27 mel`, chosen so the slopes on both sides of the splice nearly match (`0.0150` vs. `0.0146`):
 
 $$
 \begin{aligned}
@@ -82,7 +82,7 @@ where $m$ is the Mel-axis coordinate and $f_{\mathrm{HTK}}(m), f_{\mathrm{Slaney
 
 ### 2.1.2 Unit-Peak vs. Unit-Area Normalization & the 128-Mel Short-FFT Empty-Band Trap
 
-Let the $b$-th triangular filter span left, center, and right physical frequencies $(f_b, f_{b+1}, f_{b+2})$, with raw unit-peak triangular response $T_b(f) = \max\!\left(0,\; \min\!\left(\frac{f - f_b}{f_{b+1} - f_b},\; \frac{f_{b+2} - f}{f_{b+2} - f_{b+1}}\right)\right)$. Picture flat white noise with constant power `1.0` at every frequency bin. A narrow low-frequency triangle covering `3` bins (weights `[0.5, 1.0, 0.5]`) sums to `2.0`. A high-frequency triangle whose base is `4` times wider covers `15` nonzero bins while keeping peak height `1.0`, so its discrete sum jumps to `8.0`. **HTK unit-peak** keeps peak height `1`, amplifying high-frequency white noise; **Slaney unit-area** divides each triangle by its base-width area factor so white noise stays flat across all bands:
+Let the $b$-th triangular filter span left, center, and right physical frequencies $(f_b, f_{b+1}, f_{b+2})$, with raw unit-peak triangular response $T_b(f)$ peaking at `1` and tapering linearly to `0` across base width $W_b = f_{b+2} - f_b$. Picture flat white noise with constant power `1.0` at every frequency bin. A narrow low-frequency triangle covering `3` bins (weights `[0.5, 1.0, 0.5]`) sums to `2.0`, whereas a high-frequency triangle four times wider covers `15` nonzero bins and sums to `8.0`. **HTK unit-peak** keeps peak height `1`, amplifying high-frequency white noise; **Slaney unit-area** divides each triangle by its continuous area—by basic geometry, a triangle of base $W_b$ and height `1` has area $W_b / 2$, so dividing by area simply multiplies by $2 / W_b$ to keep white noise flat across all bands:
 
 $$
 W_{\mathrm{HTK}}[b, k] = T_b(f_k), \qquad
@@ -95,12 +95,27 @@ $$
 | $b, k$ | State | Mel channel index and one-sided linear STFT bin index | $b \in \{0, \dots, B_{\mathrm{mel}}-1\}$, $k \in \{0, \dots, N_{\mathrm{fft}}/2\}$ |
 | $f_k$ | Input | Physical frequency of the $k$-th STFT bin | $f_k = k f_s / N_{\mathrm{fft}}$ in $\mathrm{Hz}$, bin spacing $\Delta f = f_s / N_{\mathrm{fft}}$ |
 | $f_b, f_{b+1}, f_{b+2}$ | Control | Left edge, peak center, and right edge of filter $b$ | Strictly increasing frequencies ($\mathrm{Hz}$), base $W_b = f_{b+2} - f_b$ |
-| $T_b(f_k)$ | State | Standard unit-peak triangular bandpass weight | Dimensionless $\in [0, 1]$, supported on $(f_b, f_{b+2})$ |
+| $T_b(f_k)$ | State | Standard unit-peak triangular bandpass weight | $\max\!\bigl(0,\min(\frac{f_k-f_b}{f_{b+1}-f_b},\frac{f_{b+2}-f_k}{f_{b+2}-f_{b+1}})\bigr)\in[0,1]$ |
 | $W_{\mathrm{HTK}}, W_{\mathrm{Slaney}}$ | Output / Target | Unit-peak and unit-area Mel filterbank projection matrices | Non-negative matrix $\mathbb{R}_{\ge 0}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2 + 1)}$ |
 
-> **30-Second Hand Check**: First check **high-frequency spectral tilt**: running `compare_htk_slaney(16000, 512, 80)` in `stft_mel.py` on flat white noise gives a top-quarter to bottom-quarter band mean ratio of **`6.515×` (`+8.1 dB`)** under HTK, versus **`1.005×` (`0.0 dB`)** under Slaney (`6.525×` vs. `1.001×` at 128 bands with `N_fft=1024`).
+> **30-Second Hand Check**:
 >
-> Next check the **128-Mel short-FFT empty-band trap (`E02-01`)**: modern front-ends (Whisper-v3, Qwen3/3.5-Omni AuT, Voxtral) commonly use `128-Mel`. At $f_s = 16\ \mathrm{kHz}$, HTK filter 0 has a base width of just `27.8901 Hz` (`46.7655 Hz` for Slaney). With $N_{\mathrm{fft}} = 400$ ($\Delta f = 40.0\ \mathrm{Hz}$), HTK's first triangle misses bin 1 (`40 Hz`) entirely, creating **`4` all-zero dead channels** (`14 / 4 / 1 / 0` empty bands at `N_fft=256/400/512/1024`). Slaney has `0` empty bands at `400` points but still suffers `13` empty bands at `256` points ($\Delta f = 62.5\ \mathrm{Hz}$); zero-padding to $N_{\mathrm{fft}} = 1{,}024$ ($\Delta f = 15.625\ \mathrm{Hz}$) clears empty bands under both scales.
+> - **(1) High-frequency spectral tilt**: Running `compare_htk_slaney(16000, 512, 80)` on flat white noise yields a top-quarter to bottom-quarter band mean ratio of **`6.515×` (`+8.1 dB`)** under HTK versus **`1.005×` (`0.0 dB`)** under Slaney (`6.525×` vs. `1.001×` at 128 bands, `N_fft=1024`).
+> - **(2) 128-Mel short-FFT empty-band trap (`E02-01`)**: Modern models commonly use `128-Mel` (Whisper-v3, Qwen3/3.5-Omni AuT, Voxtral). At $f_s = 16\ \mathrm{kHz}$, HTK filter 0 has a base of only `27.89 Hz` (`46.77 Hz` for Slaney). With $N_{\mathrm{fft}} = 400$ ($\Delta f = 40.0\ \mathrm{Hz}$), filter 0 falls entirely between two FFT grid points, creating all-zero dead channels:
+
+```text
+FFT grid (N_fft=400):  | 0 Hz (edge weight=0)            | 40 Hz            | 80 Hz
+HTK filter 0:          <=== 0 .. 27.89 Hz ===>  (misses every positive bin -> all-zero row!)
+```
+
+Empty-band counts across four `N_fft` settings are compared below (zero-padding to $N_{\mathrm{fft}} = 1{,}024$ clears both scales):
+
+| FFT Size $N_{\mathrm{fft}}$ | Bin Spacing $\Delta f$ (`16 kHz`) | HTK 128-Mel Empty Bands | Slaney 128-Mel Empty Bands |
+|---:|---:|---:|---:|
+| `256` | `62.500 Hz` | `14` bands | `13` bands |
+| `400` | `40.000 Hz` | **`4` bands** | `0` bands |
+| `512` | `31.250 Hz` | `1` band | `0` bands |
+| `1,024` (zero-padded) | `15.625 Hz` | **`0` bands** | **`0` bands** |
 
 <details data-pdf-mode="open-compact">
 <summary>Derivation: Continuous Area Integral Behind the Slaney Unit-Area Normalization Factor</summary>
@@ -127,7 +142,15 @@ where $f_b, f_{b+1}, f_{b+2}$ are the left, center, and right triangle edges in 
 
 ### 2.1.3 SpecAugment Time-Frequency Masking & Physical Probe Listening Check
 
-Before feeding log-Mel spectrograms into a neural encoder, production ASR and general-audio models apply **SpecAugment** (Park et al., `arXiv:1904.08779`) directly in feature space. At near-zero CPU cost and without synthesizing new waveforms, SpecAugment treats the spectrogram as a 2D image and zeros out contiguous frequency bands and time spans, forcing the encoder to infer masked content from surrounding formants and neighboring syllables:
+Before feeding log-Mel spectrograms into a neural encoder, production ASR and general-audio models apply **SpecAugment** (Park et al., `arXiv:1904.08779`) directly in feature space at near-zero CPU cost. Simply picture painting over $m_F$ horizontal frequency stripes and $m_T$ vertical time stripes on the 2D spectrogram, forcing the encoder to reconstruct missing cues from surrounding formants and syllables:
+
+```text
+Freq b ^  ....###........###....   (### = painted vertical time masks)
+       |  ######################   (full row = horizontal frequency mask; intersections overlap)
+       |  ....###........###....   -> Time frame l
+```
+
+In formula form, any pixel $(b, \ell)$ falling inside either a horizontal or vertical stripe is replaced with fill value $\mu_{\mathrm{fill}}$:
 
 $$
 \tilde{M}_{\mathrm{mel}}[b, \ell] =
@@ -138,7 +161,9 @@ M_{\mathrm{mel}}[b, \ell], & \text{otherwise}
 \tag{2-3}
 $$
 
-> **Symbol Key**: Here $M_{\mathrm{mel}}[b,\ell]$ is the input log-Mel spectrogram and $\tilde{M}_{\mathrm{mel}}[b,\ell]$ is the augmented output, where $b \in \{0,\dots,B_{\mathrm{mel}}-1\}$ indexes Mel bands, $\ell \in \{0,\dots,L-1\}$ indexes time frames, and $L$ is the utterance frame count. The symbol $\lor$ denotes logical OR, replacing any pixel falling inside a frequency or time mask with fill value $\mu_{\mathrm{fill}}$ (typically the utterance mean or `0` after normalization). The counts $m_F, m_T$ set the number of frequency and time strips (often 2 each), indexed by $r \in \{1,\dots,m_F\}$ and $s \in \{1,\dots,m_T\}$. Strip widths sample $w_F^{(r)} \sim \mathcal{U}(0, F_{\max})$ and $w_T^{(s)} \sim \mathcal{U}(0, \min(T_{\max}, p_T L))$ from caps $F_{\max}, T_{\max}$ and relative cap $p_T \in (0, 1)$, starting at random offsets $f_0^{(r)}, t_0^{(s)}$. On a 10 s, 80-band spectrogram (`80 × 1000`), two disjoint $w_F=15$ strips and two $w_T=40$ strips obscure $1 - (1 - 30/80)(1 - 80/1000) = \mathbf{42.5\%}$ of pixels, yet formant continuity still preserves intelligibility.
+> **Symbol Key**: Here $M_{\mathrm{mel}}[b,\ell]$ is the input spectrogram and $\tilde{M}_{\mathrm{mel}}[b,\ell]$ is the masked output, with band $b \in \{0,\dots,B_{\mathrm{mel}}-1\}$ and frame $\ell \in \{0,\dots,L-1\}$. The symbol $\lor$ denotes logical OR; $m_F, m_T$ set the number of horizontal and vertical stripes (often 2 each), with widths sampled uniformly $w_F^{(r)} \sim \mathcal{U}(0, F_{\max})$ and $w_T^{(s)} \sim \mathcal{U}(0, \min(T_{\max}, p_T L))$ from caps $F_{\max}, T_{\max}$ and ratio cap $p_T \in (0, 1)$, starting at random offsets $f_0^{(r)}, t_0^{(s)}$; $\mu_{\mathrm{fill}}$ is the utterance mean or `0` after normalization.
+>
+> **30-Second Inclusion-Exclusion Check**: On an `80 × 1000` spectrogram, two disjoint $w_F=15$ stripes mask $30/80 = 37.5\%$ of rows and two disjoint $w_T=40$ stripes mask $80/1000 = 8.0\%$ of columns. Why is the total masked area not `37.5% + 8.0% = 45.5%`? Because the intersections are counted twice! Computing the **unmasked fraction** first gives $(1 - 30/80)(1 - 80/1000) = 0.625 \times 0.92 = 57.5\%$, so the true masked area is $1 - 57.5\% = \mathbf{42.5\%}$.
 
 > **Failure Boundary**: On short commands (`< 0.5 s`), omitting the length-ratio cap $p_T$ (typically $p_T \le 0.2$) allows a single time mask to erase the entire wake word; SpecAugment must also be strictly disabled at inference.
 
@@ -179,7 +204,7 @@ This listening check leads directly into §2.2. As long as Mel resolution stays 
 
 ### 2.2.1 Padding Modes, Exact Input Intervals & Waveform-Scale Mapping
 
-Receptive field width $R_L$ alone cannot separate causal from bidirectional convolutions; we must also track each layer's left padding $p_l^{\mathrm{left}}$ via cumulative offset $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$ (with $P_0 = 0$). From this we read both the exact closed input interval seen by layer-$L$ output frame $t$ and the **convolutional lookahead** $L_{\mathrm{la}}$ extending beyond the nominal current time $S_L t$:
+Receptive field width $R_L$ alone cannot separate causal from bidirectional convolutions. Start with **one conv layer**: without padding, output $t$ starts at $st$ and grabs $k$ slots $[st,\; st+k-1]$; inserting $p$ zeros on the left shifts that grab left by $p$ slots to $[st - p,\; st - p + k - 1]$, so its right edge peeks $k - 1 - p$ slots past $st$. Extending to $L$ layers via cumulative left padding $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$ ($P_0 = 0$) gives the exact closed input interval seen by layer-$L$ output $t$ and its **convolutional lookahead** $L_{\mathrm{la}}$:
 
 $$
 n(t) \in \left[S_L t - P_L,\; S_L t - P_L + R_L - 1\right], \qquad
@@ -187,33 +212,52 @@ L_{\mathrm{la}} = \max\!\left(0,\; R_L - 1 - P_L\right)
 \tag{2-4}
 $$
 
-> **Symbol Key**: Here $S_L$ and $R_L$ are the $L$-layer cumulative stride and receptive field (matching Eq. 0-10), $P_L = \sum_{j=1}^{L} p_j^{\mathrm{left}} S_{j-1}$ is cumulative left padding projected onto raw inputs, $n(t)$ is the exact closed input index interval read by output frame $t$, and $L_{\mathrm{la}}$ is the count of future input steps peeked ahead. Three padding regimes follow directly: **strictly causal** sets $p_l^{\mathrm{left}}=(k_l-1)d_l \Rightarrow P_L = R_L - 1 \Rightarrow L_{\mathrm{la}} \equiv 0$; **centered symmetric** sets $p_l^{\mathrm{left}}=\lfloor(k_l-1)d_l/2\rfloor \Rightarrow L_{\mathrm{la}}\approx\lfloor R_L/2\rfloor$; and **unpadded Valid** sets $P_L=0$ over $[S_L t, S_L t + R_L - 1]$ with overlap lookahead $R_L - S_L$ beyond the nominal step end (`400 - 320 = 80` samples or `5.0 ms` in wav2vec 2.0). For 3 layers of `(k=3, s=2, d=1)` ($S_3=8, R_3=15$) at $t=2$ (nominal index `16`), strictly causal ($P_3=14$) reads `[2, 16]` with `0` lookahead, while centered ($P_3=7$) reads `[9, 23]` and peeks `7` frames (`70 ms`) ahead, matching `E02-08`.
+> **Symbol Key**: Here $S_L$ and $R_L$ are the $L$-layer cumulative stride and receptive field (Eq. 0-10), $P_L = \sum_{j=1}^{L} p_j^{\mathrm{left}} S_{j-1}$ is cumulative left padding projected onto raw inputs, $n(t)$ is the closed input interval read by output $t$, and $L_{\mathrm{la}}$ is the future lookahead count.
+>
+> **Three Padding Regimes & 3-Layer Check (`E02-08`)**: (1) **Strictly causal** sets $p_l^{\mathrm{left}}=(k_l-1)d_l \Rightarrow P_L = R_L - 1 \Rightarrow L_{\mathrm{la}} \equiv 0$; (2) **centered symmetric** sets $p_l^{\mathrm{left}}=\lfloor(k_l-1)d_l/2\rfloor \Rightarrow L_{\mathrm{la}}\approx\lfloor R_L/2\rfloor$; (3) **unpadded Valid** sets $P_L=0$, yielding overlap lookahead $R_L - S_L$ (`400 - 320 = 80` samples or `5.0 ms` in wav2vec 2.0). For 3 layers of `(k=3, s=2, d=1)` ($S_3=8, R_3=15$) at $t=2$ (nominal index `16`), strictly causal ($P_3=14$) reads `[2, 16]` with `0` lookahead, whereas centered ($P_3=7$) reads `[9, 23]` and peeks `7` frames (`70 ms`) ahead.
 
-Production encoders (Whisper, FastConformer, Qwen3/3.5/3.8-Omni AuT, Voxtral) typically stack convolutions on top of `100 Hz` Mel spectrograms. Because 2D spectrogram convolutions act independently along time and frequency, each axis recurses with its own kernel size $(k_{j,t}, k_{j,f})$, stride $(s_{j,t}, s_{j,f})$, and dilation $(d_{j,t}, d_{j,f})$. Converting a Mel span of $R_{\mathrm{mel}} = R_L^{(t)}$ frames back to raw waveform samples requires **one initial window $N_{\mathrm{win}}$ plus $R_{\mathrm{mel}}-1$ hops $H$**, while splitting steady-state algorithmic audio wait into three non-overlapping terms:
+Production encoders (Whisper, FastConformer, Qwen3/3.5/3.8-Omni AuT, Voxtral) stack 2D convolutions on `100 Hz` Mel spectrograms. Break the waveform span and latency math into two clean steps. **Step 1 — Independent 2D Mel receptive fields**: time and frequency axes never mix their indices, so each runs the standard 1D recursion independently:
 
 $$
-\begin{aligned}
-R_L^{(t)} &= 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
-R_L^{(f)} = 1 + \sum_{j=1}^{L} (k_{j,f} - 1)\, d_{j,f}\, S_{j-1}^{(f)}, \\
-R_{\mathrm{wav}} &= N_{\mathrm{win}} + \left(R_{\mathrm{mel}} - 1\right) H, \qquad
+R_L^{(t)} = 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
+R_L^{(f)} = 1 + \sum_{j=1}^{L} (k_{j,f} - 1)\, d_{j,f}\, S_{j-1}^{(f)}
+$$
+
+where $(k_{j,t}, k_{j,f})$, $(d_{j,t}, d_{j,f})$, and $(S_{j-1}^{(t)}, S_{j-1}^{(f)})$ are layer-$j$ kernel widths, dilations, and incoming strides along time and frequency, yielding temporal Mel span $R_{\mathrm{mel}} = R_L^{(t)}$ frames and frequency span $R_L^{(f)}$ bands.
+
+**Step 2 — Converting Mel frames back to raw waveform samples**: how many raw samples do $R_{\mathrm{mel}}$ overlapping Mel frames cover? A 3-frame staircase ($N_{\mathrm{win}}=400, H=160$) shows why the formula is $N_{\mathrm{win}} + (R_{\mathrm{mel}} - 1)H$ rather than $R_{\mathrm{mel}}\cdot H$—frame 0 takes a full `400`-sample window, and each additional frame extends rightward by only `160` new samples:
+
+```text
+Mel frame 0: [0 ........... 399]                              (400 samples)
+Mel frame 1:       [160 ........... 559]                      (+160 samples)
+Mel frame 2:             [320 ........... 719]                (+160 -> 400 + 2×160 = 720 samples)
+```
+
+This yields the raw waveform span $R_{\mathrm{wav}}$, effective waveform hop $S_{\mathrm{wav}}$, and steady-state algorithmic front-end latency floor $T_{\mathrm{front}}$:
+
+$$
+R_{\mathrm{wav}} = N_{\mathrm{win}} + \left(R_{\mathrm{mel}} - 1\right) H, \qquad
 S_{\mathrm{wav}} = S_L^{(t)} H, \qquad
 T_{\mathrm{front}} = \frac{1000\, S_{\mathrm{wav}}}{f_s} + T_{\mathrm{la,conv}} + T_{\mathrm{la,attn}}
-\end{aligned}
 \tag{2-5}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
 |---|---|---|---|
-| $k_{j,t}, k_{j,f}, d_{j,t}, d_{j,f}$ | Control | Layer-$j$ 2D conv kernel sizes and dilations along time and frequency | Positive integers ($j \in \{1,\dots,L\}$; standard $d_{j,t}=d_{j,f}=1$) |
-| $S_{j-1}^{(t)}, S_{j-1}^{(f)}$ | State | Cumulative strides over the preceding $j-1$ layers | $S_0^{(t)}=S_0^{(f)}=1$, $S_j^{(\cdot)}=\prod_{i=1}^{j} s_{i,\cdot}$ |
-| $R_L^{(t)}, R_L^{(f)}$ | Output / Target | $L$-layer 2D conv receptive fields on Mel time and frequency axes | Positive integers (frames and Mel bands), $R_{\mathrm{mel}} = R_L^{(t)}$ |
+| $R_{\mathrm{mel}}, S_L^{(t)}$ | Input | Temporal Mel receptive field and total temporal stride from Step 1 | Positive integers, $R_{\mathrm{mel}} = R_L^{(t)}$, $S_L^{(t)}=\prod_{i=1}^L s_{i,t}$ |
 | $N_{\mathrm{win}}, H, f_s$ | Control | STFT analysis window, hop size, and sampling rate | Samples and $\mathrm{Hz}$ (standard `16 kHz`: $400, 160, 16{,}000$) |
 | $R_{\mathrm{wav}}$ | Output / Target | Total raw waveform samples seen by one output feature | Positive integer, duration $1000\, R_{\mathrm{wav}} / f_s\ \mathrm{ms}$ ($R_{\mathrm{mel}}=1 \to N_{\mathrm{win}}$) |
-| $S_{\mathrm{wav}}, T_{\mathrm{hop}}$ | State | Effective raw waveform hop and single-step buffering period | $S_{\mathrm{wav}} = S_L^{(t)} H$, $T_{\mathrm{hop}} = 1000\, S_{\mathrm{wav}} / f_s\ \mathrm{ms}$ (`80 ms` at `12.5 Hz`, `160 ms` at `6.25 Hz`) |
+| $S_{\mathrm{wav}}, T_{\mathrm{hop}}$ | State | Effective raw waveform hop and single-step buffering period | $S_{\mathrm{wav}} = S_L^{(t)} H$, $T_{\mathrm{hop}} = 1000\, S_{\mathrm{wav}} / f_s\ \mathrm{ms}$ |
 | $T_{\mathrm{la,conv}}, T_{\mathrm{la,attn}}$ | Control | Additional future audio waited for by conv and attention layers | Non-negative ($\mathrm{ms}$); both equal `0.0 ms` under strict causality |
 | $T_{\mathrm{front}}$ | Output / Target | Steady-state algorithmic front-end latency floor (excl. compute/net) | Positive ($\mathrm{ms}$); cold start adds initial window $1000\, N_{\mathrm{win}}/f_s\ \mathrm{ms}$ |
 
-> **30-Second Hand Check**: Verify three flagship front-ends at `16 kHz`, $N_{\mathrm{win}}=400$, $H=160$. First, **Whisper** (2 centered layers `[(3,1),(3,2)]`): $S_{\mathrm{mel}}=2 \Rightarrow 50\ \mathrm{Hz}$, $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ frames, and $R_{\mathrm{wav}} = 400 + 4\times 160 = \mathbf{1{,}040}$ samples (**`65.0 ms`**). Second, **Qwen3-Omni AuT** (3 layers of `Conv2D(3x3, s=2)`): $S_3=8 \Rightarrow \mathbf{12.5\ \mathrm{Hz}}$ (`80 ms` hop), $R_3^{(t)} = R_3^{(f)} = 1 + 2(1+2+4) = \mathbf{15}$, $R_{\mathrm{wav}} = 400 + 14\times 160 = \mathbf{2{,}640}$ samples (**`165.0 ms`**), and centered lookahead `70.0 ms`. Third, **Qwen3.5/3.8-Omni AuT ultra-low-rate mode (`E02-05`)** (4 layers of `Conv2D(3x3, s=2)`): $S_4 = 16 \Rightarrow \mathbf{6.25\ \mathrm{Hz}}$ (`160 ms` hop), $R_4^{(t)} = R_4^{(f)} = 1 + 2(1+2+4+8) = \mathbf{31}$, and $R_{\mathrm{wav}} = 400 + 30\times 160 = \mathbf{5{,}200}$ samples (**`325.0 ms`**), with `165.0 ms` overlap between adjacent tokens.
+> **30-Second Hand Check**: Verify three flagship front-ends at `16 kHz`, $N_{\mathrm{win}}=400, H=160$ (including `E02-05`):
+
+| Flagship Front-End | Conv Stack & Total Stride $S_L^{(t)}$ | Mel RF $R_{\mathrm{mel}}$ | Waveform RF $R_{\mathrm{wav}}$ | Rate / Hop / Notes |
+|---|---|---|---|---|
+| **Whisper** | 2L centered `[(3,1),(3,2)]`, $S=2$ | $1+2+2=\mathbf{5}$ | $400+4\times 160=\mathbf{1{,}040}$ (`65.0 ms`) | `50.0 Hz` / `20 ms` |
+| **Qwen3-Omni AuT** | 3L `Conv2D(3×3, s=2)`, $S=8$ | $1+2(1+2+4)=\mathbf{15}$ | $400+14\times 160=\mathbf{2{,}640}$ (`165.0 ms`) | `12.5 Hz` / `80 ms` (`70 ms` lookahead) |
+| **Qwen3.5/3.8 AuT** | 4L `Conv2D(3×3, s=2)`, $S=16$ | $1+2(1+2+4+8)=\mathbf{31}$ | $400+30\times 160=\mathbf{5{,}200}$ (`325.0 ms`) | **`6.25 Hz`** / `160 ms` (`165 ms` overlap) |
 
 <details data-pdf-mode="open-compact">
 <summary>Derivation: Mathematical Induction Proof of the Exact Multi-Layer Input Interval in Eq. (2-4)</summary>
@@ -280,26 +324,31 @@ Mel spectrograms and local strided convolutions only reveal energy fluctuations;
 
 ![Figure 96: Three self-supervised masked prediction mechanisms—HuBERT/WavLM offline clustering, BEST-RQ random-projection quantization, and Audio-MAE/BEATs 2D spectrogram patching](../figures_en/fig96_concept_ssl_masking_hubert_beats.png)
 
-*How to read Figure 96: What to look at—three columns compare the main target-construction paradigms for speech and general-audio SSL. How to trace paths—each column separates the "feature/target generation branch" from the "masked context prediction branch" from bottom to top. What claim it proves—HuBERT/WavLM (left) break collapse via offline $k$-means pseudo-labels, BEST-RQ / NVIDIA NEST (center) remove multi-round offline clustering using frozen random projections, and Audio-MAE / BEATs / OpenBEATs (right) shift to `16x16` 2D time-frequency patches to capture polyphonic soundscapes and music.*
+*How to read Figure 96: What to look at—three columns compare the main target-construction paradigms for speech and general-audio SSL. How to trace paths—each column separates the "feature/target generation branch" from the "masked context prediction branch" from bottom to top. What claim it proves—HuBERT/WavLM (left) break collapse via offline $k$-means pseudo-labels, BEST-RQ / NVIDIA NEST (center) remove multi-round offline clustering using frozen random projections, and Audio-MAE / BEATs / OpenBEATs (right) shift to `16×16` 2D time-frequency patches to capture polyphonic soundscapes and music.*
 
 <a name="sec-2-3-1"></a>
 
 ### 2.3.1 Deterministic $k$-Means Pseudo-Labels & Cluster Purity
 
-The simplest tool for turning continuous acoustic frames into $K$ discrete prototypes is Lloyd $k$-means. Given $T$ feature vectors $\{\mathbf{h}_t\}_{t=1}^T \subset \mathbb{R}^D$, the algorithm alternates between assigning each frame to its nearest centroid and updating each centroid to its cluster mean, minimizing within-cluster sum-of-squares inertia $\mathcal{J}_{\mathrm{km}}$. When ground-truth labels $y_t \in \{1,\dots,C\}$ are available, cluster purity measures the majority-vote accuracy across clusters:
+The simplest tool for turning continuous acoustic frames into $K$ discrete prototypes is Lloyd $k$-means. Given $T$ feature vectors $\{\mathbf{h}_t\}_{t=1}^T \subset \mathbb{R}^D$, it alternates two steps—assigning each frame to its nearest centroid $\boldsymbol{\mu}_c$, then moving each centroid to its cluster mean—monotonically reducing within-cluster inertia $\mathcal{J}_{\mathrm{km}}$:
 
 $$
-\begin{aligned}
 \mathcal{J}_{\mathrm{km}}
-&= \sum_{t=1}^{T} \|\mathbf{h}_t - \boldsymbol{\mu}_{z_t}\|_2^2, \qquad
-\boldsymbol{\mu}_c^{(s)} = \frac{1}{|C_c^{(s)}|}\sum_{t \in C_c^{(s)}} \mathbf{h}_t, \\
+= \sum_{t=1}^{T} \|\mathbf{h}_t - \boldsymbol{\mu}_{z_t}\|_2^2, \qquad
+\boldsymbol{\mu}_c^{(s)} = \frac{1}{|C_c^{(s)}|}\sum_{t \in C_c^{(s)}} \mathbf{h}_t
+$$
+
+where $z_t \in \{1,\dots,K\}$ is frame $t$'s cluster ID and $C_c^{(s)} = \{t : z_t^{(s)} = c\}$ is the set of frames assigned to cluster $c$ at step $s$.
+
+When ground-truth phoneme labels $y_t \in \{1,\dots,C\}$ exist, **cluster purity** scores how cleanly clusters match classes in plain terms: count the majority true phoneme inside every cluster, sum those majority counts across all clusters, and divide by $T$ (by the pigeonhole principle, even random grouping yields at least $1/C$ in every cluster):
+
+$$
 \mathrm{Purity}(z, y)
-&= \frac{1}{T}\sum_{c=1}^{K} \max_{a \in \{1,\dots,C\}} \left|\{t : z_t = c \;\land\; y_t = a\}\right| \in \left[\frac{1}{C},\; 1\right]
-\end{aligned}
+= \frac{1}{T}\sum_{c=1}^{K} \max_{a \in \{1,\dots,C\}} \left|\{t : z_t = c \;\land\; y_t = a\}\right| \in \left[\frac{1}{C},\; 1\right]
 \tag{2-6}
 $$
 
-> **Symbol Key**: Here $\mathbf{h}_t \in \mathbb{R}^D$ is frame $t$'s feature vector, $z_t \in \{1,\dots,K\}$ is its assigned cluster ID, $\boldsymbol{\mu}_c$ is centroid $c$, $C_c^{(s)} = \{t : z_t^{(s)} = c\}$ is the set of frames assigned to cluster $c$ at iteration $s$, $\mathcal{J}_{\mathrm{km}}$ is the non-negative within-cluster inertia, and $\mathrm{Purity}(z, y)$ is cluster purity for $K$ clusters and $C$ true classes. Every assignment step picks the closest centroid without increasing distance, and every mean update minimizes within-cluster squared error, so $\mathcal{J}_{\mathrm{km}}$ is strictly non-increasing. On 1D toy points $\{1, 2, 8, 9\}$ initialized at $\mu=1,8$, assignment gives inertia $2.0$ and mean update to $1.5, 8.5$ lowers it to $1.0$. On `E02-09`'s 40-dim four-vowel Mel features, $k$-means++ converges in 3 steps, dropping inertia monotonically from `19,467.87` to `7,392.66` (purity `0.70`). Always fix $K$ when comparing layers; letting $K=T$ trivially yields purity `1.0` on pure noise.
+> **Symbol Key & 30-Second Toy Check**: Here $C$ is the number of true classes and $|\{\cdot\}|$ counts matching frames; always fix $K$ when comparing layers (otherwise $K=T$ trivially scores `1.0` on pure noise). On 1D toy points $\{1, 2, 8, 9\}$ initialized at $\mu_1=1, \mu_2=8$: (1) round 1 assigns $\{1,2\}$ and $\{8,9\}$ with inertia $(0^2+1^2)+(0^2+1^2) = \mathbf{2.0}$; (2) updating centroids to cluster means $1.5$ and $8.5$ lowers inertia to $4 \times 0.5^2 = \mathbf{1.0}$ and converges. On `E02-09`'s 40-dim four-vowel Mel features, $k$-means++ converges in 3 steps, dropping inertia from `19,467.87` to `7,392.66` (purity `0.70`).
 
 <a name="sec-2-3-2"></a>
 
@@ -307,18 +356,14 @@ $$
 
 Three foundational speech SSL anchors sequentially solved **online contrastive learning**, **stable offline classification**, and **multi-speaker overlap denoising**.
 
-**Anchor 1: wav2vec 2.0 Masked Contrastive InfoNCE (`arXiv:2006.11477`)**. After a 7-layer waveform CNN produces `50 Hz` latent frames $\mathbf{z}_t$, the stream splits into two paths. One path quantizes frames into discrete targets $\mathbf{q}_t$ via Gumbel-Softmax (`arXiv:1611.01144`, approximating discrete selection with annealed noise while keeping gradients alive). The other path replaces contiguous spans $\mathcal{M}$ with a learned mask vector `[M]` and passes them through a bidirectional Transformer to obtain context vectors $\mathbf{c}_t$. At each masked frame, the model runs a cosine-similarity contest pitting 1 true target against $N_{\mathrm{neg}}$ distractors drawn from the same utterance:
+**Anchor 1: wav2vec 2.0 Masked Contrastive InfoNCE (`arXiv:2006.11477`)**. After a 7-layer waveform CNN produces `50 Hz` latent frames $\mathbf{z}_t$, the stream splits into two paths. One quantizes frames into discrete targets $\mathbf{q}_t$—because hard discrete selection is non-differentiable, Gumbel-Softmax (`arXiv:1611.01144`) uses annealed noise to keep gradients flowing. The other replaces contiguous spans $\mathcal{M}$ with `[M]` and passes them through a bidirectional Transformer to produce context vectors $\mathbf{c}_t$. InfoNCE is simply **multiple-choice cross-entropy with $1 + N_{\mathrm{neg}}$ choices**: divide cosine similarities against 1 true target and $N_{\mathrm{neg}}$ same-utterance distractors by temperature $\kappa$ and apply Softmax (when all vectors are orthogonal, blind uniform guessing $1/(1+N_{\mathrm{neg}})$ yields the reference floor $\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}} = \ln(1+N_{\mathrm{neg}})$):
 
 $$
-\begin{aligned}
 \mathcal{L}_{\mathrm{InfoNCE}}
-&= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
+= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
    \ln \frac{\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \mathbf{q}_t)/\kappa\right)}
             {\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \mathbf{q}_t)/\kappa\right)
-             + \sum_{j=1}^{N_{\mathrm{neg}}}\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \tilde{\mathbf{q}}_{t,j})/\kappa\right)}, \\
-\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}}
-&= \ln(1 + N_{\mathrm{neg}})
-\end{aligned}
+             + \sum_{j=1}^{N_{\mathrm{neg}}}\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \tilde{\mathbf{q}}_{t,j})/\kappa\right)}
 \tag{2-7}
 $$
 
@@ -330,13 +375,12 @@ $$
 | $\operatorname{sim}(\cdot,\cdot)$ | State | Unit-normalized cosine similarity $\mathbf{a}^\top\mathbf{b}/(\lVert\mathbf{a}\rVert_2\lVert\mathbf{b}\rVert_2)$ | Real scalar $\in [-1, 1]$ |
 | $\kappa, N_{\mathrm{neg}}$ | Control | Cosine temperature and count of in-utterance negative samples | $\kappa = 0.1 > 0$; original paper sets $N_{\mathrm{neg}} = 100$ |
 | $\mathcal{L}_{\mathrm{InfoNCE}}$ | Output / Target | Masked contrastive loss in `nats` (theoretical floor `0`) | Non-negative scalar; lower means tighter context-target match |
-| $\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}}$ | Output / Ref | All-orthogonal blind-guess reference $\ln(1+N_{\mathrm{neg}})$ | Positive scalar in `nats`, uniform probability $1/(1+N_{\mathrm{neg}})$ |
 
-> **30-Second Hand Check (`E02-10`)**: Set $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$. First, under **perfect alignment** (positive cosine `1.0`, three negatives `0.0`), scaled logits are `(10, 0, 0, 0)`. Dividing numerator and denominator of Eq. `(2-7)` by $e^{10}$ gives $-\ln\frac{e^{10}}{e^{10}+3} = \ln(1 + 3e^{-10}) \approx \mathbf{0.000136\ \mathrm{nats}}$. Second, under **all-orthogonal collapse** (all four cosines `0.0`), all exponentials equal `1`, yielding exact $\ln 4 \approx \mathbf{1.386294\ \mathrm{nats}}$—matching the blind-guess reference $\ln 4$ exactly (theoretical floor `0`).
+> **30-Second Hand Check (`E02-10`)**: Set $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$. First, under **perfect alignment** (positive cosine `1.0`, three negatives `0.0`), scaled logits are `(10, 0, 0, 0)`. Dividing numerator and denominator of Eq. `(2-7)` by $e^{10}$ gives $-\ln\frac{1}{1+3e^{-10}} = \ln(1 + 3e^{-10}) \approx \mathbf{0.000136\ \mathrm{nats}}$. Second, under **all-orthogonal blind guessing** (all four cosines `0.0`), all exponentials equal `1`, yielding exact $\ln 4 \approx \mathbf{1.386294\ \mathrm{nats}}$, matching $\ln(1 + N_{\mathrm{neg}})$.
 
 > **Failure Boundary**: Jointly training the quantizer and encoder online invites codebook collapse (requiring an auxiliary entropy diversity loss), and sampling negatives from the same utterance frequently mislabels another frame of the same vowel as a negative, creating false-negative gradient conflict.
 
-**Anchor 2: HuBERT Offline Iterative Clustering (`arXiv:2106.07447`)**. HuBERT keeps the exact same 7-layer waveform CNN and Transformer, yet eliminates online collapse and false negatives by **freezing discrete pseudo-labels first and running pure multi-class classification**. Round 1 clusters noisy 39-dim MFCCs into $K=100$ coarse units; Round 2 extracts mid-upper hidden layers (layer 6 or 9) from the Round-1 model and re-clusters into $K=500$ finer allophonic units. Cross-entropy is computed strictly over masked positions $t \in \mathcal{M}$ against all $K$ cluster embeddings:
+**Anchor 2: HuBERT Offline Iterative Clustering (`arXiv:2106.07447`)**. HuBERT keeps the exact same 7-layer waveform CNN and Transformer, yet eliminates online collapse and false negatives by **freezing discrete pseudo-labels first and running pure multi-class classification**. Round 1 clusters noisy 39-dim MFCCs into $K=100$ coarse units; Round 2 extracts mid-upper hidden layers (layer 6 or 9) from the Round-1 model and re-clusters into $K=500$ finer allophonic units (context-dependent acoustic variants of the same phoneme). Because Transformer states are typically `768`-dim while cluster embeddings are `256`-dim, a linear projection $\mathbf{W}_p$ aligns dimensions before computing cosine cross-entropy strictly over masked frames $t \in \mathcal{M}$:
 
 $$
 \mathcal{L}_{\mathrm{HuBERT}}
@@ -358,18 +402,21 @@ $$
 
 > **Failure Boundary**: Multi-round offline $k$-means incurs heavy I/O and compute overhead at multi-million-hour scale; moreover, HuBERT is pretrained on clean single-speaker speech and degrades sharply in overlapping or noisy meetings.
 
-**Anchor 3: WavLM Mixed-Speaker Denoising Masking (`arXiv:2110.13900`)**. To conquer overlapping speakers and room noise, WavLM synthesizes noisy/overlapped mixtures on the fly. It enforces a **duration-dominance rule** keeping secondary overlap strictly below `50%` so the primary speaker stays unambiguous, adds gated relative position bias to self-attention, and trains the masked head on the mixture to **predict only the primary speaker's clean pseudo-labels $z_t^{\mathrm{prim}}$**:
+**Anchor 3: WavLM Mixed-Speaker Denoising Masking (`arXiv:2110.13900`)**. To conquer overlapping speakers and room noise, WavLM works in two steps. First, it mixes a primary clip with an interferer under a **duration-dominance rule** keeping secondary overlap strictly below `50%` so the primary speaker stays unambiguous:
 
 $$
-\begin{aligned}
 x_{\mathrm{mix}}[n]
-&= x_{\mathrm{prim}}[n] + \gamma_{\mathrm{mix}}\, x_{\mathrm{sec}}[n], \qquad
-\rho_{\mathrm{ovl}} = \frac{L_{\mathrm{sec}}}{L_{\mathrm{prim}}} < 0.5, \\
+= x_{\mathrm{prim}}[n] + \gamma_{\mathrm{mix}}\, x_{\mathrm{sec}}[n], \qquad
+\rho_{\mathrm{ovl}} = \frac{L_{\mathrm{sec}}}{L_{\mathrm{prim}}} < 0.5
+$$
+
+where the gain $\gamma_{\mathrm{mix}} = \frac{\mathrm{RMS}_{\mathrm{prim}}}{\mathrm{RMS}_{\mathrm{sec}}} 10^{-\mathrm{SNR}_{\mathrm{mix}}/20}$ comes directly from inverting [Chapter 0 Eq. (0-3)](00_math-foundations.md#sec-0-1-2): since $\mathrm{SNR}_{\mathrm{mix}} = 20\log_{10}(\mathrm{RMS}_{\mathrm{prim}} / (\gamma_{\mathrm{mix}}\mathrm{RMS}_{\mathrm{sec}}))$, a higher target SNR demands a smaller interferer scale $\gamma_{\mathrm{mix}}$, explaining the minus sign. Second, feeding $x_{\mathrm{mix}}$ into the encoder, the masked head is trained to **predict only the primary speaker's clean pseudo-labels $z_t^{\mathrm{prim}}$**:
+
+$$
 \mathcal{L}_{\mathrm{WavLM}}
-&= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
+= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
    \ln \frac{\exp\!\left(\operatorname{sim}(\mathbf{W}_p \mathbf{c}_t^{\mathrm{mix}},\, \mathbf{e}_{z_t^{\mathrm{prim}}}) / T_{\mathrm{hub}}\right)}
             {\sum_{c=1}^{K}\exp\!\left(\operatorname{sim}(\mathbf{W}_p \mathbf{c}_t^{\mathrm{mix}},\, \mathbf{e}_c) / T_{\mathrm{hub}}\right)}
-\end{aligned}
 \tag{2-9}
 $$
 
@@ -405,7 +452,7 @@ $$
 
 > **Symbol Key**: Here $\mathbf{h}_t^{(l)} \in \mathbb{R}^{d_a}$ is the hidden state of encoder layer $l$ at step $t$ (input) across $L$ total layers, $\lambda_l \in \mathbb{R}$ is the learnable unnormalized scalar logit for layer $l$, $w_l \in (0,1)$ is its Softmax-normalized weight satisfying $\sum_{l=1}^L w_l = 1$, and $\tilde{\mathbf{h}}_t$ is the adaptively fused representation.
 
-> **30-Second Hand Check & Failure Boundary**: Suppose a 3-layer encoder (shallow/mid/top) learns logits $\boldsymbol{\lambda} = [0, 2, 0]$. Eq. `(2-10)` assigns $w_2 = e^2 / (e^2 + 2) \approx \mathbf{0.787}$ to the middle phoneme-peak layer and $\mathbf{0.107}$ each to the shallow and top layers, preserving minor timbre and acoustic cues. **Failure Boundary**: If hidden-state norms differ sharply across layers without per-layer `LayerNorm`, a layer whose magnitude is $10\times$ larger still dominates $\tilde{\mathbf{h}}_t$ even under a tiny $w_l$, defeating learned weighting.
+> **30-Second Hand Check & Failure Boundary**: Suppose a 3-layer encoder (shallow/mid/top) learns logits $\boldsymbol{\lambda} = [0, 2, 0]$. Eq. `(2-10)` assigns $w_2 = e^2 / (e^2 + 2) \approx \mathbf{0.787}$ to the middle phoneme-peak layer and $\mathbf{0.107}$ each to the shallow and top layers, preserving minor timbre and acoustic cues. **Failure Boundary**: If hidden-state norms differ sharply across layers without per-layer `LayerNorm` (rescaling every layer to mean `0` and variance `1`), a layer whose magnitude is $10\times$ larger still dominates $\tilde{\mathbf{h}}_t$ even under a tiny $w_l$, defeating learned weighting.
 
 <a name="sec-2-3-4"></a>
 
@@ -425,17 +472,20 @@ Cutting through intermediate variants, production auditory encoders have converg
 
 ### 2.3.5 Latent Representation Prediction (EAT) & Music SSL (MERT / MuQ)
 
-Pure speech encoders treat sound as a monophonic 1D stream, whereas rain over guitar or an orchestra is polyphonic across 2D time-frequency space. General-audio encoders therefore slice Mel spectrograms into 2D patches (such as `16×16`) and advance from pixel reconstruction (Audio-MAE) to **regressing exponential moving average (EMA) teacher latents in abstract space**. **EAT** (`arXiv:2401.03497`) applies inverse block masking—keeping scattered small patches visible while masking broad regions—and aligns both masked patch features and a clip-level pooled vector:
+Pure speech encoders treat sound as a monophonic 1D stream, whereas rain over guitar or an orchestra is polyphonic across 2D time-frequency space. General-audio encoders therefore slice Mel spectrograms into 2D patches (such as `16×16`) and advance from pixel reconstruction (Audio-MAE) to **chasing an exponential moving average (EMA) teacher in latent space**. **Why can the teacher not update via backprop alongside the student?** If both updated together, they could collude to output all zeros and score zero loss instantly (collapse). Updating the teacher via assignment ($\leftarrow$) at a slow momentum $\eta$ acts like a voltage regulator that blocks that shortcut:
 
 $$
-\begin{aligned}
 \boldsymbol{\theta}_{\mathrm{tea}}
-&\leftarrow \eta\, \boldsymbol{\theta}_{\mathrm{tea}} + (1 - \eta)\, \boldsymbol{\theta}_{\mathrm{stu}}, \\
+\leftarrow \eta\, \boldsymbol{\theta}_{\mathrm{tea}} + (1 - \eta)\, \boldsymbol{\theta}_{\mathrm{stu}}
+$$
+
+where $\boldsymbol{\theta}_{\mathrm{stu}}$ and $\boldsymbol{\theta}_{\mathrm{tea}}$ are trainable student and stop-gradient teacher weights and $\eta \in (0.99, 0.9999)$ is the EMA decay. On top of this, **EAT** (`arXiv:2401.03497`) applies inverse block masking (keeping scattered patches visible while hiding broad regions) and minimizes element-wise squared error $\|\cdot\|_2^2$ on both masked frames and clip-level pooled vectors (bars $\bar{\mathbf{h}}_t^{\mathrm{tea}}$ denote multi-layer averaged teacher targets):
+
+$$
 \mathcal{L}_{\mathrm{EAT}}
-&= \frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
+= \frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
    \left\|\hat{\mathbf{h}}_{t}^{\mathrm{stu}} - \bar{\mathbf{h}}_{t}^{\mathrm{tea}}\right\|_2^2
  + \left\|\hat{\mathbf{g}}^{\mathrm{stu}} - \bar{\mathbf{g}}^{\mathrm{tea}}\right\|_2^2
-\end{aligned}
 \tag{2-11}
 $$
 
@@ -452,9 +502,9 @@ $$
 
 > **Failure Boundary**: Setting $\eta$ too small (such as `< 0.9`) lets student and teacher quickly collapse together into a constant zero output; dropping the clip-level term $\hat{\mathbf{g}}$ noticeably weakens whole-clip event classification and retrieval.
 
-**Music Self-Supervised Representations: Why Speech SSL Misses Harmony, and How MERT & MuQ Solve It**. Music differs from speech in two structural ways. First, instruments stack harmonics along **logarithmic equal-tempered semitones (12 semitones per octave, frequency ratio $2^{1/12}$)**, whereas Mel bands widen dramatically at high frequencies and warp semitone geometry. Second, music layers timbre texture, chord progressions, and multi-bar meter simultaneously. Two primary self-supervised music encoders address this:
+**Music Self-Supervised Representations: Why Speech SSL Misses Harmony, and How MERT & MuQ Solve It**. Music differs from speech in two structural ways. First, instruments stack overtone series (integer multiples of each note's pitch) along **logarithmic equal-tempered semitones (12 semitones per octave, frequency ratio $2^{1/12}$)**, whereas Mel bands widen dramatically at high frequencies and warp semitone geometry. Second, music layers timbre texture, chord progressions, and multi-bar meter simultaneously. Two primary self-supervised music encoders address this:
 
-- **MERT (`arXiv:2306.00107`)**: Runs **dual acoustic + music-theory teacher masked prediction**. One teacher uses RVQ discrete codes from a pretrained neural audio codec to capture instrument timbre and mix texture; the other uses the **Constant-Q Transform (CQT)**—whose bins stay evenly spaced in semitones on a log-frequency axis—to distill pitch, key, and harmonic structure. Because it unites acoustics with music theory, MERT also serves as the go-to frozen semantic teacher for representation alignment loss (REPA) in diffusion and flow-matching music generation such as ACE-Step ([Chapter 8](08_music-sfx-av-generation.md)).
+- **MERT (`arXiv:2306.00107`)**: Runs **dual acoustic + music-theory teacher masked prediction**. One teacher uses RVQ discrete codes from a pretrained neural audio codec to capture instrument timbre and mix texture; the other uses the **Constant-Q Transform (CQT)**. Whereas STFT slices frequency into equal-Hz bins, CQT slices it geometrically by the piano semitone ratio $2^{1/12}$, so the same chord keeps an identical geometric shape across octaves. Because it unites acoustics with music theory, MERT is also the go-to frozen semantic teacher for representation alignment loss (REPA, aligning generator hidden states to a frozen teacher) in diffusion and flow-matching music generation such as ACE-Step ([Chapter 8](08_music-sfx-av-generation.md)).
 - **MuQ & MuQ-MuLan (`arXiv:2501.01108`)**: Removes external codec teachers by running iterative self-supervised **Mel Residual Vector Quantization (Mel-RVQ)** directly on Mel spectrograms, then trains the bilingual English-Chinese music-text contrastive model **MuQ-MuLan** to align genre and mood prompts with whole-track embeddings. Check license boundaries before deployment: some Apache-2.0 music generators condition on non-commercial MuQ-MuLan-large weights by default, which must be stripped or replaced for commercial use (see Chapter 15 and [ecosystem.html](../site_en/ecosystem.html)). For unified cross-modal retrieval over audio, MIDI, and sheet music, connect with **CLaMP 2 / CLaMP 3** (`arXiv:2410.13267`, `2502.10362`, Chapter 8).
 
 <details>
@@ -482,16 +532,21 @@ Once an encoder outputs continuous `50 Hz` (Whisper, WavLM) or `12.5 Hz` (AuT) f
 
 ### 2.4.1 Fixed-Clock Workhorses: Frame-Stacking MLP & Strictly Causal Strided Conv1D
 
-Two straightforward architectures shorten `(B, 500, d_a)` along time by factor $r$. A **frame-stacking MLP** (SLAM-ASR `arXiv:2402.08846` uses $r=5$, Voxtral Realtime's exit uses $r=4$, Ultravox uses $r=8$ to reach `6.25 Hz`) concatenates every $r$ consecutive frames into an $r d_a$-dim vector and projects to $d_{\mathrm{llm}}$ through a two-layer MLP. A **strided 1D convolution** (kernel width $k > r$, e.g. $k=5, r=4$) overlaps adjacent windows to avoid slicing boundary consonants in half, while enforcing strict zero-leakage causality whenever $p_L = k-1$ and $p_R = 0$:
+Two straightforward architectures shorten `(B, 500, d_a)` along time by factor $r$. The first is a **frame-stacking MLP** (SLAM-ASR `arXiv:2402.08846` uses $r=5$, Voxtral Realtime's exit uses $r=4$, Ultravox uses $r=8$ to reach `6.25 Hz`), which packs every $r$ consecutive frames into an $r d_a$-dim vector and passes it through a two-layer MLP to reach $d_{\mathrm{llm}}$:
 
 $$
-\begin{aligned}
 \mathbf{Z}_a^{\mathrm{mlp}}
-&= \sigma\!\left(\operatorname{Reshape}\!\left(\mathbf{H}_a,\, [B, \lceil T'/r \rceil, r d_a]\right)\mathbf{W}_1 + \mathbf{b}_1\right)\mathbf{W}_2 + \mathbf{b}_2, \\
+= \sigma\!\left(\operatorname{Reshape}\!\left(\mathbf{H}_a,\, [B, \lceil T'/r \rceil, r d_a]\right)\mathbf{W}_1 + \mathbf{b}_1\right)\mathbf{W}_2 + \mathbf{b}_2
+$$
+
+where $\mathbf{H}_a \in \mathbb{R}^{B\times T'\times d_a}$ is the input audio tensor, $\mathbf{W}_1 \in \mathbb{R}^{(r d_a)\times d_{\mathrm{mid}}}$ and $\mathbf{W}_2 \in \mathbb{R}^{d_{\mathrm{mid}}\times d_{\mathrm{llm}}}$ are the two linear weights, and $\sigma(\cdot)$ is an activation such as GELU or ReLU.
+
+The second is a **strided 1D convolution (Conv1D)**: a sliding weighted window of width $k$ averages $k$ input frames into one output step and hops right by $r$ frames. Setting $k > r$ (e.g., $k=5, r=4$) overlaps adjacent windows so brief consonants are not sliced in half, while $p_L = k-1, p_R = 0$ enforces strict causality. Output length $T_a = \lfloor(T'+p_L+p_R-k)/r\rfloor + 1$ has a simple geometric meaning: padded length minus kernel width $k$ is the remaining slack to slide rightward, dividing by stride $r$ counts hops, and adding `+1` counts the starting position:
+
+$$
 \mathbf{Z}_a^{\mathrm{conv}}[b, t, o]
-&= b_o + \sum_{c=1}^{d_a}\sum_{u=0}^{k-1} W_{\mathrm{conv}}[o, c, u]\, \mathbf{H}_a^{\mathrm{pad}}[b,\, r t + u,\, c], \qquad
+= b_o + \sum_{c=1}^{d_a}\sum_{u=0}^{k-1} W_{\mathrm{conv}}[o, c, u]\, \mathbf{H}_a^{\mathrm{pad}}[b,\, r t + u,\, c], \qquad
 T_a = \left\lfloor \frac{T' + p_L + p_R - k}{r} \right\rfloor + 1
-\end{aligned}
 \tag{2-12}
 $$
 
@@ -500,14 +555,19 @@ $$
 | $\mathbf{H}_a, \mathbf{H}_a^{\mathrm{pad}}$ | Input | Encoder features and time-padded tensor with $(p_L, p_R)$ zeros | $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$, $\mathbf{H}_a^{\mathrm{pad}} \in \mathbb{R}^{B \times (T' + p_L + p_R) \times d_a}$; $T'=500$ at 10 s `50 Hz` |
 | $B, b, t, o, c, u$ | State | Batch size and indices: item, output step, out/in channel, tap | $b \in \{0,\dots,B-1\}$, $t \in \{0,\dots,T_a-1\}$, $o \in \{1,\dots,d_{\mathrm{llm}}\}$, $c \in \{1,\dots,d_a\}$, $u \in \{0,\dots,k-1\}$ |
 | $r, k, p_L, p_R$ | Control | Subsampling stride, conv kernel width, and left/right zero-pad | Positive integers ($p_L, p_R \ge 0$); strict causal sets $p_L = k - 1, p_R = 0$ |
-| $\mathbf{W}_1, \mathbf{W}_2, \mathbf{W}_{\mathrm{conv}}, d_{\mathrm{mid}}$ | Control | Two-layer MLP weights, hidden width $d_{\mathrm{mid}}$, and 1D conv weights | $\mathbf{W}_1\in\mathbb{R}^{(r d_a)\times d_{\mathrm{mid}}}$, $\mathbf{W}_2\in\mathbb{R}^{d_{\mathrm{mid}}\times d_{\mathrm{llm}}}$, $\mathbf{W}_{\mathrm{conv}}\in\mathbb{R}^{d_{\mathrm{llm}}\times d_a \times k}$ |
-| $\mathbf{b}_1, \mathbf{b}_2, b_o$ | Control | MLP bias vectors and scalar bias for output channel $o$ | $\mathbf{b}_1 \in \mathbb{R}^{d_{\mathrm{mid}}}$, $\mathbf{b}_2 \in \mathbb{R}^{d_{\mathrm{llm}}}$ (broadcast), $b_o \in \mathbb{R}$ |
-| $\sigma(\cdot)$ | Control | Element-wise nonlinearity such as GELU or ReLU | Nonlinear map $\mathbb{R}\to\mathbb{R}$ |
+| $\mathbf{W}_{\mathrm{conv}}, b_o$ | Control | Multi-channel 1D conv weights and scalar bias for output channel $o$ | $\mathbf{W}_{\mathrm{conv}}\in\mathbb{R}^{d_{\mathrm{llm}}\times d_a \times k}$, $b_o \in \mathbb{R}$ |
 | $\mathbf{Z}_a, T_a$ | Output / Target | Audio sequence aligned to LLM embedding space and output length | $\mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$; $r=4$ compresses `50 Hz` to `12.5 Hz` |
 
-> **30-Second Hand Check (`E02-12`)**: Anchor on Whisper-large-v3 feeding an 8B LLM ($d_a=1{,}280, d_{\mathrm{mid}}=d_{\mathrm{llm}}=4{,}096$). First, check parameter count: an $r=4$ frame-stacking MLP has $(4\times 1{,}280)\times 4{,}096 + 4{,}096 + 4{,}096\times 4{,}096 + 4{,}096 = 37{,}756{,}928 \approx \mathbf{37.8\mathrm{M}}$ parameters ($58.7\mathrm{M}$ at $r=8$), while a $k=5$ strided Conv1D has $5\times 1{,}280\times 4{,}096 + 4{,}096 = 26{,}218{,}496 \approx \mathbf{26.2\mathrm{M}}$.
+> **30-Second Hand Check (`E02-12`)**:
 >
-> Next, check causality and tail flushing: at $T'=500$ with causal $k=5, r=4, p_L=4, p_R=0$, Eq. `(2-12)` gives $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ tokens (`E02-12` yields `25` steps for $T'=100$, and injecting a `+10.0` spike at $t\ge 41$ produces exact **`0.0`** drift across steps `0–10`). Because step 24 ends at input index `96`, setting `flush_tail=True` at end-of-stream right-pads $(1 - T') \bmod r = 1$ zero to cover tail frames, yielding `26` steps. Audio features need not enter only at Layer 0 either: a [mid-layer speech alignment study](https://arxiv.org/html/2612.14970v1) used ridge regression to project speech features into different intermediate layers of frozen LLMs on spoken QA, though the best injection depth must be measured on each target backbone.
+> - **(1) Parameter budget** (Whisper-large-v3 to an 8B LLM: $d_a=1{,}280, d_{\mathrm{mid}}=d_{\mathrm{llm}}=4{,}096$):
+
+| Adapter Design | Parameter Formula | Total Parameters |
+|---|---|---:|
+| Frame-Stack MLP ($r=4$) | $(4\times 1{,}280)\times 4{,}096 + 4{,}096^2 + 2\times 4{,}096$ | **`37.8M`** (`58.7M` at $r=8$) |
+| Strided Conv1D ($k=5$) | $5\times 1{,}280\times 4{,}096 + 4{,}096$ | **`26.2M`** |
+
+> - **(2) Strict causality & tail flushing**: At $T'=500$ with causal $k=5, r=4, p_L=4, p_R=0$, Eq. `(2-12)` gives $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ tokens. For $T'=100$, output length is `25` steps and injecting `+10.0` at $t\ge 41$ produces exact **`0.0`** drift across steps `0–10`. Because step 24 stops at input index `96` rather than the final index `99`, setting `flush_tail=True` right-pads $(1 - T') \bmod r = 1$ zero to align a final step onto index `100` (`1 - T'` comes from aligning the last index $T'-1$ modulo $r$), yielding `26` steps. Audio features need not enter only at Layer 0 either: a [mid-layer speech alignment study](https://arxiv.org/html/2612.14970v1) used ridge regression to project speech into intermediate frozen LLM layers, though optimal injection depth must be measured per backbone.
 
 > **Failure Boundary**: Hard frame-stacking splits brief consonants that straddle group boundaries; during chunked streaming, a causal strided Conv1D must persist a $(k-1)$-frame ring buffer and global stride phase across chunks, or independent chunk calls reset phase and inject seam artifacts.
 
@@ -515,7 +575,7 @@ $$
 
 ### 2.4.2 Window-Level Q-Former Cross-Attention Resampler
 
-For long-recording summarization, even a fixed `12.5 Hz` clock remains long. Borrowing the resampling idea of BLIP-2 (`arXiv:2301.12597`) and Flamingo (`arXiv:2204.14198`), a small bank of learnable query vectors $\mathbf{Q}$ acts like a fixed checklist querying audio frames and returning compact summaries. To keep global queries from diluting over long audio, **SALMONN** (`arXiv:2310.13289` §4.1) partitions features into $M_w = \lceil T'/W \rceil$ local windows ($W=17$ frames, which equals `0.34 s` at `50 Hz`, reported as ~`0.33 s` in the paper), runs cross-attention inside each window, and concatenates the outputs in order:
+For long-recording summarization, even a fixed `12.5 Hz` clock remains long. Here we make our first leap from self-attention to **cross-attention**: instead of audio frames querying themselves, a small bank of fixed learnable "question vectors" $\mathbf{Q}$ queries keys $\mathbf{K}$ and values $\mathbf{V}$ projected from audio, compressing long spans into fixed-size summaries (following BLIP-2 `arXiv:2301.12597` and Flamingo `arXiv:2204.14198`). To keep global queries from diluting over long audio, **SALMONN** (`arXiv:2310.13289` §4.1) partitions one utterance into $M_w = \lceil T'/W \rceil$ local windows ($W=17$ frames, `0.34 s` at `50 Hz`, reported as ~`0.33 s`), runs cross-attention per window, and concatenates outputs in order (evaluated in parallel across batch $B$):
 
 $$
 \begin{aligned}
@@ -544,22 +604,28 @@ $$
 
 ### 2.4.3 CIF / C-Former Content-Adaptive Soft Integration Water Level
 
-To skip silence without spending tokens while allocating more tokens to fast speech, **Continuous Integrate-and-Fire (CIF)** (`arXiv:1905.11235`) and **X-LLM C-Former** (`arXiv:2305.04160`) introduce a simple water-cup accumulation rule. Indexing frames from 0 ($t \in \{0, \dots, T'-1\}$), a lightweight head predicts each frame's information weight $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0,1)$, near `0` on silence and larger on speech. As we pour each $\alpha_t$ into a running accumulator $a$, crossing threshold $\beta_{\mathrm{cif}}$ (typically `1.0`) pours out one transcript-aligned feature vector $\mathbf{z}_j$ via left-multiplied projection and carries the overflow $\alpha_{t,2}$ into the next cup:
+To skip silence without spending tokens while allocating more tokens to fast speech, **Continuous Integrate-and-Fire (CIF)** (`arXiv:1905.11235`) and **X-LLM C-Former** (`arXiv:2305.04160`) introduce a simple water-cup rule. Indexing frames from 0 ($t \in \{0, \dots, T'-1\}$), a lightweight head predicts each frame's weight $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0,1)$ (near `0` on silence, larger on speech) and pours it into an accumulator $a$. The algorithm runs in three steps: (1) **accumulate** while below threshold $\beta_{\mathrm{cif}}$ (typically `1.0`); (2) **split and fire** once $a + \alpha_t \ge \beta_{\mathrm{cif}}$, splitting $\alpha_t$ into the cup-filling piece $\alpha_{t,1}$ and overflow $\alpha_{t,2}$ (dividing by $\beta_{\mathrm{cif}}$ computes a proper weighted average because total cup weight equals $\beta_{\mathrm{cif}}$); (3) **conserve total weight** across the whole utterance:
 
 $$
 \begin{aligned}
-&\text{if } a + \alpha_t < \beta_{\mathrm{cif}}: \quad
-  a \leftarrow a + \alpha_t, \qquad \mathbf{c} \leftarrow \mathbf{c} + \alpha_t \mathbf{h}_t, \\
-&\text{if } a + \alpha_t \ge \beta_{\mathrm{cif}}: \quad
-  \alpha_{t,1} = \beta_{\mathrm{cif}} - a, \quad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \\
-&\qquad\qquad\qquad\quad
-  \mathbf{z}_j = \frac{1}{\beta_{\mathrm{cif}}}\mathbf{W}_p\left(\mathbf{c} + \alpha_{t,1}\mathbf{h}_t\right), \quad
-  a \leftarrow \alpha_{t,2}, \quad \mathbf{c} \leftarrow \alpha_{t,2}\mathbf{h}_t, \\
-&\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t, \qquad
-  \tilde{L} = \left\lfloor \frac{1}{\beta_{\mathrm{cif}}}\sum_{t=0}^{T'-1} \alpha_t \right\rfloor
+\text{if } a + \alpha_t < \beta_{\mathrm{cif}}: \quad
+  & a \leftarrow a + \alpha_t, \qquad \mathbf{c} \leftarrow \mathbf{c} + \alpha_t \mathbf{h}_t, \\
+\text{if } a + \alpha_t \ge \beta_{\mathrm{cif}}: \quad
+  & \alpha_{t,1} = \beta_{\mathrm{cif}} - a, \qquad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \\
+  & \mathbf{z}_j = \frac{1}{\beta_{\mathrm{cif}}}\mathbf{W}_p\left(\mathbf{c} + \alpha_{t,1}\mathbf{h}_t\right), \quad
+    a \leftarrow \alpha_{t,2}, \quad \mathbf{c} \leftarrow \alpha_{t,2}\mathbf{h}_t
 \end{aligned}
 \tag{2-14}
 $$
+
+Here $\mathbf{h}_t$ is frame $t$'s feature vector and $a, \mathbf{c}$ are the water-level and feature accumulators; after scanning all $T'$ frames, exact weight conservation links emitted count $\tilde{L}$ and residual water level $a_{\mathrm{rem}}$:
+
+$$
+\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t, \qquad
+\tilde{L} = \left\lfloor \frac{1}{\beta_{\mathrm{cif}}}\sum_{t=0}^{T'-1} \alpha_t \right\rfloor
+$$
+
+where $\tilde{L}$ is the total emitted token count and $a_{\mathrm{rem}} \in [0, \beta_{\mathrm{cif}})$ is the leftover water at utterance end; full symbol roles appear below:
 
 | Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
 |---|---|---|---|
@@ -571,7 +637,18 @@ $$
 | $\mathbf{W}_p, \mathbf{z}_j, j$ | Control / Output | Left-multiplied output projection, $j$-th emitted vector, emission index | $\mathbf{W}_p \in \mathbb{R}^{d_{\mathrm{llm}}\times d_a}$ (~`5.2M` params), $\mathbf{z}_j \in \mathbb{R}^{d_{\mathrm{llm}}}$, $j \in \{1,\dots,\tilde{L}\}$ |
 | $\tilde{L}, a_{\mathrm{rem}}$ | Output / Target | Total emitted token count and final residual water level | Satisfies $\tilde{L}\beta_{\mathrm{cif}} + a_{\mathrm{rem}} \equiv \sum_{t=0}^{T'-1} \alpha_t$ (exact `0` error) |
 
-> **30-Second Hand Check**: Trace 6 frame weights `[0.10, 0.45, 0.65, 0.10, 0.55, 0.50]` ($t=0,\dots,5$, $\beta_{\mathrm{cif}}=1.0$). Frames $t=0\to 1$ fill the cup from `0.10` to `0.55`. Frame $t=2$ brings it to `1.20 >= 1.0`, **firing first at `t = 2`** (split `0.45 / 0.20`, carrying over `0.20`). Frames $t=3\to 4$ cross the brief pause to `0.85`. Frame $t=5$ reaches `1.35 >= 1.0`, **firing second at `t = 5`** with residual $a_{\mathrm{rem}} = \mathbf{0.35}$. Conservation check: total weight `2.35 = 2 × 1.0 + 0.35`, error strictly `0.0`. During training, a quantity loss $\mathcal{L}_{\mathrm{qua}} = |\sum_{t=0}^{T'-1} \alpha_t - L_{\mathrm{target}}|$ aligns emissions to ground-truth transcript length, compressing our 10 s, 25-character utterance adaptively to **`~25 tokens`**.
+> **30-Second Hand Check (6-Frame Water-Level Trace)**: For weights `[0.10, 0.45, 0.65, 0.10, 0.55, 0.50]` and $\beta_{\mathrm{cif}} = 1.0$, every frame aligns cell-by-cell with panel (b) of Figure 2-SVG:
+
+| Frame $t$ | Weight $\alpha_t$ | Incoming $a$ | Sum $a+\alpha_t$ | Action & Split ($\alpha_{t,1} / \alpha_{t,2}$) | Carry $a$ |
+|---:|---:|---:|---:|---|---:|
+| `0` | `0.10` | `0.00` | `0.10` | Accumulate | `0.10` |
+| `1` | `0.45` | `0.10` | `0.55` | Accumulate | `0.55` |
+| **`2`** | `0.65` | `0.55` | **`1.20`** | **Fire $\mathbf{z}_1$** (split `0.45 / 0.20`) | `0.20` |
+| `3` | `0.10` | `0.20` | `0.30` | Accumulate (skips short pause) | `0.30` |
+| `4` | `0.55` | `0.30` | `0.85` | Accumulate | `0.85` |
+| **`5`** | `0.50` | `0.85` | **`1.35`** | **Fire $\mathbf{z}_2$** (split `0.15 / 0.35`) | **`0.35`** |
+
+Conservation check: total weight `2.35 = 2 × 1.0 + 0.35`, error strictly `0.0`. During training, a quantity loss $\mathcal{L}_{\mathrm{qua}} = |\sum_{t=0}^{T'-1} \alpha_t - L_{\mathrm{target}}|$ aligns emissions to ground-truth transcript length, compressing our 10 s, 25-character utterance adaptively to **`~25 tokens`**.
 
 <details data-pdf-mode="open-compact">
 <summary>Derivation: While-Loop Weight Conservation When the Firing Threshold Is Below 1 and a Frame Fires Multiple Times</summary>
@@ -592,7 +669,7 @@ Summing over all frames $t = 0, \dots, T'-1$, intermediate water levels telescop
 
 ### 2.4.4 Gated Cross-Attention & 10-Minute Audio KV Memory Ledger
 
-The first four adapter families all prepend audio tokens into text self-attention. For recordings lasting tens of minutes, **Audio Flamingo 1 / 2** (`arXiv:2402.01831`, `2503.03983`) follow Flamingo's **Gated Cross-Attention (`XATTN-Dense`)**, holding audio features $\mathbf{Z}_a$ outside self-attention and injecting them into interleaved text layers $\mathbf{X}_{\mathrm{txt}}^{(l)}$ through a scalar gate $\tanh(\gamma_l)$:
+The first four adapter families all prepend audio tokens into text self-attention. For recordings lasting tens of minutes, **Audio Flamingo 1 / 2** (`arXiv:2402.01831`, `2503.03983`) follow Flamingo's **Gated Cross-Attention (`XATTN-Dense`)**, holding audio features $\mathbf{Z}_a$ outside self-attention and injecting them into interleaved text layers $\mathbf{X}_{\mathrm{txt}}^{(l)}$ through a scalar gate $\tanh(\gamma_l)$. Wrapping $\gamma_l$ inside $\tanh$ rather than multiplying by $\gamma_l$ directly preserves cold-start identity at $\tanh(0)=0$ while gently capping injection strength inside $(-1, 1)$ so audio never overwhelms a frozen LLM backbone:
 
 $$
 \mathbf{Y}_{\mathrm{txt}}^{(l)}
@@ -603,25 +680,28 @@ $$
 \tag{2-15}
 $$
 
-> **Symbol Key**: Here $\mathbf{X}_{\mathrm{txt}}^{(l)}, \mathbf{Y}_{\mathrm{txt}}^{(l)} \in \mathbb{R}^{B \times L_{\mathrm{txt}} \times d_{\mathrm{llm}}}$ are layer-$l$ text hidden states before and after injection, and $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ is the external audio context (matrix multiplies and transposes run per batch item). Projection matrices satisfy $\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V \in \mathbb{R}^{d_{\mathrm{llm}} \times d_k}$ and $\mathbf{W}_O \in \mathbb{R}^{d_k \times d_{\mathrm{llm}}}$, where $d_k$ is the projection width (scaled per head in multi-head setups; at anchor $d_k = d_{\mathrm{llm}} = 4{,}096$, all four matrices total $4 \times 4{,}096^2 \approx \mathbf{67.1\mathrm{M}}$ parameters), and $\gamma_l \in \mathbb{R}$ is a learnable scalar gate. Initializing $\gamma_l = 0$ at step 0 makes $\tanh(0)=0$ an exact identity map (`E02-15` reports `0.0` drift; opening to $\gamma=0.8$ gives $\tanh(0.8)\approx 0.6640$, max hidden shift `0.43639`, attention shape `8 × 25`), shielding a frozen LLM from random cold-start noise.
+> **Symbol Key**: Here $\mathbf{X}_{\mathrm{txt}}^{(l)}, \mathbf{Y}_{\mathrm{txt}}^{(l)} \in \mathbb{R}^{B \times L_{\mathrm{txt}} \times d_{\mathrm{llm}}}$ are layer-$l$ text hidden states before and after injection, and $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ is the external audio context (evaluated per batch item). Projection matrices satisfy $\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V \in \mathbb{R}^{d_{\mathrm{llm}} \times d_k}$ and $\mathbf{W}_O \in \mathbb{R}^{d_k \times d_{\mathrm{llm}}}$ (at $d_k = d_{\mathrm{llm}} = 4{,}096$, totaling ~**`67.1M`** parameters), and $\gamma_l \in \mathbb{R}$ is a learnable scalar gate. At $\gamma_l = 0$, $\tanh(0)=0$ yields exact identity (`E02-15` reports `0.0` drift; opening to $\gamma=0.8$ gives $\tanh(0.8)\approx 0.6640$, max hidden shift `0.43639`, attention shape `8 × 25`).
 
 > **Failure Boundary**: Initializing $\gamma_l$ to a large nonzero value on a frozen LLM immediately floods pretrained text hidden states with unaligned cross-attention noise and destabilizes gradients; furthermore, external one-way cross-attention inserted only in interleaved layers limits multi-turn interleaved audio-text reasoning compared with full prefix self-attention.
 
-We can express attention-pair counts and compression scaling laws for prefix concatenation versus external cross-attention in one unified equation (referenced to raw `50 Hz` length $T'$):
+Why does external cross-attention slash 10-minute compute by **`929.7×`**? Expanding the square of prefix concatenation exposes the exact reason—external cross-attention completely eliminates the quadratic audio self-interaction term **$T_a^2$** ($9\times 10^8$ at 30,000 frames), leaving only text self-attention plus text-to-audio cross-attention:
 
 $$
-\begin{aligned}
-C_{\mathrm{prefix}} &= (L_{\mathrm{txt}} + T_a)^2, \qquad
-C_{\mathrm{xattn}} = L_{\mathrm{txt}}^2 + L_{\mathrm{txt}}\, T_a, \\
+C_{\mathrm{prefix}} = (L_{\mathrm{txt}} + T_a)^2 = L_{\mathrm{txt}}^2 + 2 L_{\mathrm{txt}} T_a + T_a^2, \qquad
+C_{\mathrm{xattn}} = L_{\mathrm{txt}}^2 + L_{\mathrm{txt}}\, T_a
+$$
+
+where $L_{\mathrm{txt}}$ is text length and $T_a = T'/r$ is the $r\times$-compressed audio length. For prefix adapters, KV memory and quadratic compute relative to raw `50 Hz` length $T'$ follow one clean scaling law:
+
+$$
 \frac{\mathrm{KV}_{\mathrm{raw}}}{\mathrm{KV}_{r}}
-&= \frac{T' + L_{\mathrm{txt}}}{T'/r + L_{\mathrm{txt}}} \xrightarrow{T' \gg L_{\mathrm{txt}}} r, \qquad
+= \frac{T' + L_{\mathrm{txt}}}{T'/r + L_{\mathrm{txt}}} \xrightarrow{T' \gg L_{\mathrm{txt}}} r, \qquad
 \frac{C_{\mathrm{raw}}}{C_{r}}
 = \frac{(T' + L_{\mathrm{txt}})^2}{(T'/r + L_{\mathrm{txt}})^2} \xrightarrow{T' \gg L_{\mathrm{txt}}} r^2
-\end{aligned}
 \tag{2-16}
 $$
 
-> **Symbol Key**: Here $L_{\mathrm{txt}}$ is text length, $T_a = T'/r$ is compressed audio length, and $C_{\mathrm{prefix}}, C_{\mathrm{xattn}}$ are single-layer attention-pair counts for prefix and external cross-attention modes. Comparing raw `50 Hz` pairs $C_{\mathrm{raw}} = (T' + L_{\mathrm{txt}})^2$ against compressed pairs $C_r = (T'/r + L_{\mathrm{txt}})^2$ shows that $r\times$ prefix compression yields linear $r\times$ KV savings ($\mathrm{KV}_{\mathrm{raw}} / \mathrm{KV}_r$) and quadratic $r^2\times$ compute reduction ($C_{\mathrm{raw}}/C_r$). External cross-attention locks backbone self-attention KV at $L_{\mathrm{txt}}$, though production budgets must still count static external audio KV—for instance, inserting 8 cross-attention layers into a 32-layer backbone keeps an extra $\frac{8}{32} \times 937.5 = \mathbf{234.4\ \mathrm{MiB}}$ resident for `7,500` audio frames during prefill.
+> **Symbol Key**: Here $C_{\mathrm{raw}} = (T' + L_{\mathrm{txt}})^2$ and $C_r = (T'/r + L_{\mathrm{txt}})^2$ are single-layer self-attention pair counts before and after $r\times$ prefix compression, and $\mathrm{KV}_{\mathrm{raw}} / \mathrm{KV}_r$ is the corresponding backbone KV-cache ratio. Prefix compression by $r\times$ buys linear $r\times$ KV savings and quadratic $r^2\times$ compute savings; external cross-attention locks backbone self-attention KV at $L_{\mathrm{txt}}$, though production budgets must still include static external audio KV—for instance, 8 cross-attention layers in a 32-layer backbone still hold $\frac{8}{32} \times 937.5 = \mathbf{234.4\ \mathrm{MiB}}$ for `7,500` frames during prefill.
 
 The table below summarizes `E02-16`'s full ledger for a **10-minute recording (`600 s`, 50 Hz front-end, $L_{\mathrm{txt}}=128$, `128 KiB` KV per token)**:
 

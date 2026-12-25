@@ -2147,7 +2147,7 @@ const Sim12Kernel = (function () {
         ? "Empty-reference boundary triggered: Reference has 0 tokens while Hypothesis emitted " + curEval.mer.n_ins +
           " tokens. Edit distance divided by N=0 is mathematically unbounded (never report 0% on hallucinated silence—inspect total insertions N_I)."
         : "触发空参考安全边界：参考文本长度为 0，而模型输出了 " + curEval.mer.n_ins +
-          " 个多余单元。编辑距离除以 N=0 在数学上无界（静音段循环幻觉绝不可写成 0%），请核对插入计数 I 并结合语料级微平均与中位数共同评估。";
+          " 个多余单元。编辑距离除以 N=0 在数学上无界（静音段循环幻觉不能按 0% 处理），请核对插入计数 I 并结合语料级微平均与中位数共同评估。";
       return;
     }
 

@@ -10,7 +10,7 @@
 
 **[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[在线交互式课程站 →](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[交互式术语表](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html)** · **[生态与模型看板](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html)** · **[🔊 4 组失效反例试听](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)** · **[▶ 零安装 Mel/RVQ 实验室](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · [全书 26 篇导读目录](chapters/00_overview.md) · **[HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** · **[English Edition](README_EN.md)**
 
-**26 篇中英双语主文档 · 8 篇源码与实战手册 · 36 套零 GPU 纯 NumPy 算法内核（58 个源码文件） · 338 道可运行练习 · 31 对章节教学 SVG + 169 对双语 PNG · 18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段对照 WAV（站点 165 个 `<audio>` 播放器） · 14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器）**
+**26 篇中英双语主文档 · 8 篇源码与实战手册 · 36 套零 GPU 纯 NumPy 算法内核（58 个源码文件） · 338 道可运行练习 · 39 对章节教学 SVG + 169 对双语 PNG · 18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段对照 WAV（站点 165 个 `<audio>` 播放器） · 14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器）**
 
 代码采用 [MIT 许可证](LICENSE)，原创正文、实战手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。本地[中文站](site/index.html)（含[交互式术语表](site/glossary.html)与[生态看板](site/ecosystem.html)）和[英文站](site_en/index.html)使用离线 MathJax 和随仓 WAV，零 CDN 依赖。[中文 PDF](dist/omni-lm-tutorial.pdf) 和[英文 PDF](dist/omni-lm-tutorial-en.pdf) 可离线阅读，音频与实验室链接需联网。
 
@@ -43,7 +43,7 @@
 
 不装 Python 也不下载模型权重，直接在浏览器里先用耳朵听懂语音与全模态大模型最常遇到的物理瓶颈：
 
-- **[🔊 首页 4 组精选 A/B 失效对照（8 段共享增益 WAV）](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**。请先调低音量。依次比较[分块接缝（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-5)、[附和与打断的预设响应（第 9 章）](chapters/09_full-duplex-dialogue.md#sec-9-2)、[声码器内部与尾段位宽从 4/4 变为 8/32 位（第 14 章）](chapters/14_streaming-serving-edge.md#sec-14-3)、[普通话四声与 192 Hz 固定基频（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)。
+- **[🔊 首页 4 组精选 A/B 失效对照（8 段共享增益 WAV）](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**。请先调低音量。依次比较[分块接缝（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-5)、[附和与打断的预设响应（第 9 章）](chapters/09_full-duplex-dialogue.md#sec-9-2)、[声码器内部与尾段位宽从 4/4 变为 8/32 位（第 14 章）](chapters/14_streaming-serving-edge.md#sec-14-3)、[普通话四声与 193 Hz 固定基频（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)。
 - **18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段对照 WAV（站点 165 个 `<audio>` 播放器）**：全仓随仓附带 18 段真实音频母源（[`assets/audio/real_voice/downloaded/`](assets/audio/real_voice/downloaded/speech_sources.json)，10 段中英文人声 + 8 段环境/音乐/鸟鸣/轴承场景，`2.22 MiB`）、9 段独立 LibriVox 公有领域真人朗读切片（[`assets/audio/real_voice/`](assets/audio/real_voice/MANIFEST.json)，`0.66 MiB`），以及 18 套共 112 段基于真实母源确定性加工的共享增益对照 WAV（总计 139 段随仓 WAV；离线静态站共渲染 165 个 `<audio>` 播放器：8 处首页精选 + 152 处正文内嵌 + 5 处研究手册内嵌），覆盖多流错位、数据清洗与塌缩、WER reward hacking、过高引导权重金属削波、咖啡馆回馈词误打断、蓝牙窄带擦音消失、立体声混缩空间坍缩与病理/生物声学。按失效现象分类的总索引见[导读音频地图](chapters/00_overview.md#audio-assets)、[试听核对指南](docs/audio-listening.md)与 [HB-05 音频与练习手册](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
 - **半双工级联（1150 ms）vs. 原生全双工（320 ms，快 3.59×）时序机制一览**（配套 [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 与[第 9～10 章](chapters/09_full-duplex-dialogue.md)）：
 
@@ -117,7 +117,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 ## 本书的四个教学设计亮点
 
 - **15 分钟零 GPU 上手 + 四关卡线性数学阶梯**：先靠免安装实验室和[入门前哨](chapters/00a_quickstart.md)建立听觉与代码直觉，再顺着[第 0 章](chapters/00_math-foundations.md)补齐**关卡 1A（采样与概率）→ 关卡 1B（时频、卷积与注意力/RoPE）**；**关卡 2a/2b（量化、CTC、流匹配与延迟模式）**在第 3～6 章主讲节就地推导（索引见[第 0 章 §0.3.1](chapters/00_math-foundations.md#sec-0-3-1)），强化学习推导、离散扩散与空间球谐等**关卡 3**高阶工具独立放在[附录 C](chapters/23_appendix-advanced-math.md)按需翻查。
-- **不跳步五步推导 + 纯 NumPy 可复算底座**：每个核心公式都按“物理直觉 → 极小手算例 → 零跳步展开 → 图表核对 → 失效边界”讲透，338 道练习与 31 对章节教学 SVG + 169 对双语 PNG 均可无 GPU 复算；重型多卡 GPU 训练与部署配方独立沉淀在 **[8 篇实战与源码手册（`HB-00`–`HB-07`）](codes/chapters/ch00/research/README.md)** 中，不打断正文主线。
+- **不跳步五步推导 + 纯 NumPy 可复算底座**：每个核心公式都按“物理直觉 → 极小手算例 → 零跳步展开 → 图表核对 → 失效边界”讲透，338 道练习与 39 对章节教学 SVG + 169 对双语 PNG 均可无 GPU 复算；重型多卡 GPU 训练与部署配方独立沉淀在 **[8 篇实战与源码手册（`HB-00`–`HB-07`）](codes/chapters/ch00/research/README.md)** 中，不打断正文主线。
 - **专讲“什么时候会失效”的声音对照体系**：全书 18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段共享增益对照 WAV（站点 165 个 `<audio>` 播放器）与 14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器）专门把常见线上坑变成可听可测的对照，从普通话四声坍塌、咖啡馆误打断到声码器 INT4 蜂鸣，一听即懂。
 - **同口径评测红线与离线可读体验**：第 15 章系统拆解文本归一化陷阱、代理指标天花板、`L01–L29`（29 条）四层开源许可边界与成本盈亏计算；全套中英静态课程站与标签化 A4 PDF 均可完全离线浏览与检索。
 

@@ -10,7 +10,7 @@ This chapter opens Part V (Production Deployment & Acceptance)—**streaming inf
 
 > **Beginner Four-Yardstick Quick-Scan Card (Establish These Four Rulers First; Full Specs in [Chapter 15](15_evaluation-benchmarks-selection.md))**
 >
-> - **(1) Speed Yardstick (`RTF` & `TTFA`)**: Streaming real-time factor $\mathrm{RTF} = T_{\mathrm{comp}} / D_{\mathrm{hop}}\ (\downarrow)$ normalizes by **new audio frame-hop duration** $D_{\mathrm{hop}}$ (inverse $\mathrm{RTFx} = 1/\mathrm{RTF}\ (\uparrow)$). Time-to-First-Audio $\mathrm{TTFA}\ (\downarrow)$ counts until the first playable PCM frame arrives, not a premature 44-byte WAV header flush ($\mathrm{TTFB}$).
+> - **(1) Speed Yardstick (`RTF` & `TTFA`)**: Streaming real-time factor $\mathrm{RTF} = T_{\mathrm{comp}} / D_{\mathrm{hop}}\ (\downarrow)$ normalizes by **new audio frame-hop duration** $D_{\mathrm{hop}}$ (the fresh slice of speech emitted each step; inverse $\mathrm{RTFx} = 1/\mathrm{RTF}\ (\uparrow)$). Time-to-First-Audio $\mathrm{TTFA}\ (\downarrow)$ counts until the first playable PCM (uncompressed raw waveform) frame arrives, not a premature 44-byte WAV header flush (an empty shipping box label with no audio inside yet, i.e., fake $\mathrm{TTFB}$).
 > - **(2) Stability Yardstick (`ICL`, `Jitter`, & `Goodput`)**: Mean $\mathrm{RTF} < 1$ does not guarantee stutter-free playback. Track inter-chunk latency $\mathrm{ICL}_i\ (\downarrow)$, jitter $\mathrm{Jitter}\ (\downarrow)$, and zero-stall request rate under a $\mathrm{TTFA}$ cap, $\mathrm{Goodput}_{\mathrm{SLO}}\ (\uparrow)$.
 > - **(3) Memory Yardstick (`N7` Unit Convention)**: VRAM, RAM, and KV cache strictly use binary `MiB` ($2^{20}\ \mathrm{B}$) and `GiB` ($2^{30}\ \mathrm{B}$); audio bitrates, download package sizes, and network throughput use decimal `bps/kbps`, `MB`, and `MB/s`.
 > - **(4) Listening Yardstick (Evaluation Red Line #4)**: Before shipping quantized or few-step distilled models, never sign off on transcription WER or translation chrF alone—always probe paralinguistic emotion, high-frequency fricative fidelity, and scale-invariant signal-to-distortion ratio $\mathrm{SI\text{-}SDR}\ (\uparrow)$.
@@ -64,17 +64,17 @@ During **Streaming Decode**, the model must emit the next text or acoustic token
 
 **Arithmetic Intensity** $I$ has a straightforward definition: **how many floating-point operations are performed per byte transferred from memory**, measured in $\mathrm{FLOP/B}$. Warm up on a tiny $4 \times 4$ FP16 linear layer: the $16$ weights take $32\ \mathrm{B}$, each forward pass performs $2 M \times 4 \times 4 = 32M\ \mathrm{FLOP}$ of multiply-adds, and activation reads/writes move $2M(4+4) = 16M\ \mathrm{B}$. At single stream ($M=1$), $I = 32/(32+16) = \mathbf{0.67\ \mathrm{FLOP/B}}$; batching $M=32$ streams reads the weights only once, lifting intensity to $1024/544 \approx \mathbf{1.88\ \mathrm{FLOP/B}}$.
 
-#### Core Equation 1: Roofline Attainable Compute & Linear-Projection Arithmetic Intensity (`E14-01`)
+#### Core Equation 1: Roofline Dual Ceilings, Ridge Point & Linear-Projection Arithmetic Intensity (`E14-01`)
 
-Given hardware peak compute $P_{\max}$ and memory bandwidth $B_{\mathrm{HBM}}$, the classic Roofline model bounds attainable compute at arithmetic intensity $I$:
+Real GPU speed is clamped by two ceilings at once: the compute ceiling $P_{\max}$ (the chefs' top chopping speed) and the supply ceiling $I \cdot B_{\mathrm{HBM}}$ (hauling $B_{\mathrm{HBM}}$ bytes per second while executing $I$ operations per byte). Attainable performance equals the lower of the two, and setting $I^* \cdot B_{\mathrm{HBM}} = P_{\max}$ solves their intersection ridge point $I^*$:
 
 $$
-I^* = \frac{P_{\max}}{B_{\mathrm{HBM}}}, \qquad P_{\mathrm{att}}(I) = \min\!\left(P_{\max},\; I \cdot B_{\mathrm{HBM}}\right) \tag{14-1}
+P_{\mathrm{att}}(I) = \min\!\left(P_{\max},\; I \cdot B_{\mathrm{HBM}}\right), \qquad I^* = \frac{P_{\max}}{B_{\mathrm{HBM}}} \tag{14-1}
 $$
 
-> **Symbol quick-key**: $P_{\max}$ denotes peak hardware matrix compute (`FLOP/s`), $B_{\mathrm{HBM}}$ denotes peak HBM bandwidth (`B/s`), $I^*$ denotes the hardware ridge point (`FLOP/B`), and $P_{\mathrm{att}}(I)$ denotes attainable compute at arithmetic intensity $I$.
+> **Symbol quick-key**: $P_{\max}$ denotes peak hardware matrix compute (`FLOP/s`), $B_{\mathrm{HBM}}$ denotes peak HBM bandwidth (`B/s`), $I^*$ denotes the hardware ridge point where both ceilings intersect (`FLOP/B`), and $P_{\mathrm{att}}(I)$ denotes attainable compute at arithmetic intensity $I$.
 
-For a linear projection $\mathbf{Y} = \mathbf{X}\mathbf{W}^\top$ with concurrency $B$ and per-step token count $S_{\mathrm{step}}$ (total step rows $M = B \cdot S_{\mathrm{step}}$), multiply-add operations total $2 M d_{\mathrm{in}} d_{\mathrm{out}}$ and memory traffic sums weight reads plus input/output activations, yielding exact arithmetic intensity:
+For a linear projection $\mathbf{Y} = \mathbf{X}\mathbf{W}^\top$ with concurrency $B$ and per-step token count $S_{\mathrm{step}}$ (total step rows $M = B \cdot S_{\mathrm{step}}$), each multiply-add counts 1 multiply + 1 add (`2 FLOP`), giving $2 M d_{\mathrm{in}} d_{\mathrm{out}}$ total operations. Memory traffic sums three transfers—reading weights $b_w d_{\mathrm{in}} d_{\mathrm{out}}$, reading inputs $b_a M d_{\mathrm{in}}$, and writing outputs $b_a M d_{\mathrm{out}}$—and dividing numerator and denominator by $M d_{\mathrm{in}} d_{\mathrm{out}}$ yields exact arithmetic intensity:
 
 $$
 I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) = \frac{2 M d_{\mathrm{in}} d_{\mathrm{out}}}{b_w d_{\mathrm{in}} d_{\mathrm{out}} + b_a M (d_{\mathrm{in}} + d_{\mathrm{out}})} = \frac{2}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{out}}} + \dfrac{1}{d_{\mathrm{in}}}\right)} \tag{14-2}
@@ -88,17 +88,33 @@ $$
 | $d_{\mathrm{in}},\; d_{\mathrm{out}}$ | Architecture | Linear layer input and output hidden dimensions | Positive integers (typically `4096`) |
 | $b_w,\; b_a$ | Precision | Byte width per weight parameter and per activation element | `B` (FP16 `2`, FP8 `1`, INT4 weights `0.5`) |
 
-> **30-Second Check (Why H100 Single-Stream Decode Uses `< 1%` Compute)**: For H100 SXM ($P_{\max}=989\ \mathrm{TFLOPS},\ B_{\mathrm{HBM}}=3.35\ \mathrm{TB/s}$), the ridge point is $I_{\mathrm{FP16}}^* = 989 / 3.35 = \mathbf{295.22\ \mathrm{FLOP/B}}$ (FP8 peak `1979 TFLOPS`, ridge `590.75 FLOP/B`). For a square layer $d_{\mathrm{in}} = d_{\mathrm{out}} = 4096,\ b_w = b_a = 2$, Eq. `(14-2)` simplifies to $I(M) = M / (1 + 2M/4096)$:
->
-> - **Single-stream decode ($M=1$)**: $I = 2048/2049 = \mathbf{0.9995\ \mathrm{FLOP/B}}$, so compute utilization is $0.9995 / 295.22 = \mathbf{0.339\%} < 1\%$—over `99.6%` of Tensor Cores sit idle waiting on HBM weight reads;
-> - **Batched decode ($M=32$)**: $I = 32 / 1.015625 = \mathbf{31.508\ \mathrm{FLOP/B}}$, lifting amortized throughput by ~$31.5\times$ yet still at only `10.67%` compute utilization;
-> - **Long-audio prefill ($M=2048$)**: $I = 2048 / 2 = \mathbf{1024.0\ \mathrm{FLOP/B}} > 295.22$, saturating **`100.0%`** of compute.
->
-> **Degenerate Limit Check**: When $M \ll \min(d_{\mathrm{in}}, d_{\mathrm{out}})$, Eq. `(14-2)` reduces to $I \approx 2M/b_w$: shrinking weights from FP16 to FP8 or INT4 immediately doubles or quadruples arithmetic intensity. As $M \to \infty$, intensity saturates at $I_\infty = d/b_a$. Solving $I(M^*) = I^*$ gives an exact compute-bound crossover of $M^* \approx \mathbf{345}$ for both H100 FP16 and FP8 (small-batch approximation `295`).
+> **30-Second Regime Comparison Table (H100 SXM, FP16 Ridge $I_{\mathrm{FP16}}^* = 295.22\ \mathrm{FLOP/B}$, $4096\times 4096$ Square Layer, `E14-01`)**:
+
+| Inference Regime | Step Rows $M$ | Intensity $I$ (`FLOP/B`) | Tensor Core Util. | Hardware Regime & Engineering Meaning |
+|---|---:|---:|---:|---|
+| **Single-Stream Decode** | `1` | **`0.9995`** | **`0.339%`** (`< 1%`) | Deep in bandwidth wall; `> 99.6%` compute idles on HBM reads |
+| **Batched Decode** | `32` | **`31.508`** | `10.67%` | Amortizes weights `31.5×`, still bandwidth-bound |
+| **Ridge Crossover** | **`345`** | **`295.22`** | `100.0%` | Exact crossover; identical $M^*$ for FP16 and FP8 |
+| **Long-Audio Prefill** | `2048` | **`1024.0`** | **`100.0%`** | Fully inside compute plateau, saturating Tensor Cores |
+
+<details data-pdf-mode="open-compact">
+<summary>Algebraic Simplification and Ridge Solution: Why H100 FP16 and FP8 Share Crossover Batch Size 345</summary>
+
+For a square layer $d_{\mathrm{in}} = d_{\mathrm{out}} = d = 4096$ with $b_w = b_a = b$, multiplying top and bottom of Eq. `(14-2)` by $M$ gives:
+
+$$
+I(M) = \frac{2}{\dfrac{b}{M} + \dfrac{2b}{d}} = \frac{2M}{b\,(1 + 2M/d)}
+$$
+
+- **FP16 critical batch ($b = 2$)**: This reduces to $I_{\mathrm{FP16}}(M) = \frac{M}{1 + 2M/4096}$. Setting $I_{\mathrm{FP16}}(M^*) = I_{\mathrm{FP16}}^* = 295.22$ gives $M^*(1 - 2\times 295.22/4096) = 295.22$, solving to $M^* = 295.22/0.85585 \approx \mathbf{344.9 \approx 345}$ (small-batch approximation ignoring activations: `295`).
+- **FP8 cancellation insight ($b = 1$)**: Halving byte width doubles arithmetic intensity, $I_{\mathrm{FP8}}(M) = 2 I_{\mathrm{FP16}}(M)$, while H100 FP8 peak compute (`1979 TFLOPS`) simultaneously doubles the ridge point to $I_{\mathrm{FP8}}^* = 590.75 \approx 2 I_{\mathrm{FP16}}^*$. The factor of `2` cancels on both sides, keeping $M^* \approx \mathbf{345}$ unchanged.
+- **Degenerate limits**: When $M \ll d$, $I \approx 2M/b_w$ (halving weight bytes immediately doubles intensity); as $M \to \infty$, intensity saturates at $I_\infty = d/b_a$.
+
+</details>
 
 #### Core Equation 2: Continuous Batching & HBM Real-Time Concurrency Cap (`E14-02`)
 
-Extend the bandwidth model to $C$ concurrent real-time voice streams. Let active parameters per step be $P_{\mathrm{act}}$, active weight bytes transferred per step be $W_{\mathrm{bytes}} = P_{\mathrm{act}} b_w$, full-layer KV cache per token be $K_{\mathrm{tok}}$ bytes (context length $S$), and effective HBM efficiency be $\eta_{\mathrm{bw}} \in (0, 1]$ (typically `0.70–0.80`). To keep pace with codec frame rate $f_r$ (hop $D_{\mathrm{hop}} = 1/f_r$), step time and pure bandwidth concurrency satisfy:
+Extending to $C$ concurrent real-time voice streams hinges on one key distinction: **active weights $W_{\mathrm{bytes}} = P_{\mathrm{act}} b_w$ are shared across all streams and read from HBM only once per step (never multiplied by $C$), whereas each stream carries its own conversation history so KV cache $S \cdot K_{\mathrm{tok}}$ is exclusive and must multiply by $C$**. Keeping step transfer time within frame hop $1/f_r$ and solving for $C$ yields the pure bandwidth ceiling:
 
 $$
 t_{\mathrm{step}}(C) = \frac{W_{\mathrm{bytes}} + C \cdot S \cdot K_{\mathrm{tok}}}{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}} \le \frac{1}{f_r} \quad\Longrightarrow\quad C_{\max}^{\mathrm{BW}} = \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor \tag{14-3}
@@ -125,7 +141,7 @@ $$
 | **3.3B Active MoE FP8 · 12.5 Hz** (8K) | `3.07 GiB` (`3.3 GB` dec.) active / `201.0 GB` | `0.50 GiB` | **368 streams** | **~96 streams** | Hits **VRAM capacity** first |
 | **7.6B Dense FP16 · 50 Hz Dual** (60K) | `14.2 GiB` (`15.2 GB` dec.) / `50.25 GB` | `7.32 GiB` | **4 streams** | **~8 streams** | Hits **HBM bandwidth** first |
 
-In Row 2, single-stream MoE takes only `1.527 ms` (versus `6.477 ms` for 7.6B dense), pushing the pure bandwidth ceiling to `368` streams. Yet all 30B FP8 experts stay resident in `27.9 GiB` of VRAM; after reserving 4 GiB of headroom, VRAM capacity caps concurrency at $\lfloor(80 - 27.9 - 4)/0.50\rfloor = \mathbf{96}$ streams, so VRAM capacity hits before HBM bandwidth.
+Note the binary-to-decimal unit conversion in Row 1: **`1.00 GiB = 1.0737 GB`**, so the remaining frame bandwidth `(201.0 - 15.2) / 1.0737 = 173.04` floors to exactly **`173` streams** (dividing mistakenly by `1.00` yields `185`). In Row 2, single-stream MoE takes only `1.527 ms` (versus `6.477 ms` for 7.6B dense), pushing the pure bandwidth ceiling to `368` streams. Yet all 30B FP8 experts stay resident in `27.9 GiB` of VRAM; after reserving 4 GiB of headroom, VRAM capacity caps concurrency at $\lfloor(80 - 27.9 - 4)/0.50\rfloor = \mathbf{96}$ streams, so VRAM capacity hits before HBM bandwidth.
 
 > **Failure Boundary**: Eq. `(14-3)` ignores kernel-launch and host-scheduling overhead; without CUDA Graphs, small-batch Python launch bubbles truncate throughput early, and long-context multi-stream serving often hits VRAM capacity before HBM bandwidth.
 
@@ -135,28 +151,43 @@ In Row 2, single-stream MoE takes only `1.527 ms` (versus `6.477 ms` for 7.6B de
 
 The primary single-stream GQA KV-cache formula was derived in [Chapter 1 §1.2 Eq. (1-5)](01_problem-definition.md#sec-1-2) ($M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} d_k S b_{\mathrm{kv}}$, where 10 minutes of 12.5 Hz half-duplex audio takes ~`1 GiB` per stream). Omni-modal dual-system architectures (such as Qwen2.5/3-Omni and MiniCPM-o 4.5) add two **structural increments**: first, Thinker and Talker maintain separate KV caches with different layer counts, head counts, and context lengths alongside causal encoder ring buffers and vocoder workspaces; second, the four submodules use different quantization byte widths $b_{(\cdot)}$.
 
-Under global conventions `N4` and `N7` (binary `MiB`/`GiB`), total runtime VRAM for $B$ concurrent streams sums six terms (`E14-03`):
+Under global conventions `N4` and `N7` (binary `MiB`/`GiB`), first separate total runtime VRAM for $B$ streams into six ledger components and the four-module heterogeneous weight sum:
 
 $$
-\begin{aligned}
-M_{\mathrm{total}} &= M_{\mathrm{weights}} + M_{\mathrm{KV}}^{\mathrm{think}} + M_{\mathrm{KV}}^{\mathrm{talk}} + M_{\mathrm{enc}} + M_{\mathrm{voc}} + M_{\mathrm{ovh}}, \\
-M_{\mathrm{weights}} &= P_{\mathrm{think}} b_{\mathrm{think}} + P_{\mathrm{talk}} b_{\mathrm{talk}} + P_{\mathrm{enc}} b_{\mathrm{enc}} + P_{\mathrm{voc}} b_{\mathrm{voc}}, \\
-M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}}^{(\cdot)}\, d_k^{(\cdot)}\, S^{(\cdot)}\, b_{\mathrm{kv}}
-\end{aligned} \tag{14-4}
+M_{\mathrm{total}} = M_{\mathrm{weights}} + M_{\mathrm{KV}}^{\mathrm{think}} + M_{\mathrm{KV}}^{\mathrm{talk}} + M_{\mathrm{enc}} + M_{\mathrm{voc}} + M_{\mathrm{ovh}}, \qquad M_{\mathrm{weights}} = \sum_{u \in \{\mathrm{think},\,\mathrm{talk},\,\mathrm{enc},\,\mathrm{voc}\}} P_u b_u
+$$
+
+> **Symbol quick-key**: $M_{\mathrm{total}}$ is total runtime VRAM, $M_{\mathrm{weights}}$ sums the four module weights ($P_u$ parameters times byte width $b_u$), and $M_{\mathrm{enc}}, M_{\mathrm{voc}}, M_{\mathrm{ovh}}$ cover encoder ring buffers, vocoder workspaces, and framework overhead. Notice `Q4_K_M` costs `0.56 B/param` rather than raw 4-bit `0.50 B/param` because the extra `0.06 B/param` stores per-group quantization scales and zero-point constants.
+
+Next, evaluate each brain's KV cache independently, where placeholder superscript $^{(\cdot)}$ stands in turn for `think` and `talk` (`E14-03`):
+
+$$
+M_{\mathrm{KV}}^{(\cdot)} = 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}}^{(\cdot)}\, d_k^{(\cdot)}\, S^{(\cdot)}\, b_{\mathrm{kv}} \tag{14-4}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
 | $M_{\mathrm{total}},\; M_{\mathrm{weights}}$ | Target | Total runtime memory and 4-module heterogeneous weight total | Binary `GiB` ($2^{30}\ \mathrm{B}$) |
-| $P_{(\cdot)},\; b_{(\cdot)}$ | Arch / Prec | Parameter count and byte width for Thinker, Talker, encoder, vocoder | $b \in \{0.20\ (\text{1.6b}), 0.50\ (\text{INT4}), 0.56\ (\text{Q4-K-M}), 1.0, 2.0\}$ |
-| $M_{\mathrm{KV}}^{\mathrm{think}},\; M_{\mathrm{KV}}^{\mathrm{talk}}$ | State | Separate Thinker and Talker KV caches (referencing Ch. 1 Eq. `1-5`) | `MiB / GiB`, scales linearly $O(B \cdot S)$ with call duration |
+| $P_u,\; b_u$ | Arch / Prec | Parameter count and byte width for Thinker, Talker, encoder, vocoder | $b \in \{0.20\ (\text{1.6b}), 0.50\ (\text{INT4}), 0.56\ (\text{Q4-K-M}), 1.0, 2.0\}$ |
+| $M_{\mathrm{KV}}^{(\cdot)}$ | State | Dual-brain KV caches with placeholder $^{(\cdot)}$ standing for `think` / `talk` | `MiB / GiB`, scales linearly $O(B \cdot S)$ with call duration |
 | $L_{\mathrm{lyr}}^{(\cdot)},\; n_{\mathrm{kv}}^{(\cdot)},\; d_k^{(\cdot)}$ | Architecture | Layer count, KV head count, and per-head dimension per subsystem | Positive integers (Thinker `36 / 8 / 128`, Talker `20 / 4 / 64`) |
 | $B,\; S^{(\cdot)},\; b_{\mathrm{kv}}$ | State / Prec | Concurrency, per-subsystem sequence length, and KV byte width (factor `2` for K+V) | Streams, tokens, `B` (FP16 `2`, FP8 `1`) |
 | $M_{\mathrm{enc}},\; M_{\mathrm{voc}},\; M_{\mathrm{ovh}}$ | Buffers | Causal audio encoder activations, vocoder sliding workspace, runtime overhead | `MiB`, typically bounded $O(1)$ constants |
 
-> **30-Second Check (9B Edge Omni Ledger, `E14-03`)**: For single-stream $B=1$, an 8B Thinker in `Q4_K_M` ($0.56\ \mathrm{B/param}$) occupies `4.172 GiB`, while a 0.35B Talker + 0.45B encoder + 0.20B vocoder all kept in FP16 occupy `1.863 GiB`, totaling `6.035 GiB` of weights—notice the vocoder uses only `0.373 GiB` (**`6.17%`** of total weights), which is the direct economic reason §14.3 guards vocoder precision. Adding Thinker KV (36 layers, 8 heads, $d_k=128, S=8192$, FP16 = **`1152.0 MiB`**, zero discrepancy with Chapters 0 and 1), Talker KV (20 layers, 4 heads, $d_k=64, S=2048$ = **`40.0 MiB`**), and `2560 MiB` (`2.500 GiB`) of runtime buffers totals **`9.699 GiB`**, fitting comfortably inside a 12 GiB consumer device. For a 10-minute audio call, the context token tax is `7,500` (12.5 Hz half-duplex), `15,000` (12.5 Hz full-duplex), and `30,000` (50 Hz half-duplex).
->
-> **Breaking the Linear Long-Call KV Wall**: Linking back to [Chapter 6 §6.4.3 Eq. (6-30)](06_multistream-omni-architectures.md#sec-6-4-3), 60 minutes of 12.5 Hz speech (45,000 tokens) in full GQA requires `5.493 GiB`. Switching to a **3:1 hybrid attention backbone** (8 GQA layers + 24 fixed-size Gated DeltaNet layers) trims total state to ~**`1.38 GiB`** (`-75%`), though recurrent state cannot evict prefixes in place and requires checkpoints for rollback.
+> **30-Second Itemized Ledger (9B Edge Omni Single-Stream $B=1$ VRAM Breakdown, `E14-03`)**:
+
+| Memory Line Item | Scale & Configuration | Precision / Width | Usage (`GiB`) | Share & Engineering Meaning |
+|---|---|---|---:|---|
+| **1. Thinker Weights** | `8.0B` main backbone | `Q4_K_M` (`0.56 B/p`) | `4.172` | `69.1%` of weights / `43.0%` of total RAM |
+| **2. Talker + Encoder Weights** | `0.35B + 0.45B` | `FP16` (`2.0 B/p`) | `1.490` | `24.7%` of weights; protects acoustic front-end |
+| **3. Vocoder Weights** | `0.20B` waveform head | `FP16` (`2.0 B/p`) | **`0.373`** | Only **`6.17%`** of weights / **`3.8%`** of total |
+| **4. Thinker KV Cache** | `36L × 8H × 128`, `S=8192` | `FP16` (`1152.0 MiB`) | `1.125` | `0.0` discrepancy vs. Ch. 0 and Ch. 1 |
+| **5. Talker KV Cache** | `20L × 4H × 64`, `S=2048` | `FP16` (`40.0 MiB`) | `0.039` | Minimal short-window acoustic cache |
+| **6. Workspaces & Runtime** | Bounded buffers + runtime | `2560 MiB` constant | `2.500` | Weights `6.035` + Total **`9.699 GiB`** |
+
+The six items total **`9.699 GiB`**, fitting cleanly inside a `12 GiB` consumer device; seeing that the vocoder consumes just `6.17%` of total weights explains directly why §14.3 refuses to quantize it aggressively. For a 10-minute audio call, the context token tax is `7,500` (12.5 Hz half-duplex), `15,000` (12.5 Hz full-duplex), and `30,000` (50 Hz half-duplex).
+
+> **Breaking the Linear Long-Call KV Wall**: Linking back to [Chapter 6 §6.4.3 Eq. (6-30)](06_multistream-omni-architectures.md#sec-6-4-3), 60 minutes of 12.5 Hz speech (45,000 tokens) in full GQA requires `5.493 GiB`. Switching to a **3:1 hybrid attention backbone** (8 GQA layers + 24 fixed-size **Gated DeltaNet** layers—a gated linear-state update layer whose fixed memory footprint does not grow with call duration) trims total state to ~**`1.38 GiB`** (`-75%`), though recurrent state cannot evict prefixes in place and requires checkpoints for rollback.
 
 > **Failure Boundary**: Confusing decimal `GB` ($10^9$) with binary `GiB` ($2^{30}$) creates a `7.4%` accounting gap that triggers OOM right at the 12 GiB hardware ceiling; Eq. `(14-4)` also excludes peak temporary prefill activations from high-FPS video inputs.
 
@@ -168,40 +199,68 @@ $$
 
 #### Core Equation 4: Streaming Inter-Chunk Latency, Jitter & Zero-Stall Goodput (`E14-04`)
 
-Let chunk $i$ compute time be $T_{\mathrm{comp}, i}$, new frame hop be $D_{\mathrm{hop}}$, client arrival time be $t_{\mathrm{arr}, i}$, and first playable PCM arrival time be $\mathrm{TTFA}$:
+First state the hop-normalized mean real-time factor and inverse speed ratio:
 
 $$
-\begin{aligned}
-\mathrm{RTF} &= \frac{\overline{T}_{\mathrm{comp}}}{D_{\mathrm{hop}}}, \qquad \mathrm{RTFx} = \frac{1}{\mathrm{RTF}}, \qquad \mathrm{ICL}_i = t_{\mathrm{arr}, i} - t_{\mathrm{arr}, i-1}, \\
-\mathrm{Jitter}_{\mathrm{MAD}} &= \frac{1}{N - 1}\sum_{i=2}^{N}\bigl|\mathrm{ICL}_i - \overline{\mathrm{ICL}}\bigr|, \qquad
-\mathrm{Goodput}_{\mathrm{SLO}} = \frac{\#\{\mathrm{TTFA} \le T_{\mathrm{SLO}} \;\land\; \mathrm{stalls} = 0\}}{T_{\mathrm{window}}}
-\end{aligned} \tag{14-5}
+\mathrm{RTF} = \frac{\overline{T}_{\mathrm{comp}}}{D_{\mathrm{hop}}}, \qquad \mathrm{RTFx} = \frac{1}{\mathrm{RTF}}
+$$
+
+> **Symbol quick-key**: $\overline{T}_{\mathrm{comp}}$ is mean per-chunk compute time (`ms`), $D_{\mathrm{hop}}$ is new audio hop duration (`ms`), and $\mathrm{RTF}$ / $\mathrm{RTFx}$ are real-time factor and speed multiplier.
+
+Next define inter-chunk arrival gaps from client timestamps $t_{\mathrm{arr}, i}$, jitter mean absolute deviation, and zero-stall goodput:
+
+$$
+\mathrm{ICL}_i = t_{\mathrm{arr}, i} - t_{\mathrm{arr}, i-1}, \qquad
+\mathrm{Jitter}_{\mathrm{MAD}} = \frac{1}{N - 1}\sum_{i=2}^{N}\bigl|\mathrm{ICL}_i - \overline{\mathrm{ICL}}\bigr|, \qquad
+\mathrm{Goodput}_{\mathrm{SLO}} = \frac{\#\{\mathrm{TTFA} \le T_{\mathrm{SLO}} \;\land\; \mathrm{stalls} = 0\}}{T_{\mathrm{window}}} \tag{14-5}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
-| $\overline{T}_{\mathrm{comp}},\; D_{\mathrm{hop}}$ | Input | Mean per-chunk compute time and new audio hop duration | `ms` (Ch. 1 Red Line #3; never divide by $D_{\mathrm{win}}$) |
-| $\mathrm{ICL}_i,\; \mathrm{Jitter}_{\mathrm{MAD}}$ | State | Inter-chunk arrival gap and mean absolute deviation of gaps | `ms`, lower means smoother playback |
+| $\mathrm{ICL}_i,\; \overline{\mathrm{ICL}}$ | State | Gap between consecutive chunk arrivals and sample mean across $N-1$ gaps | `ms` (ideal steady value equals $D_{\mathrm{hop}}$) |
+| $\mathrm{Jitter}_{\mathrm{MAD}}$ | State | Mean absolute deviation of arrival gaps around $\overline{\mathrm{ICL}}$ | `ms`, lower means smoother playback |
 | $\mathrm{TTFA},\; T_{\mathrm{SLO}}$ | Target | First playable PCM arrival latency and SLO ceiling | `ms` (not premature 44 B WAV-header TTFB) |
-| $N,\; T_{\mathrm{window}},\; \mathrm{stalls}$ | Stats | Observed streaming chunk count, observation window, and stalls | Integer $\ge 2$, `s`, non-negative integer (`0` = stall-free) |
+| $\#\{\cdot\},\; \land$ | Operators | Set cardinality (count of qualifying requests) and logical AND ("both hold") | Non-negative integer, Boolean operator |
+| $N,\; T_{\mathrm{window}},\; \mathrm{stalls}$ | Stats | Observed chunk count, measurement window, and stalls per request | Integer $\ge 2$, `s`, non-negative integer (`0` = stall-free) |
 | $\mathrm{Goodput}_{\mathrm{SLO}}$ | Target | Request rate meeting both TTFA cap and zero-stall budget | `req/s` ($\uparrow$) |
 
-> **30-Second Check (Dual Traps in `E14-04`)**: **(1) WAV Header Illusion**: A server flushes a 44-byte WAV header at `14.0 ms`, while the first playable PCM frame actually arrives at `218.0 ms`—hiding **`204.0 ms`** of silent dead air on naive `TTFB` dashboards. **(2) Latency Snowball Under Mean $\mathrm{RTF} < 1$**: Eight 80 ms hop chunks take `[62, 68, 66, 146, 62, 60, 60, 60] ms`, giving mean `73.0 ms`, $\mathrm{RTF} = \mathbf{0.9125} < 1$ ($\mathrm{RTFx} = 1.096\times$), and $\mathrm{Jitter}_{\mathrm{MAD}} = \mathbf{20.408\ \mathrm{ms}}$. Anchoring 0-indexed chunk 0 at `TTFA = 218 ms`, fixed-clock deadlines fall at `218 + 80i ms`. After chunk 3 spikes to `146 ms`, it arrives at `218 + 68 + 66 + 146 = 498 ms`—`+40 ms` past its `458 ms` deadline. Chunks 4 and 5 take only `62 / 60 ms`, yet arrive at `560 / 620 ms`, still late by `+22 ms` and `+2 ms` (**3 late chunks** in total) until chunk 6 clears the debt. A wait-and-shift player pauses `1` time for `40 ms`; adding a `45 ms` jitter buffer (5 ms margin) reduces both stall counters to zero.
+> **30-Second Check (Dual Traps & 8-Chunk Snowball Timeline in `E14-04`)**: **(1) WAV Header Illusion**: A server flushes a 44-byte WAV header at `14.0 ms`, while the first playable PCM frame arrives at `218.0 ms`—hiding **`204.0 ms`** of silent dead air. **(2) Latency Snowball Under Mean $\mathrm{RTF} < 1$**: Eight 80 ms hop chunks take `[62, 68, 66, 146, 62, 60, 60, 60] ms` (mean `73.0 ms`, $\mathrm{RTF} = \mathbf{0.9125} < 1$, $\mathrm{RTFx} = 1.096\times$, $\mathrm{Jitter}_{\mathrm{MAD}} = \mathbf{20.408\ \mathrm{ms}}$). Chunk 0's arrival at `218 ms` anchors `TTFA` (already including upstream startup and its `62 ms` compute), and each later chunk appends its compute sequentially against fixed deadlines `218 + 80i ms`:
+
+| Chunk $i$ | Compute (`ms`) | Arrival (`ms`) | Fixed Deadline | Fixed-Clock Delay | Wait-and-Shift Player Status |
+|---:|---:|---:|---:|---:|---|
+| `0` | `62` | `218` | `218` | `0 ms` | `TTFA` anchor; playback starts on time |
+| `1` | `68` | `286` | `298` | Early `-12 ms` | Arrives on time |
+| `2` | `66` | `352` | `378` | Early `-26 ms` | Arrives on time |
+| `3` | **`146`** | **`498`** | `458` | **Late `+40 ms`** | **Pauses `1` time (`40 ms`); deadlines shift `+40 ms`** |
+| `4` | `62` | `560` | `538` | **Late `+22 ms`** | Shifted deadline `578 ms` (early `-18 ms`, smooth) |
+| `5` | `60` | `620` | `618` | **Late `+2 ms`** | Shifted deadline `658 ms` (early `-38 ms`, smooth) |
+| `6` | `60` | `680` | `698` | Early `-18 ms` | Fixed-clock latency debt fully cleared |
+| `7` | `60` | `740` | `778` | Early `-38 ms` | Steady on-time playback |
+
+The timeline clarifies both stall metrics: under a fixed clock, chunks 3–5 arrive late (**3 late chunks**—even though chunk 4 takes only `62 ms`, it inherits chunk 3's backlog and arrives `+22 ms` late); a wait-and-shift player pauses **`1` time for `40 ms`**; adding a `45 ms` jitter buffer (5 ms margin) zeroes both stall counters.
 
 ![Figure 14-SVG: Streaming chunk latency snowball and BigVGAN Snake quantization amplification cliff](../figures_en/svg/svg_ch14_chunk_snake_cliff.svg)
 
-**Three Questions to Read Figure 14-SVG**: **(1) Why does a 5% overload cause audio dropout in panel `(a)`?** At `D_hop = 80 ms`, sustained `RTF = 1.05` takes `84 ms`/chunk (`+4 ms` deficit per chunk, accumulating `+4/+8/+12/+16 ms` over the first four chunks) and breaches a full chunk deadline (`+80 ms`) by chunk `k = 20` (`1.6 s`). By contrast, `RTF = 0.70` takes `56 ms`/chunk with `24 ms` slack and zero backlog. Together with `E14-04` (mean `RTF = 0.9125` spike), they illustrate sustained overload versus transient jitter. **(2) Which quantization cliff does panel `(b)` preview?** BigVGAN's `Snake(x)` frequency parameter `a` is $\alpha$ in Eq. `(14-13)`, amplifying INT4 phase-offset harmonics; the right-hand three-subsystem red-line card maps to Group A real-speech audition `SI-SDR 34.7→7.4 dB` (distinct from `E14-10`'s toy kernel `41.54→12.45 dB`) and `T-Mimi` 50k-step `PESQ −0.67`, confirming why vocoders must stay at FP16. **(3) What dual bottom lines do the two panels establish?** Keep temporal headroom at `RTF <= 0.70`, and guard waveform vocoder precision.
+**Three Questions to Read Figure 14-SVG**: **(1) Why does a 5% overload cause audio dropout in panel `(a)`?** At `D_hop = 80 ms`, sustained `RTF = 1.05` takes `84 ms`/chunk (`+4 ms` deficit per chunk, accumulating `+4/+8/+12/+16 ms` over the first four chunks) and breaches a full chunk deadline (`+80 ms`) by chunk `k = 20` (`1.6 s`). By contrast, `RTF = 0.70` takes `56 ms`/chunk with `24 ms` slack and zero backlog. Together with `E14-04` (mean `RTF = 0.9125` spike), they illustrate sustained overload versus transient jitter. **(2) Which quantization cliff does panel `(b)` preview?** BigVGAN `Snake(x), α=5` (Eq. `14-13`) amplifies INT4 phase-offset harmonics; the right-hand three-subsystem red-line card maps to Group A real-speech audition `SI-SDR 34.7→7.4 dB` (distinct from `E14-10`'s toy kernel `41.54→12.45 dB`) and `T-Mimi` 50k-step `PESQ −0.67`, confirming why vocoders must stay at FP16. **(3) What dual bottom lines do the two panels establish?** Keep temporal headroom at `RTF <= 0.70`, and guard waveform vocoder precision.
 
 #### Core Equation 5: Codec Speculative Decoding Expected Accepted Tokens & Speedup (`E14-04`)
 
-In the $B=1$ bandwidth-bound regime ($I \approx 1 \ll 295$), verifying $K+1$ candidate tokens in parallel reads target weights from HBM only once while idle Tensor Cores execute the parallel forward pass at nearly 1-step latency—trading free compute for fewer serial decode steps.
+Think of speculative decoding as **"an apprentice drafting rapidly + a master reviewing at a glance."** A tiny draft model sketches $K$ candidate tokens cheaply (each costing $\gamma$ times one target step), and the target model reads its billions of weights from HBM once while idle Tensor Cores in the $B=1$ bandwidth regime ($I \approx 1 \ll 295$) verify all $K+1$ positions in parallel—taking roughly `1` target step for a total round cost of $1 + K\gamma$.
 
-**Zero-Skip Derivation of Expected Accepted Length**: Let a lightweight draft model propose $K$ tokens sequentially (each draft step costing $\gamma$ times one target step), and let the target model accept each step independently with geometric rate $\alpha \in [0, 1)$. Accepted tokens satisfy $L_{\mathrm{acc}} \in \{1, 2, \dots, K+1\}$ (even if draft 1 is rejected, the target still emits 1 corrected token), so $\mathbb{P}(L_{\mathrm{acc}} > j) = \alpha^j$ for $j = 0, 1, \dots, K$. Summing tail probabilities via telescoping subtraction:
+**Zero-Skip Derivation of Expected Accepted Length**: Let the target accept each step independently with rate $\alpha \in [0, 1)$, so $L_{\mathrm{acc}} \in \{1, 2, \dots, K+1\}$ (even if draft 1 fails, the target still emits 1 corrected token). Why does expectation equal the sum of tail probabilities? Check $K=2$ directly:
+
+$$
+\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = 1\cdot\mathbb{P}(L=1) + 2\cdot\mathbb{P}(L=2) + 3\cdot\mathbb{P}(L=3) = \mathbb{P}(L\ge 1) + \mathbb{P}(L\ge 2) + \mathbb{P}(L\ge 3) = 1 + \alpha + \alpha^2
+$$
+
+> **Symbol quick-key**: Splitting $2\cdot\mathbb{P}(L=2)$ into two copies and $3\cdot\mathbb{P}(L=3)$ into three copies regroups by threshold, where $\mathbb{P}(L \ge j+1) = \mathbb{P}(L_{\mathrm{acc}} > j) = \alpha^j$ is the probability that the first $j$ drafts all pass.
+
+Generalizing to arbitrary draft length $K$ and telescoping with ratio $\alpha$ (dividing by $1 + K\gamma$, one parallel target check plus $K$ serial draft steps) gives:
 
 $$
 \begin{aligned}
 S_K &= \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\mathbb{P}(L_{\mathrm{acc}} > j) = \sum_{j=0}^{K}\alpha^j = 1 + \alpha + \alpha^2 + \dots + \alpha^K, \\
-(1 - \alpha)S_K &= S_K - \alpha S_K = 1 - \alpha^{K+1} \;\Longrightarrow\; \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\alpha^j = \frac{1 - \alpha^{K+1}}{1 - \alpha}, \\
+(1 - \alpha)S_K &= S_K - \alpha S_K = 1 - \alpha^{K+1} \;\Longrightarrow\; \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \frac{1 - \alpha^{K+1}}{1 - \alpha}, \\
 S_{\mathrm{spec}}(\alpha, K, \gamma) &= \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} = \frac{1 - \alpha^{K+1}}{(1 - \alpha)(1 + K\gamma)}
 \end{aligned} \tag{14-6}
 $$
@@ -215,7 +274,7 @@ $$
 
 > **Degenerate Limit Check**: At $\alpha = 0$ (all drafts rejected), $\mathbb{E}[L_{\mathrm{acc}}] = 1$ and speedup drops to $1/(1+K\gamma) < 1$ (a net slowdown). As $\alpha \to 1^-$ (perfect drafts), L'Hopital's rule yields $\mathbb{E}[L_{\mathrm{acc}}] \to K+1$ and $S_{\mathrm{spec}} \to (K+1)/(1+K\gamma)$.
 >
-> **30-Second Check (`E14-04`)**: With $K=4, \gamma=0.12$, per-round cost is $1 + 4\times 0.12 = 1.48$. On discrete acoustic codebooks, neighboring codewords sound nearly identical, so strict **exact index matching** achieves only $\alpha = 0.35$, giving $\mathbb{E}[L_{\mathrm{acc}}] = (1-0.35^5)/0.65 = 1.530$ and a tiny **`1.034×`** speedup. Grouping acoustically similar codewords via **PCG / Acoustic Similarity Groups (ASG)** (`arXiv:2511.13732`) lifts acceptance to $\alpha = 0.78$, yielding $\mathbb{E}[L_{\mathrm{acc}}] = (1-0.78^5)/0.22 = 3.233$ and **`2.185×`** net speedup.
+> **30-Second Check (`E14-04`)**: With $K=4, \gamma=0.12$, per-round cost is $1 + 4\times 0.12 = 1.48$. On discrete acoustic codebooks, neighboring codewords sound nearly identical, so strict **exact index matching** achieves only $\alpha = 0.35$, giving $\mathbb{E}[L_{\mathrm{acc}}] = (1-0.35^5)/0.65 = 1.530$ and a tiny **`1.034×`** speedup. Grouping perceptually indistinguishable neighboring codewords via **PCG / Acoustic Similarity Groups (ASG)** (`arXiv:2511.13732`—accepting any draft falling in the same perceptual cluster) lifts acceptance to $\alpha = 0.78$, yielding $\mathbb{E}[L_{\mathrm{acc}}] = (1-0.78^5)/0.22 = 3.233$ and **`2.185×`** net speedup.
 
 In 2026, speech speculative decoding also expanded into full-duplex listening and ASR: **`Speculative Listening`** (`arXiv:2611.06982`) exploits the empirical "silence hypothesis" (inbound audio leaves outputs unchanged in `95.3%` of chunks, with `88%` of divergences hitting the very first output token) to pre-draft during listen windows and verify losslessly upon audio arrival, achieving `2.6–2.8×` speedup on speech chunks, up to `23.4×` on tool-call chunks, and `-94.4%` maximum lag on `TickTock-Bench`. On the ASR side, feature-level drafting **`EAGLE-ASR`** (`arXiv:2610.13506`, up to `1.9×` on Whisper and `2.4×` on Conformer AED) joins `Whisper-Medusa`, `Distil-Whisper`, and `SpecASR`.
 
@@ -235,27 +294,29 @@ Running a single utterance in a synchronous PyTorch script is straightforward, b
 
 Before diverging in topology, modern speech serving stacks share three universal foundations:
 
-1. **Prefix Caching + PagedAttention**: Eliminates KV-memory fragmentation like virtual-memory paging and hashes frequent system prompts, fixed personas, and zero-shot reference speaker features into resident cache (e.g., RadixAttention and `use_spk2info_cache`), cutting CosyVoice Triton single-stream P50 TTFA from ~`220 ms` to `185 ms`.
-2. **CUDA Graph Capture for Fixed-Step Talker & Vocoder**: Records hundreds of sub-millisecond kernel launches into static execution graphs bucketed by batch size ($B \in \{1, 2, 4, 8, 16\}$), removing CPU launch bubbles and $\mathrm{ICL}$ jitter.
-3. **Async Micro-Chunk Handoff**: Removes full-sentence barriers, pushing every 1–$N$ acoustic frames asynchronously downstream as soon as they are produced.
+1. **Prefix Caching + PagedAttention**: Eliminates KV-memory fragmentation like virtual-memory paging and hashes frequent system prompts, fixed personas, and zero-shot reference speaker features into resident cache (e.g., RadixAttention sharing historical KV via a prefix tree and `use_spk2info_cache`), cutting CosyVoice Triton single-stream P50 TTFA from ~`220 ms` to `185 ms`.
+2. **CUDA Graph Capture for Fixed-Step Talker & Vocoder**: Records hundreds of sub-millisecond kernel launches into static execution graphs bucketed by batch size ($B \in \{1, 2, 4, 8, 16\}$), removing idle CPU launch gaps (launch bubbles) and $\mathrm{ICL}$ jitter.
+3. **Async Micro-Chunk Handoff**: Removes full-sentence sync barriers (waiting for the entire utterance before forwarding), pushing every 1–$N$ acoustic frames asynchronously downstream as soon as they are produced.
 
 <a name="sec-14-2-2"></a>
 
 ### 14.2.2 Cross-GPU Stage Disaggregation & Late-2026 Serving Engine Evolution
 
-Cross-GPU disaggregation splits an omni pipeline into independently scaled replica pools. By M/G/1 steady-state queuing theory (derived in [Appendix C §23.5](23_appendix-advanced-math.md#sec-23-5)), physically isolating high-variance `400 ms` prefill bursts from `80 ms` real-time vocoder pools eliminates cross-request head-of-line blocking. However, disaggregated dual-system models (such as Qwen2.5/3-Omni) pass high-dimensional continuous hidden states $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$—carrying prosody and emphasis—rather than 4-byte integer token IDs between Thinker and Talker. The cross-stage hidden-state bandwidth and expansion ratio over token IDs are (`E14-05`):
+Cross-GPU disaggregation (including Prefill/Decode or PD disaggregation) works like **separating supermarket shoppers with heaped carts (`400 ms` prefill bursts) from express-lane shoppers buying one bottle (`80 ms` real-time decode chunks)** so one giant cart never clogs the express queue. By M/G/1 steady-state queuing theory (derived in [Appendix C §23.5](23_appendix-advanced-math.md#sec-23-5)), physically isolating high-variance prefill bursts from real-time vocoder pools eliminates cross-request head-of-line blocking.
+
+However, disaggregated dual-system models (such as Qwen2.5/3-Omni) pass high-dimensional continuous hidden states $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$—carrying prosody and emphasis—rather than 4-byte `int32` token IDs ($\mathrm{BW}_{\mathrm{id}} = B \cdot f_r \cdot 4$) between Thinker and Talker. The cross-stage hidden-state bandwidth and expansion ratio over token IDs are (`E14-05`):
 
 $$
-\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{14-7}
+\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \mathrm{BW}_{\mathrm{id}} = B \cdot f_r \cdot 4, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{14-7}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
 | $B,\; f_r$ | Load | Concurrent active sessions and audio/text synchronization frame rate | Streams, `Hz` (e.g., `32` streams, `12.5 Hz`) |
 | $d_{\mathrm{think}},\; b_h$ | Arch / Prec | Thinker output hidden dimension and byte width per element | Integer (`4096`), `B` (FP16 `2`) |
-| $\mathrm{BW}_{\mathrm{hid}},\; \mathrm{BW}_{\mathrm{id}}$ | Target | Cross-stage bandwidth for continuous hidden states vs. 4 B token IDs | Decimal `MB/s` and `KB/s` |
+| $\mathrm{BW}_{\mathrm{hid}},\; \mathrm{BW}_{\mathrm{id}}$ | Target | Cross-stage bandwidth for continuous hidden states vs. 4 B `int32` token IDs | Decimal `MB/s` and `KB/s` |
 
-> **30-Second Check (`E14-05`)**: For $d_{\mathrm{think}}=4096,\ b_h=2$, the bandwidth inflation factor is $4096 \times 2 / 4 = \mathbf{2048.0\times}$. At 32 streams and `12.5 Hz`, $\mathrm{BW}_{\mathrm{hid}} = 32 \times 12.5 \times 4096 \times 2 = \mathbf{3.277\ \mathrm{MB/s}}$ versus just **`1.6 KB/s`** for discrete IDs. At thousand-stream scale or with visual features, IPC reaches `GB/s`, so the data plane must use zero-copy SHM, NVLink/NCCL, or RDMA (NIXL / Mooncake) instead of JSON/HTTP serialization.
+> **30-Second Check (`E14-05`)**: For $d_{\mathrm{think}}=4096,\ b_h=2$, the bandwidth inflation factor is $4096 \times 2 / 4 = \mathbf{2048.0\times}$. At 32 streams and `12.5 Hz`, $\mathrm{BW}_{\mathrm{hid}} = 32 \times 12.5 \times 4096 \times 2 = \mathbf{3.277\ \mathrm{MB/s}}$ versus just **`1.6 KB/s`** for discrete IDs. At thousand-stream scale or with visual features, IPC reaches `GB/s`, so the data plane must use zero-copy shared memory (SHM), NVLink/NCCL, or high-speed remote RDMA (NIXL / Mooncake zero-copy transport layers) instead of JSON/HTTP serialization.
 
 ![Figure 125: Omni multi-stage disaggregated serving topology vs. VoxServe single-GPU H100 132-SM spatial partitioning](../figures_en/fig125_concept_disaggregated_serving.png)
 
@@ -265,7 +326,7 @@ As of `2026-12-25`, production cloud and edge serving stacks have converged on f
 
 - **`vLLM-Omni` (v0.34 / v0.35rc)**: Apache-2.0, disaggregating `Thinker → Talker → Code2Wav/DiT` replica pools with duplex session-affinity routing; on `1×A100` it cuts Qwen3-Omni RTF from `2.08` to `0.21` (`0.74` at $C=10$), and on `1×H200` it achieves `64 ms` TTFA on Qwen3-TTS (`242.39×` faster than HF offline `15,513 ms`).
 - **`SGLang-Omni v0.3.0` & `SGLang Diffusion`**: Released in `2026-12`, **`SGLang-Omni v0.3.0`** separates control and relay data planes (SHM / NCCL / NIXL / Mooncake) and completes **`tts_start` event synchronization plus barge-in session rollback** on `/v1/realtime`, hitting `RTF = 0.0513` (`19.49×` theoretical inverse, `19.65× RT` measured) on single-stream H200 CFM decoding with static CUDA Graphs. Companion **`SGLang Diffusion`** targets high-throughput continuous batching for diffusion/flow-matching audio-video and long-audio generation.
-- **`TensorRT-LLM + Triton` & `NVIDIA TensorRT-Edge-LLM`**: In the cloud, Triton decoupled bidirectional gRPC and BLS zero-copy bridge TensorRT-LLM and vocoders (`~96 ms` on 4 s Whisper-v3-turbo chunks on H100; `~2,400× RTFx` on 8×H100 MIG). For Jetson Thor/Orin and automotive physical AI, **`NVIDIA TensorRT-Edge-LLM`** provides a lightweight pure-C++ edge runtime stripped of heavy datacenter dependencies.
+- **`TensorRT-LLM + Triton` & `NVIDIA TensorRT-Edge-LLM`**: In the cloud, Triton decoupled bidirectional gRPC and BLS (Triton's in-process zero-copy business-logic scripting) bridge TensorRT-LLM and vocoders (`~96 ms` on 4 s Whisper-v3-turbo chunks on H100; `~2,400× RTFx` on 8×H100 hardware-partitioned MIG slices). For Jetson Thor/Orin and automotive physical AI, **`NVIDIA TensorRT-Edge-LLM`** provides a lightweight pure-C++ edge runtime stripped of heavy datacenter dependencies.
 - **Single-GPU Spatial Partitioning (`VoxServe`)** (`arXiv:2602.00269`): Built for high-density single-GPU SpeechLM serving, detailed next.
 
 <a name="sec-14-2-3"></a>
@@ -274,7 +335,7 @@ As of `2026-12-25`, production cloud and edge serving stacks have converged on f
 
 Splitting a 1B–7B voice model across two H100s wastes silicon, whereas co-locating LM and Codec serially on one GPU causes head-of-line blocking. One H100 contains `132` Streaming Multiprocessors (SMs)—like `132` independent stoves side by side. **`VoxServe`** (`arXiv:2602.00269`) uses CUDA Green Contexts to partition them statically into an **LM lane (100 SMs)** and a **background Codec lane (32 SMs)** for normal spatial concurrency, overlaid with a full-GPU **urgent preemption lane (132 SMs)** that immediately expedites new-request first chunks or imminent playback deadlines.
 
-The coupled throughput capacity across SM allocations $S_{\mathrm{LM}}, S_{\mathrm{cod}}$ ($S_{\mathrm{LM}} + S_{\mathrm{cod}} \le S_{\mathrm{tot}}$) is modeled by (`E14-06`):
+Two physical intuitions unlock the capacity formula below: **(1) Why a power law $(S/S_{\mathrm{tot}})^\beta$ with $\beta_{\mathrm{LM}} < \beta_{\mathrm{cod}}$?** Per §14.1.2, the LM sits on the HBM bandwidth wall so losing a quarter of its SMs barely slows it down (`0.55`), whereas the compute-bound vocoder drops steeply when starved of SMs (`0.82`). **(2) Why $\min(\cdot, \cdot)$?** Every utterance traverses LM then Codec in series, so whole-GPU throughput obeys the slower bottleneck. The coupled capacity across $S_{\mathrm{LM}}, S_{\mathrm{cod}}$ ($S_{\mathrm{LM}} + S_{\mathrm{cod}} \le S_{\mathrm{tot}}$) is (`E14-06`):
 
 $$
 R_{\mathrm{cap}}(S_{\mathrm{LM}}, S_{\mathrm{cod}}) = \eta_{\mathrm{host}}\, \eta_{\mathrm{urg}} \cdot \min\!\left(R_{\mathrm{LM}}^0 \left(\frac{S_{\mathrm{LM}}}{S_{\mathrm{tot}}}\right)^{\beta_{\mathrm{LM}}},\; R_{\mathrm{cod}}^0 \left(\frac{S_{\mathrm{cod}}}{S_{\mathrm{tot}}}\right)^{\beta_{\mathrm{cod}}}\right) \tag{14-8}
@@ -287,12 +348,16 @@ $$
 | $\beta_{\mathrm{LM}},\; \beta_{\mathrm{cod}}$ | Scaling Exp | Sublinear throughput scaling exponent vs. SM share | Bandwidth-bound LM `0.55`; compute-bound Codec `0.82` |
 | $\eta_{\mathrm{host}},\; \eta_{\mathrm{urg}}$ | Efficiency | Async host-loop efficiency and urgent-lane retention | Async `1.0` / sync `0.78`; preemption `0.97` |
 
-> **30-Second Check (Scissor Optimum in `E14-06`)**: Why is $\beta_{\mathrm{LM}} = 0.55 < \beta_{\mathrm{cod}} = 0.82$? As shown in §14.1.2, the LM sits on the HBM bandwidth wall so trimming a quarter of its SMs barely slows it down, whereas the compute-bound vocoder drops sharply when starved of SMs:
->
-> - **Imbalanced `116/16 SM`**: $R_{\mathrm{LM}} = 54.77$, $R_{\mathrm{cod}} = 28.35$ (bottleneck!), times `0.97` gives `90% SLO` of only **`27.50 req/s`**;
-> - **Balanced `100/32 SM` (async)**: $R_{\mathrm{LM}} = 50.47$ matches $R_{\mathrm{cod}} = 50.06$, giving `90% SLO` **`48.56 req/s`** and `99% SLO` (times `0.917`) **`44.53 req/s`** (lifting p99 by `47.3%` over unpartitioned serial `42.00 / 30.24 req/s`, while a synchronous host loop multiplies by `0.78` down to `37.87 / 34.73 req/s`).
->
-> **Degenerate Limit**: As either SM partition approaches zero, the $\min$ term vanishes and whole-system throughput drops to zero.
+> **30-Second Partition Comparison Table (Scissor Optimum in `E14-06`)**: Eq. `(14-8)` yields `90% SLO` throughput, and multiplying by the empirical tail-latency discount factor **`0.917`** yields `99% SLO` throughput (unpartitioned serial `132/0` multiplies baseline `50.0 req/s` by queuing factors `0.84 / 0.72` to get `42.00 / 30.24 req/s`):
+
+| SM Partition & Host Setup | $R_{\mathrm{LM}}$ (`req/s`) | $R_{\mathrm{cod}}$ (`req/s`) | Active Bottleneck | `90% SLO` (`req/s`) | `99% SLO` (`req/s`) |
+|---|---:|---:|---|---:|---:|
+| **`132/0 SM` Unpartitioned Serial** | Shared serial | Shared serial | Head-of-line blocking | `42.00` | `30.24` |
+| **`116/16 SM` Skewed (Async)** | `54.77` | `28.35` | Vocoder starved | `27.50` | `25.22` |
+| **`100/32 SM` Balanced (Sync Host)** | `50.47` | `50.06` | Host sync bubbles (`×0.78`) | `37.87` | `34.73` |
+| **`100/32 SM` Balanced (Async Opt.)** | `50.47` | `50.06` | Matched stages | **`48.56`** | **`44.53`** (`+47.3%`) |
+
+**Degenerate Limit**: As either SM partition approaches zero, the $\min$ term vanishes and whole-system throughput drops to zero.
 
 ![Figure 60: VoxServe single-GPU H100 SM spatial partitioning (100/32 SM) and three-lane async scheduling 200 ms TTFA throughput comparison](../figures_en/fig60_ch12_voxserve_sm_partition.png)
 
@@ -330,7 +395,7 @@ Uniform quantization replaces a vernier caliper with a coarse wooden ruler: symm
 
 #### Uniform Mapping, Unified SQNR–Crest-Factor Law & Ternary Weight Footprint (`E14-07`)
 
-For bit width $B \ge 2$, **symmetric uniform quantization** sets $q_{\max} = 2^{B-1}-1$ and $\Delta_{\mathrm{sym}} = \max(\max|\mathbf{X}|/q_{\max}, 10^{-12})$; **asymmetric affine quantization** (forcing bounds to include zero) sets $\Delta_{\mathrm{asym}} = (x_{\max}-x_{\min})/(2^B-1)$ and $z_p = \mathrm{clip}(\lfloor -x_{\min}/\Delta_{\mathrm{asym}}\rceil, 0, 2^B-1)$:
+For bit width $B \ge 2$, **symmetric uniform quantization** sets $q_{\max} = 2^{B-1}-1$ and $\Delta_{\mathrm{sym}} = \max(\max|\mathbf{X}|/q_{\max}, 10^{-12})$, where $\lfloor\cdot\rceil$ rounds to the nearest integer and $\mathrm{clip}(v, a, b)$ clamps out-of-range values to $[a, b]$:
 
 $$
 \mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil,\; -q_{\max},\; q_{\max}\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{sym}}\,\mathbf{Q} \tag{14-9}
@@ -338,13 +403,27 @@ $$
 
 > **Symbol quick-key**: $\mathbf{X}$ and $\widehat{\mathbf{X}}$ are pre- and post-quantization real tensors, $\mathbf{Q}$ is the clipped signed integer tensor, $\Delta_{\mathrm{sym}}$ is the symmetric step size, and $q_{\max} = 2^{B-1}-1$ is the signed integer ceiling.
 
+Why introduce **asymmetric affine quantization**? Non-negative activations such as ReLU leave every negative symmetric tick unused, wasting `1 full bit` (~`6 dB` SQNR). Asymmetric quantization adds an integer zero-point $z_p = \mathrm{clip}(\lfloor -x_{\min}/\Delta_{\mathrm{asym}}\rceil, 0, 2^B-1)$ with step $\Delta_{\mathrm{asym}} = (x_{\max}-x_{\min})/(2^B-1)$, spreading all `2^B` levels across the active interval $[x_{\min}, x_{\max}]$:
+
 $$
 \mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{asym}}} \right\rceil + z_p,\; 0,\; 2^B - 1\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{asym}}\,(\mathbf{Q} - z_p) \tag{14-10}
 $$
 
-> **Symbol quick-key**: $\Delta_{\mathrm{asym}} = (x_{\max}-x_{\min})/(2^B-1)$ is the asymmetric step size, and $z_p$ is the integer zero-point mapping real zero into $[0, 2^B-1]$.
+> **Symbol quick-key**: $\Delta_{\mathrm{asym}}$ is the asymmetric step size, and $z_p$ is the integer zero-point mapping real zero into $[0, 2^B-1]$.
 
-When rounding error $e = \widehat{x} - x$ is approximately uniform on $[-\Delta_B/2, +\Delta_B/2]$ and the signal peak-to-RMS **crest factor** is $\mathrm{CF} = x_{\max}/\sigma_x$ ($\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}\mathrm{CF}$), substituting $\Delta_B \approx 2x_{\max}/2^B$ into noise variance gives the unified SQNR law aligned with [Chapter 0 §0.1.2](00_math-foundations.md#sec-0-1-2):
+**Three-Line Derivation of the `4.77 dB` SQNR Law**: Treating rounding error $e = \widehat{x} - x$ as uniform on $[-\Delta_B/2, +\Delta_B/2]$, integrate its variance, substitute $\Delta_B \approx 2x_{\max}/2^B$ and crest factor $\mathrm{CF} = x_{\max}/\sigma_x$ (peak over RMS, $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}\mathrm{CF}$), and take $10\log_{10}$:
+
+$$
+\begin{aligned}
+\mathbb{E}\bigl[e^2\bigr] &= \frac{1}{\Delta_B}\int_{-\Delta_B/2}^{\Delta_B/2} e^2\,\mathrm{d}e = \frac{\Delta_B^2}{12}, \\
+\mathrm{SQNR} &= \frac{\sigma_x^2}{\Delta_B^2/12} = \frac{12\,\sigma_x^2}{4x_{\max}^2 / 2^{2B}} = \frac{3 \cdot 2^{2B}}{\mathrm{CF}^2}, \\
+10\log_{10}(\mathrm{SQNR}) &= 10\log_{10}(3) + 20\log_{10}(2)\,B - 20\log_{10}(\mathrm{CF})
+\end{aligned}
+$$
+
+> **Symbol quick-key**: Canceling variance denominator $12$ against half-range factor $4$ leaves $3$, where $10\log_{10}(3) \approx 4.7712\ \mathrm{dB}$ and $20\log_{10}(2) \approx 6.0206\ \mathrm{dB}$.
+
+This gives the unified SQNR law aligned with [Chapter 0 §0.1.2](00_math-foundations.md#sec-0-1-2):
 
 $$
 \mathbb{E}\bigl[e^2\bigr] = \frac{\Delta_B^2}{12}, \qquad \mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \approx 6.0206\,B + 4.7712 - \mathrm{CF}_{\mathrm{dB}} \tag{14-11}
@@ -361,18 +440,45 @@ $$
 > **30-Second Check (`E14-07` & `1.6-bit` Ternary Size)**:
 >
 > - **Sine-Wave Crest-Factor Alignment**: For a sine wave ($\mathrm{CF}_{\mathrm{dB}} = 3.0103\ \mathrm{dB}$), Eq. `(14-11)` predicts $6.0206\times 8 + 4.7712 - 3.0103 = \mathbf{49.93\ \mathrm{dB}}$ (`E14-07` measures **`49.95 dB`**, and **`25.09 dB`** for INT4). Asymmetric INT4 lifts non-negative ReLU activations from `17.63 dB` to **`24.31 dB`** (`+6.68 dB`); per-channel INT4 rescues a `12×`-outlier weight matrix from `7.25 dB` to **`18.92 dB`** (`+11.66 dB`).
-> - **1.6-bit Ternary Size & `KittenTTS 2`**: Restricting weights to $\{-1, 0, +1\}$ yields entropy $\log_2 3 \approx \mathbf{1.585\ \mathrm{bit}}$ per weight. Packing 5 ternary weights into 1 byte ($3^5 = 243 < 256$) achieves exactly **`1.60 bit/param`** (`0.20 B/param`). For **`KittenTTS 2`** (1.7B parameters), pure ternary weight mass is $1.7\times 10^9 \times 0.20 = 3.40\times 10^8\ \mathrm{B} \approx \mathbf{324.2\ \mathrm{MiB}}$ (decimal `340 MB`); adding group scales, vocabulary, and high-fidelity acoustic heads brings the full package to **`~492 MB` decimal (`~469 MiB`)**—less than one-sixth of FP16 (`3.17 GiB`).
+> - **1.6-bit Ternary Size & `KittenTTS 2`**: Restricting weights to $\{-1, 0, +1\}$ yields entropy $\log_2 3 \approx \mathbf{1.585\ \mathrm{bit}}$ per weight. Five ternary weights span $3^5 = 243 \le 256$ states, fitting cleanly inside 1 byte (8 bits) for exactly $8/5 = \mathbf{1.60\ \mathrm{bit/param}}$ (`0.20 B/param`). For **`KittenTTS 2`** (1.7B parameters), pure ternary weight mass is $1.7\times 10^9 \times 0.20 = 3.40\times 10^8\ \mathrm{B} \approx \mathbf{324.2\ \mathrm{MiB}}$ (decimal `340 MB`); adding group scales, vocabulary, and high-fidelity acoustic heads brings the full package to **`~492 MB` decimal (`~469 MiB`)**—less than one-sixth of FP16 (`3.17 GiB`).
 
 <details data-pdf-mode="open-compact">
-<summary>Advanced Derivation: Second-Order Hessian Sensitivity, the 4×-Per-Bit Law, and DP Bit-Width Allocation (Eq. 14-12, E14-11)</summary>
+<summary>Advanced Derivation: Second-Order Hessian Sensitivity, the 4x-Per-Bit Law, and DP Bit-Width Allocation (Eq. 14-12, E14-11)</summary>
 
-Identical parameter perturbations $\Delta\mathbf{w} = \widehat{\mathbf{w}} - \mathbf{w}$ barely ripple a flat plain (redundant inner LLM layers) yet cause loss to spike on a sharp ridge (vocoder output layers driving 24 kHz waveforms). Expanding loss to second order around convergence ($\nabla\mathcal{L}\approx\mathbf{0}$, full derivation in [Appendix C §23.6](23_appendix-advanced-math.md#sec-23-6)), where $H_{jj}$ is the diagonal Hessian curvature, $N_l$ and $B_l$ are layer-$l$ parameter count and allocated bit width, and $\bar{B}$ is the average bit budget:
+Identical parameter perturbations $\Delta\mathbf{w} = \widehat{\mathbf{w}} - \mathbf{w}$ barely ripple a flat plain (redundant inner LLM layers) yet cause loss to spike on a sharp ridge (vocoder output layers driving 24 kHz waveforms). At a converged minimum, first-order slope vanishes ($\nabla\mathcal{L} \approx \mathbf{0}$); assuming independent zero-mean rounding errors cancels off-diagonal cross terms, reducing the second-order Taylor expansion (full proof in [Appendix C §23.6](23_appendix-advanced-math.md#sec-23-6)) to a diagonal curvature sum:
 
 $$
-\Delta\mathcal{L}(\mathbf{w}) \approx \frac{1}{2}\Delta\mathbf{w}^\top \mathbf{H}\,\Delta\mathbf{w} \approx \frac{1}{2}\sum_{j} H_{jj}\,(\Delta w_j)^2, \qquad \min_{\{B_l\}} \sum_{l=1}^{L_{\mathrm{lyr}}} \Delta\mathcal{L}_l(B_l) \quad \text{s.t.}\quad \frac{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l B_l}{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l} \le \bar{B} \tag{14-12}
+\Delta\mathcal{L}(\mathbf{w}) \approx \frac{1}{2}\Delta\mathbf{w}^\top \mathbf{H}\,\Delta\mathbf{w} \approx \frac{1}{2}\sum_{j} H_{jj}\,(\Delta w_j)^2
 $$
 
-Substituting Eq. `(14-11)` gives $\Delta\mathcal{L}_l(B_l) \propto \bar{H}_l 4^{-B_l}$—the **4×-per-bit law**: every additional bit cuts layer MSE by `4×`. Because a vocoder maps directly to waveforms across $1920\times$ upsampling, its Gauss–Newton curvature $\mathbf{H} \approx \mathbf{J}_y^\top \mathbf{J}_y$ exceeds inner Thinker layers by ~$10^3\times$. In `E14-11`, exact dynamic programming over four layers with curvatures `[1, 2, 80, 2000]` under budget $\bar{B}=8$ selects **`[4, 4, 8, 16]`**, cutting total perturbation to `0.408216`—**`1.89×`** lower than uniform 8-bit (`0.77091`).
+Allocating per-layer bit widths $\{B_l\}$ across all $L_{\mathrm{lyr}}$ layers under average budget $\bar{B}$ solves the constrained minimization:
+
+$$
+\min_{\{B_l\}} \sum_{l=1}^{L_{\mathrm{lyr}}} \Delta\mathcal{L}_l(B_l) \qquad \text{s.t.}\qquad \frac{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l B_l}{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l} \le \bar{B} \tag{14-12}
+$$
+
+| Symbol | Plain-English Meaning | Engineering Role |
+|---|---|---|
+| $\nabla\mathcal{L},\; \mathbf{H}$ | First-order loss gradient and second-order curvature (Hessian) matrix | $\nabla\mathcal{L}\approx\mathbf{0}$ at convergence; $\mathbf{H}$ governs sensitivity |
+| $H_{jj},\; \bar{H}_l$ | Diagonal curvature of weight $j$ and mean curvature of layer $l$ | Larger curvature means sharper loss sensitivity to rounding |
+| $\mathbf{J}_y^\top \mathbf{J}_y$ | Gauss–Newton curvature approximation via output Jacobian | Vocoder $1920\times$ upsampling amplifies it ~$10^3\times$ over LLM layers |
+| $N_l,\; B_l,\; \bar{B}$ | Layer-$l$ parameter count, allocated bit width, and average bit budget | Knapsack item size, decision variable, and total budget |
+
+**Two-Line Bridge to the 4×-Per-Bit Law**: Since quantization step size halves with each extra bit ($\Delta_{B_l} \propto 2^{-B_l}$), substituting into mean-squared rounding error gives:
+
+$$
+\mathbb{E}\bigl[(\Delta w)^2\bigr] = \frac{\Delta_{B_l}^2}{12} \propto \bigl(2^{-B_l}\bigr)^2 = 4^{-B_l} \quad\Longrightarrow\quad \Delta\mathcal{L}_l(B_l) \propto \bar{H}_l \cdot 4^{-B_l}
+$$
+
+Thus every extra bit cuts a layer's loss perturbation by `4×`. In `E14-11`, exact DP over four equal-size layers with curvatures `[1, 2, 80, 2000]` under budget $\bar{B}=8$ chooses **`[4, 4, 8, 16]`**, contrasting with uniform 8-bit as follows:
+
+| Layer | Curvature $\bar{H}_l$ | Uniform `[8,8,8,8]` Loss | Mixed `[4,4,8,16]` Bits | Mixed Loss | Engineering Takeaway |
+|---|---:|---:|---:|---:|---|
+| **Layer 1** | `1` | `0.000428` | `4-bit` | `0.114545` | Flat layer donates `4 bits` with modest rise |
+| **Layer 2** | `2` | `0.000753` | `4-bit` | `0.262216` | Flat layer donates `4 bits` to fund tail layer |
+| **Layer 3** | `80` | `0.031446` | `8-bit` | `0.031446` | Retains mid-tier precision |
+| **Layer 4** | **`2000`** | **`0.738283`** | **`16-bit`** | **`0.000010`** | Steep output layer gains `8 bits`, erasing main loss |
+| **Total** | Avg `8 bit` | **`0.770910`** | Avg `8 bit` | **`0.408216`** | **Identical budget, `1.89×` lower total distortion** |
 
 </details>
 
@@ -397,8 +503,8 @@ The geometry is transparent: high-amplitude lexical directions (`±2.40`) sit fa
 <details data-pdf-mode="open-compact">
 <summary>Extended Mechanisms: Orthogonal Rotation Smoothing (QuaRot / SpinQuant) and KIVI Asymmetric 2-bit KV Compression</summary>
 
-- **Orthogonal Rotation Smoothing**: Exploiting invariance $(\mathbf{X}\mathbf{Q}^\top)(\mathbf{Q}\mathbf{W}) = \mathbf{X}\mathbf{W}$ for $\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$, right-multiplying a spike `[10.0, 0.2]` by a $2\times 2$ Hadamard matrix flattens it to `[7.212, 6.930]`. **QuaRot** (`2404.00456`) uses randomized Hadamard rotations for Llama-2-70B `W4A4KV4` (PPL `3.32 → 3.79`), and **SpinQuant** (`2405.16406`) learns fusible rotations on the Stiefel manifold to lift Mistral-7B `W4A4KV4` 8-task mean from `52.4%` to `68.6%`. Rotation flattens outliers but still requires Red Line #4 paralinguistic probes.
-- **KIVI Asymmetric 2-bit KV Compression** (`2402.02750`): Key outliers persist along fixed channels and must be **quantized per-channel** ($G=32$; misapplying per-token blows relative error from `9.60` to `47.00`). Values lack fixed outlier channels and must be **quantized per-token** (misapplying per-channel jumps error from `3.55` to `49.89`). Keeping a recent $R=128$-step **FP16 residual window** cuts peak VRAM by `2.6×` and lifts throughput `2.35×–3.47×`.
+- **Orthogonal Rotation Smoothing**: Exploiting invariance $(\mathbf{X}\mathbf{Q}^\top)(\mathbf{Q}\mathbf{W}) = \mathbf{X}\mathbf{W}$ for $\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$, right-multiplying a spike `[10.0, 0.2]` by the $2\times 2$ Hadamard matrix $\mathbf{H}_2 = \frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1 \\ 1 & -1\end{bmatrix}$ gives $[(10.0+0.2)/\sqrt{2},\; (10.0-0.2)/\sqrt{2}] = \mathbf{[7.212,\; 6.930]}$, flattening the spike immediately. **QuaRot** (`2404.00456`) uses randomized Hadamard rotations for Llama-2-70B `W4A4KV4` (PPL `3.32 → 3.79`), and **SpinQuant** (`2405.16406`) learns fusible rotations on the Stiefel manifold (the smooth surface of all orthogonal matrices) to lift Mistral-7B `W4A4KV4` 8-task mean from `52.4%` to `68.6%`. Rotation flattens outliers but still requires Red Line #4 paralinguistic probes.
+- **KIVI Asymmetric 2-bit KV Compression** (`2402.02750`): Picture the KV cache as a 2D grid with rows = token steps and columns = feature channels. Key outliers form vertical stripes along fixed channels and must be **quantized per column (per-channel)** ($G=32$; quantizing per row blows relative error from `9.60` to `47.00`). Values have no fixed outlier columns—outliers scatter across individual time rows—and must be **quantized per row (per-token)** (quantizing per column jumps error from `3.55` to `49.89`). Keeping a recent $R=128$-step **FP16 residual window** cuts peak VRAM by `2.6×` and lifts throughput `2.35×–3.47×`.
 
 </details>
 
@@ -406,9 +512,9 @@ The geometry is transparent: high-amplitude lexical directions (`±2.40`) sit fa
 
 ### 14.3.3 Subsystem 2: Audio Encoder Activation Red Line (`W4A8` vs. `W4A4`)
 
-Audio encoders (Conformer, Whisper Encoder, AuT) directly ingest high-dynamic-range vowels alongside faint fricatives (/s/, /sh/, /f/ at 4–7 kHz) spanning tens of decibels. Plugging a noisy vowel-plus-fricative crest factor $\mathrm{CF}\approx 8$ (`18.06 dB`) into Eq. `(14-11)` forces INT4 activation SQNR down to ~`10.8 dB`, closely matching `E14-09`'s measured `8.59 dB`.
+Audio encoders (Conformer, Whisper Encoder, AuT) directly ingest high-dynamic-range vowels alongside faint fricatives (/s/, /sh/, /f/ at 4–7 kHz) spanning tens of decibels. Plugging a noisy vowel-plus-fricative crest factor $\mathrm{CF}\approx 8$ (`18.06 dB`) into Eq. `(14-11)` forces INT4 activation SQNR down to $6.0206\times 4 + 4.7712 - 18.06 = \mathbf{10.79\ \mathrm{dB}}$ (~`10.8 dB`), closely matching `E14-09`'s measured `8.59 dB`.
 
-Two published studies draw a crisp boundary: **(1) Conformer QAT** (`arXiv:2203.15952` Table 1): on LibriSpeech `test-clean / test-other`, Conformer-L FP32 scores `2.0% / 4.4%`, `W4A8` holds steady at `2.1% / 4.4%`, while pushing activations to INT4 (`W4A4`) spikes WER to `3.1% / 8.2%` (`+3.8 pp`). **(2) Whisper-small PTQ** (`arXiv:2511.08093` Table 2): versus FP32 (`3.48% / 11.88%`), dynamic INT8 cuts footprint `-57%` while holding `test-other` at `10.65%`, whereas naive 4-bit PTQ degrades `test-other` by `+1.61` to `+2.21 pp`.
+Two published studies draw a crisp boundary: **(1) Conformer QAT** (quantization-aware training, simulating low-bit rounding during training, `arXiv:2203.15952` Table 1): on LibriSpeech `test-clean / test-other`, Conformer-L FP32 scores `2.0% / 4.4%`, `W4A8` holds steady at `2.1% / 4.4%`, while pushing activations to INT4 (`W4A4`) spikes WER to `3.1% / 8.2%` (`+3.8 pp`). **(2) Whisper-small PTQ** (post-training quantization without retraining, `arXiv:2511.08093` Table 2): versus FP32 (`3.48% / 11.88%`), dynamic INT8 cuts footprint `-57%` while holding `test-other` at `10.65%`, whereas naive 4-bit PTQ degrades `test-other` by `+1.61` to `+2.21 pp`.
 
 `E14-09` replicates this gap on noisy 8 dB SNR fricatives: `W4A8` achieves **`26.71 dB`** activation SQNR, **`26.57 dB`** reconstruction SI-SDR, and **`-18.84 dB`** fricative error; switching to `W4A4` collapses them to **`8.59 dB`**, **`9.89 dB`**, and **`-2.06 dB`** (`+16.78 dB` degradation).
 
@@ -422,7 +528,9 @@ Two published studies draw a crisp boundary: **(1) Conformer QAT** (`arXiv:2203.
 
 ### 14.3.4 Core Group 7: BigVGAN `Snake` Quantization Cliff & `T-Mimi` Mixed Precision
 
-Neural codec decoders and vocoders (HiFi-GAN, BigVGAN, Mimi, Code2Wav) sit directly on the 24 kHz waveform output and form the most fragile link in the stack. Beyond 15-level INT4 flattening upper harmonics, breaking transposed-convolution polyphase cancellation (checkerboard aliasing), and knocking GAN generators off-manifold, **BigVGAN's periodic `Snake` activation directly amplifies quantization phase offsets** into metallic screeching (`E14-10`):
+Neural codec decoders and vocoders (HiFi-GAN, BigVGAN, Mimi, Code2Wav) sit directly on the 24 kHz waveform output and form the most fragile link in the stack. **Why did BigVGAN invent the periodic `Snake` activation?** Natural speech consists of periodic pitch harmonics, whereas piecewise-linear ReLU struggles to extrapolate periodic waveforms smoothly; BigVGAN adds $\frac{1}{\alpha}\sin^2(\alpha x)$ to give the network a periodic inductive bias—yet the same periodicity amplifies quantization phase offsets into metallic buzzing.
+
+Using the double-angle identity $\sin^2(\alpha x) = \frac{1-\cos(2\alpha x)}{2}$ yields the first and second derivatives cleanly (`E14-10`):
 
 $$
 \mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x) \tag{14-13}
@@ -435,7 +543,19 @@ $$
 | $1+\sin(2\alpha x)$ | First Gain | Local linear slope peaking at `2×` amplification | Dimensionless in $[0, 2]$ |
 | $2\alpha\cos(2\alpha x)$ | Curvature | Second-order curvature scaling linearly with $\alpha$ | Real; second-harmonic distortion scales as $\alpha\,\delta x^2$ |
 
-> **30-Second Check & Degenerate Limit (`E14-10`)**: At $\alpha = 5.0$, even a small 4-bit offset $\delta x = 0.05$ shifts phase by $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$, exciting strong second-harmonic metallic buzz via $\sin(2\alpha x)$ and $\alpha\delta x^2$. In `E14-10`'s toy vocoder, inner INT8 + tail FP32 preserves **`41.54 dB`** SI-SDR (high-frequency spurs `-23.19 dB`), full INT8 drops to `37.33 dB`, and full INT4 falls off a cliff to **`12.45 dB`** with spurs surging to **`+6.37 dB`** (`+29.56 dB` worse). See **Figure 14-SVG panel `(b)`** (where `Snake(x)` parameter `a` corresponds to $\alpha$ here, alongside Group A real-speech audition `SI-SDR 34.7→7.4 dB`, distinct from `E14-10`'s toy kernel `41.54→12.45 dB`, and the `T-Mimi` 50k-step `PESQ −0.67` red-line card). **Degenerate Limit**: As $\alpha \to 0^+$, $\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$, collapsing to identity with zero phase amplification.
+Expanding the quantization perturbation $x \to x + \delta x$ to second order reveals the exact source of metallic buzzing:
+
+$$
+\begin{aligned}
+\mathrm{Snake}_\alpha(x + \delta x) - \mathrm{Snake}_\alpha(x)
+&\approx \mathrm{Snake}'_\alpha(x)\,\delta x + \frac{1}{2}\mathrm{Snake}''_\alpha(x)\,(\delta x)^2 \\
+&= \bigl(1 + \sin(2\alpha x)\bigr)\,\delta x + \alpha\cos(2\alpha x)\,(\delta x)^2
+\end{aligned}
+$$
+
+> **Symbol quick-key**: The linear term modulates rounding noise $\delta x$ by $\sin(2\alpha x)$ directly into **second-harmonic** spurs, while the quadratic term $\alpha\cos(2\alpha x)(\delta x)^2$ scales linearly with frequency parameter $\alpha$.
+
+> **30-Second Check & Degenerate Limit (`E14-10`)**: At $\alpha = 5.0$, even a small 4-bit offset $\delta x = 0.05$ shifts phase by $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$, exciting strong second-harmonic metallic buzz via $\sin(2\alpha x)$ and $\alpha(\delta x)^2$. In `E14-10`'s toy vocoder, inner INT8 + tail FP32 preserves **`41.54 dB`** SI-SDR (high-frequency spurs `-23.19 dB`), full INT8 drops to `37.33 dB`, and full INT4 falls off a cliff to **`12.45 dB`** with spurs surging to **`+6.37 dB`** (`+29.56 dB` worse). See **Figure 14-SVG panel `(b)`** (`Snake(x), α=5`), alongside Group A real-speech audition `SI-SDR 34.7→7.4 dB` (distinct from `E14-10`'s toy kernel `41.54→12.45 dB`) and the `T-Mimi` 50k-step `PESQ −0.67` red-line card. **Degenerate Limit**: As $\alpha \to 0^+$, $\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$, collapsing to identity with zero phase amplification.
 
 Meta's **`T-Mimi`** (`arXiv:2601.20094`, 12 causal Transformer layers $T_{1\text{–}12}$ + linear waveform head $L$) confirms this exact hierarchy via layerwise QAT (full-training §4.2.2 vs. 50k-step Table 2 protocol boundaries documented in [`docs/source-authority.md`](../docs/source-authority.md)):
 
@@ -462,7 +582,7 @@ In parallel, **`BitTTS`** (`arXiv:2506.03515`) applies 1.58-bit ternary QAT to c
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Lab 6 Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator
-      <span class="sim-embed-sub">Switch between 7B dense / 30B-A3B MoE, 3-subsystem precisions (including 1.6-bit ternary), and edge-cloud presets (KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot) in Panel A to verify single-H100 VRAM and concurrency caps, sweep heavy-tail kurtosis κ, and audition the full-INT4 vocoder metallic buzz counterexample (50k-step PESQ 2.99 vs. 2.32)</span>
+      <span class="sim-embed-sub">Switch between 7B dense / 30B-A3B MoE, 3-subsystem precisions (including 1.6-bit ternary), and edge-cloud presets (KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot) in Tab 6A to verify single-H100 VRAM and concurrency caps, sweep heavy-tail kurtosis κ, and audition the full-INT4 vocoder metallic buzz counterexample (50k-step PESQ 2.99 vs. 2.32)</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
@@ -480,13 +600,13 @@ In parallel, **`BitTTS`** (`arXiv:2506.03515`) applies 1.58-bit ternary QAT to c
 
 ## 14.4 `[★★ Advanced]` Few-Step Flow-Matching Distillation & Long-Audio Dynamic Compute
 
-Even after stage disaggregation and heterogeneous quantization, two compute mountains remain: multi-step flow matching with CFG still burns `20–64 NFE` on generation TTFA, while 1 hour of `25–50 Hz` audio produces `90K–180K` tokens that overwhelm $O(S^2)$ prefill. This section covers **few-step flow-matching distillation (`1–4 NFE`)** and **time/depth dual-axis dynamic compute**: the main body covers physical mechanisms, benchmark anchors, and the closed-form `SPAR-K` steady-state derivation, while the five distillation equation families and time-axis pruning details fold into expandable drawers.
+Even after stage disaggregation and heterogeneous quantization, two compute mountains remain: multi-step flow matching with **CFG (classifier-free guidance, running both conditional and unconditional passes every step)** still burns `20–64` **NFE (number of function evaluations, i.e., full neural forward passes)** on generation TTFA, while 1 hour of `25–50 Hz` audio produces `90K–180K` tokens that overwhelm $O(S^2)$ prefill. This section covers **few-step flow-matching distillation (`1–4 NFE`)** and **time/depth dual-axis dynamic compute**: the main body covers physical mechanisms, benchmark anchors, and the closed-form `SPAR-K` steady-state derivation, while the five distillation equation families and time-axis pruning details fold into expandable drawers.
 
 <a name="sec-14-4-1"></a>
 
 ### 14.4.1 Few-Step Flow-Matching Distillation (`1–4 NFE`): From Curved-Spiral Divergence to MeanFlow / LSD
 
-Standard flow matching learns instantaneous tangent velocity $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau)$. Forcing a curved velocity field into 2 Euler steps is like driving blindfolded along the tangent off a mountain hairpin: in `E14-12`'s curved spiral ($\omega=2.4, \lambda=1.6$), 2-step Euler has a per-step amplification factor of `1.217 > 1` and terminal error **`2.99541`** (versus `0.007787` for 16-step midpoint). Directly learning average chord velocity or flow maps from $\tau_{\mathrm{src}}$ to $\tau_{\mathrm{dst}}$ (Consistency, Shortcut, MeanFlow, LSD) drives error to machine zero while folding CFG into a single pass.
+Standard flow matching learns instantaneous tangent velocity $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau)$. Forcing a curved velocity field into 2 Euler steps is like driving blindfolded along the tangent off a mountain hairpin: in `E14-12`'s 2D inward-spiraling toy flow (a curved velocity field spiraling toward a target with spin rate $\omega=2.4$ and decay $\lambda=1.6$; exact ODE in `E14-12`), 2-step Euler has a per-step amplification factor of `1.217 > 1` and terminal error **`2.99541`** (versus `0.007787` for 16-step midpoint). Directly learning average chord velocity or flow maps from $\tau_{\mathrm{src}}$ to $\tau_{\mathrm{dst}}$ (Consistency, Shortcut, MeanFlow, LSD) drives error to machine zero while folding CFG into a single pass.
 
 > **Live Audition Set (Group C · Few-Step ODE Distillation, 16 kHz / 2.56 s, derived from real English female speech `en_female_clean.wav`, shared gain `1.1806`; lower volume before listening)**: 16-step midpoint reference [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) | Naive 2-step Euler collapse [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) (SI-SDR `-19.68 dB`, mean latent L2 error `4.3203`, severe overshoot and spectral muffling) | 2-step MeanFlow distilled [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) (SI-SDR `18.88 dB`, mean latent L2 error `0.0`, clean recovery at `8×` fewer steps).
 
@@ -507,17 +627,24 @@ This block follows global symbols `N2` (flow time $\tau \in [0, 1]$, endpoints $
   $$
   \mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - (w_{\mathrm{cfg}} - 1)\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{14-15}
   $$
-- **3. Shortcut Models (`2410.12557`)**: Condition on step size $\delta$ and enforce binary self-consistency (exact flow residual `0.0` in `E14-13`):
+- **3. Shortcut Models (`2410.12557`)**: Enforce the self-consistency rule that **"taking one large step $2\delta$ averages two consecutive half-steps $\delta$"** (exact flow residual `0.0` in `E14-13`):
   $$
   \mathbf{s}_\theta(\mathbf{z}_\tau, \tau, 2\delta) = \frac{1}{2}\Bigl[\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta) + \mathbf{s}_\theta\!\bigl(\mathbf{z}_\tau + \delta\,\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta),\; \tau + \delta,\; \delta\bigr)\Bigr] \tag{14-16}
   $$
-- **4. MeanFlow Average-Velocity Identity (`2505.13447`)**: Check on 1D parabola $z(\tau)=\tau^2$: $v(\tau)=2\tau$ and average velocity $u = \tau_{\mathrm{src}}+\tau_{\mathrm{dst}}$, so $v(\tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}}-\tau_{\mathrm{src}})\frac{\mathrm{d}u}{\mathrm{d}\tau_{\mathrm{src}}} = 2\tau_{\mathrm{src}} + (\tau_{\mathrm{dst}}-\tau_{\mathrm{src}}) = u$. Differentiating $(\tau_{\mathrm{dst}}-\tau_{\mathrm{src}})\mathbf{u} = \int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}(\mathbf{z}_s,s)\mathrm{d}s$ with respect to $\tau_{\mathrm{src}}$ gives (`E14-13` central-difference residual `6.36e-11`):
+- **4. MeanFlow Average-Velocity Identity (`2505.13447`)**: Check on 1D parabola $z(\tau)=\tau^2$ ($v(\tau)=2\tau$, average velocity $u = \tau_{\mathrm{src}}+\tau_{\mathrm{dst}}$), where $v(\tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}}-\tau_{\mathrm{src}})\frac{\mathrm{d}u}{\mathrm{d}\tau_{\mathrm{src}}} = 2\tau_{\mathrm{src}} + (\tau_{\mathrm{dst}}-\tau_{\mathrm{src}}) = u$. In higher dimensions, take the total derivative of $(\tau_{\mathrm{dst}}-\tau_{\mathrm{src}})\mathbf{u} = \int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}(\mathbf{z}_s,s)\mathrm{d}s$ with respect to the lower limit $\tau_{\mathrm{src}}$:
+  - Product rule on the left yields $-\mathbf{u} + (\tau_{\mathrm{dst}}-\tau_{\mathrm{src}})\frac{\mathrm{d}\mathbf{u}}{\mathrm{d}\tau_{\mathrm{src}}}$;
+  - Fundamental theorem of calculus on the right yields $-\mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}})$;
+  - Rearranging and applying the chain rule $\frac{\mathrm{d}\mathbf{u}}{\mathrm{d}\tau_{\mathrm{src}}} = \frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v} + \frac{\partial \mathbf{u}}{\partial \tau_{\mathrm{src}}}$ (computing $\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v}$ via **JVP, Jacobian–vector product** autodiff; `E14-13` residual `6.36e-11`) gives:
   $$
   \mathbf{u}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\!\left(\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v} + \frac{\partial \mathbf{u}}{\partial \tau_{\mathrm{src}}}\right) \tag{14-17}
   $$
-- **5. JVP-Free Integral Mean Velocity (`IntMeanFlow` `2510.07979`) & Lagrangian Self-Distillation (LSD `2505.18825`)**: The former avoids spatial JVP via teacher interval integrals; the latter fits flow maps $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$ without a teacher (`E14-13` 1-step error `2.29e-16`), powering Kyutai CALM / Pocket-TTS (`6×` real-time on dual-core M4 CPU):
+- **5. JVP-Free Integral Mean Velocity (`IntMeanFlow` `2510.07979`)**: Averages teacher velocities directly across $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$, eliminating memory-heavy JVP backpropagation:
   $$
-  \mathbf{u}_{\mathrm{int}}(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_s, s)\,\mathrm{d}s, \qquad \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{14-18}
+  \mathbf{u}_{\mathrm{int}}(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_s, s)\,\mathrm{d}s
+  $$
+- **6. Lagrangian Self-Distillation (LSD `2505.18825`)**: Fits flow maps $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$ without a teacher (`E14-13` 1-step error `2.29e-16`), powering Kyutai CALM / Pocket-TTS (`6×` real-time on dual-core M4 CPU):
+  $$
+  \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{14-18}
   $$
 
 | Representative System | Reference | Core Mechanism | Target NFE | Representative Measured Result |
@@ -539,11 +666,19 @@ Understanding-side acceleration attacks **time length $S$ (`Triage`, `AudioTETRI
 <details data-pdf-mode="open-compact">
 <summary>Advanced Expansion: Time-Axis Closed-Form Pruning Triage (Eq. 14-19) and Geometric Transition Selection AudioTETRIS (Eq. 14-20)</summary>
 
-- **`Triage` Pre-Prefill Closed-Form Ridge Pruning** (`arXiv:2609.38878`): Fits internal LLM attention importance $\mathbf{a}$ directly from audio encoder features $\mathbf{H}$ (with an unpenalized intercept column $\mathbf{1}$), pruning redundant frames at keep rate $\rho_{\mathrm{keep}}$ before prefill so quadratic attention cost drops by $1 - \rho_{\mathrm{keep}}^2$. In the paper, this expands Qwen2.5-Omni-3B's effective window from `22 min` to `62 min`; toy simulation `E14-14` keeps `35.5%` of frames, giving a `61.97 min` effective window, **`87.4%`** prefill attention savings, and synthetic $R^2=0.809$:
+- **`Triage` Pre-Prefill Closed-Form Ridge Pruning** (`arXiv:2609.38878`): Fits internal LLM attention importance $\mathbf{a}$ directly from audio encoder features $\mathbf{H}$ (with an unpenalized intercept column $\mathbf{1}$), pruning redundant frames at keep rate $\rho_{\mathrm{keep}}$ before prefill. **Why does attention cost drop quadratically?** Self-attention computes an $S \times S$ score matrix; shrinking length to $\rho_{\mathrm{keep}} S$ scales both height and width, leaving $\rho_{\mathrm{keep}}^2 S^2$ entries and saving $1 - \rho_{\mathrm{keep}}^2$. In the paper, this expands Qwen2.5-Omni-3B's effective window from `22 min` to `62 min`; toy simulation `E14-14` keeps `35.5%` of frames, giving a `61.97 min` effective window, **`87.4%`** prefill attention savings, and synthetic $R^2=0.809$:
   $$
   \mathbf{w}^* = \bigl(\mathbf{H}^\top \mathbf{H} + \lambda \mathbf{I}\bigr)^{-1}\mathbf{H}^\top \mathbf{a}, \qquad \hat{a}_t = \mathbf{h}_t^\top \mathbf{w}^*, \qquad \Delta \mathrm{FLOP}_{\mathrm{attn}} = 1 - \rho_{\mathrm{keep}}^2 \tag{14-19}
   $$
-- **`AudioTETRIS` Acoustic Geometric Transition Pruning** (`arXiv:2610.13600`): Steady vowels barely change across adjacent frames, whereas brief consonant bursts spike local feature transitions $g_t$. At `75%` pruning in `E14-15`, uniform $4\times$ striding recalls only `30.0%` of consonant bursts (`31.62%` transition energy), whereas Eq. `(14-20)` recalls **`100.0%`** (`88.09%` energy):
+
+  | Symbol | Plain-English Meaning | Role & Typical Value |
+  |---|---|---|
+  | $\mathbf{H},\; \mathbf{h}_t$ | Audio encoder feature matrix and frame-$t$ feature vector | Input features (with intercept $\mathbf{1}$) |
+  | $\mathbf{a},\; \hat{a}_t$ | Calibrated LLM attention importance and linear prediction | Target & pre-prefill keep score |
+  | $\lambda,\; \mathbf{w}^*$ | Ridge penalty and closed-form linear weight vector | $\lambda=0.01$, fitted once offline |
+  | $\rho_{\mathrm{keep}},\; \Delta \mathrm{FLOP}_{\mathrm{attn}}$ | Retained frame ratio and quadratic attention FLOP savings | `0.355` $\to$ saves `87.4%` |
+
+- **`AudioTETRIS` Acoustic Geometric Transition Pruning** (`arXiv:2610.13600`): Steady vowels barely change across adjacent frames (e.g., scalar frames `[1, 1, 1]` give middle transition $|1-1|+|1-1|=0$), whereas brief consonant bursts spike local feature transitions $g_t$ (`[1, 5, 1]` gives $|5-1|+|1-5|=8$). At `75%` pruning in `E14-15`, uniform $4\times$ striding recalls only `30.0%` of consonant bursts (`31.62%` transition energy), whereas Eq. `(14-20)` recalls **`100.0%`** (`88.09%` energy):
   $$
   g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{14-20}
   $$
@@ -570,10 +705,22 @@ $$
 | $\lambda_{\mathrm{kv}},\; \delta_{\mathrm{sh}}$ | Dynamics | Per-step drift decay rate and shallow-exit drift injection | $\lambda_{\mathrm{kv}}\in(0,1)$ (`0.94`), $\delta_{\mathrm{sh}}>0$ (`0.06`) |
 | $\kappa_{\mathrm{ref}}$ | Control | Residual drift retention factor after full-depth refresh | $(0, 1)$ (`0.08`; smaller means cleaner reset) |
 
-> **Zero-Skip `SPAR-K` Steady-State Derivation & 30-Second Check**: Let $e_0^*$ be steady-state drift immediately after a full refresh. After $P-1$ shallow steps $e_k = \lambda_{\mathrm{kv}} e_{k-1} + \delta_{\mathrm{sh}}$, geometric summation yields pre-refresh peak $e_{\mathrm{peak}}^* = \lambda_{\mathrm{kv}}^{P-1} e_0^* + \delta_{\mathrm{sh}}\frac{1-\lambda_{\mathrm{kv}}^{P-1}}{1-\lambda_{\mathrm{kv}}}$. Step $P$ resets the next cycle to $e_0^* = \kappa_{\mathrm{ref}} e_{\mathrm{peak}}^*$. Substituting back and collecting $(1 - \kappa_{\mathrm{ref}}\lambda_{\mathrm{kv}}^{P-1}) e_{\mathrm{peak}}^* = \delta_{\mathrm{sh}}\frac{1-\lambda_{\mathrm{kv}}^{P-1}}{1-\lambda_{\mathrm{kv}}}$ produces the exact right-hand side of Eq. `(14-21)`.
+> **Zero-Skip `SPAR-K` Steady-State Derivation & Frame-by-Frame Trace**: Let $e_0^*$ be steady-state drift immediately after a full refresh. Writing the first two shallow steps explicitly gives $e_1 = \lambda_{\mathrm{kv}} e_0^* + \delta_{\mathrm{sh}}$ and $e_2 = \lambda_{\mathrm{kv}}^2 e_0^* + \delta_{\mathrm{sh}}(1 + \lambda_{\mathrm{kv}})$; after $P-1$ steps, geometric summation yields pre-refresh peak $e_{\mathrm{peak}}^* = \lambda_{\mathrm{kv}}^{P-1} e_0^* + \delta_{\mathrm{sh}}\frac{1-\lambda_{\mathrm{kv}}^{P-1}}{1-\lambda_{\mathrm{kv}}}$. Step $P$ resets the next cycle to $e_0^* = \kappa_{\mathrm{ref}} e_{\mathrm{peak}}^*$; substituting back and collecting $(1 - \kappa_{\mathrm{ref}}\lambda_{\mathrm{kv}}^{P-1}) e_{\mathrm{peak}}^* = \delta_{\mathrm{sh}}\frac{1-\lambda_{\mathrm{kv}}^{P-1}}{1-\lambda_{\mathrm{kv}}}$ produces the right-hand side of Eq. `(14-21)`.
 >
 > - **Degenerate Limits**: Without refresh ($P \to \infty$), $\lambda_{\mathrm{kv}}^{P-1} \to 0$ and drift approaches the continuous-exit fixed point $e_\infty = \delta_{\mathrm{sh}}/(1-\lambda_{\mathrm{kv}}) = 0.06/0.06 = \mathbf{1.0}$. Under exact reset ($\kappa_{\mathrm{ref}} = 0$), the second denominator factor reduces to `1`.
-> - **Numerical Check (`E14-16`)**: Plugging $\lambda_{\mathrm{kv}}=0.94,\ \delta_{\mathrm{sh}}=0.06,\ \kappa_{\mathrm{ref}}=0.08,\ P=4$ gives $e_{\mathrm{peak}}^* = (1-0.94^3)/(1-0.08\times 0.94^3) = \mathbf{0.1815}$ (**`5.51×`** below naive continuous exit's 120-frame peak `0.9994`) while saving $(3/4)\times(16/32) = \mathbf{37.5\%}$ of layer evaluations.
+> - **Numerical Check (`E14-16` First 9 Frames)**: Plugging $\lambda_{\mathrm{kv}}=0.94,\ \delta_{\mathrm{sh}}=0.06,\ \kappa_{\mathrm{ref}}=0.08,\ P=4$ gives $e_{\mathrm{peak}}^* = (1-0.94^3)/(1-0.08\times 0.94^3) = \mathbf{0.1815}$ (**`5.51×`** below naive continuous exit's 120-frame peak `0.9994`) while saving $(3/4)\times(16/32) = \mathbf{37.5\%}$ of layer evaluations. Starting from $e_0=0$, the sawtooth trace unfolds cleanly:
+
+| Frame $t$ | Mode | Recurrence Step | Drift $e_t$ |
+|---:|---|---|---:|
+| `0` | Init | Initial zero drift | `0.0000` |
+| `1` | Shallow exit | $0.94 \times 0 + 0.06$ | `0.0600` |
+| `2` | Shallow exit | $0.94 \times 0.0600 + 0.06$ | `0.1164` |
+| `3` | Shallow exit | $0.94 \times 0.1164 + 0.06$ | `0.1694` |
+| **`4`** | **Full refresh** | **$0.08 \times 0.1694$ (snaps near zero)** | **`0.0136`** |
+| `5` | Shallow exit | $0.94 \times 0.0136 + 0.06$ | `0.0727` |
+| `6` | Shallow exit | $0.94 \times 0.0727 + 0.06$ | `0.1284` |
+| `7` | Shallow exit | $0.94 \times 0.1284 + 0.06$ | `0.1807` |
+| **`8`** | **Full refresh** | **$0.08 \times 0.1807$ (resets again)** | **`0.0145`** |
 
 Orthogonal to depth exit, **`AudioKV`** (`arXiv:2604.06694`) assigns distinct KV retention ratios across shallow layers (local acoustic window) and deep layers (long-range semantics):
 
@@ -603,19 +750,25 @@ Packing real-time omni-modal voice interaction into laptops, smartphones, automo
 
 Open-source edge anchor **`llama.cpp-omni`** (extending upstream `llama.cpp`'s `libmtmd`; C++ walkthrough in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)) splits a 9B omni stack into **five independent GGUF artifacts (VPM vision, APM audio, LLM backbone, TTS acoustic LM, Projector) plus standalone Token2Wav** (25 Hz sliding window with 25 main tokens + 3 lookahead frames = `120.0 ms` algorithmic lookahead), naturally implementing three-subsystem heterogeneous quantization.
 
-The runtime overlaps `llm_thread`, `tts_thread`, and `t2w_thread` asynchronously with an atomic `break_event` signal for instant barge-in. Serial latency, steady-state pipeline cadence, and throughput gain satisfy (`E14-18`):
+The runtime overlaps `llm_thread`, `tts_thread`, and `t2w_thread` asynchronously with an atomic `break_event` signal for instant barge-in. Like an assembly line where the very first car takes `490 ms` across all three stations, once full the line rolls out a new car every `240 ms`—set by the slowest station. Serial latency, steady-state cadence, and throughput gain satisfy (`E14-18`):
 
 $$
 T_{\mathrm{serial}} = T_{\mathrm{LLM}} + T_{\mathrm{TTS}} + T_{\mathrm{T2W}}, \qquad T_{\mathrm{pipe}} = \max\!\bigl(T_{\mathrm{LLM}},\, T_{\mathrm{TTS}},\, T_{\mathrm{T2W}}\bigr), \qquad G_{\mathrm{pipe}} = \frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}} \tag{14-22}
 $$
 
-> **Symbol quick-key**: $T_{\mathrm{LLM}}, T_{\mathrm{TTS}}, T_{\mathrm{T2W}}$ are per-stage latencies (`ms`), $T_{\mathrm{serial}}$ is serial sum, $T_{\mathrm{pipe}}$ is steady-state bottleneck cadence, and $G_{\mathrm{pipe}}$ is steady-state throughput gain (note $T_{\mathrm{pipe}}$ measures steady-state cadence, not first-utterance `TTFA`). Substituting `240 / 140 / 110 ms` yields $T_{\mathrm{serial}} = 490.0\ \mathrm{ms}$, $T_{\mathrm{pipe}} = 240.0\ \mathrm{ms}$, and $G_{\mathrm{pipe}} = \mathbf{2.042\times}$. Offloading VPM to the CoreML ANE on Apple M4 Max keeps the 9B system `< 12 GiB` RAM with `< 650 ms` on-device response (`< 550 ms` on RTX 4090).
+> **Symbol quick-key**: $T_{\mathrm{LLM}}, T_{\mathrm{TTS}}, T_{\mathrm{T2W}}$ are per-stage latencies (`ms`), $T_{\mathrm{serial}}$ is serial sum, $T_{\mathrm{pipe}}$ is steady-state bottleneck cadence, and $G_{\mathrm{pipe}}$ is steady-state throughput gain (note $T_{\mathrm{pipe}}$ measures steady-state cadence, not first-utterance `TTFA`). Substituting `240 / 140 / 110 ms` yields $T_{\mathrm{serial}} = 490.0\ \mathrm{ms}$, $T_{\mathrm{pipe}} = 240.0\ \mathrm{ms}$, and $G_{\mathrm{pipe}} = \mathbf{2.042\times}$. Offloading VPM to the CoreML ANE (Apple Neural Engine) on Apple M4 Max keeps the 9B system `< 12 GiB` RAM with `< 650 ms` on-device response (`< 550 ms` on RTX 4090).
 
-#### Hysteresis Sliding-Window KV Eviction & RoPE Suffix Left-Shift Invariance (8-Slot Toy + Proof, `E14-17`)
+#### Hysteresis Sliding-Window KV Eviction & RoPE Suffix Left-Shift Invariance (8-Slot Table + Proof, `E14-17`)
 
-To sustain infinite conversations without OOM or thrashing memory copies, edge runtimes use **dual-watermark hysteresis eviction**: permanently pin the first $N_{\mathrm{keep}}$ system/voice anchors, and whenever $n_{\mathrm{past}} > H_{\mathrm{hi}}$ (`4000`), evict whole oldest non-system units totaling $N_{\mathrm{disc}}$ tokens until falling below $H_{\mathrm{lo}}$ (`3500`).
+Why not use a single `4000`-token ceiling and evict 1 token back to `3999` on every step? Doing so would trigger expensive whole-buffer copies and RoPE rotations on every single token. Borrowing **thermostat hysteresis (cooling on at `26°C`, off at `24°C`)**, edge runtimes use **dual-watermark hysteresis eviction**: permanently pin the first $N_{\mathrm{keep}}$ system/voice anchors, and whenever $n_{\mathrm{past}} > H_{\mathrm{hi}}$ (`4000`), evict whole oldest non-system units totaling $N_{\mathrm{disc}}$ tokens down below $H_{\mathrm{lo}}$ (`3500`), opening a `500`-token quiet band.
 
-An **8-slot mental check** shows why RoPE coordinates must shift: pins occupy `[0, 1]`; evicting `[2, 3, 4]` ($N_{\mathrm{disc}}=3$) slides surviving keys `[5, 6, 7]` into slots `[2, 3, 4]`, and the next query moves from $m=8$ to $m'=5$. If surviving key `6` kept its old rotary angle $n=6$, the relative distance would flip sign to $5 - 6 = -1$ (the "future"), wrecking attention phase. Left-shifting all surviving keys by $-3$ to $n'=3$ restores exact relative distance $5 - 3 = +2$.
+An **8-slot mapping table** shows why surviving keys must shift RoPE angles after eviction (pins at `[0, 1]`, evicting `[2, 3, 4]` so $N_{\mathrm{disc}}=3$, next query moves from $m=8$ to $m'=5$, tracking surviving key $n=6$):
+
+| Phase | Physical Slots `[0..4]` Contents | Query Pos $m$ | Surviving Key $n$ | Rel. Dist $m - n$ | Physical Effect |
+|---|---|---:|---:|---:|---|
+| **1. Before eviction** | `[0,1,2,3,4,5,6,7]` (8 full) | `8` | `6` | **`+2`** (past) | Normal relative phase |
+| **2. Evicted, unshifted** | `[0,1,5,6,7]` (angles stale) | `5` | `6` (old) | **`-1`** (future!) | Attention phase collapses |
+| **3. Left-shifted `-3`** | `[0,1,5,6,7]` (all shifted) | `5` | `3` (new) | **`+2`** (restored) | Exact dot-product parity |
 
 By the orthogonal rotation group identity $\mathbf{R}(\theta_1)^\top\mathbf{R}(\theta_2) = \mathbf{R}(\theta_2 - \theta_1)$ from [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5), applying inverse rotation $\mathbf{R}(-N_{\mathrm{disc}})$ to surviving keys (`llama_memory_seq_add(..., -N_disc)`) preserves exact attention dot products:
 
@@ -635,7 +788,17 @@ $$
 | $N_{\mathrm{disc}}$ | Control | Total expired tokens evicted in the current sliding step | Positive integer (`E14-17` evicts `600` whole-unit) |
 | $\mathbf{R}(\cdot)$ | Operator | Block-diagonal 2D orthogonal RoPE rotation matrix | $\mathbb{R}^{d_k \times d_k}$, $\mathbf{R}^\top\mathbf{R}=\mathbf{I}$ |
 
-> **30-Second Check & Degenerate Limit (`E14-17`)**: With pinned prefix $N_{\mathrm{keep}}=256$ and watermarks `4000 / 3500`, stream 45 one-second multimodal units (`100` tokens each). Unit 38 hits `4056 > 4000` and evicts 6 units (`600` tokens) down to `3456`; unit 44 triggers a second eviction, leaving unit 45 at $n_{\mathrm{past}} = \mathbf{3556}$ with **`1200`** total discarded tokens. At $m=3850, n=3610, N_{\mathrm{disc}}=600$, suffix shifting preserves dot-product error at **`4.09e-13`** (machine zero), whereas omitting the shift explodes phase-gap distortion to **`2.6508`**. **Degenerate Limit**: At $N_{\mathrm{disc}}=0$ the transform is identity; as $H_{\mathrm{lo}} \to H_{\mathrm{hi}}$, hysteresis disappears and every step triggers memory copies.
+> **30-Second Milestone Table & Degenerate Limit (`E14-17`, 45-Unit Dual-Watermark Trace)**: With pinned prefix $N_{\mathrm{keep}}=256$ and watermarks `4000 / 3500`, streaming 45 one-second multimodal units (`100` tokens each) hits five milestones:
+
+| Milestone | Post-Append $n_{\mathrm{past}}$ | Exceeds `4000`? | Whole-Unit Eviction | Post-Action $n_{\mathrm{past}}$ | Cumulative Discarded |
+|---|---:|---|---|---:|---:|
+| **Init anchors** (Unit 0) | `256` | No | Pin system & voice anchors | `256` | `0` |
+| **Unit 37** | `3956` | No | Approaching ceiling, steady append | `3956` | `0` |
+| **Unit 38 (Trigger #1)** | **`4056`** | **Yes** | Evict 6 units (`-600`) + RoPE shift | **`3456`** | `600` |
+| **Unit 44 (Trigger #2)** | **`4056`** | **Yes** | Evict 6 units (`-600`) + RoPE shift | **`3456`** | `1200` |
+| **Unit 45 (Final)** | `3556` | No | Steady inside hysteresis band | **`3556`** | **`1200`** |
+
+At $m=3850, n=3610, N_{\mathrm{disc}}=600$, suffix shifting preserves dot-product error at **`4.09e-13`** (machine zero), whereas omitting the shift explodes phase-gap distortion to **`2.6508`**. **Degenerate Limit**: At $N_{\mathrm{disc}}=0$ the transform is identity; as $H_{\mathrm{lo}} \to H_{\mathrm{hi}}$, hysteresis disappears and every step triggers memory copies.
 
 ![Figure 127: llama.cpp-omni three-thread asynchronous pipeline Gantt chart and 4000/3500 dual-watermark sliding KV with RoPE coordinate shifting](../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png)
 
@@ -650,7 +813,7 @@ $$
 As of `2026-12-25`, edge speech and omni deployment spans four tiers—cross-vendor desktop GPUs, native mobile NPUs, browser WebGPU, and ultra-compact models (full 20+ model matrix in [`ecosystem.html`](../site_en/ecosystem.html) and [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)):
 
 - **Cross-Platform Speech Runtime Upgrades**: **`whisper.cpp v1.8.3`** (MIT) accelerates its cross-vendor **Vulkan backend (up to `12×` measured speedup)**, enabling fast offline transcription on AMD/Intel iGPUs without CUDA; **`sherpa-onnx v2.0.x`** (Apache-2.0) unifies offline streaming ASR (Zipformer/SenseVoice/Parakeet), TTS (Kokoro/Matcha), diarization, and Silero VAD across 12+ language bindings; **`ExecuTorch`** (BSD-3-Clause) exports Whisper, Gemma 3n, Voxtral, Parakeet, and compact TTS directly to XNNPACK, CoreML, Qualcomm QNN, and Vulkan; **`LiteRT-LM`** (`0.20.2` fixing Apple Silicon Metal subgraph buffer overflows) and browser-side **`LiteRT-LM.js`** (Apache-2.0, WebGPU) cover mobile and zero-server privacy web inference.
-- **Native Smartphone Multimodal Anchors**: **Gemma 3n** (E2B/E4B) uses Per-Layer Embedding (PLE) offloading to hold active RAM within `1.5–3.0 GiB` (`E14-18` audits E4B at `2.726 GiB`); fully **Apache-2.0** **Gemma 4** (`arXiv:2607.02770`) requires verifying modality boundaries—only `E2B`, `E4B`, and `12B Unified` support native audio, whereas `26B-A4B / 31B` are vision-text only.
+- **Native Smartphone Multimodal Anchors**: **Gemma 3n** (E2B/E4B) uses **PLE (Per-Layer Embedding offloading, streaming huge vocabulary tables from flash/host RAM on demand so they never crowd active accelerator RAM)** to hold active RAM within `1.5–3.0 GiB` (`E14-18` audits E4B at `2.726 GiB`); fully **Apache-2.0** **Gemma 4** (`arXiv:2607.02770`) requires verifying modality boundaries—only `E2B`, `E4B`, and `12B Unified` support native audio, whereas `26B-A4B / 31B` are vision-text only.
 - **Ultra-Compact Edge Voice Anchors**: **`KittenTTS 2`** applies `1.6-bit` ternary quantization to shrink a 1.7B TTS model to **`~492 MB` decimal (`~469 MiB`)** total package (16 languages, 115 voices); **`Gradium Phonon`** (`2026-12-15`) scales `4.5M/6.8M/13M` acoustic models plus a `2.7M` codec to 15 languages in as little as **`11.5 MB` decimal (`~11.0 MiB`)** total download; complementary anchors include **Kokoro-82M** (Apache-2.0, runs in WebGPU), **Kyutai Pocket-TTS** (100M, dual-core M4 CPU `6×` real-time, `~200 ms` TTFA), **Moonshine Tiny** (27M, `~50 ms` TTFT), and **SenseVoice-Small** (234M).
 
 > **Edge Four-Layer Commercial License Quick Check (Full `L01–L29` Audit in [Chapter 15 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5), [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), & [`2026-12.json`](../reports/snapshots/2026-12.json))**: `Higgs Audio v2/v3` (`L16`) weights carry NC/MAU limits; `KittenTTS 2` (Stellon Labs Community License, `< 1M USD` revenue) and `Supertonic-3` (Open RAIL-M) have open code with restricted weights (`L22`); `Kyutai Pocket-TTS` is gated `CC-BY-4.0` (commercially clean with attribution); `Liquid AI LFM2/3-Audio` (`L15`) and `Stable Audio Open Small` (`L17`) cap free commercial revenue at `10M USD` and `1M USD`. Zero-risk commercial baselines favor the `Gemma 4` audio subset, `Kokoro-82M`, `NeuTTS Air`, and `sherpa-onnx` paired with Apache-2.0/MIT weights.
@@ -663,11 +826,11 @@ Edge deployment succeeds or fails on operator-to-microarchitecture fit. The tabl
 
 | Edge SoC Platform | 2026-12 Primary Runtimes | Audio / Omni Strengths | Real Bottleneck & First Guardrail |
 |---|---|---|---|
-| **Apple Silicon** (M/A-Series) | `llama.cpp-omni`, `mlx-audio`, CoreML, `whisper.cpp` | Zero-copy unified RAM; ultra-low-power ANE always-on VAD / ViT offload | **ANE 4-bit fallback**: ANE favors FP16/INT8; INT4 silently falls back to Metal GPU |
-| **Qualcomm Hexagon NPU** (Snapdragon) | **`QHexRT`**, **`VoiceAI-HexKL`**, QNN SDK, ExecuTorch QNN | `QHexRT` keeps full stacks resident on NPU with zero CPU fallback; `VoiceAI-HexKL` tunes low-latency speech kernels | Classic QNN often lacks native STFT/Mel ops (split CPU front-end); enforce static tensor alignment |
-| **MediaTek Dimensity APU** | **`MediaTek NeuroPilot`**, LiteRT, ExecuTorch | Completes flagship Android APU coverage with energy-efficient INT8 / W4A16 scheduling | Spectral pre-processing can fall back to CPU and trigger cross-domain copies; audit per-op placement and throttling |
+| **Apple Silicon** (M/A-Series) | `llama.cpp-omni`, `mlx-audio`, CoreML, `whisper.cpp` | Zero-copy unified RAM; ultra-low-power ANE (Apple Neural Engine) always-on VAD / ViT offload | **ANE 4-bit fallback**: ANE favors FP16/INT8; INT4 silently falls back to Metal GPU |
+| **Qualcomm Hexagon NPU** (Snapdragon) | **`QHexRT`**, **`VoiceAI-HexKL`**, QNN SDK (Qualcomm Neural Network API), ExecuTorch QNN | `QHexRT` keeps full stacks resident on NPU with zero CPU fallback; `VoiceAI-HexKL` tunes low-latency speech kernels | Classic QNN often lacks native STFT/Mel ops (split CPU front-end); enforce static tensor alignment |
+| **MediaTek Dimensity APU** | **`MediaTek NeuroPilot`**, LiteRT, ExecuTorch | Completes flagship Android APU coverage with energy-efficient INT8 / W4A16 scheduling | Spectral pre-processing can fall back to CPU and trigger cross-domain copies; audit per-op placement and thermal throttling (heat-induced clock slowdowns) |
 | **NVIDIA Jetson Orin / Thor** | **`NVIDIA TensorRT-Edge-LLM`**, JetPack, TRT-LLM | Shares cloud CUDA/TensorRT stack with dynamic shapes and on-GPU spectrograms | `7–60 W` TDP; Orin Nano `8 GiB` caps at `<= 4B`, while 9B omni needs AGX Orin `32/64 GiB` |
-| **Cross-Vendor PC / Browser / Edge CPU** | **`whisper.cpp v1.8.3`** (Vulkan `12×`), **`sherpa-onnx v2.0.x`**, **`LiteRT-LM.js`** | CUDA-free iGPU speedups, 12+ embedded bindings, and zero-server WebGPU privacy | Browser tabs hit `1–2 GiB` quotas and cold downloads; pair IndexedDB caching with `AudioWorklet` |
+| **Cross-Vendor PC / Browser / Edge CPU** | **`whisper.cpp v1.8.3`** (Vulkan `12×`), **`sherpa-onnx v2.0.x`**, **`LiteRT-LM.js`** | CUDA-free iGPU speedups, 12+ embedded bindings, and zero-server WebGPU privacy | Browser tabs hit `1–2 GiB` quotas and cold downloads; pair IndexedDB caching with `AudioWorklet` (dedicated low-latency browser audio thread) |
 
 ![Figure 64: Edge and on-device omni RAM vs. latency landscape and llama.cpp-omni dual-watermark sliding KV sawtooth control](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
 

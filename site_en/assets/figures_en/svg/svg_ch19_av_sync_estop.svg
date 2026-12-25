@@ -82,9 +82,9 @@
   <line x1="631.87" y1="300" x2="631.87" y2="305" stroke="#B42318" stroke-width="1.2" />
   <circle cx="690.96" cy="215.96" r="3.1" fill="#B42318" stroke="#FFFFFF" stroke-width="0.9" />
   <line x1="690.96" y1="300" x2="690.96" y2="305" stroke="#B42318" stroke-width="1.2" />
-  <text x="206.37" y="146" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frm 0: 4 × 90 Hz ticks</text>
-  <text x="419.12" y="146" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frm 1: 4 × 90 Hz ticks</text>
-  <text x="631.87" y="146" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frm 2: 3 × 90 Hz ticks</text>
+  <text x="206.37" y="146" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 0: 4 × 90 Hz ticks</text>
+  <text x="419.12" y="146" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 1: 4 × 90 Hz ticks</text>
+  <text x="631.87" y="146" font-size="8.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frame 2: 3 × 90 Hz ticks</text>
   <line x1="110" y1="168" x2="132" y2="168" stroke="#0F6A73" stroke-width="2.2" />
   <text x="138" y="168" font-size="8.8" fill="#0A4C53" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">True continuous command</text>
   <line x1="110" y1="184" x2="132" y2="184" stroke="#B45309" stroke-width="2.2" />

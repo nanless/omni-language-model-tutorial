@@ -42,11 +42,11 @@ Dysarthria introduces two orthogonal shifts: limited tongue and jaw excursion co
 
 ### 20.1.2 Core Equation 1: Stuttering Block Truncation Probability and Syntax–SED Adaptive Hangover
 
-Model mid-utterance silent-block duration $T_{\mathrm{block}} > 0$ as right-skewed log-normal, $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$. Under fixed silence hangover $T_{\mathrm{hang}} > 0$, premature cutoff probability equals the right Gaussian tail via complementary error function:
+Why model mid-utterance silent blocks with a right-skewed log-normal distribution? Block duration $T_{\mathrm{block}}$ is strictly positive—mostly clustering around `0.5–1.2 s` with a long `2–3 s` tail—so taking its logarithm $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$ restores a symmetric Gaussian bell curve (for example, $\mu_{\ln}=6.75$ implies a median block of $e^{6.75}\approx 854\ \mathrm{ms}$). Under fixed silence hangover $T_{\mathrm{hang}} > 0$, standardizing to $z = (\ln T_{\mathrm{hang}}-\mu_{\ln})/\sigma_{\ln}$ gives premature cutoff probability as the right tail $1-\Phi(z)$ of the standard normal CDF, written in code via complementary error function $\operatorname{erfc}$ (`2×` the right tail):
 
-$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$
+$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = 1 - \Phi\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sigma_{\ln}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$
 
-Here $T_{\mathrm{block}} > 0$ denotes block duration, $T_{\mathrm{hang}} > 0$ denotes the fixed silence hangover threshold, and $(\mu_{\ln}, \sigma_{\ln})$ are the log-normal parameters. Raising hangover unconditionally to `2,000 ms` makes fluent dialogue sluggish. Instead, fuse streaming syntactic incompleteness on prefix $y_{1:t}$ with a stuttering event detector (SED) score to modulate hangover dynamically:
+Here $\Phi(\cdot)$ is the standard normal CDF, $\operatorname{erfc}(\cdot)$ is the complementary error function, and $(\mu_{\ln}, \sigma_{\ln})$ are the log-normal parameters. Raising hangover unconditionally to `2,000 ms` makes fluent dialogue sluggish. Instead, fuse streaming syntactic incompleteness on prefix $y_{1:t}$ with a stuttering event detector (SED) score to modulate hangover dynamically:
 
 $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max}}\cdot \operatorname{clip}\!\Bigl(p_{\mathrm{cont}}(y_{1:t})\bigl(1 + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\bigr),\; 0,\; 1\Bigr) \tag{20-2}$$
 
@@ -60,7 +60,14 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 | $s_{\mathrm{disf}},\ \alpha_{\mathrm{sed}}$ | Input/Control | Front-end SED tension/prolongation score & gate gain | $s_{\mathrm{disf}} \in [0, 1]$, $\alpha_{\mathrm{sed}} \ge 0$ (default `0.5`) |
 | $T_{\mathrm{hang}}^{\mathrm{adapt}}$ | Target | Adaptive silence waiting threshold for the current pause | `ms`, bounded in $[T_{\mathrm{base}},\, T_{\mathrm{base}} + \Delta T_{\mathrm{max}}]$ |
 
-> **30-Second Hand Check**: With $\mu_{\ln}=6.75, \sigma_{\ln}=0.45$, a tight `550 ms` gate gives $z = (\ln 550 - 6.75)/0.45 \approx -0.978$ and **`83.60%`** premature cutoff; standard `600 ms` still cuts off **`78.37%`**. Under Eq. `(20-2)` with $p_{\mathrm{cont}}=0.90, s_{\mathrm{disf}}=0.80, \alpha_{\mathrm{sed}}=0.5$, product $0.90\times 1.40 = 1.26$ clips to `1.0`, opening the gate to `2,000 ms` (already at `1,900 ms`, $z \approx +1.777$ drops theoretical cutoff to **`3.78%`**). At a fluent sentence end ($p_{\mathrm{cont}}=0.05, s_{\mathrm{disf}}=0$), hangover stays brisk at **`670.0 ms`**.
+> **30-Second Hand Check & 4-Tier Comparison (`E20-01`, $\mu_{\ln}=6.75,\ \sigma_{\ln}=0.45$)**: Under Eq. `(20-2)`, mid-sentence $p_{\mathrm{cont}}=0.90, s_{\mathrm{disf}}=0.80, \alpha_{\mathrm{sed}}=0.5$ clips $0.90\times 1.40 = 1.26$ to `1.0`, opening hangover to `2,000 ms` (already at `1,900 ms`, $z \approx +1.777$ gives `3.78%` theoretical cutoff), while a fluent sentence end ($p_{\mathrm{cont}}=0.05, s_{\mathrm{disf}}=0$) holds at **`670.0 ms`**:
+
+| Silence Hangover Policy | Standardized $z$ | Theoretical Cutoff (Eq. 20-1) | Empirical Cutoff (`200` Trials, `E20-01`) |
+|---|---:|---:|---:|
+| Tight fixed `550 ms` | `-0.978` | **`83.60%`** | — (hand-check reference) |
+| Standard fixed `600 ms` | `-0.785` | **`78.37%`** | **`75.0%`** (`150 / 200`) |
+| Loose fixed `1,500 ms` | `+1.252` | `10.54%` | `10.0%` (`20 / 200`) |
+| **Adaptive gate (mean `1,989 ms`)** | `+1.879` | `3.01%` | **`4.5%`** (`9 / 200`, rescues `94.0%`) |
 
 <details data-pdf-mode="open-compact"><summary>Derivation &amp; Proof: Log-Normal Tail Substitution, Saturation Knee, and E20-01 Verification</summary>
 
@@ -76,9 +83,11 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 
 ### 20.1.3 Core Equation 2: Dysarthric Vowel Space Area (VSA) and Formant Centralization Ratio (FCR)
 
-Given $(F_1, F_2)$ formant coordinates for anchor vowels `/a/, /i/, /u/`, define the 2D shoelace **VSA** and vocal-tract-scale-invariant **FCR**:
+Given $(F_1, F_2)$ formant coordinates for anchor vowels `/a/, /i/, /u/`, the 2D shoelace formula (half the cross-product magnitude of two triangle sides) defines **VSA**, paired with vocal-tract-scale-invariant **FCR**:
 
 $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}} \tag{20-3}$$
+
+> **One-Line Mnemonic for FCR**: **Two peaks in the denominator, four valleys in the numerator.** In healthy speech, $F_{2i}$ (`2,290 Hz`) and $F_{1a}$ (`730 Hz`) are the extreme vocal-tract highs (denominator), whereas the other four formants sit lower (numerator). As weakened muscles pull vowels inward, highs fall and lows rise, driving FCR upward; if all three vowels collapse to one point, the 4 numerator terms equal `2×` the 2 denominator terms, giving the exact ceiling `2.0`.
 
 | Symbol | Role | Plain Meaning | Dimension, Unit & Range |
 |---|---|---|---|
@@ -88,7 +97,13 @@ $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) +
 | $\mathrm{VSA}$ | Target | Triangle area spanned in the $(F_1, F_2)$ plane | $\mathrm{Hz}^2$; larger implies sharper vowel contrast |
 | $\mathrm{FCR}$ | Target | Sum of four lower formants divided by two extreme formants | Dimensionless; healthy `~0.84`, full collapse $\to 2.0$ |
 
-> **30-Second Hand Check**: Healthy `/a/(730, 1090)`, `/i/(270, 2290)`, `/u/(300, 870)` yield $\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}|270(220) + 730(-1420) + 300(1200)| = \mathbf{308{,}600\ \mathrm{Hz}^2}$ and $\mathrm{FCR} = (870+1090+270+300)/(2290+730) = \mathbf{0.8377}$. Severe dysarthria compressing to `/a/(560, 1280)`, `/i/(390, 1760)`, `/u/(410, 1160)` collapses area **`85.03%`** to `46,200 Hz^2` and lifts $\mathrm{FCR} = (1160+1280+390+410)/(1760+560) = \mathbf{1.3966} \approx \mathbf{1.397}$ (plotted in Figure 20-SVG1 below). The moderate `E20-02` case (`/a/(580, 1260)`, `/i/(380, 1790)`, `/u/(400, 1140)`) collapses **`80.65%`** to `59,700 Hz^2` with $\mathrm{FCR} = \mathbf{1.3418}$.
+> **30-Second Hand Check & Three-Level Comparison**: For healthy adults, $\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}|270(220) + 730(-1420) + 300(1200)| = \mathbf{308{,}600\ \mathrm{Hz}^2}$ and $\mathrm{FCR} = (870+1090+270+300)/(2290+730) = \mathbf{0.8377}$:
+
+| Articulation Regime | Vowel Coordinates `/a/`, `/i/`, `/u/` (`Hz`) | VSA ($\mathrm{Hz}^2$) | Area Collapse | FCR |
+|---|---|---:|---:|---:|
+| **Healthy adult reference** | `(730, 1090)`, `(270, 2290)`, `(300, 870)` | **`308,600`** | `0.00%` | **`0.8377`** |
+| **Moderate dysarthria (`E20-02`)** | `(580, 1260)`, `(380, 1790)`, `(400, 1140)` | `59,700` | **`80.65%`** | `1.3418` |
+| **Severe dysarthria (Fig. 20-SVG1)** | `(560, 1280)`, `(390, 1760)`, `(410, 1160)` | **`46,200`** | **`85.03%`** | **`1.3966`** (~`1.397`) |
 
 <details data-pdf-mode="open-compact"><summary>Derivation &amp; Proof: FCR Vocal-Tract Scale Invariance, Centralization Limit, and 30 s Truncation</summary>
 
@@ -118,7 +133,9 @@ $$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(
 
 Here $N_+$ and $N_-$ denote positive and negative test sample counts, $s(\mathbf{x}_i)$ is the continuous classifier score for sample $i$, and $\mathbb{I}[\cdot]$ is the indicator function. Quick 2-pos / 2-neg check: positive scores `[0.9, 0.5]` vs. negative `[0.7, 0.2]` form `4` pairs, with `3` ranked correctly and `(0.5, 0.7)` inverted, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (`0.90`) on a confounded split, drops to `0.50` on a balanced split, and inverts to $1 - \rho_{\mathrm{conf}} = 0.10$ at a hospital using reversed hardware. To erase device shifts without wiping out pathology, compute the **within-class** device difference first, then apply orthogonal projection:
 
-$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{20-5}$$
+$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} = \mathbf{x} - \bigl(\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}\bigr)\hat{\mathbf{u}}_{\mathrm{dev}} \tag{20-5}$$
+
+> **"Erase the Shadow" Intuition & 2D Toy Check**: Expanding $\mathbf{P}_\perp \mathbf{x}$ simply subtracts a feature vector's shadow along the device axis—measuring shadow length via inner product $\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}$ and removing that exact component so $\tilde{\mathbf{x}}$ sits perpendicular to hardware shifts. Why avoid pooled subtraction $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$? Picture a 2D plane where horizontal = pathology ($\boldsymbol{\delta}_{\mathrm{bio}}=[1, 0]^\top$) and vertical = device ($\boldsymbol{\delta}_{\mathrm{dev}}=[0, 3]^\top$): if Device 1 holds `90%` patients and Device 0 holds `90%` controls, pooled subtraction yields tilted vector $[0.8, 3.0]^\top$ (in general $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$), erasing `80%` of the pathology along with the mic. Subtracting inside each class first isolates pure vertical $[0, 3]^\top$, stripping only hardware.
 
 | Symbol | Role | Plain Meaning | Dimension, Unit & Range |
 |---|---|---|---|
@@ -129,7 +146,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 | $\mathbf{v}_{\mathrm{within}},\ \hat{\mathbf{u}}_{\mathrm{dev}}$ | State | Within-class mean device shift and unit direction vector | $\Vert \hat{\mathbf{u}}_{\mathrm{dev}}\Vert _2 = 1$ |
 | $\mathbf{P}_\perp$ | Control | Orthogonal complement projector $\mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ | Symmetric idempotent $\mathbb{R}^{D\times D}$ |
 
-Why avoid the pooled device mean difference $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$? Expanding algebraically yields $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$: at $\rho_{\mathrm{conf}} = 0.90$, `80%` of the true pathology leaks into the direction being projected away, whereas Eq. `(20-5)` cancels pathology identically inside each class. In `E20-03` ($\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$), a naive ridge classifier scores an inflated **`0.8646`** randomly (device leakage **`0.9850`**) yet crashes to `0.4786` balanced and `0.1067` reversed; Eq. `(20-5)` lowers leakage to `0.5763` and restores both balanced and reversed sites above chance (`0.5879 / 0.5559`).
+In `E20-03` ($\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$), a naive ridge classifier scores an inflated **`0.8646`** randomly (device leakage **`0.9850`**) yet crashes to `0.4786` balanced and `0.1067` reversed; Eq. `(20-5)` lowers leakage to `0.5763` and restores both balanced and reversed sites above chance (`0.5879 / 0.5559`).
 
 ![Figure 81: Stuttering Silent-Block Premature VAD Cutoffs with Adaptive Rescue and Inflated Clinical AUC Under Device Confounding](../figures_en/fig81_ch18_stutter_vad_and_clinical_confound.png)
 
@@ -233,7 +250,7 @@ $$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T
 
 In `E20-05`, fixed backend stages sum to `130 ms` (`28+22+45+35`): utterance buffering (`3,500 ms`) stalls at **`3,630 ms`**, `500 ms` sliding windows take `630 ms`, and `80 ms` causal ECoG drops onset to **`210 ms`** (**`17.29×`** faster, well under `1,000 ms` conversational pacing, yet still `42.0×` Chapter 18's `5 ms` hearing-aid comb wall).
 
-Because serial $\mathrm{RTF}_{\mathrm{causal}} = 95/80 = 1.1875 > 1$, three-stage pipelining overlaps execution cleanly as long as $\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) = 45\ \mathrm{ms} < 80\ \mathrm{ms}$; shrinking $T_{\mathrm{inc}}$ to `40 ms` while the vocoder takes `45 ms` causes unbounded `5 ms/step` queue growth. By contrast, Wairagkar et al. (*Nature* 2025) leverage high single-neuron SNR and a compact causal network to run end-to-end at **`10 ms`** hops (`2.0×` the hearing-aid wall), unlocking real-time auditory pitch feedback for live singing—breaking past ECoG's high-gamma window SNR floor ($\propto \sqrt{T_{\mathrm{win}}}$).
+Why does three-stage pipelining stay backlog-free even though serial $\mathrm{RTF}_{\mathrm{causal}} = 95/80 = 1.1875 > 1$? Think of a restaurant kitchen's wash–chop–cook assembly line: the very first dish still waits for all three stages (`210 ms` onset), but once frame 1 enters the vocoder "wok" (`45 ms`), frame 2 immediately begins washing and chopping in parallel, so throughput cadence is capped only by the slowest single stage ($\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) = 45\ \mathrm{ms} < 80\ \mathrm{ms}$). Shrinking $T_{\mathrm{inc}}$ to `40 ms` while the vocoder takes `45 ms` causes unbounded `5 ms/step` queue growth. By contrast, Wairagkar et al. (*Nature* 2025) leverage high single-neuron SNR and a compact causal network to run end-to-end at **`10 ms`** hops (`2.0×` the hearing-aid wall), unlocking live pitch feedback—breaking past ECoG's high-gamma band (`70–150 Hz` cortical oscillations tracking local neuronal firing) window SNR floor ($\propto \sqrt{T_{\mathrm{win}}}$).
 
 Keep these three feedback scales distinct: `5 ms` prevents open-ear comb coloration; `210 ms` supports natural conversational turn-taking (`< 1,000 ms`); and `10 ms` restores closed-loop self-hearing for continuous pitch tuning.
 
@@ -243,11 +260,15 @@ Keep these three feedback scales distinct: `5 ms` prevents open-ear comb colorat
 
 UC Berkeley's **SPARC** (`2406.12998`) inverts speech into `50 Hz` `12`-channel EMA-like vocal-tract kinematics plus `2` primary source features (pitch and loudness; `14` standard channels, extensible to `17`) and speaker identity. **Sylber / Sylber 2.0** (`2410.07168`, `2601.22306`) further compresses along syllable boundaries to `4.5 Hz` (`270` units per `60 s`, **`11.11×`** shorter than `50 Hz`, **`54.0 bps`** at `12 bits/unit`).
 
-Because different vocal-tract shapes can yield similar formants, forward matrix $\mathbf{A}$ is ill-conditioned. Encoding the `5–15 Hz` muscular inertia prior as a second-difference acceleration penalty gives the quadratic variational objective:
+Because different vocal-tract shapes can yield similar formants, forward matrix $\mathbf{A}$ is ill-conditioned: in `E20-06`, its smallest singular value is `0.06` (reciprocal `16.7`), so naive inversion magnifies `0.08` acoustic noise **`16.7×`** into `1.33` jagged tongue jitter (unregularized RMSE **`0.7590`**). Start with the 1D scalar intuition: first difference $u_t - u_{t-1}$ is velocity, and second difference $u_{t+1} - 2u_t + u_{t-1}$ is discrete acceleration. Because tongue muscles have inertia (`5–15 Hz` bandwidth), adding an acceleration penalty $\lambda_{\mathrm{kin}}(u_{t+1}-2u_t+u_{t-1})^2$ lets smooth syllable glides pass while crushing high-frequency noise spikes:
 
 $$\mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf{u}_t - \mathbf{y}_t\big\|_2^2 + \lambda_{\mathrm{kin}}\sum_{t=2}^{T-1}\big\|\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}\big\|_2^2 = \big\|\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\big\|_F^2 + \lambda_{\mathrm{kin}}\big\|\mathbf{D}_2\mathbf{U}\big\|_F^2 \tag{20-8}$$
 
-Here $\mathbf{U}\in\mathbb{R}^{T\times M}$ denotes the unknown articulatory trajectory, $\mathbf{Y}\in\mathbb{R}^{T\times D}$ denotes acoustic observations, $\mathbf{D}_2$ is the second-order difference (acceleration) operator, and $\lambda_{\mathrm{kin}} \ge 0$ is the smoothness weight. Differentiating with respect to $\mathbf{U}$ and writing symmetric PSD smoother $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$ yields a continuous Sylvester equation:
+> **Symbol Gloss & Spectral Intuition (`E20-06`)**: Here stacking per-frame column vectors $\mathbf{u}_t, \mathbf{y}_t$ as rows of $\mathbf{U}\in\mathbb{R}^{T\times M}$ and $\mathbf{Y}\in\mathbb{R}^{T\times D}$ places transposed $\mathbf{A}^\top$ on the right; $\mathbf{D}_2$ is the second-difference acceleration operator and $\lambda_{\mathrm{kin}} \ge 0$ sets smoothness weight. In the temporal frequency domain, penalizing acceleration adds a fourth-power regularizer $\mu_k \approx \omega_k^4$ to the ill-conditioned normal matrix—stamping out high-frequency zigzags while leaving slow glides nearly intact. At $\lambda_{\mathrm{kin}}=0.35$, `E20-06` slashes RMSE **`2.88×`** from `0.7590` to **`0.2640`** (KKT residual **`8.56e-12`**).
+
+<details data-pdf-mode="open-compact"><summary>Advanced Derivation: Sylvester Matrix Equation, Spectral Eigendecomposition, and Fourth-Order Roll-Off</summary>
+
+Differentiating Eq. `(20-8)` with respect to $\mathbf{U}$ and writing symmetric PSD smoother $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$ yields a continuous Sylvester equation:
 
 $$\begin{aligned}
 \frac{1}{2}\nabla_{\mathbf{U}}\mathcal{L}_{\mathrm{AAI}}(\mathbf{U})
@@ -255,9 +276,13 @@ $$\begin{aligned}
 &\iff \mathbf{U}\bigl(\mathbf{A}^\top\mathbf{A}\bigr) + \lambda_{\mathrm{kin}}\,\mathbf{L}\,\mathbf{U} = \mathbf{Y}\mathbf{A}
 \end{aligned} \tag{20-9}$$
 
-Eigendecomposing $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$ and setting $\tilde{\mathbf{U}} = \mathbf{Q}^\top\mathbf{U}$, $\tilde{\mathbf{B}} = \mathbf{Q}^\top(\mathbf{Y}\mathbf{A})$ decouples the coupled system into $T$ independent $M \times M$ linear solves:
+Here $\mathbf{A}^\top\mathbf{A}$ couples articulatory channels from the right while $\mathbf{L}$ couples time frames from the left. Eigendecomposing $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$, left-multiplying by $\mathbf{Q}^\top$ with $\tilde{\mathbf{U}} = \mathbf{Q}^\top\mathbf{U}$ and $\tilde{\mathbf{B}} = \mathbf{Q}^\top(\mathbf{Y}\mathbf{A})$, and transposing each row via symmetric $\mathbf{A}^\top\mathbf{A}$ decouples the system into $T$ independent $M \times M$ solves (cutting cost from $O(T^3 M^3)$ to $O(T^2 M + T M^3)$):
 
 $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\bigr)\,\tilde{\mathbf{u}}_k = \tilde{\mathbf{b}}_k, \qquad k = 1, \dots, T, \qquad \hat{\mathbf{U}} = \mathbf{Q}\tilde{\mathbf{U}} \tag{20-10}$$
+
+Here $\mu_k = |1 - 2e^{-\mathrm{j}\omega_k} + e^{-2\mathrm{j}\omega_k}|^2 = 16\sin^4(\omega_k/2) \approx \omega_k^4$ denotes the $k$-th temporal-mode eigenvalue and $\tilde{\mathbf{u}}_k, \tilde{\mathbf{b}}_k \in \mathbb{R}^M$ are transposed spectral rows. Constant and linear ramps sit in $\mathbf{L}$'s 2D nullspace ($\mu_1=\mu_2=0$) without distortion, while $\lambda_{\mathrm{kin}} \to \infty$ flattens genuine `2–4.5 Hz` syllable motion into straight lines.
+
+</details>
 
 | Symbol | Role | Plain Meaning | Dimension, Unit & Range |
 |---|---|---|---|
@@ -268,15 +293,6 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 | $\lambda_{\mathrm{kin}}$ | Control | Kinematic acceleration smoothness regularization weight | $\lambda_{\mathrm{kin}} \ge 0$ (`E20-06`: `0.35`) |
 | $\mathbf{Q},\ \mu_k$ | State | Orthogonal eigenbasis of $\mathbf{L}$ & eigenvalues ($\approx \omega_k^4$) | $\mathbf{Q}^\top\mathbf{Q}=\mathbf{I}_T$, $\mu_k \ge 0$ (2D nullspace) |
 | $\tilde{\mathbf{u}}_k,\ \tilde{\mathbf{b}}_k$ | State | Transposed $k$-th rows of spectral variables $\tilde{\mathbf{U}}, \tilde{\mathbf{B}}$ | $\mathbb{R}^M$, $k = 1,\dots,T$ |
-
-> **30-Second Hand Check**: With singular values $(1.5, 0.9, 0.35, 0.06)$, condition number $\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$. Just `0.08` observation noise amplifies $1/0.06 \approx \mathbf{16.7\times}$ along the smallest singular vector, tearing smooth tongue trajectories into jagged noise (`E20-06` unregularized $\lambda_{\mathrm{kin}}=0$ RMSE **`0.7590`**). Solving Eq. `(20-10)` at $\lambda_{\mathrm{kin}}=0.35$ damps high-frequency jitter to **`0.2640`** (**`2.88×`** reduction) with KKT residual **`8.56e-12`**.
-
-<details data-pdf-mode="open-compact"><summary>Derivation &amp; Proof: Fourth-Order Spectral Roll-Off, Row Transposition, and Over-Smoothing Limit</summary>
-
-1. **Row decoupling**: Left-multiplying Eq. `(20-9)` by $\mathbf{Q}^\top$ gives $\tilde{\mathbf{U}}(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\boldsymbol{\Lambda}\tilde{\mathbf{U}} = \tilde{\mathbf{B}}$. Taking row $k$ and transposing via symmetric $\mathbf{A}^\top\mathbf{A}$ yields Eq. `(20-10)`, cutting complexity from $O(T^3 M^3)$ to $O(T^2 M + T M^3)$.
-2. **Fourth-order low-pass & limits**: Applying second difference to $e^{\mathrm{j}\omega_k t}$ gives $\mu_k = 16\sin^4(\omega_k/2) \approx \omega_k^4$; constant and linear ramps sit in $\mathbf{L}$'s 2D nullspace ($\mu_1=\mu_2=0$) without distortion, while $\lambda_{\mathrm{kin}} \to \infty$ flattens genuine `2–4.5 Hz` syllable motion into straight lines.
-
-</details>
 
 > **Failure Boundary**: Low-frequency articulatory codecs (SPARC / Sylber 2.0) exploit human vocal-tract physics and cannot faithfully reconstruct broadband SFX, polyphonic music, or metallic friction; cross-lingual dental/pharyngeal consonants also need dedicated source channels.
 
@@ -318,7 +334,7 @@ Moving microphones outside the human mouth puts audio foundation models through 
 
 Elephant and blue-whale infrasound drops below `20 Hz`, passerine FM chirps crowd `3–12 kHz`, dolphin whistles and bat echolocation reach `20–100 kHz`, and early outer-race bearing spalls strike at `50–300 Hz` while ringing `2–10+ kHz` steel housing resonances. Applying a speech front end causes two hard distortions:
 
-Differentiating Chapter 0's HTK mel scale $m(f) = 2595\log_{10}(1 + f/700)$ and multiplying its inverse by step $\Delta m = (m(f_{\max}) - m(f_{\min}))/(M + 1)$ gives local physical channel width $\Delta f(f)$ alongside exact un-filtered aliasing fold-back:
+Applying change-of-base differentiation to Chapter 0's HTK mel map gives $\frac{\mathrm{d}}{\mathrm{d}f}\!\left[2595\log_{10}\!\left(1+\frac{f}{700}\right)\right] = \frac{2595}{\ln 10}\cdot\frac{1}{700+f}$. Multiplying its inverse by uniform step $\Delta m = (m(f_{\max}) - m(f_{\min}))/(M + 1)$ yields local physical channel width $\Delta f(f)$ alongside exact un-filtered aliasing fold-back:
 
 $$\begin{aligned}
 \Delta f(f) &= \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \frac{\ln 10}{2595}\bigl(700 + f\bigr)\,\Delta m, \\
@@ -332,7 +348,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 | $\Delta f(f)$ | Target | Physical bandwidth covered by one mel filter at $f$ | `Hz`, grows linearly with $(700 + f)$ |
 | $f_{\mathrm{alias}}(f; f_s)$ | Target | Aliased baseband frequency when anti-aliasing filter is absent | `Hz`, folded into $[0, f_s/2]$ |
 
-Because $\Delta f(f) \propto (700 + f)$, standard `80`-Mel (`0–8 kHz`) widens from `31.11 Hz` at `300 Hz` to **`208.44 Hz`** at `6,000 Hz`—exactly $(700+6000)/(700+300) = \mathbf{6.70\times}$ wider (`255.11 Hz` at `7,500 Hz`), lumping `107 Hz` bearing sidebands into one bin. Upgrading to `32 kHz / 256-Mel` sharpens `6,000 Hz` resolution to **`82.70 Hz`**. Worse, odd Nyquist zones flip slope ($\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$): un-filtered `8 kHz` sampling folds a `6.2 kHz` chirp into a `1,800 Hz` phantom down-sweep, and `16 kHz` sampling folds `45 kHz` bat ultrasound into a `3,000 Hz` fake fricative.
+Because $\Delta f(f) \propto (700 + f)$, standard `80`-Mel (`0–8 kHz`) widens from `31.11 Hz` at `300 Hz` to **`208.44 Hz`** at `6,000 Hz`—exactly $(700+6000)/(700+300) = \mathbf{6.70\times}$ wider (`255.11 Hz` at `7,500 Hz`), lumping `107 Hz` bearing sidebands into one bin. Upgrading to `32 kHz / 256-Mel` sharpens `6,000 Hz` resolution to **`82.70 Hz`**. Picture Nyquist folding as an accordion ruler: every time frequency crosses a half-sample-rate crease $f_s/2$, the spectrum folds backward onto itself (`4–8 kHz` lands upside down on `4–0 kHz`, flipping slope $\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$). Thus un-filtered `8 kHz` sampling turns a rising `6.2 kHz` chirp into a falling `1,800 Hz` phantom tone, and `16 kHz` folds `45 kHz` bat ultrasound into a `3,000 Hz` fake fricative.
 
 ![Figure 82: 80 ms Causal Streaming ECoG Onset Latency Comparison and 8 kHz High-Frequency Birdsong Nyquist Aliasing Fold-Back](../figures_en/fig82_ch18_neuro_bio_domain_shift.png)
 
@@ -348,7 +364,7 @@ Because $\Delta f(f) \propto (700 + f)$, standard `80`-Mel (`0–8 kHz`) widens 
 
 Ecological bioacoustics leaped from single-taxon detectors to cross-taxa foundation models across 2024–2026:
 
-- **Google `Perch 2.0` "Bittern Lesson" & underwater transfer**: `Perch 2.0` (`2508.04665`) pretrains across **`14,597` terrestrial animal and bird species** with fine-grained supervision, self-distillation, and prototype learning. Follow-up audits (`2512.03219`) prove that despite almost zero marine-mammal training data, linear probes on its embeddings beat baselines across most underwater tasks. `E20-09` simulates this in 16D: effective rank $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \sigma_j^4$ equals **`16.00`** for a flat fine-grained spectrum vs. **`2.18259`** for a coarse two-axis spectrum (two `1`s, fourteen `0.08`s; note squaring singular values first wrongly gives `2.00115`), cutting unseen-marine `5-shot` accuracy by **`43.33 pp`** from **`98.67%`** (`148/150`) to **`55.33%`** (`83/150`).
+- **Google `Perch 2.0` "Bittern Lesson" & underwater transfer**: Playing on Sutton's classic *Bitter Lesson*, the **"Bittern Lesson"** shows that supervising a network to distinguish over ten thousand fine-grained terrestrial bird and wildlife calls forces it to keep a full-rank, high-dimensional acoustic embedding space—letting it outperform coarse models even on unseen marine mammals. `Perch 2.0` (`2508.04665`) pretrains across **`14,597` terrestrial species** via fine-grained supervision, self-distillation, and prototype learning, beating baselines on most underwater tasks via linear probes (`2512.03219`). `E20-09` illustrates this in 16D: effective rank $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \sigma_j^4$ counts how many of the `16` axes truly carry signal—staying at **`16.00`** for equal singular values versus collapsing to **`2.18`** (`2.18259`) under a coarse two-axis spectrum (two `1`s, fourteen `0.08`s), dropping unseen-marine `5-shot` accuracy by **`43.33 pp`** from **`98.67%`** (`148/150`) to **`55.33%`** (`83/150`).
 - **Google `DolphinGemma` (2025)**: Built by Google, Georgia Tech, and the Wild Dolphin Project (~**`400M`** parameters), `DolphinGemma` tokenizes wideband underwater Atlantic spotted dolphin signature whistles and burst pulses via **SoundStream** for sequence modeling and controlled signal generation on **Pixel**-powered **CHAT** underwater hardware—positioned as a marine bioacoustics research assistant, *not* a "dolphin natural-language translator."
 - **Three ecological SSL & benchmark pillars (`animal2vec`, `BirdMAE`, `AVEX`)**: **`animal2vec`** (`2406.01253`) runs raw-waveform SSL on sparse noisy recordings and releases `MeerKAT`; **`BirdMAE`** (`2504.12880`) pairs domain MAE with prototype probes on **`BirdSet`** (`2403.10380`, `520k+` focal clips & 8 far-field soundscape tests with $1/r^2$ attenuation and `> 90%` negative frames); and Earth Species Project's **`AVEX`** (`2508.11845`, 26 benchmarks) joins **`NatureLM-audio`** (`2411.07186`) and **`BEANS-Next`** (`2610.10663`, `45` tasks, `37,718` samples) in advancing open audio–language wildlife QA.
 
@@ -358,11 +374,17 @@ Ecological bioacoustics leaped from single-taxon detectors to cross-taxa foundat
 
 > **Interdisciplinary Physics Primer: The "AM Radio" Analogy for BPFO and $\mathrm{pAUC}_{0.1}$**
 >
-> A bearing cage revolves at roughly half shaft speed; each ball rolling across an outer-race spall strikes a `3.4 kHz` metal bell `107.3` times per second—high-frequency structural resonance is the carrier, and periodic strikes form its AM envelope. Direct low-frequency FFT gets buried under shaft hum, so we bandpass-filter the "bell," extract its Hilbert envelope, subtract DC, and FFT the envelope to expose fault lines. Factory alarms evaluate partial AUC over $\mathrm{FPR}\in[0,0.1]$ ($\mathrm{pAUC}_{0.1}$), because `> 10%` false alarms make operators mute alerts.
+> A bearing cage revolves at roughly half shaft speed; each ball rolling across an outer-race spall strikes a `3.4 kHz` metal bell `107.3` times per second—high-frequency structural resonance is the carrier, and periodic strikes form its AM envelope. Direct low-frequency FFT gets buried under shaft hum, so we bandpass-filter the "bell," extract its Hilbert envelope, subtract DC, and FFT the envelope to expose fault lines. Factory alarms evaluate partial ROC area over $\mathrm{FPR}\in[0, p]$ ($p=0.1$), because `> 10%` false alarms make operators mute alerts. Why does random guessing still score `0.50` when the x-axis is only `0.1` wide? Industry adopts **McClish standardization**:
+
+$$\mathrm{pAUC}_p = \frac{1}{2}\!\left(1 + \frac{\mathrm{AUC}_{\mathrm{raw}}(p) - p^2/2}{p - p^2/2}\right)$$
+
+> **Symbol Gloss**: Here $p$ is the FPR cap (`0.1` in DCASE) and $\mathrm{AUC}_{\mathrm{raw}}(p)$ is raw area under the ROC curve over $[0, p]$. Maximum area in that strip is $p$ (`0.1`) while the random diagonal encloses triangle area $p^2/2$ (`0.005`); linearly rescaling $[p^2/2,\, p]$ onto $[0.5,\, 1.0]$ preserves the intuitive `0.50` chance floor and `1.00` perfect ceiling.
 
 From pure-rolling kinematics (average of fixed outer-race and spinning inner-race surface speeds times ball count $N_b$), Ball Pass Frequency Outer-race (**BPFO**) with contact angle $\alpha_c$ (avoiding azimuth/phase $\phi$) is:
 
 $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\alpha_c\right) \tag{20-12}$$
+
+> **Geometry Discount Intuition**: Balls orbit at roughly half shaft speed, yet roll along an inner race smaller than pitch diameter $D_p$, discounting the pure $\frac{N_b}{2}f_{\mathrm{shaft}}$ rate slightly by $(1 - \frac{d_b}{D_p}\cos\alpha_c)$.
 
 | Symbol | Role | Plain Meaning | Dimension, Unit & Range |
 |---|---|---|---|
@@ -372,7 +394,7 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 | $\alpha_c$ | Input | Nominal ball–raceway contact angle (distinct from $\phi$) | Degrees/radians (`0°` for deep-groove bearings) |
 | $\mathrm{BPFO}$ | Target | Outer-race ball-pass impact frequency | `Hz` (light-load slip shifts measured peaks `1%–3%`) |
 
-Forming the Hilbert analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$ on bandpass signal $x_{\mathrm{bp}}[n]$, subtracting mean from $e[n] = |z_a[n]| - \bar{e}$, and running FFT measures `1× / 2× BPFO` SNR alongside waveform **excess kurtosis** $\kappa_{\mathrm{ex}} = \frac{1}{N}\sum_{n}((x[n]-\bar{x})/\sigma_x)^4 - 3 = \kappa_{\mathrm{raw}} - 3$.
+How does Hilbert demodulation strip the high-frequency carrier? The bandpass bell ring looks like $A(t)\cos(\omega_c t)$; the Hilbert transform $\mathcal{H}\{\cdot\}$ shifts that cosine cleanly by $90^\circ$ into $A(t)\sin(\omega_c t)$, so forming analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$ and taking modulus $\sqrt{A^2\cos^2 + A^2\sin^2} = A(t)$ peels off the `3.4 kHz` carrier and leaves only the `107.3 Hz` impact envelope. Subtracting mean from $e[n] = |z_a[n]| - \bar{e}$ and running FFT measures `1× / 2× BPFO` SNR alongside waveform **excess kurtosis** $\kappa_{\mathrm{ex}} = \frac{1}{N}\sum_{n}((x[n]-\bar{x})/\sigma_x)^4 - 3 = \kappa_{\mathrm{raw}} - 3$.
 
 > **30-Second Hand Check & Real CWRU SKF 6205 Verification**:
 >
@@ -400,7 +422,9 @@ Forming the Hilbert analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\ma
 
 ### 20.3.4 DCASE Task 2 Operating-Regime Shift Inflation, Dual-Center Adaptation, and Dual-Mic Noise Cancellation
 
-Factories rarely gather fault recordings before breakdowns, so **DCASE Task 2** frames **Unsupervised Anomalous Sound Detection (UASD)** trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (`PANNs / Audio-MAE / BEATs / EAT`) and score regularized Mahalanobis distance or PCA-AE reconstruction error:
+Factories rarely gather fault recordings before breakdowns, so **DCASE Task 2** frames **Unsupervised Anomalous Sound Detection (UASD)** trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (`PANNs / Audio-MAE / BEATs / EAT`) and compute two complementary anomaly scores:
+- **Regularized Mahalanobis distance $d_M^2$**: Squeezes the elongated normal-data ellipsoid back into a unit sphere by dividing each axis by its normal variance, then measures distance from center; even a tiny shift along an ordinarily motionless quiet axis divides by near-zero variance and triggers an alarm immediately.
+- **PCA-AE reconstruction error $e_{\mathrm{AE}}$**: Lays down a "normal floor" spanned by the top-$r$ principal directions $\mathbf{V}_r$ (projector $\mathbf{V}_r\mathbf{V}_r^\top$); $e_{\mathrm{AE}}$ is the squared residual height of a new sample dropping off that floor.
 
 $$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}$$
 
@@ -420,11 +444,13 @@ $$\begin{aligned}
 | $\boldsymbol{\delta}_{\mathrm{dom}},\ \Delta_{\mathrm{shift}}$ | State/Target | Load/speed regime shift vector & induced mean-score inflation | Quadratic form $\sum_j (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2/(\lambda_j+\varepsilon)$ |
 | $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}},\ d_{\mathrm{adapt}}^2$ | Control/Target | Few-shot target normal mean & dual-center min Mahalanobis score | `E20-11` estimates $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ from `16` clips |
 
-Because $\Delta_{\mathrm{shift}}$ weights low-variance axes by $1/(\lambda_j + \varepsilon)$, `E20-11` incurs theoretical inflation **`62.58`** (empirical `60.17`), plunging unadapted $\mathrm{pAUC}_{0.1}$ from `1.0000` to **`0.6957`**. For **DCASE 2024–2025 First-Shot**, estimating target center $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ from a few normal clips and taking the dual-center minimum removes regime bias:
+> **2D Toy Check for Quiet-Axis Explosion**: Suppose 2D normal data have variance $\lambda_1 = 1.0$ along Axis 1 and just $\lambda_2 = 0.01$ along quiet Axis 2. Shifting load by $\boldsymbol{\delta}_{\mathrm{dom}} = [0, 0.8]^\top$ gives squared Euclidean distance only `0.64`, yet Mahalanobis divides by `0.01` and explodes **`100×`** to `0.8² / 0.01 = 64.0`. Via spectral form $\Delta_{\mathrm{shift}} = \sum_j (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2/(\lambda_j+\varepsilon)$, quiet axes drive `E20-11`'s theoretical inflation to **`62.58`** (empirical `60.17`), plunging unadapted $\mathrm{pAUC}_{0.1}$ from `1.0000` to **`0.6957`**.
+
+For **DCASE 2024–2025 First-Shot**, estimating target center $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ from a few normal clips and taking the dual-center minimum removes regime bias:
 
 $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{20-15}$$
 
-Here $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ denotes the few-shot target-domain normal embedding mean (sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$). Just `16` normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to **`0.9997`** (PCA-AE AUC `1.0000`) in `E20-11`. Extending to **DCASE 2026 Noise-Aware UASD** (`2606.01578`), dual near-field target + far-field reference microphones power **`NA-BEATs`** to **`70.24%`** harmonic mean, and `E20-11`'s dual-mic reference subtraction rescues single-mic $\mathrm{pAUC}_{0.1}$ from **`0.5432`** to **`0.9937`** (watch for target-fault bleed into the reference mic causing signal cancellation).
+Here $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ denotes the few-shot target-domain normal embedding mean (sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$). Just `16` normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to **`0.9997`** (PCA-AE AUC `1.0000`) in `E20-11`. Extending to **DCASE 2026 Noise-Aware UASD** (`2606.01578`), pairing a near-field machine mic with a far-field reference mic captures ambient shop noise separately and subtracts its projection in feature or spectral space so neighboring-machine bursts are not mistaken for target faults. Dual-channel **`NA-BEATs`** hits **`70.24%`** harmonic mean, and `E20-11`'s dual-mic reference subtraction rescues single-mic $\mathrm{pAUC}_{0.1}$ from **`0.5432`** to **`0.9937`** (watch for target-fault bleed into the reference mic causing signal cancellation).
 
 ![Figure 82b: DCASE 2025 Bearing Operating-Regime Domain Shift with 16-Shot Dual-Center Adaptation and DCASE 2026 Dual-Mic Noise Cancellation pAUC](../figures_en/fig82b_ch18_industrial_dcase_shift.png)
 
@@ -630,7 +656,7 @@ Note: At `80 ms`, serial $\mathrm{RTF}_{\mathrm{causal}} = (28+22+45)/80 = \math
 
 <details><summary>Reference Solution</summary>
 
-Fine-grained projection keeps effective rank **`16.00`** and reaches **`98.67%`** (`148/150`) `5-shot` accuracy; coarse projection collapses to effective rank **`2.18`** (exact `2.18259`) and **`55.33%`** (`83/150`), yielding a **`+43.33 pp`** fine-grained transfer gain.
+Fine-grained projection keeps effective rank **`16.00`** and reaches **`98.67%`** (`148/150`) `5-shot` accuracy; coarse projection collapses to effective rank **`2.18`** (exact `2.18259`; always substitute projection singular values $\sigma_j$—squaring them first as covariance eigenvalues $\sigma_j^2$ wrongly yields `2.00115`) and **`55.33%`** (`83/150`), yielding a **`+43.33 pp`** fine-grained transfer gain.
 
 </details>
 

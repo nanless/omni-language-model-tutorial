@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b443b249b1c4">
+<meta name="tutorial-source-digest" content="290e0f1f4f64">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -217,7 +217,7 @@ window.MathJax = {
 <tr>
 <td>Full-Duplex DuplexPO, Grounded MGRD, Post-RLVR RLHF &amp; Distributed VRAM Ledger (<a href="#sec-13-3">§13.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-13-12">(13-12)</a>–<a class="eq-ref" href="#eq-13-15">(13-15)</a></td>
-<td><a class="fig-ref" href="#fig-58">Fig. 58</a>, <a class="fig-ref" href="#fig-124">Fig. 124</a></td>
+<td><a class="fig-ref" href="#fig-58">Fig. 58</a>, <a class="fig-ref" href="#fig-124">Fig. 124</a>, Fig. 13-SVG-2</td>
 <td><a href="#e13-05"><code>E13-05</code></a>–<a href="#e13-08"><code>E13-08</code></a></td>
 </tr>
 </tbody>
@@ -263,7 +263,11 @@ window.MathJax = {
 <h2 id="sec-13-1">13.1 Unified Online RL Master Equation, Minimal Sequential Decision-Making &amp; Clipped Importance Sampling</h2>
 <p>Chapter 12's supervised fine-tuning and offline preference optimization teach an omni model to follow instructions and mimic high-quality logged answers, yet production voice workloads still run into <strong>exposure bias</strong> and the <strong>non-differentiable metric bottleneck</strong>. During teacher-forced training, the model always conditions on ground-truth prefixes, whereas at inference time one slightly mispredicted early acoustic token snowballs frame by frame; meanwhile WER, speaker cosine similarity <code>SIM-o</code>, and full-duplex barge-in delay cannot be differentiated directly. Online reinforcement learning resolves both barriers by letting the policy generate its own trajectories and feeding credit back from external verifiable scorers.</p>
 <h3 id="sec-13-1-1">13.1.1 Unified Online Audio RL Master Equation, Six Knobs &amp; Figure 123 Two-Dimensional Taxonomy</h3>
-<p>Confronted with more than a dozen algorithm names—DPO, SimPO, KTO, GRPO, GSPO, DAPO, SAPO, CISPO, DiffRO, <code>FlowTTS-GRPO</code>, <code>DiffusionNFT</code>, DuplexPO, and MGRD—readers do not need to treat them as disconnected mathematical systems. Recall the simplest policy-update intuition: sample a spoken reply $y$ for prompt $x$, push its probability up along $+\nabla_\theta \ln \pi_\theta$ when relative advantage $A_j > 0$, push it down when $A_j \lt  0$, and subtract a KL anchor to reference policy $\pi_{\mathrm{ref}}$ to prevent forgetting. That single intuition crystallizes into the <strong>Unified Online Audio RL Master Equation</strong> governing Chapters 12–13:</p>
+<p>Confronted with more than a dozen algorithm names—DPO, SimPO, KTO, GRPO, GSPO, DAPO, SAPO, CISPO, DiffRO, <code>FlowTTS-GRPO</code>, <code>DiffusionNFT</code>, DuplexPO, and MGRD—readers do not need to treat them as disconnected systems. Grasp the plain-English skeleton first, then use the master equation below as a <strong>chapter roadmap</strong>:</p>
+<blockquote>
+<p><strong>Chapter Roadmap (Skeleton First; Unpacked Piece by Piece in §13.1.2–§13.2)</strong>: <code>Policy Update = Avg over Rollouts [ Trust-Region Gate × Relative Advantage (+ push / − suppress) × Active-Mask Log-Prob Gradient ] − KL Anchor Pull</code></p>
+</blockquote>
+<p>Sample a spoken reply $y$ for prompt $x$, push its probability up along $+\nabla_\theta \ln \pi_\theta$ when relative advantage $A_j > 0$, push it down when $A_j \lt  0$, and subtract a KL anchor to reference policy $\pi_{\mathrm{ref}}$ to prevent forgetting. That intuition crystallizes into the <strong>Unified Online Audio RL Master Equation</strong> governing Chapters 12–13 (every piece is derived step by step in the sections that follow):</p>
 <p>$$
 \nabla_\theta \mathcal{J}_{\mathrm{master}}(\theta)
 = \mathbb{E}_{x,\, y \sim \pi_{\mathrm{samp}}}\!\left[
@@ -325,11 +329,54 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Plug-In Check</strong>: Fix one spoken prompt $x$ and watch two knob turns specialize the master equation into two contrasting algorithms. (1) <strong>Dial to offline pairwise preference (Chapter 12 DPO)</strong>: take static pair $(y_w, y_l)$ and $\mathcal{M}(y)=\{1,\dots,|y|\}$, set the implicit-margin weight $w = \beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}})$, assign $A_w=+1$ to the winner and $A_l=-1$ to the loser, recovering Eq. <code>(12-10)</code>. (2) <strong>Dial to online group sampling (this chapter's GRPO)</strong>: set $\pi_{\mathrm{samp}}=\pi_{\mathrm{old}}$ to draw $G=4$ utterances online with rewards $[1,1,0,0]$ and group advantages $\hat{\mathbf{A}}=[+1,+1,-1,-1]$, let $w_{j,t}=\rho_{j,t}$ inside the clip band, and pair with the non-negative Schulman $k_3$ KL anchor to land directly on <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> in §13.2.1.</p>
-<p><strong>Failure Boundary</strong>: The master equation assumes each step exposes an explicit or differentiable probability or velocity density; for masked discrete diffusion audio models such as <code>DIFFA-2</code>, single-step likelihoods cannot be evaluated exactly and require absorbing-state variational lower bounds with antithetic sampling (VRPO, homed in <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>).</p>
+<p><strong>Qualitative Roadmap Quick-View (No Premature Math)</strong>: Turning these knobs specializes the same master equation into the book's four flagship algorithms (full equations and worked numbers follow in their dedicated sections):</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Target Algorithm / Knob 1: Rollout Source)"><table>
+<thead>
+<tr>
+<th scope="col">Target Algorithm</th>
+<th scope="col">Knob 1: Rollout Source</th>
+<th scope="col">Knob 2: Credit Signal</th>
+<th scope="col">Knobs 3 / 4 / 6: Gate &amp; Gradient Path</th>
+<th scope="col">Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DPO</strong></td>
+<td>Offline static winner/loser pairs</td>
+<td>Push winner up, loser down</td>
+<td>Inverted-rank weight over full reply</td>
+<td>Ch. 12 §12.3.1</td>
+</tr>
+<tr>
+<td><strong>GRPO</strong></td>
+<td>Online group sampled per prompt</td>
+<td>Above-mean up, below-mean down</td>
+<td>Per-token ratio clip + KL anchor</td>
+<td>§13.2.1</td>
+</tr>
+<tr>
+<td><strong>GSPO</strong></td>
+<td>Online group sampled per prompt</td>
+<td>Same group-relative advantage</td>
+<td>Sequence geometric mean flattens MoE spikes</td>
+<td>§13.2.2</td>
+</tr>
+<tr>
+<td><strong>DiffRO</strong></td>
+<td>Policy emits soft/hard tokens</td>
+<td>Frozen multi-task scorer</td>
+<td>Gumbel-ST bypass skips vocoder</td>
+<td>§13.2.3</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: The master equation assumes each step exposes an explicit or differentiable probability or velocity density; for masked discrete diffusion audio models such as <code>DIFFA-2</code>, single-step likelihoods cannot be evaluated exactly and require absorbing-state variational lower bounds with antithetic sampling (VRPO, homed in <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>).</p>
 </blockquote>
 <p>The table below maps all six architectural knobs to the concrete audio pathologies they target and their representative algorithms:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Architectural Knob / Target Audio Pathology)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Architectural Knob / Target Audio Pathology)"><table>
 <thead>
 <tr>
 <th scope="col">Architectural Knob</th>
@@ -388,10 +435,51 @@ $$</p>
 = \mathbb{E}_{y\sim\pi_\theta}\!\left[R(x,y)\sum_{t=1}^{T}\nabla_\theta \ln \pi_\theta(a_t \mid s_t)\right]
 \tag{13-1}
 $$</p>
-<blockquote>
-<p><strong>Symbol Gloss</strong>: $x$ is the audio or text prompt; $a_{1:T}$ is the $T$-token generated trajectory; $s_t = (x, a_{1:t-1})$ is the step-$t$ prefix state; $\pi_\theta(a_t \mid s_t)$ is the conditional vocabulary probability; $R(x, y)$ is the black-box utterance return independent of $\theta$.</p>
-</blockquote>
-<p>In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. To reuse one batch rolled out from a frozen snapshot $\pi_{\mathrm{old}}$ for multiple off-policy gradient steps without letting rare high-reward tokens trigger gradient explosions, we introduce the <strong>importance sampling ratio $\rho_t(\theta)$</strong> and the <strong>PPO clipped surrogate objective</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Role</th>
+<th scope="col">Plain-English Meaning</th>
+<th scope="col">Dimensions, Units &amp; Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$x$</td>
+<td>Prompt</td>
+<td>Audio features or text instruction fed into the model</td>
+<td>Conditioning context sequence</td>
+</tr>
+<tr>
+<td>$a_{1:T},\; T$</td>
+<td>Rollout</td>
+<td>$T$-token discrete reply trajectory $y$ emitted frame by frame</td>
+<td>Action sequence $a_t \in \mathcal{V}$, $T \in \mathbb{Z}_{\ge 1}$</td>
+</tr>
+<tr>
+<td>$s_t$</td>
+<td>Prefix state</td>
+<td>History generated prior to step $t$, $(x, a_{1:t-1})$</td>
+<td>Deterministic prefix concatenation</td>
+</tr>
+<tr>
+<td>$\pi_\theta(a_t \mid s_t)$</td>
+<td>Policy prob</td>
+<td>Transformer Softmax probability assigned to action $a_t$ at step $t$</td>
+<td>Scalar $\in (0, 1]$</td>
+</tr>
+<tr>
+<td>$R(x, y)$</td>
+<td>Utterance return</td>
+<td>Scalar verifiable score awarded by an external judge after completion</td>
+<td>Real scalar (independent of $\theta$)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In real audio training, sampling a batch of full spoken trajectories takes far longer than backpropagating through them. Reusing one rollout batch from old snapshot $\pi_{\mathrm{old}}$ across multiple updates breaks into two intuitive pieces:
+- <strong>Step 1: Importance sampling (reweighting yesterday's tasting menu)</strong>. Suppose we sampled dishes under yesterday's probabilities $\pi_{\mathrm{old}}$ while today's updated policy $\pi_\theta$ shifted order weights; instead of cooking everything again, multiply each old sample by the probability ratio $\rho_t = \pi_\theta / \pi_{\mathrm{old}}$ to estimate expectations under $\pi_\theta$ without bias.
+- <strong>Step 2: PPO pessimistic lower-bound clipping</strong>. If a rare high-reward token spikes to <code>15×</code>, raw reweighting blows up weights. PPO computes both the raw gain $\rho_t \hat{A}$ and a capped gain locking $\rho_t$ inside $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$, then takes the pessimistic $\min$—preferring slightly smaller gains over destabilizing step jumps:</p>
 <p id="eq-13-2" class="equation-anchor">$$
 \mathbb{E}_{y\sim\pi_\theta}[f(y)]
 = \mathbb{E}_{y\sim\pi_{\mathrm{old}}}\!\left[\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{old}}(y\mid x)}\,f(y)\right],
@@ -401,7 +489,7 @@ $$</p>
 L^{\mathrm{clip}}_t(\theta) = \min\!\Bigl(\rho_t\hat{A},\;\operatorname{clip}(\rho_t,\,1-\varepsilon_{\mathrm{clip}},\,1+\varepsilon_{\mathrm{clip}})\hat{A}\Bigr)
 \tag{13-2}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -446,7 +534,7 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Plug-In Check</strong>: (1) <strong>Three-action ratio explosion and clipping</strong>: take a 3-token vocabulary with $\pi_{\mathrm{old}} = [0.70, 0.28, 0.02]^\top$ where rollout draws the rare action $a=3$ (probability <code>0.02</code>). After two updates, $\pi_\theta = [0.50, 0.20, 0.30]^\top$, spiking the raw ratio to $\rho = 0.30 / 0.02 = \mathbf{15.0}$. With $\hat{A}=+1$ and $\varepsilon_{\mathrm{clip}}=0.20$, clipping caps $\operatorname{clip}(15.0, 0.80, 1.20) = \mathbf{1.20}$ and $\min(15.0, 1.20) = \mathbf{1.20}$, zeroing the derivative to avert divergence. (2) <strong>200-token audio sequence product warning</strong>: even a tiny <code>5%</code> per-token drift ($\rho_t = 1.05$) compounds over 200 steps to $1.05^{200} \approx \mathbf{17{,}292.58}$, while $\rho_t = 0.95$ collapses to $0.95^{200} \approx \mathbf{0.000035}$. That exponential blowup directly motivates sequence geometric-mean ratios in GSPO below.</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Advantage Sign / Ratio Zone ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Advantage Sign / Ratio Zone ())"><table>
 <thead>
 <tr>
 <th scope="col">Advantage Sign</th>
@@ -496,7 +584,8 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: When sparse-MoE expert routing flips push a negative-advantage token far upward ($\rho_t \gg 1+\varepsilon_{\mathrm{clip}}$), the $\min$ in <a class="eq-ref" href="#eq-13-2">Eq. (13-2)</a> selects the <strong>unclipped branch</strong> $\rho_t\hat{A}$, amplifying that negative gradient by dozens of times in a single step; without a reference KL anchor, multi-step off-policy updates also drift away from natural speech distributions.</p>
 </blockquote>
 <h3 id="sec-13-1-3">13.1.3 Critic-Free Group-Relative Advantage &amp; Population Standard Deviation <code>ddof=0</code> (Eq. <code>13-3</code>)</h3>
-<p>Classic PPO maintains a value network (Critic) matching the policy's parameter count to estimate baseline $b(x)$, inflating VRAM by <code>40%–50%</code> on 7B–32B omni backbones. <strong>Group Relative Policy Optimization (GRPO)</strong> removes the entire Critic cleanly: sample $G$ candidate spoken replies $\{y_1, \dots, y_G\}$ in parallel for the same prompt $x$, and standardize their scalar rewards using the group mean and population standard deviation (<code>ddof=0</code>):</p>
+<p>Classic PPO maintains a value network (Critic) matching the policy's parameter count to estimate baseline $b(x)$, inflating VRAM by <code>40%–50%</code> on 7B–32B omni backbones. <strong>Group Relative Policy Optimization (GRPO)</strong> removes the entire Critic cleanly: sample $G$ candidate spoken replies $\{y_1, \dots, y_G\}$ in parallel for the same prompt $x$, center by the group mean, and divide by the group's population standard deviation $\sigma_R$.</p>
+<p>Why <strong>divide by $\sigma_R$</strong> and specifically use <strong><code>ddof=0</code></strong> (dividing by $G$ rather than $G - 1$)? Dividing by $\sigma_R$ normalizes differing scorer scales—such as <code>0–1</code> accuracy versus <code>0–100</code> prosody scores—onto one gradient magnitude; <code>ddof=0</code> treats the $G$ rollouts as the complete finite set for this update step rather than an unbiased sample estimate, yielding unit variance across the group and matching official DeepSeek-R1/GRPO implementations:</p>
 <p id="eq-13-3" class="equation-anchor">$$
 \mu_R = \frac{1}{G}\sum_{j=1}^{G} r_j,
 \qquad
@@ -505,7 +594,7 @@ $$</p>
 \hat{A}_j = \frac{r_j - \mu_R}{\sigma_R + \delta_r}
 \tag{13-3}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -550,7 +639,7 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Plug-In Check</strong>: Take <code>G = 4</code> voice-assistant replies to <em>"Push tomorrow's 3 PM meeting back half an hour"</em> with verifiable rewards $\mathbf{r} = [1.0, 0.8, 0.6, 0.0]^\top$ ($\delta_r \to 0$). The mean is $\mu_R = (1.0+0.8+0.6+0.0)/4 = \mathbf{0.60}$. Using <code>ddof=0</code> (dividing by <code>4</code>), the population variance is $\sigma_R^2 = (0.4^2+0.2^2+0^2+(-0.6)^2)/4 = 0.56/4 = \mathbf{0.14}$, giving $\sigma_R = \sqrt{0.14} \approx \mathbf{0.374166}$ and standardized advantages $\hat{\mathbf{A}} \approx \mathbf{[+1.0690,\; +0.5345,\; 0.0000,\; -1.6036]^\top}$ whose sum is exact <code>0</code>. Sanity contrast: accidentally passing unbiased sample std <code>ddof=1</code> (dividing by <code>3</code>) inflates $\sigma_R$ to <code>0.432049</code> and shrinks every advantage magnitude to <code>[+0.9258, +0.4629, 0.0000, -1.3887]</code>.</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Rollout / Spoken Output Illustration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Rollout / Spoken Output Illustration)"><table>
 <thead>
 <tr>
 <th scope="col">Rollout</th>
@@ -632,12 +721,45 @@ $$</p>
 <blockquote>
 <p><strong>Symbol Gloss</strong>: $\lambda_{\mathrm{acc}}, \lambda_{\mathrm{fmt}}, \lambda_{\mathrm{pen}}$ are non-negative weights; $R_{\mathrm{ASR}} \in [0, 1]$ maps transcription WER into a monotonically increasing return; $\mathrm{tIoU} \in [0, 1]$ is the temporal intersection-over-union between predicted event window $[t_s, t_e]$ and ground truth $[t_s^*, t_e^*]$.</p>
 </blockquote>
-<p>Combining the group-relative advantage of <a class="eq-ref" href="#eq-13-3">Eq. (13-3)</a>, the token-level clipped surrogate, and the non-negative unbiased Schulman $k_3$ KL estimator gives the complete GRPO objective:</p>
+<p>Before assembling the full GRPO objective, unpack the <strong>Schulman $k_3$ non-negative KL estimator</strong> on its own. A plain per-token log ratio $-\ln(\pi_{\mathrm{ref}}/\pi_\theta)$ can turn negative on individual tokens and fluctuate sharply. Letting $x = \pi_{\mathrm{ref}}/\pi_\theta > 0$, concavity of the logarithm keeps $\ln x$ strictly below its tangent line $x - 1$ at $x = 1$ ($x - 1 \ge \ln x$), so their vertical gap is never negative and vanishes only at $x = 1$:</p>
+<p>$$
+k_3(x) = x - \ln x - 1 \ge 0, \qquad
+x \triangleq \frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,\lt t})}{\pi_\theta(y_{j,t}\mid x, y_{j,\lt t})}
+$$</p>
+<p>Here $x$ denotes the reference-to-policy probability ratio at step $t$, ensuring $k_3(x) \ge 0$ everywhere with an exact zero at $x = 1$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Ratio / Geometric &amp; Engineering Meaning)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Ratio $x = \pi_{\mathrm{ref}} / \pi_\theta$</th>
+<th scope="col" style="text-align: right;">$\ln x$</th>
+<th scope="col" style="text-align: right;">$k_3(x) = x - \ln x - 1$</th>
+<th scope="col">Geometric &amp; Engineering Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0.5</code> (policy prob doubled)</td>
+<td style="text-align: right;"><code>-0.6931</code></td>
+<td style="text-align: right;"><strong><code>+0.1931</code></strong></td>
+<td>Drifted from ref → positive KL penalty</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>1.0</code> (exact match)</strong></td>
+<td style="text-align: right;"><code>0.0000</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code></strong></td>
+<td>Tangent point → zero penalty</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>2.0</code> (policy prob halved)</td>
+<td style="text-align: right;"><code>+0.6931</code></td>
+<td style="text-align: right;"><strong><code>+0.3069</code></strong></td>
+<td>Drifted from ref → positive KL penalty</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reusing the group-relative advantage $\hat{A}_j$ directly from <a class="eq-ref" href="#eq-13-3">Eq. (13-3)</a> without repeating its definition, we combine the token-level clipped surrogate with the $k_3$ KL anchor into the complete GRPO objective:</p>
 <p id="eq-13-5" class="equation-anchor">$$
 \begin{aligned}
-\hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta_r}, \qquad
-\mu_R = \frac{1}{G}\sum_{k=1}^{G} r_k, \qquad
-\sigma_R = \sqrt{\frac{1}{G}\sum_{k=1}^{G}(r_k - \mu_R)^2}, \\
 \widehat{D}_{\mathrm{KL}}^{(k_3)}\!\left(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\right)_{j,t}
 &= \frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,\lt t})}{\pi_\theta(y_{j,t}\mid x, y_{j,\lt t})}
  - \ln\frac{\pi_{\mathrm{ref}}(y_{j,t}\mid x, y_{j,\lt t})}{\pi_\theta(y_{j,t}\mid x, y_{j,\lt t})} - 1 \ge 0, \\
@@ -652,7 +774,7 @@ $$</p>
 \end{aligned}
 \tag{13-5}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -691,7 +813,7 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Plug-In Check</strong>: Follow <code>E13-01</code> (a 6-second street recording asking <em>"How many times did the dog bark before the siren?"</em>) with 4 three-token rollouts, rewards $\mathbf{r}=[1,1,0,0]$, $\varepsilon_{\mathrm{clip}}=0.20$ (<code>20%</code> bounds), and $\beta_{\mathrm{KL}}=0.04$. Mean $\mu_R=0.5$ and population std $\sigma_R=0.5$ give $\hat{\mathbf{A}}=[+1, +1, -1, -1]$. Across 12 tokens, rollout 2's first token shifts by <code>+0.25</code> to $\rho=e^{0.25}=\mathbf{1.284 > 1.20}$ (<code>+28.4%</code>, hitting the upper clip under positive advantage), while rollout 4's first token shifts by <code>-0.30</code> to $\rho=e^{-0.30}=\mathbf{0.741 \lt  0.80}$ (hitting the lower clip under negative advantage), yielding an exact clipped fraction of $2/12 = \mathbf{16.67\%}$, objective $\mathcal{J}_{\mathrm{GRPO}} = \mathbf{0.053966}$, and mean $k_3 = \mathbf{0.008356}$. If all four rollouts tie (<code>[1,1,1,1]</code>), the pure surrogate gradient norm drops strictly to <code>0.0</code>, while keeping KL leaves an L2 norm of just <code>0.001474</code> across the 12 per-log-prob derivatives.</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Rollout / Sampled Reply Summary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Rollout / Sampled Reply Summary)"><table>
 <thead>
 <tr>
 <th scope="col">Rollout $y_j$</th>
@@ -743,7 +865,7 @@ $$</p>
 <p>Letting $\Delta_\rho = \rho_{\mathrm{ref}} - 1$ (distinct from reward stabilizer $\delta_r$), expanding $\ln(1+\Delta_\rho) = \Delta_\rho - \frac{1}{2}\Delta_\rho^2 + \frac{1}{3}\Delta_\rho^3 - \cdots$ gives $k_3 = \frac{1}{2}\Delta_\rho^2 + O(\Delta_\rho^3)$, canceling first-order fluctuations exactly, whereas the plain log ratio $-\ln\rho_{\mathrm{ref}} = -\Delta_\rho + O(\Delta_\rho^2)$ retains linear variance.</p>
 <p><strong>2. Two-point reference variance check</strong>: With uniform reference $q=(0.5, 0.5)$ and variance $p_1 p_2 (x_1 - x_2)^2$, at $p_1 = 0.6$ the variance of $k_3$ is just <code>0.00003</code> versus <code>0.03946</code> for the plain log ratio. At $p_1 = 0.99$, however, the rare event $p_2 = 0.01$ hits $\rho_{\mathrm{ref},2} = 50$ ($k_3(50)\approx 45.09$), spiking $k_3$ variance to <code>19.95835</code> versus <code>0.20904</code>; averaging $k_3$ under a uniform old policy then gives <code>22.63806</code> against true KL <code>0.63715</code> (full proof in <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1</a>).</p>
 <p><strong>3. 2025–2026 Audio RLVR System Lineage</strong> (multi-GPU scripts live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Direction / Representative Systems &amp; Primary Sources)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Direction / Representative Systems &amp; Primary Sources)"><table>
 <thead>
 <tr>
 <th scope="col">Direction</th>
@@ -778,7 +900,7 @@ P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G,
 U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
 \tag{13-6}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -815,9 +937,60 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Plug-In Check</strong>: Fix $G = 8$ in <a class="eq-ref" href="#eq-13-6">Eq. (13-6)</a> (<code>E13-01</code> confirms this via 2,000 Monte Carlo trials with max error <code>0.0256</code>). At balanced difficulty $p = 0.50$, collapse is only $P_{\mathrm{collapse}} = 2 \times 0.5^8 = 1/128 \approx \mathbf{0.78\%}$, keeping utilization at <code>99.22%</code>. Once curriculum calibration drifts to easy ($p = 0.95$) or hard ($p = 0.05$) items, collapse jumps to $0.95^8 + 0.05^8 \approx \mathbf{66.34\%}$, idling roughly two-thirds of rollout compute. Beyond exact ties, dividing by $\sigma_R$ triggers <strong>near-tie variance amplification</strong>: 7 passes and 1 fail at $G=8$ ($\mu_R=0.875, \sigma_R=\sqrt{7}/8$) hands the lone failure $\hat{A}=-\sqrt{7}\approx \mathbf{-2.646}$, while a tiny <code>0.1%</code> WER jitter (<code>[0.040, 0.041, 0.040, 0.040]</code>, $\sigma_R \approx 4.33\times 10^{-4}$) inflates into full-strength <strong><code>-1.732</code></strong> and <code>+0.577</code> gradients. Practical fixes include <strong>dynamic sampling filters</strong> (DAPO / SARI discarding $\sigma_R=0$ groups), smooth continuous rewards, or dropping $1/\sigma_R$ via <code>Dr. GRPO</code> (§13.2.4).</p>
+<p><strong>30-Second Plug-In Check</strong>: Two compact tables separate exact all-tie idling from near-tie variance amplification (<code>E13-01</code> confirms Eq. <code>13-6</code> over 2,000 Monte Carlo trials with max error <code>0.0256</code>). Practical fixes include <strong>dynamic sampling filters</strong> (DAPO / SARI discarding $\sigma_R=0$ groups), smooth continuous rewards, or dropping $1/\sigma_R$ via <code>Dr. GRPO</code> (§13.2.4).</p>
 </blockquote>
-<p>Second, examine <strong>single-metric reward hacking</strong>. <a href="https://arxiv.org/html/2612.18324v1">WaveRL (<code>arXiv:2612.18324v1</code>)</a> decodes student speech into waveforms and re-encodes them with a frozen TTS teacher to evaluate quality across differing vocabularies; empirically, inserting <code>0.5–3 s</code> of silence into 500 utterances without altering text content artificially inflates raw teacher likelihood rewards, requiring averaging strictly over valid prediction units alongside independent blind listening. To quantify how a bare WER objective bends natural speech into robotic drawling, experiment <code>E13-02</code> constructs an analytical proxy objective in a 2D speaking-style space $\boldsymbol{\theta} = (u_c, u_d)$ (genuine articulation clarity $u_c \ge 0$, mechanical drawl $u_d \ge 0$):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Prompt Pass Rate () / Collapse Rate)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Prompt Pass Rate $p$ ($G = 8$)</th>
+<th scope="col" style="text-align: right;">Collapse Rate $P_{\mathrm{collapse}}$</th>
+<th scope="col" style="text-align: right;">Effective Compute $U_{\mathrm{eff}}$</th>
+<th scope="col">Curriculum Regime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><strong><code>0.50</code> (balanced difficulty)</strong></td>
+<td style="text-align: right;"><strong><code>0.78%</code></strong> ($2 \times 0.5^8$)</td>
+<td style="text-align: right;"><strong><code>99.22%</code></strong></td>
+<td>Peak learning efficiency</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.95</code> (too easy) or <code>0.05</code> (too hard)</td>
+<td style="text-align: right;"><strong><code>66.34%</code></strong> ($0.95^8 + 0.05^8$)</td>
+<td style="text-align: right;"><strong><code>33.66%</code></strong></td>
+<td>Two-thirds of rollouts idle</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Near-Tie Case / Group Rewards)"><table>
+<thead>
+<tr>
+<th scope="col">Near-Tie Case</th>
+<th scope="col">Group Rewards $\mathbf{r}$</th>
+<th scope="col" style="text-align: right;">Pop. Std $\sigma_R$</th>
+<th scope="col" style="text-align: right;">Amplified Advantage $\hat{A}$</th>
+<th scope="col">Engineering Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7 pass, 1 fail ($G=8$)</td>
+<td><code>[1,1,1,1,1,1,1,0]</code></td>
+<td style="text-align: right;"><code>0.3307</code> ($\sqrt{7}/8$)</td>
+<td style="text-align: right;">Lone fail <strong><code>-2.646</code></strong> ($-\sqrt{7}$)</td>
+<td>Single-sample overshoot</td>
+</tr>
+<tr>
+<td><code>0.1%</code> WER jitter ($G=4$)</td>
+<td><code>[0.040,0.041,0.040,0.040]</code></td>
+<td style="text-align: right;"><code>4.33e-4</code></td>
+<td style="text-align: right;"><strong><code>-1.732</code></strong> / <code>+0.577</code></td>
+<td>Noise becomes full gradient</td>
+</tr>
+</tbody>
+</table></div>
+<p>Second, examine <strong>single-metric reward hacking</strong>. <a href="https://arxiv.org/html/2612.18324v1">WaveRL (<code>arXiv:2612.18324v1</code>)</a> decodes student speech into waveforms and re-encodes them with a frozen TTS teacher to evaluate quality across differing vocabularies; empirically, inserting <code>0.5–3 s</code> of silence into 500 utterances without altering text content artificially inflates raw teacher likelihood rewards, requiring averaging strictly over valid prediction units alongside independent blind listening. To reproduce how a bare WER objective bends natural speech into robotic drawling, experiment <code>E13-02</code> defines a <strong>pedagogical synthetic proxy function</strong> in 2D style space $\boldsymbol{\theta} = (u_c, u_d)$ (an analytical teaching model, not a physical acoustic law):</p>
 <p id="eq-13-7" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{WER}(u_c, u_d) &= 0.012 + 0.18\,\exp\!\left(-(0.85 u_c + 0.55 u_d)\right), \\
@@ -826,9 +999,51 @@ J_{\mathrm{proxy}}(u_c, u_d) &= w_{\mathrm{wer}}\!\left(1 - \mathrm{WER} + 0.045
 \end{aligned}
 \tag{13-7}
 $$</p>
-<blockquote>
-<p><strong>Symbol Gloss</strong>: $u_c, u_d \ge 0$ represent true articulation clarity and robotic drawl; $w_{\mathrm{wer}}, w_{\mathrm{pro}}$ weight intelligibility and prosody guardrails; $\boldsymbol{\theta}_0 = (0.10, 0)$ is the reference anchor; simulated naturalness is $S = \operatorname{clip}(2.65 + 1.85 R_{\mathrm{prosody}} + 0.50(0.20 - \mathrm{WER}), 1, 5)$. Over 90 ascent steps in <code>E13-02</code>, the weak-guardrail single-metric regime ($w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) drives WER from <code>17.73%</code> down to <code>2.87%</code> yet expands drawl to <code>1.848</code>, pulling simulated naturalness down by <code>-0.8816</code> from its step-9 peak <code>4.1488</code> to <code>3.2672</code>. Turning on prosody and moderate KL guardrails ($w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$) still brings WER to <code>4.36%</code>, pins drawl at <code>0.178</code>, and lifts simulated naturalness to <strong><code>4.4080</code></strong>. In addition, $1/|y_j|$ normalization in <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> induces length bias on negative-advantage errors (padding filler tokens dilutes per-step penalties), remedied by global valid-token normalization or <code>Dr. GRPO</code>.</p>
-<p><strong>Failure Boundary</strong>: Binary verifiable rewards stall rapidly on all-tie extremes; falling proxy WER or rising simulated scores cannot independently prove real listener preference and must be audited via matched blind listening and multi-axis worst-metric monitors.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Symbol / Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Role</th>
+<th scope="col">Plain-English Meaning</th>
+<th scope="col">Dimensions, Units &amp; Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$u_c,\; u_d$</td>
+<td>Control vars</td>
+<td>Genuine articulation clarity and mechanical drawl intensity</td>
+<td>Non-negative reals, $u_c, u_d \ge 0$</td>
+</tr>
+<tr>
+<td>$\boldsymbol{\theta}_0$</td>
+<td>Ref anchor</td>
+<td>Frozen initial policy coordinates (worked case $(0.10, 0)$)</td>
+<td>2D real vector</td>
+</tr>
+<tr>
+<td>$\mathrm{WER},\; R_{\mathrm{prosody}}$</td>
+<td>Synthetic proxies</td>
+<td>Modeled WER (lowered by drawl too) and prosody (drops as $-u_d^2$)</td>
+<td>Dimensionless scalars</td>
+</tr>
+<tr>
+<td>$w_{\mathrm{wer}},\; w_{\mathrm{pro}},\; \beta_{\mathrm{KL}}$</td>
+<td>Weights</td>
+<td>Intelligibility weight, prosody guardrail weight, and KL pull</td>
+<td>Non-negative reals</td>
+</tr>
+<tr>
+<td>$J_{\mathrm{proxy}}$</td>
+<td>Teaching objective</td>
+<td>Composite proxy return (naturalness $S = \operatorname{clip}(2.65 + 1.85 R_{\mathrm{prosody}} + 0.50(0.20 - \mathrm{WER}), 1, 5)$)</td>
+<td>Real scalar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Over 90 ascent steps in <code>E13-02</code>, the weak-guardrail single-metric regime ($w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) drives WER from <code>17.73%</code> down to <code>2.87%</code> yet expands drawl to <code>1.848</code>, pulling simulated naturalness down by <code>-0.8816</code> from its step-9 peak <code>4.1488</code> to <code>3.2672</code>. Turning on prosody and moderate KL guardrails ($w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$) still brings WER to <code>4.36%</code>, pins drawl at <code>0.178</code>, and lifts simulated naturalness to <strong><code>4.4080</code></strong>. In addition, $1/|y_j|$ normalization in <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> induces length bias on negative-advantage errors (padding filler tokens dilutes per-step penalties), remedied by global valid-token normalization or <code>Dr. GRPO</code>.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Binary verifiable rewards stall rapidly on all-tie extremes; falling proxy WER or rising simulated scores cannot independently prove real listener preference and must be audited via matched blind listening and multi-axis worst-metric monitors.</p>
 </blockquote>
 <figure id="fig-56" class="book-figure"><a class="figure-original" href="../figures_en/fig56_ch11_grpo_zero_variance_collapse.png" title="Open full-size figure"><img loading="lazy" alt="Figure 56: GRPO group-advantage zero-variance collapse U-wall and single-WER reward hacking scissors contrast" src="../figures_en/fig56_ch11_grpo_zero_variance_collapse.png" /></a><figcaption>Figure 56: GRPO group-advantage zero-variance collapse U-wall and single-WER reward hacking scissors contrast</figcaption></figure>
 <p><strong>Three-Step Guide to Reading <a class="fig-ref" href="#fig-56">Figure 56</a></strong>:</p>
@@ -838,7 +1053,7 @@ $$</p>
 <li><strong>Spot the naturalness scissors at bottom right</strong>: The red simulated score peaks at <code>4.15</code> on step 9 before falling to <code>3.27</code>, whereas the green run enables both prosody weighting and moderate KL to climb steadily to <code>4.408</code> (isolating either factor individually requires holding the other fixed in a single-factor ablation).</li>
 </ol>
 <p><strong>Comparative Listening Pair 1: Real-Speech Robotic Drawl vs. Fluent Control</strong>. Both clips are exported by <a href="../codes/chapters/ch10/examples/generate_ch10_audio.py"><code>generate_ch10_audio.py</code></a> from the same real Mandarin female recording <code>zh_female_clean.wav</code> at shared gain <strong><code>1.0625</code></strong>; full diagnostics live in <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a> (<strong>lower headphone volume before playback</strong>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Audio Clip Link (16 kHz Mono, Shared Gain 1.0625) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Audio Clip Link (16 kHz Mono, Shared Gain 1.0625) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip Link (<code>16 kHz</code> Mono, Shared Gain <code>1.0625</code>)</th>
@@ -877,7 +1092,7 @@ s_j(\theta)
 \end{aligned}
 \tag{13-8}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -913,7 +1128,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Applying the chain rule to an unclipped sequence $j$ factors the single scalar $s_j(\theta)$ outside the token sum, giving every token in the utterance one shared weight and preventing GRPO's noisy $\rho_{j,t}$ from tearing apart intra-sequence gradients:</p>
+<p><strong>Why geometric mean rather than arithmetic mean? (Killer Contrast)</strong> Suppose two adjacent tokens suffer opposite MoE expert switches $\Delta\ln\pi = (+1.50, -1.50)$, yielding token ratios $e^{+1.50} = \mathbf{4.4817}$ and $e^{-1.50} = \mathbf{0.2231}$. Their <strong>arithmetic mean</strong> explodes to $(4.4817 + 0.2231)/2 = \mathbf{2.3524}$—the upward spike completely dominates—whereas their <strong>geometric mean</strong> evaluates to $\sqrt{4.4817 \times 0.2231} = e^{(+1.50 - 1.50)/2} = \mathbf{1.0000}$, canceling opposite routing jitters identically.</p>
+<p>Applying one line of exponential chain-rule differentiation to unclipped sequence $j$—with $u_j(\theta) = \frac{1}{|y_j|}\sum_t(\ln\pi_\theta - \ln\pi_{\mathrm{old}})$ and $\nabla_\theta \ln\pi_{\mathrm{old}} = 0$, so $\nabla_\theta e^{u_j(\theta)} = e^{u_j(\theta)}\nabla_\theta u_j(\theta)$—factors the single scalar $s_j(\theta)$ cleanly outside the token sum:</p>
 <p id="eq-13-9" class="equation-anchor">$$
 \nabla_\theta \mathcal{J}_{\mathrm{GSPO}}^{(j)}(\theta)
 = s_j(\theta)\, \hat{A}_j \cdot \frac{1}{|y_j|}\sum_{t=1}^{|y_j|} \nabla_\theta \ln\pi_\theta\!\left(y_{j,t}\mid x, y_{j,\lt t}\right)
@@ -921,6 +1137,39 @@ $$</p>
 $$</p>
 <blockquote>
 <p><strong>Symbol Gloss</strong>: $\nabla_\theta \mathcal{J}_{\mathrm{GSPO}}^{(j)}$ is the parameter gradient for unclipped trajectory $j$; every position $t$ accumulates $\nabla_\theta \ln\pi_\theta$ with identical weight $s_j(\theta)\hat{A}_j/|y_j|$, eliminating GRPO's unclipped single-token explosion on negative advantages.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Comparison Axis / Token-Level GRPO (Eq. 13-5))"><table>
+<thead>
+<tr>
+<th scope="col">Comparison Axis</th>
+<th scope="col">Token-Level GRPO (Eq. <code>13-5</code>)</th>
+<th scope="col">Sequence-Level GSPO (Eqs. <code>13-8</code>–<code>13-9</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Importance ratio scope</td>
+<td>Independent per-token $\rho_{j,t}$</td>
+<td>Whole-sequence geometric mean $s_j = (\prod_t \rho_{j,t})^{1/\lvert y_j \rvert}$</td>
+</tr>
+<tr>
+<td><code>+1.50 / -1.50</code> jitter average</td>
+<td>Arithmetic mean <strong><code>2.3524</code></strong> (spike remains)</td>
+<td>Geometric mean <strong><code>1.0000</code></strong> (exact cancellation)</td>
+</tr>
+<tr>
+<td>Intra-sequence gradient weight</td>
+<td>Jumps per token; up to <code>63×</code> on negative $\hat{A}$</td>
+<td>Uniform scalar $s_j(\theta)\hat{A}_j/\lvert y_j \rvert$ across utterance</td>
+</tr>
+<tr>
+<td>Clip scale &amp; best-fit backbone</td>
+<td>$\varepsilon_{\mathrm{clip}} \approx 0.20$, dense models</td>
+<td>$\varepsilon_{\mathrm{GSPO}} \approx 4\times 10^{-4}$ ($O(1/L)$), sparse MoE</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
 <p><strong>30-Second Plug-In Check</strong>: (1) <strong>Five-token routing-flip hand check</strong>: consider two 5-token replies hit by MoE boundary switches with log-probability shifts $\Delta\ln\pi_1 = (+1.50, -1.50, +0.0005, 0, 0)$ and $\Delta\ln\pi_2 = (-1.10, +1.10, -0.0005, 0, 0)$. Under token-level GRPO, the first token spikes to $\rho_{1,1}=e^{1.50}\approx \mathbf{4.4817}$; if $\hat{A}_1=-1$, <code>min</code> picks the unclipped branch and magnifies that token's negative gradient by <strong><code>4.48×</code></strong>. Under GSPO, the sequence-mean log shift is only $+0.0001$, holding $s_1 = e^{0.0001} \approx \mathbf{1.0001}$. (2) <strong><code>E13-03</code> sparse-MoE benchmark ($G=8, L=128$, 10% flip rate, std <code>1.15</code>)</strong>: GRPO token ratios show std <strong><code>0.9761</code></strong> and extreme spikes up to <strong><code>63.69</code></strong> (unclipped negative amplification of <strong><code>63.69×</code></strong>, <code>4.31%</code> tokens clipped); GSPO compresses ratio std <strong><code>32.8×</code></strong> down to <strong><code>0.029723</code></strong> and caps peaks at <strong><code>1.120405</code></strong> (<code>55.94%</code> sequences clipped at $\varepsilon_{\mathrm{GSPO}}=4\times 10^{-4}$).</p>
 </blockquote>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
@@ -939,7 +1188,7 @@ $$</p>
 <li><strong>Compare the geometric mean in panel <code>(b)</code></strong>: Averaging in log-space compresses the 8-step geometric mean to <code>~1.14</code>, inside the illustrative band <code>[0.8, 1.2]</code>; switching to the empirical tight bound <code>0.0004</code> crosses the endpoint, with actual gradient zeroing governed by the advantage sign.</li>
 </ol>
 <p><strong>Comparative Listening Pair 2: Real-Speech Frame-Level Jitter, Triple Repeats &amp; Smooth Control</strong>. Both clips derive from real expressive English speech (<code>en_expressive_fast.wav</code>) with shared export gain <strong><code>0.844665</code></strong> (see <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>); <strong>lower volume before playback</strong>. The filenames label the target failure modes rather than sampling two trained policies:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Audio Clip Link (16 kHz Mono, Shared Gain 0.844665) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Audio Clip Link (16 kHz Mono, Shared Gain 0.844665) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip Link (<code>16 kHz</code> Mono, Shared Gain <code>0.844665</code>)</th>
@@ -964,14 +1213,22 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-13-2-3">13.2.3 DiffRO Straight-Through Gumbel-Softmax Differentiable Token Optimization (Eqs. <code>13-10</code> and <code>13-11</code>)</h3>
-<p>In neural-codec TTS (such as <code>CosyVoice 3</code>, <code>2505.17589</code>, 25 Hz 6,561-code FSQ), standard online RL must decode every rollout back into a <code>24 kHz</code> waveform before calling external Whisper for scoring, creating severe throughput bottlenecks and high discrete-sampling variance. <strong>Differentiable Reward Optimization (DiffRO, Gao et al., <code>arXiv:2507.05911</code>)</strong> freezes a <strong>Multi-Task Rewarder (MTR)</strong> directly inside discrete speech-token space (jointly scoring ASR, SER, SQA, and speaker attributes) and bridges hard forward sampling with smooth backward gradients via the <strong>Straight-Through (ST) Gumbel-Softmax estimator</strong>:</p>
+<p>In neural-codec TTS (such as <code>CosyVoice 3</code>, <code>2505.17589</code>, 25 Hz 6,561-code FSQ), standard online RL must decode every rollout back into a <code>24 kHz</code> waveform before calling external Whisper for scoring, creating severe throughput bottlenecks and high discrete-sampling variance. <strong>Differentiable Reward Optimization (DiffRO, Gao et al., <code>arXiv:2507.05911</code>)</strong> freezes a <strong>Multi-Task Rewarder (MTR)</strong> directly inside discrete speech-token space (jointly scoring ASR, SER, SQA, and speaker attributes) and bridges hard forward sampling with smooth backward gradients via the <strong>Straight-Through (ST) Gumbel-Softmax estimator</strong>.</p>
+<p>Why inject <strong>Gumbel noise $g_{t,v}$</strong>? Taking a deterministic <code>argmax</code> over logits $\mathbf{z}_t$ always picks the top word without exploration. Adding i.i.d. standard Gumbel draws $g_{t,v} = -\ln(-\ln u_{t,v})$ before <code>argmax</code> guarantees that every token wins with probability matching $\operatorname{softmax}(\mathbf{z}_t)$ identically—turning random categorical sampling into "add noise, then take max":</p>
 <p id="eq-13-10" class="equation-anchor">$$
 \tilde{y}_{t,v} = \frac{\exp\!\left((z_{t,v} + g_{t,v}) / T_g\right)}{\sum_{v'=1}^{V}\exp\!\left((z_{t,v'} + g_{t,v'}) / T_g\right)},
 \qquad
 \hat{\mathbf{y}}_t^{\mathrm{ST}} = \operatorname{one\_hot}\!\left(\arg\max_v \tilde{y}_{t,v}\right) + \tilde{\mathbf{y}}_t - \operatorname{sg}\!\left(\tilde{\mathbf{y}}_t\right)
 \tag{13-10}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Symbol / Role)"><table>
+<blockquote>
+<p><strong>Two-Line Straight-Through Estimator (STE) Split</strong>:</p>
+<ul>
+<li><strong>Forward value (loss evaluation)</strong>: $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = \mathbf{0}$ cancels numerically, sending an exact hard one-hot token $\operatorname{one\_hot}(\arg\max_v \tilde{y}_{t,v})$ into the frozen MTR so its input distribution stays undistorted.</li>
+<li><strong>Backward derivative (backprop)</strong>: both $\operatorname{one\_hot}(\cdot)$ and $\operatorname{sg}(\tilde{\mathbf{y}}_t)$ have zero derivative, leaving only $+\tilde{\mathbf{y}}_t$ alive so upstream gradients flow smoothly through the soft Softmax Jacobian into $\mathbf{z}_t$.</li>
+</ul>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -1002,8 +1259,8 @@ $$</p>
 <tr>
 <td>$\tilde{\mathbf{y}}_t,\; \hat{\mathbf{y}}_t^{\mathrm{ST}}$</td>
 <td>Soft / ST vectors</td>
-<td>Soft probability simplex vector and straight-through vector (hard one-hot forward, $\tilde{\mathbf{y}}_t$ backward)</td>
-<td>Simplex $\Delta^{V-1}$ and one-hot vertex</td>
+<td>Soft probability vector and straight-through vector (hard one-hot forward, $\tilde{\mathbf{y}}_t$ backward)</td>
+<td>Prob vector (sum <code>1</code>) and one-hot vertex</td>
 </tr>
 <tr>
 <td>$\operatorname{sg}(\cdot)$</td>
@@ -1028,16 +1285,85 @@ $$</p>
 \end{aligned}
 \tag{13-11}
 $$</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Symbol / Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Role</th>
+<th scope="col">Plain-English Meaning</th>
+<th scope="col">Dimensions, Units &amp; Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\tilde{\mathbf{e}}_{1:T},\; \mathbf{E}_{\mathrm{MTR}}$</td>
+<td>Lookup embeddings</td>
+<td>Differentiable MTR input sequence and frozen embedding table</td>
+<td>Real matrices $\mathbb{R}^{T\times D}$ and $\mathbb{R}^{V\times D}$</td>
+</tr>
+<tr>
+<td>$w_k,\; \mathcal{L}_k$</td>
+<td>Multi-task terms</td>
+<td>Weights and perceptual losses for ASR, SER, SQA, and speaker heads</td>
+<td>Non-negative scalars</td>
+</tr>
+<tr>
+<td>$U,\; Y,\; \mathrm{attr}$</td>
+<td>I/O &amp; targets</td>
+<td>Discrete speech token sequence, input text, and target emotion/speaker tags</td>
+<td>Discrete sequences &amp; attribute labels</td>
+</tr>
+<tr>
+<td>$\beta_{\mathrm{KL}},\; \pi_{\mathrm{ref}}$</td>
+<td>Anchor</td>
+<td>KL penalty weight and frozen reference TTS policy</td>
+<td>$\beta_{\mathrm{KL}} \ge 0$</td>
+</tr>
+<tr>
+<td>$\bar{g}_t = \sum_v \tilde{y}_{t,v}\frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial\tilde{y}_{t,v}}$</td>
+<td>Centering baseline</td>
+<td>Soft-weighted average upstream gradient across vocabulary</td>
+<td>Real scalar (guarantees $\sum_k \frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} \equiv 0$)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Centering intuition</strong>: subtracting the soft-weighted average $\bar{g}_t$ inside the parentheses means any token whose loss derivative beats the vocabulary average gets a negative gradient (pushed up under descent), while worse-than-average tokens get pushed down, with all token gradients summing strictly to <code>0</code>.</p>
 <blockquote>
-<p><strong>Symbol Gloss</strong>: $w_k$ weights each MTR task loss; $U$ is the discrete speech token sequence, $Y$ is the input text, and $\mathrm{attr}$ specifies target emotion or speaker attributes; the second line automatically satisfies logit shift invariance $\sum_{k=1}^V \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} = 0$.</p>
-<p><strong>30-Second Plug-In Check</strong>: (1) <strong>Two-token forward–backward check</strong>: set $V=2$, $\mathbf{z}=(0.8, 0.2)$, $\mathbf{g}=(0.4, 0.0)$, and $T_g=1.0$. Perturbed logits <code>(1.2, 0.2)</code> yield soft probabilities $\tilde{\mathbf{y}}=(0.7311, 0.2689)$ and hard forward one-hot <code>(1, 0)</code>. Given frozen MTR upstream gradient $\partial\mathcal{L}_{\mathrm{MTR}}/\partial\tilde{\mathbf{y}}=(0.2, 1.0)$ (token 1 is better), the soft average is $\bar{g}=0.7311\times 0.2 + 0.2689\times 1.0 = \mathbf{0.4152}$, so <a class="eq-ref" href="#eq-13-11">Eq. (13-11)</a> produces $\partial\mathcal{L}/\partial z_1 = 0.7311\times(0.2 - 0.4152) = \mathbf{-0.1573}$ and $\partial\mathcal{L}/\partial z_2 = \mathbf{+0.1573}$, cleanly boosting token 1 under gradient descent. (2) <strong><code>E13-04</code> six-token verification (350 draws, REINFORCE baseline variance <code>0.51733</code>)</strong>: at $T_g=0.8$, the soft-branch analytical gradient matches central finite differences within <strong><code>1.03e-10</code></strong> max absolute error; at sweet spot $T_g=1.0$, Soft variance drops to <code>0.10128</code> (<strong><code>5.11×</code></strong> reduction) and ST variance drops to <code>0.39613</code> (<strong><code>1.31×</code></strong> reduction, higher than Soft because forward evaluations jump between discrete vertices) with true-gradient cosine <strong><code>0.9707</code></strong>.</p>
+<p><strong>30-Second Plug-In Check</strong>: The 2-token toy ($V=2, T_g=1.0$, soft mean $\bar{g} = 0.7311\times 0.2 + 0.2689\times 1.0 = \mathbf{0.4152}$) is tabulated below. In <code>E13-04</code>'s 6-token check (350 draws, REINFORCE baseline <code>0.51733</code>), $T_g=0.8$ soft-branch error is <strong><code>1.03e-10</code></strong>, and sweet spot $T_g=1.0$ cuts Soft/ST variance <strong><code>5.11×</code> / <code>1.31×</code></strong> with cosine <strong><code>0.9707</code></strong>:</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (Vocab Token () / Logit + Noise)"><table>
+<thead>
+<tr>
+<th scope="col">Vocab Token $k$ ($T_g=1.0, \bar{g}=0.4152$)</th>
+<th scope="col" style="text-align: right;">Logit $z_k$ + Noise $g_k$</th>
+<th scope="col" style="text-align: right;">Soft $\tilde{y}_k$ / Hard Pick</th>
+<th scope="col" style="text-align: right;">MTR Upstream Grad</th>
+<th scope="col" style="text-align: right;">Final $\partial\mathcal{L}/\partial z_k$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Token 1 (better phoneme)</strong></td>
+<td style="text-align: right;"><code>0.8 + 0.4 = 1.2</code></td>
+<td style="text-align: right;"><code>0.7311</code> / <strong><code>1</code></strong></td>
+<td style="text-align: right;"><code>0.2</code> (below mean)</td>
+<td style="text-align: right;"><strong><code>-0.1573</code></strong> (boosts $z_1$)</td>
+</tr>
+<tr>
+<td>Token 2 (worse phoneme)</td>
+<td style="text-align: right;"><code>0.2 + 0.0 = 0.2</code></td>
+<td style="text-align: right;"><code>0.2689</code> / <code>0</code></td>
+<td style="text-align: right;"><code>1.0</code> (above mean)</td>
+<td style="text-align: right;"><strong><code>+0.1573</code></strong> (suppresses $z_2$)</td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation Proof: Gumbel-Max CDF Integral and Cold vs. Hot Bias-Variance Limits</summary>
 <p>For $u \sim \mathcal{U}(0,1)$, the transform $g = -\ln(-\ln u)$ has cumulative distribution function $F(g)=\Pr(u \le e^{-e^{-g}})=\exp(-e^{-g})$. Integrating the event $z_k + g_k > \max_{v\ne k}(z_v + g_v)$ via $\int_{-\infty}^{\infty} e^{-(x-z_k)}\exp(-\sum_v e^{-(x-z_v)})\,dx$ with substitution $s = e^{-x}\sum_v e^{z_v}$ recovers exact sampling probability $\operatorname{softmax}(\mathbf{z})_k$.</p>
 <p>Temperature $T_g$ governs the classic bias–variance scissors (see <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1</a> and Shekhovtsov, <code>arXiv:2110.03549v2</code>, Proposition 5). In the <strong>cold limit $T_g\to 0^+$</strong>, most samples approach one-hot vertices with vanishing Jacobian, yet whenever two perturbed scores fall within an $O(T_g)$ gap (probability $O(T_g)$), the squared gradient reaches $O(1/T_g^2)$, producing net $O(1/T_g)$ variance divergence. In the <strong>hot limit $T_g\to\infty$</strong>, $\tilde{\mathbf{y}}_t$ flattens toward uniform so Jacobians and gradient magnitudes shrink, monotonically inflating bias.</p>
 </details>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Gumbel Temp (E13-04) / Soft Var (vs. REINFORCE))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Gumbel Temp (E13-04) / Soft Var (vs. REINFORCE))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Gumbel Temp $T_g$ (<code>E13-04</code>)</th>
@@ -1107,7 +1433,7 @@ $$</p>
 <p>Across 2025–2026, online audio RL advanced along two complementary tracks: surgical single-knob upgrades to vanilla GRPO <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> (also powering discrete autoregressive synthesis such as <strong>GRPO for LLM-TTS</strong>), and two <strong>audio-native reinforcement learning routes</strong> for continuous flow-matching and diffusion TTS (<strong><code>FlowTTS-GRPO</code></strong> and <strong><code>DiffusionNFT</code></strong>).</p>
 <p><strong>1. Four GRPO-Family Surgical Upgrades (<code>DAPO</code> / <code>Dr. GRPO</code> / <code>SAPO</code> / <code>CISPO</code>)</strong></p>
 <p>The table below pinpoints the exact algebraic change each algorithm makes to GRPO <a class="eq-ref" href="#eq-13-5">Eq. (13-5)</a> (note that SAPO's soft-gate temperature is written $\tau_{\mathrm{sapo}}$, strictly distinct from continuous flow time $\tau \in [0, 1]$):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Algorithm &amp; Source / Exact Modification Relative to GRPO Eq. (13-5))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (Algorithm &amp; Source / Exact Modification Relative to GRPO Eq. (13-5))"><table>
 <thead>
 <tr>
 <th scope="col">Algorithm &amp; Source</th>
@@ -1144,6 +1470,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>Both <code>DAPO</code> (§2.3, Eq. <code>8</code>) and <code>CISPO</code> (§3.1, Eq. <code>4</code>) explicitly set $\beta_{\mathrm{KL}} = 0$ in long-CoT RLVR, freeing reasoning exploration from reference anchoring and saving a reference forward pass. In open-ended speech synthesis (such as <strong>GRPO for LLM-TTS</strong>), however, omitting independent prosody and acoustic quality guardrails still requires a gentle $\beta_{\mathrm{KL}} > 0$ (see <code>E13-02</code>) to prevent robotic drawling and timbre drift.</p>
+<p><strong>Plain-English Note on SAPO &amp; CISPO</strong>: SAPO replaces hard clipping with the smooth gate $g_{\tau_{\mathrm{sapo}}}(\rho) = \frac{4}{\tau_{\mathrm{sapo}}}\sigma\bigl(\tau_{\mathrm{sapo}}(\rho - 1)\bigr)$, whose derivative weight $\psi_{\mathrm{SAPO}}(\rho) = 4\sigma\bigl(\tau_{\mathrm{sapo}}(\rho - 1)\bigr)\bigl(1 - \sigma(\tau_{\mathrm{sapo}}(\rho - 1))\bigr)$ peaks at <code>1.0</code> around $\rho = 1$ and tapers smoothly without ever hitting zero. CISPO wraps the clipped ratio in stop-gradient $\operatorname{sg}(\operatorname{clip}(\rho))$—a safety valve that caps outlier multipliers while keeping $\nabla_\theta \ln\pi_\theta$ alive on critical corrective tokens.</p>
 <figure id="fig-158" class="book-figure"><a class="figure-original" href="../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png" title="Open full-size figure"><img loading="lazy" alt="Figure 158: GRPO, DAPO, SAPO, and CISPO gradient gating curves and Dr. GRPO removal of long-error penalty dilution" src="../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png" /></a><figcaption>Figure 158: GRPO, DAPO, SAPO, and CISPO gradient gating curves and Dr. GRPO removal of long-error penalty dilution</figcaption></figure>
 <p><strong>Three-Step Guide to Reading <a class="fig-ref" href="#fig-158">Figure 158</a></strong>:</p>
 <ol>
@@ -1152,29 +1479,20 @@ $$</p>
 <li><strong>Match the gate to the workload</strong>: Sparse-MoE long-horizon reasoning favors <code>GSPO + SAPO/CISPO</code>, while discrete <code>GRPO for LLM-TTS</code> prioritizes blocking drawling and length bias with <code>Dr. GRPO</code> plus multi-axis rewards.</li>
 </ol>
 <p><strong>2. Two Audio-Native Continuous Flow-Matching &amp; Diffusion RL Routes: <code>FlowTTS-GRPO</code> and <code>DiffusionNFT</code></strong></p>
-<p><a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>'s OT-CFM speech synthesis follows a deterministic ordinary differential equation (ODE): given initial noise, the denoising path is unique, collapsing the conditional transition into a zero-width Dirac spike without finite step log-likelihoods. Early cross-modal vision papers introduced reverse-SDE bridges for images and video (vision <code>Flow-GRPO</code> and <code>DanceGRPO</code>), yet porting vision noise schedules directly to audio tends to blur high-frequency fricatives and formant texture. By 2026, continuous flow-matching TTS has converged on two <strong>audio-native routes</strong> directly interfacing with Chapter 5 §5.5 and <code>E05-18</code>'s four-dimensional reward contract:</p>
-<ul>
-<li><strong>Route A (<code>FlowTTS-GRPO</code>, <code>arXiv:2606.23190</code>, Interspeech 2026)</strong>: Audio-native online GRPO for flow-matching TTS. It rewrites the deterministic flow-matching ODE into a marginally equivalent reverse stochastic differential equation (SDE), injecting calibrated Gaussian noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ at each step to expose exact Gaussian transition log-likelihoods and feed group advantages from arbitrary non-differentiable ASR WER, <code>SIM-o</code>, and prosody judges.</li>
-<li><strong>Route B (<code>DiffusionNFT</code>, <code>arXiv:2509.16117</code>, ICLR 2026 Oral)</strong>: <strong>Negative-aware Fine-Tuning</strong> for continuous diffusion and flow matching. Rather than injecting reverse-SDE exploration noise, it operates directly on the <strong>forward flow-matching velocity target</strong>, splitting the predicted velocity into implicit positive and negative pull/push directions weighted by scalar rewards. This preserves high-frequency acoustic fidelity naturally and integrates cleanly with few-step distillation (also paired with DMDR in <code>LongCat-AudioDiT2</code>).</li>
-</ul>
-<p>Placing both audio-native update equations side by side highlights the contrast:</p>
+<p><a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>'s OT-CFM speech synthesis follows a deterministic ordinary differential equation (ODE): given initial noise, the denoising path is unique, collapsing the conditional transition into a zero-width Dirac spike without finite step log-likelihoods. By 2026, continuous flow-matching TTS has converged on two <strong>audio-native routes</strong> interfacing directly with Chapter 5 §5.5 and <code>E05-18</code>'s four-dimensional reward contract (see §13.3.4 Figure 13-SVG-2 for the unified route geometry and sharded VRAM grid).</p>
+<blockquote>
+<p><strong>Explicit Time-Axis Convention</strong>: Both routes below adopt the reverse denoising clock <strong>$\tau = 1 \to 0$</strong> ($\tau = 1$ is pure Gaussian noise; $\tau = 0$ is clean speech, with interpolation $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$).</p>
+</blockquote>
+<p><strong>Block (A): <code>FlowTTS-GRPO</code> Reverse-SDE Exploration (<code>arXiv:2606.23190</code>, Interspeech 2026)</strong>. Rewrites the deterministic flow ODE into a marginally equivalent reverse SDE by injecting Gaussian exploration noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ at each step, exposing explicit transition mean $\boldsymbol{\mu}_\theta$ and closed-form Gaussian log-likelihoods for black-box WER and <code>SIM-o</code> group advantages:</p>
 <p>$$
 \begin{aligned}
-\text{(A) FlowTTS-GRPO:}\quad
 d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigma_\tau^2}{2}\,\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)\right]d\tau + \sigma_\tau\, d\bar{\mathbf{w}}_\tau, \\
+\boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau) &= \mathbf{x}_\tau - \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) + \frac{\sigma_\tau^2}{2\tau}\bigl(\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\bigr)\right]\Delta\tau, \\
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
-&= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}, \\[4pt]
-\text{(B) DiffusionNFT:}\quad
-\mathcal{L}_{\mathrm{NFT}}(\theta)
-&= \mathbb{E}_{\tau,\, \mathbf{x}_0,\, \boldsymbol{\epsilon}}\!\left[
-r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
-+ (1 - r_j)\,\|\mathbf{v}_\theta^{-}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
-\right], \\
-\mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
-&= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
+&= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 29 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -1187,50 +1505,126 @@ $$</p>
 <tr>
 <td>$\tau,\; \Delta\tau$</td>
 <td>Flow time &amp; step</td>
-<td>Continuous flow axis (reverse convention $\tau=1$ noise to $\tau=0$ speech) and discrete step</td>
+<td>Reverse denoising axis ($\tau=1$ noise to $\tau=0$ speech) and step size</td>
 <td>$\tau \in (0, 1)$; $\Delta\tau > 0$</td>
 </tr>
 <tr>
-<td>$\mathbf{x}_0,\; \boldsymbol{\epsilon},\; \mathbf{x}_\tau$</td>
-<td>Speech, noise &amp; state</td>
-<td>Clean speech features, standard Gaussian prior $\mathcal{N}(\mathbf{0},\mathbf{I})$, and noisy state at $\tau$</td>
-<td>Match Mel/latent shape $\mathbb{R}^{D\times L}$</td>
+<td>$\mathbf{x}_\tau,\; \mathbf{v}_\theta$</td>
+<td>State &amp; velocity</td>
+<td>Noisy speech state at $\tau$ and policy velocity predictor</td>
+<td>Mel/latent shape $\mathbb{R}^{D\times L}$</td>
 </tr>
 <tr>
-<td>$\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)$</td>
+<td>$\nabla_{\mathbf{x}_\tau}\ln p_\tau$</td>
 <td>Marginal score</td>
-<td>Log-density gradient at $\tau$ pointing toward the high-probability speech manifold</td>
-<td>Same shape as $\mathbf{x}_\tau$ (Tweedie form below)</td>
+<td>Log-density gradient toward clean speech manifold (Tweedie form in drawer)</td>
+<td>Same shape as $\mathbf{x}_\tau$</td>
 </tr>
 <tr>
 <td>$\sigma_\tau,\; d\bar{\mathbf{w}}_\tau,\; \boldsymbol{\mu}_\theta$</td>
-<td>SDE diffusion &amp; mean</td>
-<td>Noise scale, reverse-time standard Wiener increment, and single-step transition mean</td>
-<td>$\sigma_\tau > 0$; $d\bar{\mathbf{w}}_\tau \sim \mathcal{N}(\mathbf{0}, \lvert \Delta\tau \rvert \mathbf{I})$; same shape as $\mathbf{x}_\tau$</td>
-</tr>
-<tr>
-<td>$\mathbf{v}_\theta,\; \mathbf{v}_{\mathrm{old}},\; \mathbf{v}_\theta^{\pm}$</td>
-<td>Velocity fields</td>
-<td>Current and old velocity predictors plus $\pm\beta_{\mathrm{nft}}$ positive/negative implicit fields</td>
-<td>Same shape as $\mathbf{x}_\tau$</td>
-</tr>
-<tr>
-<td>$\mathbf{u}_\tau$</td>
-<td>Forward flow target</td>
-<td>Straight-line conditional flow velocity target $\boldsymbol{\epsilon} - \mathbf{x}_0$ (or $\mathbf{x}_1 - \mathbf{x}_0$)</td>
-<td>Same shape as $\mathbf{x}_\tau$</td>
-</tr>
-<tr>
-<td>$r_j \in [0, 1],\; \beta_{\mathrm{nft}}$</td>
-<td>Reward &amp; step scale</td>
-<td>Normalized composite audio reward (pulling high scores closer, pushing low scores away) and mix step</td>
-<td>$r_j \in [0, 1]$; $\beta_{\mathrm{nft}} > 0$</td>
+<td>Diffusion &amp; mean</td>
+<td>Exploration noise scale, reverse Wiener increment, and step Gaussian mean</td>
+<td>$\sigma_\tau > 0$; step variance $\sigma_\tau^2\Delta\tau$</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Plug-In Check</strong>: (1) <strong>1D <code>FlowTTS-GRPO</code> step ratio</strong>: set $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$, old/new velocities $v_{\mathrm{old}}=0.8, v_\theta=0.9$, and sampled state $x_{\tau-\Delta\tau}=0.88$. With score factor $\sigma_\tau^2/(2\tau)=0.04$ and step variance $\sigma_\tau^2\Delta\tau=0.0040$, means evaluate to $\mu_{\mathrm{old}}=0.9144$ and $\mu_\theta=0.9042$, yielding log-ratio $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$ and GRPO ratio $\rho = e^{0.0747} = \mathbf{1.0776}$. (2) <strong>1D <code>DiffusionNFT</code> forward push–pull</strong>: take target velocity $u_\tau=1.0$, old prediction $v_{\mathrm{old}}=0.8$, and $\beta_{\mathrm{nft}}=0.5$. If the updated policy moves a positive sample ($r_j=1.0$) up to $v_\theta=1.0$, its positive implicit velocity becomes $v^+ = 0.5\times 0.8 + 0.5\times 1.0 = \mathbf{0.90}$, cutting squared error from <code>0.04</code> to <code>0.01</code>; if the sample is a low-scoring negative ($r_j=0.0$), $v^- = 1.5\times 0.8 - 0.5 v_\theta$ drives $v_\theta$ away from the erroneous velocity with zero SDE sampling noise.</p>
+<p><strong>30-Second Hand-Math Table (<code>FlowTTS-GRPO</code> 1D Step Ratio)</strong>: Set $\tau=0.5, \Delta\tau=0.1, \sigma_\tau=0.2, x_\tau=1.0$, sampled state $x_{\tau-\Delta\tau}=0.88$, score factor $\sigma_\tau^2/(2\tau)=0.04$, and step variance $\sigma_\tau^2\Delta\tau=0.0040$. Plugging directly into $\boldsymbol{\mu}_\theta$ above gives $\ln\rho = -[(0.88-0.9042)^2-(0.88-0.9144)^2]/(2\times 0.0040) = \mathbf{+0.0747}$ and $\rho = e^{0.0747} = \mathbf{1.0776}$:</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 30 (Policy Snapshot / Velocity)"><table>
+<thead>
+<tr>
+<th scope="col">Policy Snapshot</th>
+<th scope="col" style="text-align: right;">Velocity $v$</th>
+<th scope="col" style="text-align: right;">Step Mean $\mu = 1 - [v + 0.04(1 + 0.5v)]\times 0.1$</th>
+<th scope="col" style="text-align: right;">Sq. Dist to <code>0.88</code></th>
+<th scope="col" style="text-align: right;">Step GRPO Ratio $\rho$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Old policy $\mathbf{v}_{\mathrm{old}}$</td>
+<td style="text-align: right;"><code>0.8</code></td>
+<td style="text-align: right;"><strong><code>0.9144</code></strong></td>
+<td style="text-align: right;"><code>0.001183</code></td>
+<td style="text-align: right;">Baseline <code>1.0000</code></td>
+</tr>
+<tr>
+<td>New policy $\mathbf{v}_\theta$</td>
+<td style="text-align: right;"><code>0.9</code></td>
+<td style="text-align: right;"><strong><code>0.9042</code></strong> (closer to <code>0.88</code>)</td>
+<td style="text-align: right;"><code>0.000586</code></td>
+<td style="text-align: right;"><strong><code>1.0776</code></strong> (prob raised)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Block (B): <code>DiffusionNFT</code> Forward Pull–Push Fine-Tuning (<code>arXiv:2509.16117</code>, ICLR 2026 Oral)</strong>. Skips reverse-SDE noise altogether and stays on the <strong>forward flow-matching velocity loss</strong>, weighting positive ($\mathbf{v}_\theta^+$) and negative ($\mathbf{v}_\theta^-$) implicit fields by normalized reward $r_j \in [0, 1]$ (preserving crisp fricatives and few-step distillation compatibility):</p>
+<p>$$
+\begin{aligned}
+\mathcal{L}_{\mathrm{NFT}}(\theta)
+&= \mathbb{E}_{\tau,\, \mathbf{x}_0,\, \boldsymbol{\epsilon}}\!\left[
+r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
++ (1 - r_j)\,\|\mathbf{v}_\theta^{-}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
+\right], \\
+\mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
+&= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
+\end{aligned}
+$$</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 31 (Symbol / Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Role</th>
+<th scope="col">Plain-English Meaning</th>
+<th scope="col">Dimensions, Units &amp; Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathbf{x}_0,\; \boldsymbol{\epsilon},\; \mathbf{u}_\tau$</td>
+<td>Flow target</td>
+<td>Clean speech features, standard Gaussian noise, and straight target $\boldsymbol{\epsilon} - \mathbf{x}_0$</td>
+<td>Same shape as $\mathbf{x}_\tau$</td>
+</tr>
+<tr>
+<td>$\mathbf{v}_\theta,\; \mathbf{v}_{\mathrm{old}},\; \mathbf{v}_\theta^{\pm}$</td>
+<td>Pull–push fields</td>
+<td>Current/old velocity predictors and $\pm\beta_{\mathrm{nft}}$ positive/negative implicit fields</td>
+<td>Same shape as $\mathbf{x}_\tau$</td>
+</tr>
+<tr>
+<td>$r_j,\; \beta_{\mathrm{nft}}$</td>
+<td>Reward &amp; step</td>
+<td>Normalized composite audio reward and implicit mix step size</td>
+<td>$r_j \in [0, 1]$; $\beta_{\mathrm{nft}} > 0$</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Negative-sign push intuition</strong>: on a positive sample ($r_j=1$), $\mathbf{v}_\theta^+ = (1-\beta)\mathbf{v}_{\mathrm{old}} + \beta\mathbf{v}_\theta$ carries a plus sign, so minimizing squared distance to $\mathbf{u}_\tau$ <strong>pulls</strong> $\mathbf{v}_\theta$ toward the good target. On a negative sample ($r_j=0$), $\mathbf{v}_\theta^- = (1+\beta)\mathbf{v}_{\mathrm{old}} - \beta\mathbf{v}_\theta$ carries a minus sign, forcing $\mathbf{v}_\theta$ to <strong>push away</strong> from the low-reward velocity with zero SDE noise ($u_\tau=1.0, v_{\mathrm{old}}=0.8, \beta_{\mathrm{nft}}=0.5$):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 32 (Sample Type &amp; Reward / Implicit Velocity Formula)"><table>
+<thead>
+<tr>
+<th scope="col">Sample Type &amp; Reward $r_j$</th>
+<th scope="col">Implicit Velocity Formula</th>
+<th scope="col" style="text-align: right;">Value &amp; Error at $v_\theta = 1.0$</th>
+<th scope="col">Update Direction on $v_\theta$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Positive sample ($r_j = 1.0$)</strong></td>
+<td>$v^+ = 0.5\,v_{\mathrm{old}} + 0.5\,v_\theta$</td>
+<td style="text-align: right;"><code>0.90</code> (sq. err <code>0.04 → 0.01</code>)</td>
+<td><strong>Pulls toward</strong> target <code>1.0</code></td>
+</tr>
+<tr>
+<td><strong>Negative sample ($r_j = 0.0$)</strong></td>
+<td>$v^- = 1.5\,v_{\mathrm{old}} - 0.5\,v_\theta$</td>
+<td style="text-align: right;">Lower loss pushes $v_\theta$ off <code>1.0</code></td>
+<td><strong>Pushes away</strong> via minus sign</td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation Proof: Reverse SDE Score, Singular Boundaries & Vision Contrast (Flow-GRPO / DMOSpeech 2)</summary>
 <p><strong>1. Reverse SDE transition mean</strong>: Under reverse flow time ($\tau=1$ noise to $\tau=0$ data) with interpolation $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$, using $\mathbf{v}_\theta \approx \mathbb{E}[\boldsymbol{\epsilon}-\mathbf{x}_0 \mid \mathbf{x}_\tau]$ to eliminate $\mathbf{x}_0$ yields $\mathbb{E}[\boldsymbol{\epsilon}\mid\mathbf{x}_\tau] = \mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta$. Applying Tweedie's identity to $\mathbf{x}_\tau \mid \mathbf{x}_0 \sim \mathcal{N}((1-\tau)\mathbf{x}_0, \tau^2\mathbf{I})$ gives the score $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$ for $0 \lt  \tau \lt  1$.</p>
@@ -1244,7 +1638,7 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: <code>FlowTTS-GRPO</code> consumes arbitrary black-box external judges directly, yet overly large SDE noise degrades high-frequency consonant texture and adds multi-step rollout overhead; <code>DiffusionNFT</code> preserves high frequencies and works natively with few-step distillation, yet is more sensitive to reward ranking noise. Both routes must enforce <a href="05_tts-speech-generation.html#sec-5-5">Chapter 5 §5.5</a>'s four-axis worst-metric guardrail against robotic drawling.</p>
 </blockquote>
 <h3 id="sec-13-2-5">13.2.5 Audio RL Algorithm Selection Comparison &amp; Chapter Scope Boundary Notice</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Algorithm Family &amp; Exemplars / Data &amp; Reference Requirements)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 33 (Algorithm Family &amp; Exemplars / Data &amp; Reference Requirements)"><table>
 <thead>
 <tr>
 <th scope="col">Algorithm Family &amp; Exemplars</th>
@@ -1361,7 +1755,53 @@ $$</p>
 </details>
 <h3 id="sec-13-3-2">13.3.2 MGRD Acoustic-Grounded Rejection Filtering &amp; Iterative Distillation Loop</h3>
 <p><a href="07_audio-understanding-reasoning.html#sec-7-4">Chapter 7 §7.4</a> analyzed how long audio <code>&lt;think&gt;</code> traces degrade into audio-blind <strong>Surrogate Text Thinking (STT)</strong>. <strong>Step-Audio-R1</strong> (<code>arXiv:2511.15848</code>) closes that loophole through <strong>Modality-Grounded Reasoning Distillation (MGRD)</strong>. Faced with a sarcastic recording saying <em>"Great!"</em> over a scoff and falling pitch tail, a text-shortcut trace guessing "positive praise" from transcript words alone gets rejected even if it guesses the right option; only genuinely acoustic-anchored traces (ATT) citing the <code>0.8–1.4 s</code> pitch drop and scoff conflict enter self-distillation and earn top advantages.</p>
-<p>In <code>E13-06</code>'s 8-trajectory benchmark (3 genuinely grounded correct traces, 2 low-grounding lucky text shortcuts, and 3 wrong traces), naive accuracy-only GRPO retains all 5 correct traces (mean grounding only <code>0.5900</code>) and hands both shortcuts the full <code>+0.7746</code> positive advantage. MGRD rejects both shortcuts cleanly, lifting distilled mean grounding to <strong><code>0.8500</code></strong>, boosting grounded-trace advantage to <strong><code>+0.9884</code></strong>, cutting shortcut advantage to <strong><code>+0.3565</code></strong>, and admitting an exact closed-form weight window <strong><code>1.33 &lt; λ_g &lt; 2.50</code></strong>.</p>
+<p>In <code>E13-06</code>'s 8-trajectory benchmark (3 genuinely grounded correct traces, 2 low-grounding lucky text shortcuts, and 3 wrong traces; $\theta_g=0.65, \lambda_g=0.60, \lambda_{\mathrm{fmt}}=0.20$), naive accuracy-only GRPO retains all 5 correct traces (mean grounding only <code>0.5900</code>) and hands both shortcuts the full <code>+0.7746</code> positive advantage. MGRD rejects both shortcuts cleanly, lifting distilled mean grounding to <strong><code>0.8500</code></strong>, boosting grounded-trace advantage to <strong><code>+0.9884</code></strong>, cutting shortcut advantage to <strong><code>+0.3565</code></strong>, and admitting an exact closed-form weight window <strong><code>1.33 &lt; λ_g &lt; 2.50</code></strong>. The raw 8-trajectory scores and filtering verdicts appear below:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 34 (Trajectory &amp; Type (E13-06) / Acc / Fmt)"><table>
+<thead>
+<tr>
+<th scope="col">Trajectory &amp; Type (<code>E13-06</code>)</th>
+<th scope="col" style="text-align: right;">Acc $r_{\mathrm{acc}}$ / Fmt $r_{\mathrm{fmt}}$</th>
+<th scope="col" style="text-align: right;">Grounding $r_{\mathrm{ground}}$</th>
+<th scope="col" style="text-align: right;">Score $R_{\mathrm{MGRD}}$</th>
+<th scope="col" style="text-align: right;">MGRD Adv $\hat{A}$</th>
+<th scope="col">Distillation Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$y_1$ / $y_2$ / $y_3$ (grounded correct)</td>
+<td style="text-align: right;"><code>1</code> / <code>1</code></td>
+<td style="text-align: right;"><code>0.92</code> / <code>0.85</code> / <code>0.78</code></td>
+<td style="text-align: right;"><code>1.752</code> / <code>1.710</code> / <code>1.668</code></td>
+<td style="text-align: right;"><code>+1.057</code> / <code>+0.988</code> / <code>+0.920</code></td>
+<td><strong>Kept in $\mathcal{D}_{\mathrm{ATT}}$</strong> (mean <code>0.850</code>)</td>
+</tr>
+<tr>
+<td>$y_4$ / $y_5$ (lucky text shortcuts)</td>
+<td style="text-align: right;"><code>1</code> / <code>1</code></td>
+<td style="text-align: right;"><strong><code>0.22</code> / <code>0.18</code></strong></td>
+<td style="text-align: right;"><code>1.332</code> / <code>1.308</code></td>
+<td style="text-align: right;"><strong><code>+0.376</code> / <code>+0.337</code></strong> (cut)</td>
+<td><strong>Rejected</strong> (<code>&lt; 0.65</code>)</td>
+</tr>
+<tr>
+<td>$y_6$ / $y_7$ (wrong, valid format)</td>
+<td style="text-align: right;"><code>0</code> / <code>1</code></td>
+<td style="text-align: right;"><code>0.60</code> / <code>0.30</code></td>
+<td style="text-align: right;"><code>0.560</code> / <code>0.380</code></td>
+<td style="text-align: right;"><code>-0.875</code> / <code>-1.167</code></td>
+<td>Rejected (wrong)</td>
+</tr>
+<tr>
+<td>$y_8$ (wrong &amp; bad format)</td>
+<td style="text-align: right;"><code>0</code> / <code>0</code></td>
+<td style="text-align: right;"><code>0.15</code></td>
+<td style="text-align: right;"><code>0.090</code></td>
+<td style="text-align: right;"><strong><code>-1.637</code></strong></td>
+<td>Rejected (both fail)</td>
+</tr>
+</tbody>
+</table></div>
 <figure id="fig-124" class="book-figure"><a class="figure-original" href="../figures_en/fig124_concept_duplexpo_mgrd_windows.png" title="Open full-size figure"><img loading="lazy" alt="Figure 124: Dual-axis gradient gating comparing DuplexPO frame-level window mask (m_t) and trajectory-level acoustic-judge gating (w_i) in an RLVR loop" src="../figures_en/fig124_concept_duplexpo_mgrd_windows.png" /></a><figcaption>Figure 124: Dual-axis gradient gating comparing DuplexPO frame-level window mask (m_t) and trajectory-level acoustic-judge gating (w_i) in an RLVR loop</figcaption></figure>
 <p><strong>Three-Step Guide to Reading <a class="fig-ref" href="#fig-124">Figure 124</a></strong>:</p>
 <ol>
@@ -1395,7 +1835,7 @@ $$</p>
 <li><strong><code>StepAudio 2.5</code> (<code>arXiv:2605.23463</code>)</strong>: Uses verifiable multi-token decoding for ASR, blends preference RLHF with contextual supervision for TTS, and aligns realtime dialogue with a generative RM and interaction rubrics.</li>
 <li><strong>Sample four-axis realtime spoken output rubric</strong> (for user input <em>"I have an exam tomorrow and I'm too stressed to sleep"</em>):</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Spoken Rubric Axis / High-Score Behavior (Reward +1))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 35 (Spoken Rubric Axis / High-Score Behavior (Reward +1))"><table>
 <thead>
 <tr>
 <th scope="col">Spoken Rubric Axis</th>
@@ -1447,7 +1887,7 @@ M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
 M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
 \tag{13-15}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 36 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -1492,7 +1932,7 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Plug-In Check</strong>: For a 7B dense model (<code>32</code> layers, $d_{\mathrm{model}}=4096$, $S=8192, B=1$), static memory is $7\times 10^9 \times 16 = \mathbf{112.0\ \mathrm{GB}}$ decimal, or <strong><code>104.31 GiB</code></strong> binary; 8K activations take $8192\times 4096\times(64+34)/2^{30} = \mathbf{3.06\ \mathrm{GiB}}$. Hence 1-GPU ZeRO-0 needs <strong><code>107.37 GiB</code></strong>, 4-GPU ZeRO-2 (<code>2+14/4=5.5 B</code>/param) needs <code>35.86+3.06 = 38.92 GiB</code>, 4-GPU ZeRO-3 (<code>4 B</code>/param) needs <code>26.08+3.06 = 29.14 GiB</code> (saving <code>~9.8 GiB</code>), and 1.5% LoRA (<code>2+14×0.015 B</code>/param) needs <code>14.41+3.06 = 17.47 GiB</code>. For 30B-A3B MoE (<code>48</code> layers, hidden size $d_{\mathrm{model}}=2048$—distinct from 7B's <code>4096</code>—with <code>88%</code> experts) on 8 GPUs (<code>EP=4, DP=2</code>), $N_{\mathrm{loc}}=10.2\mathrm{B}$ gives <code>85.50 GiB</code> static at <code>9 B</code>/param plus $8192\times 2048\times(96+34)/2^{30} = \mathbf{2.03\ \mathrm{GiB}}$ activations, totaling <strong><code>87.53 GiB</code></strong>.</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Configuration (E13-07, S=8192 + Checkpointing) / Per-GPU Total VRAM)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 37 (Configuration (E13-07, S=8192 + Checkpointing) / Per-GPU Total VRAM)"><table>
 <thead>
 <tr>
 <th scope="col">Configuration (<code>E13-07</code>, <code>S=8192</code> + Checkpointing)</th>
@@ -1528,11 +1968,53 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p><strong>ZeRO-1 / ZeRO-2 / ZeRO-3 Sharding Cheat Sheet</strong>: Remembering the <code>16 B</code>/param static footprint as "weights <code>2</code> + grads <code>2</code> + optimizer <code>12</code>" makes all three stages peel like onion layers:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 38 (ZeRO Stage / Rule: What Shards / What Stays Replicated)"><table>
+<thead>
+<tr>
+<th scope="col">ZeRO Stage</th>
+<th scope="col">Rule: What Shards / What Stays Replicated</th>
+<th scope="col" style="text-align: right;">Static Bytes/Param ($P$ GPUs)</th>
+<th scope="col" style="text-align: right;">7B 4-GPU w/ Act</th>
+<th scope="col">Talker Audio-Head Safety</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ZeRO-1</strong></td>
+<td><strong>Shards optimizer only</strong> (<code>12 B</code>); weights &amp; grads stay full</td>
+<td style="text-align: right;"><code>4 + 12/P</code> (<code>7.0 B</code>)</td>
+<td style="text-align: right;"><code>48.7 GiB</code></td>
+<td>Natively safe</td>
+</tr>
+<tr>
+<td><strong>ZeRO-2</strong></td>
+<td><strong>Shards optimizer + grads</strong> (<code>14 B</code>); weights stay full</td>
+<td style="text-align: right;"><code>2 + 14/P</code> (<code>5.5 B</code>)</td>
+<td style="text-align: right;"><strong><code>38.9 GiB</code></strong></td>
+<td><strong>Default for joint Talker</strong></td>
+</tr>
+<tr>
+<td><strong>ZeRO-3</strong></td>
+<td><strong>Shards optimizer + grads + weights</strong> (<code>16 B</code>)</td>
+<td style="text-align: right;"><code>16/P</code> (<code>4.0 B</code>)</td>
+<td style="text-align: right;"><code>29.1 GiB</code></td>
+<td>Thinker-only (disable audio head)</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Figure 13-SVG-2 Audio Flow-Matching RL Routes and ZeRO Sharding Memory Layout" src="../figures_en/svg/svg_ch13_flow_rl_zero_grid.svg" /></p>
+<p><strong>Two Questions to Read Figure 13-SVG-2</strong>:</p>
+<ol>
+<li><strong>How do the three flow-matching routes in panel <code>(a)</code> trade off exploration against high-frequency fidelity?</strong> (1) Deterministic ODE rails have zero exploration width and no finite step log-likelihood; (2) <strong><code>FlowTTS-GRPO</code></strong> injects reverse-SDE noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ to obtain closed-form Gaussian $\ln\pi$ for external WER and <code>SIM-o</code>, risking high-frequency blur if noise is too large; (3) <strong><code>DiffusionNFT</code></strong> stays on the forward velocity loss with positive pull ($v^+$) and negative push ($v^-$), preserving crisp fricatives and 2-step distillation compatibility.</li>
+<li><strong>Why is ZeRO-2 the practical sweet spot across the 4-GPU layout in panel <code>(b)</code>?</strong> Optimizer states consume <code>75%</code> of static memory (<code>12/16 B</code>), so ZeRO-1/2 already slash 7B per-GPU VRAM from <code>107.4 GiB</code> down to <code>48.7</code> and <code>38.9 GiB</code>. ZeRO-3 trims another <code>9.8 GiB</code> to <code>29.1 GiB</code>, but sharding weights triggers AllGather deadlocks whenever Talker branches are conditionally skipped.</li>
+</ol>
 <p><strong>2. ZeRO-3 Audio-Head Deadlock Guard, Differential Learning Rates &amp; Online RL Framework Division</strong></p>
 <blockquote>
-<p><strong>Failure Boundary (ZeRO-3 Audio-Head Safety Rule)</strong>: When training omni models with decoupled Talker audio heads in <code>ms-swift</code>, <strong>DeepSpeed ZeRO-3</strong> can hit cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped. Set <code>ENABLE_AUDIO_OUTPUT=0</code> explicitly for Thinker-only ZeRO-3 or Megatron-Core runs, and default to <strong>DeepSpeed ZeRO-2</strong> or Megatron <code>EP</code> + sequence parallelism for joint Talker tuning. Cross-modal updates also require <strong>differential learning rates</strong> obeying $\eta \lt  2/H$: in <code>E13-08</code>, a uniform <code>0.08</code> LR explodes the stiff LLM step to <code>3.24e+44</code>, whereas differential LRs <code>0.08 / 0.015 / 0.004</code> plus global clip <code>12.0</code> converge smoothly to <code>0.0003</code> in 40 steps.</p>
+<p><strong>Failure Boundary (ZeRO-3 Audio-Head Safety &amp; Quadratic-Bowl Step Limit)</strong>: When training omni models with decoupled Talker audio heads in <code>ms-swift</code>, <strong>DeepSpeed ZeRO-3</strong> can hit cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped. Set <code>ENABLE_AUDIO_OUTPUT=0</code> explicitly for Thinker-only ZeRO-3 or Megatron-Core runs, and default to <strong>DeepSpeed ZeRO-2</strong> or Megatron <code>EP</code> + sequence parallelism for joint Talker tuning.</p>
+<p>Cross-modal updates must also obey the <strong>differential learning-rate stability limit $\eta \lt  2/H$</strong>. Picture a local loss basin as a quadratic bowl $L(w) = \frac{1}{2}Hw^2$ of curvature $H$: one gradient step gives $w_{k+1} = (1 - \eta H)w_k$, so whenever $|1 - \eta H| \ge 1$ ($\eta \ge 2/H$), the ball overshoots the opposite wall and rings with growing amplitude until divergence. In <code>E13-08</code>, a uniform <code>0.08</code> LR explodes the stiff LLM branch ($2/H = 0.0111$) to <code>3.24e+44</code>, whereas differential LRs <code>0.08 / 0.015 / 0.004</code> plus global clip <code>12.0</code> converge smoothly to <code>0.0003</code> in 40 steps.</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Open-Source Framework / Core Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 39 (Open-Source Framework / Core Role)"><table>
 <thead>
 <tr>
 <th scope="col">Open-Source Framework</th>
@@ -1589,7 +2071,7 @@ $$</p>
 <li><strong>Pure RLVR "answering machine" &amp; flow-matching mismatch</strong>: Layer Rubric generative RMs for open spoken dialogue; bound <code>FlowTTS-GRPO</code> SDE noise and guard <code>DiffusionNFT</code> reward ranking quality.</li>
 </ol>
 <h3 id="sec-13-4-2">13.4.2 Engineering Selection Quick-Reference Matrix</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (Workload Scenario / Recommended Starting Route)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 40 (Workload Scenario / Recommended Starting Route)"><table>
 <thead>
 <tr>
 <th scope="col">Workload Scenario</th>
@@ -1652,7 +2134,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure details-keystep tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Optimization Regime / Final WER ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 41 (Optimization Regime / Final WER ())"><table>
 <thead>
 <tr>
 <th scope="col">Optimization Regime</th>
@@ -1764,7 +2246,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_multimodal-sft-and-preference.html">← Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
     </footer>
   </main>
   </div>

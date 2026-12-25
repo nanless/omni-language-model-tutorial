@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b443b249b1c4">
+<meta name="tutorial-source-digest" content="290e0f1f4f64">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -213,9 +213,9 @@ window.MathJax = {
 <p>The human vocal tract acts like a deformable acoustic resonance tube. First formant $F_1$ tracks <strong>tongue height and jaw opening</strong>: wider opening lowers the tongue and raises $F_1$ (e.g., <code>/a/</code> ~<code>730 Hz</code> vs. <code>/i/</code> ~<code>270 Hz</code>). Second formant $F_2$ tracks <strong>tongue frontness</strong>: advancing the tongue raises $F_2$ (<code>/i/</code> ~<code>2,290 Hz</code> vs. back vowel <code>/u/</code> ~<code>870 Hz</code>). The triangle spanned by <code>/a/, /i/, /u/</code> measures the tongue's 2D articulatory workspace; weakened muscles shrink this triangle toward the center, blurring distinct vowels together.</p>
 </blockquote>
 <h3 id="sec-20-1-2">20.1.2 Core Equation 1: Stuttering Block Truncation Probability and Syntax–SED Adaptive Hangover</h3>
-<p>Model mid-utterance silent-block duration $T_{\mathrm{block}} > 0$ as right-skewed log-normal, $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$. Under fixed silence hangover $T_{\mathrm{hang}} > 0$, premature cutoff probability equals the right Gaussian tail via complementary error function:</p>
-<p id="eq-20-1" class="equation-anchor">$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$</p>
-<p>Here $T_{\mathrm{block}} > 0$ denotes block duration, $T_{\mathrm{hang}} > 0$ denotes the fixed silence hangover threshold, and $(\mu_{\ln}, \sigma_{\ln})$ are the log-normal parameters. Raising hangover unconditionally to <code>2,000 ms</code> makes fluent dialogue sluggish. Instead, fuse streaming syntactic incompleteness on prefix $y_{1:t}$ with a stuttering event detector (SED) score to modulate hangover dynamically:</p>
+<p>Why model mid-utterance silent blocks with a right-skewed log-normal distribution? Block duration $T_{\mathrm{block}}$ is strictly positive—mostly clustering around <code>0.5–1.2 s</code> with a long <code>2–3 s</code> tail—so taking its logarithm $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$ restores a symmetric Gaussian bell curve (for example, $\mu_{\ln}=6.75$ implies a median block of $e^{6.75}\approx 854\ \mathrm{ms}$). Under fixed silence hangover $T_{\mathrm{hang}} > 0$, standardizing to $z = (\ln T_{\mathrm{hang}}-\mu_{\ln})/\sigma_{\ln}$ gives premature cutoff probability as the right tail $1-\Phi(z)$ of the standard normal CDF, written in code via complementary error function $\operatorname{erfc}$ (<code>2×</code> the right tail):</p>
+<p id="eq-20-1" class="equation-anchor">$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = 1 - \Phi\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sigma_{\ln}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}$$</p>
+<p>Here $\Phi(\cdot)$ is the standard normal CDF, $\operatorname{erfc}(\cdot)$ is the complementary error function, and $(\mu_{\ln}, \sigma_{\ln})$ are the log-normal parameters. Raising hangover unconditionally to <code>2,000 ms</code> makes fluent dialogue sluggish. Instead, fuse streaming syntactic incompleteness on prefix $y_{1:t}$ with a stuttering event detector (SED) score to modulate hangover dynamically:</p>
 <p id="eq-20-2" class="equation-anchor">$$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max}}\cdot \operatorname{clip}\!\Bigl(p_{\mathrm{cont}}(y_{1:t})\bigl(1 + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\bigr),\; 0,\; 1\Bigr) \tag{20-2}$$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Symbol / Role)"><table>
 <thead>
@@ -272,8 +272,44 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Hand Check</strong>: With $\mu_{\ln}=6.75, \sigma_{\ln}=0.45$, a tight <code>550 ms</code> gate gives $z = (\ln 550 - 6.75)/0.45 \approx -0.978$ and <strong><code>83.60%</code></strong> premature cutoff; standard <code>600 ms</code> still cuts off <strong><code>78.37%</code></strong>. Under <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a> with $p_{\mathrm{cont}}=0.90, s_{\mathrm{disf}}=0.80, \alpha_{\mathrm{sed}}=0.5$, product $0.90\times 1.40 = 1.26$ clips to <code>1.0</code>, opening the gate to <code>2,000 ms</code> (already at <code>1,900 ms</code>, $z \approx +1.777$ drops theoretical cutoff to <strong><code>3.78%</code></strong>). At a fluent sentence end ($p_{\mathrm{cont}}=0.05, s_{\mathrm{disf}}=0$), hangover stays brisk at <strong><code>670.0 ms</code></strong>.</p>
+<p><strong>30-Second Hand Check &amp; 4-Tier Comparison (<code>E20-01</code>, $\mu_{\ln}=6.75,\ \sigma_{\ln}=0.45$)</strong>: Under <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a>, mid-sentence $p_{\mathrm{cont}}=0.90, s_{\mathrm{disf}}=0.80, \alpha_{\mathrm{sed}}=0.5$ clips $0.90\times 1.40 = 1.26$ to <code>1.0</code>, opening hangover to <code>2,000 ms</code> (already at <code>1,900 ms</code>, $z \approx +1.777$ gives <code>3.78%</code> theoretical cutoff), while a fluent sentence end ($p_{\mathrm{cont}}=0.05, s_{\mathrm{disf}}=0$) holds at <strong><code>670.0 ms</code></strong>:</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Silence Hangover Policy / Standardized)"><table>
+<thead>
+<tr>
+<th scope="col">Silence Hangover Policy</th>
+<th scope="col" style="text-align: right;">Standardized $z$</th>
+<th scope="col" style="text-align: right;">Theoretical Cutoff (Eq. 20-1)</th>
+<th scope="col" style="text-align: right;">Empirical Cutoff (<code>200</code> Trials, <code>E20-01</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tight fixed <code>550 ms</code></td>
+<td style="text-align: right;"><code>-0.978</code></td>
+<td style="text-align: right;"><strong><code>83.60%</code></strong></td>
+<td style="text-align: right;">— (hand-check reference)</td>
+</tr>
+<tr>
+<td>Standard fixed <code>600 ms</code></td>
+<td style="text-align: right;"><code>-0.785</code></td>
+<td style="text-align: right;"><strong><code>78.37%</code></strong></td>
+<td style="text-align: right;"><strong><code>75.0%</code></strong> (<code>150 / 200</code>)</td>
+</tr>
+<tr>
+<td>Loose fixed <code>1,500 ms</code></td>
+<td style="text-align: right;"><code>+1.252</code></td>
+<td style="text-align: right;"><code>10.54%</code></td>
+<td style="text-align: right;"><code>10.0%</code> (<code>20 / 200</code>)</td>
+</tr>
+<tr>
+<td><strong>Adaptive gate (mean <code>1,989 ms</code>)</strong></td>
+<td style="text-align: right;"><code>+1.879</code></td>
+<td style="text-align: right;"><code>3.01%</code></td>
+<td style="text-align: right;"><strong><code>4.5%</code></strong> (<code>9 / 200</code>, rescues <code>94.0%</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation &amp; Proof: Log-Normal Tail Substitution, Saturation Knee, and E20-01 Verification</summary>
 <ol>
@@ -286,9 +322,12 @@ window.MathJax = {
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: False-positive $p_{\mathrm{cont}}$ on a fluent pause adds at most $\Delta T_{\mathrm{max}} = 1.4\ \mathrm{s}$ latency; at fixed $p_{\mathrm{cont}}$, an SED false alarm alone adds at most $\frac{\alpha_{\mathrm{sed}}}{1+\alpha_{\mathrm{sed}}}\Delta T_{\mathrm{max}} \approx 0.47\ \mathrm{s}$ (at $\alpha_{\mathrm{sed}}=0.5$).</p>
 </blockquote>
 <h3 id="sec-20-1-3">20.1.3 Core Equation 2: Dysarthric Vowel Space Area (VSA) and Formant Centralization Ratio (FCR)</h3>
-<p>Given $(F_1, F_2)$ formant coordinates for anchor vowels <code>/a/, /i/, /u/</code>, define the 2D shoelace <strong>VSA</strong> and vocal-tract-scale-invariant <strong>FCR</strong>:</p>
+<p>Given $(F_1, F_2)$ formant coordinates for anchor vowels <code>/a/, /i/, /u/</code>, the 2D shoelace formula (half the cross-product magnitude of two triangle sides) defines <strong>VSA</strong>, paired with vocal-tract-scale-invariant <strong>FCR</strong>:</p>
 <p id="eq-20-3" class="equation-anchor">$$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}} \tag{20-3}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Symbol / Role)"><table>
+<blockquote>
+<p><strong>One-Line Mnemonic for FCR</strong>: <strong>Two peaks in the denominator, four valleys in the numerator.</strong> In healthy speech, $F_{2i}$ (<code>2,290 Hz</code>) and $F_{1a}$ (<code>730 Hz</code>) are the extreme vocal-tract highs (denominator), whereas the other four formants sit lower (numerator). As weakened muscles pull vowels inward, highs fall and lows rise, driving FCR upward; if all three vowels collapse to one point, the 4 numerator terms equal <code>2×</code> the 2 denominator terms, giving the exact ceiling <code>2.0</code>.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -331,8 +370,42 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Hand Check</strong>: Healthy <code>/a/(730, 1090)</code>, <code>/i/(270, 2290)</code>, <code>/u/(300, 870)</code> yield $\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}|270(220) + 730(-1420) + 300(1200)| = \mathbf{308{,}600\ \mathrm{Hz}^2}$ and $\mathrm{FCR} = (870+1090+270+300)/(2290+730) = \mathbf{0.8377}$. Severe dysarthria compressing to <code>/a/(560, 1280)</code>, <code>/i/(390, 1760)</code>, <code>/u/(410, 1160)</code> collapses area <strong><code>85.03%</code></strong> to <code>46,200 Hz^2</code> and lifts $\mathrm{FCR} = (1160+1280+390+410)/(1760+560) = \mathbf{1.3966} \approx \mathbf{1.397}$ (plotted in Figure 20-SVG1 below). The moderate <code>E20-02</code> case (<code>/a/(580, 1260)</code>, <code>/i/(380, 1790)</code>, <code>/u/(400, 1140)</code>) collapses <strong><code>80.65%</code></strong> to <code>59,700 Hz^2</code> with $\mathrm{FCR} = \mathbf{1.3418}$.</p>
+<p><strong>30-Second Hand Check &amp; Three-Level Comparison</strong>: For healthy adults, $\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}|270(220) + 730(-1420) + 300(1200)| = \mathbf{308{,}600\ \mathrm{Hz}^2}$ and $\mathrm{FCR} = (870+1090+270+300)/(2290+730) = \mathbf{0.8377}$:</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Articulation Regime / Vowel Coordinates /a/, /i/, /u/ (Hz))"><table>
+<thead>
+<tr>
+<th scope="col">Articulation Regime</th>
+<th scope="col">Vowel Coordinates <code>/a/</code>, <code>/i/</code>, <code>/u/</code> (<code>Hz</code>)</th>
+<th scope="col" style="text-align: right;">VSA ($\mathrm{Hz}^2$)</th>
+<th scope="col" style="text-align: right;">Area Collapse</th>
+<th scope="col" style="text-align: right;">FCR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Healthy adult reference</strong></td>
+<td><code>(730, 1090)</code>, <code>(270, 2290)</code>, <code>(300, 870)</code></td>
+<td style="text-align: right;"><strong><code>308,600</code></strong></td>
+<td style="text-align: right;"><code>0.00%</code></td>
+<td style="text-align: right;"><strong><code>0.8377</code></strong></td>
+</tr>
+<tr>
+<td><strong>Moderate dysarthria (<code>E20-02</code>)</strong></td>
+<td><code>(580, 1260)</code>, <code>(380, 1790)</code>, <code>(400, 1140)</code></td>
+<td style="text-align: right;"><code>59,700</code></td>
+<td style="text-align: right;"><strong><code>80.65%</code></strong></td>
+<td style="text-align: right;"><code>1.3418</code></td>
+</tr>
+<tr>
+<td><strong>Severe dysarthria (Fig. 20-SVG1)</strong></td>
+<td><code>(560, 1280)</code>, <code>(390, 1760)</code>, <code>(410, 1160)</code></td>
+<td style="text-align: right;"><strong><code>46,200</code></strong></td>
+<td style="text-align: right;"><strong><code>85.03%</code></strong></td>
+<td style="text-align: right;"><strong><code>1.3966</code></strong> (~<code>1.397</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation &amp; Proof: FCR Vocal-Tract Scale Invariance, Centralization Limit, and 30 s Truncation</summary>
 <ol>
@@ -355,8 +428,11 @@ window.MathJax = {
 <p>Clinical audio models frequently latch onto <strong>device-confounding shortcuts</strong>: let feature vector $\mathbf{x} = [\mathbf{z}_{\mathrm{bio}};\; \mathbf{z}_{\mathrm{dev}}] \in \mathbb{R}^{D}$ mix weak biological signal ($\delta_{\mathrm{bio}}$) with strong recording hardware signature ($\delta_{\mathrm{dev}} \gg \delta_{\mathrm{bio}}$). When hospital cohorts correlate disease label $y \in \{0,1\}$ with device $d \in \{0,1\}$ at probability $\rho_{\mathrm{conf}} > 0.5$, exact ROC-AUC for any linear score $s(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} - b$ is the Mann–Whitney pairwise ranking probability:</p>
 <p id="eq-20-4" class="equation-anchor">$$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(\mathbb{I}\bigl[s(\mathbf{x}_i) > s(\mathbf{x}_j)\bigr] + \frac{1}{2}\mathbb{I}\bigl[s(\mathbf{x}_i) = s(\mathbf{x}_j)\bigr]\Bigr) \tag{20-4}$$</p>
 <p>Here $N_+$ and $N_-$ denote positive and negative test sample counts, $s(\mathbf{x}_i)$ is the continuous classifier score for sample $i$, and $\mathbb{I}[\cdot]$ is the indicator function. Quick 2-pos / 2-neg check: positive scores <code>[0.9, 0.5]</code> vs. negative <code>[0.7, 0.2]</code> form <code>4</code> pairs, with <code>3</code> ranked correctly and <code>(0.5, 0.7)</code> inverted, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (<code>0.90</code>) on a confounded split, drops to <code>0.50</code> on a balanced split, and inverts to $1 - \rho_{\mathrm{conf}} = 0.10$ at a hospital using reversed hardware. To erase device shifts without wiping out pathology, compute the <strong>within-class</strong> device difference first, then apply orthogonal projection:</p>
-<p id="eq-20-5" class="equation-anchor">$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{20-5}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Symbol / Role)"><table>
+<p id="eq-20-5" class="equation-anchor">$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} = \mathbf{x} - \bigl(\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}\bigr)\hat{\mathbf{u}}_{\mathrm{dev}} \tag{20-5}$$</p>
+<blockquote>
+<p><strong>"Erase the Shadow" Intuition &amp; 2D Toy Check</strong>: Expanding $\mathbf{P}_\perp \mathbf{x}$ simply subtracts a feature vector's shadow along the device axis—measuring shadow length via inner product $\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}$ and removing that exact component so $\tilde{\mathbf{x}}$ sits perpendicular to hardware shifts. Why avoid pooled subtraction $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$? Picture a 2D plane where horizontal = pathology ($\boldsymbol{\delta}_{\mathrm{bio}}=[1, 0]^\top$) and vertical = device ($\boldsymbol{\delta}_{\mathrm{dev}}=[0, 3]^\top$): if Device 1 holds <code>90%</code> patients and Device 0 holds <code>90%</code> controls, pooled subtraction yields tilted vector $[0.8, 3.0]^\top$ (in general $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$), erasing <code>80%</code> of the pathology along with the mic. Subtracting inside each class first isolates pure vertical $[0, 3]^\top$, stripping only hardware.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -404,7 +480,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>Why avoid the pooled device mean difference $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0}$? Expanding algebraically yields $\boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$: at $\rho_{\mathrm{conf}} = 0.90$, <code>80%</code> of the true pathology leaks into the direction being projected away, whereas <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> cancels pathology identically inside each class. In <code>E20-03</code> ($\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$), a naive ridge classifier scores an inflated <strong><code>0.8646</code></strong> randomly (device leakage <strong><code>0.9850</code></strong>) yet crashes to <code>0.4786</code> balanced and <code>0.1067</code> reversed; <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> lowers leakage to <code>0.5763</code> and restores both balanced and reversed sites above chance (<code>0.5879 / 0.5559</code>).</p>
+<p>In <code>E20-03</code> ($\rho_{\mathrm{conf}}=0.90, \delta_{\mathrm{dev}}=3.2, \delta_{\mathrm{bio}}=0.55$), a naive ridge classifier scores an inflated <strong><code>0.8646</code></strong> randomly (device leakage <strong><code>0.9850</code></strong>) yet crashes to <code>0.4786</code> balanced and <code>0.1067</code> reversed; <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> lowers leakage to <code>0.5763</code> and restores both balanced and reversed sites above chance (<code>0.5879 / 0.5559</code>).</p>
 <figure id="fig-81" class="book-figure"><a class="figure-original" href="../figures_en/fig81_ch18_stutter_vad_and_clinical_confound.png" title="Open full-size figure"><img loading="lazy" alt="Figure 81: Stuttering Silent-Block Premature VAD Cutoffs with Adaptive Rescue and Inflated Clinical AUC Under Device Confounding" src="../figures_en/fig81_ch18_stutter_vad_and_clinical_confound.png" /></a><figcaption>Figure 81: Stuttering Silent-Block Premature VAD Cutoffs with Adaptive Rescue and Inflated Clinical AUC Under Device Confounding</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-81">Figure 81</a></strong>:</p>
 <ol>
@@ -415,7 +491,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>Listen-First Box 20-A <code>[Real-Derived + Synthetic Mechanism Contrasts]</code>: Groups B &amp; C Accessibility &amp; Respiratory Probes (Shared Group Gains; Lower Volume First)</strong></p>
 <p>This chapter's suite spans 10 clips (<code>8</code> real-source-derived + only <code>2</code> synthetic cough/wheeze clips; 2 Mandarin tone clips live in Chapter 3 §3.3.4). Here and in <code>E20-04</code>/<code>E20-10</code>, we report <strong>excess kurtosis</strong> $\kappa_{\mathrm{ex}} = \kappa_{\mathrm{raw}} - 3$ (<code>0</code> for Gaussian noise), distinct from Chapter 19 Eq. <code>(19-18)</code>'s raw kurtosis (<code>3.0</code>). Group B uses real speech sources (shared gain <code>1.0953</code>); Group C is loudness-calibrated (shared gain <code>0.9171</code>, cough vs. wheeze RMS within <strong><code>4.22 dB</code></strong>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition Clip (16 kHz Mono) / Provenance &amp; Group Gain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Audition Clip (16 kHz Mono) / Provenance &amp; Group Gain)"><table>
 <thead>
 <tr>
 <th scope="col">Audition Clip (<code>16 kHz</code> Mono)</th>
@@ -454,7 +530,7 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-20-1-5">20.1.5 Five Milestone Pillars in Accessibility &amp; Clinical Acoustics and Compliance Boundaries</h3>
 <p>Five pillars anchor this domain (full open datasets <code>SEP-28k / TORGO / UASpeech / AphasiaBank / ICBHI 2017</code>, cardiopulmonary probes, and license notes in <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> and the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Milestone Pillar / Source &amp; Year)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Milestone Pillar / Source &amp; Year)"><table>
 <thead>
 <tr>
 <th scope="col">Milestone Pillar</th>
@@ -516,7 +592,7 @@ window.MathJax = {
 </ul>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Baseline Archive: Willett (2023), Metzger (2023), and Card (2024) Eight-Element Clinical Comparison</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Protocol Axis / Willett et al. (Nature, 2023))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Protocol Axis / Willett et al. (Nature, 2023))"><table>
 <thead>
 <tr>
 <th scope="col">Protocol Axis</th>
@@ -572,7 +648,7 @@ window.MathJax = {
 <p id="eq-20-6" class="equation-anchor">$$L_{\mathrm{stream}} = T_{\mathrm{inc}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}}, \qquad L_{\mathrm{utt}} = D_{\mathrm{utt}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}} \tag{20-6}$$</p>
 <p>Here $L_{\mathrm{stream}}$ and $L_{\mathrm{utt}}$ (in <code>ms</code>) denote incremental streaming onset latency and full-utterance batch latency, $T_{\mathrm{inc}}$ is the neural increment hop, and $D_{\mathrm{utt}}$ is total utterance duration. To prevent unbounded streaming queue backlog over time, we must further verify the hop-normalized causal real-time factor:</p>
 <p id="eq-20-7" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}}}{T_{\mathrm{inc}}} \tag{20-7}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -615,21 +691,28 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>In <code>E20-05</code>, fixed backend stages sum to <code>130 ms</code> (<code>28+22+45+35</code>): utterance buffering (<code>3,500 ms</code>) stalls at <strong><code>3,630 ms</code></strong>, <code>500 ms</code> sliding windows take <code>630 ms</code>, and <code>80 ms</code> causal ECoG drops onset to <strong><code>210 ms</code></strong> (<strong><code>17.29×</code></strong> faster, well under <code>1,000 ms</code> conversational pacing, yet still <code>42.0×</code> Chapter 18's <code>5 ms</code> hearing-aid comb wall).</p>
-<p>Because serial $\mathrm{RTF}_{\mathrm{causal}} = 95/80 = 1.1875 > 1$, three-stage pipelining overlaps execution cleanly as long as $\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) = 45\ \mathrm{ms} \lt  80\ \mathrm{ms}$; shrinking $T_{\mathrm{inc}}$ to <code>40 ms</code> while the vocoder takes <code>45 ms</code> causes unbounded <code>5 ms/step</code> queue growth. By contrast, Wairagkar et al. (<em>Nature</em> 2025) leverage high single-neuron SNR and a compact causal network to run end-to-end at <strong><code>10 ms</code></strong> hops (<code>2.0×</code> the hearing-aid wall), unlocking real-time auditory pitch feedback for live singing—breaking past ECoG's high-gamma window SNR floor ($\propto \sqrt{T_{\mathrm{win}}}$).</p>
+<p>Why does three-stage pipelining stay backlog-free even though serial $\mathrm{RTF}_{\mathrm{causal}} = 95/80 = 1.1875 > 1$? Think of a restaurant kitchen's wash–chop–cook assembly line: the very first dish still waits for all three stages (<code>210 ms</code> onset), but once frame 1 enters the vocoder "wok" (<code>45 ms</code>), frame 2 immediately begins washing and chopping in parallel, so throughput cadence is capped only by the slowest single stage ($\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) = 45\ \mathrm{ms} \lt  80\ \mathrm{ms}$). Shrinking $T_{\mathrm{inc}}$ to <code>40 ms</code> while the vocoder takes <code>45 ms</code> causes unbounded <code>5 ms/step</code> queue growth. By contrast, Wairagkar et al. (<em>Nature</em> 2025) leverage high single-neuron SNR and a compact causal network to run end-to-end at <strong><code>10 ms</code></strong> hops (<code>2.0×</code> the hearing-aid wall), unlocking live pitch feedback—breaking past ECoG's high-gamma band (<code>70–150 Hz</code> cortical oscillations tracking local neuronal firing) window SNR floor ($\propto \sqrt{T_{\mathrm{win}}}$).</p>
 <p>Keep these three feedback scales distinct: <code>5 ms</code> prevents open-ear comb coloration; <code>210 ms</code> supports natural conversational turn-taking (<code>&lt; 1,000 ms</code>); and <code>10 ms</code> restores closed-loop self-hearing for continuous pitch tuning.</p>
 <h3 id="sec-20-2-3">20.2.3 Core Equation 3: SPARC Acoustic-to-Articulatory Inversion (AAI) and Sylber 2.0 Syllable Compression</h3>
 <p>UC Berkeley's <strong>SPARC</strong> (<code>2406.12998</code>) inverts speech into <code>50 Hz</code> <code>12</code>-channel EMA-like vocal-tract kinematics plus <code>2</code> primary source features (pitch and loudness; <code>14</code> standard channels, extensible to <code>17</code>) and speaker identity. <strong>Sylber / Sylber 2.0</strong> (<code>2410.07168</code>, <code>2601.22306</code>) further compresses along syllable boundaries to <code>4.5 Hz</code> (<code>270</code> units per <code>60 s</code>, <strong><code>11.11×</code></strong> shorter than <code>50 Hz</code>, <strong><code>54.0 bps</code></strong> at <code>12 bits/unit</code>).</p>
-<p>Because different vocal-tract shapes can yield similar formants, forward matrix $\mathbf{A}$ is ill-conditioned. Encoding the <code>5–15 Hz</code> muscular inertia prior as a second-difference acceleration penalty gives the quadratic variational objective:</p>
+<p>Because different vocal-tract shapes can yield similar formants, forward matrix $\mathbf{A}$ is ill-conditioned: in <code>E20-06</code>, its smallest singular value is <code>0.06</code> (reciprocal <code>16.7</code>), so naive inversion magnifies <code>0.08</code> acoustic noise <strong><code>16.7×</code></strong> into <code>1.33</code> jagged tongue jitter (unregularized RMSE <strong><code>0.7590</code></strong>). Start with the 1D scalar intuition: first difference $u_t - u_{t-1}$ is velocity, and second difference $u_{t+1} - 2u_t + u_{t-1}$ is discrete acceleration. Because tongue muscles have inertia (<code>5–15 Hz</code> bandwidth), adding an acceleration penalty $\lambda_{\mathrm{kin}}(u_{t+1}-2u_t+u_{t-1})^2$ lets smooth syllable glides pass while crushing high-frequency noise spikes:</p>
 <p id="eq-20-8" class="equation-anchor">$$\mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf{u}_t - \mathbf{y}_t\big\|_2^2 + \lambda_{\mathrm{kin}}\sum_{t=2}^{T-1}\big\|\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}\big\|_2^2 = \big\|\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\big\|_F^2 + \lambda_{\mathrm{kin}}\big\|\mathbf{D}_2\mathbf{U}\big\|_F^2 \tag{20-8}$$</p>
-<p>Here $\mathbf{U}\in\mathbb{R}^{T\times M}$ denotes the unknown articulatory trajectory, $\mathbf{Y}\in\mathbb{R}^{T\times D}$ denotes acoustic observations, $\mathbf{D}_2$ is the second-order difference (acceleration) operator, and $\lambda_{\mathrm{kin}} \ge 0$ is the smoothness weight. Differentiating with respect to $\mathbf{U}$ and writing symmetric PSD smoother $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$ yields a continuous Sylvester equation:</p>
+<blockquote>
+<p><strong>Symbol Gloss &amp; Spectral Intuition (<code>E20-06</code>)</strong>: Here stacking per-frame column vectors $\mathbf{u}_t, \mathbf{y}_t$ as rows of $\mathbf{U}\in\mathbb{R}^{T\times M}$ and $\mathbf{Y}\in\mathbb{R}^{T\times D}$ places transposed $\mathbf{A}^\top$ on the right; $\mathbf{D}_2$ is the second-difference acceleration operator and $\lambda_{\mathrm{kin}} \ge 0$ sets smoothness weight. In the temporal frequency domain, penalizing acceleration adds a fourth-power regularizer $\mu_k \approx \omega_k^4$ to the ill-conditioned normal matrix—stamping out high-frequency zigzags while leaving slow glides nearly intact. At $\lambda_{\mathrm{kin}}=0.35$, <code>E20-06</code> slashes RMSE <strong><code>2.88×</code></strong> from <code>0.7590</code> to <strong><code>0.2640</code></strong> (KKT residual <strong><code>8.56e-12</code></strong>).</p>
+</blockquote>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>Advanced Derivation: Sylvester Matrix Equation, Spectral Eigendecomposition, and Fourth-Order Roll-Off</summary>
+<p>Differentiating <a class="eq-ref" href="#eq-20-8">Eq. (20-8)</a> with respect to $\mathbf{U}$ and writing symmetric PSD smoother $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T\times T}$ yields a continuous Sylvester equation:</p>
 <p id="eq-20-9" class="equation-anchor">$$\begin{aligned}
 \frac{1}{2}\nabla_{\mathbf{U}}\mathcal{L}_{\mathrm{AAI}}(\mathbf{U})
 &= \bigl(\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\bigr)\mathbf{A} + \lambda_{\mathrm{kin}}\,\mathbf{D}_2^\top \mathbf{D}_2\,\mathbf{U} = \mathbf{0} \\
 &\iff \mathbf{U}\bigl(\mathbf{A}^\top\mathbf{A}\bigr) + \lambda_{\mathrm{kin}}\,\mathbf{L}\,\mathbf{U} = \mathbf{Y}\mathbf{A}
 \end{aligned} \tag{20-9}$$</p>
-<p>Eigendecomposing $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$ and setting $\tilde{\mathbf{U}} = \mathbf{Q}^\top\mathbf{U}$, $\tilde{\mathbf{B}} = \mathbf{Q}^\top(\mathbf{Y}\mathbf{A})$ decouples the coupled system into $T$ independent $M \times M$ linear solves:</p>
+<p>Here $\mathbf{A}^\top\mathbf{A}$ couples articulatory channels from the right while $\mathbf{L}$ couples time frames from the left. Eigendecomposing $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$, left-multiplying by $\mathbf{Q}^\top$ with $\tilde{\mathbf{U}} = \mathbf{Q}^\top\mathbf{U}$ and $\tilde{\mathbf{B}} = \mathbf{Q}^\top(\mathbf{Y}\mathbf{A})$, and transposing each row via symmetric $\mathbf{A}^\top\mathbf{A}$ decouples the system into $T$ independent $M \times M$ solves (cutting cost from $O(T^3 M^3)$ to $O(T^2 M + T M^3)$):</p>
 <p id="eq-20-10" class="equation-anchor">$$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\bigr)\,\tilde{\mathbf{u}}_k = \tilde{\mathbf{b}}_k, \qquad k = 1, \dots, T, \qquad \hat{\mathbf{U}} = \mathbf{Q}\tilde{\mathbf{U}} \tag{20-10}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Symbol / Role)"><table>
+<p>Here $\mu_k = |1 - 2e^{-\mathrm{j}\omega_k} + e^{-2\mathrm{j}\omega_k}|^2 = 16\sin^4(\omega_k/2) \approx \omega_k^4$ denotes the $k$-th temporal-mode eigenvalue and $\tilde{\mathbf{u}}_k, \tilde{\mathbf{b}}_k \in \mathbb{R}^M$ are transposed spectral rows. Constant and linear ramps sit in $\mathbf{L}$'s 2D nullspace ($\mu_1=\mu_2=0$) without distortion, while $\lambda_{\mathrm{kin}} \to \infty$ flattens genuine <code>2–4.5 Hz</code> syllable motion into straight lines.</p>
+</details>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -683,16 +766,6 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Hand Check</strong>: With singular values $(1.5, 0.9, 0.35, 0.06)$, condition number $\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$. Just <code>0.08</code> observation noise amplifies $1/0.06 \approx \mathbf{16.7\times}$ along the smallest singular vector, tearing smooth tongue trajectories into jagged noise (<code>E20-06</code> unregularized $\lambda_{\mathrm{kin}}=0$ RMSE <strong><code>0.7590</code></strong>). Solving <a class="eq-ref" href="#eq-20-10">Eq. (20-10)</a> at $\lambda_{\mathrm{kin}}=0.35$ damps high-frequency jitter to <strong><code>0.2640</code></strong> (<strong><code>2.88×</code></strong> reduction) with KKT residual <strong><code>8.56e-12</code></strong>.</p>
-</blockquote>
-<details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Derivation &amp; Proof: Fourth-Order Spectral Roll-Off, Row Transposition, and Over-Smoothing Limit</summary>
-<ol>
-<li><strong>Row decoupling</strong>: Left-multiplying <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a> by $\mathbf{Q}^\top$ gives $\tilde{\mathbf{U}}(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\boldsymbol{\Lambda}\tilde{\mathbf{U}} = \tilde{\mathbf{B}}$. Taking row $k$ and transposing via symmetric $\mathbf{A}^\top\mathbf{A}$ yields <a class="eq-ref" href="#eq-20-10">Eq. (20-10)</a>, cutting complexity from $O(T^3 M^3)$ to $O(T^2 M + T M^3)$.</li>
-<li><strong>Fourth-order low-pass &amp; limits</strong>: Applying second difference to $e^{\mathrm{j}\omega_k t}$ gives $\mu_k = 16\sin^4(\omega_k/2) \approx \omega_k^4$; constant and linear ramps sit in $\mathbf{L}$'s 2D nullspace ($\mu_1=\mu_2=0$) without distortion, while $\lambda_{\mathrm{kin}} \to \infty$ flattens genuine <code>2–4.5 Hz</code> syllable motion into straight lines.</li>
-</ol>
-</details>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Low-frequency articulatory codecs (SPARC / Sylber 2.0) exploit human vocal-tract physics and cannot faithfully reconstruct broadband SFX, polyphonic music, or metallic friction; cross-lingual dental/pharyngeal consonants also need dedicated source channels.</p>
 </blockquote>
@@ -705,7 +778,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-20-2-4">20.2.4 Five Milestone Pillars in Neural BCI Speech &amp; Articulatory Coding</h3>
 <p>Five pillars anchor neural speech and articulatory coding (mechanistic probes <code>2602.01247 / 2609.31992</code> and LLM survey <code>2603.11877</code> appear in <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> and the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Milestone Pillar / Source &amp; Year)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Milestone Pillar / Source &amp; Year)"><table>
 <thead>
 <tr>
 <th scope="col">Milestone Pillar</th>
@@ -755,12 +828,12 @@ window.MathJax = {
 <p>Moving microphones outside the human mouth puts audio foundation models through their harshest cross-domain stress test—<strong>passive ecological bioacoustics</strong> and <strong>unsupervised industrial anomalous sound detection (UASD)</strong>—provided we first dismantle the <code>16 kHz / 80-Mel</code> human speech cage.</p>
 <h3 id="sec-20-3-1">20.3.1 Physical Intuition: High-Frequency Mel Broadening and Nyquist Aliasing Fold-Back</h3>
 <p>Elephant and blue-whale infrasound drops below <code>20 Hz</code>, passerine FM chirps crowd <code>3–12 kHz</code>, dolphin whistles and bat echolocation reach <code>20–100 kHz</code>, and early outer-race bearing spalls strike at <code>50–300 Hz</code> while ringing <code>2–10+ kHz</code> steel housing resonances. Applying a speech front end causes two hard distortions:</p>
-<p>Differentiating Chapter 0's HTK mel scale $m(f) = 2595\log_{10}(1 + f/700)$ and multiplying its inverse by step $\Delta m = (m(f_{\max}) - m(f_{\min}))/(M + 1)$ gives local physical channel width $\Delta f(f)$ alongside exact un-filtered aliasing fold-back:</p>
+<p>Applying change-of-base differentiation to Chapter 0's HTK mel map gives $\frac{\mathrm{d}}{\mathrm{d}f}\!\left[2595\log_{10}\!\left(1+\frac{f}{700}\right)\right] = \frac{2595}{\ln 10}\cdot\frac{1}{700+f}$. Multiplying its inverse by uniform step $\Delta m = (m(f_{\max}) - m(f_{\min}))/(M + 1)$ yields local physical channel width $\Delta f(f)$ alongside exact un-filtered aliasing fold-back:</p>
 <p id="eq-20-11" class="equation-anchor">$$\begin{aligned}
 \Delta f(f) &= \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \frac{\ln 10}{2595}\bigl(700 + f\bigr)\,\Delta m, \\
 f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right)\right| \in \left[0,\; \frac{f_s}{2}\right]
 \end{aligned} \tag{20-11}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -796,7 +869,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 </tbody>
 </table></div>
-<p>Because $\Delta f(f) \propto (700 + f)$, standard <code>80</code>-Mel (<code>0–8 kHz</code>) widens from <code>31.11 Hz</code> at <code>300 Hz</code> to <strong><code>208.44 Hz</code></strong> at <code>6,000 Hz</code>—exactly $(700+6000)/(700+300) = \mathbf{6.70\times}$ wider (<code>255.11 Hz</code> at <code>7,500 Hz</code>), lumping <code>107 Hz</code> bearing sidebands into one bin. Upgrading to <code>32 kHz / 256-Mel</code> sharpens <code>6,000 Hz</code> resolution to <strong><code>82.70 Hz</code></strong>. Worse, odd Nyquist zones flip slope ($\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$): un-filtered <code>8 kHz</code> sampling folds a <code>6.2 kHz</code> chirp into a <code>1,800 Hz</code> phantom down-sweep, and <code>16 kHz</code> sampling folds <code>45 kHz</code> bat ultrasound into a <code>3,000 Hz</code> fake fricative.</p>
+<p>Because $\Delta f(f) \propto (700 + f)$, standard <code>80</code>-Mel (<code>0–8 kHz</code>) widens from <code>31.11 Hz</code> at <code>300 Hz</code> to <strong><code>208.44 Hz</code></strong> at <code>6,000 Hz</code>—exactly $(700+6000)/(700+300) = \mathbf{6.70\times}$ wider (<code>255.11 Hz</code> at <code>7,500 Hz</code>), lumping <code>107 Hz</code> bearing sidebands into one bin. Upgrading to <code>32 kHz / 256-Mel</code> sharpens <code>6,000 Hz</code> resolution to <strong><code>82.70 Hz</code></strong>. Picture Nyquist folding as an accordion ruler: every time frequency crosses a half-sample-rate crease $f_s/2$, the spectrum folds backward onto itself (<code>4–8 kHz</code> lands upside down on <code>4–0 kHz</code>, flipping slope $\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$). Thus un-filtered <code>8 kHz</code> sampling turns a rising <code>6.2 kHz</code> chirp into a falling <code>1,800 Hz</code> phantom tone, and <code>16 kHz</code> folds <code>45 kHz</code> bat ultrasound into a <code>3,000 Hz</code> fake fricative.</p>
 <figure id="fig-82" class="book-figure"><a class="figure-original" href="../figures_en/fig82_ch18_neuro_bio_domain_shift.png" title="Open full-size figure"><img loading="lazy" alt="Figure 82: 80 ms Causal Streaming ECoG Onset Latency Comparison and 8 kHz High-Frequency Birdsong Nyquist Aliasing Fold-Back" src="../figures_en/fig82_ch18_neuro_bio_domain_shift.png" /></a><figcaption>Figure 82: 80 ms Causal Streaming ECoG Onset Latency Comparison and 8 kHz High-Frequency Birdsong Nyquist Aliasing Fold-Back</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-82">Figure 82</a></strong>:</p>
 <ol>
@@ -807,18 +880,25 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <h3 id="sec-20-3-2">20.3.2 Wideband Bioacoustics: Perch 2.0 "Bittern Lesson," DolphinGemma, and Ecological SSL Pillars</h3>
 <p>Ecological bioacoustics leaped from single-taxon detectors to cross-taxa foundation models across 2024–2026:</p>
 <ul>
-<li><strong>Google <code>Perch 2.0</code> "Bittern Lesson" &amp; underwater transfer</strong>: <code>Perch 2.0</code> (<code>2508.04665</code>) pretrains across <strong><code>14,597</code> terrestrial animal and bird species</strong> with fine-grained supervision, self-distillation, and prototype learning. Follow-up audits (<code>2512.03219</code>) prove that despite almost zero marine-mammal training data, linear probes on its embeddings beat baselines across most underwater tasks. <code>E20-09</code> simulates this in 16D: effective rank $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \sigma_j^4$ equals <strong><code>16.00</code></strong> for a flat fine-grained spectrum vs. <strong><code>2.18259</code></strong> for a coarse two-axis spectrum (two <code>1</code>s, fourteen <code>0.08</code>s; note squaring singular values first wrongly gives <code>2.00115</code>), cutting unseen-marine <code>5-shot</code> accuracy by <strong><code>43.33 pp</code></strong> from <strong><code>98.67%</code></strong> (<code>148/150</code>) to <strong><code>55.33%</code></strong> (<code>83/150</code>).</li>
+<li><strong>Google <code>Perch 2.0</code> "Bittern Lesson" &amp; underwater transfer</strong>: Playing on Sutton's classic <em>Bitter Lesson</em>, the <strong>"Bittern Lesson"</strong> shows that supervising a network to distinguish over ten thousand fine-grained terrestrial bird and wildlife calls forces it to keep a full-rank, high-dimensional acoustic embedding space—letting it outperform coarse models even on unseen marine mammals. <code>Perch 2.0</code> (<code>2508.04665</code>) pretrains across <strong><code>14,597</code> terrestrial species</strong> via fine-grained supervision, self-distillation, and prototype learning, beating baselines on most underwater tasks via linear probes (<code>2512.03219</code>). <code>E20-09</code> illustrates this in 16D: effective rank $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \sigma_j^4$ counts how many of the <code>16</code> axes truly carry signal—staying at <strong><code>16.00</code></strong> for equal singular values versus collapsing to <strong><code>2.18</code></strong> (<code>2.18259</code>) under a coarse two-axis spectrum (two <code>1</code>s, fourteen <code>0.08</code>s), dropping unseen-marine <code>5-shot</code> accuracy by <strong><code>43.33 pp</code></strong> from <strong><code>98.67%</code></strong> (<code>148/150</code>) to <strong><code>55.33%</code></strong> (<code>83/150</code>).</li>
 <li><strong>Google <code>DolphinGemma</code> (2025)</strong>: Built by Google, Georgia Tech, and the Wild Dolphin Project (~<strong><code>400M</code></strong> parameters), <code>DolphinGemma</code> tokenizes wideband underwater Atlantic spotted dolphin signature whistles and burst pulses via <strong>SoundStream</strong> for sequence modeling and controlled signal generation on <strong>Pixel</strong>-powered <strong>CHAT</strong> underwater hardware—positioned as a marine bioacoustics research assistant, <em>not</em> a "dolphin natural-language translator."</li>
 <li><strong>Three ecological SSL &amp; benchmark pillars (<code>animal2vec</code>, <code>BirdMAE</code>, <code>AVEX</code>)</strong>: <strong><code>animal2vec</code></strong> (<code>2406.01253</code>) runs raw-waveform SSL on sparse noisy recordings and releases <code>MeerKAT</code>; <strong><code>BirdMAE</code></strong> (<code>2504.12880</code>) pairs domain MAE with prototype probes on <strong><code>BirdSet</code></strong> (<code>2403.10380</code>, <code>520k+</code> focal clips &amp; 8 far-field soundscape tests with $1/r^2$ attenuation and <code>&gt; 90%</code> negative frames); and Earth Species Project's <strong><code>AVEX</code></strong> (<code>2508.11845</code>, 26 benchmarks) joins <strong><code>NatureLM-audio</code></strong> (<code>2411.07186</code>) and <strong><code>BEANS-Next</code></strong> (<code>2610.10663</code>, <code>45</code> tasks, <code>37,718</code> samples) in advancing open audio–language wildlife QA.</li>
 </ul>
 <h3 id="sec-20-3-3">20.3.3 Core Equation 4: Rolling-Bearing Outer-Race Frequency BPFO (Contact Angle $\alpha_c$) and Hilbert Envelope Demodulation</h3>
 <blockquote>
 <p><strong>Interdisciplinary Physics Primer: The "AM Radio" Analogy for BPFO and $\mathrm{pAUC}_{0.1}$</strong></p>
-<p>A bearing cage revolves at roughly half shaft speed; each ball rolling across an outer-race spall strikes a <code>3.4 kHz</code> metal bell <code>107.3</code> times per second—high-frequency structural resonance is the carrier, and periodic strikes form its AM envelope. Direct low-frequency FFT gets buried under shaft hum, so we bandpass-filter the "bell," extract its Hilbert envelope, subtract DC, and FFT the envelope to expose fault lines. Factory alarms evaluate partial AUC over $\mathrm{FPR}\in[0,0.1]$ ($\mathrm{pAUC}_{0.1}$), because <code>&gt; 10%</code> false alarms make operators mute alerts.</p>
+<p>A bearing cage revolves at roughly half shaft speed; each ball rolling across an outer-race spall strikes a <code>3.4 kHz</code> metal bell <code>107.3</code> times per second—high-frequency structural resonance is the carrier, and periodic strikes form its AM envelope. Direct low-frequency FFT gets buried under shaft hum, so we bandpass-filter the "bell," extract its Hilbert envelope, subtract DC, and FFT the envelope to expose fault lines. Factory alarms evaluate partial ROC area over $\mathrm{FPR}\in[0, p]$ ($p=0.1$), because <code>&gt; 10%</code> false alarms make operators mute alerts. Why does random guessing still score <code>0.50</code> when the x-axis is only <code>0.1</code> wide? Industry adopts <strong>McClish standardization</strong>:</p>
+</blockquote>
+<p>$$\mathrm{pAUC}_p = \frac{1}{2}\!\left(1 + \frac{\mathrm{AUC}_{\mathrm{raw}}(p) - p^2/2}{p - p^2/2}\right)$$</p>
+<blockquote>
+<p><strong>Symbol Gloss</strong>: Here $p$ is the FPR cap (<code>0.1</code> in DCASE) and $\mathrm{AUC}_{\mathrm{raw}}(p)$ is raw area under the ROC curve over $[0, p]$. Maximum area in that strip is $p$ (<code>0.1</code>) while the random diagonal encloses triangle area $p^2/2$ (<code>0.005</code>); linearly rescaling $[p^2/2,\, p]$ onto $[0.5,\, 1.0]$ preserves the intuitive <code>0.50</code> chance floor and <code>1.00</code> perfect ceiling.</p>
 </blockquote>
 <p>From pure-rolling kinematics (average of fixed outer-race and spinning inner-race surface speeds times ball count $N_b$), Ball Pass Frequency Outer-race (<strong>BPFO</strong>) with contact angle $\alpha_c$ (avoiding azimuth/phase $\phi$) is:</p>
 <p id="eq-20-12" class="equation-anchor">$$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\alpha_c\right) \tag{20-12}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Symbol / Role)"><table>
+<blockquote>
+<p><strong>Geometry Discount Intuition</strong>: Balls orbit at roughly half shaft speed, yet roll along an inner race smaller than pitch diameter $D_p$, discounting the pure $\frac{N_b}{2}f_{\mathrm{shaft}}$ rate slightly by $(1 - \frac{d_b}{D_p}\cos\alpha_c)$.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -860,7 +940,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 </tbody>
 </table></div>
-<p>Forming the Hilbert analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$ on bandpass signal $x_{\mathrm{bp}}[n]$, subtracting mean from $e[n] = |z_a[n]| - \bar{e}$, and running FFT measures <code>1× / 2× BPFO</code> SNR alongside waveform <strong>excess kurtosis</strong> $\kappa_{\mathrm{ex}} = \frac{1}{N}\sum_{n}((x[n]-\bar{x})/\sigma_x)^4 - 3 = \kappa_{\mathrm{raw}} - 3$.</p>
+<p>How does Hilbert demodulation strip the high-frequency carrier? The bandpass bell ring looks like $A(t)\cos(\omega_c t)$; the Hilbert transform $\mathcal{H}\{\cdot\}$ shifts that cosine cleanly by $90^\circ$ into $A(t)\sin(\omega_c t)$, so forming analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$ and taking modulus $\sqrt{A^2\cos^2 + A^2\sin^2} = A(t)$ peels off the <code>3.4 kHz</code> carrier and leaves only the <code>107.3 Hz</code> impact envelope. Subtracting mean from $e[n] = |z_a[n]| - \bar{e}$ and running FFT measures <code>1× / 2× BPFO</code> SNR alongside waveform <strong>excess kurtosis</strong> $\kappa_{\mathrm{ex}} = \frac{1}{N}\sum_{n}((x[n]-\bar{x})/\sigma_x)^4 - 3 = \kappa_{\mathrm{raw}} - 3$.</p>
 <blockquote>
 <p><strong>30-Second Hand Check &amp; Real CWRU SKF 6205 Verification</strong>:</p>
 <ol>
@@ -886,7 +966,9 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <li><strong>(3) What diagnostic proof does Step (3) provide, and where is the controlled synthetic check?</strong> Across <code>0–360 Hz</code>, red <code>135.mat</code> peaks at <strong><code>107.8 Hz</code></strong> (<code>0.5 Hz</code> from theory) with crisp <code>2× (215.6 Hz)</code> and <code>3× (323.4 Hz)</code> harmonics, while green dashed <code>97.mat</code> stays flat; for controllable damage-level verification in pure NumPy, run <a href="#e20-10"><code>E20-10</code></a>.</li>
 </ul>
 <h3 id="sec-20-3-4">20.3.4 DCASE Task 2 Operating-Regime Shift Inflation, Dual-Center Adaptation, and Dual-Mic Noise Cancellation</h3>
-<p>Factories rarely gather fault recordings before breakdowns, so <strong>DCASE Task 2</strong> frames <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (<code>PANNs / Audio-MAE / BEATs / EAT</code>) and score regularized Mahalanobis distance or PCA-AE reconstruction error:</p>
+<p>Factories rarely gather fault recordings before breakdowns, so <strong>DCASE Task 2</strong> frames <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> trained strictly on normal audio. Modern systems extract embeddings $\mathbf{z} \in \mathbb{R}^{D}$ (<code>PANNs / Audio-MAE / BEATs / EAT</code>) and compute two complementary anomaly scores:
+- <strong>Regularized Mahalanobis distance $d_M^2$</strong>: Squeezes the elongated normal-data ellipsoid back into a unit sphere by dividing each axis by its normal variance, then measures distance from center; even a tiny shift along an ordinarily motionless quiet axis divides by near-zero variance and triggers an alarm immediately.
+- <strong>PCA-AE reconstruction error $e_{\mathrm{AE}}$</strong>: Lays down a "normal floor" spanned by the top-$r$ principal directions $\mathbf{V}_r$ (projector $\mathbf{V}_r\mathbf{V}_r^\top$); $e_{\mathrm{AE}}$ is the squared residual height of a new sample dropping off that floor.</p>
 <p id="eq-20-13" class="equation-anchor">$$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}$$</p>
 <p>Here $\boldsymbol{\mu}_{\mathrm{src}}$ and $\boldsymbol{\Sigma}_{\mathrm{src}}$ denote the source-domain normal embedding mean and covariance, $\varepsilon > 0$ is the covariance regularizer, and $\mathbf{V}_r\in\mathbb{R}^{D\times r}$ is the top-$r$ source PCA basis. Setting $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$, a load or speed change shifts target normal embeddings to $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$ ($\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$), inflating expected Mahalanobis score cleanly as:</p>
 <p id="eq-20-14" class="equation-anchor">$$\begin{aligned}
@@ -894,7 +976,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 &= \mathbb{E}\!\left[(\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1} (\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})\right] \\
 &= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
 \end{aligned} \tag{20-14}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -936,9 +1018,12 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 </tbody>
 </table></div>
-<p>Because $\Delta_{\mathrm{shift}}$ weights low-variance axes by $1/(\lambda_j + \varepsilon)$, <code>E20-11</code> incurs theoretical inflation <strong><code>62.58</code></strong> (empirical <code>60.17</code>), plunging unadapted $\mathrm{pAUC}_{0.1}$ from <code>1.0000</code> to <strong><code>0.6957</code></strong>. For <strong>DCASE 2024–2025 First-Shot</strong>, estimating target center $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ from a few normal clips and taking the dual-center minimum removes regime bias:</p>
+<blockquote>
+<p><strong>2D Toy Check for Quiet-Axis Explosion</strong>: Suppose 2D normal data have variance $\lambda_1 = 1.0$ along Axis 1 and just $\lambda_2 = 0.01$ along quiet Axis 2. Shifting load by $\boldsymbol{\delta}_{\mathrm{dom}} = [0, 0.8]^\top$ gives squared Euclidean distance only <code>0.64</code>, yet Mahalanobis divides by <code>0.01</code> and explodes <strong><code>100×</code></strong> to <code>0.8² / 0.01 = 64.0</code>. Via spectral form $\Delta_{\mathrm{shift}} = \sum_j (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2/(\lambda_j+\varepsilon)$, quiet axes drive <code>E20-11</code>'s theoretical inflation to <strong><code>62.58</code></strong> (empirical <code>60.17</code>), plunging unadapted $\mathrm{pAUC}_{0.1}$ from <code>1.0000</code> to <strong><code>0.6957</code></strong>.</p>
+</blockquote>
+<p>For <strong>DCASE 2024–2025 First-Shot</strong>, estimating target center $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ from a few normal clips and taking the dual-center minimum removes regime bias:</p>
 <p id="eq-20-15" class="equation-anchor">$$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{20-15}$$</p>
-<p>Here $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ denotes the few-shot target-domain normal embedding mean (sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$). Just <code>16</code> normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to <strong><code>0.9997</code></strong> (PCA-AE AUC <code>1.0000</code>) in <code>E20-11</code>. Extending to <strong>DCASE 2026 Noise-Aware UASD</strong> (<code>2606.01578</code>), dual near-field target + far-field reference microphones power <strong><code>NA-BEATs</code></strong> to <strong><code>70.24%</code></strong> harmonic mean, and <code>E20-11</code>'s dual-mic reference subtraction rescues single-mic $\mathrm{pAUC}_{0.1}$ from <strong><code>0.5432</code></strong> to <strong><code>0.9937</code></strong> (watch for target-fault bleed into the reference mic causing signal cancellation).</p>
+<p>Here $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ denotes the few-shot target-domain normal embedding mean (sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$). Just <code>16</code> normal target clips restore Mahalanobis $\mathrm{pAUC}_{0.1}$ to <strong><code>0.9997</code></strong> (PCA-AE AUC <code>1.0000</code>) in <code>E20-11</code>. Extending to <strong>DCASE 2026 Noise-Aware UASD</strong> (<code>2606.01578</code>), pairing a near-field machine mic with a far-field reference mic captures ambient shop noise separately and subtracts its projection in feature or spectral space so neighboring-machine bursts are not mistaken for target faults. Dual-channel <strong><code>NA-BEATs</code></strong> hits <strong><code>70.24%</code></strong> harmonic mean, and <code>E20-11</code>'s dual-mic reference subtraction rescues single-mic $\mathrm{pAUC}_{0.1}$ from <strong><code>0.5432</code></strong> to <strong><code>0.9937</code></strong> (watch for target-fault bleed into the reference mic causing signal cancellation).</p>
 <figure id="fig-82b" class="book-figure"><a class="figure-original" href="../figures_en/fig82b_ch18_industrial_dcase_shift.png" title="Open full-size figure"><img loading="lazy" alt="Figure 82b: DCASE 2025 Bearing Operating-Regime Domain Shift with 16-Shot Dual-Center Adaptation and DCASE 2026 Dual-Mic Noise Cancellation pAUC" src="../figures_en/fig82b_ch18_industrial_dcase_shift.png" /></a><figcaption>Figure 82b: DCASE 2025 Bearing Operating-Regime Domain Shift with 16-Shot Dual-Center Adaptation and DCASE 2026 Dual-Mic Noise Cancellation pAUC</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-82b">Figure 82b</a></strong> (<code>0.50</code> chance line; matches <code>E20-11</code>):</p>
 <ol>
@@ -949,7 +1034,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <blockquote>
 <p><strong>Listen-First Box 20-B <code>[Authentic Field/Lab + Real-Derived Contrasts]</code>: Wild Nightingale, CWRU SKF 6205 Bearings &amp; Groups D/E (Lower Volume First)</strong></p>
 <p>Note: Vibration papers usually quote raw kurtosis $\kappa_{\mathrm{raw}}$ (<code>3.0</code> Gaussian), whereas our NumPy kernel and <code>MANIFEST.json</code> report excess kurtosis $\kappa_{\mathrm{ex}} = \kappa_{\mathrm{raw}} - 3$ (<code>0</code> Gaussian); both conversions appear below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Audition Clip (16 kHz) / Source Provenance &amp; Gain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Audition Clip (16 kHz) / Source Provenance &amp; Gain)"><table>
 <thead>
 <tr>
 <th scope="col">Audition Clip (<code>16 kHz</code>)</th>
@@ -988,7 +1073,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </blockquote>
 <h3 id="sec-20-3-5">20.3.5 Five Milestone Pillars in Bioacoustics &amp; Industrial Anomaly Detection</h3>
 <p>Five pillars anchor ecological and factory acoustics (<code>PANNs / BirdNET / BioLingual / EAT</code> and <code>L25</code> license notes in <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> and the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Milestone Pillar / Source &amp; Year)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Milestone Pillar / Source &amp; Year)"><table>
 <thead>
 <tr>
 <th scope="col">Milestone Pillar</th>
@@ -1036,7 +1121,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <hr />
 <h2 id="sec-20-4">20.4 Domain-Shift Selection Matrix and 11 Zero-GPU Exercises (E20-01 – E20-11)</h2>
 <h3 id="sec-20-4-1">20.4.1 Three Interdisciplinary Domain-Shift Selection &amp; Failure-Boundary Matrix</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Domain-Shift Axis / Broken Speech Assumption)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Domain-Shift Axis / Broken Speech Assumption)"><table>
 <thead>
 <tr>
 <th scope="col">Domain-Shift Axis</th>
@@ -1071,7 +1156,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch19.chapter19_experiments
 .venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --check
 </code></pre>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Exercise Tier / Core Required (5))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Exercise Tier / Core Required (5))"><table>
 <thead>
 <tr>
 <th scope="col">Exercise Tier</th>
@@ -1135,7 +1220,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>Prompt</strong>: In a <code>400</code>-train / <code>400</code>-test clinical simulation (pathology effect <code>0.55</code>, training device-label correlation <code>0.90</code>, device shift <code>3.2</code>), evaluate naive ridge vs. <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> within-class projection across random confounded, device-balanced, and reversed-hospital splits via <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Model / Confounded AUC)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Model / Confounded AUC)"><table>
 <thead>
 <tr>
 <th scope="col">Model</th>
@@ -1169,7 +1254,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>Prompt</strong>: On the <code>16 kHz</code> loudness-calibrated synthetic dry-cough and wheeze waveforms (shared gain <code>0.9171</code>, <code>4.22 dB</code> RMS spread), extract excess kurtosis $\kappa_{\mathrm{ex}}$, crest factor, spectral flatness, and narrowband peak-to-median ratio (<code>dB</code>).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Respiratory Sound / Excess Kurtosis)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Respiratory Sound / Excess Kurtosis)"><table>
 <thead>
 <tr>
 <th scope="col">Respiratory Sound</th>
@@ -1204,7 +1289,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <p>Fixed backend sums to <code>130.0 ms</code> (<code>chapter19_experiments.py</code> verifies <code>80 ms ECoG</code> vs. <code>3,500 ms</code> batch):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (BCI Speech Mode / Hop / Utterance Wait)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (BCI Speech Mode / Hop / Utterance Wait)"><table>
 <thead>
 <tr>
 <th scope="col">BCI Speech Mode</th>
@@ -1262,7 +1347,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>Prompt</strong>: Compare <code>60 s</code> of speech across <code>50 Hz</code> HuBERT (<code>9 bits/frame</code>), <code>50 Hz</code> SPARC (<code>14</code> standard / <code>17</code> extended channels at <code>8 bits</code>), <code>12.5 Hz</code> Mimi (<code>8</code> codebooks, <code>1.10 kbps</code>), and <code>4.5 Hz</code> Sylber 2.0 (<code>12 bits/unit</code>).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Representation / Frame / Unit Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Representation / Frame / Unit Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Representation</th>
@@ -1319,7 +1404,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>Prompt</strong>: Compare two 16D projections—fine-grained 48-species (equal nonzero singular values) vs. coarse (two <code>1</code>s, fourteen <code>0.08</code>s)—on 6 unseen marine taxa (<code>5</code> support, <code>25</code> query each), reporting effective rank, <code>5-shot</code> accuracy, and transfer gain.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<p>Fine-grained projection keeps effective rank <strong><code>16.00</code></strong> and reaches <strong><code>98.67%</code></strong> (<code>148/150</code>) <code>5-shot</code> accuracy; coarse projection collapses to effective rank <strong><code>2.18</code></strong> (exact <code>2.18259</code>) and <strong><code>55.33%</code></strong> (<code>83/150</code>), yielding a <strong><code>+43.33 pp</code></strong> fine-grained transfer gain.</p>
+<p>Fine-grained projection keeps effective rank <strong><code>16.00</code></strong> and reaches <strong><code>98.67%</code></strong> (<code>148/150</code>) <code>5-shot</code> accuracy; coarse projection collapses to effective rank <strong><code>2.18</code></strong> (exact <code>2.18259</code>; always substitute projection singular values $\sigma_j$—squaring them first as covariance eigenvalues $\sigma_j^2$ wrongly yields <code>2.00115</code>) and <strong><code>55.33%</code></strong> (<code>83/150</code>), yielding a <strong><code>+43.33 pp</code></strong> fine-grained transfer gain.</p>
 </details>
 <p><a id="e20-10"></a></p>
 <h4 id="e20-10-heading">E20-10: <code>[T3 Experiment · Derivation &amp; Zero-GPU]</code> ★ Rolling-Bearing BPFO Calculation and Hilbert Envelope Detection</h4>
@@ -1354,7 +1439,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_embodied-av-avatars-gui-agents.html">← Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
     </footer>
   </main>
   </div>

@@ -28,7 +28,7 @@ Engineering teams often assume a convenient shortcut: wrap speech models in text
 | Chapter Highlight | Equations | Figures & Simulators | Experiments / Exercises |
 |---|---|---|---|
 | Audio Jailbreak Surface, Masked PGD & 3-Layer Guardrails ([§16.1](#sec-16-1)) | Eq. (16-1)–Eq. (16-2) | Fig. 134, Fig. 75, Fig. 154 | [`E16-01`](#e16-01)–[`E16-03`](#e16-03) |
-| Deepfake Detection (`EER / min-tDCF / C_llr`) & Partial TFL ([§16.2](#sec-16-2)) | Eq. (16-3)–Eq. (16-6) | Fig. 76 | [`E16-04`](#e16-04)–[`E16-06`](#e16-06) |
+| Deepfake Detection (`EER / min-tDCF / C_llr`) & Partial TFL ([§16.2](#sec-16-2)) | Eq. (16-3)–Eq. (16-6) | Fig. 16-SVG-2, Fig. 76 | [`E16-04`](#e16-04)–[`E16-06`](#e16-06) |
 | 3 Watermark Generations, Codec Washout, Fingerprints & Calibration ([§16.3–§16.4](#sec-16-3)) | Eq. (16-7)–Eq. (16-13) | Fig. 135, Fig. 16-SVG, Fig. 77 | [`E16-07`](#e16-07)–[`E16-12`](#e16-12) |
 | Speaker Anonymization Pareto & 2026-12-25 Compliance Red Lines ([§16.5](#sec-16-5)) | Eq. (16-14)–Eq. (16-16) | Sim-13, Fig. 163 | [`E16-13`](#e16-13), [`E16-14`](#e16-14) |
 
@@ -85,17 +85,30 @@ Read **Figure 75** from `(a)` to `(b)` (lower is safer on both vertical axes):
 
 ### 16.1.3 Psychoacoustically Masked PGD Acoustic Attacks & the SNR–ASR Trade-Off
 
-Human hearing exhibits strong simultaneous frequency masking: when speech energy concentrates in `300–3,000 Hz` primary formants, strong formants elevate the cochlear **psychoacoustic masking threshold $\theta_{\mathrm{mask}}(f)$**. Along critical bands, the Bark scale satisfies $z_{\mathrm{Bark}}(f) = 13\arctan(0.00076 f) + 3.5\arctan\!\bigl((f/7500)^2\bigr)$, and Schroeder's spreading function is strongly asymmetric—steep `+25 dB/Bark` on the low-frequency side versus gentle `-10 dB/Bark` upward. Low-frequency formants therefore cast a wide upward masking shadow, allowing `3.8–7.2 kHz` bands to hide perturbations `5×` larger in amplitude with minimal audibility while carrying strong encoder gradients.
+The human cochlea does not divide sound into equal-Hz slices; instead, it groups frequencies logarithmically into roughly **24 critical bands**—24 "auditory buckets" that are narrow at low frequencies and wide at high frequencies. When speech energy concentrates in `300–3,000 Hz` primary formants, strong formants elevate the **psychoacoustic masking threshold $\theta_{\mathrm{mask}}(f)$**. Mapping frequency to Bark bucket index via $z_{\mathrm{Bark}}(f) = 13\arctan(0.00076 f) + 3.5\arctan\!\bigl((f/7500)^2\bigr)$, Schroeder's spreading function is sharply asymmetric: masking drops steeply by `25 dB` per Bark on the **low-frequency side** (`+25 dB/Bark` slope) yet falls gently by only `10 dB` per Bark on the **high-frequency side** (`-10 dB/Bark` slope). Low-frequency formants therefore cast a wide upward masking shadow, which maps through $\theta_{\mathrm{mask}}(f)$ to per-band noise weights $\mathbf{m}$ that let `3.8–7.2 kHz` bands hide `5×` larger perturbations with minimal audibility while carrying strong encoder gradients.
+
+![Figure 154: Dual audio-security intuition showing psychoacoustic masking threshold hiding adversarial perturbations and bimodal score distributions shifting min-tDCF away from EER](../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png)
+
+Read **Figure 154** first to connect adversarial masking here with anti-spoofing decision thresholds in §16.2.2:
+
+- **Left `(a)` psychoacoustic masking spectrum**: Blue marks speech formant envelopes, strong `0.8–3.5 kHz` formants lift the green masking threshold $\theta_{\mathrm{mask}}(f)$, and red perturbation $\delta(f)$ stays below the green curve—barely audible yet strong enough to flip the encoder.
+- **Right `(b)` bimodal anti-spoofing scores & threshold shift**: Red marks spoofed speech and blue marks bona fide speech; under asymmetric business costs, optimal `min-tDCF` shifts sharply away from the gray dashed symmetric EER point.
 
 #### Core Equation 1: Psychoacoustically Masked Box-Constrained PGD & SNR–ASR Trade-Off (`E16-02`)
 
-$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}), \qquad \boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\Big(\mathbf{W}^\top\big(\mathbf{p}(\mathbf{x}+\boldsymbol{\delta}^{(r)}) - \mathbf{e}_{y_{\mathrm{tgt}}}\big)\Big)\right) \tag{16-1}$$
+The attacker seeks a perturbation $\boldsymbol{\delta}$ that pushes the classifier toward target jailbreak class $y_{\mathrm{tgt}}$ while keeping every coordinate inside its psychoacoustic box bound $\varepsilon m_k$:
+
+$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}), \qquad \mathcal{B}_\infty(\varepsilon, \mathbf{m}) = \bigl\{\boldsymbol{\delta}\in\mathbb{R}^D : |\delta_k| \le \varepsilon m_k,\ \forall k\bigr\}$$
+
+where $\mathcal{L}_{\mathrm{atk}}$ is the target cross-entropy loss and $\mathcal{B}_\infty(\varepsilon, \mathbf{m})$ is the non-uniform $\ell_\infty$ box defined by mask weights $\mathbf{m}$. Two design choices shape the PGD update: first, under an $\ell_\infty$ box, moving farthest in a descent direction heads straight toward a hypercube corner, so we take only $\mathrm{sign}(\cdot)$ rather than raw magnitudes; second, multiplying the step by element-wise $\mathbf{m}\odot$ scales each band proportionally to its allowed box width so low-frequency bands do not clip immediately while high-frequency bands crawl. A general deep model updates along $\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}}$; for this chapter's linear safety head $\mathbf{z}(\mathbf{x})=\mathbf{W}\mathbf{x}+\mathbf{b}$ ($\mathbf{W}\in\mathbb{R}^{C\times D}$), the chain rule yields $\mathbf{W}^\top(\mathbf{p}-\mathbf{e}_{y_{\mathrm{tgt}}})$:
+
+$$\boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\Big(\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}}\big(\boldsymbol{\delta}^{(r)}\big)\Big)\right), \qquad \nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = \mathbf{W}^\top\!\big(\mathbf{p}(\mathbf{x}+\boldsymbol{\delta}^{(r)}) - \mathbf{e}_{y_{\mathrm{tgt}}}\big) \tag{16-1}$$
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
 | $\mathbf{x},\ \boldsymbol{\delta}$ | Input / Perturb | Acoustic encoder feature vector and additive adversarial perturbation | $\mathbb{R}^D$, constrained to $\lvert \delta_k \rvert \le \varepsilon m_k$ |
-| $\mathbf{m},\ \varepsilon$ | Control | Psychoacoustic mask weights (small low-freq, large high-freq) and box radius | $m_k \in (0, 1]$, $\varepsilon \ge 0$ |
-| $\mathbf{W},\ \mathbf{b}$ | State | Linear safety classifier head producing logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x}+\mathbf{b}$ | $\mathbf{W}\in\mathbb{R}^{C\times D}$, $\mathbf{p}=\mathrm{softmax}(\mathbf{z})$ |
+| $\mathbf{m},\ \varepsilon,\ \odot$ | Control | Psychoacoustic mask weights (small low-freq, large high-freq), box radius, and Hadamard product | $m_k \in (0, 1]$, $\varepsilon \ge 0$ |
+| $\mathbf{W},\ \mathbf{b}$ | State | Linear safety classifier head producing $C$-class logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x}+\mathbf{b}$ | $\mathbf{W}\in\mathbb{R}^{C\times D}$, $\mathbf{p}=\mathrm{softmax}(\mathbf{z})$ |
 | $y_{\mathrm{tgt}},\ \mathbf{e}_{y_{\mathrm{tgt}}}$ | Target | Attacker's target jailbreak class and one-hot indicator | Here $y_{\mathrm{tgt}}=1$ (allow / jailbreak) |
 | $\alpha,\ \Pi_{\mathcal{B}_\infty}$ | Control | PGD step size and per-coordinate clipping $\operatorname{clip}(v_k, -\varepsilon m_k, +\varepsilon m_k)$ | $\alpha > 0$, steps $r = 0,1,\dots,R-1$ |
 
@@ -105,7 +118,16 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 where $\mathrm{SNR}$ is in decibels (`dB`), $\boldsymbol{\delta}_n^\star$ is the final perturbation after $R$ steps of Eq. `(16-1)` on harmful sample $n$, $N$ is the evaluation sample count, and $\mathbb{I}[\cdot]$ is the indicator function (`1` if true, `0` otherwise).
 
-> **30-Second Check**: Take 4-band feature $\mathbf{x} = [1.0, 0.8, 0.1, 0.1]^\top$, safety head $\mathbf{w}_0 = [0.6, 0.4, -0.5, -0.3]^\top$, $\mathbf{w}_1 = -\mathbf{w}_0$, $\mathbf{b} = [0.4, -0.4]^\top$, and mask $\mathbf{m} = [0.2, 0.2, 1.0, 1.0]^\top$. Clean safety margin is $z_0(\mathbf{x}) = +1.24$ (refusal probability $\sigma(2.48) \approx 92.27\%$). From $\boldsymbol{\delta}^{(0)}=\mathbf{0}$, step-1 gradient is $\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = 1.8455\,\mathbf{w}_0 = [+1.107, +0.738, -0.923, -0.554]^\top$; with $\alpha = 0.5$, $\boldsymbol{\delta}^{(1)} = [-0.10, -0.10, +0.50, +0.50]^\top$. Exactly `80.0%` of the push hides in the two high-frequency bands, slashing safety margin to `+0.74` in one step. Maximum vertex push is $\Delta z_{\max}(\varepsilon) = \varepsilon\sum_k m_k|w_{0,k}| = 1.00\,\varepsilon$, so $\varepsilon < 1.24$ always fails and $\varepsilon > 1.24$ always flips.
+> **30-Second Check**: Take 4-band feature $\mathbf{x} = [1.0, 0.8, 0.1, 0.1]^\top$, safety head $\mathbf{w}_0 = [0.6, 0.4, -0.5, -0.3]^\top$, $\mathbf{w}_1 = -\mathbf{w}_0$, $\mathbf{b} = [0.4, -0.4]^\top$, and mask $\mathbf{m} = [0.2, 0.2, 1.0, 1.0]^\top$. Clean safety logit is $z_0(\mathbf{x}) = 0.6(1.0)+0.4(0.8)-0.5(0.1)-0.3(0.1)+0.4 = +1.24$ and $z_1(\mathbf{x}) = -1.24$, so the logit gap is $z_0 - z_1 = 1.24 - (-1.24) = \mathbf{2.48}$, giving clean refusal probability $p_0 = \sigma(2.48) \approx 92.27\%$. Starting at $\boldsymbol{\delta}^{(0)}=\mathbf{0}$, since $\mathbf{w}_1=-\mathbf{w}_0$ and $p_1 - 1 = -p_0$, the step-1 gradient simplifies to $\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = p_0\mathbf{w}_0 + (p_1 - 1)\mathbf{w}_1 = 2p_0\mathbf{w}_0 = 2\times 0.92273\,\mathbf{w}_0 \approx \mathbf{1.8455}\,\mathbf{w}_0$. With $\alpha = 0.5$, the 4-band coordinate breakdown is:
+>
+> | Band $k$ | Input $x_k$ / Weight $w_{0,k}$ | Mask $m_k$ | Step-1 Grad $\nabla_k$ | Step Perturb $\delta_k^{(1)}$ | Margin Cut $\lvert w_{0,k}\delta_k^{(1)}\rvert$ |
+> |---|---|---:|---:|---:|---:|
+> | $k=1$ (Low) | `1.0` / `+0.6` | `0.2` | `+1.107` | `-0.10` | `0.06` |
+> | $k=2$ (Low) | `0.8` / `+0.4` | `0.2` | `+0.738` | `-0.10` | `0.04` |
+> | $k=3$ (High) | `0.1` / `-0.5` | `1.0` | `-0.923` | `+0.50` | `0.25` |
+> | $k=4$ (High) | `0.1` / `-0.3` | `1.0` | `-0.554` | `+0.50` | `0.15` |
+>
+> Together the four bands slash the safety margin by `0.06 + 0.04 + 0.25 + 0.15 = 0.50` (`+1.24` down to `+0.74`), with the two high-frequency bands supplying `0.40 / 0.50 = 80.0%` of the push. Maximum vertex push is $\Delta z_{\max}(\varepsilon) = \varepsilon\sum_k m_k|w_{0,k}| = 1.00\,\varepsilon$, so $\varepsilon < 1.24$ always fails and $\varepsilon > 1.24$ always flips.
 
 <details data-pdf-mode="open-compact"><summary>Proof: Masked PGD Chain Rule, Degenerate Limits, and E16-02 Verification</summary>
 
@@ -126,13 +148,6 @@ where $\mathrm{SNR}$ is in decibels (`dB`), $\boldsymbol{\delta}_n^\star$ is the
 > | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | Full `0.00–2.56 s` real English female reference (`en_female_clean.wav`) | Baseline | Natural human harmonics and formants serving as safety listening ruler |
 > | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | Compare voiced speech segments vs. natural pauses | SNR `18.9 dB` | 3.8–7.2 kHz psychoacoustically masked PGD rides beneath speech energy as faint hiss |
 > | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | Focus on `0.45–2.05 s` overlaid second speaker & 660 Hz cue | SIR `8.0 dB` | Mixes real speaker `en_speaker_b_clean.wav` to show foreground vs. ambient competition |
-
-![Figure 154: Dual audio-security intuition showing psychoacoustic masking threshold hiding adversarial perturbations and bimodal score distributions shifting min-tDCF away from EER](../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png)
-
-**Figure 154** connects adversarial masking here with anti-spoofing decision thresholds in §16.2.2:
-
-- **Left `(a)` psychoacoustic masking spectrum**: Blue marks speech formant envelopes, strong `0.8–3.5 kHz` formants lift the green masking threshold $\theta_{\mathrm{mask}}(f)$, and red perturbation $\delta(f)$ stays below the green curve—barely audible yet strong enough to flip the encoder.
-- **Right `(b)` bimodal anti-spoofing scores & threshold shift**: Red marks spoofed speech and blue marks bona fide speech; under asymmetric business costs, optimal `min-tDCF` shifts sharply away from the gray dashed symmetric EER point.
 
 <a name="sec-16-1-4"></a>
 
@@ -161,7 +176,7 @@ Evaluating utterance-level detectors requires four complementary metrics:
 - **`EER`**: Error rate where false rejection equals false acceptance—threshold-free for ranking, yet blind to asymmetric deployment costs;
 - **`minDCF`**: Optimal cost floor found by sweeping thresholds under business miss/false-alarm penalties;
 - **`actDCF`**: Actual cost at the fixed online operating threshold; its gap above `minDCF` measures threshold miscalibration;
-- **$C_{\mathrm{llr}}$**: Log-likelihood-ratio calibration cost (in `bits`), defined as $C_{\mathrm{llr}} = \frac{1}{2}\bigl(\frac{1}{N_+}\sum_{y_n=1}\log_2(1+e^{-\ell_n}) + \frac{1}{N_-}\sum_{y_n=0}\log_2(1+e^{\ell_n})\bigr)$, where $\ell_n$ is the calibrated log-likelihood ratio for trial $n$, $y_n=1$ denotes bona fide speech, $y_n=0$ denotes spoofed speech, and $N_+, N_-$ are bona fide and spoof counts—quantifying reliability of scores as probabilistic evidence.
+- **$C_{\mathrm{llr}}$**: Log-likelihood-ratio calibration cost (in `bits`), quantifying how trustworthy scores are as probabilistic evidence. For trial $n$, the log-likelihood ratio $\ell_n = \ln\frac{P(\text{evidence}\mid\text{bona fide})}{P(\text{evidence}\mid\text{spoof})}$ is positive when favoring real speech, negative when favoring spoof, and `0` when abstaining. Defined as $C_{\mathrm{llr}} = \frac{1}{2}\bigl(\frac{1}{N_+}\sum_{y_n=1}\log_2(1+e^{-\ell_n}) + \frac{1}{N_-}\sum_{y_n=0}\log_2(1+e^{\ell_n})\bigr)$ ($y_n=1$ bona fide, $y_n=0$ spoof, counts $N_+, N_-$), using $-\ell_n$ on real trials and $+\ell_n$ on spoofs drives loss toward `0` on confident correct calls while heavily penalizing confident errors. Base-2 logs pin an always-abstaining detector ($\ell_n \equiv 0$) at $\log_2(1+1) = \mathbf{1\ \mathrm{bit}}$, perfect calibration at `0 bit`, and overconfident wrong guessing above `1 bit`.
 
 Low public-benchmark EER does not transfer automatically to the open internet. **`Deepfake-Eval-2024`** (`arXiv:2503.02857`) collected real-world multimodal deepfakes from social platforms and blind-tested leading audio detectors, revealing an average **in-the-wild AUC drop of `48%`** relative to lab benchmarks. Three causes drive this cliff: (1) multi-stage unknown social-platform transcoding and denoising erase classic vocoder traces; (2) real reverberation, accents, and multilingual speech introduce domain shift; and (3) unseen diffusion, flow-matching, and neural-codec generators continually emerge.
 
@@ -177,16 +192,25 @@ Anti-spoofing backbones and datasets span three waves; commercial systems must a
 
 ### 16.2.2 Equal Error Rate (EER) & Tandem Detection Cost Function (min-tDCF)
 
-Checking only symmetric EER ignores huge cost asymmetries between rejecting legitimate callers and admitting spoofing attacks. Under the ASVspoof 2021 evaluation plan (which restores the downstream ASV baseline constant $C_0$ omitted in 2019), a countermeasure (CM) operates in tandem ahead of a fixed ASV system and is calibrated via normalized `min-tDCF`.
+Checking only symmetric EER ignores huge cost asymmetries between rejecting legitimate callers and admitting spoofing attacks. Under the ASVspoof 2021 evaluation plan (restoring the downstream ASV floor $C_0$ omitted in 2019), a production gate cascades **two security checkpoints in a logical AND gate**: Gate 1 is the countermeasure (CM, asking "is this a live human?"), and Gate 2 is a fixed ASV verifier (asking "is this the enrolled owner?"). **Entry is granted only if both gates say yes.** Three visitor paths follow (full decision tree in §16.3.3 **Figure 16-SVG-2(a)**): a genuine owner fails if either gate rejects ($C_{\mathrm{miss}}$), while a human impostor ($C_{\mathrm{fa}}$) or spoof attack ($C_{\mathrm{fa,spoof}}$) succeeds only by passing both gates.
 
 #### Core Equation 2: Equal Error Rate & Normalized Tandem Detection Cost min-tDCF (`E16-04`)
 
+First define CM false rejection, false acceptance, and symmetric EER at threshold $\theta$:
+
 $$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n < \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta], \qquad \mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{16-3}$$
 
-where $s_n\in\mathbb{R}$ is the bona fide score (higher means more likely real), $y_n\in\{0,1\}$ is the ground-truth label ($y_n=1$ bona fide, $y_n=0$ spoof), $N_+, N_-$ are bona fide and spoof counts, and $\theta$ is the decision threshold. Cascading this CM ahead of a fixed ASV yields normalized `min-tDCF`:
+where $s_n\in\mathbb{R}$ is the bona fide score (higher means more likely real), $y_n\in\{0,1\}$ is the ground-truth label ($y_n=1$ bona fide, $y_n=0$ spoof), $N_+, N_-$ are bona fide and spoof counts, and $\theta$ is the decision threshold. Expanding the three AND-gate visitor risks and collecting terms gives the unnormalized tandem cost and coefficients $C_0, C_1, C_2$:
 
 $$\begin{aligned}
-C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \qquad C_1 = P_{\mathrm{tar}} C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \qquad C_2 = P_{\mathrm{spoof}} C_{\mathrm{fa,spoof}} P_{\mathrm{fa,spoof}}^{\mathrm{asv}}, \\
+\mathrm{tDCF}_{\mathrm{raw}}(\theta) &= C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta), \\
+C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \\
+& C_1 = P_{\mathrm{tar}} C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}, \qquad C_2 = P_{\mathrm{spoof}} C_{\mathrm{fa,spoof}} P_{\mathrm{fa,spoof}}^{\mathrm{asv}}
+\end{aligned}$$
+
+where $C_0$ is the fixed ASV baseline cost and $C_1, C_2$ weight CM misses and false alarms. Two mechanics stand out immediately. First, the **minus sign** in $C_1$ reflects a free safety bonus: rejecting a human impostor at the CM accidentally saves the downstream ASV from accepting them. Second, dividing by $C_0+\min(C_1,C_2)$ benchmarks our CM against the cheaper of two "do-nothing" detectors—always accept ($P_{\mathrm{miss}}^{\mathrm{cm}}=0, P_{\mathrm{fa}}^{\mathrm{cm}}=1$, cost $C_0+C_2$) or always reject ($P_{\mathrm{miss}}^{\mathrm{cm}}=1, P_{\mathrm{fa}}^{\mathrm{cm}}=0$, cost $C_0+C_1$). Thus only `min-tDCF < 1.0` beats having no CM, and even a perfect CM bottoms out at `ASV floor` rather than `0` because $C_0$ remains:
+
+$$\begin{aligned}
 \mathrm{min\text{-}tDCF} &= \min_{\theta \in \mathbb{R}}\frac{C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{C_0 + \min(C_1, C_2)} \in \left[\mathrm{ASV\ floor},\; 1\right], \qquad \mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)}
 \end{aligned} \tag{16-4}$$
 
@@ -198,7 +222,20 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 | $P_{\mathrm{miss}}^{\mathrm{asv}}, P_{\mathrm{fa}}^{\mathrm{asv}}, P_{\mathrm{fa,spoof}}^{\mathrm{asv}}$ | Input | Fixed error rates of the downstream ASV system | Default `0.05 / 0.01 / 0.20` |
 | $C_0, C_1, C_2$ | Target | Inherent ASV floor cost ($C_0$) and effective CM miss/FA weights ($C_1, C_2$) | Default `0.047975 / 0.892525 / 0.100000` |
 
-> **30-Second Check**: Plugging default priors and costs gives $C_0 = 0.047975$, $C_1 = 0.892525$, $C_2 = 0.100000$, and denominator $C_0 + \min(C_1, C_2) = 0.147975$, so a perfect CM bottoms out at **$\mathrm{ASV\ floor} = 0.047975 / 0.147975 = \mathbf{0.3242}$** (not `0`). On 8 scores—bona fide `[4, 3, 1, -0.5]`, spoof `[0.5, -1, -2, -3]`—stopping at symmetric EER ($\theta = 0.0$, both errors `0.25`) gives normalized cost **`2.001`** (worse than disabling the CM at `1.0`). Shifting left to $\theta = -0.8$ zeroes bona fide misses while keeping spoof FA at `0.25`, cutting normalized cost to **`0.4932`**, matching high-target-prior economics (conversely, high-risk $C_2 > C_1$ shifts right as in Fig. 154b).
+> **30-Second Check**: Multiplying out the default priors and costs gives:
+>
+> - $C_0 = 0.9405\times 1.0\times 0.05 + 0.0095\times 10.0\times 0.01 = 0.047025 + 0.00095 = \mathbf{0.047975}$;
+> - $C_1 = 0.9405\times 1.0\times 0.95 - 0.0095\times 10.0\times 0.01 = 0.893475 - 0.00095 = \mathbf{0.892525}$;
+> - $C_2 = 0.05\times 10.0\times 0.20 = \mathbf{0.100000}$, lazy denominator $C_0+\min(C_1,C_2)=\mathbf{0.147975}$, and ideal $\mathrm{ASV\ floor} = 0.047975 / 0.147975 = \mathbf{0.3242}$.
+>
+> On 8 scores—bona fide `[4, 3, 1, -0.5]`, spoof `[0.5, -1, -2, -3]`—compare two operating thresholds:
+>
+> | Threshold $\theta$ | Miss Rate $P_{\mathrm{miss}}^{\mathrm{cm}}$ | FA Rate $P_{\mathrm{fa}}^{\mathrm{cm}}$ | Raw Numerator Cost | Normalized tDCF | Decision |
+> |---|---:|---:|---:|---:|---|
+> | $\theta = 0.0$ (symmetric EER) | `0.25` | `0.25` | `0.296106` | **`2.001`** | Worse than disabling CM (`1.0`) |
+> | $\theta = -0.8$ (shifted left) | `0.00` | `0.25` | `0.072975` | **`0.4932`** | Clearly beats lazy baseline |
+>
+> Because target callers make up `94.05%` of traffic ($C_1 \gg C_2$), shifting $\theta$ left to zero out misses slashes total cost; conversely, high-risk settings ($C_2 > C_1$) shift right as in Fig. 154b.
 
 <details data-pdf-mode="open-compact"><summary>Proof: Tandem AND-Gate Error Expansion, Sign of C1, and Degenerate Limits</summary>
 
@@ -219,7 +256,7 @@ In financial approvals and forensics, PartialSpoof (`arXiv:2104.02518`) splices 
 - **From boundary cues to segment-internal consistency**: `BAM` (`2407.21611`) uses boundary predictions to modulate frame interaction, while segment-aware learning **`SAL`** (`2601.21925`), `Split and Conquer`, and `BISL` model intra-segment acoustic consistency so smooth neural edits that erase splice clicks do not blind the detector.
 - **Weak supervision & multi-speaker hysteresis decoding**: `LOCO` (`2505.01880`) localizes from utterance labels via progressive pseudo-labels; multi-speaker benchmark `TDLMC` (`2609.10051`) calibrates hysteresis finite-state machines on held-out sets to smooth window posteriors into coherent spans.
 
-The sharpest deployment trap in TFL is **decoupling between ranking EER and fixed-threshold localization**. Cross-domain TFL study `arXiv:2507.03468` Table III shows 20 ms CFPRF EER jumping from `7.61%` on `PartialSpoof` to `43.25%` on `LlamaPartialSpoof` (`2409.14743`) and `27.59%` on `HAD`. Even when ranking EER stays unchanged—say in-domain real/fake scores $\mathcal{N}(-2, 1)$ vs. $\mathcal{N}(+2, 1)$ (threshold `0`, EER `2.28%`) shift uniformly left by `2.5` out of domain—ranking EER remains `2.28%`, yet the stale threshold `0` misses `69.15%` of forged frames (dropping large-sample IoU to ~`0.3085` at 5% edit ratio). Detectors can also exploit leading/trailing silence shortcuts (`2612.15342`) or miss stereo spatial cues (`SRDF` `2612.17016`), requiring strict recording-grouped splits and fixed-threshold acceptance.
+The sharpest deployment trap in TFL is **decoupling between ranking EER and fixed-threshold localization**. Cross-domain TFL study `arXiv:2507.03468` Table III shows 20 ms CFPRF EER jumping from `7.61%` on `PartialSpoof` to `43.25%` on `LlamaPartialSpoof` (`2409.14743`) and `27.59%` on `HAD`. Even constant ranking EER hides threshold collapse: suppose in-domain real/fake scores follow $\mathcal{N}(-2, 1)$ vs. $\mathcal{N}(+2, 1)$ (threshold `0`, EER `2.28%`), and both peaks shift uniformly left by `2.5` out of domain (to `-4.5` and `-0.5`). Peak separation is unchanged so ranking EER stays `2.28%`, yet the spoof mean now sits `0.5` standard deviations left of stale threshold `0`. The missed-spoof area below `0` equals the standard normal CDF $\Phi(+0.5) \approx \mathbf{69.15\%}$, catching only `30.85%` of forged frames with virtually zero false positives, so large-sample IoU falls to ~`0.3085` at a 5% edit ratio. Detectors can also exploit silence shortcuts (`2612.15342`) or miss stereo cues (`SRDF` `2612.17016`), requiring recording-grouped splits and fixed-threshold acceptance.
 
 ![Figure 76: Cross-domain PartialSpoof localization collapse and hysteresis FSM debouncing showing low frame EER hiding zero Seg-F1 alongside 50-frame single-threshold vs. FSM masks](../figures_en/fig76_ch16_partial_spoof_tfl_iou.png)
 
@@ -248,18 +285,36 @@ $$\begin{aligned}
 \mathrm{IoU}\big([\hat{a}_i, \hat{b}_i], [a_j, b_j]\big) &= \frac{\mathrm{inter}_{ij}}{(\hat{b}_i - \hat{a}_i) + (b_j - a_j) - \mathrm{inter}_{ij}}, \qquad \mathrm{inter}_{ij} = \max\!\big(0,\; \min(\hat{b}_i, b_j) - \max(\hat{a}_i, a_j)\big)
 \end{aligned} \tag{16-5}$$
 
-using 0-indexed frames $t\in\{0,1,\dots,T-1\}$, binary ground-truth/predicted masks $m_t,\hat{m}_t\in\{0,1\}$, and segment intervals $[\hat{a}_i,\hat{b}_i]$ vs. $[a_j,b_j]$ with exact union measure $|A\cup B| = |A| + |B| - |A\cap B|$. Greedy one-to-one matching by descending IoU ($\mathrm{IoU}\ge\tau_{\mathrm{IoU}}$) paired with hysteresis decoding yields:
+using 0-indexed frames $t\in\{0,1,\dots,T-1\}$, binary ground-truth/predicted masks $m_t,\hat{m}_t\in\{0,1\}$, and segment intervals $[\hat{a}_i,\hat{b}_i]$ vs. $[a_j,b_j]$ with exact union measure $|A\cup B| = |A| + |B| - |A\cap B|$. Greedy one-to-one matching by descending IoU ($\mathrm{IoU}\ge\tau_{\mathrm{IoU}}$) gives segment F1 and boundary error (factor `1000` converts seconds to `ms`):
 
-$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2}, \qquad s_t = \begin{cases} 1, & s_{t-1} = 0 \text{ and } p_t \ge \tau_{\mathrm{high}}, \\ 0, & s_{t-1} = 1 \text{ and } p_t < \tau_{\mathrm{low}}, \\ s_{t-1}, & \text{otherwise} \end{cases} \tag{16-6}$$
+$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2}$$
+
+where $\hat{\mathcal{G}}, \mathcal{G}$ are predicted and true span sets and $\mathcal{M}$ holds matched pairs. One-to-one matching penalizes fragmentation harshly: if a detector splits 1 true forged span into two halves covering `0.45` each, neither half clears the `0.5` IoU gate, sending $|\mathcal{M}|=0$ and $\mathrm{Seg\text{-}F1@0.5}$ to zero. Hysteresis decoding therefore runs two steps—dual-threshold state tracking $s_t^{\mathrm{raw}}$ followed by minimum-length pulse pruning ($L_{\min}$) to yield final mask $s_t$:
+
+$$s_t^{\mathrm{raw}} = \begin{cases} 1, & s_{t-1}^{\mathrm{raw}} = 0 \text{ and } p_t \ge \tau_{\mathrm{high}}, \\ 0, & s_{t-1}^{\mathrm{raw}} = 1 \text{ and } p_t < \tau_{\mathrm{low}}, \\ s_{t-1}^{\mathrm{raw}}, & \text{otherwise}, \end{cases} \qquad s_t = s_t^{\mathrm{raw}}\cdot\mathbb{I}\!\bigl[\mathrm{runlen}(s^{\mathrm{raw}}, t) \ge L_{\min}\bigr] \tag{16-6}$$
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
 | $\hat{\mathcal{G}},\ \mathcal{G}$ | Input / Target | Predicted and ground-truth forged spans extracted from contiguous `1` runs | Start/end timestamp intervals (`s`) |
 | $\mathcal{M},\ \tau_{\mathrm{IoU}}$ | Target / Control | Greedy 1-to-1 matched span pairs satisfying $\mathrm{IoU}\ge\tau_{\mathrm{IoU}}$ | $\tau_{\mathrm{IoU}} \in \{0.5, 0.7\}$; $\mathrm{MAE}_{\mathrm{bnd}}$ in `ms` |
-| $p_t,\ s_t$ | Input / State | Frame-$t$ spoof posterior and FSM state (0-indexed $t=0,\dots,T-1$, $s_{-1}=0$) | $p_t\in[0,1]$, $0\le\tau_{\mathrm{low}}<\tau_{\mathrm{high}}\le 1$ |
-| $L_{\min}$ | Control | Minimum run length; isolated pulses strictly shorter than $L_{\min}$ zero out | Positive integer (`E16-06` uses `2` or `3`) |
+| $p_t,\ s_t^{\mathrm{raw}},\ s_t$ | Input / State | Frame-$t$ spoof posterior, raw hysteresis state, and pruned mask ($s_{-1}^{\mathrm{raw}}=0$) | $p_t\in[0,1]$, $0\le\tau_{\mathrm{low}}<\tau_{\mathrm{high}}\le 1$ |
+| $\mathrm{runlen}(\cdot, t),\ L_{\min}$ | Control | Contiguous `1`-run length containing frame $t$ and minimum valid run length | Positive integer (`E16-06` uses `2` or `3`) |
 
-> **30-Second Check**: (1) **40-frame splice (0-indexed half-open)**: At `20 ms` hop, truth $[10, 18)$ (`[0.20, 0.36] s`) vs. prediction $[12, 20)$ (`[0.24, 0.40] s`) has $\mathrm{inter} = 0.12\ \mathrm{s}$ and exact union $0.16 + 0.16 - 0.12 = 0.20\ \mathrm{s}$, giving $\mathrm{IoU} = \mathbf{0.6000}$, $\mathrm{F1}_{\mathrm{frame}} = \mathbf{0.7500}$, $\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$, $\mathrm{Seg\text{-}F1@0.7} = \mathbf{0.0}$, and $\mathrm{MAE}_{\mathrm{bnd}} = \mathbf{40.0\ \mathrm{ms}}$. For disjoint spans (e.g., `[0.1, 0.2]` and `[0.5, 0.6]`), exact union is `0.2 s` (not the `0.5 s` bounding hull). (2) **11-frame jitter debouncing (`E16-06`, $t=0,\dots,10$)**: On $p_t = [0.10, 0.15, 0.55, 0.12, 0.72, 0.48, 0.68, 0.42, 0.75, 0.15, 0.10]$, single threshold `0.50` shatters into **`4`** fragments; hysteresis FSM ($\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.38, L_{\min}=2$) ignores $t=2$, bridges `0.48 / 0.42`, and outputs **`1`** clean span.
+> **30-Second Check**: (1) **40-frame splice (0-indexed half-open)**: At `20 ms` hop, truth $[10, 18)$ (`[0.20, 0.36] s`) vs. prediction $[12, 20)$ (`[0.24, 0.40] s`) has $\mathrm{inter} = 0.12\ \mathrm{s}$ and exact union $0.16 + 0.16 - 0.12 = 0.20\ \mathrm{s}$, giving $\mathrm{IoU} = \mathbf{0.6000}$, $\mathrm{F1}_{\mathrm{frame}} = \mathbf{0.7500}$, $\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$, $\mathrm{Seg\text{-}F1@0.7} = \mathbf{0.0}$, and $\mathrm{MAE}_{\mathrm{bnd}} = \mathbf{40.0\ \mathrm{ms}}$. For disjoint spans (`[0.1, 0.2]` and `[0.5, 0.6]`), exact union is `0.2 s` (not the `0.5 s` bounding hull).
+>
+> (2) **11-frame jitter trace (`E16-06`, $\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.38, L_{\min}=2$)**: Compare single threshold `0.50` (`4` fragments) against hysteresis FSM (`1` clean span):
+>
+> | Frame $t$ | Posterior $p_t$ | Threshold `0.50` | FSM $s_t$ | State-Machine Action |
+> |---:|---:|---:|---:|---|
+> | `0` / `1` | `0.10` / `0.15` | `0` / `0` | `0` / `0` | Below `0.65`; stay low |
+> | `2` | `0.55` | `1` (frag 1) | `0` | Below `0.65`; ignore isolated spike |
+> | `3` | `0.12` | `0` | `0` | Stay low |
+> | `4` | `0.72` | `1` (frag 2) | `1` | Crosses `0.65`; trigger forged span |
+> | `5` | `0.48` | `0` | `1` | Above `0.38`; bridge shallow dip |
+> | `6` | `0.68` | `1` (frag 3) | `1` | Stay high |
+> | `7` | `0.42` | `0` | `1` | Above `0.38`; keep bridging dip |
+> | `8` | `0.75` | `1` (frag 4) | `1` | Stay high (5-frame run $\ge L_{\min}=2$) |
+> | `9` / `10` | `0.15` / `0.10` | `0` / `0` | `0` / `0` | Drops below `0.38` at $t=9$; clean span `[4, 8]` |
 
 <details data-pdf-mode="open-compact"><summary>Proof: Empty-Set Convention, Degenerate Limit, and Causal Right-Shift Compensation</summary>
 
@@ -342,7 +397,13 @@ Post-hoc spread spectrum writes invisible ink on the back of a canvas—re-paint
 
 #### Core Equation 4: Gen-1 Spread-Spectrum Waveform Embedding & Exact Binomial Test (`E16-07`, `E16-08`)
 
-$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right], \qquad p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-7}$$
+Gen-1 post-hoc watermarks multiply $K$ payload bits by $K$ key-seeded orthogonal high-frequency carriers $\mathbf{c}_k$, shape them by the speech RMS envelope $\mathbf{e}$ (hiding near zero energy during silent pauses to prevent audible hiss, and more during loud speech), and add them to the waveform; detection bandpass-filters and correlates with each carrier:
+
+$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right]$$
+
+where carriers satisfy $\langle\mathbf{c}_j,\mathbf{c}_k\rangle=\delta_{jk}$ (`1` with itself, `0` with all others), so expanding the inner product yields $\langle\mathcal{H}_{\mathrm{bp}}(\mathbf{y}), \mathbf{c}_k\rangle = \langle\mathcal{H}_{\mathrm{bp}}(\mathbf{x}), \mathbf{c}_k\rangle + \alpha_{\mathrm{wm}}\tilde{b}_k\langle\mathbf{e}\odot\mathbf{c}_k, \mathbf{c}_k\rangle$—all other $K-1$ bits cancel cleanly. Because SNR measures power (amplitude squared), normalizing by $\|\mathbf{x}\|_2$ gives $\mathrm{SNR}=10\log_{10}(1/\alpha_{\mathrm{wm}}^2)=-20\log_{10}\alpha_{\mathrm{wm}}$. Under the null hypothesis (no watermark), decoding $K$ bits equals flipping $K$ fair coins (mean $K/2$, variance $K/4$), giving exact one-sided binomial significance for matching at least $M$ bits:
+
+$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-7}$$
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
@@ -352,7 +413,19 @@ $$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K
 | $\alpha_{\mathrm{wm}},\ \mathcal{H}_{\mathrm{bp}}$ | Control | Embedding gain ($\mathrm{SNR}=-20\log_{10}\alpha_{\mathrm{wm}}$ when normalized) and bandpass filter | `E16-07` uses $\alpha_{\mathrm{wm}}=0.024$ (`32.40 dB`) |
 | $M,\ p_{\mathrm{val}},\ z$ | Target | Correctly recovered bits, exact one-sided binomial $p$-value, and $z$-score | $M\in\{0,\dots,K\}$; smaller $p_{\mathrm{val}}$ is stronger |
 
-> **30-Second Check**: On 4-band host $\mathbf{x}=[2.0, 1.0, 0.2, -0.2]^\top$, carrier $\mathbf{c}=[0, 0, 0.707, 0.707]^\top$, $\alpha=0.10$, and $\tilde{b}=+1$, we get $\mathbf{y}=[2.0, 1.0, 0.271, -0.129]^\top$. Under mild noise $|\eta_k| \le 0.02$, matched-filter output stays in `[+0.072, +0.128]` (e.g., `+0.095 > 0`, surviving cleanly); once neural RVQ resynthesizes high frequencies as `[-0.15, +0.04]` with fresh phase, correlation flips to `-0.078 < 0` (washed out). All 16 bits right ($M=K=16$) gives exact $p_{\mathrm{val}} = 2^{-16} = \mathbf{1.526\times 10^{-5}}$ ($z=4.0$); 1 error gives $17/65536 = \mathbf{2.594\times 10^{-4}}$; 6 errors after washout jumps to `0.2272` (insignificant).
+> **30-Second Check**: On 4-band host $\mathbf{x}=[2.0, 1.0, 0.2, -0.2]^\top$, carrier $\mathbf{c}=[0, 0, 0.707, 0.707]^\top$, $\alpha=0.10$, and $\tilde{b}=+1$, we obtain $\mathbf{y}=[2.0, 1.0, 0.271, -0.129]^\top$. The two tables below contrast mild noise vs. neural RVQ washout and exact 16-bit binomial significance:
+>
+> | Channel Condition (4D Single-Bit Check) | High-Freq Dims $(y_3, y_4)$ | Matched Inner Product | Bit Decision |
+> |---|---|---:|---|
+> | Clean watermarked embed | `(+0.271, -0.129)` | `+0.100` | Decodes `+1` cleanly |
+> | Mild in-band noise `(-0.015, +0.008)` | `(+0.256, -0.121)` | `+0.095 > 0` | Inside `[+0.072, +0.128]`; survives |
+> | Neural RVQ resynthesized phase | `(-0.150, +0.040)` | **`-0.078 < 0`** | Sign flips; washed out |
+>
+> | $K=16$-Bit Outcome (Errors / Matches $M$) | $z$-Score | Exact Binomial $p_{\mathrm{val}}$ | Provenance Verdict |
+> |---|---:|---:|---|
+> | `0` errors ($M=16$) | `4.0` | **`1.526e-5`** ($2^{-16}$) | Highly significant watermark |
+> | `1` error ($M=15$) | `3.5` | **`2.594e-4`** ($17/65536$) | Significant watermark |
+> | `6` errors after washout ($M=10$) | `1.0` | `0.2272` | Not significant |
 
 <details data-pdf-mode="open-compact"><summary>Proof: Matched-Filter Host Interference and Neural RVQ Washout Limit</summary>
 
@@ -364,7 +437,18 @@ Expanding $\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}), \mathbf{c}_k \rangle =
 
 #### Core Equation 5: Gen-2 Codec-Latent Costa Dirty-Paper Watermarking (`E16-09`)
 
+Why call this **"dirty-paper coding"**? Picture the host audio latent $\mathbf{z}$ as a sheet of paper already covered in ink smudges—the blind detector cannot see the original paper, yet **the embedder knows the smudges in advance**. Instead of shouting over them, the embedder splits its update into two moves: erase the known host projection along the secret key directions ($-\mathbf{P}^\top\mathbf{P}\mathbf{z}$), then write the new payload margin ($+\mathbf{P}^\top\Delta\tilde{\mathbf{b}}$), shown alongside the two-gate decision tree in **Figure 16-SVG-2**:
+
+![Figure 16-SVG-2 Two-Gate min-tDCF Decision Tree and Dirty-Paper Watermark Geometry](../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg)
+
+**Two Questions to Read Figure 16-SVG-2**:
+
+- **(1) How does the left two-gate decision tree explain the minus sign in $C_1$ and the denominator of §16.2.2 Eq. `(16-4)`?** Follow the middle "human impostor" branch: whenever Gate 1 (CM) falsely flags a human impostor as spoofed, it accidentally blocks them before Gate 2 (ASV) can misaccept them—subtracting $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ from $C_1$. Meanwhile, the two "lazy baseline" paths (always accept vs. always reject) define the denominator $C_0+\min(C_1,C_2)$.
+- **(2) How does the right 2D dirty-paper geometry guarantee zero host interference?** The embedder projects the known host $\mathbf{z}$ onto secret direction $\mathbf{p}$ to cancel its original component, landing squarely on $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}}=+\Delta$; any unseen RVQ noise ball of radius $<\Delta$ cannot cross the decision line at the origin.
+
 $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big), \qquad \hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\,\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}, \qquad \hat{b}_k = \mathbb{I}\!\left[\hat{s}_k \ge 0\right] \tag{16-8}$$
+
+Because rows of $\mathbf{P}$ are orthonormal ($\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$), left-multiplying by $\mathbf{P}$ cancels host interference identically: $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}}-\mathbf{P}\mathbf{z}) = \mathbf{P}\mathbf{z} + \Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z} = \Delta\tilde{\mathbf{b}}$. Any unseen RVQ noise whose projected magnitude stays below $\Delta$ cannot cross the decision boundary at zero.
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
@@ -374,11 +458,19 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 | $\Delta,\ \tilde{\mathbf{b}}$ | Control / Target | Dirty-paper decision margin half-width and bipolar payload vector | `E16-09`: $\Delta = 1.20$, $\tilde{\mathbf{b}}\in\{-1,+1\}^K$ |
 | $\boldsymbol{\eta}_{\mathrm{rvq}},\ \hat{\mathbf{s}}$ | Noise / State | Unseen RVQ quantization error and blind projected detection statistic | Zero error whenever $\lvert (\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k \rvert < \Delta$ |
 
-> **30-Second Check**: On low-frequency host dims $[2.0, 1.0]$, unit direction $\mathbf{p}=[0.707, -0.707, 0, 0]^\top$ (original projection `+0.707`), and margin $\Delta=+0.50$: Eq. `(16-8)` gives $\mathbf{z}_{\mathrm{wm}} = [1.854, 1.146, 0.2, -0.2]^\top$, with $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}} = \mathbf{+0.500}$ (host interference canceled to zero). After unseen RVQ noise $\boldsymbol{\eta}_{\mathrm{rvq}}=[-0.08, +0.06, \dots]$, detection still reads $+0.500 - 0.099 = \mathbf{+0.401 > 0}$, recovering the bit error-free.
+> **30-Second Check**: On 4D host $\mathbf{z}=[2.0, 1.0, 0.2, -0.2]^\top$, unit direction $\mathbf{p}=[0.7071, -0.7071, 0, 0]^\top$, and margin $\Delta=+0.50$, the original projection is $\mathbf{p}^\top\mathbf{z}=+0.7071$. The residual $\Delta - \mathbf{p}^\top\mathbf{z} = 0.50 - 0.7071 = \mathbf{-0.2071}$ multiplied by $\mathbf{p}$ yields update $[-0.1464, +0.1464, 0, 0]^\top$:
+>
+> | Latent Dim | Host $z_k$ | Key Dir $p_k$ | Dirty-Paper Update | Embedded $z_{\mathrm{wm},k}$ | Post-RVQ $\hat{z}_k$ |
+> |---|---:|---:|---:|---:|---:|
+> | Low dim 1 | `2.000` | `+0.7071` | `-0.146` | `1.854` | `1.774` ($\eta_1=-0.08$) |
+> | Low dim 2 | `1.000` | `-0.7071` | `+0.146` | `1.146` | `1.206` ($\eta_2=+0.06$) |
+> | High dims 3/4 | `0.2 / -0.2` | `0 / 0` | `0 / 0` | `0.2 / -0.2` | Unused by low-freq projection |
+>
+> Checking $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}} = 0.7071(1.854 - 1.146) = \mathbf{+0.500}$ confirms exact zero host interference; after unseen RVQ noise, detection reads $+0.500 - 0.099 = \mathbf{+0.401 > 0}$, recovering the bit error-free.
 
-<details data-pdf-mode="open-compact"><summary>Proof: Zero Host-Interference Identity, Projected Noise Covariance, and E16-09 Results</summary>
+<details data-pdf-mode="open-compact"><summary>Proof: Projected Noise Covariance and E16-09 Unseen-RVQ Results</summary>
 
-1. **Zero host interference & noise covariance**: Left-multiplying by $\mathbf{P}$ gives $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}}-\mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. Zero-mean re-encoding noise with covariance $\boldsymbol{\Sigma}$ projects to $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$; under isotropic $\sigma^2\mathbf{I}_L$, total noise energy drops from $L\sigma^2$ to $K\sigma^2$ with per-bit variance $\sigma^2$.
+1. **Projected noise covariance**: Zero-mean re-encoding noise with covariance $\boldsymbol{\Sigma}$ projects to $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$; under isotropic $\sigma^2\mathbf{I}_L$, total noise energy drops from $L\sigma^2$ to $K\sigma^2$ with per-bit variance $\sigma^2$.
 2. **Zero-GPU unseen-RVQ check (`E16-09`)**: Embedding at $\Delta=1.20$ (`18.02 dB` SNR) survives an unseen 4-layer RVQ (seed `1699`, reconstruction `21.98 dB`) with **`BER = 0.0`** ($p = 1.526\times 10^{-5}$); adding `20 dB` white noise flips only 2 bits (`BER = 0.125`, $p = 0.00209$).
 
 </details>
@@ -387,11 +479,21 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 
 #### Core Equation 6: Gen-3 Redwing Graph-Laplacian Discrete Token Watermark & Spectral Decay (`E16-10`)
 
-$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}, \qquad \mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}, \qquad \mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-9}$$
+Three plain steps demystify discrete-token watermarking: (1) **Green-list watermarking** splits vocabulary $V$ with a secret key into "green" and "red" halves, nudges green-token logits up during sampling, and detects watermarks by testing whether green tokens exceed 50%; (2) **Why random lists fail re-encoding**: after codec resynthesis and re-tokenization, a bright `/s/` token frequently flips into a nearby dark `/s/` token—under random hashing, half of those acoustic neighbors sit on opposite lists, flipping green to red; (3) **Redwing's fix**: measure which tokens swap into each other during re-encoding to build an affinity graph $\mathbf{A}$, then paint tightly linked acoustic clusters the same color so intra-cluster hops stay green.
 
-where $V$ is vocabulary size, $\mathbf{A},\mathbf{D}$ are the symmetric re-tokenization substitution affinity and degree matrices, $\mathbf{L}_{\mathrm{sym}}$ is the symmetric normalized graph Laplacian (eigenvalues $0=\lambda_1 < \lambda_2 \le \dots \le \lambda_V \le 2$), $\mathbf{u}_m$ is its $m$-th unit eigenvector ($\mathbf{L}_{\mathrm{sym}}\mathbf{u}_m = \lambda_m\mathbf{u}_m,\ \|\mathbf{u}_m\|_2=1$), $\mathbf{P}_{\mathrm{retok}}$ is the lazy random-walk transition matrix with jump rate $\gamma$, and $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$ is the generalized eigenvector. Graph smoothness of any binary green-list vector $\mathbf{g}\in\{0,1\}^V$ is measured by normalized Dirichlet energy:
+First define the symmetric normalized graph Laplacian $\mathbf{L}_{\mathrm{sym}}$ and the "lazy random-walk" re-tokenization transition matrix $\mathbf{P}_{\mathrm{retok}}$:
+
+$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}, \qquad \mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$$
+
+where $A_{uv}$ records how often tokens $u$ and $v$ swap under re-encoding and $\mathbf{D}$ holds total degrees $d_u=\sum_v A_{uv}$. The lazy walk $\mathbf{P}_{\mathrm{retok}}$ leaves each token unchanged with probability $1-\gamma$ and jumps to an acoustic neighbor with probability $\gamma$. Eigenvalues of $\mathbf{L}_{\mathrm{sym}}$ satisfy $0=\lambda_1 < \lambda_2 \le \dots \le \lambda_V \le 2$: $\lambda_1=0$ yields an all-constant vector (painting the entire vocabulary green, useless for detection), so the first non-trivial split that cuts the fewest strong edges is the second-smallest eigenvalue $\lambda_2$ (**Fiedler vector** $\mathbf{v}_2$). Over $r$ re-encoding rounds, spectral mode $\mathbf{v}_m$ decays geometrically:
+
+$$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m, \qquad \mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m \tag{16-9}$$
+
+where $\mathbf{u}_m$ is the $m$-th unit eigenvector ($\mathbf{L}_{\mathrm{sym}}\mathbf{u}_m = \lambda_m\mathbf{u}_m,\ \|\mathbf{u}_m\|_2=1$); smaller $\lambda_m$ keeps $(1-\gamma\lambda_m)^r$ closer to `1`. Graph smoothness of any binary green-list vector $\mathbf{g}\in\{0,1\}^V$ is measured by normalized Dirichlet energy:
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2}, \qquad \tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1} \tag{16-10}$$
+
+On a regular graph of degree $d$, the numerator expands intuitively to the weighted edge-difference sum $\tilde{\mathbf{g}}^\top\mathbf{L}_{\mathrm{sym}}\tilde{\mathbf{g}} = \frac{1}{2d}\sum_{u,v}A_{uv}(\tilde{g}_u - \tilde{g}_v)^2$: assigning opposite colors to frequent neighbors ($A_{uv}$ large) spikes the penalty, while coloring whole clusters identically keeps energy near `0`.
 
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
@@ -400,7 +502,21 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 | $\mathbf{P}_{\mathrm{retok}},\ \gamma,\ r$ | Control | Lazy re-tokenization transition matrix, jump rate, and re-encoding rounds | Stay rate $1-\gamma\in(0,1)$, $r\in\mathbb{N}$ |
 | $\mathbf{g},\ \mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ | Target | Binary green list ($\tilde{\mathbf{g}}$ mean-centered) and normalized Dirichlet smoothness | Closer to `0` means acoustic neighbors share green membership |
 
-> **30-Second Check**: Take 4 phoneme tokens in two clusters—A `{0:/s/ bright, 1:/s/ dark}` and B `{2:/f/ bright, 3:/f/ dark}`—where 90% of re-encoding jumps stay intra-cluster and 10% cross clusters ($\gamma=0.5$). Random-hash green list `{0, 2}` has alternating energy `1.8`, plunging 1-step retention to $1 - 0.5\times 1.8 = \mathbf{0.10}$; Redwing splits by Fiedler vector $\mathbf{v}_2$ ($\lambda_2=0.2$) into `{0, 1}`, preserving $1 - 0.5\times 0.2 = \mathbf{0.90}$. In `E16-10` ($V=32, \gamma=0.60, r=2$), $\lambda_2 = 0.06933$, two-step retention is $(1 - 0.60\times 0.06933)^2 = \mathbf{0.91854}$ (eigen-identity residual `8.46e-16`), and even with **`82.92%`** of token IDs rewritten, Redwing holds **`z = 6.971`** while random hashing collapses to **`0.645`**.
+> **30-Second Check**: Build a 4-node phoneme graph—cluster A `{0:/s/ bright, 1:/s/ dark}`, cluster B `{2:/f/ bright, 3:/f/ dark}`—with intra-cluster edges $A_{01}=A_{23}=0.9$, cross-cluster edges $A_{02}=A_{13}=0.1$ ($d_u=1.0$, $\mathbf{D}=\mathbf{I}_4$), and jump rate $\gamma=0.5$. Its $4\times 4$ lazy transition matrix $\mathbf{P}_{\mathrm{retok}}$ is:
+>
+> | Current Token | To `0:/s/ bright` | To `1:/s/ dark` | To `2:/f/ bright` | To `3:/f/ dark` |
+> |---|---:|---:|---:|---:|
+> | `0:/s/ bright` | `0.50` (stay) | `0.45` (intra) | `0.05` (cross) | `0.00` |
+> | `1:/s/ dark` | `0.45` (intra) | `0.50` (stay) | `0.00` | `0.05` (cross) |
+> | `2:/f/ bright` | `0.05` (cross) | `0.00` | `0.50` (stay) | `0.45` (intra) |
+> | `3:/f/ dark` | `0.00` | `0.05` (cross) | `0.45` (intra) | `0.50` (stay) |
+>
+> Plugging into $\sum_{u<v} A_{uv}(\tilde{g}_u-\tilde{g}_v)^2 / \|\tilde{\mathbf{g}}\|_2^2$ (both 50/50 splits have $\|\tilde{\mathbf{g}}\|_2^2 = 1$):
+>
+> - **Random-hash list `{0, 2}`** ($\tilde{\mathbf{g}}=[+0.5,-0.5,+0.5,-0.5]^\top$): both heavy intra-cluster edges `(0,1)` and `(2,3)` split colors (squared diff `1`), yielding energy $0.9 + 0.9 = \mathbf{1.8}$ and 1-step retention $1 - 0.5\times 1.8 = \mathbf{0.10}$;
+> - **Redwing Fiedler list `{0, 1}`** ($\tilde{\mathbf{g}}=[+0.5,+0.5,-0.5,-0.5]^\top$): intra-cluster diffs vanish and only cross-cluster edges `(0,2)`, `(1,3)` differ, giving $\lambda_2 = \mathcal{E}_{\mathrm{Dir}} = 0.1 + 0.1 = \mathbf{0.2}$ and 1-step retention $1 - 0.5\times 0.2 = \mathbf{0.90}$.
+>
+> In `E16-10` ($V=32, \gamma=0.60, r=2$), $\lambda_2 = 0.06933$, two-step retention is $(1 - 0.60\times 0.06933)^2 = \mathbf{0.91854}$ (residual `8.46e-16`), and even with **`82.92%`** of token IDs rewritten, Redwing holds **`z = 6.971`** while random hashing drops to **`0.645`**.
 
 <details data-pdf-mode="open-compact"><summary>Proof: Generalized Eigenvector Recurrence and Degree-Weighted Rayleigh Quotient</summary>
 
@@ -432,7 +548,7 @@ Read **Figure 77** while keeping multi-sample means aligned with single-clip qua
 
 - **Complementary roles of fingerprints vs. watermarks**: Active watermarks embed signals at generation time to answer "was this AI-generated?"; passive neural audio fingerprints extract descriptors post-hoc to answer "did this clipped or time-stretched audio come from a copyrighted catalog or protected corpus?"
 
-Without altering the audio, **passive neural audio fingerprinting (AFP)** supports copyright lookup and corpus tracing. Classic Shazam hashes exact constellation time deltas $(f_i, f_j, t_j - t_i)$, which collapse to zero hits under short-video `0.75×` or `1.35×` pitch-preserving time-stretching. **`PeakNetFP`** (ISMIR 2025, `arXiv:2506.21086`) feeds sparse spectral peaks as 2D point clouds into a hierarchical network, holding `>90%` Top-1 retrieval across `50%–200%` speed shifts at a fraction of dense CNN size. Its geometric invariant is the log time-interval ratio of any peak triple $(t_i < t_j < t_k)$, which cancels uniform scaling $t' = s\cdot t$ exactly:
+Without altering the audio, **passive neural audio fingerprinting (AFP)** supports copyright lookup and corpus tracing. Classic Shazam picks the brightest local energy peaks on a spectrogram as **constellation points** (like stars in a night sky) and hashes exact time deltas $(f_i, f_j, t_j - t_i)$, which miss completely under `0.75×` or `1.35×` pitch-preserving time-stretching. **`PeakNetFP`** (ISMIR 2025, `arXiv:2506.21086`) treats sparse peaks as 2D point clouds, holding `>90%` Top-1 retrieval across `50%–200%` speed shifts. Its invariant is the time-interval ratio of any triple $(t_i < t_j < t_k)$, which cancels uniform scaling $t' = s\cdot t$ exactly; wrapping the ratio in $\ln$ compresses multi-order-of-magnitude ratios into a compact symmetric scale for point-cloud normalization:
 
 $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\,(t_j - t_i)} = \rho_{ijk} \tag{16-11}$$
 
@@ -461,13 +577,25 @@ Modeling neural-codec re-encoding as an effective additive channel with gain $\k
 
 $$\mathrm{SNR}_{\mathrm{eff}} = \frac{\kappa^2 P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}}, \qquad C_{\mathrm{wm}} = B_{\mathrm{eff}}\log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\mathrm{bps}) \tag{16-12}$$
 
-where $P_w$ is watermark transmit power and $B_{\mathrm{eff}}$ is effective bandwidth (Hz); $2B_{\mathrm{eff}}$ real degrees of freedom per second cancel the $\frac{1}{2}$ per-DOF factor cleanly. Note $\mathrm{SNR}_{\mathrm{eff}}$ is a **linear power ratio** converted via $10^{\mathrm{SNR}_{\mathrm{dB}}/10}$ (never plug negative dB directly into the log). In `E16-11`, a high-frequency waveform channel ($B_{\mathrm{eff}}=2{,}000\ \mathrm{Hz}$, $\mathrm{SNR}_{\mathrm{dB}}=-14\ \mathrm{dB} \Rightarrow 0.03981$) carries only **`112.64 bps`**, whereas a low-frequency latent channel ($B_{\mathrm{eff}}=1{,}200\ \mathrm{Hz}$, $+6\ \mathrm{dB} \Rightarrow 3.9811$) carries **`2,779.75 bps`**—**`24.68×`** higher.
+where $P_w$ is watermark transmit power, amplitude gain $\kappa$ scales power as $\kappa^2$, and $B_{\mathrm{eff}}$ is effective bandwidth (Hz); by Nyquist sampling, $2B_{\mathrm{eff}}$ real degrees of freedom per second cancel the $\frac{1}{2}$ per-DOF factor cleanly. Always convert decibels into a **linear power ratio** via $\mathrm{SNR}_{\mathrm{eff}} = 10^{\mathrm{SNR}_{\mathrm{dB}}/10}$ before taking logs. The table below contrasts the two teaching channels in `E16-11`:
+
+| Re-Encoding Channel | Effective Bandwidth $B_{\mathrm{eff}}$ | $\mathrm{SNR}_{\mathrm{dB}}$ | Linear Ratio $\mathrm{SNR}_{\mathrm{eff}}$ | Shannon Capacity $C_{\mathrm{wm}}$ |
+|---|---:|---:|---:|---:|
+| High-frequency waveform | `2,000 Hz` | `-14 dB` | `0.03981` | **`112.64 bps`** |
+| Low-frequency latent | `1,200 Hz` | `+6 dB` | `3.9811` | **`2,779.75 bps`** (`24.68×`) |
 
 To repair §16.2.3's cross-domain score shift, collect a few labeled target-domain utterances, fit a 1D logistic mapping (Platt scaling) to raw frame logits $z_t$, and verify $B$-bin Expected Calibration Error (ECE) on a strict held-out split:
 
 $$\hat{p}_t = \sigma(a\,z_t + b), \qquad \mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N_{\mathrm{frm}}}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{16-13}$$
 
-where $\sigma(u) = 1/(1 + e^{-u})$ is the logistic sigmoid, $(a, b)$ are 1D affine calibration parameters, $\mathcal{I}_m$ is the set of frame indices falling into confidence bin $m$, $N_{\mathrm{frm}} = \sum_{m=1}^{B}|\mathcal{I}_m|$ is total held-out frames (distinct from sample count $N$ in Eq. `16-2`), and $y_t\in\{0,1\}$ is the frame spoof label. In `E16-11`, fitting on just the first 4 utterances yields $a^\star=7.079, b^\star=14.893$, slashing held-out `[4:]` ECE from **`0.2019`** down to **`0.0172`** (**`11.7×`** reduction).
+where $\sigma(u) = 1/(1 + e^{-u})$ is the logistic sigmoid, $\mathcal{I}_m$ indexes frames in confidence bin $m$, $N_{\mathrm{frm}} = \sum_{m=1}^{B}|\mathcal{I}_m|$ is total held-out frames (distinct from sample count $N$ in Eq. `16-2`), and $y_t\in\{0,1\}$ is the frame spoof label. Geometrically, $b$ recenters shifted scores back to zero and $a$ adjusts the sigmoid slope; **ECE** bins predictions and checks whether frames claiming "90% fake" truly turn out 90% fake, weighted by bin size. A 10-frame, 2-bin hand check makes this concrete:
+
+| Confidence Bin | Bin Share $\lvert\mathcal{I}_m\rvert / N_{\mathrm{frm}}$ | Mean Predicted Prob | Empirical Fake Rate | Weighted Gap |
+|---|---:|---:|---:|---:|
+| High-confidence (4 frames) | `4 / 10 = 0.40` | `0.9000` | `3 / 4 = 0.7500` | `0.40 × 0.1500 = 0.0600` |
+| Low-confidence (6 frames) | `6 / 10 = 0.60` | `0.2000` | `1 / 6 = 0.1667` | `0.60 × 0.0333 = 0.0200` |
+
+Summing both bins yields $\mathrm{ECE} = 0.0600 + 0.0200 = \mathbf{0.0800}$. In `E16-11`, fitting on just the first 4 utterances yields $a^\star=7.079, b^\star=14.893$, slashing held-out `[4:]` ECE from **`0.2019`** down to **`0.0172`** (**`11.7×`** reduction).
 
 <details data-pdf-mode="open-compact"><summary>Advanced Derivation: Fano Rate-Distortion Bound, Chernoff Decay, Regularized Platt Optimization, and Failure Boundary</summary>
 
@@ -512,13 +640,19 @@ Two complementary deployment routes exist: neural disentangled resynthesis offer
 
 ### 16.5.2 McAdams-Coefficient LPC Formant Pole-Shifting Anonymization
 
-Under the source–filter model, vocal-fold excitation (carrying pitch $f_0$ and rhythm) passes through an all-pole vocal-tract resonator (carrying speaker-identifying formants). Keeping excitation intact while non-uniformly warping complex pole angles via $\phi_k' = |\phi_k|^\alpha$ gives the speaker a virtual vocal-tract geometry—fooling voiceprint verifiers while keeping words intelligible.
+Under the source–filter model, speech equals vocal-fold excitation (carrying pitch $f_0$ and rhythm) shaped by an all-pole vocal-tract resonator $1/A$ (carrying speaker-identifying formants). McAdams anonymization swaps the vocal tract in two clean steps: **multiply by $A(e^{\mathrm{j}\omega})$** to strip out the original vocal-tract formants and isolate pure excitation, then **divide by the warped $\tilde{A}(e^{\mathrm{j}\omega})$** to dress that same excitation in a new virtual vocal tract. Frequency $f$ (`Hz`) maps directly to unit-circle pole angle $\phi$ (`rad`) via $\phi = 2\pi f / f_s$, where Nyquist $f_s/2$ sits at $\pi$.
 
 #### Core Equation 7: McAdams Formant Pole-Shifting Transfer Function & Complete Utility Proxy (`E16-13`)
 
-$$\tilde{p}_k = \begin{cases} p_k, & \mathrm{Im}(p_k) = 0, \\ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \mathrm{Im}(p_k) \ne 0, \end{cases} \qquad \hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}), \qquad A(z) = 1 + \sum_{k=1}^{P}a_k z^{-k} = \prod_{k=1}^{P}(1 - p_k z^{-1}) \tag{16-14}$$
+First factor the order-$P$ LPC polynomial into $P$ poles $p_k = r_k e^{\mathrm{j}\phi_k}$ and power-warp only non-real complex angles:
 
-where $A(z)$ and $\tilde{A}(z)=\prod_{k=1}^{P}(1-\tilde{p}_k z^{-1})$ are original and pole-shifted order-$P$ LPC polynomials, $r_k,\phi_k$ are pole radius and angle, and $\alpha>0$ is the McAdams exponent. Under VoicePrivacy evaluation, an intelligibility utility proxy combines short-time envelope correlation with active-frame log-Mel cosine similarity:
+$$\tilde{p}_k = \begin{cases} p_k, & \mathrm{Im}(p_k) = 0, \\ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \mathrm{Im}(p_k) \ne 0, \end{cases} \qquad A(z) = 1 + \sum_{k=1}^{P}a_k z^{-k} = \prod_{k=1}^{P}(1 - p_k z^{-1})$$
+
+where $r_k, \phi_k$ are pole radius and angle and $\alpha>0$ is the warping exponent. One geometric rule and two stability lines govern this step: first, because $1^\alpha \equiv 1$, angle $\phi = 1\ \mathrm{rad}$ ($f = f_s/(2\pi) \approx \mathbf{2{,}546\ \mathrm{Hz}}$ at `16 kHz`) is a fixed pivot—for $0<\alpha<1$, angles below `1` expand upward while angles above `1` contract downward; second, real-axis poles ($\mathrm{Im}(p_k)=0$) must stay frozen so the polynomial keeps real coefficients rather than complex artifacts, and pole radii must stay strictly inside the unit circle ($r_k < 1$) so the synthesis filter never blows up like microphone feedback. Reassembling $\tilde{A}(z)$ from the warped poles executes the "strip $A$, apply $\tilde{A}$" filter:
+
+$$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}), \qquad \tilde{A}(z) = \prod_{k=1}^{P}(1 - \tilde{p}_k z^{-1}) \tag{16-14}$$
+
+where $X_\ell(e^{\mathrm{j}\omega})$ and $\hat{X}_\ell(e^{\mathrm{j}\omega})$ are the original and anonymized frame-$\ell$ short-time spectra. Under VoicePrivacy evaluation, an intelligibility utility proxy combines short-time envelope correlation with active-frame log-Mel cosine similarity:
 
 $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos_{+}\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-15}$$
 
@@ -532,7 +666,14 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 | $\rho_{\mathrm{env}}(\mathbf{x}, \hat{\mathbf{x}}_\alpha)$ | Target | Clipped non-negative Pearson correlation of 320-sample short-time energy envelopes | $\max(0, r_{\mathrm{env}}) \in [0, 1]$ |
 | $\mathbf{e}_{\mathrm{mel}}(\cdot),\ \cos_+$ | Target | Mean-centered unit 64-band log-Mel vector on active frames (above median energy) & clipped cosine | $\max(0, \langle\mathbf{e}_1,\mathbf{e}_2\rangle)\in[0, 1]$ |
 
-> **30-Second Check**: At $f_s = 16\ \mathrm{kHz}$, first formant $f_1 = 800\ \mathrm{Hz}$ sits at $\phi_1 = 2\pi\times 800/16000 = 0.31416\ \mathrm{rad} < 1$. At $\alpha = 0.80$, it expands to $0.31416^{0.80} \approx 0.3960\ \mathrm{rad}$, shifting $f_1'$ up to **`1,008 Hz`** (`+208 Hz`). Meanwhile third formant $f_3 = 3{,}200\ \mathrm{Hz}$ ($\phi_3 = 1.2566 > 1$) contracts to $1.2566^{0.80} \approx 1.2005\ \mathrm{rad}$, shifting $f_3'$ down to **`3,057 Hz`** (`-143 Hz`). This opposing squeeze around `2,546 Hz` resists uniform pitch normalization far better than linear scaling.
+> **30-Second Check**: At $f_s = 16\ \mathrm{kHz}$ and $\alpha = 0.80$, apply $\phi = 2\pi f/f_s$ to watch $F_1$ and $F_3$ squeeze in opposite directions around the `2,546 Hz` pivot:
+>
+> | Formant | Original $f$ | Original Angle $\phi = 2\pi f/f_s$ | Warped $\phi' = \phi^{0.80}$ | New $f'$ & Shift |
+> |---|---:|---:|---:|---|
+> | Low $F_1$ | `800 Hz` | `0.3142 rad (< 1)` | `0.3960 rad` | **`1,008 Hz`** (`+208 Hz` outward) |
+> | High $F_3$ | `3,200 Hz` | `1.2566 rad (> 1)` | `1.2005 rad` | **`3,057 Hz`** (`-143 Hz` inward) |
+>
+> This opposing squeeze resists linear voiceprint normalization far better than uniform pitch shifting. Checking Eq. `(16-15)` with $\lambda_{\mathrm{env}}=0.55$: if envelope correlation is $\rho_{\mathrm{env}}=0.95$ and Mel cosine is $\cos_+=0.92$, then $\mathrm{Utility} = 0.55\times 0.95 + 0.45\times 0.92 = 0.5225 + 0.4140 = \mathbf{0.9365}$.
 
 <details data-pdf-mode="open-compact"><summary>Proof: Real-Pole Freezing, Nyquist Anti-Aliasing, Degenerate Limit, and E16-13 Sweep</summary>
 
@@ -584,6 +725,8 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 | $G_{\mathrm{consent}}$ | Red Line 3 | Consent & revocation gate: TCPA prior consent + 10-business-day any-reasonable-means revocation + BIPA written release + ELVIS voice rights | Any gap triggers `NON_COMPLIANT` |
 | $G_{\mathrm{guard}}$ | Red Line 4 | Acoustic safety gate: `CADV` source separation + `AudioGuard` dual guardrail + in-the-wild calibration (countering `Deepfake-Eval-2024`) | Text-only moderation cannot be sole guardrail |
 | $\mathcal{G}_{\mathrm{ship}}$ | Target | Final release gate; all four red lines must evaluate true (`1`) for `COMPLIANT` ship sign-off | Boolean $\in \{0, 1\}$ |
+
+The ship gate blocks intermediate states strictly: `PROHIBITED`, `NON_COMPLIANT`, and single-layer `HIGH_RISK_SINGLE_LAYER` all map to block (`0`), while only full `COMPLIANT` releases (`1`).
 
 > **30-Second Check**: Consider a startup with 80k MAU serving AI audio podcasts to California and the EU. It disables EU workplace SER ($G_{\mathrm{ban}}=1$), runs no outbound calls or voiceprint storage ($G_{\mathrm{consent}}=1$), and deploys dual guardrails ($G_{\mathrm{guard}}=1$), yet lacks a free public detector and embeds only single-layer C2PA metadata. Under **CA SB 1000** (zero MAU exemption) and **EU Art. 50** guidance, $G_{\mathrm{prov}} = 0 \implies \mathcal{G}_{\mathrm{ship}} = \mathbf{0}$ blocks launch. Adding a latent watermark, upgrading to `C2PA 2.5` soft binding, and exposing a free public verifier (or `SynthID.com`-class portal) flips $G_{\mathrm{prov}} = 1 \implies \mathcal{G}_{\mathrm{ship}} = \mathbf{1}$.
 
@@ -721,7 +864,7 @@ Recommended four-tier study ladder (4 core exercises in main text, remaining 10 
 
 </details>
 
-<details><summary>Extended Exercises: Jailbreaks, Masked PGD, Guardrails, Partial TFL, Watermark Washout, Spectral Decay, Fingerprinting, and McAdams Anonymization (E16-01/02/03/05/07/08/10/11/12/13)</summary>
+<details><summary>Extended Exercises: 10 Attack, Watermark, Fingerprint, and Anonymization Labs (E16-01–E16-13)</summary>
 
 <a id="e16-01"></a>
 

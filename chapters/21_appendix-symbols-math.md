@@ -35,7 +35,7 @@
 |---|---|---|---|
 | **N1** | 时间与六类索引分离 | 连续时间 $t_{\mathrm{c}}$（$\mathrm{s}$）；采样点 $n\in\{0,\dots,N_{\mathrm{sig}}-1\}$（$f_s$）；STFT 频点/帧 $[k,\ell]$（$N_{\mathrm{win}},N_{\mathrm{fft}},H$）；离散音频 token 步 $t\in\{1,\dots,T\}$（$f_r$）；码本层 $q\in\{1,\dots,Q\}$（$a_{t,q}$）；文本索引 $i$（$w_i$）；RNN-T 标签 $u$ | 不用 $t$ 表示连续流/扩散时间；不把 $N_w$ 既当窗长又当词数；网络层记 $l\in\{1,\dots,L_{\mathrm{lyr}}\}$（或 $\ell_{\mathrm{lyr}}$），不与 STFT 帧号 $\ell$ 混写 |
 | **N2** | 流时间与流式延迟 | 连续流时间 $\tau\in[0,1]$（OT-CFM：$\tau=0$ 噪声 $\mathbf{x}_0\to\tau=1$ 数据 $\mathbf{x}_1$）；离散扩散掩码时间 $\tau_{\mathrm{mask}}=1-\tau$（$0$ 洁净 $\to 1$ 全掩码）；少步蒸馏两端 $\tau_{\mathrm{src}},\tau_{\mathrm{dst}}$；门限/软温类记 $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$；延迟偏移 $\Delta\in\mathbb{Z}_{\ge 0}$（$\Delta_q$） | 不与离散步 $t$ 或采样 $n$ 混用；引用 DDPM 逆向 $t:T\to 0$ 须旁注方向换算 |
-| **N3** | 张量、向量、掩码与词表 | 列向量 $\mathbf{h}_t,\mathbf{z}_t,\mathbf{e}_{q,k}$；矩阵 $\mathbf{W},\mathbf{Q},\mathbf{K},\mathbf{V}$；梅尔谱 $\mathbf{M}_{\mathrm{mel}}$；二值掩码 $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^T$；词表大小 $V_{\mathrm{txt}},V_{\mathrm{aud}}$（第 $q$ 层 $V_q$） | 仅第 18 章与附录 C §23.4 三维声学保留顶箭头 $\vec{u},\vec{I}_a$；区分码本数 $Q$、查询阵 $\mathbf{Q}$ 与转移阵 $\mathbf{Q}_{\mathrm{abs}}$ |
+| **N3** | 张量、向量、掩码与词表 | 列向量 $\mathbf{h}_t,\mathbf{z}_t,\mathbf{e}_{q,k}$；矩阵 $\mathbf{W},\mathbf{Q},\mathbf{K},\mathbf{V}$；梅尔谱 $\mathbf{M}_{\mathrm{mel}}$；二值掩码 $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^T$；词表大小 $V_{\mathrm{txt}},V_{\mathrm{aud}}$（第 $q$ 层 $V_q$） | 仅附录 C §23.4 三维声学保留顶箭头 $\vec{u},\vec{I}_a$（第 18 章采用等价粗体 $\mathbf{u},\mathbf{I}_a$）；区分码本数 $Q$、查询阵 $\mathbf{Q}$ 与转移阵 $\mathbf{Q}_{\mathrm{abs}}$ |
 | **N4** | 双流交互与双系统上标 | 全双工用户/系统双流用括号上标 $^{(\mathrm{usr})},^{(\mathrm{sys})}$；Thinker–Talker 隐状态用正体上标 $\mathbf{h}^{\mathrm{think}},\mathbf{h}^{\mathrm{talk}}$ | 不用下标 $u,s$ 区分用户与系统，避免撞车 RNN-T 标签 $u$ 与采样率下标 $s$ |
 | **N5** | 引导权重、温度与 RL | CFG 权重 $w_{\mathrm{cfg}}\ge 1$（$1$ 为无引导）；温度均带下标 $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$；策略 $\pi_\theta,\pi_{\mathrm{ref}},\pi_{\mathrm{old}}$；组相对优势 $\hat{A}_j$；$\beta$ 均带下标 $\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$ | 不得裸写无下标 $T$ 表温度（防撞序列长 $T$）；不得裸写 $w$ 表 CFG（防撞文本 $w_i$ 与窗函数 $w_{\mathrm{win}}[n]$） |
 | **N6** | 基频、空间角、峰度与判别器 | 基频恒记 $f_0$（$\mathrm{Hz}$）；FOA 压力通道记 $W_{\mathrm{FOA}}$；空间方位/俯仰角记 $(\phi,\theta_{\mathrm{el}})$；峰度分原始 $\kappa_{\mathrm{raw}}$ 与超额 $\kappa_{\mathrm{ex}}=\kappa_{\mathrm{raw}}-3$；判别器记 $\mathcal{D}_\phi$；WER 编辑数记 $N_S,N_D,N_I$ | 区分 $f_0$ 与 $f_s,f_r$；区分 $W_{\mathrm{FOA}}$ 与 $\mathbf{W}$；区分俯仰角 $\theta_{\mathrm{el}}$ 与参数 $\theta$、基数 $\theta_{\mathrm{base}}$；区分 $\mathcal{D}_\phi$ 与 $N_D$ |
@@ -64,9 +64,9 @@
 | $r,\ \rho,\ s$ | 奖励 / 残差 / 比率 / 回放比 / 利用率 | $r(x,y)$：奖励；$\mathbf{r}_{t,q}$：残差；$\rho_{j,t},\rho_{\mathrm{ref}},s_j$：三类比率；$\rho_{\mathrm{txt}}$：回放比；$\rho_{\mathrm{util}}$：利用率 | Ch 3, 11, 13, 14, App C |
 | $\alpha$ | 存活率 / CTC 前向 / 偏移 CFG / 轴承角 | $\alpha_\tau,\bar{\alpha}_{\tau_{\mathrm{mask}}}$：存活率；$\alpha_t(s)$：CTC；$\alpha_{\mathrm{cfg}}$：偏移引导；$\alpha_c$：轴承接触角（Ch 2 另作 DCT-II 系数） | Ch 2, 4, 5, 8, 11, 17, 20, App C |
 | $H,\ \mathbf{H}$ | 帧移 / 香农熵 / 海森阵 / 帧高 | $H$：STFT 帧移；$H(p)$：熵；$\mathbf{H}_l$：海森阵；$H_{\mathrm{img}}$：帧高 | Ch 0, 2, 6, 14, App C |
-| $V,\ \mathcal{V}$ | 词表 / 注意力值阵 / 粒子速度 | $V_{\mathrm{txt}},V_q$：词表/码本；$\mathbf{V}$：值矩阵；$\vec{V}$：声学粒子速度 | Ch 0, 3, 6, 18, App C |
+| $V,\ \mathcal{V}$ | 词表 / 注意力值阵 / 粒子速度 | $V_{\mathrm{txt}},V_q$：词表/码本；$\mathbf{V}$：值矩阵；$\vec{V}$：声学粒子速度（第 18 章采用等价粗体 $\mathbf{v}$） | Ch 0, 3, 6, 18, App C |
 | $K,\ \mathbf{K}$ | 核宽 / 负样本数 / 步数 / 键矩阵 | $k_l$：卷积核宽；$K$：负例数或采样步数；$\mathbf{K}$：键矩阵 | Ch 0, 2, 6, 7, 17, App C |
-| $u,\ \vec{u}$ | RNN-T 步 / 条件速度 / 方向矢量 | $u$：RNN-T 标签步；$\mathbf{u}_\tau$：OT-CFM 速度；$\vec{u}$：3D 单位方向矢量 | Ch 4, 5, 8, 18, App C |
+| $u,\ \vec{u}$ | RNN-T 步 / 条件速度 / 方向矢量 | $u$：RNN-T 标签步；$\mathbf{u}_\tau$：OT-CFM 速度；$\vec{u}$：3D 单位方向矢量（第 18 章采用等价粗体 $\mathbf{u}$） | Ch 4, 5, 8, 18, App C |
 | $\theta,\ \phi$ | 参数 / RoPE 基数 / 空间角 / 锚定门限 | $\theta$：参数；$\theta_{\mathrm{base}}$：RoPE 基数；$(\phi,\theta_{\mathrm{el}})$：方位/俯仰角；$\theta_g$：MGRD 门限 | Ch 0, 6, 13, 18, App C |
 | $\kappa$ | 原始峰度 / 超额峰度 / 稀释倍率 / 复位 | $\kappa_{\mathrm{raw}}$：原始峰度（高斯 $=3$）；$\kappa_{\mathrm{ex}}=\kappa_{\mathrm{raw}}-3$；$\kappa_{\mathrm{dil}}$：稀释倍率；$\kappa_{\mathrm{ref}}$：`SPAR-K` 复位 | Ch 11, 14, 19–20, App C |
 
@@ -127,7 +127,7 @@
 | $\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$ | Thinker 语义隐状态与 Talker 声学隐状态 | $\mathbb{R}^{d_{\mathrm{model}}}$ | Ch 6 §6.3, Ch 14 | 想说什么 vs 怎么发声 |
 | $I,\ I^*$ | 算术强度与硬件 Roofline 拐点 | H100 FP16 $I^*\approx 295\ \mathrm{FLOP/B}$ | Ch 14 §14.1 | 卡算力还是卡带宽 |
 | $I(A;T),\ \mathcal{L}_{\mathrm{InfoNCE}}$ | 音文互信息与跨模态对比损失 | $\mathrm{nats}$，上界 $\ln K$ | Ch 7 §7.1, App C §23.3 | 音文配对携信息量 |
-| $\vec{I}_a,\ \psi$ | 有功声强矢量与声场扩散度 | 自由场 $\psi=0$，全混响 $1$ | Ch 18 §18.3, App C §23.4 | 声源罗盘与混响占比 |
+| $\vec{I}_a,\ \psi$ | 有功声强矢量（第 18 章采用等价粗体 $\mathbf{I}_a$）与声场扩散度 | 自由场 $\psi=0$，全混响 $1$ | Ch 18 §18.3, App C §23.4 | 声源罗盘与混响占比 |
 | $\mathrm{ITL},\ \mathrm{TTFA}$ | 块间输出延迟与首音抵达延迟 | 流畅 $\mathrm{TTFA}<250\ \mathrm{ms}$ | Ch 1, 9, 10, 14 | 开口等待与吐字均匀 |
 | $J(A,B),\ P_{\mathrm{cand}}$ | 声学 shingle Jaccard 相似度与 LSH 碰撞率 | $[0, 1]$，$1-(1-s^r)^b$ | Ch 11 §11.4 | 两段录音像不像 |
 | $k_l,\ s_l,\ d_l,\ R_l$ | 第 $l$ 层 1D 卷积核宽、步幅、膨胀与感受野 | 正整数采样点 | Ch 0 §0.2, Ch 2 | 卷积一次看多长过去 |
@@ -537,7 +537,7 @@ $$\begin{aligned}
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：`float16` 安全上限为 $\ln 65504$；Softmax 对常数平移具有精确不变性。
+- **解题要点**：`float16` 安全上限为 $\ln 65504$；Softmax 对常数平移具有精确不变性。
 - **常见误区**：以为切换到 `bfloat16` 就可省去最大值平移——大对数几率下两步 `log(softmax)` 仍会下溢。
 
 </details>
@@ -579,7 +579,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：比较 $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E+\varepsilon)=1/(E+\varepsilon)$ 在 $E=0$ 处的爆炸导数与钳位死区的零导数。
+- **解题要点**：比较 $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E+\varepsilon)=1/(E+\varepsilon)$ 在 $E=0$ 处的爆炸导数与钳位死区的零导数。
 - **常见误区**：误以为加性常数越小越精确——越小反而越拉偏整句 CMVN 统计量。
 
 </details>
@@ -619,7 +619,7 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：按式 `(21-1)`，Slaney 在 $1\ \mathrm{kHz}$ 以下线性等距并乘面积因子 $2/(f_r-f_l)$，导致频点与幅值双偏移。
+- **解题要点**：按式 `(21-1)`，Slaney 在 $1\ \mathrm{kHz}$ 以下线性等距并乘面积因子 $2/(f_r-f_l)$，导致频点与幅值双偏移。
 - **常见误区**：只核对 `n_mels=80` 和 `n_fft=512`，漏查 `htk=False` 与 `norm="slaney"` 默认开关。
 
 </details>
@@ -647,7 +647,7 @@ $700\ \mathrm{Hz}$ 的 $F_1$ 主峰由第 21 频带滑移至第 18 频带；叠�
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：$\tanh(z)\in(-1,1)$ 使 $1.5\tanh(z)$ 达不到 $\pm 1.5$，单维仅得 3 级，$D$ 维可达比为 $(3/4)^D$（对照图 83(b) 插图与第 3 章 §3.2.4）。
+- **解题要点**：$\tanh(z)\in(-1,1)$ 使 $1.5\tanh(z)$ 达不到 $\pm 1.5$，单维仅得 3 级，$D$ 维可达比为 $(3/4)^D$（对照图 83(b) 插图与第 3 章 §3.2.4）。
 - **常见误区**：随手改乘 $L/2 = 2.0$ 凑级数，反而产出 5 级击穿词表上界。
 
 </details>
@@ -686,7 +686,7 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：`reshape` 不换步幅，$Q=T$ 时形状完全相同却把不同时刻的语义拼进同一帧的粗细层。
+- **解题要点**：`reshape` 不换步幅，$Q=T$ 时形状完全相同却把不同时刻的语义拼进同一帧的粗细层。
 - **常见误区**：单测用 $Q=T=8$ 仅校验形状，漏查真实元素配对；接口测试应使用 $Q\ne T$ 并断言元素值。
 
 </details>
@@ -725,7 +725,7 @@ ok_btq = np.swapaxes(codes_bqt, 1, 2)
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：常速度直线路径单步步长无关，正向到达 $\mathbf{x}_1$，反号则从 $\mathbf{x}_0$ 背向走完整弦长到 $2\mathbf{x}_0 - \mathbf{x}_1$。
+- **解题要点**：常速度直线路径单步步长无关，正向到达 $\mathbf{x}_1$，反号则从 $\mathbf{x}_0$ 背向走完整弦长到 $2\mathbf{x}_0 - \mathbf{x}_1$。
 - **常见误区**：把逆向扩散网络直接塞进 `x = x + dt * v` 循环，误以为只是步长没调好。
 
 </details>
@@ -760,7 +760,7 @@ x_ok = x_ok - dt * v_rev
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：把 $\mathbf{v}_c$ 改写为 $\mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$，可得 $w_{\mathrm{eff}} = \alpha + 1$。
+- **解题要点**：把 $\mathbf{v}_c$ 改写为 $\mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$，可得 $w_{\mathrm{eff}} = \alpha + 1$。
 - **常见误区**：消融关 CFG 时习惯性传 `1.0`，在形式 B 下其实施加了 2 倍引导，须传 `0.0`。
 
 </details>
@@ -797,7 +797,7 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：每 $80\ \mathrm{ms}$ 来一帧新音频、耗时 $100\ \mathrm{ms}$，每步净欠 $20\ \mathrm{ms}$，10 秒共 125 步（见图 83(b)）。
+- **解题要点**：每 $80\ \mathrm{ms}$ 来一帧新音频、耗时 $100\ \mathrm{ms}$，每步净欠 $20\ \mathrm{ms}$，10 秒共 125 步（见图 83(b)）。
 - **常见误区**：误把 $\mathrm{RTF}_{\mathrm{win}} = 0.3125$ 当作 3 倍实时，忽略了相邻窗共享 `240 ms` 历史。
 
 </details>
@@ -836,7 +836,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：$1\ \mathrm{GiB} = 1024^3 \approx 1.07374\times 10^9\ \mathrm{B}$；小写 `b` 为 bit、大写 `B` 为 Byte（$1\ \mathrm{B}=8\ \mathrm{b}$）。
+- **解题要点**：$1\ \mathrm{GiB} = 1024^3 \approx 1.07374\times 10^9\ \mathrm{B}$；小写 `b` 为 bit、大写 `B` 为 Byte（$1\ \mathrm{B}=8\ \mathrm{b}$）。
 - **常见误区**：把 `kbps` 当 `KiB/s` 瞬间将带宽预算算错 $8.192\times$。
 
 </details>
@@ -864,7 +864,7 @@ $1.1\ \mathrm{kbps}$ 真实字节流为 $1.1\times 1000 / 8 = 137.50\ \mathrm{B/
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：三基底两两正交，模长由勾股定理给出，内积仅留同基底系数乘积之和。
+- **解题要点**：三基底两两正交，模长由勾股定理给出，内积仅留同基底系数乘积之和。
 - **常见误区**：拿一篇论文的 `SIM-r` 去和另一篇的 `SIM-o` 直接比高低，把编解码染色项 $\alpha_{\mathrm{codec}}^2$ 错当加分项。
 
 </details>
@@ -901,7 +901,7 @@ $$
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：盯住 `l, l, _, l` 与 `o, _, o` 中的下划线——先合并时它充当分隔同字母的挡板。
+- **解题要点**：盯住 `l, l, _, l` 与 `o, _, o` 中的下划线——先合并时它充当分隔同字母的挡板。
 - **常见误区**：把 $\varnothing$ 误当普通静音，以为先删后删结果一致。
 
 </details>
@@ -943,7 +943,7 @@ ok = "".join(c for c in dedup if c != "_")
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：单层对称填充向右借用 $(k_l-1)d_l/2$ 点，三层直接相加。
+- **解题要点**：单层对称填充向右借用 $(k_l-1)d_l/2$ 点，三层直接相加。
 - **常见误区**：图省事直接写 `padding="same"`，上线逐块流式拿不到未来帧导致音质暴跌。
 
 </details>
@@ -978,7 +978,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：角频率 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；同基数点积仅依赖相对距离 $m-n$，混基数则残留绝对位置项 $(\omega_i^{(q)}-\omega_i^{(k)})m$。
+- **解题要点**：角频率 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；同基数点积仅依赖相对距离 $m-n$，混基数则残留绝对位置项 $(\omega_i^{(q)}-\omega_i^{(k)})m$。
 - **常见误区**：仅取首对坐标非零时角频率恒为 `1`，会掩盖混基数错相缺陷。
 
 </details>
@@ -1009,7 +1009,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：写出两个长度为 8 的索引序列——`repeat([0,1], 4)` 连续分块，`tile([0,1], 4)` 周期交错。
+- **解题要点**：写出两个长度为 8 的索引序列——`repeat([0,1], 4)` 连续分块，`tile([0,1], 4)` 周期交错。
 - **常见误区**：两者输出张量形状一致且无运行时报错，须写单测断言每个头的分组映射。
 
 </details>
@@ -1044,7 +1044,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <details>
 <summary>提示</summary>
 
-- **解题抓手**：逐项清点大小写、数字 `2026`、称谓 `Dr.`、连读 `gonna`、填充词 `uh`、拼写 `colour` 与货币 `$20`。
+- **解题要点**：逐项清点大小写、数字 `2026`、称谓 `Dr.`、连读 `gonna`、填充词 `uh`、拼写 `colour` 与货币 `$20`。
 - **常见误区**：跨论文直接拼表比 WER，却未锁定同一版本归一化脚本。
 
 </details>

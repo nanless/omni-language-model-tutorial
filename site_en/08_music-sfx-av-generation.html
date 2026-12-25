@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b443b249b1c4">
+<meta name="tutorial-source-digest" content="290e0f1f4f64">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -168,7 +168,7 @@ window.MathJax = {
 <p>Chapters 5–7 covered speech synthesis, multi-stream omni backbones, and audio reasoning. Closing Part II, this chapter traces one unifying architecture—a continuous audio Variational Autoencoder (VAE) paired with a zero-initialized Adaptive Layer Norm (<code>AdaLN-Zero</code>) Diffusion Transformer (DiT) and Optimal-Transport Conditional Flow Matching (OT-CFM)—scaling seamlessly from 10-second sound effects to multi-minute songs, native joint audio-visual diffusion, and dual-stem mix-consistent separation.</p>
 <blockquote>
 <p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong>, assuming <a href="00_math-foundations.html">Chapter 0</a> (STFT/Mel, RoPE), <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> (continuous VAEs and neural codecs), and <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> (OT-CFM straight flows, Euler/Midpoint integration, and CFG). Read §8.1–§8.4 and the 5 core exercises on a first pass, saving answer drawers and extended exercises for a second pass. All 16 pure-NumPy zero-GPU scripts live in <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>; the full 268-repo catalog, matched leaderboards, and four-layer licenses reside in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>, <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
-<p><strong>Minimal Operational Metrics Box #3 (Music, SFX, AV Generation &amp; Separation Core Metrics)</strong>: Five metrics anchor this chapter; full definitions and the four audio evaluation red lines live in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and <a href="23_appendix-advanced-math.html#sec-23-3">Appendix C §23.3</a>.</p>
+<p><strong>Minimal Operational Metrics Box #3 (Music, SFX, AV Generation &amp; Separation Core Metrics)</strong>: Five metrics anchor this chapter; full definitions and the four audio evaluation red lines live in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and <a href="23_appendix-advanced-math.html#sec-23-3">Appendix C §23.3</a>. Intuitively, <strong>FAD</strong> pictures real and generated feature embeddings as two high-dimensional Gaussian ellipsoid clouds, measuring both center separation and shape mismatch; <strong>SI-SDR</strong> compares waveforms sample by sample, so even a perceptually identical <code>1 ms</code> time shift aligns a <code>250 Hz</code> peak with a zero crossing and collapses the score.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Metric / Direction)"><table>
 <thead>
 <tr>
@@ -301,7 +301,7 @@ window.MathJax = {
 <p>Unlike speech—concentrated in <code>80 Hz–8 kHz</code> under strong vocal-tract constraints—general sound effects (SFX) and Foley span <code>20 Hz–20 kHz</code>, combining razor-sharp transients, broadband textures, and room reverberation. Early 2D convolutional U-Nets treated Mel spectrograms like images, violating acoustic physics: translating a <code>200 Hz</code> resonance upward to <code>4,000 Hz</code> changes material and timbre completely rather than shifting a rigid object.</p>
 <p>Switching to <strong>continuous audio VAE + 1D Diffusion Transformer (1D DiT) + Optimal-Transport Flow Matching (OT-CFM)</strong> packs each <code>40–46 ms</code> broadband slice into a single continuous frame vector and models arbitrary temporal dependencies with global self-attention. Flow time $\tau \in [0, 1]$ and conditioning vectors modulate every block through zero-initialized residual valves, stabilizing deep training and rendering high-fidelity broadband audio in <code>10–25</code> ODE steps.</p>
 <h3 id="sec-8-1-1">8.1.1 AdaLN-Zero Zero-Initialized Residual Valves (Core Mechanism 1)</h3>
-<p><strong>Physical Intuition</strong>: Picture the residual gate $\boldsymbol{\alpha}$ at the exit of each attention and feed-forward branch as a water valve. Shutting every valve at step 0 ($\boldsymbol{\alpha}=\mathbf{0}$) sends audio latents straight through the residual highway untouched, preventing deep networks from diverging under random initial weights.</p>
+<p><strong>Physical Intuition</strong>: Picture AdaLN-Zero's three modulation vectors as three mixing-console knobs on each attention and feed-forward branch—$\boldsymbol{\gamma}$ is the channel gain knob (scaling amplitude), $\boldsymbol{\beta}$ is the offset knob (shifting the baseline), and $\boldsymbol{\alpha}$ at the exit is the master water valve. Shutting every valve at step 0 ($\boldsymbol{\alpha}=\mathbf{0}$) sends audio latents straight through the residual highway untouched, preventing deep networks from diverging under random initial weights.</p>
 <p>Given audio latents $\mathbf{X} \in \mathbb{R}^{T \times D}$ and a conditioning vector $\mathbf{c}_{\mathrm{emb}} \in \mathbb{R}^{D_c}$ (summing sinusoidal embeddings of flow time $\tau \in [0, 1]$, duration, and global cues), one DiT block regresses six modulation vectors through a zero-initialized linear layer:</p>
 <p id="eq-8-1" class="equation-anchor">$$\bigl[\boldsymbol{\gamma}_1,\; \boldsymbol{\beta}_1,\; \boldsymbol{\alpha}_1,\; \boldsymbol{\gamma}_2,\; \boldsymbol{\beta}_2,\; \boldsymbol{\alpha}_2\bigr] = \mathbf{W}_{\mathrm{mod}}\,\mathrm{SiLU}(\mathbf{c}_{\mathrm{emb}}) + \mathbf{b}_{\mathrm{mod}} \in \mathbb{R}^{6D} \tag{8-1}$$</p>
 <blockquote>
@@ -356,10 +356,68 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Hand Check &amp; Identity Limit</strong>: Take 2D frame $\mathbf{h}=[1.0, 3.0]^\top$: subtracting mean $2.0$ and dividing by std $1.0$ yields $\bar{\mathbf{h}}=[-1.0, 1.0]^\top$. At zero initialization ($\mathbf{W}_{\mathrm{mod}}=\mathbf{0}, \mathbf{b}_{\mathrm{mod}}=\mathbf{0}$), <a class="eq-ref" href="#eq-8-1">Eq. (8-1)</a> outputs zero so <a class="eq-ref" href="#eq-8-2">Eq. (8-2)</a> satisfies $\mathbf{Y}=\mathbf{Z}=\mathbf{X}$ with exact Jacobian $\partial\mathbf{Z}/\partial\mathbf{X}=\mathbf{I}$ (<code>E08-01</code> confirms <code>0.0</code> error and <code>&lt; 1e-9</code> Jacobian deviation). Once opened to $\boldsymbol{\gamma}=[0.5, -0.5]^\top$ and $\boldsymbol{\beta}=[2.0, -1.0]^\top$, $\tilde{\mathbf{h}}=[1.5(-1.0)+2.0,\; 0.5(1.0)-1.0]^\top=[0.5, -0.5]^\top$.</p>
-<p><strong>Why write <code>(1+γ)</code> instead of bare <code>γ</code>?</strong> At $\boldsymbol{\gamma}=\mathbf{0}$, $(1+\boldsymbol{\gamma})\odot\mathrm{LN}(\mathbf{X})=\mathrm{LN}(\mathbf{X})\ne\mathbf{0}$, supplying non-zero step-0 valve gradient $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1 = \sum_t(\partial\mathcal{L}/\partial\mathbf{Y}_t)\odot\mathrm{Attn}(\mathrm{LN}(\mathbf{X}))_t \ne \mathbf{0}$ to open the valve. Bare $\boldsymbol{\gamma}\odot\mathrm{LN}(\mathbf{X})$ zeroes $\mathbf{H}_1$ and traps $\boldsymbol{\alpha}, \boldsymbol{\gamma}$ at a zero-gradient saddle.</p>
-</blockquote>
+<p><strong>30-Second 4-Step Single-Frame Check &amp; Identity Limit</strong>: At zero initialization ($\mathbf{W}_{\mathrm{mod}}=\mathbf{0}, \mathbf{b}_{\mathrm{mod}}=\mathbf{0}$), <a class="eq-ref" href="#eq-8-1">Eq. (8-1)</a> outputs zero so <a class="eq-ref" href="#eq-8-2">Eq. (8-2)</a> satisfies $\mathbf{Y}=\mathbf{Z}=\mathbf{X}$ with exact Jacobian $\partial\mathbf{Z}/\partial\mathbf{X}=\mathbf{I}$ (<code>E08-01</code> confirms <code>0.0</code> error and <code>&lt; 1e-9</code> Jacobian deviation). Once opened to $\boldsymbol{\gamma}=[0.5, -0.5]^\top$ and $\boldsymbol{\beta}=[2.0, -1.0]^\top$, trace 2D frame $\mathbf{h}=[1.0, 3.0]^\top$ in four steps:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Step / Operation)"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Operation</th>
+<th scope="col">Calculation</th>
+<th scope="col">Output Vector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Raw frame input</td>
+<td>$\mathbf{h}$</td>
+<td><code>[1.0, 3.0]</code></td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Affine-free $\mathrm{LN}$</td>
+<td>Subtract mean <code>2.0</code>, divide by std <code>1.0</code></td>
+<td><code>[-1.0, 1.0]</code></td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Channel scale $(1+\boldsymbol{\gamma})\odot\bar{\mathbf{h}}$</td>
+<td><code>[1.5×(-1.0), 0.5×1.0]</code></td>
+<td><code>[-1.5, 0.5]</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Add shift $+\boldsymbol{\beta}$</td>
+<td><code>[-1.5+2.0, 0.5-1.0]</code></td>
+<td><strong><code>[0.5, -0.5]</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why write <code>(1+γ)</code> instead of bare <code>γ</code>?</strong> The table below contrasts both forms at step-0 zero initialization ($\boldsymbol{\gamma}=\mathbf{0},\ \boldsymbol{\alpha}=\mathbf{0}$):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Scale Formulation / Step-0 Sub-Layer Input)"><table>
+<thead>
+<tr>
+<th scope="col">Scale Formulation</th>
+<th scope="col">Step-0 Sub-Layer Input $\mathbf{H}_1$</th>
+<th scope="col">Gate &amp; Scale Gradients at Step 0</th>
+<th scope="col">Training Startup Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bare <code>γ</code></strong>: $\boldsymbol{\gamma}\odot\mathrm{LN}(\mathbf{X})$</td>
+<td>Identically $\mathbf{0}$ (blanks out attention)</td>
+<td>$\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1=\mathbf{0}$ and $\partial\mathcal{L}/\partial\boldsymbol{\gamma}_1=\mathbf{0}$</td>
+<td>Bidirectional zero-gradient deadlock; valve never opens</td>
+</tr>
+<tr>
+<td><strong>Standard <code>(1+γ)</code></strong>: $(\mathbf{1}+\boldsymbol{\gamma})\odot\mathrm{LN}(\mathbf{X})$</td>
+<td>Preserves $\mathrm{LN}(\mathbf{X})\ne\mathbf{0}$ intact</td>
+<td>$\sum_t(\partial\mathcal{L}/\partial\mathbf{Y}_t)\odot\mathrm{Attn}(\mathrm{LN}(\mathbf{X}))_t\ne\mathbf{0}$</td>
+<td>Gate gradient opens valve immediately, unlocking $\boldsymbol{\gamma}$</td>
+</tr>
+</tbody>
+</table></div>
 <figure id="fig-113" class="book-figure"><a class="figure-original" href="../figures_en/fig113_concept_adaln_zero_dit.png" title="Open full-size figure"><img loading="lazy" alt="Figure 113: Strict Left-to-Right Audio Flow-Matching DiT Dataflow with AdaLN-Zero Modulation, External Dual-CFG &amp; REPA" src="../figures_en/fig113_concept_adaln_zero_dit.png" /></a><figcaption>Figure 113: Strict Left-to-Right Audio Flow-Matching DiT Dataflow with AdaLN-Zero Modulation, External Dual-CFG &amp; REPA</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-113">Figure 113</a> (Verifying Exact Identity)</strong>:</p>
 <ol>
@@ -377,7 +435,7 @@ window.MathJax = {
 \mathbf{z}_1 &= \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \mathbf{v}_\tau, \qquad
 \mathbf{z}_0 = \sigma_\tau \mathbf{z}_\tau + \alpha_\tau \mathbf{v}_\tau
 \end{aligned} \tag{8-3}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -413,25 +471,126 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Hand Check</strong>: At $\tau=0.05$, $\alpha_{0.05}=\sin(0.025\pi)\approx 0.07846$ and $\sigma_{0.05}\approx 0.99692$, giving $\mathrm{SNR}=10\log_{10}(\alpha_\tau^2/\sigma_\tau^2)\approx \mathbf{-22.08\ \mathrm{dB}}$. A <code>+0.001</code> prediction perturbation amplifies by $\sigma_\tau/\alpha_\tau\approx 12.71\times$ under $\epsilon$-prediction (<code>-0.012706</code> error), vs. just $\sigma_\tau\approx 0.9969\times$ under <a class="eq-ref" href="#eq-8-3">Eq. (8-3)</a> $v$-prediction (<code>-0.000997</code>; exact inversion error $2.22\times 10^{-16}$ in <code>E08-02</code>). Limit check: at $\tau=0.5$, $\alpha=\sigma=\sqrt{2}/2$, making both error gains equal to <code>1.0</code>.</p>
-</blockquote>
+<p><strong>Two-Line Trig Elimination &amp; Contrast with $\epsilon$-Prediction</strong>: Multiplying the top two equations in <a class="eq-ref" href="#eq-8-3">Eq. (8-3)</a> by $\alpha_\tau$ and $\sigma_\tau$ and applying $\alpha_\tau^2 + \sigma_\tau^2 = 1$ cancels the cross terms cleanly without division:</p>
+<p>$$\begin{aligned}
+\alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau &= (\alpha_\tau^2+\sigma_\tau^2)\mathbf{z}_1 + (\alpha_\tau\sigma_\tau - \sigma_\tau\alpha_\tau)\mathbf{z}_0 = \mathbf{z}_1, \\
+\sigma_\tau\mathbf{z}_\tau + \alpha_\tau\mathbf{v}_\tau &= (\sigma_\tau\alpha_\tau - \alpha_\tau\sigma_\tau)\mathbf{z}_1 + (\sigma_\tau^2+\alpha_\tau^2)\mathbf{z}_0 = \mathbf{z}_0
+\end{aligned}$$</p>
+<p>Here the cross terms cancel identically, eliminating every denominator. By contrast, classic $\epsilon$-prediction ($\hat{\boldsymbol{\epsilon}}\approx\mathbf{z}_0$) must divide by $\alpha_\tau$:</p>
+<p>$$\hat{\mathbf{z}}_1^{(\epsilon)} = \frac{\mathbf{z}_\tau - \sigma_\tau\,\hat{\boldsymbol{\epsilon}}}{\alpha_\tau}$$</p>
+<p>where vanishing $\alpha_\tau$ near $\tau\to 0$ magnifies small errors drastically. At $\tau=0.05$ ($\alpha_{0.05}\approx 0.07846,\ \sigma_{0.05}\approx 0.99692,\ \mathrm{SNR}\approx\mathbf{-22.08\ \mathrm{dB}}$), applying a <code>+0.001</code> prediction perturbation yields (<code>E08-02</code> exact inversion error $2.22\times 10^{-16}$; limit check $\tau=0.5$ gives equal gain <code>1.0</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Prediction Target / Clean Latent Inversion)"><table>
+<thead>
+<tr>
+<th scope="col">Prediction Target</th>
+<th scope="col">Clean Latent Inversion</th>
+<th scope="col">Error Gain at $\tau=0.05$</th>
+<th scope="col">Error from <code>+0.001</code> Perturbation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$\epsilon$-prediction</strong> (noise)</td>
+<td>$(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$</td>
+<td>$\sigma_\tau/\alpha_\tau\approx\mathbf{12.71\times}$</td>
+<td><code>-0.012706</code> (explodes at low SNR)</td>
+</tr>
+<tr>
+<td><strong>$v$-prediction</strong> (Eq. <code>8-3</code>)</td>
+<td>$\alpha_\tau\mathbf{z}_\tau - \sigma_\tau\hat{\mathbf{v}}_\tau$</td>
+<td>$\sigma_\tau\approx\mathbf{0.9969\times}$</td>
+<td><strong><code>-0.000997</code></strong> (bounded, singularity-free)</td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>Incremental Contrast with OT-CFM Straight Flow (refer to <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> Eqs. <code>5-9</code>–<code>5-10</code>)</strong>: Chapter 5 derived straight OT-CFM interpolation $\mathbf{z}_\tau=(1-\tau)\mathbf{z}_0+\tau\mathbf{z}_1$ and constant velocity $\mathbf{u}_\tau=\mathbf{z}_1-\mathbf{z}_0$. For broadband SFX and full songs, OT-CFM replaces <a class="eq-ref" href="#eq-8-3">Eq. (8-3)</a>'s curved path by driving <strong>curvature to zero</strong>: differentiating <a class="eq-ref" href="#eq-8-3">Eq. (8-3)</a> twice gives $\ddot{\mathbf{z}}_\tau=-(\frac{\pi}{2})^2\mathbf{z}_\tau$ with orthogonal arc-to-chord tortuosity $\rho_{\mathrm{len}}=\pi/(2\sqrt{2})\approx 1.1107$, whereas OT-CFM has zero acceleration, tortuosity <code>1</code>, and zero curvature.</p>
 <p><code>E08-03</code> verifies this order law on 4D latents: curved VP incurs <code>0.2895</code> error under 4-step Euler, dropping to <code>0.0204</code> under 4-step Midpoint (RK2, 8 NFE) and <code>0.0014</code> under 16-step Midpoint, while straight OT-CFM hits exact zero in 1 Euler step. Real neural networks still need <code>10–25</code> steps because crossing conditional paths curve the marginal expectation $\mathbb{E}[\mathbf{z}_1-\mathbf{z}_0\mid\mathbf{z}_\tau,\tau,\mathbf{c}]$; compressing further to 1–4 steps via MeanFlow distillation is covered in <a href="14_streaming-serving-edge.html#sec-14-4">Chapter 14 §14.4</a>.</p>
-<p><strong>Dual-CFG Modality Ordering &amp; Clipping Ceiling (refer to <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> Eq. <code>5-16</code>)</strong>: When conditioning jointly on two heterogeneous signals $(\mathbf{c}_1, \mathbf{c}_2)$—such as video $\mathbf{c}_v$ + text $\mathbf{c}_t$ or lyrics + style—reuse Chapter 5's external chain $\tilde{\mathbf{v}}_\theta=\mathbf{v}_\theta(\varnothing,\varnothing)+w_1(\mathbf{v}_\theta(\mathbf{c}_1,\varnothing)-\mathbf{v}_\theta(\varnothing,\varnothing))+w_2(\mathbf{v}_\theta(\mathbf{c}_1,\mathbf{c}_2)-\mathbf{v}_\theta(\mathbf{c}_1,\varnothing))$. Because chain-rule conditioning is non-commutative, <strong>place the tighter temporal anchor (video frames or lyrics) first as $\mathbf{c}_1$</strong> so the second delta extracts incremental timbre without double-counting.</p>
-<p>Stay within the VAE manifold radius: positively correlated deltas cut diagonally across $(w_v, w_t)$, causing metallic high-frequency screech when summed weights overshoot headroom. In <code>E08-05</code> ($w_1=3.0$, clip radius <code>3.5</code>), sweeping $w_2$ from <code>1.0</code> to <code>10.0</code> sends clipping overflow from <code>0.0</code> to <code>6.379</code>, at <code>1.5×</code> the NFE cost of single CFG.</p>
+<p><strong>Dual-CFG Modality Ordering &amp; Clipping Ceiling (refer to <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> Eq. <code>5-16</code>)</strong>: When conditioning jointly on two heterogeneous signals $(\mathbf{c}_1, \mathbf{c}_2)$—such as video $\mathbf{c}_v$ + text $\mathbf{c}_t$ or lyrics + style—promote Chapter 5's external chain to three aligned lines:</p>
+<p>$$\begin{aligned}
+\tilde{\mathbf{v}}_\theta(\mathbf{z}_\tau, \tau)
+&= \mathbf{v}_\theta(\varnothing, \varnothing) \\
+&\quad + w_1\Bigl(\mathbf{v}_\theta(\mathbf{c}_1, \varnothing) - \mathbf{v}_\theta(\varnothing, \varnothing)\Bigr) \\
+&\quad + w_2\Bigl(\mathbf{v}_\theta(\mathbf{c}_1, \mathbf{c}_2) - \mathbf{v}_\theta(\mathbf{c}_1, \varnothing)\Bigr)
+\end{aligned}$$</p>
+<p>where line 1 is the unconditional velocity, line 2 adds the pure delta of primary anchor $\mathbf{c}_1$ scaled by $w_1$, and line 3 extracts only the incremental detail of $\mathbf{c}_2$ given $\mathbf{c}_1$ scaled by $w_2$. Think of scoring a film scene: first ask the drummer to watch the silent video and lock every hit onto the exact visual impact ($\mathbf{c}_1$), then ask a sound designer to reshape the drum skin from damp wood to crisp metal via text ($\mathbf{c}_2$) without shifting a single beat. Because chain-rule conditioning is non-commutative, <strong>place the tighter temporal anchor (video frames or lyrics) first as $\mathbf{c}_1$</strong>.</p>
+<p>Stay within the VAE manifold radius: positively correlated deltas cut diagonally across $(w_v, w_t)$, causing metallic high-frequency screech when summed weights overshoot headroom (at <code>1.5×</code> single-CFG NFE). In <code>E08-05</code> ($w_1=3.0$, clip radius <code>3.5</code>), four $w_2$ settings show how clipping escalates:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Text Weight (Fixed ) / Combined Norm)"><table>
+<thead>
+<tr>
+<th scope="col">Text Weight $w_2$ (Fixed $w_1=3.0$)</th>
+<th scope="col">Combined Norm $\Vert \tilde{\mathbf{v}}\Vert _2$</th>
+<th scope="col">Clipping Overflow (Past <code>3.5</code>)</th>
+<th scope="col">Perceptual Regime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1.0</code></td>
+<td><code>2.587</code></td>
+<td><strong><code>0.000000</code></strong></td>
+<td>Safely inside manifold; natural timbre</td>
+</tr>
+<tr>
+<td><code>3.0</code></td>
+<td><code>3.836</code></td>
+<td><code>0.336014</code></td>
+<td>Grazing edge; highs start hardening</td>
+</tr>
+<tr>
+<td><code>6.0</code></td>
+<td><code>6.308</code></td>
+<td><code>2.808328</code></td>
+<td>Clearly overdriven; metallic saturation</td>
+</tr>
+<tr>
+<td><code>10.0</code></td>
+<td><code>9.879</code></td>
+<td><strong><code>6.379018</code></strong></td>
+<td>Severe screeching &amp; clipped transients</td>
+</tr>
+</tbody>
+</table></div>
 <figure id="fig-40" class="book-figure"><a class="figure-original" href="../figures_en/fig40_ch08_dual_cfg_pareto.png" title="Open full-size figure"><img loading="lazy" alt="Figure 40: Dual-CFG Weight Pareto Contours and Matched Three-Pass Velocity Vector Geometry" src="../figures_en/fig40_ch08_dual_cfg_pareto.png" /></a><figcaption>Figure 40: Dual-CFG Weight Pareto Contours and Matched Three-Pass Velocity Vector Geometry</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-40">Figure 40</a></strong>: (1) Left <code>(a)</code> shows single-CFG diagonal $w_v=w_t$ stalling at <code>(3.6, 3.6)</code> before crossing the red clipping line $w_v+w_t>9$; decoupling lands the red star <code>(w_v=4.4, w_t=2.7)</code> inside the dark-blue optimum. (2) Right <code>(b)</code> confirms geometrically that green Dual-CFG amplifies visual timing pull horizontally without over-saturating timbre. (3) Keep $w_v+w_t\le 9$, assigning larger weight to the temporal anchor.</p>
 <h3 id="sec-8-1-3">8.1.3 Timing Embeddings, Masked ODE Inpainting &amp; REPA Alignment (Core Mechanism 3)</h3>
-<p><strong>Timing Conditioning &amp; Masked ODE Inpainting</strong>: Stable Audio (<code>arXiv:2402.04825</code>) injects <code>seconds_start</code> and <code>seconds_total</code> embeddings so models separate <em>"intro of a 180 s song"</em> from <em>"a standalone 10 s sound effect"</em> (<code>E08-04</code> measures <code>0.4950</code> cosine between them and <code>0.3009</code> between intro and outro). For local DAW repair (inpainting) with known latents $\mathbf{z}_{\mathrm{known}}$ and binary mask $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^{T}$ (<code>1</code> regenerate, <code>0</code> preserve), clamping preserved frames directly to clean $\mathbf{z}_{\mathrm{known}}$ at $\tau=0.2$ creates a severe SNR seam; instead, clamp preserved frames onto the matching noise-level linear bridge at every step:</p>
+<p><strong>Timing Conditioning &amp; Masked ODE Inpainting</strong>: Stable Audio (<code>arXiv:2402.04825</code>) injects <code>seconds_start</code> and <code>seconds_total</code> embeddings so models separate <em>"intro of a 180 s song"</em> from <em>"a standalone 10 s sound effect"</em> (<code>E08-04</code> measures <code>0.4950</code> cosine between them and <code>0.3009</code> between intro and outro). For local DAW repair (inpainting) with known latents $\mathbf{z}_{\mathrm{known}}$ and binary mask $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^{T}$ (<code>1</code> regenerate, <code>0</code> preserve), picture denoising as lifting fog off a sculpture: at $\tau=0.2$, the regenerated gap still sits under <code>80%</code> fog, so pasting crystal-clear preserved frames next to it creates an audible seam. Clamping preserved frames under the <strong>exact same fog density</strong> at every step lets the whole clip clear smoothly together at $\tau=1$:</p>
 <p id="eq-8-4" class="equation-anchor">$$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-4}$$</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Symbol / Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Role</th>
+<th scope="col">Plain-English Meaning</th>
+<th scope="col">Dimension / Units &amp; Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathbf{m}_{\mathrm{bin}}$</td>
+<td>Control</td>
+<td>Binary temporal mask (<code>1</code> regenerate gap, <code>0</code> preserve)</td>
+<td>$\in\{0,1\}^T$</td>
+</tr>
+<tr>
+<td>$\mathbf{z}_{\mathrm{known}},\ \mathbf{z}_0$</td>
+<td>Input</td>
+<td>Clean preserved context and shared initial Gaussian noise</td>
+<td>Each $\in\mathbb{R}^{T\times D}$</td>
+</tr>
+<tr>
+<td>$\mathbf{z}_\tau^{\mathrm{clamp}}$</td>
+<td>Target</td>
+<td>Matched-noise clamped latent fed into the current ODE step</td>
+<td>$\in\mathbb{R}^{T\times D}$; returns exactly to $\mathbf{z}_{\mathrm{known}}$ at $\tau=1$</td>
+</tr>
+</tbody>
+</table></div>
 <blockquote>
-<p><strong>Symbol Gloss</strong>: $\mathbf{m}_{\mathrm{bin}}\in\{0,1\}^T$ is the temporal edit mask; $\mathbf{z}_{\mathrm{known}}\in\mathbb{R}^{T\times D}$ holds preserved context; $\mathbf{z}_0$ is shared initial Gaussian noise; at $\tau=1$, preserved frames return exactly to $\mathbf{z}_{\mathrm{known}}$.</p>
-<p><strong>30-Second Boundary-Repair Check</strong>: In <code>E08-06</code>, masking <code>[10, 22)</code> and relaxing toward linear boundary interpolation $h$ from frames 9 and 22 ($\mathrm{d}z/\mathrm{d}\tau=h-z$, exact solution $z(1)=h+(z_0-h)/e$) with 16-step Midpoint achieves <strong><code>0.0</code></strong> error across all 20 preserved frames and <code>0.000303</code> ODE integration RMSE vs. <code>0.694878</code> reconstruction RMSE against the hidden sinusoid—cleanly separating numerical error from model prior error.</p>
+<p><strong>30-Second Boundary-Repair Check</strong>: In <code>E08-06</code>, masking <code>[10, 22)</code> and interpolating linear target $h$ from visible boundary frames 9 and 22 defines an <strong>analytic toy integrator benchmark</strong> $\mathrm{d}z/\mathrm{d}\tau=h-z$ (not a neural velocity field; exact closed solution $z(1)=h+(z_0-h)/e$). With 16-step Midpoint, all 20 preserved frames hold <strong><code>0.0</code></strong> error, ODE integration RMSE vs. $z(1)$ is just <code>0.000303</code>, while reconstruction RMSE against the hidden sinusoid is <code>0.694878</code>—cleanly separating numerical error from model prior error.</p>
 </blockquote>
-<p><strong>REPA Intermediate Representation Alignment (Core Mechanism 3)</strong>: Training a randomly initialized audio DiT to learn denoising and high-level semantics from scratch converges slowly. <strong>Representation Alignment (REPA, Yu et al., <code>arXiv:2410.06940</code>)</strong> aligns early-middle DiT layer-$l$ hidden states $\mathbf{h}_t^{(l)}$ via a lightweight training-only head $h_\phi$ to frozen SSL teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame):</p>
+<p><strong>REPA Intermediate Representation Alignment (Core Mechanism 3)</strong>: Training a randomly initialized audio DiT to learn denoising and high-level semantics from scratch converges slowly. <strong>Representation Alignment (REPA, Yu et al., <code>arXiv:2410.06940</code>)</strong> aligns early-middle DiT layer-$l$ hidden states $\mathbf{h}_t^{(l)}$ via a lightweight training-only head $h_\phi$ to frozen SSL teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame). Because higher cosine similarity means tighter alignment (max <code>+1</code>) while gradient descent <em>minimizes</em> loss, the leading <strong>minus sign</strong> turns maximizing similarity into standard minimization (optimum <code>-1</code>):</p>
 <p id="eq-8-5" class="equation-anchor">$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-5}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -472,10 +631,10 @@ window.MathJax = {
 </blockquote>
 <figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures_en/fig41_ch08_otcfm_vs_curved_dit.png" title="Open full-size figure"><img loading="lazy" alt="Figure 41: 2D Vector Field OT-CFM Straight Flow vs. Curved Diffusion Drift and Pedagogical REPA Convergence Acceleration" src="../figures_en/fig41_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>Figure 41: 2D Vector Field OT-CFM Straight Flow vs. Curved Diffusion Drift and Pedagogical REPA Convergence Acceleration</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-41">Figure 41</a></strong>: (1) Left <code>(a)</code> shows 4-step Euler on green OT-CFM hitting the target star cleanly, whereas 4-step Euler on curved diffusion drifts outward to $z_2\approx 2.5$ (red X). (2) Right <code>(b)</code> is a <strong>pedagogical trend illustration (parameterized, not measured training logs)</strong> depicting REPA cutting steps to <code>CLAP-FAD = 2.5</code> from <code>288k</code> to <code>60k</code> (<code>4.8×</code>). (3) OT-CFM compresses <strong>inference steps</strong> while REPA compresses <strong>training steps</strong>, forming the modern 1D audio DiT recipe.</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en&embed=1" data-sim-title="Sim-08 Interactive Lab: OT-CFM Straight ODE Paths, Curved Trajectories & High-CFG Overshoot">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en&embed=1" data-sim-title="Lab 3 Interactive Lab: OT-CFM Straight ODE Paths, Curved Trajectories & High-CFG Overshoot">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Sim-08 Interactive Lab: OT-CFM Straight ODE Paths, Curved Trajectories &amp; High-CFG Overshoot
+      Lab 3 Interactive Lab: OT-CFM Straight ODE Paths, Curved Trajectories &amp; High-CFG Overshoot
       <span class="sim-embed-sub">Adjust step count and CFG sliders to compare straight flows, curved VP drift, and high-CFG metallic clipping counterexamples</span>
     </div>
     <div class="sim-embed-actions">
@@ -491,7 +650,7 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-8-1-4">8.1.4 Representative T2A SFX Landscape &amp; Failure Boundary</h3>
 <p>From 2022 to 2026, SFX generation advanced across three waves: discrete AR/masked tokens (AudioGen, MAGNeT) → Mel 2D U-Net latent diffusion (AudioLDM, Tango) → continuous VAE + 1D DiT flow matching and CoT planning. Five architectural anchors follow (complete lineage, preference tuning, and licenses in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>, <a href="12_multimodal-sft-and-preference.html">Chapter 12</a>, and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Representative System / Architecture &amp; Scale)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Representative System / Architecture &amp; Scale)"><table>
 <thead>
 <tr>
 <th scope="col">Representative System</th>
@@ -539,9 +698,15 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-8-2-1">8.2.1 Frame Budgets, Tempo-Drift Variance Decomposition &amp; Note Collisions (Core Mechanism 4)</h3>
 <p><strong>Physical Intuition</strong>: Generating a four-minute song purely open-loop autoregressively is like asking a band to improvise 100+ bars blindfolded without a metronome—even a <code>2.5 ms</code> rush per bar plus slight jitter accumulates across bars until tempo derails completely by minute three, while high-rate multi-codebook streams balloon to nearly 50,000 tokens.</p>
-<p>For song duration $D$ (<code>s</code>), frame rate $f_r$ (<code>Hz</code>), effective codebook count $Q_{\mathrm{eff}}$, and i.i.d. per-bar timing errors $\delta_k \sim (\mu_{\mathrm{bias}}, \sigma_{\mathrm{jit}}^2)$, sequence length and mean-squared cumulative drift $E_b=\sum_{k=1}^{b}\delta_k$ at bar $b$ satisfy:</p>
+<p><strong>Mean-Squared + Variance Expansion of Tempo Drift</strong>: With i.i.d. per-bar timing errors $\delta_k\sim(\mu_{\mathrm{bias}}, \sigma_{\mathrm{jit}}^2)$, cumulative drift $E_b=\sum_{k=1}^{b}\delta_k$ sums mean and variance separately, and the identity $\mathbb{E}[E_b^2]=(\mathbb{E}[E_b])^2+\mathrm{Var}(E_b)$ expands directly:</p>
+<p>$$\begin{aligned}
+\mathbb{E}[E_b] &= \sum_{k=1}^{b}\mathbb{E}[\delta_k] = b\,\mu_{\mathrm{bias}}, \qquad
+\mathrm{Var}(E_b) = \sum_{k=1}^{b}\mathrm{Var}(\delta_k) = b\,\sigma_{\mathrm{jit}}^2, \\
+\mathbb{E}[E_b^2] &= \bigl(\mathbb{E}[E_b]\bigr)^2 + \mathrm{Var}(E_b) = b^2\,\mu_{\mathrm{bias}}^2 + b\,\sigma_{\mathrm{jit}}^2
+\end{aligned}$$</p>
+<p>Here systematic bias scales quadratically ($b^2$) whereas random jitter scales linearly ($b$)—doubling song length quadruples bias energy while only doubling jitter energy. Pairing this decomposition with song sequence budget $L_{\mathrm{seq}}$ gives:</p>
 <p id="eq-8-6" class="equation-anchor">$$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}}, \qquad \mathbb{E}\!\left[E_b^2\right] = b^2\,\mu_{\mathrm{bias}}^2 + b\,\sigma_{\mathrm{jit}}^2 \tag{8-6}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -583,10 +748,111 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Hand Check &amp; Limit</strong>: For a $D=240\ \mathrm{s}$ song, MusicGen (<code>50 Hz × 4</code>) takes <code>48,000</code> codes, Stable Audio 2 (<code>21.5 Hz</code>) takes <code>5,160</code> frames, HeartCodec (<code>12.5 Hz</code>) takes <code>3,000</code>, and DiffRhythm 2 (<code>5 Hz</code> VAE) takes just <strong><code>1,200</code></strong> (<strong><code>40×</code></strong> shorter than MusicGen). At $\mu_{\mathrm{bias}}=2.5\ \mathrm{ms}, \sigma_{\mathrm{jit}}=14.0\ \mathrm{ms}$, bar $b=96$ reaches theoretical RMS drift $\sqrt{(96\times 2.5)^2 + 96\times 14^2} = \mathbf{276.43\ \mathrm{ms}}$ (exceeding a 120 BPM half-beat <code>250 ms</code>). Across 64 Monte Carlo runs in <code>E08-08</code>, open-loop AR drifts <strong><code>262.61 ms</code></strong>, 8-bar anchoring cuts it to <code>24.78 ms</code>, and global-grid hybrid LM+DiT locks at <strong><code>12.33 ms</code></strong> (<code>&gt;21×</code> reduction). Limit: $\mu_{\mathrm{bias}}=0$ reduces <a class="eq-ref" href="#eq-8-6">Eq. (8-6)</a> to pure Brownian $\sqrt{b}\,\sigma_{\mathrm{jit}}$.</p>
-<p><strong>Low-Rate Symbolic Note Collisions</strong>: Aggressive downsampling risks rhythmic collapse. <code>E08-09</code> shows that 8 consecutive 32nd notes at <code>160 BPM</code> (<code>46.875 ms</code> apart) land on only <code>5</code> distinct frames of a <code>12.5 Hz</code> (<code>80 ms</code>) grid—a <strong><code>37.5%</code></strong> collision rate—whereas symbolic ABC/MIDI scores record pitch and subdivisions losslessly, motivating two-tier "symbolic/structural planner + flow-matching audio renderer" designs.</p>
-</blockquote>
+<p><strong>30-Second Dual-Table Verification &amp; Limit</strong>: (1) <strong>Four-minute ($D=240\ \mathrm{s}$) sequence budget across four models</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (System / Codec / Frame Rate)"><table>
+<thead>
+<tr>
+<th scope="col">System / Codec</th>
+<th scope="col">Frame Rate $f_r$</th>
+<th scope="col">Effective Codebooks $Q_{\mathrm{eff}}$</th>
+<th scope="col">4-Min Length $L_{\mathrm{seq}}$</th>
+<th scope="col">Compression vs. MusicGen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MusicGen</strong> (4-codebook EnCodec)</td>
+<td><code>50 Hz</code></td>
+<td><code>4</code></td>
+<td><code>48,000</code></td>
+<td><code>1.0×</code> (baseline)</td>
+</tr>
+<tr>
+<td><strong>Stable Audio 2</strong> (continuous VAE)</td>
+<td><code>21.5 Hz</code></td>
+<td><code>1</code></td>
+<td><code>5,160</code></td>
+<td><code>9.3×</code></td>
+</tr>
+<tr>
+<td><strong>HeartCodec</strong> (low-rate codes)</td>
+<td><code>12.5 Hz</code></td>
+<td><code>1</code></td>
+<td><code>3,000</code></td>
+<td><code>16.0×</code></td>
+</tr>
+<tr>
+<td><strong>DiffRhythm 2</strong> (5 Hz VAE)</td>
+<td><strong><code>5 Hz</code></strong></td>
+<td><code>1</code></td>
+<td><strong><code>1,200</code></strong></td>
+<td><strong><code>40.0×</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>(2) <strong>96-bar drift check</strong>: At $\mu_{\mathrm{bias}}=2.5\ \mathrm{ms}, \sigma_{\mathrm{jit}}=14.0\ \mathrm{ms}$, bar $b=96$ reaches theoretical RMS drift $\sqrt{(96\times 2.5)^2 + 96\times 14^2} = \mathbf{276.43\ \mathrm{ms}}$ (exceeding a 120 BPM half-beat <code>250 ms</code>). Across 64 Monte Carlo runs in <code>E08-08</code>, open-loop AR drifts <strong><code>262.61 ms</code></strong>, 8-bar anchoring cuts it to <code>24.78 ms</code>, and global-grid hybrid LM+DiT locks at <strong><code>12.33 ms</code></strong> (<code>&gt;21×</code> reduction). Limit: $\mu_{\mathrm{bias}}=0$ reduces <a class="eq-ref" href="#eq-8-6">Eq. (8-6)</a> to pure Brownian $\sqrt{b}\,\sigma_{\mathrm{jit}}$.</p>
+<p>(3) <strong>Low-rate 32nd-note slot collision table (<code>E08-09</code>)</strong>: Aggressive downsampling risks rhythmic collapse. Quantizing 8 consecutive 32nd notes at <code>160 BPM</code> (<code>60,000 / 160 / 8 = 46.875 ms</code> apart) onto a <code>12.5 Hz</code> (<code>80 ms</code>) grid assigns slot $\lfloor t/80\rfloor$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Note Index / Onset Time (ms))"><table>
+<thead>
+<tr>
+<th scope="col">Note Index</th>
+<th scope="col">Onset Time (<code>ms</code>)</th>
+<th scope="col">Assigned Slot $\lfloor t/80\rfloor$</th>
+<th scope="col">Slot &amp; Collision Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td><code>0.000</code></td>
+<td>Slot <code>0</code></td>
+<td>First note in slot <code>0</code></td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>46.875</code></td>
+<td>Slot <code>0</code></td>
+<td><strong>Collision #1</strong> (merges with note 1)</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td><code>93.750</code></td>
+<td>Slot <code>1</code></td>
+<td>Opens slot <code>1</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>140.625</code></td>
+<td>Slot <code>1</code></td>
+<td><strong>Collision #2</strong> (merges with note 3)</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td><code>187.500</code></td>
+<td>Slot <code>2</code></td>
+<td>Opens slot <code>2</code></td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td><code>234.375</code></td>
+<td>Slot <code>2</code></td>
+<td><strong>Collision #3</strong> (merges with note 5)</td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td><code>281.250</code></td>
+<td>Slot <code>3</code></td>
+<td>Opens slot <code>3</code></td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td><code>328.125</code></td>
+<td>Slot <code>4</code></td>
+<td>Opens slot <code>4</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All 8 notes land in <strong><code>0, 0, 1, 1, 2, 2, 3, 4</code></strong>, occupying just <code>5</code> distinct slots with <code>3</code> collisions (<strong><code>3 / 8 = 37.5%</code></strong> collapse)—whereas symbolic ABC/MIDI scores record pitch and subdivisions losslessly, motivating two-tier "symbolic/structural planner + flow-matching audio renderer" designs.</p>
 <figure id="fig-42" class="book-figure"><a class="figure-original" href="../figures_en/fig42_ch08_music_longform_drift.png" title="Open full-size figure"><img loading="lazy" alt="Figure 42: Four-Minute Full-Song Key/Tempo Coherence Evolution &amp; Structured Chorus Self-Similarity Matrix (Mechanism Simulation)" src="../figures_en/fig42_ch08_music_longform_drift.png" /></a><figcaption>Figure 42: Four-Minute Full-Song Key/Tempo Coherence Evolution &amp; Structured Chorus Self-Similarity Matrix (Mechanism Simulation)</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-42">Figure 42</a> (Mechanism Simulation)</strong>: (1) Left <code>(a)</code> samples coherence every 2 s across 0–240 s: unanchored local AR (red dotted) collapses to <code>0.084</code> by 240 s, 8-bar anchoring (blue dashed) stays within <code>0.687–0.910</code>, and global planning + chunked flow (green solid) holds <code>0.864–0.943</code>. (2) Right <code>(b)</code> plots a 6-section self-similarity matrix where shared chorus prototypes create symmetric off-diagonal blue blocks <code>(C1, C2)</code> and <code>(C2, C1)</code>. (3) Always test true chorus recall by ablating the planner on matched prompts alongside blind listening.</p>
 <h3 id="sec-8-2-2">8.2.2 Hybrid LM–DiT Pipeline &amp; Active 2026-12 Full-Song Flagships</h3>
@@ -598,7 +864,7 @@ window.MathJax = {
   -&gt; (4) 48 kHz stereo VAE decodes waveform -&gt; stem balance, -14 LUFS loudness &amp; mono-bass mastering
 </code></pre>
 <p>Five active full-song flagships as of <strong><code>2026-12-25</code></strong> follow, evaluated via <code>Meta Audiobox-Aesthetics</code> Production Quality <code>PQ</code> (1–10), <code>SongEval</code> (1–5), and lyric <code>PER</code> (full matrices including <code>MusicLM / MusicGen / JASCO / HeartMuLa / LeVo 2 / SongGen / StepAudio 3 Music</code> live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Representative System / Architecture &amp; Scale)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Representative System / Architecture &amp; Scale)"><table>
 <thead>
 <tr>
 <th scope="col">Representative System</th>
@@ -648,7 +914,7 @@ window.MathJax = {
 <p><strong>Physical Intuition</strong>: Sound travels at <code>~343 m/s</code> in air, so watching a hammer strike 10 m away lets light arrive instantaneously while sound trails by <code>~29.2 ms</code>. Human brains expect slight audio lag yet reject hearing a crash <em>before</em> impact—giving <strong>ITU-R BT.1359</strong> a sharply <strong>asymmetric</strong> detectability window.</p>
 <p>Using this book's unified signed audio-lead convention $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}}$ (<strong>negative = audio late, positive = audio early</strong>), the ITU-R BT.1359 detectability safe window is:</p>
 <p id="eq-8-7" class="equation-anchor">$$-125\ \mathrm{ms} \;\le\; \Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \;\le\; +45\ \mathrm{ms} \tag{8-7}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -678,10 +944,39 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Hand Check</strong>: On a <code>25 Hz</code> (<code>40 ms</code>/frame) 5-frame sequence with video impact at frame 1 ($\mathbf{v}=[0,1,0,0,0]$) and Foley onset at frame 3 ($\mathbf{a}=[0,0,0,1,0]$), audio trails by 2 frames ($\Delta_{\mathrm{AV}}=-80\ \mathrm{ms}$), passing <code>[-125, +45] ms</code>. Flipping the same <code>80 ms</code> to audio-early ($\Delta_{\mathrm{AV}}=+80\ \mathrm{ms}>+45\ \mathrm{ms}$) immediately feels broken—never report unsigned <code>|DeSync|</code> alone.</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (International Broadcast Standard / Unified Offset)"><table>
+<p><strong>30-Second 5-Frame Alignment Check</strong>: On a <code>25 Hz</code> (<code>40 ms</code>/frame) 5-frame grid with visual impact at frame 1 and Foley onset at frame 3:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Frame Index (25 Hz) / 0 (0 ms))"><table>
+<thead>
+<tr>
+<th scope="col">Frame Index (<code>25 Hz</code>)</th>
+<th scope="col"><code>0</code> (<code>0 ms</code>)</th>
+<th scope="col"><code>1</code> (<code>40 ms</code>)</th>
+<th scope="col"><code>2</code> (<code>80 ms</code>)</th>
+<th scope="col"><code>3</code> (<code>120 ms</code>)</th>
+<th scope="col"><code>4</code> (<code>160 ms</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Video impact $\mathbf{v}$</strong></td>
+<td><code>0</code></td>
+<td><strong><code>1</code> (visual)</strong></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><strong>Audio onset $\mathbf{a}$</strong></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><strong><code>1</code> (2 frames late)</strong></td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Audio trails by 2 frames ($\Delta_{\mathrm{AV}}=40-120=\mathbf{-80\ \mathrm{ms}}$), passing <code>[-125, +45] ms</code>. Flipping the same <code>80 ms</code> to audio-early ($\Delta_{\mathrm{AV}}=+80\ \mathrm{ms}>+45\ \mathrm{ms}$) immediately feels broken—never report unsigned <code>|DeSync|</code> alone.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (International Broadcast Standard / Unified Offset)"><table>
 <thead>
 <tr>
 <th scope="col">International Broadcast Standard</th>
@@ -715,12 +1010,53 @@ window.MathJax = {
 <p id="eq-8-8" class="equation-anchor">$$R[k] = \frac{\sum_{\ell} \tilde{v}[\ell]\,\tilde{a}[\ell + k]}{\|\tilde{\mathbf{v}}\|_2\,\|\tilde{\mathbf{a}}\|_2}, \qquad
 \delta^* = \frac{R[k^* - 1] - R[k^* + 1]}{2\bigl(R[k^* - 1] - 2R[k^*] + R[k^* + 1]\bigr)}, \qquad
 \hat{\Delta}_{\mathrm{AV}} = -\frac{k^* + \delta^*}{f_r} \times 1000\ \mathrm{ms} \tag{8-8}$$</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Symbol / Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Role</th>
+<th scope="col">Plain-English Meaning</th>
+<th scope="col">Dimension / Units &amp; Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\tilde{v}[\ell],\ \tilde{a}[\ell]$</td>
+<td>Input</td>
+<td>Mean-centered visual motion and audio onset envelopes at rate $f_r$</td>
+<td>Real sequences; zero-mean removes DC bias</td>
+</tr>
+<tr>
+<td>$R[k],\ k^*$</td>
+<td>State</td>
+<td>Normalized cross-correlation at lag $k$ and integer peak lag</td>
+<td>$R[k]\in[-1,1]$; $k^*>0$ indicates audio lag</td>
+</tr>
+<tr>
+<td>$\delta^*$</td>
+<td>Target</td>
+<td>Sub-frame vertex offset from 3-point parabola fit</td>
+<td>$\delta^*\in(-0.5, +0.5)$ frames</td>
+</tr>
+<tr>
+<td>$\hat{\Delta}_{\mathrm{AV}}$</td>
+<td>Target</td>
+<td>Signed ITU-R offset estimate (negated from lag convention)</td>
+<td><code>ms</code> (negative = audio late, positive = early)</td>
+</tr>
+</tbody>
+</table></div>
 <blockquote>
-<p><strong>Symbol Gloss</strong>: $\tilde{v}[\ell], \tilde{a}[\ell]$ are zero-mean visual motion and audio spectral-flux onset envelopes; $k^*=\arg\max_k R[k]$ is integer lag (positive = audio late); $\delta^*\in(-0.5,0.5)$ is parabolic sub-frame refinement; the leading minus converts back to signed ITU-R offset. <code>E08-10</code> achieves <strong><code>0.0112 ms</code></strong> max error across <code>{+80, +30, 0, -40, -120, -200} ms</code>. <strong>Failure boundary</strong>: periodic drums require search half-window <code>&lt; half beat</code> to avoid cycle aliasing, and flat envelopes like rain require neural synchronizers such as Synchformer (<code>arXiv:2401.16423</code>).</p>
+<p><strong>Parabolic Derivative Intuition &amp; 3-Point Hand Check</strong>: Fitting a downward parabola $y(x)=ax^2+bx+c$ through $(-1, R[k^*-1]),\ (0, R[k^*]),\ (+1, R[k^*+1])$ and setting $2ax+b=0$ locates the true vertex at $x=-b/(2a)$, giving $\delta^*$ in <a class="eq-ref" href="#eq-8-8">Eq. (8-8)</a>. For <code>100 Hz</code> values $R[k^*-1]=0.80,\ R[k^*]=0.95,\ R[k^*+1]=0.86$, numerator is <code>0.80 - 0.86 = -0.06</code> and denominator is <code>2×(0.80 - 1.90 + 0.86) = -0.48</code>, yielding $\delta^* = -0.06/(-0.48) = \mathbf{+0.125}$ frames (<code>1.25 ms</code> right of $k^*$). <code>E08-10</code> achieves <strong><code>0.0112 ms</code></strong> max error across <code>{+80, +30, 0, -40, -120, -200} ms</code>. <strong>Failure boundary</strong>: periodic drums require search half-window <code>&lt; half beat</code> to avoid cycle aliasing, and flat envelopes like rain require neural synchronizers such as Synchformer (<code>arXiv:2401.16423</code>).</p>
 </blockquote>
-<p><strong>Scaled-RoPE Cross-Rate Phase Locking (Core Mechanism 6)</strong>: Inside a joint Transformer, video latent frames run at $r_v \in \{8, 24, 25\}\ \mathrm{FPS}$ while audio latent frames run at $r_a \in \{21.5, 25, 43.07\}\ \mathrm{Hz}$. Sharing raw RoPE angular frequencies makes audio indices race ahead of video indices, drifting out of phase within seconds. Scaling audio frequencies by $r_v / r_a$ forces identical rotation angles at every physical second $t_{\mathrm{sec}}$, so cross-modal attention depends strictly on physical time difference $t_a - t_v$:</p>
+<p><strong>Scaled-RoPE Cross-Rate Phase Locking (Core Mechanism 6)</strong>: Inside a joint Transformer, video latent frames run at $r_v \in \{8, 24, 25\}\ \mathrm{FPS}$ while audio latent frames run at $r_a \in \{21.5, 25, 43.07\}\ \mathrm{Hz}$. Sharing raw RoPE angular frequencies makes audio indices race ahead of video indices, drifting out of phase within seconds. Scaling audio frequencies by $r_v / r_a$ locks both clocks in two algebraic steps:</p>
+<p>$$\begin{aligned}
+\theta^{(\mathrm{aud})}\,r_a t_a &= \left(\theta^{(\mathrm{vid})}\cdot\frac{r_v}{r_a}\right) r_a t_a = \theta^{(\mathrm{vid})}\,r_v t_a, \\
+\mathbf{R}\!\left(\theta^{(\mathrm{vid})}r_v t_v\right)^\top \mathbf{R}\!\left(\theta^{(\mathrm{vid})}r_v t_a\right) &= \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)
+\end{aligned}$$</p>
+<p>Here step 1 cancels $r_a$ identically to put audio rotation on the video clock, and step 2 uses orthogonal rotation subtraction so inner products depend purely on physical lag $t_a - t_v$:</p>
 <p id="eq-8-9" class="equation-anchor">$$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \implies \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a} \tag{8-9}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -763,7 +1099,8 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Hand Check</strong>: At $t=2.0\ \mathrm{s}$, <code>24 FPS</code> video reaches frame 48 while <code>25 Hz</code> audio reaches frame 50; multiplying audio frequencies by $24/25=0.96$ rotates frame 50 by $50\times 0.96\theta=\mathbf{48\theta}$—exact phase lock. On <code>E08-11</code> ($r_v=25\ \mathrm{Hz}, r_a=43.0664\ \mathrm{Hz}$), unscaled RoPE drifts <code>3.0705 rad</code> (nearly antiphase) by <code>1.0 s</code>, whereas <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a> drops phase error to $10^{-15}\ \mathrm{rad}$ at <code>1.0 s</code> and <code>3.5 s</code>. Extrapolating past training length still needs NTK/YaRN scaling; in chunk-causal streaming, <strong>OmniForcing</strong> (<code>2603.11647</code>) prepends a zero-rotation <strong>Audio Sink Token</strong> to absorb excess attention (<code>E08-11</code>: absorbs <code>74.08%</code> redundant weight, cutting noise norm from <code>2.0799</code> to <code>0.5390</code>).</p>
+<p><strong>30-Second Hand Check &amp; Attention Sink Intuition</strong>: At $t=2.0\ \mathrm{s}$, <code>24 FPS</code> video reaches frame 48 while <code>25 Hz</code> audio reaches frame 50; multiplying audio frequencies by $24/25=0.96$ rotates frame 50 by $50\times 0.96\theta=\mathbf{48\theta}$—exact phase lock (<code>E08-11</code> cuts <code>1.0 s</code> error at <code>25 vs 43.0664 Hz</code> from <code>3.0705 rad</code> to $10^{-15}\ \mathrm{rad}$). Extrapolating past training length still needs NTK/YaRN scaling.</p>
+<p><strong>How does an Attention Sink stop streaming drift?</strong> Softmax forces attention weights at every step to sum to <code>1</code>, so when an audio frame has no relevant past context, leftover probability mass gets dumped onto early normal frames as noise. <strong>OmniForcing</strong> (<code>2603.11647</code>) prepends a zero-rotation, zero-value "acoustic wastebasket" slot (<strong>Audio Sink Token</strong>) that safely absorbs idle weight (<code>E08-11</code>: <code>74.08%</code> absorbed, dropping noise norm from <code>2.0799</code> to <code>0.5390</code>) without tainting real outputs.</p>
 </blockquote>
 <p><img alt="Figure 8-SVG: Cross-Frame-Rate Audio-Visual Scaled-RoPE Phase Locking &amp; ITU-R Asymmetric Sync Window" src="../figures_en/svg/svg_ch08_scaled_rope_av.svg" /></p>
 <p><strong>Three Questions to Read Figure 8-SVG</strong>:</p>
@@ -774,7 +1111,7 @@ window.MathJax = {
 </ol>
 <figure id="fig-43" class="book-figure"><a class="figure-original" href="../figures_en/fig43_ch08_av_sync_offset_curve.png" title="Open full-size figure"><img loading="lazy" alt="Figure 43: ITU-R BT.1359 &amp; EBU R37 Asymmetric Sync Windows and Cross-Modal Onset Cross-Correlation Curves (Mechanism Simulation)" src="../figures_en/fig43_ch08_av_sync_offset_curve.png" /></a><figcaption>Figure 43: ITU-R BT.1359 &amp; EBU R37 Asymmetric Sync Windows and Cross-Modal Onset Cross-Correlation Curves (Mechanism Simulation)</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-43">Figure 43</a> &amp; Audio Demo</strong>: (1) Panel <code>(a)</code> shades <code>ITU-R BT.1359</code> and <code>EBU R37</code> safe bands: shared-clock joint generation (green dashed) stays well inside, while unaligned post-dubbing (orange) spills out. (2) Panel <code>(b)</code> peaks at <code>0 ms</code> when locked and shifts to <code>-120 ms</code> (brushing the <code>-125 ms</code> cliff) when delayed <code>120 ms</code>. (3) Listen to the two shared-gain WAVs from <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> built from real CC0 African ceramic hand-drum impacts plus <code>2.6 kHz</code> visual beat ticks (lower volume first):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audio File (2.56 s, 16 kHz, Shared Gain 0.8722) / RMS / Peak (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Audio File (2.56 s, 16 kHz, Shared Gain 0.8722) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
 <th scope="col">Audio File (2.56 s, 16 kHz, Shared Gain <code>0.8722</code>)</th>
@@ -800,7 +1137,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-8-3-2">8.3.2 Synchronized V2A Foley Representative Matrix</h3>
 <p>Video Foley evolved from frozen T2A adapters (V2A-Mapper, FoleyCrafter, MultiFoley) to joint multimodal flow matching, CoT planning, and motion-tracked stereo. Frame-level sounding/silence controls such as <a href="https://arxiv.org/html/2612.17710v1">StemCue</a> add fine-grained voiceover editing, while AudioX, Kling-Foley, and <code>Kling-Audio-Eval</code> reside in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (V2A Foley Representative / Core Sync &amp; Generation Mechanism)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (V2A Foley Representative / Core Sync &amp; Generation Mechanism)"><table>
 <thead>
 <tr>
 <th scope="col">V2A Foley Representative</th>
@@ -835,7 +1172,7 @@ window.MathJax = {
 <p><strong>Physical Intuition</strong>: Rendering silent video first blinds the video generator to dialogue cadence and impact acoustics, causing lip-sync and collision errors. <strong>Native Joint Audio-Visual Generation (JAVG)</strong> denoises 3D spatiotemporal video patches $\mathbf{z}^{(v)}$ and 1D audio frames $\mathbf{z}^{(a)}$ together from Gaussian noise inside one joint backbone so sight and sound co-evolve at every step.</p>
 <p>Because 2 s of 3D video VAE holds <code>~2.7k</code> patches while 25 Hz audio holds just <code>50</code> frames (<code>~54×</code> token disparity) with different SNR decay rates, JAVG assigns isolated QKV/AdaLN-Zero weights and decoupled flow times $(\tau_v, \tau_a)$ while sharing <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a> physical clocks for bidirectional attention:</p>
 <p id="eq-8-10" class="equation-anchor">$$\mathcal{L}_{\mathrm{JAVG}}(\theta) = \mathbb{E}_{\tau_v,\tau_a,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta^{(v)}(\mathbf{z}_{\tau_v}^{(v)}, \mathbf{z}_{\tau_a}^{(a)}, \tau_v, \tau_a, \mathbf{c}) - (\mathbf{z}_1^{(v)} - \mathbf{z}_0^{(v)})\big\|_2^2 + \lambda_a\,\big\|\mathbf{v}_\theta^{(a)}(\mathbf{z}_{\tau_v}^{(v)}, \mathbf{z}_{\tau_a}^{(a)}, \tau_v, \tau_a, \mathbf{c}) - (\mathbf{z}_1^{(a)} - \mathbf{z}_0^{(a)})\big\|_2^2\Big] \tag{8-10}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -872,13 +1209,13 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Compute &amp; Limit Check</strong>: Two seconds of <code>24 FPS</code> video compressed <code>8×</code> temporally gives 6 steps × $16\times 28=448$ patches = <code>2,688</code> tokens vs. <code>50</code> audio tokens (<code>53.76×</code> ratio). Naive unnormalized summation with $\lambda_a=1$ buries audio gradients by nearly two orders of magnitude, requiring per-modality normalization and tuned $\lambda_a$. Limit: clamping $\mathbf{z}_1^{(v)}$ ($\tau_v\equiv 1$) and training only term 2 reduces <a class="eq-ref" href="#eq-8-10">Eq. (8-10)</a> exactly to synchronized V2A Foley.</p>
+<p><strong>30-Second Compute &amp; Limit Check</strong>: Two seconds of <code>24 FPS</code> video compressed <code>8×</code> temporally gives 6 steps × $16\times 28=448$ patches = <code>2,688</code> tokens vs. <code>50</code> audio tokens (<code>53.76×</code> ratio). If all <code>2,688</code> video tokens and <code>50</code> audio tokens are pooled together into one sequence-wide sum (or divided uniformly by <code>2,738</code> total tokens) with $\lambda_a=1$, audio gradients make up only <code>50 / 2,738 ≈ 1.8%</code> and are drowned <code>~54×</code> by vision; losses must therefore be averaged independently per modality before applying $\lambda_a$. Limit: clamping $\mathbf{z}_1^{(v)}$ ($\tau_v\equiv 1$) and training only term 2 reduces <a class="eq-ref" href="#eq-8-10">Eq. (8-10)</a> exactly to synchronized V2A Foley.</p>
 </blockquote>
 <figure id="fig-114" class="book-figure"><a class="figure-original" href="../figures_en/fig114_concept_joint_av_ltx2.png" title="Open full-size figure"><img loading="lazy" alt="Figure 114: Native Joint Audio-Visual Generation (JAVG): Heterogeneous Latents, Dual-Stream Phase-Locked DiT (ITU-R BT.1359) &amp; Offline vs. Streaming Decoding" src="../figures_en/fig114_concept_joint_av_ltx2.png" /></a><figcaption>Figure 114: Native Joint Audio-Visual Generation (JAVG): Heterogeneous Latents, Dual-Stream Phase-Locked DiT (ITU-R BT.1359) &amp; Offline vs. Streaming Decoding</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-114">Figure 114</a></strong>: (1) Stage ① visualizes the <code>~54×</code> token ratio (<code>~2.7k</code> video vs. <code>50</code> audio). (2) Stage ② runs isolated QKV/AdaLN-Zero streams linked via Scaled-RoPE to hold outputs inside ITU-R tolerances. (3) Stage ③ contrasts offline bidirectional generation (LTX-2.5, OpenMOSS MOVA) with chunk-causal streaming distillation (OmniForcing: <code>~25 FPS</code> single-GPU throughput, <code>~0.7 s</code> first-chunk latency via Audio Sink Token).</p>
 <p><strong>How do spatial patches align with 1D audio without face bounding boxes?</strong> All spatial patches inside video frame $t_v$ share the same time coordinate $p_v=r_v t_v$ while varying only in spatial coordinates $(h,w)$. Cross-modal attention phase-locks audio frame $t_a$ exclusively against the time RoPE channels via <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a>, naturally attending to moving lips or colliding objects at the exact physical millisecond without external face detectors.</p>
 <p>Five active native JAVG flagships as of <strong><code>2026-12-25</code></strong> (earlier dual-tower <code>Ovi / JavisDiT++ / UniVerse-1</code> archived in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Active JAVG Representative / Joint Architecture &amp; Sync)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Active JAVG Representative / Joint Architecture &amp; Sync)"><table>
 <thead>
 <tr>
 <th scope="col">Active JAVG Representative</th>
@@ -921,7 +1258,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-8-4">8.4 Instruction Audio Editing &amp; Prompted Separation (Deep Dive: Meta SAM Audio)</h2>
 <p>Post-production and agent front-ends often need surgical isolation—stripping a car horn from a street interview or extracting lead guitar from a full band mix. Between 2023 and 2026, separation evolved from discriminative time-frequency masks to generative multimodal dual-stem flow matching:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Separation / Editing Line / Paradigm &amp; Conditioning)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (Separation / Editing Line / Paradigm &amp; Conditioning)"><table>
 <thead>
 <tr>
 <th scope="col">Separation / Editing Line</th>
@@ -960,7 +1297,7 @@ window.MathJax = {
 \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \\
 \mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) &= \mathbb{E}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau \mid \mathbf{z}_{\mathrm{mix}}, \mathbf{c}_{\mathrm{text}}, \mathbf{c}_{\mathrm{vis}}, \mathbf{c}_{\mathrm{span}}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\Big] + \lambda_{\mathrm{aux}}\,\mathcal{L}_{\mathrm{aux}}\!\bigl(\mathrm{MLP}_l(\mathbf{h}^{(l)}),\; \mathbf{f}_{\mathrm{AED}}\bigr)
 \end{aligned} \tag{8-11}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -974,7 +1311,19 @@ window.MathJax = {
 <td>$\mathbf{z}_{\mathrm{tgt}},\ \mathbf{z}_{\mathrm{res}}$</td>
 <td>Target</td>
 <td>25 Hz DAC-VAE target and residual stem latents</td>
-<td>Each $\in \mathbb{R}^{T\times 128}$, packed into $\mathbf{x}_1\in\mathbb{R}^{T\times 256}$</td>
+<td>Each $\in \mathbb{R}^{T\times 128}$, packed into clean $\mathbf{x}_1\in\mathbb{R}^{T\times 256}$</td>
+</tr>
+<tr>
+<td>$\mathbf{x}_0,\ \mathbf{x}_\tau,\ \tau$</td>
+<td>State</td>
+<td>Dual-stem Gaussian noise and interpolated state at $\tau\in[0,1]$</td>
+<td>$\mathbf{x}_0,\mathbf{x}_\tau\in\mathbb{R}^{T\times 256}$, regressing velocity $\mathbf{x}_1-\mathbf{x}_0$</td>
+</tr>
+<tr>
+<td>$\mathbf{v}_\theta(\cdot)$</td>
+<td>Model</td>
+<td>Dual-stem DiT predicting <code>256d</code> joint velocity field</td>
+<td>Takes <code>464d</code> concatenated frame stream + text cross-attention</td>
 </tr>
 <tr>
 <td>$\mathbf{z}_{\mathrm{mix}},\ \mathbf{c}_{\mathrm{vis}},\ \mathbf{c}_{\mathrm{span}}$</td>
@@ -989,19 +1338,60 @@ window.MathJax = {
 <td>Injected via per-layer Cross-Attention</td>
 </tr>
 <tr>
-<td>$\mathbf{f}_{\mathrm{AED}},\ \lambda_{\mathrm{aux}}$</td>
+<td>$\mathbf{h}^{(l)},\ \mathrm{MLP}_l,\ \mathbf{f}_{\mathrm{AED}},\ \lambda_{\mathrm{aux}}$</td>
 <td>Control</td>
-<td>Frozen AED/SED teacher frame features and alignment weight</td>
-<td>Applied at early-mid block $l$ (blocks 2/4/6) against drift</td>
+<td>Early-mid layer-$l$ state, projection head, AED/SED teacher &amp; weight</td>
+<td>Applied at blocks 2/4/6 during training only against drift</td>
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Spec Check</strong>: A <code>3.0 s</code> mix at <code>25 Hz</code> spans $T=75$ frames; two target spans <code>[0.4, 1.0] s</code> and <code>[1.8, 2.4] s</code> mark <code>15 + 15 = 30</code> active frames (<code>40.0%</code>), entering the DiT at width <code>256 + 128 + 64 + 16 = 464</code> (<code>E08-15</code>). Inference runs without CFG using 16-step Midpoint ODE ($16\times 2 = \mathbf{32\ \mathrm{NFE}}$/candidate, cutting latent RMSE <code>37.8×</code> vs. 4-step Euler in <code>E08-13</code>), totaling <strong><code>256 NFE</code></strong> across default <code>k=8</code> reranking.</p>
-</blockquote>
+<p><strong>30-Second <code>464d</code> Block List &amp; Midpoint NFE Check</strong>: A <code>3.0 s</code> mix at <code>25 Hz</code> spans $T=75$ frames; two target spans <code>[0.4, 1.0] s</code> and <code>[1.8, 2.4] s</code> mark <code>15 + 15 = 30</code> active frames (<code>40.0%</code>). Five <code>25 Hz</code> streams stack into <strong><code>464d</code></strong> at the DiT entrance (<code>E08-15</code>; T5 text enters via cross-attention):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (Block / Concatenated Stream)"><table>
+<thead>
+<tr>
+<th scope="col">Block</th>
+<th scope="col">Concatenated Stream</th>
+<th scope="col">Width</th>
+<th scope="col">Physical Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Noisy target stem (first half of $\mathbf{x}_\tau$)</td>
+<td><code>128d</code></td>
+<td>Target sound currently being denoised</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Noisy residual stem (second half of $\mathbf{x}_\tau$)</td>
+<td><code>128d</code></td>
+<td>Companion background stem (<code>1+2 = 256d</code>)</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Raw mixture latent $\mathbf{z}_{\mathrm{mix}}$</td>
+<td><code>128d</code></td>
+<td>Full input mixture reference</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Visual mask cue $\mathbf{c}_{\mathrm{vis}}$</td>
+<td><code>64d</code></td>
+<td>SAM 2 + Meta PE visual stream at <code>25 Hz</code></td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Time-span anchor $\mathbf{c}_{\mathrm{span}}$</td>
+<td><code>16d</code></td>
+<td>Frame-level <code>+</code>/<code>&lt;sil&gt;</code> timestamp switches (total <strong><code>464d</code></strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inference runs without CFG. Each candidate uses a <strong>16-step second-order Midpoint ODE</strong>: every step calls the network twice—once at the start to step halfway, then again at the midpoint for a sharper full-step slope—costing $16\times 2 = \mathbf{32\ \mathrm{NFE}}$/candidate (<code>37.8×</code> lower latent RMSE than 4-step Euler in <code>E08-13</code>), totaling <strong><code>256 NFE</code></strong> across default <code>k=8</code> reranking.</p>
 <figure id="fig-115" class="book-figure"><a class="figure-original" href="../figures_en/fig115_concept_sam_audio_dual_stem.png" title="Open full-size figure"><img loading="lazy" alt="Figure 115: Meta SAM Audio Unified Trimodal Separation Architecture: Multimodal Encoding, Dual-Stem Flow DiT &amp; Dual Decoding + Reranking" src="../figures_en/fig115_concept_sam_audio_dual_stem.png" /></a><figcaption>Figure 115: Meta SAM Audio Unified Trimodal Separation Architecture: Multimodal Encoding, Dual-Stem Flow DiT &amp; Dual Decoding + Reranking</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-115">Figure 115</a></strong>: (1) Left encodes <code>48 kHz</code> audio into <code>25 Hz</code> <code>z_mix</code> alongside optional visual masks, time spans, and T5 text. (2) Center packs four <code>25 Hz</code> streams into <code>464d</code> for dual-stem flow DiT while T5 enters every block via cross-attention. (3) Right splits the <code>256d</code> output into <code>48 kHz</code> target and residual stems, reranked across $k=8$ candidates by reference-free <strong>SAJ + CLAP</strong>.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Conditioning Input / Front-End Encoder)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 29 (Conditioning Input / Front-End Encoder)"><table>
 <thead>
 <tr>
 <th scope="col">Conditioning Input</th>
@@ -1043,7 +1433,7 @@ window.MathJax = {
 <p id="eq-8-12" class="equation-anchor">$$\alpha^* = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad
 \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2}, \qquad
 \mathrm{SI\text{-}SDR}(\mathbf{s}, c\hat{\mathbf{s}}) = \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}})\quad (c \ne 0) \tag{8-12}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 30 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -1079,23 +1469,83 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>30-Second Counterexamples</strong>: (1) <strong>Polarity blindness</strong>: <code>E08-14</code> scales $\hat{\mathbf{s}}$ by <code>3.7×</code> with <strong><code>0.0 dB</code></strong> change, yet $c=-1$ (full phase inversion) also leaves $(\alpha')^2=(-\alpha^*)^2$ unchanged while cancelling out when remixed—always verify $\alpha^*>0$. (2) <strong>Generative phase collapse</strong>: for pure tone $\cos(\omega n)$ shifted by $\phi$, $\mathrm{SI\text{-}SDR}=10\log_{10}(\cot^2\phi)$—a mere <code>1 ms</code> shift on a <code>250 Hz</code> sine sets $\phi=\pi/2$ and crashes SI-SDR to $-\infty\ \mathrm{dB}$! That is why generative separators rely on reference-free perceptual judge <strong>SAJ</strong> plus blind listening.</p>
-</blockquote>
-<p><strong>Dual-Stem Mix-Conservation Projection &amp; Best-of-$k$ Reranking</strong>: Let residual $\mathbf{e}_{\mathrm{cons}}=\mathbf{x}_{\mathrm{mix}}-(\hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}})$. When film mastering requires exact null-test mix reconstruction, apply minimum-norm equal-split projection:</p>
+<p><strong>Two-Step Proof of Orthogonal Projection &amp; <code>1 ms @ 250 Hz</code> Collapse</strong>: (1) <strong>Why is $\alpha^*$ an orthogonal drop?</strong> Minimize squared error $J(\alpha)$ with respect to $\alpha$:</p>
+<p>$$J(\alpha) = \|\hat{\mathbf{s}} - \alpha\mathbf{s}\|_2^2 = \|\hat{\mathbf{s}}\|_2^2 - 2\alpha\langle\hat{\mathbf{s}},\mathbf{s}\rangle + \alpha^2\|\mathbf{s}\|_2^2 \;\Longrightarrow\; \frac{\mathrm{d}J}{\mathrm{d}\alpha}=0 \;\Longrightarrow\; \alpha^* = \frac{\langle\hat{\mathbf{s}},\mathbf{s}\rangle}{\|\mathbf{s}\|_2^2}$$</p>
+<p>Here $\alpha^*\mathbf{s}$ is geometrically the foot of the perpendicular dropped from $\hat{\mathbf{s}}$ onto reference line $\mathbf{s}$, leaving error $\hat{\mathbf{s}}-\alpha^*\mathbf{s}$ strictly orthogonal. (2) <strong>Why does a <code>1 ms</code> phase shift break SI-SDR?</strong> Expand shifted pure tone $\hat{s}(t)=\cos(\omega t+\phi)$ against $s(t)=\cos(\omega t)$ and plug in <code>250 Hz</code> (period $T=1/250=4\ \mathrm{ms}$):</p>
+<p>$$\begin{aligned}
+\hat{s}(t) &= \cos(\omega t + \phi) = \underbrace{\cos\phi\,\cos(\omega t)}_{s_\parallel = \alpha^* s} - \underbrace{\sin\phi\,\sin(\omega t)}_{e_\perp} \;\Longrightarrow\; \mathrm{SI\text{-}SDR} = 10\log_{10}\!\left(\frac{\cos^2\phi}{\sin^2\phi}\right) = 10\log_{10}\!\left(\cot^2\phi\right), \\
+\Delta t &= 1\ \mathrm{ms} = \frac{1}{4}\,T_{250\mathrm{Hz}} \;\Longrightarrow\; \phi = \frac{\pi}{2} \;\Longrightarrow\; \cot^2\!\left(\frac{\pi}{2}\right) = 0 \;\Longrightarrow\; \mathrm{SI\text{-}SDR} = -\infty\ \mathrm{dB}
+\end{aligned}$$</p>
+<p>Here step 1 uses orthogonality and equal energy of $\cos(\omega t)$ and $\sin(\omega t)$, and step 2 shows a tiny <code>1 ms</code> lag is a full quarter-period ($\pi/2$) at <code>250 Hz</code>, zeroing the aligned projection. Moreover, while <code>E08-14</code> confirms <code>0.0 dB</code> change under <code>3.7×</code> scaling, full polarity inversion ($c=-1$) also leaves $(\alpha')^2=(-\alpha^*)^2$ untouched yet cancels on remix—always check $\alpha^*>0$. That is why generative separators rely on reference-free perceptual judge <strong>SAJ</strong> (SAM Audio Judge, Meta's 1–5 automatic quality/adherence scorer) plus human listening score <strong>OVR</strong> (Overall, 1–5 scale).</p>
+<p><img alt="Figure 8-SVG-2 SI-SDR Orthogonal Projection and 250 Hz Phase-Shift Trap" src="../figures_en/svg/svg_ch08_sisdr_phase_trap.svg" /></p>
+<p><strong>Two Questions to Read Figure 8-SVG-2</strong>:</p>
+<ol>
+<li><strong>How does the left panel prove scale invariance geometrically?</strong> Dropping a perpendicular from $\hat{\mathbf{s}}$ onto $\mathbf{s}$ splits it into aligned component $\alpha^*\mathbf{s}$ and orthogonal error $\mathbf{e}_\perp=\hat{\mathbf{s}}-\alpha^*\mathbf{s}$; scaling $\hat{\mathbf{s}}$ by any non-zero $c$ scales the right triangle uniformly, preserving angle $\theta$ and $\cot^2\theta$ identically.</li>
+<li><strong>Why does the right panel show a <code>1 ms</code> lag crashing <code>250 Hz</code> SI-SDR to $-\infty\ \mathrm{dB}$?</strong> A <code>250 Hz</code> sine repeats every <code>4 ms</code>, so <code>1 ms</code> is a full quarter-cycle ($\phi=\pi/2$)—lining peaks up with zero crossings so vectors become $90^\circ$ orthogonal even though both tracks sound indistinguishable.</li>
+</ol>
+<p><strong>Dual-Stem Mix-Conservation Projection &amp; Best-of-$k$ Reranking</strong>: Let residual $\mathbf{e}_{\mathrm{cons}}=\mathbf{x}_{\mathrm{mix}}-(\hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}})$. When film mastering requires exact null-test mix reconstruction with edits $\delta_1+\delta_2=\mathbf{e}_{\mathrm{cons}}$, the elementary inequality $a^2+b^2\ge\frac{1}{2}(a+b)^2$ proves that splitting the residual 50/50 uniquely minimizes total squared edit energy:</p>
 <p id="eq-8-13" class="equation-anchor">$$\tilde{\mathbf{s}}_{\mathrm{tgt}} = \hat{\mathbf{s}}_{\mathrm{tgt}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}}, \qquad
 \tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{res}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}} \implies \tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}} \tag{8-13}$$</p>
 <blockquote>
-<p><strong>Symbol Gloss</strong>: $\mathbf{e}_{\mathrm{cons}}\in\mathbb{R}^N$ is the discrepancy between original mix $\mathbf{x}_{\mathrm{mix}}$ and summed stems; splitting it 50/50 minimizes total squared edit energy (<code>E08-14</code> cuts <code>9.85%</code> error to machine zero $6.71\times 10^{-17}$ while holding <code>+15.61 dB</code> SI-SDRi, though half of residual-stem error transfers into target).</p>
+<p><strong>Symbol Gloss &amp; Mini Hand Check</strong>: $\mathbf{e}_{\mathrm{cons}}\in\mathbb{R}^N$ is the discrepancy between original mix $\mathbf{x}_{\mathrm{mix}}$ and summed stems. For one sample with $x_{\mathrm{mix}}=10$, $\hat{s}_{\mathrm{tgt}}=6$, and $\hat{s}_{\mathrm{res}}=2$ (gap $e_{\mathrm{cons}}=+2$), splitting <code>+1</code> to each stem gives $\tilde{s}_{\mathrm{tgt}}=7,\ \tilde{s}_{\mathrm{res}}=3$ (exact sum <code>10</code>) with squared cost $1^2+1^2=2 \lt  2^2+0^2=4$. <code>E08-14</code> cuts <code>9.85%</code> error to machine zero $6.71\times 10^{-17}$ while holding <code>+15.61 dB</code> SI-SDRi (though half of residual-stem error transfers into target).</p>
 </blockquote>
 <p>For $k$ random ODE draws with true quality $Q_j$ (std $\sigma_Q$) correlated at $\rho\in[0,1]$ with reranker score $S_j$ (CLAP + SAJ), selecting $j^*=\arg\max_j S_j$ yields sublinear logarithmic expected gain:</p>
 <p id="eq-8-14" class="equation-anchor">$$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \rho\,\sigma_Q\,\mathbb{E}\!\left[\max_{1 \le j \le k} Z_j\right] \tag{8-14}$$</p>
 <blockquote>
-<p><strong>Symbol Gloss</strong>: $\bar{Q}=\mathbb{E}[Q_j]$ is single-draw mean quality; $\rho$ is judge–human correlation; $\sigma_Q$ is quality spread; i.i.d. standard normals $Z_j\sim\mathcal{N}(0,1)$ grow slowly as $\sim\sqrt{2\ln k}$. In <code>E08-16</code>, calibrated reranking climbs <code>0.0 → +1.46 → +2.06 → +2.90 dB</code> across $k=1,2,4,8$, whereas an uncalibrated OOD judge ($\rho=0$) has theoretical gain <code>0.0 dB</code> (<code>+0.29 dB</code> noise), wasting <code>8×</code> compute.</p>
+<p><strong>Symbol Gloss</strong>: $\bar{Q}=\mathbb{E}[Q_j]$ is single-draw mean quality; $\rho$ is judge–human correlation; $\sigma_Q$ is quality spread; i.i.d. standard normals $Z_j\sim\mathcal{N}(0,1)$ grow slowly as $\sim\sqrt{2\ln k}$. The table below maps compute vs. gain across $k\in\{1,2,4,8,16\}$, locating the <strong><code>k = 8</code> sweet spot</strong>:</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 31 (Candidates / Total NFE (32k))"><table>
+<thead>
+<tr>
+<th scope="col">Candidates $k$</th>
+<th scope="col">Total NFE (<code>32k</code>)</th>
+<th scope="col">Expected Peak $\mathbb{E}[\max Z_j]$</th>
+<th scope="col"><code>E08-16</code> Calibrated Gain</th>
+<th scope="col">Cost-Benefit Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td><code>32</code></td>
+<td><code>0.0000</code></td>
+<td><code>0.000 dB</code></td>
+<td>Baseline single draw; occasional artifacts</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>64</code></td>
+<td><code>0.5642</code></td>
+<td><code>+1.459 dB</code></td>
+<td>Largest marginal jump from first doubling</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>128</code></td>
+<td><code>1.0294</code></td>
+<td><code>+2.064 dB</code></td>
+<td>Steady quality climb at moderate cost</td>
+</tr>
+<tr>
+<td><strong><code>8</code> (default knee)</strong></td>
+<td><strong><code>256</code></strong></td>
+<td><strong><code>1.4237</code></strong></td>
+<td><strong><code>+2.902 dB</code></strong></td>
+<td>Golden balance of quality and compute</td>
+</tr>
+<tr>
+<td><code>16</code></td>
+<td><code>512</code> (<code>2×</code> cost)</td>
+<td><code>1.7661</code> (<code>+0.34</code> only)</td>
+<td>Diminishing (<code>+0.62</code> sim units in Fig. 44b)</td>
+<td>Doubles compute for slim audible gain</td>
+</tr>
+</tbody>
+</table></div>
+<p>Under an uncalibrated OOD judge ($\rho=0$), theoretical gain drops to <code>0.0 dB</code> (<code>+0.29 dB</code> noise in <code>E08-16</code>), wasting <code>8×</code> compute.</p>
 <figure id="fig-44" class="book-figure"><a class="figure-original" href="../figures_en/fig44_ch08_sam_audio_stem_snr.png" title="Open full-size figure"><img loading="lazy" alt="Figure 44: Meta SAM Audio Six-Domain Text-Prompted Separation SAJ/OVR Scores &amp; Test-Time Best-of-k Diminishing Returns" src="../figures_en/fig44_ch08_sam_audio_stem_snr.png" /></a><figcaption>Figure 44: Meta SAM Audio Six-Domain Text-Prompted Separation SAJ/OVR Scores &amp; Test-Time Best-of-k Diminishing Returns</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-44">Figure 44</a> &amp; Four-Stem Listening Demo</strong>: (1) Left <code>(a)</code> quotes Paper Table 10 6-domain means (1–5 scale): FlowSep <code>SAJ 2.27 / OVR 2.42</code>, AudioSep <code>2.67 / 2.85</code>, dual-stem SAM Audio <strong><code>SAJ 4.52 / OVR 4.09</code></strong>. (2) Right <code>(b)</code> pinpoints <code>k=8</code> (<code>256 NFE</code>) as the cost-benefit knee—doubling to <code>k=16</code> (<code>512 NFE</code>) adds only <code>0.62</code> sim units. (3) Audition the four shared-gain WAVs from <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> built from real CC0 Bach grand piano and African ceramic hand-drum masters (lower volume first):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Audio Clip (16 kHz, Shared Gain 0.8596) / RMS / Peak (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 32 (Audio Clip (16 kHz, Shared Gain 0.8596) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip (16 kHz, Shared Gain <code>0.8596</code>)</th>
@@ -1138,7 +1588,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-8-5">8.5 Failure-Boundary Summary &amp; 16 Zero-GPU Exercises (E08-01 – E08-16)</h2>
 <h3 id="sec-8-5-1">8.5.1 Chapter-Wide Mechanism Failure-Boundary Matrix</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Mechanism Module / Valid Regime)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 33 (Mechanism Module / Valid Regime)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism Module</th>
@@ -1180,7 +1630,7 @@ window.MathJax = {
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 </code></pre>
 <p>The <strong>5 core exercises</strong> (<code>E08-01</code>, <code>E08-05</code>, <code>E08-08</code>, <code>E08-10</code>, <code>E08-14</code>) appear inline, with the remaining <strong>11 extended exercises</strong> inside the collapsible drawer below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Tier / Exercise IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 34 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1353,7 +1803,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
     </footer>
   </main>
   </div>

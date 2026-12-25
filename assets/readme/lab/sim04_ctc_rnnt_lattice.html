@@ -120,6 +120,13 @@ main.sim-shell {
   padding: 1.15rem 1.35rem 2.2rem;
 }
 
+html.is-embed,
+html.lab-embed,
+html.is-embed body,
+html.lab-embed body {
+  background: transparent;
+}
+
 html.is-embed main.sim-shell, html.lab-embed main.sim-shell {
   max-width: 100%;
   padding: 0.7rem 0.9rem 1.1rem;
@@ -909,7 +916,7 @@ details.math-disclosure summary {
         </div>
 
         <details class="math-disclosure">
-          <summary data-i18n="rnntMathSum">展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-4 / 4-7 一致）</summary>
+          <summary data-i18n="rnntMathSum">展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-3 / 4-4 一致）</summary>
           <div class="formula-block" id="rnntMathBody">标准 RNN-T (0-based t ∈ [0, T-1], u ∈ [0, U]):
   α(0, 0) = 0 (对数域)
   α(t, u) = logsumexp( α(t-1, u) + ln P(ε | t-1, u),  α(t, u-1) + ln P(y_u | t, u-1) )
@@ -1618,7 +1625,7 @@ if (typeof window !== "undefined") {
       rLegUp: "↑ 发射非空 token y_{u+1}（Δu=1）",
       rLegTdt: "↗ TDT 跨帧跳步（Δt∈{1,2,4}）",
       rLegBest: "高亮粗线 = 最优路径（Viterbi）",
-      rnntMathSum: "展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-4 / 4-7 一致）",
+      rnntMathSum: "展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 式 4-3 / 4-4 一致）",
       cmpTitle: "03 / CTC（1D 条件独立）vs RNN-T（2D 历史依赖）vs TDT（2D 跨帧跳步）几何本质对照",
       thDim: "比较维度",
       thCtc: "CTC（1D 时间轴折叠）",
@@ -1700,7 +1707,7 @@ if (typeof window !== "undefined") {
       rLegUp: "↑ Emit token y_{u+1} (Δu=1)",
       rLegTdt: "↗ TDT Duration Skip (Δt∈{1,2,4})",
       rLegBest: "Bold Path = Optimal (Viterbi)",
-      rnntMathSum: "Show exact RNN-T / TDT recursion (matches ch05/core/ctc_rnnt_beam.py Eq. 4-4 / 4-7)",
+      rnntMathSum: "Show exact RNN-T / TDT recursion (matches ch05/core/ctc_rnnt_beam.py Eqs. 4-3 / 4-4)",
       cmpTitle: "03 / Geometric Comparison: CTC (1D Independent) vs RNN-T (2D Autoregressive) vs TDT (Skip)",
       thDim: "Dimension",
       thCtc: "CTC (1D Time Collapse)",

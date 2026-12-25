@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b443b249b1c4">
+<meta name="tutorial-source-digest" content="290e0f1f4f64">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -232,7 +232,7 @@ window.MathJax = {
 <p>Engineering practice has established five complementary anti-forgetting defenses acting on parameter isolation, scaling regularization, target distributions, data mixing, and modular topology:</p>
 <ol>
 <li><strong>Frozen backbone plus modality-routed adapters (MoLoRA)</strong>: <strong>Phi-4-Multimodal</strong> (<code>arXiv:2503.01743</code>) and <strong>Freeze-Omni</strong> (<code>arXiv:2411.00774</code>) lock <code>100%</code> of base text weights and activate dedicated low-rank matrices $\mathrm{LoRA}_A$ and projectors only on audio paths. Pure-text queries bypass the audio branch entirely, guaranteeing zero drift on text algebraically.</li>
-<li><strong>SALMONN Activation Tuning</strong>: LoRA yields an effective weight $\mathbf{W}' = \mathbf{W} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}$. <strong>SALMONN</strong> (<code>arXiv:2310.13289</code>) showed that short-transcript overfitting is merely an oversized scale $\alpha / r$ masking the base backbone. Lowering $\alpha / r$ to roughly <code>2.0</code> at inference restores cross-modal emergence; self-generating a handful of long replies at reduced scale and tuning for <code>~12</code> steps at full scale permanently removes the suppression.</li>
+<li><strong>SALMONN Activation Tuning</strong>: LoRA yields an effective weight $\mathbf{W}' = \mathbf{W} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}$—picture base weight $\mathbf{W}$ as the narrator's native voice, adapter $\mathbf{B}\mathbf{A}$ as an add-on audio speaker, and $\alpha / r$ as its <strong>external volume knob</strong>. <strong>SALMONN</strong> (<code>arXiv:2310.13289</code>) showed that short-transcript overfitting is merely an oversized knob masking the backbone: turning $\alpha / r$ down to <code>~2.0</code> at inference restores cross-modal emergence, and tuning for <code>~12</code> steps on a few self-generated long replies at full scale removes the suppression permanently.</li>
 <li><strong>Self-generated cross-modal context distillation</strong>: External human labels deviate stylistically from the base model's native distribution. <strong>DiVA</strong> (<code>arXiv:2410.02678</code>) passes transcripts into the frozen text base as a teacher and pulls the audio student toward it via forward KL divergence, surpassing earlier full-tuned models with <code>~3,500 h</code> of data at under <code>1%</code> of the compute; <strong>DeSTA2.5-Audio</strong> scales this approach to <code>DeSTA-AQA5M</code>.</li>
 <li><strong>Roughly <code>50%</code> pure-text replay</strong>: When full-parameter unfreezing is needed for deep acoustic reasoning, every batch must preserve roughly half pure-text replay. <strong>Moshi</strong> (<code>arXiv:2410.00037</code>) keeps <code>50%</code> text in Stage 1, <strong>MiMo-Audio</strong> (<code>arXiv:2512.23808</code>) uses <code>2.6T</code> text against <code>2.4T</code> audio (<code>~52%</code> text), and <strong>GLM-4-Voice</strong> (<code>arXiv:2412.02612</code>) synthesizes interleaved audio-text streams directly from web prose.</li>
 <li><strong>Thinker–Talker decoupling and sparse MoE</strong>: <strong>Qwen2.5-Omni</strong> (<code>arXiv:2503.20215</code>) and <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>) keep semantic planning inside the Thinker while isolating high-rate acoustic codebook prediction in a separate Talker, preventing acoustic residual gradients from eroding core language representations.</li>
@@ -291,7 +291,55 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Once the projector maps acoustic features onto the equivalent text latent space, $\mathcal{L}_{\mathrm{distill}}$ approaches zero without altering the language backbone's style or reasoning chains. In the <code>E12-03</code> 8D linear-probe comparison against a <code>1.0000</code> text baseline, naive full fine-tuning reaches <code>0.7937</code> on audio while text drops to <code>0.6750</code>. Adding <code>50%</code> text replay lifts text back to <code>0.8438</code>, SALMONN 12-step activation tuning recovers it to <code>0.7688</code>, MoLoRA preserves exact <code>0.0</code> text KL drift (<code>1.0000</code> text, <code>0.7375</code> audio), and self-generated KL distillation holds <code>1.0000</code> text while achieving the highest audio accuracy of <code>0.8438</code> (cross-modal KL <code>0.0774</code>).</p>
+<p>Once the projector maps acoustic features onto the equivalent text latent space, $\mathcal{L}_{\mathrm{distill}}$ approaches zero without altering the language backbone. The table below summarizes the head-to-head <code>E12-03</code> 8D linear-probe benchmark (text baseline <code>1.0000</code>) across all five defenses:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Anti-Forgetting Defense (E12-03 Benchmark) / Text Acc)"><table>
+<thead>
+<tr>
+<th scope="col">Anti-Forgetting Defense (<code>E12-03</code> Benchmark)</th>
+<th scope="col" style="text-align: right;">Text Acc</th>
+<th scope="col" style="text-align: right;">Audio Acc</th>
+<th scope="col" style="text-align: right;">Drift / Alignment Metric</th>
+<th scope="col">Operational Profile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive full fine-tuning (no guard)</td>
+<td style="text-align: right;"><code>0.6750</code></td>
+<td style="text-align: right;"><code>0.7937</code></td>
+<td style="text-align: right;">Severe text drop</td>
+<td>Heaviest voice tax</td>
+</tr>
+<tr>
+<td><code>50%</code> pure-text replay</td>
+<td style="text-align: right;"><code>0.8438</code></td>
+<td style="text-align: right;"><code>0.6813</code></td>
+<td style="text-align: right;">Major forgetting cut</td>
+<td>Suited to full-param CPT</td>
+</tr>
+<tr>
+<td>SALMONN 12-step activation tuning</td>
+<td style="text-align: right;"><code>0.7688</code></td>
+<td style="text-align: right;"><code>0.7438</code></td>
+<td style="text-align: right;">Mild recovery</td>
+<td>Lifts short-transcript suppression</td>
+</tr>
+<tr>
+<td><strong>MoLoRA frozen text backbone</strong></td>
+<td style="text-align: right;"><strong><code>1.0000</code></strong></td>
+<td style="text-align: right;"><code>0.7375</code></td>
+<td style="text-align: right;">Text KL drift <strong><code>0.0</code></strong></td>
+<td>Algebraic zero-drift guarantee</td>
+</tr>
+<tr>
+<td><strong>Self-generated KL distill (Eq. <code>12-1</code>)</strong></td>
+<td style="text-align: right;"><strong><code>1.0000</code></strong></td>
+<td style="text-align: right;"><strong><code>0.8438</code></strong></td>
+<td style="text-align: right;">Cross-modal KL <code>0.0774</code></td>
+<td>Zero text loss &amp; top audio acc</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-12-1-3">12.1.3 Text-Replay Forgetting Dynamics (ODE) and the Pareto Knee</h3>
 <p>Temperature-scaled multi-domain mixing ($p_d \propto N_d^{1/T_{\mathrm{mix}}}$) and its oversampling trade-offs were derived in full in <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-5-3">Chapter 11 §11.5.3 (including Figure 55)</a>; the formulas are summarized in the collapsible card below for quick reference. Once full-parameter fine-tuning begins in Stage 4, the decisive control knob becomes the <strong>pure-text replay ratio $\rho \in [0, 1]$</strong>.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
@@ -311,13 +359,13 @@ $$</p>
 <p>Here $N_d > 0$ is the raw size of domain $d$ in shared units (tokens or hours), $N_{\max} = \max_{d' \in \{1,\dots,D\}} N_{d'}$ prevents log-sum-exp overflow, and $T_{\mathrm{mix}} > 0$ is dimensionless. The sampling probability $p_d(T_{\mathrm{mix}}) \in (0, 1)$ sums to $1$, the oversampling factor $\kappa_d(T_{\mathrm{mix}}) > 0$ equals $1$ when unadjusted, and the Shannon entropy $H(p) \in [0, \ln D]$ is measured in <code>nats</code>.</p>
 <p>On the two-domain hand example $N = [100, 1]$ at $T_{\mathrm{mix}} = 2$, $p_2 = 1/11 \approx 0.090909$ and $\kappa_2 = 101/11 \approx 9.1818\times$. On the four-domain corpus (<code>2600B / 1800B / 400B / 50B</code>), dialect shares at $T_{\mathrm{mix}} \in \{1, 2, 5\}$ are <code>1.031% / 5.869% / 14.777%</code>, and $T_{\mathrm{mix}} = 1000$ sits at $L_1 = 0.001364$ from uniform. Under budget $B$, domain $d$ averages $E_d = B p_d / N_d$ epochs.</p>
 </details>
-<p><strong>Intuition</strong>: Picture full-parameter fine-tuning as a tug-of-war. At every optimization step, the audio fraction $1 - \rho$ pulls weights toward auditory tasks while eroding base text skill at forgetting rate $\gamma_f$. Meanwhile, the text-replay fraction $\rho$ pulls weights back toward the original text basin at recovery rate $\gamma_r$. The two forces settle at a dynamic equilibrium that moves smoothly with $\rho$.</p>
+<p><strong>Intuition</strong>: Picture full-parameter fine-tuning as a tug-of-war split into two terms: a <strong>decay term</strong> $-\gamma_f(1-\rho)(r_{\mathrm{txt}} - r_{\min})$ (the larger the audio share $1-\rho$ and distance above floor $r_{\min}$, the harder it drags retention down) and a <strong>recovery term</strong> $+\gamma_r\rho(1 - r_{\mathrm{txt}})$ (the larger the text-replay share $\rho$ and gap below <code>1</code>, the faster it restores retention). Setting decay equal to recovery ($\frac{dr_{\mathrm{txt}}}{ds} = 0$) solves for the dynamic equilibrium $r_{\mathrm{txt}}^{\infty}(\rho)$.</p>
 <h4 id="h4-core-equation-1-first-order-text-rep">Core Equation 1: First-Order Text-Replay ODE and Bimodal Closed-Form Solution (<code>E12-02</code>)</h4>
 <p id="eq-12-4" class="equation-anchor">$$
 \frac{d r_{\mathrm{txt}}}{ds} = -\gamma_f (1 - \rho)\left(r_{\mathrm{txt}} - r_{\min}\right) + \gamma_r \rho \left(1 - r_{\mathrm{txt}}\right)
 \tag{12-4}
 $$</p>
-<p>Here $r_{\mathrm{txt}}(s)$ is the normalized text-retention ratio at step $s$, $\rho \in [0, 1]$ is the pure-text replay ratio, and $\gamma_f, \gamma_r > 0$ are the forgetting and recovery rates. Solving this first-order linear ODE via an integrating factor and pairing it with exponential audio acquisition yields the closed-form solution:</p>
+<p>Here $r_{\mathrm{txt}}(s)$ is the normalized text-retention ratio at step $s$, $\rho \in [0, 1]$ is the pure-text replay ratio, and $\gamma_f, \gamma_r > 0$ are the forgetting and recovery rates. With total relaxation rate $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$, the gap to equilibrium decays exponentially, yielding the closed-form bimodal trajectories:</p>
 <p id="eq-12-5" class="equation-anchor">$$
 \begin{aligned}
 r_{\mathrm{txt}}^{\infty}(\rho) &= \frac{\gamma_r \rho + \gamma_f (1 - \rho) r_{\min}}{\gamma_f (1 - \rho) + \gamma_r \rho}, \qquad
@@ -327,7 +375,7 @@ r_{\mathrm{txt}}(S) = r_{\mathrm{txt}}^{\infty}(\rho) + \left(1 - r_{\mathrm{txt
 \end{aligned}
 \tag{12-5}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -388,12 +436,58 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Sanity Check</strong> (matches <code>E12-02</code>): Set $\mathrm{Acc}_{\mathrm{base}} = 0.78$, $\mathrm{Acc}_{\mathrm{floor}} = 0.30$ (so $r_{\min} = 0.30 / 0.78 \approx 0.3846$), $\mathrm{Acc}_{\mathrm{ceil}} = 0.86$, rates $\gamma_f = 0.0024$, $\gamma_r = 0.0060$, $\gamma_a = 0.0048$, and $S = 1000$. First, at zero replay ($\rho = 0$), $\lambda_{\mathrm{tot}} = 0.0024$ and $r_{\mathrm{txt}}(1000) = 0.3846 + 0.6154 e^{-2.4} = 0.4404$, so text falls to <strong><code>0.3435</code></strong> (voice tax drop <code>0.4365</code>) while audio hits <code>0.8529</code>. Second, at balanced replay ($\rho = 0.50$), $\lambda_{\mathrm{tot}} = 0.0042$ and $r_{\mathrm{txt}}^{\infty} = 0.8242$, keeping text at <strong><code>0.6449</code></strong> and audio at <strong><code>0.7820</code></strong>. Third, at pure text ($\rho = 1$), text stays <code>0.7800</code> while audio is <code>0.0</code>. Scanning the bimodal harmonic mean on a fine grid places the Pareto knee at <strong><code>ρ* = 0.55</code></strong> (peak <strong><code>0.7086</code></strong>), matching empirical Moshi (<code>50%</code>) and MiMo-Audio (<code>52%</code>) practice.</p>
+<p><strong>30-Second Sanity Check</strong> (<code>E12-02</code>): Set $\mathrm{Acc}_{\mathrm{base}} = 0.78$, $\mathrm{Acc}_{\mathrm{floor}} = 0.30$ ($r_{\min} \approx 0.3846$), $\mathrm{Acc}_{\mathrm{ceil}} = 0.86$, $\gamma_f = 0.0024$, $\gamma_r = 0.0060$, $\gamma_a = 0.0048$, and $S = 1000$. Four operating points are compared below; optimal knee <strong><code>ρ* = 0.55</code></strong> matches empirical Moshi (<code>50%</code>) and MiMo-Audio (<code>52%</code>) schedules:</p>
 </blockquote>
-<details class="tutorial-disclosure details-proof tutorial-solution" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Integrating-Factor Solution of Eq. 12-4 and Strict Concavity Behind the Pareto Knee</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Text Replay / Rate)"><table>
+<thead>
+<tr>
+<th scope="col">Text Replay $\rho$</th>
+<th scope="col" style="text-align: right;">Rate $\lambda_{\mathrm{tot}}$</th>
+<th scope="col" style="text-align: right;">Equilibrium $r_{\mathrm{txt}}^{\infty}$</th>
+<th scope="col" style="text-align: right;">Text Acc $\mathrm{Acc}_{\mathrm{txt}}$</th>
+<th scope="col" style="text-align: right;">Audio Acc $\mathrm{Acc}_{\mathrm{aud}}$</th>
+<th scope="col" style="text-align: right;">Bimodal Harmonic Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.00</code> (audio-only)</td>
+<td style="text-align: right;"><code>0.00240</code></td>
+<td style="text-align: right;"><code>0.3846</code></td>
+<td style="text-align: right;"><strong><code>0.3435</code></strong> (<code>-0.4365</code>)</td>
+<td style="text-align: right;"><code>0.8529</code></td>
+<td style="text-align: right;"><code>0.4898</code></td>
+</tr>
+<tr>
+<td><code>0.50</code> (<code>50%</code> replay)</td>
+<td style="text-align: right;"><code>0.00420</code></td>
+<td style="text-align: right;"><code>0.8242</code></td>
+<td style="text-align: right;"><strong><code>0.6449</code></strong></td>
+<td style="text-align: right;"><strong><code>0.7820</code></strong></td>
+<td style="text-align: right;"><code>0.7069</code></td>
+</tr>
+<tr>
+<td><strong><code>0.55</code> (optimal knee)</strong></td>
+<td style="text-align: right;"><code>0.00438</code></td>
+<td style="text-align: right;"><code>0.8483</code></td>
+<td style="text-align: right;"><strong><code>0.6631</code></strong></td>
+<td style="text-align: right;"><strong><code>0.7608</code></strong></td>
+<td style="text-align: right;"><strong><code>0.7086</code></strong></td>
+</tr>
+<tr>
+<td><code>1.00</code> (text-only)</td>
+<td style="text-align: right;"><code>0.00600</code></td>
+<td style="text-align: right;"><code>1.0000</code></td>
+<td style="text-align: right;"><code>0.7800</code></td>
+<td style="text-align: right;"><code>0.0000</code></td>
+<td style="text-align: right;"><code>0.0000</code></td>
+</tr>
+</tbody>
+</table></div>
+<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Deviation Substitution for Eq. 12-4 and Strict Concavity Behind the Pareto Knee</summary>
 <ol>
-<li><strong>Integrating-factor closed form</strong>: Grouping the $r_{\mathrm{txt}}$ terms on the right side of <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a> yields the standard first-order linear ODE $\frac{d r_{\mathrm{txt}}}{ds} + \lambda_{\mathrm{tot}} r_{\mathrm{txt}} = \lambda_{\mathrm{tot}} r_{\mathrm{txt}}^{\infty}(\rho)$. Multiplying both sides by the integrating factor $e^{\lambda_{\mathrm{tot}} s}$ turns the left side into $\frac{d}{ds}\bigl(e^{\lambda_{\mathrm{tot}} s} r_{\mathrm{txt}}(s)\bigr)$. Integrating from $0$ to $S$ with $r_{\mathrm{txt}}(0) = 1$ yields <a class="eq-ref" href="#eq-12-5">Eq. (12-5)</a>.</li>
+<li><strong>Intuitive substitution (no integrating factor needed)</strong>: Collect $r_{\mathrm{txt}}$ terms on the right side of <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a> into $\frac{d r_{\mathrm{txt}}}{ds} = -\lambda_{\mathrm{tot}}\bigl(r_{\mathrm{txt}} - r_{\mathrm{txt}}^{\infty}(\rho)\bigr)$. Define the deviation from equilibrium $u(s) \triangleq r_{\mathrm{txt}}(s) - r_{\mathrm{txt}}^{\infty}(\rho)$. Because $r_{\mathrm{txt}}^{\infty}(\rho)$ is constant in $s$, the ODE simplifies to standard exponential decay $\frac{du}{ds} = -\lambda_{\mathrm{tot}} u$, with solution $u(S) = u(0) e^{-\lambda_{\mathrm{tot}} S}$. Substituting $u(0) = 1 - r_{\mathrm{txt}}^{\infty}(\rho)$ back into $r_{\mathrm{txt}}(S) = r_{\mathrm{txt}}^{\infty}(\rho) + u(S)$ produces <a class="eq-ref" href="#eq-12-5">Eq. (12-5)</a>.</li>
 <li><strong>Strict concavity and knee mechanism</strong>: Let $\eta_r = \gamma_r / \gamma_f$ denote the recovery-to-forgetting ratio, so $r_{\mathrm{txt}}^{\infty}(\rho) = r_{\min} + (1 - r_{\min})\frac{\eta_r \rho}{(1 - \rho) + \eta_r \rho}$. Differentiating twice gives $\frac{d^2 r_{\mathrm{txt}}^{\infty}}{d\rho^2} = (1 - r_{\min})\frac{-2\eta_r(\eta_r - 1)}{[1 + (\eta_r - 1)\rho]^3}$. Whenever recovery outpaces forgetting ($\eta_r > 1$; in <code>E12-02</code>, $\eta_r = 2.5$), the second derivative is strictly negative: text retention climbs steeply at low $\rho$ and flattens beyond <code>0.50</code>, creating a smooth harmonic-mean knee in <code>0.45–0.60</code> (see <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-5-3">Chapter 11 Figure 55</a>).</li>
 </ol>
 </details>
@@ -408,6 +502,7 @@ $$</p>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
+      <a class="btn-link" href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Open Fullscreen</a>
     </div>
   </div>
   <div class="sim-embed-stage"></div>
@@ -434,7 +529,11 @@ $$</p>
 <h3 id="sec-12-2-2">12.2.2 Synthetic Spoken Dialogue Engines and Multi-Stream Loss Masking</h3>
 <p>Real-world recordings rarely supply large-scale dual-track corpora for multi-turn spoken assistant QA, mid-turn barge-in recovery, or acoustic chain-of-thought. Modern SFT pipelines therefore rely on a four-step synthesis engine. First, <strong>spoken rewriting</strong> strips Markdown tables and code blocks while injecting pauses and backchannels, as in <strong>VoiceAssistant-400K</strong> (<code>arXiv:2408.16725</code>) and <strong>InstructS2S-200K</strong> (<code>arXiv:2409.06666</code>). Second, <strong>multi-voice rendering or token-only shortcuts</strong> assign diverse zero-shot cloned voices to user turns and a fixed persona voice to the assistant, while <strong>GLM-4-Voice</strong> maps text straight into discrete speech tokens via a lightweight model to bypass neural vocoders.</p>
 <p>Third, <strong>dual-track full-duplex mixing</strong> aligns user channel $U(t)$ and assistant channel $A(t)$ on a shared clock, injecting barge-in cutoffs, short backchannels, and random room impulse responses (RIRs) for noise robustness. Fourth, <strong>acoustic chain-of-thought and hard preference pairs</strong> add reasoning and expressive contrast, exemplified by <strong>Audio-Reasoner</strong>'s <code>1.2M</code> <code>CoTA</code> traces (<code>arXiv:2503.02318</code>) and <strong>Step-Audio-EditX</strong> emotion-edit pairs (<code>arXiv:2511.03601</code>).</p>
-<p>When dual-stream, multi-codebook sequences enter autoregressive cross-entropy training, <strong>loss masking and codebook weighting</strong> determine whether silence and acoustic residuals drown out semantic gradients. Three rules govern the design: user microphone tokens $U_t$ are external inputs and stay masked at <code>0</code>; assistant silence <code>&lt;PAD&gt;</code> frames follow Moshi's convention of halving weight to <code>0.5</code>; and the first semantic codebook weight $\alpha_{\mathrm{sem}}$ greatly exceeds residual acoustic weights $\alpha_{\mathrm{aco}}$, while a stage gate $\mathbb{I}_{\mathrm{aud}} = 0$ can disable audio heads during Stage 1 comprehension warmup.</p>
+<p>When dual-stream, multi-codebook sequences enter autoregressive cross-entropy training, <strong>loss masking and codebook weighting</strong> determine whether silence and acoustic residuals drown out semantic gradients. Start with the <strong>one-line three-block skeleton</strong>:</p>
+<blockquote>
+<p><strong>Three-Block Skeleton</strong>: <code>Total Loss = -(1 / Effective Weight) × Sum over Frames [ (1) Assistant Text Block + Audio Switch × ( (2) Layer-1 Semantic Block + (3) Layers 2..Q Residual Acoustic Block ) ]</code></p>
+</blockquote>
+<p>Two design choices make the formula click immediately. First, <strong>each frame follows a strict word → semantic → residual order</strong>: predict assistant word $W_t$ from causal history $\mathcal{H}_{\lt t}$, condition on $W_t$ to predict layer-1 semantic code $\tilde{V}_{t,1}$, and then condition on earlier layers $\tilde{V}_{t,\lt q}$ to fill in acoustic details. Second, <strong>why weight <code>&lt;PAD&gt;</code> silence at <code>0.5</code> instead of <code>0</code> or <code>1</code>?</strong> Zero weight stops the model from ever learning when to stay quiet, while weight <code>1</code> lets long stretches of silence dilute content-word gradients; Moshi's <code>0.5</code> compromise preserves turn rhythm without drowning out spoken words (user mic $U_t$ stays masked at <code>0</code>).</p>
 <h4 id="h4-core-equation-2-multi-stream-loss-ma">Core Equation 2: Multi-Stream Loss Masking and Stage Audio Gate (<code>E12-06</code>)</h4>
 <p>Let $\pi_\theta$ denote the conditional policy probability of the multi-stream autoregressive model (identical to $p_\theta$ in Eq. <code>12-1</code>, standardized as $\pi_\theta$ across post-training chapters per global notation <code>N5</code>), $T$ the total sequence steps, and the tilde <code>~</code> the time-delayed audio token stream aligned across codebook depth (see Chapter 6 delay patterns):</p>
 <p id="eq-12-7" class="equation-anchor">$$
@@ -450,7 +549,7 @@ Z_w &= \sum_{t=1}^{T}\alpha_{\mathrm{txt}}\, m_t^{\mathrm{txt}} + \mathbb{I}_{\m
 \end{aligned}
 \tag{12-7}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -511,12 +610,9 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote class="callout callout-calc">
-<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/></svg><strong>30-Second Sanity Check</strong>: Start with a 4-step toy example where $T = 4$ (two content words at <code>m=1.0</code>, two <code>&lt;PAD&gt;</code> frames at <code>m=0.5</code>), $Q = 3$, $\alpha_{\mathrm{txt}} = 1$, $\alpha_{\mathrm{sem}} = 10$, $\alpha_{\mathrm{aco}} = 1$, and $\mathbb{I}_{\mathrm{aud}} = 1$. The joint denominator is $Z_w = (1.0 + 0.5 + 1.0 + 0.5) + 4 \times (10 + 2 \times 1) = 3.0 + 48.0 = \mathbf{51.0}$, and the semantic codebook claims $10 / 12 = \mathbf{83.33\%}$ of the audio weight. Next, check the 8-codebook <code>E12-06</code> run ($Q = 8, T = 20$): Stage 1 audio loss is identically <strong><code>0.0</code></strong> (text loss <code>3.7085</code>). Enabling Stage 2 gives the semantic layer $10 / (10 + 7) = \mathbf{58.82\%}$ of audio weight, cutting weighted audio loss from <code>4.50774</code> (uniform) to <code>3.72934</code> and yielding a joint total loss of <strong><code>3.72846</code></strong>.</p>
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/></svg><strong>30-Second Sanity Check</strong>: Start with the 4-step toy table below ($T = 4, Q = 3, \alpha_{\mathrm{txt}} = 1, \alpha_{\mathrm{sem}} = 10, \alpha_{\mathrm{aco}} = 1, \mathbb{I}_{\mathrm{aud}} = 1$). The joint denominator is $Z_w = (1.0 + 0.5 + 1.0 + 0.5) + 4 \times (10 + 2 \times 1) = 3.0 + 48.0 = \mathbf{51.0}$, and the semantic layer claims $10 / 12 = \mathbf{83.33\%}$ of audio weight. In the 8-codebook <code>E12-06</code> run ($Q = 8, T = 20$), Stage 1 audio loss is exact <strong><code>0.0</code></strong> (text loss <code>3.7085</code>); Stage 2 assigns $10 / (10 + 7) = \mathbf{58.82\%}$ audio weight to layer 1, cutting weighted audio loss from <code>4.50774</code> (uniform) to <code>3.72934</code> and joint loss to <strong><code>3.72846</code></strong>.</p>
 </blockquote>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Decomposition of Joint Denominator vs. Per-Branch Diagnostics and Four-Step Toy Mask Table</summary>
-<p>Per-branch diagnostics normalize text loss by $\sum_t m_t^{\mathrm{txt}}$ and audio loss by $T(\alpha_{\mathrm{sem}} + (Q - 1)\alpha_{\mathrm{aco}})$, so the joint loss $\mathcal{L}_{\mathrm{ms}}$ is exactly the convex combination of the two branch losses weighted by their effective denominator shares. The table below expands the 4-step toy mask channel by channel:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Time Step / User Mic Stream)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Time Step / User Mic Stream)"><table>
 <thead>
 <tr>
 <th scope="col">Time Step $t$</th>
@@ -557,6 +653,9 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Decomposition of Joint Denominator vs. Per-Branch Diagnostics</summary>
+<p>Per-branch diagnostics normalize text loss by $\sum_t m_t^{\mathrm{txt}}$ and audio loss by $T(\alpha_{\mathrm{sem}} + (Q - 1)\alpha_{\mathrm{aco}})$, so the joint loss $\mathcal{L}_{\mathrm{ms}}$ is exactly the convex combination of the two branch losses weighted by their effective denominator shares $\frac{\sum_t \alpha_{\mathrm{txt}} m_t^{\mathrm{txt}}}{Z_w}$ and $\frac{\mathbb{I}_{\mathrm{aud}} T(\alpha_{\mathrm{sem}} + (Q-1)\alpha_{\mathrm{aco}})}{Z_w}$.</p>
 </details>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Setting equal weights across all codebooks ($\alpha_{\mathrm{sem}} = \alpha_{\mathrm{aco}} = 1$) in an 8-layer or deeper RVQ multi-stream model lets the 7 high-entropy acoustic residual layers consume <code>87.5%</code> of the audio gradient, degrading lexical coherence and causing frequent word drops.</p>
@@ -567,12 +666,13 @@ $$</p>
 <p>Sequential <code>.tar</code> streaming shards (WebDataset and Lhotse Shar, <code>arXiv:2110.12561</code>) and the storage I/O design of <code>cu_seqlens</code> leak-free block-diagonal masks were presented in <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-3-3">Chapter 11 §11.3.3 (including Figure 148)</a>. In Stage 4 spoken-dialogue fine-tuning, a single batch often mixes 2-second quick replies with 40-second monologues; naive zero-padding to the longest clip allows quadratic $O(L^2)$ self-attention to turn empty padding into a massive compute sink.</p>
 <p><strong>Intuition</strong>: Think of naive padded batching as dispatching four 100-seat buses to carry <code>[10, 12, 15, 100]</code> passengers—three buses run nearly empty. FlashAttention <code>varlen</code> packing seats everyone compactly on one train car while sliding invisible dividers (<code>cu_seqlens</code> block-diagonal masks) between groups so every seat is filled without cross-talk.</p>
 <h4 id="h4-core-equation-3-variable-length-batc">Core Equation 3: Variable-Length Batch Padding Waste and Quadratic Attention Overhead (<code>E12-07</code>)</h4>
+<p>Discretizing clip $i$ of duration $d_i$ seconds at frame rate $f_r$ yields exact token length $L_i = \lceil d_i f_r \rceil$ (ceiling preserves the final partial frame), giving padding waste and theoretical attention FLOP speedup:</p>
 <p id="eq-12-8" class="equation-anchor">$$
 W_{\mathrm{pad}} = 1 - \frac{\sum_{i=1}^{B} L_i}{B \cdot L_{\max}}, \qquad
 \mathrm{Speedup}_{\mathrm{attn}} = \frac{\sum_{b} B_b L_{\max, b}^{2}}{\sum_{i} L_i^{2}}
 \tag{12-8}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -621,8 +721,42 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote class="callout callout-calc">
-<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/></svg><strong>30-Second Sanity Check</strong>: For four dialogues of lengths <code>[10, 12, 15, 100]</code> (<code>137</code> real tokens), naive zero-padding expands the tensor to $4 \times 100 = 400$ tokens, wasting $W_{\mathrm{pad}} = 1 - 137 / 400 = \mathbf{65.75\%}$. Self-attention work jumps from true block-diagonal cost $10^2 + 12^2 + 15^2 + 100^2 = 10{,}469$ to $4 \times 100^2 = 40{,}000$, a <strong><code>3.82×</code></strong> compute overhead. On the 512 heavy-tailed clips in <code>E12-07</code> (<code>1–45 s</code> at <code>12.5 Hz</code>), fixed-16 batches waste <strong><code>68.49%</code></strong> of tokens (<code>31.51%</code> utilization), Lhotse 8-bucket sampling cuts waste to <strong><code>20.21%</code></strong> (<code>3.87×</code> attention speedup), and FlashAttention <code>varlen</code> into 2048-token containers pushes waste down to <strong><code>0.90%</code></strong> (<strong><code>99.10%</code></strong> utilization, <strong><code>6.53×</code></strong> attention FLOP reduction, and exact <strong><code>0.0</code></strong> cross-example attention leakage).</p>
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/></svg><strong>30-Second Sanity Check</strong>: For four dialogues <code>[10, 12, 15, 100]</code> (<code>137</code> real tokens), naive zero-padding stretches to <code>400</code> tokens ($W_{\mathrm{pad}} = 1 - 137 / 400 = \mathbf{65.75\%}$) and blows attention ops from $10^2 + 12^2 + 15^2 + 100^2 = 10{,}469$ to $40{,}000$ (<strong><code>3.82×</code></strong> overhead). Across the <code>512</code> heavy-tailed clips (<code>1–45 s</code>, <code>12.5 Hz</code>) in <code>E12-07</code>:</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Batching Strategy (E12-07, 512 Heavy-Tailed Clips) / Padding Waste)"><table>
+<thead>
+<tr>
+<th scope="col">Batching Strategy (<code>E12-07</code>, <code>512</code> Heavy-Tailed Clips)</th>
+<th scope="col" style="text-align: right;">Padding Waste $W_{\mathrm{pad}}$</th>
+<th scope="col" style="text-align: right;">Utilization</th>
+<th scope="col" style="text-align: right;">Attention FLOP Speedup</th>
+<th scope="col" style="text-align: right;">Cross-Sample Leak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed-16 padded batches (baseline)</td>
+<td style="text-align: right;"><code>68.49%</code></td>
+<td style="text-align: right;"><code>31.51%</code></td>
+<td style="text-align: right;"><code>1.00×</code></td>
+<td style="text-align: right;"><code>0.0</code></td>
+</tr>
+<tr>
+<td>Lhotse 8-bucket dynamic batching</td>
+<td style="text-align: right;"><code>20.21%</code></td>
+<td style="text-align: right;"><code>79.79%</code></td>
+<td style="text-align: right;"><code>3.87×</code></td>
+<td style="text-align: right;"><code>0.0</code></td>
+</tr>
+<tr>
+<td><strong>FlashAttention <code>varlen</code> (<code>2048</code> bins)</strong></td>
+<td style="text-align: right;"><strong><code>0.90%</code></strong></td>
+<td style="text-align: right;"><strong><code>99.10%</code></strong></td>
+<td style="text-align: right;"><strong><code>6.53×</code></strong></td>
+<td style="text-align: right;"><strong><code>0.0</code></strong></td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Conditions for Block-Diagonal Causal Masks to Prevent Cross-Utterance Leakage</summary>
 <p>After concatenating multiple clips into a 1D packed sequence of length $L_{\mathrm{pack}} = \sum_{m=1}^{M} L_m$, the dataloader must pass both the cumulative boundary vector $\mathrm{cu\_seqlens} = [0, L_1, L_1 + L_2, \dots, L_{\mathrm{pack}}]$ and per-segment reset position indices so RoPE phase restarts at position $0$ for every clip. The block-diagonal mask satisfies $M_{p,q} = 1$ if and only if indices $p, q$ lie in the same segment $[c_{m-1}, c_m)$ and $q \le p$; all cross-segment pairs are set to $-\infty$ before Softmax, guaranteeing that cross-dialogue attention weight sums strictly to <code>0.0</code>.</p>
@@ -646,7 +780,7 @@ $$</p>
 <li><strong>Expressive and style-controlled spoken alignment</strong>: <strong>OpenOmni</strong> (<code>arXiv:2501.04561</code>), <strong>Step-Audio-AQAA</strong> (<code>arXiv:2506.08967</code>), and <strong>UltraVoice</strong> (<code>arXiv:2510.22588</code>) build multi-style spoken preference corpora covering emotion, pace, loudness, and accent.</li>
 </ol>
 </details>
-<p><strong>Intuition</strong>: Conventional RLHF first trains a standalone reward judge and then iterates policy gradients against a reference anchor. DPO instead inverts the closed-form KL-regularized optimal policy and discovers that the log-probability ratio relative to the reference model <strong>already serves as an implicit ruler</strong>. Subtracting loser from winner under the same prompt cancels the intractable partition constant identically, turning preference learning into binary cross-entropy that widens the implicit margin.</p>
+<p><strong>Three-Sentence Core Intuition of DPO</strong>: (1) <strong>Relative gain (implicit reward)</strong>: $\ln\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$ measures not absolute score, but how much <em>more</em> the updated policy likes an utterance than the frozen reference does. (2) <strong>Binary cross-entropy</strong>: feeding the winner-minus-loser gain difference $\Delta_{\mathrm{DPO}}$ into $-\ln\sigma(\Delta_{\mathrm{DPO}})$ turns alignment into logistic classification pushing the gap positive. (3) <strong>Inverted-rank push $\sigma(-\Delta_{\mathrm{DPO}})$</strong>: gradients scale by $\sigma(-\Delta_{\mathrm{DPO}})$—when the model ranks the pair backward ($\Delta_{\mathrm{DPO}} \lt  0$), push nears full <code>1</code> to correct it; once comfortably positive, push tapers toward <code>0</code> automatically.</p>
 <h4 id="h4-core-equation-4-dpo-closed-form-impl">Core Equation 4: DPO Closed-Form Implicit Margin, Loss, and Adaptive Gradients (<code>E12-08</code>)</h4>
 <p id="eq-12-9" class="equation-anchor">$$
 \begin{aligned}
@@ -664,7 +798,7 @@ $$</p>
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_l \mid x)} = +\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}})
 \tag{12-10}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -719,39 +853,47 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Sanity Check (Basic Check + 30-Second Long-Audio Sign-Flip Hand Math)</strong>:</p>
+<p><strong>30-Second Sanity Check (Basic Check + Pure Length-Triggered 30-Second Sign Flip)</strong>:</p>
 <ol>
-<li><strong>Basic check</strong>: Set $\beta_{\mathrm{DPO}} = 0.25$, $\ln\pi_\theta(y_w) = -8.0$, $\ln\pi_{\mathrm{ref}}(y_w) = -9.5$, $\ln\pi_\theta(y_l) = -11.0$, and $\ln\pi_{\mathrm{ref}}(y_l) = -10.5$. The implicit rewards are $+0.375$ and $-0.125$, giving $\Delta_{\mathrm{DPO}} = +0.50$, loss $\ln(1 + e^{-0.50}) \approx \mathbf{0.474077}$, and winner gradient $-0.25\,\sigma(-0.50) \approx \mathbf{-0.094385}$. In <code>E12-08</code>, analytical gradients match central finite differences to <code>7.18e-11</code>, and at $\pi_\theta = \pi_{\mathrm{ref}}$ the loss equals $\ln 2 \approx 0.693147$ identically.</li>
-<li><strong>30-second audio sign-flip hand calculation (<code>25 Hz</code> semantic stream)</strong>: Compare two renditions of the same script—a naturally paced 30 s winner $y_w$ (<code>750</code> tokens) versus a rushed 15 s loser $y_l$ (<code>375</code> tokens) at $\beta_{\mathrm{DPO}} = 0.1$, using the exact per-token means from <code>E12-08</code> below. Even though $y_w$ beats $y_l$ by <code>+0.25</code> per token, <strong>Pathway 1 (unnormalized sum inversion)</strong> sums negative log-probabilities over twice as many tokens, leaving total log-likelihood <code>-825.0</code> below the loser's <code>-506.25</code> by <strong><code>318.75 nats</code></strong>. Under <strong>Pathway 2 (length-amplified reference drift)</strong>, a tiny <code>-0.08</code> shift times <code>750</code> becomes <code>-60.0</code> while <code>+0.07</code> times <code>375</code> becomes <code>+26.25</code>, flipping the DPO margin negative to $\Delta_{\mathrm{DPO}} = 0.1 \times (-60.0 - 26.25) = \mathbf{-8.625}$ and driving loss to <code>8.6252</code>. The <code>160 vs 80</code> token pair in <code>E12-08</code> likewise flips to <strong><code>-1.84</code></strong> with total log-likelihood <code>68.0 nats</code> lower.</li>
+<li><strong>Basic check</strong>: Set $\beta_{\mathrm{DPO}} = 0.25$, $\ln\pi_\theta(y_w) = -8.0$, $\ln\pi_{\mathrm{ref}}(y_w) = -9.5$, $\ln\pi_\theta(y_l) = -11.0$, and $\ln\pi_{\mathrm{ref}}(y_l) = -10.5$. Implicit rewards are $+0.375$ and $-0.125$, giving $\Delta_{\mathrm{DPO}} = +0.50$, loss $\ln(1 + e^{-0.50}) \approx \mathbf{0.474077}$, and winner gradient $-0.25\,\sigma(-0.50) \approx \mathbf{-0.094385}$ (<code>E12-08</code> finite-difference error <code>7.18e-11</code>; $\pi_\theta = \pi_{\mathrm{ref}}$ gives exact $\ln 2 \approx 0.693147$).</li>
+<li><strong>30-second pure length-ratio sign flip (<code>25 Hz</code> stream, $\beta_{\mathrm{DPO}} = 0.1$)</strong>: Give the winner policy mean <code>-1.10</code> vs. reference <code>-1.02</code> (per-token shift <strong><code>-0.08</code></strong>) and the loser policy mean <code>-1.35</code> vs. reference <code>-1.25</code> (per-token shift <strong><code>-0.10</code></strong>, strictly worse). <strong>At matched length (15 s vs. 15 s, <code>375 vs 375</code>)</strong>, total shifts are <code>-30.00</code> vs. <code>-37.50</code>, giving $\Delta_{\mathrm{DPO}} = 0.1 \times (-30.00 - (-37.50)) = \mathbf{+0.75 > 0}$ (loss <code>0.3869</code>)—ranking is completely right. Once the winner stretches naturally to <strong>30 s (<code>750 vs 375</code>, <code>2.0×</code> ratio)</strong>: unnormalized total log-prob <code>-825.00</code> trails <code>-506.25</code> by <code>318.75 nats</code>, and winner total shift doubles to <code>-60.00</code>, flipping $\Delta_{\mathrm{DPO}} = 0.1 \times (-60.00 - (-37.50)) = \mathbf{-2.25 \lt  0}$ (loss <code>2.3502</code>). Crossing critical ratio $|-0.10|/|-0.08| = \mathbf{1.25\times}$ flips a valid ranking purely by length—matching <a class="fig-ref" href="#fig-157">Figure 157</a>'s <code>&gt;1.227×</code> zero-crossing mechanism (<code>E12-08</code> and Figure 12-SVG also illustrate opposite-sign reference drift <code>-0.08</code> vs. <code>+0.07</code> amplifying further to <code>-1.84</code> / <code>-8.625</code>).</li>
 </ol>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (30 s vs. 15 s Speech Pair (25 Hz) / Length (tokens))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (30 s vs. 15 s Speech Pair (25 Hz, ) / Length (tokens))"><table>
 <thead>
 <tr>
-<th scope="col">30 s vs. 15 s Speech Pair (<code>25 Hz</code>)</th>
+<th scope="col">30 s vs. 15 s Speech Pair (<code>25 Hz</code>, $\beta_{\mathrm{DPO}}=0.1$)</th>
 <th scope="col" style="text-align: right;">Length (tokens)</th>
-<th scope="col" style="text-align: right;">Policy Mean Log-Prob</th>
-<th scope="col" style="text-align: right;">Unnormalized Sum</th>
-<th scope="col" style="text-align: right;">Ref Mean Log-Prob</th>
-<th scope="col" style="text-align: right;">Total Shift vs. Ref</th>
+<th scope="col" style="text-align: right;">Policy Mean / Sum</th>
+<th scope="col" style="text-align: right;">Ref Mean / Shift</th>
+<th scope="col" style="text-align: right;">Total Shift</th>
+<th scope="col" style="text-align: right;">DPO Margin $\Delta_{\mathrm{DPO}}$</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Equal-length control: $y_w$ / $y_l$ (15 s vs. 15 s)</td>
+<td style="text-align: right;"><code>375</code> / <code>375</code></td>
+<td style="text-align: right;"><code>-1.10</code> / <code>-1.35</code></td>
+<td style="text-align: right;"><code>-1.02</code> (<code>-0.08</code>) / <code>-1.25</code> (<code>-0.10</code>)</td>
+<td style="text-align: right;"><code>-30.00</code> / <code>-37.50</code></td>
+<td style="text-align: right;"><strong><code>+0.75</code></strong> (correct order)</td>
+</tr>
+<tr>
 <td><strong>Winning long clip $y_w$ (30 s natural pauses)</strong></td>
-<td style="text-align: right;"><code>750</code></td>
-<td style="text-align: right;"><strong><code>-1.10</code></strong></td>
-<td style="text-align: right;"><strong><code>-825.00</code></strong> (<code>318.75</code> lower)</td>
-<td style="text-align: right;"><code>-1.02</code></td>
-<td style="text-align: right;"><code>(-0.08) × 750 = -60.00</code></td>
+<td style="text-align: right;"><strong><code>750</code></strong></td>
+<td style="text-align: right;"><code>-1.10</code> / <strong><code>-825.00</code></strong></td>
+<td style="text-align: right;"><code>-1.02</code> / <strong><code>-0.08</code></strong></td>
+<td style="text-align: right;"><strong><code>-60.00</code></strong></td>
+<td style="text-align: right;"><strong><code>-2.25</code></strong> (<code>2.0× &gt; 1.25×</code> flip)</td>
 </tr>
 <tr>
 <td><strong>Losing short clip $y_l$ (15 s rushed pace)</strong></td>
 <td style="text-align: right;"><code>375</code></td>
-<td style="text-align: right;"><code>-1.35</code></td>
-<td style="text-align: right;"><code>-506.25</code></td>
-<td style="text-align: right;"><code>-1.42</code></td>
-<td style="text-align: right;"><code>(+0.07) × 375 = +26.25</code></td>
+<td style="text-align: right;"><code>-1.35</code> / <code>-506.25</code></td>
+<td style="text-align: right;"><code>-1.25</code> / <code>-0.10</code></td>
+<td style="text-align: right;"><code>-37.50</code></td>
+<td style="text-align: right;">Loss climbs to <code>2.3502</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -781,7 +923,7 @@ $$</p>
 \right]
 \tag{12-11}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -824,8 +966,35 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Sanity Check (SimPO Fix on the Same 30-Second Speech Pair)</strong>: Plug the 30 s winner (<code>|y_w| = 750</code>, total log-prob <code>-825.0</code>) and 15 s loser (<code>|y_l| = 375</code>, total log-prob <code>-506.25</code>) that flipped to <code>-8.625</code> under DPO into <a class="eq-ref" href="#eq-12-11">Eq. (12-11)</a> with $\beta_{\mathrm{SimPO}} = 2.0$ and $\gamma = 0.3$. The normalized rewards are $\hat{r}_w = \frac{2.0}{750}\times(-825.0) = \mathbf{-2.20}$ and $\hat{r}_l = \frac{2.0}{375}\times(-506.25) = \mathbf{-2.70}$, restoring a positive net margin $\Delta_{\mathrm{SimPO}} = -2.20 - (-2.70) - 0.30 = \mathbf{+0.2000} > 0$ and loss $\ln(1 + e^{-0.20}) \approx \mathbf{0.598139}$. The result is identical on the <code>160 vs 80</code> pair in <code>E12-09</code> and its doubled <code>320 vs 160</code> twin (scale-invariance error exact <strong><code>0.0</code></strong>), eliminating duration sign flips completely.</p>
+<p><strong>30-Second Sanity Check (SimPO Fix on the Same 30-Second Speech Pair)</strong>: Plug the 30 s winner (<code>|y_w| = 750</code>, total <code>-825.0</code>) and 15 s loser (<code>|y_l| = 375</code>, total <code>-506.25</code>) into <a class="eq-ref" href="#eq-12-11">Eq. (12-11)</a> ($\beta_{\mathrm{SimPO}} = 2.0, \gamma = 0.3$). Results match <code>E12-09</code>'s <code>160 vs 80</code> and <code>320 vs 160</code> pairs identically (scale-invariance error exact <strong><code>0.0</code></strong>):</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Alignment Method (Same 30 s vs. 15 s Pair) / Winner Reward)"><table>
+<thead>
+<tr>
+<th scope="col">Alignment Method (Same 30 s vs. 15 s Pair)</th>
+<th scope="col" style="text-align: right;">Winner $y_w$ Reward</th>
+<th scope="col" style="text-align: right;">Loser $y_l$ Reward</th>
+<th scope="col" style="text-align: right;">Net Margin $\Delta$</th>
+<th scope="col">Loss &amp; Ranking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DPO (unnormalized sum, $\beta=0.1$)</strong></td>
+<td style="text-align: right;"><code>-6.00</code> (shift <code>-60.0</code>)</td>
+<td style="text-align: right;"><code>-3.75</code> (shift <code>-37.5</code>)</td>
+<td style="text-align: right;"><strong><code>-2.25</code></strong> (flipped)</td>
+<td><code>2.3502</code> (penalizes winner)</td>
+</tr>
+<tr>
+<td><strong>SimPO (length mean, $\beta=2.0, \gamma=0.3$)</strong></td>
+<td style="text-align: right;"><strong><code>-2.20</code></strong> (<code>-825/750×2</code>)</td>
+<td style="text-align: right;"><code>-2.70</code> (<code>-506.25/375×2</code>)</td>
+<td style="text-align: right;"><strong><code>+0.2000</code></strong> (fixed)</td>
+<td><strong><code>0.598139</code></strong> (correct order)</td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Length-Balanced SimPO Gradients, Margin Role, and SimPO vs. SimEvolve Disambiguation</summary>
 <ol>
@@ -838,10 +1007,10 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Removing the reference policy $\pi_{\mathrm{ref}}$ removes KL anchoring as well; excessive training steps, oversized learning rates, or narrow preference coverage can trigger prosodic drift and general capability loss, so production runs pair SimPO with early stopping and conservative learning rates.</p>
 </blockquote>
 <p><img alt="Figure 12-SVG: Audio DPO length-bias sign-flip trap versus SimPO length-mean normalization" src="../figures_en/svg/svg_ch12_dpo_vs_simpo.svg" /></p>
-<p><strong>Three-Question Guide to Figure 12-SVG</strong>: (1) <strong>Why does the left DPO panel assign a negative margin to the superior 30-second clip?</strong> At <code>25 Hz</code>, the 30 s winner $y_w$ (<code>750 tok</code>) sums to <code>-825.00</code>, trailing the 15 s loser $y_l$ (<code>375 tok</code>, <code>-506.25</code>) by <code>-318.75 nats</code>, while reference shifts scale with length to <code>-60.00</code> vs. <code>+26.25</code>, flipping $\Delta_{\mathrm{DPO}} = -8.625$. (2) <strong>How does the right SimPO panel restore the right ordering?</strong> Dividing by $|y_w|$ and $|y_l|$ places both normalized rewards on one scale (<code>-2.20</code> vs. <code>-2.70</code>), and subtracting $\gamma = 0.30$ yields a positive margin $\Delta_{\mathrm{SimPO}} = +0.2000$. (3) <strong>When should you switch to SimPO?</strong> Prefer SimPO whenever utterance duration ratios exceed <code>1.5×</code> or VRAM cannot host a frozen $\pi_{\mathrm{ref}}$. To sweep winner/loser lengths and target margin $\gamma_{\mathrm{SimPO}}$ interactively, open <strong><a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09 Tab 3</a></strong>.</p>
+<p><strong>Three-Question Guide to Figure 12-SVG</strong>: (1) <strong>Why does the left DPO panel assign a negative margin to the superior 30-second clip?</strong> At <code>25 Hz</code>, the 30 s winner $y_w$ (<code>750 tok</code>) sums to <code>-825.00</code>, trailing the 15 s loser $y_l$ (<code>375 tok</code>, <code>-506.25</code>) by <code>-318.75 nats</code>; the left panel shows extreme opposite-sign reference drift <code>-60.00</code> vs. <code>+26.25</code> amplifying to <code>-8.625</code> (sharing the exact same unnormalized-sum root cause as the text's same-sign <code>-0.08/-0.10</code> pure length flip to <code>-2.25</code>). (2) <strong>How does the right SimPO panel restore the right ordering?</strong> Dividing by lengths puts both normalized rewards on one scale (<code>-2.20</code> vs. <code>-2.70</code>), and subtracting $\gamma = 0.30$ yields $\Delta_{\mathrm{SimPO}} = +0.2000$. (3) <strong>When should you switch to SimPO?</strong> Prefer SimPO when duration ratios exceed <code>1.5×</code> or VRAM cannot host $\pi_{\mathrm{ref}}$, or sweep lengths interactively in <strong><a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09 Tab 3</a></strong>.</p>
 <h3 id="sec-12-3-3">12.3.3 Unpaired Prospect-Theoretic KTO and Loss Aversion</h3>
 <p>Production voice agents and TTS logs yield abundant <strong>isolated binary feedback</strong>—users downvote a crackling glitch or upvote a helpful reply—yet rarely provide paired winning and losing recordings for the exact same prompt. <strong>Kahneman–Tversky Optimization (KTO, Ethayarajh et al., <code>arXiv:2402.01306</code>)</strong> applies prospect-theoretic <strong>loss aversion</strong>—listeners penalize one harsh audio artifact far more than they reward one routine clean utterance—to align policies directly from single labeled clips $(x, y, s \in \{+1, -1\})$.</p>
-<p><strong>Intuition</strong>: Standard binary classification treats thumbs-up and thumbs-down symmetrically. KTO attaches an extra <code>1.33×</code> aversion weight to every downvoted bad clip while using a bounded sigmoid curve to cap extreme mislabeled outliers so a single corrupted log cannot derail training.</p>
+<p><strong>Three-Sentence Core Intuition of KTO</strong>: (1) <strong>Dynamic reference bar $z_0$</strong>: $\max(0, \operatorname{sg}(\mathbb{E}[r_{\mathrm{KL}}]))$ acts as the batch's moving pass line, measuring whether a clip improved more or less than batch peers. (2) <strong>Bounded prospect loss $1 - \sigma(\cdot)$</strong>: loss is capped inside $[0, \lambda]$ so mislabeled outlier logs have vanishing slope, while downvoted failures carry a <code>1.33×</code> loss-aversion multiplier. (3) <strong>Flipped subtraction unifies direction</strong>: positive clips pass $r_{\mathrm{KL}} - z_0$ (higher score lowers loss) while negative clips pass $z_0 - r_{\mathrm{KL}}$ (lower score lowers loss), folding both pushing up good clips and suppressing bad clips into one decreasing function.</p>
 <h4 id="h4-core-equation-6-unpaired-prospect-th">Core Equation 6: Unpaired Prospect-Theoretic Asymmetric KTO Loss (<code>E12-10</code>)</h4>
 <p id="eq-12-12" class="equation-anchor">$$
 \mathcal{L}_{\mathrm{KTO}}(\theta)
@@ -851,7 +1020,7 @@ $$</p>
 \right]
 \tag{12-12}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Symbol / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Symbol / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -906,8 +1075,35 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote class="callout callout-calc">
-<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/></svg><strong>30-Second Sanity Check</strong>: Set $\beta_{\mathrm{KTO}} = 0.2$, $z_0 = 0.25$, $\lambda_D = 1.0$, and $\lambda_U = 1.33$ for one upvoted clip ($s = +1, r_{\mathrm{KL}} = +1.0$) and one downvoted glitchy clip ($s = -1, r_{\mathrm{KL}} = -1.0$). The positive loss is $1.0 \times (1 - \sigma(0.2 \times 0.75)) = 1 - \sigma(0.15) = \mathbf{0.4626}$, while the negative loss is $1.33 \times (1 - \sigma(0.2 \times 1.25)) = 1.33 \times (1 - \sigma(0.25)) = \mathbf{0.5823}$, amplifying the negative gradient term by <code>33%</code>. On the 6 imbalanced clips in <code>E12-10</code> (2 positive, 4 negative), mean positive loss is <code>0.487534</code>, mean negative loss is <code>0.631881</code>, batch mean loss is <strong><code>0.583765</code></strong>, and analytical gradients with $z_0$ stopped match finite differences within <strong><code>3.70e-11</code></strong>.</p>
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5h5M5.5 8h1.5M9 8h1.5M5.5 11h1.5M9 11h1.5"/></svg><strong>30-Second Sanity Check</strong>: At $\beta_{\mathrm{KTO}} = 0.2, z_0 = 0.25, \lambda_D = 1.0, \lambda_U = 1.33$, the table below compares one upvoted clip against one downvoted glitchy clip (loss aversion amplifies the negative gradient by <code>33%</code>). On the 6 imbalanced clips in <code>E12-10</code> (2 positive, 4 negative), mean positive loss is <code>0.487534</code>, mean negative loss is <code>0.631881</code>, batch mean loss is <strong><code>0.583765</code></strong>, and analytical gradients with $z_0$ stopped match finite differences within <strong><code>3.70e-11</code></strong>.</p>
 </blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Unpaired Log Clip () / Log-Ratio)"><table>
+<thead>
+<tr>
+<th scope="col">Unpaired Log Clip ($\beta_{\mathrm{KTO}}=0.2, z_0=0.25$)</th>
+<th scope="col" style="text-align: right;">Log-Ratio $r_{\mathrm{KL}}$</th>
+<th scope="col" style="text-align: right;">Signed Margin Term</th>
+<th scope="col" style="text-align: right;">Aversion Weight $\lambda$</th>
+<th scope="col" style="text-align: right;">Per-Clip KTO Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Upvoted desirable ($s = +1$)</strong></td>
+<td style="text-align: right;"><code>+1.0</code></td>
+<td style="text-align: right;">$0.2\times(1.0 - 0.25) = +0.15$</td>
+<td style="text-align: right;"><code>1.00</code></td>
+<td style="text-align: right;"><strong><code>0.4626</code></strong> (boosts likelihood)</td>
+</tr>
+<tr>
+<td><strong>Downvoted glitch ($s = -1$)</strong></td>
+<td style="text-align: right;"><code>-1.0</code></td>
+<td style="text-align: right;">$0.2\times(0.25 - (-1.0)) = +0.25$</td>
+<td style="text-align: right;"><strong><code>1.33</code></strong></td>
+<td style="text-align: right;"><strong><code>0.5823</code></strong> (<code>+33%</code> suppression)</td>
+</tr>
+</tbody>
+</table></div>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: KTO Bounded Noise-Resistant Gradient, Class-Balance Band, and Audio Extensions</summary>
 <ol>
@@ -943,7 +1139,7 @@ Continuing from <a href="10_voice-agent-engineering.html#omni-mini-7">Station 7<
 <li><strong>DPO duration risk and KTO imbalance</strong>: Negative margins signal current ranking mismatch and require matched-content speaking-rate checks on post-training durations; KTO batches must hold effective weight ratio in <code>[1, 4/3]</code> with stop-gradient on $z_0$.</li>
 </ol>
 <h3 id="sec-12-4-2">12.4.2 Engineering Selection Matrix and Offline Fine-Tuning Frameworks (Including <code>LLaMA-Factory</code>)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Scenario &amp; Primary Constraint / Recommended Starting Route)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Scenario &amp; Primary Constraint / Recommended Starting Route)"><table>
 <thead>
 <tr>
 <th scope="col">Scenario &amp; Primary Constraint</th>
@@ -974,7 +1170,7 @@ Continuing from <a href="10_voice-agent-engineering.html#omni-mini-7">Station 7<
 </tbody>
 </table></div>
 <p>The table below maps the division of labor across mainstream open-source offline fine-tuning frameworks. Multi-GPU setup, YAML recipes, and an end-to-end bilingual LoRA walkthrough appear in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Offline Framework / Native Audio &amp; Omni Coverage)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Offline Framework / Native Audio &amp; Omni Coverage)"><table>
 <thead>
 <tr>
 <th scope="col">Offline Framework</th>
@@ -1149,7 +1345,7 @@ Continuing from <a href="10_voice-agent-engineering.html#omni-mini-7">Station 7<
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_data-engineering-and-multimodal-pretraining.html">← Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>b443b249b1c4</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>290e0f1f4f64</code></div>
     </footer>
   </main>
   </div>

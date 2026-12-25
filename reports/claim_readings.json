@@ -56,10 +56,10 @@
       "statement": "累计语音与文本 token 之比不超过该样本总比。式 6-31 检验再发一个语音 token 的情形。",
       "boundary": "需要正的文本计数与给定总比。报告中的约束本身不能决定未知终长时的估计方法。",
       "text_sha256": {
-        "zh": "5c76e38a5bd9c8c02fbed185ea131a13ef03ef46fd867c14591b4aee3b685af3",
-        "en": "97138f6614ab65289a516b995e7e2ecaf4e71d17f46eb6ca93f3920e26914087"
+        "zh": "c4e6cb6bec7f8213f84d082998f704a186885389a8443937b4ce2dd5589ab478",
+        "en": "77c2db9eecb2cc552835834ed783b24945e2eacc142992a7550729322b707350"
       },
-      "reading_sha256": "ef5b71b3ad8ed6ff07d00b9684736de29acc93b5eb2ffe35810a2b713b0aada0"
+      "reading_sha256": "4bfa2bc4d935ab4eb8ba9f282c6bb259d9122635c298d471b82a5a84f9e98935"
     },
     {
       "id": "listening",
@@ -346,10 +346,10 @@
       "statement": "MMAudio-L-44.1kHz 的 VGGSound 同步偏差为 0.442 秒。",
       "boundary": "相邻 Time 列的 1.96 秒为生成耗时，不能对调。",
       "text_sha256": {
-        "zh": "6b93ea79dcbcfbd84bb679a807215ccb628bd38acf47c10ff79dcca3fee2308c",
-        "en": "091eab203cf55e55118cc6613db4f9082ac939b0ea8908e02d0489e8bea83211"
+        "zh": "6a29a395fc845026f14f8c171003e0ae526f8beeef5185a1edc455b22a9a3639",
+        "en": "33409b1302378810bd89fd83cd7e4401519bc559a7c76fe12936cbfeb0eaf025"
       },
-      "reading_sha256": "bab2762212078c3c446af888e4622cb0b841a8e795ac88e80ebea215838aa85c",
+      "reading_sha256": "9e781004ba12e526a342420a972a5c500de4e15580cda263fbc5b0c493a8d617",
       "ordered": false
     },
     {
@@ -691,10 +691,10 @@
       "upstream": "C1-01",
       "blob_sha": "36ec8a5f46c18bf048a4ba225a30430eeffe110a",
       "text_sha256": {
-        "zh": "27618e980c2fdf984e345894e6bb7f0ddcdd7c3fb525b0bebc4b0e7e9b459aaa",
-        "en": "1982dccb60be0bc4f9aa817455f7dfea3ed6e97f882fe3a6b934a8082c55eeeb"
+        "zh": "6dfb80c7c8415c9000f89c1c920fbad378fbcd5943a6180456060632b7d0a007",
+        "en": "f6471a13bef18449ada98d021ccf63ee1a844861b2a4899517b4e7222e4e7c0a"
       },
-      "reading_sha256": "e8a783d7cc315884bd82f3701d813bc5ea3c96e8bd0761726d270b17c873f408"
+      "reading_sha256": "a37590ad2e79c609a92df7a540bffaf945f8a9405ec87d221efc300f9f65c63e"
     },
     {
       "id": "whisper-frontend",
@@ -827,10 +827,10 @@
       "statement": "每人 4 个未来活动位，双人共 8 位，对应 256 个联合状态。",
       "boundary": "状态个数与本书的整数位序分开验证。",
       "text_sha256": {
-        "zh": "480add6f2bc79ef87f2db0a9710ccb31ac17b3cb92a7078c130b62b46dcbe459",
-        "en": "5d6324231fcea09630e15dd45604a8a318aaf368974d13a2f031ee4ef4300d4e"
+        "zh": "d3254f4af0a248803f1a0d0244653245af1a9924d90a86a79b239f93bb7ba269",
+        "en": "524d0c7ef0f56f23d24d3290fc3ffa02bdaf4db65a44e86bf823bc95b5a2fd84"
       },
-      "reading_sha256": "331692741296d0366e4375e36f2b0a84176bfa3b348b36370fcb7615a9788cd7",
+      "reading_sha256": "dd426a3e628a5313c75a7a2c9981b430f2745b9b98cb3632d950c0143cf566e4",
       "ordered": false
     },
     {
@@ -848,10 +848,10 @@
       "statement": "静默后的交接判断比较两组单方活动状态。末两窗要求活跃，前两窗任意，每组 4 种。",
       "boundary": "全状态按总时长划分是教学规则，不能由这项二选一判据推出。",
       "text_sha256": {
-        "zh": "480add6f2bc79ef87f2db0a9710ccb31ac17b3cb92a7078c130b62b46dcbe459",
-        "en": "5d6324231fcea09630e15dd45604a8a318aaf368974d13a2f031ee4ef4300d4e"
+        "zh": "66afa28589ed2959c93ea3dce4854214853a1237d8095b22f59ad592014501e7",
+        "en": "17167dde6b518ccd1dfd8625384d4f1da81459f170326eb2ec2fee129fc11cf1"
       },
-      "reading_sha256": "8003a2cd6cad005e23fbd8bfa922531ea493b73a471c2b159f4090a09b90d479"
+      "reading_sha256": "44682f98743c652dcbcc98e291472bed29153ed5bc8397567e7cba3bc3f06adf"
     },
     {
       "id": "cpwer-assignment",
@@ -1045,10 +1045,10 @@
       "statement": "打断后以被打断项目的标识、内容索引和已播放时长请求截断。时间单位为毫秒。",
       "boundary": "接口未承诺精确的逐词边界。本书按词时戳计算的是本地模拟值。",
       "text_sha256": {
-        "zh": "17d1db75338f6692d669d06fca04c09923d1f75814dc9b37e81cb807e5c0b17e",
-        "en": "1e05cfba46d422ede1d39fd8d49196a8f591ed84afea269c09e48357df4f9e12"
+        "zh": "3115ee98e9eb697493b997f2fb60454744ecb7459ccbfa2613ca4247812389d4",
+        "en": "3aaba782ae9010a3ab726f6c20af23a011855d2ec8cc24308a3a0c156eaf9cfe"
       },
-      "reading_sha256": "0b21835e4b8f6e36a3418ff0c717c9ed06e201ee6b81384e7ae7a4dff2569881",
+      "reading_sha256": "0e52eae2c7335724526ff646b91c3e1fc360660ed80ba548e48d44342bff42d9",
       "ordered": false
     },
     {
@@ -1067,10 +1067,10 @@
       "statement": "清空缓冲还会触发剩余 mark 的回传。",
       "boundary": "清空后收到的回执不单独证明对应片段播放完毕。仅核双向流协议。",
       "text_sha256": {
-        "zh": "17d1db75338f6692d669d06fca04c09923d1f75814dc9b37e81cb807e5c0b17e",
-        "en": "1e05cfba46d422ede1d39fd8d49196a8f591ed84afea269c09e48357df4f9e12"
+        "zh": "3115ee98e9eb697493b997f2fb60454744ecb7459ccbfa2613ca4247812389d4",
+        "en": "3aaba782ae9010a3ab726f6c20af23a011855d2ec8cc24308a3a0c156eaf9cfe"
       },
-      "reading_sha256": "162763aafb54f0bc82dc6106f001402ebcd3bc117c304e913d3af1c60afcc8ce",
+      "reading_sha256": "bff389216b2acdada2a2b18f91d0b3cbe6f6d8362959c6653483296d57c0af39",
       "ordered": false
     },
     {
@@ -1490,10 +1490,10 @@
       "statement": "通过对比学习从干扰项中辨认真实的量化目标，使用上下文特征进行预测。",
       "boundary": "该配置感受野为 400 个采样点。感受野时长不同于相邻帧中心间隔。",
       "text_sha256": {
-        "zh": "9505c84c811e3a83ffd9962c08da68f6a7c47aa233f3fae7217ab08554557268",
-        "en": "4f784f25a12337e86fabd0d7f0070b82c654595e0544170b5cba48dd4542d459"
+        "zh": "e099b53b199db0638709873bf6ae3a65a68bc106ed25ef3600a08893954f7d3d",
+        "en": "1e7db1c91749264527d1bec5b9736936594898269655294b59c53da55f31fdbd"
       },
-      "reading_sha256": "6babcbb4ca328156e5638315a38c2393488c9a1cb9d1b62a15834f2cff434004"
+      "reading_sha256": "b43938485fccd148b15d50f57b1a2c40c5ec5da29439f50eae18da7ef2f3af73"
     },
     {
       "id": "hubert-labels",
@@ -1510,10 +1510,10 @@
       "statement": "通过离线聚类提供对齐标签，在掩蔽区间学习预测。",
       "boundary": "只支持此训练目标。不能从聚类策略本身证明任何数据集都不会坍塌。",
       "text_sha256": {
-        "zh": "230b8116d3e6e721fd06501855408bdfbfc0bb307866fff8830397be2c9a14f6",
-        "en": "1490592ba0d8b60cb9b3068ac00af31514bda4c37213e23ba177187962fcd6f8"
+        "zh": "2cd87b2805b7ada575f7dae1bd7ef6b106d154803c8d05da26cb3b929534ecdc",
+        "en": "5c9d5a07b1f0025959131d778e8f313e9b41906a66d18e5b4e777b86581eaccb"
       },
-      "reading_sha256": "fdc928048528c1e1ccd1280e045cb86a83c9cc6c25afd78db2db433a83e896eb"
+      "reading_sha256": "37a8a11c361c4a3a18073c02bb56512433c2d4d8c649839596eca75132ce8bb2"
     },
     {
       "id": "whisper-training",

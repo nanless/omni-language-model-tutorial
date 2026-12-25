@@ -32,7 +32,7 @@
 
 ### 2.1.1 HTK 与 Slaney 梅尔频率映射：量纲分歧与拐点平滑性
 
-工业听觉前端最隐蔽的“无报错掉点”根源，在于混用了 **HTK / Kaldi** 与 **Slaney / librosa / Whisper** 两套梅尔实现。两套方案先在频率映射函数上就分道扬镳：HTK 在全频段套用单一对数曲线，而 Slaney 在 $1{,}000\ \mathrm{Hz}$ 以下保持严格线性以保护低频基音与前两共振峰，在 $1{,}000\ \mathrm{Hz}$ 以上才切换为对数刻度（每升 $27$ 梅尔刻度频率乘以 $6.4$ 倍）。
+工业听觉前端最隐蔽的“无报错掉点”根源，在于混用了 **HTK / Kaldi** 与 **Slaney / librosa / Whisper** 两套梅尔实现。两套方案先在频率映射函数上就分道扬镳：HTK 在全频段套用单一对数曲线，而 Slaney 在 $1{,}000\ \mathrm{Hz}$ 以下保持严格线性以保护低频基音与前两共振峰，在 $1{,}000\ \mathrm{Hz}$ 以上才切换为对数刻度。Slaney 里的四个常数很好记：$1{,}000\ \mathrm{Hz}$ 以下固定每 $200/3 \approx 66.7\ \mathrm{Hz}$ 记 `1 mel`（所以 $1{,}000\ \mathrm{Hz}$ 恰好等于 `15 mel`）；$1{,}000\ \mathrm{Hz}$ 以上频率每翻 `6.4` 倍记 `27 mel`，刚好让拐点两侧斜率几乎无缝衔接（`0.0150` vs `0.0146`）：
 
 $$
 \begin{aligned}
@@ -82,7 +82,7 @@ $$
 
 ### 2.1.2 等峰高 vs 等面积归一化与 128-Mel 短 FFT 空带陷阱
 
-设第 $b$ 个三角形滤波器的左端、中心与右端物理频率为 $(f_b, f_{b+1}, f_{b+2})$，原始单位峰高三角形权重记作 $T_b(f) = \max\!\left(0,\; \min\!\left(\frac{f - f_b}{f_{b+1} - f_b},\; \frac{f_{b+2} - f}{f_{b+2} - f_{b+1}}\right)\right)$。考虑一段各频点功率恒为 `1.0` 的平坦白噪声：低频窄三角若覆盖 `3` 个频点（权重 `[0.5, 1.0, 0.5]`），加权求和仅得 `2.0`；高频宽三角底宽拉大 `4` 倍后内含 `15` 个非零频点，峰高仍为 `1.0`，离散面积一下涨到 `8.0`。**HTK 等峰高**保留峰高 `1` 导致高频白噪声被大幅抬升；**Slaney 等面积**则把每个三角除以底宽面积因子，使白噪声在全频带保持平坦输出：
+设第 $b$ 个三角形滤波器的左端、中心与右端物理频率为 $(f_b, f_{b+1}, f_{b+2})$，其峰值高度为 `1`、两端线性降到 `0` 的三角响应记作 $T_b(f)$（底宽 $W_b = f_{b+2} - f_b$）。考虑一段各频点功率恒为 `1.0` 的平坦白噪声：低频窄三角若覆盖 `3` 个频点（权重 `[0.5, 1.0, 0.5]`），加权求和仅得 `2.0`；高频宽三角底宽拉大 `4` 倍后内含 `15` 个非零频点，峰高仍为 `1.0`，求和一下涨到 `8.0`。**HTK 等峰高**保留峰高 `1`，导致高频白噪声被大幅抬升；**Slaney 等面积**则把每个三角除以自身面积——初中几何可知，底宽 $W_b$、高为 `1` 的三角形面积恰为 $W_b / 2$，除以面积就等于乘以 $2 / W_b$，从而使白噪声在全频带保持平坦输出：
 
 $$
 W_{\mathrm{HTK}}[b, k] = T_b(f_k), \qquad
@@ -95,10 +95,27 @@ $$
 | $b, k$ | 状态 | 梅尔通道索引与 STFT 单边线性频点索引 | $b \in \{0, \dots, B_{\mathrm{mel}}-1\}$，$k \in \{0, \dots, N_{\mathrm{fft}}/2\}$ |
 | $f_k$ | 输入 | 第 $k$ 个 STFT 频点对应的物理频率 | $f_k = k f_s / N_{\mathrm{fft}}$（单位 $\mathrm{Hz}$），相邻间隔 $\Delta f = f_s / N_{\mathrm{fft}}$ |
 | $f_b, f_{b+1}, f_{b+2}$ | 调控 | 第 $b$ 个三角形滤波器的左端、峰值中心与右端频率 | 严格递增物理频率（$\mathrm{Hz}$），底宽 $W_b = f_{b+2} - f_b$ |
-| $T_b(f_k)$ | 状态 | 峰值高度恒为 $1$ 的标准三角形带通响应 | 无量纲实数 $\in [0, 1]$，支撑集为开区间 $(f_b, f_{b+2})$ |
+| $T_b(f_k)$ | 状态 | 峰值高度恒为 $1$ 的标准三角形带通响应 | $\max\!\bigl(0,\min(\frac{f_k-f_b}{f_{b+1}-f_b},\frac{f_{b+2}-f_k}{f_{b+2}-f_{b+1}})\bigr)\in[0,1]$ |
 | $W_{\mathrm{HTK}}, W_{\mathrm{Slaney}}$ | 输出·目标 | 等峰高与等面积两套梅尔滤波器组投影矩阵 | 非负矩阵 $\mathbb{R}_{\ge 0}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2 + 1)}$ |
 
-> **30 秒代入验算**：① **高频能量倾斜**：运行 `stft_mel.py` 的 `compare_htk_slaney(16000, 512, 80)`，在平坦白噪声下，最高 $1/4$ 与最低 $1/4$ 频带均值比在 HTK 下高达 **`6.515×`（`+8.1 dB`）**，在 Slaney 下仅 **`1.005×`（`0.0 dB`）**（128 通道 `N_fft=1024` 时分别为 `6.525×` 与 `1.001×`）。② **128-Mel 短 FFT 空带陷阱（`E02-01`）**：现代模型普遍升至 `128-Mel`（Whisper-v3、Qwen3/3.5-Omni AuT、Voxtral）。在 $f_s = 16\ \mathrm{kHz}$ 下，HTK 第 0 号三角底宽仅 `27.8901 Hz`，Slaney 为 `46.7655 Hz`。当采用 $N_{\mathrm{fft}} = 400$（$\Delta f = 40.0\ \mathrm{Hz}$）时，HTK 首三角甚至摸不到第 1 个正频点 `40 Hz`，直接产生 **`4` 个全零死通道**（`N_fft=256/400/512/1024` 依次空 `14 / 4 / 1 / 0` 带），而 Slaney 在 `400` 点时为 `0` 带（但短窗 `256` 点 $\Delta f = 62.5\ \mathrm{Hz}$ 时同样会空 `13` 带）；零填充至 $N_{\mathrm{fft}} = 1{,}024$（$\Delta f = 15.625\ \mathrm{Hz}$）后两套空带全部归零。
+> **30 秒代入验算**：
+>
+> - **① 高频能量倾斜**：运行 `compare_htk_slaney(16000, 512, 80)`，平坦白噪声下最高 $1/4$ 与最低 $1/4$ 频带均值比在 HTK 下高达 **`6.515×`（`+8.1 dB`）**，在 Slaney 下仅 **`1.005×`（`0.0 dB`）**（128 通道 `N_fft=1024` 时为 `6.525×` vs `1.001×`）。
+> - **② 128-Mel 短 FFT 空带陷阱（`E02-01`）**：现代前端普遍采用 `128-Mel`（Whisper-v3、Qwen3/3.5-Omni AuT、Voxtral）。在 $f_s = 16\ \mathrm{kHz}$ 下，HTK 第 0 号三角底宽仅 `27.89 Hz`（Slaney 为 `46.77 Hz`）；若取 $N_{\mathrm{fft}} = 400$（频点间距 $\Delta f = 40.0\ \mathrm{Hz}$），第 0 号小三角完全掉在两个离散频点缝隙里，产出全零死通道：
+
+```text
+FFT 频点网格 (N_fft=400):  | 0 Hz (端点权重=0)               | 40 Hz             | 80 Hz
+HTK 第 0 号小三角:         <==== 0 .. 27.89 Hz ====>  (一个正频点都没踩中 -> 整行全 0!)
+```
+
+不同 `N_fft` 下的空带数量对照如下（零填充至 $N_{\mathrm{fft}} = 1{,}024$ 后两套空带全部归零）：
+
+| FFT 网格点数 $N_{\mathrm{fft}}$ | 频点间距 $\Delta f$（$16\ \mathrm{kHz}$） | HTK 128-Mel 空带数 | Slaney 128-Mel 空带数 |
+|---:|---:|---:|---:|
+| `256` | `62.500 Hz` | `14` 带 | `13` 带 |
+| `400` | `40.000 Hz` | **`4` 带** | `0` 带 |
+| `512` | `31.250 Hz` | `1` 带 | `0` 带 |
+| `1,024`（零填充） | `15.625 Hz` | **`0` 带** | **`0` 带** |
 
 <details data-pdf-mode="open-compact">
 <summary>推导证明：Slaney 等面积归一化因子的连续面积积分来源</summary>
@@ -125,7 +142,15 @@ $$
 
 ### 2.1.3 SpecAugment 时频掩码正则化与前端物理探针试听
 
-将对数梅尔谱送入神经网络训练前，工业 ASR 与通用音频编码器普遍在特征域直接施加 **SpecAugment**（Park 等，`arXiv:1904.08779`）——不合成新波形、几乎零 CPU 开销，直接把梅尔谱当作二维图像随机挖空若干连续频率条带与连续时间条带，逼迫编码器依靠上下文共振峰与前后音节补全信息：
+将对数梅尔谱送入神经网络训练前，工业 ASR 与通用音频编码器普遍在特征域直接施加 **SpecAugment**（Park 等，`arXiv:1904.08779`）——做法极其朴素，几乎零 CPU 开销：把梅尔谱当作一张二维码似的二维图像，拿黑笔随机涂掉 $m_F$ 条横带（遮频率）和 $m_T$ 条竖带（遮时间），逼迫编码器依靠上下文共振峰与前后音节补全被挡住的内容：
+
+```text
+频率 b ^  ....###........###....   (### = 涂黑的竖向时间条带)
+       |  ######################   (整行涂黑 = 横向频率条带，横竖交叉处重合)
+       |  ....###........###....   -> 时间帧 l
+```
+
+写成数学记号就是“只要像素 $(b, \ell)$ 落进任意一条横带或竖带，就替换成填充值 $\mu_{\mathrm{fill}}$”：
 
 $$
 \tilde{M}_{\mathrm{mel}}[b, \ell] =
@@ -136,7 +161,9 @@ M_{\mathrm{mel}}[b, \ell], & \text{otherwise}
 \tag{2-3}
 $$
 
-> **符号速译**：$M_{\mathrm{mel}}[b,\ell]$ 为原对数梅尔谱（输入），$\tilde{M}_{\mathrm{mel}}[b,\ell]$ 为增强后特征（输出），其中 $b \in \{0,\dots,B_{\mathrm{mel}}-1\}$ 为梅尔频带索引、$\ell \in \{0,\dots,L-1\}$ 为时间帧索引、$L$ 为整句梅尔总帧数；$\lor$ 为逻辑“或”算符（落入任意频带或时间条带即置为填充值）；$m_F, m_T$ 为频率与时间掩码条带数（常见各 2 条），$r \in \{1,\dots,m_F\}$、$s \in \{1,\dots,m_T\}$ 为各条带编号；条带宽度按上限 $F_{\max}$（最大频带掩码宽）、$T_{\max}$（最大帧掩码宽）与句长比例上限 $p_T \in (0, 1)$ 分别由 $w_F^{(r)} \sim \mathcal{U}(0, F_{\max})$、$w_T^{(s)} \sim \mathcal{U}(0, \min(T_{\max}, p_T L))$ 采样，$f_0^{(r)}, t_0^{(s)}$ 为随机起始位置；$\mu_{\mathrm{fill}}$ 为填充值（常取句内均值或归一化后的 `0`）。对 10 s、80 通道梅尔谱（`80 × 1000`），施加 2 条 $w_F=15$ 频带与 2 条 $w_T=40$ 帧掩码（互不重叠时）合计遮蔽约 $1 - (1 - 30/80)(1 - 80/1000) = \mathbf{42.5\%}$ 的像素，仍可凭共振峰连续性准确还原语义。
+> **符号速译**：$M_{\mathrm{mel}}[b,\ell]$ 为原谱图（输入），$\tilde{M}_{\mathrm{mel}}[b,\ell]$ 为涂黑后谱图（输出），$b\in\{0,\dots,B_{\mathrm{mel}}-1\}$ 为频带号、$\ell\in\{0,\dots,L-1\}$ 为帧号；$\lor$ 表示“或”；$m_F, m_T$ 为横竖条带数（常见各 2 条），宽度按上限 $F_{\max}, T_{\max}$ 与句长比上限 $p_T\in(0,1)$ 均匀采样 $w_F^{(r)}\sim\mathcal{U}(0,F_{\max})$、$w_T^{(s)}\sim\mathcal{U}(0,\min(T_{\max},p_T L))$，起点为随机位置 $f_0^{(r)}, t_0^{(s)}$；$\mu_{\mathrm{fill}}$ 取句内均值或归一化后的 `0`。
+>
+> **30 秒容斥验算**：在 `80 × 1000` 谱图上涂 2 条 $w_F=15$ 横带（占 $30/80 = 37.5\%$）与 2 条 $w_T=40$ 竖带（占 $80/1000 = 8.0\%$，各不重叠）。为什么总遮蔽不是简单相加 `37.5% + 8.0% = 45.5%`？因为横竖带交叉的小方块被算了两次！先算**未被遮蔽比例** $(1 - 30/80)(1 - 80/1000) = 0.625 \times 0.92 = 57.5\%$，再用 `1` 减掉得实际遮蔽 **`42.5%`**。
 
 > **失效边界**：若在极短指令（`< 0.5 s`）上未按句长比例上限 $p_T$（典型 $p_T \le 0.2$）裁剪时间掩码宽度，单条掩码可能抹除整个唤醒词；且 SpecAugment 仅在训练阶段启用，推理期必须关闭。
 
@@ -177,7 +204,7 @@ $$
 
 ### 2.2.1 填充模式、精确输入闭区间与波形尺度映射
 
-仅凭感受野宽度 $R_L$ 无法区分因果与双向卷积，必须把每层左侧填充 $p_l^{\mathrm{left}}$ 纳入累积偏移 $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$（初值 $P_0 = 0$）。由此得到第 $L$ 层输出帧 $t$ 依赖的精确原始输入闭区间与越过名义当前时刻 $S_L t$ 的**卷积前瞻跨度** $L_{\mathrm{la}}$：
+仅凭感受野宽度 $R_L$ 无法区分因果与双向卷积。先看**单层卷积**的直觉：没有补零时，第 $t$ 个输出本来从输入位置 $st$ 开始向右抓 $k$ 格，覆盖 $[st,\; st+k-1]$；一旦在输入左边垫入 $p$ 个空气零，抓点整体向左退 $p$ 格变成 $[st - p,\; st - p + k - 1]$，右端超出名义时刻 $st$ 的格数恰是 $k - 1 - p$（这就是偷看未来的格数）。推广到 $L$ 层，只要把每层左填充 $p_l^{\mathrm{left}}$ 按前置步长 $S_{l-1}$ 折合进累积左填充 $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$（$P_0 = 0$），就能读出第 $L$ 层输出帧 $t$ 依赖的精确输入闭区间与**卷积前瞻** $L_{\mathrm{la}}$：
 
 $$
 n(t) \in \left[S_L t - P_L,\; S_L t - P_L + R_L - 1\right], \qquad
@@ -185,33 +212,52 @@ L_{\mathrm{la}} = \max\!\left(0,\; R_L - 1 - P_L\right)
 \tag{2-4}
 $$
 
-> **符号速译**：$S_L, R_L$ 为 $L$ 层累积步长与感受野（同式 0-10）；$P_L = \sum_{j=1}^{L} p_j^{\mathrm{left}} S_{j-1}$ 为折合到原始输入的累积左填充；$n(t)$ 为输出帧 $t$ 读取的原始输入索引闭区间；$L_{\mathrm{la}}$ 为向未来偷看的输入步数。三种工程填充模式随之清晰退化：**严格因果**取 $p_l^{\mathrm{left}}=(k_l-1)d_l \Rightarrow P_L = R_L - 1 \Rightarrow L_{\mathrm{la}} \equiv 0$；**对称居中**取 $p_l^{\mathrm{left}}=\lfloor(k_l-1)d_l/2\rfloor \Rightarrow L_{\mathrm{la}}\approx\lfloor R_L/2\rfloor$；**无填充 Valid** 取 $P_L=0$，覆盖 $[S_L t, S_L t + R_L - 1]$，超出当前整步末端的重叠前瞻为 $R_L - S_L$（如 wav2vec 2.0 为 $400 - 320 = 80$ 点即 `5.0 ms`）。以 3 层 `(k=3, s=2, d=1)` 为例（$S_3=8, R_3=15$），在 $t=2$（名义位置 $16$）处，严格因果（$P_3=14$）精确读 `[2, 16]`、前瞻 `0` 帧；对称居中（$P_3=7$）读 `[9, 23]`、偷看未来 `7` 帧（`70 ms`），与 `E02-08` 逐位一致。
+> **符号速译**：$S_L, R_L$ 为 $L$ 层累积步长与感受野（同式 0-10）；$P_L = \sum_{j=1}^{L} p_j^{\mathrm{left}} S_{j-1}$ 为折合到原始输入的累积左填充；$n(t)$ 为输出帧 $t$ 读取的原始输入索引闭区间；$L_{\mathrm{la}}$ 为向未来偷看的输入步数。
+>
+> **三种填充模式与 3 层算例（`E02-08`）**：① **严格因果**：$p_l^{\mathrm{left}}=(k_l-1)d_l \Rightarrow P_L = R_L - 1 \Rightarrow L_{\mathrm{la}} \equiv 0$；② **对称居中**：$p_l^{\mathrm{left}}=\lfloor(k_l-1)d_l/2\rfloor \Rightarrow L_{\mathrm{la}}\approx\lfloor R_L/2\rfloor$；③ **无填充 Valid**：$P_L=0$，超出当前整步末端的重叠前瞻为 $R_L - S_L$（如 wav2vec 2.0 为 $400 - 320 = 80$ 点即 `5.0 ms`）。对 3 层 `(k=3, s=2, d=1)`（$S_3=8, R_3=15$）在 $t=2$（名义位置 `16`）处，严格因果（$P_3=14$）精确读 `[2, 16]`、前瞻 `0` 帧；对称居中（$P_3=7$）读 `[9, 23]`、偷看未来 `7` 帧（`70 ms`）。
 
-工业编码器（Whisper、FastConformer、Qwen3/3.5/3.8-Omni AuT、Voxtral）多将卷积架在 `100 Hz` 梅尔谱上。二维频谱卷积在时间轴与频率轴上相互独立，双轴分别按核宽 $(k_{j,t}, k_{j,f})$、步幅 $(s_{j,t}, s_{j,f})$ 与空洞率 $(d_{j,t}, d_{j,f})$ 递推；而跨越 $R_{\mathrm{mel}} = R_L^{(t)}$ 个梅尔帧的视野折算回原始波形时，必须计入**首帧窗长 $N_{\mathrm{win}}$ 加后续 $R_{\mathrm{mel}}-1$ 次帧移 $H$**，同时将前端稳态音频等待拆为互不重叠的三段时长：
+工业编码器（Whisper、FastConformer、Qwen3/3.5/3.8-Omni AuT、Voxtral）多将二维卷积架在 `100 Hz` 梅尔谱上。拆成两步算清它的波形视野与延迟——**第一步，双轴独立算梅尔感受野**：时间轴与频率轴互不干扰，各自套用一次一维感受野递推：
 
 $$
-\begin{aligned}
-R_L^{(t)} &= 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
-R_L^{(f)} = 1 + \sum_{j=1}^{L} (k_{j,f} - 1)\, d_{j,f}\, S_{j-1}^{(f)}, \\
-R_{\mathrm{wav}} &= N_{\mathrm{win}} + \left(R_{\mathrm{mel}} - 1\right) H, \qquad
+R_L^{(t)} = 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
+R_L^{(f)} = 1 + \sum_{j=1}^{L} (k_{j,f} - 1)\, d_{j,f}\, S_{j-1}^{(f)}
+$$
+
+其中 $(k_{j,t}, k_{j,f})$、$(d_{j,t}, d_{j,f})$ 与 $(S_{j-1}^{(t)}, S_{j-1}^{(f)})$ 分别为第 $j$ 层在时间与频率两轴上的核宽、空洞率与进入该层前的累积步长，得到时间梅尔视野 $R_{\mathrm{mel}} = R_L^{(t)}$ 帧与频率视野 $R_L^{(f)}$ 通道。
+
+**第二步，从梅尔帧换算回原始波形**：跨越 $R_{\mathrm{mel}}$ 个重叠梅尔帧覆盖多少原始采样点？看一眼 3 帧重叠阶梯图（$N_{\mathrm{win}}=400, H=160$）就不必死记——第 0 帧占满整窗 `400` 点，后面每多 1 帧只向右新探出 `160` 点，所以总长是 $N_{\mathrm{win}} + (R_{\mathrm{mel}} - 1)H$，绝不是 $R_{\mathrm{mel}}\cdot H$：
+
+```text
+梅尔帧 0: [0 ........... 399]                              (400 点)
+梅尔帧 1:       [160 ........... 559]                      (+160 点)
+梅尔帧 2:             [320 ........... 719]                (+160 点 -> 共 400 + 2×160 = 720 点)
+```
+
+由此写出折合原始波形的总视野 $R_{\mathrm{wav}}$、总步移 $S_{\mathrm{wav}}$ 与前端稳态算法等待下界 $T_{\mathrm{front}}$：
+
+$$
+R_{\mathrm{wav}} = N_{\mathrm{win}} + \left(R_{\mathrm{mel}} - 1\right) H, \qquad
 S_{\mathrm{wav}} = S_L^{(t)} H, \qquad
 T_{\mathrm{front}} = \frac{1000\, S_{\mathrm{wav}}}{f_s} + T_{\mathrm{la,conv}} + T_{\mathrm{la,attn}}
-\end{aligned}
 \tag{2-5}
 $$
 
 | 符号 | 角色 | 中文人话含义 | 维度、单位与取值范围 |
 |---|---|---|---|
-| $k_{j,t}, k_{j,f}, d_{j,t}, d_{j,f}$ | 调控 | 第 $j$ 层二维卷积在时间轴与频率轴的核宽及空洞率 | 正整数（$j \in \{1,\dots,L\}$；标准步幅卷积 $d_{j,t}=d_{j,f}=1$） |
-| $S_{j-1}^{(t)}, S_{j-1}^{(f)}$ | 状态 | 前 $j-1$ 层在时间轴与频率轴上的累积步长 | $S_0^{(t)}=S_0^{(f)}=1$，$S_j^{(\cdot)}=\prod_{i=1}^{j} s_{i,\cdot}$ |
-| $R_L^{(t)}, R_L^{(f)}$ | 输出·目标 | $L$ 层二维卷积在梅尔时间轴与频率轴上的感受野 | 正整数（帧数与梅尔通道数），$R_{\mathrm{mel}} = R_L^{(t)}$ |
+| $R_{\mathrm{mel}}, S_L^{(t)}$ | 输入 | 前一步得到的时间轴梅尔感受野帧数与总时间步长 | 正整数，$R_{\mathrm{mel}} = R_L^{(t)}$，$S_L^{(t)}=\prod_{i=1}^L s_{i,t}$ |
 | $N_{\mathrm{win}}, H, f_s$ | 调控 | STFT 分析窗长、帧移与波形采样率 | 采样点数与 $\mathrm{Hz}$（标准 `16 kHz` 取 $400, 160, 16{,}000$） |
 | $R_{\mathrm{wav}}$ | 输出·目标 | 单个输出特征折算回原始波形的总采样点数 | 正整数，物理时长 $1000\, R_{\mathrm{wav}} / f_s\ \mathrm{ms}$（$R_{\mathrm{mel}}=1$ 退回 $N_{\mathrm{win}}$） |
-| $S_{\mathrm{wav}}, T_{\mathrm{hop}}$ | 状态 | 折合原始波形的总帧移点数与单步凑帧周期 | $S_{\mathrm{wav}} = S_L^{(t)} H$，$T_{\mathrm{hop}} = 1000\, S_{\mathrm{wav}} / f_s\ \mathrm{ms}$（`12.5 Hz` 为 `80 ms`，`6.25 Hz` 为 `160 ms`） |
+| $S_{\mathrm{wav}}, T_{\mathrm{hop}}$ | 状态 | 折合原始波形的总帧移点数与单步凑帧周期 | $S_{\mathrm{wav}} = S_L^{(t)} H$，$T_{\mathrm{hop}} = 1000\, S_{\mathrm{wav}} / f_s\ \mathrm{ms}$ |
 | $T_{\mathrm{la,conv}}, T_{\mathrm{la,attn}}$ | 调控 | 卷积层与注意力层各自额外等待的未来音频时长 | 非负实数（$\mathrm{ms}$），严格因果下两者均为 `0.0 ms` |
 | $T_{\mathrm{front}}$ | 输出·目标 | 前端稳态算法音频等待下界（不含计算与网络耗时） | 正实数（$\mathrm{ms}$），冷启动另需首分析窗 $1000\, N_{\mathrm{win}}/f_s\ \mathrm{ms}$ |
 
-> **30 秒代入验算**：按 `16 kHz`、$N_{\mathrm{win}}=400$、$H=160$ 复算三档标杆前端——① **Whisper**（2 层居中 `[(3,1),(3,2)]`）：$S_{\mathrm{mel}}=2 \Rightarrow 50\ \mathrm{Hz}$，$R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ 帧，$R_{\mathrm{wav}} = 400 + 4\times 160 = \mathbf{1{,}040}$ 点（**`65.0 ms`**）；② **Qwen3-Omni AuT**（3 层 `Conv2D(3×3, s=2)`）：$S_3=8 \Rightarrow \mathbf{12.5\ \mathrm{Hz}}$（`80 ms` 步移），$R_3^{(t)} = R_3^{(f)} = 1 + 2(1+2+4) = \mathbf{15}$，$R_{\mathrm{wav}} = 400 + 14\times 160 = \mathbf{2{,}640}$ 点（**`165.0 ms`**），居中前瞻 `70.0 ms`；③ **Qwen3.5/3.8-Omni AuT 超低帧率档（`E02-05`）**（4 层 `Conv2D(3×3, s=2)`）：$S_4 = 16 \Rightarrow \mathbf{6.25\ \mathrm{Hz}}$（`160 ms` 步移），$R_4^{(t)} = R_4^{(f)} = 1 + 2(1+2+4+8) = \mathbf{31}$，$R_{\mathrm{wav}} = 400 + 30\times 160 = \mathbf{5{,}200}$ 点（**`325.0 ms`**），相邻 token 视野重叠 `165.0 ms`。
+> **30 秒代入验算**：按 `16 kHz`、$N_{\mathrm{win}}=400, H=160$ 逐项复算三套标杆前端（含 `E02-05`）：
+
+| 标杆前端 | 卷积结构与总步长 $S_L^{(t)}$ | 梅尔视野 $R_{\mathrm{mel}}$ | 折合波形视野 $R_{\mathrm{wav}}$ | 输出帧率 / 步移 / 备注 |
+|---|---|---|---|---|
+| **Whisper** | 2 层居中 `[(3,1),(3,2)]`，$S=2$ | $1+2+2=\mathbf{5}$ 帧 | $400+4\times 160=\mathbf{1{,}040}$ 点（`65.0 ms`） | `50.0 Hz` / `20 ms` |
+| **Qwen3-Omni AuT** | 3 层 `Conv2D(3×3,s=2)`，$S=8$ | $1+2(1+2+4)=\mathbf{15}$ 帧 | $400+14\times 160=\mathbf{2{,}640}$ 点（`165.0 ms`） | `12.5 Hz` / `80 ms`（居中前瞻 `70 ms`） |
+| **Qwen3.5/3.8 AuT** | 4 层 `Conv2D(3×3,s=2)`，$S=16$ | $1+2(1+2+4+8)=\mathbf{31}$ 帧 | $400+30\times 160=\mathbf{5{,}200}$ 点（`325.0 ms`） | **`6.25 Hz`** / `160 ms`（重叠 `165 ms`） |
 
 <details data-pdf-mode="open-compact">
 <summary>推导证明：式 (2-4) 多层卷积精确输入闭区间的数学归纳法</summary>
@@ -284,20 +330,25 @@ $$
 
 ### 2.3.1 确定性 $k$-means 伪标签与聚类纯度
 
-把连续声学帧聚成 $K$ 个离散原型的最简工具是 Lloyd $k$-means：给定 $T$ 个特征向量 $\{\mathbf{h}_t\}_{t=1}^T \subset \mathbb{R}^D$，算法在“每帧归入最近质心”与“每簇质心更新为队内均值”两步之间交替，最小化类内平方和惯量 $\mathcal{J}_{\mathrm{km}}$；当存在参考真值标签 $y_t \in \{1,\dots,C\}$ 时，用聚类纯度衡量每个簇的多数票命中率：
+把连续声学帧聚成 $K$ 个离散原型的最简工具是 Lloyd $k$-means：给定 $T$ 个特征向量 $\{\mathbf{h}_t\}_{t=1}^T \subset \mathbb{R}^D$，算法反复交替两步——把每帧归给距离最近的质心 $\boldsymbol{\mu}_c$，再把每簇质心挪到队内样本均值，从而单调压低类内平方和惯量 $\mathcal{J}_{\mathrm{km}}$：
 
 $$
-\begin{aligned}
 \mathcal{J}_{\mathrm{km}}
-&= \sum_{t=1}^{T} \|\mathbf{h}_t - \boldsymbol{\mu}_{z_t}\|_2^2, \qquad
-\boldsymbol{\mu}_c^{(s)} = \frac{1}{|C_c^{(s)}|}\sum_{t \in C_c^{(s)}} \mathbf{h}_t, \\
+= \sum_{t=1}^{T} \|\mathbf{h}_t - \boldsymbol{\mu}_{z_t}\|_2^2, \qquad
+\boldsymbol{\mu}_c^{(s)} = \frac{1}{|C_c^{(s)}|}\sum_{t \in C_c^{(s)}} \mathbf{h}_t
+$$
+
+其中 $z_t \in \{1,\dots,K\}$ 是第 $t$ 帧归入的簇编号，$C_c^{(s)} = \{t : z_t^{(s)} = c\}$ 是第 $s$ 轮簇 $c$ 里的样本集合。
+
+若有真实音素标签 $y_t \in \{1,\dots,C\}$，怎样打分看聚得好不好？最直白的是**聚类纯度**：把每个簇里人数最多的那个真实音素挑出来，全簇多数票人数加总再除以总帧数 $T$（抽屉原理保证哪怕完全随机分组，每簇至少有一个类别占比 $\ge 1/C$，所以下界是 $1/C$）：
+
+$$
 \mathrm{Purity}(z, y)
-&= \frac{1}{T}\sum_{c=1}^{K} \max_{a \in \{1,\dots,C\}} \left|\{t : z_t = c \;\land\; y_t = a\}\right| \in \left[\frac{1}{C},\; 1\right]
-\end{aligned}
+= \frac{1}{T}\sum_{c=1}^{K} \max_{a \in \{1,\dots,C\}} \left|\{t : z_t = c \;\land\; y_t = a\}\right| \in \left[\frac{1}{C},\; 1\right]
 \tag{2-6}
 $$
 
-> **符号速译**：$\mathbf{h}_t \in \mathbb{R}^D$ 为第 $t$ 帧特征，$z_t \in \{1,\dots,K\}$ 为分配到的簇编号，$\boldsymbol{\mu}_c$ 为第 $c$ 簇质心，$C_c^{(s)} = \{t : z_t^{(s)} = c\}$ 为第 $s$ 轮归入簇 $c$ 的帧集；$\mathcal{J}_{\mathrm{km}}$ 为非负类内平方和惯量；$\mathrm{Purity}(z, y)$ 为给定 $K$ 与真值类别数 $C$ 的聚类纯度。每轮归队步选最近质心不增距离，更新步取样本均值使组内平方差总和达到最小，因此 $\mathcal{J}_{\mathrm{km}}$ 必然单调不增。在 1D 玩具点 $\{1, 2, 8, 9\}$（初值 $\mu=1,8$）上，一步归队得惯量 $2.0$，更新质心至 $1.5, 8.5$ 后惯量降为 $1.0$ 收敛；在 `E02-09` 四元音 40 维梅尔谱上，$k$-means++ 初始化仅 3 步就把惯量从 `19,467.87` 单调降至 `7,392.66`（纯度 `0.70`）。比较不同层纯度时必须固定 $K$（否则令 $K=T$ 时纯噪声也能机械刷出 `1.0`）。
+> **符号速译与 30 秒玩具验算**：$C$ 为真实音素类别数，$|\{\cdot\}|$ 表示满足条件的帧数；比较不同层纯度时必须固定 $K$（否则令 $K=T$ 时纯噪声也能机械刷出 `1.0`）。在 1D 玩具点 $\{1, 2, 8, 9\}$ 上取初始质心 $\mu_1=1,\ \mu_2=8$：① 第 1 轮归队分为 $\{1,2\}$ 与 $\{8,9\}$，平方误差惯量 $(0^2+1^2)+(0^2+1^2) = \mathbf{2.0}$；② 更新质心为两簇均值 $1.5$ 与 $8.5$，惯量降至 $4 \times 0.5^2 = \mathbf{1.0}$ 收敛。在 `E02-09` 四元音 40 维梅尔谱上，$k$-means++ 仅 3 步就把惯量从 `19,467.87` 单调降至 `7,392.66`（纯度 `0.70`）。
 
 <a name="sec-2-3-2"></a>
 
@@ -305,18 +356,14 @@ $$
 
 语音 SSL 的三座经典锚点依次解决了**在线对比**、**离线稳定分类**与**多人混叠去噪**三道难题。
 
-**锚点一：wav2vec 2.0 掩码对比 InfoNCE（`arXiv:2006.11477`）**。7 层波形卷积吐出 `50 Hz` 潜特征 $\mathbf{z}_t$ 后分走两路：一路经 Gumbel-Softmax（`arXiv:1611.01144`，借退火噪声近似离散挑码同时保梯度）量化为离散目标 $\mathbf{q}_t$，另一路把连续掩码跨度 $\mathcal{M}$ 替换为 `[M]` 并送入双向 Transformer 得到上下文向量 $\mathbf{c}_t$。模型在每个掩码帧上开展“1 个真目标对 $N_{\mathrm{neg}}$ 个同句干扰项”的余弦相似度分类竞赛：
+**锚点一：wav2vec 2.0 掩码对比 InfoNCE（`arXiv:2006.11477`）**。7 层波形卷积吐出 `50 Hz` 潜特征 $\mathbf{z}_t$ 后分走两路：一路把连续帧量化成离散目标 $\mathbf{q}_t$（因为直接离散挑码不可求导，所以借 Gumbel-Softmax `arXiv:1611.01144` 加退火噪声做可微近似）；另一路把连续掩码跨度 $\mathcal{M}$ 替换为 `[M]` 送入双向 Transformer 得到上下文向量 $\mathbf{c}_t$。所谓 InfoNCE 损失，本质上就是一道 **“$1 + N_{\mathrm{neg}}$ 选 1”的单选题交叉熵**——把 1 个真目标和 $N_{\mathrm{neg}}$ 个同句干扰项的余弦相似度除以温度 $\kappa$，送进 Softmax 逼迫模型把真目标选成最高分。当正负例全正交、相当于完全盲猜时，均匀概率 $1/(1+N_{\mathrm{neg}})$ 对应的参考损失恰好是 $\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}} = \ln(1+N_{\mathrm{neg}})$：
 
 $$
-\begin{aligned}
 \mathcal{L}_{\mathrm{InfoNCE}}
-&= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
+= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
    \ln \frac{\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \mathbf{q}_t)/\kappa\right)}
             {\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \mathbf{q}_t)/\kappa\right)
-             + \sum_{j=1}^{N_{\mathrm{neg}}}\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \tilde{\mathbf{q}}_{t,j})/\kappa\right)}, \\
-\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}}
-&= \ln(1 + N_{\mathrm{neg}})
-\end{aligned}
+             + \sum_{j=1}^{N_{\mathrm{neg}}}\exp\!\left(\operatorname{sim}(\mathbf{c}_t, \tilde{\mathbf{q}}_{t,j})/\kappa\right)}
 \tag{2-7}
 $$
 
@@ -328,13 +375,12 @@ $$
 | $\operatorname{sim}(\cdot,\cdot)$ | 状态 | 单位归一化余弦相似度 $\mathbf{a}^\top\mathbf{b}/(\Vert \mathbf{a}\Vert _2\Vert \mathbf{b}\Vert _2)$ | 实标量 $\in [-1, 1]$ |
 | $\kappa, N_{\mathrm{neg}}$ | 调控 | 缩放余弦打分的温度系数与同句负样本数量 | $\kappa = 0.1 > 0$；原论文取 $N_{\mathrm{neg}} = 100$ |
 | $\mathcal{L}_{\mathrm{InfoNCE}}$ | 输出·目标 | 掩码对比损失（单位 `nats`），理论下界为 `0` | 非负实标量，越小表示上下文与真量化目标越一致 |
-| $\mathcal{L}_{\mathrm{InfoNCE}}^{\mathrm{orth}}$ | 输出·参考 | 全正交盲猜参考值 $\ln(1+N_{\mathrm{neg}})$ | 正实标量（单位 `nats`），对应均匀概率 $1/(1+N_{\mathrm{neg}})$ |
 
-> **30 秒代入验算（`E02-10`）**：设 $N_{\mathrm{neg}} = 3$、$\kappa = 0.1$。① **完全对齐**：正例余弦 `1.0`、3 个负例均为 `0.0`，缩放打分（logits）为 `(10, 0, 0, 0)`，代入式 `(2-7)` 分子分母同除 $e^{10}$ 得 $-\ln\frac{e^{10}}{e^{10}+3} = \ln(1 + 3e^{-10}) \approx \mathbf{0.000136\ \mathrm{nats}}$；② **全正交退化**：正负例余弦全为 `0`，四项指数全为 `1`，损失精确等于 $\ln 4 \approx \mathbf{1.386294\ \mathrm{nats}}$，精确吻合全正交盲猜参考值 $\ln 4$（理论下界为 `0`）。
+> **30 秒代入验算（`E02-10`）**：设 $N_{\mathrm{neg}} = 3$、$\kappa = 0.1$。① **完全对齐**：正例余弦 `1.0`、3 个负例均为 `0.0`，缩放打分为 `(10, 0, 0, 0)`，分子分母同除 $e^{10}$ 得 $-\ln\frac{1}{1+3e^{-10}} = \ln(1 + 3e^{-10}) \approx \mathbf{0.000136\ \mathrm{nats}}$；② **全正交盲猜**：正负例余弦全为 `0`，四项指数全为 `1`，损失精确等于 $\ln 4 \approx \mathbf{1.386294\ \mathrm{nats}}$，吻合盲猜参考值 $\ln(1+N_{\mathrm{neg}})$。
 
 > **失效边界**：wav2vec 2.0 同时在线训练量化器与编码器，容易发生码本坍缩（需额外熵多样性损失维持码本均衡）；且从同句随机抽负样本会把同一句话里相同元音的另一帧误判为负例，引发假负例梯度冲突。
 
-**锚点二：HuBERT 离线迭代聚类掩码分类（`arXiv:2106.07447`）**。HuBERT 沿用相同的 7 层波形卷积与 Transformer，却用“先冻结离散伪标签、再纯做多分类”彻底化解了在线坍缩与假负例冲突：第 1 轮在噪声较大的 39 维 MFCC 上粗聚 $K=100$ 类；第 2 轮抽出第 1 轮模型中高层（第 6 或第 9 层）表征重新聚类并扩至 $K=500$ 类以刻画同位音素。损失严格只在被遮蔽位置 $t \in \mathcal{M}$ 上对全部 $K$ 个聚类嵌入计算：
+**锚点二：HuBERT 离线迭代聚类掩码分类（`arXiv:2106.07447`）**。HuBERT 沿用相同的 7 层波形卷积与 Transformer，却用“先冻结离散伪标签、再纯做多分类”化解了在线坍缩与假负例冲突：第 1 轮在噪声较大的 39 维 MFCC 上粗聚 $K=100$ 类；第 2 轮抽出第 1 轮模型中高层（第 6 或第 9 层）表征重新聚类并扩至 $K=500$ 类，以区分同一音素在不同语境下的细微变体（同位音素）。由于 Transformer 隐状态通常宽达 `768` 维而聚类原型向量为 `256` 维，公式中先乘一层线性投影 $\mathbf{W}_p$ 对齐维度，再严格只在被遮蔽位置 $t \in \mathcal{M}$ 上对全部 $K$ 类做余弦分类：
 
 $$
 \mathcal{L}_{\mathrm{HuBERT}}
@@ -356,18 +402,21 @@ $$
 
 > **失效边界**：离线多轮 $k$-means 在千万小时语料上 I/O 与算力开销极高；且 HuBERT 仅在干净单人语料上预训练，一旦进入多人重叠或强噪声会议室即大幅掉点。
 
-**锚点三：WavLM 混合说话人去噪掩码（`arXiv:2110.13900`）**。为攻克真实场景中的多人重叠与背景噪声，WavLM 在输入端动态构造含噪混叠波形，以**时长占优原则**保证混叠占比低于 `50%` 从而无歧义锁定主说话人，同时在自注意力中引入门控相对位置偏置，要求掩码预测头在听到混合声波时**只还原主说话人的干净聚类标签 $z_t^{\mathrm{prim}}$**：
+**锚点三：WavLM 混合说话人去噪掩码（`arXiv:2110.13900`）**。为攻克真实场景中的多人重叠与背景噪声，WavLM 分两步走——先在输入端动态混合主语音与干扰声，以**时长占优原则**强制干扰重叠占比低于 `50%` 从而无歧义锁定主说话人：
 
 $$
-\begin{aligned}
 x_{\mathrm{mix}}[n]
-&= x_{\mathrm{prim}}[n] + \gamma_{\mathrm{mix}}\, x_{\mathrm{sec}}[n], \qquad
-\rho_{\mathrm{ovl}} = \frac{L_{\mathrm{sec}}}{L_{\mathrm{prim}}} < 0.5, \\
+= x_{\mathrm{prim}}[n] + \gamma_{\mathrm{mix}}\, x_{\mathrm{sec}}[n], \qquad
+\rho_{\mathrm{ovl}} = \frac{L_{\mathrm{sec}}}{L_{\mathrm{prim}}} < 0.5
+$$
+
+其中缩放系数 $\gamma_{\mathrm{mix}} = \frac{\mathrm{RMS}_{\mathrm{prim}}}{\mathrm{RMS}_{\mathrm{sec}}} 10^{-\mathrm{SNR}_{\mathrm{mix}}/20}$ 由[第 0 章式 (0-3)](00_math-foundations.md#sec-0-1-2)反解而来：因为 $\mathrm{SNR}_{\mathrm{mix}} = 20\log_{10}(\mathrm{RMS}_{\mathrm{prim}} / (\gamma_{\mathrm{mix}}\mathrm{RMS}_{\mathrm{sec}}))$，目标信噪比越高，干扰振幅 $\gamma_{\mathrm{mix}}$ 就必须压得越小，所以指数带负号。接着，编码器在听到混合声波时，**只允许还原主说话人的干净聚类标签 $z_t^{\mathrm{prim}}$**：
+
+$$
 \mathcal{L}_{\mathrm{WavLM}}
-&= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
+= -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
    \ln \frac{\exp\!\left(\operatorname{sim}(\mathbf{W}_p \mathbf{c}_t^{\mathrm{mix}},\, \mathbf{e}_{z_t^{\mathrm{prim}}}) / T_{\mathrm{hub}}\right)}
             {\sum_{c=1}^{K}\exp\!\left(\operatorname{sim}(\mathbf{W}_p \mathbf{c}_t^{\mathrm{mix}},\, \mathbf{e}_c) / T_{\mathrm{hub}}\right)}
-\end{aligned}
 \tag{2-9}
 $$
 
@@ -403,7 +452,7 @@ $$
 
 > **符号速译**：$\mathbf{h}_t^{(l)} \in \mathbb{R}^{d_a}$ 为编码器第 $l$ 层在时刻 $t$ 的隐状态（输入），$L$ 为编码器总层数；$\lambda_l \in \mathbb{R}$ 为每层可学习的未归一化标量打分，$w_l \in (0,1)$ 为经 Softmax 归一化后的非负层权重（满足 $\sum_{l=1}^L w_l = 1$）；$\tilde{\mathbf{h}}_t$ 为自适应融合输出。
 
-> **30 秒代入验算与失效边界**：设三层编码器（浅/中/顶）学得打分 $\boldsymbol{\lambda} = [0, 2, 0]$，代入式 `(2-10)` 得中层权重 $w_2 = e^2 / (e^2 + 2) \approx \mathbf{0.787}$，浅层与顶层各占 $\mathbf{0.107}$，既聚焦音素峰值层又保留少量音色与声学微调。**失效边界**：若各层特征幅值量纲差异悬殊且未先逐层做 `LayerNorm`，范数大十倍的层即便权重 $w_l$ 很小仍会主导融合输出 $\tilde{\mathbf{h}}_t$，导致可学习层权重失效。
+> **30 秒代入验算与失效边界**：设三层编码器（浅/中/顶）学得打分 $\boldsymbol{\lambda} = [0, 2, 0]$，代入式 `(2-10)` 得中层权重 $w_2 = e^2 / (e^2 + 2) \approx \mathbf{0.787}$，浅层与顶层各占 $\mathbf{0.107}$，既聚焦音素峰值层又保留少量音色与声学微调。**失效边界**：若各层特征幅值量纲差异悬殊且未先逐层做 `LayerNorm`（把各层特征拉回均值 `0`、方差 `1` 的同一尺度），范数大十倍的层即便权重 $w_l$ 很小仍会主导融合输出 $\tilde{\mathbf{h}}_t$，导致可学习层权重失效。
 
 <a name="sec-2-3-4"></a>
 
@@ -423,17 +472,20 @@ $$
 
 ### 2.3.5 潜空间表征预测（EAT）与音乐自监督表征（MERT / MuQ）
 
-纯语音编码器把声音当成单声部一维时间串，而雨声叠吉他与交响乐是多声部、二维时频同时发声的。通用音频编码器因此将梅尔谱切成二维时频块（如 `16×16`），并从重建底层像素（Audio-MAE）跃迁至**在抽象潜空间回归指数滑动平均（EMA）教师表征**。**EAT**（`arXiv:2401.03497`）采用逆块掩码（保留零散小块、遮蔽大片背景），同时对齐被遮蔽块的帧级特征与整段音频的句级池化向量：
+纯语音编码器把声音当成单声部一维时间串，而雨声叠吉他与交响乐是多声部、二维时频同时发声的。通用音频编码器因此将梅尔谱切成二维时频块（如 `16×16`），并从重建底层像素（Audio-MAE）跃迁至**在抽象潜空间追赶指数滑动平均（EMA）教师**。**为什么老师不能跟着学生一起反向传播更新，而非要用慢速 EMA？** 如果师生同步更新，两者只需串通好一起输出全 `0` 就能立刻拿到 `0` 损失（特征坍缩）；让老师用赋值更新（左箭头 `←` 表示覆盖更新）以高动量 $\eta$ 慢慢跟进，学生就没法走捷径：
 
 $$
-\begin{aligned}
 \boldsymbol{\theta}_{\mathrm{tea}}
-&\leftarrow \eta\, \boldsymbol{\theta}_{\mathrm{tea}} + (1 - \eta)\, \boldsymbol{\theta}_{\mathrm{stu}}, \\
+\leftarrow \eta\, \boldsymbol{\theta}_{\mathrm{tea}} + (1 - \eta)\, \boldsymbol{\theta}_{\mathrm{stu}}
+$$
+
+其中 $\boldsymbol{\theta}_{\mathrm{stu}}, \boldsymbol{\theta}_{\mathrm{tea}}$ 为学生与免梯度教师参数，$\eta \in (0.99, 0.9999)$ 为动量衰减系数。在此基础上，**EAT**（`arXiv:2401.03497`）采用逆块掩码（保留零散小块、遮蔽大片背景），用逐维平方误差 $\|\cdot\|_2^2$ 同时对齐被遮蔽块的帧级特征与整段音频的句级池化向量（上划线 $\bar{\mathbf{h}}_t^{\mathrm{tea}}$ 表示教师多层平均后的目标特征）：
+
+$$
 \mathcal{L}_{\mathrm{EAT}}
-&= \frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
+= \frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
    \left\|\hat{\mathbf{h}}_{t}^{\mathrm{stu}} - \bar{\mathbf{h}}_{t}^{\mathrm{tea}}\right\|_2^2
  + \left\|\hat{\mathbf{g}}^{\mathrm{stu}} - \bar{\mathbf{g}}^{\mathrm{tea}}\right\|_2^2
-\end{aligned}
 \tag{2-11}
 $$
 
@@ -450,9 +502,9 @@ $$
 
 > **失效边界**：动量 $\eta$ 设得过小（如 `< 0.9`）会使学生与教师迅速相互迎合、坍缩为全零常数输出；若仅保留帧级项而去掉句级项 $\hat{\mathbf{g}}$，模型在整段音频事件分类与检索任务上的表征判别力会明显下滑。
 
-**音乐自监督表征：为什么语音 SSL 听不懂和声，以及 MERT 与 MuQ 的破局**。音乐与人声有两重本质差异：一是多乐器在频域按**对数等比半音（每八度 12 个半音，频率比 $2^{1/12}$）**严格对齐泛音列，而梅尔标度在高频大幅拉宽频带会破坏半音几何等距；二是音乐同时包含音色织体、和弦进行与跨小节节拍结构。为此，音乐表征领域形成了两座主力自监督编码器：
+**音乐自监督表征：为什么语音 SSL 听不懂和声，以及 MERT 与 MuQ 的破局**。音乐与人声有两重本质差异：一是多乐器在频域按**对数等比半音（每八度 12 个半音，频率比 $2^{1/12}$）**严格对齐泛音列（乐器发声时基频整数倍的伴生高频），而梅尔标度在高频大幅拉宽频带会破坏半音几何等距；二是音乐同时包含音色织体、和弦进行与跨小节节拍结构。为此，音乐表征领域形成了两座主力自监督编码器：
 
-- **MERT（`arXiv:2306.00107`）**：采用**声学 + 乐理双教师掩码预测**——一路用预训练神经编解码器的 RVQ 离散码当声学教师，捕获乐器音色与混音织体；另一路用**恒定 Q 变换（CQT）**提取对数频率轴上等半音间距的频谱当乐理教师，专门蒸馏音高、调性与和声关系。因同时具备声学细节与乐理结构，MERT 也成为[第 8 章](08_music-sfx-av-generation.md)扩散与流匹配音乐生成（如 ACE-Step）中表征对齐损失（REPA）的首选冻结语义教师。
+- **MERT（`arXiv:2306.00107`）**：采用**声学 + 乐理双教师掩码预测**——一路用预训练神经编解码器的 RVQ 离散码当声学教师，捕获乐器音色与混音织体；另一路用**恒定 Q 变换（CQT）**当乐理教师。STFT 按固定 Hz 切等宽格子，CQT 则按钢琴相邻半音的频率比 $2^{1/12}$ 切等比格子，所以高八度与低八度同一和弦在谱图上的几何形状完全一致，极易蒸馏音高与和声。因此 MERT 也成为[第 8 章](08_music-sfx-av-generation.md)扩散/流匹配音乐生成中表征对齐损失（REPA，把生成模型中间特征对齐到冻结教师的技巧）的首选教师。
 - **MuQ 与 MuQ-MuLan（`arXiv:2501.01108`）**：舍弃对外部编解码器教师的依赖，直接对梅尔谱执行可学习的**梅尔残差向量量化（Mel-RVQ）**迭代自监督，并在其上训练中英双语音乐–文本对比模型 **MuQ-MuLan**，将自然语言曲风/情绪描述与整曲声学嵌入对齐。工程部署时须核对许可边界：部分开源音乐生成模型虽采用 Apache-2.0 代码，但其默认风格条件若绑定了非商权重的 MuQ-MuLan-large，商用前须剥离或替换（详见第 15 章与 `ecosystem.html`）；跨音频、MIDI 与乐谱的统一检索底座则可衔接 **CLaMP 2 / CLaMP 3**（`arXiv:2410.13267`、`2502.10362`，第 8 章）。
 
 <details>
@@ -479,30 +531,42 @@ $$
 
 ### 2.4.1 固定时钟两剑客：帧堆叠 MLP 与严格因果步幅 Conv1D
 
-把 `(B, 500, d_a)` 沿时间轴缩短 $r$ 倍有两种最直接的做法：**帧堆叠 MLP**（SLAM-ASR `arXiv:2402.08846` 取 $r=5$、Voxtral Realtime 出口取 $r=4$、Ultravox 取 $r=8$ 压至 `6.25 Hz`）把连续 $r$ 帧硬拼成 $r d_a$ 维向量再经两层非线性投影对齐至 $d_{\mathrm{llm}}$；**步幅一维卷积**（核宽 $k > r$ 如 $k=5, r=4$）则通过滑动窗口重叠缓解硬切块撕裂边界音素的问题，并在设 $p_L = k-1, p_R = 0$ 时守住严格因果零未来泄漏：
+把 `(B, 500, d_a)` 沿时间轴缩短 $r$ 倍有两种最直接的做法。第一种是**帧堆叠 MLP**（SLAM-ASR `arXiv:2402.08846` 取 $r=5$、Voxtral Realtime 出口取 $r=4$、Ultravox 取 $r=8$ 压至 `6.25 Hz`）：把连续 $r$ 帧硬拼成一个 $r d_a$ 维大向量，再过两层非线性全连接映射到 $d_{\mathrm{llm}}$：
 
 $$
-\begin{aligned}
 \mathbf{Z}_a^{\mathrm{mlp}}
-&= \sigma\!\left(\operatorname{Reshape}\!\left(\mathbf{H}_a,\, [B, \lceil T'/r \rceil, r d_a]\right)\mathbf{W}_1 + \mathbf{b}_1\right)\mathbf{W}_2 + \mathbf{b}_2, \\
+= \sigma\!\left(\operatorname{Reshape}\!\left(\mathbf{H}_a,\, [B, \lceil T'/r \rceil, r d_a]\right)\mathbf{W}_1 + \mathbf{b}_1\right)\mathbf{W}_2 + \mathbf{b}_2
+$$
+
+其中 $\mathbf{H}_a \in \mathbb{R}^{B\times T'\times d_a}$ 为输入音频特征，$\mathbf{W}_1 \in \mathbb{R}^{(r d_a)\times d_{\mathrm{mid}}}, \mathbf{W}_2 \in \mathbb{R}^{d_{\mathrm{mid}}\times d_{\mathrm{llm}}}$ 为两层投影权重，$\sigma(\cdot)$ 为 GELU 或 ReLU 激活函数。
+
+第二种是**步幅一维卷积（Conv1D）**：它本质上就是一把宽度为 $k$ 的滑动加权窗，盖住 $k$ 帧输入做加权求和算出 1 个输出步，然后向右大跨 $r$ 格（取 $k > r$ 如 $k=5, r=4$ 让相邻窗略有重叠，避免硬切撕裂辅音；设 $p_L = k-1, p_R = 0$ 则守住严格因果）。至于输出步数 $T_a = \lfloor(T'+p_L+p_R-k)/r\rfloor + 1$ 的来历很直观：补零总长减去核宽 $k$ 等于还能往右滑的余量，除以步长 $r$ 向下取整是能跳的次数，加上起点本身就是 `+1`：
+
+$$
 \mathbf{Z}_a^{\mathrm{conv}}[b, t, o]
-&= b_o + \sum_{c=1}^{d_a}\sum_{u=0}^{k-1} W_{\mathrm{conv}}[o, c, u]\, \mathbf{H}_a^{\mathrm{pad}}[b,\, r t + u,\, c], \qquad
+= b_o + \sum_{c=1}^{d_a}\sum_{u=0}^{k-1} W_{\mathrm{conv}}[o, c, u]\, \mathbf{H}_a^{\mathrm{pad}}[b,\, r t + u,\, c], \qquad
 T_a = \left\lfloor \frac{T' + p_L + p_R - k}{r} \right\rfloor + 1
-\end{aligned}
 \tag{2-12}
 $$
 
 | 符号 | 角色 | 中文人话含义 | 维度、单位与取值范围 |
 |---|---|---|---|
 | $\mathbf{H}_a, \mathbf{H}_a^{\mathrm{pad}}$ | 输入 | 音频编码器输出特征及沿时间轴按 $(p_L, p_R)$ 补零后的张量 | $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$，$\mathbf{H}_a^{\mathrm{pad}} \in \mathbb{R}^{B \times (T' + p_L + p_R) \times d_a}$；10 s `50 Hz` 取 $T'=500$ |
-| $B, b, t, o, c, u$ | 状态 | 批次大小与卷积索引：批样本、输出步、输出通道、输入通道、核偏移 | $b \in \{0,\dots,B-1\}$，$t \in \{0,\dots,T_a-1\}$，$o \in \{1,\dots,d_{\mathrm{llm}}\}$，$c \in \{1,\dots,d_a\}$，$u \in \{0,\dots,k-1\}$ |
+| $B, b, t, o, c, u$ | 状态 | 批次大小与卷积索引：样本、输出步、输出/输入通道、核内偏移 | $b \in \{0,\dots,B-1\}$，$t \in \{0,\dots,T_a-1\}$，$o \in \{1,\dots,d_{\mathrm{llm}}\}$，$c \in \{1,\dots,d_a\}$，$u \in \{0,\dots,k-1\}$ |
 | $r, k, p_L, p_R$ | 调控 | 下采样倍率（步长）、卷积核宽与左右补零帧数 | 正整数（$p_L, p_R \ge 0$）；严格因果取 $p_L = k - 1, p_R = 0$ |
-| $\mathbf{W}_1, \mathbf{W}_2, \mathbf{W}_{\mathrm{conv}}, d_{\mathrm{mid}}$ | 调控 | MLP 两层线性权重、隐层宽度 $d_{\mathrm{mid}}$ 与一维卷积核权重 | $\mathbf{W}_1\in\mathbb{R}^{(r d_a)\times d_{\mathrm{mid}}}$，$\mathbf{W}_2\in\mathbb{R}^{d_{\mathrm{mid}}\times d_{\mathrm{llm}}}$，$\mathbf{W}_{\mathrm{conv}}\in\mathbb{R}^{d_{\mathrm{llm}}\times d_a \times k}$ |
-| $\mathbf{b}_1, \mathbf{b}_2, b_o$ | 调控 | MLP 两层偏置向量与卷积第 $o$ 输出通道标量偏置 | $\mathbf{b}_1 \in \mathbb{R}^{d_{\mathrm{mid}}}$，$\mathbf{b}_2 \in \mathbb{R}^{d_{\mathrm{llm}}}$（逐位置广播），$b_o \in \mathbb{R}$ |
-| $\sigma(\cdot)$ | 调控 | 逐元素激活函数（如 GELU 或 ReLU） | 非线性映射 $\mathbb{R}\to\mathbb{R}$ |
+| $\mathbf{W}_{\mathrm{conv}}, b_o$ | 调控 | 多通道一维卷积核权重与第 $o$ 输出通道标量偏置 | $\mathbf{W}_{\mathrm{conv}}\in\mathbb{R}^{d_{\mathrm{llm}}\times d_a \times k}$，$b_o \in \mathbb{R}$ |
 | $\mathbf{Z}_a, T_a$ | 输出·目标 | 映射至大语言模型嵌入空间的音频序列与输出步数 | $\mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$，$r=4$ 将 `50 Hz` 压至 `12.5 Hz` |
 
-> **30 秒代入验算（`E02-12`）**：设统一锚点 Whisper-large-v3 对接 8B 主干（$d_a=1{,}280, d_{\mathrm{mid}}=d_{\mathrm{llm}}=4{,}096$）：① $r=4$ 帧堆叠 MLP 含 $(4\times 1{,}280)\times 4{,}096 + 4{,}096 + 4{,}096\times 4{,}096 + 4{,}096 = 37{,}756{,}928 \approx \mathbf{37.8\mathrm{M}}$ 参（$r=8$ 时为 $8\times 1{,}280\times 4{,}096 + 4{,}096^2 + 2\times 4{,}096 = 58{,}728{,}448 \approx 58.7\mathrm{M}$ 参）；$k=5$ 步幅卷积含 $5\times 1{,}280\times 4{,}096 + 4{,}096 = 26{,}218{,}496 \approx \mathbf{26.2\mathrm{M}}$ 参。② 在 $10\ \mathrm{s}$（$T'=500$）上取因果 $k=5, r=4, p_L=4, p_R=0$，代入式 `(2-12)` 得 $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ token（`E02-12` 对 $T'=100$ 得 `25` 步，且对 $t\ge 41$ 注入 `+10.0` 强扰动后前 `11` 步最大变化严格为 **`0.0`**）。③ **尾帧补零细节**：$T'=100$ 时最后一步只读到第 `96` 号输入，流结束开启 `flush_tail=True` 右补 $(1 - T') \bmod r = 1$ 个零即可完整覆盖尾帧，输出变为 `26` 步。此外，音频特征未必只能注入第 0 层输入嵌入——[中间层语音对齐研究](https://arxiv.org/html/2612.14970v1)用岭回归将语音特征对齐到冻结语言模型的不同中间层，固定数据与映射比较口语问答表现，实际最优注入层号须在目标主干上实测验证。
+> **30 秒代入验算（`E02-12`）**：
+>
+> - **① 参数量对照**（锚点 Whisper-large-v3 对接 8B 主干：$d_a=1{,}280, d_{\mathrm{mid}}=d_{\mathrm{llm}}=4{,}096$）：
+
+| 适配器结构 | 参数量计算式 | 总参数量 |
+|---|---|---:|
+| 帧堆叠 MLP（$r=4$） | $(4\times 1{,}280)\times 4{,}096 + 4{,}096^2 + 2\times 4{,}096$ | **`37.8M`**（$r=8$ 为 `58.7M`） |
+| 步幅 Conv1D（$k=5$） | $5\times 1{,}280\times 4{,}096 + 4{,}096$ | **`26.2M`** |
+
+> - **② 严格因果与尾帧补零**：在 $10\ \mathrm{s}$（$T'=500$）上取 $k=5, r=4, p_L=4, p_R=0$，代入式 `(2-12)` 得 $T_a = \lfloor(500+4-5)/4\rfloor + 1 = \mathbf{125}$ token。对 $T'=100$ 得 `25` 步，在 $t\ge 41$ 注入 `+10.0` 扰动后前 `11` 步变化严格为 **`0.0`**。因第 24 步（最后 1 步）右端只盖到输入索引 `96` 而非末尾 `99`，流结束开启 `flush_tail=True` 右补 $(1 - T') \bmod r = 1$ 个零即可令新起点落到索引 `100` 覆盖尾帧（`1 - T'` 源自末帧索引 $T'-1$ 的取模补齐），输出变为 `26` 步。此外，音频特征未必只能注入第 0 层嵌入——[中间层语音对齐研究](https://arxiv.org/html/2612.14970v1)用岭回归将语音特征对齐到冻结语言模型的不同中间层，实际最优注入层须在目标主干上实测。
 
 > **失效边界**：帧堆叠硬切块会拆散横跨分组边界的短促辅音；因果步幅卷积在流式分块推理时必须跨块持久化保存前 $k-1$ 帧环形缓存与全局步幅相位，逐块独立调用会重置相位并在块接缝处引入失真。
 
@@ -510,7 +574,7 @@ $$
 
 ### 2.4.2 窗口级 Q-Former 交叉注意力重采样
 
-面向长录音摘要，固定 `12.5 Hz` 时钟依然偏长。借鉴 BLIP-2（`arXiv:2301.12597`）与 Flamingo（`arXiv:2204.14198`）的重采样直觉，用一组可学习的查询向量 $\mathbf{Q}$ 像“固定问题清单”一样检索音频帧并带回定长摘要；为防止全局共享查询在超长音频上被稀释，**SALMONN**（`arXiv:2310.13289` §4.1）把特征切分为 $M_w = \lceil T'/W \rceil$ 个局部窗口（每窗 $W=17$ 帧，在 `50 Hz` 下为 `0.34 s`，论文记约 `0.33 s`），每窗独立执行交叉注意力再顺序拼回：
+面向长录音摘要，固定 `12.5 Hz` 时钟依然偏长。这里我们首次从前面的“自注意力”跨到**交叉注意力**：自注意力是音频帧自己查自己，交叉注意力则改用一组固定可学习的“提问向量” $\mathbf{Q}$ 当查询，去检索音频特征算出的键 $\mathbf{K}$ 与值 $\mathbf{V}$，把一整段声音压缩成定长摘要（借鉴 BLIP-2 `arXiv:2301.12597` 与 Flamingo `arXiv:2204.14198`）。为防全局查询在超长音频上被稀释，**SALMONN**（`arXiv:2310.13289` §4.1）把单条音频切分为 $M_w = \lceil T'/W \rceil$ 个局部窗口（每窗 $W=17$ 帧，在 `50 Hz` 下为 `0.34 s`，论文记约 `0.33 s`），每窗独立执行交叉注意力再顺序拼回（批处理时沿批维 $B$ 并行）：
 
 $$
 \begin{aligned}
@@ -539,22 +603,28 @@ $$
 
 ### 2.4.3 CIF / C-Former 内容自适应软积分水位
 
-想让模型“遇到静音不花 token、遇到密语速自动加密”，**连续积分发放 CIF**（`arXiv:1905.11235`）与 **X-LLM C-Former**（`arXiv:2305.04160`）给出了极其直观的水杯蓄水机制：记 0 起始帧索引 $t \in \{0, \dots, T'-1\}$，为每帧编码列向量 $\mathbf{h}_t \in \mathbb{R}^{d_a}$ 预测信息密度权重 $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0,1)$，静音帧接近 `0`、发声帧偏大。逐帧向累积水位 $a$ 注水，一旦越过发放阈值 $\beta_{\mathrm{cif}}$（典型 `1.0`），就按当前满杯凸组合经左乘投影倒出一个对齐到转写粒度的特征向量 $\mathbf{z}_j$，并把溢出水位 $\alpha_{t,2}$ 结转给下一杯：
+想让模型“遇到静音不花 token、遇到密语速自动加密”，**连续积分发放 CIF**（`arXiv:1905.11235`）与 **X-LLM C-Former**（`arXiv:2305.04160`）给出了直观的水杯蓄水机制：记 0 起始帧索引 $t \in \{0, \dots, T'-1\}$，为每帧编码列向量 $\mathbf{h}_t \in \mathbb{R}^{d_a}$ 预测信息权重 $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0,1)$（静音接近 `0`、发声偏大），逐帧向累积水位 $a$ 注水。整个流程只需三步——① **未满蓄水**：把本帧权重和特征累进杯里；② **满杯劈分发放**：越过满杯阈值 $\beta_{\mathrm{cif}}$（典型 `1.0`）时，把本帧劈成“刚好填满这杯的 $\alpha_{t,1}$”与“溢出结转下杯的 $\alpha_{t,2}$”，因为整杯总权重恰为 $\beta_{\mathrm{cif}}$，前面除以 $\beta_{\mathrm{cif}}$ 正是在做加权平均；③ **总量守恒**：发出的整杯数加句末残余水位恒等于全部权重之和：
 
 $$
 \begin{aligned}
-&\text{if } a + \alpha_t < \beta_{\mathrm{cif}}: \quad
-  a \leftarrow a + \alpha_t, \qquad \mathbf{c} \leftarrow \mathbf{c} + \alpha_t \mathbf{h}_t, \\
-&\text{if } a + \alpha_t \ge \beta_{\mathrm{cif}}: \quad
-  \alpha_{t,1} = \beta_{\mathrm{cif}} - a, \quad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \\
-&\qquad\qquad\qquad\quad
-  \mathbf{z}_j = \frac{1}{\beta_{\mathrm{cif}}}\mathbf{W}_p\left(\mathbf{c} + \alpha_{t,1}\mathbf{h}_t\right), \quad
-  a \leftarrow \alpha_{t,2}, \quad \mathbf{c} \leftarrow \alpha_{t,2}\mathbf{h}_t, \\
-&\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t, \qquad
-  \tilde{L} = \left\lfloor \frac{1}{\beta_{\mathrm{cif}}}\sum_{t=0}^{T'-1} \alpha_t \right\rfloor
+\text{if } a + \alpha_t < \beta_{\mathrm{cif}}: \quad
+  & a \leftarrow a + \alpha_t, \qquad \mathbf{c} \leftarrow \mathbf{c} + \alpha_t \mathbf{h}_t, \\
+\text{if } a + \alpha_t \ge \beta_{\mathrm{cif}}: \quad
+  & \alpha_{t,1} = \beta_{\mathrm{cif}} - a, \qquad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \\
+  & \mathbf{z}_j = \frac{1}{\beta_{\mathrm{cif}}}\mathbf{W}_p\left(\mathbf{c} + \alpha_{t,1}\mathbf{h}_t\right), \quad
+    a \leftarrow \alpha_{t,2}, \quad \mathbf{c} \leftarrow \alpha_{t,2}\mathbf{h}_t
 \end{aligned}
 \tag{2-14}
 $$
+
+其中 $\mathbf{h}_t$ 为第 $t$ 帧特征、$a, \mathbf{c}$ 为累积水位与特征累加器；整句扫描结束满足严格的权重守恒与发放计数公式：
+
+$$
+\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t, \qquad
+\tilde{L} = \left\lfloor \frac{1}{\beta_{\mathrm{cif}}}\sum_{t=0}^{T'-1} \alpha_t \right\rfloor
+$$
+
+其中 $\tilde{L}$ 为整句发放 token 总数，$a_{\mathrm{rem}} \in [0, \beta_{\mathrm{cif}})$ 为句末残余水位，其余符号角色见下表：
 
 | 符号 | 角色 | 中文人话含义 | 维度、单位与取值范围 |
 |---|---|---|---|
@@ -566,7 +636,18 @@ $$
 | $\mathbf{W}_p, \mathbf{z}_j, j$ | 调控 / 输出 | 左乘输出投影矩阵、第 $j$ 个发放向量与发放序号 | $\mathbf{W}_p \in \mathbb{R}^{d_{\mathrm{llm}}\times d_a}$（锚点约 `5.2M` 参），$\mathbf{z}_j \in \mathbb{R}^{d_{\mathrm{llm}}}$，$j \in \{1,\dots,\tilde{L}\}$ |
 | $\tilde{L}, a_{\mathrm{rem}}$ | 输出·目标 | 整句总发放 token 数与句末残余水位 | 满足 $\tilde{L}\beta_{\mathrm{cif}} + a_{\mathrm{rem}} \equiv \sum_{t=0}^{T'-1} \alpha_t$（误差严格为 `0`） |
 
-> **30 秒代入验算**：走查 6 帧权重 `[0.10, 0.45, 0.65, 0.10, 0.55, 0.50]`（0 起始索引 $t=0,\dots,5$，$\beta_{\mathrm{cif}}=1.0$）：$t=0\to 1$ 水位从 `0.10` 升至 `0.55`；$t=2$ 累加至 `1.20 ≥ 1.0` 在 **`t = 2` 首次发放**（劈分 `0.45 / 0.20`，结转 `0.20`）；$t=3\to 4$ 跨过停顿升至 `0.85`；$t=5$ 累加至 `1.35 ≥ 1.0` 在 **`t = 5` 第二次发放**，残余 $a_{\mathrm{rem}} = \mathbf{0.35}$。核验守恒：总权重 `2.35 = 2 × 1.0 + 0.35`，误差严格为 `0.0`。训练期附加数量损失 $\mathcal{L}_{\mathrm{qua}} = |\sum_{t=0}^{T'-1} \alpha_t - L_{\mathrm{target}}|$ 把发放数拉齐真实转写长度，使 10 s、25 字语音自适应压至 **`~25 token`**。
+> **30 秒代入验算（6 帧逐帧水位跟踪表）**：设 6 帧权重为 `[0.10, 0.45, 0.65, 0.10, 0.55, 0.50]`、阈值 $\beta_{\mathrm{cif}} = 1.0$，逐帧状态如下（与图 2-SVG 下栏逐格对应）：
+
+| 帧号 $t$ | 帧权重 $\alpha_t$ | 入前水位 $a$ | 累加 $a+\alpha_t$ | 动作与劈分（$\alpha_{t,1} / \alpha_{t,2}$） | 结转水位 $a$ |
+|---:|---:|---:|---:|---|---:|
+| `0` | `0.10` | `0.00` | `0.10` | 未满，蓄水 | `0.10` |
+| `1` | `0.45` | `0.10` | `0.55` | 未满，蓄水 | `0.55` |
+| **`2`** | `0.65` | `0.55` | **`1.20`** | **发放 $\mathbf{z}_1$**（劈分 `0.45 / 0.20`） | `0.20` |
+| `3` | `0.10` | `0.20` | `0.30` | 未满（跨过短停顿） | `0.30` |
+| `4` | `0.55` | `0.30` | `0.85` | 未满，蓄水 | `0.85` |
+| **`5`** | `0.50` | `0.85` | **`1.35`** | **发放 $\mathbf{z}_2$**（劈分 `0.15 / 0.35`） | **`0.35`** |
+
+核验守恒：总权重 `2.35 = 2 × 1.0 + 0.35`，误差严格为 `0.0`。训练期附加数量损失 $\mathcal{L}_{\mathrm{qua}} = |\sum_{t=0}^{T'-1} \alpha_t - L_{\mathrm{target}}|$ 把发放数拉齐真实转写长度，使 10 s、25 字语音自适应压至 **`~25 token`**。
 
 <details data-pdf-mode="open-compact">
 <summary>推导证明：当发放阈值小于 1 且单帧触发多次发放时的循环权重守恒性</summary>
@@ -587,7 +668,7 @@ $$
 
 ### 2.4.4 门控交叉注意力与 10 分钟音频 KV 显存总账
 
-前四类适配器都把音频拼进文本自注意力前缀；面对几十分钟长音频，**Audio Flamingo 1 / 2**（`arXiv:2402.01831`、`2503.03983`）借用 Flamingo 思路采用**门控交叉注意力（`XATTN-Dense`）**——把音频特征 $\mathbf{Z}_a$ 放在自注意力之外，仅在交错层通过标量门控 $\tanh(\gamma_l)$ 注入文本隐藏状态 $\mathbf{X}_{\mathrm{txt}}^{(l)}$：
+前四类适配器都把音频拼进文本自注意力前缀；面对几十分钟长音频，**Audio Flamingo 1 / 2**（`arXiv:2402.01831`、`2503.03983`）借用 Flamingo 思路采用**门控交叉注意力（`XATTN-Dense`）**——把音频特征 $\mathbf{Z}_a$ 放在自注意力之外，仅在交错层通过标量门控 $\tanh(\gamma_l)$ 注入文本隐藏状态 $\mathbf{X}_{\mathrm{txt}}^{(l)}$。之所以在 $\gamma_l$ 外面包一层 $\tanh$ 而不是直接乘 $\gamma_l$，既保证 $\gamma_l=0$ 时 $\tanh(0)=0$ 冷启动恒等，又把音频注入幅度温柔限死在 $(-1, 1)$ 之间，避免冲垮冻结的语言模型主干：
 
 $$
 \mathbf{Y}_{\mathrm{txt}}^{(l)}
@@ -598,25 +679,28 @@ $$
 \tag{2-15}
 $$
 
-> **符号速译**：$\mathbf{X}_{\mathrm{txt}}^{(l)}, \mathbf{Y}_{\mathrm{txt}}^{(l)} \in \mathbb{R}^{B \times L_{\mathrm{txt}} \times d_{\mathrm{llm}}}$ 为第 $l$ 层注入前后的文本隐状态，$\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ 为外置音频上下文（式 `2-15` 矩阵乘法与转置沿批维 $B$ 逐样本并行计算）；跨模态投影矩阵满足 $\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V \in \mathbb{R}^{d_{\mathrm{llm}} \times d_k}$、$\mathbf{W}_O \in \mathbb{R}^{d_k \times d_{\mathrm{llm}}}$，其中 $d_k$ 为查询/键/值投影维度（多头实现按单头维缩放；锚点 $d_k = d_{\mathrm{llm}} = 4{,}096$ 时四矩阵合计 $4 \times 4{,}096^2 \approx \mathbf{67.1\mathrm{M}}$ 参）；$\gamma_l \in \mathbb{R}$ 为可学习标量门控。训练第 0 步初始化 $\gamma_l = 0$，由 $\tanh(0)=0$ 精确退化为恒等映射（`E02-15` 偏差为 `0.0`，开启 $\gamma=0.8$ 时 $\tanh(0.8)\approx 0.6640$、隐状态变化 `0.43639`、注意力矩阵 `8 × 25`），避免冻结 LLM 冷启动被随机音频噪声冲毁。
+> **符号速译**：$\mathbf{X}_{\mathrm{txt}}^{(l)}, \mathbf{Y}_{\mathrm{txt}}^{(l)} \in \mathbb{R}^{B \times L_{\mathrm{txt}} \times d_{\mathrm{llm}}}$ 为第 $l$ 层注入前后的文本隐状态，$\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ 为外置音频上下文（沿批维 $B$ 并行计算）；投影矩阵 $\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V \in \mathbb{R}^{d_{\mathrm{llm}} \times d_k}$、$\mathbf{W}_O \in \mathbb{R}^{d_k \times d_{\mathrm{llm}}}$（锚点 $d_k = d_{\mathrm{llm}} = 4{,}096$ 时四矩阵合计约 **`67.1M`** 参）；$\gamma_l \in \mathbb{R}$ 为可学习标量门控。第 0 步初始化 $\gamma_l = 0$ 时 $\tanh(0)=0$ 精确退化为恒等映射（`E02-15` 偏差 `0.0`；开启 $\gamma=0.8$ 时 $\tanh(0.8)\approx 0.6640$、隐状态变化 `0.43639`、注意力矩阵 `8 × 25`）。
 
 > **失效边界**：若在冻结语言模型冷启动时误将门控 $\gamma_l$ 初始化为非零大值，未经对齐的随机交叉注意力输出会立刻污染文本隐状态并引发梯度发散；此外，外置交叉注意力只在部分层单向读取音频，多轮交替音文深层推理能力弱于前缀联合自注意力。
 
-把前缀拼接与外置交叉注意力的总注意力配对数及压缩倍率写成统一缩放律（以原始 `50 Hz` 长度 $T'$ 为参照）：
+为什么外置交叉注意力能在 10 分钟音频上省出惊人的 **`929.7×`** 算力？把前缀拼接的完全平方展开一眼就破案——外置模式直接把最致命的音频自平方项 **$T_a^2$**（30,000 帧时高达 $9\times 10^8$）彻底砍掉了，只留下文本自身与文本查音频两项：
 
 $$
-\begin{aligned}
-C_{\mathrm{prefix}} &= (L_{\mathrm{txt}} + T_a)^2, \qquad
-C_{\mathrm{xattn}} = L_{\mathrm{txt}}^2 + L_{\mathrm{txt}}\, T_a, \\
+C_{\mathrm{prefix}} = (L_{\mathrm{txt}} + T_a)^2 = L_{\mathrm{txt}}^2 + 2 L_{\mathrm{txt}} T_a + T_a^2, \qquad
+C_{\mathrm{xattn}} = L_{\mathrm{txt}}^2 + L_{\mathrm{txt}}\, T_a
+$$
+
+其中 $L_{\mathrm{txt}}$ 为文本步数、$T_a = T'/r$ 为压缩 $r$ 倍后的音频步数。对前缀拼接模式，相对原始 `50 Hz` 长度 $T'$ 的 KV 显存与二次算力压缩倍率满足统一缩放律：
+
+$$
 \frac{\mathrm{KV}_{\mathrm{raw}}}{\mathrm{KV}_{r}}
-&= \frac{T' + L_{\mathrm{txt}}}{T'/r + L_{\mathrm{txt}}} \xrightarrow{T' \gg L_{\mathrm{txt}}} r, \qquad
+= \frac{T' + L_{\mathrm{txt}}}{T'/r + L_{\mathrm{txt}}} \xrightarrow{T' \gg L_{\mathrm{txt}}} r, \qquad
 \frac{C_{\mathrm{raw}}}{C_{r}}
 = \frac{(T' + L_{\mathrm{txt}})^2}{(T'/r + L_{\mathrm{txt}})^2} \xrightarrow{T' \gg L_{\mathrm{txt}}} r^2
-\end{aligned}
 \tag{2-16}
 $$
 
-> **符号速译**：$L_{\mathrm{txt}}$ 为文本序列长度，$T_a = T'/r$ 为压缩 $r$ 倍后的音频步数；$C_{\mathrm{prefix}}, C_{\mathrm{xattn}}$ 分别为前缀模式与外置交叉注意力模式的单层注意力配对数；$C_{\mathrm{raw}} = (T' + L_{\mathrm{txt}})^2$ 与 $C_r = (T'/r + L_{\mathrm{txt}})^2$ 分别为原始 `50 Hz` 前缀与压缩 $r$ 倍前缀的单层自注意力配对数，其比值 $C_{\mathrm{raw}}/C_r$ 刻画二次算力缩减倍率；$\mathrm{KV}_{\mathrm{raw}} / \mathrm{KV}_r$ 为前缀模式压缩前后的主干自注意力 KV 缓存比值。前缀模式下压缩 $r$ 倍换来线性 $r\times$ 显存节省与平方 $r^2\times$ 算力节省；外置模式下主干自注意力 KV 锁死在 $L_{\mathrm{txt}}$，但工程预算仍须计入静态外置音频 KV——例如 32 层主干中插入 8 层交叉注意力时，`7,500` 音频帧在 Prefill 阶段仍额外常驻 $\frac{8}{32} \times 937.5 = \mathbf{234.4\ \mathrm{MiB}}$。
+> **符号速译**：$C_{\mathrm{raw}} = (T' + L_{\mathrm{txt}})^2$ 与 $C_r = (T'/r + L_{\mathrm{txt}})^2$ 为原始与压缩 $r$ 倍前缀的单层自注意力配对数，$\mathrm{KV}_{\mathrm{raw}} / \mathrm{KV}_r$ 为对应主干自注意力 KV 缓存比值。前缀模式下压缩 $r$ 倍换来线性 $r\times$ 显存节省与平方 $r^2\times$ 算力节省；外置模式下主干自注意力 KV 锁死在 $L_{\mathrm{txt}}$，但工程预算仍须计入静态外置音频 KV——例如 32 层主干中插入 8 层交叉注意力时，`7,500` 音频帧仍额外常驻 $\frac{8}{32} \times 937.5 = \mathbf{234.4\ \mathrm{MiB}}$。
 
 下表汇总 `E02-16` 的 **10 分钟录音（`600 s`、50 Hz 前端、$L_{\mathrm{txt}}=128$、单 token KV `128 KiB`）**全口径账本：
 

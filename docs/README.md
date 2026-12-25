@@ -32,8 +32,8 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
 | [source-authority.md](source-authority.md) | 中英双语 / Bilingual | 编解码器、`T-Mimi` 量化与 `vLLM-Omni` 延迟三口径全仓唯一事实源 / Cross-repo SSOT ledger for codec, quantization, and serving latency metrics. |
-| [benchmark-sources.md](benchmark-sources.md) | 中英双语 / Bilingual | 七组 SOTA 矩阵 1,154 字段、88 语料与 88 基准的原表核对指南 / Primary-table verification guide for the 7 SOTA matrices, 88 datasets, and 88 benchmarks. |
-| [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 31 张章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 31 chapter SVGs. |
+| [benchmark-sources.md](benchmark-sources.md) | 中英双语 / Bilingual | 七组 SOTA 矩阵 1,211 字段、88 语料与 88 基准的原表核对指南 / Primary-table verification guide for the 7 SOTA matrices (1,211 fields), 88 datasets, and 88 benchmarks. |
+| [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 39 对章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 39 bilingual chapter SVGs. |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
 
 ### 3. 维护者质检与发布手册 · Maintainer QA & Release Playbooks
@@ -59,7 +59,7 @@ The `reports/` directory holds **13 machine-readable ledgers and snapshots** bac
 | [`quant_part1_data.json`](../reports/quant_part1_data.json) | `scripts/make_quant_part1.py` | 第一组 44 张定量图（Ch 0–8）聚合数值与源码摘要 / Grouped numerical summary and source digest for 44 Part-1 quant figures (Ch 0–8). |
 | [`quant_part2_data.json`](../reports/quant_part2_data.json) | `scripts/make_quant_part2.py` | 第二组 55 张定量图（Ch 9–App C）聚合数值与源码摘要 / Grouped numerical summary and source digest for 55 Part-2 quant figures (Ch 9–App C). |
 | [`snapshots/2026-12.json`](../reports/snapshots/2026-12.json) | `scripts/benchmark_evidence.py`、`make_quant_part2.py`、`portable_figure_report_checks.py`、`stage_pages.py` | `2026-12` 基准快照（七组矩阵，目录核读另表） / Seven benchmark matrices. Catalog readings are separate. |
-| [`benchmark_sources.json`](../reports/benchmark_sources.json) | `scripts/benchmark_evidence.py`、`asr_plot_data.py`、`portable_figure_report_checks.py`、`stage_pages.py` | 1,154 项快照字段的原表出处、定位与校验状态 / Primary-table provenance, locators, and check status for 1,154 snapshot cells. |
+| [`benchmark_sources.json`](../reports/benchmark_sources.json) | `scripts/benchmark_evidence.py`、`asr_plot_data.py`、`portable_figure_report_checks.py`、`stage_pages.py` | 1,211 项快照字段的原表出处、定位与校验状态 / Primary-table provenance, locators, and check status for 1,211 snapshot cells. |
 | [`benchmark_followup.tsv`](../reports/benchmark_followup.tsv) | `scripts/review_benchmark_cells.py`、`stage_pages.py` | `not_listed` 与 `unmatched` 字段的补查与异口径隔离记录 / Follow-up readings isolating `not_listed` and `unmatched` benchmark cells. |
 | [`catalog_readings.tsv`](../reports/catalog_readings.tsv) | `scripts/review_benchmark_cells.py`、`scripts/relocate_evidence_lines.py`、`stage_pages.py` | `HB-06` 88 语料（`D01–D88`）与 88 基准（`B01–B88`）逐行核读 / Row-by-row primary-source readings for `HB-06` `D01–D88` and `B01–B88`. |
 | [`claim_readings.json`](../reports/claim_readings.json) | `scripts/review_evidence.py`、`scripts/relocate_evidence_lines.py`、`evidence_search.py`、`stage_pages.py` | 命题级原始依据及双语原句 SHA-256 / `reading_sha256` 绑定 / Claim-level primary provenance bound to bilingual line and reading SHA-256 digests. |

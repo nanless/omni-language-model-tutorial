@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b3791f33f25b">
+<meta name="tutorial-source-digest" content="56562bbeee6b">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -111,7 +111,8 @@ window.MathJax = {
 <li><a href="#sec-22-2">22.2 语音、音频与全模态领域全景地图（2020–2026）</a></li>
 <li><a href="#sec-22-2-1">22.2.1 顶级学术会议与期刊导航地图</a></li>
 <li><a href="#sec-22-2-2">22.2.2 权威基准测试与评测生态总图（同口径锚点）</a></li>
-<li><a href="#sec-22-2-3">22.2.3 2020–2026 技术演进时间线与五级许可合规索引</a></li>
+<li><a href="#sec-22-2-3">22.2.3 2020–2026 技术演进时间线</a></li>
+<li><a href="#sec-22-2-4">22.2.4 五级开源许可政策与商业 API 合规（单源索引）</a></li>
 <li><a href="#sec-22-2-5">22.2.5 精读必选一手文献清单（按七大主题模块分轨）</a></li>
 <li><a href="#sec-22-3">22.3 六级全链路语音与全模态系统排障树（Symptom → Root Cause → Probe → Fix）</a></li>
 <li><a href="#sec-22-3-1">22.3.1 排障归因核心定量判据方程（同步 Ch 18/19 符号口径）</a></li>
@@ -243,7 +244,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-22-1-1">22.1.1 26 篇主文档、8 篇源码手册与统一入口 <code>scripts/omni_lab.py</code></h3>
 <blockquote>
-<p><strong>全仓权威资产计数基线（2026-12 定版）</strong>：<strong>26</strong> 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、<strong>8</strong> 篇 Layer-2 源码与实战手册（<code>HB-00</code>～<code>HB-07</code>）、<strong>268</strong> 个跨 <strong>9</strong> 大类别锁定的上游开源仓库（<code>SOURCES.lock.json</code>，259 GitHub + 9 Hugging Face）、<strong>18</strong> 段真实音频母源 + <strong>9</strong> 段独立 LibriVox 切片 + <strong>18</strong> 套 <strong>112</strong> 段确定性机制验证 WAV、<strong>169</strong> 张双语插图（99 定量 + 70 概念）与 <strong>31</strong> 对章节教学 SVG、<strong>99</strong> 份 JSON 核验报告、<strong>36</strong> 个纯 NumPy 核、<strong>338</strong> 道可运行练习、<strong>14</strong> 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、<strong>7</strong> 张同口径 SOTA 矩阵与 <strong>29</strong> 条许可暗礁（<code>L01–L29</code>）。</p>
+<p><strong>全仓权威资产计数基线（2026-12 定版）</strong>：<strong>26</strong> 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、<strong>8</strong> 篇 Layer-2 源码与实战手册（<code>HB-00</code>～<code>HB-07</code>）、<strong>268</strong> 个跨 <strong>9</strong> 大类别锁定的上游开源仓库（<code>SOURCES.lock.json</code>，259 GitHub + 9 Hugging Face）、<strong>18</strong> 段真实音频母源 + <strong>9</strong> 段独立 LibriVox 切片 + <strong>18</strong> 套 <strong>112</strong> 段确定性机制验证 WAV、<strong>169</strong> 张双语插图（99 定量 + 70 概念）与 <strong>39</strong> 对章节教学 SVG、<strong>99</strong> 份 JSON 核验报告、<strong>36</strong> 个纯 NumPy 核、<strong>338</strong> 道可运行练习、<strong>14</strong> 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、<strong>7</strong> 张同口径 SOTA 矩阵与 <strong>29</strong> 条许可暗礁（<code>L01–L29</code>）。</p>
 </blockquote>
 <p><strong>统一语义命令行入口（<code>scripts/omni_lab.py</code>）</strong>：因历史演进部分章节与底层代码包号不同（如第 6 章对应 <code>ch04</code>、第 14 章对应 <code>ch13</code>），日常学习与排查推荐直接使用现行章号、题号或排障卡号调用 <code>omni_lab.py</code>：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py list                 # 列出 26 篇章节 ↔ 代码包 ↔ 练习前缀 ↔ 音频套数
@@ -470,7 +471,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>高频指标速译</strong>：<code>PESQ/STOI/UTMOS</code> 测听感与可懂度，<code>dWER</code> 对照原音与重建音的转写差；<code>DER</code> 衡量说话人日志错率，<a href="04_asr-translation-speaker.html#sec-4-4-3"><code>cpWER</code></a> 按最优说话人配对拼接算词错率；<code>SIM-o</code> 测原声参考音色余弦相似；<code>TOR/BC</code> 测全双工抢话与短回馈穿越；<code>EER/tIoU/BER</code> 测伪造等错率、篡改定位交并比与水印误码率。</p>
 </blockquote>
-<h3 id="sec-22-2-3">22.2.3 2020–2026 技术演进时间线与五级许可合规索引</h3>
+<h3 id="sec-22-2-3">22.2.3 2020–2026 技术演进时间线</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（演进浪潮 / 时间区间）"><table>
 <thead>
 <tr>
@@ -507,7 +508,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="h4-五级开源许可政策与商业-api-合规-单源索引">五级开源许可政策与商业 API 合规（单源索引）</h4>
+<h3 id="sec-22-2-4">22.2.4 五级开源许可政策与商业 API 合规（单源索引）</h3>
 <p>商业上线前须查<a href="15_evaluation-benchmarks-selection.html#sec-15-5-2">第 15 章 §15.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a> 维护的<strong>五级开源许可政策</strong>（<code>permissive</code>、<code>weak_copyleft</code>、<code>strong_copyleft (GPL-3.0)</code>、<code>non_commercial</code>、<code>custom_commercial_terms</code>），叠加代码/权重/语料/内嵌依赖四层审计与合成水印法规（EU AI Act 第 50 条、国标 GB 45438-2025）。完整台账锁定 <strong>9 大类别、268 个上游仓库</strong>（<code>SOURCES.lock.json</code>）及 <strong>29 条许可暗礁（<code>L01–L29</code>）</strong>。</p>
 <h3 id="sec-22-2-5">22.2.5 精读必选一手文献清单（按七大主题模块分轨）</h3>
 <p>初学者建议先精读 <strong><code>[入门 Top-5]</code></strong>（<code>HuBERT</code>、<code>FSQ</code>、<code>Mimi/Moshi</code>、<code>Qwen2.5-Omni</code>、<code>Gander</code>），再按七大板块对照对应纯 NumPy 内核深入：</p>
@@ -929,7 +930,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <tr>
 <td>自建多台 H100 集群半年后核算反而更贵</td>
 <td>忽略固定集群折旧与全职 MLOps 人力，月通话量低于 $M^*$</td>
-<td>代入<a class="eq-ref" href="#eq-22-8">式 (22-8)</a> 算全口径月度盈亏平衡分钟数（典型 28 万～107 万分钟）</td>
+<td>代入<a class="eq-ref" href="#eq-22-8">式 (22-8)</a> 算全口径月度盈亏平衡分钟数：典型 34.7 万～111.9 万分钟（若跨业务分摊双卡保底，<code>h_ha_0</code> 口径为 27.8 万～107.1 万分钟）</td>
 <td>低中流量用缓存友好的商业 API；跨越 $M^*$ 后迁移至解耦 <code>vLLM-Omni / VoxServe</code></td>
 </tr>
 </tbody>
@@ -1045,7 +1046,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：功率衰减按 $10^{-\mathrm{ERLE}/10}$ 计算，每减 10 dB 缩 10 倍，3 dB 仅缩一半。</li>
+<li><strong>解题要点</strong>：功率衰减按 $10^{-\mathrm{ERLE}/10}$ 计算，每减 10 dB 缩 10 倍，3 dB 仅缩一半。</li>
 <li><strong>常见误区</strong>：见 $60\%$ 误打断直奔 L5 调阈值——按<a class="fig-ref" href="#fig-84">图 84</a>(a) 与 L1 硬抢占原则，须先修物理回声。</li>
 </ul>
 </details>
@@ -1063,7 +1064,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：比较擦音带 $[4.0, 7.5]\ \mathrm{kHz}$ 与三种链路有效截止频率（12 / 7.0 / 3.4 kHz）。</li>
+<li><strong>解题要点</strong>：比较擦音带 $[4.0, 7.5]\ \mathrm{kHz}$ 与三种链路有效截止频率（12 / 7.0 / 3.4 kHz）。</li>
 <li><strong>常见误区</strong>：把 8 kHz 采样率误当有效带宽 8 kHz——G.711 带通上限仅 3.4 kHz。</li>
 </ul>
 </details>
@@ -1110,7 +1111,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：回顾<a href="03_neural-codecs-tokenizers.html#e03-20">第 3 章 <code>E03-20</code></a>。每半音 100 音分、每八度 1,200 音分；整体移调轮廓仍在，拉平曲线则丢走向信息。</li>
+<li><strong>解题要点</strong>：回顾<a href="03_neural-codecs-tokenizers.html#e03-20">第 3 章 <code>E03-20</code></a>。每半音 100 音分、每八度 1,200 音分；整体移调轮廓仍在，拉平曲线则丢走向信息。</li>
 <li><strong>常见误区</strong>：只看英语 WER/UTMOS，漏检汉语四声混淆。</li>
 </ul>
 </details>
@@ -1151,7 +1152,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：直接跳变为 $1.70$，幅值分贝用 $20\log_{10}(1.70)$；互补 Hann 窗把一次突变平摊到 240 步。</li>
+<li><strong>解题要点</strong>：直接跳变为 $1.70$，幅值分贝用 $20\log_{10}(1.70)$；互补 Hann 窗把一次突变平摊到 240 步。</li>
 <li><strong>常见误区</strong>：幅值差误套 $10\log_{10}$ 算出错误的 $+2.30\ \mathrm{dB}$。</li>
 </ul>
 </details>
@@ -1169,7 +1170,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：阶梯模式末层滞后 $Q-1=7$ 步；向下取整每帧单向亏 0.5 格（20 ms），9 个间隔线性累积 180 ms。</li>
+<li><strong>解题要点</strong>：阶梯模式末层滞后 $Q-1=7$ 步；向下取整每帧单向亏 0.5 格（20 ms），9 个间隔线性累积 180 ms。</li>
 <li><strong>常见误区</strong>：把每帧 20 ms 截断误差当成互不累积的小噪声。</li>
 </ul>
 </details>
@@ -1187,7 +1188,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：用 $1024^2\ \mathrm{KiB/GiB}$ 换算二进制显存；滑窗删 500 键后须同步左移 <code>-500</code> 保持相对滞后 399 不变。</li>
+<li><strong>解题要点</strong>：用 $1024^2\ \mathrm{KiB/GiB}$ 换算二进制显存；滑窗删 500 键后须同步左移 <code>-500</code> 保持相对滞后 399 不变。</li>
 <li><strong>常见误区</strong>：误用 $10^6$ 换算 <code>GiB</code>，或删 KV 后忘调 <code>seq_add(-500)</code>。</li>
 </ul>
 </details>
@@ -1222,7 +1223,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：组内零方差当且仅当全对（$p^G$）或全错（$(1-p)^G$）；等权占比为 $N_{\mathrm{aud}}/(N_{\mathrm{aud}}+L_{\mathrm{cot}})$。</li>
+<li><strong>解题要点</strong>：组内零方差当且仅当全对（$p^G$）或全错（$(1-p)^G$）；等权占比为 $N_{\mathrm{aud}}/(N_{\mathrm{aud}}+L_{\mathrm{cot}})$。</li>
 <li><strong>常见误区</strong>：漏加全错项 $(1-p)^G$，在 $p=0.50$ 时少算一半。</li>
 </ul>
 </details>
@@ -1240,7 +1241,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：分别做减法观察代理分暴涨、盲听暴跌的反向剪刀差。</li>
+<li><strong>解题要点</strong>：分别做减法观察代理分暴涨、盲听暴跌的反向剪刀差。</li>
 <li><strong>常见误区</strong>：仅凭离线 WER 看板自动发版，把呆板念经模型当 SOTA 上线。</li>
 </ul>
 </details>
@@ -1258,7 +1259,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：播完 $0.90\ \mathrm{s}$ 时后台已生成 $0.90 / 0.15 = 6.0\ \mathrm{s}$；代际围栏按 $(b_{\mathrm{fork}}=1) \lor (r=g_j)$ 放行。</li>
+<li><strong>解题要点</strong>：播完 $0.90\ \mathrm{s}$ 时后台已生成 $0.90 / 0.15 = 6.0\ \mathrm{s}$；代际围栏按 $(b_{\mathrm{fork}}=1) \lor (r=g_j)$ 放行。</li>
 <li><strong>常见误区</strong>：把只读旁路也随主目标改口误拦截。</li>
 </ul>
 </details>
@@ -1276,7 +1277,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：独立相加时方差可加、分位数不可加；对照<a class="fig-ref" href="#fig-84">图 84</a>(b) 识别头号方差源。</li>
+<li><strong>解题要点</strong>：独立相加时方差可加、分位数不可加；对照<a class="fig-ref" href="#fig-84">图 84</a>(b) 识别头号方差源。</li>
 <li><strong>常见误区</strong>：见全双工网络方差占 72.8% 误以为网络更差——实为总方差骤降所致。</li>
 </ul>
 </details>
@@ -1320,7 +1321,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：单步 <code>80 ms</code> 预算 <code>201.0 GB</code>；注意将 <code>GiB</code> 换算为十进制 <code>GB</code> 保持同口径。</li>
+<li><strong>解题要点</strong>：单步 <code>80 ms</code> 预算 <code>201.0 GB</code>；注意将 <code>GiB</code> 换算为十进制 <code>GB</code> 保持同口径。</li>
 <li><strong>常见误区</strong>：忽略大批量均匀路由会激活全部 <code>30 GB</code> MoE 权重。</li>
 </ul>
 </details>
@@ -1338,7 +1339,7 @@ $$</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：20 轮总重放 $20\times 21/2 = 210$ 份（20 份新、190 份历史前缀），总额除以 $10^6$ 再除以 <code>10 min</code>。</li>
+<li><strong>解题要点</strong>：20 轮总重放 $20\times 21/2 = 210$ 份（20 份新、190 份历史前缀），总额除以 $10^6$ 再除以 <code>10 min</code>。</li>
 <li><strong>常见误区</strong>：系统提示里塞动态时间戳，看似只多 5 token 却击穿全部 190 份前缀缓存。</li>
 </ul>
 </details>
@@ -1608,7 +1609,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="21_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b3791f33f25b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>56562bbeee6b</code></div>
     </footer>
   </main>
   </div>

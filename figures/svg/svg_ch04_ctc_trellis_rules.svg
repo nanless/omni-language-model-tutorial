@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 827" width="1140" height="827" role="img" aria-label="CTC 扩展序列 S = 2U + 1 跳格合法与禁止规则全景（Ch04 §4.1.1）">
+  <title>CTC 扩展序列 S = 2U + 1 跳格合法与禁止规则全景（Ch04 §4.1.1）</title>
+  <desc>以目标 "book" 扩展轨 s = 1..9 为纵轴、时间帧 t = 1..6 为横轴：绿箭展示三类合法转移，红叉标明两类严禁跳格</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="825.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2"/>
+  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">CTC 扩展序列 S = 2U + 1 跳格合法与禁止规则全景（Ch04 §4.1.1）</text>
+  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">以目标 "book" 扩展轨 s = 1..9 为纵轴、时间帧 t = 1..6 为横轴：绿箭展示三类合法转移，红叉标明两类严禁跳格</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="22" y="80" width="736" height="496" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
+  <rect x="23" y="81" width="734" height="30" fill="#0F6A73" rx="6"/>
+  <rect x="23" y="104" width="734" height="7" fill="#0F6A73"/>
+  <text x="390" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) 目标 "book" 扩展格点网（S = 2×4 + 1 = 9 状态 × T = 6 帧）</text>
+  <text x="106" y="156" font-size="10.2" fill="#66707C" font-weight="600" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=1: ∅</text>
+  <rect x="142" y="177.7" width="532" height="34.1" fill="#F2F9FA" rx="4"/>
+  <text x="106" y="194.75" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=2: b</text>
+  <text x="106" y="233.5" font-size="10.2" fill="#66707C" font-weight="600" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=3: ∅</text>
+  <rect x="142" y="255.2" width="532" height="34.1" fill="#F2F9FA" rx="4"/>
+  <text x="106" y="272.25" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=4: o</text>
+  <text x="106" y="311" font-size="10.2" fill="#66707C" font-weight="600" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=5: ∅</text>
+  <rect x="142" y="332.7" width="532" height="34.1" fill="#F2F9FA" rx="4"/>
+  <text x="106" y="349.75" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=6: o</text>
+  <text x="106" y="388.5" font-size="10.2" fill="#66707C" font-weight="600" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=7: ∅</text>
+  <rect x="142" y="410.2" width="532" height="34.1" fill="#F2F9FA" rx="4"/>
+  <text x="106" y="427.25" font-size="10.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=8: k</text>
+  <text x="106" y="466" font-size="10.2" fill="#66707C" font-weight="600" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=9: ∅</text>
+  <line x1="166" y1="144" x2="166" y2="478" stroke="#ECE8DE" stroke-width="1"/>
+  <text x="166" y="133" font-size="10.4" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t = 1</text>
+  <line x1="262.8" y1="144" x2="262.8" y2="478" stroke="#ECE8DE" stroke-width="1"/>
+  <text x="262.8" y="133" font-size="10.4" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t = 2</text>
+  <line x1="359.6" y1="144" x2="359.6" y2="478" stroke="#ECE8DE" stroke-width="1"/>
+  <text x="359.6" y="133" font-size="10.4" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t = 3</text>
+  <line x1="456.4" y1="144" x2="456.4" y2="478" stroke="#ECE8DE" stroke-width="1"/>
+  <text x="456.4" y="133" font-size="10.4" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t = 4</text>
+  <line x1="553.2" y1="144" x2="553.2" y2="478" stroke="#ECE8DE" stroke-width="1"/>
+  <text x="553.2" y="133" font-size="10.4" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t = 5</text>
+  <line x1="650" y1="144" x2="650" y2="478" stroke="#ECE8DE" stroke-width="1"/>
+  <text x="650" y="133" font-size="10.4" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t = 6</text>
+  <rect x="146" y="140" width="40" height="70.75" fill="#E6F4F5" rx="8" stroke="#0F6A73" stroke-width="1.6" stroke-dasharray="4,2" fill-opacity="0.85"/>
+  <text x="140" y="166.38" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">① 起步</text>
+  <text x="140" y="184.38" font-size="9" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=1,2</text>
+  <rect x="630" y="411.25" width="40" height="70.75" fill="#F0EEF9" rx="8" stroke="#5B4B9A" stroke-width="1.6" stroke-dasharray="4,2" fill-opacity="0.85"/>
+  <text x="676" y="437.62" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">② 终局</text>
+  <text x="676" y="455.62" font-size="9" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=S−1,S</text>
+  <line x1="176.93" y1="203.5" x2="250.31" y2="262.25" stroke="#1F6F4A" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <line x1="275.8" y1="277.45" x2="344.75" y2="305.05" stroke="#1F6F4A" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <line x1="372.6" y1="316.2" x2="441.55" y2="343.8" stroke="#1F6F4A" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <line x1="470.4" y1="349.75" x2="537.2" y2="349.75" stroke="#1F6F4A" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <line x1="564.13" y1="358.5" x2="637.51" y2="417.25" stroke="#1F6F4A" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <line x1="273.73" y1="281" x2="347.11" y2="339.75" stroke="#B42318" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <line x1="467.33" y1="164.75" x2="540.71" y2="223.5" stroke="#B42318" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <circle cx="311.2" cy="311" r="10.5" fill="#FCECEB" stroke="#B42318" stroke-width="1.6"/>
+  <line x1="306.4" y1="306.2" x2="316" y2="315.8" stroke="#B42318" stroke-width="2.2"/>
+  <line x1="306.4" y1="315.8" x2="316" y2="306.2" stroke="#B42318" stroke-width="2.2"/>
+  <circle cx="504.8" cy="194.75" r="10.5" fill="#FCECEB" stroke="#B42318" stroke-width="1.6"/>
+  <line x1="500" y1="189.95" x2="509.6" y2="199.55" stroke="#B42318" stroke-width="2.2"/>
+  <line x1="500" y1="199.55" x2="509.6" y2="189.95" stroke="#B42318" stroke-width="2.2"/>
+  <circle cx="196.4" cy="243.5" r="9.5" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="1.35"/>
+  <text x="196.4" y="243.5" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G1</text>
+  <circle cx="327.2" cy="281.62" r="9.5" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="1.35"/>
+  <text x="327.2" y="281.62" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G2</text>
+  <circle cx="504.8" cy="327.75" r="9.5" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="1.35"/>
+  <text x="504.8" y="327.75" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G3</text>
+  <circle cx="583.6" cy="398.5" r="9.5" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="1.35"/>
+  <text x="583.6" y="398.5" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G4</text>
+  <circle cx="291.2" cy="323" r="9.5" fill="#FCECEB" stroke="#B42318" stroke-width="1.35"/>
+  <text x="291.2" y="323" font-size="8.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">X1</text>
+  <circle cx="524.8" cy="184.75" r="9.5" fill="#FCECEB" stroke="#B42318" stroke-width="1.35"/>
+  <text x="524.8" y="184.75" font-size="8.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">X2</text>
+  <circle cx="166" cy="156" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="166" y="156" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="166" cy="194.75" r="11.2" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="2"/>
+  <text x="166" y="194.75" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <circle cx="166" cy="233.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="166" y="233.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="166" cy="272.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="166" y="272.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="166" cy="311" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="166" y="311" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="166" cy="349.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="166" y="349.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="166" cy="388.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="166" y="388.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="166" cy="427.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="166" y="427.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k</text>
+  <circle cx="166" cy="466" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="166" y="466" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="262.8" cy="156" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="262.8" y="156" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="262.8" cy="194.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="262.8" y="194.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <circle cx="262.8" cy="233.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="262.8" y="233.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="262.8" cy="272.25" r="11.2" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="2"/>
+  <text x="262.8" y="272.25" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="262.8" cy="311" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="262.8" y="311" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="262.8" cy="349.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="262.8" y="349.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="262.8" cy="388.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="262.8" y="388.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="262.8" cy="427.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="262.8" y="427.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k</text>
+  <circle cx="262.8" cy="466" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="262.8" y="466" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="359.6" cy="156" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="359.6" y="156" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="359.6" cy="194.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="359.6" y="194.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <circle cx="359.6" cy="233.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="359.6" y="233.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="359.6" cy="272.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="359.6" y="272.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="359.6" cy="311" r="11.2" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="2"/>
+  <text x="359.6" y="311" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="359.6" cy="349.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="359.6" y="349.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="359.6" cy="388.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="359.6" y="388.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="359.6" cy="427.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="359.6" y="427.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k</text>
+  <circle cx="359.6" cy="466" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="359.6" y="466" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="456.4" cy="156" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="456.4" y="156" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="456.4" cy="194.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="456.4" y="194.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <circle cx="456.4" cy="233.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="456.4" y="233.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="456.4" cy="272.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="456.4" y="272.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="456.4" cy="311" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="456.4" y="311" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="456.4" cy="349.75" r="11.2" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="2"/>
+  <text x="456.4" y="349.75" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="456.4" cy="388.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="456.4" y="388.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="456.4" cy="427.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="456.4" y="427.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k</text>
+  <circle cx="456.4" cy="466" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="456.4" y="466" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="553.2" cy="156" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="553.2" y="156" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="553.2" cy="194.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="553.2" y="194.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <circle cx="553.2" cy="233.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="553.2" y="233.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="553.2" cy="272.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="553.2" y="272.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="553.2" cy="311" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="553.2" y="311" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="553.2" cy="349.75" r="11.2" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="2"/>
+  <text x="553.2" y="349.75" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="553.2" cy="388.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="553.2" y="388.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="553.2" cy="427.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="553.2" y="427.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k</text>
+  <circle cx="553.2" cy="466" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="553.2" y="466" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="650" cy="156" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="650" y="156" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="650" cy="194.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="650" y="194.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">b</text>
+  <circle cx="650" cy="233.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="650" y="233.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="650" cy="272.25" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="650" y="272.25" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="650" cy="311" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="650" y="311" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="650" cy="349.75" r="11.2" fill="#FFFFFF" stroke="#8BC5CB" stroke-width="1.2"/>
+  <text x="650" y="349.75" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">o</text>
+  <circle cx="650" cy="388.5" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="650" y="388.5" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <circle cx="650" cy="427.25" r="11.2" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="2"/>
+  <text x="650" y="427.25" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k</text>
+  <circle cx="650" cy="466" r="11.2" fill="#FAF8F3" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="650" y="466" font-size="9.8" fill="#66707C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">∅</text>
+  <rect x="34" y="488" width="712" height="48" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="46" y="503" font-size="9.1" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">绿箭允许：G1/G4 不同字母跨空白跳两步 (b→o, o→k)  |  G2 走一步 (s−1→s)  |  G3 留原地 (s→s)</text>
+  <text x="46" y="522" font-size="9.1" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">红叉严禁：X1 相同字母跨空白跳两步 (o⇏o，必踩 s=5:∅)  |  X2 空白跨字跳空白 (∅⇏∅，会漏字)</text>
+  <text x="390" y="558" font-size="9.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">示例合法路径：[b, o, ∅, o, o, k] → 合并相邻重复 [b, o, ∅, o, k] → 删除 ∅ → "book"</text>
+  <rect x="774" y="80" width="344" height="496" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35"/>
+  <rect x="775" y="81" width="342" height="30" fill="#5B4B9A" rx="6"/>
+  <rect x="775" y="104" width="342" height="7" fill="#5B4B9A"/>
+  <text x="946" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) CTC 前向–后向递推四大硬规则（式 4-1）</text>
+  <rect x="786" y="124" width="320" height="98" fill="#F2F9FA" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="786" y="124" width="4.5" height="98" fill="#0F6A73" rx="2"/>
+  <text x="800" y="141" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">① 起步边界（仅限前两态）</text>
+  <text x="800" y="160" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">t = 1 只允许落在 s=1(∅) 或 s=2(y_1)，</text>
+  <text x="800" y="177" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">其余 s ≥ 3 的初始前向概率恒为 −∞。</text>
+  <text x="800" y="208" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">α_1(1)=ℓ_(1,∅), α_1(2)=ℓ_(1,y_1)</text>
+  <rect x="786" y="232" width="320" height="98" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.2"/>
+  <rect x="786" y="232" width="4.5" height="98" fill="#5B4B9A" rx="2"/>
+  <text x="800" y="249" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">② 终局汇合（末两态求和）</text>
+  <text x="800" y="268" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">t = T 只需收束在末字符 s=S−1 或尾空白 s=S，</text>
+  <text x="800" y="285" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">两条终点支路以 logsumexp 合并。</text>
+  <text x="800" y="316" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ln P_CTC = logsumexp(α_T(S−1), α_T(S))</text>
+  <rect x="786" y="340" width="320" height="120" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="786" y="340" width="4.5" height="120" fill="#1F6F4A" rx="2"/>
+  <text x="800" y="357" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">③ 三类合法绿箭转移</text>
+  <text x="800" y="376" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• 留原地 s → s（单字拖长音或多帧静音）</text>
+  <text x="800" y="393" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• 走一步 s−1 → s（正常推进下一状态）</text>
+  <text x="800" y="410" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• 跳两步 s−2 → s（须 y'_s ≠ ∅ 且 y'_s ≠ y'_(s−2)）</text>
+  <text x="800" y="446" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">例：b→o、o→k 均允许跨空白跳两步</text>
+  <rect x="786" y="470" width="320" height="102" fill="#FFF6F5" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
+  <rect x="786" y="470" width="4.5" height="102" fill="#B42318" rx="2"/>
+  <text x="800" y="487" font-size="10.4" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">④ 两类禁止红叉跳格</text>
+  <text x="800" y="506" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• 禁相同字母跨空白（o ⇏ o）：否则折叠成 "bok"</text>
+  <text x="800" y="523" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• 禁空白跨字跳空白（∅ ⇏ ∅）：会直接漏字</text>
+  <text x="800" y="558" font-size="9.2" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">双写字母中间必踩 s=5 的 ∅ 分隔！</text>
+  <rect x="22" y="590" width="1096" height="152" fill="#FFFFFF" rx="7" stroke="#92CCB1" stroke-width="1.35"/>
+  <rect x="23" y="591" width="1094" height="30" fill="#1F6F4A" rx="6"/>
+  <rect x="23" y="614" width="1094" height="7" fill="#1F6F4A"/>
+  <text x="570" y="606" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(c) 2 帧目标 "a" 四路径精确求和验证（每帧 P(∅) = 0.55, P(a) = 0.45，扩展轨 [∅, a, ∅]）</text>
+  <rect x="34" y="634" width="194" height="94" fill="#FAF9F5" rx="6" stroke="#C5BEB0" stroke-width="1.2"/>
+  <text x="131" y="651" font-size="10.2" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">路径 1：(∅, ∅)</text>
+  <text x="131" y="673" font-size="9.6" fill="#26313E" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">折叠 → ""（非法）</text>
+  <text x="131" y="695" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.55 × 0.55 = 0.3025</text>
+  <text x="131" y="715" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">不计入 "a"</text>
+  <rect x="240" y="634" width="194" height="94" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <text x="337" y="651" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">路径 2：(∅, a)</text>
+  <text x="337" y="673" font-size="9.6" fill="#144F34" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">折叠 → "a"（合法）</text>
+  <text x="337" y="695" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.55 × 0.45 = 0.2475</text>
+  <text x="337" y="715" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">汇入 α_2(2)</text>
+  <rect x="446" y="634" width="194" height="94" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <text x="543" y="651" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">路径 3：(a, a)</text>
+  <text x="543" y="673" font-size="9.6" fill="#144F34" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">折叠 → "a"（合法）</text>
+  <text x="543" y="695" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.45 × 0.45 = 0.2025</text>
+  <text x="543" y="715" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">汇入 α_2(2)</text>
+  <rect x="652" y="634" width="194" height="94" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <text x="749" y="651" font-size="10.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">路径 4：(a, ∅)</text>
+  <text x="749" y="673" font-size="9.6" fill="#144F34" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">折叠 → "a"（合法）</text>
+  <text x="749" y="695" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.45 × 0.55 = 0.2475</text>
+  <text x="749" y="715" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">汇入 α_2(3)</text>
+  <rect x="858" y="634" width="248" height="94" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.6"/>
+  <text x="982" y="654" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">3 条合法路径总概率</text>
+  <text x="982" y="683" font-size="13" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">P_CTC("a") = 0.6975</text>
+  <text x="982" y="711" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">α_2(2)=0.4500 + α_2(3)=0.2475</text>
+  <rect x="22" y="756" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="22" y="756" width="4.5" height="49" fill="#0F6A73" rx="2"/>
+  <text x="37" y="772.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">折叠法则与跳格条件严格一致：不同字母之间（b→o, o→k）可跨空白跳两步；相同字母之间（o→o）严禁跨空白，必须踩中 s=5 的 ∅ 才不会被合并成 "bok"；空白之间（</tspan><tspan x="37" dy="15.9">∅→∅）严禁跨字跳两步，否则会吞字。</tspan></text>
+</svg>
