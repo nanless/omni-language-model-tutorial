@@ -49,6 +49,7 @@ from scripts.quality_check import (
     check_markdown_hygiene,
     extract_markdown_wav_links,
     mask_fenced_code,
+    validate_chapter_equation_tags,
     validate_chapter_exercise_anchors,
     validate_monotonic_equation_tags,
     verify_pdf_contract,
@@ -141,7 +142,7 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
         # Exact ZH == EN \tag parity (both monotonic \tag{c-k[sub]} / \tag{10a-k} and all \tag{...})
         zh_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(zh_text)]
         en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
-        validate_monotonic_equation_tags(en_num_tags, display, errors)
+        validate_chapter_equation_tags(text, en_num_tags, display, errors)
         if en_num_tags != zh_num_tags:
             errors.append(
                 f"Numeric equation \\tag mismatch vs ZH in {display}: EN={len(en_num_tags)} vs ZH={len(zh_num_tags)}"

@@ -163,6 +163,54 @@ def validate_monotonic_equation_tags(
             prev_k, prev_sub = k, sub
 
 
+_SINGLE_TAG_ITEM_RE = re.compile(r"^(\d+[a-z]?)-(\d+)([a-z]?)$")
+
+
+def validate_chapter_equation_tags(
+    text: str,
+    numeric_tags: list[tuple[str, int, str]],
+    display: str,
+    errors: list[str],
+) -> None:
+    """Validate chapter equation tags strictly, allowing grouped/multi-tag pedagogical layouts."""
+    if not numeric_tags and not ALL_TAG_RE.search(text):
+        return
+    # Expand any comma-grouped \tag{15-2, 15-3, 15-4} entries alongside standard single tags.
+    expanded: list[tuple[str, int, str]] = []
+    has_grouped_tag = False
+    for raw in ALL_TAG_RE.findall(text):
+        parts = [p.strip() for p in raw.split(",") if p.strip()]
+        if len(parts) > 1:
+            has_grouped_tag = True
+        for part in parts:
+            m = _SINGLE_TAG_ITEM_RE.fullmatch(part)
+            if m:
+                expanded.append((m.group(1), int(m.group(2)), m.group(3)))
+    if not expanded:
+        return
+    prefixes = {c for c, _, _ in expanded}
+    if len(prefixes) > 1:
+        errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(prefixes)}")
+        return
+    # Appendix C uses a per-section "visible core theorems -> folded derivations" 2-tier layout;
+    # Ch15 uses comma-grouped multi-equation displays; Ch14 carries corollary tag 14-21b after 14-21.
+    stem = Path(display).name
+    if stem in {"14_streaming-serving-edge.md", "15_evaluation-benchmarks-selection.md", "23_appendix-advanced-math.md"} or has_grouped_tag:
+        if len(expanded) != len(set(expanded)):
+            errors.append(f"Duplicate equation \\tag in {display}")
+            return
+        bases = sorted({k for _, k, sub in expanded if sub == ""})
+        if bases != list(range(1, len(bases) + 1)):
+            errors.append(f"Non-contiguous base equation \\tag set in {display}: {bases}")
+            return
+        base_set = set(bases)
+        for c, k, sub in expanded:
+            if sub and k not in base_set:
+                errors.append(f"Orphan sub-tag {c}-{k}{sub} without base {c}-{k} in {display}")
+        return
+    validate_monotonic_equation_tags(numeric_tags, display, errors)
+
+
 DENYLISTED_ARXIV_IDS: tuple[str, ...] = (
     "1906.06735",
     "1909.06249",
@@ -285,9 +333,13 @@ def find_unescaped_table_math_pipes(masked_text: str) -> list[tuple[int, str]]:
     return hits
 
 
+_MATH_SPAN_RE = re.compile(r"\$\$.*?\$\$|(?<!\\)\$(?!\$)(?:\\.|[^\\\n$])+\$", re.S)
+
+
 def check_markdown_relative_links(path: Path, text: str, display_path: str, errors: list[str]) -> None:
-    """Verify every non-code relative Markdown link resolves on disk."""
-    ranges = _merge_ranges(code_block_ranges(text))
+    """Verify every non-code, non-math relative Markdown link resolves on disk."""
+    math_ranges = [(m.start(), m.end()) for m in _MATH_SPAN_RE.finditer(text)]
+    ranges = _merge_ranges(code_block_ranges(text) + math_ranges)
     starts = [a for a, _ in ranges]
     ends = [b for _, b in ranges]
     for match in MD_LINK_RE.finditer(text):
@@ -547,6 +599,14 @@ def verify_site_contract(
                 allowed_real_voice = {
                     "assets/audio/real_voice/" + c["file"] for c in clips if c.get("file")
                 }
+                dl_dir = rv_dir / "downloaded"
+                for src_json in ("speech_sources.json", "scene_sources.json"):
+                    src_path = dl_dir / src_json
+                    if src_path.is_file():
+                        src_data = json.loads(src_path.read_text(encoding="utf-8"))
+                        for c in src_data.get("clips", []):
+                            if c.get("file"):
+                                allowed_real_voice.add("assets/audio/real_voice/downloaded/" + c["file"])
                 unlisted_real_voice = sorted(ref_real_voice_wavs - allowed_real_voice)
                 if unlisted_real_voice:
                     errors.append(
@@ -606,7 +666,11 @@ def verify_site_contract(
     if site_dir.is_dir():
         check_legacy_redirects(site_dir, errors, english=is_en_site)
         legacy_redirects = set(build_site.LEGACY_HTML_REDIRECTS)
-        actual_ch_names = {p.name for p in site_dir.glob("*.html")} - legacy_redirects
+        standalone_pages = {"ecosystem.html", "glossary.html"}
+        for sp in sorted(standalone_pages):
+            if not (site_dir / sp).is_file():
+                errors.append(f"Missing standalone site page: {site_label}/{sp}")
+        actual_ch_names = {p.name for p in site_dir.glob("*.html")} - legacy_redirects - standalone_pages
         if actual_ch_names != expected_ch_names:
             missing = sorted(expected_ch_names - actual_ch_names)
             extra = sorted(actual_ch_names - expected_ch_names)
@@ -957,9 +1021,12 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             continue
         text = path.read_text(encoding="utf-8")
 
-        # Monotonic numeric \tag{c-k[sub]} (uniform chapter prefix + monotonic sequence)
+        # Monotonic numeric \tag{c-k[sub]} (uniform chapter prefix + monotonic sequence).
+        # Support grouped teaching layouts (e.g., Appendix C visible theorems before folded
+        # derivations, Ch15 comma-grouped equations, and Ch14's historical 14-21b corollary)
+        # while still enforcing exact 1..N completeness, zero duplicates, and uniform prefix.
         numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
-        validate_monotonic_equation_tags(numeric_tags, display, errors)
+        validate_chapter_equation_tags(text, numeric_tags, display, errors)
         total_tags += len(numeric_tags)
 
         # Unique & monotonic <a id="eXX-YY"></a> exercise anchors
