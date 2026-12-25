@@ -140,9 +140,11 @@ def stage(directory: Path) -> None:
         "reports/claim_readings.json", "reports/upstream_readings.json", "docs/benchmark-sources.md",
         "scripts/__init__.py", "scripts/learning_path.py", "scripts/listening_panel.py",
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
-        "assets/audio/real_voice/MANIFEST.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
-        "assets/readme/lab/*.html", "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
-        "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/README*.md",
+        "assets/audio/real_voice/MANIFEST.json", "assets/audio/real_voice/downloaded/*.wav",
+        "assets/audio/real_voice/downloaded/*.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
+        "assets/readme/lab/*.html", "assets/readme/lab/*.css", "assets/readme/lab/*.js",
+        "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
+        "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/omni_lab.py", "scripts/README*.md",
         # The publication gate needs a source checkout. Keep the reader's lint
         # command self-contained, including both helpers and the package marker.
         "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/shared_content_render.py", "scripts/manifest_utils.py",
