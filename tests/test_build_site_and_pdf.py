@@ -266,9 +266,10 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         self.assertIn(".lang-pill a[hreflang]", js)
         self.assertIn("location.hash", js)
         self.assertIn("hashchange", js)
-        # Mobile drawer collapse logic
+        # Sidebar drawer stays expanded so mobile slide-over rail never opens empty
         self.assertIn(".sidebar-drawer", js)
-        self.assertIn("(max-width: 920px)", js)
+        self.assertIn('drawer.setAttribute("open", "")', js)
+        self.assertNotIn('drawer.removeAttribute("open")', js)
         # P2-1: Backticked inline exercise IDs (E10-02, E21-12, etc.) stay unbroken
         self.assertIn("tutorial-ex-id", js)
         self.assertIn('codeEl.style.whiteSpace = "nowrap"', js)

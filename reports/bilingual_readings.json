@@ -1216,8 +1216,8 @@
         "boundary": "字节校验只检测文件变化，不能证明语料来源和裁剪标签准确。"
       },
       {
-        "zh": "5. 六个升级版免安装离线浏览器互动实验室与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）",
-        "en": "5. Six Upgraded Zero-Install Offline Browser Labs & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)",
+        "zh": "5. 14 枚免安装离线交互浏览器工具（6 个综合实验室 + 8 枚微模拟器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）",
+        "en": "5. 14 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 8 Micro-Simulators) & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)",
         "claim": "实验室把交互与数学模型拆开，静态约束、模拟浏览器行为和独立数值对照分别取证。",
         "boundary": "VM 模拟无法判断实际设备发声。报表通过也不能概括为六套 Python 逐项一致。"
       },
