@@ -610,9 +610,9 @@ $$
 
 </details>
 
-![图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标（Mimi 8 层三项分别引自 SAC、Llasa 与 FlowTokenizer）](../figures/fig16_ch03_mimi_three_bitrates.png)
+![图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标（Mimi 8 层整列取自 SAC 表 1 单源）](../figures/fig16_ch03_mimi_three_bitrates.png)
 
-**三问读懂图 16**：① **左图为何不能直接把 6/8/16 层当单变量曲线？** 三列来自不同论文的独立复测管线——6 层出自 DualCodec 表 3，8 层柱子汇总了 `PESQ-WB 2.26`（SAC 表 1，`arXiv:2510.16841`）、`STOI 0.91`（Llasa 表 1）与 `UTMOS 3.63`（FlowTokenizer），16 层出自 Qwen3-TTS 表 4（各单源完整列见下方表 3-1 注记）；② **右图双纵轴说明什么？** `12.5 Hz` 下码本数从 6 扩到 16，token 速率从 `75` 线性涨至 `200 tok/s`；③ **唯一严格同表对比在哪？** 最右侧两列均来自 `Qwen3-TTS` 表 4（同为 `2.20 kbps / 200 tok/s`），`Qwen3-TTS-Tokenizer-12Hz` 的 `PESQ-WB` 比 Mimi 16 层高出 `0.33`（`3.21` vs `2.88`）。
+**三问读懂图 16**：① **左图为何不能直接把 6/8/16 层当单变量曲线？** 三列来自不同论文的独立复测管线——6 层出自 DualCodec 表 3，8 层整列均取自 SAC 表 1 单源（`arXiv:2510.16841`，`PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63`），16 层出自 Qwen3-TTS 表 4（与 Llasa 表 1 及 FlowTokenizer 表 8 的单源完整列对照见下方表 3-1 注记）；② **右图双纵轴说明什么？** `12.5 Hz` 下码本数从 6 扩到 16，token 速率从 `75` 线性涨至 `200 tok/s`；③ **唯一严格同表对比在哪？** 最右侧两列均来自 `Qwen3-TTS` 表 4（同为 `2.20 kbps / 200 tok/s`），`Qwen3-TTS-Tokenizer-12Hz` 的 `PESQ-WB` 比 Mimi 16 层高出 `0.33`（`3.21` vs `2.88`）。
 
 <a name="sec-3-3-2"></a>
 
@@ -658,7 +658,7 @@ $$
 | **X-Codec 2.0**（单流 FSQ $4^8$） | 非流式 / 50.0 Hz | $0.80$ | $2.43$ | $0.92$ / $4.13$ / $0.82$ | 扁平单流免改文本 LLM（WER `2.47%`） |
 | **EnCodec-6k / DAC-4k**（奠基） | 因果 / 非流式 | $6.00$ / $4.00$ | $2.77$ / $2.72$ | $0.94$ / — / $0.89$（$0.87$） | 经典声学基线；DAC `1.0 kbps` 骤跌至 `1.13–1.25` |
 
-> **单源口径注记**：`Mimi 8-cb` 在不同论文的评测管线下存在细微漂移——主表（表 3-1）统一锚定 Llasa 表 1（`arXiv:2502.04128v1`，原文印作 `Mini`）单源完整列 **`PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`**（WER `2.96%`）；SAC 表 1（`arXiv:2510.16841`）独立复测完整列为 `PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70`，FlowTokenizer 独立复测为 `UTMOS 3.63`。图 16 中 `Mimi 8-cb` 柱子分项采用了 `PESQ-WB 2.26`（SAC）、`STOI 0.91`（Llasa）与 `UTMOS 3.63`（FlowTokenizer），图 17 点位采用 SAC 的 `PESQ-WB 2.26`；横向引用或复核时请严格以各单源完整列为准，不要混拼。
+> **单源口径注记**：`Mimi 8-cb` 在不同论文的评测管线下存在细微漂移——主表（表 3-1）统一锚定 Llasa 表 1（`arXiv:2502.04128v1`，原文印作 `Mini`）单源完整列 **`PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`**（WER `2.96%`）；图 16 与图 17 统一采用 SAC 表 1（`arXiv:2510.16841` / ACL 2026）单源完整列 **`PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63 / SIM 0.74`**（WER `3.24%`）；FlowTokenizer 表 8（Findings ACL 2026）独立复测完整列为 `PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70`（WER `6.91%`）。横向引用或复核时请严格以各单源完整列为准，不要混拼。
 
 <!-- ECOSYSTEM_SLICE: ch03 max=5 -->
 

@@ -1359,18 +1359,18 @@
           "source": "arXiv:2502.04128v1 Table 1 (Llasa retest on LibriSpeech test-clean; prints 'Mini' for Mimi 8x2048)",
           "alternate_retests": [
             {
-              "source": "SAC Table 1 (arXiv:2510.16841 / ACL 2026)",
+              "source": "FlowTokenizer Table 8 (Findings ACL 2026)",
               "pesq_wb": 2.26,
               "stoi": 0.9,
               "utmos": 3.5,
               "sim": 0.7,
               "recon_wer_pct": 6.91,
-              "note": "Distinct retest harness used in legacy Fig 17/67(d) annotation"
+              "note": "Independent FlowTokenizer Table 8 retest on LibriSpeech test-clean; do not blend with Llasa Table 1"
             },
             {
-              "source": "FlowTokenizer retest",
+              "source": "SAC Table 1 (arXiv:2510.16841 / ACL 2026)",
               "utmos": 3.63,
-              "note": "Separate UTMOS-only retest reference; do not blend with Llasa Table 1"
+              "note": "Single-source SAC Table 1 benchmark used in Fig 16/17/67(d) (full row: PESQ-WB 2.26 / NB 2.80 / STOI 0.91 / UTMOS 3.63 / SIM 0.74 / WER 3.24%); do not blend with Llasa Table 1"
             }
           ]
         },

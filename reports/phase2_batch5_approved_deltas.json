@@ -5,8 +5,8 @@
   "resigned_baseline_anchor": {
     "edition": "2026-12-25",
     "snapshot_path": "reports/phase2_conservation_batch5.json",
-    "snapshot_file_sha256": "98822e4a5076637459f489729cccd135c32184e89f0f611ecd7fff7e3869ab2c",
-    "snapshot_fingerprint_sha256": "f5d4cff2b299e610c519c3f166d7ae1067d5129f2004f74ce28d6b7745d6ce98",
+    "snapshot_file_sha256": "06ab678fe1ac00980149b2ed5b0057c3f3ffa9ae23c339b5236247dd925baabb",
+    "snapshot_fingerprint_sha256": "9133170f6ebf73afef89fca9c378289b6506c3032f89b7a7573bdf84d4d54862",
     "source_baseline_fingerprint_sha256": "97621b1a8a3b9dab9b501c316a4425a78210efc8968a84bb59505400023fe172",
     "approved_structural_deltas": {
       "browser_labs_added": [

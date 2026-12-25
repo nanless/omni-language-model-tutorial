@@ -9,7 +9,7 @@ description: >-
 
 # Omni Chapter & Evidence Sync Runbook
 
-Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **892+** active arXiv IDs (`reports/reference_titles.json` & `reports/paper_readings.tsv`), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,154** benchmark fields.
+Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
 
 ## 1. Two-Phase Bilingual Sync (`zh_rewrite` vs `bilingual_release`)
 
@@ -35,7 +35,7 @@ Hard invariants ALWAYS enforced across both stages: zero `denylisted_arxiv_ids` 
 3. **Paper Readings (`reports/paper_readings.tsv`) & Line Relocation**:
    - When prose edits shift line spans without changing cited facts, relocate spans at the release barrier with `scripts/relocate_evidence_lines.py` (`--check` / `--dry-run` / `--apply` / `--backup` / `--rename-map <map.json>` / `--cross-file`).
    - Fail-closed contract: `scripts/relocate_evidence_lines.py` aborts on zero matches, `>= 2` ambiguous matches, or altered factual text (never blindly re-hash changed claims—re-verify the primary source first).
-4. **Upstreams, Snapshots & Benchmark Catalogs (`176` rows / `1,154` fields)**:
+4. **Upstreams, Snapshots & Benchmark Catalogs (`176` rows / `1,211` fields)**:
    - Follow [`omni-upstream-and-benchmarks`](../omni-upstream-and-benchmarks/SKILL.md) for `SOURCES.lock.json`, `reports/snapshots/2026-12.json` (`edition_cutoff_date: "2026-12-25"`), `reports/benchmark_sources.json`, `reports/benchmark_followup.tsv`, and key-anchored (non-line-locked) `HB-06` verification.
 
 ## 3. Editorial, Notation & Markdown Traps

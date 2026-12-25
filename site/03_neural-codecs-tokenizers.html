@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="424044dd5c2f">
+<meta name="tutorial-source-digest" content="c90bdfcef976">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1132,8 +1132,8 @@ R_{\mathrm{Mimi}}(16) &= 12.5 \times 16 \times 11 = 2{,}200\ \mathrm{bps}\ (200\
 $$</p>
 <p>符号速译：$R_{\mathrm{Mimi}}(Q)$ 为截断保留前 $Q$ 层码本时的十进制载荷比特率（<code>bps</code>），括号内为对应的每秒 token 发射速率（<code>tok/s</code>）。</p>
 </details>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures/fig16_ch03_mimi_three_bitrates.png" title="点击查看原尺寸图"><img loading="lazy" alt="图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标（Mimi 8 层三项分别引自 SAC、Llasa 与 FlowTokenizer）" src="../figures/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标（Mimi 8 层三项分别引自 SAC、Llasa 与 FlowTokenizer）</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-16">图 16</a></strong>：① <strong>左图为何不能直接把 6/8/16 层当单变量曲线？</strong> 三列来自不同论文的独立复测管线——6 层出自 DualCodec 表 3，8 层柱子汇总了 <code>PESQ-WB 2.26</code>（SAC 表 1，<code>arXiv:2510.16841</code>）、<code>STOI 0.91</code>（Llasa 表 1）与 <code>UTMOS 3.63</code>（FlowTokenizer），16 层出自 Qwen3-TTS 表 4（各单源完整列见下方表 3-1 注记）；② <strong>右图双纵轴说明什么？</strong> <code>12.5 Hz</code> 下码本数从 6 扩到 16，token 速率从 <code>75</code> 线性涨至 <code>200 tok/s</code>；③ <strong>唯一严格同表对比在哪？</strong> 最右侧两列均来自 <code>Qwen3-TTS</code> 表 4（同为 <code>2.20 kbps / 200 tok/s</code>），<code>Qwen3-TTS-Tokenizer-12Hz</code> 的 <code>PESQ-WB</code> 比 Mimi 16 层高出 <code>0.33</code>（<code>3.21</code> vs <code>2.88</code>）。</p>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures/fig16_ch03_mimi_three_bitrates.png" title="点击查看原尺寸图"><img loading="lazy" alt="图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标（Mimi 8 层整列取自 SAC 表 1 单源）" src="../figures/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标（Mimi 8 层整列取自 SAC 表 1 单源）</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-16">图 16</a></strong>：① <strong>左图为何不能直接把 6/8/16 层当单变量曲线？</strong> 三列来自不同论文的独立复测管线——6 层出自 DualCodec 表 3，8 层整列均取自 SAC 表 1 单源（<code>arXiv:2510.16841</code>，<code>PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63</code>），16 层出自 Qwen3-TTS 表 4（与 Llasa 表 1 及 FlowTokenizer 表 8 的单源完整列对照见下方表 3-1 注记）；② <strong>右图双纵轴说明什么？</strong> <code>12.5 Hz</code> 下码本数从 6 扩到 16，token 速率从 <code>75</code> 线性涨至 <code>200 tok/s</code>；③ <strong>唯一严格同表对比在哪？</strong> 最右侧两列均来自 <code>Qwen3-TTS</code> 表 4（同为 <code>2.20 kbps / 200 tok/s</code>），<code>Qwen3-TTS-Tokenizer-12Hz</code> 的 <code>PESQ-WB</code> 比 Mimi 16 层高出 <code>0.33</code>（<code>3.21</code> vs <code>2.88</code>）。</p>
 <h3 id="sec-3-3-2">3.3.2 2026 八大核心支柱：四因果流式 + 四低码率/FSQ/连续路线</h3>
 <p>围绕“实时因果对话”与“极简低码率 / 连续桥接”两大需求，本章正文聚焦截至 <code>2026-12-25</code> 的 <strong>8 个代表支柱</strong>（完整开源仓、四层许可与复现脚本见 <a href="research/01_codecs_and_tokenizers.html">HB-01</a> 与 <a href="../site/ecosystem.html">ecosystem.html</a>）。</p>
 <p><strong>一、四条因果流式支柱</strong>：</p>
@@ -1222,7 +1222,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>单源口径注记</strong>：<code>Mimi 8-cb</code> 在不同论文的评测管线下存在细微漂移——主表（表 3-1）统一锚定 Llasa 表 1（<code>arXiv:2502.04128v1</code>，原文印作 <code>Mini</code>）单源完整列 <strong><code>PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code></strong>（WER <code>2.96%</code>）；SAC 表 1（<code>arXiv:2510.16841</code>）独立复测完整列为 <code>PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70</code>，FlowTokenizer 独立复测为 <code>UTMOS 3.63</code>。<a class="fig-ref" href="#fig-16">图 16</a> 中 <code>Mimi 8-cb</code> 柱子分项采用了 <code>PESQ-WB 2.26</code>（SAC）、<code>STOI 0.91</code>（Llasa）与 <code>UTMOS 3.63</code>（FlowTokenizer），<a class="fig-ref" href="#fig-17">图 17</a> 点位采用 SAC 的 <code>PESQ-WB 2.26</code>；横向引用或复核时请严格以各单源完整列为准，不要混拼。</p>
+<p><strong>单源口径注记</strong>：<code>Mimi 8-cb</code> 在不同论文的评测管线下存在细微漂移——主表（表 3-1）统一锚定 Llasa 表 1（<code>arXiv:2502.04128v1</code>，原文印作 <code>Mini</code>）单源完整列 <strong><code>PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code></strong>（WER <code>2.96%</code>）；<a class="fig-ref" href="#fig-16">图 16</a> 与<a class="fig-ref" href="#fig-17">图 17</a> 统一采用 SAC 表 1（<code>arXiv:2510.16841</code> / ACL 2026）单源完整列 <strong><code>PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63 / SIM 0.74</code></strong>（WER <code>3.24%</code>）；FlowTokenizer 表 8（Findings ACL 2026）独立复测完整列为 <code>PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70</code>（WER <code>6.91%</code>）。横向引用或复核时请严格以各单源完整列为准，不要混拼。</p>
 </blockquote>
 <!-- ECOSYSTEM_SLICE: ch03 max=5 -->
 
@@ -1991,7 +1991,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>424044dd5c2f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c90bdfcef976</code></div>
     </footer>
   </main>
   </div>

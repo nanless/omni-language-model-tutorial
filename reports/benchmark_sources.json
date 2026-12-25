@@ -1,7 +1,7 @@
 {
   "recorded_on": "2026-12-25",
   "snapshot_date": "2026-12-25",
-  "matrices_sha256": "a14728a115e38859642f5260c1db5d1659a6aaf14e7b72169c878e0eab27e886",
+  "matrices_sha256": "bda28a6d95fbebec7c44afb96dc73c51a1749c981024052f061c4692dafe3568",
   "protocol_sha256": {
     "matrix_1_open_asr_leaderboard": "9c3c73b11791bcfa176464ac7a2c93f1cd9e7ac94ea26bcc2e36846531f5de14",
     "matrix_2_seed_tts_and_emergent_tts": "d47d630d33977965b7c0a2624d03ccb5471757a27cbe8485296da6b4d4b8bf44",

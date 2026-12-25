@@ -77,7 +77,7 @@ This edition adds 22 December 2026 papers and reports plus an earlier paper on s
 
 `scripts/stage_pages.py` 打包时加入的“查找原始依据”入口支持输入 `2510.07978`、`B46`、`WorldSense` 或 `rt-cap`。用空格组合多个检索词。离线检索不请求外部网站，打开论文或项目链接需要联网。
 
-原有命题记录涉及 29 个 arXiv 基础编号。[补充核读表](../reports/paper_readings.tsv)为其余 863 个编号各选一处中英文语境，列出原文版本、段落位置、可支持的命题和适用边界。摘要只能支持其实际披露的内容。查找指定版本时，其他版本的摘记不会自动并入。
+原有命题记录涉及 29 个 arXiv 基础编号。[补充核读表](../reports/paper_readings.tsv)为其余 802 个编号各选一处中英文语境，列出原文版本、段落位置、可支持的命题和适用边界。摘要只能支持其实际披露的内容。查找指定版本时，其他版本的摘记不会自动并入。
 
 `verdict_at_review` 表示核读时的判定。`supported` 限于所列命题，`limited` 表示仅有部分支持，`contradicted` 表示与核读时的稿件冲突，`bibliography` 仅记录书目主题。`passage` 标明这段教材相对 `c4af676` 有无改动。改动标志无法证明同一文献在全书的每处引用均正确。一段也可能引用多篇论文，改动未必针对某个特定编号。
 
@@ -163,7 +163,7 @@ This subsection records commercial APIs, open weights, four late-December prepri
 
 **Upstream lockfile expansion (`251 → 268` repos, `+17` pinned on `2026-12-25`).** [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) adds 17 SHA-pinned upstream repositories (13 `permissive` + 4 `non_commercial_research`) on top of the `2026-12-15` 251-repo baseline: `C2-48 Zyphra/ZONOS3-Small`, `C2-49 OpenBMB/MiniCPM-o`, `C3-59 meituan-longcat/LongCat-AudioDiT2`, `C3-60 OpenMOSS/MOVA`, `C3-61 OpenMOSS/MOSS-TTS`, `C3-62 FireRedTeam/FireRedTTS3`, `C3-63 Tencent-Hunyuan/Hy-SimulMT`, `C3-64 inclusionAI/Ming-3.0-tts`, `C3-65 PalabraAI/redimnet2`, `C3-66 huggingface.co/gradium/phonon-4.5m-en-9voices`, `C3-67 huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`, `C3-68 nari-labs/dia2`, `C5-17 NVIDIA/TensorRT-Edge-LLM`, `C5-18 google-ai-edge/LiteRT-LM`, `C6-22 FireRedTeam/FireRedVAD`, `C6-23 TEN-framework/ten-turn-detection`, and `C8-17 facebookresearch/omnisealbench`. These 17 additions are tracked separately from the 29-repo selected-passage readings logged against the 251 baseline entries in `reports/upstream_readings.json`.
 
-Use **Source finder** in the offline course packaged by `scripts/stage_pages.py` to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 863 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
+Use **Source finder** in the offline course packaged by `scripts/stage_pages.py` to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 802 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
 
 Read `verdict_at_review` against the passage at review time. A record can support a narrow assertion, limit it, contradict the earlier text, or describe a bibliography entry only. The `passage` flag describes a textual change since `c4af676`. Check the source before extending any conclusion to other passages. For benchmark conditions, see the [catalog](../reports/catalog_readings.tsv) and [matrix guide](benchmark-sources.md#english).
 

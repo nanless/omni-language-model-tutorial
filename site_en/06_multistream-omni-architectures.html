@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
+<meta name="tutorial-source-digest" content="53a6339193aa">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1055,9 +1055,11 @@ $$</p>
 <blockquote>
 <p><strong>30-Second Hand Calculation</strong>: (1) <strong>4D toy rotation</strong>: $\mathbf{q}=[1,0,1,0]^\top$ with $\theta_t=\pi/2,\ \theta_h=\pi/4$ at $(p_t=1,p_h=2)$ turns time by $\phi_t = 90^\circ$ and height by $\phi_h = 90^\circ$; multiplying each pair by $\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}\begin{bmatrix}1 \\ 0\end{bmatrix} = \begin{bmatrix}0 \\ 1\end{bmatrix}$ yields $[0,1,0,1]^\top$ with zero cross-talk. (2) <strong>4-second AV interleaving (<code>E06-11</code>)</strong>: each 2 s chunk packs 1,024 video then 50 audio tokens; at $t_{\mathrm{c}}=1.0\ \mathrm{s}$, 1D indexing puts video at <code>#512</code> and audio at <code>1024+25 = #1049</code> (a <strong><code>537</code>-token gap</strong>, <code>1,024</code> at chunk start), whereas <code>40 ms</code> 3D TMRoPE assigns both $p_t = \mathbf{25}$ ($\Delta p_t = 0$).</p>
 </blockquote>
-<p><strong>Two Key Design Questions</strong>:
-- <strong>Why set audio to <code>(p_t, p_t, p_t)</code> instead of <code>(p_t, 0, 0)</code>?</strong> Zeroing the spatial axes wastes 75% of rotary capacity and cripples long-range pure-audio resolution, whereas placing audio on the diagonal recovers full-capacity 1D RoPE for audio-only attention while locking $\Delta p_t=0$ against video.
-- <strong>Why does contiguous <code>[16,24,24]</code> wrap in <code>2.18 s</code> while interleaved <code>[24,20,20]</code> spans <code>&gt;47 min</code>?</strong> The answer is <strong>second-hand vs. hour-hand card dealing</strong>. Ordered from fastest to slowest ($j=0\dots 63$), hand $j$ completes one full turn every $2\pi/\theta_j = 2\pi\cdot 10000^{2j/128}$ ticks. Contiguous <code>[16,24,24]</code> gave all 16 fastest "second hands" ($j=0\dots 15$) to time and all slow hands to image height/width, capping time's slowest hand ($j=15$) at $2\pi\cdot 10000^{30/128}\approx \mathbf{54.4}$ ticks (<code>2.18 s</code> at <code>40 ms</code>/tick) before wrapping around! <strong>Qwen3-Omni</strong> deals fast, medium, and slow hands round-robin across <code>(t, h, w)</code> (<strong>interleaved <code>[24,20,20]</code></strong> on an <code>80 ms</code> clock, locking 1:1 with <code>12.5 Hz</code> AuT and removing 2 s hard chunks), handing time the slowest "hour hands" for wavelengths spanning <strong><code>&gt;47 min</code></strong>. Meanwhile, <code>floor</code> quantization error stays in $[0,\Delta t_{\mathrm{tick}})$, matching broadcast EBU R37 ($[-60,+40]\ \mathrm{ms}$) and ITU-R BT.1359-1 ($[-125,+45]\ \mathrm{ms}$) on the positive side at <code>40 ms</code>.</p>
+<p><strong>Two Key Design Questions</strong>:</p>
+<ul>
+<li><strong>Why set audio to <code>(p_t, p_t, p_t)</code> instead of <code>(p_t, 0, 0)</code>?</strong> Zeroing the spatial axes wastes 75% of rotary capacity and cripples long-range pure-audio resolution, whereas placing audio on the diagonal recovers full-capacity 1D RoPE for audio-only attention while locking $\Delta p_t=0$ against video.</li>
+<li><strong>Why does contiguous <code>[16,24,24]</code> wrap in <code>2.18 s</code> while interleaved <code>[24,20,20]</code> spans <code>&gt;47 min</code>?</strong> The answer is <strong>second-hand vs. hour-hand card dealing</strong>. Ordered from fastest to slowest ($j=0\dots 63$), hand $j$ completes one full turn every $2\pi/\theta_j = 2\pi\cdot 10000^{2j/128}$ ticks. Contiguous <code>[16,24,24]</code> gave all 16 fastest "second hands" ($j=0\dots 15$) to time and all slow hands to image height/width, capping time's slowest hand ($j=15$) at $2\pi\cdot 10000^{30/128}\approx \mathbf{54.4}$ ticks (<code>2.18 s</code> at <code>40 ms</code>/tick) before wrapping around! <strong>Qwen3-Omni</strong> deals fast, medium, and slow hands round-robin across <code>(t, h, w)</code> (<strong>interleaved <code>[24,20,20]</code></strong> on an <code>80 ms</code> clock, locking 1:1 with <code>12.5 Hz</code> AuT and removing 2 s hard chunks), handing time the slowest "hour hands" for wavelengths spanning <strong><code>&gt;47 min</code></strong>. Meanwhile, <code>floor</code> quantization error stays in $[0,\Delta t_{\mathrm{tick}})$, matching broadcast EBU R37 ($[-60,+40]\ \mathrm{ms}$) and ITU-R BT.1359-1 ($[-125,+45]\ \mathrm{ms}$) on the positive side at <code>40 ms</code>.</li>
+</ul>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation Proof: 3D TMRoPE 1D Degeneration & 3D Shift Invariance (Eq. 6-22)</summary>
 <p>Let $\mathbf{R}_2(\phi)=\begin{bmatrix}\cos\phi & -\sin\phi \\ \sin\phi & \cos\phi\end{bmatrix}$ be the 2D rotation matrix and partition $\mathbf{q}=(\mathbf{q}^{(t)},\mathbf{q}^{(h)},\mathbf{q}^{(w)})$ and $\mathbf{k}=(\mathbf{k}^{(t)},\mathbf{k}^{(h)},\mathbf{k}^{(w)})$. Using $\mathbf{R}_2(\phi)^\top \mathbf{R}_2(\psi) = \mathbf{R}_2(\psi - \phi)$ block by block:</p>
@@ -1331,9 +1333,11 @@ $$</p>
    \qquad \mathbf{o}_t = \mathbf{S}_t\mathbf{q}_t
 \end{aligned} \tag{6-28}
 $$</p>
-<p>Line 1 shows the intuitive two-step rule—fade the whole board by $\alpha_t$, then read old content at $\mathbf{k}_t$ and apply the delta overwrite—and line 2 factors it into the original matrix update. Two vital details beginners always ask:
-- <strong>Why subtract $\alpha_t(\mathbf{S}_{t-1}\mathbf{k}_t)$ instead of raw $\mathbf{S}_{t-1}\mathbf{k}_t$?</strong> Because the first term already faded the entire board into $\alpha_t\mathbf{S}_{t-1}$; the stale entry currently sitting in slot $\mathbf{k}_t$ is the decayed value $\alpha_t(\mathbf{S}_{t-1}\mathbf{k}_t)$, so subtracting it zeroes the old content cleanly at $\beta_t=1$.
-- <strong>Why enforce unit-norm keys $\|\mathbf{k}_t\|_2 = 1$?</strong> Inspect the retention factor $1 - \beta_t\|\mathbf{k}_t\|_2^2$ in <a class="eq-ref" href="#eq-6-29">Eq. (6-29)</a> below: only when $\|\mathbf{k}_t\|_2 = 1$ and $\beta_t\in[0,1]$ does old content damp smoothly to zero; if $\|\mathbf{k}_t\|_2 > 1$, the factor can turn below $-1$, flipping and amplifying old values into numerical blow-up.</p>
+<p>Line 1 shows the intuitive two-step rule—fade the whole board by $\alpha_t$, then read old content at $\mathbf{k}_t$ and apply the delta overwrite—and line 2 factors it into the original matrix update. Two vital details beginners always ask:</p>
+<ul>
+<li><strong>Why subtract $\alpha_t(\mathbf{S}_{t-1}\mathbf{k}_t)$ instead of raw $\mathbf{S}_{t-1}\mathbf{k}_t$?</strong> Because the first term already faded the entire board into $\alpha_t\mathbf{S}_{t-1}$; the stale entry currently sitting in slot $\mathbf{k}_t$ is the decayed value $\alpha_t(\mathbf{S}_{t-1}\mathbf{k}_t)$, so subtracting it zeroes the old content cleanly at $\beta_t=1$.</li>
+<li><strong>Why enforce unit-norm keys $\|\mathbf{k}_t\|_2 = 1$?</strong> Inspect the retention factor $1 - \beta_t\|\mathbf{k}_t\|_2^2$ in <a class="eq-ref" href="#eq-6-29">Eq. (6-29)</a> below: only when $\|\mathbf{k}_t\|_2 = 1$ and $\beta_t\in[0,1]$ does old content damp smoothly to zero; if $\|\mathbf{k}_t\|_2 > 1$, the factor can turn below $-1$, flipping and amplifying old values into numerical blow-up.</li>
+</ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Symbol / Role)"><table>
 <thead>
 <tr>
@@ -2231,7 +2235,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_tts-speech-generation.html">← Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>53a6339193aa</code></div>
     </footer>
   </main>
   </div>

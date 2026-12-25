@@ -153,6 +153,7 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 ```
 
 只需记住**两套阵营口诀**即可避开 90% 的维度事故：
+
 - **码本在前 `(B, Q, T)` 阵营**：`Mimi`、`EnCodec`、`DAC`、`NeuCodec`（单码本 `(B, 1, T)`）、`MOSS-Audio-Tokenizer`（`(Q, B, T)`）。
 - **时间在前 `(B, T, Q)` 阵营**：`Qwen-TTS-Tokenizer-12Hz`、MusicGen 延迟网格、本书零 GPU 核 `ch03`/`ch04`（`(T, Q)`）。
 

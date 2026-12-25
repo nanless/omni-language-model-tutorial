@@ -95,6 +95,6 @@ source ~/venvs/omni-layer2/bin/activate
 - **`[C-隔离环境复现配方]`**：提供可直接运行的 CLI / YAML / Python 最小配方（需独立 GPU 或客户端环境）。
 - **`[D-仅索引登记]`**：仅登记于 [`SOURCES.lock.json`](../SOURCES.lock.json)，尚未执行本地编译或权重拉取。
 
-> **怎样查证？** [题录](../../../../reports/reference_titles.json)登记 892 个活跃 arXiv 编号。其中 29 篇有[命题记录](../../../../reports/claim_readings.json)，其余 863 篇各选一处[双语段落核读](../../../../reports/paper_readings.tsv)。[查证指南](../../../../docs/evidence-review.md)解释结论与限制。[HB-06](06_benchmarks_errata_and_licenses.md)另列基准、许可与勘误。
+> **怎样查证？** [题录](../../../../reports/reference_titles.json)登记 831 个活跃 arXiv 编号。其中 29 篇有[命题记录](../../../../reports/claim_readings.json)，其余 802 篇各选一处[双语段落核读](../../../../reports/paper_readings.tsv)。[查证指南](../../../../docs/evidence-review.md)解释结论与限制。[HB-06](06_benchmarks_errata_and_licenses.md)另列基准、许可与勘误。
 
 - **维护者与贡献者入口**：配套审校与导航文档总索引见 `docs/README.md`；仓库标准化协作工作流位于 `.agents/skills/`，涵盖 6 套工作区技能：`omni-figure-pipeline`、`omni-chapter-evidence-sync`、`omni-release-and-ci`、`omni-audio-lab-authoring`、`omni-exercises-and-kernels` 与 `omni-upstream-and-benchmarks`。

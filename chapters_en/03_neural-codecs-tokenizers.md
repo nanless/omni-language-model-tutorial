@@ -618,9 +618,9 @@ Here $R_{\mathrm{Mimi}}(Q)$ denotes the decimal payload bitrate (`bps`) when ret
 
 </details>
 
-![Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb bars sourced from SAC, Llasa, and FlowTokenizer)](../figures_en/fig16_ch03_mimi_three_bitrates.png)
+![Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb column sourced intact from SAC Table 1)](../figures_en/fig16_ch03_mimi_three_bitrates.png)
 
-**Three Questions to Read Figure 16**: (1) **Why should you not treat the 6/8/16-cb Mimi bars on the left as one controlled curve?** Those three columns come from separate evaluation pipelines: 6-cb from DualCodec Table 3, 8-cb combining `PESQ-WB 2.26` (SAC Table 1, `arXiv:2510.16841`), `STOI 0.91` (Llasa Table 1), and `UTMOS 3.63` (FlowTokenizer), and 16-cb from Qwen3-TTS Table 4 (full single-source columns appear in the Table 3-1 note below). (2) **What do the right dual axes show?** At `12.5 Hz`, expanding from 6 to 16 codebooks scales token emission linearly from `75` to `200 tok/s`. (3) **Where is the one strictly same-table comparison?** The two rightmost bars both come from `Qwen3-TTS` Table 4 at identical `2.20 kbps / 200 tok/s`, where `Qwen3-TTS-Tokenizer-12Hz` beats Mimi 16-cb by `+0.33` `PESQ-WB` (`3.21` vs. `2.88`).
+**Three Questions to Read Figure 16**: (1) **Why should you not treat the 6/8/16-cb Mimi bars on the left as one controlled curve?** Those three columns come from separate evaluation pipelines: 6-cb from DualCodec Table 3, 8-cb taken as a complete single-source column from SAC Table 1 (`arXiv:2510.16841`: `PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63`), and 16-cb from Qwen3-TTS Table 4 (single-source comparisons against Llasa Table 1 and FlowTokenizer Table 8 appear in the Table 3-1 note below). (2) **What do the right dual axes show?** At `12.5 Hz`, expanding from 6 to 16 codebooks scales token emission linearly from `75` to `200 tok/s`. (3) **Where is the one strictly same-table comparison?** The two rightmost bars both come from `Qwen3-TTS` Table 4 at identical `2.20 kbps / 200 tok/s`, where `Qwen3-TTS-Tokenizer-12Hz` beats Mimi 16-cb by `+0.33` `PESQ-WB` (`3.21` vs. `2.88`).
 
 <a name="sec-3-3-2"></a>
 
@@ -666,7 +666,7 @@ To serve both real-time causal dialogue and ultra-low-bitrate or continuous brid
 | **X-Codec 2.0** (1-stream FSQ $4^8$) | Non-streaming / 50.0 Hz | $0.80$ | $2.43$ | $0.92$ / $4.13$ / $0.82$ | Flat single stream for unmodified text LLMs (WER `2.47%`) |
 | **EnCodec-6k / DAC-4k** (Foundational) | Causal / Non-streaming | $6.00$ / $4.00$ | $2.77$ / $2.72$ | $0.94$ / — / $0.89$ ($0.87$) | Classic acoustic baselines; DAC `1.0 kbps` drops to `1.13–1.25` |
 
-> **Single-Source Protocol Note**: `Mimi 8-cb` drifts slightly across paper pipelines. Table 3-1 anchors strictly to the complete Llasa Table 1 column (`arXiv:2502.04128v1`, printed as `Mini` in the paper) at **`PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`** (WER `2.96%`), while SAC Table 1 (`arXiv:2510.16841`) reports the complete column `PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70` and FlowTokenizer separately reports `UTMOS 3.63`. In Figure 16, the `Mimi 8-cb` bars plot `PESQ-WB 2.26` (SAC), `STOI 0.91` (Llasa), and `UTMOS 3.63` (FlowTokenizer), and Figure 17 uses SAC's `PESQ-WB 2.26`; when citing or auditing, keep each single-source column intact rather than mixing rows.
+> **Single-Source Protocol Note**: `Mimi 8-cb` drifts slightly across paper pipelines. Table 3-1 anchors strictly to the complete Llasa Table 1 column (`arXiv:2502.04128v1`, printed as `Mini` in the paper) at **`PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`** (WER `2.96%`). Figures 16 and 17 both use the complete single-source SAC Table 1 column (`arXiv:2510.16841` / ACL 2026) at **`PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63 / SIM 0.74`** (WER `3.24%`), while FlowTokenizer Table 8 (Findings ACL 2026) independently reports `PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70` (WER `6.91%`). When citing or auditing, keep each single-source column intact rather than mixing rows.
 
 <!-- ECOSYSTEM_SLICE: ch03 max=5 -->
 

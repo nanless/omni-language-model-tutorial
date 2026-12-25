@@ -19,7 +19,7 @@ class FollowupTest(unittest.TestCase):
     def test_frozen_transcriptions(self):
         contents = json.dumps(self.rows, sort_keys=True, ensure_ascii=False).encode()
         self.assertEqual(hashlib.sha256(contents).hexdigest(),
-                         "6b05367279680537879b516386766659d983f0395a7113d56074b2ca39e3c441")
+                         "7faf3f2350c314020d2bb38b083cff08eee9f4180e15927f3387a5fee34729fb")
         values = cells.review()
         self.assertEqual(len({r["pointer"] for r in values}), 1211)
         self.assertEqual(Counter(r["evidence_set"] for r in values), dict(primary=824, followup=387))

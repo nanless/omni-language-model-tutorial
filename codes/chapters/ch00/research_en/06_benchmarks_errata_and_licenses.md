@@ -551,7 +551,7 @@ Use the verified canonical URLs on the right in all documentation and automation
 
 ## 4. Forensic Citation Errata & Permanent CI Denylist Ledger (`[B-Official Docs & Paper]`)
 
-This edition indexes 892 active arXiv IDs. The [manifest](../../../../scripts/book_manifest.json) separately tracks 21 excluded IDs and six retired names, discussed in §4.3. Match the revision before checking whether a passage supports a particular claim.
+This edition indexes 831 active arXiv IDs. The [manifest](../../../../scripts/book_manifest.json) separately tracks 21 excluded IDs and six retired names, discussed in §4.3. Match the revision before checking whether a passage supports a particular claim.
 
 All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so `scripts/quality_check.py` and [`scripts/style_lint.py`](../../../../scripts/style_lint.py) enforce zero prose leakage.
 

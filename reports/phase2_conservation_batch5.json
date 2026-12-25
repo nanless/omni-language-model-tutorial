@@ -1,6 +1,6 @@
 {
   "schema_version": "phase2_conservation_v1",
-  "baseline_git_head": "41e7f1f6eee98be35ec59f9f9c358ac2f82a9de5",
+  "baseline_git_head": "9f72ec2091ebb1a15609333895f7e436bc010628",
   "baseline_commit_date": "2026-12-25",
   "summary_counts": {
     "chapters_zh": 26,
@@ -110,9 +110,9 @@
       },
       {
         "file": "03_neural-codecs-tokenizers.md",
-        "bytes": 120605,
+        "bytes": 120567,
         "lines": 1320,
-        "sha256": "54833a27bb8d149c011cde6ed0314a36df8ad35a770cf371ffb1780408bd4236"
+        "sha256": "c75b670da82ee8f185e900f2f8c6da4370c630248c00cbb22c945629e4b5143e"
       },
       {
         "file": "04_asr-translation-speaker.md",
@@ -15762,9 +15762,9 @@
       },
       {
         "file": "03_neural-codecs-tokenizers.md",
-        "bytes": 132224,
+        "bytes": 132247,
         "lines": 1330,
-        "sha256": "fe8fc79fa7e95ec84ede73bd47fd6ce2eb6a02dd7525e0ca372509d47e51ba67"
+        "sha256": "5ae76fb56d8dc931bee569219b7d308619ecdad1a03f0d8d8f364a4fec399ccb"
       },
       {
         "file": "04_asr-translation-speaker.md",
@@ -15780,9 +15780,9 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "bytes": 107535,
-        "lines": 1494,
-        "sha256": "b29f6dab32ad9a9a1e353057c058ab306a2cc111085cd6472b2137b7b915a116"
+        "bytes": 107537,
+        "lines": 1496,
+        "sha256": "367f4380b6f00b98ad1681b6baceb397a0b64695dadfd0daf08c614370df4773"
       },
       {
         "file": "07_audio-understanding-reasoning.md",
@@ -16808,84 +16808,84 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 562,
+        "line": 563,
         "tag": "6-22",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 589,
+        "line": 590,
         "tag": "6-23",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 632,
+        "line": 633,
         "tag": "6-24",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 642,
+        "line": 643,
         "tag": "6-25",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 648,
+        "line": 649,
         "tag": "6-26",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 702,
+        "line": 703,
         "tag": "6-27",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 718,
+        "line": 719,
         "tag": "6-28",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 758,
+        "line": 760,
         "tag": "6-29",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 782,
+        "line": 784,
         "tag": "6-30",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 811,
+        "line": 813,
         "tag": "6-31",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 847,
+        "line": 849,
         "tag": "6-32",
         "is_numeric": true,
         "in_display_math": true
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 931,
+        "line": 933,
         "tag": "6-33",
         "is_numeric": true,
         "in_display_math": true
@@ -20481,7 +20481,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 551,
+        "line": 552,
         "section": "sec-6-3-2",
         "tag": "6-22",
         "is_numeric": true,
@@ -20490,7 +20490,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 583,
+        "line": 584,
         "section": "sec-6-3-3",
         "tag": "6-23",
         "is_numeric": true,
@@ -20499,7 +20499,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 625,
+        "line": 626,
         "section": "sec-6-4-1",
         "tag": "6-24",
         "is_numeric": true,
@@ -20508,7 +20508,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 639,
+        "line": 640,
         "section": "sec-6-4-1",
         "tag": "6-25",
         "is_numeric": true,
@@ -20517,7 +20517,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 647,
+        "line": 648,
         "section": "sec-6-4-1",
         "tag": "6-26",
         "is_numeric": true,
@@ -20526,7 +20526,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 696,
+        "line": 697,
         "section": "sec-6-4-3",
         "tag": "6-27",
         "is_numeric": true,
@@ -20535,7 +20535,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 709,
+        "line": 710,
         "section": "sec-6-4-3",
         "tag": "6-28",
         "is_numeric": true,
@@ -20544,7 +20544,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 749,
+        "line": 751,
         "section": "sec-6-4-3",
         "tag": "6-29",
         "is_numeric": true,
@@ -20553,7 +20553,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 777,
+        "line": 779,
         "section": "sec-6-4-3",
         "tag": "6-30",
         "is_numeric": true,
@@ -20562,7 +20562,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 806,
+        "line": 808,
         "section": "sec-6-4-3",
         "tag": "6-31",
         "is_numeric": true,
@@ -20571,7 +20571,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 837,
+        "line": 839,
         "section": "sec-6-4-4",
         "tag": "6-32",
         "is_numeric": true,
@@ -20580,7 +20580,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 925,
+        "line": 927,
         "section": "sec-6-5-2",
         "tag": "6-33",
         "is_numeric": true,
@@ -25638,7 +25638,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 984,
+        "line": 986,
         "section": "sec-6-6-2",
         "id": "e06-01",
         "heading_code": "E06-01",
@@ -25660,7 +25660,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1011,
+        "line": 1013,
         "section": "sec-6-6-2",
         "id": "e06-08",
         "heading_code": "E06-08",
@@ -25682,7 +25682,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1038,
+        "line": 1040,
         "section": "sec-6-6-2",
         "id": "e06-11",
         "heading_code": "E06-11",
@@ -25704,7 +25704,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1065,
+        "line": 1067,
         "section": "sec-6-6-2",
         "id": "e06-14",
         "heading_code": "E06-14",
@@ -25726,7 +25726,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1093,
+        "line": 1095,
         "section": "sec-6-6-2",
         "id": "e06-16",
         "heading_code": "E06-16",
@@ -25748,7 +25748,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1123,
+        "line": 1125,
         "section": "sec-6-6-2",
         "id": "e06-02",
         "heading_code": "E06-02",
@@ -25770,7 +25770,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1150,
+        "line": 1152,
         "section": "sec-6-6-2",
         "id": "e06-03",
         "heading_code": "E06-03",
@@ -25792,7 +25792,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1177,
+        "line": 1179,
         "section": "sec-6-6-2",
         "id": "e06-04",
         "heading_code": "E06-04",
@@ -25814,7 +25814,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1204,
+        "line": 1206,
         "section": "sec-6-6-2",
         "id": "e06-05",
         "heading_code": "E06-05",
@@ -25836,7 +25836,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1231,
+        "line": 1233,
         "section": "sec-6-6-2",
         "id": "e06-06",
         "heading_code": "E06-06",
@@ -25858,7 +25858,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1258,
+        "line": 1260,
         "section": "sec-6-6-2",
         "id": "e06-07",
         "heading_code": "E06-07",
@@ -25880,7 +25880,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1285,
+        "line": 1287,
         "section": "sec-6-6-2",
         "id": "e06-09",
         "heading_code": "E06-09",
@@ -25902,7 +25902,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1312,
+        "line": 1314,
         "section": "sec-6-6-2",
         "id": "e06-10",
         "heading_code": "E06-10",
@@ -25924,7 +25924,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1339,
+        "line": 1341,
         "section": "sec-6-6-2",
         "id": "e06-12",
         "heading_code": "E06-12",
@@ -25946,7 +25946,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1366,
+        "line": 1368,
         "section": "sec-6-6-2",
         "id": "e06-13",
         "heading_code": "E06-13",
@@ -25968,7 +25968,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1393,
+        "line": 1395,
         "section": "sec-6-6-2",
         "id": "e06-15",
         "heading_code": "E06-15",
@@ -25990,7 +25990,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1420,
+        "line": 1422,
         "section": "sec-6-6-2",
         "id": "e06-17",
         "heading_code": "E06-17",
@@ -26012,7 +26012,7 @@
       },
       {
         "file": "06_multistream-omni-architectures.md",
-        "line": 1447,
+        "line": 1449,
         "section": "sec-6-6-2",
         "id": "e06-18",
         "heading_code": "E06-18",
@@ -30571,43 +30571,43 @@
       {
         "figure": "fig21_ch04_tmrope_40ms_timeline.png",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 569,
+        "line": 570,
         "section": "sec-6-3-2"
       },
       {
         "figure": "fig103_concept_tmrope_3d_cube.png",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 573,
+        "line": 574,
         "section": "sec-6-3-2"
       },
       {
         "figure": "fig23_ch04_moe_active_params.png",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 669,
+        "line": 670,
         "section": "sec-6-4-1"
       },
       {
         "figure": "svg/svg_ch06_gated_deltanet.svg",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 767,
+        "line": 769,
         "section": "sec-6-4-3"
       },
       {
         "figure": "fig152_concept_hybrid_deltanet_kv_budget.png",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 796,
+        "line": 798,
         "section": "sec-6-4-3"
       },
       {
         "figure": "fig22_ch04_dual_kv_memory.png",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 800,
+        "line": 802,
         "section": "sec-6-4-3"
       },
       {
         "figure": "fig24_ch04_omni_model_landscape.png",
         "chapter": "06_multistream-omni-architectures.md",
-        "line": 915,
+        "line": 917,
         "section": "sec-6-5-1"
       },
       {
@@ -31384,8 +31384,8 @@
     "zh": [
       {
         "file": "01_codecs_and_tokenizers.md",
-        "bytes": 55854,
-        "sha256": "7a270a57ef5149f701e20e3fda2af9d1280b10cf41b39440909b714db2057022"
+        "bytes": 55855,
+        "sha256": "82bb6e8093bc3c5499ddaee9ce6e3d959d53f3ad66ddbcb91dc4f2167795ec3e"
       },
       {
         "file": "02_asr_tts_and_omni_models.md",
@@ -31410,7 +31410,7 @@
       {
         "file": "06_benchmarks_errata_and_licenses.md",
         "bytes": 130969,
-        "sha256": "5154358ef249cb7a26369848fe5a4803f239b820f0e7bf75ebfa554c6f4c719c"
+        "sha256": "4d4f1439d35cf3fb06fd4c659f7a725216ae86877f489098bcad689ec2c3b0e4"
       },
       {
         "file": "07_capstone_voice_agent_and_omni_sft.md",
@@ -31420,7 +31420,7 @@
       {
         "file": "README.md",
         "bytes": 13205,
-        "sha256": "bd84172901aef701b9649808d3e5fd03b0a961701810bc2f5e0368002c09f08b"
+        "sha256": "f01f475752e19342ff48d5cc1928a78a6467eb7ffb5c2987e309e233cf9004a7"
       }
     ],
     "en": [
@@ -31452,7 +31452,7 @@
       {
         "file": "06_benchmarks_errata_and_licenses.md",
         "bytes": 133485,
-        "sha256": "562c828d5d7be629e60f4417800a685d2db578b24640aa20a5077737c38e930f"
+        "sha256": "2ba92c88574f57664c87134503161fbeaf58b7f49b0725de9f731e6864b7578f"
       },
       {
         "file": "07_capstone_voice_agent_and_omni_sft.md",
@@ -31462,7 +31462,7 @@
       {
         "file": "README.md",
         "bytes": 13856,
-        "sha256": "231d28764b87fad71b6c45b681bb4309021b20d6b3d3dda1261144e4aa3b87d4"
+        "sha256": "4421e6dd595309f016444d82550e5be1dbe86a299831183da208c6a906987d40"
       }
     ]
   },
@@ -33686,8 +33686,8 @@
       "en_exists": true,
       "zh_bytes": 91600,
       "en_bytes": 79816,
-      "zh_sha256": "5b4eed48294254ad9e3fa5e09a88bd9d20bda4805b57df1b0f6010c7c2b68e97",
-      "en_sha256": "7172fec9850120489480896da993cbdbfb44fd15ac71d02f930f0e15ae932300",
+      "zh_sha256": "93132d6e8d07bfa737999e6b14036aa9a335d41a573fe4c1f506086cd8d5be98",
+      "en_sha256": "24e8db37bb40467ff6d8089096b6027f1bdb9f5f441363d2d7604a024f893aaa",
       "zh_chapters": [
         "04_asr-translation-speaker.md"
       ],
@@ -34215,8 +34215,8 @@
       "en_exists": true,
       "zh_bytes": 81834,
       "en_bytes": 72521,
-      "zh_sha256": "7781d3200d5f7bb523391184ec5505930f0edc4a138d54a22d46391be37fd476",
-      "en_sha256": "1d94e01939e87b45babf6f8054b9b2964b4dd51f126f8eaadce06eef36647e16",
+      "zh_sha256": "b4b63beb346e7aa36813686599fa285bf2f98d484040f2209b4946c04aabd541",
+      "en_sha256": "f6c62a670bcf505f6ebc2c90a5d473512e21408e30554c0a7b67875d38f61ff7",
       "zh_chapters": [
         "09_full-duplex-dialogue.md"
       ],
@@ -34284,8 +34284,8 @@
       "en_exists": true,
       "zh_bytes": 104034,
       "en_bytes": 84416,
-      "zh_sha256": "c2ff78f6e499d0512cbc4e2b97549a909708f3938aacfbb40e283f66454a1f2b",
-      "en_sha256": "8c149da8e60f2e21c72d25186528ffec869324eefff77d6bdd1345ca30ecff84",
+      "zh_sha256": "d647f03f0f61392947437e6d98e86104c9c8802c82a4e4ddf6e859c7a58e6a5a",
+      "en_sha256": "de6edd53c95a590e22cef930222310beaff7dbf80edd08c04bd6997d88b58d4b",
       "zh_chapters": [
         "10_voice-agent-engineering.md"
       ],
@@ -34307,8 +34307,8 @@
       "en_exists": true,
       "zh_bytes": 105192,
       "en_bytes": 96170,
-      "zh_sha256": "e111db1ad8b081879b53dfab442da7385a40c13d3c5023434da76cb031761fa4",
-      "en_sha256": "15c664fb9557d9db2b85446413308286410dd6de2a264ff4b8deac83165649ed",
+      "zh_sha256": "f4e193f971119261211f0ce6e7661d82ff5aba6959f91924bf486d4aaf7c9087",
+      "en_sha256": "2d46486d933e9f39b03d4b7d2ad5760628e7377aa39f5af60c602fcd22b39b90",
       "zh_chapters": [
         "10_voice-agent-engineering.md"
       ],
@@ -34629,8 +34629,8 @@
       "en_exists": true,
       "zh_bytes": 197975,
       "en_bytes": 179605,
-      "zh_sha256": "ec2c942b7bb5f04e537ad96b1310260410b9a718c407931f34372596b3132415",
-      "en_sha256": "efacef480b90856ce5f9029a67a5f5246e458e9b392e4f5bb5c5e453d40010b1",
+      "zh_sha256": "3fc9c9248a33eee280d370cf56524e6d8ef118d99d46bf5d52ca7386492d5da7",
+      "en_sha256": "51d5de7ba2faa80ff49409eee4ceb2113f91ffafed7c3d4a649d3eac83aa906d",
       "zh_chapters": [
         "15_evaluation-benchmarks-selection.md"
       ],
@@ -35617,8 +35617,8 @@
     {
       "path": "codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json",
       "bytes": 2603,
-      "sha256": "1a30a7fd40f6e3dae565bf56f28d189535ab78d73c35cde45ac946d814c77cbb",
-      "canonical_sha256": "518dc9c3d0205ed8b770b386ff83bc87ecbc20f052943e4f4871462ddad53bb4"
+      "sha256": "25c58f17efb6fdeb7526ec83058b147bdb1deb80db217f412065d05542c5e29d",
+      "canonical_sha256": "7569e93fad2f9ce7046aa860c6a715ce5ee94e9c3c2ddecb07913cd2021be202"
     },
     {
       "path": "codes/chapters/ch05/reports/figure27_ch05_rnnt_streaming_latency.json",
@@ -35827,8 +35827,8 @@
     {
       "path": "codes/chapters/ch11/reports/figure49_ch09_fullduplex_bench_frontier.json",
       "bytes": 1610,
-      "sha256": "277830567c948a0b03e387ce4e5108f9f8677a53dc34ac2d854b1471f7f77643",
-      "canonical_sha256": "4af7f648214f719e7dd7e5217c9bf8273c7a4cf6c4f0c5eb83337609c9b974da"
+      "sha256": "93ccea949ffdfd0962df354bbed7f040f7896a2f6845b776e12b3fad725134bd",
+      "canonical_sha256": "b754b23a2cbfc3d0d03a63e9d2b47adc621369610eb8c907583f0f3179dd5785"
     },
     {
       "path": "codes/chapters/ch12/reports/figure50_ch10_v2v_latency_waterfall.json",
@@ -35845,14 +35845,14 @@
     {
       "path": "codes/chapters/ch12/reports/figure52_ch10_quadratic_billing_curves.json",
       "bytes": 1999,
-      "sha256": "c764a03c6e8f1f9d5fb7b435963a27faa5d5a92b1134fb56d278755ab439f223",
-      "canonical_sha256": "57414e66ae4e5a8b092c0f2352d9f427f6b9d31ea68af5166e03a4e837b393d1"
+      "sha256": "2be00fae929ca7dfae194cdc75cb4ef1bba54fd584b67ef456a90ffd4f09d8d7",
+      "canonical_sha256": "890e1eed1336a4cd594b2a952ba43529c5cf92b57a48748702eeccc2671ea060"
     },
     {
       "path": "codes/chapters/ch12/reports/figure53_ch10_selfhost_breakeven_scale.json",
       "bytes": 1110,
-      "sha256": "9681d2c1a1e458fe057214aa2a6f63cc50437ea42737dfc170722d6bf5bb0a27",
-      "canonical_sha256": "42d60a7c5b0c079db3552650e1591048b714df478ca238f7396963cd0303220c"
+      "sha256": "443b69d8109c2d9350ce6b110946c5d70d886da343a61629843c85c9c0e39f03",
+      "canonical_sha256": "6ae09a15eb3909156a78e31e80b1dcc43d4ad0211c364ce9d1546ca1a7974151"
     },
     {
       "path": "codes/chapters/ch13/reports/figure59_ch12_prefill_decode_roofline.json",
@@ -35911,8 +35911,8 @@
     {
       "path": "codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json",
       "bytes": 2057,
-      "sha256": "ecce6fd9d1bb55ffe8637eca7aac0bbebb45116bbd715db9975a28084addc95a",
-      "canonical_sha256": "c9c5c02f59befae07664c73b7a79b91daef7d44aaf8eb0fe8fa325c6e0de298f"
+      "sha256": "b87932f53c3e063a35f465167299ca1abed28f535977ebe47f662be20146255b",
+      "canonical_sha256": "c88e68359df7c358be9ea9ad179d060d7ac87c8d8ca41757f4577d62af1bb97b"
     },
     {
       "path": "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json",
@@ -40805,10 +40805,10 @@
         "reading_sha256": "7b5827ca4f443494ce8eed7d787a79d0d7098b816158e7e189d81d8a430a77ba"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:592",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:593",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:593",
         "reference": "2111.09296v3",
-        "reading_sha256": "7c82c97f956175c9515eadf461a98229eebe47d359977994938f2827671a103b"
+        "reading_sha256": "d28905f63e416efc6d111ebaef3b04d7826d80578103c2a81d657ce0fbc277af"
       },
       {
         "zh": "chapters/11_data-engineering-and-multimodal-pretraining.md:164",
@@ -41117,10 +41117,10 @@
         "reading_sha256": "5ce44643d16fd3bbc3cfec3c1179cf6989b41350fef623e9a5a9b19d973ba394"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:592",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:593",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:593",
         "reference": "2303.01037v1",
-        "reading_sha256": "98d985ca909860774795f3a61ab4e466eebabd0f9b6afc480868281ba84fd93a"
+        "reading_sha256": "595698088e621c226ab06d663737d2246b006dc3bb178653ca22803e28c9ff7a"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1176",
@@ -41202,9 +41202,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1496",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1490",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1492",
         "reference": "2305.11000v2",
-        "reading_sha256": "3e80e988dae70be3129a53d7ac1071cbb83ea1314b31af5b34d1e7958028e027"
+        "reading_sha256": "4a3ebb9b07195ef2e237a6a0a57caf799426f1356b15a44dd0b6301cc4aed6fb"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:685",
@@ -41225,10 +41225,10 @@
         "reading_sha256": "fb3b76c99fe7bd6f0c43b19e9fabfac2a44c45a237e754042c98a3b67f8b16e4"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:592",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:593",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:593",
         "reference": "2305.13516v1",
-        "reading_sha256": "a1852e0e3f1d868628d06364408a5db5427de11e33a1738fc62df9e604dcd272"
+        "reading_sha256": "3817df6dc5af44afb9834c7e9824106ac8ee559543bdf4b5027b360a5c55ebb4"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:84",
@@ -41291,10 +41291,10 @@
         "reading_sha256": "6a05576d95b4a966ce488484b7f10b1abf5ee07213d1e1254357ccf89664dca2"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:593",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:594",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:594",
         "reference": "2307.03183v1",
-        "reading_sha256": "f6f67669a15b98086ce44d6340579a436aef765256bd9502673c087dca41072f"
+        "reading_sha256": "a7c90ca4a3ee610c60232052f564874b252500421c4ec29e4380a0d3eef85f70"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:859",
@@ -41538,9 +41538,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1496",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1490",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1492",
         "reference": "2312.17172v1",
-        "reading_sha256": "6351faff24825fd3b13695c1eb3bd687929e80f2001103cbfc3149634c19e29e"
+        "reading_sha256": "46af09acbd7a5c0671fb06829e60a1022b2fbee41cd69a366c849bc13d617733"
       },
       {
         "zh": "chapters/02_acoustic-frontends-ssl.md:482",
@@ -41640,9 +41640,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1496",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1490",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1492",
         "reference": "2402.12226v5",
-        "reading_sha256": "42813140bfad5feaaa7d89a97adc6081a7b65b47708f68ac8539d38ea0c63d71"
+        "reading_sha256": "6f061d90030619f419772e108fdd3bccee447c7e98dff18b90edbc464163e965"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:385",
@@ -41657,10 +41657,10 @@
         "reading_sha256": "2c5cad076f25e70f5df6fc0eb26fda4cba4dcddb65c8748748762884952c9b3b"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:583",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:584",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:584",
         "reference": "2402.13071v3",
-        "reading_sha256": "47dc1f7ff0e762b794b435f1e73b6d64806be97a9722438540e5e500136f65f1"
+        "reading_sha256": "13a4d076e9dc747ecf619e93976bee6d9e92fdbb5de77e1023ac35758733442a"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:247",
@@ -42011,10 +42011,10 @@
         "reading_sha256": "a76d1fd96e3c11196a072d8b9cb8cf905b1a059ffa68201639fd3849d0da746b"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:583",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:584",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:584",
         "reference": "2406.14294v4",
-        "reading_sha256": "60646ffbb646722fc35fe2387e531e4016cd125fcf0956020cc2e38f89a60f6b"
+        "reading_sha256": "8adf12fbd29163a1811c22da06c19c6aa5b068ec78d402d0e74a98853a0c23ae"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:209",
@@ -42077,10 +42077,10 @@
         "reading_sha256": "5354f521acd722aba485629ce910a98f03ef906b8f97c9eac0192d20a332637e"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:556",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:557",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:557",
         "reference": "2407.05407v2",
-        "reading_sha256": "d2ea493753e217f6da7a447df114ad4413db248e47769ef5af144aba34d20502"
+        "reading_sha256": "55feee1ebf2cdf7ac10a414c3f2caf4afc39635eb1a91c23387aa52e548930b4"
       },
       {
         "zh": "chapters/19_embodied-av-avatars-gui-agents.md:810",
@@ -42179,10 +42179,10 @@
         "reading_sha256": "36dc6addd223b69f456fa85d511dbc6bec950a95d842f959bb80a701e0d7b2e3"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:647",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:648",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:648",
         "reference": "2408.17175v3",
-        "reading_sha256": "402927855963af5a4aa86797041d8c81f3b3842d6aa22191cddb04716f1d8f1e"
+        "reading_sha256": "f7328f3c79e36ffa25ddfa29691b2e42e2d92a789b4598a931039b454e56fb96"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:845",
@@ -42281,10 +42281,10 @@
         "reading_sha256": "8a06b2c9b885589bc01701cb22d2d715c66977a379832a884ca4f610ace07eee"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:574",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:575",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:575",
         "reference": "2409.12117v1",
-        "reading_sha256": "93faf80e1b9662b0ace7bdd5ebde1e297212edebf8b34e2b22a9fc8e0e4cb123"
+        "reading_sha256": "1e947a02993deaf9388d3d0fe752f48ef361a02a67fe987e44a258fa0f7c730d"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:371",
@@ -42294,9 +42294,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1498",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1492",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1494",
         "reference": "2409.12191v2",
-        "reading_sha256": "183434638350a4283336912ccb2f7e7ecb3a41b3adfffd5369f81b319d7f560e"
+        "reading_sha256": "918912ae89d90a58b39fe192284514f5584b8c6c24a5b92bb1892bdc6971ed98"
       },
       {
         "zh": "chapters/08_music-sfx-av-generation.md:495",
@@ -42455,10 +42455,10 @@
         "reading_sha256": "98b899f4dc0892a8491d3fc6a22522865c9688892314152327447f2b5b8c45b4"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:591",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:592",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:592",
         "reference": "2410.13267v2",
-        "reading_sha256": "ee820d51b5671556044303d48fa7c957642750a0fb313db7119eb99e0468a692"
+        "reading_sha256": "3123e6ba1f9978163f8d70e1be04518de528b343f6047a43f5c79c966b07c29a"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:386",
@@ -42624,9 +42624,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:710",
-        "en": "chapters_en/06_multistream-omni-architectures.md:707",
+        "en": "chapters_en/06_multistream-omni-architectures.md:708",
         "reference": "2412.06464v3",
-        "reading_sha256": "e63365b89c3fd0be2284b1330f0da29c8da88e6ec2d38cf8cb19ea48dc0ddad5"
+        "reading_sha256": "6427757096221b595d9da54ea29661beeeec061f3f331e1e5df1b6745d726a12"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:69",
@@ -42776,7 +42776,7 @@
         "zh": "chapters/03_neural-codecs-tokenizers.md:661",
         "en": "chapters_en/03_neural-codecs-tokenizers.md:669",
         "reference": "2502.04128v2",
-        "reading_sha256": "23f4456bc4874f586c67ba0221b0971d55a91e8c3d3fd5eb085914d81fecb71c"
+        "reading_sha256": "1912d455cb276824dd99dc46e506984e0436f79fd4c55586044911098a08989c"
       },
       {
         "zh": "codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md:228",
@@ -42815,10 +42815,10 @@
         "reading_sha256": "1c5975e50b6d70dc145e7b49ea506bcf23dce5bb72ab871dea1b2ef5b6826a9e"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:591",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:592",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:592",
         "reference": "2502.10362v3",
-        "reading_sha256": "4dd5b060e6f70cccace88742d0c074e6c4a87c61aaf9303d7c9fda8cbe1481b2"
+        "reading_sha256": "e42c5703104421f4775c4e0c4af39e08d0759226fb1d18ebedfa959dff050071"
       },
       {
         "zh": "chapters/09_full-duplex-dialogue.md:1051",
@@ -42899,10 +42899,10 @@
         "reading_sha256": "ed83a1a16da1d16e34fa512b949447fca0f41e6468cc6917b92714de4f7d91fa"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:571",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:572",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:572",
         "reference": "2503.01485v1",
-        "reading_sha256": "4e96372feeb3ed06b64f0c2155db4a202b37f12fda0b376918a384d64a91dac0"
+        "reading_sha256": "628c048a0adab4ec6df8b3a87685ab3789723133aeb47b46ddd134266010c5db"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:1176",
@@ -43008,9 +43008,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:682",
-        "en": "chapters_en/06_multistream-omni-architectures.md:679",
+        "en": "chapters_en/06_multistream-omni-architectures.md:680",
         "reference": "2503.20215v1",
-        "reading_sha256": "7018aa18196252eac9aaddda40b5a4555e26eecf9e854684a73bb184e5a01fbb"
+        "reading_sha256": "4da3f33234e97d2e17846c5d9005301a6ffa5b790866cd266fde90c4c367f549"
       },
       {
         "zh": "chapters/13_audio-reinforcement-learning.md:576",
@@ -43181,10 +43181,10 @@
         "reading_sha256": "efc665c6fb8144f0d7b3b63cb456c4a01341dcaf135ac99ca3ee97ee4ce5263a"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:661",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:662",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:662",
         "reference": "2505.13000v2",
-        "reading_sha256": "a63db138ee6215f642873c03e20975c58a7ad2e9ba5b3086f8efe21cc748fa40"
+        "reading_sha256": "229e382770f5690681dd06748a72b35ba5ca19b0ae4b969b41e1437b56054779"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:192",
@@ -43487,10 +43487,10 @@
         "reading_sha256": "3f6550630024c13f3ff18978cec2bdd247f90986104f1bb91ddd9c8c8d99c967"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:612",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:613",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:613",
         "reference": "2506.23325v2",
-        "reading_sha256": "ab06c35061b6b59bc0bbaa9969df96bf671fb324044a8007f73cf3ed7858a3ad"
+        "reading_sha256": "e5aff6d5c407aca5a14206c2a02da1661a9e5c348edaba356b4b560b29dc6772"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:167",
@@ -43572,9 +43572,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1497",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1491",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1493",
         "reference": "2507.16632v3",
-        "reading_sha256": "bb348648a6a2391aa428892c825a0d7d08203027392743b6823189aa7106b308"
+        "reading_sha256": "4bbb62c41f3e5f4ba34259217efe8e3431dd0137fbf3d847fea8b47b94accc15"
       },
       {
         "zh": "chapters/04_asr-translation-speaker.md:565",
@@ -43872,9 +43872,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1497",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1491",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1493",
         "reference": "2510.00499v2",
-        "reading_sha256": "1d7da685f68658dd355f3438563c920d7faeb20305d79cb776fdd78528a356df"
+        "reading_sha256": "e225254cf737ff868e42621162399a39c49a76dcb5bcb692fd903e49da997cae"
       },
       {
         "zh": "chapters/03_neural-codecs-tokenizers.md:1319",
@@ -43937,10 +43937,10 @@
         "reading_sha256": "505bb674adcf908e771da2c24bf24e384b30c172ca45bf5f0979ac16f206fc38"
       },
       {
-        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:570",
+        "zh": "codes/chapters/ch00/research/01_codecs_and_tokenizers.md:571",
         "en": "codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md:571",
         "reference": "2510.15227v1",
-        "reading_sha256": "916f561e5cf37e74b3a33407bbf145aa3dd24e7fce49e29c1749362411130d73"
+        "reading_sha256": "27ce2d2d2f49660ad5b81374e1b8c6ace37858e97d492192b828e8d95cb7392b"
       },
       {
         "zh": "chapters/03_neural-codecs-tokenizers.md:1317",
@@ -43992,15 +43992,15 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1499",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1493",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1495",
         "reference": "2510.24821v3",
-        "reading_sha256": "a9588358b28a6cde7410867b0b723267671cb1c818b2e4eefde5bba1e97b5984"
+        "reading_sha256": "c90bdbb7af95681012181a78b5e7cf10cbc113f47b547aec639466dec2056fa3"
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:1499",
-        "en": "chapters_en/06_multistream-omni-architectures.md:1493",
+        "en": "chapters_en/06_multistream-omni-architectures.md:1495",
         "reference": "2511.00279v2",
-        "reading_sha256": "27f5376d5c4a1dd46929972ffc8c7bcfcd405caec7d10a64874af1f041e430a5"
+        "reading_sha256": "0634f67c1fa6ffc822f2dd411587712cd59c561db2fa0102385d1227196b361d"
       },
       {
         "zh": "chapters/05_tts-speech-generation.md:648",
@@ -44838,9 +44838,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:682",
-        "en": "chapters_en/06_multistream-omni-architectures.md:679",
+        "en": "chapters_en/06_multistream-omni-architectures.md:680",
         "reference": "2609.25611v1",
-        "reading_sha256": "33de6c99f9dd93ba9d0a33c0f29916113e40a9b67003b8bfe98f340fa93355f8"
+        "reading_sha256": "2ba2b40a28d530b446d1481b1a873b243a76eb3a8ac282c18754a0603b91cc2d"
       },
       {
         "zh": "chapters/16_safety-watermarking-privacy.md:374",
@@ -45030,9 +45030,9 @@
       },
       {
         "zh": "chapters/06_multistream-omni-architectures.md:872",
-        "en": "chapters_en/06_multistream-omni-architectures.md:866",
+        "en": "chapters_en/06_multistream-omni-architectures.md:868",
         "reference": "2612.12517v1",
-        "reading_sha256": "73811928f3dff378aaf492fd6ed2f67f9f93257c9d5de9fab4d18718b080fa94"
+        "reading_sha256": "a6b883beb094d9fb9abe2a7d629e5d6231838be85c6b24f02c9db2c031ddc8d2"
       },
       {
         "zh": "chapters/07_audio-understanding-reasoning.md:509",
@@ -47330,5 +47330,5 @@
       }
     ]
   },
-  "fingerprint_sha256": "f5d4cff2b299e610c519c3f166d7ae1067d5129f2004f74ce28d6b7745d6ce98"
+  "fingerprint_sha256": "9133170f6ebf73afef89fca9c378289b6506c3032f89b7a7573bdf84d4d54862"
 }

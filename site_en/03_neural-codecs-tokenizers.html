@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="39b5b9bfb4d2">
+<meta name="tutorial-source-digest" content="53a6339193aa">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1136,8 +1136,8 @@ R_{\mathrm{Mimi}}(16) &= 12.5 \times 16 \times 11 = 2{,}200\ \mathrm{bps}\ (200\
 $$</p>
 <p>Here $R_{\mathrm{Mimi}}(Q)$ denotes the decimal payload bitrate (<code>bps</code>) when retaining the first $Q$ codebooks, and values in parentheses show the corresponding token emission rate (<code>tok/s</code>).</p>
 </details>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb bars sourced from SAC, Llasa, and FlowTokenizer)" src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb bars sourced from SAC, Llasa, and FlowTokenizer)</figcaption></figure>
-<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong>: (1) <strong>Why should you not treat the 6/8/16-cb Mimi bars on the left as one controlled curve?</strong> Those three columns come from separate evaluation pipelines: 6-cb from DualCodec Table 3, 8-cb combining <code>PESQ-WB 2.26</code> (SAC Table 1, <code>arXiv:2510.16841</code>), <code>STOI 0.91</code> (Llasa Table 1), and <code>UTMOS 3.63</code> (FlowTokenizer), and 16-cb from Qwen3-TTS Table 4 (full single-source columns appear in the Table 3-1 note below). (2) <strong>What do the right dual axes show?</strong> At <code>12.5 Hz</code>, expanding from 6 to 16 codebooks scales token emission linearly from <code>75</code> to <code>200 tok/s</code>. (3) <strong>Where is the one strictly same-table comparison?</strong> The two rightmost bars both come from <code>Qwen3-TTS</code> Table 4 at identical <code>2.20 kbps / 200 tok/s</code>, where <code>Qwen3-TTS-Tokenizer-12Hz</code> beats Mimi 16-cb by <code>+0.33</code> <code>PESQ-WB</code> (<code>3.21</code> vs. <code>2.88</code>).</p>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb column sourced intact from SAC Table 1)" src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>Figure 16: Bitrates and reconstruction metrics across three Mimi codebook depths and Qwen-TTS-12Hz (Mimi 8-cb column sourced intact from SAC Table 1)</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong>: (1) <strong>Why should you not treat the 6/8/16-cb Mimi bars on the left as one controlled curve?</strong> Those three columns come from separate evaluation pipelines: 6-cb from DualCodec Table 3, 8-cb taken as a complete single-source column from SAC Table 1 (<code>arXiv:2510.16841</code>: <code>PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63</code>), and 16-cb from Qwen3-TTS Table 4 (single-source comparisons against Llasa Table 1 and FlowTokenizer Table 8 appear in the Table 3-1 note below). (2) <strong>What do the right dual axes show?</strong> At <code>12.5 Hz</code>, expanding from 6 to 16 codebooks scales token emission linearly from <code>75</code> to <code>200 tok/s</code>. (3) <strong>Where is the one strictly same-table comparison?</strong> The two rightmost bars both come from <code>Qwen3-TTS</code> Table 4 at identical <code>2.20 kbps / 200 tok/s</code>, where <code>Qwen3-TTS-Tokenizer-12Hz</code> beats Mimi 16-cb by <code>+0.33</code> <code>PESQ-WB</code> (<code>3.21</code> vs. <code>2.88</code>).</p>
 <h3 id="sec-3-3-2">3.3.2 Eight Core Pillars as of 2026: Four Causal Streaming + Four Low-Bitrate, FSQ, and Continuous Routes</h3>
 <p>To serve both real-time causal dialogue and ultra-low-bitrate or continuous bridging, this chapter focuses on <strong>8 representative pillars</strong> as of <code>2026-12-25</code> (full repositories, license tiers, and reproduction scripts live in <a href="research/01_codecs_and_tokenizers.html">HB-01</a> and <a href="../site_en/ecosystem.html">ecosystem.html</a>).</p>
 <p><strong>Part I — Four Causal Streaming Pillars</strong>:</p>
@@ -1226,7 +1226,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Single-Source Protocol Note</strong>: <code>Mimi 8-cb</code> drifts slightly across paper pipelines. Table 3-1 anchors strictly to the complete Llasa Table 1 column (<code>arXiv:2502.04128v1</code>, printed as <code>Mini</code> in the paper) at <strong><code>PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code></strong> (WER <code>2.96%</code>), while SAC Table 1 (<code>arXiv:2510.16841</code>) reports the complete column <code>PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70</code> and FlowTokenizer separately reports <code>UTMOS 3.63</code>. In <a class="fig-ref" href="#fig-16">Figure 16</a>, the <code>Mimi 8-cb</code> bars plot <code>PESQ-WB 2.26</code> (SAC), <code>STOI 0.91</code> (Llasa), and <code>UTMOS 3.63</code> (FlowTokenizer), and <a class="fig-ref" href="#fig-17">Figure 17</a> uses SAC's <code>PESQ-WB 2.26</code>; when citing or auditing, keep each single-source column intact rather than mixing rows.</p>
+<p><strong>Single-Source Protocol Note</strong>: <code>Mimi 8-cb</code> drifts slightly across paper pipelines. Table 3-1 anchors strictly to the complete Llasa Table 1 column (<code>arXiv:2502.04128v1</code>, printed as <code>Mini</code> in the paper) at <strong><code>PESQ-WB 2.25 / STOI 0.91 / UTMOS 3.56 / SIM 0.73</code></strong> (WER <code>2.96%</code>). Figures <a class="fig-ref" href="#fig-16">16</a> and <a class="fig-ref" href="#fig-17">17</a> both use the complete single-source SAC Table 1 column (<code>arXiv:2510.16841</code> / ACL 2026) at <strong><code>PESQ-WB 2.26 / STOI 0.91 / UTMOS 3.63 / SIM 0.74</code></strong> (WER <code>3.24%</code>), while FlowTokenizer Table 8 (Findings ACL 2026) independently reports <code>PESQ-WB 2.26 / STOI 0.90 / UTMOS 3.50 / SIM 0.70</code> (WER <code>6.91%</code>). When citing or auditing, keep each single-source column intact rather than mixing rows.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Model / System / Architecture / Params)"><table>
 <thead>
@@ -2042,7 +2042,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>39b5b9bfb4d2</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>53a6339193aa</code></div>
     </footer>
   </main>
   </div>

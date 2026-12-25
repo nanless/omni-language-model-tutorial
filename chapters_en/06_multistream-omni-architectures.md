@@ -540,6 +540,7 @@ $$
 > **30-Second Hand Calculation**: (1) **4D toy rotation**: $\mathbf{q}=[1,0,1,0]^\top$ with $\theta_t=\pi/2,\ \theta_h=\pi/4$ at $(p_t=1,p_h=2)$ turns time by $\phi_t = 90^\circ$ and height by $\phi_h = 90^\circ$; multiplying each pair by $\begin{bmatrix}0 & -1 \\ 1 & 0\end{bmatrix}\begin{bmatrix}1 \\ 0\end{bmatrix} = \begin{bmatrix}0 \\ 1\end{bmatrix}$ yields $[0,1,0,1]^\top$ with zero cross-talk. (2) **4-second AV interleaving (`E06-11`)**: each 2 s chunk packs 1,024 video then 50 audio tokens; at $t_{\mathrm{c}}=1.0\ \mathrm{s}$, 1D indexing puts video at `#512` and audio at `1024+25 = #1049` (a **`537`-token gap**, `1,024` at chunk start), whereas `40 ms` 3D TMRoPE assigns both $p_t = \mathbf{25}$ ($\Delta p_t = 0$).
 
 **Two Key Design Questions**:
+
 - **Why set audio to `(p_t, p_t, p_t)` instead of `(p_t, 0, 0)`?** Zeroing the spatial axes wastes 75% of rotary capacity and cripples long-range pure-audio resolution, whereas placing audio on the diagonal recovers full-capacity 1D RoPE for audio-only attention while locking $\Delta p_t=0$ against video.
 - **Why does contiguous `[16,24,24]` wrap in `2.18 s` while interleaved `[24,20,20]` spans `>47 min`?** The answer is **second-hand vs. hour-hand card dealing**. Ordered from fastest to slowest ($j=0\dots 63$), hand $j$ completes one full turn every $2\pi/\theta_j = 2\pi\cdot 10000^{2j/128}$ ticks. Contiguous `[16,24,24]` gave all 16 fastest "second hands" ($j=0\dots 15$) to time and all slow hands to image height/width, capping time's slowest hand ($j=15$) at $2\pi\cdot 10000^{30/128}\approx \mathbf{54.4}$ ticks (`2.18 s` at `40 ms`/tick) before wrapping around! **Qwen3-Omni** deals fast, medium, and slow hands round-robin across `(t, h, w)` (**interleaved `[24,20,20]`** on an `80 ms` clock, locking 1:1 with `12.5 Hz` AuT and removing 2 s hard chunks), handing time the slowest "hour hands" for wavelengths spanning **`>47 min`**. Meanwhile, `floor` quantization error stays in $[0,\Delta t_{\mathrm{tick}})$, matching broadcast EBU R37 ($[-60,+40]\ \mathrm{ms}$) and ITU-R BT.1359-1 ($[-125,+45]\ \mathrm{ms}$) on the positive side at `40 ms`.
 
@@ -719,6 +720,7 @@ $$
 $$
 
 Line 1 shows the intuitive two-step rule—fade the whole board by $\alpha_t$, then read old content at $\mathbf{k}_t$ and apply the delta overwrite—and line 2 factors it into the original matrix update. Two vital details beginners always ask:
+
 - **Why subtract $\alpha_t(\mathbf{S}_{t-1}\mathbf{k}_t)$ instead of raw $\mathbf{S}_{t-1}\mathbf{k}_t$?** Because the first term already faded the entire board into $\alpha_t\mathbf{S}_{t-1}$; the stale entry currently sitting in slot $\mathbf{k}_t$ is the decayed value $\alpha_t(\mathbf{S}_{t-1}\mathbf{k}_t)$, so subtracting it zeroes the old content cleanly at $\beta_t=1$.
 - **Why enforce unit-norm keys $\|\mathbf{k}_t\|_2 = 1$?** Inspect the retention factor $1 - \beta_t\|\mathbf{k}_t\|_2^2$ in Eq. (6-29) below: only when $\|\mathbf{k}_t\|_2 = 1$ and $\beta_t\in[0,1]$ does old content damp smoothly to zero; if $\|\mathbf{k}_t\|_2 > 1$, the factor can turn below $-1$, flipping and amplifying old values into numerical blow-up.
 
