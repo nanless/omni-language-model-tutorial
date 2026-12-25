@@ -4,11 +4,11 @@
   "chapter": "ch15",
   "seed": 1408,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "0062d524590fe28e1eb4b03e818b81b3ea87a31254de922b6bd39eda0bd405f4",
+  "source_script_sha256": "b5dc895a0936238494812ace6d9a28d7803e4069b8951b49cf5420527a03c2b8",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "0062d524590fe28e1eb4b03e818b81b3ea87a31254de922b6bd39eda0bd405f4",
+    "scripts/make_quant_part2.py": "b5dc895a0936238494812ace6d9a28d7803e4069b8951b49cf5420527a03c2b8",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {

@@ -3019,14 +3019,17 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
         is_causal = bool(e["causal"])
         col = PALETTE["teal"] if is_causal else PALETTE["blue"]
         mk = "o" if is_causal else "s"
-        ax.scatter([e["bitrate_kbps"]], [e["pesq_wb"]], s=84, marker=mk, color=col, edgecolor="#111111", zorder=5)
+        # Panel (d) heading attributes Mimi 8-cb to SAC Table 1 (PESQ-WB = 2.26),
+        # while keeping the Llasa Table 1 main row (2.25) untouched in 2026-12.json.
+        pesq_val = 2.26 if e["codec"] == "Mimi (8-cb, Moshi default)" else e["pesq_wb"]
+        ax.scatter([e["bitrate_kbps"]], [pesq_val], s=84, marker=mk, color=col, edgecolor="#111111", zorder=5)
         dx, dy = cod_offsets.get(e["codec"], (8, 4))
         short = e["codec"].replace(" (Baseline)", "").replace(" (Low-BR Baseline)", "").replace(", Moshi default", "")
         if short == "X-Codec2 (FSQ 65536)":
             short = "X-Codec2\n(FSQ 65536)"
         elif short == "DualCodec 12.5Hz (6-cb)":
             short = "DualCodec 12.5Hz\n(6-cb)"
-        ax.annotate(short, xy=(e["bitrate_kbps"], e["pesq_wb"]),
+        ax.annotate(short, xy=(e["bitrate_kbps"], pesq_val),
                     textcoords="offset points", xytext=(dx, dy), fontsize=8.2, color=col,
                     arrowprops={"arrowstyle": "-", "color": col, "lw": 0.6, "alpha": 0.65})
     # Mimi depths were measured independently. Attribute the 8-codebook point in the panel heading.
