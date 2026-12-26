@@ -473,21 +473,41 @@ def parse_glossary_bundle_data(
                 "ref": _strip_md(cells[3]),
             }
 
+    # Load schema/glossary_ssot.json (plain_zh / plain_en / related_labs / group metadata)
+    gl_ssot_path = root / "schema" / "glossary_ssot.json"
+    gl_ssot_by_num: dict[str, dict[str, Any]] = {}
+    if gl_ssot_path.is_file():
+        gl_ssot_raw = json.loads(gl_ssot_path.read_text(encoding="utf-8"))
+        for st in gl_ssot_raw.get("terms") or []:
+            if not isinstance(st, dict):
+                continue
+            sid = str(st.get("id") or "").strip().zfill(3)
+            if sid:
+                gl_ssot_by_num[sid] = st
+
     terms: list[dict[str, Any]] = []
     for num in sorted(set(zh_rows.keys()) | set(en_rows.keys()), key=int):
         zr = zh_rows.get(num, {})
         er = en_rows.get(num, {})
-        zh_term = zr.get("zh") or er.get("en") or ""
-        en_term = er.get("en") or zr.get("en") or ""
-        ref = zr.get("ref") or er.get("ref") or ""
+        sr = gl_ssot_by_num.get(num, {})
+        zh_term = zr.get("zh") or _strip_md(str(sr.get("term_zh") or "")) or er.get("en") or ""
+        en_term = er.get("en") or zr.get("en") or _strip_md(str(sr.get("term_en") or "")) or ""
+        ref = zr.get("ref") or er.get("ref") or _strip_md(str(sr.get("canonical_chapter") or "")) or ""
         # Normalize historical App A §21.3 typo in Ch 20 entries
         ref_clean = re.sub(r"\bCh\s*20\s*§\s*21\.3\b", "Ch 20 §20.3", ref)
-        abbr = az_zh_to_abbr.get(zh_term) or _extract_abbr(en_term, az_zh_to_abbr)
+        abbr = _strip_md(str(sr.get("abbrev") or "")) or az_zh_to_abbr.get(zh_term) or _extract_abbr(en_term, az_zh_to_abbr)
         cat = _classify_glossary_term(int(zr.get("group") or 0), ref_clean, en_term)
         url = _resolve_ref_url(ref_clean, chapter_by_num)
         initial = _initial_bucket(abbr or en_term or zh_term)
-        def_zh = zr.get("def_zh") or er.get("def_en") or ""
-        def_en = er.get("def_en") or zr.get("def_zh") or ""
+        def_zh = zr.get("def_zh") or _strip_md(str(sr.get("definition_zh") or "")) or er.get("def_en") or ""
+        def_en = er.get("def_en") or _strip_md(str(sr.get("definition_en") or "")) or zr.get("def_zh") or ""
+        plain_zh = _strip_md(str(sr.get("plain_zh") or "")) or _tex_to_readable_plain(def_zh)
+        plain_en = _strip_md(str(sr.get("plain_en") or "")) or _tex_to_readable_plain(def_en)
+        related_labs = [
+            _strip_md(str(lid)).lower()
+            for lid in (sr.get("related_labs") or [])
+            if str(lid).strip()
+        ]
         terms.append(
             {
                 "id": f"gl-{num}",
@@ -497,9 +517,15 @@ def parse_glossary_bundle_data(
                 "abbr": abbr,
                 "cat": cat,
                 "group_title": zr.get("group_title", ""),
+                "group_zh": _strip_md(str(sr.get("group_zh") or zr.get("group_title") or "")),
+                "group_en": _strip_md(str(sr.get("group_en") or "")),
                 "def_zh": def_zh,
                 "def_en": def_en,
                 "plain": _tex_to_readable_plain(def_zh),
+                "plain_zh": _tex_to_readable_plain(plain_zh),
+                "plain_en": _tex_to_readable_plain(plain_en),
+                "related_labs": related_labs,
+                "ssot_anchor": _strip_md(str(sr.get("anchor") or f"term-{num}")),
                 "ref": ref_clean,
                 "url": url,
                 "initial": initial,
@@ -542,6 +568,33 @@ def parse_glossary_bundle_data(
                 section_mode = ""
             else:
                 current_domain = heading
+            continue
+        if section_mode == "collisions" and ("历史旧别名收口" in line or "旧别名收口" in line) and "\\to" in line:
+            alias_part = line.split("——", 1)[-1].rstrip("。.")
+            for seg in [p.strip() for p in alias_part.split("、") if "\\to" in p]:
+                lhs, rhs = seg.split("\\to", 1)
+                lhs_tex = lhs.strip().lstrip("$").strip()
+                rhs_tex = rhs.strip().rstrip("$").strip()
+                lhs_plain = _strip_tex_for_plain(f"${lhs_tex}$")
+                rhs_plain = _strip_tex_for_plain(f"${rhs_tex}$")
+                conflict_clean = f"历史旧别名 ${lhs_tex}$ 易与其他章节记号冲突"
+                canonical_clean = f"统一收口为权威记号 ${rhs_tex}$"
+                collisions.append(
+                    {
+                        "id": f"col-{len(collisions) + 1:02d}",
+                        "symbol_tex": f"${lhs_tex} \\to {rhs_tex}$",
+                        "symbol": f"{lhs_plain} → {rhs_plain}",
+                        "conflict": conflict_clean,
+                        "canonical": canonical_clean,
+                        "plain": _tex_to_readable_plain(
+                            f"旧别名收口：{lhs_plain} 统一改写为 {rhs_plain}（与 schema/symbols_ssot.json 一致）"
+                        ),
+                        "chapters": "全书 · P3 旧别名收口",
+                        "cat": "symbols",
+                        "initial": _initial_bucket(lhs_plain),
+                        "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                    }
+                )
             continue
         if not section_mode or not line.startswith("|"):
             continue
@@ -603,6 +656,60 @@ def parse_glossary_bundle_data(
                 }
             )
 
+    # Load schema/symbols_ssot.json (lightweight block-level symbol capsule dictionary)
+    sym_ssot_path = root / "schema" / "symbols_ssot.json"
+    symbols_ssot_items: list[dict[str, Any]] = []
+    symbol_capsules: dict[str, dict[str, Any]] = {}
+    symbols_ssot_rules: list[dict[str, str]] = []
+    symbols_ssot_ruling: dict[str, Any] = {}
+    if sym_ssot_path.is_file():
+        sym_ssot_raw = json.loads(sym_ssot_path.read_text(encoding="utf-8"))
+        symbols_ssot_ruling = _strip_md_deep(sym_ssot_raw.get("red_team_ruling") or {})
+        symbols_ssot_rules = _strip_md_deep(sym_ssot_raw.get("global_rules_n1_n9") or [])
+        for s_item in sym_ssot_raw.get("symbols") or []:
+            if not isinstance(s_item, dict):
+                continue
+            sid = _strip_md(str(s_item.get("id") or ""))
+            latex_raw = _strip_md(str(s_item.get("latex") or ""))
+            sym_plain = _tex_to_readable_plain(latex_raw)
+            prim_ch = _strip_md(str(s_item.get("primary_chapter") or ""))
+            capsule = {
+                "id": sid,
+                "latex": latex_raw,
+                "symbol": sym_plain,
+                "role": _strip_md(str(s_item.get("role") or "")),
+                "name_zh": _strip_md(str(s_item.get("name_zh") or "")),
+                "name_en": _strip_md(str(s_item.get("name_en") or "")),
+                "plain_zh": _tex_to_readable_plain(_strip_md(str(s_item.get("plain_zh") or ""))),
+                "plain_en": _tex_to_readable_plain(_strip_md(str(s_item.get("plain_en") or ""))),
+                "unit_zh": _tex_to_readable_plain(_strip_md(str(s_item.get("unit_zh") or ""))),
+                "unit_en": _tex_to_readable_plain(_strip_md(str(s_item.get("unit_en") or ""))),
+                "forbidden_bare": bool(s_item.get("forbidden_bare", False)),
+                "primary_chapter": prim_ch,
+                "url": _resolve_ref_url(prim_ch, chapter_by_num),
+                "disambiguation_zh": _tex_to_readable_plain(_strip_md(str(s_item.get("disambiguation_zh") or ""))),
+                "disambiguation_en": _tex_to_readable_plain(_strip_md(str(s_item.get("disambiguation_en") or ""))),
+            }
+            symbols_ssot_items.append(capsule)
+            if sid:
+                symbol_capsules[sid] = capsule
+
+    # Build lightweight labs lookup so glossary cards can link directly to interactive labs/sims
+    labs_lookup: dict[str, dict[str, str]] = {}
+    for lab_rec in extract_lab_records(manifest, root=root):
+        lid = str(lab_rec["id"]).lower()
+        rel_file = str(lab_rec["file"]).lstrip("/")
+        labs_lookup[lid] = {
+            "id": lid,
+            "badge": lab_rec["badge"],
+            "title_zh": lab_rec["title_zh"],
+            "title_en": lab_rec["title_en"],
+            "chapters": lab_rec.get("chapters", ""),
+            "file": rel_file,
+            "url_zh": f"../{rel_file}",
+            "url_en": f"../{rel_file}?lang=en",
+        }
+
     # Compact tooltip map for inline hover tooltips in site.js (plain text only: no raw $...$ LaTeX)
     tooltip_map: dict[str, dict[str, str]] = {}
     for t in terms:
@@ -611,6 +718,8 @@ def parse_glossary_bundle_data(
             "id": t["id"],
             "title": _tex_to_readable_plain(title_raw),
             "def": _tex_to_readable_plain(t["def_zh"]),
+            "plain_zh": _tex_to_readable_plain(t.get("plain_zh") or t["plain"]),
+            "plain_en": _tex_to_readable_plain(t.get("plain_en") or t["def_en"]),
             "ref": t["ref"],
             "url": f"glossary.html#{t['id']}",
             "chapter_url": t["url"],
@@ -640,12 +749,22 @@ def parse_glossary_bundle_data(
         "counts": {
             "terms": len(terms),
             "symbols": len(symbols),
+            "symbols_ssot": len(symbols_ssot_items),
             "collisions": len(collisions),
             "rules": len(rules_n1_n9),
             "tooltips": len(tooltip_map),
+            "labs": len(labs_lookup),
         },
         "terms": terms,
         "symbols": symbols,
+        "symbols_ssot": {
+            "count": len(symbols_ssot_items),
+            "red_team_ruling": symbols_ssot_ruling,
+            "global_rules_n1_n9": symbols_ssot_rules,
+            "symbols": symbols_ssot_items,
+            "capsules": symbol_capsules,
+        },
+        "labs_lookup": labs_lookup,
         "collisions": collisions,
         "rules_n1_n9": rules_n1_n9,
         "tooltip_map": tooltip_map,
@@ -766,99 +885,127 @@ _METRIC_RULERS: list[dict[str, Any]] = [
     {
         "id": "wer",
         "name": "WER / CER / MER（词/字/混说错率）",
+        "name_en": "WER / CER / MER (Word / Character / Mixed Error Rate)",
         "direction": "越低越好 (↓)",
+        "direction_en": "Lower is better (↓)",
         "unit": "%",
+        "unit_en": "%",
         "tiers": [
-            {"level": "excellent", "label": "优秀", "range": "< 3% (干净) / < 7% (复杂)", "feel": "几乎无需人工校对，专业术语偶发拼写偏差。"},
-            {"level": "good", "label": "可用", "range": "3%–6% (干净) / 7%–12% (噪声)", "feel": "日常对话与字幕通顺，长尾专有名词需热词/RAG 纠偏。"},
-            {"level": "warn", "label": "警戒", "range": "12%–20%", "feel": "每句出现 1–3 个错词，下游 LLM 意图理解开始频繁跑偏。"},
-            {"level": "bad", "label": "不可用", "range": "> 20%", "feel": "语义残缺严重，语音智能体进入频繁反问死循环。"},
+            {"level": "excellent", "label": "优秀", "label_en": "Excellent", "range": "< 3% (干净) / < 7% (复杂)", "range_en": "< 3% (clean) / < 7% (noisy)", "feel": "几乎无需人工校对，专业术语偶发拼写偏差。", "feel_en": "Virtually publication-ready; rare proper-noun slips."},
+            {"level": "good", "label": "可用", "label_en": "Usable", "range": "3%–6% (干净) / 7%–12% (噪声)", "range_en": "3%–6% (clean) / 7%–12% (noisy)", "feel": "日常对话与字幕通顺，长尾专有名词需热词/RAG 纠偏。", "feel_en": "Smooth daily dialogue/captions; long-tail terms benefit from hotwords or RAG."},
+            {"level": "warn", "label": "警戒", "label_en": "Caution", "range": "12%–20%", "range_en": "12%–20%", "feel": "每句出现 1–3 个错词，下游 LLM 意图理解开始频繁跑偏。", "feel_en": "1–3 wrong words per utterance; downstream LLM intent drifts frequently."},
+            {"level": "bad", "label": "不可用", "label_en": "Unusable", "range": "> 20%", "range_en": "> 20%", "feel": "语义残缺严重，语音智能体进入频繁反问死循环。", "feel_en": "Severe meaning loss; voice agent enters endless clarification loops."},
         ],
         "redline": "必须锁定同一文本归一化器（如 Whisper Normalizer）；中英混说必须报 MER，不可只报英文 WER。",
+        "redline_en": "Lock one identical text normalizer (e.g., Whisper Normalizer); report MER for code-switching rather than English-only WER.",
         "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
     },
     {
         "id": "v2v",
         "name": "V2V 端到端响应延迟 / TTFA 首音延迟",
+        "name_en": "V2V End-to-End Turn Latency / TTFA",
         "direction": "越低越好 (↓)",
+        "direction_en": "Lower is better (↓)",
         "unit": "ms",
+        "unit_en": "ms",
         "tiers": [
-            {"level": "excellent", "label": "电话级自然", "range": "V2V < 350 ms / TTFA < 180 ms", "feel": "接近人类面对面 ~200 ms 接话节拍，几乎感觉不到机器停顿。"},
-            {"level": "good", "label": "流畅对话", "range": "V2V 350–550 ms / TTFA 180–300 ms", "feel": "交互顺畅，搭配真实打断（≤150 ms 收声）体感优秀。"},
-            {"level": "warn", "label": "明显停顿", "range": "V2V 600–1000 ms", "feel": "用户常误以为系统没听见而重复开口，触发二次误打断。"},
-            {"level": "bad", "label": "对讲机死寂", "range": "V2V > 1100 ms", "feel": "传统三级级联典型死寂等待，自然聊天节奏彻底破坏。"},
+            {"level": "excellent", "label": "电话级自然", "label_en": "Human-Like", "range": "V2V < 350 ms / TTFA < 180 ms", "range_en": "V2V < 350 ms / TTFA < 180 ms", "feel": "接近人类面对面 ~200 ms 接话节拍，几乎感觉不到机器停顿。", "feel_en": "Matches human ~200 ms turn-taking cadence with no perceptible stall."},
+            {"level": "good", "label": "流畅对话", "label_en": "Fluid", "range": "V2V 350–550 ms / TTFA 180–300 ms", "range_en": "V2V 350–550 ms / TTFA 180–300 ms", "feel": "交互顺畅，搭配真实打断（≤150 ms 收声）体感优秀。", "feel_en": "Responsive conversation; feels crisp when paired with <=150 ms barge-in stop."},
+            {"level": "warn", "label": "明显停顿", "label_en": "Noticeable Lag", "range": "V2V 600–1000 ms", "range_en": "V2V 600–1000 ms", "feel": "用户常误以为系统没听见而重复开口，触发二次误打断。", "feel_en": "Users assume the system did not hear them and speak again, causing double barge-in."},
+            {"level": "bad", "label": "对讲机死寂", "label_en": "Walkie-Talkie Stall", "range": "V2V > 1100 ms", "range_en": "V2V > 1100 ms", "feel": "传统三级级联典型死寂等待，自然聊天节奏彻底破坏。", "feel_en": "Classic 3-stage cascade dead air that breaks natural dialogue rhythm."},
         ],
         "redline": "必须给出 P50/P95/P99 尾延迟与完整链路（含 VAD/EOT + 网络抖动），不能只报单模块首帧时间。",
+        "redline_en": "Report P50/P95/P99 tail latency over the full pipeline (including VAD/EOT and network jitter), not single-module TTFT.",
         "chapter_url": "09_full-duplex-dialogue.html#sec-9-1",
     },
     {
         "id": "utmos",
         "name": "MOS 真人盲听 / UTMOS 代理自然度",
+        "name_en": "Human Blind MOS / UTMOS Proxy Naturalness",
         "direction": "越高越好 (↑)",
+        "direction_en": "Higher is better (↑)",
         "unit": "1–5 分",
+        "unit_en": "1–5 scale",
         "tiers": [
-            {"level": "excellent", "label": "接近真人", "range": "≥ 4.2", "feel": "音色饱满自然、韵律流畅，盲听难辨人机。"},
-            {"level": "good", "label": "商用可听", "range": "3.8–4.2", "feel": "清晰顺耳，但长句重音、情感转折或呼吸感偶显平淡。"},
-            {"level": "warn", "label": "明显合成感", "range": "3.2–3.8", "feel": "出现轻度金属味、平调或接缝不连贯，久听易疲劳。"},
-            {"level": "bad", "label": "严重劣化", "range": "< 3.2", "feel": "电音蜂鸣、吞字糊音或声调坍缩，无法用于对话交付。"},
+            {"level": "excellent", "label": "接近真人", "label_en": "Near-Human", "range": "≥ 4.2", "range_en": ">= 4.2", "feel": "音色饱满自然、韵律流畅，盲听难辨人机。", "feel_en": "Rich timbre and fluid prosody; hard to distinguish from human speech in blind listening."},
+            {"level": "good", "label": "商用可听", "label_en": "Commercial Ready", "range": "3.8–4.2", "range_en": "3.8–4.2", "feel": "清晰顺耳，但长句重音、情感转折或呼吸感偶显平淡。", "feel_en": "Clean and pleasant, though long-form emphasis or breathiness can sound slightly flat."},
+            {"level": "warn", "label": "明显合成感", "label_en": "Synthetic Artifacts", "range": "3.2–3.8", "range_en": "3.2–3.8", "feel": "出现轻度金属味、平调或接缝不连贯，久听易疲劳。", "feel_en": "Mild metallic timbre, flat intonation, or chunk seams; fatiguing over long sessions."},
+            {"level": "bad", "label": "严重劣化", "label_en": "Degraded", "range": "< 3.2", "range_en": "< 3.2", "feel": "电音蜂鸣、吞字糊音或声调坍缩，无法用于对话交付。", "feel_en": "Buzzing, slurred syllables, or tonal collapse; unsuitable for delivery."},
         ],
         "redline": "红线 1：严禁跨听测面板直接比较绝对 MOS 分；红线 2：UTMOS 等代理分绝不等同真人盲听。",
+        "redline_en": "Redline 1: Never compare absolute MOS across different panels; Redline 2: UTMOS proxies never replace human blind listening.",
         "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-2",
     },
     {
         "id": "sim",
         "name": "SIM-o（原始参考说话人相似度）",
+        "name_en": "SIM-o (Original-Reference Speaker Similarity)",
         "direction": "越高越好 (↑)",
+        "direction_en": "Higher is better (↑)",
         "unit": "余弦 [-1, 1]",
+        "unit_en": "cosine [-1, 1]",
         "tiers": [
-            {"level": "excellent", "label": "高度像本人", "range": "≥ 0.72", "feel": "音色、发声位置与声纹特征高度贴合参考人。"},
-            {"level": "good", "label": "明显相似", "range": "0.60–0.72", "feel": "听得出是同一人，但强情绪或跨语种时音色略漂移。"},
-            {"level": "warn", "label": "似是而非", "range": "0.45–0.60", "feel": "仅性别与大致年龄相近，熟人一听即知换人。"},
-            {"level": "bad", "label": "音色丢失", "range": "< 0.45", "feel": "完全退化为模型默认音色。"},
+            {"level": "excellent", "label": "高度像本人", "label_en": "Strong Match", "range": "≥ 0.72", "range_en": ">= 0.72", "feel": "音色、发声位置与声纹特征高度贴合参考人。", "feel_en": "Timbre, vocal placement, and speaker identity closely track the original reference."},
+            {"level": "good", "label": "明显相似", "label_en": "Clear Resemblance", "range": "0.60–0.72", "range_en": "0.60–0.72", "feel": "听得出是同一人，但强情绪或跨语种时音色略漂移。", "feel_en": "Recognizable as the same speaker, with slight drift under strong emotion or cross-lingual transfer."},
+            {"level": "warn", "label": "似是而非", "label_en": "Loose Match", "range": "0.45–0.60", "range_en": "0.45–0.60", "feel": "仅性别与大致年龄相近，熟人一听即知换人。", "feel_en": "Only gender and rough age match; familiar listeners immediately notice a different speaker."},
+            {"level": "bad", "label": "音色丢失", "label_en": "Identity Lost", "range": "< 0.45", "range_en": "< 0.45", "feel": "完全退化为模型默认音色。", "feel_en": "Collapses back to the model's generic default voice."},
         ],
         "redline": "跨模型比较必须锁定 SIM-o（对比原始参考波形），严禁用 SIM-r（对比编解码重建波形）虚高刷分。",
+        "redline_en": "Always compare SIM-o against the raw reference waveform; never report inflated SIM-r against codec-reconstructed audio.",
         "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
     },
     {
         "id": "rtf",
         "name": "帧移归一化 RTF / RTFx（实时率）",
+        "name_en": "Hop-Normalized RTF / RTFx (Real-Time Factor)",
         "direction": "RTF 越低越好 (↓) / RTFx 越高越好 (↑)",
+        "direction_en": "Lower RTF (↓) / Higher RTFx (↑)",
         "unit": "倍速",
+        "unit_en": "ratio / x real-time",
         "tiers": [
-            {"level": "excellent", "label": "高并发余量", "range": "RTF < 0.10 (RTFx > 10×)", "feel": "单卡可稳定承载数十路并发流式会话，尾延迟极稳。"},
-            {"level": "good", "label": "稳定实时", "range": "RTF 0.10–0.50 (RTFx 2–10×)", "feel": "满足单路至中并发实时流式播报，不积压队列。"},
-            {"level": "warn", "label": "队列临界", "range": "RTF 0.50–0.95", "feel": "轻度流量尖峰即引发队列积压，首帧与块间抖动飙升。"},
-            {"level": "bad", "label": "无法实时", "range": "RTF ≥ 1.0 (RTFx ≤ 1×)", "feel": "算得比播放慢，持续说话时滞后按 (RTF−1)·T 线性雪崩。"},
+            {"level": "excellent", "label": "高并发余量", "label_en": "High Concurrency", "range": "RTF < 0.10 (RTFx > 10×)", "range_en": "RTF < 0.10 (RTFx > 10x)", "feel": "单卡可稳定承载数十路并发流式会话，尾延迟极稳。", "feel_en": "One GPU serves dozens of concurrent streaming sessions with stable tail latency."},
+            {"level": "good", "label": "稳定实时", "label_en": "Steady Real-Time", "range": "RTF 0.10–0.50 (RTFx 2–10×)", "range_en": "RTF 0.10–0.50 (RTFx 2–10x)", "feel": "满足单路至中并发实时流式播报，不积压队列。", "feel_en": "Handles single to medium concurrency cleanly without queue build-up."},
+            {"level": "warn", "label": "队列临界", "label_en": "Queue Critical", "range": "RTF 0.50–0.95", "range_en": "RTF 0.50–0.95", "feel": "轻度流量尖峰即引发队列积压，首帧与块间抖动飙升。", "feel_en": "Small traffic bursts cause queue backlog and sharp TTFA/jitter spikes."},
+            {"level": "bad", "label": "无法实时", "label_en": "Non-Real-Time", "range": "RTF ≥ 1.0 (RTFx ≤ 1×)", "range_en": "RTF >= 1.0 (RTFx <= 1x)", "feel": "算得比播放慢，持续说话时滞后按 (RTF−1)·T 线性雪崩。", "feel_en": "Slower than playback; lag snowballs linearly as (RTF - 1) * T."},
         ],
         "redline": "红线 3：流式 RTF 必须按新增帧移时长 D_hop 归一化，严禁除以重叠窗长 D_win 虚报实时性。",
+        "redline_en": "Redline 3: Normalize streaming RTF by new hop duration D_hop, never by overlapping window D_win.",
         "chapter_url": "14_streaming-serving-edge.html#sec-14-1",
     },
     {
         "id": "erle",
         "name": "ERLE（回声返回损耗增强）",
+        "name_en": "ERLE (Echo Return Loss Enhancement)",
         "direction": "越高越好 (↑)",
+        "direction_en": "Higher is better (↑)",
         "unit": "dB",
+        "unit_en": "dB",
         "tiers": [
-            {"level": "excellent", "label": "干净免自打断", "range": "≥ 25 dB", "feel": "外放播报几乎不串回麦克风，全双工可放心边说边听。"},
-            {"level": "good", "label": "商用合格", "range": "15–25 dB", "feel": "正常室内音量下稳定工作，极端贴近喇叭偶需残余抑制。"},
-            {"level": "warn", "label": "回声渗漏", "range": "8–15 dB", "feel": "大音量外放时助手频繁被自己声音触发虚假打断。"},
-            {"level": "bad", "label": "自打断死循环", "range": "< 8 dB", "feel": "刚开口 100 ms 就被回声打断收声，彻底结巴失效。"},
+            {"level": "excellent", "label": "干净免自打断", "label_en": "Self-Barge-In Free", "range": "≥ 25 dB", "range_en": ">= 25 dB", "feel": "外放播报几乎不串回麦克风，全双工可放心边说边听。", "feel_en": "Loudspeaker playback barely leaks into the mic; safe for true full-duplex."},
+            {"level": "good", "label": "商用合格", "label_en": "Production OK", "range": "15–25 dB", "range_en": "15–25 dB", "feel": "正常室内音量下稳定工作，极端贴近喇叭偶需残余抑制。", "feel_en": "Stable at normal room volume; close-mic playback may need residual suppression."},
+            {"level": "warn", "label": "回声渗漏", "label_en": "Echo Leakage", "range": "8–15 dB", "range_en": "8–15 dB", "feel": "大音量外放时助手频繁被自己声音触发虚假打断。", "feel_en": "Loud playback repeatedly triggers false self-barge-in interruptions."},
+            {"level": "bad", "label": "自打断死循环", "label_en": "Self-Interrupt Loop", "range": "< 8 dB", "range_en": "< 8 dB", "feel": "刚开口 100 ms 就被回声打断收声，彻底结巴失效。", "feel_en": "Echo cuts off the assistant within 100 ms of speaking, causing stuttering failure."},
         ],
         "redline": "真机验收必须在扬声器与麦克风共存（免提/蓝牙/会议室混响）场景实测，不可仅靠耳机环境过关。",
+        "redline_en": "Validate on real speaker+mic devices (speakerphone, Bluetooth, reverberant rooms), never headphones alone.",
         "chapter_url": "10_voice-agent-engineering.html#sec-10-3",
     },
     {
         "id": "sync",
         "name": "音画同步偏移 Δ_sync（ITU-R BT.1359）",
+        "name_en": "Audio-Visual Sync Offset Δ_sync (ITU-R BT.1359)",
         "direction": "越接近 0 ms 越好",
+        "direction_en": "Closer to 0 ms is better",
         "unit": "ms（负=音晚，正=音早）",
+        "unit_en": "ms (negative=audio late, positive=audio early)",
         "tiers": [
-            {"level": "excellent", "label": "难以察觉", "range": "−45 ms 至 +15 ms", "feel": "口型与声音严丝合缝，广播级数字人标准。"},
-            {"level": "good", "label": "安全可接受", "range": "−125 ms 至 +45 ms", "feel": "符合 ITU-R BT.1359 容忍窗（人耳对声音滞后更宽容）。"},
-            {"level": "warn", "label": "明显对不上嘴", "range": "−185 至 −125 ms 或 +45 至 +90 ms", "feel": "观众直观感到口型漂移，沉浸感显著下降。"},
-            {"level": "bad", "label": "声画割裂", "range": "< −185 ms 或 > +90 ms", "feel": "声音与画面明显脱节，严重影响理解与信任度。"},
+            {"level": "excellent", "label": "难以察觉", "label_en": "Imperceptible", "range": "−45 ms 至 +15 ms", "range_en": "-45 ms to +15 ms", "feel": "口型与声音严丝合缝，广播级数字人标准。", "feel_en": "Broadcast-grade lip sync where audio and mouth motion feel locked."},
+            {"level": "good", "label": "安全可接受", "label_en": "Acceptable", "range": "−125 ms 至 +45 ms", "range_en": "-125 ms to +45 ms", "feel": "符合 ITU-R BT.1359 容忍窗（人耳对声音滞后更宽容）。", "feel_en": "Within ITU-R BT.1359 tolerance (humans tolerate late audio far better than early audio)."},
+            {"level": "warn", "label": "明显对不上嘴", "label_en": "Visible Drift", "range": "−185 至 −125 ms 或 +45 至 +90 ms", "range_en": "-185 to -125 ms or +45 to +90 ms", "feel": "观众直观感到口型漂移，沉浸感显著下降。", "feel_en": "Viewers immediately notice lip-sync drift and lose immersion."},
+            {"level": "bad", "label": "声画割裂", "label_en": "Desynced", "range": "< −185 ms 或 > +90 ms", "range_en": "< -185 ms or > +90 ms", "feel": "声音与画面明显脱节，严重影响理解与信任度。", "feel_en": "Audio and video feel disconnected, harming comprehension and trust."},
         ],
         "redline": "人眼与人耳对音画偏移高度不对称：声音超前 +45 ms 即已出戏，远比滞后敏感。",
+        "redline_en": "AV perception is strongly asymmetric: audio leading by +45 ms already feels broken, much tighter than lag.",
         "chapter_url": "19_embodied-av-avatars-gui-agents.html#sec-19-1",
     },
 ]
@@ -1135,6 +1282,84 @@ def _clean_sota_matrices(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def parse_errata_changelog(*, root: Path = ROOT) -> list[dict[str, Any]]:
+    """Parse docs/errata-*.md files into a structured reverse-chronological changelog timeline."""
+    docs_dir = root / "docs"
+    if not docs_dir.is_dir():
+        return []
+    editions: list[dict[str, Any]] = []
+    errata_files = sorted(docs_dir.glob("errata-*.md"), reverse=True)
+    for path in errata_files:
+        raw_text = path.read_text(encoding="utf-8")
+        m_date = re.search(r"errata-(\d{4}-\d{2}-\d{2})\.md$", path.name)
+        ed_date = m_date.group(1) if m_date else path.stem
+        title_zh = ed_date
+        title_en = f"{ed_date} Edition Notes"
+        summary_zh = ""
+        summary_en = ""
+        items: list[dict[str, str]] = []
+        current_section = ""
+
+        for raw_line in raw_text.splitlines():
+            line = raw_line.strip()
+            if line.startswith("# ") and title_zh == ed_date:
+                heading = _strip_md(line[2:])
+                if "·" in heading:
+                    p_zh, p_en = heading.split("·", 1)
+                    title_zh = _norm_ws(p_zh)
+                    title_en = _norm_ws(p_en) or title_zh
+                else:
+                    title_zh = heading
+                    title_en = heading
+                continue
+            if line.startswith("## "):
+                current_section = _strip_md(line[3:])
+                continue
+            if not summary_zh and line and not line.startswith((">", "#", "|", "-", "1.", "2.", "3.")):
+                cleaned = _strip_md(line)
+                if _CJK_RE.search(cleaned):
+                    summary_zh = cleaned
+                elif not summary_en:
+                    summary_en = cleaned
+                continue
+            if not summary_en and line and not line.startswith((">", "#", "|", "-", "1.", "2.", "3.")):
+                cleaned = _strip_md(line)
+                if not _CJK_RE.search(cleaned) and len(cleaned) >= 24:
+                    summary_en = cleaned
+                continue
+            if not line.startswith("|"):
+                continue
+            cells = _split_md_table_row(line)
+            if len(cells) < 4 or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+                continue
+            c0 = _strip_md(cells[0])
+            if not re.fullmatch(r"\d{1,3}", c0):
+                continue
+            items.append(
+                {
+                    "num": c0.zfill(2),
+                    "section": current_section,
+                    "location": _strip_md(cells[1]),
+                    "summary_zh": _strip_md(cells[2]),
+                    "check_en": _strip_md(cells[3]),
+                }
+            )
+
+        editions.append(
+            {
+                "date": ed_date,
+                "file": f"docs/{path.name}",
+                "title_zh": title_zh,
+                "title_en": title_en,
+                "summary_zh": summary_zh or f"{ed_date} 版次勘误与口径说明。",
+                "summary_en": summary_en or f"Edition notes and verification log for {ed_date}.",
+                "item_count": len(items),
+                "items": items,
+            }
+        )
+    return editions
+
+
 def parse_ecosystem_bundle_data(
     manifest: dict[str, Any],
     *,
@@ -1292,17 +1517,44 @@ def parse_ecosystem_bundle_data(
         "self_hosted": {
             "mlops_fte_usd_per_month": float(be.get("assumed_mlops_fte_usd_per_month", 15000)),
             "dual_gpu_ha_fixed_usd_per_month": 3600.0,
+            "dual_h100_ha_floor_usd_per_month": float(
+                be.get("assumed_dual_h100_ha_floor_usd_per_month", 5110)
+            ),
             "marginal_compute_transport_usd_per_min": float(
                 be.get("assumed_self_host_compute_transport_usd_per_min", 0.006)
             ),
-            "note": "双卡高可用（2×H100 / HA 兜底）月固定成本 = MLOps 人力 ($15,000) + 双卡冗余底座 ($3,600) = $18,600/月，叠加 $0.006/min 弹性算力与 WebRTC 传输；若不含双卡冗余（H_HA=0 理论下限）则固定成本为 $15,000/月。",
+            "primary_basis": _strip_md(str(be.get("primary_basis") or "")),
+            "note": "双卡高可用（2×H100 / HA 兜底）月固定成本 = MLOps 人力 ($15,000) + 双卡冗余底座 ($3,600；全额 2×H100 按需口径 $5,110) = $18,600/月，叠加 $0.006/min 弹性算力与 WebRTC 传输；若不含双卡冗余（H_HA=0 理论下限）则固定成本为 $15,000/月。",
         },
         "reference_tables": {
+            "reference_workload": _strip_md_deep(cp.get("reference_workload") or {}),
             "streaming_stt": _strip_md_deep(cp.get("streaming_stt_usd_per_min") or []),
+            "streaming_stt_usd_per_min": _strip_md_deep(cp.get("streaming_stt_usd_per_min") or []),
             "streaming_tts": _strip_md_deep(cp.get("streaming_tts_rates") or []),
+            "streaming_tts_rates": _strip_md_deep(cp.get("streaming_tts_rates") or []),
+            "native_s2s_apis": _strip_md_deep(cp.get("native_s2s_apis") or []),
             "architecture_comparison": _strip_md_deep(cp.get("architecture_cost_comparison_usd_per_min") or []),
+            "architecture_cost_comparison_usd_per_min": _strip_md_deep(
+                cp.get("architecture_cost_comparison_usd_per_min") or []
+            ),
+            "orchestration_platforms": _strip_md_deep(cp.get("orchestration_platforms") or []),
+            "self_hosted_breakeven_monthly_minutes": _strip_md_deep(be),
         },
     }
+
+    commercial_pricing = {
+        "reference_workload": _strip_md_deep(cp.get("reference_workload") or {}),
+        "streaming_stt_usd_per_min": _strip_md_deep(cp.get("streaming_stt_usd_per_min") or []),
+        "streaming_tts_rates": _strip_md_deep(cp.get("streaming_tts_rates") or []),
+        "native_s2s_apis": _strip_md_deep(cp.get("native_s2s_apis") or []),
+        "architecture_cost_comparison_usd_per_min": _strip_md_deep(
+            cp.get("architecture_cost_comparison_usd_per_min") or []
+        ),
+        "orchestration_platforms": _strip_md_deep(cp.get("orchestration_platforms") or []),
+        "self_hosted_breakeven_monthly_minutes": _strip_md_deep(be),
+    }
+
+    changelog_errata = parse_errata_changelog(root=root)
 
     payload: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
@@ -1315,6 +1567,14 @@ def parse_ecosystem_bundle_data(
             "license_gotchas": len(license_gotchas),
             "api_lifecycle": len(api_lifecycle),
             "metric_rulers": len(_METRIC_RULERS),
+            "pricing_tables": 6,
+            "streaming_stt": len(commercial_pricing["streaming_stt_usd_per_min"]),
+            "streaming_tts": len(commercial_pricing["streaming_tts_rates"]),
+            "native_s2s_apis": len(commercial_pricing["native_s2s_apis"]),
+            "architecture_comparison": len(commercial_pricing["architecture_cost_comparison_usd_per_min"]),
+            "orchestration_platforms": len(commercial_pricing["orchestration_platforms"]),
+            "changelog_editions": len(changelog_errata),
+            "changelog_items": sum(e["item_count"] for e in changelog_errata),
         },
         "repo_categories": sorted(
             [{"label": k, "count": v} for k, v in cat_counts.items()],
@@ -1326,6 +1586,8 @@ def parse_ecosystem_bundle_data(
         "license_gotchas": license_gotchas,
         "api_lifecycle": api_lifecycle,
         "pricing_tracks": pricing_tracks,
+        "commercial_pricing": commercial_pricing,
+        "changelog_errata": changelog_errata,
         "metric_rulers": _METRIC_RULERS,
     }
     payload["bundle_sha256"] = _canonical_sha256(
@@ -1724,8 +1986,14 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append(f"appendix symbols {gl['counts']['symbols']} < 40")
     if gl["counts"]["collisions"] < 16:
         errors.append(f"symbol collisions {gl['counts']['collisions']} < 16")
+    if gl["counts"].get("symbols_ssot", 0) < 100:
+        errors.append(f"symbols_ssot count {gl['counts'].get('symbols_ssot', 0)} < 100")
+    for t_item in gl.get("terms") or []:
+        if not t_item.get("plain_zh") or not t_item.get("plain_en"):
+            errors.append(f"glossary term {t_item.get('id')} missing plain_zh/plain_en")
+            break
     for tip_key, tip_val in (gl.get("tooltip_map") or {}).items():
-        for field in ("title", "def"):
+        for field in ("title", "def", "plain_zh", "plain_en"):
             val = str(tip_val.get(field) or "")
             if "$" in val or re.search(r"\\[A-Za-z]+", val):
                 errors.append(f"raw LaTeX leak in glossary tooltip_map[{tip_key!r}].{field}: {val[:100]!r}")
@@ -1735,6 +2003,19 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append(f"sota matrices {eco['counts']['sota_matrices']} < 7")
     if eco["counts"]["license_gotchas"] < 25:
         errors.append(f"license gotchas {eco['counts']['license_gotchas']} < 25")
+    cp_out = eco.get("commercial_pricing") or {}
+    for tbl_key in (
+        "streaming_stt_usd_per_min",
+        "streaming_tts_rates",
+        "native_s2s_apis",
+        "architecture_cost_comparison_usd_per_min",
+        "orchestration_platforms",
+        "self_hosted_breakeven_monthly_minutes",
+    ):
+        if not cp_out.get(tbl_key):
+            errors.append(f"ecosystem commercial_pricing missing {tbl_key}")
+    if not (eco.get("changelog_errata") or []):
+        errors.append("ecosystem changelog_errata is empty")
     if eco["cutoff_date"] != edition_cutoff_date(manifest):
         errors.append(f"unexpected cutoff_date: {eco['cutoff_date']}")
     min_expected_labs = max(

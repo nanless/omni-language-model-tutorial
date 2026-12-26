@@ -1,0 +1,2064 @@
+/* Bilingual 6-Tab Interactive Ecosystem Workbench & Live Cost Calculator
+ * Unified ZH/EN frontend script: auto-localizes via [data-lang="zh|en"] or <html lang>.
+ * Decision-priority 6-tab layout (compatible with both v1 5-tab and v2 6-tab HTML mounts).
+ * Zero-CDN, pure DOM API (zero innerHTML), strict escHtml & URL validation.
+ */
+(function (root) {
+  "use strict";
+
+  /* ---------------- Security & Formatting Helpers ---------------- */
+
+  function escHtml(raw) {
+    if (raw === null || raw === undefined) return "";
+    return String(raw)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function isSafeHref(raw) {
+    if (typeof raw !== "string") return false;
+    var u = raw.trim();
+    if (!u) return false;
+    for (var i = 0; i < u.length; i++) {
+      var c = u.charCodeAt(i);
+      if (c <= 0x1f || c === 0x7f) return false;
+    }
+    var low = u.toLowerCase();
+    if (
+      low.indexOf("javascript:") === 0 ||
+      low.indexOf("data:") === 0 ||
+      low.indexOf("vbscript:") === 0
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().trim();
+  }
+
+  function fmtUsd(v, digits) {
+    var d = typeof digits === "number" ? digits : 4;
+    return "$" + Number(v || 0).toFixed(d);
+  }
+
+  function fmtMoney(v) {
+    return "$" + Math.round(Number(v || 0)).toLocaleString("en-US");
+  }
+
+  function resolveTabAlias(rawHash, hasOpsPanel) {
+    var sixthId = hasOpsPanel ? "tab-ops" : "tab-repos";
+    var h = String(rawHash || "").replace(/^#/, "").trim().toLowerCase();
+    var aliases = {
+      "tab-wizard": "tab-wizard",
+      "wizard": "tab-wizard",
+      "tab-pricing": "tab-pricing",
+      "pricing": "tab-pricing",
+      "tab-cost": "tab-pricing",
+      "tab-calculator": "tab-pricing",
+      "tab-sota": "tab-sota",
+      "sota": "tab-sota",
+      "tab-license": "tab-license",
+      "license": "tab-license",
+      "tab-metrics": "tab-metrics",
+      "metrics": "tab-metrics",
+      "tab-ops": sixthId,
+      "ops": sixthId,
+      "tab-repos": sixthId,
+      "repos": sixthId,
+      "tab-lifecycle": sixthId,
+      "tab-sunset": sixthId,
+      "tab-changelog": sixthId
+    };
+    return aliases[h] || "";
+  }
+
+  /* ---------------- Scenario Selection Wizard Knowledge Base ---------------- */
+
+  var WIZARD_RECIPES = [
+    {
+      id: "wz-duplex-api",
+      scenes: ["voice_agent"],
+      hardware: ["api_only", "single_24g", "datacenter_80g"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "en_only", "multilingual"],
+      light: "green",
+      title_zh: "极速上线原生全双工 Voice Agent（零 GPU 商业 API 轨）",
+      title_en: "Fast-Launch Native Full-Duplex Voice Agent (Zero-GPU Commercial API)",
+      open_stack_zh: "编排控制面：LiveKit Agents (Apache-2.0) / Pipecat (BSD-2) + Silero/FireRedVAD (Apache-2.0) + WebRTC AEC",
+      open_stack_en: "Orchestration: LiveKit Agents (Apache-2.0) / Pipecat (BSD-2) + Silero/FireRedVAD (Apache-2.0) + WebRTC AEC",
+      api_bench_zh: "纯语音低价首选 Meta Muse Realtime ($0.02/min)；长多轮低价用 Google gemini-live-1（95% 隐式缓存）；原生音视频用 OpenAI gpt-live-1.2 ($0.05–$0.07/min) 或 gemini-live-duplex-1 ($0.09–$0.105/min)。",
+      api_bench_en: "Lowest audio-only S2S: Meta Muse Realtime ($0.02/min); cached multi-turn: Google gemini-live-1 (95% implicit cache); native AV: OpenAI gpt-live-1.2 ($0.05-$0.07/min) or gemini-live-duplex-1 ($0.09-$0.105/min).",
+      latency_zh: "V2V 300–450 ms · 无需自购 GPU · 月通话 < 34.7 万分钟比双卡 HA 自建更省",
+      latency_en: "V2V 300-450 ms · Zero GPU CapEx · Cheaper than dual-H100 HA below ~347k min/month",
+      caveat_zh: "避坑：确认关闭旧版 gpt-realtime / whisper-1（2027 Q1 退市），并在真机外放环境验收 ERLE ≥ 20 dB 防自打断。",
+      caveat_en: "Pitfall: Avoid retiring gpt-realtime / whisper-1 endpoints (Q1 2027 sunset) and verify ERLE >= 20 dB on real speakerphones.",
+      links: [
+        { label_zh: "Ch 09 全双工对话", label_en: "Ch 09 Full-Duplex", href: "09_full-duplex-dialogue.html" },
+        { label_zh: "Ch 10 Voice Agent 工程", label_en: "Ch 10 Voice Agents", href: "10_voice-agent-engineering.html" },
+        { label_zh: "HB-07 端到端实战手册", label_en: "HB-07 Capstone Handbook", href: "research/07_capstone_voice_agent_and_omni_sft.html" },
+        { label_zh: "Lab 4 全双工打断台", label_en: "Lab 4 Full-Duplex Lab", href: "../assets/readme/lab/lab04_full_duplex_bargein.html" }
+      ]
+    },
+    {
+      id: "wz-duplex-selfhost",
+      scenes: ["voice_agent"],
+      hardware: ["single_24g", "datacenter_80g"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "en_only", "multilingual"],
+      light: "yellow",
+      title_zh: "私有化可控低延迟级联 / 全双工 Voice Agent（单卡或集群自建）",
+      title_en: "Self-Hosted Low-Latency Cascaded / Full-Duplex Voice Agent",
+      open_stack_zh: "严格可商用级联：LiveKit + FireRedVAD + Qwen3-ASR / Parakeet-TDT-0.6B-v3 (CC-BY-4.0) + Qwen3 LLM (Apache-2.0) + CosyVoice 3 / Kokoro-82M (Apache-2.0)；端到端全双工参照 MiniCPM-o 4.5 (Apache-2.0) / Moshi (CC-BY-4.0，注意 PersonaPlex 为 NVIDIA Open Model License)。",
+      open_stack_en: "Commercial cascade: LiveKit + FireRedVAD + Qwen3-ASR / Parakeet-TDT-0.6B-v3 (CC-BY-4.0) + Qwen3 LLM (Apache-2.0) + CosyVoice 3 / Kokoro-82M (Apache-2.0); native duplex: MiniCPM-o 4.5 (Apache-2.0) / Moshi (CC-BY-4.0).",
+      api_bench_zh: "对标 Budget WebRTC 级联 ($0.016–$0.020/min) 与 Standard PSTN 级联 ($0.035–$0.046/min)；vLLM-Omni FP8 在 H100 上边际算力可压至 ~$0.0033–$0.0048/min。",
+      api_bench_en: "Benchmarks vs Budget WebRTC cascade ($0.016-$0.020/min) and Standard PSTN ($0.035-$0.046/min); self-hosted vLLM-Omni FP8 marginal compute reaches ~$0.0033-$0.0048/min on H100.",
+      latency_zh: "级联 TTFA 420–650 ms / 原生全双工 V2V ~320 ms · 需 24 GB+ 显存",
+      latency_en: "Cascade TTFA 420-650 ms / Native V2V ~320 ms · Requires 24 GB+ VRAM",
+      caveat_zh: "避坑：切忌把声码器压到 INT4（会引入滋滋电流声），须采用“LLM INT4 + 声码器 FP16”异构量化；同时在 Tab 4 核验四层许可。",
+      caveat_en: "Pitfall: Never quantize vocoders to INT4 (causes harsh buzzing); use heterogeneous LLM INT4 + Vocoder FP16 and audit 4-layer licenses in Tab 4.",
+      links: [
+        { label_zh: "Ch 10 Voice Agent 工程", label_en: "Ch 10 Voice Agents", href: "10_voice-agent-engineering.html" },
+        { label_zh: "Ch 14 流式服务与量化", label_en: "Ch 14 Serving & Edge", href: "14_streaming-serving-edge.html" },
+        { label_zh: "Lab 6 量化显存预算台", label_en: "Lab 6 VRAM & Quant Lab", href: "../assets/readme/lab/lab06_quantization_vram_spatial.html" }
+      ]
+    },
+    {
+      id: "wz-asr-zh-en",
+      scenes: ["asr"],
+      hardware: ["single_24g", "datacenter_80g", "edge_cpu_8g", "api_only"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "multilingual"],
+      light: "green",
+      title_zh: "中文与中英混说高精度 ASR（同口径开源主力）",
+      title_en: "High-Accuracy Mandarin & Code-Switching ASR Stack",
+      open_stack_zh: "开源主力：Qwen3-ASR-1.7B / 0.6B (Apache-2.0) · FireRedASR2-AED (Apache-2.0) · Fun-ASR-Nano / SenseVoice-Small (MIT/Apache-2.0) + FireRedVAD (Apache-2.0)；端侧轻量可选 Whisper-large-v3-turbo (MIT) 或 SenseVoice-Small。",
+      open_stack_en: "Open stack: Qwen3-ASR-1.7B / 0.6B (Apache-2.0) · FireRedASR2-AED (Apache-2.0) · SenseVoice-Small (MIT/Apache-2.0) + FireRedVAD (Apache-2.0); edge fallback: Whisper-large-v3-turbo (MIT).",
+      api_bench_zh: "商业对标：Rime STT ($0.002/min)、AssemblyAI Universal-Streaming ($0.0025/min)、Mistral Voxtral Mini Transcribe 3.1 ($0.0035/min)、OpenAI gpt-transcribe ($0.0045/min)、Deepgram Nova-3 ($0.0048–$0.0077/min)。",
+      api_bench_en: "Commercial: Rime STT ($0.002/min), AssemblyAI Universal-Streaming ($0.0025/min), Mistral Voxtral Mini Transcribe 3.1 ($0.0035/min), OpenAI gpt-transcribe ($0.0045/min), Deepgram Nova-3 ($0.0048-$0.0077/min).",
+      latency_zh: "流式首字 120–300 ms · RTF < 0.08（L4/4090 单卡可高并发）",
+      latency_en: "Streaming first token 120-300 ms · RTF < 0.08 on L4/4090",
+      caveat_zh: "避坑：中英混说严禁只报英文 WER，必须锁定统一归一化器并报 MER；LLM-ASR 静音段须配外部 VAD 防幻觉复读。",
+      caveat_en: "Pitfall: Report MER with one locked text normalizer for code-switching; pair LLM-ASR with external VAD to suppress silence hallucinations.",
+      links: [
+        { label_zh: "Ch 04 语音识别与说话人", label_en: "Ch 04 ASR & Speaker", href: "04_asr-translation-speaker.html" },
+        { label_zh: "Sim-04 CTC/RNN-T/TDT", label_en: "Sim-04 CTC/RNN-T/TDT", href: "../assets/readme/lab/sim04_ctc_rnnt_lattice.html" },
+        { label_zh: "Sim-12 WER/MER 归一化", label_en: "Sim-12 WER/MER Diff", href: "../assets/readme/lab/sim12_wer_mer_norm_diff.html" }
+      ]
+    },
+    {
+      id: "wz-asr-en-tdt",
+      scenes: ["asr"],
+      hardware: ["edge_cpu_8g", "single_24g", "datacenter_80g", "api_only"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["en_only", "multilingual"],
+      light: "green",
+      title_zh: "英文/欧洲多语超高速 TDT 流式转写（低算力首选）",
+      title_en: "Ultra-Fast English & European Streaming TDT ASR",
+      open_stack_zh: "NVIDIA Parakeet-TDT-0.6B-v3 / Parakeet-Realtime-EOU-120m (CC-BY-4.0，可商用) · Canary-1B-v2 (CC-BY-4.0) · Voxtral Mini 3.1 / Realtime (Apache-2.0，2026-12-21)。",
+      open_stack_en: "NVIDIA Parakeet-TDT-0.6B-v3 / Parakeet-Realtime-EOU-120m (CC-BY-4.0) · Canary-1B-v2 (CC-BY-4.0) · Voxtral Mini 3.1 / Realtime (Apache-2.0).",
+      api_bench_zh: "商业对标：Deepgram Flux EN STT+EOT ($0.0065–$0.0077/min)、AssemblyAI Universal-Streaming ($0.0025/min)、Mistral Voxtral Realtime 3.1 ($0.008/min)。",
+      api_bench_en: "Commercial: Deepgram Flux EN STT+EOT ($0.0065-$0.0077/min), AssemblyAI Universal-Streaming ($0.0025/min), Mistral Voxtral Realtime 3.1 ($0.008/min).",
+      latency_zh: "TDT 跳帧加速比 2–3× · EOU 端点检测 120 ms · 4 GB 显存即可稳跑",
+      latency_en: "TDT 2-3x frame-skip speedup · 120 ms EOU endpointing · Runs comfortably in 4 GB VRAM",
+      caveat_zh: "避坑：Parakeet-TDT 强项在英文与欧洲 25 语，中文/中英混说请改选 Qwen3-ASR 或 FireRedASR2。",
+      caveat_en: "Pitfall: Parakeet-TDT excels at English and 25 European languages; switch to Qwen3-ASR or FireRedASR2 for Mandarin code-switching.",
+      links: [
+        { label_zh: "Ch 04 语音识别与 TDT", label_en: "Ch 04 ASR & TDT", href: "04_asr-translation-speaker.html" },
+        { label_zh: "HB-02 ASR/TTS/Omni 手册", label_en: "HB-02 ASR/TTS/Omni", href: "research/02_asr_tts_and_omni_models.html" }
+      ]
+    },
+    {
+      id: "wz-tts-commercial",
+      scenes: ["tts"],
+      hardware: ["single_24g", "datacenter_80g", "edge_cpu_8g", "api_only"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "en_only", "multilingual"],
+      light: "green",
+      title_zh: "严格可商用零样本语音合成与低延迟流式 TTS",
+      title_en: "Commercial-Safe Zero-Shot & Streaming TTS Stack",
+      open_stack_zh: "中文/双语首选 CosyVoice 3 (Apache-2.0) / Qwen3-TTS (Apache-2.0) / VoxCPM2 (Apache-2.0)；超轻端侧/CPU 首选 Kokoro-82M (Apache-2.0) / KittenTTS 2 (Apache-2.0)；英文表现力可选 Chatterbox (MIT) / Orpheus-3B (Apache-2.0)。",
+      open_stack_en: "ZH/EN & Multilingual: CosyVoice 3 (Apache-2.0) / Qwen3-TTS (Apache-2.0) / VoxCPM2 (Apache-2.0); Ultra-light CPU: Kokoro-82M (Apache-2.0) / KittenTTS 2 (Apache-2.0); Expressive EN: Chatterbox (MIT).",
+      api_bench_zh: "商业对标：Inworld TTS-2 ($0.002–$0.0041/通话分)、Mistral Voxtral Mini TTS 3.1 ($0.0053/通话分)、Google Gemini 3.8 Flash-Lite TTS ($0.0043–$0.0055/通话分，注意 2027-01-01 翻倍调价)、Cartesia Sonic-3 / ElevenLabs Flash v2.5。",
+      api_bench_en: "Commercial: Inworld TTS-2 ($0.002-$0.0041/call-min), Mistral Voxtral Mini TTS 3.1 ($0.0053/call-min), Google Gemini 3.8 Flash-Lite TTS (doubles 2027-01-01), Cartesia Sonic-3 / ElevenLabs Flash v2.5.",
+      latency_zh: "流式首音 TTFA 90–220 ms · 2–4 步 OT-CFM/MeanFlow 蒸馏可兼顾质感与速度",
+      latency_en: "Streaming TTFA 90-220 ms · 2-4 NFE OT-CFM/MeanFlow distillation balances quality and speed",
+      caveat_zh: "避坑：严防数据层与依赖层传染——Fish Speech S2 / IndexTTS2 / F5-TTS（Emilia CC-BY-NC）及 GPL phonemizer/espeak-ng 均在 Tab 4 标有红/黄灯提示！",
+      caveat_en: "Pitfall: Audit data & dependency layers—Fish Speech S2, IndexTTS2, F5-TTS (Emilia NC), and GPL espeak-ng are flagged in Tab 4!",
+      links: [
+        { label_zh: "Ch 05 语音生成与 OT-CFM", label_en: "Ch 05 TTS & OT-CFM", href: "05_tts-speech-generation.html" },
+        { label_zh: "Lab 3 流匹配与少步蒸馏", label_en: "Lab 3 Flow Matching Lab", href: "../assets/readme/lab/lab03_flow_matching_tts.html" }
+      ]
+    },
+    {
+      id: "wz-omni-understanding",
+      scenes: ["omni"],
+      hardware: ["single_24g", "datacenter_80g", "api_only"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "en_only", "multilingual"],
+      light: "green",
+      title_zh: "全模态音视频理解、情绪/反讽听觉推理与长音频分析",
+      title_en: "Omni-Modal Audio-Visual Understanding & Long-Audio Reasoning",
+      open_stack_zh: "通用全模态：Qwen3-Omni-30B-A3B / Qwen3.5-Omni / MiniCPM-o 4.5 (Apache-2.0)；声学推理与副语言分析：Audio Flamingo 3 (NVIDIA OneWay NC，仅研究) / Step-Audio-R1 / MiMo-Audio-7B (Apache-2.0)；服务引擎：vLLM-Omni / SGLang-Omni (Apache-2.0)。",
+      open_stack_en: "General Omni: Qwen3-Omni-30B-A3B / MiniCPM-o 4.5 (Apache-2.0); Acoustic reasoning: MiMo-Audio-7B (Apache-2.0) / Audio Flamingo 3 (NC research only); Serving: vLLM-Omni / SGLang-Omni (Apache-2.0).",
+      api_bench_zh: "商业对标：Google gemini-live-1（1 FPS 视频 $0.015/min + 95% 缓存）、Alibaba qwen3.8-omni-flash-realtime、OpenAI gpt-live-1.2。",
+      api_bench_en: "Commercial: Google gemini-live-1 (1 FPS video $0.015/min + 95% cache), Alibaba qwen3.8-omni-flash-realtime, OpenAI gpt-live-1.2.",
+      latency_zh: "支持 10–60 分钟长音频与 3D TMRoPE 时空对齐 · 单卡 24 GB 可跑 7B–8B，80 GB 跑 MoE 30B-A3B",
+      latency_en: "Handles 10-60 min audio with 3D TMRoPE · 7B-8B fits 24 GB; 30B-A3B MoE fits 80 GB",
+      caveat_zh: "避坑：多流音频若不做 Delay Pattern / 帧率压缩直接展平，10 分钟即可撑爆 KV Cache 显存（见 Lab 2 反例）。",
+      caveat_en: "Pitfall: Flattening multi-stream audio without Delay Pattern or rate reduction overflows KV VRAM within 10 minutes (see Lab 2).",
+      links: [
+        { label_zh: "Ch 06 多流全模态架构", label_en: "Ch 06 Omni Architectures", href: "06_multistream-omni-architectures.html" },
+        { label_zh: "Ch 07 音频理解与推理", label_en: "Ch 07 Audio Reasoning", href: "07_audio-understanding-reasoning.html" },
+        { label_zh: "Lab 2 延迟模式与 TMRoPE", label_en: "Lab 2 Delay Pattern & TMRoPE", href: "../assets/readme/lab/lab02_delay_pattern_tmrope.html" }
+      ]
+    },
+    {
+      id: "wz-music-av",
+      scenes: ["music_av"],
+      hardware: ["single_24g", "datacenter_80g", "api_only"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "en_only", "multilingual"],
+      light: "yellow",
+      title_zh: "音乐生成、视听拟音（V2A/Foley）与提示分离（SAM Audio）",
+      title_en: "Music Generation, Video-to-Audio Foley & Prompted Separation",
+      open_stack_zh: "全曲音乐：ACE-Step 1.5 (Apache-2.0) / DiffRhythm 2 (Apache-2.0) / HeartMuLa；视听拟音 V2A：MMAudio (MIT 代码，注意部分数据集限非商) / ThinkSound / OpenMOSS MOVA (Apache-2.0)；提示分离：Meta SAM Audio（SAM License，审慎核查商用条款）。",
+      open_stack_en: "Full-song music: ACE-Step 1.5 (Apache-2.0) / DiffRhythm 2 (Apache-2.0); V2A Foley: MMAudio (MIT code, check data) / ThinkSound / MOVA (Apache-2.0); Separation: Meta SAM Audio (SAM License).",
+      api_bench_zh: "商业对标：Google Lyria 4 ($0.10/曲, 48 kHz 立体声；替代已停服 lyria-realtime-exp)、ElevenLabs Music / SFX。",
+      api_bench_en: "Commercial: Google Lyria 4 ($0.10/track, 48 kHz stereo; replaces shutdown lyria-realtime-exp), ElevenLabs Music / SFX.",
+      latency_zh: "OT-CFM 8–25 NFE 或 2 步蒸馏可实现秒级全曲生成 · 音画同步须满足 ITU-R BT.1359 [-125, +45] ms",
+      latency_en: "Seconds-level full-song synthesis via OT-CFM · Keep AV sync within ITU-R BT.1359 [-125, +45] ms",
+      caveat_zh: "避坑：FAD 分数随样本量存在小样本偏置，跨系统必须报无偏外推 FAD_∞，且音频版权/声纹需叠加 C2PA 2.5 水印。",
+      caveat_en: "Pitfall: Report unbiased FAD_inf rather than raw small-sample FAD, and embed C2PA 2.5 provenance watermarks for commercial media.",
+      links: [
+        { label_zh: "Ch 08 音乐、音效与视听生成", label_en: "Ch 08 Music, SFX & AV Gen", href: "08_music-sfx-av-generation.html" },
+        { label_zh: "Sim-13 水印与合规审计", label_en: "Sim-13 Watermark & Compliance", href: "../assets/readme/lab/sim13_watermark_mcadams_audit.html" },
+        { label_zh: "Sim-16 音画同步感知器", label_en: "Sim-16 AV Lip-Sync Lab", href: "../assets/readme/lab/sim16_av_lipsync_estop.html" }
+      ]
+    },
+    {
+      id: "wz-edge-offline",
+      scenes: ["edge_offline"],
+      hardware: ["edge_cpu_8g", "single_24g"],
+      licenses: ["strict_commercial", "threshold_ok", "research_only"],
+      languages: ["zh_en", "en_only", "multilingual"],
+      light: "green",
+      title_zh: "手机 / 端侧芯片离线语音方案（纯 CPU / NPU / ≤ 8 GB 显存）",
+      title_en: "On-Device Mobile & Edge Offline Speech Stack (CPU / NPU / <=8 GB)",
+      open_stack_zh: "前端与 VAD：FireRedVAD (0.6M DFSMN, Apache-2.0) / Silero VAD (MIT)；离线 ASR：whisper.cpp / sherpa-onnx (Apache-2.0) + SenseVoice-Small / Parakeet-TDT-0.6B；离线 TTS：Kokoro-82M (Apache-2.0) / KittenTTS 2 (1.6-bit 三值量化, Apache-2.0)；推理引擎：llama.cpp / TensorRT-Edge-LLM / MediaTek NeuroPilot。",
+      open_stack_en: "VAD: FireRedVAD (0.6M, Apache-2.0) / Silero (MIT); ASR: whisper.cpp / sherpa-onnx (Apache-2.0) + SenseVoice-Small / Parakeet-TDT; TTS: Kokoro-82M / KittenTTS 2 (1.6-bit ternary, Apache-2.0); Runtime: llama.cpp / TensorRT-Edge-LLM.",
+      api_bench_zh: "零网络依赖、零按分钟 API 费用，敏感语音 100% 留存本地（满足医疗/车载/隐私合规）。",
+      api_bench_en: "Zero network dependency, $0/min API fee, 100% on-device privacy for automotive/clinical/offline devices.",
+      latency_zh: "纯 CPU RTF < 0.25 · 整栈内存 300 MiB – 3.5 GiB · 无网可用",
+      latency_en: "CPU RTF < 0.25 · Total RAM 300 MiB - 3.5 GiB · Works 100% offline",
+      caveat_zh: "避坑：端侧量化必须保护声码器与梅尔前端在 FP16/FP32，仅对语言模型主体做 W4A16/SmoothQuant 或 1.6-bit 三值量化。",
+      caveat_en: "Pitfall: Keep acoustic front-ends and vocoders in FP16/FP32; restrict INT4/SmoothQuant or ternary quantization to LLM weights.",
+      links: [
+        { label_zh: "Ch 14 流式部署与端侧量化", label_en: "Ch 14 Serving & Edge", href: "14_streaming-serving-edge.html" },
+        { label_zh: "HB-04 推理服务与端侧手册", label_en: "HB-04 Serving & Edge Handbook", href: "research/04_serving_edge_and_voice_agents.html" },
+        { label_zh: "Lab 6 异构量化预算台", label_en: "Lab 6 Quantization & VRAM", href: "../assets/readme/lab/lab06_quantization_vram_spatial.html" }
+      ]
+    }
+  ];
+
+  function recommendStacks(filters) {
+    var f = filters || {};
+    var scene = f.scene || "ALL";
+    var hw = f.hardware || "ALL";
+    var lic = f.license || "ALL";
+    var lang = f.language || "ALL";
+
+    var scored = [];
+    for (var i = 0; i < WIZARD_RECIPES.length; i++) {
+      var r = WIZARD_RECIPES[i];
+      var s = 0;
+      if (scene !== "ALL") {
+        if (r.scenes.indexOf(scene) !== -1) s += 50;
+        else continue;
+      }
+      if (hw !== "ALL") {
+        if (r.hardware.indexOf(hw) !== -1) s += 25;
+        else s -= 15;
+      }
+      if (lic !== "ALL") {
+        if (lic === "strict_commercial" && r.light === "green") s += 20;
+        else if (r.licenses.indexOf(lic) !== -1) s += 10;
+        else s -= 20;
+      }
+      if (lang !== "ALL") {
+        if (r.languages.indexOf(lang) !== -1) s += 15;
+        else s -= 10;
+      }
+      scored.push({ recipe: r, score: s, order: i });
+    }
+    scored.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.order - b.order;
+    });
+    return scored.map(function (x) { return x.recipe; });
+  }
+
+  /* ---------------- Three-Track Cost Calculator Core ---------------- */
+
+  function computeThreeTrackCosts(params, selfHostedCfg) {
+    var K = Number(params.turnsK || 10);
+    var turnSec = Number(params.turnSec || 30);
+    var cachePct = Number(params.cachePct !== undefined ? params.cachePct : 95);
+    var videoOn = Boolean(params.videoOn);
+    var standbyPct = Number(params.standbyPct !== undefined ? params.standbyPct : 15);
+    var monthlyMins = Math.max(1000, Number(params.monthlyMins || 300000));
+    var dualHa = params.dualHa !== undefined ? Boolean(params.dualHa) : true;
+
+    var callMins = Math.max(0.5, (K * turnSec) / 60.0);
+    var activeFrac = Math.max(0.2, 1.0 - standbyPct / 100.0);
+    var standbyFrac = 1.0 - activeFrac;
+
+    var tokPerSec = 32.0;
+    var userTokPerTurn = turnSec * 0.45 * tokPerSec;
+    var sysTokPerTurn = turnSec * 0.45 * tokPerSec;
+    var sysPromptTok = 1000.0;
+    var uncachedFactor = 1.0 - (cachePct / 100.0) * 0.90;
+    var replayInTok = 0.0;
+    var rawReplay = 0.0;
+    for (var t = 1; t <= K; t++) {
+      var historyTok = sysPromptTok + (t - 1) * (userTokPerTurn + sysTokPerTurn);
+      replayInTok += historyTok * uncachedFactor + userTokPerTurn;
+      rawReplay += historyTok + userTokPerTurn;
+    }
+    var totalOutTok = K * sysTokPerTurn;
+    var geminiLive1PerMin =
+      ((replayInTok / 1e6) * 3.0 + (totalOutTok / 1e6) * 12.0) / callMins +
+      (videoOn ? 0.015 : 0.0);
+    var geminiLive1NoCache =
+      ((rawReplay / 1e6) * 3.0 + (totalOutTok / 1e6) * 12.0) / callMins +
+      (videoOn ? 0.015 : 0.0);
+
+    var geminiDuplex1 = activeFrac * (videoOn ? 0.105 : 0.09) + standbyFrac * 0.02;
+    var gptLive12 = activeFrac * (videoOn ? 0.07 : 0.05) + standbyFrac * 0.02 + 0.008;
+    var metaMuse = activeFrac * 0.02 + standbyFrac * 0.008;
+    var xaiGrok = activeFrac * 0.08 + standbyFrac * 0.02;
+
+    var sh = selfHostedCfg || {};
+    var fixedBase = Number(sh.mlops_fte_usd_per_month || 15000);
+    var haAddon = Number(sh.dual_gpu_ha_fixed_usd_per_month || 3600);
+    var fixedMonth = fixedBase + (dualHa ? haAddon : 0);
+    var marginal = Number(sh.marginal_compute_transport_usd_per_min || 0.006);
+    var selfHostPerMin = fixedMonth / monthlyMins + marginal;
+
+    return {
+      callMins: callMins,
+      fixedMonth: fixedMonth,
+      marginal: marginal,
+      geminiLive1PerMin: geminiLive1PerMin,
+      geminiLive1NoCache: geminiLive1NoCache,
+      geminiDuplex1: geminiDuplex1,
+      gptLive12: gptLive12,
+      metaMuse: metaMuse,
+      xaiGrok: xaiGrok,
+      selfHostPerMin: selfHostPerMin
+    };
+  }
+
+  function classifySotaRow(row, cols) {
+    var blob = "";
+    for (var i = 0; i < cols.length; i++) {
+      blob += " " + String(row[cols[i]] || "");
+    }
+    var low = blob.toLowerCase();
+    var isClosed = /(closed|proprietary|api|gpt-|gemini|claude|elevenlabs|cartesia|deepgram|assemblyai|rime|inworld|nova-3|lyria|sora|kling|muse|grok|retell|vapi)/i.test(low) &&
+      !/(apache|mit|cc-by|bsd|open-weight|open weight)/i.test(low);
+    var paramSize = "unknown";
+    var pm = low.match(/(\d+(?:\.\d+)?)\s*(m|b)\b/);
+    if (pm) {
+      var val = parseFloat(pm[1]);
+      var unit = pm[2];
+      var inB = unit === "m" ? val / 1000.0 : val;
+      if (inB <= 3.0) paramSize = "small";
+      else if (inB <= 15.0) paramSize = "medium";
+      else paramSize = "large";
+    }
+    return {
+      openness: isClosed ? "closed" : "open",
+      paramSize: paramSize
+    };
+  }
+
+  function formatCommercialRate(row, tableType, lang) {
+    var isEn = lang === "en";
+    if (tableType === "stt") {
+      if (typeof row.usd_per_min === "number") return fmtUsd(row.usd_per_min, 4) + "/min";
+      if (typeof row.usd_per_min_low === "number" && typeof row.usd_per_min_high === "number") {
+        return fmtUsd(row.usd_per_min_low, 4) + " – " + fmtUsd(row.usd_per_min_high, 4) + "/min";
+      }
+      return "—";
+    }
+    if (tableType === "tts") {
+      var parts = [];
+      if (typeof row.usd_per_1m_audio_out === "number") {
+        parts.push("$" + row.usd_per_1m_audio_out + "/1M tok" + (row.usd_per_1m_audio_out_2027 ? (" → $" + row.usd_per_1m_audio_out_2027 + " (2027)") : ""));
+      }
+      if (typeof row.usd_per_1k_chars === "number") {
+        parts.push("$" + row.usd_per_1k_chars + "/1k chars");
+      } else if (typeof row.usd_per_1k_chars_low === "number") {
+        parts.push("$" + row.usd_per_1k_chars_low + "–$" + row.usd_per_1k_chars_high + "/1k chars");
+      }
+      if (typeof row.usd_per_1k_credits_low === "number") {
+        parts.push("$" + row.usd_per_1k_credits_low + "–$" + row.usd_per_1k_credits_high + "/1k credits");
+      }
+      return parts.join(" · ") || "—";
+    }
+    if (tableType === "tts_callmin") {
+      if (typeof row.est_usd_per_call_min === "number") return fmtUsd(row.est_usd_per_call_min, 4) + "/min";
+      if (typeof row.est_usd_per_call_min_low === "number") {
+        var base = fmtUsd(row.est_usd_per_call_min_low, 4) + "–" + fmtUsd(row.est_usd_per_call_min_high, 4) + "/min";
+        if (typeof row.est_usd_per_call_min_2027_low === "number") {
+          base += " (" + (isEn ? "2027: " : "2027 起: ") + fmtUsd(row.est_usd_per_call_min_2027_low, 4) + "–" + fmtUsd(row.est_usd_per_call_min_2027_high, 4) + ")";
+        }
+        return base;
+      }
+      return "—";
+    }
+    if (tableType === "s2s") {
+      var segs = [];
+      if (typeof row.usd_per_min === "number") segs.push(fmtUsd(row.usd_per_min, 3) + "/min");
+      if (typeof row.audio_only_usd_per_min === "number") segs.push((isEn ? "Audio " : "纯音频 ") + fmtUsd(row.audio_only_usd_per_min, 3) + "/min");
+      if (typeof row.audio_video_usd_per_min === "number") segs.push((isEn ? "AV " : "音视频 ") + fmtUsd(row.audio_video_usd_per_min, 3) + "/min");
+      if (typeof row.standby_usd_per_min === "number") segs.push((isEn ? "Standby " : "待机 ") + fmtUsd(row.standby_usd_per_min, 3) + "/min");
+      if (typeof row.approx_usd_per_min === "number") segs.push("~" + fmtUsd(row.approx_usd_per_min, 3) + "/min");
+      if (typeof row.audio_in_usd_per_1m === "number" || typeof row.audio_out_usd_per_1m === "number") {
+        segs.push("In $" + (row.audio_in_usd_per_1m || "?") + " / Out $" + (row.audio_out_usd_per_1m || "?") + " per 1M tok");
+      }
+      if (typeof row.video_1fps_usd_per_min === "number") segs.push("1 FPS " + fmtUsd(row.video_1fps_usd_per_min, 3) + "/min");
+      if (row.implicit_cache_discount_pct) segs.push(row.implicit_cache_discount_pct + "% " + (isEn ? "cache" : "隐式缓存"));
+      return segs.join(" · ") || "—";
+    }
+    return "—";
+  }
+
+  if (typeof module !== "undefined" && module && module.exports) {
+    module.exports = {
+      escHtml: escHtml,
+      isSafeHref: isSafeHref,
+      resolveTabAlias: resolveTabAlias,
+      recommendStacks: recommendStacks,
+      computeThreeTrackCosts: computeThreeTrackCosts,
+      classifySotaRow: classifySotaRow,
+      formatCommercialRate: formatCommercialRate,
+      WIZARD_RECIPES: WIZARD_RECIPES
+    };
+  }
+
+  /* ---------------- Browser Controller ---------------- */
+
+  var doc = root && root.document;
+  if (!doc || typeof doc.getElementById !== "function") return;
+
+  var data = root.OMNI_ECOSYSTEM_DATA;
+  var appEl = doc.getElementById("ecosystem-app");
+  if (!data || !appEl) return;
+
+  function detectLang() {
+    var attr = (appEl.getAttribute("data-lang") || "").toLowerCase().trim();
+    if (attr === "en" || attr === "zh") return attr;
+    if (data.lang === "en" || data.lang === "zh") return data.lang;
+    var htmlLang = ((doc.documentElement && doc.documentElement.getAttribute("lang")) || "").toLowerCase();
+    if (htmlLang.indexOf("en") === 0) return "en";
+    return "zh";
+  }
+
+  var LANG = detectLang();
+  var IS_EN = LANG === "en";
+
+  var HAS_OPS_PANEL = Boolean(doc.querySelector('section[data-eco-panel="tab-ops"]'));
+  var SIXTH_TAB_ID = HAS_OPS_PANEL ? "tab-ops" : "tab-repos";
+
+  var TABS_META = [
+    { id: "tab-wizard", zh: "1. 🧭 场景选型向导", en: "1. 🧭 Scenario Wizard" },
+    { id: "tab-pricing", zh: "2. 💰 商业价目与三轨计算器", en: "2. 💰 Pricing & 3-Track Calc" },
+    { id: "tab-sota", zh: "3. 🏆 七大赛道 SOTA 榜单", en: "3. 🏆 7 SOTA Leaderboards" },
+    { id: "tab-license", zh: "4. 🚦 四层许可红绿灯", en: "4. 🚦 4-Layer License Audit" },
+    { id: "tab-metrics", zh: "5. 📏 评测指标体感尺", en: "5. 📏 Metric Rulers" },
+    { id: SIXTH_TAB_ID, zh: "6. 🕒 停服倒计时·日志·268 开源仓", en: "6. 🕒 Sunsets, Changelog & 268 Repos" }
+  ];
+
+  var I18N = {
+    zh: {
+      wizardIntro: "按「目标场景 × 硬件预算 × 商用许可 × 语言」四维筛选，实时匹配开源组合、商业 API 对标、延迟预期与教程章节/实验室入口。",
+      sceneLabel: "目标场景",
+      hwLabel: "硬件预算",
+      licLabel: "商用许可",
+      langLabel: "语言需求",
+      scenes: [
+        ["ALL", "全部场景"],
+        ["voice_agent", "全双工 Voice Agent / 实时客服"],
+        ["asr", "高精度 ASR 转写 / 中英混说"],
+        ["tts", "零样本语音合成 / 流式 TTS"],
+        ["omni", "全模态音视频理解与推理"],
+        ["music_av", "音乐 / 音效 / 音视频联合生成"],
+        ["edge_offline", "手机与端侧离线低显存部署"]
+      ],
+      hardwares: [
+        ["ALL", "全部硬件预算"],
+        ["api_only", "零 GPU（纯商业 API）"],
+        ["edge_cpu_8g", "端侧 CPU / 手机 / ≤ 8 GB 显存"],
+        ["single_24g", "单卡 24 GB（RTX 4090 / L4）"],
+        ["datacenter_80g", "数据中心 80 GB+（A100 / H100）"]
+      ],
+      licenses: [
+        ["ALL", "全部许可要求"],
+        ["strict_commercial", "严格可商用（绿灯 Apache/MIT）"],
+        ["threshold_ok", "接受营收/社区条款（绿灯+黄灯）"],
+        ["research_only", "学术/研究不限"]
+      ],
+      languages: [
+        ["ALL", "全部语言"],
+        ["zh_en", "中文 + 中英混说优先"],
+        ["en_only", "纯英文优先"],
+        ["multilingual", "多语种（30+ 语）"]
+      ],
+      openStackTag: "推荐开源组合",
+      apiBenchTag: "商业 API 对标",
+      latencyTag: "硬件与延迟预期",
+      caveatTag: "避坑红线",
+      jumpCalc: "去三轨计算器核算成本 →",
+      jumpLic: "去四层许可体检 →",
+      jumpRepos: "去 268 开源仓查 SHA →",
+      wizardCount: function (n) { return "已匹配 " + n + " 套落地方案（按契合度排序）"; },
+      calcTitle: "三轨实时成本计算器",
+      calcIntro: "拖动滑块调整对话轮次 K、隐式缓存命中率、1 FPS 视频与月通话规模，实时对比轨道 A（Token+缓存）、轨道 B（按秒全双工）与轨道 C（自建双卡 HA 盈亏线 M*）。",
+      turns: "对话轮次 K",
+      turnSec: "单轮时长",
+      cache: "隐式缓存命中率（gemini-live-1）",
+      standby: "静默/待机占比",
+      monthly: "月总通话分钟数",
+      videoToggle: "开启实时 1 FPS 视频 / 屏幕共享",
+      haToggle: "自建计入双卡 HA 冗余（+$3,600/月）",
+      beHeading: "自建双卡 HA 盈亏平衡线（月通话分钟数 M*）",
+      beCols: ["对比商业 API", "当前单分钟估算", "自建回本门槛 M* 与结论"],
+      pricingTablesTitle: "商业 API 全量价目与选型对照表（单源自 reports/snapshots/2026-12.json）",
+      pricingFilterPh: "过滤全部 4 张商业价目表（如 Deepgram / Mistral / Gemini / Meta / OpenAI / LiveKit / Vapi）…",
+      refWorkloadPrefix: "参考工作负载统一口径：",
+      tblSttTitle: "表 1 · 流式 STT 语音识别商业价目表",
+      tblTtsTitle: "表 2 · 流式 TTS 语音合成商业价目表（含 2027 调价预警）",
+      tblS2sTitle: "表 3 · 原生全双工 S2S API 全量价目表",
+      tblOrchTitle: "表 4 · 语音编排平台费用与端到端架构每分钟成本对照",
+      sotaOpenFilter: [["ALL", "全部开放性"], ["open", "开源权重/开放模型"], ["closed", "闭源商业 API"]],
+      sotaParamFilter: [["ALL", "全部参数规模"], ["small", "轻量 ≤ 3B"], ["medium", "中等 3B–15B"], ["large", "大规模 > 15B"]],
+      licLights: { ALL: "全部红绿灯", red: "红灯 · 禁商/强传染", yellow: "黄灯 · 门槛/条款约束", green: "绿灯 · 商用友好" },
+      licLayers: ["ALL", "代码层", "权重层", "数据层", "依赖层"],
+      licAllLayers: "全部四层",
+      licStatus: function (s, t, r, y, g) { return "展示 " + s + " / " + t + " 条（总计：红灯 " + r + " · 黄灯 " + y + " · 绿灯 " + g + "）"; },
+      lifeTitle: "商业 API 停服倒计时与生命周期台账",
+      changelogTitle: "版本更新日志与勘误时间线（Changelog & Errata）",
+      changelogFilterPh: "搜索勘误/更新日志（如 268 / Sim-14 / 音频 / PDF / 归一化）…",
+      reposTitle: "268 上游锁定开源仓索引",
+      toggleShaShow: "展开锁定 SHA 与核验日期",
+      toggleShaHide: "收起锁定 SHA 列",
+      allCats: "全部 9 大领域",
+      allTiers: "全部许可梯队",
+      repoStatus: function (h, t, cut) { return "命中 " + h + " / " + t + " 个上游锁定仓库（信息截止 " + cut + "）"; },
+      gotoChapter: "查看对应章节 →",
+      redlinePrefix: "评测红线："
+    },
+    en: {
+      wizardIntro: "Filter across Scenario × Hardware Budget × Commercial License × Language to get matched open-source stacks, commercial API benchmarks, latency budgets, and chapter/lab links.",
+      sceneLabel: "Target Scenario",
+      hwLabel: "Hardware Budget",
+      licLabel: "Commercial License",
+      langLabel: "Language Scope",
+      scenes: [
+        ["ALL", "All Scenarios"],
+        ["voice_agent", "Full-Duplex Voice Agent / Support"],
+        ["asr", "High-Accuracy Streaming ASR"],
+        ["tts", "Zero-Shot & Streaming TTS"],
+        ["omni", "Omni-Modal AV Understanding"],
+        ["music_av", "Music, Foley SFX & AV Generation"],
+        ["edge_offline", "Mobile / On-Device Offline Stack"]
+      ],
+      hardwares: [
+        ["ALL", "Any Hardware Budget"],
+        ["api_only", "Zero GPU (Commercial API Only)"],
+        ["edge_cpu_8g", "Edge CPU / Mobile / <= 8 GB VRAM"],
+        ["single_24g", "Single 24 GB GPU (RTX 4090 / L4)"],
+        ["datacenter_80g", "Datacenter 80 GB+ (A100 / H100)"]
+      ],
+      licenses: [
+        ["ALL", "Any License"],
+        ["strict_commercial", "Strict Commercial (Green Apache/MIT)"],
+        ["threshold_ok", "Threshold / Community OK (Green+Yellow)"],
+        ["research_only", "Academic / Research OK"]
+      ],
+      languages: [
+        ["ALL", "All Languages"],
+        ["zh_en", "Mandarin + ZH/EN Code-Switching"],
+        ["en_only", "English Primary"],
+        ["multilingual", "Multilingual (30+ languages)"]
+      ],
+      openStackTag: "Recommended Open Stack",
+      apiBenchTag: "Commercial API Benchmark",
+      latencyTag: "Hardware & Latency Target",
+      caveatTag: "Key Engineering Pitfall",
+      jumpCalc: "Estimate cost in 3-Track Calc →",
+      jumpLic: "Audit 4-Layer License →",
+      jumpRepos: "Inspect 268 Pinned Repos →",
+      wizardCount: function (n) { return "Matched " + n + " production recipes (ranked by fit)"; },
+      calcTitle: "Three-Track Live Voice Cost Calculator",
+      calcIntro: "Drag sliders for dialogue turns K, implicit cache hit rate, 1 FPS video, and monthly volume to compare Track A (token+cache), Track B (per-second full-duplex), and Track C (dual-GPU HA breakeven M*).",
+      turns: "Dialogue turns K",
+      turnSec: "Seconds per turn",
+      cache: "Implicit cache hit rate (gemini-live-1)",
+      standby: "Silence / standby share",
+      monthly: "Monthly call minutes",
+      videoToggle: "Enable live 1 FPS video / screen share",
+      haToggle: "Include dual-GPU HA floor (+$3,600/mo)",
+      beHeading: "Self-Hosted Dual-GPU HA Breakeven (Monthly Minutes M*)",
+      beCols: ["Commercial API Baseline", "Estimated $/min", "Breakeven M* & Verdict"],
+      pricingTablesTitle: "Complete Commercial Pricing & Stack Comparison Tables (SSOT: reports/snapshots/2026-12.json)",
+      pricingFilterPh: "Filter all 4 pricing tables (e.g., Deepgram, Mistral, Gemini, Meta, OpenAI, LiveKit, Vapi)...",
+      refWorkloadPrefix: "Reference workload baseline: ",
+      tblSttTitle: "Table 1 · Streaming STT Commercial Rates",
+      tblTtsTitle: "Table 2 · Streaming TTS Commercial Rates (incl. 2027 repricing alerts)",
+      tblS2sTitle: "Table 3 · Native Full-Duplex S2S API Rates",
+      tblOrchTitle: "Table 4 · Orchestration Platforms & End-to-End Stack Cost per Minute",
+      sotaOpenFilter: [["ALL", "All Models"], ["open", "Open Weights / Research"], ["closed", "Closed Commercial API"]],
+      sotaParamFilter: [["ALL", "All Parameter Sizes"], ["small", "Compact <= 3B"], ["medium", "Mid 3B-15B"], ["large", "Large > 15B"]],
+      licLights: { ALL: "All Traffic Lights", red: "Red · No Commercial / Copyleft", yellow: "Yellow · Threshold / Clauses", green: "Green · Commercial Ready" },
+      licLayers: ["ALL", "Code", "Weights", "Data", "Dependencies"],
+      licAllLayers: "All 4 Layers",
+      licStatus: function (s, t, r, y, g) { return "Showing " + s + " / " + t + " rules (Total: Red " + r + " · Yellow " + y + " · Green " + g + ")"; },
+      lifeTitle: "Commercial API Sunset Countdown & Lifecycle Ledger",
+      changelogTitle: "Edition Changelog & Errata Timeline",
+      changelogFilterPh: "Filter changelog & errata (e.g., 268, Sim-14, audio, PDF, normalizer)...",
+      reposTitle: "268 Pinned Upstream Open-Source Repositories",
+      toggleShaShow: "Show Pinned SHA & Verified Date",
+      toggleShaHide: "Hide Pinned SHA Column",
+      allCats: "All 9 Domains",
+      allTiers: "All License Tiers",
+      repoStatus: function (h, t, cut) { return "Matched " + h + " / " + t + " pinned repositories (cutoff " + cut + ")"; },
+      gotoChapter: "Open chapter →",
+      redlinePrefix: "Evaluation Redline: "
+    }
+  };
+
+  var L = I18N[LANG] || I18N.zh;
+
+  function clear(node) {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function injectStyles() {
+    if (doc.getElementById("omni-eco-v2-style")) return;
+    var st = doc.createElement("style");
+    st.id = "omni-eco-v2-style";
+    st.textContent = [
+      ".eco-wizard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0;}",
+      ".eco-wizard-field{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;}",
+      ".eco-recipe-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-top:12px;}",
+      ".eco-recipe-card{padding:14px 16px;border-radius:12px;border:1px solid var(--line,#dbe3ee);background:var(--bg-panel,#fff);display:flex;flex-direction:column;gap:8px;}",
+      "[data-theme='dark'] .eco-recipe-card{background:var(--bg-panel,#171d25);border-color:var(--line,#2a333e);}",
+      ".eco-recipe-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}",
+      ".eco-recipe-title{margin:0;font-size:1.02rem;line-height:1.35;}",
+      ".eco-recipe-row{font-size:.86rem;line-height:1.5;}",
+      ".eco-recipe-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line,#dbe3ee);}",
+      ".eco-mini-btn{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:600;text-decoration:none;border:1px solid var(--line,#cbd5e1);background:var(--bg-soft,#f8fafc);color:var(--cobalt,#1c4a86);cursor:pointer;}",
+      ".eco-mini-btn:hover{border-color:var(--cobalt,#1c4a86);background:rgba(28,74,134,.08);}",
+      "[data-theme='dark'] .eco-mini-btn{background:#1c242e;border-color:#334155;color:#8fc0f9;}",
+      ".eco-subsec-title{margin:20px 0 8px;font-size:1.08rem;}",
+      ".eco-workload-bar{padding:8px 12px;border-radius:8px;font-size:.83rem;background:rgba(28,74,134,.07);border:1px solid rgba(28,74,134,.18);margin:8px 0 12px;}",
+      "[data-theme='dark'] .eco-workload-bar{background:rgba(121,174,242,.10);border-color:rgba(121,174,242,.26);}",
+      ".eco-errata-details{border:1px solid var(--line,#dbe3ee);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--bg-panel,#fff);}",
+      "[data-theme='dark'] .eco-errata-details{background:#171d25;border-color:#2a333e;}",
+      ".eco-errata-details summary{cursor:pointer;font-weight:700;font-size:.94rem;}",
+      ".eco-sha-hidden th[data-sha-col],.eco-sha-hidden td[data-sha-col]{display:none;}"
+    ].join("\n");
+    (doc.head || doc.documentElement).appendChild(st);
+  }
+  injectStyles();
+
+  /* ---------------- Build / Upgrade 6-Tab Shell Safely ---------------- */
+
+  function ensureSixTabShell() {
+    var existingTabsBar = appEl.querySelector(".wb-tabs");
+    var hasWizard = Boolean(doc.getElementById("tab-wizard"));
+    var hero = appEl.querySelector(".wb-hero");
+
+    /* Always normalize tab bar order & 6-tab buttons so decision priority holds across v1 & v2 HTML */
+    var tabsBar = existingTabsBar;
+    if (!tabsBar) {
+      tabsBar = doc.createElement("div");
+      tabsBar.className = "wb-tabs";
+      tabsBar.setAttribute("role", "tablist");
+      if (hero && hero.nextSibling) appEl.insertBefore(tabsBar, hero.nextSibling);
+      else appEl.appendChild(tabsBar);
+    }
+    clear(tabsBar);
+    for (var i = 0; i < TABS_META.length; i++) {
+      var tm = TABS_META[i];
+      var btn = doc.createElement("button");
+      btn.type = "button";
+      btn.className = "wb-tab" + (i === 0 ? " is-active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+      btn.setAttribute("data-eco-tab", tm.id);
+      btn.textContent = IS_EN ? tm.en : tm.zh;
+      tabsBar.appendChild(btn);
+    }
+
+    /* Ensure Tab 1: Scenario Wizard panel exists */
+    if (!hasWizard) {
+      var wizSec = doc.createElement("section");
+      wizSec.id = "tab-wizard";
+      wizSec.className = "eco-panel";
+      wizSec.setAttribute("data-eco-panel", "tab-wizard");
+      wizSec.setAttribute("aria-label", IS_EN ? "Scenario Selection Wizard" : "场景选型向导");
+      tabsBar.parentNode.insertBefore(wizSec, tabsBar.nextSibling);
+    }
+
+    /* Ensure all 6 panels exist */
+    var requiredPanels = ["tab-wizard", "tab-pricing", "tab-sota", "tab-license", "tab-metrics", SIXTH_TAB_ID];
+    for (var p = 0; p < requiredPanels.length; p++) {
+      var pid = requiredPanels[p];
+      if (!doc.querySelector('[data-eco-panel="' + pid + '"]')) {
+        var sec = doc.createElement("section");
+        sec.id = pid;
+        sec.className = "eco-panel";
+        sec.setAttribute("data-eco-panel", pid);
+        sec.hidden = pid !== "tab-wizard";
+        appEl.appendChild(sec);
+      }
+    }
+  }
+  ensureSixTabShell();
+
+  var tabButtons = Array.prototype.slice.call(appEl.querySelectorAll("[data-eco-tab]"));
+  var tabPanels = Array.prototype.slice.call(appEl.querySelectorAll("[data-eco-panel]"));
+
+  function activateTab(tabId, updateHash) {
+    var resolved = resolveTabAlias(tabId, HAS_OPS_PANEL) || "tab-wizard";
+    var matched = false;
+    for (var i = 0; i < tabButtons.length; i++) {
+      var id = tabButtons[i].getAttribute("data-eco-tab");
+      var active = id === resolved;
+      if (active) matched = true;
+      tabButtons[i].classList.toggle("is-active", active);
+      tabButtons[i].setAttribute("aria-selected", active ? "true" : "false");
+    }
+    if (!matched && tabButtons.length) {
+      resolved = tabButtons[0].getAttribute("data-eco-tab");
+      tabButtons[0].classList.add("is-active");
+      tabButtons[0].setAttribute("aria-selected", "true");
+    }
+    for (var p = 0; p < tabPanels.length; p++) {
+      var pid = tabPanels[p].getAttribute("data-eco-panel");
+      tabPanels[p].hidden = pid !== resolved;
+    }
+    if (updateHash && root.history && root.history.replaceState) {
+      try { root.history.replaceState(null, "", "#" + resolved); } catch (_e) {}
+    }
+  }
+
+  for (var tb = 0; tb < tabButtons.length; tb++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        activateTab(btn.getAttribute("data-eco-tab"), true);
+      });
+    })(tabButtons[tb]);
+  }
+
+  /* ---------------- Tab 1: Scenario Selection Wizard ---------------- */
+
+  function mountWizardTab() {
+    var panel = doc.getElementById("tab-wizard");
+    if (!panel) return;
+    clear(panel);
+
+    var intro = doc.createElement("p");
+    intro.textContent = L.wizardIntro;
+    panel.appendChild(intro);
+
+    var grid = doc.createElement("div");
+    grid.className = "eco-wizard-grid";
+
+    function makeSelect(id, labelText, options) {
+      var wrap = doc.createElement("label");
+      wrap.className = "eco-wizard-field";
+      var sp = doc.createElement("span");
+      sp.textContent = labelText;
+      var sel = doc.createElement("select");
+      sel.id = id;
+      sel.className = "wb-select";
+      for (var i = 0; i < options.length; i++) {
+        var opt = doc.createElement("option");
+        opt.value = options[i][0];
+        opt.textContent = options[i][1];
+        sel.appendChild(opt);
+      }
+      wrap.appendChild(sp);
+      wrap.appendChild(sel);
+      grid.appendChild(wrap);
+      return sel;
+    }
+
+    var selScene = makeSelect("wiz-scene", L.sceneLabel, L.scenes);
+    var selHw = makeSelect("wiz-hw", L.hwLabel, L.hardwares);
+    var selLic = makeSelect("wiz-lic", L.licLabel, L.licenses);
+    var selLang = makeSelect("wiz-lang", L.langLabel, L.languages);
+    panel.appendChild(grid);
+
+    var statusEl = doc.createElement("div");
+    statusEl.id = "wiz-status";
+    statusEl.className = "wb-status";
+    statusEl.setAttribute("aria-live", "polite");
+    panel.appendChild(statusEl);
+
+    var listEl = doc.createElement("div");
+    listEl.id = "wiz-results";
+    listEl.className = "eco-recipe-list";
+    panel.appendChild(listEl);
+
+    function renderWizard() {
+      clear(listEl);
+      var recs = recommendStacks({
+        scene: selScene.value,
+        hardware: selHw.value,
+        license: selLic.value,
+        language: selLang.value
+      });
+      statusEl.textContent = L.wizardCount(recs.length);
+
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i];
+        var card = doc.createElement("article");
+        card.className = "eco-recipe-card";
+
+        var head = doc.createElement("div");
+        head.className = "eco-recipe-head";
+        var h3 = doc.createElement("h3");
+        h3.className = "eco-recipe-title";
+        h3.textContent = IS_EN ? r.title_en : r.title_zh;
+        var pill = doc.createElement("span");
+        pill.className = "eco-pill eco-pill--" + (r.light === "green" ? "green" : "yellow");
+        pill.textContent = r.light === "green"
+          ? (IS_EN ? "Commercial Green" : "商用绿灯")
+          : (IS_EN ? "Verify Clause" : "需核查条款");
+        head.appendChild(h3);
+        head.appendChild(pill);
+        card.appendChild(head);
+
+        var rows = [
+          [L.openStackTag, IS_EN ? r.open_stack_en : r.open_stack_zh],
+          [L.apiBenchTag, IS_EN ? r.api_bench_en : r.api_bench_zh],
+          [L.latencyTag, IS_EN ? r.latency_en : r.latency_zh],
+          [L.caveatTag, IS_EN ? r.caveat_en : r.caveat_zh]
+        ];
+        for (var k = 0; k < rows.length; k++) {
+          var div = doc.createElement("div");
+          div.className = "eco-recipe-row";
+          var st = doc.createElement("strong");
+          st.textContent = rows[k][0] + "：";
+          if (IS_EN) st.textContent = rows[k][0] + ": ";
+          div.appendChild(st);
+          div.appendChild(doc.createTextNode(rows[k][1]));
+          card.appendChild(div);
+        }
+
+        var linksRow = doc.createElement("div");
+        linksRow.className = "eco-recipe-links";
+        for (var li = 0; li < r.links.length; li++) {
+          var lk = r.links[li];
+          var href = lk.href;
+          if (IS_EN && href.indexOf("assets/readme/lab/") !== -1 && href.indexOf("?lang=en") === -1) {
+            href += "?lang=en";
+          }
+          if (isSafeHref(href)) {
+            var a = doc.createElement("a");
+            a.className = "eco-mini-btn";
+            a.href = href;
+            a.textContent = IS_EN ? lk.label_en : lk.label_zh;
+            linksRow.appendChild(a);
+          }
+        }
+        var btnCalc = doc.createElement("button");
+        btnCalc.type = "button";
+        btnCalc.className = "eco-mini-btn";
+        btnCalc.textContent = L.jumpCalc;
+        btnCalc.addEventListener("click", function () { activateTab("tab-pricing", true); });
+        linksRow.appendChild(btnCalc);
+
+        var btnLic = doc.createElement("button");
+        btnLic.type = "button";
+        btnLic.className = "eco-mini-btn";
+        btnLic.textContent = L.jumpLic;
+        btnLic.addEventListener("click", function () { activateTab("tab-license", true); });
+        linksRow.appendChild(btnLic);
+
+        card.appendChild(linksRow);
+        listEl.appendChild(card);
+      }
+    }
+
+    [selScene, selHw, selLic, selLang].forEach(function (el) {
+      el.addEventListener("change", renderWizard);
+    });
+    renderWizard();
+  }
+
+  /* ---------------- Tab 2: Commercial Pricing (4 Full Tables) + 3-Track Calculator ---------------- */
+
+  function mountPricingTab() {
+    var panel = doc.getElementById("tab-pricing");
+    if (!panel) return;
+
+    /* If v1 HTML put lifecycle inside tab-pricing, hide old life-body here (moved to Tab 6) */
+    var oldLifeBody = doc.getElementById("life-body");
+    if (oldLifeBody && panel.contains(oldLifeBody)) {
+      var oldWrap = oldLifeBody.closest ? oldLifeBody.closest(".table-wrap") : null;
+      if (oldWrap) {
+        var prevH2 = oldWrap.previousElementSibling;
+        if (prevH2 && /^h[23]$/i.test(prevH2.tagName)) prevH2.hidden = true;
+        oldWrap.hidden = true;
+      }
+    }
+
+    /* Ensure calculator controls exist (reuse v1/v2 controls if present, else build them) */
+    if (!doc.getElementById("calc-bars")) {
+      var h2c = doc.createElement("h2");
+      h2c.textContent = L.calcTitle + " (" + (data.cutoff_date || "2026-12-25") + ")";
+      panel.appendChild(h2c);
+      var pc = doc.createElement("p");
+      pc.textContent = L.calcIntro;
+      panel.appendChild(pc);
+
+      var cg = doc.createElement("div");
+      cg.className = "calc-grid";
+      var sliderSpecs = [
+        ["calc-turns", "val-turns", L.turns, 1, 40, 1, 10],
+        ["calc-turnsec", "val-turnsec", L.turnSec, 10, 60, 5, 30],
+        ["calc-cache", "val-cache", L.cache, 0, 95, 5, 95],
+        ["calc-standby", "val-standby", L.standby, 0, 50, 5, 15],
+        ["calc-monthly", "val-monthly", L.monthly, 50000, 2000000, 50000, 300000]
+      ];
+      for (var s = 0; s < sliderSpecs.length; s++) {
+        var sp = sliderSpecs[s];
+        var lbl = doc.createElement("label");
+        lbl.className = "calc-field";
+        var head = doc.createElement("span");
+        head.className = "calc-field-head";
+        var s1 = doc.createElement("span");
+        s1.textContent = sp[2];
+        var s2 = doc.createElement("span");
+        s2.id = sp[1];
+        head.appendChild(s1);
+        head.appendChild(s2);
+        var inp = doc.createElement("input");
+        inp.id = sp[0];
+        inp.type = "range";
+        inp.min = String(sp[3]);
+        inp.max = String(sp[4]);
+        inp.step = String(sp[5]);
+        inp.value = String(sp[6]);
+        lbl.appendChild(head);
+        lbl.appendChild(inp);
+        cg.appendChild(lbl);
+      }
+      var togglesBox = doc.createElement("div");
+      togglesBox.className = "calc-field";
+      var t1 = doc.createElement("label");
+      t1.className = "calc-toggle";
+      var cb1 = doc.createElement("input");
+      cb1.id = "calc-video";
+      cb1.type = "checkbox";
+      var sp1 = doc.createElement("span");
+      sp1.textContent = L.videoToggle;
+      t1.appendChild(cb1);
+      t1.appendChild(sp1);
+      var t2 = doc.createElement("label");
+      t2.className = "calc-toggle";
+      var cb2 = doc.createElement("input");
+      cb2.id = "calc-ha";
+      cb2.type = "checkbox";
+      cb2.checked = true;
+      var sp2 = doc.createElement("span");
+      sp2.textContent = L.haToggle;
+      t2.appendChild(cb2);
+      t2.appendChild(sp2);
+      togglesBox.appendChild(t1);
+      togglesBox.appendChild(t2);
+      cg.appendChild(togglesBox);
+      panel.appendChild(cg);
+
+      var bars = doc.createElement("div");
+      bars.id = "calc-bars";
+      bars.className = "calc-bars";
+      bars.setAttribute("aria-live", "polite");
+      panel.appendChild(bars);
+
+      var h3b = doc.createElement("h3");
+      h3b.textContent = L.beHeading;
+      panel.appendChild(h3b);
+
+      var beWrap = doc.createElement("div");
+      beWrap.className = "table-wrap";
+      var beTbl = doc.createElement("table");
+      beTbl.className = "eco-table";
+      var beHead = doc.createElement("thead");
+      var beTr = doc.createElement("tr");
+      for (var c = 0; c < L.beCols.length; c++) {
+        var th = doc.createElement("th");
+        th.scope = "col";
+        th.textContent = L.beCols[c];
+        beTr.appendChild(th);
+      }
+      beHead.appendChild(beTr);
+      var beBody = doc.createElement("tbody");
+      beBody.id = "calc-be-body";
+      beTbl.appendChild(beHead);
+      beTbl.appendChild(beBody);
+      beWrap.appendChild(beTbl);
+      panel.appendChild(beWrap);
+    }
+
+    var calcBars = doc.getElementById("calc-bars");
+    var calcBeBody = doc.getElementById("calc-be-body");
+    var inTurns = doc.getElementById("calc-turns");
+    var inTurnSec = doc.getElementById("calc-turnsec");
+    var inCache = doc.getElementById("calc-cache");
+    var inVideo = doc.getElementById("calc-video");
+    var inStandby = doc.getElementById("calc-standby");
+    var inMonthly = doc.getElementById("calc-monthly");
+    var inHa = doc.getElementById("calc-ha");
+
+    function updateCalculator() {
+      if (!calcBars || !data.pricing_tracks) return;
+      var K = Number(inTurns ? inTurns.value : 10);
+      var turnSec = Number(inTurnSec ? inTurnSec.value : 30);
+      var cachePct = Number(inCache ? inCache.value : 95);
+      var videoOn = Boolean(inVideo && inVideo.checked);
+      var standbyPct = Number(inStandby ? inStandby.value : 15);
+      var monthlyMins = Number(inMonthly ? inMonthly.value : 300000);
+      var dualHa = Boolean(!inHa || inHa.checked);
+
+      var calc = computeThreeTrackCosts(
+        { turnsK: K, turnSec: turnSec, cachePct: cachePct, videoOn: videoOn, standbyPct: standbyPct, monthlyMins: monthlyMins, dualHa: dualHa },
+        data.pricing_tracks.self_hosted
+      );
+
+      var lblMap = IS_EN ? {
+        "val-turns": K + " turns",
+        "val-turnsec": turnSec + " s/turn (" + calc.callMins.toFixed(1) + " min total)",
+        "val-cache": cachePct + "%",
+        "val-standby": standbyPct + "%",
+        "val-monthly": Math.round(monthlyMins / 1000) + "k min/mo"
+      } : {
+        "val-turns": K + " 轮",
+        "val-turnsec": turnSec + " 秒/轮（总计 " + calc.callMins.toFixed(1) + " 分钟）",
+        "val-cache": cachePct + "%",
+        "val-standby": standbyPct + "%",
+        "val-monthly": Math.round(monthlyMins / 10000) + " 万分钟/月"
+      };
+      Object.keys(lblMap).forEach(function (id) {
+        var el = doc.getElementById(id);
+        if (el) el.textContent = lblMap[id];
+      });
+
+      var rows = [
+        {
+          name: IS_EN ? "Meta Muse Realtime Voice (per-sec audio)" : "Meta Muse Realtime Voice（纯语音按秒）",
+          cost: calc.metaMuse,
+          detail: IS_EN
+            ? (videoOn ? "Audio-only full-duplex ($0.02/min; no native video input)" : "Linear $0.02/min, immune to O(K^2) turn growth")
+            : (videoOn ? "仅支持纯语音全双工（不含原生视频输入）· $0.02/min + 异步委派" : "按秒线性 $0.02/min，不随轮次 K 膨胀")
+        },
+        {
+          name: IS_EN
+            ? ("Google gemini-live-1 (Token + " + cachePct + "% implicit cache)")
+            : ("Google gemini-live-1（Token + " + cachePct + "% 隐式缓存）"),
+          cost: calc.geminiLive1PerMin,
+          detail: IS_EN
+            ? ("Without cache (0%): " + fmtUsd(calc.geminiLive1NoCache) + "/min" + (videoOn ? " (incl. 1 FPS video $0.015/min)" : ""))
+            : ("若关缓存（0%）同参数将涨至 " + fmtUsd(calc.geminiLive1NoCache) + "/min" + (videoOn ? "（含 1 FPS 视频 $0.015/min）" : ""))
+        },
+        {
+          name: IS_EN
+            ? ("OpenAI gpt-live-1.2 (" + (videoOn ? "AV $0.07/min" : "Audio $0.05/min") + " + backend LLM)")
+            : ("OpenAI gpt-live-1.2（" + (videoOn ? "音视频 $0.07/min" : "纯音频 $0.05/min") + " + 后端 LLM）"),
+          cost: calc.gptLive12,
+          detail: IS_EN
+            ? "Per-second media + $0.02/min standby + ~$0.008/min cached backend LLM"
+            : "前端按秒 + 待机 $0.02/min + 后端缓存 LLM 约 $0.008/min"
+        },
+        {
+          name: IS_EN ? "xAI Grok Voice 3.0 ($0.08/min)" : "xAI Grok Voice 3.0（按秒 $0.08/min）",
+          cost: calc.xaiGrok,
+          detail: IS_EN ? "Includes ZDR / DTMF / remote MCP (audio-only)" : "含 ZDR 零留存 / DTMF / 远程 MCP（纯语音）"
+        },
+        {
+          name: IS_EN
+            ? ("Google gemini-live-duplex-1 (" + (videoOn ? "AV $0.105/min" : "Audio $0.09/min") + ")")
+            : ("Google gemini-live-duplex-1（" + (videoOn ? "音视频 $0.105/min" : "纯音频 $0.09/min") + "）"),
+          cost: calc.geminiDuplex1,
+          detail: IS_EN ? "Native full-duplex linear billing + $0.02/min standby" : "真全双工按秒线性计费 + 待机 $0.02/min（不含后台思考 token）"
+        },
+        {
+          name: IS_EN
+            ? ("Self-Hosted Open Omni (" + (dualHa ? "Dual-GPU HA " : "Single-floor ") + fmtMoney(calc.fixedMonth) + "/mo)")
+            : ("自建开源全模态（" + (dualHa ? "双卡 HA 固定 " : "理论单卡下限 ") + fmtMoney(calc.fixedMonth) + "/月）"),
+          cost: calc.selfHostPerMin,
+          detail: IS_EN
+            ? ("Amortized over " + Math.round(monthlyMins / 1000) + "k min/mo + " + fmtUsd(calc.marginal) + "/min compute/transport")
+            : ("按月通话 " + Math.round(monthlyMins / 10000) + " 万分钟摊薄 + 边际算力传输 " + fmtUsd(calc.marginal) + "/min")
+        }
+      ];
+
+      var maxCost = 0.01;
+      var minCost = 999;
+      for (var r = 0; r < rows.length; r++) {
+        if (rows[r].cost > maxCost) maxCost = rows[r].cost;
+        if (rows[r].cost < minCost) minCost = rows[r].cost;
+      }
+
+      clear(calcBars);
+      for (var j = 0; j < rows.length; j++) {
+        var item = rows[j];
+        var wrap = doc.createElement("div");
+        wrap.className = "calc-bar-row";
+        var top = doc.createElement("div");
+        top.className = "calc-bar-top";
+        var nm = doc.createElement("span");
+        nm.textContent = item.name;
+        var val = doc.createElement("span");
+        val.textContent = IS_EN
+          ? (fmtUsd(item.cost) + " / min (~" + fmtMoney(item.cost * monthlyMins) + "/mo)")
+          : (fmtUsd(item.cost) + " / 分钟（月账单约 " + fmtMoney(item.cost * monthlyMins) + "）");
+        top.appendChild(nm);
+        top.appendChild(val);
+        wrap.appendChild(top);
+
+        var track = doc.createElement("div");
+        track.className = "calc-bar-track";
+        var fill = doc.createElement("div");
+        var pct = Math.max(4, Math.min(100, (item.cost / maxCost) * 100));
+        var cls = "calc-bar-fill";
+        if (item.cost <= minCost * 1.15) cls += " calc-bar-fill--best";
+        else if (item.cost >= 0.08) cls += " calc-bar-fill--high";
+        else if (item.cost >= 0.05) cls += " calc-bar-fill--warn";
+        fill.className = cls;
+        fill.style.width = pct.toFixed(1) + "%";
+        track.appendChild(fill);
+        wrap.appendChild(track);
+
+        var sub = doc.createElement("div");
+        sub.className = "calc-bar-sub";
+        sub.textContent = item.detail;
+        wrap.appendChild(sub);
+        calcBars.appendChild(wrap);
+      }
+
+      if (calcBeBody) {
+        clear(calcBeBody);
+        for (var b = 0; b < rows.length - 1; b++) {
+          var apiRow = rows[b];
+          var tr = doc.createElement("tr");
+          var td1 = doc.createElement("td");
+          td1.textContent = apiRow.name;
+          var td2 = doc.createElement("td");
+          td2.textContent = fmtUsd(apiRow.cost) + "/min";
+          var td3 = doc.createElement("td");
+          var diff = apiRow.cost - calc.marginal;
+          if (diff <= 0.0005) {
+            td3.textContent = IS_EN ? "Never breaks even (API <= marginal cost)" : "自建永不回本（API 低于边际成本）";
+          } else {
+            var mStar = Math.ceil(calc.fixedMonth / diff);
+            var verdict = monthlyMins >= mStar
+              ? (IS_EN ? "At this volume: Self-host saves more" : "当前规模：自建更省")
+              : (IS_EN ? "At this volume: Commercial API is cheaper" : "当前规模：用 API 更省");
+            td3.textContent = Math.round(mStar).toLocaleString("en-US") + (IS_EN ? " min/mo (" : " 分钟/月（") + verdict + (IS_EN ? ")" : "）");
+          }
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tr.appendChild(td3);
+          calcBeBody.appendChild(tr);
+        }
+      }
+    }
+
+    [inTurns, inTurnSec, inCache, inVideo, inStandby, inMonthly, inHa].forEach(function (ctrl) {
+      if (!ctrl) return;
+      ctrl.addEventListener("input", updateCalculator);
+      ctrl.addEventListener("change", updateCalculator);
+    });
+    updateCalculator();
+
+    /* ---- Render ALL 4 Previously-Missing Commercial Pricing Tables ---- */
+    var cp = data.commercial_pricing || (data.pricing_tracks && data.pricing_tracks.reference_tables) || {};
+    var sttList = cp.streaming_stt_usd_per_min || cp.streaming_stt || [];
+    var ttsList = cp.streaming_tts_rates || cp.streaming_tts || [];
+    var s2sList = cp.native_s2s_apis || [];
+    var archList = cp.architecture_cost_comparison_usd_per_min || cp.architecture_comparison || [];
+    var orchList = cp.orchestration_platforms || [];
+    var wl = cp.reference_workload || {};
+
+    var tablesHost = doc.getElementById("pricing-ref-tables") || doc.getElementById("pricing-full-tables");
+    if (!tablesHost) {
+      tablesHost = doc.createElement("div");
+      tablesHost.id = "pricing-ref-tables";
+      panel.appendChild(tablesHost);
+    }
+    clear(tablesHost);
+
+    var secH2 = doc.createElement("h2");
+    secH2.className = "eco-subsec-title";
+    secH2.textContent = L.pricingTablesTitle;
+    tablesHost.appendChild(secH2);
+
+    if (wl && wl.duration_min) {
+      var wlBar = doc.createElement("div");
+      wlBar.className = "eco-workload-bar";
+      wlBar.textContent =
+        L.refWorkloadPrefix +
+        wl.duration_min + (IS_EN ? " min call, " : " 分钟通话，") +
+        wl.turns + (IS_EN ? " turns, " : " 轮对话，") +
+        (wl.agent_chars_synthesized || 2040) + (IS_EN ? " synthesized chars, " : " 合成字符，") +
+        (wl.barge_in_tts_waste_pct || 20) + (IS_EN ? "% barge-in TTS waste, " : "% 打断废音损耗，") +
+        (wl.system_prompt_text_tokens || 1000) + " sys-prompt tokens.";
+      tablesHost.appendChild(wlBar);
+    }
+
+    var filterBar = doc.createElement("div");
+    filterBar.className = "wb-toolbar";
+    var pricingFilter = doc.createElement("input");
+    pricingFilter.id = "pricing-tables-filter";
+    pricingFilter.className = "wb-search";
+    pricingFilter.type = "search";
+    pricingFilter.autocomplete = "off";
+    pricingFilter.placeholder = L.pricingFilterPh;
+    filterBar.appendChild(pricingFilter);
+    tablesHost.appendChild(filterBar);
+
+    var tablesContainer = doc.createElement("div");
+    tablesHost.appendChild(tablesContainer);
+
+    function appendStaticTable(parent, title, headers, rowsData) {
+      var h3 = doc.createElement("h3");
+      h3.className = "eco-subsec-title";
+      h3.textContent = title + " (" + rowsData.length + ")";
+      parent.appendChild(h3);
+
+      var wrap = doc.createElement("div");
+      wrap.className = "table-wrap";
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", title);
+      var tbl = doc.createElement("table");
+      tbl.className = "eco-table";
+      var thead = doc.createElement("thead");
+      var trh = doc.createElement("tr");
+      for (var c = 0; c < headers.length; c++) {
+        var th = doc.createElement("th");
+        th.scope = "col";
+        th.textContent = headers[c];
+        trh.appendChild(th);
+      }
+      thead.appendChild(trh);
+      var tbody = doc.createElement("tbody");
+      for (var r = 0; r < rowsData.length; r++) {
+        var tr = doc.createElement("tr");
+        for (var j = 0; j < rowsData[r].length; j++) {
+          var td = doc.createElement("td");
+          td.textContent = rowsData[r][j] === null || rowsData[r][j] === undefined ? "—" : String(rowsData[r][j]);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(thead);
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      parent.appendChild(wrap);
+    }
+
+    function renderAllPricingTables() {
+      clear(tablesContainer);
+      var q = norm(pricingFilter.value);
+      function matchQ(obj) {
+        return !q || norm(JSON.stringify(obj)).indexOf(q) !== -1;
+      }
+
+      /* 1. Streaming STT */
+      var sttRows = sttList.filter(matchQ).map(function (r) {
+        return [
+          r.provider_model || "",
+          formatCommercialRate(r, "stt", LANG),
+          r.billing_basis || "—",
+          r.note || "—"
+        ];
+      });
+      appendStaticTable(
+        tablesContainer,
+        L.tblSttTitle,
+        IS_EN ? ["Provider & Model", "USD / Min", "Billing Basis", "Notes"] : ["厂商与模型", "每分钟单价 (USD)", "计费口径", "说明"],
+        sttRows
+      );
+
+      /* 2. Streaming TTS */
+      var ttsRows = ttsList.filter(matchQ).map(function (r) {
+        return [
+          r.provider_model || "",
+          formatCommercialRate(r, "tts", LANG),
+          formatCommercialRate(r, "tts_callmin", LANG),
+          r.billing_basis || "—",
+          r.note || "—"
+        ];
+      });
+      appendStaticTable(
+        tablesContainer,
+        L.tblTtsTitle,
+        IS_EN ? ["Provider & Model", "Published Unit Rate", "Est. $/Call-Min", "Billing Basis", "Notes"] : ["厂商与模型", "官方标价", "参考通话折算 $/min", "计费口径", "说明与调价提示"],
+        ttsRows
+      );
+
+      /* 3. Native S2S APIs */
+      var s2sRows = s2sList.filter(matchQ).map(function (r) {
+        return [
+          r.provider_model || "",
+          formatCommercialRate(r, "s2s", LANG),
+          r.billing_basis || "—",
+          r.note || "—"
+        ];
+      });
+      appendStaticTable(
+        tablesContainer,
+        L.tblS2sTitle,
+        IS_EN ? ["Provider & Endpoint", "Effective Rate & Cache", "Billing Model", "Notes"] : ["厂商与实时端点", "单价与缓存机制", "计费方式", "说明"],
+        s2sRows
+      );
+
+      /* 4. Orchestration Platforms + Architecture Cost Comparison */
+      var combinedArchRows = [];
+      orchList.filter(matchQ).forEach(function (o) {
+        var rng = Array.isArray(o.platform_overhead_usd_per_min_range)
+          ? (fmtUsd(o.platform_overhead_usd_per_min_range[0], 3) + "–" + fmtUsd(o.platform_overhead_usd_per_min_range[1], 3) + "/min")
+          : (Array.isArray(o.all_in_est_usd_per_min_range)
+              ? ("All-in " + fmtUsd(o.all_in_est_usd_per_min_range[0], 3) + "–" + fmtUsd(o.all_in_est_usd_per_min_range[1], 3) + "/min")
+              : "—");
+        combinedArchRows.push([
+          (IS_EN ? "[Platform] " : "【编排平台】") + (o.platform || ""),
+          rng,
+          o.pricing_model || o.billing_basis || "—",
+          o.note || "—"
+        ]);
+      });
+      archList.filter(matchQ).forEach(function (a) {
+        var rng = (typeof a.usd_per_min_low === "number" && typeof a.usd_per_min_high === "number")
+          ? (fmtUsd(a.usd_per_min_low, 4) + "–" + fmtUsd(a.usd_per_min_high, 4) + "/min")
+          : "—";
+        combinedArchRows.push([
+          (IS_EN ? "[Architecture] " : "【端到端架构】") + (a.stack || ""),
+          rng,
+          IS_EN ? "End-to-end call-minute estimate" : "端到端通话每分钟综合估算",
+          a.note || "—"
+        ]);
+      });
+      appendStaticTable(
+        tablesContainer,
+        L.tblOrchTitle,
+        IS_EN ? ["Platform / Architecture Stack", "USD / Min Range", "Pricing Basis", "Notes"] : ["编排平台 / 架构路线", "每分钟成本区间 (USD)", "计价口径", "说明"],
+        combinedArchRows
+      );
+    }
+
+    pricingFilter.addEventListener("input", renderAllPricingTables);
+    renderAllPricingTables();
+  }
+
+  /* ---------------- Tab 3: Seven Same-Harness SOTA Matrices ---------------- */
+
+  function mountSotaTab() {
+    var panel = doc.getElementById("tab-sota");
+    if (!panel) return;
+    var sotaChips = doc.getElementById("sota-chips");
+    var sotaProto = doc.getElementById("sota-proto");
+    var sotaSubChips = doc.getElementById("sota-subchips");
+    var sotaFilter = doc.getElementById("sota-filter");
+    var sotaHead = doc.getElementById("sota-thead");
+    var sotaBody = doc.getElementById("sota-tbody");
+
+    if (!sotaChips || !sotaHead || !sotaBody) {
+      clear(panel);
+      sotaChips = doc.createElement("div"); sotaChips.id = "sota-chips"; sotaChips.className = "wb-chips"; panel.appendChild(sotaChips);
+      sotaProto = doc.createElement("div"); sotaProto.id = "sota-proto"; sotaProto.className = "eco-proto"; panel.appendChild(sotaProto);
+      sotaSubChips = doc.createElement("div"); sotaSubChips.id = "sota-subchips"; sotaSubChips.className = "wb-chips"; panel.appendChild(sotaSubChips);
+      var tb = doc.createElement("div"); tb.className = "wb-toolbar";
+      sotaFilter = doc.createElement("input"); sotaFilter.id = "sota-filter"; sotaFilter.className = "wb-search"; sotaFilter.type = "search";
+      tb.appendChild(sotaFilter); panel.appendChild(tb);
+      var tw = doc.createElement("div"); tw.className = "table-wrap";
+      var tbl = doc.createElement("table"); tbl.className = "eco-table";
+      sotaHead = doc.createElement("thead"); sotaHead.id = "sota-thead";
+      sotaBody = doc.createElement("tbody"); sotaBody.id = "sota-tbody";
+      tbl.appendChild(sotaHead); tbl.appendChild(sotaBody); tw.appendChild(tbl); panel.appendChild(tw);
+    }
+
+    /* Add commercial/openness & parameter-size filters into toolbar */
+    var toolbar = sotaFilter ? sotaFilter.parentNode : null;
+    var selOpen = doc.getElementById("sota-open-filter");
+    var selParam = doc.getElementById("sota-param-filter");
+    if (toolbar && !selOpen) {
+      selOpen = doc.createElement("select");
+      selOpen.id = "sota-open-filter";
+      selOpen.className = "wb-select";
+      L.sotaOpenFilter.forEach(function (pair) {
+        var o = doc.createElement("option"); o.value = pair[0]; o.textContent = pair[1]; selOpen.appendChild(o);
+      });
+      toolbar.appendChild(selOpen);
+    }
+    if (toolbar && !selParam) {
+      selParam = doc.createElement("select");
+      selParam.id = "sota-param-filter";
+      selParam.className = "wb-select";
+      L.sotaParamFilter.forEach(function (pair) {
+        var o = doc.createElement("option"); o.value = pair[0]; o.textContent = pair[1]; selParam.appendChild(o);
+      });
+      toolbar.appendChild(selParam);
+    }
+
+    var sotaState = { mIdx: 0, tIdx: 0 };
+
+    function renderSota() {
+      var mats = Array.isArray(data.sota_matrices) ? data.sota_matrices : [];
+      if (!mats.length) return;
+      if (sotaState.mIdx >= mats.length) sotaState.mIdx = 0;
+      var mat = mats[sotaState.mIdx];
+
+      clear(sotaChips);
+      for (var i = 0; i < mats.length; i++) {
+        (function (idx, m) {
+          var btn = doc.createElement("button");
+          btn.type = "button";
+          btn.className = "wb-chip" + (idx === sotaState.mIdx ? " is-active" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", idx === sotaState.mIdx ? "true" : "false");
+          btn.textContent = (idx + 1) + ". " + m.title + " (" + m.total_rows + ")";
+          btn.addEventListener("click", function () {
+            sotaState.mIdx = idx;
+            sotaState.tIdx = 0;
+            renderSota();
+          });
+          sotaChips.appendChild(btn);
+        })(i, mats[i]);
+      }
+
+      if (sotaProto) {
+        clear(sotaProto);
+        var p1 = doc.createElement("p");
+        p1.textContent = (IS_EN ? "Chapter: " : "归属章节：") + mat.chapter_ref + (IS_EN ? " | Dataset: " : " ｜ 数据集与划分：") + ((mat.protocol && mat.protocol.dataset) || "—");
+        var p2 = doc.createElement("p");
+        p2.textContent = (IS_EN ? "Metric: " : "指标口径：") + ((mat.protocol && mat.protocol.metric) || "—") + (IS_EN ? " | Baseline: " : " ｜ 基线：") + ((mat.protocol && mat.protocol.baseline) || "—");
+        var p3 = doc.createElement("p");
+        p3.textContent = (IS_EN ? "Same-Harness Caveat: " : "同口径警示：") + ((mat.protocol && mat.protocol.caveat) || "—");
+        sotaProto.appendChild(p1);
+        sotaProto.appendChild(p2);
+        sotaProto.appendChild(p3);
+      }
+
+      var tables = Array.isArray(mat.tables) ? mat.tables : [];
+      if (sotaState.tIdx >= tables.length) sotaState.tIdx = 0;
+      if (sotaSubChips) {
+        clear(sotaSubChips);
+        for (var t = 0; t < tables.length; t++) {
+          (function (tidx, tbl) {
+            var b = doc.createElement("button");
+            b.type = "button";
+            b.className = "wb-chip" + (tidx === sotaState.tIdx ? " is-active" : "");
+            b.setAttribute("role", "tab");
+            b.setAttribute("aria-selected", tidx === sotaState.tIdx ? "true" : "false");
+            b.textContent = tbl.label + " (" + tbl.rows.length + ")";
+            b.addEventListener("click", function () {
+              sotaState.tIdx = tidx;
+              renderSota();
+            });
+            sotaSubChips.appendChild(b);
+          })(t, tables[t]);
+        }
+      }
+
+      clear(sotaHead);
+      clear(sotaBody);
+      if (!tables.length) return;
+      var tbl = tables[sotaState.tIdx];
+      var cols = tbl.columns || [];
+      var trH = doc.createElement("tr");
+      for (var c = 0; c < cols.length; c++) {
+        var th = doc.createElement("th");
+        th.scope = "col";
+        th.textContent = cols[c];
+        trH.appendChild(th);
+      }
+      sotaHead.appendChild(trH);
+
+      var q = norm(sotaFilter ? sotaFilter.value : "");
+      var fOpen = selOpen ? selOpen.value : "ALL";
+      var fParam = selParam ? selParam.value : "ALL";
+      for (var r = 0; r < tbl.rows.length; r++) {
+        var row = tbl.rows[r];
+        if (q) {
+          var rowBlob = "";
+          for (var ci = 0; ci < cols.length; ci++) rowBlob += " " + String(row[cols[ci]] || "");
+          if (norm(rowBlob).indexOf(q) === -1) continue;
+        }
+        if (fOpen !== "ALL" || fParam !== "ALL") {
+          var clsInfo = classifySotaRow(row, cols);
+          if (fOpen !== "ALL" && clsInfo.openness !== fOpen) continue;
+          if (fParam !== "ALL" && clsInfo.paramSize !== fParam) continue;
+        }
+        var tr = doc.createElement("tr");
+        for (var cj = 0; cj < cols.length; cj++) {
+          var td = doc.createElement("td");
+          var val = row[cols[cj]];
+          td.textContent = val === null || val === undefined ? "—" : String(val);
+          tr.appendChild(td);
+        }
+        sotaBody.appendChild(tr);
+      }
+    }
+
+    if (sotaFilter) sotaFilter.addEventListener("input", renderSota);
+    if (selOpen) selOpen.addEventListener("change", renderSota);
+    if (selParam) selParam.addEventListener("change", renderSota);
+    renderSota();
+  }
+
+  /* ---------------- Tab 4: Four-Layer License Traffic Light ---------------- */
+
+  function mountLicenseTab() {
+    var licQ = doc.getElementById("lic-q");
+    var licLightRow = doc.getElementById("lic-lights");
+    var licLayerRow = doc.getElementById("lic-layers");
+    var licBody = doc.getElementById("lic-body");
+    var licStatus = doc.getElementById("lic-status");
+    if (!licBody) return;
+
+    var licLight = "ALL";
+    var licLayer = "ALL";
+    var LAYER_EN_TO_ZH = { Code: "代码层", Weights: "权重层", Data: "数据层", Dependencies: "依赖层" };
+
+    function renderLicenses() {
+      var items = Array.isArray(data.license_gotchas) ? data.license_gotchas : [];
+      var redC = 0, yellowC = 0, greenC = 0;
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].light === "red") redC += 1;
+        else if (items[k].light === "yellow") yellowC += 1;
+        else greenC += 1;
+      }
+
+      if (licLightRow && !licLightRow.children.length) {
+        ["ALL", "red", "yellow", "green"].forEach(function (lk) {
+          var btn = doc.createElement("button");
+          btn.type = "button";
+          btn.className = "wb-chip" + (licLight === lk ? " is-active" : "");
+          btn.textContent = L.licLights[lk];
+          btn.addEventListener("click", function () {
+            licLight = lk;
+            Array.prototype.forEach.call(licLightRow.children, function (b, idx) {
+              b.classList.toggle("is-active", ["ALL", "red", "yellow", "green"][idx] === licLight);
+            });
+            renderLicenses();
+          });
+          licLightRow.appendChild(btn);
+        });
+      }
+
+      if (licLayerRow && !licLayerRow.children.length) {
+        L.licLayers.forEach(function (ly) {
+          var btn = doc.createElement("button");
+          btn.type = "button";
+          btn.className = "wb-chip" + (licLayer === ly ? " is-active" : "");
+          btn.textContent = ly === "ALL" ? L.licAllLayers : ly;
+          btn.addEventListener("click", function () {
+            licLayer = ly;
+            Array.prototype.forEach.call(licLayerRow.children, function (b, idx) {
+              b.classList.toggle("is-active", L.licLayers[idx] === licLayer);
+            });
+            renderLicenses();
+          });
+          licLayerRow.appendChild(btn);
+        });
+      }
+
+      clear(licBody);
+      var q = norm(licQ ? licQ.value : "");
+      var shown = 0;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (licLight !== "ALL" && it.light !== licLight) continue;
+        if (licLayer !== "ALL") {
+          var layersArr = Array.isArray(it.layers) ? it.layers : [];
+          var altLayer = LAYER_EN_TO_ZH[licLayer] || licLayer;
+          if (layersArr.indexOf(licLayer) === -1 && layersArr.indexOf(altLayer) === -1) continue;
+        }
+        if (q && norm(it.id + " " + it.project + " " + it.code + " " + it.trap).indexOf(q) === -1) continue;
+        shown += 1;
+
+        var tr = doc.createElement("tr");
+        var td0 = doc.createElement("td");
+        var c0 = doc.createElement("code");
+        c0.textContent = it.id;
+        td0.appendChild(c0);
+        tr.appendChild(td0);
+
+        var td1 = doc.createElement("td");
+        var pill = doc.createElement("span");
+        pill.className = "eco-pill eco-pill--" + (it.light === "red" ? "red" : (it.light === "yellow" ? "yellow" : "green"));
+        pill.textContent = IS_EN
+          ? (it.light === "red" ? "Red" : (it.light === "yellow" ? "Yellow" : "Green"))
+          : (it.light === "red" ? "红灯" : (it.light === "yellow" ? "黄灯" : "绿灯"));
+        td1.appendChild(pill);
+        tr.appendChild(td1);
+
+        var td2 = doc.createElement("td");
+        td2.textContent = it.project;
+        var lyDiv = doc.createElement("div");
+        lyDiv.className = "gl-en";
+        lyDiv.textContent = (IS_EN ? "Layers: " : "触发层：") + (it.layers || []).join(" / ") + (IS_EN ? " · Code: " : " · 代码：") + it.code;
+        td2.appendChild(lyDiv);
+        tr.appendChild(td2);
+
+        var td3 = doc.createElement("td");
+        td3.textContent = it.trap;
+        tr.appendChild(td3);
+        licBody.appendChild(tr);
+      }
+      if (licStatus) licStatus.textContent = L.licStatus(shown, items.length, redC, yellowC, greenC);
+    }
+
+    if (licQ) licQ.addEventListener("input", renderLicenses);
+    renderLicenses();
+  }
+
+  /* ---------------- Tab 5: Evaluation Metric Rulers (7 Metrics) ---------------- */
+
+  function mountMetricsTab() {
+    var box = doc.getElementById("metric-rulers");
+    if (!box) return;
+    clear(box);
+    var list = Array.isArray(data.metric_rulers) ? data.metric_rulers : [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var card = doc.createElement("article");
+      card.className = "ruler-card";
+
+      var head = doc.createElement("div");
+      head.className = "ruler-head";
+      var h3 = doc.createElement("h3");
+      h3.textContent = IS_EN ? (m.name_en || m.name) : m.name;
+      var dir = doc.createElement("span");
+      dir.className = "gl-badge";
+      dir.textContent = (IS_EN ? (m.direction_en || m.direction) : m.direction) + (IS_EN ? " · Unit: " : " · 单位：") + (IS_EN ? (m.unit_en || m.unit) : m.unit);
+      head.appendChild(h3);
+      head.appendChild(dir);
+      card.appendChild(head);
+
+      var tiers = doc.createElement("div");
+      tiers.className = "ruler-tiers";
+      for (var t = 0; t < (m.tiers || []).length; t++) {
+        var trItem = m.tiers[t];
+        var tdv = doc.createElement("div");
+        tdv.className = "ruler-tier ruler-tier--" + trItem.level;
+        var st = doc.createElement("strong");
+        st.textContent = (IS_EN ? (trItem.label_en || trItem.label) : trItem.label) + " · " + (IS_EN ? (trItem.range_en || trItem.range) : trItem.range);
+        var desc = doc.createElement("div");
+        desc.textContent = IS_EN ? (trItem.feel_en || trItem.feel) : trItem.feel;
+        tdv.appendChild(st);
+        tdv.appendChild(desc);
+        tiers.appendChild(tdv);
+      }
+      card.appendChild(tiers);
+
+      var rl = doc.createElement("p");
+      rl.className = "ruler-redline";
+      rl.textContent = L.redlinePrefix + (IS_EN ? (m.redline_en || m.redline) : m.redline) + " ";
+      if (m.chapter_url && isSafeHref(m.chapter_url)) {
+        var a = doc.createElement("a");
+        a.href = m.chapter_url;
+        a.textContent = L.gotoChapter;
+        rl.appendChild(a);
+      }
+      card.appendChild(rl);
+      box.appendChild(card);
+    }
+  }
+
+  /* ---------------- Tab 6: Sunsets, Changelog & 268 Pinned Repos (Collapsible SHA) ---------------- */
+
+  function mountReposAndLifecycleTab() {
+    var panel = doc.querySelector('section[data-eco-panel="' + SIXTH_TAB_ID + '"]') || doc.getElementById(SIXTH_TAB_ID);
+    if (!panel) return;
+
+    /* 6A. API Sunset Countdown & Lifecycle Ledger (reuse existing #life-body inside Tab 6 if present) */
+    var existingLifeInTab6 = doc.getElementById("life-body");
+    var lifeBody = (existingLifeInTab6 && panel.contains(existingLifeInTab6)) ? existingLifeInTab6 : doc.getElementById("tab6-life-body");
+    var lifeSection = doc.getElementById("eco-lifecycle-block");
+    if (!lifeBody) {
+      lifeSection = doc.createElement("div");
+      lifeSection.id = "eco-lifecycle-block";
+      var h2Life = doc.createElement("h2");
+      h2Life.className = "eco-subsec-title";
+      h2Life.textContent = L.lifeTitle + " (" + (data.cutoff_date || "2026-12-25") + ")";
+      lifeSection.appendChild(h2Life);
+
+      var lifeWrap = doc.createElement("div");
+      lifeWrap.className = "table-wrap";
+      lifeWrap.setAttribute("tabindex", "0");
+      var lifeTbl = doc.createElement("table");
+      lifeTbl.className = "eco-table";
+      var lifeHead = doc.createElement("thead");
+      var lhTr = doc.createElement("tr");
+      (IS_EN ? ["Status / Countdown", "Provider & Endpoints", "Key Date", "Notes & Replacement"] : ["状态 / 倒计时", "厂商与 API 端点", "关键日期", "变更说明与替代方案"]).forEach(function (h) {
+        var th = doc.createElement("th"); th.scope = "col"; th.textContent = h; lhTr.appendChild(th);
+      });
+      lifeHead.appendChild(lhTr);
+      lifeBody = doc.createElement("tbody");
+      lifeBody.id = "tab6-life-body";
+      lifeTbl.appendChild(lifeHead);
+      lifeTbl.appendChild(lifeBody);
+      lifeWrap.appendChild(lifeTbl);
+      lifeSection.appendChild(lifeWrap);
+      panel.insertBefore(lifeSection, panel.firstChild);
+    }
+    if (lifeBody) {
+      clear(lifeBody);
+      var items = Array.isArray(data.api_lifecycle) ? data.api_lifecycle : [];
+      var badgeText = IS_EN ? {
+        shutdown: { txt: "Shutdown", cls: "eco-pill--red" },
+        critical: { txt: "Critical", cls: "eco-pill--red" },
+        warn: { txt: "Deprecated", cls: "eco-pill--yellow" },
+        caution: { txt: "Caution", cls: "eco-pill--yellow" },
+        active: { txt: "Active GA", cls: "eco-pill--green" }
+      } : {
+        shutdown: { txt: "已硬停服", cls: "eco-pill--red" },
+        critical: { txt: "高危倒计时", cls: "eco-pill--red" },
+        warn: { txt: "退市预警", cls: "eco-pill--yellow" },
+        caution: { txt: "边界提醒", cls: "eco-pill--yellow" },
+        active: { txt: "现役主力", cls: "eco-pill--green" }
+      };
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var tr = doc.createElement("tr");
+        var tdSt = doc.createElement("td");
+        var bm = badgeText[it.urgency] || badgeText.active;
+        var sp = doc.createElement("span");
+        sp.className = "eco-pill " + bm.cls;
+        if (typeof it.days_left === "number") {
+          sp.textContent = bm.txt + (IS_EN ? (" · " + it.days_left + "d left") : (" · 剩 " + it.days_left + " 天"));
+        } else {
+          sp.textContent = bm.txt;
+        }
+        tdSt.appendChild(sp);
+        tr.appendChild(tdSt);
+
+        var tdApi = doc.createElement("td");
+        var strong = doc.createElement("strong");
+        strong.textContent = it.provider + " · " + (it.apis || []).join(" / ");
+        tdApi.appendChild(strong);
+        tr.appendChild(tdApi);
+
+        var tdDate = doc.createElement("td");
+        tdDate.textContent = it.target_date || "—";
+        tr.appendChild(tdDate);
+
+        var tdNote = doc.createElement("td");
+        tdNote.textContent = (it.note || "") + (it.replacement ? (IS_EN ? (" [Replacement: " + it.replacement + "]") : (" 【建议替代：" + it.replacement + "】")) : "");
+        tr.appendChild(tdNote);
+        lifeBody.appendChild(tr);
+      }
+    }
+
+    /* 6B. Changelog & Errata Timeline (reuse #eco-changelog from v2 HTML if present) */
+    var errataBlock = doc.getElementById("eco-changelog") || doc.getElementById("eco-changelog-block");
+    var hasPresetChangelogHeading = Boolean(doc.getElementById("eco-changelog"));
+    if (!errataBlock) {
+      errataBlock = doc.createElement("div");
+      errataBlock.id = "eco-changelog-block";
+      if (lifeSection && lifeSection.parentNode) {
+        lifeSection.parentNode.insertBefore(errataBlock, lifeSection.nextSibling);
+      } else {
+        panel.appendChild(errataBlock);
+      }
+    }
+    clear(errataBlock);
+    var editions = Array.isArray(data.changelog_errata) ? data.changelog_errata : [];
+    if (editions.length) {
+      if (!hasPresetChangelogHeading) {
+        var h2Chg = doc.createElement("h2");
+        h2Chg.className = "eco-subsec-title";
+        h2Chg.textContent = L.changelogTitle;
+        errataBlock.appendChild(h2Chg);
+      }
+
+      var chgBar = doc.createElement("div");
+      chgBar.className = "wb-toolbar";
+      var chgInput = doc.createElement("input");
+      chgInput.id = "changelog-filter";
+      chgInput.className = "wb-search";
+      chgInput.type = "search";
+      chgInput.placeholder = L.changelogFilterPh;
+      chgBar.appendChild(chgInput);
+      errataBlock.appendChild(chgBar);
+
+      var chgList = doc.createElement("div");
+      errataBlock.appendChild(chgList);
+
+      function renderChangelog() {
+        clear(chgList);
+        var q = norm(chgInput.value);
+        for (var e = 0; e < editions.length; e++) {
+          var ed = editions[e];
+          var filteredItems = (ed.items || []).filter(function (row) {
+            return !q || norm(row.num + " " + row.location + " " + row.summary_zh + " " + row.check_en).indexOf(q) !== -1;
+          });
+          if (q && !filteredItems.length) continue;
+
+          var det = doc.createElement("details");
+          det.className = "eco-errata-details";
+          det.open = e === 0 || Boolean(q);
+          var sum = doc.createElement("summary");
+          sum.textContent =
+            ed.date + " · " + (IS_EN ? (ed.title_en || ed.title_zh) : (ed.title_zh || ed.title_en)) +
+            " (" + filteredItems.length + (IS_EN ? " entries)" : " 条核对记录)");
+          det.appendChild(sum);
+
+          var pSum = doc.createElement("p");
+          pSum.textContent = IS_EN ? (ed.summary_en || ed.summary_zh) : (ed.summary_zh || ed.summary_en);
+          det.appendChild(pSum);
+
+          if (filteredItems.length) {
+            var wrap = doc.createElement("div");
+            wrap.className = "table-wrap";
+            var tbl = doc.createElement("table");
+            tbl.className = "eco-table";
+            var thd = doc.createElement("thead");
+            var trh = doc.createElement("tr");
+            (IS_EN ? ["#", "Location", "Correction / Note", "Verification"] : ["编号", "位置", "修订与复核说明", "核验口径"]).forEach(function (h) {
+              var th = doc.createElement("th"); th.scope = "col"; th.textContent = h; trh.appendChild(th);
+            });
+            thd.appendChild(trh);
+            var tbd = doc.createElement("tbody");
+            for (var r = 0; r < filteredItems.length; r++) {
+              var row = filteredItems[r];
+              var tr = doc.createElement("tr");
+              [row.num, row.location, IS_EN ? (row.check_en || row.summary_zh) : row.summary_zh, IS_EN ? row.summary_zh : row.check_en].forEach(function (cellVal) {
+                var td = doc.createElement("td");
+                td.textContent = cellVal || "—";
+                tr.appendChild(td);
+              });
+              tbd.appendChild(tr);
+            }
+            tbl.appendChild(thd);
+            tbl.appendChild(tbd);
+            wrap.appendChild(tbl);
+            det.appendChild(wrap);
+          }
+          chgList.appendChild(det);
+        }
+      }
+      chgInput.addEventListener("input", renderChangelog);
+      renderChangelog();
+    }
+
+    /* 6C. 268 Pinned Repos with Collapsible SHA Column */
+    var repoQ = doc.getElementById("repo-q");
+    var repoCat = doc.getElementById("repo-cat");
+    var repoTier = doc.getElementById("repo-tier");
+    var repoStatus = doc.getElementById("repo-status");
+    var repoBody = doc.getElementById("repo-body");
+    if (!repoBody) return;
+
+    var repoHeading = doc.getElementById("eco-repos-heading") || (HAS_OPS_PANEL ? doc.getElementById("tab-repos") : null);
+    if (!repoHeading) {
+      repoHeading = doc.createElement("h2");
+      repoHeading.id = "eco-repos-heading";
+      repoHeading.className = "eco-subsec-title";
+      repoHeading.textContent = L.reposTitle;
+      if (errataBlock && errataBlock.parentNode) {
+        errataBlock.parentNode.insertBefore(repoHeading, errataBlock.nextSibling);
+      }
+    }
+
+    var repoTable = repoBody.closest ? repoBody.closest("table") : null;
+    if (repoTable) {
+      var ths = repoTable.querySelectorAll("thead th");
+      if (ths.length >= 5) {
+        ths[4].setAttribute("data-sha-col", "1");
+      }
+      /* Default collapsed SHA column */
+      repoTable.classList.add("eco-sha-hidden");
+    }
+
+    var shaToggleBtn = doc.getElementById("repo-sha-toggle");
+    if (!shaToggleBtn && repoQ && repoQ.parentNode) {
+      shaToggleBtn = doc.createElement("button");
+      shaToggleBtn.id = "repo-sha-toggle";
+      shaToggleBtn.type = "button";
+      shaToggleBtn.className = "wb-chip";
+      shaToggleBtn.setAttribute("aria-pressed", "false");
+      shaToggleBtn.textContent = L.toggleShaShow;
+      shaToggleBtn.addEventListener("click", function () {
+        if (!repoTable) return;
+        var hidden = repoTable.classList.toggle("eco-sha-hidden");
+        shaToggleBtn.setAttribute("aria-pressed", hidden ? "false" : "true");
+        shaToggleBtn.classList.toggle("is-active", !hidden);
+        shaToggleBtn.textContent = hidden ? L.toggleShaShow : L.toggleShaHide;
+      });
+      repoQ.parentNode.appendChild(shaToggleBtn);
+    }
+
+    var TIER_META = IS_EN ? {
+      permissive: { label: "Permissive", cls: "eco-pill--green" },
+      weak_copyleft: { label: "Weak Copyleft", cls: "eco-pill--yellow" },
+      community_threshold: { label: "Threshold / Community", cls: "eco-pill--yellow" },
+      strong_copyleft: { label: "Strong Copyleft GPL", cls: "eco-pill--red" },
+      non_commercial_research: { label: "Non-Commercial Only", cls: "eco-pill--red" }
+    } : {
+      permissive: { label: "宽松商用", cls: "eco-pill--green" },
+      weak_copyleft: { label: "弱著佐权", cls: "eco-pill--yellow" },
+      community_threshold: { label: "营收门槛", cls: "eco-pill--yellow" },
+      strong_copyleft: { label: "强著佐权 GPL/AGPL", cls: "eco-pill--red" },
+      non_commercial_research: { label: "仅限非商研究", cls: "eco-pill--red" }
+    };
+
+    if (repoCat && repoCat.options.length <= 1) {
+      var cats = Array.isArray(data.repo_categories) ? data.repo_categories : [];
+      for (var c = 0; c < cats.length; c++) {
+        var opt = doc.createElement("option");
+        opt.value = cats[c].label;
+        opt.textContent = cats[c].label + " (" + cats[c].count + ")";
+        repoCat.appendChild(opt);
+      }
+    }
+
+    function renderRepos() {
+      clear(repoBody);
+      var repos = Array.isArray(data.repos) ? data.repos : [];
+      var q = norm(repoQ ? repoQ.value : "");
+      var cat = repoCat ? repoCat.value : "ALL";
+      var tier = repoTier ? repoTier.value : "ALL";
+      var hits = [];
+      for (var i = 0; i < repos.length; i++) {
+        var r = repos[i];
+        if (cat !== "ALL" && r.cat_label !== cat) continue;
+        if (tier !== "ALL" && r.license_tier !== tier) continue;
+        if (q) {
+          var blob = norm(r.id + " " + r.name + " " + r.org + " " + r.cat_label + " " + r.code_license + " " + r.weight_license + " " + r.capabilities + " " + r.notes);
+          if (blob.indexOf(q) === -1) continue;
+        }
+        hits.push(r);
+      }
+      if (repoStatus) {
+        repoStatus.textContent = L.repoStatus(hits.length, repos.length, data.cutoff_date || "2026-12-25");
+      }
+      for (var k = 0; k < hits.length; k++) {
+        var item = hits[k];
+        var tr = doc.createElement("tr");
+
+        var tdId = doc.createElement("td");
+        var codeId = doc.createElement("code");
+        codeId.textContent = item.id;
+        tdId.appendChild(codeId);
+        tr.appendChild(tdId);
+
+        var tdName = doc.createElement("td");
+        if (item.url && /^https?:\/\//i.test(item.url) && isSafeHref(item.url)) {
+          var a = doc.createElement("a");
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = item.name;
+          tdName.appendChild(a);
+        } else {
+          tdName.textContent = item.name;
+        }
+        if (item.org) {
+          var orgDiv = doc.createElement("div");
+          orgDiv.className = "gl-en";
+          orgDiv.textContent = item.org + " · " + item.cat_code;
+          tdName.appendChild(orgDiv);
+        }
+        tr.appendChild(tdName);
+
+        var tdLic = doc.createElement("td");
+        var tm = TIER_META[item.license_tier] || { label: item.license_tier, cls: "eco-pill--blue" };
+        var pill = doc.createElement("span");
+        pill.className = "eco-pill " + tm.cls;
+        pill.textContent = tm.label;
+        tdLic.appendChild(pill);
+        var licText = doc.createElement("div");
+        licText.className = "gl-en";
+        licText.textContent = (IS_EN ? "Code: " : "代码: ") + item.code_license + (IS_EN ? " | Weights: " : " | 权重: ") + item.weight_license;
+        tdLic.appendChild(licText);
+        tr.appendChild(tdLic);
+
+        var tdCap = doc.createElement("td");
+        tdCap.textContent = item.capabilities + (item.notes ? (IS_EN ? (" (Note: " + item.notes + ")") : ("（备注：" + item.notes + "）")) : "");
+        tr.appendChild(tdCap);
+
+        var tdSha = doc.createElement("td");
+        tdSha.setAttribute("data-sha-col", "1");
+        var shaCode = doc.createElement("code");
+        shaCode.textContent = item.sha_short || "—";
+        tdSha.appendChild(shaCode);
+        if (item.verified_date) {
+          var vDiv = doc.createElement("div");
+          vDiv.className = "gl-en";
+          vDiv.textContent = item.verified_date;
+          tdSha.appendChild(vDiv);
+        }
+        tr.appendChild(tdSha);
+
+        repoBody.appendChild(tr);
+      }
+    }
+
+    if (repoQ) repoQ.addEventListener("input", renderRepos);
+    if (repoCat) repoCat.addEventListener("change", renderRepos);
+    if (repoTier) repoTier.addEventListener("change", renderRepos);
+    renderRepos();
+  }
+
+  /* ---------------- Initialize All 6 Tabs & Hash/Query Routing ---------------- */
+
+  mountWizardTab();
+  mountPricingTab();
+  mountSotaTab();
+  mountLicenseTab();
+  mountMetricsTab();
+  mountReposAndLifecycleTab();
+
+  function syncTabFromLocation() {
+    var rawHash = root.location ? root.location.hash : "";
+    var hashTab = resolveTabAlias(rawHash, HAS_OPS_PANEL);
+    if (hashTab) {
+      activateTab(hashTab, false);
+      if (HAS_OPS_PANEL && norm(rawHash) === "#tab-repos") {
+        var repoAnchor = doc.getElementById("tab-repos");
+        if (repoAnchor && typeof repoAnchor.scrollIntoView === "function") {
+          setTimeout(function () { repoAnchor.scrollIntoView({ behavior: "smooth", block: "start" }); }, 0);
+        }
+      }
+      return;
+    }
+    try {
+      var qs = root.location && root.location.search ? new URLSearchParams(root.location.search) : null;
+      var qTab = qs ? resolveTabAlias(qs.get("tab") || "", HAS_OPS_PANEL) : "";
+      if (qTab) {
+        activateTab(qTab, false);
+        return;
+      }
+    } catch (_e) {}
+    activateTab("tab-wizard", false);
+  }
+
+  root.addEventListener("hashchange", syncTabFromLocation);
+  syncTabFromLocation();
+})(typeof globalThis !== "undefined" ? globalThis : window);
