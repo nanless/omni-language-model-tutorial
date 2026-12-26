@@ -31,11 +31,12 @@ AUTOPLAY_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
 AUDIO_PAGES_SRC_RE = re.compile(
     r'<audio\b([^>]*?)\s+src="'
     + re.escape(PAGES)
-    + r'(codes/chapters/[^"]+\.wav)"([^>]*)></audio>'
+    + r'((?:codes/chapters|assets/audio)/[^"]+\.wav)"([^>]*)></audio>'
 )
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
+EXERCISE_HTML_RE = re.compile(r"ex\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
-STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem)\.html(?:#[A-Za-z0-9_-]+)?")
+STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs)\.html(?:#[A-Za-z0-9_-]+)?")
 
 
 def validate_fragment_links(template: str) -> None:
@@ -55,7 +56,7 @@ def validate_fragment_links(template: str) -> None:
             if resolved not in ids:
                 ids[resolved] = Links(resolved.read_text(encoding="utf-8")).ids
             if frag not in ids[resolved]:
-                missing.append(f'Missing fragment: {raw}')
+                missing.append(f"Missing fragment: {raw}")
         if not resolved.exists():
             missing.append(f'{attr}="{raw}" -> {resolved}')
     if missing:
@@ -73,9 +74,9 @@ def portable(template: str, css: str, script: str) -> str:
     def rewrite_href(match: re.Match[str]) -> str:
         path = match.group(1)
         if path == "#main-content":
-            path = PAGES + "site/index.html"
+            path = PAGES + "site/00_overview.html"
         elif path == "#audio-assets":
-            path = PAGES + "site/index.html#audio-assets"
+            path = PAGES + "site/labs.html#labs-audio-v2"
         elif path.startswith("#"):
             pass
         elif path == "../site_en/index.html":
@@ -94,6 +95,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = BLOB + path[3:]
         elif STANDALONE_HTML_RE.fullmatch(path):
             path = PAGES + "site/" + path
+        elif EXERCISE_HTML_RE.fullmatch(path):
+            path = PAGES + "site/" + path
         elif RESEARCH_HTML_RE.fullmatch(path):
             path = PAGES + "site/" + path
         elif CHAPTER_HTML_RE.fullmatch(path):
@@ -106,9 +109,7 @@ def portable(template: str, css: str, script: str) -> str:
 
     def rewrite_src(match: re.Match[str]) -> str:
         path = match.group(1)
-        if path.startswith("../codes/chapters/"):
-            path = PAGES + path[3:]
-        elif path.startswith("../assets/readme/"):
+        if path.startswith(("../codes/chapters/", "../assets/audio/", "../assets/readme/")):
             path = PAGES + path[3:]
         elif path.startswith(("http://", "https://")):
             pass
@@ -137,28 +138,6 @@ def portable(template: str, css: str, script: str) -> str:
             f"Expected {expected_audio} dual-source audio rewrites in portable ZH body, got {audio_count}"
         )
 
-    nav_overview = f'<a href="{escape(PAGES + "site/index.html", quote=True)}">全书导读</a>'
-    if nav_overview not in body:
-        raise ValueError("Expected top-nav overview link in portable ZH body")
-    body = body.replace(
-        nav_overview,
-        f'<a href="{escape(PAGES + "site/index.html", quote=True)}">在线阅读</a>',
-        1,
-    )
-
-    bridge_old = (
-        f'<a class="course-bridge-down" href="{escape(PAGES + "site/index.html", quote=True)}">'
-        "↓ 继续向下阅读：全书 26 篇详细导读、插图地图与 139 段随仓音频总览</a>"
-    )
-    if bridge_old not in body:
-        raise ValueError("Expected bottom bridge link in portable ZH body")
-    body = body.replace(
-        bridge_old,
-        f'<a class="course-bridge-down" href="{escape(PAGES + "site/index.html", quote=True)}">'
-        "前往完整在线课程站：全书 26 篇详细导读、插图地图与 139 段随仓音频总览 →</a>",
-        1,
-    )
-
     cutoff_marker = '<p class="course-cutoff-note"'
     cutoff_idx = body.find(cutoff_marker)
     if cutoff_idx == -1:
@@ -176,7 +155,7 @@ def portable(template: str, css: str, script: str) -> str:
 
     body = (
         '<main class="course" id="course-home" tabindex="-1">'
-        + body[len(root_open):-len("</div>\n")]
+        + body[len(root_open) : -len("</div>\n")]
         + "</main>\n"
     )
     theme_prepaint = (
@@ -189,7 +168,7 @@ def portable(template: str, css: str, script: str) -> str:
         "}catch(e){}})();</script>"
     )
     return f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

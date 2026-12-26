@@ -398,7 +398,7 @@ $$
 
 ### 4.3.5 等时配音与跨语种音色保真
 
-影视配音须约束译音与原画开口时长比 $\rho_{\mathrm{iso}} = D_{\mathrm{tgt}}/D_{\mathrm{src}} \in [0.90, 1.10]$（翻译端控字数 + 对齐停顿槽 + 合成端控语速，衔接[第 5 章](05_tts-speech-generation.md)与[第 19 章](19_embodied-av-world-models.md)）；跨语种克隆防“中文腔英语”口音泄漏，核心在于把词义、韵律与音色解耦（如 `Vevo` `2502.07243`）并将音色相似度与口音地道度分开盲测。
+影视配音须约束译音与原画开口时长比 $\rho_{\mathrm{iso}} = D_{\mathrm{tgt}}/D_{\mathrm{src}} \in [0.90, 1.10]$（翻译端控字数 + 对齐停顿槽 + 合成端控语速，衔接[第 5 章](05_tts-speech-generation.md)与[第 19 章](19_embodied-av-avatars-gui-agents.md)）；跨语种克隆防“中文腔英语”口音泄漏，核心在于把词义、韵律与音色解耦（如 `Vevo` `2502.07243`）并将音色相似度与口音地道度分开盲测。
 
 ---
 

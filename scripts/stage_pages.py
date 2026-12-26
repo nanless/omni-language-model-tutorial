@@ -496,6 +496,7 @@ def stage(directory: Path) -> None:
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
         "assets/audio/audio_peaks.json",
         "assets/audio/real_voice/MANIFEST.json", "assets/audio/real_voice/downloaded/*.wav",
+        "assets/audio/v2/MANIFEST_V2.json", "assets/audio/v2/hero/*.wav", "assets/audio/v2/scenes/*.wav",
         "assets/audio/real_voice/downloaded/*.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.css", "assets/readme/lab/*.js",
         "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",

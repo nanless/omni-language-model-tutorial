@@ -38,7 +38,9 @@ from scripts.build_markdown_helpers import (
 from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_research,
+    exercise_doc_path,
     load_manifest,
 )
 from scripts import site_data_bundle
@@ -1363,9 +1365,56 @@ _SELF_PAGES_SITE_RE = re.compile(
 )
 
 
+SIDEBAR_GROUPS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
+    ("g1", "1 · 入门与声音底座", "1 · Entry & Sound Foundations", ("overview", "quickstart", "ch00", "ch01")),
+    ("g2", "2 · 听觉前端与编解码", "2 · Front-Ends & Codecs", ("ch02", "ch03")),
+    ("g3", "3 · 核心任务与全模态主干", "3 · Core Tasks & Omni Backbones", ("ch04", "ch05", "ch06", "ch07", "ch08")),
+    ("g4", "4 · 全双工与 Voice Agent", "4 · Full-Duplex & Voice Agents", ("ch09", "ch10")),
+    ("g5", "5 · 训练对齐与生产部署", "5 · Training, RL & Production", ("ch11", "ch12", "ch13", "ch14", "ch15", "ch16")),
+    ("g6", "6 · 前沿专题与按需附录", "6 · Frontiers & Reference Appendices", ("ch17", "ch18", "ch19", "ch20", "appendix_a", "appendix_b", "appendix_c")),
+)
+
+CHAPTER_TRACK_TAGS: dict[str, str] = {
+    "overview": "weekend agent research",
+    "quickstart": "weekend agent research",
+    "ch00": "research",
+    "ch01": "weekend agent research",
+    "ch02": "agent research",
+    "ch03": "agent research",
+    "ch04": "agent research",
+    "ch05": "agent research",
+    "ch06": "weekend agent research",
+    "ch07": "research",
+    "ch08": "research",
+    "ch09": "weekend agent research",
+    "ch10": "agent research",
+    "ch11": "research",
+    "ch12": "research",
+    "ch13": "research",
+    "ch14": "agent research",
+    "ch15": "weekend agent research",
+    "ch16": "research",
+    "ch17": "research",
+    "ch18": "research",
+    "ch19": "research",
+    "ch20": "research",
+    "appendix_a": "agent research",
+    "appendix_b": "weekend agent research",
+    "appendix_c": "research",
+}
+
+
+def chapter_site_html(ch: dict) -> str:
+    """Resolve rendered HTML filename for a chapter (00_overview.md -> 00_overview.html)."""
+    if ch.get("id") == "overview" or ch.get("file") == "00_overview.md":
+        return "00_overview.html"
+    return str(ch["html"])
+
+
 def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
-    chapter_map = {ch["file"]: ch["html"] for ch in manifest["chapters"] if ch.get("authored")}
+    chapter_map = {ch["file"]: chapter_site_html(ch) for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
+    exercise_map = {ex["file"]: ex["html"] for ex in authored_exercise_docs(manifest)}
 
     def fix_href(match: re.Match) -> str:
         attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
@@ -1389,8 +1438,19 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
         if not in_research:
             if base in chapter_map:
                 return f'{attr}={quote_ch}{chapter_map[base]}{frag_part}{quote_ch}'
-            if base.startswith("chapters/") and base[len("chapters/"):] in chapter_map:
-                return f'{attr}={quote_ch}{chapter_map[base[len("chapters/"):]]}{frag_part}{quote_ch}'
+            if base.startswith(("chapters/", "../chapters/")):
+                fname = Path(base).name
+                if fname in chapter_map:
+                    return f'{attr}={quote_ch}{chapter_map[fname]}{frag_part}{quote_ch}'
+            if base in exercise_map:
+                return f'{attr}={quote_ch}{exercise_map[base]}{frag_part}{quote_ch}'
+            if base.startswith(("exercises/", "../exercises/")):
+                fname = Path(base).name
+                if fname in exercise_map:
+                    return f'{attr}={quote_ch}{exercise_map[fname]}{frag_part}{quote_ch}'
+                if fname == "README.md" and exercise_map:
+                    first_ex = next(iter(exercise_map.values()))
+                    return f'{attr}={quote_ch}{first_ex}{frag_part}{quote_ch}'
             if base == "../codes/chapters/ch00/research/README.md":
                 return f'{attr}={quote_ch}research/index.html{frag_part}{quote_ch}'
             if base.startswith("../codes/chapters/ch00/research/"):
@@ -1404,6 +1464,10 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
                 fname = Path(base).name
                 if fname in chapter_map:
                     return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
+            if base.startswith("../../../../exercises/"):
+                fname = Path(base).name
+                if fname in exercise_map:
+                    return f'{attr}={quote_ch}../{exercise_map[fname]}{frag_part}{quote_ch}'
             if base.startswith("../../../../"):
                 return f'{attr}={quote_ch}../../{base[len("../../../../"):]}{frag_part}{quote_ch}'
             if base.startswith("../../../"):
@@ -1417,71 +1481,147 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
     return re.sub(r'(href|src|data-sim-src)=(["\'])([^"\']+)\2', fix_href, html_body)
 
 
-def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False) -> str:
+def render_sidebar(
+    manifest: dict,
+    current_html: str,
+    toc: list[tuple[int, str, str]],
+    *,
+    in_research: bool = False,
+) -> str:
+    """Render 6-group collapsible accordion sidebar with track filter slot & fixed bottom shortcuts."""
     prefix = "../" if in_research else ""
     cutoff = edition_cutoff_date(manifest)
+    chapters_by_id = {ch["id"]: ch for ch in manifest.get("chapters", [])}
+    ex_docs = authored_exercise_docs(manifest)
+    ex_by_html = {ex["html"]: ex for ex in ex_docs}
+    active_ex = ex_by_html.get(current_html) if not in_research else None
+    active_ex_ch_id = str(active_ex.get("chapter_id") or "") if active_ex else ""
+
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_zh"])}</a>',
-        f'<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 {escape(cutoff)}</p>',
+        f'<p class="brand-sub">2.0 沉浸双语版 · 信息截止 {escape(cutoff)}</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
         '<nav class="sidebar-nav" aria-label="章节与实验导航">',
-        '<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">',
-        f'<li><a href="{prefix}index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>',
-        f'<li><a href="{prefix}ecosystem.html"' + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "") + '>生态图谱与三轨成本看板</a></li>',
-        f'<li><a href="{prefix}glossary.html"' + (' class="active"' if (not in_research and current_html == "glossary.html") else "") + '>交互术语词典与符号消歧</a></li>',
-        '</ul>',
+        '<div class="sidebar-track-slot" data-sidebar-track-slot>',
+        '  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">',
+        '    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>',
+        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>',
+        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>',
+        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>',
+        "  </div>",
+        '  <div class="sidebar-progress" data-sidebar-progress>',
+        '    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>',
+        '    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>',
+        "  </div>",
+        "</div>",
     ]
-    current_part = None
-    in_list = False
-    for ch in manifest["chapters"]:
-        if ch["part_zh"] != current_part:
-            if in_list:
-                parts_html.append("</ul>")
-            current_part = ch["part_zh"]
-            parts_html.append(f'<div class="nav-part">{escape(current_part)}</div><ul class="nav-list">')
-            in_list = True
-        if ch.get("authored"):
-            active = (not in_research) and (ch["html"] == current_html)
-            cls = ' class="active"' if active else ""
-            parts_html.append(f'<li><a href="{prefix}{ch["html"]}"{cls}>{escape(ch["title_zh"])}</a>')
-            if active and toc:
-                parts_html.append('<ul class="toc-sub">')
-                for level, hid, label in toc:
-                    if level <= 3:
-                        parts_html.append(f'<li><a href="#{hid}">{escape(label)}</a></li>')
-                parts_html.append("</ul>")
-            parts_html.append("</li>")
-        else:
-            parts_html.append(f'<li><span class="nav-planned">{escape(ch["title_zh"])}（规划中）</span></li>')
-    if in_list:
-        parts_html.append("</ul>")
 
-    parts_html.append('<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">')
-    for hb in manifest["research_handbooks"]:
-        if hb.get("authored"):
-            active = in_research and (hb["html"] == current_html)
-            cls = ' class="active"' if active else ""
-            href = hb["html"] if in_research else f'research/{hb["html"]}'
-            parts_html.append(f'<li><a href="{href}"{cls}>{escape(hb["title_zh"])}</a></li>')
-        else:
-            parts_html.append(f'<li><span class="nav-planned">{escape(hb["title_zh"])}（规划中）</span></li>')
+    for group_id, label_zh, _label_en, ch_ids in SIDEBAR_GROUPS:
+        group_chapters = [chapters_by_id[cid] for cid in ch_ids if cid in chapters_by_id]
+        if not group_chapters:
+            continue
+        is_group_open = False
+        for ch in group_chapters:
+            ch_html = chapter_site_html(ch)
+            if (not in_research and ch_html == current_html) or (
+                active_ex_ch_id and ch["id"] == active_ex_ch_id
+            ):
+                is_group_open = True
+                break
+        open_attr = " open" if is_group_open else ""
+        parts_html.append(f'<details class="nav-group" data-group="{group_id}"{open_attr}>')
+        parts_html.append(
+            f'<summary class="nav-group-summary">'
+            f'<span class="nav-group-title">{escape(label_zh)}</span>'
+            f'<span class="nav-group-count">{len(group_chapters)}</span>'
+            f"</summary>"
+        )
+        parts_html.append('<ul class="nav-list">')
+        for ch in group_chapters:
+            ch_html = chapter_site_html(ch)
+            tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
+            if ch.get("authored"):
+                active = (not in_research) and (ch_html == current_html)
+                cls = ' class="active"' if active else ""
+                parts_html.append(
+                    f'<li data-ch-id="{escape(ch["id"])}" data-ch-html="{escape(ch_html)}" data-tracks="{escape(tracks)}">'
+                    f'<a href="{prefix}{escape(ch_html)}"{cls}>{escape(ch["title_zh"])}</a>'
+                )
+                if active and toc:
+                    parts_html.append('<ul class="toc-sub">')
+                    for level, hid, label in toc:
+                        if level <= 3:
+                            parts_html.append(f'<li><a href="#{hid}">{escape(label)}</a></li>')
+                    parts_html.append("</ul>")
+                parts_html.append("</li>")
+            else:
+                parts_html.append(
+                    f'<li data-ch-id="{escape(ch["id"])}" data-tracks="{escape(tracks)}">'
+                    f'<span class="nav-planned">{escape(ch["title_zh"])}（规划中）</span></li>'
+                )
+        parts_html.append("</ul></details>")
+
+    # Bottom fixed shortcuts
+    hb_count = len(authored_research(manifest))
+    lab_count = len([l for l in manifest.get("browser_labs", []) if l.get("authored")]) + len(
+        [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    )
+    ex_count = len(ex_docs)
+    first_ex_html = ex_docs[0]["html"] if ex_docs else "00_overview.html"
+
+    parts_html.append('<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">')
+    parts_html.append('<div class="sidebar-shortcuts-title">固定快捷入口</div>')
+    parts_html.append('<ul class="nav-list sidebar-shortcut-list">')
+    parts_html.append(
+        f'<li><a href="{prefix}research/index.html"'
+        + (' class="active"' if in_research else "")
+        + f">📘 {hb_count} 篇 GPU 源码手册</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{prefix}labs.html"'
+        + (' class="active"' if (not in_research and current_html == "labs.html") else "")
+        + f">🧪 {lab_count} 枚实验室大厅</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{prefix}{escape(first_ex_html)}"'
+        + (' class="active"' if active_ex is not None else "")
+        + f">📝 {ex_count} 份独立习题册</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{prefix}ecosystem.html"'
+        + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "")
+        + ">📊 生态图谱与成本看板</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{prefix}glossary.html"'
+        + (' class="active"' if (not in_research and current_html == "glossary.html") else "")
+        + ">📖 交互术语词典</a></li>"
+    )
     parts_html.append("</ul>")
 
-    lab_prefix = "../../" if in_research else "../"
-    full_labs = [lab for lab in manifest.get("browser_labs", []) if lab.get("authored")]
-    parts_html.append(f'<div class="nav-part">综合浏览器实验室（{len(full_labs)}）</div><ul class="nav-list">')
-    for lab in full_labs:
-        parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}">{escape(lab["title_zh"])}</a></li>')
-    parts_html.append("</ul>")
+    if in_research:
+        parts_html.append('<details class="nav-group nav-group--compact" open>')
+        parts_html.append('<summary class="nav-group-summary"><span class="nav-group-title">源码手册目录</span></summary>')
+        parts_html.append('<ul class="nav-list">')
+        for hb in manifest.get("research_handbooks", []):
+            if not hb.get("authored"):
+                continue
+            cls = ' class="active"' if hb["html"] == current_html else ""
+            parts_html.append(f'<li><a href="{escape(hb["html"])}"{cls}>{escape(hb["title_zh"])}</a></li>')
+        parts_html.append("</ul></details>")
 
-    micro_sims = [sim for sim in manifest.get("micro_simulators", []) if sim.get("authored")]
-    if micro_sims:
-        parts_html.append(f'<div class="nav-part">章节微模拟器（{len(micro_sims)}）</div><ul class="nav-list">')
-        for sim in micro_sims:
-            parts_html.append(f'<li><a href="{lab_prefix}{sim["file"]}">{escape(sim["title_zh"])}</a></li>')
-        parts_html.append("</ul>")
-    parts_html.append("</nav></details>")
+    if active_ex is not None and ex_docs:
+        parts_html.append('<details class="nav-group nav-group--compact" open>')
+        parts_html.append(f'<summary class="nav-group-summary"><span class="nav-group-title">全部 {ex_count} 份习题册</span></summary>')
+        parts_html.append('<ul class="nav-list">')
+        for ex in ex_docs:
+            cls = ' class="active"' if ex["html"] == current_html else ""
+            short_lbl = re.sub(r"^习题册\s*·\s*", "", ex["title_zh"])
+            parts_html.append(f'<li><a href="{prefix}{escape(ex["html"])}"{cls}>{escape(short_lbl)}</a></li>')
+        parts_html.append("</ul></details>")
+
+    parts_html.append("</div></nav></details>")
     return "\n".join(parts_html)
 
 
@@ -1710,6 +1850,10 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
     shell_path = base / "scripts" / "site_shell.py"
     if shell_path.is_file():
         paths.append(shell_path)
+    for ext_name in ("glossary_app.js", "ecosystem_app.js"):
+        ext_p = base / "scripts" / "site_assets" / ext_name
+        if ext_p.is_file():
+            paths.append(ext_p)
     course_home_root = base / "scripts" / "course_home"
     for name in COURSE_HOME_FILES:
         candidate = course_home_root / name
@@ -1717,8 +1861,15 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
             paths.append(candidate)
     for ch in authored_chapters(manifest):
         paths.append(base / "chapters" / ch["file"])
+    for ex_doc in authored_exercise_docs(manifest):
+        ex_p = exercise_doc_path(ex_doc, english=False, root=base)
+        if ex_p.is_file():
+            paths.append(ex_p)
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research" / hb["file"])
+    audio_v2_manifest = base / "assets" / "audio" / "v2" / "MANIFEST_V2.json"
+    if audio_v2_manifest.is_file():
+        paths.append(audio_v2_manifest)
     svg_dir = base / "figures" / "svg"
     if svg_dir.is_dir():
         paths.extend(sorted(p for p in svg_dir.glob("*.svg") if p.is_file()))
@@ -3287,15 +3438,220 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
     }
   }
 
+  /* ---- Tab 1: Scenario Selection Wizard ---- */
+  var wizTask = document.getElementById("wiz-task");
+  var wizLatency = document.getElementById("wiz-latency");
+  var wizDeploy = document.getElementById("wiz-deploy");
+  var wizResult = document.getElementById("eco-wizard-result");
+
+  var WIZARD_RECIPES = [
+    {
+      task: "voice-agent",
+      latency: "sub-400",
+      deploy: "cloud-api",
+      title: "原生全双工实时 API（gpt-live-1.2 / gemini-live-duplex-1 / Meta Muse）",
+      badge: "亚 400 ms 首选",
+      summary: "纯语音高并发首选 Meta Muse ($0.02/min) 或 gemini-live-1 + 95% 隐式缓存；需要 1 FPS 屏幕/视频与原生抢话回滚优先 gpt-live-1.2 ($0.07/min) 或 gemini-live-duplex-1 ($0.105/min)。",
+      guard: "上线前务必在实机扬声器验证 NLMS-AEC（ERLE >= 25 dB），并按客户端 played_ms 回滚未播上下文。",
+      links: [["第 9 章全双工", "09_full-duplex-dialogue.html"], ["第 10 章成本账本", "10_voice-agent-engineering.html"], ["HB-07 实战", "research/07_capstone_voice_agent_and_omni_sft.html"]]
+    },
+    {
+      task: "voice-agent",
+      latency: "sub-400",
+      deploy: "self-host-commercial",
+      title: "开源商用级全双工自建（Moshi / PersonaPlex / Qwen-Omni + Gander / LiveKit）",
+      badge: "私有化商用",
+      summary: "采用 12.5 Hz 因果 Codec + Thinker-Talker 双流自建，单卡 A100/H100 结合异构量化（骨干 W4A16/INT8 + 声码器尾段 FP32）稳控 < 350 ms。",
+      guard: "月通话量超过约 30–50 万分钟后双卡 HA 固定成本方低于商用 API；商用前先过 Tab 4 四层许可红绿灯。",
+      links: [["第 6 章多流主干", "06_multistream-omni-architectures.html"], ["第 14 章流式部署", "14_streaming-serving-edge.html"], ["HB-04 服务化", "research/04_serving_edge_and_voice_agents.html"]]
+    },
+    {
+      task: "asr-subtitle",
+      latency: "any",
+      deploy: "any",
+      title: "高准确多语 ASR / 同传管线（Qwen3-ASR / FireRedASR / Parakeet-TDT / Voxtral 3.1）",
+      badge: "听写与同传",
+      summary: "低延迟字幕用 RNN-T / TDT 流式模型（Parakeet-TDT / Voxtral Realtime 3.1）；离线高精多语与中英混说优先 Qwen3-ASR 或 FireRedASR + 文本后处理稳定器。",
+      guard: "跨模型比较必须锁死同一 Whisper Normalizer，中英混说一律报 MER 而非单一 WER。",
+      links: [["第 4 章 ASR 与同传", "04_asr-translation-speaker.html"], ["第 15 章评测红线", "15_evaluation-benchmarks-selection.html"]]
+    },
+    {
+      task: "tts-clone",
+      latency: "any",
+      deploy: "any",
+      title: "高自然度零样本克隆与流式 TTS（CosyVoice / F5-TTS / VoxCPM2 / VibeVoice）",
+      badge: "发声与克隆",
+      summary: "极速首包选因果流式自回归 + 少步 OT-CFM 声码器；长文多角色有声书与播客选连续潜空间 / 对话式 TTS（如 VibeVoice / Fish Speech S2）。",
+      guard: "对比说话人相似度锁定 SIM-o（原参考波形），并严禁将非商权重直接带入商用管线。",
+      links: [["第 5 章语音合成", "05_tts-speech-generation.html"], ["第 17 章连续潜空间", "17_continuous-and-diffusion-audio-lm.html"]]
+    },
+    {
+      task: "audio-reasoning",
+      latency: "any",
+      deploy: "any",
+      title: "通用音频理解、副语言与声学推理（Audio Flamingo 3 / Step-Audio-R1 / Qwen-Omni）",
+      badge: "副语言与推理",
+      summary: "反讽、情绪、环境声事件与长录音推理须保留高保真声学编码器而非走 ASR 文本窄口；注意 Audio-CoT 存在倒置缩放拐点，不宜盲目拉长思考链。",
+      guard: "在真实背景噪声与多声源叠加下做盲听核验，避免纯文本先验猜题虚高。",
+      links: [["第 7 章音频理解", "07_audio-understanding-reasoning.html"], ["第 15 章 MMAU/MMAR", "15_evaluation-benchmarks-selection.html"]]
+    },
+    {
+      task: "music-av",
+      latency: "any",
+      deploy: "any",
+      title: "音乐、Foley 音效与原生音画同步（ACE-Step 1.5 / YuE2 / MMAudio / Meta SAM Audio）",
+      badge: "音乐与音画",
+      summary: "整曲生成选 DiT + 语义节拍锚定（ACE-Step / YuE2）；视频配音选同步帧条件模型（MMAudio / ThinkSound）；指令式人声/器乐分离优先 Meta SAM Audio。",
+      guard: "遵循 ITU-R BT.1359 不对称唇音容限（音频提前 > +45 ms 即明显出戏），并核查音频训练语料版权边界。",
+      links: [["第 8 章音乐与音画", "08_music-sfx-av-generation.html"], ["第 19 章音视频同步", "19_embodied-av-avatars-gui-agents.html"]]
+    }
+  ];
+
+  function renderWizard() {
+    if (!wizResult) return;
+    clear(wizResult);
+    var t = wizTask ? wizTask.value : "voice-agent";
+    var l = wizLatency ? wizLatency.value : "sub-400";
+    var d = wizDeploy ? wizDeploy.value : "cloud-api";
+    var picks = WIZARD_RECIPES.filter(function (r) {
+      if (r.task !== t) return false;
+      if (r.latency !== "any" && l !== "any" && r.latency !== l && t === "voice-agent" && l === "sub-400") return true;
+      return (r.deploy === "any" || r.deploy === d);
+    });
+    if (!picks.length) {
+      picks = WIZARD_RECIPES.filter(function (r) { return r.task === t; });
+    }
+    if (!picks.length) picks = [WIZARD_RECIPES[0]];
+
+    for (var i = 0; i < picks.length; i++) {
+      var rec = picks[i];
+      var card = document.createElement("article");
+      card.className = "eco-wizard-card";
+
+      var head = document.createElement("div");
+      head.className = "gl-card-head";
+      var h3 = document.createElement("h3");
+      h3.textContent = rec.title;
+      var badge = document.createElement("span");
+      badge.className = "eco-pill eco-pill--blue";
+      badge.textContent = rec.badge;
+      head.appendChild(h3);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var p1 = document.createElement("p");
+      p1.className = "gl-def";
+      p1.textContent = rec.summary;
+      card.appendChild(p1);
+
+      var p2 = document.createElement("p");
+      p2.className = "ruler-redline";
+      p2.textContent = "工程避坑红线：" + rec.guard;
+      card.appendChild(p2);
+
+      var foot = document.createElement("div");
+      foot.className = "eco-wizard-links";
+      for (var k = 0; k < rec.links.length; k++) {
+        var a = document.createElement("a");
+        a.href = rec.links[k][1];
+        a.textContent = rec.links[k][0] + " →";
+        foot.appendChild(a);
+      }
+      card.appendChild(foot);
+      wizResult.appendChild(card);
+    }
+  }
+
+  /* ---- Tab 2 Extra: Commercial Rate Reference Tables ---- */
+  function renderPricingRefTables() {
+    var box = document.getElementById("pricing-ref-tables");
+    if (!box || !data.pricing_tracks || !data.pricing_tracks.reference_tables) return;
+    clear(box);
+    var ref = data.pricing_tracks.reference_tables;
+    var groups = [
+      { key: "architecture_comparison", title: "主流语音架构每分钟成本参考" },
+      { key: "streaming_stt", title: "流式 STT 商业 API 单价参考" },
+      { key: "streaming_tts", title: "流式 TTS 商业 API 单价参考" }
+    ];
+    for (var g = 0; g < groups.length; g++) {
+      var rows = ref[groups[g].key];
+      if (!Array.isArray(rows) || !rows.length) continue;
+      var h3 = document.createElement("h3");
+      h3.textContent = groups[g].title;
+      box.appendChild(h3);
+      var wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      wrap.setAttribute("tabindex", "0");
+      var tbl = document.createElement("table");
+      tbl.className = "eco-table";
+      var cols = Object.keys(rows[0]);
+      var thead = document.createElement("thead");
+      var trh = document.createElement("tr");
+      for (var c = 0; c < cols.length; c++) {
+        var th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = cols[c];
+        trh.appendChild(th);
+      }
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      for (var r = 0; r < rows.length; r++) {
+        var tr = document.createElement("tr");
+        for (var ci = 0; ci < cols.length; ci++) {
+          var td = document.createElement("td");
+          var v = rows[r][cols[ci]];
+          td.textContent = v === null || v === undefined ? "—" : (typeof v === "object" ? JSON.stringify(v) : String(v));
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      box.appendChild(wrap);
+    }
+  }
+
+  /* ---- Tab 6 Extra: Changelog Timeline ---- */
+  function renderChangelog() {
+    var box = document.getElementById("eco-changelog");
+    if (!box) return;
+    clear(box);
+    var items = Array.isArray(data.api_lifecycle) ? data.api_lifecycle : [];
+    var dated = items.filter(function (x) { return Boolean(x.target_date); }).slice(0, 10);
+    if (!dated.length) return;
+    var ul = document.createElement("ul");
+    ul.className = "eco-changelog-list";
+    for (var i = 0; i < dated.length; i++) {
+      var it = dated[i];
+      var li = document.createElement("li");
+      var dt = document.createElement("code");
+      dt.textContent = it.target_date;
+      var txt = document.createElement("span");
+      txt.textContent = " " + it.provider + " · " + (it.apis || []).join(" / ") + " — " + (it.note || it.status);
+      li.appendChild(dt);
+      li.appendChild(txt);
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+  }
+
   /* Bind events */
   initRepoFilters();
+  renderWizard();
   renderRepos();
   renderSota();
   renderLicenses();
   renderLifecycle();
+  renderChangelog();
+  renderPricingRefTables();
   updateCalculator();
   renderMetricRulers();
 
+  [wizTask, wizLatency, wizDeploy].forEach(function (ctrl) {
+    if (!ctrl) return;
+    ctrl.addEventListener("change", renderWizard);
+  });
   if (repoQ) repoQ.addEventListener("input", renderRepos);
   if (repoCat) repoCat.addEventListener("change", renderRepos);
   if (repoTier) repoTier.addEventListener("change", renderRepos);
@@ -3310,16 +3666,500 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
 
   function syncTabFromHash() {
     var h = (window.location.hash || "").replace(/^#/, "");
+    if (h === "tab-repos") h = "tab-ops";
     if (h && /^tab-/.test(h)) {
       activateTab(h, false);
     } else {
-      activateTab("tab-repos", false);
+      activateTab("tab-wizard", false);
     }
   }
   window.addEventListener("hashchange", syncTabFromHash);
   syncTabFromHash();
 })();
 """
+
+V2_OVERRIDES_CSS = """/* 2.0 Architecture UI Extensions: 6-Group Accordion Sidebar, Labs Hub, 6-Tab Wizard */
+body.course-page #main-content {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+body.course-page .footer-meta {
+  max-width: 1180px;
+  width: min(100% - 48px, 1180px);
+  margin: 0 auto 2.2rem;
+  padding: 1rem .25rem 0;
+}
+
+/* Sidebar Track Slot & Progress Bar */
+.sidebar-track-slot {
+  margin: 6px 4px 10px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sidebar-track-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.sidebar-track-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #B7C3D0;
+  border-radius: 5px;
+  padding: 4px 3px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.sidebar-track-pill:hover { color: #FFFFFF; border-color: rgba(121, 174, 242, 0.65); }
+.sidebar-track-pill.is-active {
+  background: #2C5E9E;
+  border-color: #5E97DD;
+  color: #FFFFFF;
+}
+.sidebar-progress {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar-progress-text {
+  font-size: 11px;
+  color: #9FB0C2;
+  font-variant-numeric: tabular-nums;
+}
+.sidebar-progress-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+.sidebar-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #49B8AE;
+  transition: width 0.2s ease;
+}
+
+/* 6-Group Collapsible Accordion */
+.sidebar .nav-group {
+  margin: 4px 2px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+}
+.sidebar .nav-group[open] {
+  border-color: rgba(121, 174, 242, 0.26);
+  background: rgba(255, 255, 255, 0.04);
+}
+.sidebar .nav-group-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #E7EDF4;
+  user-select: none;
+}
+.sidebar .nav-group-summary::-webkit-details-marker { display: none; }
+.sidebar .nav-group-summary::before {
+  content: "▸";
+  font-size: 11px;
+  color: #94A6BA;
+  transition: transform 0.14s ease;
+  flex-shrink: 0;
+}
+.sidebar .nav-group[open] > .nav-group-summary::before {
+  transform: rotate(90deg);
+  color: #79AEF2;
+}
+.sidebar .nav-group-title { flex: 1 1 auto; min-width: 0; line-height: 1.32; }
+.sidebar .nav-group-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #A8B6C6;
+}
+.sidebar .nav-group > .nav-list {
+  padding: 2px 4px 6px;
+}
+.sidebar .nav-list li.is-track-dim > a {
+  opacity: 0.42;
+}
+.sidebar .nav-list li.is-visited > a::after {
+  content: " ✓";
+  color: #49B8AE;
+  font-weight: 700;
+}
+
+/* Bottom Fixed Shortcuts */
+.sidebar-shortcuts {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sidebar-shortcuts-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #E37C6A;
+  padding: 2px 8px 6px;
+}
+.sidebar-shortcut-list a {
+  font-weight: 600;
+}
+.sidebar .nav-group--compact { margin-top: 8px; }
+
+/* Labs Hub Page (site/labs.html & site_en/labs.html) */
+.labs-grid,
+.toys-grid,
+.v2-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+  margin: 14px 0 24px;
+}
+.lab-hub-card,
+.toy-card,
+.v2-audio-card {
+  background: var(--panel, #FFFFFF);
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lab-hub-card { border-left: 4px solid var(--accent, #1F5A92); }
+.lab-hub-card[data-lab-kind="sim"] { border-left-color: var(--ok, #237263); }
+.lab-hub-card[hidden] { display: none !important; }
+.lab-hub-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.lab-hub-card h3,
+.toy-card h3,
+.v2-audio-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.lab-hub-card p,
+.toy-card p,
+.v2-audio-card p {
+  margin: 0;
+  font-size: .86rem;
+  color: var(--muted, #5A554D);
+  line-height: 1.54;
+}
+.lab-hub-foot,
+.toy-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line, #DDD7CB);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: .82rem;
+}
+.lab-open-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 7px;
+  background: var(--accent, #1F5A92);
+  color: #FFFFFF !important;
+  font-weight: 680;
+  text-decoration: none;
+  font-size: .82rem;
+}
+.lab-open-btn:hover { opacity: 0.92; }
+.toy-cmd-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--code-bg, #F3EFE6);
+  border: 1px solid var(--line, #DDD7CB);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+.toy-cmd-row code {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  padding: 0;
+  font-size: .78rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.toy-copy-btn {
+  flex-shrink: 0;
+  appearance: none;
+  border: 1px solid var(--line, #DDD7CB);
+  background: var(--panel, #FFFFFF);
+  color: var(--ink, #1C1E21);
+  border-radius: 5px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.toy-copy-btn:hover { border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92); }
+.v2-audio-card audio { width: 100%; height: 36px; margin-top: 2px; }
+.v2-audio-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .74rem;
+  color: var(--muted, #5A554D);
+}
+
+/* Ecosystem 6-Tab Wizard & Changelog */
+.eco-wizard-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--panel-soft, #FAF8F3);
+  border: 1px solid var(--line, #DDD7CB);
+  margin: 10px 0 16px;
+}
+.eco-wizard-field { display: flex; flex-direction: column; gap: 5px; font-size: .85rem; font-weight: 650; }
+.eco-wizard-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.eco-wizard-card {
+  background: var(--panel, #FFFFFF);
+  border: 1px solid var(--line, #DDD7CB);
+  border-left: 4px solid var(--accent, #1F5A92);
+  border-radius: 9px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.eco-wizard-card h3 { margin: 0; font-size: 1.02rem; }
+.eco-wizard-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.eco-wizard-links a {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--panel-soft, #FAF8F3);
+  border: 1px solid var(--line, #DDD7CB);
+  font-size: .8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.eco-changelog-list { margin: 8px 0 18px; padding-left: 1.2rem; font-size: .86rem; line-height: 1.62; }
+.eco-changelog-list li { margin: 5px 0; }
+
+/* Dark Mode for V2 Extensions */
+[data-theme="dark"] .lab-hub-card,
+[data-theme="dark"] .toy-card,
+[data-theme="dark"] .v2-audio-card,
+[data-theme="dark"] .eco-wizard-card {
+  background: var(--bg-panel, #171D25);
+  border-color: var(--line, #2A333E);
+  color: var(--ink, #EAE6DC);
+}
+[data-theme="dark"] .eco-wizard-controls {
+  background: var(--bg-soft, #1C242E);
+  border-color: var(--line, #2A333E);
+}
+[data-theme="dark"] .toy-cmd-row {
+  background: #12171E;
+  border-color: #2E3A49;
+}
+[data-theme="dark"] .toy-copy-btn {
+  background: #1C242E;
+  border-color: #3E4B5B;
+  color: #EAE6DC;
+}
+[data-theme="dark"] .eco-wizard-links a {
+  background: #1C242E;
+  border-color: #364456;
+  color: #8FC0F9;
+}
+"""
+
+V2_SHELL_ENHANCER_JS = r"""/* 2.0 Sidebar Track Filter, Progress Tracking (omni_progress_v1) & Labs Hub Filter */
+(function () {
+  "use strict";
+  var PROGRESS_KEY = "omni_progress_v1";
+  var TRACK_COMPAT_KEY = "omni_guided_track";
+  var isEn = (document.documentElement.getAttribute("data-lang") || "").toLowerCase() === "en";
+
+  function readProgress() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function writeProgress(patch) {
+    var next = Object.assign({}, readProgress(), patch, { updatedAt: new Date().toISOString() });
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+      if (next.track) localStorage.setItem(TRACK_COMPAT_KEY, String(next.track));
+    } catch (_e) {}
+    return next;
+  }
+
+  /* Record chapter/exercise/handbook visits cleanly (skip index.html so new visitors stay clean) */
+  var pathName = (window.location.pathname || "").split("/").pop() || "";
+  var isTrackablePage = /^(?:\d{2}[a-z]?_|ex\d{2}_)/.test(pathName) && pathName.endsWith(".html");
+  if (isTrackablePage) {
+    var cur = readProgress();
+    var visited = Array.isArray(cur.visited) ? cur.visited.slice() : [];
+    if (visited.indexOf(pathName) === -1) visited.push(pathName);
+    var h1 = document.querySelector(".main h1");
+    var pageTitle = h1 ? (h1.textContent || "").trim() : document.title;
+    writeProgress({ visited: visited, lastPage: pathName, lastTitle: pageTitle });
+  }
+
+  /* Sidebar Track Filter & Progress Slot */
+  var trackSlot = document.querySelector("[data-sidebar-track-slot]");
+  if (trackSlot) {
+    var pills = Array.prototype.slice.call(trackSlot.querySelectorAll("[data-sidebar-track]"));
+    var progText = trackSlot.querySelector("[data-sidebar-progress-text]");
+    var progFill = trackSlot.querySelector("[data-sidebar-progress-fill]");
+    var navItems = Array.prototype.slice.call(document.querySelectorAll(".sidebar .nav-list li[data-ch-id]"));
+
+    function applySidebarTrack(trackId) {
+      var prog = readProgress();
+      var visited = Array.isArray(prog.visited) ? prog.visited : [];
+      var total = 0;
+      var done = 0;
+      for (var i = 0; i < pills.length; i++) {
+        var active = pills[i].getAttribute("data-sidebar-track") === trackId;
+        pills[i].classList.toggle("is-active", active);
+        pills[i].setAttribute("aria-pressed", active ? "true" : "false");
+      }
+      for (var j = 0; j < navItems.length; j++) {
+        var li = navItems[j];
+        var tags = (li.getAttribute("data-tracks") || "").split(/\s+/);
+        var chHtml = li.getAttribute("data-ch-html") || "";
+        var inTrack = trackId === "all" || tags.indexOf(trackId) !== -1;
+        li.classList.toggle("is-track-dim", !inTrack);
+        var isDone = Boolean(chHtml && visited.indexOf(chHtml) !== -1);
+        li.classList.toggle("is-visited", isDone);
+        if (inTrack) {
+          total += 1;
+          if (isDone) done += 1;
+        }
+      }
+      var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+      if (progFill) progFill.style.width = pct + "%";
+      if (progText) {
+        progText.textContent = isEn
+          ? ("Progress: " + done + " / " + total + " (" + pct + "%)")
+          : ("已读进度：" + done + " / " + total + "（" + pct + "%）");
+      }
+    }
+
+    var saved = readProgress();
+    var initialTrack = (saved.track && /^(?:weekend|agent|research)$/.test(saved.track)) ? saved.track : "all";
+    applySidebarTrack(initialTrack);
+
+    pills.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tid = btn.getAttribute("data-sidebar-track") || "all";
+        if (tid !== "all") writeProgress({ track: tid });
+        applySidebarTrack(tid);
+      });
+    });
+  }
+
+  /* Labs Hub Filter Chips & Micro-Toy Command Copy */
+  var labFilterRow = document.getElementById("labs-filter-row");
+  if (labFilterRow) {
+    var filterBtns = Array.prototype.slice.call(labFilterRow.querySelectorAll("[data-lab-filter]"));
+    var labCards = Array.prototype.slice.call(document.querySelectorAll("[data-lab-card]"));
+    var labStatus = document.getElementById("labs-filter-status");
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-lab-filter") || "all";
+        filterBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var shown = 0;
+        labCards.forEach(function (card) {
+          var tags = (card.getAttribute("data-lab-tags") || "").split(/\s+/);
+          var match = key === "all" || tags.indexOf(key) !== -1;
+          card.hidden = !match;
+          if (match) shown += 1;
+        });
+        if (labStatus) {
+          labStatus.textContent = isEn
+            ? ("Showing " + shown + " / " + labCards.length + " interactive tools")
+            : ("当前显示 " + shown + " / " + labCards.length + " 枚交互浏览器工具");
+        }
+      });
+    });
+  }
+
+  var copyBtns = Array.prototype.slice.call(document.querySelectorAll("[data-copy-cmd]"));
+  copyBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cmd = btn.getAttribute("data-copy-cmd") || "";
+      if (!cmd) return;
+      var orig = btn.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(function () {
+          btn.textContent = isEn ? "Copied" : "已复制";
+          setTimeout(function () { btn.textContent = orig; }, 1300);
+        }, function () {});
+      }
+    });
+  });
+})();
+"""
+
+
+def sync_audio_v2_assets(site_dir: Path, *, root: Path = ROOT) -> int:
+    """Copy assets/audio/v2/ (Hero Clip + 6 Scene Suites + MANIFEST_V2.json) into site_dir/assets/audio/v2/."""
+    src_dir = root / "assets" / "audio" / "v2"
+    if not src_dir.is_dir():
+        return 0
+    dst_dir = site_dir / "assets" / "audio" / "v2"
+    copied = 0
+    for p in sorted(src_dir.rglob("*")):
+        if not p.is_file() or p.name.startswith("."):
+            continue
+        rel = p.relative_to(src_dir)
+        target = dst_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, target)
+        copied += 1
+    return copied
 
 
 def copy_shared_assets(
@@ -3358,13 +4198,28 @@ def copy_shared_assets(
     if peaks_src.is_file() and not peaks_dst.is_file():
         shutil.copy2(peaks_src, peaks_dst)
 
-    # 3. Workbench CSS, favicon & dedicated interactive page scripts
+    # 3. Workbench CSS, 2.0 UI extensions, favicon & external-first interactive page scripts
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (assets_dir / "workbench.css").write_text(WORKBENCH_CSS, encoding="utf-8")
-    (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_JS, encoding="utf-8")
-    (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_JS, encoding="utf-8")
+    (assets_dir / "v2_overrides.css").write_text(V2_OVERRIDES_CSS, encoding="utf-8")
+    (assets_dir / "v2_shell_enhancer.js").write_text(V2_SHELL_ENHANCER_JS, encoding="utf-8")
 
-    # 4. Externalize course_home CSS/JS so index.html stays lightweight
+    ext_glossary = root / "scripts" / "site_assets" / "glossary_app.js"
+    if ext_glossary.is_file():
+        shutil.copy2(ext_glossary, assets_dir / "glossary_app.js")
+    else:
+        (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_JS, encoding="utf-8")
+
+    ext_ecosystem = root / "scripts" / "site_assets" / "ecosystem_app.js"
+    if ext_ecosystem.is_file():
+        shutil.copy2(ext_ecosystem, assets_dir / "ecosystem_app.js")
+    else:
+        (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_JS, encoding="utf-8")
+
+    # 4. Audio Pack v2 packaged assets
+    sync_audio_v2_assets(site_dir, root=root)
+
+    # 5. Externalize course_home CSS/JS so index.html stays lightweight
     if course_home is not None:
         _, home_css, home_js = course_home
         if home_css:
@@ -3372,7 +4227,7 @@ def copy_shared_assets(
         if home_js:
             (assets_dir / "home.js").write_text(home_js, encoding="utf-8")
 
-    # 5. Compile glossary_data.js, ecosystem_data.js, labs_data.js
+    # 6. Compile glossary_data.js, ecosystem_data.js, labs_data.js
     return site_data_bundle.build_data_bundles(assets_dir, manifest=manifest, root=root)
 
 
@@ -3480,8 +4335,8 @@ def render_page(
     resolved_cutoff = cutoff_date or edition_cutoff_date()
     body_class = ""
     course_html = ""
-    stylesheets = list(extra_stylesheets)
-    scripts = list(extra_scripts)
+    stylesheets = ["assets/v2_overrides.css", *[s for s in extra_stylesheets if s != "assets/v2_overrides.css"]]
+    scripts = ["assets/v2_shell_enhancer.js", *[s for s in extra_scripts if s != "assets/v2_shell_enhancer.js"]]
 
     if course_home is not None:
         raw_course_html, home_css, home_js = course_home
@@ -3493,7 +4348,7 @@ def render_page(
             stylesheets.append("assets/home.css")
         if home_js and "assets/home.js" not in scripts:
             scripts.append("assets/home.js")
-        if re.search(r"<h1\b", course_html, re.I):
+        if body_html.strip() and re.search(r"<h1\b", course_html, re.I):
             body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
 
     if topbar_html is None:
@@ -3510,8 +4365,20 @@ def render_page(
         tools_html = _call_shell_compat("render_page_tools_bar", lang="zh")
         if isinstance(tools_html, str) and tools_html.strip():
             page_tools_block = f"    {tools_html}\n"
-    main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
-    content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
+    has_body = bool(body_html.strip())
+    main_open = (
+        '<main class="main">'
+        if (course_home is not None and has_body)
+        else '<main class="main" id="main-content" tabindex="-1">'
+    )
+    content_block = ""
+    if has_body:
+        content_open = (
+            '<div id="main-content" class="content" tabindex="-1">'
+            if course_home is not None
+            else '<div class="content">'
+        )
+        content_block = f"    {content_open}\n      {body_html}\n    </div>\n"
     course_block = f"\n    {course_html}" if course_html.strip() else ""
     breadcrumb_block = (
         ""
@@ -3548,7 +4415,7 @@ window.MathJax = {{
     body_scripts = _render_body_scripts(prefix=prefix, extra_scripts=tuple(scripts))
 
     page = f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3567,10 +4434,7 @@ window.MathJax = {{
   <div class="page-col">
   {topbar_html}
   {main_open}{course_block}
-{breadcrumb_block}{page_tools_block}    {content_open}
-      {body_html}
-    </div>
-    {pager_html}
+{breadcrumb_block}{page_tools_block}{content_block}    {pager_html}
     <footer class="footer-meta">
       <div>信息更新截止：{escape(resolved_cutoff)}</div>
       <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="{prefix}../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>{digest}</code></div>
@@ -3586,6 +4450,365 @@ window.MathJax = {{
     return page
 
 
+# ---------------------------------------------------------------------------
+# Labs Hub Shared Metadata & Renderer (14 Browser Tools + 12 Micro-Toys + Audio Pack v2)
+# ---------------------------------------------------------------------------
+
+LAB_META_BY_ID: dict[str, dict[str, str]] = {
+    "lab01": {
+        "topic": "codec",
+        "level_zh": "入门",
+        "level_en": "Beginner",
+        "ch_href": "03_neural-codecs-tokenizers.html",
+        "ch_zh": "第 3 章",
+        "ch_en": "Ch 03",
+        "desc_zh": "拖动 RVQ 码本层数与比特率，实时听见金属电音、普通话四声拉平与 160 ms 硬切咔哒爆音。",
+        "desc_en": "Sweep RVQ depth and bitrate to hear metallic artifacts, Mandarin tone flattening, and 160 ms hard-cut clicks.",
+    },
+    "lab02": {
+        "topic": "architecture",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "06_multistream-omni-architectures.html",
+        "ch_zh": "第 6 章",
+        "ch_en": "Ch 06",
+        "desc_zh": "交互排布 Delay Pattern 阶梯错位与 3D TMRoPE 时空时钟，对比音画同步与多流 KV 增长。",
+        "desc_en": "Explore Delay Pattern staircases and 3D TMRoPE clocks across audio, text, and video streams.",
+    },
+    "lab03": {
+        "topic": "architecture",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "05_tts-speech-generation.html",
+        "ch_zh": "第 5 章",
+        "ch_en": "Ch 05",
+        "desc_zh": "动态调节 OT-CFM 欧拉步数 NFE 与 CFG 引导强度 w，听清低 w 发闷与高 w 共振峰过冲。",
+        "desc_en": "Adjust OT-CFM Euler NFE steps and CFG guidance w to compare muffled low-w vs. overshoot distortion.",
+    },
+    "lab04": {
+        "topic": "duplex",
+        "level_zh": "入门",
+        "level_en": "Beginner",
+        "ch_href": "09_full-duplex-dialogue.html",
+        "ch_zh": "第 9 章",
+        "ch_en": "Ch 09",
+        "desc_zh": "亲手触发轻声附和“嗯”与真实抢话打断，观察五态机切换、320 ms vs 1,150 ms 瀑布与 KV 回滚。",
+        "desc_en": "Trigger backchannels and decisive barge-ins to inspect 5-state turn-taking, V2V waterfalls, and KV rollback.",
+    },
+    "lab05": {
+        "topic": "duplex",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "13_audio-reinforcement-learning.html",
+        "ch_zh": "第 13 章",
+        "ch_en": "Ch 13",
+        "desc_zh": "可视化 GRPO/GSPO 重要性比值方差、DiffRO 可微奖励与 DuplexPO 抢话对齐曲线。",
+        "desc_en": "Visualize GRPO/GSPO ratio variance, DiffRO differentiable rewards, and DuplexPO interruption alignment.",
+    },
+    "lab06": {
+        "topic": "deploy",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "14_streaming-serving-edge.html",
+        "ch_zh": "第 14 / 18 章",
+        "ch_en": "Ch 14 / 18",
+        "desc_zh": "听辨声码器全 INT4 电流蜂鸣 vs 尾段 FP32 保真，并实时核算显存与 FOA 空间坍缩。",
+        "desc_en": "Audition full-INT4 vocoder buzz vs. FP32-tail recovery alongside VRAM budgeting and FOA spatial collapse.",
+    },
+    "sim01": {
+        "topic": "codec",
+        "level_zh": "入门",
+        "level_en": "Beginner",
+        "ch_href": "00_math-foundations.html",
+        "ch_zh": "第 0 章",
+        "ch_en": "Ch 00",
+        "desc_zh": "交互验证奈奎斯特混叠 FFT、STFT 窗长时频测不准权衡与 RoPE 复平面旋转。",
+        "desc_en": "Interactive Nyquist aliasing FFT, STFT time-frequency uncertainty trade-off, and RoPE complex rotation.",
+    },
+    "sim02": {
+        "topic": "codec",
+        "level_zh": "入门",
+        "level_en": "Beginner",
+        "ch_href": "02_acoustic-frontends-ssl.html",
+        "ch_zh": "第 2 章",
+        "ch_en": "Ch 02",
+        "desc_zh": "对比 HTK 与 Slaney 梅尔滤波器组频率响应，动态计算扩张卷积有效感受野。",
+        "desc_en": "Compare HTK vs. Slaney Mel filterbanks and compute dilated convolution receptive fields live.",
+    },
+    "sim04": {
+        "topic": "architecture",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "04_asr-translation-speaker.html",
+        "ch_zh": "第 4 章",
+        "ch_en": "Ch 04",
+        "desc_zh": "逐步演练 CTC 空白路径折叠与 RNN-T / TDT 二维格点动态规划转移。",
+        "desc_en": "Step through CTC blank-path collapsing and RNN-T / TDT 2D lattice dynamic programming.",
+    },
+    "sim09": {
+        "topic": "duplex",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "11_data-engineering-and-multimodal-pretraining.html",
+        "ch_zh": "第 11 / 12 章",
+        "ch_en": "Ch 11 / 12",
+        "desc_zh": "调节多域采样温度、文本回放防遗忘 ODE 与 DPO / SimPO 长度偏置曲线。",
+        "desc_en": "Tune temperature domain mixing, text-replay forgetting ODEs, and DPO vs. SimPO length bias.",
+    },
+    "sim12": {
+        "topic": "deploy",
+        "level_zh": "入门",
+        "level_en": "Beginner",
+        "ch_href": "15_evaluation-benchmarks-selection.html",
+        "ch_zh": "第 15 章",
+        "ch_en": "Ch 15",
+        "desc_zh": "亲手输入中英混说句子，真实 Levenshtein Diff 暴露归一化陷阱对 WER / CER / MER 的影响。",
+        "desc_en": "Test code-switched utterances with live Levenshtein diffs exposing WER / CER / MER normalization traps.",
+    },
+    "sim13": {
+        "topic": "deploy",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "16_safety-watermarking-privacy.html",
+        "ch_zh": "第 16 章",
+        "ch_en": "Ch 16",
+        "desc_zh": "对比三代音频水印抗神经 Codec 攻击存活率、McAdams 声纹匿名化与合规审计清单。",
+        "desc_en": "Test 3-gen watermark survival under codec washout, McAdams anonymization, and compliance checklists.",
+    },
+    "sim14": {
+        "topic": "architecture",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "17_continuous-and-diffusion-audio-lm.html",
+        "ch_zh": "第 17 章",
+        "ch_en": "Ch 17",
+        "desc_zh": "演示吸收态离散扩散并行解蔽、1/τ ELBO 拉平与 σ-VAE 连续潜空间方差护栏。",
+        "desc_en": "Visualize absorbing-mask parallel unmasking, 1/τ ELBO equalization, and σ-VAE variance guards.",
+    },
+    "sim16": {
+        "topic": "deploy",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "19_embodied-av-avatars-gui-agents.html",
+        "ch_zh": "第 19 章",
+        "ch_en": "Ch 19",
+        "desc_zh": "体验 ITU-R BT.1359 唇音同步不对称容限，并演算具身机器人语音急停制动净空。",
+        "desc_en": "Experience asymmetric ITU-R BT.1359 lip-sync bounds and embodied robot voice E-Stop braking clearance.",
+    },
+}
+
+MICRO_TOYS_SPEC: tuple[dict[str, str], ...] = (
+    {"num": "01", "file": "toy01_aliasing_stft.py", "ch": "00_math-foundations.html", "ch_lbl": "Ch 00", "title_zh": "混叠怪音与 STFT 4 ms vs 128 ms 测不准拖尾", "title_en": "Aliasing Ghost Tones & STFT 4 ms vs. 128 ms Uncertainty Smear"},
+    {"num": "02", "file": "toy02_rvq_metal.py", "ch": "03_neural-codecs-tokenizers.html", "ch_lbl": "Ch 03", "title_zh": "RVQ Q=1 金属电音 vs Q=4 清晰人声与硬切咔哒", "title_en": "RVQ Q=1 Metallic Buzz vs. Q=4 Clean & 160 ms Hard-Cut Clicks"},
+    {"num": "03", "file": "toy03_tonal_collapse.py", "ch": "03_neural-codecs-tokenizers.html", "ch_lbl": "Ch 03", "title_zh": "粗粒度语义量化抹平普通话四声基频", "title_en": "Coarse Semantic Quantization Flattening Mandarin Four-Tone f0"},
+    {"num": "04", "file": "toy04_ctc_collapse.py", "ch": "04_asr-translation-speaker.html", "ch_lbl": "Ch 04", "title_zh": "CTC 贪心路径坍缩 vs 前缀 DP 与静音循环幻觉", "title_en": "CTC Greedy Collapse vs. Prefix DP Marginal & Silence-Loop Hallucination"},
+    {"num": "05", "file": "toy05_cfg_overshoot.py", "ch": "05_tts-speech-generation.html", "ch_lbl": "Ch 05", "title_zh": "OT-CFM 流匹配 CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲", "title_en": "OT-CFM CFG w=1 Muffled vs. w=3 Sweet Spot vs. w=8 Overshoot"},
+    {"num": "06", "file": "toy06_delay_desync.py", "ch": "06_multistream-omni-architectures.html", "ch_lbl": "Ch 06", "title_zh": "多流 Delay Pattern 鬼影错位 vs 因果阶梯对齐", "title_en": "Multi-Stream Delay Pattern Ghost Desync vs. Causal Staircase Alignment"},
+    {"num": "07", "file": "toy07_duplex_collision.py", "ch": "09_full-duplex-dialogue.html", "ch_lbl": "Ch 09", "title_zh": "立体声全双工碰撞：附和误断、回声自打断与 AEC 护航", "title_en": "Stereo Full-Duplex Collision: Backchannel Cut, Echo Loop & AEC Barge-In"},
+    {"num": "08", "file": "toy08_data_collapse.py", "ch": "11_data-engineering-and-multimodal-pretraining.html", "ch_lbl": "Ch 11", "title_zh": "8 代递归合成数据塌缩 vs 50% 真人数据锚定", "title_en": "8-Generation Recursive Synthetic Collapse vs. 50% Real-Data Anchor"},
+    {"num": "09", "file": "toy09_grpo_chanting.py", "ch": "13_audio-reinforcement-learning.html", "ch_lbl": "Ch 13", "title_zh": "GRPO 纯 WER 刷分机械念经 vs 韵律+KL 护栏", "title_en": "GRPO WER-Only Reward Hacking (Chanting) vs. Prosody + KL Guard"},
+    {"num": "10", "file": "toy10_int4_vocoder_buzz.py", "ch": "14_streaming-serving-edge.html", "ch_lbl": "Ch 14", "title_zh": "声码器尾层强压 INT4 齿擦音蜂鸣 vs 混合精度保真", "title_en": "INT4 Last-Layer Vocoder Sibilant Buzz vs. Mixed-Precision Recovery"},
+    {"num": "11", "file": "toy11_spatial_comb_se.py", "ch": "18_spatial-array-enhancement-bridge.html", "ch_lbl": "Ch 18", "title_zh": "过度降噪空洞水声与 2 ms 双麦梳状滤波铁桶音", "title_en": "Over-Suppression Hollow SE Distortion & 2 ms Dual-Mic Comb-Filter Barrel"},
+    {"num": "12", "file": "toy12_watermark_wash.py", "ch": "16_safety-watermarking-privacy.html", "ch_lbl": "Ch 16", "title_zh": "扩频水印遭 RVQ 洗白 vs 潜空间水印存活与 120 ms 音画失步", "title_en": "Spread-Spectrum RVQ Washout vs. Latent Watermark Survival & 120 ms Desync"},
+)
+
+
+def load_micro_toys_metadata(*, root: Path = ROOT) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    toys_dir = root / "codes" / "toys"
+    for item in MICRO_TOYS_SPEC:
+        p = toys_dir / item["file"]
+        line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
+        rec = dict(item)
+        rec["lines"] = str(line_count)
+        out.append(rec)
+    return out
+
+
+def load_audio_v2_manifest(*, root: Path = ROOT) -> dict:
+    p = root / "assets" / "audio" / "v2" / "MANIFEST_V2.json"
+    if not p.is_file():
+        return {"clips": []}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {"clips": []}
+
+
+def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
+    """Build the dedicated site/labs.html hub: 14 browser labs + 12 micro-toys + Audio Pack v2 gallery."""
+    _ = bundles
+    cutoff = edition_cutoff_date(manifest)
+    sidebar = render_sidebar(manifest, "labs.html", [], in_research=False)
+    topbar = render_topbar(
+        manifest,
+        "labs.html",
+        in_research=False,
+        counterpart_rel="../site_en/labs.html",
+        english=False,
+    )
+
+    full_labs = [l for l in manifest.get("browser_labs", []) if l.get("authored")]
+    micro_sims = [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    lab_cards_html: list[str] = []
+    for idx, lab in enumerate(full_labs, start=1):
+        meta = LAB_META_BY_ID.get(lab["id"], {})
+        topic = meta.get("topic", "architecture")
+        lvl = meta.get("level_zh", "进阶")
+        tags = f"full {topic} {'beginner' if lvl == '入门' else 'advanced'}"
+        lab_cards_html.append(
+            f'<article class="lab-hub-card" data-lab-card data-lab-kind="full" data-lab-tags="{escape(tags)}">'
+            f'<div class="lab-hub-top"><span class="gl-badge">综合实验室 Lab {idx}</span>'
+            f'<span class="gl-badge gl-badge--ok">{escape(lvl)}</span></div>'
+            f'<h3>{escape(lab["title_zh"])}</h3>'
+            f'<p>{escape(meta.get("desc_zh", ""))}</p>'
+            f'<div class="lab-hub-foot">'
+            f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">关联章节：{escape(meta.get("ch_zh", "正文"))}</a>'
+            f'<a class="lab-open-btn" href="../{escape(lab["file"])}">打开实验室 →</a>'
+            f"</div></article>"
+        )
+    for sim in micro_sims:
+        meta = LAB_META_BY_ID.get(sim["id"], {})
+        topic = meta.get("topic", "architecture")
+        lvl = meta.get("level_zh", "进阶")
+        badge = sim.get("badge") or sim["id"]
+        tags = f"sim {topic} {'beginner' if lvl == '入门' else 'advanced'}"
+        lab_cards_html.append(
+            f'<article class="lab-hub-card" data-lab-card data-lab-kind="sim" data-lab-tags="{escape(tags)}">'
+            f'<div class="lab-hub-top"><span class="gl-badge gl-badge--ok">章节微模拟器 {escape(badge)}</span>'
+            f'<span class="gl-badge">{escape(lvl)}</span></div>'
+            f'<h3>{escape(sim["title_zh"])}</h3>'
+            f'<p>{escape(meta.get("desc_zh", ""))}</p>'
+            f'<div class="lab-hub-foot">'
+            f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">关联章节：{escape(meta.get("ch_zh", sim.get("chapters", "正文")))}</a>'
+            f'<a class="lab-open-btn" href="../{escape(sim["file"])}">打开微模拟器 →</a>'
+            f"</div></article>"
+        )
+
+    toys = load_micro_toys_metadata(root=ROOT)
+    toy_cards_html: list[str] = []
+    for t in toys:
+        cmd = f".venv/bin/python scripts/omni_lab.py toy {t['num']}"
+        toy_cards_html.append(
+            f'<article class="toy-card">'
+            f'<div class="lab-hub-top"><span class="gl-badge">Toy {escape(t["num"])}</span>'
+            f'<span class="gl-badge gl-badge--ok">{escape(t["lines"])} 行 · 纯 NumPy</span></div>'
+            f'<h3>{escape(t["title_zh"])}</h3>'
+            f'<div class="toy-cmd-row"><code>{escape(cmd)}</code>'
+            f'<button type="button" class="toy-copy-btn" data-copy-cmd="{escape(cmd, quote=True)}">复制</button></div>'
+            f'<div class="toy-foot">'
+            f'<a href="{escape(t["ch"])}">对应章节 {escape(t["ch_lbl"])} →</a>'
+            f'<a href="../codes/toys/{escape(t["file"])}">查看源码</a>'
+            f"</div></article>"
+        )
+
+    audio_v2 = load_audio_v2_manifest(root=ROOT)
+    v2_clips = [c for c in audio_v2.get("clips", []) if str(c.get("path", "")).startswith("assets/audio/v2/")]
+    hero_clips = [c for c in v2_clips if str(c.get("path", "")).startswith("assets/audio/v2/hero/")]
+    scene_groups = (
+        ("prosody_sarcasm", "场景 1 · 反讽 vs 真诚同句对照（中英 4 段）"),
+        ("emotion_same_text", "场景 2 · 同句四情绪单调对比（4 段）"),
+        ("duplex_stereo", "场景 3 · 立体声全双工分轨（3 段，推荐戴耳机：左=你 / 右=助手）"),
+        ("broadcast_sibilant", "场景 4 · 播音级密集齿擦音干声（2 段，测 INT4 擦音塌陷）"),
+        ("industrial_estop", "场景 5 · 工业轴承噪声紧迫急停指令（2 段，+3 dB SNR）"),
+        ("rhythm_120bpm", "场景 6A · 精确 120 BPM 真实陶鼓节拍环（1 段）"),
+        ("av_sync", "场景 6B · 0 ms vs +120 ms 音画同步对照（2 段）"),
+    )
+
+    def _clip_card(c: dict) -> str:
+        rel_path = str(c.get("path", ""))
+        dur = f'{float(c.get("duration_s", 0.0)):.2f} s'
+        ch_lbl = "立体声 2ch" if int(c.get("channels", 1)) == 2 else "单声道 16 kHz"
+        rms = f'{float(c.get("rms_dbfs", -18.0)):.1f} dBFS'
+        tier = str(c.get("provenance_tier", ""))
+        tier_zh = {"controlled_tts_demo": "受控离线合成对照", "real_derived_dsp": "真实公开母源派生"}.get(tier, tier)
+        transcript = str(c.get("transcript", ""))
+        cid = str(c.get("id", ""))
+        return (
+            f'<article class="v2-audio-card">'
+            f'<div class="lab-hub-top"><span class="gl-badge">{escape(cid)}</span>'
+            f'<span class="gl-badge gl-badge--ok">{escape(tier_zh)}</span></div>'
+            f'<p>{escape(transcript)}</p>'
+            f'<audio controls preload="none" aria-label="{escape(cid + " " + transcript, quote=True)}" src="../{escape(rel_path, quote=True)}"></audio>'
+            f'<div class="v2-audio-meta">{escape(ch_lbl)} · {escape(dur)} · RMS {escape(rms)}</div>'
+            f"</article>"
+        )
+
+    hero_html = "".join(_clip_card(c) for c in hero_clips)
+    scenes_blocks: list[str] = []
+    for cat_key, heading in scene_groups:
+        grp = [c for c in v2_clips if c.get("category") == cat_key]
+        if not grp:
+            continue
+        scenes_blocks.append(
+            f'<h3>{escape(heading)}</h3><div class="v2-audio-grid">{"".join(_clip_card(c) for c in grp)}</div>'
+        )
+
+    total_tools = len(full_labs) + len(micro_sims)
+    body_html = f"""<div id="labs-hub" data-lang="zh">
+  <section class="wb-hero" aria-labelledby="labs-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">交互实验大厅 · 免安装浏览器工具 · 12 套微玩具 · Audio Pack v2 试听馆</span>
+      <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
+    </div>
+    <h1 id="labs-page-title">全模态语音交互实验室大厅</h1>
+    <p>把全书最核心的可听、可视、可交互资产集中在一页：无需配置 GPU 或下载大模型，点开浏览器即可拖动滑块听清原理，或复制一行命令在笔记本上跑出可听崩塌对照。</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{total_tools} 枚</strong><span>免安装浏览器工具（6 综合 + 8 微模拟器）</span></div>
+      <div class="wb-kpi"><strong>{len(toys)} 套</strong><span>&lt;120 行纯 NumPy 可听崩塌微玩具</span></div>
+      <div class="wb-kpi"><strong>{len(v2_clips)} 段</strong><span>Audio Pack v2 3.20s Hero + 6 大场景 WAV</span></div>
+      <div class="wb-kpi"><strong>0 GPU</strong><span>离线纯浏览器与 CPU 秒级可复现</span></div>
+    </div>
+  </section>
+
+  <section id="labs-browser" aria-labelledby="labs-browser-h2">
+    <h2 id="labs-browser-h2">1. 全部 {total_tools} 枚免安装交互浏览器实验室</h2>
+    <div id="labs-filter-row" class="wb-chips" role="group" aria-label="按主题与难度筛选实验室">
+      <button type="button" class="wb-chip is-active" data-lab-filter="all" aria-pressed="true">全部 ({total_tools})</button>
+      <button type="button" class="wb-chip" data-lab-filter="full" aria-pressed="false">综合实验室 ({len(full_labs)})</button>
+      <button type="button" class="wb-chip" data-lab-filter="sim" aria-pressed="false">章节微模拟器 ({len(micro_sims)})</button>
+      <button type="button" class="wb-chip" data-lab-filter="beginner" aria-pressed="false">入门推荐</button>
+      <button type="button" class="wb-chip" data-lab-filter="codec" aria-pressed="false">前端与编解码</button>
+      <button type="button" class="wb-chip" data-lab-filter="architecture" aria-pressed="false">主干与生成</button>
+      <button type="button" class="wb-chip" data-lab-filter="duplex" aria-pressed="false">全双工与对齐</button>
+      <button type="button" class="wb-chip" data-lab-filter="deploy" aria-pressed="false">部署、评测与安全</button>
+    </div>
+    <div id="labs-filter-status" class="wb-status" aria-live="polite">当前显示 {total_tools} / {total_tools} 枚交互浏览器工具</div>
+    <div class="labs-grid">{"".join(lab_cards_html)}</div>
+  </section>
+
+  <section id="labs-toys" aria-labelledby="labs-toys-h2">
+    <h2 id="labs-toys-h2">2. 12 套 &lt;120 行可听崩塌微玩具命令卡</h2>
+    <p>每套微玩具均为单文件纯 NumPy 实现（≤ 120 行），运行即自动加载随仓音频并导出共享增益 `-18 dBFS` A/B 对照 WAV。点击“复制”在仓库根目录终端直接运行：</p>
+    <div class="toys-grid">{"".join(toy_cards_html)}</div>
+  </section>
+
+  <section id="labs-audio-v2" aria-labelledby="labs-audio-v2-h2">
+    <h2 id="labs-audio-v2-h2">3. Audio Pack v2 声学试听馆（3.20 s 咖啡馆 Hero Clip + 6 大场景）</h2>
+    <blockquote><p><strong>安全音量与来源说明：</strong>点击播放前请先调低音量；全站禁用自动播放，一次仅播放一条音轨。立体声全双工分轨推荐佩戴耳机。受控离线合成对照音轨（<code>controlled_tts_demo</code>）与真实公开母源派生音轨（<code>real_derived_dsp</code>）均按实标注，完整哈希与声学指标见 <a href="../assets/audio/v2/MANIFEST_V2.json">MANIFEST_V2.json</a>。</p></blockquote>
+    <h3>Hero Clip 双轨组 · 精确 3.200 s 咖啡馆口语与 +10 / +5 dB 混音（5 段）</h3>
+    <div class="v2-audio-grid">{hero_html}</div>
+    {"".join(scenes_blocks)}
+  </section>
+</div>"""
+
+    return render_page(
+        title="交互实验室大厅",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="实验室大厅",
+        digest=digest,
+        en_counterpart_rel="../site_en/labs.html",
+        in_research=False,
+        site_title=manifest["short_title_zh"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        load_mathjax=False,
+        show_page_tools=False,
+    )
+
+
 def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
     """Build the interactive site/glossary.html page driven by assets/glossary_data.js."""
     cutoff = edition_cutoff_date(manifest)
@@ -3598,7 +4821,7 @@ def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) 
         counterpart_rel="../site_en/glossary.html",
         english=False,
     )
-    body_html = f"""<div id="glossary-app">
+    body_html = f"""<div id="glossary-app" data-lang="zh">
   <section class="wb-hero" aria-labelledby="gl-page-title">
     <div class="wb-hero-top">
       <span class="wb-kicker">交互白话词典 · 附录 A 全局符号与撞车消歧</span>
@@ -3656,7 +4879,7 @@ def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) 
 
 
 def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
-    """Build the 5-tab interactive site/ecosystem.html workbench driven by assets/ecosystem_data.js."""
+    """Build the 6-tab interactive site/ecosystem.html workbench driven by assets/ecosystem_data.js."""
     cutoff = edition_cutoff_date(manifest)
     eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
     repo_count = int(eco_counts.get("repos", 268))
@@ -3668,14 +4891,14 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
         counterpart_rel="../site_en/ecosystem.html",
         english=False,
     )
-    body_html = f"""<div id="ecosystem-app">
+    body_html = f"""<div id="ecosystem-app" data-lang="zh">
   <section class="wb-hero" aria-labelledby="eco-page-title">
     <div class="wb-hero-top">
-      <span class="wb-kicker">三轨生态工作台 · 上游开源 / SOTA 同口径 / 四层许可 / 三轨实时计费</span>
+      <span class="wb-kicker">2.0 六维生态工作台 · 场景向导 / 全价目计算器 / SOTA / 四层许可 / 指标尺 / 停服与 268 仓</span>
       <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
     </div>
-    <h1 id="eco-page-title">全模态与语音生态图谱与三轨成本看板</h1>
-    <p>数据单源编译自仓内 <code>SOURCES.lock.json</code> 与 <code>reports/snapshots/2026-12.json</code>，严格隔离动态生态快照与主教材底层原理。下方 5 个交互标签页覆盖 {repo_count} 个锁定仓库、七大赛道同口径榜单、四层许可红绿灯、API 停服倒计时与三轨实时成本计算器。</p>
+    <h1 id="eco-page-title">全模态与语音生态图谱与选型看板</h1>
+    <p>数据单源编译自仓内 <code>SOURCES.lock.json</code> 与 <code>reports/snapshots/2026-12.json</code>，严格隔离动态生态快照与主教材底层原理。下方 6 个交互标签页覆盖场景选型向导、全价目与三轨计算器、七大赛道同口径榜单、四层许可红绿灯、评测指标尺以及 API 停服倒计时与 {repo_count} 个锁定仓库。</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{repo_count}</strong><span>锁定上游开源仓</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} 大赛道</strong><span>{int(eco_counts.get("sota_rows", 137))} 行同口径基准</span></div>
@@ -3684,75 +4907,49 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
     </div>
   </section>
 
-  <div class="wb-tabs" role="tablist" aria-label="生态看板五大模块">
-    <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-repos">1. 开源仓检索库</button>
-    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">2. 七大赛道 SOTA 榜单</button>
-    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">3. 四层许可红绿灯体检</button>
-    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">4. API 停服倒计时与三轨成本计算器</button>
+  <div class="wb-tabs" role="tablist" aria-label="生态看板六大模块">
+    <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-wizard">1. 场景选型向导</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">2. 全价目与三轨计算器</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">3. 七大赛道 SOTA</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">4. 四层许可红绿灯</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-metrics">5. 评测指标体感尺</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-ops">6. 停服 · 更新日志 · {repo_count} 仓</button>
   </div>
 
-  <section id="tab-repos" class="eco-panel" data-eco-panel="tab-repos" aria-label="开源仓检索库">
-    <div class="wb-toolbar">
-      <input id="repo-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
-        placeholder="搜索仓库名、机构、能力或协议（如 moshi / Qwen / Mimi / vLLM / Apache）…" aria-label="筛选开源仓库">
-      <select id="repo-cat" class="wb-select" aria-label="按领域筛选"><option value="ALL">全部 9 大领域</option></select>
-      <select id="repo-tier" class="wb-select" aria-label="按许可梯队筛选">
-        <option value="ALL">全部许可梯队</option>
-        <option value="permissive">宽松商用 (Permissive)</option>
-        <option value="weak_copyleft">弱著佐权 (LGPL/MPL)</option>
-        <option value="community_threshold">营收门槛 / 社区许可</option>
-        <option value="strong_copyleft">强著佐权 (GPL/AGPL)</option>
-        <option value="non_commercial_research">仅限非商研究 (NC)</option>
-      </select>
+  <section id="tab-wizard" class="eco-panel" data-eco-panel="tab-wizard" aria-label="场景选型向导">
+    <p>按业务场景、延迟预算与部署边界快速锁定候选架构与避坑红线（所有推荐均附带对应章节与合规入口）：</p>
+    <div id="eco-wizard" class="eco-wizard-controls">
+      <label class="eco-wizard-field">
+        <span>核心业务场景</span>
+        <select id="wiz-task" class="wb-select" aria-label="选择核心业务场景">
+          <option value="voice-agent">实时全双工 Voice Agent</option>
+          <option value="asr-subtitle">多语 ASR 听写 / 实时字幕同传</option>
+          <option value="tts-clone">零样本语音克隆 / 流式 TTS</option>
+          <option value="audio-reasoning">通用音频理解 / 反讽与副语言推理</option>
+          <option value="music-av">音乐生成 / 视频配音 / 指令分离</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>端到端延迟上限</span>
+        <select id="wiz-latency" class="wb-select" aria-label="选择延迟预算">
+          <option value="sub-400">严苛实时（V2V &lt; 400 ms）</option>
+          <option value="sub-1000">交互可接受（&lt; 1,000 ms）</option>
+          <option value="offline">离线批处理（吞吐优先）</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>部署与商用合规边界</span>
+        <select id="wiz-deploy" class="wb-select" aria-label="选择部署与合规边界">
+          <option value="cloud-api">云端商业 API 优先</option>
+          <option value="self-host-commercial">私有化自建（严格商用许可）</option>
+          <option value="research-any">科研/实验（含非商权重）</option>
+        </select>
+      </label>
     </div>
-    <div id="repo-status" class="wb-status" aria-live="polite"></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="开源仓库表">
-      <table class="eco-table">
-        <thead>
-          <tr><th scope="col">编号</th><th scope="col">仓库与机构</th><th scope="col">许可分级（代码 / 权重）</th><th scope="col">核心能力与数据/依赖提示</th><th scope="col">锁定 SHA</th></tr>
-        </thead>
-        <tbody id="repo-body"></tbody>
-      </table>
-    </div>
+    <div id="eco-wizard-result" class="eco-wizard-result" aria-live="polite"></div>
   </section>
 
-  <section id="tab-sota" class="eco-panel" data-eco-panel="tab-sota" aria-label="七大赛道 SOTA 榜单" hidden>
-    <div id="sota-chips" class="wb-chips" role="tablist" aria-label="选择赛道"></div>
-    <div id="sota-proto" class="eco-proto"></div>
-    <div id="sota-subchips" class="wb-chips" role="tablist" aria-label="选择同口径子表"></div>
-    <div class="wb-toolbar">
-      <input id="sota-filter" class="wb-search" type="search" autocomplete="off" spellcheck="false"
-        placeholder="表内关键词过滤（如 Qwen / Parakeet / VibeVoice / Gemini / Mimi）…" aria-label="过滤 SOTA 表格">
-    </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="SOTA 同口径对比表">
-      <table class="eco-table">
-        <thead id="sota-thead"></thead>
-        <tbody id="sota-tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="四层许可红绿灯体检器" hidden>
-    <p>商用落地前必须同时排查<strong>代码层、权重层、训练数据层、外部依赖层</strong>四道关卡：代码写 Apache-2.0 并不代表权重或上游数据允许商用。</p>
-    <div class="wb-toolbar">
-      <input id="lic-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
-        placeholder="搜索项目、编号或条款（如 L01 / Qwen / Fish / Voxtral / LTX / Emilia / GPL）…" aria-label="筛选四层许可">
-    </div>
-    <div id="lic-lights" class="wb-chips" role="group" aria-label="红绿灯筛选"></div>
-    <div id="lic-layers" class="wb-chips" role="group" aria-label="触发层级筛选"></div>
-    <div id="lic-status" class="wb-status" aria-live="polite"></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="四层许可红绿灯表">
-      <table class="eco-table">
-        <thead>
-          <tr><th scope="col">编号</th><th scope="col">红绿灯</th><th scope="col">项目与触发层</th><th scope="col">具体限制与避坑说明</th></tr>
-        </thead>
-        <tbody id="lic-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="商业 API 停服倒计时与三轨成本计算器" hidden>
+  <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="全价目与三轨成本计算器" hidden>
     <h2>三轨实时成本计算器（按 {escape(cutoff)} 口径）</h2>
     <p>拖动滑块调整对话轮次 <strong>K</strong>、上下文缓存命中率、实时视频开关与月通话规模，横向对比轨道 A（Token + 95% 隐式缓存）、轨道 B（按秒线性全双工 API）与轨道 C（自建双卡高可用盈亏线）。</p>
     <div class="calc-grid">
@@ -3793,14 +4990,40 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
         <tbody id="calc-be-body"></tbody>
       </table>
     </div>
+    <div id="pricing-ref-tables"></div>
+  </section>
 
-    <h2>商业 API 停服倒计时与生命周期台账（基准日 {escape(cutoff)}）</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="商业 API 生命周期与停服倒计时">
+  <section id="tab-sota" class="eco-panel" data-eco-panel="tab-sota" aria-label="七大赛道 SOTA 榜单" hidden>
+    <div id="sota-chips" class="wb-chips" role="tablist" aria-label="选择赛道"></div>
+    <div id="sota-proto" class="eco-proto"></div>
+    <div id="sota-subchips" class="wb-chips" role="tablist" aria-label="选择同口径子表"></div>
+    <div class="wb-toolbar">
+      <input id="sota-filter" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="表内关键词过滤（如 Qwen / Parakeet / VibeVoice / Gemini / Mimi）…" aria-label="过滤 SOTA 表格">
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="SOTA 同口径对比表">
+      <table class="eco-table">
+        <thead id="sota-thead"></thead>
+        <tbody id="sota-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="四层许可红绿灯体检器" hidden>
+    <p>商用落地前必须同时排查<strong>代码层、权重层、训练数据层、外部依赖层</strong>四道关卡：代码写 Apache-2.0 并不代表权重或上游数据允许商用。</p>
+    <div class="wb-toolbar">
+      <input id="lic-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="搜索项目、编号或条款（如 L01 / Qwen / Fish / Voxtral / LTX / Emilia / GPL）…" aria-label="筛选四层许可">
+    </div>
+    <div id="lic-lights" class="wb-chips" role="group" aria-label="红绿灯筛选"></div>
+    <div id="lic-layers" class="wb-chips" role="group" aria-label="触发层级筛选"></div>
+    <div id="lic-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="四层许可红绿灯表">
       <table class="eco-table">
         <thead>
-          <tr><th scope="col">状态 / 倒计时</th><th scope="col">厂商与 API 端点</th><th scope="col">关键日期</th><th scope="col">变更说明与替代方案</th></tr>
+          <tr><th scope="col">编号</th><th scope="col">红绿灯</th><th scope="col">项目与触发层</th><th scope="col">具体限制与避坑说明</th></tr>
         </thead>
-        <tbody id="life-body"></tbody>
+        <tbody id="lic-body"></tbody>
       </table>
     </div>
   </section>
@@ -3809,10 +5032,49 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
     <p>帮初学者与产品团队建立数字体感：看到一个 WER、UTMOS、RTF 或 ERLE 数值时，耳朵与真实对话到底是什么体验？同时列出不可逾越的四条音频评测红线。</p>
     <div id="metric-rulers" class="ruler-list"></div>
   </section>
+
+  <section id="tab-ops" class="eco-panel" data-eco-panel="tab-ops" aria-label="商业 API 停服倒计时、更新日志与开源仓检索库" hidden>
+    <h2>1. 商业 API 停服倒计时与生命周期台账（基准日 {escape(cutoff)}）</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="商业 API 生命周期与停服倒计时">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">状态 / 倒计时</th><th scope="col">厂商与 API 端点</th><th scope="col">关键日期</th><th scope="col">变更说明与替代方案</th></tr>
+        </thead>
+        <tbody id="life-body"></tbody>
+      </table>
+    </div>
+
+    <h2>2. 生态版本关键变更日志</h2>
+    <div id="eco-changelog"></div>
+
+    <h2 id="tab-repos">3. {repo_count} 个锁定上游开源仓检索库</h2>
+    <div class="wb-toolbar">
+      <input id="repo-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="搜索仓库名、机构、能力或协议（如 moshi / Qwen / Mimi / vLLM / Apache）…" aria-label="筛选开源仓库">
+      <select id="repo-cat" class="wb-select" aria-label="按领域筛选"><option value="ALL">全部 9 大领域</option></select>
+      <select id="repo-tier" class="wb-select" aria-label="按许可梯队筛选">
+        <option value="ALL">全部许可梯队</option>
+        <option value="permissive">宽松商用 (Permissive)</option>
+        <option value="weak_copyleft">弱著佐权 (LGPL/MPL)</option>
+        <option value="community_threshold">营收门槛 / 社区许可</option>
+        <option value="strong_copyleft">强著佐权 (GPL/AGPL)</option>
+        <option value="non_commercial_research">仅限非商研究 (NC)</option>
+      </select>
+    </div>
+    <div id="repo-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="开源仓库表">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">编号</th><th scope="col">仓库与机构</th><th scope="col">许可分级（代码 / 权重）</th><th scope="col">核心能力与数据/依赖提示</th><th scope="col">锁定 SHA</th></tr>
+        </thead>
+        <tbody id="repo-body"></tbody>
+      </table>
+    </div>
+  </section>
 </div>"""
 
     return render_page(
-        title="生态图谱与三轨成本看板",
+        title="生态图谱与选型看板",
         body_html=body_html,
         sidebar_html=sidebar,
         breadcrumb_label="生态图谱",
@@ -3852,6 +5114,8 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
     redirect_spec = load_redirect_spec(manifest=manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
+    chapters_by_id = {ch["id"]: ch for ch in chapters}
     digest = site_source_digest(manifest)
     cutoff = edition_cutoff_date(manifest)
     course_home = load_course_home(COURSE_HOME_ROOT)
@@ -3869,23 +5133,57 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
         bundles = copy_shared_assets(tmp_dir, manifest, root=ROOT, course_home=course_home)
         svg_n, png_n = sync_figures_assets(tmp_dir, root=ROOT, copy_png=copy_figures)
 
+        # 1. Standalone 2.0 Immersive Landing Page (site/index.html — decoupled from 00_overview.md)
+        home_sidebar = render_sidebar(manifest, "index.html", [], in_research=False)
+        home_html = render_page(
+            title="首页",
+            body_html="",
+            sidebar_html=home_sidebar,
+            breadcrumb_label="首页",
+            digest=digest,
+            en_counterpart_rel="../site_en/index.html",
+            in_research=False,
+            course_home=course_home,
+            site_title=manifest["short_title_zh"],
+            topbar_html=render_topbar(
+                manifest,
+                "index.html",
+                in_research=False,
+                counterpart_rel="../site_en/index.html",
+                english=False,
+            ),
+            cutoff_date=cutoff,
+            load_mathjax=False,
+            show_page_tools=False,
+        )
+        home_redirect_js = render_in_page_fragment_redirect_script(
+            "index.html", redirect_spec["in_page_fragment_redirects"]
+        )
+        if home_redirect_js:
+            home_html = home_html.replace("</body>", f"{home_redirect_js}\n</body>", 1)
+        (tmp_dir / "index.html").write_text(home_html, encoding="utf-8")
+
+        # 2. All 26 Authored Chapters (including standalone 00_overview.html)
         for idx, ch in enumerate(chapters):
+            ch_html_name = chapter_site_html(ch)
             md_path = SRC / ch["file"]
             raw_md = md_path.read_text(encoding="utf-8")
             html_body = render_markdown(raw_md)
             html_body = rewrite_links_for_site(html_body, manifest, in_research=False)
             html_body, toc = enhance_body_html(html_body, english=False)
-            sidebar = render_sidebar(manifest, ch["html"], toc, in_research=False)
+            sidebar = render_sidebar(manifest, ch_html_name, toc, in_research=False)
 
-            pager = ""
-            if idx > 0:
-                prev_ch = chapters[idx - 1]
-                prev_link = f'<a href="{prev_ch["html"]}">← {escape(prev_ch["title_zh"])}</a>'
-                next_link = (
-                    f'<a href="{chapters[idx + 1]["html"]}">{escape(chapters[idx + 1]["title_zh"])} →</a>'
-                    if idx + 1 < len(chapters) else "<span></span>"
-                )
-                pager = f'<nav class="pager" aria-label="章节翻页">{prev_link}{next_link}</nav>'
+            prev_link = (
+                f'<a href="{chapter_site_html(chapters[idx - 1])}">← {escape(chapters[idx - 1]["title_zh"])}</a>'
+                if idx > 0
+                else '<a href="index.html">← 返回 2.0 课程首页</a>'
+            )
+            next_link = (
+                f'<a href="{chapter_site_html(chapters[idx + 1])}">{escape(chapters[idx + 1]["title_zh"])} →</a>'
+                if idx + 1 < len(chapters)
+                else "<span></span>"
+            )
+            pager = f'<nav class="pager" aria-label="章节翻页">{prev_link}{next_link}</nav>'
 
             page_html = render_page(
                 title=ch["title_zh"],
@@ -3893,27 +5191,86 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
                 sidebar_html=sidebar,
                 breadcrumb_label=ch["title_zh"],
                 digest=digest,
-                en_counterpart_rel=f'../site_en/{ch["html"]}',
+                en_counterpart_rel=f"../site_en/{ch_html_name}",
                 pager_html=pager,
                 in_research=False,
-                course_home=course_home if ch["html"] == "index.html" else None,
+                course_home=None,
                 site_title=manifest["short_title_zh"],
                 topbar_html=render_topbar(
                     manifest,
-                    ch["html"],
+                    ch_html_name,
                     in_research=False,
-                    counterpart_rel=f'../site_en/{ch["html"]}',
+                    counterpart_rel=f"../site_en/{ch_html_name}",
                     english=False,
                 ),
                 cutoff_date=cutoff,
             )
             in_page_js = render_in_page_fragment_redirect_script(
-                ch["html"], redirect_spec["in_page_fragment_redirects"]
+                ch_html_name, redirect_spec["in_page_fragment_redirects"]
             )
             if in_page_js:
                 page_html = page_html.replace("</body>", f"{in_page_js}\n</body>", 1)
-            (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
+            (tmp_dir / ch_html_name).write_text(page_html, encoding="utf-8")
 
+        # 3. 23 Standalone Exercise Workbooks (flat site/exXX_*.html)
+        ex_built = 0
+        for idx, ex_doc in enumerate(exercise_docs):
+            ex_md_path = exercise_doc_path(ex_doc, english=False, root=ROOT)
+            if not ex_md_path.is_file():
+                continue
+            ex_html_name = str(ex_doc["html"])
+            raw_md = ex_md_path.read_text(encoding="utf-8")
+            html_body = render_markdown(raw_md)
+            html_body = rewrite_links_for_site(html_body, manifest, in_research=False)
+            html_body, toc = enhance_body_html(html_body, english=False)
+            sidebar = render_sidebar(manifest, ex_html_name, toc, in_research=False)
+
+            parent_ch = chapters_by_id.get(str(ex_doc.get("chapter_id") or ""))
+            prev_link = (
+                f'<a href="{escape(exercise_docs[idx - 1]["html"])}">← {escape(exercise_docs[idx - 1]["title_zh"])}</a>'
+                if idx > 0
+                else (
+                    f'<a href="{chapter_site_html(parent_ch)}">← 返回主干：{escape(parent_ch["title_zh"])}</a>'
+                    if parent_ch
+                    else "<span></span>"
+                )
+            )
+            next_link = (
+                f'<a href="{escape(exercise_docs[idx + 1]["html"])}">{escape(exercise_docs[idx + 1]["title_zh"])} →</a>'
+                if idx + 1 < len(exercise_docs)
+                else "<span></span>"
+            )
+            pager = f'<nav class="pager" aria-label="习题册翻页">{prev_link}{next_link}</nav>'
+
+            en_ex_path = exercise_doc_path(ex_doc, english=True, root=ROOT)
+            en_rel = (
+                f"../site_en/{ex_html_name}"
+                if en_ex_path.is_file()
+                else (f"../site_en/{chapter_site_html(parent_ch)}" if parent_ch else "../site_en/index.html")
+            )
+            page_html = render_page(
+                title=ex_doc["title_zh"],
+                body_html=html_body,
+                sidebar_html=sidebar,
+                breadcrumb_label=f'独立习题册 / {ex_doc["title_zh"]}',
+                digest=digest,
+                en_counterpart_rel=en_rel,
+                pager_html=pager,
+                in_research=False,
+                site_title=manifest["short_title_zh"],
+                topbar_html=render_topbar(
+                    manifest,
+                    ex_html_name,
+                    in_research=False,
+                    counterpart_rel=en_rel,
+                    english=False,
+                ),
+                cutoff_date=cutoff,
+            )
+            (tmp_dir / ex_html_name).write_text(page_html, encoding="utf-8")
+            ex_built += 1
+
+        # 4. 8 Layer-2 Research Handbooks
         for hb in handbooks:
             md_path = RESEARCH_SRC / hb["file"]
             raw_md = md_path.read_text(encoding="utf-8")
@@ -3941,7 +5298,11 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 
-        # Dedicated interactive pages: glossary.html & ecosystem.html
+        # 5. Dedicated Interactive Hub & Workbenches: labs.html, glossary.html & ecosystem.html
+        (tmp_dir / "labs.html").write_text(
+            render_labs_page(manifest, digest, bundles),
+            encoding="utf-8",
+        )
         (tmp_dir / "glossary.html").write_text(
             render_glossary_page(manifest, digest, bundles),
             encoding="utf-8",
@@ -3982,8 +5343,9 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
     print(
-        f"Built {target_out}: {len(chapters)} chapters + {len(handbooks)} research pages + "
-        f"glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
+        f"Built {target_out}: index.html + {len(chapters)} chapters (incl. 00_overview.html) + "
+        f"{ex_built} exercise workbooks + {len(handbooks)} research pages + "
+        f"labs.html + glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
     )
     return 0
 

@@ -34,37 +34,48 @@ from scripts.build_markdown_helpers import (
     validate_url_schemes,
 )
 from scripts.build_site import (
+    CHAPTER_TRACK_TAGS,
     COURSE_HEADER_STRIP_RE,
     COURSE_HOME_FILES,
     FALLBACK_HIGHLIGHT_JS,
     FALLBACK_SITE_HELPER_JS,
     FAVICON_SVG,
     INLINE_LAYOUT_PATH,
+    LAB_META_BY_ID,
     LEGACY_HTML_REDIRECTS,
+    SIDEBAR_GROUPS,
     SITE_CSS,
+    V2_OVERRIDES_CSS,
+    V2_SHELL_ENHANCER_JS,
     WEB_MATH_FIT_JS,
     WORKBENCH_CSS,
     _render_legacy_redirect_html,
     anchor_numbered_equations,
     assign_heading_ids,
+    chapter_site_html,
     enhance_body_html,
     enhance_details,
     enhance_tables,
     inject_audio_players,
     link_equation_references,
     link_figure_references,
+    load_audio_v2_manifest,
     load_course_home,
+    load_micro_toys_metadata,
     load_redirect_spec,
     render_in_page_fragment_redirect_script,
     render_legacy_redirect_html,
     render_markdown,
     render_topbar,
+    sync_audio_v2_assets,
     wrap_and_anchor_figures,
 )
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_research,
     edition_cutoff_date,
+    exercise_doc_path,
     load_manifest,
 )
 from scripts.publication_inputs import publication_assets
@@ -171,8 +182,13 @@ _SELF_PAGES_SITE_EN_RE = re.compile(
 
 
 def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
-    chapter_map = {ch["file"]: ch["html"] for ch in manifest["chapters"] if ch.get("authored")}
+    chapter_map = {ch["file"]: chapter_site_html(ch) for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
+    exercise_map = {
+        ex["file"]: ex["html"]
+        for ex in authored_exercise_docs(manifest)
+        if exercise_doc_path(ex, english=True, root=ROOT).is_file()
+    }
 
     def fix_href(match: re.Match) -> str:
         attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
@@ -198,10 +214,16 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
         if not in_research:
             if base in chapter_map:
                 return f'{attr}={quote_ch}{chapter_map[base]}{query_part}{frag_part}{quote_ch}'
-            if base.startswith(("chapters_en/", "chapters/")):
+            if base.startswith(("chapters_en/", "chapters/", "../chapters_en/", "../chapters/")):
                 fname = Path(base).name
                 if fname in chapter_map:
                     return f'{attr}={quote_ch}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if base in exercise_map:
+                return f'{attr}={quote_ch}{exercise_map[base]}{query_part}{frag_part}{quote_ch}'
+            if base.startswith(("exercises_en/", "../exercises_en/", "exercises/", "../exercises/")):
+                fname = Path(base).name
+                if fname in exercise_map:
+                    return f'{attr}={quote_ch}{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
             if base in ("../codes/chapters/ch00/research_en/README.md", "../codes/chapters/ch00/research/README.md"):
                 return f'{attr}={quote_ch}research/index.html{frag_part}{quote_ch}'
             if base.startswith(("../codes/chapters/ch00/research_en/", "../codes/chapters/ch00/research/")):
@@ -218,6 +240,10 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
                 fname = Path(base).name
                 if fname in chapter_map:
                     return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
+            if base.startswith(("../../../../exercises_en/", "../../../../exercises/")):
+                fname = Path(base).name
+                if fname in exercise_map:
+                    return f'{attr}={quote_ch}../{exercise_map[fname]}{frag_part}{quote_ch}'
             if base.startswith(("../../../../assets/readme/lab/lab0", "../../../../assets/readme/lab/sim")) and base.endswith(".html"):
                 rel_lab = f"../../{base_with_q[len('../../../../'):]}"
                 return f'{attr}={quote_ch}{_append_lang_en(rel_lab)}{frag_part}{quote_ch}'
@@ -249,9 +275,13 @@ def render_topbar_en(
             "handbooks"
             if in_research
             else (
-                "ecosystem"
-                if current_html == "ecosystem.html"
-                else ("glossary" if current_html == "glossary.html" else "")
+                "labs"
+                if current_html == "labs.html"
+                else (
+                    "ecosystem"
+                    if current_html == "ecosystem.html"
+                    else ("glossary" if current_html == "glossary.html" else "")
+                )
             )
         )
     )
@@ -278,77 +308,146 @@ def render_topbar_en(
 def render_sidebar_en(
     manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False
 ) -> str:
+    """Render 6-group collapsible English accordion sidebar with track filter & fixed bottom shortcuts."""
     prefix = "../" if in_research else ""
     cutoff = edition_cutoff_date(manifest)
+    chapters_by_id = {ch["id"]: ch for ch in manifest.get("chapters", [])}
+    ex_docs_all = authored_exercise_docs(manifest)
+    ex_docs_en = [ex for ex in ex_docs_all if exercise_doc_path(ex, english=True, root=ROOT).is_file()]
+    ex_by_html = {ex["html"]: ex for ex in ex_docs_en}
+    active_ex = ex_by_html.get(current_html) if not in_research else None
+    active_ex_ch_id = str(active_ex.get("chapter_id") or "") if active_ex else ""
+
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
-        f'<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff {escape(cutoff)}</p>',
+        f'<p class="brand-sub">2.0 Bilingual Edition · Cutoff {escape(cutoff)}</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
-        '<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">',
-        f'<li><a href="{prefix}index.html#course-cases">4 Counterexample Auditions &amp; 139 Bundled WAVs Map</a></li>',
+        '<div class="sidebar-track-slot" data-sidebar-track-slot>',
+        '  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">',
+        '    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>',
+        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>',
+        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>',
+        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>',
+        "  </div>",
+        '  <div class="sidebar-progress" data-sidebar-progress>',
+        '    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>',
+        '    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>',
+        "  </div>",
+        "</div>",
+    ]
+
+    for group_id, _label_zh, label_en, ch_ids in SIDEBAR_GROUPS:
+        group_chapters = [chapters_by_id[cid] for cid in ch_ids if cid in chapters_by_id]
+        if not group_chapters:
+            continue
+        is_group_open = False
+        for ch in group_chapters:
+            ch_html = chapter_site_html(ch)
+            if (not in_research and ch_html == current_html) or (
+                active_ex_ch_id and ch["id"] == active_ex_ch_id
+            ):
+                is_group_open = True
+                break
+        open_attr = " open" if is_group_open else ""
+        parts_html.append(f'<details class="nav-group" data-group="{group_id}"{open_attr}>')
+        parts_html.append(
+            f'<summary class="nav-group-summary">'
+            f'<span class="nav-group-title">{escape(label_en)}</span>'
+            f'<span class="nav-group-count">{len(group_chapters)}</span>'
+            f"</summary>"
+        )
+        parts_html.append('<ul class="nav-list">')
+        for ch in group_chapters:
+            ch_html = chapter_site_html(ch)
+            tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
+            title = _strip_cjk(ch.get("title_en") or ch["title_zh"])
+            if ch.get("authored"):
+                active = (not in_research) and (ch_html == current_html)
+                cls = ' class="active"' if active else ""
+                parts_html.append(
+                    f'<li data-ch-id="{escape(ch["id"])}" data-ch-html="{escape(ch_html)}" data-tracks="{escape(tracks)}">'
+                    f'<a href="{prefix}{escape(ch_html)}"{cls}>{escape(title)}</a>'
+                )
+                if active and toc:
+                    parts_html.append('<ul class="toc-sub">')
+                    for level, hid, label in toc:
+                        if level <= 3:
+                            parts_html.append(f'<li><a href="#{hid}">{escape(_strip_cjk(label))}</a></li>')
+                    parts_html.append("</ul>")
+                parts_html.append("</li>")
+            else:
+                parts_html.append(
+                    f'<li data-ch-id="{escape(ch["id"])}" data-tracks="{escape(tracks)}">'
+                    f'<span class="nav-planned">{escape(title)} (Planned)</span></li>'
+                )
+        parts_html.append("</ul></details>")
+
+    hb_count = len(authored_research(manifest))
+    lab_count = len([l for l in manifest.get("browser_labs", []) if l.get("authored")]) + len(
+        [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    )
+    ex_href = (
+        f"{prefix}{ex_docs_en[0]['html']}"
+        if ex_docs_en
+        else f"{prefix}research/05_exercises_audio_and_labs.html"
+    )
+    ex_label = f"📝 {len(ex_docs_en)} Exercise Workbooks" if ex_docs_en else "📝 Exercises &amp; Lab Guide (HB-05)"
+
+    parts_html.append('<div class="sidebar-shortcuts" aria-label="Quick resources">')
+    parts_html.append('<div class="sidebar-shortcuts-title">Quick Shortcuts</div>')
+    parts_html.append('<ul class="nav-list sidebar-shortcut-list">')
+    parts_html.append(
+        f'<li><a href="{prefix}research/index.html"'
+        + (' class="active"' if in_research else "")
+        + f">📘 {hb_count} GPU Source Handbooks</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{prefix}labs.html"'
+        + (' class="active"' if (not in_research and current_html == "labs.html") else "")
+        + f">🧪 {lab_count} Interactive Labs Hub</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{escape(ex_href)}"'
+        + (' class="active"' if active_ex is not None else "")
+        + f">{ex_label}</a></li>"
+    )
+    parts_html.append(
         f'<li><a href="{prefix}ecosystem.html"'
         + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "")
-        + '>Ecosystem &amp; 3-Track Cost Workbench</a></li>',
+        + ">📊 Ecosystem &amp; 3-Track Cost</a></li>"
+    )
+    parts_html.append(
         f'<li><a href="{prefix}glossary.html"'
         + (' class="active"' if (not in_research and current_html == "glossary.html") else "")
-        + '>Interactive Glossary &amp; Symbol Disambiguation</a></li>',
-        '</ul>',
-    ]
-    current_part = None
-    in_list = False
-    for ch in manifest["chapters"]:
-        part_label = ch.get("part_en") or PART_EN_MAP.get(ch["part_zh"], ch["part_zh"])
-        if part_label != current_part:
-            if in_list:
-                parts_html.append("</ul>")
-            current_part = part_label
-            parts_html.append(f'<div class="nav-part">{escape(current_part)}</div><ul class="nav-list">')
-            in_list = True
-        title = ch.get("title_en") or ch["title_zh"]
-        if ch.get("authored"):
-            active = (not in_research) and (ch["html"] == current_html)
-            cls = ' class="active"' if active else ""
-            parts_html.append(f'<li><a href="{prefix}{ch["html"]}"{cls}>{escape(title)}</a>')
-            if active and toc:
-                parts_html.append('<ul class="toc-sub">')
-                for level, hid, label in toc:
-                    if level <= 3:
-                        parts_html.append(f'<li><a href="#{hid}">{escape(label)}</a></li>')
-                parts_html.append("</ul>")
-            parts_html.append("</li>")
-        else:
-            parts_html.append(f'<li><span class="nav-planned">{escape(title)} (Planned)</span></li>')
-    if in_list:
-        parts_html.append("</ul>")
-
-    parts_html.append('<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">')
-    for hb in manifest["research_handbooks"]:
-        title = hb.get("title_en") or HB_TITLE_EN.get(hb["id"], hb["title_zh"])
-        if hb.get("authored"):
-            active = in_research and (hb["html"] == current_html)
-            cls = ' class="active"' if active else ""
-            href = hb["html"] if in_research else f'research/{hb["html"]}'
-            parts_html.append(f'<li><a href="{href}"{cls}>{escape(title)}</a></li>')
+        + ">📖 Interactive Glossary</a></li>"
+    )
     parts_html.append("</ul>")
 
-    lab_prefix = "../../" if in_research else "../"
-    full_labs = [lab for lab in manifest.get("browser_labs", []) if lab.get("authored")]
-    parts_html.append(f'<div class="nav-part">Full Browser Labs ({len(full_labs)})</div><ul class="nav-list">')
-    for lab in full_labs:
-        title = lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], lab["title_zh"])
-        parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}?lang=en">{escape(title)}</a></li>')
-    parts_html.append("</ul>")
+    if in_research:
+        parts_html.append('<details class="nav-group nav-group--compact" open>')
+        parts_html.append('<summary class="nav-group-summary"><span class="nav-group-title">Source Handbooks</span></summary>')
+        parts_html.append('<ul class="nav-list">')
+        for hb in manifest.get("research_handbooks", []):
+            if not hb.get("authored"):
+                continue
+            title = _strip_cjk(hb.get("title_en") or HB_TITLE_EN.get(hb["id"], hb["title_zh"]))
+            cls = ' class="active"' if hb["html"] == current_html else ""
+            parts_html.append(f'<li><a href="{escape(hb["html"])}"{cls}>{escape(title)}</a></li>')
+        parts_html.append("</ul></details>")
 
-    micro_sims = [sim for sim in manifest.get("micro_simulators", []) if sim.get("authored")]
-    if micro_sims:
-        parts_html.append(f'<div class="nav-part">Chapter Micro-Simulators ({len(micro_sims)})</div><ul class="nav-list">')
-        for sim in micro_sims:
-            title = sim.get("title_en") or sim.get("badge") or sim["id"]
-            parts_html.append(f'<li><a href="{lab_prefix}{sim["file"]}?lang=en">{escape(title)}</a></li>')
-        parts_html.append("</ul>")
-    parts_html.append("</nav></details>")
+    if active_ex is not None and ex_docs_en:
+        parts_html.append('<details class="nav-group nav-group--compact" open>')
+        parts_html.append(f'<summary class="nav-group-summary"><span class="nav-group-title">All {len(ex_docs_en)} Workbooks</span></summary>')
+        parts_html.append('<ul class="nav-list">')
+        for ex in ex_docs_en:
+            cls = ' class="active"' if ex["html"] == current_html else ""
+            short_lbl = _strip_cjk(re.sub(r"^Workbook\s*·\s*", "", ex.get("title_en") or ex["id"]))
+            parts_html.append(f'<li><a href="{prefix}{escape(ex["html"])}"{cls}>{escape(short_lbl)}</a></li>')
+        parts_html.append("</ul></details>")
+
+    parts_html.append("</div></nav></details>")
     return "\n".join(parts_html)
 
 
@@ -2322,14 +2421,212 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
     }
   }
 
+  /* ---- Tab 1: Scenario Selection Wizard ---- */
+  var wizTask = document.getElementById("wiz-task");
+  var wizLatency = document.getElementById("wiz-latency");
+  var wizDeploy = document.getElementById("wiz-deploy");
+  var wizResult = document.getElementById("eco-wizard-result");
+
+  var WIZARD_RECIPES = [
+    {
+      task: "voice-agent",
+      latency: "sub-400",
+      deploy: "cloud-api",
+      title: "Native Full-Duplex Realtime APIs (gpt-live-1.2 / gemini-live-duplex-1 / Meta Muse)",
+      badge: "Sub-400 ms Flagship",
+      summary: "For pure voice at scale, pick Meta Muse ($0.02/min) or gemini-live-1 with 95% implicit caching. For native 1 FPS video/screen sharing and barge-in rollback, use gpt-live-1.2 ($0.07/min) or gemini-live-duplex-1 ($0.105/min).",
+      guard: "Validate NLMS-AEC (ERLE >= 25 dB) on physical loudspeakers and roll back unplayed context using client played_ms.",
+      links: [["Ch 09 Full-Duplex", "09_full-duplex-dialogue.html"], ["Ch 10 Unit Economics", "10_voice-agent-engineering.html"], ["HB-07 Capstone", "research/07_capstone_voice_agent_and_omni_sft.html"]]
+    },
+    {
+      task: "voice-agent",
+      latency: "sub-400",
+      deploy: "self-host-commercial",
+      title: "Self-Hosted Commercial Full-Duplex (Moshi / PersonaPlex / Qwen-Omni + LiveKit)",
+      badge: "Private Deployment",
+      summary: "Pair a 12.5 Hz causal codec with Thinker-Talker streaming on A100/H100 using mixed precision (W4A16/INT8 backbone + FP32 vocoder tail) to hold V2V latency under 350 ms.",
+      guard: "Dual-GPU HA fixed costs typically break even above ~300k-500k monthly minutes; verify all 4 license layers in Tab 4 first.",
+      links: [["Ch 06 Multi-Stream", "06_multistream-omni-architectures.html"], ["Ch 14 Streaming Serving", "14_streaming-serving-edge.html"], ["HB-04 Serving", "research/04_serving_edge_and_voice_agents.html"]]
+    },
+    {
+      task: "asr-subtitle",
+      latency: "any",
+      deploy: "any",
+      title: "Multilingual ASR & Simultaneous ST (Qwen3-ASR / FireRedASR / Parakeet-TDT / Voxtral 3.1)",
+      badge: "Transcription & ST",
+      summary: "Use streaming RNN-T / TDT (Parakeet-TDT / Voxtral Realtime 3.1) for live captions, and Qwen3-ASR or FireRedASR with a post-ASR stabilizer for high-accuracy multilingual transcription.",
+      guard: "Lock an identical text normalizer across systems and report MER on code-switched speech.",
+      links: [["Ch 04 ASR & ST", "04_asr-translation-speaker.html"], ["Ch 15 Redlines", "15_evaluation-benchmarks-selection.html"]]
+    },
+    {
+      task: "tts-clone",
+      latency: "any",
+      deploy: "any",
+      title: "Zero-Shot Voice Cloning & Streaming TTS (CosyVoice / F5-TTS / VoxCPM2 / VibeVoice)",
+      badge: "Speech Synthesis",
+      summary: "Use causal streaming AR + few-step OT-CFM vocoders for lowest TTFA, or continuous-latent conversational models for multi-speaker long-form podcasts.",
+      guard: "Lock speaker similarity to SIM-o (original reference) and check weight licenses before commercial use.",
+      links: [["Ch 05 TTS", "05_tts-speech-generation.html"], ["Ch 17 Continuous LMs", "17_continuous-and-diffusion-audio-lm.html"]]
+    },
+    {
+      task: "audio-reasoning",
+      latency: "any",
+      deploy: "any",
+      title: "General Audio Understanding & Reasoning (Audio Flamingo 3 / Step-Audio-R1 / Qwen-Omni)",
+      badge: "Prosody & Reasoning",
+      summary: "Keep high-fidelity acoustic encoders intact so sarcasm, sighs, and ambient cues survive; watch for Audio-CoT inverted scaling beyond optimal chain lengths.",
+      guard: "Audit with blind human checks under noisy backgrounds to catch text-prior shortcuts.",
+      links: [["Ch 07 Audio Reasoning", "07_audio-understanding-reasoning.html"], ["Ch 15 MMAU/MMAR", "15_evaluation-benchmarks-selection.html"]]
+    },
+    {
+      task: "music-av",
+      latency: "any",
+      deploy: "any",
+      title: "Music, Foley SFX & Native A/V Generation (ACE-Step 1.5 / YuE2 / MMAudio / SAM Audio)",
+      badge: "Music & A/V",
+      summary: "Choose beat-anchored DiTs (ACE-Step / YuE2) for full songs, frame-locked MMAudio / ThinkSound for video-to-audio Foley, and Meta SAM Audio for prompted stem separation.",
+      guard: "Respect ITU-R BT.1359 asymmetric lip-sync bounds (+45 ms early audio feels broken) and verify corpus rights.",
+      links: [["Ch 08 Music & A/V", "08_music-sfx-av-generation.html"], ["Ch 19 Embodied A/V", "19_embodied-av-avatars-gui-agents.html"]]
+    }
+  ];
+
+  function renderWizard() {
+    if (!wizResult) return;
+    clear(wizResult);
+    var t = wizTask ? wizTask.value : "voice-agent";
+    var d = wizDeploy ? wizDeploy.value : "cloud-api";
+    var picks = WIZARD_RECIPES.filter(function (r) {
+      return r.task === t && (r.deploy === "any" || r.deploy === d);
+    });
+    if (!picks.length) picks = WIZARD_RECIPES.filter(function (r) { return r.task === t; });
+    if (!picks.length) picks = [WIZARD_RECIPES[0]];
+
+    for (var i = 0; i < picks.length; i++) {
+      var rec = picks[i];
+      var card = document.createElement("article");
+      card.className = "eco-wizard-card";
+
+      var head = document.createElement("div");
+      head.className = "gl-card-head";
+      var h3 = document.createElement("h3");
+      h3.textContent = rec.title;
+      var badge = document.createElement("span");
+      badge.className = "eco-pill eco-pill--blue";
+      badge.textContent = rec.badge;
+      head.appendChild(h3);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var p1 = document.createElement("p");
+      p1.className = "gl-def";
+      p1.textContent = rec.summary;
+      card.appendChild(p1);
+
+      var p2 = document.createElement("p");
+      p2.className = "ruler-redline";
+      p2.textContent = "Production Guardrail: " + rec.guard;
+      card.appendChild(p2);
+
+      var foot = document.createElement("div");
+      foot.className = "eco-wizard-links";
+      for (var k = 0; k < rec.links.length; k++) {
+        var a = document.createElement("a");
+        a.href = rec.links[k][1];
+        a.textContent = rec.links[k][0] + " →";
+        foot.appendChild(a);
+      }
+      card.appendChild(foot);
+      wizResult.appendChild(card);
+    }
+  }
+
+  function renderPricingRefTables() {
+    var box = document.getElementById("pricing-ref-tables");
+    if (!box || !data.pricing_tracks || !data.pricing_tracks.reference_tables) return;
+    clear(box);
+    var ref = data.pricing_tracks.reference_tables;
+    var groups = [
+      { key: "architecture_comparison", title: "Architecture Per-Minute Cost Reference" },
+      { key: "streaming_stt", title: "Streaming STT Commercial Rate Reference" },
+      { key: "streaming_tts", title: "Streaming TTS Commercial Rate Reference" }
+    ];
+    for (var g = 0; g < groups.length; g++) {
+      var rows = ref[groups[g].key];
+      if (!Array.isArray(rows) || !rows.length) continue;
+      var h3 = document.createElement("h3");
+      h3.textContent = groups[g].title;
+      box.appendChild(h3);
+      var wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      wrap.setAttribute("tabindex", "0");
+      var tbl = document.createElement("table");
+      tbl.className = "eco-table";
+      var cols = Object.keys(rows[0]);
+      var thead = document.createElement("thead");
+      var trh = document.createElement("tr");
+      for (var c = 0; c < cols.length; c++) {
+        var th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = cols[c];
+        trh.appendChild(th);
+      }
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      for (var r = 0; r < rows.length; r++) {
+        var tr = document.createElement("tr");
+        for (var ci = 0; ci < cols.length; ci++) {
+          var td = document.createElement("td");
+          var v = rows[r][cols[ci]];
+          td.textContent = v === null || v === undefined ? "—" : (typeof v === "object" ? JSON.stringify(v) : String(v));
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      box.appendChild(wrap);
+    }
+  }
+
+  function renderChangelog() {
+    var box = document.getElementById("eco-changelog");
+    if (!box) return;
+    clear(box);
+    var items = Array.isArray(data.api_lifecycle) ? data.api_lifecycle : [];
+    var dated = items.filter(function (x) { return Boolean(x.target_date); }).slice(0, 10);
+    if (!dated.length) return;
+    var ul = document.createElement("ul");
+    ul.className = "eco-changelog-list";
+    for (var i = 0; i < dated.length; i++) {
+      var it = dated[i];
+      var li = document.createElement("li");
+      var dt = document.createElement("code");
+      dt.textContent = it.target_date;
+      var txt = document.createElement("span");
+      txt.textContent = " " + it.provider + " · " + (it.apis || []).join(" / ") + " — " + (it.note || it.status);
+      li.appendChild(dt);
+      li.appendChild(txt);
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+  }
+
   initRepoFilters();
+  renderWizard();
   renderRepos();
   renderSota();
   renderLicenses();
   renderLifecycle();
+  renderChangelog();
+  renderPricingRefTables();
   updateCalculator();
   renderMetricRulers();
 
+  [wizTask, wizLatency, wizDeploy].forEach(function (ctrl) {
+    if (!ctrl) return;
+    ctrl.addEventListener("change", renderWizard);
+  });
   if (repoQ) repoQ.addEventListener("input", renderRepos);
   if (repoCat) repoCat.addEventListener("change", renderRepos);
   if (repoTier) repoTier.addEventListener("change", renderRepos);
@@ -2344,10 +2641,11 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
 
   function syncTabFromHash() {
     var h = (window.location.hash || "").replace(/^#/, "");
+    if (h === "tab-repos") h = "tab-ops";
     if (h && /^tab-/.test(h)) {
       activateTab(h, false);
     } else {
-      activateTab("tab-repos", false);
+      activateTab("tab-wizard", false);
     }
   }
   window.addEventListener("hashchange", syncTabFromHash);
@@ -2395,8 +2693,22 @@ def copy_shared_assets_en(
         WORKBENCH_CSS.strip() + "\n",
         encoding="utf-8",
     )
-    (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_EN_JS, encoding="utf-8")
-    (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_EN_JS, encoding="utf-8")
+    (assets_dir / "v2_overrides.css").write_text(V2_OVERRIDES_CSS, encoding="utf-8")
+    (assets_dir / "v2_shell_enhancer.js").write_text(V2_SHELL_ENHANCER_JS, encoding="utf-8")
+
+    ext_glossary = root / "scripts" / "site_assets" / "glossary_app.js"
+    if ext_glossary.is_file():
+        shutil.copy2(ext_glossary, assets_dir / "glossary_app.js")
+    else:
+        (assets_dir / "glossary_app.js").write_text(GLOSSARY_APP_EN_JS, encoding="utf-8")
+
+    ext_ecosystem = root / "scripts" / "site_assets" / "ecosystem_app.js"
+    if ext_ecosystem.is_file():
+        shutil.copy2(ext_ecosystem, assets_dir / "ecosystem_app.js")
+    else:
+        (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_EN_JS, encoding="utf-8")
+
+    sync_audio_v2_assets(site_dir, root=root)
 
     if course_home is not None:
         _, home_css, home_js = course_home
@@ -2509,6 +2821,10 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
     shell_path = base / "scripts" / "site_shell.py"
     if shell_path.is_file():
         paths.append(shell_path)
+    for ext_name in ("glossary_app.js", "ecosystem_app.js"):
+        ext_p = base / "scripts" / "site_assets" / ext_name
+        if ext_p.is_file():
+            paths.append(ext_p)
     course_home_en_root = base / "scripts" / "course_home_en"
     for name in COURSE_HOME_FILES:
         candidate = course_home_en_root / name
@@ -2516,8 +2832,15 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
             paths.append(candidate)
     for ch in authored_chapters(manifest):
         paths.append(base / "chapters_en" / ch["file"])
+    for ex_doc in authored_exercise_docs(manifest):
+        ex_p = exercise_doc_path(ex_doc, english=True, root=base)
+        if ex_p.is_file():
+            paths.append(ex_p)
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research_en" / hb["file"])
+    audio_v2_manifest = base / "assets" / "audio" / "v2" / "MANIFEST_V2.json"
+    if audio_v2_manifest.is_file():
+        paths.append(audio_v2_manifest)
     paths.extend(publication_assets(base, manifest, english=True))
     for p in paths:
         if p.is_file():
@@ -2552,8 +2875,8 @@ def render_page_en(
     resolved_cutoff = cutoff_date or edition_cutoff_date()
     body_class = ""
     course_html = ""
-    stylesheets = list(extra_stylesheets)
-    scripts = list(extra_scripts)
+    stylesheets = ["assets/v2_overrides.css", *[s for s in extra_stylesheets if s != "assets/v2_overrides.css"]]
+    scripts = ["assets/v2_shell_enhancer.js", *[s for s in extra_scripts if s != "assets/v2_shell_enhancer.js"]]
 
     if course_home is not None:
         raw_course_html, home_css, home_js = course_home
@@ -2563,7 +2886,7 @@ def render_page_en(
             stylesheets.append("assets/home.css")
         if home_js and "assets/home.js" not in scripts:
             scripts.append("assets/home.js")
-        if re.search(r"<h1\b", course_html, re.I):
+        if body_html.strip() and re.search(r"<h1\b", course_html, re.I):
             body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
 
     if topbar_html is None:
@@ -2580,8 +2903,20 @@ def render_page_en(
         if isinstance(tools_html, str) and tools_html.strip():
             page_tools_block = f"    {tools_html}\n"
 
-    main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
-    content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
+    has_body = bool(body_html.strip())
+    main_open = (
+        '<main class="main">'
+        if (course_home is not None and has_body)
+        else '<main class="main" id="main-content" tabindex="-1">'
+    )
+    content_block = ""
+    if has_body:
+        content_open = (
+            '<div id="main-content" class="content" tabindex="-1">'
+            if course_home is not None
+            else '<div class="content">'
+        )
+        content_block = f"    {content_open}\n      {body_html}\n    </div>\n"
     course_block = f"\n    {course_html}" if course_html.strip() else ""
     breadcrumb_block = (
         ""
@@ -2618,7 +2953,7 @@ window.MathJax = {{
     body_scripts = _render_body_scripts_en(prefix=prefix, extra_scripts=tuple(scripts))
 
     page = f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2637,10 +2972,7 @@ window.MathJax = {{
   <div class="page-col">
   {topbar_html}
   {main_open}{course_block}
-{breadcrumb_block}{page_tools_block}    {content_open}
-      {body_html}
-    </div>
-    {pager_html}
+{breadcrumb_block}{page_tools_block}{content_block}    {pager_html}
     <footer class="footer-meta">
       <div>Information cutoff: {escape(resolved_cutoff)}</div>
       <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="{prefix}../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>{digest}</code></div>
@@ -2656,6 +2988,184 @@ window.MathJax = {{
     return page
 
 
+def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
+    """Build the strictly-English site_en/labs.html hub (14 tools + 12 micro-toys + Audio Pack v2)."""
+    _ = bundles
+    cutoff = edition_cutoff_date(manifest)
+    sidebar = render_sidebar_en(manifest, "labs.html", [], in_research=False)
+    topbar = render_topbar_en(
+        manifest,
+        "labs.html",
+        in_research=False,
+        counterpart_rel="../site/labs.html",
+    )
+
+    full_labs = [l for l in manifest.get("browser_labs", []) if l.get("authored")]
+    micro_sims = [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    lab_cards_html: list[str] = []
+    for idx, lab in enumerate(full_labs, start=1):
+        meta = LAB_META_BY_ID.get(lab["id"], {})
+        topic = meta.get("topic", "architecture")
+        lvl = meta.get("level_en", "Intermediate")
+        tags = f"full {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
+        title = _strip_cjk(lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], f"Lab {idx}"))
+        lab_cards_html.append(
+            f'<article class="lab-hub-card" data-lab-card data-lab-kind="full" data-lab-tags="{escape(tags)}">'
+            f'<div class="lab-hub-top"><span class="gl-badge">Full Browser Lab {idx}</span>'
+            f'<span class="gl-badge gl-badge--ok">{escape(lvl)}</span></div>'
+            f"<h3>{escape(title)}</h3>"
+            f'<p>{escape(meta.get("desc_en", ""))}</p>'
+            f'<div class="lab-hub-foot">'
+            f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">Chapter: {escape(meta.get("ch_en", "Text"))}</a>'
+            f'<a class="lab-open-btn" href="../{escape(lab["file"])}?lang=en">Launch Lab →</a>'
+            f"</div></article>"
+        )
+    for sim in micro_sims:
+        meta = LAB_META_BY_ID.get(sim["id"], {})
+        topic = meta.get("topic", "architecture")
+        lvl = meta.get("level_en", "Intermediate")
+        badge = _strip_cjk(sim.get("badge") or sim["id"])
+        title = _strip_cjk(sim.get("title_en") or badge)
+        tags = f"sim {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
+        lab_cards_html.append(
+            f'<article class="lab-hub-card" data-lab-card data-lab-kind="sim" data-lab-tags="{escape(tags)}">'
+            f'<div class="lab-hub-top"><span class="gl-badge gl-badge--ok">Micro-Simulator {escape(badge)}</span>'
+            f'<span class="gl-badge">{escape(lvl)}</span></div>'
+            f"<h3>{escape(title)}</h3>"
+            f'<p>{escape(meta.get("desc_en", ""))}</p>'
+            f'<div class="lab-hub-foot">'
+            f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">Chapter: {escape(meta.get("ch_en", _strip_cjk(sim.get("chapters", "Text"))))}</a>'
+            f'<a class="lab-open-btn" href="../{escape(sim["file"])}?lang=en">Open Simulator →</a>'
+            f"</div></article>"
+        )
+
+    toys = load_micro_toys_metadata(root=ROOT)
+    toy_cards_html: list[str] = []
+    for t in toys:
+        cmd = f".venv/bin/python scripts/omni_lab.py toy {t['num']}"
+        toy_cards_html.append(
+            f'<article class="toy-card">'
+            f'<div class="lab-hub-top"><span class="gl-badge">Toy {escape(t["num"])}</span>'
+            f'<span class="gl-badge gl-badge--ok">{escape(t["lines"])} lines · Pure NumPy</span></div>'
+            f'<h3>{escape(t["title_en"])}</h3>'
+            f'<div class="toy-cmd-row"><code>{escape(cmd)}</code>'
+            f'<button type="button" class="toy-copy-btn" data-copy-cmd="{escape(cmd, quote=True)}">Copy</button></div>'
+            f'<div class="toy-foot">'
+            f'<a href="{escape(t["ch"])}">Read {escape(t["ch_lbl"])} →</a>'
+            f'<a href="../codes/toys/{escape(t["file"])}">View Source</a>'
+            f"</div></article>"
+        )
+
+    audio_v2 = load_audio_v2_manifest(root=ROOT)
+    v2_clips = [c for c in audio_v2.get("clips", []) if str(c.get("path", "")).startswith("assets/audio/v2/")]
+    hero_clips = [c for c in v2_clips if str(c.get("path", "")).startswith("assets/audio/v2/hero/")]
+    scene_groups = (
+        ("prosody_sarcasm", "Scene 1 · Sarcasm vs. Sincere Controlled Pairs (4 clips)"),
+        ("emotion_same_text", "Scene 2 · Same-Sentence 4-Emotion Monotonic Contrast (4 clips)"),
+        ("duplex_stereo", "Scene 3 · Stereo Full-Duplex Channels (3 clips — Headphones Recommended)"),
+        ("broadcast_sibilant", "Scene 4 · Broadcast Dense Sibilant Probes (2 clips for INT4 testing)"),
+        ("industrial_estop", "Scene 5 · Urgent Voice E-Stop Over Bearing Fault Noise (2 clips, +3 dB SNR)"),
+        ("rhythm_120bpm", "Scene 6A · Exact 120 BPM Real Ceramic Djembe Loop (1 clip)"),
+        ("av_sync", "Scene 6B · 0 ms vs. +120 ms Audio-Visual Sync Contrast (2 clips)"),
+    )
+
+    def _clip_card_en(c: dict) -> str:
+        rel_path = str(c.get("path", ""))
+        dur = f'{float(c.get("duration_s", 0.0)):.2f} s'
+        ch_lbl = "Stereo 2ch" if int(c.get("channels", 1)) == 2 else "Mono 16 kHz"
+        rms = f'{float(c.get("rms_dbfs", -18.0)):.1f} dBFS'
+        tier = str(c.get("provenance_tier", ""))
+        tier_en = {"controlled_tts_demo": "Controlled Offline TTS Demo", "real_derived_dsp": "Real Public-Archive DSP"}.get(tier, _strip_cjk(tier))
+        desc = _strip_cjk(str(c.get("notes") or c.get("transcript") or ""))
+        cid = _strip_cjk(str(c.get("id", "")))
+        return (
+            f'<article class="v2-audio-card">'
+            f'<div class="lab-hub-top"><span class="gl-badge">{escape(cid)}</span>'
+            f'<span class="gl-badge gl-badge--ok">{escape(tier_en)}</span></div>'
+            f"<p>{escape(desc)}</p>"
+            f'<audio controls preload="none" aria-label="{escape(cid, quote=True)}" src="../{escape(rel_path, quote=True)}"></audio>'
+            f'<div class="v2-audio-meta">{escape(ch_lbl)} · {escape(dur)} · RMS {escape(rms)}</div>'
+            f"</article>"
+        )
+
+    hero_html = "".join(_clip_card_en(c) for c in hero_clips)
+    scenes_blocks: list[str] = []
+    for cat_key, heading in scene_groups:
+        grp = [c for c in v2_clips if c.get("category") == cat_key]
+        if not grp:
+            continue
+        scenes_blocks.append(
+            f'<h3>{escape(heading)}</h3><div class="v2-audio-grid">{"".join(_clip_card_en(c) for c in grp)}</div>'
+        )
+
+    total_tools = len(full_labs) + len(micro_sims)
+    body_html = f"""<div id="labs-hub" data-lang="en">
+  <section class="wb-hero" aria-labelledby="labs-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">Interactive Labs Hub · 14 Browser Sandboxes · 12 Micro-Toys · Audio Pack v2</span>
+      <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
+    </div>
+    <h1 id="labs-page-title">Interactive Labs Hub &amp; Acoustic Listening Room</h1>
+    <p>Every hands-on asset in one place: zero-install offline browser labs, 12 single-file (&lt;120-line) pure-NumPy audible-collapse micro-toys, and the Audio Pack v2 3.20 s cafe Hero Clip plus 6 pedagogical scene suites.</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{total_tools} Tools</strong><span>6 Full Labs + 8 Chapter Simulators</span></div>
+      <div class="wb-kpi"><strong>{len(toys)} Toys</strong><span>&lt;120-Line Pure-NumPy Collapse Demos</span></div>
+      <div class="wb-kpi"><strong>{len(v2_clips)} Clips</strong><span>Audio Pack v2 Hero &amp; 6 Scene Suites</span></div>
+      <div class="wb-kpi"><strong>0 GPU</strong><span>Runs Offline on Any Laptop CPU</span></div>
+    </div>
+  </section>
+
+  <section id="labs-browser" aria-labelledby="labs-browser-h2">
+    <h2 id="labs-browser-h2">1. All {total_tools} Zero-Install Interactive Browser Labs</h2>
+    <div id="labs-filter-row" class="wb-chips" role="group" aria-label="Filter interactive browser labs">
+      <button type="button" class="wb-chip is-active" data-lab-filter="all" aria-pressed="true">All ({total_tools})</button>
+      <button type="button" class="wb-chip" data-lab-filter="full" aria-pressed="false">Full Labs ({len(full_labs)})</button>
+      <button type="button" class="wb-chip" data-lab-filter="sim" aria-pressed="false">Micro-Simulators ({len(micro_sims)})</button>
+      <button type="button" class="wb-chip" data-lab-filter="beginner" aria-pressed="false">Beginner Friendly</button>
+      <button type="button" class="wb-chip" data-lab-filter="codec" aria-pressed="false">Front-Ends &amp; Codecs</button>
+      <button type="button" class="wb-chip" data-lab-filter="architecture" aria-pressed="false">Backbones &amp; Generation</button>
+      <button type="button" class="wb-chip" data-lab-filter="duplex" aria-pressed="false">Full-Duplex &amp; Alignment</button>
+      <button type="button" class="wb-chip" data-lab-filter="deploy" aria-pressed="false">Serving, Eval &amp; Safety</button>
+    </div>
+    <div id="labs-filter-status" class="wb-status" aria-live="polite">Showing {total_tools} / {total_tools} interactive tools</div>
+    <div class="labs-grid">{"".join(lab_cards_html)}</div>
+  </section>
+
+  <section id="labs-toys" aria-labelledby="labs-toys-h2">
+    <h2 id="labs-toys-h2">2. 12 Single-File (&lt;120 Lines) Audible-Collapse Micro-Toys</h2>
+    <p>Each script uses only Python stdlib + NumPy and exports shared-gain -18 dBFS A/B contrast WAV clips. Copy any command to run from the repository root:</p>
+    <div class="toys-grid">{"".join(toy_cards_html)}</div>
+  </section>
+
+  <section id="labs-audio-v2" aria-labelledby="labs-audio-v2-h2">
+    <h2 id="labs-audio-v2-h2">3. Audio Pack v2 Listening Room (3.20 s Cafe Hero Clip + 6 Scene Suites)</h2>
+    <blockquote><p><strong>Safe Listening &amp; Provenance:</strong> Lower device volume before pressing play; autoplay is strictly disabled and only one track plays at a time. Headphones are recommended for stereo full-duplex tracks. Provenance tiers (<code>controlled_tts_demo</code> and <code>real_derived_dsp</code>) are documented in <a href="../assets/audio/v2/MANIFEST_V2.json">MANIFEST_V2.json</a>.</p></blockquote>
+    <h3>Hero Clip Suite · Exact 3.200 s Cafe Speech &amp; +10 / +5 dB Mixtures (5 clips)</h3>
+    <div class="v2-audio-grid">{hero_html}</div>
+    {"".join(scenes_blocks)}
+  </section>
+</div>"""
+
+    page = render_page_en(
+        title="Interactive Labs Hub",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="Labs Hub",
+        digest=digest,
+        zh_counterpart_rel="../site/labs.html",
+        in_research=False,
+        site_title=manifest["short_title_en"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        load_mathjax=False,
+        show_page_tools=False,
+    )
+    if _CJK_RE.search(page):
+        raise ValueError("Stray CJK character detected in rendered site_en/labs.html")
+    return page
+
+
 def render_glossary_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
     """Build the strictly-English interactive site_en/glossary.html workbench."""
     cutoff = edition_cutoff_date(manifest)
@@ -2667,7 +3177,7 @@ def render_glossary_page_en(manifest: dict, digest: str, bundles: dict[str, dict
         in_research=False,
         counterpart_rel="../site/glossary.html",
     )
-    body_html = f"""<div id="glossary-app">
+    body_html = f"""<div id="glossary-app" data-lang="en">
   <section class="wb-hero" aria-labelledby="gl-page-title">
     <div class="wb-hero-top">
       <span class="wb-kicker">Interactive Glossary · Appendix A Global Notation &amp; Collision Disambiguation</span>
@@ -2728,7 +3238,7 @@ def render_glossary_page_en(manifest: dict, digest: str, bundles: dict[str, dict
 
 
 def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
-    """Build the strictly-English 5-tab interactive site_en/ecosystem.html workbench."""
+    """Build the strictly-English 6-tab interactive site_en/ecosystem.html workbench."""
     cutoff = edition_cutoff_date(manifest)
     eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
     repo_count = int(eco_counts.get("repos", 268))
@@ -2740,14 +3250,14 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
         in_research=False,
         counterpart_rel="../site/ecosystem.html",
     )
-    body_html = f"""<div id="ecosystem-app">
+    body_html = f"""<div id="ecosystem-app" data-lang="en">
   <section class="wb-hero" aria-labelledby="eco-page-title">
     <div class="wb-hero-top">
-      <span class="wb-kicker">Three-Track Ecosystem Workbench · Pinned Repos / Same-Harness SOTA / 4-Layer Licenses / Live Billing</span>
+      <span class="wb-kicker">2.0 Six-Tab Ecosystem Workbench · Wizard / Full Pricing / SOTA / Licenses / Rulers / Ops &amp; {repo_count} Repos</span>
       <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
     </div>
-    <h1 id="eco-page-title">Omni &amp; Speech Ecosystem Dashboard &amp; 3-Track Cost Workbench</h1>
-    <p>Compiled from single-source <code>SOURCES.lock.json</code> and <code>reports/snapshots/2026-12.json</code> to isolate dated ecosystem snapshots from timeless textbook derivations. Explore {repo_count} pinned repositories, 7 same-harness SOTA matrices, 4-layer license traffic lights, API sunset countdowns, and {labs_count} interactive browser labs &amp; micro-simulators.</p>
+    <h1 id="eco-page-title">Omni &amp; Speech Ecosystem Dashboard &amp; Selection Workbench</h1>
+    <p>Compiled from single-source <code>SOURCES.lock.json</code> and <code>reports/snapshots/2026-12.json</code> to isolate dated ecosystem snapshots from timeless textbook derivations. Explore the scenario selection wizard, 3-track live pricing, 7 same-harness SOTA matrices, 4-layer license traffic lights, metric rulers, API sunsets, and {repo_count} pinned repos alongside {labs_count} browser tools.</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{repo_count}</strong><span>Pinned Open-Source Repos</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} Tracks</strong><span>{int(eco_counts.get("sota_rows", 137))} Same-Harness Rows</span></div>
@@ -2756,75 +3266,49 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
     </div>
   </section>
 
-  <div class="wb-tabs" role="tablist" aria-label="Ecosystem workbench tabs">
-    <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-repos">1. Open-Source Repos</button>
-    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">2. 7 SOTA Matrices</button>
-    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">3. 4-Layer License Audit</button>
-    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">4. API Sunset &amp; 3-Track Cost</button>
+  <div class="wb-tabs" role="tablist" aria-label="Ecosystem workbench six tabs">
+    <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-wizard">1. Scenario Wizard</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">2. Full Pricing &amp; 3-Track Calc</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">3. 7 SOTA Matrices</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">4. 4-Layer License Audit</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-metrics">5. Metric Rulers</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-ops">6. Sunsets · Changelog · {repo_count} Repos</button>
   </div>
 
-  <section id="tab-repos" class="eco-panel" data-eco-panel="tab-repos" aria-label="Open-Source Repository Library">
-    <div class="wb-toolbar">
-      <input id="repo-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
-        placeholder="Search repo, organization, capability, or license (e.g., moshi, Qwen, Mimi, vLLM, Apache)..." aria-label="Filter open-source repositories">
-      <select id="repo-cat" class="wb-select" aria-label="Filter by domain category"><option value="ALL">All 9 Domains</option></select>
-      <select id="repo-tier" class="wb-select" aria-label="Filter by license tier">
-        <option value="ALL">All License Tiers</option>
-        <option value="permissive">Permissive Commercial</option>
-        <option value="weak_copyleft">Weak Copyleft (LGPL/MPL)</option>
-        <option value="community_threshold">Revenue / Community Gate</option>
-        <option value="strong_copyleft">Strong Copyleft (GPL/AGPL)</option>
-        <option value="non_commercial_research">Non-Commercial Research (NC)</option>
-      </select>
+  <section id="tab-wizard" class="eco-panel" data-eco-panel="tab-wizard" aria-label="Scenario Selection Wizard">
+    <p>Select your target workload, latency ceiling, and deployment compliance boundary to narrow down architectures and production guardrails:</p>
+    <div id="eco-wizard" class="eco-wizard-controls">
+      <label class="eco-wizard-field">
+        <span>Target Workload</span>
+        <select id="wiz-task" class="wb-select" aria-label="Select target workload">
+          <option value="voice-agent">Real-Time Full-Duplex Voice Agent</option>
+          <option value="asr-subtitle">Multilingual ASR / Live Simultaneous ST</option>
+          <option value="tts-clone">Zero-Shot Voice Cloning / Streaming TTS</option>
+          <option value="audio-reasoning">General Audio Reasoning &amp; Prosody</option>
+          <option value="music-av">Music, Foley SFX &amp; Prompted Separation</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>Latency Ceiling</span>
+        <select id="wiz-latency" class="wb-select" aria-label="Select latency ceiling">
+          <option value="sub-400">Strict Real-Time (V2V &lt; 400 ms)</option>
+          <option value="sub-1000">Interactive (&lt; 1,000 ms)</option>
+          <option value="offline">Offline Batch (Throughput First)</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>Deployment &amp; License Boundary</span>
+        <select id="wiz-deploy" class="wb-select" aria-label="Select deployment boundary">
+          <option value="cloud-api">Commercial Cloud APIs</option>
+          <option value="self-host-commercial">Self-Hosted (Commercial-Safe)</option>
+          <option value="research-any">Research / Evaluation (All Weights)</option>
+        </select>
+      </label>
     </div>
-    <div id="repo-status" class="wb-status" aria-live="polite"></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Pinned open-source repositories table">
-      <table class="eco-table">
-        <thead>
-          <tr><th scope="col">ID</th><th scope="col">Repository &amp; Org</th><th scope="col">License Tier (Code / Weights)</th><th scope="col">Capabilities &amp; Data/Dependency Notes</th><th scope="col">Pinned SHA</th></tr>
-        </thead>
-        <tbody id="repo-body"></tbody>
-      </table>
-    </div>
+    <div id="eco-wizard-result" class="eco-wizard-result" aria-live="polite"></div>
   </section>
 
-  <section id="tab-sota" class="eco-panel" data-eco-panel="tab-sota" aria-label="Seven SOTA Matrices" hidden>
-    <div id="sota-chips" class="wb-chips" role="tablist" aria-label="Select benchmark track"></div>
-    <div id="sota-proto" class="eco-proto"></div>
-    <div id="sota-subchips" class="wb-chips" role="tablist" aria-label="Select same-harness subtable"></div>
-    <div class="wb-toolbar">
-      <input id="sota-filter" class="wb-search" type="search" autocomplete="off" spellcheck="false"
-        placeholder="Filter rows by model or metric (e.g., Qwen, Parakeet, VibeVoice, Gemini, Mimi)..." aria-label="Filter SOTA rows">
-    </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Same-harness SOTA comparison table">
-      <table class="eco-table">
-        <thead id="sota-thead"></thead>
-        <tbody id="sota-tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="Four-Layer License Traffic Light" hidden>
-    <p>Before commercial deployment, audit all four layers: <strong>Code, Weights, Training Data, and External Dependencies</strong>. An Apache-2.0 codebase does not imply commercially unrestricted weights or training corpora.</p>
-    <div class="wb-toolbar">
-      <input id="lic-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
-        placeholder="Search project, ID, or clause (e.g., L01, Qwen, Fish, Voxtral, LTX, Emilia, GPL)..." aria-label="Filter four-layer license gotchas">
-    </div>
-    <div id="lic-lights" class="wb-chips" role="group" aria-label="Filter by traffic light"></div>
-    <div id="lic-layers" class="wb-chips" role="group" aria-label="Filter by triggered layer"></div>
-    <div id="lic-status" class="wb-status" aria-live="polite"></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Four-layer license traffic light table">
-      <table class="eco-table">
-        <thead>
-          <tr><th scope="col">ID</th><th scope="col">Status</th><th scope="col">Project &amp; Triggered Layers</th><th scope="col">Restriction &amp; Mitigation Details</th></tr>
-        </thead>
-        <tbody id="lic-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="API Sunset Countdown and Three-Track Cost Calculator" hidden>
+  <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="Full Pricing and Three-Track Cost Calculator" hidden>
     <h2>Three-Track Live Cost Calculator (Cutoff {escape(cutoff)})</h2>
     <p>Adjust dialogue turns <strong>K</strong>, implicit cache hit rate, live 1 FPS video toggle, and monthly call volume to compare Track A (token + 95% implicit cache), Track B (linear per-second full-duplex APIs), and Track C (self-hosted dual-GPU HA breakeven).</p>
     <div class="calc-grid">
@@ -2865,14 +3349,40 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
         <tbody id="calc-be-body"></tbody>
       </table>
     </div>
+    <div id="pricing-ref-tables"></div>
+  </section>
 
-    <h2>Commercial API Sunset Countdown &amp; Lifecycle Ledger (Reference Date {escape(cutoff)})</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Commercial API lifecycle and sunset countdown">
+  <section id="tab-sota" class="eco-panel" data-eco-panel="tab-sota" aria-label="Seven SOTA Matrices" hidden>
+    <div id="sota-chips" class="wb-chips" role="tablist" aria-label="Select benchmark track"></div>
+    <div id="sota-proto" class="eco-proto"></div>
+    <div id="sota-subchips" class="wb-chips" role="tablist" aria-label="Select same-harness subtable"></div>
+    <div class="wb-toolbar">
+      <input id="sota-filter" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Filter rows by model or metric (e.g., Qwen, Parakeet, VibeVoice, Gemini, Mimi)..." aria-label="Filter SOTA rows">
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Same-harness SOTA comparison table">
+      <table class="eco-table">
+        <thead id="sota-thead"></thead>
+        <tbody id="sota-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="Four-Layer License Traffic Light" hidden>
+    <p>Before commercial deployment, audit all four layers: <strong>Code, Weights, Training Data, and External Dependencies</strong>. An Apache-2.0 codebase does not imply commercially unrestricted weights or training corpora.</p>
+    <div class="wb-toolbar">
+      <input id="lic-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Search project, ID, or clause (e.g., L01, Qwen, Fish, Voxtral, LTX, Emilia, GPL)..." aria-label="Filter four-layer license gotchas">
+    </div>
+    <div id="lic-lights" class="wb-chips" role="group" aria-label="Filter by traffic light"></div>
+    <div id="lic-layers" class="wb-chips" role="group" aria-label="Filter by triggered layer"></div>
+    <div id="lic-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Four-layer license traffic light table">
       <table class="eco-table">
         <thead>
-          <tr><th scope="col">Status / Countdown</th><th scope="col">Provider &amp; Endpoints</th><th scope="col">Key Date</th><th scope="col">Change Summary &amp; Migration Path</th></tr>
+          <tr><th scope="col">ID</th><th scope="col">Status</th><th scope="col">Project &amp; Triggered Layers</th><th scope="col">Restriction &amp; Mitigation Details</th></tr>
         </thead>
-        <tbody id="life-body"></tbody>
+        <tbody id="lic-body"></tbody>
       </table>
     </div>
   </section>
@@ -2881,10 +3391,49 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
     <p>Build practical intuition for audio evaluation metrics: what does a specific WER, UTMOS, RTF, ERLE, or lip-sync offset actually sound and feel like in production? Includes the four non-negotiable audio evaluation redlines.</p>
     <div id="metric-rulers" class="ruler-list"></div>
   </section>
+
+  <section id="tab-ops" class="eco-panel" data-eco-panel="tab-ops" aria-label="API Sunsets, Changelog and Open-Source Repositories" hidden>
+    <h2>1. Commercial API Sunset Countdown &amp; Lifecycle Ledger (Reference Date {escape(cutoff)})</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Commercial API lifecycle and sunset countdown">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">Status / Countdown</th><th scope="col">Provider &amp; Endpoints</th><th scope="col">Key Date</th><th scope="col">Change Summary &amp; Migration Path</th></tr>
+        </thead>
+        <tbody id="life-body"></tbody>
+      </table>
+    </div>
+
+    <h2>2. Ecosystem Release Changelog</h2>
+    <div id="eco-changelog"></div>
+
+    <h2 id="tab-repos">3. {repo_count} Pinned Open-Source Repositories</h2>
+    <div class="wb-toolbar">
+      <input id="repo-q" class="wb-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Search repo, organization, capability, or license (e.g., moshi, Qwen, Mimi, vLLM, Apache)..." aria-label="Filter open-source repositories">
+      <select id="repo-cat" class="wb-select" aria-label="Filter by domain category"><option value="ALL">All 9 Domains</option></select>
+      <select id="repo-tier" class="wb-select" aria-label="Filter by license tier">
+        <option value="ALL">All License Tiers</option>
+        <option value="permissive">Permissive Commercial</option>
+        <option value="weak_copyleft">Weak Copyleft (LGPL/MPL)</option>
+        <option value="community_threshold">Revenue / Community Gate</option>
+        <option value="strong_copyleft">Strong Copyleft (GPL/AGPL)</option>
+        <option value="non_commercial_research">Non-Commercial Research (NC)</option>
+      </select>
+    </div>
+    <div id="repo-status" class="wb-status" aria-live="polite"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Pinned open-source repositories table">
+      <table class="eco-table">
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">Repository &amp; Org</th><th scope="col">License Tier (Code / Weights)</th><th scope="col">Capabilities &amp; Data/Dependency Notes</th><th scope="col">Pinned SHA</th></tr>
+        </thead>
+        <tbody id="repo-body"></tbody>
+      </table>
+    </div>
+  </section>
 </div>"""
 
     page = render_page_en(
-        title="Ecosystem Dashboard & 3-Track Cost Workbench",
+        title="Ecosystem Dashboard & Selection Workbench",
         body_html=body_html,
         sidebar_html=sidebar,
         breadcrumb_label="Ecosystem",
@@ -2908,6 +3457,8 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
     redirect_spec = load_redirect_spec(manifest=manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
+    chapters_by_id = {ch["id"]: ch for ch in chapters}
     digest = site_en_source_digest(manifest)
     cutoff = edition_cutoff_date(manifest)
     course_home = load_course_home(COURSE_HOME_EN_ROOT)
@@ -2924,25 +3475,57 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
         bundles = copy_shared_assets_en(tmp_dir, manifest, root=ROOT, course_home=course_home)
         svg_n, png_n = sync_figures_en_assets(tmp_dir, root=ROOT, copy_png=copy_figures)
 
+        # 1. Standalone 2.0 Immersive English Landing Page (site_en/index.html)
+        home_sidebar = render_sidebar_en(manifest, "index.html", [], in_research=False)
+        home_html = render_page_en(
+            title="Home",
+            body_html="",
+            sidebar_html=home_sidebar,
+            breadcrumb_label="Home",
+            digest=digest,
+            zh_counterpart_rel="../site/index.html",
+            in_research=False,
+            course_home=course_home,
+            site_title=manifest["short_title_en"],
+            topbar_html=render_topbar_en(
+                manifest,
+                "index.html",
+                in_research=False,
+                counterpart_rel="../site/index.html",
+            ),
+            cutoff_date=cutoff,
+            load_mathjax=False,
+            show_page_tools=False,
+        )
+        home_redirect_js = render_in_page_fragment_redirect_script(
+            "index.html", redirect_spec["in_page_fragment_redirects"]
+        )
+        if home_redirect_js:
+            home_html = home_html.replace("</body>", f"{home_redirect_js}\n</body>", 1)
+        (tmp_dir / "index.html").write_text(home_html, encoding="utf-8")
+
+        # 2. All 26 Authored English Chapters (including standalone 00_overview.html)
         for idx, ch in enumerate(chapters):
+            ch_html_name = chapter_site_html(ch)
             md_path = SRC_EN / ch["file"]
             raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=True)
             html_body = render_markdown(raw_md)
             html_body = enhance_callouts(html_body)
             html_body = rewrite_links_for_site_en(html_body, manifest, in_research=False)
             html_body, toc = enhance_body_html(html_body, english=True)
-            sidebar = render_sidebar_en(manifest, ch["html"], toc, in_research=False)
+            sidebar = render_sidebar_en(manifest, ch_html_name, toc, in_research=False)
 
-            pager = ""
-            if idx > 0:
-                prev_ch = chapters[idx - 1]
-                prev_link = f'<a href="{prev_ch["html"]}">← {escape(prev_ch["title_en"])}</a>'
-                next_link = (
-                    f'<a href="{chapters[idx + 1]["html"]}">{escape(chapters[idx + 1]["title_en"])} →</a>'
-                    if idx + 1 < len(chapters)
-                    else "<span></span>"
-                )
-                pager = f'<nav class="pager" aria-label="Chapter Pagination">{prev_link}{next_link}</nav>'
+            prev_link = (
+                f'<a href="{chapter_site_html(chapters[idx - 1])}">← {escape(chapters[idx - 1]["title_en"])}</a>'
+                if idx > 0
+                else '<a href="index.html">← Back to Course Home</a>'
+            )
+            next_link = (
+                f'<a href="{chapter_site_html(chapters[idx + 1])}">{escape(chapters[idx + 1]["title_en"])} →</a>'
+                if idx + 1 < len(chapters)
+                else "<span></span>"
+            )
+            pager = f'<nav class="pager" aria-label="Chapter Pagination">{prev_link}{next_link}</nav>'
 
             page_html = render_page_en(
                 title=ch["title_en"],
@@ -2950,26 +3533,78 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
                 sidebar_html=sidebar,
                 breadcrumb_label=ch["title_en"],
                 digest=digest,
-                zh_counterpart_rel=f'../site/{ch["html"]}',
+                zh_counterpart_rel=f"../site/{ch_html_name}",
                 pager_html=pager,
                 in_research=False,
-                course_home=course_home if ch["html"] == "index.html" else None,
+                course_home=None,
                 site_title=manifest["short_title_en"],
                 topbar_html=render_topbar_en(
                     manifest,
-                    ch["html"],
+                    ch_html_name,
                     in_research=False,
-                    counterpart_rel=f'../site/{ch["html"]}',
+                    counterpart_rel=f"../site/{ch_html_name}",
                 ),
                 cutoff_date=cutoff,
             )
             in_page_js = render_in_page_fragment_redirect_script(
-                ch["html"], redirect_spec["in_page_fragment_redirects"]
+                ch_html_name, redirect_spec["in_page_fragment_redirects"]
             )
             if in_page_js:
                 page_html = page_html.replace("</body>", f"{in_page_js}\n</body>", 1)
-            (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
+            (tmp_dir / ch_html_name).write_text(page_html, encoding="utf-8")
 
+        # 3. Standalone English Exercise Workbooks (when exercises_en/ exists)
+        en_ex_docs = [ex for ex in exercise_docs if exercise_doc_path(ex, english=True, root=ROOT).is_file()]
+        ex_built = 0
+        for idx, ex_doc in enumerate(en_ex_docs):
+            ex_md_path = exercise_doc_path(ex_doc, english=True, root=ROOT)
+            ex_html_name = str(ex_doc["html"])
+            raw_md = expand_ecosystem_slices(ex_md_path.read_text(encoding="utf-8"), english=True)
+            html_body = render_markdown(raw_md)
+            html_body = enhance_callouts(html_body)
+            html_body = rewrite_links_for_site_en(html_body, manifest, in_research=False)
+            html_body, toc = enhance_body_html(html_body, english=True)
+            sidebar = render_sidebar_en(manifest, ex_html_name, toc, in_research=False)
+
+            parent_ch = chapters_by_id.get(str(ex_doc.get("chapter_id") or ""))
+            prev_link = (
+                f'<a href="{escape(en_ex_docs[idx - 1]["html"])}">← {escape(en_ex_docs[idx - 1]["title_en"])}</a>'
+                if idx > 0
+                else (
+                    f'<a href="{chapter_site_html(parent_ch)}">← Back to {escape(parent_ch["title_en"])}</a>'
+                    if parent_ch
+                    else "<span></span>"
+                )
+            )
+            next_link = (
+                f'<a href="{escape(en_ex_docs[idx + 1]["html"])}">{escape(en_ex_docs[idx + 1]["title_en"])} →</a>'
+                if idx + 1 < len(en_ex_docs)
+                else "<span></span>"
+            )
+            pager = f'<nav class="pager" aria-label="Workbook Pagination">{prev_link}{next_link}</nav>'
+
+            page_html = render_page_en(
+                title=ex_doc["title_en"],
+                body_html=html_body,
+                sidebar_html=sidebar,
+                breadcrumb_label=f'Workbooks / {ex_doc["title_en"]}',
+                digest=digest,
+                zh_counterpart_rel=f"../site/{ex_html_name}",
+                pager_html=pager,
+                in_research=False,
+                site_title=manifest["short_title_en"],
+                topbar_html=render_topbar_en(
+                    manifest,
+                    ex_html_name,
+                    in_research=False,
+                    counterpart_rel=f"../site/{ex_html_name}",
+                ),
+                cutoff_date=cutoff,
+            )
+            (tmp_dir / ex_html_name).write_text(page_html, encoding="utf-8")
+            ex_built += 1
+
+        # 4. 8 Layer-2 English Research Handbooks
         for hb in handbooks:
             md_path = RESEARCH_SRC_EN / hb["file"]
             raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=True)
@@ -2998,7 +3633,11 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 
-        # Dedicated strictly-English interactive workbenches
+        # 5. Dedicated strictly-English interactive hub & workbenches
+        (tmp_dir / "labs.html").write_text(
+            render_labs_page_en(manifest, digest, bundles),
+            encoding="utf-8",
+        )
         (tmp_dir / "glossary.html").write_text(
             render_glossary_page_en(manifest, digest, bundles),
             encoding="utf-8",
@@ -3040,8 +3679,9 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
     print(
-        f"Built {target_out}: {len(chapters)} chapters + {len(handbooks)} research pages + "
-        f"glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
+        f"Built {target_out}: index.html + {len(chapters)} chapters (incl. 00_overview.html) + "
+        f"{ex_built} exercise workbooks + {len(handbooks)} research pages + "
+        f"labs.html + glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
     )
     return 0
 
