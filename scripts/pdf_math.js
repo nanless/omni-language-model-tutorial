@@ -101,14 +101,24 @@ function englishFormulaSpeech(rawSpeech, identity) {
   }
   async function repeatTableHeaderMath(staged) {
     const serializer = new XMLSerializer();
-    const loads = [];
+    // Phase 1 (Read): collect header math nodes and computed styles in one read batch.
+    const candidates = [];
     for (const {root, svg} of staged) {
       if (!root.closest("thead th")) continue;
+      const textFonts = [...svg.querySelectorAll("text")].map(label => getComputedStyle(label).fontFamily);
+      const color = getComputedStyle(svg).color;
+      candidates.push({svg, textFonts, color});
+    }
+    if (!candidates.length) return;
+    // Phase 2 (Write): serialize SVGs and swap into <img> in one write batch.
+    const loads = [];
+    for (const {svg, textFonts, color} of candidates) {
       const math = svg.cloneNode(true);
-      for (const [index, label] of [...svg.querySelectorAll("text")].entries()) {
-        math.querySelectorAll("text")[index].style.fontFamily = getComputedStyle(label).fontFamily;
+      const clonedTexts = math.querySelectorAll("text");
+      for (let index = 0; index < textFonts.length; index++) {
+        if (clonedTexts[index]) clonedTexts[index].style.fontFamily = textFonts[index];
       }
-      math.style.color = getComputedStyle(svg).color;
+      math.style.color = color;
       const image = document.createElement("img");
       image.alt = svg.getAttribute("aria-label");
       image.lang = svg.getAttribute("lang");
@@ -183,7 +193,9 @@ function englishFormulaSpeech(rawSpeech, identity) {
     window.OmniPdfMath = staged.map(({source, mml, rawSpeech, speech}) => ({...source, mml, rawSpeech, speech}));
     await document.fonts.ready;
     if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
-    const maxW = Math.min(document.body.clientWidth || 680, 680);
+    // Respect the active A4 content measure (e.g. 174mm ≈ 657px at 18mm side margins, or <=680px).
+    const bodyW = document.body.clientWidth || 657;
+    const maxW = Math.min(bodyW, 680);
     // Helper: measure formula-body vs right-aligned \tag label inside MathJax 3.2.2 tagged SVGs.
     // MathJax 3.2.2 renders \tag equations as sibling <svg data-table="true"> (centered body) and
     // <svg data-labels="true"> (right-aligned tag) inside an outer <svg width="100%">; fall back
@@ -276,95 +288,161 @@ function englishFormulaSpeech(rawSpeech, identity) {
       }
       el.dataset.pdfWbrApplied = "1";
     }
-    // 1. Clear MathJax min-width and proportionally scale any oversized math SVG (incl. tagged mlabeledtr SVG) into A4 width.
+    // 1. Batched Read-Write pipeline to clear MathJax min-width and proportionally scale oversized math SVGs.
+    //    Eliminates per-equation forced synchronous layouts across multi-thousand-formula documents.
     const TARGET_TAG_GAP_PX = 16;
     const MIN_TAG_GAP_PX = 14;
     const SAFE_TAG_FLOOR_PCT = 75;
+
+    // Phase 1A (Pure Write): clear min-width on all math containers and SVGs.
     for (const {root, svg} of staged) {
       root.style.minWidth = "0";
       svg.style.minWidth = "0";
+    }
+    // Phase 1B (Pure Read): batch-measure every equation's container limit and bounding rects.
+    const mathMeasurements = [];
+    for (const entry of staged) {
+      const {root, svg} = entry;
       const parentBox = root.closest("td, th") || root.parentElement;
-      const limit = parentBox && parentBox.clientWidth > 40 ? Math.min(parentBox.clientWidth - 4, maxW) : maxW;
+      const parentW = parentBox ? parentBox.clientWidth : 0;
+      const limit = parentW > 40 ? Math.min(parentW - 4, maxW) : maxW;
       const labeled = measureLabeledEquation(svg);
       if (labeled) {
         const outerR = svg.getBoundingClientRect();
-        const availW = outerR.width > 40 ? Math.min(outerR.width, maxW) : limit;
-        const leftGap0 = labeled.bodyRect.left - outerR.left;
-        if (labeled.gap < TARGET_TAG_GAP_PX || leftGap0 < -0.5 || labeled.bodyRect.width > availW) {
-          const neededW = labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX);
-          let pct = Math.max(SAFE_TAG_FLOOR_PCT, Math.min(100, Math.floor((availW / Math.max(neededW, 1)) * 100)));
+        mathMeasurements.push({kind: "labeled", entry, limit, labeled, outerR});
+      } else {
+        let paintW = svg.getBoundingClientRect().width;
+        for (const child of svg.children) {
+          const cw = child.getBoundingClientRect().width;
+          if (cw > paintW) paintW = cw;
+        }
+        mathMeasurements.push({kind: "plain", entry, limit, paintW});
+      }
+    }
+    // Phase 1C (Pure Write): apply initial font-size scaling in one batch.
+    let activeLabeled = [];
+    const scaledPlain = [];
+    for (const m of mathMeasurements) {
+      const {root} = m.entry;
+      if (m.kind === "labeled") {
+        const availW = m.outerR.width > 40 ? Math.min(m.outerR.width, maxW) : m.limit;
+        const leftGap0 = m.labeled.bodyRect.left - m.outerR.left;
+        if (m.labeled.gap < TARGET_TAG_GAP_PX || leftGap0 < -0.5 || m.labeled.bodyRect.width > availW) {
+          const neededW = m.labeled.bodyRect.width + 2 * (m.labeled.labelRect.width + TARGET_TAG_GAP_PX);
+          const pct = Math.max(SAFE_TAG_FLOOR_PCT, Math.min(100, Math.floor((availW / Math.max(neededW, 1)) * 100)));
           root.style.setProperty("font-size", pct + "%", "important");
-          // Iterative verification (up to 2 refinement passes) so actual rendered gap >= MIN_TAG_GAP_PX.
-          for (let pass = 0; pass < 2; pass++) {
-            const afterOuter = svg.getBoundingClientRect();
-            const after = measureLabeledEquation(svg);
-            if (!after) break;
-            const afterLeftGap = after.bodyRect.left - afterOuter.left;
-            if (after.gap >= MIN_TAG_GAP_PX && afterLeftGap >= -0.5) break;
-            if (pct > SAFE_TAG_FLOOR_PCT) {
-              const afterAvail = Math.min(afterOuter.width || availW, maxW);
-              const denom = Math.max(after.bodyRect.width + 2 * after.labelRect.width, 1);
-              const ratio = (afterAvail - 2 * TARGET_TAG_GAP_PX) / denom;
-              const nextPct = Math.max(SAFE_TAG_FLOOR_PCT, Math.min(pct - 1, Math.floor(pct * ratio)));
-              if (nextPct < pct) {
-                pct = nextPct;
-                root.style.setProperty("font-size", pct + "%", "important");
-                continue;
-              }
-            }
-            break;
-          }
-          // If still tight at the 75% floor with spare left margin, gently nudge the centered body left.
-          const floorOuter = svg.getBoundingClientRect();
-          const floorPair = measureLabeledEquation(svg);
-          if (floorPair && floorPair.gap < MIN_TAG_GAP_PX && floorPair.tblSvg) {
-            const leftSlack = floorPair.bodyRect.left - floorOuter.left;
-            const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, Math.max(0, leftSlack - 6));
-            if (shiftPx > 0.5) {
-              nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
-            }
-          }
-          // Last-resort guard only if an extreme formula still collides even after left-nudge.
-          const finalPair = measureLabeledEquation(svg);
-          if (finalPair && finalPair.gap < 12) {
-            const finalOuter = svg.getBoundingClientRect();
-            const finalAvail = Math.min(finalOuter.width || availW, maxW);
-            const asymNeeded = finalPair.bodyRect.width + finalPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
-            if (asymNeeded > finalAvail) {
-              const emergencyPct = Math.max(58, Math.floor(pct * (finalAvail / asymNeeded)));
-              if (emergencyPct < pct) {
-                root.style.setProperty("font-size", emergencyPct + "%", "important");
-              }
-            }
+          activeLabeled.push({entry: m.entry, availW, pct});
+        }
+      } else if (m.paintW > m.limit + 1) {
+        const pct = Math.max(45, Math.floor((m.limit / m.paintW) * 97));
+        root.style.setProperty("font-size", pct + "%", "important");
+        scaledPlain.push({entry: m.entry, limit: m.limit});
+      }
+    }
+    // Phase 1D (Batched Refinement): up to 2 batched read->write passes on the small scaled subset.
+    for (let pass = 0; pass < 2 && activeLabeled.length > 0; pass++) {
+      // Read batch
+      const reads = activeLabeled.map(item => ({
+        item,
+        afterOuter: item.entry.svg.getBoundingClientRect(),
+        after: measureLabeledEquation(item.entry.svg),
+      }));
+      // Write batch
+      const nextActive = [];
+      for (const {item, afterOuter, after} of reads) {
+        if (!after) continue;
+        const afterLeftGap = after.bodyRect.left - afterOuter.left;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeftGap >= -0.5) continue;
+        if (item.pct > SAFE_TAG_FLOOR_PCT) {
+          const afterAvail = Math.min(afterOuter.width || item.availW, maxW);
+          const denom = Math.max(after.bodyRect.width + 2 * after.labelRect.width, 1);
+          const ratio = (afterAvail - 2 * TARGET_TAG_GAP_PX) / denom;
+          const nextPct = Math.max(SAFE_TAG_FLOOR_PCT, Math.min(item.pct - 1, Math.floor(item.pct * ratio)));
+          if (nextPct < item.pct) {
+            item.pct = nextPct;
+            item.entry.root.style.setProperty("font-size", nextPct + "%", "important");
+            nextActive.push(item);
           }
         }
-        continue;
       }
-      let paintW = svg.getBoundingClientRect().width;
-      for (const child of svg.children) {
-        const cw = child.getBoundingClientRect().width;
-        if (cw > paintW) paintW = cw;
+      activeLabeled = nextActive;
+    }
+    // Phase 1E (Batched Floor Nudge & Plain Fallback):
+    // Read all scaled tagged equations and scaled plain equations in a single layout flush.
+    const labeledCandidatesForNudge = mathMeasurements
+      .filter(m => m.kind === "labeled")
+      .map(m => {
+        const pctMatch = (m.entry.root.style.fontSize || "").match(/^(\d+)%$/);
+        return pctMatch ? {entry: m.entry, availW: m.outerR.width > 40 ? Math.min(m.outerR.width, maxW) : m.limit, pct: Number(pctMatch[1])} : null;
+      })
+      .filter(Boolean);
+    if (labeledCandidatesForNudge.length || scaledPlain.length) {
+      const floorReads = labeledCandidatesForNudge.map(item => ({
+        item,
+        floorOuter: item.entry.svg.getBoundingClientRect(),
+        floorPair: measureLabeledEquation(item.entry.svg),
+      }));
+      const plainReads = scaledPlain.map(item => ({
+        item,
+        after: item.entry.svg.getBoundingClientRect(),
+      }));
+      // Write batch: nudge tight tagged equations left + clamp remaining oversized plain SVGs.
+      const nudgedItems = [];
+      for (const {item, floorOuter, floorPair} of floorReads) {
+        if (floorPair && floorPair.gap < MIN_TAG_GAP_PX && floorPair.tblSvg) {
+          const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, Math.max(0, leftSlack - 6));
+          if (shiftPx > 0.5) {
+            nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+          }
+        }
+        if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+          nudgedItems.push(item);
+        }
       }
-      if (paintW > limit + 1) {
-        const pct = Math.max(45, Math.floor((limit / paintW) * 97));
-        root.style.setProperty("font-size", pct + "%", "important");
-        const after = svg.getBoundingClientRect();
-        if (after.width > limit + 1) {
-          const ratio = limit / after.width;
-          svg.style.width = (after.width * ratio).toFixed(2) + "px";
-          svg.style.height = (after.height * ratio).toFixed(2) + "px";
+      for (const {item, after} of plainReads) {
+        if (after.width > item.limit + 1) {
+          const ratio = item.limit / after.width;
+          item.entry.svg.style.width = (after.width * ratio).toFixed(2) + "px";
+          item.entry.svg.style.height = (after.height * ratio).toFixed(2) + "px";
+        }
+      }
+      // Emergency last-resort guard (only if extreme formulas still collide after left-nudge).
+      if (nudgedItems.length) {
+        const finalReads = nudgedItems.map(item => ({
+          item,
+          finalPair: measureLabeledEquation(item.entry.svg),
+          finalOuter: item.entry.svg.getBoundingClientRect(),
+        }));
+        for (const {item, finalPair, finalOuter} of finalReads) {
+          if (finalPair && finalPair.gap < 12) {
+            const finalAvail = Math.min(finalOuter.width || item.availW, maxW);
+            const asymNeeded = finalPair.bodyRect.width + finalPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+            if (asymNeeded > finalAvail) {
+              const emergencyPct = Math.max(58, Math.floor(item.pct * (finalAvail / asymNeeded)));
+              if (emergencyPct < item.pct) {
+                item.entry.root.style.setProperty("font-size", emergencyPct + "%", "important");
+              }
+            }
+          }
         }
       }
     }
-    // 2. Prevent wide multi-column tables from triggering Chrome whole-document shrink-to-fit.
-    // Keep tableLayout="auto" during stepwise font-size shrinking so tiny numeric columns pack
-    // naturally while wide arXiv/model columns keep space; fall back to proportional <colgroup>
-    // weights only if a table still exceeds maxW after scaling down to 8.2px.
+
+    // 2. Batched Read-Write pipeline for wide multi-column tables.
+    //    Keep tableLayout="auto" during stepwise font-size shrinking so tiny numeric columns pack
+    //    naturally while wide arXiv/model columns keep space; fall back to proportional <colgroup>
+    //    weights only if a table still exceeds maxW after scaling down to 8.2px.
+    const tableItems = [];
     for (const table of document.querySelectorAll("table")) {
       const headerCells = Array.from(table.querySelectorAll("thead tr:first-child > *"));
       const firstRowCells = Array.from(table.querySelectorAll("tr:first-child > *"));
       const cols = headerCells.length || firstRowCells.length;
       if (!cols) continue;
+      tableItems.push({table, headerCells, cols});
+    }
+    // Phase 2A (Pure DOM/Style Write): insert identifier break hints and lock nowrap tokens across all tables.
+    for (const {table} of tableItems) {
       for (const token of table.querySelectorAll("td code, th code, td a, th a")) {
         if (
           token.matches(NOWRAP_SEL) ||
@@ -382,111 +460,154 @@ function englishFormulaSpeech(rawSpeech, identity) {
         }
       }
       lockNowrapElements(table);
-      if (table.getBoundingClientRect().width > maxW + 1 || cols >= 8) {
-        table.style.tableLayout = "auto";
-        table.style.width = "100%";
-        table.style.maxWidth = maxW + "px";
-        const pad = cols >= 10 ? "2.5px 3.5px" : (cols >= 8 ? "3px 4px" : "4px 5px");
-        for (const cell of table.querySelectorAll("th, td")) {
-          cell.style.padding = pad;
-          cell.style.whiteSpace = "normal";
-          cell.style.wordBreak = "normal";
-          cell.style.overflowWrap = "break-word";
-        }
-        for (const inner of table.querySelectorAll(".tutorial-table-label, .tutorial-math-tail")) {
-          inner.style.whiteSpace = "normal";
-        }
-        lockNowrapElements(table);
-        const steps = cols >= 10 ? [9.8, 9.2, 8.6, 8.2]
-          : (cols >= 8 ? [10.8, 10.0, 9.2, 8.6, 8.2] : [11.4, 10.6, 9.8, 9.0, 8.2]);
-        for (const fs of steps) {
-          table.style.fontSize = fs + "px";
-          if (table.getBoundingClientRect().width <= maxW + 1) break;
-        }
-        if (table.getBoundingClientRect().width > maxW + 1) {
-          // Measure natural auto column widths and short-reference nowrap floors before fixed layout.
-          const minNowrapCap = Math.min(130, maxW * 0.24);
-          const minNowrapWidths = new Array(cols).fill(28);
-          for (const tr of table.querySelectorAll("tr")) {
-            const cells = Array.from(tr.children);
-            if (cells.length !== cols || !cells.every(c => (c.colSpan || 1) === 1)) continue;
-            cells.forEach((c, idx) => {
-              const cs = getComputedStyle(c);
-              const hPad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 6;
-              for (const nw of c.querySelectorAll(NOWRAP_SEL)) {
-                const need = Math.min(minNowrapCap, nw.getBoundingClientRect().width + hPad);
-                if (need > minNowrapWidths[idx]) minNowrapWidths[idx] = need;
-              }
-            });
-          }
-          let sumMin = minNowrapWidths.reduce((a, b) => a + b, 0);
-          if (sumMin > maxW) {
-            const scale = maxW / sumMin;
-            for (let i = 0; i < cols; i++) {
-              minNowrapWidths[i] = Math.max(20, Math.floor(minNowrapWidths[i] * scale));
-            }
-            sumMin = minNowrapWidths.reduce((a, b) => a + b, 0);
-          }
-          let sampleRow = headerCells.length === cols ? headerCells : null;
-          if (!sampleRow) {
-            for (const tr of table.querySelectorAll("tr")) {
-              const cells = Array.from(tr.children);
-              if (cells.length === cols && cells.every(c => (c.colSpan || 1) === 1)) {
-                sampleRow = cells;
-                break;
-              }
-            }
-          }
-          if (sampleRow && sampleRow.length === cols) {
-            const natWidths = sampleRow.map(c => Math.max(c.getBoundingClientRect().width, 28));
-            let allocWidths;
-            if (sumMin > 0 && sumMin <= maxW) {
-              const flex = natWidths.map((w, idx) => Math.max(0, w - minNowrapWidths[idx]));
-              const sumFlex = flex.reduce((a, b) => a + b, 0);
-              const freeBudget = Math.max(0, maxW - sumMin);
-              allocWidths = minNowrapWidths.map((mw, idx) => (
-                sumFlex > 0 ? mw + (freeBudget * flex[idx]) / sumFlex : mw + freeBudget / cols
-              ));
-            } else {
-              allocWidths = natWidths.map((w, idx) => Math.max(w, minNowrapWidths[idx]));
-            }
-            const totalW = allocWidths.reduce((a, b) => a + b, 0) || cols;
-            for (const oldCg of table.querySelectorAll(":scope > colgroup")) oldCg.remove();
-            const cg = document.createElement("colgroup");
-            let pctAcc = 0;
-            allocWidths.forEach((w, idx) => {
-              const col = document.createElement("col");
-              const pct = idx === cols - 1
-                ? Math.max(1, 100 - pctAcc)
-                : Number(((w / totalW) * 100).toFixed(2));
-              pctAcc += pct;
-              col.style.width = pct.toFixed(2) + "%";
-              cg.append(col);
-            });
-            table.prepend(cg);
-          }
-          table.style.tableLayout = "fixed";
-          table.style.width = "100%";
-          table.style.maxWidth = maxW + "px";
-          for (const cell of table.querySelectorAll("th, td")) {
-            cell.style.overflowWrap = "anywhere";
-            cell.style.wordBreak = "break-word";
-          }
-          lockNowrapElements(table);
-        }
+    }
+    // Phase 2B (Pure Read): batch-measure all table widths in one layout pass.
+    const wideTables = [];
+    for (const item of tableItems) {
+      if (item.table.getBoundingClientRect().width > maxW + 1 || item.cols >= 8) {
+        const steps = item.cols >= 10 ? [9.8, 9.2, 8.6, 8.2]
+          : (item.cols >= 8 ? [10.8, 10.0, 9.2, 8.6, 8.2] : [11.4, 10.6, 9.8, 9.0, 8.2]);
+        wideTables.push({...item, steps, stepIdx: 0});
       }
     }
-    // 3. Re-check any remaining math SVG inside narrowed fixed tables.
+    // Phase 2C (Pure Write): apply compact auto-layout styling and initial font-size step to all wide tables.
+    for (const item of wideTables) {
+      const {table, cols, steps} = item;
+      table.style.tableLayout = "auto";
+      table.style.width = "100%";
+      table.style.maxWidth = maxW + "px";
+      const pad = cols >= 10 ? "2.5px 3.5px" : (cols >= 8 ? "3px 4px" : "4px 5px");
+      for (const cell of table.querySelectorAll("th, td")) {
+        cell.style.padding = pad;
+        cell.style.whiteSpace = "normal";
+        cell.style.wordBreak = "normal";
+        cell.style.overflowWrap = "break-word";
+      }
+      for (const inner of table.querySelectorAll(".tutorial-table-label, .tutorial-math-tail")) {
+        inner.style.whiteSpace = "normal";
+      }
+      lockNowrapElements(table);
+      table.style.fontSize = steps[0] + "px";
+      item.stepIdx = 1;
+    }
+    // Phase 2D (Stepwise Batched Read -> Write): shrink remaining overflowing tables together per step.
+    let activeTables = wideTables;
+    const stillWideTables = [];
+    while (activeTables.length > 0) {
+      // Read batch
+      const overflowing = activeTables.filter(item => item.table.getBoundingClientRect().width > maxW + 1);
+      // Write batch
+      const nextActive = [];
+      for (const item of overflowing) {
+        if (item.stepIdx < item.steps.length) {
+          item.table.style.fontSize = item.steps[item.stepIdx] + "px";
+          item.stepIdx += 1;
+          nextActive.push(item);
+        } else {
+          stillWideTables.push(item);
+        }
+      }
+      activeTables = nextActive;
+    }
+    // Phase 2E (Batched Fixed-Layout Fallback): measure all still-overflowing tables first, then write <colgroup>.
+    if (stillWideTables.length > 0) {
+      const minNowrapCap = Math.min(130, maxW * 0.24);
+      // Read batch
+      const fixedPlans = [];
+      for (const item of stillWideTables) {
+        const {table, headerCells, cols} = item;
+        const minNowrapWidths = new Array(cols).fill(28);
+        for (const tr of table.querySelectorAll("tr")) {
+          const cells = Array.from(tr.children);
+          if (cells.length !== cols || !cells.every(c => (c.colSpan || 1) === 1)) continue;
+          cells.forEach((c, idx) => {
+            const nwNodes = c.querySelectorAll(NOWRAP_SEL);
+            if (!nwNodes.length) return;
+            const cs = getComputedStyle(c);
+            const hPad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 6;
+            for (const nw of nwNodes) {
+              const need = Math.min(minNowrapCap, nw.getBoundingClientRect().width + hPad);
+              if (need > minNowrapWidths[idx]) minNowrapWidths[idx] = need;
+            }
+          });
+        }
+        let sumMin = minNowrapWidths.reduce((a, b) => a + b, 0);
+        if (sumMin > maxW) {
+          const scale = maxW / sumMin;
+          for (let i = 0; i < cols; i++) {
+            minNowrapWidths[i] = Math.max(20, Math.floor(minNowrapWidths[i] * scale));
+          }
+          sumMin = minNowrapWidths.reduce((a, b) => a + b, 0);
+        }
+        let sampleRow = headerCells.length === cols ? headerCells : null;
+        if (!sampleRow) {
+          for (const tr of table.querySelectorAll("tr")) {
+            const cells = Array.from(tr.children);
+            if (cells.length === cols && cells.every(c => (c.colSpan || 1) === 1)) {
+              sampleRow = cells;
+              break;
+            }
+          }
+        }
+        const natWidths = (sampleRow && sampleRow.length === cols)
+          ? sampleRow.map(c => Math.max(c.getBoundingClientRect().width, 28))
+          : null;
+        fixedPlans.push({table, cols, minNowrapWidths, sumMin, natWidths});
+      }
+      // Write batch
+      for (const {table, cols, minNowrapWidths, sumMin, natWidths} of fixedPlans) {
+        if (natWidths) {
+          let allocWidths;
+          if (sumMin > 0 && sumMin <= maxW) {
+            const flex = natWidths.map((w, idx) => Math.max(0, w - minNowrapWidths[idx]));
+            const sumFlex = flex.reduce((a, b) => a + b, 0);
+            const freeBudget = Math.max(0, maxW - sumMin);
+            allocWidths = minNowrapWidths.map((mw, idx) => (
+              sumFlex > 0 ? mw + (freeBudget * flex[idx]) / sumFlex : mw + freeBudget / cols
+            ));
+          } else {
+            allocWidths = natWidths.map((w, idx) => Math.max(w, minNowrapWidths[idx]));
+          }
+          const totalW = allocWidths.reduce((a, b) => a + b, 0) || cols;
+          for (const oldCg of table.querySelectorAll(":scope > colgroup")) oldCg.remove();
+          const cg = document.createElement("colgroup");
+          let pctAcc = 0;
+          allocWidths.forEach((w, idx) => {
+            const col = document.createElement("col");
+            const pct = idx === cols - 1
+              ? Math.max(1, 100 - pctAcc)
+              : Number(((w / totalW) * 100).toFixed(2));
+            pctAcc += pct;
+            col.style.width = pct.toFixed(2) + "%";
+            cg.append(col);
+          });
+          table.prepend(cg);
+        }
+        table.style.tableLayout = "fixed";
+        table.style.width = "100%";
+        table.style.maxWidth = maxW + "px";
+        for (const cell of table.querySelectorAll("th, td")) {
+          cell.style.overflowWrap = "anywhere";
+          cell.style.wordBreak = "break-word";
+        }
+        lockNowrapElements(table);
+      }
+    }
+    // 3. Batched Read-Write re-check for any remaining math SVG inside narrowed fixed tables.
+    const cellMathReads = [];
     for (const {root, svg} of staged) {
       const cell = root.closest("td, th");
       if (!cell) continue;
       const cW = Math.max(cell.clientWidth - 6, 28);
       const rect = svg.getBoundingClientRect();
       if (rect.width > cW + 1) {
-        const ratio = cW / rect.width;
-        svg.style.width = (rect.width * ratio).toFixed(2) + "px";
-        svg.style.height = (rect.height * ratio).toFixed(2) + "px";
+        cellMathReads.push({svg, cW, rect});
       }
+    }
+    for (const {svg, cW, rect} of cellMathReads) {
+      const ratio = cW / rect.width;
+      svg.style.width = (rect.width * ratio).toFixed(2) + "px";
+      svg.style.height = (rect.height * ratio).toFixed(2) + "px";
     }
     await repeatTableHeaderMath(staged);
     window.__pdfMathReady = seen.size;

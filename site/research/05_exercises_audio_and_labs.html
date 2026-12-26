@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -355,22 +355,22 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
 <td style="text-align: left;">亚 400 ms 全双工双处理器拓扑（上游 <code>BargeInFenceProcessor</code> + 下游 <code>AssistantTurnAssembler</code>）、回环 MCP 与双声道 ERLE 取证</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 01</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
 <td style="text-align: left;">真实 WAV 四声 $f_0$ / 擦音 / SI-SDR 探针、锁定双语 MER 与文件驱动四红线 + 第五合规门禁 CI</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 02</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 <td style="text-align: left;">PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 03</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
 <td style="text-align: left;">帧移 <code>RTF_hop</code> / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 04</code></td>
 </tr>
@@ -1005,7 +1005,7 @@ node assets/readme/lab/check-labs-browser.mjs
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
 <li>15 分钟入门流水线与零 GPU 实验路径总览：详见 <a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a> 与 <a href="../../figures/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>。</li>
-<li>从零 GPU 练习进阶到端到端生产实战（工作坊 1：亚 400 ms WebRTC + MCP 语音智能体；工作坊 2：双语 Omni LoRA 微调与量化部署）：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战</a>。</li>
+<li>从零 GPU 练习进阶到端到端生产实战（4 座实战营：营 1 全双工 Voice Agent + 异步 MCP、营 2 编解码听诊与四红线 CI、营 3 双语清洗/防遗忘 SFT 与 Talker 回拼、营 4 流式压测/端侧回退/水印与安全急停）：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战</a>。</li>
 <li>全书 26 篇主文档、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>；配套维护文档见 <code>docs/figure-evidence.md</code> 与 <code>docs/README.md</code>，工作区协作技能见 <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>、<code>.agents/skills/omni-figure-pipeline/SKILL.md</code> 与 <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>。</li>
 <li>第三方组件与真实短语音锚点许可登记：详见 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
 <li>评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料、榜单、许可与勘误总账</a>。</li>
@@ -1014,7 +1014,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

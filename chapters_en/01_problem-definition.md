@@ -405,13 +405,13 @@ This chapter boils down to four hard ledgers. Six modality domains plus L0–L3 
 
 We now know two non-negotiable constraints: we must compress tens of thousands of raw samples per second down to `12.5–50 Hz`, yet we cannot strip tone through a text slit. That raises our first hands-on engineering question: how do acoustic front-ends turn raw pressure waves into compact vectors that keep both speaker emotion and phonetic clarity? In [Chapter 2 (Acoustic Front-Ends & Self-Supervised Speech Encoders)](02_acoustic-frontends-ssl.md) next, we walk from hand-crafted Mel filterbanks through Whisper, HuBERT, and `12.5 Hz` AuT encoders—and listen directly to how overly coarse bands or aggressive downsampling erase crisp consonants.
 
-### Hands-On Micro-Toys & Standalone Workbook (E01-02–E01-12, 12 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E01-01–E01-12, 12 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **12 zero-GPU exercises (`E01-02–E01-12`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **12 zero-GPU exercises (`E01-01–E01-12`)** live in Volume III.
 
 - **10-second audible failure micro-toy (`toy 01`)**: Run `.venv/bin/python scripts/omni_lab.py toy 01` to audition sampling rate and acoustic front-end collapse firsthand (supports `--in your_voice.wav` and `--student` check mode).
 - **Open full workbook & solutions**: [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms Workbook (12 exercises)](../exercises_en/ex01_problem-definition.md)
-- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E01-02` or `check ch01`
+- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E01-01` or `check ch01`
 
 ## References and Further Reading
 

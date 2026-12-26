@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a> (<strong>14</strong> exercises: <code>E18-01–E18-13</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a> (<strong>14</strong> exercises: <code>E18-01–E18-14</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch18</code></li>
@@ -192,7 +192,7 @@ window.MathJax = {
 <p>Five core exercises covering all five tracks appear inline below; the remaining nine extended exercises follow in the collapsible section.</p>
 <p><a id="e18-01"></a></p>
 <h4 id="e18-01-heading">E18-01: <code>[Warm-Up · Hand &amp; Script]</code> Sister-Book Bridge — 4-Mic ULA DSB vs. Distortionless MVDR</h4>
-<p><strong>Prompt</strong>: Take a 4-mic ULA along $-y$ ($y_m = -m d,\ m=0,1,2,3$) with $d = 0.04\,\mathrm{m}$, $f = 2{,}000\,\mathrm{Hz}$, $c = 343\,\mathrm{m/s}$, target at $\phi_s = 0^\circ$ ($\sigma_s^2 = 1$), interferer at $\phi_i = +45^\circ$ ($\sigma_i^2 = 1$, <code>SIR = 0 dB</code>), and white sensor noise <code>SNR = 20 dB</code> ($\sigma_n^2 = 0.01$). Using Eqs. <code>(18-1)</code>–<code>(18-2)</code> (MVDR diagonal loading $10^{-6}$), compute output SINR, target gain, and interferer attenuation for single Mic-0, DSB, and MVDR, plus MVDR's net gains over Mic-0 and DSB.</p>
+<p><strong>Prompt</strong>: Take a 4-mic ULA along $-y$ ($y_m = -m d,\ m=0,1,2,3$) with $d = 0.04\,\mathrm{m}$, $f = 2{,}000\,\mathrm{Hz}$, $c = 343\,\mathrm{m/s}$, target at $\phi_s = 0^\circ$ ($\sigma_s^2 = 1$), interferer at $\phi_i = +45^\circ$ ($\sigma_i^2 = 1$, <code>SIR = 0 dB</code>), and white sensor noise <code>SNR = 20 dB</code> ($\sigma_n^2 = 0.01$). Using §18.1.1 and the sister textbook's Ch. 2/4 steering vector $a_m(\phi)=\exp(j\frac{2\pi f}{c}y_m\sin\phi)$ and MVDR weights $\mathbf{w}_{\mathrm{MVDR}}=\frac{\mathbf{R}_{i+n}^{-1}\mathbf{a}(\phi_s)}{\mathbf{a}(\phi_s)^H\mathbf{R}_{i+n}^{-1}\mathbf{a}(\phi_s)}$ (diagonal loading $10^{-6}$), compute output SINR, target gain, and interferer attenuation for single Mic-0, DSB, and MVDR, plus MVDR's net gains over Mic-0 and DSB.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
 <ul>
@@ -202,11 +202,11 @@ window.MathJax = {
 </details>
 <p><a id="e18-04"></a></p>
 <h4 id="e18-04-heading">E18-04: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Observation Adding (OA) Monotonic SAR Law and U-Shaped WER Valley</h4>
-<p><strong>Prompt</strong>: Apply Eq. <code>(18-7)</code> $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$ to <code>E18-03</code>'s single-mic nonlinear output across $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$. Verify Eqs. <code>(18-8)</code>–<code>(18-10)</code> ($\alpha^2$ artifact scaling and monotonic SAR), and find the optimal $\alpha^\star$ under $\lambda_{\mathrm{art}} = 10.0$ and proxy $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$ (<code>%</code>).</p>
+<p><strong>Prompt</strong>: Apply Eq. <code>(18-7)</code> $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$ to <code>E18-03</code>'s single-mic nonlinear output across $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$. Verify Eqs. <code>(18-8)</code> and <code>(18-10)</code> ($\alpha^2$ artifact scaling and monotonic SAR), and find the optimal $\alpha^\star$ under $\lambda_{\mathrm{art}} = 10.0$ and proxy $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$ (<code>%</code>).</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
 <ul>
-<li><strong>Hint &amp; Key Step</strong>: Raw observation carries zero artifact, so $P_a(\alpha) = \alpha^2 P_a(1)$ holds across the grid to <strong><code>1.42e-14</code></strong>; target SAR rises monotonically with $1-\alpha$ from <strong><code>12.2479 dB</code></strong> ($\alpha=1.0$) to <strong><code>17.0890 dB</code></strong> ($\alpha=0.6$) and <code>18.771 dB</code> ($\alpha=0.5$).</li>
+<li><strong>Hint &amp; Key Step</strong>: Raw observation carries zero artifact, so $P_a(\alpha) = \alpha^2 P_a(1)$ holds across the grid to machine precision; target SAR rises monotonically with $1-\alpha$ from <strong><code>12.2479 dB</code></strong> ($\alpha=1.0$) to <strong><code>17.0890 dB</code></strong> ($\alpha=0.6$) and <code>18.771 dB</code> ($\alpha=0.5$).</li>
 <li><strong>Final Answer</strong>: Raw noisy ($\alpha=0.0$) scores <code>17.810%</code> proxy WER while pure aggressive SE ($\alpha=1.0$) worsens to <code>20.809%</code>; <strong>coarse-grid optimum $\alpha^\star = 0.5$</strong> hits <strong><code>13.094%</code></strong> WER and peak AB-SDR <strong><code>5.0684 dB</code></strong> (fine sweep in Fig. 69(b) bottoms at <code>13.07%</code> at $\alpha^\star = 0.47$).</li>
 </ul>
 </details>
@@ -232,7 +232,7 @@ window.MathJax = {
 </details>
 <p><a id="e18-14"></a></p>
 <h4 id="e18-14-heading">E18-14: <code>[System · Selection &amp; Script]</code> Hard-Constraint Front-End-to-Omni Stack Routing Across Five Real Scenarios</h4>
-<p><strong>Prompt</strong>: Applying §18.5.1's constraints and <code>select_frontend_omni_stack</code>'s 6-level priority router—(1) open-fit or $\le 5\,\mathrm{ms}$ → <code>1.3 ms</code> hearable stack (requires budget $\ge 1.5\,\mathrm{ms}$ with <code>0.2 ms</code> margin); (2) offline cleaning → <code>0.0 ms</code> Miipher-2; (3) $\ge 4$ mics + spatial → <code>20.0 ms</code> spatial stack; (4) 1 mic + spatial → <code>30.0 ms</code> SING; (5) $\ge 2$ mics → <code>24.0 ms</code> linear array (<code>LINEAR_ARRAY_PLUS_OA_OMNI</code>); (6) 1 mic real-time non-spatial → <code>32.0 ms</code> continuous SE+OA—output stack ID, algorithmic latency, and feasibility for:</p>
+<p><strong>Prompt</strong>: Apply §18.5.1's constraints and <code>select_frontend_omni_stack</code>'s 6-level priority router. Priority levels: (1) open-fit or $\le 5\,\mathrm{ms}$ → <code>1.3 ms</code> hearable stack (needs budget $\ge 1.5\,\mathrm{ms}$ with <code>0.2 ms</code> margin). (2) Offline cleaning → <code>0.0 ms</code> Miipher-2; (3) $\ge 4$ mics + spatial → <code>20.0 ms</code> spatial stack; (4) 1 mic + spatial → <code>30.0 ms</code> SING. (5) $\ge 2$ mics → <code>24.0 ms</code> linear array (<code>LINEAR_ARRAY_PLUS_OA_OMNI</code>); (6) 1 mic real-time non-spatial → <code>32.0 ms</code> continuous SE+OA. Output stack ID, algorithmic latency, and feasibility for:</p>
 <ul>
 <li>(1) Open-fit hearing aid (<code>2.0 ms</code>, 2 mics, spatial); (2) Far-field meeting room (<code>40 ms</code>, 4 mics, spatial); (3) Single-mic smart glasses (<code>50 ms</code>, 1 mic, spatial); (4) Hands-free phone duplex agent (<code>40 ms</code>, 1 mic, non-spatial); (5) Million-hour offline corpus cleaning.</li>
 </ul>
@@ -258,7 +258,7 @@ window.MathJax = {
 <h4 id="e18-03-heading">E18-03: <code>[Experiment · Zero-GPU]</code> Iwamoto OPD Decomposition and AB-SDR Artifact Penalty</h4>
 <p>On <code>16 kHz</code>, $N = 4096$ unit-RMS harmonic speech $\mathbf{s}$ and <code>+3 dB</code> white noise $\mathbf{n}$ (<code>seed=1403</code>), evaluate Eqs. <code>(18-4)</code>–<code>(18-6)</code> ($\lambda_{\mathrm{art}} = 10.0$) for raw $\mathbf{y} = \mathbf{s} + \mathbf{n}$, linear MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$, and nonlinear SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$.</p>
 <ul>
-<li><strong>Reference Answer</strong>: Raw noisy and linear MVDR have <strong><code>0.0</code></strong> artifact power, with <code>SDR = AB-SDR</code> equal to <strong><code>3.0742 dB</code></strong> and <strong><code>13.0302 dB</code></strong>. Nonlinear SE hits <code>SNR_res = 19.1744 dB</code>, standard <code>SDR = 11.4455 dB</code>, and <code>SAR_tgt = 12.2479 dB</code> (script <code>nonlin_sar_db = 12.3001 dB</code> uses the BSS Eval numerator $P_t + P_n$ vs. $P_t$), yet <code>AB-SDR</code> collapses to <strong><code>2.1606 dB</code></strong> (worse than raw); Pythagorean error is <strong><code>9.09e-13</code></strong> and max orthogonality error <strong><code>8.35e-13</code></strong>.</li>
+<li><strong>Reference Answer</strong>: Raw noisy and linear MVDR have <strong><code>0.0</code></strong> artifact power, with <code>SDR = AB-SDR</code> equal to <strong><code>3.0742 dB</code></strong> and <strong><code>13.0302 dB</code></strong>. Nonlinear SE hits <code>SNR_res = 19.1744 dB</code>, standard <code>SDR = 11.4455 dB</code>, and <code>SAR_tgt = 12.2479 dB</code> (script <code>nonlin_sar_db = 12.3001 dB</code> uses the BSS Eval numerator $P_t + P_n$ vs. $P_t$), yet <code>AB-SDR</code> collapses to <strong><code>2.1606 dB</code></strong> (worse than raw); Pythagorean energy conservation and orthogonality both hold to machine precision.</li>
 </ul>
 <p><a id="e18-05"></a></p>
 <h4 id="e18-05-heading">E18-05: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Generative SE Low-SNR Phoneme Hallucination Cliff</h4>
@@ -268,7 +268,7 @@ window.MathJax = {
 </ul>
 <p><a id="e18-07"></a></p>
 <h4 id="e18-07-heading">E18-07: <code>[Experiment · Zero-GPU]</code> AmbiX (ACN/SN3D) FOA Active-Intensity 3D Localization and Diffuseness</h4>
-<p>Using Eqs. <code>(18-12)</code>–<code>(18-15)</code> (Hann STFT, <code>N_FFT=512</code>, hop <code>256</code>, <code>seed=1407</code>), encode free-field waves at $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ and verify DOA error and diffuseness; then measure diffuseness of a 24-source Fibonacci-sphere isotropic diffuse field.</p>
+<p>Using Eqs. <code>(18-12)</code>, <code>(18-13)</code>, and <code>(18-15)</code> (Hann STFT, <code>N_FFT=512</code>, hop <code>256</code>, <code>seed=1407</code>), encode free-field waves at $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ and verify DOA error and diffuseness; then measure diffuseness of a 24-source Fibonacci-sphere isotropic diffuse field.</p>
 <ul>
 <li><strong>Reference Answer</strong>: Free-field DOAs recover <strong><code>(45.0°, 0.0°)</code></strong>, <strong><code>(-60.0°, 30.0°)</code></strong>, and <strong><code>(135.0°, -20.0°)</code></strong> with <strong><code>0.0000°</code></strong> max error and <strong><code>0.0000</code></strong> diffuseness; the 24-source diffuse field measures <strong><code>0.9783</code></strong> (exact <code>0.978337</code>).</li>
 </ul>
@@ -286,19 +286,19 @@ window.MathJax = {
 </ul>
 <p><a id="e18-11"></a></p>
 <h4 id="e18-11-heading">E18-11: <code>[Experiment · Zero-GPU]</code> $\mathrm{SO}(3)$ Wigner-D Spherical-Harmonic Rotation Equivariance &amp; Energy Invariance</h4>
-<p>For a <code>2048</code>-sample AmbiX FOA signal from <code>(35°, 15°)</code> (<code>seed=1411</code>), build intrinsic Z–Y–X rotations $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ and $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ with $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ via Eqs. <code>(18-20)</code>–<code>(18-24)</code>, checking orthogonality, determinant, group homomorphism, intensity equivariance, energy/diffuseness invariance, and rotated DOA.</p>
+<p>For a <code>2048</code>-sample AmbiX FOA signal from <code>(35°, 15°)</code> (<code>seed=1411</code>), build intrinsic Z–Y–X rotations $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ and $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ with block-diagonal $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ per §18.4.1 and <a href="23_appendix-advanced-math.html#sec-23-4">Appendix C §23.4</a> (sister textbook Ch. 14), checking orthogonality, determinant, group homomorphism, intensity equivariance, energy/diffuseness invariance, and rotated DOA.</p>
 <ul>
-<li><strong>Reference Answer</strong>: Orthogonality error <strong><code>2.22e-16</code></strong>, determinant <strong><code>+1.0</code></strong>, homomorphism error <strong><code>1.11e-16</code></strong>, intensity equivariance error <strong><code>8.66e-17</code></strong>, energy and diffuseness errors <strong><code>0.0</code></strong>, and rotated DOA <strong><code>(77.5524°, 39.8134°)</code></strong>.</li>
+<li><strong>Reference Answer</strong>: Orthogonality, group homomorphism, and intensity equivariance all match to machine precision, determinant is <strong><code>+1.0</code></strong>, energy and diffuseness errors are <strong><code>0.0</code></strong>, and rotated DOA lands at <strong><code>(77.5524°, 39.8134°)</code></strong>.</li>
 </ul>
 <p><a id="e18-12"></a></p>
 <h4 id="e18-12-heading">E18-12: <code>[Experiment · Zero-GPU]</code> Open-Fit Hearing-Aid Comb Filtering and the 5 ms Illustrative Budget</h4>
-<p>Under Eqs. <code>(18-25)</code>–<code>(18-27)</code> ($g_d = 1.0, g_p = 0.85$), compute first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, notch count in closed <code>[300, 4000] Hz</code>, peak-to-valley depth $D_{\mathrm{p2v}}$, and <code>≤ 5 ms</code> pass/fail for $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$.</p>
+<p>Under §18.4.2's feedforward comb-filter model and Eq. <code>(18-27)</code> ($g_d = 1.0, g_p = 0.85$), compute first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, notch count in closed <code>[300, 4000] Hz</code>, peak-to-valley depth $D_{\mathrm{p2v}}$, and <code>≤ 5 ms</code> pass/fail for $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$.</p>
 <ul>
 <li><strong>Reference Answer</strong>: Peak-to-valley depth stays <strong><code>21.82 dB</code></strong> across all delays. Passing: <code>1 ms</code> (<code>500 / 1000 Hz</code>, <strong><code>4</code></strong> notches), <code>2 ms</code> (<code>250 / 500 Hz</code>, <strong><code>7</code></strong>), <code>5 ms</code> (<code>100 / 200 Hz</code>, <strong><code>19</code></strong> closed / <code>18</code> strict interior, <code>0 ms</code> margin). Failing: <code>12 ms</code> (<code>41.67 / 83.33 Hz</code>, <strong><code>44</code></strong>), <code>80 ms</code> (<code>6.25 / 12.50 Hz</code>, <strong><code>296</code></strong>, triggers <code>≥20 ms</code> flag).</li>
 </ul>
 <p><a id="e18-13"></a></p>
 <h4 id="e18-13-heading">E18-13: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Semantic Hearing Shared Binaural Real Mask vs. Independent Masks</h4>
-<p>On a <code>16 kHz</code>, <code>0.40 s</code> (<code>24</code>-frame STFT, <code>seed=1413</code>) binaural cocktail party (target at <code>+45°</code>, reference ILD <code>+3.279 dB</code>; interferer at <code>-40°</code>; input SINR <code>-3.582 dB</code>), compare shared mask $M_{\mathrm{shared}}$ against independent per-ear Wiener masks $M_L, M_R$ via Eqs. <code>(18-28)</code>–<code>(18-29)</code>.</p>
+<p>On a <code>16 kHz</code>, <code>0.40 s</code> (<code>24</code>-frame STFT, <code>seed=1413</code>) binaural cocktail party (target at <code>+45°</code>, reference ILD <code>+3.279 dB</code>; interferer at <code>-40°</code>; input SINR <code>-3.582 dB</code>), compare shared real-valued mask $M_{\mathrm{shared}}$ against independent per-ear Wiener masks $M_L, M_R$ using §18.4.3 and Eq. <code>(18-29)</code>'s ITF-preservation condition.</p>
 <ul>
 <li><strong>Reference Answer</strong>: The shared real mask lifts SINR to <strong><code>+4.741 dB</code></strong> (<strong><code>+8.323 dB</code></strong> gain) with only <strong><code>7.46e-8 dB</code></strong> TF-weighted ILD distortion (<code>0.365 dB</code> global); independent per-ear masks achieve <strong><code>+6.082 dB</code></strong> SINR (<code>+1.341 dB</code> higher) but introduce <strong><code>5.238 dB</code></strong> TF ILD distortion (<code>2.095 dB</code> global), distorting spatial localization severely.</li>
 </ul>
@@ -311,7 +311,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex17_continuous-and-diffusion-audio-lm.html">← Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="ex19_embodied-av-avatars-gui-agents.html">Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

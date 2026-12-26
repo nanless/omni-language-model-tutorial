@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -574,7 +574,7 @@ $$</p>
 <h2 id="sec-19-4">19.4 Adaptive Screen-Watching &amp; Voice-to-GUI Confirmation Gates</h2>
 <p>Screen-aware voice assistants face the opposite clock mismatch: sustaining <code>16–24 kHz</code> live conversation while throttling screen frames and orchestrating multi-second UI actions safely.</p>
 <h3 id="sec-19-4-1">19.4.1 Adaptive Frame-Rate Throttling for Live Screen Streams</h3>
-<p>Pushing raw <code>30 FPS</code> screen video (<code>258</code> visual tokens/frame) to the cloud burns <code>464,400</code> tokens every minute. Current pricing for commercial live APIs (<code>gemini-live-1</code>, <code>gemini-4-live</code>, <code>gpt-live-1.2</code>) and open duplex stacks (<code>MiniCPM-o 4.5</code>, <code>MoshiVis</code>, <code>Qwen-Live-Harness</code>, LiveKit Agents) lives in the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a>. Beneath all of them sit two universal rules: <strong>active/idle dual-rate sampling</strong> and <strong>drop-old-keep-latest congestion control</strong>.</p>
+<p>Pushing raw <code>30 FPS</code> screen video (<code>258</code> visual tokens/frame) to the cloud burns <code>464,400</code> tokens every minute. Current pricing for commercial live APIs (<code>gemini-live-1</code>, <code>gemini-live-duplex-1</code>, <code>gpt-live-1.2</code>) and open duplex stacks (<code>MiniCPM-o 4.5</code>, <code>MoshiVis</code>, <code>Qwen-Live-Harness</code>, LiveKit Agents) lives in the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a>. Beneath all of them sit two universal rules: <strong>active/idle dual-rate sampling</strong> and <strong>drop-old-keep-latest congestion control</strong>.</p>
 <p>For session length $T$ (s), active-screen fraction $\rho_{\mathrm{act}} \in [0, 1]$, active/idle rates $f_{\mathrm{act}}, f_{\mathrm{idle}}$, and $N_{\mathrm{tok}}$ tokens/frame (<code>E19-07</code>):</p>
 <p id="eq-19-15" class="equation-anchor">$$
 f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{act}})\,f_{\mathrm{idle}}, \qquad R_{\mathrm{save}} = 1 - \frac{f_{\mathrm{eff}}}{f_{\mathrm{fix}}}, \qquad N_{\mathrm{vis}} = T\,f_{\mathrm{eff}}\,N_{\mathrm{tok}} \tag{19-15}
@@ -854,7 +854,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

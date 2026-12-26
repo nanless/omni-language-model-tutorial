@@ -1,5 +1,7 @@
 # Workbook: Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures
 
+🌐 [简体中文](../exercises/ex06_multistream-omni-architectures.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](../chapters_en/06_multistream-omni-architectures.md) (**18** exercises: `E06-01–E06-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](../chapters_en/06_multistream-omni-architectures.md)
@@ -104,7 +106,7 @@ At $t_{\mathrm{c}}=1.0\ \mathrm{s}$, tick $p_t=25$ and 1D gap is `537` tokens; p
 
 #### E06-14: ★ Compute-Active vs. Lookup-Memory Params: Qwen3-Omni MoE & Qwen3.8-Omni-Flash 51.2B Engram Ledger
 
-**Problem** `[Hand Calc + Verify]`: Using Eq. (6-26) and §6.4.1–§6.4.2: (1) compute total params, active compute params, and FFN speedup for Qwen3-Omni Thinker (48L, $d=2048, E=128$, Top-8, SwiGLU $d_{\mathrm{ff}}=768, H_q=32, H_{\mathrm{kv}}=4, d_h=128$, untied $V=151{,}936$); (2) compare trunk active ratios across five flagship MoEs; (3) break down **Qwen3.8-Omni-Flash** (`125B` trunk / `~6.0B` active + **`51.2B` external Engram lookup params**) into BF16 static VRAM (`GiB`) and active-to-total-stored ratio.
+**Problem** `[Hand Calc + Verify]`: Using Eq. (6-26) and §6.4.1–§6.4.2, complete three audits. (1) Compute total params, active compute params, and FFN speedup for Qwen3-Omni Thinker (48L, $d=2048, E=128$, Top-8, SwiGLU $d_{\mathrm{ff}}=768, H_q=32, H_{\mathrm{kv}}=4, d_h=128$, untied $V=151{,}936$). (2) Compare trunk active ratios across five flagship MoEs. (3) Break down **Qwen3.8-Omni-Flash** (`125B` trunk / `~6.0B` active + **`51.2B` external Engram lookup params**) into BF16 static VRAM (`GiB`) and active-to-total-stored ratio.
 
 <details>
 <summary>Hint</summary>
@@ -144,14 +146,14 @@ Additive linear attention leaves exact residual $\|\mathbf{v}_{\mathrm{old}}\|_2
 <details>
 <summary>Key Step</summary>
 
-Max identity error is $2.22\times 10^{-16}$; 48-layer full GQA at 256k consumes `24.0000 GiB`.
+Unrolled identity holds to machine precision; 48-layer full GQA at 256k consumes `24.0000 GiB`.
 
 </details>
 
 <details>
 <summary>Final Answer</summary>
 
-Additive readback error is `3.774917` vs. Gated DeltaNet's $1.11\times 10^{-16}$; 3:1 hybrid uses **`6.0352 GiB`**, saving **`74.85%`**.
+Additive readback error is `3.774917`, whereas Gated DeltaNet matches exact readback to machine precision; 3:1 hybrid uses **`6.0352 GiB`**, saving **`74.85%`**.
 
 </details>
 
@@ -370,7 +372,7 @@ At $\alpha=0$, conditioning collapses to `0.0`; at $\alpha=0.5$, it retains exac
 <details>
 <summary>Final Answer</summary>
 
-Joint 3D shift preserves double-precision inner product to `7.11e-15`.
+Joint 3D shift preserves double-precision inner product to machine precision.
 
 </details>
 

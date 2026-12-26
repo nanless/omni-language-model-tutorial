@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a> (<strong>16</strong> exercises: <code>E02-01–E02-15</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a> (<strong>16</strong> exercises: <code>E02-01–E02-16</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch02</code></li>
@@ -222,7 +222,7 @@ window.MathJax = {
 </details>
 <p><a id="e02-10"></a></p>
 <h4 id="e02-10-heading">E02-10 (Core 3): wav2vec 2.0 Masked Contrastive InfoNCE &amp; Orthogonal Collapse Limit</h4>
-<p><strong>Problem</strong> (hand calculation + verification): Using Eq. <code>(2-7)</code> with $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$, compute the loss in <code>nats</code> for two cases: (1) context-to-positive cosine <code>1.0</code> and all 3 negatives <code>0.0</code>; (2) all positive and negative cosines <code>0.0</code>, checking the discrepancy against $\ln(1 + N_{\mathrm{neg}})$.</p>
+<p><strong>Problem</strong> (hand calculation + verification): Using the §2.3.2 wav2vec 2.0 InfoNCE contrastive loss $\mathcal{L}_m = -\ln\frac{\exp(\mathrm{sim}(\mathbf{c}_t,\mathbf{q}_t)/\kappa)}{\exp(\mathrm{sim}(\mathbf{c}_t,\mathbf{q}_t)/\kappa)+\sum_{j=1}^{N_{\mathrm{neg}}}\exp(\mathrm{sim}(\mathbf{c}_t,\tilde{\mathbf{q}}_j)/\kappa)}$ with $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$, compute the loss in <code>nats</code> for two cases: (1) context-to-positive cosine <code>1.0</code> and all 3 negatives <code>0.0</code>; (2) all positive and negative cosines <code>0.0</code>, checking the discrepancy against $\ln(1 + N_{\mathrm{neg}})$.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <p>Divide cosine similarities by $\kappa = 0.1$ before applying Softmax negative log-likelihood in natural log units (<code>nats</code>).</p>
@@ -272,14 +272,14 @@ window.MathJax = {
 <p><strong>Problem</strong>: Generate 80 frames of a voiced vowel trajectory at $f_s = 16\ \mathrm{kHz}$ ($N = 13{,}040$ samples) and run periodic Hann STFT and WOLA iSTFT ($N_{\mathrm{fft}}=400, H=160$, <a href="00_math-foundations.html#sec-0-2-1">Chapter 0 Eqs. 0-7–0-8</a>). Find the complex spectrogram shape, maximum interior error on <code>[400, N-400)</code>, and bin spacing $\Delta f$ for $N_{\mathrm{fft}} \in \{256, 512, 1024\}$.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
-<p>Non-negative bins equal $400/2+1 = 201$, giving shape <strong><code>201 × 80</code></strong>; pointwise squared-window normalized interior error is <strong><code>3.33 × 10^-16</code></strong>; $\Delta f = f_s / N_{\mathrm{fft}}$ equals <strong><code>62.50 Hz</code></strong>, <strong><code>31.25 Hz</code></strong>, and <strong><code>15.625 Hz</code></strong> (script prints <code>15.62 Hz</code>).</p>
+<p>Non-negative bins equal $400/2+1 = 201$, giving shape <strong><code>201 × 80</code></strong>; pointwise squared-window normalization matches unity on interior frames to machine precision; $\Delta f = f_s / N_{\mathrm{fft}}$ equals <strong><code>62.50 Hz</code></strong>, <strong><code>31.25 Hz</code></strong>, and <strong><code>15.625 Hz</code></strong> (script prints <code>15.62 Hz</code>).</p>
 </details>
 <p><a id="e02-03"></a></p>
 <h4 id="e02-03-heading">E02-03: Orthogonal DCT-II Matrix &amp; 39-Dim MFCC Covariance Decorrelation</h4>
 <p><strong>Problem</strong>: Extract 40-band log-Mel features from <code>E02-02</code>'s 80 frames, build the $40 \times 40$ orthonormal DCT-II matrix, and stack the first 13 static cepstra with $\Delta, \Delta^2$ ($W_\Delta = 2$) into 39-dim MFCCs. Verify orthogonality error, output shape, and the drop in off-diagonal covariance ratio $\rho_{\mathrm{off}}$.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
-<p>Orthogonality error $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = \mathbf{5.06 \times 10^{-15}}$, MFCC shape <strong><code>39 × 80</code></strong>, and off-diagonal covariance ratio drops from <strong><code>0.9225</code></strong> to <strong><code>0.7821</code></strong> (Frobenius norm strictly conserved).</p>
+<p>Orthogonality $\mathbf{C}\mathbf{C}^\top = \mathbf{I}_{40}$ holds to machine precision, MFCC shape is <strong><code>39 × 80</code></strong>, and off-diagonal covariance ratio drops from <strong><code>0.9225</code></strong> to <strong><code>0.7821</code></strong> (Frobenius norm strictly conserved).</p>
 </details>
 <p><a id="e02-04"></a></p>
 <h4 id="e02-04-heading">E02-04: Frame Energy, Autocorrelation Pitch Tracking &amp; 40/8-Band Mel Inversion Probes</h4>
@@ -318,7 +318,7 @@ window.MathJax = {
 </details>
 <p><a id="e02-11"></a></p>
 <h4 id="e02-11-heading">E02-11: HuBERT Masked Cross-Entropy &amp; Shallow/Mid/Top Layer Purity Evolution</h4>
-<p><strong>Problem</strong>: Construct $T=64$ frames of orthogonal 4-phoneme × 4-speaker synthetic features (shallow speaker weight <code>0.85</code>, mid phoneme weight <code>0.85</code>, top phoneme weight <code>0.65</code>). Using Eq. <code>(2-8)</code> with $T_{\mathrm{hub}}=0.1$, compute masked cross-entropy on mid-layer even frames and compare $K=4$ purity across the three layers.</p>
+<p><strong>Problem</strong>: Construct $T=64$ frames of orthogonal 4-phoneme × 4-speaker synthetic features (shallow speaker weight <code>0.85</code>, mid phoneme weight <code>0.85</code>, top phoneme weight <code>0.65</code>). Using the §2.3.2–§2.3.3 HuBERT masked cross-entropy (cosine softmax over frozen $k$-means cluster centroids scaled by $1/T_{\mathrm{hub}}$ with $T_{\mathrm{hub}}=0.1$; cf. Eq. <code>(2-9)</code> for its noisy WavLM generalization), compute masked cross-entropy on mid-layer even frames and compare $K=4$ purity across the three layers.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
 <p>Mean cross-entropy across the 32 masked even frames is <strong><code>0.0111 nats</code></strong>; shallow → mid → top phoneme purity is <strong><code>0.2500 → 1.0000 → 0.7969</code></strong>, while speaker purity is <strong><code>1.0000 → 0.2500 → 0.390625</code></strong> (note this 3-layer 4-phoneme probe is distinct from Figure 11's 12-layer simulation).</p>
@@ -350,7 +350,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex01_problem-definition.html">← Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="ex03_neural-codecs-tokenizers.html">Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

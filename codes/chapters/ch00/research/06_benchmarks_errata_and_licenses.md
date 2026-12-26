@@ -94,14 +94,14 @@
 1. **区分同系列跨代与跨划分基准**：Open ASR 经典 8 集、7 集与 2026 9 集（含 `URGENT24`）不得混排；`MMAU` 原始 `test-mini` 与修订 `v05.15.25` 同一模型可差 5–6 pp；`Video-MME` 严分 `w/ audio`、`w/o sub` 与 `w/ sub`；`CosyVoice 3` 须分开 0.5B 与 1.5B 口径。
 2. **区分 $\tau^3$-Voice 模拟器版本与弃用模型边界**：按 `user_sim_v1.1` 与 `v1.0` 分层对比；已弃用旧版 `grok-voice-think-fast-1.0` 的历史分不得移花接木给现役 `Grok Voice 3.0`；商业新基线 `gemini-live-1 / duplex-1`、`gpt-live-1.2` 与历史版本分开归档。
 3. **核验负证据与能力边界**：截至 `2026-12-25`，开源 **Meta Llama 4** 权重不含原生音频编码器（且无 Llama 5 原生音频）；**Apple AFM（`2507.13575`）** 仅涵盖文本与视觉（语音研究见独立论文 `SpeLangy`/`SALAD`）；**Gemma 4** 仅 `E2B`/`E4B`/`12B Unified` 支持原生音频。
-4. **防停服与涨价踩雷**：架构评审前在 [全景生态看板](../../../../site/ecosystem.html) Tab 4 核对退市排期（如 OpenAI 2027 Q1 四波退市、Google `lyria-realtime-exp` 停服与 `gemini-3.8-flash-tts` 2027-01-01 调价、Hume AI EVI 永久停服）。
+4. **防停服与涨价踩雷**：架构评审前在 [全景生态看板](../../../../site/ecosystem.html) Tab 4 核对各厂商最新退市排期、旧版接口停服与调价公告，并为闭源实时接口预留开源自托管回退路径。
 5. **同口径三轨成本核算**：统一按标准 5 分钟 10 轮负载、前缀缓存命中率（防 $O(K^2)$ 失效放大 `3.5×–5.9×`）与自建双 H100 HA 固定成本（主口径 `dual_h100_ha_floor` 盈亏平衡约 **34.7 万～111.9 万分钟/月**；无冗余下界 `h_ha_0` 约 **27.8 万～107.1 万分钟/月**）决策自建或买 API。
 
 ### 2.1 七大定量榜单矩阵导航（映射至 `reports/snapshots/2026-12.json` 与 `ecosystem.html`）
 
 | 榜单矩阵 | `2026-12.json` 键位与看板位置 | 核心指标与优劣方向 | 同口径对比必查项 |
 | :--- | :--- | :--- | :--- |
-| **Matrix 1 · 开源 ASR 前沿** | Tab 2 · ASR 矩阵（经典 8 集 vs 2026 9 集） | WER / CER $\downarrow$、`RTFx` $\uparrow$ | 区分经典 8 集、7 集与含 `URGENT24` 的 2026 9 集；锁死同一文本归一化器与硬件批大小 |
+| **Matrix 1 · 开源 ASR 前沿** | Tab 2 · ASR 矩阵（经典 8 集 vs 2026 9 集） | WER / CER $\downarrow$、`RTFx` $\uparrow$ | 区分经典 8 集、7 集与含 `URGENT24` 的 2026 9 集；锁死同一文本归一化器与硬件批次大小 |
 | **Matrix 2 · 零样本 TTS** | Tab 2 · `Seed-TTS-Eval` / `CV3-Eval` | WER / CER $\downarrow$、`SIM-o` $\uparrow$、TTFA $\downarrow$ | 跨模型一律锁死相对原声 `SIM-o`；分离 CosyVoice 3 的 0.5B 与 1.5B 口径 |
 | **Matrix 3 · 神经编解码** | Tab 2 · `LibriSpeech test-clean` | PESQ-WB / STOI / UTMOS / SIM $\uparrow$、dWER $\downarrow$ | 锁死同帧率、同码率与严格因果延迟（如 80 ms）；CMU-Arctic 结果不与 LibriSpeech 混排 |
 | **Matrix 4 · 音频理解与推理** | Tab 2 · `MMAU` / `MMAR` / `MMAU-Pro` | 准确率 $\uparrow$、长音频回忆率 $\uparrow$ | 标明 `MMAU v05.15.25` 版本并核对纯文本消融，防范视觉/文本捷径 |
@@ -114,7 +114,7 @@
 | 选型轨道 | 典型架构与代表栈 | 适用月通话量与业务特征 | 成本与运维关注焦点 |
 | :--- | :--- | :--- | :--- |
 | **轨道 A · 经济级 WebRTC 级联** | 流式 STT + 轻量 LLM + 低延迟 TTS（或欧盟 `Voxtral 3.1` 栈） | `< 30 万 min/mo`，重工具调用可控性与审计追踪 | TTS 占成本主力（约 40%–65%），高打断场景须计入预合成浪费并启用代际围栏 |
-| **轨道 B · 原生实时全双工 API** | `gemini-live-1 / duplex-1`、`gpt-live-1.2`、`Meta Muse`、`Nova 2.5 Sonic` | 强调 `< 400 ms` 自然打断、视频/屏享或低运维冷启动 | 优先检查前缀缓存与按秒线性计费，防范无缓存 $O(K^2)$ 账单飙升与 2027 Q1 退市接口 |
+| **轨道 B · 原生实时全双工 API** | `gemini-live-1 / duplex-1`、`gpt-live-1.2`、`Meta Muse`、`Nova 2.5 Sonic` | 强调 `< 400 ms` 自然打断、视频/屏享或低运维冷启动 | 优先检查前缀缓存与按秒线性计费，防范无缓存 $O(K^2)$ 账单飙升并持续跟踪即将退市接口 |
 | **轨道 C · 自建解耦 `vLLM-Omni` FP8** | Thinker-FP8 + KV-FP8 + FP16 声码器（双 H100 HA 保底） | 持续跨越 `34.7 万～111.9 万 min/mo` 盈亏点或数据不出域 | 声码器末层锁 FP16 防量化蜂鸣，持续监控帧移 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 与副语言盲测 |
 
 ---

@@ -1,6 +1,8 @@
 # Workbook: Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md) (**14** exercises: `E18-01–E18-13`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex18_spatial-array-enhancement-bridge.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md) (**14** exercises: `E18-01–E18-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch18`
@@ -23,7 +25,7 @@ Five core exercises covering all five tracks appear inline below; the remaining 
 
 #### E18-01: `[Warm-Up · Hand & Script]` Sister-Book Bridge — 4-Mic ULA DSB vs. Distortionless MVDR
 
-**Prompt**: Take a 4-mic ULA along $-y$ ($y_m = -m d,\ m=0,1,2,3$) with $d = 0.04\,\mathrm{m}$, $f = 2{,}000\,\mathrm{Hz}$, $c = 343\,\mathrm{m/s}$, target at $\phi_s = 0^\circ$ ($\sigma_s^2 = 1$), interferer at $\phi_i = +45^\circ$ ($\sigma_i^2 = 1$, `SIR = 0 dB`), and white sensor noise `SNR = 20 dB` ($\sigma_n^2 = 0.01$). Using Eqs. `(18-1)`–`(18-2)` (MVDR diagonal loading $10^{-6}$), compute output SINR, target gain, and interferer attenuation for single Mic-0, DSB, and MVDR, plus MVDR's net gains over Mic-0 and DSB.
+**Prompt**: Take a 4-mic ULA along $-y$ ($y_m = -m d,\ m=0,1,2,3$) with $d = 0.04\,\mathrm{m}$, $f = 2{,}000\,\mathrm{Hz}$, $c = 343\,\mathrm{m/s}$, target at $\phi_s = 0^\circ$ ($\sigma_s^2 = 1$), interferer at $\phi_i = +45^\circ$ ($\sigma_i^2 = 1$, `SIR = 0 dB`), and white sensor noise `SNR = 20 dB` ($\sigma_n^2 = 0.01$). Using §18.1.1 and the sister textbook's Ch. 2/4 steering vector $a_m(\phi)=\exp(j\frac{2\pi f}{c}y_m\sin\phi)$ and MVDR weights $\mathbf{w}_{\mathrm{MVDR}}=\frac{\mathbf{R}_{i+n}^{-1}\mathbf{a}(\phi_s)}{\mathbf{a}(\phi_s)^H\mathbf{R}_{i+n}^{-1}\mathbf{a}(\phi_s)}$ (diagonal loading $10^{-6}$), compute output SINR, target gain, and interferer attenuation for single Mic-0, DSB, and MVDR, plus MVDR's net gains over Mic-0 and DSB.
 
 <details>
 <summary>Hint / Key Step / Final Answer</summary>
@@ -37,12 +39,12 @@ Five core exercises covering all five tracks appear inline below; the remaining 
 
 #### E18-04: `[Challenge ★ · Derivation & Experiment]` Observation Adding (OA) Monotonic SAR Law and U-Shaped WER Valley
 
-**Prompt**: Apply Eq. `(18-7)` $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$ to `E18-03`'s single-mic nonlinear output across $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$. Verify Eqs. `(18-8)`–`(18-10)` ($\alpha^2$ artifact scaling and monotonic SAR), and find the optimal $\alpha^\star$ under $\lambda_{\mathrm{art}} = 10.0$ and proxy $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$ (`%`).
+**Prompt**: Apply Eq. `(18-7)` $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$ to `E18-03`'s single-mic nonlinear output across $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$. Verify Eqs. `(18-8)` and `(18-10)` ($\alpha^2$ artifact scaling and monotonic SAR), and find the optimal $\alpha^\star$ under $\lambda_{\mathrm{art}} = 10.0$ and proxy $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$ (`%`).
 
 <details>
 <summary>Hint / Key Step / Final Answer</summary>
 
-- **Hint & Key Step**: Raw observation carries zero artifact, so $P_a(\alpha) = \alpha^2 P_a(1)$ holds across the grid to **`1.42e-14`**; target SAR rises monotonically with $1-\alpha$ from **`12.2479 dB`** ($\alpha=1.0$) to **`17.0890 dB`** ($\alpha=0.6$) and `18.771 dB` ($\alpha=0.5$).
+- **Hint & Key Step**: Raw observation carries zero artifact, so $P_a(\alpha) = \alpha^2 P_a(1)$ holds across the grid to machine precision; target SAR rises monotonically with $1-\alpha$ from **`12.2479 dB`** ($\alpha=1.0$) to **`17.0890 dB`** ($\alpha=0.6$) and `18.771 dB` ($\alpha=0.5$).
 - **Final Answer**: Raw noisy ($\alpha=0.0$) scores `17.810%` proxy WER while pure aggressive SE ($\alpha=1.0$) worsens to `20.809%`; **coarse-grid optimum $\alpha^\star = 0.5$** hits **`13.094%`** WER and peak AB-SDR **`5.0684 dB`** (fine sweep in Fig. 69(b) bottoms at `13.07%` at $\alpha^\star = 0.47$).
 
 </details>
@@ -79,7 +81,7 @@ Five core exercises covering all five tracks appear inline below; the remaining 
 
 #### E18-14: `[System · Selection & Script]` Hard-Constraint Front-End-to-Omni Stack Routing Across Five Real Scenarios
 
-**Prompt**: Applying §18.5.1's constraints and `select_frontend_omni_stack`'s 6-level priority router—(1) open-fit or $\le 5\,\mathrm{ms}$ → `1.3 ms` hearable stack (requires budget $\ge 1.5\,\mathrm{ms}$ with `0.2 ms` margin); (2) offline cleaning → `0.0 ms` Miipher-2; (3) $\ge 4$ mics + spatial → `20.0 ms` spatial stack; (4) 1 mic + spatial → `30.0 ms` SING; (5) $\ge 2$ mics → `24.0 ms` linear array (`LINEAR_ARRAY_PLUS_OA_OMNI`); (6) 1 mic real-time non-spatial → `32.0 ms` continuous SE+OA—output stack ID, algorithmic latency, and feasibility for:
+**Prompt**: Apply §18.5.1's constraints and `select_frontend_omni_stack`'s 6-level priority router. Priority levels: (1) open-fit or $\le 5\,\mathrm{ms}$ → `1.3 ms` hearable stack (needs budget $\ge 1.5\,\mathrm{ms}$ with `0.2 ms` margin). (2) Offline cleaning → `0.0 ms` Miipher-2; (3) $\ge 4$ mics + spatial → `20.0 ms` spatial stack; (4) 1 mic + spatial → `30.0 ms` SING. (5) $\ge 2$ mics → `24.0 ms` linear array (`LINEAR_ARRAY_PLUS_OA_OMNI`); (6) 1 mic real-time non-spatial → `32.0 ms` continuous SE+OA. Output stack ID, algorithmic latency, and feasibility for:
 
 - (1) Open-fit hearing aid (`2.0 ms`, 2 mics, spatial); (2) Far-field meeting room (`40 ms`, 4 mics, spatial); (3) Single-mic smart glasses (`50 ms`, 1 mic, spatial); (4) Hands-free phone duplex agent (`40 ms`, 1 mic, non-spatial); (5) Million-hour offline corpus cleaning.
 
@@ -110,7 +112,7 @@ Keeping [E18-01](#e18-01)'s fixed 4-mic MVDR weights $\mathbf{w}_{\mathrm{MVDR}}
 
 On `16 kHz`, $N = 4096$ unit-RMS harmonic speech $\mathbf{s}$ and `+3 dB` white noise $\mathbf{n}$ (`seed=1403`), evaluate Eqs. `(18-4)`–`(18-6)` ($\lambda_{\mathrm{art}} = 10.0$) for raw $\mathbf{y} = \mathbf{s} + \mathbf{n}$, linear MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$, and nonlinear SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$.
 
-- **Reference Answer**: Raw noisy and linear MVDR have **`0.0`** artifact power, with `SDR = AB-SDR` equal to **`3.0742 dB`** and **`13.0302 dB`**. Nonlinear SE hits `SNR_res = 19.1744 dB`, standard `SDR = 11.4455 dB`, and `SAR_tgt = 12.2479 dB` (script `nonlin_sar_db = 12.3001 dB` uses the BSS Eval numerator $P_t + P_n$ vs. $P_t$), yet `AB-SDR` collapses to **`2.1606 dB`** (worse than raw); Pythagorean error is **`9.09e-13`** and max orthogonality error **`8.35e-13`**.
+- **Reference Answer**: Raw noisy and linear MVDR have **`0.0`** artifact power, with `SDR = AB-SDR` equal to **`3.0742 dB`** and **`13.0302 dB`**. Nonlinear SE hits `SNR_res = 19.1744 dB`, standard `SDR = 11.4455 dB`, and `SAR_tgt = 12.2479 dB` (script `nonlin_sar_db = 12.3001 dB` uses the BSS Eval numerator $P_t + P_n$ vs. $P_t$), yet `AB-SDR` collapses to **`2.1606 dB`** (worse than raw); Pythagorean energy conservation and orthogonality both hold to machine precision.
 
 <a id="e18-05"></a>
 
@@ -124,7 +126,7 @@ On 8 phoneme prototypes on the $\mathbb{R}^4$ unit sphere with a bigram prior (`
 
 #### E18-07: `[Experiment · Zero-GPU]` AmbiX (ACN/SN3D) FOA Active-Intensity 3D Localization and Diffuseness
 
-Using Eqs. `(18-12)`–`(18-15)` (Hann STFT, `N_FFT=512`, hop `256`, `seed=1407`), encode free-field waves at $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ and verify DOA error and diffuseness; then measure diffuseness of a 24-source Fibonacci-sphere isotropic diffuse field.
+Using Eqs. `(18-12)`, `(18-13)`, and `(18-15)` (Hann STFT, `N_FFT=512`, hop `256`, `seed=1407`), encode free-field waves at $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ and verify DOA error and diffuseness; then measure diffuseness of a 24-source Fibonacci-sphere isotropic diffuse field.
 
 - **Reference Answer**: Free-field DOAs recover **`(45.0°, 0.0°)`**, **`(-60.0°, 30.0°)`**, and **`(135.0°, -20.0°)`** with **`0.0000°`** max error and **`0.0000`** diffuseness; the 24-source diffuse field measures **`0.9783`** (exact `0.978337`).
 
@@ -148,15 +150,15 @@ Run `E18-10` in `chapter15_experiments.py` (Eq. `18-19`, 3-notch single-mic mode
 
 #### E18-11: `[Experiment · Zero-GPU]` $\mathrm{SO}(3)$ Wigner-D Spherical-Harmonic Rotation Equivariance & Energy Invariance
 
-For a `2048`-sample AmbiX FOA signal from `(35°, 15°)` (`seed=1411`), build intrinsic Z–Y–X rotations $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ and $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ with $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ via Eqs. `(18-20)`–`(18-24)`, checking orthogonality, determinant, group homomorphism, intensity equivariance, energy/diffuseness invariance, and rotated DOA.
+For a `2048`-sample AmbiX FOA signal from `(35°, 15°)` (`seed=1411`), build intrinsic Z–Y–X rotations $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ and $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ with block-diagonal $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ per §18.4.1 and [Appendix C §23.4](../chapters_en/23_appendix-advanced-math.md#sec-23-4) (sister textbook Ch. 14), checking orthogonality, determinant, group homomorphism, intensity equivariance, energy/diffuseness invariance, and rotated DOA.
 
-- **Reference Answer**: Orthogonality error **`2.22e-16`**, determinant **`+1.0`**, homomorphism error **`1.11e-16`**, intensity equivariance error **`8.66e-17`**, energy and diffuseness errors **`0.0`**, and rotated DOA **`(77.5524°, 39.8134°)`**.
+- **Reference Answer**: Orthogonality, group homomorphism, and intensity equivariance all match to machine precision, determinant is **`+1.0`**, energy and diffuseness errors are **`0.0`**, and rotated DOA lands at **`(77.5524°, 39.8134°)`**.
 
 <a id="e18-12"></a>
 
 #### E18-12: `[Experiment · Zero-GPU]` Open-Fit Hearing-Aid Comb Filtering and the 5 ms Illustrative Budget
 
-Under Eqs. `(18-25)`–`(18-27)` ($g_d = 1.0, g_p = 0.85$), compute first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, notch count in closed `[300, 4000] Hz`, peak-to-valley depth $D_{\mathrm{p2v}}$, and `≤ 5 ms` pass/fail for $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$.
+Under §18.4.2's feedforward comb-filter model and Eq. `(18-27)` ($g_d = 1.0, g_p = 0.85$), compute first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, notch count in closed `[300, 4000] Hz`, peak-to-valley depth $D_{\mathrm{p2v}}$, and `≤ 5 ms` pass/fail for $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$.
 
 - **Reference Answer**: Peak-to-valley depth stays **`21.82 dB`** across all delays. Passing: `1 ms` (`500 / 1000 Hz`, **`4`** notches), `2 ms` (`250 / 500 Hz`, **`7`**), `5 ms` (`100 / 200 Hz`, **`19`** closed / `18` strict interior, `0 ms` margin). Failing: `12 ms` (`41.67 / 83.33 Hz`, **`44`**), `80 ms` (`6.25 / 12.50 Hz`, **`296`**, triggers `≥20 ms` flag).
 
@@ -164,7 +166,7 @@ Under Eqs. `(18-25)`–`(18-27)` ($g_d = 1.0, g_p = 0.85$), compute first notch 
 
 #### E18-13: `[Challenge ★ · Derivation & Experiment]` Semantic Hearing Shared Binaural Real Mask vs. Independent Masks
 
-On a `16 kHz`, `0.40 s` (`24`-frame STFT, `seed=1413`) binaural cocktail party (target at `+45°`, reference ILD `+3.279 dB`; interferer at `-40°`; input SINR `-3.582 dB`), compare shared mask $M_{\mathrm{shared}}$ against independent per-ear Wiener masks $M_L, M_R$ via Eqs. `(18-28)`–`(18-29)`.
+On a `16 kHz`, `0.40 s` (`24`-frame STFT, `seed=1413`) binaural cocktail party (target at `+45°`, reference ILD `+3.279 dB`; interferer at `-40°`; input SINR `-3.582 dB`), compare shared real-valued mask $M_{\mathrm{shared}}$ against independent per-ear Wiener masks $M_L, M_R$ using §18.4.3 and Eq. `(18-29)`'s ITF-preservation condition.
 
 - **Reference Answer**: The shared real mask lifts SINR to **`+4.741 dB`** (**`+8.323 dB`** gain) with only **`7.46e-8 dB`** TF-weighted ILD distortion (`0.365 dB` global); independent per-ear masks achieve **`+6.082 dB`** SINR (`+1.341 dB` higher) but introduce **`5.238 dB`** TF ILD distortion (`2.095 dB` global), distorting spatial localization severely.
 

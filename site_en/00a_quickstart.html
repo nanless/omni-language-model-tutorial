@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -191,7 +191,7 @@ window.MathJax = {
   <div class="sim-embed-stage"></div>
 </div>
 
-<p>To hear conversational dead air and four more production failure modes right away, open <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 (Full-Duplex Barge-In &amp; 1,150 ms vs. 320 ms Latency)</a> and the homepage <a href="../site_en/index.html#course-cases">4 Featured A/B Failure Contrasts</a> (all 14 offline browser tools are indexed in <a href="../assets/readme/lab/README_EN.md"><code>assets/readme/lab/README_EN.md</code></a>):</p>
+<p>To hear conversational dead air and four more production failure modes right away, open <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 (Full-Duplex Barge-In &amp; 1,150 ms vs. 320 ms Latency)</a> and the homepage <a href="../site_en/index.html#course-play">4 Featured A/B Failure Contrasts</a> (all 14 offline browser tools are indexed in <a href="../assets/readme/lab/README_EN.md"><code>assets/readme/lab/README_EN.md</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Homepage Failure Contrast / Where to Listen)"><table>
 <thead>
 <tr>
@@ -229,9 +229,11 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-step-2-build-venv-in-3-minutes-run-o">Step 2: Build <code>.venv</code> in 3 Minutes &amp; Run <code>omni-lab doctor</code> + <code>toy 01 / 02</code></h3>
-<p>Only five top-level folders matter day to day: <code>chapters_en/</code> (26 English main chapters; Chinese in <code>chapters/</code>), <code>exercises_en/</code> (standalone workbooks), <code>codes/chapters/</code> (pure-NumPy kernels, micro-toys, and <code>HB-00</code>–<code>HB-07</code>), <code>assets/audio/v2/</code> and <code>assets/readme/lab/</code> (Audio Pack v2 and 14 browser labs), plus <code>scripts/</code> (<code>omni_lab.py</code> and the local preview server).</p>
-<p>Root <code>requirements.txt</code> installs just six lightweight packages (<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, <code>fonttools</code>)—no PyTorch and no GPU drivers. From the repository root, check that Python is <code>3.12+</code> and run the four commands below (on Windows PowerShell, use <code>py -3.13 -m venv .venv</code> and <code>.\.venv\Scripts\python.exe</code>):</p>
-<pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -r requirements.txt
+<p>Only five top-level folders matter day to day: <code>chapters_en/</code> (26 English main chapters; Chinese in <code>chapters/</code>), <code>exercises_en/</code> (standalone workbooks), <code>codes/</code> (pure-NumPy kernels and <code>HB-00</code>–<code>HB-07</code> in <code>codes/chapters/</code>, and 12 standalone audible micro-toys in <code>codes/toys/</code>), <code>assets/audio/v2/</code> and <code>assets/readme/lab/</code> (Audio Pack v2 and 14 browser labs), plus <code>scripts/</code> (<code>omni_lab.py</code> and the local preview server).</p>
+<p>For zero-GPU learning, micro-toys, and all 338 pure-NumPy exercises, <code>pip install -e .</code> installs only the lightweight core dependency (<code>numpy&gt;=1.26</code> from <code>pyproject.toml</code>). Add root <code>requirements.txt</code> (<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, <code>fonttools</code>) only when regenerating figures, building the static site, or exporting PDFs—no PyTorch and no GPU drivers are needed. From the repository root, check that Python is <code>3.10+</code> (<code>3.12+</code> recommended) and run the commands below (on Windows PowerShell, use <code>py -3.12 -m venv .venv</code> and <code>.\.venv\Scripts\python.exe</code>):</p>
+<pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -e .
+# Optional full zero-GPU publishing stack (figures, static site, PDF):
+# .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
@@ -279,8 +281,8 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><code>python3: command not found</code></td>
-<td>Python 3.12+ missing, or Windows uses a different command name</td>
-<td>Verify <code>python --version &gt;= 3.12</code> or run <code>py -3.13</code></td>
+<td>Python 3.10+ (3.12+ recommended) missing, or Windows uses a different command name</td>
+<td>Verify <code>python --version &gt;= 3.10</code> (<code>3.12+</code> recommended) or run <code>py -3.12</code></td>
 </tr>
 <tr>
 <td><code>No module named 'codes'</code></td>
@@ -426,26 +428,22 @@ $$</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python scripts/omni_lab.py run quickstart --lang en
 </code></pre>
-<p>The complete source lives in <a href="../codes/chapters/ch00/first_omni_lab.py"><code>codes/chapters/ch00/first_omni_lab.py</code></a>, whose core boils down to 16 lines:</p>
-<pre><code class="language-python"># Core knobs: fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
-# 1. Synthesize four-vowel waveform (/a/ -&gt; /i/ -&gt; /u/ -&gt; /e/) and optionally write PCM16 WAV
-wav = synthesize_four_vowels(fs=16000, dur=2.56, f0_base=135.0, seed=2026)
-if &quot;--save-wav&quot; in sys.argv: write_pcm16_wav(&quot;first_vowel.wav&quot;, wav, fs=16000)
+<p>The complete source lives in <a href="../codes/chapters/ch00/first_omni_lab.py"><code>codes/chapters/ch00/first_omni_lab.py</code></a>. You can copy and run the 14 lines below directly from the repository root to reproduce every metric:</p>
+<pre><code class="language-python">from pathlib import Path
+from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
 
-# 2. Extract 100 Hz Log-Mel (40x254), keep ref as fixed yardstick, and pool to 50 Hz (127 frames)
-ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)
-f_tok, t_tok = (fs / hop) / pool, ref.shape[1] // pool
-x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T
-
-# 3. Fit Q=1..8 residual codebooks (V_q=2**bits=8) and score SNR back at 100 Hz
-residual, recon = x.copy(), np.zeros_like(x)
-for q in range(1, q_max + 1):
-    q_vec = fit_kmeans_and_quantize(residual, k_size=2**bits, iters=12)
-    recon += q_vec; residual -= q_vec
-    print_stage_snr(ref, np.repeat(recon.T, pool, axis=1), q, f_tok * q * bits / 1000)
-
-# 4. Compare serial cascade (1150 ms) vs. native full-duplex (320 ms) -&gt; 3.59x speedup
-print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
+# 1. Run four-vowel synthesis -&gt; 100 Hz Log-Mel -&gt; 50 Hz pooling -&gt; Q=1..8 RVQ -&gt; TTFA budget
+res = run_first_omni_lab(
+    fs=16000, dur=2.56, n_fft=400, hop=160, pool=2,
+    bits=3, q_max=8, vad_eot=300.0,
+    save_wav_path=Path(&quot;first_vowel.wav&quot;), quiet=True,
+)
+# 2. Print token rate, Q=1/2/4/8 bitrates and Mel SNR, plus the 3.59x full-duplex speedup
+print(f&quot;Token rate: {res['token_rate_hz']:.1f} Hz ({res['token_frames']} frames, first group {res['first_group_ms']:.1f} ms)&quot;)
+for st in res[&quot;stages&quot;]:
+    if st[&quot;q&quot;] in (1, 2, 4, 8):
+        print(f&quot;Q={st['q']}: {st['bitrate_kbps']:.2f} kbps | Mel SNR={st['mel_snr_db']:.2f} dB&quot;)
+print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {res['duplex_ms']:.0f} ms)&quot;)
 </code></pre>
 <p>With default settings, three patterns jump off the screen. Pooling to <code>50 Hz / 127</code> frames (<code>35.0 ms</code> first group) shrinks the global self-attention matrix to <code>1/4</code> of its <code>100 Hz</code> size. RVQ gains taper off stage by stage—<code>6.86 dB</code> at <code>Q=1</code>, <code>8.99 dB</code> at <code>Q=2</code> (<code>+2.13 dB</code>), <code>12.22 dB</code> at <code>Q=4</code>, and <code>15.19 dB</code> at <code>Q=8</code>—while the nominal frame step stays locked at <code>20.0 ms</code>. Finally, full-duplex beats the cascade by exactly <code>3.59×</code>. Lower your volume and play <code>first_vowel.wav</code> to hear the formant glide across <code>/a/ → /i/ → /u/ → /e/</code> (to hear how RVQ depth changes vocal clarity directly, use Lab 1 above or replay <code>toy 02</code>).</p>
 <p>Now append each of the four flags below to <code>.venv/bin/python -m codes.chapters.ch00.first_omni_lab</code> and watch four core system trade-offs happen live:</p>
@@ -513,7 +511,7 @@ print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_overview.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

@@ -376,14 +376,14 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 
 </details>
 
-### 配套动手微玩具与独立习题册（E16-04 ～ E16-13，共 14 题）
+### 配套动手微玩具与独立习题册（E16-01 ～ E16-14，共 14 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **14 道零 GPU 分阶练习（E16-04 ～ E16-13）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **14 道零 GPU 分阶练习（E16-01 ～ E16-14）**已独立迁入《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy12`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 12`，亲耳对比“神经水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 - **端到端安全门禁工坊（Workshop 4）**：运行 `.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline`，一键串联流式 RTF、FP8 显存、水印压测、局部篡改定位与隐私门禁。
 - **打开本章完整习题与分步解析**：[第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 · 配套习题册（14 题）](../exercises/ex16_safety-watermarking-privacy.md)
-- **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E16-04` 或 `check ch16`
+- **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E16-01` 或 `check ch16`
 
 > **本章 3 句接力棒**
 >

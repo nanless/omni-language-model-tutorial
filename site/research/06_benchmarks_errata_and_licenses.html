@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -369,7 +369,7 @@ window.MathJax = {
 <li><strong>区分同系列跨代与跨划分基准</strong>：Open ASR 经典 8 集、7 集与 2026 9 集（含 <code>URGENT24</code>）不得混排；<code>MMAU</code> 原始 <code>test-mini</code> 与修订 <code>v05.15.25</code> 同一模型可差 5–6 pp；<code>Video-MME</code> 严分 <code>w/ audio</code>、<code>w/o sub</code> 与 <code>w/ sub</code>；<code>CosyVoice 3</code> 须分开 0.5B 与 1.5B 口径。</li>
 <li><strong>区分 $\tau^3$-Voice 模拟器版本与弃用模型边界</strong>：按 <code>user_sim_v1.1</code> 与 <code>v1.0</code> 分层对比；已弃用旧版 <code>grok-voice-think-fast-1.0</code> 的历史分不得移花接木给现役 <code>Grok Voice 3.0</code>；商业新基线 <code>gemini-live-1 / duplex-1</code>、<code>gpt-live-1.2</code> 与历史版本分开归档。</li>
 <li><strong>核验负证据与能力边界</strong>：截至 <code>2026-12-25</code>，开源 <strong>Meta Llama 4</strong> 权重不含原生音频编码器（且无 Llama 5 原生音频）；<strong>Apple AFM（<code>2507.13575</code>）</strong> 仅涵盖文本与视觉（语音研究见独立论文 <code>SpeLangy</code>/<code>SALAD</code>）；<strong>Gemma 4</strong> 仅 <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> 支持原生音频。</li>
-<li><strong>防停服与涨价踩雷</strong>：架构评审前在 <a href="../../site/ecosystem.html">全景生态看板</a> Tab 4 核对退市排期（如 OpenAI 2027 Q1 四波退市、Google <code>lyria-realtime-exp</code> 停服与 <code>gemini-3.8-flash-tts</code> 2027-01-01 调价、Hume AI EVI 永久停服）。</li>
+<li><strong>防停服与涨价踩雷</strong>：架构评审前在 <a href="../../site/ecosystem.html">全景生态看板</a> Tab 4 核对各厂商最新退市排期、旧版接口停服与调价公告，并为闭源实时接口预留开源自托管回退路径。</li>
 <li><strong>同口径三轨成本核算</strong>：统一按标准 5 分钟 10 轮负载、前缀缓存命中率（防 $O(K^2)$ 失效放大 <code>3.5×–5.9×</code>）与自建双 H100 HA 固定成本（主口径 <code>dual_h100_ha_floor</code> 盈亏平衡约 <strong>34.7 万～111.9 万分钟/月</strong>；无冗余下界 <code>h_ha_0</code> 约 <strong>27.8 万～107.1 万分钟/月</strong>）决策自建或买 API。</li>
 </ol>
 <h3 id="sec-2-1">2.1 七大定量榜单矩阵导航（映射至 <code>reports/snapshots/2026-12.json</code> 与 <code>ecosystem.html</code>）</h3>
@@ -387,7 +387,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Matrix 1 · 开源 ASR 前沿</strong></td>
 <td style="text-align: left;">Tab 2 · ASR 矩阵（经典 8 集 vs 2026 9 集）</td>
 <td style="text-align: left;">WER / CER $\downarrow$、<code>RTFx</code> $\uparrow$</td>
-<td style="text-align: left;">区分经典 8 集、7 集与含 <code>URGENT24</code> 的 2026 9 集；锁死同一文本归一化器与硬件批大小</td>
+<td style="text-align: left;">区分经典 8 集、7 集与含 <code>URGENT24</code> 的 2026 9 集；锁死同一文本归一化器与硬件批次大小</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Matrix 2 · 零样本 TTS</strong></td>
@@ -448,7 +448,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>轨道 B · 原生实时全双工 API</strong></td>
 <td style="text-align: left;"><code>gemini-live-1 / duplex-1</code>、<code>gpt-live-1.2</code>、<code>Meta Muse</code>、<code>Nova 2.5 Sonic</code></td>
 <td style="text-align: left;">强调 <code>&lt; 400 ms</code> 自然打断、视频/屏享或低运维冷启动</td>
-<td style="text-align: left;">优先检查前缀缓存与按秒线性计费，防范无缓存 $O(K^2)$ 账单飙升与 2027 Q1 退市接口</td>
+<td style="text-align: left;">优先检查前缀缓存与按秒线性计费，防范无缓存 $O(K^2)$ 账单飙升并持续跟踪即将退市接口</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>轨道 C · 自建解耦 <code>vLLM-Omni</code> FP8</strong></td>
@@ -704,7 +704,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

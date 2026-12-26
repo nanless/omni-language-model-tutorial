@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</h1>
 <blockquote>
-<p>本文档为 <a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a> 的独立配套习题与零 GPU 分层解析（共 <strong>20</strong> 道题：E03-03 ～ E03-20）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a> 的独立配套习题与零 GPU 分层解析（共 <strong>20</strong> 道题：E03-01 ～ E03-20）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch03</code></li>
@@ -312,14 +312,14 @@ window.MathJax = {
 <p><strong>题目</strong>：按式 (3-9)～(3-10)，取 $\mathbf{z}_e = [2.0, 0, 0]^\top$、$\mathbf{z}_q = [0, 1.5, 0]^\top$、$\mathbf{g} = [1.0, 0, 0]^\top$，求 $\lambda_0$、正交与前向误差及反传梯度。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>$\lambda_0 = 0.75$；正交与前向误差均为 <code>4.44 × 10⁻¹⁶</code>；反传梯度 $\lambda_0\mathbf{R}_0^\top\mathbf{g} = [0.0, -0.75, 0.0]^\top$。</p>
+<p>$\lambda_0 = 0.75$；正交与前向误差均为零（机器精度级）；反传梯度 $\lambda_0\mathbf{R}_0^\top\mathbf{g} = [0.0, -0.75, 0.0]^\top$。</p>
 </details>
 <p><a id="e03-07"></a></p>
 <h4 id="e03-07-heading">E03-07：DAC 因子化 $\ell_2$ 归一化 VQ 的球面恒等与尺度不变性</h4>
 <p><strong>题目</strong>：24 帧 16 维潜态降维至 8 维并在 32 码字上执行式 (3-13)，核验球面平方距离恒等误差与输入放大 $5\times$ 后的索引一致性。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>恒等最大偏差 <code>8.88 × 10⁻¹⁶</code>；输入放大 $5\times$ 后 24 帧索引 <code>100%</code> 一致。</p>
+<p>恒等误差为零（机器精度级）；输入放大 $5\times$ 后 24 帧索引 <code>100%</code> 一致。</p>
 </details>
 <p><a id="e03-09"></a></p>
 <h4 id="e03-09-heading">E03-09：隐式无查表量化器综合检验（FSQ、LFQ 与 BSQ 误差上界）</h4>
@@ -347,7 +347,7 @@ window.MathJax = {
 <p><strong>题目</strong>：40 帧 3 通道输入经 $(K_1=3, d_1=1)$ 与 $(K_2=3, d_2=2)$ 两层因果卷积，按式 (3-30) 求缓存帧数并比对分块 <code>[1,3,5,7,11,13]</code> 流式与离线误差；按式 (3-29) 求 $N_{\mathrm{fft}}=1024, H=256$ 的 iSTFT 尾长。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>两层缓存帧数分别为 <code>2</code> 与 <code>4</code>，不等长分块流式最大误差 <code>4.44 × 10⁻¹⁶</code>；流式 iSTFT 最小尾长 <code>768</code> 点（<code>48 ms</code>）。</p>
+<p>两层缓存帧数分别为 <code>2</code> 与 <code>4</code>，不等长分块流式误差为零（机器精度级）；流式 iSTFT 最小尾长 <code>768</code> 点（<code>48 ms</code>）。</p>
 </details>
 <p><a id="e03-15"></a></p>
 <h4 id="e03-15-heading">E03-15：块边界硬切 vs. 互补 Hann 窗 OLA 交叉淡化压制咔哒声</h4>
@@ -368,7 +368,7 @@ window.MathJax = {
 <p><strong>题目</strong>：运行 <code>chapter03_experiments --exercise E03-18</code>，一次性核对 Split-RVQ MSE、6 维 FSQ <code>[4]^6</code> 活跃码字数、因果环形缓存误差、互补 OLA 咔哒比与 <code>12.5 Hz</code> 首包延迟。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>Split-RVQ MSE <code>0.196548</code>；FSQ 64 帧自然激活 <code>63</code> 个互异码字；因果流式偏差 <code>4.44 × 10⁻¹⁶</code>；OLA 将咔哒比由硬切 <code>7.281</code> 压至 <code>1.469</code>；首包延迟锁定 <code>97.0 ms</code>。</p>
+<p>Split-RVQ MSE <code>0.196548</code>；FSQ 64 帧自然激活 <code>63</code> 个互异码字；因果流式误差为零（机器精度级）；OLA 将咔哒比由硬切 <code>7.281</code> 压至 <code>1.469</code>；首包延迟锁定 <code>97.0 ms</code>。</p>
 </details>
 <p><a id="e03-19"></a></p>
 <h4 id="e03-19-heading">E03-19：普通话四声基频轮廓正交多项式刻画与跨说话人半音移调不变性</h4>
@@ -399,7 +399,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex02_acoustic-frontends-ssl.html">← 习题册 · 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="ex04_asr-translation-speaker.html">习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

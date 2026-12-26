@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a> (<strong>14</strong> exercises: <code>E17-03–E17-14</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a> (<strong>14</strong> exercises: <code>E17-01–E17-14</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch17</code></li>
@@ -233,7 +233,7 @@ window.MathJax = {
 </details>
 <p><a id="e17-08"></a></p>
 <h4 id="e17-08-heading">E17-08: <code>[Core · Derivation &amp; Experiment]</code> Absorbing Diffusion Linear vs. Cosine Schedules and Empirical Mask Rate</h4>
-<p><strong>Prompt</strong>: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. <code>(17-13)</code>–<code>(17-14)</code>: (1) compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$, and verify that the 4-word phrase <code>"It will rain today"</code> levels at <strong><code>2.7726 nats</code></strong> for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$; (2) run the script over <code>20,000</code> token draws to check empirical mask rates at linear <code>0.40</code> and cosine <code>0.50</code>.</p>
+<p><strong>Prompt</strong>: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. <code>(17-13)</code>–<code>(17-14)</code>. (1) Compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$. Verify that <code>"It will rain today"</code> levels at <strong><code>2.7726 nats</code></strong> for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$. (2) Run the script over <code>20,000</code> token draws to check empirical mask rates at linear <code>0.40</code> and cosine <code>0.50</code>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <ol>
@@ -328,17 +328,17 @@ window.MathJax = {
 </details>
 <p><a id="e17-12"></a></p>
 <h4 id="e17-12-heading">E17-12: <code>[Challenge ★ · Experiment]</code> VRPO Discrete-Diffusion DPO-ELBO Loss and Finite-Difference Gradient Check</h4>
-<p><strong>Prompt</strong>: Run <code>E17-12</code> ($N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$, seed <code>1512</code>) and verify via Eqs. <code>(17-19)</code>–<code>(17-21)</code> the preference margin $\hat{\Delta}_{\mathrm{ELBO}}$, DPO-ELBO loss, and max gradient error against central finite differences at step $10^{-6}$.</p>
+<p><strong>Prompt</strong>: Run <code>E17-12</code> ($N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$, seed <code>1512</code>) and verify via §17.3.3's VRPO antithetic-ELBO preference optimization and Eq. <code>(17-20)</code> ($\mathcal{L}_{\mathrm{VRPO}} = -\ln\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})$) the preference margin $\hat{\Delta}_{\mathrm{ELBO}}$, DPO-ELBO loss, and max gradient error against central finite differences at step $10^{-6}$.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <p>$\hat{\Delta}_{\mathrm{ELBO}}=\mathbf{-1.105607}$, hand check $\ln(1+e^{0.165841})=\mathbf{0.779502}$; analytic gradients across 3 preferred and 2 dispreferred logit coordinates match central finite differences to <strong><code>8.79e-11</code></strong>.</p>
 </details>
 <p><a id="e17-14"></a></p>
 <h4 id="e17-14-heading">E17-14: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Continuous-Time Zero-Gap Absorbing ELBO and Mutual Information Theorem</h4>
-<p><strong>Prompt</strong>: Run <code>E17-14</code> (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify via Eqs. <code>(17-24)</code>–<code>(17-25)</code> the joint entropy $H(X_1,X_2)$, mutual information $I(X_1;X_2)$, linear and cosine Bayes-optimal gaps, and factorized excess loss.</p>
+<p><strong>Prompt</strong>: Run <code>E17-14</code> (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify via §17.4.1 and <a href="23_appendix-advanced-math.html#sec-23-2">Appendix C §23.2</a> (Bayes-optimal continuous-time absorbing negative ELBO equals joint entropy $H(X_1,X_2)$, while a factorized model incurs excess loss equal to mutual information $I(X_1;X_2)$) the joint entropy, mutual information, linear and cosine Bayes-optimal gaps, and factorized excess loss.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
-<p>Joint entropy <strong><code>2.044659 nats</code></strong>, mutual information <strong><code>0.521609 nats</code></strong>; Bayes-optimal gaps <strong><code>0.0</code></strong> (linear) and <strong><code>8.88e-16</code></strong> (cosine); factorized negative ELBO rises to <strong><code>2.566268 nats</code></strong>, matching mutual information with <strong><code>0.0</code></strong> error.</p>
+<p>Joint entropy <strong><code>2.044659 nats</code></strong>, mutual information <strong><code>0.521609 nats</code></strong>; both linear and cosine Bayes-optimal gaps vanish to machine precision (<strong><code>0.0</code></strong>); factorized negative ELBO rises to <strong><code>2.566268 nats</code></strong>, matching mutual information with <strong><code>0.0</code></strong> error.</p>
 </details>
 </details>
 <hr />
@@ -346,7 +346,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex16_safety-watermarking-privacy.html">← Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="ex18_spatial-array-enhancement-bridge.html">Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -412,7 +412,7 @@ x_ok = x_ok - dt * v_rev
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
 <ul>
-<li><strong>规范换算</strong>：按式 <code>(21-4)</code> 传 $\alpha = 2.0$，与形式 A 均得 $[4.0, 2.8]^\top$（范数 $4.882622$），偏差仅 $8.88 \times 10^{-16}$。</li>
+<li><strong>规范换算</strong>：按式 <code>(21-4)</code> 传 $\alpha = 2.0$，与形式 A 均得 $[4.0, 2.8]^\top$（范数 $4.882622$），数值误差为零（机器精度级）。</li>
 <li><strong>直接错传 <code>3.0</code></strong>：形式 B 生效 $w_{\mathrm{eff}} = 4.0$，输出膨胀至 $[5.2, 3.8]^\top$（范数 $6.440497$），$L_2$ 误差 $1.562050$。</li>
 <li><strong>误关引导</strong>：传 <code>1.0</code> 仍触发 $2\times$ 引导，产生相同 $1.562050$ 误差。</li>
 </ul>
@@ -486,7 +486,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>仿真与解析值偏差仅 $3.33 \times 10^{-16}$。同源染色项将分数凭空虚抬 $+0.116817$；跨模型对比音色克隆必须统一锁定原声参考 $\mathrm{SIM\text{-}o}$。</p>
+<p>仿真与解析值严格一致（机器精度级）。同源染色项将分数凭空虚抬 $+0.116817$；跨模型对比音色克隆必须统一锁定原声参考 $\mathrm{SIM\text{-}o}$。</p>
 </details>
 <h3 id="sec-21-5-3">21.5.3 CTC 折叠、因果卷积、RoPE 基数、GQA 广播与 WER 归一化陷阱（E21-11～E21-15）</h3>
 <p><a id="e21-11"></a></p>
@@ -747,7 +747,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>E21-07</code></td>
 <td>CFG $w$ vs. $w-1$</td>
 <td>隐式放大至 $w=4$，误差 <code>1.5621</code></td>
-<td>换算 $\alpha=w-1$，偏差 <code>8.88e-16</code></td>
+<td>换算 $\alpha=w-1$，机器精度等价</td>
 <td>Ch 5, Ch 8</td>
 </tr>
 <tr>
@@ -854,7 +854,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="习题册翻页"><a href="ex20_clinical-neuro-and-scientific-acoustics.html">← 习题册 · 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="ex22_appendix-guide.html">习题册 · 附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

@@ -121,7 +121,7 @@
 
 ### 第一周起手 5 步清单
 
-- [ ] **第 1 步**：调低音量打开首页 [4 组精选 A/B 失效对照](../site/index.html#course-cases)与 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)，先用耳朵建立失真与延迟体感。
+- [ ] **第 1 步**：调低音量打开首页 [4 组精选 A/B 失效对照](../site/index.html#course-play)与 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)，先用耳朵建立失真与延迟体感。
 - [ ] **第 2 步**：进入[入门前哨（`00a`）](00a_quickstart.md)配好 `.venv`，跑通 `omni_lab.py doctor` 与 `toy 01 / 02`。
 - [ ] **第 3 步**：运行 `first_omni_lab --save-wav` 并亲手改 4 个参数，观察码率、帧率与首响延迟联动变化。
 - [ ] **第 4 步**：通读[第 0 章关卡 1A](00_math-foundations.md#sec-0-1)的 4 节实数直觉，再直入[第 1 章](01_problem-definition.md)建立全书版图。

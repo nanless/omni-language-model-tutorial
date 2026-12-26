@@ -14,7 +14,7 @@
 4. **事故四 · 小样本 FAD 虚高毙掉好模型（[§15.7.3](#sec-15-7-3)）**：两组同分布音频只抽 `40` 条算朴素 Fréchet 音频距离，随机抽样抖动税把距离顶高超 **`200%`**，让团队误杀表现优秀的候选版本。
 5. **事故五 · 盲测样本不够靠蒙（[§15.7.1](#sec-15-7-1)）**：600 场盲测里领先十几 Elo 分就急着发战报宣布登顶，一算 95% 置信区间宽近 90 分——连抛硬币的随机涨落都没跑赢。
 
-全书 88 项语料/基准、完整 7 赛道动态榜单切片、商业 API 价目与 `L01–L29` 四层许可全账统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html)、Layer-2 手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。配套零 GPU 代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)，互动微模拟器为 [**Sim-12：WER/CER/MER 归一化陷阱实验室**](../assets/readme/lab/sim12_wer_cer_mer_diff.html)。
+全书 88 项语料/基准、完整 7 赛道动态榜单切片、商业 API 价目与 `L01–L29` 四层许可全账统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html)、实战研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。配套零 GPU 代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)，互动微模拟器为 [**Sim-12：WER/CER/MER 归一化陷阱实验室**](../assets/readme/lab/sim12_wer_cer_mer_diff.html)。
 
 ### 本章核心符号速查
 
@@ -180,16 +180,16 @@ Whisper 英文归一化器在实战中埋着五大雷区：① **ITN 数字货�
 - **正东方向（横边长 `3`）**代表编解码器强加的“电子味”染色 $\mathbf{c}$；
 - **斜边（长 $\sqrt{4^2+3^2} = 5$）**就是带染色的生成语音向量。
 
-现在算两种相似度：① 拿斜边和正北的**原始真人参考**比（**`SIM-o`**），余弦值等于邻边比斜边：**`4 / 5 = 0.80`**，老老实实扣掉了染色失真；② 如果你把真人参考也塞进同一个有损编解码器重建一遍再比（**`SIM-r`**），参考向量也被掰斜到了同一条 `3-4-5` 斜边上！两条重合斜边夹角为 `0°`，余弦值瞬间虚飙成 **`4 / 4 = 1.00`**！
+现在算两种相似度：① 拿斜边和正北的**原始真人参考**比（**`SIM-o`**），余弦值等于邻边比斜边：**`4 / 5 = 0.80`**，老老实实扣掉了染色失真；② 如果你把真人参考也塞进同一个有损编解码器重建一遍再比（**`SIM-r`**），参考向量也被掰斜到了同一条 `3-4-5` 斜边上！两条重合斜边夹角为 `0°`，余弦值瞬间虚飙成 **`5 / 5 = 1.00`**！
 
-放进带新句内容分量 $\eta \mathbf{v}_1$ 的三维正交模型里，就能精准写出 `SIM-o` 与 `SIM-r`（`E15-06`，完整有理化证明已收入卷二进阶数学库）：
+放进带新句内容分量 $\eta \mathbf{v}_1$ 的三维正交模型里，就能精准写出 `SIM-o` 与 `SIM-r`（`E15-06`，完整有理化证明已收入[附录 C](23_appendix-advanced-math.md)）：
 
 $$
 \mathrm{SIM\text{-}o} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
 \mathrm{SIM\text{-}r} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}} \tag{15-6, 15-7}
 $$
 
-式中 $\mathbf{e}_{\mathrm{ref}}, \mathbf{e}_{\mathrm{resyn}}, \mathbf{e}_{\mathrm{gen}}$ 分别为原始参考、重编码参考与生成语音的单位声纹向量，$\alpha, \gamma$ 为真实音色分量权重，$\eta$ 为新句内容权重，$\beta_{\mathrm{col}}$ 为编解码染色强度。看分子多出的共同染色平方项 **`+ \beta_{\mathrm{col}}^2`**：哪怕真实音色彻底归零（$\alpha,\gamma\to 0$），`SIM-o` 忠实归零报警，而 `SIM-r` 仅靠共同电子味就能刷到 **`0.78`**！在 `E15-06` 里，高保真 A 的 `SIM-o = 0.79` 完胜强染色 B 的 `0.60`，一换成 `SIM-r`，B 立刻凭借 `+0.26` 染色红利飙至 **`0.86`** 反超 A（`0.79`）。**铁律：跨模型与跨编解码器对比只认 `SIM-o`，`SIM-r` 仅限同一编解码器内部消融**。
+式中 $\mathbf{e}_{\mathrm{ref}}, \mathbf{e}_{\mathrm{resyn}}, \mathbf{e}_{\mathrm{gen}}$ 分别为原始参考、重编码参考与生成语音的单位声纹向量，$\alpha, \gamma$ 为真实音色分量权重，$\eta$ 为新句内容权重，$\beta_{\mathrm{col}}$ 为编解码染色强度。看分子多出的共同染色平方项 **$+\beta_{\mathrm{col}}^2$**：哪怕真实音色彻底归零（$\alpha,\gamma\to 0$），`SIM-o` 忠实归零报警，而 `SIM-r` 仅靠共同电子味就能刷到 **`0.78`**！在 `E15-06` 里，高保真 A 的 `SIM-o = 0.79` 完胜强染色 B 的 `0.60`，一换成 `SIM-r`，B 立刻凭借 `+0.26` 染色红利飙至 **`0.86`** 反超 A（`0.79`）。**铁律：跨模型与跨编解码器对比只认 `SIM-o`，`SIM-r` 仅限同一编解码器内部消融**。
 
 ![图 15-SVG SIM-o 与 SIM-r 超球面染色反超几何对比](../figures/svg/svg_ch15_sim_sphere_bias.svg)
 
@@ -282,7 +282,7 @@ Hugging Face Open ASR Leaderboard 存在三套**不可混排**的版本：经典
 
 **这座三维坐标系的选型核心结论**：六大范式互相**不被支配**——没有哪一个模型在三个轴上同时拿第一。先按业务划出不可妥协的硬红线，再直接对号入座对应三维角点：
 
-| 业务需求画像 | 锁死的第一维红线 | 首选范式角点 | 关键权衡与配套抓手 |
+| 业务需求画像 | 锁死的第一维红线 | 首选范式角点 | 关键权衡与配套手段 |
 |---|---|---|---|
 | **金融/政务合规外呼与复杂查库** | Y 轴精确填参 + 完整审计日志 | **范式 A（级联）** 或 **范式 E（双脑）** | 容忍稍高首包换取零语音税与文本可审 |
 | **电话级实时陪聊与极速打断** | Z 轴 `< 250 ms` 首包 + L2 全双工 | **范式 D（多流）** 或 **范式 E（双脑）** | 复杂工具调用交由异步后台代理协同 |
@@ -359,7 +359,7 @@ $$
 
 | 真实落地场景 | 不可妥协硬约束 | 闸门淘汰 / 被支配项 | 帕累托胜出栈 $\mathcal{P}^*$ | 不可省略验收动作 |
 |---|---|---|---|---|
-| **A. 低延迟商业客服**（`E15-12` S1） | 商用合规、TTFA $\le 400\ \mathrm{ms}$、单分成本 $\le 0.08\ \mathrm{USD}$、任务 $\ge 70\%$ | 淘汰高价 API、PSTN 级联、NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **自建 FP8 `vLLM-Omni`** | FDB v3 + $\tau^3$-Voice + JSON 校验 + 双序裁判 |
+| **A. 低延迟商业客服**（`E15-12` S1） | 商用合规、TTFA $\le 400\ \mathrm{ms}$、单分成本 $\le 0.08\ \mathrm{USD}$、任务 $\ge 70\%$ | 淘汰高价 API、PSTN 级联、NC `Freeze-Omni` | **`gemini-live-1`** / **`gpt-live-1.2`** / **自建 FP8 `vLLM-Omni`** | FDB v3 + $\tau^3$-Voice + JSON 校验 + 双序裁判 |
 | **B. 离线手机端侧**（`E15-12` S2） | 商用合规、纯离线、活跃内存 $\le 3.0\ \mathrm{GiB}$、单块 $\le 100\ \mathrm{ms}$ | 淘汰云端、NC `Qwen2.5-3B` 与 `MiniCPM-o 4.5`（见下方双口径注） | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | 手机热节流压测 + `T-Mimi` 末层 FP32 核查 |
 | **C. 商用多语配音 TTS**（`E15-13` S3） | 零 Emilia NC、EN $\le 2.2\%$、ZH $\le 1.3\%$ | 淘汰 NC `F5-TTS`/`Voxtral-4B-TTS`、`CosyVoice 2` | **`Qwen3-TTS-12Hz-1.7B`**（101 ms）/ **`CosyVoice 3`** | 同面板 CMOS + `SIM-o` + 抗重编码水印核验 |
 | **D. 企业会议转写**（`E15-13` S4） | 本地私有、合规、8 集 WER $\le 7.5\%$ | 排除云端与非商；`Qwen3-ASR` 缺 8 集待测；`Whisper` 被支配 | **`Canary-Qwen-2.5B`** / **`Parakeet-TDT v2`**（配 `pyannote` MIT） | 同条件测速 + `cpWER / tcpWER` + 中英 `MER` |
@@ -379,7 +379,7 @@ $$
 | **全模态与长音频** | WorldSense + Daily-Omni + Video-MME + VoiceGiraffe | 模态消融准确率、小时级检索与多轮记忆 | 显式标明 `w/ audio`，禁混 `w/ sub` |
 | **音乐 / 拟音 / 增强 / 防伪** | AudioCaps + WildSongBench + URGENT 2026 + ASVspoof 5 | `fadtk` $\mathrm{FAD}_\infty$、DeSync、SAJ、min-tDCF | **MUSHRA**（含隐藏参考与低通锚点）+ 三隔离审查 |
 
-> **工程路线进阶入口**：学完第 15 章即具备评测与选型验收闭环能力，可进入 Layer-2 综合工坊 [**`HB-07`**](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 落地端到端语音智能体。
+> **工程路线进阶入口**：学完第 15 章即具备评测与选型验收闭环能力，可进入实战研究手册综合工坊 [**`HB-07`**](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 落地端到端语音智能体。
 
 ---
 
@@ -447,7 +447,7 @@ $$
 > **Omni-Mini 零 GPU 贯通站 9b / 9（收官 · 双边归一化 WER/MER 与四层许可签收）**
 > 承接[站 9a](14_streaming-serving-edge.md#omni-mini-9a)，用纯 NumPy 完成双边一致编辑距离核验与四层商用许可一票否决签收（代码包 `ch14`）：
 >
-> - **一键核验**：`python3 -m codes.chapters.ch14.chapter14_experiments --exercise E15-01` 与 `--exercise E15-10`；
+> - **一键核验**：`.venv/bin/python -m codes.chapters.ch14.chapter14_experiments --exercise E15-01` 与 `--exercise E15-10`；
 > - **动手填空**：补全 `codes/chapters/ch14/student/stubs.py` 的 `todo_e14_01_levenshtein_wer_cer` 与 `todo_e14_10_four_layer_license_audit`，运行 `--mode student --check-student`；
 > - **后续延伸**：进入[第 16 章安全与水印门禁](16_safety-watermarking-privacy.md)与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 真机部署。
 

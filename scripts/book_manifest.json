@@ -3,7 +3,7 @@
   "project_slug": "omni-language-model-tutorial",
   "phase": "bilingual_complete",
   "edition_cutoff_date": "2026-12-25",
-  "workflow_stage": "zh_rewrite",
+  "workflow_stage": "bilingual_release",
   "title_zh": "全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践",
   "short_title_zh": "全模态与语音语言模型教程",
   "title_en": "Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents",
@@ -15,7 +15,7 @@
   "chapter_soft_kb": 235,
   "chapter_hard_kb": 250,
   "quality_floors": {
-    "enforcement_profile": "v2-zh-dev",
+    "enforcement_profile": "v2-release",
     "min_chapters": 26,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
@@ -23,13 +23,13 @@
     "min_figures": 169,
     "min_quant_reports": 99,
     "min_exercises": 338,
-    "min_equations": 150,
+    "min_equations": 420,
     "pdf_min_pages": 320,
     "pdf_min_formulas": 2500,
     "min_audio_wavs": 112,
-    "min_bundled_audio_wavs": 139,
+    "min_bundled_audio_wavs": 162,
     "min_site_audio_players": 157,
-    "min_language_bar_docs": 86,
+    "min_language_bar_docs": 134,
     "min_lockfile_pinned": 268
   },
   "v2_architecture": {
@@ -107,7 +107,7 @@
         "exercise_count": 8,
         "exercise_range": [
           "E00-01",
-          "E00-06"
+          "E00-08"
         ]
       },
       {
@@ -120,7 +120,7 @@
         "authored": true,
         "exercise_count": 12,
         "exercise_range": [
-          "E01-02",
+          "E01-01",
           "E01-12"
         ]
       },
@@ -135,7 +135,7 @@
         "exercise_count": 16,
         "exercise_range": [
           "E02-01",
-          "E02-15"
+          "E02-16"
         ]
       },
       {
@@ -148,7 +148,7 @@
         "authored": true,
         "exercise_count": 20,
         "exercise_range": [
-          "E03-03",
+          "E03-01",
           "E03-20"
         ]
       },
@@ -162,7 +162,7 @@
         "authored": true,
         "exercise_count": 20,
         "exercise_range": [
-          "E04-02",
+          "E04-01",
           "E04-20"
         ]
       },
@@ -232,7 +232,7 @@
         "authored": true,
         "exercise_count": 18,
         "exercise_range": [
-          "E09-02",
+          "E09-01",
           "E09-18"
         ]
       },
@@ -246,7 +246,7 @@
         "authored": true,
         "exercise_count": 18,
         "exercise_range": [
-          "E10-02",
+          "E10-01",
           "E10-18"
         ]
       },
@@ -261,7 +261,7 @@
         "exercise_count": 8,
         "exercise_range": [
           "E11-01",
-          "E11-06"
+          "E11-08"
         ]
       },
       {
@@ -274,8 +274,8 @@
         "authored": true,
         "exercise_count": 10,
         "exercise_range": [
-          "E12-02",
-          "E12-07"
+          "E12-01",
+          "E12-10"
         ]
       },
       {
@@ -303,7 +303,7 @@
         "exercise_count": 18,
         "exercise_range": [
           "E14-01",
-          "E14-17"
+          "E14-18"
         ]
       },
       {
@@ -330,8 +330,8 @@
         "authored": true,
         "exercise_count": 14,
         "exercise_range": [
-          "E16-04",
-          "E16-13"
+          "E16-01",
+          "E16-14"
         ]
       },
       {
@@ -344,7 +344,7 @@
         "authored": true,
         "exercise_count": 14,
         "exercise_range": [
-          "E17-03",
+          "E17-01",
           "E17-14"
         ]
       },
@@ -359,7 +359,7 @@
         "exercise_count": 14,
         "exercise_range": [
           "E18-01",
-          "E18-13"
+          "E18-14"
         ]
       },
       {
@@ -456,7 +456,7 @@
       "id": "overview",
       "topic_no": -2,
       "file": "00_overview.md",
-      "html": "index.html",
+      "html": "00_overview.html",
       "title_zh": "导读与导航",
       "title_en": "Overview & Navigation",
       "part_zh": "第 0 部分 · 零 GPU 入门与全景导览",

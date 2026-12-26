@@ -82,10 +82,10 @@ pip install -r requirements.txt
 
 | 实战营目录 | 核心工程闭环 | 纯 CPU 验通入口 |
 | :--- | :--- | :--- |
-| [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/) | 亚 400 ms 全双工双处理器拓扑（上游 `BargeInFenceProcessor` + 下游 `AssistantTurnAssembler`）、回环 MCP 与双声道 ERLE 取证 | `omni_lab.py workshop run 01` |
-| [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR 探针、锁定双语 MER 与文件驱动四红线 + 第五合规门禁 CI | `omni_lab.py workshop run 02` |
-| [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/) | PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼 | `omni_lab.py workshop run 03` |
-| [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/) | 帧移 `RTF_hop` / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空 | `omni_lab.py workshop run 04` |
+| [`workshops/01_voice_agent_duplex/`](../../../../workshops/README.md) | 亚 400 ms 全双工双处理器拓扑（上游 `BargeInFenceProcessor` + 下游 `AssistantTurnAssembler`）、回环 MCP 与双声道 ERLE 取证 | `omni_lab.py workshop run 01` |
+| [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/README.md) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR 探针、锁定双语 MER 与文件驱动四红线 + 第五合规门禁 CI | `omni_lab.py workshop run 02` |
+| [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼 | `omni_lab.py workshop run 03` |
+| [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | 帧移 `RTF_hop` / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空 | `omni_lab.py workshop run 04` |
 
 > **底层模块兼容直连与难度/认识论徽章**：调试单文件时仍可直接 `python -m codes.chapters.<code_pkg>.*`（例如 `codes.chapters.ch00.quickstart_demo`）。`--list` 标明四档难度（`T1 热身` / `T2 推导` / `T3 实验` / `T4 系统`）与三层认识论（`精确算法` / `机理仿真` / `现象学模型`）。
 
@@ -337,7 +337,7 @@ node assets/readme/lab/check-labs-browser.mjs
 ## 延伸与关联导航
 
 - 15 分钟入门流水线与零 GPU 实验路径总览：详见 [`00a_quickstart.md`](../../../../chapters/00a_quickstart.md) 与 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)。
-- 从零 GPU 练习进阶到端到端生产实战（工作坊 1：亚 400 ms WebRTC + MCP 语音智能体；工作坊 2：双语 Omni LoRA 微调与量化部署）：详见 [手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战](07_capstone_voice_agent_and_omni_sft.md)。
+- 从零 GPU 练习进阶到端到端生产实战（4 座实战营：营 1 全双工 Voice Agent + 异步 MCP、营 2 编解码听诊与四红线 CI、营 3 双语清洗/防遗忘 SFT 与 Talker 回拼、营 4 流式压测/端侧回退/水印与安全急停）：详见 [手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战](07_capstone_voice_agent_and_omni_sft.md)。
 - 全书 26 篇主文档、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`COVERAGE.md`](../COVERAGE.md)；配套维护文档见 `docs/figure-evidence.md` 与 `docs/README.md`，工作区协作技能见 `.agents/skills/omni-audio-lab-authoring/SKILL.md`、`.agents/skills/omni-figure-pipeline/SKILL.md` 与 `.agents/skills/omni-exercises-and-kernels/SKILL.md`。
 - 第三方组件与真实短语音锚点许可登记：详见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
 - 评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 [手册 06 · 语料、榜单、许可与勘误总账](06_benchmarks_errata_and_licenses.md)。

@@ -1,6 +1,8 @@
 # Workbook: Chapter 14: Streaming Serving, Distillation, Quantization & Edge
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 14: Streaming Serving, Distillation, Quantization & Edge](../chapters_en/14_streaming-serving-edge.md) (**18** exercises: `E14-01–E14-17`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex14_streaming-serving-edge.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 14: Streaming Serving, Distillation, Quantization & Edge](../chapters_en/14_streaming-serving-edge.md) (**18** exercises: `E14-01–E14-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 14: Streaming Serving, Distillation, Quantization & Edge](../chapters_en/14_streaming-serving-edge.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch14`
@@ -114,7 +116,7 @@ Deploy a 32-layer, 8-KV-head ($d_k=128$) backbone on 1×H100 ($3.35\ \mathrm{TB/
 
 #### E14-03 `[Core · Pencil & Paper]`: Dual-Stream Thinker–Talker Binary VRAM Ledger & Context Token Tax
 
-Using Eq. `(14-4)` in binary `MiB / GiB`, audit single-stream RAM for a 9B edge stack: 8B Thinker `Q4_K_M` (`0.56 B/param`, 36L, 8 KV heads, $d_k=128, S=8192$), FP16 Talker 0.35B (20L, 4 KV heads, $d_k=64, S=2048$), FP16 encoder 0.45B, FP16 vocoder 0.20B, FP16 KV, and `2560 MiB` runtime buffers; also count 10-minute tokens at 12.5 Hz half-duplex, 12.5 Hz full-duplex, and 50 Hz half-duplex.
+Using Eq. `(14-4)` in binary `MiB / GiB`, audit single-stream RAM for a 9B edge stack: 8B Thinker `Q4_K_M` (`0.56 B/param`, 36L, 8 KV heads, $d_k=128, S=8192$), FP16 Talker 0.35B (20L, 4 KV heads, $d_k=64, S=2048$), FP16 encoder 0.45B, FP16 vocoder 0.20B, FP16 KV, and `2560 MiB` runtime buffers. Also count 10-minute tokens at 12.5 Hz half-duplex, 12.5 Hz full-duplex, and 50 Hz half-duplex.
 
 - **Reference answer**: Thinker weights `4.172 GiB` + other FP16 `1.863 GiB` = **`6.035 GiB`** (vocoder `0.373 GiB` = **`6.17%`**); Thinker KV **`1152.0 MiB`** (`0.0` diff vs. Ch. 0/1), Talker KV **`40.0 MiB`**; total **`9.699 GiB`** (fits 12 GiB). 10-min tokens: **`7,500` / `15,000` / `30,000`**.
 
@@ -172,7 +174,7 @@ Run `E14-11` (`hessian_mixed_precision_allocator`, Eq. `14-12`) on 4 equal-size 
 
 Run `E14-13` (Eq. `14-16`–`14-18`) verifying MeanFlow residual at $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = (0.25, 0.75)$, Shortcut residual at $\delta=0.5$, and 1-step LSD / 2-step MeanFlow errors; also hand-compute streaming RTF at `3.2 ms/NFE` and `80.0 ms` hop for 16-step + $2\times$ CFG, 2-step distilled, and 1-step LSD.
 
-- **Reference answer**: MeanFlow residual **`6.36e-11`**, Shortcut residual **`0.0`**, 1-step LSD error **`2.29e-16`**, 2-step MeanFlow **`5.55e-17`**. Streaming RTF: 16-step + CFG (32 NFE) **`1.280`** (non-real-time) → 2-step **`0.080`** (`16.0×`) → 1-step LSD **`0.040`** (**`32.0×`**).
+- **Reference answer**: MeanFlow residual **`6.36e-11`**, Shortcut residual **`0.0`**, while 1-step LSD and 2-step MeanFlow match exact targets to machine precision. Streaming RTF: 16-step + CFG (32 NFE) **`1.280`** (non-real-time) → 2-step **`0.080`** (`16.0×`) → 1-step LSD **`0.040`** (**`32.0×`**).
 
 <a id="e14-14"></a>
 
@@ -204,7 +206,7 @@ Using Eq. `(14-21)` and `(14-21b)` (`chapter13_experiments.py`): (1) on a 32-lay
 
 With $N_{\mathrm{keep}}=256$ and watermarks `4000 / 3500`, stream 45 100-token multimodal units and hand-compute eviction count, cumulative discarded tokens, and final $n_{\mathrm{past}}$; then run `E14-17` (seed `1217`, 64D vectors, $m=3850, n=3610, N_{\mathrm{disc}}=600$) to verify Eq. `(14-23)` shift error vs. unshifted distortion.
 
-- **Reference answer**: Evictions fire at units 38 and 44 (**`2`** evictions, 6 units / `600` tokens each, cumulative **`1200`** discarded, offset `1200`), ending at $n_{\mathrm{past}} = \mathbf{3556}$; shifted dot-product error **`4.09e-13`**, unshifted phase-gap distortion **`2.6508`**.
+- **Reference answer**: Evictions fire at units 38 and 44 (**`2`** evictions, 6 units / `600` tokens each, cumulative **`1200`** discarded, offset `1200`), ending at $n_{\mathrm{past}} = \mathbf{3556}$; shifted dot product matches to machine precision, while unshifted phase-gap distortion reaches **`2.6508`**.
 
 </details>
 

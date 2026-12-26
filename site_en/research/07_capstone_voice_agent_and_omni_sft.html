@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -208,28 +208,28 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>WS 1 · Duplex &amp; MCP</strong></td>
-<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
 <td style="text-align: left;"><code>Ch 9–10</code>, <code>Ch 22</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
 <td style="text-align: left;">Loopback MCP + dual-processor barge-in + real WAV stereo forensics</td>
 <td style="text-align: left;">Pipecat / Daily WebRTC + local or cloud STT/LLM/TTS</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>WS 2 · Codec &amp; Red-Lines CI</strong></td>
-<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
 <td style="text-align: left;"><code>Ch 3–4</code>, <code>Ch 15</code>, <a href="01_codecs_and_tokenizers.html">HB-01</a>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
 <td style="text-align: left;">Real WAV 4-tone $f_0$ / fricatives / SI-SDR + bilingual MER + JSON CI</td>
 <td style="text-align: left;">Real codec outputs + paired human CMOS panel JSON</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>WS 3 · Curation, SFT &amp; Stitch</strong></td>
-<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 <td style="text-align: left;"><code>Ch 11–13</code>, <a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
 <td style="text-align: left;">Real WAV curation/LSH/license + NumPy 0%/50% replay + mock shard stitch</td>
 <td style="text-align: left;"><code>ms-swift</code> two-stage <code>Qwen2.5-Omni-7B</code> LoRA + real Talker shard stitch</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>WS 4 · Serving, Edge &amp; Safety</strong></td>
-<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
 <td style="text-align: left;"><code>Ch 14</code>, <code>Ch 16</code>, <code>Ch 19</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
 <td style="text-align: left;">Hop <code>RTF_hop</code> + 24 GiB FP8 ledger + RVQ watermark wash + PartialSpoof/McAdams + E-stop</td>
 <td style="text-align: left;"><code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 + <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> edge fallback</td>
@@ -286,7 +286,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>Audio Asset Auto-Resolution &amp; Interactive Warm-Up</strong></p>
 <ul>
-<li><a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> resolves <code>assets/audio/v2/</code> first and falls back transparently to the 18 bundled 16 kHz PCM16 masters in <a href="../../assets/audio/real_voice/downloaded/"><code>assets/audio/real_voice/downloaded/</code></a>.</li>
+<li><a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> resolves <code>assets/audio/v2/</code> first and falls back transparently to the 18 bundled 16 kHz PCM16 masters in <a href="../../assets/audio/real_voice/MANIFEST.json"><code>assets/audio/real_voice/downloaded/</code></a>.</li>
 <li>Build intuition before reading code with <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4: Duplex Latency &amp; Barge-In</a> (<code>RTF_tts</code> vs. phantom ratio) and <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6: Quantization VRAM &amp; Vocoder Distortion</a>.</li>
 </ul>
 </blockquote>
@@ -616,7 +616,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

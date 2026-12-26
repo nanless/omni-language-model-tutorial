@@ -121,7 +121,7 @@ Once you create the lightweight `.venv` in the [Quickstart](00a_quickstart.md), 
 
 ### Five-Step Week-1 Launch Checklist
 
-- [ ] **Step 1**: Turn your volume down, open the [4 Featured A/B Failure Contrasts](../site_en/index.html#course-cases) and [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), and anchor your ears on distortion and latency first.
+- [ ] **Step 1**: Turn your volume down, open the [4 Featured A/B Failure Contrasts](../site_en/index.html#course-play) and [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), and anchor your ears on distortion and latency first.
 - [ ] **Step 2**: Follow the [Quickstart (`00a`)](00a_quickstart.md) to set up `.venv` and run `omni_lab.py doctor` plus `toy 01 / 02`.
 - [ ] **Step 3**: Run `first_omni_lab --save-wav` and vary all four knobs to see bitrate, frame rate, and first-audio latency move together.
 - [ ] **Step 4**: Read the four real-valued sections of [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1), then step straight into [Chapter 1](01_problem-definition.md) for the field map.

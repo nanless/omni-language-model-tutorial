@@ -156,7 +156,7 @@ S_{\mathrm{spec}}(\alpha, K, \gamma) &= \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\b
 \end{aligned} \tag{14-6}
 $$
 
-where $L_{\mathrm{acc}}$ is accepted steps per round, $\alpha$ is step acceptance rate, $K$ is draft horizon, and $\gamma$ is draft-to-target step time ratio. Because neighboring audio codec entries sound nearly identical, strict token matching stalls at $\alpha = 0.35$, giving only **`1.03×`** speedup at $K=4, \gamma=0.12$. Grouping perceptually equivalent codes into **Acoustic Similarity Groups (ASG, PCG `arXiv:2511.13732`)** raises acceptance to $\alpha = 0.78$ and lifts net speedup to **`2.19×`**. Recent extensions add **`Speculative Listening`** (`arXiv:2611.06982`, drafting ahead during silence for `2.6–2.8×` speedup with `95.3%` zero-rewrite silence chunks) and feature-level **`EAGLE-ASR`** (`arXiv:2610.13506`, `1.9×` faster Whisper). Once high concurrency crosses into the compute-bound regime, parallel verification stops being free and speculative gains vanish.
+where $L_{\mathrm{acc}}$ is accepted steps per round, $\alpha$ is step acceptance rate, $K$ is draft horizon, and $\gamma$ is draft-to-target step time ratio. Because neighboring audio codec entries sound nearly identical, strict token matching stalls at $\alpha = 0.35$, giving only **`1.03×`** speedup at $K=4, \gamma=0.12$. Grouping perceptually equivalent codes into **Acoustic Similarity Groups (ASG, PCG `arXiv:2511.13732`)** raises acceptance to $\alpha = 0.78$ and lifts net speedup to **`2.18×`**. Recent extensions add **`Speculative Listening`** (`arXiv:2611.06982`, drafting ahead during silence for `2.6–2.8×` speedup with `95.3%` zero-rewrite silence chunks) and feature-level **`EAGLE-ASR`** (`arXiv:2610.13506`, `1.9×` faster Whisper). Once high concurrency crosses into the compute-bound regime, parallel verification stops being free and speculative gains vanish.
 
 ---
 
@@ -520,7 +520,7 @@ Edge deployments split cleanly into three RAM tiers (full runtime versions, size
 >
 > Continuing from [Checkpoint 8b](13_audio-reinforcement-learning.md#omni-mini-8b), lock in hop-normalized RTF and heterogeneous quantization SNR in pure NumPy (package `ch13`) alongside `toy 10`:
 >
-> - **Verify reference**: `python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04` and `--exercise E14-07`.
+> - **Verify reference**: `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --exercise E14-04` and `--exercise E14-07`.
 > - **Implement student stubs**: Complete `todo_e13_04_hop_normalized_rtf` and `todo_e13_07_hetero_quant_sqnr` in `codes/chapters/ch13/student/stubs.py`, then run `--mode student --check-student`.
 > - **Next checkpoint**: Proceed to the finale at [Chapter 15 · Checkpoint 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b) for evaluation red lines and four-layer license sign-off.
 
@@ -554,9 +554,9 @@ Eight `16 kHz / 2.56 s` comparison WAVs are deterministically rendered from real
 | **Group B · Encoder (gain `1.0008`)** | [`W4A8` Safe](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) / [`W4A4` Collapse](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | 8 dB noisy SI-SDR `23.2 → 7.1 dB`; `W4A4` smears crisp sibilants into static |
 | **Group C · ODE Distill (gain `1.1806`)** | [16-Step Ref](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) / [2-Step Euler Collapse](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) / [2-Step MeanFlow](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | SI-SDR `-19.7 → +18.9 dB`; crisp synthesis at `8×` fewer steps |
 
-### Hands-On Micro-Toys & Standalone Workbook (E14-01–E14-17, 18 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E14-01–E14-18, 18 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **18 zero-GPU exercises (`E14-01–E14-17`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **18 zero-GPU exercises (`E14-01–E14-18`)** live in Volume III.
 >
 - **10-Second Audible Failure Micro-Toy (`toy 10`)**: Run `.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_en.wav` to hear vocoder INT4 metallic buzz vs. mixed-precision sibilant clarity (supports `--student`).
 - **End-to-End Offline Gate (Workshop 4)**: Run `.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline` to verify hop-normalized RTF, `24 GiB` FP8 budgets, and Chapter 16 safety gates in one pass.

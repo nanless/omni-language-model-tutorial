@@ -2,7 +2,7 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-**[← Back to Project Home](../../README_EN.md)** · **[Full 26-Doc Overview](../../chapters_en/00_overview.md)** · **[Algorithm Coverage (`COVERAGE_EN.md`)](ch00/COVERAGE_EN.md)** · **[Third-Party Notice (`THIRD_PARTY_EN.md`)](ch00/THIRD_PARTY_EN.md)** · **[8 Layer-2 Research Handbooks](ch00/research_en/README.md)** · **[268-Repo Upstream Guide](ch00/upstream/README_EN.md)**
+**[← Back to Project Home](../../README_EN.md)** · **[Full 26-Doc Overview](../../chapters_en/00_overview.md)** · **[23 Exercise Workbooks](../../exercises_en/README.md)** · **[12 Micro-Toys](../toys/README.md)** · **[4 Workshops](../../workshops/README.md)** · **[Algorithm Coverage (`COVERAGE_EN.md`)](ch00/COVERAGE_EN.md)** · **[Third-Party Notice (`THIRD_PARTY_EN.md`)](ch00/THIRD_PARTY_EN.md)** · **[8 Layer-2 Research Handbooks](ch00/research_en/README.md)** · **[268-Repo Upstream Guide](ch00/upstream/README_EN.md)**
 
 The 23 runners expose 338 registered keys, and [`review_exercises.py`](../../scripts/review_exercises.py) verifies 342 catalog rows (338 textbook IDs plus 4 CLI-only extensions `E11-09–E11-12`). Use `--list --json` to inspect each key, its aliases, chapter section, kernel, and textbook IDs. Appendix B lists 8 triage cards (`C01`–`C08`) by default, while all 12 textbook exercises can also be run individually via `--exercise E22-01`–`E22-12`; in Appendix C, `E23-01` maps to primary key `23.1` (retaining legacy aliases `22.1` / `21.1`).
 
@@ -43,14 +43,17 @@ All 99 per-figure JSON reports (backing **169 bilingual figures**) are emitted b
 
 ## Unified CLI Quickstart and Full Zero-GPU Verification
 
-After installing [`requirements.txt`](../../requirements.txt) in `.venv` from the repository root, prefer the unified semantic router [`scripts/omni_lab.py`](../../scripts/omni_lab.py) (auto-mapping current 26-chapter IDs to physical `code_pkg` packages), or invoke [`ch00/cli_runner.py`](ch00/cli_runner.py) flags across all **23/23** runners to filter by ID or difficulty tier (`--tier 1|2|3|4` for `T1 Warmup`, `T2 Derivation`, `T3 Code Lab`, `T4 System`), print step-by-step traces, or launch `--guide` audio audition cards:
+After installing the pure-NumPy core via `pip install -e .` (`pyproject.toml` requires only `numpy>=1.26` on Python `>=3.10`; install `.[publish]` / [`requirements.txt`](../../requirements.txt) for full figure/site/PDF builds), prefer the unified semantic router [`scripts/omni_lab.py`](../../scripts/omni_lab.py) exposing **8 subcommands** (`list / labs / run / audio / doctor / toy / check / workshop`) to route current 26-chapter IDs, micro-toys, and workshops automatically, or invoke [`ch00/cli_runner.py`](ch00/cli_runner.py) flags across all **23/23** runners to filter by ID or difficulty tier (`--tier 1|2|3|4` for `T1 Warmup`, `T2 Derivation`, `T3 Code Lab`, `T4 System`), print step-by-step traces, or launch `--guide` audio audition cards:
 
 ```bash
-# 0. Recommended: unified semantic CLI scripts/omni_lab.py (routes by current 26-chapter ID)
+# 0. Recommended: unified semantic CLI scripts/omni_lab.py (8 subcommands covering chapters, 12 micro-toys & 4 workshops)
+.venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py list --lang en
+.venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py run E06-01 --trace --lang en
 .venv/bin/python scripts/omni_lab.py run ch06 --exercise E06-01 --json --lang en
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang en
+.venv/bin/python scripts/omni_lab.py workshop smoke
 
 # 1. Starter demos, full chapter suite, and Appendix C theorem checks
 # This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
@@ -114,9 +117,9 @@ Every generator enforces five contracts: shared per-group export gain (no per-fi
 
 Note: All 18 audio generators natively support bilingual listening guides via `--guide --lang zh` and `--lang en`.
 
-Alongside these 112 real-source contrastive WAV clips (derived from 18 bundled real-audio master clips), the repository already bundles 9 real human voice clips from LibriVox under [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) (`0.66 MiB`, Public Domain Mark 1.0, audited offline by [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py)). In addition, [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md) and [HB-05](ch00/research_en/05_exercises_audio_and_labs.md) define the six-field provenance contract for 16 planned CC0 / CC-BY-4.0 real speech short anchors.
+Alongside these 112 real-source contrastive WAV clips (derived from 18 bundled real-audio master clips), the repository bundles 9 real human voice clips from LibriVox under [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) (`0.66 MiB`, Public Domain Mark 1.0) plus 23 new WAV clips in Audio Pack v2 under [`assets/audio/v2/`](../../assets/audio/v2/README.md) ([`MANIFEST_V2.json`](../../assets/audio/v2/MANIFEST_V2.json) indexes 37 clips incl. 14 reused real masters), bringing the total to **162 bundled WAVs** audited offline by [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) and [`scripts/audit_audio_v2.py`](../../scripts/audit_audio_v2.py). In addition, [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md) and [HB-05](ch00/research_en/05_exercises_audio_and_labs.md) define the six-field provenance contract for 16 planned CC0 / CC-BY-4.0 real speech short anchors.
 
-Fourteen zero-install bilingual offline interactive tools (6 full browser labs + 8 chapter micro-simulators; [`assets/readme/lab/README_EN.md`](../../assets/readme/lab/README_EN.md)) also provide client-side failure demonstrations—including 1 WebAudio `AudioContext`, 4 PCM16 WAV-Blob, and 1 pure Canvas lab, with Lab 5 organized into 4 focused tabs and Lab 6 split into `6A / 6B` tabs.
+Fourteen zero-install bilingual offline interactive tools (6 full browser labs + 8 chapter micro-simulators; [`assets/readme/lab/README_EN.md`](../../assets/readme/lab/README_EN.md)) also provide client-side failure demonstrations—including **9 audio / Audio Pack v2 enabled tools** (Labs 1/3/4/5/6 and Sim-01/02/13/16), all supporting `?embed=1&tab=<name>`, with Lab 5 organized into 4 focused tabs and Lab 6 split into `6A / 6B` tabs.
 
 > **Listening Safety Note**: Lower device volume and disable OS loudness normalization before auditioning clips. Use headphones for stereo and binaural suites (`ch11`, `ch15`) so players do not collapse channels to mono.
 
@@ -125,6 +128,6 @@ Fourteen zero-install bilingual offline interactive tools (6 full browser labs +
 - **8 Layer-2 Source & Capstone Handbooks (`HB-00`–`HB-07`)**: [`ch00/research_en/README.md`](ch00/research_en/README.md)—includes [HB-05 338 Exercises, 18 Real-Audio Masters / 112 WAVs & 14 Offline Interactive Tools Guide](ch00/research_en/05_exercises_audio_and_labs.md), [HB-06 88 Datasets / 88 Benchmarks / 17 Closed-Source Systems / Quantitative Matrices & `L01–L29` Licenses](ch00/research_en/06_benchmarks_errata_and_licenses.md), and [HB-07 End-to-End Full-Duplex Voice Agent & Omni SFT Capstone](ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 - **Algorithm Coverage & Third-Party License Notice**: [`ch00/COVERAGE_EN.md`](ch00/COVERAGE_EN.md) · [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md).
 - **268-Repo Upstream Lockfile (9 Categories, 5 Tiers, 2026-12-25) & Isolation Guide**: [`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README_EN.md`](ch00/upstream/README_EN.md)—all 268 entries (259 GitHub + 9 Hugging Face) pinned to live 40-char Git SHAs across Categories 1–9; **201** default fetchable (`permissive` 197 + `weak_copyleft` 4) and **67** opt-in, including **`strong_copyleft`** (2 GPL-3.0/AGPL-3.0 repos: `seed-vc`, `unsloth`; requires `--allow-copyleft`) and `non_commercial_research` (65 repos, requires `--allow-non-commercial`).
-- **Figure (169 Figures), Site (36 live pages/site + 28 legacy redirect pages) & PDF Build Toolchain**: [`scripts/README_EN.md`](../../scripts/README_EN.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json).
+- **Figure (169 PNG pairs + 45 pedagogical SVG pairs), Site (61 live pages + 28 legacy redirect pages = 89 HTML/site) & PDF Build Toolchain**: [`scripts/README_EN.md`](../../scripts/README_EN.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json).
 
 **Dual License**: Original numerical kernels, scripts, and tests here use the **MIT License** ([`LICENSE`](../../LICENSE)); original textbook prose, handbooks, and figures use **CC BY-NC-SA 4.0** ([`LICENSE-DOCS`](../../LICENSE-DOCS)). All third-party upstream repositories, weights, and public corpora strictly retain their original licenses and are never relicensed.

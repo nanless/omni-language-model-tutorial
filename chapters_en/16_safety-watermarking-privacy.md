@@ -421,14 +421,14 @@ Rendered deterministically from real speech masters by [`generate_ch17_audio.py`
 
 </details>
 
-### Hands-On Micro-Toys & Standalone Workbook (E16-04–E16-13, 14 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E16-01–E16-14, 14 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **14 zero-GPU exercises (`E16-04–E16-13`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **14 zero-GPU exercises (`E16-01–E16-14`)** live in Volume III.
 >
 - **10-Second Audible Failure Micro-Toy (`toy 12`)**: Run `.venv/bin/python scripts/omni_lab.py toy 12` to compare RVQ watermark washing vs. latent survival plus a `120 ms` AV desync probe (supports `--in your_voice.wav` and `--student`).
 - **End-to-End Safety Gate Workshop (Workshop 4)**: Run `.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline` to verify RTF, FP8 memory, watermarking, TFL, and privacy gates together.
 - **Open full workbook & solutions**: [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy Workbook (14 exercises)](../exercises_en/ex16_safety-watermarking-privacy.md)
-- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E16-04` or `check ch16`
+- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E16-01` or `check ch16`
 
 > **Chapter 16 Three-Sentence Handoff**
 >

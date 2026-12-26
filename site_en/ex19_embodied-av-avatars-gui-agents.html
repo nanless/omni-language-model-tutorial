@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -320,7 +320,7 @@ window.MathJax = {
 </details>
 <p><a id="e19-09"></a></p>
 <h4 id="e19-09-heading">E19-09: <code>[Challenge ★ · Experiment]</code> Audio-VLA High-Frequency Contact Isolation and Impact vs. Slip Kurtosis</h4>
-<p>On the <code>16 kHz / 2.56 s</code> synthetic contact clip (<code>seed = 1709</code>, <code>85/170/255 Hz</code> servo hum, <code>0.80 s</code> snap, <code>1.55–2.00 s</code> slip), run <code>E19-09</code> (<code>10 ms</code> window, <code>5 ms</code> hop, <code>f_c = 2 kHz</code>, $z \ge 5.5$) via Eqs. <code>(19-16)</code>–<code>(19-18)</code>: (1) report hum suppression dB and both events' onsets, active durations, and raw kurtosis $\kappa_{\mathrm{raw}}$; (2) explain prefix-$\mathcal{B}$ median + <code>1.4826 × MAD</code> vs. global mean/std and $\kappa_{\mathrm{raw}}$ vs. $\kappa_{\mathrm{ex}}$.</p>
+<p>On the <code>16 kHz / 2.56 s</code> synthetic contact clip (<code>seed = 1709</code>, <code>85/170/255 Hz</code> servo hum, <code>0.80 s</code> snap, <code>1.55–2.00 s</code> slip), run <code>E19-09</code> (<code>10 ms</code> window, <code>5 ms</code> hop, <code>f_c = 2 kHz</code>, $z \ge 5.5$) using §19.5.2's high-pass isolation, prefix-$\mathcal{B}$ <code>1.4826 × MAD</code> anomaly score, and raw kurtosis $\kappa_{\mathrm{raw}}$. (1) Report hum suppression dB and both events' onsets, active durations, and raw kurtosis $\kappa_{\mathrm{raw}}$. (2) Explain prefix-$\mathcal{B}$ median + <code>1.4826 × MAD</code> vs. global mean/std and $\kappa_{\mathrm{raw}}$ vs. $\kappa_{\mathrm{ex}}$.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <ol>
@@ -337,7 +337,7 @@ window.MathJax = {
 </details>
 <p><a id="e19-12"></a></p>
 <h4 id="e19-12-heading">E19-12: <code>[Warm-Up · Hand]</code> Smart-Glasses 770 mWh Edge–Cloud Power and Thermal Runtime Budget</h4>
-<p>Smart glasses carry a <code>200 mAh / 3.85 V</code> cell under an <code>800 mW</code> temple thermal cap with $P_{\mathrm{base}}=160\ \mathrm{mW}$, $P_{\mathrm{edge}}=45\ \mathrm{mW}$, and $P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$. Compare always-on streaming (<code>100%</code>) vs. edge-gated (<code>8%</code>) via Eq. <code>(19-22)</code>.</p>
+<p>Smart glasses carry a <code>200 mAh / 3.85 V</code> cell (<code>770 mWh</code>) under an <code>800 mW</code> temple thermal cap with $P_{\mathrm{base}}=160\ \mathrm{mW}$, $P_{\mathrm{edge}}=45\ \mathrm{mW}$, and $P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$. Using §19.5.4's duty-cycled power relation $P_{\mathrm{avg}} = P_{\mathrm{base}} + P_{\mathrm{edge}} + d_{\mathrm{cloud}}P_{\mathrm{cloud}}$, compare always-on streaming (<code>100%</code>) vs. edge-gated (<code>8%</code>) in average power, thermal compliance, and battery life.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <p>Battery energy $E_{\mathrm{bat}} = 200\times 3.85 = \mathbf{770.0\ \mathrm{mWh}}$. Always-on draws $P_{\mathrm{avg}} = \mathbf{1{,}655.0\ \mathrm{mW}}$ (breaches <code>800 mW</code> cap), lasting $60\times 770/1655 \approx \mathbf{27.9\ \mathrm{min}}$; <code>8%</code> edge gating draws $P_{\mathrm{avg}} = \mathbf{321.0\ \mathrm{mW}}$ (<code>479 mW</code> headroom), extending runtime <strong><code>5.16×</code></strong> to <strong><code>143.9 min</code></strong>.</p>
@@ -348,7 +348,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex18_spatial-array-enhancement-bridge.html">← Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

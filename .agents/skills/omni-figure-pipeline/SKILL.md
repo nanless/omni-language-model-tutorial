@@ -2,7 +2,7 @@
 name: omni-figure-pipeline
 description: >-
   Guides authoring, modifying, translating, laying out, and verifying the
-  repository's 169 bilingual PNG figures, 39 bilingual pedagogical chapter SVGs,
+  repository's 169 bilingual PNG figures, 45 bilingual pedagogical chapter SVGs,
   99 quantitative JSON reports, and 6 README SVGs. Activate when creating,
   editing, deleting, or debugging figures, PNG provenance digests, English
   figure/SVG translations, or figure layout audits. Do not use for chapter
@@ -11,7 +11,7 @@ description: >-
 
 # Omni Figure Pipeline Runbook
 
-Ground truth: **169 + 169** bilingual PNG figures (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **39 + 39** bilingual pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`, authored via `scripts/svg_kit/*.py` and deterministically translated by `scripts/make_svgs_en.py` using `scripts/svg_en_translations.json`: **1,321** `exact` keys + **1** `svg_overrides` + **6** `style_overrides`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,930** SHA-256 digests), **3,347** exact EN PNG translation keys + **18** figure-specific overrides across **3** figures (`fig133`: 12, `fig117`: 4, `fig153`: 2), and **6** README SVGs (`<text>` floor `>= 9.6 px`, `<tspan>` subscript hard gate `>= 8.0 px`, currently measured `8.4 px`).
+Ground truth: **169 + 169** bilingual PNG figures (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **45 + 45** bilingual pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`, authored via 6 `scripts/svg_kit/*.py` renderers incl. `scripts/svg_kit/render_wave5_svgs.py` and deterministically translated by `scripts/make_svgs_en.py` using `scripts/svg_en_translations.json`: **1,990** `exact` keys + **4** `svg_overrides` + **6** `style_overrides`), **99** JSON reports (**729** numeric schema paths, **54** domain oracles, **2,930** SHA-256 digests), **3,820** exact EN PNG translation keys + **18** figure-specific overrides across **3** figures (`fig133`: 12, `fig117`: 4, `fig153`: 2), and **6** README SVGs (`<text>` floor `>= 9.6 px`, `<tspan>` subscript hard gate `>= 8.0 px`, currently measured `8.4 px`).
 
 ## 1. Styling & Raster Format Contract
 
@@ -21,8 +21,8 @@ Ground truth: **169 + 169** bilingual PNG figures (**99** quant: 44 Part 1 + 55 
   - Continuous `imshow`/`pcolormesh`/`contourf` heatmaps (`tests/test_pedagogical_guardrails.py:CONTINUOUS_HEATMAP_QUANT_PREFIXES`: all 12 heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`, combining the 5 explicit `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` `fig02/16/32/51/71` with 7 auto-detected heatmaps) MUST remain 24-bit opaque `RGB` to prevent color banding.
 - Never hand-edit `figures/*.png`, `figures_en/*.png`, or JSON reports; never bake internal audit terms, SHAs, or test names into plot text.
 - **Declarative SVG templates (`scripts/svg_kit/*.py`) & EN SVG pipeline (`scripts/make_svgs_en.py`)**:
-  - New and migrated concept/architecture/flow/timeline figures MUST be authored via the 6 declarative Python layout templates under `scripts/svg_kit/*.py` (`PipelineFlow`, `LayerStack`, `TimelineTracks`, `MatrixGrid`, `CompareSplit`, `NodeGraph`; ~20–45 lines of structured data per figure, reserving 25% width headroom for EN labels) and emitted as external `.svg` assets under `figures/svg/*.svg` (currently **39** pairs; vector-native in web & Chrome PDF). Do NOT hand-write raw coordinate SVG exceeding 50 lines.
-  - After changing any `scripts/svg_kit/*.py` renderer or `scripts/svg_en_translations.json` (`1,321` `exact` + `1` `svg_overrides` + `6` `style_overrides`), regenerate and verify BOTH ZH and EN SVGs via `.venv/bin/python scripts/svg_kit/build_all.py && .venv/bin/python scripts/svg_kit/build_all.py --check && .venv/bin/python scripts/make_svgs_en.py && .venv/bin/python scripts/make_svgs_en.py --check` (and `--chrome-audit` for headless Chrome `getBBox()` bounds/overlap verification).
+  - New and migrated concept/architecture/flow/timeline figures MUST be authored via the 6 declarative Python layout templates under `scripts/svg_kit/*.py` (`PipelineFlow`, `LayerStack`, `TimelineTracks`, `MatrixGrid`, `CompareSplit`, `NodeGraph`; ~20–45 lines of structured data per figure, reserving 25% width headroom for EN labels) and emitted as external `.svg` assets under `figures/svg/*.svg` (currently **45** pairs across 6 renderers incl. `scripts/svg_kit/render_wave5_svgs.py`; vector-native in web & Chrome PDF). Do NOT hand-write raw coordinate SVG exceeding 50 lines.
+  - After changing any `scripts/svg_kit/*.py` renderer or `scripts/svg_en_translations.json` (`1,990` `exact` + `4` `svg_overrides` + `6` `style_overrides`), regenerate and verify BOTH ZH and EN SVGs via `.venv/bin/python scripts/svg_kit/build_all.py && .venv/bin/python scripts/svg_kit/build_all.py --check && .venv/bin/python scripts/make_svgs_en.py && .venv/bin/python scripts/make_svgs_en.py --check` (and `--chrome-audit` for headless Chrome `getBBox()` bounds/overlap verification).
   - Scientific function plots, spectrograms, and continuous heatmaps remain in matplotlib (`make_quant_part{1,2}.py`).
   - Numbering discipline: splitting an existing figure uses `figNb`/`figNc` suffixes; brand-new figures append monotonically from `fig168+` (never backfill retired `fig05`).
 - **G3 stale chapter/equation/exercise number guard**:
@@ -84,7 +84,7 @@ Visually inspect every added/edited pair (`figures/fig*.png` AND `figures_en/fig
 
 Downstream unit tests and audits dynamically read `scripts/book_manifest.json`. When adding, splitting (`figNb`/`figNc`), migrating (`png -> svg`), or removing a figure, update ONLY **2 authoritative locations** (plus the figure generator/template itself):
 1. **`scripts/book_manifest.json`** — for raster PNG figures, register/update the `figures[]` entry (`id`, `file`, `script`, `chapter`, `authored`); count floors such as `min_figures: 169` and `min_quant_reports: 99` are still strictly enforced via `scripts/book_manifest.json:quality_floors`. Pedagogical chapter SVGs live under `figures/svg/*.svg` and `figures_en/svg/*.svg` and are discovered automatically by `scripts/publication_inputs.py` and `scripts/make_svgs_en.py` (they are NOT registered with separate `format`/`wave` keys inside `book_manifest.json`).
-2. **Authoritative chapter prose & generator source** — update inline `![...](../figures{,_en}/fig*.*)` links in `chapters/*.md` (and `chapters_en/*.md` in Phase B `bilingual_release`), generator or `scripts/svg_kit/*.py` definition, and `scripts/portable_figure_report_checks.py` contracts if the figure produces a quantitative JSON report (or `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` if a new heatmap needs explicit RGB preservation).
+2. **Authoritative chapter prose & generator source** — update inline Markdown image links targeting `../figures/` or `../figures_en/` (`fig*.png` / `svg/*.svg`) in `chapters/*.md` (and `chapters_en/*.md` in Phase B `bilingual_release`), generator or `scripts/svg_kit/*.py` definition, and `scripts/portable_figure_report_checks.py` contracts if the figure produces a quantitative JSON report (or `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` if a new heatmap needs explicit RGB preservation).
 
 Legacy figure evidence pointers in `docs/figure-evidence.md` and `chapters{,_en}/00_overview.md` are synced at release barrier rather than hand-maintained per figure.
 
@@ -103,7 +103,7 @@ Legacy figure evidence pointers in `docs/figure-evidence.md` and `chapters{,_en}
 | `codes/chapters/**/core/*.py` (imported by Part 2) | Auto-tracked per chart via `scripts/figure_dependencies.py` | `make_quant_part2.py` + `make_figures_en.py` |
 | `scripts/quant_style.py` | All **169** ZH PNGs (99 quant + 70 concept `SourceScriptDigest`) + all **169** EN twins | `make_quant_part{1,2}.py` + `concept_part{1..5}.py` + `make_figures_en.py --strict-layout` |
 | `scripts/figure_en_translations.json` / `scripts/make_figures_en.py` | All 169 `figures_en/*.png` (`TranslationTableDigest` / `TranslationScriptDigest`) | Full `make_figures_en.py --strict-layout` |
-| `scripts/svg_kit/*.py` / `scripts/make_svgs_en.py` / `scripts/svg_en_translations.json` | All **39** `figures/svg/*.svg` & **39** `figures_en/svg/*.svg` (invalidates BOTH `site{,_en}/` and `dist/*.pdf` via `scripts/publication_inputs.py`) | `.venv/bin/python scripts/svg_kit/build_all.py && .venv/bin/python scripts/svg_kit/build_all.py --check && .venv/bin/python scripts/make_svgs_en.py && .venv/bin/python scripts/make_svgs_en.py --check` |
+| `scripts/svg_kit/*.py` / `scripts/make_svgs_en.py` / `scripts/svg_en_translations.json` | All **45** `figures/svg/*.svg` & **45** `figures_en/svg/*.svg` (invalidates BOTH `site{,_en}/` and `dist/*.pdf` via `scripts/publication_inputs.py`) | `.venv/bin/python scripts/svg_kit/build_all.py && .venv/bin/python scripts/svg_kit/build_all.py --check && .venv/bin/python scripts/make_svgs_en.py && .venv/bin/python scripts/make_svgs_en.py --check` |
 
 ## 7. Validation Gates
 

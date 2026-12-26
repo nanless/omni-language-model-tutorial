@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a> (<strong>18</strong> exercises: <code>E14-01–E14-17</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a> (<strong>18</strong> exercises: <code>E14-01–E14-18</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch14</code></li>
@@ -261,7 +261,7 @@ window.MathJax = {
 </ul>
 <p><a id="e14-03"></a></p>
 <h4 id="e14-03-heading">E14-03 <code>[Core · Pencil &amp; Paper]</code>: Dual-Stream Thinker–Talker Binary VRAM Ledger &amp; Context Token Tax</h4>
-<p>Using Eq. <code>(14-4)</code> in binary <code>MiB / GiB</code>, audit single-stream RAM for a 9B edge stack: 8B Thinker <code>Q4_K_M</code> (<code>0.56 B/param</code>, 36L, 8 KV heads, $d_k=128, S=8192$), FP16 Talker 0.35B (20L, 4 KV heads, $d_k=64, S=2048$), FP16 encoder 0.45B, FP16 vocoder 0.20B, FP16 KV, and <code>2560 MiB</code> runtime buffers; also count 10-minute tokens at 12.5 Hz half-duplex, 12.5 Hz full-duplex, and 50 Hz half-duplex.</p>
+<p>Using Eq. <code>(14-4)</code> in binary <code>MiB / GiB</code>, audit single-stream RAM for a 9B edge stack: 8B Thinker <code>Q4_K_M</code> (<code>0.56 B/param</code>, 36L, 8 KV heads, $d_k=128, S=8192$), FP16 Talker 0.35B (20L, 4 KV heads, $d_k=64, S=2048$), FP16 encoder 0.45B, FP16 vocoder 0.20B, FP16 KV, and <code>2560 MiB</code> runtime buffers. Also count 10-minute tokens at 12.5 Hz half-duplex, 12.5 Hz full-duplex, and 50 Hz half-duplex.</p>
 <ul>
 <li><strong>Reference answer</strong>: Thinker weights <code>4.172 GiB</code> + other FP16 <code>1.863 GiB</code> = <strong><code>6.035 GiB</code></strong> (vocoder <code>0.373 GiB</code> = <strong><code>6.17%</code></strong>); Thinker KV <strong><code>1152.0 MiB</code></strong> (<code>0.0</code> diff vs. Ch. 0/1), Talker KV <strong><code>40.0 MiB</code></strong>; total <strong><code>9.699 GiB</code></strong> (fits 12 GiB). 10-min tokens: <strong><code>7,500</code> / <code>15,000</code> / <code>30,000</code></strong>.</li>
 </ul>
@@ -305,7 +305,7 @@ window.MathJax = {
 <h4 id="e14-13-heading">E14-13 <code>[★ Advanced · Lab + Hand Calc]</code>: MeanFlow PDE Identity, Shortcut Self-Consistency &amp; 1-Step LSD Speedup</h4>
 <p>Run <code>E14-13</code> (Eq. <code>14-16</code>–<code>14-18</code>) verifying MeanFlow residual at $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = (0.25, 0.75)$, Shortcut residual at $\delta=0.5$, and 1-step LSD / 2-step MeanFlow errors; also hand-compute streaming RTF at <code>3.2 ms/NFE</code> and <code>80.0 ms</code> hop for 16-step + $2\times$ CFG, 2-step distilled, and 1-step LSD.</p>
 <ul>
-<li><strong>Reference answer</strong>: MeanFlow residual <strong><code>6.36e-11</code></strong>, Shortcut residual <strong><code>0.0</code></strong>, 1-step LSD error <strong><code>2.29e-16</code></strong>, 2-step MeanFlow <strong><code>5.55e-17</code></strong>. Streaming RTF: 16-step + CFG (32 NFE) <strong><code>1.280</code></strong> (non-real-time) → 2-step <strong><code>0.080</code></strong> (<code>16.0×</code>) → 1-step LSD <strong><code>0.040</code></strong> (<strong><code>32.0×</code></strong>).</li>
+<li><strong>Reference answer</strong>: MeanFlow residual <strong><code>6.36e-11</code></strong>, Shortcut residual <strong><code>0.0</code></strong>, while 1-step LSD and 2-step MeanFlow match exact targets to machine precision. Streaming RTF: 16-step + CFG (32 NFE) <strong><code>1.280</code></strong> (non-real-time) → 2-step <strong><code>0.080</code></strong> (<code>16.0×</code>) → 1-step LSD <strong><code>0.040</code></strong> (<strong><code>32.0×</code></strong>).</li>
 </ul>
 <p><a id="e14-14"></a></p>
 <h4 id="e14-14-heading">E14-14 <code>[★ Advanced · Lab + Hand Calc]</code>: <code>Triage</code> Pre-Prefill Closed-Form Linear Attention Pruning</h4>
@@ -329,7 +329,7 @@ window.MathJax = {
 <h4 id="e14-17-heading">E14-17 <code>[Zero-GPU Lab + Hand Calc]</code>: <code>llama.cpp-omni</code> Sliding-Window KV Hysteresis Eviction &amp; RoPE Suffix Shift</h4>
 <p>With $N_{\mathrm{keep}}=256$ and watermarks <code>4000 / 3500</code>, stream 45 100-token multimodal units and hand-compute eviction count, cumulative discarded tokens, and final $n_{\mathrm{past}}$; then run <code>E14-17</code> (seed <code>1217</code>, 64D vectors, $m=3850, n=3610, N_{\mathrm{disc}}=600$) to verify Eq. <code>(14-23)</code> shift error vs. unshifted distortion.</p>
 <ul>
-<li><strong>Reference answer</strong>: Evictions fire at units 38 and 44 (<strong><code>2</code></strong> evictions, 6 units / <code>600</code> tokens each, cumulative <strong><code>1200</code></strong> discarded, offset <code>1200</code>), ending at $n_{\mathrm{past}} = \mathbf{3556}$; shifted dot-product error <strong><code>4.09e-13</code></strong>, unshifted phase-gap distortion <strong><code>2.6508</code></strong>.</li>
+<li><strong>Reference answer</strong>: Evictions fire at units 38 and 44 (<strong><code>2</code></strong> evictions, 6 units / <code>600</code> tokens each, cumulative <strong><code>1200</code></strong> discarded, offset <code>1200</code>), ending at $n_{\mathrm{past}} = \mathbf{3556}$; shifted dot product matches to machine precision, while unshifted phase-gap distortion reaches <strong><code>2.6508</code></strong>.</li>
 </ul>
 </details>
 <blockquote>
@@ -340,7 +340,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex13_audio-reinforcement-learning.html">← Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="ex15_evaluation-benchmarks-selection.html">Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

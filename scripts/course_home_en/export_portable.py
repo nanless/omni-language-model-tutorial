@@ -31,11 +31,12 @@ AUTOPLAY_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
 AUDIO_PAGES_SRC_RE = re.compile(
     r'<audio\b([^>]*?)\s+src="'
     + re.escape(PAGES)
-    + r'(codes/chapters/[^"]+\.wav)"([^>]*)></audio>'
+    + r'((?:codes/chapters|assets/audio)/[^"]+\.wav)"([^>]*)></audio>'
 )
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
+EXERCISE_HTML_RE = re.compile(r"ex\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
-STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem)\.html(?:#[A-Za-z0-9_-]+)?")
+STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs)\.html(?:#[A-Za-z0-9_-]+)?")
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 ALLOWED_LANG_SWITCHER_RE = re.compile(
     r'<a class="course-lang"[^>]*\blang="zh-CN"[^>]*>简体中文</a>'
@@ -93,9 +94,9 @@ def portable(template: str, css: str, script: str) -> str:
     def rewrite_href(match: re.Match[str]) -> str:
         path = match.group(1)
         if path == "#main-content":
-            path = PAGES + "site_en/index.html"
+            path = PAGES + "site_en/00_overview.html"
         elif path == "#audio-assets":
-            path = PAGES + "site_en/index.html#audio-assets"
+            path = PAGES + "site_en/00_overview.html#audio-assets"
         elif path.startswith("#"):
             pass
         elif path == "../site/index.html":
@@ -114,6 +115,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = BLOB + path[3:]
         elif STANDALONE_HTML_RE.fullmatch(path):
             path = PAGES + "site_en/" + path
+        elif EXERCISE_HTML_RE.fullmatch(path):
+            path = PAGES + "site_en/" + path
         elif RESEARCH_HTML_RE.fullmatch(path):
             path = PAGES + "site_en/" + path
         elif CHAPTER_HTML_RE.fullmatch(path):
@@ -126,9 +129,7 @@ def portable(template: str, css: str, script: str) -> str:
 
     def rewrite_src(match: re.Match[str]) -> str:
         path = match.group(1)
-        if path.startswith("../codes/chapters/"):
-            path = PAGES + path[3:]
-        elif path.startswith("../assets/readme/"):
+        if path.startswith(("../codes/chapters/", "../assets/audio/", "../assets/readme/")):
             path = PAGES + path[3:]
         elif path.startswith(("http://", "https://")):
             pass
@@ -156,28 +157,6 @@ def portable(template: str, css: str, script: str) -> str:
         raise ValueError(
             f"Expected {expected_audio} dual-source audio rewrites in portable EN body, got {audio_count}"
         )
-
-    nav_overview = f'<a href="{escape(PAGES + "site_en/index.html", quote=True)}">Overview</a>'
-    if nav_overview not in body:
-        raise ValueError("Expected top-nav overview link in portable EN body")
-    body = body.replace(
-        nav_overview,
-        f'<a href="{escape(PAGES + "site_en/index.html", quote=True)}">Read Online</a>',
-        1,
-    )
-
-    bridge_old = (
-        f'<a class="course-bridge-down" href="{escape(PAGES + "site_en/index.html", quote=True)}">'
-        "↓ Continue Reading: Full 26-Chapter Roadmap, Figure Map &amp; 139 Bundled WAVs</a>"
-    )
-    if bridge_old not in body:
-        raise ValueError("Expected bottom bridge link in portable EN body")
-    body = body.replace(
-        bridge_old,
-        f'<a class="course-bridge-down" href="{escape(PAGES + "site_en/index.html", quote=True)}">'
-        "Open the Full Online Course Site: 26-Chapter Roadmap, Figure Map &amp; 139 Bundled WAVs →</a>",
-        1,
-    )
 
     cutoff_marker = '<p class="course-cutoff-note"'
     cutoff_idx = body.find(cutoff_marker)

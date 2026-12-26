@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -77,7 +77,7 @@ window.MathJax = {
 </li>
 <li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html" class="active">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 <ul class="toc-sub">
-<li><a href="#h2-first-principles-showdown-native-ear">First-Principles Showdown: Native Early Fusion / Interleaved Attention vs. Adapter Bridging (Encoder–Projector–LLM)</a></li>
+<li><a href="#sec-6-0">6.0 First-Principles Showdown: Native Early Fusion / Interleaved Attention vs. Adapter Bridging (Encoder–Projector–LLM)</a></li>
 <li><a href="#sec-6-1">6.1 Multi-Stream Autoregressive Factorization: Flatten, Parallel, Delay Pattern &amp; RQ-Transformer</a></li>
 <li><a href="#sec-6-1-1">6.1.1 Physical Intuition: The Impossible Triangle of Steps, Intra-Frame Coupling &amp; First-Frame Latency</a></li>
 <li><a href="#sec-6-1-2">6.1.2 Minimal Hand-Worked Example: $T_a=4,\ Q=4$ Staircase Grid &amp; Visual Map</a></li>
@@ -198,7 +198,7 @@ window.MathJax = {
 <p>Picture a live audio-visual conversation. The camera streams two video frames per second, the microphone streams dozens of acoustic tokens per second, and human speech flows at just three to four text tokens per second. The model must watch, listen, and reply within two or three hundred milliseconds—without sacrificing its mathematical or coding ability just to learn how to speak.</p>
 <p>The first five chapters assembled every single-module building block: Chapters 2–3 compressed waveforms into continuous features and multi-layer Residual Vector Quantization (RVQ) codebooks, <a href="04_asr-translation-speaker.html">Chapter 4</a> mastered single-stream listening, and <a href="05_tts-speech-generation.html">Chapter 5</a> mastered single-stream speaking. This chapter merges listening and speaking into one unified brain. We begin with a first-principles showdown between native early fusion and adapter bridging, then tackle multi-stream scheduling (§6.1), single-stream vocabulary contention (§6.2), dual-brain decoupling and 3D wall-clocks (§6.3), sparse MoE and constant-memory linear recurrence (§6.4), and commercial/open selection with single-GPU VRAM math (§6.5–§6.6). Full 268-repo licenses, commercial pricing, and sunset logs live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>.</p>
 <hr />
-<h2 id="h2-first-principles-showdown-native-ear">First-Principles Showdown: Native Early Fusion / Interleaved Attention vs. Adapter Bridging (Encoder–Projector–LLM)</h2>
+<h2 id="sec-6-0">6.0 First-Principles Showdown: Native Early Fusion / Interleaved Attention vs. Adapter Bridging (Encoder–Projector–LLM)</h2>
 <p>Before wiring a multi-stream backbone, an omni-modal architect faces one foundational fork. <strong>Should a single early-fusion backbone ingest interleaved audio, vision, and text streams directly from Layer 1 (such as Chameleon and Gemma 4 12B Unified)? Or should dedicated encoders and lightweight projectors bridge into a mature text LLM (such as Qwen3-Omni, MiniCPM-o 4.5, and Gemma 4 E2B/E4B)?</strong> This is not an aesthetic debate; four first-principles constraints govern the tradeoff:</p>
 <ol>
 <li><strong>Modality Gradient Impedance Mismatch</strong>: Audio arrives at far higher frame rates than text, with completely different gradient magnitudes and local autocorrelation across continuous spectrograms or high-frequency residual codebooks. Injecting raw acoustic gradients straight into shared Layer-1 weights triggers attention-logit explosion and vocabulary drift, demanding <code>QK-Norm</code>, <code>z-loss</code>, and cross-modal gradient balancing (§6.2.4). Adapter bridging uses dedicated encoders and downsampling projectors as an acoustic shock absorber, filtering noise and compressing frame rates to <code>6.25–12.5 Hz</code> for stable convergence.</li>
@@ -498,7 +498,7 @@ $$</p>
 
 <blockquote>
 <p><strong>Lab 2 Hands-On Guide</strong> (<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">offline fullscreen link</a>): Step through all four layouts to track first-frame readiness, toggle the <code>10 min · 75 Hz × 8 Flatten</code> counterexample to see <code>360,000</code> steps overflow an 80 GiB GPU, and compare Qwen2.5 (<code>40 ms</code>) with Qwen3 (<code>80 ms</code>) 3D clocks.</p>
-<p><strong>10-Second Audible-Collapse Micro-Toy (<code>omni-lab toy 06</code>) + Misalignment Audition (shared gain <code>1.0</code>)</strong>: An off-by-one bug in Delay Pattern index $s - \Delta_q$ lags high-frequency residuals by one frame, splitting crisp speech into metallic double-vision! Run <code>.venv/bin/python scripts/omni_lab.py toy 06</code> (supports <code>--in your_voice.wav</code> and <code>--student</code>) to generate aligned vs. misaligned clips from your own voice, or audition the two 2.56 s real Mandarin clips below from <a href="../codes/chapters/ch04/examples/generate_ch04_audio.py"><code>generate_ch04_audio.py</code></a> (lower volume first):</p>
+<p><strong>10-Second Audible-Collapse Micro-Toy (<code>omni-lab toy 06</code>) + Misalignment Audition (shared gain <code>1.0</code>)</strong>: An off-by-one bug in Delay Pattern index $s - \Delta_q$ lags high-frequency residuals by one frame, splitting crisp speech into smeared metallic echo! Run <code>.venv/bin/python scripts/omni_lab.py toy 06</code> (supports <code>--in your_voice.wav</code> and <code>--student</code>) to generate aligned vs. misaligned clips from your own voice, or audition the two 2.56 s real Mandarin clips below from <a href="../codes/chapters/ch04/examples/generate_ch04_audio.py"><code>generate_ch04_audio.py</code></a> (lower volume first):</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audio Clip (2.56 s, 16 kHz, shared gain 1.0) / RMS / Peak (dBFS))"><table>
 <thead>
@@ -840,7 +840,7 @@ $$</p>
   = R_{\mathrm{global}}
 \end{aligned} \tag{6-31}
 $$</p>
-<p>Separately, <a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> adds a dedicated <strong>Spatial AuT</strong> encoder that ingests First-Order Ambisonics (FOA) to preserve directional phase cues (<a href="18_spatial-array-enhancement-bridge.html#e18-08">Chapter 18 <code>E18-08</code></a>).</p>
+<p>Separately, <a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> adds a dedicated <strong>Spatial AuT</strong> encoder that ingests First-Order Ambisonics (FOA) to preserve directional phase cues (<a href="ex18_spatial-array-enhancement-bridge.html#e18-08">Chapter 18 <code>E18-08</code></a>).</p>
 <h3 id="sec-6-4-4">6.4.4 <code>[★★ Advanced]</code> Temporal-Frequency Patching Principles</h3>
 <p>When codec frame rates exceed <code>12.5 Hz</code> with deep codebooks (such as <code>25 Hz × 8</code> layers = <code>200 tok/s</code>), a third general primitive complements Delay Patterns and Depth ladders: <strong>Temporal-Frequency Patching</strong>. A lightweight patch encoder merges $P$ consecutive frames across $Q$ codebook layers—$P \times Q$ tokens at once—into <strong>one macro time step</strong> for the main LLM; during generation, a causal patch decoder expands each backbone hidden state back into all $P \times Q$ discrete codes.</p>
 <p><strong>Quick integer sanity check</strong>: Take $P=4$ frames and $Q=8$ layers (as in <strong>MiMo-Audio</strong>, <code>arXiv:2512.23808</code>, Apache-2.0, compressing <code>25 Hz × 8</code> into <code>6.25 Hz</code> macro-steps matching text density). Relative to Flatten, sequence length shrinks by $P \times Q = \mathbf{32\times}$ and quadratic self-attention plummets by $32^2 = \mathbf{1{,}024\times}$ (<code>E06-05</code>), enabling &gt;100M-hour pretraining that unlocks weight-free <strong>Audio In-Context Learning (Audio ICL)</strong>. The structural tradeoff is equally clear: buffering $P$ frames imposes a hard startup floor (<code>160 ms</code> at <code>25 Hz</code>), making patching ill-suited for <code>&lt; 100 ms</code> rapid barge-in.</p>
@@ -1010,7 +1010,8 @@ $$</p>
 <p><strong>15-second 80 GiB VRAM check (never size memory by active parameters!)</strong>: Sparse MoE activates few parameters per token, yet <strong>every expert weight must sit in VRAM before inference starts</strong>. Take <code>ZONOS3-Small</code> (<code>61B</code> total, only <code>3.9B</code> active). At 2 bytes per parameter in BF16, raw weights consume $61 \times 10^9 \times 2 / 2^{30} \approx \mathbf{113.6\ \mathrm{GiB}}$—<strong>it does not fit on an 80 GiB GPU at all</strong>. Single-GPU deployment must quantize strictly by hardware architecture:</p>
 <ul>
 <li><strong><code>A800 / A100 (sm_80)</code></strong>: Lacks native FP8 hardware support. Fitting <code>ZONOS3-Small</code> onto one 80 GiB card requires <strong><code>W4A16</code> or <code>W8A16</code> Marlin</strong> quantization (<code>W4A16</code> weights take <code>~31 GiB</code> leaving ample KV room; <code>W8A16</code> takes <code>~57 GiB</code> leaving <code>~23 GiB</code>).</li>
-<li><strong><code>H100 / RTX 4090 (sm_90 / sm_89)</code></strong>: Supports native <strong><code>FP8</code></strong>, trimming <code>ZONOS3-Small</code> raw weights to <strong><code>~57 GiB</code></strong> for clean single-card 80 GiB hosting.</li>
+<li><strong><code>H100 / H200 (sm_90)</code></strong>: Supports native <strong><code>FP8</code></strong> with <code>80 GiB+</code> VRAM, trimming <code>ZONOS3-Small</code> raw weights to <strong><code>~57 GiB</code></strong> for clean single-card hosting.</li>
+<li><strong><code>RTX 4090 (sm_89)</code></strong>: Also supports native <strong><code>FP8</code></strong>, yet ships with only <code>24 GiB</code> VRAM—<strong>too small for <code>~57 GiB</code> <code>ZONOS3-Small</code> on one card</strong>, requiring multi-GPU sharding or stepping down to a <code>Mini</code>-tier model.</li>
 <li><strong><code>Qwen3-Omni-30B-A3B</code></strong>: Full package (~<code>35.3B</code>) needs <strong><code>65.75 GiB</code></strong> in BF16. It runs unquantized on one 80 GiB GPU, but leaves only <code>14.25 GiB</code> for KV and runtime—high concurrency still calls for backbone quantization (<a href="14_streaming-serving-edge.html">Chapter 14</a>).</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Deployment Profile / Hard Constraints)"><table>
@@ -1033,7 +1034,7 @@ $$</p>
 <td><strong>Private Low-Latency Agent</strong></td>
 <td>1× 80 GiB GPU, TTFA $\le 250\ \mathrm{ms}$, open</td>
 <td><strong>Qwen3-Omni-30B-A3B</strong> / <strong>ZONOS3-Small</strong></td>
-<td>Qwen3 BF16 is <code>~65.75 GiB</code>; <strong><code>ZONOS3-Small</code> (<code>61B</code>) needs <code>~113.6 GiB</code> in BF16 and overflows 80 GiB</strong>—use <strong><code>W4A16/W8A16</code> Marlin</strong> on <code>A800 sm_80</code> (no native FP8), or <strong><code>FP8 (~57 GiB)</code></strong> on <code>H100/4090</code></td>
+<td>Qwen3 BF16 is <code>~65.75 GiB</code>; <strong><code>ZONOS3-Small</code> (<code>61B</code>) needs <code>~113.6 GiB</code> in BF16 and overflows 80 GiB</strong>—use <strong><code>W4A16/W8A16</code> Marlin</strong> on <code>A800 sm_80</code> (no native FP8), or <strong><code>FP8 (~57 GiB)</code></strong> on <code>H100/H200</code> (<code>RTX 4090</code> has only <code>24 GiB</code>, needing multi-GPU or <code>Mini</code>)</td>
 </tr>
 <tr>
 <td><strong>Multi-Hour Meetings (&gt;2h)</strong></td>
@@ -1123,7 +1124,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_tts-speech-generation.html">← Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

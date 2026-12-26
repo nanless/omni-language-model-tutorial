@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -318,7 +318,7 @@ window.MathJax = {
 <p><strong>题目</strong>（手算）：在 6 词 logits <code>[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]</code>（后四项为禁用 Markdown 符，$T_{\mathrm{temp}}=1.0$）上按式 (5-17) 屏蔽并核验重归一化恒等式。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>禁用原总概率 $P_{\mathcal{F}} = 0.65532$，屏蔽后归零；<code>'你好'</code> 由 <code>0.22255</code> 跃升至 <code>0.64566</code>，与 $0.22255 / (1 - 0.65532)$ 偏差仅 <code>5.55 × 10⁻¹⁷</code>。</p>
+<p>禁用原总概率 $P_{\mathcal{F}} = 0.65532$，屏蔽后归零；<code>'你好'</code> 由 <code>0.22255</code> 跃升至 <code>0.64566</code>，与 $0.22255 / (1 - 0.65532)$ 一致至机器精度级。</p>
 </details>
 <p><a id="e05-12"></a></p>
 <h4 id="e05-12-heading">E05-12：中文多音字语境消歧与 <code>g2pW</code> 候选掩码加权 Softmax</h4>
@@ -360,7 +360,7 @@ window.MathJax = {
 <p><strong>题目</strong>（手算与零 GPU 实验）：在 6 帧 <code>/k/ /ae/ /t/</code> 算例上，对 <code>/k/</code> 拖长 1 帧的偏移组套用旧窗 <code>[2, 4)</code> 按式 (5-22) 手算 $\mathrm{GOP}_{\mathrm{FA}}$，并按式 (5-23)～(5-24) 核验 <code>GOP-SF</code> 在干净、错音与偏移三组的得分。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>偏移组经典 $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$（误报）；前向–后向占据守恒偏差 <code>2.22 × 10⁻¹⁶</code>，<code>GOP-SF</code> 干净态 <code>-0.01029</code>、错音态 <code>-4.7633</code>（锁定 <code>/e/</code>）、偏移态稳守 <strong><code>-0.00994</code></strong>。</p>
+<p>偏移组经典 $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$（误报）；前向–后向占据严格守恒（误差为机器精度级），<code>GOP-SF</code> 干净态 <code>-0.01029</code>、错音态 <code>-4.7633</code>（锁定 <code>/e/</code>）、偏移态稳守 <strong><code>-0.00994</code></strong>。</p>
 </details>
 <p><a id="e05-18"></a></p>
 <h4 id="e05-18-heading">E05-18：TTS 奖励接口反作弊核算与 <code>FlowTTS-GRPO</code> vs. <code>DiffusionNFT</code> 流匹配后训练辨析</h4>
@@ -375,7 +375,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex04_asr-translation-speaker.html">← 习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="ex06_multistream-omni-architectures.html">习题册 · 第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

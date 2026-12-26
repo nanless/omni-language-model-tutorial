@@ -350,7 +350,7 @@ Where $\beta_{\mathrm{DPO}} > 0$ scales preference sharpness and $\hat{\Delta}_{
 
 Without spending a single extra forward pass under fixed budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$, **VRPO** cuts variance via two zero-compute pillars:
 
-1. **Pillar 1 (Optimal Budget Allocation $n_{\mathrm{mask}} = 1$)**: Let $Z$ be a single-pass conditional ELBO. By the law of total variance, the second term is fixed by $N_{\mathrm{mc}}$, so maximizing distinct time steps ($n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}, n_{\mathrm{mask}} = 1$—measuring one student per grade instead of eight students in one grade) strictly minimizes variance:
+**Pillar 1 (Optimal Budget Allocation $n_{\mathrm{mask}} = 1$)**: Let $Z$ be a single-pass conditional ELBO. By the law of total variance, the second term is fixed by $N_{\mathrm{mc}}$, so maximizing distinct time steps ($n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}, n_{\mathrm{mask}} = 1$—measuring one student per grade instead of eight students in one grade) strictly minimizes variance:
 
 $$
 \mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}
@@ -358,7 +358,7 @@ $$
 
 Where $\mu(\tau_{\mathrm{rev}}) = \mathbb{E}[Z \mid \tau_{\mathrm{rev}}]$ and $v(\tau_{\mathrm{rev}}) = \mathrm{Var}(Z \mid \tau_{\mathrm{rev}})$ are the conditional mean and variance at reverse time $\tau_{\mathrm{rev}}$.
 
-2. **Pillar 2 (Antithetic Complementary Pairing)**: Group an even budget into mirrored pairs using complementary time $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ and complementary uniform draws $\mathbf{1} - \mathbf{u}_k$, sharing the exact pair seeds between policy and reference models. Whenever pair correlation $\rho < 0$, variance shrinks by an additional factor of $(1 + \rho)$:
+**Pillar 2 (Antithetic Complementary Pairing)**: Group an even budget into mirrored pairs using complementary time $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ and complementary uniform draws $\mathbf{1} - \mathbf{u}_k$, sharing the exact pair seeds between policy and reference models. Whenever pair correlation $\rho < 0$, variance shrinks by an additional factor of $(1 + \rho)$:
 
 $$
 \begin{aligned}

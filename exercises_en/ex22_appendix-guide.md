@@ -1,5 +1,7 @@
 # Workbook: Appendix B: Study Paths, Field Map, Fault Triage & Projects
 
+🌐 [简体中文](../exercises/ex22_appendix-guide.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../chapters_en/22_appendix-guide.md) (**12** exercises: `E22-01–E22-12`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../chapters_en/22_appendix-guide.md)
@@ -96,7 +98,7 @@ The $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, zeroing 
 <details>
 <summary>Hint</summary>
 
-- **Key handle**: Recall [Chapter 3 `E03-20`](../chapters_en/03_neural-codecs-tokenizers.md#e03-20). One semitone is 100 cents and one octave is 1,200 cents; flattening contours destroys slope discrimination.
+- **Key handle**: Recall [Chapter 3 `E03-20`](ex03_neural-codecs-tokenizers.md#e03-20). One semitone is 100 cents and one octave is 1,200 cents; flattening contours destroys slope discrimination.
 - **Common pitfall**: Checking only English WER/UTMOS while missing Mandarin tone confusions.
 
 </details>
@@ -200,7 +202,7 @@ $$
 <details>
 <summary>Final Answer</summary>
 
-Running at 12.5 Hz slashes KV memory $4\times$. Applying `-500` suffix RoPE shift (key `3,100`, query `3,499`) holds dot-product error to $7.15 \times 10^{-14}$; skipping the shift distorts attention by $1.9429$ and fires `L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`.
+Running at 12.5 Hz slashes KV memory $4\times$. Applying `-500` suffix RoPE shift (key `3,100`, query `3,499`) preserves the dot product to machine precision; skipping the shift distorts attention by $1.9429$ and fires `L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`.
 
 </details>
 
@@ -402,7 +404,7 @@ Summary of all 12 quantitative diagnostic anchors (aligned with the current 26-d
 | `E22-03` | Layer 2 | Ch 3 §3.3.4 | 4-tone $f_0$ error: `357.96` vs. `21.31 cents` (`16.8×`) | `CODEC_TONAL_F0_COLLAPSE` |
 | `E22-04` | Layer 2 | Ch 3, Ch 14 | Seam step `1.70` → OLA `0.047` (`36.19×` cut) | `VOCODER_CHUNK_BOUNDARY_CLICK` |
 | `E22-05` | Layer 3 | Ch 6, Ch 19 | TMRoPE floor 5 s skew `180 ms` vs. rounded `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
-| `E22-06` | Layer 3 | Ch 6, Ch 14 | 15-min KV `5.49` vs. `1.37 GiB`; RoPE shift err `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
+| `E22-06` | Layer 3 | Ch 6, Ch 14 | 15-min KV `5.49` vs. `1.37 GiB`; RoPE shift exact | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
 | `E22-07` | Layer 4 | Ch 7, Ch 13 | GRPO $p=0.95$ collapse `66.34%`; long CoT audio attn `10%` | `GRPO_ZERO_VARIANCE_COLLAPSE` |
 | `E22-08` | Layer 4 | Ch 5, 13, 15 | WER drops `14.86 pp` while MOS collapses `-0.88` (Red Line 2) | `REWARD_HACKING_PROSODY_COLLAPSE` |
 | `E22-09` | Layer 5 | Ch 9, Ch 10 | Phantom share `85.0%`; fence drops `1` stale callback | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE` |
@@ -472,7 +474,12 @@ Capture PCM in browser `AudioWorklet` and route downlink through `MediaStreamAud
 | **Red Line 4 · Quant & Prosody** | Quantized SER drift; 4–7 kHz fricatives & clicks | SER drop **$\le 1.5\ \mathrm{pp}$**; zero periodic clicks | Clean WER/chrF only, or full-INT4 vocoder | Emotion probe + fricative spectrum & seam diff (`E22-04/11`) |
 | **Compliance (`L01–L29`)** | 5-tier license SBOM; intrinsic watermark detection | **0 `NC`/`GPL-3.0`** contamination; watermark survives re-encode | Unaudited NC/GPL weights/data or missing watermark hook | `SOURCES.lock.json` & `HB-06` + re-encode test |
 
-**Four-Milestone Delivery Ladder**: **M1 (Zero-GPU Baseline)** passes single-chapter kernels plus `omni_lab.py run appendix_b --lang en` with an architecture budget; **M2 (Single-Stream Prototype)** launches live inference or LoRA SFT per `HB-07`; **M3 (Counterexample Stress)** injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains; **M4 (Launch Review)** signs off every row of the rubric, license SBOM, and break-even model (Eq. `(22-7)`–`(22-8)`).
+**Four-Milestone Delivery Ladder**:
+
+- **M1 (Zero-GPU Baseline)**: passes single-chapter kernels plus `omni_lab.py run appendix_b --lang en` with an architecture budget.
+- **M2 (Single-Stream Prototype)**: launches live inference or LoRA SFT per `HB-07`.
+- **M3 (Counterexample Stress)**: injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains.
+- **M4 (Launch Review)**: signs off every row of the rubric, license SBOM, and break-even model (Eq. `(22-7)`–`(22-8)`).
 
 ```bash
 .venv/bin/python scripts/omni_lab.py run appendix_b --lang en

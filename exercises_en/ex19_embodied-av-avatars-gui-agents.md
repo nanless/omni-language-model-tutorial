@@ -1,5 +1,7 @@
 # Workbook: Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA
 
+🌐 [简体中文](../exercises/ex19_embodied-av-avatars-gui-agents.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA](../chapters_en/19_embodied-av-avatars-gui-agents.md) (**12** exercises: `E19-01–E19-12`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA](../chapters_en/19_embodied-av-avatars-gui-agents.md)
@@ -160,7 +162,7 @@ Cumulative finish times `0.45 / 0.80 / 2.20 / 2.60 s`: (a) pauses in `AWAITING_V
 
 #### E19-09: `[Challenge ★ · Experiment]` Audio-VLA High-Frequency Contact Isolation and Impact vs. Slip Kurtosis
 
-On the `16 kHz / 2.56 s` synthetic contact clip (`seed = 1709`, `85/170/255 Hz` servo hum, `0.80 s` snap, `1.55–2.00 s` slip), run `E19-09` (`10 ms` window, `5 ms` hop, `f_c = 2 kHz`, $z \ge 5.5$) via Eqs. `(19-16)`–`(19-18)`: (1) report hum suppression dB and both events' onsets, active durations, and raw kurtosis $\kappa_{\mathrm{raw}}$; (2) explain prefix-$\mathcal{B}$ median + `1.4826 × MAD` vs. global mean/std and $\kappa_{\mathrm{raw}}$ vs. $\kappa_{\mathrm{ex}}$.
+On the `16 kHz / 2.56 s` synthetic contact clip (`seed = 1709`, `85/170/255 Hz` servo hum, `0.80 s` snap, `1.55–2.00 s` slip), run `E19-09` (`10 ms` window, `5 ms` hop, `f_c = 2 kHz`, $z \ge 5.5$) using §19.5.2's high-pass isolation, prefix-$\mathcal{B}$ `1.4826 × MAD` anomaly score, and raw kurtosis $\kappa_{\mathrm{raw}}$. (1) Report hum suppression dB and both events' onsets, active durations, and raw kurtosis $\kappa_{\mathrm{raw}}$. (2) Explain prefix-$\mathcal{B}$ median + `1.4826 × MAD` vs. global mean/std and $\kappa_{\mathrm{raw}}$ vs. $\kappa_{\mathrm{ex}}$.
 
 <details><summary>Reference Solution</summary>
 
@@ -185,7 +187,7 @@ Prior log-odds $\ln(0.05/0.95) \approx -2.9444$. Multimodal frame 5 (`200 ms`): 
 
 #### E19-12: `[Warm-Up · Hand]` Smart-Glasses 770 mWh Edge–Cloud Power and Thermal Runtime Budget
 
-Smart glasses carry a `200 mAh / 3.85 V` cell under an `800 mW` temple thermal cap with $P_{\mathrm{base}}=160\ \mathrm{mW}$, $P_{\mathrm{edge}}=45\ \mathrm{mW}$, and $P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$. Compare always-on streaming (`100%`) vs. edge-gated (`8%`) via Eq. `(19-22)`.
+Smart glasses carry a `200 mAh / 3.85 V` cell (`770 mWh`) under an `800 mW` temple thermal cap with $P_{\mathrm{base}}=160\ \mathrm{mW}$, $P_{\mathrm{edge}}=45\ \mathrm{mW}$, and $P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$. Using §19.5.4's duty-cycled power relation $P_{\mathrm{avg}} = P_{\mathrm{base}} + P_{\mathrm{edge}} + d_{\mathrm{cloud}}P_{\mathrm{cloud}}$, compare always-on streaming (`100%`) vs. edge-gated (`8%`) in average power, thermal compliance, and battery life.
 
 <details><summary>Reference Solution</summary>
 

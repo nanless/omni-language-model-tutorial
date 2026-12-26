@@ -279,7 +279,7 @@ $$\begin{aligned}
 | 生成范式 | 首块 / 首字注意力对数 | 全句总注意力对数 | 首包延迟 TTFA（`10.24 s`） |
 |---|---:|---:|---:|
 | 全序列扩散（$S_{\mathrm{full}}=32$） | `819,200`（须全句完） | `819,200` | `455.7 ms` |
-| **块扩散（$B_{\mathrm{blk}}=16, S_{\mathrm{blk}}=4$）** | **`3,072`**（缩减 `267×`） | **`53,248`**（省 `15.4×`） | **`17.2 ms`**（快 **`26.5×`**） |
+| **块扩散（$B_{\mathrm{blk}}=16, S_{\mathrm{blk}}=4$）** | **`3,072`**（缩减 `267×`） | **`53,248`**（省 `15.4×`） | **`17.2 ms`**（快 **`26.45×`**） |
 | 纯自回归 AR（逐帧 KV 缓存） | `33` | `12,352` | `4.0 ms` |
 
 在 `30 s` 长句上，块扩散 TTFA 仍稳守 `17.2 ms`，相对全序列扩散提速达 **`130×`**。
@@ -316,13 +316,13 @@ $$\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln \sigma\!\bigl(\beta_{\mathr
 
 在不增加 1 次前向计算的硬预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$ 下，**VRPO** 依靠两根零额外算力支柱斩断估计方差：
 
-1. **支柱一（最优预算分配 $n_{\mathrm{mask}} = 1$）**：记 $Z$ 为单次前向条件 ELBO，按全方差分解，固定 $N_{\mathrm{mc}}$ 时第二项恒定，唯有把时间步数拉满（$n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}, n_{\mathrm{mask}}=1$，类似去 8 个不同年级各量 1 人身高而非在同 1 个年级量 8 人），才能最小化总方差：
+**支柱一（最优预算分配 $n_{\mathrm{mask}} = 1$）**：记 $Z$ 为单次前向条件 ELBO，按全方差分解，固定 $N_{\mathrm{mc}}$ 时第二项恒定，唯有把时间步数拉满（$n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}, n_{\mathrm{mask}}=1$，类似去 8 个不同年级各量 1 人身高而非在同 1 个年级量 8 人），才能最小化总方差：
 
 $$\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$
 
 其中 $\mu(\tau_{\mathrm{rev}}) = \mathbb{E}[Z \mid \tau_{\mathrm{rev}}]$ 与 $v(\tau_{\mathrm{rev}}) = \mathrm{Var}(Z \mid \tau_{\mathrm{rev}})$ 分别为给定逆向时间步下的条件均值与条件方差。
 
-2. **支柱二（跷跷板式互补对偶配对）**：将偶数预算两两配对，构造镜像互补时间 $\tau'_{\mathrm{rev},k} = 1 + \epsilon_{\tau} - \tau_{\mathrm{rev},k}$ 与互补均匀掩码随机数 $\mathbf{1} - \mathbf{u}_k$（让一轻一重掩码互补覆盖，且与参考模型共享同对随机种子）。只要成对相关系数 $\rho < 0$，总方差立刻再缩减为独立采样的 $(1 + \rho)$ 倍：
+**支柱二（跷跷板式互补对偶配对）**：将偶数预算两两配对，构造镜像互补时间 $\tau'_{\mathrm{rev},k} = 1 + \epsilon_{\tau} - \tau_{\mathrm{rev},k}$ 与互补均匀掩码随机数 $\mathbf{1} - \mathbf{u}_k$（让一轻一重掩码互补覆盖，且与参考模型共享同对随机种子）。只要成对相关系数 $\rho < 0$，总方差立刻再缩减为独立采样的 $(1 + \rho)$ 倍：
 
 $$\begin{aligned}
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{rev},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{rev},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
@@ -341,9 +341,9 @@ $$\begin{aligned}
 
 ![图 17-SVG-2 VRPO 琴生凸碗膨胀与互补对偶降方差示意](../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg)
 
-![图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.4×、30 s 快 130× 且恒定破 200 ms 实时线](../figures/fig74_ch15_vrpo_block_diffusion.png)
+![图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.45×、30 s 快 130× 且恒定破 200 ms 实时线](../figures/fig74_ch15_vrpo_block_diffusion.png)
 
-**图 17-SVG-2** 与 **图 74** 将训练与推理两根杠杆合二为一：凸碗图说明只要借 `8×1` 分配与互补对偶配对把估计弦端点收窄，就能把琴生偏差压低 `6.4×`、总方差压低 `5.94×`；图 74(b) 则显示全序列扩散 TTFA 在 `3.44 s` 即触 `200 ms` 红线，而块扩散稳锁 `17.2 ms`，在长句上快 `26.5×～130×`。
+**图 17-SVG-2** 与 **图 74** 将训练与推理两根杠杆合二为一：凸碗图说明只要借 `8×1` 分配与互补对偶配对把估计弦端点收窄，就能把琴生偏差压低 `6.4×`、总方差压低 `5.94×`；图 74(b) 则显示全序列扩散 TTFA 在 `3.44 s` 即触 `200 ms` 红线，而块扩散稳锁 `17.2 ms`，在 `10.24 s` 上快 `26.45×`、`30 s` 上快 `130×`。
 
 > **失效边界**：对偶配对仅在目标单调依赖掩码时间、实测 $\rho < 0$ 时获得净降噪收益；若奖励函数关于区间中点偶对称（如 $(\tau_{\mathrm{rev}}-0.5)^2$ 令 $\rho=+1$），对偶配对反而会让方差加倍。
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -175,25 +175,26 @@ window.MathJax = {
 <h2 id="sec-1">1. 20-Line Runnable Hello-World, Environment Isolation &amp; Flag Red Lines <code>[Tier 1 Single GPU]</code></h2>
 <p>Many beginners launch multi-GPU fine-tuning straight onto 20,000 clips, only to discover hours later that <code>&lt;audio&gt;</code> placeholders never expanded, paths broke, or memory overflowed. Start with a <strong>10-minute single-GPU overfit sanity check</strong> on three bundled repo WAVs: once 30 steps drive <code>train_loss</code> below <code>0.1</code>, you have verified audio resampling, feature projection, token alignment, and backpropagation end to end.</p>
 <h3 id="sec-1-1">1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)</h3>
-<p>Activate <strong>Env A</strong> from §1.2 and run the 20-line script below from the repository root to generate <code>tiny_sft_3.jsonl</code>, verify durations and expected 12.5 Hz AuT token counts, and prepare your single-GPU smoke run:</p>
+<p>Activate <strong>Env A</strong> from §1.2 and run the 20-line script below from the repository root. It reads three bundled full-length real-speech masters under <code>assets/audio/real_voice/downloaded/</code> (with canonical languages and verbatim transcripts recorded in <a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>), generates <code>tiny_sft_3.jsonl</code>, and verifies expected 12.5 Hz AuT token counts before your single-GPU smoke run:</p>
 <pre><code class="language-python">import json, pathlib, soundfile as sf
 
-# 1) Reuse three bundled deterministic repo WAVs (zero extra dataset download required)
+# 1) Reuse three bundled full-length real-speech masters aligned with speech_sources.json
+#    (en_female_clean.wav is the master for ch03_ref_clean.wav / ch03_rvq_q4_200bps.wav)
 samples = [
-    (&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, &quot;Three-vowel harmonic formant test sentence sampled cleanly at sixteen bits.&quot;),
-    (&quot;codes/chapters/ch03/audio/ch03_ref_clean.wav&quot;, &quot;Four-vowel and fricative clean reference speech waveform.&quot;),
-    (&quot;codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav&quot;, &quot;Four-stage residual vector quantization reconstructed speech sample.&quot;),
+    (&quot;assets/audio/real_voice/downloaded/en_female_clean.wav&quot;, &quot;en&quot;, &quot;Who dares denounce her ordered plan with murderous intent.&quot;),
+    (&quot;assets/audio/real_voice/downloaded/en_male_clean.wav&quot;, &quot;en&quot;, &quot;In his eyes, she eclipses and predominates the whole of her sex.&quot;),
+    (&quot;assets/audio/real_voice/downloaded/en_expressive_fast.wav&quot;, &quot;en&quot;, &quot;For by this time she was bending down and punching under the bed with the broom.&quot;),
 ]
 
 out_path = pathlib.Path(&quot;tiny_sft_3.jsonl&quot;)
 with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
-    for rel, transcript in samples:
+    for rel, lang, transcript in samples:
         wav_path = str(pathlib.Path(rel).resolve())
         info = sf.info(wav_path)
         est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz frame estimate
         rec = {
             &quot;messages&quot;: [
-                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe this audio accurately.&quot;},
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;&lt;audio&gt;Transcribe this audio accurately ({lang}).&quot;},
                 {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: transcript},
             ],
             &quot;audios&quot;: [wav_path],
@@ -925,7 +926,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

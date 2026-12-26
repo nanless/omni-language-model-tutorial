@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -367,12 +367,12 @@ window.MathJax = {
 </details>
 <p><a id="e20-06"></a></p>
 <h4 id="e20-06-heading">E20-06: <code>[T4 System · Derivation &amp; Zero-GPU]</code> ★ Ill-Conditioned SPARC AAI and Second-Difference Kinematic Smoothing</h4>
-<p><strong>Prompt</strong>: On <code>1.0 s</code>, <code>50 Hz</code> ($T=50$) 4-channel smooth kinematics (<code>2–4.5 Hz</code>) with forward matrix $\mathbf{A}\in\mathbb{R}^{6\times 4}$ having singular values <code>(1.5, 0.9, 0.35, 0.06)</code> and <code>0.08</code>-std Gaussian observation noise, compare unregularized least squares ($\lambda_{\mathrm{kin}}=0$) vs. smoothed Eq. <code>(20-8)</code>–<code>(20-10)</code> ($\lambda_{\mathrm{kin}}=0.35$) in $\kappa(\mathbf{A})$, RMSE reduction, and KKT residual.</p>
+<p><strong>Prompt</strong>: On <code>1.0 s</code>, <code>50 Hz</code> ($T=50$) 4-channel smooth kinematics (<code>2–4.5 Hz</code>) with forward matrix $\mathbf{A}\in\mathbb{R}^{6\times 4}$ having singular values <code>(1.5, 0.9, 0.35, 0.06)</code> and <code>0.08</code>-std Gaussian observation noise, compare unregularized least squares ($\lambda_{\mathrm{kin}}=0$) vs. smoothed Eq. <code>(20-8)</code> and §20.2.3's spectrally decoupled KKT solve ($\lambda_{\mathrm{kin}}=0.35$) in $\kappa(\mathbf{A})$, RMSE reduction, and KKT residual.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <ol>
 <li><strong>Condition number</strong>: $\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$; unregularized inversion amplifies noise <code>16.7×</code> along the smallest singular axis, pushing RMSE to <strong><code>0.7590</code></strong>.</li>
-<li><strong>Spectral decoupling &amp; KKT</strong>: Transposing row equations splits <code>(20-9) → (20-10)</code> into <code>50</code> independent <code>4×4</code> SPD solves; at $\lambda_{\mathrm{kin}}=0.35$, KKT gradient norm is <strong><code>8.56e-12</code></strong> and RMSE drops <strong><code>2.88×</code></strong> to <strong><code>0.2640</code></strong>.</li>
+<li><strong>Spectral decoupling &amp; KKT</strong>: Diagonalizing $\mathbf{D}_2^\top\mathbf{D}_2$ in Eq. <code>(20-8)</code>'s Sylvester KKT equation ($\mathbf{A}^\top\mathbf{A}\mathbf{U} + \lambda_{\mathrm{kin}}\mathbf{U}\mathbf{D}_2^\top\mathbf{D}_2 = \mathbf{A}^\top\mathbf{Y}$) splits it into <code>50</code> independent <code>4×4</code> SPD solves; at $\lambda_{\mathrm{kin}}=0.35$, KKT gradient norm is <strong><code>8.56e-12</code></strong> and RMSE drops <strong><code>2.88×</code></strong> to <strong><code>0.2640</code></strong>.</li>
 </ol>
 </details>
 <p><a id="e20-07"></a></p>
@@ -452,7 +452,7 @@ window.MathJax = {
 </details>
 <p><a id="e20-11"></a></p>
 <h4 id="e20-11-heading">E20-11: <code>[T4 System · Zero-GPU Simulation]</code> ★ DCASE Task 2 Regime-Shift Adaptation and Dual-Mic Cancellation</h4>
-<p><strong>Prompt</strong>: In 12D anisotropic embeddings (regime shift norm <code>3.4</code>, orthogonal fault norm <code>1.65</code>): (1) compare source, unadapted mixed-regime, and <code>16</code>-shot dual-center Mahalanobis $\mathrm{pAUC}_{0.1}$ and PCA-AE AUC via Eqs. <code>(20-13)</code>–<code>(20-15)</code>, checking theoretical vs. empirical shift inflation; (2) compare single-mic vs. dual-mic reference cancellation $\mathrm{pAUC}_{0.1}$ under DCASE 2026 heavy shop noise.</p>
+<p><strong>Prompt</strong>: In 12D anisotropic embeddings (regime shift norm <code>3.4</code>, orthogonal fault norm <code>1.65</code>): (1) compare source, unadapted mixed-regime, and <code>16</code>-shot dual-center Mahalanobis $\mathrm{pAUC}_{0.1}$ and PCA-AE AUC via Eqs. <code>(20-13)</code> and <code>(20-15)</code>, checking theoretical vs. empirical shift inflation; (2) compare single-mic vs. dual-mic reference cancellation $\mathrm{pAUC}_{0.1}$ under DCASE 2026 heavy shop noise.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
 <ol>
@@ -465,7 +465,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex19_embodied-av-avatars-gui-agents.html">← Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="ex21_appendix-symbols-math.html">Workbook · Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

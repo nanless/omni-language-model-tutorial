@@ -20,7 +20,8 @@
         "zh": "9b9890940b6d9772db2d3c522cff347e97a2f83c8dfde85285d22c70ef8e6c8c",
         "en": "c99eb4392f577257de04f0879e1c2f00d75b85b864ffddfddf7420528394685d"
       },
-      "reading_sha256": "26361857aae0050bd74002b71c10427d290fe39be1ade53f954b76a3dbba5746"
+      "reading_sha256": "a4f83628c92bf8ac4b5a15347017b9f9fa56025a3f13ab42b6bf227d42fc14fa",
+      "edition": "v1_archived"
     },
     {
       "id": "omni-latency",
@@ -39,7 +40,8 @@
         "zh": "9b9890940b6d9772db2d3c522cff347e97a2f83c8dfde85285d22c70ef8e6c8c",
         "en": "c99eb4392f577257de04f0879e1c2f00d75b85b864ffddfddf7420528394685d"
       },
-      "reading_sha256": "d7a7d2617a172ba68bcdf59b9b5dbad99143a950bece94f1231005c3be98679a"
+      "reading_sha256": "bdf80a5a1659d5db00a9e22997d9dd9db154b0631c812a4a06db8dcb7ad38d2f",
+      "edition": "v1_archived"
     },
     {
       "id": "aria-prefix",
@@ -59,7 +61,8 @@
         "zh": "c4e6cb6bec7f8213f84d082998f704a186885389a8443937b4ce2dd5589ab478",
         "en": "77c2db9eecb2cc552835834ed783b24945e2eacc142992a7550729322b707350"
       },
-      "reading_sha256": "4bfa2bc4d935ab4eb8ba9f282c6bb259d9122635c298d471b82a5a84f9e98935"
+      "reading_sha256": "ad411bfe8a4e643fa3a9d066766a575c9f8abdcaf17116560afa57628743fc01",
+      "edition": "v1_archived"
     },
     {
       "id": "listening",
@@ -75,10 +78,10 @@
       "statement": "合并四个模型，假设静音与真实音频给出逐 token 相同输出的块占 95.3%。",
       "boundary": "分母是被比较的块，不可解释成用户下一秒保持静音的概率。",
       "text_sha256": {
-        "zh": "b2b5fbcdcad2fa543aa26ba9e2bc367a22ec0412450399e2a85c055bba00e4e9",
-        "en": "1a3cc1cc4235651e077c5174386a58db8133f4b714be2b9ed1a04c5b27ad94b4"
+        "zh": "e0691b4ed20fbf6b25a20cf9036dea061a1f5ec81d10b2016ceb18f1a2bc9074",
+        "en": "ae631ebfb67332a147e4b5ceeba26d9cc17d71e2716dde99cbf8973cc65896ed"
       },
-      "reading_sha256": "1d9a25e52a80d294311ca850a1b2d40a41ed05c5eabc371c4b5b612e23fded35"
+      "reading_sha256": "60946f3b71e2e65534ac17794ffff5ef3abeea3f171f2820ca5f2f6cbbf53063"
     },
     {
       "id": "ravdess",
@@ -99,7 +102,8 @@
         "zh": "1b8aaa5780de0a72873065e09f71f7c3a50ae3d54be128d751170750a7de7351",
         "en": "57900157baf897cc235eeb58c38f56df4f4c8bbd0a5475236f8e4b81979fd907"
       },
-      "reading_sha256": "0ff0d0fae4ffdf172a4da3c96c9a39ca6260a25fcc6fc2b79c69577b6cabfdd0"
+      "reading_sha256": "fc3c2fcfdd6aea575f17e29d647bdc8ab88b8100f5014d160b90cb2b2b4fdcc1",
+      "edition": "v1_archived"
     },
     {
       "id": "asr-hardware",
@@ -121,7 +125,8 @@
         "zh": "288f173dc5cd7d732aeff2e57f7d8c68ea4af125f17b3a5605cfdb725ccbc702",
         "en": "6a74ad0cc597100248d3eeeda75e3d9efb77de8db4144afaa474d26af51da9a0"
       },
-      "reading_sha256": "b1a9fe6ca280a85d44fce40fb345f94b2ab6a37affec3ff6d435c5ec8d984ade"
+      "reading_sha256": "53e76c95216f33f821c289caa26cc53ecf086bc7cb2a09e6c22c007d8492785e",
+      "edition": "v1_archived"
     },
     {
       "id": "asr-mandarin",
@@ -143,7 +148,8 @@
         "zh": "623e5f96a4aec735e48842ef543e0c5e8936e2c6e0b2a68417d2eceb4075799d",
         "en": "4fe64c186032640cc0130c3a894bbbdaa30c25f4b05937cada1d8e19d64a18f9"
       },
-      "reading_sha256": "378839140d3f745e400a197ab60b88e95b0049cd66ba570afe98006dece0e227"
+      "reading_sha256": "3805abee3f953d6a3bbce7617c64cf984f37b710949d601cab5b4e83c573bdae",
+      "edition": "v1_archived"
     },
     {
       "id": "asr-dialects",
@@ -162,7 +168,8 @@
         "zh": "623e5f96a4aec735e48842ef543e0c5e8936e2c6e0b2a68417d2eceb4075799d",
         "en": "4fe64c186032640cc0130c3a894bbbdaa30c25f4b05937cada1d8e19d64a18f9"
       },
-      "reading_sha256": "135dd0e473304270332ab149024a2c8e62d1701ef119b41949637125e0afdd10"
+      "reading_sha256": "2c10e96e03cbb375e96bda5696984e16d83c53ebb18b2beb29c3a5c83def2101",
+      "edition": "v1_archived"
     },
     {
       "id": "tts-packet",
@@ -184,7 +191,8 @@
         "zh": "2cc64d8d38d3291944c123cbdd077c9d9e922bae0d68249359f42fd6346a9e39",
         "en": "a72815a864f5792fb8145a9b25e728fb5e49dd5bce6a0e599542f09aa934d998"
       },
-      "reading_sha256": "ae65a16acbf4e30a0593f1f52545b9daeb78cb55f6d02366acafe9dbb2621c48"
+      "reading_sha256": "b5bf306a3a0865f480aba6c55d15351cb249b0ceefbd73dfc94d971bc3e9f9b6",
+      "edition": "v1_archived"
     },
     {
       "id": "codec-self",
@@ -204,7 +212,8 @@
         "zh": "17d88b043c6609f9c8bc0ed881d131131049ab8ef23eb78c16897b0a2bccdd82",
         "en": "6944024036c0f55a172ae548db90813c9011fff53561a7c5eaeffd4ebcd370c0"
       },
-      "reading_sha256": "19a8bba1e660f38f621eb5a28b668d44e61bf7efa427ea7aad1b07c5faec5c2b"
+      "reading_sha256": "8c734e575cd10dfb39c5afc97011be554cf12e68d3404f95918cfd80fe6a6148",
+      "edition": "v1_archived"
     },
     {
       "id": "codec-pair",
@@ -225,7 +234,8 @@
         "zh": "3d7d9e8cc36de965dbbf4ad036efbff0b9075bd66677ea9030773542ea0fd6ab",
         "en": "b251104dca0b5e038e636efef1abf449c13f45b75745c6d44ff60304ec9ac9f0"
       },
-      "reading_sha256": "caa37bab54628c8a20d05533d6cf465e06b3f0617e12f22b599840962cdae0c6"
+      "reading_sha256": "5474d13879d859208532d63c0205481a7cc30f562318d0d18585861019e70202",
+      "edition": "v1_archived"
     },
     {
       "id": "omni-audio",
@@ -247,7 +257,8 @@
         "zh": "a637f28c1c5f77a9624dfa7ea67dd222cc2cada1a4ce26b9e51d1ac625ba29bc",
         "en": "622eb855ef6b84a8da3a2ad854fee3fc18fd2041002f490fb44bd86701396759"
       },
-      "reading_sha256": "a4da8d9a7e3d1405ac47a54542c976024fbf14af36fbb9ba886b1a4caaba72e4"
+      "reading_sha256": "66b3c06c63579eabb861ecb1a6d5921fb2d5664e856cc5a0863a292b355d81a7",
+      "edition": "v1_archived"
     },
     {
       "id": "task-latency",
@@ -266,7 +277,8 @@
         "zh": "28558446f4fc8a91653093e589b8277d32c56be9a191640cc0b32c5ceaf0e91a",
         "en": "bf712e936b708d7bc0bd20b4b6f0d84afa8c23210c1fe1aceebca0b94e652356"
       },
-      "reading_sha256": "9d5652fd421bebb8d27394d23cb20a720bfef39a282de4dafe344cd54575e145"
+      "reading_sha256": "d21c2469d4a0b3925409d7f18eee0736ff75400056bc3ee20c4ff351ba3f5f66",
+      "edition": "v1_archived"
     },
     {
       "id": "tool-selection",
@@ -288,7 +300,8 @@
         "zh": "ee3591a92a6fc01ce7c96f7c363d329b3b8e32300ccd1266fe9cf87493d7396d",
         "en": "d002785f9a86279d6809e2dd05283cd2ea3a3a57238094a59b315efcadac52e8"
       },
-      "reading_sha256": "114ae46a19f185b4edfa77427436eaf7b4cc2303a169c5d65fc9372ed60803f9"
+      "reading_sha256": "8f1e118bc2b9c4ee3cbf077ad383a74b7969d27548ee7f297b43d0f5813929eb",
+      "edition": "v1_archived"
     },
     {
       "id": "E14-08",
@@ -307,8 +320,9 @@
         "zh": "e82bd41b155ad71d272774ffb0d014365b33cbfddefaf68984567c6e973c708c",
         "en": "740ea0d8bc136a303edd749b4da17326828c1609930f85d96c5d8b3a24e3a9f3"
       },
-      "reading_sha256": "ca7ed8196b05673eb9e6eb0272db614a30ab0224d0547904b1e02c4b51634f0b",
-      "ordered": false
+      "reading_sha256": "cf0824dc99490bf9bd5d1248b34be2e08802183f4769cc1c39c807b4d48a8d52",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "video-mme",
@@ -330,7 +344,8 @@
         "zh": "793b1c3a34dc3899987a39674f8886c741ebd798e27741a7e9105962bdf98862",
         "en": "922bcc18facb7693bece499fb2bd449334311857796ef27261a6950cfd9b9fd1"
       },
-      "reading_sha256": "583be2f08d58cd49b9d02a5bc3c84e2b748e3da7edb787bdb709e096f51308a4"
+      "reading_sha256": "734ff99a735ed9ad27e35c94018500aa3514de73d550ae5318d025bd6975f52a",
+      "edition": "v1_archived"
     },
     {
       "id": "desync",
@@ -349,8 +364,9 @@
         "zh": "6a29a395fc845026f14f8c171003e0ae526f8beeef5185a1edc455b22a9a3639",
         "en": "33409b1302378810bd89fd83cd7e4401519bc559a7c76fe12936cbfeb0eaf025"
       },
-      "reading_sha256": "9e781004ba12e526a342420a972a5c500de4e15580cda263fbc5b0c493a8d617",
-      "ordered": false
+      "reading_sha256": "da571465c11185f785bff150cc6afee8eb88482fe6b9e9f3cb2dc6a2fec8d7f0",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "song-budget",
@@ -369,7 +385,8 @@
         "zh": "11b25166f5f75d1953b32fddbdd54dfda608950d9ac1e0530de0b8e15bc3d353",
         "en": "86bbf746847fd96e6b8561b17e6f6a2d9405b292214fb3138e3a922edfb05d67"
       },
-      "reading_sha256": "113090f43d97759581aec2e8c5de0832214098003cd0dd8994faf084bf15564f"
+      "reading_sha256": "9d6836369275747d6fed03aef6cb767312bf9609c45d8dfddb2b3fb6fe6efbe8",
+      "edition": "v1_archived"
     },
     {
       "id": "mmau-coverage",
@@ -390,7 +407,8 @@
         "zh": "e0f2c274e0af4813aa63e5843076bcafed9121df171ba3934b652c3acfce8d3f",
         "en": "5646be2ea1390c810d1a0ad8335cc0919f56cec2df3333025c1f1c458cfe1f98"
       },
-      "reading_sha256": "fa17bd32e9c7af1ab8e23a604202d0d459384c7b687c90ffa9b43115e392365b"
+      "reading_sha256": "531717016dbf2329dccf3f8125c01e1a0a67dd78f04c2d146430a237569adef5",
+      "edition": "v1_archived"
     },
     {
       "id": "seed-license",
@@ -411,7 +429,8 @@
         "zh": "5cd9e05f7873a853a68ec8abf8b5f9200ebbf26014e71ac55a7632b6ba2f72ae",
         "en": "7d71dff71f8eb539d74cff669c8d6e96b03cac298f65f80f5fd98fda19d22729"
       },
-      "reading_sha256": "1d46d7d04231a8c538e16c013e1c664f62d0742120d6d2e4cc8f4fd6af6c77c4"
+      "reading_sha256": "7395c6229fb096f8598a1f796987221778b815f5efe40cbcf91168621938f3e6",
+      "edition": "v1_archived"
     },
     {
       "id": "audioseal-card",
@@ -432,7 +451,8 @@
         "zh": "3ab98c607d0fa3fbc82cdd345d35c019e68db121575186694a2810c11e506a61",
         "en": "715300369f40900854a0151052f233e68aca7bb8fd0ddb257a4f40b79848837e"
       },
-      "reading_sha256": "f937ea7c3f3a54f7ad6960462719f4e4ecd55a499a912e6c42c66cad8f79e594"
+      "reading_sha256": "c0b24119bc8082e6019f7dcb96a7b7c63df4086c4ba9e82863923c39f589ed07",
+      "edition": "v1_archived"
     },
     {
       "id": "clinical-access",
@@ -455,7 +475,8 @@
         "zh": "d123fc64ecf53b3532caf0bc9a51b2ae55dd7cd4c1196c585aabafdab39edfd3",
         "en": "f056f1ab943f2bf12b8b015c7ebbc9f10898c4322309061c8abc4e5a958c5d53"
       },
-      "reading_sha256": "eb01942ba697a5a144e25612c2fd983be10f5858176b614a14f4ac9d464707bd"
+      "reading_sha256": "4519ad61b3f45322d5ebf38de4a5c4f00b12c2ae417e6e1f02d741acbeccb8c0",
+      "edition": "v1_archived"
     },
     {
       "id": "cache-price",
@@ -475,7 +496,8 @@
         "zh": "88d7f1ad4acad9dfec9a0773d63d215814276c213a6a10c19ecc80f2974bb2f0",
         "en": "74ad2bbf51b95285c59c62311b28136797fdc7aa48900d0caf158120ed58ac1d"
       },
-      "reading_sha256": "df6fddb5387b499b066ccf08c07482a04db0a5990094d956d42d54b17f747cb4"
+      "reading_sha256": "92bb26fdb4032a33cfd8861ad079b1890ba3456e74745498f97c228368d1d011",
+      "edition": "v1_archived"
     },
     {
       "id": "watermark-scope",
@@ -494,8 +516,9 @@
         "zh": "849b38ced58627734eb35275bdcd2e3e9611b6d296564d0f32370a369e8541c0",
         "en": "f53b5a01a94564fb5ca9c60021aad4162637ef9b91356738c754f459480fb65e"
       },
-      "reading_sha256": "aac10911a2ee77c3327d92d10c7212aa28134250d5963a1a819e4abd16249a44",
-      "ordered": false
+      "reading_sha256": "0681ffa410362aba5b382367cb7d35e7060264e68a4fc86d0b23fccd80fef6f1",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "gap-scope",
@@ -515,7 +538,8 @@
         "zh": "679e0aecaa49ea59df734dac2cf17561df8bc0587aebc4c5909dd1a80b8b7470",
         "en": "477d29c45eb21e59af750f3b46d9b2b26049ed7a79558060ddd7e68752280c48"
       },
-      "reading_sha256": "e307293634a3e1cdbc77348d9c7e5839c3cc4080605b61ca2ccfc68eaff93379"
+      "reading_sha256": "155695c0b6b0de09dceb872a7af83dfd666cb11117434c01365e1061e20c1bc0",
+      "edition": "v1_archived"
     },
     {
       "id": "gap-panel",
@@ -536,7 +560,8 @@
         "zh": "b94a6ceff90affecad627151bfa8561a35bf3946a4bce3ce9766e08dedec1209",
         "en": "49a5025a8b51badb1bf5de66adcc523b38ef8875da99a09ff2fb35dc78b88d52"
       },
-      "reading_sha256": "7428dc13910b5c52da931b57553d8614ca2bb748d5d6151dd20390948bb758d2"
+      "reading_sha256": "16452ff83b177bd8830a0fb4ef325c38d268f1014d947d20c9226b9a3816a8dd",
+      "edition": "v1_archived"
     },
     {
       "id": "gap-publication",
@@ -557,7 +582,8 @@
         "zh": "429fd0ee49ce133c5a70d1feddc5b17ca85a4e8a6ef94ff2b2a012d658611265",
         "en": "17907679bb6e94ae44c8e359115e524892d5d385e329a923c85a79b28217d8b2"
       },
-      "reading_sha256": "5d6ed9d3238022e3580f41bcce6c0ef97a06792cd72106d74de9139acc9aaa72"
+      "reading_sha256": "4656d68f2d3fb41ed6ea3cf27f294e6111543cb277db611027385f9b770a1611",
+      "edition": "v1_archived"
     },
     {
       "id": "mimi-bits",
@@ -577,8 +603,9 @@
         "zh": "65bb8dd490f3a382751515c3612414b7678ba53ad37354325b90efb9c86a240c",
         "en": "59dc87ab823d25d2130155cc2e5dd86204aac41a6b6cb81c2290fe176fe3f4df"
       },
-      "reading_sha256": "a83da9a8f9855717bdf477c6f831f7e47484cba9d78fb5e5da6261bb16da67d4",
-      "ordered": false
+      "reading_sha256": "d1de5de0e94e4b6d5992a22115f60ae146c6517115497876fb5c7a1a0820c8fa",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "mimi-window",
@@ -668,10 +695,10 @@
       "boundary": "仅核该表的 16 层重建结果，UTMOS 仍为代理指标。",
       "ordered": true,
       "text_sha256": {
-        "zh": "f5efe85248825cd2278fc21ebb31b05781de2eb3e28fff43e354cc51f1fa3d4f",
-        "en": "7e95acfb50445cf1167d9a5a626d5fa40471eb2eb2bac78923189a629eeb7018"
+        "zh": "502415e622acfb7278a78a97f0589c6b62e71ef03fd9b1b967b1977b750e06a9",
+        "en": "4ff77d283aa8898733f67ed3d713ea54db9bd824dfc54e1480233d11d47cdac8"
       },
-      "reading_sha256": "63dee4634bad291181ba22fbd83179093251c43a7413e3588ef257d7508b1384"
+      "reading_sha256": "0686f3893bf3b285526e82cd03439b1371f764fdc98a7c6c426b5ec3915fa0a0"
     },
     {
       "id": "moshi-delay",
@@ -694,7 +721,8 @@
         "zh": "6dfb80c7c8415c9000f89c1c920fbad378fbcd5943a6180456060632b7d0a007",
         "en": "f6471a13bef18449ada98d021ccf63ee1a844861b2a4899517b4e7222e4e7c0a"
       },
-      "reading_sha256": "a37590ad2e79c609a92df7a540bffaf945f8a9405ec87d221efc300f9f65c63e"
+      "reading_sha256": "172013dc2ef7ef7aaf4bb36e267fd68172fc878a89529d4357d733f54f6e06cb",
+      "edition": "v1_archived"
     },
     {
       "id": "whisper-frontend",
@@ -718,8 +746,9 @@
         "zh": "503ef62566aa1a88ff245f94119b90c04114a95ba4d61b87dda456728698dd3f",
         "en": "c928a58a3d2dde6056550eeb3caa02696bfa99723fead92741437ceef58d4e6d"
       },
-      "reading_sha256": "8364dd37f09700f27fe72e385cdf5bfa4639065cc90d8234b4f2f900a215355a",
-      "ordered": false
+      "reading_sha256": "9ac2aa090afe77e55aef1e92261c60829cd8027d016b13fdcae5216569c7014c",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "encodec-segments",
@@ -807,8 +836,9 @@
         "zh": "196e8160b7e6479f5b8e636d29250aafd8e9dd4da4b21591de50eec97d715226",
         "en": "8eada4ee1840b34d9da0276f6e4413c2102cc34881f7408052124c6aefdb3e5a"
       },
-      "reading_sha256": "ff5d8fe176da5a4b3f595198e6346629417fa94828f43e3536d596de228300e3",
-      "ordered": false
+      "reading_sha256": "e5aa5ecedc5c1398c945e363a25e99b716ac66da96c49484470a43f1282d6f80",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "vap-discrete",
@@ -830,8 +860,9 @@
         "zh": "d3254f4af0a248803f1a0d0244653245af1a9924d90a86a79b239f93bb7ba269",
         "en": "524d0c7ef0f56f23d24d3290fc3ffa02bdaf4db65a44e86bf823bc95b5a2fd84"
       },
-      "reading_sha256": "dd426a3e628a5313c75a7a2c9981b430f2745b9b98cb3632d950c0143cf566e4",
-      "ordered": false
+      "reading_sha256": "3e5aae88b3312a84a5a34266d3b1dea5be7b9839c28ea0f528d5263d7ec4bb01",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "vap-shift",
@@ -851,7 +882,8 @@
         "zh": "66afa28589ed2959c93ea3dce4854214853a1237d8095b22f59ad592014501e7",
         "en": "17167dde6b518ccd1dfd8625384d4f1da81459f170326eb2ec2fee129fc11cf1"
       },
-      "reading_sha256": "44682f98743c652dcbcc98e291472bed29153ed5bc8397567e7cba3bc3f06adf"
+      "reading_sha256": "56a2b15212cedef077c3c5fc53a54db174128ed95f9763b68f82fc99759b3203",
+      "edition": "v1_archived"
     },
     {
       "id": "cpwer-assignment",
@@ -893,8 +925,9 @@
         "zh": "a75e7dee354b827158d916d8fb2187485a22a9881f75c65c147b09ae5a4ca1d9",
         "en": "61c756a9496e2245fdcb2243df1a0bcb3670c7806464cb64cc37ff52625f4a7e"
       },
-      "reading_sha256": "9c8c90c6b68322566833b50a52de6cbb22385864a0e6e5a0b9212053edd040e1",
-      "ordered": false
+      "reading_sha256": "4e5d7050387394d230a3db4492656d2a297ea2d91601dd86590237251ddf4f20",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "gander-generation",
@@ -964,7 +997,8 @@
         "zh": "e4f991f05370397cb060ac97d46a3d802ef91f2086023a6bd4b7e5bf1e7f671c",
         "en": "75d3b912db7fd859d737cce2490043c6ba4799b43a22a1f8243438d013d8aace"
       },
-      "reading_sha256": "8d194d9079db730abb65f63c6fc301647228ae3d038ca9a31acb77ec3af5b356"
+      "reading_sha256": "5fb9c3c71fa9def01faddfbc9a64c4b6cf0e21602f3ae47fe221c43de93ac77c",
+      "edition": "v1_archived"
     },
     {
       "id": "rt-hit",
@@ -985,7 +1019,8 @@
         "zh": "21afc6db677d36e28cfc74046acdccbf2f3d09c6700f9aeb14352246683c1e3f",
         "en": "c9ba2b7fbf1a5915d31f0cefadb8a23d3d48b3d150b084ab216472a3bdc1ad6f"
       },
-      "reading_sha256": "56605d47707cf7274f9e6ad7e6014511bc32acc38188340048eb13a92e440933"
+      "reading_sha256": "eccb0c85fb5750c9f8b7b2ec0db130950a5e8eeb1f9df39f3aa86663f19001cd",
+      "edition": "v1_archived"
     },
     {
       "id": "rt-miss",
@@ -1007,7 +1042,8 @@
         "zh": "8fa08bb4da310fbc897f3fe6ee5aae3859210eeda6a7c78e638cdc6474504716",
         "en": "392854c1b901a4757046afe628b461a8a89c86aec2c26ac59031bf4386413c91"
       },
-      "reading_sha256": "e81ce192927f4f2d76b55a633f3feb778bd4a82095763115f930ae40adf1f5fd"
+      "reading_sha256": "7ad11025012b5a06b3e509529620709e13513fa3980a154ff3424b1259f5f6f0",
+      "edition": "v1_archived"
     },
     {
       "id": "rt-cap",
@@ -1028,8 +1064,9 @@
         "zh": "8f027ce1e8f3e1160bfefd47af89c6eb677bdfd459f654d6f5e734e76d9d49fa",
         "en": "b853870b082ef16258cb619cbc0f1e78e1577f783ebefbe365dfa8545b0c2090"
       },
-      "reading_sha256": "5e85a267c9a4a4010694b9f272306f00c72b15f457ee54b873034537365749ff",
-      "ordered": false
+      "reading_sha256": "aef99fd1d7fe5746cad9e28e61d882492d8f04451b02521a4a617bee50c0cfd4",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "rt-truncate",
@@ -1045,10 +1082,10 @@
       "statement": "打断后以被打断项目的标识、内容索引和已播放时长请求截断。时间单位为毫秒。",
       "boundary": "接口未承诺精确的逐词边界。本书按词时戳计算的是本地模拟值。",
       "text_sha256": {
-        "zh": "3115ee98e9eb697493b997f2fb60454744ecb7459ccbfa2613ca4247812389d4",
-        "en": "3aaba782ae9010a3ab726f6c20af23a011855d2ec8cc24308a3a0c156eaf9cfe"
+        "zh": "b153c3870343bf6b2fc0529fd516c89a455fd1244b59896291259a13af61b4dc",
+        "en": "9580ce1bc9893fea8fb43171c74e6e3c9dca4d00edeca4b839fa8a5aaff47c1e"
       },
-      "reading_sha256": "0e52eae2c7335724526ff646b91c3e1fc360660ed80ba548e48d44342bff42d9",
+      "reading_sha256": "780b627d9093fb7a81af55b92d4461f11126374981dd0beec5af6a948caa876b",
       "ordered": false
     },
     {
@@ -1070,8 +1107,9 @@
         "zh": "3115ee98e9eb697493b997f2fb60454744ecb7459ccbfa2613ca4247812389d4",
         "en": "3aaba782ae9010a3ab726f6c20af23a011855d2ec8cc24308a3a0c156eaf9cfe"
       },
-      "reading_sha256": "bff389216b2acdada2a2b18f91d0b3cbe6f6d8362959c6653483296d57c0af39",
-      "ordered": false
+      "reading_sha256": "ddca0d9a331fdbb6ec08ab03c3e36fb6858e21a4d00bc30e4fb4175fcadb5fd5",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "twilio-format",
@@ -1091,7 +1129,8 @@
         "zh": "af48a820608b06122b7a383e3c9131591e052398f67415b35df993f52e2e3834",
         "en": "07fde26f160a50bbd0113f53bb47b5d61a93bd871dbd5da7453b7195bd8bc790"
       },
-      "reading_sha256": "9db1fbb2065b442731b1749bb538d7dd6f6a02787d32ebec8dfecf38bbead3a5"
+      "reading_sha256": "1015359964a2e77a4b17b07ab9ff6edcdf9a9ea6d0b96983681fc04d12db8055",
+      "edition": "v1_archived"
     },
     {
       "id": "rtp-pcm",
@@ -1109,10 +1148,10 @@
       "statement": "PCMA 和 PCMU 每样本 8 位。按 8000 Hz 单声道，载荷为 64000 bps。",
       "boundary": "未计 RTP 头、传输层或重传开销。",
       "text_sha256": {
-        "zh": "37828258481a9f8b7cc9da7ae2305aed9eabc2142348f64d42735071d4c4b454",
-        "en": "97730a668da53abfdaa9ef878fa25a9e11201fbd2c2daef05538785097326869"
+        "zh": "03a44cf1330841d4bba2bd5bb6e0a6b8e04037bd40c1f17a678776f3bd841419",
+        "en": "98a13ffae6c6739b72003d881fab17c39913b161a2be867a3def55c35ca42313"
       },
-      "reading_sha256": "6e773ca9ef12810b99354a9afbcc0b2bce50ad244b45b26b11ba6109e57f9832"
+      "reading_sha256": "e36ab86461fc325bfd49ad7bd8efe959f480afd40d60ea2f927e9ee67358aca7"
     },
     {
       "id": "rtp-dtmf",
@@ -1131,8 +1170,9 @@
         "zh": "37828258481a9f8b7cc9da7ae2305aed9eabc2142348f64d42735071d4c4b454",
         "en": "97730a668da53abfdaa9ef878fa25a9e11201fbd2c2daef05538785097326869"
       },
-      "reading_sha256": "678380596245fd1dc73382af83e441f08906997bccd15c10a5d09b305bde5eeb",
-      "ordered": false
+      "reading_sha256": "829cb155def74776ce17b4a5ba945c0d8e7e49f25a324c66e25cad03e55cdd51",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "opus-rate",
@@ -1152,7 +1192,8 @@
         "zh": "914472d7991c79a5cc0f08e4bed64362f4fd9ceed3a5ae65c6a299a63a675c39",
         "en": "1ff90af5584adfc84d868441e899170b38fe7dd3049a9d6ca39e711c41ad12b8"
       },
-      "reading_sha256": "f2172fcf9fd7fe54fe15efd98ae0d84493f3fc380d97341ad71afb4dec17203c"
+      "reading_sha256": "93796280a8336f1e29e83149aee13160a078fa8268179b5285e70aa7f9cb7080",
+      "edition": "v1_archived"
     },
     {
       "id": "fdb-three-metrics",
@@ -1174,7 +1215,8 @@
         "zh": "28558446f4fc8a91653093e589b8277d32c56be9a191640cc0b32c5ceaf0e91a",
         "en": "bf712e936b708d7bc0bd20b4b6f0d84afa8c23210c1fe1aceebca0b94e652356"
       },
-      "reading_sha256": "3d87bf590401f9cae8b1c1e5b2641b17de0abd7478fd4587033fa3a0dbf746d3"
+      "reading_sha256": "7b51d1a5d3d1144ae3b89598574532a1235be4753986226914859f13e4eb1db1",
+      "edition": "v1_archived"
     },
     {
       "id": "fdb-turn",
@@ -1198,7 +1240,8 @@
         "zh": "a10e05a49faefae373cae1e5a4d0dd35aa189466c8a464b22e8b62790909c8ba",
         "en": "9805aeab29e6677000b3bb6dbb4aa437236d1cbb16f313cfae8e1a44d9759655"
       },
-      "reading_sha256": "5f5132253f0fca51da883096c5ce115573aba643415d4789b2e7a63cfb0912c8"
+      "reading_sha256": "4dc809a33c79b770b5fd91c0944a50f353b6150ef4596380f43650ecae548a8e",
+      "edition": "v1_archived"
     },
     {
       "id": "fdb-cascaded",
@@ -1219,7 +1262,8 @@
         "zh": "45f85bc8e3f2bd656cce1894292ec48f6f0597815be5e9edaa87d779ea95a001",
         "en": "f82e385e0350bb70d556ea9327bdd00a7024a9c784a8b5df7e11ea7f83335539"
       },
-      "reading_sha256": "99ddab25b7f63681a29d928406c7c37daa89eb6d3465288d0dc3f12e3d1b0a7e"
+      "reading_sha256": "756944d8de8d36c49b96238c92c5a9b7ec614288821afc77e2cc22a9a6e629cb",
+      "edition": "v1_archived"
     },
     {
       "id": "gb-date",
@@ -1239,7 +1283,8 @@
         "zh": "849b38ced58627734eb35275bdcd2e3e9611b6d296564d0f32370a369e8541c0",
         "en": "f53b5a01a94564fb5ca9c60021aad4162637ef9b91356738c754f459480fb65e"
       },
-      "reading_sha256": "aaf7078818f9e562ab0f6539fd39abc048dc95c9a7a5a719b5a03b9543f9a62d"
+      "reading_sha256": "9e75e2ccce3dfc4053cc96b05162b66967c794e0f44aad222cf70888edbfb1ca",
+      "edition": "v1_archived"
     },
     {
       "id": "audioseal-bits",
@@ -1259,7 +1304,8 @@
         "zh": "62fc20fbb63d0b7aa09c6b9be72b7345d87feac57446ddfef0fe25c3a837b08b",
         "en": "10a2c68b8d8a6482240dcb3d17782c15fbff9a1e93ab1c4b3dd5624dedca965d"
       },
-      "reading_sha256": "86cbc9311337d015a366e1412a7e924d95e3aabdc2855a4dbc687c717a25fffd"
+      "reading_sha256": "3af1002abd9fd86ef3f2e40deb11900b1c4f8509f3355d79b23f88cff56ecc4b",
+      "edition": "v1_archived"
     },
     {
       "id": "marvel-input",
@@ -1279,7 +1325,8 @@
         "zh": "e517a771b62fc752e56344d1e3062fb3c8a554fd04983595619552fb22e9825a",
         "en": "40b62809661e8fa8f70b6172445a7651e26d2d5300dc81213f654ca11410e69f"
       },
-      "reading_sha256": "0d52b0f748097b440a1b788da28856c9c189a72e6e17632dd4a84671e90778e0"
+      "reading_sha256": "7a6b4d0ce927afd17ced72dddf20a8cd93112a2caf345a7f3b1775931bfe9d3a",
+      "edition": "v1_archived"
     },
     {
       "id": "coppock-matching",
@@ -1299,7 +1346,8 @@
         "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
         "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "54b9ecfd68e3f5b014a7caf758d662e10997d00fa1249499cae8ae43190bbbc2"
+      "reading_sha256": "9af7cb6fc395ccb60227fbcc226291261a3965bd5a3111bcd449f42df37beab2",
+      "edition": "v1_archived"
     },
     {
       "id": "hipaa-subjects",
@@ -1319,7 +1367,8 @@
         "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
         "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "7f4c811c9e8109d8f6f3649596727a8b481a837931e2a72b9a1630c4ea13cd1b"
+      "reading_sha256": "8ff940d187dcb9fc3a04658462fdb336902819704d6dc0a49174794ec585f063",
+      "edition": "v1_archived"
     },
     {
       "id": "gdpr-scope",
@@ -1339,7 +1388,8 @@
         "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
         "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
       },
-      "reading_sha256": "3228fd99b7be736a7f0dd4349c7cbbad43d883edaea79d28dad11c1c5e43dba1"
+      "reading_sha256": "e6fbcc5aab6850343bb1b0df424cdc128a3190e85294559e798d796cecc869d3",
+      "edition": "v1_archived"
     },
     {
       "id": "pccp-scope",
@@ -1355,10 +1405,10 @@
       "statement": "PCCP 涉及对器械的计划变更，并受预期用途等条件限制。",
       "boundary": "没有认定所有教学模型必须提交 PCCP，也没有判断具体产品的医疗器械身份。",
       "text_sha256": {
-        "zh": "1d1fe4e11df9e95b8059b09344dd7252d45ddfb60e2126da39c5a86978e585bf",
-        "en": "061c3f6cf0d9da0a7adff09d9ea6d485db8d689aec29c191820d4efc279a655b"
+        "zh": "28b4e0675a9104eac34833cc4d8299acb9024169119d9d0a7f18f16caa1f88c3",
+        "en": "42a4d10aa279f00eea377b5cc89e081ccfb846d66cf7a57e441f96fdda598de3"
       },
-      "reading_sha256": "e55a8b575021afc94505920a738f5f119dd6a7436ced17538e558c455e2fb77c"
+      "reading_sha256": "c1188cfab16d883ef8d2ff53696c7ed2fdb4711e61a31ca3226d65538e7dfb8b"
     },
     {
       "id": "card-calibration",
@@ -1383,7 +1433,8 @@
         "zh": "205bc2fbe5c32c1a428939fb6d58db77e42706546150cfa70a0eab95b555e2b4",
         "en": "3e157e234a672e16b673b8117c72ce8a45aa436330ab019160c2ccb503959d12"
       },
-      "reading_sha256": "704c7f61366fad62f2c84e46cbdf50e77a0b38f551571b446b5f7412c9322b0a"
+      "reading_sha256": "669aa2fe494424a6e2e50a9676bbf5094c52644da292783ef6eee0fac7d547a7",
+      "edition": "v1_archived"
     },
     {
       "id": "card-table",
@@ -1408,7 +1459,8 @@
         "zh": "205bc2fbe5c32c1a428939fb6d58db77e42706546150cfa70a0eab95b555e2b4",
         "en": "3e157e234a672e16b673b8117c72ce8a45aa436330ab019160c2ccb503959d12"
       },
-      "reading_sha256": "de34b2d258f9a4b5c98c611bbb377aa9a8ca1a26c47f9043693e08c9ac0753be"
+      "reading_sha256": "ff708b64fb28aecaed6077c4c7c622e97dc211623f959545866bc95316b97568",
+      "edition": "v1_archived"
     },
     {
       "id": "littlejohn-step",
@@ -1429,8 +1481,9 @@
         "zh": "f868f8cc4427285837ceb25ad820e6ff27e764f5f8e523621668fb8e4868cf69",
         "en": "85a74375baef74641bedb99e3cd46c212105ee63a9c02a85c289a5a3228eba0e"
       },
-      "reading_sha256": "d846c59d802cda6b8bcc4d9396c82f1775f6e0f285b3626b0ed6811326f1d77d",
-      "ordered": false
+      "reading_sha256": "3077ee110e43d19dd1b10fd61b70ff69e55f6470cb112c28c9b75c5e96308f15",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "littlejohn-budget",
@@ -1450,8 +1503,9 @@
         "zh": "9f0de1ac79aa0830dc9b2fcfe3a4b7125b8086681aba017b283c10b8e9582eed",
         "en": "3248a597790c459294692682c66709e99b69021bd4fddf00de80614a55b67e09"
       },
-      "reading_sha256": "bc8bff10134918f60cf31cf7b3e8b2f24dc6b9baf216a6e3573b76a29f742d9e",
-      "ordered": false
+      "reading_sha256": "277739d96d2b1bffaa6a634641ed30ace5dedf7c3d2f5a69e80305c49d7c55c4",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "rt-25-turns",
@@ -1473,7 +1527,8 @@
         "zh": "317de5c4d880d46abd12463d39c9ce05485f81241a3ed8e02a6aa3b3dda30b52",
         "en": "bc8f6382d1023877a977b323bc4bf28c5effc8c238f6e9958ff363422eabe3ea"
       },
-      "reading_sha256": "cb6c88ecfc5444e4ce6fa83f7e56c68754ffbd1d7ac602a75ac8bc886e98d35b"
+      "reading_sha256": "0ef560cd50260a9fc2555fe429e86050acb8d6ad9d136ca15a9b50690e927dc7",
+      "edition": "v1_archived"
     },
     {
       "id": "wav2vec-contrast",
@@ -1490,10 +1545,10 @@
       "statement": "通过对比学习从干扰项中辨认真实的量化目标，使用上下文特征进行预测。",
       "boundary": "该配置感受野为 400 个采样点。感受野时长不同于相邻帧中心间隔。",
       "text_sha256": {
-        "zh": "e099b53b199db0638709873bf6ae3a65a68bc106ed25ef3600a08893954f7d3d",
-        "en": "1e7db1c91749264527d1bec5b9736936594898269655294b59c53da55f31fdbd"
+        "zh": "3ea477bf32d075a7af8dd27e8dfdcb58a339c84afdf0debb2294aaa565d37ee0",
+        "en": "0abda86a3358e2d891a796c5000ae0ef10b69ce4385bc3628a17ec0e3954e549"
       },
-      "reading_sha256": "b43938485fccd148b15d50f57b1a2c40c5ec5da29439f50eae18da7ef2f3af73"
+      "reading_sha256": "d72f7b25e8bd09b17d741a0e87351ff794eb0e66d6df37a2c31d13e4663bc9f9"
     },
     {
       "id": "hubert-labels",
@@ -1513,7 +1568,8 @@
         "zh": "2cd87b2805b7ada575f7dae1bd7ef6b106d154803c8d05da26cb3b929534ecdc",
         "en": "5c9d5a07b1f0025959131d778e8f313e9b41906a66d18e5b4e777b86581eaccb"
       },
-      "reading_sha256": "37a8a11c361c4a3a18073c02bb56512433c2d4d8c649839596eca75132ce8bb2"
+      "reading_sha256": "7016edb10a979082f870f46d280838ef4c95e2b47636f008e859bb050e281527",
+      "edition": "v1_archived"
     },
     {
       "id": "whisper-training",
@@ -1534,8 +1590,9 @@
         "zh": "503ef62566aa1a88ff245f94119b90c04114a95ba4d61b87dda456728698dd3f",
         "en": "c928a58a3d2dde6056550eeb3caa02696bfa99723fead92741437ceef58d4e6d"
       },
-      "reading_sha256": "97aec96fa2c78e913cb7ed7fed7e23b5e9f1349e5a558d7ce81615d6041f6a1a",
-      "ordered": false
+      "reading_sha256": "a25660eb7bd2e9dbf2b10efa4e88dae5137cf675793e265118b5dd0d971f2b3c",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "encodec-balancer",
@@ -1552,10 +1609,10 @@
       "statement": "在解码输出处考察不同损失的梯度，利用梯度范数的指数滑动平均调节相对贡献。",
       "boundary": "此处核对尺度归一化机制，绝对更新幅度还受总缩放与优化器影响。",
       "text_sha256": {
-        "zh": "bdea1f73a0353eb6e67073aa3b2ce260876c77c5376875d36d696fb051db90fe",
-        "en": "32b951eeb2dc0ca7d311e41bbb7dbb5bd99380660043003494a2b2a3de395d47"
+        "zh": "7e372cb3a9ab79ccf35d0d42c59decb3ba02389451d212b63cb6419390f008b3",
+        "en": "bec15d44cf72af8c56700c7e3bbb25daf7a429b9264f17cc39dd08a42e6c8fa4"
       },
-      "reading_sha256": "546ffd03975e12829180af6fb4161ed0fbafb0901bf75d6fddefaf62275f24e4",
+      "reading_sha256": "787b062b3c314b7a3529e27be49fe49b86c289f5fa645795efba33489dd8e706",
       "ordered": false
     },
     {
@@ -1573,10 +1630,10 @@
       "statement": "借助成对偏好和参考策略构造二分类目标，直接优化策略。",
       "boundary": "原论文讨论语言模型。音频序列的粒度和长度归一化属于附加设计。",
       "text_sha256": {
-        "zh": "7a51e155f81d5f927783f00e8a827c1cb411a66546d266edd3a37f8e1dcf8627",
-        "en": "fdf4f0128e849cf5924c196ba7c6b6fdea861c3ced1413e6d24c40372d09b4a1"
+        "zh": "5c42e05fbbcbb53c04f07b4447013dadf6f9a835ada893f95d93cc35733ddb12",
+        "en": "5b6b4637dba0b37a5f80eb875ab0dfbb390a09d4f8c0e26e4dee0452d3ccddc7"
       },
-      "reading_sha256": "e27f0f709d45412c9a68644ecc02173c02bca460a2574e2bc31939e1a2d4c0dd"
+      "reading_sha256": "3b1af1eddd821aac44e54d7086120b70022f2163db63fd31d94bab363611926c"
     },
     {
       "id": "grpo-outcome",
@@ -1593,10 +1650,10 @@
       "statement": "同一问题的一组奖励减去组内均值，再除以组内标准差。结果监督时同一输出的各 token 共用该优势。",
       "boundary": "零方差需要实现另行处理。原文不为任意音频模型的显存比例背书。",
       "text_sha256": {
-        "zh": "5c56b13ce6d2fd98272273a244c34b375b74c04459d894ad149969e16160da5e",
-        "en": "fe1bba467ac30b77ce0246fc9807ec6aee9b22d2bf2ef70bd867f6763708f524"
+        "zh": "7e6abd665f2be4a6869fa2c8008d6b2c68b3587d9a722b436cd02e94f73cdabd",
+        "en": "393b8c3ca2a3c1e96f5df516474155f671885b33a0d61e14b38df95bd3a02243"
       },
-      "reading_sha256": "252ae51f445284ac0d94095a260e9cf14c7745a5699cf554cd5e7ff834b19990",
+      "reading_sha256": "78e49f6d52e1a602105d8d5867d0e1e3185768d819c0588e9679c1a9325cd278",
       "ordered": false
     },
     {
@@ -1627,7 +1684,8 @@
         "zh": "017ae3bddcefb8563654fd2396041efd3632d009e5afe9ed043120215f8948d7",
         "en": "b9c8d2c6eb1bc26bfea98e2c4674e7a13ef99e10f642e4a32f8e41995babc54d"
       },
-      "reading_sha256": "b2421af0fdd008842147a3bb92f82ebdb61aec6fcefe1f75e007797ae26e0266"
+      "reading_sha256": "5dfc447809066090c17678bb77a2da0f9a13ff89b7727e74c6586db48c10059b",
+      "edition": "v1_archived"
     },
     {
       "id": "tau-phonic",
@@ -1657,7 +1715,8 @@
         "zh": "9a291852c8d78995373c0cb47786de04eb56981004710cbf53619acabdeee7fe",
         "en": "56516c6e2ea13bf70d4f75f40164344f1acf652d7b6408b9be805d8497dc40ca"
       },
-      "reading_sha256": "3838e88924182f477207c6f52b84e58c7993fd64eae3f94fe36523eb605a20e9"
+      "reading_sha256": "005e028b24863f37303cffb6137d7dd1e39cd7b3f9fc2fe97bc158a6ef205528",
+      "edition": "v1_archived"
     },
     {
       "id": "tau-gpt",
@@ -1687,7 +1746,8 @@
         "zh": "9a291852c8d78995373c0cb47786de04eb56981004710cbf53619acabdeee7fe",
         "en": "56516c6e2ea13bf70d4f75f40164344f1acf652d7b6408b9be805d8497dc40ca"
       },
-      "reading_sha256": "41f8f045a6bfc4864ba00562ec08ba4777bc29155a5f9de6abd346435f7c6e3a"
+      "reading_sha256": "b1d2a58cf8539c6eb7a24e22aca65143a4d132d0ad219056053f801c7f7cf875",
+      "edition": "v1_archived"
     },
     {
       "id": "tau-livekit",
@@ -1717,7 +1777,8 @@
         "zh": "017ae3bddcefb8563654fd2396041efd3632d009e5afe9ed043120215f8948d7",
         "en": "b9c8d2c6eb1bc26bfea98e2c4674e7a13ef99e10f642e4a32f8e41995babc54d"
       },
-      "reading_sha256": "be98c64abe14ea3f549d72beaa5501f9cab56777b3ce8ef795e6cadba37f44e2"
+      "reading_sha256": "75e271ba4e584cd965c62883bf6cca103ea2974ad02ae659b0684a0b49e533c2",
+      "edition": "v1_archived"
     },
     {
       "id": "tau-repeat",
@@ -1737,7 +1798,8 @@
         "zh": "c7259312f3cc06688e8fa013688921f498b7976b88cd90f18e878361431d669f",
         "en": "df472cf853f6f562e97af2d7e20b565068cb51e2c458cbdc876f99869e368279"
       },
-      "reading_sha256": "de77c41559e3bc14b9929caf22fee28c04a61f1ab1f00c46663599d6b7786eb9"
+      "reading_sha256": "d2622284dc810b44c1163e19c426034c42bcf8d06306c23a35bf9a7729694675",
+      "edition": "v1_archived"
     },
     {
       "id": "tau-macro",
@@ -1758,7 +1820,8 @@
         "zh": "b162b438b9d80dbd2db030be03f300b9953db61c98681360575f68135a0edca9",
         "en": "3c111f0e261b0d675728e5a0077f1a03f5ee136b1958fa093e270cc721729fea"
       },
-      "reading_sha256": "2273f37f1aee1100bbb0368bdcb37e9f7fcbb9d08ad53e993986a514136c7773"
+      "reading_sha256": "2bcf6b7ca19f3430a3288697f37f5b25a0e38ad6c428f6097c9fd26bafc1bc30",
+      "edition": "v1_archived"
     },
     {
       "id": "tau-voice",
@@ -1780,7 +1843,8 @@
         "zh": "ec90f7be1c85f29412b14f7f8a6b7449268a597db71d7d04e748fbd05333a6c7",
         "en": "9498aed3310f9a097f4f01790baaffc09ba686fc8f79d896c6fa08b2e7ee38fb"
       },
-      "reading_sha256": "93538f1dccc246b62bfb0590bc361f8c36a97dffd5c7921cb0a8e209a76ec750"
+      "reading_sha256": "68e45a6f3e42a79025eb8a5c2835cdfacfdeccdf1dc60c54f901e7666bb7932f",
+      "edition": "v1_archived"
     },
     {
       "id": "mmau-score",
@@ -1801,8 +1865,9 @@
         "zh": "4f4f3b3074f600bf2b970aee9f1fe66e6431b3ad2ffea5f785503c6ed980f002",
         "en": "65784328a103802b606ebbacf45247d2cc6c8a491a0c4b998218c7a8699c65b5"
       },
-      "reading_sha256": "7ed1d0e1f8bac54bebb444fa30531e93c805dd5ebf4ec4eb14c51c796c2d9bd9",
-      "ordered": false
+      "reading_sha256": "97800d637569d467460dccbd902eb107a81eb32edb8e754227430a08bd23ac46",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "mmau-handbook",
@@ -1823,7 +1888,8 @@
         "zh": "4f4f3b3074f600bf2b970aee9f1fe66e6431b3ad2ffea5f785503c6ed980f002",
         "en": "65784328a103802b606ebbacf45247d2cc6c8a491a0c4b998218c7a8699c65b5"
       },
-      "reading_sha256": "b229cbfcf570e0ac6c77314c8afcec6a62c5a957ded92c7afef4f043db7e33ed"
+      "reading_sha256": "5aca817b9c0ebb107a3e35941c65b06280291abc09d8fb9f52c6aecef545abaa",
+      "edition": "v1_archived"
     },
     {
       "id": "mimo-report",
@@ -1843,8 +1909,9 @@
         "zh": "2d6ace0b0a04fa3c698cdc3a6d5eb2c7cb796284e9817cfd840bd05e54a2b873",
         "en": "7191cb29ccf175b5752c53d641b82bfed211a3a06ba2301fc975c6b0100cfd7c"
       },
-      "reading_sha256": "9f82c6b176ddbe2d7143124a56b6d73f1db58020f42e2a356ff950f5c98e1566",
-      "ordered": false
+      "reading_sha256": "7bcb077bda67820423e61bf173c63757cd21d49c9dba41a5dbf75a223d91502a",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "daily-denominator",
@@ -1866,8 +1933,9 @@
         "zh": "6e3ae51130608b676720647744ff093525d9f3d96aa75ec00a36fe1d8602cd87",
         "en": "dcd7ce5a66668bcac19fe7fc16b881c1bd5ff8106c9a0e8ea6799bef40383d4c"
       },
-      "reading_sha256": "54c68609fae74b8e2de3367e41a049ec4eb59e1694b4210094c87c82917c1590",
-      "ordered": false
+      "reading_sha256": "5dd7843b28d7c93fc0a70d530c105dfc05ad2b4d6e7bc22cc1522de842b2ebe4",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "qwen-worldsense",
@@ -1887,8 +1955,9 @@
         "zh": "5409f94c9fe2c2631a5821544902b3762f6baa95a49591f1a55aaf2840058614",
         "en": "ab77fdf35e9be84cee1b2738750cf2ff39c93504d5faa21b084451249e3cf6b3"
       },
-      "reading_sha256": "2cd15d46db6aa6a5f40e9f77a37679163ccb1f96cfd2ad97aa744e8ece185d53",
-      "ordered": false
+      "reading_sha256": "654b00715ba12a45f8a5e7b7ed936d18c3eab6b597b801d964e2f7b90249d945",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "qwen-video-mme",
@@ -1908,8 +1977,9 @@
         "zh": "4ca71ae2384dc04cf62d0e5846cc637ae83bdcd8dddc89d1520bffb9f5a2a824",
         "en": "c3d6cd4578a3cfab06540eb12a7e690e7bacd1f38d325b381549c85d4ca7db3d"
       },
-      "reading_sha256": "5f4dd9b7baac173e4eca04dc0e039b4e4641061dda239e28177bd5a588e977a7",
-      "ordered": false
+      "reading_sha256": "3f6dd0e725b28e8d0b229a3f01b83f5dcb1d60b96c1dc19fe0560512619f958c",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "qwen-voice",
@@ -1929,8 +1999,9 @@
         "zh": "5409f94c9fe2c2631a5821544902b3762f6baa95a49591f1a55aaf2840058614",
         "en": "ab77fdf35e9be84cee1b2738750cf2ff39c93504d5faa21b084451249e3cf6b3"
       },
-      "reading_sha256": "5ac4a0963f20d2ca92a61c571b0b4ed6e24bde72aa2154fbf38127f2c452e16a",
-      "ordered": false
+      "reading_sha256": "9818698226994028aaf51a6431a5545fd838eb642c3bc5a782b83bba6145e77b",
+      "ordered": false,
+      "edition": "v1_archived"
     },
     {
       "id": "tau-exercise",
@@ -1952,7 +2023,8 @@
         "zh": "14857815af900fd338eb5efd4a7cdd2e1e11ce71a163172874039ad7b3d8581e",
         "en": "d07caab64c5be874e836d968fef4c41f1f935260acc3a31e83d00cd07a256f12"
       },
-      "reading_sha256": "6e9dc797d958ca999c78c15ad0b6536522c40795b0f60b4c250686e6d72ddf50"
+      "reading_sha256": "145c81e0ae251eabae406d69ef69b4be0474a4145985bbf89a9fdbf927779deb",
+      "edition": "v1_archived"
     },
     {
       "id": "selection-s1",
@@ -1979,7 +2051,8 @@
         "zh": "dd9dbb685c90cfd895da086ed401589c77ce79eece146375363924309b5b5008",
         "en": "f9ea4dc44b8fd538a0a6908808c974c285eaccd5fa6c250330dfe068836e2ff2"
       },
-      "reading_sha256": "c465abf6565b4b0b0cc1716d8ff7b3aad2e904bf6943ba94bd1ee778bb1ea263"
+      "reading_sha256": "eacab2c83279f3c167f8e5ee7a9f76ed188f592ccc1afe82b9aa0f179c3e95a4",
+      "edition": "v1_archived"
     },
     {
       "id": "selection-s2",
@@ -2003,7 +2076,8 @@
         "zh": "0dade55b83d18176d45370c10b3666bb414f6eab63aba66449bba1d857e91d27",
         "en": "b8fe047f8805c6e3e071d20e697040c9f5814d3c96165b50f3eb4aaa4b147825"
       },
-      "reading_sha256": "22736c8586df47e8be8a952b4e320599e943d0c78976def17b371431b57637cb"
+      "reading_sha256": "ef775d2c97ea8a2db59d659a77de3a4959f73a6a321c0d571747f7e416e0cbc7",
+      "edition": "v1_archived"
     }
   ]
 }

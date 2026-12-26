@@ -457,13 +457,13 @@ $$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \m
 | **FIFO 滑窗双流模型** | 短会话（总帧 $< W$） | 超出滑窗 $W$ 后系统提示被彻底逐出，人设与角色漂移 | PersonaPlex 永久 KV 钉住 + 外存关键结构化事实 |
 | **单通道串行工具调用** | 纯闲聊无外部查库 | 时间锁死音频流中串行执行 `>1 s` API 必留超 `1.5 s` 冷场 | DuplexSLA / VoiceChat 并行轨或第 10 章双脑解耦 |
 
-### 配套动手微玩具与独立习题册（E09-02 ～ E09-18，共 18 题）
+### 配套动手微玩具与独立习题册（E09-01 ～ E09-18，共 18 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E09-02 ～ E09-18）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E09-01 ～ E09-18）**已独立迁入《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy07`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 07`，亲耳对比“双声道全双工回馈误停与回声自打断”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 - **打开本章完整习题与分步解析**：[第 9 章 · 全双工对话、轮次预测与自然打断 · 配套习题册（18 题）](../exercises/ex09_full-duplex-dialogue.md)
-- **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E09-02` 或 `check ch09`
+- **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E09-01` 或 `check ch09`
 
 > **本章 3 句接力棒（递交[第 10 章 · Voice Agent 系统工程](10_voice-agent-engineering.md)）**：
 > 1. 到这里，你已经用五态状态机、自适应 EOT 与双流锁步架构，让模型在实验室里像真人一样在 `200 ms` 节拍内边听边说、区分“嗯嗯”附和与真插话。

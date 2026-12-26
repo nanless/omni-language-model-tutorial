@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -95,7 +95,7 @@ window.MathJax = {
 <li><a href="#sec-3-6">3.6 域外退化、工程选型与配套练习</a></li>
 <li><a href="#sec-3-6-1">3.6.1 域外伪影探针与全章失效边界总账</a></li>
 <li><a href="#sec-3-6-2">3.6.2 六类生产场景编解码器选型起点</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e03-03-e03-20-共-20-题">配套动手微玩具与独立习题册（E03-03 ～ E03-20，共 20 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e03-01-e03-20-共-20-题">配套动手微玩具与独立习题册（E03-01 ～ E03-20，共 20 题）</a></li>
 <li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
 </ul>
 </li>
@@ -1048,13 +1048,13 @@ $$</p>
 <blockquote>
 <p><strong>接力棒 → 第 4 章</strong>：第 2 章与本章联手配齐了全模态听觉的“输入连续编码”与“输出离散编解码”两座底层地基，把声波与整数、连续向量之间的双向转换彻底打通。接下来我们正式走出底层信号表示，进入语言智能的第一场实战——单流怎么精准地“听”。下一章<a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>将从“5 帧拼 <code>"book"</code> 撞墙”的直觉出发，拆透 CTC / RNN-T / TDT / LLM-ASR 四大听写范式、流式防幻觉文本层、实时同声传译，以及鸡尾酒会里的声纹注册目标说话人提取。</p>
 </blockquote>
-<h3 id="h3-配套动手微玩具与独立习题册-e03-03-e03-20-共-20-题">配套动手微玩具与独立习题册（E03-03 ～ E03-20，共 20 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e03-01-e03-20-共-20-题">配套动手微玩具与独立习题册（E03-01 ～ E03-20，共 20 题）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>20 道零 GPU 分阶练习（E03-03 ～ E03-20）</strong>已独立迁入《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>20 道零 GPU 分阶练习（E03-01 ～ E03-20）</strong>已独立迁入《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy02</code> &amp; <code>toy03</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 02</code> 对比 RVQ <code>Q=1</code> 金属电音与 <code>160 ms</code> 硬切喀哒声；运行 <code>.venv/bin/python scripts/omni_lab.py toy 03</code> 对比粗语义量化压平普通话四声 $f_0$（均支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 配套习题册（20 题）</a></li>
-<li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E03-03</code> 或 <code>check ch03</code></li>
+<li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E03-01</code> 或 <code>check ch03</code></li>
 </ul>
 </blockquote>
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
@@ -1069,7 +1069,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

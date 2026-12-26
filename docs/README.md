@@ -2,9 +2,9 @@
 
 > **版次与信息截止**：`2026-12-25`（历史归档如 `errata-2026-12-15.md` 保留原档日期不改写）。
 
-本目录收录《全模态与语音语言模型教程》的 **16 份活跃配套文档 + 1 份历史归档（共 17 份）**，按读者角色严格区隔为**第一部分：读者指南（面向首次学习与动手实验者，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
+本目录收录《全模态与语音语言模型教程》的 **18 份活跃配套文档与数据资产 + 1 份历史归档（含 `docs/beginner_qa.json` 与 `docs/maintainers/denylist-and-governance.md`）**，按读者角色严格区隔为**第一部分：读者指南（面向首次学习与动手实验者，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
 
-This directory indexes **16 active companion documents + 1 historical archive (17 documents total)** for *Omni & Speech Language Model Tutorial* (edition cutoff `2026-12-25`), clearly separated into **Part I: Reader-Facing Guides** (staged as HTML on GitHub Pages) and **Part II: Maintainer & Audit Archives** (SSOT evidence ledgers, QA playbooks, and machine-readable audit records). For agent operational runbooks, see `.agents/skills/` at the repository root.
+This directory indexes **18 active companion documents and data assets + 1 historical archive (including `docs/beginner_qa.json` and `docs/maintainers/denylist-and-governance.md`)** for *Omni & Speech Language Model Tutorial* (edition cutoff `2026-12-25`), clearly separated into **Part I: Reader-Facing Guides** (staged as HTML on GitHub Pages) and **Part II: Maintainer & Audit Archives** (SSOT evidence ledgers, QA playbooks, and machine-readable audit records). For agent operational runbooks, see `.agents/skills/` at the repository root.
 
 ---
 
@@ -17,7 +17,7 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 | [glossary.md](glossary.md) | 中英双语 / Bilingual | 全书 151 条核心术语中英对照与首见章节速查 / Bilingual technical glossary with first-appearance sections. |
 | [learning-path.md](learning-path.md) | 简体中文 / ZH | 四站零 GPU 交互自测路线（配 `scripts/learning_path.py`）/ Four-checkpoint interactive practice guide (ZH). |
 | [learning-path-en.md](learning-path-en.md) | English / EN | English companion to the four-checkpoint interactive practice guide. |
-| [audio-listening.md](audio-listening.md) | 中英双语 / Bilingual | 112 段产出 WAV（基于 18 段真实音频母源）+ 9 段真人锚点核验与离线配对盲听协议 / Audio inventory verification (112 WAVs from 18 real masters + 9 LibriVox anchors) and offline paired listening protocol. |
+| [audio-listening.md](audio-listening.md) | 中英双语 / Bilingual | 全仓 162 段随仓 WAV（18 段母源 + 9 段 LibriVox + 112 段章节对照 + Audio Pack v2 新建 23 段）核验与离线配对盲听协议 / Audio inventory verification (162 bundled WAVs incl. Audio Pack v2) and offline paired listening protocol. |
 | [evidence-review.md](evidence-review.md) | 中英双语 / Bilingual | 268 锁定仓、831 条 arXiv 题录与命题级原始依据检索指南 / Upstream lockfile (268 repos), arXiv reference, and claim-level provenance guide. |
 | [replay-duplex.md](replay-duplex.md) | 中英双语 / Bilingual | 双声道静音回放验证与硬件/真人/辅助技术分层登记表 / Stereo mute replay verification and layered field-test ledger. |
 
@@ -35,8 +35,10 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 |---|---|---|
 | [source-authority.md](source-authority.md) | 中英双语 / Bilingual | 编解码器、`T-Mimi` 量化与 `vLLM-Omni` 延迟三口径全仓唯一事实源（随站点发布包同步打包） / Cross-repo SSOT ledger for codec, quantization, and serving latency metrics (packaged with the static site bundle). |
 | [benchmark-sources.md](benchmark-sources.md) | 中英双语 / Bilingual | 七组 SOTA 矩阵 1,211 字段、88 语料与 88 基准的原表核对指南（随站点发布包同步打包） / Primary-table verification guide for the 7 SOTA matrices (1,211 fields), 88 datasets, and 88 benchmarks (packaged with the static site bundle). |
-| [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 39 对章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 39 bilingual chapter SVGs. |
+| [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 45 对章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 45 bilingual chapter SVGs. |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
+| [beginner_qa.json](beginner_qa.json) | 中英双语 JSON | 96 条初学者高频自然语言问答索引数据，供静态课程站检索与 `sync_ssot_artifacts.py` 校验 / 96-question bilingual natural-language search dataset powering the static site and validated by `sync_ssot_artifacts.py`. |
+| [maintainers/denylist-and-governance.md](maintainers/denylist-and-governance.md) | 简体中文 / ZH | 维护者治理总账：21 个永久禁用 arXiv 编号、6 个退役缩写、易错编号正解与 18 组上游仓库规范迁移路径 / Maintainer governance ledger: 21 denylisted arXiv IDs, 6 retired acronyms, disambiguation table, and 18 canonical repo migrations. |
 
 ### 3. 维护者质检与发布手册 · Maintainer QA & Release Playbooks
 
@@ -46,9 +48,9 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 | [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照）核验说明 / Verification manual for 342 exercise mappings, 751 numeric checks, and 57 transfer controls. |
 | [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | 合订本 PDF 构建比对方法与每版视觉/读屏抽查表（中文主本）/ Bound PDF build comparison and per-release visual/screen-reader checklist (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
-| [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25 版全书结构清单、数据与模型截止口径、18 段真实音频母源明细及关键勘误核对项 / 2026-12-25 edition inventory, benchmark cutoff, 18 real audio masters, and verification entries. |
+| [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25（1.0 基线）勘误清单、18 段真实音频母源明细及 2.0 架构与资产演进总表 / 2026-12-25 (1.0 baseline) errata, 18 real audio masters, and Edition 2.0 evolution summary. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验）、正式双册 PDF 构建（中文 `1,031` 页 / 英文 `1,105` 页，各 `575` 书签）、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks), bound PDF build (`1,031` ZH / `1,105` EN pages, `575` bookmarks each), staging, and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验、45 对 SVG、86 套 / 895 项单测与 4 营 17 项冒烟）、本地双进程正式 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks, 45 SVG pairs, 86 suites / 895 tests + 4 workshops / 17 smoke tests), isolated dual-process local PDF build, staging, and rollback playbook. |
 
 ### 4. `reports/` 机器可读证据台账（核心 13 份） · Machine-Readable Evidence Ledgers
 

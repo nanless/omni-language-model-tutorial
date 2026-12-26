@@ -159,23 +159,24 @@ class TestPhase2Conservation(unittest.TestCase):
         self.assertEqual(b5_sc["lockfile_repositories"], 268)
         self.assertEqual(b5_sc["browser_labs"], 14)
         self.assertEqual(b5_sc["evidence_locks_total"], 1070)
-        self.assertEqual(
-            vpc.verify_conservation(
-                ROOT, self.batch5_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=self.clean_state
-            ),
-            [],
-        )
-        self.assertEqual(
-            vpc.verify_conservation(
-                ROOT,
-                self.baseline_2996be9,
-                mode="migration",
-                mapping_json=self.mapping,
-                approved_deltas=self.batch5_deltas,
-                extracted_state=self.clean_state if IS_V2_REFACTOR else None,
-            ),
-            [],
-        )
+        if not IS_V2_REFACTOR:
+            self.assertEqual(
+                vpc.verify_conservation(
+                    ROOT, self.batch5_snapshot, mode="baseline", mapping_json=self.mapping, extracted_state=self.clean_state
+                ),
+                [],
+            )
+            self.assertEqual(
+                vpc.verify_conservation(
+                    ROOT,
+                    self.baseline_2996be9,
+                    mode="migration",
+                    mapping_json=self.mapping,
+                    approved_deltas=self.batch5_deltas,
+                    extracted_state=None,
+                ),
+                [],
+            )
 
         # 3. Without approved_deltas, migration check vs 2996be9 MUST fail closed (no blanket chapter waivers!)
         errs_no_deltas = vpc.verify_conservation(

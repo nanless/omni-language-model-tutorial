@@ -1,5 +1,7 @@
 # Workbook: Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection
 
+🌐 [简体中文](../exercises/ex15_evaluation-benchmarks-selection.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection](../chapters_en/15_evaluation-benchmarks-selection.md) (**16** exercises: `E15-01–E15-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection](../chapters_en/15_evaluation-benchmarks-selection.md)
@@ -22,7 +24,7 @@ Below are **5 essential core exercises** (covering edit distance, normalization,
 
 #### E15-01 `[Warm-up · Pencil & Paper]`: Minimum Edit Distance WER / CER & Silence-Loop Upper Bound
 
-*Cross-chapter spiral link: connects [Chapter 4 E04-01](../chapters_en/04_asr-translation-speaker.md#e04-01) and [Appendix A E21-15](../chapters_en/21_appendix-symbols-math.md#e21-15).*
+*Cross-chapter spiral link: connects [Chapter 4 E04-01](ex04_asr-translation-speaker.md#e04-01) and [Appendix A E21-15](ex21_appendix-symbols-math.md#e21-15).*
 
 Using Eq. `(15-2)`–`(15-4)`, compare reference `"we test clean speech models on real data"` against `"we build clean speech on real audio data"` to find $N_{\mathrm{ref}}, N_C, N_S, N_D, N_I$, and WER. Then compute WER when 4 loops of `"thank you"` follow `"hello world"`, plus CER on a 7-character Mandarin reference (*jintian tianqi feichang hao*) with 1 deleted and 1 inserted character.
 
@@ -97,12 +99,12 @@ Triggers **`5` `BLOCK`** and **`3` `PASS`**: blocked are `Qwen2.5-Omni-3B` (L2 N
 
 Apply Eq. `(15-10)` to both 6-candidate exercise pools (synthetic teaching figures, not cross-product rankings):
 
-- **Scenario S1** (commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le 0.08\ \mathrm{USD/min}$, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$): (1) `gemini-4-live` (comm, 390 ms, 0.029, 79.6); (2) `gpt-live-1.1` (comm, 320 ms, 0.058, 81.7); (3) `gpt-realtime-2.1-uncached` (comm, 340 ms, 0.152, 76.0); (4) `SelfHost-vLLM-Omni-FP8` (comm, 234 ms, 0.006, 74.0); (5) `Cascaded-PSTN` (comm, 580 ms, 0.040, 78.0); (6) `Freeze-Omni-Local` (NC, 280 ms, 0.010, 68.0).
+- **Scenario S1** (commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le 0.08\ \mathrm{USD/min}$, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$): (1) `gemini-live-1` (comm, 390 ms, 0.029, 79.6); (2) `gpt-live-1.1` (comm, 320 ms, 0.058, 81.7); (3) `gpt-realtime-2.1-uncached` (comm, 340 ms, 0.152, 76.0); (4) `SelfHost-vLLM-Omni-FP8` (comm, 234 ms, 0.006, 74.0); (5) `Cascaded-PSTN` (comm, 580 ms, 0.040, 78.0); (6) `Freeze-Omni-Local` (NC, 280 ms, 0.010, 68.0).
 - **Scenario S2** (commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$; optimize RAM $\downarrow$, chunk $\downarrow$, quality $\uparrow$): (1) `Gemma-3n-E2B-LiteRT` (comm/off, 2.0 GiB, 49 ms, 82); (2) `Gemma-4-Edge-INT4` (comm/off, 2.6 GiB, 55 ms, 86); (3) `Sherpa-Parakeet+Kokoro82M` (comm/off, 0.9 GiB, 28 ms, 78); (4) `MiniCPM-o-4.5-Q4` (comm/off, 6.5 GiB, 85 ms, 89); (5) `Qwen2.5-Omni-3B-Mobile` (NC/off, 2.4 GiB, 60 ms, 80); (6) `Cloud-Gemini-Live` (comm/cloud, 0.1 GiB, 390 ms, 92).
 
 <details><summary>Final Answer</summary>
 
-- **S1**: Gate drops **`3`** (`gpt-realtime-2.1-uncached` over cost, `Cascaded-PSTN` over latency, `Freeze-Omni-Local` NC & under task); remaining 3 are mutually non-dominated: $\mathcal{P}^* = \{\text{gemini-4-live},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$.
+- **S1**: Gate drops **`3`** (`gpt-realtime-2.1-uncached` over cost, `Cascaded-PSTN` over latency, `Freeze-Omni-Local` NC & under task); remaining 3 are mutually non-dominated: $\mathcal{P}^* = \{\text{gemini-live-1},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$.
 - **S2**: Gate drops **`3`** (`MiniCPM-o-4.5-Q4` over `3.0 GiB`, `Qwen2.5-Omni-3B-Mobile` NC, `Cloud-Gemini-Live` non-offline & over latency); remaining 3 form an ascending ladder (`Sherpa 0.9G/78` → `Gemma-3n 2.0G/82` → `Gemma-4 2.6G/86`), all on $\mathcal{P}^*$.
 
 </details>
@@ -113,7 +115,7 @@ Apply Eq. `(15-10)` to both 6-candidate exercise pools (synthetic teaching figur
 
 #### E15-03 `[Warm-up · Pencil & Paper]`: Code-Switched MER vs. Unsafe Whitespace WER & Raw CER
 
-Compare a semantically identical Mandarin–English pair (*"we run a Python Transformer model today, great result"* differing only in `Python`/`python` casing and punctuation) under unsafe whitespace WER, raw CER, and standard MER; then hand-compute whitespace WER, pure CER, and MER for substituting `Whisper → WavLM` inside the 6-unit code-switched phrase *"please open the Whisper model"* (3 Han chars + `Whisper` + 2 Han chars).
+Compare a semantically identical Mandarin–English pair (*"we run a Python Transformer model today, great result"* differing only in `Python`/`python` casing and punctuation) under unsafe whitespace WER, raw CER, and standard MER. Next, hand-compute whitespace WER, pure CER, and MER for substituting `Whisper → WavLM` inside the 6-unit code-switched phrase *"please open the Whisper model"* (3 Han chars + `Whisper` + 2 Han chars).
 
 <details><summary>Final Answer</summary>
 
@@ -173,7 +175,7 @@ $\mathrm{pass}^4$ equals **`52.20%`**, $0.796^4 =$ **`40.15%`** ($\mathrm{pass}^
 
 #### E15-09 `[Warm-up · Pencil & Paper]`: Red Line 3 — Lookahead Causality & Hop-Normalized RTF Audit
 
-*Cross-chapter spiral link: connects [Appendix A E21-08](../chapters_en/21_appendix-symbols-math.md#e21-08).*
+*Cross-chapter spiral link: connects [Appendix A E21-08](ex21_appendix-symbols-math.md#e21-08).*
 
 With hop $D_{\mathrm{hop}}=80\ \mathrm{ms}$, window $D_{\mathrm{win}}=320\ \mathrm{ms}$, single-stream time `65 ms`, lookahead $L_{\mathrm{la}}=2$ frames, and $T(C)=65(1+0.08(C-1))$, compute real $\mathrm{RTF}_{\mathrm{hop}}$, algorithmic latency, and fake $\mathrm{RTF}_{\mathrm{win}}$ at $C=1$ and $C=6$ via Eq. `(15-1)`, comparing with zero-lookahead 4.4 ms `T-Mimi`.
 
@@ -215,11 +217,11 @@ Apply Eq. `(15-10)` to distinguish gate eliminations, `pending` quarantines, dom
 
 #### E15-14 `[★ Advanced · Zero-GPU Lab]`: Bradley–Terry MLE & 200-Resample Bootstrap 95% CIs
 
-Run `E15-14` (seed `2026`, 6 models, 600 matches, true $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$) via Eq. `(15-11)`–`(15-15)` to check Newton gradient infinity norm, Elo scores, 200-bootstrap 95% CI widths, and #1/#2 vs. #2/#3 separation.
+Run `E15-14` (seed `2026`, 6 models, 600 matches, true $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$) via Eqs. `(15-11)`, `(15-12)`, and `(15-15)` to check Newton gradient infinity norm, Elo scores, 200-bootstrap 95% CI widths, and #1/#2 vs. #2/#3 separation.
 
 <details><summary>Final Answer</summary>
 
-Gradient infinity norm **`1.18e-14`**; Elos **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`**; 95% CI widths `[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`. #1 vs. #2 (`109.3` gap) separate cleanly, whereas #2 vs. #3 (`16.4` gap) overlap—judge exact pair significance via the paired-difference 95% CI.
+Gradient infinity norm converges to zero (machine precision); Elos **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`**; 95% CI widths `[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`. #1 vs. #2 (`109.3` gap) separate cleanly, whereas #2 vs. #3 (`16.4` gap) overlap—judge exact pair significance via the paired-difference 95% CI.
 
 </details>
 
@@ -243,7 +245,7 @@ In 12D Gaussians with reference $\mathcal{N}(\mathbf{0}, \mathbf{I}_{12})$ and g
 
 <details><summary>Final Answer</summary>
 
-Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$; naive $n=40$ inflates to **`3.9252`** (`+2.6752` bias), $n=800$ sits at `1.4647`; linear extrapolation ($R^2=\mathbf{0.9975}$) recovers $\mathrm{FAD}_\infty = \mathbf{1.3058}$ (`98%` error cut to **`0.0558`**); rank-deficient $n=8$ clips `-8.08e-16` cleanly to **`12.1162`**.
+Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$; naive $n=40$ inflates to **`3.9252`** (`+2.6752` bias), $n=800$ sits at `1.4647`; linear extrapolation ($R^2=\mathbf{0.9975}$) recovers $\mathrm{FAD}_\infty = \mathbf{1.3058}$ (`98%` error cut to **`0.0558`**); rank-deficient $n=8$ clips the tiny negative machine-precision eigenvalue cleanly to zero, yielding **`12.1162`**.
 
 </details>
 

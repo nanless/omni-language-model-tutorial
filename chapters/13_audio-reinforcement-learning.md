@@ -294,7 +294,7 @@ $$
 
 其中 $g_{t,v} = -\ln(-\ln u_{t,v})$ 为标准 Gumbel 噪声（加噪取 `argmax` 精确等价按原 Softmax 抽奖），$T_g > 0$ 为松弛温度，$\tilde{\mathbf{e}}_t = (\hat{\mathbf{y}}_t^{\mathrm{ST}})^\top \mathbf{E}_{\mathrm{MTR}}$ 为查表嵌入。**直通估计器就一句话**：前向算损失时 $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = 0$，送进冻结 MTR 的是纯硬独热 token；反向求导时只剩 $+\tilde{\mathbf{y}}_t$ 活着，梯度借道软 Softmax 完好穿回 $\mathbf{z}_t$！
 
-原论文 Table 2 报告 DiffRO 在 `CosyVoice 2.0-SFT` 上把英文 `seed-tts-eval` WER 从 `4.26%`（DPO 为 `3.28%`）压至 **`2.57%`**。关键旋钮在于温度 $T_g$（`E13-04`）：$T_g = 0.1$ 过冷会让直通方差飙到 REINFORCE 基线的 **`23×`**；$T_g = 4.0$ 过热又导致前向失真、偏差激增；**`$T_g \in [0.5, 1.0]$` 是最佳作业甜点**（$T_g = 1.0$ 时直通与纯软方差分别低于 REINFORCE `1.3×` 与 `5.1×`，梯度方向余弦 `0.97`）。此外，冻结 MTR 只看离散 token，仍须抽检解码波形以防声码器还原失真。
+原论文 Table 2 报告 DiffRO 在 `CosyVoice 2.0-SFT` 上把英文 `seed-tts-eval` WER 从 `4.26%`（DPO 为 `3.28%`）压至 **`2.57%`**。关键旋钮在于温度 $T_g$（`E13-04`）：$T_g = 0.1$ 过冷会让直通方差飙到 REINFORCE 基线的 **`23×`**；$T_g = 4.0$ 过热又导致前向失真、偏差激增；**$T_g \in [0.5, 1.0]$ 是最佳作业甜点**（$T_g = 1.0$ 时直通与纯软方差分别低于 REINFORCE `1.3×` 与 `5.1×`，梯度方向余弦 `0.97`）。此外，冻结 MTR 只看离散 token，仍须抽检解码波形以防声码器还原失真。
 
 ![图57 DiffRO 温度权衡（前向离散度与反向直通方差）及音频原生离散直通与流匹配/扩散 RL 三路线对比](../figures/fig57_ch11_diffro_gumbel_temp.png)
 

@@ -251,6 +251,7 @@ Figure 37 confirms the experiment: stripping acoustics collapses roughly 40% of 
 Pure-text reasoning operates over clean, unambiguous symbols. Acoustic reasoning must anchor every logical step onto a continuous, overlapped, noisy physical soundscape.
 
 > **RL Black-Box Interface Bridge (full proofs in [Chapter 13](13_audio-reinforcement-learning.md))**:
+>
 > - **RLVR**: scores final answers or timestamp IoU with binary `1/0` rewards.
 > - **GRPO**: samples multiple chains per clip and reinforces only chains beating the group mean (§13.2.1).
 > - **MGRD** (Modality-Grounded Rejection Distillation): applies a dual gate before self-distillation, discarding even correct answers whose reasoning contradicts the raw audio (§13.3.2).

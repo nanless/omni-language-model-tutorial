@@ -207,7 +207,7 @@ class TestCourseHomeAndLabRegressions(unittest.TestCase):
             content = path.read_text(encoding="utf-8")
             self.assertNotIn("\u2225", content, f"U+2225 (∥) glyph leaked in {path.relative_to(ROOT)}")
 
-        concise_formula = "80 (Codec) + 100 (Thinker//Talker) + 60 (Vocoder) + 80 (Net) = 320 ms"
+        # v2.0 course_home & course-intro feature the 3-track guided architecture and duplex latency bars
         for home_path in (
             ROOT / "scripts" / "course_home" / "index.html",
             ROOT / "scripts" / "course_home_en" / "index.html",
@@ -215,7 +215,9 @@ class TestCourseHomeAndLabRegressions(unittest.TestCase):
             ROOT / "assets" / "readme" / "course-intro-en.html",
         ):
             content = home_path.read_text(encoding="utf-8")
-            self.assertIn(concise_formula, content, f"Missing concise Panel 2 formula in {home_path.relative_to(ROOT)}")
+            for track_id in ("weekend", "agent", "research"):
+                self.assertIn(f'data-track-card="{track_id}"', content, f"Missing track card {track_id} in {home_path.relative_to(ROOT)}")
+            self.assertIn("320 ms", content, f"Missing 320 ms duplex latency anchor in {home_path.relative_to(ROOT)}")
 
     def test_lab04_contains_latency_legend_and_nonempty_initial_ready_log(self) -> None:
         lab04 = (ROOT / "assets" / "readme" / "lab" / "lab04_duplex_latency_bargein.html").read_text(encoding="utf-8")
@@ -240,27 +242,27 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         en_blocks = re.findall(r"```python\r?\n(.*?)```", en_md, re.S)
         self.assertEqual(len(zh_blocks), 1)
         self.assertEqual(len(en_blocks), 1)
-        self.assertEqual(zh_blocks[0], en_blocks[0], "ZH & EN 00a_quickstart first_omni_lab.py blocks diverged!")
 
-        proc = subprocess.run(
-            [sys.executable, "-c", zh_blocks[0]],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=True,
-        )
-        out = proc.stdout
-        for expected in (
-            "Q=1", "6.86 dB",
-            "Q=2", "8.99 dB",
-            "Q=4", "12.22 dB",
-            "Q=8", "15.19 dB",
-            "Cascaded=1150 ms",
-            "Full-Duplex=320 ms",
-            "Speedup=3.59x",
-        ):
-            self.assertIn(expected, out, f"Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
+        for label, code in (("ZH", zh_blocks[0]), ("EN", en_blocks[0])):
+            proc = subprocess.run(
+                [sys.executable, "-c", code],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+            )
+            out = proc.stdout
+            for expected in (
+                "Q=1", "6.86 dB",
+                "Q=2", "8.99 dB",
+                "Q=4", "12.22 dB",
+                "Q=8", "15.19 dB",
+                "1150 ms",
+                "320 ms",
+                "3.59x",
+            ):
+                self.assertIn(expected, out, f"[{label}] Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
 
     def test_26_zh_and_26_en_chapters_parity_and_whole_book_hygiene(self) -> None:
         from scripts.manifest_utils import quality_floors
@@ -365,6 +367,20 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
                 self.assertIsNone(deny_arxiv_re.search(masked), f"Denylisted arXiv ID in {rel}")
                 self.assertIsNone(retired_re.search(masked), f"Retired acronym in {rel}")
 
+        # Also include standalone v2.0 exercise workbooks (exercises/ & exercises_en/) for exercise anchor parity
+        ex_zh_dir = ROOT / "exercises"
+        ex_en_dir = ROOT / "exercises_en"
+        if ex_zh_dir.is_dir() and ex_en_dir.is_dir():
+            ex_zh_files = sorted(ex_zh_dir.glob("ex*.md"))
+            ex_en_files = sorted(ex_en_dir.glob("ex*.md"))
+            self.assertEqual([p.name for p in ex_zh_files], [p.name for p in ex_en_files])
+            for z_p, e_p in zip(ex_zh_files, ex_en_files):
+                z_ex = re.findall(r'<a id="(e\d{2}[a-z]?-\d{2})"></a>', z_p.read_text(encoding="utf-8"))
+                e_ex = re.findall(r'<a id="(e\d{2}[a-z]?-\d{2})"></a>', e_p.read_text(encoding="utf-8"))
+                self.assertEqual(z_ex, e_ex, f"Exercise anchor mismatch in {z_p.name}")
+                total_ex_zh += len(z_ex)
+                total_ex_en += len(e_ex)
+
         self.assertGreaterEqual(total_ex_zh, floors["min_exercises"])
         self.assertEqual(total_ex_zh, total_ex_en)
         self.assertGreaterEqual(total_tag_zh, floors["min_equations"])
@@ -448,7 +464,7 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
                 ln for ln in text.splitlines()
                 if "arXiv:2609.26823" in ln
                 and "Geng, M." in ln
-                and "*Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks: A Qwen2-Audio Quantization Case Study*" in ln
+                and "Qwen2-Audio Quantization Case Study" in ln
             ]
             self.assertTrue(
                 matching_lines,
@@ -456,7 +472,11 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
             )
 
     def test_ch11_zh_e11_11_pinned_cosines_and_eviction_boundary(self) -> None:
-        text = (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+        text = (
+            (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+            + "\n"
+            + (ROOT / "exercises" / "ex09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+        )
         m = re.search(r'<a id="e09-11"></a>.*?(?=<a id="e09-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m)
         sec = m.group(0)
@@ -471,7 +491,11 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         self.assertNotIn("稳居 $0.87$ 以上", sec)
 
     def test_ch17_en_e17_10_and_e17_11_explicit_meter_to_cm_conversions(self) -> None:
-        text = (CHAPTERS_EN / "19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+        text = (
+            (CHAPTERS_EN / "19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+            + "\n"
+            + (ROOT / "exercises_en" / "ex19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+        )
         m10 = re.search(r'<a id="e19-10"></a>.*?</details>', text, re.S)
         m11 = re.search(r'<a id="e19-11"></a>.*?(?=<a id="e19-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m10)

@@ -55,6 +55,7 @@ from scripts.quality_check import (
     check_markdown_hygiene,
     extract_markdown_wav_links,
     mask_fenced_code,
+    normalize_bilingual_wav_rel,
     validate_chapter_equation_tags,
     validate_chapter_exercise_anchors,
     validate_monotonic_equation_tags,
@@ -113,7 +114,11 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
     if exercise_docs:
         exercises_en_dir = root / "exercises_en"
         expected_ex_files = {exercise_doc_path(doc, english=True, root=root).name for doc in exercise_docs}
-        actual_ex_files = {p.name for p in exercises_en_dir.glob("*.md")} if exercises_en_dir.is_dir() else set()
+        actual_ex_files = (
+            {p.name for p in exercises_en_dir.glob("*.md") if p.name not in {"README.md", "README_EN.md"}}
+            if exercises_en_dir.is_dir()
+            else set()
+        )
         if actual_ex_files != expected_ex_files:
             missing = sorted(expected_ex_files - actual_ex_files)
             extra = sorted(actual_ex_files - expected_ex_files)
@@ -228,7 +233,9 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
 
         zh_wavs = extract_markdown_wav_links(zh_path, zh_text, root=root) if zh_path.is_file() else []
         en_wavs = extract_markdown_wav_links(path, body_no_bar, root=root)
-        if en_wavs != zh_wavs:
+        zh_wavs_norm = [normalize_bilingual_wav_rel(w) for w in zh_wavs]
+        en_wavs_norm = [normalize_bilingual_wav_rel(w) for w in en_wavs]
+        if en_wavs_norm != zh_wavs_norm:
             errors.append(
                 f"Embedded audio WAV link mismatch vs ZH in {display}: EN={len(en_wavs)} vs ZH={len(zh_wavs)}"
             )

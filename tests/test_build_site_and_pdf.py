@@ -382,14 +382,15 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
             clin_ch["html"],
         )
 
-        # 4. ZH & EN sidebars include data-engineering chapter & hb07 without duplicating its Part heading
+        # 4. ZH & EN sidebars include data-engineering chapter & hub shortcuts without duplicating stage groups
         zh_sidebar = build_site.render_sidebar(manifest, data_ch["html"], zh_toc)
         en_sidebar = build_site_en.render_sidebar_en(manifest, data_ch["html"], en_toc)
         for sidebar in (zh_sidebar, en_sidebar):
             self.assertIn(data_ch["html"], sidebar)
-            self.assertIn("research/07_capstone_voice_agent_and_omni_sft.html", sidebar)
-        self.assertEqual(en_sidebar.count(_html_escape(data_ch["part_en"])), 1)
-        self.assertEqual(zh_sidebar.count(_html_escape(data_ch["part_zh"])), 1)
+            self.assertIn("research/index.html", sidebar)
+            self.assertIn("labs.html", sidebar)
+            self.assertIn("ex00_math-foundations.html", sidebar)
+            self.assertEqual(sidebar.count('data-group="g5"'), 1)
     def test_gfm_details_renders_markdown_math_tables_lists_and_code_in_site_and_pdf(self) -> None:
         sample = (
             "#### E01-01：采样与量化边界\n\n"
@@ -549,16 +550,15 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
     def test_both_sites_have_expected_page_counts_and_permissions(self) -> None:
         self.assertEqual(len(authored_chapters(self.manifest)), 26)
         self.assertEqual(len(authored_research(self.manifest)), 8)
-        interactive_pages = {"glossary.html", "ecosystem.html"}
+        v2_arch = self.manifest.get("v2_architecture") or {}
+        exercise_books = v2_arch.get("exercise_books") or []
+        interactive_pages = {"glossary.html", "ecosystem.html", "labs.html", "index.html"} if v2_arch else {"glossary.html", "ecosystem.html"}
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
             with self.subTest(site=label):
                 actual_pages = set(self.site_data[label])
-                if label == "zh":
-                    self.assertTrue(interactive_pages.issubset(actual_pages))
-                    expected_total = self.expected_page_count + len(interactive_pages)
-                else:
-                    extra_interactive = interactive_pages & actual_pages
-                    expected_total = self.expected_page_count + len(extra_interactive)
+                self.assertTrue(interactive_pages.issubset(actual_pages))
+                # 26 chapters + 8 handbooks + 4 standalone hub pages (index, labs, glossary, ecosystem) + 23 exercise books = 61
+                expected_total = self.expected_page_count + len(interactive_pages) + len(exercise_books)
                 self.assertEqual(len(actual_pages), expected_total)
                 if os.name == "posix":
                     for path in (site_dir, site_dir / "research"):
@@ -641,9 +641,13 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             en_figs.update(ins.figure_ids)
 
         md_ex: set[str] = set()
-        ex_re = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"\s*>\s*</a>')
+        ex_re = re.compile(r'<a\s+(?:id|name)="(e\d{2}[a-z]?-\d{2})"\s*>\s*</a>')
         for ch in authored_chapters(manifest):
             md_ex.update(ex_re.findall((ROOT / "chapters" / ch["file"]).read_text(encoding="utf-8")))
+        ex_dir = ROOT / "exercises"
+        if ex_dir.is_dir():
+            for ex_md in sorted(ex_dir.glob("ex*.md")):
+                md_ex.update(ex_re.findall(ex_md.read_text(encoding="utf-8")))
 
         self.assertGreaterEqual(len(zh_ex), floors["min_exercises"])
         self.assertEqual(zh_ex, md_ex)
@@ -692,7 +696,7 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         # P1-3: Gently tighten bibliography list and pre/table vertical margins to avoid sparse tails
         self.assertRegex(
             css,
-            r"ol\.tutorial-bib-list,\s*ul\.tutorial-bib-list\s*\{[^}]*font-size:\s*0\.89em;[^}]*line-height:\s*1\.40;",
+            r"ol\.tutorial-bib-list,\s*ul\.tutorial-bib-list\s*\{[^}]*font-size:\s*0\.8[79]em;[^}]*line-height:\s*1\.40;",
         )
         self.assertRegex(css, r"pre\s*\{[^}]*margin:\s*0\.65em 0;")
         self.assertRegex(css, r"table\s*\{[^}]*margin:\s*0\.65em 0;")
@@ -706,8 +710,6 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         # must not shrink those chapters' bibliographies into >65% trailing whitespace pages.
         self.assertNotIn('html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list', css)
         self.assertNotIn('html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list', css)
-        self.assertIn('#ch-overview-sec-4 ~ :is(ul, ol) li', css)
-        self.assertIn('#ch-quickstart-sec-15 ~ ul > li', css)
 
     def test_contains_unrendered_math_flags_tex_and_allows_usd_currency(self) -> None:
         must_flag = [
@@ -1223,8 +1225,10 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         from scripts import quality_check_en
         from scripts.manifest_utils import quality_floors
 
-        floor = quality_floors(load_manifest())["pdf_min_pages"]
-        self.assertGreaterEqual(floor, 950)
+        manifest = load_manifest()
+        floor = quality_floors(manifest)["pdf_min_pages"]
+        min_expected = 200 if manifest.get("v2_architecture") else 950
+        self.assertGreaterEqual(floor, min_expected)
         self.assertEqual(quality_check.EXPECTED_PDF_MIN_PAGES, floor)
         self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_PAGES, floor)
 

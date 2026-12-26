@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -412,7 +412,7 @@ x_ok = x_ok - dt * v_rev
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <ul>
-<li><strong>Canonical conversion</strong>: Passing $\alpha = 2.0$ via Eq. <code>(21-4)</code> matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to $8.88 \times 10^{-16}$.</li>
+<li><strong>Canonical conversion</strong>: Passing $\alpha = 2.0$ via Eq. <code>(21-4)</code> matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision.</li>
 <li><strong>Passing <code>3.0</code> directly</strong>: Form B applies $w_{\mathrm{eff}} = 4.0$, inflating output to $[5.2, 3.8]^\top$ (norm $6.440497$) with $L_2$ error $1.562050$.</li>
 <li><strong>Attempting to disable with <code>1.0</code></strong>: Still applies $2\times$ guidance with the same $1.562050$ error.</li>
 </ul>
@@ -486,7 +486,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Simulation matches the closed form to $3.33 \times 10^{-16}$. Shared codec coloration inflates similarity by $+0.116817$; cross-model voice cloning comparisons must lock onto raw-audio $\mathrm{SIM\text{-}o}$.</p>
+<p>Simulation matches the closed form to machine precision. Shared codec coloration inflates similarity by $+0.116817$; cross-model voice cloning comparisons must lock onto raw-audio $\mathrm{SIM\text{-}o}$.</p>
 </details>
 <h3 id="sec-21-5-3">21.5.3 CTC Collapse, Causal Convolution, RoPE Base, GQA Broadcast &amp; WER Traps (E21-11–E21-15)</h3>
 <p><a id="e21-11"></a></p>
@@ -747,7 +747,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>E21-07</code></td>
 <td>CFG $w$ vs. $w-1$</td>
 <td>Implicitly applies $w=4$, err <code>1.5621</code></td>
-<td>Convert $\alpha=w-1$, delta <code>8.88e-16</code></td>
+<td>Convert $\alpha=w-1$, exact match</td>
 <td>Ch 5, Ch 8</td>
 </tr>
 <tr>
@@ -854,7 +854,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex20_clinical-neuro-and-scientific-acoustics.html">← Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="ex22_appendix-guide.html">Workbook · Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

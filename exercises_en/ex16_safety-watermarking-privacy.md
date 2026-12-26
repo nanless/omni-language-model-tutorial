@@ -1,6 +1,8 @@
 # Workbook: Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy](../chapters_en/16_safety-watermarking-privacy.md) (**14** exercises: `E16-04–E16-13`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex16_safety-watermarking-privacy.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy](../chapters_en/16_safety-watermarking-privacy.md) (**14** exercises: `E16-01–E16-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy](../chapters_en/16_safety-watermarking-privacy.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch16`
@@ -173,7 +175,7 @@ Reconstruction SNR stays **`21.55 dB`** (RVQ MSE **`0.0006`**), keeping speech c
 
 <details><summary>Reference Solution</summary>
 
-$\lambda_2 = \mathbf{0.06933}$, two-step decay **`0.91854`**, eigen residual **`8.46e-16`**; Dirichlet energy **`0.0947`** vs. **`0.9766`**. Under **`82.92%`** token rewriting, random hash $z$ collapses from `9.553` to **`0.645`**, while Redwing stays strong from `8.779` to **`6.971`**.
+$\lambda_2 = \mathbf{0.06933}$, two-step decay **`0.91854`**, eigen residual vanishes to machine precision; Dirichlet energy **`0.0947`** vs. **`0.9766`**. Under **`82.92%`** token rewriting, random hash $z$ collapses from `9.553` to **`0.645`**, while Redwing stays strong from `8.779` to **`6.971`**.
 
 </details>
 
@@ -212,7 +214,7 @@ $\lambda_2 = \mathbf{0.06933}$, two-step decay **`0.91854`**, eigen residual **`
 <details><summary>Reference Solution</summary>
 
 1. $\phi_1=0.31416\ \mathrm{rad}\to 0.31416^{0.80}\approx 0.3960\ \mathrm{rad}\implies f_1'\approx\mathbf{1{,}008\ \mathrm{Hz}}$.
-2. $\alpha=1.00$ max error **`1.11e-16`**; $\alpha=0.92$: EER `0.0%`, utility `0.9860`; sweet spot $\alpha=0.82$: same-speaker cosine **`0.8471`**, EER **`60.0%`**, utility **`0.9367`**; aggressive $\alpha=0.72$: EER **`80.0%`**, utility **`0.8673`**.
+2. $\alpha=1.00$ reconstructs identically to machine precision; $\alpha=0.92$: EER `0.0%`, utility `0.9860`; sweet spot $\alpha=0.82$: same-speaker cosine **`0.8471`**, EER **`60.0%`**, utility **`0.9367`**; aggressive $\alpha=0.72$: EER **`80.0%`**, utility **`0.8673`**.
 
 </details>
 

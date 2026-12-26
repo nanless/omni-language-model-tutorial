@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -127,7 +127,7 @@ window.MathJax = {
 <li><a href="#sec-14-6">14.6 Deployment Decision Card, Audition Ledger &amp; Workbook</a></li>
 <li><a href="#sec-14-6-1">14.6.1 One-Page Cloud &amp; Edge Deployment Decision Card</a></li>
 <li><a href="#sec-14-6-2">14.6.2 Audition Audio Inventory (Shared-Gain Verified)</a></li>
-<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E14-01–E14-17, 18 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E14-01–E14-18, 18 Exercises)</a></li>
 <li><a href="#h2-further-reading-primary-references">Further Reading &amp; Primary References</a></li>
 </ul>
 </li>
@@ -403,7 +403,7 @@ S_K &= \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\mathbb{P}(L_{\mat
 S_{\mathrm{spec}}(\alpha, K, \gamma) &= \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} = \frac{1 - \alpha^{K+1}}{(1 - \alpha)(1 + K\gamma)}
 \end{aligned} \tag{14-6}
 $$</p>
-<p>where $L_{\mathrm{acc}}$ is accepted steps per round, $\alpha$ is step acceptance rate, $K$ is draft horizon, and $\gamma$ is draft-to-target step time ratio. Because neighboring audio codec entries sound nearly identical, strict token matching stalls at $\alpha = 0.35$, giving only <strong><code>1.03×</code></strong> speedup at $K=4, \gamma=0.12$. Grouping perceptually equivalent codes into <strong>Acoustic Similarity Groups (ASG, PCG <code>arXiv:2511.13732</code>)</strong> raises acceptance to $\alpha = 0.78$ and lifts net speedup to <strong><code>2.19×</code></strong>. Recent extensions add <strong><code>Speculative Listening</code></strong> (<code>arXiv:2611.06982</code>, drafting ahead during silence for <code>2.6–2.8×</code> speedup with <code>95.3%</code> zero-rewrite silence chunks) and feature-level <strong><code>EAGLE-ASR</code></strong> (<code>arXiv:2610.13506</code>, <code>1.9×</code> faster Whisper). Once high concurrency crosses into the compute-bound regime, parallel verification stops being free and speculative gains vanish.</p>
+<p>where $L_{\mathrm{acc}}$ is accepted steps per round, $\alpha$ is step acceptance rate, $K$ is draft horizon, and $\gamma$ is draft-to-target step time ratio. Because neighboring audio codec entries sound nearly identical, strict token matching stalls at $\alpha = 0.35$, giving only <strong><code>1.03×</code></strong> speedup at $K=4, \gamma=0.12$. Grouping perceptually equivalent codes into <strong>Acoustic Similarity Groups (ASG, PCG <code>arXiv:2511.13732</code>)</strong> raises acceptance to $\alpha = 0.78$ and lifts net speedup to <strong><code>2.18×</code></strong>. Recent extensions add <strong><code>Speculative Listening</code></strong> (<code>arXiv:2611.06982</code>, drafting ahead during silence for <code>2.6–2.8×</code> speedup with <code>95.3%</code> zero-rewrite silence chunks) and feature-level <strong><code>EAGLE-ASR</code></strong> (<code>arXiv:2610.13506</code>, <code>1.9×</code> faster Whisper). Once high concurrency crosses into the compute-bound regime, parallel verification stops being free and speculative gains vanish.</p>
 <hr />
 <h2 id="sec-14-2">14.2 Step 2: Stage Disaggregation and Single-GPU SM Partitioning to Tame p99</h2>
 <p>Step 1 raised average throughput, yet p99 tail latency exploded under load. The reason is architectural mismatch inside one queue: Thinker decode is bandwidth-bound while long-audio prefill and flow-matching vocoders are compute-bound. Sharing one serial queue lets a single <code>400 ms</code> prefill park across the express checkout lane, blocking dozens of <code>80 ms</code> vocoder chunks behind it.</p>
@@ -771,7 +771,7 @@ $$</p>
 <p><strong>Omni-Mini Zero-GPU Checkpoint 9a / 9 (Hop-Normalized RTF &amp; 3-Subsystem Quantization Budget)</strong></p>
 <p>Continuing from <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Checkpoint 8b</a>, lock in hop-normalized RTF and heterogeneous quantization SNR in pure NumPy (package <code>ch13</code>) alongside <code>toy 10</code>:</p>
 <ul>
-<li><strong>Verify reference</strong>: <code>python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04</code> and <code>--exercise E14-07</code>.</li>
+<li><strong>Verify reference</strong>: <code>.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --exercise E14-04</code> and <code>--exercise E14-07</code>.</li>
 <li><strong>Implement student stubs</strong>: Complete <code>todo_e13_04_hop_normalized_rtf</code> and <code>todo_e13_07_hetero_quant_sqnr</code> in <code>codes/chapters/ch13/student/stubs.py</code>, then run <code>--mode student --check-student</code>.</li>
 <li><strong>Next checkpoint</strong>: Proceed to the finale at <a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">Chapter 15 · Checkpoint 9b</a> for evaluation red lines and four-layer license sign-off.</li>
 </ul>
@@ -853,9 +853,9 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E14-01–E14-17, 18 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E14-01–E14-18, 18 Exercises)</h3>
 <blockquote>
-<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>18 zero-GPU exercises (<code>E14-01–E14-17</code>)</strong> live in Volume III.</p>
+<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>18 zero-GPU exercises (<code>E14-01–E14-18</code>)</strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible Failure Micro-Toy (<code>toy 10</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_en.wav</code> to hear vocoder INT4 metallic buzz vs. mixed-precision sibilant clarity (supports <code>--student</code>).</li>
 <li><strong>End-to-End Offline Gate (Workshop 4)</strong>: Run <code>.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline</code> to verify hop-normalized RTF, <code>24 GiB</code> FP8 budgets, and Chapter 16 safety gates in one pass.</li>
@@ -887,7 +887,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_audio-reinforcement-learning.html">← Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

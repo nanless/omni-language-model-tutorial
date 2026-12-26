@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+from html import escape as html_escape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -426,19 +428,91 @@ def guide_links(html: str) -> str:
 
 def rewrite_guide_body(body: str) -> str:
     """Rewrite relative chapter/handbook links and inject the English anchor in rendered guides."""
-    body = re.sub(r'href="\.\./chapters/00_overview\.md(?=["#])', 'href="../site/index.html', body)
+    body = re.sub(r'href="\.\./chapters/00_overview\.md(?=["#])', 'href="../site/00_overview.html', body)
     body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
     body = re.sub(r'href="\.\./codes/chapters/ch00/research/README\.md(?=["#])',
                   'href="../site/research/index.html', body)
     body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
                   r'href="../site/research/\1.html', body)
-    body = re.sub(r'href="\.\./chapters_en/00_overview\.md(?=["#])', 'href="../site_en/index.html', body)
+    body = re.sub(r'href="\.\./chapters_en/00_overview\.md(?=["#])', 'href="../site_en/00_overview.html', body)
     body = re.sub(r'href="\.\./chapters_en/([^"#]+)\.md', r'href="../site_en/\1.html', body)
     body = re.sub(r'href="\.\./codes/chapters/ch00/research_en/README\.md(?=["#])',
                   'href="../site_en/research/index.html', body)
     body = re.sub(r'href="\.\./codes/chapters/ch00/research_en/([^"#]+)\.md',
                   r'href="../site_en/research/\1.html', body)
     return body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
+
+
+def _load_static_evidence_rows(base_dir: Path) -> list[list[str]]:
+    """Load static evidence metadata rows without strict 1.x line-text assertions (v2 fallback)."""
+    rows: list[list[str]] = []
+    titles_path = base_dir / "reports" / "reference_titles.json"
+    titles: dict[str, str] = (
+        json.loads(titles_path.read_text(encoding="utf-8")) if titles_path.is_file() else {}
+    )
+
+    claims_path = base_dir / "reports" / "claim_readings.json"
+    if claims_path.is_file():
+        claims_data = json.loads(claims_path.read_text(encoding="utf-8"))
+        for item in claims_data.get("claims") or []:
+            if not isinstance(item, dict):
+                continue
+            cid = str(item.get("id") or "").strip()
+            ref = str(item.get("reference") or "").strip()
+            title = " · ".join(filter(None, [cid, ref]))
+            review = str(item.get("review") or "static_metadata")
+            statement = str(item.get("statement") or "")
+            boundary = str(item.get("boundary") or "")
+            source = str(item.get("source") or "")
+            locator = str(item.get("locator") or "")
+            doc_id = str(item.get("document") or "")
+            rows.append(["claim", title, f"{review} (v2 static)", statement, boundary, source, locator, doc_id])
+
+    papers_path = base_dir / "reports" / "paper_readings.tsv"
+    if papers_path.is_file():
+        with papers_path.open("r", encoding="utf-8", newline="") as fh:
+            for rec in csv.DictReader(fh, delimiter="\t"):
+                ref = str(rec.get("reference") or "").strip()
+                base_ref = re.sub(r"v\d+$", "", ref)
+                paper_title = titles.get(base_ref) or titles.get(ref) or ""
+                label = f"{ref} · {paper_title}" if paper_title else ref
+                status = (
+                    "原稿 / at review: "
+                    + str(rec.get("verdict_at_review") or "")
+                    + " · "
+                    + str(rec.get("passage") or "")
+                ).strip(" ·")
+                loc = " · ".join(filter(None, [str(rec.get("zh") or ""), str(rec.get("en") or "")]))
+                rows.append([
+                    "paper",
+                    label,
+                    status,
+                    str(rec.get("claim") or ""),
+                    str(rec.get("boundary") or ""),
+                    str(rec.get("source") or ""),
+                    str(rec.get("locator") or ""),
+                    loc,
+                ])
+
+    catalog_path = base_dir / "reports" / "catalog_readings.tsv"
+    if catalog_path.is_file():
+        with catalog_path.open("r", encoding="utf-8", newline="") as fh:
+            for rec in csv.DictReader(fh, delimiter="\t"):
+                key = str(rec.get("id") or rec.get("key") or "").strip()
+                name = str(rec.get("name") or "").strip()
+                loc = " · ".join(filter(None, [str(rec.get("zh") or ""), str(rec.get("en") or "")]))
+                rows.append([
+                    "catalog",
+                    " · ".join(filter(None, [key, name])),
+                    str(rec.get("scope") or ""),
+                    str(rec.get("finding") or ""),
+                    "",
+                    str(rec.get("source") or ""),
+                    str(rec.get("locator") or ""),
+                    loc,
+                ])
+
+    return rows
 
 
 def render_guide_html(
@@ -458,13 +532,33 @@ def render_guide_html(
     body = enhance_tables(rewrite_guide_body(body), english=(language == "en"))
     if stem == "evidence-review":
         from scripts.evidence_search import index_rows, render_search
-        if strict_evidence_search:
-            body = render_search(index_rows()) + body
-        else:
+        v2_enabled = False
+        manifest_path = base_dir / "scripts" / "book_manifest.json"
+        if manifest_path.is_file():
             try:
-                body = render_search(index_rows()) + body
+                v2_enabled = bool(
+                    json.loads(manifest_path.read_text(encoding="utf-8")).get("v2_architecture")
+                )
             except Exception:
-                pass
+                v2_enabled = False
+        try:
+            body = render_search(index_rows()) + body
+        except ValueError as exc:
+            if not strict_evidence_search or v2_enabled:
+                fallback_rows = _load_static_evidence_rows(base_dir)
+                notice = (
+                    '<aside class="callout callout-note" role="note">'
+                    '<p><strong>v2 溯源说明 / v2 Provenance Notice：</strong>'
+                    '当前站点采用 v2 架构重构版，正文结构与行号已全面更新；1.x 历史 '
+                    '<code>reports/claim_readings.json</code> 逐行文本锚点存在漂移，本页已自动切换为静态元数据检索模式，'
+                    '完整展示 <code>reports/claim_readings.json</code>、<code>reports/paper_readings.tsv</code> 与 '
+                    '<code>reports/catalog_readings.tsv</code> 中的原始溯源记录。</p>'
+                    f'<p lang="en">Running in v2 static-metadata fallback mode ({html_escape(str(exc))}).</p>'
+                    '</aside>'
+                )
+                body = notice + render_search(fallback_rows) + body
+            else:
+                raise
     return (
         f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -496,7 +590,8 @@ def stage(directory: Path) -> None:
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
         "assets/audio/audio_peaks.json",
         "assets/audio/real_voice/MANIFEST.json", "assets/audio/real_voice/downloaded/*.wav",
-        "assets/audio/v2/MANIFEST_V2.json", "assets/audio/v2/hero/*.wav", "assets/audio/v2/scenes/*.wav",
+        "assets/audio/v2/MANIFEST_V2.json", "assets/audio/v2/README.md",
+        "assets/audio/v2/hero/*.wav", "assets/audio/v2/scenes/*.wav",
         "assets/audio/real_voice/downloaded/*.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.css", "assets/readme/lab/*.js",
         "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
@@ -505,7 +600,13 @@ def stage(directory: Path) -> None:
         # command self-contained, including both helpers and the package marker.
         "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/shared_content_render.py", "scripts/manifest_utils.py",
         "scripts/site_search.py", "scripts/legacy_redirects.json", "scripts/legacy_redirects.py",
+        "schema/symbols_ssot.json", "schema/glossary_ssot.json",
+        "docs/maintainers/denylist-and-governance.md",
+        "exercises/*.md", "exercises_en/*.md",
         "codes/__init__.py", "reports/snapshots/2026-12.json",
+        "codes/toys/README.md", "codes/toys/__init__.py", "codes/toys/toy*.py",
+        "workshops/README.md", "workshops/__init__.py", "workshops/conftest.py",
+        "workshops/*/__init__.py", "workshops/*/*/*.py", "workshops/*/*/*.yaml",
         "codes/chapters/README*.md", "codes/chapters/ch00/SOURCES.lock.json",
         "codes/chapters/ch00/COVERAGE*.md", "codes/chapters/ch00/THIRD_PARTY*.md",
         "codes/chapters/ch00/upstream/README*.md", "codes/chapters/**/*.py",
@@ -520,6 +621,70 @@ def stage(directory: Path) -> None:
             dest = directory / source.relative_to(ROOT)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, dest)
+
+    optional_patterns = (
+        "workshops/*/*/*.md",
+        "workshops/*/README.md",
+        "workshops/*/pyproject.toml",
+    )
+    for pattern in optional_patterns:
+        for source in ROOT.glob(pattern):
+            if {"__pycache__", "_downloads"}.intersection(source.parts) or not source.is_file():
+                continue
+            dest = directory / source.relative_to(ROOT)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+
+    # Generate lightweight index.html landing pages for staged workshop directories
+    # and assets/audio/real_voice/downloaded/ so directory links resolve cleanly on Pages.
+    dir_indexes: list[tuple[Path, str, str]] = []
+    ws_root = directory / "workshops"
+    if ws_root.is_dir():
+        for ws_dir in sorted(p for p in ws_root.iterdir() if p.is_dir() and re.match(r"^\d{2}_", p.name)):
+            dir_indexes.append(
+                (
+                    ws_dir,
+                    f"workshops/{ws_dir.name}/",
+                    '<a href="../README.md">workshops/README.md</a> · '
+                    '<a href="../../site/research/05_exercises_audio_and_labs.html">HB-05 手册</a> · '
+                    '<a href="../../site/index.html">中文课程站</a> · '
+                    '<a href="../../site_en/index.html">English Site</a>',
+                )
+            )
+    dl_audio_dir = directory / "assets" / "audio" / "real_voice" / "downloaded"
+    if dl_audio_dir.is_dir():
+        dir_indexes.append(
+            (
+                dl_audio_dir,
+                "assets/audio/real_voice/downloaded/",
+                '<a href="../MANIFEST.json">MANIFEST.json</a> · '
+                '<a href="../../../../site/index.html">中文课程站</a> · '
+                '<a href="../../../../site_en/index.html">English Site</a>',
+            )
+        )
+    for target_dir, rel_label, nav_links in dir_indexes:
+        files = sorted(
+            p.relative_to(target_dir).as_posix()
+            for p in target_dir.rglob("*")
+            if p.is_file() and p.name != "index.html"
+        )
+        items_html = "".join(
+            f'<li><a href="{html_escape(rel, quote=True)}"><code>{html_escape(rel)}</code></a></li>'
+            for rel in files
+        )
+        dir_index = (
+            f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{html_escape(rel_label)}</title>'
+            + THEME_INIT_SCRIPT
+            + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;}'
+            'a{color:#1C4A86;}html[data-theme="dark"] body{background:#101419;color:#EAE6DC;}'
+            'html[data-theme="dark"] a{color:#79AEF2;}</style></head><body>'
+            f'<h1><code>{html_escape(rel_label)}</code></h1>'
+            f'<p>{nav_links}</p>'
+            f'<ul>{items_html}</ul></body></html>'
+        )
+        (target_dir / "index.html").write_text(dir_index, encoding="utf-8")
 
     # The offline review commands need the authored Markdown at its original line numbers.
     manifest = json.loads((directory / "scripts/book_manifest.json").read_text(encoding="utf-8"))

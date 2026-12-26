@@ -724,13 +724,13 @@ Here $\mathrm{SNR}_{\mathrm{speech}}$ and $\mathrm{SNR}_{\mathrm{OOD}}$ denote m
 
 > **Baton → Chapter 4**: Together, Chapters 2 and 3 have built both foundations of omni-modal audio—continuous encoders for lossless listening and discrete codecs for fast, click-free synthesis. Now we step up from raw signal representations into our first full language-intelligence task: hearing words accurately from a live acoustic stream. [Chapter 4 · ASR, Post-ASR Text Layer, Simultaneous Translation & Speaker Intelligence](04_asr-translation-speaker.md) starts from a 5-frame `"book"` puzzle to unpack CTC, RNN-T, TDT, and LLM-ASR, builds hallucination-proof streaming text layers and simultaneous translation, and closes with cocktail-party target speaker extraction.
 
-### Hands-On Micro-Toys & Standalone Workbook (E03-03–E03-20, 20 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E03-01–E03-20, 20 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E03-03–E03-20`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E03-01–E03-20`)** live in Volume III.
 >
 - **10-Second Audible Collapse Micro-Toys (`toy02` & `toy03`)**: Run `.venv/bin/python scripts/omni_lab.py toy 02` to hear RVQ `Q=1` metallic buzz and `160 ms` hard-cut clicks, and `omni_lab.py toy 03` to hear coarse quantization flatten Mandarin four-tone $f_0$ (both support `--in your_voice.wav` and `--student`).
 - **Open full workbook & solutions**: [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders Workbook (20 exercises)](../exercises_en/ex03_neural-codecs-tokenizers.md)
-- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E03-03` or `check ch03`
+- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E03-01` or `check ch03`
 
 ## Primary Sources and Further Reading
 

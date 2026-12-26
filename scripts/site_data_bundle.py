@@ -51,6 +51,12 @@ _GLOSSARY_REF_RE = re.compile(
     re.IGNORECASE,
 )
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+_CJK_STRIP_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+_ALIAS_MATH_PAIR_RE = re.compile(r"\$([^$\n]*\\to[^$\n]*)\$")
+
+
+def _strip_cjk(text: str) -> str:
+    return _norm_ws(_CJK_STRIP_RE.sub(" ", text or ""))
 
 
 def _norm_ws(text: str) -> str:
@@ -245,6 +251,17 @@ def _canonical_sha256(obj: Any) -> str:
 
 def serialize_window_bundle(var_name: str, payload: dict[str, Any], *, comment: str) -> str:
     """Serialize payload deterministically into an XSS-safe window.* JS assignment."""
+    if (
+        var_name == "OMNI_GLOSSARY_DATA"
+        and isinstance(payload, dict)
+        and payload.get("lang") == "en"
+        and (
+            not payload.get("labs_lookup")
+            or not payload.get("symbols_ssot")
+            or len(payload.get("collisions") or []) < 18
+        )
+    ):
+        payload = enrich_english_glossary_payload(payload)
     raw_json = json.dumps(
         payload,
         sort_keys=True,
@@ -773,6 +790,245 @@ def parse_glossary_bundle_data(
         {k: v for k, v in payload.items() if k != "bundle_sha256"}
     )
     return payload
+
+
+def _parse_en_legacy_alias_collisions(root: Path = ROOT) -> list[dict[str, str]]:
+    """Extract the 8 P3 legacy-alias retirement rows from English Appendix A (0 CJK)."""
+    appendix_candidates = [
+        root / "chapters_en" / "21_appendix-symbols-math.md",
+        root / "chapters_en" / "21_appendix-symbols-glossary.md",
+    ]
+    appendix_path = next((p for p in appendix_candidates if p.is_file()), None)
+    if appendix_path is None:
+        return []
+    appendix_text = appendix_path.read_text(encoding="utf-8")
+    in_collisions = False
+    out: list[dict[str, str]] = []
+    for raw_line in appendix_text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("### 21.1.2"):
+            in_collisions = True
+            continue
+        if line.startswith("### 21.1.3") or line.startswith("## 21.2"):
+            break
+        if not in_collisions or "\\to" not in line:
+            continue
+        if "legacy alias" not in line.lower() and "alias retirement" not in line.lower():
+            continue
+        for seg in _ALIAS_MATH_PAIR_RE.findall(line):
+            lhs_tex, rhs_tex = seg.split("\\to", 1)
+            lhs_tex = _strip_cjk(lhs_tex).strip()
+            rhs_tex = _strip_cjk(rhs_tex).strip()
+            if not lhs_tex or not rhs_tex:
+                continue
+            lhs_plain = _strip_cjk(_strip_tex_for_plain(f"${lhs_tex}$"))
+            rhs_plain = _strip_cjk(_strip_tex_for_plain(f"${rhs_tex}$"))
+            out.append(
+                {
+                    "symbol_tex": f"${lhs_tex} \\to {rhs_tex}$",
+                    "symbol": f"{lhs_plain} → {rhs_plain}",
+                    "conflict": f"Legacy draft alias ${lhs_tex}$ could collide across chapters",
+                    "canonical": f"Unified onto canonical symbol ${rhs_tex}$",
+                    "plain": _strip_cjk(
+                        _tex_to_readable_plain(
+                            f"Legacy alias retired: {lhs_plain} unified onto {rhs_plain} (matching schema/symbols_ssot.json)."
+                        )
+                    ),
+                    "chapters": "Full book · P3 Legacy Alias Retirement",
+                    "cat": "symbols",
+                    "initial": _initial_bucket(lhs_plain),
+                    "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                }
+            )
+    return out
+
+
+def enrich_english_glossary_payload(
+    payload: dict[str, Any],
+    *,
+    manifest: dict[str, Any] | None = None,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Ensure English glossary_data.js has full parity with ZH (0 CJK):
+
+    - Merges schema/glossary_ssot.json (plain_en, related_labs, group_en, ssot_anchor)
+    - Appends the 8 P3 legacy-alias collision entries so EN collisions == ZH collisions (18)
+    - Attaches strictly-English symbols_ssot (113 capsules) and labs_lookup (14 labs)
+    - Recomputes counts and bundle_sha256 deterministically
+    """
+    if manifest is None:
+        m_path = root / "scripts" / "book_manifest.json"
+        manifest = json.loads(m_path.read_text(encoding="utf-8")) if m_path.is_file() else {}
+    chapter_by_num = _build_chapter_num_map(manifest)
+
+    out = dict(payload)
+    out["lang"] = "en"
+
+    # 1. Merge glossary_ssot.json English metadata onto terms
+    gl_ssot_path = root / "schema" / "glossary_ssot.json"
+    gl_ssot_by_num: dict[str, dict[str, Any]] = {}
+    if gl_ssot_path.is_file():
+        gl_ssot_raw = json.loads(gl_ssot_path.read_text(encoding="utf-8"))
+        for st in gl_ssot_raw.get("terms") or []:
+            if isinstance(st, dict):
+                sid = str(st.get("id") or "").strip().zfill(3)
+                if sid:
+                    gl_ssot_by_num[sid] = st
+
+    terms: list[dict[str, Any]] = []
+    for raw_t in payload.get("terms") or []:
+        t = dict(raw_t)
+        num = str(t.get("num") or "").strip().zfill(3)
+        sr = gl_ssot_by_num.get(num, {})
+        plain_en = _strip_cjk(_tex_to_readable_plain(_strip_md(str(sr.get("plain_en") or ""))))
+        if not plain_en:
+            plain_en = _strip_cjk(str(t.get("plain_en") or t.get("plain") or t.get("def_en") or ""))
+        related_labs = [
+            _strip_cjk(_strip_md(str(lid))).lower()
+            for lid in (sr.get("related_labs") or t.get("related_labs") or [])
+            if str(lid).strip()
+        ]
+        t["plain_en"] = plain_en
+        t["related_labs"] = related_labs
+        t["group_en"] = _strip_cjk(_strip_md(str(sr.get("group_en") or t.get("group_en") or "")))
+        t["ssot_anchor"] = _strip_cjk(_strip_md(str(sr.get("anchor") or t.get("ssot_anchor") or f"term-{num}")))
+        terms.append(t)
+
+    # 2. Ensure all 18 collision entries (10 core + 8 P3 legacy alias retirements)
+    collisions = [dict(c) for c in (payload.get("collisions") or [])]
+    existing_symbols = {str(c.get("symbol") or "").strip() for c in collisions}
+    tooltip_map = {k: dict(v) for k, v in (payload.get("tooltip_map") or {}).items()}
+    for alias_col in _parse_en_legacy_alias_collisions(root=root):
+        if alias_col["symbol"] in existing_symbols:
+            continue
+        col_rec = {"id": f"col-{len(collisions) + 1:02d}", **alias_col}
+        collisions.append(col_rec)
+        existing_symbols.add(col_rec["symbol"])
+        key = col_rec["symbol"].split(",")[0].strip()
+        if key and key not in tooltip_map:
+            tooltip_map[key] = {
+                "id": col_rec["id"],
+                "title": _strip_cjk(_tex_to_readable_plain(f"Symbol Collision · {col_rec['symbol']}")),
+                "def": col_rec["plain"],
+                "ref": col_rec["chapters"],
+                "url": f"glossary.html#{col_rec['id']}",
+                "chapter_url": col_rec["url"],
+                "cat": "symbols",
+            }
+
+    # Add plain_en to term tooltips
+    term_by_id = {t["id"]: t for t in terms if t.get("id")}
+    for tip in tooltip_map.values():
+        t_match = term_by_id.get(str(tip.get("id") or ""))
+        if t_match and t_match.get("plain_en"):
+            tip["plain_en"] = t_match["plain_en"]
+
+    # 3. Strictly-English symbols_ssot (0 CJK)
+    sym_ssot_path = root / "schema" / "symbols_ssot.json"
+    symbols_ssot_items: list[dict[str, Any]] = []
+    symbol_capsules: dict[str, dict[str, Any]] = {}
+    symbols_ssot_rules: list[dict[str, str]] = []
+    symbols_ssot_ruling: dict[str, Any] = {}
+    if sym_ssot_path.is_file():
+        sym_ssot_raw = json.loads(sym_ssot_path.read_text(encoding="utf-8"))
+        raw_ruling = sym_ssot_raw.get("red_team_ruling") or {}
+        if isinstance(raw_ruling, dict):
+            for rk, rv in raw_ruling.items():
+                if rk.endswith("_zh"):
+                    continue
+                if isinstance(rv, str):
+                    symbols_ssot_ruling[rk] = _strip_cjk(_strip_md(rv))
+                elif isinstance(rv, list):
+                    symbols_ssot_ruling[rk] = [
+                        _strip_cjk(_strip_md(str(x))) for x in rv
+                    ]
+                elif isinstance(rv, (int, float, bool)) or rv is None:
+                    symbols_ssot_ruling[rk] = rv
+        for rule in sym_ssot_raw.get("global_rules_n1_n9") or []:
+            if isinstance(rule, dict):
+                symbols_ssot_rules.append(
+                    {
+                        "id": _strip_cjk(_strip_md(str(rule.get("id") or ""))),
+                        "title_en": _strip_cjk(_strip_md(str(rule.get("title_en") or ""))),
+                    }
+                )
+        for s_item in sym_ssot_raw.get("symbols") or []:
+            if not isinstance(s_item, dict):
+                continue
+            sid = _strip_cjk(_strip_md(str(s_item.get("id") or "")))
+            latex_raw = _strip_cjk(_strip_md(str(s_item.get("latex") or "")))
+            sym_plain = _strip_cjk(_tex_to_readable_plain(latex_raw))
+            prim_ch = _strip_cjk(_strip_md(str(s_item.get("primary_chapter") or "")))
+            capsule = {
+                "id": sid,
+                "latex": latex_raw,
+                "symbol": sym_plain,
+                "role": _strip_cjk(_strip_md(str(s_item.get("role") or ""))),
+                "name_en": _strip_cjk(_strip_md(str(s_item.get("name_en") or ""))),
+                "plain_en": _strip_cjk(_tex_to_readable_plain(_strip_md(str(s_item.get("plain_en") or "")))),
+                "unit_en": _strip_cjk(_tex_to_readable_plain(_strip_md(str(s_item.get("unit_en") or "")))),
+                "forbidden_bare": bool(s_item.get("forbidden_bare", False)),
+                "primary_chapter": prim_ch,
+                "url": _resolve_ref_url(prim_ch, chapter_by_num),
+                "disambiguation_en": _strip_cjk(
+                    _tex_to_readable_plain(_strip_md(str(s_item.get("disambiguation_en") or "")))
+                ),
+            }
+            symbols_ssot_items.append(capsule)
+            if sid:
+                symbol_capsules[sid] = capsule
+
+    # 4. Strictly-English labs_lookup (0 CJK)
+    labs_lookup: dict[str, dict[str, str]] = {}
+    for lab_rec in extract_lab_records(manifest, root=root):
+        lid = str(lab_rec["id"]).lower()
+        rel_file = str(lab_rec["file"]).lstrip("/")
+        labs_lookup[lid] = {
+            "id": lid,
+            "badge": _strip_cjk(lab_rec["badge"]),
+            "title_en": _strip_cjk(lab_rec["title_en"]),
+            "chapters": _strip_cjk(lab_rec.get("chapters", "")),
+            "file": rel_file,
+            "url_en": f"../{rel_file}?lang=en",
+        }
+
+    counts = dict(payload.get("counts") or {})
+    counts["terms"] = len(terms)
+    counts["symbols"] = len(out.get("symbols") or [])
+    counts["symbols_ssot"] = len(symbols_ssot_items)
+    counts["collisions"] = len(collisions)
+    counts["rules"] = len(out.get("rules_n1_n9") or [])
+    counts["tooltips"] = len(tooltip_map)
+    counts["labs"] = len(labs_lookup)
+
+    out["counts"] = counts
+    out["terms"] = terms
+    out["collisions"] = collisions
+    out["symbols_ssot"] = {
+        "count": len(symbols_ssot_items),
+        "red_team_ruling": symbols_ssot_ruling,
+        "global_rules_n1_n9": symbols_ssot_rules,
+        "symbols": symbols_ssot_items,
+        "capsules": symbol_capsules,
+    }
+    out["labs_lookup"] = labs_lookup
+    out["tooltip_map"] = tooltip_map
+    out["bundle_sha256"] = _canonical_sha256(
+        {k: v for k, v in out.items() if k != "bundle_sha256"}
+    )
+    return out
+
+
+def parse_glossary_bundle_data_en(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Compile the strictly-English glossary bundle with full parity against ZH."""
+    from scripts import build_site_en
+
+    base = build_site_en.parse_glossary_bundle_en(manifest, root=root)
+    return enrich_english_glossary_payload(base, manifest=manifest, root=root)
 
 
 # ---------------------------------------------------------------------------
@@ -2060,6 +2316,26 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
             errors.append(f"{name} contains unescaped <script> tag")
         if "\u2028" in js or "\u2029" in js:
             errors.append(f"{name} contains raw line/paragraph separator")
+
+    # Verify English glossary symmetry (terms/symbols/collisions/symbols_ssot/labs_lookup + 0 CJK)
+    try:
+        gl_en = parse_glossary_bundle_data_en(manifest, root=root)
+    except Exception as exc:
+        errors.append(f"failed to compile English glossary bundle: {exc}")
+    else:
+        for count_key in ("terms", "symbols", "symbols_ssot", "collisions", "rules", "labs"):
+            if gl_en["counts"].get(count_key) != gl["counts"].get(count_key):
+                errors.append(
+                    f"EN/ZH glossary count mismatch for {count_key}: "
+                    f"EN={gl_en['counts'].get(count_key)} vs ZH={gl['counts'].get(count_key)}"
+                )
+        if not gl_en.get("labs_lookup"):
+            errors.append("EN glossary bundle missing labs_lookup")
+        if not (gl_en.get("symbols_ssot") or {}).get("symbols"):
+            errors.append("EN glossary bundle missing symbols_ssot")
+        js_en = serialize_window_bundle("OMNI_GLOSSARY_DATA", gl_en, comment="glossary_data.js (EN)")
+        if _CJK_STRIP_RE.search(js_en):
+            errors.append("EN glossary_data.js contains stray CJK characters")
 
     return errors
 

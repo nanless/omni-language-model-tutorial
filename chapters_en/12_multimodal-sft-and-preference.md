@@ -17,7 +17,7 @@
 > - **Same formatting prompt**: You ask aloud for today's weather in under 15 words as a JSON object. The assistant rambles for 80 words and drops the closing brace completely.
 > - **The culprit is not hearing—it is post-training erosion**: Teaching auditory compliance without washing away native text intelligence is the central mission of this chapter.
 
-A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-multimodal-pretraining.md) pretraining conveyor belt still faces the first post-training gate: **SFT catastrophic forgetting and offline preference mismatch**. We move in four steps: protect base text intelligence (§12.1), build leak-free multi-stream packing (§12.2), land offline preference alignment (§12.3), and select frameworks and runnable workshops (§12.4). Ten zero-GPU exercises live in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py) alongside the end-to-end runnable workshop [`workshops/03_omni_sft_data_and_lora/`](../workshops/03_omni_sft_data_and_lora/).
+A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-multimodal-pretraining.md) pretraining conveyor belt still faces the first post-training gate: **SFT catastrophic forgetting and offline preference mismatch**. We move in four steps: protect base text intelligence (§12.1), build leak-free multi-stream packing (§12.2), land offline preference alignment (§12.3), and select frameworks and runnable workshops (§12.4). Ten zero-GPU exercises live in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py) alongside the end-to-end runnable workshop [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md).
 
 ### Chapter Quick Index
 
@@ -26,7 +26,7 @@ A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-
 | Voice tax, five anti-forgetting defenses, and `50%` text replay ([§12.1](#sec-12-1)) | Eq. (12-1) (folded: (12-2)–(12-5)) | Fig. 12-SVG-2, [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | `E12-01`–`E12-03` |
 | Synthetic dialogue, multi-stream masks, and `varlen` packing ([§12.2](#sec-12-2)) | Eqs. (12-7)–(12-8) | Fig. 166 (links to Fig. 148) | `E12-04`–`E12-07` |
 | Offline preferences: DPO sign flip, SimPO fix, and KTO ([§12.3](#sec-12-3)) | Eqs. (12-9)–(12-12) | Fig. 12-SVG, Fig. 157 | `E12-08`–`E12-10` |
-| Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/03_omni_sft_data_and_lora/) |
+| Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
 
 ---
 
@@ -102,7 +102,7 @@ Two practical rules close the decision: if product policy demands **strictly zer
 
 <details data-pdf-mode="open-compact"><summary>Optional Derivation: Multi-Domain Temperature Scaling and First-Order Forgetting-Recovery ODE (for E12-01 and E12-02)</summary>
 
-1. **Multi-domain temperature review (links to Ch. 11 §11.5.3, verified in `E12-01`)**: For $D$ domains of size $\{N_d\}_{d=1}^{D} > 0$ and mixing temperature $T_{\mathrm{mix}} > 0$:
+**(1) Multi-domain temperature review (links to Ch. 11 §11.5.3, verified in `E12-01`)**: For $D$ domains of size $\{N_d\}_{d=1}^{D} > 0$ and mixing temperature $T_{\mathrm{mix}} > 0$:
 
 $$
 p_d(T_{\mathrm{mix}})
@@ -117,7 +117,7 @@ H(p) = -\sum_{d=1}^{D} p_d(T_{\mathrm{mix}})\ln p_d(T_{\mathrm{mix}})
 \tag{12-3}
 $$
 
-2. **First-order linear forgetting-recovery pedagogical ODE (verified in `E12-02`)**: Idealizing text retention $r_{\mathrm{txt}}(s) \in [r_{\min}, 1]$ as linear relaxation with forgetting rate $\gamma_f$, recovery rate $\gamma_r$, and total rate $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$:
+**(2) First-order linear forgetting-recovery pedagogical ODE (verified in `E12-02`)**: Idealizing text retention $r_{\mathrm{txt}}(s) \in [r_{\min}, 1]$ as linear relaxation with forgetting rate $\gamma_f$, recovery rate $\gamma_r$, and total rate $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$:
 
 $$
 \frac{d r_{\mathrm{txt}}}{ds} = -\gamma_f (1 - \rho)\left(r_{\mathrm{txt}} - r_{\min}\right) + \gamma_r \rho \left(1 - r_{\mathrm{txt}}\right)
@@ -260,7 +260,7 @@ Even after Stage 4 SFT, autoregressive speech models suffer **exposure bias**: t
 
 **Core intuition: why does $\pi_{\mathrm{ref}}\exp(r/\beta)$ let us cancel out the reward model?**
 
-1. **What does the optimal policy look like?** Maximizing reward $r(x, y)$ while staying close to reference policy $\pi_{\mathrm{ref}}$ under KL penalty $\beta_{\mathrm{DPO}}$ admits a unique closed-form Gibbs reweighting solution:
+**Step 1 — What does the optimal policy look like?** Maximizing reward $r(x, y)$ while staying close to reference policy $\pi_{\mathrm{ref}}$ under KL penalty $\beta_{\mathrm{DPO}}$ admits a unique closed-form Gibbs reweighting solution:
 
 $$
 \pi^*(y \mid x) = \frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y \mid x)\,\exp\!\left(\frac{r(x, y)}{\beta_{\mathrm{DPO}}}\right)
@@ -268,7 +268,7 @@ $$
 
 Here $\pi^*(y \mid x)$ is the optimal policy, $\pi_{\mathrm{ref}}(y \mid x)$ is the frozen reference probability, $r(x, y)$ is the latent reward, $\beta_{\mathrm{DPO}} > 0$ controls KL stiffness, and $Z(x)$ is the normalizing partition function over all possible replies. In plain English: **start from the old model's probability $\pi_{\mathrm{ref}}(y \mid x)$, multiply high-scoring replies by a large factor $\exp(r(x,y)/\beta_{\mathrm{DPO}})$ and weak replies by a small factor, then divide by the total sum $Z(x)$ so probabilities sum back to `1`.**
 
-2. **Invert for reward—and watch $Z(x)$ vanish**: Taking logs gives $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$. Computing $Z(x)$ over every possible audio sequence is intractable. Because DPO **only subtracts the loser's score from the winner's score for the exact same prompt $x$**, the identical $\beta_{\mathrm{DPO}}\ln Z(x)$ terms cancel out cleanly—turning the policy's own log-probability ratio into an implicit judge.
+**Step 2 — Invert for reward and watch $Z(x)$ vanish**: Taking logs gives $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$. Computing $Z(x)$ over every possible audio sequence is intractable. Because DPO **only subtracts the loser's score from the winner's score for the exact same prompt $x$**, the identical $\beta_{\mathrm{DPO}}\ln Z(x)$ terms cancel out cleanly—turning the policy's own log-probability ratio into an implicit judge.
 
 This yields the DPO implicit reward margin $\Delta_{\mathrm{DPO}}$, objective, and adaptive gradient:
 
@@ -338,7 +338,7 @@ Here $\lvert y_w \rvert$ and $\lvert y_l \rvert$ are winner and loser token leng
 > - **Loser per-step average**: $-4 / 2 = \mathbf{-2}$.
 > - **SimPO average gap**: $(-1) - (-2) = \mathbf{+1}$, permanently positive. Whenever $\gamma < \beta_{\mathrm{SimPO}}$, the net margin stays firmly positive and length can never fool the optimizer (`E12-09` verifies exact invariance across `160 vs 80` and `320 vs 160` lengths).
 
-Keep two boundaries in mind. First, because SimPO drops $\pi_{\mathrm{ref}}$, long training or high learning rates can drift timbre and pacing—use small learning rates and early stopping. Second, **naming disambiguation**: **SimPO** (`2405.14734`) is offline preference optimization, whereas simultaneous translation paper `arXiv:2610.35042` (originally drafted as `SimPOTrans`, now renamed **SimEvolve** in Chapter 4 §4.3.4) is an unrelated algorithm.
+Keep two boundaries in mind. First, because SimPO drops $\pi_{\mathrm{ref}}$, long training or high learning rates can drift timbre and pacing—use small learning rates and early stopping. Second, **naming disambiguation**: **SimPO** (`2405.14734`) is offline preference optimization, whereas simultaneous translation paper `arXiv:2610.35042` (originally drafted as `SimPOTrans`, now renamed **SimEvolve**) is an unrelated algorithm.
 
 ![Figure 12-SVG: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
 
@@ -403,7 +403,7 @@ In `E12-10` ($\beta_{\mathrm{KTO}}=0.2, z_0=0.25$), a liked sample incurs loss `
 
 ### 12.4.2 Offline Fine-Tuning Frameworks and Runnable Workshop
 
-Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/03_omni_sft_data_and_lora/)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md):
+Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md):
 
 | Offline Framework | Core Positioning | Best Starting Point |
 |---|---|---|
@@ -412,7 +412,7 @@ Framework versions and supported model matrices are kept live in the [Ecosystem 
 | **`TRL`** | Lightweight Hugging Face trainers for custom loss overrides | Custom multi-stream masks and preference variants |
 | **`Lhotse` + `SLAM-LLM`** | Million-hour Shar sharding, bucketing, and modular speech adapters | Data preprocessing pipelines and lightweight encoder tests |
 
-**Bundled Runnable Workshop ([`workshops/03_omni_sft_data_and_lora/`](../workshops/03_omni_sft_data_and_lora/))**: Connects Chapters 11–12 curation, replay, and LoRA into a zero-GPU loop in three steps:
+**Bundled Runnable Workshop ([`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md))**: Connects Chapters 11–12 curation, replay, and LoRA into a zero-GPU loop in three steps:
 
 | Script (`workshops/03_omni_sft_data_and_lora/src/`) | Core Action | Chapter Link & Acceptance Signal |
 |---|---|---|
@@ -430,7 +430,7 @@ Framework versions and supported model matrices are kept live in the [Ecosystem 
 
 > To keep the core chapter focused on principles without spoiling solutions inline, all **10 zero-GPU exercises (`E12-01`–`E12-10`)** live in Volume III.
 >
-> - **End-to-end runnable workshop**: Run [`workshops/03_omni_sft_data_and_lora/`](../workshops/03_omni_sft_data_and_lora/) for curation, projector alignment, and `50%` text replay, or run `.venv/bin/python scripts/omni_lab.py toy 08` to test distribution preservation.
+> - **End-to-end runnable workshop**: Run [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) for curation, projector alignment, and `50%` text replay, or run `.venv/bin/python scripts/omni_lab.py toy 08` to test distribution preservation.
 > - **Open full workbook & step-by-step solutions**: [Chapter 12: Multimodal SFT, Anti-Forgetting Defenses & Offline Preference Alignment Workbook (10 exercises)](../exercises_en/ex12_multimodal-sft-and-preference.md)
 > - **Verify student code**: `.venv/bin/python scripts/omni_lab.py check E12-02` or `check ch12`
 

@@ -134,6 +134,12 @@ def documents(manifest):
                 base = folder if language == "zh" else folder.with_name(folder.name + "_en")
                 path = base / doc["file"]
                 yield (doc["id"], language), (path.as_posix(), (ROOT / path).read_text(encoding="utf-8").splitlines())
+    if manifest.get("v2_architecture"):
+        titles_path = ROOT / "reports/reference_titles.json"
+        if titles_path.is_file():
+            title_lines = titles_path.read_text(encoding="utf-8").splitlines()
+            yield ("v1_archive", "zh"), ("reports/reference_titles.json#zh", title_lines)
+            yield ("v1_archive", "en"), ("reports/reference_titles.json#en", title_lines)
 
 
 def line_contexts(doc, lines):
@@ -166,6 +172,8 @@ def index_references(docs, denylist):
     """Repeated links on the same line count once per spelling."""
     hits = defaultdict(list)
     for (doc, language), (path, lines) in docs.items():
+        if doc == "v1_archive":
+            continue
         for number, line, context in line_contexts(doc, lines):
             for base, version in dict.fromkeys(ARXIV.findall(line)):
                 if base not in denylist:
@@ -273,6 +281,7 @@ def claim_rows(ledger, docs, titles, repos=None):
         if ledger.get("schema") == 2 or "text_sha256" in row:
             require(isinstance(digests, dict) and set(digests) == {"zh", "en"},
                     f"{key}: missing bilingual text digests")
+        is_v1_archived = row.get("edition") == "v1_archived"
         locations = []
         for lang in ("zh", "en"):
             path, lines = docs[row["document"], lang]
@@ -287,6 +296,15 @@ def claim_rows(ledger, docs, titles, repos=None):
                     versions = {v for base, v in ARXIV.findall(line) if base == ref[1] and v}
                     require(not versions or versions == {ref[2]}, f"{key}: conflicting version in {path}:{i}")
                 matching.append((i, line))
+            if is_v1_archived:
+                if digests:
+                    require(isinstance(digests[lang], str) and re.fullmatch(r"[0-9a-f]{64}", digests[lang]),
+                            f"{key}: invalid archived text_sha256 for {lang}")
+                if len(matching) == 1 and (not digests or sha256(matching[0][1].encode("utf-8")).hexdigest() == digests[lang]):
+                    locations.append(f"{path}:{matching[0][0]}")
+                else:
+                    locations.append(f"{path}#v1-archived")
+                continue
             require(matching, f"{key}: cannot locate {terms} in {path}")
             require(len(matching) == 1, f"{key}: ambiguous location in {path}: {[i for i, _ in matching]}")
             line_number, passage = matching[0]
@@ -335,6 +353,8 @@ def coverage(docs, hits, claims):
         )
     rows = []
     for (doc, lang), (path, lines) in docs.items():
+        if doc == "v1_archive":
+            continue
         for number, line, context in line_contexts(doc, lines):
             if context == "code":
                 continue
@@ -368,9 +388,13 @@ def coverage(docs, hits, claims):
     )
 
 
-def check_title_index(hits, titles):
-    require(set(hits) == set(titles) and all(t.strip() for t in titles.values()),
-            f"review title index changes: {sorted(set(hits) ^ set(titles))}")
+def check_title_index(hits, titles, *, allow_archived_titles=False):
+    if allow_archived_titles:
+        require(set(hits) <= set(titles) and all(t.strip() for t in titles.values()),
+                f"unindexed arXiv references in chapters: {sorted(set(hits) - set(titles))}")
+    else:
+        require(set(hits) == set(titles) and all(t.strip() for t in titles.values()),
+                f"review title index changes: {sorted(set(hits) ^ set(titles))}")
     one_sided = [base for base, rows in hits.items() if {r["language"] for r in rows} != {"zh", "en"}]
     require(not one_sided, f"one-sided reference IDs: {sorted(one_sided)}")
 
@@ -395,7 +419,7 @@ def main():
             docs = dict(documents(manifest))
             hits = index_references(docs, set(manifest["denylisted_arxiv_ids"]))
             titles = read_json("reports/reference_titles.json")
-            check_title_index(hits, titles)
+            check_title_index(hits, titles, allow_archived_titles=bool(manifest.get("v2_architecture")))
             ledger = read_json("reports/claim_readings.json")
             require(ledger.get("schema") == 2, "expected claim ledger schema 2")
             claims = claim_rows(ledger, docs, titles, repos)

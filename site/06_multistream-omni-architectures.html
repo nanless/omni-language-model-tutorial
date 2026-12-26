@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -77,7 +77,7 @@ window.MathJax = {
 </li>
 <li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html" class="active">第 6 章 · 多流自回归与统一全模态主干架构</a>
 <ul class="toc-sub">
-<li><a href="#h2-先行对决-原生端到端早融合-交错注意力-vs-适配器拼接-encoder">先行对决：原生端到端早融合 / 交错注意力 vs. 适配器拼接（Encoder–Projector–LLM）</a></li>
+<li><a href="#sec-6-0">6.0 先行对决：原生端到端早融合 / 交错注意力 vs. 适配器拼接（Encoder–Projector–LLM）</a></li>
 <li><a href="#sec-6-1">6.1 多流自回归因子分解：展平、并行、延迟模式与 RQ-Transformer</a></li>
 <li><a href="#sec-6-1-1">6.1.1 物理直觉：步数、帧内耦合与首帧延迟的“不可能三角”</a></li>
 <li><a href="#sec-6-1-2">6.1.2 极小手算玩具例：$T_a=4,\ Q=4$ 阶梯网格与原理图对照</a></li>
@@ -194,7 +194,7 @@ window.MathJax = {
 <p>想象一场实时音视频对话：摄像头每秒送来两帧画面，麦克风每秒送来数十个声学 token，而人开口说话的语速只有每秒三四个文字 token。模型既要在两三百毫秒内边看边听、立刻答话，又不能因为学了发声而把原本的数学与代码推理能力丢掉。</p>
 <p>前五章已备齐单模块积木：第 2～3 章把声波压成连续特征与多层残差向量量化（RVQ）码本，<a href="04_asr-translation-speaker.html">第 4 章</a>打通“单流怎么听”，<a href="05_tts-speech-generation.html">第 5 章</a>打通“单流怎么说”。本章实现“听说合脑”：先从第一性原理拆解“原生早融合 vs 适配器拼接”的路线分歧，再依次攻克多流排布（§6.1）、单流词表竞争（§6.2）、双脑解耦与三维挂钟（§6.3）、稀疏 MoE 与定长磁力黑板（§6.4），最后给出商业/开源选型可行域与单卡显存避坑账本（§6.5–§6.6）。全量 268 仓模型、商业价目与停服清单见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>。</p>
 <hr />
-<h2 id="h2-先行对决-原生端到端早融合-交错注意力-vs-适配器拼接-encoder">先行对决：原生端到端早融合 / 交错注意力 vs. 适配器拼接（Encoder–Projector–LLM）</h2>
+<h2 id="sec-6-0">6.0 先行对决：原生端到端早融合 / 交错注意力 vs. 适配器拼接（Encoder–Projector–LLM）</h2>
 <p>动手堆叠多流主干之前，全模态架构师面临的第一道分岔路口是：<strong>到底该让一个原生早融合主干从第 1 层就同时吞咽音、视、文交错序列（如 Chameleon、Gemma 4 12B Unified），还是保留专用编码器 + 轻量投影器拼接成熟文本 LLM（如 Qwen3-Omni、MiniCPM-o 4.5、Gemma 4 E2B/E4B）？</strong> 这不是审美偏好，而是由四条第一性原理决定的硬权衡：</p>
 <ol>
 <li><strong>模态梯度阻抗失配（Modality Gradient Impedance Mismatch）</strong>：声学帧率远高于文本，连续频谱或高频残差码本的梯度幅值、局部相关性与文本截然不同。原生早融合把高能耗声学梯度直接灌进第 1 层共享权重，极易引发注意力点积发散与词表打分漂移，必须配套 <code>QK-Norm</code>、<code>z-loss</code> 与跨模态梯度平衡（见 §6.2.4）；适配器拼接则用独立编码器与降采样投影器充当“声学缓冲阀”，先滤去底噪并把帧率压到 <code>6.25–12.5 Hz</code>，极大降低了主干训练震荡。</li>
@@ -836,7 +836,7 @@ $$</p>
   = R_{\mathrm{global}}
 \end{aligned} \tag{6-31}
 $$</p>
-<p>此外，<a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> 配独立 <strong>Spatial AuT</strong> 读取一阶全景声（FOA）保留声源方向相位（见<a href="18_spatial-array-enhancement-bridge.html#e18-08">第 18 章 <code>E18-08</code></a>）。</p>
+<p>此外，<a href="https://arxiv.org/html/2609.25611v1#S2.SS1">Qwen3.8-Omni-Flash</a> 配独立 <strong>Spatial AuT</strong> 读取一阶全景声（FOA）保留声源方向相位（见<a href="ex18_spatial-array-enhancement-bridge.html#e18-08">第 18 章 <code>E18-08</code></a>）。</p>
 <h3 id="sec-6-4-4">6.4.4 <code>[★★ 进阶选读]</code> 时频块聚合（Patching）原理</h3>
 <p>当音频编解码帧率高于 <code>12.5 Hz</code> 且码本较深（如 <code>25 Hz × 8</code> 层 = <code>200 tok/s</code>）时，除了错位排布与深度子网，还有一条高度通用的架构原语——<strong>时频块聚合（Patching）</strong>：在主干入口前加一层轻量块编码器，一口气把连续 $P$ 帧、每帧 $Q$ 层共 $P \times Q$ 个声学码元揉成 <strong>1 个宏时间步</strong>送入大主干；生成时再由块解码器以主干隐态为条件，在块内因果还原全部 $P \times Q$ 个码元。</p>
 <p><strong>15 秒纯整数心算</strong>：取 $P=4$ 帧、$Q=8$ 层码本（如 <strong>MiMo-Audio</strong>，<code>arXiv:2512.23808</code>，Apache-2.0，将 <code>25 Hz × 8</code> 压为 <code>6.25 Hz</code> 宏步以对齐文本密度）。相对全展平，序列长度缩短 $P \times Q = \mathbf{32\times}$，二次自注意力开销暴降 $32^2 = \mathbf{1{,}024\times}$（<code>E06-05</code>），借超 1 亿小时预训练甚至涌现出免改权重的<strong>音频上下文学习（Audio ICL）</strong>。其结构性代价同样明确：入口必须攒满 $P$ 帧才能产出首块（<code>25 Hz</code> 下固有 <code>160 ms</code> 攒块底限），不适合 <code>&lt; 100 ms</code> 极速抢话。</p>
@@ -960,7 +960,8 @@ $$</p>
 <p><strong>15 秒 80 GiB 单卡显存算账（切忌只看活跃参数！）</strong>：稀疏 MoE 的激活参数极小，但<strong>推理前必须把全部专家权重装进显存</strong>。以 <code>ZONOS3-Small</code>（总参 <code>61B</code>、活跃仅 <code>3.9B</code>）为例，BF16 每参数 2 字节，裸权重高达 $61 \times 10^9 \times 2 / 2^{30} \approx \mathbf{113.6\ \mathrm{GiB}}$——<strong>完全塞不进 80 GiB 单卡</strong>！单张 80 GiB 卡部署必须按 GPU 架构严格分流量化：</p>
 <ul>
 <li><strong><code>A800 / A100 (sm_80)</code></strong>：硬件不支持原生 FP8，单卡部署 <code>ZONOS3-Small</code> 必须选用 <strong><code>W4A16</code> 或 <code>W8A16</code> Marlin</strong> 量化（<code>W4A16</code> 裸重约 <code>~31 GiB</code> 留足长上下文 KV 空间；<code>W8A16</code> 裸重约 <code>~57 GiB</code> 留约 <code>~23 GiB</code>）；</li>
-<li><strong><code>H100 / RTX 4090 (sm_90 / sm_89)</code></strong>：可启用原生 <strong><code>FP8</code></strong>（<code>ZONOS3-Small</code> 裸重压至 <strong><code>~57 GiB</code></strong>，80 GiB 单卡平稳落盘）；</li>
+<li><strong><code>H100 / H200 (sm_90)</code></strong>：硬件原生支持 <strong><code>FP8</code></strong> 且单卡显存达 <code>80 GiB</code> 及以上，可将 <code>ZONOS3-Small</code> 裸重压至 <strong><code>~57 GiB</code></strong> 单卡平稳落盘；</li>
+<li><strong><code>RTX 4090 (sm_89)</code></strong>：架构同样支持原生 <strong><code>FP8</code></strong>，但单卡仅 <code>24 GiB</code> 显存，<strong>塞不下 <code>~57 GiB</code> 的 <code>ZONOS3-Small</code></strong>，需多卡张量并行切分或改选更轻量的 <code>Mini</code> 档模型；</li>
 <li><strong><code>Qwen3-Omni-30B-A3B</code></strong>：整包约 <code>35.3B</code>，BF16 裸重约 <strong><code>65.75 GiB</code></strong>，80 GiB 单卡无需量化即可运行，但仅余 <code>14.25 GiB</code> 给 KV 与运行时，高并发仍建议主干量化（详推见<a href="14_streaming-serving-edge.html">第 14 章</a>）。</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（工程场景画像 / 核心硬约束）"><table>
@@ -983,7 +984,7 @@ $$</p>
 <td><strong>私有化低延迟客服</strong></td>
 <td>80 GiB 单卡、TTFA $\le 250\ \mathrm{ms}$、商用开源</td>
 <td><strong>Qwen3-Omni-30B-A3B</strong> / <strong>ZONOS3-Small</strong></td>
-<td>Qwen3 BF16 裸重 <code>~65.75 GiB</code>；<strong><code>ZONOS3-Small</code> 总参 <code>61B</code> 在 BF16 下裸重 <code>~113.6 GiB</code> 塞不进 80 GiB 单卡</strong>，<code>A800 sm_80</code> 禁原生 FP8 须用 <strong><code>W4A16/W8A16</code> Marlin</strong>（<code>H100/4090</code> 可用 <strong><code>FP8 ~57 GiB</code></strong>）</td>
+<td>Qwen3 BF16 裸重 <code>~65.75 GiB</code>；<strong><code>ZONOS3-Small</code> 总参 <code>61B</code> 在 BF16 下裸重 <code>~113.6 GiB</code> 塞不进 80 GiB 单卡</strong>，<code>A800 sm_80</code> 禁原生 FP8 须用 <strong><code>W4A16/W8A16</code> Marlin</strong>，<code>H100/H200</code> 可用 <strong><code>FP8 ~57 GiB</code></strong> 单卡落盘（<code>RTX 4090</code> 仅 <code>24 GiB</code> 须多卡或降档 <code>Mini</code>）</td>
 </tr>
 <tr>
 <td><strong>超长会议/视频（&gt;2h）</strong></td>
@@ -1003,7 +1004,7 @@ $$</p>
 <p>闭源全模态 API 虽免多卡运维，但在数据不可出域、定制多麦阵列前端（第 18 章）或规避云服务突然停服风险时，必须保留开源自托管回退路径。</p>
 <p><a id="omni-mini-5"></a></p>
 <blockquote>
-<p><strong>Omni-Mini 零 GPU 贯通站 5 / 9（Day 7 · 多流合脑）</strong>：承接<a href="05_tts-speech-generation.html#omni-mini-4">第 5 章站 4</a>，在 <code>codes/chapters/ch04/student/stubs.py</code> 补全 <code>todo_e04_02_delay_grid_and_causality</code> 与 <code>todo_e04_10_tmrope_3d_rotate</code>，运行 <code>python3 -m codes.chapters.ch04.chapter04_experiments --exercise E06-02</code> 与 <code>--mode student --check-student</code> 验真，完成后前往<a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章站 6</a>。</p>
+<p><strong>Omni-Mini 零 GPU 贯通站 5 / 9（Day 7 · 多流合脑）</strong>：承接<a href="05_tts-speech-generation.html#omni-mini-4">第 5 章站 4</a>，在 <code>codes/chapters/ch04/student/stubs.py</code> 补全 <code>todo_e04_02_delay_grid_and_causality</code> 与 <code>todo_e04_10_tmrope_3d_rotate</code>，运行 <code>.venv/bin/python -m codes.chapters.ch04.chapter04_experiments --exercise E06-02</code> 与 <code>--mode student --check-student</code> 验真，完成后前往<a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章站 6</a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-6-6">6.6 失效边界总表与独立习题册（E06-01 ～ E06-18）</h2>
@@ -1073,7 +1074,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="05_tts-speech-generation.html">← 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

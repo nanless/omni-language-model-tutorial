@@ -10,7 +10,7 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **36** live HTML pages + **28** redirects per site (`site/`, `site_en/`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"`, **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; 2026-12-25 measured baseline: ZH **1,031** pages / **44.10 MiB** / `/Formula=16,967`, EN **1,105** pages / **40.59 MiB** / `/Formula=16,638`, **575** bookmarks each, `min_CTM = 0.7500`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, release floor `pdf_min_pages: 950` via `--min-pages 950`, clickable right-aligned TOC page numbers), and **80** unit test suites / **847** test cases (tiered into **53** always-green Class A+B suites and **27** Phase B release-restored Class C suites).
+Ground truth: **61** live HTML pages + **28** redirects = **89** HTML per site (`site/`, `site_en/`, incl. `00_overview.html`, `labs.html`, `ex00..ex22*.html`, 6-Tab ecosystem dashboard, and 96-question search), **134** language-bar docs, **45 + 45** pedagogical SVGs, **162** bundled WAVs (incl. Audio Pack v2), **69** top-level scripts under `scripts/`, `edition_cutoff_date: "2026-12-25"`, **2** portable course intros, tagged PDF/UA-1 publications (three-volume series `dist/omni-lm-tutorial-vol{1,2,3}.pdf` & `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf` plus compatible main monographs `dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; 2026-12-25 measured main baseline: ZH **1,031** pages / **44.10 MiB** / `/Formula=16,967`, EN **1,105** pages / **40.59 MiB** / `/Formula=16,638`, **575** bookmarks each, `min_CTM = 0.7500`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, release floor `pdf_min_pages: 950` via `--min-pages 950`, clickable right-aligned TOC page numbers), and **86** unit test suites / **895** test cases under `tests/` plus **4** workshops / **17** smoke tests under `workshops/`.
 
 > **Active gates & floor contracts**: `scripts/verify_phase2_conservation.py` (dual `migration` + `baseline` guards) and the PDF lower-bound constants in `scripts/quality_check{,_en}.py` (`EXPECTED_PDF_MIN_PAGES=950` read from `scripts/book_manifest.json:quality_floors.pdf_min_pages` with `950` fallback, `EXPECTED_PDF_MIN_FORMULAS=10000`, `EXPECTED_PDF_MIN_LBODY=500`) remain **active** in release verification alongside semantic fact preservation (`scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` + Formula Diff Guard) and real browser CDP verification (`scripts/verify_site_browser.mjs`); `min_equations: 480` in `scripts/book_manifest.json:quality_floors` is strictly enforced by `scripts/quality_check.py` and `scripts/quality_check_en.py`.
 
@@ -18,21 +18,24 @@ Ground truth: **36** live HTML pages + **28** redirects per site (`site/`, `site
 
 Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML assets, PDF `/SourceDigest` & `/HTMLInputSHA256`) depend strictly on upstream outputs:
 
-1. **18 Audio Manifests & Waveform Peaks** (if any audio script, `core/*.py`, or bundled WAV changed):
+1. **18 Audio Manifests, Audio Pack v2 & Waveform Peaks** (if any audio script, `core/*.py`, or bundled WAV changed):
    ```bash
    for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
      mod="${s%.py}"; mod="${mod//\//.}"
      .venv/bin/python -m "$mod" && .venv/bin/python -m "$mod" --check
    done
+   .venv/bin/python scripts/build_audio_pack_v2.py --check
+   .venv/bin/python scripts/audit_audio_v2.py
    .venv/bin/python scripts/build_audio_peaks.py
    .venv/bin/python scripts/build_audio_peaks.py --check
    ```
-2. **Anchors & 86 Language Bars** (if chapters/handbooks changed):
+2. **Anchors, 134 Language Bars & v2 SSOT** (if chapters/handbooks/exercises changed):
    ```bash
    .venv/bin/python scripts/chapter_anchors.py --write
    .venv/bin/python scripts/language_bars.py --check
+   .venv/bin/python scripts/sync_ssot_artifacts.py --check
    ```
-3. **169 ZH + 169 EN Figures & 39 ZH + 39 EN Pedagogical SVGs** (if plot scripts, `quant_style.py`, `book_manifest.json`, `SOURCES.lock.json`, snapshots, `core/*.py`, `figure_en_translations.json`, `scripts/svg_kit/*.py`, `scripts/make_svgs_en.py`, or `scripts/svg_en_translations.json` changed):
+3. **169 ZH + 169 EN Figures & 45 ZH + 45 EN Pedagogical SVGs** (if plot scripts, `quant_style.py`, `book_manifest.json`, `SOURCES.lock.json`, snapshots, `core/*.py`, `figure_en_translations.json`, `scripts/svg_kit/*.py`, `scripts/make_svgs_en.py`, or `scripts/svg_en_translations.json` changed):
    ```bash
    .venv/bin/python scripts/make_quant_part1.py
    .venv/bin/python scripts/make_quant_part2.py
@@ -48,7 +51,7 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
    .venv/bin/python scripts/generate_readme_svgs.py
    .venv/bin/python scripts/generate_readme_svgs.py --check
    ```
-5. **Static Course Sites** (`site/` + `site_en/`, 36 live HTML + 28 redirects each):
+5. **Static Course Sites** (`site/` + `site_en/`, 61 live HTML + 28 redirects = 89 HTML each):
    ```bash
    .venv/bin/python scripts/build_site.py
    .venv/bin/python scripts/build_site_en.py
@@ -106,24 +109,29 @@ Run verification matching the active workflow profile (`zh-dev` during Phase A C
 # 1. Master portable CI with explicit profile selection:
 #    --profile zh-dev       : Phase A fast gate (ZH style_lint, fact preservation via audit_fact_preservation.py,
 #                             G3/G7 hard checks, 53 Class A+B unit test suites, skips EN 1:1 & PDF locks)
-#    --profile full-release : Full bilingual gate (fact preservation, anchors, 86 language bars, ZH/EN style_lint
-#                             --strict, portable course homes, README SVGs, svg_kit/build_all.py --check,
-#                             make_svgs_en.py --check, build_audio_peaks.py --check, site_data_bundle.py --check,
-#                             apply_real_voice_fade.py --check, sync_glossary.py --check, export-labs --check,
-#                             268-repo lockfile, benchmark/bilingual/figure/duplex/audio/evidence/exercise gates,
-#                             99 reports, audit_figure_layout.py --lang both --fail-on-error (enforced whenever
-#                             the canonical authoring font stack is active, or forced via --require-figure-layout-audit),
-#                             dual Phase 2 conservation migration+baseline guards, all 80 unit test suites / 847 test cases,
-#                             ZH/EN quality_check)
+#    --profile full-release : Full bilingual gate (fact preservation, anchors, 134 language bars, ZH/EN style_lint
+#                             --strict, prose_lint_en --strict, sync_ssot_artifacts --check, portable course homes,
+#                             README SVGs, svg_kit/build_all.py --check, make_svgs_en.py --check,
+#                             build_audio_pack_v2.py --check, audit_audio_v2.py, build_audio_peaks.py --check,
+#                             site_data_bundle.py --check, apply_real_voice_fade.py --check, sync_glossary.py --check,
+#                             export-labs --check, 268-repo lockfile, benchmark/bilingual/figure/duplex/audio/evidence/
+#                             exercise gates, 99 reports, audit_figure_layout.py --lang both --fail-on-error,
+#                             dual Phase 2 conservation migration+baseline guards, all 86 unit test suites / 895 test
+#                             cases + 4 workshops / 17 smoke tests, ZH/EN quality_check)
 .venv/bin/python scripts/run_portable_ci.py --profile zh-dev
 .venv/bin/python scripts/run_portable_ci.py --profile full-release
+.venv/bin/python scripts/omni_lab.py workshop smoke
 
 # 2. Semantic fact preservation, standalone CI sync guards & dual Phase 2 conservation guards (migration + baseline)
 #    MUST pass --baseline-ref HEAD --mode check to enable per-chapter number+unit diffing
 #    and Formula Diff Guard (omitting --baseline-ref skips Section [C] baseline diffing).
 .venv/bin/python scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check
+.venv/bin/python scripts/prose_lint_en.py --strict
+.venv/bin/python scripts/sync_ssot_artifacts.py --check
 .venv/bin/python scripts/site_data_bundle.py --check
 .venv/bin/python scripts/apply_real_voice_fade.py --check
+.venv/bin/python scripts/build_audio_pack_v2.py --check
+.venv/bin/python scripts/audit_audio_v2.py
 .venv/bin/python scripts/sync_glossary.py --check
 .venv/bin/python scripts/svg_kit/build_all.py --check
 .venv/bin/python scripts/make_svgs_en.py --check

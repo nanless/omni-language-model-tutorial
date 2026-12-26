@@ -43,7 +43,7 @@ Next, before installing anything, expand the embedded **Lab 1 Codec Simulator** 
   <div class="sim-embed-stage"></div>
 </div>
 
-To hear conversational dead air and four more production failure modes right away, open [Lab 4 (Full-Duplex Barge-In & 1,150 ms vs. 320 ms Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and the homepage [4 Featured A/B Failure Contrasts](../site_en/index.html#course-cases) (all 14 offline browser tools are indexed in [`assets/readme/lab/README_EN.md`](../assets/readme/lab/README_EN.md)):
+To hear conversational dead air and four more production failure modes right away, open [Lab 4 (Full-Duplex Barge-In & 1,150 ms vs. 320 ms Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and the homepage [4 Featured A/B Failure Contrasts](../site_en/index.html#course-play) (all 14 offline browser tools are indexed in [`assets/readme/lab/README_EN.md`](../assets/readme/lab/README_EN.md)):
 
 | Homepage Failure Contrast | Where to Listen | Broken Sound vs. Fixed Sound | Theory Chapter |
 |---|---|---|---|
@@ -54,12 +54,14 @@ To hear conversational dead air and four more production failure modes right awa
 
 ### Step 2: Build `.venv` in 3 Minutes & Run `omni-lab doctor` + `toy 01 / 02`
 
-Only five top-level folders matter day to day: `chapters_en/` (26 English main chapters; Chinese in `chapters/`), `exercises_en/` (standalone workbooks), `codes/chapters/` (pure-NumPy kernels, micro-toys, and `HB-00`–`HB-07`), `assets/audio/v2/` and `assets/readme/lab/` (Audio Pack v2 and 14 browser labs), plus `scripts/` (`omni_lab.py` and the local preview server).
+Only five top-level folders matter day to day: `chapters_en/` (26 English main chapters; Chinese in `chapters/`), `exercises_en/` (standalone workbooks), `codes/` (pure-NumPy kernels and `HB-00`–`HB-07` in `codes/chapters/`, and 12 standalone audible micro-toys in `codes/toys/`), `assets/audio/v2/` and `assets/readme/lab/` (Audio Pack v2 and 14 browser labs), plus `scripts/` (`omni_lab.py` and the local preview server).
 
-Root `requirements.txt` installs just six lightweight packages (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, `fonttools`)—no PyTorch and no GPU drivers. From the repository root, check that Python is `3.12+` and run the four commands below (on Windows PowerShell, use `py -3.13 -m venv .venv` and `.\.venv\Scripts\python.exe`):
+For zero-GPU learning, micro-toys, and all 338 pure-NumPy exercises, `pip install -e .` installs only the lightweight core dependency (`numpy>=1.26` from `pyproject.toml`). Add root `requirements.txt` (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, `fonttools`) only when regenerating figures, building the static site, or exporting PDFs—no PyTorch and no GPU drivers are needed. From the repository root, check that Python is `3.10+` (`3.12+` recommended) and run the commands below (on Windows PowerShell, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe`):
 
 ```bash
-python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -e .
+# Optional full zero-GPU publishing stack (figures, static site, PDF):
+# .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
@@ -84,7 +86,7 @@ Put on headphones and listen through `/tmp/toy01` and `/tmp/toy02` for four unmi
 
 | Common Symptom | Likely Cause | One-Step Fix |
 |---|---|---|
-| `python3: command not found` | Python 3.12+ missing, or Windows uses a different command name | Verify `python --version >= 3.12` or run `py -3.13` |
+| `python3: command not found` | Python 3.10+ (3.12+ recommended) missing, or Windows uses a different command name | Verify `python --version >= 3.10` (`3.12+` recommended) or run `py -3.12` |
 | `No module named 'codes'` | Executed outside the repository root, or `-m` was omitted | `cd` back to the folder containing `requirements.txt` and keep `-m` |
 | Slow or timed-out `pip install` | Temporary PyPI index congestion | Retry or append a mirror such as `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
 | Cannot import installed `numpy` | Shell invoked the global system `python` | Explicitly call `.venv/bin/python` (`.\.venv\Scripts\python.exe` on Windows) |
@@ -170,28 +172,24 @@ Run these two commands from the repository root. The first exports `first_vowel.
 .venv/bin/python scripts/omni_lab.py run quickstart --lang en
 ```
 
-The complete source lives in [`codes/chapters/ch00/first_omni_lab.py`](../codes/chapters/ch00/first_omni_lab.py), whose core boils down to 16 lines:
+The complete source lives in [`codes/chapters/ch00/first_omni_lab.py`](../codes/chapters/ch00/first_omni_lab.py). You can copy and run the 14 lines below directly from the repository root to reproduce every metric:
 
 ```python
-# Core knobs: fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
-# 1. Synthesize four-vowel waveform (/a/ -> /i/ -> /u/ -> /e/) and optionally write PCM16 WAV
-wav = synthesize_four_vowels(fs=16000, dur=2.56, f0_base=135.0, seed=2026)
-if "--save-wav" in sys.argv: write_pcm16_wav("first_vowel.wav", wav, fs=16000)
+from pathlib import Path
+from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
 
-# 2. Extract 100 Hz Log-Mel (40x254), keep ref as fixed yardstick, and pool to 50 Hz (127 frames)
-ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)
-f_tok, t_tok = (fs / hop) / pool, ref.shape[1] // pool
-x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T
-
-# 3. Fit Q=1..8 residual codebooks (V_q=2**bits=8) and score SNR back at 100 Hz
-residual, recon = x.copy(), np.zeros_like(x)
-for q in range(1, q_max + 1):
-    q_vec = fit_kmeans_and_quantize(residual, k_size=2**bits, iters=12)
-    recon += q_vec; residual -= q_vec
-    print_stage_snr(ref, np.repeat(recon.T, pool, axis=1), q, f_tok * q * bits / 1000)
-
-# 4. Compare serial cascade (1150 ms) vs. native full-duplex (320 ms) -> 3.59x speedup
-print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
+# 1. Run four-vowel synthesis -> 100 Hz Log-Mel -> 50 Hz pooling -> Q=1..8 RVQ -> TTFA budget
+res = run_first_omni_lab(
+    fs=16000, dur=2.56, n_fft=400, hop=160, pool=2,
+    bits=3, q_max=8, vad_eot=300.0,
+    save_wav_path=Path("first_vowel.wav"), quiet=True,
+)
+# 2. Print token rate, Q=1/2/4/8 bitrates and Mel SNR, plus the 3.59x full-duplex speedup
+print(f"Token rate: {res['token_rate_hz']:.1f} Hz ({res['token_frames']} frames, first group {res['first_group_ms']:.1f} ms)")
+for st in res["stages"]:
+    if st["q"] in (1, 2, 4, 8):
+        print(f"Q={st['q']}: {st['bitrate_kbps']:.2f} kbps | Mel SNR={st['mel_snr_db']:.2f} dB")
+print(f"TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {res['duplex_ms']:.0f} ms)")
 ```
 
 With default settings, three patterns jump off the screen. Pooling to `50 Hz / 127` frames (`35.0 ms` first group) shrinks the global self-attention matrix to `1/4` of its `100 Hz` size. RVQ gains taper off stage by stage—`6.86 dB` at `Q=1`, `8.99 dB` at `Q=2` (`+2.13 dB`), `12.22 dB` at `Q=4`, and `15.19 dB` at `Q=8`—while the nominal frame step stays locked at `20.0 ms`. Finally, full-duplex beats the cascade by exactly `3.59×`. Lower your volume and play `first_vowel.wav` to hear the formant glide across `/a/ → /i/ → /u/ → /e/` (to hear how RVQ depth changes vocal clarity directly, use Lab 1 above or replay `toy 02`).

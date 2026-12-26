@@ -454,7 +454,8 @@ _UI_STRINGS_ZH = {
     ["水印", "溯源", "c2pa", "synthid", "深伪", "watermark", "deepfake"],
     ["位置编码", "rope", "tmrope", "旋转位置编码", "时钟"],
     ["感受野", "seanet", "空洞卷积", "因果卷积", "dilated"],
-    ["吉布斯", "gibbs", "振铃", "窗函数", "cola", "nola"],
+    ["吉布斯", "gibbs", "振铃"],
+    ["窗函数", "cola", "nola", "wola", "hann"],
     ["撞车", "冲突", "符号冲突", "collision"]
   ]
 }
@@ -3304,6 +3305,9 @@ def build_search_index_payload(
                 if item_kw and item_kw not in seen_kw:
                     seen_kw.add(item_kw)
                     kw_parts.append(item_kw)
+            if not english and ("吉布斯" in title or "吉布斯" in body_text) and "Gibbs" not in seen_kw:
+                seen_kw.add("Gibbs")
+                kw_parts.append("Gibbs")
             kw_ch = _norm_ws(" ".join(kw_parts))
             if kw_ch:
                 rec_ch["keywords"] = kw_ch
@@ -3341,15 +3345,66 @@ def build_search_index_payload(
                 if len(cand["text"]) > len(prev["text"]):
                     prev["text"] = cand["text"]
 
-    # 1b. Standalone exercise workbooks (exercises/exXX_*.md & optional built site/exercises/*.html)
+    # 1a. Index standalone 00_overview.html when v2 separates landing index.html from full syllabus
+    ov_html = "00_overview.html"
+    ov_path = site_dir / ov_html
+    if ov_path.is_file() and ov_html not in ids_by_file:
+        ov_parsed = parse_html_page(ov_path.read_text(encoding="utf-8"))
+        ids_by_file[ov_html] = ov_parsed.all_ids
+        ov_badge = "Overview" if english else "总览"
+        ov_title = clean_latex_display(
+            ov_parsed.page_title or ("Course Overview & Syllabus" if english else "课程总览与大纲")
+        )
+        for idx, sec in enumerate(ov_parsed.sections):
+            body_text = _norm_ws("".join(sec.parts))
+            if not body_text and not sec.title:
+                continue
+            url = f"{ov_html}#{sec.sec_id}" if (sec.sec_id and sec.sec_id in ov_parsed.all_ids) else ov_html
+            eq_tags = _extract_equation_tags(body_text)
+            key_terms = _extract_key_terms(body_text)
+            bold_clean = [clean_latex_display(bt) for bt in sec.bold_terms if clean_latex_display(bt)]
+            sec_title = clean_latex_display(sec.title or ov_title)
+            rec_ov: dict[str, Any] = {
+                "id": f"ch:{ov_html}:{sec.sec_id or idx}",
+                "kind": "chapter_section",
+                "badge": ov_badge,
+                "title": sec_title,
+                "url": url,
+                "text": _truncate_text(body_text, CHAPTER_TEXT_LIMIT),
+            }
+            if sec_title != ov_title:
+                rec_ov["doc_title"] = ov_title
+            kw_parts_ov: list[str] = []
+            seen_kw_ov: set[str] = set()
+            for item_kw in eq_tags + bold_clean[:16] + key_terms[:18]:
+                if item_kw and item_kw not in seen_kw_ov:
+                    seen_kw_ov.add(item_kw)
+                    kw_parts_ov.append(item_kw)
+            if kw_parts_ov:
+                rec_ov["keywords"] = _norm_ws(" ".join(kw_parts_ov))
+            if eq_tags:
+                rec_ov["eqs"] = eq_tags
+            entries.append(rec_ov)
+            counts["chapter_section"] += 1
+
+    # 1b. Standalone exercise workbooks (exercises/ or exercises_en/ -> site/exXX_*.html#eXX-YY)
     _ex_cjk_strip_re = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
-    ex_dir = root / "exercises"
+    ex_books_meta: dict[str, dict[str, Any]] = {}
+    for eb in (manifest.get("v2_architecture") or {}).get("exercise_books") or []:
+        if isinstance(eb, dict) and eb.get("file"):
+            ex_books_meta[Path(str(eb["file"])).stem] = eb
+    ex_dir = (root / "exercises_en") if (english and (root / "exercises_en").is_dir()) else (root / "exercises")
     if ex_dir.is_dir():
         for ex_md in sorted(ex_dir.glob("ex*.md")):
             m_num = re.match(r"^ex(\d{2})_", ex_md.name, re.IGNORECASE)
             ch_num = int(m_num.group(1)) if m_num else None
-            built_ex_rel = f"exercises/{ex_md.stem}.html"
+            built_ex_rel = f"{ex_md.stem}.html"
             built_ex_path = site_dir / built_ex_rel
+            if not built_ex_path.is_file():
+                alt_ex_rel = f"exercises/{ex_md.stem}.html"
+                if (site_dir / alt_ex_rel).is_file():
+                    built_ex_rel = alt_ex_rel
+                    built_ex_path = site_dir / alt_ex_rel
             built_ex_ids: set[str] = set()
             if built_ex_path.is_file():
                 if built_ex_rel not in ids_by_file:
@@ -3357,6 +3412,11 @@ def build_search_index_payload(
                         built_ex_path.read_text(encoding="utf-8")
                     ).all_ids
                 built_ex_ids = ids_by_file[built_ex_rel]
+            eb_meta = ex_books_meta.get(ex_md.stem, {})
+            ex_doc_title = str(
+                (eb_meta.get("title_en") if english else eb_meta.get("title_zh"))
+                or (f"Exercises · {ex_md.stem}" if english else f"独立习题册 · {ex_md.stem}")
+            )
             fallback_ch_html = chapter_by_num.get(ch_num) if ch_num is not None else None
             if not built_ex_path.is_file() and (not fallback_ch_html or not (site_dir / fallback_ch_html).is_file()):
                 continue
@@ -3403,7 +3463,8 @@ def build_search_index_payload(
                         existing["keywords"] = merged_kw
                     if built_ex_path.is_file():
                         existing["url"] = ex_url
-                    if not english and len(plain_body) > len(existing.get("text") or ""):
+                        existing["doc_title"] = ex_doc_title
+                    if len(plain_body) > len(existing.get("text") or ""):
                         existing["text"] = _truncate_text(plain_body, EXERCISE_TEXT_LIMIT)
                 else:
                     ex_rec = {
@@ -3412,7 +3473,7 @@ def build_search_index_payload(
                         "badge": cur_code,
                         "code": cur_code,
                         "title": clean_title or cur_code,
-                        "doc_title": (f"Exercises · {ex_md.stem}" if english else f"独立习题册 · {ex_md.stem}"),
+                        "doc_title": ex_doc_title,
                         "url": ex_url,
                         "keywords": _norm_ws(" ".join([cur_code, cur_id] + bold_hits[:8] + key_terms_md)),
                         "text": _truncate_text(plain_body or clean_title, EXERCISE_TEXT_LIMIT),
@@ -3545,6 +3606,10 @@ def build_search_index_payload(
     gl_bundle: dict[str, Any] | None = None
     if english and _build_site_en_mod is not None:
         gl_bundle = _build_site_en_mod.parse_glossary_bundle_en(manifest, root=root)
+        if site_data_bundle is not None:
+            gl_bundle = site_data_bundle.enrich_english_glossary_payload(
+                gl_bundle, manifest=manifest, root=root
+            )
     elif not english and site_data_bundle is not None:
         gl_bundle = site_data_bundle.parse_glossary_bundle_data(manifest, root=root)
 
@@ -3790,6 +3855,60 @@ def build_search_index_payload(
             )
             counts["lab"] += 1
 
+    # 5b. Index standalone labs.html hub page (Labs Hub, Micro-Toys, Audio Pack v2 Listening Room)
+    labs_hub_html = "labs.html"
+    labs_hub_path = site_dir / labs_hub_html
+    if labs_hub_path.is_file():
+        labs_parsed = parse_html_page(labs_hub_path.read_text(encoding="utf-8"))
+        ids_by_file[labs_hub_html] = labs_parsed.all_ids
+        hub_title = _clean_field(
+            labs_parsed.page_title or ("Labs Hub · Browser Tools, Micro-Toys & Audio Pack v2" if english else "实验中心 · 浏览器实验室、微玩具与听诊室")
+        )
+        entries.append(
+            {
+                "id": "lab:hub:index",
+                "kind": "lab",
+                "badge": "Labs Hub" if english else "实验中心",
+                "title": hub_title,
+                "doc_title": "Labs Hub" if english else "实验中心",
+                "url": labs_hub_html,
+                "keywords": (
+                    "labs hub browser labs micro-toys audio pack v2 listening room"
+                    if english
+                    else "实验中心 浏览器实验室 微玩具 听诊室 labs audio pack v2"
+                ),
+                "text": _truncate_text(
+                    _clean_field(
+                        "All 14 zero-install interactive browser labs, 12 audible-collapse micro-toys, and the Audio Pack v2 Listening Room."
+                        if english
+                        else "汇总全书 14 枚零安装交互浏览器实验室、12 套 Karpathy 式可听崩塌微玩具与 Audio Pack v2 实听诊室。"
+                    ),
+                    320,
+                ),
+            }
+        )
+        counts["lab"] += 1
+        for idx, sec in enumerate(labs_parsed.sections):
+            if sec.level != 2 or not sec.sec_id or sec.sec_id not in labs_parsed.all_ids:
+                continue
+            body_text = _clean_field(_norm_ws("".join(sec.parts)))
+            sec_title = _clean_field(sec.title)
+            if not sec_title:
+                continue
+            entries.append(
+                {
+                    "id": f"lab:hub:{sec.sec_id or idx}",
+                    "kind": "lab",
+                    "badge": "Labs Hub" if english else "实验中心",
+                    "title": sec_title,
+                    "doc_title": hub_title,
+                    "url": f"{labs_hub_html}#{sec.sec_id}",
+                    "keywords": _clean_field(" ".join(_extract_key_terms(f"{sec_title} {body_text}", limit=14))),
+                    "text": _truncate_text(body_text or sec_title, 320),
+                }
+            )
+            counts["lab"] += 1
+
     # 6. High-priority beginner QA direct answers (docs/beginner_qa.json)
     qa_path = root / "docs" / "beginner_qa.json"
     if qa_path.is_file():
@@ -3813,7 +3932,8 @@ def build_search_index_payload(
                 or "index.html"
             ).strip()
             href_path, _, href_frag = raw_href.partition("#")
-            href_path = stem_to_html.get(href_path, href_path)
+            if not (site_dir / href_path).is_file():
+                href_path = stem_to_html.get(href_path, href_path)
             target_file = site_dir / href_path
             if not target_file.is_file():
                 href_path = "index.html"

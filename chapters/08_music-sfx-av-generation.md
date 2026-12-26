@@ -66,9 +66,9 @@ $$\begin{aligned}
 \mathbf{Z} = \mathbf{Y} + \boldsymbol{\alpha}_2 \odot \mathrm{FFN}(\mathbf{H}_2)
 \end{aligned} \tag{8-2}$$
 
-新手写代码时最容易踩的坑，是顺手把 `(\mathbf{1} + \boldsymbol{\gamma}_1)` 简写成裸的 `\boldsymbol{\gamma}_1`。不妨用第 0 步零初始化（$\boldsymbol{\gamma}_1=\mathbf{0},\ \boldsymbol{\alpha}_1=\mathbf{0}$）做一次反推：如果裸写 $\boldsymbol{\gamma}_1 \odot \mathrm{LN}(\mathbf{X})$，送进自注意力的 $\mathbf{H}_1$ 在第 0 步就是全零，导致 $\mathrm{Attn}(\mathbf{H}_1)=\mathbf{0}$；反向传播时，水阀的梯度 $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1$ 乘上了全零的注意力输出，而增益的梯度 $\partial\mathcal{L}/\partial\boldsymbol{\gamma}_1$ 又乘上了全零的水阀 $\boldsymbol{\alpha}_1$——两路梯度互相把对方锁死为零，水阀永远拧不开。
+新手写代码时最容易踩的坑，是顺手把 $(\mathbf{1} + \boldsymbol{\gamma}_1)$ 简写成裸的 $\boldsymbol{\gamma}_1$。不妨用第 0 步零初始化（$\boldsymbol{\gamma}_1=\mathbf{0},\ \boldsymbol{\alpha}_1=\mathbf{0}$）做一次反推：如果裸写 $\boldsymbol{\gamma}_1 \odot \mathrm{LN}(\mathbf{X})$，送进自注意力的 $\mathbf{H}_1$ 在第 0 步就是全零，导致 $\mathrm{Attn}(\mathbf{H}_1)=\mathbf{0}$；反向传播时，水阀的梯度 $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1$ 乘上了全零的注意力输出，而增益的梯度 $\partial\mathcal{L}/\partial\boldsymbol{\gamma}_1$ 又乘上了全零的水阀 $\boldsymbol{\alpha}_1$——两路梯度互相把对方锁死为零，水阀永远拧不开。
 
-写成 `(\mathbf{1} + \boldsymbol{\gamma}_1)` 后，第 0 步的 $\mathbf{H}_1 = \mathrm{LN}(\mathbf{X}) \neq \mathbf{0}$ 正常流过注意力层，出口处立刻给 $\boldsymbol{\alpha}_1$ 贡献出非零梯度，先把水阀推开一条缝，下一步再带动 $\boldsymbol{\gamma}_1$ 正常学习。取一个单帧二维向量 $\mathbf{h}=[1, 3]^\top$、旋钮 $\boldsymbol{\gamma}=[0.5, -0.5]^\top$、$\boldsymbol{\beta}=[2, -1]^\top$ 心算一遍：无仿射 $\mathrm{LN}$ 减均值 `2` 除标准差 `1` 得 `[-1, 1]`，乘 `1 + γ = [1.5, 0.5]` 得 `[-1.5, 0.5]`，再加偏置 `β` 就落到 **`[0.5, -0.5]`**（`E08-01` 验证第 0 步雅可比严格为单位阵）。
+写成 $(\mathbf{1} + \boldsymbol{\gamma}_1)$ 后，第 0 步的 $\mathbf{H}_1 = \mathrm{LN}(\mathbf{X}) \neq \mathbf{0}$ 正常流过注意力层，出口处立刻给 $\boldsymbol{\alpha}_1$ 贡献出非零梯度，先把水阀推开一条缝，下一步再带动 $\boldsymbol{\gamma}_1$ 正常学习。取一个单帧二维向量 $\mathbf{h}=[1, 3]^\top$、旋钮 $\boldsymbol{\gamma}=[0.5, -0.5]^\top$、$\boldsymbol{\beta}=[2, -1]^\top$ 心算一遍：无仿射 $\mathrm{LN}$ 减均值 `2` 除标准差 `1` 得 `[-1, 1]`，乘 `1 + γ = [1.5, 0.5]` 得 `[-1.5, 0.5]`，再加偏置 `β` 就落到 **`[0.5, -0.5]`**（`E08-01` 验证第 0 步雅可比严格为单位阵）。
 
 ![图113 音频流匹配 DiT 严格左到右数据流：AdaLN-Zero 显式调制连线与块外 Dual-CFG 和 REPA](../figures/fig113_concept_adaln_zero_dit.png)
 

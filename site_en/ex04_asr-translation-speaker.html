@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a> (<strong>20</strong> exercises: <code>E04-02–E04-20</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a> (<strong>20</strong> exercises: <code>E04-01–E04-20</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch04</code></li>
@@ -203,7 +203,7 @@ window.MathJax = {
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>On the 3-frame anchor, all-blank has probability <code>0.14</code> and <code>"aa"</code> has <code>0.06</code>, giving $P_{\mathrm{CTC}}(\text{"a"}) = 1 - 0.14 - 0.06 = \mathbf{0.80}$ (<code>5.55 × 10⁻¹⁷</code> error vs. <code>ctc_forward_logprob</code>).</p>
+<p>On the 3-frame anchor, all-blank has probability <code>0.14</code> and <code>"aa"</code> has <code>0.06</code>, giving $P_{\mathrm{CTC}}(\text{"a"}) = 1 - 0.14 - 0.06 = \mathbf{0.80}$ (matching <code>ctc_forward_logprob</code> to machine precision).</p>
 </details>
 <p><a id="e04-04"></a></p>
 <h4 id="e04-04-heading">E04-04 (Core 2): TDT Frame-Skipping Speedup &amp; Exact RNN-T Degenerate Limit</h4>
@@ -279,7 +279,7 @@ window.MathJax = {
 <p><strong>Problem</strong>: Under Eq. (4-3) with vocabulary $V=3$ (seed <code>503</code>), derive and verify total valid monotonic paths and DP-vs-brute-force error for $T=3, U=2$ and $T=2, U=3$ ($U>T$).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Valid paths equal $\binom{T+U-1}{U}$: $T=3, U=2$ has <strong><code>6</code></strong> paths (probability <code>0.01083917</code>, log error <code>8.88 × 10⁻¹⁶</code>); $T=2, U=3$ has <strong><code>4</code></strong> paths (impossible under CTC yet exact under RNN-T, error <code>0.0</code>).</p>
+<p>Valid paths equal $\binom{T+U-1}{U}$: $T=3, U=2$ has <strong><code>6</code></strong> paths (probability <code>0.01083917</code>, matching exact log-prob to machine precision); $T=2, U=3$ has <strong><code>4</code></strong> paths (impossible under CTC yet exact under RNN-T, error <code>0.0</code>).</p>
 </details>
 <p><a id="e04-06"></a></p>
 <h4 id="e04-06-heading">E04-06: Three-Rule Streaming Endpointing &amp; X-ASR Chunk Trade-off</h4>
@@ -360,7 +360,7 @@ window.MathJax = {
 </details>
 <p><a id="e04-19"></a></p>
 <h4 id="e04-19-heading">E04-19: ZH–EN Code-Switching BPE Fertility, CMI &amp; Frame-Level LAL Margin Flip</h4>
-<p><strong>Problem</strong>: For <code>4.0 s</code> of 12-word speech at <code>12.5 Hz</code> (50 frames) with $\Phi = 1.25, 1.95, 3.80$ for English, ZH–EN, and Yorùbá: (1) compute Yorùbá's inflation ratio, all three $\rho_{\mathrm{a/t}}$ values, and <code>CMI</code> for a 5-ZH / 3-EN utterance under Eq. (4-10); (2) for embedded <code>"sync"</code> (acoustic <code>-1.2</code> vs. homophone <code>-2.6</code>, $\gamma=0.65$), compare monolingual Mandarin prior (<code>-5.4</code> vs. <code>-1.4</code>) against LAL (<code>-2.1</code> vs. <code>-2.4</code>).</p>
+<p><strong>Problem</strong>: Consider <code>4.0 s</code> of 12-word speech at <code>12.5 Hz</code> (50 frames) with $\Phi = 1.25, 1.95, 3.80$ for English, ZH–EN, and Yorùbá. (1) Compute Yorùbá's inflation ratio, all three $\rho_{\mathrm{a/t}}$ values, and <code>CMI</code> for a 5-ZH / 3-EN utterance under Eq. (4-10). (2) For embedded <code>"sync"</code> (acoustic <code>-1.2</code> vs. homophone <code>-2.6</code>, $\gamma=0.65$), compare the monolingual Mandarin prior (<code>-5.4</code> vs. <code>-1.4</code>) against LAL (<code>-2.1</code> vs. <code>-2.4</code>).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>Yorùbá inflates <strong><code>3.04×</code></strong>, ratios are <code>3.3333 / 2.1368 / 1.0965</code>, and <code>CMI = 37.5%</code>; total score margin flips from <strong><code>-1.200</code></strong> under the monolingual prior to <strong><code>+1.595</code></strong> with LAL (<code>+2.795</code> gain).</p>
@@ -378,7 +378,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex03_neural-codecs-tokenizers.html">← Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="ex05_tts-speech-generation.html">Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

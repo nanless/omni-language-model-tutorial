@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 0 章 · 声音信号、信息论与序列注意力按需基石</h1>
 <blockquote>
-<p>本文档为 <a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a> 的独立配套习题与零 GPU 分层解析（共 <strong>8</strong> 道题：E00-01 ～ E00-06）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a> 的独立配套习题与零 GPU 分层解析（共 <strong>8</strong> 道题：E00-01 ～ E00-08）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch00</code></li>
@@ -295,7 +295,7 @@ window.MathJax = {
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
 <ul>
-<li><strong>帧移 160 点</strong>：内部区间 $400\le n\lt 1280$ 的平方窗和最小值为 <code>0.856762746</code>、最大值为 <code>1.018237254</code>，满足 NOLA，最大重建误差小于 $10^{-13}$。</li>
+<li><strong>帧移 160 点</strong>：内部区间 $400\le n\lt 1280$ 的平方窗和最小值为 <code>0.856762746</code>、最大值为 <code>1.018237254</code>，满足 NOLA，数值重建误差为零（机器精度级）。</li>
 <li><strong>帧移 400 点</strong>：内部区间 $400\le n\lt 1200$ 的接缝处 $W_2[400k]=0$，每 400 点恰含 11 个正弦周期与 25 个余弦周期使 $x[400k]=0.5$，重建将该点置零，最大绝对误差约为 <code>0.5</code>。</li>
 </ul>
 </details>
@@ -350,7 +350,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="00_math-foundations.html">← 返回主干：第 0 章 · 声音信号、信息论与序列注意力按需基石</a><a href="ex01_problem-definition.html">习题册 · 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

@@ -1,5 +1,7 @@
 # Workbook: Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation
 
+🌐 [简体中文](../exercises/ex08_music-sfx-av-generation.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation](../chapters_en/08_music-sfx-av-generation.md) (**16** exercises: `E08-01–E08-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation](../chapters_en/08_music-sfx-av-generation.md)
@@ -51,7 +53,7 @@ Given $\mathbf{v}(\varnothing,\varnothing)=(0.2,-0.1,0.15,0.05)^\top$, $\mathbf{
 <summary>Hints and Solution</summary>
 
 - **Hint**: Expanding Chapter 5 Eq. `(5-16)` cancels intermediate terms at $w_1=w_2$; Dual-CFG runs 3 passes instead of 2.
-- **Key Step**: $\Delta\mathbf{v}_1=(0.6,0.4,0.0,-0.1)^\top$, $\Delta\mathbf{v}_2=(0.1,0.1,0.7,0.6)^\top$; collapse error `4.44e-16`, NFE multiplier **`1.5×`**.
+- **Key Step**: $\Delta\mathbf{v}_1=(0.6,0.4,0.0,-0.1)^\top$, $\Delta\mathbf{v}_2=(0.1,0.1,0.7,0.6)^\top$; collapse matches exact zero to machine precision, NFE multiplier **`1.5×`**.
 - **Final Answer**: From base $(2.0,1.1,0.15,-0.25)^\top$, clipping overflows are **`0.000000`**, **`0.336014`**, **`2.808328`**, and **`6.379018`** (matching Fig. 40).
 
 </details>
@@ -97,7 +99,7 @@ On `16 kHz` synthetic mix (`2,048` samples, seed `814`): (1) prove Eq. `(8-13)` 
 
 - **Hint**: Equal split meets Cauchy–Schwarz $a^2+b^2\ge\frac{1}{2}(a+b)^2$; in Eq. `(8-12)`, $c=-1$ leaves $(\alpha')^2=(-\alpha^*)^2$ unchanged.
 - **Key Step**: $\tilde{\mathbf{s}}_{\mathrm{tgt}}+\tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}}+\mathbf{e}_{\mathrm{cons}} \equiv \mathbf{x}_{\mathrm{mix}}$; `3.7×` scaling changes SI-SDR by **`0.0 dB`**.
-- **Final Answer**: Relative conservation error drops from **`0.098479`** (`9.85%`) to **`6.71e-17`**; target SI-SDR improves from `1.007 dB` to **`16.618 dB`** (**`SI-SDRi = +15.611 dB`**); always check $\alpha^*>0$ to catch $c=-1$ inversion.
+- **Final Answer**: Relative conservation error drops from **`0.098479`** (`9.85%`) to machine precision (exact zero); target SI-SDR improves from `1.007 dB` to **`16.618 dB`** (**`SI-SDRi = +15.611 dB`**); always check $\alpha^*>0$ to catch $c=-1$ inversion.
 
 </details>
 
@@ -110,7 +112,7 @@ On `16 kHz` synthetic mix (`2,048` samples, seed `814`): (1) prove Eq. `(8-13)` 
 
 Under $\alpha_\tau=\sin(\frac{\pi}{2}\tau)$, $\sigma_\tau=\cos(\frac{\pi}{2}\tau)$ for $\mathbf{z}_1=(1.2,-0.8,0.5,-1.5)^\top$ and $\boldsymbol{\epsilon}=(-0.4,0.9,-1.1,0.7)^\top$: (1) compute $\mathrm{SNR}(\tau)$ at $\tau\in\{0.05, 0.50, 0.95\}$; (2) compare $\epsilon$-pred vs. Eq. `(8-3)` $v$-pred error amplification at $\tau=0.05$.
 
-- **Solution**: SNRs are **`-22.08 dB`**, **`0.0 dB`**, **`+22.08 dB`**; max reconstruction error is **`2.22e-16`**; at $\tau=0.05$, $\epsilon$-pred amplifies error `12.7062×` vs. $v$-pred's `0.9969×` (ratio $1/\alpha_\tau\approx 12.7455$).
+- **Solution**: SNRs are **`-22.08 dB`**, **`0.0 dB`**, **`+22.08 dB`**; reconstruction matches to machine precision; at $\tau=0.05$, $\epsilon$-pred amplifies error `12.7062×` vs. $v$-pred's `0.9969×` (ratio $1/\alpha_\tau\approx 12.7455$).
 
 <a id="e08-03"></a>
 
@@ -158,7 +160,7 @@ Compute onset spacing (IOI), distinct frame count, and collision ratio for 8 con
 
 (1) Compute Eq. `(8-9)` scale factor and `1.0 s / 3.5 s` phase errors for $r_v=25\ \mathrm{Hz}, r_a=43.06640625\ \mathrm{Hz}$; (2) verify zero-rotation Audio Sink absorption on 4 queries and 12 noisy keys (seed `811`).
 
-- **Solution**: Scale $r_v/r_a\approx\mathbf{0.5805}$ drops `1.0 s` error from **`3.0705 rad`** to **`1.78e-15 rad`** (`7.11e-15 rad` at `3.5 s`); Audio Sink absorbs **`74.08%`** excess attention, cutting noise norm from **`2.0799`** to **`0.5390`**.
+- **Solution**: Scale $r_v/r_a\approx\mathbf{0.5805}$ drops `1.0 s` error from **`3.0705 rad`** to machine precision (both at `1.0 s` and `3.5 s`); Audio Sink absorbs **`74.08%`** excess attention, cutting noise norm from **`2.0799`** to **`0.5390`**.
 
 <a id="e08-12"></a>
 

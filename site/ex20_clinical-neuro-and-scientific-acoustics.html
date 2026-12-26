@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -379,7 +379,7 @@ window.MathJax = {
 </details>
 <p><a id="e20-06"></a></p>
 <h4 id="e20-06-heading">E20-06：<code>[T4 系统 · 推导与零 GPU 实验]</code> ★ SPARC 病态声学—构音反演（AAI）与二阶差分运动学平滑解</h4>
-<p><strong>题目</strong>：在 <code>1.0 s</code>、<code>50 Hz</code>（$T=50$ 帧）的四通道光滑构音轨迹（<code>2～4.5 Hz</code>）上，前向映射矩阵 $\mathbf{A}\in\mathbb{R}^{6\times 4}$ 的奇异值为 <code>(1.5, 0.9, 0.35, 0.06)</code>，观测叠加标准差 <code>0.08</code> 的高斯噪声。运行 <code>.venv/bin/python scripts/omni_lab.py run E20-06 --trace</code> 按式 <code>(20-8)</code>～<code>(20-10)</code> 分别求解无正则最小二乘解（$\lambda_{\mathrm{kin}}=0$）与二阶差分平滑解（$\lambda_{\mathrm{kin}}=0.35$），核对条件数 $\kappa(\mathbf{A})$、RMSE 降幅与 KKT 梯度残差范数。</p>
+<p><strong>题目</strong>：在 <code>1.0 s</code>、<code>50 Hz</code>（$T=50$ 帧）的四通道光滑构音轨迹（<code>2～4.5 Hz</code>）上，前向映射矩阵 $\mathbf{A}\in\mathbb{R}^{6\times 4}$ 的奇异值为 <code>(1.5, 0.9, 0.35, 0.06)</code>，观测叠加标准差 <code>0.08</code> 的高斯噪声。运行 <code>.venv/bin/python scripts/omni_lab.py run E20-06 --trace</code> 按式 <code>(20-8)</code> 的二阶差分平滑反演目标与 §20.2.3 的谱解耦 KKT 正规方程分别求解无正则最小二乘解（$\lambda_{\mathrm{kin}}=0$）与平滑解（$\lambda_{\mathrm{kin}}=0.35$），核对条件数 $\kappa(\mathbf{A})$、RMSE 降幅与 KKT 梯度残差范数。</p>
 <blockquote>
 <p><strong>直觉预判</strong>：最小奇异值 <code>0.06</code> 会把观测噪点放大近 17 倍，直接求逆必然抖得一塌糊涂；加上二阶加速度惩罚后，高频锯齿被四次方压平、真实低频舌动被保留，RMSE 应大幅腰斩以上。</p>
 </blockquote>
@@ -387,7 +387,7 @@ window.MathJax = {
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <ol>
 <li><strong>条件数与噪声放大</strong>：$\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$。无正则直接求逆沿最小奇异方向把噪声放大 <code>16.7×</code>，RMSE 高达 <strong><code>0.7590</code></strong>。</li>
-<li><strong>谱解耦与 KKT 校验</strong>：推导 <code>(20-9) → (20-10)</code> 时对行方程整体转置拆为 <code>50</code> 个 <code>4×4</code> 对称正定系统；取 $\lambda_{\mathrm{kin}}=0.35$ 后 KKT 梯度范数低至 <strong><code>8.56e-12</code></strong>，反演 RMSE 降至 <strong><code>0.2640</code></strong>，误差缩减 <strong><code>2.88×</code></strong>。</li>
+<li><strong>谱解耦与 KKT 校验</strong>：对式 <code>(20-8)</code> 的矩阵一阶最优条件（Sylvester 型正规方程 $\mathbf{A}^\top\mathbf{A}\mathbf{U} + \lambda_{\mathrm{kin}}\mathbf{U}\mathbf{D}_2^\top\mathbf{D}_2 = \mathbf{A}^\top\mathbf{Y}$）沿时间轴做特征分解并转置，可拆为 <code>50</code> 个 <code>4×4</code> 对称正定系统；取 $\lambda_{\mathrm{kin}}=0.35$ 后 KKT 梯度范数低至 <strong><code>8.56e-12</code></strong>，反演 RMSE 降至 <strong><code>0.2640</code></strong>，误差缩减 <strong><code>2.88×</code></strong>。</li>
 </ol>
 </details>
 <p><a id="e20-07"></a></p>
@@ -470,7 +470,7 @@ window.MathJax = {
 </details>
 <p><a id="e20-11"></a></p>
 <h4 id="e20-11-heading">E20-11：<code>[T4 系统 · 零 GPU 仿真]</code> ★ DCASE Task 2 域偏移异常检测与双麦噪声抵消</h4>
-<p><strong>题目</strong>：在 <code>12</code> 维各向异性工业声学嵌入中，源域与目标域正常样本间存在工况偏移（范数 <code>3.4</code>），故障偏移位于低方差正交子空间（范数 <code>1.65</code>）。（1）按式 <code>(20-13)</code>～<code>(20-15)</code> 对比源域、未适配混合工况与 <code>16</code> 样本双中心适配后的马氏 $\mathrm{pAUC}_{0.1}$ 及 PCA-AE AUC，并核对理论与实测均值膨胀量；（2）对比 DCASE 2026 车间强噪声下的单麦与双麦参考抵消 $\mathrm{pAUC}_{0.1}$。</p>
+<p><strong>题目</strong>：在 <code>12</code> 维各向异性工业声学嵌入中，源域与目标域正常样本间存在工况偏移（范数 <code>3.4</code>），故障偏移位于低方差正交子空间（范数 <code>1.65</code>）。（1）按式 <code>(20-13)</code> 与 <code>(20-15)</code> 对比源域、未适配混合工况与 <code>16</code> 样本双中心适配后的马氏 $\mathrm{pAUC}_{0.1}$ 及 PCA-AE AUC，并核对理论与实测均值膨胀量；（2）对比 DCASE 2026 车间强噪声下的单麦与双麦参考抵消 $\mathrm{pAUC}_{0.1}$。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <ol>
@@ -498,7 +498,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex19_embodied-av-avatars-gui-agents.html">← 习题册 · 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="ex21_appendix-symbols-math.html">习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

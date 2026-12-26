@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</h1>
 <blockquote>
-<p>本文档为 <a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E17-03 ～ E17-14）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E17-01 ～ E17-14）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch17</code></li>
@@ -343,17 +343,17 @@ window.MathJax = {
 </details>
 <p><a id="e17-12"></a></p>
 <h4 id="e17-12-heading">E17-12：<code>[挑战 ★ · 实验]</code> VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验</h4>
-<p><strong>题目</strong>：运行 <code>E17-12</code>（$N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$，种子 <code>1512</code>），按式 <code>(17-19)</code>～<code>(17-21)</code> 核对偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$、DPO-ELBO 损失及步长 $10^{-6}$ 中心有限差分的最大梯度误差。</p>
+<p><strong>题目</strong>：运行 <code>E17-12</code>（$N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$，种子 <code>1512</code>），按 §17.3.3 的 VRPO 对偶 ELBO 偏好优化及式 <code>(17-20)</code>（$\mathcal{L}_{\mathrm{VRPO}} = -\ln\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})$）核对偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$、DPO-ELBO 损失及步长 $10^{-6}$ 中心有限差分的最大梯度误差。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <p>$\hat{\Delta}_{\mathrm{ELBO}}=\mathbf{-1.105607}$，手算 $\ln(1+e^{0.165841})=\mathbf{0.779502}$；胜出 3 坐标与落败 2 坐标解析梯度相对中心有限差分最大绝对误差 <strong><code>8.79e-11</code></strong>。</p>
 </details>
 <p><a id="e17-14"></a></p>
 <h4 id="e17-14-heading">E17-14：<code>[挑战 ★ · 推导与实验]</code> 连续时间吸收态 ELBO 双 token 精确零间隙与互信息定理</h4>
-<p><strong>题目</strong>：运行 <code>E17-14</code>（强相关 $4\times 4$ 联合分布，400 点高斯-勒让德求积），按式 <code>(17-24)</code>～<code>(17-25)</code> 核验联合熵 $H(X_1,X_2)$、互信息 $I(X_1;X_2)$、线性与余弦调度贝叶斯最优间隙及独立分解模型的超额损失。</p>
+<p><strong>题目</strong>：运行 <code>E17-14</code>（强相关 $4\times 4$ 联合分布，400 点高斯-勒让德求积），按 §17.4.1 与<a href="23_appendix-advanced-math.html#sec-23-2">附录 C §23.2</a>的连续时间吸收态 ELBO 零间隙结论（贝叶斯最优负 ELBO 恒等于联合熵 $H(X_1,X_2)$，独立分解模型产生恰等于互信息 $I(X_1;X_2)$ 的超额损失）核验联合熵、互信息、线性与余弦调度贝叶斯最优间隙及独立分解模型的超额损失。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
-<p>联合熵 <strong><code>2.044659 nats</code></strong>、互信息 <strong><code>0.521609 nats</code></strong>；贝叶斯最优间隙线性 <strong><code>0.0</code></strong>、余弦 <strong><code>8.88e-16</code></strong>；独立分解模型负 ELBO 升至 <strong><code>2.566268 nats</code></strong>，超额量精确等于互信息（误差 <strong><code>0.0</code></strong>）。</p>
+<p>联合熵 <strong><code>2.044659 nats</code></strong>、互信息 <strong><code>0.521609 nats</code></strong>；线性与余弦调度的贝叶斯最优间隙均为 <strong><code>0.0</code></strong>（余弦达机器精度级）；独立分解模型负 ELBO 升至 <strong><code>2.566268 nats</code></strong>，超额量精确等于互信息（误差 <strong><code>0.0</code></strong>）。</p>
 </details>
 </details>
 <hr />
@@ -370,7 +370,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex16_safety-watermarking-privacy.html">← 习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a><a href="ex18_spatial-array-enhancement-bridge.html">习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

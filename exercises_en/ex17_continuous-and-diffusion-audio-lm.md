@@ -1,6 +1,8 @@
 # Workbook: Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md) (**14** exercises: `E17-03–E17-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex17_continuous-and-diffusion-audio-lm.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md) (**14** exercises: `E17-01–E17-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch17`
@@ -43,7 +45,7 @@ All 14 pure-NumPy zero-GPU exercises run via [`chapter16_experiments.py`](../cod
 
 #### E17-08: `[Core · Derivation & Experiment]` Absorbing Diffusion Linear vs. Cosine Schedules and Empirical Mask Rate
 
-**Prompt**: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. `(17-13)`–`(17-14)`: (1) compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$, and verify that the 4-word phrase `"It will rain today"` levels at **`2.7726 nats`** for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$; (2) run the script over `20,000` token draws to check empirical mask rates at linear `0.40` and cosine `0.50`.
+**Prompt**: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. `(17-13)`–`(17-14)`. (1) Compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$. Verify that `"It will rain today"` levels at **`2.7726 nats`** for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$. (2) Run the script over `20,000` token draws to check empirical mask rates at linear `0.40` and cosine `0.50`.
 
 <details><summary>Reference Solution</summary>
 
@@ -184,7 +186,7 @@ Confidence curve: $S=1$ **`0.4779`** (~`47.8%`), $S=2$ **`0.7240`**, $S=4$ **`0.
 
 #### E17-12: `[Challenge ★ · Experiment]` VRPO Discrete-Diffusion DPO-ELBO Loss and Finite-Difference Gradient Check
 
-**Prompt**: Run `E17-12` ($N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$, seed `1512`) and verify via Eqs. `(17-19)`–`(17-21)` the preference margin $\hat{\Delta}_{\mathrm{ELBO}}$, DPO-ELBO loss, and max gradient error against central finite differences at step $10^{-6}$.
+**Prompt**: Run `E17-12` ($N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$, seed `1512`) and verify via §17.3.3's VRPO antithetic-ELBO preference optimization and Eq. `(17-20)` ($\mathcal{L}_{\mathrm{VRPO}} = -\ln\sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})$) the preference margin $\hat{\Delta}_{\mathrm{ELBO}}$, DPO-ELBO loss, and max gradient error against central finite differences at step $10^{-6}$.
 
 <details><summary>Reference Solution</summary>
 
@@ -196,11 +198,11 @@ $\hat{\Delta}_{\mathrm{ELBO}}=\mathbf{-1.105607}$, hand check $\ln(1+e^{0.165841
 
 #### E17-14: `[Challenge ★ · Derivation & Experiment]` Continuous-Time Zero-Gap Absorbing ELBO and Mutual Information Theorem
 
-**Prompt**: Run `E17-14` (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify via Eqs. `(17-24)`–`(17-25)` the joint entropy $H(X_1,X_2)$, mutual information $I(X_1;X_2)$, linear and cosine Bayes-optimal gaps, and factorized excess loss.
+**Prompt**: Run `E17-14` (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify via §17.4.1 and [Appendix C §23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-2) (Bayes-optimal continuous-time absorbing negative ELBO equals joint entropy $H(X_1,X_2)$, while a factorized model incurs excess loss equal to mutual information $I(X_1;X_2)$) the joint entropy, mutual information, linear and cosine Bayes-optimal gaps, and factorized excess loss.
 
 <details><summary>Reference Solution</summary>
 
-Joint entropy **`2.044659 nats`**, mutual information **`0.521609 nats`**; Bayes-optimal gaps **`0.0`** (linear) and **`8.88e-16`** (cosine); factorized negative ELBO rises to **`2.566268 nats`**, matching mutual information with **`0.0`** error.
+Joint entropy **`2.044659 nats`**, mutual information **`0.521609 nats`**; both linear and cosine Bayes-optimal gaps vanish to machine precision (**`0.0`**); factorized negative ELBO rises to **`2.566268 nats`**, matching mutual information with **`0.0`** error.
 
 </details>
 

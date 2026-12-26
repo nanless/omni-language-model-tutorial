@@ -1,6 +1,8 @@
 # Workbook: Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption](../chapters_en/09_full-duplex-dialogue.md) (**18** exercises: `E09-02–E09-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex09_full-duplex-dialogue.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption](../chapters_en/09_full-duplex-dialogue.md) (**18** exercises: `E09-01–E09-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption](../chapters_en/09_full-duplex-dialogue.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch09`
@@ -157,7 +159,7 @@ For Moshi (`12.5 Hz`, `8` codebooks/channel, `2,048` vocab), apply Eqs. (9-11)�
 
 #### E09-11: `[Challenge ★ · Zero-GPU]` PersonaPlex Permanent KV Pinning vs. FIFO Sliding-Window Eviction
 
-With $W=64,\ S_p=16,\ d_h=32$ (seed `911`, `personaplex_kv_pinning_attention`), compare prompt attention mass and persona cosine at $t\in\{24, 63, 80, 239\}$ via Eqs. (9-15)–(9-17).
+With $W=64,\ S_p=16,\ d_h=32$ (seed `911`, `personaplex_kv_pinning_attention`), compare prompt attention mass and persona cosine at $t\in\{24, 63, 80, 239\}$ under §9.3.3's PersonaPlex KV-pinning vs. sliding-window FIFO attention rules.
 
 - **Reference Answer**: In-window $t=24, 63$ match (`0.718616 / 0.302610` attention, `0.978935 / 0.870378` cosine). Past eviction ($t=80, 239$), FIFO drops to **`0.0`** attention and **`-0.121553` / `0.014141`** cosine, while KV pinning holds **`0.323659` / `0.271385`** and **`0.865233` / `0.877110`** cosine (step `64` leaves 15 slots, step `79` evicts all; pinning 56 slots leaves only 8 dialogue slots).
 
@@ -165,7 +167,7 @@ With $W=64,\ S_p=16,\ d_h=32$ (seed `911`, `personaplex_kv_pinning_attention`), 
 
 #### E09-12: `[Challenge ★ · Zero-GPU]` PersonaPlex 440 Hz Pure-Sine User Sentinel Spectral Separation
 
-Run `personaplex_440hz_sentinel_separation` at `16 kHz`, `0.32 s` (seed `912`) and evaluate Eq. (9-18) $C_{440}$, $\mathrm{SF}$, and pedagogical gate cut-in probability ($z=1.8-4\min(r/0.15,1)-5.2C_{440}$) across `440 Hz` pure sine, Gaussian noise ($\sigma=0.003$), and `130 Hz` harmonic speech.
+Run `personaplex_440hz_sentinel_separation` at `16 kHz`, `0.32 s` (seed `912`) and evaluate §9.3.3's `440 Hz` prefill-sentinel metrics—narrowband energy concentration $C_{440}$, spectral flatness $\mathrm{SF}$, and pedagogical gate cut-in probability ($z=1.8-4\min(r/0.15,1)-5.2C_{440}$)—across `440 Hz` pure sine, Gaussian noise ($\sigma=0.003$), and `130 Hz` harmonic speech.
 
 - **Reference Answer**: `440 Hz` sentinel gives $C_{440}=\mathbf{0.999999},\ \mathrm{SF}=\mathbf{0.000000}$, prob **`0.000611`**; noise gives $C_{440}=0.003730,\ \mathrm{SF}=0.574560$, prob **`0.845765`**; harmonic speech gives $C_{440}=0.000272,\ \mathrm{SF}=0.033996$. Note that amplitude and spectrum vary together, so frequency alone does not account for the full shift.
 
@@ -205,15 +207,15 @@ Two-step audit: (1) run `compute_fdb_metrics` on a 10-turn toy log with `2/10` p
 
 #### E09-17: `[Challenge ★ · Pen-and-Paper + Zero-GPU]` Four-State CTMC Turn-Hazard Evolution
 
-Given Eqs. (9-22)–(9-24) with exit rates `4.5, 2.0, 2.2, 5.0 s^-1` (silence-to-system `3.0`, overlap-to-user `2.8`) and $\mathbf{p}(0)=(1,0,0,0)$, compute sojourn times and competing risks by hand, then verify $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$ via `ctmc_turn_hazard_evolution`.
+Under §9.4's four-state CTMC turn-hazard model (mean sojourn $1/\lambda_i$, competing-risk jump share $q_{ij}/\lambda_i$, and $\dot{\mathbf{p}}=\mathbf{p}\mathbf{Q}$) with exit rates `4.5, 2.0, 2.2, 5.0 s^-1` (silence-to-system `3.0`, overlap-to-user `2.8`) and $\mathbf{p}(0)=(1,0,0,0)$, compute sojourn times and competing risks by hand, then verify $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$ via `ctmc_turn_hazard_evolution`.
 
-- **Reference Answer**: Sojourns **`0.222222 / 0.500000 / 0.454545 / 0.200000 s`**; competing risks: system takeover **`0.666667`**, user barge-in win **`0.560000`** (`100 ms` first-jump to system `0.241581` vs. point occupancy `0.218172`). Trajectory: `0.10 s` `[0.660697, 0.110862, 0.218172, 0.010270]`, `0.20 s` `[0.472378, 0.171111, 0.327806, 0.028706]`, `0.50 s` `[0.273903, 0.241990, 0.414568, 0.069540]`, `2.00 s` `[0.229548, 0.290836, 0.393325, 0.086290]`; conservation error `3.77e-15`, ODE residual `1.45e-9`.
+- **Reference Answer**: Sojourns **`0.222222 / 0.500000 / 0.454545 / 0.200000 s`**; competing risks: system takeover **`0.666667`**, user barge-in win **`0.560000`** (`100 ms` first-jump to system `0.241581` vs. point occupancy `0.218172`). Trajectory: `0.10 s` `[0.660697, 0.110862, 0.218172, 0.010270]`, `0.20 s` `[0.472378, 0.171111, 0.327806, 0.028706]`, `0.50 s` `[0.273903, 0.241990, 0.414568, 0.069540]`, `2.00 s` `[0.229548, 0.290836, 0.393325, 0.086290]`; probability conservation holds to machine precision, ODE residual `1.45e-9`.
 
 <a id="e09-18"></a>
 
 #### E09-18: `[Challenge ★ · Zero-GPU + Compliance]` VAP 256-State Conservation & Commercial License Screening
 
-(1) Run `vap_projection_probabilities` (logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ and mirrored case under Eq. 9-25); (2) screen 6 components (`Silero-VAD`, `TEN-VAD`, `LiveKit-Turn-Detector`, `Smart-Turn-v3`, `PersonaPlex-7B`, `MiniCPM-o-4.5`) for commercial deployment free of anti-compete and platform lock-in.
+(1) Run `vap_projection_probabilities` (applying §9.4's 256-state VAP softmax projection to logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ and the mirrored case to aggregate Shift/Hold probabilities); (2) screen 6 components (`Silero-VAD`, `TEN-VAD`, `LiveKit-Turn-Detector`, `Smart-Turn-v3`, `PersonaPlex-7B`, `MiniCPM-o-4.5`) for commercial deployment free of anti-compete and platform lock-in.
 
 - **Reference Answer**: (1) Exact sum **`1.000000`**; TRP scene yields $P_{\mathrm{shift}}=\mathbf{0.907412}$, $P_{\mathrm{hold}}=0.057039$ (tie `0.035549`), mirroring cleanly in the hold scene; (2) excluding non-OSI anti-compete `TEN-VAD` and platform-locked `LiveKit-Turn-Detector` leaves 4 compliant picks: **`Silero-VAD`**, **`Smart-Turn-v3`**, **`PersonaPlex-7B`**, and **`MiniCPM-o-4.5`** (see also `FireRedVAD` and `OpenMDW v1.1` / `FACL` boundaries in §9.5.2).
 

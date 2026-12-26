@@ -1,6 +1,8 @@
 # Workbook: Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md) (**8** exercises: `E11-01–E11-06`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex11_data-engineering-and-multimodal-pretraining.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md) (**8** exercises: `E11-01–E11-08`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch11`
@@ -28,14 +30,14 @@ Five core production exercises (`E11-01`, `E11-02`, `E11-04`, `E11-07`, `E11-08`
 |---|---|---|---|
 | **T1 Warmup** | `E11-01` | §11.1, Eqs. `(11-1)`–`(11-2)` | Quantify speech bit efficiency, Chinchilla scaling tax, and SALAD KL gradient |
 | **T2 Derivation** | `E11-02`–`E11-04` | §11.2–§11.4.1, Eqs. `(11-3)`–`(11-5)` | Hand-derive 10-clip curation funnel, 4-gram MinHash LSH, and 4-layer license gate |
-| **T3 Mechanism Lab** | `E11-05`–`E11-07` | §11.4.2–§11.5, Eqs. `(11-6)`–`(11-12)` | Verify AV sync window, 10-gen synthetic collapse, 4-modality balance, and replay knee |
+| **T3 Mechanism Lab** | `E11-05`–`E11-07` | §11.4.2–§11.5, Eqs. `(11-6)`–`(11-9)`, `(11-11)`–`(11-12)` | Verify AV sync window, 10-gen synthetic collapse, 4-modality balance, and replay knee |
 | **T4 System Design** | `E11-08` | §11.3.3, §11.5.2, Eq. `(11-9)` | Budget ARIA rate-interleaving bounds, WebDataset IOPS throughput, and `varlen` packing |
 
 <a id="e11-01"></a>
 
 #### E11-01: `[T1 Warmup · Paper + Script]` Speech vs. Text Information Density, Scaling-Law Budget, and SALAD Forward KL Alignment
 
-Using a 1,000-hour English baseline (`3.5 tok/s` text, $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$) with Eqs. `(11-1)` and `(11-2)`: (1) compare $\eta_{\mathrm{sem}}$, total tokens, and equal-loss compute multiplier across 12.5 Hz 1-codebook ($V=2048$), 12.5 Hz 8-codebook Mimi ($V=2048$), and 50.0 Hz 8-codebook RVQ ($V=1024$); (2) under $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$), compare pure-text optimal $(N^*, D^*, L^*)$ vs. 50 Hz 8-codebook pure speech; (3) verify SALAD combined loss and analytic logit-gradient error on the deterministic `(B=4, V=6)` batch ($\lambda_{\mathrm{ce}} = 0.25$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en`.
+Using a 1,000-hour English baseline (`3.5 tok/s` text, $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$) with Eqs. `(11-1)` and `(11-2)`, run three checks. (1) Compare $\eta_{\mathrm{sem}}$, total tokens, and equal-loss compute multiplier across 12.5 Hz 1-codebook ($V=2048$), 12.5 Hz 8-codebook Mimi ($V=2048$), and 50.0 Hz 8-codebook RVQ ($V=1024$). (2) Under $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$), compare pure-text optimal $(N^*, D^*, L^*)$ vs. 50 Hz 8-codebook pure speech. (3) Verify SALAD combined loss and analytic logit-gradient error on the deterministic `(B=4, V=6)` batch ($\lambda_{\mathrm{ce}} = 0.25$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en`.
 
 <details>
 <summary>Hint / Key Step / Final Answer</summary>
@@ -50,13 +52,13 @@ Using a 1,000-hour English baseline (`3.5 tok/s` text, $H_{\mathrm{text}} = 30.0
 
 #### E11-02: `[T2 Derivation · Paper + Script]` 10-Clip Emilia `S1–S6` Wild-Audio Curation Funnel and DNSMOS Proxy Error
 
-Run `S1–S6` on the 10 simulated clips `C01`–`C10` (`180.0 s` / `0.0500 h`) from §11.3.1 (clipping `<0.10%`, post-sep `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, `DNSMOS >= tau_dns` and `SNR >= 10 dB`, `WER <= 0.25`): (1) at $\tau_{\mathrm{dns}} = 3.0$, trace per-stage retention, $r_k$, Eq. `(11-3)` product identity, and precision/recall/F1; (2) sweep $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ and compute Eq. `(11-4)` false-rejection rates for $q = 3.20$ ($\sigma_q = 0.18$) at `3.0` vs. `3.5`; (3) compute clean hours from `500,000 h` raw crawl with pass ratios `(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)`. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace --lang en`.
+Run `S1–S6` on the 10 simulated clips `C01`–`C10` (`180.0 s` / `0.0500 h`) from §11.3.1 (clipping `<0.10%`, post-sep `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, `DNSMOS >= tau_dns` and `SNR >= 10 dB`, `WER <= 0.25`). (1) At $\tau_{\mathrm{dns}} = 3.0$, trace per-stage retention, $r_k$, Eq. `(11-3)` product identity, and precision/recall/F1. (2) Sweep $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ and compute Eq. `(11-4)` false-rejection rates for $q = 3.20$ ($\sigma_q = 0.18$) at `3.0` vs. `3.5`. (3) Compute clean hours from `500,000 h` raw crawl with pass ratios `(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)`. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace --lang en`.
 
 <details>
 <summary>Hint / Key Step / Final Answer</summary>
 
 - **Hint**: Run separation before scoring (`C02` climbs from `2.45` to `3.45` in `S2`); false-rejection rate equals $1 - \Phi((q - \tau_{\mathrm{dns}})/\sigma_q)$.
-- **Key Step**: At $\tau_{\mathrm{dns}} = 3.0$, cumulative retention traces `180.0 → 165.0 → 149.0 → 127.0 → 125.0 → 85.0 → 65.0 s` (`0.018056 h`, retaining `C02/C09/C10`), giving **`36.1111%`** total survival (product identity error `3.469e-18`) and precision/recall/F1 all **`1.0000`**.
+- **Key Step**: At $\tau_{\mathrm{dns}} = 3.0$, cumulative retention traces `180.0 → 165.0 → 149.0 → 127.0 → 125.0 → 85.0 → 65.0 s` (`0.018056 h`, retaining `C02/C09/C10`), giving **`36.1111%`** total survival (product identity holds to machine precision) and precision/recall/F1 all **`1.0000`**.
 - **Final Answer**: Sweep precision/recall pairs are `2.0` (`60.0%/100.0%`), `2.5` (`75.0%/100.0%`), **`3.0` (`100.0%/100.0%`, `q=3.20` false-reject `13.33%`)**, `3.5` (`100.0%/33.33%`, `C02/C09` dropped, Eq. 11-4 false-reject **`95.22%`**), and `4.0` (`0.0%/0.0%`). The `500,000 h` budget yields **`180,267.52 h`**.
 
 </details>
@@ -80,7 +82,7 @@ Apply §11.2.2 screening rules with LibriSpeech expanded to `960 h`, totaling `1
 
 #### E11-07: `[T3 Mechanism Lab · Paper + Script]` Four-Modality Loss Reweighting, Temperature Mixing, and Text-Replay Pareto Knee
 
-Verify Eqs. `(11-8)`, `(11-10)`, `(11-11)`, and `(11-12)` together: (1) compare text+audio gradient shares and boosts across $\gamma \in \{0, 0.5, 1.0\}$ on `35/0/125/5120` and `40/125/2560` batches; (2) sweep $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ for text accuracy, voice tax, bimodal harmonic mean, and Eq. `(11-10)` drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$); (3) compute rare-dialect oversampling multipliers on `[50%, 25%, 15%, 8%, 2%]` at $T_{\mathrm{mix}} = 2, 3$. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace --lang en`.
+Verify Eqs. `(11-8)`, `(11-11)`, `(11-12)`, and §11.5.3's replay drift-suppression bound together. (1) Compare text+audio gradient shares and boosts across $\gamma \in \{0, 0.5, 1.0\}$ on `35/0/125/5120` and `40/125/2560` batches. (2) Sweep $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ for text accuracy, voice tax, bimodal harmonic mean, and parameter drift bound (scaling with $1-\rho_{\mathrm{txt}}$ and dampened by isolation $\mu_{\mathrm{iso}}$; cf. MoLoRA $\mu_{\mathrm{iso}} \to \infty$). (3) Compute rare-dialect oversampling multipliers on `[50%, 25%, 15%, 8%, 2%]` at $T_{\mathrm{mix}} = 2, 3$. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace --lang en`.
 
 <details>
 <summary>Hint / Key Step / Final Answer</summary>
@@ -95,7 +97,7 @@ Verify Eqs. `(11-8)`, `(11-10)`, `(11-11)`, and `(11-12)` together: (1) compare 
 
 #### E11-08: `[T4 System Design · Paper + Script]` ARIA Adaptive Rate Interleaving and WebDataset / `varlen` Packing Calculator
 
-Budget three systems metrics: (1) **ARIA (Eq. `11-9`)** at $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$, clamp `[2.0, 6.0]`, rates `(5.0, 3.5, 1.5, 8.0) tok/s`—find per-chunk audio tokens, total length, and worst wait; (2) **Storage throughput** on `100,000` clips of `256 KiB` comparing POSIX (`3` IOPS/file, `3,000 IOPS` cap) vs. WebDataset (`1,000` clips/shard, `1,200 MiB/s`, `0.5 ms` open); (3) **`varlen` packing** on `[4, 6, 5, 40] s` (`12.5 Hz`) and `512` heavy-tailed clips (`2048` bins) for waste, speedup, and cross-sample leakage. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace --lang en`.
+Budget three systems metrics. (1) **ARIA (Eq. `11-9`)**: at $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$, clamp `[2.0, 6.0]`, rates `(5.0, 3.5, 1.5, 8.0) tok/s`, find per-chunk audio tokens, total length, and worst wait. (2) **Storage throughput**: on `100,000` clips of `256 KiB`, compare POSIX (`3` IOPS/file, `3,000 IOPS` cap) vs. WebDataset (`1,000` clips/shard, `1,200 MiB/s`, `0.5 ms` open). (3) **`varlen` packing**: on `[4, 6, 5, 40] s` (`12.5 Hz`) and `512` heavy-tailed clips (`2048` bins), check waste, speedup, and cross-sample leakage. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace --lang en`.
 
 <details>
 <summary>Hint / Key Step / Final Answer</summary>
@@ -130,7 +132,7 @@ Build `25 fps`, 80-frame 16-D audiovisual streams via Eq. `(11-6)` for 5 talking
 
 Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mathrm{eff}} = 100$, track 10-generation trajectories and steady-state fixed points for $\rho_{\mathrm{real}} \in \{0.00, 0.25, 0.50\}$, and verify the $\alpha = 0.82$ case at Gen 8 ($\rho = 0$) and steady state ($\rho = 0.30$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-06 --trace --lang en`.
 
-- **Reference Answer**: $\alpha_{\mathrm{eff}} = \mathbf{0.8415}$; at $\rho = 0.00$, Gen 10 is **`0.178050`** and fixed point **`0.000000`**; at $\rho = 0.25$, Gen 10 is **`0.680968`** vs. fixed point **`0.677736`** (gap `0.003231`); at $\rho = 0.50$, Gen 10 is **`0.863209`** vs. fixed point **`0.863185`** (gap `2.40e-05`); max closed-form vs. recursive error is **`1.11e-16`**. At $\alpha = 0.82$, Gen 8 ($\rho = 0$) is **`20.4414%`** and steady state ($\rho = 0.30$) is **`70.4225%`**.
+- **Reference Answer**: $\alpha_{\mathrm{eff}} = \mathbf{0.8415}$; at $\rho = 0.00$, Gen 10 is **`0.178050`** and fixed point **`0.000000`**; at $\rho = 0.25$, Gen 10 is **`0.680968`** vs. fixed point **`0.677736`** (gap `0.003231`); at $\rho = 0.50$, Gen 10 is **`0.863209`** vs. fixed point **`0.863185`** (gap `2.40e-05`); closed-form and recursive trajectories match to machine precision. At $\alpha = 0.82$, Gen 8 ($\rho = 0$) is **`20.4414%`** and steady state ($\rho = 0.30$) is **`70.4225%`**.
 
 </details>
 

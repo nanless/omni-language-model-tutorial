@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -88,7 +88,7 @@ window.MathJax = {
 <li><a href="#sec-2-5">2.5 Failure-Boundary Ledger, Engineering Selection &amp; Workbook</a></li>
 <li><a href="#sec-2-5-1">2.5.1 Chapter Failure-Boundary Ledger</a></li>
 <li><a href="#sec-2-5-2">2.5.2 Five-Scenario Front-End &amp; Adapter Selection Matrix</a></li>
-<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E02-01–E02-15, 16 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E02-01–E02-16, 16 Exercises)</a></li>
 <li><a href="#h2-primary-references-further-reading">Primary References &amp; Further Reading</a></li>
 </ul>
 </li>
@@ -321,7 +321,7 @@ $$</p>
 <p>Classic diagonal-covariance GMM-HMM systems applied an orthogonal DCT-II across overlapping Mel bands, kept the first 13 cepstral coefficients, and appended 5-frame deltas and delta-deltas to build 39-D MFCCs (<code>E02-03</code> measures off-diagonal covariance norm ratio dropping from <code>0.92</code> to <code>0.78</code>). Modern CNN and ViT encoders skip DCT-II and consume Log-Mel directly because DCT-II mixes all frequencies globally, breaking local translation equivariance over formants. Three probes verify what survives after dropping phase (<code>E02-04</code>): frame energy $E_{\mathrm{dB}}$ tracks loudness endpoints, three-point parabolic autocorrelation tracks $f_0$ within <code>&lt; 0.1 Hz</code>, and damped pseudo-inverse plus 16-iteration Griffin-Lim yields log-spectral distance LSD of <code>26.4 dB</code> at <code>40-Mel</code> versus <code>47.8 dB</code> at <code>8-Mel</code> (<code>+21.4 dB</code> worse as formants smear together).</p>
 </details>
 <h3 id="sec-2-1-4">2.1.4 Listening Lab: Audio Pack v2 Cafe Clips &amp; Six Front-End Probes</h3>
-<p>Start in your terminal with <code>.venv/bin/python scripts/omni_lab.py toy 01</code>. Using the Audio Pack v2 clean speech anchor <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav"><code>hero_en_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> (parallel to <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav"><code>hero_zh_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio>, <code>3.20 s</code>), you can hear 4× un-antialiased aliasing artifacts, <code>128 ms</code> window smear, and exact <code>25 ms</code> WOLA inversion side by side. To inspect real background babble burying the spectrogram, audition the shared-gain cafe mixes <a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav"><code>hero_cafe_mix_snr10db.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">Use the WAV link above to download.</audio> and <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav"><code>hero_cafe_mix_snr5db.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">Use the WAV link above to download.</audio>.</p>
+<p>Start in your terminal with <code>.venv/bin/python scripts/omni_lab.py toy 01</code>. Using the Audio Pack v2 clean speech anchor <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav"><code>hero_en_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code>), you can hear 4× un-antialiased aliasing artifacts, <code>128 ms</code> window smear, and exact <code>25 ms</code> WOLA inversion side by side. To inspect real background babble burying the spectrogram, audition the shared-gain cafe mixes <a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav"><code>hero_cafe_mix_snr10db.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">Use the WAV link above to download.</audio> and <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav"><code>hero_cafe_mix_snr5db.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">Use the WAV link above to download.</audio>.</p>
 <p>The six deterministic <code>16 kHz</code>, <code>2.02 s</code> clips below derive from a public-domain female voice (<code>zh_female_clean.wav</code>, shared export gain <code>0.60</code>; see <a href="../codes/chapters/ch02/audio/MANIFEST.json">MANIFEST.json</a>). <strong>Lower your volume before playback</strong> and audition the three A/B pairs in order:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Pair &amp; Audio Clip (16 kHz real voice) / RMS / Peak (dBFS))"><table>
 <thead>
@@ -865,9 +865,9 @@ $$</p>
 <blockquote>
 <p><strong>Baton → Chapter 3</strong>: We have now compressed <code>16 kHz</code> continuous waveforms cleanly down to <code>12.5 Hz</code> or <code>6.25 Hz</code> vector streams that fit comfortably inside an LLM's context window. Yet a continuous encoder is strictly a one-way street—it lets the model hear, not speak back into crisp air pressure. <a href="03_neural-codecs-tokenizers.html">Chapter 3 · Neural Audio Codecs, Discrete Tokenizers, and Streaming Vocoders</a> completes the return half of the bridge, turning continuous latents into discrete integer indices and synthesizing click-free speech in under <code>100 ms</code>.</p>
 </blockquote>
-<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E02-01–E02-15, 16 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E02-01–E02-16, 16 Exercises)</h3>
 <blockquote>
-<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>16 zero-GPU exercises (<code>E02-01–E02-15</code>)</strong> live in Volume III.</p>
+<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>16 zero-GPU exercises (<code>E02-01–E02-16</code>)</strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible Collapse Micro-Toy (<code>toy01</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 01</code> to audition un-antialiased folding noise against <code>4 ms / 128 ms</code> STFT uncertainty smear (supports <code>--in your_voice.wav</code> and <code>--student</code> verification).</li>
 <li><strong>Open full workbook &amp; solutions</strong>: <a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors Workbook (16 exercises)</a></li>
@@ -886,7 +886,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

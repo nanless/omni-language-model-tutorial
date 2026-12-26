@@ -1,6 +1,8 @@
 # Workbook: Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md) (**20** exercises: `E03-03–E03-20`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex03_neural-codecs-tokenizers.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md) (**20** exercises: `E03-01–E03-20`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch03`
@@ -67,7 +69,7 @@ Truncated 4-stage MSE matches full 8-stage level 4 within `< 10⁻¹²` (strictl
 
 #### E03-11 (Core 3): Non-Uniform Codebook and Hybrid VQ+FSQ Information-Density Arithmetic
 
-**Problem** (Hand math + check): Using decimal bitrate rules (Eqs. 3-11, 3-14, and 3-21) alongside `codec_bitrate_bps`, `nonuniform_rvq_bitrate`, and `hybrid_vq_fsq_bitrate` in `vq_rvq_fsq.py`, compute three budgets: (1) **Hybrid VQ+FSQ**: semantic, acoustic, total bitrate, and semantic share for `Voxtral Codec` (`12.5 Hz`, 1-level `8,192` semantic VQ + 36D `21`-level acoustic FSQ); (2) **Non-uniform RVQ**: bitrates and savings vs. uniform `1,024` codebooks for `MiMo-Audio-Tokenizer` (`25 Hz`, `2×1024 + 18×128`) at `4 / 8 / 12 / 20` levels; (3) **Uniform baselines**: `Mimi` 6/8/16/32-cb, `Qwen3-TTS-12Hz` (16-cb), and four single-stream codecs (Single-Codec, S3Tokenizer, FocalCodec, TaDiCodec).
+**Problem** (Hand math + check): Use decimal bitrate rules (Eqs. 3-11, 3-14, and 3-21) alongside `codec_bitrate_bps`, `nonuniform_rvq_bitrate`, and `hybrid_vq_fsq_bitrate` in `vq_rvq_fsq.py` to compute three budgets. (1) **Hybrid VQ+FSQ**: find semantic, acoustic, total bitrate, and semantic share for `Voxtral Codec` (`12.5 Hz`, 1-level `8,192` semantic VQ + 36D `21`-level acoustic FSQ). (2) **Non-uniform RVQ**: compute bitrates and savings vs. uniform `1,024` codebooks for `MiMo-Audio-Tokenizer` (`25 Hz`, `2×1024 + 18×128`) at `4 / 8 / 12 / 20` levels. (3) **Uniform baselines**: evaluate `Mimi` 6/8/16/32-cb, `Qwen3-TTS-12Hz` (16-cb), and four single-stream codecs (Single-Codec, S3Tokenizer, FocalCodec, TaDiCodec).
 
 <details><summary>Hint</summary>
 
@@ -112,7 +114,7 @@ VFR collapses 20 frames into 9 units for $\rho_{\mathrm{VFR}} = 20 / 9 \approx \
 
 #### E03-16 (Core 5): Streaming Upsampling Chains and First-Packet Latency Ledger Across Four Flagship Systems
 
-**Problem** (Hand math + check): Using Eq. (3-32), complete two checks: (1) verify total upsampling ratios of `Code2Wav` `(8,5,4,3)` + `(2,2)` and `Mimi` `(2,8,6,5,4)`, confirming both map `12.5 Hz` back to `24 kHz`; (2) compute first-packet latency for `Qwen3-TTS-Tokenizer-12Hz` (0.6B measured `93 ms` LM TTFP + `4 ms` decode; 1.7B `101 ms`), `Mimi + Moshi` (`12.5 Hz`, $B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$), `CosyVoice 2` (2-token lookahead `150 ms` measured vs. 3-token lookahead `160 ms` algorithmic floor), and `Qwen2.5-Omni` sliding-window DiT (`50 Hz` Mel `24 + 24` frames + `80 ms` ODE).
+**Problem** (Hand math + check): Complete two checks using Eq. (3-32). (1) Verify the total upsampling ratios of `Code2Wav` `(8,5,4,3)` + `(2,2)` and `Mimi` `(2,8,6,5,4)`, confirming both map `12.5 Hz` back to `24 kHz`. (2) Compute first-packet latency for `Qwen3-TTS-Tokenizer-12Hz` (0.6B measured `93 ms` LM TTFP + `4 ms` decode; 1.7B `101 ms`), `Mimi + Moshi` (`12.5 Hz`, $B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$), `CosyVoice 2` (2-token lookahead `150 ms` measured vs. 3-token lookahead `160 ms` algorithmic floor), and `Qwen2.5-Omni` sliding-window DiT (`50 Hz` Mel `24 + 24` frames + `80 ms` ODE).
 
 <details><summary>Hint</summary>
 
@@ -198,7 +200,7 @@ Direct VQ moves only `1` codeword; SimVQ moves all `16/16` effective codewords t
 
 <details><summary>Final Answer</summary>
 
-$\lambda_0 = 0.75$; both orthogonality and forward error equal `4.44 × 10⁻¹⁶`; backward gradient is $\lambda_0\mathbf{R}_0^\top\mathbf{g} = [0.0, -0.75, 0.0]^\top$.
+$\lambda_0 = 0.75$; both orthogonality and forward reconstruction match to machine precision; backward gradient is $\lambda_0\mathbf{R}_0^\top\mathbf{g} = [0.0, -0.75, 0.0]^\top$.
 
 </details>
 
@@ -210,7 +212,7 @@ $\lambda_0 = 0.75$; both orthogonality and forward error equal `4.44 × 10⁻¹�
 
 <details><summary>Final Answer</summary>
 
-Maximum identity error is `8.88 × 10⁻¹⁶`; all 24 frame indices remain `100%` identical after $5\times$ scaling.
+Identity holds to machine precision; all 24 frame indices remain `100%` identical after $5\times$ scaling.
 
 </details>
 
@@ -258,7 +260,7 @@ At $K=5, S=2$, interior overlap alternates in `[2.0, 3.0]`, whereas $K=4, S=2$ s
 
 <details><summary>Final Answer</summary>
 
-Cache sizes are `2` and `4` frames, irregular-chunk max error is `4.44 × 10⁻¹⁶`, and streaming iSTFT minimum tail length is `768` samples (`48 ms`).
+Cache sizes are `2` and `4` frames, irregular-chunk streaming matches offline to machine precision, and streaming iSTFT minimum tail length is `768` samples (`48 ms`).
 
 </details>
 
@@ -294,7 +296,7 @@ In-domain speech achieves `3.411 dB` while out-of-domain drops to `0.372 dB`, a 
 
 <details><summary>Final Answer</summary>
 
-Split-RVQ MSE is `0.196548`; 64 frames naturally activate `63` distinct FSQ codewords; causal streaming error is `4.44 × 10⁻¹⁶`; OLA lowers click ratio from `7.281` to `1.469`; first-packet latency locks at `97.0 ms`.
+Split-RVQ MSE is `0.196548`; 64 frames naturally activate `63` distinct FSQ codewords; causal streaming matches offline to machine precision; OLA lowers click ratio from `7.281` to `1.469`; first-packet latency locks at `97.0 ms`.
 
 </details>
 

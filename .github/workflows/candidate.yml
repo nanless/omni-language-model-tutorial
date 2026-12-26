@@ -61,10 +61,11 @@ jobs:
           python scripts/build_site_en.py
           python scripts/course_home/export_portable.py
           python scripts/course_home_en/export_portable.py
-      - name: Compile both tagged books from the same revision
+      - name: Compile all three tagged hardcover volumes from the same revision
         run: |
           # Use the author's commit date in both editions, even across UTC midnight.
-          python scripts/build_pdf_both.py --build-date "$(git show -s --format=%as HEAD)" --min-pages 950
+          MIN_PAGES=$(python -c "from scripts.manifest_utils import quality_floors; print(quality_floors()['pdf_min_pages'])")
+          python scripts/build_pdf_both.py --volume all --build-date "$(git show -s --format=%as HEAD)" --min-pages "$MIN_PAGES"
       - name: Preserve validated print pair for cross-host comparison
         uses: actions/upload-artifact@v6
         with:

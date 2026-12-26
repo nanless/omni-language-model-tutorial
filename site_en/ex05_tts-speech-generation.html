@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -312,7 +312,7 @@ window.MathJax = {
 <p><strong>Problem</strong> (hand calculation): On 6-token logits <code>[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]</code> (last four are forbidden Markdown symbols, $T_{\mathrm{temp}}=1.0$), apply Eq. (5-17) and check renormalization accuracy.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Forbidden tokens hold $P_{\mathcal{F}} = 0.65532$ and drop to <code>0.0</code>; token 0 (<code>hello</code>) rises from <code>0.22255</code> to <code>0.64566</code>, matching $0.22255 / (1 - 0.65532)$ to <code>5.55 × 10⁻¹⁷</code>.</p>
+<p>Forbidden tokens hold $P_{\mathcal{F}} = 0.65532$ and drop to <code>0.0</code>; token 0 (<code>hello</code>) rises from <code>0.22255</code> to <code>0.64566</code>, matching $0.22255 / (1 - 0.65532)$ to machine precision.</p>
 </details>
 <p><a id="e05-12"></a></p>
 <h4 id="e05-12-heading">E05-12: Mandarin Polyphone Disambiguation &amp; <code>g2pW</code> Candidate-Masked Softmax</h4>
@@ -354,11 +354,11 @@ window.MathJax = {
 <p><strong>Problem</strong> (hand calculation &amp; zero-GPU lab): On the 6-frame <code>/k/ /ae/ /t/</code> clip with <code>/k/</code> extended by 1 frame, hand-compute stale-window <code>[2, 4)</code> $\mathrm{GOP}_{\mathrm{FA}}$ (Eq. 5-22) and verify <code>GOP-SF</code> (Eqs. 5-23–5-24) on clean, mispronounced, and shifted cases.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$ (false alarm); forward–backward occupancy error is <code>2.22 × 10⁻¹⁶</code>; <code>GOP-SF</code> scores <code>-0.01029</code> (clean), <code>-4.7633</code> (mispronounced <code>/e/</code>), and steady <strong><code>-0.00994</code></strong> (shifted).</p>
+<p>Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$ (false alarm); forward–backward occupancy conservation holds to machine precision; <code>GOP-SF</code> scores <code>-0.01029</code> (clean), <code>-4.7633</code> (mispronounced <code>/e/</code>), and steady <strong><code>-0.00994</code></strong> (shifted).</p>
 </details>
 <p><a id="e05-18"></a></p>
 <h4 id="e05-18-heading">E05-18: TTS Reward-Hacking Audit &amp; <code>FlowTTS-GRPO</code> vs. <code>DiffusionNFT</code> Comparison</h4>
-<p><strong>Problem</strong> (hand calculation &amp; mechanism analysis): (1) Using §5.5.1's 4D interface ($\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$, loop count <code>loop</code>), score balanced speech (<code>WER 1.5% / SIM-o 0.78 / ρ=1.03 / loop=0</code>), a robotic hack (<code>0.5% / 0.35 / 1.65 / 0</code>), and a looping sample (<code>22% / 0.76 / 1.40 / 3</code>) under balanced <code>(0.45, 0.30, 0.15, 0.10)</code>, WER-heavy <code>(0.90, 0.04, 0.03, 0.03)</code>, and pure-WER <code>(1, 0, 0, 0)</code> weights; (2) without deriving RL policy formulas, compare <code>FlowTTS-GRPO</code> and <code>DiffusionNFT</code> on sampling cost, high-frequency fidelity, and guardrail requirements (derivations in <a href="13_audio-reinforcement-learning.html#sec-13-2-4">Chapter 13 §13.2.4</a>).</p>
+<p><strong>Problem</strong> (hand calculation &amp; mechanism analysis): (1) Using §5.5.1's 4D interface ($\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$, loop count <code>loop</code>), score balanced speech (<code>WER 1.5% / SIM-o 0.78 / ρ=1.03 / loop=0</code>), a robotic hack (<code>0.5% / 0.35 / 1.65 / 0</code>), and a looping sample (<code>22% / 0.76 / 1.40 / 3</code>) under balanced <code>(0.45, 0.30, 0.15, 0.10)</code>, WER-heavy <code>(0.90, 0.04, 0.03, 0.03)</code>, and pure-WER <code>(1, 0, 0, 0)</code> weights. (2) Without deriving RL policy formulas, compare <code>FlowTTS-GRPO</code> and <code>DiffusionNFT</code> on sampling cost, high-frequency fidelity, and guardrail requirements (derivations in <a href="13_audio-reinforcement-learning.html#sec-13-2-4">Chapter 13 §13.2.4</a>).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>(1) Balanced weights give <strong><code>0.9186</code>, <code>0.7078</code>, <code>0.6661</code></strong>; WER-heavy weights give <code>0.9760</code>, <strong><code>0.9505</code></strong>, <code>0.7509</code> (hack sits <strong><code>0.6005</code></strong> above its <code>0.35</code> weakest dimension); pure WER lets the hack (<code>0.9950</code>) beat healthy speech (<code>0.9850</code>). (2) <code>FlowTTS-GRPO</code> consumes arbitrary non-differentiable external judges at the cost of multi-step stochastic SDE noise that can soften high frequencies; <code>DiffusionNFT</code> stays in forward velocity supervision to preserve few-step distillation and crisp highs but is sensitive to reward ranking quality—both need a worst-component floor.</p>
@@ -369,7 +369,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex04_asr-translation-speaker.html">← Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="ex06_multistream-omni-architectures.html">Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

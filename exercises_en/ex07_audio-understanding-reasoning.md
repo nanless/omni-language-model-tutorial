@@ -1,5 +1,7 @@
 # Workbook: Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability
 
+🌐 [简体中文](../exercises/ex07_audio-understanding-reasoning.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability](../chapters_en/07_audio-understanding-reasoning.md) (**16** exercises: `E07-01–E07-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability](../chapters_en/07_audio-understanding-reasoning.md)

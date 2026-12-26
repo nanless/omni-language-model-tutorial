@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a> (<strong>18</strong> exercises: <code>E09-02–E09-18</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a> (<strong>18</strong> exercises: <code>E09-01–E09-18</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch09</code></li>
@@ -319,13 +319,13 @@ window.MathJax = {
 </ul>
 <p><a id="e09-11"></a></p>
 <h4 id="e09-11-heading">E09-11: <code>[Challenge ★ · Zero-GPU]</code> PersonaPlex Permanent KV Pinning vs. FIFO Sliding-Window Eviction</h4>
-<p>With $W=64,\ S_p=16,\ d_h=32$ (seed <code>911</code>, <code>personaplex_kv_pinning_attention</code>), compare prompt attention mass and persona cosine at $t\in\{24, 63, 80, 239\}$ via Eqs. (9-15)–(9-17).</p>
+<p>With $W=64,\ S_p=16,\ d_h=32$ (seed <code>911</code>, <code>personaplex_kv_pinning_attention</code>), compare prompt attention mass and persona cosine at $t\in\{24, 63, 80, 239\}$ under §9.3.3's PersonaPlex KV-pinning vs. sliding-window FIFO attention rules.</p>
 <ul>
 <li><strong>Reference Answer</strong>: In-window $t=24, 63$ match (<code>0.718616 / 0.302610</code> attention, <code>0.978935 / 0.870378</code> cosine). Past eviction ($t=80, 239$), FIFO drops to <strong><code>0.0</code></strong> attention and <strong><code>-0.121553</code> / <code>0.014141</code></strong> cosine, while KV pinning holds <strong><code>0.323659</code> / <code>0.271385</code></strong> and <strong><code>0.865233</code> / <code>0.877110</code></strong> cosine (step <code>64</code> leaves 15 slots, step <code>79</code> evicts all; pinning 56 slots leaves only 8 dialogue slots).</li>
 </ul>
 <p><a id="e09-12"></a></p>
 <h4 id="e09-12-heading">E09-12: <code>[Challenge ★ · Zero-GPU]</code> PersonaPlex 440 Hz Pure-Sine User Sentinel Spectral Separation</h4>
-<p>Run <code>personaplex_440hz_sentinel_separation</code> at <code>16 kHz</code>, <code>0.32 s</code> (seed <code>912</code>) and evaluate Eq. (9-18) $C_{440}$, $\mathrm{SF}$, and pedagogical gate cut-in probability ($z=1.8-4\min(r/0.15,1)-5.2C_{440}$) across <code>440 Hz</code> pure sine, Gaussian noise ($\sigma=0.003$), and <code>130 Hz</code> harmonic speech.</p>
+<p>Run <code>personaplex_440hz_sentinel_separation</code> at <code>16 kHz</code>, <code>0.32 s</code> (seed <code>912</code>) and evaluate §9.3.3's <code>440 Hz</code> prefill-sentinel metrics—narrowband energy concentration $C_{440}$, spectral flatness $\mathrm{SF}$, and pedagogical gate cut-in probability ($z=1.8-4\min(r/0.15,1)-5.2C_{440}$)—across <code>440 Hz</code> pure sine, Gaussian noise ($\sigma=0.003$), and <code>130 Hz</code> harmonic speech.</p>
 <ul>
 <li><strong>Reference Answer</strong>: <code>440 Hz</code> sentinel gives $C_{440}=\mathbf{0.999999},\ \mathrm{SF}=\mathbf{0.000000}$, prob <strong><code>0.000611</code></strong>; noise gives $C_{440}=0.003730,\ \mathrm{SF}=0.574560$, prob <strong><code>0.845765</code></strong>; harmonic speech gives $C_{440}=0.000272,\ \mathrm{SF}=0.033996$. Note that amplitude and spectrum vary together, so frequency alone does not account for the full shift.</li>
 </ul>
@@ -355,13 +355,13 @@ window.MathJax = {
 </ul>
 <p><a id="e09-17"></a></p>
 <h4 id="e09-17-heading">E09-17: <code>[Challenge ★ · Pen-and-Paper + Zero-GPU]</code> Four-State CTMC Turn-Hazard Evolution</h4>
-<p>Given Eqs. (9-22)–(9-24) with exit rates <code>4.5, 2.0, 2.2, 5.0 s^-1</code> (silence-to-system <code>3.0</code>, overlap-to-user <code>2.8</code>) and $\mathbf{p}(0)=(1,0,0,0)$, compute sojourn times and competing risks by hand, then verify $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$ via <code>ctmc_turn_hazard_evolution</code>.</p>
+<p>Under §9.4's four-state CTMC turn-hazard model (mean sojourn $1/\lambda_i$, competing-risk jump share $q_{ij}/\lambda_i$, and $\dot{\mathbf{p}}=\mathbf{p}\mathbf{Q}$) with exit rates <code>4.5, 2.0, 2.2, 5.0 s^-1</code> (silence-to-system <code>3.0</code>, overlap-to-user <code>2.8</code>) and $\mathbf{p}(0)=(1,0,0,0)$, compute sojourn times and competing risks by hand, then verify $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$ via <code>ctmc_turn_hazard_evolution</code>.</p>
 <ul>
-<li><strong>Reference Answer</strong>: Sojourns <strong><code>0.222222 / 0.500000 / 0.454545 / 0.200000 s</code></strong>; competing risks: system takeover <strong><code>0.666667</code></strong>, user barge-in win <strong><code>0.560000</code></strong> (<code>100 ms</code> first-jump to system <code>0.241581</code> vs. point occupancy <code>0.218172</code>). Trajectory: <code>0.10 s</code> <code>[0.660697, 0.110862, 0.218172, 0.010270]</code>, <code>0.20 s</code> <code>[0.472378, 0.171111, 0.327806, 0.028706]</code>, <code>0.50 s</code> <code>[0.273903, 0.241990, 0.414568, 0.069540]</code>, <code>2.00 s</code> <code>[0.229548, 0.290836, 0.393325, 0.086290]</code>; conservation error <code>3.77e-15</code>, ODE residual <code>1.45e-9</code>.</li>
+<li><strong>Reference Answer</strong>: Sojourns <strong><code>0.222222 / 0.500000 / 0.454545 / 0.200000 s</code></strong>; competing risks: system takeover <strong><code>0.666667</code></strong>, user barge-in win <strong><code>0.560000</code></strong> (<code>100 ms</code> first-jump to system <code>0.241581</code> vs. point occupancy <code>0.218172</code>). Trajectory: <code>0.10 s</code> <code>[0.660697, 0.110862, 0.218172, 0.010270]</code>, <code>0.20 s</code> <code>[0.472378, 0.171111, 0.327806, 0.028706]</code>, <code>0.50 s</code> <code>[0.273903, 0.241990, 0.414568, 0.069540]</code>, <code>2.00 s</code> <code>[0.229548, 0.290836, 0.393325, 0.086290]</code>; probability conservation holds to machine precision, ODE residual <code>1.45e-9</code>.</li>
 </ul>
 <p><a id="e09-18"></a></p>
 <h4 id="e09-18-heading">E09-18: <code>[Challenge ★ · Zero-GPU + Compliance]</code> VAP 256-State Conservation &amp; Commercial License Screening</h4>
-<p>(1) Run <code>vap_projection_probabilities</code> (logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ and mirrored case under Eq. 9-25); (2) screen 6 components (<code>Silero-VAD</code>, <code>TEN-VAD</code>, <code>LiveKit-Turn-Detector</code>, <code>Smart-Turn-v3</code>, <code>PersonaPlex-7B</code>, <code>MiniCPM-o-4.5</code>) for commercial deployment free of anti-compete and platform lock-in.</p>
+<p>(1) Run <code>vap_projection_probabilities</code> (applying §9.4's 256-state VAP softmax projection to logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ and the mirrored case to aggregate Shift/Hold probabilities); (2) screen 6 components (<code>Silero-VAD</code>, <code>TEN-VAD</code>, <code>LiveKit-Turn-Detector</code>, <code>Smart-Turn-v3</code>, <code>PersonaPlex-7B</code>, <code>MiniCPM-o-4.5</code>) for commercial deployment free of anti-compete and platform lock-in.</p>
 <ul>
 <li><strong>Reference Answer</strong>: (1) Exact sum <strong><code>1.000000</code></strong>; TRP scene yields $P_{\mathrm{shift}}=\mathbf{0.907412}$, $P_{\mathrm{hold}}=0.057039$ (tie <code>0.035549</code>), mirroring cleanly in the hold scene; (2) excluding non-OSI anti-compete <code>TEN-VAD</code> and platform-locked <code>LiveKit-Turn-Detector</code> leaves 4 compliant picks: <strong><code>Silero-VAD</code></strong>, <strong><code>Smart-Turn-v3</code></strong>, <strong><code>PersonaPlex-7B</code></strong>, and <strong><code>MiniCPM-o-4.5</code></strong> (see also <code>FireRedVAD</code> and <code>OpenMDW v1.1</code> / <code>FACL</code> boundaries in §9.5.2).</li>
 </ul>
@@ -374,7 +374,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex08_music-sfx-av-generation.html">← Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="ex10_voice-agent-engineering.html">Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

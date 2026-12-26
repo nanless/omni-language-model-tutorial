@@ -9,11 +9,14 @@ on:
       - 'reports/**'
       - 'docs/**'
       - 'assets/audio/**'
+      - 'assets/audio/v2/**'
       - 'README*.md'
       - 'codes/__init__.py'
       - 'requirements.txt'
       - 'chapters/*.md'
       - 'chapters_en/*.md'
+      - 'exercises/*.md'
+      - 'exercises_en/*.md'
       - 'LICENSE'
       - 'LICENSE-DOCS'
       - 'THIRD_PARTY.md'
@@ -65,6 +68,18 @@ jobs:
         run: |
           python scripts/stage_pages.py _pages
           python scripts/stage_pages.py _pages --check
+          python - <<'PY'
+          from pathlib import Path
+          staged = Path("_pages")
+          pdfs = sorted(p.name for p in (staged / "dist").glob("omni-lm-tutorial*.pdf"))
+          v2_audio = sorted((staged / "assets" / "audio" / "v2").rglob("*"))
+          if not pdfs:
+              raise SystemExit("No dist/omni-lm-tutorial*.pdf files staged in _pages/dist")
+          if not any(p.is_file() for p in v2_audio):
+              raise SystemExit("No assets/audio/v2/** files staged in _pages/assets/audio/v2")
+          print(f"Verified staged PDFs ({len(pdfs)}): {pdfs}")
+          print(f"Verified staged Audio Pack v2 files: {sum(1 for p in v2_audio if p.is_file())}")
+          PY
       - name: Record the validated bundle before publishing
         run: python scripts/release_record.py _pages release-record.json --create
       - uses: actions/upload-artifact@v6

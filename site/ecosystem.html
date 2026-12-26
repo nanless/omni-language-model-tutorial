@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>生态图谱与选型看板 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -159,36 +159,51 @@
   </div>
 
   <section id="tab-wizard" class="eco-panel" data-eco-panel="tab-wizard" aria-label="场景选型向导">
-    <p>按业务场景、延迟预算与部署边界快速锁定候选架构与避坑红线（所有推荐均附带对应章节与合规入口）：</p>
-    <div id="eco-wizard" class="eco-wizard-controls">
+    <p>按「目标场景 × 硬件预算 × 商用许可 × 语言」四维筛选，实时匹配开源组合、商业 API 对标、延迟预期与教程章节/实验室入口。</p>
+    <div id="eco-wizard" class="eco-wizard-grid">
       <label class="eco-wizard-field">
-        <span>核心业务场景</span>
-        <select id="wiz-task" class="wb-select" aria-label="选择核心业务场景">
-          <option value="voice-agent">实时全双工 Voice Agent</option>
-          <option value="asr-subtitle">多语 ASR 听写 / 实时字幕同传</option>
-          <option value="tts-clone">零样本语音克隆 / 流式 TTS</option>
-          <option value="audio-reasoning">通用音频理解 / 反讽与副语言推理</option>
-          <option value="music-av">音乐生成 / 视频配音 / 指令分离</option>
+        <span>目标场景</span>
+        <select id="wiz-scene" class="wb-select" aria-label="选择目标场景">
+          <option value="ALL">全部场景</option>
+          <option value="voice_agent">全双工 Voice Agent / 实时客服</option>
+          <option value="asr">高精度 ASR 转写 / 中英混说</option>
+          <option value="tts">零样本语音合成 / 流式 TTS</option>
+          <option value="omni">全模态音视频理解与推理</option>
+          <option value="music_av">音乐 / 音效 / 音视频联合生成</option>
+          <option value="edge_offline">手机与端侧离线低显存部署</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>端到端延迟上限</span>
-        <select id="wiz-latency" class="wb-select" aria-label="选择延迟预算">
-          <option value="sub-400">严苛实时（V2V &lt; 400 ms）</option>
-          <option value="sub-1000">交互可接受（&lt; 1,000 ms）</option>
-          <option value="offline">离线批处理（吞吐优先）</option>
+        <span>硬件预算</span>
+        <select id="wiz-hw" class="wb-select" aria-label="选择硬件预算">
+          <option value="ALL">全部硬件预算</option>
+          <option value="api_only">零 GPU（纯商业 API）</option>
+          <option value="edge_cpu_8g">端侧 CPU / 手机 / ≤ 8 GB 显存</option>
+          <option value="single_24g">单卡 24 GB（RTX 4090 / L4）</option>
+          <option value="datacenter_80g">数据中心 80 GB+（A100 / H100）</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>部署与商用合规边界</span>
-        <select id="wiz-deploy" class="wb-select" aria-label="选择部署与合规边界">
-          <option value="cloud-api">云端商业 API 优先</option>
-          <option value="self-host-commercial">私有化自建（严格商用许可）</option>
-          <option value="research-any">科研/实验（含非商权重）</option>
+        <span>商用许可</span>
+        <select id="wiz-lic" class="wb-select" aria-label="选择商用许可">
+          <option value="ALL">全部许可要求</option>
+          <option value="strict_commercial">严格可商用（绿灯 Apache/MIT）</option>
+          <option value="threshold_ok">接受营收/社区条款（绿灯+黄灯）</option>
+          <option value="research_only">学术/研究不限</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>语言需求</span>
+        <select id="wiz-lang" class="wb-select" aria-label="选择语言需求">
+          <option value="ALL">全部语言</option>
+          <option value="zh_en">中文 + 中英混说优先</option>
+          <option value="en_only">纯英文优先</option>
+          <option value="multilingual">多语种（30+ 语）</option>
         </select>
       </label>
     </div>
-    <div id="eco-wizard-result" class="eco-wizard-result" aria-live="polite"></div>
+    <div id="wiz-status" class="wb-status" aria-live="polite">正在加载选型方案…</div>
+    <div id="wiz-results" class="eco-recipe-list"></div>
   </section>
 
   <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="全价目与三轨成本计算器" hidden>
@@ -318,7 +333,7 @@
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

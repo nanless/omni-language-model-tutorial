@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -881,7 +881,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 \mathbf{R}(\theta_j m)^\top \mathbf{R}(\theta_j n) &= \mathbf{R}\!\bigl(\theta_j(n - m)\bigr), \\
 \mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
 \end{aligned} \tag{21-12}$$</p>
-<p>式中：$\mathbf{R}(\cdot)$ 为二维旋转阵，$m,n$ 为查询与键位置，$L_{\mathrm{lyr}},B,n_{\mathrm{kv}},d_k,b_{\mathrm{kv}}$ 为层数、批大小、键值头数、单头维与 KV 位宽。</p>
+<p>式中：$\mathbf{R}(\cdot)$ 为二维旋转阵，$m,n$ 为查询与键位置，$L_{\mathrm{lyr}},B,n_{\mathrm{kv}},d_k,b_{\mathrm{kv}}$ 为层数、批次大小、键值头数、单头维与 KV 位宽。</p>
 <h3 id="sec-21-4-3">21.4.3 速查卡三：CTC 对齐、OT-CFM 流匹配与音频强化学习</h3>
 <p><strong>（1）CTC 路径折叠概率与精确梯度</strong>（$\beta_t(s)$ 取与第 4 章一致的排他型后向变量）：</p>
 <p id="eq-21-13" class="equation-anchor">$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{21-13}$$</p>
@@ -946,7 +946,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
     <nav class="pager" aria-label="章节翻页"><a href="20_clinical-neuro-and-scientific-acoustics.html">← 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

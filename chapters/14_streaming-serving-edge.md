@@ -151,7 +151,7 @@ S_{\mathrm{spec}}(\alpha, K, \gamma) &= \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\b
 \end{aligned} \tag{14-6}
 $$
 
-离散语音码本里相邻码字听感几乎无差，传统精确索引匹配接受率只有 $\alpha = 0.35$，取 $K=4, \gamma=0.12$ 时净提速仅 **`1.03×`**（几乎白忙）；采用 **声学相似群（ASG，PCG `arXiv:2511.13732`）**把听感等价的邻近码字归组校验后，接受率跃升至 $\alpha = 0.78$，净提速立刻翻到 **`2.19×`**。同路线还延伸至全双工静音提前起草 **`Speculative Listening`**（`arXiv:2611.06982`，`95.3%` 静音块无改写，发言块提速 `2.6–2.8×`）与特征级 **`EAGLE-ASR`**（`arXiv:2610.13506`，Whisper 提速至 `1.9×`）。注意一旦并发拉高跨入算力受限区，并行校验不再免费，投机解码收益会迅速归零。
+离散语音码本里相邻码字听感几乎无差，传统精确索引匹配接受率只有 $\alpha = 0.35$，取 $K=4, \gamma=0.12$ 时净提速仅 **`1.03×`**（几乎白忙）；采用 **声学相似群（ASG，PCG `arXiv:2511.13732`）**把听感等价的邻近码字归组校验后，接受率跃升至 $\alpha = 0.78$，净提速立刻翻到 **`2.18×`**。同路线还延伸至全双工静音提前起草 **`Speculative Listening`**（`arXiv:2611.06982`，`95.3%` 静音块无改写，发言块提速 `2.6–2.8×`）与特征级 **`EAGLE-ASR`**（`arXiv:2610.13506`，Whisper 提速至 `1.9×`）。注意一旦并发拉高跨入算力受限区，并行校验不再免费，投机解码收益会迅速归零。
 
 ---
 
@@ -313,7 +313,7 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer + 线性�
 
 > **现场听诊（组 A · 声码器悬崖 + `toy10` 10 秒复现，试听前请调低音量）**
 >
-> 组 A 基于真实英文女声 `en_female_clean.wav` 衍生（共享增益 `1.1357`）：先听 [FP32 参考]( ../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)，再切 [混合精度（内 INT8 + 尾 FP32，SI-SDR `34.7 dB`）](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav)，最后点 [全 INT4 崩塌反例（SI-SDR `7.4 dB`，金属蜂鸣 `+5.1 dB`）](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)，长元音段立刻冒出高频金属嗡鸣。你还可以直接用 Audio Pack v2 齿擦音母源一键跑 `toy10` 亲耳复现：
+> 组 A 基于真实英文女声 `en_female_clean.wav` 衍生（共享增益 `1.1357`）：先听 [FP32 参考](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)，再切 [混合精度（内 INT8 + 尾 FP32，SI-SDR `34.7 dB`）](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav)，最后点 [全 INT4 崩塌反例（SI-SDR `7.4 dB`，金属蜂鸣 `+5.1 dB`）](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)，长元音段立刻冒出高频金属嗡鸣。你还可以直接用 Audio Pack v2 齿擦音母源一键跑 `toy10` 亲耳复现：
 >
 > ```bash
 > .venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_zh.wav
@@ -491,7 +491,7 @@ $$
 > **Omni-Mini 零 GPU 贯通站 9a / 9（帧移 RTF 与三子系统异构量化预算）**
 > 承接[站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)，用纯 NumPy 锁死帧移 RTF 与三子系统异构量化信噪比（代码包 `ch13`），并配合 `toy10` 听诊：
 >
-> - **一键核验**：`python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04` 与 `--exercise E14-07`；
+> - **一键核验**：`.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --exercise E14-04` 与 `--exercise E14-07`；
 > - **动手填空**：补全 `codes/chapters/ch13/student/stubs.py` 的 `todo_e13_04_hop_normalized_rtf` 与 `todo_e13_07_hetero_quant_sqnr`，运行 `--mode student --check-student`；
 > - **下一站**：前往收官站[第 15 章 · 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)，完成评测红线复核与四层许可签收。
 
@@ -505,7 +505,7 @@ $$
 
 ### 14.6.1 云端与端侧一页部署决策卡
 
-| 目标场景 | 首选引擎 / 运行栈 | 三子系统量化配比 | 核心稳态抓手 | 第一防雷核查 |
+| 目标场景 | 首选引擎 / 运行栈 | 三子系统量化配比 | 核心稳态手段 | 第一防雷核查 |
 |---|---|---|---|---|
 | **云端百亿高并发** | `vLLM-Omni` / `SGLang-Omni` | Thinker `FP8` + 编码器 `FP8/BF16` + 声码器 `FP16` | 跨卡三池解耦 + SHM/NCCL 零拷贝 + 3:1 混合注意力 | 取 $\min(\text{BW}, \text{VRAM})$，防 44 B WAV 头假首包 |
 | **云端 1B–7B 严 SLO 单卡** | `VoxServe` | 主干 `FP8/INT8` + 声码器 `FP16` | `100/32 SM` 空间切分 + `132 SM` 紧急车道 | 关同步派发气泡，盯 p99 `ICL` 与零卡顿 `Goodput` |
@@ -525,9 +525,9 @@ $$
 | **组 B · 编码器（增益 `1.0008`）** | [安全档 `W4A8`](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) / [崩塌档 `W4A4`](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | 8 dB 含噪 SI-SDR `23.2 → 7.1 dB`，`W4A4` 把清齿擦音糊成粗糙沙噪 |
 | **组 C · ODE 蒸馏（增益 `1.1806`）** | [16 步参考](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) / [2 步 Euler 崩塌](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) / [2 步 MeanFlow](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | SI-SDR `-19.7 → +18.9 dB`，验证 `8×` 减步下的清晰还原 |
 
-### 配套动手微玩具与独立习题册（E14-01 ～ E14-17，共 18 题）
+### 配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E14-01 ～ E14-17）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E14-01 ～ E14-18）**已独立迁入《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy10`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_zh.wav`，亲耳对比“声码器末层 INT4 金属蜂鸣 vs 混合精度保擦音”（支持 `--student` 填坑验通）。
 - **串联实战工坊（Workshop 4）**：运行 `.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline`，一键联调流式帧移 RTF、24 GiB FP8 显存账本与第 16 章安全门禁。

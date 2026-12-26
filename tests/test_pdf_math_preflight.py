@@ -91,22 +91,41 @@ class TestPdfMathPreflight(unittest.TestCase):
         self.assertIn("double subscript", str(ctx_sub.exception).lower())
 
     def test_repo_markdown_tree_has_zero_tex_double_scripts(self) -> None:
+        from scripts import verify_phase2_conservation as vpc
+
         total_spans, errors = vpm.scan_markdown_tree_math()
-        self.assertGreater(total_spans, 20000)
+        # Also include standalone v2.0 exercise workbooks (exercises/ & exercises_en/) in the double-script scan
+        root = Path(build_pdf.ROOT)
+        for ex_dir in ("exercises", "exercises_en"):
+            ex_root = root / ex_dir
+            if ex_root.is_dir():
+                for md in sorted(ex_root.glob("*.md")):
+                    if md.name.startswith("._"):
+                        continue
+                    text = md.read_text(encoding="utf-8")
+                    masked = vpc.mask_fenced_and_inline_code(text)
+                    for m_start, m_end in build_pdf._math_ranges(masked):
+                        total_spans += 1
+                        tex = masked[m_start:m_end]
+                        reason = vpm.find_tex_double_script(tex)
+                        if reason:
+                            errors.append(f"{md.relative_to(root).as_posix()}: {reason}: {tex!r}")
+        self.assertGreater(total_spans, 10000)
         self.assertEqual(errors, [], f"Found invalid TeX spans in repo Markdown: {errors[:10]}")
 
     def test_batch6_print_css_chapter_tail_selectors_and_untouched_healthy_chapters(self) -> None:
         css = build_pdf.PDF_CSS
-        # Baseline contracts preserved
-        self.assertIn("ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.89em; line-height: 1.40; }", css)
+        # Baseline contracts preserved (v2.0 uses 0.87em compact bib sizing)
+        self.assertRegex(
+            css,
+            r"ol\.tutorial-bib-list,\s*ul\.tutorial-bib-list\s*\{\s*font-size:\s*0\.8[79]em;\s*line-height:\s*1\.40;\s*\}",
+        )
         # Healthy borderline chapters stay untouched by direct bib overrides
         self.assertNotIn('html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list', css)
         self.assertNotIn('html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list', css)
-        # Calibrated Option C chapter-tail selectors present for ZH (6) & EN (11)
-        for ch_id in ("ch00", "ch02", "ch07", "ch12", "appendix_b", "appendix_c"):
-            self.assertIn(f'[data-chapter-id="{ch_id}"]', css)
-        for ch_id in ("ch05", "ch08", "ch09", "ch11", "ch15", "ch17", "ch20"):
-            self.assertIn(f'[data-chapter-id="{ch_id}"]', css)
+        # v2.0 three-volume cover themes & clean pagination contracts
+        for vol_cls in (".cover--vol1_core", ".cover--vol2_frontiers_handbooks", ".cover--vol3_workbook_reference"):
+            self.assertIn(vol_cls, css)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-# 12 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具
+# 12 套单文件（≤ 120 行）可听崩塌微玩具
 
-本目录提供 12 套零 GPU、单文件自包含的音频崩塌微实验。每套脚本严格控制在 **120 行以内**，只依赖 Python 标准库与 `numpy`（不依赖 `cli_runner.py`、`matplotlib` 或 `torch`），即使单独复制到仓库外也能运行。
+本目录提供 12 套零 GPU、单文件自包含的音频崩塌微实验。每套脚本严格控制在 **120 行以内**，只依赖 Python 3.10+ 标准库与 `numpy>=1.26`（不依赖 `cli_runner.py`、`matplotlib` 或 `torch`），即使单独复制到仓库外也能运行。
 
 ## 10 秒快速上手
 
@@ -21,8 +21,8 @@ python3 codes/toys/toy02_rvq_metal.py --out /tmp/toy02_demo
 默认情况下，各微玩具按以下优先级自动寻找真实母源 WAV，脱离仓库时自动回退到内置激励波形：
 
 1. 用户显式传入的 `--in <wav>`（自动转为 16 kHz 单声道处理）；
-2. `assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav`（若已就绪则优先使用；`toy03` 优先普通话四声母源 `zh_four_tones.wav`）；
-3. `assets/audio/real_voice/downloaded/*.wav` 随仓真实人声与咖啡馆噪声母源。
+2. [`assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav`](../../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（随仓 Audio Pack v2 3.20 s Hero Clip 优先；`toy03` 优先普通话四声母源 `zh_four_tones.wav`）；
+3. [`assets/audio/real_voice/downloaded/`](../../assets/audio/real_voice/downloaded/) 随仓真实人声与咖啡馆噪声母源。
 
 同组输出的所有 A/B 对照 WAV 均采用 **`-18 dBFS` 共享增益 + 15 ms 淡入淡出**（严格保留组内真实响度对比且避免削波爆音），终端同步输出 ASCII 频谱/包络/时间轴诊断图与红绿灯量化指标。
 

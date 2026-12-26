@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -210,9 +210,9 @@ window.MathJax = {
 <td><a href="#e23-04"><code>E23-04</code></a></td>
 </tr>
 <tr>
-<td>Kingman/P-K tail latency, CTMC turn generator &amp; Hessian KKT (<a href="#sec-23-5">§23.5</a>–<a href="#sec-23-7">§23.7</a>)</td>
+<td>Kingman/P-K tail latency, CTMC turn generator &amp; Hessian KKT (<a href="#sec-23-5">§23.5</a>, <a href="#sec-23-6">§23.6</a>, <a href="#sec-23-7">§23.7</a>)</td>
 <td><a class="eq-ref" href="#eq-23-45">Eq. (23-45)</a>–<a class="eq-ref" href="#eq-23-60">Eq. (23-60)</a></td>
-<td><a class="fig-ref" href="#fig-86">Fig. 86</a>, <a class="fig-ref" href="#fig-87">Fig. 87</a>, <a class="fig-ref" href="#fig-142">Fig. 142</a></td>
+<td><a class="fig-ref" href="#fig-86">Fig. 86</a>, <a class="fig-ref" href="#fig-87">Fig. 87</a>, <a class="fig-ref" href="#fig-142">Fig. 142</a>, <a class="fig-ref" href="#fig-svg_ch23_smoothquant_migration">Fig. 23-SVG4</a></td>
 <td><a href="#e23-05"><code>E23-05</code></a>, <a href="#e23-06"><code>E23-06</code></a></td>
 </tr>
 </tbody>
@@ -880,8 +880,8 @@ $$</p>
 \mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)\bigl(\mathbf{S}\mathbf{W}^\top\bigr) = \widehat{\mathbf{X}}\widehat{\mathbf{W}}^\top, \qquad s_j = \frac{\max_t \lvert X_{t,j}\rvert^{\alpha_{\mathrm{sq}}}}{\max_o \lvert W_{o,j}\rvert^{1 - \alpha_{\mathrm{sq}}}} \tag{23-60}
 $$</p>
 <p><strong>Symbols</strong>: $\mathbf{X},\mathbf{W}$ are activations and weights, and $\alpha_{\mathrm{sq}}\in[0,1]$ controls migration strength. At $\alpha_{\mathrm{sq}}=0.5$, AM-GM proves $s_j^*=\sqrt{M_X/M_W}$ simultaneously minimizes the sum and maximum of rescaled peaks (e.g., $M_X=64, M_W=1 \Rightarrow s_j^*=8$). Skip zero-peak channels by setting $s_j=1$.</p>
-<figure id="fig-svg_ch23_smoothquant_migration" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch23_smoothquant_migration.svg" title="Open full-size figure"><img alt="Fig 23-SVG-2: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights" src="../figures_en/svg/svg_ch23_smoothquant_migration.svg" /></a><figcaption>Fig 23-SVG-2: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights</figcaption></figure>
-<p><em>How to read <a class="fig-ref" href="#fig-svg_ch23_infonce_psd">Fig. 23-SVG-2</a></em>: Left shows sparse activation outlier channels stretching the quantization grid. Center applies $s_j^{-1}$ and $s_j$ while preserving $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ identically. Right equalizes both peak ranges (e.g., <code>64</code> and <code>1</code> balanced to <code>8</code> each) inside the safe INT8 envelope.</p>
+<figure id="fig-svg_ch23_smoothquant_migration" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch23_smoothquant_migration.svg" title="Open full-size figure"><img alt="Fig 23-SVG4: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights" src="../figures_en/svg/svg_ch23_smoothquant_migration.svg" /></a><figcaption>Fig 23-SVG4: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights</figcaption></figure>
+<p><em>How to read <a class="fig-ref" href="#fig-svg_ch23_smoothquant_migration">Fig. 23-SVG4</a></em>: Left shows sparse activation outlier channels stretching the quantization grid. Center applies $s_j^{-1}$ and $s_j$ while preserving $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ identically. Right equalizes both peak ranges (e.g., <code>64</code> and <code>1</code> balanced to <code>8</code> each) inside the safe INT8 envelope.</p>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Eqs. <a class="eq-ref" href="#eq-23-53">(23-53)</a> and <a class="eq-ref" href="#eq-23-59">(23-59)</a> assume a local quadratic basin and independent cross-layer errors. At extreme bit widths ($B_l\le 2\ \mathrm{bit}$), weights jump out of the local basin and static Hessian traces underpredict degradation, requiring QAT and paralinguistic blind tests.</p>
 </blockquote>
@@ -1008,7 +1008,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="22_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

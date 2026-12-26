@@ -19,6 +19,8 @@ BAR_LINE = re.compile(r"^🌐 [^\n]*\n?", re.M)
 
 CH = ROOT / "chapters"
 CH_EN = ROOT / "chapters_en"
+EX = ROOT / "exercises"
+EX_EN = ROOT / "exercises_en"
 RS = ROOT / "codes" / "chapters" / "ch00" / "research"
 RS_EN = ROOT / "codes" / "chapters" / "ch00" / "research_en"
 
@@ -39,6 +41,7 @@ def pairs() -> list[tuple[Path, Path]]:
     """Return (Chinese, English) document pairs in deterministic order."""
     result = [(ROOT / zh, ROOT / zh.replace(".md", "_EN.md")) for zh in _SUFFIXED]
     result += [(path, CH_EN / path.name) for path in sorted(CH.glob("*.md"))]
+    result += [(path, EX_EN / path.name) for path in sorted(EX.glob("*.md"))]
     result += [(path, RS_EN / path.name) for path in sorted(RS.glob("*.md"))]
     return result
 
@@ -95,6 +98,7 @@ def sync(check: bool) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify only; never write")
+    parser.add_argument("--write", action="store_true", help="insert or refresh language bars (default)")
     args = parser.parse_args(argv)
     problems = sync(args.check)
     for item in problems:

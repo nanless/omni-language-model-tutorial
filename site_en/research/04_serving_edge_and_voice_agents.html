@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -203,6 +203,9 @@ print(f&quot;[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f
 <p>Expected terminal output (after warmup, a 2.0 s clip on localhost typically completes in 80–250 ms):</p>
 <pre><code class="language-text">[Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='...'
 </code></pre>
+<blockquote>
+<p><strong>Expected transcription note</strong>: <code>ch00_pcm_16bit.wav</code> (<code>2.0 s</code>, 16 kHz) is sliced from the <code>0.10 s–2.10 s</code> prefix of the bundled Mandarin speech source <a href="../../assets/audio/real_voice/downloaded/zh_female_clean.wav"><code>assets/audio/real_voice/downloaded/zh_female_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="assets/audio/real_voice/downloaded/zh_female_clean.wav" src="../../assets/audio/real_voice/downloaded/zh_female_clean.wav">Use the WAV link above to download.</audio> (<code>3.76 s</code>). The returned <code>text</code> therefore covers the opening half of that sentence; switch <code>AUDIO_PATH</code> to the full source file to check the complete utterance.</p>
+</blockquote>
 <h3 id="sec-1-2">1.2 Environment Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>The repository root <code>.venv</code> locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat/MCP voice-agent runtimes into dedicated environments:</p>
 <pre><code class="language-bash"># Env A: Cloud multi-stage omni serving (vLLM / vLLM-Omni / SGLang-Omni)
@@ -466,7 +469,7 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <h2 id="sec-4">4. <code>Gander</code> Source &amp; 2026 Neural Full-Duplex / Speculative Listening Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes. <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a> (Apache-2.0, <code>arXiv:2609.08977</code>) implements the clearest open <strong>Cerebellum–Cerebrum split</strong> across <code>minicpm_ft/mcpmft/</code> (streaming cerebellum) and <code>gander_runtime/gander_runtime/</code> (26-module orchestration runtime).</p>
 <h3 id="sec-4-1">4.1 1-Second Causal Cerebellum &amp; Detached Thinker–Talker (<code>[A-Source Verified]</code>)</h3>
-<p>The <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106">release README</a> describes the one-second units used by <code>minicpm_ft/mcpmft/</code>, built on <code>MiniCPM-o 4.5</code>. The <a href="https://arxiv.org/html/2609.08977v3">paper’s §§3.2.1 and 3.3.2</a> and the Chapter 10 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.</p>
+<p>The <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106">release README</a> describes the one-second units used by <code>minicpm_ft/mcpmft/</code>, built on <code>MiniCPM-o 4.5</code>. The <a href="https://arxiv.org/html/2609.08977v3">paper's §§3.2.1 and 3.3.2</a> and the Chapter 10 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.</p>
 <ol>
 <li><strong>1-second causal input</strong>: Concatenate 1 s video frame, 1 s audio chunk, and optional active task context.</li>
 <li><strong>Control-first token</strong>: Emit the gating primitive first (<code>listen</code>, <code>speak</code>, <code>interrupt</code>, or <code>tool</code>).</li>
@@ -509,7 +512,7 @@ class TaskLedgerAnatomy:
             return None  # STALE_EVENT_DROPPED
         return spoken_text
 </code></pre>
-<p>This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 10’s teaching <code>GanderTaskLedger</code>, save the generation at dispatch. After a redirect, call <code>request_permission(tid, prompt, run_generation=event_gen)</code> with that saved value. Missing and stale generations both fail. Pass the returned ID to <code>task_resolve</code> as <code>request_id</code>.</p>
+<p>This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 10's teaching <code>GanderTaskLedger</code>, save the generation at dispatch. After a redirect, call <code>request_permission(tid, prompt, run_generation=event_gen)</code> with that saved value. Missing and stale generations both fail. Pass the returned ID to <code>task_resolve</code> as <code>request_id</code>.</p>
 <p>Responsibilities across the 26 Python runtime modules split cleanly as follows:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Source Module / Verified Scale &amp; Key Classes)"><table>
 <thead>
@@ -830,7 +833,7 @@ if __name__ == &quot;__main__&quot;:
     agents.cli.run_app(server)
 </code></pre>
 <blockquote>
-<p><a href="https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3">LiveKit Agents 1.9.3</a> shipped on December 14. These <a href="https://docs.livekit.io/reference/agents/turn-handling-options/">turn options</a> select the realtime model’s own detector. A text-based replacement requires streaming transcripts and coordination with automatic server replies. Test a sentence with a pause and verify that the user turn commits once. Preserve separate test tracks before multichannel input is mixed into a mono STT or VAD stream.</p>
+<p><a href="https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3">LiveKit Agents 1.9.3</a> shipped on December 14. These <a href="https://docs.livekit.io/reference/agents/turn-handling-options/">turn options</a> select the realtime model's own detector. A text-based replacement requires streaming transcripts and coordination with automatic server replies. Test a sentence with a pause and verify that the user turn commits once. Preserve separate test tracks before multichannel input is mixed into a mono STT or VAD stream.</p>
 </blockquote>
 <h4 id="h4-blueprint-b-pipecat-1-18-0-and-smart">Blueprint B. Pipecat 1.18.0 and Smart-Turn v3</h4>
 <p>Configure VAD and turn-end strategies on the <a href="https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/processors/aggregators/llm_response_universal.py#L138-L203">Pipecat 1.18.0 user aggregator</a>. Short silences are candidates for Smart-Turn to evaluate. <a href="https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/pipeline/worker.py">PipelineWorker</a> and <a href="https://github.com/pipecat-ai/pipecat/blob/v1.18.0/src/pipecat/workers/runner.py">WorkerRunner</a> manage the pipeline.</p>
@@ -1043,7 +1046,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

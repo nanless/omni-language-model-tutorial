@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a> (<strong>8</strong> exercises: <code>E00-01–E00-06</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a> (<strong>8</strong> exercises: <code>E00-01–E00-08</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch00</code></li>
@@ -295,7 +295,7 @@ window.MathJax = {
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <ul>
-<li><strong>Hop 160</strong>: On interior $400\le n\lt 1280$, the squared-window sum ranges from minimum <code>0.856762746</code> to maximum <code>1.018237254</code>, satisfying NOLA with maximum reconstruction error below $10^{-13}$.</li>
+<li><strong>Hop 160</strong>: On interior $400\le n\lt 1280$, the squared-window sum ranges from minimum <code>0.856762746</code> to maximum <code>1.018237254</code>, satisfying NOLA and reconstructing the signal to machine precision.</li>
 <li><strong>Hop 400</strong>: On interior $400\le n\lt 1200$, seams have $W_2[400k]=0$; every 400 samples holds exactly 11 sine cycles and 25 cosine cycles so $x[400k]=0.5$, which reconstruction wipes to zero for a max absolute error near <code>0.5</code>.</li>
 </ul>
 </details>
@@ -340,7 +340,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="00_math-foundations.html">← Back to Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="ex01_problem-definition.html">Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

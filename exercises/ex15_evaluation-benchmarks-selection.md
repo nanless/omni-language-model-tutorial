@@ -1,5 +1,7 @@
 # 配套习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收
 
+🌐 **简体中文** ｜ [English](../exercises_en/ex15_evaluation-benchmarks-selection.md)
+
 > 本文档为 [第 15 章 · 数据集、定量榜单、评测红线与系统选型验收](../chapters/15_evaluation-benchmarks-selection.md) 的独立配套习题与零 GPU 分层解析（共 **16** 道题：E15-01 ～ E15-16）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
 >
 > - **返回主干正文**：[第 15 章 · 数据集、定量榜单、评测红线与系统选型验收](../chapters/15_evaluation-benchmarks-selection.md)
@@ -23,7 +25,7 @@
 
 #### E15-01 `[热身 · 纸笔手算]`：最小编辑距离 WER / CER 与静音循环幻觉上界
 
-*跨章螺旋复现：衔接第 4 章 [E04-01](../chapters/04_asr-translation-speaker.md#e04-01) 与附录 A [E21-15](../chapters/21_appendix-symbols-math.md#e21-15)。*
+*跨章螺旋复现：衔接第 4 章 [E04-01](ex04_asr-translation-speaker.md#e04-01) 与附录 A [E21-15](ex21_appendix-symbols-math.md#e21-15)。*
 
 按式 `(15-2)`～`(15-4)` 比较参考 `"we test clean speech models on real data"` 与假设 `"we build clean speech on real audio data"`，求 $N_{\mathrm{ref}}, N_C, N_S, N_D, N_I$ 及 WER；再求 `"hello world"` 后循环插入 4 遍 `"thank you"` 的 WER，以及 7 字中文 `"今天天气非常好"` 对 `"今天气非常的好"` 的 CER。
 
@@ -98,12 +100,12 @@
 
 按式 `(15-10)` 对练习假设的两组各 6 候选先过硬约束闸门、再剔除被严格支配项求前沿 $\mathcal{P}^*$（题设数值仅供算法练习，不作产品跨测排名）：
 
-- **场景 S1**（商用、TTFA $\le 400\ \mathrm{ms}$、成本 $\le 0.08\ \mathrm{USD}$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$）：① `gemini-4-live`（商、390 ms、0.029、79.6）；② `gpt-live-1.1`（商、320 ms、0.058、81.7）；③ `gpt-realtime-2.1-uncached`（商、340 ms、0.152、76.0）；④ `SelfHost-vLLM-Omni-FP8`（商、234 ms、0.006、74.0）；⑤ `Cascaded-PSTN`（商、580 ms、0.040、78.0）；⑥ `Freeze-Omni-Local`（非商、280 ms、0.010、68.0）。
+- **场景 S1**（商用、TTFA $\le 400\ \mathrm{ms}$、成本 $\le 0.08\ \mathrm{USD}$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$）：① `gemini-live-1`（商、390 ms、0.029、79.6）；② `gpt-live-1.1`（商、320 ms、0.058、81.7）；③ `gpt-realtime-2.1-uncached`（商、340 ms、0.152、76.0）；④ `SelfHost-vLLM-Omni-FP8`（商、234 ms、0.006、74.0）；⑤ `Cascaded-PSTN`（商、580 ms、0.040、78.0）；⑥ `Freeze-Omni-Local`（非商、280 ms、0.010、68.0）。
 - **场景 S2**（商用、纯离线、内存 $\le 3.0\ \mathrm{GiB}$、单块 $\le 100\ \mathrm{ms}$；优化内存 $\downarrow$、单块 $\downarrow$、质量 $\uparrow$）：① `Gemma-3n-E2B-LiteRT`（商/离、2.0 GiB、49 ms、82）；② `Gemma-4-Edge-INT4`（商/离、2.6 GiB、55 ms、86）；③ `Sherpa-Parakeet+Kokoro82M`（商/离、0.9 GiB、28 ms、78）；④ `MiniCPM-o-4.5-Q4`（商/离、6.5 GiB、85 ms、89）；⑤ `Qwen2.5-Omni-3B-Mobile`（非商/离、2.4 GiB、60 ms、80）；⑥ `Cloud-Gemini-Live`（商/云、0.1 GiB、390 ms、92）。
 
 <details><summary>最终答案</summary>
 
-- **场景 S1**：闸门淘汰 **`3` 项**（`gpt-realtime-2.1-uncached` 成本超限、`Cascaded-PSTN` 延迟超限、`Freeze-Omni-Local` 非商且任务不达标）；剩余 3 项互不支配，前沿 $\mathcal{P}^* = \{\text{gemini-4-live},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$。
+- **场景 S1**：闸门淘汰 **`3` 项**（`gpt-realtime-2.1-uncached` 成本超限、`Cascaded-PSTN` 延迟超限、`Freeze-Omni-Local` 非商且任务不达标）；剩余 3 项互不支配，前沿 $\mathcal{P}^* = \{\text{gemini-live-1},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$。
 - **场景 S2**：闸门淘汰 **`3` 项**（`MiniCPM-o-4.5-Q4` 超 `3.0 GiB`、`Qwen2.5-Omni-3B-Mobile` 非商、`Cloud-Gemini-Live` 非离线且超时）；剩余 3 项构成递增阶梯（`Sherpa 0.9G/78` → `Gemma-3n 2.0G/82` → `Gemma-4 2.6G/86`），全部进入前沿 $\mathcal{P}^*$。
 
 </details>
@@ -174,7 +176,7 @@ $\mathrm{pass}^4$ 依次为 **`52.20%`**、`0.796^4 = ` **`40.15%`**（$\mathrm{
 
 #### E15-09 `[热身 · 纸笔手算]`：红线三 —— 流式前瞻因果性与帧移归一化 RTF 审计
 
-*跨章螺旋复现：衔接附录 A [E21-08](../chapters/21_appendix-symbols-math.md#e21-08)。*
+*跨章螺旋复现：衔接附录 A [E21-08](ex21_appendix-symbols-math.md#e21-08)。*
 
 滑窗帧移 $D_{\mathrm{hop}}=80\ \mathrm{ms}$、窗长 $D_{\mathrm{win}}=320\ \mathrm{ms}$、单路耗时 `65 ms`、前瞻 $L_{\mathrm{la}}=2$ 帧，并发耗时 $T(C)=65(1+0.08(C-1))$。按式 `(15-1)` 求 $C=1$ 与 $C=6$ 的真实 $\mathrm{RTF}_{\mathrm{hop}}$、算法延迟、虚假 $\mathrm{RTF}_{\mathrm{win}}$，并与 4.4 ms 零前瞻 `T-Mimi` 对比。
 
@@ -216,11 +218,11 @@ $C=1$ 得 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.8125}$，算法延迟 **`240.
 
 #### E15-14 `[★ 进阶 · 零 GPU 实验]`：Bradley-Terry 极大似然与 200 次自助法 95% 置信区间
 
-运行 `E15-14`（种子 `2026`，6 模型 600 场，真值 $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$），按式 `(15-11)`～`(15-15)` 求牛顿 MLE 梯度无穷范数、6 模型 Elo 与 200 轮自助法 95% CI 宽度，并评判第 1/2 名与第 2/3 名区间关系。
+运行 `E15-14`（种子 `2026`，6 模型 600 场，真值 $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$），按式 `(15-11)`、`(15-12)`、`(15-15)` 求牛顿 MLE 梯度无穷范数、6 模型 Elo 与 200 轮自助法 95% CI 宽度，并评判第 1/2 名与第 2/3 名区间关系。
 
 <details><summary>最终答案</summary>
 
-梯度无穷范数达 **`1.18e-14`**；6 模型 Elo 为 **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`**，95% CI 宽 `[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`；第 1、2 名（差 `109.3`）区间分离，第 2、3 名（差 `16.4`）区间重叠，对指定模型对须看逐轮配对分差的 95% 区间是否含零。
+梯度无穷范数收敛至零（机器精度级）；6 模型 Elo 为 **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`**，95% CI 宽 `[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`；第 1、2 名（差 `109.3`）区间分离，第 2、3 名（差 `16.4`）区间重叠，对指定模型对须看逐轮配对分差的 95% 区间是否含零。
 
 </details>
 
@@ -244,7 +246,7 @@ $C=1$ 得 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.8125}$，算法延迟 **`240.
 
 <details><summary>最终答案</summary>
 
-理论真值 $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$；$n=40$ 朴素值虚高至 **`3.9252`**（正偏 `+2.6752`），$n=800$ 残留 `1.4647`；线性外推（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty = \mathbf{1.3058}$（误差压低 98% 至 **`0.0558`**）；$n=8$ 秩亏截断吸收 `-8.08e-16` 负特征值，稳定输出 **`12.1162`**。
+理论真值 $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$；$n=40$ 朴素值虚高至 **`3.9252`**（正偏 `+2.6752`），$n=800$ 残留 `1.4647`；线性外推（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty = \mathbf{1.3058}$（误差压低 98% 至 **`0.0558`**）；$n=8$ 秩亏截断将机器精度级微小负特征值安全归零，稳定输出 **`12.1162`**。
 
 </details>
 

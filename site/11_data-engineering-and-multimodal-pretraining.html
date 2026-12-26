@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 11 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -269,7 +269,7 @@ $$</p>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-155">图 155</a></strong>：① 左栏 <code>(a)</code> 中稀释倍率 $\kappa$ 从纯文本 <code>1×</code> 攀升至 50 Hz 八码本的 <code>133×</code> 时，固定算力 $C = 10^{21}\ \mathrm{FLOPs}$ 下最优参数规模 $N^*$ 缩水至纯文本的 <code>0.11×</code>（<code>1.82 B → 0.20 B</code>），收敛损失抬升至 <code>3.04</code>；② 右栏 <code>(b)</code> 直观呈现冷启动音频的百倍算力税与文本初始化交错蒸馏的效率跃迁；③ 落地结论明确：避开无文本冷启动，标配“文本主干初始化 + 低帧率语义码本 + 跨模态前向 KL 蒸馏”。</p>
 <hr />
 <h2 id="sec-11-2">11.2 旗舰开源语料支柱与四层数据许可治理</h2>
-<p>决定全模态底座天花板与商用落地可行性的第一关，是按任务角色配齐洁净语料并守住四层许可红线。全书 <strong>88 项开源语音与全模态语料的逐库时长、语言覆盖、最新版本及细粒度许可台账</strong>统一托管于 <strong><a href="../site/ecosystem.html">全景生态看板</a></strong> 与 Layer-2 手册 <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong>，本节只提炼五大配餐支柱与高频合规暗礁。</p>
+<p>决定全模态底座天花板与商用落地可行性的第一关，是按任务角色配齐洁净语料并守住四层许可红线。全书 <strong>88 项开源语音与全模态语料的逐库时长、语言覆盖、最新版本及细粒度许可台账</strong>统一托管于 <strong><a href="../site/ecosystem.html">全景生态看板</a></strong> 与实战研究手册 <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong>，本节只提炼五大配餐支柱与高频合规暗礁。</p>
 <h3 id="sec-11-2-1">11.2.1 五大语料支柱配餐与高频入库暗礁</h3>
 <p>可以把全模态预训练语料栈想成一份<strong>“五大营养配餐”</strong>——主食底座撑起多语基本盘，朗读与口语塑造连贯语流与自然笑叹，环境声推理与对话思维链则打通跨模态理解：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（语料支柱角色 / 核心能力贡献）"><table>
@@ -730,7 +730,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

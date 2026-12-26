@@ -21,27 +21,28 @@ Many beginners launch multi-GPU fine-tuning straight onto 20,000 clips, only to 
 
 ### 1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)
 
-Activate **Env A** from §1.2 and run the 20-line script below from the repository root to generate `tiny_sft_3.jsonl`, verify durations and expected 12.5 Hz AuT token counts, and prepare your single-GPU smoke run:
+Activate **Env A** from §1.2 and run the 20-line script below from the repository root. It reads three bundled full-length real-speech masters under `assets/audio/real_voice/downloaded/` (with canonical languages and verbatim transcripts recorded in [`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)), generates `tiny_sft_3.jsonl`, and verifies expected 12.5 Hz AuT token counts before your single-GPU smoke run:
 
 ```python
 import json, pathlib, soundfile as sf
 
-# 1) Reuse three bundled deterministic repo WAVs (zero extra dataset download required)
+# 1) Reuse three bundled full-length real-speech masters aligned with speech_sources.json
+#    (en_female_clean.wav is the master for ch03_ref_clean.wav / ch03_rvq_q4_200bps.wav)
 samples = [
-    ("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", "Three-vowel harmonic formant test sentence sampled cleanly at sixteen bits."),
-    ("codes/chapters/ch03/audio/ch03_ref_clean.wav", "Four-vowel and fricative clean reference speech waveform."),
-    ("codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav", "Four-stage residual vector quantization reconstructed speech sample."),
+    ("assets/audio/real_voice/downloaded/en_female_clean.wav", "en", "Who dares denounce her ordered plan with murderous intent."),
+    ("assets/audio/real_voice/downloaded/en_male_clean.wav", "en", "In his eyes, she eclipses and predominates the whole of her sex."),
+    ("assets/audio/real_voice/downloaded/en_expressive_fast.wav", "en", "For by this time she was bending down and punching under the bed with the broom."),
 ]
 
 out_path = pathlib.Path("tiny_sft_3.jsonl")
 with out_path.open("w", encoding="utf-8") as f:
-    for rel, transcript in samples:
+    for rel, lang, transcript in samples:
         wav_path = str(pathlib.Path(rel).resolve())
         info = sf.info(wav_path)
         est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz frame estimate
         rec = {
             "messages": [
-                {"role": "user", "content": "<audio>Transcribe this audio accurately."},
+                {"role": "user", "content": f"<audio>Transcribe this audio accurately ({lang})."},
                 {"role": "assistant", "content": transcript},
             ],
             "audios": [wav_path],

@@ -283,7 +283,7 @@ Screen-aware voice assistants face the opposite clock mismatch: sustaining `16â€
 
 ### 19.4.1 Adaptive Frame-Rate Throttling for Live Screen Streams
 
-Pushing raw `30 FPS` screen video (`258` visual tokens/frame) to the cloud burns `464,400` tokens every minute. Current pricing for commercial live APIs (`gemini-live-1`, `gemini-4-live`, `gpt-live-1.2`) and open duplex stacks (`MiniCPM-o 4.5`, `MoshiVis`, `Qwen-Live-Harness`, LiveKit Agents) lives in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html). Beneath all of them sit two universal rules: **active/idle dual-rate sampling** and **drop-old-keep-latest congestion control**.
+Pushing raw `30 FPS` screen video (`258` visual tokens/frame) to the cloud burns `464,400` tokens every minute. Current pricing for commercial live APIs (`gemini-live-1`, `gemini-live-duplex-1`, `gpt-live-1.2`) and open duplex stacks (`MiniCPM-o 4.5`, `MoshiVis`, `Qwen-Live-Harness`, LiveKit Agents) lives in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html). Beneath all of them sit two universal rules: **active/idle dual-rate sampling** and **drop-old-keep-latest congestion control**.
 
 For session length $T$ (s), active-screen fraction $\rho_{\mathrm{act}} \in [0, 1]$, active/idle rates $f_{\mathrm{act}}, f_{\mathrm{idle}}$, and $N_{\mathrm{tok}}$ tokens/frame (`E19-07`):
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -237,7 +237,7 @@ window.MathJax = {
 </details>
 <p><a id="e06-14"></a></p>
 <h4 id="e06-14-heading">E06-14: ★ Compute-Active vs. Lookup-Memory Params: Qwen3-Omni MoE &amp; Qwen3.8-Omni-Flash 51.2B Engram Ledger</h4>
-<p><strong>Problem</strong> <code>[Hand Calc + Verify]</code>: Using Eq. (6-26) and §6.4.1–§6.4.2: (1) compute total params, active compute params, and FFN speedup for Qwen3-Omni Thinker (48L, $d=2048, E=128$, Top-8, SwiGLU $d_{\mathrm{ff}}=768, H_q=32, H_{\mathrm{kv}}=4, d_h=128$, untied $V=151{,}936$); (2) compare trunk active ratios across five flagship MoEs; (3) break down <strong>Qwen3.8-Omni-Flash</strong> (<code>125B</code> trunk / <code>~6.0B</code> active + <strong><code>51.2B</code> external Engram lookup params</strong>) into BF16 static VRAM (<code>GiB</code>) and active-to-total-stored ratio.</p>
+<p><strong>Problem</strong> <code>[Hand Calc + Verify]</code>: Using Eq. (6-26) and §6.4.1–§6.4.2, complete three audits. (1) Compute total params, active compute params, and FFN speedup for Qwen3-Omni Thinker (48L, $d=2048, E=128$, Top-8, SwiGLU $d_{\mathrm{ff}}=768, H_q=32, H_{\mathrm{kv}}=4, d_h=128$, untied $V=151{,}936$). (2) Compare trunk active ratios across five flagship MoEs. (3) Break down <strong>Qwen3.8-Omni-Flash</strong> (<code>125B</code> trunk / <code>~6.0B</code> active + <strong><code>51.2B</code> external Engram lookup params</strong>) into BF16 static VRAM (<code>GiB</code>) and active-to-total-stored ratio.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <p>SwiGLU uses $3 d d_{\mathrm{ff}}$ per expert; untied embeddings take $2Vd$; $1\ \mathrm{GiB}=2^{30}\ \mathrm{B}$, BF16 = <code>2 B/param</code>; Engram does $O(1)$ lookup without dense matmuls.</p>
@@ -262,11 +262,11 @@ window.MathJax = {
 </details>
 <details class="tutorial-disclosure details-keystep tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>Max identity error is $2.22\times 10^{-16}$; 48-layer full GQA at 256k consumes <code>24.0000 GiB</code>.</p>
+<p>Unrolled identity holds to machine precision; 48-layer full GQA at 256k consumes <code>24.0000 GiB</code>.</p>
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Additive readback error is <code>3.774917</code> vs. Gated DeltaNet's $1.11\times 10^{-16}$; 3:1 hybrid uses <strong><code>6.0352 GiB</code></strong>, saving <strong><code>74.85%</code></strong>.</p>
+<p>Additive readback error is <code>3.774917</code>, whereas Gated DeltaNet matches exact readback to machine precision; 3:1 hybrid uses <strong><code>6.0352 GiB</code></strong>, saving <strong><code>74.85%</code></strong>.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>Extended Exercises: Remaining 13 Zero-GPU Labs (E06-02 to E06-07, E06-09 to E06-10, E06-12 to E06-13, E06-15, E06-17 to E06-18)</summary>
@@ -388,7 +388,7 @@ window.MathJax = {
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Joint 3D shift preserves double-precision inner product to <code>7.11e-15</code>.</p>
+<p>Joint 3D shift preserves double-precision inner product to machine precision.</p>
 </details>
 <p><a id="e06-12"></a></p>
 <h4 id="e06-12-heading">E06-12: Dual-System Thinker + Talker + Streaming Encoder KV Ledger</h4>
@@ -526,7 +526,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex05_tts-speech-generation.html">← Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="ex07_audio-understanding-reasoning.html">Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

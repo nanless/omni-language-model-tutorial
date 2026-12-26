@@ -1,5 +1,7 @@
 # 配套习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性
 
+🌐 **简体中文** ｜ [English](../exercises_en/ex07_audio-understanding-reasoning.md)
+
 > 本文档为 [第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性](../chapters/07_audio-understanding-reasoning.md) 的独立配套习题与零 GPU 分层解析（共 **16** 道题：E07-01 ～ E07-16）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
 >
 > - **返回主干正文**：[第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性](../chapters/07_audio-understanding-reasoning.md)

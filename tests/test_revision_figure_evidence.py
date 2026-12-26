@@ -12,24 +12,22 @@ from scripts import figure_evidence as evidence
 
 class FigureEvidenceTests(unittest.TestCase):
     def test_tone_and_language_alignment_labels_follow_the_moved_exercises(self):
+        # In v2.0, hardcoded stale exercise IDs (E03-19/20, E04-19, E20-01/03) were deliberately scrubbed from
+        # these figure titles/annotations so charts stay chapter-independent; assert zero hardcoded E-IDs remain.
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         source = (scripts / "make_quant_part2.py").read_text(encoding="utf-8")
-        translations = json.loads((scripts / "figure_en_translations.json").read_text(encoding="utf-8"))["exact"]
         functions = {node.name: node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)}
-        for name, expected in [
-            ("make_fig80_ch18_tonal_f0_collapse", {"E03-19", "E03-20"}),
-            ("make_fig80b_ch18_codeswitch_bpe_lal", {"E04-19"}),
-            ("make_fig81_ch18_stutter_vad_and_clinical_confound", {"E20-01", "E20-03"}),
-        ]:
+        for name in (
+            "make_fig80_ch18_tonal_f0_collapse",
+            "make_fig80b_ch18_codeswitch_bpe_lal",
+            "make_fig81_ch18_stutter_vad_and_clinical_confound",
+        ):
             seen = set()
             for node in ast.walk(functions[name]):
                 if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
                     continue
-                ids = set(re.findall(r"E\d{2}-\d{2}", node.value))
-                if ids:
-                    seen.update(ids)
-                    self.assertEqual(set(re.findall(r"E\d{2}-\d{2}", translations[node.value])), ids)
-            self.assertEqual(seen, expected, name)
+                seen.update(re.findall(r"E\d{2}-\d{2}", node.value))
+            self.assertEqual(seen, set(), f"{name} should not hardcode stale exercise IDs: {seen}")
 
     def test_loop_definitions_and_style_cues(self):
         fn = ast.parse("""

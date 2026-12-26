@@ -490,9 +490,9 @@ Use the embedded offline simulator below to test all three Gate 1B mechanisms in
 
 With sampling, quantization, time-frequency transforms, causal convolutions, and attention in hand, we can zoom out from a single waveform to entire speech and omni-modal systems. In [Chapter 1](01_problem-definition.md) next, we start with two recordings of the exact same English sentence whose tones mean complete opposites, prove why error-free transcription still discards `81%` of speaker intent, and use rate-mismatch, KV-memory, and real-time-factor ledgers to map all six architectural paradigms cleanly.
 
-### Hands-On Micro-Toys & Standalone Workbook (E00-01–E00-06, 8 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E00-01–E00-08, 8 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **8 zero-GPU exercises (`E00-01–E00-06`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **8 zero-GPU exercises (`E00-01–E00-08`)** live in Volume III.
 
 - **10-second audible failure micro-toy (`toy 01`)**: Run `.venv/bin/python scripts/omni_lab.py toy 01` to audition aliasing foldback and STFT window smearing (supports `--in your_voice.wav` and `--student` check mode).
 - **Open full workbook & solutions**: [Chapter 0: Just-in-Time Signal, Information & Attention Foundations Workbook (8 exercises)](../exercises_en/ex00_math-foundations.md)

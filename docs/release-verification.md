@@ -4,7 +4,7 @@
 
 教材构建要保留三种独立证据。教学数值由手算、外部原表或独立算法核对。站点和合订本的输入摘要用来判断材料是否同步。发布目录里的逐文件 SHA-256 用来确认传输后交付的整套文件。即使文件字节相同，也仍须单独检查内容是否正确。
 
-当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**39 对章节教学 SVG**、**99 份 JSON 数值报告**（729 条数值路径与 54 项领域预言机）、**2,930 项实时 SHA-256 校验**、**847 项单元测试（80 模块）**，以及 `2026-12-25` 正式双册合订本 PDF（中文 **1,031 页** / `44.10 MiB` / `575` 书签；英文 **1,105 页** / `40.59 MiB` / `575` 书签；视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
+当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**45 对章节教学 SVG**、**99 份 JSON 数值报告**（729 条数值路径与 54 项领域预言机）、**162 段随仓 WAV**（含 Audio Pack v2 新建 23 段）、**2,930 项实时 SHA-256 校验**、**86 套 / 895 项单元测试**（`tests/`）+ **4 营 / 17 项实战营冒烟测试**（`workshops/`），以及 `2026-12-25` 正式 PDF/UA 出版物（三卷入口 `dist/omni-lm-tutorial-vol{1,2,3}.pdf` 与英文 `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`；兼容主册中文 **1,031 页** / `44.10 MiB` / `575` 书签，英文 **1,105 页** / `40.59 MiB` / `575` 书签；视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
 
 ## 1　修订前确定来源，分开实测与示例
 
@@ -22,6 +22,10 @@
 .venv/bin/python scripts/portable_figure_report_checks.py
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/audit_audio_inventory.py
+.venv/bin/python scripts/build_audio_pack_v2.py --check
+.venv/bin/python scripts/audit_audio_v2.py
+.venv/bin/python scripts/sync_ssot_artifacts.py --check
+.venv/bin/python scripts/prose_lint_en.py --strict
 ~~~
 
 - 双语审阅脚本列出需要人工判断的候选。核查定义位置、比较条件、单位和数字所指的对象，保留合理的翻译差异。一个测试不能代替对整节前提的核实。
@@ -35,18 +39,21 @@
 
 在独立工作目录保留旧版的提交、构建日期和验收记录。按[生成脚本索引](../scripts/README.md)重建音频、定量图、概念图和英文图。插图摘要覆盖图源及声明的依赖，第二组定量图额外扫描本地核心实现的传递导入。改总翻译表后须重建英文全套。
 
-生成两站后再导出便携介绍。用同一个发行日调用 `build_pdf_both.py` 的正式模式，例如 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25`。正式双册在独立目录校验后才进入带锁的最终替换，第二个文件替换失败时恢复前一版本；生成后按[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)留存抽查记录与版本比对 JSON。草稿（`--fast`）不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
+生成两站（各 61 活页 + 28 重定向 = 89 HTML）后再导出便携介绍。与 [`AGENTS.md`](../AGENTS.md) 保持一致，**本地交互式正式 PDF 构建一律采用独立双进程并行**，各自通过 `dist/.publication.lock` 原子提交，避免单边失败导致共用暂存目录中的另一语种成品被清理；`scripts/build_pdf_both.py` 仅限于无状态 CI 工作流（如 `.github/workflows/candidate.yml`）。生成后按[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)留存抽查记录与版本比对 JSON。草稿（`--fast`）不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
 
 ~~~sh
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25
+.venv/bin/python scripts/build_pdf.py --build-date 2026-12-25 --min-pages 950 &
+.venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-25 --min-pages 950 &
+wait
 .venv/bin/python scripts/run_portable_ci.py
+.venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python scripts/stage_pages.py /path/to/empty-candidate
 .venv/bin/python scripts/release_record.py /path/to/empty-candidate /path/to/candidate.json --create
 ~~~
 
-`build_pdf_both.py` 与 `run_portable_ci.py`（前两条命令）任何一步失败都要保留实际非零退出码。执行 `run_portable_ci.py` 时须区分数值精度失败与主机高负载时的墙钟超时。复测性能时记录设备、进程用时、墙钟与并行任务，不得删除耗时断言、缩小数据量或用 CPU 时间替换墙钟来让失败消失。
+`build_pdf.py`、`build_pdf_en.py` 与 `run_portable_ci.py` 任何一步失败都要保留实际非零退出码。执行 `run_portable_ci.py` 时须区分数值精度失败与主机高负载时的墙钟超时。复测性能时记录设备、进程用时、墙钟与并行任务，不得删除耗时断言、缩小数据量或用 CPU 时间替换墙钟来让失败消失。
 
-运行全量 847 项单元测试时，跨环境 `skipped` 数量存在预期差异：作者本机 macOS 桌面环境（含按需字体与 POSIX 权限支持）为 `skipped=0`；无按需字体的 Linux/macOS CI 为 `skipped=1`；Windows CI 因额外跳过 1 项 POSIX 权限测试为 `skipped=2`。
+运行全量 895 项单元测试（86 套）与 17 项实战营冒烟测试（4 套）时，跨环境 `skipped` 数量存在预期差异：作者本机 macOS 桌面环境（含按需字体与 POSIX 权限支持）为 `skipped=0`；无按需字体的 Linux/macOS CI 为 `skipped=1`；Windows CI 因额外跳过 1 项 POSIX 权限测试为 `skipped=2`。
 
 ## 3　发布与回退演练
 
@@ -63,12 +70,12 @@ Pages 只上传暂存目录。工作流在上传前按文件和片段检查内�
 
 Each release relies on three independent checks: hand- or source-verified instructional numbers, input digests confirming synced sites and bound PDFs, and per-file SHA-256 manifests for the staged bundle. Identical bytes still require content review.
 
-Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 39 paired chapter pedagogical SVGs, 99 JSON numerical reports (729 paths and 54 domain oracles), 2,930 live SHA-256 checks, 847 unit tests (80 modules), and the `2026-12-25` bound editions (Chinese: 1,031 pages / 44.10 MiB / 575 bookmarks; English: 1,105 pages / 40.59 MiB / 575 bookmarks). Log live hardware or listening checks separately in [audio-listening.md](audio-listening.md#english).
+Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 45 paired chapter pedagogical SVGs, 99 JSON numerical reports (729 paths and 54 domain oracles), 162 bundled WAVs (incl. Audio Pack v2), 2,930 live SHA-256 checks, 895 unit tests across 86 modules plus 17 workshop smoke tests across 4 workshops, and the `2026-12-25` PDF/UA editions (three-volume outputs `dist/omni-lm-tutorial-vol{1,2,3}.pdf` / `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`, plus compatible main monographs: Chinese 1,031 pages / 44.10 MiB / 575 bookmarks; English 1,105 pages / 40.59 MiB / 575 bookmarks). Log live hardware or listening checks separately in [audio-listening.md](audio-listening.md#english).
 
 For figure layout audits, `scripts/audit_figure_layout.py --lang both --fail-on-error` is the baseline gate. Pass `--strict-font-floor` optionally for strict `< 4.5 pt` A4 effective print font checks, or `--only <figID> --errors-only` for a single figure.
 
-Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date 2026-12-25`; `--fast` is draft-only), then record visual and screen-reader checks in [pdf-reading-check-en.md](pdf-reading-check-en.md). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
+Rebuild upstream assets before both static sites (61 live pages + 28 redirects = 89 HTML each), portable intros, and official PDFs. Consistent with [`AGENTS_EN.md`](../AGENTS_EN.md), **local interactive release builds MUST launch `build_pdf.py` and `build_pdf_en.py` as two fault-isolated parallel processes** (each committing via `dist/.publication.lock`; `--fast` is draft-only), reserving `build_pdf_both.py` strictly for stateless CI workflows such as `.github/workflows/candidate.yml`. Record visual and screen-reader checks in [pdf-reading-check-en.md](pdf-reading-check-en.md). Both PDF builders and `run_portable_ci.py` must preserve actual non-zero exit codes.
 
-When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs. Expected `skipped` counts across the 847-test suite vary by environment: `skipped=0` on the author's local macOS desktop, `skipped=1` on Linux/macOS CI runners without on-demand font packs, and `skipped=2` on Windows CI runners (which also skip one POSIX-permission test).
+When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs. Expected `skipped` counts across the 895-test suite (86 modules) vary by environment: `skipped=0` on the author's local macOS desktop, `skipped=1` on Linux/macOS CI runners without on-demand font packs, and `skipped=2` on Windows CI runners (which also skip one POSIX-permission test).
 
 Stage only the candidate bundle to GitHub Pages and archive its `release_record.py` manifest separately from the previous release. Verify rollback in an isolated directory with missing, modified, and extra file drills before switching live deployments.

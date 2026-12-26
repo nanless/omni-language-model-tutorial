@@ -311,7 +311,7 @@ $$\begin{aligned}
 \mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
 \end{aligned} \tag{21-12}$$
 
-式中：$\mathbf{R}(\cdot)$ 为二维旋转阵，$m,n$ 为查询与键位置，$L_{\mathrm{lyr}},B,n_{\mathrm{kv}},d_k,b_{\mathrm{kv}}$ 为层数、批大小、键值头数、单头维与 KV 位宽。
+式中：$\mathbf{R}(\cdot)$ 为二维旋转阵，$m,n$ 为查询与键位置，$L_{\mathrm{lyr}},B,n_{\mathrm{kv}},d_k,b_{\mathrm{kv}}$ 为层数、批次大小、键值头数、单头维与 KV 位宽。
 
 <a name="sec-21-4-3"></a>
 

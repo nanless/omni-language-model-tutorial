@@ -55,9 +55,9 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 | :--- | :--- | :--- |
 | **卷一 · 核心主干** | 导读、`00a`、第 0～16 章 | 零基础主干教材：第 0 章补齐关卡 1A–1B 数学底座，关卡 2a–2b（量化、CTC、流匹配与延迟模式）在第 3～6 章主讲节就地推导，一路贯通编解码、多流主干、全双工 Voice Agent、数据与音频 RL 及端侧上线 |
 | **卷二 · 前沿与研究手册** | 第 17～20 章 + `HB-00`–`HB-07` | 无 Tokenizer 连续/扩散音频 LM、麦克风阵列衔接、具身音画与临床/科学声学，以及 8 篇源码剖析、多卡训练与生产部署实战手册 |
-| **卷三 · 习题解析与参考附录** | [`exercises/`](exercises/README.md) 23 册习题 + 附录 A/B/C | 338 道零 GPU 习题与分步解析独立成册，搭配全局符号轴序表、线上六级排障树与按需查阅的关卡 3 高阶证明 |
+| **卷三 · 习题解析与参考附录** | [`exercises/`](exercises/README.md) 23 册习题（配英文 [`exercises_en/`](exercises_en/README.md)）+ 附录 A/B/C | 338 道零 GPU 习题（332 道分章题 + 6 道附录 C 高阶证明验算题）与分步解析独立成册，搭配全局符号轴序表、线上六级排障树与按需查阅的关卡 3 高阶证明 |
 
-离线合订本 PDF 可直接查看仓内文件 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)（中文）与 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)（英文），或从 [GitHub Releases](https://github.com/nanless/omni-language-model-tutorial/releases) 下载对应离线发布包。
+三卷离线 PDF 入口对应 `dist/omni-lm-tutorial-vol{1,2,3}.pdf`（英文 `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`），兼容主册可直接查看仓内 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)（中文）与 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)（英文），或从 [GitHub Releases](https://github.com/nanless/omni-language-model-tutorial/releases) 下载对应离线发布包。
 
 ### 从一维声波到实时全双工：6 步知识地图
 
@@ -76,9 +76,9 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 
 ### 动手实战三件套：微玩具 · 实战营 · 活体工具台
 
-- **12 套 `< 120` 行可听崩塌微玩具（[`codes/toys/`](codes/toys/__init__.py)）**：单文件纯 NumPy，直接加载真实母源输出 `-18 dBFS` 同增益对照 WAV。运行 `omni_lab.py toy list` 查看全部 12 题（覆盖混叠、RVQ 金属电音、普通话四声拉平、CTC 塌缩、CFG 过冲削波、Delay 错位重影、双工回声自打断、递归数据塌缩、GRPO 念经、INT4 声码器蜂鸣、双麦梳状滤波与水印洗白）。
-- **4 营可导入工程实战营（[`workshops/`](workshops/README.md)）**：面向 `HB-07` 毕业落地的 4 套独立可测代码仓，全部支持 `--mode cpu-offline` 零 GPU 复跑——营 1 全双工打断与异步 MCP、营 2 编解码听诊与四红线 CI、营 3 数据清洗与防遗忘 SFT 回拼、营 4 流式 RTF 压测与安全急停；执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 即可一键验通。
-- **活体交互工具台**：在线课程站同步提供三大随学随查工作台——交互实验台 `labs.html`（[在线汇总](https://nanless.github.io/omni-language-model-tutorial/site/labs.html) · [14 枚离线工具本地索引](assets/readme/lab/README.md)）、全景生态与成本看板 `ecosystem.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html) · [本地](site/ecosystem.html)）与白话术语词典 `glossary.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html) · [本地](site/glossary.html)）。
+- **12 套 `< 120` 行可听崩塌微玩具（[`codes/toys/`](codes/toys/README.md)）**：单文件纯 NumPy，直接加载真实母源输出 `-18 dBFS` 同增益对照 WAV。运行 `omni_lab.py toy list` 查看全部 12 题（覆盖混叠、RVQ 金属电音、普通话四声拉平、CTC 塌缩、CFG 过冲削波、Delay 错位重影、双工回声自打断、递归数据塌缩、GRPO 念经、INT4 声码器蜂鸣、双麦梳状滤波与水印洗白）。
+- **4 营可导入工程实战营（[`workshops/`](workshops/README.md)）**：面向 `HB-07` 毕业落地的 4 套独立可测代码仓（17 项冒烟测试），全部支持 `--mode cpu-offline` 零 GPU 复跑——营 1 全双工打断与异步 MCP、营 2 编解码听诊与四红线 CI、营 3 数据清洗与防遗忘 SFT 回拼、营 4 流式 RTF 压测与安全急停；执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 即可一键验通。
+- **活体交互工具台**：在线课程站同步提供三大随学随查工作台——交互实验台 `labs.html`（[在线汇总](https://nanless.github.io/omni-language-model-tutorial/site/labs.html) · [14 枚离线工具本地索引](assets/readme/lab/README.md)，其中 9 枚内置音频/Audio Pack v2 听诊条，全部支持 `?embed=1&tab=<name>`）、6-Tab 全景生态与成本看板 `ecosystem.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html) · [本地](site/ecosystem.html)）与白话术语词典 `glossary.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html) · [本地](site/glossary.html)）。
 
 ---
 
@@ -132,11 +132,11 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 
 ### 全仓量化台账（截至 2026-12-25）
 
-- **教材与手册**：26 篇中英双语主文档 + 8 篇源码与实战手册（`HB-00`–`HB-07`）+ 23 册独立习题解析。
-- **代码、练习与公式**：36 套零 GPU 纯 NumPy 算法内核（58 个源码文件）、12 套 `< 120` 行可听崩塌微玩具、4 营工程实战代码、338 道可运行练习、485 组标准编号公式（另含第 15 章 3 组并列式号块，共 488 处真实 `\tag` 显示式）。
-- **插图、音频与交互工具**：39 对章节教学 SVG + 169 对双语编号 PNG（含 99 份分图 JSON 数值核验报告）、139 段随仓 WAV（18 段真实音频母源 `2.22 MiB` + 9 段 LibriVox 切片 `0.66 MiB` + 18 套 112 段共享增益对照 WAV；静态站渲染 165 个 `<audio>` 播放器）、14 枚离线双语交互浏览器工具。
+- **教材与手册**：26+26 篇双语主文档 + 8+8 篇源码与实战手册（`HB-00`–`HB-07`）+ **23+23 册独立习题册**（`exercises/` 与 `exercises_en/`，332 道分章题 + 6 道附录 C 题 = 338 题）。
+- **代码、工具链与单测**：36 套零 GPU 纯 NumPy 算法内核（58 个源码文件）、12 套 `< 120` 行可听崩塌微玩具（`codes/toys/`）、4 营零 GPU 实战营（`workshops/01..04/`，17 项冒烟测试）、`scripts/omni_lab.py` 8 个子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、`scripts/` 69 个顶层 Python 脚本、485 组标准编号公式（另含第 15 章 3 组并列式号块，共 488 处真实 `\tag` 显示式），以及 `tests/` **86 套 / 895 项**单元测试。
+- **插图、音频与交互工具**：**45 对**章节教学 SVG（6 个 `svg_kit` 脚本，`svg_en_translations.json` 含 `1,990` 条 `exact` 与 `4` 张 `svg_overrides`）+ 169 对双语编号 PNG（`figure_en_translations.json` 含 `3,820` 条 `exact`，配 99 份分图 JSON 数值核验报告）、**162 段随仓 WAV**——含 18 段真实音频母源 `2.22 MiB`、9 段 LibriVox 切片 `0.66 MiB`、18 套 112 段共享增益对照 WAV 与 `assets/audio/v2/` 新建 23 段（`MANIFEST_V2.json` 共索引 37 段含 14 复用真实母源）——以及 14 枚离线双语交互浏览器工具（其中 **9 枚**含音频/Audio Pack v2 听诊条：Lab 1/3/4/5/6 与 Sim-01/02/13/16，全部支持 `?embed=1&tab=<name>`）。
 - **上游锁表与证据核验**：268 个 SHA 锁定开源仓库、831 篇活跃论文、88 项语料 + 88 项基准（1,211 项基准字段）、1,070 项证据锁、17 个闭源系统技术报告与 `L01–L29`（29 条）四层许可审计。
-- **离线出版物规格**：本地[中文站](site/index.html)与[英文站](site_en/index.html)均采用离线 MathJax 与随仓 WAV，零 CDN 依赖；合订本 PDF 含中文 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)（`1,031 页 / 44.10 MiB / 575 级书签`）与英文 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)（`1,105 页 / 40.59 MiB / 575 级书签`），外链音频与在线实验室需联网。
+- **离线出版物规格**：本地[中文站](site/index.html)与[英文站](site_en/index.html)各含 **61 活页 + 28 重定向 = 89 HTML**（含 `00_overview.html`、`labs.html`、`ex00..ex22*.html`、6-Tab 生态看板与 96 问自然语言搜索），内置离线 MathJax 与随仓 WAV，零 CDN 依赖；三卷离线 PDF 入口为 `dist/omni-lm-tutorial-vol{1,2,3}.pdf`（英文 `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`），兼容主册为中文 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)（`1,031 页 / 44.10 MiB / 575 级书签`）与英文 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)（`1,105 页 / 40.59 MiB / 575 级书签`），外链音频与在线实验室需联网。
 
 ### 仓库工程文档与核心索引
 

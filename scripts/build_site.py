@@ -1433,49 +1433,55 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
             return f"{attr}={quote_ch}{rel_prefix}{path_q}{frag_part}{quote_ch}"
         if href.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
-        base, frag = (href.split("#", 1) + [""])[:2]
+        base_with_q, frag = (href.split("#", 1) + [""])[:2]
+        base, query = (base_with_q.split("?", 1) + [""])[:2]
+        norm_base = base[2:] if base.startswith("./") else base
+        query_part = f"?{query}" if query else ""
         frag_part = f"#{frag}" if frag else ""
         if not in_research:
-            if base in chapter_map:
-                return f'{attr}={quote_ch}{chapter_map[base]}{frag_part}{quote_ch}'
-            if base.startswith(("chapters/", "../chapters/")):
-                fname = Path(base).name
+            if norm_base in chapter_map:
+                return f'{attr}={quote_ch}{chapter_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("chapters/", "../chapters/")):
+                fname = Path(norm_base).name
                 if fname in chapter_map:
-                    return f'{attr}={quote_ch}{chapter_map[fname]}{frag_part}{quote_ch}'
-            if base in exercise_map:
-                return f'{attr}={quote_ch}{exercise_map[base]}{frag_part}{quote_ch}'
-            if base.startswith(("exercises/", "../exercises/")):
-                fname = Path(base).name
+                    return f'{attr}={quote_ch}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if norm_base in exercise_map:
+                return f'{attr}={quote_ch}{exercise_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("exercises/", "../exercises/", "exercises_en/", "../exercises_en/")):
+                fname = Path(norm_base).name
                 if fname in exercise_map:
-                    return f'{attr}={quote_ch}{exercise_map[fname]}{frag_part}{quote_ch}'
-                if fname == "README.md" and exercise_map:
+                    return f'{attr}={quote_ch}{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
+                if fname in ("README.md", "README_EN.md") and exercise_map:
                     first_ex = next(iter(exercise_map.values()))
-                    return f'{attr}={quote_ch}{first_ex}{frag_part}{quote_ch}'
-            if base == "../codes/chapters/ch00/research/README.md":
-                return f'{attr}={quote_ch}research/index.html{frag_part}{quote_ch}'
-            if base.startswith("../codes/chapters/ch00/research/"):
-                fname = Path(base).name
+                    return f'{attr}={quote_ch}{first_ex}{query_part}{frag_part}{quote_ch}'
+            if norm_base == "../codes/chapters/ch00/research/README.md":
+                return f'{attr}={quote_ch}research/index.html{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith("../codes/chapters/ch00/research/"):
+                fname = Path(norm_base).name
                 if fname in research_map:
-                    return f'{attr}={quote_ch}research/{research_map[fname]}{frag_part}{quote_ch}'
+                    return f'{attr}={quote_ch}research/{research_map[fname]}{query_part}{frag_part}{quote_ch}'
         else:
-            if base in research_map:
-                return f'{attr}={quote_ch}{research_map[base]}{frag_part}{quote_ch}'
-            if base.startswith("../../../../chapters/"):
-                fname = Path(base).name
+            if norm_base in research_map:
+                return f'{attr}={quote_ch}{research_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith("../../../../chapters/"):
+                fname = Path(norm_base).name
                 if fname in chapter_map:
-                    return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith("../../../../exercises/"):
-                fname = Path(base).name
+                    return f'{attr}={quote_ch}../{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("../../../../exercises/", "../../../../exercises_en/")):
+                fname = Path(norm_base).name
                 if fname in exercise_map:
-                    return f'{attr}={quote_ch}../{exercise_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith("../../../../"):
-                return f'{attr}={quote_ch}../../{base[len("../../../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../../../"):
-                return f'{attr}={quote_ch}../../codes/{base[len("../../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../../"):
-                return f'{attr}={quote_ch}../../codes/chapters/{base[len("../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../"):
-                return f'{attr}={quote_ch}../../codes/chapters/ch00/{base[len("../"):]}{frag_part}{quote_ch}'
+                    return f'{attr}={quote_ch}../{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
+                if fname in ("README.md", "README_EN.md") and exercise_map:
+                    first_ex = next(iter(exercise_map.values()))
+                    return f'{attr}={quote_ch}../{first_ex}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith("../../../../"):
+                return f'{attr}={quote_ch}../../{norm_base[len("../../../../"):]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith("../../../"):
+                return f'{attr}={quote_ch}../../codes/{norm_base[len("../../../"):]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith("../../"):
+                return f'{attr}={quote_ch}../../codes/chapters/{norm_base[len("../../"):]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith("../"):
+                return f'{attr}={quote_ch}../../codes/chapters/ch00/{norm_base[len("../"):]}{query_part}{frag_part}{quote_ch}'
         return match.group(0)
 
     return re.sub(r'(href|src|data-sim-src)=(["\'])([^"\']+)\2', fix_href, html_body)
@@ -1843,6 +1849,8 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "scripts" / "build_markdown_helpers.py",
         base / "scripts" / "site_search.py",
         base / "docs" / "glossary.md",
+        base / "schema" / "glossary_ssot.json",
+        base / "schema" / "symbols_ssot.json",
         base / "reports" / "snapshots" / "2026-12.json",
         base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
@@ -4145,21 +4153,15 @@ V2_SHELL_ENHANCER_JS = r"""/* 2.0 Sidebar Track Filter, Progress Tracking (omni_
 
 
 def sync_audio_v2_assets(site_dir: Path, *, root: Path = ROOT) -> int:
-    """Copy assets/audio/v2/ (Hero Clip + 6 Scene Suites + MANIFEST_V2.json) into site_dir/assets/audio/v2/."""
-    src_dir = root / "assets" / "audio" / "v2"
-    if not src_dir.is_dir():
-        return 0
+    """Site HTML references repo-root ../assets/audio/v2/ directly; avoid triplicating 23 WAVs.
+
+    Removes any stale site_dir/assets/audio/v2/ copy left by earlier builds and returns 0.
+    """
+    _ = root
     dst_dir = site_dir / "assets" / "audio" / "v2"
-    copied = 0
-    for p in sorted(src_dir.rglob("*")):
-        if not p.is_file() or p.name.startswith("."):
-            continue
-        rel = p.relative_to(src_dir)
-        target = dst_dir / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, target)
-        copied += 1
-    return copied
+    if dst_dir.is_dir():
+        shutil.rmtree(dst_dir, ignore_errors=True)
+    return 0
 
 
 def copy_shared_assets(
@@ -4917,36 +4919,51 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
   </div>
 
   <section id="tab-wizard" class="eco-panel" data-eco-panel="tab-wizard" aria-label="场景选型向导">
-    <p>按业务场景、延迟预算与部署边界快速锁定候选架构与避坑红线（所有推荐均附带对应章节与合规入口）：</p>
-    <div id="eco-wizard" class="eco-wizard-controls">
+    <p>按「目标场景 × 硬件预算 × 商用许可 × 语言」四维筛选，实时匹配开源组合、商业 API 对标、延迟预期与教程章节/实验室入口。</p>
+    <div id="eco-wizard" class="eco-wizard-grid">
       <label class="eco-wizard-field">
-        <span>核心业务场景</span>
-        <select id="wiz-task" class="wb-select" aria-label="选择核心业务场景">
-          <option value="voice-agent">实时全双工 Voice Agent</option>
-          <option value="asr-subtitle">多语 ASR 听写 / 实时字幕同传</option>
-          <option value="tts-clone">零样本语音克隆 / 流式 TTS</option>
-          <option value="audio-reasoning">通用音频理解 / 反讽与副语言推理</option>
-          <option value="music-av">音乐生成 / 视频配音 / 指令分离</option>
+        <span>目标场景</span>
+        <select id="wiz-scene" class="wb-select" aria-label="选择目标场景">
+          <option value="ALL">全部场景</option>
+          <option value="voice_agent">全双工 Voice Agent / 实时客服</option>
+          <option value="asr">高精度 ASR 转写 / 中英混说</option>
+          <option value="tts">零样本语音合成 / 流式 TTS</option>
+          <option value="omni">全模态音视频理解与推理</option>
+          <option value="music_av">音乐 / 音效 / 音视频联合生成</option>
+          <option value="edge_offline">手机与端侧离线低显存部署</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>端到端延迟上限</span>
-        <select id="wiz-latency" class="wb-select" aria-label="选择延迟预算">
-          <option value="sub-400">严苛实时（V2V &lt; 400 ms）</option>
-          <option value="sub-1000">交互可接受（&lt; 1,000 ms）</option>
-          <option value="offline">离线批处理（吞吐优先）</option>
+        <span>硬件预算</span>
+        <select id="wiz-hw" class="wb-select" aria-label="选择硬件预算">
+          <option value="ALL">全部硬件预算</option>
+          <option value="api_only">零 GPU（纯商业 API）</option>
+          <option value="edge_cpu_8g">端侧 CPU / 手机 / ≤ 8 GB 显存</option>
+          <option value="single_24g">单卡 24 GB（RTX 4090 / L4）</option>
+          <option value="datacenter_80g">数据中心 80 GB+（A100 / H100）</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>部署与商用合规边界</span>
-        <select id="wiz-deploy" class="wb-select" aria-label="选择部署与合规边界">
-          <option value="cloud-api">云端商业 API 优先</option>
-          <option value="self-host-commercial">私有化自建（严格商用许可）</option>
-          <option value="research-any">科研/实验（含非商权重）</option>
+        <span>商用许可</span>
+        <select id="wiz-lic" class="wb-select" aria-label="选择商用许可">
+          <option value="ALL">全部许可要求</option>
+          <option value="strict_commercial">严格可商用（绿灯 Apache/MIT）</option>
+          <option value="threshold_ok">接受营收/社区条款（绿灯+黄灯）</option>
+          <option value="research_only">学术/研究不限</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>语言需求</span>
+        <select id="wiz-lang" class="wb-select" aria-label="选择语言需求">
+          <option value="ALL">全部语言</option>
+          <option value="zh_en">中文 + 中英混说优先</option>
+          <option value="en_only">纯英文优先</option>
+          <option value="multilingual">多语种（30+ 语）</option>
         </select>
       </label>
     </div>
-    <div id="eco-wizard-result" class="eco-wizard-result" aria-live="polite"></div>
+    <div id="wiz-status" class="wb-status" aria-live="polite">正在加载选型方案…</div>
+    <div id="wiz-results" class="eco-recipe-list"></div>
   </section>
 
   <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="全价目与三轨成本计算器" hidden>

@@ -46,10 +46,10 @@ The four workshops chain **full-duplex dialogue → acoustic & Four-Red-Lines CI
 
 | Workshop | Code Directory | Linked Chapters & Handbooks | Tier 0 (Laptop CPU, Free) | Tier 1 (24 GiB GPU) / Tier 2 (Multi-GPU) |
 | :--- | :--- | :--- | :--- | :--- |
-| **WS 1 · Duplex & MCP** | [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/) | `Ch 9–10`, `Ch 22`, [HB-04](04_serving_edge_and_voice_agents.md) | Loopback MCP + dual-processor barge-in + real WAV stereo forensics | Pipecat / Daily WebRTC + local or cloud STT/LLM/TTS |
-| **WS 2 · Codec & Red-Lines CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/) | `Ch 3–4`, `Ch 15`, [HB-01](01_codecs_and_tokenizers.md), [HB-06](06_benchmarks_errata_and_licenses.md) | Real WAV 4-tone $f_0$ / fricatives / SI-SDR + bilingual MER + JSON CI | Real codec outputs + paired human CMOS panel JSON |
-| **WS 3 · Curation, SFT & Stitch** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/) | `Ch 11–13`, [HB-03](03_training_sft_and_rl_recipes.md) | Real WAV curation/LSH/license + NumPy 0%/50% replay + mock shard stitch | `ms-swift` two-stage `Qwen2.5-Omni-7B` LoRA + real Talker shard stitch |
-| **WS 4 · Serving, Edge & Safety** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/) | `Ch 14`, `Ch 16`, `Ch 19`, [HB-04](04_serving_edge_and_voice_agents.md) | Hop `RTF_hop` + 24 GiB FP8 ledger + RVQ watermark wash + PartialSpoof/McAdams + E-stop | `vLLM-Omni` / `SGLang-Omni` FP8 + `sherpa-onnx` / `llama.cpp-omni` edge fallback |
+| **WS 1 · Duplex & MCP** | [`workshops/01_voice_agent_duplex/`](../../../../workshops/README.md) | `Ch 9–10`, `Ch 22`, [HB-04](04_serving_edge_and_voice_agents.md) | Loopback MCP + dual-processor barge-in + real WAV stereo forensics | Pipecat / Daily WebRTC + local or cloud STT/LLM/TTS |
+| **WS 2 · Codec & Red-Lines CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/README.md) | `Ch 3–4`, `Ch 15`, [HB-01](01_codecs_and_tokenizers.md), [HB-06](06_benchmarks_errata_and_licenses.md) | Real WAV 4-tone $f_0$ / fricatives / SI-SDR + bilingual MER + JSON CI | Real codec outputs + paired human CMOS panel JSON |
+| **WS 3 · Curation, SFT & Stitch** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | `Ch 11–13`, [HB-03](03_training_sft_and_rl_recipes.md) | Real WAV curation/LSH/license + NumPy 0%/50% replay + mock shard stitch | `ms-swift` two-stage `Qwen2.5-Omni-7B` LoRA + real Talker shard stitch |
+| **WS 4 · Serving, Edge & Safety** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | `Ch 14`, `Ch 16`, `Ch 19`, [HB-04](04_serving_edge_and_voice_agents.md) | Hop `RTF_hop` + 24 GiB FP8 ledger + RVQ watermark wash + PartialSpoof/McAdams + E-stop | `vLLM-Omni` / `SGLang-Omni` FP8 + `sherpa-onnx` / `llama.cpp-omni` edge fallback |
 
 ### 1.3 Four-Stage Progression & One-Command Verification
 
@@ -75,7 +75,7 @@ Run Stage A from the repository root:
 
 > **Audio Asset Auto-Resolution & Interactive Warm-Up**
 >
-> - [`workshops/conftest.py`](../../../../workshops/conftest.py) resolves `assets/audio/v2/` first and falls back transparently to the 18 bundled 16 kHz PCM16 masters in [`assets/audio/real_voice/downloaded/`](../../../../assets/audio/real_voice/downloaded/).
+> - [`workshops/conftest.py`](../../../../workshops/conftest.py) resolves `assets/audio/v2/` first and falls back transparently to the 18 bundled 16 kHz PCM16 masters in [`assets/audio/real_voice/downloaded/`](../../../../assets/audio/real_voice/MANIFEST.json).
 > - Build intuition before reading code with [Lab 4: Duplex Latency & Barge-In](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) (`RTF_tts` vs. phantom ratio) and [Lab 6: Quantization VRAM & Vocoder Distortion](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
 
 ---

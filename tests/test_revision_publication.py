@@ -30,10 +30,12 @@ class SitePublication(unittest.TestCase):
     def test_home_fragment(self):
         for module in (home, home_en):
             template = (module.SOURCE / "index.html").read_text(encoding="utf-8")
-            self.assertIn("#sec-0-3-1", template)
+            self.assertIn("#course-tracks", template)
             module.validate_fragment_links(template)
             with self.assertRaisesRegex(ValueError, "sec-0-6"):
-                module.validate_fragment_links(template.replace("#sec-0-3-1", "#sec-0-6"))
+                module.validate_fragment_links(
+                    template.replace('href="00_math-foundations.html"', 'href="00_math-foundations.html#sec-0-6"', 1)
+                )
 
     def test_bundle_stays_within_upload(self):
         with TemporaryDirectory() as tmp:
@@ -329,7 +331,7 @@ class ConcurrentPrintTests(unittest.TestCase):
         def publish(lang):
             digest = "a" * 12
             identity = PDFInputIdentity(digest, hashlib.sha256(lang.encode()).hexdigest(), "2026-12-10")
-            args = SimpleNamespace(html_only=False, fast=True, skip_if_unchanged=False)
+            args = SimpleNamespace(html_only=False, fast=True, skip_if_unchanged=False, min_pages=1)
             return build_pdf.publish_edition(args, {}, identity, lang, [], lang, lambda: digest)
 
         with TemporaryDirectory() as tmp, patch("builtins.print"), patch.object(build_pdf, "OUT", Path(tmp)), \
@@ -355,7 +357,7 @@ class ConcurrentPrintTests(unittest.TestCase):
 
         def fake_run(_script, args, lang):
             staged = Path(args[args.index("--stage-directory") + 1])
-            if lang == "en":
+            if lang.startswith("en"):
                 return lang, 1, 0, "interrupted"
             (staged / "zh.pdf").write_text("new")
             return lang, 0, 0, ""
@@ -365,8 +367,8 @@ class ConcurrentPrintTests(unittest.TestCase):
                 (Path(tmp) / name).write_text("original")
             for module, attr, value in [
                 (pair, "DIST_DIR", Path(tmp)), (pair, "run", fake_run),
-                (build_pdf, "pdf_source_digest", lambda: "zh"),
-                (build_pdf_en, "pdf_en_source_digest", lambda: "en"),
+                (build_pdf, "pdf_source_digest", lambda *a, **k: "zh"),
+                (build_pdf_en, "pdf_en_source_digest", lambda *a, **k: "en"),
             ]:
                 active.enter_context(patch.object(module, attr, value))
             active.enter_context(patch("scripts.manifest_utils.load_manifest", return_value={

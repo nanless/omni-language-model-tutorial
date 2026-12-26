@@ -521,7 +521,7 @@ class TestPhase0Toolchain(unittest.TestCase):
 
         floors = quality_floors(load_manifest())
         self.assertEqual(floors["min_audio_wavs"], 112)
-        self.assertEqual(floors["min_bundled_audio_wavs"], 139)
+        self.assertEqual(floors["min_bundled_audio_wavs"], 162)
 
     def test_run_portable_ci_wires_svg_kit_and_figure_layout_gates(self):
         from unittest import mock

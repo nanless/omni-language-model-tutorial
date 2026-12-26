@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -573,7 +573,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <td><strong>块扩散（$B_{\mathrm{blk}}=16, S_{\mathrm{blk}}=4$）</strong></td>
 <td style="text-align: right;"><strong><code>3,072</code></strong>（缩减 <code>267×</code>）</td>
 <td style="text-align: right;"><strong><code>53,248</code></strong>（省 <code>15.4×</code>）</td>
-<td style="text-align: right;"><strong><code>17.2 ms</code></strong>（快 <strong><code>26.5×</code></strong>）</td>
+<td style="text-align: right;"><strong><code>17.2 ms</code></strong>（快 <strong><code>26.45×</code></strong>）</td>
 </tr>
 <tr>
 <td>纯自回归 AR（逐帧 KV 缓存）</td>
@@ -601,14 +601,10 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p id="eq-17-20" class="equation-anchor">$$\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln \sigma\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr) = \ln\!\bigl(1 + \exp(-\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr) \tag{17-20}$$</p>
 <p>其中 $\beta_{\mathrm{DPO}} > 0$ 为偏好逆温系数，$\hat{\Delta}_{\mathrm{ELBO}}$ 为策略与参考模型在胜败响应上的 ELBO 优势差。反传时未掩码位梯度恒为零；为防止 $\tau_{\mathrm{rev}}\to 0$ 时线性权重 $1/\tau_{\mathrm{rev}}$ 引发二阶矩发散，采样区间须截断至 $[\epsilon_{\tau}, 1]$（如 <code>[0.02, 1]</code>）。</p>
 <p>在不增加 1 次前向计算的硬预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$ 下，<strong>VRPO</strong> 依靠两根零额外算力支柱斩断估计方差：</p>
-<ol>
-<li><strong>支柱一（最优预算分配 $n_{\mathrm{mask}} = 1$）</strong>：记 $Z$ 为单次前向条件 ELBO，按全方差分解，固定 $N_{\mathrm{mc}}$ 时第二项恒定，唯有把时间步数拉满（$n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}, n_{\mathrm{mask}}=1$，类似去 8 个不同年级各量 1 人身高而非在同 1 个年级量 8 人），才能最小化总方差：</li>
-</ol>
+<p><strong>支柱一（最优预算分配 $n_{\mathrm{mask}} = 1$）</strong>：记 $Z$ 为单次前向条件 ELBO，按全方差分解，固定 $N_{\mathrm{mc}}$ 时第二项恒定，唯有把时间步数拉满（$n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}, n_{\mathrm{mask}}=1$，类似去 8 个不同年级各量 1 人身高而非在同 1 个年级量 8 人），才能最小化总方差：</p>
 <p id="eq-17-22" class="equation-anchor">$$\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}$$</p>
 <p>其中 $\mu(\tau_{\mathrm{rev}}) = \mathbb{E}[Z \mid \tau_{\mathrm{rev}}]$ 与 $v(\tau_{\mathrm{rev}}) = \mathrm{Var}(Z \mid \tau_{\mathrm{rev}})$ 分别为给定逆向时间步下的条件均值与条件方差。</p>
-<ol start="2">
-<li><strong>支柱二（跷跷板式互补对偶配对）</strong>：将偶数预算两两配对，构造镜像互补时间 $\tau'_{\mathrm{rev},k} = 1 + \epsilon_{\tau} - \tau_{\mathrm{rev},k}$ 与互补均匀掩码随机数 $\mathbf{1} - \mathbf{u}_k$（让一轻一重掩码互补覆盖，且与参考模型共享同对随机种子）。只要成对相关系数 $\rho \lt  0$，总方差立刻再缩减为独立采样的 $(1 + \rho)$ 倍：</li>
-</ol>
+<p><strong>支柱二（跷跷板式互补对偶配对）</strong>：将偶数预算两两配对，构造镜像互补时间 $\tau'_{\mathrm{rev},k} = 1 + \epsilon_{\tau} - \tau_{\mathrm{rev},k}$ 与互补均匀掩码随机数 $\mathbf{1} - \mathbf{u}_k$（让一轻一重掩码互补覆盖，且与参考模型共享同对随机种子）。只要成对相关系数 $\rho \lt  0$，总方差立刻再缩减为独立采样的 $(1 + \rho)$ 倍：</p>
 <p id="eq-17-23" class="equation-anchor">$$\begin{aligned}
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{rev},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{rev},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
@@ -654,8 +650,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 <figure id="fig-svg_ch17_vrpo_jensen_antithetic" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" title="点击查看原尺寸图"><img alt="图 17-SVG-2 VRPO 琴生凸碗膨胀与互补对偶降方差示意" src="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></a><figcaption>图 17-SVG-2 VRPO 琴生凸碗膨胀与互补对偶降方差示意</figcaption></figure>
-<figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures/fig74_ch15_vrpo_block_diffusion.png" title="点击查看原尺寸图"><img loading="lazy" alt="图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.4×、30 s 快 130× 且恒定破 200 ms 实时线" src="../figures/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.4×、30 s 快 130× 且恒定破 200 ms 实时线</figcaption></figure>
-<p><strong><a class="fig-ref" href="#fig-svg_ch17_vrpo_jensen_antithetic">图 17-SVG-2</a></strong> 与 <strong><a class="fig-ref" href="#fig-74">图 74</a></strong> 将训练与推理两根杠杆合二为一：凸碗图说明只要借 <code>8×1</code> 分配与互补对偶配对把估计弦端点收窄，就能把琴生偏差压低 <code>6.4×</code>、总方差压低 <code>5.94×</code>；<a class="fig-ref" href="#fig-74">图 74</a>(b) 则显示全序列扩散 TTFA 在 <code>3.44 s</code> 即触 <code>200 ms</code> 红线，而块扩散稳锁 <code>17.2 ms</code>，在长句上快 <code>26.5×～130×</code>。</p>
+<figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures/fig74_ch15_vrpo_block_diffusion.png" title="点击查看原尺寸图"><img loading="lazy" alt="图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.45×、30 s 快 130× 且恒定破 200 ms 实时线" src="../figures/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.45×、30 s 快 130× 且恒定破 200 ms 实时线</figcaption></figure>
+<p><strong><a class="fig-ref" href="#fig-svg_ch17_vrpo_jensen_antithetic">图 17-SVG-2</a></strong> 与 <strong><a class="fig-ref" href="#fig-74">图 74</a></strong> 将训练与推理两根杠杆合二为一：凸碗图说明只要借 <code>8×1</code> 分配与互补对偶配对把估计弦端点收窄，就能把琴生偏差压低 <code>6.4×</code>、总方差压低 <code>5.94×</code>；<a class="fig-ref" href="#fig-74">图 74</a>(b) 则显示全序列扩散 TTFA 在 <code>3.44 s</code> 即触 <code>200 ms</code> 红线，而块扩散稳锁 <code>17.2 ms</code>，在 <code>10.24 s</code> 上快 <code>26.45×</code>、<code>30 s</code> 上快 <code>130×</code>。</p>
 <blockquote>
 <p><strong>失效边界</strong>：对偶配对仅在目标单调依赖掩码时间、实测 $\rho \lt  0$ 时获得净降噪收益；若奖励函数关于区间中点偶对称（如 $(\tau_{\mathrm{rev}}-0.5)^2$ 令 $\rho=+1$），对偶配对反而会让方差加倍。</p>
 </blockquote>
@@ -813,7 +809,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="16_safety-watermarking-privacy.html">← 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -556,7 +556,7 @@ $$</p>
 <h2 id="sec-19-4">19.4 实时看屏自适应抽帧与 Voice-to-GUI 确认门控</h2>
 <p>看屏语音助手与 GUI 操控智能体位于另一端速率冲突：系统要保持 <code>16～24 kHz</code> 实时语音通话，同时克制地采样屏幕帧，并安全编排耗时数秒的点击链路。</p>
 <h3 id="sec-19-4-1">19.4.1 实时看屏自适应抽帧节流数学</h3>
-<p>若把 <code>30 FPS</code> 原始录屏直推云端（每帧 <code>258</code> 视觉 token），每分钟即耗 <code>464,400</code> token，迅速击穿上下文与预算。商业看屏 API（如 Google <code>gemini-live-1</code> / <code>gemini-4-live</code>、OpenAI <code>gpt-live-1.2</code>）与开源端侧全双工方案（<code>MiniCPM-o 4.5</code>、<code>MoshiVis</code>、<code>Qwen-Live-Harness</code>、LiveKit Agents）的最新费率表与架构细节已归口<a href="../site/ecosystem.html">生态与合规总库</a>；工程底层共同收敛于<strong>活跃 / 空闲双态自适应抽帧 + 拥塞丢旧保新原则</strong>。</p>
+<p>若把 <code>30 FPS</code> 原始录屏直推云端（每帧 <code>258</code> 视觉 token），每分钟即耗 <code>464,400</code> token，迅速击穿上下文与预算。商业看屏 API（如 Google <code>gemini-live-1</code> / <code>gemini-live-duplex-1</code>、OpenAI <code>gpt-live-1.2</code>）与开源端侧全双工方案（<code>MiniCPM-o 4.5</code>、<code>MoshiVis</code>、<code>Qwen-Live-Harness</code>、LiveKit Agents）的最新费率表与架构细节已归口<a href="../site/ecosystem.html">生态与合规总库</a>；工程底层共同收敛于<strong>活跃 / 空闲双态自适应抽帧 + 拥塞丢旧保新原则</strong>。</p>
 <p>设会话总时长 $T$（秒）、画面活跃占比 $\rho_{\mathrm{act}} \in [0, 1]$、活跃与空闲抽帧率为 $f_{\mathrm{act}}, f_{\mathrm{idle}}$、单帧编码耗 $N_{\mathrm{tok}}$ token，则有效帧率、相对固定基准 $f_{\mathrm{fix}}$ 的节约比与总视觉 token 数为（<code>E19-07</code>）：</p>
 <p id="eq-19-15" class="equation-anchor">$$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{act}})\,f_{\mathrm{idle}}, \qquad R_{\mathrm{save}} = 1 - \frac{f_{\mathrm{eff}}}{f_{\mathrm{fix}}}, \qquad N_{\mathrm{vis}} = T\,f_{\mathrm{eff}}\,N_{\mathrm{tok}} \tag{19-15}$$</p>
 <p>其中 $f_{\mathrm{eff}}$ 为加权有效帧率，$R_{\mathrm{save}}$ 为相对基准固定帧率 $f_{\mathrm{fix}}$ 的节约比，$N_{\mathrm{vis}}$ 为整场会话消耗的总视觉 token 数。以 1 小时会话（$N_{\mathrm{tok}} = 258$、教学单价 <code>1.00 USD / 1M</code> token）对比固定 <code>1.0 FPS</code>（<code>928,800</code> token）与 <code>1.0 / 0.3 FPS</code> 双态自适应策略：</p>
@@ -828,7 +828,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

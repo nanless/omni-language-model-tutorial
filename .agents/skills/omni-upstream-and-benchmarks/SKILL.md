@@ -17,8 +17,8 @@ Ground truth: `edition_cutoff_date: "2026-12-25"` (single source of truth in `sc
 
 - **Lockfile & fetcher**: `codes/chapters/ch00/SOURCES.lock.json` (**268** repos = **259** GH + **9** HF; dual-date contract: `verified_date: "2026-12-25"` covers the incremental audit and 17 newly live-verified 2025–2026 repos, while untouched baseline entries preserve `commit_verified_date: "2026-12-15"` without fabricated re-verification) and `codes/chapters/ch00/upstream/fetch_upstreams.py` (exact filename—NOT `fetch_sources.py`; enforces `omitted_extension_count: 42` sparse exclusions = 41 binary/model/audio/video/archive extensions + `*.tar.*`).
 - **5 license tiers across 268 repos**: **197** `permissive` + **4** `weak_copyleft` = **201** default fetchable; **2** `strong_copyleft` (`C9-08`, `C4-07`) + **65** `non_commercial_research` = **67** opt-in only; **0** `closed_api_metadata_only` fetchable.
-- **Compliance & coverage mirrors**: `codes/chapters/ch00/COVERAGE{,_EN}.md`, `codes/chapters/ch00/THIRD_PARTY{,_EN}.md`, and root `THIRD_PARTY.md`.
-- **Snapshots & benchmark ledgers**: `reports/snapshots/2026-12.json` (**27** API lifecycle notices, **7** SOTA matrices, **7** commercial voice rate cards, and **29** four-layer license gotchas anchored to `edition_cutoff_date: "2026-12-25"`; retired/sunset APIs are blocked from active production main tables by gate G7), `reports/benchmark_sources.json` (**94** sub-tables / **1,211** fields), `reports/benchmark_followup.tsv` (**387** rows), `reports/catalog_readings.tsv` (**176** rows), and `scripts/evidence_search.py` (import-only helper invoked by `scripts/stage_pages.py` with `scripts/evidence_search.html`, not a standalone CLI).
+- **Compliance, maintainer governance & coverage mirrors**: `codes/chapters/ch00/COVERAGE{,_EN}.md`, `codes/chapters/ch00/THIRD_PARTY{,_EN}.md`, root `THIRD_PARTY.md`, and `docs/maintainers/denylist-and-governance.md` (21 denylisted arXiv IDs, 6 retired acronyms, disambiguation table, and 18 canonical repo migrations split cleanly from `HB-06`).
+- **Snapshots & benchmark ledgers**: `reports/snapshots/2026-12.json` (**27** API lifecycle notices, **7** SOTA matrices, **7** commercial voice rate cards, and **29** four-layer license gotchas anchored to `edition_cutoff_date: "2026-12-25"`; retired/sunset APIs are blocked from active production main tables by gate G7; feeds the 6-Tab `ecosystem.html` dashboard via `scripts/site_data_bundle.py`), `reports/benchmark_sources.json` (**94** sub-tables / **1,211** fields), `reports/benchmark_followup.tsv` (**387** rows), `reports/catalog_readings.tsv` (**176** rows), and `scripts/evidence_search.py` (import-only helper invoked by `scripts/stage_pages.py` with `scripts/evidence_search.html`, not a standalone CLI).
 
 ## 2. Lockfile & Four-Layer Licensing Rules
 
@@ -56,6 +56,7 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 .venv/bin/python scripts/benchmark_evidence.py
 .venv/bin/python scripts/review_benchmark_cells.py
 
-# 4. Run lockfile, benchmark & paper-reading unit tests
-.venv/bin/python -m unittest tests/test_codes_ch00.py tests/test_quality_gates_adversarial.py tests/test_benchmark_sources.py tests/test_claim_evidence.py tests/test_benchmark_followup.py tests/test_paper_readings.py
+# 4. Run lockfile, benchmark, SSOT & paper-reading unit tests
+.venv/bin/python scripts/sync_ssot_artifacts.py --check
+.venv/bin/python -m unittest tests/test_codes_ch00.py tests/test_quality_gates_adversarial.py tests/test_benchmark_sources.py tests/test_claim_evidence.py tests/test_benchmark_followup.py tests/test_paper_readings.py tests/test_v2_ssot_and_lint.py
 ```

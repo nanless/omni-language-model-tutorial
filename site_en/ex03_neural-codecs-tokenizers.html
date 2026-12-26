@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a> (<strong>20</strong> exercises: <code>E03-03–E03-20</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a> (<strong>20</strong> exercises: <code>E03-01–E03-20</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch03</code></li>
@@ -222,7 +222,7 @@ window.MathJax = {
 </details>
 <p><a id="e03-11"></a></p>
 <h4 id="e03-11-heading">E03-11 (Core 3): Non-Uniform Codebook and Hybrid VQ+FSQ Information-Density Arithmetic</h4>
-<p><strong>Problem</strong> (Hand math + check): Using decimal bitrate rules (Eqs. 3-11, 3-14, and 3-21) alongside <code>codec_bitrate_bps</code>, <code>nonuniform_rvq_bitrate</code>, and <code>hybrid_vq_fsq_bitrate</code> in <code>vq_rvq_fsq.py</code>, compute three budgets: (1) <strong>Hybrid VQ+FSQ</strong>: semantic, acoustic, total bitrate, and semantic share for <code>Voxtral Codec</code> (<code>12.5 Hz</code>, 1-level <code>8,192</code> semantic VQ + 36D <code>21</code>-level acoustic FSQ); (2) <strong>Non-uniform RVQ</strong>: bitrates and savings vs. uniform <code>1,024</code> codebooks for <code>MiMo-Audio-Tokenizer</code> (<code>25 Hz</code>, <code>2×1024 + 18×128</code>) at <code>4 / 8 / 12 / 20</code> levels; (3) <strong>Uniform baselines</strong>: <code>Mimi</code> 6/8/16/32-cb, <code>Qwen3-TTS-12Hz</code> (16-cb), and four single-stream codecs (Single-Codec, S3Tokenizer, FocalCodec, TaDiCodec).</p>
+<p><strong>Problem</strong> (Hand math + check): Use decimal bitrate rules (Eqs. 3-11, 3-14, and 3-21) alongside <code>codec_bitrate_bps</code>, <code>nonuniform_rvq_bitrate</code>, and <code>hybrid_vq_fsq_bitrate</code> in <code>vq_rvq_fsq.py</code> to compute three budgets. (1) <strong>Hybrid VQ+FSQ</strong>: find semantic, acoustic, total bitrate, and semantic share for <code>Voxtral Codec</code> (<code>12.5 Hz</code>, 1-level <code>8,192</code> semantic VQ + 36D <code>21</code>-level acoustic FSQ). (2) <strong>Non-uniform RVQ</strong>: compute bitrates and savings vs. uniform <code>1,024</code> codebooks for <code>MiMo-Audio-Tokenizer</code> (<code>25 Hz</code>, <code>2×1024 + 18×128</code>) at <code>4 / 8 / 12 / 20</code> levels. (3) <strong>Uniform baselines</strong>: evaluate <code>Mimi</code> 6/8/16/32-cb, <code>Qwen3-TTS-12Hz</code> (16-cb), and four single-stream codecs (Single-Codec, S3Tokenizer, FocalCodec, TaDiCodec).</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <p>Recall per-axis bit counts: $\log_2 8192 = 13$, $\log_2 21 \approx 4.3923$, $\log_2 1024 = 10$, $\log_2 128 = 7$, and $\log_2 2048 = 11$; always convert audio bitrates with $1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$.</p>
@@ -255,7 +255,7 @@ window.MathJax = {
 </details>
 <p><a id="e03-16"></a></p>
 <h4 id="e03-16-heading">E03-16 (Core 5): Streaming Upsampling Chains and First-Packet Latency Ledger Across Four Flagship Systems</h4>
-<p><strong>Problem</strong> (Hand math + check): Using Eq. (3-32), complete two checks: (1) verify total upsampling ratios of <code>Code2Wav</code> <code>(8,5,4,3)</code> + <code>(2,2)</code> and <code>Mimi</code> <code>(2,8,6,5,4)</code>, confirming both map <code>12.5 Hz</code> back to <code>24 kHz</code>; (2) compute first-packet latency for <code>Qwen3-TTS-Tokenizer-12Hz</code> (0.6B measured <code>93 ms</code> LM TTFP + <code>4 ms</code> decode; 1.7B <code>101 ms</code>), <code>Mimi + Moshi</code> (<code>12.5 Hz</code>, $B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$), <code>CosyVoice 2</code> (2-token lookahead <code>150 ms</code> measured vs. 3-token lookahead <code>160 ms</code> algorithmic floor), and <code>Qwen2.5-Omni</code> sliding-window DiT (<code>50 Hz</code> Mel <code>24 + 24</code> frames + <code>80 ms</code> ODE).</p>
+<p><strong>Problem</strong> (Hand math + check): Complete two checks using Eq. (3-32). (1) Verify the total upsampling ratios of <code>Code2Wav</code> <code>(8,5,4,3)</code> + <code>(2,2)</code> and <code>Mimi</code> <code>(2,8,6,5,4)</code>, confirming both map <code>12.5 Hz</code> back to <code>24 kHz</code>. (2) Compute first-packet latency for <code>Qwen3-TTS-Tokenizer-12Hz</code> (0.6B measured <code>93 ms</code> LM TTFP + <code>4 ms</code> decode; 1.7B <code>101 ms</code>), <code>Mimi + Moshi</code> (<code>12.5 Hz</code>, $B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$), <code>CosyVoice 2</code> (2-token lookahead <code>150 ms</code> measured vs. 3-token lookahead <code>160 ms</code> algorithmic floor), and <code>Qwen2.5-Omni</code> sliding-window DiT (<code>50 Hz</code> Mel <code>24 + 24</code> frames + <code>80 ms</code> ODE).</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <p><code>Qwen2.5-Omni</code>'s DiT expands <code>25 Hz</code> Talker tokens via <code>repeats = 2</code> into <code>50 Hz</code> Mel frames, so 48 frames equal exactly <code>960 ms</code> of buffering.</p>
@@ -311,14 +311,14 @@ window.MathJax = {
 <p><strong>Problem</strong>: Using Eqs. (3-9)–(3-10) with $\mathbf{z}_e = [2.0, 0, 0]^\top$, $\mathbf{z}_q = [0, 1.5, 0]^\top$, and $\mathbf{g} = [1.0, 0, 0]^\top$, compute $\lambda_0$, orthogonality and forward errors, and the rotated backward gradient.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>$\lambda_0 = 0.75$; both orthogonality and forward error equal <code>4.44 × 10⁻¹⁶</code>; backward gradient is $\lambda_0\mathbf{R}_0^\top\mathbf{g} = [0.0, -0.75, 0.0]^\top$.</p>
+<p>$\lambda_0 = 0.75$; both orthogonality and forward reconstruction match to machine precision; backward gradient is $\lambda_0\mathbf{R}_0^\top\mathbf{g} = [0.0, -0.75, 0.0]^\top$.</p>
 </details>
 <p><a id="e03-07"></a></p>
 <h4 id="e03-07-heading">E03-07: Unit-Sphere Identity and Scale Invariance in DAC Factorized L2-Normalized VQ</h4>
 <p><strong>Problem</strong>: Project 24 frames of 16D latents down to 8D and apply Eq. (3-13) over 32 codewords. Verify the unit-sphere squared-distance identity error and index invariance after scaling inputs by $5\times$.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Maximum identity error is <code>8.88 × 10⁻¹⁶</code>; all 24 frame indices remain <code>100%</code> identical after $5\times$ scaling.</p>
+<p>Identity holds to machine precision; all 24 frame indices remain <code>100%</code> identical after $5\times$ scaling.</p>
 </details>
 <p><a id="e03-09"></a></p>
 <h4 id="e03-09-heading">E03-09: Unified Check of Lookup-Free Quantizers (FSQ, LFQ, and BSQ Error Bound)</h4>
@@ -346,7 +346,7 @@ window.MathJax = {
 <p><strong>Problem</strong> (hand math + zero-GPU check): Pass 40 frames of 3-channel input through two causal layers $(K_1=3, d_1=1)$ and $(K_2=3, d_2=2)$, compute ring-cache lengths via Eq. (3-30), compare irregular-chunk <code>[1,3,5,7,11,13]</code> streaming against offline output, and find the minimum iSTFT tail length for $N_{\mathrm{fft}}=1024, H=256$ via Eq. (3-29).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Cache sizes are <code>2</code> and <code>4</code> frames, irregular-chunk max error is <code>4.44 × 10⁻¹⁶</code>, and streaming iSTFT minimum tail length is <code>768</code> samples (<code>48 ms</code>).</p>
+<p>Cache sizes are <code>2</code> and <code>4</code> frames, irregular-chunk streaming matches offline to machine precision, and streaming iSTFT minimum tail length is <code>768</code> samples (<code>48 ms</code>).</p>
 </details>
 <p><a id="e03-15"></a></p>
 <h4 id="e03-15-heading">E03-15: Hard Chunk Cut vs. Complementary Hann OLA Click Suppression</h4>
@@ -367,7 +367,7 @@ window.MathJax = {
 <p><strong>Problem</strong> (zero-GPU capstone): Run <code>chapter03_experiments --exercise E03-18</code> to verify Split-RVQ MSE, active codewords in 6D <code>[4]^6</code> FSQ, causal ring-cache error, complementary OLA click ratio, and <code>12.5 Hz</code> first-packet latency in one pass.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Split-RVQ MSE is <code>0.196548</code>; 64 frames naturally activate <code>63</code> distinct FSQ codewords; causal streaming error is <code>4.44 × 10⁻¹⁶</code>; OLA lowers click ratio from <code>7.281</code> to <code>1.469</code>; first-packet latency locks at <code>97.0 ms</code>.</p>
+<p>Split-RVQ MSE is <code>0.196548</code>; 64 frames naturally activate <code>63</code> distinct FSQ codewords; causal streaming matches offline to machine precision; OLA lowers click ratio from <code>7.281</code> to <code>1.469</code>; first-packet latency locks at <code>97.0 ms</code>.</p>
 </details>
 <p><a id="e03-19"></a></p>
 <h4 id="e03-19-heading">E03-19: Orthogonal Polynomial Signatures of Mandarin Four Tones and Cross-Speaker Semitone Invariance</h4>
@@ -389,7 +389,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex02_acoustic-frontends-ssl.html">← Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="ex04_asr-translation-speaker.html">Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

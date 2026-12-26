@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -184,7 +184,7 @@ window.MathJax = {
 <li><strong>病根不在听不见，而在后训练没守住底盘</strong>：如何既把听觉与口语交互练出来，又不把原文本智力冲垮，正是本章的核心命题。</li>
 </ul>
 </blockquote>
-<p>走下<a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>预训练流水线的音频基座，离可用语音助手还隔着第一道后训练关卡——<strong>SFT 灾难性遗忘与离线偏好失配</strong>。本章按“守住原文本智力（§12.1）→ 无泄漏多流打包（§12.2）→ 离线偏好对齐（§12.3）→ 选型与实战（§12.4）”推进，配套 10 道零 GPU 练习（统一归口 <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>）与端到端微调工作坊 <a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a>。</p>
+<p>走下<a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>预训练流水线的音频基座，离可用语音助手还隔着第一道后训练关卡——<strong>SFT 灾难性遗忘与离线偏好失配</strong>。本章按“守住原文本智力（§12.1）→ 无泄漏多流打包（§12.2）→ 离线偏好对齐（§12.3）→ 选型与实战（§12.4）”推进，配套 10 道零 GPU 练习（统一归口 <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>）与端到端微调工作坊 <a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a>。</p>
 <h3 id="h3-本章核心导航">本章核心导航</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（本章要点 / 核心公式）"><table>
 <thead>
@@ -218,7 +218,7 @@ window.MathJax = {
 <td>离线微调框架速查与可运行工作坊（<a href="#sec-12-4">§12.4</a>）</td>
 <td>—</td>
 <td><a href="../site/ecosystem.html">生态看板</a></td>
-<td><a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td><a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 </tr>
 </tbody>
 </table></div>
@@ -338,9 +338,7 @@ $$</p>
 <p>实务判断记住两条底线：如果业务要求纯文本基准<strong>绝对零掉分</strong>，不要靠全参拔河硬扛，直接选防线 1（MoLoRA）或防线 3（自生成 KL 蒸馏）；如果必须全参解冻，则把文本回放锁定在 <code>45%～55%</code> 区间，并在相同优化步数下分别审计数学、格式遵循与音频三套验证集。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>选读：多域温度缩放与一阶线性遗忘-恢复教学模型（供 E12-01 与 E12-02 核验）</summary>
-<ol>
-<li><strong>多域温度缩放复核（衔接第 11 章 §11.5.3，供 <code>E12-01</code>）</strong>：对 $D$ 个语料域规模 $\{N_d\}_{d=1}^{D} > 0$ 与混合温度 $T_{\mathrm{mix}} > 0$：</li>
-</ol>
+<p><strong>（1）多域温度缩放复核（衔接第 11 章 §11.5.3，供 <code>E12-01</code>）</strong>：对 $D$ 个语料域规模 $\{N_d\}_{d=1}^{D} > 0$ 与混合温度 $T_{\mathrm{mix}} > 0$：</p>
 <p id="eq-12-2" class="equation-anchor">$$
 p_d(T_{\mathrm{mix}})
 = \frac{N_d^{1/T_{\mathrm{mix}}}}{\sum_{d'=1}^{D} N_{d'}^{1/T_{\mathrm{mix}}}}
@@ -352,9 +350,7 @@ $$</p>
 H(p) = -\sum_{d=1}^{D} p_d(T_{\mathrm{mix}})\ln p_d(T_{\mathrm{mix}})
 \tag{12-3}
 $$</p>
-<ol start="2">
-<li><strong>一阶线性遗忘-恢复教学 ODE（供 <code>E12-02</code> 复算）</strong>：若把文本保留率 $r_{\mathrm{txt}}(s) \in [r_{\min}, 1]$ 的拔河过程理想化为一阶线性弛豫（遗忘率 $\gamma_f$、恢复率 $\gamma_r$、总弛豫率 $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$）：</li>
-</ol>
+<p><strong>（2）一阶线性遗忘-恢复教学 ODE（供 <code>E12-02</code> 复算）</strong>：若把文本保留率 $r_{\mathrm{txt}}(s) \in [r_{\min}, 1]$ 的拔河过程理想化为一阶线性弛豫（遗忘率 $\gamma_f$、恢复率 $\gamma_r$、总弛豫率 $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$）：</p>
 <p id="eq-12-4" class="equation-anchor">$$
 \frac{d r_{\mathrm{txt}}}{ds} = -\gamma_f (1 - \rho)\left(r_{\mathrm{txt}} - r_{\min}\right) + \gamma_r \rho \left(1 - r_{\mathrm{txt}}\right)
 \tag{12-4}
@@ -452,16 +448,12 @@ $$</p>
 <h3 id="sec-12-3-1">12.3.1 DPO 核心直觉、闭式目标与 15 秒整数长语音翻号陷阱</h3>
 <p><strong>直接偏好优化（DPO，Rafailov et al., <code>arXiv:2305.18290</code>）</strong> 把成对离线偏好 $(x, y_w, y_l)$（$y_w \succ y_l$ 表示同一提示 $x$ 下胜出语音优于落败语音）直接变成了简洁的二分类交叉熵，彻底省掉了独立奖励模型（RM）。</p>
 <p><strong>核心直觉：为什么 $\pi_{\mathrm{ref}}\exp(r/\beta)$ 一减就能扔掉裁判模型？</strong></p>
-<ol>
-<li><strong>最优策略长什么样？</strong> 在“追高分 $r(x,y)$”与“别离老模型 $\pi_{\mathrm{ref}}$ 太远（KL 惩罚 $\beta_{\mathrm{DPO}}$）”之间找平衡，数学上唯一的全局最优解就是吉布斯重加权：</li>
-</ol>
+<p><strong>第一步：最优策略长什么样？</strong> 在“追高分 $r(x,y)$”与“别离老模型 $\pi_{\mathrm{ref}}$ 太远（KL 惩罚 $\beta_{\mathrm{DPO}}$）”之间找平衡，数学上唯一的全局最优解就是吉布斯重加权：</p>
 <p>$$
 \pi^*(y \mid x) = \frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y \mid x)\,\exp\!\left(\frac{r(x, y)}{\beta_{\mathrm{DPO}}}\right)
 $$</p>
 <p>这句话用大白话讲透非常直白：最优策略 $\pi^*(y \mid x)$ 就是<strong>拿老模型概率 $\pi_{\mathrm{ref}}(y \mid x)$ 当底子，裁判给提示 $x$ 下候选回复 $y$ 打高分 $r(x,y)$ 时就乘一个大倍率 $\exp(r(x,y)/\beta_{\mathrm{DPO}})$，给低分就乘一个小倍率，最后除以全词表所有可能句子的配分总和 $Z(x)$ 把概率重新归一加回 <code>1</code>。</strong></p>
-<ol start="2">
-<li><strong>反过来算分，为什么 $Z(x)$ 刚好约掉？</strong> 两边取对数反解出裁判分数，得到 $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$。全词表总和 $Z(x)$ 原本根本算不出来，但 DPO <strong>只比同一题 $x$ 下胜句减败句的分数差</strong>——两句的 $\beta_{\mathrm{DPO}}\ln Z(x)$ 一模一样，<strong>一减刚好精确约掉</strong>！于是新旧模型的对数概率比自己就充当了“隐式裁判”。</li>
-</ol>
+<p><strong>第二步：反过来算分，为什么 $Z(x)$ 刚好约掉？</strong> 两边取对数反解出裁判分数，得到 $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$。全词表总和 $Z(x)$ 原本根本算不出来，但 DPO <strong>只比同一题 $x$ 下胜句减败句的分数差</strong>——两句的 $\beta_{\mathrm{DPO}}\ln Z(x)$ 一模一样，<strong>一减刚好精确约掉</strong>！于是新旧模型的对数概率比自己就充当了“隐式裁判”。</p>
 <p>由此写下 DPO 的隐式奖励边距 $\Delta_{\mathrm{DPO}}$、损失函数与自适应梯度：</p>
 <p id="eq-12-9" class="equation-anchor">$$
 \begin{aligned}
@@ -547,7 +539,7 @@ $$</p>
 <li><strong>SimPO 均分差</strong>：$(-1) - (-2) = \mathbf{+1}$ 永远稳稳为正！只要安全线 $\gamma \lt  \beta_{\mathrm{SimPO}}$，净边距永远锁定正值，长短差异再也骗不过优化器（<code>E12-09</code> 在 <code>160 vs 80</code> 与 <code>320 vs 160</code> 实测长度缩放完全不变）。</li>
 </ul>
 </blockquote>
-<p>需要注意两点边界：① SimPO 移除了 $\pi_{\mathrm{ref}}$ 的 KL 锚定，步数过长或学习率偏大时更容易语调漂移，生产须配较小学习率与早停；② <strong>术语辨析</strong>：本节 <strong>SimPO</strong>（<code>2405.14734</code>）是离线偏好算法，而同传论文 <code>arXiv:2610.35042</code> 初版虽曾叫 <code>SimPOTrans</code>，现已更名为 <strong>SimEvolve</strong>（归口第 4 章 §4.3.4），两者毫无关联。</p>
+<p>需要注意两点边界：① SimPO 移除了 $\pi_{\mathrm{ref}}$ 的 KL 锚定，步数过长或学习率偏大时更容易语调漂移，生产须配较小学习率与早停；② <strong>术语辨析</strong>：本节 <strong>SimPO</strong>（<code>2405.14734</code>）是离线偏好算法，而同传论文 <code>arXiv:2610.35042</code> 初版虽曾叫 <code>SimPOTrans</code>，现已更名为 <strong>SimEvolve</strong>，两者毫无关联。</p>
 <figure id="fig-svg_ch12_dpo_vs_simpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch12_dpo_vs_simpo.svg" title="点击查看原尺寸图"><img alt="图 12-SVG 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比" src="../figures/svg/svg_ch12_dpo_vs_simpo.svg" /></a><figcaption>图 12-SVG 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">图 12-SVG</a></strong>：① 左栏 DPO 对 <code>25 Hz</code> 30 秒好语音（<code>750</code> token）与 15 秒差语音（<code>375</code> token）直接累加整句对数似然，长度多出一倍直接把原本更优的长语音拉成深度负边距；② 右栏 SimPO 各自除以长度回到逐 token 均值标尺（<code>-2.2</code> 对 <code>-2.7</code>），扣除安全线 $\gamma = 0.3$ 后边距稳稳扶正至 <strong><code>+0.20</code></strong>；③ 当业务语音时长跨度超 <code>1.5×</code> 或单卡显存吃紧时，优先改用 SimPO。</p>
 <h3 id="sec-12-3-3">12.3.3 KTO 非配对前景理论偏好与损失厌恶</h3>
@@ -603,7 +595,7 @@ $$</p>
 <p><a id="omni-mini-8a"></a></p>
 <blockquote>
 <p><strong>Omni-Mini 零 GPU 贯通站 8a / 9（Day 12 · 文本回放膝点与 DPO 梯度）</strong>
-承接<a href="10_voice-agent-engineering.html#omni-mini-7">站 7</a>，运行 <code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E12-02</code> 与 <code>--exercise E12-08</code> 复现回放膝点与 DPO 边距；动手填空在 <code>codes/chapters/ch10/student/stubs.py</code> 完成 <code>todo_e10_02_text_replay_pareto</code> 与 <code>todo_e10_08_dpo_margin_and_grad</code> 并用 <code>--mode student --check-student</code> 验收，随后前往<a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 · 站 8b</a>。</p>
+承接<a href="10_voice-agent-engineering.html#omni-mini-7">站 7</a>，运行 <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --exercise E12-02</code> 与 <code>--exercise E12-08</code> 复现回放膝点与 DPO 边距；动手填空在 <code>codes/chapters/ch10/student/stubs.py</code> 完成 <code>todo_e10_02_text_replay_pareto</code> 与 <code>todo_e10_08_dpo_margin_and_grad</code> 并用 <code>--mode student --check-student</code> 验收，随后前往<a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 · 站 8b</a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-12-4">12.4 失效边界、微调框架速查与动手实战</h2>
@@ -616,7 +608,7 @@ $$</p>
 <li><strong>KTO 权重失衡或未停梯度</strong>：批次有效正负权重比偏离 <code>[1, 4/3]</code> 或漏加 <code>sg(z_0)</code>，训练会出现单边塌缩与发声失真。</li>
 </ol>
 <h3 id="sec-12-4-2">12.4.2 离线微调框架速查与可运行工作坊</h3>
-<p>工程框架版本号与支持模型矩阵动态更新于<a href="../site/ecosystem.html">全景生态看板</a>，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 <strong><a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></strong>（内含可运行脚本 <code>curate_audio_pipeline.py</code>、<code>tiny_projector_replay.py</code> 与 <code>run_sft_workflow.py</code>），多卡 YAML 配方见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>：</p>
+<p>工程框架版本号与支持模型矩阵动态更新于<a href="../site/ecosystem.html">全景生态看板</a>，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 <strong><a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></strong>（内含可运行脚本 <code>curate_audio_pipeline.py</code>、<code>tiny_projector_replay.py</code> 与 <code>run_sft_workflow.py</code>），多卡 YAML 配方见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（离线训练框架 / 核心定位）"><table>
 <thead>
 <tr>
@@ -648,7 +640,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>随仓实战工作坊导航（<a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a>）</strong>：该目录把第 11～12 章的数据质检、文本回放与轻量 LoRA 串联成零 GPU 可运行闭环，直接按以下三步跑通：</p>
+<p><strong>随仓实战工作坊导航（<a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a>）</strong>：该目录把第 11～12 章的数据质检、文本回放与轻量 LoRA 串联成零 GPU 可运行闭环，直接按以下三步跑通：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（脚本路径（workshops/03_omni_sft_data_and_lora/src/） / 核心工程动作）"><table>
 <thead>
 <tr>
@@ -685,7 +677,7 @@ $$</p>
 <blockquote>
 <p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>10 道零 GPU 分阶练习（E12-01 ～ E12-10）</strong>已独立迁入《卷三》配套习题册。</p>
 <ul>
-<li><strong>端到端可运行工作坊</strong>：进入 <a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a> 跑通数据质检、投影器对齐与 <code>50%</code> 文本回放全流程；也可运行 <code>.venv/bin/python scripts/omni_lab.py toy 08</code> 体验分布保持微玩具。</li>
+<li><strong>端到端可运行工作坊</strong>：进入 <a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a> 跑通数据质检、投影器对齐与 <code>50%</code> 文本回放全流程；也可运行 <code>.venv/bin/python scripts/omni_lab.py toy 08</code> 体验分布保持微玩具。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 配套习题册（10 题）</a></li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E12-02</code> 或 <code>check ch12</code></li>
 </ul>
@@ -707,7 +699,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_data-engineering-and-multimodal-pretraining.html">← 第 11 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

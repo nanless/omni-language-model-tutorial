@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,7 +127,7 @@ window.MathJax = {
 <li><a href="#sec-14-6">14.6 部署决策卡、试听总账与配套习题</a></li>
 <li><a href="#sec-14-6-1">14.6.1 云端与端侧一页部署决策卡</a></li>
 <li><a href="#sec-14-6-2">14.6.2 试听音频总清单（同组共享增益校验）</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e14-01-e14-17-共-18-题">配套动手微玩具与独立习题册（E14-01 ～ E14-17，共 18 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e14-01-e14-18-共-18-题">配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -397,7 +397,7 @@ S_K &= \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\mathbb{P}(L_{\mat
 S_{\mathrm{spec}}(\alpha, K, \gamma) &= \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} = \frac{1 - \alpha^{K+1}}{(1 - \alpha)(1 + K\gamma)}
 \end{aligned} \tag{14-6}
 $$</p>
-<p>离散语音码本里相邻码字听感几乎无差，传统精确索引匹配接受率只有 $\alpha = 0.35$，取 $K=4, \gamma=0.12$ 时净提速仅 <strong><code>1.03×</code></strong>（几乎白忙）；采用 <strong>声学相似群（ASG，PCG <code>arXiv:2511.13732</code>）</strong>把听感等价的邻近码字归组校验后，接受率跃升至 $\alpha = 0.78$，净提速立刻翻到 <strong><code>2.19×</code></strong>。同路线还延伸至全双工静音提前起草 <strong><code>Speculative Listening</code></strong>（<code>arXiv:2611.06982</code>，<code>95.3%</code> 静音块无改写，发言块提速 <code>2.6–2.8×</code>）与特征级 <strong><code>EAGLE-ASR</code></strong>（<code>arXiv:2610.13506</code>，Whisper 提速至 <code>1.9×</code>）。注意一旦并发拉高跨入算力受限区，并行校验不再免费，投机解码收益会迅速归零。</p>
+<p>离散语音码本里相邻码字听感几乎无差，传统精确索引匹配接受率只有 $\alpha = 0.35$，取 $K=4, \gamma=0.12$ 时净提速仅 <strong><code>1.03×</code></strong>（几乎白忙）；采用 <strong>声学相似群（ASG，PCG <code>arXiv:2511.13732</code>）</strong>把听感等价的邻近码字归组校验后，接受率跃升至 $\alpha = 0.78$，净提速立刻翻到 <strong><code>2.18×</code></strong>。同路线还延伸至全双工静音提前起草 <strong><code>Speculative Listening</code></strong>（<code>arXiv:2611.06982</code>，<code>95.3%</code> 静音块无改写，发言块提速 <code>2.6–2.8×</code>）与特征级 <strong><code>EAGLE-ASR</code></strong>（<code>arXiv:2610.13506</code>，Whisper 提速至 <code>1.9×</code>）。注意一旦并发拉高跨入算力受限区，并行校验不再免费，投机解码收益会迅速归零。</p>
 <hr />
 <h2 id="sec-14-2">14.2 Step 2：阶段解耦与单卡 SM 空间切分，把 p99 尾延迟摁回红线</h2>
 <p>Step 1 解决了单路吞吐，但高并发一压上来，p99 尾延迟立刻飙升。根源在于全模态流水线里住着两种脾气截然不同的计算：Thinker 的解码吃 HBM 带宽，而长音频 Prefill 与流匹配声码器吃矩阵算力——把它们塞在同一条串行队列里，一个 <code>400 ms</code> 的长音频 Prefill 就像在超市快结通道里横停一辆大推车，把后面几十路 <code>80 ms</code> 实时播报的声码帧全堵死。</p>
@@ -744,7 +744,7 @@ $$</p>
 <p><strong>Omni-Mini 零 GPU 贯通站 9a / 9（帧移 RTF 与三子系统异构量化预算）</strong>
 承接<a href="13_audio-reinforcement-learning.html#omni-mini-8b">站 8b</a>，用纯 NumPy 锁死帧移 RTF 与三子系统异构量化信噪比（代码包 <code>ch13</code>），并配合 <code>toy10</code> 听诊：</p>
 <ul>
-<li><strong>一键核验</strong>：<code>python3 -m codes.chapters.ch13.chapter13_experiments --exercise E14-04</code> 与 <code>--exercise E14-07</code>；</li>
+<li><strong>一键核验</strong>：<code>.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --exercise E14-04</code> 与 <code>--exercise E14-07</code>；</li>
 <li><strong>动手填空</strong>：补全 <code>codes/chapters/ch13/student/stubs.py</code> 的 <code>todo_e13_04_hop_normalized_rtf</code> 与 <code>todo_e13_07_hetero_quant_sqnr</code>，运行 <code>--mode student --check-student</code>；</li>
 <li><strong>下一站</strong>：前往收官站<a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">第 15 章 · 站 9b</a>，完成评测红线复核与四层许可签收。</li>
 </ul>
@@ -758,7 +758,7 @@ $$</p>
 <th scope="col">目标场景</th>
 <th scope="col">首选引擎 / 运行栈</th>
 <th scope="col">三子系统量化配比</th>
-<th scope="col">核心稳态抓手</th>
+<th scope="col">核心稳态手段</th>
 <th scope="col">第一防雷核查</th>
 </tr>
 </thead>
@@ -826,9 +826,9 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-配套动手微玩具与独立习题册-e14-01-e14-17-共-18-题">配套动手微玩具与独立习题册（E14-01 ～ E14-17，共 18 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e14-01-e14-18-共-18-题">配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E14-01 ～ E14-17）</strong>已独立迁入《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E14-01 ～ E14-18）</strong>已独立迁入《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy10</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_zh.wav</code>，亲耳对比“声码器末层 INT4 金属蜂鸣 vs 混合精度保擦音”（支持 <code>--student</code> 填坑验通）。</li>
 <li><strong>串联实战工坊（Workshop 4）</strong>：运行 <code>.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline</code>，一键联调流式帧移 RTF、24 GiB FP8 显存账本与第 16 章安全门禁。</li>
@@ -860,7 +860,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_audio-reinforcement-learning.html">← 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

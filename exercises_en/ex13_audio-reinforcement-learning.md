@@ -1,5 +1,7 @@
 # Workbook: Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment
 
+🌐 [简体中文](../exercises/ex13_audio-reinforcement-learning.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment](../chapters_en/13_audio-reinforcement-learning.md) (**8** exercises: `E13-01–E13-08`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment](../chapters_en/13_audio-reinforcement-learning.md)
@@ -41,7 +43,7 @@ $J = 0.053966$ and mean $k_3 = 0.008356$. With all-1 rewards, pure surrogate gra
 
 #### E13-02: `[T3 Experiment · Zero-GPU Sim]` Single-Metric WER Reward Hacking & Prosody Guardrails in Audio RL
 
-Fix the starting point and reference anchor at $(0.10, 0)$ (initial Eq. `13-7` WER `17.73%`) and run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
+Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER `17.73%` under §13.2.1's two-axis "chant-bot" acoustic toy model and Eq. `(13-6)` guardrail objective) and run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
 
 <details><summary>Hint</summary>
 
@@ -121,7 +123,7 @@ The five tiers total `107.37 / 38.92 / 29.14 / 17.47 / 87.53 GiB` (7B static dec
 
 #### E13-04: `[T3 Experiment · Zero-GPU Sim]` DiffRO Straight-Through Gumbel-Softmax Analytical Gradient & Temperature Trade-Off
 
-On a DiffRO step ($V = 6$, frozen MTR embedding dimension $D = 4$, $\beta_{\mathrm{KL}} = 0.1$, Eqs. `13-10`–`13-11`), first check the soft-branch analytical Jacobian against central finite differences at $T_g = 0.8$; then across 350 draws compare REINFORCE (baseline variance `0.51733`) against Soft and straight-through (ST) estimators over $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ on variance reduction, bias, and direction cosine. **Try Changing Parameters**: lowering $T_g$ to `0.05` (seed `2026`, 350 draws) drives ST variance to `21.37021`, roughly **`41.31×`** worse than REINFORCE.
+On a DiffRO step ($V = 6$, frozen MTR embedding dimension $D = 4$, $\beta_{\mathrm{KL}} = 0.1$, Eqs. `13-10`–`13-11`), first check the soft-branch analytical Jacobian against central finite differences at $T_g = 0.8$. Next, across 350 draws compare REINFORCE (baseline variance `0.51733`) against Soft and straight-through (ST) estimators over $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ on variance reduction, bias, and direction cosine. **Try Changing Parameters**: lowering $T_g$ to `0.05` (seed `2026`, 350 draws) drives ST variance to `21.37021`, roughly **`41.31×`** worse than REINFORCE.
 
 - **Key Insights**: Separate Soft from ST (ST evaluates forward at hard one-hot vertices while differentiating through the soft Jacobian, raising variance above Soft at identical $T_g$); at cold temperatures, $O(T_g)$ near-tie probability times $O(1/T_g^2)$ squared gradients yields $O(1/T_g)$ divergence.
 - **Reference Answer**: At $T_g = 0.8$, soft-branch analytical vs. finite-difference max absolute error is **`1.03e-10`**. At $T_g=0.1$, Soft/ST variances reach `5.70` and `12.08` (`0.04×` reduction); $T_g=0.3$ hits the lowest finite-sample bias (`0.10326`, cosine `0.9821`); sweet spot $T_g=1.0$ achieves Soft/ST variances `0.10128` (`5.11×`) and `0.39613` (`1.31×`, bias `0.24030`, cosine `0.9707`); at $T_g=2.0$, ST reduction rises to `5.95×` at cosine `0.9558`.
@@ -130,7 +132,7 @@ On a DiffRO step ($V = 6$, frozen MTR embedding dimension $D = 4$, $\beta_{\math
 
 #### E13-05: `[T4 Frontier]` ★ DuplexPO Critical-Window FCDR Zero Semantic Leakage & Pareto Frontier
 
-Given 4 ten-token full-duplex trajectories where only indices `{2, 3, 4}` belong to critical window $W_i$ (the rest are semantic content), with onset errors `[0, 1, 3, 6]`, stop tails `[0, 1, 4, 8]`, excess chatter `[0, 0, 1, 2]`, gates `(1, 0, 1)`, weights `(1.0, 0.8, 0.5, 0.25)`, and decay `0.35`, evaluate Eqs. `(13-12)`–`(13-13)` for FCDR, clipped advantages, outside leakage, in-window gradient norm, and 50-step yield vs. reasoning endpoints. **Try Changing Parameters**: fix the original 7 outside semantic indices in `semantic_eval_mask` and expand the training window to all 10 tokens to predict the max absolute surrogate derivative.
+Consider 4 ten-token full-duplex trajectories where only indices `{2, 3, 4}` belong to critical window $W_i$ (the rest are semantic content), with onset errors `[0, 1, 3, 6]`, stop tails `[0, 1, 4, 8]`, excess chatter `[0, 0, 1, 2]`, gates `(1, 0, 1)`, weights `(1.0, 0.8, 0.5, 0.25)`, and decay `0.35`. Evaluate Eqs. `(13-12)`–`(13-13)` for FCDR, clipped advantages, outside leakage, in-window gradient norm, and 50-step yield vs. reasoning endpoints. **Try Changing Parameters**: fix the original 7 outside semantic indices in `semantic_eval_mask` and expand the training window to all 10 tokens to predict the max absolute surrogate derivative.
 
 - **Key Insights**: Since $m_{\mathrm{bc}}=0$, backchannel scores multiply by zero; all four rollout ratios lie inside `[0.9067, 1.0720]` without clipping, with in-window squared-ratio sums `3.01448143 / 2.93245955 / 2.87646581 / 2.90214127` and original outside maxima `1.04345382 / 1.06506640 / 1.04276351 / 1.00527856`.
 - **Reference Answer**: FCDR scores are **`[1.0000, 0.2047, -1.9001, -4.3775]`**, clipped standardized advantages are **`[+1.0881, +0.7066, -0.3031, -1.4916]`**, in-window gradient norm is **`0.085712`** (`0.08571`), and all 28 outside surrogate derivatives equal exact **`0.0`**. Expanding the training window lifts max absolute derivative on those original semantic positions to **`0.037487`** (without a fixed eval mask, the empty complement returns `None`). In the standalone 50-step teaching simulation (starting at `76.0% / 78.5%`), naive global RL ends at `97.09% / 69.08%`, whereas DuplexPO reaches **`99.38% / 78.12%`**, saving **`+9.04`** percentage points.

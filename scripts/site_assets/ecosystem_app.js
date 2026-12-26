@@ -101,7 +101,7 @@
         { label_zh: "Ch 09 全双工对话", label_en: "Ch 09 Full-Duplex", href: "09_full-duplex-dialogue.html" },
         { label_zh: "Ch 10 Voice Agent 工程", label_en: "Ch 10 Voice Agents", href: "10_voice-agent-engineering.html" },
         { label_zh: "HB-07 端到端实战手册", label_en: "HB-07 Capstone Handbook", href: "research/07_capstone_voice_agent_and_omni_sft.html" },
-        { label_zh: "Lab 4 全双工打断台", label_en: "Lab 4 Full-Duplex Lab", href: "../assets/readme/lab/lab04_full_duplex_bargein.html" }
+        { label_zh: "Lab 4 全双工打断台", label_en: "Lab 4 Full-Duplex Lab", href: "../assets/readme/lab/lab04_duplex_latency_bargein.html" }
       ]
     },
     {
@@ -147,7 +147,7 @@
       links: [
         { label_zh: "Ch 04 语音识别与说话人", label_en: "Ch 04 ASR & Speaker", href: "04_asr-translation-speaker.html" },
         { label_zh: "Sim-04 CTC/RNN-T/TDT", label_en: "Sim-04 CTC/RNN-T/TDT", href: "../assets/readme/lab/sim04_ctc_rnnt_lattice.html" },
-        { label_zh: "Sim-12 WER/MER 归一化", label_en: "Sim-12 WER/MER Diff", href: "../assets/readme/lab/sim12_wer_mer_norm_diff.html" }
+        { label_zh: "Sim-12 WER/MER 归一化", label_en: "Sim-12 WER/MER Diff", href: "../assets/readme/lab/sim12_wer_cer_mer_diff.html" }
       ]
     },
     {
@@ -191,7 +191,7 @@
       caveat_en: "Pitfall: Audit data & dependency layers—Fish Speech S2, IndexTTS2, F5-TTS (Emilia NC), and GPL espeak-ng are flagged in Tab 4!",
       links: [
         { label_zh: "Ch 05 语音生成与 OT-CFM", label_en: "Ch 05 TTS & OT-CFM", href: "05_tts-speech-generation.html" },
-        { label_zh: "Lab 3 流匹配与少步蒸馏", label_en: "Lab 3 Flow Matching Lab", href: "../assets/readme/lab/lab03_flow_matching_tts.html" }
+        { label_zh: "Lab 3 流匹配与少步蒸馏", label_en: "Lab 3 Flow Matching Lab", href: "../assets/readme/lab/lab03_flow_matching_ode.html" }
       ]
     },
     {
@@ -236,7 +236,7 @@
       caveat_en: "Pitfall: Report unbiased FAD_inf rather than raw small-sample FAD, and embed C2PA 2.5 provenance watermarks for commercial media.",
       links: [
         { label_zh: "Ch 08 音乐、音效与视听生成", label_en: "Ch 08 Music, SFX & AV Gen", href: "08_music-sfx-av-generation.html" },
-        { label_zh: "Sim-13 水印与合规审计", label_en: "Sim-13 Watermark & Compliance", href: "../assets/readme/lab/sim13_watermark_mcadams_audit.html" },
+        { label_zh: "Sim-13 水印与合规审计", label_en: "Sim-13 Watermark & Compliance", href: "../assets/readme/lab/sim13_watermark_privacy.html" },
         { label_zh: "Sim-16 音画同步感知器", label_en: "Sim-16 AV Lip-Sync Lab", href: "../assets/readme/lab/sim16_av_lipsync_estop.html" }
       ]
     },

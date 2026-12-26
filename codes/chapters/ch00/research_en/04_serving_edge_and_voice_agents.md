@@ -58,6 +58,8 @@ Expected terminal output (after warmup, a 2.0 s clip on localhost typically comp
 [Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='...'
 ```
 
+> **Expected transcription note**: `ch00_pcm_16bit.wav` (`2.0 s`, 16 kHz) is sliced from the `0.10 s–2.10 s` prefix of the bundled Mandarin speech source [`assets/audio/real_voice/downloaded/zh_female_clean.wav`](../../../../assets/audio/real_voice/downloaded/zh_female_clean.wav) (`3.76 s`). The returned `text` therefore covers the opening half of that sentence; switch `AUDIO_PATH` to the full source file to check the complete utterance.
+
 ### 1.2 Environment Isolation (`[C-Isolated GPU Recipe]`)
 
 The repository root `.venv` locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat/MCP voice-agent runtimes into dedicated environments:
@@ -244,7 +246,7 @@ Running multi-step coding or external API calls inside an end-to-end speech mode
 
 ### 4.1 1-Second Causal Cerebellum & Detached Thinker–Talker (`[A-Source Verified]`)
 
-The [release README](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106) describes the one-second units used by `minicpm_ft/mcpmft/`, built on `MiniCPM-o 4.5`. The [paper’s §§3.2.1 and 3.3.2](https://arxiv.org/html/2609.08977v3) and the Chapter 10 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.
+The [release README](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106) describes the one-second units used by `minicpm_ft/mcpmft/`, built on `MiniCPM-o 4.5`. The [paper's §§3.2.1 and 3.3.2](https://arxiv.org/html/2609.08977v3) and the Chapter 10 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.
 
 1. **1-second causal input**: Concatenate 1 s video frame, 1 s audio chunk, and optional active task context.
 2. **Control-first token**: Emit the gating primitive first (`listen`, `speak`, `interrupt`, or `tool`).
@@ -290,7 +292,7 @@ class TaskLedgerAnatomy:
         return spoken_text
 ```
 
-This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 10’s teaching `GanderTaskLedger`, save the generation at dispatch. After a redirect, call `request_permission(tid, prompt, run_generation=event_gen)` with that saved value. Missing and stale generations both fail. Pass the returned ID to `task_resolve` as `request_id`.
+This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 10's teaching `GanderTaskLedger`, save the generation at dispatch. After a redirect, call `request_permission(tid, prompt, run_generation=event_gen)` with that saved value. Missing and stale generations both fail. Pass the returned ID to `task_resolve` as `request_id`.
 
 Responsibilities across the 26 Python runtime modules split cleanly as follows:
 
@@ -534,7 +536,7 @@ if __name__ == "__main__":
     agents.cli.run_app(server)
 ```
 
-> [LiveKit Agents 1.9.3](https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3) shipped on December 14. These [turn options](https://docs.livekit.io/reference/agents/turn-handling-options/) select the realtime model’s own detector. A text-based replacement requires streaming transcripts and coordination with automatic server replies. Test a sentence with a pause and verify that the user turn commits once. Preserve separate test tracks before multichannel input is mixed into a mono STT or VAD stream.
+> [LiveKit Agents 1.9.3](https://github.com/livekit/agents/releases/tag/livekit-agents@1.9.3) shipped on December 14. These [turn options](https://docs.livekit.io/reference/agents/turn-handling-options/) select the realtime model's own detector. A text-based replacement requires streaming transcripts and coordination with automatic server replies. Test a sentence with a pause and verify that the user turn commits once. Preserve separate test tracks before multichannel input is mixed into a mono STT or VAD stream.
 
 #### Blueprint B. Pipecat 1.18.0 and Smart-Turn v3
 

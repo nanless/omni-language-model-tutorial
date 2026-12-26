@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</h1>
 <blockquote>
-<p>本文档为 <a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E16-04 ～ E16-13）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E16-01 ～ E16-14）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch16</code></li>
@@ -342,7 +342,7 @@ window.MathJax = {
 <p><strong>题目</strong>：运行 <code>E16-10</code>（$V=32$、4 簇、簇内转移 <code>0.90</code>、驻留 <code>0.40</code> 即 $\gamma=0.60$、序列长 <code>240</code>、偏置 <code>1.6</code>、重分词 $r=2$、种子 <code>1610</code>）：按式 <code>(16-9)</code>～<code>(16-10)</code> 核验 $\lambda_2$、两步衰减 $(1-\gamma\lambda_2)^2$、特征残差，并对比 Redwing 与随机哈希的狄利克雷能量、token 改写率与检测 $z$ 分数。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
-<p>$\lambda_2 = \mathbf{0.06933}$，两步理论衰减 <strong><code>0.91854</code></strong>，特征残差 <strong><code>8.46e-16</code></strong>；狄利克雷能量 <strong><code>0.0947</code></strong> 对 <strong><code>0.9766</code></strong>。在 <strong><code>82.92%</code></strong> token 改写下，随机哈希 $z$ 从 <code>9.553</code> 塌至 <strong><code>0.645</code></strong>，Redwing 仍从 <code>8.779</code> 稳守 <strong><code>6.971</code></strong>。</p>
+<p>$\lambda_2 = \mathbf{0.06933}$，两步理论衰减 <strong><code>0.91854</code></strong>，特征残差为零（机器精度级）；狄利克雷能量 <strong><code>0.0947</code></strong> 对 <strong><code>0.9766</code></strong>。在 <strong><code>82.92%</code></strong> token 改写下，随机哈希 $z$ 从 <code>9.553</code> 塌至 <strong><code>0.645</code></strong>，Redwing 仍从 <code>8.779</code> 稳守 <strong><code>6.971</code></strong>。</p>
 </details>
 <p><a id="e16-11"></a></p>
 <h4 id="e16-11-heading">E16-11：<code>[挑战 ★ · 推导与实验]</code> 重编码香农水印容量对比与 PartialSpoof Platt 概率校准</h4>
@@ -371,7 +371,7 @@ window.MathJax = {
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <ol>
 <li>$\phi_1=0.31416\ \mathrm{rad}\to 0.31416^{0.80}\approx 0.3960\ \mathrm{rad}\implies f_1'\approx\mathbf{1{,}008\ \mathrm{Hz}}$。</li>
-<li>$\alpha=1.00$ 重构误差 <strong><code>1.11e-16</code></strong>；$\alpha=0.92$ 时 EER <code>0.0%</code>、效用 <code>0.9860</code>；甜点 $\alpha=0.82$ 时同人余弦 <strong><code>0.8471</code></strong>、EER <strong><code>60.0%</code></strong>、效用 <strong><code>0.9367</code></strong>；激进 $\alpha=0.72$ 时 EER <strong><code>80.0%</code></strong>、效用 <strong><code>0.8673</code></strong>。</li>
+<li>$\alpha=1.00$ 精确重构（误差为机器精度级）；$\alpha=0.92$ 时 EER <code>0.0%</code>、效用 <code>0.9860</code>；甜点 $\alpha=0.82$ 时同人余弦 <strong><code>0.8471</code></strong>、EER <strong><code>60.0%</code></strong>、效用 <strong><code>0.9367</code></strong>；激进 $\alpha=0.72$ 时 EER <strong><code>80.0%</code></strong>、效用 <strong><code>0.8673</code></strong>。</li>
 </ol>
 </details>
 </details>
@@ -395,7 +395,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex15_evaluation-benchmarks-selection.html">← 习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="ex17_continuous-and-diffusion-audio-lm.html">习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

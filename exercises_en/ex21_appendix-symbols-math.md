@@ -1,5 +1,7 @@
 # Workbook: Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps
 
+🌐 [简体中文](../exercises/ex21_appendix-symbols-math.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps](../chapters_en/21_appendix-symbols-math.md) (**15** exercises: `E21-01–E21-15`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps](../chapters_en/21_appendix-symbols-math.md)
@@ -280,7 +282,7 @@ The difference vector is $\Delta\mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2,
 <details>
 <summary>Final Answer</summary>
 
-- **Canonical conversion**: Passing $\alpha = 2.0$ via Eq. `(21-4)` matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to $8.88 \times 10^{-16}$.
+- **Canonical conversion**: Passing $\alpha = 2.0$ via Eq. `(21-4)` matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision.
 - **Passing `3.0` directly**: Form B applies $w_{\mathrm{eff}} = 4.0$, inflating output to $[5.2, 3.8]^\top$ (norm $6.440497$) with $L_2$ error $1.562050$.
 - **Attempting to disable with `1.0`**: Still applies $2\times$ guidance with the same $1.562050$ error.
 
@@ -389,7 +391,7 @@ $$
 <details>
 <summary>Final Answer</summary>
 
-Simulation matches the closed form to $3.33 \times 10^{-16}$. Shared codec coloration inflates similarity by $+0.116817$; cross-model voice cloning comparisons must lock onto raw-audio $\mathrm{SIM\text{-}o}$.
+Simulation matches the closed form to machine precision. Shared codec coloration inflates similarity by $+0.116817$; cross-model voice cloning comparisons must lock onto raw-audio $\mathrm{SIM\text{-}o}$.
 
 </details>
 
@@ -583,7 +585,7 @@ The summary ledger below collects all 15 deterministic trap verifications:
 | `E21-04` | Even FSQ rounding | Only 3 levels (`68.36%` 4D dead) or 5 overflow | Pre-shift / Mentzer exact 4 levels, err `0.0` | Ch 3 §3.2 |
 | `E21-05` | `(B,Q,T)` `reshape` | Silent mismatch `82.81%`, SNR `-2.23 dB` | `swapaxes(1, 2)` lossless round-trip (`0.0`) | Ch 3, Ch 6 |
 | `E21-06` | OT-CFM sign flip | Overshoots by `7.2111` ($2\times$ chord) | Align $\tau:0\to 1$ direction, err `0.0` | Ch 5, Ch 8 |
-| `E21-07` | CFG $w$ vs. $w-1$ | Implicitly applies $w=4$, err `1.5621` | Convert $\alpha=w-1$, delta `8.88e-16` | Ch 5, Ch 8 |
+| `E21-07` | CFG $w$ vs. $w-1$ | Implicitly applies $w=4$, err `1.5621` | Convert $\alpha=w-1$, exact match | Ch 5, Ch 8 |
 | `E21-08` | Window vs. hop RTF | Illusory `0.3125` (`3.2×` real time) | True `1.2500`, `2500 ms` 10-s backlog | Ch 1, 14, 15 |
 | `E21-09` | `GiB` vs. `GB` / `kbps` | `23 GiB` in `24 GB` overflows `-663.82 MiB`; `8.192×` | Binary for VRAM, decimal for bitrate | Ch 3, Ch 14 |
 | `E21-10` | `SIM-o` vs. `SIM-r` | `SIM-r = 0.9437` inflated by `+0.1168` | Lock raw-audio reference `SIM-o = 0.8269` | Ch 3, 5, 15 |

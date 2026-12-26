@@ -1,6 +1,8 @@
 # Workbook: Chapter 0: Just-in-Time Signal, Information & Attention Foundations
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](../chapters_en/00_math-foundations.md) (**8** exercises: `E00-01–E00-06`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex00_math-foundations.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](../chapters_en/00_math-foundations.md) (**8** exercises: `E00-01–E00-08`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](../chapters_en/00_math-foundations.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch00`
@@ -183,7 +185,7 @@ Because $w_{\mathrm{Hann}}[0] = 0$, `hop_length = 160` (60% overlap) covers ever
 <details>
 <summary>Final Answer</summary>
 
-- **Hop 160**: On interior $400\le n<1280$, the squared-window sum ranges from minimum `0.856762746` to maximum `1.018237254`, satisfying NOLA with maximum reconstruction error below $10^{-13}$.
+- **Hop 160**: On interior $400\le n<1280$, the squared-window sum ranges from minimum `0.856762746` to maximum `1.018237254`, satisfying NOLA and reconstructing the signal to machine precision.
 - **Hop 400**: On interior $400\le n<1200$, seams have $W_2[400k]=0$; every 400 samples holds exactly 11 sine cycles and 25 cosine cycles so $x[400k]=0.5$, which reconstruction wipes to zero for a max absolute error near `0.5`.
 
 </details>

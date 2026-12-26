@@ -1,5 +1,7 @@
 # 配套习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐
 
+🌐 **简体中文** ｜ [English](../exercises_en/ex13_audio-reinforcement-learning.md)
+
 > 本文档为 [第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐](../chapters/13_audio-reinforcement-learning.md) 的独立配套习题与零 GPU 分层解析（共 **8** 道题：E13-01 ～ E13-08）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
 >
 > - **返回主干正文**：[第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐](../chapters/13_audio-reinforcement-learning.md)
@@ -48,7 +50,7 @@ $J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 `0.
 
 #### E13-02：`[T3 实验 · 零 GPU 仿真]` 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏
 
-固定初始与参考锚点 $(0.10, 0)$（式 `13-7` 初始 WER `17.73%`），学习率 `0.45` 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。
+固定初始与参考锚点 $(0.10, 0)$（按 §13.2.1 “机场念经”双轴玩具声学模型及式 `(13-6)` 护栏目标，初始 WER 为 `17.73%`），学习率 `0.45` 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。
 
 <details><summary>解题提示</summary>
 

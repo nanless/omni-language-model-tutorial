@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Ecosystem Dashboard &amp; Selection Workbench · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -159,36 +159,51 @@
   </div>
 
   <section id="tab-wizard" class="eco-panel" data-eco-panel="tab-wizard" aria-label="Scenario Selection Wizard">
-    <p>Select your target workload, latency ceiling, and deployment compliance boundary to narrow down architectures and production guardrails:</p>
-    <div id="eco-wizard" class="eco-wizard-controls">
+    <p>Filter across Scenario × Hardware Budget × Commercial License × Language to get matched open-source stacks, commercial API benchmarks, latency budgets, and chapter/lab links.</p>
+    <div id="eco-wizard" class="eco-wizard-grid">
       <label class="eco-wizard-field">
-        <span>Target Workload</span>
-        <select id="wiz-task" class="wb-select" aria-label="Select target workload">
-          <option value="voice-agent">Real-Time Full-Duplex Voice Agent</option>
-          <option value="asr-subtitle">Multilingual ASR / Live Simultaneous ST</option>
-          <option value="tts-clone">Zero-Shot Voice Cloning / Streaming TTS</option>
-          <option value="audio-reasoning">General Audio Reasoning &amp; Prosody</option>
-          <option value="music-av">Music, Foley SFX &amp; Prompted Separation</option>
+        <span>Target Scenario</span>
+        <select id="wiz-scene" class="wb-select" aria-label="Select target scenario">
+          <option value="ALL">All Scenarios</option>
+          <option value="voice_agent">Full-Duplex Voice Agent / Support</option>
+          <option value="asr">High-Accuracy Streaming ASR</option>
+          <option value="tts">Zero-Shot &amp; Streaming TTS</option>
+          <option value="omni">Omni-Modal AV Understanding</option>
+          <option value="music_av">Music, Foley SFX &amp; AV Generation</option>
+          <option value="edge_offline">Mobile / On-Device Offline Stack</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>Latency Ceiling</span>
-        <select id="wiz-latency" class="wb-select" aria-label="Select latency ceiling">
-          <option value="sub-400">Strict Real-Time (V2V &lt; 400 ms)</option>
-          <option value="sub-1000">Interactive (&lt; 1,000 ms)</option>
-          <option value="offline">Offline Batch (Throughput First)</option>
+        <span>Hardware Budget</span>
+        <select id="wiz-hw" class="wb-select" aria-label="Select hardware budget">
+          <option value="ALL">Any Hardware Budget</option>
+          <option value="api_only">Zero GPU (Commercial API Only)</option>
+          <option value="edge_cpu_8g">Edge CPU / Mobile / &lt;= 8 GB VRAM</option>
+          <option value="single_24g">Single 24 GB GPU (RTX 4090 / L4)</option>
+          <option value="datacenter_80g">Datacenter 80 GB+ (A100 / H100)</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>Deployment &amp; License Boundary</span>
-        <select id="wiz-deploy" class="wb-select" aria-label="Select deployment boundary">
-          <option value="cloud-api">Commercial Cloud APIs</option>
-          <option value="self-host-commercial">Self-Hosted (Commercial-Safe)</option>
-          <option value="research-any">Research / Evaluation (All Weights)</option>
+        <span>Commercial License</span>
+        <select id="wiz-lic" class="wb-select" aria-label="Select commercial license boundary">
+          <option value="ALL">Any License</option>
+          <option value="strict_commercial">Strict Commercial (Green Apache/MIT)</option>
+          <option value="threshold_ok">Threshold / Community OK (Green+Yellow)</option>
+          <option value="research_only">Academic / Research OK</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>Language Scope</span>
+        <select id="wiz-lang" class="wb-select" aria-label="Select language scope">
+          <option value="ALL">All Languages</option>
+          <option value="zh_en">Mandarin + ZH/EN Code-Switching</option>
+          <option value="en_only">English Primary</option>
+          <option value="multilingual">Multilingual (30+ languages)</option>
         </select>
       </label>
     </div>
-    <div id="eco-wizard-result" class="eco-wizard-result" aria-live="polite"></div>
+    <div id="wiz-status" class="wb-status" aria-live="polite">Loading scenario recommendations...</div>
+    <div id="wiz-results" class="eco-recipe-list"></div>
   </section>
 
   <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="Full Pricing and Three-Track Cost Calculator" hidden>
@@ -318,7 +333,7 @@
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

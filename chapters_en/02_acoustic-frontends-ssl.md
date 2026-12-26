@@ -137,7 +137,7 @@ Classic diagonal-covariance GMM-HMM systems applied an orthogonal DCT-II across 
 
 ### 2.1.4 Listening Lab: Audio Pack v2 Cafe Clips & Six Front-End Probes
 
-Start in your terminal with `.venv/bin/python scripts/omni_lab.py toy 01`. Using the Audio Pack v2 clean speech anchor [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) (parallel to [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav), `3.20 s`), you can hear 4× un-antialiased aliasing artifacts, `128 ms` window smear, and exact `25 ms` WOLA inversion side by side. To inspect real background babble burying the spectrogram, audition the shared-gain cafe mixes [`hero_cafe_mix_snr10db.wav`](../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav) and [`hero_cafe_mix_snr5db.wav`](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav).
+Start in your terminal with `.venv/bin/python scripts/omni_lab.py toy 01`. Using the Audio Pack v2 clean speech anchor [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) (`3.20 s`), you can hear 4× un-antialiased aliasing artifacts, `128 ms` window smear, and exact `25 ms` WOLA inversion side by side. To inspect real background babble burying the spectrogram, audition the shared-gain cafe mixes [`hero_cafe_mix_snr10db.wav`](../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav) and [`hero_cafe_mix_snr5db.wav`](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav).
 
 The six deterministic `16 kHz`, `2.02 s` clips below derive from a public-domain female voice (`zh_female_clean.wav`, shared export gain `0.60`; see [MANIFEST.json](../codes/chapters/ch02/audio/MANIFEST.json)). **Lower your volume before playback** and audition the three A/B pairs in order:
 
@@ -523,9 +523,9 @@ The ledger below compares all five adapters on a **10-minute clip (`600 s`, `50 
 
 > **Baton → Chapter 3**: We have now compressed `16 kHz` continuous waveforms cleanly down to `12.5 Hz` or `6.25 Hz` vector streams that fit comfortably inside an LLM's context window. Yet a continuous encoder is strictly a one-way street—it lets the model hear, not speak back into crisp air pressure. [Chapter 3 · Neural Audio Codecs, Discrete Tokenizers, and Streaming Vocoders](03_neural-codecs-tokenizers.md) completes the return half of the bridge, turning continuous latents into discrete integer indices and synthesizing click-free speech in under `100 ms`.
 
-### Hands-On Micro-Toys & Standalone Workbook (E02-01–E02-15, 16 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E02-01–E02-16, 16 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **16 zero-GPU exercises (`E02-01–E02-15`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **16 zero-GPU exercises (`E02-01–E02-16`)** live in Volume III.
 >
 - **10-Second Audible Collapse Micro-Toy (`toy01`)**: Run `.venv/bin/python scripts/omni_lab.py toy 01` to audition un-antialiased folding noise against `4 ms / 128 ms` STFT uncertainty smear (supports `--in your_voice.wav` and `--student` verification).
 - **Open full workbook & solutions**: [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors Workbook (16 exercises)](../exercises_en/ex02_acoustic-frontends-ssl.md)

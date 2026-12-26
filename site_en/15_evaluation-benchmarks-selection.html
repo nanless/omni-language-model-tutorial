@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -404,8 +404,8 @@ $$</p>
 <li><strong>Due east (horizontal leg <code>3</code>)</strong> is the codec's shared electronic coloration $\mathbf{c}$.</li>
 <li><strong>The hypotenuse (length $\sqrt{4^2 + 3^2} = 5$)</strong> is the colored generated voice vector.</li>
 </ul>
-<p>Now compute both similarity metrics. Comparing the colored hypotenuse against the uncolored due-north <strong>original reference</strong> (<strong><code>SIM-o</code></strong>) gives adjacent over hypotenuse: <strong><code>4 / 5 = 0.80</code></strong>, honestly penalizing codec distortion. Passing the reference through the exact same lossy codec (<strong><code>SIM-r</code></strong>) tilts the reference onto the exact same <code>3-4-5</code> hypotenuse! Both vectors now point at <code>0°</code> separation, inflating cosine similarity to a fake <strong><code>1.00</code></strong>.</p>
-<p>Adding an orthogonal content component $\eta \mathbf{v}_1$ gives the exact 3D formulas for <code>SIM-o</code> and <code>SIM-r</code> (<code>E15-06</code>; the full rationalization proof sits in Volume II's advanced math library):</p>
+<p>Now compute both similarity metrics. Comparing the colored hypotenuse against the uncolored due-north <strong>original reference</strong> (<strong><code>SIM-o</code></strong>) gives adjacent over hypotenuse: <strong><code>4 / 5 = 0.80</code></strong>, honestly penalizing codec distortion. Passing the reference through the exact same lossy codec (<strong><code>SIM-r</code></strong>) tilts the reference onto the exact same <code>3-4-5</code> hypotenuse! Both vectors now point at <code>0°</code> separation, inflating cosine similarity to a fake <strong><code>5 / 5 = 1.00</code></strong>.</p>
+<p>Adding an orthogonal content component $\eta \mathbf{v}_1$ gives the exact 3D formulas for <code>SIM-o</code> and <code>SIM-r</code> (<code>E15-06</code>; the full rationalization proof sits in <a href="23_appendix-advanced-math.html">Appendix C</a>):</p>
 <p>$$
 \mathrm{SIM\text{-}o} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
 \mathrm{SIM\text{-}r} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}} \tag{15-6, 15-7}
@@ -756,7 +756,7 @@ $$</p>
 <td><strong>A. Low-latency voice support</strong> (<code>E15-12</code> S1)</td>
 <td>Commercial, TTFA $\le 400\ \mathrm{ms}$, $\le 0.08\ \mathrm{USD/min}$, task $\ge 70\%$</td>
 <td>Rejects pricy APIs, PSTN cascade, NC <code>Freeze-Omni</code></td>
-<td><strong><code>gemini-4-live</code></strong> / <strong><code>gpt-live-1.1</code></strong> / <strong>FP8 <code>vLLM-Omni</code></strong></td>
+<td><strong><code>gemini-live-1</code></strong> / <strong><code>gpt-live-1.2</code></strong> / <strong>FP8 <code>vLLM-Omni</code></strong></td>
 <td>FDB v3 + $\tau^3$-Voice + JSON schema + swapped judge</td>
 </tr>
 <tr>
@@ -999,7 +999,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_streaming-serving-edge.html">← Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

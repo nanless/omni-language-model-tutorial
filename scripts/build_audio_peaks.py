@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Extract compact normalized waveform peaks for all repository WAV files using Python stdlib only.
 
-Scans every `.wav` under `codes/` and `assets/` using `wave` + `struct` (zero third-party
-dependencies), computes 160 normalized peak integers in `[0..100]`, and writes a compact
-JSON catalog at `assets/audio/audio_peaks.json` (< 180 KiB) for Web Canvas waveform scrubbing.
+Scans every `.wav` under `codes/` and `assets/` (including all 23 v2 audio assets under
+`assets/audio/v2/hero/*.wav` and `assets/audio/v2/scenes/*.wav`, covering 162 WAVs total)
+using `wave` + `struct` (zero third-party dependencies), computes 160 normalized peak
+integers in `[0..100]`, and writes a compact JSON catalog at `assets/audio/audio_peaks.json`
+(< 180 KiB) for Web Canvas waveform scrubbing.
 
 Strictly isolated from PDF generation.
 
@@ -25,6 +27,7 @@ DEFAULT_OUTPUT = Path("assets/audio/audio_peaks.json")
 DEFAULT_BINS = 160
 MAX_OUTPUT_BYTES = 180 * 1024  # 180 KiB hard ceiling
 SCAN_DIRS = ("codes", "assets")
+V2_AUDIO_SUBDIRS = ("assets/audio/v2/hero", "assets/audio/v2/scenes")
 
 
 def _decode_frame_abs_amplitudes(raw: bytes, sampwidth: int, nchannels: int) -> list[int]:
@@ -149,15 +152,19 @@ def extract_wav_peaks(wav_path: Path, num_bins: int = DEFAULT_BINS) -> dict[str,
 
 
 def discover_wav_files(root: Path) -> list[Path]:
-    """Find all `.wav` files under `codes/` and `assets/` sorted by repo-relative POSIX path."""
+    """Find all `.wav` files under `codes/` and `assets/` (incl. v2 hero/scenes), sorted by POSIX path."""
+    seen: set[Path] = set()
     wavs: list[Path] = []
-    for sub in SCAN_DIRS:
+    for sub in (*SCAN_DIRS, *V2_AUDIO_SUBDIRS):
         base = root / sub
         if not base.is_dir():
             continue
         for p in base.rglob("*.wav"):
             if p.is_file():
-                wavs.append(p)
+                resolved = p.resolve()
+                if resolved not in seen:
+                    seen.add(resolved)
+                    wavs.append(p)
     wavs.sort(key=lambda p: p.relative_to(root).as_posix())
     return wavs
 

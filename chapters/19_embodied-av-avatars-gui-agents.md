@@ -265,7 +265,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{eff}}(e^*) = \frac{1}{\beta_{\mathrm{snr}}}\left(
 
 ### 19.4.1 实时看屏自适应抽帧节流数学
 
-若把 `30 FPS` 原始录屏直推云端（每帧 `258` 视觉 token），每分钟即耗 `464,400` token，迅速击穿上下文与预算。商业看屏 API（如 Google `gemini-live-1` / `gemini-4-live`、OpenAI `gpt-live-1.2`）与开源端侧全双工方案（`MiniCPM-o 4.5`、`MoshiVis`、`Qwen-Live-Harness`、LiveKit Agents）的最新费率表与架构细节已归口[生态与合规总库](../site/ecosystem.html)；工程底层共同收敛于**活跃 / 空闲双态自适应抽帧 + 拥塞丢旧保新原则**。
+若把 `30 FPS` 原始录屏直推云端（每帧 `258` 视觉 token），每分钟即耗 `464,400` token，迅速击穿上下文与预算。商业看屏 API（如 Google `gemini-live-1` / `gemini-live-duplex-1`、OpenAI `gpt-live-1.2`）与开源端侧全双工方案（`MiniCPM-o 4.5`、`MoshiVis`、`Qwen-Live-Harness`、LiveKit Agents）的最新费率表与架构细节已归口[生态与合规总库](../site/ecosystem.html)；工程底层共同收敛于**活跃 / 空闲双态自适应抽帧 + 拥塞丢旧保新原则**。
 
 设会话总时长 $T$（秒）、画面活跃占比 $\rho_{\mathrm{act}} \in [0, 1]$、活跃与空闲抽帧率为 $f_{\mathrm{act}}, f_{\mathrm{idle}}$、单帧编码耗 $N_{\mathrm{tok}}$ token，则有效帧率、相对固定基准 $f_{\mathrm{fix}}$ 的节约比与总视觉 token 数为（`E19-07`）：
 

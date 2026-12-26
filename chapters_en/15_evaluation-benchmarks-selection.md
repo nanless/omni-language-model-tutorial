@@ -185,9 +185,9 @@ How can a lossy codec beat a high-fidelity rival on `SIM-r`? Skip high-dimension
 - **Due east (horizontal leg `3`)** is the codec's shared electronic coloration $\mathbf{c}$.
 - **The hypotenuse (length $\sqrt{4^2 + 3^2} = 5$)** is the colored generated voice vector.
 
-Now compute both similarity metrics. Comparing the colored hypotenuse against the uncolored due-north **original reference** (**`SIM-o`**) gives adjacent over hypotenuse: **`4 / 5 = 0.80`**, honestly penalizing codec distortion. Passing the reference through the exact same lossy codec (**`SIM-r`**) tilts the reference onto the exact same `3-4-5` hypotenuse! Both vectors now point at `0°` separation, inflating cosine similarity to a fake **`1.00`**.
+Now compute both similarity metrics. Comparing the colored hypotenuse against the uncolored due-north **original reference** (**`SIM-o`**) gives adjacent over hypotenuse: **`4 / 5 = 0.80`**, honestly penalizing codec distortion. Passing the reference through the exact same lossy codec (**`SIM-r`**) tilts the reference onto the exact same `3-4-5` hypotenuse! Both vectors now point at `0°` separation, inflating cosine similarity to a fake **`5 / 5 = 1.00`**.
 
-Adding an orthogonal content component $\eta \mathbf{v}_1$ gives the exact 3D formulas for `SIM-o` and `SIM-r` (`E15-06`; the full rationalization proof sits in Volume II's advanced math library):
+Adding an orthogonal content component $\eta \mathbf{v}_1$ gives the exact 3D formulas for `SIM-o` and `SIM-r` (`E15-06`; the full rationalization proof sits in [Appendix C](23_appendix-advanced-math.md)):
 
 $$
 \mathrm{SIM\text{-}o} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
@@ -364,7 +364,7 @@ Live cloud API rates and self-hosted H100 break-even math (including MLOps overh
 
 | Production Scenario | Non-Negotiable Hard Constraints | Gate Rejections / Dominated | Pareto Winners $\mathcal{P}^*$ | Mandatory Sign-Off Checks |
 |---|---|---|---|---|
-| **A. Low-latency voice support** (`E15-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, $\le 0.08\ \mathrm{USD/min}$, task $\ge 70\%$ | Rejects pricy APIs, PSTN cascade, NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **FP8 `vLLM-Omni`** | FDB v3 + $\tau^3$-Voice + JSON schema + swapped judge |
+| **A. Low-latency voice support** (`E15-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, $\le 0.08\ \mathrm{USD/min}$, task $\ge 70\%$ | Rejects pricy APIs, PSTN cascade, NC `Freeze-Omni` | **`gemini-live-1`** / **`gpt-live-1.2`** / **FP8 `vLLM-Omni`** | FDB v3 + $\tau^3$-Voice + JSON schema + swapped judge |
 | **B. Offline phone edge** (`E15-12` S2) | Commercial, offline, active RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$ | Rejects cloud, NC `Qwen2.5-3B` & `MiniCPM-o 4.5` (see note) | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | Thermal throttle soak + `T-Mimi` FP32 tail check |
 | **C. Commercial multilingual TTS** (`E15-13` S3) | Zero `Emilia` NC, EN $\le 2.2\%$, ZH $\le 1.3\%$ | Rejects NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2` | **`Qwen3-TTS-12Hz-1.7B`** (`101 ms`) / **`CosyVoice 3`** | Same-panel CMOS + `SIM-o` + codec-proof watermark |
 | **D. Enterprise meeting ASR** (`E15-13` S4) | On-prem, compliant, 8-set WER $\le 7.5\%$ | Excludes cloud/NC; `Qwen3-ASR` pending; `Whisper` dominated | **`Canary-Qwen-2.5B`** / **`Parakeet-TDT v2`** (+ MIT `pyannote`) | Matched RTFx + `cpWER / tcpWER` + code-switched `MER` |

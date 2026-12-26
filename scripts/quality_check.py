@@ -66,8 +66,28 @@ MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
 MD_ZH_SVG_RE = re.compile(r"\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_EN_SVG_RE = re.compile(r"\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_ANY_FIG_SVG_RE = re.compile(r"\.\./figures(?:_en)?/[^\s)\"']*\.svg")
-MD_WAV_LINK_RE = re.compile(r"\]\(([^)\s]+\.wav)\)")
+MD_WAV_LINK_RE = re.compile(r"\]\(\s*([^)\s]+\.wav)\s*\)")
 EXERCISE_ID_SPLIT_RE = re.compile(r"^e(\d{2}[a-z]?)-(\d{2})$")
+
+# Legacy synthetic WAVs superseded by Audio Pack v2 (retained on disk for backward compatibility).
+LEGACY_V2_SUPERSEDED_SYNTH_WAVS: frozenset[str] = frozenset({
+    "codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav",
+    "codes/chapters/ch06/audio/ch06_prosody_neutral.wav",
+    "codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav",
+    "codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav",
+    "codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav",
+    "codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav",
+    "codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav",
+})
+
+
+def normalize_bilingual_wav_rel(rel: str) -> str:
+    """Normalize Audio Pack v2 parallel ZH/EN clip filenames for 1:1 bilingual parity."""
+    if not rel.startswith("assets/audio/v2/"):
+        return rel
+    norm = re.sub(r"/(hero|sarcasm)_(?:zh|en)_", r"/\1_LANG_", rel)
+    norm = re.sub(r"/(broadcast_sibilant|estop_urgent)_(?:zh|en)\.wav$", r"/\1_LANG.wav", norm)
+    return norm
 
 
 def extract_markdown_wav_links(md_path: Path, md_text: str, root: Path = ROOT) -> list[str]:
@@ -577,7 +597,8 @@ def verify_site_contract(
     if check_audio_wav_inventory:
         ref_synth_wavs = {r for r in referenced_wav_rels if r.startswith("codes/chapters/")}
         ref_real_voice_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/real_voice/")}
-        ref_unknown_wavs = sorted(referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs)
+        ref_v2_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/v2/")}
+        ref_unknown_wavs = sorted(referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs - ref_v2_wavs)
         if ref_unknown_wavs:
             errors.append(f"Unrecognized audio WAV reference paths: {ref_unknown_wavs[:5]}")
         wav_files = sorted((root / "codes" / "chapters").glob("ch*/audio/*.wav"))
@@ -588,7 +609,7 @@ def verify_site_contract(
             )
         actual_wav_rels = {p.relative_to(root).as_posix() for p in wav_files}
         missing_wavs = sorted(ref_synth_wavs - actual_wav_rels)
-        orphan_wavs = sorted(actual_wav_rels - ref_synth_wavs)
+        orphan_wavs = sorted((actual_wav_rels - ref_synth_wavs) - LEGACY_V2_SUPERSEDED_SYNTH_WAVS)
         if missing_wavs or orphan_wavs:
             errors.append(
                 f"Audio WAV inventory mismatch vs chapter references "
@@ -597,6 +618,55 @@ def verify_site_contract(
         empty_wavs = [p.relative_to(root).as_posix() for p in wav_files if p.stat().st_size <= 44]
         if empty_wavs:
             errors.append(f"Empty/corrupt audio WAV files: {empty_wavs[:5]}")
+        v2_dir = root / "assets/audio/v2"
+        v2_manifest_path = v2_dir / "MANIFEST_V2.json"
+        v2_disk_wavs: list[Path] = []
+        if ref_v2_wavs or v2_dir.is_dir():
+            v2_disk_wavs = sorted(
+                p for sub in ("hero", "scenes") if (v2_dir / sub).is_dir() for p in (v2_dir / sub).glob("*.wav")
+            )
+            if not v2_manifest_path.is_file():
+                errors.append(
+                    f"Missing assets/audio/v2/MANIFEST_V2.json for Audio Pack v2 clips: "
+                    f"{sorted(ref_v2_wavs)[:5]}"
+                )
+            else:
+                v2_manifest = json.loads(v2_manifest_path.read_text(encoding="utf-8"))
+                v2_clips = [
+                    c for c in v2_manifest.get("clips", []) if str(c.get("path", "")).startswith("assets/audio/v2/")
+                ]
+                allowed_v2 = {str(c["path"]) for c in v2_clips if c.get("path")}
+                unlisted_v2 = sorted(ref_v2_wavs - allowed_v2)
+                if unlisted_v2:
+                    errors.append(
+                        f"Referenced Audio Pack v2 WAV not listed in MANIFEST_V2.json: {unlisted_v2[:5]}"
+                    )
+                disk_v2_rels = {p.relative_to(root).as_posix() for p in v2_disk_wavs}
+                orphan_v2 = sorted(disk_v2_rels - allowed_v2)
+                if orphan_v2:
+                    errors.append(
+                        f"Orphan Audio Pack v2 WAV on disk not listed in MANIFEST_V2.json: {orphan_v2[:5]}"
+                    )
+                for clip in v2_clips:
+                    rel = str(clip.get("path", ""))
+                    fpath = root / rel
+                    if not fpath.is_file() or fpath.stat().st_size <= 44:
+                        errors.append(f"Missing/empty Audio Pack v2 WAV file: {rel}")
+                        continue
+                    expected_bytes = clip.get("bytes")
+                    if expected_bytes is not None and fpath.stat().st_size != int(expected_bytes):
+                        errors.append(
+                            f"Audio Pack v2 WAV byte size mismatch for {rel}: "
+                            f"{fpath.stat().st_size} != {expected_bytes}"
+                        )
+                    expected_sha = clip.get("sha256")
+                    if expected_sha:
+                        actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                        if actual_sha != expected_sha:
+                            errors.append(
+                                f"Audio Pack v2 WAV SHA-256 mismatch for {rel}: "
+                                f"{actual_sha} != {expected_sha}"
+                            )
         rv_dir = root / "assets/audio/real_voice"
         manifest_path = rv_dir / "MANIFEST.json"
         if ref_real_voice_wavs or rv_dir.is_dir():
@@ -661,6 +731,17 @@ def verify_site_contract(
                                 f"Real-voice WAV SHA-256 mismatch for {rel}: "
                                 f"{actual_sha} != {expected_sha}"
                             )
+        bundled_wav_total = (
+            len(wav_files)
+            + (len(list(rv_dir.glob("*.wav"))) if rv_dir.is_dir() else 0)
+            + (len(list((rv_dir / "downloaded").glob("*.wav"))) if (rv_dir / "downloaded").is_dir() else 0)
+            + len(v2_disk_wavs)
+        )
+        if bundled_wav_total < floors["min_bundled_audio_wavs"]:
+            errors.append(
+                f"Expected >= {floors['min_bundled_audio_wavs']} total bundled WAV files "
+                f"(synth + real_voice + v2), found {bundled_wav_total}"
+            )
 
     if not (site_dir / "index.html").is_file():
         errors.append(f"Missing landing page: {site_label}/index.html")
@@ -682,11 +763,15 @@ def verify_site_contract(
     if site_dir.is_dir():
         check_legacy_redirects(site_dir, errors, english=is_en_site)
         legacy_redirects = set(build_site.LEGACY_HTML_REDIRECTS)
-        standalone_pages = {"ecosystem.html", "glossary.html"}
+        standalone_pages = {"index.html", "00_overview.html", "labs.html", "ecosystem.html", "glossary.html"}
         for sp in sorted(standalone_pages):
             if not (site_dir / sp).is_file():
                 errors.append(f"Missing standalone site page: {site_label}/{sp}")
-        actual_ch_names = {p.name for p in site_dir.glob("*.html")} - legacy_redirects - standalone_pages
+        actual_ch_names = (
+            {p.name for p in site_dir.glob("*.html")}
+            - legacy_redirects
+            - (standalone_pages - expected_ch_names)
+        )
         if actual_ch_names != expected_ch_names:
             missing = sorted(expected_ch_names - actual_ch_names)
             extra = sorted(actual_ch_names - expected_ch_names)
@@ -707,6 +792,10 @@ def verify_site_contract(
         errors.append(f"Missing built site directory: {site_label}/")
         return
 
+    pages_to_inspect = list(expected_pages) + [
+        site_dir / sp for sp in sorted(standalone_pages - expected_ch_names) if (site_dir / sp).is_file()
+    ]
+
     total_audio_tags = 0
     inline_audio_sample_tags = 0
     total_table_wraps = 0
@@ -715,7 +804,7 @@ def verify_site_contract(
     all_figure_ids: set[str] = set()
     all_equation_ids: set[str] = set()
 
-    for html_path in expected_pages:
+    for html_path in pages_to_inspect:
         rel = html_path.relative_to(root).as_posix()
         if not html_path.is_file():
             errors.append(f"Missing site page: {rel}")
@@ -1046,7 +1135,11 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
     if exercise_docs:
         exercises_dir = root / "exercises"
         expected_ex_files = {exercise_doc_path(doc, english=False, root=root).name for doc in exercise_docs}
-        actual_ex_files = {p.name for p in exercises_dir.glob("*.md")} if exercises_dir.is_dir() else set()
+        actual_ex_files = (
+            {p.name for p in exercises_dir.glob("*.md") if p.name != "README.md"}
+            if exercises_dir.is_dir()
+            else set()
+        )
         if actual_ex_files != expected_ex_files:
             missing = sorted(expected_ex_files - actual_ex_files)
             extra = sorted(actual_ex_files - expected_ex_files)

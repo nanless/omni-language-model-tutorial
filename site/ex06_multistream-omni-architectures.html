@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -268,11 +268,11 @@ window.MathJax = {
 </details>
 <details class="tutorial-disclosure details-keystep tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
-<p>展开恒等式最大误差 $2.22\times 10^{-16}$；全 48 层 GQA 在 256k 下占 <code>24.0000 GiB</code>。</p>
+<p>展开恒等式在机器精度下严格成立；全 48 层 GQA 在 256k 下占 <code>24.0000 GiB</code>。</p>
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>加性注意力回读误差 <code>3.774917</code>，Gated DeltaNet 误差 $1.11\times 10^{-16}$；3:1 混合合计 <strong><code>6.0352 GiB</code></strong>，节省 <strong><code>74.85%</code></strong>。</p>
+<p>加性注意力回读误差 <code>3.774917</code>，Gated DeltaNet 回读误差为零（机器精度级）；3:1 混合合计 <strong><code>6.0352 GiB</code></strong>，节省 <strong><code>74.85%</code></strong>。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>拓展练习：其余 13 道零 GPU 进阶练习（E06-02～E06-07、E06-09～E06-10、E06-12～E06-13、E06-15、E06-17～E06-18）</summary>
@@ -394,7 +394,7 @@ window.MathJax = {
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>同步平移后双精度内积偏差仅 <code>7.11e-15</code>。</p>
+<p>同步平移后双精度内积严格保持不变（数值误差为机器精度级）。</p>
 </details>
 <p><a id="e06-12"></a></p>
 <h4 id="e06-12-heading">E06-12：双系统 Thinker + Talker + 流式编码器显存账本</h4>
@@ -532,7 +532,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex05_tts-speech-generation.html">← 习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="ex07_audio-understanding-reasoning.html">习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

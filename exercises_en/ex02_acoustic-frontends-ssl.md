@@ -1,6 +1,8 @@
 # Workbook: Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors](../chapters_en/02_acoustic-frontends-ssl.md) (**16** exercises: `E02-01–E02-15`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex02_acoustic-frontends-ssl.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors](../chapters_en/02_acoustic-frontends-ssl.md) (**16** exercises: `E02-01–E02-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors](../chapters_en/02_acoustic-frontends-ssl.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch02`
@@ -67,7 +69,7 @@ Waveform receptive field is $R_{\mathrm{wav}} = 400 + 30 \times 160 = \mathbf{5{
 
 #### E02-10 (Core 3): wav2vec 2.0 Masked Contrastive InfoNCE & Orthogonal Collapse Limit
 
-**Problem** (hand calculation + verification): Using Eq. `(2-7)` with $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$, compute the loss in `nats` for two cases: (1) context-to-positive cosine `1.0` and all 3 negatives `0.0`; (2) all positive and negative cosines `0.0`, checking the discrepancy against $\ln(1 + N_{\mathrm{neg}})$.
+**Problem** (hand calculation + verification): Using the §2.3.2 wav2vec 2.0 InfoNCE contrastive loss $\mathcal{L}_m = -\ln\frac{\exp(\mathrm{sim}(\mathbf{c}_t,\mathbf{q}_t)/\kappa)}{\exp(\mathrm{sim}(\mathbf{c}_t,\mathbf{q}_t)/\kappa)+\sum_{j=1}^{N_{\mathrm{neg}}}\exp(\mathrm{sim}(\mathbf{c}_t,\tilde{\mathbf{q}}_j)/\kappa)}$ with $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$, compute the loss in `nats` for two cases: (1) context-to-positive cosine `1.0` and all 3 negatives `0.0`; (2) all positive and negative cosines `0.0`, checking the discrepancy against $\ln(1 + N_{\mathrm{neg}})$.
 
 <details><summary>Hint</summary>
 
@@ -140,7 +142,7 @@ Window Q-Former keeps $\lceil 30{,}000/17 \rceil = \mathbf{1{,}765}$ tokens (**`
 
 <details><summary>Hint and Reference Answer</summary>
 
-Non-negative bins equal $400/2+1 = 201$, giving shape **`201 × 80`**; pointwise squared-window normalized interior error is **`3.33 × 10^-16`**; $\Delta f = f_s / N_{\mathrm{fft}}$ equals **`62.50 Hz`**, **`31.25 Hz`**, and **`15.625 Hz`** (script prints `15.62 Hz`).
+Non-negative bins equal $400/2+1 = 201$, giving shape **`201 × 80`**; pointwise squared-window normalization matches unity on interior frames to machine precision; $\Delta f = f_s / N_{\mathrm{fft}}$ equals **`62.50 Hz`**, **`31.25 Hz`**, and **`15.625 Hz`** (script prints `15.62 Hz`).
 
 </details>
 
@@ -152,7 +154,7 @@ Non-negative bins equal $400/2+1 = 201$, giving shape **`201 × 80`**; pointwise
 
 <details><summary>Hint and Reference Answer</summary>
 
-Orthogonality error $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = \mathbf{5.06 \times 10^{-15}}$, MFCC shape **`39 × 80`**, and off-diagonal covariance ratio drops from **`0.9225`** to **`0.7821`** (Frobenius norm strictly conserved).
+Orthogonality $\mathbf{C}\mathbf{C}^\top = \mathbf{I}_{40}$ holds to machine precision, MFCC shape is **`39 × 80`**, and off-diagonal covariance ratio drops from **`0.9225`** to **`0.7821`** (Frobenius norm strictly conserved).
 
 </details>
 
@@ -220,7 +222,7 @@ Converges in **`3` steps**, dropping inertia monotonically from **`19,467.87`** 
 
 #### E02-11: HuBERT Masked Cross-Entropy & Shallow/Mid/Top Layer Purity Evolution
 
-**Problem**: Construct $T=64$ frames of orthogonal 4-phoneme × 4-speaker synthetic features (shallow speaker weight `0.85`, mid phoneme weight `0.85`, top phoneme weight `0.65`). Using Eq. `(2-8)` with $T_{\mathrm{hub}}=0.1$, compute masked cross-entropy on mid-layer even frames and compare $K=4$ purity across the three layers.
+**Problem**: Construct $T=64$ frames of orthogonal 4-phoneme × 4-speaker synthetic features (shallow speaker weight `0.85`, mid phoneme weight `0.85`, top phoneme weight `0.65`). Using the §2.3.2–§2.3.3 HuBERT masked cross-entropy (cosine softmax over frozen $k$-means cluster centroids scaled by $1/T_{\mathrm{hub}}$ with $T_{\mathrm{hub}}=0.1$; cf. Eq. `(2-9)` for its noisy WavLM generalization), compute masked cross-entropy on mid-layer even frames and compare $K=4$ purity across the three layers.
 
 <details><summary>Hint and Reference Answer</summary>
 

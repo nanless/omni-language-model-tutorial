@@ -489,13 +489,13 @@ One falsifiable failure boundary for each of the chapter's six core mechanisms:
 | **FIFO sliding-window dual-stream** | Short calls (`< W` frames) | Past window $W$, the system prompt gets evicted completely and persona drifts | PersonaPlex permanent KV pinning + external structured state store |
 | **Single-channel serial tool calls** | Pure chit-chat without lookups | Blocking `>1 s` APIs inside a time-locked audio stream force `>1.5 s` dead air | DuplexSLA / VoiceChat parallel track or Chapter 10 dual-brain split |
 
-### Hands-On Micro-Toys & Standalone Workbook (E09-02 – E09-18, 18 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E09-01 – E09-18, 18 Exercises)
 
-> To keep the core chapter focused on physical intuition without spoiling answers inline, all **18 zero-GPU exercises (`E09-02 – E09-18`)** live in Volume III.
+> To keep the core chapter focused on physical intuition without spoiling answers inline, all **18 zero-GPU exercises (`E09-01 – E09-18`)** live in Volume III.
 >
 - **10-second audible failure micro-toy (`toy07`)**: Run `.venv/bin/python scripts/omni_lab.py toy 07` to hear stereo backchannel false-halts and echo self-interruptions firsthand (supports `--in your_voice.wav` and `--student` checks).
 - **Open full workbook & step-by-step solutions**: [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption Workbook (18 exercises)](../exercises_en/ex09_full-duplex-dialogue.md)
-- **Check student stubs by ID**: `.venv/bin/python scripts/omni_lab.py check E09-02` or `check ch09`
+- **Check student stubs by ID**: `.venv/bin/python scripts/omni_lab.py check E09-01` or `check ch09`
 
 > **3-Sentence Relay Baton (handing off to [Chapter 10: End-to-End Voice Agent Engineering](10_voice-agent-engineering.md))**:
 > 1. You now have a five-state FSM, adaptive EOT, and dual-stream lockstep architectures that let a model listen while speaking on a `200 ms` human beat and separate polite "mm-hmm" cues from real barge-ins.

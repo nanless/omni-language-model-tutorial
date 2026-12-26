@@ -1,5 +1,7 @@
 # Workbook: Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics
 
+🌐 [简体中文](../exercises/ex20_clinical-neuro-and-scientific-acoustics.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md) (**11** exercises: `E20-01–E20-11`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md)
@@ -111,12 +113,12 @@ Note: At `80 ms`, serial $\mathrm{RTF}_{\mathrm{causal}} = (28+22+45)/80 = \math
 
 #### E20-06: `[T4 System · Derivation & Zero-GPU]` ★ Ill-Conditioned SPARC AAI and Second-Difference Kinematic Smoothing
 
-**Prompt**: On `1.0 s`, `50 Hz` ($T=50$) 4-channel smooth kinematics (`2–4.5 Hz`) with forward matrix $\mathbf{A}\in\mathbb{R}^{6\times 4}$ having singular values `(1.5, 0.9, 0.35, 0.06)` and `0.08`-std Gaussian observation noise, compare unregularized least squares ($\lambda_{\mathrm{kin}}=0$) vs. smoothed Eq. `(20-8)`–`(20-10)` ($\lambda_{\mathrm{kin}}=0.35$) in $\kappa(\mathbf{A})$, RMSE reduction, and KKT residual.
+**Prompt**: On `1.0 s`, `50 Hz` ($T=50$) 4-channel smooth kinematics (`2–4.5 Hz`) with forward matrix $\mathbf{A}\in\mathbb{R}^{6\times 4}$ having singular values `(1.5, 0.9, 0.35, 0.06)` and `0.08`-std Gaussian observation noise, compare unregularized least squares ($\lambda_{\mathrm{kin}}=0$) vs. smoothed Eq. `(20-8)` and §20.2.3's spectrally decoupled KKT solve ($\lambda_{\mathrm{kin}}=0.35$) in $\kappa(\mathbf{A})$, RMSE reduction, and KKT residual.
 
 <details><summary>Reference Solution</summary>
 
 1. **Condition number**: $\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$; unregularized inversion amplifies noise `16.7×` along the smallest singular axis, pushing RMSE to **`0.7590`**.
-2. **Spectral decoupling & KKT**: Transposing row equations splits `(20-9) → (20-10)` into `50` independent `4×4` SPD solves; at $\lambda_{\mathrm{kin}}=0.35$, KKT gradient norm is **`8.56e-12`** and RMSE drops **`2.88×`** to **`0.2640`**.
+2. **Spectral decoupling & KKT**: Diagonalizing $\mathbf{D}_2^\top\mathbf{D}_2$ in Eq. `(20-8)`'s Sylvester KKT equation ($\mathbf{A}^\top\mathbf{A}\mathbf{U} + \lambda_{\mathrm{kin}}\mathbf{U}\mathbf{D}_2^\top\mathbf{D}_2 = \mathbf{A}^\top\mathbf{Y}$) splits it into `50` independent `4×4` SPD solves; at $\lambda_{\mathrm{kin}}=0.35$, KKT gradient norm is **`8.56e-12`** and RMSE drops **`2.88×`** to **`0.2640`**.
 
 </details>
 
@@ -180,7 +182,7 @@ Fine-grained projection keeps effective rank **`16.00`** and reaches **`98.67%`*
 
 #### E20-11: `[T4 System · Zero-GPU Simulation]` ★ DCASE Task 2 Regime-Shift Adaptation and Dual-Mic Cancellation
 
-**Prompt**: In 12D anisotropic embeddings (regime shift norm `3.4`, orthogonal fault norm `1.65`): (1) compare source, unadapted mixed-regime, and `16`-shot dual-center Mahalanobis $\mathrm{pAUC}_{0.1}$ and PCA-AE AUC via Eqs. `(20-13)`–`(20-15)`, checking theoretical vs. empirical shift inflation; (2) compare single-mic vs. dual-mic reference cancellation $\mathrm{pAUC}_{0.1}$ under DCASE 2026 heavy shop noise.
+**Prompt**: In 12D anisotropic embeddings (regime shift norm `3.4`, orthogonal fault norm `1.65`): (1) compare source, unadapted mixed-regime, and `16`-shot dual-center Mahalanobis $\mathrm{pAUC}_{0.1}$ and PCA-AE AUC via Eqs. `(20-13)` and `(20-15)`, checking theoretical vs. empirical shift inflation; (2) compare single-mic vs. dual-mic reference cancellation $\mathrm{pAUC}_{0.1}$ under DCASE 2026 heavy shop noise.
 
 <details><summary>Reference Solution</summary>
 

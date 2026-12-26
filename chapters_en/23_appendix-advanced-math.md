@@ -16,7 +16,7 @@ Run the [Gate-3 proof verifier](../codes/chapters/appendix_c/verify_gate3.py) to
 | Absorbing discrete-diffusion ELBO cancellation & VRPO variance ([§23.2](#sec-23-2)) | Eq. (23-15)–Eq. (23-23) | Fig. 23-SVG1 | [`E23-02`](#e23-02) |
 | InfoNCE logarithmic ceiling & PSD-safe Bures–Wasserstein FAD ([§23.3](#sec-23-3)) | Eq. (23-24)–Eq. (23-34) | Fig. 23-SVG2 | [`E23-03`](#e23-03) |
 | First-Order Ambisonics (FOA) core laws & Ch 18 equivariance link ([§23.4](#sec-23-4)) | Eq. (23-35)–Eq. (23-42) | Fig. 23-SVG3 | [`E23-04`](#e23-04) |
-| Kingman/P-K tail latency, CTMC turn generator & Hessian KKT ([§23.5](#sec-23-5)–[§23.7](#sec-23-7)) | Eq. (23-45)–Eq. (23-60) | Fig. 86, Fig. 87, Fig. 142 | [`E23-05`](#e23-05), [`E23-06`](#e23-06) |
+| Kingman/P-K tail latency, CTMC turn generator & Hessian KKT ([§23.5](#sec-23-5), [§23.6](#sec-23-6), [§23.7](#sec-23-7)) | Eq. (23-45)–Eq. (23-60) | Fig. 86, Fig. 87, Fig. 142, Fig. 23-SVG4 | [`E23-05`](#e23-05), [`E23-06`](#e23-06) |
 
 ---
 
@@ -821,9 +821,9 @@ $$
 
 **Symbols**: $\mathbf{X},\mathbf{W}$ are activations and weights, and $\alpha_{\mathrm{sq}}\in[0,1]$ controls migration strength. At $\alpha_{\mathrm{sq}}=0.5$, AM-GM proves $s_j^*=\sqrt{M_X/M_W}$ simultaneously minimizes the sum and maximum of rescaled peaks (e.g., $M_X=64, M_W=1 \Rightarrow s_j^*=8$). Skip zero-peak channels by setting $s_j=1$.
 
-![Fig 23-SVG-2: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights](../figures_en/svg/svg_ch23_smoothquant_migration.svg)
+![Fig 23-SVG4: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights](../figures_en/svg/svg_ch23_smoothquant_migration.svg)
 
-*How to read Fig. 23-SVG-2*: Left shows sparse activation outlier channels stretching the quantization grid. Center applies $s_j^{-1}$ and $s_j$ while preserving $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ identically. Right equalizes both peak ranges (e.g., `64` and `1` balanced to `8` each) inside the safe INT8 envelope.
+*How to read Fig. 23-SVG4*: Left shows sparse activation outlier channels stretching the quantization grid. Center applies $s_j^{-1}$ and $s_j$ while preserving $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ identically. Right equalizes both peak ranges (e.g., `64` and `1` balanced to `8` each) inside the safe INT8 envelope.
 
 > **Failure boundary**: Eqs. `(23-53)` and `(23-59)` assume a local quadratic basin and independent cross-layer errors. At extreme bit widths ($B_l\le 2\ \mathrm{bit}$), weights jump out of the local basin and static Hessian traces underpredict degradation, requiring QAT and paralinguistic blind tests.
 

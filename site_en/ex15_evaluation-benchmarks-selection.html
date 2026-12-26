@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -191,7 +191,7 @@ window.MathJax = {
 <p>Below are <strong>5 essential core exercises</strong> (covering edit distance, normalization, <code>SIM-r</code> inversion, 4-layer licensing, and Pareto selection), followed by the remaining <strong>11 extended exercises</strong> inside a collapsible drawer.</p>
 <p><a id="e15-01"></a></p>
 <h4 id="e15-01-heading">E15-01 <code>[Warm-up · Pencil &amp; Paper]</code>: Minimum Edit Distance WER / CER &amp; Silence-Loop Upper Bound</h4>
-<p><em>Cross-chapter spiral link: connects <a href="04_asr-translation-speaker.html#e04-01">Chapter 4 E04-01</a> and <a href="21_appendix-symbols-math.html#e21-15">Appendix A E21-15</a>.</em></p>
+<p><em>Cross-chapter spiral link: connects <a href="ex04_asr-translation-speaker.html#e04-01">Chapter 4 E04-01</a> and <a href="ex21_appendix-symbols-math.html#e21-15">Appendix A E21-15</a>.</em></p>
 <p>Using Eq. <code>(15-2)</code>–<code>(15-4)</code>, compare reference <code>"we test clean speech models on real data"</code> against <code>"we build clean speech on real audio data"</code> to find $N_{\mathrm{ref}}, N_C, N_S, N_D, N_I$, and WER. Then compute WER when 4 loops of <code>"thank you"</code> follow <code>"hello world"</code>, plus CER on a 7-character Mandarin reference (<em>jintian tianqi feichang hao</em>) with 1 deleted and 1 inserted character.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
@@ -245,13 +245,13 @@ window.MathJax = {
 <h4 id="e15-12-heading">E15-12 <code>[Core · Hand Calc + Lab]</code>: Hard-Constraint Pareto Selection — Live Support (S1) &amp; Offline Mobile (S2)</h4>
 <p>Apply Eq. <code>(15-10)</code> to both 6-candidate exercise pools (synthetic teaching figures, not cross-product rankings):</p>
 <ul>
-<li><strong>Scenario S1</strong> (commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le 0.08\ \mathrm{USD/min}$, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$): (1) <code>gemini-4-live</code> (comm, 390 ms, 0.029, 79.6); (2) <code>gpt-live-1.1</code> (comm, 320 ms, 0.058, 81.7); (3) <code>gpt-realtime-2.1-uncached</code> (comm, 340 ms, 0.152, 76.0); (4) <code>SelfHost-vLLM-Omni-FP8</code> (comm, 234 ms, 0.006, 74.0); (5) <code>Cascaded-PSTN</code> (comm, 580 ms, 0.040, 78.0); (6) <code>Freeze-Omni-Local</code> (NC, 280 ms, 0.010, 68.0).</li>
+<li><strong>Scenario S1</strong> (commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le 0.08\ \mathrm{USD/min}$, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$): (1) <code>gemini-live-1</code> (comm, 390 ms, 0.029, 79.6); (2) <code>gpt-live-1.1</code> (comm, 320 ms, 0.058, 81.7); (3) <code>gpt-realtime-2.1-uncached</code> (comm, 340 ms, 0.152, 76.0); (4) <code>SelfHost-vLLM-Omni-FP8</code> (comm, 234 ms, 0.006, 74.0); (5) <code>Cascaded-PSTN</code> (comm, 580 ms, 0.040, 78.0); (6) <code>Freeze-Omni-Local</code> (NC, 280 ms, 0.010, 68.0).</li>
 <li><strong>Scenario S2</strong> (commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$; optimize RAM $\downarrow$, chunk $\downarrow$, quality $\uparrow$): (1) <code>Gemma-3n-E2B-LiteRT</code> (comm/off, 2.0 GiB, 49 ms, 82); (2) <code>Gemma-4-Edge-INT4</code> (comm/off, 2.6 GiB, 55 ms, 86); (3) <code>Sherpa-Parakeet+Kokoro82M</code> (comm/off, 0.9 GiB, 28 ms, 78); (4) <code>MiniCPM-o-4.5-Q4</code> (comm/off, 6.5 GiB, 85 ms, 89); (5) <code>Qwen2.5-Omni-3B-Mobile</code> (NC/off, 2.4 GiB, 60 ms, 80); (6) <code>Cloud-Gemini-Live</code> (comm/cloud, 0.1 GiB, 390 ms, 92).</li>
 </ul>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <ul>
-<li><strong>S1</strong>: Gate drops <strong><code>3</code></strong> (<code>gpt-realtime-2.1-uncached</code> over cost, <code>Cascaded-PSTN</code> over latency, <code>Freeze-Omni-Local</code> NC &amp; under task); remaining 3 are mutually non-dominated: $\mathcal{P}^* = \{\text{gemini-4-live},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$.</li>
+<li><strong>S1</strong>: Gate drops <strong><code>3</code></strong> (<code>gpt-realtime-2.1-uncached</code> over cost, <code>Cascaded-PSTN</code> over latency, <code>Freeze-Omni-Local</code> NC &amp; under task); remaining 3 are mutually non-dominated: $\mathcal{P}^* = \{\text{gemini-live-1},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$.</li>
 <li><strong>S2</strong>: Gate drops <strong><code>3</code></strong> (<code>MiniCPM-o-4.5-Q4</code> over <code>3.0 GiB</code>, <code>Qwen2.5-Omni-3B-Mobile</code> NC, <code>Cloud-Gemini-Live</code> non-offline &amp; over latency); remaining 3 form an ascending ladder (<code>Sherpa 0.9G/78</code> → <code>Gemma-3n 2.0G/82</code> → <code>Gemma-4 2.6G/86</code>), all on $\mathcal{P}^*$.</li>
 </ul>
 </details>
@@ -259,7 +259,7 @@ window.MathJax = {
 <summary>Extended Exercises: Remaining 11 Audit, Selection, and Statistical Experiments (E15-03 to 05, 07 to 09, 11, 13 to 16)</summary>
 <p><a id="e15-03"></a></p>
 <h4 id="e15-03-heading">E15-03 <code>[Warm-up · Pencil &amp; Paper]</code>: Code-Switched MER vs. Unsafe Whitespace WER &amp; Raw CER</h4>
-<p>Compare a semantically identical Mandarin–English pair (<em>"we run a Python Transformer model today, great result"</em> differing only in <code>Python</code>/<code>python</code> casing and punctuation) under unsafe whitespace WER, raw CER, and standard MER; then hand-compute whitespace WER, pure CER, and MER for substituting <code>Whisper → WavLM</code> inside the 6-unit code-switched phrase <em>"please open the Whisper model"</em> (3 Han chars + <code>Whisper</code> + 2 Han chars).</p>
+<p>Compare a semantically identical Mandarin–English pair (<em>"we run a Python Transformer model today, great result"</em> differing only in <code>Python</code>/<code>python</code> casing and punctuation) under unsafe whitespace WER, raw CER, and standard MER. Next, hand-compute whitespace WER, pure CER, and MER for substituting <code>Whisper → WavLM</code> inside the 6-unit code-switched phrase <em>"please open the Whisper model"</em> (3 Han chars + <code>Whisper</code> + 2 Han chars).</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
 <p>Equivalent pair: whitespace WER <code>2/5 = 40.00%</code>, raw case/punctuation CER <code>3/33 = 9.09%</code>, standard MER <code>0/16 = 0.00%</code>. Single English word substitution: whitespace WER <code>1/3 = 33.33%</code>, pure CER <code>6/12 = 50.00%</code>, standard MER <code>1/6 = 16.67%</code>.</p>
@@ -294,7 +294,7 @@ window.MathJax = {
 </details>
 <p><a id="e15-09"></a></p>
 <h4 id="e15-09-heading">E15-09 <code>[Warm-up · Pencil &amp; Paper]</code>: Red Line 3 — Lookahead Causality &amp; Hop-Normalized RTF Audit</h4>
-<p><em>Cross-chapter spiral link: connects <a href="21_appendix-symbols-math.html#e21-08">Appendix A E21-08</a>.</em></p>
+<p><em>Cross-chapter spiral link: connects <a href="ex21_appendix-symbols-math.html#e21-08">Appendix A E21-08</a>.</em></p>
 <p>With hop $D_{\mathrm{hop}}=80\ \mathrm{ms}$, window $D_{\mathrm{win}}=320\ \mathrm{ms}$, single-stream time <code>65 ms</code>, lookahead $L_{\mathrm{la}}=2$ frames, and $T(C)=65(1+0.08(C-1))$, compute real $\mathrm{RTF}_{\mathrm{hop}}$, algorithmic latency, and fake $\mathrm{RTF}_{\mathrm{win}}$ at $C=1$ and $C=6$ via Eq. <code>(15-1)</code>, comparing with zero-lookahead 4.4 ms <code>T-Mimi</code>.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
@@ -323,10 +323,10 @@ window.MathJax = {
 </details>
 <p><a id="e15-14"></a></p>
 <h4 id="e15-14-heading">E15-14 <code>[★ Advanced · Zero-GPU Lab]</code>: Bradley–Terry MLE &amp; 200-Resample Bootstrap 95% CIs</h4>
-<p>Run <code>E15-14</code> (seed <code>2026</code>, 6 models, 600 matches, true $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$) via Eq. <code>(15-11)</code>–<code>(15-15)</code> to check Newton gradient infinity norm, Elo scores, 200-bootstrap 95% CI widths, and #1/#2 vs. #2/#3 separation.</p>
+<p>Run <code>E15-14</code> (seed <code>2026</code>, 6 models, 600 matches, true $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$) via Eqs. <code>(15-11)</code>, <code>(15-12)</code>, and <code>(15-15)</code> to check Newton gradient infinity norm, Elo scores, 200-bootstrap 95% CI widths, and #1/#2 vs. #2/#3 separation.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Gradient infinity norm <strong><code>1.18e-14</code></strong>; Elos <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>; 95% CI widths <code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code>. #1 vs. #2 (<code>109.3</code> gap) separate cleanly, whereas #2 vs. #3 (<code>16.4</code> gap) overlap—judge exact pair significance via the paired-difference 95% CI.</p>
+<p>Gradient infinity norm converges to zero (machine precision); Elos <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>; 95% CI widths <code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code>. #1 vs. #2 (<code>109.3</code> gap) separate cleanly, whereas #2 vs. #3 (<code>16.4</code> gap) overlap—judge exact pair significance via the paired-difference 95% CI.</p>
 </details>
 <p><a id="e15-15"></a></p>
 <h4 id="e15-15-heading">E15-15 <code>[★ Advanced · Zero-GPU Lab]</code>: Proxy Calibration Curves &amp; Near-Human Ceiling Rank Inversion</h4>
@@ -340,7 +340,7 @@ window.MathJax = {
 <p>In 12D Gaussians with reference $\mathcal{N}(\mathbf{0}, \mathbf{I}_{12})$ and generated distribution shifted by $\Delta\mu=0.5$, $\sigma_g=1.25$ on the first 4 dimensions, hand-compute true FAD via Eq. <code>(15-16)</code>–<code>(15-17)</code>, then run <code>E15-16</code> comparing $n=40$, $n=800$, $1/n$-extrapolated $\mathrm{FAD}_\infty$, and rank-deficient $n=8\lt 12$.</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$; naive $n=40$ inflates to <strong><code>3.9252</code></strong> (<code>+2.6752</code> bias), $n=800$ sits at <code>1.4647</code>; linear extrapolation ($R^2=\mathbf{0.9975}$) recovers $\mathrm{FAD}_\infty = \mathbf{1.3058}$ (<code>98%</code> error cut to <strong><code>0.0558</code></strong>); rank-deficient $n=8$ clips <code>-8.08e-16</code> cleanly to <strong><code>12.1162</code></strong>.</p>
+<p>Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$; naive $n=40$ inflates to <strong><code>3.9252</code></strong> (<code>+2.6752</code> bias), $n=800$ sits at <code>1.4647</code>; linear extrapolation ($R^2=\mathbf{0.9975}$) recovers $\mathrm{FAD}_\infty = \mathbf{1.3058}$ (<code>98%</code> error cut to <strong><code>0.0558</code></strong>); rank-deficient $n=8$ clips the tiny negative machine-precision eigenvalue cleanly to zero, yielding <strong><code>12.1162</code></strong>.</p>
 </details>
 </details>
 <hr />
@@ -348,7 +348,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex14_streaming-serving-edge.html">← Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="ex16_safety-watermarking-privacy.html">Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

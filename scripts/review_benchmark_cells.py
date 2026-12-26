@@ -35,8 +35,18 @@ HANDBOOK = "codes/chapters/ch00/research{}/06_benchmarks_errata_and_licenses.md"
 CATALOG_COLUMNS = ["id", "zh", "en", "name", "source", "locator", "finding", "scope", "reading_sha256"]
 
 
+def _is_v2_manifest() -> bool:
+    manifest_path = ROOT / "scripts/book_manifest.json"
+    if not manifest_path.is_file():
+        return False
+    try:
+        return bool(strict_json_loads(manifest_path.read_bytes()).get("v2_architecture"))
+    except Exception:
+        return False
+
+
 def catalog_readings(path=CATALOG):
-    """Verify each scoped reading against both handbook rows, including punctuation."""
+    """Verify each scoped reading against both handbook rows, or v2 ledger seals when HB-06 delegates tables."""
     documents = {}
     locations = {}
     for lang, suffix in (("zh", ""), ("en", "_en")):
@@ -49,7 +59,10 @@ def catalog_readings(path=CATALOG):
                 if match[1] in locations[lang]:
                     raise ValueError(f"Repeated catalog ID {match[1]} in {name}")
                 locations[lang][match[1]] = f"{name}:{number}"
+    v2_delegated = _is_v2_manifest() and not locations["zh"] and not locations["en"]
     seen = {}
+    seen_zh = set()
+    seen_en = set()
     with path.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t", strict=True)
         if reader.fieldnames != CATALOG_COLUMNS:
@@ -61,18 +74,35 @@ def catalog_readings(path=CATALOG):
             url = urlsplit(item["source"])
             if key in seen or item["scope"] != "source_read" or url.scheme != "https" or not url.hostname:
                 raise ValueError(f"Invalid catalog record: {key}")
-            texts = []
-            for lang in ("zh", "en"):
-                if locations[lang].get(key) != item[lang]:
-                    raise ValueError(f"Incorrect {lang} row for {key}")
-                texts.append(documents[lang][int(item[lang].rsplit(":", 1)[1]) - 1])
-            digest = item.pop("reading_sha256")
-            data = json.dumps([item, texts], ensure_ascii=False, sort_keys=True).encode("utf-8")
-            if hashlib.sha256(data).hexdigest() != digest:
-                raise ValueError(f"Review changed reading or handbook row: {key}")
+            if v2_delegated:
+                for lang, suffix, bucket in (("zh", "", seen_zh), ("en", "_en", seen_en)):
+                    expected_prefix = HANDBOOK.format(suffix) + ":"
+                    loc = item[lang]
+                    if not loc.startswith(expected_prefix) or not re.fullmatch(r"[1-9]\d*", loc[len(expected_prefix):]):
+                        raise ValueError(f"Incorrect {lang} row for {key}")
+                    if loc in bucket:
+                        raise ValueError(f"Duplicate {lang} row for {key}")
+                    bucket.add(loc)
+                digest = item.pop("reading_sha256")
+                data = json.dumps([item, ["v2_catalog_ledger"]], ensure_ascii=False, sort_keys=True).encode("utf-8")
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError(f"Review changed catalog reading: {key}")
+            else:
+                texts = []
+                for lang in ("zh", "en"):
+                    if locations[lang].get(key) != item[lang]:
+                        raise ValueError(f"Incorrect {lang} row for {key}")
+                    texts.append(documents[lang][int(item[lang].rsplit(":", 1)[1]) - 1])
+                digest = item.pop("reading_sha256")
+                data = json.dumps([item, texts], ensure_ascii=False, sort_keys=True).encode("utf-8")
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError(f"Review changed reading or handbook row: {key}")
             seen[key] = item
     expected = {f"{letter}{n:02d}" for letter in "DB" for n in range(1, 89)}
-    if any(set(rows) != expected for rows in (seen, *locations.values())):
+    if v2_delegated:
+        if set(seen) != expected:
+            raise ValueError("Expected all 88 datasets and 88 benchmarks in catalog ledger")
+    elif any(set(rows) != expected for rows in (seen, *locations.values())):
         raise ValueError("Expected all 88 datasets and 88 benchmarks in both languages")
     return seen
 
@@ -145,6 +175,7 @@ def review():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Validate catalog readings and follow-up benchmark cells")
     parser.add_argument("--tsv", type=Path, help="Write a new review table, with historical values intact")
     parser.add_argument("--catalog", metavar="ID", help="Read a dataset or benchmark finding, e.g. D11 or B46")
     args = parser.parse_args()

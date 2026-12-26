@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 C · 关卡 3 进阶数学工具箱（按需查阅） · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -212,7 +212,7 @@ window.MathJax = {
 <tr>
 <td>Kingman/P-K 排队尾延迟、CTMC 轮次生成元与海森 KKT 分配（<a href="#sec-23-5">§23.5</a>、<a href="#sec-23-6">§23.6</a>、<a href="#sec-23-7">§23.7</a>）</td>
 <td><a class="eq-ref" href="#eq-23-45">式 (23-45)</a> ～ <a class="eq-ref" href="#eq-23-60">式 (23-60)</a></td>
-<td><a class="fig-ref" href="#fig-86">图 86</a>、<a class="fig-ref" href="#fig-87">图 87</a>、<a class="fig-ref" href="#fig-142">图 142</a></td>
+<td><a class="fig-ref" href="#fig-86">图 86</a>、<a class="fig-ref" href="#fig-87">图 87</a>、<a class="fig-ref" href="#fig-142">图 142</a>、<a class="fig-ref" href="#fig-svg_ch23_smoothquant_migration">图 23-SVG4</a></td>
 <td><a href="#e23-05"><code>E23-05</code></a>、<a href="#e23-06"><code>E23-06</code></a></td>
 </tr>
 </tbody>
@@ -721,7 +721,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 &= \frac{\Delta_l^2}{24}\,\operatorname{Tr}(\mathbf{H}_l).
 \end{aligned} \tag{23-54}$$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$\Delta_l$ 为量化步长，$N_l$ 为该层参数量；在 12 维全耦合正定海森仿真（$\Delta=0.05$、20,000 次采样）中，理论值 <code>0.01750</code> 与样本均值 <code>0.01753</code> 相对误差仅 <code>0.16%</code>。</p>
+<p><strong>符号速译</strong>：$\Delta_l$ 为量化步长，$N_l$ 为该层参数量；在 12 维全耦合正定海森仿真（$\Delta=0.05$、20,000 次采样）中，理论值与样本均值均收敛至 <code>0.018</code>（相对误差仅 <code>0.16%</code>）。</p>
 </blockquote>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>前置推导：Hutchinson 随机迹估计、重尾步长与严格凸 KKT（式 23-55 ～ 23-58）</summary>
@@ -816,8 +816,8 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <blockquote>
 <p><strong>符号速译</strong>：$\mathbf{X},\mathbf{W}$ 为激活与权重，$\alpha_{\mathrm{sq}}\in[0,1]$ 为迁移强度；取 $\alpha_{\mathrm{sq}}=0.5$ 时由 AM-GM 不等式知 $s_j^*=\sqrt{M_X/M_W}$ 同时最小化缩放后两侧峰值之和与最大值（如 $M_X=64,M_W=1\Rightarrow s_j^*=8$）；任一侧峰值为零时令 $s_j=1$ 跳过。</p>
 </blockquote>
-<figure id="fig-svg_ch23_smoothquant_migration" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_smoothquant_migration.svg" title="点击查看原尺寸图"><img alt="图 23-SVG-2：SmoothQuant 离群通道等价平滑示意图（对角缩放 S⁻¹ / S 把激活单通道尖峰平缓迁移至权重侧）" src="../figures/svg/svg_ch23_smoothquant_migration.svg" /></a><figcaption>图 23-SVG-2：SmoothQuant 离群通道等价平滑示意图（对角缩放 S⁻¹ / S 把激活单通道尖峰平缓迁移至权重侧）</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-svg_ch23_infonce_psd">图 23-SVG-2</a> 导读</em>：左栏激活少数通道竖起尖峰撑宽步长；中栏除 $s_j$ 与乘 $s_j$ 保持 $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ 严格恒等；右栏两侧峰值拉平对齐（如 <code>64</code> 与 <code>1</code> 均衡为各 <code>8</code>）落入 INT8 安全区。</p>
+<figure id="fig-svg_ch23_smoothquant_migration" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_smoothquant_migration.svg" title="点击查看原尺寸图"><img alt="图 23-SVG4：SmoothQuant 离群通道等价平滑示意图（对角缩放 S⁻¹ / S 把激活单通道尖峰平缓迁移至权重侧）" src="../figures/svg/svg_ch23_smoothquant_migration.svg" /></a><figcaption>图 23-SVG4：SmoothQuant 离群通道等价平滑示意图（对角缩放 S⁻¹ / S 把激活单通道尖峰平缓迁移至权重侧）</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch23_smoothquant_migration">图 23-SVG4</a> 导读</em>：左栏激活少数通道竖起尖峰撑宽步长；中栏除 $s_j$ 与乘 $s_j$ 保持 $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ 严格恒等；右栏两侧峰值拉平对齐（如 <code>64</code> 与 <code>1</code> 均衡为各 <code>8</code>）落入 INT8 安全区。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：<a class="eq-ref" href="#eq-23-53">式 (23-53)</a> 与<a class="eq-ref" href="#eq-23-59">式 (23-59)</a> 基于极小点二阶局部近似及跨层误差独立假设；位宽压至极低区间（如 $B_l\le 2\ \mathrm{bit}$）令权重跃出局部二次吸引盆时，静态海森迹会低估真实退化，须结合量化感知训练（QAT）与副语言盲测验收。</p>
 </blockquote>
@@ -944,7 +944,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="章节翻页"><a href="22_appendix-guide.html">← 附录 B · 学习路线、领域地图、六级排障树与综合实战</a><span></span></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

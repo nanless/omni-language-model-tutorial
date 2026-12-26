@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</h1>
 <blockquote>
-<p>本文档为 <a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E14-01 ～ E14-17）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E14-01 ～ E14-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch14</code></li>
@@ -306,7 +306,7 @@ window.MathJax = {
 <h4 id="e14-13-heading">E14-13 <code>[★ 进阶 · 实验 + 手算]</code>：MeanFlow 偏微分恒等式、Shortcut 自洽与单步 LSD 提速</h4>
 <p>运行 <code>chapter13_experiments.py</code> 复现 <code>E14-13</code>（式 <code>14-16</code>～<code>14-18</code>），核验 $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = (0.25, 0.75)$ 的 MeanFlow 残差、$\delta=0.5$ 的 Shortcut 残差与 1 步 LSD / 2 步 MeanFlow 误差；并手算 <code>3.2 ms/NFE</code>、<code>80.0 ms</code> 帧移下 16 步 + $2\times$ CFG、2 步蒸馏与 1 步 LSD 的 RTF。</p>
 <ul>
-<li><strong>参考答案</strong>：MeanFlow 残差 <strong><code>6.36e-11</code></strong>、Shortcut 残差 <strong><code>0.0</code></strong>、1 步 LSD 误差 <strong><code>2.29e-16</code></strong>、2 步 MeanFlow <strong><code>5.55e-17</code></strong>。流式 RTF：16 步 + CFG（32 NFE）<strong><code>1.280</code></strong>（超实时）→ 2 步 <strong><code>0.080</code></strong>（<code>16.0×</code>）→ 1 步 LSD <strong><code>0.040</code></strong>（<strong><code>32.0×</code></strong>）。</li>
+<li><strong>参考答案</strong>：MeanFlow 残差 <strong><code>6.36e-11</code></strong>、Shortcut 残差 <strong><code>0.0</code></strong>，1 步 LSD 与 2 步 MeanFlow 数值误差均为零（机器精度级）。流式 RTF：16 步 + CFG（32 NFE）<strong><code>1.280</code></strong>（超实时）→ 2 步 <strong><code>0.080</code></strong>（<code>16.0×</code>）→ 1 步 LSD <strong><code>0.040</code></strong>（<strong><code>32.0×</code></strong>）。</li>
 </ul>
 <p><a id="e14-14"></a></p>
 <h4 id="e14-14-heading">E14-14 <code>[★ 进阶 · 实验 + 手算]</code>：<code>Triage</code> Prefill 前闭式线性注意力剪枝</h4>
@@ -330,7 +330,7 @@ window.MathJax = {
 <h4 id="e14-17-heading">E14-17 <code>[零 GPU 实验 + 手算]</code>：<code>llama.cpp-omni</code> 滑窗 KV 滞回驱逐与 RoPE 后缀平移不变性</h4>
 <p>系统保留 $N_{\mathrm{keep}}=256$、水位 <code>4000 / 3500</code>，连续输入 45 个 100-token 多模态单元，手算驱逐次数、累计丢弃量与终态 $n_{\mathrm{past}}$；再运行 <code>chapter13_experiments.py</code>（种子 <code>1217</code>，64 维向量，$m=3850, n=3610, N_{\mathrm{disc}}=600$）核验式 <code>(14-23)</code> 平移误差与漏移相位空洞。</p>
 <ul>
-<li><strong>参考答案</strong>：第 38 与第 44 单元各触发 1 次驱逐（共 <strong><code>2</code> 次</strong>，每次弹 6 单元 <code>600</code> token，累计丢弃 <strong><code>1200</code></strong>，偏移量 <code>1200</code>），第 45 单元后终态 $n_{\mathrm{past}} = \mathbf{3556}$；左移后误差 <strong><code>4.09e-13</code></strong>，漏移空洞畸变 <strong><code>2.6508</code></strong>。</li>
+<li><strong>参考答案</strong>：第 38 与第 44 单元各触发 1 次驱逐（共 <strong><code>2</code> 次</strong>，每次弹 6 单元 <code>600</code> token，累计丢弃 <strong><code>1200</code></strong>，偏移量 <code>1200</code>），第 45 单元后终态 $n_{\mathrm{past}} = \mathbf{3556}$；左移后内积误差为零（机器精度级），漏移空洞畸变 <strong><code>2.6508</code></strong>。</li>
 </ul>
 </details>
 <blockquote>
@@ -347,7 +347,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex13_audio-reinforcement-learning.html">← 习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="ex15_evaluation-benchmarks-selection.html">习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

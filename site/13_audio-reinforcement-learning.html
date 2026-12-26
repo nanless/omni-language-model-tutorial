@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -458,7 +458,7 @@ $$</p>
 \tag{13-11}
 $$</p>
 <p>其中 $g_{t,v} = -\ln(-\ln u_{t,v})$ 为标准 Gumbel 噪声（加噪取 <code>argmax</code> 精确等价按原 Softmax 抽奖），$T_g > 0$ 为松弛温度，$\tilde{\mathbf{e}}_t = (\hat{\mathbf{y}}_t^{\mathrm{ST}})^\top \mathbf{E}_{\mathrm{MTR}}$ 为查表嵌入。<strong>直通估计器就一句话</strong>：前向算损失时 $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = 0$，送进冻结 MTR 的是纯硬独热 token；反向求导时只剩 $+\tilde{\mathbf{y}}_t$ 活着，梯度借道软 Softmax 完好穿回 $\mathbf{z}_t$！</p>
-<p>原论文 Table 2 报告 DiffRO 在 <code>CosyVoice 2.0-SFT</code> 上把英文 <code>seed-tts-eval</code> WER 从 <code>4.26%</code>（DPO 为 <code>3.28%</code>）压至 <strong><code>2.57%</code></strong>。关键旋钮在于温度 $T_g$（<code>E13-04</code>）：$T_g = 0.1$ 过冷会让直通方差飙到 REINFORCE 基线的 <strong><code>23×</code></strong>；$T_g = 4.0$ 过热又导致前向失真、偏差激增；<strong><code>$T_g \in [0.5, 1.0]$</code> 是最佳作业甜点</strong>（$T_g = 1.0$ 时直通与纯软方差分别低于 REINFORCE <code>1.3×</code> 与 <code>5.1×</code>，梯度方向余弦 <code>0.97</code>）。此外，冻结 MTR 只看离散 token，仍须抽检解码波形以防声码器还原失真。</p>
+<p>原论文 Table 2 报告 DiffRO 在 <code>CosyVoice 2.0-SFT</code> 上把英文 <code>seed-tts-eval</code> WER 从 <code>4.26%</code>（DPO 为 <code>3.28%</code>）压至 <strong><code>2.57%</code></strong>。关键旋钮在于温度 $T_g$（<code>E13-04</code>）：$T_g = 0.1$ 过冷会让直通方差飙到 REINFORCE 基线的 <strong><code>23×</code></strong>；$T_g = 4.0$ 过热又导致前向失真、偏差激增；<strong>$T_g \in [0.5, 1.0]$ 是最佳作业甜点</strong>（$T_g = 1.0$ 时直通与纯软方差分别低于 REINFORCE <code>1.3×</code> 与 <code>5.1×</code>，梯度方向余弦 <code>0.97</code>）。此外，冻结 MTR 只看离散 token，仍须抽检解码波形以防声码器还原失真。</p>
 <figure id="fig-57" class="book-figure"><a class="figure-original" href="../figures/fig57_ch11_diffro_gumbel_temp.png" title="点击查看原尺寸图"><img loading="lazy" alt="图57 DiffRO 温度权衡（前向离散度与反向直通方差）及音频原生离散直通与流匹配/扩散 RL 三路线对比" src="../figures/fig57_ch11_diffro_gumbel_temp.png" /></a><figcaption>图57 DiffRO 温度权衡（前向离散度与反向直通方差）及音频原生离散直通与流匹配/扩散 RL 三路线对比</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-57">图 57</a></strong>：① 左栏 <code>(a)</code> 绿/蓝线与红虚线（REINFORCE 基线）直观展示温度剪刀叉——低温方差冲天、高温前向失真；② 淡绿带 $T_g \in [0.5, 1.0]$ 双双压过基线红线，为工程甜点；③ 右栏 <code>(b)</code> 并列音频原生三路线：<code>DiffRO</code>（离散 token 直通）、<code>FlowTTS-GRPO</code>（连续流加噪求似然）与 <code>DiffusionNFT</code>（前向速度场正拉负推）。</p>
 <h3 id="sec-13-2-4">13.2.4 策略门控升级（DAPO / Dr. GRPO / SAPO / CISPO）与音频原生流匹配 RL</h3>
@@ -821,7 +821,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

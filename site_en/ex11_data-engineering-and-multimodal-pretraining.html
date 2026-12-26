@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Workbook: Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</h1>
 <blockquote>
-<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a> (<strong>8</strong> exercises: <code>E11-01–E11-06</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a> (<strong>8</strong> exercises: <code>E11-01–E11-08</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
 <ul>
 <li><strong>Back to chapter</strong>: <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch11</code></li>
@@ -220,7 +220,7 @@ window.MathJax = {
 <tr>
 <td><strong>T3 Mechanism Lab</strong></td>
 <td><code>E11-05</code>–<code>E11-07</code></td>
-<td>§11.4.2–§11.5, Eqs. <code>(11-6)</code>–<code>(11-12)</code></td>
+<td>§11.4.2–§11.5, Eqs. <code>(11-6)</code>–<code>(11-9)</code>, <code>(11-11)</code>–<code>(11-12)</code></td>
 <td>Verify AV sync window, 10-gen synthetic collapse, 4-modality balance, and replay knee</td>
 </tr>
 <tr>
@@ -233,7 +233,7 @@ window.MathJax = {
 </table></div>
 <p><a id="e11-01"></a></p>
 <h4 id="e11-01-heading">E11-01: <code>[T1 Warmup · Paper + Script]</code> Speech vs. Text Information Density, Scaling-Law Budget, and SALAD Forward KL Alignment</h4>
-<p>Using a 1,000-hour English baseline (<code>3.5 tok/s</code> text, $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$) with Eqs. <code>(11-1)</code> and <code>(11-2)</code>: (1) compare $\eta_{\mathrm{sem}}$, total tokens, and equal-loss compute multiplier across 12.5 Hz 1-codebook ($V=2048$), 12.5 Hz 8-codebook Mimi ($V=2048$), and 50.0 Hz 8-codebook RVQ ($V=1024$); (2) under $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$), compare pure-text optimal $(N^*, D^*, L^*)$ vs. 50 Hz 8-codebook pure speech; (3) verify SALAD combined loss and analytic logit-gradient error on the deterministic <code>(B=4, V=6)</code> batch ($\lambda_{\mathrm{ce}} = 0.25$). Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en</code>.</p>
+<p>Using a 1,000-hour English baseline (<code>3.5 tok/s</code> text, $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$) with Eqs. <code>(11-1)</code> and <code>(11-2)</code>, run three checks. (1) Compare $\eta_{\mathrm{sem}}$, total tokens, and equal-loss compute multiplier across 12.5 Hz 1-codebook ($V=2048$), 12.5 Hz 8-codebook Mimi ($V=2048$), and 50.0 Hz 8-codebook RVQ ($V=1024$). (2) Under $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$), compare pure-text optimal $(N^*, D^*, L^*)$ vs. 50 Hz 8-codebook pure speech. (3) Verify SALAD combined loss and analytic logit-gradient error on the deterministic <code>(B=4, V=6)</code> batch ($\lambda_{\mathrm{ce}} = 0.25$). Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en</code>.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
 <ul>
@@ -244,12 +244,12 @@ window.MathJax = {
 </details>
 <p><a id="e11-02"></a></p>
 <h4 id="e11-02-heading">E11-02: <code>[T2 Derivation · Paper + Script]</code> 10-Clip Emilia <code>S1–S6</code> Wild-Audio Curation Funnel and DNSMOS Proxy Error</h4>
-<p>Run <code>S1–S6</code> on the 10 simulated clips <code>C01</code>–<code>C10</code> (<code>180.0 s</code> / <code>0.0500 h</code>) from §11.3.1 (clipping <code>&lt;0.10%</code>, post-sep <code>SNR &gt;= 2 dB</code>, overlap <code>&lt;= 0.20</code>, duration <code>3–30 s</code>, <code>DNSMOS &gt;= tau_dns</code> and <code>SNR &gt;= 10 dB</code>, <code>WER &lt;= 0.25</code>): (1) at $\tau_{\mathrm{dns}} = 3.0$, trace per-stage retention, $r_k$, Eq. <code>(11-3)</code> product identity, and precision/recall/F1; (2) sweep $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ and compute Eq. <code>(11-4)</code> false-rejection rates for $q = 3.20$ ($\sigma_q = 0.18$) at <code>3.0</code> vs. <code>3.5</code>; (3) compute clean hours from <code>500,000 h</code> raw crawl with pass ratios <code>(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)</code>. Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace --lang en</code>.</p>
+<p>Run <code>S1–S6</code> on the 10 simulated clips <code>C01</code>–<code>C10</code> (<code>180.0 s</code> / <code>0.0500 h</code>) from §11.3.1 (clipping <code>&lt;0.10%</code>, post-sep <code>SNR &gt;= 2 dB</code>, overlap <code>&lt;= 0.20</code>, duration <code>3–30 s</code>, <code>DNSMOS &gt;= tau_dns</code> and <code>SNR &gt;= 10 dB</code>, <code>WER &lt;= 0.25</code>). (1) At $\tau_{\mathrm{dns}} = 3.0$, trace per-stage retention, $r_k$, Eq. <code>(11-3)</code> product identity, and precision/recall/F1. (2) Sweep $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ and compute Eq. <code>(11-4)</code> false-rejection rates for $q = 3.20$ ($\sigma_q = 0.18$) at <code>3.0</code> vs. <code>3.5</code>. (3) Compute clean hours from <code>500,000 h</code> raw crawl with pass ratios <code>(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)</code>. Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace --lang en</code>.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
 <ul>
 <li><strong>Hint</strong>: Run separation before scoring (<code>C02</code> climbs from <code>2.45</code> to <code>3.45</code> in <code>S2</code>); false-rejection rate equals $1 - \Phi((q - \tau_{\mathrm{dns}})/\sigma_q)$.</li>
-<li><strong>Key Step</strong>: At $\tau_{\mathrm{dns}} = 3.0$, cumulative retention traces <code>180.0 → 165.0 → 149.0 → 127.0 → 125.0 → 85.0 → 65.0 s</code> (<code>0.018056 h</code>, retaining <code>C02/C09/C10</code>), giving <strong><code>36.1111%</code></strong> total survival (product identity error <code>3.469e-18</code>) and precision/recall/F1 all <strong><code>1.0000</code></strong>.</li>
+<li><strong>Key Step</strong>: At $\tau_{\mathrm{dns}} = 3.0$, cumulative retention traces <code>180.0 → 165.0 → 149.0 → 127.0 → 125.0 → 85.0 → 65.0 s</code> (<code>0.018056 h</code>, retaining <code>C02/C09/C10</code>), giving <strong><code>36.1111%</code></strong> total survival (product identity holds to machine precision) and precision/recall/F1 all <strong><code>1.0000</code></strong>.</li>
 <li><strong>Final Answer</strong>: Sweep precision/recall pairs are <code>2.0</code> (<code>60.0%/100.0%</code>), <code>2.5</code> (<code>75.0%/100.0%</code>), <strong><code>3.0</code> (<code>100.0%/100.0%</code>, <code>q=3.20</code> false-reject <code>13.33%</code>)</strong>, <code>3.5</code> (<code>100.0%/33.33%</code>, <code>C02/C09</code> dropped, Eq. 11-4 false-reject <strong><code>95.22%</code></strong>), and <code>4.0</code> (<code>0.0%/0.0%</code>). The <code>500,000 h</code> budget yields <strong><code>180,267.52 h</code></strong>.</li>
 </ul>
 </details>
@@ -266,7 +266,7 @@ window.MathJax = {
 </details>
 <p><a id="e11-07"></a></p>
 <h4 id="e11-07-heading">E11-07: <code>[T3 Mechanism Lab · Paper + Script]</code> Four-Modality Loss Reweighting, Temperature Mixing, and Text-Replay Pareto Knee</h4>
-<p>Verify Eqs. <code>(11-8)</code>, <code>(11-10)</code>, <code>(11-11)</code>, and <code>(11-12)</code> together: (1) compare text+audio gradient shares and boosts across $\gamma \in \{0, 0.5, 1.0\}$ on <code>35/0/125/5120</code> and <code>40/125/2560</code> batches; (2) sweep $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ for text accuracy, voice tax, bimodal harmonic mean, and Eq. <code>(11-10)</code> drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$); (3) compute rare-dialect oversampling multipliers on <code>[50%, 25%, 15%, 8%, 2%]</code> at $T_{\mathrm{mix}} = 2, 3$. Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace --lang en</code>.</p>
+<p>Verify Eqs. <code>(11-8)</code>, <code>(11-11)</code>, <code>(11-12)</code>, and §11.5.3's replay drift-suppression bound together. (1) Compare text+audio gradient shares and boosts across $\gamma \in \{0, 0.5, 1.0\}$ on <code>35/0/125/5120</code> and <code>40/125/2560</code> batches. (2) Sweep $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ for text accuracy, voice tax, bimodal harmonic mean, and parameter drift bound (scaling with $1-\rho_{\mathrm{txt}}$ and dampened by isolation $\mu_{\mathrm{iso}}$; cf. MoLoRA $\mu_{\mathrm{iso}} \to \infty$). (3) Compute rare-dialect oversampling multipliers on <code>[50%, 25%, 15%, 8%, 2%]</code> at $T_{\mathrm{mix}} = 2, 3$. Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace --lang en</code>.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
 <ul>
@@ -277,7 +277,7 @@ window.MathJax = {
 </details>
 <p><a id="e11-08"></a></p>
 <h4 id="e11-08-heading">E11-08: <code>[T4 System Design · Paper + Script]</code> ARIA Adaptive Rate Interleaving and WebDataset / <code>varlen</code> Packing Calculator</h4>
-<p>Budget three systems metrics: (1) <strong>ARIA (Eq. <code>11-9</code>)</strong> at $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$, clamp <code>[2.0, 6.0]</code>, rates <code>(5.0, 3.5, 1.5, 8.0) tok/s</code>—find per-chunk audio tokens, total length, and worst wait; (2) <strong>Storage throughput</strong> on <code>100,000</code> clips of <code>256 KiB</code> comparing POSIX (<code>3</code> IOPS/file, <code>3,000 IOPS</code> cap) vs. WebDataset (<code>1,000</code> clips/shard, <code>1,200 MiB/s</code>, <code>0.5 ms</code> open); (3) <strong><code>varlen</code> packing</strong> on <code>[4, 6, 5, 40] s</code> (<code>12.5 Hz</code>) and <code>512</code> heavy-tailed clips (<code>2048</code> bins) for waste, speedup, and cross-sample leakage. Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace --lang en</code>.</p>
+<p>Budget three systems metrics. (1) <strong>ARIA (Eq. <code>11-9</code>)</strong>: at $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$, clamp <code>[2.0, 6.0]</code>, rates <code>(5.0, 3.5, 1.5, 8.0) tok/s</code>, find per-chunk audio tokens, total length, and worst wait. (2) <strong>Storage throughput</strong>: on <code>100,000</code> clips of <code>256 KiB</code>, compare POSIX (<code>3</code> IOPS/file, <code>3,000 IOPS</code> cap) vs. WebDataset (<code>1,000</code> clips/shard, <code>1,200 MiB/s</code>, <code>0.5 ms</code> open). (3) <strong><code>varlen</code> packing</strong>: on <code>[4, 6, 5, 40] s</code> (<code>12.5 Hz</code>) and <code>512</code> heavy-tailed clips (<code>2048</code> bins), check waste, speedup, and cross-sample leakage. Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace --lang en</code>.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
 <ul>
@@ -303,7 +303,7 @@ window.MathJax = {
 <h4 id="e11-06-heading">E11-06: <code>[T3 Mechanism Lab · Paper + Script]</code> Recursive Synthetic Model Collapse Gen 0 to Gen 10 Evolution and Fixed Point</h4>
 <p>Under Eq. <code>(11-7)</code> with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mathrm{eff}} = 100$, track 10-generation trajectories and steady-state fixed points for $\rho_{\mathrm{real}} \in \{0.00, 0.25, 0.50\}$, and verify the $\alpha = 0.82$ case at Gen 8 ($\rho = 0$) and steady state ($\rho = 0.30$). Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-06 --trace --lang en</code>.</p>
 <ul>
-<li><strong>Reference Answer</strong>: $\alpha_{\mathrm{eff}} = \mathbf{0.8415}$; at $\rho = 0.00$, Gen 10 is <strong><code>0.178050</code></strong> and fixed point <strong><code>0.000000</code></strong>; at $\rho = 0.25$, Gen 10 is <strong><code>0.680968</code></strong> vs. fixed point <strong><code>0.677736</code></strong> (gap <code>0.003231</code>); at $\rho = 0.50$, Gen 10 is <strong><code>0.863209</code></strong> vs. fixed point <strong><code>0.863185</code></strong> (gap <code>2.40e-05</code>); max closed-form vs. recursive error is <strong><code>1.11e-16</code></strong>. At $\alpha = 0.82$, Gen 8 ($\rho = 0$) is <strong><code>20.4414%</code></strong> and steady state ($\rho = 0.30$) is <strong><code>70.4225%</code></strong>.</li>
+<li><strong>Reference Answer</strong>: $\alpha_{\mathrm{eff}} = \mathbf{0.8415}$; at $\rho = 0.00$, Gen 10 is <strong><code>0.178050</code></strong> and fixed point <strong><code>0.000000</code></strong>; at $\rho = 0.25$, Gen 10 is <strong><code>0.680968</code></strong> vs. fixed point <strong><code>0.677736</code></strong> (gap <code>0.003231</code>); at $\rho = 0.50$, Gen 10 is <strong><code>0.863209</code></strong> vs. fixed point <strong><code>0.863185</code></strong> (gap <code>2.40e-05</code>); closed-form and recursive trajectories match to machine precision. At $\alpha = 0.82$, Gen 8 ($\rho = 0$) is <strong><code>20.4414%</code></strong> and steady state ($\rho = 0.30$) is <strong><code>70.4225%</code></strong>.</li>
 </ul>
 </details>
 <blockquote>
@@ -314,7 +314,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex10_voice-agent-engineering.html">← Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="ex12_multimodal-sft-and-preference.html">Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

@@ -1,6 +1,8 @@
 # Workbook: Chapter 10: End-to-End Voice Agent Engineering & Economics
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 10: End-to-End Voice Agent Engineering & Economics](../chapters_en/10_voice-agent-engineering.md) (**18** exercises: `E10-02–E10-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex10_voice-agent-engineering.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 10: End-to-End Voice Agent Engineering & Economics](../chapters_en/10_voice-agent-engineering.md) (**18** exercises: `E10-01–E10-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 10: End-to-End Voice Agent Engineering & Economics](../chapters_en/10_voice-agent-engineering.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch10`
@@ -55,13 +57,13 @@ Total utterance length is `7,999.2 ms`, synthesized in `1,199.9 ms`, leaving `5,
 
 #### E10-13: `[T3 Cost & Rollback · Paper + Script]` Native S2S Quadratic Context Billing, Cache-Miss Spike & Dual-Layer Comparison
 
-**Problem** (Pen-and-paper + script verification): Using `gpt-realtime-2.1` list rates (audio in/cached/out `USD 32 / USD 0.40 / USD 64` per 1M tokens; text `USD 4 / USD 0.40 / USD 24`; system prompt `1,000` tokens) and Eqs. `(10-14)`–`(10-15)`, evaluate a 5-minute standard call (`1,200` fresh input audio tokens, `2,400` output audio tokens, `40` output text tokens per turn): (1) 10-turn cached vs. cache-miss per-minute cost and multiplier; (2) slicing the same audio into 25 cache-miss turns; (3) compare against `mini` cached (`USD 10 / USD 0.30 / USD 20`) and `gpt-live-1.1 / 1.2` dual-layer billing (audio front-end `USD 0.050/min` + assumed cached backend `USD 0.008/min`; `gpt-live-1.2` audiovisual front-end `USD 0.070/min`).
+**Problem** (Pen-and-paper + script verification): Using `gpt-realtime-2.1` list rates (audio in/cached/out `USD 32 / USD 0.40 / USD 64` per 1M tokens; text `USD 4 / USD 0.40 / USD 24`; system prompt `1,000` tokens) and Eqs. `(10-14)`–`(10-15)`, evaluate a 5-minute standard call (`1,200` fresh input audio, `2,400` output audio, and `40` output text tokens per turn). (1) Find 10-turn cached vs. cache-miss per-minute cost and multiplier. (2) Recompute after slicing the same audio into 25 cache-miss turns. (3) Compare against `mini` cached (`USD 10 / USD 0.30 / USD 20`) and `gpt-live-1.1 / 1.2` dual-layer billing (audio front-end `USD 0.050/min` + assumed cached backend `USD 0.008/min`; `gpt-live-1.2` audiovisual front-end `USD 0.070/min`).
 
 <details><summary>Hint & Reference Solution</summary>
 
 1. **10-turn hit vs. miss**: Re-sent history totals `16,200` audio tokens. Cached total is `USD 0.21568` (**`USD 0.0431/min`**); cache-miss total is `USD 0.7600` (**`USD 0.1520/min`**, a **`3.52×`** jump).
 2. **25-turn fragmented miss**: Re-sent history jumps to `300 × 144 = 43,200` tokens, totaling `USD 1.6840` (**`USD 0.3368/min`**, `7.81×` the 10-turn cached baseline).
-3. **Economy & per-second dual-layer lines**: `mini` cached costs **`USD 0.0134/min`**; `gpt-live-1.1 / 1.2` audio-only full stack runs **`USD 0.0580/min`** (`~USD 0.0780/min` audiovisual for `gpt-live-1.2`). In the script's 10-minute 20-turn check (`1,500` initial prompt, `150` output/turn), `gemini-4-live` is `USD 0.0540/min`, while `gpt-live` runs `USD 0.0563/min` with cached backend and `USD 0.0755/min` uncached.
+3. **Economy & per-second dual-layer lines**: `mini` cached costs **`USD 0.0134/min`**; `gpt-live-1.1 / 1.2` audio-only full stack runs **`USD 0.0580/min`** (`~USD 0.0780/min` audiovisual for `gpt-live-1.2`). In the script's 10-minute 20-turn check (`1,500` initial prompt, `150` output/turn), uncached `gemini-live-1` is `USD 0.0540/min`, while `gpt-live` runs `USD 0.0563/min` with cached backend and `USD 0.0755/min` uncached.
 
 </details>
 
@@ -69,7 +71,7 @@ Total utterance length is `7,999.2 ms`, synthesized in `1,199.9 ms`, leaving `5,
 
 #### E10-14: `[T3 Cost & Rollback · Paper + Zero-GPU Sim]` Three-Generation Full-Duplex Crossover Audit — Uncached Capping, 95% Implicit Cache & Per-Second Flat Rate
 
-**Problem** (Pen-and-paper + zero-GPU simulation): (1) Audit earlier uncached S2S (`gemini-3.8-live` / `gemini-4-live` / `Nova 2.5 Sonic`, audio `USD 3 / USD 12`, text `USD 0.75 / USD 4.50`) on 30-second turns (`750` fresh input audio, `300` output audio, `80` output text tokens/turn, `1,000`-token system prompt): compute per-minute cost for 10 turns, 40 uncapped turns, 40 turns with `25,000 → 8,000` sliding-window capping (Eq. `(10-16)`), and 10 turns with `1 FPS` low-res video (`70 tok/frame`, `USD 1.00/1M`). (2) Using the `2026-12-25` snapshot, compare `gemini-live-1` (95% implicit cache) against linear per-second endpoints (`Meta Muse USD 0.02/min`, `gpt-live-1.2 USD 0.05/0.07/min`, `Grok Voice 3.0 USD 0.08/min`, `gemini-live-duplex-1 USD 0.09/0.105/min`), finding the exact turns where uncached billing overtakes `USD 0.058/min` (`gpt-live-1.2` audio full stack) and `USD 0.09/min` (`gemini-live-duplex-1`).
+**Problem** (Pen-and-paper + zero-GPU simulation): (1) Audit uncached S2S baselines (`gemini-3.8-live` / uncached `gemini-live-1` / `Nova 2.5 Sonic`, audio `USD 3 / USD 12`, text `USD 0.75 / USD 4.50`) on 30-second turns (`750` fresh input audio, `300` output audio, `80` output text tokens/turn, `1,000`-token system prompt). Compute per-minute cost for 10 turns, 40 uncapped turns, 40 turns with `25,000 → 8,000` sliding-window capping (Eq. `(10-16)`), and 10 turns with `1 FPS` low-res video (`70 tok/frame`, `USD 1.00/1M`). (2) Using the `2026-12-25` snapshot, compare `gemini-live-1` (95% implicit cache) against linear per-second endpoints (`Meta Muse USD 0.02/min`, `gpt-live-1.2 USD 0.05/0.07/min`, `Grok Voice 3.0 USD 0.08/min`, `gemini-live-duplex-1 USD 0.09/0.105/min`). Find the exact turns where uncached billing overtakes `USD 0.058/min` (`gpt-live-1.2` audio full stack) and `USD 0.09/min` (`gemini-live-duplex-1`).
 
 <details><summary>Hint & Reference Solution</summary>
 
@@ -82,7 +84,7 @@ Total utterance length is `7,999.2 ms`, synthesized in `1,199.9 ms`, leaving `5,
 
 #### E10-15: `[T3 Cost & Rollback · Paper]` Self-Hosted H100 HBM Ceiling, Dual-Convention Break-Even & Permanent-Loss Boundary
 
-**Problem** (Pen-and-paper): Given an H100 80 GiB SXM at `USD 3.50/hr`, peak bandwidth `3.35 TB/s` (`65%` effective), `35%` diurnal utilization, `USD 15,000/mo` ops overhead, and `USD 0.006/min` FP8 variable cost, use Eqs. `(10-17)`–`(10-18)` to compute: (1) single-step read floor for `13.69 GiB` (`14.7 GB` decimal) FP16 weights; (2) pure compute rates for FP16 continuous duplex (`4.5` streams) vs. FP8 `vLLM-Omni` (`42` streams), the `50,000 min/mo` dual-GPU HA hardware floor, and why FP16 hits the permanent-loss boundary; (3) break-even monthly volume $M^*$ under both `dual_h100_ha_floor` (`USD 5,110/mo` floor) and `h_ha_0` (zero redundancy) against `USD 0.060 / 0.035 / 0.020/min`.
+**Problem** (Pen-and-paper): Consider an H100 80 GiB SXM at `USD 3.50/hr`, peak bandwidth `3.35 TB/s` (`65%` effective), `35%` diurnal utilization, `USD 15,000/mo` ops overhead, and `USD 0.006/min` FP8 variable cost. Using Eqs. `(10-17)`–`(10-18)`, compute three budgets: (1) single-step read floor for `13.69 GiB` (`14.7 GB` decimal) FP16 weights. (2) Pure compute rates for FP16 continuous duplex (`4.5` streams) vs. FP8 `vLLM-Omni` (`42` streams), the `50,000 min/mo` dual-GPU HA hardware floor, and why FP16 hits the permanent-loss boundary. (3) Break-even monthly volume $M^*$ under both `dual_h100_ha_floor` (`USD 5,110/mo` floor) and `h_ha_0` (zero redundancy) against `USD 0.060 / 0.035 / 0.020/min`.
 
 <details><summary>Hint & Reference Solution</summary>
 
@@ -195,7 +197,7 @@ At `450 ms`, `c_crm` writes silently to context; at `900 ms`, `c_flight` queues;
 
 #### E10-11: `[T4 Advanced · Paper]` Gander Cerebellum–Cerebrum Three Primitives & `TaskLedger` Generation Fencing
 
-**Problem** (Pen-and-paper): Create `flight_search` ($g = 1$), then issue `task_send(fork)` followed by `task_send(main)`. Use Eq. `(10-2)` to adjudicate late main callback $r = 1$ vs. fresh $r = 2$; then use Eq. `(10-1)` to tally a 10-second trace (`listen:0, speak:8, speak:4, listen:0, interrupt:0, speak:12, listen:0, speak:6, listen:0, speak:9`) and compute $N_{\mathrm{tot}}$.
+**Problem** (Pen-and-paper): Create `flight_search` ($g = 1$), then issue `task_send(fork)` followed by `task_send(main)`. Use §10.1.3's 4-line `TaskLedger` generation fence (`fork` callbacks pass directly; `main` callbacks pass iff $r = g$, otherwise drop) to adjudicate late main callback $r = 1$ vs. fresh $r = 2$; then use Eq. `(10-1)` to tally a 10-second trace (`listen:0, speak:8, speak:4, listen:0, interrupt:0, speak:12, listen:0, speak:6, listen:0, speak:9`) and compute $N_{\mathrm{tot}}$.
 
 <details><summary>Reference Solution</summary>
 

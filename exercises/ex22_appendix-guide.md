@@ -1,5 +1,7 @@
 # 配套习题册 · 附录 B · 学习路线、领域地图、六级排障树与综合实战
 
+🌐 **简体中文** ｜ [English](../exercises_en/ex22_appendix-guide.md)
+
 > 本文档为 [附录 B · 学习路线、领域地图、六级排障树与综合实战](../chapters/22_appendix-guide.md) 的独立配套习题与零 GPU 分层解析（共 **12** 道题：E22-01 ～ E22-12）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
 >
 > - **返回主干正文**：[附录 B · 学习路线、领域地图、六级排障树与综合实战](../chapters/22_appendix-guide.md)
@@ -96,7 +98,7 @@ $3.4\ \mathrm{kHz}$ 截断严格低于 $4.0\ \mathrm{kHz}$ 下界，令清擦音
 <details>
 <summary>提示</summary>
 
-- **解题要点**：回顾[第 3 章 `E03-20`](../chapters/03_neural-codecs-tokenizers.md#e03-20)。每半音 100 音分、每八度 1,200 音分；整体移调轮廓仍在，拉平曲线则丢走向信息。
+- **解题要点**：回顾[第 3 章 `E03-20`](ex03_neural-codecs-tokenizers.md#e03-20)。每半音 100 音分、每八度 1,200 音分；整体移调轮廓仍在，拉平曲线则丢走向信息。
 - **常见误区**：只看英语 WER/UTMOS，漏检汉语四声混淆。
 
 </details>
@@ -200,7 +202,7 @@ $$
 <details>
 <summary>最终答案</summary>
 
-12.5 Hz 将长对话 KV 压低 $4\times$。滑窗淘汰后同步执行 `-500` 后缀平移（键移至 3,100、查移至 3,499），点积误差仅 $7.15 \times 10^{-14}$；漏平移则畸变高达 $1.9429$，触发 `L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`。
+12.5 Hz 将长对话 KV 压低 $4\times$。滑窗淘汰后同步执行 `-500` 后缀平移（键移至 3,100、查移至 3,499），点积保持不变（误差为机器精度级）；漏平移则畸变高达 $1.9429$，触发 `L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`。
 
 </details>
 
@@ -402,7 +404,7 @@ $\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$，$\mathcal{D}_{\mathr
 | `E22-03` | Layer 2 | Ch 3 §3.3.4 | 四声 $f_0$ 误差：`357.96` vs. `21.31 cents`（`16.8×`） | `CODEC_TONAL_F0_COLLAPSE` |
 | `E22-04` | Layer 2 | Ch 3, Ch 14 | 边界跳变 `1.70` → OLA `0.047`（降幅 `36.19×`） | `VOCODER_CHUNK_BOUNDARY_CLICK` |
 | `E22-05` | Layer 3 | Ch 6, Ch 19 | TMRoPE 截断 5 s 漂移 `180 ms` vs. 四舍五入 `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
-| `E22-06` | Layer 3 | Ch 6, Ch 14 | 15 min KV `5.49` vs. `1.37 GiB`；RoPE 平移误差 `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
+| `E22-06` | Layer 3 | Ch 6, Ch 14 | 15 min KV `5.49` vs. `1.37 GiB`；RoPE 平移误差归零（机器精度级） | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
 | `E22-07` | Layer 4 | Ch 7, Ch 13 | GRPO $p=0.95$ 坍塌 `66.34%`；长 CoT 音频注意力跌至 `10%` | `GRPO_ZERO_VARIANCE_COLLAPSE` |
 | `E22-08` | Layer 4 | Ch 5, 13, 15 | WER 降 `14.86 pp` 但 MOS 崩 `-0.88`（红线 2 告警） | `REWARD_HACKING_PROSODY_COLLAPSE` |
 | `E22-09` | Layer 5 | Ch 9, Ch 10 | 幻影 token 占比 `85.0%`；代际围栏拦截 `1` 条过时回调 | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE` |

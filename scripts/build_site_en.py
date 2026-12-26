@@ -209,51 +209,58 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
             return match.group(0)
         base_with_q, frag = (href.split("#", 1) + [""])[:2]
         base, query = (base_with_q.split("?", 1) + [""])[:2]
+        norm_base = base[2:] if base.startswith("./") else base
         query_part = f"?{query}" if query else ""
         frag_part = f"#{frag}" if frag else ""
         if not in_research:
-            if base in chapter_map:
-                return f'{attr}={quote_ch}{chapter_map[base]}{query_part}{frag_part}{quote_ch}'
-            if base.startswith(("chapters_en/", "chapters/", "../chapters_en/", "../chapters/")):
-                fname = Path(base).name
+            if norm_base in chapter_map:
+                return f'{attr}={quote_ch}{chapter_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("chapters_en/", "chapters/", "../chapters_en/", "../chapters/")):
+                fname = Path(norm_base).name
                 if fname in chapter_map:
                     return f'{attr}={quote_ch}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
-            if base in exercise_map:
-                return f'{attr}={quote_ch}{exercise_map[base]}{query_part}{frag_part}{quote_ch}'
-            if base.startswith(("exercises_en/", "../exercises_en/", "exercises/", "../exercises/")):
-                fname = Path(base).name
+            if norm_base in exercise_map:
+                return f'{attr}={quote_ch}{exercise_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("exercises_en/", "../exercises_en/", "exercises/", "../exercises/")):
+                fname = Path(norm_base).name
                 if fname in exercise_map:
                     return f'{attr}={quote_ch}{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
-            if base in ("../codes/chapters/ch00/research_en/README.md", "../codes/chapters/ch00/research/README.md"):
-                return f'{attr}={quote_ch}research/index.html{frag_part}{quote_ch}'
-            if base.startswith(("../codes/chapters/ch00/research_en/", "../codes/chapters/ch00/research/")):
-                fname = Path(base).name
+                if fname in ("README.md", "README_EN.md") and exercise_map:
+                    first_ex = next(iter(exercise_map.values()))
+                    return f'{attr}={quote_ch}{first_ex}{query_part}{frag_part}{quote_ch}'
+            if norm_base in ("../codes/chapters/ch00/research_en/README.md", "../codes/chapters/ch00/research/README.md"):
+                return f'{attr}={quote_ch}research/index.html{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("../codes/chapters/ch00/research_en/", "../codes/chapters/ch00/research/")):
+                fname = Path(norm_base).name
                 if fname in research_map:
-                    return f'{attr}={quote_ch}research/{research_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith(("../assets/readme/lab/lab0", "../assets/readme/lab/sim")) and base.endswith(".html"):
+                    return f'{attr}={quote_ch}research/{research_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("../assets/readme/lab/lab0", "../assets/readme/lab/sim")) and norm_base.endswith(".html"):
                 target = _append_lang_en(base_with_q)
                 return f'{attr}={quote_ch}{target}{frag_part}{quote_ch}'
         else:
-            if base in research_map:
-                return f'{attr}={quote_ch}{research_map[base]}{frag_part}{quote_ch}'
-            if base.startswith(("../../../../chapters_en/", "../../../../chapters/")):
-                fname = Path(base).name
+            if norm_base in research_map:
+                return f'{attr}={quote_ch}{research_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("../../../../chapters_en/", "../../../../chapters/")):
+                fname = Path(norm_base).name
                 if fname in chapter_map:
-                    return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith(("../../../../exercises_en/", "../../../../exercises/")):
-                fname = Path(base).name
+                    return f'{attr}={quote_ch}../{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("../../../../exercises_en/", "../../../../exercises/")):
+                fname = Path(norm_base).name
                 if fname in exercise_map:
-                    return f'{attr}={quote_ch}../{exercise_map[fname]}{frag_part}{quote_ch}'
-            if base.startswith(("../../../../assets/readme/lab/lab0", "../../../../assets/readme/lab/sim")) and base.endswith(".html"):
+                    return f'{attr}={quote_ch}../{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
+                if fname in ("README.md", "README_EN.md") and exercise_map:
+                    first_ex = next(iter(exercise_map.values()))
+                    return f'{attr}={quote_ch}../{first_ex}{query_part}{frag_part}{quote_ch}'
+            if norm_base.startswith(("../../../../assets/readme/lab/lab0", "../../../../assets/readme/lab/sim")) and norm_base.endswith(".html"):
                 rel_lab = f"../../{base_with_q[len('../../../../'):]}"
                 return f'{attr}={quote_ch}{_append_lang_en(rel_lab)}{frag_part}{quote_ch}'
-            if base.startswith("../../../../"):
+            if norm_base.startswith("../../../../"):
                 return f'{attr}={quote_ch}../../{base_with_q[len("../../../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../../../"):
+            if norm_base.startswith("../../../"):
                 return f'{attr}={quote_ch}../../codes/{base_with_q[len("../../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../../"):
+            if norm_base.startswith("../../"):
                 return f'{attr}={quote_ch}../../codes/chapters/{base_with_q[len("../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../"):
+            if norm_base.startswith("../"):
                 return f'{attr}={quote_ch}../../codes/chapters/ch00/{base_with_q[len("../"):]}{frag_part}{quote_ch}'
         return match.group(0)
 
@@ -817,20 +824,38 @@ def parse_glossary_bundle_en(
                 "ref": _strip_cjk(strip_md(cells[3])),
             }
 
+    # Load schema/glossary_ssot.json for EN plain takeaways, related labs, and group metadata
+    gl_ssot_path = root / "schema" / "glossary_ssot.json"
+    gl_ssot_by_num: dict[str, dict[str, Any]] = {}
+    if gl_ssot_path.is_file():
+        gl_ssot_raw = json.loads(gl_ssot_path.read_text(encoding="utf-8"))
+        for st in gl_ssot_raw.get("terms") or []:
+            if not isinstance(st, dict):
+                continue
+            sid = str(st.get("id") or "").strip().zfill(3)
+            if sid:
+                gl_ssot_by_num[sid] = st
+
     terms: list[dict[str, Any]] = []
     for num in sorted(set(en_rows.keys()) | set(zh_meta_by_num.keys()), key=int):
         zm = zh_meta_by_num.get(num, {})
         er = en_rows.get(num, {})
-        en_term = er.get("en") or zm.get("en") or f"Term #{num}"
-        def_en = er.get("def_en") or en_term
-        ref = er.get("ref") or zm.get("ref") or ""
+        sr = gl_ssot_by_num.get(num, {})
+        en_term = er.get("en") or zm.get("en") or _strip_cjk(strip_md(str(sr.get("term_en") or ""))) or f"Term #{num}"
+        def_en = er.get("def_en") or _strip_cjk(strip_md(str(sr.get("definition_en") or ""))) or en_term
+        ref = er.get("ref") or zm.get("ref") or _strip_cjk(strip_md(str(sr.get("canonical_chapter") or ""))) or ""
         ref_clean = re.sub(r"\bCh\s*20\s*§\s*21\.3\b", "Ch 20 §20.3", ref)
-        abbr = zm.get("abbr") or site_data_bundle._extract_abbr(en_term, {})
+        abbr = _strip_cjk(strip_md(str(sr.get("abbrev") or ""))) or zm.get("abbr") or site_data_bundle._extract_abbr(en_term, {})
         abbr = _strip_cjk(abbr)
         cat = classify_term(int(zm.get("group") or 0), ref_clean, en_term)
         url = resolve_ref(ref_clean, chapter_by_num)
         initial = initial_bucket(abbr or en_term)
-        plain_def = _strip_cjk(tex_plain(def_en))
+        plain_en = _strip_cjk(tex_plain(strip_md(str(sr.get("plain_en") or "")) or def_en))
+        related_labs = [
+            _strip_cjk(strip_md(str(lid))).lower()
+            for lid in (sr.get("related_labs") or [])
+            if str(lid).strip()
+        ]
         terms.append(
             {
                 "id": f"gl-{num}",
@@ -840,8 +865,12 @@ def parse_glossary_bundle_en(
                 "abbr": abbr,
                 "cat": cat,
                 "category": cat,
+                "group_en": _strip_cjk(strip_md(str(sr.get("group_en") or ""))),
                 "def_en": def_en,
-                "plain": plain_def,
+                "plain": plain_en,
+                "plain_en": plain_en,
+                "related_labs": related_labs,
+                "ssot_anchor": _strip_cjk(strip_md(str(sr.get("anchor") or f"term-{num}"))),
                 "ref": ref_clean,
                 "url": url,
                 "initial": initial,
@@ -964,12 +993,75 @@ def parse_glossary_bundle_en(
                 }
             )
 
+    # Load schema/symbols_ssot.json (strictly zero-CJK EN projection)
+    sym_ssot_path = root / "schema" / "symbols_ssot.json"
+    symbols_ssot_items: list[dict[str, Any]] = []
+    symbol_capsules: dict[str, dict[str, Any]] = {}
+    symbols_ssot_rules: list[dict[str, str]] = []
+    symbols_ssot_ruling: dict[str, Any] = {}
+    if sym_ssot_path.is_file():
+        sym_ssot_raw = json.loads(sym_ssot_path.read_text(encoding="utf-8"))
+
+        def _project_en_only(obj: Any) -> Any:
+            if isinstance(obj, dict):
+                return {
+                    k: _project_en_only(v)
+                    for k, v in obj.items()
+                    if not k.endswith("_zh")
+                }
+            if isinstance(obj, list):
+                return [_project_en_only(v) for v in obj]
+            if isinstance(obj, str):
+                return _strip_cjk(strip_md(obj))
+            return obj
+
+        symbols_ssot_ruling = _project_en_only(sym_ssot_raw.get("red_team_ruling") or {})
+        symbols_ssot_rules = _project_en_only(sym_ssot_raw.get("global_rules_n1_n9") or [])
+        for s_item in sym_ssot_raw.get("symbols") or []:
+            if not isinstance(s_item, dict):
+                continue
+            sid = _strip_cjk(strip_md(str(s_item.get("id") or "")))
+            latex_raw = _strip_cjk(strip_md(str(s_item.get("latex") or "")))
+            sym_plain = _strip_cjk(tex_plain(latex_raw))
+            prim_ch = _strip_cjk(strip_md(str(s_item.get("primary_chapter") or "")))
+            capsule = {
+                "id": sid,
+                "latex": latex_raw,
+                "symbol": sym_plain,
+                "role": _strip_cjk(strip_md(str(s_item.get("role") or ""))),
+                "name_en": _strip_cjk(strip_md(str(s_item.get("name_en") or ""))),
+                "plain_en": _strip_cjk(tex_plain(strip_md(str(s_item.get("plain_en") or "")))),
+                "unit_en": _strip_cjk(tex_plain(strip_md(str(s_item.get("unit_en") or "")))),
+                "forbidden_bare": bool(s_item.get("forbidden_bare", False)),
+                "primary_chapter": prim_ch,
+                "url": resolve_ref(prim_ch, chapter_by_num),
+                "disambiguation_en": _strip_cjk(tex_plain(strip_md(str(s_item.get("disambiguation_en") or "")))),
+            }
+            symbols_ssot_items.append(capsule)
+            if sid:
+                symbol_capsules[sid] = capsule
+
+    # Build strictly-English labs lookup so glossary cards link directly to interactive labs/sims
+    labs_lookup: dict[str, dict[str, str]] = {}
+    for lab_rec in site_data_bundle.extract_lab_records(manifest, root=root):
+        lid = str(lab_rec["id"]).lower()
+        rel_file = str(lab_rec["file"]).lstrip("/")
+        labs_lookup[lid] = {
+            "id": lid,
+            "badge": _strip_cjk(str(lab_rec["badge"])),
+            "title_en": _strip_cjk(str(lab_rec["title_en"])),
+            "chapters": _strip_cjk(str(lab_rec.get("chapters", ""))),
+            "file": rel_file,
+            "url_en": f"../{rel_file}?lang=en",
+        }
+
     tooltip_map: dict[str, dict[str, str]] = {}
     for t in terms:
         entry = {
             "id": t["id"],
             "title": _strip_cjk(tex_plain(t["en"])),
             "def": t["plain"],
+            "plain_en": t["plain_en"],
             "ref": t["ref"],
             "url": f"glossary.html#{t['id']}",
             "chapter_url": t["url"],
@@ -1004,12 +1096,22 @@ def parse_glossary_bundle_en(
         "counts": {
             "terms": len(terms),
             "symbols": len(symbols),
+            "symbols_ssot": len(symbols_ssot_items),
             "collisions": len(collisions),
             "rules": len(rules_n1_n9),
             "tooltips": len(tooltip_map),
+            "labs": len(labs_lookup),
         },
         "terms": terms,
         "symbols": symbols,
+        "symbols_ssot": {
+            "count": len(symbols_ssot_items),
+            "red_team_ruling": symbols_ssot_ruling,
+            "global_rules_n1_n9": symbols_ssot_rules,
+            "symbols": symbols_ssot_items,
+            "capsules": symbol_capsules,
+        },
+        "labs_lookup": labs_lookup,
         "collisions": collisions,
         "rules_n1_n9": rules_n1_n9,
         "tooltip_map": tooltip_map,
@@ -2814,6 +2916,8 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "scripts" / "build_markdown_helpers.py",
         base / "scripts" / "site_search.py",
         base / "docs" / "glossary.md",
+        base / "schema" / "glossary_ssot.json",
+        base / "schema" / "symbols_ssot.json",
         base / "reports" / "snapshots" / "2026-12.json",
         base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
@@ -3276,36 +3380,51 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
   </div>
 
   <section id="tab-wizard" class="eco-panel" data-eco-panel="tab-wizard" aria-label="Scenario Selection Wizard">
-    <p>Select your target workload, latency ceiling, and deployment compliance boundary to narrow down architectures and production guardrails:</p>
-    <div id="eco-wizard" class="eco-wizard-controls">
+    <p>Filter across Scenario × Hardware Budget × Commercial License × Language to get matched open-source stacks, commercial API benchmarks, latency budgets, and chapter/lab links.</p>
+    <div id="eco-wizard" class="eco-wizard-grid">
       <label class="eco-wizard-field">
-        <span>Target Workload</span>
-        <select id="wiz-task" class="wb-select" aria-label="Select target workload">
-          <option value="voice-agent">Real-Time Full-Duplex Voice Agent</option>
-          <option value="asr-subtitle">Multilingual ASR / Live Simultaneous ST</option>
-          <option value="tts-clone">Zero-Shot Voice Cloning / Streaming TTS</option>
-          <option value="audio-reasoning">General Audio Reasoning &amp; Prosody</option>
-          <option value="music-av">Music, Foley SFX &amp; Prompted Separation</option>
+        <span>Target Scenario</span>
+        <select id="wiz-scene" class="wb-select" aria-label="Select target scenario">
+          <option value="ALL">All Scenarios</option>
+          <option value="voice_agent">Full-Duplex Voice Agent / Support</option>
+          <option value="asr">High-Accuracy Streaming ASR</option>
+          <option value="tts">Zero-Shot &amp; Streaming TTS</option>
+          <option value="omni">Omni-Modal AV Understanding</option>
+          <option value="music_av">Music, Foley SFX &amp; AV Generation</option>
+          <option value="edge_offline">Mobile / On-Device Offline Stack</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>Latency Ceiling</span>
-        <select id="wiz-latency" class="wb-select" aria-label="Select latency ceiling">
-          <option value="sub-400">Strict Real-Time (V2V &lt; 400 ms)</option>
-          <option value="sub-1000">Interactive (&lt; 1,000 ms)</option>
-          <option value="offline">Offline Batch (Throughput First)</option>
+        <span>Hardware Budget</span>
+        <select id="wiz-hw" class="wb-select" aria-label="Select hardware budget">
+          <option value="ALL">Any Hardware Budget</option>
+          <option value="api_only">Zero GPU (Commercial API Only)</option>
+          <option value="edge_cpu_8g">Edge CPU / Mobile / &lt;= 8 GB VRAM</option>
+          <option value="single_24g">Single 24 GB GPU (RTX 4090 / L4)</option>
+          <option value="datacenter_80g">Datacenter 80 GB+ (A100 / H100)</option>
         </select>
       </label>
       <label class="eco-wizard-field">
-        <span>Deployment &amp; License Boundary</span>
-        <select id="wiz-deploy" class="wb-select" aria-label="Select deployment boundary">
-          <option value="cloud-api">Commercial Cloud APIs</option>
-          <option value="self-host-commercial">Self-Hosted (Commercial-Safe)</option>
-          <option value="research-any">Research / Evaluation (All Weights)</option>
+        <span>Commercial License</span>
+        <select id="wiz-lic" class="wb-select" aria-label="Select commercial license boundary">
+          <option value="ALL">Any License</option>
+          <option value="strict_commercial">Strict Commercial (Green Apache/MIT)</option>
+          <option value="threshold_ok">Threshold / Community OK (Green+Yellow)</option>
+          <option value="research_only">Academic / Research OK</option>
+        </select>
+      </label>
+      <label class="eco-wizard-field">
+        <span>Language Scope</span>
+        <select id="wiz-lang" class="wb-select" aria-label="Select language scope">
+          <option value="ALL">All Languages</option>
+          <option value="zh_en">Mandarin + ZH/EN Code-Switching</option>
+          <option value="en_only">English Primary</option>
+          <option value="multilingual">Multilingual (30+ languages)</option>
         </select>
       </label>
     </div>
-    <div id="eco-wizard-result" class="eco-wizard-result" aria-live="polite"></div>
+    <div id="wiz-status" class="wb-status" aria-live="polite">Loading scenario recommendations...</div>
+    <div id="wiz-results" class="eco-recipe-list"></div>
   </section>
 
   <section id="tab-pricing" class="eco-panel" data-eco-panel="tab-pricing" aria-label="Full Pricing and Three-Track Cost Calculator" hidden>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 10: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -110,7 +110,7 @@ window.MathJax = {
 <li><a href="#sec-10-5">10.5 [★★ Advanced] &lt;100 ms Persistent Memory &amp; Dual-Channel Forensic QA</a></li>
 <li><a href="#sec-10-6">10.6 Failure-Boundary Summary &amp; 18 Zero-GPU Exercises (E10-01 – E10-18)</a></li>
 <li><a href="#sec-10-6-1">10.6.1 Master Failure-Boundary Table of Core Engineering Mechanisms</a></li>
-<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E10-02 – E10-18, 18 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E10-01 – E10-18, 18 Exercises)</a></li>
 <li><a href="#h2-further-reading-core-references">Further Reading &amp; Core References</a></li>
 </ul>
 </li>
@@ -534,7 +534,7 @@ $$</p>
 <ol>
 <li><strong>Lock Before Truncating (<code>EOT -&gt; Lock</code>)</strong>: The instant EOT or barge-in arbitration triggers, halt downlink audio, sample final <code>played_ms</code> (or freeze confirmed <code>mark</code> receipts), and acquire a write lock pausing background compaction so no sliding-window trimmer can touch the active turn.</li>
 <li><strong>Rollback Sets the Irreversible Commit Barrier (<code>played_ms -&gt; Commit Barrier</code>)</strong>: Truncate unplayed phantom text and audio buffers via <a class="eq-ref" href="#eq-10-10">Eq. (10-10)</a>, bump the tool generation fence, and advance the global read-only <strong>Commit Barrier</strong> to the client-verified playback boundary. <strong>Anything ahead of the Commit Barrier (unplayed confirmation buffers) remains <em>uncommitted</em> and is strictly barred from permanent summarization, vector indexing, or long-term memory extraction.</strong></li>
-<li><strong>Atomic Downcast, Summarization &amp; KV Eviction Behind the Barrier (<code>Compact &amp; Evict</code>)</strong>: Only after the Commit Barrier advances may compaction process stale turns strictly behind it in one atomic checkpoint—first downcasting expensive raw audio tokens into compact text transcripts (keeping concise paralinguistic tags like <code>[tone:urgent]</code> when needed), next distilling older turns into structured fact summaries (order IDs, dates, constraints), and finally evicting those evicted segments from GPU KV cache while keeping the pinned system prefix intact to preserve cache hit rates and prevent dirty memory solidification.</li>
+<li><strong>Atomic Downcast, Summarization &amp; KV Eviction Behind the Barrier (<code>Compact &amp; Evict</code>)</strong>: Only after the Commit Barrier advances may compaction process stale turns strictly behind it in one atomic checkpoint—first downcasting expensive raw audio tokens into compact text transcripts (keeping concise paralinguistic tags like <code>[tone:urgent]</code> when needed), next distilling older turns into structured fact summaries (order IDs, dates, constraints), and finally evicting those summarized segments from GPU KV cache while keeping the pinned system prefix intact to preserve cache hit rates and prevent dirty memory solidification.</li>
 </ol>
 <p>Use this review table to catch ordering violations before they ship:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Reversed / Unsafe Ordering / Real Production Outage Triggered)"><table>
@@ -809,13 +809,13 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E10-02 – E10-18, 18 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E10-01 – E10-18, 18 Exercises)</h3>
 <blockquote>
-<p>To keep the core chapter focused on physical intuition without spoiling answers inline, all <strong>18 zero-GPU exercises (<code>E10-02 – E10-18</code>)</strong> live in Volume III.</p>
+<p>To keep the core chapter focused on physical intuition without spoiling answers inline, all <strong>18 zero-GPU exercises (<code>E10-01 – E10-18</code>)</strong> live in Volume III.</p>
 <ul>
 <li><strong>10-second audible failure micro-toy (<code>toy07</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 07</code> to compare full-duplex barge-in rollback and echo forensics firsthand (supports <code>--in your_voice.wav</code> and <code>--student</code> checks).</li>
 <li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics Workbook (18 exercises)</a></li>
-<li><strong>Check student stubs by ID</strong>: <code>.venv/bin/python scripts/omni_lab.py check E10-02</code> or <code>check ch10</code></li>
+<li><strong>Check student stubs by ID</strong>: <code>.venv/bin/python scripts/omni_lab.py check E10-01</code> or <code>check ch10</code></li>
 </ul>
 <p><strong>3-Sentence Relay Baton (handing off to <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Data Engineering &amp; Multimodal Pretraining</a>)</strong>:</p>
 <ol>
@@ -836,7 +836,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_full-duplex-dialogue.html">← Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

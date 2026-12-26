@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 2 章 · 听觉前端、自监督编码器与跨模态投影</h1>
 <blockquote>
-<p>本文档为 <a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a> 的独立配套习题与零 GPU 分层解析（共 <strong>16</strong> 道题：E02-01 ～ E02-15）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a> 的独立配套习题与零 GPU 分层解析（共 <strong>16</strong> 道题：E02-01 ～ E02-16）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch02</code></li>
@@ -223,7 +223,7 @@ window.MathJax = {
 </details>
 <p><a id="e02-10"></a></p>
 <h4 id="e02-10-heading">E02-10（核心 3）：wav2vec 2.0 掩码对比 InfoNCE 与正交退化极限</h4>
-<p><strong>题目</strong>：依据式 <code>(2-7)</code>，设负样本数 $N_{\mathrm{neg}} = 3$、温度 $\kappa = 0.1$。手算以下两构型的损失值（<code>nats</code>）：（1）上下文与正例余弦 <code>1.0</code>、与 3 个负例均为 <code>0.0</code>；（2）上下文与正负例全正交，验证其与 $\ln(1 + N_{\mathrm{neg}})$ 的偏差。</p>
+<p><strong>题目</strong>：依据第 2 章 §2.3.2 的 wav2vec 2.0 在线对比 InfoNCE 损失 $\mathcal{L}_m = -\ln\frac{\exp(\mathrm{sim}(\mathbf{c}_t,\mathbf{q}_t)/\kappa)}{\exp(\mathrm{sim}(\mathbf{c}_t,\mathbf{q}_t)/\kappa)+\sum_{j=1}^{N_{\mathrm{neg}}}\exp(\mathrm{sim}(\mathbf{c}_t,\tilde{\mathbf{q}}_j)/\kappa)}$，设负样本数 $N_{\mathrm{neg}} = 3$、温度 $\kappa = 0.1$。手算以下两构型的损失值（<code>nats</code>）：（1）上下文与正例余弦 <code>1.0</code>、与 3 个负例均为 <code>0.0</code>；（2）上下文与正负例全正交，验证其与 $\ln(1 + N_{\mathrm{neg}})$ 的偏差。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <p>余弦相似度先除以 $\kappa = 0.1$ 再代入 Softmax 负对数似然，单位为自然对数 <code>nats</code>。</p>
@@ -273,14 +273,14 @@ window.MathJax = {
 <p><strong>题目</strong>：在 $f_s = 16\ \mathrm{kHz}$ 下生成 80 帧浊音元音轨迹（总长 $N = 13{,}040$ 点），用 $N_{\mathrm{fft}}=400, H=160$ 周期 Hann 窗做 STFT 与 WOLA 逆变换（<a href="00_math-foundations.html#sec-0-2-1">第 0 章式 0-7～0-8</a>）。求复谱形状、内部区 <code>[400, N-400)</code> 最大重建误差及 $N_{\mathrm{fft}} \in \{256, 512, 1024\}$ 的频点间隔 $\Delta f$。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>提示与参考答案</summary>
-<p>非负频点数 $400/2+1 = 201$，故复谱形状 <strong><code>201 × 80</code></strong>；内部区逐点窗平方和归一化误差仅 <strong><code>3.33 × 10⁻¹⁶</code></strong>；$\Delta f = f_s / N_{\mathrm{fft}}$ 依次为 <strong><code>62.50 Hz</code></strong>、<strong><code>31.25 Hz</code></strong> 与 <strong><code>15.625 Hz</code></strong>（脚本格式化输出 <code>15.62 Hz</code>）。</p>
+<p>非负频点数 $400/2+1 = 201$，故复谱形状 <strong><code>201 × 80</code></strong>；内部区逐点窗平方和归一化误差为零（机器精度级）；$\Delta f = f_s / N_{\mathrm{fft}}$ 依次为 <strong><code>62.50 Hz</code></strong>、<strong><code>31.25 Hz</code></strong> 与 <strong><code>15.625 Hz</code></strong>（脚本格式化输出 <code>15.62 Hz</code>）。</p>
 </details>
 <p><a id="e02-03"></a></p>
 <h4 id="e02-03-heading">E02-03：正交 DCT-II 矩阵与 39 维 MFCC 协方差去相关验证</h4>
 <p><strong>题目</strong>：在 <code>E02-02</code> 的 80 帧语音上提取 40 频带对数梅尔谱，构造 $40 \times 40$ 正交 DCT-II 矩阵并拼接前 13 维静态倒谱及 $\Delta, \Delta^2$（$W_\Delta = 2$）得 39 维 MFCC。核验正交误差、矩阵形状与非对角协方差范数比 $\rho_{\mathrm{off}}$ 变化。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>提示与参考答案</summary>
-<p>正交误差 $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = \mathbf{5.06 \times 10^{-15}}$，MFCC 形状 <strong><code>39 × 80</code></strong>；非对角协方差范数比由 <strong><code>0.9225</code></strong> 降至 <strong><code>0.7821</code></strong>（弗罗贝尼乌斯范数严格守恒）。</p>
+<p>正交误差 $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}|$ 达机器精度级，MFCC 形状 <strong><code>39 × 80</code></strong>；非对角协方差范数比由 <strong><code>0.9225</code></strong> 降至 <strong><code>0.7821</code></strong>（弗罗贝尼乌斯范数严格守恒）。</p>
 </details>
 <p><a id="e02-04"></a></p>
 <h4 id="e02-04-heading">E02-04：帧能量、自相关基频追踪与 40/8 通道梅尔反演探针</h4>
@@ -319,7 +319,7 @@ window.MathJax = {
 </details>
 <p><a id="e02-11"></a></p>
 <h4 id="e02-11-heading">E02-11：HuBERT 掩码交叉熵与浅、中、顶三层表征纯度演化</h4>
-<p><strong>题目</strong>：构造 $T=64$ 帧、4 音素 × 4 说话人正交合成表征（浅层说话人权重 <code>0.85</code>、中层音素权重 <code>0.85</code>、顶层音素权重 <code>0.65</code>），按式 <code>(2-8)</code> 对中层偶数掩码帧求 $T_{\mathrm{hub}}=0.1$ 的交叉熵，并对比三层 $K=4$ 聚类纯度演化。</p>
+<p><strong>题目</strong>：构造 $T=64$ 帧、4 音素 × 4 说话人正交合成表征（浅层说话人权重 <code>0.85</code>、中层音素权重 <code>0.85</code>、顶层音素权重 <code>0.65</code>），依据 §2.3.2–§2.3.3 的 HuBERT 低温余弦掩码交叉熵（以聚类原型余弦除以 $T_{\mathrm{hub}}=0.1$ 做 Softmax 负对数似然，对比式 <code>(2-9)</code> 的混叠扩展形式）对中层偶数掩码帧求交叉熵，并对比三层 $K=4$ 聚类纯度演化。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>提示与参考答案</summary>
 <p>中层 32 个掩码偶数帧平均交叉熵 <strong><code>0.0111 nats</code></strong>；浅、中、顶层音素纯度 <strong><code>0.2500 → 1.0000 → 0.7969</code></strong>，说话人纯度 <strong><code>1.0000 → 0.2500 → 0.390625</code></strong>（注意本题为 3 层 4 音素最小可控探针，区别于图 11 的 12 层仿真）。</p>
@@ -360,7 +360,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex01_problem-definition.html">← 习题册 · 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a><a href="ex03_neural-codecs-tokenizers.html">习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

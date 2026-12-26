@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -379,7 +379,7 @@ window.MathJax = {
 </details>
 <p><a id="e19-09"></a></p>
 <h4 id="e19-09-heading">E19-09：<code>[挑战 ★ · 实验]</code> Audio-VLA 接触声学高频隔离与撞击/打滑峰度鉴别</h4>
-<p>在 <code>16 kHz / 2.56 s</code> 合成接触信号（<code>seed = 1709</code>，<code>85/170/255 Hz</code> 伺服嗡鸣，<code>0.80 s</code> 卡扣、<code>1.55–2.00 s</code> 打滑）上，按式 <code>(19-16)</code>～<code>(19-18)</code> 取 <code>10 ms</code> 窗、<code>5 ms</code> 帧移、<code>f_c = 2 kHz</code>、$z \ge 5.5$ 运行 <code>E19-09</code>：（1）报告低频抑嗡 dB 与两起事件的离线起点、活跃时长及原始峰度 $\kappa_{\mathrm{raw}}$；（2）解释为何用前缀 $\mathcal{B}$ 的中位数加 <code>1.4826 × MAD</code> 替代全局均值/标准差，以及 $\kappa_{\mathrm{raw}}$ 与超额峰度 $\kappa_{\mathrm{ex}}$ 的区别。</p>
+<p>在 <code>16 kHz / 2.56 s</code> 合成接触信号（<code>seed = 1709</code>，<code>85/170/255 Hz</code> 伺服嗡鸣，<code>0.80 s</code> 卡扣、<code>1.55–2.00 s</code> 打滑）上，按 §19.5.2 的高频隔离接触检测口径（高通截止 <code>f_c = 2 kHz</code>、前缀 $\mathcal{B}$ 中位绝对偏差 <code>1.4826 × MAD</code> 异常分 $z[\ell] \ge 5.5$ 与活跃段原始四阶峰度 $\kappa_{\mathrm{raw}}$）取 <code>10 ms</code> 窗、<code>5 ms</code> 帧移运行 <code>E19-09</code>：（1）报告低频抑嗡 dB 与两起事件的离线起点、活跃时长及原始峰度 $\kappa_{\mathrm{raw}}$；（2）解释为何用前缀 $\mathcal{B}$ 的中位数加 <code>1.4826 × MAD</code> 替代全局均值/标准差，以及 $\kappa_{\mathrm{raw}}$ 与超额峰度 $\kappa_{\mathrm{ex}}$ 的区别。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <ol>
@@ -396,7 +396,7 @@ window.MathJax = {
 </details>
 <p><a id="e19-12"></a></p>
 <h4 id="e19-12-heading">E19-12：<code>[热身 · 纸笔]</code> 智能眼镜 770 mWh 端云协同功耗与温控续航核算</h4>
-<p>智能眼镜内置 <code>200 mAh / 3.85 V</code> 电池，镜腿温控上限 <code>800 mW</code>，$P_{\mathrm{base}}=160\ \mathrm{mW}$、$P_{\mathrm{edge}}=45\ \mathrm{mW}$、$P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$。按式 <code>(19-22)</code> 对比全时云推流（<code>100%</code>）与端云门控（<code>8%</code>）的平均功耗、温控合规性与连续续航及提升倍率。</p>
+<p>智能眼镜内置 <code>200 mAh / 3.85 V</code> 电池，镜腿温控上限 <code>800 mW</code>，$P_{\mathrm{base}}=160\ \mathrm{mW}$、$P_{\mathrm{edge}}=45\ \mathrm{mW}$、$P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$。按 §19.5.4 的端云门控平均功耗关系 $P_{\mathrm{avg}} = P_{\mathrm{base}} + P_{\mathrm{edge}} + d_{\mathrm{cloud}}P_{\mathrm{cloud}}$ 与电池容量 $E_{\mathrm{batt}} = 200 \times 3.85\ \mathrm{mWh}$，对比全时云推流（$d_{\mathrm{cloud}}=100\%$）与端云门控（$d_{\mathrm{cloud}}=8\%$）的平均功耗、温控合规性与连续续航及提升倍率。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <p>电池总能量 $E_{\mathrm{bat}} = 200\times 3.85 = \mathbf{770.0\ \mathrm{mWh}}$。全时推流 $P_{\mathrm{avg}} = 160 + 45 + 1450 = \mathbf{1{,}655.0\ \mathrm{mW}}$（超 <code>800 mW</code> 违例），续航 $60\times 770/1655 \approx \mathbf{27.9\ \mathrm{min}}$；端云 <code>8%</code> 门控 $P_{\mathrm{avg}} = 205 + 116 = \mathbf{321.0\ \mathrm{mW}}$（余量 <code>479 mW</code>），续航 $60\times 770/321 \approx \mathbf{143.9\ \mathrm{min}}$，续航拉长 <strong><code>5.16×</code></strong>。</p>
@@ -416,7 +416,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex18_spatial-array-enhancement-bridge.html">← 习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="ex20_clinical-neuro-and-scientific-acoustics.html">习题册 · 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

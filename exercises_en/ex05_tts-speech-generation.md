@@ -1,5 +1,7 @@
 # Workbook: Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation
 
+🌐 [简体中文](../exercises/ex05_tts-speech-generation.md) ｜ **English**
+
 > Standalone zero-GPU exercises and step-by-step solutions for [Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation](../chapters_en/05_tts-speech-generation.md) (**18** exercises: `E05-01–E05-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation](../chapters_en/05_tts-speech-generation.md)
@@ -202,7 +204,7 @@ All `23` unspeakable visual symbols drop to `0` (`100%` elimination), matching `
 
 <details><summary>Final Answer</summary>
 
-Forbidden tokens hold $P_{\mathcal{F}} = 0.65532$ and drop to `0.0`; token 0 (`hello`) rises from `0.22255` to `0.64566`, matching $0.22255 / (1 - 0.65532)$ to `5.55 × 10⁻¹⁷`.
+Forbidden tokens hold $P_{\mathcal{F}} = 0.65532$ and drop to `0.0`; token 0 (`hello`) rises from `0.22255` to `0.64566`, matching $0.22255 / (1 - 0.65532)$ to machine precision.
 
 </details>
 
@@ -274,7 +276,7 @@ Rearranged layout `[L(3), MASK(1), R(5), MASK(1), E(2), END(1)]` has total lengt
 
 <details><summary>Final Answer</summary>
 
-Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$ (false alarm); forward–backward occupancy error is `2.22 × 10⁻¹⁶`; `GOP-SF` scores `-0.01029` (clean), `-4.7633` (mispronounced `/e/`), and steady **`-0.00994`** (shifted).
+Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$ (false alarm); forward–backward occupancy conservation holds to machine precision; `GOP-SF` scores `-0.01029` (clean), `-4.7633` (mispronounced `/e/`), and steady **`-0.00994`** (shifted).
 
 </details>
 
@@ -282,7 +284,7 @@ Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5
 
 #### E05-18: TTS Reward-Hacking Audit & `FlowTTS-GRPO` vs. `DiffusionNFT` Comparison
 
-**Problem** (hand calculation & mechanism analysis): (1) Using §5.5.1's 4D interface ($\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$, loop count `loop`), score balanced speech (`WER 1.5% / SIM-o 0.78 / ρ=1.03 / loop=0`), a robotic hack (`0.5% / 0.35 / 1.65 / 0`), and a looping sample (`22% / 0.76 / 1.40 / 3`) under balanced `(0.45, 0.30, 0.15, 0.10)`, WER-heavy `(0.90, 0.04, 0.03, 0.03)`, and pure-WER `(1, 0, 0, 0)` weights; (2) without deriving RL policy formulas, compare `FlowTTS-GRPO` and `DiffusionNFT` on sampling cost, high-frequency fidelity, and guardrail requirements (derivations in [Chapter 13 §13.2.4](../chapters_en/13_audio-reinforcement-learning.md#sec-13-2-4)).
+**Problem** (hand calculation & mechanism analysis): (1) Using §5.5.1's 4D interface ($\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$, loop count `loop`), score balanced speech (`WER 1.5% / SIM-o 0.78 / ρ=1.03 / loop=0`), a robotic hack (`0.5% / 0.35 / 1.65 / 0`), and a looping sample (`22% / 0.76 / 1.40 / 3`) under balanced `(0.45, 0.30, 0.15, 0.10)`, WER-heavy `(0.90, 0.04, 0.03, 0.03)`, and pure-WER `(1, 0, 0, 0)` weights. (2) Without deriving RL policy formulas, compare `FlowTTS-GRPO` and `DiffusionNFT` on sampling cost, high-frequency fidelity, and guardrail requirements (derivations in [Chapter 13 §13.2.4](../chapters_en/13_audio-reinforcement-learning.md#sec-13-2-4)).
 
 <details><summary>Final Answer</summary>
 

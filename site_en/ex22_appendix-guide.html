@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -299,7 +299,7 @@ window.MathJax = {
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <ul>
-<li><strong>Key handle</strong>: Recall <a href="03_neural-codecs-tokenizers.html#e03-20">Chapter 3 <code>E03-20</code></a>. One semitone is 100 cents and one octave is 1,200 cents; flattening contours destroys slope discrimination.</li>
+<li><strong>Key handle</strong>: Recall <a href="ex03_neural-codecs-tokenizers.html#e03-20">Chapter 3 <code>E03-20</code></a>. One semitone is 100 cents and one octave is 1,200 cents; flattening contours destroys slope discrimination.</li>
 <li><strong>Common pitfall</strong>: Checking only English WER/UTMOS while missing Mandarin tone confusions.</li>
 </ul>
 </details>
@@ -388,7 +388,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Running at 12.5 Hz slashes KV memory $4\times$. Applying <code>-500</code> suffix RoPE shift (key <code>3,100</code>, query <code>3,499</code>) holds dot-product error to $7.15 \times 10^{-14}$; skipping the shift distorts attention by $1.9429$ and fires <code>L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG</code>.</p>
+<p>Running at 12.5 Hz slashes KV memory $4\times$. Applying <code>-500</code> suffix RoPE shift (key <code>3,100</code>, query <code>3,499</code>) preserves the dot product to machine precision; skipping the shift distorts attention by $1.9429$ and fires <code>L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG</code>.</p>
 </details>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en&embed=1" data-sim-title="Lab 2 Micro-Simulator: Multi-Stream Delay Pattern & 3D TMRoPE Clock Drift">
   <div class="sim-embed-bar">
@@ -590,7 +590,7 @@ $$</p>
 <td><code>E22-06</code></td>
 <td>Layer 3</td>
 <td>Ch 6, Ch 14</td>
-<td>15-min KV <code>5.49</code> vs. <code>1.37 GiB</code>; RoPE shift err <code>7.15e-14</code></td>
+<td>15-min KV <code>5.49</code> vs. <code>1.37 GiB</code>; RoPE shift exact</td>
 <td><code>KV_PRESSURE_OR_ROPE_SHIFT_BUG</code></td>
 </tr>
 <tr>
@@ -788,7 +788,13 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Four-Milestone Delivery Ladder</strong>: <strong>M1 (Zero-GPU Baseline)</strong> passes single-chapter kernels plus <code>omni_lab.py run appendix_b --lang en</code> with an architecture budget; <strong>M2 (Single-Stream Prototype)</strong> launches live inference or LoRA SFT per <code>HB-07</code>; <strong>M3 (Counterexample Stress)</strong> injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains; <strong>M4 (Launch Review)</strong> signs off every row of the rubric, license SBOM, and break-even model (Eq. <code>(22-7)</code>–<code>(22-8)</code>).</p>
+<p><strong>Four-Milestone Delivery Ladder</strong>:</p>
+<ul>
+<li><strong>M1 (Zero-GPU Baseline)</strong>: passes single-chapter kernels plus <code>omni_lab.py run appendix_b --lang en</code> with an architecture budget.</li>
+<li><strong>M2 (Single-Stream Prototype)</strong>: launches live inference or LoRA SFT per <code>HB-07</code>.</li>
+<li><strong>M3 (Counterexample Stress)</strong>: injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains.</li>
+<li><strong>M4 (Launch Review)</strong>: signs off every row of the rubric, license SBOM, and break-even model (Eq. <code>(22-7)</code>–<code>(22-8)</code>).</li>
+</ul>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py run appendix_b --lang en
 .venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --trace --lang en
 .venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --triage-card C01 --trace --lang en
@@ -797,7 +803,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex21_appendix-symbols-math.html">← Workbook · Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

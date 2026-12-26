@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -80,7 +80,7 @@ window.MathJax = {
 <li><a href="#sec-5-1-2">5.1.2 两条自回归工程主线与代表选型</a></li>
 <li><a href="#sec-5-1-3">5.1.3 核心数学推导：零样本续写、步级熵与 RAS、流式 TTFA 预算</a></li>
 <li><a href="#sec-5-1-4">5.1.4 暴露偏差诊断图与边界提示</a></li>
-<li><a href="#sec-5-2">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）</a></li>
+<li><a href="#sec-5-2">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG</a></li>
 <li><a href="#sec-5-2-1">5.2.1 物理与信息论直觉：1D 直线平均速度场、DiT 与“前密后疏”网格</a></li>
 <li><a href="#sec-5-2-2">5.2.2 非自回归与端侧轻量代表锚点</a></li>
 <li><a href="#sec-5-2-3">5.2.3 零跳步数学推导：OT-CFM、ODE 求解器、Sway Sampling 与 Dual-CFG</a></li>
@@ -176,7 +176,7 @@ window.MathJax = {
 <p><strong>LLM 工程师快速差分通道</strong></p>
 <ul>
 <li><strong>可快速略过（与文本 LLM 同构）</strong>：标准因果 Transformer 解码、温度 Softmax 与基础重复惩罚框架。</li>
-<li><strong>本章真正新增的声学壁垒</strong>：① 高帧率音频连续多帧高度自相似，暴露偏差会分化为<strong>低熵卡带复读</strong>与<strong>高熵漏字</strong>，须配步级熵与光标监控（§5.1）；② <strong>OT-CFM 流匹配 + Sway Sampling + Dual-CFG</strong> 在连续声谱空间用 2～16 步并行雕琢波形，过冲 $w_{\mathrm{cfg}} > 3.5$ 会直接引发削波金属声（§5.2，全书唯一主讲 SSOT）；③ <strong>句级标点切分</strong>与<strong>双向流式交错输入</strong>的 300–500 ms 首包鸿沟（§5.1.3 末）；④ 与第 4 章 <code>Post-ASR ITN</code> 严格互逆的<strong>前 TTS 文本卫生层</strong>（§5.3）及同人同句情感解耦（§5.4）。</li>
+<li><strong>本章真正新增的声学壁垒</strong>：① 高帧率音频连续多帧高度自相似，暴露偏差会分化为<strong>低熵卡带复读</strong>与<strong>高熵漏字</strong>，须配步级熵与光标监控（§5.1）；② <strong>OT-CFM 流匹配 + Sway Sampling + Dual-CFG</strong> 在连续声谱空间用 2～16 步并行雕琢波形，过冲 $w_{\mathrm{cfg}} > 3.5$ 会直接引发削波金属声（§5.2，全书流匹配核心主讲）；③ <strong>句级标点切分</strong>与<strong>双向流式交错输入</strong>的 300–500 ms 首包鸿沟（§5.1.3 末）；④ 与第 4 章 <code>Post-ASR ITN</code> 严格互逆的<strong>前 TTS 文本卫生层</strong>（§5.3）及同人同句情感解耦（§5.4）。</li>
 </ul>
 </blockquote>
 <p>想象一句普通的话：“行啊，那你可真棒”。低沉男声放慢拖腔念出是冷嘲热讽，清亮女声轻快上扬则是真诚夸赞——文字一字未改，背后的梅尔谱、基频轨迹与停顿节奏却判若云泥。<a href="04_asr-translation-speaker.html">第 4 章</a>解决“连续声波 → 离散文本”的多对一归约，本章直面完全相反的<strong>一对多逆问题</strong>：只凭 <code>3 秒</code> 参考音频，把任意文本合成为听得清、像本人、起播快、少出错的连续人声。现代零样本 TTS 绕开传统五段式级联误差，收敛为<strong>自回归/混合流式（§5.1）</strong>与<strong>非自回归流匹配/掩码生成（§5.2）</strong>两条主干，再经<strong>前 TTS 文本卫生（§5.3）</strong>、<strong>属性解耦与多人播客（§5.4）</strong>以及<strong>四维奖励接口（§5.5）</strong>闭环。连续无 Tokenizer 路线归口<a href="17_continuous-and-diffusion-audio-lm.html">第 17 章</a>，强化学习算法归口<a href="13_audio-reinforcement-learning.html#sec-13-2">第 13 章 §13.2</a>，全量生态榜单与商业价目见课程站 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>。</p>
@@ -304,7 +304,7 @@ $$</p>
 <figure id="fig-30" class="book-figure"><a class="figure-original" href="../figures/fig30_ch06_ar_tts_entropy_loop.png" title="点击查看原尺寸图"><img loading="lazy" alt="图30 AR 语音合成暴露偏差熵坍塌复读陷阱及温度与编解码帧率联合失稳曲线" src="../figures/fig30_ch06_ar_tts_entropy_loop.png" /></a><figcaption>图30 AR 语音合成暴露偏差熵坍塌复读陷阱及温度与编解码帧率联合失稳曲线</figcaption></figure>
 <p><a class="fig-ref" href="#fig-30">图 30</a> 补全了自回归失稳的全景证据：左图 <code>(a)</code> 贪婪解码在第 <code>46</code> 步跌破 <code>1.1–2.6 nats</code> 健康走廊并锁死在 <code>&lt; 0.25 nats</code> 复读吸引子，而 RAS + Top-$p$ 全程稳居走廊内；右图 <code>(b)</code> 的 U 形曲线显示温度甜点落在 <code>T ∈ [0.65, 0.95]</code>，且在 $T_{\mathrm{temp}} = 0.8$ 时 <code>12.5 Hz</code> 失稳率（<code>0.70%</code>）显著低于 <code>25 Hz</code>（<code>1.26%</code>）与 <code>75 Hz</code>（<code>2.09%</code>）。若用户中途打断重复数字串，仍须以<a href="10_voice-agent-engineering.html#sec-10-3-2">第 10 章 §10.3.2</a>的客户端实际已播时钟回滚对话状态（<code>AFTER</code>，<code>2612.21839</code>）。</p>
 <hr />
-<h2 id="sec-5-2">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）</h2>
+<h2 id="sec-5-2">5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG</h2>
 <p>自回归是“边说边听”，整句非自回归（NAR）则是“先定篇幅、再把白噪声沿平滑路径并行雕成声谱”。固定总帧数能消除无限复读循环，但仍依赖准确的时长估计；像 <code>LongCat-AudioDiT2-AR-2.5B</code> 这类块自回归变体则在块内并行流匹配、块间依序衔接。</p>
 <h3 id="sec-5-2-1">5.2.1 物理与信息论直觉：1D 直线平均速度场、DiT 与“前密后疏”网格</h3>
 <p>把一张梅尔声谱想象成连续空间里的一枚点 $\mathbf{x}_\tau$：$\tau=0$ 是纯白噪声，$\tau=1$ 是清晰语音。传统扩散（VP-SDE）走的路线弯弯曲曲，须几十步小步跟进才不冲出跑道；<strong>最优传输条件流匹配（OT-CFM，Lipman et al., <code>arXiv:2210.02747</code>）</strong>直接把已知噪声 $\mathbf{x}_0$ 与目标声谱 $\mathbf{x}_1$ 连成匀速直线，神经网络只回答一件事：“在当前位置和时刻，该朝哪边推、推多快？”</p>
@@ -725,7 +725,7 @@ $$</p>
 </table></div>
 <p><a id="omni-mini-4"></a></p>
 <blockquote>
-<p><strong>Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）</strong>：承接<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 · 站 3</a>，先在 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 观察 OT-CFM 与 CFG 过冲，再运行 <code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> 与 <code>--mode student --check-student</code> 补全 <code>codes/chapters/ch06/student/stubs.py</code>；完成后前往<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 · 站 5</a>。</p>
+<p><strong>Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）</strong>：承接<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 · 站 3</a>，先在 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 观察 OT-CFM 与 CFG 过冲，再运行 <code>.venv/bin/python -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> 与 <code>--mode student --check-student</code> 补全 <code>codes/chapters/ch06/student/stubs.py</code>；完成后前往<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 · 站 5</a>。</p>
 <p><strong>下一章接力棒（<code>Ch 5 → Ch 6</code>）</strong>：至此，你已把单流“听写（第 4 章）”与单流“发声（第 5 章）”彻底打通，也看清了流式首包与韵律保真的全部护栏。但如果把听、说、看装进同一个全模态大脑，单流自回归立刻会撞上多层码本排布、词表概率争夺与长对话显存爆炸三道新墙。下一章<a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>先从“原生早融合 vs 适配器拼接”第一性原理对决开篇，带你亲手拆解 Thinker–Talker 双脑解耦、3D TMRoPE 挂钟与定长磁力黑板。</p>
 </blockquote>
 <h3 id="h3-配套动手微玩具与独立习题册-e05-01-e05-18-共-18-题">配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题）</h3>
@@ -748,7 +748,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="04_asr-translation-speaker.html">← 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

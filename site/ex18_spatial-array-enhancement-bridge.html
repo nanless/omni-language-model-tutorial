@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</h1>
 <blockquote>
-<p>本文档为 <a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E18-01 ～ E18-13）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E18-01 ～ E18-14）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch18</code></li>
@@ -195,7 +195,7 @@ window.MathJax = {
 <p>正文精选 <strong>5 道覆盖全章五条主线的核心练习</strong>（按统一坐标系与代码核验对齐），其余 <strong>9 道拓展练习</strong>收入下方折叠区。</p>
 <p><a id="e18-01"></a></p>
 <h4 id="e18-01-heading">E18-01：<code>[热身 · 纸笔与实验]</code> 姊妹书桥接 —— 4 麦 ULA 延迟求和与无失真 MVDR 对比</h4>
-<p><strong>题目</strong>：设 4 麦均匀线阵沿 $-y$ 轴从左向右排布（$y_m = -m d,\ m=0,1,2,3$），间距 $d = 0.04\,\mathrm{m}$、频率 $f = 2000\,\mathrm{Hz}$、声速 $c = 343\,\mathrm{m/s}$；目标位于正前 $\phi_s = 0^\circ$（$\sigma_s^2 = 1$）、强干扰位于左前 $\phi_i = +45^\circ$（$\sigma_i^2 = 1$，$\mathrm{SIR} = 0\,\mathrm{dB}$）、各麦白噪声 $\mathrm{SNR} = 20\,\mathrm{dB}$（$\sigma_n^2 = 0.01$）。按式 <code>(18-1)</code>～<code>(18-2)</code>（MVDR 对角加载 $10^{-6}$）运行 <code>.venv/bin/python scripts/omni_lab.py run E18-01 --trace</code>，计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对单麦及 DSB 的净增益。</p>
+<p><strong>题目</strong>：设 4 麦均匀线阵沿 $-y$ 轴从左向右排布（$y_m = -m d,\ m=0,1,2,3$），间距 $d = 0.04\,\mathrm{m}$、频率 $f = 2000\,\mathrm{Hz}$、声速 $c = 343\,\mathrm{m/s}$；目标位于正前 $\phi_s = 0^\circ$（$\sigma_s^2 = 1$）、强干扰位于左前 $\phi_i = +45^\circ$（$\sigma_i^2 = 1$，$\mathrm{SIR} = 0\,\mathrm{dB}$）、各麦白噪声 $\mathrm{SNR} = 20\,\mathrm{dB}$（$\sigma_n^2 = 0.01$）。按 §18.1.1 及姊妹书第 2/4 章的窄带导向矢量 $a_m(\phi)=\exp(j\frac{2\pi f}{c}y_m\sin\phi)$ 与 MVDR 权重 $\mathbf{w}_{\mathrm{MVDR}}=\frac{\mathbf{R}_{i+n}^{-1}\mathbf{a}(\phi_s)}{\mathbf{a}(\phi_s)^H\mathbf{R}_{i+n}^{-1}\mathbf{a}(\phi_s)}$（对角加载 $10^{-6}$）运行 <code>.venv/bin/python scripts/omni_lab.py run E18-01 --trace</code>，计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对单麦及 DSB 的净增益。</p>
 <blockquote>
 <p><strong>直觉预判</strong>：DSB 只对齐正前目标、对 <code>+45°</code> 干扰听天由命，SINR 增益最多几个 dB；而 MVDR 主动给 <code>+45°</code> 拨反相表针挖深零陷，输出 SINR 应能飙升到 20+ dB 且目标幅度纹丝不动。</p>
 </blockquote>
@@ -208,14 +208,14 @@ window.MathJax = {
 </details>
 <p><a id="e18-04"></a></p>
 <h4 id="e18-04-heading">E18-04：<code>[挑战 ★ · 推导与实验]</code> 观测回混（OA）的单调信伪比规律与 U 型 WER 谷底</h4>
-<p><strong>题目</strong>：对 <code>E18-03</code> 的单麦非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施加式 <code>(18-7)</code> 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，运行 <code>.venv/bin/python scripts/omni_lab.py run E18-04 --trace</code> 扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。校验式 <code>(18-8)</code>～<code>(18-10)</code> 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（%）下寻找最优混合系数 $\alpha^\star$。</p>
+<p><strong>题目</strong>：对 <code>E18-03</code> 的单麦非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施加式 <code>(18-7)</code> 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，运行 <code>.venv/bin/python scripts/omni_lab.py run E18-04 --trace</code> 扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。校验式 <code>(18-8)</code> 与 <code>(18-10)</code> 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（%）下寻找最优混合系数 $\alpha^\star$。</p>
 <blockquote>
 <p><strong>直觉预判</strong>：回混一半原声（$\alpha=0.5$）时，因为原声正交伪影为零，增强伪影能量瞬间缩为原来的 <code>1/4</code>，同时又不会像纯原声那样噪声太大，因此代理 WER 必然在中间某个点走出 U 型最低谷。</p>
 </blockquote>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
 <ul>
-<li><strong>提示与关键一步</strong>：原始观测伪影为零，故 $P_a(\alpha) = \alpha^2 P_a(1)$，全网格最大解析误差仅 <strong><code>1.42e-14</code></strong>；目标信伪比随回混比例 $1-\alpha$ 严格单调上升，从 $\alpha=1.0$ 的 <strong><code>12.2479 dB</code></strong> 升至 $\alpha=0.6$ 的 <strong><code>17.0890 dB</code></strong> 与 $\alpha=0.5$ 的 <code>18.771 dB</code>。</li>
+<li><strong>提示与关键一步</strong>：原始观测伪影为零，故 $P_a(\alpha) = \alpha^2 P_a(1)$ 在全网格上精确成立（数值误差为零，机器精度级）；目标信伪比随回混比例 $1-\alpha$ 严格单调上升，从 $\alpha=1.0$ 的 <strong><code>12.2479 dB</code></strong> 升至 $\alpha=0.6$ 的 <strong><code>17.0890 dB</code></strong> 与 $\alpha=0.5$ 的 <code>18.771 dB</code>。</li>
 <li><strong>最终答案</strong>：纯原声（$\alpha=0.0$）代理 WER 为 <code>17.810%</code>，纯激进 SE（$\alpha=1.0$）反恶化至 <code>20.809%</code>；<strong>粗网格最优点 $\alpha^\star = 0.5$</strong> 将代理 WER 压至 <strong><code>13.094%</code></strong>、AB-SDR 达峰值 <strong><code>5.0684 dB</code></strong>（图 69(b) 连续细扫在 $\alpha^\star = 0.47$ 处触底 <code>13.07%</code>）。</li>
 </ul>
 </details>
@@ -276,7 +276,7 @@ window.MathJax = {
 <h4 id="e18-03-heading">E18-03：<code>[实验 · 零 GPU]</code> Iwamoto OPD 正交投影分解与 AB-SDR 伪影惩罚</h4>
 <p>在 <code>16 kHz</code>、$N = 4096$ 点单位均方根谐波语音 $\mathbf{s}$ 与 <code>+3 dB</code> 白噪声 $\mathbf{n}$（<code>seed=1403</code>）上，按式 <code>(18-4)</code>～<code>(18-6)</code>（$\lambda_{\mathrm{art}} = 10.0$）对比原始带噪 $\mathbf{y} = \mathbf{s} + \mathbf{n}$、线性 MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$ 与非线性 SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$ 的 SDR、AB-SDR 与勾股守恒误差。</p>
 <ul>
-<li><strong>参考答案</strong>：原始带噪与线性 MVDR 伪影功率均为 <strong><code>0.0</code></strong>，<code>SDR = AB-SDR</code> 依次为 <strong><code>3.0742 dB</code></strong> 与 <strong><code>13.0302 dB</code></strong>；非线性 SE 的 <code>SNR_res = 19.1744 dB</code>、标准 <code>SDR = 11.4455 dB</code>、<code>SAR_tgt = 12.2479 dB</code>（脚本 <code>nonlin_sar_db = 12.3001 dB</code>，二者为 BSS Eval 口径差：前者分子仅计 $P_t$，后者分子计入 $P_t + P_n$），但 <code>AB-SDR</code> 骤跌至 <strong><code>2.1606 dB</code></strong>（低于原始带噪）；勾股误差 <strong><code>9.09e-13</code></strong>、最大正交误差 <strong><code>8.35e-13</code></strong>。</li>
+<li><strong>参考答案</strong>：原始带噪与线性 MVDR 伪影功率均为 <strong><code>0.0</code></strong>，<code>SDR = AB-SDR</code> 依次为 <strong><code>3.0742 dB</code></strong> 与 <strong><code>13.0302 dB</code></strong>；非线性 SE 的 <code>SNR_res = 19.1744 dB</code>、标准 <code>SDR = 11.4455 dB</code>、<code>SAR_tgt = 12.2479 dB</code>（脚本 <code>nonlin_sar_db = 12.3001 dB</code>，二者为 BSS Eval 口径差：前者分子仅计 $P_t$，后者分子计入 $P_t + P_n$），但 <code>AB-SDR</code> 骤跌至 <strong><code>2.1606 dB</code></strong>（低于原始带噪）；勾股能量分解与正交性误差均为零（机器精度级）。</li>
 </ul>
 <p><a id="e18-05"></a></p>
 <h4 id="e18-05-heading">E18-05：<code>[挑战 ★ · 推导与实验]</code> 生成式增强低信噪比音素幻觉悬崖对比</h4>
@@ -286,7 +286,7 @@ window.MathJax = {
 </ul>
 <p><a id="e18-07"></a></p>
 <h4 id="e18-07-heading">E18-07：<code>[实验 · 零 GPU]</code> AmbiX（ACN/SN3D）一阶全景声有功声强 3D 定位与扩散度</h4>
-<p>按式 <code>(18-12)</code>～<code>(18-15)</code>（Hann 窗 STFT，<code>N_FFT=512</code>、帧移 <code>256</code>，<code>seed=1407</code>），编码自由场平面波 $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ 并求反解 3D 到达角、最大大圆角误差与扩散度；再合成 <code>24</code> 源斐波那契球面各向同性漫反射场并求扩散度。</p>
+<p>按式 <code>(18-12)</code>、<code>(18-13)</code> 与 <code>(18-15)</code>（Hann 窗 STFT，<code>N_FFT=512</code>、帧移 <code>256</code>，<code>seed=1407</code>），编码自由场平面波 $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ 并求反解 3D 到达角、最大大圆角误差与扩散度；再合成 <code>24</code> 源斐波那契球面各向同性漫反射场并求扩散度。</p>
 <ul>
 <li><strong>参考答案</strong>：三组自由场反解依次为 <strong><code>(45.0°, 0.0°)</code></strong>、<strong><code>(-60.0°, 30.0°)</code></strong>、<strong><code>(135.0°, -20.0°)</code></strong>，最大角误差精确 <strong><code>0.0000°</code></strong>，扩散度均为 <strong><code>0.0000</code></strong>；<code>24</code> 源球面各向同性漫反射场实测扩散度达 <strong><code>0.9783</code></strong>（精确 <code>0.978337</code>）。</li>
 </ul>
@@ -304,19 +304,19 @@ window.MathJax = {
 </ul>
 <p><a id="e18-11"></a></p>
 <h4 id="e18-11-heading">E18-11：<code>[实验 · 零 GPU]</code> $\mathrm{SO}(3)$ Wigner-D 球谐旋转等变与能量不变性检验</h4>
-<p>对 $(35^\circ, 15^\circ)$ 处 <code>2048</code> 点 AmbiX FOA 信号（<code>seed=1411</code>），按式 <code>(18-20)</code>～<code>(18-24)</code> 构造内禀 Z-Y-X 旋转 $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ 与 $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ 及 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$，核验正交误差、行列式、群同态误差、声强等变误差、能量/扩散度不变误差与旋转后到达角。</p>
+<p>对 $(35^\circ, 15^\circ)$ 处 <code>2048</code> 点 AmbiX FOA 信号（<code>seed=1411</code>），按 §18.4.1 与<a href="23_appendix-advanced-math.html#sec-23-4">附录 C §23.4</a>（姊妹书第 14 章）的一阶球谐 $\mathrm{SO}(3)$ 旋转块对角表示构造内禀 Z-Y-X 旋转 $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ 与 $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ 及 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$，核验正交误差、行列式、群同态误差、声强等变误差、能量/扩散度不变误差与旋转后到达角。</p>
 <ul>
-<li><strong>参考答案</strong>：正交误差 <strong><code>2.22e-16</code></strong>、行列式 <strong><code>+1.0</code></strong>、群同态误差 <strong><code>1.11e-16</code></strong>、声强相对等变误差 <strong><code>8.66e-17</code></strong>、总声能与扩散度误差均为 <strong><code>0.0</code></strong>，到达角精准旋至 <strong><code>(77.5524°, 39.8134°)</code></strong>。</li>
+<li><strong>参考答案</strong>：正交误差、群同态误差与声强相对等变误差均为零（机器精度级），行列式 <strong><code>+1.0</code></strong>，总声能与扩散度误差均为 <strong><code>0.0</code></strong>，到达角精准旋至 <strong><code>(77.5524°, 39.8134°)</code></strong>。</li>
 </ul>
 <p><a id="e18-12"></a></p>
 <h4 id="e18-12-heading">E18-12：<code>[实验 · 零 GPU]</code> 开放式助听器的梳状滤波与 5 ms 示例预算</h4>
-<p>在 $g_d = 1.0, g_p = 0.85$ 的前馈叠加模型式 <code>(18-25)</code>～<code>(18-27)</code> 下，针对相对延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 手算首凹口 $f_{\mathrm{notch},0}$、凹口间距 $\Delta f$、闭区间 <code>[300, 4000] Hz</code> 内凹口数及峰谷深度 $D_{\mathrm{p2v}}$，并判断是否满足 <code>≤5 ms</code> 预算。</p>
+<p>在 $g_d = 1.0, g_p = 0.85$ 的 §18.4.2 前馈梳状滤波模型与式 <code>(18-27)</code> 下，针对相对延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 手算首凹口 $f_{\mathrm{notch},0}$、凹口间距 $\Delta f$、闭区间 <code>[300, 4000] Hz</code> 内凹口数及峰谷深度 $D_{\mathrm{p2v}}$，并判断是否满足 <code>≤5 ms</code> 预算。</p>
 <ul>
 <li><strong>参考答案</strong>：五档峰谷深恒为 <strong><code>21.82 dB</code></strong>。满足预算：<code>1 ms</code>（<code>500 / 1000 Hz</code>，<strong><code>4</code></strong> 道）、<code>2 ms</code>（<code>250 / 500 Hz</code>，<strong><code>7</code></strong> 道）、<code>5 ms</code>（<code>100 / 200 Hz</code>，闭区间 <strong><code>19</code></strong> 道，严格内部 <code>18</code> 道，余量 <code>0 ms</code>）；超出预算：<code>12 ms</code>（<code>41.67 / 83.33 Hz</code>，<strong><code>44</code></strong> 道）、<code>80 ms</code>（<code>6.25 / 12.50 Hz</code>，<strong><code>296</code></strong> 道，触发 <code>≥20 ms</code> 时间标记）。</li>
 </ul>
 <p><a id="e18-13"></a></p>
 <h4 id="e18-13-heading">E18-13：<code>[挑战 ★ · 推导与实验]</code> Semantic Hearing 共享双耳实数掩码对比独立分耳掩码</h4>
-<p>在 <code>16 kHz</code>、<code>0.40 s</code>（<code>24</code> 帧 STFT，<code>seed=1413</code>）双耳鸡尾酒会中（目标 <code>+45°</code> 参考 ILD <code>+3.279 dB</code>，干扰 <code>-40°</code>，混合输入 SINR <code>-3.582 dB</code>），按式 <code>(18-28)</code>～<code>(18-29)</code> 对比共享掩码 $M_{\mathrm{shared}}$ 与独立分耳维纳掩码 $M_L, M_R$ 的输出 SINR、全局 ILD 误差与时频加权 ILD 畸变。</p>
+<p>在 <code>16 kHz</code>、<code>0.40 s</code>（<code>24</code> 帧 STFT，<code>seed=1413</code>）双耳鸡尾酒会中（目标 <code>+45°</code> 参考 ILD <code>+3.279 dB</code>，干扰 <code>-40°</code>，混合输入 SINR <code>-3.582 dB</code>），按 §18.4.3 与式 <code>(18-29)</code> 的耳间传递比（ITF）保真条件对比共享实数掩码 $M_{\mathrm{shared}}$ 与独立分耳维纳掩码 $M_L, M_R$ 的输出 SINR、全局 ILD 误差与时频加权 ILD 畸变。</p>
 <ul>
 <li><strong>参考答案</strong>：共享实数掩码将 SINR 提至 <strong><code>+4.741 dB</code></strong>（净增 <strong><code>+8.323 dB</code></strong>），时频点加权 ILD 畸变仅 <strong><code>7.46e-8 dB</code></strong>（全局 <code>0.365 dB</code>）；独立分耳掩码虽达 <strong><code>+6.082 dB</code></strong> SINR（高 <code>1.341 dB</code>），却把时频 ILD 畸变拉偏至 <strong><code>5.238 dB</code></strong>（全局 <code>2.095 dB</code>），严重撕裂声像。</li>
 </ul>
@@ -335,7 +335,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex17_continuous-and-diffusion-audio-lm.html">← 习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="ex19_embodied-av-avatars-gui-agents.html">习题册 · 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

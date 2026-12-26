@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</h1>
 <blockquote>
-<p>本文档为 <a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E10-02 ～ E10-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E10-01 ～ E10-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch10</code></li>
@@ -259,14 +259,14 @@ window.MathJax = {
 <ol>
 <li><strong>10 轮命中 vs 失效</strong>：重送历史音频 <code>16,200</code> token。命中总价 <code>$0.21568</code>（<strong><code>$0.0431/min</code></strong>）；失效总价 <code>$0.7600</code>（<strong><code>$0.1520/min</code></strong>，暴涨 <strong><code>3.52×</code></strong>）。</li>
 <li><strong>25 轮切碎失效</strong>：重送历史 <code>300 × 144 = 43,200</code> token，总价 <code>$1.6840</code>（<strong><code>$0.3368/min</code></strong>，为 10 轮命中 <code>7.81×</code>）。</li>
-<li><strong>经济档与按秒双层线</strong>：<code>mini</code> 命中 <strong><code>$0.0134/min</code></strong>；<code>gpt-live-1.1 / 1.2</code> 纯音频全栈 <strong><code>$0.0580/min</code></strong>（<code>gpt-live-1.2</code> 音视频全栈约 <code>$0.0780/min</code>）。脚本 10 分钟 20 轮对照中（初始提示 <code>1,500</code>、每轮输出 <code>150</code>），<code>gemini-4-live</code> 为 <code>$0.0540/min</code>，<code>gpt-live</code> 后端缓存命中 <code>$0.0563/min</code>、未缓存 <code>$0.0755/min</code>。</li>
+<li><strong>经济档与按秒双层线</strong>：<code>mini</code> 命中 <strong><code>$0.0134/min</code></strong>；<code>gpt-live-1.1 / 1.2</code> 纯音频全栈 <strong><code>$0.0580/min</code></strong>（<code>gpt-live-1.2</code> 音视频全栈约 <code>$0.0780/min</code>）。脚本 10 分钟 20 轮对照中（初始提示 <code>1,500</code>、每轮输出 <code>150</code>），<code>gemini-live-1</code>（无缓存基线）为 <code>$0.0540/min</code>，<code>gpt-live</code> 后端缓存命中 <code>$0.0563/min</code>、未缓存 <code>$0.0755/min</code>。</li>
 </ol>
 </details>
 <p><a id="e10-14"></a></p>
 <h4 id="e10-14-heading">E10-14：<code>[T3 算账 · 纸笔+零 GPU 仿真]</code> 三代全双工计费拐点审计——无缓存滑窗、95% 隐式缓存与按秒包干</h4>
 <p><strong>题目</strong>（纸笔 + 零 GPU 仿真）：</p>
 <ul>
-<li>① 复核早期无缓存 S2S（<code>gemini-3.8-live</code> / <code>gemini-4-live</code> / <code>Nova 2.5 Sonic</code>，音频 <code>$3/$12</code>、文本 <code>$0.75/$4.50</code>）在标准每轮 30 秒负载下的单分钟成本——每轮新增 <code>750</code> 音频入、<code>300</code> 音频出、<code>80</code> 文本出，系统提示 <code>1,000</code> token，分别核算 10 轮、40 轮未压缩、40 轮 <code>25,000 → 8,000</code> 滑窗压缩（式 <code>(10-16)</code>）及 10 轮叠加 <code>1 FPS</code> 低清视频（<code>70 tok/frame</code>、<code>$1.00/1M</code>）；</li>
+<li>① 复核无缓存 S2S 基线（<code>gemini-3.8-live</code> / <code>gemini-live-1</code> 无缓存档 / <code>Nova 2.5 Sonic</code>，音频 <code>$3/$12</code>、文本 <code>$0.75/$4.50</code>）在标准每轮 30 秒负载下的单分钟成本——每轮新增 <code>750</code> 音频入、<code>300</code> 音频出、<code>80</code> 文本出，系统提示 <code>1,000</code> token，分别核算 10 轮、40 轮未压缩、40 轮 <code>25,000 → 8,000</code> 滑窗压缩（式 <code>(10-16)</code>）及 10 轮叠加 <code>1 FPS</code> 低清视频（<code>70 tok/frame</code>、<code>$1.00/1M</code>）；</li>
 <li>② 结合 <code>2026-12-25</code> 真源，定量对比 <code>gemini-live-1</code> 95% 隐式缓存与按秒线性计费（<code>Meta Muse $0.02/min</code>、<code>gpt-live-1.2 $0.05/$0.07/min</code>、<code>Grok Voice 3.0 $0.08/min</code>、<code>gemini-live-duplex-1 $0.09/$0.105/min</code>），求出无缓存形态何时反超 <code>$0.058/min</code>（<code>gpt-live-1.2</code> 纯音频全栈）与 <code>$0.09/min</code>（<code>gemini-live-duplex-1</code>）。复现命令：<code>.venv/bin/python scripts/omni_lab.py run E10-14 --trace</code>。</li>
 </ul>
 <blockquote>
@@ -356,7 +356,7 @@ window.MathJax = {
 </details>
 <p><a id="e10-11"></a></p>
 <h4 id="e10-11-heading">E10-11：<code>[T4 进阶 · 纸笔手算]</code> Gander 小脑-大脑三原语与 <code>TaskLedger</code> 代际围栏</h4>
-<p><strong>题目</strong>（纸笔手算）：创建 <code>flight_search</code>（$g = 1$）后依次执行 <code>task_send(fork)</code> 与 <code>task_send(main)</code>，按式 <code>(10-2)</code> 裁决迟到主路 $r = 1$ 与新主路 $r = 2$ 回包；再按式 <code>(10-1)</code> 复算 10 秒轨迹（<code>listen:0, speak:8, speak:4, listen:0, interrupt:0, speak:12, listen:0, speak:6, listen:0, speak:9</code>）的计数与 $N_{\mathrm{tot}}$。</p>
+<p><strong>题目</strong>（纸笔手算）：创建 <code>flight_search</code>（$g = 1$）后依次执行 <code>task_send(fork)</code> 与 <code>task_send(main)</code>，按 §10.1.3 的 <code>TaskLedger</code> 四行代际围栏规则（<code>fork</code> 分支直接放行，主路回包仅在回调代际等于当前代际 $r = g$ 时放行，否则丢弃）裁决迟到主路 $r = 1$ 与新主路 $r = 2$ 回包；再按式 <code>(10-1)</code> 复算 10 秒轨迹（<code>listen:0, speak:8, speak:4, listen:0, interrupt:0, speak:12, listen:0, speak:6, listen:0, speak:9</code>）的计数与 $N_{\mathrm{tot}}$。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
 <p><code>fork</code> 保持 $g = 1$，<code>main</code> 推升 $g = 2$；故 $r = 1 \implies \mathcal{A} = 0$ 拦截、$r = 2 \implies \mathcal{A} = 1$ 放行。10 chunk 含 <code>listen</code> 4 次、<code>speak</code> 5 次、<code>interrupt</code> 1 次，$N_{\mathrm{tot}} = \mathbf{39}$，<code>speak</code> 平均 <code>7.8</code> token。</p>
@@ -404,7 +404,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex09_full-duplex-dialogue.html">← 习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断</a><a href="ex11_data-engineering-and-multimodal-pretraining.html">习题册 · 第 11 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

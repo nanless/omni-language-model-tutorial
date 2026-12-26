@@ -74,7 +74,9 @@ from scripts.shared_content_render import (
     IMG_SRC_RE,
     STANDALONE_IMG_P_RE,
     anchor_numbered_equations,
+    enhance_callouts,
     enhance_details,
+    expand_ecosystem_slices,
     extract_svg_figure_keys,
     link_equation_references,
     link_figure_references,
@@ -83,11 +85,15 @@ from scripts.shared_content_render import (
 from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_labs,
     authored_research,
     edition_cutoff_date,
+    exercise_doc_path,
     load_manifest,
     pdf_manifest_digest_bytes,
+    pdf_volumes,
+    quality_floors,
 )
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
@@ -119,6 +125,190 @@ REPO_HOME_URL = "https://github.com/nanless/omni-language-model-tutorial"
 REPO_BLOB_BASE = "https://github.com/nanless/omni-language-model-tutorial/blob/main/"
 PUBLISHED_PAGES_BASE = "https://nanless.github.io/omni-language-model-tutorial/"
 
+DEFAULT_PDF_VOLUME = "vol1_core"
+THREE_VOLUME_KEYS = (
+    "vol1_core",
+    "vol2_frontiers_handbooks",
+    "vol3_workbook_reference",
+)
+VOLUME_CHOICES = (*THREE_VOLUME_KEYS, "all", "legacy")
+
+VOLUME_THEME_SPECS: dict[str, dict[str, str]] = {
+    "vol1_core": {
+        "slug": "vol1",
+        "roman": "I",
+        "badge_zh": "第一卷 · 核心精装",
+        "badge_en": "VOLUME I · CORE MONOGRAPH",
+        "kicker_zh": "全模态与语音语言模型教程 · 2.0 三卷精装版",
+        "kicker_en": "OMNI & SPEECH LANGUAGE MODELS · EDITION 2.0 THREE-VOLUME SERIES",
+        "accent": "#1B4978",
+        "accent_soft": "#EEF4FA",
+        "accent_border": "#2B6CB0",
+        "default_title_zh": "第一卷 · 基础原理、全模态主干、全双工系统与工程部署",
+        "default_title_en": "Volume I: Foundations, Omni Backbones, Full-Duplex Systems & Production Serving",
+    },
+    "vol2_frontiers_handbooks": {
+        "slug": "vol2",
+        "roman": "II",
+        "badge_zh": "第二卷 · 前沿与源码手册",
+        "badge_en": "VOLUME II · FRONTIERS & HANDBOOKS",
+        "kicker_zh": "全模态与语音语言模型教程 · 2.0 三卷精装版",
+        "kicker_en": "OMNI & SPEECH LANGUAGE MODELS · EDITION 2.0 THREE-VOLUME SERIES",
+        "accent": "#1C6356",
+        "accent_soft": "#EDF6F3",
+        "accent_border": "#237263",
+        "default_title_zh": "第二卷 · 前沿扩展专题与源码实战研究手册",
+        "default_title_en": "Volume II: Frontier Extensions & Source-Code Research Handbooks",
+    },
+    "vol3_workbook_reference": {
+        "slug": "vol3",
+        "roman": "III",
+        "badge_zh": "第三卷 · 习题与速查参考",
+        "badge_en": "VOLUME III · WORKBOOK & REFERENCE",
+        "kicker_zh": "全模态与语音语言模型教程 · 2.0 三卷精装版",
+        "kicker_en": "OMNI & SPEECH LANGUAGE MODELS · EDITION 2.0 THREE-VOLUME SERIES",
+        "accent": "#A33D22",
+        "accent_soft": "#FBF1EE",
+        "accent_border": "#C04A2B",
+        "default_title_zh": "第三卷 · 独立习题册与按需参考附录",
+        "default_title_en": "Volume III: Standalone Exercise Workbook & On-Demand Reference Appendices",
+    },
+    "legacy": {
+        "slug": "legacy",
+        "roman": "",
+        "badge_zh": "单卷全集 · 经典合订",
+        "badge_en": "COMPLETE EDITION · LEGACY MONOGRAPH",
+        "kicker_zh": "OMNI, SPEECH & AUDIO LANGUAGE MODELS · 开源系统教材",
+        "kicker_en": "OPEN-SOURCE MONOGRAPH & ZERO-GPU LAB",
+        "accent": "#1F5A92",
+        "accent_soft": "#F2F5F9",
+        "accent_border": "#1F5A92",
+        "default_title_zh": "单卷全集 · 全部 26 篇核心章节与附录合订本",
+        "default_title_en": "Complete Legacy Edition: All 26 Core Chapters & Appendices",
+    },
+}
+
+
+def normalize_pdf_volume(volume: str | None) -> str:
+    val = (volume or DEFAULT_PDF_VOLUME).strip()
+    if val not in VOLUME_CHOICES:
+        raise ValueError(f"Unsupported PDF volume {val!r}; expected one of {VOLUME_CHOICES}")
+    return val
+
+
+def volume_pdf_filename(manifest: dict, volume: str, *, english: bool = False) -> str:
+    """Return the canonical volume-specific PDF filename under dist/."""
+    vol = normalize_pdf_volume(volume)
+    spec = VOLUME_THEME_SPECS[vol]
+    stem = "omni-lm-tutorial-en" if english else "omni-lm-tutorial"
+    return f"{stem}-{spec['slug']}.pdf"
+
+
+def volume_sync_default_filename(manifest: dict, volume: str, *, english: bool = False) -> str | None:
+    """Volume I also mirrors to the default dist/omni-lm-tutorial[-en].pdf link target."""
+    if normalize_pdf_volume(volume) == "vol1_core":
+        return str(manifest["pdf_filename_en" if english else "pdf_filename_zh"])
+    return None
+
+
+def resolve_volume_documents(
+    manifest: dict,
+    volume: str = DEFAULT_PDF_VOLUME,
+    *,
+    english: bool = False,
+    root: Path = ROOT,
+) -> list[dict[str, Any]]:
+    """Resolve ordered document entries (chapters, research handbooks, exercise books) for a PDF volume."""
+    base = Path(root)
+    vol = normalize_pdf_volume(volume)
+    if vol == "all":
+        raise ValueError("resolve_volume_documents requires a concrete volume, not 'all'")
+
+    chapters = authored_chapters(manifest)
+    ch_by_id = {str(ch["id"]): ch for ch in chapters}
+    handbooks = authored_research(manifest)
+    hb_by_id = {str(hb["id"]): hb for hb in handbooks}
+    ex_docs = authored_exercise_docs(manifest)
+
+    ch_dir = base / ("chapters_en" if english else "chapters")
+    hb_dir = base / "codes" / "chapters" / "ch00" / ("research_en" if english else "research")
+    site_prefix = "site_en" if english else "site"
+    title_key = "title_en" if english else "title_zh"
+    part_key = "part_en" if english else "part_zh"
+
+    def _chapter_doc(ch: dict) -> dict[str, Any]:
+        cid = str(ch["id"])
+        html_name = "00_overview.html" if cid == "overview" else str(ch.get("html") or f"{Path(ch['file']).stem}.html")
+        return {
+            "kind": "chapter",
+            "id": cid,
+            "anchor": f"ch-{cid}",
+            "file": str(ch["file"]),
+            "path": ch_dir / ch["file"],
+            "title": str(ch[title_key]),
+            "part": str(ch.get(part_key) or ""),
+            "site_rel": f"{site_prefix}/{html_name}",
+            "meta": ch,
+        }
+
+    def _handbook_doc(hb: dict) -> dict[str, Any]:
+        hid = str(hb["id"])
+        return {
+            "kind": "handbook",
+            "id": hid,
+            "anchor": f"hb-{hid}",
+            "file": str(hb["file"]),
+            "path": hb_dir / hb["file"],
+            "title": str(hb[title_key]),
+            "part": (
+                "Part VII: Source-Code & GPU Reproduction Handbooks (HB-00 – HB-07)"
+                if english
+                else "源码与 GPU 复现实战研究手册（HB-00 ～ HB-07）"
+            ),
+            "site_rel": f"{site_prefix}/research/{hb['html']}",
+            "meta": hb,
+        }
+
+    def _exercise_doc(ex: dict) -> dict[str, Any]:
+        eid = str(ex["id"])
+        ex_path = exercise_doc_path(ex, english=english, root=base)
+        return {
+            "kind": "exercise",
+            "id": eid,
+            "anchor": f"ex-{eid}",
+            "file": ex_path.name,
+            "path": ex_path,
+            "title": str(ex[title_key]),
+            "part": (
+                "Standalone Chapter Exercise Workbooks (23 Books · 338 Zero-GPU Problems)"
+                if english
+                else "独立配套习题与零 GPU 分层解析（23 册 · 338 题）"
+            ),
+            "site_rel": f"{site_prefix}/{ex['html']}",
+            "meta": ex,
+        }
+
+    vols_cfg = pdf_volumes(manifest)
+    if vol == "legacy" or vol not in vols_cfg:
+        return [_chapter_doc(ch) for ch in chapters]
+
+    spec = vols_cfg[vol]
+    docs: list[dict[str, Any]] = []
+    for cid in spec.get("chapters", []):
+        if cid in ch_by_id:
+            docs.append(_chapter_doc(ch_by_id[cid]))
+    for hid in spec.get("research_handbooks", []):
+        if hid in hb_by_id:
+            docs.append(_handbook_doc(hb_by_id[hid]))
+    if spec.get("include_exercise_books"):
+        for ex in ex_docs:
+            ex_path = exercise_doc_path(ex, english=english, root=base)
+            if ex_path.is_file():
+                docs.append(_exercise_doc(ex))
+    if not docs:
+        raise ValueError(f"PDF volume {vol!r} resolved to 0 documents")
+    return docs
+
 MATHJAX_SHA256 = {
     "tex-svg.js": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882",
     "input/tex/extensions/boldsymbol.js": "d6771fee0772db2657796c8d0e20e1878bb3237f6d3ed1e828e1834a4ff743ca",
@@ -132,7 +322,7 @@ MATHJAX_SHA256 = {
 }
 
 PDF_CSS = """
-@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
 @font-face {
   font-family: "OMNI TeX Metrics";
   src: url("../scripts/vendor/mathjax-3.2.2/output/chtml/fonts/woff-v2/MathJax_Math-Regular.woff") format("woff");
@@ -145,87 +335,161 @@ span[data-pdf-math-id], mjx-container[jax="SVG"] {
 * { box-sizing: border-box; }
 html { margin: 0; padding: 0; background: #fff; }
 body {
-  margin: 0 auto; padding: 0; max-width: 180mm; background: #fff; color: #1C1E21;
+  margin: 0 auto; padding: 0; max-width: 174mm; background: #fff; color: #1C1E21;
   font-family: "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-variant-ligatures: none; font-size: 16px; line-height: 1.72;
 }
 .cover {
-  page-break-after: always; padding: 24mm 6mm 10mm; border-top: 4px solid #1F5A92;
+  page-break-after: always;
+  padding: 0 0 8mm;
+  border-top: none;
 }
-.cover-kicker { color: #B84A2E; font-weight: 700; font-size: 11pt; letter-spacing: .08em; margin: 0 0 8mm; }
-.cover h1 { font-size: 24pt; line-height: 1.28; margin: 0 0 6mm; color: #121518; border: none; padding: 0; }
-.cover-sub { font-size: 12pt; color: #5A554D; margin: 0 0 14mm; }
-.cover-meta { font-size: 10pt; color: #3D3A35; border-top: 1px solid #DDD7CB; padding-top: 6mm; line-height: 1.8; }
+.cover-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5.5mm 7mm;
+  margin: 0 0 14mm;
+  background: #1B4978;
+  color: #FFFFFF;
+  border-radius: 3px;
+}
+.cover-ribbon-badge {
+  font-size: 10.5pt;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+.cover-ribbon-series {
+  font-size: 8.8pt;
+  opacity: 0.92;
+  letter-spacing: .04em;
+}
+.cover--vol1_core .cover-ribbon { background: #1B4978; }
+.cover--vol1_core .cover-vol-title { color: #1B4978; border-left-color: #2B6CB0; background: #EEF4FA; }
+.cover--vol2_frontiers_handbooks .cover-ribbon { background: #1C6356; }
+.cover--vol2_frontiers_handbooks .cover-vol-title { color: #1C6356; border-left-color: #237263; background: #EDF6F3; }
+.cover--vol3_workbook_reference .cover-ribbon { background: #A33D22; }
+.cover--vol3_workbook_reference .cover-vol-title { color: #A33D22; border-left-color: #C04A2B; background: #FBF1EE; }
+.cover--legacy .cover-ribbon { background: #1F5A92; }
+.cover--legacy .cover-vol-title { color: #1F5A92; border-left-color: #1F5A92; background: #F2F5F9; }
+.cover-body { padding: 4mm 6mm 6mm; }
+.cover-kicker { color: #7A5C43; font-weight: 700; font-size: 10pt; letter-spacing: .08em; margin: 0 0 6mm; }
+.cover h1 { font-size: 24pt; line-height: 1.28; margin: 0 0 5mm; color: #121518; border: none; padding: 0; }
+.cover-sub { font-size: 11.5pt; color: #5A554D; margin: 0 0 9mm; line-height: 1.5; }
+.cover-vol-title {
+  margin: 0 0 11mm;
+  padding: 4.5mm 6mm;
+  border-left: 4px solid #1B4978;
+  background: #EEF4FA;
+  border-radius: 0 3px 3px 0;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #1B4978;
+}
+.cover-meta { font-size: 9.8pt; color: #3D3A35; border-top: 1px solid #DDD7CB; padding-top: 6mm; line-height: 1.78; }
+.cover-meta > div { margin-bottom: 2.2mm; }
 .toc-page { page-break-after: always; }
-.toc-page h2 { font-size: 16pt; border-bottom: 1.5px solid #1F5A92; padding-bottom: 3mm; margin: 0 0 5mm; }
-.toc-list { list-style: none; padding: 0; margin: 0; font-size: 10pt; line-height: 1.72; }
-html[lang="zh-CN"] .toc-list { line-height: 1.66; }
+.toc-page h2 { font-size: 16pt; border-bottom: 1.5px solid #1F5A92; border-left: none; padding: 0 0 3mm; margin: 0 0 5mm; }
+.toc-list { list-style: none; padding: 0; margin: 0; font-size: 9.8pt; line-height: 1.62; }
+html[lang="zh-CN"] .toc-list { line-height: 1.58; }
 .toc-list li { padding-right: 46pt; }
 .toc-list a { color: #1C1E21; text-decoration: none; }
-.toc-l1 { break-after: avoid; page-break-after: avoid; }
-.toc-l2 { padding-left: 14pt; color: #4A4640; font-size: 9.4pt; }
-.toc-l3 { padding-left: 28pt; color: #6B655D; font-size: 8.8pt; }
+.toc-part {
+  margin: 9px 0 3px;
+  padding: 2px 0 2px 7px;
+  border-left: 3px solid #1B4978;
+  font-size: 9.2pt;
+  font-weight: 700;
+  color: #1B4978;
+  letter-spacing: .02em;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.toc-part:first-child { margin-top: 0; }
+.toc-l1 { margin-top: 3px; break-after: avoid; page-break-after: avoid; }
+.toc-l2 { padding-left: 14pt; color: #4A4640; font-size: 9.1pt; }
+.toc-l3 { padding-left: 28pt; color: #6B655D; font-size: 8.6pt; }
 .chap { page-break-before: always; }
 .chap:first-of-type { page-break-before: auto; }
-h1 { font-size: 24px; line-height: 1.28; margin: 0 0 12px; color: #121518; border-top: 2.5px solid #1F5A92; border-bottom: 1.5px solid #262A30; padding: 8px 0 6px; break-after: avoid; }
-h2 { font-size: 19.5px; margin: 24px 0 10px; color: #16191D; border-left: 3.5px solid #1F5A92; border-bottom: 1px solid #DDD7CB; padding: 1px 0 5px 10px; break-after: avoid; }
-h3 { font-size: 17px; margin: 20px 0 8px; color: #1F5A92; break-after: avoid; }
-h4 { font-size: 15.5px; margin: 16px 0 6px; color: #2D333B; border-left: 2.5px solid #B84A2E; padding-left: 8px; break-after: avoid; }
-p { margin: 0 0 0.96em; orphans: 3; widows: 3; }
-ul, ol { margin: 0.45em 0 1em; padding-left: 1.55em; }
-li { margin: 0.24em 0; }
-ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.89em; line-height: 1.40; }
-ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.08em 0; orphans: 3; widows: 3; }
-/* Per-chapter bibliography & onboarding tail fine-fit calibrated to Option C v2.5 chapter IDs. */
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch03"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list,
-html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch06"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="ch19"], [data-chapter-id="ch20"]) .tutorial-bib-list {
-  font-size: 0.84em; line-height: 1.32;
-}
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch03"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list li,
-html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch06"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="ch19"], [data-chapter-id="ch20"]) .tutorial-bib-list li {
-  margin: 0.03em 0;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="ch12"] .tutorial-bib-list,
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"]) .tutorial-bib-list {
-  font-size: 0.80em; line-height: 1.25;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="ch12"] .tutorial-bib-list li,
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"]) .tutorial-bib-list li {
-  margin: 0.015em 0;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] p { margin: 0 0 0.85em; }
-html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] :is(ul, ol) li { margin: 0.18em 0; }
-html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h2 { margin: 18px 0 7px; }
-html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h3 { margin: 15px 0 6px; }
-html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) { margin: 0.32em 0 0.72em; }
-html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) li { margin: 0.14em 0; }
-html[lang="en"] section.chap[data-chapter-id="appendix_a"] h2 { margin: 18px 0 8px; }
-html[lang="en"] section.chap[data-chapter-id="appendix_a"] h3 { margin: 15px 0 6px; }
-html[lang="en"] section.chap[data-chapter-id="appendix_a"] p { margin: 0 0 0.80em; }
-html[lang="en"] section.chap[data-chapter-id="appendix_a"] table { margin: 0.48em 0; }
-html[lang="en"] section.chap[data-chapter-id="appendix_a"] :is(th, td) { padding: 4px 6px; }
-html[lang="zh-CN"] section.chap[data-chapter-id="quickstart"] #ch-quickstart-sec-15 ~ ul { margin: 0.75em 0 1.25em; }
-html[lang="zh-CN"] section.chap[data-chapter-id="quickstart"] #ch-quickstart-sec-15 ~ ul > li { margin: 0.65em 0; line-height: 1.82; }
+h1 { font-size: 23px; line-height: 1.28; margin: 0 0 12px; color: #121518; border-top: 2.5px solid #1F5A92; border-bottom: 1.5px solid #262A30; padding: 8px 0 6px; break-after: avoid; }
+h2 { font-size: 19px; margin: 22px 0 10px; color: #16191D; border-left: 3.5px solid #1F5A92; border-bottom: 1px solid #DDD7CB; padding: 1px 0 5px 10px; break-after: avoid; }
+h3 { font-size: 16.5px; margin: 18px 0 8px; color: #1F5A92; break-after: avoid; }
+h4 { font-size: 15px; margin: 15px 0 6px; color: #2D333B; border-left: 2.5px solid #B84A2E; padding-left: 8px; break-after: avoid; }
+p { margin: 0 0 0.94em; orphans: 3; widows: 3; }
+ul, ol { margin: 0.45em 0 0.98em; padding-left: 1.55em; }
+li { margin: 0.22em 0; }
+ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.87em; line-height: 1.40; }
+ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.06em 0; orphans: 3; widows: 3; }
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
 a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
+blockquote.callout { border-radius: 0 3px 3px 0; }
+blockquote.callout-boundary { background: #FDF4F2; border-left-color: #B84A2E; }
+blockquote.callout-calc { background: #F2F6FA; border-left-color: #1F5A92; }
+blockquote.callout-symbols { background: #F8F6F1; border-left-color: #6B7785; }
+blockquote.callout-intuition { background: #F2F7F5; border-left-color: #237263; }
+blockquote.callout-simulator { background: #F6F4FA; border-left-color: #5B4B9A; }
+blockquote.callout-listening { background: #FBF7EE; border-left-color: #B87324; }
+blockquote.callout-guide { background: #F3F6FA; border-left-color: #1B4978; }
 .callout-icon, .details-icon { display: inline-block; width: 1em; height: 1em; margin-right: 0.35em; vertical-align: -0.15em; flex-shrink: 0; }
-figure, .callout, .metric-box { break-inside: avoid; }
-pre { background: #F4F1EA; border: 1px solid #DDD7CB; border-radius: 3px; margin: 0.65em 0; padding: 8px 11px; font-size: 12.5px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; break-inside: auto; }
+figure, .metric-box { break-inside: avoid; }
+pre { background: #F4F1EA; border: 1px solid #DDD7CB; border-radius: 3px; margin: 0.65em 0; padding: 8px 11px; font-size: 12.2px; line-height: 1.46; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; break-inside: auto; }
 code { font-family: Menlo, Monaco, Consolas, "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", monospace; font-variant-ligatures: none; font-size: 0.86em; background: #F4F1EA; padding: 1px 4px; border-radius: 2px; overflow-wrap: anywhere; word-break: break-word; }
 code.tutorial-ex-id, .tutorial-nowrap-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; font-size: 1em; }
-table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 0.65em 0; font-size: 12.5px; border-top: 1.4px solid #262A30; border-bottom: 1.4px solid #262A30; table-layout: auto; }
+table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 0.65em 0; font-size: 12.2px; border-top: 1.4px solid #262A30; border-bottom: 1.4px solid #262A30; table-layout: auto; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th, td { font-size: inherit; padding: 5px 7px; border-bottom: 0.6px solid #E2DDD2; text-align: left; vertical-align: top; word-break: normal; overflow-wrap: break-word; }
+th, td { font-size: inherit; padding: 5px 6.5px; border-bottom: 0.6px solid #E2DDD2; text-align: left; vertical-align: top; word-break: normal; overflow-wrap: break-word; }
 td code, th code { font-size: 0.90em; }
 td code, th code, td a, th a { overflow-wrap: break-word; word-break: normal; }
 thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; word-break: keep-all; overflow-wrap: normal; }
-img { max-width: 100%; max-height: 220mm; height: auto; display: block; margin: 12px auto; object-fit: contain; }
+img { max-width: 100%; max-height: 210mm; height: auto; display: block; margin: 10px auto; object-fit: contain; }
 p.pdf-figure { text-align: center; margin: 10px auto 12px; break-inside: avoid; page-break-inside: avoid; }
 p.pdf-figure img { margin: 0 auto; }
-p.pdf-figure-svg img { width: 100%; max-width: 100%; max-height: 210mm; height: auto; display: block; margin: 0 auto; }
+p.pdf-figure-svg img { width: 100%; max-width: 100%; max-height: 200mm; height: auto; display: block; margin: 0 auto; }
+.pdf-compact-drawer-card {
+  margin: 7px 0 10px;
+  padding: 6px 10px;
+  background: #F6F5F1;
+  border: 0.75px solid #D8D3C8;
+  border-left: 3px solid #6B7785;
+  border-radius: 0 3px 3px 0;
+  font-size: 9pt;
+  line-height: 1.44;
+  color: #2B3038;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.pdf-compact-drawer-head {
+  margin: 0 0 2px;
+  color: #1E252D;
+  font-weight: 700;
+}
+.pdf-compact-drawer-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0.5px 5px;
+  border-radius: 2px;
+  background: #EAE6DC;
+  border: 0.6px solid #C8C1B3;
+  color: #3E4C59;
+  font-size: 7.8pt;
+  font-weight: 700;
+  vertical-align: 0.5px;
+}
+.pdf-compact-drawer-note {
+  margin: 0;
+  color: #555A62;
+  font-size: 8.5pt;
+}
+.pdf-compact-drawer-link {
+  margin-left: 6px;
+  color: #1F5A92;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .pdf-sim-card {
   margin: 6px 0 9px;
   padding: 5px 10px;
@@ -307,13 +571,6 @@ details.tutorial-solution-box {
   background: #F3F6F4; border-radius: 0 3px 3px 0;
   break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3;
 }
-html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] details.tutorial-disclosure,
-html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] details.tutorial-solution {
-  margin: 5px 0 8px; padding: 5px 10px;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] details.tutorial-solution li {
-  break-inside: avoid; page-break-inside: avoid;
-}
 details > summary {
   display: block; list-style: none; font-weight: 700; font-size: 0.96em; line-height: 1.45;
   margin: 0 0 6px; padding: 0 0 4px;
@@ -333,48 +590,6 @@ details > :last-child { margin-bottom: 0; }
 details.tutorial-disclosure > p.tutorial-solution-lead,
 details.tutorial-disclosure > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
 .tutorial-disclosure-toolbar { display: none !important; }
-/* Post-figure chapter-end exercise disclosure rhythm for split/renumbered Option C chapters. */
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch07"], [data-chapter-id="ch09"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
-html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="appendix_b"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
-  margin: 6px 0 9px; padding: 6px 10px;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="ch02"] h4.tutorial-exercise-heading ~ .tutorial-problem-box,
-html[lang="en"] section.chap[data-chapter-id="appendix_b"] h4.tutorial-exercise-heading ~ .tutorial-problem-box {
-  margin: 6px 0 8px; padding: 6px 10px;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="ch00"] h4.tutorial-exercise-heading ~ .tutorial-problem-box {
-  margin: 5px 0 7px; padding: 5px 10px;
-}
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch12"], [data-chapter-id="appendix_b"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
-html[lang="en"] section.chap:is([data-chapter-id="ch00"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) {
-  margin: 5px 0 8px; padding: 5px 10px;
-}
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch12"], [data-chapter-id="appendix_b"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) > summary,
-html[lang="en"] section.chap:is([data-chapter-id="ch00"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]) > summary {
-  margin: 0 0 3px; padding: 0 0 2px;
-}
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch12"], [data-chapter-id="appendix_b"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box,
-html[lang="en"] section.chap:is([data-chapter-id="ch00"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box {
-  margin: 5px 0 7px; padding: 5px 10px;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading,
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading {
-  margin: 11px 0 4px; padding: 4px 10px;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
-html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ .tutorial-problem-box,
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ details.tutorial-disclosure:not([data-pdf-mode="open-compact"]),
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ .tutorial-problem-box {
-  margin: 3.5px 0 5.5px; padding: 4px 9px;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) p,
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) p {
-  margin: 0 0 0.70em;
-}
-html[lang="zh-CN"] section.chap[data-chapter-id="appendix_c"] h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) li,
-html[lang="en"] section.chap:is([data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="appendix_c"]) h4.tutorial-exercise-heading ~ :is(details.tutorial-disclosure:not([data-pdf-mode="open-compact"]), .tutorial-problem-box) li {
-  margin: 0.12em 0;
-}
 details[data-pdf-mode="open-compact"] {
   font-size: 9pt; line-height: 1.42;
   margin: 6px 0 10px; padding: 6px 10px;
@@ -538,10 +753,12 @@ blockquote > p:has(+ table) {
   p:has(+ details[data-pdf-mode="open-compact"]) {
     break-after: avoid; page-break-after: avoid;
   }
-  .cover, .cover *, h1, h2, h3, h4, th, td, code, pre, blockquote,
+  .cover, .cover *, .cover-ribbon, .cover-vol-title, .toc-part,
+  h1, h2, h3, h4, th, td, code, pre, blockquote,
   .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card,
   .tutorial-problem-box, .tutorial-solution-box, .tutorial-solution-lead,
-  .tutorial-hint-box, .pdf-sim-card, .pdf-sim-badge, details, details > summary {
+  .tutorial-hint-box, .pdf-compact-drawer-card, .pdf-compact-drawer-badge,
+  .pdf-sim-card, .pdf-sim-badge, details, details > summary {
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }
@@ -570,10 +787,18 @@ def check_mathjax_assets() -> None:
         raise SystemExit("Missing local MathJax LICENSE file")
 
 
-def pdf_source_digest(manifest: dict | None = None, *, root: Path = ROOT) -> str:
+def pdf_source_digest(
+    manifest: dict | None = None,
+    *,
+    root: Path = ROOT,
+    volume: str = DEFAULT_PDF_VOLUME,
+    english: bool = False,
+) -> str:
     base = Path(root)
     cfg = manifest if manifest is not None else load_manifest(base)
+    vol = normalize_pdf_volume(volume)
     h = hashlib.sha256()
+    h.update(f"volume:{vol}\0lang:{'en' if english else 'zh'}\0".encode("utf-8"))
     h.update(b"scripts/book_manifest.json\0")
     h.update(pdf_manifest_digest_bytes(cfg))
     h.update(b"\0")
@@ -586,9 +811,14 @@ def pdf_source_digest(manifest: dict | None = None, *, root: Path = ROOT) -> str
         base / "scripts" / "pdf_math.js",
         base / "scripts" / "inline_layout.js",
     ]
-    for ch in authored_chapters(cfg):
-        paths.append(base / "chapters" / ch["file"])
-    paths.extend(publication_assets(base, cfg, english=False))
+    if english:
+        paths.append(base / "scripts" / "build_pdf_en.py")
+    snapshot_path = base / "reports" / "snapshots" / "2026-12.json"
+    if snapshot_path.is_file():
+        paths.append(snapshot_path)
+    for doc in resolve_volume_documents(cfg, vol, english=english, root=base):
+        paths.append(doc["path"])
+    paths.extend(publication_assets(base, cfg, english=english))
     for p in paths:
         h.update(p.relative_to(base).as_posix().encode("utf-8"))
         h.update(b"\0")
@@ -1178,7 +1408,17 @@ def strip_pdf_audio_placeholders(html_body: str) -> str:
     return html_body
 
 
-def monograph_end_banner(manifest: dict, *, english: bool = False) -> str:
+def monograph_end_banner(
+    manifest: dict,
+    *,
+    english: bool = False,
+    volume: str | None = None,
+) -> str:
+    vol = normalize_pdf_volume(volume) if volume is not None else DEFAULT_PDF_VOLUME
+    if vol == "vol2_frontiers_handbooks":
+        return "— End of Volume II —" if english else "—— 第二卷完 · End of Volume II ——"
+    if vol == "vol3_workbook_reference":
+        return "— End of Volume III —" if english else "—— 第三卷完 · End of Volume III ——"
     if english:
         return "— End of Monograph —"
     if manifest.get("phase") in ("chinese_complete", "bilingual_complete"):
@@ -1287,6 +1527,103 @@ def _prefix_explicit_ids(html_body: str, ch_anchor: str) -> str:
     return ID_ATTR_RE.sub(repl, html_body)
 
 
+_ANCHOR_NAME_ONLY_RE = re.compile(
+    r'<a\b(?P<before>[^>]*?)\bname=(?P<q>["\'])(?P<val>[^"\']+)(?P=q)(?P<after>[^>]*)>',
+    re.S | re.I,
+)
+
+
+def _promote_anchor_name_to_id(html_body: str) -> str:
+    """Copy <a name='...'> to id='...' when missing so Chrome emits PDF named destinations."""
+    if "name=" not in html_body.lower():
+        return html_body
+    code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+    existing_ids = {
+        m.group(2)
+        for m in ID_ATTR_RE.finditer(html_body)
+        if not _inside_sorted_ranges(c_starts, c_ends, m.start())
+    }
+
+    def repl(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        full = match.group(0)
+        if ID_ATTR_RE.search(full):
+            return full
+        name_val = match.group("val").strip()
+        if not name_val or name_val in existing_ids:
+            return full
+        existing_ids.add(name_val)
+        q = match.group("q")
+        return f'<a{match.group("before")}id={q}{name_val}{q} name={q}{name_val}{q}{match.group("after")}>'
+
+    return _ANCHOR_NAME_ONLY_RE.sub(repl, html_body)
+
+
+def _normalize_pdf_media_srcs(
+    html_body: str,
+    *,
+    source_path: Path,
+    english: bool = False,
+) -> str:
+    """Rewrite relative <img src='...'> paths from chapter/handbook/exercise dirs to dist/-relative paths."""
+    if "<img" not in html_body.lower():
+        return html_body
+    code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+
+    def repl(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        raw_src = unescape(match.group(2)).strip()
+        if not raw_src or raw_src.startswith(("http://", "https://", "data:", "file:")):
+            return match.group(0)
+        parsed = urlsplit(raw_src)
+        if not parsed.path:
+            return match.group(0)
+        resolved = (source_path.parent / parsed.path).resolve()
+        try:
+            rel_from_root = resolved.relative_to(ROOT).as_posix()
+        except ValueError:
+            return match.group(0)
+        if english and rel_from_root.startswith("figures/"):
+            en_cand = ROOT / ("figures_en/" + rel_from_root[len("figures/"):])
+            if en_cand.is_file():
+                rel_from_root = "figures_en/" + rel_from_root[len("figures/"):]
+        new_src = f"../{rel_from_root}"
+        if parsed.query:
+            new_src += f"?{parsed.query}"
+        if parsed.fragment:
+            new_src += f"#{parsed.fragment}"
+        q = match.group(1)
+        return f"src={q}{escape(new_src, quote=True)}{q}"
+
+    return IMG_SRC_RE.sub(repl, html_body)
+
+
+def _build_all_doc_site_map(manifest: dict, *, english: bool = False, root: Path = ROOT) -> dict[Path, str]:
+    """Map every authored chapter, research handbook, and exercise Markdown file (both langs) to its online URL."""
+    base = Path(root)
+    site_map: dict[Path, str] = {}
+    for is_en in (False, True):
+        site_dir = "site_en" if is_en else "site"
+        ch_dir = base / ("chapters_en" if is_en else "chapters")
+        hb_dir = base / "codes" / "chapters" / "ch00" / ("research_en" if is_en else "research")
+        for ch in authored_chapters(manifest):
+            cid = str(ch["id"])
+            html_name = "00_overview.html" if cid == "overview" else str(ch.get("html") or f"{Path(ch['file']).stem}.html")
+            site_map[(ch_dir / ch["file"]).resolve()] = f"{PUBLISHED_PAGES_BASE}{site_dir}/{html_name}"
+        for hb in authored_research(manifest):
+            site_map[(hb_dir / hb["file"]).resolve()] = f"{PUBLISHED_PAGES_BASE}{site_dir}/research/{hb['html']}"
+        for ex in authored_exercise_docs(manifest):
+            ex_path = exercise_doc_path(ex, english=is_en, root=base).resolve()
+            site_map[ex_path] = f"{PUBLISHED_PAGES_BASE}{site_dir}/{ex['html']}"
+    return site_map
+
+
 def _rewrite_pdf_links(
     html_body: str,
     ch_id_by_file: dict[str, str],
@@ -1294,8 +1631,10 @@ def _rewrite_pdf_links(
     ch_anchor: str | None = None,
     source_path: Path | None = None,
     english: bool = False,
+    in_volume_by_path: dict[Path, str] | None = None,
+    all_doc_site_urls: dict[Path, str] | None = None,
 ) -> str:
-    """Rewrite chapter-local, cross-chapter, and repository links for portable A4 PDF export."""
+    """Rewrite chapter-local, cross-document, cross-volume, and repository links for portable A4 PDF export."""
     code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
     c_starts = [a for a, _ in code_ranges]
     c_ends = [b for _, b in code_ranges]
@@ -1315,24 +1654,39 @@ def _rewrite_pdf_links(
                 site_dir = "site_en" if english else "site"
                 url = f"{PUBLISHED_PAGES_BASE}{site_dir}/#{frag}"
                 return f"{prefix}{q}{escape(url, quote=True)}{q}"
-            if ch_anchor and not frag.startswith(f"{ch_anchor}-") and frag != ch_anchor and not frag.startswith("ch-"):
+            if (
+                ch_anchor
+                and not frag.startswith(f"{ch_anchor}-")
+                and frag != ch_anchor
+                and not frag.startswith(("ch-", "hb-", "ex-"))
+            ):
                 return f"{prefix}{q}#{ch_anchor}-{frag}{q}"
             return match.group(0)
         parsed = urlsplit(href)
         base = parsed.path
         frag = parsed.fragment
         frag_suffix = f"#{frag}" if frag else ""
-        # 1. Cross-chapter markdown links (direct or under chapters/ or chapters_en/)
+        # 1. Resolve relative filesystem targets when source_path is known
+        resolved: Path | None = None
+        if source_path is not None and base:
+            resolved = (source_path.parent / base).resolve()
+            if in_volume_by_path and resolved in in_volume_by_path and not parsed.query:
+                target_anchor = in_volume_by_path[resolved]
+                target = f"#{target_anchor}-{frag}" if frag else f"#{target_anchor}"
+                return f"{prefix}{q}{target}{q}"
+            if all_doc_site_urls and resolved in all_doc_site_urls and not parsed.query:
+                url = f"{all_doc_site_urls[resolved]}{frag_suffix}"
+                return f"{prefix}{q}{escape(url, quote=True)}{q}"
+        # 2. Legacy filename lookup for unit tests or synthetic calls without in_volume_by_path
         cand_name = base
         if cand_name.startswith(("./", "chapters/", "chapters_en/")):
             cand_name = Path(cand_name).name
-        if cand_name in ch_id_by_file and not parsed.query:
+        if cand_name in ch_id_by_file and not parsed.query and in_volume_by_path is None:
             target_ch = ch_id_by_file[cand_name]
             target = f"#{target_ch}-{frag}" if frag else f"#{target_ch}"
             return f"{prefix}{q}{target}{q}"
-        # 2. Published interactive labs & site course-cases links -> GitHub Pages HTTPS
-        if source_path is not None and base:
-            resolved = (source_path.parent / base).resolve()
+        # 3. Published interactive labs, site pages, & repository files -> HTTPS
+        if resolved is not None:
             try:
                 rel_posix = resolved.relative_to(ROOT).as_posix()
             except ValueError:
@@ -1361,6 +1715,40 @@ def _rewrite_pdf_links(
         return match.group(0)
 
     return A_HREF_RE.sub(fix, html_body)
+
+
+def _fallback_missing_internal_fragments(html_text: str, doc_anchors: set[str]) -> str:
+    """Safely fall back unresolved cross-document/heading fragment links to their document top anchor.
+
+    Preserves exact intra-chapter links when valid, and prevents GitHub-style slug anchors
+    in handbooks/workbooks from breaking PDF compilation.
+    """
+    code_ranges = _html_code_and_tag_ranges(html_text, include_tags=False)
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+    all_ids = {
+        m.group(2)
+        for m in ID_ATTR_RE.finditer(html_text)
+        if not _inside_sorted_ranges(c_starts, c_ends, m.start())
+    }
+    ordered_anchors = sorted(doc_anchors, key=len, reverse=True)
+
+    def repl(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        prefix, q, raw_href = match.group(1), match.group(2), match.group(3)
+        href = unescape(raw_href).strip()
+        if not href.startswith("#") or len(href) <= 1:
+            return match.group(0)
+        target = href[1:]
+        if target in all_ids:
+            return match.group(0)
+        for anchor in ordered_anchors:
+            if target.startswith(f"{anchor}-"):
+                return f"{prefix}{q}#{anchor}{q}"
+        return match.group(0)
+
+    return A_HREF_RE.sub(repl, html_text)
 
 
 def validate_combined_html_links(html_text: str) -> None:
@@ -1611,10 +1999,106 @@ def _mark_open_compact_short_leads(html_body: str) -> str:
     return "".join(out_parts)
 
 
+_SUMMARY_BLOCK_RE = re.compile(r"<summary\b[^>]*>(.*?)</summary>", re.S | re.I)
+_COMPACT_PREFIX_ZH_RE = re.compile(r"^(?:进阶展开|推导证明|扩展阅读|深度展开)\s*[：:]\s*")
+_COMPACT_PREFIX_EN_RE = re.compile(r"^(?:Extended\s+(?:Derivation|Reading|Notes?)|Proof|Derivation|Deep\s+Dive)\s*[:：]\s*", re.I)
+
+
+def collapse_open_compact_details_to_cards(
+    html_body: str,
+    *,
+    online_url: str = "",
+    english: bool = False,
+) -> str:
+    """Replace `data-pdf-mode="open-compact"` long derivation drawers with clean 2-line citation cards (Vol I)."""
+    if "open-compact" not in html_body:
+        return html_body
+    code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+
+    # Collect top-level balanced <details> spans with data-pdf-mode="open-compact"
+    stack: list[tuple[int, int, str]] = []
+    compact_spans: list[tuple[int, int]] = []
+    for tm in _DETAILS_TAG_TOKEN_RE.finditer(html_body):
+        if _inside_sorted_ranges(c_starts, c_ends, tm.start()):
+            continue
+        tok = tm.group(0)
+        if tok.lower().startswith("</"):
+            if stack:
+                start_pos, _end_open, open_tok = stack.pop()
+                if not stack and re.search(r'\bdata-pdf-mode=["\']open-compact["\']', open_tok, flags=re.I):
+                    compact_spans.append((start_pos, tm.end()))
+        elif not tok.endswith("/>"):
+            stack.append((tm.start(), tm.end(), tok))
+
+    if not compact_spans:
+        return html_body
+
+    badge = "Extended Derivation" if english else "进阶展开"
+    note_txt = (
+        "Full derivation and extended details are kept in the interactive online edition to preserve Volume I reading flow."
+        if english
+        else "完整数学推导与扩展细节收归在线交互版，保持第一卷主干阅读心流连贯。"
+    )
+    link_txt = "Expand Online ↗" if english else "在线展开全文 ↗"
+    prefix_re = _COMPACT_PREFIX_EN_RE if english else _COMPACT_PREFIX_ZH_RE
+
+    out: list[str] = []
+    cursor = 0
+    for start, end in compact_spans:
+        block = html_body[start:end]
+        sum_m = _SUMMARY_BLOCK_RE.search(block)
+        raw_summary = sum_m.group(1).strip() if sum_m else ""
+        # Strip inline icon SVG if present, keep clean text + inline math/code
+        clean_summary = re.sub(r"<svg\b[^>]*>.*?</svg>", "", raw_summary, flags=re.S | re.I).strip()
+        clean_summary = prefix_re.sub("", clean_summary).strip()
+        if not clean_summary:
+            clean_summary = "Extended Derivation & Notes" if english else "进阶推导与扩展说明"
+        # Preserve any explicit HTML IDs inside the drawer as hidden anchor aliases to prevent broken links
+        inner_ids = [m.group(2) for m in ID_ATTR_RE.finditer(block)]
+        alias_spans = "".join(f'<span class="anchor-alias" id="{escape(ident, quote=True)}"></span>' for ident in inner_ids)
+        link_html = (
+            f' <a class="pdf-compact-drawer-link" href="{escape(online_url, quote=True)}">{escape(link_txt)}</a>'
+            if online_url
+            else ""
+        )
+        card = (
+            '<div class="pdf-compact-drawer-card">'
+            f"{alias_spans}"
+            f'<p class="pdf-compact-drawer-head"><span class="pdf-compact-drawer-badge">{escape(badge)}</span>'
+            f'<span class="pdf-compact-drawer-title">{clean_summary}</span></p>'
+            f'<p class="pdf-compact-drawer-note">{escape(note_txt)}{link_html}</p>'
+            "</div>"
+        )
+        out.append(html_body[cursor:start])
+        out.append(card)
+        cursor = end
+    out.append(html_body[cursor:])
+    return "".join(out)
+
+
 def force_open_pdf_details(html_body: str) -> str:
     """Force every content <details> open in PDF print HTML and attach hint/solution box classes."""
     opened = enhance_details(html_body, force_open=True, pdf_box_classes=True)
     return _mark_open_compact_short_leads(opened)
+
+
+def transform_pdf_details_for_volume(
+    html_body: str,
+    *,
+    volume: str = DEFAULT_PDF_VOLUME,
+    online_url: str = "",
+    english: bool = False,
+) -> str:
+    """Handle `<details>` per volume policy: Vol I turns `open-compact` into 2-line cards; Vol II/III expand all."""
+    vol = normalize_pdf_volume(volume)
+    processed = html_body
+    if vol == "vol1_core":
+        processed = collapse_open_compact_details_to_cards(
+            processed, online_url=online_url, english=english
+        )
+    return force_open_pdf_details(processed)
 
 
 MAX_NOWRAP_VISIBLE_CHARS = 24
@@ -1659,7 +2143,8 @@ _ZH_SHORT_REF_RE = re.compile(
     r"|(?<![A-Za-z0-9_\-])SIM[\-–—][A-Za-z](?![A-Za-z0-9_\-])"
     r"|图" + _HS + r"*\d+(?:-[Ss][Vv][Gg](?:-\d+|\d+)?|-[A-Z](?![A-Za-z]))(?![A-Za-z0-9_.])"
     r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?!-[Ss][Vv][Gg])(?!-[A-Z](?![A-Za-z]))(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
-    r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[–—\-~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:[–—\-~～]\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
+    r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:" + _HS + r"*[–—\-~～]" + _HS + r"*\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:" + _HS + r"*[–—\-~～]" + _HS + r"*\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
+    r"|\(\d+[a-z]?[-–—]\d+[a-z]?\)" + _HS + r"*[–—\-~～]" + _HS + r"*\(\d+[a-z]?[-–—]\d+[a-z]?\)"
     r"|(?<![A-Za-z0-9_\u4e00-\u9fff])[cC][hH]\d{1,2}" + _HS + r"*清单"
     r")"
 )
@@ -1670,7 +2155,8 @@ _EN_SHORT_REF_RE = re.compile(
     r"|(?:Secs?\.?|Sections?)" + _HS + r"+\d+(?:\.\d+)*(?:[\-–—~～]\d+(?:\.\d+)*)?"
     r"|(?:Figs?\.?|Figures?)" + _HS + r"+\d+(?:-[Ss][Vv][Gg](?:-\d+|\d+)?|-[A-Z](?![A-Za-z]))"
     r"|(?:Figs?\.?|Figures?|Tables?)" + _HS + r"+\d+(?!-[Ss][Vv][Gg])(?!-[A-Z](?![A-Za-z]))(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?!\.\d)"
-    r"|(?:Eqs?\.?|Equations?)" + _HS + r"+(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[\-–—~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+(?:[\-–—~～]\d+)*[a-z]?)(?!\.\d)"
+    r"|(?:Eqs?\.?|Equations?)" + _HS + r"+(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:" + _HS + r"*[\-–—~～]" + _HS + r"*\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+(?:[\-–—~～]\d+)*[a-z]?)(?!\.\d)"
+    r"|\(\d+[a-z]?[-–—]\d+[a-z]?\)" + _HS + r"*[\-–—~～]" + _HS + r"*\(\d+[a-z]?[-–—]\d+[a-z]?\)"
     r"|(?:Apps?\.?|Appendi(?:x|ces))" + _HS + r"+[A-C](?:[\-–—~～][A-C])?"
     r"|Tracks?" + _HS + r"+[A-D](?:[\-–—~～][A-D])?"
     r"|Stages?" + _HS + r"+[0-6][A-Za-z]?(?:[\-–—~～][0-6][A-Za-z]?)?"
@@ -2200,6 +2686,37 @@ def protect_pdf_short_references(html_body: str, *, english: bool = False) -> st
     return _protect_table_time_units(stage2)
 
 
+_MISQUOTED_CODE_MATH_RE = re.compile(r"<code>([^<>\n$]{2,96})</code>")
+_TEX_MATH_MACRO_RE = re.compile(
+    r"\\(?:mathbf|boldsymbol|mathcal|mathrm|alpha|beta|gamma|theta|lambda|mu|sigma|omega|varepsilon|"
+    r"frac|dfrac|tfrac|sum_|prod_|int_|leq|geq|"
+    r"Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta)(?![A-Za-z])"
+)
+_PRE_BLOCK_RE = re.compile(r"<pre\b[^>]*>.*?</pre>", re.S | re.I)
+
+
+def _unwrap_misquoted_inline_code_math(html_body: str) -> str:
+    """Convert misquoted inline `<code>...</code>` pure-LaTeX fragments (outside <pre>) into `$...$`."""
+    if "<code>" not in html_body or "\\" not in html_body:
+        return html_body
+    pre_ranges = [(m.start(), m.end()) for m in _PRE_BLOCK_RE.finditer(html_body)]
+    p_starts = [a for a, _ in pre_ranges]
+    p_ends = [b for _, b in pre_ranges]
+
+    def repl(match: re.Match) -> str:
+        if _inside_sorted_ranges(p_starts, p_ends, match.start()):
+            return match.group(0)
+        inner = match.group(1).strip()
+        if not inner or not _TEX_MATH_MACRO_RE.search(inner):
+            return match.group(0)
+        # Skip real shell/code snippets (paths, flags, quotes, semicolons, CJK prose)
+        if re.search(r"['\"`;]|--[A-Za-z]|/[\w.-]+|[\u4e00-\u9fff]", inner):
+            return match.group(0)
+        return f"${inner}$"
+
+    return _MISQUOTED_CODE_MATH_RE.sub(repl, html_body)
+
+
 def build_combined_html_for_edition(
     build_date: str,
     manifest: dict | None = None,
@@ -2207,46 +2724,58 @@ def build_combined_html_for_edition(
     english: bool = False,
     digest: str | None = None,
     extra_css: str = "",
+    volume: str = DEFAULT_PDF_VOLUME,
 ) -> tuple[str, list[dict]]:
-    """Shared combined-HTML monograph builder for Chinese and English A4 tagged PDFs."""
+    """Shared combined-HTML monograph builder for Chinese and English A4 tagged PDFs (3-volume + legacy)."""
     cfg = manifest or load_manifest()
-    chapters = authored_chapters(cfg)
-    src_dir = (ROOT / "chapters_en") if english else SRC
-    source_digest_val = digest if digest is not None else pdf_source_digest(cfg)
-    ch_id_by_file = {ch["file"]: f"ch-{ch['id']}" for ch in chapters}
-    title_key = "title_en" if english else "title_zh"
-    end_banner = monograph_end_banner(cfg, english=english)
+    vol = normalize_pdf_volume(volume)
+    docs = resolve_volume_documents(cfg, vol, english=english)
+    source_digest_val = (
+        digest if digest is not None else pdf_source_digest(cfg, volume=vol, english=english)
+    )
+    ch_id_by_file = {doc["file"]: doc["anchor"] for doc in docs if doc["kind"] == "chapter"}
+    in_volume_by_path = {doc["path"].resolve(): doc["anchor"] for doc in docs}
+    all_doc_site_urls = _build_all_doc_site_map(cfg, english=english)
+    end_banner = monograph_end_banner(cfg, english=english, volume=vol)
 
     outline: list[dict] = []
     chapter_blocks: list[str] = []
 
-    # Pass 1: Render and anchor equations & figures across all chapters to build book-wide
-    # target maps so cross-chapter citations (e.g. (0-23), (8-12), Figure 0) resolve cleanly.
-    staged_chapters: list[tuple[dict, str, Path, str]] = []
+    # Pass 1: Render and anchor equations & figures across all documents in this volume
+    staged_docs: list[tuple[dict[str, Any], str]] = []
     all_eq_targets: dict[str, str] = {}
     all_fig_targets: dict[str, str] = {}
-    for ch in chapters:
-        ch_anchor = f"ch-{ch['id']}"
-        md_path = src_dir / ch["file"]
-        raw_md = md_path.read_text(encoding="utf-8")
+    for doc in docs:
+        doc_anchor = doc["anchor"]
+        md_path: Path = doc["path"]
+        online_url = f"{PUBLISHED_PAGES_BASE}{doc['site_rel']}"
+        raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=english)
         body_html = render_markdown(raw_md)
+        body_html = _unwrap_misquoted_inline_code_math(body_html)
+        body_html = enhance_callouts(body_html)
         body_html = strip_per_chapter_chrome(body_html)
         body_html = sanitize_pdf_sim_embed_cards(body_html, english=english)
         body_html = strip_pdf_audio_placeholders(body_html)
-        body_html = force_open_pdf_details(body_html)
+        body_html = _promote_anchor_name_to_id(body_html)
+        body_html = _normalize_pdf_media_srcs(body_html, source_path=md_path, english=english)
+        body_html = transform_pdf_details_for_volume(
+            body_html, volume=vol, online_url=online_url, english=english
+        )
         body_html, eq_ids = anchor_numbered_equations(body_html)
         body_html, fig_map = anchor_pdf_figures(body_html, english=english)
         for eq_id in eq_ids:
-            all_eq_targets.setdefault(eq_id, f"{ch_anchor}-{eq_id}")
+            all_eq_targets.setdefault(eq_id, f"{doc_anchor}-{eq_id}")
         for fig_key, fig_id in fig_map.items():
-            all_fig_targets.setdefault(fig_key, f"{ch_anchor}-{fig_id}")
-        staged_chapters.append((ch, ch_anchor, md_path, body_html))
+            all_fig_targets.setdefault(fig_key, f"{doc_anchor}-{fig_id}")
+        staged_docs.append((doc, body_html))
 
-    # Pass 2: Link equations & figures with book-wide maps, prefix chapter IDs, and rewrite links.
-    for pos, (ch, ch_anchor, md_path, body_html) in enumerate(staged_chapters):
+    # Pass 2: Link equations & figures, prefix document IDs, build 3-level outline, rewrite links.
+    for pos, (doc, body_html) in enumerate(staged_docs):
+        doc_anchor = doc["anchor"]
+        md_path = doc["path"]
         body_html = link_equation_references(body_html, all_eq_targets, english=english)
         body_html = link_figure_references(body_html, all_fig_targets, english=english)
-        body_html = _prefix_explicit_ids(body_html, ch_anchor)
+        body_html = _prefix_explicit_ids(body_html, doc_anchor)
 
         code_ranges = _html_code_and_tag_ranges(body_html, include_tags=False)
         c_starts = [a for a, _ in code_ranges]
@@ -2272,15 +2801,19 @@ def build_combined_html_for_edition(
             existing_m = ID_ATTR_RE.search(attrs)
             if level == 1 and not h1_assigned:
                 h1_assigned = True
-                used_ids.add(ch_anchor)
+                used_ids.add(doc_anchor)
                 clean_attrs = ID_ATTR_RE.sub("", attrs)
-                return f'<h1 id="{ch_anchor}"{clean_attrs}>{inner}</h1>'
+                return f'<h1 id="{doc_anchor}"{clean_attrs}>{inner}</h1>'
             if existing_m:
                 hid = existing_m.group(2)
             else:
-                local_used = {uid.removeprefix(f"{ch_anchor}-") for uid in used_ids if uid.startswith(f"{ch_anchor}-")}
+                local_used = {
+                    uid.removeprefix(f"{doc_anchor}-")
+                    for uid in used_ids
+                    if uid.startswith(f"{doc_anchor}-")
+                }
                 local_id = pdf_heading_id(level, inner, seen_local, local_used)
-                hid = f"{ch_anchor}-{local_id}"
+                hid = f"{doc_anchor}-{local_id}"
                 used_ids.add(hid)
             if level == 2:
                 node = {"id": hid, "title": label_html, "children": []}
@@ -2297,32 +2830,53 @@ def build_combined_html_for_edition(
         body_html = _rewrite_pdf_links(
             body_html,
             ch_id_by_file,
-            ch_anchor=ch_anchor,
+            ch_anchor=doc_anchor,
             source_path=md_path,
             english=english,
+            in_volume_by_path=in_volume_by_path,
+            all_doc_site_urls=all_doc_site_urls,
         )
         if english:
             body_html = body_html.replace('src="../figures/', 'src="../figures_en/')
         body_html = protect_pdf_short_references(body_html, english=english)
-        if pos == len(chapters) - 1:
+        if pos == len(docs) - 1:
             body_html = append_book_end(body_html, end_banner)
 
-        outline.append({"id": ch_anchor, "title": ch[title_key], "children": h2_children})
-        sec_id_attr = "" if h1_assigned else f' id="{ch_anchor}"'
-        chapter_blocks.append(f'<section class="chap"{sec_id_attr} data-chapter-id="{ch["id"]}">\n{body_html}\n</section>')
+        outline.append(
+            {
+                "id": doc_anchor,
+                "title": doc["title"],
+                "part": doc["part"],
+                "children": h2_children,
+            }
+        )
+        sec_id_attr = "" if h1_assigned else f' id="{doc_anchor}"'
+        chapter_blocks.append(
+            f'<section class="chap"{sec_id_attr} data-chapter-id="{doc["id"]}" data-doc-kind="{doc["kind"]}">\n'
+            f"{body_html}\n</section>"
+        )
 
+    # Compact 2-level printed TOC (Part headers + H1 Chapter + H2 Section); full 3-level PDF bookmarks remain in `outline`.
     toc_heading = "Table of Contents" if english else "目录"
     toc_lines = [f'<section class="toc-page"><h2>{toc_heading}</h2><ul class="toc-list">']
+    last_part = ""
     for item in outline:
-        toc_lines.append(f'<li class="toc-l1"><a href="#{item["id"]}"><strong>{escape(item["title"])}</strong></a></li>')
+        part_label = str(item.get("part") or "").strip()
+        if part_label and part_label != last_part:
+            toc_lines.append(f'<li class="toc-part">{escape(part_label)}</li>')
+            last_part = part_label
+        toc_lines.append(
+            f'<li class="toc-l1"><a href="#{item["id"]}"><strong>{escape(item["title"])}</strong></a></li>'
+        )
         for sec in item["children"]:
             toc_lines.append(f'<li class="toc-l2"><a href="#{sec["id"]}">{toc_label(sec["title"])}</a></li>')
-            for sub in sec["children"]:
-                toc_lines.append(f'<li class="toc-l3"><a href="#{sub["id"]}">{toc_label(sub["title"])}</a></li>')
     toc_lines.append("</ul></section>")
     toc_html = protect_pdf_short_references("".join(toc_lines), english=english)
 
     chapters_joined = "\n".join(chapter_blocks)
+    chapters_joined = _fallback_missing_internal_fragments(
+        chapters_joined, {doc["anchor"] for doc in docs}
+    )
     # Chrome only emits named destinations (/Dests) for IDs referenced by at least one <a href="#...">
     ref_code_ranges = _html_code_and_tag_ranges(chapters_joined, include_tags=False)
     rc_starts = [a for a, _ in ref_code_ranges]
@@ -2345,44 +2899,86 @@ def build_combined_html_for_edition(
     pdf_math_js = PDF_MATH_SCRIPT.read_text(encoding="utf-8")
     inline_js = INLINE_LAYOUT_SCRIPT.read_text(encoding="utf-8")
     lang_attr = "en" if english else "zh-CN"
-    doc_title = cfg["title_en"] if english else cfg["title_zh"]
+    vol_theme = VOLUME_THEME_SPECS[vol]
+    vol_manifest_cfg = pdf_volumes(cfg).get(vol, {})
+    vol_title_zh = str(vol_manifest_cfg.get("title_zh") or vol_theme["default_title_zh"])
+    vol_title_en = str(vol_manifest_cfg.get("title_en") or vol_theme["default_title_en"])
+    doc_title = (
+        f"{cfg['title_en']} — {vol_title_en}"
+        if english and vol != "legacy"
+        else (f"{cfg['title_zh']} — {vol_title_zh}" if vol != "legacy" else (cfg["title_en"] if english else cfg["title_zh"]))
+    )
     cutoff = edition_cutoff_date(cfg)
     style_text = f"{PDF_CSS}\n{extra_css}" if extra_css else PDF_CSS
     n_labs = len(authored_labs(cfg))
     n_sims = len([s for s in cfg.get("micro_simulators", []) if s.get("authored")])
+    n_ch = sum(1 for d in docs if d["kind"] == "chapter")
+    n_hb = sum(1 for d in docs if d["kind"] == "handbook")
+    n_ex = sum(1 for d in docs if d["kind"] == "exercise")
+
     if english:
+        scope_parts = []
+        if n_ch:
+            scope_parts.append(f"{n_ch} chapters/appendices")
+        if n_hb:
+            scope_parts.append(f"{n_hb} source-code handbooks")
+        if n_ex:
+            scope_parts.append(f"{n_ex} exercise workbooks")
+        scope_desc = " + ".join(scope_parts)
         cover_html = (
-            '<section class="cover">\n'
-            '  <p class="cover-kicker">OPEN-SOURCE MONOGRAPH &amp; ZERO-GPU LAB</p>\n'
-            f'  <h1>{escape(cfg["title_en"])}</h1>\n'
-            f'  <p class="cover-sub">{escape(cfg["title_zh"])}</p>\n'
-            '  <div class="cover-meta">\n'
-            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} core documents with links to {len(authored_research(cfg))} handbooks and {n_labs + n_sims} interactive browser tools: {n_labs} labs + {n_sims} micro-simulators)</div>\n'
-            f'    <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
-            f'    <div><strong>Information Cutoff: {escape(cutoff)}</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
-            f'    <div>Online Edition &amp; Repository: <a href="{PUBLISHED_PAGES_BASE}site_en/">Online Course Site (EN)</a> (<code>{PUBLISHED_PAGES_BASE}site_en/</code>) · <a href="{REPO_HOME_URL}">GitHub Repository</a> (<code>{REPO_HOME_URL}</code>)</div>\n'
-            f'    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0 | Bundled third-party runtimes &amp; real audio retain original licenses (see <a href="{REPO_BLOB_BASE}THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>)</div>\n'
+            f'<section class="cover cover--{vol}">\n'
+            '  <div class="cover-ribbon">\n'
+            f'    <span class="cover-ribbon-badge">{escape(vol_theme["badge_en"])}</span>\n'
+            '    <span class="cover-ribbon-series">EDITION 2.0 · HARDCOVER A4 PRINT</span>\n'
+            '  </div>\n'
+            '  <div class="cover-body">\n'
+            f'    <p class="cover-kicker">{escape(vol_theme["kicker_en"])}</p>\n'
+            f'    <h1>{escape(cfg["title_en"])}</h1>\n'
+            f'    <p class="cover-sub">{escape(cfg["title_zh"])}</p>\n'
+            f'    <div class="cover-vol-title">{escape(vol_title_en)}</div>\n'
+            '    <div class="cover-meta">\n'
+            f'      <div>Volume Scope: <strong>{escape(scope_desc)}</strong> (paired with {n_labs + n_sims} interactive browser tools: {n_labs} labs + {n_sims} micro-simulators)</div>\n'
+            f'      <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
+            f'      <div><strong>Information Cutoff: {escape(cutoff)}</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
+            f'      <div>Online Edition &amp; Repository: <a href="{PUBLISHED_PAGES_BASE}site_en/">Online Course Site (EN)</a> (<code>{PUBLISHED_PAGES_BASE}site_en/</code>) · <a href="{REPO_HOME_URL}">GitHub Repository</a> (<code>{REPO_HOME_URL}</code>)</div>\n'
+            f'      <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0 | Bundled third-party runtimes &amp; real audio retain original licenses (see <a href="{REPO_BLOB_BASE}THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>)</div>\n'
+            '    </div>\n'
             '  </div>\n'
             '</section>'
         )
     else:
+        scope_parts = []
+        if n_ch:
+            scope_parts.append(f"{n_ch} 篇核心章/附录")
+        if n_hb:
+            scope_parts.append(f"{n_hb} 篇源码实战手册")
+        if n_ex:
+            scope_parts.append(f"{n_ex} 册独立习题解析")
+        scope_desc = " + ".join(scope_parts)
         cover_html = (
-            '<section class="cover">\n'
-            '  <p class="cover-kicker">OMNI, SPEECH &amp; AUDIO LANGUAGE MODELS · 开源系统教材</p>\n'
-            f'  <h1>{escape(cfg["title_zh"])}</h1>\n'
-            f'  <p class="cover-sub">{escape(cfg["title_en"])}</p>\n'
-            '  <div class="cover-meta">\n'
-            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录 {len(chapters)} 篇主文档，另附 {len(authored_research(cfg))} 篇手册与 {n_labs + n_sims} 枚离线交互工具（{n_labs} 个综合实验室 + {n_sims} 枚章节微模拟器）链接）</div>\n'
-            f'    <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
-            f'    <div><strong>信息截止日期：{escape(cutoff)}</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
-            f'    <div>在线课程与开源仓库：<a href="{PUBLISHED_PAGES_BASE}site/">在线课程站（中文）</a>（<code>{PUBLISHED_PAGES_BASE}site/</code>）｜ <a href="{REPO_HOME_URL}">GitHub 开源仓库</a>（<code>{REPO_HOME_URL}</code>）</div>\n'
-            f'    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0 ｜ 第三方运行时与真实音频保留原许可（见 <a href="{REPO_BLOB_BASE}THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>）</div>\n'
+            f'<section class="cover cover--{vol}">\n'
+            '  <div class="cover-ribbon">\n'
+            f'    <span class="cover-ribbon-badge">{escape(vol_theme["badge_zh"])}</span>\n'
+            '    <span class="cover-ribbon-series">EDITION 2.0 · A4 精装出版级</span>\n'
+            '  </div>\n'
+            '  <div class="cover-body">\n'
+            f'    <p class="cover-kicker">{escape(vol_theme["kicker_zh"])}</p>\n'
+            f'    <h1>{escape(cfg["title_zh"])}</h1>\n'
+            f'    <p class="cover-sub">{escape(cfg["title_en"])}</p>\n'
+            f'    <div class="cover-vol-title">{escape(vol_title_zh)}</div>\n'
+            '    <div class="cover-meta">\n'
+            f'      <div>本卷收录：<strong>{escape(scope_desc)}</strong>（配套 {n_labs + n_sims} 枚离线交互工具：{n_labs} 个综合实验室 + {n_sims} 枚章节微模拟器）</div>\n'
+            f'      <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
+            f'      <div><strong>信息截止日期：{escape(cutoff)}</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
+            f'      <div>在线课程与开源仓库：<a href="{PUBLISHED_PAGES_BASE}site/">在线课程站（中文）</a>（<code>{PUBLISHED_PAGES_BASE}site/</code>）｜ <a href="{REPO_HOME_URL}">GitHub 开源仓库</a>（<code>{REPO_HOME_URL}</code>）</div>\n'
+            f'      <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0 ｜ 第三方运行时与真实音频保留原许可（见 <a href="{REPO_BLOB_BASE}THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>）</div>\n'
+            '    </div>\n'
             '  </div>\n'
             '</section>'
         )
 
     page = (
-        f'<!doctype html>\n<html lang="{lang_attr}" data-tutorial-print-layout="a4">\n<head>\n'
+        f'<!doctype html>\n<html lang="{lang_attr}" data-tutorial-print-layout="a4" data-pdf-volume="{vol}">\n<head>\n'
         '<meta charset="utf-8">\n'
         f'<meta name="tutorial-source-digest" content="{source_digest_val}">\n'
         f'<meta name="tutorial-build-date" content="{build_date}">\n'
@@ -2404,8 +3000,13 @@ def build_combined_html_for_edition(
     return page, outline
 
 
-def build_combined_html(build_date: str, manifest: dict | None = None) -> tuple[str, list[dict]]:
-    return build_combined_html_for_edition(build_date, manifest, english=False)
+def build_combined_html(
+    build_date: str,
+    manifest: dict | None = None,
+    *,
+    volume: str = DEFAULT_PDF_VOLUME,
+) -> tuple[str, list[dict]]:
+    return build_combined_html_for_edition(build_date, manifest, english=False, volume=volume)
 
 
 def find_chrome() -> str:
@@ -3256,7 +3857,7 @@ DEFAULT_TOC_REG_FONT_ALIAS = "FOmniTocReg"
 DEFAULT_TOC_BOLD_FONT_ALIAS = "FOmniTocBold"
 DEFAULT_TOC_FIRST_CHAR = 32
 DEFAULT_TOC_LAST_CHAR = 126
-DEFAULT_TOC_RIGHT_X = 552.5
+DEFAULT_TOC_RIGHT_X = 550.5  # Right-aligned TOC column inside A4 595.28pt (satisfies >=550pt clickable rect contract)
 _TOC_STYLE_BY_LEVEL: dict[int, tuple[str, float]] = {
     1: (DEFAULT_TOC_BOLD_FONT_ALIAS, 9.6),
     2: (DEFAULT_TOC_REG_FONT_ALIAS, 9.0),
@@ -3264,17 +3865,23 @@ _TOC_STYLE_BY_LEVEL: dict[int, tuple[str, float]] = {
 }
 
 
-def _flatten_outline_items(outline: list[dict[str, Any]]) -> list[tuple[int, str, str]]:
+def _flatten_outline_items(
+    outline: list[dict[str, Any]],
+    *,
+    max_level: int = 3,
+) -> list[tuple[int, str, str]]:
     flat: list[tuple[int, str, str]] = []
 
     def _walk(items: list[dict[str, Any]], default_level: int) -> None:
         for item in items:
             level = max(1, min(3, int(item.get("level", default_level))))
+            if level > max_level:
+                continue
             item_id = str(item["id"]).lstrip("/")
             title = str(item.get("title", ""))
             flat.append((level, item_id, title))
             children = item.get("children")
-            if children:
+            if children and level < max_level:
                 _walk(children, min(3, level + 1))
 
     _walk(outline, 1)
@@ -3715,10 +4322,11 @@ def stamp_toc_page_numbers(
     bold_font_path: Path = TOC_FONT_BOLD,
     right_x: float = DEFAULT_TOC_RIGHT_X,
     min_leader_gap: float = 18.0,
+    max_level: int | None = None,
 ) -> dict[str, int]:
     """Stamp PDF/UA-1 tagged right-aligned TOC page numbers & Layout Artifact dotted leaders."""
-    flat_outline = _flatten_outline_items(outline)
-    if not flat_outline:
+    flat_all = _flatten_outline_items(outline, max_level=max_level if max_level is not None else 3)
+    if not flat_all:
         return {}
 
     destinations = reader.named_destinations
@@ -3730,7 +4338,7 @@ def stamp_toc_page_numbers(
 
     dest_page_by_id: dict[str, int] = {}
     stamped_page_numbers: dict[str, int] = {}
-    for _, item_id, _ in flat_outline:
+    for _, item_id, _ in flat_all:
         _dest_obj, dest_idx = heading_destination(
             reader,
             item_id,
@@ -3740,9 +4348,17 @@ def stamp_toc_page_numbers(
         dest_page_by_id[item_id] = dest_idx
         stamped_page_numbers[item_id] = dest_idx + 1
 
-    toc_page_indices = _collect_toc_page_indices(writer.pages, flat_outline, dest_page_by_id)
-    target_ids = {item_id for _, item_id, _ in flat_outline}
-    grouped_links = _collect_grouped_toc_links(writer.pages, toc_page_indices, target_ids)
+    toc_page_indices = _collect_toc_page_indices(writer.pages, flat_all, dest_page_by_id)
+    target_ids_all = {item_id for _, item_id, _ in flat_all}
+    grouped_links = _collect_grouped_toc_links(writer.pages, toc_page_indices, target_ids_all)
+
+    # Support 2-level printed TOC (H1+H2) paired with 3-level PDF /Outlines bookmarks.
+    flat_outline = flat_all
+    if max_level is None:
+        l3_ids = [item_id for lvl, item_id, _ in flat_all if lvl >= 3]
+        if l3_ids and not any(item_id in grouped_links for item_id in l3_ids):
+            flat_outline = [(lvl, item_id, title) for lvl, item_id, title in flat_all if lvl <= 2]
+            stamped_page_numbers = {item_id: stamped_page_numbers[item_id] for _, item_id, _ in flat_outline}
 
     missing_links = [item_id for _, item_id, _ in flat_outline if item_id not in grouped_links]
     if missing_links:
@@ -3878,21 +4494,44 @@ def _pdf_escape_literal(text: str) -> str:
     return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
-def _running_header_chapter_label(item_id: str) -> str:
-    """Return a clean pure-ASCII running-header chapter indicator safe for OMNITocSans."""
-    key = item_id.strip().lstrip("/").removeprefix("ch-")
+def _running_header_chapter_label(item_id: str, *, volume: str = DEFAULT_PDF_VOLUME) -> str:
+    """Return a clean pure-ASCII running-header indicator safe for OMNITocSans (zero CJK/Kangxi risk)."""
+    raw = item_id.strip().lstrip("/")
+    vol = normalize_pdf_volume(volume)
+    roman = VOLUME_THEME_SPECS.get(vol, {}).get("roman", "")
+    vol_prefix = f"Vol. {roman} - " if roman else ""
+
+    if raw.startswith("hb-"):
+        key = raw.removeprefix("hb-")
+        m_hb = re.fullmatch(r"hb(\d+)", key, re.I)
+        if m_hb:
+            return f"{vol_prefix}HB-{int(m_hb.group(1)):02d}"
+        return f"{vol_prefix}Handbook"
+    if raw.startswith("ex-"):
+        key = raw.removeprefix("ex-")
+        m_ex_ch = re.fullmatch(r"ex_ch(\d+[a-z]?)", key, re.I)
+        if m_ex_ch:
+            num = m_ex_ch.group(1)
+            return f"{vol_prefix}Ex. {num.zfill(2) if num.isdigit() else num}"
+        m_ex_app = re.fullmatch(r"ex_appendix_([a-z])", key, re.I)
+        if m_ex_app:
+            return f"{vol_prefix}Ex. App. {m_ex_app.group(1).upper()}"
+        return f"{vol_prefix}Workbook"
+
+    key = raw.removeprefix("ch-")
     if key == "overview":
-        return "Overview"
+        return f"{vol_prefix}Overview"
     if key == "quickstart":
-        return "00a Quickstart"
+        return f"{vol_prefix}Quickstart"
     m_ch = re.fullmatch(r"ch(\d+[a-z]?)", key, re.I)
     if m_ch:
-        return f"Chapter {m_ch.group(1)}"
+        num = m_ch.group(1)
+        return f"{vol_prefix}Ch. {num.zfill(2) if num.isdigit() else num}"
     m_app = re.fullmatch(r"appendix_([a-z])", key, re.I)
     if m_app:
-        return f"Appendix {m_app.group(1).upper()}"
+        return f"{vol_prefix}App. {m_app.group(1).upper()}"
     cleaned = re.sub(r"[^A-Za-z0-9 .:/&\-]+", " ", key.replace("_", " ").replace("-", " ")).strip()
-    return cleaned.title() if cleaned else "Monograph"
+    return f"{vol_prefix}{cleaned.title()}" if cleaned else f"{vol_prefix}Monograph"
 
 
 def _find_or_embed_pagination_font(
@@ -3939,16 +4578,21 @@ def stamp_running_headers_and_footers(
     *,
     reg_font_path: Path = TOC_FONT_REGULAR,
     english: bool = False,
+    volume: str = DEFAULT_PDF_VOLUME,
 ) -> dict[str, int]:
     """Stamp PDF/UA-1 Pagination Artifacts (running header + centered page number footer) on pages 2..N.
 
-    Reuses the embedded ``OMNITocSans`` (pure-ASCII, zero CJK/Kangxi-radical risk, zero extra font bytes).
+    Reuses the embedded ``OMNITocSans`` (pure-ASCII 32..126, zero CJK/Kangxi-radical risk, zero extra font bytes).
+    Uses crisp ``Vol. I - Ch. 04`` / ``Vol. II - HB-01`` / ``Vol. III - Ex. 04`` labels aligned to the 18mm margin.
     Skips cover page 1, omits top header on chapter-opening pages so H1 banners remain uncluttered,
     and wraps every draw operation in ``/Artifact << /Type /Pagination >> BDC ... EMC``.
     """
     total_pages = len(writer.pages)
     if total_pages <= 1:
         return {"pages_stamped": 0, "headers_stamped": 0, "footers_stamped": 0}
+
+    vol = normalize_pdf_volume(volume)
+    roman = VOLUME_THEME_SPECS.get(vol, {}).get("roman", "")
 
     destinations = reader.named_destinations
     page_by_idnum = {
@@ -3972,22 +4616,26 @@ def stamp_running_headers_and_footers(
         except Exception:
             continue
         if 0 <= dest_idx < total_pages:
-            chapter_starts.append((dest_idx, _running_header_chapter_label(item_id)))
+            chapter_starts.append((dest_idx, _running_header_chapter_label(item_id, volume=vol)))
     chapter_starts.sort(key=lambda pair: pair[0])
 
     first_chap_page = chapter_starts[0][0] if chapter_starts else 1
     chapter_start_set = {p_idx for p_idx, _ in chapter_starts}
 
     font_ref, widths_by_cp = _find_or_embed_pagination_font(writer, reg_font_path)
-    book_short_title = "Omni & Speech LM Tutorial"
+    book_short_title = (
+        f"Omni & Speech LM Tutorial - Vol. {roman}"
+        if roman
+        else "Omni & Speech LM Tutorial"
+    )
     header_size = 8.0
     footer_size = 8.5
-    margin_x = 42.52  # 15mm A4 side margin
+    margin_x = 51.02  # 18mm A4 side margin
 
     def _chapter_label_for_page(p_idx: int) -> str:
         if p_idx < first_chap_page:
-            return "Contents"
-        label = "Monograph"
+            return f"Vol. {roman} - Contents" if roman else "Contents"
+        label = f"Vol. {roman}" if roman else "Monograph"
         for start_idx, ch_lbl in chapter_starts:
             if start_idx <= p_idx:
                 label = ch_lbl
@@ -4007,7 +4655,7 @@ def stamp_running_headers_and_footers(
         footer_text = f"{page_no} / {total_pages}"
         footer_w = _measure_toc_num_width(footer_text, footer_size, widths_by_cp)
         footer_x = max(margin_x, (page_w - footer_w) / 2.0)
-        footer_y = 24.0
+        footer_y = 28.0
 
         draw_ops: list[str] = [
             "/Artifact << /Type /Pagination >> BDC",
@@ -4016,8 +4664,8 @@ def stamp_running_headers_and_footers(
 
         # Omit top running header on chapter opening pages so the H1 banner stays crisp.
         if p_idx not in chapter_start_set:
-            header_y = page_h - 26.4
-            rule_y = page_h - 32.4
+            header_y = page_h - 32.0
+            rule_y = page_h - 38.0
             right_label = _chapter_label_for_page(p_idx)
             right_w = _measure_toc_num_width(right_label, header_size, widths_by_cp)
             right_x = max(margin_x + 120.0, page_w - margin_x - right_w)
@@ -4152,14 +4800,15 @@ def validate_pdf_toc_page_numbers(
     reader_or_path: PdfReader | Path | str,
     outline: list[dict[str, Any]] | None = None,
     *,
-    right_x_min: float = 490.0,
+    right_x_min: float = 485.0,
     y_tol: float = 4.5,
+    max_level: int | None = None,
 ) -> dict[str, int]:
     """Verify 1-to-1 equality between stamped right-column TOC page numbers and actual destinations."""
     reader = reader_or_path if isinstance(reader_or_path, PdfReader) else PdfReader(str(reader_or_path))
     effective_outline = outline if outline is not None else _infer_outline_from_toc_links(reader)
-    flat_outline = _flatten_outline_items(effective_outline)
-    if not flat_outline:
+    flat_all = _flatten_outline_items(effective_outline, max_level=max_level if max_level is not None else 3)
+    if not flat_all:
         raise AssertionError("PDF TOC validation found 0 outline entries")
 
     destinations = reader.named_destinations
@@ -4171,7 +4820,7 @@ def validate_pdf_toc_page_numbers(
 
     dest_page_by_id: dict[str, int] = {}
     expected_by_id: dict[str, int] = {}
-    for _, item_id, _ in flat_outline:
+    for _, item_id, _ in flat_all:
         _d, dest_idx = heading_destination(
             reader,
             item_id,
@@ -4181,9 +4830,15 @@ def validate_pdf_toc_page_numbers(
         dest_page_by_id[item_id] = dest_idx
         expected_by_id[item_id] = dest_idx + 1
 
-    toc_page_indices = _collect_toc_page_indices(reader.pages, flat_outline, dest_page_by_id)
-    target_ids = {item_id for _, item_id, _ in flat_outline}
-    grouped_links = _collect_grouped_toc_links(reader.pages, toc_page_indices, target_ids)
+    toc_page_indices = _collect_toc_page_indices(reader.pages, flat_all, dest_page_by_id)
+    target_ids_all = {item_id for _, item_id, _ in flat_all}
+    grouped_links = _collect_grouped_toc_links(reader.pages, toc_page_indices, target_ids_all)
+
+    flat_outline = flat_all
+    if max_level is None:
+        l3_ids = [item_id for lvl, item_id, _ in flat_all if lvl >= 3]
+        if l3_ids and not any(item_id in grouped_links for item_id in l3_ids):
+            flat_outline = [(lvl, item_id, title) for lvl, item_id, title in flat_all if lvl <= 2]
 
     tokens_by_page = {
         p_idx: _extract_right_column_numbers(reader.pages[p_idx], right_x_min=right_x_min)
@@ -5404,20 +6059,29 @@ def postprocess_and_validate_pdf(
     expected_font_size: float = 16.0,
     min_pages: int = 1,
     strict_sparse: bool = False,
+    volume: str = DEFAULT_PDF_VOLUME,
 ) -> dict[str, object]:
     """Run full PDF/UA accessibility tagging, lossless optimization, bookmarks, and self-verification."""
     english = lang.lower().startswith("en")
+    vol = normalize_pdf_volume(volume)
     sources = pdf_math_sources(html_text)
     raw_size = raw_pdf.stat().st_size
 
     reader = PdfReader(str(raw_pdf))
     writer = PdfWriter(clone_from=reader)
 
-    doc_title = manifest["title_en"] if english else manifest["title_zh"]
+    vol_theme = VOLUME_THEME_SPECS[vol]
+    vol_manifest_cfg = pdf_volumes(manifest).get(vol, {})
+    vol_title = str(
+        vol_manifest_cfg.get("title_en" if english else "title_zh")
+        or vol_theme["default_title_en" if english else "default_title_zh"]
+    )
+    base_title = manifest["title_en"] if english else manifest["title_zh"]
+    doc_title = f"{base_title} — {vol_title}" if vol != "legacy" else base_title
     doc_subject = (
-        "From Foundations to Real-Time Voice Agents — Omni & Speech Language Model Tutorial"
+        f"{vol_title} — Omni & Speech Language Model Tutorial"
         if english
-        else "从底层原理到 Voice Agent 工程实践——全模态与语音语言模型教程"
+        else f"{vol_title}——全模态与语音语言模型教程"
     )
     meta = {
         "/Title": doc_title,
@@ -5425,6 +6089,7 @@ def postprocess_and_validate_pdf(
         "/Author": "omni-language-model-tutorial contributors",
         "/Creator": creator_tool,
         "/Producer": "omni-language-model-tutorial pypdf pipeline",
+        "/Volume": vol,
         **identity.metadata(),
     }
     writer.add_metadata(meta)
@@ -5439,7 +6104,9 @@ def postprocess_and_validate_pdf(
     )
     n_ch, n_sec, n_sub = add_bookmarks(writer, reader, outline)
     toc_stamped = stamp_toc_page_numbers(writer, reader, outline)
-    pagination_stats = stamp_running_headers_and_footers(writer, reader, outline, english=english)
+    pagination_stats = stamp_running_headers_and_footers(
+        writer, reader, outline, english=english, volume=vol
+    )
 
     with final_pdf.open("wb") as fh:
         opt = write_pdf_with_object_streams(writer, fh)
@@ -5466,7 +6133,7 @@ def postprocess_and_validate_pdf(
         raise RuntimeError("PDF /Info /Producer does not match XMP pdf:Producer")
 
     tag_stats = validate_pdf_structure_tags(final_reader, expected_formulas=len(sources))
-    end_marker = monograph_end_banner(manifest, english=english)
+    end_marker = monograph_end_banner(manifest, english=english, volume=vol)
     page_stats = validate_pdf_pages(
         final_reader,
         end_marker=end_marker,
@@ -5537,13 +6204,33 @@ def release_pdf_current(target_pdf: Path, identity: PDFInputIdentity) -> bool:
         return False
 
 
-def publish_edition(args, manifest, identity, html_text, outline, language, digest_fn) -> int:
+def publish_edition(
+    args,
+    manifest,
+    identity,
+    html_text,
+    outline,
+    language,
+    digest_fn,
+    *,
+    volume: str | None = None,
+    min_pages_override: int | None = None,
+) -> int:
     """Only explicit --html-only writes a shared, inspectable HTML. Print inputs are private."""
     english = language == "en"
+    vol = normalize_pdf_volume(volume if volume is not None else getattr(args, "volume", DEFAULT_PDF_VOLUME))
+    if vol == "all":
+        vol = DEFAULT_PDF_VOLUME
+    vol_slug = VOLUME_THEME_SPECS[vol]["slug"]
+    effective_min_pages = min_pages_override if min_pages_override is not None else args.min_pages
+
     if args.html_only:
-        dest = OUT / ("combined_en.html" if english else "combined.html")
+        if vol == DEFAULT_PDF_VOLUME:
+            dest = OUT / ("combined_en.html" if english else "combined.html")
+        else:
+            dest = OUT / (f"combined_en_{vol_slug}.html" if english else f"combined_{vol_slug}.html")
         dest.write_bytes(html_text.encode("utf-8"))
-        print(f"Wrote {dest.relative_to(ROOT)} (digest={identity.source_digest}, date={identity.build_date})")
+        print(f"Wrote {dest.relative_to(ROOT)} (volume={vol}, digest={identity.source_digest}, date={identity.build_date})")
         return 0
 
     # Offline MathJax 3.2.2 <merror> preflight before launching headless Chrome (~1.5s vs ~150s).
@@ -5553,6 +6240,15 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
         from verify_pdf_math_preflight import verify_math_sources_with_mathjax_node  # type: ignore
     if 'id="pdf-math-sources"' in html_text:
         verify_math_sources_with_mathjax_node(pdf_math_sources(html_text), require_node=False)
+
+    primary_name = volume_pdf_filename(manifest, vol, english=english)
+    sync_default_name = (
+        manifest.get(f"pdf_filename_{language}")
+        if vol == "vol1_core"
+        else None
+    )
+    if sync_default_name == primary_name:
+        sync_default_name = None
 
     # A private HTML beside dist PDFs preserves the ../scripts and ../figures URLs.
     with tempfile.TemporaryDirectory(dir=OUT, prefix=".print-") as temp:
@@ -5564,19 +6260,31 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
             combined.write_bytes(html_text.encode("utf-8"))
             require_unchanged_pdf_input(identity, combined, digest_fn)
             if args.fast:
-                draft = OUT / f"draft-{language}.pdf"
-                cache = OUT / f".build-cache-{language}.json"
+                draft_suffix = f"-{vol_slug}" if vol != DEFAULT_PDF_VOLUME else ""
+                draft = OUT / f"draft-{language}{draft_suffix}.pdf"
+                cache = OUT / f".build-cache-{language}{draft_suffix}.json"
                 if args.skip_if_unchanged and draft_current(cache, draft, identity):
                     print(f"Skip (unchanged): {draft.name} digest={identity.source_digest}")
                     return 0
             elif args.skip_if_unchanged:
-                existing_release = OUT / manifest[f"pdf_filename_{language}"]
-                if release_pdf_current(existing_release, identity):
+                existing_primary = OUT / primary_name
+                existing_default = (OUT / sync_default_name) if sync_default_name else None
+                check_target = (
+                    existing_primary
+                    if existing_primary.is_file()
+                    else (existing_default if existing_default is not None else existing_primary)
+                )
+                if release_pdf_current(check_target, identity):
                     stage_dir = getattr(args, "stage_directory", None)
-                    if stage_dir is not None:
-                        shutil.copy2(existing_release, Path(stage_dir) / existing_release.name)
+                    dest_root = Path(stage_dir) if stage_dir is not None else OUT
+                    if dest_root != OUT or not existing_primary.is_file():
+                        shutil.copy2(check_target, dest_root / primary_name)
+                    if sync_default_name:
+                        sync_dest = dest_root / sync_default_name
+                        if not release_pdf_current(sync_dest, identity):
+                            shutil.copy2(check_target, sync_dest)
                     print(
-                        f"Skip (unchanged): {existing_release.name} "
+                        f"Skip (unchanged): {primary_name} "
                         f"digest={identity.source_digest} html_sha256={identity.html_sha256[:12]}"
                     )
                     return 0
@@ -5594,7 +6302,9 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
                     raw, validated, html_text=html_text, outline=outline, identity=identity, manifest=manifest,
                     lang="en-US" if english else "zh-CN",
                     creator_tool="scripts/build_pdf_en.py" if english else "scripts/build_pdf.py",
-                    expected_font_size=15.5 if english else 16.0, min_pages=args.min_pages,
+                    expected_font_size=15.5 if english else 16.0,
+                    min_pages=effective_min_pages,
+                    volume=vol,
                 )
             except BaseException:
                 snap_src = validated if validated.is_file() else (raw if raw.is_file() else None)
@@ -5603,7 +6313,12 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
                         import sys as _sys
                         diag_dir = Path(os.environ.get("OMNI_PDF_DIAG_DIR", tempfile.gettempdir()))
                         diag_dir.mkdir(parents=True, exist_ok=True)
-                        diag_dest = diag_dir / f"omni_pdf_failed_{language}.pdf"
+                        diag_name = (
+                            f"omni_pdf_failed_{language}.pdf"
+                            if vol == DEFAULT_PDF_VOLUME
+                            else f"omni_pdf_failed_{language}_{vol_slug}.pdf"
+                        )
+                        diag_dest = diag_dir / diag_name
                         with tempfile.NamedTemporaryFile(
                             dir=diag_dir, prefix=f".omni_diag_{language}_", suffix=".pdf", delete=False
                         ) as tf:
@@ -5618,16 +6333,71 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
                         pass
                 raise
             from scripts.build_pdf_both import publication_lock
-            target = (args.stage_directory or OUT) / manifest[f"pdf_filename_{language}"]
-            with publication_lock(target.parent):
+            dest_root = args.stage_directory or OUT
+            primary_target = dest_root / primary_name
+            sync_target = (dest_root / sync_default_name) if sync_default_name else None
+            with publication_lock(dest_root):
                 require_unchanged_pdf_input(identity, combined, digest_fn)
-                os.replace(validated, target)
-            print(f"Built {target.name}: {stats['pages']['pages']} pages, "
-                  f"{stats['bookmark_total']} bookmarks, {stats['final_bytes']/1024:.1f} KiB, "
-                  f"digest={identity.source_digest}, date={identity.build_date}")
+                if sync_target is not None:
+                    sync_tmp = work / f"sync-{sync_default_name}"
+                    shutil.copy2(validated, sync_tmp)
+                    os.replace(validated, primary_target)
+                    os.replace(sync_tmp, sync_target)
+                else:
+                    os.replace(validated, primary_target)
+            sync_note = f" (+ synced {sync_target.name})" if sync_target is not None else ""
+            print(
+                f"Built {primary_target.name}{sync_note}: {stats['pages']['pages']} pages, "
+                f"{stats['bookmark_total']} bookmarks, {stats['final_bytes']/1024:.1f} KiB, "
+                f"volume={vol}, digest={identity.source_digest}, date={identity.build_date}"
+            )
             return 0
         finally:
             combined.unlink(missing_ok=True)
+
+
+def _resolve_build_date(args) -> str:
+    if args.build_date:
+        return args.build_date
+    if os.environ.get("SOURCE_DATE_EPOCH"):
+        return datetime.datetime.fromtimestamp(
+            int(os.environ["SOURCE_DATE_EPOCH"]), tz=datetime.timezone.utc
+        ).strftime("%Y-%m-%d")
+    return datetime.date.today().isoformat()
+
+
+def _build_single_volume(
+    args,
+    manifest: dict,
+    build_date: str,
+    *,
+    volume: str,
+    english: bool,
+    html_builder,
+    digest_builder,
+    min_pages_override: int | None = None,
+) -> int:
+    html_text, outline = html_builder(build_date, manifest, volume=volume)
+    html_bytes = html_text.encode("utf-8")
+    if args.fast:
+        identity = html_input_identity(html_bytes)
+    else:
+        identity = verify_canonical_html_input(
+            html_bytes,
+            lambda d: html_builder(d, manifest, volume=volume),
+            lambda: digest_builder(manifest, volume=volume),
+        )
+    return publish_edition(
+        args,
+        manifest,
+        identity,
+        html_text,
+        outline,
+        "en" if english else "zh",
+        lambda: digest_builder(manifest, volume=volume),
+        volume=volume,
+        min_pages_override=min_pages_override,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -5635,6 +6405,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--html-only", action="store_true")
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
+    parser.add_argument(
+        "--volume",
+        choices=VOLUME_CHOICES,
+        default=DEFAULT_PDF_VOLUME,
+        help="Target hardcover volume (vol1_core|vol2_frontiers_handbooks|vol3_workbook_reference|all|legacy)",
+    )
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-zh.pdf")
     parser.add_argument("--skip-if-unchanged", action="store_true",
@@ -5644,31 +6420,26 @@ def main(argv: list[str] | None = None) -> int:
 
     check_mathjax_assets()
     manifest = load_manifest()
-    if args.build_date:
-        build_date = args.build_date
-    elif os.environ.get("SOURCE_DATE_EPOCH"):
-        build_date = datetime.datetime.fromtimestamp(
-            int(os.environ["SOURCE_DATE_EPOCH"]), tz=datetime.timezone.utc
-        ).strftime("%Y-%m-%d")
-    else:
-        build_date = datetime.date.today().isoformat()
-
+    build_date = _resolve_build_date(args)
     OUT.mkdir(parents=True, exist_ok=True)
-    html_text, outline = build_combined_html(build_date, manifest)
-    html_bytes = html_text.encode("utf-8")
-    if args.fast:
-        # Fast draft path skips the expensive canonical re-build verification.
-        identity = html_input_identity(html_bytes)
-    else:
-        identity = verify_canonical_html_input(
-            html_bytes,
-            lambda d: build_combined_html(d, manifest),
-            lambda: pdf_source_digest(manifest),
-        )
 
-    return publish_edition(
-        args, manifest, identity, html_text, outline, "zh", lambda: pdf_source_digest(manifest)
-    )
+    volumes = list(THREE_VOLUME_KEYS) if args.volume == "all" else [args.volume]
+    for vol in volumes:
+        # In --volume all mode, apply --min-pages strictly to Vol I; use a safe floor for Vol II/III.
+        min_p = args.min_pages if (len(volumes) == 1 or vol == "vol1_core") else min(args.min_pages, 20)
+        rc = _build_single_volume(
+            args,
+            manifest,
+            build_date,
+            volume=vol,
+            english=False,
+            html_builder=build_combined_html,
+            digest_builder=pdf_source_digest,
+            min_pages_override=min_p,
+        )
+        if rc != 0:
+            return rc
+    return 0
 
 
 if __name__ == "__main__":

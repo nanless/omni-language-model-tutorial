@@ -1,5 +1,7 @@
 # 配套习题册 · 第 6 章 · 多流自回归与统一全模态主干架构
 
+🌐 **简体中文** ｜ [English](../exercises_en/ex06_multistream-omni-architectures.md)
+
 > 本文档为 [第 6 章 · 多流自回归与统一全模态主干架构](../chapters/06_multistream-omni-architectures.md) 的独立配套习题与零 GPU 分层解析（共 **18** 道题：E06-01 ～ E06-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
 >
 > - **返回主干正文**：[第 6 章 · 多流自回归与统一全模态主干架构](../chapters/06_multistream-omni-architectures.md)
@@ -155,14 +157,14 @@ Qwen3-Omni 单专家 `4.719 M`，总参 **`30.53 B`**、计算活跃参 **`3.35 
 <details>
 <summary>关键一步</summary>
 
-展开恒等式最大误差 $2.22\times 10^{-16}$；全 48 层 GQA 在 256k 下占 `24.0000 GiB`。
+展开恒等式在机器精度下严格成立；全 48 层 GQA 在 256k 下占 `24.0000 GiB`。
 
 </details>
 
 <details>
 <summary>最终答案</summary>
 
-加性注意力回读误差 `3.774917`，Gated DeltaNet 误差 $1.11\times 10^{-16}$；3:1 混合合计 **`6.0352 GiB`**，节省 **`74.85%`**。
+加性注意力回读误差 `3.774917`，Gated DeltaNet 回读误差为零（机器精度级）；3:1 混合合计 **`6.0352 GiB`**，节省 **`74.85%`**。
 
 </details>
 
@@ -381,7 +383,7 @@ $\alpha=0$ 间距塌缩为 `0.0`；$\alpha=0.5$ 保留精确间距 `1.0`。
 <details>
 <summary>最终答案</summary>
 
-同步平移后双精度内积偏差仅 `7.11e-15`。
+同步平移后双精度内积严格保持不变（数值误差为机器精度级）。
 
 </details>
 

@@ -1,6 +1,8 @@
 # Workbook: Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms](../chapters_en/01_problem-definition.md) (**12** exercises: `E01-02–E01-12`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex01_problem-definition.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms](../chapters_en/01_problem-definition.md) (**12** exercises: `E01-01–E01-12`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms](../chapters_en/01_problem-definition.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch01`
@@ -46,7 +48,7 @@ Substitute into $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ and $N_{\mathrm{flat}
 
 #### E01-06 (Core 2): Long-Context GQA Model KV-Cache Memory Budget
 
-**Problem**: Given a GQA backbone with $L_{\mathrm{lyr}} = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, head dimension $d_h = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$), use binary units (`KiB / MiB / GiB`, base `1,024`) and Eq. `(1-5)` to find: (1) per-token KV footprint; (2) 10-minute VRAM at `4 tok/s`, `12.5 Hz`, `50 Hz`, and `600 tok/s`, plus 1 hour at `12.5 Hz`; (3) maximum continuous audio minutes fitting inside a pure `24 GiB` KV budget at `12.5 Hz` versus `600 tok/s`.
+**Problem**: Consider a GQA backbone with $L_{\mathrm{lyr}} = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, head dimension $d_h = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$). Using binary units (`KiB / MiB / GiB`, base `1,024`) and Eq. `(1-5)`, compute three quantities: (1) per-token KV footprint. (2) 10-minute VRAM at `4 tok/s`, `12.5 Hz`, `50 Hz`, and `600 tok/s`, plus 1 hour at `12.5 Hz`. (3) Maximum continuous audio minutes fitting inside a pure `24 GiB` KV budget at `12.5 Hz` versus `600 tok/s`.
 
 <details><summary>Hint</summary>
 
@@ -143,7 +145,7 @@ Apply binary entropy $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ and $I(Y;\cdot) = 
 
 #### E01-01: Strict Boundary Classification Across Five Speech and Omni Systems
 
-**Problem**: Using §1.1's input-output domain contracts and L0–L3 duplex tiers, classify five systems: (1) environmental sound plus text in, offline text QA out; (2) pure spoken waveform in, offline spoken continuation out; (3) continuous bidirectional speech tracked on one fixed frame clock inside a single model outputting text and speech; (4) text, audio, image, and video in with synchronized text and speech out plus an L1 duplex head; (5) bidirectional speech paired with external L0 VAD and a flight-rebooking API callback.
+**Problem**: Using §1.1's input-output domain contracts and L0–L3 duplex tiers, classify five systems. (1) Environmental sound plus text in, offline text QA out. (2) Pure spoken waveform in, offline spoken continuation out. (3) Continuous bidirectional speech tracked on one fixed frame clock inside a single model outputting text and speech. (4) Text, audio, image, and video in with synchronized text and speech out plus an L1 duplex head. (5) Bidirectional speech paired with external L0 VAD and a flight-rebooking API callback.
 
 <details><summary>Hint and Key Step</summary>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>配套习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断</h1>
 <blockquote>
-<p>本文档为 <a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E09-02 ～ E09-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<p>本文档为 <a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E09-01 ～ E09-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
 <ul>
 <li><strong>返回主干正文</strong>：<a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
 <li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch09</code></li>
@@ -338,13 +338,13 @@ window.MathJax = {
 </ul>
 <p><a id="e09-11"></a></p>
 <h4 id="e09-11-heading">E09-11：<code>[挑战 ★ · 零 GPU]</code> PersonaPlex 永久 KV 钉住对比 FIFO 滑窗淘汰</h4>
-<p>在 $W=64,\ S_p=16,\ d_h=32$（种子 <code>911</code>，<code>personaplex_kv_pinning_attention</code>）按式 (9-15)～(9-17) 对比 $t\in\{24, 63, 80, 239\}$ 的提示注意力质量与人设余弦。</p>
+<p>在 $W=64,\ S_p=16,\ d_h=32$（种子 <code>911</code>，<code>personaplex_kv_pinning_attention</code>）下，按 §9.3.3 的 PersonaPlex KV 钉住与滑窗 FIFO 注意力机制对比 $t\in\{24, 63, 80, 239\}$ 的提示注意力质量与人设余弦。</p>
 <ul>
 <li><strong>参考答案</strong>：窗内 $t=24, 63$ 相同（注意力 <code>0.718616 / 0.302610</code>，余弦 <code>0.978935 / 0.870378</code>）；越窗 $t=80, 239$ 时 FIFO 注意力归 <strong><code>0.0</code></strong>、余弦跌至 <strong><code>-0.121553</code> / <code>0.014141</code></strong>，KV 钉住保持 <strong><code>0.323659</code> / <code>0.271385</code></strong>，余弦维持 <strong><code>0.865233</code> / <code>0.877110</code></strong>（第 <code>64</code> 步剩 15 槽、第 <code>79</code> 步全逐出；若钉住 56 槽则对话仅余 8 槽）。</li>
 </ul>
 <p><a id="e09-12"></a></p>
 <h4 id="e09-12-heading">E09-12：<code>[挑战 ★ · 零 GPU]</code> PersonaPlex 440 Hz 纯正弦用户哨兵频谱分离度</h4>
-<p>在 <code>16 kHz</code>、<code>0.32 s</code> 下运行 <code>personaplex_440hz_sentinel_separation</code>（种子 <code>912</code>），按式 (9-18) 计算 <code>440 Hz</code> 纯正弦、高斯底噪（$\sigma=0.003$）与 <code>130 Hz</code> 谐波语音的 $C_{440}$、$\mathrm{SF}$ 与教学门控抢话概率（$z=1.8-4\min(r/0.15,1)-5.2C_{440}$）。</p>
+<p>在 <code>16 kHz</code>、<code>0.32 s</code> 下运行 <code>personaplex_440hz_sentinel_separation</code>（种子 <code>912</code>），按 §9.3.3 的 <code>440 Hz</code> 预填哨兵定义计算 <code>440 Hz</code> 纯正弦、高斯底噪（$\sigma=0.003$）与 <code>130 Hz</code> 谐波语音的窄带能量集中度 $C_{440}$、谱平坦度 $\mathrm{SF}$ 与教学门控抢话概率（$z=1.8-4\min(r/0.15,1)-5.2C_{440}$）。</p>
 <ul>
 <li><strong>参考答案</strong>：<code>440 Hz</code> 哨兵 $C_{440}=\mathbf{0.999999},\ \mathrm{SF}=\mathbf{0.000000}$、概率 <strong><code>0.000611</code></strong>；底噪 $C_{440}=0.003730,\ \mathrm{SF}=0.574560$、概率 <strong><code>0.845765</code></strong>；谐波语音 $C_{440}=0.000272,\ \mathrm{SF}=0.033996$。注意幅度与频谱同时变化，不能全归因于频率。</li>
 </ul>
@@ -374,13 +374,13 @@ window.MathJax = {
 </ul>
 <p><a id="e09-17"></a></p>
 <h4 id="e09-17-heading">E09-17：<code>[挑战 ★ · 纸笔+零 GPU]</code> 四态 CTMC 轮次风险率演化</h4>
-<p>按式 (9-22)～(9-24) 离开率 <code>4.5, 2.0, 2.2, 5.0 s^-1</code>（互静转系统 <code>3.0</code>、重叠转用户 <code>2.8</code>），从 $\mathbf{p}(0)=(1,0,0,0)$ 手算驻留与竞争风险，并运行 <code>ctmc_turn_hazard_evolution</code> 核验 $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$。</p>
+<p>按 §9.4 四态连续时间马尔可夫链（CTMC）轮次风险模型（期望驻留时间 $1/\lambda_i$、首跳竞争风险 $q_{ij}/\lambda_i$ 与转移方程 $\dot{\mathbf{p}}=\mathbf{p}\mathbf{Q}$），设离开率 <code>4.5, 2.0, 2.2, 5.0 s^-1</code>（互静转系统 <code>3.0</code>、重叠转用户 <code>2.8</code>），从 $\mathbf{p}(0)=(1,0,0,0)$ 手算驻留与竞争风险，并运行 <code>ctmc_turn_hazard_evolution</code> 核验 $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$。</p>
 <ul>
-<li><strong>参考答案</strong>：驻留 <strong><code>0.222222 / 0.500000 / 0.454545 / 0.200000 s</code></strong>；首跳竞争风险：系统接话 <strong><code>0.666667</code></strong>、打断获胜 <strong><code>0.560000</code></strong>（<code>100 ms</code> 内首跳系统 <code>0.241581</code> vs 时点占用 <code>0.218172</code>）。演化分布：<code>0.10 s</code> <code>[0.660697, 0.110862, 0.218172, 0.010270]</code>、<code>0.20 s</code> <code>[0.472378, 0.171111, 0.327806, 0.028706]</code>、<code>0.50 s</code> <code>[0.273903, 0.241990, 0.414568, 0.069540]</code>、<code>2.00 s</code> <code>[0.229548, 0.290836, 0.393325, 0.086290]</code>；守恒误差 <code>3.77e-15</code>、ODE 残差 <code>1.45e-9</code>。</li>
+<li><strong>参考答案</strong>：驻留 <strong><code>0.222222 / 0.500000 / 0.454545 / 0.200000 s</code></strong>；首跳竞争风险：系统接话 <strong><code>0.666667</code></strong>、打断获胜 <strong><code>0.560000</code></strong>（<code>100 ms</code> 内首跳系统 <code>0.241581</code> vs 时点占用 <code>0.218172</code>）。演化分布：<code>0.10 s</code> <code>[0.660697, 0.110862, 0.218172, 0.010270]</code>、<code>0.20 s</code> <code>[0.472378, 0.171111, 0.327806, 0.028706]</code>、<code>0.50 s</code> <code>[0.273903, 0.241990, 0.414568, 0.069540]</code>、<code>2.00 s</code> <code>[0.229548, 0.290836, 0.393325, 0.086290]</code>；概率守恒误差为零（机器精度级），ODE 残差 <code>1.45e-9</code>。</li>
 </ul>
 <p><a id="e09-18"></a></p>
 <h4 id="e09-18-heading">E09-18：<code>[挑战 ★ · 零 GPU+合规]</code> VAP 256 态投影守恒与全双工商用许可筛查</h4>
-<p>① 运行 <code>vap_projection_probabilities</code>（logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ 与镜像，按式 9-25 核算）；② 从 6 项组件（Silero-VAD、TEN-VAD、LiveKit-Turn-Detector、Smart-Turn-v3、PersonaPlex-7B、MiniCPM-o-4.5）筛出无竞业且无平台锁死的可商用组合。</p>
+<p>① 运行 <code>vap_projection_probabilities</code>（按 §9.4 的 VAP 256 态联合概率投影，对 logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ 与镜像经 Softmax 归一化并汇总 Shift/Hold 概率）；② 从 6 项组件（Silero-VAD、TEN-VAD、LiveKit-Turn-Detector、Smart-Turn-v3、PersonaPlex-7B、MiniCPM-o-4.5）筛出无竞业且无平台锁死的可商用组合。</p>
 <ul>
 <li><strong>参考答案</strong>：① 总和严格 <strong><code>1.000000</code></strong>；TRP 场景 $P_{\mathrm{shift}}=\mathbf{0.907412}$、$P_{\mathrm{hold}}=0.057039$（平局 <code>0.035549</code>），句中保持镜像翻转；② 剔除带非 OSI 竞业条款的 <code>TEN-VAD</code> 与绑定平台的 <code>LiveKit-Turn-Detector</code>，合规 4 项为 <strong><code>Silero-VAD</code></strong>、<strong><code>Smart-Turn-v3</code></strong>、<strong><code>PersonaPlex-7B</code></strong> 与 <strong><code>MiniCPM-o-4.5</code></strong>（另见 §9.5.2 许可表中的 <code>FireRedVAD</code> 及需审慎核查的 <code>OpenMDW v1.1</code> / <code>FACL</code> 边界）。</li>
 </ul>
@@ -399,7 +399,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex08_music-sfx-av-generation.html">← 习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="ex10_voice-agent-engineering.html">习题册 · 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

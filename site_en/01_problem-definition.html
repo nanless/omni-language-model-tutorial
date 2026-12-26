@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -77,7 +77,7 @@ window.MathJax = {
 <li><a href="#sec-1-4-5">1.4.5 Core Evaluation Rulers &amp; the Four-Layer License Gate</a></li>
 <li><a href="#sec-1-5">1.5 Chapter Summary, Starting-Point Selector &amp; Hand-Off</a></li>
 <li><a href="#sec-1-5-1">1.5.1 Core Takeaways &amp; Architecture Starting Points</a></li>
-<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E01-02–E01-12, 12 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E01-01–E01-12, 12 Exercises)</a></li>
 <li><a href="#h2-references-and-further-reading">References and Further Reading</a></li>
 </ul>
 </li>
@@ -751,14 +751,14 @@ $$</p>
 </tbody>
 </table></div>
 <p>We now know two non-negotiable constraints: we must compress tens of thousands of raw samples per second down to <code>12.5–50 Hz</code>, yet we cannot strip tone through a text slit. That raises our first hands-on engineering question: how do acoustic front-ends turn raw pressure waves into compact vectors that keep both speaker emotion and phonetic clarity? In <a href="02_acoustic-frontends-ssl.html">Chapter 2 (Acoustic Front-Ends &amp; Self-Supervised Speech Encoders)</a> next, we walk from hand-crafted Mel filterbanks through Whisper, HuBERT, and <code>12.5 Hz</code> AuT encoders—and listen directly to how overly coarse bands or aggressive downsampling erase crisp consonants.</p>
-<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E01-02–E01-12, 12 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E01-01–E01-12, 12 Exercises)</h3>
 <blockquote>
-<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>12 zero-GPU exercises (<code>E01-02–E01-12</code>)</strong> live in Volume III.</p>
+<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>12 zero-GPU exercises (<code>E01-01–E01-12</code>)</strong> live in Volume III.</p>
 </blockquote>
 <ul>
 <li><strong>10-second audible failure micro-toy (<code>toy 01</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 01</code> to audition sampling rate and acoustic front-end collapse firsthand (supports <code>--in your_voice.wav</code> and <code>--student</code> check mode).</li>
 <li><strong>Open full workbook &amp; solutions</strong>: <a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms Workbook (12 exercises)</a></li>
-<li><strong>Verify student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E01-02</code> or <code>check ch01</code></li>
+<li><strong>Verify student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E01-01</code> or <code>check ch01</code></li>
 </ul>
 <h2 id="h2-references-and-further-reading">References and Further Reading</h2>
 <ol>
@@ -795,7 +795,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

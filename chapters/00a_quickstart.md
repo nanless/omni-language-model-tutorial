@@ -43,7 +43,7 @@
   <div class="sim-embed-stage"></div>
 </div>
 
-如果想一次听完延迟冷场与另四类高频线上故障，可打开 [Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与首页 [4 组精选 A/B 失效对照](../site/index.html#course-cases)（全部 14 枚离线交互工具见[`assets/readme/lab/README.md`](../assets/readme/lab/README.md)）：
+如果想一次听完延迟冷场与另四类高频线上故障，可打开 [Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与首页 [4 组精选 A/B 失效对照](../site/index.html#course-play)（全部 14 枚离线交互工具见[`assets/readme/lab/README.md`](../assets/readme/lab/README.md)）：
 
 | 首页失效对照 | 重点听哪几秒 | 坏掉的声音像什么（vs 修复后） | 对应原理章节 |
 |---|---|---|---|
@@ -54,12 +54,14 @@
 
 ### 第二步：3 分钟装好 `.venv` 并跑通 `omni-lab doctor` 与 `toy 01 / 02`
 
-本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/chapters/`（纯 NumPy 核心代码、微玩具与 `HB-00`–`HB-07` 手册）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
+本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/`（纯 NumPy 核心代码与 `HB-00`–`HB-07` 位于 `codes/chapters/`，12 套单文件可听微玩具位于 `codes/toys/`）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
 
-根目录的 `requirements.txt` 仅需 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量依赖，不需要 PyTorch 或 GPU。在仓库根目录确认 Python 不低于 `3.12` 后，按平台执行安装与一键体检（Windows PowerShell 将首行换为 `py -3.13 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
+仅做零 GPU 学习、运行微玩具与 338 道纯 NumPy 练习时，只需用 `pip install -e .` 安装 `pyproject.toml` 声明的轻量核心依赖（仅需 `numpy>=1.26`）；如需离线重绘插图、构建课程站或导出 PDF，再安装根目录 `requirements.txt` 锁定的六个轻量包（`numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools`），全程无需 PyTorch 或 GPU。在仓库根目录确认 Python 为 `3.10+`（推荐 `3.12+`）后，按平台执行安装与一键体检（Windows PowerShell 将首行换为 `py -3.12 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
 
 ```bash
-python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -e .
+# 如需构建静态站、重绘插图或导出 PDF，再补装全量零 GPU 出版依赖：
+# .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
@@ -84,7 +86,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/
 
 | 常见现象 | 常见原因 | 一步解决办法 |
 |---|---|---|
-| `python3: command not found` | 未装 Python 3.12+ 或 Windows 命令名不同 | 核对 `python --version >= 3.12` 或改用 `py -3.13` |
+| `python3: command not found` | 未装 Python 3.10+（推荐 3.12+）或 Windows 命令名不同 | 核对 `python --version >= 3.10`（推荐 `3.12+`）或改用 `py -3.12` |
 | `No module named 'codes'` | 不在仓库根目录运行，或漏写 `-m` | `cd` 回含 `requirements.txt` 的根目录并保留 `-m` |
 | `pip install` 慢或超时 | 软件源网络波动 | 追加 `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
 | 找不到已装的 `numpy` | 调到了系统全局 `python` | 显式运行 `.venv/bin/python`（Windows 用 `.\.venv\Scripts\python.exe`） |
@@ -170,28 +172,24 @@ $$
 .venv/bin/python scripts/omni_lab.py run quickstart
 ```
 
-完整源码位于 [`codes/chapters/ch00/first_omni_lab.py`](../codes/chapters/ch00/first_omni_lab.py)，核心骨架只有 16 行：
+完整源码位于 [`codes/chapters/ch00/first_omni_lab.py`](../codes/chapters/ch00/first_omni_lab.py)，在仓库根目录可直接复制以下 14 行 Python 代码运行并复现全部核心读数：
 
 ```python
-# 核心参数：fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
-# 1. 合成四元音连续波形 (/a/ -> /i/ -> /u/ -> /e/)，按需导出 PCM16 WAV
-wav = synthesize_four_vowels(fs=16000, dur=2.56, f0_base=135.0, seed=2026)
-if "--save-wav" in sys.argv: write_pcm16_wav("first_vowel.wav", wav, fs=16000)
+from pathlib import Path
+from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
 
-# 2. 提取 100 Hz Log-Mel (40x254)，留作统一评分参考 ref 并池化到 50 Hz (127 帧)
-ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)
-f_tok, t_tok = (fs / hop) / pool, ref.shape[1] // pool
-x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T
-
-# 3. 逐级拟合 Q=1..8 层残差码本 (V_q=2**bits=8)，还原回 100 Hz 核算 SNR
-residual, recon = x.copy(), np.zeros_like(x)
-for q in range(1, q_max + 1):
-    q_vec = fit_kmeans_and_quantize(residual, k_size=2**bits, iters=12)
-    recon += q_vec; residual -= q_vec
-    print_stage_snr(ref, np.repeat(recon.T, pool, axis=1), q, f_tok * q * bits / 1000)
-
-# 4. 汇总串行级联 (1150 ms) 与原生全双工 (320 ms) 首响预算，输出 3.59x 提速比
-print_ttfa_budget(cascaded_ms=vad_eot + 850.0, duplex_ms=320.0)
+# 1. 运行四元音合成 -> 100 Hz Log-Mel -> 50 Hz 池化 -> Q=1..8 RVQ -> TTFA 预算对比
+res = run_first_omni_lab(
+    fs=16000, dur=2.56, n_fft=400, hop=160, pool=2,
+    bits=3, q_max=8, vad_eot=300.0,
+    save_wav_path=Path("first_vowel.wav"), quiet=True,
+)
+# 2. 打印帧率、Q=1/2/4/8 级码率与梅尔 SNR 及 3.59x 全双工首响提速
+print(f"Token rate: {res['token_rate_hz']:.1f} Hz ({res['token_frames']} frames, first group {res['first_group_ms']:.1f} ms)")
+for st in res["stages"]:
+    if st["q"] in (1, 2, 4, 8):
+        print(f"Q={st['q']}: {st['bitrate_kbps']:.2f} kbps | Mel SNR={st['mel_snr_db']:.2f} dB")
+print(f"TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {res['duplex_ms']:.0f} ms)")
 ```
 
 默认参数下，你会看到三条清晰规律：`50 Hz / 127` 帧（首组 `35.0 ms`）把全局自注意力矩阵压成原来的 `1/4`；RVQ 随层数呈边际递减——`Q=1` 得 `6.86 dB`、`Q=2` 涨到 `8.99 dB`（`+2.13 dB`）、`Q=4` 到 `12.22 dB`、`Q=8` 到 `15.19 dB`，而名义步进恒为 `20.0 ms`；首响加速比精确为 `3.59×`。调低音量播放 `first_vowel.wav`，可以依次听出 `/a/ → /i/ → /u/ → /e/` 四段共振峰滑动（想听不同层数码本的真实听感差异，继续拖动上方 Lab 1 滑块或重听 `toy 02`）。

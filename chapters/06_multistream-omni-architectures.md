@@ -15,7 +15,9 @@
 
 ---
 
-## 先行对决：原生端到端早融合 / 交错注意力 vs. 适配器拼接（Encoder–Projector–LLM）
+<a name="sec-6-0"></a>
+
+## 6.0 先行对决：原生端到端早融合 / 交错注意力 vs. 适配器拼接（Encoder–Projector–LLM）
 
 动手堆叠多流主干之前，全模态架构师面临的第一道分岔路口是：**到底该让一个原生早融合主干从第 1 层就同时吞咽音、视、文交错序列（如 Chameleon、Gemma 4 12B Unified），还是保留专用编码器 + 轻量投影器拼接成熟文本 LLM（如 Qwen3-Omni、MiniCPM-o 4.5、Gemma 4 E2B/E4B）？** 这不是审美偏好，而是由四条第一性原理决定的硬权衡：
 
@@ -614,7 +616,7 @@ $$
 \end{aligned} \tag{6-31}
 $$
 
-此外，[Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) 配独立 **Spatial AuT** 读取一阶全景声（FOA）保留声源方向相位（见[第 18 章 `E18-08`](18_spatial-array-enhancement-bridge.md#e18-08)）。
+此外，[Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) 配独立 **Spatial AuT** 读取一阶全景声（FOA）保留声源方向相位（见[第 18 章 `E18-08`](../exercises/ex18_spatial-array-enhancement-bridge.md#e18-08)）。
 
 <a name="sec-6-4-4"></a>
 
@@ -706,13 +708,14 @@ $$
 **15 秒 80 GiB 单卡显存算账（切忌只看活跃参数！）**：稀疏 MoE 的激活参数极小，但**推理前必须把全部专家权重装进显存**。以 `ZONOS3-Small`（总参 `61B`、活跃仅 `3.9B`）为例，BF16 每参数 2 字节，裸权重高达 $61 \times 10^9 \times 2 / 2^{30} \approx \mathbf{113.6\ \mathrm{GiB}}$——**完全塞不进 80 GiB 单卡**！单张 80 GiB 卡部署必须按 GPU 架构严格分流量化：
 
 - **`A800 / A100 (sm_80)`**：硬件不支持原生 FP8，单卡部署 `ZONOS3-Small` 必须选用 **`W4A16` 或 `W8A16` Marlin** 量化（`W4A16` 裸重约 `~31 GiB` 留足长上下文 KV 空间；`W8A16` 裸重约 `~57 GiB` 留约 `~23 GiB`）；
-- **`H100 / RTX 4090 (sm_90 / sm_89)`**：可启用原生 **`FP8`**（`ZONOS3-Small` 裸重压至 **`~57 GiB`**，80 GiB 单卡平稳落盘）；
+- **`H100 / H200 (sm_90)`**：硬件原生支持 **`FP8`** 且单卡显存达 `80 GiB` 及以上，可将 `ZONOS3-Small` 裸重压至 **`~57 GiB`** 单卡平稳落盘；
+- **`RTX 4090 (sm_89)`**：架构同样支持原生 **`FP8`**，但单卡仅 `24 GiB` 显存，**塞不下 `~57 GiB` 的 `ZONOS3-Small`**，需多卡张量并行切分或改选更轻量的 `Mini` 档模型；
 - **`Qwen3-Omni-30B-A3B`**：整包约 `35.3B`，BF16 裸重约 **`65.75 GiB`**，80 GiB 单卡无需量化即可运行，但仅余 `14.25 GiB` 给 KV 与运行时，高并发仍建议主干量化（详推见[第 14 章](14_streaming-serving-edge.md)）。
 
 | 工程场景画像 | 核心硬约束 | 推荐路线与代表模型 | 单卡显存与架构避坑提醒 |
 |---|---|---|---|
 | **端侧离线全模态** | 内存 $\le 12\ \mathrm{GiB}$、商用开源、语音输出 | **MiniCPM-o 4.5**（Apache-2.0, 9B） | 避开仅科研许可的 Qwen2.5-Omni-3B |
-| **私有化低延迟客服** | 80 GiB 单卡、TTFA $\le 250\ \mathrm{ms}$、商用开源 | **Qwen3-Omni-30B-A3B** / **ZONOS3-Small** | Qwen3 BF16 裸重 `~65.75 GiB`；**`ZONOS3-Small` 总参 `61B` 在 BF16 下裸重 `~113.6 GiB` 塞不进 80 GiB 单卡**，`A800 sm_80` 禁原生 FP8 须用 **`W4A16/W8A16` Marlin**（`H100/4090` 可用 **`FP8 ~57 GiB`**） |
+| **私有化低延迟客服** | 80 GiB 单卡、TTFA $\le 250\ \mathrm{ms}$、商用开源 | **Qwen3-Omni-30B-A3B** / **ZONOS3-Small** | Qwen3 BF16 裸重 `~65.75 GiB`；**`ZONOS3-Small` 总参 `61B` 在 BF16 下裸重 `~113.6 GiB` 塞不进 80 GiB 单卡**，`A800 sm_80` 禁原生 FP8 须用 **`W4A16/W8A16` Marlin**，`H100/H200` 可用 **`FP8 ~57 GiB`** 单卡落盘（`RTX 4090` 仅 `24 GiB` 须多卡或降档 `Mini`） |
 | **超长会议/视频（>2h）** | 连续音频 $\ge 10\ \mathrm{h}$、256K–1M | **Qwen3.5 / 3.8-Omni API** / **gemini-live-1** | 核算隐式缓存命中率与数据出域合规 |
 | **端侧短句听觉转写** | 显存 $\le 8\ \mathrm{GiB}$、音频 $\le 30\ \mathrm{s}$、仅文本 | **Gemma 4 E2B/E4B**、**Phi-4-MM** | 区分 `E2B/E4B`（专用 Conformer，$\le 30\ \mathrm{s}$）与 `12B Unified`（无编码器早融合）；`26B/31B` 与 Llama 4 无音频 |
 
@@ -724,7 +727,7 @@ $$
 
 <a id="omni-mini-5"></a>
 
-> **Omni-Mini 零 GPU 贯通站 5 / 9（Day 7 · 多流合脑）**：承接[第 5 章站 4](05_tts-speech-generation.md#omni-mini-4)，在 `codes/chapters/ch04/student/stubs.py` 补全 `todo_e04_02_delay_grid_and_causality` 与 `todo_e04_10_tmrope_3d_rotate`，运行 `python3 -m codes.chapters.ch04.chapter04_experiments --exercise E06-02` 与 `--mode student --check-student` 验真，完成后前往[第 9 章站 6](09_full-duplex-dialogue.md#omni-mini-6)。
+> **Omni-Mini 零 GPU 贯通站 5 / 9（Day 7 · 多流合脑）**：承接[第 5 章站 4](05_tts-speech-generation.md#omni-mini-4)，在 `codes/chapters/ch04/student/stubs.py` 补全 `todo_e04_02_delay_grid_and_causality` 与 `todo_e04_10_tmrope_3d_rotate`，运行 `.venv/bin/python -m codes.chapters.ch04.chapter04_experiments --exercise E06-02` 与 `--mode student --check-student` 验真，完成后前往[第 9 章站 6](09_full-duplex-dialogue.md#omni-mini-6)。
 
 ---
 

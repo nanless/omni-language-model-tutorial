@@ -9,7 +9,7 @@
 > - **10 分钟最小跑通路径**：无需 GPU 或云端 API Key，在仓库根目录先执行 `.venv/bin/python -m unittest discover -s workshops -v`，再按第 2 节依次运行 4 营 `--mode cpu-offline` 命令行。
 > - **什么情况可以先跳过**：若仅需查阅单一底层模块的源码或训练参数，可先阅读 `HB-01`～`HB-06`，等做整机系统集成与上线验收时再回到本总控手册。
 
-> **信息截止日期：2026-12-26**。本手册作为顶层实战目录 [`workshops/`](../../../../workshops/README.md) 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与自动化测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测。
+> **信息截止日期：2026-12-25**。本手册作为顶层实战目录 [`workshops/`](../../../../workshops/README.md) 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与自动化测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测。
 >
 > **环境与证据**：全部 `cpu-offline` 路径仅依赖仓库根 `.venv`（Python 标准库 + NumPy），不改动根目录零 GPU 环境；GPU 与实时通话扩展在独立 `uv` 环境中运行。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可口径同步 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [HB-06](06_benchmarks_errata_and_licenses.md) `L01`–`L29` 四层总账。
 
@@ -46,10 +46,10 @@
 
 | 实战营 | 真实代码目录 | 串联章节与手册 | Tier 0（笔记本 CPU，零费用） | Tier 1（单卡 24 GiB）/ Tier 2（多卡集群） |
 | :--- | :--- | :--- | :--- | :--- |
-| **营 1 · 全双工与 MCP** | [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/) | `Ch 9–10`、`Ch 22`、[HB-04](04_serving_edge_and_voice_agents.md) | 本地 loopback MCP + 双处理器流式打断 + 真实 WAV 双声道取证 | 接入 Pipecat / Daily WebRTC + 本地或云端 STT/LLM/TTS |
-| **营 2 · 编解码与红线 CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/) | `Ch 3–4`、`Ch 15`、[HB-01](01_codecs_and_tokenizers.md)、[HB-06](06_benchmarks_errata_and_licenses.md) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI | 接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果 |
-| **营 3 · 清洗、SFT 与回拼** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/) | `Ch 11–13`、[HB-03](03_training_sft_and_rl_recipes.md) | 真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼 | `ms-swift` 两阶段微调 `Qwen2.5-Omni-7B` 并回拼真实 Talker 分片 |
-| **营 4 · 流式、端侧与安全** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/) | `Ch 14`、`Ch 16`、`Ch 19`、[HB-04](04_serving_edge_and_voice_agents.md) | 帧移 `RTF_hop` + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空 | `vLLM-Omni` / `SGLang-Omni` FP8 压测 + `sherpa-onnx` / `llama.cpp-omni` 端侧回退 |
+| **营 1 · 全双工与 MCP** | [`workshops/01_voice_agent_duplex/`](../../../../workshops/README.md) | `Ch 9–10`、`Ch 22`、[HB-04](04_serving_edge_and_voice_agents.md) | 本地 loopback MCP + 双处理器流式打断 + 真实 WAV 双声道取证 | 接入 Pipecat / Daily WebRTC + 本地或云端 STT/LLM/TTS |
+| **营 2 · 编解码与红线 CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/README.md) | `Ch 3–4`、`Ch 15`、[HB-01](01_codecs_and_tokenizers.md)、[HB-06](06_benchmarks_errata_and_licenses.md) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI | 接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果 |
+| **营 3 · 清洗、SFT 与回拼** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | `Ch 11–13`、[HB-03](03_training_sft_and_rl_recipes.md) | 真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼 | `ms-swift` 两阶段微调 `Qwen2.5-Omni-7B` 并回拼真实 Talker 分片 |
+| **营 4 · 流式、端侧与安全** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | `Ch 14`、`Ch 16`、`Ch 19`、[HB-04](04_serving_edge_and_voice_agents.md) | 帧移 `RTF_hop` + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空 | `vLLM-Omni` / `SGLang-Omni` FP8 压测 + `sherpa-onnx` / `llama.cpp-omni` 端侧回退 |
 
 ### 1.3 四阶段渐进通关路线与一键全局验通
 
@@ -75,7 +75,7 @@
 
 > **音频资产自动解析与目录约定**
 >
-> - [`workshops/conftest.py`](../../../../workshops/conftest.py) 优先查找 `assets/audio/v2/`；当该目录尚未生成或为空时，自动无痛回退至随仓 18 段真实 16 kHz PCM16 WAV 母源 [`assets/audio/real_voice/downloaded/`](../../../../assets/audio/real_voice/downloaded/)。
+> - [`workshops/conftest.py`](../../../../workshops/conftest.py) 优先查找 `assets/audio/v2/`；当该目录尚未生成或为空时，自动无痛回退至随仓 18 段真实 16 kHz PCM16 WAV 母源 [`assets/audio/real_voice/downloaded/`](../../../../assets/audio/real_voice/MANIFEST.json)。
 > - 交互直觉预热：先打开 [Lab 4 双工延迟与打断](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 观察 `RTF_tts` 与幻影占比，再打开 [Lab 6 量化显存与声码器失真](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) 对照 `INT4` 声码器末层失真边界。
 
 ---
@@ -156,7 +156,7 @@
 - **云边部署与探活命令**：
 
 ```bash
-# 云端 FP8 服务（须指向经营 3 回拼 Talker 后的目录；纯文本模式去掉 --omni）
+# 云端 FP8 服务（须指向经由营 3 回拼 Talker 后的目录；纯文本模式去掉 --omni）
 CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
   --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
 

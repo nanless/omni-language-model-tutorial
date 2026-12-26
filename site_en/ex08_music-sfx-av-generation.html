@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -244,7 +244,7 @@ window.MathJax = {
 <summary>Hints and Solution</summary>
 <ul>
 <li><strong>Hint</strong>: Expanding Chapter 5 Eq. <code>(5-16)</code> cancels intermediate terms at $w_1=w_2$; Dual-CFG runs 3 passes instead of 2.</li>
-<li><strong>Key Step</strong>: $\Delta\mathbf{v}_1=(0.6,0.4,0.0,-0.1)^\top$, $\Delta\mathbf{v}_2=(0.1,0.1,0.7,0.6)^\top$; collapse error <code>4.44e-16</code>, NFE multiplier <strong><code>1.5×</code></strong>.</li>
+<li><strong>Key Step</strong>: $\Delta\mathbf{v}_1=(0.6,0.4,0.0,-0.1)^\top$, $\Delta\mathbf{v}_2=(0.1,0.1,0.7,0.6)^\top$; collapse matches exact zero to machine precision, NFE multiplier <strong><code>1.5×</code></strong>.</li>
 <li><strong>Final Answer</strong>: From base $(2.0,1.1,0.15,-0.25)^\top$, clipping overflows are <strong><code>0.000000</code></strong>, <strong><code>0.336014</code></strong>, <strong><code>2.808328</code></strong>, and <strong><code>6.379018</code></strong> (matching Fig. 40).</li>
 </ul>
 </details>
@@ -278,7 +278,7 @@ window.MathJax = {
 <ul>
 <li><strong>Hint</strong>: Equal split meets Cauchy–Schwarz $a^2+b^2\ge\frac{1}{2}(a+b)^2$; in Eq. <code>(8-12)</code>, $c=-1$ leaves $(\alpha')^2=(-\alpha^*)^2$ unchanged.</li>
 <li><strong>Key Step</strong>: $\tilde{\mathbf{s}}_{\mathrm{tgt}}+\tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}}+\mathbf{e}_{\mathrm{cons}} \equiv \mathbf{x}_{\mathrm{mix}}$; <code>3.7×</code> scaling changes SI-SDR by <strong><code>0.0 dB</code></strong>.</li>
-<li><strong>Final Answer</strong>: Relative conservation error drops from <strong><code>0.098479</code></strong> (<code>9.85%</code>) to <strong><code>6.71e-17</code></strong>; target SI-SDR improves from <code>1.007 dB</code> to <strong><code>16.618 dB</code></strong> (<strong><code>SI-SDRi = +15.611 dB</code></strong>); always check $\alpha^*>0$ to catch $c=-1$ inversion.</li>
+<li><strong>Final Answer</strong>: Relative conservation error drops from <strong><code>0.098479</code></strong> (<code>9.85%</code>) to machine precision (exact zero); target SI-SDR improves from <code>1.007 dB</code> to <strong><code>16.618 dB</code></strong> (<strong><code>SI-SDRi = +15.611 dB</code></strong>); always check $\alpha^*>0$ to catch $c=-1$ inversion.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -287,7 +287,7 @@ window.MathJax = {
 <h4 id="e08-02-heading">E08-02 <code>[Warm-Up · Paper]</code>: Exact $v$-Prediction Inversion &amp; Ultra-Low-SNR Stability</h4>
 <p>Under $\alpha_\tau=\sin(\frac{\pi}{2}\tau)$, $\sigma_\tau=\cos(\frac{\pi}{2}\tau)$ for $\mathbf{z}_1=(1.2,-0.8,0.5,-1.5)^\top$ and $\boldsymbol{\epsilon}=(-0.4,0.9,-1.1,0.7)^\top$: (1) compute $\mathrm{SNR}(\tau)$ at $\tau\in\{0.05, 0.50, 0.95\}$; (2) compare $\epsilon$-pred vs. Eq. <code>(8-3)</code> $v$-pred error amplification at $\tau=0.05$.</p>
 <ul>
-<li><strong>Solution</strong>: SNRs are <strong><code>-22.08 dB</code></strong>, <strong><code>0.0 dB</code></strong>, <strong><code>+22.08 dB</code></strong>; max reconstruction error is <strong><code>2.22e-16</code></strong>; at $\tau=0.05$, $\epsilon$-pred amplifies error <code>12.7062×</code> vs. $v$-pred's <code>0.9969×</code> (ratio $1/\alpha_\tau\approx 12.7455$).</li>
+<li><strong>Solution</strong>: SNRs are <strong><code>-22.08 dB</code></strong>, <strong><code>0.0 dB</code></strong>, <strong><code>+22.08 dB</code></strong>; reconstruction matches to machine precision; at $\tau=0.05$, $\epsilon$-pred amplifies error <code>12.7062×</code> vs. $v$-pred's <code>0.9969×</code> (ratio $1/\alpha_\tau\approx 12.7455$).</li>
 </ul>
 <p><a id="e08-03"></a></p>
 <h4 id="e08-03-heading">E08-03 <code>[Lab · Zero-GPU]</code>: OT-CFM Straight Flow vs. Curved VP Curvature &amp; ODE Error</h4>
@@ -323,7 +323,7 @@ window.MathJax = {
 <h4 id="e08-11-heading">E08-11 <code>[Challenge ★ · Lab]</code>: Cross-Rate Scaled-RoPE Phase Locking &amp; Audio Sink Token</h4>
 <p>(1) Compute Eq. <code>(8-9)</code> scale factor and <code>1.0 s / 3.5 s</code> phase errors for $r_v=25\ \mathrm{Hz}, r_a=43.06640625\ \mathrm{Hz}$; (2) verify zero-rotation Audio Sink absorption on 4 queries and 12 noisy keys (seed <code>811</code>).</p>
 <ul>
-<li><strong>Solution</strong>: Scale $r_v/r_a\approx\mathbf{0.5805}$ drops <code>1.0 s</code> error from <strong><code>3.0705 rad</code></strong> to <strong><code>1.78e-15 rad</code></strong> (<code>7.11e-15 rad</code> at <code>3.5 s</code>); Audio Sink absorbs <strong><code>74.08%</code></strong> excess attention, cutting noise norm from <strong><code>2.0799</code></strong> to <strong><code>0.5390</code></strong>.</li>
+<li><strong>Solution</strong>: Scale $r_v/r_a\approx\mathbf{0.5805}$ drops <code>1.0 s</code> error from <strong><code>3.0705 rad</code></strong> to machine precision (both at <code>1.0 s</code> and <code>3.5 s</code>); Audio Sink absorbs <strong><code>74.08%</code></strong> excess attention, cutting noise norm from <strong><code>2.0799</code></strong> to <strong><code>0.5390</code></strong>.</li>
 </ul>
 <p><a id="e08-12"></a></p>
 <h4 id="e08-12-heading">E08-12 <code>[Warm-Up · Paper]</code>: Metrics Box #3 — Closed-Form Gaussian FAD &amp; CLAP Cosine</h4>
@@ -355,7 +355,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex07_audio-understanding-reasoning.html">← Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="ex09_full-duplex-dialogue.html">Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

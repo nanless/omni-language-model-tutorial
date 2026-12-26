@@ -298,7 +298,7 @@ Three non-negotiable engineering invariants govern this loop:
 
 1. **Lock Before Truncating (`EOT -> Lock`)**: The instant EOT or barge-in arbitration triggers, halt downlink audio, sample final `played_ms` (or freeze confirmed `mark` receipts), and acquire a write lock pausing background compaction so no sliding-window trimmer can touch the active turn.
 2. **Rollback Sets the Irreversible Commit Barrier (`played_ms -> Commit Barrier`)**: Truncate unplayed phantom text and audio buffers via Eq. `(10-10)`, bump the tool generation fence, and advance the global read-only **Commit Barrier** to the client-verified playback boundary. **Anything ahead of the Commit Barrier (unplayed confirmation buffers) remains *uncommitted* and is strictly barred from permanent summarization, vector indexing, or long-term memory extraction.**
-3. **Atomic Downcast, Summarization & KV Eviction Behind the Barrier (`Compact & Evict`)**: Only after the Commit Barrier advances may compaction process stale turns strictly behind it in one atomic checkpoint—first downcasting expensive raw audio tokens into compact text transcripts (keeping concise paralinguistic tags like `[tone:urgent]` when needed), next distilling older turns into structured fact summaries (order IDs, dates, constraints), and finally evicting those evicted segments from GPU KV cache while keeping the pinned system prefix intact to preserve cache hit rates and prevent dirty memory solidification.
+3. **Atomic Downcast, Summarization & KV Eviction Behind the Barrier (`Compact & Evict`)**: Only after the Commit Barrier advances may compaction process stale turns strictly behind it in one atomic checkpoint—first downcasting expensive raw audio tokens into compact text transcripts (keeping concise paralinguistic tags like `[tone:urgent]` when needed), next distilling older turns into structured fact summaries (order IDs, dates, constraints), and finally evicting those summarized segments from GPU KV cache while keeping the pinned system prefix intact to preserve cache hit rates and prevent dirty memory solidification.
 
 Use this review table to catch ordering violations before they ship:
 
@@ -538,13 +538,13 @@ On `E10-18`'s dual-track ruler, true first audio at `560 ms` minus server OTel's
 | **Unstable Prefix or Uncapped Long Calls** | Short single-turn chats | Dynamic timestamps bust cache (`3.5×` 10-turn cost spike); uncapped 40-turn audio scales as $O(K^2)$ | Freeze static prefixes, enable sliding-window capping, or pick high-cache / per-second tracks ([ecosystem.html Tab 2](../site_en/ecosystem.html)) |
 | **Low-Volume FP16 Self-Hosting** | Non-financial data-residency mandates | H100 FP16 holds only `~4.5` streams (permanent loss); far below `~670k min/mo` breakeven, HA floors blow up unit cost | Validate on commercial APIs first; migrate to decoupled FP8 batching only past breakeven |
 
-### Hands-On Micro-Toys & Standalone Workbook (E10-02 – E10-18, 18 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E10-01 – E10-18, 18 Exercises)
 
-> To keep the core chapter focused on physical intuition without spoiling answers inline, all **18 zero-GPU exercises (`E10-02 – E10-18`)** live in Volume III.
+> To keep the core chapter focused on physical intuition without spoiling answers inline, all **18 zero-GPU exercises (`E10-01 – E10-18`)** live in Volume III.
 >
 - **10-second audible failure micro-toy (`toy07`)**: Run `.venv/bin/python scripts/omni_lab.py toy 07` to compare full-duplex barge-in rollback and echo forensics firsthand (supports `--in your_voice.wav` and `--student` checks).
 - **Open full workbook & step-by-step solutions**: [Chapter 10: End-to-End Voice Agent Engineering & Economics Workbook (18 exercises)](../exercises_en/ex10_voice-agent-engineering.md)
-- **Check student stubs by ID**: `.venv/bin/python scripts/omni_lab.py check E10-02` or `check ch10`
+- **Check student stubs by ID**: `.venv/bin/python scripts/omni_lab.py check E10-01` or `check ch10`
 
 > **3-Sentence Relay Baton (handing off to [Chapter 11: Data Engineering & Multimodal Pretraining](11_data-engineering-and-multimodal-pretraining.md))**:
 > 1. You have now closed all three production Voice Agent incident tickets—mastering 8-traffic-light tail latency, the three-way playback-safe transaction loop, browser echo fixes, and dimensionless three-track breakeven math—completing Part III on Real-Time Dialogue & Voice Agent Systems.

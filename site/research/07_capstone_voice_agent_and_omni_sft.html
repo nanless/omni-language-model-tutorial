@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -168,7 +168,7 @@ window.MathJax = {
 <li><strong>10 分钟最小跑通路径</strong>：无需 GPU 或云端 API Key，在仓库根目录先执行 <code>.venv/bin/python -m unittest discover -s workshops -v</code>，再按第 2 节依次运行 4 营 <code>--mode cpu-offline</code> 命令行。</li>
 <li><strong>什么情况可以先跳过</strong>：若仅需查阅单一底层模块的源码或训练参数，可先阅读 <code>HB-01</code>～<code>HB-06</code>，等做整机系统集成与上线验收时再回到本总控手册。</li>
 </ul>
-<p><strong>信息截止日期：2026-12-26</strong>。本手册作为顶层实战目录 <a href="../../workshops/README.md"><code>workshops/</code></a> 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与自动化测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测。</p>
+<p><strong>信息截止日期：2026-12-25</strong>。本手册作为顶层实战目录 <a href="../../workshops/README.md"><code>workshops/</code></a> 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与自动化测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测。</p>
 <p><strong>环境与证据</strong>：全部 <code>cpu-offline</code> 路径仅依赖仓库根 <code>.venv</code>（Python 标准库 + NumPy），不改动根目录零 GPU 环境；GPU 与实时通话扩展在独立 <code>uv</code> 环境中运行。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可口径同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 四层总账。</p>
 </blockquote>
 <hr />
@@ -208,28 +208,28 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>营 1 · 全双工与 MCP</strong></td>
-<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
 <td style="text-align: left;"><code>Ch 9–10</code>、<code>Ch 22</code>、<a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
 <td style="text-align: left;">本地 loopback MCP + 双处理器流式打断 + 真实 WAV 双声道取证</td>
 <td style="text-align: left;">接入 Pipecat / Daily WebRTC + 本地或云端 STT/LLM/TTS</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>营 2 · 编解码与红线 CI</strong></td>
-<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
 <td style="text-align: left;"><code>Ch 3–4</code>、<code>Ch 15</code>、<a href="01_codecs_and_tokenizers.html">HB-01</a>、<a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
 <td style="text-align: left;">真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI</td>
 <td style="text-align: left;">接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>营 3 · 清洗、SFT 与回拼</strong></td>
-<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 <td style="text-align: left;"><code>Ch 11–13</code>、<a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
 <td style="text-align: left;">真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼</td>
 <td style="text-align: left;"><code>ms-swift</code> 两阶段微调 <code>Qwen2.5-Omni-7B</code> 并回拼真实 Talker 分片</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>营 4 · 流式、端侧与安全</strong></td>
-<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
 <td style="text-align: left;"><code>Ch 14</code>、<code>Ch 16</code>、<code>Ch 19</code>、<a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
 <td style="text-align: left;">帧移 <code>RTF_hop</code> + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空</td>
 <td style="text-align: left;"><code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 压测 + <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> 端侧回退</td>
@@ -286,7 +286,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>音频资产自动解析与目录约定</strong></p>
 <ul>
-<li><a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> 优先查找 <code>assets/audio/v2/</code>；当该目录尚未生成或为空时，自动无痛回退至随仓 18 段真实 16 kHz PCM16 WAV 母源 <a href="../../assets/audio/real_voice/downloaded/"><code>assets/audio/real_voice/downloaded/</code></a>。</li>
+<li><a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> 优先查找 <code>assets/audio/v2/</code>；当该目录尚未生成或为空时，自动无痛回退至随仓 18 段真实 16 kHz PCM16 WAV 母源 <a href="../../assets/audio/real_voice/MANIFEST.json"><code>assets/audio/real_voice/downloaded/</code></a>。</li>
 <li>交互直觉预热：先打开 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 双工延迟与打断</a> 观察 <code>RTF_tts</code> 与幻影占比，再打开 <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 量化显存与声码器失真</a> 对照 <code>INT4</code> 声码器末层失真边界。</li>
 </ul>
 </blockquote>
@@ -470,7 +470,7 @@ window.MathJax = {
 <li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：流式帧移 <code>RTF_hop p95 = 0.5160</code>（<code>&lt; 0.70</code>）、<code>TTFA p95 = 262.6 ms</code>（<code>&lt;= 400 ms</code>）；<code>24 GiB</code> 单卡 10 分钟对话在 BF16 下权重占 <code>16.39 GiB</code>、最多 7 路并发，切至 Thinker-FP8 + KV-FP8（声码器保 FP16）后权重降至 <code>9.31 GiB</code>、最多支持 31 路（并发提升 <code>4.43×</code>）；经 4-stage RVQ 洗白后，高带扩频水印 BER 由 <code>0.0</code> 恶化至 <code>0.5625</code>（失效），潜空间子带 QIM 水印保持 <code>0.0625</code>（存活）；PartialSpoof 在 <code>[1100, 2200] ms</code> 拼接段定位到 <code>[1150, 1920] ms</code>（<code>IoU = 0.70</code>）；McAdams $\alpha \in \{1.0, 0.90, 0.80, 0.72\}$ 呈现单调声道偏移与可懂度权衡；车间语音急停实测 <code>SNR = 9.71 dB</code>，低速 <code>1.4 m/s</code> 净空裕度 <code>+0.2102 m</code> 放行，高速 <code>2.4 m/s</code>（裕度 <code>-0.802 m</code>）或缺少 ISO 13850 硬件急停时阻断放行。</li>
 <li><strong>云边部署与探活命令</strong>：</li>
 </ul>
-<pre><code class="language-bash"># 云端 FP8 服务（须指向经营 3 回拼 Talker 后的目录；纯文本模式去掉 --omni）
+<pre><code class="language-bash"># 云端 FP8 服务（须指向经由营 3 回拼 Talker 后的目录；纯文本模式去掉 --omni）
 CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
   --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
 
@@ -616,7 +616,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

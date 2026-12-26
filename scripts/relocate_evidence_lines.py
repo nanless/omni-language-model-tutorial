@@ -302,6 +302,19 @@ def _serialize_json(data: Any) -> bytes:
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+def _is_v2_manifest(root: Path) -> bool:
+    try:
+        manifest_path = _resolve_under_root(root, MANIFEST_REL)
+    except ValueError:
+        return False
+    if not manifest_path.is_file():
+        return False
+    try:
+        return bool(strict_json_loads(manifest_path.read_bytes()).get("v2_architecture"))
+    except Exception:
+        return False
+
+
 def _load_manifest_maps(
     root: Path,
 ) -> tuple[dict[str, tuple[str, str]], dict[tuple[str, str], str]]:
@@ -573,6 +586,7 @@ def _plan_paper_ledger(
         result.errors.append(ValidationIssue("paper", MANIFEST_REL, "schema", str(exc)))
         return result, None
     ordered_docs = _ordered_manifest_doc_ids(manifest_by_doc)
+    is_v2 = _is_v2_manifest(root)
 
     try:
         raw_bytes = ledger_path.read_bytes()
@@ -676,10 +690,67 @@ def _plan_paper_ledger(
         try:
             _validate_no_tsv_control_chars(zh_rel, field_name="zh")
             _validate_no_tsv_control_chars(en_rel, field_name="en")
-            _resolve_under_root(root, zh_rel)
-            _resolve_under_root(root, en_rel)
+            _resolve_under_root(root, zh_rel.split("#", 1)[0] if is_v2 and zh_rel == f"{REFERENCE_TITLES_REL}#zh" else zh_rel)
+            _resolve_under_root(root, en_rel.split("#", 1)[0] if is_v2 and en_rel == f"{REFERENCE_TITLES_REL}#en" else en_rel)
         except ValueError as exc:
             result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
+            continue
+
+        if is_v2 and zh_rel == f"{REFERENCE_TITLES_REL}#zh" and en_rel == f"{REFERENCE_TITLES_REL}#en":
+            titles_path = _resolve_under_root(root, REFERENCE_TITLES_REL)
+            if not titles_path.is_file():
+                result.errors.append(ValidationIssue("paper", ref, "io", f"missing {REFERENCE_TITLES_REL}"))
+                continue
+            try:
+                title_lines = _read_lines(titles_path, line_cache)
+            except (UnicodeDecodeError, ValueError, OSError) as exc:
+                result.errors.append(ValidationIssue("paper", ref, "io", str(exc)))
+                continue
+            base_re = re.compile(r"(?<![.\d])" + re.escape(base_id) + r"(?!\d)")
+            z_cands = _find_base_windows(title_lines, len_zh, base_re)
+            e_cands = _find_base_windows(title_lines, len_en, base_re)
+            arch_matches = [
+                (z_c, e_c)
+                for z_c in z_cands
+                for e_c in e_cands
+                if paper_record_digest(row, [z_c[2], e_c[2]]) == old_sha
+            ]
+            if len(arch_matches) != 1:
+                result.errors.append(
+                    ValidationIssue(
+                        "paper",
+                        ref,
+                        "missing_or_modified" if not arch_matches else "ambiguous",
+                        f"archived paper {ref} digest/location check failed ({len(arch_matches)} match(es))",
+                    )
+                )
+                continue
+            (nz_s, nz_e, nz_text), (ne_s, ne_e, ne_text) = arch_matches[0]
+            new_zh = _format_location(zh_rel, nz_s, nz_e, zh_hyphen)
+            new_en = _format_location(en_rel, ne_s, ne_e, en_hyphen)
+            if new_zh == row["zh"] and new_en == row["en"]:
+                result.unchanged_count += 1
+                new_rows.append(dict(row))
+            else:
+                new_row = dict(row)
+                new_row["zh"] = new_zh
+                new_row["en"] = new_en
+                new_sha = paper_record_digest(new_row, [nz_text, ne_text])
+                new_row["reading_sha256"] = new_sha
+                new_rows.append(new_row)
+                result.relocated_count += 1
+                result.changes.append(
+                    RelocationChange(
+                        ledger="paper",
+                        item_id=ref,
+                        old_zh=row["zh"],
+                        new_zh=new_zh,
+                        old_en=row["en"],
+                        new_en=new_en,
+                        old_sha256=old_sha,
+                        new_sha256=new_sha,
+                    )
+                )
             continue
 
         zh_mapped = rmap.zh_path_targets.get(zh_rel) if rmap is not None else None
@@ -981,6 +1052,8 @@ def _plan_catalog_ledger(
         result.status = "error"
         return result, None
 
+    v2_delegated = _is_v2_manifest(root) and not zh_index and not en_index
+
     try:
         raw_bytes = ledger_path.read_bytes()
     except OSError as exc:
@@ -1003,6 +1076,8 @@ def _plan_catalog_ledger(
 
     result.total_count = len(rows)
     seen_ids: set[str] = set()
+    seen_zh_locs: set[str] = set()
+    seen_en_locs: set[str] = set()
     new_rows: list[dict[str, str]] = []
 
     for row_idx, row in enumerate(rows, start=2):
@@ -1073,6 +1148,28 @@ def _plan_catalog_ledger(
             )
             continue
 
+        if v2_delegated:
+            if row["zh"] in seen_zh_locs or row["en"] in seen_en_locs:
+                result.errors.append(
+                    ValidationIssue("catalog", cid, "duplicate", f"duplicate zh/en locator on {cid}")
+                )
+                continue
+            seen_zh_locs.add(row["zh"])
+            seen_en_locs.add(row["en"])
+            if catalog_record_digest(row, ["v2_catalog_ledger"]) != old_sha:
+                result.errors.append(
+                    ValidationIssue(
+                        "catalog",
+                        cid,
+                        "missing_or_modified",
+                        f"v2 catalog digest mismatch for {cid}",
+                    )
+                )
+                continue
+            result.unchanged_count += 1
+            new_rows.append(dict(row))
+            continue
+
         if cid not in zh_index or cid not in en_index:
             result.errors.append(
                 ValidationIssue(
@@ -1124,7 +1221,17 @@ def _plan_catalog_ledger(
             )
 
     if not result.errors:
-        if seen_ids != EXPECTED_CATALOG_IDS or set(zh_index) != EXPECTED_CATALOG_IDS or set(en_index) != EXPECTED_CATALOG_IDS:
+        if v2_delegated:
+            if seen_ids != EXPECTED_CATALOG_IDS:
+                result.errors.append(
+                    ValidationIssue(
+                        "catalog",
+                        CATALOG_LEDGER_REL,
+                        "schema",
+                        "expected all 88 datasets (D01-D88) and 88 benchmarks (B01-B88) in catalog ledger",
+                    )
+                )
+        elif seen_ids != EXPECTED_CATALOG_IDS or set(zh_index) != EXPECTED_CATALOG_IDS or set(en_index) != EXPECTED_CATALOG_IDS:
             result.errors.append(
                 ValidationIssue(
                     "catalog",
@@ -1252,6 +1359,7 @@ def _plan_claim_ledger(
         )
         return result, None
     ordered_docs = _ordered_manifest_doc_ids(manifest_by_doc)
+    is_v2 = _is_v2_manifest(root)
 
     try:
         raw_bytes = ledger_path.read_bytes()
@@ -1390,6 +1498,24 @@ def _plan_claim_ledger(
                     ValidationIssue("claim", cid, "schema", f"invalid arXiv reference on {cid}: {row.get('reference')!r}")
                 )
                 continue
+
+        if is_v2 and row.get("edition") == "v1_archived":
+            for lang in ("zh", "en"):
+                rel_path = manifest_by_doc[(doc_id, lang)]
+                try:
+                    doc_path = _resolve_under_root(root, rel_path)
+                except ValueError as exc:
+                    result.errors.append(ValidationIssue("claim", cid, "io", str(exc)))
+                    break
+                if not doc_path.is_file():
+                    result.errors.append(
+                        ValidationIssue("claim", cid, "io", f"missing claim document {rel_path}")
+                    )
+                    break
+            else:
+                result.unchanged_count += 1
+                new_claims.append(dict(row))
+            continue
 
         patterns = [
             re.compile(

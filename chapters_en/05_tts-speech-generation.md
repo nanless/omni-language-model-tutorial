@@ -162,7 +162,7 @@ Figure 30 completes the stability picture. On the left `(a)`, greedy decoding dr
 
 <a name="sec-5-2"></a>
 
-## 5.2 Non-Autoregressive Flow Matching & Masked TTS: OT-CFM, Sway Sampling & Dual-CFG (SSOT)
+## 5.2 Non-Autoregressive Flow Matching & Masked TTS: OT-CFM, Sway Sampling & Dual-CFG
 
 Autoregression listens to itself frame by frame. Full-utterance non-autoregressive (NAR) synthesis instead fixes the canvas length up front and sculpts white noise into a clean spectrogram in parallel. Locking total frame count eliminates infinite repetition loops, though it shifts risk onto duration estimation. Block-autoregressive hybrids like `LongCat-AudioDiT2-AR-2.5B` strike a middle ground: parallel flow matching inside each block, sequential chaining across blocks.
 

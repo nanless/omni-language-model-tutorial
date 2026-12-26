@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -192,7 +192,7 @@ window.MathJax = {
 <p>正文先精选 <strong>5 道核心必做题</strong>（覆盖编辑距离、归一化、<code>SIM-r</code> 反转、四层许可与帕累托选型），其余 <strong>11 道拓展练习</strong>完整折叠于下方以保持正文清爽。</p>
 <p><a id="e15-01"></a></p>
 <h4 id="e15-01-heading">E15-01 <code>[热身 · 纸笔手算]</code>：最小编辑距离 WER / CER 与静音循环幻觉上界</h4>
-<p><em>跨章螺旋复现：衔接第 4 章 <a href="04_asr-translation-speaker.html#e04-01">E04-01</a> 与附录 A <a href="21_appendix-symbols-math.html#e21-15">E21-15</a>。</em></p>
+<p><em>跨章螺旋复现：衔接第 4 章 <a href="ex04_asr-translation-speaker.html#e04-01">E04-01</a> 与附录 A <a href="ex21_appendix-symbols-math.html#e21-15">E21-15</a>。</em></p>
 <p>按式 <code>(15-2)</code>～<code>(15-4)</code> 比较参考 <code>"we test clean speech models on real data"</code> 与假设 <code>"we build clean speech on real audio data"</code>，求 $N_{\mathrm{ref}}, N_C, N_S, N_D, N_I$ 及 WER；再求 <code>"hello world"</code> 后循环插入 4 遍 <code>"thank you"</code> 的 WER，以及 7 字中文 <code>"今天天气非常好"</code> 对 <code>"今天气非常的好"</code> 的 CER。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
@@ -246,13 +246,13 @@ window.MathJax = {
 <h4 id="e15-12-heading">E15-12 <code>[核心 · 纸笔 + 实验]</code>：硬约束帕累托选型 —— 实时客服（S1）与离线手机端侧（S2）</h4>
 <p>按式 <code>(15-10)</code> 对练习假设的两组各 6 候选先过硬约束闸门、再剔除被严格支配项求前沿 $\mathcal{P}^*$（题设数值仅供算法练习，不作产品跨测排名）：</p>
 <ul>
-<li><strong>场景 S1</strong>（商用、TTFA $\le 400\ \mathrm{ms}$、成本 $\le 0.08\ \mathrm{USD}$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$）：① <code>gemini-4-live</code>（商、390 ms、0.029、79.6）；② <code>gpt-live-1.1</code>（商、320 ms、0.058、81.7）；③ <code>gpt-realtime-2.1-uncached</code>（商、340 ms、0.152、76.0）；④ <code>SelfHost-vLLM-Omni-FP8</code>（商、234 ms、0.006、74.0）；⑤ <code>Cascaded-PSTN</code>（商、580 ms、0.040、78.0）；⑥ <code>Freeze-Omni-Local</code>（非商、280 ms、0.010、68.0）。</li>
+<li><strong>场景 S1</strong>（商用、TTFA $\le 400\ \mathrm{ms}$、成本 $\le 0.08\ \mathrm{USD}$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$）：① <code>gemini-live-1</code>（商、390 ms、0.029、79.6）；② <code>gpt-live-1.1</code>（商、320 ms、0.058、81.7）；③ <code>gpt-realtime-2.1-uncached</code>（商、340 ms、0.152、76.0）；④ <code>SelfHost-vLLM-Omni-FP8</code>（商、234 ms、0.006、74.0）；⑤ <code>Cascaded-PSTN</code>（商、580 ms、0.040、78.0）；⑥ <code>Freeze-Omni-Local</code>（非商、280 ms、0.010、68.0）。</li>
 <li><strong>场景 S2</strong>（商用、纯离线、内存 $\le 3.0\ \mathrm{GiB}$、单块 $\le 100\ \mathrm{ms}$；优化内存 $\downarrow$、单块 $\downarrow$、质量 $\uparrow$）：① <code>Gemma-3n-E2B-LiteRT</code>（商/离、2.0 GiB、49 ms、82）；② <code>Gemma-4-Edge-INT4</code>（商/离、2.6 GiB、55 ms、86）；③ <code>Sherpa-Parakeet+Kokoro82M</code>（商/离、0.9 GiB、28 ms、78）；④ <code>MiniCPM-o-4.5-Q4</code>（商/离、6.5 GiB、85 ms、89）；⑤ <code>Qwen2.5-Omni-3B-Mobile</code>（非商/离、2.4 GiB、60 ms、80）；⑥ <code>Cloud-Gemini-Live</code>（商/云、0.1 GiB、390 ms、92）。</li>
 </ul>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
 <ul>
-<li><strong>场景 S1</strong>：闸门淘汰 <strong><code>3</code> 项</strong>（<code>gpt-realtime-2.1-uncached</code> 成本超限、<code>Cascaded-PSTN</code> 延迟超限、<code>Freeze-Omni-Local</code> 非商且任务不达标）；剩余 3 项互不支配，前沿 $\mathcal{P}^* = \{\text{gemini-4-live},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$。</li>
+<li><strong>场景 S1</strong>：闸门淘汰 <strong><code>3</code> 项</strong>（<code>gpt-realtime-2.1-uncached</code> 成本超限、<code>Cascaded-PSTN</code> 延迟超限、<code>Freeze-Omni-Local</code> 非商且任务不达标）；剩余 3 项互不支配，前沿 $\mathcal{P}^* = \{\text{gemini-live-1},\ \text{gpt-live-1.1},\ \text{SelfHost-vLLM-Omni-FP8}\}$。</li>
 <li><strong>场景 S2</strong>：闸门淘汰 <strong><code>3</code> 项</strong>（<code>MiniCPM-o-4.5-Q4</code> 超 <code>3.0 GiB</code>、<code>Qwen2.5-Omni-3B-Mobile</code> 非商、<code>Cloud-Gemini-Live</code> 非离线且超时）；剩余 3 项构成递增阶梯（<code>Sherpa 0.9G/78</code> → <code>Gemma-3n 2.0G/82</code> → <code>Gemma-4 2.6G/86</code>），全部进入前沿 $\mathcal{P}^*$。</li>
 </ul>
 </details>
@@ -295,7 +295,7 @@ window.MathJax = {
 </details>
 <p><a id="e15-09"></a></p>
 <h4 id="e15-09-heading">E15-09 <code>[热身 · 纸笔手算]</code>：红线三 —— 流式前瞻因果性与帧移归一化 RTF 审计</h4>
-<p><em>跨章螺旋复现：衔接附录 A <a href="21_appendix-symbols-math.html#e21-08">E21-08</a>。</em></p>
+<p><em>跨章螺旋复现：衔接附录 A <a href="ex21_appendix-symbols-math.html#e21-08">E21-08</a>。</em></p>
 <p>滑窗帧移 $D_{\mathrm{hop}}=80\ \mathrm{ms}$、窗长 $D_{\mathrm{win}}=320\ \mathrm{ms}$、单路耗时 <code>65 ms</code>、前瞻 $L_{\mathrm{la}}=2$ 帧，并发耗时 $T(C)=65(1+0.08(C-1))$。按式 <code>(15-1)</code> 求 $C=1$ 与 $C=6$ 的真实 $\mathrm{RTF}_{\mathrm{hop}}$、算法延迟、虚假 $\mathrm{RTF}_{\mathrm{win}}$，并与 4.4 ms 零前瞻 <code>T-Mimi</code> 对比。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
@@ -324,10 +324,10 @@ window.MathJax = {
 </details>
 <p><a id="e15-14"></a></p>
 <h4 id="e15-14-heading">E15-14 <code>[★ 进阶 · 零 GPU 实验]</code>：Bradley-Terry 极大似然与 200 次自助法 95% 置信区间</h4>
-<p>运行 <code>E15-14</code>（种子 <code>2026</code>，6 模型 600 场，真值 $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$），按式 <code>(15-11)</code>～<code>(15-15)</code> 求牛顿 MLE 梯度无穷范数、6 模型 Elo 与 200 轮自助法 95% CI 宽度，并评判第 1/2 名与第 2/3 名区间关系。</p>
+<p>运行 <code>E15-14</code>（种子 <code>2026</code>，6 模型 600 场，真值 $\boldsymbol{\beta}=[1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$），按式 <code>(15-11)</code>、<code>(15-12)</code>、<code>(15-15)</code> 求牛顿 MLE 梯度无穷范数、6 模型 Elo 与 200 轮自助法 95% CI 宽度，并评判第 1/2 名与第 2/3 名区间关系。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>梯度无穷范数达 <strong><code>1.18e-14</code></strong>；6 模型 Elo 为 <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>，95% CI 宽 <code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code>；第 1、2 名（差 <code>109.3</code>）区间分离，第 2、3 名（差 <code>16.4</code>）区间重叠，对指定模型对须看逐轮配对分差的 95% 区间是否含零。</p>
+<p>梯度无穷范数收敛至零（机器精度级）；6 模型 Elo 为 <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>，95% CI 宽 <code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code>；第 1、2 名（差 <code>109.3</code>）区间分离，第 2、3 名（差 <code>16.4</code>）区间重叠，对指定模型对须看逐轮配对分差的 95% 区间是否含零。</p>
 </details>
 <p><a id="e15-15"></a></p>
 <h4 id="e15-15-heading">E15-15 <code>[★ 进阶 · 零 GPU 实验]</code>：代理指标校准曲线与近真人高保真天花板秩反转</h4>
@@ -341,7 +341,7 @@ window.MathJax = {
 <p>12 维高斯中参考 $\mathcal{N}(\mathbf{0}, \mathbf{I}_{12})$，生成在前 4 维偏移 $\Delta\mu=0.5$、标准差 $\sigma_g=1.25$。按式 <code>(15-16)</code>～<code>(15-17)</code> 手算理论真值 FAD，再运行 <code>E15-16</code> 对比 $n=40$、$n=800$、$1/n$ 外推 $\mathrm{FAD}_\infty$ 及 $n=8\lt 12$ 秩亏值。</p>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>理论真值 $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$；$n=40$ 朴素值虚高至 <strong><code>3.9252</code></strong>（正偏 <code>+2.6752</code>），$n=800$ 残留 <code>1.4647</code>；线性外推（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty = \mathbf{1.3058}$（误差压低 98% 至 <strong><code>0.0558</code></strong>）；$n=8$ 秩亏截断吸收 <code>-8.08e-16</code> 负特征值，稳定输出 <strong><code>12.1162</code></strong>。</p>
+<p>理论真值 $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$；$n=40$ 朴素值虚高至 <strong><code>3.9252</code></strong>（正偏 <code>+2.6752</code>），$n=800$ 残留 <code>1.4647</code>；线性外推（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty = \mathbf{1.3058}$（误差压低 98% 至 <strong><code>0.0558</code></strong>）；$n=8$ 秩亏截断将机器精度级微小负特征值安全归零，稳定输出 <strong><code>12.1162</code></strong>。</p>
 </details>
 </details>
 <blockquote>
@@ -358,7 +358,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex14_streaming-serving-edge.html">← 习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="ex16_safety-watermarking-privacy.html">习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

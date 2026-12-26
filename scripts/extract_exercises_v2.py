@@ -15,6 +15,11 @@ REDIRECTS_PATH = ROOT / "scripts" / "legacy_redirects.json"
 EX_ID_RE = re.compile(r'<a\s+id="(e\d{2}-\d{2})"')
 LOCAL_CH_LINK_RE = re.compile(r'\]\(((?:00a_|0\d_|1\d_|2\d_)[a-z0-9_-]+\.md(?:#[^)]*)?)\)')
 
+
+def _ex_sort_key(eid: str) -> tuple[int, int]:
+    ch_s, num_s = eid.lstrip("eE").split("-", 1)
+    return int(ch_s), int(num_s)
+
 TOY_MAP = {
     "ch00": ("toy01", "混叠怪音与 STFT 测不准拖尾"),
     "ch01": ("toy01", "采样率与声学前端直觉"),
@@ -95,7 +100,9 @@ def main() -> int:
         ch_html = entry["html"]
 
         ex_ids = [eid for _, eid in ids]
-        id_range = f"{ex_ids[0].upper()} ～ {ex_ids[-1].upper()}"
+        sorted_ex_ids = sorted(ex_ids, key=_ex_sort_key)
+        min_id, max_id = sorted_ex_ids[0].upper(), sorted_ex_ids[-1].upper()
+        id_range = f"{min_id} ～ {max_id}"
         ch_title = entry.get("title_zh", ch_path.stem)
         ch_title_en = entry.get("title_en", ch_path.stem)
 
@@ -134,7 +141,7 @@ def main() -> int:
             f">\n"
             f"{toy_bullet}"
             f"- **打开本章完整习题与分步解析**：[{ch_title} · 配套习题册（{len(ex_ids)} 题）](../exercises/{ex_fname})\n"
-            f"- **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check {ex_ids[0].upper()}` 或 `check {cid}`\n"
+            f"- **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check {min_id}` 或 `check {cid}`\n"
         )
 
         new_lines = lines[: start_ln - 1] + pointer_block.splitlines() + ([""] if end_ln < len(lines) else []) + lines[end_ln:]
@@ -153,7 +160,7 @@ def main() -> int:
             "title_en": f"Workbook · {ch_title_en}",
             "authored": True,
             "exercise_count": len(ex_ids),
-            "exercise_range": [ex_ids[0].upper(), ex_ids[-1].upper()],
+            "exercise_range": [min_id, max_id],
         })
 
         ch_frags = in_page.setdefault(ch_html, {})

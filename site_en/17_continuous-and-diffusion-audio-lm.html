@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fa44a244e0da">
+<meta name="tutorial-source-digest" content="69ee873f5481">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -635,16 +635,12 @@ $$</p>
 $$</p>
 <p>Where $\beta_{\mathrm{DPO}} > 0$ scales preference sharpness and $\hat{\Delta}_{\mathrm{ELBO}}$ is the policy-vs-reference ELBO margin. Unmasked tokens carry zero gradient; to stop the linear weight $1/\tau_{\mathrm{rev}}$ from exploding second moments near $\tau_{\mathrm{rev}} \to 0$, sampling is truncated to $[\epsilon_\tau, 1]$ (such as <code>[0.02, 1]</code>).</p>
 <p>Without spending a single extra forward pass under fixed budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$, <strong>VRPO</strong> cuts variance via two zero-compute pillars:</p>
-<ol>
-<li><strong>Pillar 1 (Optimal Budget Allocation $n_{\mathrm{mask}} = 1$)</strong>: Let $Z$ be a single-pass conditional ELBO. By the law of total variance, the second term is fixed by $N_{\mathrm{mc}}$, so maximizing distinct time steps ($n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}, n_{\mathrm{mask}} = 1$—measuring one student per grade instead of eight students in one grade) strictly minimizes variance:</li>
-</ol>
+<p><strong>Pillar 1 (Optimal Budget Allocation $n_{\mathrm{mask}} = 1$)</strong>: Let $Z$ be a single-pass conditional ELBO. By the law of total variance, the second term is fixed by $N_{\mathrm{mc}}$, so maximizing distinct time steps ($n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}, n_{\mathrm{mask}} = 1$—measuring one student per grade instead of eight students in one grade) strictly minimizes variance:</p>
 <p id="eq-17-22" class="equation-anchor">$$
 \mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{17-22}
 $$</p>
 <p>Where $\mu(\tau_{\mathrm{rev}}) = \mathbb{E}[Z \mid \tau_{\mathrm{rev}}]$ and $v(\tau_{\mathrm{rev}}) = \mathrm{Var}(Z \mid \tau_{\mathrm{rev}})$ are the conditional mean and variance at reverse time $\tau_{\mathrm{rev}}$.</p>
-<ol start="2">
-<li><strong>Pillar 2 (Antithetic Complementary Pairing)</strong>: Group an even budget into mirrored pairs using complementary time $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ and complementary uniform draws $\mathbf{1} - \mathbf{u}_k$, sharing the exact pair seeds between policy and reference models. Whenever pair correlation $\rho \lt  0$, variance shrinks by an additional factor of $(1 + \rho)$:</li>
-</ol>
+<p><strong>Pillar 2 (Antithetic Complementary Pairing)</strong>: Group an even budget into mirrored pairs using complementary time $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ and complementary uniform draws $\mathbf{1} - \mathbf{u}_k$, sharing the exact pair seeds between policy and reference models. Whenever pair correlation $\rho \lt  0$, variance shrinks by an additional factor of $(1 + \rho)$:</p>
 <p id="eq-17-23" class="equation-anchor">$$
 \begin{aligned}
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{rev},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{rev},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
@@ -855,7 +851,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_safety-watermarking-privacy.html">← Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
     </footer>
   </main>
   </div>

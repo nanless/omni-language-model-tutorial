@@ -424,9 +424,9 @@ $$
 
 Here $\theta_{i,j} = \arccos(\hat{\mathbf{w}}_j^\top \hat{\mathbf{e}}_i)$ is the angle between sample and class prototype (switching to a monotonic linear tail if $\theta + m > \pi$), $\mathcal{P}_{\mathrm{fa}}$ and $\mathcal{P}_{\mathrm{fr}}$ are false-accept and false-reject rates, and $P_{\mathrm{tgt}}$ is target prior (`0.01` in high-security authentication, making `minDCF` vital to guard the low-FA tail). In `E04-15`, adding $m = 0.2\ \mathrm{rad}$ raises loss at the same angle from `0.36` to `1.49`, tightening intra-class clusters; sweeping 600 test trials gives `EER = 2.5%` and `minDCF = 0.29`.
 
-![Figure 4-SVG-2: AAM-Softmax 2D unit-circle angular margin vs. standard zero-margin Softmax](../figures_en/svg/svg_ch04_aam_softmax_hypersphere.svg)
+![Figure 4-SVG-3: AAM-Softmax 2D unit-circle angular margin vs. standard zero-margin Softmax](../figures_en/svg/svg_ch04_aam_softmax_hypersphere.svg)
 
-*Figure 4-SVG-2 illustrates how additive angular margin $+m$ carves a red safety buffer on the unit circle, compressing same-speaker recordings into narrow angular sectors.*
+*Figure 4-SVG-3 illustrates how additive angular margin $+m$ carves a red safety buffer on the unit circle, compressing same-speaker recordings into narrow angular sectors.*
 
 <a name="sec-4-4-2"></a>
 
@@ -543,13 +543,13 @@ Verify the gain math in pure integers across two channels—channel 1 carrying t
 
 > **Baton → Chapter 5**: We have now completed the full single-stream listening stack—from the 5-frame `"book"` blank puzzle to flicker-free post-ASR text and hallucination-proof cocktail-party speaker extraction. Transcription is a many-to-one mapping that collapses acoustic variety into one text string; our next milestone flips the arrow completely. [Chapter 5 · Speech Synthesis, Zero-Shot Cloning, Flow Matching & Conversational TTS](05_tts-speech-generation.md) tackles the expressive one-to-many inverse problem—turning plain text plus a 3-second prompt into natural, low-latency, non-skipping human speech, paired with a Pre-TTS text layer strictly inverse to this chapter's post-ASR guardrails.
 
-### Hands-On Micro-Toys & Standalone Workbook (E04-02–E04-20, 20 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E04-01–E04-20, 20 Exercises)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E04-02–E04-20`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E04-01–E04-20`)** live in Volume III.
 >
 - **10-Second Audible Collapse Micro-Toy (`toy04`)**: Run `.venv/bin/python scripts/omni_lab.py toy 04` to compare CTC greedy collapse against forward-DP marginalization and silence repetition hallucinations (supports `--in your_voice.wav` and `--student`).
 - **Open full workbook & solutions**: [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence Workbook (20 exercises)](../exercises_en/ex04_asr-translation-speaker.md)
-- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E04-02` or `check ch04`
+- **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E04-01` or `check ch04`
 
 ## Further Reading & Core References
 

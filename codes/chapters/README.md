@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[← 返回项目主页](../../README.md)** · **[全书 26 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[268 仓上游参考索引](ch00/upstream/README.md)**
+**[← 返回项目主页](../../README.md)** · **[全书 26 篇导读目录](../../chapters/00_overview.md)** · **[23 册独立习题册](../../exercises/README.md)** · **[12 套微玩具](../toys/README.md)** · **[4 营实战营](../../workshops/README.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[268 仓上游参考索引](ch00/upstream/README.md)**
 
 23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E11-09`～`E11-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 默认列表展示 8 张排障卡（`C01`–`C08`），同时全部 12 道正文题均支持 `--exercise E22-01`–`E22-12` 独立运行；附录 C 的 `E23-01` 对应主键 `23.1`（兼容旧别名 `22.1` / `21.1`）。
 
@@ -43,14 +43,17 @@
 
 ## 统一 CLI 快速上手与全量零 GPU 核验
 
-在仓库根目录安装 [`requirements.txt`](../../requirements.txt) 后，推荐直接使用统一语义路由脚本 [`scripts/omni_lab.py`](../../scripts/omni_lab.py)（按现行 26 章编号自动映射底层兼容包 `code_pkg`），或直接使用共享运行器 [`ch00/cli_runner.py`](ch00/cli_runner.py) 的统一参数按题号或难度分级精确定位并打印中间步骤（`--tier 1|2|3|4` 依次对应 `T1 热身`、`T2 推导`、`T3 实验`、`T4 系统`），以及使用音频生成器的 `--guide` 盲听导览模式：
+在仓库根目录通过 `pip install -e .` 安装纯 NumPy 核心依赖（`pyproject.toml` 仅要求 `numpy>=1.26`、Python `>=3.10`；完整出版与构建 5 包见 `.[publish]` / [`requirements.txt`](../../requirements.txt)）后，推荐直接使用统一语义路由脚本 [`scripts/omni_lab.py`](../../scripts/omni_lab.py) 的 **8 个子命令**（`list / labs / run / audio / doctor / toy / check / workshop`），按现行 26 章编号自动映射底层兼容包 `code_pkg`，或使用共享运行器 [`ch00/cli_runner.py`](ch00/cli_runner.py) 的统一参数按题号或难度分级精确定位并打印中间步骤（`--tier 1|2|3|4` 依次对应 `T1 热身`、`T2 推导`、`T3 实验`、`T4 系统`），以及使用音频生成器的 `--guide` 盲听导览模式：
 
 ```bash
-# 0. 推荐：统一语义 CLI scripts/omni_lab.py（按现行 26 章编号自动路由，无需记忆兼容目录）
+# 0. 推荐：统一语义 CLI scripts/omni_lab.py（8 子命令统一覆盖全书练习、12 套微玩具与 4 营实战营）
+.venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py list
+.venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py run E06-01 --trace
 .venv/bin/python scripts/omni_lab.py run ch06 --exercise E06-01 --json
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang zh
+.venv/bin/python scripts/omni_lab.py workshop smoke
 
 # 1. 入门演示（仅输出中文标签）、首个音频实验、单章整跑与附录 C 定理核验
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
@@ -112,9 +115,9 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 
 注：全部 18 套生成器均原生支持 `--guide --lang zh` 与 `--lang en` 双语导听。
 
-除上述基于 18 段真实音频母源衍生的 112 段确定性对照音频外，仓库已在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片，合计 `0.66 MiB`，采用 Public Domain Mark 1.0 许可，并由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
+除上述基于 18 段真实音频母源衍生的 112 段确定性对照音频外，仓库还在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片（合计 `0.66 MiB`，Public Domain Mark 1.0），并在 [`assets/audio/v2/`](../../assets/audio/v2/README.md) 随仓提供 Audio Pack v2 新建 23 段 WAV（[`MANIFEST_V2.json`](../../assets/audio/v2/MANIFEST_V2.json) 索引 37 段含 14 复用真实母源），全仓随仓 WAV 合计 **162 段**，分别由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 与 [`scripts/audit_audio_v2.py`](../../scripts/audit_audio_v2.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
 
-本仓库另配 14 枚免安装双语离线交互工具（6 个综合浏览器实验室 + 8 枚章节微模拟器），其中 6 个综合实验室含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)。Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页，可在浏览器端直接试听并触发关键失效反例。
+本仓库另配 14 枚免安装双语离线交互工具（6 个综合浏览器实验室 + 8 枚章节微模拟器），其中 **9 枚含音频/Audio Pack v2 听诊条**（Lab 1/3/4/5/6 与 Sim-01/02/13/16），全部支持 `?embed=1&tab=<name>`，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)。Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页，可在浏览器端直接试听并触发关键失效反例。
 
 > **试听安全提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对左右声像，避免播放器自动混缩为单声道。
 
@@ -123,6 +126,6 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 - **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 338 道练习、18 段真实母源 / 112 段 WAV 与 14 枚离线交互工具指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L29` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 - **算法覆盖矩阵与第三方许可边界**：[`ch00/COVERAGE.md`](ch00/COVERAGE.md) · [`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md)。
 - **268 仓上游锁表（9 大领域、5 级许可，2026-12-25）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——268 仓（259 GitHub + 9 Hugging Face）100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **201 仓**（`permissive` 197 + `weak_copyleft` 4），**67 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（65 仓，传 `--allow-non-commercial`）。
-- **插图（169 张）、站点（36 活页/站 + 28 份旧章号重定向页）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。
+- **插图（169 对 PNG + 45 对教学 SVG）、站点（61 活页/站 + 28 份旧章号重定向 = 89 HTML）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。
 
 **双重许可**：本目录原创数值核、实验脚本与测试采用 **MIT 许可证**（[`LICENSE`](../../LICENSE)）；教材正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0 许可证**（[`LICENSE-DOCS`](../../LICENSE-DOCS)）。所有第三方上游仓库、权重与公开语料均保留其原始许可，不经由本仓库重新许可。

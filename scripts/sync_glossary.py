@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import re
 import sys
@@ -874,6 +875,54 @@ def _validate_glossary_ssot(
     return zh_entries, en_entries, zh_group_counts or EXPECTED_GLOSSARY_GROUP_COUNTS, errors
 
 
+def _validate_glossary_ssot_json(
+    root: Path,
+    zh_entries: dict[str, dict[str, str]],
+    en_entries: dict[str, dict[str, str]],
+) -> list[str]:
+    """Verify schema/glossary_ssot.json (when present) aligns 1:1 with docs/glossary.md."""
+    errors: list[str] = []
+    ssot_path = root / "schema" / "glossary_ssot.json"
+    if not ssot_path.is_file():
+        return errors
+    try:
+        data = json.loads(ssot_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"schema/glossary_ssot.json invalid JSON: {exc}"]
+    terms = data.get("terms")
+    if not isinstance(terms, list):
+        return ["schema/glossary_ssot.json missing 'terms' list"]
+    expected_ids = [f"{i:03d}" for i in range(1, 152)]
+    seen_ids: list[str] = []
+    for item in terms:
+        if not isinstance(item, dict):
+            errors.append("schema/glossary_ssot.json contains non-object term entry")
+            continue
+        tid = str(item.get("id") or "").strip().zfill(3)
+        seen_ids.append(tid)
+        if tid in zh_entries:
+            if item.get("term_zh") != zh_entries[tid]["zh_term"]:
+                errors.append(
+                    f"schema/glossary_ssot.json #{tid} term_zh drift: "
+                    f"{item.get('term_zh')!r} != {zh_entries[tid]['zh_term']!r}"
+                )
+        if tid in en_entries:
+            if item.get("term_en") != en_entries[tid]["en_term"]:
+                errors.append(
+                    f"schema/glossary_ssot.json #{tid} term_en drift: "
+                    f"{item.get('term_en')!r} != {en_entries[tid]['en_term']!r}"
+                )
+        if not str(item.get("plain_zh") or "").strip():
+            errors.append(f"schema/glossary_ssot.json #{tid} missing non-empty plain_zh")
+        if not str(item.get("plain_en") or "").strip():
+            errors.append(f"schema/glossary_ssot.json #{tid} missing non-empty plain_en")
+    if sorted(seen_ids) != expected_ids or len(seen_ids) != len(expected_ids):
+        errors.append(
+            f"schema/glossary_ssot.json term IDs mismatch: count={len(seen_ids)}, expected 151 (001..151)"
+        )
+    return errors
+
+
 def _validate_appendix_a_zh_top25(
     ch20_zh: str,
     zh_entries: dict[str, dict[str, str]],
@@ -882,7 +931,7 @@ def _validate_appendix_a_zh_top25(
     *,
     sec_prefix: str = "21",
 ) -> list[str]:
-    """Validate Plan A Appendix A ZH §21.3: entry links + 7-group nav + Top-25 single table bound to docs/glossary.md."""
+    """Validate Appendix A ZH §21.3 in either 2.0 concise pocket-pointer mode or Plan A Top-25 mode."""
     errors: list[str] = []
     m = _extract_sec20_3_match(ch20_zh, sec_prefix=sec_prefix)
     if not m:
@@ -895,6 +944,28 @@ def _validate_appendix_a_zh_top25(
         errors.append(f"Appendix A ZH §{sec_prefix}.3 missing entry link to '../docs/glossary.md'")
     if "../site/glossary.html" not in sec_body:
         errors.append(f"Appendix A ZH §{sec_prefix}.3 missing entry link to '../site/glossary.html'")
+
+    # 2. Never re-inflated with legacy #### sub-groups
+    if re.search(r"(?m)^####\s+", sec_body):
+        errors.append(
+            f"Appendix A ZH §{sec_prefix}.3 must stay concise without legacy '####' sub-groups"
+        )
+
+    tables = _extract_markdown_tables(sec_body)
+    nav_counts = _extract_group_nav_counts(sec_body)
+    top25_rows = _parse_top25_table(sec_body, expect_cols=5)
+
+    # 2.0 concise pocket single-source entry mode (no inline Top-25 table)
+    if top25_rows is None and not tables:
+        if "151" not in sec_body:
+            errors.append(f"Appendix A ZH §{sec_prefix}.3 concise entry missing '151' canonical term count")
+        if nav_counts is not None and nav_counts != glossary_group_counts:
+            errors.append(
+                f"Appendix A ZH §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
+                f"{nav_counts} != {glossary_group_counts}"
+            )
+        return errors
+
     if "../docs/glossary.md#az-index" not in sec_body:
         errors.append(f"Appendix A ZH §{sec_prefix}.3 missing A-Z index link '../docs/glossary.md#az-index'")
     for g_no in range(1, 8):
@@ -902,20 +973,12 @@ def _validate_appendix_a_zh_top25(
         if link not in sec_body:
             errors.append(f"Appendix A ZH §{sec_prefix}.3 missing group link '{link}'")
 
-    # 2. Must be Top-25 single-table architecture (never re-inflated with legacy #### groups)
-    if re.search(r"(?m)^####\s+", sec_body):
-        errors.append(
-            f"Appendix A ZH §{sec_prefix}.3 must use Plan A Top-25 single table without legacy '####' sub-groups"
-        )
-
-    nav_counts = _extract_group_nav_counts(sec_body)
     if nav_counts != glossary_group_counts:
         errors.append(
             f"Appendix A ZH §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
             f"{nav_counts} != {glossary_group_counts}"
         )
 
-    top25_rows = _parse_top25_table(sec_body, expect_cols=5)
     if top25_rows is None:
         errors.append(f"Appendix A ZH §{sec_prefix}.3 missing 5-column Top-25 quick-reference table")
         return errors
@@ -1014,7 +1077,7 @@ def _validate_appendix_a_en_sec21_3(
     *,
     sec_prefix: str = "21",
 ) -> list[str]:
-    """Validate Appendix A EN §21.3 in either legacy 6-group 105-row mode or Top-25 single-table mode."""
+    """Validate Appendix A EN §21.3 in 2.0 concise pocket-pointer, Top-25, or legacy 6-group mode."""
     errors: list[str] = []
     m = _extract_sec20_3_match(ch20_en, sec_prefix=sec_prefix)
     if not m:
@@ -1024,19 +1087,28 @@ def _validate_appendix_a_en_sec21_3(
     if "../docs/glossary.md#english" not in sec_body:
         errors.append(f"Appendix A EN §{sec_prefix}.3 missing entry link to '../docs/glossary.md#english'")
 
-    nav_counts = _extract_group_nav_counts(sec_body)
-    if nav_counts != glossary_group_counts:
-        errors.append(
-            f"Appendix A EN §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
-            f"{nav_counts} != {glossary_group_counts}"
-        )
-
     if cjk_sec := CJK_FULLWIDTH_RE.findall(sec_body):
         errors.append(
             f"Appendix A EN §{sec_prefix}.3 contains CJK/fullwidth chars: {''.join(cjk_sec[:12])!r}"
         )
 
+    tables = _extract_markdown_tables(sec_body)
+    nav_counts = _extract_group_nav_counts(sec_body)
     has_subgroups = bool(re.search(r"(?m)^####\s+", sec_body))
+
+    # 2.0 concise pocket single-source entry mode (no inline tables)
+    if not has_subgroups and not tables:
+        if "../site_en/glossary.html" not in sec_body:
+            errors.append(f"Appendix A EN §{sec_prefix}.3 concise entry missing link to '../site_en/glossary.html'")
+        if "151" not in sec_body:
+            errors.append(f"Appendix A EN §{sec_prefix}.3 concise entry missing '151' canonical term count")
+        return errors
+
+    if nav_counts != glossary_group_counts:
+        errors.append(
+            f"Appendix A EN §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
+            f"{nav_counts} != {glossary_group_counts}"
+        )
     if has_subgroups:
         en_parsed = _parse_sec20_3_tables(ch20_en, sec_prefix=sec_prefix)
         if en_parsed is None:
@@ -1095,6 +1167,7 @@ def _validate_appendix_a_en_sec21_3(
 
 def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: str) -> list[str]:
     zh_entries, en_entries, glossary_group_counts, errors = _validate_glossary_ssot(glossary_text)
+    errors.extend(_validate_glossary_ssot_json(root, zh_entries, en_entries))
 
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
     for label, text in [

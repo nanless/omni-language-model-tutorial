@@ -1,5 +1,7 @@
 # 配套习题册 · 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA
 
+🌐 **简体中文** ｜ [English](../exercises_en/ex19_embodied-av-avatars-gui-agents.md)
+
 > 本文档为 [第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](../chapters/19_embodied-av-avatars-gui-agents.md) 的独立配套习题与零 GPU 分层解析（共 **12** 道题：E19-01 ～ E19-12）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
 >
 > - **返回主干正文**：[第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](../chapters/19_embodied-av-avatars-gui-agents.md)
@@ -235,7 +237,7 @@ $f_{\mathrm{eff}} = 0.25\times 1.0 + 0.75\times 0.3 = 0.475\ \mathrm{FPS}$，相
 
 #### E19-09：`[挑战 ★ · 实验]` Audio-VLA 接触声学高频隔离与撞击/打滑峰度鉴别
 
-在 `16 kHz / 2.56 s` 合成接触信号（`seed = 1709`，`85/170/255 Hz` 伺服嗡鸣，`0.80 s` 卡扣、`1.55–2.00 s` 打滑）上，按式 `(19-16)`～`(19-18)` 取 `10 ms` 窗、`5 ms` 帧移、`f_c = 2 kHz`、$z \ge 5.5$ 运行 `E19-09`：（1）报告低频抑嗡 dB 与两起事件的离线起点、活跃时长及原始峰度 $\kappa_{\mathrm{raw}}$；（2）解释为何用前缀 $\mathcal{B}$ 的中位数加 `1.4826 × MAD` 替代全局均值/标准差，以及 $\kappa_{\mathrm{raw}}$ 与超额峰度 $\kappa_{\mathrm{ex}}$ 的区别。
+在 `16 kHz / 2.56 s` 合成接触信号（`seed = 1709`，`85/170/255 Hz` 伺服嗡鸣，`0.80 s` 卡扣、`1.55–2.00 s` 打滑）上，按 §19.5.2 的高频隔离接触检测口径（高通截止 `f_c = 2 kHz`、前缀 $\mathcal{B}$ 中位绝对偏差 `1.4826 × MAD` 异常分 $z[\ell] \ge 5.5$ 与活跃段原始四阶峰度 $\kappa_{\mathrm{raw}}$）取 `10 ms` 窗、`5 ms` 帧移运行 `E19-09`：（1）报告低频抑嗡 dB 与两起事件的离线起点、活跃时长及原始峰度 $\kappa_{\mathrm{raw}}$；（2）解释为何用前缀 $\mathcal{B}$ 的中位数加 `1.4826 × MAD` 替代全局均值/标准差，以及 $\kappa_{\mathrm{raw}}$ 与超额峰度 $\kappa_{\mathrm{ex}}$ 的区别。
 
 <details><summary>参考解答</summary>
 
@@ -260,7 +262,7 @@ $f_{\mathrm{eff}} = 0.25\times 1.0 + 0.75\times 0.3 = 0.475\ \mathrm{FPS}$，相
 
 #### E19-12：`[热身 · 纸笔]` 智能眼镜 770 mWh 端云协同功耗与温控续航核算
 
-智能眼镜内置 `200 mAh / 3.85 V` 电池，镜腿温控上限 `800 mW`，$P_{\mathrm{base}}=160\ \mathrm{mW}$、$P_{\mathrm{edge}}=45\ \mathrm{mW}$、$P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$。按式 `(19-22)` 对比全时云推流（`100%`）与端云门控（`8%`）的平均功耗、温控合规性与连续续航及提升倍率。
+智能眼镜内置 `200 mAh / 3.85 V` 电池，镜腿温控上限 `800 mW`，$P_{\mathrm{base}}=160\ \mathrm{mW}$、$P_{\mathrm{edge}}=45\ \mathrm{mW}$、$P_{\mathrm{cloud}}=1{,}450\ \mathrm{mW}$。按 §19.5.4 的端云门控平均功耗关系 $P_{\mathrm{avg}} = P_{\mathrm{base}} + P_{\mathrm{edge}} + d_{\mathrm{cloud}}P_{\mathrm{cloud}}$ 与电池容量 $E_{\mathrm{batt}} = 200 \times 3.85\ \mathrm{mWh}$，对比全时云推流（$d_{\mathrm{cloud}}=100\%$）与端云门控（$d_{\mathrm{cloud}}=8\%$）的平均功耗、温控合规性与连续续航及提升倍率。
 
 <details><summary>参考解答</summary>
 

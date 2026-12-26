@@ -7,7 +7,7 @@
 > **LLM 工程师快速差分通道**
 >
 > - **可快速略过（与文本 LLM 同构）**：标准因果 Transformer 解码、温度 Softmax 与基础重复惩罚框架。
-> - **本章真正新增的声学壁垒**：① 高帧率音频连续多帧高度自相似，暴露偏差会分化为**低熵卡带复读**与**高熵漏字**，须配步级熵与光标监控（§5.1）；② **OT-CFM 流匹配 + Sway Sampling + Dual-CFG** 在连续声谱空间用 2～16 步并行雕琢波形，过冲 $w_{\mathrm{cfg}} > 3.5$ 会直接引发削波金属声（§5.2，全书唯一主讲 SSOT）；③ **句级标点切分**与**双向流式交错输入**的 300–500 ms 首包鸿沟（§5.1.3 末）；④ 与第 4 章 `Post-ASR ITN` 严格互逆的**前 TTS 文本卫生层**（§5.3）及同人同句情感解耦（§5.4）。
+> - **本章真正新增的声学壁垒**：① 高帧率音频连续多帧高度自相似，暴露偏差会分化为**低熵卡带复读**与**高熵漏字**，须配步级熵与光标监控（§5.1）；② **OT-CFM 流匹配 + Sway Sampling + Dual-CFG** 在连续声谱空间用 2～16 步并行雕琢波形，过冲 $w_{\mathrm{cfg}} > 3.5$ 会直接引发削波金属声（§5.2，全书流匹配核心主讲）；③ **句级标点切分**与**双向流式交错输入**的 300–500 ms 首包鸿沟（§5.1.3 末）；④ 与第 4 章 `Post-ASR ITN` 严格互逆的**前 TTS 文本卫生层**（§5.3）及同人同句情感解耦（§5.4）。
 
 想象一句普通的话：“行啊，那你可真棒”。低沉男声放慢拖腔念出是冷嘲热讽，清亮女声轻快上扬则是真诚夸赞——文字一字未改，背后的梅尔谱、基频轨迹与停顿节奏却判若云泥。[第 4 章](04_asr-translation-speaker.md)解决“连续声波 → 离散文本”的多对一归约，本章直面完全相反的**一对多逆问题**：只凭 `3 秒` 参考音频，把任意文本合成为听得清、像本人、起播快、少出错的连续人声。现代零样本 TTS 绕开传统五段式级联误差，收敛为**自回归/混合流式（§5.1）**与**非自回归流匹配/掩码生成（§5.2）**两条主干，再经**前 TTS 文本卫生（§5.3）**、**属性解耦与多人播客（§5.4）**以及**四维奖励接口（§5.5）**闭环。连续无 Tokenizer 路线归口[第 17 章](17_continuous-and-diffusion-audio-lm.md)，强化学习算法归口[第 13 章 §13.2](13_audio-reinforcement-learning.md#sec-13-2)，全量生态榜单与商业价目见课程站 [`ecosystem.html`](../site/ecosystem.html) 与 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)。
 
@@ -156,7 +156,7 @@ $$
 
 <a name="sec-5-2"></a>
 
-## 5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）
+## 5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG
 
 自回归是“边说边听”，整句非自回归（NAR）则是“先定篇幅、再把白噪声沿平滑路径并行雕成声谱”。固定总帧数能消除无限复读循环，但仍依赖准确的时长估计；像 `LongCat-AudioDiT2-AR-2.5B` 这类块自回归变体则在块内并行流匹配、块间依序衔接。
 
@@ -527,7 +527,7 @@ $$
 
 <a id="omni-mini-4"></a>
 
-> **Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）**：承接[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)，先在 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 观察 OT-CFM 与 CFG 过冲，再运行 `python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07` 与 `--mode student --check-student` 补全 `codes/chapters/ch06/student/stubs.py`；完成后前往[第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)。
+> **Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）**：承接[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)，先在 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 观察 OT-CFM 与 CFG 过冲，再运行 `.venv/bin/python -m codes.chapters.ch06.chapter06_experiments --exercise E05-07` 与 `--mode student --check-student` 补全 `codes/chapters/ch06/student/stubs.py`；完成后前往[第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)。
 
 > **下一章接力棒（`Ch 5 → Ch 6`）**：至此，你已把单流“听写（第 4 章）”与单流“发声（第 5 章）”彻底打通，也看清了流式首包与韵律保真的全部护栏。但如果把听、说、看装进同一个全模态大脑，单流自回归立刻会撞上多层码本排布、词表概率争夺与长对话显存爆炸三道新墙。下一章[第 6 章 · 多流自回归与统一全模态主干架构](06_multistream-omni-architectures.md)先从“原生早融合 vs 适配器拼接”第一性原理对决开篇，带你亲手拆解 Thinker–Talker 双脑解耦、3D TMRoPE 挂钟与定长磁力黑板。
 

@@ -11,16 +11,17 @@
 | **营 3 · 双语清洗、防遗忘 SFT 与 Talker 回拼** | [`03_omni_sft_data_and_lora/`](03_omni_sft_data_and_lora/) | `configs/stage1_aligner.yaml` & `stage2_bilingual_lora.yaml`、`curate_audio_pipeline.py`（PCM16 削波、SNR、16×8 MinHash LSH 与四层许可）、`tiny_projector_replay.py`（纯 NumPy CPU 复现 0% 遗忘 vs 50% 回放保分）、`resolve_and_stitch.py`（解析 `v0-*/checkpoint-N` 并回拼 Talker + Token2Wav 分片） | `Ch 11–13`、`HB-03` |
 | **营 4 · 流式压测、端侧回退、水印与安全急停** | [`04_streaming_edge_and_safety/`](04_streaming_edge_and_safety/) | `streaming_rtf_bench.py`（帧移 `RTF_hop` / TTFA 与 KV/FP8 显存账本）、`watermark_stress.py`（扩频 vs 潜空间水印 + 4-stage RVQ 洗白）、`spoof_and_privacy.py`（PartialSpoof 拼接定位 + McAdams 匿名化）、`av_estop_guard.py`（ITU-R BT.1359 口型同步 + 车间语音急停刹车净空） | `Ch 14`、`Ch 16`、`Ch 19`、`HB-04` |
 
-## 真实音频资产自动解析
+## 真实音频资产解析
 
-公共入口 [`conftest.py`](conftest.py) 优先查找 `assets/audio/v2/`；若该目录尚未生成，则自动无痛回退至随仓 18 段真实 WAV 母源 [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/)，同时兼容 `pytest` 与标准库 `unittest`。
+公共入口 [`conftest.py`](conftest.py) 优先读取随仓 Audio Pack v2（[`assets/audio/v2/`](../assets/audio/v2/README.md)），同时支持回退至随仓 18 段真实 WAV 母源 [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/)。4 营共配备 **17 项冒烟测试**，同时兼容 `pytest` 与标准库 `unittest`。
 
 ## 一键验通与逐营运行
 
 在仓库根目录执行（总耗时 `< 5 s`）：
 
 ```bash
-# 运行全部 4 营冒烟测试（根 .venv 使用 unittest；已装 pytest 的环境可直接 pytest workshops/）
+# 通过统一 CLI 运行全部 4 营 17 项冒烟测试（也可直接运行 unittest 或 pytest workshops/）
+.venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s workshops -v
 
 # 逐营运行 --mode cpu-offline 命令行全流程自检

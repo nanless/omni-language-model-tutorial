@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -299,7 +299,7 @@ window.MathJax = {
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
 <ul>
-<li><strong>解题要点</strong>：回顾<a href="03_neural-codecs-tokenizers.html#e03-20">第 3 章 <code>E03-20</code></a>。每半音 100 音分、每八度 1,200 音分；整体移调轮廓仍在，拉平曲线则丢走向信息。</li>
+<li><strong>解题要点</strong>：回顾<a href="ex03_neural-codecs-tokenizers.html#e03-20">第 3 章 <code>E03-20</code></a>。每半音 100 音分、每八度 1,200 音分；整体移调轮廓仍在，拉平曲线则丢走向信息。</li>
 <li><strong>常见误区</strong>：只看英语 WER/UTMOS，漏检汉语四声混淆。</li>
 </ul>
 </details>
@@ -388,7 +388,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure details-answer tutorial-solution">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>12.5 Hz 将长对话 KV 压低 $4\times$。滑窗淘汰后同步执行 <code>-500</code> 后缀平移（键移至 3,100、查移至 3,499），点积误差仅 $7.15 \times 10^{-14}$；漏平移则畸变高达 $1.9429$，触发 <code>L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG</code>。</p>
+<p>12.5 Hz 将长对话 KV 压低 $4\times$。滑窗淘汰后同步执行 <code>-500</code> 后缀平移（键移至 3,100、查移至 3,499），点积保持不变（误差为机器精度级）；漏平移则畸变高达 $1.9429$，触发 <code>L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG</code>。</p>
 </details>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Lab 2 互动微模拟器：多流延迟模式与 3D TMRoPE 音画时钟漂移诊断">
   <div class="sim-embed-bar">
@@ -590,7 +590,7 @@ $$</p>
 <td><code>E22-06</code></td>
 <td>Layer 3</td>
 <td>Ch 6, Ch 14</td>
-<td>15 min KV <code>5.49</code> vs. <code>1.37 GiB</code>；RoPE 平移误差 <code>7.15e-14</code></td>
+<td>15 min KV <code>5.49</code> vs. <code>1.37 GiB</code>；RoPE 平移误差归零（机器精度级）</td>
 <td><code>KV_PRESSURE_OR_ROPE_SHIFT_BUG</code></td>
 </tr>
 <tr>
@@ -797,7 +797,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex21_appendix-symbols-math.html">← 习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a><span></span></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

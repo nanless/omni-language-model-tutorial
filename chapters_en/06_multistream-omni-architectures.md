@@ -19,7 +19,9 @@ The first five chapters assembled every single-module building block: Chapters 2
 
 ---
 
-## First-Principles Showdown: Native Early Fusion / Interleaved Attention vs. Adapter Bridging (Encoder–Projector–LLM)
+<a name="sec-6-0"></a>
+
+## 6.0 First-Principles Showdown: Native Early Fusion / Interleaved Attention vs. Adapter Bridging (Encoder–Projector–LLM)
 
 Before wiring a multi-stream backbone, an omni-modal architect faces one foundational fork. **Should a single early-fusion backbone ingest interleaved audio, vision, and text streams directly from Layer 1 (such as Chameleon and Gemma 4 12B Unified)? Or should dedicated encoders and lightweight projectors bridge into a mature text LLM (such as Qwen3-Omni, MiniCPM-o 4.5, and Gemma 4 E2B/E4B)?** This is not an aesthetic debate; four first-principles constraints govern the tradeoff:
 
@@ -227,7 +229,7 @@ Figure 20 projects these tradeoffs to a 60-second utterance: Flatten climbs to `
 
 > **Lab 2 Hands-On Guide** ([offline fullscreen link](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)): Step through all four layouts to track first-frame readiness, toggle the `10 min · 75 Hz × 8 Flatten` counterexample to see `360,000` steps overflow an 80 GiB GPU, and compare Qwen2.5 (`40 ms`) with Qwen3 (`80 ms`) 3D clocks.
 
-> **10-Second Audible-Collapse Micro-Toy (`omni-lab toy 06`) + Misalignment Audition (shared gain `1.0`)**: An off-by-one bug in Delay Pattern index $s - \Delta_q$ lags high-frequency residuals by one frame, splitting crisp speech into metallic double-vision! Run `.venv/bin/python scripts/omni_lab.py toy 06` (supports `--in your_voice.wav` and `--student`) to generate aligned vs. misaligned clips from your own voice, or audition the two 2.56 s real Mandarin clips below from [`generate_ch04_audio.py`](../codes/chapters/ch04/examples/generate_ch04_audio.py) (lower volume first):
+> **10-Second Audible-Collapse Micro-Toy (`omni-lab toy 06`) + Misalignment Audition (shared gain `1.0`)**: An off-by-one bug in Delay Pattern index $s - \Delta_q$ lags high-frequency residuals by one frame, splitting crisp speech into smeared metallic echo! Run `.venv/bin/python scripts/omni_lab.py toy 06` (supports `--in your_voice.wav` and `--student`) to generate aligned vs. misaligned clips from your own voice, or audition the two 2.56 s real Mandarin clips below from [`generate_ch04_audio.py`](../codes/chapters/ch04/examples/generate_ch04_audio.py) (lower volume first):
 
 | Audio Clip (2.56 s, 16 kHz, shared gain `1.0`) | RMS / Peak (dBFS) | Cross-Band Lag / Zero-Lag Corr | Perceptual Difference |
 |---|---|---|---|
@@ -618,7 +620,7 @@ $$
 \end{aligned} \tag{6-31}
 $$
 
-Separately, [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) adds a dedicated **Spatial AuT** encoder that ingests First-Order Ambisonics (FOA) to preserve directional phase cues ([Chapter 18 `E18-08`](18_spatial-array-enhancement-bridge.md#e18-08)).
+Separately, [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) adds a dedicated **Spatial AuT** encoder that ingests First-Order Ambisonics (FOA) to preserve directional phase cues ([Chapter 18 `E18-08`](../exercises_en/ex18_spatial-array-enhancement-bridge.md#e18-08)).
 
 <a name="sec-6-4-4"></a>
 
@@ -710,13 +712,14 @@ $$
 **15-second 80 GiB VRAM check (never size memory by active parameters!)**: Sparse MoE activates few parameters per token, yet **every expert weight must sit in VRAM before inference starts**. Take `ZONOS3-Small` (`61B` total, only `3.9B` active). At 2 bytes per parameter in BF16, raw weights consume $61 \times 10^9 \times 2 / 2^{30} \approx \mathbf{113.6\ \mathrm{GiB}}$—**it does not fit on an 80 GiB GPU at all**. Single-GPU deployment must quantize strictly by hardware architecture:
 
 - **`A800 / A100 (sm_80)`**: Lacks native FP8 hardware support. Fitting `ZONOS3-Small` onto one 80 GiB card requires **`W4A16` or `W8A16` Marlin** quantization (`W4A16` weights take `~31 GiB` leaving ample KV room; `W8A16` takes `~57 GiB` leaving `~23 GiB`).
-- **`H100 / RTX 4090 (sm_90 / sm_89)`**: Supports native **`FP8`**, trimming `ZONOS3-Small` raw weights to **`~57 GiB`** for clean single-card 80 GiB hosting.
+- **`H100 / H200 (sm_90)`**: Supports native **`FP8`** with `80 GiB+` VRAM, trimming `ZONOS3-Small` raw weights to **`~57 GiB`** for clean single-card hosting.
+- **`RTX 4090 (sm_89)`**: Also supports native **`FP8`**, yet ships with only `24 GiB` VRAM—**too small for `~57 GiB` `ZONOS3-Small` on one card**, requiring multi-GPU sharding or stepping down to a `Mini`-tier model.
 - **`Qwen3-Omni-30B-A3B`**: Full package (~`35.3B`) needs **`65.75 GiB`** in BF16. It runs unquantized on one 80 GiB GPU, but leaves only `14.25 GiB` for KV and runtime—high concurrency still calls for backbone quantization ([Chapter 14](14_streaming-serving-edge.md)).
 
 | Deployment Profile | Hard Constraints | Recommended Route & Models | Single-GPU VRAM & Architecture Pitfalls |
 |---|---|---|---|
 | **Offline Edge Omni** | Memory $\le 12\ \mathrm{GiB}$, commercial open, audio out | **MiniCPM-o 4.5** (Apache-2.0, 9B) | Avoid research-only Qwen2.5-Omni-3B |
-| **Private Low-Latency Agent** | 1× 80 GiB GPU, TTFA $\le 250\ \mathrm{ms}$, open | **Qwen3-Omni-30B-A3B** / **ZONOS3-Small** | Qwen3 BF16 is `~65.75 GiB`; **`ZONOS3-Small` (`61B`) needs `~113.6 GiB` in BF16 and overflows 80 GiB**—use **`W4A16/W8A16` Marlin** on `A800 sm_80` (no native FP8), or **`FP8 (~57 GiB)`** on `H100/4090` |
+| **Private Low-Latency Agent** | 1× 80 GiB GPU, TTFA $\le 250\ \mathrm{ms}$, open | **Qwen3-Omni-30B-A3B** / **ZONOS3-Small** | Qwen3 BF16 is `~65.75 GiB`; **`ZONOS3-Small` (`61B`) needs `~113.6 GiB` in BF16 and overflows 80 GiB**—use **`W4A16/W8A16` Marlin** on `A800 sm_80` (no native FP8), or **`FP8 (~57 GiB)`** on `H100/H200` (`RTX 4090` has only `24 GiB`, needing multi-GPU or `Mini`) |
 | **Multi-Hour Meetings (>2h)** | Continuous audio $\ge 10\ \mathrm{h}$, 256K–1M | **Qwen3.5 / 3.8-Omni API** / **gemini-live-1** | Verify implicit cache hit rates and data residency rules |
 | **Edge Short-Clip ASR/QA** | VRAM $\le 8\ \mathrm{GiB}$, audio $\le 30\ \mathrm{s}$, text only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Distinguish `E2B/E4B` (Conformer encoder, $\le 30\ \mathrm{s}$) from `12B Unified` (encoder-free early fusion); `26B/31B` and Llama 4 lack audio |
 

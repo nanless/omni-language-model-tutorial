@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<meta name="tutorial-source-digest" content="11bd10e7c8d0">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -98,7 +98,7 @@ window.MathJax = {
 <li><a href="#sec-4-4-4">4.4.4 多说话人鸡尾酒会与目标说话人提取（TSE / PSE / AV-TSE）与防幻觉</a></li>
 <li><a href="#sec-4-5">4.5 失效边界总表与配套练习</a></li>
 <li><a href="#sec-4-5-1">4.5.1 全章核心机制失效边界总表</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e04-02-e04-20-共-20-题">配套动手微玩具与独立习题册（E04-02 ～ E04-20，共 20 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e04-01-e04-20-共-20-题">配套动手微玩具与独立习题册（E04-01 ～ E04-20，共 20 题）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -715,8 +715,8 @@ $$</p>
 <blockquote>
 <p><strong>符号速译（<code>E04-15</code>）</strong>：$\theta_{i,j}=\arccos(\hat{\mathbf{w}}_j^\top\hat{\mathbf{e}}_i)$ 为样本与类原型夹角（$\theta+m > \pi$ 时启用单调线性尾保护）；$\mathcal{P}_{\mathrm{fa}}, \mathcal{P}_{\mathrm{fr}}$ 为虚警率与拒真率，$P_{\mathrm{tgt}}$ 为目标先验（高安全核身常取 <code>0.01</code>，须同步约束 <code>minDCF</code> 防低虚警尾部渗漏）。<code>E04-15</code> 核验：加 $m=0.2\ \mathrm{rad}$ 后同位置损失从 <code>0.36</code> 跃至 <code>1.49</code>，强迫类内紧致；600 条测试分扫描得 <code>EER = 2.5%</code>、<code>minDCF = 0.29</code>。</p>
 </blockquote>
-<figure id="fig-svg_ch04_aam_softmax_hypersphere" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch04_aam_softmax_hypersphere.svg" title="点击查看原尺寸图"><img alt="图 4-SVG-2：AAM-Softmax 二维单位圆角度安全带对比（普通 Softmax 零余量 vs 加性角度惩罚 +m 压紧同类簇）" src="../figures/svg/svg_ch04_aam_softmax_hypersphere.svg" /></a><figcaption>图 4-SVG-2：AAM-Softmax 二维单位圆角度安全带对比（普通 Softmax 零余量 vs 加性角度惩罚 +m 压紧同类簇）</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-svg_ch04_ctc_rnnt_grid">图 4-SVG-2</a> 直观展示 $+m$ 角度惩罚如何在单位圆上硬挤出红色安全带，把本人多条录音压进窄扇区。</em></p>
+<figure id="fig-svg_ch04_aam_softmax_hypersphere" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch04_aam_softmax_hypersphere.svg" title="点击查看原尺寸图"><img alt="图 4-SVG-3：AAM-Softmax 二维单位圆角度安全带对比（普通 Softmax 零余量 vs 加性角度惩罚 +m 压紧同类簇）" src="../figures/svg/svg_ch04_aam_softmax_hypersphere.svg" /></a><figcaption>图 4-SVG-3：AAM-Softmax 二维单位圆角度安全带对比（普通 Softmax 零余量 vs 加性角度惩罚 +m 压紧同类簇）</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch04_aam_softmax_hypersphere">图 4-SVG-3</a> 直观展示 $+m$ 角度惩罚如何在单位圆上硬挤出红色安全带，把本人多条录音压进窄扇区。</em></p>
 <h3 id="sec-4-4-2">4.4.2 说话人日志演进、PIT 置换消歧与 SOT 串行输出</h3>
 <p>双人抢话重叠时，两条输出轨天生无固定姓名。<strong>置换不变训练（PIT，<code>1909.05952</code>）</strong>枚举全部 $S!$ 种贴人名排列取最小二元交叉熵（借匈牙利算法压至 $O(S^3)$）；<strong>串行输出训练（SOT，<code>2003.12687</code>）</strong>放弃固定通道，按起音时刻排成单链并用换人符 $\langle\mathrm{sc}\rangle$ 隔开直通 LLM-ASR：</p>
 <p id="eq-4-14" class="equation-anchor">$$
@@ -895,13 +895,13 @@ $$</p>
 <blockquote>
 <p><strong>接力棒 → 第 5 章</strong>：到这里，我们打通了全模态系统“单流怎么听”的完整链路——从 5 帧拼 <code>"book"</code> 的 CTC 折叠，到零闪回后处理文本层，再到鸡尾酒会里精准锁定目标说话人且绝不闭嘴胡编的提纯防线。听写是“把千变万化的声波归约成唯一文字”的多对一问题，而下一关正好把方向完全倒转。下一章<a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>将直面充满随机性与表现力的一对多逆问题——如何只凭 3 秒参考音，用自回归离散流与直线流匹配把文字稳定变成像真人、低延迟、不卡带的自然人声，并与本章后 ASR 文本层构成严格互逆的 Pre-TTS 卫生接口。</p>
 </blockquote>
-<h3 id="h3-配套动手微玩具与独立习题册-e04-02-e04-20-共-20-题">配套动手微玩具与独立习题册（E04-02 ～ E04-20，共 20 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e04-01-e04-20-共-20-题">配套动手微玩具与独立习题册（E04-01 ～ E04-20，共 20 题）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>20 道零 GPU 分阶练习（E04-02 ～ E04-20）</strong>已独立迁入《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>20 道零 GPU 分阶练习（E04-01 ～ E04-20）</strong>已独立迁入《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy04</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 04</code>，亲耳对比“CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 配套习题册（20 题）</a></li>
-<li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E04-02</code> 或 <code>check ch04</code></li>
+<li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E04-01</code> 或 <code>check ch04</code></li>
 </ul>
 </blockquote>
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
@@ -916,7 +916,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>11bd10e7c8d0</code></div>
     </footer>
   </main>
   </div>

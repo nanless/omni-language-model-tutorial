@@ -1,6 +1,8 @@
 # Workbook: Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md) (**20** exercises: `E04-02–E04-20`). In Edition 2.0, exercises are separated from the core text into Volume III.
+🌐 [简体中文](../exercises/ex04_asr-translation-speaker.md) ｜ **English**
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md) (**20** exercises: `E04-01–E04-20`). In Edition 2.0, exercises are separated from the core text into Volume III.
 >
 > - **Back to chapter**: [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch04`
@@ -37,7 +39,7 @@ On 2 frames, greedy picks $(\varnothing,\varnothing)$ at `0.3025` (empty string)
 </details>
 <details><summary>Final Answer</summary>
 
-On the 3-frame anchor, all-blank has probability `0.14` and `"aa"` has `0.06`, giving $P_{\mathrm{CTC}}(\text{"a"}) = 1 - 0.14 - 0.06 = \mathbf{0.80}$ (`5.55 × 10⁻¹⁷` error vs. `ctc_forward_logprob`).
+On the 3-frame anchor, all-blank has probability `0.14` and `"aa"` has `0.06`, giving $P_{\mathrm{CTC}}(\text{"a"}) = 1 - 0.14 - 0.06 = \mathbf{0.80}$ (matching `ctc_forward_logprob` to machine precision).
 
 </details>
 
@@ -151,7 +153,7 @@ Without normalization, 7 whitespace words yield $N_S=2, N_D=1, N_I=0 \Rightarrow
 
 <details><summary>Final Answer</summary>
 
-Valid paths equal $\binom{T+U-1}{U}$: $T=3, U=2$ has **`6`** paths (probability `0.01083917`, log error `8.88 × 10⁻¹⁶`); $T=2, U=3$ has **`4`** paths (impossible under CTC yet exact under RNN-T, error `0.0`).
+Valid paths equal $\binom{T+U-1}{U}$: $T=3, U=2$ has **`6`** paths (probability `0.01083917`, matching exact log-prob to machine precision); $T=2, U=3$ has **`4`** paths (impossible under CTC yet exact under RNN-T, error `0.0`).
 
 </details>
 
@@ -291,7 +293,7 @@ SOT yields `"hello please start <sc> sure okay <sc> thanks <eos>"`; `cpWER` fals
 
 #### E04-19: ZH–EN Code-Switching BPE Fertility, CMI & Frame-Level LAL Margin Flip
 
-**Problem**: For `4.0 s` of 12-word speech at `12.5 Hz` (50 frames) with $\Phi = 1.25, 1.95, 3.80$ for English, ZH–EN, and Yorùbá: (1) compute Yorùbá's inflation ratio, all three $\rho_{\mathrm{a/t}}$ values, and `CMI` for a 5-ZH / 3-EN utterance under Eq. (4-10); (2) for embedded `"sync"` (acoustic `-1.2` vs. homophone `-2.6`, $\gamma=0.65$), compare monolingual Mandarin prior (`-5.4` vs. `-1.4`) against LAL (`-2.1` vs. `-2.4`).
+**Problem**: Consider `4.0 s` of 12-word speech at `12.5 Hz` (50 frames) with $\Phi = 1.25, 1.95, 3.80$ for English, ZH–EN, and Yorùbá. (1) Compute Yorùbá's inflation ratio, all three $\rho_{\mathrm{a/t}}$ values, and `CMI` for a 5-ZH / 3-EN utterance under Eq. (4-10). (2) For embedded `"sync"` (acoustic `-1.2` vs. homophone `-2.6`, $\gamma=0.65$), compare the monolingual Mandarin prior (`-5.4` vs. `-1.4`) against LAL (`-2.1` vs. `-2.4`).
 
 <details><summary>Final Answer</summary>
 
