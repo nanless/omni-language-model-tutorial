@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="69ee873f5481">
+<meta name="tutorial-source-digest" content="20570d9ff23e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -466,7 +466,7 @@ $$</p>
 \tag{13-11}
 $$</p>
 <p>where $w_k$ weights each perceptual head and $\beta_{\mathrm{KL}}$ anchors the token policy to $\pi_{\mathrm{ref}}$. The ST trick works in one line: on the forward pass, $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = 0$ feeds a clean one-hot token into the frozen MTR; on the backward pass, only $+\tilde{\mathbf{y}}_t$ differentiates, carrying exact gradients back into $\mathbf{z}_t$.</p>
-<p>Table 2 of the DiffRO paper cuts English <code>seed-tts-eval</code> WER on <code>CosyVoice 2.0-SFT</code> from <code>4.26%</code> (DPO <code>3.28%</code>) down to <strong><code>2.57%</code></strong>. Temperature $T_g$ is the decisive dial (<code>E13-04</code>): too cold ($T_g = 0.1$) spikes ST variance to <strong><code>23×</code></strong> the REINFORCE baseline, while too hot ($T_g = 4.0$) introduces severe forward distortion. <strong><code>$T_g \in [0.5, 1.0]$</code> is the sweet spot</strong> (at $T_g = 1.0$, ST and soft variance beat REINFORCE by <code>1.3×</code> and <code>5.1×</code> with <code>0.97</code> gradient cosine). Because the frozen MTR sees only discrete tokens, always spot-check decoded waveforms for vocoder artifacts.</p>
+<p>Table 2 of the DiffRO paper cuts English <code>seed-tts-eval</code> WER on <code>CosyVoice 2.0-SFT</code> from <code>4.26%</code> (DPO <code>3.28%</code>) down to <strong><code>2.57%</code></strong>. Temperature $T_g$ is the decisive dial (<code>E13-04</code>): too cold ($T_g = 0.1$) spikes ST variance to <strong><code>23×</code></strong> the REINFORCE baseline, while too hot ($T_g = 4.0$) introduces severe forward distortion. <strong>$T_g \in [0.5, 1.0]$ is the sweet spot</strong> (at $T_g = 1.0$, ST and soft variance beat REINFORCE by <code>1.3×</code> and <code>5.1×</code> with <code>0.97</code> gradient cosine). Because the frozen MTR sees only discrete tokens, always spot-check decoded waveforms for vocoder artifacts.</p>
 <figure id="fig-57" class="book-figure"><a class="figure-original" href="../figures_en/fig57_ch11_diffro_gumbel_temp.png" title="Open full-size figure"><img loading="lazy" alt="Figure 57: DiffRO temperature trade-off (forward discretization vs. backward ST variance) and three audio-native RL routes" src="../figures_en/fig57_ch11_diffro_gumbel_temp.png" /></a><figcaption>Figure 57: DiffRO temperature trade-off (forward discretization vs. backward ST variance) and three audio-native RL routes</figcaption></figure>
 <p><strong>Reading <a class="fig-ref" href="#fig-57">Figure 57</a></strong>: First, left panel <code>(a)</code> pits ST/soft variance against the red dashed REINFORCE line—cold $T_g$ explodes variance while hot $T_g$ blurs discrete inputs. Second, the shaded green band $T_g \in [0.5, 1.0]$ undercuts the REINFORCE baseline cleanly. Third, right panel <code>(b)</code> contrasts all three audio-native routes: <code>DiffRO</code> (discrete tokens), <code>FlowTTS-GRPO</code> (noisy continuous steps), and <code>DiffusionNFT</code> (forward velocity pull-push).</p>
 <h3 id="sec-13-2-4">13.2.4 Policy-Gate Upgrades (<code>DAPO / Dr. GRPO / SAPO / CISPO</code>) and Audio-Native Flow-Matching RL</h3>
@@ -832,7 +832,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_multimodal-sft-and-preference.html">← Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
     </footer>
   </main>
   </div>

@@ -99,15 +99,14 @@ class LearningPathTests(unittest.TestCase):
                     if suffix and "/lab/" in href:
                         self.assertEqual(url.query, "lang=en")
 
-        # Verify stage_pages maps 00_overview.md -> index.html while preserving fragments.
+        # Verify stage_pages maps 00_overview.md -> 00_overview.html (v2.0 syllabus) while preserving fragments.
         rewritten = rewrite_guide_body(
             '<a href="../chapters/00_overview.md#sec-3">导读</a>'
             '<a href="../chapters/00_overview.md#omni-mini-14d">14天课表</a>'
             '<a href="../chapters_en/00_overview.md#sec-3">Orientation</a>'
             '<a href="../chapters/01_problem-definition.md#sec-1-4-2">Ch1</a>'
         )
-        self.assertIn('href="../site/index.html#sec-3"', rewritten)
-        self.assertIn('href="../site/index.html#omni-mini-14d"', rewritten)
-        self.assertIn('href="../site_en/index.html#sec-3"', rewritten)
+        self.assertIn('href="../site/00_overview.html#sec-3"', rewritten)
+        self.assertIn('href="../site/00_overview.html#omni-mini-14d"', rewritten)
+        self.assertIn('href="../site_en/00_overview.html#sec-3"', rewritten)
         self.assertIn('href="../site/01_problem-definition.html#sec-1-4-2"', rewritten)
-        self.assertNotIn("00_overview.html", rewritten)

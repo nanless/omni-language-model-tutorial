@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="69ee873f5481">
+<meta name="tutorial-source-digest" content="20570d9ff23e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -234,25 +234,25 @@ window.MathJax = {
 <tr>
 <td><strong>N2</strong></td>
 <td>Flow time &amp; delay</td>
-<td>Forward $\tau\in[0,1]$; reverse $\tau_{\mathrm{rev}}=1-\tau$; mask $\tau_{\mathrm{mask}}=1-\tau$; gates $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$; delay $\Delta_q$</td>
-<td>Never mix with $t,n$; reverse DDPM/EDM must write $\tau_{\mathrm{rev}}$ and note the negated velocity</td>
+<td>Forward $\tau\in[0,1]$; reverse $\tau_{\mathrm{rev}}=1-\tau$; mask $\tau_{\mathrm{mask}}=1-\tau$; gates $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$; delay $\Delta_q$</td>
+<td>Never mix with $t$, $n$; reverse DDPM/EDM must write $\tau_{\mathrm{rev}}$ and note the negated velocity</td>
 </tr>
 <tr>
 <td><strong>N3</strong></td>
 <td>Tensors &amp; vocabs</td>
-<td>Vectors $\mathbf{h}_t,\mathbf{z}_t,\mathbf{e}_{q,k}$; matrices $\mathbf{W},\mathbf{Q},\mathbf{K},\mathbf{V}$; Mel $\mathbf{M}_{\mathrm{mel}}$; mask $\mathbf{m}_{\mathrm{bin}}$; vocabs $V_{\mathrm{txt}},V_q$</td>
+<td>Vectors $\mathbf{h}_t$, $\mathbf{z}_t$, $\mathbf{e}_{q,k}$; matrices $\mathbf{W}$, $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$; Mel $\mathbf{M}_{\mathrm{mel}}$; mask $\mathbf{m}_{\mathrm{bin}}$; vocabs $V_{\mathrm{txt}}$, $V_q$</td>
 <td>Separate $Q$ (codebooks), $\mathbf{Q}$ (query), $\mathbf{Q}_{\mathrm{int}}$ (fixed-point), $\mathbf{Q}_{\mathrm{rot}}$ (rotation), and $\mathbf{Q}_{\mathrm{abs}}$</td>
 </tr>
 <tr>
 <td><strong>N4</strong></td>
 <td>Dual streams &amp; systems</td>
-<td>User/system use superscripts $^{(\mathrm{usr})},^{(\mathrm{sys})}$; Thinker–Talker use $\mathbf{h}^{\mathrm{think}},\mathbf{h}^{\mathrm{talk}}$</td>
-<td>Never use subscripts $u,s$, which collide with RNN-T label $u$ and sample-rate subscript $s$</td>
+<td>User/system use superscripts $^{(\mathrm{usr})}$, $^{(\mathrm{sys})}$; Thinker–Talker use $\mathbf{h}^{\mathrm{think}}$, $\mathbf{h}^{\mathrm{talk}}$</td>
+<td>Never use subscripts $u$, $s$, which collide with RNN-T label $u$ and sample-rate subscript $s$</td>
 </tr>
 <tr>
 <td><strong>N5</strong></td>
 <td>Guidance, temps &amp; RL</td>
-<td>$w_{\mathrm{cfg}}\ge 1$; $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$; $\pi_\theta,\pi_{\mathrm{ref}},\pi_{\mathrm{old}}$; $\hat{A}_j$; $\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$</td>
+<td>$w_{\mathrm{cfg}}\ge 1$; $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$; $\pi_\theta$, $\pi_{\mathrm{ref}}$, $\pi_{\mathrm{old}}$; $\hat{A}_j$; $\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$, $\beta_\tau$</td>
 <td>Never write bare $T$ for temperature, bare $w$ for CFG, or bare $\beta$</td>
 </tr>
 <tr>
@@ -295,19 +295,19 @@ window.MathJax = {
 <tr>
 <td>$t,\ \tau$</td>
 <td>Diffusion time / token step / seconds / threshold</td>
-<td>$t$: token step; $\tau,\tau_{\mathrm{rev}},\tau_{\mathrm{mask}}$: forward/reverse/mask time; $t_{\mathrm{c}}$: seconds; $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$</td>
+<td>$t$: token step; $\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$: forward/reverse/mask time; $t_{\mathrm{c}}$: seconds; $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$</td>
 <td>All</td>
 </tr>
 <tr>
 <td>$T$</td>
 <td>Length / temperature / reverb time</td>
-<td>$T$: frame length; $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$: temperatures; $T_{60}$: reverb time</td>
+<td>$T$: frame length; $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$: temperatures; $T_{60}$: reverb time</td>
 <td>Ch 0, 6, 11, 13, 18</td>
 </tr>
 <tr>
 <td>$\sigma$</td>
 <td>Sigmoid / std dev / noise scale</td>
-<td>$\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$; std dev and diffusion scales $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$</td>
+<td>$\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$; std dev and diffusion scales $\sigma_R$, $\sigma_{\mathrm{inj}}$, $\sigma_\tau$</td>
 <td>Ch 0, 12, 13, 17</td>
 </tr>
 <tr>
@@ -319,37 +319,37 @@ window.MathJax = {
 <tr>
 <td>$Q,\ \mathbf{Q}$</td>
 <td>Codebooks / query / quant / rotation / generator</td>
-<td>$Q$: codebooks; $\mathbf{Q}$: query; $\mathbf{Q}_{\mathrm{int}}$: fixed-point; $\mathbf{Q}_{\mathrm{rot}}$: rotation; $\mathbf{Q}_{\mathrm{abs}},\mathbf{Q}_{\mathrm{ctmc}}$</td>
+<td>$Q$: codebooks; $\mathbf{Q}$: query; $\mathbf{Q}_{\mathrm{int}}$: fixed-point; $\mathbf{Q}_{\mathrm{rot}}$: rotation; $\mathbf{Q}_{\mathrm{abs}}$, $\mathbf{Q}_{\mathrm{ctmc}}$</td>
 <td>Ch 0, 3, 6, 9, 14, 17</td>
 </tr>
 <tr>
 <td>$M,\ \mathbf{M},\ S$</td>
 <td>Mel / mask / hops / volume / SM split</td>
-<td>$\mathbf{M}_{\mathrm{mel}},\mathbf{m}_{\mathrm{bin}}$; Ch 10: $M_{\mathrm{hop}},M_{\mathrm{vol}},M^*$; Ch 14: $S_{\mathrm{step}},S_{\mathrm{spec}},S_{\mathrm{LM}}$</td>
+<td>$\mathbf{M}_{\mathrm{mel}}$, $\mathbf{m}_{\mathrm{bin}}$; Ch 10: $M_{\mathrm{hop}}$, $M_{\mathrm{vol}}$, $M^*$; Ch 14: $S_{\mathrm{step}}$, $S_{\mathrm{spec}}$, $S_{\mathrm{LM}}$</td>
 <td>Ch 0, 2, 10, 14, 18</td>
 </tr>
 <tr>
 <td>$B,\ b,\ L,\ \mathcal{L}$</td>
 <td>Batch / bit depth / Mel / layers / loss / latency</td>
-<td>$B,B_{\mathrm{bit}},B_{\mathrm{mel}},b_w,b_{\mathrm{kv}}$; $L_{\mathrm{lyr}},\mathcal{L},L_{\mathrm{V2V}},L_{\mathrm{stft}},L_j$</td>
+<td>$B$, $B_{\mathrm{bit}}$, $B_{\mathrm{mel}}$, $b_w$, $b_{\mathrm{kv}}$; $L_{\mathrm{lyr}}$, $\mathcal{L}$, $L_{\mathrm{V2V}}$, $L_{\mathrm{stft}}$, $L_j$</td>
 <td>Ch 0, 2, 3, 10, 14</td>
 </tr>
 <tr>
 <td>$\beta,\ D,\ \mathcal{D}$</td>
 <td>Commitment / KL / DPO; dim / critic / hop</td>
-<td>$\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$; $d_{\mathrm{model}},\mathcal{D}_\phi,D_{\mathrm{KL}},N_D,D_{\mathrm{hop}},D_{\mathrm{win}}$</td>
+<td>$\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$, $\beta_\tau$; $d_{\mathrm{model}}$, $\mathcal{D}_\phi$, $D_{\mathrm{KL}}$, $N_D$, $D_{\mathrm{hop}}$, $D_{\mathrm{win}}$</td>
 <td>Ch 0, 3, 4, 12–15</td>
 </tr>
 <tr>
 <td>$f,\ F,\ r,\ \rho,\ s$</td>
 <td>Freq / pitch / formants; reward / ratios</td>
-<td>$f,f_s,f_r,f_0,F_1/F_2$; $r(x,y),\mathbf{r}_{t,q},\rho_{j,t},\rho_{\mathrm{ref}},s_j,\rho_{\mathrm{txt}},\rho_{\mathrm{util}}$</td>
+<td>$f$, $f_s$, $f_r$, $f_0$, $F_1/F_2$; $r(x,y)$, $\mathbf{r}_{t,q}$, $\rho_{j,t}$, $\rho_{\mathrm{ref}}$, $s_j$, $\rho_{\mathrm{txt}}$, $\rho_{\mathrm{util}}$</td>
 <td>Ch 0–3, 11, 13, 14, 20</td>
 </tr>
 <tr>
 <td>$\alpha,\ H,\ V,\ \theta,\ \kappa$</td>
 <td>Survival / CTC / hop / entropy / vocab / kurtosis</td>
-<td>$\bar{\alpha}_{\tau_{\mathrm{mask}}},\alpha_t(s),H,\mathbf{H}_l,V_{\mathrm{txt}},\mathbf{V},\theta_{\mathrm{base}},\theta_{\mathrm{el}},\kappa_{\mathrm{raw}},\kappa_{\mathrm{ex}}$</td>
+<td>$\bar{\alpha}_{\tau_{\mathrm{mask}}}$, $\alpha_t(s)$, $H$, $\mathbf{H}_l$, $V_{\mathrm{txt}}$, $\mathbf{V}$, $\theta_{\mathrm{base}}$, $\theta_{\mathrm{el}}$, $\kappa_{\mathrm{raw}}$, $\kappa_{\mathrm{ex}}$</td>
 <td>All</td>
 </tr>
 </tbody>
@@ -522,109 +522,109 @@ window.MathJax = {
 <td>Ch 0, 6, 10</td>
 </tr>
 <tr>
-<td>$\mathbf{H}_l,\ \mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$</td>
+<td>$\mathbf{H}_l$, $\mathbf{h}^{\mathrm{think}}$, $\mathbf{h}^{\mathrm{talk}}$</td>
 <td>Hessian matrix; Thinker &amp; Talker hidden states</td>
 <td>Curvature; $\mathbb{R}^{d_{\mathrm{model}}}$</td>
 <td>Ch 6, 14, App C</td>
 </tr>
 <tr>
-<td>$I,\ I^*,\ I(A;T)$</td>
+<td>$I$, $I^*$, $I(A;T)$</td>
 <td>Arithmetic intensity, Roofline knee, audio-text MI</td>
 <td><code>295 FLOP/B</code>; $\mathrm{nats}$</td>
 <td>Ch 7, 14, App C</td>
 </tr>
 <tr>
-<td>$\vec{I}_a,\ \mathrm{ITL},\ \mathrm{TTFA}$</td>
+<td>$\vec{I}_a$, $\mathrm{ITL}$, $\mathrm{TTFA}$</td>
 <td>Active sound intensity; inter-chunk &amp; first-audio lag</td>
 <td>$\mathbb{R}^3$; <code>TTFA &lt; 250 ms</code></td>
 <td>Ch 1, 9, 14, 18</td>
 </tr>
 <tr>
-<td>$J(A,B),\ P_{\mathrm{cand}}$</td>
+<td>$J(A,B)$, $P_{\mathrm{cand}}$</td>
 <td>Acoustic shingle Jaccard &amp; LSH collision rate</td>
 <td>$[0,1]$, $1-(1-s^r)^b$</td>
 <td>Ch 11</td>
 </tr>
 <tr>
-<td>$k_l,\ s_l,\ d_l,\ R_l$</td>
+<td>$k_l$, $s_l$, $d_l$, $R_l$</td>
 <td>1D conv kernel width, stride, dilation, receptive field</td>
 <td>Positive integer samples</td>
 <td>Ch 0, 2</td>
 </tr>
 <tr>
-<td>$L_{\mathrm{alg}},\ L_{\mathrm{V2V}},\ L_{\mathrm{lyr}},\ L_{\mathrm{stft}}$</td>
+<td>$L_{\mathrm{alg}}$, $L_{\mathrm{V2V}}$, $L_{\mathrm{lyr}}$, $L_{\mathrm{stft}}$</td>
 <td>Algorithmic lag, V2V latency, layer count, STFT frames</td>
 <td><code>&lt; 500 ms</code>; <code>28/32</code></td>
 <td>Ch 0, 1, 10, 14</td>
 </tr>
 <tr>
-<td>$L_j,\ V_{\mathrm{FSQ}}$</td>
+<td>$L_j$, $V_{\mathrm{FSQ}}$</td>
 <td>FSQ levels on axis $j$ &amp; implicit vocab $\prod_j L_j$</td>
 <td><code>[8,5,5,5]</code> $\Rightarrow 1000$</td>
 <td>Ch 3</td>
 </tr>
 <tr>
-<td>$M_{\mathrm{hop}},\ M_{\mathrm{vol}},\ M^*$</td>
+<td>$M_{\mathrm{hop}}$, $M_{\mathrm{vol}}$, $M^*$</td>
 <td>Ch 10 serial hops, monthly volume, break-even point</td>
 <td><code>347k–1,119k min/mo</code></td>
 <td>Ch 10, App B</td>
 </tr>
 <tr>
-<td>$\mathbf{M}_{\mathrm{mel}},\ \mathbf{m}_{\mathrm{bin}},\ M_{\mathrm{mic}},\ M_{\mathrm{spk}}$</td>
+<td>$\mathbf{M}_{\mathrm{mel}}$, $\mathbf{m}_{\mathrm{bin}}$, $M_{\mathrm{mic}}$, $M_{\mathrm{spk}}$</td>
 <td>Log-Mel spectrogram, binary mask, mic &amp; speaker counts</td>
 <td><code>4/8</code> mics</td>
 <td>Ch 0, 2, 4, 18</td>
 </tr>
 <tr>
-<td>$n_h,\ n_{\mathrm{kv}},\ N_{\mathrm{look}},\ N_{\mathrm{win}},\ N_{\mathrm{fft}}$</td>
+<td>$n_h$, $n_{\mathrm{kv}}$, $N_{\mathrm{look}}$, $N_{\mathrm{win}}$, $N_{\mathrm{fft}}$</td>
 <td>Query/KV heads, lookahead, window length, FFT size</td>
 <td><code>28/4</code>; <code>0</code> causal; <code>400/512</code></td>
 <td>Ch 0, 1, 6, 14</td>
 </tr>
 <tr>
-<td>$N_S,\ N_D,\ N_I$</td>
+<td>$N_S$, $N_D$, $N_I$</td>
 <td>WER substitution, deletion, and insertion counts</td>
 <td>Non-negative integers</td>
 <td>Ch 4, 15</td>
 </tr>
 <tr>
-<td>$\mathrm{PESQ},\ \mathrm{STOI},\ \mathrm{UTMOS}$</td>
+<td>$\mathrm{PESQ}$, $\mathrm{STOI}$, $\mathrm{UTMOS}$</td>
 <td>Perceptual quality, intelligibility, reference-free MOS</td>
 <td><code>-0.5–4.5</code>; $[0,1]$; <code>1–5</code></td>
 <td>Ch 3, 11, 15</td>
 </tr>
 <tr>
-<td>$Q,\ \mathbf{Q},\ \mathbf{Q}_{\mathrm{int}},\ \mathbf{Q}_{\mathrm{rot}}$</td>
+<td>$Q$, $\mathbf{Q}$, $\mathbf{Q}_{\mathrm{int}}$, $\mathbf{Q}_{\mathrm{rot}}$</td>
 <td>RVQ depth, query, fixed-point &amp; smoothing rotation</td>
 <td>Mimi <code>8</code> layers</td>
 <td>Ch 3, 6, 14</td>
 </tr>
 <tr>
-<td>$\mathbf{Q}_{\mathrm{abs}},\ \mathbf{Q}_{\mathrm{ctmc}}$</td>
+<td>$\mathbf{Q}_{\mathrm{abs}}$, $\mathbf{Q}_{\mathrm{ctmc}}$</td>
 <td>Absorbing diffusion &amp; full-duplex turn generators</td>
 <td>Zero row sums</td>
 <td>Ch 9, 17, App C</td>
 </tr>
 <tr>
-<td>$\mathbf{r}_{t,q},\ R_{\mathrm{aud}},\ \mathbf{R}(\theta_j m)$</td>
+<td>$\mathbf{r}_{t,q}$, $R_{\mathrm{aud}}$, $\mathbf{R}(\theta_j m)$</td>
 <td>RVQ residual, audio bitrate, 2D RoPE rotation matrix</td>
 <td>Mimi <code>1.1 kbps</code>; $\mathrm{SO}(2)$</td>
 <td>Ch 0, 3, 6</td>
 </tr>
 <tr>
-<td>$\mathrm{RTF},\ \mathrm{RTFx}$</td>
+<td>$\mathrm{RTF}$, $\mathrm{RTFx}$</td>
 <td>Hop-normalized Real-Time Factor $T_{\mathrm{comp}}/D_{\mathrm{hop}}$ &amp; inverse</td>
 <td>Real-time <code>&lt; 1.0</code></td>
 <td>Ch 1, 14, 15</td>
 </tr>
 <tr>
-<td>$s_j(\theta),\ \mathbf{S}_t,\ S_{\mathrm{step}},\ S_{\mathrm{spec}},\ S_{\mathrm{LM}}$</td>
+<td>$s_j(\theta)$, $\mathbf{S}_t$, $S_{\mathrm{step}}$, $S_{\mathrm{spec}}$, $S_{\mathrm{LM}}$</td>
 <td>GSPO ratio, GDN state; Ch 14 step/speedup/SM split</td>
 <td>$\varepsilon_{\mathrm{GSPO}}\approx 4\times 10^{-4}$</td>
 <td>Ch 6, 13, 14</td>
 </tr>
 <tr>
-<td>$\mathrm{SI\text{-}SDR},\ \mathrm{SQNR}_{\mathrm{dB}},\ \mathrm{SIM\text{-}o}/\mathrm{r}$</td>
+<td>$\mathrm{SI\text{-}SDR}$, $\mathrm{SQNR}_{\mathrm{dB}}$, $\mathrm{SIM\text{-}o}/\mathrm{r}$</td>
 <td>Signal-to-distortion, quant SNR, raw/recon speaker sim</td>
 <td><code>16 bit ≈ 98.09 dB</code>; lock <code>SIM-o</code></td>
 <td>Ch 0, 3, 8, 15</td>
@@ -636,67 +636,67 @@ window.MathJax = {
 <td>Ch 6</td>
 </tr>
 <tr>
-<td>$T_{\mathrm{temp}},T_g,T_{\mathrm{mix}},T_{60}$</td>
+<td>$T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$, $T_{60}$</td>
 <td>Softmax/Gumbel/mixing temperatures &amp; reverb time</td>
 <td><code>0.7–2.0</code>; <code>0.3–0.8 s</code></td>
 <td>Ch 0, 11, 13, 18</td>
 </tr>
 <tr>
-<td>$\mathbf{u}_\tau,\ \mathbf{v}_\theta,\ V_{\mathrm{txt}},\ V_{\mathrm{aud}},\ \mathrm{VRAM}_{\mathrm{KV}}$</td>
+<td>$\mathbf{u}_\tau$, $\mathbf{v}_\theta$, $V_{\mathrm{txt}}$, $V_{\mathrm{aud}}$, $\mathrm{VRAM}_{\mathrm{KV}}$</td>
 <td>OT-CFM velocity fields; vocab sizes &amp; KV memory</td>
 <td><code>MiB / GiB</code></td>
 <td>Ch 3, 5, 6, 14</td>
 </tr>
 <tr>
-<td>$w_{\mathrm{cfg}},\ w_{\mathrm{win}}[n],\ W_{\mathrm{FOA}},Y,Z,X$</td>
+<td>$w_{\mathrm{cfg}}$, $w_{\mathrm{win}}[n]$, $W_{\mathrm{FOA}}$, $Y$, $Z$, $X$</td>
 <td>CFG weight, STFT window, AmbiX FOA 4 channels</td>
 <td>$w_{\mathrm{cfg}}\ge 1$; Hann window</td>
 <td>Ch 0, 5, 8, 18</td>
 </tr>
 <tr>
-<td>$x[n],\ X[k,\ell],\ \mathbf{z}_t,\hat{\mathbf{z}}_t$</td>
+<td>$x[n]$, $X[k,\ell]$, $\mathbf{z}_t$, $\hat{\mathbf{z}}_t$</td>
 <td>Waveform, STFT spectrum, pre/post-quant latents</td>
 <td>$[-1,1]$; $\mathbb{C}$; $\mathbb{R}^{d_z}$</td>
 <td>Ch 0, 2, 3</td>
 </tr>
 <tr>
-<td>$\alpha_t(s),\ \beta_t(s),\ \bar{\alpha}_{\tau_{\mathrm{mask}}}$</td>
+<td>$\alpha_t(s)$, $\beta_t(s)$, $\bar{\alpha}_{\tau_{\mathrm{mask}}}$</td>
 <td>CTC forward/backward vars &amp; clean survival prob</td>
 <td>$[0,1]$</td>
 <td>Ch 4, 17, App C</td>
 </tr>
 <tr>
-<td>$\beta_{\mathrm{cmt}},\ \beta_{\mathrm{KL}},\ \beta_{\mathrm{DPO}}$</td>
+<td>$\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$</td>
 <td>VQ commitment, RL KL penalty, DPO inverse temp</td>
 <td><code>0.25</code>; <code>0.01–0.1</code>; <code>0.1–0.25</code></td>
 <td>Ch 3, 12–13</td>
 </tr>
 <tr>
-<td>$\Delta_q,\ \Delta_{\mathrm{AV}},\ \eta_{\mathrm{sem}},\ \kappa_{\mathrm{dil}}$</td>
+<td>$\Delta_q$, $\Delta_{\mathrm{AV}}$, $\eta_{\mathrm{sem}}$, $\kappa_{\mathrm{dil}}$</td>
 <td>Delay step, AV lead, semantic share, dilution factor</td>
 <td><code>[-125,+45] ms</code>; <code>36.67×</code></td>
 <td>Ch 6, 11, 19</td>
 </tr>
 <tr>
-<td>$\theta_{\mathrm{base}},\ \theta_g,\ \kappa_{\mathrm{raw}},\ \kappa_{\mathrm{ex}},\ \kappa_{\mathrm{ref}}$</td>
+<td>$\theta_{\mathrm{base}}$, $\theta_g$, $\kappa_{\mathrm{raw}}$, $\kappa_{\mathrm{ex}}$, $\kappa_{\mathrm{ref}}$</td>
 <td>RoPE base, MGRD gate, kurtosis, <code>SPAR-K</code> reset</td>
 <td>$10^6$; <code>0.65</code>; Gaussian $3/0$</td>
 <td>Ch 6, 13, 14, 20</td>
 </tr>
 <tr>
-<td>$\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}},\ \rho_{\mathrm{phantom}},\ \rho_{\mathrm{ref}},\ \rho_{\mathrm{txt}}$</td>
+<td>$\pi_\theta$, $\pi_{\mathrm{ref}}$, $\pi_{\mathrm{old}}$, $\rho_{\mathrm{phantom}}$, $\rho_{\mathrm{ref}}$, $\rho_{\mathrm{txt}}$</td>
 <td>Policies, phantom ratio, likelihood ratio, text replay</td>
 <td><code>15%–50%</code> replay</td>
 <td>Ch 10–13, App C</td>
 </tr>
 <tr>
-<td>$\sigma_{\mathrm{sig}},\ \sigma_R,\ \sigma_{\mathrm{inj}},\ \sigma_\tau$</td>
+<td>$\sigma_{\mathrm{sig}}$, $\sigma_R$, $\sigma_{\mathrm{inj}}$, $\sigma_\tau$</td>
 <td>Sigmoid, reward std, VAE injection &amp; diffusion scale</td>
 <td>Disambiguated by subscript</td>
 <td>Ch 12, 13, 17</td>
 </tr>
 <tr>
-<td>$\tau,\ \tau_{\mathrm{rev}},\ \tau_{\mathrm{mask}},\ \tau_{\mathrm{dns}},\ \tau_{\mathrm{lsh}},\ \tau_{\mathrm{lag}},\ \tau_{\mathrm{sapo}}$</td>
+<td>$\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$, $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{lag}}$, $\tau_{\mathrm{sapo}}$</td>
 <td>Forward/reverse/mask time &amp; four gates/lags</td>
 <td>$[0,1]$; $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$</td>
 <td>Ch 5, 8, 11, 13, 17</td>
@@ -982,7 +982,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_clinical-neuro-and-scientific-acoustics.html">← Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>69ee873f5481</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
     </footer>
   </main>
   </div>

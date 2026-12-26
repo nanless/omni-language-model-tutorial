@@ -701,9 +701,10 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertRegex(css, r"pre\s*\{[^}]*margin:\s*0\.65em 0;")
         self.assertRegex(css, r"table\s*\{[^}]*margin:\s*0\.65em 0;")
         # P2-1/P2-2: Keep linked equation refs (#ch-*-eq-*) and backticked exercise/handbook IDs unbroken
+        # (v2.0 excludes #ex* exercise-book TOC anchors from nowrap so long workbook titles wrap cleanly).
         self.assertRegex(
             css,
-            r'a\[href\^="#e"\],\s*a\[href\*="-eq-"\],\s*a\[href\^="#eq-"\][^{]*\{[^}]*white-space:\s*nowrap;',
+            r'a\[href\^="#e"\](?::not\(\[href\^="#ex"\]\))?,\s*a\[href\*="-eq-"\],\s*a\[href\^="#eq-"\][^{]*\{[^}]*white-space:\s*nowrap;',
         )
         self.assertRegex(css, r"code\.tutorial-ex-id,\s*\.tutorial-nowrap-id\s*\{[^}]*white-space:\s*nowrap;")
         # P2-Batch3+4 Option C v2.5: stale pre-renumbering selectors (ZH ch16 Safety, EN ch10 Voice Agent)

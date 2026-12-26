@@ -332,6 +332,25 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
     if downloaded_paths != actual_downloaded:
         raise ValueError(f"Downloaded WAV membership differs: {sorted(downloaded_paths ^ actual_downloaded)}")
 
+    v2_manifest_path = root / "assets/audio/v2/MANIFEST_V2.json"
+    v2_new_paths: set[Path] = set()
+    if v2_manifest_path.is_file():
+        v2_manifest = strict_json_loads(v2_manifest_path.read_bytes())
+        for entry in v2_manifest.get("clips", []):
+            rel_v2 = entry.get("path")
+            if isinstance(rel_v2, str) and rel_v2.startswith("assets/audio/v2/") and rel_v2.endswith(".wav"):
+                wav_v2 = root / rel_v2
+                if not wav_v2.is_file() or wav_v2.is_symlink():
+                    raise ValueError(f"Missing or symlink Audio Pack v2 WAV: {wav_v2}")
+                expected_sha = entry.get("sha256")
+                if expected_sha and sha256(wav_v2.read_bytes()).hexdigest() != expected_sha:
+                    raise ValueError(f"Audio Pack v2 SHA-256 mismatch: {rel_v2}")
+                v2_new_paths.add(wav_v2)
+        actual_v2 = set((root / "assets/audio/v2").glob("*/*.wav"))
+        if v2_new_paths != actual_v2:
+            raise ValueError(f"Audio Pack v2 WAV membership differs: {sorted(v2_new_paths ^ actual_v2)}")
+    audio_pack_v2_new = len(v2_new_paths)
+
     human = sum(r["kind"] == "recorded" for r in rows)
     chapter_comparison = len(rows) - human
     pure_physics = sum(
@@ -340,13 +359,14 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
     real_derived = chapter_comparison - pure_physics
     downloaded_count = len(downloaded_rows)
     real_voice_masters = human + downloaded_count
-    bundled_total = chapter_comparison + real_voice_masters
+    bundled_total = chapter_comparison + real_voice_masters + audio_pack_v2_new
     counts = {
         "synthetic_manifests": len(synthetic),
         "synthetic": chapter_comparison,
         "recorded": human,
         "downloaded_real_voice": downloaded_count,
         "real_voice_masters": real_voice_masters,
+        "audio_pack_v2_new": audio_pack_v2_new,
         "chapter_comparison": chapter_comparison,
         "chapter_comparison_real_derived": real_derived,
         "chapter_comparison_pure_physics": pure_physics,
@@ -363,6 +383,7 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
         "counts": counts,
         "inventory_breakdown": {
             "bundled_total": bundled_total,
+            "audio_pack_v2_new": audio_pack_v2_new,
             "chapter_comparison": {
                 "total": chapter_comparison,
                 "real_derived": real_derived,

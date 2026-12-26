@@ -34,10 +34,10 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 | Rule | Scope | Canonical Book Notation & Units | Anti-Collision Guard |
 |---|---|---|---|
 | **N1** | Time & indices | Physical time $t_{\mathrm{c}}$; sample $n$; STFT $[k,\ell]$; token step $t$; codebook $q$; text $i$; RNN-T $u$ | Never use $t$ for flow time; index layers by $l\in\{1,\dots,L_{\mathrm{lyr}}\}$, never colliding with STFT frame $\ell$ |
-| **N2** | Flow time & delay | Forward $\tau\in[0,1]$; reverse $\tau_{\mathrm{rev}}=1-\tau$; mask $\tau_{\mathrm{mask}}=1-\tau$; gates $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$; delay $\Delta_q$ | Never mix with $t,n$; reverse DDPM/EDM must write $\tau_{\mathrm{rev}}$ and note the negated velocity |
-| **N3** | Tensors & vocabs | Vectors $\mathbf{h}_t,\mathbf{z}_t,\mathbf{e}_{q,k}$; matrices $\mathbf{W},\mathbf{Q},\mathbf{K},\mathbf{V}$; Mel $\mathbf{M}_{\mathrm{mel}}$; mask $\mathbf{m}_{\mathrm{bin}}$; vocabs $V_{\mathrm{txt}},V_q$ | Separate $Q$ (codebooks), $\mathbf{Q}$ (query), $\mathbf{Q}_{\mathrm{int}}$ (fixed-point), $\mathbf{Q}_{\mathrm{rot}}$ (rotation), and $\mathbf{Q}_{\mathrm{abs}}$ |
-| **N4** | Dual streams & systems | User/system use superscripts $^{(\mathrm{usr})},^{(\mathrm{sys})}$; Thinker–Talker use $\mathbf{h}^{\mathrm{think}},\mathbf{h}^{\mathrm{talk}}$ | Never use subscripts $u,s$, which collide with RNN-T label $u$ and sample-rate subscript $s$ |
-| **N5** | Guidance, temps & RL | $w_{\mathrm{cfg}}\ge 1$; $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$; $\pi_\theta,\pi_{\mathrm{ref}},\pi_{\mathrm{old}}$; $\hat{A}_j$; $\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$ | Never write bare $T$ for temperature, bare $w$ for CFG, or bare $\beta$ |
+| **N2** | Flow time & delay | Forward $\tau\in[0,1]$; reverse $\tau_{\mathrm{rev}}=1-\tau$; mask $\tau_{\mathrm{mask}}=1-\tau$; gates $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$; delay $\Delta_q$ | Never mix with $t$, $n$; reverse DDPM/EDM must write $\tau_{\mathrm{rev}}$ and note the negated velocity |
+| **N3** | Tensors & vocabs | Vectors $\mathbf{h}_t$, $\mathbf{z}_t$, $\mathbf{e}_{q,k}$; matrices $\mathbf{W}$, $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$; Mel $\mathbf{M}_{\mathrm{mel}}$; mask $\mathbf{m}_{\mathrm{bin}}$; vocabs $V_{\mathrm{txt}}$, $V_q$ | Separate $Q$ (codebooks), $\mathbf{Q}$ (query), $\mathbf{Q}_{\mathrm{int}}$ (fixed-point), $\mathbf{Q}_{\mathrm{rot}}$ (rotation), and $\mathbf{Q}_{\mathrm{abs}}$ |
+| **N4** | Dual streams & systems | User/system use superscripts $^{(\mathrm{usr})}$, $^{(\mathrm{sys})}$; Thinker–Talker use $\mathbf{h}^{\mathrm{think}}$, $\mathbf{h}^{\mathrm{talk}}$ | Never use subscripts $u$, $s$, which collide with RNN-T label $u$ and sample-rate subscript $s$ |
+| **N5** | Guidance, temps & RL | $w_{\mathrm{cfg}}\ge 1$; $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$; $\pi_\theta$, $\pi_{\mathrm{ref}}$, $\pi_{\mathrm{old}}$; $\hat{A}_j$; $\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$, $\beta_\tau$ | Never write bare $T$ for temperature, bare $w$ for CFG, or bare $\beta$ |
 | **N6** | Pitch & spatial angles | Pitch is lowercase $f_0$; FOA pressure is $W_{\mathrm{FOA}}$; angles $(\phi,\theta_{\mathrm{el}})$; kurtosis $\kappa_{\mathrm{raw}},\kappa_{\mathrm{ex}}$; critic $\mathcal{D}_\phi$; edits $N_S,N_D,N_I$ | Uppercase $F_1,F_2$ denote formants only; separate $W_{\mathrm{FOA}}$ from $\mathbf{W}$ and $\theta_{\mathrm{el}}$ from $\theta$ |
 | **N7** | Bitrate, VRAM & RTF | Bitrates in decimal `bps/kbps`; memory in binary `KiB/MiB/GiB`; $\mathrm{RTF}=T_{\mathrm{comp}}/D_{\mathrm{hop}}$ per hop | Never mix `GiB/GB` (`7.37%` gap); never divide by $D_{\mathrm{win}}$; separate $b_w,b_{\mathrm{kv}}$ from $B_{\mathrm{bit}}$ |
 | **N8** | Operators & TeX | $\mathrm{j}$, $^{\top}$, $^{H}$, $\mathbb{E}[\cdot]$, $\odot$, $\operatorname{sg}[\cdot]$; `\tag{c-k}` strictly monotonic | Ban CJK/fullwidth punctuation and `\rm` inside math; use `\lvert`/`\mid` inside table math |
@@ -49,16 +49,16 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 
 | Colliding Symbol | Common Conflicts | Canonical Book Convention | Chapters |
 |---|---|---|---|
-| $t,\ \tau$ | Diffusion time / token step / seconds / threshold | $t$: token step; $\tau,\tau_{\mathrm{rev}},\tau_{\mathrm{mask}}$: forward/reverse/mask time; $t_{\mathrm{c}}$: seconds; $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$ | All |
-| $T$ | Length / temperature / reverb time | $T$: frame length; $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$: temperatures; $T_{60}$: reverb time | Ch 0, 6, 11, 13, 18 |
-| $\sigma$ | Sigmoid / std dev / noise scale | $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$; std dev and diffusion scales $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$ | Ch 0, 12, 13, 17 |
+| $t,\ \tau$ | Diffusion time / token step / seconds / threshold | $t$: token step; $\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$: forward/reverse/mask time; $t_{\mathrm{c}}$: seconds; $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$ | All |
+| $T$ | Length / temperature / reverb time | $T$: frame length; $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$: temperatures; $T_{60}$: reverb time | Ch 0, 6, 11, 13, 18 |
+| $\sigma$ | Sigmoid / std dev / noise scale | $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$; std dev and diffusion scales $\sigma_R$, $\sigma_{\mathrm{inj}}$, $\sigma_\tau$ | Ch 0, 12, 13, 17 |
 | $w,\ W,\ \mathbf{W}$ | Text / window / CFG / weight / FOA | $w_i$: text; $w_{\mathrm{win}}[n]$: window; $w_{\mathrm{cfg}}$: guidance; $\mathbf{W}$: weight; $W_{\mathrm{FOA}}$: pressure | Ch 0, 2, 5, 8, 18 |
-| $Q,\ \mathbf{Q}$ | Codebooks / query / quant / rotation / generator | $Q$: codebooks; $\mathbf{Q}$: query; $\mathbf{Q}_{\mathrm{int}}$: fixed-point; $\mathbf{Q}_{\mathrm{rot}}$: rotation; $\mathbf{Q}_{\mathrm{abs}},\mathbf{Q}_{\mathrm{ctmc}}$ | Ch 0, 3, 6, 9, 14, 17 |
-| $M,\ \mathbf{M},\ S$ | Mel / mask / hops / volume / SM split | $\mathbf{M}_{\mathrm{mel}},\mathbf{m}_{\mathrm{bin}}$; Ch 10: $M_{\mathrm{hop}},M_{\mathrm{vol}},M^*$; Ch 14: $S_{\mathrm{step}},S_{\mathrm{spec}},S_{\mathrm{LM}}$ | Ch 0, 2, 10, 14, 18 |
-| $B,\ b,\ L,\ \mathcal{L}$ | Batch / bit depth / Mel / layers / loss / latency | $B,B_{\mathrm{bit}},B_{\mathrm{mel}},b_w,b_{\mathrm{kv}}$; $L_{\mathrm{lyr}},\mathcal{L},L_{\mathrm{V2V}},L_{\mathrm{stft}},L_j$ | Ch 0, 2, 3, 10, 14 |
-| $\beta,\ D,\ \mathcal{D}$ | Commitment / KL / DPO; dim / critic / hop | $\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$; $d_{\mathrm{model}},\mathcal{D}_\phi,D_{\mathrm{KL}},N_D,D_{\mathrm{hop}},D_{\mathrm{win}}$ | Ch 0, 3, 4, 12–15 |
-| $f,\ F,\ r,\ \rho,\ s$ | Freq / pitch / formants; reward / ratios | $f,f_s,f_r,f_0,F_1/F_2$; $r(x,y),\mathbf{r}_{t,q},\rho_{j,t},\rho_{\mathrm{ref}},s_j,\rho_{\mathrm{txt}},\rho_{\mathrm{util}}$ | Ch 0–3, 11, 13, 14, 20 |
-| $\alpha,\ H,\ V,\ \theta,\ \kappa$ | Survival / CTC / hop / entropy / vocab / kurtosis | $\bar{\alpha}_{\tau_{\mathrm{mask}}},\alpha_t(s),H,\mathbf{H}_l,V_{\mathrm{txt}},\mathbf{V},\theta_{\mathrm{base}},\theta_{\mathrm{el}},\kappa_{\mathrm{raw}},\kappa_{\mathrm{ex}}$ | All |
+| $Q,\ \mathbf{Q}$ | Codebooks / query / quant / rotation / generator | $Q$: codebooks; $\mathbf{Q}$: query; $\mathbf{Q}_{\mathrm{int}}$: fixed-point; $\mathbf{Q}_{\mathrm{rot}}$: rotation; $\mathbf{Q}_{\mathrm{abs}}$, $\mathbf{Q}_{\mathrm{ctmc}}$ | Ch 0, 3, 6, 9, 14, 17 |
+| $M,\ \mathbf{M},\ S$ | Mel / mask / hops / volume / SM split | $\mathbf{M}_{\mathrm{mel}}$, $\mathbf{m}_{\mathrm{bin}}$; Ch 10: $M_{\mathrm{hop}}$, $M_{\mathrm{vol}}$, $M^*$; Ch 14: $S_{\mathrm{step}}$, $S_{\mathrm{spec}}$, $S_{\mathrm{LM}}$ | Ch 0, 2, 10, 14, 18 |
+| $B,\ b,\ L,\ \mathcal{L}$ | Batch / bit depth / Mel / layers / loss / latency | $B$, $B_{\mathrm{bit}}$, $B_{\mathrm{mel}}$, $b_w$, $b_{\mathrm{kv}}$; $L_{\mathrm{lyr}}$, $\mathcal{L}$, $L_{\mathrm{V2V}}$, $L_{\mathrm{stft}}$, $L_j$ | Ch 0, 2, 3, 10, 14 |
+| $\beta,\ D,\ \mathcal{D}$ | Commitment / KL / DPO; dim / critic / hop | $\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$, $\beta_\tau$; $d_{\mathrm{model}}$, $\mathcal{D}_\phi$, $D_{\mathrm{KL}}$, $N_D$, $D_{\mathrm{hop}}$, $D_{\mathrm{win}}$ | Ch 0, 3, 4, 12–15 |
+| $f,\ F,\ r,\ \rho,\ s$ | Freq / pitch / formants; reward / ratios | $f$, $f_s$, $f_r$, $f_0$, $F_1/F_2$; $r(x,y)$, $\mathbf{r}_{t,q}$, $\rho_{j,t}$, $\rho_{\mathrm{ref}}$, $s_j$, $\rho_{\mathrm{txt}}$, $\rho_{\mathrm{util}}$ | Ch 0–3, 11, 13, 14, 20 |
+| $\alpha,\ H,\ V,\ \theta,\ \kappa$ | Survival / CTC / hop / entropy / vocab / kurtosis | $\bar{\alpha}_{\tau_{\mathrm{mask}}}$, $\alpha_t(s)$, $H$, $\mathbf{H}_l$, $V_{\mathrm{txt}}$, $\mathbf{V}$, $\theta_{\mathrm{base}}$, $\theta_{\mathrm{el}}$, $\kappa_{\mathrm{raw}}$, $\kappa_{\mathrm{ex}}$ | All |
 
 **Legacy alias retirement** (matching `schema/symbols_ssot.json` `P3`): earlier draft aliases are unified onto canonical symbols—$H_q \to n_h$, $H_{\mathrm{kv}} \to n_{\mathrm{kv}}$, $d_h \to d_k$, $M_{\mathrm{KV}} \to \mathrm{VRAM}_{\mathrm{KV}}$, $B_{\mathrm{rope}} \to \theta_{\mathrm{base}}$, $T_{\mathrm{hop}}/T_{\mathrm{win}} \to D_{\mathrm{hop}}/D_{\mathrm{win}}$, $(p_t,p_h,p_w) \to (t_{\mathrm{clk}},h_{\mathrm{pos}},w_{\mathrm{pos}})$, and $F_0 \to f_0$.
 
@@ -107,36 +107,36 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 | $\mathrm{FAD},\ \mathrm{FAD}_\infty$ | Gaussian Fréchet Audio Distance & unbiased limit | $\ge 0$ ($\downarrow$) | Ch 8, 15, App C |
 | $\mathrm{FCR},\ \mathrm{VSA}$ | Formant centralization ratio & vowel space area | `0.84`; $\mathrm{Hz}^2$ | Ch 20 |
 | $g_{\mathrm{gqa}},\ g_j,\ H$ | GQA ratio $n_h/n_{\mathrm{kv}}$, task epoch, STFT hop | `7`; $\mathbb{Z}_+$; `160` | Ch 0, 6, 10 |
-| $\mathbf{H}_l,\ \mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$ | Hessian matrix; Thinker & Talker hidden states | Curvature; $\mathbb{R}^{d_{\mathrm{model}}}$ | Ch 6, 14, App C |
-| $I,\ I^*,\ I(A;T)$ | Arithmetic intensity, Roofline knee, audio-text MI | `295 FLOP/B`; $\mathrm{nats}$ | Ch 7, 14, App C |
-| $\vec{I}_a,\ \mathrm{ITL},\ \mathrm{TTFA}$ | Active sound intensity; inter-chunk & first-audio lag | $\mathbb{R}^3$; `TTFA < 250 ms` | Ch 1, 9, 14, 18 |
-| $J(A,B),\ P_{\mathrm{cand}}$ | Acoustic shingle Jaccard & LSH collision rate | $[0,1]$, $1-(1-s^r)^b$ | Ch 11 |
-| $k_l,\ s_l,\ d_l,\ R_l$ | 1D conv kernel width, stride, dilation, receptive field | Positive integer samples | Ch 0, 2 |
-| $L_{\mathrm{alg}},\ L_{\mathrm{V2V}},\ L_{\mathrm{lyr}},\ L_{\mathrm{stft}}$ | Algorithmic lag, V2V latency, layer count, STFT frames | `< 500 ms`; `28/32` | Ch 0, 1, 10, 14 |
-| $L_j,\ V_{\mathrm{FSQ}}$ | FSQ levels on axis $j$ & implicit vocab $\prod_j L_j$ | `[8,5,5,5]` $\Rightarrow 1000$ | Ch 3 |
-| $M_{\mathrm{hop}},\ M_{\mathrm{vol}},\ M^*$ | Ch 10 serial hops, monthly volume, break-even point | `347k–1,119k min/mo` | Ch 10, App B |
-| $\mathbf{M}_{\mathrm{mel}},\ \mathbf{m}_{\mathrm{bin}},\ M_{\mathrm{mic}},\ M_{\mathrm{spk}}$ | Log-Mel spectrogram, binary mask, mic & speaker counts | `4/8` mics | Ch 0, 2, 4, 18 |
-| $n_h,\ n_{\mathrm{kv}},\ N_{\mathrm{look}},\ N_{\mathrm{win}},\ N_{\mathrm{fft}}$ | Query/KV heads, lookahead, window length, FFT size | `28/4`; `0` causal; `400/512` | Ch 0, 1, 6, 14 |
-| $N_S,\ N_D,\ N_I$ | WER substitution, deletion, and insertion counts | Non-negative integers | Ch 4, 15 |
-| $\mathrm{PESQ},\ \mathrm{STOI},\ \mathrm{UTMOS}$ | Perceptual quality, intelligibility, reference-free MOS | `-0.5–4.5`; $[0,1]$; `1–5` | Ch 3, 11, 15 |
-| $Q,\ \mathbf{Q},\ \mathbf{Q}_{\mathrm{int}},\ \mathbf{Q}_{\mathrm{rot}}$ | RVQ depth, query, fixed-point & smoothing rotation | Mimi `8` layers | Ch 3, 6, 14 |
-| $\mathbf{Q}_{\mathrm{abs}},\ \mathbf{Q}_{\mathrm{ctmc}}$ | Absorbing diffusion & full-duplex turn generators | Zero row sums | Ch 9, 17, App C |
-| $\mathbf{r}_{t,q},\ R_{\mathrm{aud}},\ \mathbf{R}(\theta_j m)$ | RVQ residual, audio bitrate, 2D RoPE rotation matrix | Mimi `1.1 kbps`; $\mathrm{SO}(2)$ | Ch 0, 3, 6 |
-| $\mathrm{RTF},\ \mathrm{RTFx}$ | Hop-normalized Real-Time Factor $T_{\mathrm{comp}}/D_{\mathrm{hop}}$ & inverse | Real-time `< 1.0` | Ch 1, 14, 15 |
-| $s_j(\theta),\ \mathbf{S}_t,\ S_{\mathrm{step}},\ S_{\mathrm{spec}},\ S_{\mathrm{LM}}$ | GSPO ratio, GDN state; Ch 14 step/speedup/SM split | $\varepsilon_{\mathrm{GSPO}}\approx 4\times 10^{-4}$ | Ch 6, 13, 14 |
-| $\mathrm{SI\text{-}SDR},\ \mathrm{SQNR}_{\mathrm{dB}},\ \mathrm{SIM\text{-}o}/\mathrm{r}$ | Signal-to-distortion, quant SNR, raw/recon speaker sim | `16 bit ≈ 98.09 dB`; lock `SIM-o` | Ch 0, 3, 8, 15 |
+| $\mathbf{H}_l$, $\mathbf{h}^{\mathrm{think}}$, $\mathbf{h}^{\mathrm{talk}}$ | Hessian matrix; Thinker & Talker hidden states | Curvature; $\mathbb{R}^{d_{\mathrm{model}}}$ | Ch 6, 14, App C |
+| $I$, $I^*$, $I(A;T)$ | Arithmetic intensity, Roofline knee, audio-text MI | `295 FLOP/B`; $\mathrm{nats}$ | Ch 7, 14, App C |
+| $\vec{I}_a$, $\mathrm{ITL}$, $\mathrm{TTFA}$ | Active sound intensity; inter-chunk & first-audio lag | $\mathbb{R}^3$; `TTFA < 250 ms` | Ch 1, 9, 14, 18 |
+| $J(A,B)$, $P_{\mathrm{cand}}$ | Acoustic shingle Jaccard & LSH collision rate | $[0,1]$, $1-(1-s^r)^b$ | Ch 11 |
+| $k_l$, $s_l$, $d_l$, $R_l$ | 1D conv kernel width, stride, dilation, receptive field | Positive integer samples | Ch 0, 2 |
+| $L_{\mathrm{alg}}$, $L_{\mathrm{V2V}}$, $L_{\mathrm{lyr}}$, $L_{\mathrm{stft}}$ | Algorithmic lag, V2V latency, layer count, STFT frames | `< 500 ms`; `28/32` | Ch 0, 1, 10, 14 |
+| $L_j$, $V_{\mathrm{FSQ}}$ | FSQ levels on axis $j$ & implicit vocab $\prod_j L_j$ | `[8,5,5,5]` $\Rightarrow 1000$ | Ch 3 |
+| $M_{\mathrm{hop}}$, $M_{\mathrm{vol}}$, $M^*$ | Ch 10 serial hops, monthly volume, break-even point | `347k–1,119k min/mo` | Ch 10, App B |
+| $\mathbf{M}_{\mathrm{mel}}$, $\mathbf{m}_{\mathrm{bin}}$, $M_{\mathrm{mic}}$, $M_{\mathrm{spk}}$ | Log-Mel spectrogram, binary mask, mic & speaker counts | `4/8` mics | Ch 0, 2, 4, 18 |
+| $n_h$, $n_{\mathrm{kv}}$, $N_{\mathrm{look}}$, $N_{\mathrm{win}}$, $N_{\mathrm{fft}}$ | Query/KV heads, lookahead, window length, FFT size | `28/4`; `0` causal; `400/512` | Ch 0, 1, 6, 14 |
+| $N_S$, $N_D$, $N_I$ | WER substitution, deletion, and insertion counts | Non-negative integers | Ch 4, 15 |
+| $\mathrm{PESQ}$, $\mathrm{STOI}$, $\mathrm{UTMOS}$ | Perceptual quality, intelligibility, reference-free MOS | `-0.5–4.5`; $[0,1]$; `1–5` | Ch 3, 11, 15 |
+| $Q$, $\mathbf{Q}$, $\mathbf{Q}_{\mathrm{int}}$, $\mathbf{Q}_{\mathrm{rot}}$ | RVQ depth, query, fixed-point & smoothing rotation | Mimi `8` layers | Ch 3, 6, 14 |
+| $\mathbf{Q}_{\mathrm{abs}}$, $\mathbf{Q}_{\mathrm{ctmc}}$ | Absorbing diffusion & full-duplex turn generators | Zero row sums | Ch 9, 17, App C |
+| $\mathbf{r}_{t,q}$, $R_{\mathrm{aud}}$, $\mathbf{R}(\theta_j m)$ | RVQ residual, audio bitrate, 2D RoPE rotation matrix | Mimi `1.1 kbps`; $\mathrm{SO}(2)$ | Ch 0, 3, 6 |
+| $\mathrm{RTF}$, $\mathrm{RTFx}$ | Hop-normalized Real-Time Factor $T_{\mathrm{comp}}/D_{\mathrm{hop}}$ & inverse | Real-time `< 1.0` | Ch 1, 14, 15 |
+| $s_j(\theta)$, $\mathbf{S}_t$, $S_{\mathrm{step}}$, $S_{\mathrm{spec}}$, $S_{\mathrm{LM}}$ | GSPO ratio, GDN state; Ch 14 step/speedup/SM split | $\varepsilon_{\mathrm{GSPO}}\approx 4\times 10^{-4}$ | Ch 6, 13, 14 |
+| $\mathrm{SI\text{-}SDR}$, $\mathrm{SQNR}_{\mathrm{dB}}$, $\mathrm{SIM\text{-}o}/\mathrm{r}$ | Signal-to-distortion, quant SNR, raw/recon speaker sim | `16 bit ≈ 98.09 dB`; lock `SIM-o` | Ch 0, 3, 8, 15 |
 | $(t_{\mathrm{clk}},h_{\mathrm{pos}},w_{\mathrm{pos}})$ | 3D TMRoPE wall-clock and spatial grid indices | `40 ms`/tick | Ch 6 |
-| $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}},T_{60}$ | Softmax/Gumbel/mixing temperatures & reverb time | `0.7–2.0`; `0.3–0.8 s` | Ch 0, 11, 13, 18 |
-| $\mathbf{u}_\tau,\ \mathbf{v}_\theta,\ V_{\mathrm{txt}},\ V_{\mathrm{aud}},\ \mathrm{VRAM}_{\mathrm{KV}}$ | OT-CFM velocity fields; vocab sizes & KV memory | `MiB / GiB` | Ch 3, 5, 6, 14 |
-| $w_{\mathrm{cfg}},\ w_{\mathrm{win}}[n],\ W_{\mathrm{FOA}},Y,Z,X$ | CFG weight, STFT window, AmbiX FOA 4 channels | $w_{\mathrm{cfg}}\ge 1$; Hann window | Ch 0, 5, 8, 18 |
-| $x[n],\ X[k,\ell],\ \mathbf{z}_t,\hat{\mathbf{z}}_t$ | Waveform, STFT spectrum, pre/post-quant latents | $[-1,1]$; $\mathbb{C}$; $\mathbb{R}^{d_z}$ | Ch 0, 2, 3 |
-| $\alpha_t(s),\ \beta_t(s),\ \bar{\alpha}_{\tau_{\mathrm{mask}}}$ | CTC forward/backward vars & clean survival prob | $[0,1]$ | Ch 4, 17, App C |
-| $\beta_{\mathrm{cmt}},\ \beta_{\mathrm{KL}},\ \beta_{\mathrm{DPO}}$ | VQ commitment, RL KL penalty, DPO inverse temp | `0.25`; `0.01–0.1`; `0.1–0.25` | Ch 3, 12–13 |
-| $\Delta_q,\ \Delta_{\mathrm{AV}},\ \eta_{\mathrm{sem}},\ \kappa_{\mathrm{dil}}$ | Delay step, AV lead, semantic share, dilution factor | `[-125,+45] ms`; `36.67×` | Ch 6, 11, 19 |
-| $\theta_{\mathrm{base}},\ \theta_g,\ \kappa_{\mathrm{raw}},\ \kappa_{\mathrm{ex}},\ \kappa_{\mathrm{ref}}$ | RoPE base, MGRD gate, kurtosis, `SPAR-K` reset | $10^6$; `0.65`; Gaussian $3/0$ | Ch 6, 13, 14, 20 |
-| $\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}},\ \rho_{\mathrm{phantom}},\ \rho_{\mathrm{ref}},\ \rho_{\mathrm{txt}}$ | Policies, phantom ratio, likelihood ratio, text replay | `15%–50%` replay | Ch 10–13, App C |
-| $\sigma_{\mathrm{sig}},\ \sigma_R,\ \sigma_{\mathrm{inj}},\ \sigma_\tau$ | Sigmoid, reward std, VAE injection & diffusion scale | Disambiguated by subscript | Ch 12, 13, 17 |
-| $\tau,\ \tau_{\mathrm{rev}},\ \tau_{\mathrm{mask}},\ \tau_{\mathrm{dns}},\ \tau_{\mathrm{lsh}},\ \tau_{\mathrm{lag}},\ \tau_{\mathrm{sapo}}$ | Forward/reverse/mask time & four gates/lags | $[0,1]$; $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | Ch 5, 8, 11, 13, 17 |
+| $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$, $T_{60}$ | Softmax/Gumbel/mixing temperatures & reverb time | `0.7–2.0`; `0.3–0.8 s` | Ch 0, 11, 13, 18 |
+| $\mathbf{u}_\tau$, $\mathbf{v}_\theta$, $V_{\mathrm{txt}}$, $V_{\mathrm{aud}}$, $\mathrm{VRAM}_{\mathrm{KV}}$ | OT-CFM velocity fields; vocab sizes & KV memory | `MiB / GiB` | Ch 3, 5, 6, 14 |
+| $w_{\mathrm{cfg}}$, $w_{\mathrm{win}}[n]$, $W_{\mathrm{FOA}}$, $Y$, $Z$, $X$ | CFG weight, STFT window, AmbiX FOA 4 channels | $w_{\mathrm{cfg}}\ge 1$; Hann window | Ch 0, 5, 8, 18 |
+| $x[n]$, $X[k,\ell]$, $\mathbf{z}_t$, $\hat{\mathbf{z}}_t$ | Waveform, STFT spectrum, pre/post-quant latents | $[-1,1]$; $\mathbb{C}$; $\mathbb{R}^{d_z}$ | Ch 0, 2, 3 |
+| $\alpha_t(s)$, $\beta_t(s)$, $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ | CTC forward/backward vars & clean survival prob | $[0,1]$ | Ch 4, 17, App C |
+| $\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$ | VQ commitment, RL KL penalty, DPO inverse temp | `0.25`; `0.01–0.1`; `0.1–0.25` | Ch 3, 12–13 |
+| $\Delta_q$, $\Delta_{\mathrm{AV}}$, $\eta_{\mathrm{sem}}$, $\kappa_{\mathrm{dil}}$ | Delay step, AV lead, semantic share, dilution factor | `[-125,+45] ms`; `36.67×` | Ch 6, 11, 19 |
+| $\theta_{\mathrm{base}}$, $\theta_g$, $\kappa_{\mathrm{raw}}$, $\kappa_{\mathrm{ex}}$, $\kappa_{\mathrm{ref}}$ | RoPE base, MGRD gate, kurtosis, `SPAR-K` reset | $10^6$; `0.65`; Gaussian $3/0$ | Ch 6, 13, 14, 20 |
+| $\pi_\theta$, $\pi_{\mathrm{ref}}$, $\pi_{\mathrm{old}}$, $\rho_{\mathrm{phantom}}$, $\rho_{\mathrm{ref}}$, $\rho_{\mathrm{txt}}$ | Policies, phantom ratio, likelihood ratio, text replay | `15%–50%` replay | Ch 10–13, App C |
+| $\sigma_{\mathrm{sig}}$, $\sigma_R$, $\sigma_{\mathrm{inj}}$, $\sigma_\tau$ | Sigmoid, reward std, VAE injection & diffusion scale | Disambiguated by subscript | Ch 12, 13, 17 |
+| $\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$, $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{lag}}$, $\tau_{\mathrm{sapo}}$ | Forward/reverse/mask time & four gates/lags | $[0,1]$; $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | Ch 5, 8, 11, 13, 17 |
 | $(\phi,\ \theta_{\mathrm{el}}),\ \psi,\ \varnothing$ | 3D azimuth/elevation, diffuseness, CTC blank token | $[-180^\circ,180^\circ)$; $[0,1]$ | Ch 4, 18, App C |
 
 ---

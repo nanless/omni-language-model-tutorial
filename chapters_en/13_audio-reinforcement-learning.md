@@ -306,7 +306,7 @@ $$
 
 where $w_k$ weights each perceptual head and $\beta_{\mathrm{KL}}$ anchors the token policy to $\pi_{\mathrm{ref}}$. The ST trick works in one line: on the forward pass, $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = 0$ feeds a clean one-hot token into the frozen MTR; on the backward pass, only $+\tilde{\mathbf{y}}_t$ differentiates, carrying exact gradients back into $\mathbf{z}_t$.
 
-Table 2 of the DiffRO paper cuts English `seed-tts-eval` WER on `CosyVoice 2.0-SFT` from `4.26%` (DPO `3.28%`) down to **`2.57%`**. Temperature $T_g$ is the decisive dial (`E13-04`): too cold ($T_g = 0.1$) spikes ST variance to **`23×`** the REINFORCE baseline, while too hot ($T_g = 4.0$) introduces severe forward distortion. **`$T_g \in [0.5, 1.0]$` is the sweet spot** (at $T_g = 1.0$, ST and soft variance beat REINFORCE by `1.3×` and `5.1×` with `0.97` gradient cosine). Because the frozen MTR sees only discrete tokens, always spot-check decoded waveforms for vocoder artifacts.
+Table 2 of the DiffRO paper cuts English `seed-tts-eval` WER on `CosyVoice 2.0-SFT` from `4.26%` (DPO `3.28%`) down to **`2.57%`**. Temperature $T_g$ is the decisive dial (`E13-04`): too cold ($T_g = 0.1$) spikes ST variance to **`23×`** the REINFORCE baseline, while too hot ($T_g = 4.0$) introduces severe forward distortion. **$T_g \in [0.5, 1.0]$ is the sweet spot** (at $T_g = 1.0$, ST and soft variance beat REINFORCE by `1.3×` and `5.1×` with `0.97` gradient cosine). Because the frozen MTR sees only discrete tokens, always spot-check decoded waveforms for vocoder artifacts.
 
 ![Figure 57: DiffRO temperature trade-off (forward discretization vs. backward ST variance) and three audio-native RL routes](../figures_en/fig57_ch11_diffro_gumbel_temp.png)
 

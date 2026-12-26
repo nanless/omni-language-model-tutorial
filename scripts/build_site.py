@@ -4781,7 +4781,7 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
 
   <section id="labs-toys" aria-labelledby="labs-toys-h2">
     <h2 id="labs-toys-h2">2. 12 套 &lt;120 行可听崩塌微玩具命令卡</h2>
-    <p>每套微玩具均为单文件纯 NumPy 实现（≤ 120 行），运行即自动加载随仓音频并导出共享增益 `-18 dBFS` A/B 对照 WAV。点击“复制”在仓库根目录终端直接运行：</p>
+    <p>每套微玩具均为单文件纯 NumPy 实现（≤ 120 行），运行即自动加载随仓音频并导出共享增益 <code>-18 dBFS</code> A/B 对照 WAV。点击“复制”在仓库根目录终端直接运行：</p>
     <div class="toys-grid">{"".join(toy_cards_html)}</div>
   </section>
 

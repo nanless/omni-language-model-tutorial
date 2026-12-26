@@ -1010,7 +1010,7 @@
     "对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联全书从波形采样、离散压缩到低延迟发声的主干路径": "Paired with 15-min zero-GPU first_omni_lab.py: from waveform sampling & codecs to low-latency speech",
     "对称轴 (1+ε)/2": "Pivot (1+ε)/2",
     "对话轮次 k（每轮新增 Δ_hist = 1,050 音频 token · 面积即 40 轮累计计费历史）": "Dialogue Turn k (+Δ_hist = 1,050 audio tok/turn · area = cumulative 40-turn billed history)",
-    "对齐与安全门禁": "Align & Safety Gate",
+    "对齐与安全门禁": "Align & Safety Guard",
     "对齐优化": "Alignment",
     "对齐整句韵律与语调起伏": "Aligns sentence prosody & phrasing",
     "导数 1+sin(10x)": "Deriv. 1+sin(10x)",

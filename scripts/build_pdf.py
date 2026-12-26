@@ -394,7 +394,7 @@ body {
 .toc-list { list-style: none; padding: 0; margin: 0; font-size: 9.8pt; line-height: 1.62; }
 html[lang="zh-CN"] .toc-list { line-height: 1.58; }
 .toc-list li { padding-right: 46pt; }
-.toc-list a { color: #1C1E21; text-decoration: none; }
+.toc-list a, .toc-list a[href^="#e"] { color: #1C1E21; text-decoration: none; white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .toc-part {
   margin: 9px 0 3px;
   padding: 2px 0 2px 7px;
@@ -422,7 +422,7 @@ li { margin: 0.22em 0; }
 ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.87em; line-height: 1.40; }
 ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.06em 0; orphans: 3; widows: 3; }
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
-a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+a[href^="#e"]:not([href^="#ex"]), a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
 blockquote.callout { border-radius: 0 3px 3px 0; }
 blockquote.callout-boundary { background: #FDF4F2; border-left-color: #B84A2E; }
