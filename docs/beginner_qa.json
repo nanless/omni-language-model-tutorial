@@ -1,0 +1,2312 @@
+{
+  "schema_version": "2.0.0",
+  "ssot_id": "omni-lm-beginner-qa",
+  "cutoff_date": "2026-12-25",
+  "count": 96,
+  "items": [
+    {
+      "id": "qa-01",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "为什么 1 分钟声音比文字长 6000 倍？",
+      "q_en": "Why is one minute of raw audio 6,000x longer than the same text?",
+      "aliases_zh": [
+        "为什么声音序列比文字长这么多",
+        "音频 6000 倍长度差是怎么算的",
+        "模态速率鸿沟是什么"
+      ],
+      "aliases_en": [
+        "why is audio so much longer than text",
+        "6000x sequence length gap",
+        "modality rate mismatch"
+      ],
+      "answer_1line_zh": "1 秒说话约 4 个汉字（4 tok/s），但 24 kHz 原始录音每秒要记 24,000 个声压采样点，整整相差 6,000 倍；必须经前端和编解码压到 12.5–50 Hz 才能喂进大模型。",
+      "answer_1line_en": "One second of speech is ~4 text tokens yet 24,000 raw PCM samples at 24 kHz—a 6,000x gap that front-ends and neural codecs must compress to 12.5–50 Hz.",
+      "target_href_zh": "01_problem-definition.html#sec-1-2-1",
+      "target_href_en": "01_problem-definition.html#sec-1-2-1",
+      "related_lab": "lab01",
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-02",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "为什么语音模型听不出反讽？",
+      "q_en": "Why do speech models fail to detect sarcasm?",
+      "aliases_zh": [
+        "语音助手为什么听不懂阴阳怪气",
+        "0% 词错率为什么还是丢掉语气",
+        "级联模型为什么听不出情绪"
+      ],
+      "aliases_en": [
+        "why can't voice AI hear sarcasm",
+        "why 0% WER still loses tone",
+        "cascade ASR loses prosody"
+      ],
+      "answer_1line_zh": "传统 ASR→LLM 级联把声波压成纯文字时，音高拖长、停顿和冷笑等副语言信息按数据处理不等式被不可逆丢弃；即便端到端模型也常被文本先验捷径带偏。",
+      "answer_1line_en": "Cascade ASR→LLM pipelines irreversibly strip pitch, pauses, and sneers when collapsing audio to text, and even end-to-end models often over-rely on literal text shortcuts.",
+      "target_href_zh": "07_audio-understanding-reasoning.html#sec-7-3-3",
+      "target_href_en": "07_audio-understanding-reasoning.html#sec-7-3-3",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-03",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "什么是“语音税”？为什么同一个模型开口问就变笨了？",
+      "q_en": "What is the 'Voice Tax' and why do models get dumber over speech?",
+      "aliases_zh": [
+        "语音税是什么",
+        "为什么打字答得对说话问就答错",
+        "音频输入为什么拉低大模型智商"
+      ],
+      "aliases_en": [
+        "what is voice tax",
+        "why is speech QA worse than text QA",
+        "audio reasoning degradation"
+      ],
+      "answer_1line_zh": "语音税指同一多模态底座在口语音频输入下的推理准确率明显低于等价纯文本；根因在于语音序列过长分散注意力、模态对齐损失以及训练中音频挤压文本推理能力。",
+      "answer_1line_en": "Voice Tax is the reasoning drop when an omni model hears speech instead of reading identical text, driven by long acoustic sequences, alignment loss, and text-reasoning erosion.",
+      "target_href_zh": "01_problem-definition.html#sec-1-4-4",
+      "target_href_en": "01_problem-definition.html#sec-1-4-4",
+      "related_lab": null,
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-04",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "采样率不够为什么会出现怪音（频谱混叠）？",
+      "q_en": "Why does too low a sampling rate create weird false tones (aliasing)?",
+      "aliases_zh": [
+        "奈奎斯特采样定理通俗解释",
+        "什么是频谱混叠",
+        "16 kHz 和 48 kHz 录音区别"
+      ],
+      "aliases_en": [
+        "what is spectral aliasing",
+        "Nyquist theorem intuitively",
+        "16 kHz vs 48 kHz audio"
+      ],
+      "answer_1line_zh": "采样率必须大于最高频率的两倍（f_s > 2 f_max）；就像低帧率拍风扇显得倒转，超过奈奎斯特极限 f_s/2 的高频能量会不可逆折返成虚假低频怪音。",
+      "answer_1line_en": "Sampling must exceed twice the highest frequency (f_s > 2 f_max); like spinning wheels looking backward on film, energy above f_s/2 folds down into irreversible fake low tones.",
+      "target_href_zh": "00_math-foundations.html#sec-0-1-1",
+      "target_href_en": "00_math-foundations.html#sec-0-1-1",
+      "related_lab": null,
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-05",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "16-bit 录音每多 1 bit 到底有多大提升？为什么真实口语更容易削波？",
+      "q_en": "How much cleaner is each extra PCM bit, and why does speech clip easily?",
+      "aliases_zh": [
+        "PCM 位深 16 bit 是什么意思",
+        "SQNR 6 dB 怎么来的",
+        "什么是波峰因数削波"
+      ],
+      "aliases_en": [
+        "PCM bit depth 6 dB rule",
+        "what is crest factor in speech",
+        "why voice audio clips"
+      ],
+      "answer_1line_zh": "均匀量化每多 1 bit 可把底噪压低约 6.02 dB（16-bit 满幅约 98 dB）；但真实口语爆破音尖峰比平均音量高出 9–15 dB（高波峰因数），录音不留余量就会爆音削波。",
+      "answer_1line_en": "Each extra bit adds ~6.02 dB of SQNR (~98 dB at 16-bit), but natural speech plosives peak 9–15 dB above RMS (high crest factor), causing harsh clipping without headroom.",
+      "target_href_zh": "00_math-foundations.html#sec-0-1-2",
+      "target_href_en": "00_math-foundations.html#sec-0-1-2",
+      "related_lab": null,
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-06",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "为什么做 STFT 时时间分辨率和频率分辨率不能两全？",
+      "q_en": "Why can't STFT give razor-sharp time and frequency resolution at the same time?",
+      "aliases_zh": [
+        "STFT 窗长怎么选",
+        "时频不确定性原理通俗讲",
+        "短窗和长窗的区别"
+      ],
+      "aliases_en": [
+        "STFT time frequency tradeoff",
+        "short vs long FFT window",
+        "Gabor uncertainty audio"
+      ],
+      "answer_1line_zh": "窗切得越短越能精确定位鼓点起音，但窗内波浪周期太少导致频率刻度粗糙；窗拉长能分辨细腻谐波，却会把瞬态冲击抹糊，这就是海森堡-伽柏时频权衡。",
+      "answer_1line_en": "Short windows pinpoint sharp transients but blur pitch bins; long windows resolve fine harmonics but smear fast onsets—the fundamental time-frequency tradeoff.",
+      "target_href_zh": "00_math-foundations.html#sec-0-2-1",
+      "target_href_en": "00_math-foundations.html#sec-0-2-1",
+      "related_lab": null,
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-07",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "为什么算 Softmax 时要先减去最大值？",
+      "q_en": "Why do we subtract the maximum logit before computing Softmax?",
+      "aliases_zh": [
+        "数值稳定 Softmax 原理",
+        "半精度 FP16 为什么会 NaN",
+        "exp 溢出怎么防"
+      ],
+      "aliases_en": [
+        "numerically stable softmax",
+        "why FP16 softmax overflows to NaN",
+        "subtract max logit"
+      ],
+      "answer_1line_zh": "半精度 FP16 最大仅表示 65504，logit 超过 11.1 时直接算 exp 就会上溢变 NaN；分子分母同除 e^m（先减最大值）概率完全不变却彻底消灭上溢。",
+      "answer_1line_en": "FP16 overflows past 65,504 (around exp(11.1)); subtracting max(z) before exponentiating leaves the probabilities mathematically identical while preventing NaN overflow.",
+      "target_href_zh": "00_math-foundations.html#sec-0-1-3",
+      "target_href_en": "00_math-foundations.html#sec-0-1-3",
+      "related_lab": null,
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-08",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "ALM、SLM、SDM、OLM 和 Voice Agent 这五个名词到底怎么分？",
+      "q_en": "How do ALM, SLM, SDM, OLM, and Voice Agent actually differ?",
+      "aliases_zh": [
+        "语音大模型和全模态大模型区别",
+        "SLM 和 OLM 有什么不同",
+        "语音智能体和对话模型区别"
+      ],
+      "aliases_en": [
+        "ALM vs SLM vs OLM",
+        "difference between SDM and voice agent",
+        "speech model taxonomy"
+      ],
+      "answer_1line_zh": "SLM 专攻口语、ALM 覆盖语音+音乐+环境声、SDM 强调实时双向轮次对话、OLM 在单主干里统一视听文、Voice Agent 则补齐了传输、工具调用与打断状态机工程闭环。",
+      "answer_1line_en": "SLMs focus on speech, ALMs cover all audio, SDMs handle live turn-taking, OLMs unify vision/audio/text in one backbone, and Voice Agents wrap them with real-time transport, tools, and rollback.",
+      "target_href_zh": "01_problem-definition.html#sec-1-1-1",
+      "target_href_en": "01_problem-definition.html#sec-1-1-1",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-09",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "为什么论文里经常用错 RTF 虚报“实时速度”？",
+      "q_en": "Why do papers sometimes inflate streaming speed with the wrong RTF denominator?",
+      "aliases_zh": [
+        "RTF 实时率怎么算才对",
+        "帧移 D_hop 和窗长 D_win 区别",
+        "RTF 小于 1 为什么还会卡"
+      ],
+      "aliases_en": [
+        "how to compute streaming RTF correctly",
+        "RTF hop vs window trap",
+        "why RTF below 1 can still glitch"
+      ],
+      "answer_1line_zh": "流式推理每步只新产出 1 个帧移 D_hop 的音频（如 80 ms），如果错把 320 ms 的重叠窗长 D_win 当分母，RTF 会凭空虚低 4 倍，上线立刻超时卡顿。",
+      "answer_1line_en": "Each streaming step produces only one new hop D_hop (e.g. 80 ms); dividing compute time by the larger overlap window D_win (320 ms) falsely makes RTF look 4x faster.",
+      "target_href_zh": "01_problem-definition.html#sec-1-4-1",
+      "target_href_en": "01_problem-definition.html#sec-1-4-1",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-10",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "没有 GPU 显卡、只有普通笔记本能学透和跑通这本书吗？",
+      "q_en": "Can I study this book and run the labs on a regular CPU laptop without a GPU?",
+      "aliases_zh": [
+        "零 GPU 怎么跑实验",
+        "普通电脑能跑语音大模型实验吗",
+        "15 分钟快速上手怎么开始"
+      ],
+      "aliases_en": [
+        "learn speech LLMs without GPU",
+        "run labs on CPU laptop",
+        "zero GPU quickstart"
+      ],
+      "answer_1line_zh": "完全可以：全书 36 套纯 NumPy 数学核、338 道练习、139 段对比 WAV 与 14 枚浏览器互动实验室全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
+      "answer_1line_en": "Yes—all 36 pure-NumPy cores, 338 exercises, 139 audio demos, and 14 offline browser labs run locally on any standard CPU laptop with zero GPU required.",
+      "target_href_zh": "00a_quickstart.html#sec-1",
+      "target_href_en": "00a_quickstart.html#sec-1",
+      "related_lab": "lab01",
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-11",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "为什么普通话四声会被压平？",
+      "q_en": "Why do Mandarin's four tones get flattened in ultra-low-bitrate codecs?",
+      "aliases_zh": [
+        "极低码率为什么声调变平",
+        "编解码器四声坍塌是什么",
+        "为什么妈麻马骂听不清"
+      ],
+      "aliases_en": [
+        "why Mandarin tones flatten in audio codecs",
+        "ultra-low bitrate tonal f0 collapse",
+        "codec pitch flattening"
+      ],
+      "answer_1line_zh": "码率压到极低（如单层 Q=1 语义码本）时，离散词表优先保住大类音素，把连续基频 f_0 斜率和拐点抹平成粗糙台阶，导致汉语一二三四声混成平调。",
+      "answer_1line_en": "At extreme compression (e.g. a single Q=1 semantic layer), discrete tokens prioritize phonetic content and quantize continuous f_0 pitch slopes into coarse flat steps, collapsing Mandarin tones.",
+      "target_href_zh": "03_neural-codecs-tokenizers.html#sec-3-3",
+      "target_href_en": "03_neural-codecs-tokenizers.html#sec-3-3",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-12",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "梅尔谱（Log-Mel）的 HTK 和 Slaney 标度混用会发生什么？",
+      "q_en": "What breaks if I mix up HTK and Slaney Mel scales across repos?",
+      "aliases_zh": [
+        "HTK 和 Slaney 梅尔区别",
+        "Whisper 特征和 librosa 对不上",
+        "128-Mel 短 FFT 空带陷阱"
+      ],
+      "aliases_en": [
+        "HTK vs Slaney Mel mismatch",
+        "Whisper mel filterbank bug",
+        "empty Mel bins short FFT"
+      ],
+      "answer_1line_zh": "Slaney 在 1 kHz 以下线性且按等面积归一化，HTK 全段对数且等峰高；混用会让低频共振峰错位 2–3 个频带、高频能量严重倾斜，导致模型识别率静默暴跌。",
+      "answer_1line_en": "Slaney is linear below 1 kHz with area normalization while HTK is pure-log with peak normalization; mixing them shifts low formants by 2–3 bins and silently degrades accuracy.",
+      "target_href_zh": "02_acoustic-frontends-ssl.html#sec-2-1-1",
+      "target_href_en": "02_acoustic-frontends-ssl.html#sec-2-1-1",
+      "related_lab": "lab01",
+      "related_toy": "sim02"
+    },
+    {
+      "id": "qa-13",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "为什么不能盲目抽取 HuBERT / WavLM 的最顶层特征？",
+      "q_en": "Why shouldn't you blindly extract the final top layer of HuBERT or WavLM?",
+      "aliases_zh": [
+        "WavLM 取哪一层特征最好",
+        "SSL 编码器中间层和顶层区别",
+        "为什么顶层丢了说话人音色"
+      ],
+      "aliases_en": [
+        "which WavLM layer to extract",
+        "why not use last layer of HuBERT",
+        "SSL layer hierarchy speech"
+      ],
+      "answer_1line_zh": "自监督语音编码器呈“底层声学/音色 → 中层音素 → 顶层语义聚类”的层级演化，做说话人识别或韵律任务盲取最顶层会把音色和细节丢光，应按任务加权融合多层。",
+      "answer_1line_en": "Speech SSL models progress from acoustic/timbre cues in lower layers to phonetics in middle layers and abstract semantics at the top; taking only the last layer erases speaker and prosody cues.",
+      "target_href_zh": "02_acoustic-frontends-ssl.html#sec-2-3-3",
+      "target_href_en": "02_acoustic-frontends-ssl.html#sec-2-3-3",
+      "related_lab": null,
+      "related_toy": "sim02"
+    },
+    {
+      "id": "qa-14",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "VQ-VAE 查字典取整不可导，神经网络到底是怎么反向传播训练的？",
+      "q_en": "If nearest-neighbor codebook lookup isn't differentiable, how does VQ-VAE train?",
+      "aliases_zh": [
+        "直通梯度估计器 STE 是什么",
+        "VQ-VAE 不可导怎么训练",
+        "码本承诺损失有什么用"
+      ],
+      "aliases_en": [
+        "how does VQ-VAE backpropagate",
+        "straight-through estimator STE",
+        "VQ commitment loss"
+      ],
+      "answer_1line_zh": "靠直通梯度估计器（STE）：前向照常做最近邻查表取整，反向直接把解码器输入的梯度原样复制回编码器输出，再用承诺损失 β_cmt 把编码器输出拽向码本中心。",
+      "answer_1line_en": "Via the Straight-Through Estimator (STE): the forward pass snaps to the nearest codebook entry while the backward pass copies decoder gradients straight to the encoder, stabilized by commitment loss.",
+      "target_href_zh": "03_neural-codecs-tokenizers.html#sec-3-2-1",
+      "target_href_en": "03_neural-codecs-tokenizers.html#sec-3-2-1",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-15",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "什么是码本坍塌？为什么 FSQ 天生不会码本坍塌？",
+      "q_en": "What is codebook collapse, and why is FSQ immune to it?",
+      "aliases_zh": [
+        "VQ 码本死码怎么解决",
+        "FSQ 和 RVQ 区别是什么",
+        "偶数级 FSQ 为什么要预平移"
+      ],
+      "aliases_en": [
+        "what causes codebook collapse",
+        "FSQ vs RVQ audio codec",
+        "finite scalar quantization dead codes"
+      ],
+      "answer_1line_zh": "VQ 码本里大量词条长期零命中就会塌缩成极小有效词表；FSQ 取消查表字典，直接把低维连续坐标四舍五入卡进固定整数格点（如 [8,5,5,5]），天然无死码且无需 EMA 技巧。",
+      "answer_1line_en": "Codebook collapse happens when most VQ lookup entries go unused; FSQ removes lookup tables completely and rounds bounded coordinates onto a fixed integer grid, eliminating dead codes by design.",
+      "target_href_zh": "03_neural-codecs-tokenizers.html#sec-3-2-4",
+      "target_href_en": "03_neural-codecs-tokenizers.html#sec-3-2-4",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-16",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "Mimi 编解码器的 Split-RVQ 为什么要把第 1 层和后面 7 层拆开？",
+      "q_en": "Why does Mimi's Split-RVQ separate layer 1 from the remaining 7 acoustic layers?",
+      "aliases_zh": [
+        "Split-RVQ 是什么意思",
+        "语义码本和声学码本为什么要解耦",
+        "Mimi 12.5 Hz 怎么做到 1.1 kbps"
+      ],
+      "aliases_en": [
+        "why Mimi uses Split-RVQ",
+        "semantic vs acoustic codebook disentanglement",
+        "Mimi 1.1 kbps codec"
+      ],
+      "answer_1line_zh": "如果所有层串在同一条残差链里，第 1 层既要迎合 WavLM 语义蒸馏又要扛波形重建梯度会互相扯皮；拆出独立语义支路与并行声学残差支路后，既方便语言模型预测又保住高音质。",
+      "answer_1line_en": "Distilling semantics into layer 1 while forcing it to carry raw waveform gradients causes interference; splitting a dedicated semantic branch from parallel acoustic residuals satisfies both LM and audio fidelity.",
+      "target_href_zh": "03_neural-codecs-tokenizers.html#sec-3-3",
+      "target_href_en": "03_neural-codecs-tokenizers.html#sec-3-3",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-17",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "为什么流式分块播放生成的声音常常在拼接处“咔嗒”爆音？",
+      "q_en": "Why do chunked streaming vocoders produce audible clicks at chunk boundaries?",
+      "aliases_zh": [
+        "流式合成边界咔嗒声怎么消",
+        "什么是互补 Hann OLA",
+        "分块解码相位跳变"
+      ],
+      "aliases_en": [
+        "why streaming audio clicks between chunks",
+        "complementary Hann OLA",
+        "chunk boundary phase discontinuity"
+      ],
+      "answer_1line_zh": "各音频块独立解码时边界幅值和相位不连续，直接硬拼就会出现脉冲尖峰发出咔嗒声；必须维护因果卷积环形状态缓存，或在交叠区施加和恒为 1 的互补 Hann 淡入淡出窗。",
+      "answer_1line_en": "Independent chunk decoding leaves amplitude and phase jumps at seams that sound like clicks; fix it with causal stateful conv ring buffers or complementary overlap-add cross-fade windows summing to 1.",
+      "target_href_zh": "03_neural-codecs-tokenizers.html#sec-3-5-3",
+      "target_href_en": "03_neural-codecs-tokenizers.html#sec-3-5-3",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-18",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "为什么把 Mimi 的 `(B, Q, T)` 代码用 `reshape` 转成 `(B, T, Q)` 会悄无声息毁掉音质？",
+      "q_en": "Why does using `reshape` instead of `swapaxes` between `(B, Q, T)` and `(B, T, Q)` silently ruin audio?",
+      "aliases_zh": [
+        "reshape 和 transpose 混用事故",
+        "跨开源仓张量轴序报错",
+        "T=Q 静默错位"
+      ],
+      "aliases_en": [
+        "reshape vs swapaxes audio tokens bug",
+        "B Q T to B T Q tensor bug",
+        "silent codebook scrambling"
+      ],
+      "answer_1line_zh": "`reshape` 只改视图不搬内存，会把相邻时间帧的语义码本错塞成当前帧的声学码本，当 T=Q 时程序零报错通过却令重建 SNR 跌破 0 dB；跨仓转轴必须强制用 `swapaxes/transpose`。",
+      "answer_1line_en": "`reshape` reinterprets raw memory without transposing axes, mixing semantic tokens from neighboring frames into acoustic slots—passing silently when T=Q while crashing SNR below 0 dB. Always use `swapaxes`.",
+      "target_href_zh": "21_appendix-symbols-math.html#sec-21-2-1",
+      "target_href_en": "21_appendix-symbols-math.html#sec-21-2-1",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-19",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "CTC 为什么要有 blank（空白符 ∅）？",
+      "q_en": "Why does CTC need a blank symbol (∅)?",
+      "aliases_zh": [
+        "CTC 空白符有什么作用",
+        "CTC 没有 blank 会怎样",
+        "CTC 怎么区分连续重复字母"
+      ],
+      "aliases_en": [
+        "why does CTC need blank token",
+        "CTC blank vs space",
+        "CTC repeated characters apple"
+      ],
+      "answer_1line_zh": "没有 blank 就无法区分“拉长读一个 p”和“apple 里的两个连续 p”，也没法填充静音帧；CTC 折叠规则先合并相邻重复字符再删去 ∅，用 ∅ 当透明隔板才能准确表达连续双字。",
+      "answer_1line_en": "Without blank ∅, CTC cannot distinguish one sustained 'p' from double 'pp' in 'apple' or represent silence; collapsing merges adjacent duplicates first and deletes ∅ afterward, so ∅ acts as a separator.",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-1-1",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-1-1",
+      "related_lab": null,
+      "related_toy": "sim04"
+    },
+    {
+      "id": "qa-20",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "CTC、RNN-T、TDT 和 LLM-ASR 这四代语音识别有什么本质区别？",
+      "q_en": "What is the real difference among CTC, RNN-T, TDT, and LLM-ASR?",
+      "aliases_zh": [
+        "RNN-T 比 CTC 强在哪",
+        "TDT 跳帧加速原理",
+        "LLM-ASR 为什么容易静音幻觉"
+      ],
+      "aliases_en": [
+        "CTC vs RNN-T vs TDT vs LLM-ASR",
+        "why RNN-T beats CTC for streaming",
+        "token duration transducer"
+      ],
+      "answer_1line_zh": "CTC 假设帧间条件独立且要求 T≥U；RNN-T 引入预测网络在二维 (t,u) 格点允许单帧吐多字；TDT 额外预测跳帧步长跳过大片空白提速；LLM-ASR 语义理解最强但流式延迟高且需防静音幻觉。",
+      "answer_1line_en": "CTC assumes frame independence (and needs T≥U); RNN-T adds a 2D (t,u) lattice emitting multiple tokens per frame; TDT skips blank runs via predicted durations; LLM-ASR maximizes context at higher streaming cost.",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-1-2",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-1-2",
+      "related_lab": null,
+      "related_toy": "sim04"
+    },
+    {
+      "id": "qa-21",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "为什么 Whisper 在长时间安静录音里会凭空写出“感谢观看、请订阅”？",
+      "q_en": "Why does Whisper hallucinate 'Thanks for watching' during pure silence?",
+      "aliases_zh": [
+        "ASR 静音幻觉是怎么产生的",
+        "Whisper 空音频乱吐字幕怎么治",
+        "怎么抑制语音识别幻觉"
+      ],
+      "aliases_en": [
+        "why Whisper hallucinates on silence",
+        "ASR silence hallucination fix",
+        "phantom subtitles whisper"
+      ],
+      "answer_1line_zh": "编码器-解码器在静音段失去声学锚点后，解码器退化成纯语言模型，顺着训练集里高频视频片尾字幕的先验概率自由发挥；前置 VAD 切静音 + 压缩比/无声概率门限是标准解。",
+      "answer_1line_en": "When silence removes acoustic signal, the autoregressive decoder falls back on strong YouTube-caption priors from training data; front-end VAD gating and no-speech/compression thresholds curb it.",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-2-3",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-2-3",
+      "related_lab": null,
+      "related_toy": "sim04"
+    },
+    {
+      "id": "qa-22",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "中英混说语音为什么不能直接用英文 WER 来评分？",
+      "q_en": "Why can't you evaluate Chinese-English code-switching ASR with plain WER?",
+      "aliases_zh": [
+        "中英混说怎么算错误率",
+        "MER 混合错误率是什么",
+        "为什么中文不能用空格分词算 WER"
+      ],
+      "aliases_en": [
+        "code-switching ASR metric MER",
+        "why WER fails on Chinese-English speech",
+        "mixed error rate"
+      ],
+      "answer_1line_zh": "中文没有空格，直接按英文空格切词会把一整串汉字当成 1 个大词，错 1 个字就判整句 100% 错；正确口径是 MER（汉字按单字切、英文按整词切）统一算编辑距离。",
+      "answer_1line_en": "Chinese lacks spaces, so whitespace-split WER treats an entire Chinese clause as one giant word; Mixed Error Rate (MER) scores Chinese characters individually and English words whole.",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-2-5",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-2-5",
+      "related_lab": null,
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-23",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "多人同时抢着说话（鸡尾酒会）时，模型怎么做到不张冠李戴？",
+      "q_en": "How do models separate overlapping speakers without swapping who said what?",
+      "aliases_zh": [
+        "PIT 置换不变训练是什么",
+        "SOT 串行输出训练怎么工作",
+        "多人会议说话人日志"
+      ],
+      "aliases_en": [
+        "cocktail party ASR PIT vs SOT",
+        "how speaker diarization handles overlap",
+        "permutation invariant training"
+      ],
+      "answer_1line_zh": "经典方案用 PIT 枚举所有输出通道排列、只给误差最小的配对反传梯度解决归属歧义；现代端到端常改用 SOT，按开口先后插入换人符拼成单条序列直接由注意力解码器输出。",
+      "answer_1line_en": "PIT evaluates every output-to-speaker permutation and backpropagates only the lowest-loss match, whereas modern SOT orders overlapping utterances chronologically with speaker-change tokens in one sequence.",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-4-2",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-4-2",
+      "related_lab": null,
+      "related_toy": "sim04"
+    },
+    {
+      "id": "qa-24",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "自回归语音合成（TTS）为什么有时候会“卡带复读”或者漏字？",
+      "q_en": "Why do autoregressive TTS models sometimes loop like a broken record or skip words?",
+      "aliases_zh": [
+        "TTS 为什么会卡带重复",
+        "暴露偏差是什么",
+        "重复感知采样 RAS 怎么防复读"
+      ],
+      "aliases_en": [
+        "why autoregressive TTS repeats words",
+        "exposure bias in TTS",
+        "repetition-aware sampling RAS"
+      ],
+      "answer_1line_zh": "训练时靠老师喂真实上文（Teacher Forcing），推理时吃自己上一步生成的微偏音频 token 滚雪球（暴露偏差）；加上 RAS 重复感知退避采样或换用流匹配可大幅抑制卡带。",
+      "answer_1line_en": "Exposure bias snowballs when inference feeds back its own slightly imperfect acoustic tokens instead of teacher-forced ground truth; Repetition-Aware Sampling (RAS) or flow matching breaks the loop.",
+      "target_href_zh": "05_tts-speech-generation.html#sec-5-1-1",
+      "target_href_en": "05_tts-speech-generation.html#sec-5-1-1",
+      "related_lab": "lab03",
+      "related_toy": null
+    },
+    {
+      "id": "qa-25",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "为什么 OT-CFM（流匹配）只要几步就能合成清晰语音，而传统扩散要几十上百步？",
+      "q_en": "Why does OT-CFM flow matching synthesize crisp speech in a few steps while DDPM needs dozens?",
+      "aliases_zh": [
+        "流匹配比扩散快在哪",
+        "直线传输路径是什么",
+        "Sway Sampling 摇摆调度原理"
+      ],
+      "aliases_en": [
+        "why flow matching is faster than diffusion",
+        "OT-CFM straight trajectory",
+        "sway sampling TTS"
+      ],
+      "answer_1line_zh": "传统扩散走的是弯曲的随机曲线，步子迈大就会偏出轨道；OT-CFM 把噪声到目标声音连成一条笔直匀速直线，速度场几乎恒定，配合前密后疏的 Sway 调度 8–16 步甚至 2–4 步蒸馏即可出声。",
+      "answer_1line_en": "Classic diffusion traces curved stochastic trajectories that break under big steps, whereas OT-CFM learns a straight, constant-velocity path from noise to audio—working cleanly in very few Euler steps.",
+      "target_href_zh": "05_tts-speech-generation.html#sec-5-2-1",
+      "target_href_en": "05_tts-speech-generation.html#sec-5-2-1",
+      "related_lab": "lab03",
+      "related_toy": null
+    },
+    {
+      "id": "qa-26",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "TTS 里调高 CFG 引导权重为什么反而会出现金属刺耳爆音？",
+      "q_en": "Why does cranking up CFG guidance scale make synthesized speech sound metallic and harsh?",
+      "aliases_zh": [
+        "CFG 权重设多大合适",
+        "w_cfg 太高为什么削波过冲",
+        "无分类器引导副作用"
+      ],
+      "aliases_en": [
+        "why high CFG causes metallic audio",
+        "optimal w_cfg range for TTS",
+        "classifier-free guidance overshoot"
+      ],
+      "answer_1line_zh": "CFG 把“有条件 − 无条件”的差向量放大 w_cfg 倍外推；适中（2.0–4.5）能抓稳吐字和音色，拉到 7–8 以上会把频谱峰值推出正常范围引发削波与高频金属嘶嘶声。",
+      "answer_1line_en": "CFG extrapolates the conditional-minus-unconditional difference by w_cfg; moderate scales (2.0–4.5) sharpen diction, but pushing toward 7–8 overshoots spectral peaks into metallic clipping.",
+      "target_href_zh": "05_tts-speech-generation.html#sec-5-2-4",
+      "target_href_en": "05_tts-speech-generation.html#sec-5-2-4",
+      "related_lab": "lab03",
+      "related_toy": null
+    },
+    {
+      "id": "qa-27",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "为什么 TTS 明明模型很大，还是经常把中文多音字念错？",
+      "q_en": "Why do even large TTS models still mispronounce polyphones and numbers?",
+      "aliases_zh": [
+        "TTS 多音字怎么解决",
+        "G2P 字素到音素转换是什么",
+        "为什么把 2026 念错"
+      ],
+      "aliases_en": [
+        "how TTS fixes heteronyms and polyphones",
+        "what is G2P frontend",
+        "TTS text normalization"
+      ],
+      "answer_1line_zh": "纯端到端字符输入在长尾专名、多音字（如“银行/行走”）和符号读法上仍会撞统计盲区；工业级 TTS 需前置三层文本卫生层：口语改写、上下文 G2P 候选掩码与非法 token 硬屏蔽。",
+      "answer_1line_en": "End-to-end character inputs still trip on rare heteronyms, symbols, and numbers; production TTS pairs text normalization with context-aware G2P disambiguation and decoding token masks.",
+      "target_href_zh": "05_tts-speech-generation.html#sec-5-3-1",
+      "target_href_en": "05_tts-speech-generation.html#sec-5-3-1",
+      "related_lab": null,
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-28",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "多码本音频为什么不能直接“展平”排成一条队喂进 Transformer？",
+      "q_en": "Why can't we just flatten all 8 audio codebooks into one long Transformer sequence?",
+      "aliases_zh": [
+        "Delay Pattern 延迟排布为什么省算力",
+        "RQ-Transformer 是什么",
+        "8 层码本展平为什么会爆显存"
+      ],
+      "aliases_en": [
+        "why flattening RVQ codebooks explodes compute",
+        "MusicGen delay pattern vs RQ-Transformer",
+        "multi-stream audio LM"
+      ],
+      "answer_1line_zh": "把 Q=8 层展平会把序列拉长 8 倍、二次注意力算力暴涨 64 倍且 KV 缓存撑爆；改用 Delay Pattern 错拍并行或 Moshi 的时间+深度双层 RQ-Transformer，可在不拉长主干步数下保住层间因果。",
+      "answer_1line_en": "Flattening Q=8 codebooks lengthens the sequence 8x and multiplies quadratic attention cost by 64x; Delay Patterns and two-level RQ-Transformers keep backbone length at T while preserving causal coupling.",
+      "target_href_zh": "06_multistream-omni-architectures.html#sec-6-1-1",
+      "target_href_en": "06_multistream-omni-architectures.html#sec-6-1-1",
+      "related_lab": "lab02",
+      "related_toy": null
+    },
+    {
+      "id": "qa-29",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "Qwen-Omni 的 Thinker–Talker 双脑和 3D TMRoPE 到底解决了什么难题？",
+      "q_en": "What problems do Thinker–Talker decoupling and 3D TMRoPE solve in Qwen-Omni?",
+      "aliases_zh": [
+        "Thinker-Talker 架构为什么好用",
+        "TMRoPE 怎么把音画时间对准",
+        "为什么不能用一个头直接出语音"
+      ],
+      "aliases_en": [
+        "Thinker-Talker architecture explained",
+        "how 3D TMRoPE syncs audio and video",
+        "Qwen-Omni backbone design"
+      ],
+      "answer_1line_zh": "Thinker 专注跨模态深度推理、Talker 轻量流式发声，彻底消除文字推理和声学合成抢梯度引发的语音税；3D TMRoPE 把文字、音频和视频钉在统一的 40/80 ms 物理墙钟上防止音画错位。",
+      "answer_1line_en": "Splitting heavy reasoning (Thinker) from lightweight speech synthesis (Talker) stops audio training from degrading text IQ, while 3D TMRoPE locks text, audio, and video onto one shared physical wall clock.",
+      "target_href_zh": "06_multistream-omni-architectures.html#sec-6-3-1",
+      "target_href_en": "06_multistream-omni-architectures.html#sec-6-3-1",
+      "related_lab": "lab02",
+      "related_toy": null
+    },
+    {
+      "id": "qa-30",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "为什么音频大模型写越长的思维链（Audio-CoT），回答反而越容易出错？",
+      "q_en": "Why does longer Chain-of-Thought (Audio-CoT) sometimes make audio reasoning worse?",
+      "aliases_zh": [
+        "声学思维链倒置扩展是什么",
+        "音频 CoT 为什么越想越错",
+        "怎么防止音频推理幻觉"
+      ],
+      "aliases_en": [
+        "audio chain of thought inverted scaling",
+        "why long CoT hurts audio QA",
+        "grounding audio reasoning"
+      ],
+      "answer_1line_zh": "纯文字思考链越写越长，早期音频 token 分到的注意力权重被不断稀释，模型渐渐靠脑补文字常识编造没听过的声音（倒置扩展）；需用工具回听或 MGRD 时间戳锚定把注意力拉回声学证据。",
+      "answer_1line_en": "Verbose ungrounded text thoughts steadily dilute attention over early audio tokens until the model hallucinates from text priors alone—known as inverted scaling; timestamp grounding (MGRD) or re-listening tools fix it.",
+      "target_href_zh": "07_audio-understanding-reasoning.html#sec-7-4-1",
+      "target_href_en": "07_audio-understanding-reasoning.html#sec-7-4-1",
+      "related_lab": "lab05",
+      "related_toy": null
+    },
+    {
+      "id": "qa-31",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "AI 听复杂声音时为什么经常“数错敲门声次数”或分不清谁先谁后？",
+      "q_en": "Why do audio LLMs miscount knocks or get event ordering wrong?",
+      "aliases_zh": [
+        "音频大模型三大感知盲区",
+        "时序盲和计数塌陷是什么",
+        "复调幻觉是什么"
+      ],
+      "aliases_en": [
+        "audio LLM perception blindspots",
+        "why audio models fail at counting sounds",
+        "temporal blindness in audio LLMs"
+      ],
+      "answer_1line_zh": "全局池化与粗糙下采样抹平了短瞬态边界，导致三大结构盲区：时序盲（颠倒先后）、计数塌陷（3 声变 5 声）和复调幻觉（重叠乐器串认）；需细粒度帧对齐与针对性硬负样本训练。",
+      "answer_1line_en": "Aggressive temporal pooling blurs sharp event boundaries, creating three structural blindspots—temporal blindness, counting collapse, and polyphonic hallucination—requiring finer frame alignment and hard negatives.",
+      "target_href_zh": "07_audio-understanding-reasoning.html#sec-7-2-3",
+      "target_href_en": "07_audio-understanding-reasoning.html#sec-7-2-3",
+      "related_lab": null,
+      "related_toy": "sim02"
+    },
+    {
+      "id": "qa-32",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "视频自动配音（V2A Foley）怎么卡准画面里的脚步声和关门声？",
+      "q_en": "How does video-to-audio (Foley) sync footsteps and door slams to exact video frames?",
+      "aliases_zh": [
+        "视频配音音画怎么对齐",
+        "Dual-CFG 双引导有什么用",
+        "声音早了和晚了哪个更难受"
+      ],
+      "aliases_en": [
+        "how video-to-audio syncs foley sounds",
+        "Dual-CFG text and video guidance",
+        "ITU-R BT.1359 lip sync"
+      ],
+      "answer_1line_zh": "通过把视频帧时钟映射到共享 RoPE/TMRoPE 并用 Dual-CFG 分别调控文字语义和视觉同步拉力，把起音误差压进 ITU-R BT.1359 容忍窗（音频滞后宽于提前）以内。",
+      "answer_1line_en": "By aligning video frames onto shared rotary time clocks and using Dual-CFG to balance text semantics against visual sync, keeping onset error inside the asymmetric ITU-R BT.1359 window.",
+      "target_href_zh": "08_music-sfx-av-generation.html#sec-8-3-1",
+      "target_href_en": "08_music-sfx-av-generation.html#sec-8-3-1",
+      "related_lab": "lab03",
+      "related_toy": "sim16"
+    },
+    {
+      "id": "qa-33",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "怎么一句话从嘈杂混音里单独“抠”出吉他声或某个人声？",
+      "q_en": "How can a model extract just the guitar or one speaker from a noisy mix using a text prompt?",
+      "aliases_zh": [
+        "提示驱动通用声源分离原理",
+        "SAM Audio 怎么工作",
+        "SI-SDR 分离指标是什么"
+      ],
+      "aliases_en": [
+        "promptable audio separation",
+        "Meta SAM Audio explained",
+        "extract instrument with text prompt"
+      ],
+      "answer_1line_zh": "像音频版抠图（如 SAM Audio）：把自然语言提示、视频目标掩码或时间锚点作为条件注入双轨流匹配/掩码网络，预测目标与残差两轨并满足混音守恒，用尺度不变的 SI-SDR 评估干净度。",
+      "answer_1line_en": "Models like SAM Audio condition a dual-track flow or masking network on text, visual masks, or time spans to split target plus residual while conserving the mix, scored with gain-invariant SI-SDR.",
+      "target_href_zh": "08_music-sfx-av-generation.html#sec-8-4-1",
+      "target_href_en": "08_music-sfx-av-generation.html#sec-8-4-1",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-34",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "全双工怎么区分“嗯嗯/对”这种礼貌附和和真正的插话打断？",
+      "q_en": "How does a full-duplex system tell polite 'uh-huh' backchannels apart from real barge-ins?",
+      "aliases_zh": [
+        "全双工怎么区分附和和真打断",
+        "怎么避免说个嗯就把 AI 吓停",
+        "TOR 和 BAR 指标是什么"
+      ],
+      "aliases_en": [
+        "backchannel vs barge-in detection",
+        "prevent AI stopping on uh-huh",
+        "full duplex interruption handling"
+      ],
+      "answer_1line_zh": "纯声学 VAD 听到一点声音就会误停；现代全双工引入五态机里的 DUAL 重叠态和语义端点判别，综合能量时长、短附和词语义与语调走势：听见“嗯/好”保持续说（高 BAR），听见实质改口才在 150 ms 内退让。",
+      "answer_1line_en": "Naive acoustic VAD stops on any sound; modern full-duplex engines use a DUAL overlap state with semantic/prosodic classifiers so brief 'uh-huh' cues keep playback flowing (high BAR) while substantive cut-ins yield within ~150 ms.",
+      "target_href_zh": "09_full-duplex-dialogue.html#sec-9-1-3",
+      "target_href_en": "09_full-duplex-dialogue.html#sec-9-1-3",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-35",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "怎么做低延迟语音 Agent？",
+      "q_en": "How do you architect a low-latency production Voice Agent?",
+      "aliases_zh": [
+        "低延迟语音智能体架构怎么搭",
+        "怎么把语音对话延迟压到 500ms 以内",
+        "WebRTC 和 WebSocket 选哪个"
+      ],
+      "aliases_en": [
+        "how to build a low latency voice agent",
+        "voice agent under 500ms V2V",
+        "WebRTC vs WebSocket for voice AI"
+      ],
+      "answer_1line_zh": "核心四招：① 传输层优先 WebRTC (UDP) 躲开 TCP 队头阻塞；② 前端用语义 EOT 替代死等静音并开启投机预生成；③ 流式子句合成或原生全双工 S2S 把 V2V 压进 320–410 ms；④ 慢工具交给异步“小脑-大脑”双系统边垫话边执行。",
+      "answer_1line_en": "Four pillars: (1) use WebRTC/UDP to avoid TCP head-of-line blocking, (2) replace fixed silence timers with semantic EOT and speculative pre-generation, (3) stream chunked TTS or native S2S for 320–410 ms V2V, and (4) offload slow tools to an async cerebellum-brain loop.",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-1-1",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-1-1",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-36",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "为什么真人聊天停顿只有 200 毫秒，而传统语音助手总要冷场 1 秒多？",
+      "q_en": "Why do humans reply in ~200 ms while classic voice assistants stall for over a second?",
+      "aliases_zh": [
+        "为什么对讲机式语音助手这么慢",
+        "200 ms 人类轮次转换悖论",
+        "V2V 延迟瀑布拆解"
+      ],
+      "aliases_en": [
+        "why voice assistants feel slow",
+        "200ms human turn taking gap",
+        "cascade V2V latency waterfall"
+      ],
+      "answer_1line_zh": "传统级联像对讲机，必须串行等静音确认（300 ms）→ ASR（200 ms）→ LLM 首字（350 ms）→ TTS 首音（220 ms）→ 网络（80 ms），叠出约 1,150 ms；人类则在对方说完前几百毫秒就开始预判准备接话。",
+      "answer_1line_en": "Classic cascades run strictly in series—VAD silence wait (300 ms) + ASR (200 ms) + LLM TTFT (350 ms) + TTS (220 ms) + network (80 ms) ≈ 1,150 ms—whereas humans predict turn endings before the speaker finishes.",
+      "target_href_zh": "09_full-duplex-dialogue.html#sec-9-1-1",
+      "target_href_en": "09_full-duplex-dialogue.html#sec-9-1-1",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-37",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "用户刚喘口气想下半句，AI 为什么老爱半路抢话？",
+      "q_en": "Why does my voice bot keep interrupting users mid-sentence when they pause to think?",
+      "aliases_zh": [
+        "用户停顿喘气 AI 抢话怎么治",
+        "什么是语义端点检测 EOT",
+        "VAD 尾挂超时怎么调"
+      ],
+      "aliases_en": [
+        "voice bot interrupts during thinking pause",
+        "semantic end of turn EOT",
+        "fix premature barge-in"
+      ],
+      "answer_1line_zh": "固定静音超时（如 400 ms）根本分不清“说完句号”还是“说到一半卡壳思考”；换用语义+韵律 EOT 预测器检测句法是否完整和尾音是否降调，在未说完时动态延长等待窗口即可大幅降低抢话率 TOR。",
+      "answer_1line_en": "Fixed silence timers cannot distinguish a finished question from a mid-thought pause; semantic/prosodic End-of-Turn (EOT) models check syntactic completeness and falling pitch to stretch wait time automatically.",
+      "target_href_zh": "09_full-duplex-dialogue.html#sec-9-2-2",
+      "target_href_en": "09_full-duplex-dialogue.html#sec-9-2-2",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-38",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "Moshi 的双流并行和 MiniCPM-o 的时分复用（TDM）全双工怎么选？",
+      "q_en": "How do Moshi's dual-channel parallel stream and MiniCPM-o's TDM full-duplex compare?",
+      "aliases_zh": [
+        "Moshi 锁步双流原理",
+        "时分复用 TDM 全双工是什么",
+        "双流和单流全双工哪个好"
+      ],
+      "aliases_en": [
+        "Moshi dual stream vs TDM full duplex",
+        "MiniCPM-o duplex architecture",
+        "full duplex neural architectures"
+      ],
+      "answer_1line_zh": "锁步双流把用户和系统音轨在同一 12.5 Hz 网格并行输入输出，原生处理任意重叠双讲；时分复用（TDM）在单条自回归序列里按微时间片交替听/说，能直接复用现成单流全模态基座且更省端侧显存。",
+      "answer_1line_en": "Lockstep dual-stream models process user and system audio in parallel at 12.5 Hz for arbitrary overlap, while TDM alternates brief listen/speak slots in one stream to reuse standard omni backbones cleanly on edge devices.",
+      "target_href_zh": "09_full-duplex-dialogue.html#sec-9-3-5",
+      "target_href_en": "09_full-duplex-dialogue.html#sec-9-3-5",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-39",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "AI 正在查航班时用户突然改口说“算了查火车”，怎么防止旧查询结果串台念出来？",
+      "q_en": "When a user cancels a flight search mid-call to ask for trains, how do we stop stale tool replies from colliding?",
+      "aliases_zh": [
+        "语音助手调工具串台怎么防",
+        "TaskLedger 代际围栏是什么",
+        "异步工具调用改口取消"
+      ],
+      "aliases_en": [
+        "stale async tool call voice agent",
+        "TaskLedger execution generation fencing",
+        "cancel tool on user barge-in"
+      ],
+      "answer_1line_zh": "靠 `TaskLedger` 执行代际围栏：用户每次改口就把主任务代际号 g_j 加 1；后台旧工具就算几秒后才返回，在投递闸口一核对发现其代际 r < g_j 就直接静默丢弃，绝不串台。",
+      "answer_1line_en": "Use execution-generation fencing (TaskLedger): increment generation g_j on every user pivot, and silently drop any late async tool result arriving with stale stamp r < g_j at the delivery gate.",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-1-3",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-1-3",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-40",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "用户打断 AI 之后，为什么 AI 经常“以为自己把整段话都说完了”？",
+      "q_en": "After a user interrupts the AI mid-sentence, why does the AI think it finished saying the whole paragraph?",
+      "aliases_zh": [
+        "什么是幻影上下文",
+        "打断后怎么精确回滚历史记忆",
+        "为什么 TTS 生成太快反而坏事"
+      ],
+      "aliases_en": [
+        "what is phantom context in voice agents",
+        "truncate chat history on barge-in",
+        "unplayed audio context rollback"
+      ],
+      "answer_1line_zh": "因为 TTS 往往比实时播快几倍，早已把后半句写进服务端对话历史排队等播（幻影上下文）；打断时必须依据客户端声卡实际播放确认毫秒游标，精确裁剪用户压根没听见的那段未播记忆。",
+      "answer_1line_en": "Fast TTS pre-generates sentences ahead of real-time playback and logs them into history; on barge-in you must read the client's playback cursor and roll back every generated-but-unheard token.",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-3-2",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-3-2",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-41",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "为什么戴上蓝牙耳机一开语音通话，AI 声音瞬间变得像老式座机一样发闷？",
+      "q_en": "Why does audio suddenly sound muffled like an old phone the second I turn on my Bluetooth mic?",
+      "aliases_zh": [
+        "蓝牙耳机通话变糊原因",
+        "什么是蓝牙 HFP 降级陷阱",
+        "为什么听歌清晰打电话就糊"
+      ],
+      "aliases_en": [
+        "Bluetooth headset muffled when mic active",
+        "HFP vs A2DP voice agent trap",
+        "Bluetooth 8kHz narrowband drop"
+      ],
+      "answer_1line_zh": "经典蓝牙协议不支持高保真 A2DP 同时开双向麦，一旦启用上行麦克风会强制切到 HFP 免提窄带模式（8/16 kHz），高频清辅音全被削光；工程上需引导切用设备内建麦或支持 LE Audio 的信道。",
+      "answer_1line_en": "Classic Bluetooth cannot run stereo A2DP with an active mic, automatically dropping to 8/16 kHz HFP narrowband and wiping out crisp highs; route mic input through the host device or LE Audio when possible.",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-3-3",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-3-3",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-42",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "做实时语音 Agent，到底是直接买商业 API 还是自己租 GPU 部署划算？",
+      "q_en": "For a live Voice Agent, when is self-hosting GPUs cheaper than paying for commercial APIs?",
+      "aliases_zh": [
+        "语音智能体每分钟成本怎么算",
+        "自建 GPU 盈亏平衡点是多少",
+        "商业语音 API 三轨计费"
+      ],
+      "aliases_en": [
+        "voice agent cost per minute",
+        "self-hosting GPU vs commercial voice API breakeven",
+        "voice AI unit economics"
+      ],
+      "answer_1line_zh": "别忘了算昼夜 3:1–5:1 峰谷有效利用率（约 35%）与双卡跨区热备保底费！按 2026-12 三轨核算，月通话量通常要越过约 34.7 万～111.9 万分钟的盈亏平衡线 M*，自建集群才真正比商用 API 省钱。",
+      "answer_1line_en": "Factoring in 35% diurnal utilization and dual-GPU HA floors, self-hosting typically only beats commercial APIs once monthly traffic crosses ~347k–1.12M minutes (M*).",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-4-2",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-4-2",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-43",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "开源 MIT 模型为什么商用还会踩雷？",
+      "q_en": "Why can a 'MIT-licensed' open-source speech model still be a commercial legal landmine?",
+      "aliases_zh": [
+        "开源语音模型商用合规坑",
+        "MIT 协议为什么不能直接商用",
+        "四层许可传染门禁是什么"
+      ],
+      "aliases_en": [
+        "why MIT speech model can fail commercial audit",
+        "four-layer commercial license gate",
+        "open source audio dataset license contamination"
+      ],
+      "answer_1line_zh": "合规遵循“四层最短板”逻辑：代码写 MIT 只过第 1 层，如果权重带 NC 限制、底层训练音频含 CC-BY-NC/学术非商语料，或缺少说话人知情同意证明与内置 GPL 依赖，整条商用栈都会被一票否决。",
+      "answer_1line_en": "Commercial compliance is weakest-link across 4 layers: an MIT repo badge only clears code—non-commercial weights, NC-tainted training audio shards, missing speaker consent, or embedded GPL deps still veto commercial use.",
+      "target_href_zh": "11_data-engineering-and-multimodal-pretraining.html#sec-11-2-2",
+      "target_href_en": "11_data-engineering-and-multimodal-pretraining.html#sec-11-2-2",
+      "related_lab": null,
+      "related_toy": "sim13"
+    },
+    {
+      "id": "qa-44",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "DPO 为什么会让语音越说越快（甚至吞字抢话）？",
+      "q_en": "Why does DPO make speech models talk faster and faster—or clip endings?",
+      "aliases_zh": [
+        "DPO 长度偏置翻号陷阱",
+        "为什么偏好对齐后语速飙升",
+        "SimPO 怎么修 DPO 长度偏置"
+      ],
+      "aliases_en": [
+        "why DPO speeds up speech",
+        "DPO length bias flip in audio",
+        "SimPO length normalization audio"
+      ],
+      "answer_1line_zh": "原始 DPO 对整句所有音频 token 的对数似然比直接求和而不除以长度；30 秒音频长达数百上千帧，求和放大了长度项导致奖励翻号，模型会靠缩短时长、加快语速偷分；换用长度归一的 SimPO 即可根治。",
+      "answer_1line_en": "Standard DPO sums log-prob ratios across all tokens without dividing by length; over long audio sequences this creates a length-bias sign flip that rewards rushing/truncation, fixed by length-normalized SimPO.",
+      "target_href_zh": "12_multimodal-sft-and-preference.html#sec-12-3-1",
+      "target_href_en": "12_multimodal-sft-and-preference.html#sec-12-3-1",
+      "related_lab": "lab05",
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-45",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "GRPO 为什么会像“机场广播念经”一样失去感情？",
+      "q_en": "Why can GRPO make speech sound like a flat, robotic airport announcement?",
+      "aliases_zh": [
+        "GRPO 刷分变机械腔原因",
+        "单一 WER 奖励投机是什么",
+        "音频强化学习怎么保自然度"
+      ],
+      "aliases_en": [
+        "why GRPO causes robotic airport-announcer voice",
+        "WER reward hacking in audio RL",
+        "composite reward GRPO TTS"
+      ],
+      "answer_1line_zh": "只拿 ASR 字错率（WER）当单一奖励时，模型很快发现“把每个字念得像机场播音员一样平直呆板、压掉情绪和停顿”最容易被识别器打满分（奖励投机）；必须联合韵律、音色相似与自然度多目标奖励并用 KL 锚定。",
+      "answer_1line_en": "When WER is the sole reward, GRPO discovers that a monotonous, emotionless 'airport-announcer' cadence maximizes ASR accuracy (reward hacking); fix it with composite prosody/timbre rewards and k3 KL anchoring.",
+      "target_href_zh": "13_audio-reinforcement-learning.html#sec-13-2-1",
+      "target_href_en": "13_audio-reinforcement-learning.html#sec-13-2-1",
+      "related_lab": "lab05",
+      "related_toy": null
+    },
+    {
+      "id": "qa-46",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "训语音模型时为什么要按 15%～50% 混回纯文本语料？",
+      "q_en": "Why do we mix 15–50% pure text back into audio training?",
+      "aliases_zh": [
+        "灾难性遗忘怎么防",
+        "文本回放比例设多少合适",
+        "MoLoRA 怎么防音频撞坏文本"
+      ],
+      "aliases_en": [
+        "text replay ratio anti-forgetting",
+        "catastrophic forgetting in speech LLMs",
+        "MoLoRA modality isolation"
+      ],
+      "answer_1line_zh": "纯灌音频梯度会把底座原本的数学、代码和指令推理权重冲垮；均衡 SFT 混回 15%–30% 纯文本（持续预训练或重音频 LoRA 约 50%）就像压舱石，配合 MoLoRA 模态隔离可牢牢守住语言智商。",
+      "answer_1line_en": "Heavy audio gradients overwrite text reasoning weights; mixing 15–30% pure text for balanced SFT (~50% for continual pretraining or heavy-audio LoRA) plus MoLoRA isolation preserves base intelligence.",
+      "target_href_zh": "12_multimodal-sft-and-preference.html#sec-12-1-2",
+      "target_href_en": "12_multimodal-sft-and-preference.html#sec-12-1-2",
+      "related_lab": null,
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-47",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "网上海量野生录音怎么清洗，才能既干净又不把稀有口音全删光？",
+      "q_en": "How do you clean wild web audio without wiping out rare accents and quiet speakers?",
+      "aliases_zh": [
+        "野生音频六阶段清洗漏斗",
+        "DNSMOS 门限设多少合适",
+        "音频怎么去重防测试集污染"
+      ],
+      "aliases_en": [
+        "wild audio cleaning pipeline",
+        "DNSMOS threshold tradeoff",
+        "acoustic MinHash LSH dedup"
+      ],
+      "answer_1line_zh": "用六阶段清洗漏斗，结合 DNSMOS（如 3.0 拐点）平衡产出率与纯度，并用声学 MinHash+LSH 在线性时间剔除近似重复、按说话人互斥切分防止训练与评测泄漏。",
+      "answer_1line_en": "Run a 6-stage pipeline tuned to the DNSMOS yield-purity knee (~3.0), deduplicate at scale with acoustic MinHash+LSH, and enforce speaker-disjoint splits so test voices never leak into training.",
+      "target_href_zh": "11_data-engineering-and-multimodal-pretraining.html#sec-11-3-1",
+      "target_href_en": "11_data-engineering-and-multimodal-pretraining.html#sec-11-3-1",
+      "related_lab": null,
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-48",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "为什么变长序列打包（Packing）漏传 `cu_seqlens` 会引发说话人串音事故？",
+      "q_en": "Why does forgetting `cu_seqlens` in sequence packing cause cross-speaker leakage?",
+      "aliases_zh": [
+        "序列打包 varlen 是什么",
+        "cu_seqlens 有什么用",
+        "块对角注意力掩码"
+      ],
+      "aliases_en": [
+        "what is cu_seqlens in FlashAttention",
+        "zero-padding sequence packing leakage",
+        "block diagonal causal mask"
+      ],
+      "answer_1line_zh": "变长打包把多条不等长录音首尾拼成一条长序列省掉 `<pad>` 算力；如果漏传记录每条边界的 `cu_seqlens`，后面说话人的注意力会直接跨界看到前一条陌生人的录音造成严重串音。",
+      "answer_1line_en": "Packing concatenates unrelated clips end-to-end to eliminate pad waste; without `cu_seqlens` enforcing block-diagonal masks, later clips attend straight across boundaries into earlier speakers.",
+      "target_href_zh": "11_data-engineering-and-multimodal-pretraining.html#sec-11-3-3",
+      "target_href_en": "11_data-engineering-and-multimodal-pretraining.html#sec-11-3-3",
+      "related_lab": null,
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-49",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "如果全拿 AI 合成语音循环训练下一代模型，会发生什么？",
+      "q_en": "What happens if you recursively train new speech models on AI-generated audio?",
+      "aliases_zh": [
+        "合成数据模型塌缩是什么",
+        "递归自训为什么音色变单调",
+        "合成语料安全占比"
+      ],
+      "aliases_en": [
+        "recursive synthetic audio model collapse",
+        "prosody homogenization synthetic TTS",
+        "synthetic data mixing limit"
+      ],
+      "answer_1line_zh": "迭代两三代就会触发模型塌缩与韵律同质化：真实口语里丰富的口音、气口和微情感尾巴不断被截断，所有声音越训越趋同干瘪；必须以真实人类录音为底盘锚定并严控合成比例。",
+      "answer_1line_en": "Recursive self-training triggers model collapse and prosody homogenization: rare accents, breathiness, and expressive tails vanish within generations, so real human recordings must anchor the mix.",
+      "target_href_zh": "11_data-engineering-and-multimodal-pretraining.html#sec-11-4-3",
+      "target_href_en": "11_data-engineering-and-multimodal-pretraining.html#sec-11-4-3",
+      "related_lab": null,
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-50",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "为什么稀疏 MoE 模型跑 GRPO 容易梯度炸裂，而 GSPO 能稳住？",
+      "q_en": "Why does GRPO blow up on sparse MoE audio models, and how does GSPO stabilize it?",
+      "aliases_zh": [
+        "GSPO 和 GRPO 有什么区别",
+        "MoE 强化学习路由抖动",
+        "序列级几何均值重要性比率"
+      ],
+      "aliases_en": [
+        "GSPO vs GRPO for MoE models",
+        "why MoE RL training is unstable",
+        "sequence-level importance ratio"
+      ],
+      "answer_1line_zh": "MoE 模型每步只激活少数专家，微调后哪怕个别 token 换了专家，token 级重要性比率就会瞬间飙出极端毛刺；GSPO 把比率提升到整句长度归一的几何均值，把单步路由毛刺平滑掉。",
+      "answer_1line_en": "In sparse MoE, tiny policy updates flip token-level expert routing and cause massive ratio spikes; GSPO replaces noisy per-token ratios with a length-normalized sequence geometric mean.",
+      "target_href_zh": "13_audio-reinforcement-learning.html#sec-13-2-2",
+      "target_href_en": "13_audio-reinforcement-learning.html#sec-13-2-2",
+      "related_lab": "lab05",
+      "related_toy": null
+    },
+    {
+      "id": "qa-51",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "GRPO 训练时遇到“零方差梯度坍塌”是怎么回事？",
+      "q_en": "What is zero-variance advantage collapse during GRPO training?",
+      "aliases_zh": [
+        "GRPO 零方差坍塌怎么修",
+        "为什么一组采样全对或全错没梯度",
+        "动态过滤与难度课程"
+      ],
+      "aliases_en": [
+        "GRPO zero variance collapse",
+        "why binary rewards stall GRPO",
+        "all pass all fail GRPO group"
+      ],
+      "answer_1line_zh": "同一提示采样的 G 条轨迹在二值奖励下全对（全 1）或全错（全 0）时，组内标准差 σ_R = 0，所有样本优势归零，整批算力完全空转；需动态剔除零方差组、配连续细粒度奖励或难度分桶。",
+      "answer_1line_en": "When every rollout in a prompt group scores identically (all 1s or all 0s), group std σ_R = 0 makes all advantages zero and wastes the batch; fix via dynamic group filtering, denser rewards, or difficulty curricula.",
+      "target_href_zh": "13_audio-reinforcement-learning.html#sec-13-2-1",
+      "target_href_en": "13_audio-reinforcement-learning.html#sec-13-2-1",
+      "related_lab": "lab05",
+      "related_toy": null
+    },
+    {
+      "id": "qa-52",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "DiffRO 是怎么把听写/情感打分器的梯度直接传给离散音频 token 的？",
+      "q_en": "How does DiffRO backpropagate reward gradients directly through discrete audio tokens?",
+      "aliases_zh": [
+        "DiffRO 可微奖励优化原理",
+        "Gumbel-Softmax 温度调多低好",
+        "DiffRO 为什么比采样 RL 省算力"
+      ],
+      "aliases_en": [
+        "how DiffRO works",
+        "Gumbel-Softmax audio RL",
+        "differentiable reward optimization speech"
+      ],
+      "answer_1line_zh": "DiffRO 用直通 Gumbel-Softmax 把离散采样松弛成可微旁路，让冻结的 ASR/情感判别器梯度直传语言主干，省掉海量反复采样；但 Gumbel 温度 T_g 不能压太低，否则梯度方差会剧烈放大。",
+      "answer_1line_en": "DiffRO uses straight-through Gumbel-Softmax so gradients from frozen ASR or emotion models flow directly through discrete tokens without heavy rollouts—just avoid setting temperature T_g too low or variance spikes.",
+      "target_href_zh": "13_audio-reinforcement-learning.html#sec-13-2-3",
+      "target_href_en": "13_audio-reinforcement-learning.html#sec-13-2-3",
+      "related_lab": "lab05",
+      "related_toy": null
+    },
+    {
+      "id": "qa-53",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "强化学习练好全双工打断时机时，怎么防止把问答智商练坏？",
+      "q_en": "How do you RL-tune full-duplex interruption timing without hurting conversational IQ?",
+      "aliases_zh": [
+        "DuplexPO 关键窗口原理",
+        "全双工对齐为什么会掉智商",
+        "怎么兼顾打断礼仪和语义回答"
+      ],
+      "aliases_en": [
+        "DuplexPO critical window masking",
+        "tune barge-in without hurting QA",
+        "full duplex RL alignment"
+      ],
+      "answer_1line_zh": "DuplexPO 只在打断、交接和附和那几百毫秒的“动力学关键窗口”内打开四因子策略梯度，其余正常回答片段关闭该项梯度，做到打断收声更利落的同时保护语义推理能力。",
+      "answer_1line_en": "DuplexPO activates its four-factor turn-dynamics RL objective strictly inside millisecond barge-in, handoff, and backchannel windows, leaving general QA responses uncorrupted.",
+      "target_href_zh": "13_audio-reinforcement-learning.html#sec-13-3-1",
+      "target_href_en": "13_audio-reinforcement-learning.html#sec-13-3-1",
+      "related_lab": "lab05",
+      "related_toy": null
+    },
+    {
+      "id": "qa-54",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么量化到 INT4 会有电流声？",
+      "q_en": "Why does quantizing an audio model to INT4 introduce harsh electrical buzzing?",
+      "aliases_zh": [
+        "INT4 量化为什么出滋滋电流声",
+        "为什么声码器不能压到 INT4",
+        "什么是量化词义盲点"
+      ],
+      "aliases_en": [
+        "why INT4 audio quantization buzzes",
+        "never quantize vocoder to INT4",
+        "quantization lexical blindspot"
+      ],
+      "answer_1line_zh": "神经声码器的二阶海森曲率迹比语言主干高出几个数量级，权重和激活极度怕量化舍入；盲目全链路压 INT4 虽然文字 WER 看着没涨（量化词义盲点），但波形谐波会被磨成滋滋金属电流声——必须做三子系统异构混合精度保护声码器。",
+      "answer_1line_en": "Neural vocoders have vastly higher Hessian curvature sensitivity than LLM layers: blanket INT4 leaves ASR WER looking fine (the lexical blindspot) while shredding waveform harmonics into electrical buzz—protect the vocoder with heterogeneous mixed precision.",
+      "target_href_zh": "14_streaming-serving-edge.html#sec-14-3",
+      "target_href_en": "14_streaming-serving-edge.html#sec-14-3",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-55",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么 H100 单路解码算力利用率不到 1%？",
+      "q_en": "Why does single-stream audio decoding utilize less than 1% of an H100 GPU's compute?",
+      "aliases_zh": [
+        "H100 单路解码为什么算力空转",
+        "Roofline 拐点 I* 怎么算",
+        "访存受限和算力受限区别"
+      ],
+      "aliases_en": [
+        "why single stream decoding uses under 1% H100 FLOPS",
+        "H100 Roofline ridge point 295",
+        "memory bandwidth bound decoding"
+      ],
+      "answer_1line_zh": "单路自回归每吐 1 个 token 要把几十 GB 权重全从 HBM 搬一遍却只做一次向量-矩阵乘，算术强度 I ≈ 1 FLOP/B，远低于 H100 FP16 的 Roofline 拐点 I* ≈ 295 FLOP/B，超过 99% 算力都在干等显存水管搬数据。",
+      "answer_1line_en": "Generating one token reads all model weights from HBM for a single vector-matrix product (arithmetic intensity ~1 FLOP/B vs. H100's 295 FLOP/B ridge point), leaving >99% of compute idle waiting on memory bandwidth.",
+      "target_href_zh": "14_streaming-serving-edge.html#sec-14-1-1",
+      "target_href_en": "14_streaming-serving-edge.html#sec-14-1-1",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-56",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么一台显卡明明还有一半算力空着，高并发语音通话还是突然卡顿？",
+      "q_en": "Why does live voice audio stutter under load even when average GPU utilization looks comfortable?",
+      "aliases_zh": [
+        "重 Prefill 堵死声码器队头阻塞",
+        "解耦服务和 SM 空间切分",
+        "排队论为什么方差决定尾延迟"
+      ],
+      "aliases_en": [
+        "head of line blocking audio serving",
+        "disaggregated serving SM partitioning",
+        "Pollaczek-Khinchine jitter latency"
+      ],
+      "answer_1line_zh": "长音频 Prefill 会瞬间霸占整卡几十毫秒，把需要匀速节拍吐包的声码器堵在后面（队头阻塞），叠加 Pollaczek–Khinchine 定律下服务耗时方差放大，导致块间延迟 ITL 突破单块时长引发断音；须解耦部署或切分 GPU SM 专车道。",
+      "answer_1line_en": "Heavy prefill requests stall the GPU and block rhythmic vocoder chunks (head-of-line blocking), while queueing variance inflates tail latency; disaggregated serving or dedicated GPU SM partitions prevent dropouts.",
+      "target_href_zh": "14_streaming-serving-edge.html#sec-14-2-1",
+      "target_href_en": "14_streaming-serving-edge.html#sec-14-2-1",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-57",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "超长实时语音对话（聊 1 小时以上）怎么才能既不爆 KV 显存又不崩溃？",
+      "q_en": "How can an hour-long streaming voice conversation run without OOMing KV cache or collapsing?",
+      "aliases_zh": [
+        "无限长流式对话 KV 缓存怎么管",
+        "注意力沉降锚点 Attention Sink 是什么",
+        "滑窗淘汰为什么要重排 RoPE"
+      ],
+      "aliases_en": [
+        "infinite streaming KV cache audio",
+        "attention sink sliding window",
+        "RoPE re-alignment after KV eviction"
+      ],
+      "answer_1line_zh": "直接截断老 KV 会删掉吸收多余注意力质量的首批“沉降锚点”导致输出瞬间崩溃；正确做法是永久钉住开头几个沉降 token、滑窗淘汰中间旧帧并重对齐剩余 KV 的 RoPE 相角，或采用 Gated DeltaNet 混合定长状态层。",
+      "answer_1line_en": "Naively dropping oldest keys deletes attention-sink anchors and collapses generation; keep the first few sink tokens pinned while sliding out middle keys and re-indexing RoPE, or use fixed-state Gated DeltaNet layers.",
+      "target_href_zh": "14_streaming-serving-edge.html#sec-14-5",
+      "target_href_en": "14_streaming-serving-edge.html#sec-14-5",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-58",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "显存账本里把 GiB 当成 GB 算会差多少？",
+      "q_en": "How much error do you get if you confuse binary GiB with decimal GB in VRAM budgets?",
+      "aliases_zh": [
+        "GiB 和 GB 差百分之多少",
+        "为什么按 GB 算的显存上线就 OOM",
+        "码率 kbps 和显存 GiB 进制区别"
+      ],
+      "aliases_en": [
+        "GiB vs GB VRAM 7.37 percent difference",
+        "binary memory vs decimal bitrate",
+        "avoid OOM memory unit trap"
+      ],
+      "answer_1line_zh": "1 GiB = 2^30 B 而 1 GB = 10^9 B，两者相差整整 7.37%；在 80 GiB 卡上紧卡着显存排并发时混用进制，轻则少算 5–6 GiB、上线直接 OOM；全书铁律 N7：码率用十进制 kbps，显存一律用二进制 GiB。",
+      "answer_1line_en": "1 GiB (2^30 B) is 7.37% larger than 1 GB (10^9 B)—a ~5.5 GiB discrepancy on an 80 GiB GPU that triggers surprise OOMs; Rule N7 locks decimal kbps for bitrates and binary KiB/MiB/GiB for memory.",
+      "target_href_zh": "21_appendix-symbols-math.html#sec-21-1-1",
+      "target_href_en": "21_appendix-symbols-math.html#sec-21-1-1",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-59",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么论文榜单上看起来领先 2 个点的 ASR 模型，实际对比却可能作弊或没赢？",
+      "q_en": "Why can an ASR model that looks 2% better on a leaderboard actually be no better—or worse?",
+      "aliases_zh": [
+        "WER 文本归一化陷阱是什么",
+        "怎么识破有水分的语音榜单",
+        "四条音频评测红线"
+      ],
+      "aliases_en": [
+        "Whisper text normalizer WER trap",
+        "how to spot misleading speech leaderboards",
+        "four audio evaluation red lines"
+      ],
+      "answer_1line_zh": "文本归一化口径稍有差异（比如数字、缩写、英美拼写或标点是否单边清洗）就能凭空制造 1–3 个点的幽灵 WER 差距；任何跨模型对比必须同测试集、同归一化器、同条件输入并附置信区间。",
+      "answer_1line_en": "Asymmetric text normalization on numbers, contractions, or punctuation can fabricate 1–3% phantom WER swings; valid comparisons must lock identical test splits, normalizers, operating budgets, and confidence intervals.",
+      "target_href_zh": "15_evaluation-benchmarks-selection.html#sec-15-3-2",
+      "target_href_en": "15_evaluation-benchmarks-selection.html#sec-15-3-2",
+      "related_lab": null,
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-60",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "评音色克隆像不像时，为什么绝不能用 `SIM-r` 代替 `SIM-o`？",
+      "q_en": "Why must cross-model voice cloning benchmarks lock `SIM-o` and never compare `SIM-r`?",
+      "aliases_zh": [
+        "SIM-o 和 SIM-r 有什么区别",
+        "编解码染色相似度偏置",
+        "为什么劣质模型 SIM-r 反而更高"
+      ],
+      "aliases_en": [
+        "SIM-o vs SIM-r speaker similarity",
+        "codec coloration similarity bias",
+        "voice cloning evaluation pitfall"
+      ],
+      "answer_1line_zh": "`SIM-r` 拿编解码重合成后的参考音做对照，劣质编解码器会把参考音和生成音都染上同一种失真味，反而刷出虚高余弦相似度甚至排名反转；跨系统比较必须死锁原始真录音 `SIM-o`。",
+      "answer_1line_en": "`SIM-r` compares output against a codec-resynthesized reference, rewarding poor codecs whose shared artifacts inflate cosine similarity; always anchor cross-model comparisons to raw ground-truth audio (`SIM-o`).",
+      "target_href_zh": "15_evaluation-benchmarks-selection.html#sec-15-3-3",
+      "target_href_en": "15_evaluation-benchmarks-selection.html#sec-15-3-3",
+      "related_lab": "lab01",
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-61",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么不能只看自动听感分 UTMOS 来挑最好的 TTS 模型？",
+      "q_en": "Why can't you pick the best TTS model using UTMOS alone?",
+      "aliases_zh": [
+        "UTMOS 天花板效应是什么",
+        "自动打分和人工盲听不一致",
+        "Bradley-Terry 盲测排名"
+      ],
+      "aliases_en": [
+        "UTMOS saturation ceiling",
+        "why UTMOS disagrees with human MOS",
+        "Bradley-Terry audio arena"
+      ],
+      "answer_1line_zh": "当代旗舰 TTS 已顶到 UTMOS 高保真天花板区（4.2+），该区代理分对韵律自然度、情感和呼吸细节分辨力极差甚至出现 Top-4 秩反转；终选必须辅以同增益盲听 ABX 和 Bradley–Terry 置信区间。",
+      "answer_1line_en": "Top modern TTS systems saturate UTMOS's upper ceiling where it misses subtle prosody and breathing—even inverting top-4 rankings; final selection requires loudness-matched blind listening and Bradley–Terry intervals.",
+      "target_href_zh": "15_evaluation-benchmarks-selection.html#sec-15-7-2",
+      "target_href_en": "15_evaluation-benchmarks-selection.html#sec-15-7-2",
+      "related_lab": null,
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-62",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么“先把语音转成文字再过文本安全审核”拦不住音频越狱？",
+      "q_en": "Why can't transcribing speech to text and running a text guardrail stop audio jailbreaks?",
+      "aliases_zh": [
+        "音频越狱是怎么绕过文本审查的",
+        "声学对抗扰动是什么",
+        "全模态安全三道防线"
+      ],
+      "aliases_en": [
+        "why text guardrails miss audio jailbreaks",
+        "acoustic prompt injection",
+        "multimodal audio safety stack"
+      ],
+      "answer_1line_zh": "攻击者可以在背景噪声、非人耳敏感频段或特殊语速/口音里埋入对抗微扰与隐蔽指令，转写器根本写不出来或只写出无害文字，原生音频编码器却直接被激活越狱；必须上音频原生探针+表征干预（如 SARSteer）三道纵深防御。",
+      "answer_1line_en": "Adversaries hide perturbations, extreme prosody, or covert background speech that ASR misses completely while directly triggering the omni audio encoder; defense requires native audio probes and representation steering like SARSteer.",
+      "target_href_zh": "16_safety-watermarking-privacy.html#sec-16-1-1",
+      "target_href_en": "16_safety-watermarking-privacy.html#sec-16-1-1",
+      "related_lab": null,
+      "related_toy": "sim13"
+    },
+    {
+      "id": "qa-63",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么实验室测出 1% EER 的深度伪造鉴伪模型，一到真实网络录音里就大面积失效？",
+      "q_en": "Why do anti-spoofing models with 1% lab EER collapse on real-world recordings?",
+      "aliases_zh": [
+        "深度伪造检测野外泛化悬崖",
+        "PartialSpoof 局部换声怎么查",
+        "音频水印经过微信压缩还在吗"
+      ],
+      "aliases_en": [
+        "deepfake audio detector fails in the wild",
+        "Deepfake-Eval-2024 generalization cliff",
+        "partial spoof localization"
+      ],
+      "answer_1line_zh": "实验室常过度拟合旧声码器的特定高频伪影，真实野外的电话/社媒重编码、背景噪声和全新神经编解码器会立刻抹掉这些捷径；且真实骗局常只在整段真录音里偷换 2 秒关键词（PartialSpoof），需帧级篡改定位与内生水印联防。",
+      "answer_1line_en": "Lab detectors overfit legacy vocoder artifacts erased by real-world codecs, noise, and newer neural codecs—and real attacks often splice just 2 fake seconds into real audio (PartialSpoof), requiring frame-level localization plus intrinsic watermarks.",
+      "target_href_zh": "16_safety-watermarking-privacy.html#sec-16-2-1",
+      "target_href_en": "16_safety-watermarking-privacy.html#sec-16-2-1",
+      "related_lab": null,
+      "related_toy": "sim13"
+    },
+    {
+      "id": "qa-64",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "AI 生成音频加的水印，经过微信转发压缩或剪辑后还能验出来吗？",
+      "q_en": "Does an AI audio watermark survive WhatsApp/WeChat re-compression or cropping?",
+      "aliases_zh": [
+        "抗重编码神经音频水印原理",
+        "第一代波形水印为什么会被洗白",
+        "潜空间水印和 token 水印区别"
+      ],
+      "aliases_en": [
+        "can audio watermarks survive recompression",
+        "codec-latent vs post-hoc watermark",
+        "AudioMarkBench watermark survival"
+      ],
+      "answer_1line_zh": "第一代后置波形水印容易被神经编解码器重编码或微变速洗白；第二、三代把加密签名原生嵌进 Codec 潜空间或离散 token 采样分布（如 Redwing），人耳无感且能扛住多轮有损压缩和局部裁剪。",
+      "answer_1line_en": "First-gen post-hoc waveform marks wash away under neural re-encoding, whereas 2nd/3rd-gen watermarks embed cryptographic signals directly in codec latents or token sampling so provenance survives lossy codecs and cropping.",
+      "target_href_zh": "16_safety-watermarking-privacy.html#sec-16-3-1",
+      "target_href_en": "16_safety-watermarking-privacy.html#sec-16-3-1",
+      "related_lab": null,
+      "related_toy": "sim13"
+    },
+    {
+      "id": "qa-65",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "怎样把录音里的个人声纹身份彻底抹掉，同时又保留正常语义和喜怒哀乐？",
+      "q_en": "How can you anonymize a speaker's biometric identity while preserving words and emotion?",
+      "aliases_zh": [
+        "声纹隐私匿名化怎么做",
+        "McAdams 共振峰移位原理",
+        "录音隐私泄露风险"
+      ],
+      "aliases_en": [
+        "how speaker anonymization works",
+        "McAdams coefficient voice privacy",
+        "hide voiceprint keep emotion"
+      ],
+      "answer_1line_zh": "轻量经典做法用 McAdams 系数弯曲 LPC 共振峰极角平滑改变声道听感，现代方案则把“语义内容、韵律情感、说话人身份向量”解耦后替换为合成伪声纹再重建波形，兼顾隐私与可用性。",
+      "answer_1line_en": "Lightweight methods warp LPC formant pole angles via the McAdams coefficient, while neural pipelines disentangle content and prosody from speaker embeddings and resynthesize with a synthetic pseudo-speaker.",
+      "target_href_zh": "16_safety-watermarking-privacy.html#sec-16-5-2",
+      "target_href_en": "16_safety-watermarking-privacy.html#sec-16-5-2",
+      "related_lab": null,
+      "related_toy": "sim13"
+    },
+    {
+      "id": "qa-66",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "能不能干脆跳过离散音频 Tokenizer，直接用连续向量自回归生成声音？",
+      "q_en": "Can audio LMs skip discrete tokenizers altogether and generate continuous latents directly?",
+      "aliases_zh": [
+        "无 Tokenizer 连续音频语言模型是什么",
+        "CALM 连续自回归原理",
+        "σ-VAE 稳定走廊是什么"
+      ],
+      "aliases_en": [
+        "tokenizer-free continuous audio LM",
+        "CALM continuous autoregressive speech",
+        "sigma-VAE stability corridor"
+      ],
+      "answer_1line_zh": "可以，这正是 CALM 路线：主干因果输出条件隐状态，再由局部流匹配或高斯采样头直接预测连续声学帧，绕开离散码本信息损失；但它极怕自回归滚雪球漂移，需要 σ-VAE 在严格噪声带 [0.1414, 0.25] 内稳住潜空间。",
+      "answer_1line_en": "Yes—CALM replaces discrete codebooks with a local flow or Gaussian head predicting continuous latent frames autoregressively, avoiding quantization bottlenecks while relying on σ-VAE noise inside a tight corridor to curb drift.",
+      "target_href_zh": "17_continuous-and-diffusion-audio-lm.html#sec-17-2-1",
+      "target_href_en": "17_continuous-and-diffusion-audio-lm.html#sec-17-2-1",
+      "related_lab": null,
+      "related_toy": "sim14"
+    },
+    {
+      "id": "qa-67",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "吸收态掩码离散扩散（MDLM）是怎么像并行填字一样生成语音的？",
+      "q_en": "How does absorbing-mask discrete diffusion (MDLM) generate audio tokens in parallel?",
+      "aliases_zh": [
+        "离散扩散音频语言模型原理",
+        "MDLM 并行去掩码怎么加速",
+        "VRPO 对偶偏好优化是什么"
+      ],
+      "aliases_en": [
+        "how MDLM discrete diffusion generates audio",
+        "parallel unmasking audio LM",
+        "VRPO discrete diffusion preference"
+      ],
+      "answer_1line_zh": "从全是 [MASK] 的画布出发，模型每一轮双向看完整上下文并把置信度最高的一批位置同时揭晓，只需寥寥几轮就能并行拼出整段声音（块扩散还可支持流式 KV 缓存），配合 VRPO 对偶采样可高效做偏好对齐。",
+      "answer_1line_en": "Starting from all [MASK] tokens, MDLM attends bidirectionally and reveals the highest-confidence audio tokens in parallel waves (and block diffusion adds streaming KV cache), aligned efficiently via antithetic VRPO.",
+      "target_href_zh": "17_continuous-and-diffusion-audio-lm.html#sec-17-3-1",
+      "target_href_en": "17_continuous-and-diffusion-audio-lm.html#sec-17-3-1",
+      "related_lab": null,
+      "related_toy": "sim14"
+    },
+    {
+      "id": "qa-68",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "为什么先用单麦激进降噪再送进语音识别，听写错率反而变高了？",
+      "q_en": "Why does running aggressive single-mic denoising before ASR often make WER worse?",
+      "aliases_zh": [
+        "降噪后识别率反而下降原因",
+        "什么是 SE-ASR 失配与观测回混 OA",
+        "多麦阵列为什么要先阵列后编码"
+      ],
+      "aliases_en": [
+        "why speech enhancement hurts ASR WER",
+        "SE-ASR mismatch observation adding OA",
+        "beamforming before audio encoder"
+      ],
+      "answer_1line_zh": "单通道强降噪虽然听感干净，但非线性掩码会引入 ASR 没见过的频谱畸变伪影（SE–ASR 失配）；用观测回混（OA）按小比例把原始带噪语音线性混回一点，或在多麦端优先做无失真 MVDR 波束成形就能大幅恢复识别率。",
+      "answer_1line_en": "Aggressive single-channel denoisers inject nonlinear distortions unseen by ASR; mixing back a small fraction of raw noisy audio (Observation Adding) or using distortionless MVDR array beamforming first restores accuracy.",
+      "target_href_zh": "18_spatial-array-enhancement-bridge.html#sec-18-1-3",
+      "target_href_en": "18_spatial-array-enhancement-bridge.html#sec-18-1-3",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-69",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "AI 是怎么听出声音是从左前方还是右后方传来的？为什么两只耳朵会“前后混淆”？",
+      "q_en": "How does spatial audio AI localize 3D sound, and why does front-back confusion happen?",
+      "aliases_zh": [
+        "双耳时间差 ITD 和声级差 ILD",
+        "什么是前后锥混淆",
+        "一阶全景声 FOA 四通道是什么"
+      ],
+      "aliases_en": [
+        "ITD ILD binaural localization",
+        "cone of confusion front back ambiguity",
+        "First-Order Ambisonics FOA explained"
+      ],
+      "answer_1line_zh": "低频靠双耳微秒级到达时差 ITD、高频靠头影音量差 ILD；但仅靠两只对称耳朵时前向角与后向角时差完全相同（前后锥混淆），升级到四通道一阶全景声 FOA（W_FOA, Y, Z, X）并用有功声强矢量即可解开全 3D 方位。",
+      "answer_1line_en": "Low frequencies use interaural time lag (ITD) and highs use head-shadow level drop (ILD), which leave front-back symmetry (cone of confusion); 4-channel FOA Ambisonics (W_FOA, Y, Z, X) resolves full 3D direction via active intensity.",
+      "target_href_zh": "18_spatial-array-enhancement-bridge.html#sec-18-3-1",
+      "target_href_en": "18_spatial-array-enhancement-bridge.html#sec-18-3-1",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-70",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "为什么开放式助听器卡死了 ≤ 5 毫秒的极限延迟红线？",
+      "q_en": "Why do open-fit hearing aids enforce a brutal ≤ 5 ms latency ceiling?",
+      "aliases_zh": [
+        "助听器 5 ms 延迟墙原因",
+        "什么是开放式助听器梳状滤波",
+        "为什么 20 ms 延迟戴着就晕"
+      ],
+      "aliases_en": [
+        "why hearing aids require under 5ms latency",
+        "comb filtering open-fit hearing aid",
+        "ultra-low latency neural enhancement"
+      ],
+      "answer_1line_zh": "开放式耳塞会让外界直达声直接漏进耳道，如果助听器处理后的声音晚到 6–10 ms 再叠加进来，两路声波发生相消干涉形成刺耳的“空筒梳状滤波效应”，因此算法帧移与推理总延迟必须压死在 5 ms 以内。",
+      "answer_1line_en": "In open-fit aids, direct sound leaks into the ear canal; if processed sound arrives >5–10 ms late, it interferes with the direct wave to create hollow comb-filtering artifacts, locking total latency under 5 ms.",
+      "target_href_zh": "18_spatial-array-enhancement-bridge.html#sec-18-4-2",
+      "target_href_en": "18_spatial-array-enhancement-bridge.html#sec-18-4-2",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-71",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "实时语音驱动数字人时，声音和嘴型差多少毫秒就会被肉眼看穿？",
+      "q_en": "How many milliseconds of audio-lip drift does it take before a talking avatar looks uncanny?",
+      "aliases_zh": [
+        "数字人口型同步延迟红线",
+        "为什么声音早到比晚到更违和",
+        "直播播久了音画慢慢错开怎么修"
+      ],
+      "aliases_en": [
+        "talking avatar lip sync tolerance",
+        "ITU-R BT.1359 audio lead vs lag",
+        "multi-clock drift audio video sync"
+      ],
+      "answer_1line_zh": "按 ITU-R BT.1359 标准，人眼容忍窗高度不对称：声音比画面早到超过 45 ms 立刻觉得出戏，晚到则在 125 ms 内仍较宽容；长播还必须靠共享 PTS 与动态重采样补偿声卡和摄像头的微小晶振漂移。",
+      "answer_1line_en": "Per ITU-R BT.1359, human perception is asymmetric: audio leading video by >45 ms looks jarring immediately, whereas lagging up to ~125 ms is tolerated; long sessions also need fractional resampling to cancel crystal clock drift.",
+      "target_href_zh": "19_embodied-av-avatars-gui-agents.html#sec-19-2-1",
+      "target_href_en": "19_embodied-av-avatars-gui-agents.html#sec-19-2-1",
+      "related_lab": null,
+      "related_toy": "sim16"
+    },
+    {
+      "id": "qa-72",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "给具身机器人装“耳朵”（Audio-VLA）有什么视觉替代不了的价值？",
+      "q_en": "What can an Audio-VLA robot perceive with sound that cameras alone miss?",
+      "aliases_zh": [
+        "具身机器人为什么需要听觉",
+        "接触声学瞬态峰度怎么抓",
+        "机器人 50 ms 语音急停红线"
+      ],
+      "aliases_en": [
+        "why robots need Audio-VLA hearing",
+        "contact acoustics tactile occlusion",
+        "VoiceGuard 50ms robot e-stop"
+      ],
+      "answer_1line_zh": "机械手抓取拧紧或插入卡扣时镜头常被手腕遮挡，但高频接触碰撞与咔哒声能以毫秒级原始峰度信号穿透遮挡告知是否到位；同时本地语音急停护栏（VoiceGuard）须在 50 ms 内切断危险动作。",
+      "answer_1line_en": "When wrists occlude cameras during assembly, high-frequency contact clicks and friction kurtosis reveal seating and slip instantly—and local voice e-stops (VoiceGuard) must arrest hazardous motion within 50 ms.",
+      "target_href_zh": "19_embodied-av-avatars-gui-agents.html#sec-19-5-2",
+      "target_href_en": "19_embodied-av-avatars-gui-agents.html#sec-19-5-2",
+      "related_lab": null,
+      "related_toy": "sim16"
+    },
+    {
+      "id": "qa-73",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "为什么在医院训得很准的语音疾病筛查模型，换一家医院就完全失灵？",
+      "q_en": "Why do clinical speech diagnostic models with high hospital accuracy fail at a new clinic?",
+      "aliases_zh": [
+        "临床声学设备混杂捷径是什么",
+        "病理语音模型跨院泛化失败",
+        "元音空间面积 VSA 怎么看构音"
+      ],
+      "aliases_en": [
+        "clinical audio hardware confounding shortcut",
+        "medical speech AI fails external hospital",
+        "vowel space area dysarthria"
+      ],
+      "answer_1line_zh": "模型往往偷偷背下了“某院重症室麦克风频响或病房空调底噪”等硬件混杂捷径，而非真正学到元音空间面积 VSA 塌缩等病理声学特征；临床落地必须跨设备、跨院外部验证并审计混淆因子。",
+      "answer_1line_en": "Models frequently latch onto clinic microphone response or ward background noise instead of true biomarkers like Vowel Space Area (VSA) collapse; external multi-hospital, cross-device validation is mandatory.",
+      "target_href_zh": "20_clinical-neuro-and-scientific-acoustics.html#sec-20-1-1",
+      "target_href_en": "20_clinical-neuro-and-scientific-acoustics.html#sec-20-1-1",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-74",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "脑机接口是怎么把失语患者“心里想说的话”实时变成语音的？",
+      "q_en": "How do speech BCIs decode an anarthria patient's intended speech from brain signals in real time?",
+      "aliases_zh": [
+        "脑机语音神经假体原理",
+        "皮层脑电 ECoG 怎么解码语音",
+        "失语患者怎么恢复自己原音色"
+      ],
+      "aliases_en": [
+        "intracortical speech neuroprosthesis",
+        "ECoG brain to speech decoding",
+        "streaming neural voice restoration"
+      ],
+      "answer_1line_zh": "通过运动皮层微电极或皮层脑电（ECoG）捕获发声器官运动意图神经脉冲，由低延迟流式序列模型解码为音素或声学特征，再结合患者早年留存录音克隆其原有音色实时发声。",
+      "answer_1line_en": "Motor-cortex microelectrodes or ECoG grids capture articulatory neural spikes, which a low-latency streaming decoder maps to phonemes or acoustic units resynthesized in the patient's own archived voice.",
+      "target_href_zh": "20_clinical-neuro-and-scientific-acoustics.html#sec-20-2-1",
+      "target_href_en": "20_clinical-neuro-and-scientific-acoustics.html#sec-20-2-1",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-75",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "通用音频大模型怎么用于听工厂轴承异响或雨林鸟鸣监测？",
+      "q_en": "How are audio foundation models used for factory bearing faults or wildlife bioacoustics?",
+      "aliases_zh": [
+        "工业异常声检测 ASD 怎么做",
+        "轴承故障特征频率 BPFO 是什么",
+        "为什么工厂评测用 pAUC_0.1"
+      ],
+      "aliases_en": [
+        "industrial anomalous sound detection ASD",
+        "bearing BPFO acoustic monitoring",
+        "why factories evaluate pAUC 0.1"
+      ],
+      "answer_1line_zh": "利用自监督声学基础模型提取稳健表征，结合机械物理特征频率（如轴承外圈撞击节拍 BPFO）检测无标签早衰异响；工厂报警极怕误报停机，因此必须看低误报区局部面积 pAUC_0.1 而非全区 AUC。",
+      "answer_1line_en": "SSL audio encoders paired with physical fault harmonics like bearing BPFO spot early wear without fault labels; factories use low-false-alarm partial AUC (pAUC_0.1) so false alarms never halt lines.",
+      "target_href_zh": "20_clinical-neuro-and-scientific-acoustics.html#sec-20-3",
+      "target_href_en": "20_clinical-neuro-and-scientific-acoustics.html#sec-20-3",
+      "related_lab": null,
+      "related_toy": "sim02"
+    },
+    {
+      "id": "qa-76",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "线上语音系统突然出现“首音超时 / 爆音 / 声调反转 / 打断串台”，值班怎么 5 分钟定位？",
+      "q_en": "When production hits TTFA spikes, clicks, tone flips, or barge-in crosstalk, how do I triage fast?",
+      "aliases_zh": [
+        "线上语音故障排查手册",
+        "六级排障树怎么用",
+        "值班遇到语音卡顿先查什么"
+      ],
+      "aliases_en": [
+        "production voice AI triage playbook",
+        "six-layer audio debugging tree",
+        "on-call voice outage checklist"
+      ],
+      "answer_1line_zh": "按附录 B 的六级排障树“从上游向下游逐层隔离”：先查硬件/蓝牙 HFP 与回声 ERLE，再查网络抖动与 VAD/EOT，随后查流式帧移 RTF、编码器标度与量化精度，每类症状都配有 1 分钟确定性探针。",
+      "answer_1line_en": "Walk Appendix B's 6-layer triage tree upstream-first: check hardware/Bluetooth HFP and AEC ERLE, then network jitter and VAD/EOT, then streaming RTF, Mel scales, and vocoder precision with 1-minute probes.",
+      "target_href_zh": "22_appendix-guide.html#sec-22-3-2",
+      "target_href_en": "22_appendix-guide.html#sec-22-3-2",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-77",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "为什么论文里同一个字母 τ、T、Q、M 经常在不同章代表完全不同的意思？",
+      "q_en": "Why do letters like τ, T, Q, and M keep changing meanings across speech papers?",
+      "aliases_zh": [
+        "全书符号撞车怎么查",
+        "附录 A N1 到 N9 符号规则",
+        "为什么不能裸写温度 T"
+      ],
+      "aliases_en": [
+        "speech ML symbol collisions",
+        "Appendix A N1-N9 notation rules",
+        "why never write bare T for temperature"
+      ],
+      "answer_1line_zh": "语音全模态横跨信号处理、Transformer、扩散、强化学习与空间声学六大学科；本书用附录 A 的 N1–N9 铁律与符号 SSOT 统一锁定流时间 τ/τ_rev、禁裸写温度 T_temp 与历史别名收口。",
+      "answer_1line_en": "Omni audio spans DSP, Transformers, diffusion, RL, and spatial acoustics; Appendix A rules N1–N9 and our symbol SSOT lock τ vs. τ_rev, forbid bare temperature T, and consolidate legacy aliases.",
+      "target_href_zh": "21_appendix-symbols-math.html#sec-21-1-2",
+      "target_href_en": "21_appendix-symbols-math.html#sec-21-1-2",
+      "related_lab": "lab01",
+      "related_toy": null
+    },
+    {
+      "id": "qa-78",
+      "stage": 0,
+      "stage_zh": "阶段 0 · 声音底座与问题定义",
+      "stage_en": "Stage 0 · Foundations & Problem Definition",
+      "q_zh": "我是纯软件/后端或 LLM 背景，没学过数字信号处理，怎么最快入门语音大模型？",
+      "q_en": "I have a software or text-LLM background with zero DSP—what's the fastest path through this book?",
+      "aliases_zh": [
+        "不同背景怎么选阅读路线",
+        "周末速览语音 Agent 看哪几章",
+        "Track A B C D 路线区别"
+      ],
+      "aliases_en": [
+        "reading path for LLM engineers",
+        "fast track to build voice agents",
+        "tutorial tracks A B C D"
+      ],
+      "answer_1line_zh": "完全不必从头啃完 26 篇：先用 15 分钟跑通 `00a` 前哨，按 Track A（周末工程选型）直读第 0 章关卡 1A → 第 1、9–10、11.2、14.2–14.3、15 章；做底层研发再走 Track C 2–4 周精准补齐前端与编解码。",
+      "answer_1line_en": "Skip linear reading: run the 15-min `00a` quickstart, then follow Track A (Ch 0 Gate 1A → Ch 1, 9–10, 11.2, 14.2–14.3, 15) for voice agents, or Track C (2–4 weeks) to master front-ends and codecs.",
+      "target_href_zh": "00_overview.html#sec-3",
+      "target_href_en": "00_overview.html#sec-3",
+      "related_lab": "lab04",
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-79",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "什么是 1D 因果空洞卷积？为什么不能在流式语音里用普通居中卷积？",
+      "q_en": "What is causal dilated 1D convolution, and why does centered convolution break streaming?",
+      "aliases_zh": [
+        "因果卷积未来泄漏是什么",
+        "为什么 center=True 会泄漏未来音频",
+        "怎么算卷积感受野"
+      ],
+      "aliases_en": [
+        "causal vs centered conv1d streaming",
+        "future leakage audio encoder",
+        "dilated convolution receptive field"
+      ],
+      "answer_1line_zh": "普通居中卷积和 `stft(center=True)` 会在右侧填充或偷看未来采样点，离线测着准、一上线实时流式就被迫多等半窗前瞻甚至崩溃；严格因果卷积只向左补零，实现零未来泄漏。",
+      "answer_1line_en": "Centered convolutions and `stft(center=True)` peek into future samples, causing offline-online mismatch or forced lookahead; strictly causal convolutions left-pad only so zero future frames leak.",
+      "target_href_zh": "00_math-foundations.html#sec-0-2-3",
+      "target_href_en": "00_math-foundations.html#sec-0-2-3",
+      "related_lab": null,
+      "related_toy": "sim02"
+    },
+    {
+      "id": "qa-80",
+      "stage": 1,
+      "stage_zh": "阶段 1 · 听觉前端与神经编解码",
+      "stage_en": "Stage 1 · Front-Ends & Neural Codecs",
+      "q_zh": "2D 卷积下采样、CIF 和 Q-Former 三种音频适配器，接入大模型时怎么选？",
+      "q_en": "How should I choose between 2D conv subsampling, CIF, and Q-Former audio projectors?",
+      "aliases_zh": [
+        "音频编码器怎么接到 LLM",
+        "CIF 动态压缩和固定下采样区别",
+        "Q-Former 音频适配器优缺点"
+      ],
+      "aliases_en": [
+        "compare audio projectors for LLMs",
+        "CIF vs Q-Former vs conv adapter",
+        "connecting Whisper to LLM"
+      ],
+      "answer_1line_zh": "帧堆叠/2D 卷积最简单稳健、保时序最准（主流默认）；CIF 按信息量自适应压缩静音帧、省 token 但调参较娇气；Q-Former 用少量查询向量把长音频压成定长瓶颈，极省显存但易丢精细时间戳。",
+      "answer_1line_en": "Strided 2D conv / frame-stacking projectors are simplest and keep exact timing; CIF shrinks silence dynamically at higher tuning sensitivity; Q-Former compresses windows tightly at the cost of fine timestamps.",
+      "target_href_zh": "02_acoustic-frontends-ssl.html#sec-2-4",
+      "target_href_en": "02_acoustic-frontends-ssl.html#sec-2-4",
+      "related_lab": null,
+      "related_toy": "sim02"
+    },
+    {
+      "id": "qa-81",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "为什么语音识别里给公司专有名词或人名加“热词偏置”经常不灵？",
+      "q_en": "Why does stuffing hotwords into an ASR prompt often fail to recognize rare names?",
+      "aliases_zh": [
+        "ASR 热词偏置怎么做才准",
+        "提示词稀释是什么",
+        "前缀树浅融合与 TCPGen"
+      ],
+      "aliases_en": [
+        "ASR contextual hotword biasing",
+        "prompt dilution in LLM ASR",
+        "trie shallow fusion TCPGen"
+      ],
+      "answer_1line_zh": "往提示词里塞几百个热词会迅速稀释注意力权重（提示词稀释），且容易引发乱套热词的误报；生产级做法是用前缀树浅融合或 TCPGen 在解码词表概率上按上下文精准加权。",
+      "answer_1line_en": "Dumping hundreds of names into a text prompt dilutes attention and triggers false positives; production hotwording uses trie-based shallow fusion or TCPGen to boost probabilities selectively during decoding.",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-2-2",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-2-2",
+      "related_lab": null,
+      "related_toy": "sim04"
+    },
+    {
+      "id": "qa-82",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "同声传译怎么平衡“等半天不开口”和“抢着乱翻”？",
+      "q_en": "How does simultaneous speech translation balance waiting too long vs. guessing wrong?",
+      "aliases_zh": [
+        "同声传译 Wait-k 策略是什么",
+        "AL 负延迟漏洞和 LAAL 指标",
+        "自适应读写策略 AlignAtt"
+      ],
+      "aliases_en": [
+        "simultaneous translation Wait-k policy",
+        "AL negative lag vs LAAL",
+        "AlignAtt adaptive read write"
+      ],
+      "answer_1line_zh": "固定 Wait-k 遇到语序颠倒的语种（如英译中）容易被迫猜错；自适应策略（如 AlignAtt）盯住交叉注意力是否已落到最新音频帧来动态决定“继续听还是开口译”，并用 LAAL 客观评测真实滞后。",
+      "answer_1line_en": "Fixed Wait-k struggles across reordered languages like English-to-Chinese; adaptive policies like AlignAtt monitor cross-attention focus to decide when to read vs. write, evaluated with Length-Adaptive AL (LAAL).",
+      "target_href_zh": "04_asr-translation-speaker.html#sec-4-3-2",
+      "target_href_en": "04_asr-translation-speaker.html#sec-4-3-2",
+      "related_lab": null,
+      "related_toy": "sim04"
+    },
+    {
+      "id": "qa-83",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "零样本音色克隆只要 3 秒参考音，怎样防止它把背景噪声或情绪也一起克隆过去？",
+      "q_en": "With 3-second zero-shot voice cloning, how do you stop background noise or prompt mood from leaking?",
+      "aliases_zh": [
+        "零样本克隆音色串味怎么治",
+        "音色和情绪怎么解耦",
+        "参考音频选几秒最好"
+      ],
+      "aliases_en": [
+        "zero-shot voice cloning prompt leakage",
+        "disentangle timbre from emotion TTS",
+        "best reference clip length"
+      ],
+      "answer_1line_zh": "参考音太短音色不稳、带混响或激动语气会被上下文续写原样继承；工程上需选 3–10 秒干声参考、做前端人声分离清洗，并在支持属性解耦或独立风格提示的模型里把音色与情感分轨控制。",
+      "answer_1line_en": "Short or noisy prompts bleed room reverb and mood straight into synthesis; use a clean 3–10 s dry clip and prefer architectures that factorize speaker timbre from prosody/style instructions.",
+      "target_href_zh": "05_tts-speech-generation.html#sec-5-4-1",
+      "target_href_en": "05_tts-speech-generation.html#sec-5-4-1",
+      "related_lab": "lab03",
+      "related_toy": null
+    },
+    {
+      "id": "qa-84",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "统一音文词表 Softmax 竞争和“分离并行输出头”哪个更适合全模态主干？",
+      "q_en": "Should an omni backbone use one shared audio-text Softmax or separate parallel heads?",
+      "aliases_zh": [
+        "统一词表 Softmax 竞争问题",
+        "GLM-4-Voice 和 Kimi-Audio 架构区别",
+        "音文交错比例怎么定"
+      ],
+      "aliases_en": [
+        "unified audio-text softmax vs parallel heads",
+        "GLM-4-Voice vs Kimi-Audio",
+        "text-audio interleaving backbone"
+      ],
+      "answer_1line_zh": "把音频和文本塞进同一个 Softmax 词表实现最简，但音频高频重复容易挤占文本 logits 空间；分离并行头或先“内心独白”出文本再条件生成多流音频，能更好兼顾双模态质量与可控性。",
+      "answer_1line_en": "A single unified Softmax is simple to code but lets repetitive audio tokens crowd text logits; separate parallel heads or inner-monologue text prefixes keep both modalities sharper and easier to steer.",
+      "target_href_zh": "06_multistream-omni-architectures.html#sec-6-2-4",
+      "target_href_en": "06_multistream-omni-architectures.html#sec-6-2-4",
+      "related_lab": "lab02",
+      "related_toy": null
+    },
+    {
+      "id": "qa-85",
+      "stage": 2,
+      "stage_zh": "阶段 2 · 识别、合成、全模态主干与生成",
+      "stage_en": "Stage 2 · ASR, TTS, Omni Backbones & Generation",
+      "q_zh": "为什么 AI 生成整首 3 分钟歌曲时，唱到后半段经常节奏跑偏、结构散架？",
+      "q_en": "Why do full-song music generators lose beat consistency and song structure after a minute?",
+      "aliases_zh": [
+        "长曲音乐生成节拍漂移原因",
+        "混合 LM-DiT 音乐架构是什么",
+        "怎么控制主歌副歌结构"
+      ],
+      "aliases_en": [
+        "why AI music loses beat over 3 minutes",
+        "hybrid LM-DiT music generation",
+        "long-form song structure control"
+      ],
+      "answer_1line_zh": "纯自回归帧率高时微小节拍误差会随时间方差累积漂移；主流采用“语义 LM 规划主歌/副歌宏观骨架 + DiT 流匹配高频精细声学还原”的混合两段式架构稳住整曲节拍与配器连贯。",
+      "answer_1line_en": "Pure autoregressive models accumulate timing-drift variance across thousands of frames; modern full-song systems pair a coarse LM for verse/chorus structure with a DiT flow decoder for tight beat-locked acoustics.",
+      "target_href_zh": "08_music-sfx-av-generation.html#sec-8-2-1",
+      "target_href_en": "08_music-sfx-av-generation.html#sec-8-2-1",
+      "related_lab": "lab03",
+      "related_toy": null
+    },
+    {
+      "id": "qa-86",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "什么是 GQA（分组查询注意力）？展开键值头时为什么严禁用 `np.tile`？",
+      "q_en": "What is Grouped-Query Attention (GQA), and why must you never expand KV heads with `tile`?",
+      "aliases_zh": [
+        "GQA 为什么能省 7 倍 KV 显存",
+        "GQA 展开用 repeat 还是 tile",
+        "np.tile 静默错配 bug"
+      ],
+      "aliases_en": [
+        "GQA KV cache memory savings",
+        "GQA repeat vs tile bug",
+        "grouped query attention head mismatch"
+      ],
+      "answer_1line_zh": "GQA 让多个查询头（如 Qwen 7B 的 28 头）分组共享少量 KV 头（4 头），直接砍掉 7 倍 KV 缓存；展开时必须用 `repeat` 让相邻同组查询配同一 KV 头，误用 `tile` 会让一半查询头连到错的键上静默掉分。",
+      "answer_1line_en": "GQA lets groups of query heads share fewer KV heads (e.g. 28→4 in Qwen 7B, cutting KV VRAM 7x); always expand with `repeat` so grouped queries share their assigned KV head—`tile` silently pairs half the heads wrong.",
+      "target_href_zh": "00_math-foundations.html#sec-0-2-4",
+      "target_href_en": "00_math-foundations.html#sec-0-2-4",
+      "related_lab": "lab02",
+      "related_toy": "sim01"
+    },
+    {
+      "id": "qa-87",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "为什么实测时扬声器外放会触发 AI “自己听见自己说话然后自己把自己打断”？",
+      "q_en": "Why does loudspeaker playback cause a voice agent to hear itself and barge in on itself?",
+      "aliases_zh": [
+        "AI 自我打断怎么修",
+        "声学回声消除 AEC 指标 ERLE",
+        "双讲时回声消除为什么容易穿帮"
+      ],
+      "aliases_en": [
+        "voice agent interrupts itself echo",
+        "AEC ERLE threshold 15-20 dB",
+        "loudspeaker echo barge-in bug"
+      ],
+      "answer_1line_zh": "喇叭播出的 AI 声音被麦克风重新拾入，如果前端声学回声消除（AEC）没把回声压低到合格线（ERLE > 15–20 dB），VAD 就会把回声错认成用户插话立刻掐断自己。",
+      "answer_1line_en": "Speaker output leaks back into the microphone; if Acoustic Echo Cancellation fails to achieve >15–20 dB ERLE, VAD mistakes the AI's own echo for a user interruption and cuts itself off.",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-3-3",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-3-3",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-88",
+      "stage": 3,
+      "stage_zh": "阶段 3 · 全双工对话与实时智能体",
+      "stage_en": "Stage 3 · Full-Duplex Dialogue & Voice Agents",
+      "q_zh": "怎么用投机预生成（EagerEndOfTurn）把级联语音助手提速几百毫秒？",
+      "q_en": "How does speculative pre-generation (EagerEndOfTurn) shave hundreds of milliseconds off cascades?",
+      "aliases_zh": [
+        "投机预生成怎么加速 Voice Agent",
+        "EagerEndOfTurn 原理",
+        "抢跑生成预测错了怎么办"
+      ],
+      "aliases_en": [
+        "EagerEndOfTurn speculative LLM generation",
+        "how optimized cascades hit 370ms",
+        "cancel speculative draft voice agent"
+      ],
+      "answer_1line_zh": "不等用户完全静默才叫醒 LLM，在语义判断“八成快说完了”的瞬间就抢跑生成回复草稿和首句音频；若用户真的收尾就直接秒吐，若用户又接着补充则立刻作废草稿重算，可把级联压进 370–410 ms。",
+      "answer_1line_en": "Start drafting the LLM reply and first audio chunk as soon as semantic EOT predicts an imminent finish; if the user stops, stream immediately (hitting 370–410 ms), and if they keep talking, discard the draft.",
+      "target_href_zh": "10_voice-agent-engineering.html#sec-10-2-3",
+      "target_href_en": "10_voice-agent-engineering.html#sec-10-2-3",
+      "related_lab": "lab04",
+      "related_toy": null
+    },
+    {
+      "id": "qa-89",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "多语种训练时，怎么调混合温度 T_mix 让小语种既学得会又不过拟合？",
+      "q_en": "How do you tune mixing temperature T_mix so low-resource languages learn without overfitting?",
+      "aliases_zh": [
+        "温度缩放多域混合采样公式",
+        "T_mix 设多大合适",
+        "小语种数据太少怎么配比"
+      ],
+      "aliases_en": [
+        "temperature scaled multi-domain mixing",
+        "tuning T_mix for multilingual speech",
+        "upsampling low resource languages"
+      ],
+      "answer_1line_zh": "按各域数据规模的 1/T_mix 次幂重标采样概率（p_i ∝ D_i^{1/T_mix}）：T_mix = 1 照原规模抽会饿死小语种，T_mix → ∞ 均匀抽会把小语种反复背到过拟合，工程常取 T_mix ∈ [1.5, 3.0] 寻找甜点。",
+      "answer_1line_en": "Sampling proportional to D_i^{1/T_mix} avoids starving rare languages (T_mix=1) or memorizing them via uniform draws (T_mix→∞); practical sweet spots usually sit around T_mix ∈ [1.5, 3.0].",
+      "target_href_zh": "11_data-engineering-and-multimodal-pretraining.html#sec-11-5-3",
+      "target_href_en": "11_data-engineering-and-multimodal-pretraining.html#sec-11-5-3",
+      "related_lab": null,
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-90",
+      "stage": 4,
+      "stage_zh": "阶段 4 · 数据治理、微调与音频强化学习",
+      "stage_en": "Stage 4 · Data, SFT, Preference & Audio RL",
+      "q_zh": "没有成对“好/坏”语音标注数据时，怎么也能做偏好对齐？",
+      "q_en": "How can you run preference alignment when you only have unpaired thumbs-up / thumbs-down audio?",
+      "aliases_zh": [
+        "KTO 非配对偏好优化是什么",
+        "只有点赞点踩数据怎么做对齐",
+        "KTO 和 DPO 区别"
+      ],
+      "aliases_en": [
+        "KTO unpaired preference optimization",
+        "align speech without paired winners losers",
+        "KTO vs DPO audio"
+      ],
+      "answer_1line_zh": "改用基于前景理论的 KTO：不需要同一提示强行配对胜负样本，只要有独立的“好评/差评”二元反馈就能各自相对参考基线推拉，并按人类损失厌恶给坏样本配更高惩罚权重。",
+      "answer_1line_en": "Use KTO (Kahneman-Tversky Optimization): it aligns directly from standalone thumbs-up or thumbs-down audio feedback without requiring paired rollouts for the same prompt, weighting losses higher for bad outputs.",
+      "target_href_zh": "12_multimodal-sft-and-preference.html#sec-12-3-3",
+      "target_href_en": "12_multimodal-sft-and-preference.html#sec-12-3-3",
+      "related_lab": "lab05",
+      "related_toy": "sim09"
+    },
+    {
+      "id": "qa-91",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "流匹配（OT-CFM）本来要跑 20–30 步 ODE，怎么蒸馏到 1–4 步上线？",
+      "q_en": "How do MeanFlow and consistency distillation compress 30-step flow matching into 1–4 steps?",
+      "aliases_zh": [
+        "MeanFlow 少步蒸馏原理",
+        "一致性蒸馏怎么加速语音合成",
+        "为什么直接把 Euler 步数砍到 2 步会糊"
+      ],
+      "aliases_en": [
+        "MeanFlow few-step audio distillation",
+        "compress 30-step flow matching to 2 steps",
+        "why naive 2-step Euler fails"
+      ],
+      "answer_1line_zh": "直接把普通流匹配砍到 2 步会在弯曲段严重偏离轨道变糊；MeanFlow 直接学习时间区间 [τ_src, τ_dst] 上的平均速度积分算子，把整段弯路一步折直，实现 1–4 步高保真实时发声。",
+      "answer_1line_en": "Naively cutting Euler steps to 2 undershoots curved flow regions; MeanFlow directly learns the interval-averaged velocity operator across [τ_src, τ_dst], collapsing dozens of steps into 1–4 crisp real-time steps.",
+      "target_href_zh": "14_streaming-serving-edge.html#sec-14-4",
+      "target_href_en": "14_streaming-serving-edge.html#sec-14-4",
+      "related_lab": "lab03",
+      "related_toy": null
+    },
+    {
+      "id": "qa-92",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "如果要在手机或端侧芯片跑本地语音大模型，应该怎么切分精度和架构？",
+      "q_en": "How should I quantize and architect a voice model to run locally on a phone or edge chip?",
+      "aliases_zh": [
+        "手机端侧跑语音大模型方案",
+        "SmoothQuant 怎么平滑激活尖峰",
+        "端侧异构量化怎么配比"
+      ],
+      "aliases_en": [
+        "deploy speech LLM on mobile edge",
+        "SmoothQuant activation outliers",
+        "edge heterogeneous quantization audio"
+      ],
+      "answer_1line_zh": "优先选低帧率（12.5 Hz）与混合线性状态主干（如 Gated DeltaNet）压住 KV 显存，语言主干用 SmoothQuant / 正交旋转消峰后压 INT4–8，而听觉编码器保持 FP16/W8A16、声码器保高精度防电流声。",
+      "answer_1line_en": "Pick low-frame-rate codecs (12.5 Hz) and fixed-state layers to cap KV memory, smooth outliers with SmoothQuant/rotations to quantize the LLM to INT4–8, and keep the encoder and vocoder at higher precision.",
+      "target_href_zh": "14_streaming-serving-edge.html#sec-14-3",
+      "target_href_en": "14_streaming-serving-edge.html#sec-14-3",
+      "related_lab": "lab06",
+      "related_toy": null
+    },
+    {
+      "id": "qa-93",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "评测音乐或音效生成模型时，为什么小测试集算出来的 FAD 分数总是偏高？",
+      "q_en": "Why is Fréchet Audio Distance (FAD) artificially inflated on small evaluation sets?",
+      "aliases_zh": [
+        "FAD 有限样本正偏置是什么",
+        "FAD_inf 无偏渐近外推怎么算",
+        "不同嵌入算的 FAD 能直接比吗"
+      ],
+      "aliases_en": [
+        "why FAD is biased on small datasets",
+        "unbiased FAD infinity extrapolation",
+        "compare FAD across CLAP VGGish"
+      ],
+      "answer_1line_zh": "有限样本估计协方差矩阵的迹存在系统性正偏置（与 1/n 成正比），样本越少 FAD 越虚高；应沿不同子集大小画 1/n 直线外推到无穷大（FAD_∞），且绝不可跨不同嵌入编码器直比数值。",
+      "answer_1line_en": "Finite-sample covariance estimates carry a positive O(1/n) trace bias that inflates FAD on small sets; extrapolate linearly along 1/n → 0 for unbiased FAD_∞, and never compare scores across different embedding encoders.",
+      "target_href_zh": "15_evaluation-benchmarks-selection.html#sec-15-7-3",
+      "target_href_en": "15_evaluation-benchmarks-selection.html#sec-15-7-3",
+      "related_lab": null,
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-94",
+      "stage": 5,
+      "stage_zh": "阶段 5 · 推理加速、评测选型与安全合规",
+      "stage_en": "Stage 5 · Serving, Quantization, Eval & Safety",
+      "q_zh": "为什么我们团队要上线语音产品时，必须做“同增益 A/B 试听”而不能只看客观分？",
+      "q_en": "Why is loudness-matched A/B listening mandatory before shipping a voice model?",
+      "aliases_zh": [
+        "为什么要固定导出增益对比音频",
+        "响度偏置为什么会骗过人耳",
+        "双轨试听策略是什么"
+      ],
+      "aliases_en": [
+        "why loudness match audio A/B tests",
+        "loudness bias in human listening",
+        "objective metrics vs listening audit"
+      ],
+      "answer_1line_zh": "人耳天然觉得“稍微响 1–2 dB 的声音更好听”，不做同增益校准盲测就会被音量骗过；同时客观分普遍存在词义盲点与 UTMOS 饱和，必须结合同增益 A/B 实听和客观红线双轨验收。",
+      "answer_1line_en": "Human ears reflexively prefer audio that is just 1–2 dB louder, invalidating unmatched A/B tests—and objective metrics miss tonal collapse and metallic buzz, making loudness-matched listening mandatory alongside metrics.",
+      "target_href_zh": "15_evaluation-benchmarks-selection.html#sec-15-1-2",
+      "target_href_en": "15_evaluation-benchmarks-selection.html#sec-15-1-2",
+      "related_lab": "lab01",
+      "related_toy": "sim12"
+    },
+    {
+      "id": "qa-95",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "用语音控制电脑或手机界面（Voice-to-GUI）时，怎么防误听引发误删或误付款？",
+      "q_en": "How do Voice-to-GUI agents prevent a misheard command from deleting files or triggering payments?",
+      "aliases_zh": [
+        "语音操控界面高危操作怎么防",
+        "Voice-to-GUI 确认门控机制",
+        "口语指代怎么对齐屏幕按钮"
+      ],
+      "aliases_en": [
+        "Voice-to-GUI safety confirmation gate",
+        "prevent misheard voice payment",
+        "ground spoken command to screen DOM"
+      ],
+      "answer_1line_zh": "把口语指令与屏幕视觉/DOM 树联合定位后，按风险分级设硬闸门：查询阅读可直接执行，凡涉及删文件、发消息、改配置或付款等不可逆写操作，必须强制口头回读关键参数并等待用户二次显式确认。",
+      "answer_1line_en": "After grounding speech onto screen vision and the DOM tree, gate actions by risk: allow read-only navigation freely, but require an explicit spoken readback and second confirmation before any destructive or financial write.",
+      "target_href_zh": "19_embodied-av-avatars-gui-agents.html#sec-19-4-2",
+      "target_href_en": "19_embodied-av-avatars-gui-agents.html#sec-19-4-2",
+      "related_lab": null,
+      "related_toy": "sim16"
+    },
+    {
+      "id": "qa-96",
+      "stage": 6,
+      "stage_zh": "阶段 6 · 前沿专题与值班排障",
+      "stage_en": "Stage 6 · Frontiers & Production Triage",
+      "q_zh": "怎么在本地用一条命令跑全书 36 个代码核或查看音频实验？",
+      "q_en": "How do I run the book's 36 pure-NumPy cores and audio demos from one CLI command?",
+      "aliases_zh": [
+        "omni_lab.py 怎么用",
+        "怎么跑某一章的实验代码",
+        "怎么查看全书练习与音频对照"
+      ],
+      "aliases_en": [
+        "how to use omni_lab.py CLI",
+        "run chapter exercises locally",
+        "list all tutorial audio demos"
+      ],
+      "answer_1line_zh": "激活虚拟环境后在仓库根目录运行 `.venv/bin/python scripts/omni_lab.py list` 即可查看全部 26 篇章节、代码包与音频清单，用 `run ch04` 或 `run E22-09 --trace` 即可零 GPU 复现对应数学核。",
+      "answer_1line_en": "Run `.venv/bin/python scripts/omni_lab.py list` from the repo root to see all chapters, code packages, and WAV demos, then run e.g. `omni_lab.py run ch04` or `run E22-09 --trace` on CPU.",
+      "target_href_zh": "22_appendix-guide.html#sec-22-1-1",
+      "target_href_en": "22_appendix-guide.html#sec-22-1-1",
+      "related_lab": "lab01",
+      "related_toy": "sim01"
+    }
+  ]
+}
