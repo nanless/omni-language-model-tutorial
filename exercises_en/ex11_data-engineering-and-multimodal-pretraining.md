@@ -1,0 +1,139 @@
+# Workbook: Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining
+
+> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md) (**8** exercises: `E11-01–E11-06`). In Edition 2.0, exercises are separated from the core text into Volume III.
+>
+> - **Back to chapter**: [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md)
+> - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch11`
+> - **List chapter runners**: `.venv/bin/python scripts/omni_lab.py run ch11 --list`
+
+---
+
+### 11.6.2 Eight Zero-GPU Hands-On Exercises (`E11-01`–`E11-08`)
+
+The standalone pure-NumPy zero-GPU kernel lives in [`data_pretraining.py`](../codes/chapters/ch09/core/data_pretraining.py) with its unified CLI runner in [`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py). The chapter covers `E11-01`–`E11-08` while the CLI includes four additional extension labs `E11-09`–`E11-12` (inspect with `--list`):
+
+```bash
+# Run all 12 labs (8 textbook exercises + 4 CLI extensions)
+.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --lang en
+# Run one exercise with step-by-step intermediate variable trace (e.g., E11-01)
+.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en
+# Filter by difficulty tier or export deterministic JSON
+.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 2 --trace --lang en
+.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --json --lang en
+```
+
+Five core production exercises (`E11-01`, `E11-02`, `E11-04`, `E11-07`, `E11-08`) appear expanded below, and three focused topical exercises (`E11-03`, `E11-05`, `E11-06`) reside in the collapsible drawer that follows.
+
+| Exercise Tier | IDs | Target Section and Equations | Learning Objective and Skill Focus |
+|---|---|---|---|
+| **T1 Warmup** | `E11-01` | §11.1, Eqs. `(11-1)`–`(11-2)` | Quantify speech bit efficiency, Chinchilla scaling tax, and SALAD KL gradient |
+| **T2 Derivation** | `E11-02`–`E11-04` | §11.2–§11.4.1, Eqs. `(11-3)`–`(11-5)` | Hand-derive 10-clip curation funnel, 4-gram MinHash LSH, and 4-layer license gate |
+| **T3 Mechanism Lab** | `E11-05`–`E11-07` | §11.4.2–§11.5, Eqs. `(11-6)`–`(11-12)` | Verify AV sync window, 10-gen synthetic collapse, 4-modality balance, and replay knee |
+| **T4 System Design** | `E11-08` | §11.3.3, §11.5.2, Eq. `(11-9)` | Budget ARIA rate-interleaving bounds, WebDataset IOPS throughput, and `varlen` packing |
+
+<a id="e11-01"></a>
+
+#### E11-01: `[T1 Warmup · Paper + Script]` Speech vs. Text Information Density, Scaling-Law Budget, and SALAD Forward KL Alignment
+
+Using a 1,000-hour English baseline (`3.5 tok/s` text, $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$) with Eqs. `(11-1)` and `(11-2)`: (1) compare $\eta_{\mathrm{sem}}$, total tokens, and equal-loss compute multiplier across 12.5 Hz 1-codebook ($V=2048$), 12.5 Hz 8-codebook Mimi ($V=2048$), and 50.0 Hz 8-codebook RVQ ($V=1024$); (2) under $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (Chinchilla $E=1.69, A=406.4, B=410.7, \alpha=0.34, \beta=0.28$), compare pure-text optimal $(N^*, D^*, L^*)$ vs. 50 Hz 8-codebook pure speech; (3) verify SALAD combined loss and analytic logit-gradient error on the deterministic `(B=4, V=6)` batch ($\lambda_{\mathrm{ce}} = 0.25$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en`.
+
+<details>
+<summary>Hint / Key Step / Final Answer</summary>
+
+- **Hint**: 1,000 h equals $3.6 \times 10^6\ \mathrm{s}$ (`12.60M` text tokens); $V = 2048 \Rightarrow 11\ \mathrm{bit/token}$ and $V = 1024 \Rightarrow 10\ \mathrm{bit/token}$; remember to multiply by codebook depth $Q_{\mathrm{eff}}$.
+- **Information density summary**: 12.5 Hz 1-codebook gives `137.5 bit/s`, `45.00M` tokens, $\eta_{\mathrm{sem}} = 21.82\%$ (**`4.5833×`**); 12.5 Hz Mimi gives `1,100.0 bit/s`, `360.00M` tokens, $\eta_{\mathrm{sem}} = 2.73\%$ (**`36.6667×`**); 50 Hz 8-codebook gives `4,000.0 bit/s`, `1,440.00M` tokens, $\eta_{\mathrm{sem}} = 0.75\%$ (**`133.3333×`**). Compressing 50 Hz 8-codebook to 12.5 Hz 1-codebook cuts budget by **`29.09×`**.
+- **Final Answer**: At $C = 10^{21}\ \mathrm{FLOPs}$, pure text yields $N^* = \mathbf{1.8242\ \mathrm{B}}$, $D^* = \mathbf{91.3634\ \mathrm{B}}$, and $L^* = \mathbf{2.32888}$, whereas 50 Hz pure speech stalls at **`3.04426`** (`6.244 B` effective semantic tokens). SALAD teacher entropy is **`2.1541 bit`**, forward KL **`0.17932`**, CE **`1.17729`**, total loss **`0.47364`**, and analytic vs. central finite-difference error **`1.556e-12`**.
+
+</details>
+
+<a id="e11-02"></a>
+
+#### E11-02: `[T2 Derivation · Paper + Script]` 10-Clip Emilia `S1–S6` Wild-Audio Curation Funnel and DNSMOS Proxy Error
+
+Run `S1–S6` on the 10 simulated clips `C01`–`C10` (`180.0 s` / `0.0500 h`) from §11.3.1 (clipping `<0.10%`, post-sep `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, `DNSMOS >= tau_dns` and `SNR >= 10 dB`, `WER <= 0.25`): (1) at $\tau_{\mathrm{dns}} = 3.0$, trace per-stage retention, $r_k$, Eq. `(11-3)` product identity, and precision/recall/F1; (2) sweep $\tau_{\mathrm{dns}} \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ and compute Eq. `(11-4)` false-rejection rates for $q = 3.20$ ($\sigma_q = 0.18$) at `3.0` vs. `3.5`; (3) compute clean hours from `500,000 h` raw crawl with pass ratios `(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)`. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-02 --trace --lang en`.
+
+<details>
+<summary>Hint / Key Step / Final Answer</summary>
+
+- **Hint**: Run separation before scoring (`C02` climbs from `2.45` to `3.45` in `S2`); false-rejection rate equals $1 - \Phi((q - \tau_{\mathrm{dns}})/\sigma_q)$.
+- **Key Step**: At $\tau_{\mathrm{dns}} = 3.0$, cumulative retention traces `180.0 → 165.0 → 149.0 → 127.0 → 125.0 → 85.0 → 65.0 s` (`0.018056 h`, retaining `C02/C09/C10`), giving **`36.1111%`** total survival (product identity error `3.469e-18`) and precision/recall/F1 all **`1.0000`**.
+- **Final Answer**: Sweep precision/recall pairs are `2.0` (`60.0%/100.0%`), `2.5` (`75.0%/100.0%`), **`3.0` (`100.0%/100.0%`, `q=3.20` false-reject `13.33%`)**, `3.5` (`100.0%/33.33%`, `C02/C09` dropped, Eq. 11-4 false-reject **`95.22%`**), and `4.0` (`0.0%/0.0%`). The `500,000 h` budget yields **`180,267.52 h`**.
+
+</details>
+
+<a id="e11-04"></a>
+
+#### E11-04: `[T2 Derivation · Paper + Script]` 6-Source Multimodal 4-Layer License Taint and Decontamination Audit
+
+Apply §11.2.2 screening rules with LibriSpeech expanded to `960 h`, totaling `128,522.3 h` across six sources (`LibriSpeech 960`, `Emilia 101,654`, `WenetSpeech 10,000`, `AudioSet 5,800`, `GigaSpeech 10,000`, `FSD50K 108.3 h` at `78%` clean). Also audit 6 candidate clips containing 1 exact test copy and 1 different utterance from the same test speaker (voiceprint cosine `0.999`, cutoff `0.75`). Compute naive mixing safety, filtered commercial clean share, and two-stage residual leakage. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-04 --trace --lang en`.
+
+<details>
+<summary>Hint / Key Step / Final Answer</summary>
+
+- **Hint**: License taint is logical `AND`; once LSH removes the exact copy, the remaining denominator drops to `5` (`1/5 = 20.00%`, not `1/6`).
+- **Key Step**: `naive_mix_commercial_safe = False` (`1` `PASS`, `1` `CONDITIONAL_FILTER`, `4` `BLOCK`). Unfiltered clean hours are `960.0 h`; adding filtered `FSD50K` (`84.474 h`) gives **`1,044.474 h`** (**`0.8127%`**, blocking `127,477.826 h`). Script field `extension_five_sources` additionally audits a 5-source `741,000 h` pool retaining `96,034 h` (`12.96%`).
+- **Final Answer**: Raw leakage `2/6 = 33.33%` drops to **`1/5 = 20.00%`** after clip-level LSH alone, then reaches **`0.00%`** across the 4 survivors after speaker clustering at cosine `0.75` (raising the cutoff to `1.0` misses the same speaker and leaves `20.00%`).
+
+</details>
+
+<a id="e11-07"></a>
+
+#### E11-07: `[T3 Mechanism Lab · Paper + Script]` Four-Modality Loss Reweighting, Temperature Mixing, and Text-Replay Pareto Knee
+
+Verify Eqs. `(11-8)`, `(11-10)`, `(11-11)`, and `(11-12)` together: (1) compare text+audio gradient shares and boosts across $\gamma \in \{0, 0.5, 1.0\}$ on `35/0/125/5120` and `40/125/2560` batches; (2) sweep $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ for text accuracy, voice tax, bimodal harmonic mean, and Eq. `(11-10)` drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$); (3) compute rare-dialect oversampling multipliers on `[50%, 25%, 15%, 8%, 2%]` at $T_{\mathrm{mix}} = 2, 3$. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-07 --trace --lang en`.
+
+<details>
+<summary>Hint / Key Step / Final Answer</summary>
+
+- **Hint**: Exclude absent modality `img = 0` from $\mathcal{M}_{\mathrm{act}}$ first to prevent $0^{-\gamma}$ singularities; with $\omega_m \equiv 1$, shares scale as $N_m^{1-\gamma}$.
+- **Key Step**: On `35/0/125/5120`, video takes `96.97%` at $\gamma = 0$ (text+audio `3.03%`), rising to **`19.29%`** at $\gamma = 0.5$ and `33.33%` per active modality at $\gamma = 1.0$. On `40/125/2560`, text+audio rises from `6.06%` to **`25.70%`** (**`4.2451×`** boost).
+- **Final Answer**: At $\rho_{\mathrm{txt}} = 0$, text falls to **`34.35%`** (`-43.65 pp` voice tax) and the bound diverges; `0.10` gives bound **`1.4445`**; `0.50` gives text **`64.49%`**, audio **`78.20%`**, harmonic mean **`70.69%`**, and bound **`0.1625`**. The fine-grid optimum is **$\rho_{\mathrm{txt}}^* = 0.55$** (peak harmonic **`70.86%`**), while MoLoRA sets drift strictly to **`0.0`**. The `2%` rare dialect lifts **`3.50×`** (`7.01%`) at $T_{\mathrm{mix}} = 2$ and **`5.11×`** (`10.21%`) at $T_{\mathrm{mix}} = 3$.
+
+</details>
+
+<a id="e11-08"></a>
+
+#### E11-08: `[T4 System Design · Paper + Script]` ARIA Adaptive Rate Interleaving and WebDataset / `varlen` Packing Calculator
+
+Budget three systems metrics: (1) **ARIA (Eq. `11-9`)** at $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$, clamp `[2.0, 6.0]`, rates `(5.0, 3.5, 1.5, 8.0) tok/s`—find per-chunk audio tokens, total length, and worst wait; (2) **Storage throughput** on `100,000` clips of `256 KiB` comparing POSIX (`3` IOPS/file, `3,000 IOPS` cap) vs. WebDataset (`1,000` clips/shard, `1,200 MiB/s`, `0.5 ms` open); (3) **`varlen` packing** on `[4, 6, 5, 40] s` (`12.5 Hz`) and `512` heavy-tailed clips (`2048` bins) for waste, speedup, and cross-sample leakage. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-08 --trace --lang en`.
+
+<details>
+<summary>Hint / Key Step / Final Answer</summary>
+
+- **Hint**: ARIA applies ceiling $\lceil \cdot \rceil$ (Chunk 2 yields `15`); first-fit decreasing `[500, 75, 63, 50]` produces prefix sums `cu_seqlens`.
+- **Final Answer**: (1) ARIA allocates **`[10, 15, 24, 8]`** (total **`73`** tokens), cutting worst single-chunk wait from **`2,720.0 ms`** to **`1,920.0 ms`**. (2) WebDataset drops metadata ops from `300,000` to `100` (**`3,000×`** reduction), lifting throughput from **`250.00 MiB/s`** to **`1,197.13 MiB/s`** (**`4.7885×`** speedup). (3) The 4-clip toy incurs **`65.60%`** naive waste, `cu_seqlens = [0, 500, 575, 638, 688]`, and **`3.8154×`** attention speedup; on `512` heavy-tailed clips, waste drops from **`69.35%`** → 8-bucket **`17.13%`** (`4.40×`) → `varlen` **`2.15%`** (`67.21 pp` net drop, **`6.57×`** speedup) with exact **`0.0`** cross-sample leakage.
+
+</details>
+
+<details>
+<summary>Extended Exercises: Acoustic Deduplication, Audiovisual Sync, and Recursive Synthetic Collapse (3 Exercises: E11-03, E11-05, E11-06)</summary>
+
+<a id="e11-03"></a>
+
+#### E11-03: `[T2 Derivation · Paper + Script]` Audio-Token 4-Gram Shingle Jaccard and MinHash LSH Band Recall Curves
+
+Given $A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$, compute exact 4-gram Jaccard similarities and use Eq. `(11-5)` to compare Setup A ($b=16, r=8$) vs. Setup B ($b=32, r=4$) at $s \in \{0.85, 0.80, 0.75, 0.30\}$. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-03 --trace --lang en`.
+
+- **Reference Answer**: $s(A, B) = 6/8 = \mathbf{0.750000}$ and $s(A, C) = 1/13 = \mathbf{0.076923}$; 128-hash empirical estimates are $\hat{J}(A, B) = \mathbf{0.7578}$ (`1/16` band matched) and $\hat{J}(A, C) = 0.0625$ (`0/16` bands). Setup A gives $s^* = \mathbf{0.707107}$ and $P_{\mathrm{hit}} = \mathbf{99.3842\% / 94.7049\% / 81.5070\% / 0.1049\%}$. Setup B gives $s^* = \mathbf{0.420448}$ and $P_{\mathrm{hit}} = 0.999999999945 / 0.9999999525 / 0.9999948294$, but false hits at $s = 0.30$ spike to **`22.9145%`**.
+
+<a id="e11-05"></a>
+
+#### E11-05: `[T3 Mechanism Lab · Script]` Synchformer 5-Lag Audiovisual Alignment Filter and ITU-R BT.1359 Sync Window
+
+Build `25 fps`, 80-frame 16-D audiovisual streams via Eq. `(11-6)` for 5 talking-head videos at lags $\tau_{\mathrm{lag}} \in \{-240, -120, 0, +80, +200\}\ \mathrm{ms}$ (audio-lead offsets $\Delta_{\mathrm{AV}} \in \{+240, +120, 0, -80, -200\}\ \mathrm{ms}$, noise std `0.35`) plus 1 off-screen voiceover, gated by $\Delta_{\mathrm{AV}} \in [-125, +45]\ \mathrm{ms}$ and `SyncMargin >= 0.20`. Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-05 --trace --lang en`.
+
+- **Reference Answer**: All 5 true lags recover 100% exactly (minimum margin **`0.8986`**, `0 ms` peak `0.9383`, `+80 ms` peak `0.9416`); the ITU mask is `[False, False, True, True, False]`, passing only `0 ms` and `+80 ms` lag (`n_passed = 2`). The off-screen voiceover has a spurious peak at `+80 ms` (`0.026`), yet **`SyncMargin = 0.0205 < 0.20`** routes it cleanly to **`ROUTE_AUDIO_ONLY`**.
+
+<a id="e11-06"></a>
+
+#### E11-06: `[T3 Mechanism Lab · Paper + Script]` Recursive Synthetic Model Collapse Gen 0 to Gen 10 Evolution and Fixed Point
+
+Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mathrm{eff}} = 100$, track 10-generation trajectories and steady-state fixed points for $\rho_{\mathrm{real}} \in \{0.00, 0.25, 0.50\}$, and verify the $\alpha = 0.82$ case at Gen 8 ($\rho = 0$) and steady state ($\rho = 0.30$). Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-06 --trace --lang en`.
+
+- **Reference Answer**: $\alpha_{\mathrm{eff}} = \mathbf{0.8415}$; at $\rho = 0.00$, Gen 10 is **`0.178050`** and fixed point **`0.000000`**; at $\rho = 0.25$, Gen 10 is **`0.680968`** vs. fixed point **`0.677736`** (gap `0.003231`); at $\rho = 0.50$, Gen 10 is **`0.863209`** vs. fixed point **`0.863185`** (gap `2.40e-05`); max closed-form vs. recursive error is **`1.11e-16`**. At $\alpha = 0.82$, Gen 8 ($\rho = 0$) is **`20.4414%`** and steady state ($\rho = 0.30$) is **`70.4225%`**.
+
+</details>
+
+> **Handbook Bridges and Next-Chapter Navigation**: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and `ms-swift` LoRA execution, proceed to **[HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; consult the **[Ecosystem Dashboard](../site_en/ecosystem.html)** and **[HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** for the 88-corpus ledger and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** for distributed curation scripts. Next, move into **[Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization](../chapters_en/12_multimodal-sft-and-preference.md)**, followed by **[Chapter 13](../chapters_en/13_audio-reinforcement-learning.md)** on online audio reinforcement learning and full-duplex `DuplexPO`.
+
+---
