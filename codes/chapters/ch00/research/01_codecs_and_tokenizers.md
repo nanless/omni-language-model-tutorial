@@ -7,11 +7,11 @@
 > - **什么时候看这篇**：学完正文第 2～3 章的梅尔谱、RVQ 与 FSQ 原理，想在真实开源编解码器上看到离散码矩阵，或遇到采样率错配、轴序转置与音质劣化卡点时看这篇。
 > - **看完能解决什么**：亲手在普通笔记本上把 24 kHz 波形压成 `(1, 8, 25)` 离散码并还原试听，同时掌握 7 款主流编解码器的张量契约与商用许可边界。
 > - **10 分钟最小跑通路径**：只跑 §1 的 20 行 `kyutai/mimi` Hello-World（CPU 即可运行），观察 `Q=8` 与 `Q=16` 的码率与重建音质差异。
-> - **什么情况可以先跳过**：如果你只调用云端全模态 API 或只做纯文本端微调，可以先跳过 §4.2～§4.7 的 6 套扩展配方与 §5 选型字典，等需要自选编解码器时再回查。
+> - **什么情况可以先跳过**：如果你只调用云端全模态 API 或只做纯文本端微调，可以先跳过 §4.2～§4.7 的 6 套扩展配方，等需要自选编解码器时再回查。
 
-> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 后置全景选型与许可字典”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再由点及面掌握 7 个旗舰编解码器、跨仓张量桥接与 SSL 编码器谱系。
+> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再掌握跨仓张量桥接与复现配方。
 >
-> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；所有源码仓与许可条款对齐 [`SOURCES.lock.json`](../SOURCES.lock.json)，完整定量榜单以 [`docs/source-authority.md`](../../../../docs/source-authority.md) 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 为准。其中 **Mimi 8-cb** 在 §6.1 主表统一锚定 **Llasa Tab. 1**（`PESQ-WB 2.25 / NB 2.80 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`），另列 SAC Tab. 1 复测（`2.26 / 2.80 / 0.91 / 3.63 / 0.74`）作跨协议对照。
+> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [HB-06](06_benchmarks_errata_and_licenses.md)。
 
 ---
 
@@ -572,90 +572,13 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ---
 
-## 5. 全景选型与四层开源许可字典（后置参考，资料截止：2026-12-25）
+## 5. 全景选型、Pareto 榜单与四层开源许可入口（单源看板）
 
-> **与正文联动**：本节是第 3 章（[§3.3.2](../../../../chapters/03_neural-codecs-tokenizers.md#sec-3-3-2) 四大解耦流派 16 款模型矩阵与 [§3.4.2](../../../../chapters/03_neural-codecs-tokenizers.md#sec-3-4-2) 超低定帧率前沿）的 **Layer-2 扩展源码与许可归档主场**；初学者可先读正文精简决策表，选型或复现时再按需查下表。
-
-在语音与全模态开源生态中，仅看 GitHub 仓库根目录的 `LICENSE` 徽章容易遗漏商用合规风险。下表按**代码许可 / 权重许可 / 上游数据与教师谱系 / 商业生产判定**四层边界核验 7 个核心复现对象、拓展编解码器及 SSL 编码器（按需查表，不必通背）。
-
-### 5.1 七大核心复现对象（`[B-官方文档与论文]`）
-
-| 模型 / 仓库与主论文 | 采样率与帧率 | 量化结构（$Q \times V$）与码率 | 流式与算法延迟 | 代码 / 权重许可 | 上游谱系与商业生产判定 |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **Mimi**<br>[kyutai-labs/moshi](https://github.com/kyutai-labs/moshi)<br>`arXiv:2410.00037` | 24 kHz<br>12.5 Hz | Split-RVQ：1 语义 + 7～31 声学<br>$V=2048$；默认 8-cb = **1.10 kbps** | 严格因果<br>**80 ms** 帧（25 Hz 250 帧滑窗 = **10 s**） | MIT (Py) / Apache-2.0 (Rust)<br>权重 **CC-BY-4.0** | WavLM-Large L6 蒸馏，无 NC 污染；**商用可用（须署名）** |
-| **S3 Tokenizer / CosyVoice 3**<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>[xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`2407.05407` / `2412.10117` / `2505.17589` | 16 kHz 入 /<br>24 kHz 出<br>25 Hz | 有监督语音编码器瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，**0.32 kbps** | 块感知因果流匹配<br>~150 ms 首包 | 代码 Apache-2.0<br>权重 Apache-2.0 | v2 用 SenseVoice-Large，v3 用 MinMo，见 [CosyVoice 3 图 2(a)](https://arxiv.org/html/2505.17589v2) |
-| **X-Codec 2.0**<br>[zhenye234/X-Codec-2.0](https://github.com/zhenye234/X-Codec-2.0)<br>Hub: [HKUSTAudio/xcodec2](https://huggingface.co/HKUSTAudio/xcodec2)<br>`arXiv:2502.04128` | 16 kHz<br>50 Hz | 单层 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$，**0.80 kbps** | 非流式离线<br>(w2v-BERT2 + Vocos) | 代码 MIT<br>权重 **CC-BY-NC-4.0** | 继承多语公开语音与 Emilia 语料 NC 约束；**仅限学术研究**，商用改选 NeuCodec |
-| **Qwen-TTS-Tokenizer-12Hz**<br>[QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)<br>`arXiv:2601.15621`, `2509.17765` | 24 kHz<br>12.5 Hz | 16 层多码本（1 语义 + 15 残差）<br>$V=2048$，**2.20 kbps** + Code2Wav | 严格因果卷积<br>80 ms 帧（~97 ms TTS） | 代码 Apache-2.0<br>权重 Apache-2.0 | 通义多语语音训练管线，端到端因果解码；**商用友好** |
-| **FocalCodec / -Stream**<br>[lucadellalib/focalcodec](https://github.com/lucadellalib/focalcodec)<br>`arXiv:2502.04465`, `2509.16195` | 16 kHz<br>50 / 25 / 12.5 Hz | 单码本二值球面量化 BSQ<br>$V=2^{13}=8192$ / $2^{16}=65536$，**0.16～0.80 kbps** | 离线版 / Stream 因果版<br>**80 ms** 延迟 | 代码 Apache-2.0<br>权重 Apache-2.0 | WavLM-Large 教师（MIT）特征提取与多阶段因果蒸馏；**商用友好** |
-| **MOSS-Audio-Tokenizer (CAT)**<br>[OpenMOSS/MOSS-Audio-Tokenizer](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer)<br>`arXiv:2602.10934`（v1）；v2/Nano 见 2026-04/06 官方发布页 | 24 kHz 单 (v1)<br>48 kHz 立 (v2)<br>**12.5 Hz** | 32 层因子化 RVQ ($V=1024$/层)<br>可变码率 **0.125～4.0 kbps** | 无卷积纯因果 Transformer<br>**80 ms** 帧（v1 1.6B；后续发布 v2 2B / Nano） | 代码 Apache-2.0<br>权重 Apache-2.0 | 300 万小时语音+音效+音乐从零联训；**商用友好（全能因果标杆）** |
-| **NeuCodec**<br>[neuphonic/neucodec](https://github.com/neuphonic/neucodec)<br>`arXiv:2509.09550` | 16 kHz 入 /<br>24 kHz 出<br>50 Hz | 单码本 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$，**800 bps (0.80 kbps)** | 低延迟 / 含 42M `Distill-NeuCodec` | 代码 Apache-2.0<br>权重 Apache-2.0 | 无 NC 污染洁净商用语音，抗信道误码鲁棒；**商用友好** |
-
-### 5.2 旗舰拓展编解码器、连续 VAE、评测基准与底层量化库（`[B-官方文档与论文]`）
-
-除上述 7 个核心复现脚本外，工程选型还应掌握以下 2023–2026 关键离散编解码器、连续声学 VAE、经典对照基线与统一评测框架：
-
-| 模型 / 仓库 | 论文与架构定位 | 代码 / 权重许可 | 关键工程与合规注意点 |
-| :--- | :--- | :--- | :--- |
-| **MingTok-Audio (`AudioVAE`)**<br>[inclusionAI/MingTok-Audio](https://github.com/inclusionAI/MingTok-Audio) | `arXiv:2511.05516`；~1B 纯无卷积严格因果 Transformer 连续 VAE（50 Hz） | Apache-2.0 / Apache-2.0 | 统一语义理解、生成与编辑的连续表征代表，对比 1B+ 离散 RVQ 路线 |
-| **LongCat-Audio-Codec**<br>[meituan-longcat/LongCat-Audio-Codec](https://github.com/meituan-longcat/LongCat-Audio-Codec) | `arXiv:2510.15227`；16.67 Hz，0.43～0.87 kbps，解耦 1 语义 + 并行/残差声学码本 | MIT / MIT | 面向语音 LLM 设计的流式低延迟解码器（~100 ms），商用许可极简 |
-| **FlowDec**<br>[facebookresearch/FlowDec](https://github.com/facebookresearch/FlowDec) | `arXiv:2503.01485`（ICLR 2025）；48 kHz 全频带非对抗离散编码 + 少步 CFM 后置滤波 | **CC-BY-NC-4.0**（代码与权重主体，非商用） | 将经典离散编解码与条件流匹配随机后置滤波衔接，高感知保真；仅限学术非商用研究 |
-| **Higgs Audio v2 Tokenizer**<br>HF: `bosonai/higgs-audio-v2-tokenizer` | [boson-ai/higgs-audio](https://github.com/boson-ai/higgs-audio)；24 kHz、**25 Hz**（步长 960）统一语音+音乐+音效 RVQ | **Boson Higgs Audio 2 社区许可（≤100k AAU 免费商用，叠加 Meta Llama 3 条款）** | 非扩散高速反卷积解码；超过 100k AAU 或商用托管须向 Boson AI 取得单独授权 |
-| **FACodec (NaturalSpeech 3)**<br>[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion) | `arXiv:2403.03100`（Microsoft Research）；因子化 VQ 显式解耦内容、韵律、音色与声学细节 | 代码 MIT（Amphion）/ 预训练权重 **CC-BY-NC-4.0**（研究权重） | 通过监督损失与梯度反转实现四属性正交解耦，奠定解耦编码范式；商用须用洁净数据重训 |
-| **LFSC (NVIDIA)**<br>[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo) | `arXiv:2409.12117`；21.5 Hz、1.89 kbps FSQ + 对抗训练低帧率语音编码器 | 代码 Apache-2.0 / NeMo 官方发布权重 **CC-BY-4.0**（后续已由 12.5 Hz `NanoCodec` 接棒） | 证明低帧率 FSQ 可显著加速语音 LLM 训练与推理收敛 |
-| **SoundStorm / AudioLM** | `arXiv:2305.09636` / `2209.03143`（Google）；MaskGIT 式并行非自回归 RVQ 声学 token 生成 | 闭源权重（社区有复现） | 确立“语义+声学分层”与并行掩码解码范式，为 MaskGCT 与离散扩散前身 |
-| **Stable Audio Open (`Oobleck VAE`)**<br>[Stability-AI/stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) | `arXiv:2407.14358`；44.1 kHz 立体声连续音频 VAE（Oobleck） | MIT / **Stability 社区许可（<1M USD ARR）** | 通用音频与音乐连续潜空间标杆，对应离散 DAC / EnCodec；注意营收门槛 |
-| **ZipCodec**<br>[lucadellalib/zipcodec](https://github.com/lucadellalib/zipcodec) | `arXiv:2609.11642`；16 kHz、**6.25 Hz**（160 ms 因果帧，0.80 kbps）标量球面量化 | Apache-2.0 / Apache-2.0 | 842M 研究型超低帧率编码器，CPU 单路可实时；安装后核对导出类名 |
-| **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325`（12.5 Hz 8-RVQ 1.00 kbps）；`arXiv:2509.02020`（12.5 Hz 16-RVQ 2.20 kbps） | **XY-Tokenizer**：README 与 HF 模型卡明示 **Apache-2.0**（GitHub 根目录无独立 `LICENSE` 文件，建议企业留存声明快照）；**FireRedTTS-2**：**Apache-2.0** | `XY-Tokenizer` 缓解语义-声学冲突：LibriSpeech 横评 `PESQ-WB 2.41`（`SIM 0.83`，原论文自测子集 `2.49`），Seed-EN/ZH `PESQ-WB 2.14/2.24`；`FireRedTTS-2` 因果流式约 140 ms 首包 |
-| **DAC**<br>[descriptinc/descript-audio-codec](https://github.com/descriptinc/descript-audio-codec) | `arXiv:2306.06546`；44.1 kHz 通用音频与音乐高保真基线（9-RVQ，~8 kbps） | MIT / MIT | 默认非因果；采用 Snake 激活与因子化 $\ell_2$ 归一化码本 |
-| **EnCodec**<br>[facebookresearch/encodec](https://github.com/facebookresearch/encodec) | `arXiv:2210.13438`；24 kHz 单声道（75 Hz，**因果**）/ 48 kHz 立体声（150 Hz，**非因果**） | MIT / **CC-BY-NC-4.0** | 编码器下采样步长为 **`(2, 4, 5, 8)`**（解码器逆序 `(8, 5, 4, 2)`）；权重非商用 |
-| **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377`（**东京大学 & 微软研究院**）；159M 单码本（80 Hz，1.04 kbps） | MIT / MIT | [编码器](https://arxiv.org/html/2409.05377v1)含两层单向 LSTM。整机为非因果配置，判断前瞻还需检查卷积和填充 |
-| **SpeechTokenizer / WavTokenizer / DualCodec / MiMo** | `SpeechTokenizer`（50 Hz 8-RVQ）；`WavTokenizer`（单码本 iSTFT）；`DualCodec`（`Amphion`）；`MiMo-Audio-Tokenizer`（1.2B 25 Hz） | Apache-2.0 / MIT（注意 `DualCodec` Emilia NC） | `MiMo-Audio-Tokenizer` 与 4× Patch 聚合（6.25 Hz）配套 |
-| **Codec-SUPERB & DASB & VQ 库** | `Codec-SUPERB`（`arXiv:2402.13071`）；`DASB`（`arXiv:2406.14294`）；[`vector-quantize-pytorch`](https://github.com/lucidrains/vector-quantize-pytorch) | Apache-2.0 / MIT | 超越单一 LibriSpeech PESQ 的多任务编解码评测套件与纯 PyTorch 量化参考库 |
-
-### 5.3 SSL 编码器全景：音乐、超大规模多语、通用音频 JEPA 与音节编码（`[B-官方文档与论文]`）
-
-与第 2 章前端理论衔接，下表补全除语音 `HuBERT`/`WavLM`/`Whisper` 之外的四类核心 SSL 编码器谱系：
-
-| 谱系分支 | 代表模型与核验论文 | 官方仓库 / 生态 | 核心机制与关键工程意义 |
-| :--- | :--- | :--- | :--- |
-| **音乐 SSL 与跨模态检索** | **MERT**（`2306.00107`）、**MuQ / MuQ-MuLan**（`2501.01108`）、**CLaMP 2**（`2410.13267`）、**CLaMP 3**（`2502.10362`） | `yizhilll/MERT`、`tencent-ailab/MuQ`、`sanderwood/clamp3` | `MERT` 融合声学 RVQ-VAE 与乐理 CQT 双教师；`MuQ` 提供中英音乐-文本对比学习；`CLaMP 3` 打通音频、MIDI、乐谱与多语文本 |
-| **超大规模多语语音 SSL** | **Google USM**（`2303.01037`，2B / 12M h / 300+ 语）、**XLS-R**（`2111.09296`，128 语）、**Meta MMS**（`2305.13516`，1,000+ 语）、**Omnilingual ASR**（`2511.09690`，7B / 1,600+ 语） | `facebookresearch/omnilingual-asr`（**Apache-2.0**）、HF `facebook/mms-*` | 展现 SSL 从千小时英语扩展至千万小时级与上千语种的缩放路径；`Omnilingual ASR` 全量 Apache-2.0 商用可用 |
-| **通用音频 JEPA 与事件迁移** | **Audio-JEPA**（`2507.02915`）、**WavJEPA**（`2509.23238`，原生波形潜空间预测）、**Whisper-AT**（`2307.03183`） | `LudovicTuncay/Audio-JEPA`、`labhamlet/wavjepa`、`YorickHe/Whisper-AT` | `Audio-JEPA`/`WavJEPA` 以潜空间预测规避像素级重建开销；`Whisper-AT` 证实冻结 Whisper 编码器仍保留丰富环境声事件表征 |
-| **音节与发音器官解耦编码** | **Sylber**（`2410.07168`，~4～5 Hz 音节级嵌入）、**SPARC**（`2406.12998`，14 通道 50 Hz 声道运动学编码） | `Berkeley-Speech-Group/sylber`、`Berkeley-Speech-Group/Speech-Articulatory-Coding` | 将语音表征压缩至接近文本 token 速率的音节或发音动作维度，衔接第 3 章超低帧率与第 20 章临床语音 |
+> **单一事实源直达**：全部编解码器与 SSL 编码器全景谱系、LibriSpeech `test-clean` / 超低码率 Pareto 定量榜单以及四层开源许可（代码 × 权重 × 上游数据 × 依赖）已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染），商用许可红绿灯与 `L01`–`L29` 陷阱详表见 **[HB-06](06_benchmarks_errata_and_licenses.md)**，权威重测口径见 [`docs/source-authority.md`](../../../../docs/source-authority.md)。
 
 ---
 
-## 6. 复现对象 Pareto 锚点速览与权威榜单指针（`[B-官方文档与论文]`）
-
-评测前先在[指标来源表](../../../../docs/source-authority.md)与 [HB-06](06_benchmarks_errata_and_licenses.md) 中核对论文和配置。本节与导语保持同一单源口径：下表 **Mimi（8 层）**主行统一锚定 [Llasa 表 1](https://arxiv.org/html/2502.04128v1) 复测（`PESQ-WB 2.25 / NB 2.80 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`）；[SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6) 的 16 kHz 重采样复测（`PESQ-WB 2.26 / NB 2.80 / STOI 0.91 / UTMOS 3.63 / SIM 0.74`，用于图 16、17）单列为跨协议参照，[Moshi](https://arxiv.org/html/2410.00037v1) 另报 ViSQOL、MOSNet 和 MUSHRA。
-
-### 6.1 LibriSpeech `test-clean` 信号级与感知锚点（对照 `2026-12.json` Matrix 3）
-
-| Codec 与来源主表 | 流式帧率 / 码本配置与码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Ground Truth（参考真值）**<br>X-Codec2 / BigCodec | 16 kHz 原始参考 | 4.64 | 1.00 | 4.09 | 1.00 |
-| **MOSS-Audio-Tokenizer (32-cb)**<br>`arXiv:2602.10934` Tab. 2 | 因果 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **3.69** | **0.97** | N/A | **0.97** |
-| **Qwen-TTS-Tokenizer-12Hz**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | 因果 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | **3.21** | **0.96** | **4.16** | **0.95** |
-| **Mimi (16-cb)**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | 因果 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | 2.88 | 0.94 | 3.87 | 0.87 |
-| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` Tab. 2 | 因果 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
-| **X-Codec 2.0** *(NC 权重)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | 非流式 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
-| **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | 非流式 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
-| **Mimi（8 层）**<br>[Llasa 表 1](https://arxiv.org/html/2502.04128v1) 的 Mini 行，§3.1.2 引 Défossez 等（`2410.00037`） | 因果 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.25 | 0.91 | 3.56 | 0.73 |
-
-> **NeuCodec 独立评测协议备注（`arXiv:2509.09550` Tab. 2）**：原论文在 **CMU-Arctic 子集**报告干净重建锚点——`NeuCodec`（635M，24 kHz 解码）STOI `0.90`、PESQ `2.04`、WER `2.6%`、`encRTF = 0.018`；`Distill-NeuCodec`（42M，24 kHz 解码）STOI `0.91`、PESQ `2.12`、WER `2.8%`、`encRTF = 0.003`；在 LibriSpeech `test-clean` 上重点评估 10%～20% 比特翻转噪声下的抗误码鲁棒性。因测试集不同，不与上表混排。
-
-### 6.2 超低码率生成式解码 Pareto 双锚点（UTMOS / `Whisper-small` dWER / SIM）
-
-`FocalCodec` 系列在极低码率下放宽样本级相位对齐，下表精简保留**离线极低码率**与**因果 80 ms 流式**两个 Pareto 锚点（完整对照见 `2026-12.json` Matrix 3 与 `Codec-SUPERB` / `DASB`）：
-
-| Codec 锚点与来源论文 | 流式延迟与帧率 | 码率 (kbps) | UTMOS $\uparrow$ | dWER (%) $\downarrow$ | SIM (%) $\uparrow$ |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **FocalCodec @12.5（离线极低码率）**<br>`arXiv:2502.04465` | 离线非流式 · 12.5 Hz | **0.16** | **4.22** | 7.94 | 93.9 |
-| **FocalCodec-S@50-65k（因果流式）**<br>`arXiv:2509.16195` | 因果流式 **80 ms** · 50.0 Hz | 0.80 | 3.85 | **3.68** | **97.0** |
-
----
-
-## 7. 工程选型速查清单
+## 6. 工程选型速查清单
 
 选型时建议按业务硬约束由上至下逐条筛查，而非盲目追逐单一论文最高分：
 

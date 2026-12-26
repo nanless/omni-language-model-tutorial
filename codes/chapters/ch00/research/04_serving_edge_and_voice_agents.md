@@ -9,9 +9,9 @@
 > - **10 分钟最小跑通路径**：按 §1.1 依显卡架构选对应 `vllm serve` 命令启动服务（纯 CPU 笔记本改跑 §6 `mlx_audio.server`），再用 20 行客户端测通 `ch00_pcm_16bit.wav` 转写。
 > - **什么情况可以先跳过**：如果你只需跑离线模型推理或微调，可先跳过 §3 的 C++ `llama.cpp-omni` 剖析与 §7 的 WebRTC 编排蓝图，需要上线实时语音再回查。
 
-> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
+> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
-> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
+> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部端侧运行时谱系与四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 营 1](07_capstone_voice_agent_and_omni_sft.md)。
 
 ---
 
@@ -496,37 +496,9 @@ if __name__ == "__main__":
 
 ---
 
-## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-25）
+## 6. 端侧与移动端运行时全景入口（单源看板）
 
-下表按 `2026-12-25` 资料截止口径整理（保留各项软件具体历史核对日与版本说明不改动）。在 Apple Silicon 端侧构建上，[LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) 对开源 Bazel 构建修复了 Metal 子图切分时的缓冲绑定超限。若 Gemma 4 E2B 在 Apple Silicon 报着色器编译错误，先区分自行编译的运行时和预编译包。0.20.1 的 Swift XCFramework 和 C API 归档已有该修复。
-
-| 端侧运行时与仓库 | 底层后端与量化特性 | 核验代表模型与端侧实测表现 | 工程选型与硬件/许可提示 |
-| :--- | :--- | :--- | :--- |
-| **[ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp)**（MIT） | 零依赖 C/C++ ggml 核（Metal / CoreML ANE / CUDA / Vulkan / WASM） | 全系 Whisper + `Q5_0`/`Q8_0` 量化、内建 VAD 流式与词级时间戳 | 跨桌面/嵌入式零 Python 依赖的离线 ASR 黄金标准 |
-| **[ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)**（`libmtmd`，MIT） | 上游统一 C/C++ 多模态库（`libmtmd` + `llama-tts`） | 原生支持音频/图像编码输入（Ultravox、Qwen2-Audio、Gemma 3n/4 音频、Whisper 投影器） | 区分于 OpenBMB 的全双工 `llama.cpp-omni` 扩展分支，适合标准单工多模态端侧 |
-| **[SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper)**（MIT） | `CTranslate2` INT8/FP16 批处理推理核 | 较 PyTorch 原版提速最高 4×、显存大幅降低（同时作为 `Gander` GPU 2 受管可信 ASR） | 服务端/边缘工作站高性价比批处理与实时字幕首选 |
-| **[Blaizzy/mlx-audio](https://github.com/Blaizzy/mlx-audio)**（MIT） | Apple Silicon MLX 统一内存零拷贝，自带 OpenAI `/v1/realtime` 服务 | 原生支持 **Qwen3-TTS-12Hz**、Kokoro、CSM、Dia、Whisper、Parakeet、Silero VAD；配合 `moshi-mlx`（4-bit）跑全双工 | 避免在 ANE 上强跑 INT4（ANE 偏好 FP16/INT8，INT4 会回退 Metal GPU） |
-| **[google-ai-edge/LiteRT](https://github.com/google-ai-edge/LiteRT)**（Apache-2.0） | 原 TFLite 演进版（含 `LiteRT-LM`），支持 Android/iOS CPU/GPU/NPU | **Gemma 3n（E2B/E4B）** 与 **Gemma 4（仅 `E2B/E4B/12B Unified` 支持原生音频，Apache-2.0）**：活跃内存压至 1.5～3.0 GiB | Gemma 3n 受 Gemma Terms of Use 约束；商业无附加条款优先选 **Gemma 4** 音频子集 |
-| **[k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)**（Apache-2.0） | C++ ONNX Runtime 核 + 12 种语言绑定（含 iOS/Android/RPi/RISC-V） | 流式 Zipformer（X-ASR）、SenseVoice-Small、Parakeet、Kokoro-82M、Matcha-TTS、Silero VAD 与日志 | 运行时为 Apache-2.0，但须逐一核查每个导出 ONNX 权重本身的许可 |
-| **[pytorch/executorch](https://github.com/pytorch/executorch)**（BSD-3-Clause） | `torch.export` 直出 + XNNPACK / CoreML / Qualcomm QNN / Vulkan | 官方提供 Whisper、Gemma 3n、Voxtral、Parakeet 与轻量化 TTS 端侧运行器 | Qualcomm Hexagon NPU 常缺原生 STFT/梅尔算子，须拆分为 CPU 前端 + NPU 主干 |
-| **[alibaba/MNN](https://github.com/alibaba/MNN)**（Apache-2.0） | 超轻量 C++ 移动端推理框架（`MNN-LLM` / `MNN-Chat`） | 原生支持手机端运行 Qwen2.5-Omni、Qwen3-Omni、Qwen2-Audio、CosyVoice 与 TaoAvatar（虚拟人音画漂移见 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)） | 适合安卓/iOS 端到端离线音视频助手深度裁剪 |
-| **[huggingface/transformers.js](https://github.com/huggingface/transformers.js)**（Apache-2.0） | ONNX Runtime Web + **WebGPU** 着色器 + IndexedDB 离线缓存 | 浏览器零服务端运行 **Kokoro-82M**（24 kHz TTS）、Whisper、Moonshine（27M, ~50 ms TTFT）与 Silero VAD | 首次加载需提示缓存体积，并配合 `AudioWorklet` 避免阻塞 UI 主线程 |
-
-> **端侧 TTS 商业许可警示（对应手册 06 四层审计 `L16`）**：选型轻量 TTS 权重时，务必区分代码许可与权重许可——**`Boson AI Higgs Audio v2/v3`**（`boson-ai/higgs-audio`）权重附带 **Non-Commercial / Creator Use Grant**，未经单独授权不得商用托管或嵌入产品；**`KittenTTS v2`**（`KittenML/KittenTTS`）虽为 Apache-2.0 代码，但 v2 权重受 **Stellon Labs Community License**（营收/注册限制）约束；**`Kyutai Pocket-TTS`**（`kyutai-labs/pocket-tts`）代码为 MIT，但权重为**门控 CC-BY-4.0**（需保留署名并通过 HF 审批）。
-
-```bash
-# 隔离环境配方：Apple Silicon 本地运行 Qwen3-TTS-12Hz 与 OpenAI 兼容 Realtime 服务
-pip install -U mlx-audio
-
-# 本地 8-bit 流式合成并即时播放（Apache-2.0 权重）
-mlx_audio.tts.generate \
-  --model mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit \
-  --text "Local streaming speech synthesis on Apple Silicon unified memory." \
-  --voice Vivian --lang_code English --play
-
-# 启动带 Silero VAD 的本地 /v1/realtime 音频 API 服务
-mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-vad --start-ui
-```
+> **单一事实源直达**：九大端侧与移动端语音/全模态运行时（`whisper.cpp`、`llama.cpp`、`faster-whisper`、`mlx-audio`、`LiteRT-LM`、`sherpa-onnx`、`ExecuTorch`、`MNN`、`transformers.js`）的量化特性、硬件后端与四层许可边界已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md)**（端侧 TTS 许可警示见 `L16` / `L22`）。Apple Silicon 笔记本快速本地联调可在隔离环境安装 `mlx-audio` 后运行 `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`。
 
 ---
 

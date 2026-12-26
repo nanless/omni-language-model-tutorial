@@ -1,71 +1,93 @@
-# 手册 05 · 338 道零 GPU 练习、18 段真实母源 / 112 段对照 WAV 与 14 枚离线交互工具指南（HB-05）
+# 手册 05 · 零 GPU 实操总指南：12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营（HB-05）
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_audio_and_labs.md)
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手验证正文公式、盲听受控对照音频，或在浏览器里交互体验反例机制时看这篇。
-> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py` 调起全书 338 道纯 NumPy 练习与 18 套音频盲听导览，并直达 14 枚免安装离线交互工具。
-> - **10 分钟最小跑通路径**：先照 §1.1 第 1 步双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 和 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html)，再执行 `.venv/bin/python scripts/omni_lab.py run E11-01 --trace`。
-> - **什么情况可以先跳过**：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号或试听某章反例时再回查。
+> - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手听出声学崩塌、验证正文公式、完成学生填空实验、跑通 4 座实战营或在浏览器交互实验时看这篇。
+> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / run / audio / labs`）一键调起 12 套单文件微玩具、338 道纯 NumPy 练习、Audio Pack v2（37 段）、18 套 112 段对照 WAV、14 枚离线交互工具与 `workshops/01..04/` 真实实战营。
+> - **10 分钟最小跑通路径**：先执行 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒体检，再运行 `omni_lab.py toy 02` 亲耳听出 RVQ 金属电音，接着双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 或运行 `omni_lab.py workshop smoke`。
+> - **什么情况可以先跳过**：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号、跑某套微玩具或试听某章反例时再回查。
 
-> **手册定位（信息截止日期：2026-12-25）**。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。全书 18 套章节音频生成器基于 18 段真实音频母源确定性加工出 112 段对照 WAV（另列 9 段 LibriVox 独立对照切片），配合 14 枚离线交互工具（6 个浏览器实验室 + 8 枚章节微模拟器）分别承担听觉与数值验证任务。
+> **手册定位（信息截止日期：2026-12-25）**。本手册是全书零 GPU 动手生态总入口：覆盖 **12 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)）、**338 道正文练习与 36 个纯 NumPy 内核**（23 套入口）、**Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实母源 / 9 段 LibriVox 切片 / 18 套 112 段对照 WAV**、**14 枚离线交互浏览器工具**，以及 **4 座零 GPU 兼容实战营**（[`workshops/01..04/`](../../../../workshops/README.md)）。
 >
-> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。
+> **证据徽章**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、命令、题号与音频清单均直接核验自本仓库当前代码树。
 
 ---
 
 ## 1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（`[A-一手源码核验]`）
 
-本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线运行全部 **338 道练习**、盲听基于 **18 段真实音频母源**衍生的 **112 段受控 WAV**，并在浏览器中双击体验 **14 枚离线交互工具（6 个浏览器实验室 + 8 枚章节微模拟器）**。
+本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线跑通全部 **12 套微玩具**、**338 道练习**、**4 座实战营 `cpu-offline` 闭环**、盲听 **Audio Pack v2 + 112 段受控 WAV**，并在浏览器双击体验 **14 枚离线交互工具**。
 
-### 1.1 只有 30 分钟？初学者三步听觉与实验起步路线
+### 1.1 只有 30 分钟？初学者四步起步路线
 
-1. **第 0～10 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。
-2. **第 10～20 分钟（统一入口盲听导览）**：执行 `.venv/bin/python scripts/omni_lab.py audio ch06 --lang zh`（多流错位回声）、`omni_lab.py audio ch11 --lang zh`（递归塌缩）、`omni_lab.py audio ch13 --lang zh`（冻结 ASR 诱发的机械顿读）与 `omni_lab.py audio ch14 --lang zh`（声码器蜂鸣），按导览提示试听对应 WAV。
-3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `.venv/bin/python scripts/omni_lab.py run E11-01 --trace` 与 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
+1. **第 0～5 分钟（10 秒体检 + 首套微玩具）**：执行 `.venv/bin/python scripts/omni_lab.py doctor` 检查环境与母源音频，再跑 `.venv/bin/python scripts/omni_lab.py toy 02` 亲耳对比 RVQ `Q=1` 金属电音与 `Q=4` 清晰人声。
+2. **第 5～15 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”。
+3. **第 15～25 分钟（学生填坑 + 单题 `--trace`）**：执行 `omni_lab.py toy 06 --student` 定位 `stubs.py` 填空题，补全后跑 `omni_lab.py check E06-02` 与 `omni_lab.py run E11-01 --trace`。
+4. **第 25～30 分钟（端到端实战营冒烟）**：执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 在 5 秒内验通 `workshops/01..04/` 全套 17 项工程冒烟测试。
 
-### 1.2 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）
+### 1.2 统一零 GPU 运行器 CLI 速查卡（`omni-lab`）
 
-日常学习与练习统一主推语义入口 **`.venv/bin/python scripts/omni_lab.py`**。它读取 `scripts/book_manifest.json` 自动路由，直接按**现行 26 章正文编号或题号**调用，不必记底层兼容目录名；执行 `pip install -e . --no-deps` 后也可简写为 `omni-lab`。最常用的 5 条命令如下：
+日常学习与实操统一主推语义入口 **`.venv/bin/python scripts/omni_lab.py`**（执行 `pip install -e . --no-deps` 后可简写为 `omni-lab`）。它由 `scripts/book_manifest.json` 驱动，支持 8 个核心子命令：
 
 ```bash
 # 0. 在仓库根目录创建并激活零 GPU 主环境
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 主推统一语义入口（直接用现行正文章号与题号，无需记底层目录偏移）
-.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射
-.venv/bin/python scripts/omni_lab.py run ch04 --list              # 查看第 4 章 ASR 题单
-.venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 运行第 4 章第 1 题并打印分步追踪
-.venv/bin/python scripts/omni_lab.py run E11-01 --json            # 运行第 11 章数据工程第 1 题（JSON 输出）
-.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 第 9 章全双工音频盲听导览（支持 --check）
+# 1. 新版四大高阶实操子命令（环境体检 / 12 套微玩具 / 学生填空校验 / 4 座实战营）
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 12 微玩具
+.venv/bin/python scripts/omni_lab.py toy list                     # 列出 12 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
+.venv/bin/python scripts/omni_lab.py check --progress             # 查看全书学生 TODO 填空进度（或 check E06-02 / check ch03）
+.venv/bin/python scripts/omni_lab.py workshop list                # 列出 4 座实战营（workshop smoke / workshop run 01）
+
+# 2. 章节练习、盲听导览与 14 枚交互工具路由
+.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射（labs 列出 14 枚浏览器工具）
+.venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 按现行题号运行单题并打印分步追踪（或 run ch04 --list）
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 查看第 9 章全双工盲听导览（支持 --check / all）
 ```
 
-下表列出全部通用 CLI 参数（[统一命令入口](../cli_runner.py)与 `scripts/omni_lab.py` 共享相同标志）：
-
-| 统一入口 / 标志 | 参数写法与含义 | 初学者典型用法 |
+| 子命令 / 标志 | 作用与参数写法 | 典型用法 |
 | :--- | :--- | :--- |
-| **`scripts/omni_lab.py run <target>`** | 按**现行 26 章编号或题号**自动路由并运行单题或整章（支持 `--trace` / `--json` / `--mode student` / `--list`） | `.venv/bin/python scripts/omni_lab.py run E04-01 --trace` 或 `run ch04 --list` |
-| **`scripts/omni_lab.py list`** | 列出全书 26 篇主文档的现行章号、底层兼容包路径与题数；搭配 `labs` 列出全部 14 枚交互工具 | `.venv/bin/python scripts/omni_lab.py list` 或 `labs` |
-| **`scripts/omni_lab.py audio <chID>`** | 按现行章号运行对应音频生成器的盲听导览（默认即 `--guide`）或零写入 `--check` / `--list-only` | `.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh` |
-| `--list` | 仅列出本章练习表（不执行计算），含难度徽章、认识论标签与公式号 | 动手前先看清本章有哪些 `[T1 热身]` 与 `[T2 推导]` 题 |
-| `-e` / `--exercise` | 按稳定编号单跑或逗号多选（不区分大小写，输错提示相近题号） | `run ch11 --exercise E11-01` 或 `-e E11-02,E11-03` |
-| `--tier` | 按难度分级筛选：`1`=`T1 热身`、`2`=`T2 推导`、`3`=`T3 实验`、`4`=`T4 系统` | `run ch11 --tier 1 --trace` 先热身 |
-| `--trace` | 开启分步教学追踪，逐行打印 `[Step 01]` 中间标量、物理单位与张量形状 | 配合单题使用，把纸笔推导每一步和数值对齐 |
-| `--json` | 输出确定性 NumPy 安全 JSON（适合脚本比对或课堂自动批改） | `run E11-06 --json` |
-| `--lang` | 终端输出语言切换：`zh`（默认中文）或 `en`（英文） | `run ch11 --list --lang en` |
-| `-q` / `--quiet` | 静默执行并返回结果字典，不向标准输出打印 | 供单元测试或二次教学脚本静默调用 |
-| `--mode` | 运行模式：`ref`（默认参考实现）或 `student`（零泄露学生填空工作台） | `run E11-03 --mode student` |
-| `--check-student` | 校验 `codes/chapters/<code_pkg>/student/`（`STUDENT_TASKS`）填空实现（失败返回码 `1`，零真值泄露） | `run ch00 --mode student --check-student` |
-| `--param` | `KEY=VAL` 参数覆盖（支持在 `ref` 与 `student` 下复现实验变体；越界返回码 `2`） | `run E00-01 --param cf_db=15.0` |
+| **`omni_lab.py doctor`** | 10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 12 套微玩具就绪状态（支持 `--json`） | `omni_lab.py doctor` |
+| **`omni_lab.py toy <target>`** | 运行 `codes/toys/` 12 套单文件微玩具：`list \| all \| 01..12`，支持 `--in WAV` 传入本人录音、`--out DIR`、`--student` | `omni_lab.py toy 02 --in voice.wav` |
+| **`omni_lab.py check [<target>]`** | 校验 `codes/chapters/<pkg>/student/stubs.py` 填空实现；支持单题 `E??-??`、整章 `chXX`、`all` 与 `--progress` | `omni_lab.py check --progress` |
+| **`omni_lab.py workshop [cmd]`** | 列出、冒烟测试或运行顶层 `workshops/01..04/` 真实实战营：`list \| smoke \| run <01..04>` | `omni_lab.py workshop smoke` |
+| **`omni_lab.py run <target>`** | 按现行章号（`ch00..ch20`、`appendix_a..c`）、题号（`E??-??`）或排障卡（`C01..C08`）运行（支持 `--list`/`--tier`/`--trace`/`--json`/`--mode student`/`--param KEY=VAL`） | `omni_lab.py run E11-01 --trace` |
+| **`omni_lab.py audio <chID>`** | 运行指定章节音频盲听导览或零写入校验（支持 `--lang zh\|en` / `--check` / `--list-only` / `all`） | `omni_lab.py audio ch09 --lang zh` |
+| **`omni_lab.py list` / `labs`** | 列出全书 26 篇章节映射或全部 14 枚离线交互工具本地访问 URL | `omni_lab.py labs` |
 
-> **底层模块兼容直连附注**：在编写自动化测试或调试单文件时，也可跳过路由直接用 `python -m codes.chapters.<code_pkg>.*` 调用底层模块，例如入门脚本 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`、第 11 章实验 `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace`，或音频校验 `.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check`（各章 `code_pkg` 对应关系见下节 §2 与 [HB-00](README.md) 速查表）。
+### 1.3 12 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
 
-> **难度分级与认识论双徽章说明**：`--list` 会为每道题标出两类标签，帮助初学者分清“可直接搬进生产的真算法”与“教学机理演示”。
->
-> - **难度四档（`--tier 1|2|3|4`）**：`[T1 热身]` 建立直观量级、`[T2 推导]` 纸笔公式对拍、`[T3 实验]` 改参数观察退化、`[T4 系统]` 跨模块工程预算。
-> - **认识论三层**：`[精确算法]` 可直接迁移至 PyTorch/C++ 生产代码；`[机理仿真]` 用小维度真实信号或矩阵复现物理效应；`[现象学模型]` 用解析响应曲线刻画论文趋势，仅用于建立直觉。
+[`codes/toys/`](../../../toys/README.md) 收录 **12 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
+
+| 编号 | 单文件脚本（`codes/toys/`） | 关联章节 | 可听崩塌 A/B 对照机制 | `--student` 对应题目 |
+| :-: | :--- | :---: | :--- | :---: |
+| `01` | `toy01_aliasing_stft.py` | 第 0 章 | 混叠怪音 + STFT 4 ms vs 128 ms 测不准拖尾 | `E00-04` |
+| `02` | `toy02_rvq_metal.py` | 第 3 章 | RVQ Q=1 金属电音 vs Q=4 清晰 + 160 ms 硬切喀哒声 | `E03-08` |
+| `03` | `toy03_tonal_collapse.py` | 第 3 章 | 语义粗量化压平普通话四声 $f_0$ | `E03-03` |
+| `04` | `toy04_ctc_collapse.py` | 第 4 章 | CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉 | `E04-02` |
+| `05` | `toy05_cfg_overshoot.py` | 第 5/8 章 | OT-CFM CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波 | `E08-05` |
+| `06` | `toy06_delay_desync.py` | 第 6 章 | 多流 Delay Pattern 错位重影 vs 正确阶梯延迟 | `E06-02` |
+| `07` | `toy07_duplex_collision.py` | 第 9 章 | 双声道全双工：回馈词误停 + 回声自打断 vs AEC 干净抢话 | `E09-06` |
+| `08` | `toy08_data_collapse.py` | 第 11 章 | 8 代递归合成数据模型塌缩 vs 50% 真实人声稳定基线 | `E11-06` |
+| `09` | `toy09_grpo_chanting.py` | 第 13 章 | GRPO 唯 WER 刷分机械念经 vs 韵律 + KL 护栏 | `E13-01` |
+| `10` | `toy10_int4_vocoder_buzz.py` | 第 14 章 | 声码器末层 INT4 高频金属蜂鸣 vs 混合精度保擦音 | `E14-07` |
+| `11` | `toy11_spatial_comb_se.py` | 第 18 章 | 过度降噪空洞失真 + 2 ms 双麦梳状滤波金属腔 | `E18-12` |
+| `12` | `toy12_watermark_wash.py` | 第 16/19 章 | 扩频波形水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步 | `E16-02` |
+
+### 1.4 顶层 4 座零 GPU 兼容真实实战营（`workshops/01..04/`）
+
+[`workshops/`](../../../../workshops/README.md) 提供 4 座可导入、可单测、支持纯 CPU 离线闭环（`--mode cpu-offline`）的端到端工程代码库，总控文档见 **[HB-07](07_capstone_voice_agent_and_omni_sft.md)**：
+
+| 实战营目录 | 核心工程闭环 | 纯 CPU 验通入口 |
+| :--- | :--- | :--- |
+| [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/) | 亚 400 ms 全双工双处理器拓扑（上游 `BargeInFenceProcessor` + 下游 `AssistantTurnAssembler`）、回环 MCP 与双声道 ERLE 取证 | `omni_lab.py workshop run 01` |
+| [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR 探针、锁定双语 MER 与文件驱动四红线 + 第五合规门禁 CI | `omni_lab.py workshop run 02` |
+| [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/) | PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼 | `omni_lab.py workshop run 03` |
+| [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/) | 帧移 `RTF_hop` / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空 | `omni_lab.py workshop run 04` |
+
+> **底层模块兼容直连与难度/认识论徽章**：调试单文件时仍可直接 `python -m codes.chapters.<code_pkg>.*`（例如 `codes.chapters.ch00.quickstart_demo`）。`--list` 标明四档难度（`T1 热身` / `T2 推导` / `T3 实验` / `T4 系统`）与三层认识论（`精确算法` / `机理仿真` / `现象学模型`）。
 
 ---
 
@@ -170,12 +192,13 @@ pip install -r requirements.txt
 
 ---
 
-## 4. 随仓真实音频母源库（18 段母源 + 9 段 LibriVox 切片与扩展准入规范）（`[A-一手源码核验]`）
+## 4. 随仓音频母源库与 Audio Pack v2（37 段现代场景资产 + 18 段真声母源 + 9 段切片）（`[A-一手源码核验]`）
 
-> **音频清单边界**。本仓库随仓托管两类独立核验的真实音频资产，与上述 18 章 112 段机制对照 WAV 构成“母源 → 确定性 DSP 加工 → 听觉对照”双层架构（另见[听测记录规范](../../../../docs/audio-listening.md)与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）：
+> **音频清单边界**。本仓库并行托管三类独立核验的音频资产，互不覆盖（另见[听测记录规范](../../../../docs/audio-listening.md)与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）：
 >
-> 1. **18 段真实音频母源库（`assets/audio/real_voice/downloaded/`，合计 2,324,312 字节 / 2.22 MiB）**：统一为 16 kHz 单声道 16-bit PCM WAV。其中 **10 段中英文真实人声**（[`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)，1.24 MiB）包含 9 段 LibriVox Public Domain Mark 1.0 朗读与 1 段 Wikimedia Commons CC BY 3.0 普通话四声调；**8 段真实非人声母源**（[`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json)，0.98 MiB）涵盖 ESC-50 / Freesound CC0 雨声与警笛、Wikimedia Commons 餐厅底噪、巴赫钢琴、陶瓷非洲鼓、野生夜莺鸟鸣，以及 CWRU 轴承数据中心公开学术 48 kHz 驱动端健康与外圈故障振动 3:1 抗混叠降采 WAV。全部 18 段文件的完整来源、许可与 SHA-256 逐条登记在 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
-> 2. **9 段独立真人朗读切片（`assets/audio/real_voice/`，合计 693,690 字节 / 0.66 MiB）**：[`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) 登记 9 段 LibriVox `sestinas_1808_librivox` 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV 及 18 段母源分开核验。
+> 1. **Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，[`MANIFEST_V2.json`](../../../../assets/audio/v2/MANIFEST_V2.json)，共索引 37 段 16 kHz PCM16 WAV）**：由 **23 段本目录新建 WAV** 叠加 **14 段只读复用真实公开母源**构成。新建部分包含严格 `3.200 s` 的 Hero Clip 5 段双轨组（`hero/`）与六大教学场景 18 段（`scenes/`：中英反讽对照、同句四情对照、双人全双工立体声分轨、密集擦音干声、车间语音急停、120 BPM 真实打击乐与 `0/+120 ms` 音画同步）。所有条目按 `real_public_archive`（14）、`real_derived_dsp`（4）与 `controlled_tts_demo`（19，如实标示合成来源、不冒充真人录音）三层溯源登记，满足 `-18.0 ± 1.5 dBFS` 共享导出增益与宽松许可白名单。离线校验执行 `.venv/bin/python scripts/build_audio_pack_v2.py --check` 与 `.venv/bin/python scripts/audit_audio_v2.py`。
+> 2. **18 段真实音频母源库（`assets/audio/real_voice/downloaded/`，合计 2,324,312 字节 / 2.22 MiB）**：统一为 16 kHz 单声道 16-bit PCM WAV。其中 **10 段中英文真实人声**（[`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)，1.24 MiB）包含 9 段 LibriVox Public Domain Mark 1.0 朗读与 1 段 Wikimedia Commons CC BY 3.0 普通话四声调；**8 段真实非人声母源**（[`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json)，0.98 MiB）涵盖 ESC-50 / Freesound CC0 雨声与警笛、Wikimedia Commons 餐厅底噪、巴赫钢琴、陶瓷非洲鼓、野生夜莺鸟鸣，以及 CWRU 轴承数据中心公开学术 48 kHz 驱动端健康与外圈故障振动 3:1 抗混叠降采 WAV。全部 18 段文件的完整来源、许可与 SHA-256 逐条登记在 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
+> 3. **9 段独立真人朗读切片（`assets/audio/real_voice/`，合计 693,690 字节 / 0.66 MiB）**：[`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) 登记 9 段 LibriVox `sestinas_1808_librivox` 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV、18 段母源及 Audio Pack v2 分开核验。
 
 除上述已随仓核验的 18 段母源与 9 段切片外，后续若继续按第 15 章（`§15.1.2`）扩展 16 段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响），合入前须同时满足六项准入契约（该计划清单不计入当前实有数量）：
 

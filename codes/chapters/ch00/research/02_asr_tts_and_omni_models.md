@@ -7,11 +7,11 @@
 > - **什么时候看这篇**：学完正文第 4～8 章的 ASR、TTS、音频理解与分离生成理论，想在本地笔记本或单卡 GPU 上实际跑通主流开源推理模型时看这篇。
 > - **看完能解决什么**：先在普通笔记本 CPU 上跑出第一个超实时语音合成脚本，并理解流式字幕防闪烁、跨模态投影器维度与 Thinker–Talker 的关键调用契约。
 > - **10 分钟最小跑通路径**：只装 §1 的“环境 B（纯 CPU）”，运行 20 行 `hello_pocket_tts.py` 测出本地 `RTF < 1.0` 的实时发声结果。
-> - **什么情况可以先跳过**：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的八大任务配方与 §5 谱系字典，直接转去 `HB-03` 或 `HB-04`。
+> - **什么情况可以先跳过**：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的八大任务配方，直接转去 `HB-03` 或 `HB-04`。
 
-> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 4 章](../../../../chapters/04_asr-translation-speaker.md)、[第 5 章](../../../../chapters/05_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
+> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 4 章](../../../../chapters/04_asr-translation-speaker.md)、[第 5 章](../../../../chapters/05_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
 >
-> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；上游仓库许可与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐，完整定量榜单统一归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
+> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
 >
 > **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.2](../../../../chapters/05_tts-speech-generation.md)。
 
@@ -235,7 +235,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 
 ### 4.1 `[Tier 0 CPU]` `Kyutai Pocket TTS` 与 `sherpa-onnx` 零 GPU 闭环
 
-- **`Kyutai Pocket TTS`（CALM 连续音频 LM，~100M 纯 CPU 超实时）**：[`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts)（`arXiv:2509.06926`，MIT 代码；克隆权重核查 HF 门控 CC-BY-4.0 条款），完整运行脚本见 §1 Hello-World。
+- **`Kyutai Pocket TTS`（CALM 连续音频 LM，~100M 纯 CPU 超实时）**：[`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts)（`arXiv:2509.06926`，**代码 MIT、权重门控 `CC-BY-4.0`**，需 HF 同意条目并保留署名，允许商用，见 `HB-06` `L13`），完整运行脚本见 §1 Hello-World。
 - **`sherpa-onnx` 零 GPU 麦克风流式听写**：安装 `sherpa-onnx` 与 `sounddevice` 后，直接调用 `OnlineRecognizer.from_transducer`（`max_active_paths=8`）配 `X-ASR` 或 Zipformer ONNX 权重，即可在普通笔记本 CPU 上实现亚 200 ms 离线流式字幕。
 
 ### 4.2 `[Tier 1 单卡 GPU]` `IBM Granite Speech 5.0 TurboCTC`（Apache-2.0 超高吞吐 ASR）
@@ -494,80 +494,9 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 ---
 
-## 5. 2026 旗舰开源模型四层许可与架构谱系字典（后置参考，资料截止：2026-12-25）
+## 5. 全景模型谱系、权威榜单与四层许可入口（单源看板）
 
-按目标语种选模型，再固定设备和精度。例如 [TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2) 的 0.6B 版覆盖 25 种欧洲语言，较小的 250M-EU-sub 版覆盖其中 8 种。先在共同语种上比较同设备的延迟与词错率，再评估缺少语种的代价。[Phonon](https://huggingface.co/blog/phonon-15-languages) 的端侧合成已扩至 15 种语言（4.5M/6.8M/13M 超轻量模型配 2.7M 编解码器，总下载体积低至 11.5 MB）。识别器回转的词错率主要检查可懂度，表现力仍要靠同组听测。
-
-### 5.0 2026-12-15～2026-12-25 新增旗舰模型与实时 API 速查索引（`[B-官方文档与论文]`）
-
-以下 8 组近期主力模型与 API（`2026-12` 发布窗口）供选型时与下方 §5.1～§5.3 现役谱系联查（详细定价与停服倒计时见 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [HB-06](06_benchmarks_errata_and_licenses.md)）：
-
-| 发布时间 | 模型 / API 家族 | 开源 / 许可口径 | 核心规格与赛道突破 | 对应正文 |
-| :---: | :--- | :--- | :--- | :---: |
-| `2026-12-16` | **Google `gemini-live-1` & `gemini-live-duplex-1`** | 闭源商业 API | `gemini-live-1`（GA，Live Interactions `v1beta` WebRTC/WS，**95% 隐式上下文缓存**，70+ 语种/2,000+ 音色）；`gemini-live-duplex-1`（真全双工音视频同辈模型，按秒计费：纯音频 `$0.09/min`、音视频 `$0.105/min`、待机 `$0.02/min` + 后台思考 token） | 第 6、9、10、15、19 章 |
-| `2026-12-18` | **OpenAI `gpt-live-1.2`** | 闭源商业 API | 在 `1.1` 基础上新增**原生全双工实时视频与屏幕共享**，按秒计费：纯音频 `$0.05/min`、音视频 `$0.07/min`、待机 `$0.02/min`（`Quip` 仅限消费端无 API） | 第 6、10、19 章 |
-| `2026-12-17` | **Meta `Muse Realtime Voice`**（`muse-realtime-voice-1.0`） | 闭源商业 API | Meta 实时语音主力线切至 Muse（截至 `2026-12-25` 无 Llama 5 音频）；前台原生 S2S + 异步后台任务委派，定价 `$0.02/min` | 第 6、10 章 |
-| `2026-12-21` | **Mistral `Voxtral 3.1`**（四模型） | 商业 API（替代 Voxtral 3） | `Mini Transcribe 3.1`（`$0.0035/min`）、`Small 3.1`（`$0.004/min`）、`Realtime 3.1`（`<500 ms` + EOT，`$0.008/min`）、`Mini TTS 3.1`（39 语/43 音色，`$13/1M` 字符） | 第 4、5、10 章 |
-| `2026-12-22` | **Zyphra `ZONOS3-Small`**（+ `ZONOS3-Mini`） | **Apache-2.0** 开源 | `61B` 总参 / **`3.9B` 激活**（48 层 Gated DeltaNet + Global Attention + `44.1 kHz` ZAC 1 Codec），单模型统一 TTS + ASR + Omni 理解 + 工具调用；`Mini`（`800M/100M`）支持 WebGPU/MLX/GGML | 第 5、6 章 |
-| `2026-12-09/10` | **Meituan `LongCat-AudioDiT2`** | **MIT** 开源 | NFT + DMDR 2 步蒸馏达 `33.6 RTFx`，Seed-TTS-Eval `ZH CER 1.08% / ZH SIM 0.822 / EN WER 1.31% / ZH-Hard 5.01%` | 第 5 章 |
-| `2026-10-26` / `12-14` | **Tencent `Hy-SimulMT-30B-A3B`**（+ `Hy-ASR 3.0`） | **Apache-2.0** 开源（同传） | `Hy-SimulMT-30B-A3B` 为开源实时 S2S 同声传译 MoE；同族 `Hy-ASR 3.0` 于 `2026-12-14` 更新 | 第 4 章 |
-| `2026-12` | **Ant `Ming-3.0`**（`Ming-3.0-audio-flash` / `Ming-3.0-tts`） | **MIT** 开源 | `Ming-3.0-audio-flash` 为 `126B` 稀疏 MoE 全模态音频模型，配套轻量流式 `Ming-3.0-tts`（含 `Tiny` 流式档位） | 第 5、6、14 章 |
-
-### 5.1 开源 ASR 2026 Pareto 前沿与说话人分离（第 4 章，`[B-官方文档与论文]`）
-
-| 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
-| :--- | :--- | :--- | :--- | :--- |
-| **IBM Granite Speech 5.0 TurboCTC** | HF: `ibm-granite/granite-speech-5.0-470m-turboctc`<br>`arXiv:2609.20104` | Apache-2.0 | **Apache-2.0**（标准版） | 470M 金字塔下采样编码器 CTC（需 `transformers>=5.16.0`），**7-Set 5.72% / 9-Set 7.41% WER @ 21,435× RTFx (H200)**；另设 `-nc` 非商用变体须区分 |
-| **Cohere Transcribe 2 / 2 Nano** | HF: `CohereLabs/cohere-transcribe-2.0` (2B / 450M) | Apache-2.0 | **Apache-2.0** | FastConformer + 轻量解码器，14 语种，**4.39%～4.97% EN WER**，支持 Verbatim / Clean 切换 |
-| **Voxtral Realtime** | [mistralai/mistral-common](https://github.com/mistralai/mistral-common) + `vLLM`<br>`arXiv:2602.11298`（Speech `2507.13264`） | Apache-2.0 | **Apache-2.0**（Speech/Realtime） | 3.4B LM + 970M 因果编码器 DSM，`/v1/realtime` <500 ms；同族 `Voxtral-4B-TTS`（`2603.25551`）权重为 **CC-BY-NC-4.0** |
-| **Moonshine v2** | [moonshine-ai/moonshine](https://github.com/moonshine-ai/moonshine)<br>`arXiv:2602.12241`（v1 `2410.15608`） | MIT | **MIT**（英文与全部流式） | 遍历流式编码器解耦首字延迟与句长，端侧极速；旧版非流式多语权重用 Moonshine Community NC |
-| **FireRedASR2S** | [FireRedTeam/FireRedASR](https://github.com/FireRedTeam/FireRedASR)<br>`arXiv:2603.10420`（v1 `2501.14350`） | Apache-2.0 | Apache-2.0 | 统一 `FireRedASR2`（2.89% 四集中文 CER / 11.55% 19 方言）+ `FireRedVAD` + `FireRedLID` + `FireRedPunc` |
-| **Qwen3-ASR / FunASR / X-ASR / sherpa-onnx** | [QwenLM/Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR)（`2601.21337`）<br>[modelscope/FunASR](https://github.com/modelscope/FunASR) · [k2-fsa/icefall](https://github.com/k2-fsa/icefall) | Apache-2.0 / MIT | Apache-2.0 / FunASR Model Lic | `Qwen3-ASR` 含 0.6B/1.7B 与强制对齐器；`X-ASR` 外部 Hub checkpoint `GilgameshWind/X-ASR-zh-en` 直出 `sherpa-onnx` |
-| **VibeVoice-ASR** | [microsoft/VibeVoice](https://github.com/microsoft/VibeVoice)<br>`arXiv:2601.18184` | MIT | MIT | 7.5 Hz 连续 token 单遍完成小时级长音频说话人归因 ASR + 联合分离，避免分块拼接误差 |
-| **Streaming Sortformer v2 / v2.1** | [NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)<br>`arXiv:2507.18446`（基于 Granary `2505.13404` 生态） | Apache-2.0 | **v2: CC-BY-4.0**<br>**v2.1: NVIDIA Open Model Lic** | **重要纠偏**：v2 与 v2.1 均**允许商用**（仅离线 v1 `2409.06656` 为 CC-BY-NC-4.0）；流式分离 >200× RTFx |
-| **pyannote.audio & DiariZen & EEND** | [pyannote/pyannote-audio](https://github.com/pyannote/pyannote-audio)（`1911.01255`）<br>[BUTSpeechFIT/DiariZen](https://github.com/BUTSpeechFIT/DiariZen)（`2409.09408`） | MIT / Apache-2.0 | **pyannote 3.1: MIT**<br>**community-1: CC-BY-4.0**<br>**DiariZen（2026 权重）: CC-BY-NC-4.0（`L28`）** | **重要纠偏**：`pyannote 3.1` 与 `community-1` 仅 HF 门控而非 NC，均**可商用**；`DiariZen` 融合 WavLM 与 EEND（`1909.05952`），其 2026 预训练权重采用 **CC-BY-NC-4.0**（非商用，见 `L28`） |
-
-### 5.2 全模态与音频理解/推理 LM 谱系（第 6、7、9、14 章，`[B-官方文档与论文]`）
-
-| 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Qwen3-Omni / Qwen3.5-Omni / Qwen3.8-Omni-Flash** | [QwenLM/Qwen3-Omni](https://github.com/QwenLM/Qwen3-Omni)（`2509.17765`）<br>`2604.15804`（3.5）· `2609.25611`（3.8） | Apache-2.0 | Qwen3-Omni: Apache-2.0<br>3.5/3.8: API + 配套插件 | `Qwen3-Omni` 含 Instruct/Thinking/Captioner（总套件 ~35.3B）；`3.5-Omni`（3:1 GDN MoE + ARIA，MMAU 82.2%）；`3.8-Omni-Flash` 支持 1M 上下文与 Daily-Omni 85.10%，配套 `Qwen-MM-Plugins` 与 `Qwen-Live-Harness` |
-| **Audio Flamingo 3 & Audio Flamingo Next (AF-Next)** | [NVIDIA/audio-flamingo](https://github.com/NVIDIA/audio-flamingo)<br>AF3 `2507.08128` · **AF-Next `2604.10905`** | MIT | **NVIDIA OneWay NC** | `AF-Next` 扩展至 **30 分钟**原生长音频与时间戳锚定音频 CoT：MMAU **75.76%**、MMAR **63.0%**、MMAU-Pro **58.7%**；权重仅限非商用 |
-| **Step-Audio-R1 / R1.1 / R1.5 & StepAudio 3** | [stepfun-ai/Step-Audio-R1](https://github.com/stepfun-ai/Step-Audio-R1)（`2511.15848`）<br>R1.5 `2604.25719` · StepAudio 3 `2609.14005`/`12945`/`16034` | Apache-2.0 | R1: Apache-2.0<br>R1.5: 闭源权重；3 系核查各卡 | **版本分离**：`R1.1` 为双脑流式架构；**`R1.5`（`2604.25719`）**通过音频 RLHF 破解可验证奖励陷阱。**`StepAudio 3`** 涵盖 `Realtime`（边说边想，FDB 98.9）、`Gen`（统一 RVQ 合成）与 `Music`（`ABC-CoT`） |
-| **Fun-Audio-Chat (8B / 30B-A3B / Duplex)** | [FunAudioLLM/Fun-Audio-Chat](https://github.com/FunAudioLLM/Fun-Audio-Chat)<br>`arXiv:2512.20156` | Apache-2.0 | **Apache-2.0** | 双分辨率语音表征 + Core-Cocktail；8B 获 VoiceBench 83.21%，30B-A3B 获 MMAU 77.9% / MMAU-Pro 59.9%，全量商用友好 |
-| **MiDashengLM 三部曲 (Base 7B / Gen / Spatial)** | [xiaomi-research/dasheng-lm](https://github.com/xiaomi-research/dasheng-lm)（`2508.03983`）<br>Gen `2608.11804` · Spatial `2610.11156` | Apache-2.0 | **Apache-2.0**（全三部曲） | 开源 Dasheng 音频塔 + 通用音频描述，4× 更快 TTFT；`-Gen` 做自回归流匹配音频生成；`-Spatial` 支持双耳方位距离运动推理 |
-| **LFM2 / LFM2.5 / LFM3-Audio** | [Liquid4All/liquid-audio](https://github.com/Liquid4All/liquid-audio)<br>`arXiv:2511.23404` | LFM Open Lic v1.0 | **LFM Open Lic v1.0（10M USD 营收上限）** | 端侧门控短卷积 + GQA 交错 S2S（1.5B～2B + 74M `LiquidCodec`）；年营收 **$\le$ 10M USD** 免费商用，超额须商业授权 |
-| **Gemma 4（音频能力子集边界）** | [google-deepmind/gemma](https://github.com/google-deepmind/gemma)<br>`arXiv:2607.02770` | Apache-2.0 | **Apache-2.0** | **关键边界**：仅 **`E2B`、`E4B` 与 `12B Unified`（无编码器原生块）**支持原生音频输入；`26B-A4B` 与 `31B` 仅限图文视频，无音频能力 |
-
-### 5.3 TTS、语音转换、V2A 拟音与音乐生成旗舰（第 5、8 章，`[B-官方文档与论文]`）
-
-| 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Qwen3-TTS / CosyVoice 3** | [QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)（`2601.15621`）<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)（`2505.17589`） | Apache-2.0 | **Apache-2.0** | `Qwen3-TTS-12Hz` 97 ms 首包；`CosyVoice 3` 25 Hz FSQ + 因果流匹配（注意 0.5B 与 1.5B 评测口径分离） |
-| **Higgs Audio v2 / v3** | [boson-ai/higgs-audio](https://github.com/boson-ai/higgs-audio) | 自定义许可 | **Boson 社区/NC + Llama 3 条款** | v2（5.8B DualFFN）情感胜率 75.7%；v3（4B，25 fps，100+ 语种）支持行内情感/音效控制与 SGLang-Omni 低延迟部署 |
-| **Kyutai Pocket TTS (CALM)** | [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts)<br>`arXiv:2509.06926` | MIT | MIT（核查克隆权重 HF 门控 CC-BY-4.0） | ~100M 连续音频语言模型，纯笔记本 CPU 即可超实时合成且支持零样本声音提示 |
-| **Supertonic-3** | [supertone-oss-archive/supertonic](https://github.com/supertone-oss-archive/supertonic)<br>`arXiv:2503.23108` | MIT | **BigScience Open RAIL-M** | 66M～99M 无 G2P 流匹配 ONNX 端侧 TTS，支持 31+ 语种与纯 CPU 零样本克隆，注意 RAIL-M 用途限制 |
-| **Fish Audio S2-Pro & Drama 3** | [fishaudio/fish-speech](https://github.com/fishaudio/fish-speech)<br>S2 `2603.08823` · Drama 3 `2610.18010` | Apache-2.0 / FACL | **S2-Pro：Fish Audio Research License（0 免费商用额度）**<br>**Drama 3：FACL v1.0/1.1（合并年营收 `<$500k` 免费商用，禁 Hosted Service）** | 严格区分四层许可：`S2-Pro` 不可直接商用，`OpenAudio S1/S3 Pro` 为纯闭源 API，`Drama 3` 专攻多角色戏剧化对话合成 |
-| **Vevo & Vevo2 / F5-TTS** | [open-mmlab/Amphion](https://github.com/open-mmlab/Amphion)（`2502.07243` / `2508.16332`）<br>[SWivid/F5-TTS](https://github.com/SWivid/F5-TTS)（`2410.06885`） | MIT | **CC-BY-NC-4.0**（Emilia 继承） | `Vevo` 自监督解耦统一零样本 VC/TTS，`Vevo2` 拓展至歌声合成；`F5-TTS` 为经典 OT-CFM DiT 基线；商用须洁净数据重训 |
-| **MMAudio / ThinkSound / Kling-Foley** | [hkchengrex/MMAudio](https://github.com/hkchengrex/MMAudio)（`2412.15322`）<br>[QwenAudio/ThinkSound](https://github.com/QwenAudio/ThinkSound)（`2506.21448`）<br>Kling-Foley `2506.19774` | MIT / Apache-2.0 / 闭源 | **NC / Stability VAE 陷阱** / 开放评测集 | `MMAudio` 多模态联合训练流匹配 V2A；`ThinkSound` 引入 CoT 拟音推理（注意 Stability VAE 商业约束）；`Kling-Foley` 提供 MM-DiT 任意时长拟音与 `Kling-Audio-Eval` |
-| **YuE2 / ACE-Step 1.5 / DiffRhythm 2 / Stable Audio Open Small** | [YuE](https://github.com/multimodal-art-projection/YuE)（`2609.33757`）· [ACE-Step-1.5](https://github.com/ace-step/ACE-Step-1.5)（`2602.00744`）<br>[DiffRhythm2](https://github.com/ASLP-lab/DiffRhythm2)（`2510.22950`）· [stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools)（`2505.08175`） | Apache-2.0 / **MIT** | **ACE-Step 1.5: MIT**；YuE2 企业 NC；**DiffRhythm 2 主权重 Apache-2.0 + 默认 `MuQ-MuLan-large` NC 依赖（`L27`）**；Stable Audio <1M USD ARR | `YuE2` 跃升为带符号乐谱规划的 AR-NAR MoT；`ACE-Step 1.5` 混合规划 LM + DiT；`DiffRhythm 2` 5 Hz VAE + 半自回归块流匹配（商用须替换或剥离默认 `MuQ-MuLan-large` NC 依赖，见 `L27`）；`Stable Audio Open Small`（341M）面向手机 CPU <8 s 生成 |
-| **Meta SAM Audio** | [facebookresearch/sam-audio](https://github.com/facebookresearch/sam-audio)<br>`arXiv:2512.18099` | **SAM License** | **SAM License（HF 门控）** | 48 kHz DAC-VAE 双轨流匹配与文本/视觉/时间跨度三模态指令分离 |
-
----
-
-## 6. 权威定量榜单指针与 `2026-12` 评测口径防漂移指引（`[B-官方文档与论文]`）
-
-为遵守全书单一权威口径原则并杜绝手册与榜单快照静默漂移，本手册**不再重复维护**完整的 Open ASR、Seed-TTS-Eval、MMAU/MMAR 与音频生成定量大表。请直接查阅：
-
-- **机器可读唯一数值源**：[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，完整覆盖 Matrix 1～7，包含 Open ASR、Seed-TTS/EmergentTTS、Codecs、音频理解推理、全双工、全模态长音频及 V2A/音乐/分离榜单；
-- **人类可读全量总账**：[`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06` §1A/§1B 语料与基准单行全表、§2 榜单快照、§3 四层许可审计）。
-
-在读取上述权威榜单并与本手册复现脚本对照时，须严格锁定以下四项 2026 评测口径分界：
-
-1. **Open ASR 2026 双协议与 Pareto 跃迁**：传统 8 数据集英文宏平均（LibriSpeech 等已趋饱和）与 2026 修订含噪声 **URGENT24** 套件不可混比；`IBM Granite Speech 5.0 TurboCTC`（`2609.20104`）在论文 7-Set 达 5.72% WER、2026 9-Set 达 7.41% WER（21,435× RTFx），协同 `Cohere Transcribe 2`（4.39%～4.97% WER）已重塑 2026 开源 ASR 精度-吞吐 Pareto 前沿。
-2. **CosyVoice 3 评测口径严格分离**：`Qwen3-TTS`（`2601.15621`）Tab. 5 报告 `CosyVoice 3` RL 版 `1.45% EN / 0.71% ZH`，而 `VoxCPM` 仓库 1.5B 同套件口径报 `2.22% EN / 1.12% ZH / SIM-o 0.781`；两套文本归一化器与 checkpoint（0.5B vs 1.5B）不可拼在同一行比较。
-3. **MMAU 版本与 2026 推理新基线**：MMAU 原始 `test-mini` 与修订 `v05.15.25` 在同一 checkpoint 上可相差 5～6 个百分点；同时对照 `Audio Flamingo Next`（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、`Fun-Audio-Chat-30B-A3B`（MMAU 77.9% / MMAU-Pro 59.9%）、`MiDashengLM-7B`、`Qwen3.5/3.8-Omni` 与 `StepAudio 3` 时须锁定对应子表口径；多声部事件计数盲区机制见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)。
-4. **音视频与音乐生成代理指标红线**：V2A 拟音（`MMAudio`、`ThinkSound`、`Kling-Foley`）与整曲生成（`YuE2`、`ACE-Step 1.5`、`DiffRhythm 2`）评测中，`FAD`、`CLAP` 分数与 `DeSync` 同步误差均不能替代真人盲听与端到端音画偏移核验。
+> **单一事实源直达**：ASR、TTS、音频理解、全模态与音视频生成全量旗舰模型的架构谱系、四层开源许可（含 `Kyutai Pocket TTS` 代码 MIT / 权重门控 `CC-BY-4.0` 与 `L01`–`L29` 陷阱）以及 Matrix 1–7 同口径定量榜单，已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md)**。对拍榜单时须锁定 Open ASR 经典 8 集与 2026 9 集、CosyVoice 3 0.5B/1.5B 与 MMAU `v05.15.25` 同协议口径，且代理分（FAD/CLAP/DeSync）不替代真人盲听。
 
 ### 延伸与关联导航
 
