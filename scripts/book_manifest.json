@@ -95,7 +95,330 @@
         "include_exercise_books": true
       }
     },
-    "exercise_books": []
+    "exercise_books": [
+      {
+        "id": "ex_ch00",
+        "chapter_id": "ch00",
+        "file": "ex00_math-foundations.md",
+        "html": "ex00_math-foundations.html",
+        "title_zh": "习题册 · 第 0 章 · 声音信号、信息论与序列注意力按需基石",
+        "title_en": "Workbook · Chapter 0: Just-in-Time Signal, Information & Attention Foundations",
+        "authored": true,
+        "exercise_count": 8,
+        "exercise_range": [
+          "E00-01",
+          "E00-06"
+        ]
+      },
+      {
+        "id": "ex_ch01",
+        "chapter_id": "ch01",
+        "file": "ex01_problem-definition.md",
+        "html": "ex01_problem-definition.html",
+        "title_zh": "习题册 · 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式",
+        "title_en": "Workbook · Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms",
+        "authored": true,
+        "exercise_count": 12,
+        "exercise_range": [
+          "E01-02",
+          "E01-12"
+        ]
+      },
+      {
+        "id": "ex_ch02",
+        "chapter_id": "ch02",
+        "file": "ex02_acoustic-frontends-ssl.md",
+        "html": "ex02_acoustic-frontends-ssl.html",
+        "title_zh": "习题册 · 第 2 章 · 听觉前端、自监督编码器与跨模态投影",
+        "title_en": "Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors",
+        "authored": true,
+        "exercise_count": 16,
+        "exercise_range": [
+          "E02-01",
+          "E02-15"
+        ]
+      },
+      {
+        "id": "ex_ch03",
+        "chapter_id": "ch03",
+        "file": "ex03_neural-codecs-tokenizers.md",
+        "html": "ex03_neural-codecs-tokenizers.html",
+        "title_zh": "习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器",
+        "title_en": "Workbook · Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders",
+        "authored": true,
+        "exercise_count": 20,
+        "exercise_range": [
+          "E03-03",
+          "E03-20"
+        ]
+      },
+      {
+        "id": "ex_ch04",
+        "chapter_id": "ch04",
+        "file": "ex04_asr-translation-speaker.md",
+        "html": "ex04_asr-translation-speaker.html",
+        "title_zh": "习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能",
+        "title_en": "Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
+        "authored": true,
+        "exercise_count": 20,
+        "exercise_range": [
+          "E04-02",
+          "E04-20"
+        ]
+      },
+      {
+        "id": "ex_ch05",
+        "chapter_id": "ch05",
+        "file": "ex05_tts-speech-generation.md",
+        "html": "ex05_tts-speech-generation.html",
+        "title_zh": "习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声",
+        "title_en": "Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation",
+        "authored": true,
+        "exercise_count": 18,
+        "exercise_range": [
+          "E05-01",
+          "E05-18"
+        ]
+      },
+      {
+        "id": "ex_ch06",
+        "chapter_id": "ch06",
+        "file": "ex06_multistream-omni-architectures.md",
+        "html": "ex06_multistream-omni-architectures.html",
+        "title_zh": "习题册 · 第 6 章 · 多流自回归与统一全模态主干架构",
+        "title_en": "Workbook · Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures",
+        "authored": true,
+        "exercise_count": 18,
+        "exercise_range": [
+          "E06-01",
+          "E06-18"
+        ]
+      },
+      {
+        "id": "ex_ch07",
+        "chapter_id": "ch07",
+        "file": "ex07_audio-understanding-reasoning.md",
+        "html": "ex07_audio-understanding-reasoning.html",
+        "title_zh": "习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性",
+        "title_en": "Workbook · Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability",
+        "authored": true,
+        "exercise_count": 16,
+        "exercise_range": [
+          "E07-01",
+          "E07-16"
+        ]
+      },
+      {
+        "id": "ex_ch08",
+        "chapter_id": "ch08",
+        "file": "ex08_music-sfx-av-generation.md",
+        "html": "ex08_music-sfx-av-generation.html",
+        "title_zh": "习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离",
+        "title_en": "Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation",
+        "authored": true,
+        "exercise_count": 16,
+        "exercise_range": [
+          "E08-01",
+          "E08-16"
+        ]
+      },
+      {
+        "id": "ex_ch09",
+        "chapter_id": "ch09",
+        "file": "ex09_full-duplex-dialogue.md",
+        "html": "ex09_full-duplex-dialogue.html",
+        "title_zh": "习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断",
+        "title_en": "Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption",
+        "authored": true,
+        "exercise_count": 18,
+        "exercise_range": [
+          "E09-02",
+          "E09-18"
+        ]
+      },
+      {
+        "id": "ex_ch10",
+        "chapter_id": "ch10",
+        "file": "ex10_voice-agent-engineering.md",
+        "html": "ex10_voice-agent-engineering.html",
+        "title_zh": "习题册 · 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学",
+        "title_en": "Workbook · Chapter 10: End-to-End Voice Agent Engineering & Economics",
+        "authored": true,
+        "exercise_count": 18,
+        "exercise_range": [
+          "E10-02",
+          "E10-18"
+        ]
+      },
+      {
+        "id": "ex_ch11",
+        "chapter_id": "ch11",
+        "file": "ex11_data-engineering-and-multimodal-pretraining.md",
+        "html": "ex11_data-engineering-and-multimodal-pretraining.html",
+        "title_zh": "习题册 · 第 11 章 · 音频数据工程、数据集治理与多模态预训练",
+        "title_en": "Workbook · Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining",
+        "authored": true,
+        "exercise_count": 8,
+        "exercise_range": [
+          "E11-01",
+          "E11-06"
+        ]
+      },
+      {
+        "id": "ex_ch12",
+        "chapter_id": "ch12",
+        "file": "ex12_multimodal-sft-and-preference.md",
+        "html": "ex12_multimodal-sft-and-preference.html",
+        "title_zh": "习题册 · 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化",
+        "title_en": "Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses & Offline Preference Alignment",
+        "authored": true,
+        "exercise_count": 10,
+        "exercise_range": [
+          "E12-02",
+          "E12-07"
+        ]
+      },
+      {
+        "id": "ex_ch13",
+        "chapter_id": "ch13",
+        "file": "ex13_audio-reinforcement-learning.md",
+        "html": "ex13_audio-reinforcement-learning.html",
+        "title_zh": "习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐",
+        "title_en": "Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment",
+        "authored": true,
+        "exercise_count": 8,
+        "exercise_range": [
+          "E13-01",
+          "E13-08"
+        ]
+      },
+      {
+        "id": "ex_ch14",
+        "chapter_id": "ch14",
+        "file": "ex14_streaming-serving-edge.md",
+        "html": "ex14_streaming-serving-edge.html",
+        "title_zh": "习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署",
+        "title_en": "Workbook · Chapter 14: Streaming Serving, Distillation, Quantization & Edge",
+        "authored": true,
+        "exercise_count": 18,
+        "exercise_range": [
+          "E14-01",
+          "E14-17"
+        ]
+      },
+      {
+        "id": "ex_ch15",
+        "chapter_id": "ch15",
+        "file": "ex15_evaluation-benchmarks-selection.md",
+        "html": "ex15_evaluation-benchmarks-selection.html",
+        "title_zh": "习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收",
+        "title_en": "Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection",
+        "authored": true,
+        "exercise_count": 16,
+        "exercise_range": [
+          "E15-01",
+          "E15-16"
+        ]
+      },
+      {
+        "id": "ex_ch16",
+        "chapter_id": "ch16",
+        "file": "ex16_safety-watermarking-privacy.md",
+        "html": "ex16_safety-watermarking-privacy.html",
+        "title_zh": "习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理",
+        "title_en": "Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy",
+        "authored": true,
+        "exercise_count": 14,
+        "exercise_range": [
+          "E16-04",
+          "E16-13"
+        ]
+      },
+      {
+        "id": "ex_ch17",
+        "chapter_id": "ch17",
+        "file": "ex17_continuous-and-diffusion-audio-lm.md",
+        "html": "ex17_continuous-and-diffusion-audio-lm.html",
+        "title_zh": "习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型",
+        "title_en": "Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs",
+        "authored": true,
+        "exercise_count": 14,
+        "exercise_range": [
+          "E17-03",
+          "E17-14"
+        ]
+      },
+      {
+        "id": "ex_ch18",
+        "chapter_id": "ch18",
+        "file": "ex18_spatial-array-enhancement-bridge.md",
+        "html": "ex18_spatial-array-enhancement-bridge.html",
+        "title_zh": "习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强",
+        "title_en": "Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE",
+        "authored": true,
+        "exercise_count": 14,
+        "exercise_range": [
+          "E18-01",
+          "E18-13"
+        ]
+      },
+      {
+        "id": "ex_ch19",
+        "chapter_id": "ch19",
+        "file": "ex19_embodied-av-avatars-gui-agents.md",
+        "html": "ex19_embodied-av-avatars-gui-agents.html",
+        "title_zh": "习题册 · 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA",
+        "title_en": "Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA",
+        "authored": true,
+        "exercise_count": 12,
+        "exercise_range": [
+          "E19-01",
+          "E19-12"
+        ]
+      },
+      {
+        "id": "ex_ch20",
+        "chapter_id": "ch20",
+        "file": "ex20_clinical-neuro-and-scientific-acoustics.md",
+        "html": "ex20_clinical-neuro-and-scientific-acoustics.html",
+        "title_zh": "习题册 · 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学",
+        "title_en": "Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics",
+        "authored": true,
+        "exercise_count": 11,
+        "exercise_range": [
+          "E20-01",
+          "E20-11"
+        ]
+      },
+      {
+        "id": "ex_appendix_a",
+        "chapter_id": "appendix_a",
+        "file": "ex21_appendix-symbols-math.md",
+        "html": "ex21_appendix-symbols-math.html",
+        "title_zh": "习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱",
+        "title_en": "Workbook · Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps",
+        "authored": true,
+        "exercise_count": 15,
+        "exercise_range": [
+          "E21-01",
+          "E21-15"
+        ]
+      },
+      {
+        "id": "ex_appendix_b",
+        "chapter_id": "appendix_b",
+        "file": "ex22_appendix-guide.md",
+        "html": "ex22_appendix-guide.html",
+        "title_zh": "习题册 · 附录 B · 学习路线、领域地图、六级排障树与综合实战",
+        "title_en": "Workbook · Appendix B: Study Paths, Field Map, Fault Triage & Projects",
+        "authored": true,
+        "exercise_count": 12,
+        "exercise_range": [
+          "E22-01",
+          "E22-12"
+        ]
+      }
+    ]
   },
   "denylisted_arxiv_ids": [
     "1906.06735",
