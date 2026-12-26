@@ -2,81 +2,70 @@
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_audio_and_labs.md)
 
+> **初学者四问导读卡**
+>
+> - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手验证正文公式、盲听受控对照音频，或在浏览器里交互体验反例机制时看这篇。
+> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py` 调起全书 338 道纯 NumPy 练习与 18 套音频盲听导览，并直达 14 枚免安装离线交互工具。
+> - **10 分钟最小跑通路径**：先照 §1.1 第 1 步双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 和 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html)，再执行 `.venv/bin/python scripts/omni_lab.py run E11-01 --trace`。
+> - **什么情况可以先跳过**：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号或试听某章反例时再回查。
+
 > **手册定位（信息截止日期：2026-12-25）**。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。全书 18 套章节音频生成器基于 18 段真实音频母源确定性加工出 112 段对照 WAV（另列 9 段 LibriVox 独立对照切片），配合 14 枚离线交互工具（6 个浏览器实验室 + 8 枚章节微模拟器）分别承担听觉与数值验证任务。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。
 
 ---
 
-## 1. 学习者起步：统一 CLI 速查卡与 30 分钟实操路线（`[A-一手源码核验]`）
+## 1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（`[A-一手源码核验]`）
 
 本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线运行全部 **338 道练习**、盲听基于 **18 段真实音频母源**衍生的 **112 段受控 WAV**，并在浏览器中双击体验 **14 枚离线交互工具（6 个浏览器实验室 + 8 枚章节微模拟器）**。
 
-### 1.1 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）
+### 1.1 只有 30 分钟？初学者三步听觉与实验起步路线
 
-[统一命令入口](../cli_runner.py)覆盖全部 26 篇主文档对应的底层兼容源码包（`ch00`～`ch19` 与三篇附录 `appendix_a`～`appendix_c`）。**推荐使用新的统一语义 CLI `omni-lab`**（读取 `scripts/book_manifest.json` 自动路由，直接按**现行 26 章正文编号**调用，不必死记底层兼容目录名）；需要直连底层模块时，也可通过 `python -m codes.chapters.<code_pkg>.*` 运行并先用 `--list` 核对主键。
+1. **第 0～10 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。
+2. **第 10～20 分钟（统一入口盲听导览）**：执行 `.venv/bin/python scripts/omni_lab.py audio ch06 --lang zh`（多流错位回声）、`omni_lab.py audio ch11 --lang zh`（递归塌缩）、`omni_lab.py audio ch13 --lang zh`（冻结 ASR 诱发的机械顿读）与 `omni_lab.py audio ch14 --lang zh`（声码器蜂鸣），按导览提示试听对应 WAV。
+3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `.venv/bin/python scripts/omni_lab.py run E11-01 --trace` 与 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
 
-| 统一入口 / 标志 | 参数写法与含义 | 初学者典型用法 |
-| :--- | :--- | :--- |
-| **`scripts/omni_lab.py run <target>`** | 按**现行 26 章编号或题号**自动路由至对应底层兼容包并运行单题或整章（支持 `--trace` / `--json` / `--mode student` / `--list`；可编辑安装后等价于 `omni-lab`） | `.venv/bin/python scripts/omni_lab.py run E04-01 --trace` 或 `run ch04 --list` |
-| **`scripts/omni_lab.py list`** | 列出全书 26 篇主文档的现行章号、底层兼容包路径与题数；搭配 `labs` 列出全部 14 枚交互工具 | `.venv/bin/python scripts/omni_lab.py list` 或 `labs` |
-| **`scripts/omni_lab.py audio <chID>`** | 按现行章号运行对应音频生成器的盲听导览（默认即 `--guide`）或零写入 `--check` / `--list-only` | `.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh` |
-| `--list` | 仅列出本章练习表（不执行计算），含难度徽章、认识论标签与公式号 | 动手前先看清本章有哪些 `[T1 热身]` 与 `[T2 推导]` 题 |
-| `-e` / `--exercise` | 按稳定编号单跑或逗号多选（不区分大小写，输错提示相近题号） | `--exercise E11-01` 或 `-e E11-02,E11-03` |
-| `--tier` | 按难度分级筛选：`1`=`T1 热身`、`2`=`T2 推导`、`3`=`T3 实验`、`4`=`T4 系统` | `--tier 1` 先热身，或 `--tier 1,2` 连做热身与手算校验 |
-| `--trace` | 开启分步教学追踪，逐行打印 `[Step 01]` 中间标量、物理单位与张量形状 | 配合单题使用，把纸笔推导每一步和数值对齐 |
-| `--json` | 输出确定性 NumPy 安全 JSON（适合脚本比对或课堂自动批改） | `--exercise E11-06 --json` |
-| `--lang` | 终端输出语言切换：`zh`（默认中文）或 `en`（英文） | `--list --lang en` |
-| `-q` / `--quiet` | 静默执行并返回结果字典，不向标准输出打印 | 供单元测试或二次教学脚本静默调用 |
-| `--mode` | 运行模式：`ref`（默认参考实现）或 `student`（零泄露学生填空工作台） | `--mode student --exercise E11-03` |
-| `--check-student` | 校验 `codes/chapters/<code_pkg>/student/`（`STUDENT_TASKS`）填空实现（失败返回码 `1`，零真值泄露） | `--mode student --check-student` |
-| `--param` | `KEY=VAL` 参数覆盖（支持在 `ref` 与 `student` 下复现实验变体；越界返回码 `2`） | `--exercise E00-01 --param cf_db=15.0` |
+### 1.2 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）
+
+日常学习与练习统一主推语义入口 **`.venv/bin/python scripts/omni_lab.py`**。它读取 `scripts/book_manifest.json` 自动路由，直接按**现行 26 章正文编号或题号**调用，不必记底层兼容目录名；执行 `pip install -e . --no-deps` 后也可简写为 `omni-lab`。最常用的 5 条命令如下：
 
 ```bash
 # 0. 在仓库根目录创建并激活零 GPU 主环境
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 推荐：统一语义 CLI scripts/omni_lab.py（按现行 26 章编号与题号自动路由，执行 pip install -e . --no-deps 后可直接用 omni-lab）
+# 1. 主推统一语义入口（直接用现行正文章号与题号，无需记底层目录偏移）
 .venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射
-.venv/bin/python scripts/omni_lab.py run ch04 --list              # 第 4 章 ASR 题单（自动路由至兼容包 ch05）
+.venv/bin/python scripts/omni_lab.py run ch04 --list              # 查看第 4 章 ASR 题单
 .venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 运行第 4 章第 1 题并打印分步追踪
-.venv/bin/python scripts/omni_lab.py run E11-01 --json            # 运行第 11 章数据工程第 1 题（兼容包 ch09）
-.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 第 9 章全双工音频盲听导览（兼容包 ch11）
-
-# 2. 兼容模块直连：先跑 15 分钟入门前哨与第 0 章基础数学练习
-.venv/bin/python -m codes.chapters.ch00.quickstart_demo
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
-
-# 3. 底层模块 CLI 速查演示（以第 11 章 8 道数据工程与预训练实验，兼容包 ch09 为例）
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-03 --json
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
-# 学生填空工作台（零 oracle 泄露）与参数覆盖示例
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0
-
-# 4. 音频盲听双语导览模式（--guide --lang {zh,en}）与零写入完整性校验（--check）
-# 括号内标明现行正文编号与兼容目录映射：第 6 章(ch04)、第 11 章(ch09)、第 12–13 章(ch10)、第 14 章(ch13)
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang zh
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
-.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide --lang en
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
+.venv/bin/python scripts/omni_lab.py run E11-01 --json            # 运行第 11 章数据工程第 1 题（JSON 输出）
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 第 9 章全双工音频盲听导览（支持 --check）
 ```
+
+下表列出全部通用 CLI 参数（[统一命令入口](../cli_runner.py)与 `scripts/omni_lab.py` 共享相同标志）：
+
+| 统一入口 / 标志 | 参数写法与含义 | 初学者典型用法 |
+| :--- | :--- | :--- |
+| **`scripts/omni_lab.py run <target>`** | 按**现行 26 章编号或题号**自动路由并运行单题或整章（支持 `--trace` / `--json` / `--mode student` / `--list`） | `.venv/bin/python scripts/omni_lab.py run E04-01 --trace` 或 `run ch04 --list` |
+| **`scripts/omni_lab.py list`** | 列出全书 26 篇主文档的现行章号、底层兼容包路径与题数；搭配 `labs` 列出全部 14 枚交互工具 | `.venv/bin/python scripts/omni_lab.py list` 或 `labs` |
+| **`scripts/omni_lab.py audio <chID>`** | 按现行章号运行对应音频生成器的盲听导览（默认即 `--guide`）或零写入 `--check` / `--list-only` | `.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh` |
+| `--list` | 仅列出本章练习表（不执行计算），含难度徽章、认识论标签与公式号 | 动手前先看清本章有哪些 `[T1 热身]` 与 `[T2 推导]` 题 |
+| `-e` / `--exercise` | 按稳定编号单跑或逗号多选（不区分大小写，输错提示相近题号） | `run ch11 --exercise E11-01` 或 `-e E11-02,E11-03` |
+| `--tier` | 按难度分级筛选：`1`=`T1 热身`、`2`=`T2 推导`、`3`=`T3 实验`、`4`=`T4 系统` | `run ch11 --tier 1 --trace` 先热身 |
+| `--trace` | 开启分步教学追踪，逐行打印 `[Step 01]` 中间标量、物理单位与张量形状 | 配合单题使用，把纸笔推导每一步和数值对齐 |
+| `--json` | 输出确定性 NumPy 安全 JSON（适合脚本比对或课堂自动批改） | `run E11-06 --json` |
+| `--lang` | 终端输出语言切换：`zh`（默认中文）或 `en`（英文） | `run ch11 --list --lang en` |
+| `-q` / `--quiet` | 静默执行并返回结果字典，不向标准输出打印 | 供单元测试或二次教学脚本静默调用 |
+| `--mode` | 运行模式：`ref`（默认参考实现）或 `student`（零泄露学生填空工作台） | `run E11-03 --mode student` |
+| `--check-student` | 校验 `codes/chapters/<code_pkg>/student/`（`STUDENT_TASKS`）填空实现（失败返回码 `1`，零真值泄露） | `run ch00 --mode student --check-student` |
+| `--param` | `KEY=VAL` 参数覆盖（支持在 `ref` 与 `student` 下复现实验变体；越界返回码 `2`） | `run E00-01 --param cf_db=15.0` |
+
+> **底层模块兼容直连附注**：在编写自动化测试或调试单文件时，也可跳过路由直接用 `python -m codes.chapters.<code_pkg>.*` 调用底层模块，例如入门脚本 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`、第 11 章实验 `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace`，或音频校验 `.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check`（各章 `code_pkg` 对应关系见下节 §2 与 [HB-00](README.md) 速查表）。
 
 > **难度分级与认识论双徽章说明**：`--list` 会为每道题标出两类标签，帮助初学者分清“可直接搬进生产的真算法”与“教学机理演示”。
 >
 > - **难度四档（`--tier 1|2|3|4`）**：`[T1 热身]` 建立直观量级、`[T2 推导]` 纸笔公式对拍、`[T3 实验]` 改参数观察退化、`[T4 系统]` 跨模块工程预算。
 > - **认识论三层**：`[精确算法]` 可直接迁移至 PyTorch/C++ 生产代码；`[机理仿真]` 用小维度真实信号或矩阵复现物理效应；`[现象学模型]` 用解析响应曲线刻画论文趋势，仅用于建立直觉。
-
-### 1.2 只有 30 分钟？初学者三步听觉与实验起步路线
-
-1. **第 0～10 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。
-2. **第 10～20 分钟**。按 `--guide` 提示试听第 6 章（兼容目录 `ch04`）多流错位回声、第 11 章（兼容目录 `ch09`）递归塌缩、第 13 章（兼容目录 `ch10`）冻结 ASR 诱发的机械顿读与第 14 章（兼容目录 `ch13`）声码器蜂鸣。
-3. **第 20～30 分钟（单题 `--trace` 亲手对拍）**：执行 `.venv/bin/python scripts/omni_lab.py run E11-01 --trace`（等价底层直连 `chapter09_experiments --exercise E11-01 --trace`）与 `quickstart_demo`（入门流水线全景见 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)），把终端逐步打印的形状和分贝值与正文公式逐项对应。
 
 ---
 

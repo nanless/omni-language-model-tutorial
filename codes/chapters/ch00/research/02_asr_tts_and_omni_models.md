@@ -2,6 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../research_en/02_asr_tts_and_omni_models.md)
 
+> **初学者四问导读卡**
+>
+> - **什么时候看这篇**：学完正文第 4～8 章的 ASR、TTS、音频理解与分离生成理论，想在本地笔记本或单卡 GPU 上实际跑通主流开源推理模型时看这篇。
+> - **看完能解决什么**：先在普通笔记本 CPU 上跑出第一个超实时语音合成脚本，并理解流式字幕防闪烁、跨模态投影器维度与 Thinker–Talker 的关键调用契约。
+> - **10 分钟最小跑通路径**：只装 §1 的“环境 B（纯 CPU）”，运行 20 行 `hello_pocket_tts.py` 测出本地 `RTF < 1.0` 的实时发声结果。
+> - **什么情况可以先跳过**：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的八大任务配方与 §5 谱系字典，直接转去 `HB-03` 或 `HB-04`。
+
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 4 章](../../../../chapters/04_asr-translation-speaker.md)、[第 5 章](../../../../chapters/05_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方与后置模型谱系字典”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；上游仓库许可与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐，完整定量榜单统一归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
@@ -14,14 +21,20 @@
 
 初学者第一次接触开源语音推理，不必先申请双卡 80 GiB 机器。用仅约 100M 参数的 **`Kyutai Pocket TTS`**（连续音频语言模型 CALM，`arXiv:2509.06926`），在任意普通笔记本 CPU 上即可超过实时速度合成自然语音，并直观量测实时因子 `RTF`。
 
-先按硬件后端在仓库外创建隔离虚拟环境（不要安装进根目录的零 GPU 主 `.venv`）：
+先按硬件后端在仓库外创建隔离虚拟环境（不要安装进根目录的零 GPU 主 `.venv`）。请按手头设备**二选一复制下方对应代码块**，不要把两套环境合并执行：
+
+- **普通笔记本 / 纯 CPU / Apple Silicon（跑本节 Hello-World 与 `sherpa-onnx` 只需装这一套）**：
 
 ```bash
 # 环境 B（Tier 0 纯 CPU / Apple Silicon 端侧推理，零 CUDA 依赖）
 uv venv ~/venvs/omni-asr-edge --python 3.11
 source ~/venvs/omni-asr-edge/bin/activate
 uv pip install "pocket_tts" "soundfile" "sherpa-onnx" "sounddevice" "fastapi" "uvicorn" "websockets"
+```
 
+- **NVIDIA GPU 工作站 / 云实例（用于 §4.2 `Granite 5.0` 等 `transformers>=5.16.0` 新栈推理）**：
+
+```bash
 # 环境 A（Tier 1/2 NVIDIA GPU：Granite 5.0 等 transformers>=5.16.0 新栈）
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
@@ -82,7 +95,9 @@ print(
 
 ### 2.1 流式 ASR 防闪烁稳定器与 VAD 静音门控（`qwen3-asr-streaming` & `sherpa-asr-mic`）
 
-从教材根目录运行。这个教学适配器由 VAD 跳过静音，只提交连续四个语音假设全部共有的最长前缀。保留已消费原文与[去重后的展示文本](../../ch05/core/ctc_rnnt_beam.py)两份状态。若新假设与已提交原文冲突，清空待定窗口并保留已提交文字。下一句重新创建实例。
+流式语音识别在说话过程中常把刚输出的字反复改来改去，静音段还容易吐出幻觉字幕。下面这个教学适配器先用 VAD 跳过静音，只把连续 4 次解码都一致的最长公共前缀锁定为已提交字幕，并分开保存“已消费原文”和经[叠词清洗后的展示文本](../../ch05/core/ctc_rnnt_beam.py)两份状态；一旦新假设改写了已锁定前缀，就清空投票窗口并保留既有提交结果，切到下一句时重新实例化即可。
+
+> **运行路径提醒**：下方代码会导入本仓库的 `codes.chapters.ch05...` 模块，运行前请在**仓库根目录**执行，或先设置 `export PYTHONPATH=.`（否则 Python 会报 `ModuleNotFoundError: No module named 'codes'`）。
 
 ```python
 # 源码解剖：qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)

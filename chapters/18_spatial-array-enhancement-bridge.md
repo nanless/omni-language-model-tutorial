@@ -2,13 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/18_spatial-array-enhancement-bridge.md)
 
-前十七章已经建立起全模态与语音语言模型的底层表征、核心任务、实时对话工程、训练对齐、流式部署与连续扩散架构体系。从本章起深入物理声学落地现场，正面回答一个在真实设备中反复出现的工程命题：**当语音来自混响会议室、街头噪声、多人交叠的鸡尾酒会、智能眼镜或开放式助听器时，经典麦克风阵列前端应当如何与神经音频编解码器及全模态大模型衔接**。
+在真实会议室或嘈杂街头部署语音助手时，工程师常撞上两桩看似反直觉的反常现象：给 Whisper 或语音大模型前直接串一个单麦神经降噪器，客观分（PESQ、SI-SDR）明明涨了一大截，下游词错率（WER）却反比原始带噪录音更差；把四通道全景声混缩成单声道送进大模型，模型参数再大也分不清说话人在左边还是右边。承接第 17 章的无 Tokenizer 与离散扩散专题，本章与姊妹书《麦克风阵列信号处理》无缝衔接，系统打通**“物理麦克风阵列前端 $\to$ 生成式语音增强 $\to$ 3D 空间音频与助听器低延迟接口”**全链路。
 
-本教程与姊妹书《麦克风阵列信号处理》构成完整的“物理声学前端 $\to$ 全模态智能主干”双书体系。在真实部署现场，工程师常遭遇两类看似反直觉的现象：把现成的单通道神经降噪模块直接串在 Whisper 或语音大模型之前，客观感知分（PESQ、SI-SDR）涨了一大截，下游词错率（WER）却反比原始带噪音频更差；把四通道全景声录音混缩为单声道送入多模态大模型，模型无论参数多大，对声源方位与仰角的判断都会退化为随机猜测。
-
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握[第 2 章](02_acoustic-frontends-ssl.md)的 STFT 与梅尔频谱、[第 3 章](03_neural-codecs-tokenizers.md)的神经音频编解码器、[第 9 章](09_full-duplex-dialogue.md)的全双工回声与打断机制，以及[第 10 章](10_voice-agent-engineering.md)的实时语音智能体延迟预算。正文采用双轨编排：**§18.1～§18.3 与 §18.5** 为核心主干；首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§18.4**（球谐旋转等变、开放式助听器延迟预算与双耳掩码）。
+> **轻量化阅读指引与实验联动（关卡 3）**：默认已掌握[第 2 章](02_acoustic-frontends-ssl.md)、[第 3 章](03_neural-codecs-tokenizers.md)、[第 9 章](09_full-duplex-dialogue.md)与[第 10 章](10_voice-agent-engineering.md)基础。
 >
-> **配套代码、音频与交互实验**：纯 NumPy 零 GPU 算法核位于 [`spatial_foa_bridge.py`](../codes/chapters/ch15/core/spatial_foa_bridge.py)，14 道练习入口为 [`chapter15_experiments.py`](../codes/chapters/ch15/chapter15_experiments.py)，配套 8 段双耳与增强对比立体声 WAV（[`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py)，请佩戴耳机并先调低音量试听），以及零安装浏览器沙盒 [**Lab 6（面板 B：FOA 方位罗盘与单声道坍缩实时试听）**](../assets/readme/lab/lab06_quantization_vram_spatial.html)。经典阵列的完整推导归口姊妹书《麦克风阵列信号处理》，高阶 $\mathrm{SO}(3)$ Wigner-D 球谐理论详见[附录 C §23.4](23_appendix-advanced-math.md#sec-23-4)。
+> - **双轨路径**：**§18.1～§18.3 与 §18.5** 为核心主干；首遍可跳过 `[★★ 进阶选读]` 的 **§18.4**（球谐 $\mathrm{SO}(3)$ 旋转、助听器 `≤5 ms` 延迟墙与双耳共享掩码）。完整阵列推导归口姊妹书，高阶 Wigner-D 理论见[附录 C §23.4](23_appendix-advanced-math.md#sec-23-4)。
+> - **交互实验室**：配套零安装浏览器沙盒 [**Lab 6（面板 B：FOA 方位罗盘与单声道坍缩实时试听）**](../assets/readme/lab/lab06_quantization_vram_spatial.html)。
+> - **目录编号兼容说明**：因全书章节重排保持脚本向后兼容，本章（第 18 章）纯 NumPy 核与试听音频沿用历史编号 `ch15`——核 [`spatial_foa_bridge.py`](../codes/chapters/ch15/core/spatial_foa_bridge.py)、入口 [`chapter15_experiments.py`](../codes/chapters/ch15/chapter15_experiments.py) 与 8 段立体声 `ch15_*.wav`（[`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py)，请佩戴耳机调低音量试听）；正文题号与统一 CLI `omni_lab.py` 均使用 `E18-01`～`E18-14`。
 
 ### 本章空间坐标总表（全章、公式与 Lab 6B 统一约定）
 
@@ -19,6 +19,19 @@
 | 单位来波向量 $\mathbf{u}$ | $\mathbf{u}(\phi, \theta_{\mathrm{el}}) = [\cos\theta_{\mathrm{el}}\cos\phi,\, \cos\theta_{\mathrm{el}}\sin\phi,\, \sin\theta_{\mathrm{el}}]^\top$ | 与 AmbiX 及 `Lab 6B` 严格一致；1D 均匀线阵沿 $-y$ 轴从左向右排列 $y_m = -m d$，故左侧来波（$\phi > 0$）相对 Mic 0 产生正时延 $\Delta\tau_m = m d \sin\phi / c$ |
 
 > **右手系站位锚定**：想象站在原点面朝正前方（$+x$ 轴），伸出左手指向 $+y$（左正），右手指向 $-y$（右负），头顶为 $+z$（上正）。均匀线阵从左向右排开，各阵元自然落在 $-y$ 轴上；由于远场平面波阵面垂直于来波方向，第 $m$ 支麦比最左侧 Mic 0 多走的一段直角边，恰好等于斜边 $m d$ 乘以 $\sin\phi$。
+
+### 本章核心符号速查
+
+| 符号 | 含义 | 首次出现 / 关键直觉 |
+|---|---|---|
+| $\mathbf{a}_s,\ \mathbf{a}_i,\ \mathbf{R}_n$ | 目标/干扰平面波导向矢量与噪声空间协方差阵 | §18.1.2：描述多麦相位表针与跨麦噪声相关性 |
+| $\mathbf{w}_{\mathrm{MVDR}},\ \sigma_\phi$ | 最小方差无失真权重与独立编解码相位抖动半宽 | §18.1.2：先波束后编码，`60°` 抖动漏能 `31.6%` |
+| $\mathbf{e}_{\mathrm{art}},\ \alpha,\ \omega$ | 正交处理伪影分量、增强权重与原声回混比例 | §18.1.3：观测回混令伪影按 $\alpha^2$ 骤降 |
+| $\mathrm{AB\text{-}SDR},\ \lambda_{\mathrm{art}}$ | 伪影加权失真比与正交伪影惩罚权重 | §18.1.3：专治高 SDR 却劣化 WER 的失配悖论 |
+| $\tau_{\mathrm{ITD}},\ \alpha_{\mathrm{lat}}$ | 双耳到达时间差与侧向折返角 $\arcsin(\sin\phi)$ | §18.3.1：前后混淆锥的代数根源 |
+| $W_{\mathrm{FOA}},\ \mathbf{v},\ \mathbf{I}_a,\ \psi$ | AmbiX 全向声压、偶极振速、有功声强与扩散度 | §18.3.1：$\psi=0$ 自由直达声，$\psi=1$ 漫反射 |
+| $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ | 一阶 FOA 球谐 $\mathrm{SO}(3)$ 块对角旋转矩阵 | §18.4.1：随头动精确旋回世界坐标系 |
+| $\tau_p,\ \Delta f_{\mathrm{comb}},\ M_{\mathrm{shared}}$ | 助听器群延迟、梳状凹口间距与双耳共享实数掩码 | §18.4.2–§18.4.3：`≤ 5 ms` 控染色，共享掩码保声像 |
 
 ### 本章要点快速索引
 
@@ -56,6 +69,13 @@
 <a name="sec-18-1-2"></a>
 
 ### 18.1.2 核心组 1 与组 2：平面波导向矢量、MVDR 无失真波束与“先阵列、后编码”律
+
+> **零基础速懂：复数箭头就是时钟表针**
+>
+> 看到阵列公式里的复数 $e^{-\mathrm{j}\theta}$ 与空间协方差矩阵 $\mathbf{R}_n$ 不必发怵，记住两个生活画面就够了：
+>
+> - **相位对齐就像拨时钟表针**：每个麦克风在某频点收到的声波都可以画成一根时钟表针（长度是响度，指向是相位）。如果两支麦的表针都指向 **12 点**，相加音量翻倍；如果一支指向 **12 点**、另一支指向 **6 点**（反相 $180^\circ$），两根针头尾相抵正好归零——波束形成本质上就是给每支麦拨表针，让目标说话人的表针全齐指 12 点、同时让干扰声的表针拼成闭环互相抵消。
+> - **协方差矩阵 $\mathbf{R}_n$ 就是“跨麦噪音相关性合照”**：对角线格子记着每支麦自己听到的底噪大小，非对角线格子记着“两支麦是不是听到了同一个方向传来的干扰声”。MVDR 正是看着这张合照，才精准知道该朝哪个方向挖深坑（零陷）。
 
 在多设备边缘部署中，常出现一种看似省带宽的方案：先把阵列里每支麦克风分别通过 Mimi 或 EnCodec 压成低码率离散 token，传到云端解码后再做波束形成。下面用精确物理方程证明：**独立通道神经编解码会系统性摧毁跨麦相位一致性，令空域零陷彻底塌陷**。
 
@@ -97,7 +117,11 @@ $$\mathbf{x}[k, \ell] = \mathbf{a}_s(f)\,S[k, \ell] + \mathbf{a}_i(f)\,I[k, \ell
 
 ![图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向](../figures/svg/svg_ch18_foa_beamforming.svg)
 
-**三问读懂图 18-SVG**：① **左栏 `(a)` 上半为何把方位角 $\phi$ 统一为“正前 $0^\circ$、左正右负”？** 它直接对齐右手坐标系（$+x$ 正前、$+y$ 正左、$+z$ 正上），让 1D 线阵、双耳 ITD/ILD、4 通道 AmbiX FOA 与 `Lab 6B` 罗盘共享同一角度原点与正方向，消除同章符号反转；② **左栏 `(a)` 下半 2×2 卡片怎样打破前后盲区？** 卡片中 `S(k,l)` 表示 STFT 时频谱，全向圆 $W_{\mathrm{FOA}}$ 四面为正，偶极子 $X$ 前正后负、$Y$ 左正右负、$Z$ 上正下负，声压与三维振速共轭相乘取实部即可单帧定方向；③ **右栏 `(b)` 极坐标波束图为何忌讳独立编解码？** 右栏采用与 `E18-01` 完全一致的物理参数（$M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$），MVDR 靠微秒级跨麦相干相位在 $+45^\circ$ 切出 `-57.254 dB` 真实深零陷（极坐标绘底截断至 `-35 dB`，对比 DSB `-7.080 dB`），独立通道相位抖动一旦达 `60°` 即击穿零陷并令 SINR 跌落 `14.721 dB`。
+**三问读懂图 18-SVG**：
+
+1. **左栏 `(a)` 上半为何把方位角 $\phi$ 统一为“正前 $0^\circ$、左正右负”？** 它直接对齐右手坐标系（$+x$ 正前、$+y$ 正左、$+z$ 正上），让 1D 线阵、双耳 ITD/ILD、4 通道 AmbiX FOA 与 `Lab 6B` 罗盘共享同一角度原点与正方向，消除同章符号反转。
+2. **左栏 `(a)` 下半 2×2 卡片怎样打破前后盲区？** 卡片中 `S(k,l)` 表示 STFT 时频谱，全向圆 $W_{\mathrm{FOA}}$ 四面为正，偶极子 $X$ 前正后负、$Y$ 左正右负、$Z$ 上正下负，声压与三维振速共轭相乘取实部即可单帧定方向。
+3. **右栏 `(b)` 极坐标波束图为何忌讳独立编解码？** 右栏采用与 `E18-01` 一致的物理参数（$M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$），MVDR 靠微秒级跨麦相干相位在 $+45^\circ$ 切出 `-57.254 dB` 真实深零陷（极坐标绘底截断至 `-35 dB`，对比 DSB `-7.080 dB`）；独立通道相位抖动一旦达 `60°`，零陷立刻击穿且 SINR 跌落 `14.721 dB`。
 
 #### 核心式 2：MVDR 最小方差无失真响应与独立编解码相位破坏律（`E18-01`、`E18-02`）
 
@@ -145,7 +169,14 @@ $$\mathbb{E}\!\left[e^{\mathrm{j}\Delta\phi_m}\right] = \frac{1}{2\sigma_\phi}\i
 
 $$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2\right] = \left|\mathbf{w}_{\mathrm{MVDR}}^H \mathbf{a}_i\right|^2 \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi) + \bigl(1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)\bigr)\,\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2 \tag{18-3}$$
 
-> **物理直觉与退化极限**：式 `(18-3)` 揭示了一条朴素规律——相位抖动把原本靠精确反相抵消掉的相干波束能量，按比例 $1-\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 打散成“无法再相消的白噪状能量”，顺着权重范数平方 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接漏进输出端。其中 $\sigma_\phi$ 为均匀相位抖动半宽（弧度），$\tilde{\mathbf{a}}_i$ 为失相后的等效干扰导向矢量。当完全保相（$\sigma_\phi \to 0$）时，$\operatorname{sinc}_{\mathrm{rad}}(0) = 1$，第二项归零，完整恢复 `-57.254 dB` 零陷；当独立声码器彻底打乱相位（$\sigma_\phi \to \pi$）时，$\operatorname{sinc}_{\mathrm{rad}}(\pi) = 0$，空域零陷消失。
+| 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
+|---|---|---|---|
+| $\tilde{\mathbf{a}}_i$ | 失相输入 | 经独立通道随机相位抖动 $\Delta\boldsymbol{\phi}$ 破坏后的等效干扰导向矢量 | $\mathbb{C}^{M_{\mathrm{mic}}}$，$\tilde{\mathbf{a}}_i = \mathbf{a}_i \odot e^{\mathrm{j}\Delta\boldsymbol{\phi}}$ |
+| $\sigma_\phi$ | 扰动参数 | 单通道均匀相位抖动半宽（代入公式必须使用弧度） | 弧度 $\in [0, \pi]$（如 $60^\circ = \pi/3\ \mathrm{rad}$） |
+| $\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi)$ | 衰减因子 | 相干保留系数 $\sin(\sigma_\phi)/\sigma_\phi$（平方即为相干功率保留率） | 无量纲 $\in [0, 1]$ |
+| $\lVert\mathbf{w}_{\mathrm{MVDR}}\rVert_2^2$ | 放大系数 | 波束权重白噪增益，决定打散能量漏进输出端的底噪地板 | 正实标量（$4$ 麦理想阵下界为 $1/4 = 0.25$） |
+
+> **物理直觉、$\sigma_\phi = \pi/3$ 手算与退化极限**：式 `(18-3)` 说明相位抖动会把原本精确反相抵消的相干干扰，按漏能比例 $1-\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 打散成无法相消的白噪状能量，顺着 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 漏进输出端。以典型神经声码器相位抖动 $\sigma_\phi = 60^\circ = \pi/3\ \mathrm{rad}$ 为例：$\operatorname{sinc}_{\mathrm{rad}}(\pi/3) = \frac{\sin(\pi/3)}{\pi/3} = \frac{3\sqrt{3}}{2\pi} \approx 0.8270$，相干功率保留率 $0.8270^2 \approx 0.6839$，故足足 **`31.6%`**（精确 `31.61%`）的干扰能量脱离零陷控制直接泄漏！退化自检：$\sigma_\phi \to 0$ 时 $\operatorname{sinc}_{\mathrm{rad}}(0)=1$，第二项归零，完整恢复 `-57.254 dB` 零陷；$\sigma_\phi \to \pi$ 时 $\operatorname{sinc}_{\mathrm{rad}}(\pi)=0$，空域零陷彻底消失。
 
 式 `(18-3)` 预测线性功率期望；以 `E18-02`（`300` 次试验，种子 `1402`）在 `60°` 档为例，先平均功率再取分贝得 `-10.0703 dB`，先逐次转分贝再平均得 `-12.3774 dB`，因对数凹性（Jensen 差）后者偏低 `2.3071 dB`。打个数字比方：对 `100` 和 `1` 两个数，先求平均 `50.5` 再算 $10\log_{10}(50.5)$ 得 `17.03 dB`，而先取对数 `20.00 dB` 与 `0.00 dB` 再求平均只得 `10.00 dB`。下表按逐次分贝均值给出五档扫描：
 
@@ -187,7 +218,7 @@ $$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr
 | 目标语音功率 $P_t$ | `0.85² = 0.7225` | `1.025² = 1.0506` |
 | 面内残余噪声功率 $P_n$ | `0.25² = 0.0625` | `0.625² = 0.3906` |
 | 垂直伪影功率 $P_a$ | `0.40² = 0.1600` | `0.20² = 0.0400`（缩为 `1/4`） |
-| 勾股能量和 $P_t + P_n + P_a$ | `0.9450`（等于 $\|\hat{\mathbf{s}}\|_2^2$） | `1.4813`（等于 $\|\hat{\mathbf{y}}\|_2^2$） |
+| 勾股能量和 $P_t + P_n + P_a$ | `0.9450`（等于 $\lVert\hat{\mathbf{s}}\rVert_2^2$） | `1.4813`（等于 $\lVert\hat{\mathbf{y}}\rVert_2^2$） |
 | 标准 $\mathrm{SDR} = 10\log_{10}\frac{P_t}{P_n+P_a}$ | `10log10(0.7225/0.2225) = +5.115 dB` | `10log10(1.0506/0.4306) = +3.873 dB` |
 | $\mathrm{AB\text{-}SDR} = 10\log_{10}\frac{P_t}{P_n+10P_a}$ | `10log10(0.7225/1.6625) =` **`-3.619 dB`** | `10log10(1.0506/0.7906) =` **`+1.235 dB`** |
 | 目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}} = 10\log_{10}\frac{P_t}{P_a}$ | `10log10(0.7225/0.1600) = 6.55 dB` | `10log10(1.0506/0.0400) =` **`14.19 dB`** |
@@ -315,12 +346,14 @@ $$2\alpha\bigl(\|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \lambda_{\mathrm{art}}\|\ma
 
 ### 18.2.2 五项核心设计取舍剖析
 
-从上表三类路线中提炼出五项直接决定生产落地的工程设计：
+从上表三类路线中提炼出四项核心架构演进与一项许可红线：
 
-- **连续特征输入取代硬离散量化（`SELM` $\to$ `LLaSE-G1` / `UniSE`）**：`SELM` 先对带噪 WavLM 特征做 $k$-means 硬量化再送入语言模型，低信噪比下丢失连续声学置信度，易引发说话人音色漂移与音素幻觉。`LLaSE-G1`（ASLP-Lab，代码 Apache-2.0；但上游 X-Codec2 权重带 CC-BY-NC-4.0 许可，商用须替换编解码器，见[第 15 章 §15.5.2](15_evaluation-benchmarks-selection.md#sec-15-5-2)与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）改用连续 WavLM 特征输入并预测 X-Codec2 输出，以双通道 I/O 免任务 ID 统一去噪、目标说话人提取（TSE）、丢包隐藏、回声消除与双人分离五大任务。`UniSE` 则预测 BiCodec 离散码，并在两阶段渐进式强化学习中依次按 DNSMOS 与 WavLM 特征距离构造偏好（偏好优化推导见[第 12 章](12_multimodal-sft-and-preference.md)与[附录 C §23.1](23_appendix-advanced-math.md#sec-23-1)）。
-- **即插即用精修与单步平均流匹配（`Diffiner` $\to$ `MeanFlowSE`）**：`Diffiner` 仅在干净语音上训练扩散先验，可串接在既有判别式前端之后替换畸变片段，但多步迭代拖累实时率。2025～2026 年的 **`MeanFlowSE`**（`arXiv:2509.23299`）把第 14 章的 MeanFlow 平均速度场引入基于 SSL 条件与潜空间的语音增强，在训练期经 Jacobian-vector 乘积（JVP）直接对齐区间平均速度，推理期以 **1-NFE（只需 1 次前向推理，不用迭代几十步去噪）**完成高保真生成，无需教师模型蒸馏，同时把延迟与多步采样累积的音素漂移压至最低。`SonicMaster`（`arXiv:2508.03448`）则将条件流匹配面向音乐与全带音频母带修复（去混响、去削波、均衡与立体声修复），定位为音乐/母带工具而非 ASR 语音前端。
-- **百万小时语料离线吞吐（`Miipher-2`）**：Google DeepMind 的 `Miipher-2`（`arXiv:2505.04457`）冻结覆盖 300 余语种的通用语音模型（USM），仅用并行适配器预测干净特征并由 WaveFit 还原波形。论文表 1 在单颗 TPU v4i（bfloat16，16 kHz、30 秒片段）上测得单段 `RTF = 0.0555`，每批 8 段（合计 240 秒音频）离线吞吐 `RTF = 0.0078`。在 `E18-06` 的 64 卡满载核算中，清洗 $1{,}000{,}000$ 小时语料时，假设自回归增强器 `RTF = 0.15` 需 `150,000` 加速器小时（`97.66` 天），而 `Miipher-2` 仅需 `7,800` 加速器小时（`5.08` 天，算力比 `19.23×`；真实集群还须计入 I/O 与调度开销）。
-- **多采样率保真与低幻觉（`UniPASE`）**：南京大学 `UniPASE`（`arXiv:2604.14606`）先估计语音表征、合成 `16 kHz` 波形再经 PostNet 扩至 `48 kHz` 并重采样回原采样率，其扩展系统获 ICASSP 2026 URGENT 客观评估第一；但任何高客观分仍须在带噪录音上单独复核词级内容保真度。
+- **1. 连续特征输入取代硬离散量化（`SELM` $\to$ `LLaSE-G1` / `UniSE`）**：`SELM` 先对带噪 WavLM 特征做 $k$-means 硬量化再送入语言模型，低信噪比下丢失连续声学置信度，易引发说话人音色漂移与音素幻觉。`LLaSE-G1` 改用连续 WavLM 特征输入并预测 X-Codec2 输出，以双通道 I/O 免任务 ID 统一去噪、目标说话人提取（TSE）、丢包隐藏、回声消除与双人分离五大任务。
+- **2. 渐进式强化学习补齐感知与保真（`UniSE`）**：`UniSE` 预测 BiCodec 离散码，并在两阶段渐进式强化学习中依次按 DNSMOS 与 WavLM 特征距离构造偏好（偏好优化推导见[第 12 章](12_multimodal-sft-and-preference.md)与[附录 C §23.1](23_appendix-advanced-math.md#sec-23-1)）。
+- **3. 即插即用精修与 1-NFE 单步平均流匹配（`Diffiner` $\to$ `MeanFlowSE`）**：`Diffiner` 仅在干净语音上训练扩散先验，可串接在既有判别式前端之后替换畸变片段，但多步迭代拖累实时率。2025～2026 年的 **`MeanFlowSE`**（`arXiv:2509.23299`）衔接[第 14 章 §14.4](14_streaming-serving-edge.md#sec-14-4)的 MeanFlow 平均速度场——不再像传统扩散一步步摸黑找路，而是借 Jacobian-vector 乘积（JVP）直接学会从噪声直达干净潜表征的“区间平均直达速度”，在基于 SSL 条件与潜空间的增强中免教师蒸馏实现 **1-NFE（仅 1 次前向推理）**高保真生成，将延迟与多步音素漂移压至最低。同期 `SonicMaster`（`arXiv:2508.03448`）将条件流匹配用于音乐与全带音频母带修复（去混响、去削波、均衡与立体声修复），定位为音乐/母带工具而非 ASR 语音前端。
+- **4. 百万小时离线吞吐（`Miipher-2`）与多采样率低幻觉（`UniPASE`）**：Google DeepMind 的 `Miipher-2`（`arXiv:2505.04457`）冻结覆盖 300 余语种的通用语音模型（USM），仅用并行适配器预测干净特征并由 WaveFit 还原波形；单颗 TPU v4i（bfloat16，16 kHz、30 秒片段）单段 `RTF = 0.0555`，批 8（240 秒音频）离线吞吐达 **`RTF = 0.0078`**。按 `E18-06` 64 卡满载核算清洗 $1{,}000{,}000$ 小时语料，自回归增强器（`RTF = 0.15`）需 `150,000` 加速器小时（`97.66` 天），而 `Miipher-2` 仅需 `7,800` 加速器小时（`5.08` 天，算力比 `19.23×`；真实集群须另计 I/O 与调度开销）。南京大学 `UniPASE`（`arXiv:2604.14606`）先合成 `16 kHz` 波形再经 PostNet 扩至 `48 kHz` 并重采样回原采样率，其扩展系统获 ICASSP 2026 URGENT 客观评估第一，但高客观分仍须单独复核带噪词级保真度。
+
+> **开源许可分层警示（`X-Codec2` 传染边界）**：`LLaSE-G1`（ASLP-Lab）代码仓虽然标明 Apache-2.0，但其默认依赖的上游 **X-Codec2 权重附带 `CC-BY-NC-4.0` 非商业许可**。商用部署前须替换为商业清白编解码器并复核四层依赖（完整清单见[第 15 章 §15.5.2](15_evaluation-benchmarks-selection.md#sec-15-5-2)与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。
 
 <a name="sec-18-2-3"></a>
 
@@ -340,7 +373,10 @@ $$2\alpha\bigl(\|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \lambda_{\mathrm{art}}\|\ma
 
 ![图162 生成式语音增强在 -10 至 +10 dB 信噪比下的音素幻觉悬崖与 -5 dB 多维 URGENT 评测剖面](../figures/fig162_ch15_gen_se_hallucination_urgent.png)
 
-> **图 162 两步导读**：① 左栏 `(a)` 显示离散输入 SELM 在 `-10 dB` 与 `-5 dB` 幻觉率飙升至 **`58.78%`** 与 **`48.22%`**，而保留连续声学似然的混合架构在 `-5 dB` 压降 **`3.19×`**（`15.11%`），于 `+5 dB` 清零且错误率（`2.60%`）优于判别式基线（`2.92%`）。② 右栏 `(b)` 将 `-5 dB` 四维原始误差换算为 `0–100%` 越高越好的归一化得分（流形自然度与信号重建按 `(1 - MSE)×100%` 映射，内容保真与零幻觉按 `100% - 错率` 映射）：两类生成模型流形自然度满分 `100%`（离流形 MSE `0.0000`——意味着输出听起来完全像清晰人声，哪怕说错了字；对比判别式 `0.1271` 折合 `87%`），但干净目标重建 MSE 分别为 `0.3917`（SELM 折合 `61%`）与 `0.2495`（混合折合 `75%`），均逊于判别式 `0.1851`（折合 `81%`）——说明自然音质不等于内容忠实。
+> **图 162 双栏导读（从“幻觉悬崖”看懂“URGENT 多维剖面”）**：
+>
+> - **左栏 `(a)` 跨信噪比幻觉悬崖**：离散输入 SELM 在 `-10 dB` 与 `-5 dB` 幻觉率飙升至 **`58.78%`** 与 **`48.22%`**；保留连续声学似然的混合架构在 `-5 dB` 把幻觉压降 **`3.19×`** 至 `15.11%`，于 `+5 dB` 清零且音素错率（`2.60%`）反超判别式基线（`2.92%`）。
+> - **右栏 `(b)` `-5 dB` 多维 URGENT 剖面拆解**：右图把四项原始指标统一换算到 `0–100%`（越高越好：流形自然度与信号重建按 `(1 - MSE)×100%`，内容保真与零幻觉按 `100% - 错率`）。重点盯住两处反差——两类生成模型在**流形自然度**上稳拿满分 `100%`（离流形 MSE `0.0000`，代表听感像极了干净真人，即便说错了词；判别式仅 `0.1271` 折合 `87%`），但在**信号重建与内容保真**维度，SELM（重建 MSE `0.3917` 折合 `61%`）与混合方案（`0.2495` 折合 `75%`）均落后于判别式（`0.1851` 折合 `81%`）。这正是“听起来很清脆、其实悄悄改了字”的直观几何画像。
 
 这一结构直接对应 **URGENT 2024～2026 挑战赛**（`2506.01611`、`2505.23212`、`2601.13531`）揭示的**指标—感知裂谷**：在客观评估中判别式与判别—生成混合系统占优，而在主观盲听中部分生成式系统更受听者偏好；`E18-06` 的 6 系统算例给出侵入式 SI-SDR 与模拟 MOS 的 Spearman 秩相关系数为 **`-0.4857`**。对照[第 15 章](15_evaluation-benchmarks-selection.md)四条音频评测红线，生成式增强上线必须把同口径 WER/PER、说话人相似度（区分 `SIM-o` 与 `SIM-r`）与同组盲听三线并查；在法庭、医疗与金融报数场景须加挂保真门控。
 
@@ -367,7 +403,10 @@ $$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{l
 | $c$ | 物理 | 空气声速 | 米/秒，常温标准取值 $343.0\ \mathrm{m/s}$ |
 | $\alpha_{\mathrm{lat}}$ | 角度 | 声源相对双耳正中面的侧向夹角 $\arcsin(\sin\phi)$，**代入必须用弧度** | 弧度 $\in [-\pi/2, +\pi/2]$（如 $+45^\circ$ 取 $\pi/4$） |
 
-> **符号速译、防呆注与频段边界**：不要把 $\alpha_{\mathrm{lat}} = \arcsin(\sin\phi)$ 直接约成 $\phi$。正因为 $\sin 135^\circ = \sin 45^\circ$，$\arcsin(\sin 135^\circ) = 45^\circ$ 会把背后声源镜像折返到前半球，这正是纯双耳分不清前后的代数根源。计算式 `(18-11)` 时首项 $\alpha_{\mathrm{lat}}$ 必须取**弧度**：以正左 $\phi = +90^\circ$ 为例，$\alpha_{\mathrm{lat}} = \pi/2 \approx 1.5708\,\mathrm{rad}$，代入算出 $\frac{0.0875}{343}(\pi/2 + 1) \approx \mathbf{0.656\,\mathrm{ms}}$。式 `(18-11)` 适用于中高频衍射；低频（`< 500 Hz`）Kuhn 近似给出 $\tau_{\mathrm{ITD}}^{\mathrm{LF}} \approx 3\frac{a_{\mathrm{head}}}{c}\sin\alpha_{\mathrm{lat}}$，小角斜率是其 `1.5×`。频率越过 `~0.8–1.5 kHz` 后半波长短于两耳 `17.5 cm` 间距，晚到 `0.1` 周期与 `1.1` 周期波峰重合（相位缠绕），耳朵分不清周期差，定位主导权交棒给头影 ILD（双工理论）。
+> **符号速译与两项防呆注**：
+>
+> - **不可约掉 $\arcsin(\sin\phi)$**：正因为 $\sin 135^\circ = \sin 45^\circ$，$\arcsin(\sin 135^\circ) = 45^\circ$ 会把背后声源镜像折返到前半球，这正是纯双耳分不清前后的代数根源。代入式 `(18-11)` 时首项 $\alpha_{\mathrm{lat}}$ 必须取**弧度**：以正左 $\phi = +90^\circ$ 为例，$\alpha_{\mathrm{lat}} = \pi/2 \approx 1.5708\,\mathrm{rad}$，算得 $\frac{0.0875}{343}(\pi/2 + 1) \approx \mathbf{0.656\,\mathrm{ms}}$。
+> - **低频与高频双工边界**：式 `(18-11)` 适用于中高频衍射；低频（`< 500 Hz`）Kuhn 近似为 $\tau_{\mathrm{ITD}}^{\mathrm{LF}} \approx 3\frac{a_{\mathrm{head}}}{c}\sin\alpha_{\mathrm{lat}}$（小角斜率 `1.5×`）。频率越过 `~0.8–1.5 kHz` 后半波长短于两耳 `17.5 cm` 间距，晚到 `0.1` 与 `1.1` 周期波峰重合（相位缠绕），定位主导权交棒给头影 ILD（双工理论）。
 
 **前后混淆锥（Cone of Confusion）**：将左前 $\phi = +45^\circ$ 与左后 $\phi = +135^\circ$ 代入式 `(18-11)`，二者共享 $\sin\phi = \sqrt{2}/2$、$\alpha_{\mathrm{lat}} = \pi/4$，给出完全相等的 $\tau_{\mathrm{ITD}} = \mathbf{+0.3807\ \mathrm{ms}}$（同理 `+30°` 与 `+150°` 均给出 **`+0.2611 ms`**，前后差精确为 **`0.0 ms`**）。缺少个体化耳廓 HRTF 或转头动作时，纯双耳无法区分前后。
 
@@ -508,6 +547,8 @@ $$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\ph
   <div class="sim-embed-stage"></div>
 </div>
 
+> **Lab 6B 三步动手验证（戴耳机并先调低音量）**：① 先点 `+45° FL` 与 `+135° BL` 对比 ITD 冻结与 $X$ 符号翻转；② 点击顶部红色反例按钮 **`反例 B：单声道混缩`**（页面自动切入 6B 面板），再按播放键——立刻亲耳听到原本定位在侧方的 3D 声像瞬间塌陷回大脑正中（`ITD = 0.000 ms, ILD = 0.00 dB`，有功声强矢量归零）；③ 恢复 4 通道并拖动仰角滑块核对 $Z = \sin\theta_{\mathrm{el}}$ 变化。
+
 <a name="sec-18-3-3"></a>
 
 ### 18.3.3 空间音频大模型谱系、DCASE Stereo SELD 与 SING 单麦物理微结构
@@ -524,9 +565,13 @@ $$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\ph
 | **MiDashengLM-Spatial**（`2610.11156`，代码与权重 Apache-2.0，训练数据以各自上游许可为准） | 双耳 / 多通道 + 单声道兼容 | 保留原语义分支，向新增 `Spatial-Dasheng` 空间编码器多深度注入语义条件 | 开源统一模型兼顾通用单声道理解与双耳方位、距离和运动推理 |
 | **SAIL**（`2609.34347`）与 **HLR-LLM**（`2610.21588`） | 双耳 / 视听双耳分支 | 声学—空间解耦双流 Q-Former（SAIL）；听辨 $\to$ 定位 $\to$ 推理（HLR） | 声源属性精准绑定与跨视角三维场景空间推理 |
 
-在空间音频生成与动态评测侧，单声道到双耳合成由两阶段扩散 **BinauralGrad**（`2205.14807`）演进至流式条件流匹配 **BinauralFlow**（`2505.22865`）；文本与全景生成涵盖 **SpatialSonic**、**OmniAudio**（`2504.14906`，360° 视频生成 4 通道 FOA）与 **Audible World Models**（`2609.38444`）。
+在空间音频生成与动态评测侧，2022～2026 年的代表系统可收束为三行微型矩阵：
 
-面向多人交互与听者运动，**SAVVY** 与方向性多说话人 LLM（`2506.05414`、`2602.07211`）结合 **MovingListenerBench**（`2612.19604`，校验听者转头后的相对方位推理），共同构成三维空间感知、生成与动态评测体系。
+| 延伸方向 | 代表系统与一手出处 | 核心能力与评测焦点 |
+|---|---|---|
+| **单声道 $\to$ 双耳合成** | **BinauralGrad**（`2205.14807`）$\to$ **BinauralFlow**（`2505.22865`） | 从两阶段扩散演进至流式条件流匹配双耳渲染 |
+| **文本 / 全景 3D 音频生成** | **SpatialSonic**、**OmniAudio**（`2504.14906`）、**Audible World Models**（`2609.38444`） | 从文本或 360° 全景视频端到端生成 4 通道 FOA 声场 |
+| **多人交互与听者运动评测** | **SAVVY**、方向性多说话人 LLM（`2506.05414`、`2602.07211`）、**MovingListenerBench**（`2612.19604`） | 多人定向对话与听者转头后的相对方位推理校验 |
 
 #### SING 单麦物理微结构传感机制与窄带失效边界（`E18-10`）
 
@@ -653,7 +698,10 @@ $$
 | $f_{\mathrm{notch},m},\; \Delta f_{\mathrm{comb}}$ | 凹口 | 第 $m$ 道反相相消凹口频率与相邻凹口等间距 | Hz，延迟越长则凹口越密集 |
 | $D_{\mathrm{p2v}}$ | 染色 | 相长峰与相消谷之间的理想峰谷幅度差 | dB，仅由 $g_d, g_p$ 比值决定 |
 
-> **符号速译与 $\tau_p = 2\,\mathrm{ms}$ 7 道凹口手算**：取 $g_d=1.0, g_p=0.85$，理想峰谷深度恒为 $20\log_{10}(1.85/0.15) = \mathbf{21.82\ \mathrm{dB}}$（增益比决定深浅，延迟决定密疏）。将 $\tau_p = 2\,\mathrm{ms} = 0.002\,\mathrm{s}$ 代入式 `(18-27)`：首凹口 $f_{\mathrm{notch},0} = \frac{1}{2\times 0.002} = 250\,\mathrm{Hz}$，凹口间距 $\Delta f_{\mathrm{comb}} = \frac{1}{0.002} = 500\,\mathrm{Hz}$，由此按 `500 Hz` 递增列出凹口为 `250, 750, 1250, 1750, 2250, 2750, 3250, 3750, 4250 Hz`——落入语音频带 `[300, 4000] Hz` 的正好是 `750` 至 `3750 Hz` 这 **`7`** 道。需注意，将延迟从 `5.000 ms` 微增至 `5.001 ms` 会把恰落 `300 Hz` 端点的凹口移出统计区间，仅凭端点进出不能断定听感突变；实际延迟偏好须结合配对听评（如 Súsonnudóttir 等人，`PubMed 39668739`）。下表列出 `E18-12` 五档及读图补充档 `1.5 ms`：
+> **$\tau_p = 2\,\mathrm{ms}$ 7 道凹口手算与端点提示**：
+>
+> - **手算步骤**：取 $g_d=1.0, g_p=0.85$，理想峰谷深度恒为 $20\log_{10}(1.85/0.15) = \mathbf{21.82\ \mathrm{dB}}$（增益比决定深浅，延迟决定密疏）。将 $\tau_p = 2\,\mathrm{ms} = 0.002\,\mathrm{s}$ 代入式 `(18-27)`：首凹口 $f_{\mathrm{notch},0} = \frac{1}{2\times 0.002} = 250\,\mathrm{Hz}$，间距 $\Delta f_{\mathrm{comb}} = \frac{1}{0.002} = 500\,\mathrm{Hz}$，依次列出凹口 `250, 750, 1250, 1750, 2250, 2750, 3250, 3750, 4250 Hz`——落入语音频带 `[300, 4000] Hz` 的恰好是 `750` 至 `3750 Hz` 这 **`7`** 道。
+> - **端点统计提示**：将延迟从 `5.000 ms` 微增至 `5.001 ms` 会把恰落 `300 Hz` 端点的凹口移出统计区间，不能单凭端点进出断定听感突变；实际延迟偏好须结合配对听评（如 Súsonnudóttir 等人，`PubMed 39668739`）。下表列出 `E18-12` 五档及读图补充档 `1.5 ms`：
 
 | 相对延迟 $\tau_p$ | 示例条件 | 首凹口（Hz） | 凹口间距（Hz） | `[300, 4000] Hz` 凹口数 | `≤ 5 ms` 预算检查 |
 |---:|---|---:|---:|---:|---|
@@ -729,9 +777,12 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 ### 18.5.2 14 道零 GPU 练习（E18-01 ～ E18-14）与 8 段试听复现
 
-全部 14 道练习由纯 NumPy 确定性脚本实现（算法核 [`spatial_foa_bridge.py`](../codes/chapters/ch15/core/spatial_foa_bridge.py)，入口 [`chapter15_experiments.py`](../codes/chapters/ch15/chapter15_experiments.py)，8 段 WAV 校验 [`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py)），在仓库根目录运行以下命令可在 `0.5 s` 内全量复现：
+全部 14 道练习由纯 NumPy 确定性脚本实现（历史目录 `codes/chapters/ch15/`：核 [`spatial_foa_bridge.py`](../codes/chapters/ch15/core/spatial_foa_bridge.py)，入口 [`chapter15_experiments.py`](../codes/chapters/ch15/chapter15_experiments.py)，8 段 WAV 校验 [`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py)）。日常单题精练**推荐优先使用统一语义入口 `omni_lab.py` 并加 `--trace` 观察逐步中间量**，也可一键全量复现：
 
 ```bash
+# 推荐单题带过程追踪运行（将 E18-01 替换为 E18-01～E18-14 任意题号）
+.venv/bin/python scripts/omni_lab.py run E18-01 --trace
+# 全量 14 题回归（约 0.5 s）与 8 段立体声 WAV 校验
 .venv/bin/python -m codes.chapters.ch15.chapter15_experiments
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 ```
@@ -742,7 +793,9 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E18-01：`[热身 · 纸笔与实验]` 姊妹书桥接 —— 4 麦 ULA 延迟求和与无失真 MVDR 对比
 
-**题目**：设 4 麦均匀线阵沿 $-y$ 轴从左向右排布（$y_m = -m d,\ m=0,1,2,3$），间距 $d = 0.04\,\mathrm{m}$、频率 $f = 2000\,\mathrm{Hz}$、声速 $c = 343\,\mathrm{m/s}$；目标位于正前 $\phi_s = 0^\circ$（$\sigma_s^2 = 1$）、强干扰位于左前 $\phi_i = +45^\circ$（$\sigma_i^2 = 1$，$\mathrm{SIR} = 0\,\mathrm{dB}$）、各麦白噪声 $\mathrm{SNR} = 20\,\mathrm{dB}$（$\sigma_n^2 = 0.01$）。按式 `(18-1)`～`(18-2)`（MVDR 对角加载 $10^{-6}$）计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对单麦及 DSB 的净增益。
+**题目**：设 4 麦均匀线阵沿 $-y$ 轴从左向右排布（$y_m = -m d,\ m=0,1,2,3$），间距 $d = 0.04\,\mathrm{m}$、频率 $f = 2000\,\mathrm{Hz}$、声速 $c = 343\,\mathrm{m/s}$；目标位于正前 $\phi_s = 0^\circ$（$\sigma_s^2 = 1$）、强干扰位于左前 $\phi_i = +45^\circ$（$\sigma_i^2 = 1$，$\mathrm{SIR} = 0\,\mathrm{dB}$）、各麦白噪声 $\mathrm{SNR} = 20\,\mathrm{dB}$（$\sigma_n^2 = 0.01$）。按式 `(18-1)`～`(18-2)`（MVDR 对角加载 $10^{-6}$）运行 `.venv/bin/python scripts/omni_lab.py run E18-01 --trace`，计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对单麦及 DSB 的净增益。
+
+> **直觉预判**：DSB 只对齐正前目标、对 `+45°` 干扰听天由命，SINR 增益最多几个 dB；而 MVDR 主动给 `+45°` 拨反相表针挖深零陷，输出 SINR 应能飙升到 20+ dB 且目标幅度纹丝不动。
 
 <details>
 <summary>提示 / 关键一步 / 最终答案</summary>
@@ -756,7 +809,9 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E18-04：`[挑战 ★ · 推导与实验]` 观测回混（OA）的单调信伪比规律与 U 型 WER 谷底
 
-**题目**：对 `E18-03` 的单麦非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施加式 `(18-7)` 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。校验式 `(18-8)`～`(18-10)` 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（%）下寻找最优混合系数 $\alpha^\star$。
+**题目**：对 `E18-03` 的单麦非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施加式 `(18-7)` 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，运行 `.venv/bin/python scripts/omni_lab.py run E18-04 --trace` 扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。校验式 `(18-8)`～`(18-10)` 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（%）下寻找最优混合系数 $\alpha^\star$。
+
+> **直觉预判**：回混一半原声（$\alpha=0.5$）时，因为原声正交伪影为零，增强伪影能量瞬间缩为原来的 `1/4`，同时又不会像纯原声那样噪声太大，因此代理 WER 必然在中间某个点走出 U 型最低谷。
 
 <details>
 <summary>提示 / 关键一步 / 最终答案</summary>
@@ -770,7 +825,9 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E18-06：`[热身 · 纸笔与实验]` Miipher-2 百万小时清洗预算、MeanFlowSE 1-NFE 权衡与 URGENT 指标裂谷
 
-**题目**：（1）用 `64` 卡满载清洗 $1{,}000{,}000$ 小时语料（忽略 I/O 开销），对比批 8 `Miipher-2`（$\mathrm{RTF} = 0.0078$）与自回归增强模型（$\mathrm{RTF} = 0.15$）的总加速器小时、64 卡墙钟天数与加速比；并延展比较流式场景下 16 步扩散精修（单步耗时 `2.5 ms`、帧移 `20 ms`）与 `MeanFlowSE` 1-NFE 单步流匹配（同单步耗时）的实时率及延迟—幻觉权衡。（2）在 6 系统 URGENT 算例中，SI-SDR 为 `[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]` dB，模拟 MOS 为 `[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]`，求 Spearman 秩相关系数 $\rho_S$。
+**题目**：运行 `.venv/bin/python scripts/omni_lab.py run E18-06 --trace` 并完成两项核算：（1）用 `64` 卡满载清洗 $1{,}000{,}000$ 小时语料（忽略 I/O 开销），对比批 8 `Miipher-2`（$\mathrm{RTF} = 0.0078$）与自回归增强模型（$\mathrm{RTF} = 0.15$）的总加速器小时、64 卡墙钟天数与加速比；并延展比较流式场景下 16 步扩散精修（单步耗时 `2.5 ms`、帧移 `20 ms`）与 `MeanFlowSE` 1-NFE 单步流匹配（同单步耗时）的实时率及延迟—幻觉权衡。（2）在 6 系统 URGENT 算例中，SI-SDR 为 `[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]` dB，模拟 MOS 为 `[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]`，求 Spearman 秩相关系数 $\rho_S$。
+
+> **直觉预判**：RTF 差近 20 倍，百万小时集群账单就会从 3 个多月缩成不到一周；而 6 系统里 SI-SDR 一路下降、MOS 却先涨后微跌，秩相关系数必然是负数，直观印证波形指标与听感的裂谷。
 
 <details>
 <summary>提示 / 关键一步 / 最终答案</summary>
@@ -784,7 +841,9 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E18-09：`[实验 · 零 GPU]` 双耳混淆锥（ITD / ILD）对比 4 通道 FOA 单帧无歧义定位
 
-**题目**：按统一坐标系与式 `(18-11)`（$a_{\mathrm{head}} = 0.0875\,\mathrm{m},\ c = 343\,\mathrm{m/s}$），手算左前/左后/右前两组对称方位角：（A）纸笔主算组 $\phi \in \{+45^\circ, +135^\circ, -45^\circ\}$；（B）配套实验脚本 `chapter15_experiments.py` 核验组 $\phi \in \{+30^\circ, +150^\circ, -60^\circ\}$ 的 Woodworth ITD 及前后混淆差。再用 4 虚拟扬声器（`seed=1409`、`4096` 点 `16 kHz` 白噪声）对比两组角度的双耳 ILD、单声道混缩 ILD，以及 4 通道 FOA 单帧分辨前后声源的结果。
+**题目**：按统一坐标系与式 `(18-11)`（$a_{\mathrm{head}} = 0.0875\,\mathrm{m},\ c = 343\,\mathrm{m/s}$），手算左前/左后/右前两组对称方位角：（A）纸笔主算组 $\phi \in \{+45^\circ, +135^\circ, -45^\circ\}$；（B）配套实验脚本核验组 $\phi \in \{+30^\circ, +150^\circ, -60^\circ\}$ 的 Woodworth ITD 及前后混淆差。再运行 `.venv/bin/python scripts/omni_lab.py run E18-09 --trace`（`seed=1409`、`4096` 点 `16 kHz` 白噪声）对比两组角度的双耳 ILD、单声道混缩 ILD，以及 4 通道 FOA 单帧分辨前后声源的结果。
+
+> **直觉预判**：因为 $\sin 45^\circ = \sin 135^\circ$，纯双耳对左前和左后算出的 ITD 必然分毫不差（混淆锥）；只有 4 通道 FOA 靠前后偶极子 $X$ 的正负号，才能在一帧之内把前后拆开。
 
 <details>
 <summary>提示 / 关键一步 / 最终答案</summary>
@@ -798,9 +857,11 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E18-14：`[系统 · 选型与实验]` 五大真实声学场景的前端—全模态硬约束架构选型
 
-**题目**：依据 §18.5.1 的硬约束与 `select_frontend_omni_stack` 的 6 级路由优先级——① 开放式耳道或 $\le 5\,\mathrm{ms}$ 走 `1.3 ms` 助听栈（场景预算须 $\ge 1.5\,\mathrm{ms}$ 预留 `0.2 ms`）；② 离线清洗走 `0.0 ms` Miipher-2；③ $\ge 4$ 麦且定位走 `20.0 ms` 空间栈；④ 单麦定位走 `30.0 ms` SING；⑤ $\ge 2$ 麦走 `24.0 ms` 线性阵列栈（`LINEAR_ARRAY_PLUS_OA_OMNI`）；⑥ 单麦实时非空间默认走 `32.0 ms` 连续 SE+OA——为五大真实场景给出选中的栈 ID、算法延迟与可行性：
+**题目**：运行 `.venv/bin/python scripts/omni_lab.py run E18-14 --trace`，依据 §18.5.1 的硬约束与 `select_frontend_omni_stack` 的 6 级路由优先级——① 开放式耳道或 $\le 5\,\mathrm{ms}$ 走 `1.3 ms` 助听栈（场景预算须 $\ge 1.5\,\mathrm{ms}$ 预留 `0.2 ms`）；② 离线清洗走 `0.0 ms` Miipher-2；③ $\ge 4$ 麦且定位走 `20.0 ms` 空间栈；④ 单麦定位走 `30.0 ms` SING；⑤ $\ge 2$ 麦走 `24.0 ms` 线性阵列栈（`LINEAR_ARRAY_PLUS_OA_OMNI`）；⑥ 单麦实时非空间默认走 `32.0 ms` 连续 SE+OA——为五大真实场景给出选中的栈 ID、算法延迟与可行性：
 
 - （1）开放式助听器（预算 `2.0 ms`、2 麦、需定位）；（2）远场会议室（`40 ms`、4 麦、需定位）；（3）单麦可穿戴眼镜（`50 ms`、1 麦、需定位）；（4）免提手机全双工智能体（`40 ms`、1 麦、非空间）；（5）百万小时离线语料清洗。
+
+> **直觉预判**：开放式助听器被 `2.0 ms` 延迟墙一票锁死到助听栈；单麦眼镜只能靠物理微腔 SING 破局；手机免提单麦非空间走连续增强配观测回混，百万小时清洗则直接分流至低 RTF 离线栈。
 
 <details>
 <summary>提示 / 关键一步 / 最终答案</summary>
@@ -889,7 +950,13 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 </details>
 
-> **下一章阅读导航**：完成空间声学前端与生成式语音增强衔接后，进入 **[第 19 章：具身音视频、数字人驱动与 GUI 智能体](19_embodied-av-avatars-gui-agents.md)**，将三维听觉与唇动同步接入物理世界交互。
+> **本章如果只记住 3 件事 & 下一章阅读导航**
+>
+> 1. **必须先做相干线性阵列，再进神经编解码**：独立通道编码只要带来 `60°` 相位抖动，就会打散 `31.6%` 干扰能量并令 MVDR 的 `-57.25 dB` 零陷瞬间塌陷、SINR 暴跌 `14.72 dB`；
+> 2. **单麦非线性降噪防 OPD 伪影，生成式增强防低噪幻觉**：未联训 ASR 时用观测回混（$\alpha \approx 0.5\text{–}0.7$）按 $\alpha^2$ 压灭正交伪影；生成式增强在 `-5 dB` 以下须留连续声学特征并三线并查 WER、相似度与盲听；
+> 3. **空间感知绝不混缩单声道，可穿戴直通必守 `≤ 5 ms` 与共享掩码**：4 通道 FOA 凭 $W_{\mathrm{FOA}}^* X$ 单帧打破前后混淆锥，而开放式助听器必须将低延迟波束与双耳共享实数掩码留在直通通路、把慢速语义理解放到旁路。
+>
+> **下一章阅读导航**：完成空间声学前端与生成式语音增强衔接后，进入 **[第 19 章：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](19_embodied-av-avatars-gui-agents.md)**，将三维听觉、唇动同步与急停安全接入物理世界交互。
 
 ---
 

@@ -43,11 +43,11 @@
 
 1. **Lab 1（码率与声调失真）**：[在线打开 Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html) 或离线双击 [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html)。把残差码本层数从 $Q=1$ 逐步调到 $2, 4, 8$，听清发闷的量化杂音逐渐消退；再开启**普通话四声反例**，感受极低码率抹平音高（基频 $f_0$）后的声调混同。
 2. **Lab 4（全双工打断与延迟瀑布）**：[在线打开 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 或离线双击 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。先听 `1,150 ms` 级联管线像对讲机一样的冷场，再切到 `320 ms` 原生全双工点击**立即打断**，最后打开**咖啡馆噪声与回馈词**反例。全部 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）见[交互工具总索引](../assets/readme/lab/README.md)。
-3. **首页 4 组精选 A/B 失效对照**：打开[在线反例展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或本地 [`site/index.html#course-cases`](../site/index.html#course-cases)，同增益直听四类典型线上缺陷：
-   - **Case 01（第 3 章）**：把 16 kHz 真实英文女声（`en_female_clean.wav`）按 `0.16 s` 硬拼接并施加奇数块反相，接缝会出现刺耳咔哒声（突跳强度 `94.71`）；改用 `16 ms` 互补淡入淡出重叠拼接（Hann OLA）后降至 `3.48`（降 `27.2×`）。
-   - **Case 02（第 9 章，建议戴耳机）**：左耳是用户，右耳是助手。对比轻声附和“嗯”（`320 ms`）时系统保持 `DUAL` 态（用户与助手双流并行态）流畅讲完，与真正抢话时 `150 ms` 内收声让出话筒。
-   - **Case 03（第 14 章）**：同一段 16 kHz 真实英文女声（`en_female_clean.wav`）声码器测试音，比较全 INT4 与混合精度量化（内部 INT8 加波形相邻尾段 FP32）下的音质保真度 SI-SDR（数值越高越接近原音）：全 INT4 仅 `7.43 dB` 并伴高频金属电流蜂鸣，混合精度升至 `34.72 dB`、净提升 `+27.29 dB`，直观听出粗量化失真与高精度尾段的差距。
-   - **Case 04（第 3 章 §3.3.4）**：提取自真实普通话四声录音（`zh_four_tones.wav`）的 `/ma/` 声道共振峰，将四声基频拉平到同一水平 `192 Hz`，亲耳听出“妈、麻、马、骂”少了哪条分辨线索。
+3. **首页 4 组精选 A/B 失效对照**：打开[在线反例展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或本地 [`site/index.html#course-cases`](../site/index.html#course-cases)，按【听哪几秒 → 坏掉的声音像什么 → 对应哪章原理】直听四类典型线上缺陷：
+   - **Case 01（分块接缝爆音）**：听哪几秒——盯紧每隔 `0.16 s` 的拼接点（`0.16 s`、`0.32 s`、`0.48 s` 等规律节拍，母源为 16 kHz 真实英文女声 `en_female_clean.wav`）；坏掉的声音像什么——接缝处反复蹦出刺耳的“哒、哒”咔哒声（突跳强度 `94.71`），改用 `16 ms` 淡入淡出重叠拼接（Hann OLA）后骤降至 `3.48`（降 `27.2×`）；对应哪章原理——[第 3 章 §3.5.3](03_neural-codecs-tokenizers.md#sec-3-5-3)。
+   - **Case 02（附和词 vs 真插话，建议戴耳机）**：听哪几秒——左耳是用户、右耳是助手，重点听用户插进轻声附和“嗯”（`320 ms`）以及真正开口抢话的瞬间；坏掉的声音像什么——好的系统听到“嗯”能保持双流并行（`DUAL` 态）流畅讲完，碰到真插话则在 `150 ms` 内立刻收声让出话筒，坏的系统则会把轻声附和误判成打断而反复卡顿；对应哪章原理——[第 9 章](09_full-duplex-dialogue.md)。
+   - **Case 03（声码器粗量化电流噪）**：听哪几秒——通听整段 16 kHz 真实英文女声（`en_female_clean.wav`），重点听元音尾音与清晰齿擦音；坏掉的声音像什么——把声码器所有权重粗暴压成 4 位整数（全 `INT4`）时，人声发糙并伴随持续刺耳的高频金属电流蜂鸣，音质保真度（`SI-SDR`，越大越接近原音）仅 `7.43 dB`；改用中间层 8 位整数加尾段高精度浮点（`INT8 + FP32` 混合精度）后回升至 `34.72 dB`（净提升 `+27.29 dB`）；对应哪章原理——[第 14 章](14_streaming-serving-edge.md)。
+   - **Case 04（普通话四声被压平）**：听哪几秒——依次听 `0.08 s`、`0.72 s`、`1.36 s`、`2.00 s` 四个 `/ma/` 音节（共振峰取自真实录音 `zh_four_tones.wav`）；坏掉的声音像什么——当音高曲线被压缩抹平成恒定 `192 Hz` 直线时，“妈、麻、马、骂”听起来全像一个平板机器音，声调辨义彻底消失；对应哪章原理——[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)。
 
 ### 两组确定性数字：为什么不能把语音直接当文字处理？
 
@@ -65,20 +65,27 @@
 
 直接把 1 分钟原始波形送进标准自注意力，矩阵规模会比等长文字暴涨 **1,600 万～3,600 万倍**，这是[第 2～3 章](02_acoustic-frontends-ssl.md)必须将声音压缩到 `50 Hz` 乃至 `12.5 Hz` 的直接物理原因。
 
-**第二组账：即使 ASR 做到 `0%` 字错率，纯文本瓶颈仍会丢失 `81.13%` 意图信息。** 设想同事加班时叹着气说“那可真是太棒了”。字面用词 $W \in \{0, 1\}$（`0` 负面、`1` 正面）各占一半，说话人有 $p_{\mathrm{irony}} = 25\%$ 的概率使用反讽语调；记语调标志 $S \in \{0, 1\}$，用异或（模 2 加法，符号 $\oplus$，相同取 `0`、不同取 `1`）写为真实意图 $Y = W \oplus S$，即 $S=1$ 时意图翻转。即便转写零差错（$\hat{W} = W$），只看文字仍无法区分真心夸奖与叹气反讽：
+**第二组账：即使语音转写做到 `0%` 错字，只看文字的猜意图准确率也会被锁死在 `75.0%`。** 设想同事加班时叹着气说“那可真是太棒了”。假设日常说话里字面夸奖和抱怨各占一半，其中 `25%` 的时候说话人会用反讽或打趣语调把意思翻个面。就算语音转写一字不差，转成纯文字后，真心夸奖和叹气反讽长得一模一样：
 
-| 字面用词 $W$ 与语调 $S$ | 发生概率 | `0%` 字错率转写 $\hat{W}$ | 真实意图 $Y = W \oplus S$ | 只看文字的最优猜测 $\hat{Y}$ |
-|---|---:|---|---:|---|
-| 抱怨 $W=0$ + 真心 $S=0$ | `0.375` | `“真是太糟了”` | `0`（真不满） | `0`（猜对） |
-| 抱怨 $W=0$ + 调侃 $S=1$ | `0.125` | `“真是太糟了”` | `1`（玩笑夸奖） | `0`（语调丢失必错） |
-| 夸奖 $W=1$ + 真心 $S=0$ | `0.375` | `“真是太棒了”` | `1`（真赞同） | `1`（猜对） |
-| 夸奖 $W=1$ + 反讽 $S=1$ | `0.125` | `“真是太棒了”` | `0`（反讽吐槽） | `1`（语调丢失必错） |
+| 说话人的字面用词与语气 | 发生概率 | `0%` 错字转写文字 | 说话人真实意图 | 只看文字能怎么猜 |
+|---|---:|---|---|---|
+| 字面抱怨 + 真心语气 | `37.5%` | `“真是太糟了”` | 真不满 | 照字面猜“不满”（猜对） |
+| 字面抱怨 + 调侃反讽 | `12.5%` | `“真是太糟了”` | 玩笑夸奖 | 语调没了只能猜“不满”（必错） |
+| 字面夸奖 + 真心语气 | `37.5%` | `“真是太棒了”` | 真赞同 | 照字面猜“赞同”（猜对） |
+| 字面夸奖 + 叹气反讽 | `12.5%` | `“真是太棒了”` | 反讽吐槽 | 语调没了只能猜“赞同”（必错） |
 
-无论下游文字模型多大，仅凭文本的理论准确率天花板都被锁死在 `0.375 + 0.375 = 75.0%`。记原始完整语音为 $X$，互信息 $I(Y; X)$ 衡量观察到的信号能还原多少真实意图不确定性（二元等概率意图满分 `1 bit`）：完整语音携带 $I(Y; X) = 1.0000\ \mathrm{bit}$，零差错文字只剩 $I(Y; \hat{W}) = 0.1887\ \mathrm{bit}$，永久损失 `81.13%`。反讽率升到 `50%` 时纯文本互信息归零（`0.0000 bit`，准确率 `50.0%`）；有噪信道下（音频判别信道出错率 $\varepsilon_a=0.10$、文本判别信道出错率 $\varepsilon_w=0.05$）原生音频仍保留 `0.6010 bit`，是纯文本 `0.1515 bit` 的 `3.97×`。装好下方环境后可一行复算（推导见[第 1 章 §1.2 与 §1.4.3](01_problem-definition.md#sec-1-2)）：
+无论下游文字大模型参数量多大，面对一模一样的文字，最优策略也只能照字面猜，因此理论准确率天花板被硬锁在 `37.5% + 37.5% = 75.0%`——另外 `25%` 靠语气翻转的意图在“转文字”那一刻就已经永久蒸发（对应信息论中纯文本丢失 `81.13%` 的意图信息量）。想看这段现象如何用严谨的香农熵与数据处理不等式算出精确比特数，可直接点开下方折页，或在[第 1 章 §1.4.3](01_problem-definition.md#sec-1-4-3)逐行推导。
+
+<details>
+<summary>展开查看：互信息定量证明（0.1887 bit / ⊕ / 有噪信道 0.6010 bit，完整推导见第 1 章 §1.4.3）</summary>
+
+把字面用词记为 $W \in \{0, 1\}$（`0` 负面、`1` 正面），语调标志记为 $S \in \{0, 1\}$（反讽率 $p_{\mathrm{irony}} = 25\%$），用异或（符号 $\oplus$，相同取 `0`、不同取 `1`）写为真实意图 $Y = W \oplus S$，零差错转写记为 $\hat{W} = W$，原始完整语音记为 $X$。互信息衡量观察到的信号能消除多少真实意图不确定性（二元等概率意图满分 `1 bit`）：完整语音携带 $I(Y; X) = 1.0000\ \mathrm{bit}$，零差错文字只剩 $I(Y; \hat{W}) = 0.1887\ \mathrm{bit}$，永久损失 `81.13%`。反讽率升到 `50%` 时纯文本互信息归零（`0.0000 bit`，准确率 `50.0%`）；有噪信道下（音频判别出错率 $\varepsilon_a=0.10$、文本判别出错率 $\varepsilon_w=0.05$）原生音频仍保留 `0.6010 bit`，是纯文本 `0.1515 bit` 的 `3.97×`。装好下方环境后可一行复算（详见[第 1 章 §1.2 与 §1.4.3](01_problem-definition.md#sec-1-2)）：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch01.chapter01_experiments --exercise E01-02,E01-11 --trace
 ```
+
+</details>
 
 ### 第二步：5 分钟配好纯 NumPy 零 GPU 环境
 
@@ -128,11 +135,30 @@ R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, 
 L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$
 
-> **符号速译**：$R$ 为总码率（单位 `bps`）；$f_r$ 为 token 帧率（本实验默认 `50 Hz`）；$Q$ 为残差量化级数（整数 `1..8`）；$V_q$ 为每级码本大小（本实验取 `8`，故每个索引占 $\log_2 8 = 3\ \mathrm{bit}$）；$L_{\mathrm{buf}}$ 为相邻 token 帧的名义步进（单位 `s` 或 `ms`）。下文代码与表中简记码本大小 $K = V_q$、输出帧率 `f_tok` $= f_r$。
+> **符号速译**：$R$ 为总码率（单位 `bps`）；$f_r$ 为 token 帧率（本实验默认 `50 Hz`，代码变量写作 `f_tok`）；$Q$ 为残差量化级数（整数 `1..8`）；$V_q$ 为每级码本大小（本实验取 `8`，故每个索引占 $\log_2 8 = 3\ \mathrm{bit}$，代码变量写作 `k_size`）；$L_{\mathrm{buf}}$ 为相邻 token 帧的名义步进（单位 `s` 或 `ms`）。
 
 <!-- callout-sep -->
 
-> **30 秒代入验算**：将 $Q \in \{1, 2, 4, 8\}$ 代入上式，码率依次为 **`0.15`、`0.30`、`0.60`、`1.20 kbps`**，相对 `16 kHz / 16-bit` 原始 PCM（`256 kbps`；满幅正弦 16-bit 量化理论上限 $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$）压缩超 `200×`；名义步进 $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ 与级数 $Q$ 无关。边界算账：`40,960` 点做无填充有效 STFT 共得 $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ 帧；凑齐首组池化帧需 `400 + (pool - 1) × 160` 个采样点——`2×` 池化得 `127` 帧，首组需 `560` 点即 `35 ms`；`8×` 池化得 `31` 帧，首组需 `1,520` 点即 `95 ms`，后续步进 `80 ms`。
+> **30 秒代入验算**：将 $Q \in \{1, 2, 4, 8\}$ 代入上式，码率依次为 **`0.15`、`0.30`、`0.60`、`1.20 kbps`**，相对 `16 kHz / 16-bit` 原始 PCM（`256 kbps`）压缩超 `200×`；名义步进 $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ 与级数 $Q$ 无关。
+>
+> **一秒看懂有效帧数公式**：为什么不补零的窗口个数是 $1 + \lfloor (N - N_{\mathrm{win}})/H \rfloor$？用一把 10 个采样点的小尺子（$N=10$，窗宽 $N_{\mathrm{win}}=4$，帧移 $H=2$）就能数明白——第 1 帧先占掉 4 格，剩下 `10 - 4 = 6` 格还能向右滑 `6 / 2 = 3` 次，加上第 1 帧共 `1 + 3 = 4` 帧：
+>
+> ```text
+> 采样点下标:  0  1  2  3  4  5  6  7  8  9
+> 第 1 帧:   [0..3]
+> 第 2 帧:         [2..5]
+> 第 3 帧:               [4..7]
+> 第 4 帧:                     [6..9]   -> 共 1 + (10 - 4) / 2 = 4 帧
+> ```
+>
+> 把这套数法用到本实验的 `40,960` 点录音（窗宽 `400`、帧移 `160`）：共得 $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ 帧；凑齐首组池化帧需 `400 + (pool - 1) × 160` 个采样点——`2×` 池化得 `127` 帧，首组需 `560` 点即 `35 ms`；`8×` 池化得 `31` 帧，首组需 `1,520` 点即 `95 ms`，后续步进 `80 ms`。
+
+<details>
+<summary>顺带一提：16-bit 原始 PCM 的理论动态上限（第 0 章 §0.1.2 详推）</summary>
+
+对满幅正弦波做 `16-bit` 均匀量化时，理论信噪比上限由公式 $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$ 给出，具体推导留到[第 0 章 §0.1.2](00_math-foundations.md#sec-0-1-2)展开。
+
+</details>
 
 **算术卡 2：半双工级联与原生全双工首响延迟比**：
 
@@ -148,7 +174,9 @@ $$
 
 ### 一行命令直接跑通（15 行骨架 + 完整可复制脚本）
 
-在仓库根目录执行第一条命令会导出步骤 ① 生成的四元音原始合成声波 `first_vowel.wav`，并在 Log-Mel 域打印完整 8 级 RVQ 读数；也可运行第二条统一语义入口 `omni_lab.py run quickstart`（对应 `quickstart_demo` 模块）复现[导读图 0](00_overview.md) 的轻量 `25 Hz / Q=1..4` 版本：
+> **运行前先明确一点**：加 `--save-wav` 导出的 `first_vowel.wav` 是步骤 ① 生成的**原始合成四元音**（用来亲耳核对四个元音滑动），而图 165 步骤 ④ 的 RVQ 压缩只在频谱上核算 SNR 分贝数值、不重合成 WAV；想亲耳听“码本层数变少后声音怎么变糊”，请直接拖动上方 §1 的 **Lab 1** 滑块试听。
+
+在仓库根目录执行第一条命令会导出四元音原始合成声波 `first_vowel.wav`，并在 Log-Mel 域打印完整 8 级 RVQ 读数；也可运行第二条统一语义入口 `omni_lab.py run quickstart`（对应 `quickstart_demo` 模块）复现[导读图 0](00_overview.md) 的轻量 `25 Hz / Q=1..4` 版本：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
@@ -165,11 +193,11 @@ if "--save-wav" in sys.argv: write_pcm16_wav("first_vowel.wav", wav, fs=16000)
 
 # 2. 提取 100 Hz Log-Mel（40 带三角滤波，254 帧），保留零均值 ref 作统一评分标尺并池化至 50 Hz
 ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)             # shape: (40, 254)
-f_tok = (fs / hop) / pool                                           # 50.0 Hz
+f_tok = (fs / hop) / pool                                           # 50.0 Hz (对应公式 f_r)
 t_tok = ref.shape[1] // pool                                        # pool=2 时 t_tok=127
 x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T   # shape: (t_tok, 40)
 
-# 3. 逐级拟合 Q=1..8 层残差码本（K=2**bits=8），累加重建并还原到 100 Hz 核算 SNR
+# 3. 逐级拟合 Q=1..8 层残差码本（V_q=2**bits=8），累加重建并还原到 100 Hz 核算 SNR
 residual, recon = x.copy(), np.zeros_like(x)
 for q in range(1, q_max + 1):
     q_vec = fit_kmeans_and_quantize(residual, k_size=2**bits, iters=12)
@@ -191,28 +219,28 @@ import numpy as np
 if any(arg != "--save-wav" for arg in sys.argv[1:]):
     raise SystemExit("Only --save-wav is supported. Edit pool in the script or use the module CLI.")
 
-# --- Core experiment parameters (edit one at a time to test!) ---
-fs = 16000          # Audio sampling rate (Hz): 16,000 samples per second
-dur = 2.56          # Utterance duration (seconds) -> 40,960 samples
-n_fft = 400         # STFT analysis window: 400 samples = 25 ms
-hop = 160           # STFT hop stride: 160 samples = 10 ms (100 Hz Mel rate)
-n_mels = 40         # Number of triangular Mel frequency bands
-pool = 2            # Temporal pooling factor: 100 Hz / 2 = 50 Hz token rate
-bits = 3            # Bits per codebook stage: K = 2**3 = 8 centroids
-q_max = 8           # Number of residual vector quantization (RVQ) stages
-vad_eot = 300.0     # Cascaded silence-hangover wait time (ms)
+# --- 核心实验参数（每次只改一行，对比终端输出变化） ---
+fs = 16000          # 采样率 (Hz)：每秒采集 16,000 个声压点
+dur = 2.56          # 音频时长 (秒) -> 共 40,960 个采样点
+n_fft = 400         # STFT 分析窗长：400 点 = 25 ms
+hop = 160           # STFT 帧移步长：160 点 = 10 ms（100 Hz 梅尔帧率）
+n_mels = 40         # 三角梅尔频带数
+pool = 2            # 时间池化倍率：100 Hz / 2 = 50 Hz token 帧率
+bits = 3            # 每级码本比特数：码本大小 V_q = 2**3 = 8
+q_max = 8           # 残差向量量化（RVQ）总层数
+vad_eot = 300.0     # 传统级联的静音判停等待时长 (ms)
 
 rng = np.random.default_rng(2026)
 
-# 1. Synthesize a 16 kHz four-vowel waveform (/a/ -> /i/ -> /u/ -> /e/)
+# 1. 合成 16 kHz 四元音连续波形 (/a/ -> /i/ -> /u/ -> /e/)
 n = int(round(fs * dur))
 t = np.arange(n, dtype=np.float64) / fs
 
-# Smooth pitch (fundamental frequency f0) contour and cumulative phase
+# 构造平滑起伏的音高（基频 f0）轨迹与累积相位
 f0 = 135.0 + 35.0 * np.sin(2.0 * np.pi * 0.75 * t) + 12.0 * np.cos(2.0 * np.pi * 1.9 * t)
 phase = 2.0 * np.pi * np.cumsum(f0) / fs
 
-# Vocal-tract formant trajectories (F1, F2, F3 in Hz) across four vowels
+# 四个元音的声道共振峰轨迹（F1、F2、F3，单位 Hz）
 anchor_t = [0.0, 0.85, 1.71, dur]
 f1 = np.interp(t, anchor_t, [730.0, 270.0, 300.0, 530.0])
 f2 = np.interp(t, anchor_t, [1090.0, 2290.0, 870.0, 1840.0])
@@ -228,11 +256,11 @@ for h in range(1, 28):
     )
     wav += (formant_env / (h ** 0.7)) * np.sin(h * phase)
 
-# Add subtle breath noise and normalize peak amplitude to 0.7
+# 加入轻微气声底噪，并将最大振幅归一化到 0.7 防削波
 wav += 0.025 * np.std(wav) * rng.standard_normal(n)
 wav = 0.7 * wav / (np.max(np.abs(wav)) + 1e-12)
 
-# Optional: pass `--save-wav` to export a playable 16-bit mono WAV file
+# 可选：传入 `--save-wav` 导出可播放的 16-bit 单声道 WAV 文件
 if "--save-wav" in sys.argv:
     pcm16 = np.clip(np.round(wav * 32767.0), -32768, 32767).astype("<i2")
     with wave.open("first_vowel.wav", "wb") as wf:
@@ -242,7 +270,7 @@ if "--save-wav" in sys.argv:
         wf.writeframes(pcm16.tobytes())
     print("Saved playable audio: first_vowel.wav (16 kHz mono PCM16)")
 
-# 2. Compute 100 Hz Log-Mel spectrogram, then pool to f_tok = (fs / hop) / pool
+# 2. 提取 100 Hz 对数梅尔频谱，并按 pool 池化至 f_tok = (fs / hop) / pool
 win = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(n_fft) / n_fft)
 n_frames = 1 + (n - n_fft) // hop
 frames = np.empty((n_frames, n_fft), dtype=np.float64)
@@ -252,7 +280,7 @@ for i in range(n_frames):
 
 power = np.abs(np.fft.rfft(frames, n=n_fft, axis=1).T) ** 2
 
-# Build 40-band HTK triangular Mel filterbank (0 Hz .. Nyquist fs/2)
+# 构造 40 频带 HTK 三角梅尔滤波器组（0 Hz .. 奈奎斯特频率 fs/2）
 max_mel = 2595.0 * np.log10(1.0 + (fs / 2.0) / 700.0)
 mel_pts = np.linspace(0.0, max_mel, n_mels + 2)
 hz_pts = 700.0 * (10.0 ** (mel_pts / 2595.0) - 1.0)
@@ -269,12 +297,12 @@ log_mel = np.log(np.maximum(fb @ power, 1e-10))
 f_tok = (fs / hop) / pool
 t_tok = n_frames // pool
 
-# Keep 100 Hz zero-mean Log-Mel as a fixed fidelity reference (`ref`)
+# 保留 100 Hz 零均值对数梅尔谱 (`ref`) 作为统一的重建评分标尺
 ref = log_mel[:, : t_tok * pool].copy()
 ref -= ref.mean(axis=1, keepdims=True)
 x = ref.reshape(n_mels, t_tok, pool).mean(axis=2).T
 
-# 3. Deterministic multi-stage RVQ (Q = 1..q_max, codebook size K = 2**bits)
+# 3. 确定性多级残差向量量化（Q = 1..q_max，每级码本大小 V_q = 2**bits）
 k_size = 2 ** bits
 sig_pow = float(np.mean(ref ** 2))
 residual = x.copy()
@@ -284,11 +312,11 @@ print(f"Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} 
 first_group_samples = n_fft + (pool - 1) * hop
 print(f"First group: {first_group_samples} samples ({1000 * first_group_samples / fs:.1f} ms of audio)")
 for q in range(1, q_max + 1):
-    # Initialize stage-q centroids from random frames of the current residual
+    # 从当前残差帧中随机抽取第 q 级码本的初始中心点
     init_idx = rng.choice(t_tok, size=k_size, replace=False)
     cb = residual[init_idx].copy()
 
-    # Run 12 deterministic k-means iterations on the residual frames
+    # 对当前残差执行 12 轮确定性 k-means 聚类更新码本
     for _ in range(12):
         sq_dist = np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
         nearest = np.argmin(sq_dist, axis=-1)
@@ -297,7 +325,7 @@ for q in range(1, q_max + 1):
             if members.size > 0:
                 cb[c] = members.mean(axis=0)
 
-    # Quantize current residual, accumulate reconstruction, pass leftover onward
+    # 量化本级残差、累加进重建结果，并将剩余误差传给下一级
     final_dist = np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
     q_vec = cb[np.argmin(final_dist, axis=-1)]
     recon += q_vec
@@ -311,7 +339,7 @@ for q in range(1, q_max + 1):
         frame_buf_ms = 1000.0 / f_tok
         print(f"  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | frame_buf={frame_buf_ms:4.1f} ms")
 
-# 4. Turn-taking TTFA latency budget: Cascaded vs Native Full-Duplex
+# 4. 汇总首响延迟（TTFA）预算：传统串行级联 vs 原生全双工
 cascaded_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0
 duplex_ms = 80.0 + 100.0 + 60.0 + 80.0
 print(f"TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | Speedup={cascaded_ms / duplex_ms:.2f}x")
@@ -331,7 +359,7 @@ First group: 560 samples (35.0 ms of audio)
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
-> **听觉对照**：先明确边界——导出的 `first_vowel.wav` 是步骤 ① 生成的原始合成声波，图 165 步骤 ④（脚本第 3 步）仅在 Log-Mel 域核算 SNR 数值，并不把量化结果通过声码器重建回音频；要亲耳听 RVQ 层数变化导致的“音色变闷”，请点击 §1 紧邻的浏览器 `Lab 1` 模拟器（或打开[`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html)）拖动 $Q$ 试听。调低音量后播放 `first_vowel.wav`，按时间轴可听清三段共振峰滑动：`0.00 → 0.85 s` 从饱满的 `/a/` 滑向尖亮的 `/i/`（$F_1$ 从 `730 Hz` 降至 `270 Hz`，$F_2$ 从 `1090 Hz` 升至 `2290 Hz`）；`0.85 → 1.71 s` 回落为圆润的 `/u/`（$F_2$ 降至 `870 Hz`）；`1.71 → 2.56 s` 抬升至 `/e/`（$F_1 / F_2$ 升至 `530 / 1840 Hz`），全程叠加 `135 Hz` 附近起伏的音高 $f_0$。从输出还可收下三条规律：`254 → 127` 帧使全注意力元素数降为 $(127/254)^2 = 1/4$；RVQ 逐级增益递减（$Q=1 \to 2$ 涨 `+2.13 dB`，$Q=2 \to 4$ 每级 `+1.62 dB`，$Q=4 \to 8$ 每级仅 `+0.74 dB`）且名义步进恒为 `20.0 ms`；级联的慢主要卡在串行等待而非单次计算。
+> **听觉对照**：调低音量后播放 `first_vowel.wav`，按时间轴可听清三段共振峰滑动：`0.00 → 0.85 s` 从饱满的 `/a/` 滑向尖亮的 `/i/`（$F_1$ 从 `730 Hz` 降至 `270 Hz`，$F_2$ 从 `1090 Hz` 升至 `2290 Hz`）；`0.85 → 1.71 s` 回落为圆润的 `/u/`（$F_2$ 降至 `870 Hz`）；`1.71 → 2.56 s` 抬升至 `/e/`（$F_1 / F_2$ 升至 `530 / 1840 Hz`），全程叠加 `135 Hz` 附近起伏的音高 $f_0$。从终端输出还可收下三条规律：`254 → 127` 帧使全注意力元素数降为 $(127/254)^2 = 1/4$；RVQ 逐级增益递减（$Q=1 \to 2$ 涨 `+2.13 dB`，$Q=2 \to 4$ 每级 `+1.62 dB`，$Q=4 \to 8$ 每级仅 `+0.74 dB`）且名义步进恒为 `20.0 ms`；级联的慢主要卡在串行等待而非单次计算。
 
 ### 动手改一行参数：四个亲眼看崩坏的小实验
 
@@ -341,7 +369,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 |---|---|---|---|
 | **实验 A：只留 1 层码本** | `--q-max 1`（`q_max = 1`） | 码率降 8×（`1.20 → 0.15 kbps`），SNR 猛跌 `-8.33 dB`（`15.19 dB → 6.86 dB`），步进仍 `20.0 ms` | 单层最省比特却保不住音色与四声起伏（[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)） |
 | **实验 B：压到 12.5 Hz** | `--pool 8`（`pool = 8`） | 帧数 `127 → 31`，码率降 4×（`0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19 dB → 13.06 dB`），首组升至 `95.0 ms`、步进 `80.0 ms` | 低帧率大幅省序列算力，但拉长输入攒帧窗（[第 6 章 §6.1](06_multistream-omni-architectures.md#sec-6-1)） |
-| **实验 C：每级少 1 比特** | `--bits 2`（`bits = 2`） | 码本容量减半（$K=8 \to 4$），`Q=8` 码率 `0.80 kbps`、SNR 跌 `-2.98 dB`（`15.19 dB → 12.21 dB`），`Q=1` 跌至 `3.71 dB` | 每少 1 比特可用代表点腰斩，粗颗粒感立刻加剧（[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)） |
+| **实验 C：每级少 1 比特** | `--bits 2`（`bits = 2`） | 码本容量减半（$V_q=8 \to 4$），`Q=8` 码率 `0.80 kbps`、SNR 跌 `-2.98 dB`（`15.19 dB → 12.21 dB`），`Q=1` 跌至 `3.71 dB` | 每少 1 比特可用代表点腰斩，粗颗粒感立刻加剧（[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)） |
 | **实验 D：保守静音等待** | `--vad-eot 700`（`vad_eot = 700.0`） | 级联 TTFA 拉长 `+400 ms`（`1,150 → 1,550 ms`），全双工稳守 `320 ms`，提速比扩至 `4.84×` | 防误打断而加长静音等待会把对话拖慢，催生语义端点预测（[第 9 章 §9.2](09_full-duplex-dialogue.md#sec-9-2)） |
 
 ---

@@ -70,6 +70,16 @@
 | $\theta,\ \phi$ | 参数 / RoPE 基数 / 空间角 / 锚定门限 | $\theta$：参数；$\theta_{\mathrm{base}}$：RoPE 基数；$(\phi,\theta_{\mathrm{el}})$：方位/俯仰角；$\theta_g$：MGRD 门限 | Ch 0, 6, 13, 18, App C |
 | $\kappa$ | 原始峰度 / 超额峰度 / 稀释倍率 / 复位 | $\kappa_{\mathrm{raw}}$：原始峰度（高斯 $=3$）；$\kappa_{\mathrm{ex}}=\kappa_{\mathrm{raw}}-3$；$\kappa_{\mathrm{dil}}$：稀释倍率；$\kappa_{\mathrm{ref}}$：`SPAR-K` 复位 | Ch 11, 14, 19–20, App C |
 
+为兼顾第 0～6 章入门直觉与全书统一口径，正文前半部在局部小节保留了若干领域习惯别名，下表将其与全局基准符号逐一锁定，避免翻阅前后章节时产生“两张皮”困惑：
+
+| 正文前半部高频别名 | 全书全局基准符号 | 统一含义与量纲 | 常见出场章节 |
+|---|---|---|---|
+| $H_q,\ H_{\mathrm{kv}},\ d_h$ | $n_h,\ n_{\mathrm{kv}},\ d_k$ | 查询头数、键值头数与单头维度（正整数，$g_{\mathrm{gqa}}=H_q/H_{\mathrm{kv}}$） | Ch 0, Ch 1, Ch 2, Ch 6 |
+| $B_{\mathrm{rope}}$ | $\theta_{\mathrm{base}}$ | RoPE 旋转频率基数（旧默认 $10^4$，长窗常用 $10^6$） | Ch 0 §0.2.5 |
+| $T_{\mathrm{hop}},\ T_{\mathrm{win}}$ | $D_{\mathrm{hop}},\ D_{\mathrm{win}}$ | 流式新增帧移时长与重叠分析窗长（$\mathrm{ms}$；第 1 章 $T_{\mathrm{proc}}$ 对应 $T_{\mathrm{comp}}$） | Ch 1 §1.4, Ch 2 §2.2 |
+| $M_{\mathrm{KV}}$ | $\mathrm{VRAM}_{\mathrm{KV}}$ | 对话历史 KV 缓存总显存占用（二进制 `KiB / MiB / GiB`） | Ch 0, Ch 1, Ch 14 §14.1 |
+| $(p_t,\ p_h,\ p_w)$ | $(t_{\mathrm{clk}},\ h_{\mathrm{pos}},\ w_{\mathrm{pos}})$ | 3D TMRoPE 物理时空网格坐标（时间格、行坐标、列坐标） | Ch 6 §6.3 |
+
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="Lab 1 互动微模拟器：梅尔标度、RVQ 残差衰减与偶数级 FSQ 死码实验">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
@@ -88,7 +98,7 @@
 
 ### 21.1.3 全书符号 A–Z / $\alpha$–$\omega$ 字典序速查总表
 
-> **首字母快速定位**：全表按拉丁字母 **`A–C`**（$a_{t,q}\dots \mathrm{CMI}$）→ **`D–G`**（$d_k\dots g_j$）→ **`H–M`**（$H\dots \mathrm{MER}$）→ **`N–R`**（$n_h\dots \mathrm{RTF}$）→ **`S–Z`**（$s_j\dots \mathbf{z}_t$）→ **希腊字母 `α–ω`**（$\alpha_c\dots \varnothing$）单表顺排；如需带交互搜索与中英悬停提示的网页索引，请直达 [交互词典与符号库](../site/glossary.html)。
+> **首字母快速定位**：全表按拉丁字母 **`A–C`**（$a_{t,q}\dots \mathrm{cpWER}$）→ **`D–G`**（$d_h\dots g_j$）→ **`H–M`**（$H\dots M_{\mathrm{KV}}$）→ **`N–R`**（$n_h\dots \mathrm{RTF}$）→ **`S–Z`**（$s_j\dots \mathbf{z}_t$）→ **希腊字母 `α–ω`**（$\alpha_c\dots \varnothing$）单表顺排，每个独立符号与正文前半部别名均单独成行或给出显式交叉索引；如需带交互搜索与中英悬停提示的网页索引，请直达 [交互词典与符号库](../site/glossary.html)。
 
 | 符号 | 含义与数学定义 | 单位 / 典型数值锚点 | 归属章节 | 物理直觉 |
 |---|---|---|---|---|
@@ -97,84 +107,112 @@
 | $\mathbf{a}(\phi,\theta_{\mathrm{el}})$ | 麦克风阵列远场平面波导向矢量 | $\mathbb{C}^{M_{\mathrm{mic}}}$，单位幅值 | Ch 18 §18.1 | 各麦到达相位指纹 |
 | $\hat{A}_j$ | GRPO 组相对优势 $(r_j-\mu_R)/(\sigma_R+\delta)$ | 无量纲，组内均值 $0$ | Ch 13 §13.2 | 相对同组均分的优劣 |
 | $\mathrm{AL},\ \mathrm{LAAL}$ | 同声传译平均滞后与长度自适应滞后 | 词数或 $1.5\sim 3.0\ \mathrm{s}$ | Ch 4 §4.3 | 同传开口落后多久 |
-| $B_{\mathrm{bit}},\ \mathrm{SQNR}_{\mathrm{dB}}$ | 均匀 PCM 位深与满幅量化信噪比 | `16 bit` $\approx 98.09\ \mathrm{dB}$ | Ch 0 §0.1 | 刻度精细度与底噪 |
+| $B_{\mathrm{bit}}$ | 均匀 PCM 采样位深（另见 $\mathrm{SQNR}_{\mathrm{dB}}$） | 常用 `16 bit` | Ch 0 §0.1 | 声波纵轴刻度有多细 |
 | $B_{\mathrm{HBM}}$ | GPU 显存峰值带宽 | H100 SXM $3.35\ \mathrm{TB/s}$ | Ch 14 §14.1 | 搬运权重水管口径 |
 | $B_{\mathrm{mel}}$ | 梅尔滤波器组频带数量 | ASR `80`，Whisper v3 `128` | Ch 0 §0.2, Ch 2 | 频率轴纵切格数 |
+| $B_{\mathrm{rope}}$ | 正文前半部 RoPE 基频底数别名，对齐 $\theta_{\mathrm{base}}$ | 旧默认 $10^4$，长窗 $10^6$ | Ch 0 §0.2.5 | 见 $\theta_{\mathrm{base}}$，位置波长基准 |
 | $b_w,\ b_{\mathrm{kv}}$ | 模型权重与 KV 缓存量化位宽 | `4/8/16 bit` | Ch 14 §14.3 | 参数压缩精度档位 |
+| $\mathrm{BAR}$ | 全双工短回馈词顺畅续说率（另见 $\mathrm{TOR}$） | $\%$（$\uparrow$） | Ch 9 §9.1, Ch 15 | 听见“嗯/好”不误停的比例 |
 | $\mathrm{BPFO}$ | 滚动轴承外圈故障特征通过频率 | 例：$107.3\ \mathrm{Hz}$ | Ch 20 §20.3 | 滚珠撞伤疤节拍 |
 | $\mathcal{B}(\boldsymbol{\pi})$ | CTC 多对一路径折叠映射 | 字符序列 | Ch 4 §4.1 | 先去重后删空白 |
-| $c_a^2,\ c_s^2$ | 到达间隔与服务时间平方变异系数 | 确定性 $0$，指数分布 $1$ | Ch 14 §14.2, App C §23.5 | 抖动不均匀程度 |
+| $c_a^2,\ c_s^2$ | 到达间隔与服务时间平方变异系数 | `0`＝完全定长，`1`＝指数随机 | Ch 14 §14.2, App C §23.5 | 到达与耗时起伏有多剧烈（`0`定长、`1`指数随机） |
 | $C_{\max}$ | HBM 带宽约束下的实时并发路数上限 | H100 7.6B FP16 带宽上限 `173` 路（VRAM 约 `61` 路） | Ch 14 §14.1 | 单卡能扛几路通话 |
-| $c_{\mathrm{min}},\ M^*$ | 单分钟综合成本与自建盈亏平衡量 | `USD/min`；`34.7万～111.9万 min/mo` | Ch 10 §10.4 | 买 API 还是自建 |
+| $c_{\mathrm{min}}$ | 单分钟语音智能体综合成本（另见 $M^*$） | `USD/min` | Ch 10 §10.4 | 每聊一分钟花多少钱 |
+| $\mathrm{CER}$ | 字符错误率（中文等无空格语种主指标，另见 $\mathrm{WER}$） | $\%$（$\downarrow$） | Ch 4, Ch 15 | 听写错了百分之几的汉字 |
 | $\mathrm{CMI}$ | 语码转换混合指数 | $[0, 50]$，越高混说越密 | Ch 4 §4.2.5 | 一句话中英掺杂度 |
-| $d_k,\ d_{\mathrm{model}}$ | 注意力单头维与主干隐藏维 | 7B 常用 $d_k=128$ | Ch 0 §0.2, Ch 6 | 特征向量通道宽度 |
-| $D_{\mathrm{hop}},\ D_{\mathrm{win}}$ | 流式新增帧移时长与重叠分析窗长 | 例：$80\ \mathrm{ms}$ vs. $320\ \mathrm{ms}$ | Ch 1 §1.4, Ch 14 | 传送带新进料步幅 |
+| $\mathrm{cpWER}$ | 多说话人最优配对拼接词错率（另见 $\mathrm{WER}$） | $\%$（$\downarrow$） | Ch 4 §4.4, Ch 15 | 多人会议归对说话人后的听写错率 |
+| $d_h$ | 正文前半部注意力单头维度别名，对齐 $d_k$ | 7B 常用 `128` | Ch 0, Ch 1, Ch 2, Ch 6 | 见 $d_k$，单注意力头通道宽 |
+| $d_k,\ d_{\mathrm{model}}$ | 注意力单头维（对齐 $d_h$）与主干隐藏维 | 7B 常用 $d_k=128$ | Ch 0 §0.2, Ch 6 | 特征向量通道宽度 |
+| $D_{\mathrm{hop}},\ D_{\mathrm{win}}$ | 流式新增帧移时长与重叠分析窗长（对齐 $T_{\mathrm{hop}}, T_{\mathrm{win}}$） | 例：$80\ \mathrm{ms}$ vs. $320\ \mathrm{ms}$ | Ch 1 §1.4, Ch 14 | 传送带每次新进料步幅与观测窗宽 |
 | $\mathcal{D}_\phi$ | GAN 多尺度/多周期判别器 | 标量判别分 | Ch 3 §3.1 | 听辨真假波形裁判 |
 | $\mathbf{D}^{(1)}(\mathbf{R}),\mathbf{D}_{\mathrm{AmbiX}}$ | Wigner-D 偶极旋转阵与 AmbiX 块对角算子 | $3\times 3$ / $4\times 4$ $\mathrm{SO}(3)$ 阵 | Ch 18 §18.3–18.4, App C §23.4 | 转头时声场同步转 |
 | $\mathrm{DER}$ | 说话人日志总错误率（漏检+误报+混淆） | $\%$（$\downarrow$） | Ch 4 §4.4, Ch 15 | 谁在何时说的误差 |
 | $\mathbf{e}_{q,k}$ | 第 $q$ 层第 $k$ 号码本嵌入向量 | $\mathbb{R}^{d_z}$ | Ch 3 §3.2 | 声学字典第 $k$ 词条 |
-| $\mathrm{EER},\ \mathrm{tIoU}$ | 防伪等错误率与局部篡改时间交并比 | $\%$（$\downarrow$）；$[0,1]$（$\uparrow$） | Ch 16 §16.2 | 辨假门槛与抓段精度 |
+| $\mathrm{EER}$ | 语音防伪等错误率（误拒率等于误受率处） | $\%$（$\downarrow$） | Ch 16 §16.2 | 真假声音最容易看走眼的门槛 |
 | $\mathrm{ERLE}$ | 回声返回损耗增强 | 合格 AEC $>15\sim 20\ \mathrm{dB}$ | Ch 10 §10.3, Ch 18 | 回声压低了多少分贝 |
 | $f_0,\ F_1/F_2$ | 语音基频音高与口腔一、二共振峰 | $f_0\approx 85\sim 300\ \mathrm{Hz}$ | Ch 3 §3.3.4, Ch 20 §20.1 | 声调高低与嘴型共鸣 |
 | $f_r,\ S_{\mathrm{stride}}$ | 离散 token 帧率与总下采样步幅 $f_s/f_r$ | Mimi `12.5 Hz`（$1920\times$） | Ch 1–3 | 每秒吐几个声学字 |
 | $f_s,\ f_{\mathrm{Nyq}}$ | 采样率与奈奎斯特上限 $f_s/2$ | `16/24/48 kHz` | Ch 0 §0.1 | 每秒切帧与最高频 |
 | $\mathrm{FAD},\ \mathrm{FAD}_\infty$ | 高斯嵌入 Fréchet 音频距离与无偏外推 | $\ge 0$（$\downarrow$，自比 $0$） | Ch 8, Ch 15, App C §23.3 | 生成分布离真声多远 |
-| $\mathrm{FCR},\ \mathrm{VSA}$ | 共振峰集中比与元音三角形面积 | 健康 $\mathrm{FCR}\approx 0.84$（塌缩 $\to 2.0$） | Ch 20 §20.1 | 吐字口腔开合清晰度 |
+| $\mathrm{FCR}$ | 共振峰集中比（另见 $\mathrm{VSA}$） | 健康 $\approx 0.84$（塌缩 $\to 2.0$） | Ch 20 §20.1 | 吐字口腔是否僵硬缩团 |
 | $g_{\mathrm{gqa}}$ | GQA 查询头对键值头分组倍率 $n_h/n_{\mathrm{kv}}$ | Qwen 7B 为 `7` | Ch 0 §0.2, Ch 6, 14 | 几个查询共用一套 KV |
 | $g_j$ | `TaskLedger` 任务主执行代际编号 | $\mathbb{Z}_+$，改口递增 $+1$ | Ch 10 §10.1 | 防旧工具串台的序号 |
 | $H$ | STFT 帧移采样点数 | Whisper `160`（`10 ms`） | Ch 0 §0.2, Ch 2 | 相邻频谱窗滑动步 |
-| $\mathbf{H}_l,\ \operatorname{Tr}(\mathbf{H}_l)$ | 第 $l$ 层损失海森矩阵及其迹 | 非负实数 | Ch 14 §14.3, App C §23.6 | 权重扰动有多娇贵 |
+| $H_q,\ H_{\mathrm{kv}}$ | 正文前半部查询头数与键值头数别名，对齐 $n_h, n_{\mathrm{kv}}$ | Qwen 7B `28 / 4`；8B 常见 `32 / 8` | Ch 0, Ch 1, Ch 2 | 见 $n_h, n_{\mathrm{kv}}$，多视角检索头配比 |
+| $\mathbf{H}_l,\ \operatorname{Tr}(\mathbf{H}_l)$ | 第 $l$ 层损失海森矩阵及其迹 | 非负实数 | Ch 14 §14.3, App C §23.6 | 权重微调一下损失抖多狠 |
 | $\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$ | Thinker 语义隐状态与 Talker 声学隐状态 | $\mathbb{R}^{d_{\mathrm{model}}}$ | Ch 6 §6.3, Ch 14 | 想说什么 vs 怎么发声 |
 | $I,\ I^*$ | 算术强度与硬件 Roofline 拐点 | H100 FP16 $I^*\approx 295\ \mathrm{FLOP/B}$ | Ch 14 §14.1 | 卡算力还是卡带宽 |
 | $I(A;T),\ \mathcal{L}_{\mathrm{InfoNCE}}$ | 音文互信息与跨模态对比损失 | $\mathrm{nats}$，上界 $\ln K$ | Ch 7 §7.1, App C §23.3 | 音文配对携信息量 |
-| $\vec{I}_a,\ \psi$ | 有功声强矢量（第 18 章采用等价粗体 $\mathbf{I}_a$）与声场扩散度 | 自由场 $\psi=0$，全混响 $1$ | Ch 18 §18.3, App C §23.4 | 声源罗盘与混响占比 |
-| $\mathrm{ITL},\ \mathrm{TTFA}$ | 块间输出延迟与首音抵达延迟 | 流畅 $\mathrm{TTFA}<250\ \mathrm{ms}$ | Ch 1, 9, 10, 14 | 开口等待与吐字均匀 |
+| $\vec{I}_a$ | 有功声强矢量（第 18 章用等价粗体 $\mathbf{I}_a$；扩散度见 $\psi$） | $\mathbb{R}^3$，指向直达来波 | Ch 18 §18.3, App C §23.4 | 指向声源的三维声学罗盘 |
+| $\mathrm{ICL}_i$ | 第 $i$ 块与上一块音频到达间隔 $t_{\mathrm{arr},i}-t_{\mathrm{arr},i-1}$（块间延迟抖动基准） | $\mathrm{ms}$（理想值 $=D_{\mathrm{hop}}$） | Ch 14 §14.1–§14.2 | 连续吐块是否忽快忽慢卡顿 |
+| $\mathrm{ITL}$ | 块间输出延迟（相邻音频块吐出间隔，另见 $\mathrm{TTFA}$） | $\mathrm{ms}$（须稳低于帧移） | Ch 1, 9, 10, 14 | 开口后吐字是否均匀顺滑 |
 | $J(A,B),\ P_{\mathrm{cand}}$ | 声学 shingle Jaccard 相似度与 LSH 碰撞率 | $[0, 1]$，$1-(1-s^r)^b$ | Ch 11 §11.4 | 两段录音像不像 |
 | $k_l,\ s_l,\ d_l,\ R_l$ | 第 $l$ 层 1D 卷积核宽、步幅、膨胀与感受野 | 正整数采样点 | Ch 0 §0.2, Ch 2 | 卷积一次看多长过去 |
-| $\mathbf{K},\ \mathbf{Q},\ \mathbf{V}$ | 注意力键、查询与值矩阵 | $\mathbb{R}^{T\times d_k}$ | Ch 0 §0.2, Ch 6 | 检索字典的键查值 |
-| $L_j,\ V_{\mathrm{FSQ}}$ | FSQ 第 $j$ 维量化级数与隐式词表 $\prod L_j$ | `[8,5,5,5]` $\Rightarrow 1000$ | Ch 3 §3.2 | 无查表整数网格规模 |
+| $\mathbf{K}$ | 注意力键矩阵（查询与值矩阵分别见 $\mathbf{Q},\ \mathbf{V}$） | $\mathbb{R}^{T\times d_k}$ | Ch 0 §0.2, Ch 6 | 检索字典的索引标签 |
+| $L_{\mathrm{alg}}$ | 流式算法延迟（窗口与前瞻决定的理论延迟下限） | $\mathrm{ms}$（助听器红线 $\le 5\ \mathrm{ms}$） | Ch 1 §1.4, Ch 14, Ch 18 | 还没算推理耗时就先欠下的物理延迟 |
+| $L_j$ | FSQ 第 $j$ 维离散量化级数（隐式总词表见 $V_{\mathrm{FSQ}}$） | 例：`[8,5,5,5]` | Ch 3 §3.2 | 把连续数四舍五入卡进几档整数格子 |
 | $L_{\mathrm{lyr}},\ L_{\mathrm{stft}}$ | 网络总层数与 STFT 总帧数 | 7B 常见 $L_{\mathrm{lyr}}=28/32$ | Ch 0, 6, 14 | 模型深度与频谱长度 |
 | $L_{\mathrm{V2V}}$ | 端到端语音往返挂钟延迟 | 流畅红线 `<500 ms` | Ch 1, 9, 10, 14 | 说完到听回复总等待 |
 | $\mathrm{LSE\text{-}D/C}$ | SyncNet 唇形同步距离与置信度 | 距离越低口型越齐 | Ch 19 §19.2 | 嘴型和声音对多准 |
+| $M^*$ | 商业 API 与自建 GPU 集群月度盈亏平衡通话量 | `34.7万～111.9万 min/mo` | Ch 10 §10.4, App B | 每月聊满多少分钟自建才比买 API 划算 |
+| $M_{\mathrm{KV}}$ | 正文前半部及第 14 章 KV 缓存显存别名，对齐 $\mathrm{VRAM}_{\mathrm{KV}}$ | 二进制 `KiB / MiB / GiB` | Ch 0, Ch 1, Ch 14 §14.1 | 见 $\mathrm{VRAM}_{\mathrm{KV}}$，对话历史显存账单 |
 | $\mathbf{M}_{\mathrm{mel}},\ \mathbf{m}_{\mathrm{bin}}$ | 对数梅尔谱矩阵与二值掩码向量 | $\mathbb{R}^{B_{\mathrm{mel}}\times L_{\mathrm{stft}}}$; $\{0,1\}^T$ | Ch 0 §0.2, Ch 2, 8 | 听觉热力图与开关罩 |
 | $M_{\mathrm{mic}},\ M_{\mathrm{spk}}$ | 麦克风阵元个数与同场说话人数 | 常见 $M_{\mathrm{mic}}=4/8$ | Ch 4 §4.4, Ch 18 | 几只耳朵听几人说 |
 | $\mathrm{MER}$ | 语码转换中英混合错误率 | $\%$（$\downarrow$，中字英词混计） | Ch 4 §4.2.5 | 混说转写错字词比 |
-| $n_h,\ n_{\mathrm{kv}}$ | 注意力查询头数与键值头数 | Qwen 7B `28 / 4` | Ch 0 §0.2, Ch 6, 14 | 多视角检索头配比 |
+| $n_h,\ n_{\mathrm{kv}}$ | 注意力查询头数与键值头数（对齐 $H_q, H_{\mathrm{kv}}$） | Qwen 7B `28 / 4` | Ch 0 §0.2, Ch 6, 14 | 多视角检索头配比 |
+| $N_{\mathrm{look}}$ | 流式编码器/模型前瞻帧数 | 帧（$N_{\mathrm{look}}=0$ 才称严格因果） | Ch 1 §1.4, Ch 14 | 动手前偷看几帧未来音频 |
 | $N_S,\ N_D,\ N_I$ | WER 编辑距离替换、删除、插入计数 | 非负整数 | Ch 4 §4.1, Ch 15 | 改错漏字多字三笔账 |
 | $N_{\mathrm{win}},\ N_{\mathrm{fft}}$ | STFT 分析窗长与 FFT 点数 | `400 / 512`（`16 kHz`） | Ch 0 §0.2, Ch 2 | 切音切片宽与频率格 |
+| $(p_t,\ p_h,\ p_w)$ | 第 6 章 3D TMRoPE 时空网格坐标别名，对齐 $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$ | 非负整数三元组 | Ch 6 §6.3 | 见 $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$，音画时空坐标 |
 | $\mathrm{pAUC}_{0.1}$ | 低误报区 $\mathrm{FPR}\in[0,0.1]$ 局部 ROC 面积 | $[0, 1]$（$\uparrow$） | Ch 20 §20.3 | 工厂低误报抓故障 |
-| $\mathrm{PESQ},\ \mathrm{STOI}$ | 传统语音感知质量与短时客观可懂度 | PESQ `-0.5–4.5`；STOI `0–1` | Ch 3, Ch 15 | 老牌听感与听清分 |
-| $\mathbf{Q}_{\mathrm{abs}},\ \mathbf{Q}_{\mathrm{ctmc}}$ | 吸收态离散扩散与 CTMC 轮次生成元 | $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$ | Ch 9 §9.4, Ch 17 §17.3, App C §23.2, §23.5 | 掩码或发言跳转速率 |
+| $\mathrm{PESQ}$ | 传统语音感知质量客观打分（另见 $\mathrm{STOI}$） | `-0.5–4.5`（$\uparrow$） | Ch 3, Ch 15 | 电话时代沿用的听感保真分 |
+| $Q$ | 残差向量量化（RVQ）码本总层数 | Mimi `8` 层；EnCodec `8/32` 层 | Ch 3 §3.2, Ch 6 | 逐层修补音质的码本级数 |
+| $\mathbf{Q}$ | 注意力查询矩阵（键、值分别见 $\mathbf{K},\ \mathbf{V}$） | $\mathbb{R}^{T\times d_k}$ | Ch 0 §0.2, Ch 6 | 拿着当前问题去翻历史字典的查询向量 |
+| $\mathbf{Q}_{\mathrm{abs}}$ | 吸收态离散扩散速率生成元（满足 $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$） | $\mathbb{R}^{(V+1)\times(V+1)}$，行和为 $0$ | Ch 17 §17.3, App C §23.2 | 每秒把干净词条盖进 `[M]` 黑洞的概率速度表 |
+| $\mathbf{Q}_{\mathrm{ctmc}}$ | 全双工轮次连续时间马尔可夫链生成元 | $\mathbb{R}^{4\times 4}$，行和为 $0$ | Ch 9 §9.4, App C §23.5 | 每秒在静默/你讲/我讲/双讲间跳转的概率速度表 |
 | $\mathbf{r}_{t,q},\ R_{\mathrm{aud}}$ | RVQ 第 $q$ 级残差与离散音频码率 | Mimi 8 层 `1.1 kbps` | Ch 3 §3.2 | 逐层修补余量与码率 |
 | $\mathbf{R}(\theta_j m)$ | RoPE 二维平面旋转矩阵 | $\mathrm{SO}(2)$ 正交阵 | Ch 0 §0.2, Ch 6, 14 | 把位置刻进旋转相角 |
 | $\mathrm{RTF},\ \mathrm{RTFx}$ | 帧移归一化实时率 $T_{\mathrm{comp}}/D_{\mathrm{hop}}$ 与倒数 | 实时底线 $\mathrm{RTF}<1.0$ | Ch 1 §1.4, Ch 14, 15 | 算得比说得快不快 |
 | $s_j(\theta)$ | GSPO 序列级几何均值重要性比率 | 截断 $\varepsilon_{\mathrm{GSPO}}\approx 4\times 10^{-4}$ | Ch 13 §13.2, App C §23.1 | 整句平均抗路由抖动 |
+| $\mathbf{S}_t$ | Gated DeltaNet 定长磁力黑板状态矩阵 | $\mathbb{R}^{d_v\times d_k}$，FP32 固定显存 | Ch 6 §6.4.3, Ch 14 | 边擦旧字边写新字的定长记忆黑板 |
 | $\mathrm{SI\text{-}SDR}$ | 尺度不变信号失真比 | $\mathrm{dB}$（$\uparrow$） | Ch 8 §8.4, Ch 18 | 分离/增强干净程度 |
 | $\mathrm{SIM\text{-}o},\ \mathrm{SIM\text{-}r}$ | 相对原声 vs. 编解码重建的音色余弦相似 | $[-1, 1]$（跨模锁 `SIM-o`） | Ch 3, Ch 5, Ch 15 | 克隆像本人还是像码 |
 | $\mathrm{Snake}_\alpha(x)$ | 周期谐波激活 $x+\alpha^{-1}\sin^2(\alpha x)$ | BigVGAN / DAC 声码器 | Ch 3 §3.5, Ch 14 | 帮声码器稳延基频波 |
+| $\mathrm{SQNR}_{\mathrm{dB}}$ | 均匀量化满幅信号量化噪声比（另见 $B_{\mathrm{bit}}$） | `16 bit` $\approx 98.09\ \mathrm{dB}$ | Ch 0 §0.1, Ch 14 | 真实信号比量化底噪高出多少分贝 |
+| $\mathrm{STOI}$ | 短时客观语音可懂度（另见 $\mathrm{PESQ}$） | $[0, 1]$（$\uparrow$） | Ch 3, Ch 15 | 噪杂里还能听清几个字 |
 | $S_{\mathrm{curv}},\ \rho_{\mathrm{len}}$ | Rectified Flow 曲率泛函与路径曲折度 | 直线 $S_{\mathrm{curv}}=0,\rho_{\mathrm{len}}=1$ | Ch 8 §8.1 | 噪声去数据的路直不直 |
-| $(t_{\mathrm{clk}},h_{\mathrm{pos}},w_{\mathrm{pos}})$ | 3D TMRoPE 物理时钟与空间网格坐标 | Qwen-Omni `40 ms`/格 | Ch 6 §6.3 | 音画共用物理墙钟 |
+| $(t_{\mathrm{clk}},h_{\mathrm{pos}},w_{\mathrm{pos}})$ | 3D TMRoPE 物理时钟与空间网格坐标（对齐 $(p_t,p_h,p_w)$） | Qwen-Omni `40 ms`/格 | Ch 6 §6.3 | 音画共用物理墙钟 |
+| $T_{\mathrm{hop}},\ T_{\mathrm{win}}$ | 正文前半部帧移与分析窗长别名，对齐 $D_{\mathrm{hop}}, D_{\mathrm{win}}$ | 例：`10 / 25 ms` 或 `80 / 320 ms` | Ch 1 §1.4, Ch 2 §2.2 | 见 $D_{\mathrm{hop}}, D_{\mathrm{win}}$，流式步幅与窗宽 |
 | $T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$ | Softmax、Gumbel-Softmax 与多域混合温度 | 正实数（常用 $0.7\sim 2.0$） | Ch 0, 11, 13 | 采样平滑或稀缺抬权 |
 | $T_{60}$ | 房间声压级衰减 `60 dB` 的混响时间 | 会议室 `0.3–0.8 s` | Ch 18 §18.1 | 房间回声拖尾多长 |
 | $\mathrm{TCR}$ | 具身 Audio-VLA 接触操作任务完成率 | $\%$（$\uparrow$） | Ch 19 §19.5 | 靠听觉反馈完成精细操作 |
-| $\mathrm{TOR},\ \mathrm{BAR}$ | 停顿抢话率与短回馈词顺畅续说率 | TOR $\downarrow$；BAR $\uparrow$ | Ch 9 §9.1, Ch 15 | 全双工聊天礼仪尺 |
+| $\mathrm{tIoU}$ | 局部音频伪造篡改区间时间交并比（另见 $\mathrm{EER}$） | $[0, 1]$（$\uparrow$） | Ch 16 §16.2 | 框住哪几秒被换声的定位准度 |
+| $\mathrm{TOR}$ | 全双工停顿抢话率（另见 $\mathrm{BAR}$） | $\%$（$\downarrow$） | Ch 9 §9.1, Ch 15 | 用户刚喘气就被插嘴的频率 |
+| $\mathrm{TTFA}$ | 首音抵达延迟（发起请求到听见首包音频，另见 $\mathrm{ITL}$） | 流畅红线 `<250 ms` | Ch 1, 9, 10, 14 | 说完等多久才听见第一个音节 |
 | $\mathbf{u}_\tau,\ \mathbf{v}_\theta$ | OT-CFM 条件速度 $\mathbf{x}_1-\mathbf{x}_0$ 与预测场 | $\mathbb{R}^{T\times D}$ | Ch 5 §5.2, Ch 8 | 沿直线走向目标速度 |
 | $\mathrm{UTMOS}$ | 无参考神经主观听感代理预测分 | `1–5`（不可代盲听） | Ch 11, Ch 15 | 自动听感趋势参考 |
+| $\mathbf{V}$ | 注意力值矩阵（键、查询分别见 $\mathbf{K},\ \mathbf{Q}$） | $\mathbb{R}^{T\times d_k}$ | Ch 0 §0.2, Ch 6 | 查到索引后真正取出的内容向量 |
+| $V_{\mathrm{FSQ}}$ | FSQ 隐式词表总大小 $\prod_j L_j$（各维级数见 $L_j$） | `[8,5,5,5]` $\Rightarrow 1000$ | Ch 3 §3.2 | 各维整数格子相乘拼出的隐式字典页数 |
 | $V_{\mathrm{txt}},\ V_{\mathrm{aud}}$ | 文本词表与音频码本总大小 | 文本约 `15万`，码本 `1024–4096` | Ch 3, Ch 6 | 文字与声音字典页数 |
+| $\mathrm{VRAM}_{\mathrm{KV}}$ | KV 缓存总显存占用（对齐 $M_{\mathrm{KV}}$） | 二进制 `KiB / MiB / GiB` | Ch 0, 1, 14, App A | 对话越长越吃显存的记忆本大小 |
+| $\mathrm{VSA}$ | 元音声学三角形面积（另见 $\mathrm{FCR}$） | $\mathrm{Hz}^2$（$\uparrow$ 吐字更舒展） | Ch 20 §20.1 | 元音发音时口腔张开的饱满度 |
 | $w_{\mathrm{cfg}},\ (w_1,w_2)$ | 单条件与 Dual-CFG 无分类器引导权重 | $w_{\mathrm{cfg}}\ge 1$（常用 `2.0–4.5`） | Ch 5 §5.2, Ch 8 | 紧贴提示词的拉力 |
 | $w_{\mathrm{win}}[n]$ | STFT 有限长分析/合成窗函数 | Hann 窗 $50\%$ 满足线性 COLA | Ch 0 §0.2, Ch 2 | 切帧边缘柔和淡入淡出 |
-| $\mathrm{WER},\ \mathrm{CER},\ \mathrm{cpWER}$ | 词错率、字错率与多说话人最优拼接词错率 | $\%$（$\downarrow$） | Ch 4, Ch 15 | 听写错了多少字词 |
+| $\mathrm{WER}$ | 词错误率（字错与多说话人口径分见 $\mathrm{CER},\ \mathrm{cpWER}$） | $\%$（$\downarrow$） | Ch 4, Ch 15 | 英文等分词语言的听写错词占比 |
 | $W_{\mathrm{FOA}},Y,Z,X$ | AmbiX ACN/SN3D 一阶全景声四通道 | 全向声压 + 三轴偶极 | Ch 18 §18.3, App C §23.4 | 3D 声场四路底片 |
 | $x[n],\ X[k,\ell]$ | 离散时域波形采样与 STFT 复频谱 | $[-1,1]$；$\mathbb{C}$ | Ch 0 §0.1–0.2, Ch 2 | 声波样本与时频复谱 |
 | $\mathbf{z}_t,\ \hat{\mathbf{z}}_t$ | 量化前连续隐向量与量化重建向量 | $\mathbb{R}^{d_z}$（`128/256/512`） | Ch 3 §3.2 | 进出码本前后的特征 |
 | $\alpha_c$ | 滚动轴承接触角（影响 $\mathrm{BPFO}$ 几何系数） | 弧度/度（例 $0^\circ\sim 25^\circ$） | Ch 20 §20.3 | 滚珠受力倾斜角 |
 | $\alpha_t(s),\ \beta_t(s)$ | CTC 前向与排他型后向动态规划概率 | $[0, 1]$（对数域 `logsumexp`） | Ch 4 §4.1 | 前后两端汇聚路径和 |
 | $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ | 吸收态离散扩散洁净 token 存活率 | $[0, 1]$，单调递减 | Ch 17 §17.3, App C §23.2 | 没被 `[M]` 盖住的比例 |
-| $\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}}$ | VQ 承诺、RL KL 正则与 DPO 逆温系数 | $\beta_{\mathrm{cmt}}=0.25$；$\beta_{\mathrm{DPO}}=0.1$ | Ch 3, 12–13, App C | 防跑偏的拉绳松紧 |
+| $\beta_{\mathrm{cmt}}$ | VQ-VAE 承诺损失权重 | 常用 `0.25` | Ch 3 §3.2 | VQ 承诺拉力：把编码器输出拽向码本中心，防乱漂 |
+| $\beta_{\mathrm{KL}}$ | 在线强化学习 KL 正则惩罚系数 | 常用 `0.01–0.1` | Ch 13 §13.2, App C §23.1 | RL 防跑偏绳：拴住现模型别离参考锚模型太远 |
+| $\beta_{\mathrm{DPO}}$ | DPO 离线偏好优化逆温系数 | 常用 `0.1–0.25` | Ch 12 §12.3, App C §23.1 | DPO 奖励锐度：调大越死守参考分布，调小越激进拉开胜负 |
 | $\Delta_q,\ \Delta_{\mathrm{TRP}}$ | 多流码本延迟步与人类轮次转换间隔 | Moshi 声学 `1` 帧；TRP `200 ms` | Ch 6 §6.1, Ch 9 §9.1 | 码本错拍与换人空隙 |
 | $\Delta_{\mathrm{sync}}\ (\Delta_{\mathrm{AV}})$ | 音画时间偏移 $t_{\mathrm{vid}}-t_{\mathrm{aud}}$（音频提前量） | BT.1359 `[-125,+45] ms` | Ch 8, Ch 11, Ch 19 §19.2 | 声音比嘴型早或晚 |
-| $\eta_{\mathrm{sem}},\ \kappa_{\mathrm{dil}}$ | 声学流有效文本语义占比与稀释倍率 $1/\eta_{\mathrm{sem}}$（Ch 11 简记 $\kappa$） | Mimi 8 层 `2.73%` / `36.67×` | Ch 11 §11.1 | 声音比文字多几倍水 |
-| $\theta_{\mathrm{base}},\ \theta_g$ | RoPE 旋转频率基数与 MGRD 声学锚定门限 | 长窗 $10^6$；$\theta_g\approx 0.65$ | Ch 6, 13, 14 | 位置波长与防瞎猜闸 |
+| $\eta_{\mathrm{sem}}$ | 声学流有效文本语义占比（稀释倍率见 $\kappa_{\mathrm{dil}}$） | Mimi 8 层 `2.73%` | Ch 11 §11.1 | 声学帧里纯文字语义占几成 |
+| $\theta_{\mathrm{base}},\ \theta_g$ | RoPE 旋转频率基数（对齐 $B_{\mathrm{rope}}$）与 MGRD 声学锚定门限 | 长窗 $10^6$；$\theta_g\approx 0.65$ | Ch 6, 13, 14 | 位置波长与防瞎猜闸 |
+| $\kappa_{\mathrm{dil}}$ | 声学流语义稀释倍率 $1/\eta_{\mathrm{sem}}$（Ch 11 简记 $\kappa$） | Mimi 8 层 `36.67×` | Ch 11 §11.1 | 同样一句话声音比文字多占几倍长度 |
 | $\kappa_{\mathrm{raw}},\ \kappa_{\mathrm{ex}}$ | 原始峰度与超额峰度 $\kappa_{\mathrm{raw}}-3$ | 高斯 $\kappa_{\mathrm{raw}}=3,\kappa_{\mathrm{ex}}=0$ | Ch 19 §19.5.2, Ch 20 §20.3, App C §23.6 | 瞬态冲击或离群激活尖峰 |
 | $\kappa_{\mathrm{ref}}$ | `SPAR-K` 周期全深刷新残余漂移复位系数 | $(0, 1)$（典型 `0.08`） | Ch 14 §14.5 | 满层刷新把误差压回 |
 | $\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}}$ | 当前优化策略、冻结参考策略与旧采样策略 | 条件概率分布 | Ch 12–13, App C §23.1 | 现模型、锚模型、旧版 |
@@ -183,8 +221,10 @@
 | $\rho_{\mathrm{txt}}$ | 音频训练中混入纯文本回放语料占比 | 均衡 SFT `15%～30%`，持续预训练/重音频 LoRA 约 `50%` | Ch 11 §11.5, Ch 12 §12.1 | 锁住语言智商的压舱石 |
 | $\tau,\ \tau_{\mathrm{mask}}$ | OT-CFM 正向流时间与离散扩散前向掩码时间 | $[0, 1]$，$\tau_{\mathrm{mask}}=1-\tau$ | Ch 5, 8, 17, App C §23.2 | 噪声到数据进度条 |
 | $\tau_{\mathrm{dns}},\ \tau_{\mathrm{lsh}}$ | 清洗 DNSMOS 门限与 LSH 近似去重门限 | $\tau_{\mathrm{dns}}=3.0$；$\tau_{\mathrm{lsh}}=0.80$ | Ch 11 §11.3–11.4 | 挑好音与筛重录闸门 |
-| $\tau_{\mathrm{sapo}},\ \tau_{\mathrm{lag}}$ | SAPO 软门控温度与互相关音画滞后 $t_{\mathrm{aud}}-t_{\mathrm{vid}}$ | $\tau_{\mathrm{sapo}}>0$；$\tau_{\mathrm{lag}}=-\Delta_{\mathrm{sync}}$ | Ch 8, 11, 13 §13.2, 19 | 软截断坡度与互相关滞后 |
+| $\tau_{\mathrm{lag}}$ | 互相关音画时间滞后 $t_{\mathrm{aud}}-t_{\mathrm{vid}}=-\Delta_{\mathrm{sync}}$ | BT.1359 `[-45,+125] ms` | Ch 8, Ch 11, Ch 19 §19.2 | 声音比画面晚到多少毫秒 |
+| $\tau_{\mathrm{sapo}}$ | SAPO 强化学习软门控温度 | $\tau_{\mathrm{sapo}}>0$ | Ch 13 §13.2 | 策略偏离时平滑限幅的缓冲坡度 |
 | $(\phi,\ \theta_{\mathrm{el}})$ | 三维空间声源方位角与俯仰角 | $\phi\in[-180^\circ,180^\circ)$；$\theta_{\mathrm{el}}\in[-90^\circ,90^\circ]$ | Ch 18 §18.1, §18.3, App C §23.4 | 声音来自前后左右上下 |
+| $\psi$ | 三维声场扩散度 $1-\lVert\mathbb{E}[\vec{I}_a]\rVert_2/\mathbb{E}[E]$ | 自由场 $0$，全混响 $1$ | Ch 18 §18.3, App C §23.4 | 房间混响漫射占几成（`0`＝直达、`1`＝全混响） |
 | $\varnothing$ | CTC 路径空白分隔符 | 扩展词表额外符号 | Ch 4 §4.1 | 隔开双写字母的挡板 |
 
 ---

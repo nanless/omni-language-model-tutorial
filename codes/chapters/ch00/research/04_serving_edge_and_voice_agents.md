@@ -2,6 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../research_en/04_serving_edge_and_voice_agents.md)
 
+> **初学者四问导读卡**
+>
+> - **什么时候看这篇**：学完正文第 9～10、14 章的全双工交互、Voice Agent 与 Serving 原理，准备部署本地流式语音服务、做端侧编译或排查打断/回声故障时看这篇。
+> - **看完能解决什么**：先在单卡或笔记本上跑通 OpenAI 兼容流式音频接口并测出真实端到端延迟，再看懂 `MiniCPM-o 4.5`、`llama.cpp-omni` 与 `Gander` 的全双工核心源码。
+> - **10 分钟最小跑通路径**：按 §1.1 依显卡架构选对应 `vllm serve` 命令启动服务（纯 CPU 笔记本改跑 §6 `mlx_audio.server`），再用 20 行客户端测通 `ch00_pcm_16bit.wav` 转写。
+> - **什么情况可以先跳过**：如果你只需跑离线模型推理或微调，可先跳过 §3 的 C++ `llama.cpp-omni` 剖析与 §7 的 WebRTC 编排蓝图，需要上线实时语音再回查。
+
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
@@ -14,12 +21,16 @@
 
 ### 1.1 20 行最小可运行 Hello-World `[Tier 1 单卡 GPU]`
 
-先在终端 1 启动本地兼容 OpenAI 协议的音频服务。单卡 GPU 可直接用 `vllm serve`；若在 `[Tier 0 CPU / Apple Silicon]` 笔记本上，可改跑 §6 的 `mlx_audio.server --port 8090` 或 `whisper.cpp` 服务：
+先在终端 1 启动本地兼容 OpenAI 协议的音频服务。单卡 GPU 可直接用 `vllm serve`，并**按显卡架构分流精度**：`Ada / Hopper`（RTX 4090 / L4 / H100，`sm_89+`）启用 `--quantization fp8`；`Ampere`（A800 / A100 / RTX 3090，`sm_80/86`）改用 `--dtype bfloat16`（或 W4A16/W8A16 Marlin 量化权重，不要强启原生 FP8）。若在 `[Tier 0 CPU / Apple Silicon]` 笔记本上，可改跑 §6 的 `mlx_audio.server --port 8090` 或 `whisper.cpp` 服务：
 
 ```bash
-# 终端 1（Tier 1 单卡 GPU）：启动 FP8 实时语音转写服务（显存 < 10 GiB）
+# 终端 1A（Ada / Hopper，sm_89+，如 RTX 4090 / L4 / H100）：启用原生 FP8（显存 < 10 GiB）
 CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
   --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
+
+# 终端 1B（Ampere，sm_80/86，如 A800 / A100 / RTX 3090）：改用 BF16（或 W4A16/W8A16 Marlin，勿强启原生 FP8）
+CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
+  --dtype bfloat16 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
 ```
 
 随后在终端 2 运行下方 20 行客户端脚本 `hello_audio_serving.py`，将本仓库自带的 [`codes/chapters/ch00/audio/ch00_pcm_16bit.wav`](../audio/ch00_pcm_16bit.wav) 发送至本地服务并量测首包与总响应耗时：
@@ -48,8 +59,10 @@ print(f"[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f} ms 
 预期终端输出格式如下（服务预热后单条 2.0 s 音频的本地局域网响应通常落在 80～250 ms）：
 
 ```text
-[Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='...'
+[Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='就在天空中也显出...'
 ```
+
+> **预期转写对照说明**：`ch00_pcm_16bit.wav`（`2.0 s`，16 kHz）截取自仓库真实中文普通话女声母源 [`assets/audio/real_voice/downloaded/zh_female_clean.wav`](../../../../assets/audio/real_voice/downloaded/zh_female_clean.wav)（`3.76 s`，完整句为“就在天空中也显出将到新年的气象来。”）的 `0.10 s～2.10 s` 前半段，因此返回 `text` 应为该句的前半段中文（末尾受 `2.0 s` 截断影响可能略有差异）。若想核对完整整句转写，可直接将脚本中的 `AUDIO_PATH` 换为完整母源 `assets/audio/real_voice/downloaded/zh_female_clean.wav`。
 
 ### 1.2 隔离环境约定（`[C-隔离环境复现配方]`）
 
@@ -91,7 +104,11 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 
 ### 2.1 `added_tokens.json` 1 Hz TDM 控制 token 全表（`[A-一手源码核验]`）
 
-核验 `MiniCPMO45/added_tokens.json` 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制 token：
+先用三句话看懂每 1 秒切片如何决定“继续听”还是“开口说”：第一，模型把连续音视频按每秒切成一个带 `<unit>...</unit>` 边界的单元，并在单元前半段送入这一秒听到的麦克风语音与画面特征；第二，单元进入解码首步时，模型并不直接吐正文，而是先预测一个控制 token——选 <code>&lt;&#124;listen&#124;&gt;</code> 就立刻闭环静默并等下一秒，选 <code>&lt;&#124;speak&#124;&gt;</code> 才展开可发声文本并触发 TTS 支路；第三，若发声中途遇到用户插话信号 <code>&lt;&#124;interrupt&#124;&gt;</code>，模型随即停止吐字并在单元末尾按滑窗裁剪旧历史，从而不依赖外置硬编码状态机就完成全双工切换。
+
+核验 `MiniCPMO45/added_tokens.json` 可见，上述全双工与副语言原语均直接扩展在 Qwen3 词表尾部，完整精确编号收于下方供源码对照查阅：
+
+<details><summary>展开查看：MiniCPM-o 4.5 完整 1 Hz TDM 控制 token ID 对照表（added_tokens.json）</summary>
 
 | 功能分组 | 核验控制 token 与精确 Token ID | 在 1 Hz 全双工循环中的作用 |
 | :--- | :--- | :--- |
@@ -102,6 +119,8 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 | **全双工轮次原语** | <code>&lt;&#124;listen&#124;&gt;</code> (`151705`)、<code>&lt;&#124;speak&#124;&gt;</code> (`151706`)、<code>&lt;&#124;interrupt&#124;&gt;</code> (`151707`)<br><code>&lt;&#124;vad_start&#124;&gt;</code> (`151708`)、<code>&lt;&#124;vad_end&#124;&gt;</code> (`151709`) | 每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断 |
 | **轮次与分块标记** | <code>&lt;&#124;turn_bos&#124;&gt;</code> (`151716`)、<code>&lt;&#124;turn_eos&#124;&gt;</code> (`151717`)、<code>&lt;&#124;chunk_eos&#124;&gt;</code> (`151718`)<br><code>&lt;&#124;chunk_bos&#124;&gt;</code> (`151719`)、<code>&lt;&#124;chunk_tts_bos&#124;&gt;</code> (`151720`)、<code>&lt;&#124;chunk_tts_eos&#124;&gt;</code> (`151721`) | 对齐多块流式文本生成与逐块 TTS 声学合成时钟 |
 | **韵律与音色控制** | <code>&lt;&#124;emotion_{start,end}&#124;&gt;</code> (`151710`/`151711`)、<code>&lt;&#124;speed_{start,end}&#124;&gt;</code> (`151712`/`151713`)<br><code>&lt;&#124;pitch_{start,end}&#124;&gt;</code> (`151714`/`151715`)、<code>&lt;&#124;timbre_7&#124;&gt;</code>～<code>&lt;&#124;timbre_31&#124;&gt;</code> (`151723`～`151747`) | 控制情感、语速、基频轮廓与离散音色锚点 |
+
+</details>
 
 ### 2.2 流式音频编码、1 秒全双工循环与热切换源码解剖（`[A-一手源码核验]`）
 

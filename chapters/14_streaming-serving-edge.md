@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/14_streaming-serving-edge.md)
 
-一台标称近千 TFLOPS 算力的 H100 显卡，运行 70 亿参数全模态语音模型做单路实时对话时，矩阵计算单元利用率常不足百分之一；而一旦抬高并发，显存带宽与声码器排队抖动又会把首包推过两百毫秒红线。若直接搬上端侧做全模型 4-bit 量化，合成人声更会出现金属滋滋声，且在文本指标看似平稳时抹杀情感识别能力。
+把 [第 12 章](12_multimodal-sft-and-preference.md) 与 [第 13 章](13_audio-reinforcement-learning.md) 精心微调与强化对齐好的高分全模态模型，真正搬上生产机柜与手机芯片时，工程现实往往会先浇三盆冷水：一台标称近千 TFLOPS 算力的 H100 显卡，运行 70 亿参数模型做单路实时对话时，矩阵计算单元利用率常不足百分之一；而一旦抬高并发，显存带宽与声码器排队抖动又会把首包推过两百毫秒红线；若直接搬上端侧做全模型 4-bit 量化，合成人声更会出现金属滋滋声，且在文本指标看似平稳时抹杀情感识别能力。
 
 本章开启第五部分生产落地与验收篇——**流式推理引擎、少步蒸馏、异构量化与端侧部署**，依次回答五个核心工程问题：流式解码为何受制于 HBM 带宽墙、解耦引擎与单卡 SM 切分如何压住尾延迟、三子系统为何必须异构量化、少步流匹配蒸馏与动态剪枝如何减负，以及端侧如何靠滑窗 KV 与 RoPE 平移在紧致内存内持续实时交互。
 
@@ -34,7 +34,7 @@
 | $D_{\mathrm{hop}},\; \mathrm{TTFA},\; \mathrm{ICL}_i$ | 音频帧移时长、首帧可播 PCM 到达延迟与相邻块到达间隔 | `ms` |
 | $\alpha,\; K,\; \gamma,\; S_{\mathrm{spec}}$ | 投机解码单步接受率、草稿长度、草稿耗时比与有效加速比 | $[0,1)$、正整数、$>0$ |
 | $\Delta_B,\; \mathrm{CF},\; \mathrm{SQNR}_{\mathrm{dB}}$ | $B$ 比特均匀量化步长、信号波峰因数与量化信噪比 | 实数、无量纲 / `dB`、`dB` |
-| $\alpha_{\mathrm{snk}}$（式 14-13 中 $\alpha$） | BigVGAN `Snake` 周期激活频率参数 | 正实数（常用 $5.0$） |
+| $\alpha_{\mathrm{snk}}$ | BigVGAN `Snake` 周期激活频率参数（显式下标区别于投机解码接受率 $\alpha$） | 正实数（常用 $5.0$） |
 | $P,\; \lambda_{\mathrm{kv}},\; \delta_{\mathrm{sh}},\; \kappa_{\mathrm{ref}}$ | `SPAR-K` 刷新周期、漂移衰减、浅层注入与全深复位系数 | 正整数、$(0,1)$、$>0$ |
 | $N_{\mathrm{keep}},\; N_{\mathrm{disc}},\; \mathbf{R}(\cdot)$ | 端侧滑窗永久保留前缀、单次驱逐量与 RoPE 正交旋转矩阵 | token 数、正交矩阵 |
 
@@ -141,7 +141,15 @@ $$
 | **3.3B 激活 MoE FP8 · 12.5 Hz**（8K） | `3.07 GiB`（`3.3 GB`）活跃 / `201.0 GB` | `0.50 GiB` | **368 路** | **~96 路** | 先撞 **VRAM 容量墙** |
 | **7.6B 稠密 FP16 · 50 Hz 双轨**（60K） | `14.2 GiB`（`15.2 GB`）/ `50.25 GB` | `7.32 GiB` | **4 路** | **~8 路** | 先撞 **HBM 带宽墙** |
 
-表中第 1 行需留意二进制与十进制换算：**`1.00 GiB = 1.0737 GB`**，因此可用带宽余量 `(201.0 - 15.2) / 1.0737 = 173.04`，向下取整恰为 **`173` 路**（若漏换算直接除以 `1.00` 会误算出 `185` 路）。第 2 行 MoE 单路仅需 `1.527 ms`（7.6B 稠密为 `6.477 ms`），纯带宽上限高达 `368` 路；但 30B FP8 全部专家常驻显存占 `27.9 GiB`，扣去 4 GiB 余量后容量上限仅 $\lfloor(80-27.9-4)/0.50\rfloor = \mathbf{96}$ 路，会先撞显存容量墙。
+表中并发上限 $C_{\max}^{\mathrm{BW}}$ 必须先**全部统一换算为十进制 `GB`**再代入式 `(14-3)`（因 `1.00 GiB = 1.0737 GB`、`0.50 GiB = 0.5369 GB`、`7.324 GiB = 7.8643 GB`，漏换算直接拿二进制除十进制会凭空多算约 `7.4%` 假路数）：
+
+| 方案（统一十进制 `GB` 代入式 `14-3`） | 分子：单帧带宽预算 − 活跃权重 | 分母：单路 KV（十进制） | 商与向下取整 $C_{\max}^{\mathrm{BW}}$ |
+|---|---|---|---|
+| **1. 7.6B 稠密 FP16 · 12.5 Hz**（8K） | `(201.00 - 15.20) = 185.80 GB` | `1.0737 GB`（`1.00 GiB`） | `185.80 / 1.0737 = 173.04` $\Rightarrow$ **`173` 路** |
+| **2. 3.3B 激活 MoE FP8 · 12.5 Hz**（8K） | `(201.00 - 3.30) = 197.70 GB` | `0.5369 GB`（`0.50 GiB`） | `197.70 / 0.5369 = 368.24` $\Rightarrow$ **`368` 路** |
+| **3. 7.6B 稠密 FP16 · 50 Hz 双轨**（60K） | `(50.25 - 15.20) = 35.05 GB` | `7.8643 GB`（`7.32 GiB`） | `35.05 / 7.8643 = 4.46` $\Rightarrow$ **`4` 路** |
+
+第 2 行 MoE 单路仅需 `1.527 ms`（7.6B 稠密为 `6.477 ms`），纯带宽上限高达 `368` 路；但 30B FP8 全部专家常驻显存占 `27.9 GiB`，扣去 4 GiB 余量后容量上限仅 $\lfloor(80-27.9-4)/0.50\rfloor = \mathbf{96}$ 路，会先撞显存容量墙。
 
 > **失效边界**：式 `(14-3)` 忽略核函数启动与宿主调度开销；未启用 CUDA Graph 时小批量 Python 调度会提前截断吞吐，长上下文多并发常先触及显存容量上限而非带宽上限。
 
@@ -237,7 +245,19 @@ $$
 | `6` | `60` | `680` | `698` | 提前 `-18 ms` | 原时钟延迟债彻底还清 |
 | `7` | `60` | `740` | `778` | 提前 `-38 ms` | 稳态正常播放 |
 
-上表清楚呈现两种卡顿统计口径的差异：固定时钟下第 3、4、5 块连续迟到（共 **3 块**，第 4 块自己仅用 `62 ms` 却仍替第 3 块背债迟到 `+22 ms`）；遇缺块等待并顺延时限的播放器仅暂停 **`1` 次共 `40 ms`**；加 `45 ms` 抖动缓冲（留 `5 ms` 余量）后两种卡顿计数均归零。
+上表清楚呈现两种卡顿统计口径的差异：固定时钟下第 3、4、5 块连续迟到（共 **3 块**，第 4 块自己仅用 `62 ms` 却仍替第 3 块背债迟到 `+22 ms`）；遇缺块等待并顺延时限的播放器仅暂停 **`1` 次共 `40 ms`**；加 `45 ms` 抖动缓冲（留 `5 ms` 余量）后两种卡顿计数均归零。下方轻量 ASCII 8 块甘特时间轴直观标出第 3 块尖峰如何拖累后续两块（与下方图 14-SVG 上栏持续超载互补对照）：
+
+```text
+时间轴 (ms) : 218    298    378    458    538    618    698    778  <-- 原时钟死线 (每 80 ms)
+块 0 (62ms) : [====] (218ms 首包锚点 TTFA)
+块 1 (68ms) :       [====] (286ms, 提前 12ms)
+块 2 (66ms) :             [====] (352ms, 提前 26ms)
+块 3 (146ms):                   [=========!!尖峰!!=> 498ms, 迟到 +40ms 触发断音]
+块 4 (62ms) :                              [====> 560ms, 自身达标却背债迟到 +22ms]
+块 5 (60ms) :                                     [====> 620ms, 继续背债迟到 +2ms]
+块 6 (60ms) :                                            [====] (680ms, 债务还清)
+块 7 (60ms) :                                                   [====] (740ms, 恢复稳态)
+```
 
 ![图 14-SVG 流式分块延迟雪球与 BigVGAN Snake 量化放大悬崖](../figures/svg/svg_ch14_chunk_snake_cliff.svg)
 
@@ -322,12 +342,16 @@ $$
 
 **三问读懂图 125**：① **上半 `(a)` 解决的究竟是哪种延迟？（严格隔离三套口径，详查 [`docs/source-authority.md`](../docs/source-authority.md)）** 上半刻画多并发场景下把 `400 ms` 长音频 Prefill 与 `80 ms` 实时声码帧拆入三副本池消除跨请求抢占（35～50 路 FP8 并发边际算力约 `0.004–0.006 USD/min`）；切莫将其与单并发分块收益混淆——`vLLM-Omni` 在 `1×A100`（$C=1$，`2500 in / 900 out`）上将 `Qwen3-Omni` 首包从自身未开流式分块的 `426,078 ms` 压至 `1,164 ms`（`-99.73%`），来自单请求异步微块与 CUDA Graph，而 `64 ms` 则源自另一独立模型 `Qwen3-TTS`（`1×H200`）；② **下半 `(b)` 单卡如何避免多卡通信税？** 1B～7B 模型可将单张 H100 的 `132` 个 SM 静态划成 `100 SM`（LM）+ `32 SM`（Codec）再叠一条全卡紧急车道；③ **两类拓扑如何选型？** 百亿双脑大模型走跨卡三池解耦，1B～7B 单卡模型走 SM 空间切分。
 
-截至 `2026-12-25`，生产级云边 Serving 引擎形成四条主力路线：
+截至 `2026-12-25`，生产级云边 Serving 引擎收敛为四条主力架构路线：**跨卡三池解耦（`vLLM-Omni`）**、**控数分离与全双工回滚（`SGLang-Omni` / `SGLang Diffusion`）**、**极低延迟算子融合与纯 C++ 边缘栈（`TensorRT-LLM + Triton` / `NVIDIA TensorRT-Edge-LLM`）**，以及**单卡空间切分（`VoxServe`，`arXiv:2602.00269`，详见下节）**。各引擎截至 2026-12 的具体版本号与细分压测数据收于下方折叠速查（选型锚点汇总见 §14.2.4）。
+
+<details data-pdf-mode="open-compact">
+<summary>2026-12 引擎版本与细分实测清单（vLLM-Omni / SGLang-Omni / TRT-Edge-LLM）</summary>
 
 - **`vLLM-Omni`（v0.34 / v0.35rc）**：Apache-2.0，将流水线解耦为 `Thinker → Talker → Code2Wav/DiT` 副本池并支持双工会话副本亲和路由；`1×A100` 将 Qwen3-Omni RTF 从 `2.08` 压至 `0.21`（$C=10$ 时 `0.74`），`1×H200` Qwen3-TTS 首包 `64 ms`（较 HF 离线 `15,513 ms` 提速 `242.39×`）。
 - **`SGLang-Omni v0.3.0` 与 `SGLang Diffusion`**：`2026-12` 发布的 **`SGLang-Omni v0.3.0`** 纵向切分控制面与中继数据面（SHM / NCCL / NIXL / Mooncake），在 `/v1/realtime` 全双工协议上正式补齐 **`tts_start` 事件同步与打断会话回滚**，配合静态 CUDA Graph 在 H200 单流 CFM 解码达 `RTF = 0.0513`（理论倒数 `19.49×`，实测 `19.65× RT`）；同栈 **`SGLang Diffusion`** 则专攻连续扩散/流匹配音视频与长音频生成的高吞吐连续批处理。
 - **`TensorRT-LLM + Triton` 与 `NVIDIA TensorRT-Edge-LLM`**：云端以 Triton 解耦双向 gRPC 与 BLS（Triton 内部业务逻辑零拷贝编排）串联 TensorRT-LLM 与声码器（H100 上 Whisper-v3-turbo 4 s 块 `~96 ms`、8×H100 MIG 硬件硬切分多实例 `~2,400× RTFx`）；面向 Jetson Thor/Orin 与车载物理 AI，NVIDIA 推出轻量化纯 C++ 边缘推理栈 **`NVIDIA TensorRT-Edge-LLM`**，摆脱重型数据中心依赖，直接承载端侧多模态与语音流式执行。
-- **单卡空间切分 `VoxServe`**（`arXiv:2602.00269`）：专为单卡高密度 SpeechLM 打造，详见下节。
+
+</details>
 
 <a name="sec-14-2-3"></a>
 
@@ -391,7 +415,9 @@ $$
 
 ### 14.3.1 核心组 6：均匀量化、波峰因数 `4.77 dB` 定律与 1.6-bit 三值体积
 
-均匀量化好比把游标卡尺换成粗糙木尺：INT8 有 `255` 个对称刻度，INT4 仅有 `15` 个对称刻度 $\{-7,\dots,+7\}$。先用 4 个数手算看穿离群通道灾难：权重 `[0.10, -0.30, 0.50, 6.00]` 若整组共享一把尺子（每张量 INT4），步长被 `6.00` 撑大到 $\Delta = 6.00/7 \approx \mathbf{0.857}$，还原后变成 `[0.00, 0.00, 0.857, 6.00]`，前两个正常权重直接削零；改用每通道独立缩放后，正常通道步长缩回 `0.071`，精度立刻恢复。
+均匀量化好比把游标卡尺换成粗糙木尺：INT8 有 `255` 个对称刻度，INT4 仅有 `15` 个对称刻度 $\{-7,\dots,+7\}$。先用 4 个数手算看穿离群通道灾难：权重 `[0.10, -0.30, 0.50, 6.00]` 若整组共享一把尺子（每张量 INT4），步长被 `6.00` 撑大到 $\Delta = 6.00/7 \approx \mathbf{0.8571}$，还原后变成 `[0.00, 0.00, 0.8571, 6.00]`，前两个正常权重直接削零——把前 3 个正常通道单独算一次局部信噪比：信号能量 $0.10^2 + (-0.30)^2 + 0.50^2 = \mathbf{0.350}$，量化误差能量 $0.10^2 + 0.30^2 + (0.8571 - 0.50)^2 = \mathbf{0.2276}$，局部 $\mathrm{SQNR} = 10\log_{10}(0.350 / 0.2276) \approx \mathbf{1.87\ \mathrm{dB}}$（三位近似 `0.350 / 0.227 ≈ 1.88 dB`），有效信息几近淹没；改用每通道独立缩放后，正常通道步长缩回 `0.071`，精度立刻恢复。
+
+**为何人声比正弦波更怕低比特量化？（生活比喻）** 把正弦波想象成**匀速荡秋千**：最高点仅比平均摆幅高 $\sqrt{2}$ 倍（波峰因数 $\mathrm{CF}_{\mathrm{dB}} = 3.01\ \mathrm{dB}$），刻度尺几乎每一格都物尽其用；而真实人声像**安静房间里突然拍一下桌子**——强元音与爆破音瞬间冲上高顶，平时轻声擦音却贴在地板上（$\mathrm{CF}_{\mathrm{dB}}$ 高达 `12～18 dB`）。为了接住偶尔的“拍桌峰值”不削顶，量化尺子被迫拉得很粗，绝大多数精细人声细节全掉进粗糙刻度缝里。
 
 #### 均匀映射、统一 SQNR–波峰因数定律与三值量化体积（`E14-07`）
 
@@ -518,19 +544,19 @@ Geng 等人在 *Text Scores Do Not Establish Performance on Lexically Non-Diagno
 
 `E14-09` 在 8 dB SNR 含噪擦音上复现了这一落差：`W4A8` 激活 SQNR **`26.71 dB`**、重建 SI-SDR **`26.57 dB`**、擦音误差 **`-18.84 dB`**；切至 `W4A4` 后三项分别崩至 **`8.59 dB`**、**`9.89 dB`** 与 **`-2.06 dB`**（恶化 `+16.78 dB`）。
 
-> **现场试听对照（组 B · 编码器 `W4A8` vs. `W4A4`，16 kHz / 2.56 s，基于真实普通话女声母源 `zh_female_clean.wav` 8 dB SNR 含噪衍生，共享增益 `1.0008`，试听前请调低音量）**
+> **现场试听对照（组 B · 编码器 `W4A8` vs. `W4A4`）**：本组锚定式 `(14-11)` 波峰因数 `4.77 dB` 定律，16 kHz / 2.56 s，基于真实普通话女声母源 `zh_female_clean.wav` 8 dB SNR 含噪衍生，共享增益 `1.0008`（试听前请调低音量）。
 >
 > - **安全档 `W4A8`**：[ch13_encoder_w4a8_fricative_clean.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav)（SI-SDR `23.22 dB`，擦音误差 `-16.49 dB`）
 > - **崩塌档 `W4A4`**：[ch13_encoder_w4a4_fricative_degraded.wav](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav)（SI-SDR `7.12 dB`，擦音误差 `-0.99 dB`）
-> - **精确听点**：紧盯真实普通话语音中的 4–7 kHz 清齿擦音起音与字尾气息，`W4A8` 齿音清晰锐利，切 `W4A4` 后高频擦音明显糊成粗糙量化沙噪。工程结论：音频编码器首选 FP16/BF16、FP8 或动态 INT8（QAT 下可用 `W4A8`），避开 `W4A4`。
+> - **三步盲听法**：① 先听 `W4A8`，记下普通话清齿擦音（/s/、/sh/、4–7 kHz）起音与字尾气息的清脆度；② 立刻切到 `W4A4`，盯住同样的高频擦音与气声段，感受齿音明显糊成粗糙量化沙噪；③ 对照式 `(14-11)` 验证 `CF ≈ 18 dB` 时 4-bit 激活 SQNR 跌破 `11 dB` 的物理根因。工程结论：音频编码器首选 FP16/BF16、FP8 或动态 INT8（QAT 下可用 `W4A8`），避开 `W4A4`。
 
 <a name="sec-14-3-4"></a>
 
 ### 14.3.4 核心组 7：声码器 BigVGAN `Snake` 量化放大悬崖与 `T-Mimi` 混合精度
 
-直接吐出 24 kHz 波形的神经编解码器解码端与声码器（HiFi-GAN、BigVGAN、Mimi、Code2Wav）是全链最脆弱的一环。**BigVGAN 为何要发明周期 `Snake` 激活？** 自然语音由大量周期性基频谐波叠加而成，常规 ReLU 是分段直线，难以稳定外推高频周期波形；BigVGAN 特意在恒等映射 $x$ 上叠加周期项 $\frac{1}{\alpha}\sin^2(\alpha x)$，赋予网络天然的周期归纳偏置——然而成也高频周期，败也量化相位放大。
+直接吐出 24 kHz 波形的神经编解码器解码端与声码器（HiFi-GAN、BigVGAN、Mimi、Code2Wav）是全链最脆弱的一环。**BigVGAN 为何要发明周期 `Snake` 激活？** 自然语音由大量周期性基频谐波叠加而成，常规 ReLU 是分段直线，难以稳定外推高频周期波形；BigVGAN 特意在恒等映射 $x$ 上叠加周期项 $\frac{1}{\alpha_{\mathrm{snk}}}\sin^2(\alpha_{\mathrm{snk}} x)$（统一记作 $\alpha_{\mathrm{snk}}$，彻底避免与 §14.1.4 投机解码接受率 $\alpha$ 撞车），赋予网络天然的周期归纳偏置——然而成也高频周期，败也量化相位放大。
 
-先用倍角公式 $\sin^2(\alpha x) = \frac{1-\cos(2\alpha x)}{2}$ 拆解 `Snake` 及其一、二阶导数（`E14-10`）：
+先用倍角公式 $\sin^2(\alpha x) = \frac{1-\cos(2\alpha x)}{2}$ 拆解 `Snake` 及其一、二阶导数（`E14-10`）。为与原论文及公式编号口径对齐，式 `(14-13)` 简记频率参数为 $\alpha \equiv \alpha_{\mathrm{snk}}$，下文展开与手算则统一写 $\alpha_{\mathrm{snk}}$，以彻底区分于投机解码接受率 $\alpha$：
 
 $$
 \mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x) \tag{14-13}
@@ -539,23 +565,31 @@ $$
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
 |---|---|---|---|
 | $x,\; \delta x$ | 输入/噪声 | 声码器预激活隐特征及量化引入的微小舍入偏移 | 实数，全 INT4 下 $\delta x$ 可达 `0.05` 量级 |
-| $\alpha$ | 结构 | `Snake` 周期激活的高频周期调制参数 | 正实数（高频通道常取 $\alpha \ge 5.0$） |
-| $1+\sin(2\alpha x)$ | 一阶增益 | 局部线性斜率，峰值达 `2×` 放大 | 无量纲，取值 $[0, 2]$ |
-| $2\alpha\cos(2\alpha x)$ | 二阶曲率 | 随 $\alpha$ 线性暴增的非线性弯曲度，决定二倍频杂散强度 | 实数，泰勒二次残项幅值正比于 $\alpha\,\delta x^2$ |
+| $\alpha_{\mathrm{snk}}$ | 结构 | `Snake` 周期激活的高频周期调制参数（区分于接受率 $\alpha$） | 正实数（高频通道常取 $\alpha_{\mathrm{snk}} \ge 5.0$） |
+| $1+\sin(2\alpha_{\mathrm{snk}} x)$ | 一阶增益 | 局部线性斜率，峰值达 `2×` 放大 | 无量纲，取值 $[0, 2]$ |
+| $2\alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)$ | 二阶曲率 | 随 $\alpha_{\mathrm{snk}}$ 线性暴增的非线性弯曲度，决定二倍频杂散强度 | 实数，泰勒二次残项幅值正比于 $\alpha_{\mathrm{snk}}\,\delta x^2$ |
 
 对量化偏移 $x \to x + \delta x$ 做二阶泰勒扰动展开，直接看清高频金属蜂鸣的来源：
 
 $$
 \begin{aligned}
-\mathrm{Snake}_\alpha(x + \delta x) - \mathrm{Snake}_\alpha(x)
-&\approx \mathrm{Snake}'_\alpha(x)\,\delta x + \frac{1}{2}\mathrm{Snake}''_\alpha(x)\,(\delta x)^2 \\
-&= \bigl(1 + \sin(2\alpha x)\bigr)\,\delta x + \alpha\cos(2\alpha x)\,(\delta x)^2
+\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x + \delta x) - \mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x)
+&\approx \mathrm{Snake}'_{\alpha_{\mathrm{snk}}}(x)\,\delta x + \frac{1}{2}\mathrm{Snake}''_{\alpha_{\mathrm{snk}}}(x)\,(\delta x)^2 \\
+&= \bigl(1 + \sin(2\alpha_{\mathrm{snk}} x)\bigr)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2
 \end{aligned}
 $$
 
-> **符号速译**：上式中一阶项把量化偏移 $\delta x$ 乘以 $\sin(2\alpha x)$ 直接调制出**二倍频**杂散，二阶项 $\alpha\cos(2\alpha x)(\delta x)^2$ 则随高频参数 $\alpha$ 线性放大，成为全 INT4 刺耳金属尖啸的直接元凶。
+> **符号速译**：上式中一阶项把量化偏移 $\delta x$ 乘以 $\sin(2\alpha_{\mathrm{snk}} x)$ 直接调制出**二倍频**杂散，二阶项 $\alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)(\delta x)^2$ 则随高频参数 $\alpha_{\mathrm{snk}}$ 线性放大，成为全 INT4 刺耳金属尖啸的直接元凶。
+>
+> **3 点手算看清相位跳变与二阶谐波（$\alpha_{\mathrm{snk}} = 5.0,\ \delta x = +0.05$）**：
 
-> **30 秒代入验算与退化极限（`E14-10`）**：当 $\alpha = 5.0$、4-bit 仅引入 $\delta x = 0.05$ 偏移时，括号内相位角偏移 $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$，经 $\sin(2\alpha x)$ 与二次项 $\alpha(\delta x)^2$ 激发出强烈高频二倍频金属蜂鸣。在 `E14-10` 玩具声码器上，内层 INT8 + 尾层 FP32 保持 SI-SDR **`41.54 dB`**（高频杂散 `-23.19 dB`），全 INT8 降至 `37.33 dB`，全 INT4 断崖崩至 **`12.45 dB`**、高频杂散飙至 **`+6.37 dB`**（恶化 `+29.56 dB`）。直观曲线见**图 14-SVG 下栏 `(b)`**，图中标示 `Snake(x), α=5`；右侧三子系统异构红线卡片对应组 A 真实女声试听 `SI-SDR 34.7→7.4 dB`（区分 `E14-10` 玩具核 `41.54→12.45 dB`）与 `T-Mimi` 50k 步 `PESQ −0.67`，明示声码器须守住 FP16 红线。**退化极限**：当 $\alpha \to 0^+$ 时，$\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$，函数退化为恒等映射，相位放大消失。
+| 预激活相位位置 $x$ | 一阶项 $(1+\sin 2\alpha_{\mathrm{snk}} x)\delta x$ | 二阶项 $\alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\delta x^2$ | 真实输出偏差 $\Delta y$ / 倍率 | 失真机理 |
+|---|---:|---:|---:|---|
+| **极值波谷 $x = 0$**（曲率最大） | `0.0500` | **`+0.0125`**（占原误差 **`25%`**） | `0.0622`（`1.24×`） | 强烈二阶谐波直接注入高频杂散 |
+| **斜率最大 $x = \pi/20 \approx 0.157$** | **`0.1000`**（线性翻倍 `2×`） | `0.0000` | `0.0979`（**`1.96×`**；$\delta x=0.07$ 为 `1.92×`） | 量化偏移被近乎翻倍放大 |
+| **平坦驻点 $x = 3\pi/20 \approx 0.471$** | `0.0000` | `0.0000` | `0.0021`（`0.04×`） | 放大倍数沿波形从 `0.04×` 剧跳至近 `2×` |
+
+> **30 秒代入验算与退化极限（`E14-10`）**：当 $\alpha_{\mathrm{snk}} = 5.0$、4-bit 仅引入 $\delta x = 0.05$ 偏移时，括号内相位角偏移 $2\alpha_{\mathrm{snk}}\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$，经 $\sin(2\alpha_{\mathrm{snk}} x)$ 与二次项 $\alpha_{\mathrm{snk}}(\delta x)^2$ 激发出强烈高频二倍频金属蜂鸣。在 `E14-10` 玩具声码器上，内层 INT8 + 尾层 FP32 保持 SI-SDR **`41.54 dB`**（高频杂散 `-23.19 dB`），全 INT8 降至 `37.33 dB`，全 INT4 断崖崩至 **`12.45 dB`**、高频杂散飙至 **`+6.37 dB`**（恶化 `+29.56 dB`）。直观曲线见**图 14-SVG 下栏 `(b)`**，图中标示 `Snake(x), α=5`；右侧三子系统异构红线卡片对应组 A 真实女声试听 `SI-SDR 34.7→7.4 dB`（区分 `E14-10` 玩具核 `41.54→12.45 dB`）与 `T-Mimi` 50k 步 `PESQ −0.67`，明示声码器须守住 FP16 红线。**退化极限**：当 $\alpha_{\mathrm{snk}} \to 0^+$ 时，$\frac{1}{\alpha_{\mathrm{snk}}}\sin^2(\alpha_{\mathrm{snk}} x) \approx \alpha_{\mathrm{snk}} x^2 \to 0$，函数退化为恒等映射，相位放大消失。
 
 Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text{–}12}$ + 线性波形头 $L$）以严格分层 QAT 证实了上述规律（完整训练 §4.2.2 与 50k 步表 2 口径隔离见 [`docs/source-authority.md`](../docs/source-authority.md)）：
 
@@ -568,11 +602,12 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
 
 同方向上，**`BitTTS`**（`arXiv:2506.03515`）用 1.58-bit 三值 QAT 将 JETS 从十进制 `25.66 MB` 压至 `4.39 MB`（MOS 从 `3.75` 降至 `3.09`，仍远胜缩通道 32-bit 小模型的 `1.20`）。
 
-> **现场试听对照（组 A · 声码器精度悬崖，16 kHz / 2.56 s，基于真实英文女声母源 `en_female_clean.wav` 衍生，共享增益 `1.1357`，试听前请调低音量）**
+> **现场试听对照（组 A · 声码器精度悬崖）**：本组锚定式 `(14-13)` `Snake` 二阶谐波放大，16 kHz / 2.56 s，基于真实英文女声母源 `en_female_clean.wav` 衍生，共享增益 `1.1357`（试听前请调低音量）。
 >
 > - **FP32 干净参考**：[ch13_ref_fp32_speech.wav](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)
 > - **混合精度（内 INT8 + 尾 FP32）**：[ch13_vocoder_mixed_int8_fp32tail.wav](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav)（SI-SDR `34.72 dB`，杂散 `-21.28 dB`）
-> - **全 INT4 声码器反例**：[ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)（SI-SDR `7.43 dB`，金属蜂鸣 `+5.10 dB`；元音持续段叠加明显高频金属嗡鸣与毛刺）
+> - **全 INT4 声码器反例**：[ch13_vocoder_full_int4_buzz.wav](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav)（SI-SDR `7.43 dB`，金属蜂鸣 `+5.10 dB`）
+> - **三步盲听法**：① 先听 FP32 参考，记住元音持续段的温润质感；② 切到混合精度，确认内层压到 INT8 只要守住尾层 FP32 仍近乎无损；③ 最后点全 INT4 反例，紧盯元音长音段立刻冒出的高频金属嗡鸣与毛刺，与式 `(14-13)` 的二倍频杂散一一印证。
 
 ![图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照](../figures/fig61_ch12_hetero_quant_tmimi.png)
 
@@ -592,6 +627,11 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
   <div class="sim-embed-stage"></div>
 </div>
 
+> **Lab 6 三步互动剧本（从听破音到算清 MoE 并发账）**：
+> 1. **亲耳验证全 INT4 金属蜂鸣**：展开上方 Lab 6（默认 Tab 6A），直接点击 **`反例 A · 全 INT4 声码器与合成蜂鸣（6A）`** 并播放音频，听见 `Snake` 量化悬崖导致的刺耳蜂鸣（PESQ 跌至 `2.32`）；
+> 2. **一键体会低成本救场**：勾选 **`声码器 FP16 保护开关`**，观察总显存增量不到 `0.3 GiB`，而声码器音质瞬间回到无损区；
+> 3. **切换架构验算并发上限**：在模型栏点选 **`30B-A3B MoE (3.3B Active)`**，配合调整 LLM 精度（如 FP8 / 1.6-bit 三值），实时核对单卡显存容量墙与 HBM 带宽并发上限的联动变化。
+
 > **三子系统异构量化生产配比律与失效边界**：① **Thinker 骨干**：云端首选 FP8/INT8，端侧可用 W4A16 / `Q4_K_M`（极端体积可用 1.6-bit 三值），凡涉情绪交互须加跑副语言探针；② **Talker 与音频编码器**：守住 FP16/BF16、FP8 或动态 INT8（QAT 下 `W4A8`），避开 `W4A4`；③ **编解码器解码端与声码器**：权重仅占全栈 `1%–6%`，生产默认 **FP16/FP32**，仅手机极紧内存下用 `T-Mimi` 方案（内层 8-bit QAT + 末两层与线性头 FP32）。
 
 ---
@@ -606,13 +646,17 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
 
 ### 14.4.1 少步流匹配蒸馏（`1–4 NFE`）：从弯曲螺旋飞出到 MeanFlow / LSD
 
-标准流匹配学的是瞬时切向速度 $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau)$。在弯曲速度场上强行砍成 2 步 Euler 积分，就像蒙眼沿切线冲出盘山弯道——在 `E14-12` 的二维内旋弯道玩具例（向目标螺旋收敛的速度场，角速度 $\omega=2.4$、衰减率 $\lambda=1.6$，完整方程见文末 `E14-12`）中，2 步 Euler 单步放大因子达 `1.217 > 1`，末端误差高达 **`2.99541`**（16 步中点法为 `0.007787`），而直接学习“从 $\tau_{\mathrm{src}}$ 直抵 $\tau_{\mathrm{dst}}$ 的平均弦速度或流映射”（Consistency、Shortcut、MeanFlow、LSD）可将误差压至机器零并免去 CFG 双倍前向。
+标准流匹配学的是瞬时切向速度 $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau)$。在弯曲速度场上强行砍成 2 步 Euler 积分，就像蒙眼沿切线冲出盘山弯道——在 `E14-12` 的二维内旋弯道玩具例（向目标螺旋收敛的速度场，角速度 $\omega=2.4$、衰减率 $\lambda=1.6$，完整方程见文末 `E14-12`）中，2 步 Euler 单步放大因子达 `1.217 > 1`，末端误差高达 **`2.99541`**（16 步中点法为 `0.007787`）。
 
-> **现场试听对照（组 C · 少步 ODE 蒸馏，16 kHz / 2.56 s，基于真实英文女声母源 `en_female_clean.wav` 衍生，共享增益 `1.1806`，试听前请调低音量）**：16 步中点参考 [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav)｜朴素 2 步 Euler 崩塌反例 [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav)（SI-SDR `-19.68 dB`，潜空间均 L2 误差 `4.3203`，轨迹过冲致频谱坍塌发闷）｜2 步 MeanFlow 蒸馏 [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav)（SI-SDR `18.88 dB`，潜空间 L2 误差 `0.0`，步数砍 `8×` 清晰还原）。
+三大新一代少步蒸馏路线用三种互补直觉把弯道拉直、同时吸收掉 CFG 双倍前向：① **Shortcut 模型**靠“走一大步 $2\delta$ 的平均速度，必须等于先走两小步 $\delta$ 速度的均值”做二元自洽训练；② **MeanFlow**直接学习任意起止时刻 $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$ 之间的区间平均弦速度，把盘山弯道化成两点间一条直线（`IntMeanFlow` 进一步用积分均速省去显存吃重的 JVP 反向传播）；③ **拉格朗日自蒸馏（LSD）**干脆跳过教师模型，自洽拟合一步直达终点的端到端流映射，驱动 `Pocket-TTS` 在 M4 双核 CPU 上跑出 `6×` 实时。
+
+> **现场试听对照（组 C · 少步 ODE 蒸馏）**：本组锚定式 `(14-17)` 与 `E14-12` 螺旋弯道过冲，16 kHz / 2.56 s，基于真实英文女声母源 `en_female_clean.wav` 衍生，共享增益 `1.1806`（试听前请调低音量）。① 先听 16 步中点参考 [ch13_ode_16step_reference.wav](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) 建立清晰声学基准；② 再听朴素 2 步 Euler 崩塌反例 [ch13_ode_2step_naive_euler_collapse.wav](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav)（SI-SDR `-19.68 dB`，潜空间均 L2 误差 `4.3203`），听辨轨迹切线过冲导致的严重发闷失真；③ 最后切到 2 步 MeanFlow 蒸馏 [ch13_ode_2step_meanflow_clean.wav](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav)（SI-SDR `18.88 dB`，潜空间 L2 误差 `0.0`），确认步数砍 `8×` 仍清晰还原。
 
 ![图62 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照](../figures/fig62_ch12_fewstep_distill_nfe.png)
 
-**三问读懂图 62**：① **左图 `(a)` 中未蒸馏红点线为何跌落？** 标准 OT-CFM + CFG 需 `16–32 NFE` 才越过准无损线，砍至 `2 NFE` 质量骤崩；`IntMeanFlow` 与 `Kyutai LSD` 在绿色 `2–4 NFE` 甜点区即紧贴上限；② **右图 `(b)` 中 16 步为何无法实时？** 带 CFG 的 16 步共 `32 NFE`，按 `3.2 ms/NFE` 算耗时 `102.4 ms`，相对 `80 ms` 帧移达 `RTF = 1.28 > 1`；蒸馏至 `2 NFE` 与 `1 NFE` 后分别降至 `0.08`（`12.5×` 实时）与 `0.04`（`25.0×` 实时，总提速 **`32.0×`**）；③ **线上为何首选 `2–4 NFE` 而非盲追 1 步？** 1 步在强背景音效与宽带摩擦音上易轻微发哑，`2–4 NFE` 已留足 `6×–12×` 实时余量。
+**三问读懂图 62**：① **先认清两图坐标轴与曲线分叉**：左图 `(a)` 横轴为采样前向次数 `NFE`（`1`～`32` 对数刻度）、纵轴为合成感知质量代理分；红点线（未蒸馏 OT-CFM + CFG）需 `16–32 NFE` 才越过准无损线，砍至 `2 NFE` 质量骤崩；绿/蓝实线（`IntMeanFlow` 与 `Kyutai LSD`）在绿色 `2–4 NFE` 甜点区即紧贴上限；② **右图 `(b)` 看横轴方案对比与纵轴实时率 `RTF`**：带 CFG 的 16 步共 `32 NFE`，按 `3.2 ms/NFE` 算耗时 `102.4 ms`，相对 `80 ms` 帧移达 `RTF = 1.28 > 1`（红柱越过实时红线）；蒸馏至 `2 NFE` 与 `1 NFE` 后分别降至 `0.08`（`12.5×` 实时）与 `0.04`（`25.0×` 实时，总提速 **`32.0×`**）；③ **线上为何首选 `2–4 NFE` 而非盲追 1 步？** 1 步在强背景音效与宽带摩擦音上易轻微发哑，`2–4 NFE` 已留足 `6×–12×` 实时余量。
+
+> **流时间方向切换提示（与第 13 章相反，展开公式前请先看）**：上一章 [第 13 章 §13.2.4](13_audio-reinforcement-learning.md#sec-13-2-4) 的 `FlowTTS-GRPO / DiffusionNFT` 沿用逆向去噪时间 $\tau = 1$（纯噪声）$\to 0$（清晰语音）；**本节下方全部公式（式 `14-14`～`14-18`）回切为与 [第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 一致的正向流时间 $\tau = 0$（纯噪声）$\to 1$（目标语音）**，遵循全局符号 `N2`（起止流时刻 $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$）与 `N5`（引导强度 $w_{\mathrm{cfg}} \ge 1$）。
 
 <details data-pdf-mode="open-compact">
 <summary>进阶展开：五大少步蒸馏数学族推导（式 14-14 至 式 14-18）与代表系统对照</summary>
@@ -817,11 +861,16 @@ $$
 
 ### 14.5.2 2026-12 端侧运行时栈与超轻量音频模型锚点
 
-截至 `2026-12-25`，端侧语音与全模态部署已形成“桌面跨厂商 GPU + 移动端原生 NPU + 浏览器 WebGPU + 超轻量端侧模型”四层格局（完整框架与 20+ 模型全表归档于 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)）：
+截至 `2026-12-25`，端侧语音与全模态部署已收敛为三条清晰工程主线：**跨平台离线/WebGPU 运行时**（让无 CUDA 的笔记本、手机与浏览器都能跑通流式转写与语音合成）、**手机原生 PLE 卸载多模态**（通过每层嵌入卸载把活跃内存锁死在 `1.5–3.0 GiB` 红线内），以及**十兆到数百兆级超轻量端侧语音模型**（借助 `1.6-bit` 三值量化或紧凑声学网络直出实时波形）。完整版本迭代清单、体积实测与生态锚点收于下方折叠速查（全表归档见 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)）。
+
+<details data-pdf-mode="open-compact">
+<summary>2026-12 端侧运行时版本更新与超轻量语音模型实测清单</summary>
 
 - **跨平台语音运行时大更新**：**`whisper.cpp v1.8.3`**（MIT）大幅强化跨厂商 **Vulkan 后端（实测最高达 `12×` 加速）**，让 AMD/Intel 核显与普通笔记本脱离 CUDA 即可高速跑离线转写；**`sherpa-onnx v2.0.x`**（Apache-2.0）统一离线流式 ASR（Zipformer/SenseVoice/Parakeet）、TTS（Kokoro/Matcha）、说话人日志与 Silero VAD，覆盖 12+ 语言绑定与嵌入式 Linux；**`ExecuTorch`**（BSD-3-Clause）通过 `torch.export` 原生支持 Whisper、Gemma 3n、Voxtral、Parakeet 与轻量化 TTS 音频管线，直连 XNNPACK、CoreML、Qualcomm QNN 与 Vulkan；**`LiteRT-LM`**（`0.20.2` 修复开源构建 Apple Silicon Metal 子图缓冲超限）与其浏览器端 **`LiteRT-LM.js`**（Apache-2.0，基于 WebGPU）分别覆盖手机与零服务端隐私网页推理。
 - **手机原生多模态标杆**：**Gemma 3n**（E2B/E4B）借 **PLE（每层嵌入卸载，把庞大的词表嵌入表放进外存按需读取、不挤占活跃计算内存）**将活跃内存压至 `1.5–3.0 GiB`（`E14-18` 实算 E4B 为 `2.726 GiB`）；全面 **Apache-2.0** 的 **Gemma 4**（`arXiv:2607.02770`）须留意模态边界——仅 `E2B`、`E4B` 与 `12B Unified` 支持原生音频，`26B-A4B / 31B` 为纯图文模型。
 - **超轻量端侧语音标杆**：**`KittenTTS 2`** 以 `1.6-bit` 三值量化将 1.7B TTS 压至整包仅 **`~492 MB`（十进制，`~469 MiB`）**（16 语 115 音色）；**`Gradium Phonon`**（`2026-12-15`）将 `4.5M/6.8M/13M` 声学模型配 `2.7M` 编解码器扩至 15 语，总下载体积低至 **`11.5 MB`（十进制，`~11.0 MiB`）**；另有 **Kokoro-82M**（Apache-2.0，WebGPU 直跑）、**Kyutai Pocket-TTS**（100M，M4 双核 CPU `6×` 实时、`~200 ms` TTFA）、**Moonshine Tiny**（27M，TTFT `~50 ms`）与 **SenseVoice-Small**（234M）。
+
+</details>
 
 > **端侧四层商业许可雷区速查（完整 `L01–L29` 审计见[第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)、[`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [`2026-12.json`](../reports/snapshots/2026-12.json)）**：`Higgs Audio v2/v3`（`L16`）权重含非商/年活限制；`KittenTTS 2`（Stellon Labs Community License，`< 1M USD` 年营收）与 `Supertonic-3`（Open RAIL-M）代码开源但权重受限（`L22`）；`Kyutai Pocket-TTS` 为门控 `CC-BY-4.0`（商用洁净，需署名）；`Liquid AI LFM2/3-Audio`（`L15`）与 `Stable Audio Open Small`（`L17`）免费商用上限分别为 `10M USD` 与 `1M USD` 年营收。商用零风险基线优先选 `Gemma 4` 音频子集、`Kokoro-82M`、`NeuTTS Air` 与 `sherpa-onnx` 配 Apache-2.0/MIT 权重。
 
@@ -841,7 +890,7 @@ $$
 
 ![图64 端侧与边缘全模态部署内存占用与延迟全景及 llama.cpp-omni 双水位滑窗 KV 锯齿控制](../figures/fig64_ch12_edge_llamacpp_ram_latency.png)
 
-**三问读懂图 64**：① **左图 `(a)` 三条竖虚线划出哪三道设备门槛？** `4 GiB` 手机线内坐落 `T-Mimi`（`65.5 MiB / 4.4 ms`）、`Pocket-TTS`（`0.25 GiB / 200 ms`）与 `Gemma 3n / 4`（`2.2–3.1 GiB / 260–290 ms`，第 15 章轻量 E2B 单块口径 `49–55 ms`）；`Orin Nano 8 GiB` 与 `16 GiB` 桌面线右侧为 9B 全双工 `llama.cpp-omni`（`9.8–10.6 GiB`，`520–620 ms`）；② **右图 `(b)` 的锯齿说明什么？** 红虚线无淘汰很快破万 OOM，绿实线在 `4000 → 3500` 双水位间循环左移支撑无限长对话；③ **纯语音与音视频速率有何差异？** 右图按纯语音约 `17 tok/s` 在 `220 s` 首次触顶，`E14-17` 接入 `100 tok/s` 多模态流后 `38 s` 即首次触顶，机制完全一致。
+**三问读懂图 64**：① **先看左图 `(a)` 横纵轴与三道设备竖线**：横轴为活跃内存占用（`GiB`，对数刻度，越左越轻）、纵轴为单次响应或块延迟（`ms`，越下越快）；`4 GiB` 手机红线内坐落 `T-Mimi`（`65.5 MiB / 4.4 ms`）、`Pocket-TTS`（`0.25 GiB / 200 ms`）与 `Gemma 3n / 4`（`2.2–3.1 GiB / 260–290 ms`，第 15 章轻量 E2B 单块口径 `49–55 ms`）；`Orin Nano 8 GiB` 与 `16 GiB` 桌面线右侧为 9B 全双工 `llama.cpp-omni`（`9.8–10.6 GiB`，`520–620 ms`）；② **右图 `(b)` 看通话时长横轴与缓存 token 纵轴**：红虚线无淘汰很快破万 OOM，绿实线在 `4000 → 3500` 双水位间锯齿循环左移，支撑无限长对话；③ **纯语音与音视频速率有何差异？** 右图按纯语音约 `17 tok/s` 在 `220 s` 首次触顶，`E14-17` 接入 `100 tok/s` 多模态流后 `38 s` 即首次触顶，机制完全一致。
 
 云端 FP8 与端侧量化一键复现配方详见 Layer-2 实战手册 [**手册 07（HB-07）工坊 2 §3.4**](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -872,6 +921,16 @@ $$
 | **激进 1 步蒸馏与朴素连续早退** | 轨迹笔直的短句稳态声学场景 | 未蒸馏 2 步 Euler 飞离弯曲流形；无刷新连续早退导致 KV 声学漂移逼近 `1.0` | 生产取 `2–4 NFE` MeanFlow/LSD 甜点区；早退配 `SPAR-K` 周期全深刷新 |
 | **无 RoPE 平移滑窗与盲导 NPU** | 极短单轮问答或纯 CPU 推理 | 驱逐旧 KV 漏做 $-N_{\mathrm{disc}}$ 左移产生 `2.65` 相位空洞；ANE/QNN/APU 盲导 INT4 或频谱算子引发静默回落 | `4000/3500` 双水位 + RoPE 同步左移；核验逐算子落核，前端频谱显式异构切分 |
 
+#### 云端 + 端侧一页终极部署决策卡
+
+| 目标部署形态 | 首选推理引擎 / 运行栈 | 三子系统量化配比 | 核心延迟 / 显存控制手段 | 第一防雷检查项 |
+|---|---|---|---|---|
+| **云端百亿全模态高并发** | `vLLM-Omni` / `SGLang-Omni v0.3.0` | Thinker `FP8` + 编码器 `FP8/BF16` + 声码器 `FP16` | 三池跨卡解耦 + SHM/NCCL 零拷贝 + 3:1 混合注意力 | 同算 `min(BW, VRAM)`，防 44 B WAV 头假 TTFB |
+| **云端 1B–7B 严格 SLO 单卡** | `VoxServe`（CUDA Green Contexts） | 主干 `FP8/INT8` + 声码器 `FP16` | `100/32 SM` 空间切分 + 全卡 `132 SM` 紧急车道 | 关闭同步宿主气泡，监控 p99 `ICL` 与 `Goodput` |
+| **端侧笔记本 / 桌面 9B 全双工** | `llama.cpp-omni`（五份独立 GGUF） | Thinker `Q4_K_M` + Talker/编码器/声码器 `FP16` | 三线程异步流水 + `4000/3500` 滑窗 KV + RoPE 左移 | 核验 `-N_disc` 左移，防 ANE 4-bit 静默回落 |
+| **手机 / 车载 `<= 3 GiB` 离线** | `ExecuTorch` / `LiteRT-LM` / `TRT-Edge-LLM` | 主干 `INT4/PLE` + 编码器 `W4A8/INT8` + `T-Mimi` 末层 `FP32` | `2–4 NFE` MeanFlow/LSD + 频谱前端显式拆 CPU | 必测热节流降频、4–7 kHz 擦音与情感探针 |
+| **零安装浏览器隐私语音** | `LiteRT-LM.js`（WebGPU）/ `sherpa-onnx` | `Kokoro-82M` / `Moonshine Tiny`（`<= 1 GiB` 配额） | `IndexedDB` 缓存权重 + `AudioWorklet` 独立音频线程 | 核对商用许可（避 `L16/L22` 非商或营收上限） |
+
 <a name="sec-14-6-2"></a>
 
 ### 14.6.2 8 段确定性零 GPU 试听音频总清单（同组共享增益校验）
@@ -893,10 +952,11 @@ $$
 
 ### 14.6.3 18 道零 GPU 练习（E14-01 ～ E14-18）
 
-全部 18 道确定性练习由 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py) 离线复现（运行 `< 0.5 s`）：
+全部 18 道确定性练习推荐通过统一教学入口 `scripts/omni_lab.py` 按题号带步进追踪（`--trace`）复现（底层位于 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)，全量运行 `< 0.5 s`）：
 
 ```bash
-.venv/bin/python -m codes.chapters.ch13.chapter13_experiments
+.venv/bin/python scripts/omni_lab.py run E14-01 --trace
+.venv/bin/python scripts/omni_lab.py run ch14 --list
 .venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --check
 ```
 
@@ -1091,7 +1151,12 @@ H100 SXM 的 HBM3 带宽为 $3.35\ \mathrm{TB/s}$，FP16 与 FP8 稠密峰值算
 
 </details>
 
-> **下一章阅读导航**：打通流式引擎、异构量化与端侧部署后，进入 **[第 15 章：数据集、定量榜单、评测红线与系统选型验收](15_evaluation-benchmarks-selection.md)**，落实四条音频评测红线与四层商用许可证签收。
+> **本章如果只记住 3 件事**
+> 1. **解码看带宽、并发取短板、实时看帧移**：单路流式解码深陷 HBM 带宽墙（H100 算力利用率 `< 1%`）；多并发必须同算 `min(C_max^BW, C_max^VRAM)` 并统一十进制/二进制单位；监控紧盯首帧可播 PCM（`TTFA`）、帧移归一化 `RTF` 与块间抖动 `ICL`，避开 44 B WAV 头幻觉与延迟雪球。
+> 2. **三子系统异构量化铁律不可一刀切**：Thinker 可压 FP8/`Q4_K_M`/1.6-bit 三值（须测情感盲点），音频编码器守住 `W4A8/INT8` 防 4–7 kHz 擦音糊化，占重仅 `1%–6%` 的声码器默认守住 **FP16**（或 `T-Mimi` 末层 FP32）避开 `Snake` 金属蜂鸣悬崖。
+> 3. **少步、动态与滑窗把全模态装进端侧**：云端走三池解耦或单卡 `100/32 SM` 切分；流匹配蒸馏取 `2–4 NFE` 甜点区、`SPAR-K` 周期全深刷新防漂移；端侧靠 `4000/3500` 双水位滑窗 KV 加 `-N_disc` RoPE 左移实现无限长实时交互。
+>
+> **下一章阅读导航**：引擎跑顺、显存省够之后，真正的上线闸门才刚刚开始——**同一段合成语音换个听测面板绝对 MOS 能凭空差 `0.83` 分、单边归一化错配能凭空炸出 `+68 pp` 假 WER、首页标着 MIT 的热门模型却因底层非商语料遗传在法务评审被一票否决**。下一章进入 **[第 15 章：数据集、定量榜单、评测红线与系统选型验收](15_evaluation-benchmarks-selection.md)**，亲手拆除这三大评测与合规暗雷。
 
 ---
 

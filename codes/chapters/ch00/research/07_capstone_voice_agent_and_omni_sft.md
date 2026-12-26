@@ -2,6 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../research_en/07_capstone_voice_agent_and_omni_sft.md)
 
+> **初学者四问导读卡**
+>
+> - **什么时候看这篇**：已了解前面各章核心概念，准备把零散组件串成可上线的亚 400 ms WebRTC 语音智能体，或走一遍从数据清洗到微调审计部署的完整闭环时看这篇。
+> - **看完能解决什么**：先零费用跑通 6 份本地干跑与自动化红线审计脚本，再按标准目录树搭建真实 WebRTC + Remote MCP 通话管线与双语 Omni LoRA 微调部署。
+> - **10 分钟最小跑通路径**：无需任何 GPU 或云端 API Key，直接按 §1.4 的 `Stage A` 在根 `.venv` 里依次跑通 `phantom_rollback.py`、`stereo_forensics.py` 与 `tier0_ws1_dry_run.py`。
+> - **什么情况可以先跳过**：如果你只关注单一底层模块（如只看编解码器或单条训练配方），可先跳去 `HB-01`～`HB-04`，等做整机系统联调和上线验收时再回到本篇。
+
 > **信息截止日期：2026-12-25**。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 `ms-swift` LoRA 微调、四条红线审计与云边量化部署。
 >
 > **环境与证据**：命令均在独立 `uv` 环境中运行，不改根目录零 GPU `.venv`。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可同步 [`SOURCES.lock.json`](../SOURCES.lock.json)（268 个锁定仓库）与 [HB-06](06_benchmarks_errata_and_licenses.md) `L01`–`L29` 四层许可总账。
@@ -16,8 +23,8 @@
 
 | 实战环节 | 串联章节与手册 | 验证核心原理 |
 | :--- | :--- | :--- |
-| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 0–02`、`Ch 4–05`、`Ch 9–10`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
-| **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 9–10`、`Ch 15`、`Ch 16`、`Ch 22` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
+| **实战一 · 2.1–2.2** 隔离环境、回滚与 AEC3 | `Ch 9–10`、`Ch 16`、`Ch 22`、[HB-04](04_serving_edge_and_voice_agents.md) | `conversation.item.truncate` 同步已播毫秒；Chromium/iOS/HFP 客户端回声治理 |
+| **实战一 · 2.3–2.4** WebRTC + MCP 与取证 | `Ch 0–02`、`Ch 4–05`、`Ch 9–10`、`Ch 15` | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳；ERLE 查回声与防 $O(K^2)$ 账单 |
 | **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 2`、`Ch 4`、`Ch 11`、`Ch 15`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；`L01`–`L29` 四层许可零 `NC`/`GPL-3.0` |
 | **实战二 · 3.2** `ms-swift` LoRA 回放 | `Ch 3–04`、`Ch 11`、`Ch 12–13`、[HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` 帕累托膝点抑语音税；ZeRO-3 设 `ENABLE_AUDIO_OUTPUT=0` |
 | **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 7–08`、`Ch 14–15`、`Ch 16`、`Ch 3 §3.3.4`、`Ch 20–22` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
@@ -26,7 +33,7 @@
 
 | 硬件档位 | 典型配置 | 实战一范围 | 实战二范围 |
 | :--- | :--- | :--- | :--- |
-| **Tier 0 · CPU 零费用干跑** | 笔记本 CPU（16 GiB RAM，零 API Key） | §2.3–§2.5 零 API Key 本地干跑闭环（回滚 + 模拟异步 MCP + 合成双声道取证） | §3.1–§3.3 本地干跑清洗、MinHash、MER、四红线与许可审计（零 GPU） |
+| **Tier 0 · CPU 零费用干跑** | 笔记本 CPU（16 GiB RAM，零 API Key） | §2.2、§2.4–§2.5 零 API Key 本地干跑闭环（回滚 + 合成双声道取证 + 模拟异步 MCP） | §3.1–§3.3 本地干跑清洗、MinHash、MER、四红线与许可审计（零 GPU） |
 | **Tier 1 · 单卡 24 GiB** | 1×RTX 4090 / L4 / A10G | 本地 ASR/TTS 节点 + 实战一闭环 | `Qwen2.5-Omni-7B` LoRA（`r=16`, BF16）或 `Qwen3-ASR-1.7B` 单卡微调与 FP8 |
 | **Tier 2 · 多卡集群** | 2×48 GiB L40S / 2×80 GiB H100 | 多路压测与双脑解耦部署 | `Qwen2.5-Omni-7B` / `Fun-Audio-Chat-8B` ZeRO-2/3 + 解耦 `vLLM-Omni`/`SGLang-Omni` |
 
@@ -42,15 +49,15 @@
 - **四组零 GPU 前置微实验**：依次演练 `ch09` `E11-03`（MinHash LSH 召回与去重阈值）、`ch10` `E12-02`（文本回放与语音税防遗忘）、`ch11` `E09-02`（施密特双门限 VAD 滞回与防抖）与 `ch12` `E10-05`；可附加 `generate_ch12_audio --custom-loss-rate 0.15` 试听 15% 丢包下的 PLC 补偿劣化（命令索引见 [HB-05](05_exercises_audio_and_labs.md)）。
 - **两座浏览器实验台**：先在 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 拖动 `RTF_tts` 与打断时刻观察幻影文本占比，再在 [Lab 6](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) 对照 `INT4` 量化击穿声码器末层的失真边界。
 
-为彻底避免跨文件导入失败（例如未保存 §2.3 就直接运行 §2.2 触发 `ModuleNotFoundError`），请按以下目录树与**保存顺序**创建本地工作区：
+按正文阅读与依赖顺序创建本地工作区目录树（先保存 §2.2 `phantom_rollback.py`，再保存导入它的 §2.3 `voice_agent_mcp.py`）：
 
 ```text
 ~/omni-capstone/
 ├── ws1/
-│   ├── phantom_rollback.py        # [必先保存] 来自 §2.3；被 voice_agent_mcp.py 导入
+│   ├── phantom_rollback.py        # 来自 §2.2；先保存，供 §2.3 voice_agent_mcp.py 导入
+│   ├── voice_agent_mcp.py         # 来自 §2.3；Tier-1/2 实时 Pipecat WebRTC 管线
 │   ├── stereo_forensics.py        # 来自 §2.4；零 API Key 双声道 V2V/ERLE/缓存审计
-│   ├── tier0_ws1_dry_run.py       # 来自 §2.5；零 API Key 异步 MCP 心跳与 900 ms 回滚干跑
-│   └── voice_agent_mcp.py         # [后置启动] 来自 §2.2；Tier-1/2 实时 Pipecat WebRTC 管线
+│   └── tier0_ws1_dry_run.py       # 来自 §2.5；零 API Key 异步 MCP 心跳与 900 ms 回滚干跑
 └── ws2/
     ├── curate_bilingual.py        # 来自 §3.1；质量/削波/MinHash/四层许可门禁
     ├── qwen25_omni_bilingual_lora.yaml  # 来自 §3.2；Stage 2 YAML（加载 output/stage1_aligner）
@@ -58,7 +65,7 @@
     └── audit_four_red_lines.py    # 来自 §3.3；四条红线 + 第五合规门禁自动化审计
 ```
 
-> **保存与导入顺序提示**：§2.3 `phantom_rollback.py` 必须与 §2.2 `voice_agent_mcp.py` 置于同一目录 `ws1/`，或通过 `PYTHONPATH=~/omni-capstone/ws1` 暴露模块路径。Tier-0 阶段无需安装 `pipecat-ai` 或准备云端 Key，只需仓库根 `.venv` 即可依次跑通其余 6 份独立 Python 检查点。
+> **目录放置提示**：§2.2 `phantom_rollback.py` 与 §2.3 `voice_agent_mcp.py` 需置于同一目录 `ws1/`（或通过 `PYTHONPATH=~/omni-capstone/ws1` 暴露模块路径）。Tier-0 阶段无需安装 `pipecat-ai` 或准备云端 Key，只需仓库根 `.venv` 即可依次跑通其余 6 份独立 Python 检查点。
 
 ### 1.4 四阶段渐进通关路线与可运行检查点
 
@@ -75,10 +82,10 @@
 
 > **工坊一启动前检查与预期 PASS 输出（Workshop 1 Pre-Flight & Expected PASS Output）**
 >
-> - **Tier 0 零费用快速验通（推荐初学者第一步，耗时 `< 1 min`）**：无需任何云端 API Key，直接在仓库根 `.venv` 依次运行 §2.3 `phantom_rollback.py`、§2.4 双声道取证脚本与 §2.5 `tier0_ws1_dry_run.py`。
-> - **Tier 1/2 真实 WebRTC 通话前置**：在独立 `uv` 环境中装齐 §2.1 依赖，在 `.env` 填齐 `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*`，**先将 §2.3 保存为 `ws1/phantom_rollback.py`**（供 §2.2 导入），在终端 1 启动本地 MCP Server（监听 `http://127.0.0.1:8765/mcp`），再在终端 2 运行 §2.2 `voice_agent_mcp.py`。
+> - **Tier 0 零费用快速验通（推荐初学者第一步，耗时 `< 1 min`）**：无需任何云端 API Key，直接在仓库根 `.venv` 依次运行 §2.2 `phantom_rollback.py`、§2.4 双声道取证脚本与 §2.5 `tier0_ws1_dry_run.py`。
+> - **Tier 1/2 真实 WebRTC 通话前置**：在独立 `uv` 环境中装齐 §2.1 依赖，在 `.env` 填齐 `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*`，按顺序保存 §2.2 `ws1/phantom_rollback.py`，在终端 1 启动本地 MCP Server（监听 `http://127.0.0.1:8765/mcp`），再在终端 2 运行 §2.3 `voice_agent_mcp.py`。
 > - **预期 PASS 关键输出核对（Tier 0 实测基线）**：
->   - §2.3 回滚载荷：`generation_id = 1`，`truncate_event.audio_end_ms = 900`，`trimmed_assistant_turn` 含 `"[interrupted at 900 ms]"`；
+>   - §2.2 回滚载荷：`generation_id = 1`，`truncate_event.audio_end_ms = 900`，`trimmed_assistant_turn` 含 `"[interrupted at 900 ms]"`；
 >   - §2.4 双声道取证：`v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`，`barge_stop_p95_ms = 160.0`，`backchannel_fir = 0.0`，`erle_db = 21.58`，`cache_hit_ratio = 0.88`，`passed = true`；
 >   - §2.5 干跑闭环：`fillers_emitted = ["Checking now."]`，`stale_mcp_result.status = "superseded"`，`fresh_mcp_result.status = "ok"`，`dry_run_passed = true`。
 
@@ -103,13 +110,130 @@ MCP_SERVER_URL=http://127.0.0.1:8765/mcp
 EOF
 ```
 
-### 2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（`[C-隔离环境复现配方]`）
+### 2.2 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-外部 API 调用通常耗时 1～4 秒。下方 `voice_agent_mcp.py` 串联 WebRTC、`Silero VAD v5`、`Smart-Turn v3`、§2.3 的 `PhantomRollbackController` 与异步 Remote MCP。**运行前请务必先将 §2.3 代码块保存为同目录下的 `phantom_rollback.py`（见 §1.3 目录树）。**
+流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、`E22-09` / 排障卡 `C05`）。先将下方模块保存为 `ws1/phantom_rollback.py`，它既是零依赖 Tier-0 验通脚本（在根 `.venv` 直接运行 `python phantom_rollback.py`），也是下一节 §2.3 `voice_agent_mcp.py` 依赖的回滚核心模块：
 
-先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。若把只读查单扩展为需审批的操作，按 HB-04 §4.2 在改向后传入派发时保存的任务代际。播放端的打断计数不能替代任务代际。
+```python
+"""Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
+from __future__ import annotations
 
-接线示例需要适配器。生成回复时分配唯一 `item_id`，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 `played_ms`。播放端也要拦截过期的 `filler_generation`。可信打断即使早于首个播放帧，也使待处理的工具调用失效。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。
+from dataclasses import dataclass, field
+import json
+import time
+from typing import Any
+
+
+@dataclass
+class PhantomRollbackController:
+    history: list[dict[str, Any]] = field(default_factory=list)
+    active: dict[str, Any] | None = None
+    generation_id: int = 0
+    turns: dict[str, dict[str, Any]] = field(default_factory=dict)
+    pending_truncations: list[dict[str, Any]] = field(default_factory=list)
+
+    def start_turn(
+        self,
+        item_id: str,
+        text: str,
+        total_ms: int,
+        started_at_s: float | None = None,
+    ) -> None:
+        if not item_id or item_id in self.turns:
+            raise ValueError("Playback IDs must be unique")
+        self.active = {
+            "id": item_id,
+            "text": text,
+            "ms": max(1, total_ms),
+            "started_at_s": time.monotonic() if started_at_s is None else started_at_s,
+            "cut": False,
+        }
+        self.turns[item_id] = self.active
+        self.history.append({"role": "assistant", "item_id": item_id, "content": text})
+
+    def elapsed_played_ms(self, now_s: float | None = None) -> int:
+        if not self.active:
+            return 0
+        current_s = time.monotonic() if now_s is None else now_s
+        elapsed_ms = int(round(max(0.0, current_s - self.active["started_at_s"]) * 1000.0))
+        return min(elapsed_ms, self.active["ms"])
+
+    def on_barge_in(
+        self,
+        played_ms: int | None = None,
+        now_s: float | None = None,
+        *, item_id: str | None = None,
+    ) -> dict[str, Any] | None:
+        # Only the single-turn standalone example can omit the ID.
+        turn = self.active if item_id is None and len(self.turns) == 1 else self.turns.get(item_id)
+        if not turn or turn["cut"]:
+            return None
+        if played_ms is None:
+            if turn is not self.active:
+                return None
+            played_ms = self.elapsed_played_ms(now_s)
+        self.generation_id += 1
+        resolved_ms = played_ms
+        clamped_ms = max(0, min(int(resolved_ms), turn["ms"]))
+        turn["cut"] = True
+
+        total_chars = len(turn["text"])
+        keep_chars = int(round(total_chars * (clamped_ms / float(turn["ms"]))))
+        spoken_prefix = turn["text"][:keep_chars].rstrip()
+        if keep_chars < total_chars:
+            spoken_prefix = f"{spoken_prefix} [interrupted at {clamped_ms} ms]".strip()
+
+        for msg in reversed(self.history):
+            if msg.get("item_id") == turn["id"]:
+                msg["content"] = spoken_prefix
+                break
+
+        truncate_event = {
+            "type": "conversation.item.truncate",
+            "item_id": turn["id"],
+            "content_index": 0,
+            "audio_end_ms": clamped_ms,
+        }
+        self.pending_truncations.append(truncate_event)
+        return truncate_event
+
+
+if __name__ == "__main__":
+    controller = PhantomRollbackController()
+    controller.start_turn(
+        item_id="turn_001",
+        text="Your order 42 is scheduled for delivery tomorrow between nine and eleven.",
+        total_ms=6000,
+    )
+    event = controller.on_barge_in(played_ms=900)
+    assert event is not None and event["audio_end_ms"] == 900
+    assert "[interrupted at 900 ms]" in controller.history[-1]["content"]
+    print(
+        json.dumps(
+            {
+                "generation_id": controller.generation_id,
+                "truncate_event": event,
+                "trimmed_assistant_turn": controller.history[-1]["content"],
+            },
+            indent=2,
+        )
+    )
+```
+
+客户端封堵三类回声陷阱（JS 源码见 [HB-04](04_serving_edge_and_voice_agents.md) §7.3）：**Chromium Bug 687574** 经 `MediaStreamAudioDestinationNode` 接隐藏且 `muted=false` 的 `<audio>` 恢复 AEC3 参考；**iOS** 设 `.playAndRecord` + `.voiceChat` + `.defaultToSpeaker` 并前 1.5 s 渐强；**蓝牙 HFP** 切 8 kHz CVSD 时重标定 VAD 底噪并切窄带 ASR。
+
+### 2.3 全双工管线、幻影回滚接线与非阻塞 Remote MCP（`[C-隔离环境复现配方]`）
+
+外部 API 调用通常耗时 1～4 秒。下方 `voice_agent_mcp.py` 直接导入上一步保存的 `phantom_rollback.py`，串联 WebRTC、`Silero VAD v5`、`Smart-Turn v3` 与异步 Remote MCP。
+
+启动通话前，先按 [HB-04](04_serving_edge_and_voice_agents.md) §7.2 跑起本地查单夹具并确认其返回 `18` 分钟的模拟结果。通话中遇到慢查询时，系统会在 `350 ms` 后播报第一句垫话，此后每 `3 s` 播报一次，直到查单完成、超时或被用户打断；若请求在中途过期，回调只返回 `superseded` 状态用于记账，播放端在开口前仍须再次核对代际号。若后续把只读查单扩展为需要审批的写操作，须按 [HB-04](04_serving_edge_and_voice_agents.md) §4.2 在改向后显式传入派发时记下的任务代际，不要用播放端打断计数替代任务代际。
+
+接入真实业务时，还需配合回复适配器守住四条契约：生成回复时为助手消息和对应整条 TTS 帧写入同一个唯一 `item_id`；收到打断帧时同时带回该 `item_id` 与客户端实测 `played_ms`（缺标识或标识重复时不改写上下文，仅用经过时长估算的进度不可当作精确已播毫秒）；可信打断即便早于首帧播放，也应立刻使在途工具调用失效并拦截过期的 `filler_generation` 垫话；远端会话截断仍需显式发送事件并等待确认，实际帧路由、SDK 兼容性和设备行为须在目标环境独立核验。
+
+> **本文件核心骨架（`voice_agent_mcp.py` 干哪 3 件事）**
+> 1. **代际围栏与异步 MCP 桥（`GenerationFence` + `NonBlockingMCPBridge`）**：在后台调用 Remote MCP 并按 `0.35 s / 3.0 s` 播报垫话，一旦用户打断就递增代际号使旧结果失效。
+> 2. **帧级打断拦截与回滚接线（`BargeInFenceProcessor`）**：拦截 `InterruptionFrame` 与过期垫话，将 `played_ms` 传给 §2.2 的 `PhantomRollbackController` 同步截断 `LLMContext`。
+> 3. **Pipecat 实时管线装配（`main`）**：串联 `DailyTransport`、`DeepgramSTT`、`Silero VAD + Smart-Turn v3`、`OpenAILLM` 与 `CartesiaTTS`，组成完整 WebRTC 语音通道。
 
 ```python
 """Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback & non-blocking MCP."""
@@ -126,8 +250,8 @@ try:
     from phantom_rollback import PhantomRollbackController
 except ModuleNotFoundError as exc:
     raise ModuleNotFoundError(
-        "Save the §2.3 code block as phantom_rollback.py alongside voice_agent_mcp.py "
-        "(e.g. ws1/phantom_rollback.py) before running §2.2 (see HB-07 §1.3 & §2.3)."
+        "Save the §2.2 code block as phantom_rollback.py alongside voice_agent_mcp.py "
+        "(e.g. ws1/phantom_rollback.py) before running §2.3 (see HB-07 §1.3 & §2.2)."
     ) from exc
 
 from dotenv import load_dotenv
@@ -365,118 +489,6 @@ if __name__ == "__main__":
 
 > **Pipecat 帧流适配与时间戳截断说明**：在上方 `main()` 拓扑中，`BargeInFenceProcessor` 位于 `llm` 上游，因此可第一时间拦截 `InterruptionFrame` 与入队垫话，但看不到 `llm` 下游流式吐出的 `LLMTextFrame` 回复分片，且 `agg.assistant()` 位于 `transport.output()` 之后。生产落地须在 `llm` 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 `item_id` 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。
 
-### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
-
-流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、`E22-09` / 排障卡 `C05`）。**请先将下方模块保存为 `ws1/phantom_rollback.py`（供 §2.2 `voice_agent_mcp.py` 导入，勿与 §2.2 颠倒顺序）**，也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
-
-```python
-"""Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
-from __future__ import annotations
-
-from dataclasses import dataclass, field
-import json
-import time
-from typing import Any
-
-
-@dataclass
-class PhantomRollbackController:
-    history: list[dict[str, Any]] = field(default_factory=list)
-    active: dict[str, Any] | None = None
-    generation_id: int = 0
-    turns: dict[str, dict[str, Any]] = field(default_factory=dict)
-    pending_truncations: list[dict[str, Any]] = field(default_factory=list)
-
-    def start_turn(
-        self,
-        item_id: str,
-        text: str,
-        total_ms: int,
-        started_at_s: float | None = None,
-    ) -> None:
-        if not item_id or item_id in self.turns:
-            raise ValueError("Playback IDs must be unique")
-        self.active = {
-            "id": item_id,
-            "text": text,
-            "ms": max(1, total_ms),
-            "started_at_s": time.monotonic() if started_at_s is None else started_at_s,
-            "cut": False,
-        }
-        self.turns[item_id] = self.active
-        self.history.append({"role": "assistant", "item_id": item_id, "content": text})
-
-    def elapsed_played_ms(self, now_s: float | None = None) -> int:
-        if not self.active:
-            return 0
-        current_s = time.monotonic() if now_s is None else now_s
-        elapsed_ms = int(round(max(0.0, current_s - self.active["started_at_s"]) * 1000.0))
-        return min(elapsed_ms, self.active["ms"])
-
-    def on_barge_in(
-        self,
-        played_ms: int | None = None,
-        now_s: float | None = None,
-        *, item_id: str | None = None,
-    ) -> dict[str, Any] | None:
-        # Only the single-turn standalone example can omit the ID.
-        turn = self.active if item_id is None and len(self.turns) == 1 else self.turns.get(item_id)
-        if not turn or turn["cut"]:
-            return None
-        if played_ms is None:
-            if turn is not self.active:
-                return None
-            played_ms = self.elapsed_played_ms(now_s)
-        self.generation_id += 1
-        resolved_ms = played_ms
-        clamped_ms = max(0, min(int(resolved_ms), turn["ms"]))
-        turn["cut"] = True
-
-        total_chars = len(turn["text"])
-        keep_chars = int(round(total_chars * (clamped_ms / float(turn["ms"]))))
-        spoken_prefix = turn["text"][:keep_chars].rstrip()
-        if keep_chars < total_chars:
-            spoken_prefix = f"{spoken_prefix} [interrupted at {clamped_ms} ms]".strip()
-
-        for msg in reversed(self.history):
-            if msg.get("item_id") == turn["id"]:
-                msg["content"] = spoken_prefix
-                break
-
-        truncate_event = {
-            "type": "conversation.item.truncate",
-            "item_id": turn["id"],
-            "content_index": 0,
-            "audio_end_ms": clamped_ms,
-        }
-        self.pending_truncations.append(truncate_event)
-        return truncate_event
-
-
-if __name__ == "__main__":
-    controller = PhantomRollbackController()
-    controller.start_turn(
-        item_id="turn_001",
-        text="Your order 42 is scheduled for delivery tomorrow between nine and eleven.",
-        total_ms=6000,
-    )
-    event = controller.on_barge_in(played_ms=900)
-    assert event is not None and event["audio_end_ms"] == 900
-    assert "[interrupted at 900 ms]" in controller.history[-1]["content"]
-    print(
-        json.dumps(
-            {
-                "generation_id": controller.generation_id,
-                "truncate_event": event,
-                "trimmed_assistant_turn": controller.history[-1]["content"],
-            },
-            indent=2,
-        )
-    )
-```
-
-客户端封堵三类回声陷阱（JS 源码见 [HB-04](04_serving_edge_and_voice_agents.md) §7.3）：**Chromium Bug 687574** 经 `MediaStreamAudioDestinationNode` 接隐藏且 `muted=false` 的 `<audio>` 恢复 AEC3 参考；**iOS** 设 `.playAndRecord` + `.voiceChat` + `.defaultToSpeaker` 并前 1.5 s 渐强；**蓝牙 HFP** 切 8 kHz CVSD 时重标定 VAD 底噪并切窄带 ASR。
-
 <a name="sec-2-4"></a>
 
 ### 2.4 双声道取证、四层 QA 与前缀缓存核账（`[C-隔离环境复现配方]`）
@@ -488,6 +500,11 @@ if __name__ == "__main__":
 在已知用户静默且远端单讲的窗口内，另录同步、同增益的消除前麦克风回声。播放功率与残余功率比还含声路衰减。示例的消除前后幅度为 0.096 和 0.008，ERLE 为 20 log10(12)，约 21.58 dB。缺参照、残余静音或无有效窗时保留未验证状态。
 
 分别记录合成检查、实机回放、真人会话和辅助技术。每次登记输入、设备与声路、采样率、时钟、预热、网络、事件数、故障数与未测项。真人测试先获同意，仅留必要记录，指定删除责任人和期限。下例仅报告合成数据，两个交接点不足以推断线上尾延迟。
+
+> **本文件核心骨架（`stereo_forensics.py` 干哪 3 件事）**
+> 1. **双声道 20 ms 帧切分与交接配对（`handoff_gate`）**：按 `-38 dBFS` 划分用户与助手语段，区分短回馈词与真打断，并按线性插值统计 V2V 的 `p50/p95/p99`。
+> 2. **回声抑制与前缀缓存核账（`audit_samples`）**：在独立远端单讲窗内计算 `ERLE`（与消回声前参考比对），同时核验 `cached_tokens` 命中率与每分钟费用。
+> 3. **零 API 合成自检夹具（`demo_samples` + `__main__`）**：在纯 CPU 上生成 6 秒确定性双声道测试音频，一键验证全部五项门禁与 fail-closed 拦截逻辑。
 
 ```python
 """Workshop 1: Dual-channel stereo forensics & prefix-cache cost auditor."""

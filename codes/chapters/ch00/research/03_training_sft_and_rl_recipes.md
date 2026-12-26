@@ -2,6 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../research_en/03_training_sft_and_rl_recipes.md)
 
+> **初学者四问导读卡**
+>
+> - **什么时候看这篇**：学完正文第 11～13 章的数据清洗、抗遗忘微调与音频强化学习后，准备在单卡或多卡 GPU 上动手微调 `Qwen3-ASR` / `Qwen-Omni` 或排障 ZeRO-3 / GRPO 时看这篇。
+> - **看完能解决什么**：先在 3 条真实人声样本上用 10 分钟跑通完整单卡 LoRA 过拟合预检，并掌握 `ENABLE_AUDIO_OUTPUT=0` 死锁根因、GSPO/DAPO 开关与无填充序列打包配方。
+> - **10 分钟最小跑通路径**：直接执行 §1.1 的 3 样本预检脚本生成 `tiny_sft_3.jsonl` 并跑 30 步 `swift sft`（无 GPU 读者可先跑 §3.2 底部纯 CPU 奖励插件样例）。
+> - **什么情况可以先跳过**：如果你目前只需部署现成开源模型做推理或搭建 WebRTC 语音智能体，可先跳过本篇直接看 `HB-02` 或 `HB-04`。
+
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、[第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md)（多模态指令微调与离线偏好）、[第 13 章](../../../../chapters/13_audio-reinforcement-learning.md)（在线音频强化学习与全双工对齐）及 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。端到端双语 LoRA 综合实战详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
@@ -14,36 +21,41 @@
 
 ### 1.1 20 行 3 样本过拟合预检（Hello-World）
 
-先激活下方 §1.2 的 **Env A**，在仓库根目录运行这 20 行脚本，自动生成 `tiny_sft_3.jsonl`、校验音频时长与预期 12.5 Hz AuT token 长度，并打印下一步的单卡 30 步过拟合命令：
+先激活下方 §1.2 的 **Env A**，在仓库根目录运行这 20 行脚本。脚本直接读取仓库自带的 3 段完整真实人声母源（`assets/audio/real_voice/downloaded/`，权威语种与逐字转写均登记于 [`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)），自动生成 `tiny_sft_3.jsonl` 并核对预期 12.5 Hz AuT token 长度：
 
 ```python
 import json, pathlib, soundfile as sf
 
-# 1) 直接复用本仓库自带的 3 段确定性测试 WAV（无需额外下载语料）
+# 1) 直接复用仓库自带的 3 段完整真实人声母源，转写标签严格对齐 speech_sources.json
+#    其中 zh_female_clean.wav 为 ch00_pcm_16bit.wav 的完整母源，
+#    en_female_clean.wav 为 ch03_ref_clean.wav / ch03_rvq_q4_200bps.wav 的完整母源。
 samples = [
-    ("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", "三元音谐波共振峰测试句，16 比特清晰采样。"),
-    ("codes/chapters/ch03/audio/ch03_ref_clean.wav", "四元音与擦音清晰参考波形。"),
-    ("codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav", "四级残差量化重建语音样例。"),
+    ("assets/audio/real_voice/downloaded/zh_female_clean.wav", "zh-CN", "就在天空中也显出将到新年的气象来。"),
+    ("assets/audio/real_voice/downloaded/zh_male_clean.wav", "zh-CN", "但这桩古典，都是太虚幻境中之楼台亭阁。"),
+    ("assets/audio/real_voice/downloaded/en_female_clean.wav", "en", "Who dares denounce her ordered plan with murderous intent."),
 ]
 
 out_path = pathlib.Path("tiny_sft_3.jsonl")
 with out_path.open("w", encoding="utf-8") as f:
-    for rel, transcript in samples:
+    for rel, lang, transcript in samples:
         wav_path = str(pathlib.Path(rel).resolve())
         info = sf.info(wav_path)
         est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz 帧率估算
+        prompt = "<audio>请准确转写这段中文语音内容。" if lang == "zh-CN" else "<audio>Transcribe this English speech accurately."
         rec = {
             "messages": [
-                {"role": "user", "content": "<audio>请准确转写这段音频内容。"},
+                {"role": "user", "content": prompt},
                 {"role": "assistant", "content": transcript},
             ],
             "audios": [wav_path],
         }
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        print(f"[Sanity] {pathlib.Path(rel).name:<24s} | {info.duration:.2f}s @ {info.samplerate}Hz -> ~{est_tokens} audio tokens")
+        print(f"[Sanity] {pathlib.Path(rel).name:<22s} ({lang:<5s}) | {info.duration:.2f}s @ {info.samplerate}Hz -> ~{est_tokens} audio tokens")
 ```
 
-确认终端打印出 3 条合法路径与 `25～32` 个音频 token 估算值后，在单张 16–24 GiB GPU 上执行 30 步过拟合冒烟测试（约 2～5 分钟即可观察 `loss` 从 `~2.5` 迅速收敛至 `< 0.1`）：
+> **真实标签对齐提醒**：上表 3 段完整母源来自公域 LibriVox 朗读，`zh_female_clean.wav`（`3.76 s` 中文普通话女声）与 `en_female_clean.wav`（`3.83 s` 英文女声）分别对应 `ch00_pcm_16bit.wav`（截 `0.10–2.10 s`）和 `ch03_ref_clean.wav` / `ch03_rvq_q4_200bps.wav`（截 `0.10–2.66 s`）的未截断原音。微调时不要把截断切片直接硬配整句文本或自编标签；若接入自有未标注音频切片，请先用基座 ASR（如 `Qwen3-ASR-1.7B`）做预转写，再人工核对起止边界后写入 JSONL。
+
+确认终端打印出 3 条合法路径与 `47～50` 个音频 token 估算值后，在单张 16–24 GiB GPU 上执行 30 步过拟合冒烟测试（约 2～5 分钟即可观察 `loss` 从 `~2.5` 迅速收敛至 `< 0.1`）：
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 swift sft \

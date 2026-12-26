@@ -2,6 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../research_en/README.md)
 
+> **初学者四问导读卡**
+>
+> - **什么时候看这篇**：读完正文导读或准备把教科书公式落到真实开源仓库、GPU 环境或端侧设备时，先从这里查路由。
+> - **看完能解决什么**：3 分钟按手头硬件定位最合适的起步手册，并理清正文 26 章与底层代码目录、四级证据徽章的对应关系。
+> - **10 分钟最小跑通路径**：先对照 §1 硬件档位选定 `Tier 0`～`Tier 3`，再按 §4 建一个仓外隔离 `uv` 虚拟环境，直接跳转目标手册跑第 1 节 Hello-World。
+> - **什么情况可以先跳过**：如果你已经知道要查哪篇专题手册（例如直接做音频编解码或微调排障），可跳过总览直奔 §3 表格里的对应链接。
+
 本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、39 对章节教学 SVG、338 道可运行练习、840 项单元测试（80 个模块）、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 18 套 112 段 WAV、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、268 个锁定上游仓库（259 GitHub + 9 Hugging Face；201 默认可拉取 / 67 显式隔离）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接上游开源仓库源码剖析、GPU 训练与推理配方、四层许可审计（`L01`–`L29`，29 条）及端到端交付。
 
 > **信息截止日期：2026-12-25**。本目录核查截至 `2026-12-25` 发布的全双工 API 与开源模型，包括 `gemini-live-1/duplex-1`、`gpt-live-1.2`、`Meta Muse Realtime Voice`、`Voxtral 3.1`、`ZONOS3-Small`、`LongCat-AudioDiT2`、`Hy-SimulMT` 与 `Ming-3.0`。语音模型的接口状态、实验版本和实际测量日期分开标注。引用榜单或估算成本前，请核对对应的数据划分与输入条件。
@@ -46,8 +53,6 @@
 | 流式 ASR、流匹配 TTS 与音频理解推理（第 4～8 章） | `ch05/core/ctc_rnnt_beam.py`、`ch06/core/tts_flow_g2p.py`、`ch08/core/flow_matching_dit.py` | `FunAudioLLM/CosyVoice`、`SWivid/F5-TTS`、`kyutai-labs/pocket-tts`、`QwenLM/Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
 | 数据清洗去重、抗遗忘微调与音频 RL（第 11～13 章） | `ch09/core/data_pretraining.py`、`ch10/core/data_curriculum_mixer.py`、`ch10/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`、`verl-project/verl-omni`、`open-mmlab/Amphion`、`huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
 | 全双工状态机、Serving 与异构量化（第 9～10、14 章） | `ch11/core/duplex_state_machine.py`、`ch12/core/turn_rollback_memory.py`、`ch13/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`、`OpenBMB/llama.cpp-omni`、`vllm-project/vllm-omni`、`pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
-
-频谱计算见上表。用[感受野模块](../../ch02/core/receptive_field.py)的 `analyze_conv1d_chain` 分析卷积层链，再用 `mel_rf_to_waveform_samples` 换算波形样点数。窗长 400 点、帧移 160 点时，三帧覆盖 400 + 2 × 160 = 720 点。
 
 ---
 
