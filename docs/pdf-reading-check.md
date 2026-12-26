@@ -21,8 +21,8 @@
 
 本版合订本构建日期为 `2026-12-25`。源指纹用于核对输入，文件 SHA-256 用于核对下载字节。
 
-- **中文版** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)，**1,030 页** · `575` 书签 · `43.84 MiB` · `/SourceDigest: f15db4583b22` · SHA-256 `454a174be36af6410dca9485efa790f873304167a0d0c8270c5d02ab20113004`
-- **英文版** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)，**1,101 页** · `575` 书签 · `40.30 MiB` · `/SourceDigest: 5041156c9fa3` · SHA-256 `73f9dcdeb17ddfb7429354f2d27679435cce34e0fb2bb8728f3b24e42d8b482e`
+- **中文版** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)，**1,030 页** · `575` 书签 · `43.84 MiB` · `/SourceDigest: afd919d48656` · SHA-256 `e91599d8b75408255f46506a358c217f36bbb6fc1057795a849a796e1974b17e`
+- **英文版** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)，**1,101 页** · `575` 书签 · `40.30 MiB` · `/SourceDigest: 4c686c7cb421` · SHA-256 `e59b7958fc25221232632a77373a8229282b5a1d44ad2ca55fd923b609610954`
 
 `2026-12-15` 历史版曾抽查两册封面、中文第 177 页的图 16 和英文第 736 页的图 52。下表另保留提交 `8ef26cc` 的历史抽查，表内页码仅对应当时版本。
 

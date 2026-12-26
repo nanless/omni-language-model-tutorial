@@ -21,8 +21,8 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 
 Both volumes were built on `2026-12-25`. The source digest identifies the inputs. Use the file SHA-256 to check downloaded bytes.
 
-- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,030 pages** · `575` bookmarks · `43.84 MiB` · `/SourceDigest: f15db4583b22` · SHA-256 `454a174be36af6410dca9485efa790f873304167a0d0c8270c5d02ab20113004`
-- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,101 pages** · `575` bookmarks · `40.30 MiB` · `/SourceDigest: 5041156c9fa3` · SHA-256 `73f9dcdeb17ddfb7429354f2d27679435cce34e0fb2bb8728f3b24e42d8b482e`
+- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,030 pages** · `575` bookmarks · `43.84 MiB` · `/SourceDigest: afd919d48656` · SHA-256 `e91599d8b75408255f46506a358c217f36bbb6fc1057795a849a796e1974b17e`
+- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,101 pages** · `575` bookmarks · `40.30 MiB` · `/SourceDigest: 4c686c7cb421` · SHA-256 `e59b7958fc25221232632a77373a8229282b5a1d44ad2ca55fd923b609610954`
 
 The `2026-12-15` historical edition sampled both covers, Figure 16 on Chinese page 177, and Figure 52 on English page 736. The table below records earlier visual samples from `8ef26cc`. Its page numbers apply only to that revision.
 
