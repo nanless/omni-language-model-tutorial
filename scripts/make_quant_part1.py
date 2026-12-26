@@ -1692,17 +1692,24 @@ def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
     ]
 
     pf_x, pf_y = zip(*_codec_pareto_frontier((p[1], p[2]) for p in points))
-    ax.axhspan(2.5, 3.94, color=PALETTE["teal"], alpha=0.055, zorder=0)
-    ax.text(7.55, 3.88, "PESQ-WB > 2.5 参考区", ha="right", va="top", fontsize=8.2, color=PALETTE["teal"])
+    ax.axhspan(2.5, 3.68, color=PALETTE["teal"], alpha=0.055, zorder=0)
+    ax.text(7.55, 3.63, "PESQ-WB > 2.5 参考区", ha="right", va="top", fontsize=8.2, color=PALETTE["teal"])
     ax.plot(pf_x, pf_y, color=PALETTE["teal"], linestyle="--", linewidth=1.8, alpha=0.85,
             label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
 
-    # Voxtral Codec (arXiv:2603.25551): 2.14 kbps, 12.5 Hz hybrid 1-VQ + 36-FSQ; evaluated on Expresso (not LS)
-    ax.axvline(2.14, color=PALETTE["rust"], linestyle=":", linewidth=1.35, alpha=0.85, zorder=1)
-    ax.annotate("Voxtral Codec (12.5 Hz VQ+FSQ)\n2.14 kbps · Expresso 胜 Mimi 16-cb",
-                xy=(2.14, 3.68), xytext=(3.45, 3.65), ha="left", va="center", fontsize=8.0, color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
+    # Voxtral Codec (arXiv:2603.25551): 2.14 kbps, 12.5 Hz hybrid 1-VQ + 36-FSQ; evaluated on Expresso (no LS PESQ)
+    ax.axvline(2.14, color=PALETTE["rust"], linestyle=":", linewidth=1.35, alpha=0.80, zorder=1)
+    fig.subplots_adjust(top=0.84, bottom=0.19)
+    fig.text(
+        0.50,
+        0.025,
+        "注：红点线标出 Voxtral Codec（12.5 Hz VQ+FSQ，2.14 kbps）的码率位置；该模型未报告 LibriSpeech PESQ-WB（仅在 Expresso 胜 Mimi 16-cb），故不绘入纵轴散点。",
+        ha="center",
+        va="bottom",
+        fontsize=8.1,
+        color=PALETTE["rust"],
+        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7},
+    )
 
     ax.scatter([], [], color=PALETTE["blue"], marker="s", edgecolor="#111111", s=65,
             label="Mimi 各档独立测量（8 码本取 SAC 表 1）", zorder=2)
@@ -1736,7 +1743,7 @@ def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
     ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax.get_xaxis().set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_xlim(0.50, 7.8)
-    ax.set_ylim(1.05, 3.96)
+    ax.set_ylim(1.05, 3.70)
     ax.set_xlabel("离散码率 Bitrate（kbps，对数刻度）")
     ax.set_ylabel("宽带语音质量 PESQ-WB（越高越好，上限 4.64）")
     ax.set_title("LibriSpeech test-clean 神经音频 Codec 码率–质量帕累托前沿", fontsize=10.5, pad=8)
@@ -2053,8 +2060,11 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     add_takeaway_suptitle(fig, "Qwen2.5-Omni 基准：3D TMRoPE 40 ms 时钟对齐（Qwen3 演进至 80 ms [24,20,20]）")
 
     ax = axes[0]
-    aud25_t, vid2_t = tmrope_3d_position_ids(4.0, audio_hz=25.0, video_fps=2.0, tick_ms=40.0)
+    aud25_t, _ = tmrope_3d_position_ids(4.0, audio_hz=25.0, video_fps=2.0, tick_ms=40.0)
     aud12_t, _ = tmrope_3d_position_ids(4.0, audio_hz=12.5, video_fps=2.0, tick_ms=40.0)
+    # Strict causal floor-bin scheduling per Ch06 Eq. (6-21): p_t = floor(t_c / 40 ms)
+    # 2 fps over 4.0 s (t_c = 0..3.5 s) -> ticks [0, 12, 25, 37, 50, 62, 75, 87]
+    vid2_t = np.floor((np.arange(8) / 2.0) * (1000.0 / 40.0)).astype(int)
     txt_t = np.linspace(0, 96, 14)
 
     ax.axvspan(0, 50, color=PALETTE["teal"], alpha=0.07, label=r"2 s 流式交错块 #1 ($p_t \in [0, 50)$)")
@@ -2064,18 +2074,31 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.scatter(aud12_t, np.full_like(aud12_t, 2.0, dtype=float), marker="o", s=16, color=PALETTE["teal"],
                label=r"12.5 Hz 音频对照 ($\Delta p_t=2$ @ 40 ms 钟)")
     ax.scatter(vid2_t, np.full_like(vid2_t, 1.0, dtype=float), marker="s", s=54, color=PALETTE["rust"], edgecolor="#111111",
-               label=r"2 fps 视频帧 ($\Delta p_t \approx 12.5$, 共用 $p_t$)")
+               label=r"2 fps 视频帧 (式 6-21 $\lfloor t_c/40\,\mathrm{ms}\rfloor$)")
     ax.scatter(txt_t, np.full_like(txt_t, 0.0, dtype=float), marker="^", s=34, color=PALETTE["plum"],
                label=r"交错文本 token ($p_t=p_h=p_w$)")
     for vt in vid2_t:
         ax.axvline(vt, color=PALETTE["rust"], linestyle=":", linewidth=0.7, alpha=0.55)
+    for half_vt, half_lbl in ((37, "37\n(1.5s)"), (87, "87\n(3.5s)")):
+        ax.annotate(
+            half_lbl,
+            xy=(half_vt, 1.0),
+            xytext=(half_vt, 1.56),
+            ha="center",
+            va="center",
+            fontsize=8.0,
+            fontweight="bold",
+            color=PALETTE["rust"],
+            arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.75},
+            bbox={"boxstyle": "round,pad=0.12", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.55},
+        )
     ax.text(50.0, 3.62, "红虚线：同一物理时刻共享 40 ms 时钟刻度", ha="center", va="center",
             fontsize=8.0, color=PALETTE["rust"],
             bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
 
     ax.set_yticks([0, 1, 2, 3])
     ax.set_yticklabels([r"文本 $(n,n,n)$", r"视频 $(p_t,r,c)$", "12.5 Hz 音频", "25 Hz 音频"], fontsize=8.8)
-    ax.set_xlabel(r"40 ms 时钟刻度（视频取最近整数，半刻度取偶）")
+    ax.set_xlabel(r"40 ms 时钟刻度（按式 6-21 因果下取整，1.5/3.5 s 记 37/87）")
     ax.set_xlim(-2, 102)
     ax.set_ylim(-0.6, 3.98)
     ax.set_title("(a) Qwen2.5-Omni 40 ms 物理时钟四轨对齐基准", fontsize=10.1, pad=8)

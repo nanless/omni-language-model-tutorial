@@ -354,21 +354,21 @@ def make_fig130_concept_array_to_omni_bridge() -> Path:
 
 def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     fig, ax = setup_canvas(
-        (13.4, 6.2), (0, 13.4), (0, 6.2),
+        (13.6, 6.4), (0, 13.6), (0, 6.4),
         r"FOA 一阶全景声 $\mathrm{SO}(3)$ 旋转等变 vs. SING 单麦微结构频谱凹口传感",
     )
 
-    # ---- Left Panel (a): FOA 4-Channel 1st-Order AmbiX + 3D Sphere (phi, theta) + Wigner-D ----
-    draw_box(ax, 0.18, 0.18, 6.56, 5.76, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=1.3, rounding=0.10)
-    draw_box(ax, 0.34, 5.44, 6.24, 0.38,
-             "(a) FOA 一阶全景声 · 4 通道一阶 (W, Y, Z, X) 与 SO(3) 无损旋转",
-             fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=8.2, text_color="#FFFFFF", rounding=0.06, fontweight=600)
+    # ---- Left Panel (a): FOA 4-Channel 1st-Order AmbiX + 3D Sphere + Top-Down Head Orientation + Wigner-D ----
+    draw_box(ax, 0.16, 0.18, 6.72, 5.96, "", fc=PALETTE["bg"], ec=PALETTE["blue"], lw=1.3, rounding=0.10)
+    draw_box(ax, 0.30, 5.62, 6.44, 0.40,
+             "(a) FOA 一阶全景声 · 4 通道 (W, Y, Z, X) 与 SO(3) 无损旋转",
+             fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
-    # (a-1) Enlarged 3D Unit Sphere S^2 with explicit (phi, theta) azimuth/elevation + SO(3) rotation!
-    draw_box(ax, 0.34, 2.42, 2.94, 2.88, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.0, rounding=0.08)
-    ax.text(1.81, 5.12, r"球面 $S^2$ 方向 $(\phi,\theta)$ 与 $\mathrm{SO}(3)$", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["blue"], zorder=5)
+    # (a-1) Enlarged 3D Unit Sphere S^2 with explicit (phi, theta) + SO(3) rotation
+    draw_box(ax, 0.30, 1.56, 2.94, 3.94, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.0, rounding=0.08)
+    ax.text(1.77, 5.30, r"球面 $S^2$ 方向 $(\phi,\theta)$ 与 $\mathrm{SO}(3)$", ha="center", va="center", fontsize=8.2, fontweight=600, color=PALETTE["blue"], zorder=5)
 
-    scx, scy, sr = 1.78, 3.84, 0.80
+    scx, scy, sr = 1.76, 3.68, 0.86
     az, el = np.deg2rad(35.0), np.deg2rad(22.0)
 
     def proj3d(px: np.ndarray | float, py: np.ndarray | float, pz: np.ndarray | float) -> tuple[np.ndarray | float, np.ndarray | float]:
@@ -385,15 +385,14 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     ax.plot(np.where(depth_e < 0, ue, np.nan), np.where(depth_e < 0, ve, np.nan), color=PALETTE["slate"], lw=0.75, ls="--", alpha=0.4, zorder=4)
 
     for vec, lbl, off in [
-        ((1.24, 0.0, 0.0), "+X", (-0.18, -0.20)),
-        ((0.0, 1.24, 0.0), "+Y", (0.14, -0.04)),
-        ((0.0, 0.0, 1.22), "+Z", (0.16, 0.00)),
+        ((1.22, 0.0, 0.0), "+X", (-0.18, -0.22)),
+        ((0.0, 1.22, 0.0), "+Y", (0.16, -0.05)),
+        ((0.0, 0.0, 1.20), "+Z", (0.18, 0.00)),
     ]:
         px1, py1 = proj3d(*vec)
         draw_arrow(ax, (scx, scy), (px1, py1), color=PALETTE["slate"], lw=1.0, style="-|>,head_length=4.4,head_width=2.6", zorder=5)
-        ax.text(px1 + off[0], py1 + off[1], lbl, ha="center", va="center", fontsize=7.6, color=PALETTE["slate"], zorder=6)
+        ax.text(px1 + off[0], py1 + off[1], lbl, ha="center", va="center", fontsize=8.0, color=PALETTE["slate"], fontweight=600, zorder=6)
 
-    # Source unit vector u with explicit azimuth phi (on XY plane) & elevation theta (from XY plane up to u)
     phi0, theta0 = np.deg2rad(22.0), np.deg2rad(42.0)
     u0 = np.array([np.cos(theta0) * np.cos(phi0), np.cos(theta0) * np.sin(phi0), np.sin(theta0)])
     u0_xy = np.array([np.cos(phi0), np.sin(phi0), 0.0])
@@ -405,25 +404,22 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     p_u0xy = proj3d(*u0_xy)
     p_u1 = proj3d(*u1)
 
-    # Projection drop line & azimuth/elevation angle arcs
     ax.plot([scx, p_u0xy[0]], [scy, p_u0xy[1]], color=PALETTE["blue"], lw=0.95, ls=":", zorder=6)
     ax.plot([p_u0xy[0], p_u0[0]], [p_u0xy[1], p_u0[1]], color=PALETTE["blue"], lw=0.95, ls=":", zorder=6)
-    # Azimuth arc phi from +X to u0_xy
     t_az = np.linspace(0, phi0, 24)
     ax_u, ax_v = proj3d(0.48 * np.cos(t_az), 0.48 * np.sin(t_az), np.zeros_like(t_az))
     ax.plot(ax_u, ax_v, color=PALETTE["plum"], lw=1.45, zorder=7)
-    ax.text(ax_u[len(ax_u) // 2] + 0.08, ax_v[len(ax_v) // 2] - 0.34, r"$\phi$", ha="center", va="center", fontsize=8.0, color=PALETTE["plum"], fontweight=600, zorder=8)
-    # Elevation arc theta from u0_xy to u0
+    ax.text(ax_u[len(ax_u) // 2] + 0.08, ax_v[len(ax_v) // 2] - 0.34, r"$\phi$", ha="center", va="center", fontsize=8.2, color=PALETTE["plum"], fontweight=600, zorder=8)
     t_el = np.linspace(0, theta0, 24)
     el_u, el_v = proj3d(0.55 * np.cos(t_el) * np.cos(phi0), 0.55 * np.cos(t_el) * np.sin(phi0), 0.55 * np.sin(t_el))
     ax.plot(el_u, el_v, color=PALETTE["teal"], lw=1.45, zorder=7)
-    ax.text(el_u[len(el_u) // 2] - 0.22, el_v[len(el_v) // 2] + 0.03, r"$\theta$", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=8)
+    ax.text(el_u[len(el_u) // 2] - 0.24, el_v[len(el_v) // 2] + 0.04, r"$\theta$", ha="center", va="center", fontsize=8.2, color=PALETTE["teal"], fontweight=600, zorder=8)
 
     draw_arrow(ax, (scx, scy), p_u0, color=PALETTE["blue"], lw=1.8, style="-|>,head_length=5.4,head_width=3.2", zorder=7)
     draw_arrow(ax, (scx, scy), p_u1, color=PALETTE["rust"], lw=1.8, style="-|>,head_length=5.4,head_width=3.2", zorder=7)
-    ax.scatter([p_u0[0], p_u1[0]], [p_u0[1], p_u1[1]], s=24, color=[PALETTE["blue"], PALETTE["rust"]], zorder=8)
-    ax.text(p_u0[0] - 0.20, p_u0[1] + 0.12, r"$\mathbf{u}$", ha="center", va="center", fontsize=8.4, color=PALETTE["blue"], fontweight=600, zorder=8)
-    ax.text(p_u1[0] + 0.04, p_u1[1] + 0.18, r"$\mathbf{R}\mathbf{u}$", ha="center", va="center", fontsize=8.4, color=PALETTE["rust"], fontweight=600, zorder=8)
+    ax.scatter([p_u0[0], p_u1[0]], [p_u0[1], p_u1[1]], s=26, color=[PALETTE["blue"], PALETTE["rust"]], zorder=8)
+    ax.text(p_u0[0] - 0.22, p_u0[1] + 0.14, r"$\mathbf{u}$", ha="center", va="center", fontsize=8.5, color=PALETTE["blue"], fontweight=600, zorder=8)
+    ax.text(p_u1[0] + 0.05, p_u1[1] + 0.20, r"$\mathbf{R}\mathbf{u}$", ha="center", va="center", fontsize=8.5, color=PALETTE["rust"], fontweight=600, zorder=8)
 
     ts = np.linspace(0.06, 0.92, 36)
     arc_pts = np.array([(1 - t) * u0 + t * u1 for t in ts])
@@ -431,118 +427,135 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     au, av = proj3d(arc_pts[:, 0], arc_pts[:, 1], arc_pts[:, 2])
     ax.plot(au, av, color=PALETTE["ochre"], lw=1.7, zorder=7)
     draw_arrow(ax, (au[-3], av[-3]), (au[-1], av[-1]), color=PALETTE["ochre"], lw=1.5, style="-|>,head_length=4.6,head_width=2.8", zorder=8)
-    ax.text(au[len(au) // 2] + 0.02, av[len(av) // 2] + 0.15, r"$\mathbf{R}$", ha="center", va="center", fontsize=8.2, color=PALETTE["ochre"], fontweight=600, zorder=8)
-    ax.text(1.81, 2.81, r"方位 $\phi$ · 俯仰 $\theta$", ha="center", va="center", fontsize=7.5, color=PALETTE["ink"], zorder=6)
-    ax.text(1.81, 2.55, r"$\mathbf{u}=[\cos\theta\cos\phi,\ \cos\theta\sin\phi,\ \sin\theta]^\top$", ha="center", va="center", fontsize=7.1, color=PALETTE["slate"], zorder=6)
+    ax.text(au[len(au) // 2] + 0.02, av[len(av) // 2] + 0.16, r"$\mathbf{R}$", ha="center", va="center", fontsize=8.4, color=PALETTE["ochre"], fontweight=600, zorder=8)
+    ax.text(1.77, 2.26, r"方位 $\phi$ · 俯仰 $\theta$ (AmbiX 右手系)", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=6)
+    ax.text(1.77, 1.84, r"$\mathbf{u}=[\cos\theta\cos\phi,\ \cos\theta\sin\phi,\ \sin\theta]^\top$", ha="center", va="center", fontsize=8.0, color=PALETTE["slate"], zorder=6)
 
-    # (a-2) Top-Right: 4-Channel 1st-Order Spherical Harmonics (W, Y, Z, X)
-    draw_box(ax, 3.44, 3.92, 3.14, 1.38, "", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.95, rounding=0.07)
-    ax.text(5.01, 5.10, "4 通道一阶 (W, Y, Z, X) · AmbiX", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["slate"], zorder=5)
-    ly = 4.56
-    ax.add_patch(Circle((3.84, ly), 0.22, facecolor=TINTS["blue"], edgecolor=PALETTE["blue"], lw=1.1, zorder=5))
-    ax.text(3.84, ly, "+", ha="center", va="center", fontsize=8.2, color=PALETTE["blue"], fontweight=600, zorder=6)
-    ax.text(3.84, 4.10, "W (0)", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"])
+    # (a-2) Top-Right: Top-down Head Orientation Compass (+X Front, +Y Left) + 4-Channel Polar Lobes
+    draw_box(ax, 3.38, 3.44, 3.36, 2.06, "", fc="#FFFFFF", ec=PALETTE["slate"], lw=0.95, rounding=0.07)
+    ax.text(5.06, 5.30, "4 通道极性瓣 (W, Y, Z, X) 与俯视人头方向", ha="center", va="center", fontsize=8.1, fontweight=600, color=PALETTE["slate"], zorder=5)
 
-    ax.add_patch(Ellipse((4.50, ly), 0.28, 0.19, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
-    ax.add_patch(Ellipse((4.78, ly), 0.28, 0.19, facecolor=TINTS["rust"], edgecolor=PALETTE["rust"], lw=1.0, zorder=5))
-    ax.text(4.50, ly, "+", ha="center", va="center", fontsize=7.6, color=PALETTE["teal"], zorder=6)
-    ax.text(4.78, ly, "-", ha="center", va="center", fontsize=7.6, color=PALETTE["rust"], zorder=6)
-    ax.text(4.64, 4.10, "Y (1)", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"])
+    # Mini Top-Down Head Orientation Diagram (+X Front, +Y Left)
+    hx, hy = 4.02, 4.44
+    ax.add_patch(Circle((hx, hy), 0.25, facecolor="#F5EFE6", edgecolor=PALETTE["ink"], lw=1.1, zorder=5))
+    # Nose triangle pointing UP (+X front)
+    nose = Polygon([(hx - 0.07, hy + 0.23), (hx + 0.07, hy + 0.23), (hx, hy + 0.34)], closed=True, facecolor=PALETTE["rust"], edgecolor=PALETTE["ink"], lw=0.8, zorder=6)
+    ax.add_patch(nose)
+    # Ears on left (+Y) and right (-Y)
+    ax.add_patch(Ellipse((hx - 0.26, hy), 0.08, 0.16, facecolor="#E8DFD1", edgecolor=PALETTE["ink"], lw=0.8, zorder=5))
+    ax.add_patch(Ellipse((hx + 0.26, hy), 0.08, 0.16, facecolor="#E8DFD1", edgecolor=PALETTE["ink"], lw=0.8, zorder=5))
+    draw_arrow(ax, (hx, hy + 0.34), (hx, hy + 0.62), color=PALETTE["rust"], lw=1.35, style="-|>,head_length=4.2,head_width=2.5", zorder=7)
+    draw_arrow(ax, (hx - 0.28, hy), (hx - 0.56, hy), color=PALETTE["teal"], lw=1.35, style="-|>,head_length=4.2,head_width=2.5", zorder=7)
+    ax.text(hx + 0.34, hy + 0.52, "+X 正前", ha="center", va="center", fontsize=8.0, color=PALETTE["rust"], fontweight=600, zorder=7)
+    ax.text(hx - 0.30, hy - 0.34, "+Y 左侧", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=7)
+    ax.text(hx, hy - 0.72, "俯视人头方向", ha="center", va="center", fontsize=8.0, color=PALETTE["muted"], zorder=7)
 
-    ax.add_patch(Ellipse((5.42, ly + 0.12), 0.19, 0.25, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
-    ax.add_patch(Ellipse((5.42, ly - 0.12), 0.19, 0.25, facecolor=TINTS["rust"], edgecolor=PALETTE["rust"], lw=1.0, zorder=5))
-    ax.text(5.42, ly + 0.12, "+", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], zorder=6)
-    ax.text(5.42, ly - 0.12, "-", ha="center", va="center", fontsize=7.5, color=PALETTE["rust"], zorder=6)
-    ax.text(5.42, 4.10, "Z (2)", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"])
+    # Divider between head compass and 4 polar lobes
+    ax.plot([4.66, 4.66], [3.58, 5.08], color=PALETTE["line"], lw=0.8, ls=":", zorder=4)
 
-    ax.add_patch(Ellipse((6.06, ly - 0.06), 0.25, 0.17, angle=35, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
-    ax.add_patch(Ellipse((6.28, ly + 0.06), 0.25, 0.17, angle=35, facecolor=TINTS["rust"], edgecolor=PALETTE["rust"], lw=1.0, zorder=5))
-    ax.text(6.06, ly - 0.06, "+", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], zorder=6)
-    ax.text(6.28, ly + 0.06, "-", ha="center", va="center", fontsize=7.5, color=PALETTE["rust"], zorder=6)
-    ax.text(6.17, 4.10, "X (3)", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"])
+    # 2x2 Polar Lobes neatly spaced with >= 8.0 pt labels
+    lobe_coords = [
+        (5.16, 4.68, "W (全向)", "mono"),
+        (6.16, 4.68, "Y (+左/-右)", "horiz"),
+        (5.16, 3.88, "Z (+上/-下)", "vert"),
+        (6.16, 3.88, "X (+前/-后)", "diag"),
+    ]
+    for lx, ly, llbl, kind in lobe_coords:
+        if kind == "mono":
+            ax.add_patch(Circle((lx, ly), 0.19, facecolor=TINTS["blue"], edgecolor=PALETTE["blue"], lw=1.1, zorder=5))
+            ax.text(lx, ly, "+", ha="center", va="center", fontsize=8.4, color=PALETTE["blue"], fontweight=600, zorder=6)
+        elif kind == "horiz":
+            ax.add_patch(Ellipse((lx - 0.14, ly), 0.26, 0.18, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
+            ax.add_patch(Ellipse((lx + 0.14, ly), 0.26, 0.18, facecolor=TINTS["rust"], edgecolor=PALETTE["rust"], lw=1.0, zorder=5))
+            ax.text(lx - 0.14, ly, "+", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], zorder=6)
+            ax.text(lx + 0.14, ly, "-", ha="center", va="center", fontsize=8.0, color=PALETTE["rust"], zorder=6)
+        elif kind == "vert":
+            ax.add_patch(Ellipse((lx, ly + 0.11), 0.18, 0.22, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
+            ax.add_patch(Ellipse((lx, ly - 0.11), 0.18, 0.22, facecolor=TINTS["rust"], edgecolor=PALETTE["rust"], lw=1.0, zorder=5))
+            ax.text(lx, ly + 0.11, "+", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], zorder=6)
+            ax.text(lx, ly - 0.11, "-", ha="center", va="center", fontsize=8.0, color=PALETTE["rust"], zorder=6)
+        else:
+            ax.add_patch(Ellipse((lx, ly + 0.11), 0.18, 0.22, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
+            ax.add_patch(Ellipse((lx, ly - 0.11), 0.18, 0.22, facecolor=TINTS["rust"], edgecolor=PALETTE["rust"], lw=1.0, zorder=5))
+            ax.text(lx, ly + 0.11, "+", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], zorder=6)
+            ax.text(lx, ly - 0.11, "-", ha="center", va="center", fontsize=8.0, color=PALETTE["rust"], zorder=6)
+        ax.text(lx, ly - 0.30, llbl, ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=6)
 
-    # (a-3) Enlarged Wigner-D 4x4 block-diagonal matrix (strictly distinguishing 4x4 D_AmbiX vs 3x3 D^(1))
-    draw_box(ax, 3.44, 2.42, 3.14, 1.34, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, rounding=0.07)
-    ax.text(5.01, 3.57, r"$\mathbf{b}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{b} = \mathrm{diag}(1, \mathbf{D}^{(1)}(\mathbf{R}))\mathbf{b}$",
-            ha="center", va="center", fontsize=7.3, color=PALETTE["teal"], fontweight=600, zorder=5)
-    ax.text(3.56, 2.94, "4×4 正交块对角阵\n转头无损校准",
-            ha="left", va="center", fontsize=7.6, color=PALETTE["teal"], linespacing=1.42, zorder=5)
-    mx0, my0, mc = 5.06, 2.50, 0.215
+    # (a-3) Enlarged Wigner-D 4x4 block-diagonal matrix
+    draw_box(ax, 3.38, 1.56, 3.36, 1.72, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, rounding=0.07)
+    ax.text(5.06, 3.06, r"$\mathbf{b}' = \mathrm{diag}(1, \mathbf{D}^{(1)}(\mathbf{R}))\,\mathbf{b}$",
+            ha="center", va="center", fontsize=8.3, color=PALETTE["teal"], fontweight=600, zorder=5)
+    ax.text(3.52, 2.26, "4×4 正交块对角阵\n转头无损校准\nW 标量不变",
+            ha="left", va="center", fontsize=8.1, color=PALETTE["teal"], linespacing=1.40, zorder=5)
+    mx0, my0, mc = 5.18, 1.70, 0.26
     ax.add_patch(Rectangle((mx0, my0 + 3 * mc), mc, mc, facecolor=PALETTE["blue"], edgecolor="#FFFFFF", lw=0.9, zorder=5))
-    ax.text(mx0 + mc / 2, my0 + 3.5 * mc, "1", ha="center", va="center", fontsize=7.4, color="#FFFFFF", fontweight=600, zorder=6)
+    ax.text(mx0 + mc / 2, my0 + 3.5 * mc, "1", ha="center", va="center", fontsize=8.1, color="#FFFFFF", fontweight=600, zorder=6)
     ax.add_patch(Rectangle((mx0 + mc, my0 + 3 * mc), 3 * mc, mc, facecolor="#FFFFFF", edgecolor=PALETTE["line"], lw=0.8, zorder=5))
-    ax.text(mx0 + 2.5 * mc, my0 + 3.5 * mc, "0", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"], zorder=6)
+    ax.text(mx0 + 2.5 * mc, my0 + 3.5 * mc, "0", ha="center", va="center", fontsize=8.1, color=PALETTE["muted"], zorder=6)
     ax.add_patch(Rectangle((mx0, my0), mc, 3 * mc, facecolor="#FFFFFF", edgecolor=PALETTE["line"], lw=0.8, zorder=5))
-    ax.text(mx0 + 0.5 * mc, my0 + 1.5 * mc, "0", ha="center", va="center", fontsize=7.4, color=PALETTE["muted"], zorder=6)
+    ax.text(mx0 + 0.5 * mc, my0 + 1.5 * mc, "0", ha="center", va="center", fontsize=8.1, color=PALETTE["muted"], zorder=6)
     ax.add_patch(Rectangle((mx0 + mc, my0), 3 * mc, 3 * mc, facecolor=PALETTE["teal"], edgecolor="#FFFFFF", lw=1.0, alpha=0.88, zorder=5))
-    ax.text(mx0 + 2.5 * mc, my0 + 1.5 * mc, r"$\mathbf{D}^{(1)}(\mathbf{R})$", ha="center", va="center", fontsize=7.3, color="#FFFFFF", fontweight=600, zorder=6)
-    ax.text(mx0 + 4.0 * mc + 0.08, my0 + 3.5 * mc, "W", ha="left", va="center", fontsize=7.4, color=PALETTE["blue"], fontweight=600, zorder=6)
-    ax.text(mx0 + 4.0 * mc + 0.08, my0 + 1.5 * mc, "YZX", ha="left", va="center", fontsize=7.4, color=PALETTE["teal"], fontweight=600, zorder=6)
+    ax.text(mx0 + 2.5 * mc, my0 + 1.5 * mc, r"$\mathbf{D}^{(1)}(\mathbf{R})$", ha="center", va="center", fontsize=8.2, color="#FFFFFF", fontweight=600, zorder=6)
+    ax.text(mx0 + 4.0 * mc + 0.08, my0 + 3.5 * mc, "W", ha="left", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600, zorder=6)
+    ax.text(mx0 + 4.0 * mc + 0.08, my0 + 1.5 * mc, "YZX", ha="left", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=6)
 
-    # Bottom concise physics & deployment strip for FOA
-    draw_box(ax, 0.34, 1.24, 6.24, 0.98,
-             r"有功声强 $\vec{I}_a = \mathrm{Re}\{W_{\mathrm{FOA}}^*\vec{v}\}$  →  直达 $(\phi,\theta)$ 与扩散度 $\psi\in[0,1]$" + "\n"
-             "Sci-Phi / Spatial-Omni：4 路 FOA 同步 ADC · 严防与旧 FuMa 混用",
-             fc="#FFFFFF", ec=PALETTE["blue"], lw=1.0, fontsize=7.85)
-    draw_box(ax, 0.34, 0.34, 6.24, 0.72,
-             "工程边界：4 路同步 ADC · 强抗混响 · 适用会议室 / VR / 机器人",
-             fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.95, fontsize=7.9, text_color=PALETTE["blue"], fontweight=600)
+    # Single merged concise bottom strip for FOA (no duplicate second bar!)
+    draw_box(ax, 0.30, 0.34, 6.44, 1.04,
+             r"有功声强 $\vec{I}_a = \mathrm{Re}\{W_{\mathrm{FOA}}^*\vec{v}\}$ → 直达 $(\phi,\theta)$ 与扩散度 $\psi$" + "\n"
+             "工程边界：4 路同步 ADC（严防与旧 FuMa 混用）· 适用会议室 / VR / 机器人",
+             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=8.2, text_color=PALETTE["blue"], fontweight=600, linespacing=1.42)
 
     # ---- Right Panel (b): SING Single Monaural Mic + Physical Microstructure ----
-    draw_box(ax, 6.94, 0.18, 6.28, 5.76, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.3, rounding=0.10)
-    draw_box(ax, 7.10, 5.44, 5.96, 0.38,
+    draw_box(ax, 7.06, 0.18, 6.38, 5.96, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.3, rounding=0.10)
+    draw_box(ax, 7.20, 5.62, 6.10, 0.40,
              "(b) SING (2504.08907)：单麦物理微结构频谱凹口传感",
-             fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=8.2, text_color="#FFFFFF", rounding=0.06, fontweight=600)
+             fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
-    # (b-1) Asymmetric micro-cavity shell
-    draw_box(ax, 7.10, 2.42, 2.66, 2.88, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.0, rounding=0.08)
-    ax.text(8.43, 5.10, "单麦 + 非对称微腔壳", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["rust"])
-    shell = Polygon([(7.66, 3.24), (9.08, 3.16), (9.32, 3.92), (8.72, 4.48), (7.80, 4.26)],
+    # (b-1) Asymmetric micro-cavity shell (enlarged)
+    draw_box(ax, 7.20, 1.56, 2.74, 3.94, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.0, rounding=0.08)
+    ax.text(8.57, 5.30, "单麦 + 非对称微腔壳", ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["rust"])
+    shell = Polygon([(7.74, 2.98), (9.26, 2.88), (9.52, 3.84), (8.88, 4.54), (7.88, 4.28)],
                     closed=True, facecolor=TINTS["ochre"], edgecolor=PALETTE["ochre"], lw=1.35, zorder=4)
     ax.add_patch(shell)
-    ax.plot([7.96, 8.32], [3.98, 4.14], color=PALETTE["ochre"], lw=1.3, zorder=5)
-    ax.plot([8.68, 8.98], [3.74, 3.48], color=PALETTE["ochre"], lw=1.3, zorder=5)
-    ax.add_patch(Circle((8.44, 3.80), 0.22, facecolor=PALETTE["rust"], edgecolor="#FFFFFF", lw=1.1, zorder=6))
-    ax.text(8.44, 3.80, "Mic", ha="center", va="center", fontsize=7.6, color="#FFFFFF", fontweight=600, zorder=7)
-    draw_arrow(ax, (7.18, 4.42), (7.72, 4.10), color=PALETTE["blue"], lw=1.5)
-    ax.text(7.24, 4.54, r"$(\phi_1,\theta_1)$", fontsize=7.8, color=PALETTE["blue"], fontweight=600)
-    draw_arrow(ax, (9.66, 4.32), (9.20, 4.02), color=PALETTE["teal"], lw=1.5)
-    ax.text(9.64, 4.44, r"$(\phi_2,\theta_2)$", ha="right", fontsize=7.8, color=PALETTE["teal"], fontweight=600)
-    ax.text(8.43, 2.68, "仅 1 路 ADC · 零多麦同步", ha="center", va="center", fontsize=7.7, color=PALETTE["rust"], fontweight=600)
+    ax.plot([8.04, 8.44], [3.96, 4.16], color=PALETTE["ochre"], lw=1.35, zorder=5)
+    ax.plot([8.84, 9.18], [3.68, 3.36], color=PALETTE["ochre"], lw=1.35, zorder=5)
+    ax.add_patch(Circle((8.58, 3.74), 0.26, facecolor=PALETTE["rust"], edgecolor="#FFFFFF", lw=1.1, zorder=6))
+    ax.text(8.58, 3.74, "Mic", ha="center", va="center", fontsize=8.2, color="#FFFFFF", fontweight=600, zorder=7)
+    draw_arrow(ax, (7.32, 4.56), (7.86, 4.14), color=PALETTE["blue"], lw=1.55)
+    ax.text(7.36, 4.74, r"$(\phi_1,\theta_1)$", fontsize=8.2, color=PALETTE["blue"], fontweight=600)
+    draw_arrow(ax, (9.80, 4.44), (9.34, 4.02), color=PALETTE["teal"], lw=1.55)
+    ax.text(9.78, 4.62, r"$(\phi_2,\theta_2)$", ha="right", fontsize=8.2, color=PALETTE["teal"], fontweight=600)
+    ax.text(8.57, 2.18, "仅 1 路 ADC · 零多麦同步\n仿人耳廓高频谐振编码", ha="center", va="center", fontsize=8.1, color=PALETTE["rust"], fontweight=600, linespacing=1.40)
 
-    # (b-2) Enlarged Spectral Notch Transfer Function |H(phi, theta, f)| over 2–7.5 kHz!
-    draw_box(ax, 9.96, 2.42, 3.10, 2.88, "", fc="#FFFFFF", ec=PALETTE["plum"], lw=1.0, rounding=0.08)
-    ax.text(11.51, 5.10, r"频谱凹口 $|H(\phi,\theta,f)|$", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["plum"])
-    px0, py0, pw, ph = 10.34, 2.98, 2.52, 1.82
-    ax.plot([px0, px0, px0 + pw], [py0 + ph, py0, py0], color=PALETTE["slate"], lw=0.95, zorder=4)
+    # (b-2) Enlarged Spectral Notch Transfer Function |H(phi, theta, f)| over 2-7.5 kHz
+    draw_box(ax, 10.12, 1.56, 3.18, 3.94, "", fc="#FFFFFF", ec=PALETTE["plum"], lw=1.0, rounding=0.08)
+    ax.text(11.71, 5.30, r"频谱凹口 $|H(\phi,\theta,f)|$", ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["plum"])
+    px0, py0, pw, ph = 10.52, 2.38, 2.58, 2.46
+    ax.plot([px0, px0, px0 + pw], [py0 + ph, py0, py0], color=PALETTE["slate"], lw=1.0, zorder=4)
     for gy in [0.33, 0.67]:
         ax.plot([px0, px0 + pw], [py0 + gy * ph, py0 + gy * ph], color=PALETTE["line"], lw=0.6, ls=":", zorder=4)
     t_norm = np.linspace(0, 1, 140)
     fx = px0 + pw * t_norm
     y_th1 = py0 + ph * (0.90 - 0.56 * np.exp(-((t_norm - 0.28) / 0.065) ** 2) - 0.30 * np.exp(-((t_norm - 0.78) / 0.07) ** 2))
     y_th2 = py0 + ph * (0.68 - 0.44 * np.exp(-((t_norm - 0.60) / 0.065) ** 2) - 0.24 * np.exp(-((t_norm - 0.16) / 0.06) ** 2))
-    ax.plot(fx, y_th1, color=PALETTE["blue"], lw=1.6, zorder=5)
-    ax.plot(fx, y_th2, color=PALETTE["teal"], lw=1.6, ls="--", zorder=5)
-    ax.plot([px0 + 0.28 * pw] * 2, [py0 + 0.28, py0 + 0.34 * ph], color=PALETTE["blue"], lw=0.9, ls=":", zorder=5)
-    ax.plot([px0 + 0.60 * pw] * 2, [py0 + 0.28, py0 + 0.24 * ph], color=PALETTE["teal"], lw=0.9, ls=":", zorder=5)
+    ax.plot(fx, y_th1, color=PALETTE["blue"], lw=1.7, zorder=5)
+    ax.plot(fx, y_th2, color=PALETTE["teal"], lw=1.7, ls="--", zorder=5)
+    ax.plot([px0 + 0.28 * pw] * 2, [py0 + 0.32, py0 + 0.34 * ph], color=PALETTE["blue"], lw=0.95, ls=":", zorder=5)
+    ax.plot([px0 + 0.60 * pw] * 2, [py0 + 0.32, py0 + 0.24 * ph], color=PALETTE["teal"], lw=0.95, ls=":", zorder=5)
     notch_bbox = {"boxstyle": "round,pad=0.10", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.96}
-    ax.text(px0 + 0.28 * pw, py0 + 0.05, r"$f(\phi_1)$", ha="center", va="bottom", fontsize=7.5, color=PALETTE["blue"], fontweight=600, zorder=6, bbox=notch_bbox)
-    ax.text(px0 + 0.60 * pw, py0 + 0.05, r"$f(\phi_2)$", ha="center", va="bottom", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6, bbox=notch_bbox)
-    ax.text(px0 - 0.09, py0 + 0.52 * ph, "dB", ha="right", va="center", fontsize=7.5, color=PALETTE["muted"], rotation=90)
-    ax.text(px0 + pw / 2, 2.66, "频率 f : 2–7.5 kHz 宽带凹口", ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], fontweight=600)
+    ax.text(px0 + 0.28 * pw, py0 + 0.05, r"$f(\phi_1)$", ha="center", va="bottom", fontsize=8.1, color=PALETTE["blue"], fontweight=600, zorder=6, bbox=notch_bbox)
+    ax.text(px0 + 0.60 * pw, py0 + 0.05, r"$f(\phi_2)$", ha="center", va="bottom", fontsize=8.1, color=PALETTE["teal"], fontweight=600, zorder=6, bbox=notch_bbox)
+    ax.text(px0 - 0.10, py0 + 0.52 * ph, "dB", ha="right", va="center", fontsize=8.1, color=PALETTE["muted"], rotation=90)
+    ax.text(px0 + pw / 2, 1.92, "频率 f : 2–7.5 kHz 宽带凹口", ha="center", va="center", fontsize=8.1, color=PALETTE["ink"], fontweight=600)
 
-    draw_arrow(ax, (9.78, 3.86), (9.94, 3.86), color=PALETTE["ink"], lw=1.35)
+    draw_arrow(ax, (9.96, 3.74), (10.10, 3.74), color=PALETTE["ink"], lw=1.35)
 
-    # Bottom concise decoding & deployment strip for SING
-    draw_box(ax, 7.10, 1.24, 5.96, 0.98,
+    # Single merged concise bottom strip for SING (no duplicate second bar!)
+    draw_box(ax, 7.20, 0.34, 6.10, 1.04,
              "单通道梅尔谱 → Whisper + LLM 联合解码 [语义转写] + " + r"$(\phi,\theta)$" + "\n"
-             "仿人耳廓 HRTF：高频微腔谐振将 3D 方向折叠进单通道频谱",
-             fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.05, fontsize=7.85)
-    draw_arrow(ax, (11.51, 2.39), (11.51, 2.24), color=PALETTE["plum"], lw=1.4)
-
-    draw_box(ax, 7.10, 0.34, 5.96, 0.72,
              "工程边界：须保留 2–7.5 kHz 高频（忌 HFP 窄带）· 适用耳机 / 眼镜",
-             fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.95, fontsize=7.9, text_color=PALETTE["rust"], fontweight=600)
+             fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=8.2, text_color=PALETTE["rust"], fontweight=600, linespacing=1.42)
+    draw_arrow(ax, (11.71, 1.54), (11.71, 1.40), color=PALETTE["plum"], lw=1.4)
 
     return save_concept_png(fig, FIG_DIR / "fig131_concept_foa_so3_sing_sensing.png")
 
@@ -1484,15 +1497,12 @@ def make_fig139_concept_neuro_sparc_bioacoustics() -> Path:
     draw_arrow(ax, (2.17, 2.35), (2.43, 2.35), color=PALETTE["plum"], lw=1.3)
     draw_arrow(ax, (4.61, 2.35), (4.87, 2.35), color=PALETTE["teal"], lw=1.3)
 
-    # Explicit Latency Comparison resolving 80 ms chunk / 210 ms E2E vs < 5 ms hearing-aid wall!
+    # Explicit Latency Comparison cards (no unscaled decorative bars!)
     draw_box(ax, 0.48, 0.46, 6.02, 1.28, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.9, rounding=0.06)
-    ax.text(0.62, 1.54, "延迟量级辨析（严分两类生理闭环）：", ha="left", va="center", fontsize=7.6, fontweight=600, color=PALETTE["plum"], zorder=5)
-    ax.add_patch(Rectangle((0.62, 1.18), 3.10, 0.20, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.78, zorder=5))
-    ax.text(3.82, 1.28, "传统整句缓冲 (2–5 s)", ha="left", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
-    ax.add_patch(Rectangle((0.62, 0.90), 0.46, 0.20, facecolor=PALETTE["teal"], edgecolor="none", zorder=5))
-    ax.text(1.18, 1.00, "ECoG 80 ms 步进 → ~210 ms 首包 (<1 s 对话窗，17×)", ha="left", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=5)
-    ax.add_patch(Rectangle((0.62, 0.58), 0.08, 0.20, facecolor=PALETTE["rust"], edgecolor="none", zorder=5))
-    ax.text(0.80, 0.68, "助听器示例预算 5 ms（不同控制回路）", ha="left", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600, zorder=5)
+    ax.text(0.62, 1.54, "延迟量级对比（严分两类生理控制闭环）：", ha="left", va="center", fontsize=8.0, fontweight=600, color=PALETTE["plum"], zorder=5)
+    draw_box(ax, 0.62, 0.58, 1.82, 0.76, "传统整句缓冲\n2,000–5,000 ms", fc=TINTS["slate"], ec=PALETTE["slate"], lw=0.85, fontsize=8.0, text_color=PALETTE["slate"], fontweight=600, rounding=0.05, zorder=5)
+    draw_box(ax, 2.58, 0.58, 2.12, 0.76, "ECoG 流式 (80 ms 步)\n~210 ms 首包 (降 17×)", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=8.0, text_color=PALETTE["teal"], fontweight=600, rounding=0.05, zorder=5)
+    draw_box(ax, 4.84, 0.58, 1.54, 0.76, "助听器示例\n≤ 5 ms 闭环", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.85, fontsize=8.0, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=5)
 
     # ---- Right Panel (b): Bioacoustics & Industrial Acoustics ----
     draw_box(ax, 7.00, 0.20, 6.42, 5.72, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.35, rounding=0.10)
@@ -1503,41 +1513,36 @@ def make_fig139_concept_neuro_sparc_bioacoustics() -> Path:
     # Wideband frontend
     draw_box(ax, 7.16, 3.68, 6.10, 1.58, "", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, rounding=0.07)
     ax.text(7.30, 5.06, "① 重构宽带物理前端（摆脱 16 kHz / 80-Mel 人声偏置）",
-            ha="left", va="center", fontsize=7.85, fontweight=600, color=PALETTE["blue"], zorder=5)
+            ha="left", va="center", fontsize=8.0, fontweight=600, color=PALETTE["blue"], zorder=5)
     ax.text(7.30, 4.82,
             "• 生态鸟鸣/鲸豚：32–96 kHz + PCEN 抗野外风噪\n"
             "• 工业旋转机械：高分辨线性 STFT / 包络谱留轴承冲击",
-            ha="left", va="top", fontsize=7.55, color=PALETTE["ink"], linespacing=1.34, zorder=5)
+            ha="left", va="top", fontsize=8.0, color=PALETTE["ink"], linespacing=1.34, zorder=5)
     ax.add_patch(Rectangle((7.32, 3.82), 1.48, 0.34, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.82, zorder=5))
     ax.add_patch(Rectangle((8.80, 3.82), 4.30, 0.34, facecolor=PALETTE["teal"], edgecolor="none", alpha=0.86, zorder=5))
-    ax.text(8.06, 3.99, "人声 0–8 kHz", ha="center", va="center", fontsize=7.5, color="#FFFFFF", fontweight=600, zorder=6)
-    ax.text(10.95, 3.99, "生态宽带与工业高频冲击带 (8–48+ kHz)", ha="center", va="center", fontsize=7.6, color="#FFFFFF", fontweight=600, zorder=6)
+    ax.text(8.06, 3.99, "人声 0–8 kHz", ha="center", va="center", fontsize=8.0, color="#FFFFFF", fontweight=600, zorder=6)
+    ax.text(10.95, 3.99, "生态宽带与工业高频冲击带 (8–48+ kHz)", ha="center", va="center", fontsize=8.0, color="#FFFFFF", fontweight=600, zorder=6)
 
-    # Two enlarged tracks below (NO redundant bottom prose box!)
+    # Two enlarged tracks below (NO unscaled decorative bars!)
     draw_box(ax, 7.16, 0.34, 2.96, 3.06, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, rounding=0.07)
-    draw_box(ax, 7.28, 2.94, 2.72, 0.34, "生物声学“麻鳽教训”", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=7.8, text_color="#FFFFFF", rounding=0.04, fontweight=600)
-    ax.text(7.30, 2.76,
-            "Perch 2.0 (Bittern Lesson)：\n"
-            "• 大规模物种监督表征在稀缺\n  物种迁移上胜过纯音频 SSL\n"
-            "• NatureLM 对接生态问答",
-            ha="left", va="top", fontsize=7.55, color=PALETTE["ink"], linespacing=1.36, zorder=5)
-    # Bar showing Supervised > Pure SSL
-    ax.add_patch(Rectangle((8.26, 0.96), 1.66, 0.24, facecolor=PALETTE["teal"], edgecolor="none", zorder=5))
-    ax.text(8.18, 1.08, "物种监督", ha="right", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=5)
-    ax.add_patch(Rectangle((8.26, 0.58), 1.04, 0.24, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.75, zorder=5))
-    ax.text(8.18, 0.70, "纯 SSL", ha="right", va="center", fontsize=7.5, color=PALETTE["slate"], zorder=5)
+    draw_box(ax, 7.28, 2.86, 2.72, 0.44, "Perch 2.0\n大规模物种监督胜过纯 SSL", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=8.0, text_color="#FFFFFF", rounding=0.04, fontweight=600, linespacing=1.18)
+    ax.text(7.30, 2.68,
+            "• 15,000+ 物种分类监督预训练：\n  在稀缺物种迁移上系统性领先\n  纯无监督音频 SSL 模型\n"
+            "• NatureLM 桥接生态自然问答",
+            ha="left", va="top", fontsize=8.0, color=PALETTE["ink"], linespacing=1.38, zorder=5)
+    draw_box(ax, 7.30, 0.50, 2.68, 0.68, "实证结论：有标注物种分类器\n少样本跨物种迁移 > 纯音频 SSL", fc="#FFFFFF", ec=PALETTE["teal"], lw=0.85, fontsize=8.0, text_color=PALETTE["teal"], fontweight=600, rounding=0.05, linespacing=1.28, zorder=5)
 
     draw_box(ax, 10.30, 0.34, 2.96, 3.06, "", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, rounding=0.07)
-    draw_box(ax, 10.42, 2.94, 2.72, 0.34, "工业声学异常检测", fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=7.8, text_color="#FFFFFF", rounding=0.04, fontweight=600)
-    ax.text(10.44, 2.76,
-            "DCASE Task 2 域偏移挑战：\n"
+    draw_box(ax, 10.42, 2.86, 2.72, 0.44, "工业声学异常检测\n(DCASE Task 2)", fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=8.0, text_color="#FFFFFF", rounding=0.04, fontweight=600, linespacing=1.18)
+    ax.text(10.44, 2.68,
+            "域偏移核心挑战：\n"
             "• 仅用正常工况发现未知故障\n"
             "• 转速/负载漂移 → 属性解耦",
-            ha="left", va="top", fontsize=7.55, color=PALETTE["ink"], linespacing=1.36, zorder=5)
+            ha="left", va="top", fontsize=8.0, color=PALETTE["ink"], linespacing=1.38, zorder=5)
     ax.add_patch(Ellipse((11.24, 0.94), 1.24, 0.54, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.0, zorder=5))
-    ax.text(11.24, 0.94, "正常流形", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6)
+    ax.text(11.24, 0.94, "正常流形", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=6)
     ax.scatter([12.66], [0.98], s=44, color=PALETTE["rust"], marker="x", lw=2.0, zorder=6)
-    ax.text(12.66, 0.64, "故障异常", ha="center", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600, zorder=6)
+    ax.text(12.66, 0.64, "故障异常", ha="center", va="center", fontsize=8.0, color=PALETTE["rust"], fontweight=600, zorder=6)
     draw_arrow(ax, (11.90, 0.94), (12.48, 0.97), color=PALETTE["rust"], lw=1.2, ls="--", style="-|>,head_length=4.4,head_width=2.6")
 
     draw_arrow(ax, (8.64, 3.65), (8.64, 3.43), color=PALETTE["teal"], lw=1.4)

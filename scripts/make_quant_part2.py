@@ -1157,49 +1157,53 @@ def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
         **gem_kw,
     )["per_min_usd"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2))
-    fig.subplots_adjust(wspace=0.44, top=0.82)
-    add_takeaway_suptitle(fig, "三轨计费演进：无缓存 O(K²) 警示虚线\nvs. 95% 隐式缓存近线性实线 vs. 按秒平价水平线")
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.75))
+    fig.subplots_adjust(wspace=0.52, top=0.83, bottom=0.28)
+    add_takeaway_suptitle(fig, "商业语音 API 三类计费演进：无缓存 O(K²) 警示虚线\nvs. Token 缓存近线性实线 vs. 按秒线性水平线")
 
     ax = axes[0]
-    # Track 1: Uncached quadratic historical warning (dashed/dotted)
+    # Category A: Uncached quadratic historical warning (dashed/dotted)
     ax.plot(k_turns, cost_oai_miss, color=PALETTE["rust"], linewidth=2.3, linestyle="--",
-            label="轨1(警示)：OpenAI 失缓 $O(K^2)$")
+            label="A类：无缓存警示 · OpenAI 失缓 $O(K^2)$")
     ax.plot(k_turns, cost_gem_uncomp, color=PALETTE["slate"], linewidth=1.9, linestyle=":",
-            label="轨1(警示)：旧 Gemini 无缓存无压缩")
-    # Track 2: 95% implicit caching near-linear solid line
+            label="A类：无缓存警示 · 旧 Gemini 无缓存")
+    # Category B: Token caching near-linear solid line
     ax.plot(k_turns, cost_gem_live1_c95, color=PALETTE["teal"], linewidth=2.6, linestyle="-",
-            label="轨2(缓存)：gemini-live-1 (95% 隐式缓存)")
-    ax.plot(k_turns, cost_oai_hit, color=PALETTE["ochre"], linewidth=1.9, linestyle="-",
-            label="轨2(缓存)：gpt-realtime-2.1 命中")
-    # Track 3: Per-second flat horizontal lines
+            label="B类：Token缓存 · gemini-live-1 (95% 隐式)")
+    ax.plot(k_turns, cost_oai_hit, color=PALETTE["ochre"], linewidth=2.0, linestyle="-",
+            label="B类：Token缓存 · gpt-realtime-2.1 命中")
+    # Category C: Per-second flat horizontal lines
     ax.plot(k_turns, cost_gem_duplex_av, color=PALETTE["plum"], linewidth=2.2, linestyle="-.",
-            label="轨3(按秒)：gemini-live-duplex-1 音视 (\\$0.105)")
+            label="C类：按秒线性 · gemini-live-duplex-1 音视 (\\$0.105)")
     ax.plot(k_turns, cost_gem_duplex_aud, color=PALETTE["blue"], linewidth=2.0, linestyle="--",
-            label="轨3(按秒)：gemini-live-duplex-1 音频 (\\$0.090)")
+            label="C类：按秒线性 · gemini-live-duplex-1 音频 (\\$0.090)")
     ax.plot(k_turns, cost_gpt_live12_av, color="#1B6B5A", linewidth=2.1, linestyle="-",
-            label="轨3(按秒)：gpt-live-1.2 音视 (\\$0.070)")
+            label="C类：按秒线性 · gpt-live-1.2 音视 (\\$0.070)")
 
-    ax.annotate("历史警示：失缓重算 ∝ K(K−1)\n40 轮冲破 \\$0.50/min!",
-                xy=(32.0, float(cost_oai_miss[31])), xytext=(26.0, 0.305),
+    ax.annotate("失缓重算 ∝ K(K−1)\n40 轮冲破 \\$0.50/min!",
+                xy=(34.0, float(cost_oai_miss[33])), xytext=(16.5, 0.45),
                 ha="center", va="center", fontsize=8.0, fontweight="bold", color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.05},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.85})
     ax.annotate(f"95% 隐式缓存拉平斜率：\n10 轮 \\${cost_gem_live1_c95[9]:.4f} → 40 轮 \\${cost_gem_live1_c95[39]:.4f}/min",
-                xy=(36.0, float(cost_gem_live1_c95[35])), xytext=(23.5, 0.170),
+                xy=(30.0, float(cost_gem_live1_c95[29])), xytext=(21.5, 0.029),
                 ha="center", va="center", fontsize=8.0, fontweight="bold", color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.75})
 
+    ax.set_yscale("log")
     ax.set_xlim(1, 40)
-    ax.set_ylim(0.0, 0.65)
+    ax.set_ylim(0.010, 0.82)
+    ax.set_yticks([0.01, 0.02, 0.05, 0.10, 0.20, 0.50])
+    ax.set_yticklabels(["\\$0.01", "\\$0.02", "\\$0.05", "\\$0.10", "\\$0.20", "\\$0.50"], fontsize=8.2)
+    ax.yaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel("多轮会话轮数 $K$（每轮 30 秒，总长 0.5–20 分钟）")
-    ax.set_ylabel("单位通话成本（\\$ / 分钟）")
-    ax.set_title("(a) 三轨计费随对话时长演化对比（2026-12 新口径）", fontsize=10.0, pad=8)
-    ax.grid(True, alpha=0.55)
-    ax.legend(loc="upper left", fontsize=7.8, frameon=True)
+    ax.set_ylabel("单位通话成本（\\$ / 分钟，对数刻度）")
+    ax.set_title("(a) 商业 API 三类计费随对话时长演化（对数纵轴 · 2026-12）", fontsize=9.8, pad=8)
+    ax.grid(True, which="both", alpha=0.45)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.48, -0.17), ncol=2, fontsize=8.0, frameon=True, columnspacing=1.0)
 
-    # (b) Three-track 2026-12 per-minute rate card snapshot
+    # (b) Three-category 2026-12 per-minute rate card snapshot
     ax = axes[1]
     hit_10, miss_10 = float(cost_oai_hit[9]), float(cost_oai_miss[9])
     rows_b = [
@@ -1221,7 +1225,7 @@ def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
             ax.scatter([lo], [yi], color=col, s=58, edgecolor="#111111", zorder=5)
         ax.text(hi + 0.010, yi, txt, va="center", fontsize=8.1, color=col)
 
-    ax.set_title(f"(b) 三轨单位成本速查（{snap_ym} 口径）", fontsize=10.0, pad=8)
+    ax.set_title(f"(b) 商业 API 单位成本速查（{snap_ym} 口径）", fontsize=10.0, pad=8)
     ax.set_yticks(yb)
     ax.set_yticklabels([r[0] for r in rows_b], fontsize=8.2)
     ax.set_xlabel("单位费用（\\$ / 分钟） · 条形为 10–40 轮或音/视区间")
@@ -1264,7 +1268,7 @@ def make_fig53_ch10_selfhost_breakeven_scale() -> tuple[Path, dict[str, Any]]:
     be = snap["commercial_voice_pricing_2026_12"]["self_hosted_breakeven_monthly_minutes"]
     fte_mo = float(be["assumed_mlops_fte_usd_per_month"])  # $15,000/mo
     c_self_fp8 = float(be["assumed_self_host_compute_transport_usd_per_min"])  # $0.006/min
-    c_self_fp16 = 0.0375  # PersonaPlex FP16 H100 ($0.0333-$0.0417/min)
+    c_self_fp16 = 3.50 / (60.0 * 4.5 * 0.35)  # Exact formula: $0.0370/min (PersonaPlex FP16 H100, 4.5 streams @ 35%)
 
     mins = np.geomspace(50_000.0, 3_000_000.0, 300)
     from codes.chapters.ch12.core.latency_simulator import self_host_breakeven_minutes
@@ -1294,7 +1298,7 @@ def make_fig53_ch10_selfhost_breakeven_scale() -> tuple[Path, dict[str, Any]]:
     ax.plot(mins / 1e4, unit_fp8, color=PALETTE["teal"], linewidth=2.5,
             label="自建 vLLM-Omni FP8 (双卡 HA \\$5.1k+\\$15k 运维)")
     ax.plot(mins / 1e4, unit_fp16, color=PALETTE["ochre"], linewidth=2.2, linestyle="--",
-            label="自建 PersonaPlex FP16 (\\$0.038/分+\\$15k 运维)")
+            label="自建 PersonaPlex FP16 (\\$0.037/分+\\$15k 运维)")
 
     api_refs = [
         (0.060, be_flagship, PALETTE["rust"], "旗舰 Realtime (\\$0.060)", (12.8, 0.122)),
@@ -1309,7 +1313,7 @@ def make_fig53_ch10_selfhost_breakeven_scale() -> tuple[Path, dict[str, Any]]:
                     arrowprops={"arrowstyle": "->", "color": col, "lw": 0.9},
                     bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FFFFFF", "edgecolor": col, "alpha": 0.94, "lw": 0.6})
 
-    ax.annotate("FP16 非解耦 (≥\\$0.038/分)\n永难打平标准 API!",
+    ax.annotate("FP16 非解耦 (≥\\$0.037/分)\n永难打平标准 API!",
                 xy=(175.0, c_self_fp16 + transport + fte_mo / 1_750_000.0), xytext=(280.0, 0.195),
                 ha="right", va="center", fontsize=8.1, fontweight="bold", color="#8A5D10",
                 arrowprops={"arrowstyle": "->", "color": "#8A5D10", "lw": 0.9},
@@ -1326,11 +1330,11 @@ def make_fig53_ch10_selfhost_breakeven_scale() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, which="both", alpha=0.5)
     ax.legend(loc="upper right", fontsize=7.9, frameon=True)
 
-    # (b) H100 Single-GPU Concurrency & Marginal Compute Cost comparison
+    # (b) H100 Single-GPU Concurrency & Marginal Compute Cost comparison (exact formula: 3.50 / (60 * streams * 0.35))
     ax = axes[1]
     configs = ["PersonaPlex 7B\nFP16 (非解耦)", "全双工 7B\nINT8 KV", "vLLM-Omni\n解耦 FP8 (35%)", "vLLM-Omni\n解耦 FP8 (峰值)"]
     streams = [4.5, 12.0, 42.0, 50.0]
-    marg_cost = [0.0375, 0.0140, 0.0041, 0.0033]
+    marg_cost = [3.50 / (60.0 * s * 0.35) for s in streams]  # [0.0370, 0.0139, 0.0040, 0.0033]
     x = np.arange(len(configs))
     w = 0.35
     b1 = ax.bar(x - w / 2, streams, width=w, color=PALETTE["blue"], edgecolor="#222222", lw=0.6,
@@ -3530,12 +3534,13 @@ def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
     rms_010 = np.asarray(r_010["rms_by_step"], dtype=np.float64)
     rms_035 = np.asarray(r_035["rms_by_step"], dtype=np.float64)
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
-    fig.subplots_adjust(wspace=0.34, top=0.82)
+    fig = plt.figure(figsize=(13.6, 5.45))
+    gs = GridSpec(2, 2, figure=fig, width_ratios=[1.0, 1.12], height_ratios=[1.12, 0.92], hspace=0.14, wspace=0.30)
+    fig.subplots_adjust(top=0.83, bottom=0.12)
     rms_ratio_120 = float(rms_0[-1] / max(rms_035[-1], 1e-12))
     add_takeaway_suptitle(fig, f"σ-VAE 注入适度噪声在暴露偏差与后验坍缩间辟出稳定走廊，将 120 步误差压缩 {rms_ratio_120:.0f} 倍")
 
-    ax = axes[0]
+    ax = fig.add_subplot(gs[:, 0])
     ax.plot(steps[1:], rms_0[1:], color=PALETTE["rust"], linewidth=2.5,
             label=f"无 $\\sigma$-VAE ($\\sigma=0, \\lambda_{{\\mathrm{{cl}}}}={lam_0:.2f}$ 指数发散)")
     ax.plot(steps[1:], rms_010[1:], color=PALETTE["ochre"], linewidth=2.1, linestyle="--",
@@ -3554,69 +3559,75 @@ def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
     add_better_corner(ax, "down", "↓ 漂移越低越稳", xy=(0.97, 0.36))
     ax.set_xlim(0, 122)
     ax.set_ylim(0.014, 82.0)
-    ax.set_xlabel("连续潜空间开环自回归步数（$t = 1 \\ldots 120$，对应 E17-03）")
+    ax.set_xlabel("连续潜空间开环自回归步数（$t = 1 \\ldots 120$）")
     ax.set_ylabel("潜向量预测误差 RMS（对数刻度）")
     ax.set_title("(a) 连续潜空间 AR 暴露偏差漂移 vs. $\\sigma$-VAE 稳定管道（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
-    # (b) Two-tier Shannon capacity corridors: single-stream 1 kbps [0.1414, 0.172] vs dual-stream 500 bps [0.172, 0.393]
-    ax = axes[1]
+    # (b) Split stacked shared-X panels: top = closed-loop spectral radius lambda_cl, bottom = VAE recon MSE
     sig_grid = np.linspace(0.0, 1.0, 200)
     lams = (0.96 + 0.08) * (sigma_z2 / (sigma_z2 + sig_grid ** 2))
     recon_mse = 0.04 + 0.58 * (sig_grid ** 2) / (sigma_z2 + sig_grid ** 2)
     sigma_max_1k = 0.172
     sigma_max_500 = 0.393
+    mse_1k = 0.04 + 0.58 * (sigma_max_1k ** 2) / (sigma_z2 + sigma_max_1k ** 2)
+    mse_500 = 0.04 + 0.58 * (sigma_max_500 ** 2) / (sigma_z2 + sigma_max_500 ** 2)
 
-    ax.axvspan(0.0, sigma_min, color=PALETTE["rust"], alpha=0.14, label="失稳区 ($\\sigma < 0.1414$)")
-    ax.axvspan(sigma_min, sigma_max_1k, color=PALETTE["teal"], alpha=0.22,
-               label="单路 1 kbps 安全带 $[0.1414, 0.172]$")
-    ax.axvspan(sigma_max_1k, sigma_max_500, color=PALETTE["blue"], alpha=0.12,
-               label="双路 500 bps 残差带 $[0.172, 0.393]$")
-    ax.axvspan(sigma_max_500, 1.0, color=PALETTE["ochre"], alpha=0.12, label="后验坍缩模糊区 ($\\sigma > 0.393$)")
+    ax_rt = fig.add_subplot(gs[0, 1])
+    ax_rb = fig.add_subplot(gs[1, 1], sharex=ax_rt)
 
-    ax.plot(sig_grid, lams, color=PALETTE["blue"], linewidth=2.4, label="闭环谱半径 $\\lambda_{\\mathrm{cl}}(\\sigma)$（左轴）")
-    ax.axhline(1.0, color=PALETTE["rust"], linestyle="--", linewidth=1.3)
-    ax_r = ax.twinx()
-    ax_r.plot(sig_grid, recon_mse, color=PALETTE["plum"], linewidth=2.2, linestyle="-.", label="VAE 重建失真 MSE（右轴）")
-    ax.axvline(sigma_min, ymax=0.72, color=PALETTE["rust"], linestyle=":", linewidth=1.5)
-    ax.axvline(sigma_max_1k, ymax=0.72, color=PALETTE["teal"], linestyle="--", linewidth=1.4)
-    ax.axvline(sigma_max_500, ymax=0.72, color=PALETTE["blue"], linestyle="--", linewidth=1.4)
-    ax.scatter([0.35], [lam_035], color=PALETTE["teal"], s=88, edgecolor="#111111", zorder=7)
-    ax.annotate(f"$\\sigma_{{\\min}}={sigma_min:.4f}$", xy=(sigma_min, 1.0), xytext=(0.02, 1.24),
-                va="center", fontsize=8.0, fontweight="bold", color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
-    ax.annotate("单路 1 kbps 上界\n$\\sigma_{\\max}=0.172$ (式 17-27)",
-                xy=(sigma_max_1k, 0.56), xytext=(0.185, 0.24), ha="left", va="center",
-                fontsize=7.9, fontweight="bold", color=PALETTE["teal"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.15", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.65})
-    ax.annotate("VibeVoice 7.5 Hz\n$\\sigma=0.35 \\in [0.172, 0.393]$",
-                xy=(0.35, lam_035), xytext=(0.48, 0.87), ha="left", va="center",
-                fontsize=8.0, fontweight="bold", color=PALETTE["teal"], zorder=9,
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
-                bbox={"boxstyle": "round,pad=0.16", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "alpha": 0.96, "lw": 0.7})
-    ax.annotate("双路 500 bps 上界\n$\\sigma_{\\max}=0.393$",
-                xy=(sigma_max_500, 0.38), xytext=(0.61, 0.24), ha="left", va="center",
-                fontsize=7.9, fontweight="bold", color=PALETTE["blue"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.9},
-                bbox={"boxstyle": "round,pad=0.15", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.65})
+    for sub_ax in (ax_rt, ax_rb):
+        sub_ax.axvspan(0.0, sigma_min, color=PALETTE["rust"], alpha=0.14)
+        sub_ax.axvspan(sigma_min, sigma_max_1k, color=PALETTE["teal"], alpha=0.22)
+        sub_ax.axvspan(sigma_max_1k, sigma_max_500, color=PALETTE["blue"], alpha=0.12)
+        sub_ax.axvspan(sigma_max_500, 1.0, color=PALETTE["ochre"], alpha=0.12)
+        sub_ax.axvline(sigma_min, color=PALETTE["rust"], linestyle=":", linewidth=1.3)
+        sub_ax.axvline(sigma_max_1k, color=PALETTE["teal"], linestyle="--", linewidth=1.2)
+        sub_ax.axvline(sigma_max_500, color=PALETTE["blue"], linestyle="--", linewidth=1.2)
+        sub_ax.grid(True, alpha=0.50)
 
-    ax.set_xlim(0.0, 1.0)
-    ax.set_ylim(0.05, 1.56)
-    ax.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4])
-    ax_r.set_ylim(-0.15, 0.86)
-    ax_r.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8])
-    ax.set_xlabel("编码器噪声注入标准差 $\\sigma_{\\mathrm{inj}}$")
-    ax.set_ylabel("闭环误差放大谱半径 $\\lambda_{\\mathrm{cl}}$（左轴）")
-    ax_r.set_ylabel("声学重建失真 MSE（右轴）")
-    style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["plum"])
-    ax.set_title("(b) 单路 1 kbps 与双路 500 bps 双级 $\\sigma$-VAE 安全设计走廊（机理模型）", fontsize=9.8, pad=8)
-    ax.grid(True, alpha=0.55)
-    h1, l1 = ax.get_legend_handles_labels()
-    h2, l2 = ax_r.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.6, frameon=True)
+    # Top-right: closed-loop spectral radius lambda_cl & instability threshold 1.0
+    ax_rt.plot(sig_grid, lams, color=PALETTE["blue"], linewidth=2.4, label="闭环谱半径 $\\lambda_{\\mathrm{cl}}(\\sigma)$")
+    ax_rt.axhline(1.0, color=PALETTE["rust"], linestyle="--", linewidth=1.4, label="失稳红线 $\\lambda_{\\mathrm{cl}} = 1.0$")
+    ax_rt.scatter([0.35], [lam_035], color=PALETTE["teal"], s=80, edgecolor="#111111", zorder=7)
+    ax_rt.annotate(f"$\\sigma_{{\\min}}={sigma_min:.4f}$", xy=(sigma_min, 1.0), xytext=(0.03, 1.25),
+                   ha="left", va="center", fontsize=8.0, fontweight="bold", color=PALETTE["rust"],
+                   arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
+                   bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
+    ax_rt.annotate("VibeVoice 7.5 Hz\n$\\sigma=0.35 \\in [0.172, 0.393]$",
+                   xy=(0.35, lam_035), xytext=(0.48, 0.72), ha="left", va="center",
+                   fontsize=8.0, fontweight="bold", color=PALETTE["teal"], zorder=9,
+                   arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
+                   bbox={"boxstyle": "round,pad=0.18", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    ax_rt.set_ylim(0.28, 1.42)
+    ax_rt.set_yticks([0.4, 0.7, 1.0, 1.3])
+    ax_rt.set_ylabel("闭环谱半径 $\\lambda_{\\mathrm{cl}}$", color=PALETTE["blue"])
+    ax_rt.tick_params(axis="x", labelbottom=False)
+    ax_rt.set_title("(b) 双级 $\\sigma$-VAE 安全走廊：上为谱半径 $\\lambda_{\\mathrm{cl}}$，下为重建 MSE（机理模型）", fontsize=9.6, pad=8)
+    ax_rt.legend(loc="upper right", fontsize=8.0, frameon=True)
+
+    # Bottom-right: VAE reconstruction MSE & capacity upper bounds
+    ax_rb.plot(sig_grid, recon_mse, color=PALETTE["plum"], linewidth=2.3, linestyle="-.", label="VAE 重建失真 MSE")
+    ax_rb.scatter([sigma_max_1k, sigma_max_500], [mse_1k, mse_500], color=[PALETTE["teal"], PALETTE["blue"]], s=54, edgecolor="#111111", zorder=6)
+    ax_rb.annotate("单路 1 kbps 上界\n$\\sigma_{\\max}=0.172$",
+                   xy=(sigma_max_1k, mse_1k), xytext=(0.03, 0.36), ha="left", va="center",
+                   fontsize=8.0, fontweight="bold", color=PALETTE["teal"],
+                   arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9},
+                   bbox={"boxstyle": "round,pad=0.14", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.65})
+    ax_rb.annotate("双路 500 bps 上界\n$\\sigma_{\\max}=0.393$",
+                   xy=(sigma_max_500, mse_500), xytext=(0.48, 0.44), ha="left", va="center",
+                   fontsize=8.0, fontweight="bold", color=PALETTE["blue"],
+                   arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.9},
+                   bbox={"boxstyle": "round,pad=0.14", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.65})
+    ax_rb.text(0.84, 0.28, "后验坍缩区\n($\\sigma > 0.393$)", ha="center", va="center",
+               fontsize=8.0, fontweight="bold", color="#8A5D10")
+    ax_rb.set_xlim(0.0, 1.0)
+    ax_rb.set_ylim(0.0, 0.60)
+    ax_rb.set_yticks([0.0, 0.2, 0.4, 0.6])
+    ax_rb.set_xlabel("编码器噪声注入标准差 $\\sigma_{\\mathrm{inj}}$（红区失稳 · 绿/蓝双走廊 · 黄区坍缩）")
+    ax_rb.set_ylabel("重建失真 MSE", color=PALETTE["plum"])
+    ax_rb.legend(loc="lower right", fontsize=8.0, frameon=True)
 
     return save_with_provenance(
         fig,
@@ -5039,100 +5050,139 @@ def make_fig82b_ch18_industrial_dcase_shift() -> tuple[Path, dict[str, Any]]:
 # ===========================================================================
 
 def make_fig83_appa_numerical_traps_error() -> tuple[Path, dict[str, Any]]:
-    fig, axes = plt.subplots(1, 2, figsize=(11.3, 5.8), gridspec_kw={"width_ratios": [1.36, 1.0]})
-    fig.subplots_adjust(wspace=0.34, top=0.84, bottom=0.20)
-    add_takeaway_suptitle(fig, "十五类数值与口径陷阱均可引发崩溃或百点误判，帧移 RTF 与偶维 FSQ 最为隐蔽")
+    fig = plt.figure(figsize=(13.6, 6.45))
+    gs = GridSpec(2, 2, figure=fig, width_ratios=[1.26, 1.0], height_ratios=[1.05, 0.95], hspace=0.44, wspace=0.26)
+    fig.subplots_adjust(top=0.86, bottom=0.09, left=0.04, right=0.97)
+    add_takeaway_suptitle(fig, "十五类数值与口径陷阱均可引发崩溃或百点误判，帧移 RTF 积压与偶维 FSQ 死码最为隐蔽")
 
-    # (a) All 15 Appendix A numerical/engineering traps (E21-01 .. E21-15) exact error magnitudes
-    ax = axes[0]
-    traps = [
-        ("E21-01 Softmax fp16 上溢", 100.0, "NaN 崩溃", PALETTE["rust"]),
-        ("E21-02 Log-Mel 静音 $+10^{-12}$", 82.5, "梯度 $10^{12}$", PALETTE["rust"]),
-        ("E21-03 HTK vs Slaney 梅尔", 69.0, "MAE 3.45 nats", PALETTE["rust"]),
-        ("E21-04 偶数 FSQ 漏预平移", 68.36, "68.4% 死码", PALETTE["rust"]),
-        ("E21-05 $(B,Q,T)$ 误用 reshape", 82.81, "82.8% 错配/-2.2 dB", PALETTE["rust"]),
-        ("E21-06 OT-CFM 速度符号反转", 92.0, "2× 弦长反冲 7.21", "#8A5D10"),
-        ("E21-07 CFG $w$ vs $w-1$ 错配", 52.0, "隐式放大至 $w=4$", "#8A5D10"),
-        ("E21-08 RTF 误除窗长非帧移", 95.0, "10 s 积压 2500 ms", "#8A5D10"),
-        ("E21-09 GiB/GB 与 kbps 混算", 78.0, "OOM -664 MiB / 8.2×", "#8A5D10"),
-        ("E21-10 SIM-r 冒充 SIM-o", 46.0, "虚高 +0.117", "#8A5D10"),
-        ("E21-11 CTC 折叠顺序颠倒", 75.0, "3/4 双字母吞噬", PALETTE["blue"]),
-        ("E21-12 对称卷积未来泄漏", 70.0, "7 步未来泄漏", PALETTE["blue"]),
-        ("E21-13 RoPE 基数混用 $10^4$", 84.0, "长距点积翻负", PALETTE["blue"]),
-        ("E21-14 GQA tile 替代 repeat", 50.0, "50% 查询头错配", PALETTE["blue"]),
-        ("E21-15 WER 归一化器失配", 100.0, "100 pp 幽灵波动", PALETTE["blue"]),
+    # (a) Categorized qualitative-severity & real-magnitude matrix (NO fake 0-140 quantitative x-axis!)
+    ax = fig.add_subplot(gs[:, 0])
+    groups = [
+        (
+            "第一组 · 前端 / 量化 / 张量内存",
+            PALETTE["rust"],
+            "#FDF5F3",
+            [
+                ("Softmax fp16 未减最大值上溢", "NaN 崩溃"),
+                ("Log-Mel 静音 $+10^{-12}$ 截断", "梯度 $10^{12}$"),
+                ("HTK vs Slaney 梅尔滤波器混用", "MAE 3.45 nats"),
+                ("偶数级数 FSQ 漏预平移", "68.4% 死码"),
+                ("$(B,Q,T)$ 误用 reshape 跨轴", "82.8% 错配 / -2.2 dB"),
+            ],
+        ),
+        (
+            "第二组 · 流匹配 / RTF / 单位 / 声纹",
+            "#8A5D10",
+            "#FFFBF2",
+            [
+                ("OT-CFM 速度场符号反转", "2× 弦长反冲 7.21"),
+                ("CFG 系数 $w$ 与 $w-1$ 错配", "隐式放大至 $w=4$"),
+                ("流式 RTF 误除窗长而非帧移", "10 s 积压 2500 ms"),
+                ("GiB/GB 与 kbps/KiB 混算", "OOM -664 MiB / 8.2×"),
+                ("SIM-r 冒充零样本 SIM-o", "虚高 +0.117"),
+            ],
+        ),
+        (
+            "第三组 · 解码 / 因果卷积 / RoPE / 评测",
+            PALETTE["blue"],
+            "#F2F6FA",
+            [
+                ("CTC 空白折叠顺序颠倒", "3/4 双字母吞噬"),
+                ("对称卷积充当因果流式层", "7 步未来泄漏"),
+                ("RoPE 旋转基数混用 $10^4$", "长距点积翻负"),
+                ("GQA 用 tile 替代 repeat_interleave", "50% 查询头错配"),
+                ("WER 文本归一化器失配", "100 pp 幽灵波动"),
+            ],
+        ),
     ]
-    y = np.arange(len(traps))[::-1]
-    vals = [t[1] for t in traps]
-    cols = [t[3] for t in traps]
-    bars = ax.barh(y, vals, height=0.66, color=cols, edgecolor="#222222", lw=0.55, alpha=0.86)
-    for bar, (_, v, tag, col) in zip(bars, traps):
-        ax.text(v + 1.8, bar.get_y() + bar.get_height() / 2, tag, va="center", fontsize=8.0, fontweight="bold", color=col)
-    ax.set_yticks(y)
-    ax.set_yticklabels([t[0] for t in traps], fontsize=8.1)
-    ax.set_xlim(0, 148)
-    ax.set_xlabel("相对危害指数（真实量级见右注）")
-    ax.set_title("(a) 附录 A 十五类高频数值与口径陷阱失效量级全景（E21-01–E21-15）", fontsize=10.0, pad=8)
-    ax.grid(True, axis="x", alpha=0.55)
-    legend_handles = [
-        Patch(facecolor=PALETTE["rust"], edgecolor="#222222", label="第一组：前端/量化/张量内存 (E21-01–05)"),
-        Patch(facecolor="#8A5D10", edgecolor="#222222", label="第二组：流匹配/RTF/单位/SIM (E21-06–10)"),
-        Patch(facecolor=PALETTE["blue"], edgecolor="#222222", label="第三组：CTC/因果卷积/RoPE/GQA/WER (11–15)"),
-    ]
-    ax.legend(handles=legend_handles, loc="upper center", bbox_to_anchor=(0.5, -0.13),
-              ncol=1, fontsize=8.0, frameon=True)
+    ax.set_xlim(0.0, 10.0)
+    ax.set_ylim(0.0, 19.6)
+    ax.axis("off")
+    ax.set_title("(a) 附录 A 十五类数值与口径陷阱分组及真实物理失效量级", fontsize=10.0, pad=8)
 
-    # (b) Concrete quantitative demo of E21-08 (Streaming RTF backlog explosion) + E21-04 (Even FSQ dead-code scaling)
-    ax = axes[1]
+    y_cursor = 19.1
+    for g_title, g_col, g_bg, items in groups:
+        band_h = 0.82 + len(items) * 0.96 + 0.25
+        y_top = y_cursor
+        y_bot = y_top - band_h
+        ax.add_patch(
+            Rectangle((0.05, y_bot), 9.90, band_h, facecolor=g_bg, edgecolor=g_col, linewidth=1.1, zorder=1)
+        )
+        ax.add_patch(
+            Rectangle((0.05, y_top - 0.78), 9.90, 0.78, facecolor=g_col, edgecolor="none", zorder=2)
+        )
+        ax.text(0.28, y_top - 0.39, g_title, va="center", ha="left", fontsize=8.4, fontweight="bold", color="#FFFFFF", zorder=3)
+        ax.text(9.72, y_top - 0.39, "真实失效量级", va="center", ha="right", fontsize=8.1, fontweight="bold", color="#FFFFFF", zorder=3)
+        for idx_i, (trap_name, mag_txt) in enumerate(items):
+            ry = y_top - 1.24 - idx_i * 0.96
+            if idx_i > 0:
+                ax.plot([0.22, 9.78], [ry + 0.48, ry + 0.48], color="#DFDCD3", lw=0.65, zorder=2)
+            ax.text(0.32, ry, f"• {trap_name}", va="center", ha="left", fontsize=8.2, color="#1C1E21", zorder=3)
+            ax.text(
+                9.72,
+                ry,
+                mag_txt,
+                va="center",
+                ha="right",
+                fontsize=8.1,
+                fontweight="bold",
+                color=g_col,
+                bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FFFFFF", "edgecolor": g_col, "lw": 0.65},
+                zorder=3,
+            )
+        y_cursor = y_bot - 0.42
+
+    # (b) Standalone panel: Streaming RTF backlog explosion (80 ms hop vs 320 ms window)
+    ax_b = fig.add_subplot(gs[0, 1])
     hop_ms, safe_step_ms = 80.0, 64.8
     hops = np.arange(126)
     t_call = hops * hop_ms / 1000.0
-    # Empty initial queue, deterministic service times, one arrival per hop.
     backlog_ms, safe_backlog = (
         np.maximum(0.0, (step_ms - hop_ms) * hops) for step_ms in (100.0, safe_step_ms)
     )
 
-    ax.plot(t_call, backlog_ms, color=PALETTE["rust"], linewidth=2.5,
-            label="误除 320 ms 窗长 (虚报 $\\mathrm{RTF}=0.31$)\n实则 $\\mathrm{RTF}=1.25 \\to$ 10 s 积压 2500 ms")
-    ax.plot(t_call, safe_backlog, color=PALETTE["teal"], linewidth=2.4, linestyle="--",
-            label="按 80 ms 帧移计算 ($\\mathrm{RTF}=0.81$)\n积压 0 ms，每步空余 15.2 ms")
-    ax.scatter([10.0], [2500.0], color=PALETTE["rust"], s=84, edgecolor="#111111", zorder=6)
-    ax.annotate("真实排队死延迟\n2500.0 ms!", xy=(10.0, 2500.0), xytext=(6.2, 2820.0),
-                fontsize=8.2, fontweight="bold", color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    # Inset mini-box with >=8.0 pt typography cleanly placed in open top-left whitespace!
+    ax_b.plot(t_call, backlog_ms, color=PALETTE["rust"], linewidth=2.4,
+              label="误除 320 ms 窗长 (虚报 RTF=0.31，实则 1.25)")
+    ax_b.plot(t_call, safe_backlog, color=PALETTE["teal"], linewidth=2.3, linestyle="--",
+              label="按 80 ms 帧移核算 (RTF=0.81，每步余 15.2 ms)")
+    ax_b.scatter([10.0], [2500.0], color=PALETTE["rust"], s=72, edgecolor="#111111", zorder=6)
+    ax_b.annotate("10 s 积压 2500.0 ms!", xy=(10.0, 2500.0), xytext=(5.5, 2220.0),
+                  ha="center", va="center", fontsize=8.2, fontweight="bold", color=PALETTE["rust"],
+                  arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
+                  bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    ax_b.set_xlim(0, 10.6)
+    ax_b.set_ylim(-180, 3100)
+    ax_b.set_xlabel("流式连续通话时长（秒）")
+    ax_b.set_ylabel("排队延迟积压（ms）")
+    ax_b.set_title("(b) 典型剖析 1：流式 RTF 误除窗长引发排队雪球", fontsize=9.8, pad=7)
+    ax_b.grid(True, alpha=0.50)
+    ax_b.legend(loc="upper left", fontsize=8.0, frameon=True)
+
+    # (c) Standalone panel: Even-L FSQ dead-code scaling (1 - (3/4)^d)
+    ax_c = fig.add_subplot(gs[1, 1])
     dims = np.arange(1, 7)
     dead_pct = (1.0 - (3.0 / 4.0) ** dims) * 100.0
-    inset = ax.inset_axes([0.13, 0.57, 0.38, 0.36])
-    inset.bar(dims, dead_pct, color=PALETTE["ochre"], edgecolor="#222222", lw=0.55)
-    inset.set_xticks(dims)
-    inset.set_xticklabels([f"{d}D" for d in dims], fontsize=8.0)
-    inset.set_ylim(0, 114)
-    inset.set_yticks([0, 50, 100])
-    inset.tick_params(axis="y", labelsize=8.0)
-    inset.set_title("E21-04 偶数 L FSQ 死码率 (%)", fontsize=8.2, pad=3)
-    inset.annotate(
-        "68.4%",
-        xy=(4, dead_pct[3]),
-        xytext=(3.15, 92.0),
-        ha="center",
-        va="center",
-        fontsize=7.8,
-        fontweight=600,
-        color=PALETTE["rust"],
-        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
-    )
-    inset.grid(True, axis="y", alpha=0.5)
-
-    ax.set_xlim(0, 10.7)
-    ax.set_ylim(-140, 3400)
-    ax.set_xlabel("流式连续通话时长（秒）")
-    ax.set_ylabel("线上不可消化排队延迟积压（ms）")
-    ax.set_title("(b) 典型定量剖析：E21-08 帧移 RTF 积压与 E21-04 FSQ 死码", fontsize=10.0, pad=8)
-    ax.grid(True, alpha=0.55)
-    # Place legend cleanly ABOVE the zero-backlog teal line so the green dashed curve is never hidden!
-    ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.11), fontsize=8.0, frameon=True)
+    bar_cols = [PALETTE["rust"] if d == 4 else PALETTE["ochre"] for d in dims]
+    bars_c = ax_c.bar(dims, dead_pct, width=0.58, color=bar_cols, edgecolor="#222222", lw=0.65, alpha=0.88)
+    for d, bar, pct in zip(dims, bars_c, dead_pct):
+        ax_c.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            pct + 3.0,
+            f"{pct:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=8.1,
+            fontweight="bold" if d == 4 else "normal",
+            color=PALETTE["rust"] if d == 4 else "#4A3A1A",
+        )
+    ax_c.set_xticks(dims)
+    ax_c.set_xticklabels([f"{d}D" for d in dims], fontsize=8.4)
+    ax_c.set_ylim(0, 108)
+    ax_c.set_yticks([0, 25, 50, 75, 100])
+    ax_c.set_xlabel("FSQ 偶数级数 ($L=4$) 量化维度 $d$（死码率 $= 1-(3/4)^d$）")
+    ax_c.set_ylabel("死码占比（%）")
+    ax_c.set_title("(c) 典型剖析 2：偶数级数 FSQ 漏预平移死码率攀升", fontsize=9.8, pad=7)
+    ax_c.grid(True, axis="y", alpha=0.50)
 
     return save_with_provenance(
         fig,

@@ -77,27 +77,27 @@ def build_ch11_data_funnel() -> tuple[str, SvgCanvas]:
     pad_x = 22.0
     avail_w = width - 2 * pad_x
 
-    title = "百万小时野生音频六阶段清洗漏斗与 DNSMOS 阈值误杀拐点（Ch11 §11.3）"
-    subtitle = "上栏以严格线性比例追踪六阶段级联留存率（乘性衰减至 22.8%）；下栏揭示过严 DNSMOS 门槛如何误杀情感、笑声与咳嗽等珍贵副语言语音"
+    title = "野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点（Ch11 §11.3）"
+    subtitle = "上栏严格对齐正文 S1→S6 乘性级联顺序（留存 36.1%）并独立标出 S7 去重；下栏揭示过严 DNSMOS 门槛对副语言语音的误杀拐点"
     footer = (
-        "工程策略：先用源分离挽救含背景音乐的高价值口语，再对 DNSMOS 实行场景分轨卡线——通用朗读轨取 τ_dns = 3.0，"
-        "情感/播客/全双工副语言轨保留低阈白名单，严防 τ_dns > 3.5 一刀切误杀笑声、叹息与自然咳嗽。"
+        "分轨策略：先做 S2 BGM 分离挽救高价值口语；S5 通用朗读取 τ_dns = 3.0，情感/副语言轨放宽至 2.6，严防 τ_dns > 3.5 一刀切误杀笑声与咳嗽。"
     )
 
-    # Top funnel data: strict multiplicative chain from 1,000,000 h
+    # Strict alignment with Ch11 §11.3.1 S1..S6 (ratios 0.95, 0.97, 0.76, 0.75, 0.78, 0.88 -> 36.0535%) + standalone S7 dedup (x0.80 -> 28.8428%)
     stages = [
-        ("① 原始抓取", "统一解码 / -23 LUFS / 去削波", 1_000_000, "基线 100%", "slate"),
-        ("② VAD 切分", "剥离长静音与 <3s 碎片，切 3–30s", 760_000, "单级 ×76%", "teal"),
-        ("③ 声纹聚类", "单人日志切分，淘汰 >20% 抢话", 570_000, "单级 ×75%", "indigo"),
-        ("④ DNSMOS 滤噪", "OVRL≥3.0 & SNR≥10 dB（先 BGM 分离）", 370_500, "单级 ×65%", "amber"),
-        ("⑤ ASR 双检对齐", "双引擎分歧拦截复读幻觉与乱码", 285_285, "单级 ×77%", "teal"),
-        ("⑥ MinHash / LSH 去重", "跨平台搬运查重与评测集隔离", 228_228, "单级 ×80%", "green"),
+        ("S1 格式与响度标准", "统一解码 / -23 LUFS / 削波 <0.10%", 950_000, "S1 ×95%", "slate"),
+        ("S2 BGM 源分离", "BS-RoFormer 剥离配乐挽救口语", 921_500, "S2 ×97%", "indigo"),
+        ("S3 日志去串音", "Sortformer/pyannote 剔除 >20% 重叠", 700_340, "S3 ×76%", "teal"),
+        ("S4 VAD 细粒度切片", "剥离长静音与 <3s 碎片，切 3–30s", 525_255, "S4 ×75%", "teal"),
+        ("S5 DNSMOS 声学质检", "OVRL ≥ 3.0 & SNR ≥ 10 dB（分轨）", 409_699, "S5 ×78%", "amber"),
+        ("S6 双 ASR 交叉核验", "WhisperX 对齐 + 双引擎拦截幻觉", 360_535, "S6 ×88%", "green"),
+        ("S7 MinHash/LSH 去重", "独立后置：跨源去重与评测集隔离", 288_428, "后置 ×80%", "indigo"),
     ]
-    # Verify exact multiplicative ratios
-    assert round(1_000_000 * 0.76 * 0.75 * 0.65 * 0.77 * 0.80) == 228_228
+    assert round(1_000_000 * 0.95 * 0.97 * 0.76 * 0.75 * 0.78 * 0.88) == 360_535
+    assert round(360_535 * 0.80) == 288_428
 
-    top_h = 294.0
-    bot_h = 288.0
+    top_h = 354.0
+    bot_h = 304.0
     footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
     footer_h = max(36.0, len(footer_lines) * 16.5 + 16.0)
     total_h = 84.0 + top_h + 16.0 + bot_h + 14.0 + footer_h + 18.0
@@ -105,75 +105,78 @@ def build_ch11_data_funnel() -> tuple[str, SvgCanvas]:
     c = SvgCanvas(width, total_h, title=title, desc=subtitle)
     y_cur = c.draw_header(title, subtitle, pad_x=pad_x)
 
-    # ---------------- Top Panel (a): 6-Stage Linear Funnel ----------------
+    # ---------------- Top Panel (a): S1..S6 + S7 Linear Funnel ----------------
     tx, ty, tw, th = c.card(
         pad_x, y_cur, avail_w, top_h,
-        header="(a) 六阶段百万小时野生音频清洗漏斗（严格线性比例条 · 误差 0% · 连乘留存 100% → 22.8%）",
-        color="teal", fill=PALETTE["surface"], header_h=30.0, header_size=11.8,
+        header="(a) 百万小时野生音频 S1–S6 级联漏斗（六级留存 36.1%）+ S7 独立后置去重（终留存 28.8%）",
+        color="teal", fill=PALETTE["surface"], header_h=32.0, header_size=11.8,
     )
 
-    label_w = 246.0
-    badge_w = 110.0
+    label_w = 264.0
+    badge_w = 114.0
     bar_x0 = tx + label_w + 14.0
     bar_x1 = tx + tw - badge_w - 18.0
     bar_max_w = bar_x1 - bar_x0
 
-    row_h = 30.0
-    row_gap = 7.0
+    row_h = 32.0
+    row_gap = 6.0
+    s7_extra_gap = 12.0
     rows_y0 = ty + 8.0
-    rows_y1 = rows_y0 + len(stages) * row_h + (len(stages) - 1) * row_gap
+    rows_y1 = rows_y0 + len(stages) * row_h + (len(stages) - 1) * row_gap + s7_extra_gap
 
-    # Linear scale ticks 0%..100%
     for pct in [0, 20, 40, 60, 80, 100]:
         gx = bar_x0 + (pct / 100.0) * bar_max_w
         c.line(gx, rows_y0 - 4, gx, rows_y1 + 4, stroke=PALETTE["grid"], stroke_width=1.0)
-        c.text(gx, rows_y1 + 17, f"{pct}%", size=9.2, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(gx, rows_y1 + 17, f"{pct}%", size=9.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
     for idx, (name, desc, hrs, step_tag, col) in enumerate(stages):
-        ry = rows_y0 + idx * (row_h + row_gap)
+        extra_y = s7_extra_gap if idx == 6 else 0.0
+        ry = rows_y0 + idx * (row_h + row_gap) + extra_y
+        if idx == 6:
+            # Visual dashed divider separating core 6-stage Emilia funnel from standalone S7 dedup
+            sep_y = ry - s7_extra_gap / 2.0 - 2.0
+            c.line(tx + 2, sep_y, tx + tw - 2, sep_y, stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, dash="5,3")
+
         tok = color_token(col)
         frac = hrs / 1_000_000.0
         bw = max(8.0, frac * bar_max_w)
 
-        # Left title & description
-        c.text(tx + 4, ry + 8.0, name, size=10.8, fill=tok["dark"], weight=700)
-        c.text(tx + 4, ry + 25.0, desc, size=9.0, fill=PALETTE["ink_3"])
+        c.text(tx + 4, ry + 9.0, name, size=10.8, fill=tok["dark"], weight=700)
+        c.text(tx + 4, ry + 26.0, desc, size=9.6, fill=PALETTE["ink_3"])
 
-        # Track backdrop + strict linear bar
         c.rect(bar_x0, ry + 3, bar_max_w, row_h - 6, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.8, rx=4)
         c.rect(bar_x0, ry + 3, bw, row_h - 6, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.35, rx=4)
 
         val_txt = f"{hrs:,} h ({math.floor(frac * 1000 + 0.5) / 10:.1f}%)"
-        tw_val = estimate_text_width(val_txt, 9.6, mono=True, bold=True, safety=1.12)
+        tw_val = estimate_text_width(val_txt, 9.8, mono=True, bold=True, safety=1.12)
         if bw >= tw_val + 16.0:
-            c.text(bar_x0 + bw - 8, ry + row_h / 2.0, val_txt, size=9.6, fill=tok["dark"], weight=700, anchor="end", mono=True)
+            c.text(bar_x0 + bw - 8, ry + row_h / 2.0, val_txt, size=9.8, fill=tok["dark"], weight=700, anchor="end", mono=True)
         else:
-            c.text(bar_x0 + bw + 8, ry + row_h / 2.0, val_txt, size=9.6, fill=tok["dark"], weight=700, anchor="start", mono=True)
+            c.text(bar_x0 + bw + 8, ry + row_h / 2.0, val_txt, size=9.8, fill=tok["dark"], weight=700, anchor="start", mono=True)
 
-        # Right stage conditional pass badge
         bx = bar_x1 + 12.0
         c.rect(bx, ry + 4, badge_w - 6, row_h - 8, fill=tok["tint"], stroke=tok["border"], stroke_width=1.0, rx=4)
-        c.text(bx + (badge_w - 6) / 2.0, ry + row_h / 2.0, step_tag, size=9.2, fill=tok["dark"], weight=700, anchor="middle", mono=True)
+        c.text(bx + (badge_w - 6) / 2.0, ry + row_h / 2.0, step_tag, size=9.6, fill=tok["dark"], weight=700, anchor="middle", mono=True)
 
     c.line(bar_x0, rows_y1 + 4, bar_x1 + 6, rows_y1 + 4, stroke=PALETTE["ink_2"], stroke_width=1.1, arrow_end="ink")
-    c.text(tx + 4, rows_y1 + 17, "严格线性比例标尺（总时长占原始抓取百分比）", size=9.2, fill=PALETTE["ink_3"])
+    c.text(tx + 4, rows_y1 + 17, "线性标尺（基线 1,000,000 h = 100%）", size=9.6, fill=PALETTE["ink_3"])
 
     # ---------------- Bottom Panel (b): DNSMOS Threshold Knee Curve ----------------
     bot_y = y_cur + top_h + 16.0
     bx0, by0, bw0, bh0 = c.card(
         pad_x, bot_y, avail_w, bot_h,
-        header="(b) DNSMOS OVRL 阈值误杀拐点：过严卡线（τ_dns > 3.5）边际降噪微弱，却重创情感、笑声与咳嗽副语言留存",
-        color="amber", fill=PALETTE["surface"], header_h=30.0, header_size=11.8,
+        header="(b) S5 DNSMOS 阈值误杀拐点：τ_dns > 3.5 边际降噪微弱，却重创情感与副语言留存",
+        color="amber", fill=PALETTE["surface"], header_h=32.0, header_size=11.8,
     )
 
-    chart_w = bw0 * 0.67
+    chart_w = bw0 * 0.66
     side_x = bx0 + chart_w + 18.0
     side_w = bw0 - chart_w - 18.0
 
-    gx0 = bx0 + 58.0
+    gx0 = bx0 + 62.0
     gx1 = bx0 + chart_w - 14.0
-    gy_top = by0 + 22.0
-    gy_bot = by0 + bh0 - 44.0
+    gy_top = by0 + 26.0
+    gy_bot = by0 + bh0 - 46.0
     x_min, x_max = 2.0, 4.2
 
     def mx(v: float) -> float:
@@ -182,90 +185,77 @@ def build_ch11_data_funnel() -> tuple[str, SvgCanvas]:
     def my(pct: float) -> float:
         return gy_bot - (pct / 100.0) * (gy_bot - gy_top)
 
-    # Shaded operating zones (safe sweet spot 2.8..3.2, false-rejection cliff > 3.5)
     c.rect(mx(2.8), gy_top, mx(3.2) - mx(2.8), gy_bot - gy_top, fill=SEMANTIC["green"]["tint"], stroke="none", opacity=0.95)
     c.rect(mx(3.5), gy_top, mx(4.2) - mx(3.5), gy_bot - gy_top, fill=SEMANTIC["red"]["tint"], stroke="none", opacity=0.85)
 
-    # Grid lines
     for yv in [0, 25, 50, 75, 100]:
         yy = my(yv)
         c.line(gx0, yy, gx1, yy, stroke=PALETTE["grid"], stroke_width=0.95)
-        c.text(gx0 - 8, yy, f"{yv}%", size=9.2, fill=PALETTE["ink_3"], anchor="end", mono=True)
+        c.text(gx0 - 8, yy, f"{yv}%", size=9.8, fill=PALETTE["ink_3"], anchor="end", mono=True)
     for xv in [2.0, 2.5, 3.0, 3.5, 4.0]:
         xx = mx(xv)
         c.line(xx, gy_top, xx, gy_bot, stroke=PALETTE["grid"], stroke_width=0.95)
-        c.text(xx, gy_bot + 14, f"{xv:.1f}", size=9.2, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(xx, gy_bot + 15, f"{xv:.1f}", size=9.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
-    # Zone labels cleanly at top sky
-    c.rect(mx(2.8) + 2, gy_top - 18, mx(3.2) - mx(2.8) - 4, 16, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["border"], stroke_width=0.9, rx=3)
-    c.text(mx(3.0), gy_top - 10, "推荐甜点带 2.8–3.2", size=8.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.rect(mx(3.54), gy_top - 18, mx(4.16) - mx(3.54), 16, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["border"], stroke_width=0.9, rx=3)
-    c.text(mx(3.85), gy_top - 10, "过严误杀区 (τ_dns > 3.5)", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.rect(mx(2.74), gy_top - 22, mx(3.26) - mx(2.74), 19, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["border"], stroke_width=0.9, rx=3)
+    c.text(mx(3.0), gy_top - 12.5, "甜点带 2.8–3.2", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.rect(mx(3.52), gy_top - 22, mx(4.18) - mx(3.52), 19, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["border"], stroke_width=0.9, rx=3)
+    c.text(mx(3.85), gy_top - 12.5, "过严误杀区 (>3.5)", size=9.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
 
-    # Vertical guide lines at 3.0 and 3.5
     c.line(mx(3.0), gy_top, mx(3.0), gy_bot, stroke=SEMANTIC["green"]["fg"], stroke_width=1.4, dash="4,3")
     c.line(mx(3.5), gy_top, mx(3.5), gy_bot, stroke=SEMANTIC["red"]["fg"], stroke_width=1.5, dash="5,3")
 
-    # Smooth logistic curves (deterministic, realistic Ch11 profiles)
     def sigmoid(z: float) -> float:
         return 1.0 / (1.0 + math.exp(-z))
 
     xs = [x_min + i * (x_max - x_min) / 88.0 for i in range(89)]
-    # Studio read speech stays >90% until ~3.6, drops smoothly around 3.92
     pts_studio = [(mx(x), my(100.0 * sigmoid(-6.2 * (x - 3.92)))) for x in xs]
-    # Expressive / laugh / cough / sigh speech starts dropping sharply past 3.0 (at 3.0 ~82%, at 3.5 ~31%, at 3.8 ~8%)
     pts_expr = [(mx(x), my(100.0 * sigmoid(-4.8 * (x - 3.33)))) for x in xs]
-    # Residual noisy contamination drops sharply by 3.0 (at 2.0 ~76%, at 3.0 ~6.2%, at 3.5 ~1.1%)
     pts_noise = [(mx(x), my(100.0 * sigmoid(-3.8 * (x - 2.30)))) for x in xs]
 
     svg_polyline(c, pts_studio, stroke=SEMANTIC["green"]["fg"], stroke_width=2.3)
     svg_polyline(c, pts_expr, stroke=SEMANTIC["amber"]["fg"], stroke_width=2.5)
     svg_polyline(c, pts_noise, stroke=SEMANTIC["red"]["fg"], stroke_width=2.0, dash="6,3")
 
-    # Key knee dots + clear non-overlapping callouts
-    expr_30 = 100.0 * sigmoid(-4.8 * (3.0 - 3.33))  # ~83.0%
-    expr_35 = 100.0 * sigmoid(-4.8 * (3.5 - 3.33))  # ~30.7%
-    noise_30 = 100.0 * sigmoid(-3.8 * (3.0 - 2.30))  # ~6.5%
+    expr_30 = 100.0 * sigmoid(-4.8 * (3.0 - 3.33))
+    expr_35 = 100.0 * sigmoid(-4.8 * (3.5 - 3.33))
+    noise_30 = 100.0 * sigmoid(-3.8 * (3.0 - 2.30))
 
     c.circle(mx(3.0), my(expr_30), 4.5, fill=SEMANTIC["amber"]["fg"], stroke="#FFFFFF", stroke_width=1.4)
     c.circle(mx(3.5), my(expr_35), 5.0, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.4)
     c.circle(mx(3.0), my(noise_30), 4.2, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
 
-    # Callout 1: Expressive speech at 3.0
-    c.text(mx(2.42), my(94.0), "棚录朗读（C10: 3.85）", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(mx(2.46), my(66.0), "情感/笑声/咳嗽副语言", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(mx(2.26), my(24.0), "噪声残余率", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.text(mx(2.42), my(94.0), "棚录朗读（C10: 3.85）", size=9.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(mx(2.46), my(66.0), "情感/笑声/咳嗽副语言", size=9.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    c.text(mx(2.26), my(24.0), "噪声残余率", size=9.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
 
-    # Knee callout box in open lower-right area
-    kx, ky = mx(3.55), my(expr_35) + 14
-    c.rect(kx, ky, 152, 42, fill=PALETTE["surface"], stroke=SEMANTIC["red"]["border"], stroke_width=1.1, rx=4)
-    c.text(kx + 8, ky + 14, f"误杀拐点 τ_dns = 3.5", size=9.4, fill=SEMANTIC["red"]["dark"], weight=700)
-    c.text(kx + 8, ky + 30, f"情感留存暴跌至 {expr_35:.0f}% (-52 pp)", size=8.8, fill=PALETTE["ink_2"], mono=True)
+    kx, ky = mx(3.52), my(expr_35) + 12
+    c.rect(kx, ky, 178, 44, fill=PALETTE["surface"], stroke=SEMANTIC["red"]["border"], stroke_width=1.1, rx=4)
+    c.text(kx + 8, ky + 15, "误杀拐点 τ_dns = 3.5", size=9.8, fill=SEMANTIC["red"]["dark"], weight=700)
+    c.text(kx + 8, ky + 32, f"情感留存跌至 {expr_35:.0f}% (-52 pp)", size=9.6, fill=PALETTE["ink_2"], mono=True)
     c.line(mx(3.5) + 4, my(expr_35) + 4, kx + 2, ky + 8, stroke=SEMANTIC["red"]["fg"], stroke_width=1.1)
 
-    # Axes
     c.line(gx0, gy_top - 4, gx0, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.2)
     c.line(gx0, gy_bot, gx1 + 4, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
-    c.text(gx0 - 40, (gy_top + gy_bot) / 2.0 - 8, "留存 /", size=9.2, fill=PALETTE["ink_2"], weight=700, anchor="middle")
-    c.text(gx0 - 40, (gy_top + gy_bot) / 2.0 + 8, "残余率", size=9.2, fill=PALETTE["ink_2"], weight=700, anchor="middle")
-    c.text((gx0 + gx1) / 2.0, gy_bot + 31, "DNSMOS OVRL 过滤阈值 τ_dns（线性标尺 2.0–4.2）", size=9.8, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+    c.text(gx0 - 44, (gy_top + gy_bot) / 2.0 - 8, "留存 /", size=9.8, fill=PALETTE["ink_2"], weight=700, anchor="middle")
+    c.text(gx0 - 44, (gy_top + gy_bot) / 2.0 + 9, "残余率", size=9.8, fill=PALETTE["ink_2"], weight=700, anchor="middle")
+    c.text((gx0 + gx1) / 2.0, gy_bot + 34, "DNSMOS OVRL 过滤阈值 τ_dns（线性标尺 2.0–4.2）", size=10.2, fill=PALETTE["ink_2"], weight=600, anchor="middle")
 
-    # Right summary card
     c.rect(side_x, by0 + 4, side_w, bh0 - 12, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
     c.text(side_x + 12, by0 + 22, "为何 DNSMOS 过严会误杀好语音？", size=11.0, fill=SEMANTIC["amber"]["dark"], weight=700)
-    c.line(side_x + 12, by0 + 34, side_x + side_w - 12, by0 + 34, stroke=PALETTE["line"], stroke_width=1.0)
+    c.line(side_x + 12, by0 + 35, side_x + side_w - 12, by0 + 35, stroke=PALETTE["line"], stroke_width=1.0)
 
     notes = [
-        ("评分器偏置：", "DNSMOS 以清晰通话为训练锚点，常把气声、大笑、哽咽与轻咳误判为噪声失真。"),
-        ("边际失衡：", "τ_dns 由 3.0 提至 3.5，噪声残余仅再降 5.4 pp，却误杀超半数富表现力片段（如 C09=3.20）。"),
-        ("分轨处方：", "主线预训练取 τ_dns = 3.0，副语言/情感专轨放宽至 2.6 并配 ASR 置信度与人工抽检守门。"),
+        ("评分器偏置：", "以清晰朗读为锚点，常把气声、大笑与轻咳误判为噪声。"),
+        ("边际失衡：", "τ_dns 从 3.0 提到 3.5，降噪仅 5.4 pp，却误杀超半数情感段。"),
+        ("分轨处方：", "主线取 3.0，副语言专轨放宽至 2.6 并用双 ASR 守门。"),
     ]
-    cy = by0 + 46
+    cy = by0 + 48
     for k_lbl, body in notes:
-        c.text(side_x + 12, cy, k_lbl, size=9.8, fill=SEMANTIC["amber"]["dark"], weight=700)
-        lines = wrap_text(body, side_w - 24, font_size=9.5)
-        h_used = c.multiline_text(side_x + 12, cy + 12, lines, size=9.5, line_height=1.38, fill=PALETTE["ink_2"])
-        cy += h_used + 22
+        c.text(side_x + 12, cy, k_lbl, size=10.2, fill=SEMANTIC["amber"]["dark"], weight=700)
+        lines = wrap_text(body, side_w - 24, font_size=9.8)
+        h_used = c.multiline_text(side_x + 12, cy + 14, lines, size=9.8, line_height=1.38, fill=PALETTE["ink_2"])
+        cy += h_used + 28
 
     c.draw_footer(footer, bot_y + bot_h + 14.0, pad_x=pad_x, color="teal")
     return c.to_svg(), c
@@ -282,24 +272,12 @@ def build_ch12_dpo_vs_simpo() -> tuple[str, SvgCanvas]:
     pad_x = 22.0
     avail_w = width - 2 * pad_x
 
-    title = "离线偏好对齐长度偏置对照：标准 DPO 求和翻号 vs SimPO 按长度 1/|y| 均值归一化（Ch12 §12.3）"
+    title = "离线偏好对齐长度偏置对照：标准 DPO 求和翻号 vs SimPO 长度归一化（Ch12 §12.3）"
     subtitle = "30 s 优质长语音 y_w（750 tok，均似然 −1.10）vs 15 s 急促短语音 y_l（375 tok，均似然 −1.35）：DPO 未归一化求和双重翻号，SimPO 均值归一化一步扶正"
     footer = (
-        "工程选型（对齐 Ch12 §12.3.1–§12.3.2 主算例）：语音对时长跨度大时，标准 DPO 未归一化求和既令总对数似然倒挂（−825.00 vs −506.25，差 −318.75 nats），"
-        "又将参考偏移按长度放大（−60.00 vs +26.25 → Δ_DPO = −8.625）；SimPO 改用 (β_SimPO/|y|)·Σ ln π_θ 并扣目标边距 γ = 0.30，省去参考模型 π_ref 显存且严格满足长度缩放不变性（Δ_SimPO = +0.2000，损失 0.5981）。"
+        "选型结论：语音时长跨度大时，DPO 未除 |y| 令 Δ_DPO = −8.625 翻号；SimPO 按 1/|y| 均值归一并扣 γ = 0.30，省去参考模型且严格长度不变（Δ_SimPO = +0.20）。"
     )
 
-    # Exact Ch12 §12.3.1–§12.3.2 arithmetic (25 Hz semantic stream):
-    # Long good y_w (30 s): |y_w| = 750, avg_logp = -1.10, sum_logp = -825.00, avg_ref = -1.02
-    #   ref_shift_w = (-1.10 - (-1.02)) * 750 = -60.00; r_DPO(y_w) = 0.1 * (-60.00) = -6.00
-    # Short bad y_l (15 s): |y_l| = 375, avg_logp = -1.35, sum_logp = -506.25, avg_ref = -1.42
-    #   ref_shift_l = (-1.35 - (-1.42)) * 375 = +26.25; r_DPO(y_l) = 0.1 * (+26.25) = +2.625
-    # DPO: sum_diff = -825.00 - (-506.25) = -318.75 nats
-    #      delta_DPO = 0.1 * (-60.00 - 26.25) = -8.625 < 0 (FLIPPED!), loss = ln(1 + exp(8.625)) = 8.6252
-    # SimPO (beta_SimPO = 2.0, gamma = 0.30):
-    #   r_SimPO(y_w) = (2.0 / 750) * (-825.00) = -2.20
-    #   r_SimPO(y_l) = (2.0 / 375) * (-506.25) = -2.70
-    #   delta_SimPO = -2.20 - (-2.70) - 0.30 = +0.2000 > 0, loss = ln(1 + exp(-0.20)) = 0.598139
     len_w, len_l = 750, 375
     avg_w, avg_l = -1.10, -1.35
     ref_w, ref_l = -1.02, -1.42
@@ -326,7 +304,7 @@ def build_ch12_dpo_vs_simpo() -> tuple[str, SvgCanvas]:
 
     col_gap = 18.0
     col_w = (avail_w - col_gap) / 2.0
-    card_h = 548.0
+    card_h = 568.0
     footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
     footer_h = max(36.0, len(footer_lines) * 16.5 + 16.0)
     total_h = 84.0 + card_h + 14.0 + footer_h + 18.0
@@ -334,7 +312,7 @@ def build_ch12_dpo_vs_simpo() -> tuple[str, SvgCanvas]:
     c = SvgCanvas(width, total_h, title=title, desc=subtitle)
     y_cur = c.draw_header(title, subtitle, pad_x=pad_x)
 
-    # ---------------- Left Card: Standard DPO (30 s vs 15 s Length-Sum Bias Flip) ----------------
+    # ---------------- Left Card: Standard DPO ----------------
     lx = pad_x
     ix, iy, iw, _ = c.card(
         lx, y_cur, col_w, card_h,
@@ -342,47 +320,45 @@ def build_ch12_dpo_vs_simpo() -> tuple[str, SvgCanvas]:
         color="red", fill=PALETTE["surface"], header_h=32.0, header_size=11.8,
     )
 
-    # Formula banner
     c.rect(ix, iy + 2, iw, 32, fill=SEMANTIC["red"]["tint"], stroke=SEMANTIC["red"]["border"], stroke_width=1.0, rx=5)
-    c.text(ix + iw / 2.0, iy + 18, "r_DPO(y) = β · Σ [ ln π_θ(y_t) − ln π_ref(y_t) ]   (β = 0.1，未除 |y|)", size=10.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(ix + iw / 2.0, iy + 18, "r_DPO = β·Σ[ln π_θ − ln π_ref]  (β=0.1，未除 |y|)", size=10.2, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
 
-    # Compact 5-column comparison table (aligned with Ch12 L330–L335)
     tbl_y = iy + 42
-    c.rect(ix, tbl_y, iw, 78, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
-    c.line(ix, tbl_y + 25, ix + iw, tbl_y + 25, stroke=PALETTE["line"], stroke_width=0.9)
-    c.line(ix, tbl_y + 52, ix + iw, tbl_y + 52, stroke=PALETTE["line"], stroke_width=0.8)
+    c.rect(ix, tbl_y, iw, 82, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
+    c.line(ix, tbl_y + 27, ix + iw, tbl_y + 27, stroke=PALETTE["line"], stroke_width=0.9)
+    c.line(ix, tbl_y + 55, ix + iw, tbl_y + 55, stroke=PALETTE["line"], stroke_width=0.8)
 
-    cols_l = [ix + 8, ix + 114, ix + 182, ix + 314, ix + 406]
-    hdr_l = ["候选语音 (25 Hz)", "长度 |y|", "均似然 (现 / 参)", "总似然 Σln", "参考总偏移"]
+    cols_l = [ix + 8, ix + 114, ix + 182, ix + 312, ix + 402]
+    hdr_l = ["候选语音", "长度 |y|", "均似然 (现/参)", "总似然 Σln", "参考偏移"]
     for cx_i, h_txt in zip(cols_l, hdr_l):
-        c.text(cx_i, tbl_y + 13, h_txt, size=9.0, fill=PALETTE["ink_3"], weight=700)
+        c.text(cx_i, tbl_y + 14, h_txt, size=9.6, fill=PALETTE["ink_3"], weight=700)
 
-    row_w_l = ["长优 y_w (30 s)", "750 tok", "-1.10 / -1.02", "-825.00", "-60.00 (翻负)"]
-    row_l_l = ["短劣 y_l (15 s)", "375 tok", "-1.35 / -1.42", "-506.25", "+26.25 (偏正)"]
+    row_w_l = ["长优 y_w (30s)", "750", "-1.10 / -1.02", "-825.00", "-60.00"]
+    row_l_l = ["短劣 y_l (15s)", "375", "-1.35 / -1.42", "-506.25", "+26.25"]
     for cx_i, v_txt in zip(cols_l, row_w_l):
         is_hi = ("y_w" in v_txt or "-825" in v_txt or "-60" in v_txt)
         c.text(
-            cx_i, tbl_y + 39, v_txt, size=9.1,
+            cx_i, tbl_y + 41, v_txt, size=9.6,
             fill=SEMANTIC["red"]["dark"] if ("-825" in v_txt or "-60" in v_txt) else (SEMANTIC["green"]["dark"] if "y_w" in v_txt else PALETTE["ink_2"]),
             weight=700 if is_hi else 600,
-            mono=("-" in v_txt or "+" in v_txt or "tok" in v_txt),
+            mono=("-" in v_txt or "+" in v_txt or v_txt.isdigit()),
         )
     for cx_i, v_txt in zip(cols_l, row_l_l):
         is_hi = ("y_l" in v_txt or "+26" in v_txt)
         c.text(
-            cx_i, tbl_y + 65, v_txt, size=9.1,
+            cx_i, tbl_y + 68, v_txt, size=9.6,
             fill=SEMANTIC["amber"]["dark"] if ("y_l" in v_txt or "+26" in v_txt) else PALETTE["ink_2"],
             weight=700 if is_hi else 600,
-            mono=("-" in v_txt or "+" in v_txt or "tok" in v_txt),
+            mono=("-" in v_txt or "+" in v_txt or v_txt.isdigit()),
         )
 
-    # Sub-chart 1 (Left): Path 1 — Unnormalized Total Log-Likelihood (-900 .. 0 nats, strict linear)
-    c1_y = tbl_y + 88
-    c1_h = 128.0
+    # Sub-chart 1 (Left)
+    c1_y = tbl_y + 92
+    c1_h = 132.0
     c.rect(ix, c1_y, iw, c1_h, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
-    c.text(ix + 10, c1_y + 14, "路径一：未归一化总似然倒挂（严格线性刻度 −900 → 0 nats）", size=9.4, fill=PALETTE["ink_2"], weight=700)
+    c.text(ix + 10, c1_y + 15, "路径一：总似然倒挂（线性刻度 −900 → 0 nats）", size=10.0, fill=PALETTE["ink_2"], weight=700)
 
-    bx_l = ix + 104.0
+    bx_l = ix + 114.0
     bx_r = ix + iw - 18.0
     bw_l = bx_r - bx_l
     sum_min, sum_max = -900.0, 0.0
@@ -390,120 +366,114 @@ def build_ch12_dpo_vs_simpo() -> tuple[str, SvgCanvas]:
     def x_sum(v: float) -> float:
         return bx_l + (v - sum_min) / (sum_max - sum_min) * bw_l
 
-    g1_y0, g1_y1 = c1_y + 28.0, c1_y + 100.0
-    for tk in [-900, -750, -600, -450, -300, -150, 0]:
+    g1_y0, g1_y1 = c1_y + 30.0, c1_y + 102.0
+    for tk in [-900, -600, -300, 0]:
         xx = x_sum(float(tk))
         c.line(xx, g1_y0, xx, g1_y1, stroke=PALETTE["ink_2"] if tk == 0 else PALETTE["grid"], stroke_width=1.2 if tk == 0 else 0.9)
-        c.text(xx, g1_y1 + 13, str(tk), size=8.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(xx, g1_y1 + 14, str(tk), size=9.6, fill=PALETTE["ink_3"], anchor="middle", mono=True)
     c.line(bx_l, g1_y1, bx_r + 3, g1_y1, stroke=PALETTE["ink_2"], stroke_width=1.0)
 
-    # Bar 1: y_w = -825.00 (drawn strictly from 0 leftward to -825.00)
     b11_y = g1_y0 + 7.0
-    c.text(bx_l - 8, b11_y + 11, "长优 y_w (750)", size=9.1, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
+    c.text(bx_l - 8, b11_y + 11, "长优 y_w (750)", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
     c.rect(x_sum(sum_w), b11_y, x_sum(0.0) - x_sum(sum_w), 22, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.4, rx=3)
-    c.text(x_sum(sum_w) + 8, b11_y + 11, "−825.00 nats (长句总似然反更低)", size=8.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="start", mono=True)
+    c.text(x_sum(sum_w) + 8, b11_y + 11, "−825.00 nats (长句总似然更低)", size=9.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="start", mono=True)
 
-    # Bar 2: y_l = -506.25 (drawn strictly from 0 leftward to -506.25)
     b12_y = g1_y0 + 42.0
-    c.text(bx_l - 8, b12_y + 11, "短劣 y_l (375)", size=9.1, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
+    c.text(bx_l - 8, b12_y + 11, "短劣 y_l (375)", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
     c.rect(x_sum(sum_l), b12_y, x_sum(0.0) - x_sum(sum_l), 22, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.3, rx=3)
-    c.text(x_sum(sum_l) + 8, b12_y + 11, "−506.25 nats", size=8.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start", mono=True)
+    c.text(x_sum(sum_l) + 8, b12_y + 11, "−506.25 nats", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start", mono=True)
 
-    # Highlight exact -318.75 nats gap between -825.00 and -506.25 in clean left space of Bar 2
     c.line(x_sum(sum_w), b11_y + 23, x_sum(sum_w), b12_y + 18, stroke=SEMANTIC["red"]["fg"], stroke_width=1.1, dash="3,2")
     c.line(x_sum(sum_l) - 3, b12_y + 13, x_sum(sum_w) + 4, b12_y + 13, stroke=SEMANTIC["red"]["fg"], stroke_width=1.6, arrow_end="red")
-    c.text((x_sum(sum_w) + x_sum(sum_l)) / 2.0, b12_y + 1, "差 −318.75 nats", size=8.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text((x_sum(sum_w) + x_sum(sum_l)) / 2.0, b12_y - 1, "−318.75", size=9.5, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
 
-    # Sub-chart 2 (Left): Path 2 — Reference Shift & Implicit Reward r_DPO (strict linear -72 .. +68)
+    # Sub-chart 2 (Left)
     c2_y = c1_y + c1_h + 10.0
-    c2_h = 128.0
+    c2_h = 132.0
     c.rect(ix, c2_y, iw, c2_h, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
-    c.text(ix + 10, c2_y + 14, "路径二：参考总偏移按长度放大 → 乘 β = 0.1 得 Δ_DPO = −8.625", size=9.4, fill=PALETTE["ink_2"], weight=700)
+    c.text(ix + 10, c2_y + 15, "路径二：参考偏移按长度放大 → Δ_DPO = −8.625", size=10.0, fill=PALETTE["ink_2"], weight=700)
 
     off_min, off_max = -72.0, 68.0
 
     def x_off(v: float) -> float:
         return bx_l + (v - off_min) / (off_max - off_min) * bw_l
 
-    g2_y0, g2_y1 = c2_y + 28.0, c2_y + 100.0
+    g2_y0, g2_y1 = c2_y + 30.0, c2_y + 102.0
     for tk in [-60, -30, 0, 30, 60]:
         xx = x_off(float(tk))
         is_z = (tk == 0)
         c.line(xx, g2_y0, xx, g2_y1, stroke=PALETTE["ink_2"] if is_z else PALETTE["grid"], stroke_width=1.4 if is_z else 0.9)
-        lbl_tk = "0" if is_z else f"{tk:+d} ({tk*0.1:+.1f})"
-        c.text(xx, g2_y1 + 13, lbl_tk, size=8.1, fill=PALETTE["ink_2"] if is_z else PALETTE["ink_3"], weight=700 if is_z else 400, anchor="middle", mono=True)
+        lbl_tk = "0" if is_z else f"{tk:+d}"
+        c.text(xx, g2_y1 + 14, lbl_tk, size=9.6, fill=PALETTE["ink_2"] if is_z else PALETTE["ink_3"], weight=700 if is_z else 400, anchor="middle", mono=True)
     c.line(bx_l, g2_y1, bx_r + 3, g2_y1, stroke=PALETTE["ink_2"], stroke_width=1.0)
 
     x0_off = x_off(0.0)
     b21_y = g2_y0 + 7.0
-    c.text(bx_l - 8, b21_y + 11, "长优 y_w (750)", size=9.1, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
+    c.text(bx_l - 8, b21_y + 11, "长优 y_w (750)", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
     c.rect(x_off(shift_w), b21_y, x0_off - x_off(shift_w), 22, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.5, rx=3)
-    c.text((x_off(shift_w) + x0_off) / 2.0, b21_y + 11, "−60.00 (r=−6.00)", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text((x_off(shift_w) + x0_off) / 2.0, b21_y + 11, "−60.0 (r=−6.0)", size=9.5, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
 
     b22_y = g2_y0 + 42.0
-    c.text(bx_l - 8, b22_y + 11, "短劣 y_l (375)", size=9.1, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
+    c.text(bx_l - 8, b22_y + 11, "短劣 y_l (375)", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
     c.rect(x0_off, b22_y, x_off(shift_l) - x0_off, 22, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.3, rx=3)
-    c.text(x_off(shift_l) + 6, b22_y + 11, "+26.25 (r=+2.625)", size=8.4, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start", mono=True)
-    # Note flip margin in clean left area of row 2
-    c.text(x0_off - 8, b22_y + 11, "Δ_DPO = −8.625 (翻号!)", size=8.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end", mono=True)
+    c.text(x_off(shift_l) + 6, b22_y + 11, "+26.3 (r=+2.63)", size=9.5, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start", mono=True)
+    c.text(x0_off - 8, b22_y + 11, "Δ = −8.625 (翻号)", size=9.5, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end", mono=True)
 
-    # Verdict callout inside left card
+    # Concise verdict callout inside left card
     vy = c2_y + c2_h + 10.0
-    vh = 82.0
+    vh = 84.0
     c.rect(ix, vy, iw, vh, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.3, rx=6)
-    c.text(ix + 12, vy + 18, f"✗ DPO 长度偏置翻号：Δ_DPO = 0.1 × (−60.00 − 26.25) = −8.625 < 0", size=9.5, fill=SEMANTIC["red"]["dark"], weight=700, mono=True)
+    c.text(ix + 12, vy + 18, "✗ DPO 翻号：Δ_DPO = −8.625 < 0（损失暴涨至 8.6252）", size=10.0, fill=SEMANTIC["red"]["dark"], weight=700, mono=True)
     v_lines_l = wrap_text(
-        f"长优解 y_w 每步均似然高出 +0.25，但未归一化求和把总似然拉低 318.75 nats、把微小负偏放大成 −60.00，损失暴涨至 {dpo_loss:.4f}，反而惩罚更优质的长语音；且须常驻参考模型 π_ref。",
-        iw - 24, font_size=9.2,
+        "y_w 均似然高出 +0.25，但未除长度将微小偏移放大至 −60.0，反而惩罚长优语音，且须常驻参考模型 π_ref。",
+        iw - 24, font_size=9.8,
     )
-    c.multiline_text(ix + 12, vy + 31, v_lines_l, size=9.2, line_height=1.36, fill=PALETTE["ink_2"])
+    c.multiline_text(ix + 12, vy + 34, v_lines_l, size=9.8, line_height=1.38, fill=PALETTE["ink_2"])
 
-    # ---------------- Right Card: SimPO (1/|y| Length-Normalized, Same 30 s / 15 s Pair) ----------------
+    # ---------------- Right Card: SimPO ----------------
     rx = pad_x + col_w + col_gap
     ix2, iy2, iw2, _ = c.card(
         rx, y_cur, col_w, card_h,
-        header="(b) SimPO：按长度 1/|y| 均值归一化 + 边距 γ → 扶正并缩放不变",
+        header="(b) SimPO：按 1/|y| 均值归一 + 边距 γ → 扶正并缩放不变",
         color="green", fill=PALETTE["surface"], header_h=32.0, header_size=11.8,
     )
 
-    # Formula banner
     c.rect(ix2, iy2 + 2, iw2, 32, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.0, rx=5)
-    c.text(ix2 + iw2 / 2.0, iy2 + 18, "r_SimPO(y) = (β_SimPO / |y|) · Σ ln π_θ(y_t)   (β_SimPO = 2.0, γ = 0.30)", size=9.9, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(ix2 + iw2 / 2.0, iy2 + 18, "r_SimPO = (β/|y|)·Σ ln π_θ  (β=2.0, γ=0.30)", size=10.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
 
-    # Compact 5-column comparison table (same 30 s / 15 s pair)
-    c.rect(ix2, tbl_y, iw2, 78, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
-    c.line(ix2, tbl_y + 25, ix2 + iw2, tbl_y + 25, stroke=PALETTE["line"], stroke_width=0.9)
-    c.line(ix2, tbl_y + 52, ix2 + iw2, tbl_y + 52, stroke=PALETTE["line"], stroke_width=0.8)
+    c.rect(ix2, tbl_y, iw2, 82, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
+    c.line(ix2, tbl_y + 27, ix2 + iw2, tbl_y + 27, stroke=PALETTE["line"], stroke_width=0.9)
+    c.line(ix2, tbl_y + 55, ix2 + iw2, tbl_y + 55, stroke=PALETTE["line"], stroke_width=0.8)
 
-    cols_r = [ix2 + 8, ix2 + 114, ix2 + 182, ix2 + 286, ix2 + 394]
-    hdr_r = ["同一语音对", "长度 |y|", "总似然 Σln", "归一化均值 /|y|", "SimPO 奖励"]
+    cols_r = [ix2 + 8, ix2 + 114, ix2 + 178, ix2 + 280, ix2 + 392]
+    hdr_r = ["同一语音对", "长度", "总似然 Σln", "均值 /|y|", "SimPO 奖励"]
     for cx_i, h_txt in zip(cols_r, hdr_r):
-        c.text(cx_i, tbl_y + 13, h_txt, size=9.0, fill=PALETTE["ink_3"], weight=700)
+        c.text(cx_i, tbl_y + 14, h_txt, size=9.6, fill=PALETTE["ink_3"], weight=700)
 
-    row_w_r = ["长优 y_w (30 s)", "750 tok", "-825.00", "-1.10 / tok", "-2.20 (胜出 ✓)"]
-    row_l_r = ["短劣 y_l (15 s)", "375 tok", "-506.25", "-1.35 / tok", "-2.70 (落后)"]
+    row_w_r = ["长优 y_w (30s)", "750", "-825.00", "-1.10 / tok", "-2.20 (胜)"]
+    row_l_r = ["短劣 y_l (15s)", "375", "-506.25", "-1.35 / tok", "-2.70 (败)"]
     for cx_i, v_txt in zip(cols_r, row_w_r):
         is_hi = ("y_w" in v_txt or "-1.10" in v_txt or "-2.20" in v_txt)
         c.text(
-            cx_i, tbl_y + 39, v_txt, size=9.1,
+            cx_i, tbl_y + 41, v_txt, size=9.6,
             fill=SEMANTIC["green"]["dark"] if is_hi else PALETTE["ink_2"],
             weight=700 if is_hi else 600,
-            mono=("-" in v_txt or "tok" in v_txt),
+            mono=("-" in v_txt or v_txt.isdigit()),
         )
     for cx_i, v_txt in zip(cols_r, row_l_r):
         is_hi = ("y_l" in v_txt or "-2.70" in v_txt)
         c.text(
-            cx_i, tbl_y + 65, v_txt, size=9.1,
+            cx_i, tbl_y + 68, v_txt, size=9.6,
             fill=SEMANTIC["amber"]["dark"] if is_hi else PALETTE["ink_2"],
             weight=700 if is_hi else 600,
-            mono=("-" in v_txt or "tok" in v_txt),
+            mono=("-" in v_txt or v_txt.isdigit()),
         )
 
-    # Sub-chart 1 (Right): Strict Linear Length-Normalized Reward (-3.0 .. 0.0) + Margin Decomposition
+    # Sub-chart 1 (Right)
     c.rect(ix2, c1_y, iw2, c1_h, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
-    c.text(ix2 + 10, c1_y + 14, "长度归一化奖励与边距分解（线性刻度 −3.0 → 0.0，越靠右越高）", size=9.4, fill=PALETTE["ink_2"], weight=700)
+    c.text(ix2 + 10, c1_y + 15, "长度归一化奖励与边距（线性 −3.0 → 0.0，越右越高）", size=10.0, fill=PALETTE["ink_2"], weight=700)
 
-    rx_l = ix2 + 104.0
+    rx_l = ix2 + 114.0
     rx_r = ix2 + iw2 - 18.0
     rw_l = rx_r - rx_l
     sim_min, sim_max = -3.0, 0.0
@@ -511,67 +481,63 @@ def build_ch12_dpo_vs_simpo() -> tuple[str, SvgCanvas]:
     def x_sim(v: float) -> float:
         return rx_l + (v - sim_min) / (sim_max - sim_min) * rw_l
 
-    for tk in [-3.0, -2.5, -2.0, -1.5, -1.0, -0.5, 0.0]:
+    for tk in [-3.0, -2.0, -1.0, 0.0]:
         xx = x_sim(tk)
         c.line(xx, g1_y0, xx, g1_y1, stroke=PALETTE["ink_2"] if abs(tk) < 1e-6 else PALETTE["grid"], stroke_width=1.2 if abs(tk) < 1e-6 else 0.9)
-        c.text(xx, g1_y1 + 13, f"{tk:.1f}", size=8.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(xx, g1_y1 + 14, f"{tk:.1f}", size=9.6, fill=PALETTE["ink_3"], anchor="middle", mono=True)
     c.line(rx_l, g1_y0 - 2, rx_l, g1_y1, stroke=PALETTE["ink_2"], stroke_width=1.0)
     c.line(rx_l, g1_y1, rx_r + 3, g1_y1, stroke=PALETTE["ink_2"], stroke_width=1.0, arrow_end="ink")
 
-    # Bar 1: y_w = -2.20 (0.80 above -3.0 floor)
-    c.text(rx_l - 8, b11_y + 11, "长优 y_w (750)", size=9.1, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
+    c.text(rx_l - 8, b11_y + 11, "长优 y_w (750)", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end")
     c.rect(rx_l, b11_y, x_sim(r_sim_w) - rx_l, 22, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.5, rx=3)
-    c.text(x_sim(r_sim_w) + 8, b11_y + 11, "−2.20（奖励更高 +0.50）", size=8.9, fill=SEMANTIC["green"]["dark"], weight=700, anchor="start", mono=True)
+    c.text(x_sim(r_sim_w) + 8, b11_y + 11, "−2.20（高 +0.50）", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="start", mono=True)
 
-    # Bar 2: y_l = -2.70 (0.30 above -3.0 floor) + exact linear γ=0.30 & Δ=+0.2000 segments!
-    c.text(rx_l - 8, b12_y + 11, "短劣 y_l (375)", size=9.1, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
+    c.text(rx_l - 8, b12_y + 11, "短劣 y_l (375)", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="end")
     c.rect(rx_l, b12_y, x_sim(r_sim_l) - rx_l, 22, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.3, rx=3)
-    # Dashed margin segment γ = 0.30 from -2.70 to -2.40
     c.rect(x_sim(r_sim_l), b12_y + 3, x_sim(r_sim_l + sim_gamma) - x_sim(r_sim_l), 16, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.0, dash="3,2", rx=2)
-    # Net positive margin Δ_SimPO = +0.2000 from -2.40 to -2.20
     c.rect(x_sim(r_sim_l + sim_gamma), b12_y + 3, x_sim(r_sim_w) - x_sim(r_sim_l + sim_gamma), 16, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.2, rx=2)
-    c.text(x_sim(r_sim_w) + 8, b12_y + 11, "−2.70 | 扣 γ=0.30 余 Δ=+0.2000", size=8.7, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start", mono=True)
+    c.text(x_sim(r_sim_w) + 8, b12_y + 11, "−2.70 | 扣γ余 Δ=+0.20", size=9.5, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start", mono=True)
 
-    # Sub-chart 2 (Right): Length-Scale Invariance Verification (0.00 .. 0.30, strict linear)
+    # Sub-chart 2 (Right)
     c.rect(ix2, c2_y, iw2, c2_h, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=5)
-    c.text(ix2 + 10, c2_y + 14, "长度缩放不变性验算：不同音频长度下净边距 Δ_SimPO 严格恒等", size=9.4, fill=PALETTE["ink_2"], weight=700)
+    c.text(ix2 + 10, c2_y + 15, "长度缩放不变性：各时长下净边距 Δ_SimPO 严格恒等", size=10.0, fill=PALETTE["ink_2"], weight=700)
 
     inv_max = 0.30
 
     def x_inv(v: float) -> float:
         return rx_l + (v / inv_max) * rw_l
 
-    for tk in [0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]:
+    for tk in [0.00, 0.10, 0.20, 0.30]:
         xx = x_inv(tk)
         is_target = abs(tk - 0.20) < 1e-6
         c.line(xx, g2_y0, xx, g2_y1, stroke=SEMANTIC["green"]["fg"] if is_target else PALETTE["grid"], stroke_width=1.4 if is_target else 0.9, dash="4,3" if is_target else "")
-        c.text(xx, g2_y1 + 13, f"+{tk:.2f}" if tk > 0 else "0.00", size=8.4, fill=SEMANTIC["green"]["dark"] if is_target else PALETTE["ink_3"], weight=700 if is_target else 400, anchor="middle", mono=True)
+        c.text(xx, g2_y1 + 14, f"+{tk:.2f}" if tk > 0 else "0.00", size=9.6, fill=SEMANTIC["green"]["dark"] if is_target else PALETTE["ink_3"], weight=700 if is_target else 400, anchor="middle", mono=True)
     c.line(rx_l, g2_y0 - 2, rx_l, g2_y1, stroke=PALETTE["ink_2"], stroke_width=1.1)
     c.line(rx_l, g2_y1, rx_r + 3, g2_y1, stroke=PALETTE["ink_2"], stroke_width=1.0, arrow_end="ink")
 
     inv_rows = [
-        ("30s/15s (750/375)", "+0.2000 · 损失 0.5981", "green"),
-        ("短例 (160/80 tok)", "+0.2000 · 缩放误差 0.0", "teal"),
-        ("倍增 (320/160 tok)", "+0.2000 · 缩放误差 0.0", "teal"),
+        ("750 / 375 tok", "+0.20 · 损 0.598", "green"),
+        ("160 / 80 tok", "+0.20 · 误差 0.0", "teal"),
+        ("320 / 160 tok", "+0.20 · 误差 0.0", "teal"),
     ]
     inv_step = (g2_y1 - g2_y0) / 3.0
     for idx, (r_lbl, r_val, r_col) in enumerate(inv_rows):
-        ry_i = g2_y0 + idx * inv_step + 3.0
-        bh_i = inv_step - 6.0
+        ry_i = g2_y0 + idx * inv_step + 2.5
+        bh_i = inv_step - 5.0
         tok = color_token(r_col)
-        c.text(rx_l - 8, ry_i + bh_i / 2.0, r_lbl, size=8.5, fill=tok["dark"], weight=700, anchor="end")
+        c.text(rx_l - 8, ry_i + bh_i / 2.0, r_lbl, size=9.5, fill=tok["dark"], weight=700, anchor="end")
         w_inv = x_inv(sim_margin) - rx_l
         c.rect(rx_l, ry_i, w_inv, bh_i, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.3, rx=3)
-        c.text(rx_l + w_inv - 7, ry_i + bh_i / 2.0, r_val, size=8.4, fill=tok["dark"], weight=700, anchor="end", mono=True)
+        c.text(rx_l + w_inv - 7, ry_i + bh_i / 2.0, r_val, size=9.5, fill=tok["dark"], weight=700, anchor="end", mono=True)
 
-    # Verdict callout inside right card
+    # Concise verdict callout inside right card
     c.rect(ix2, vy, iw2, vh, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.3, rx=6)
-    c.text(ix2 + 12, vy + 18, f"✓ SimPO 均值归一扶正：Δ_SimPO = (−2.20) − (−2.70) − 0.30 = +0.2000 > 0", size=9.4, fill=SEMANTIC["green"]["dark"], weight=700, mono=True)
+    c.text(ix2 + 12, vy + 18, "✓ SimPO 扶正：Δ_SimPO = +0.2000 > 0（损失 0.5981）", size=10.0, fill=SEMANTIC["green"]["dark"], weight=700, mono=True)
     v_lines_r = wrap_text(
-        f"按 1/|y| 均值归一化彻底剥离 2× 时长干扰，直接按每 token 真实似然排序（−1.10 > −1.35）；扣边距 γ = 0.30 得损失 {sim_loss:.4f}，免常驻参考模型 π_ref 且长度缩放完全不变。",
-        iw2 - 24, font_size=9.2,
+        "按 1/|y| 均值归一彻底剥离 2× 时长干扰，直接按每 token 似然排序；免常驻参考模型 π_ref 且严格缩放不变。",
+        iw2 - 24, font_size=9.8,
     )
-    c.multiline_text(ix2 + 12, vy + 31, v_lines_r, size=9.2, line_height=1.36, fill=PALETTE["ink_2"])
+    c.multiline_text(ix2 + 12, vy + 34, v_lines_r, size=9.8, line_height=1.38, fill=PALETTE["ink_2"])
 
     c.draw_footer(footer, y_cur + card_h + 14.0, pad_x=pad_x, color="teal")
     return c.to_svg(), c
@@ -588,16 +554,15 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
     pad_x = 22.0
     avail_w = width - 2 * pad_x
 
-    title = "音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13 §13.1–§13.2）"
-    subtitle = "三面板打通零 Critic 组内相对优势（G=4）、1 ± ε 信任域裁剪安全窗，以及绕开离散采样不可微障碍的 Gumbel-ST 旁路与连续流路线"
+    title = "音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13）"
+    subtitle = "三面板打通零 Critic 组相对优势（G=4）、1 ± ε 裁剪安全窗，以及 Gumbel-ST 梯度旁路与连续流路线"
     footer = (
-        "路线分工：黑盒不可微指标（WER/tIoU/规则校验）走 GRPO 组采样 + 1±ε 裁剪（配合 DAPO 放宽上界或 SAPO 软门控防死区）；"
-        "拥有冻结可微 token 奖励器（MTR）时走 DiffRO Gumbel-ST 直传梯度（免声码器解码，甜蜜温度 T_g = 0.5–1.0）；连续流匹配 TTS 走 FlowTTS-GRPO（ODE→SDE）或 DiffusionNFT。"
+        "路线分工：黑盒指标走 GRPO + 1±ε 裁剪（配合 DAPO/SAPO 防死区）；有冻结可微奖励器走 DiffRO 直通（T_g=0.5–1.0）；连续流匹配走 FlowTTS-GRPO 或 DiffusionNFT。"
     )
 
     col_gap = 16.0
     col_w = (avail_w - 2 * col_gap) / 3.0
-    card_h = 452.0
+    card_h = 486.0
     footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
     footer_h = max(36.0, len(footer_lines) * 16.5 + 16.0)
     total_h = 84.0 + card_h + 14.0 + footer_h + 18.0
@@ -609,21 +574,19 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
     c1x = pad_x
     ix1, iy1, iw1, _ = c.card(
         c1x, y_cur, col_w, card_h,
-        header="(a) GRPO 组采样（G=4 · 零 Critic 省显存）",
+        header="(a) GRPO 组采样（G=4 · 零 Critic）",
         color="teal", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
-    c.text(c1x + col_w / 2.0, iy1 + 8, "A_j = (r_j − μ_R) / σ_R   (总体标准差 ddof=0)", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(c1x + col_w / 2.0, iy1 + 9, "A_j = (r_j − μ_R) / σ_R  (ddof=0)", size=10.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
 
-    # Stats bar: μ_R = 0.60, σ_R = 0.374
-    c.rect(ix1, iy1 + 22, iw1, 24, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.0, rx=4)
-    c.text(ix1 + iw1 / 2.0, iy1 + 34, "同提示采样 4 轨：μ_R = 0.60 · σ_R = 0.374 · 省 Critic 45%显存", size=8.8, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    c.rect(ix1, iy1 + 24, iw1, 25, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.0, rx=4)
+    c.text(ix1 + iw1 / 2.0, iy1 + 36.5, "μ_R = 0.60 · σ_R = 0.374 · 省 45% 显存", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
 
-    # Bidirectional linear bar chart (-2.0 .. +2.0)
-    p1_y = iy1 + 56
-    p1_h = 204.0
+    p1_y = iy1 + 58
+    p1_h = 212.0
     c.rect(ix1, p1_y, iw1, p1_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
 
-    ax_l = ix1 + 78.0
+    ax_l = ix1 + 88.0
     ax_r = ix1 + iw1 - 14.0
     a_min, a_max = -2.0, 1.8
 
@@ -631,14 +594,13 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
         return ax_l + (v - a_min) / (a_max - a_min) * (ax_r - ax_l)
 
     y_g0 = p1_y + 18.0
-    y_g1 = p1_y + p1_h - 32.0
+    y_g1 = p1_y + p1_h - 36.0
     for tk in [-1.6, -0.8, 0.0, 0.8, 1.6]:
         xx = xa(tk)
         is_zero = abs(tk) < 1e-6
         c.line(xx, y_g0, xx, y_g1, stroke=PALETTE["ink_2"] if is_zero else PALETTE["grid"], stroke_width=1.3 if is_zero else 0.9)
-        c.text(xx, y_g1 + 11, f"{tk:+.1f}" if tk != 0 else "0", size=8.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        c.text(xx, y_g1 + 13, f"{tk:+.1f}" if tk != 0 else "0", size=9.5, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
-    # Ch13 §13.1.3 exact values: r=[1.0, 0.8, 0.6, 0.0], mean=0.60, std=sqrt(0.14)=0.374166
     mu_r = 0.60
     sd_r = math.sqrt(0.14)
     grpo_rows = [
@@ -654,51 +616,50 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
     for idx, (lbl, adv, col) in enumerate(grpo_rows):
         cy_r = y_g0 + (idx + 0.5) * r_step
         tok = color_token(col)
-        c.text(ax_l - 8, cy_r, lbl, size=9.2, fill=tok["dark"], weight=700, anchor="end", mono=True)
+        c.text(ax_l - 8, cy_r, lbl, size=9.6, fill=tok["dark"], weight=700, anchor="end", mono=True)
         if abs(adv) < 1e-3:
-            c.circle(x0, cy_r, 4.0, fill=tok["fg"], stroke="#FFFFFF", stroke_width=1.0)
-            c.text(x0 + 8, cy_r, "0.00 (中性)", size=8.8, fill=tok["dark"], weight=700, mono=True)
+            c.circle(x0, cy_r, 4.2, fill=tok["fg"], stroke="#FFFFFF", stroke_width=1.0)
+            c.text(x0 + 8, cy_r, "0.00 (中性)", size=9.5, fill=tok["dark"], weight=700, mono=True)
         elif adv > 0:
             bw = xa(adv) - x0
             c.rect(x0, cy_r - 10, bw, 20, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.3, rx=3)
-            c.text(x0 + bw + 5, cy_r, f"{adv:+.2f}", size=8.8, fill=tok["dark"], weight=700, mono=True)
+            c.text(x0 + bw + 5, cy_r, f"{adv:+.2f}", size=9.5, fill=tok["dark"], weight=700, mono=True)
         else:
             bw = x0 - xa(adv)
             c.rect(xa(adv), cy_r - 10, bw, 20, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.3, rx=3)
-            c.text(xa(adv) + bw / 2.0, cy_r, f"{adv:+.2f}", size=8.8, fill=tok["dark"], weight=700, anchor="middle", mono=True)
+            c.text(xa(adv) + bw / 2.0, cy_r, f"{adv:+.2f}", size=9.5, fill=tok["dark"], weight=700, anchor="middle", mono=True)
 
-    c.text((ax_l + ax_r) / 2.0, y_g1 + 23, "组内标准化相对优势 A_j（严格零和 Σ A_j = 0）", size=8.6, fill=PALETTE["ink_3"], anchor="middle")
+    c.text((ax_l + ax_r) / 2.0, y_g1 + 27, "标准化组优势 A_j（零和 Σ A_j = 0）", size=9.5, fill=PALETTE["ink_3"], anchor="middle")
 
-    # Takeaways for Panel (a)
     b_a = [
-        "零 Critic 架构：直接拿同提示 G 条回复均值作基线，省下约 40–50% 显存。",
-        "零方差坍塌警示：若组内全对或全错（σ_R=0），所有优势归零、梯度停转，需动态课程过滤。",
+        "零 Critic：同提示均值作基线，省 40–50% 显存。",
+        "防零方差坍塌：组内全对/全错则梯度归零，须动态过滤。",
     ]
-    cy = p1_y + p1_h + 12
+    cy = p1_y + p1_h + 14
     for item in b_a:
-        lines = wrap_text(f"• {item}", iw1, font_size=9.5)
-        cy += c.multiline_text(ix1, cy, lines, size=9.5, line_height=1.38, fill=PALETTE["ink_2"]) + 8
-    svg_badge(c, c1x + col_w / 2.0, y_cur + card_h - 16, "黑盒可验证奖励 · 免价值网络", color="teal", font_size=9.2, anchor="middle", mono=False)
+        lines = wrap_text(f"• {item}", iw1, font_size=9.8)
+        cy += c.multiline_text(ix1, cy, lines, size=9.8, line_height=1.40, fill=PALETTE["ink_2"]) + 10
+    svg_badge(c, c1x + col_w / 2.0, y_cur + card_h - 18, "黑盒可验证奖励 · 免价值网络", color="teal", font_size=9.8, anchor="middle", mono=False)
 
-    # ---------------- Panel (b): PPO / GRPO 1±ε Probability Ratio Clip Window ----------------
+    # ---------------- Panel (b): 1±ε Probability Ratio Clip Window ----------------
     c2x = pad_x + col_w + col_gap
     ix2, iy2, iw2, _ = c.card(
         c2x, y_cur, col_w, card_h,
         header="(b) 1 ± ε 概率比裁剪安全窗（ε = 0.20）",
         color="indigo", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
-    c.text(c2x + col_w / 2.0, iy2 + 8, "L_clip = min(ρ·A, clip(ρ, 1−ε, 1+ε)·A)", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
-    c.rect(ix2, iy2 + 22, iw2, 24, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.0, rx=4)
-    c.text(ix2 + iw2 / 2.0, iy2 + 34, "安全信任域 ρ ∈ [0.80, 1.20] · 防止单步离策略拉崩", size=8.8, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    c.text(c2x + col_w / 2.0, iy2 + 9, "min(ρ·A, clip(ρ, 1−ε, 1+ε)·A)", size=10.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
+    c.rect(ix2, iy2 + 24, iw2, 25, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.0, rx=4)
+    c.text(ix2 + iw2 / 2.0, iy2 + 36.5, "信任域 ρ ∈ [0.80, 1.20] · 防单步拉崩", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
 
-    p2_y = iy2 + 56
-    p2_h = 204.0
+    p2_y = iy2 + 58
+    p2_h = 212.0
     c.rect(ix2, p2_y, iw2, p2_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
 
-    gx0 = ix2 + 44.0
+    gx0 = ix2 + 48.0
     gx1 = ix2 + iw2 - 14.0
     gy_top = p2_y + 18.0
-    gy_bot = p2_y + p2_h - 32.0
+    gy_bot = p2_y + p2_h - 36.0
     rho_min, rho_max = 0.4, 1.6
     lv_min, lv_max = -1.6, 1.6
 
@@ -708,120 +669,108 @@ def build_ch13_grpo_diffro() -> tuple[str, SvgCanvas]:
     def yl(val: float) -> float:
         return gy_bot - (val - lv_min) / (lv_max - lv_min) * (gy_bot - gy_top)
 
-    # Shaded safe trust window [0.8, 1.2]
     c.rect(xr(0.8), gy_top, xr(1.2) - xr(0.8), gy_bot - gy_top, fill=SEMANTIC["green"]["tint"], stroke="none", opacity=0.95)
     c.line(xr(0.8), gy_top, xr(0.8), gy_bot, stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.2, dash="4,3")
     c.line(xr(1.2), gy_top, xr(1.2), gy_bot, stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.2, dash="4,3")
 
-    # Grid lines
-    for yv in [-1.2, -0.8, 0.0, 0.8, 1.2]:
+    for yv in [-1.2, 0.0, 1.2]:
         yy = yl(yv)
         c.line(gx0, yy, gx1, yy, stroke=PALETTE["ink_3"] if abs(yv) < 1e-6 else PALETTE["grid"], stroke_width=1.0 if abs(yv) < 1e-6 else 0.85)
-        c.text(gx0 - 6, yy, f"{yv:+.1f}" if yv != 0 else "0", size=8.2, fill=PALETTE["ink_3"], anchor="end", mono=True)
+        c.text(gx0 - 6, yy, f"{yv:+.1f}" if yv != 0 else "0", size=9.5, fill=PALETTE["ink_3"], anchor="end", mono=True)
     for xv in [0.4, 0.8, 1.0, 1.2, 1.6]:
         xx = xr(xv)
-        c.text(xx, gy_bot + 11, f"{xv:.1f}", size=8.4, fill=SEMANTIC["indigo"]["dark"] if xv in (0.8, 1.2) else PALETTE["ink_3"], weight=700 if xv in (0.8, 1.2) else 400, anchor="middle", mono=True)
+        c.text(xx, gy_bot + 13, f"{xv:.1f}", size=9.5, fill=SEMANTIC["indigo"]["dark"] if xv in (0.8, 1.2) else PALETTE["ink_3"], weight=700 if xv in (0.8, 1.2) else 400, anchor="middle", mono=True)
 
-    # Curve 1: A = +1 -> min(rho, clip(rho, 0.8, 1.2))
     rhos = [rho_min + i * (rho_max - rho_min) / 60.0 for i in range(61)]
     pts_pos = [(xr(r), yl(min(r, max(0.8, min(1.2, r))))) for r in rhos]
-    # Curve 2: A = -1 -> min(-rho, -clip(rho, 0.8, 1.2))
     pts_neg = [(xr(r), yl(min(-r, -max(0.8, min(1.2, r))))) for r in rhos]
     svg_polyline(c, pts_pos, stroke=SEMANTIC["green"]["fg"], stroke_width=2.3)
     svg_polyline(c, pts_neg, stroke=SEMANTIC["red"]["fg"], stroke_width=2.2, dash="6,3")
 
-    # Anchor dots from Ch13 §13.2.1 (rho=1.105 active, rho=1.284 clipped, rho=0.741 clipped)
     c.circle(xr(1.105), yl(1.105), 3.8, fill=SEMANTIC["green"]["fg"], stroke="#FFFFFF", stroke_width=1.1)
     c.circle(xr(1.284), yl(1.20), 4.2, fill=SEMANTIC["amber"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
     c.circle(xr(0.741), yl(-0.80), 4.2, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
 
-    # Clear labels inside open quadrants
-    c.text(xr(1.40), yl(1.40), "A > 0 上裁剪平台", size=8.4, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(xr(1.40), yl(0.95), "导数 = 0 (防过推)", size=8.2, fill=SEMANTIC["amber"]["dark"], weight=600, anchor="middle")
-    c.text(xr(0.60), yl(-0.56), "A < 0 下裁剪平台", size=8.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
-    c.text(xr(0.60), yl(-1.04), "导数 = 0 (防过压)", size=8.2, fill=SEMANTIC["red"]["dark"], weight=600, anchor="middle")
-    c.text(xr(1.00), yl(0.28), "安全窗", size=8.4, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(xr(1.38), yl(1.42), "A>0 上裁剪", size=9.5, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(xr(1.38), yl(0.92), "导数=0", size=9.5, fill=SEMANTIC["amber"]["dark"], weight=600, anchor="middle")
+    c.text(xr(0.62), yl(-0.54), "A<0 下裁剪", size=9.5, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.text(xr(0.62), yl(-1.08), "导数=0", size=9.5, fill=SEMANTIC["red"]["dark"], weight=600, anchor="middle")
+    c.text(xr(1.00), yl(0.28), "安全窗", size=9.5, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
 
     c.line(gx0, gy_top - 2, gx0, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.1)
     c.line(gx0, gy_bot, gx1 + 4, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.1, arrow_end="ink")
-    c.text((gx0 + gx1) / 2.0, gy_bot + 23, "重要性比率 ρ = π_θ / π_old（1−ε = 0.8, 1+ε = 1.2）", size=8.6, fill=PALETTE["ink_3"], anchor="middle")
+    c.text((gx0 + gx1) / 2.0, gy_bot + 27, "比率 ρ = π_θ / π_old（0.8–1.2）", size=9.5, fill=PALETTE["ink_3"], anchor="middle")
 
     b_b = [
-        "硬截断保护：正优势在 ρ > 1.20 处锁平、负优势在 ρ < 0.80 处锁平，截断极端离策略梯度。",
-        "2025–2026 升级：DAPO 放宽上界至 1.28 鼓励探索，SAPO 用连续软门控消除 MoE 硬截断死区。",
+        "硬截断：ρ 超出 [0.8, 1.2] 后锁平导数，防离策略发散。",
+        "升级：DAPO 放宽上界至 1.28，SAPO 软门控消死区。",
     ]
-    cy = p2_y + p2_h + 12
+    cy = p2_y + p2_h + 14
     for item in b_b:
-        lines = wrap_text(f"• {item}", iw2, font_size=9.5)
-        cy += c.multiline_text(ix2, cy, lines, size=9.5, line_height=1.38, fill=PALETTE["ink_2"]) + 8
-    svg_badge(c, c2x + col_w / 2.0, y_cur + card_h - 16, "离策略安全护栏 · DAPO/SAPO", color="indigo", font_size=9.2, anchor="middle", mono=False)
+        lines = wrap_text(f"• {item}", iw2, font_size=9.8)
+        cy += c.multiline_text(ix2, cy, lines, size=9.8, line_height=1.40, fill=PALETTE["ink_2"]) + 10
+    svg_badge(c, c2x + col_w / 2.0, y_cur + card_h - 18, "离策略安全护栏 · DAPO/SAPO", color="indigo", font_size=9.8, anchor="middle", mono=False)
 
     # ---------------- Panel (c): DiffRO Gumbel-ST Bypass & Audio-Native Continuous Routes ----------------
     c3x = pad_x + 2 * (col_w + col_gap)
     ix3, iy3, iw3, _ = c.card(
         c3x, y_cur, col_w, card_h,
-        header="(c) DiffRO 直通梯度旁路 & 连续音频路线",
+        header="(c) DiffRO 直通梯度 & 连续流路线",
         color="amber", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
-    c.text(c3x + col_w / 2.0, iy3 + 8, "y_ST = y_hard + y_soft − sg(y_soft)", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(c3x + col_w / 2.0, iy3 + 9, "y_ST = y_hard + y_soft − sg(y_soft)", size=10.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
 
-    # Top diagram box: DiffRO forward (solid) + backward Gumbel-ST bypass (dashed red/amber)
-    d3_y = iy3 + 22
-    d3_h = 186.0
+    d3_y = iy3 + 24
+    d3_h = 196.0
     c.rect(ix3, d3_y, iw3, d3_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
 
-    # 3 vertically stacked flow blocks inside left 62% + right Gumbel-ST backward bypass lane
     bx_m = ix3 + 10.0
-    bw_m = iw3 * 0.57
-    b1 = (d3_y + 12, 38, "① 声学策略 π_θ 输出 logits z_t", "teal")
-    b2 = (d3_y + 72, 42, "② 离散采样 y_hard（不可微断崖）", "red")
-    b3 = (d3_y + 136, 38, "③ 冻结 MTR（ASR / 情感 / 音质）", "indigo")
+    bw_m = iw3 * 0.56
+    b1 = (d3_y + 12, 40, "① 策略 π_θ 输出 logits", "teal")
+    b2 = (d3_y + 76, 42, "② 硬采样 y_hard（不可微）", "red")
+    b3 = (d3_y + 142, 40, "③ 冻结 MTR (ASR/情感)", "indigo")
 
     for by_i, bh_i, txt_i, col_i in (b1, b2, b3):
         tok = color_token(col_i)
         c.rect(bx_m, by_i, bw_m, bh_i, fill=tok["soft"], stroke=tok["fg"], stroke_width=1.25, rx=5)
-        lines_b = wrap_text(txt_i, bw_m - 12, font_size=9.1, bold=True)
-        c.multiline_text(bx_m + bw_m / 2.0, by_i + bh_i / 2.0, lines_b, size=9.1, line_height=1.28, fill=tok["dark"], weight=700, anchor="middle", v_align="middle")
+        lines_b = wrap_text(txt_i, bw_m - 12, font_size=9.6, bold=True)
+        c.multiline_text(bx_m + bw_m / 2.0, by_i + bh_i / 2.0, lines_b, size=9.6, line_height=1.28, fill=tok["dark"], weight=700, anchor="middle", v_align="middle")
 
-    # Forward arrows on main chain
     xm = bx_m + bw_m / 2.0
-    c.line(xm, d3_y + 50, xm, d3_y + 70, stroke=PALETTE["ink_2"], stroke_width=1.4, arrow_end="ink")
-    c.line(xm, d3_y + 114, xm, d3_y + 134, stroke=PALETTE["ink_2"], stroke_width=1.4, arrow_end="ink")
-    c.text(xm + 6, d3_y + 60, "前向硬采样", size=8.2, fill=PALETTE["ink_3"], anchor="start")
-    c.text(xm + 6, d3_y + 124, "免声码器直查表", size=8.2, fill=PALETTE["ink_3"], anchor="start")
+    c.line(xm, d3_y + 52, xm, d3_y + 74, stroke=PALETTE["ink_2"], stroke_width=1.4, arrow_end="ink")
+    c.line(xm, d3_y + 118, xm, d3_y + 140, stroke=PALETTE["ink_2"], stroke_width=1.4, arrow_end="ink")
+    c.text(xm + 6, d3_y + 63, "硬采样", size=9.5, fill=PALETTE["ink_3"], anchor="start")
+    c.text(xm + 6, d3_y + 129, "免声码器", size=9.5, fill=PALETTE["ink_3"], anchor="start")
 
-    # Right backward Gumbel-ST bypass path from ③ back to ①
-    rx_lane = ix3 + iw3 - 26.0
-    y_bot_mid = d3_y + 155.0
-    y_top_mid = d3_y + 31.0
+    rx_lane = ix3 + iw3 - 22.0
+    y_bot_mid = d3_y + 162.0
+    y_top_mid = d3_y + 32.0
     bypass_d = f"M {_fmt(bx_m + bw_m)} {_fmt(y_bot_mid)} L {_fmt(rx_lane)} {_fmt(y_bot_mid)} L {_fmt(rx_lane)} {_fmt(y_top_mid)} L {_fmt(bx_m + bw_m + 3)} {_fmt(y_top_mid)}"
     c.path(bypass_d, fill="none", stroke=SEMANTIC["amber"]["fg"], stroke_width=2.2, dash="5,3", arrow_end="amber", bounds=(bx_m + bw_m, y_top_mid, rx_lane, y_bot_mid))
 
-    # Label pill on bypass lane
-    pill_x = bx_m + bw_m + 10.0
-    pill_w = iw3 - bw_m - 22.0
-    c.rect(pill_x, d3_y + 66, pill_w, 54, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.1, rx=4)
-    c.text(pill_x + pill_w / 2.0, d3_y + 80, "Gumbel-ST", size=9.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(pill_x + pill_w / 2.0, d3_y + 94, "直通梯度旁路", size=8.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(pill_x + pill_w / 2.0, d3_y + 109, "T_g = 0.5–1.0", size=8.4, fill=PALETTE["ink_2"], anchor="middle", mono=True)
+    pill_x = bx_m + bw_m + 8.0
+    pill_w = iw3 - bw_m - 18.0
+    c.rect(pill_x, d3_y + 68, pill_w, 58, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.1, rx=4)
+    c.text(pill_x + pill_w / 2.0, d3_y + 82, "Gumbel-ST", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(pill_x + pill_w / 2.0, d3_y + 98, "直通旁路", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    c.text(pill_x + pill_w / 2.0, d3_y + 114, "T_g=0.5–1", size=9.5, fill=PALETTE["ink_2"], anchor="middle", mono=True)
 
-    # Bottom anchor card: Audio-native continuous routes (FlowTTS-GRPO & DiffusionNFT)
     anc_y = d3_y + d3_h + 12.0
-    anc_h = 152.0
+    anc_h = 166.0
     c.rect(ix3, anc_y, iw3, anc_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
-    c.rect(ix3 + 1, anc_y + 1, iw3 - 2, 24, fill=SEMANTIC["green"]["soft"], stroke="none", rx=5)
-    c.text(ix3 + iw3 / 2.0, anc_y + 13, "音频原生连续流 / 扩散 RL 路线锚点", size=9.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.rect(ix3 + 1, anc_y + 1, iw3 - 2, 25, fill=SEMANTIC["green"]["soft"], stroke="none", rx=5)
+    c.text(ix3 + iw3 / 2.0, anc_y + 13.5, "连续流 / 扩散音频 RL 路线", size=10.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
 
-    c.text(ix3 + 10, anc_y + 40, "• FlowTTS-GRPO（ODE → SDE）：", size=9.5, fill=SEMANTIC["green"]["dark"], weight=700)
-    l_flow = wrap_text("把确定性流匹配改写为等价反向 SDE，注入微量高斯噪声换取步级可算对数似然与组采样探索。", iw3 - 20, font_size=9.1)
-    h_f = c.multiline_text(ix3 + 10, anc_y + 52, l_flow, size=9.1, line_height=1.34, fill=PALETTE["ink_2"])
+    c.text(ix3 + 10, anc_y + 40, "• FlowTTS-GRPO（ODE → SDE）：", size=9.8, fill=SEMANTIC["green"]["dark"], weight=700)
+    l_flow = wrap_text("改写为反向 SDE 注入微噪，换取步级对数似然与组探索。", iw3 - 20, font_size=9.6)
+    h_f = c.multiline_text(ix3 + 10, anc_y + 53, l_flow, size=9.6, line_height=1.36, fill=PALETTE["ink_2"])
 
-    y_nft = anc_y + 68 + h_f
-    c.text(ix3 + 10, y_nft, "• DiffusionNFT（免似然前向加噪微调）：", size=9.5, fill=SEMANTIC["teal"]["dark"], weight=700)
-    l_nft = wrap_text("跳过反向轨迹似然近似，直接在去噪速度场做正负样本隐式偏好优化，适配少步音频扩散。", iw3 - 20, font_size=9.1)
-    c.multiline_text(ix3 + 10, y_nft + 12, l_nft, size=9.1, line_height=1.34, fill=PALETTE["ink_2"])
+    y_nft = anc_y + 70 + h_f
+    c.text(ix3 + 10, y_nft, "• DiffusionNFT（前向加噪微调）：", size=9.8, fill=SEMANTIC["teal"]["dark"], weight=700)
+    l_nft = wrap_text("免反向轨迹似然，直接在速度场做正负样本偏好优化。", iw3 - 20, font_size=9.6)
+    c.multiline_text(ix3 + 10, y_nft + 13, l_nft, size=9.6, line_height=1.36, fill=PALETTE["ink_2"])
 
-    svg_badge(c, c3x + col_w / 2.0, y_cur + card_h - 16, "可微旁路 + 连续流匹配原生扩展", color="amber", font_size=9.2, anchor="middle", mono=False)
+    svg_badge(c, c3x + col_w / 2.0, y_cur + card_h - 18, "可微旁路 + 连续流原生扩展", color="amber", font_size=9.8, anchor="middle", mono=False)
 
     c.draw_footer(footer, y_cur + card_h + 14.0, pad_x=pad_x, color="teal")
     return c.to_svg(), c

@@ -74,9 +74,6 @@ def _run_e05_01(*, trace: bool = False, lang: str = "zh") -> dict:
         "normalized": compute_wer(*pair, normalize=True),
         "mandarin": compute_cer("今天下午三点开会。", "今天下午四点开回。"),
     }
-    if trace:
-        print("题面" if lang == "zh" else "Worked example", paper)
-        print("扩展：拼写与金额" if lang == "zh" else "Extension: spelling and currency")
     ref_en = "Dr. Smith paid $45 for 3 colour kits."
     hyp_en = "doctor smith uh paid forty five dollars for three color kits"
     wer_raw = compute_wer(ref_en, hyp_en, normalize=False)
@@ -97,14 +94,19 @@ def _run_e05_01(*, trace: bool = False, lang: str = "zh") -> dict:
     wer_norm = compute_wer(ref_itn, hyp_itn, normalize=True)
     cer_zh = compute_cer("周三上午九点复盘架构。", "周三上午十点复盘架沟。")
     if trace:
+        p_raw, p_norm, p_zh = paper["raw"], paper["normalized"], paper["mandarin"]
         if lang == "en":
-            print(format_trace_step(1, "Raw WER (>100% due to ITN/UK-US/case/punct)", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']} / N={wer_raw['n_ref']})"))
-            print(format_trace_step(2, "ITN+US/UK normalized (keeping vs stripping 'uh')", f"{100.0 * float(wer_itn_keep_filler['wer']):.2f}% (1/9) -> {100.0 * float(wer_norm['wer']):.2f}%"))
-            print(format_trace_step(3, "Chinese 10-char CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} chars)"))
+            print(format_trace_step(1, "Worked example raw vs normalized WER", f"raw={100.0 * float(p_raw['wer']):.2f}% (S={p_raw['n_sub']}, D={p_raw['n_del']}, I={p_raw['n_ins']}/{p_raw['n_ref']}) -> norm={100.0 * float(p_norm['wer']):.2f}% (disfluency/case resolved)"))
+            print(format_trace_step(2, "Worked example Mandarin 8-char CER", f"{100.0 * float(p_zh['cer']):.2f}% (S={p_zh['n_sub']}, D={p_zh['n_del']}, I={p_zh['n_ins']} / {p_zh['n_ref']} chars)"))
+            print(format_trace_step(3, "Extension raw WER (>100% due to ITN/UK-US/case/punct)", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']} / N={wer_raw['n_ref']})"))
+            print(format_trace_step(4, "Extension ITN+US/UK normalized (keeping vs stripping 'uh')", f"{100.0 * float(wer_itn_keep_filler['wer']):.2f}% (1/9) -> {100.0 * float(wer_norm['wer']):.2f}%"))
+            print(format_trace_step(5, "Extension Chinese 10-char CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} chars)"))
         else:
-            print(format_trace_step(1, "未归一化原始 WER（插入使 WER 超过 100%）", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']} / N={wer_raw['n_ref']})"))
-            print(format_trace_step(2, "ITN+美英拼写对齐（保留 vs 剔除口语词 'uh'）", f"{100.0 * float(wer_itn_keep_filler['wer']):.2f}% (1/9) -> {100.0 * float(wer_norm['wer']):.2f}%"))
-            print(format_trace_step(3, "中文 10 字 CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} 字)"))
+            print(format_trace_step(1, "题面英文算例（原始 vs 归一化 WER）", f"原始={100.0 * float(p_raw['wer']):.2f}% (S={p_raw['n_sub']}, D={p_raw['n_del']}, I={p_raw['n_ins']}/{p_raw['n_ref']}) -> 归一化={100.0 * float(p_norm['wer']):.2f}%（大小写与口语词对齐后归零）"))
+            print(format_trace_step(2, "题面中文算例（8 字 CER）", f"{100.0 * float(p_zh['cer']):.2f}% (S={p_zh['n_sub']}, D={p_zh['n_del']}, I={p_zh['n_ins']} / {p_zh['n_ref']} 字)"))
+            print(format_trace_step(3, "扩展算例未归一化原始 WER（插入使 WER 超 100%）", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']} / N={wer_raw['n_ref']})"))
+            print(format_trace_step(4, "扩展算例 ITN+美英拼写对齐（保留 vs 剔除口语词 'uh'）", f"{100.0 * float(wer_itn_keep_filler['wer']):.2f}% (1/9) -> {100.0 * float(wer_norm['wer']):.2f}%"))
+            print(format_trace_step(5, "扩展算例中文 10 字 CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} 字)"))
     return {
         "worked_example": paper,
         "wer_raw_pct": round(100.0 * float(wer_raw["wer"]), 2),
@@ -184,19 +186,20 @@ def _run_e05_04(*, trace: bool = False, lang: str = "zh") -> dict:
         "tdt_d4_speedup_x": round(four["skip_speedup_x"], 3),
         "tdt_d4_reduction_pct": round(four["eval_reduction_pct"], 2),
     }
-    if trace:
-        print("题面" if lang == "zh" else "Worked example", "T=100, U=16", paper)
-        print("扩展" if lang == "zh" else "Extension", "T=150, U=20")
     events = [(i + 1, i * 7 + 3, 1) for i in range(20)]
     skip_d3 = tdt_greedy_decode_stats(events, n_frames=150, max_dur=3)
     skip_d1 = tdt_greedy_decode_stats(events, n_frames=150, max_dur=1)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "Degenerate limit (non-blank d=0, blank d=1)", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e}"))
-            print(format_trace_step(2, "Joint evals on 6.0 s @ 25 Hz (T=150, U=20)", f"RNN-T={skip_d3['rnnt_joint_evals']} -> TDT(D=1)={skip_d1['tdt_joint_evals']} -> TDT(D=3)={skip_d3['tdt_joint_evals']} ({skip_d3['skip_speedup_x']:.3f}x, -{skip_d3['eval_reduction_pct']:.2f}%)"))
+            print(format_trace_step(1, "Degenerate limit (non-blank d=0, blank d=1)", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e} (exact equivalence)"))
+            print(format_trace_step(2, "Worked example (T=100, U=16, trailing silence=4 frames)", f"RNN-T={paper['rnnt_joint_evals']} -> TDT(D=1)={paper['tdt_d1_evals']} -> TDT(D=4)={paper['tdt_d4_evals']} evals"))
+            print(format_trace_step(3, "Worked example TDT(D=4) speedup & load reduction", f"{paper['tdt_d4_speedup_x']:.3f}x faster (-{paper['tdt_d4_reduction_pct']:.2f}% joint network calls)"))
+            print(format_trace_step(4, "Extension 6.0 s @ 25 Hz (T=150, U=20) joint evals", f"RNN-T={skip_d3['rnnt_joint_evals']} -> TDT(D=1)={skip_d1['tdt_joint_evals']} -> TDT(D=3)={skip_d3['tdt_joint_evals']} ({skip_d3['skip_speedup_x']:.3f}x, -{skip_d3['eval_reduction_pct']:.2f}%)"))
         else:
-            print(format_trace_step(1, "退化极限（非空 d=0、空白 d=1）", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e}"))
-            print(format_trace_step(2, "25 Hz 6.0 秒（T=150, U=20）联合网调用", f"RNN-T={skip_d3['rnnt_joint_evals']} -> TDT(D=1)={skip_d1['tdt_joint_evals']} -> TDT(D=3)={skip_d3['tdt_joint_evals']}（加速 {skip_d3['skip_speedup_x']:.3f}x，减载 {skip_d3['eval_reduction_pct']:.2f}%）"))
+            print(format_trace_step(1, "退化极限校验（非空 d=0、空白 d=1）", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e}（严格退化为经典 RNN-T）"))
+            print(format_trace_step(2, "题面算例（T=100 帧, U=16 词，尾静音 4 帧）联合网调用", f"RNN-T={paper['rnnt_joint_evals']} 次 -> TDT(D=1)={paper['tdt_d1_evals']} 次 -> TDT(D=4)={paper['tdt_d4_evals']} 次"))
+            print(format_trace_step(3, "题面算例 TDT(D=4) 跳帧加速与减载", f"加速 {paper['tdt_d4_speedup_x']:.3f}x，联合网调用减少 {paper['tdt_d4_reduction_pct']:.2f}%"))
+            print(format_trace_step(4, "扩展算例 25 Hz 6.0 秒（T=150, U=20）联合网调用", f"RNN-T={skip_d3['rnnt_joint_evals']} -> TDT(D=1)={skip_d1['tdt_joint_evals']} -> TDT(D=3)={skip_d3['tdt_joint_evals']}（加速 {skip_d3['skip_speedup_x']:.3f}x，减载 {skip_d3['eval_reduction_pct']:.2f}%）"))
     return {
         "worked_example": paper,
         "tdt_rnnt_degen_err": abs(tdt_degen_lp - dp_lp),
@@ -647,7 +650,12 @@ def _run_e05_19(trace: bool = False, lang: str = "zh") -> dict:
     from codes.chapters.ch05.core.codeswitch_lal import code_switching_fertility_and_lid_drift
     res = code_switching_fertility_and_lid_drift()
     if trace:
-        print(format_trace_step(1, "BPE fertility & LAL margin flip", f"CMI={res['cmi_zh_en_percent']:.1f}%, margin (EN minus ZH): {res['mono_lid_margin_en_minus_zh']:.3f} -> {res['lal_margin_en_minus_zh']:+.3f}"))
+        if lang == "en":
+            print(format_trace_step(1, "ZH-EN code-switching mix index (CMI) & BPE fertility", f"CMI={res['cmi_zh_en_percent']:.1f}% (mixed-language burst triggers subword fragmentation)"))
+            print(format_trace_step(2, "Monolingual LID drift vs frame-level LAL rescue", f"EN-minus-ZH margin flips from {res['mono_lid_margin_en_minus_zh']:+.3f} (homophone overwrite) to {res['lal_margin_en_minus_zh']:+.3f} (English preserved)"))
+        else:
+            print(format_trace_step(1, "中英混说语码混合指数 (CMI) 与 BPE 生育率膨胀", f"CMI={res['cmi_zh_en_percent']:.1f}%（跨语种切分触发子词碎片化）"))
+            print(format_trace_step(2, "单语先验漂移对比帧级语言自适应 (LAL) 翻转", f"英文减中文打分边距由 {res['mono_lid_margin_en_minus_zh']:+.3f}（谐音误改为中文）翻转为 {res['lal_margin_en_minus_zh']:+.3f}（成功保住英文词）"))
     return res
 
 
@@ -658,7 +666,12 @@ def _run_e05_20(trace: bool = False, lang: str = "zh") -> dict:
         "请帮我瑞维这份 latency 报告",
     )
     if trace:
-        print(format_trace_step(1, "MER vs naive whitespace WER", f"MER={res['mer_pct']:.2f}% vs whitespace WER={res['whitespace_wer_pct']:.2f}%"))
+        if lang == "en":
+            print(format_trace_step(1, "Mixed-unit MER (CJK chars + English words)", f"MER={res['mer_pct']:.2f}% (fairly isolates the 1 misrecognized English word)"))
+            print(format_trace_step(2, "Naive whitespace WER distortion on unspaced CJK", f"whitespace WER={res['whitespace_wer_pct']:.2f}% (inflated {res['whitespace_wer_pct'] / max(res['mer_pct'], 1e-9):.2f}x by glued Chinese characters)"))
+        else:
+            print(format_trace_step(1, "中英混说标准混合错误率（汉字按字 + 英文按词）", f"MER={res['mer_pct']:.2f}%（精准反映单处英文词谐音替换错误）"))
+            print(format_trace_step(2, "粗糙空格分词 WER 失真对比", f"空格 WER 虚高至 {res['whitespace_wer_pct']:.2f}%（无空格汉字粘连导致错误率虚夸 {res['whitespace_wer_pct'] / max(res['mer_pct'], 1e-9):.2f} 倍）"))
     return res
 
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
@@ -687,8 +700,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e05_02,
         section="§4.1.1",
         kernel="ch05/core/ctc_rnnt_beam.py",
-        try_it_zh="在 2 帧 P(blank)=0.55 反例上验证前缀束合并 3 条路径实现边缘概率 0.6975 > 0.3025。",
-        try_it_en="Verify prefix beam merges 3 paths on the 2-frame P(blank)=0.55 grid (0.6975 vs 0.3025).",
+        try_it_zh="调节空白概率参数 p_blank（默认 0.55），验证前缀束在 2 帧反例上合并 3 条路径实现边缘概率 0.6975 > 0.3025。",
+        try_it_en="Sweep p_blank (default 0.55) to verify prefix beam merges 3 paths on the 2-frame grid (0.6975 vs 0.3025).",
     ),
     ExerciseSpec(
         id="E04-03",
@@ -841,8 +854,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e05_13,
         section="§4.3.2",
         kernel="ch05/core/s2st_waitk_diarize.py",
-        try_it_zh="用 --trace 比较匀速发射与成批发射。长度相同时，LAAL 也可能为负。",
-        try_it_en="Use --trace to compare uniform and burst emissions. LAAL can be negative even with equal lengths.",
+        try_it_zh="调节等待步数参数 wait_k（1–6，默认 3），并用 --trace 比较匀速与成批发射：长度相同时 LAAL 也可能为负。",
+        try_it_en="Sweep wait_k (1-6, default 3) and use --trace to compare uniform vs. burst emissions: LAAL can be negative even at equal lengths.",
     ),
     ExerciseSpec(
         id="E04-14",
@@ -883,8 +896,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e05_16,
         section="§4.4.2",
         kernel="ch05/core/s2st_waitk_diarize.py",
-        try_it_zh="观察通道互换时固定顺序 BCE 暴涨至 1.91，而 PIT 自动对齐 [1, 0] 使损失回落至 0.083。",
-        try_it_en="Observe fixed-order BCE exploding to 1.91 on swapped channels while PIT finds perm [1, 0] (0.083).",
+        try_it_zh="调节正确通道置信度 p_high（默认 0.92），观察互换通道下固定顺序 BCE 暴涨而 PIT 自动对齐 [1, 0]。",
+        try_it_en="Vary active-channel confidence p_high (default 0.92) to watch fixed-order BCE explode on swapped tracks while PIT aligns [1, 0].",
     ),
     ExerciseSpec(
         id="E04-17",

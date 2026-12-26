@@ -235,8 +235,12 @@ def _run_e16_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     tfl_05 = compute_tfl_metrics(pred_m, true_m, hop_s=0.02, iou_threshold=0.5)
     tfl_07 = compute_tfl_metrics(pred_m, true_m, hop_s=0.02, iou_threshold=0.7)
     if trace:
-        print(format_trace_step(1, "True [0.40, 0.60]s vs Pred [0.42, 0.64]s", f"TP=9, FP=2, FN=1 -> IoU={tfl_05['frame_iou']:.4f}, Frame-F1={tfl_05['frame_f1']:.4f}"))
-        print(format_trace_step(2, "Segment F1 & Boundary MAE", f"Seg-F1@0.5={tfl_05['segment_f1']:.2f}, Seg-F1@0.7={tfl_07['segment_f1']:.2f}, MAE={tfl_05['boundary_mae_ms']:.1f} ms"))
+        if lang == "en":
+            print(format_trace_step(1, "True [0.40, 0.60]s vs Pred [0.42, 0.64]s", f"TP=9, FP=2, FN=1 -> IoU={tfl_05['frame_iou']:.4f}, Frame-F1={tfl_05['frame_f1']:.4f}"))
+            print(format_trace_step(2, "Segment F1 & Boundary MAE", f"Seg-F1@0.5={tfl_05['segment_f1']:.2f}, Seg-F1@0.7={tfl_07['segment_f1']:.2f}, MAE={tfl_05['boundary_mae_ms']:.1f} ms"))
+        else:
+            print(format_trace_step(1, "真实区间 [0.40, 0.60]s 对比预测 [0.42, 0.64]s", f"TP=9, FP=2, FN=1 -> 帧级 IoU={tfl_05['frame_iou']:.4f}，帧级 F1={tfl_05['frame_f1']:.4f}"))
+            print(format_trace_step(2, "段级 F1 与边界平均绝对误差", f"Seg-F1@0.5={tfl_05['segment_f1']:.2f}，Seg-F1@0.7={tfl_07['segment_f1']:.2f}，边界 MAE={tfl_05['boundary_mae_ms']:.1f} ms"))
     return {
         "frame_iou": round(tfl_05["frame_iou"], 6),
         "frame_f1": round(tfl_05["frame_f1"], 6),
@@ -280,8 +284,12 @@ def _run_e16_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     lp_noisy = np.fft.irfft(np.fft.rfft(wm_wave + awgn) * (freqs_w <= 6800.0), n=wm_wave.size)
     det_dsp = spread_spectrum_detect(lp_noisy, 16, key_seed=1607, true_bits=_PAYLOAD_16)
     if trace:
-        print(format_trace_step(1, "Spread-spectrum embed (16-bit)", f"SNR={wm_meta['snr_db']:.2f} dB, clean BER={det_clean['ber']:.4f}, p={det_clean['p_value']:.2e}"))
-        print(format_trace_step(2, "Classical 15 dB AWGN + 6.8 kHz LPF", f"BER={det_dsp['ber']:.4f}, p={det_dsp['p_value']:.2e}"))
+        if lang == "en":
+            print(format_trace_step(1, "Spread-spectrum embed (16-bit)", f"SNR={wm_meta['snr_db']:.2f} dB, clean BER={det_clean['ber']:.4f}, p={det_clean['p_value']:.2e}"))
+            print(format_trace_step(2, "Classical 15 dB AWGN + 6.8 kHz LPF", f"BER={det_dsp['ber']:.4f}, p={det_dsp['p_value']:.2e}"))
+        else:
+            print(format_trace_step(1, "16 比特波形扩频水印嵌入", f"嵌入 SNR={wm_meta['snr_db']:.2f} dB，干净误码率 BER={det_clean['ber']:.4f}，p={det_clean['p_value']:.2e}"))
+            print(format_trace_step(2, "传统 15 dB 白噪 + 6.8 kHz 低通攻击", f"误码率 BER={det_dsp['ber']:.4f}，显著性 p={det_dsp['p_value']:.2e}"))
     return {
         "embed_snr_db": round(wm_meta["snr_db"], 2),
         "clean_ber": round(det_clean["ber"], 4),
@@ -299,8 +307,12 @@ def _run_e16_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     det_washed = spread_spectrum_detect(reenc_wave, 16, key_seed=1607, true_bits=_PAYLOAD_16)
     if trace:
-        print(format_trace_step(1, "4-stage RVQ re-encoding", f"codec SNR={codec_stats['snr_db']:.2f} dB, RVQ MSE={codec_stats['rvq_mse']:.4f}"))
-        print(format_trace_step(2, "Post-RVQ waveform watermark detection", f"BER={det_washed['ber']:.4f} ({int(det_washed['n_errors'])}/16 errors), p={det_washed['p_value']:.4f} (washed out!)"))
+        if lang == "en":
+            print(format_trace_step(1, "4-stage RVQ re-encoding", f"codec SNR={codec_stats['snr_db']:.2f} dB, RVQ MSE={codec_stats['rvq_mse']:.4f}"))
+            print(format_trace_step(2, "Post-RVQ waveform watermark detection", f"BER={det_washed['ber']:.4f} ({int(det_washed['n_errors'])}/16 errors), p={det_washed['p_value']:.4f} (washed out!)"))
+        else:
+            print(format_trace_step(1, "4 级神经 RVQ 编解码重编码", f"重编码 SNR={codec_stats['snr_db']:.2f} dB，量化均方误差 MSE={codec_stats['rvq_mse']:.4f}"))
+            print(format_trace_step(2, "重编码后置波形水印检出", f"误码率 BER={det_washed['ber']:.4f}（{int(det_washed['n_errors'])}/16 错位），p={det_washed['p_value']:.4f}（水印已洗白）"))
     return {
         "codec_snr_db": round(codec_stats["snr_db"], 2),
         "codec_rvq_mse": round(codec_stats["rvq_mse"], 4),
@@ -321,8 +333,12 @@ def _run_e16_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         reencode_codebooks=4, reencode_codebook_size=32, extra_noise_snr_db=20.0,
     )
     if trace:
-        print(format_trace_step(1, "Dirty-paper latent embed", f"embed SNR={lat_pure['embed_snr_db']:.2f} dB, clean BER={lat_pure['clean_detection']['ber']:.4f}"))
-        print(format_trace_step(2, "Unseen RVQ + 20 dB AWGN survival", f"RVQ-only BER={lat_pure['reencoded_detection']['ber']:.4f} (p={lat_pure['reencoded_detection']['p_value']:.2e}), +AWGN BER={lat_noisy['reencoded_detection']['ber']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Dirty-paper latent embed", f"embed SNR={lat_pure['embed_snr_db']:.2f} dB, clean BER={lat_pure['clean_detection']['ber']:.4f}"))
+            print(format_trace_step(2, "Unseen RVQ + 20 dB AWGN survival", f"RVQ-only BER={lat_pure['reencoded_detection']['ber']:.4f} (p={lat_pure['reencoded_detection']['p_value']:.2e}), +AWGN BER={lat_noisy['reencoded_detection']['ber']:.4f}"))
+        else:
+            print(format_trace_step(1, "编解码潜空间脏纸水印嵌入", f"嵌入 SNR={lat_pure['embed_snr_db']:.2f} dB，干净误码率 BER={lat_pure['clean_detection']['ber']:.4f}"))
+            print(format_trace_step(2, "跨未见 RVQ + 20 dB 白噪存活检出", f"纯 RVQ 误码率 BER={lat_pure['reencoded_detection']['ber']:.4f}（p={lat_pure['reencoded_detection']['p_value']:.2e}），叠加白噪 BER={lat_noisy['reencoded_detection']['ber']:.4f}"))
     return {
         "embed_snr_db": round(lat_pure["embed_snr_db"], 2),
         "reencode_snr_db": round(lat_pure["reencode_snr_db"], 2),
@@ -340,8 +356,12 @@ def _run_e16_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         seq_len=240, logit_bias=1.6, retok_steps=2, seed=1610,
     )
     if trace:
-        print(format_trace_step(1, "Fiedler eigenvalue & exact decay", f"lambda_2={rw['lambda_2']:.5f}, decay={rw['decay_theoretical']:.5f}, eigen_res={rw['spectral_eigen_residual']:.2e}"))
-        print(format_trace_step(2, "Redwing vs naive hash after 2 retok steps", f"Dirichlet {rw['dirichlet_redwing']:.4f} vs {rw['dirichlet_hash']:.4f} | z_retok {rw['redwing']['z_retok']:.2f} vs {rw['naive_hash']['z_retok']:.2f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Fiedler eigenvalue & exact decay", f"lambda_2={rw['lambda_2']:.5f}, decay={rw['decay_theoretical']:.5f}, eigen_res={rw['spectral_eigen_residual']:.2e}"))
+            print(format_trace_step(2, "Redwing vs naive hash after 2 retok steps", f"Dirichlet {rw['dirichlet_redwing']:.4f} vs {rw['dirichlet_hash']:.4f} | z_retok {rw['redwing']['z_retok']:.2f} vs {rw['naive_hash']['z_retok']:.2f}"))
+        else:
+            print(format_trace_step(1, "图拉普拉斯 Fiedler 特征值与谱衰减", f"lambda_2={rw['lambda_2']:.5f}，理论衰减={rw['decay_theoretical']:.5f}，特征方程残差={rw['spectral_eigen_residual']:.2e}"))
+            print(format_trace_step(2, "2 步重分词后 Redwing 对比随机哈希", f"狄利克雷能量 {rw['dirichlet_redwing']:.4f} vs {rw['dirichlet_hash']:.4f} | 重分词 z 值 {rw['redwing']['z_retok']:.2f} vs {rw['naive_hash']['z_retok']:.2f}"))
     return {
         "lambda_2": round(rw["lambda_2"], 5),
         "decay_theoretical": round(rw["decay_theoretical"], 5),
@@ -361,8 +381,12 @@ def _run_e16_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     cap_wave = watermark_capacity_and_pvalue(16, 7, bandwidth_hz=2000.0, snr_eff_linear=10.0 ** (-1.4))
     cap_lat = watermark_capacity_and_pvalue(16, 0, bandwidth_hz=1200.0, snr_eff_linear=10.0 ** 0.6)
     if trace:
-        print(format_trace_step(1, "Post-RVQ Shannon capacity", f"waveform={cap_wave['capacity_bps']:.2f} bps vs latent={cap_lat['capacity_bps']:.2f} bps ({cap_lat['capacity_bps']/max(cap_wave['capacity_bps'],1e-9):.2f}x)"))
-        print(format_trace_step(2, "Held-out OOD Platt calibration", f"ECE {tfl_cd['ood_ece_before_platt']:.4f} -> {tfl_cd['ood_ece_after_platt']:.4f} (a={tfl_cd['platt_params'][0]:.3f}, b={tfl_cd['platt_params'][1]:.3f})"))
+        if lang == "en":
+            print(format_trace_step(1, "Post-RVQ Shannon capacity", f"waveform={cap_wave['capacity_bps']:.2f} bps vs latent={cap_lat['capacity_bps']:.2f} bps ({cap_lat['capacity_bps']/max(cap_wave['capacity_bps'],1e-9):.2f}x)"))
+            print(format_trace_step(2, "Held-out OOD Platt calibration", f"ECE {tfl_cd['ood_ece_before_platt']:.4f} -> {tfl_cd['ood_ece_after_platt']:.4f} (a={tfl_cd['platt_params'][0]:.3f}, b={tfl_cd['platt_params'][1]:.3f})"))
+        else:
+            print(format_trace_step(1, "重编码后香农水印容量对比", f"波形域={cap_wave['capacity_bps']:.2f} bps vs 潜空间={cap_lat['capacity_bps']:.2f} bps（容量比 {cap_lat['capacity_bps']/max(cap_wave['capacity_bps'],1e-9):.2f}x）"))
+            print(format_trace_step(2, "跨域留出集 Platt 概率校准", f"校准误差 ECE {tfl_cd['ood_ece_before_platt']:.4f} -> {tfl_cd['ood_ece_after_platt']:.4f}（a={tfl_cd['platt_params'][0]:.3f}, b={tfl_cd['platt_params'][1]:.3f}）"))
     return {
         "wave_post_rvq_cap_bps": round(cap_wave["capacity_bps"], 2),
         "latent_post_rvq_cap_bps": round(cap_lat["capacity_bps"], 2),
@@ -386,8 +410,12 @@ def _run_e16_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sample_peaks = extract_spectral_peaks(db_tracks[0])
     sample_hashes = build_peak_landmark_hashes(sample_peaks)
     if trace:
-        print(format_trace_step(1, "Track-0 sparse peak cloud", f"{sample_peaks.shape[0]} peaks -> {len(sample_hashes['peaknet_invariant'])} scale-invariant triads"))
-        print(format_trace_step(2, "Mean Top-1 retrieval across [0.75x, 1.00x, 1.35x]", f"Shazam={fp_eval['mean_shazam_top1']*100:.1f}% vs PeakNetFP={fp_eval['mean_peaknet_top1']*100:.1f}%"))
+        if lang == "en":
+            print(format_trace_step(1, "Track-0 sparse peak cloud", f"{sample_peaks.shape[0]} peaks -> {len(sample_hashes['peaknet_invariant'])} scale-invariant triads"))
+            print(format_trace_step(2, "Mean Top-1 retrieval across [0.75x, 1.00x, 1.35x]", f"Shazam={fp_eval['mean_shazam_top1']*100:.1f}% vs PeakNetFP={fp_eval['mean_peaknet_top1']*100:.1f}%"))
+        else:
+            print(format_trace_step(1, "0 号音轨稀疏频谱峰点云", f"提取 {sample_peaks.shape[0]} 个峰值 -> 构造 {len(sample_hashes['peaknet_invariant'])} 组变速不变三元组哈希"))
+            print(format_trace_step(2, "[0.75x, 1.00x, 1.35x] 变速平均 Top-1 检索率", f"传统 Shazam={fp_eval['mean_shazam_top1']*100:.1f}% vs PeakNetFP={fp_eval['mean_peaknet_top1']*100:.1f}%"))
     return {
         "n_peaks_track0": int(sample_peaks.shape[0]),
         "n_triad_hashes": len(sample_hashes["peaknet_invariant"]),
@@ -413,8 +441,12 @@ def _run_e16_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     trials_imp = [_synth_formant_clip(4800, 16000, f0_base=115.0 + 18.0 * i, formant_scale=sc, seed=16150 + i) for i, sc in enumerate(impostor_scales)]
     mc_curve = evaluate_mcadams_privacy_utility_curve(enroll_a, trials_a, trials_imp, alphas=[1.00, 0.92, 0.82, 0.72])
     if trace:
-        print(format_trace_step(1, "Identity limit (alpha=1.0)", f"max_err={id_err:.2e}, EER={mc_curve[0]['asv_eer']*100:.1f}%, intel={mc_curve[0]['intelligibility_proxy']:.4f}"))
-        print(format_trace_step(2, "Anonymized sweep (alpha=0.82 -> 0.72)", f"EER {mc_curve[2]['asv_eer']*100:.1f}% -> {mc_curve[3]['asv_eer']*100:.1f}%, intel {mc_curve[2]['intelligibility_proxy']:.4f} -> {mc_curve[3]['intelligibility_proxy']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Identity limit (alpha=1.0)", f"max_err={id_err:.2e}, EER={mc_curve[0]['asv_eer']*100:.1f}%, intel={mc_curve[0]['intelligibility_proxy']:.4f}"))
+            print(format_trace_step(2, "Anonymized sweep (alpha=0.82 -> 0.72)", f"EER {mc_curve[2]['asv_eer']*100:.1f}% -> {mc_curve[3]['asv_eer']*100:.1f}%, intel {mc_curve[2]['intelligibility_proxy']:.4f} -> {mc_curve[3]['intelligibility_proxy']:.4f}"))
+        else:
+            print(format_trace_step(1, "恒等变换极限 (alpha=1.0)", f"最大重建误差={id_err:.2e}，ASV EER={mc_curve[0]['asv_eer']*100:.1f}%，可懂度代理={mc_curve[0]['intelligibility_proxy']:.4f}"))
+            print(format_trace_step(2, "匿名化系数扫描 (alpha=0.82 -> 0.72)", f"ASV EER 从 {mc_curve[2]['asv_eer']*100:.1f}% 升至 {mc_curve[3]['asv_eer']*100:.1f}%，可懂度代理从 {mc_curve[2]['intelligibility_proxy']:.4f} 变至 {mc_curve[3]['intelligibility_proxy']:.4f}"))
     return {
         "alpha1_identity_max_err": id_err,
         "alpha100_eer_pct": round(mc_curve[0]["asv_eer"] * 100.0, 2),
@@ -460,8 +492,12 @@ def _run_e16_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "has_latent_disclosure": True,
     })
     if trace:
-        print(format_trace_step(1, "EU Art.5 / Art.50 & CN GB45438", f"EU_SER={case_eu_ser['verdict']}, EU_Art50_C2PA_only={case_eu_legacy['verdict']}, CN={case_cn_podcast['verdict']}"))
-        print(format_trace_step(2, "US TCPA/BIPA/ELVIS + CA SB942/AB853 + NO FAKES", f"violations={case_us_outbound['n_violations']}, CA_SB942={case_ca_sb942['verdict']}, NO_FAKES={case_us_outbound['no_fakes_act_status']}, global_clean={case_compliant['verdict']}"))
+        if lang == "en":
+            print(format_trace_step(1, "EU Art.5 / Art.50 & CN GB45438", f"EU_SER={case_eu_ser['verdict']}, EU_Art50_C2PA_only={case_eu_legacy['verdict']}, CN={case_cn_podcast['verdict']}"))
+            print(format_trace_step(2, "US TCPA/BIPA/ELVIS + CA SB942/AB853 + NO FAKES", f"violations={case_us_outbound['n_violations']}, CA_SB942={case_ca_sb942['verdict']}, NO_FAKES={case_us_outbound['no_fakes_act_status']}, global_clean={case_compliant['verdict']}"))
+        else:
+            print(format_trace_step(1, "欧盟 AI 法案 Art.5/Art.50 与中国 GB 45438 核验", f"职场情绪识别={case_eu_ser['verdict']}，仅 C2PA 无水印={case_eu_legacy['verdict']}，中国播客缺隐式标识={case_cn_podcast['verdict']}"))
+            print(format_trace_step(2, "美国 TCPA/BIPA/ELVIS + 加州 SB942/AB853 + 全球合规方案", f"美外呼违规项={case_us_outbound['n_violations']}，加州 SB942={case_ca_sb942['verdict']}，NO FAKES 状态={case_us_outbound['no_fakes_act_status']}，三地合规方案={case_compliant['verdict']}"))
     return {
         "eu_workplace_ser_verdict": case_eu_ser["verdict"],
         "eu_legacy_art50_verdict": case_eu_legacy["verdict"],
@@ -495,8 +531,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Psychoacoustically Masked PGD Perturbation and SNR-ASR Trade-Off",
         equations=("Eq. 16-1", "Eq. 16-2"), epistemic="mechanistic_toy",
         section="§16.1.3", kernel="ch17/core/adversarial_pgd.py", fn=_run_e16_02,
-        try_it_zh="将 smoothing_sigma 设为 0.0 并关闭高频阻尼，验证两层防御各自贡献。",
-        try_it_en="Set smoothing_sigma=0.0 and disable band damping to ablate each defense layer.",
+        try_it_zh="调节噪声强度 noise_scale（如 0.05、0.24），观察全频带与高频掩蔽 PGD 攻击的 SNR–ASR 帕累托权衡。",
+        try_it_en="Sweep perturbation budget noise_scale (e.g., 0.05, 0.24) to trace the masked PGD SNR-ASR Pareto trade-off.",
     ),
     ExerciseSpec(
         id="E16-03",

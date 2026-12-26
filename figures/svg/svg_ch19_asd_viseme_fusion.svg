@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 622" width="1140" height="622" role="img" aria-label="三人同框主动说话人检测（ASD）聚焦与双唇音 /p,b,m/ 同视素坍缩（Ch19 §19.3）">
+  <title>三人同框主动说话人检测（ASD）聚焦与双唇音 /p,b,m/ 同视素坍缩（Ch19 §19.3）</title>
+  <desc>左：唇动相关将均匀先验聚拢至 2 号（+1.27 bit）；右：纯唇读为何撞上 ~36% 同口型天花板</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="620.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">三人同框主动说话人检测（ASD）聚焦与双唇音 /p,b,m/ 同视素坍缩（Ch19 §19.3）</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左：唇动相关将均匀先验聚拢至 2 号（+1.27 bit）；右：纯唇读为何撞上 ~36% 同口型天花板</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="22" y="80" width="574" height="468" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
+  <rect x="23" y="81" width="572" height="32" fill="#0F6A73" rx="6"/>
+  <rect x="23" y="106" width="572" height="7" fill="#0F6A73"/>
+  <text x="309" y="97" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) 三人同框主动说话人检测（p_vad = 0.92 · 温度 T = 0.18）</text>
+  <rect x="34" y="130" width="175.33" height="124" fill="#FAF9F5" rx="7" stroke="#475569" stroke-width="1.1"/>
+  <circle cx="121.67" cy="174" r="22" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <line x1="114.67" y1="183" x2="128.67" y2="183" stroke="#4E5A67" stroke-width="1.5"/>
+  <text x="121.67" y="214" font-size="11" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">1 号 · 静听</text>
+  <text x="121.67" y="236" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相关 c1 = 0.08</text>
+  <rect x="221.33" y="130" width="175.33" height="124" fill="#F3FAF6" rx="7" stroke="#1F6F4A" stroke-width="2"/>
+  <circle cx="309" cy="174" r="22" fill="#FFFFFF" stroke="#1F6F4A" stroke-width="1.5"/>
+  <circle cx="309" cy="182" r="5.5" fill="#E7F4EE" stroke="#1F6F4A" stroke-width="1.4"/>
+  <path d="M 340.19 187.71 A 12 12 0 0 0 340.19 172.29" fill="none" stroke="#1F6F4A" stroke-width="1.6"/>
+  <path d="M 345.55 192.21 A 19 19 0 0 0 345.55 167.79" fill="none" stroke="#1F6F4A" stroke-width="1.4"/>
+  <text x="309" y="214" font-size="11" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">2 号 · 唇动发声</text>
+  <text x="309" y="236" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相关 c2 = 0.78</text>
+  <rect x="408.67" y="130" width="175.33" height="124" fill="#FAF9F5" rx="7" stroke="#475569" stroke-width="1.1"/>
+  <circle cx="496.33" cy="174" r="22" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <line x1="489.33" y1="183" x2="503.33" y2="183" stroke="#4E5A67" stroke-width="1.5"/>
+  <text x="496.33" y="214" font-size="11" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">3 号 · 旁观</text>
+  <text x="496.33" y="236" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">相关 c3 = 0.14</text>
+  <rect x="34" y="272" width="550" height="196" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="46" y="292" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">归属后验对比（严格线性 0%–100%）</text>
+  <text x="146" y="336" font-size="10.8" fill="#333E4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">纯音频先验</text>
+  <text x="146" y="354" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">熵 1.59 bit</text>
+  <rect x="156" y="322" width="123.75" height="34" fill="#EFECE5" rx="3" stroke="#475569" stroke-width="1.1"/>
+  <text x="218.87" y="339" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1号 30.7%</text>
+  <rect x="281.75" y="322" width="123.75" height="34" fill="#EFECE5" rx="3" stroke="#475569" stroke-width="1.1"/>
+  <text x="344.62" y="339" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2号 30.7%</text>
+  <rect x="407.49" y="322" width="123.75" height="34" fill="#EFECE5" rx="3" stroke="#475569" stroke-width="1.1"/>
+  <text x="470.37" y="339" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3号 30.7%</text>
+  <text x="146" y="404" font-size="10.8" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">音唇融合后验</text>
+  <text x="146" y="422" font-size="10.5" fill="#144F34" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">熵 0.32 bit</text>
+  <rect x="156" y="390" width="7.36" height="34" fill="#EFECE5" rx="2" stroke="#475569" stroke-width="1"/>
+  <rect x="165.36" y="390" width="359.57" height="34" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.7"/>
+  <rect x="526.93" y="390" width="10.27" height="34" fill="#EFECE5" rx="2" stroke="#475569" stroke-width="1"/>
+  <text x="343.14" y="407" font-size="11.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">锁定 2 号发言人：87.7%</text>
+  <text x="361" y="442" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">1 号降至 1.8%  ·  3 号降至 2.5%  ·  静音 8.0%</text>
+  <rect x="34" y="482" width="550" height="56" fill="#E6F4F5" rx="6" stroke="#0F6A73" stroke-width="1.4"/>
+  <text x="309" y="502" font-size="11.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">视觉信息增益 ΔH_ASD = 1.585 − 0.318 = +1.267 bit</text>
+  <text x="309" y="524" font-size="10.6" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">消除了 80% 说话人归属不确定度</text>
+  <rect x="614" y="80" width="504" height="468" fill="#FFFFFF" rx="7" stroke="#E9A9A4" stroke-width="1.35"/>
+  <rect x="615" y="81" width="502" height="32" fill="#B42318" rx="6"/>
+  <rect x="615" y="106" width="502" height="7" fill="#B42318"/>
+  <text x="866" y="97" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) 双唇音 /p, b, m/ 同视素坍缩与纯唇读天花板</text>
+  <rect x="626" y="132" width="153.33" height="112" fill="#F8F7FC" rx="7" stroke="#5B4B9A" stroke-width="1.4"/>
+  <text x="702.67" y="156" font-size="12.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">/p/ 拍</text>
+  <text x="702.67" y="182" font-size="10.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">清塞音</text>
+  <text x="702.67" y="209.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="702.67" dy="0">声带不振 · 强送气</tspan></text>
+  <line x1="702.67" y1="246" x2="822" y2="290" stroke="#B42318" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="789.33" y="132" width="153.33" height="112" fill="#F2F9FA" rx="7" stroke="#0F6A73" stroke-width="1.4"/>
+  <text x="866" y="156" font-size="12.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">/b/ 白</text>
+  <text x="866" y="182" font-size="10.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">浊塞音</text>
+  <text x="866" y="209.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="866" dy="0">声带振动 · 无鼻音</tspan></text>
+  <line x1="866" y1="246" x2="866" y2="290" stroke="#B42318" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="952.67" y="132" width="153.33" height="112" fill="#FFF9F0" rx="7" stroke="#B45309" stroke-width="1.4"/>
+  <text x="1029.33" y="156" font-size="12.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">/m/ 买</text>
+  <text x="1029.33" y="182" font-size="10.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">双唇鼻音</text>
+  <text x="1029.33" y="209.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="1029.33" dy="0">软腭下垂 · 鼻腔共鸣</tspan></text>
+  <line x1="1029.33" y1="246" x2="910" y2="290" stroke="#B42318" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="654" y="296" width="424" height="118" fill="#FFF6F5" rx="8" stroke="#B42318" stroke-width="1.7"/>
+  <text x="866" y="320" font-size="11.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同视素坍缩：视觉镜头仅见“双唇紧闭”</text>
+  <path d="M 812 360 Q 866 342 920 360 Q 866 378 812 360 Z" fill="#FCECEB" stroke="#B42318" stroke-width="1.8"/>
+  <line x1="814" y1="360" x2="918" y2="360" stroke="#821810" stroke-width="2"/>
+  <text x="866" y="396" font-size="10.6" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声带振动与软腭位置全在口腔内部 → 相机不可见</text>
+  <rect x="626" y="430" width="480" height="108" fill="#FAF8F3" rx="6" stroke="#E8C38A" stroke-width="1.3"/>
+  <text x="640" y="454" font-size="11.2" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">AV-ASR 物理边界（§19.3.2）</text>
+  <text x="640" y="484" font-size="10.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• −15 dB 下纯唇读撞上 ~36% 错率天花板</text>
+  <text x="640" y="512" font-size="10.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">• 联用阵列 DOA 校验；高 SNR 关唇读省算力</text>
+  <rect x="22" y="562" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="22" y="562" width="4.5" height="34" fill="#0F6A73" rx="2"/>
+  <text x="37" y="579" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">融合边界：音唇对齐可大幅削减归属熵，但极低信噪比下同视素难分清浊鼻音，须联合阵列 DOA 校验。</tspan></text>
+</svg>

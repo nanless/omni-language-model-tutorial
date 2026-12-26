@@ -95,8 +95,18 @@ def _run_e09_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     h13 = vad_hysteresis_hangover(p_vad, hangover_frames=13, hop_ms=20.0)
 
     if trace:
-        for idx, (lbl, res) in enumerate((("hang=1 (20ms)", h0), ("hang=5 (100ms)", h5), ("hang=13 (260ms)", h13)), start=1):
-            print(format_trace_step(idx, lbl, f"endpoints={res['n_endpoints']} (at {res['endpoint_indices']}), tax={res['hangover_tax_ms']} ms"))
+        for idx, (lbl_en, lbl_zh, res) in enumerate(
+            (
+                ("hang=1 (20ms)", "尾挂 1 帧 (20 ms)", h0),
+                ("hang=5 (100ms)", "尾挂 5 帧 (100 ms)", h5),
+                ("hang=13 (260ms)", "尾挂 13 帧 (260 ms)", h13),
+            ),
+            start=1,
+        ):
+            if lang == "en":
+                print(format_trace_step(idx, lbl_en, f"endpoints={res['n_endpoints']} (at {res['endpoint_indices']}), tax={res['hangover_tax_ms']} ms"))
+            else:
+                print(format_trace_step(idx, lbl_zh, f"切分端点数={res['n_endpoints']} (位置 {res['endpoint_indices']})，尾挂延迟税={res['hangover_tax_ms']} ms"))
 
     return {
         "hang_20ms_endpoints": h0["n_endpoints"],
@@ -147,8 +157,12 @@ def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     spec_50 = speculative_eot_expected_cost(p_hit=0.50, eot_confirm_extra_ms=180.0, llm_ttft_ms=200.0)
 
     if trace:
-        print(format_trace_step(1, "p_hit=0.78 (180 ms eager lead, 200 ms TTFT)", f"saved={spec_78['expected_latency_saved_ms']} ms, wasted_compute={spec_78['wasted_compute_pct']}%"))
-        print(format_trace_step(2, "p_hit=0.50 (lower accuracy)", f"saved={spec_50['expected_latency_saved_ms']} ms, wasted_compute={spec_50['wasted_compute_pct']}%"))
+        if lang == "en":
+            print(format_trace_step(1, "p_hit=0.78 (180 ms eager lead, 200 ms TTFT)", f"saved={spec_78['expected_latency_saved_ms']} ms, wasted_compute={spec_78['wasted_compute_pct']}%"))
+            print(format_trace_step(2, "p_hit=0.50 (lower accuracy)", f"saved={spec_50['expected_latency_saved_ms']} ms, wasted_compute={spec_50['wasted_compute_pct']}%"))
+        else:
+            print(format_trace_step(1, "高命中率 p_hit=0.78（提前 180 ms 投机，200 ms TTFT）", f"期望省时={spec_78['expected_latency_saved_ms']} ms，作废算力占比={spec_78['wasted_compute_pct']}%"))
+            print(format_trace_step(2, "低命中率 p_hit=0.50 对比", f"期望省时={spec_50['expected_latency_saved_ms']} ms，作废算力升至 {spec_50['wasted_compute_pct']}%"))
 
     return {
         "p_hit_0p78_saved_ms": spec_78["expected_latency_saved_ms"],
@@ -207,8 +221,19 @@ def _run_e09_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
 
     if trace:
-        for idx, (name, ev) in enumerate((("backchannel", ev_bc), ("barge_in", ev_barge), ("side_talk", ev_side), ("ambient_noise", ev_cough)), start=1):
-            print(format_trace_step(idx, name, f"label={ev['label']}, decision={ev['decision']}, score={ev['bargein_score']}"))
+        for idx, (name_en, name_zh, ev) in enumerate(
+            (
+                ("backchannel", "回馈词 (backchannel)", ev_bc),
+                ("barge_in", "真实打断 (barge_in)", ev_barge),
+                ("side_talk", "旁人插话 (side_talk)", ev_side),
+                ("ambient_noise", "咳嗽/环境噪 (ambient_noise)", ev_cough),
+            ),
+            start=1,
+        ):
+            if lang == "en":
+                print(format_trace_step(idx, name_en, f"label={ev['label']}, decision={ev['decision']}, score={ev['bargein_score']}"))
+            else:
+                print(format_trace_step(idx, name_zh, f"判定={ev['label']}，动作={ev['decision']}，打断得分={ev['bargein_score']}"))
 
     return {
         "backchannel": ev_bc,
@@ -292,8 +317,12 @@ def _run_e09_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     speedup = round(l0_cascaded_ms / l2_moshi["practical_latency_ms"], 2)
 
     if trace:
-        print(format_trace_step(1, "L0 cascaded (typical vs speculative EOT)", f"{l0_cascaded_ms} ms vs {l0_spec_ms} ms"))
-        print(format_trace_step(2, "L1 sidecar (Freeze-Omni) vs L2 lockstep (Moshi)", f"L1={l1_freeze_ms} ms, L2 theory={l2_moshi['theoretical_latency_ms']} ms / practical={l2_moshi['practical_latency_ms']} ms ({speedup}x vs L0)"))
+        if lang == "en":
+            print(format_trace_step(1, "L0 cascaded (typical vs speculative EOT)", f"{l0_cascaded_ms} ms vs {l0_spec_ms} ms"))
+            print(format_trace_step(2, "L1 sidecar (Freeze-Omni) vs L2 lockstep (Moshi)", f"L1={l1_freeze_ms} ms, L2 theory={l2_moshi['theoretical_latency_ms']} ms / practical={l2_moshi['practical_latency_ms']} ms ({speedup}x vs L0)"))
+        else:
+            print(format_trace_step(1, "L0 级联管线延迟地板（常规 vs 投机 EOT）", f"{l0_cascaded_ms} ms vs {l0_spec_ms} ms"))
+            print(format_trace_step(2, "L1 旁路门控 (Freeze-Omni) vs L2 锁步双流 (Moshi)", f"L1={l1_freeze_ms} ms，L2 理论={l2_moshi['theoretical_latency_ms']} ms / 工程={l2_moshi['practical_latency_ms']} ms（相对 L0 提速 {speedup}x）"))
 
     return {
         "l0_cascaded_typical_ms": l0_cascaded_ms,
@@ -318,8 +347,12 @@ def _run_e09_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     residual = abs(rq["joint_logprob"] - (rq["text_logprob"] + rq["codebooks_logprob_sum"]))
 
     if trace:
-        print(format_trace_step(1, "Moshi 12.5 Hz (80 ms/frame) delay floor", f"Delta_a=1->{m_d1['theoretical_latency_ms']} ms, Delta_a=2->{m_d2['theoretical_latency_ms']} ms, {m_d1['total_parallel_streams']} parallel streams @ {m_d1['single_stream_kbps']} kbps"))
-        print(format_trace_step(2, "RQ-Transformer Eq. (11-13) chain rule", f"text_lp={rq['text_logprob']:.4f} + cb_sum={rq['codebooks_logprob_sum']:.4f} = {rq['joint_logprob']:.4f} (res={residual:.2e})"))
+        if lang == "en":
+            print(format_trace_step(1, "Moshi 12.5 Hz (80 ms/frame) delay floor", f"Delta_a=1->{m_d1['theoretical_latency_ms']} ms, Delta_a=2->{m_d2['theoretical_latency_ms']} ms, {m_d1['total_parallel_streams']} parallel streams @ {m_d1['single_stream_kbps']} kbps"))
+            print(format_trace_step(2, "RQ-Transformer Eq. (9-13) chain rule", f"text_lp={rq['text_logprob']:.4f} + cb_sum={rq['codebooks_logprob_sum']:.4f} = {rq['joint_logprob']:.4f} (res={residual:.2e})"))
+        else:
+            print(format_trace_step(1, "Moshi 12.5 Hz（每帧 80 ms）双流延迟底线", f"Delta_a=1 -> {m_d1['theoretical_latency_ms']} ms，Delta_a=2 -> {m_d2['theoretical_latency_ms']} ms，共 {m_d1['total_parallel_streams']} 条并行流 @ {m_d1['single_stream_kbps']} kbps"))
+            print(format_trace_step(2, "RQ-Transformer 式(9-13) 链式分解校验", f"文本={rq['text_logprob']:.4f} + 8 码本={rq['codebooks_logprob_sum']:.4f} = 联合 {rq['joint_logprob']:.4f}（残差={residual:.2e}）"))
 
     return {
         "delta1_theoretical_ms": m_d1["theoretical_latency_ms"],
@@ -342,7 +375,10 @@ def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             zip(kv["checkpoints"], kv["fifo_prompt_attn_mass"], kv["pinned_prompt_attn_mass"], kv["fifo_persona_cosine"], kv["pinned_persona_cosine"]),
             start=1,
         ):
-            print(format_trace_step(idx, f"step t={t_cp} (W=64)", f"prompt_mass: FIFO={mf:.4f} vs Pin={mp:.4f} | persona_cos: FIFO={cf:.4f} vs Pin={cp:.4f}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"step t={t_cp} (W=64)", f"prompt_mass: FIFO={mf:.4f} vs Pin={mp:.4f} | persona_cos: FIFO={cf:.4f} vs Pin={cp:.4f}"))
+            else:
+                print(format_trace_step(idx, f"第 {t_cp} 步（滑窗 W=64）", f"音色提示注意力质量：FIFO={mf:.4f} vs 永久钉住={mp:.4f} | 音色余弦：FIFO={cf:.4f} vs 钉住={cp:.4f}"))
 
     return {
         "checkpoints": kv["checkpoints"],
@@ -359,9 +395,14 @@ def _run_e09_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     s440 = personaplex_440hz_sentinel_separation(sample_rate=16000, duration_s=0.32, sentinel_hz=440.0, seed=912)
 
     if trace:
-        print(format_trace_step(1, "440 Hz narrowband energy concentration", f"sentinel={s440['sentinel_440hz_concentration']:.4f}, silence={s440['silence_440hz_concentration']:.4f}, speech={s440['speech_440hz_concentration']:.4f}"))
-        print(format_trace_step(2, "Wiener spectral flatness (Eq. 9-18)", f"sentinel={s440['sentinel_spectral_flatness']:.2e}, silence={s440['silence_spectral_flatness']:.4f}, speech={s440['speech_spectral_flatness']:.4f}"))
-        print(format_trace_step(3, "Premature prefill speak probability", f"silence={s440['premature_speak_prob_silence']:.4f} vs 440Hz={s440['premature_speak_prob_440hz']:.6f}"))
+        if lang == "en":
+            print(format_trace_step(1, "440 Hz narrowband energy concentration", f"sentinel={s440['sentinel_440hz_concentration']:.4f}, silence={s440['silence_440hz_concentration']:.4f}, speech={s440['speech_440hz_concentration']:.4f}"))
+            print(format_trace_step(2, "Wiener spectral flatness (Eq. 9-18)", f"sentinel={s440['sentinel_spectral_flatness']:.2e}, silence={s440['silence_spectral_flatness']:.4f}, speech={s440['speech_spectral_flatness']:.4f}"))
+            print(format_trace_step(3, "Premature prefill speak probability", f"silence={s440['premature_speak_prob_silence']:.4f} vs 440Hz={s440['premature_speak_prob_440hz']:.6f}"))
+        else:
+            print(format_trace_step(1, "440 Hz 窄带能量集中度", f"哨兵纯音={s440['sentinel_440hz_concentration']:.4f}，静音={s440['silence_440hz_concentration']:.4f}，语音={s440['speech_440hz_concentration']:.4f}"))
+            print(format_trace_step(2, "维纳谱平坦度（式 9-18）", f"哨兵={s440['sentinel_spectral_flatness']:.2e}，静音={s440['silence_spectral_flatness']:.4f}，语音={s440['speech_spectral_flatness']:.4f}"))
+            print(format_trace_step(3, "预填阶段误开口概率对比", f"普通静音={s440['premature_speak_prob_silence']:.4f} vs 440 Hz 哨兵={s440['premature_speak_prob_440hz']:.6f}"))
 
     return s440
 
@@ -372,7 +413,10 @@ def _run_e09_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         for row in tdm["timeline"]:
-            print(format_trace_step(int(row["slice"]), f"Slice t={row['t_start_s']}s [{row['gate']}]", f"perc={row['perception_tokens']}, llm_out={row['llm_output_tokens']}, fsq={row['cosyvoice2_fsq_tokens']}, cum_KV={row['cumulative_kv_tokens']}"))
+            if lang == "en":
+                print(format_trace_step(int(row["slice"]), f"Slice t={row['t_start_s']}s [{row['gate']}]", f"perc={row['perception_tokens']}, llm_out={row['llm_output_tokens']}, fsq={row['cosyvoice2_fsq_tokens']}, cum_KV={row['cumulative_kv_tokens']}"))
+            else:
+                print(format_trace_step(int(row["slice"]), f"时间片 t={row['t_start_s']}s [{row['gate']}]", f"感知={row['perception_tokens']}，LLM 输出={row['llm_output_tokens']}，FSQ 语音={row['cosyvoice2_fsq_tokens']}，累计 KV={row['cumulative_kv_tokens']}"))
 
     return {
         "perception_tokens_per_slice": tdm["perception_tokens_per_slice"],
@@ -389,8 +433,12 @@ def _run_e09_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sync_2 = syncllm_chunk_lookahead_schedule(chunk_ms=200.0, lookahead_chunks=2, infer_ms=45.0, rtt_ms_list=(40.0, 160.0, 310.0, 420.0))
 
     if trace:
-        print(format_trace_step(1, "L_a=1 (200 ms chunk, 45 ms infer)", f"RTT_max={sync_1['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_1['evaluations'][-1]['underrun_stall_ms']} ms"))
-        print(format_trace_step(2, "L_a=2 (400 ms lookahead budget)", f"RTT_max={sync_2['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_2['evaluations'][-1]['underrun_stall_ms']} ms"))
+        if lang == "en":
+            print(format_trace_step(1, "L_a=1 (200 ms chunk, 45 ms infer)", f"RTT_max={sync_1['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_1['evaluations'][-1]['underrun_stall_ms']} ms"))
+            print(format_trace_step(2, "L_a=2 (400 ms lookahead budget)", f"RTT_max={sync_2['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_2['evaluations'][-1]['underrun_stall_ms']} ms"))
+        else:
+            print(format_trace_step(1, "前瞻 1 块 L_a=1（200 ms 块长，45 ms 推理）", f"零卡顿最大 RTT={sync_1['max_zero_stall_rtt_ms']} ms，RTT=420 ms 时欠载卡顿={sync_1['evaluations'][-1]['underrun_stall_ms']} ms"))
+            print(format_trace_step(2, "前瞻 2 块 L_a=2（400 ms 前瞻预算）", f"零卡顿最大 RTT={sync_2['max_zero_stall_rtt_ms']} ms，RTT=420 ms 时欠载卡顿={sync_2['evaluations'][-1]['underrun_stall_ms']} ms"))
 
     return {
         "la1_max_zero_stall_rtt_ms": sync_1["max_zero_stall_rtt_ms"],
@@ -423,8 +471,12 @@ def _run_e09_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     vc_res = voicechat_parallel_tool_timeline(tool_exec_ms=1400.0, onhold_phrase_ms=1100.0, tts_first_pkt_ms=180.0)
 
     if trace:
-        print(format_trace_step(1, "Freeze-Omni L1 sidecar gate", f"preds={l1_res['predicted_labels']}, LLM_grad_norm={l1_res['llm_backbone_grad_norm']}"))
-        print(format_trace_step(2, "VoiceChat parallel tool channel (Eq. 9-21)", f"serial={vc_res['serial_dead_air_ms']} ms -> parallel={vc_res['parallel_total_dead_air_ms']} ms (-{vc_res['dead_air_reduction_pct']}%)"))
+        if lang == "en":
+            print(format_trace_step(1, "Freeze-Omni L1 sidecar gate", f"preds={l1_res['predicted_labels']}, LLM_grad_norm={l1_res['llm_backbone_grad_norm']}"))
+            print(format_trace_step(2, "VoiceChat parallel tool channel (Eq. 9-21)", f"serial={vc_res['serial_dead_air_ms']} ms -> parallel={vc_res['parallel_total_dead_air_ms']} ms (-{vc_res['dead_air_reduction_pct']}%)"))
+        else:
+            print(format_trace_step(1, "Freeze-Omni L1 旁路门控状态头", f"预测状态={l1_res['predicted_labels']}，主干 LLM 梯度范数={l1_res['llm_backbone_grad_norm']}（零干扰）"))
+            print(format_trace_step(2, "VoiceChat 并行工具通道减冷场（式 9-21）", f"串行冷场={vc_res['serial_dead_air_ms']} ms -> 并行冷场={vc_res['parallel_total_dead_air_ms']} ms（压减 {vc_res['dead_air_reduction_pct']}%）"))
 
     return {
         "freeze_omni_predicted_labels": l1_res["predicted_labels"],
@@ -467,8 +519,12 @@ def _run_e09_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     jsd_id = round(jensen_shannon_divergence([0.2, 0.8], [0.2, 0.8]), 12)
 
     if trace:
-        print(format_trace_step(1, "Toy FDB v1/v1.5 metrics", f"pause_tor={fdb_toy['pause_tor']}, bc_jsd={fdb_toy['bc_jsd']}, smooth_lat={fdb_toy['smooth_turn_latency_s']}s, v1.5_resump={fdb_toy['bc_resumption_v15_pct']}%"))
-        print(format_trace_step(2, "2D Pareto frontier (Pause TOR vs Smooth Latency)", pareto_names))
+        if lang == "en":
+            print(format_trace_step(1, "Toy FDB v1/v1.5 metrics", f"pause_tor={fdb_toy['pause_tor']}, bc_jsd={fdb_toy['bc_jsd']}, smooth_lat={fdb_toy['smooth_turn_latency_s']}s, v1.5_resump={fdb_toy['bc_resumption_v15_pct']}%"))
+            print(format_trace_step(2, "2D Pareto frontier (Pause TOR vs Smooth Latency)", pareto_names))
+        else:
+            print(format_trace_step(1, "玩具样本 FDB v1/v1.5 核心指标", f"停顿抢话率={fdb_toy['pause_tor']}，回馈 JSD={fdb_toy['bc_jsd']}，平滑接话延迟={fdb_toy['smooth_turn_latency_s']} s，v1.5 续说率={fdb_toy['bc_resumption_v15_pct']}%"))
+            print(format_trace_step(2, "二维帕累托前沿（停顿抢话率 vs 平滑延迟）", pareto_names))
 
     return {
         "toy_fdb_metrics": fdb_toy,
@@ -491,12 +547,16 @@ def _run_e09_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     ctmc = ctmc_turn_hazard_evolution(q_mat, p0=[1.0, 0.0, 0.0, 0.0], horizons_s=(0.10, 0.20, 0.50, 2.00))
 
     if trace:
-        print(format_trace_step(1, "Expected holding times 1/(-Q_ii)", ctmc["holding_times_s"], unit="s"))
-        print(format_trace_step(2, "Competing risks from silence & overlap", f"P(00->sys)={ctmc['competing_risk_matrix'][0][2]}, P(11->usr)={ctmc['competing_risk_matrix'][3][1]}"))
-        print(format_trace_step(3, "p(t) = p(0) exp(tQ) at 0.20s / 0.50s / 2.00s", f"0.20s={ctmc['trajectories']['0.20s']}, 2.00s={ctmc['trajectories']['2.00s']}, ode_err={ctmc['max_kolmogorov_ode_err']:.2e}"))
-
-        print(format_trace_step(4, "100 ms occupancy vs first jump",
-                                f"sys only={ctmc['trajectories']['0.10s'][2]}, first exit to sys={ctmc['first_jump_by']['0.10s'][0][2]:.6f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Expected holding times 1/(-Q_ii)", ctmc["holding_times_s"], unit="s"))
+            print(format_trace_step(2, "Competing risks from silence & overlap", f"P(00->sys)={ctmc['competing_risk_matrix'][0][2]}, P(11->usr)={ctmc['competing_risk_matrix'][3][1]}"))
+            print(format_trace_step(3, "p(t) = p(0) exp(tQ) at 0.20s / 0.50s / 2.00s", f"0.20s={ctmc['trajectories']['0.20s']}, 2.00s={ctmc['trajectories']['2.00s']}, ode_err={ctmc['max_kolmogorov_ode_err']:.2e}"))
+            print(format_trace_step(4, "100 ms occupancy vs first jump", f"sys only={ctmc['trajectories']['0.10s'][2]}, first exit to sys={ctmc['first_jump_by']['0.10s'][0][2]:.6f}"))
+        else:
+            print(format_trace_step(1, "四态期望驻留时长 1/(-Q_ii)", ctmc["holding_times_s"], unit="s"))
+            print(format_trace_step(2, "静音态与重叠态竞争风险转移概率", f"P(00->系统)={ctmc['competing_risk_matrix'][0][2]}，P(11->用户)={ctmc['competing_risk_matrix'][3][1]}"))
+            print(format_trace_step(3, "状态演化 p(t) = p(0) exp(tQ) @ 0.20s / 2.00s", f"0.20s={ctmc['trajectories']['0.20s']}，2.00s={ctmc['trajectories']['2.00s']}（Kolmogorov 误差={ctmc['max_kolmogorov_ode_err']:.2e}）"))
+            print(format_trace_step(4, "100 ms 瞬时占据概率对比首次跃迁概率", f"系统独说占据={ctmc['trajectories']['0.10s'][2]}，首次跃迁至系统={ctmc['first_jump_by']['0.10s'][0][2]:.6f}"))
 
     return {
         "holding_times_s": ctmc["holding_times_s"],
@@ -531,9 +591,14 @@ def _run_e09_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     unrestricted = [c["name"] for c in catalog if c["osi_clean"] and not c["vendor_lockin"]]
 
     if trace:
-        print(format_trace_step(1, "VAP 256-state TRP logits (Eq. 9-25)", f"p_shift={vap_trp['p_shift_to_sys']}, p_hold={vap_trp['p_hold_usr']}, sum={vap_trp['prob_conservation']}"))
-        print(format_trace_step(2, "VAP 256-state mid-turn hold logits", f"p_shift={vap_hold['p_shift_to_sys']}, p_hold={vap_hold['p_hold_usr']}"))
-        print(format_trace_step(3, "Unrestricted commercial duplex stack", unrestricted))
+        if lang == "en":
+            print(format_trace_step(1, "VAP 256-state TRP logits (Eq. 9-25)", f"p_shift={vap_trp['p_shift_to_sys']}, p_hold={vap_trp['p_hold_usr']}, sum={vap_trp['prob_conservation']}"))
+            print(format_trace_step(2, "VAP 256-state mid-turn hold logits", f"p_shift={vap_hold['p_shift_to_sys']}, p_hold={vap_hold['p_hold_usr']}"))
+            print(format_trace_step(3, "Unrestricted commercial duplex stack", unrestricted))
+        else:
+            print(format_trace_step(1, "VAP 256 态轮次转换点边际概率（式 9-25）", f"换手给系统 p_shift={vap_trp['p_shift_to_sys']}，用户续说 p_hold={vap_trp['p_hold_usr']}（概率和={vap_trp['prob_conservation']}）"))
+            print(format_trace_step(2, "VAP 256 态句中续说场景边际概率", f"p_shift={vap_hold['p_shift_to_sys']}，p_hold={vap_hold['p_hold_usr']}"))
+            print(format_trace_step(3, "无商用限制全双工开源组件清单", unrestricted))
 
     return {
         "vap_user_last_three": pack_vap_state([0, 1, 1, 1], [0]*4),
@@ -577,8 +642,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         section="§9.2.1",
         kernel="ch11/core/vad_eot_hangover.py",
-        try_it_zh="对比 hangover=1/5/13 帧，体会为何无语义 VAD 无法兼顾不误切与低延迟。",
-        try_it_en="Compare hangover=1/5/13 frames to feel why acoustic-only VAD faces a rigid tradeoff.",
+        try_it_zh="调节迟滞门限 thresh_high / thresh_low 与帧移 hop_ms（默认 0.65 / 0.35 / 20.0 ms），对比 hangover=1/5/13 帧的误切与延迟税权衡。",
+        try_it_en="Sweep Schmitt thresholds thresh_high / thresh_low and hop_ms (defaults 0.65 / 0.35 / 20.0 ms) to feel the acoustic-only VAD tradeoff.",
         fn=_run_e09_02,
     ),
     ExerciseSpec(
@@ -619,8 +684,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         section="§9.1.3",
         kernel="ch11/core/duplex_state_machine.py",
-        try_it_zh="用 --trace 打印逐帧双轨状态表，对比第 5-8 帧犹豫停顿与第 14-16 帧回馈词。",
-        try_it_en="Run --trace to inspect the tick-by-tick state table across hesitation and backchannel.",
+        try_it_zh="调节门限 vad_thresh / eot_thresh / int_thresh 并配合 --trace 查看逐帧双轨状态表，对比犹豫停顿与回馈词分支。",
+        try_it_en="Tune vad_thresh, eot_thresh, and int_thresh with --trace to inspect the tick-by-tick state table across hesitation and backchannel.",
         fn=_run_e09_05,
     ),
     ExerciseSpec(
@@ -633,8 +698,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         section="§9.1.3",
         kernel="ch11/core/vad_eot_hangover.py",
-        try_it_zh="将回馈词持续时长拉长到 600 ms，观察得分如何越过 0.55 升级为真正打断。",
-        try_it_en="Stretch backchannel duration to 600 ms and watch the score cross 0.55 into barge-in.",
+        try_it_zh="调节回馈词词法先验 bc_lexical_prior 与打断时长 barge_duration_ms（默认 0.92 / 520.0 ms），观察得分如何越过 0.55 升级为真正打断。",
+        try_it_en="Sweep bc_lexical_prior and barge_duration_ms (defaults 0.92 / 520.0 ms) to watch overlap scores cross 0.55 into true barge-in.",
         fn=_run_e09_06,
     ),
     ExerciseSpec(

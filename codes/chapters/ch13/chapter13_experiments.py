@@ -166,18 +166,12 @@ def _run_e12_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "full_duplex_50hz_max_streams": int(c_50hz_fp16["max_realtime_streams"]),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "单卡 H100 HBM3 实时并发路数天花板" if lang == "zh" else "1x H100 HBM3 real-time concurrency ceiling",
-                (
-                    f"KV/tok(FP16)={res['kv_per_tok_fp16_kib']:.1f} KiB | "
-                    f"7B FP16 @12.5Hz: step={res['dense7b_fp16_c1_step_ms']:.2f} ms, max={res['dense7b_fp16_max_streams']} streams | "
-                    f"3B-active MoE FP8: step={res['moe3b_fp8_c1_step_ms']:.2f} ms, max={res['moe3b_fp8_max_streams']} streams | "
-                    f"50Hz 60k-tok stress: max={res['full_duplex_50hz_max_streams']}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "7B FP16 @ 12.5 Hz (KV=128 KiB/tok, 8k ctx)", f"c1_step={res['dense7b_fp16_c1_step_ms']:.2f} ms -> max={res['dense7b_fp16_max_streams']} concurrent streams"))
+            print(format_trace_step(2, "3B-active MoE FP8 vs 50 Hz 60k-tok stress ceiling", f"MoE FP8: step={res['moe3b_fp8_c1_step_ms']:.2f} ms, max={res['moe3b_fp8_max_streams']} streams | 50 Hz 60k-tok stress drops to {res['full_duplex_50hz_max_streams']} streams"))
+        else:
+            print(format_trace_step(1, "7B FP16 @ 12.5 Hz 单卡 H100 带宽上限（KV=128 KiB/tok）", f"单步耗时={res['dense7b_fp16_c1_step_ms']:.2f} ms -> 最高并发 {res['dense7b_fp16_max_streams']} 路实时流"))
+            print(format_trace_step(2, "3B 活跃 MoE FP8 对比 50 Hz 60k 长上下文压力", f"MoE FP8 单步={res['moe3b_fp8_c1_step_ms']:.2f} ms（最高 {res['moe3b_fp8_max_streams']} 路）| 50 Hz 60k 极限跌至 {res['full_duplex_50hz_max_streams']} 路"))
     return res
 
 
@@ -285,16 +279,12 @@ def _run_e12_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "hidden_vs_token_bw_x": round(ipc_b32["bandwidth_inflation_x"], 1),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "解耦引擎提速与跨阶段隐状态 IPC 带宽膨胀" if lang == "zh" else "Disaggregated speedups & hidden-state IPC bandwidth inflation",
-                (
-                    f"TTFA -{res['vllm_omni_qwen3_ttfa_reduction_pct']:.2f}%, TTS {res['vllm_omni_qwen3_tts_speedup_x']:.1f}x, SGLang CFM {res['sglang_cfm_rtfx']:.2f}x | "
-                    f"B=32 IPC: hidden={res['ipc_b32_hidden_mb_s']:.3f} MB/s vs token_id={res['ipc_b32_token_kb_s']:.1f} KB/s ({res['hidden_vs_token_bw_x']:.0f}x)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Disaggregated engine speedups (vLLM-Omni & SGLang)", f"Qwen3 TTFA -{res['vllm_omni_qwen3_ttfa_reduction_pct']:.2f}%, TTS {res['vllm_omni_qwen3_tts_speedup_x']:.1f}x, SGLang CFM RTFx={res['sglang_cfm_rtfx']:.2f}x"))
+            print(format_trace_step(2, "Cross-stage IPC bandwidth inflation (B=32, 12.5 Hz)", f"hidden_states={res['ipc_b32_hidden_mb_s']:.3f} MB/s vs discrete token_ids={res['ipc_b32_token_kb_s']:.1f} KB/s ({res['hidden_vs_token_bw_x']:.0f}x inflation)"))
+        else:
+            print(format_trace_step(1, "解耦推理引擎实测提速（vLLM-Omni 与 SGLang）", f"Qwen3 首包 TTFA 降 {res['vllm_omni_qwen3_ttfa_reduction_pct']:.2f}%，TTS 提速 {res['vllm_omni_qwen3_tts_speedup_x']:.1f}x，SGLang CFM RTFx={res['sglang_cfm_rtfx']:.2f}x"))
+            print(format_trace_step(2, "跨阶段隐状态 IPC 带宽膨胀（B=32, 12.5 Hz）", f"传隐状态={res['ipc_b32_hidden_mb_s']:.3f} MB/s vs 传离散 token ID={res['ipc_b32_token_kb_s']:.1f} KB/s（膨胀 {res['hidden_vs_token_bw_x']:.0f} 倍）"))
     return res
 
 
@@ -314,17 +304,12 @@ def _run_e12_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "sync_loop_99_rps": round(vs_sync["slo_99_rps"], 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "VoxServe 132-SM 空间切分与三车道 SLO 吞吐 [风格化模型]" if lang == "zh" else "VoxServe 132-SM partitioning & 3-lane SLO throughput [Stylized]",
-                (
-                    f"no-split P90/P99={res['nosplit_90_rps']:.2f}/{res['nosplit_99_rps']:.2f} rps | "
-                    f"116/16={res['split_116_16_90_rps']:.2f} ({res['split_116_16_bottleneck']}) | "
-                    f"100/32 async={res['split_100_32_90_rps']:.2f}/{res['split_100_32_99_rps']:.2f} rps (sync={res['sync_loop_90_rps']:.2f})"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "No-split contention vs starved 116/16 SM split [Stylized]", f"no-split P90/P99={res['nosplit_90_rps']:.2f}/{res['nosplit_99_rps']:.2f} rps | 116/16={res['split_116_16_90_rps']:.2f} rps ({res['split_116_16_bottleneck']})"))
+            print(format_trace_step(2, "Balanced 100/32 SM split: async vs sync host loop", f"async P90/P99={res['split_100_32_90_rps']:.2f}/{res['split_100_32_99_rps']:.2f} rps vs sync host loop={res['sync_loop_90_rps']:.2f}/{res['sync_loop_99_rps']:.2f} rps"))
+        else:
+            print(format_trace_step(1, "未切分争用 vs 116/16 声码器饥饿切分 [风格化模型]", f"未切分 P90/P99={res['nosplit_90_rps']:.2f}/{res['nosplit_99_rps']:.2f} rps | 116/16={res['split_116_16_90_rps']:.2f} rps（瓶颈={res['split_116_16_bottleneck']}）"))
+            print(format_trace_step(2, "100/32 均衡空间切分：异步调度 vs 同步主循环", f"异步 P90/P99={res['split_100_32_90_rps']:.2f}/{res['split_100_32_99_rps']:.2f} rps vs 同步主循环={res['sync_loop_90_rps']:.2f}/{res['sync_loop_99_rps']:.2f} rps"))
     return res
 
 
@@ -383,17 +368,12 @@ def _run_e12_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "b4_emo_drop_pp": round(by_b[4]["emotion_drop_pp"], 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "LLM 词义盲点: 词义稳健 vs 副语言情感塌陷" if lang == "zh" else "LLM Lexical Blindspot: intact lexical vs. collapsing emotion",
-                (
-                    f"FP16 lex={res['fp16_lex_pct']:.1f}%, emo={res['fp16_emo_pct']:.1f}% | "
-                    f"6-bit drop: lex={res['b6_lex_drop_pp']:+.2f} pp, emo={res['b6_emo_drop_pp']:+.2f} pp | "
-                    f"4-bit (extrapolation): lex={res['b4_lex_drop_pp']:+.2f} pp, emo={res['b4_emo_drop_pp']:+.2f} pp"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "FP16 baseline lexical vs paralinguistic emotion accuracy", f"lexical={res['fp16_lex_pct']:.1f}%, emotion={res['fp16_emo_pct']:.1f}%"))
+            print(format_trace_step(2, "6-bit & 4-bit quantization lexical-blindspot divergence", f"6-bit drop: lex={res['b6_lex_drop_pp']:+.2f} pp vs emo={res['b6_emo_drop_pp']:+.2f} pp | 4-bit drop: lex={res['b4_lex_drop_pp']:+.2f} pp vs emo={res['b4_emo_drop_pp']:+.2f} pp"))
+        else:
+            print(format_trace_step(1, "FP16 基线词义与副语言情感准确率", f"词义={res['fp16_lex_pct']:.1f}%，副语言情感={res['fp16_emo_pct']:.1f}%"))
+            print(format_trace_step(2, "6-bit 与 4-bit 量化词义盲点分化", f"6-bit 跌幅：词义 {res['b6_lex_drop_pp']:+.2f} pp vs 情感 {res['b6_emo_drop_pp']:+.2f} pp | 4-bit 跌幅：词义 {res['b4_lex_drop_pp']:+.2f} pp vs 情感 {res['b4_emo_drop_pp']:+.2f} pp"))
     return res
 
 
@@ -409,16 +389,12 @@ def _run_e12_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "w4a4_fricative_err_db": round(float(enc_res["w4a4_fricative_err_db"]), 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "音频编码器 8 dB 噪声擦音: W4A8 vs W4A4" if lang == "zh" else "Audio encoder 8 dB noisy fricatives: W4A8 vs. W4A4",
-                (
-                    f"W4A8: act_SQNR={res['w4a8_act_sqnr_db']:.2f} dB, SI-SDR={res['w4a8_si_sdr_db']:.2f} dB, fric_err={res['w4a8_fricative_err_db']:.2f} dB | "
-                    f"W4A4: act_SQNR={res['w4a4_act_sqnr_db']:.2f} dB, SI-SDR={res['w4a4_si_sdr_db']:.2f} dB, fric_err={res['w4a4_fricative_err_db']:.2f} dB"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Audio encoder W4A8 under 8 dB noisy fricatives", f"act_SQNR={res['w4a8_act_sqnr_db']:.2f} dB, SI-SDR={res['w4a8_si_sdr_db']:.2f} dB, fricative_err={res['w4a8_fricative_err_db']:.2f} dB"))
+            print(format_trace_step(2, "Audio encoder W4A4 activation collapse", f"act_SQNR={res['w4a4_act_sqnr_db']:.2f} dB, SI-SDR={res['w4a4_si_sdr_db']:.2f} dB, fricative_err={res['w4a4_fricative_err_db']:.2f} dB"))
+        else:
+            print(format_trace_step(1, "8 dB 噪声擦音下音频编码器 W4A8 稳健表现", f"激活 SQNR={res['w4a8_act_sqnr_db']:.2f} dB，SI-SDR={res['w4a8_si_sdr_db']:.2f} dB，高频擦音误差={res['w4a8_fricative_err_db']:.2f} dB"))
+            print(format_trace_step(2, "降为 W4A4 后 4-bit 激活高频擦音塌陷", f"激活 SQNR={res['w4a4_act_sqnr_db']:.2f} dB，SI-SDR={res['w4a4_si_sdr_db']:.2f} dB，高频擦音误差恶化至 {res['w4a4_fricative_err_db']:.2f} dB"))
     return res
 
 
@@ -437,17 +413,12 @@ def _run_e12_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "tmimi_vs_cnnmimi_speedup_x": round(42.1 / 4.4, 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "声码器全 INT4 Snake 金属蜂鸣悬崖 vs T-Mimi 混合精度" if lang == "zh" else "Vocoder full-INT4 Snake buzz cliff vs. T-Mimi mixed precision",
-                (
-                    f"INT8+FP32 tail: SI-SDR={res['mixed_int8_fp32tail_sisdr_db']:.2f} dB, HF_buzz={res['mixed_int8_fp32tail_hfbuzz_db']:.2f} dB | "
-                    f"All-INT8: {res['all_int8_sisdr_db']:.2f} dB | "
-                    f"All-INT4: SI-SDR={res['all_int4_sisdr_db']:.2f} dB, HF_buzz={res['all_int4_hfbuzz_db']:+.2f} dB"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "T-Mimi mixed precision (INT8 + FP32 tail) vs All-INT8", f"mixed SI-SDR={res['mixed_int8_fp32tail_sisdr_db']:.2f} dB (HF_buzz={res['mixed_int8_fp32tail_hfbuzz_db']:.2f} dB) | All-INT8={res['all_int8_sisdr_db']:.2f} dB"))
+            print(format_trace_step(2, "All-INT4 Snake metallic buzz cliff & T-Mimi mobile speed", f"All-INT4 SI-SDR={res['all_int4_sisdr_db']:.2f} dB, HF_buzz={res['all_int4_hfbuzz_db']:+.2f} dB | T-Mimi RTF={res['tmimi_s22_rtf']:.4f} ({res['tmimi_vs_cnnmimi_speedup_x']:.2f}x speedup)"))
+        else:
+            print(format_trace_step(1, "T-Mimi 混合精度（INT8 + FP32 尾层）对比全 INT8", f"混合精度 SI-SDR={res['mixed_int8_fp32tail_sisdr_db']:.2f} dB（高频蜂鸣={res['mixed_int8_fp32tail_hfbuzz_db']:.2f} dB）| 全 INT8={res['all_int8_sisdr_db']:.2f} dB"))
+            print(format_trace_step(2, "全 INT4 Snake 金属蜂鸣悬崖与 T-Mimi 端侧加速", f"全 INT4 SI-SDR 跌至 {res['all_int4_sisdr_db']:.2f} dB，高频蜂鸣={res['all_int4_hfbuzz_db']:+.2f} dB | T-Mimi RTF={res['tmimi_s22_rtf']:.4f}（加速 {res['tmimi_vs_cnnmimi_speedup_x']:.2f}x）"))
     return res
 
 
@@ -469,16 +440,12 @@ def _run_e12_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "hessian_loss_reduction_x": round(float(h_alloc["loss_reduction_x"]), 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "二阶 Hessian 动态规划最优混合位宽分配" if lang == "zh" else "Second-order Hessian DP optimal mixed-precision allocation",
-                (
-                    f"bits={res['assigned_bits']} (avg={res['effective_avg_bits']:.2f}b) | "
-                    f"mixed dL={res['mixed_delta_loss']:.6f} vs uniform8 dL={res['uniform8_delta_loss']:.6f} ({res['hessian_loss_reduction_x']:.2f}x lower)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Second-order Hessian DP bit assignment (budget=8.0b)", f"layer bits={res['assigned_bits']} (avg={res['effective_avg_bits']:.2f}b; protects high-curvature tail at 16-bit)"))
+            print(format_trace_step(2, "Quantization loss reduction vs uniform 8-bit", f"mixed dL={res['mixed_delta_loss']:.6f} vs uniform8 dL={res['uniform8_delta_loss']:.6f} ({res['hessian_loss_reduction_x']:.2f}x lower loss)"))
+        else:
+            print(format_trace_step(1, "二阶 Hessian 动态规划分层位宽分配（均值 8.0 bit）", f"最优位宽={res['assigned_bits']}（均位宽 {res['effective_avg_bits']:.2f} bit，将 16-bit 留给高曲率尾层）"))
+            print(format_trace_step(2, "混合精度对比均匀 8-bit 二阶损失降幅", f"混合精度 dL={res['mixed_delta_loss']:.6f} vs 均匀 8-bit dL={res['uniform8_delta_loss']:.6f}（损失降低 {res['hessian_loss_reduction_x']:.2f} 倍）"))
     return res
 
 
@@ -499,16 +466,12 @@ def _run_e12_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "exact_endpoint": [round(float(z1_exact[0]), 4), round(float(z1_exact[1]), 4)],
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "弯曲螺旋流 ODE: Euler 2步过冲 vs Midpoint (RK2) 精度" if lang == "zh" else "Curved spiral ODE: 2-step Euler overshoot vs. Midpoint (RK2)",
-                (
-                    f"exact={res['exact_endpoint']} | Euler 2/16 err={res['euler_2step_err']:.5f}/{res['euler_16step_err']:.5f} | "
-                    f"Midpoint 2/16 err={res['midpoint_2step_err']:.5f}/{res['midpoint_16step_err']:.6f}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Curved spiral ODE exact endpoint & 1st-order Euler error", f"exact={res['exact_endpoint']} | Euler 2-step err={res['euler_2step_err']:.5f} (overshoot!) -> 16-step err={res['euler_16step_err']:.5f}"))
+            print(format_trace_step(2, "2nd-order Midpoint (RK2) error convergence", f"Midpoint 2-step err={res['midpoint_2step_err']:.5f} -> 16-step err={res['midpoint_16step_err']:.6f}"))
+        else:
+            print(format_trace_step(1, "弯曲螺旋流精确终点与一阶 Euler 截断误差", f"精确终点={res['exact_endpoint']} | Euler 2 步误差={res['euler_2step_err']:.5f}（严重过冲）-> 16 步={res['euler_16step_err']:.5f}"))
+            print(format_trace_step(2, "二阶中点法 (RK2) 误差收敛对比", f"中点法 2 步误差={res['midpoint_2step_err']:.5f} -> 16 步误差骤降至 {res['midpoint_16step_err']:.6f}"))
     return res
 
 
@@ -575,16 +538,12 @@ def _run_e12_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "prefill_attn_flop_reduction_pct": round(float(tr_res["prefill_attn_flop_reduction_pct"]), 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "Triage Prefill 前闭式岭回归剪枝 (22 min -> ~62 min)" if lang == "zh" else "Triage pre-prefill closed-form ridge pruner (22 -> ~62 min)",
-                (
-                    f"synthetic, reversed R2={res['reversed_labels_r2']:.4f} | test R2={res['triage_r2']:.4f} | attn_mass={res['attn_mass_retained_pct']:.2f}% (oracle {res['oracle_mass_pct']:.2f}%) | "
-                    f"window={res['expanded_window_min']:.2f} min, prefill FLOP -{res['prefill_attn_flop_reduction_pct']:.2f}%"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Triage ridge predictor R^2 vs reversed-label control", f"test R^2={res['triage_r2']:.4f} vs reversed-label control R^2={res['reversed_labels_r2']:.4f}"))
+            print(format_trace_step(2, "Pre-prefill pruning attention mass & context expansion", f"attn_mass={res['attn_mass_retained_pct']:.2f}% (oracle {res['oracle_mass_pct']:.2f}%) | window expands to {res['expanded_window_min']:.2f} min, prefill FLOP -{res['prefill_attn_flop_reduction_pct']:.2f}%"))
+        else:
+            print(format_trace_step(1, "Triage 闭式岭回归重要性预测 R^2 与反转对照", f"测试集 R^2={res['triage_r2']:.4f} vs 标签反转阴性对照 R^2={res['reversed_labels_r2']:.4f}"))
+            print(format_trace_step(2, "Prefill 前剪枝注意力质量留存与窗口扩容", f"保留注意力质量={res['attn_mass_retained_pct']:.2f}%（神谕上限 {res['oracle_mass_pct']:.2f}%）| 有效窗口扩至 {res['expanded_window_min']:.2f} 分钟，Prefill 算力 -{res['prefill_attn_flop_reduction_pct']:.2f}%"))
     return res
 
 
@@ -611,16 +570,12 @@ def _run_e12_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "uniform_transition_energy_pct": round(at_res["uniform_transition_energy_pct"], 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "AudioTETRIS 75% 剪枝下辅音召回率 vs 均匀抽帧" if lang == "zh" else "AudioTETRIS 75% pruning consonant recall vs. uniform striding",
-                (
-                    f"drop={res['elimination_pct']:.1f}% | consonant recall: AudioTETRIS={res['tetris_consonant_recall_pct']:.1f}% vs uniform={res['uniform_consonant_recall_pct']:.1f}% | "
-                    f"transition energy: {res['tetris_transition_energy_pct']:.2f}% vs {res['uniform_transition_energy_pct']:.2f}%"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "75% frame pruning consonant burst recall", f"drop={res['elimination_pct']:.1f}% | AudioTETRIS={res['tetris_consonant_recall_pct']:.1f}% vs uniform striding={res['uniform_consonant_recall_pct']:.1f}%"))
+            print(format_trace_step(2, "Acoustic transition energy retained", f"AudioTETRIS={res['tetris_transition_energy_pct']:.2f}% vs uniform={res['uniform_transition_energy_pct']:.2f}%"))
+        else:
+            print(format_trace_step(1, "75% 帧剪枝下短暂辅音爆发召回率对比", f"剪除 {res['elimination_pct']:.1f}% 帧 | AudioTETRIS={res['tetris_consonant_recall_pct']:.1f}% vs 均匀抽帧={res['uniform_consonant_recall_pct']:.1f}%"))
+            print(format_trace_step(2, "声学状态跳变能量留存对比", f"AudioTETRIS 留存 {res['tetris_transition_energy_pct']:.2f}% vs 均匀抽帧 {res['uniform_transition_energy_pct']:.2f}%"))
     return res
 
 
@@ -674,16 +629,12 @@ def _run_e12_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "rope_unshifted_hole_err": round(rope_chk["unshifted_hole_err"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "llama.cpp-omni 4000/3500 滞回驱逐与 RoPE 后缀平移不变性" if lang == "zh" else "llama.cpp-omni 4000/3500 hysteresis & RoPE shift invariance",
-                (
-                    f"n_past={res['final_n_past']}, evictions={res['total_evictions']}, discarded={res['total_discarded_tokens']} | "
-                    f"shifted_err={res['rope_shift_invariance_err']:.2e} vs unshifted_hole_err={res['rope_unshifted_hole_err']:.4f}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "llama.cpp-omni 4000/3500 hysteresis eviction ledger", f"final n_past={res['final_n_past']}, evictions={res['total_evictions']}, discarded={res['total_discarded_tokens']} tokens"))
+            print(format_trace_step(2, "RoPE suffix shift invariance vs unshifted position hole", f"shifted_err={res['rope_shift_invariance_err']:.2e} (exact) vs unshifted_hole_err={res['rope_unshifted_hole_err']:.4f}"))
+        else:
+            print(format_trace_step(1, "llama.cpp-omni 4000/3500 滞回驱逐账本", f"终态 n_past={res['final_n_past']}，触发驱逐 {res['total_evictions']} 次，累计丢弃 {res['total_discarded_tokens']} tokens"))
+            print(format_trace_step(2, "RoPE 后缀平移不变性对比未平移位置空洞", f"平移重旋转误差={res['rope_shift_invariance_err']:.2e}（精确不变）vs 未平移空洞误差={res['rope_unshifted_hole_err']:.4f}"))
     return res
 
 
@@ -702,16 +653,12 @@ def _run_e12_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "pipeline_throughput_gain_x": round(serial_turn_ms / pipeline_stage_ms, 3),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "端侧三线程异步流水线与 <3 GiB 内存核算" if lang == "zh" else "On-device 3-thread pipeline & sub-3 GiB memory budget",
-                (
-                    f"T2W 25+3 lookahead={res['t2w_lookahead_ms']:.1f} ms | Gemma-3n E4B active={res['gemma3n_e4b_active_gib']:.3f} GiB (<3 GiB) | "
-                    f"serial={res['serial_turn_ms']:.0f} ms -> pipelined={res['pipelined_bottleneck_ms']:.0f} ms ({res['pipeline_throughput_gain_x']:.3f}x)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Edge T2W 25+3 lookahead & Gemma-3n E4B active RAM", f"T2W lookahead={res['t2w_lookahead_ms']:.1f} ms | Gemma-3n E4B active={res['gemma3n_e4b_active_gib']:.3f} GiB (<3 GiB cap)"))
+            print(format_trace_step(2, "3-thread async pipeline vs serial turn latency", f"serial={res['serial_turn_ms']:.0f} ms -> pipelined bottleneck={res['pipelined_bottleneck_ms']:.0f} ms ({res['pipeline_throughput_gain_x']:.3f}x throughput gain)"))
+        else:
+            print(format_trace_step(1, "端侧 T2W 25+3 前瞻与 Gemma-3n E4B 活跃内存", f"T2W 前瞻={res['t2w_lookahead_ms']:.1f} ms | Gemma-3n E4B 活跃内存={res['gemma3n_e4b_active_gib']:.3f} GiB（稳守 <3 GiB 红线）"))
+            print(format_trace_step(2, "三线程异步流水线对比串行执行吞吐", f"串行总耗={res['serial_turn_ms']:.0f} ms -> 异步瓶颈={res['pipelined_bottleneck_ms']:.0f} ms（吞吐提升 {res['pipeline_throughput_gain_x']:.3f}x）"))
     return res
 
 
@@ -769,8 +716,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e12_04,
         section="§14.1.4",
         kernel="streaming_metrics_summary, speculative_codec_speedup",
-        try_it_zh="把 jitter_buffer_ms 设为 30 ms（小于 40 ms 最大迟到），验证卡顿仍无法归零直到缓冲 >= 40 ms。",
-        try_it_en="Set jitter_buffer_ms=30 ms (< 40 ms max lateness) and verify stalls vanish only once buffer >= 40 ms.",
+        try_it_zh="调节帧移 hop_duration_ms、抖动缓冲 jitter_buffer_ms（如 30 ms < 40 ms 仍卡顿）与感知接受率 alpha_asg，验证卡顿清零与投机提速。",
+        try_it_en="Sweep hop_duration_ms, jitter_buffer_ms (stalls vanish only at >= 40 ms), and alpha_asg to inspect real-time stalls and speculative speedup.",
     ),
     ExerciseSpec(
         id="E14-05",
@@ -811,8 +758,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e12_07,
         section="§14.3.1",
         kernel="uniform_quantize_symmetric, uniform_quantize_asymmetric, per_tensor_vs_per_channel_sqnr",
-        try_it_zh="把离群通道放大倍数从 12x 调至 25x，查看每张量 INT4 SQNR 崩塌幅度与每通道缩放的不变挽救力。",
-        try_it_en="Boost the outlier channel scale from 12x to 25x to contrast per-tensor collapse vs. per-channel stability.",
+        try_it_zh="调节低位宽 bits_low（2/3/4/6/8，默认 4）与离群通道倍数 outlier_scale（如 12.0 调至 25.0），对比每张量崩塌与每通道稳健性。",
+        try_it_en="Sweep bits_low (2/3/4/6/8, default 4) and outlier_scale (e.g., 12.0 -> 25.0) to contrast per-tensor collapse vs. per-channel stability.",
     ),
     ExerciseSpec(
         id="E14-08",

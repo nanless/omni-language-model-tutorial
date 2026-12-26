@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="Text Replay Anti-Forgetting ODE Pareto Knee &amp; Five Defenses Map (Ch12 §12.1)">
+  <title>Text Replay Anti-Forgetting ODE Pareto Knee &amp; Five Defenses Map (Ch12 §12.1)</title>
+  <desc>Left plots exact Eq. (12-5) bimodal accuracy &amp; harmonic mean (knee ρ* = 0.55); right maps five anti-forgetting defenses across training layers</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="624.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Text Replay Anti-Forgetting ODE Pareto Knee &amp; Five Defenses Map (Ch12 §12.1)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left plots exact Eq. (12-5) bimodal accuracy &amp; harmonic mean (knee ρ* = 0.55); right maps five anti-forgetting defenses across training layers</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="576" height="472" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
+  <rect x="23" y="81" width="574" height="32" fill="#0F6A73" rx="6" />
+  <rect x="23" y="106" width="574" height="7" fill="#0F6A73" />
+  <text x="310" y="97" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) Text Replay ODE Dynamics &amp; Optimal Knee ρ* = 0.55 (S = 1000 steps)</text>
+  <rect x="305.1" y="154" width="71.7" height="316" fill="#F3FAF6" fill-opacity="0.95" />
+  <line x1="352.9" y1="154" x2="352.9" y2="470" stroke="#1F6F4A" stroke-width="1.5" stroke-dasharray="5,3" />
+  <rect x="285.98" y="132" width="133.84" height="20" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1" />
+  <text x="352.9" y="142" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sweet Spot 0.45-0.60</text>
+  <line x1="90" y1="470" x2="568" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="82" y="470" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.0</text>
+  <line x1="90" y1="406.8" x2="568" y2="406.8" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="82" y="406.8" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.2</text>
+  <line x1="90" y1="343.6" x2="568" y2="343.6" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="82" y="343.6" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.4</text>
+  <line x1="90" y1="280.4" x2="568" y2="280.4" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="82" y="280.4" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.6</text>
+  <line x1="90" y1="217.2" x2="568" y2="217.2" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="82" y="217.2" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.8</text>
+  <line x1="90" y1="154" x2="568" y2="154" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="82" y="154" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.0</text>
+  <line x1="90" y1="154" x2="90" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="90" y="486" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.0</text>
+  <line x1="185.6" y1="154" x2="185.6" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="185.6" y="486" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.2</text>
+  <line x1="281.2" y1="154" x2="281.2" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="281.2" y="486" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.4</text>
+  <line x1="376.8" y1="154" x2="376.8" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="376.8" y="486" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.6</text>
+  <line x1="472.4" y1="154" x2="472.4" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="472.4" y="486" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.8</text>
+  <line x1="568" y1="154" x2="568" y2="470" stroke="#ECE8DE" stroke-width="0.95" />
+  <text x="568" y="486" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.0</text>
+  <path d="M 90 361.44 L 95.97 357.8 L 101.95 354.24 L 107.92 350.78 L 113.9 347.41 L 119.88 344.11 L 125.85 340.9 L 131.82 337.77 L 137.8 334.71 L 143.78 331.73 L 149.75 328.82 L 155.73 325.98 L 161.7 323.2 L 167.68 320.49 L 173.65 317.85 L 179.62 315.26 L 185.6 312.74 L 191.57 310.27 L 197.55 307.86 L 203.52 305.51 L 209.5 303.2 L 215.48 300.95 L 221.45 298.75 L 227.42 296.6 L 233.4 294.49 L 239.38 292.43 L 245.35 290.41 L 251.33 288.44 L 257.3 286.51 L 263.27 284.62 L 269.25 282.77 L 275.23 280.95 L 281.2 279.18 L 287.17 277.44 L 293.15 275.74 L 299.12 274.07 L 305.1 272.43 L 311.08 270.83 L 317.05 269.26 L 323.02 267.72 L 329 266.21 L 334.97 264.73 L 340.95 263.27 L 346.93 261.85 L 352.9 260.45 L 358.88 259.08 L 364.85 257.74 L 370.82 256.41 L 376.8 255.12 L 382.78 253.85 L 388.75 252.6 L 394.72 251.37 L 400.7 250.17 L 406.68 248.98 L 412.65 247.82 L 418.62 246.68 L 424.6 245.56 L 430.57 244.45 L 436.55 243.37 L 442.53 242.3 L 448.5 241.26 L 454.47 240.23 L 460.45 239.21 L 466.43 238.22 L 472.4 237.24 L 478.38 236.28 L 484.35 235.33 L 490.32 234.4 L 496.3 233.48 L 502.28 232.58 L 508.25 231.69 L 514.22 230.81 L 520.2 229.95 L 526.17 229.1 L 532.15 228.27 L 538.12 227.45 L 544.1 226.64 L 550.08 225.84 L 556.05 225.06 L 562.03 224.28 L 568 223.52" fill="none" stroke="#5B4B9A" stroke-width="2.5" />
+  <path d="M 90 200.48 L 95.97 200.61 L 101.95 200.76 L 107.92 200.92 L 113.9 201.08 L 119.88 201.26 L 125.85 201.45 L 131.82 201.64 L 137.8 201.85 L 143.78 202.08 L 149.75 202.32 L 155.73 202.57 L 161.7 202.83 L 167.68 203.12 L 173.65 203.42 L 179.62 203.74 L 185.6 204.08 L 191.57 204.44 L 197.55 204.83 L 203.52 205.23 L 209.5 205.67 L 215.48 206.12 L 221.45 206.61 L 227.42 207.13 L 233.4 207.68 L 239.38 208.26 L 245.35 208.88 L 251.33 209.54 L 257.3 210.24 L 263.27 210.98 L 269.25 211.77 L 275.23 212.61 L 281.2 213.5 L 287.17 214.44 L 293.15 215.44 L 299.12 216.5 L 305.1 217.63 L 311.08 218.83 L 317.05 220.11 L 323.02 221.46 L 329 222.89 L 334.97 224.42 L 340.95 226.04 L 346.93 227.76 L 352.9 229.58 L 358.88 231.52 L 364.85 233.58 L 370.82 235.76 L 376.8 238.08 L 382.78 240.55 L 388.75 243.16 L 394.72 245.94 L 400.7 248.89 L 406.68 252.02 L 412.65 255.35 L 418.62 258.88 L 424.6 262.63 L 430.57 266.61 L 436.55 270.84 L 442.53 275.33 L 448.5 280.09 L 454.47 285.15 L 460.45 290.53 L 466.43 296.24 L 472.4 302.29 L 478.38 308.73 L 484.35 315.56 L 490.32 322.82 L 496.3 330.52 L 502.28 338.7 L 508.25 347.39 L 514.22 356.61 L 520.2 366.4 L 526.17 376.8 L 532.15 387.84 L 538.12 399.56 L 544.1 412.01 L 550.08 425.23 L 556.05 439.27 L 562.03 454.17 L 568 470" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="7,3" />
+  <path d="M 90 315.22 L 95.97 311.58 L 101.95 308.1 L 107.92 304.77 L 113.9 301.59 L 119.88 298.54 L 125.85 295.63 L 131.82 292.84 L 137.8 290.16 L 143.78 287.6 L 149.75 285.14 L 155.73 282.78 L 161.7 280.52 L 167.68 278.35 L 173.65 276.27 L 179.62 274.27 L 185.6 272.36 L 191.57 270.53 L 197.55 268.77 L 203.52 267.08 L 209.5 265.47 L 215.48 263.92 L 221.45 262.45 L 227.42 261.04 L 233.4 259.69 L 239.38 258.41 L 245.35 257.19 L 251.33 256.03 L 257.3 254.93 L 263.27 253.9 L 269.25 252.92 L 275.23 252.01 L 281.2 251.16 L 287.17 250.37 L 293.15 249.64 L 299.12 248.97 L 305.1 248.37 L 311.08 247.83 L 317.05 247.36 L 323.02 246.96 L 329 246.63 L 334.97 246.37 L 340.95 246.19 L 346.93 246.09 L 352.9 246.08 L 358.88 246.15 L 364.85 246.31 L 370.82 246.56 L 376.8 246.93 L 382.78 247.39 L 388.75 247.98 L 394.72 248.69 L 400.7 249.53 L 406.68 250.51 L 412.65 251.65 L 418.62 252.95 L 424.6 254.43 L 430.57 256.1 L 436.55 257.99 L 442.53 260.11 L 448.5 262.48 L 454.47 265.12 L 460.45 268.08 L 466.43 271.38 L 472.4 275.05 L 478.38 279.15 L 484.35 283.72 L 490.32 288.82 L 496.3 294.52 L 502.28 300.91 L 508.25 308.08 L 514.22 316.15 L 520.2 325.27 L 526.17 335.6 L 532.15 347.36 L 538.12 360.83 L 544.1 376.34 L 550.08 394.34 L 556.05 415.39 L 562.03 440.26 L 568 470" fill="none" stroke="#0F6A73" stroke-width="2.8" />
+  <circle cx="90" cy="361.44" r="5" fill="#B42318" stroke="#FFFFFF" stroke-width="1.5" />
+  <circle cx="352.9" cy="246.08" r="5.5" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="1.6" />
+  <rect x="109.12" y="381.52" width="188" height="44" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.1" />
+  <text x="119.12" y="396.52" font-size="10.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ρ = 0 Audio-Only Cliff</text>
+  <text x="119.12" y="414.52" font-size="9.25" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Text drops to 0.344 (-43.6 pp)</text>
+  <rect x="367.24" y="312" width="196" height="46" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.2" />
+  <text x="377.24" y="327" font-size="10.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Optimal Knee ρ* = 0.55</text>
+  <text x="377.24" y="346" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H-mean 0.709 (Moshi 50%)</text>
+  <line x1="356.9" y1="250.08" x2="375.24" y2="312" stroke="#1F6F4A" stroke-width="1.3" />
+  <line x1="90" y1="150" x2="90" y2="470" stroke="#333E4A" stroke-width="1.3" />
+  <line x1="90" y1="470" x2="572" y2="470" stroke="#333E4A" stroke-width="1.3" marker-end="url(#arrow-ink)" />
+  <text x="329" y="506" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Per-Batch Text Replay Ratio ρ (0 = Audio Only, 1 = Text Only)</text>
+  <text x="50" y="312" font-size="10.8" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Acc.</text>
+  <text x="90" y="526" font-size="10.5" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">— Text Retention</text>
+  <text x="254" y="526" font-size="10.5" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">-- Audio Gain</text>
+  <text x="418" y="526" font-size="10.5" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">— Harmonic Mean</text>
+  <rect x="616" y="80" width="502" height="472" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
+  <rect x="617" y="81" width="500" height="32" fill="#5B4B9A" rx="6" />
+  <rect x="617" y="106" width="500" height="7" fill="#5B4B9A" />
+  <text x="867" y="97" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Five Anti-Forgetting Defenses Across the Training Stack</text>
+  <rect x="628" y="128" width="478" height="74" fill="#F2F9FA" rx="7" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="638" y="142" width="126" height="46" fill="#E6F4F5" rx="5" stroke="#0F6A73" stroke-width="1.2" />
+  <text x="701" y="165" font-size="10.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1. Data Mix</text>
+  <text x="778" y="154" font-size="11.5" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">50%-55% Text Replay</text>
+  <text x="778" y="179" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Balances full-param training (Moshi / MiMo)</text>
+  <rect x="628" y="212" width="478" height="74" fill="#F3FAF6" rx="7" stroke="#92CCB1" stroke-width="1.2" />
+  <rect x="638" y="226" width="126" height="46" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.2" />
+  <text x="701" y="249" font-size="10.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2. Target Dist.</text>
+  <text x="778" y="238" font-size="11.5" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Self-Generated Forward KL</text>
+  <text x="778" y="263" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Frozen text teacher aligns output (Text 1.000)</text>
+  <rect x="628" y="296" width="478" height="74" fill="#FFF9F0" rx="7" stroke="#E8C38A" stroke-width="1.2" />
+  <rect x="638" y="310" width="126" height="46" fill="#FDF3E2" rx="5" stroke="#B45309" stroke-width="1.2" />
+  <text x="701" y="333" font-size="10.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3. Scaling Reg.</text>
+  <text x="778" y="322" font-size="11.5" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">SALMONN Activation Tuning</text>
+  <text x="778" y="347" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Lower α/r + 12-step long QA restores emergence</text>
+  <rect x="628" y="380" width="478" height="74" fill="#F8F7FC" rx="7" stroke="#BEB5E0" stroke-width="1.2" />
+  <rect x="638" y="394" width="126" height="46" fill="#F0EEF9" rx="5" stroke="#5B4B9A" stroke-width="1.2" />
+  <text x="701" y="417" font-size="10.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">4. Param Isolation</text>
+  <text x="778" y="406" font-size="11.5" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">MoLoRA Frozen Backbone</text>
+  <text x="778" y="431" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Audio-only LoRA guarantees zero text KL drift</text>
+  <rect x="628" y="464" width="478" height="74" fill="#F2F9FA" rx="7" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="638" y="478" width="126" height="46" fill="#E6F4F5" rx="5" stroke="#0F6A73" stroke-width="1.2" />
+  <text x="701" y="501" font-size="10.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">5. Topology</text>
+  <text x="778" y="490" font-size="11.5" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Thinker-Talker Decoupling</text>
+  <text x="778" y="515" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Blocks acoustic gradients from eroding LLM core</text>
+  <rect x="22" y="566" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="566" width="4.5" height="34" fill="#0F6A73" rx="2" />
+  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Selection: Use MoLoRA or self-generated KL distillation for zero text loss (1.000); full-parameter continual training needs 50%-55% text replay plus Thinker-Talker decoupling.</tspan></text>
+</svg>

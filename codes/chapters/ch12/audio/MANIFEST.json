@@ -5,7 +5,7 @@
     "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch12/core/latency_simulator.py": "d3c67b49fa326bb98fd149f8102b880034fbb797c8e51a0c38f59984e30b2d75",
-    "codes/chapters/ch12/examples/generate_ch12_audio.py": "f01fdea2de371b035847c1845367e3edb1b9e34aa615195d7fdb7bf9a96ad640"
+    "codes/chapters/ch12/examples/generate_ch12_audio.py": "d514a6167ca23c32a04522443f4064aaafc98a13a71b27b8f89f18cdba4e6a98"
   },
   "schema_version": "1.0",
   "chapter": "ch12",

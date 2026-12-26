@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent (Ch01 §1.4.3)">
+  <title>Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent (Ch01 §1.4.3)</title>
+  <desc>Along Y → X → Ŵ, the text-only ASR bottleneck strips pitch, stress, and sighs, forcing I(Y; Ŵ) ≤ I(Y; X)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="624.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent (Ch01 §1.4.3)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Along Y → X → Ŵ, the text-only ASR bottleneck strips pitch, stress, and sighs, forcing I(Y; Ŵ) ≤ I(Y; X)</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="1096" height="310" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
+  <rect x="23" y="81" width="1094" height="32" fill="#0F6A73" rx="6" />
+  <rect x="23" y="106" width="1094" height="7" fill="#0F6A73" />
+  <text x="570" y="97" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) Markov Chain Y → X → Ŵ Information Funnel (Irony Rate p = 0.25, Even at 0% WER)</text>
+  <rect x="44" y="140" width="232" height="186" fill="#F8F7FC" rx="8" stroke="#5B4B9A" stroke-width="1.6" />
+  <rect x="45" y="141" width="230" height="30" fill="#F0EEF9" rx="7" />
+  <text x="160" y="156" font-size="11.5" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1. True Intent Y</text>
+  <text x="160" y="192" font-size="12" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H(Y) = 1.00 bit</text>
+  <rect x="60" y="212" width="200" height="42" fill="#E7F4EE" rx="5" stroke="#92CCB1" stroke-width="1" />
+  <text x="160" y="233" font-size="11" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Y = 1: Sincere Praise</text>
+  <rect x="60" y="264" width="200" height="42" fill="#FCECEB" rx="5" stroke="#E9A9A4" stroke-width="1" />
+  <text x="160" y="285" font-size="11" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Y = 0: Sarcastic Critique</text>
+  <line x1="280" y1="233" x2="322" y2="233" stroke="#333E4A" stroke-width="2.2" marker-end="url(#arrow-ink)" />
+  <text x="301" y="217" font-size="10.8" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Speak</text>
+  <rect x="328" y="140" width="290" height="186" fill="#F2F9FA" rx="8" stroke="#0F6A73" stroke-width="1.7" />
+  <rect x="329" y="141" width="288" height="30" fill="#E6F4F5" rx="7" />
+  <text x="473" y="156" font-size="11.5" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2. Full Waveform X = (W, S)</text>
+  <rect x="342" y="184" width="262" height="52" fill="#FFFFFF" rx="5" stroke="#8BC5CB" stroke-width="1.1" />
+  <text x="352" y="202" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Words W: 'Great job!'</text>
+  <text x="352" y="222" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Literal lexical content</text>
+  <rect x="342" y="246" width="262" height="66" fill="#FDF3E2" rx="5" stroke="#B45309" stroke-width="1.2" />
+  <text x="352" y="264" font-size="11" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Prosody S: Drawl / Sigh / Drop</text>
+  <path d="M 354 290 L 370 285.05 L 386 282.33 L 402 283.14 L 418 287.36 L 434 293.47 L 450 299.19 L 466 302.38 L 482 301.95 L 498 298.28 L 514 293.06 L 530 288.64 L 546 287.01 L 562 289.05 L 578 294.13" fill="none" stroke="#B45309" stroke-width="2" />
+  <path d="M 622 178 L 754 188 L 754 238 L 622 314 Z" fill="#EFECE5" stroke="#B8B09E" stroke-width="1.4" />
+  <text x="688" y="213" font-size="11" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">ASR Slit</text>
+  <path d="M 666 288 Q 686 340 762 366" fill="none" stroke="#B42318" stroke-width="2.4" stroke-dasharray="6,3" marker-end="url(#arrow-red)" />
+  <rect x="766" y="342" width="344" height="46" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.3" />
+  <text x="938" y="358" font-size="11" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Prosody / Irony / Emotion Spilled &amp; Lost</text>
+  <text x="938" y="377" font-size="10.5" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Lost 0.811 bit (81.1% of intent info)</text>
+  <rect x="764" y="146" width="326" height="146" fill="#FFF6F5" rx="8" stroke="#B42318" stroke-width="1.6" />
+  <rect x="765" y="147" width="324" height="30" fill="#FCECEB" rx="7" />
+  <text x="927" y="162" font-size="11.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3. Text Transcript Ŵ (0% WER)</text>
+  <rect x="782" y="190" width="290" height="36" fill="#FFFFFF" rx="5" stroke="#B8B09E" stroke-width="1" />
+  <text x="927" y="208" font-size="11.2" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Text only: 'Great job!'</text>
+  <text x="927" y="248" font-size="10.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">I(Y; Ŵ) = 0.189 bit ≤ I(Y; X) = 1.00 bit</text>
+  <text x="927" y="272" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Intent accuracy capped at 75%</text>
+  <rect x="44" y="338" width="560" height="44" fill="#E6F4F5" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <text x="324" y="360" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">End-to-End X: Preserves words + prosody → I(Y; X) = 1.00 bit (100% acc.)</text>
+  <rect x="22" y="404" width="1096" height="148" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
+  <rect x="23" y="405" width="1094" height="32" fill="#5B4B9A" rx="6" />
+  <rect x="23" y="430" width="1094" height="7" fill="#5B4B9A" />
+  <text x="570" y="421" font-size="11.8" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Linear Mutual Information Comparison (Total Intent Entropy H(Y) = 1.00 bit, p = 0.25)</text>
+  <text x="282" y="473" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Full Waveform X (End-to-End)</text>
+  <rect x="294" y="458" width="776" height="30" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="294" y="458" width="776" height="30" fill="#E6F4F5" rx="5" stroke="#0F6A73" stroke-width="1.5" />
+  <text x="1058" y="473" font-size="10.6" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.000 bit · 100% kept · 100% cap</text>
+  <text x="282" y="519" font-size="11" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">0% WER Text Ŵ (Cascade Slit)</text>
+  <rect x="294" y="504" width="776" height="30" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
+  <rect x="294" y="504" width="146.43" height="30" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.5" />
+  <text x="452.43" y="519" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.189 bit · 18.9% kept · 75% cap</text>
+  <rect x="22" y="566" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="566" width="4.5" height="34" fill="#0F6A73" rx="2" />
+  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Rule: Prosody discarded at the text slit cannot be recovered by a downstream LLM; eliminating the Voice Tax requires reading full acoustic features X directly.</tspan></text>
+</svg>

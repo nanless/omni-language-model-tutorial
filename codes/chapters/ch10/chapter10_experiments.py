@@ -179,19 +179,14 @@ def _run_e11_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "distill_xmod_kl": round(af["self_gen_kl_distill"]["cross_modal_kl"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "五大反遗忘防线 (文本 / 音频准确率)" if lang == "zh" else "Five anti-forgetting defenses (text / audio acc)",
-                (
-                    f"Naive={res['naive_text_acc']:.3f}/{res['naive_audio_acc']:.3f} | "
-                    f"Replay50={res['replay50_text_acc']:.3f}/{res['replay50_audio_acc']:.3f} | "
-                    f"MoLoRA={res['molora_text_acc']:.3f}/{res['molora_audio_acc']:.3f} (KL={res['molora_text_kl_drift']:.1e}) | "
-                    f"SALMONN={res['salmonn_text_acc']:.3f}/{res['salmonn_audio_acc']:.3f} | "
-                    f"KL-Distill={res['distill_text_acc']:.3f}/{res['distill_audio_acc']:.3f} (xmod_KL={res['distill_xmod_kl']:.4f})"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Baseline full FT vs 50% text replay", f"Naive={res['naive_text_acc']:.3f}/{res['naive_audio_acc']:.3f} vs Replay50={res['replay50_text_acc']:.3f}/{res['replay50_audio_acc']:.3f} (text/audio acc)"))
+            print(format_trace_step(2, "Frozen-backbone MoLoRA & SALMONN activation tuning", f"MoLoRA={res['molora_text_acc']:.3f}/{res['molora_audio_acc']:.3f} (text KL={res['molora_text_kl_drift']:.1e}), SALMONN={res['salmonn_text_acc']:.3f}/{res['salmonn_audio_acc']:.3f}"))
+            print(format_trace_step(3, "Self-generated KL distillation", f"KL-Distill={res['distill_text_acc']:.3f}/{res['distill_audio_acc']:.3f} (cross-modal KL={res['distill_xmod_kl']:.4f})"))
+        else:
+            print(format_trace_step(1, "朴素全参微调 vs 50% 文本回放（文本/音频准确率）", f"朴素={res['naive_text_acc']:.3f}/{res['naive_audio_acc']:.3f} vs 回放50%={res['replay50_text_acc']:.3f}/{res['replay50_audio_acc']:.3f}"))
+            print(format_trace_step(2, "冻结主干 MoLoRA 与 SALMONN 激活微调", f"MoLoRA={res['molora_text_acc']:.3f}/{res['molora_audio_acc']:.3f}（文本漂移 KL={res['molora_text_kl_drift']:.1e}），SALMONN={res['salmonn_text_acc']:.3f}/{res['salmonn_audio_acc']:.3f}"))
+            print(format_trace_step(3, "自生成文本 KL 蒸馏防线", f"KL 蒸馏={res['distill_text_acc']:.3f}/{res['distill_audio_acc']:.3f}（跨模态 KL={res['distill_xmod_kl']:.4f}）"))
     return res
 
 
@@ -210,17 +205,14 @@ def _run_e11_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "final_mean_wer": round(fn["final_mean_wer"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "Emilia-Pipe 六阶段漏斗产出与提纯" if lang == "zh" else "Emilia-Pipe 6-stage funnel yield & purification",
-                (
-                    f"hours: {res['raw_hours']:.2f} -> {res['retained_hours']:.2f} ({res['hour_retention_ratio']*100:.2f}%) | "
-                    f"clean_prec: {res['raw_clean_precision']*100:.2f}% -> {res['final_clean_precision']*100:.2f}% | "
-                    f"DNSMOS: {res['raw_mean_dnsmos']:.3f} -> {res['final_mean_dnsmos']:.3f}, WER={res['final_mean_wer']:.4f}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Emilia-Pipe 6-stage hour retention", f"{res['raw_hours']:.2f} h -> {res['retained_hours']:.2f} h (yield={res['hour_retention_ratio']*100:.2f}%)"))
+            print(format_trace_step(2, "Clean precision & noise contamination purification", f"clean_prec {res['raw_clean_precision']*100:.2f}% -> {res['final_clean_precision']*100:.2f}%, noise {res['raw_noise_contamination']*100:.2f}% -> {res['final_noise_contamination']*100:.2f}%"))
+            print(format_trace_step(3, "Perceptual quality & ASR transcript quality", f"DNSMOS {res['raw_mean_dnsmos']:.3f} -> {res['final_mean_dnsmos']:.3f}, final WER={res['final_mean_wer']:.4f}"))
+        else:
+            print(format_trace_step(1, "Emilia-Pipe 六阶段清洗时长留存", f"{res['raw_hours']:.2f} h -> {res['retained_hours']:.2f} h（总产出率 {res['hour_retention_ratio']*100:.2f}%）"))
+            print(format_trace_step(2, "洁净纯度提升与噪声污染压制", f"洁净纯度 {res['raw_clean_precision']*100:.2f}% -> {res['final_clean_precision']*100:.2f}%，噪声污染 {res['raw_noise_contamination']*100:.2f}% -> {res['final_noise_contamination']*100:.2f}%"))
+            print(format_trace_step(3, "声学质量与伪标签转写质量", f"均值 DNSMOS {res['raw_mean_dnsmos']:.3f} -> {res['final_mean_dnsmos']:.3f}，终态 WER={res['final_mean_wer']:.4f}"))
     return res
 
 
@@ -235,14 +227,12 @@ def _run_e11_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         for r in sw["rows"]
     }
     if trace:
-        parts = [f"{k}: ret={v['hour_ret']*100:.1f}%, prec={v['precision']*100:.1f}%, mos={v['mean_mos']:.2f}" for k, v in res.items()]
-        print(
-            format_trace_step(
-                1,
-                "DNSMOS 门槛产出-纯度帕累托扫描" if lang == "zh" else "DNSMOS threshold yield-precision Pareto sweep",
-                " | ".join(parts),
-            )
-        )
+        for idx, (k, v) in enumerate(res.items(), start=1):
+            thr_val = k.split("_", 1)[1]
+            if lang == "en":
+                print(format_trace_step(idx, f"DNSMOS >= {thr_val}", f"yield={v['hour_ret']*100:.1f}%, clean_prec={v['precision']*100:.1f}%, mean_MOS={v['mean_mos']:.2f}"))
+            else:
+                print(format_trace_step(idx, f"DNSMOS 门槛 >= {thr_val}", f"时长留存={v['hour_ret']*100:.1f}%，洁净纯度={v['precision']*100:.1f}%，均值 MOS={v['mean_mos']:.2f}"))
     return res
 
 
@@ -273,17 +263,14 @@ def _run_e11_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "stage2_total_loss_eq11_7": round(ms_s2["total_loss"], 5),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "MiMo 阶段切换与 Moshi 10:1 语义码本加权" if lang == "zh" else "MiMo stage masking & Moshi 10:1 semantic weighting",
-                (
-                    f"Stage1(audio off): txt={res['stage1_txt_loss']:.4f}, aud={res['stage1_audio_loss']:.4f} | "
-                    f"Stage2: sem={res['stage2_sem_loss_raw']:.4f}, aco={res['stage2_aco_loss_raw']:.4f}, "
-                    f"sem_share={res['stage2_sem_weight_share']*100:.2f}%, total_Eq10_7={res['stage2_total_loss_eq11_7']:.5f}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "MiMo Stage 1 (audio loss masked off)", f"text_loss={res['stage1_txt_loss']:.4f}, audio_loss={res['stage1_audio_loss']:.4f} (zero audio gradient)"))
+            print(format_trace_step(2, "Stage 2 raw semantic vs acoustic CE", f"sem_raw={res['stage2_sem_loss_raw']:.4f}, aco_raw={res['stage2_aco_loss_raw']:.4f}"))
+            print(format_trace_step(3, "Moshi 10:1 semantic weighting vs equal weighting", f"sem_share={res['stage2_sem_weight_share']*100:.2f}%, weighted_aud={res['stage2_weighted_audio_loss']:.4f} vs equal={res['stage2_equal_audio_loss']:.4f}, total_Eq12_7={res['stage2_total_loss_eq11_7']:.5f}"))
+        else:
+            print(format_trace_step(1, "MiMo 阶段 1（音频损失掩码关闭）", f"文本损失={res['stage1_txt_loss']:.4f}，音频损失={res['stage1_audio_loss']:.4f}（零音频梯度扰动）"))
+            print(format_trace_step(2, "阶段 2 原始语义码本与声学码本交叉熵", f"语义 CE={res['stage2_sem_loss_raw']:.4f}，声学 CE={res['stage2_aco_loss_raw']:.4f}"))
+            print(format_trace_step(3, "Moshi 10:1 语义加权对比等权汇总", f"语义权重占比={res['stage2_sem_weight_share']*100:.2f}%，加权音频={res['stage2_weighted_audio_loss']:.4f} vs 等权={res['stage2_equal_audio_loss']:.4f}，总损失={res['stage2_total_loss_eq11_7']:.5f}"))
     return res
 
 
@@ -303,16 +290,14 @@ def _run_e11_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "cross_example_leakage": pk["cross_example_leakage"],
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "填充浪费率与二次方注意力加速比" if lang == "zh" else "Padding waste & quadratic attention FLOP speedup",
-                (
-                    f"waste: naive={res['naive_pad_waste']*100:.2f}% -> lhotse={res['lhotse_pad_waste']*100:.2f}% ({res['attn_flop_speedup_lhotse']:.2f}x) -> "
-                    f"varlen={res['varlen_pad_waste']*100:.2f}% ({res['attn_flop_speedup_varlen']:.2f}x) | cross_leak={res['cross_example_leakage']:.1e}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Padding waste progression (512 long-tail clips)", f"naive={res['naive_pad_waste']*100:.2f}% -> Lhotse bucket={res['lhotse_pad_waste']*100:.2f}% -> varlen={res['varlen_pad_waste']*100:.2f}% (util={res['varlen_utilization']*100:.2f}%)"))
+            print(format_trace_step(2, "Quadratic attention FLOP speedup vs naive", f"Lhotse={res['attn_flop_speedup_lhotse']:.2f}x, FlashAttention varlen={res['attn_flop_speedup_varlen']:.2f}x"))
+            print(format_trace_step(3, "Block-diagonal cross-example attention leakage", f"{res['cross_example_leakage']:.1e} (strict zero isolation)"))
+        else:
+            print(format_trace_step(1, "512 条长尾语音填充浪费率递减", f"朴素定长={res['naive_pad_waste']*100:.2f}% -> Lhotse 分桶={res['lhotse_pad_waste']*100:.2f}% -> varlen 打包={res['varlen_pad_waste']*100:.2f}%（利用率 {res['varlen_utilization']*100:.2f}%）"))
+            print(format_trace_step(2, "二次方自注意力 FLOP 加速比（相对朴素定长）", f"Lhotse 分桶={res['attn_flop_speedup_lhotse']:.2f}x，FlashAttention varlen={res['attn_flop_speedup_varlen']:.2f}x"))
+            print(format_trace_step(3, "块对角跨样本注意力泄漏检验", f"{res['cross_example_leakage']:.1e}（严格零泄漏隔离）"))
     return res
 
 
@@ -369,16 +354,12 @@ def _run_e11_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "length_scale_invariance_err": abs(float(simpo_1x["loss"]) - float(simpo_2x["loss"])),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "SimPO 长度归一化奖励与 2x 时长缩放不变性" if lang == "zh" else "SimPO length-normalized margin & 2x scale invariance",
-                (
-                    f"r_w={res['norm_r_w']:.4f} > r_l={res['norm_r_l']:.4f} -> margin={res['simpo_margin']:+.4f}, "
-                    f"loss={res['simpo_loss']:.6f} | |L(1x)-L(2x)|={res['length_scale_invariance_err']:.2e}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Length-normalized per-token rewards (160 vs 80 tok)", f"r_w={res['norm_r_w']:.4f} > r_l={res['norm_r_l']:.4f} -> margin={res['simpo_margin']:+.4f}, loss={res['simpo_loss']:.6f}"))
+            print(format_trace_step(2, "2x duration scaling invariance (320 vs 160 tok)", f"|L(1x) - L(2x)| = {res['length_scale_invariance_err']:.2e} (eliminates short-clip bias)"))
+        else:
+            print(format_trace_step(1, "长度归一化单步奖励对比（160 vs 80 步）", f"胜者 r_w={res['norm_r_w']:.4f} > 败者 r_l={res['norm_r_l']:.4f} -> 边距={res['simpo_margin']:+.4f}，损失={res['simpo_loss']:.6f}"))
+            print(format_trace_step(2, "2 倍时长缩放精确不变性校验（320 vs 160 步）", f"|L(1x) - L(2x)| = {res['length_scale_invariance_err']:.2e}（根除偏向短语音偏差）"))
     return res
 
 
@@ -404,16 +385,12 @@ def _run_e11_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "grad_fd_max_err": float(np.max(np.abs(kto_res["grad_logp"] - num_gkto))),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "KTO 非成对损失厌恶 (lambda_u=1.33 > lambda_d=1.0)" if lang == "zh" else "KTO unpaired loss-aversion asymmetry",
-                (
-                    f"loss={res['kto_loss']:.6f} (des={res['desirable_loss_mean']:.4f}, undes={res['undesirable_loss_mean']:.4f}) | "
-                    f"grad FD max err={res['grad_fd_max_err']:.2e}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "KTO unpaired loss-aversion split (lambda_u=1.33 > lambda_d=1.0)", f"total={res['kto_loss']:.6f} | desirable_mean={res['desirable_loss_mean']:.4f}, undesirable_mean={res['undesirable_loss_mean']:.4f}"))
+            print(format_trace_step(2, "Analytical vs central finite-difference gradient check", f"max_fd_err={res['grad_fd_max_err']:.2e} (exact across 6 unpaired samples)"))
+        else:
+            print(format_trace_step(1, "KTO 非成对损失厌恶拆分（lambda_u=1.33 > lambda_d=1.0）", f"总损失={res['kto_loss']:.6f} | 正样本均值={res['desirable_loss_mean']:.4f}，负样本均值={res['undesirable_loss_mean']:.4f}"))
+            print(format_trace_step(2, "解析梯度与中心有限差分一致性检验", f"最大误差={res['grad_fd_max_err']:.2e}（6 条非成对样本精确吻合）"))
     return res
 
 
@@ -483,16 +460,12 @@ def _run_e11_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "safe_final_drawl": round(rh_safe["final_u_drawl"], 3),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "单指标 WER reward hacking 曲线 vs 韵律护栏 [风格化曲线]" if lang == "zh" else "WER-only reward hacking vs. prosody guardrail [Stylized]",
-                (
-                    f"Simulated scores, weak KL: WER {res['hack_start_wer']:.4f}->{res['hack_final_wer']:.4f}, sim_score peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} "
-                    f"(drawl={res['hack_final_drawl']:.3f}) | Guardrail: WER={res['safe_final_wer']:.4f}, sim_score={res['safe_final_mos']:.3f} (drawl={res['safe_final_drawl']:.3f})"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "WER-only weak-KL reward hacking [Stylized]", f"WER {res['hack_start_wer']:.4f} -> {res['hack_final_wer']:.4f}, yet sim_score peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} (-{res['hack_mos_drop']:.3f}, drawl={res['hack_final_drawl']:.3f})"))
+            print(format_trace_step(2, "Multi-metric prosody guardrail (prosody_w=0.8, KL=0.025)", f"final WER={res['safe_final_wer']:.4f}, sim_score stays healthy at {res['safe_final_mos']:.3f} (drawl={res['safe_final_drawl']:.3f})"))
+        else:
+            print(format_trace_step(1, "单指标 WER 弱 KL 刷分崩塌 [风格化曲线]", f"WER 由 {res['hack_start_wer']:.4f} 压低至 {res['hack_final_wer']:.4f}，但模拟自然度分达峰 {res['hack_peak_mos']:.3f} 后跌落至 {res['hack_final_mos']:.3f}（拉长腔={res['hack_final_drawl']:.3f}）"))
+            print(format_trace_step(2, "引入韵律护栏与强 KL（prosody_w=0.8, KL=0.025）", f"终态 WER={res['safe_final_wer']:.4f}，模拟自然度稳守 {res['safe_final_mos']:.3f}（拉长腔受控于 {res['safe_final_drawl']:.3f}）"))
     return res
 
 
@@ -667,17 +640,12 @@ def _run_e11_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "att_adv_mgrd": round(mgrd["att_mean_adv_mgrd"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "MGRD 声学锚定拒绝过滤与文本捷径优势压制" if lang == "zh" else "MGRD acoustic-grounding filter & shortcut suppression",
-                (
-                    f"keep: naive={res['n_naive_keep']} -> MGRD={res['n_mgrd_keep']} (rejected {res['n_surrogate_rejected']} shortcuts, "
-                    f"grounding {res['naive_mean_grounding']:.3f}->{res['mgrd_mean_grounding']:.3f}) | "
-                    f"shortcut adv: {res['surrogate_adv_naive']:+.4f} -> {res['surrogate_adv_mgrd']:+.4f} (true grounded={res['att_adv_mgrd']:+.4f})"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "MGRD acoustic-grounding rejection gate (g >= 0.65)", f"kept: naive={res['n_naive_keep']} -> MGRD={res['n_mgrd_keep']} (rejected {res['n_surrogate_rejected']} text shortcuts; mean grounding {res['naive_mean_grounding']:.3f} -> {res['mgrd_mean_grounding']:.3f})"))
+            print(format_trace_step(2, "Group advantage shift: text shortcuts vs grounded reasoning", f"shortcut adv flips {res['surrogate_adv_naive']:+.4f} -> {res['surrogate_adv_mgrd']:+.4f}, while grounded traces hold {res['att_adv_mgrd']:+.4f}"))
+        else:
+            print(format_trace_step(1, "MGRD 声学锚定拒绝筛选（g >= 0.65）", f"保留轨迹：朴素={res['n_naive_keep']} -> MGRD={res['n_mgrd_keep']}（剔除 {res['n_surrogate_rejected']} 条文本捷径，均值锚定 {res['naive_mean_grounding']:.3f} -> {res['mgrd_mean_grounding']:.3f}）"))
+            print(format_trace_step(2, "组相对优势反转：压制文本捷径、奖励声学锚定", f"捷径优势由 {res['surrogate_adv_naive']:+.4f} 压为负值 {res['surrogate_adv_mgrd']:+.4f}，真实声学推理稳居 {res['att_adv_mgrd']:+.4f}"))
     return res
 
 
@@ -699,17 +667,14 @@ def _run_e11_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "30b_moe_ep4_z2_8gpu_gib": round(m30_ep4["total_gib"], 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "7B 稠密与 30B-A3B MoE 单卡 BF16+AdamW 显存总账" if lang == "zh" else "7B dense & 30B-A3B MoE per-GPU BF16+AdamW VRAM",
-                (
-                    f"7B static={res['7b_static_decimal_gb']:.1f} GB | 1xGPU ZeRO-0={res['7b_zero0_1gpu_gib']:.2f} GiB | "
-                    f"4xGPU ZeRO-2={res['7b_zero2_4gpu_gib']:.2f} GiB, ZeRO-3={res['7b_zero3_4gpu_gib']:.2f} GiB | "
-                    f"1xGPU LoRA={res['7b_lora_1gpu_gib']:.2f} GiB | 30B MoE 8xGPU EP4+Z2={res['30b_moe_ep4_z2_8gpu_gib']:.2f} GiB"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "7B dense single-GPU BF16+AdamW vs LoRA", f"static={res['7b_static_decimal_gb']:.1f} GB | 1xGPU ZeRO-0={res['7b_zero0_1gpu_gib']:.2f} GiB (>80 GiB OOM) vs LoRA={res['7b_lora_1gpu_gib']:.2f} GiB"))
+            print(format_trace_step(2, "7B dense 4-GPU ZeRO sharding relief", f"4xGPU ZeRO-2={res['7b_zero2_4gpu_gib']:.2f} GiB/GPU -> ZeRO-3={res['7b_zero3_4gpu_gib']:.2f} GiB/GPU"))
+            print(format_trace_step(3, "30B-A3B MoE 8-GPU EP=4 + ZeRO-2 budget", f"{res['30b_moe_ep4_z2_8gpu_gib']:.2f} GiB/GPU (fits comfortably on 80 GiB HBM)"))
+        else:
+            print(format_trace_step(1, "7B 稠密单卡 BF16+AdamW 全参 vs LoRA", f"静态权重+优化器={res['7b_static_decimal_gb']:.1f} GB | 单卡 ZeRO-0={res['7b_zero0_1gpu_gib']:.2f} GiB（超 80 GiB 墙）vs 单卡 LoRA={res['7b_lora_1gpu_gib']:.2f} GiB"))
+            print(format_trace_step(2, "7B 稠密 4 卡 ZeRO 分片减压", f"4 卡 ZeRO-2={res['7b_zero2_4gpu_gib']:.2f} GiB/卡 -> ZeRO-3={res['7b_zero3_4gpu_gib']:.2f} GiB/卡"))
+            print(format_trace_step(3, "30B-A3B MoE 8 卡 EP=4 + ZeRO-2 显存核算", f"单卡仅需 {res['30b_moe_ep4_z2_8gpu_gib']:.2f} GiB（稳落 80 GiB 显存预算内）"))
     return res
 
 
@@ -724,16 +689,12 @@ def _run_e11_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "max_llm_step_bal": round(gc["max_llm_step_bal"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "统一高 LR 爆炸 vs 差异化 LR + 全局范数裁剪收敛" if lang == "zh" else "Uniform high LR explosion vs. differential LR + global grad clipping",
-                (
-                    f"init_loss={res['init_loss']:.4f} | uniform_LR diverged={res['unbalanced_diverged']} (max_llm_step={res['max_llm_step_unbal']:.2e}) | "
-                    f"balanced_final_loss={res['balanced_final_loss']:.4f} (clipped={res['clipped_steps']}/40 steps, max_llm_step={res['max_llm_step_bal']:.4f})"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Uniform high LR failure (initial loss -> explosion)", f"init_loss={res['init_loss']:.4f}, diverged={res['unbalanced_diverged']} (max LLM step={res['max_llm_step_unbal']:.2e})"))
+            print(format_trace_step(2, "Differential LR + global grad-norm clipping", f"final_loss={res['balanced_final_loss']:.4f}, clipped={res['clipped_steps']}/40 steps, max LLM step={res['max_llm_step_bal']:.4f}"))
+        else:
+            print(format_trace_step(1, "跨模态统一高学习率失稳发散", f"初始损失={res['init_loss']:.4f}，发散={res['unbalanced_diverged']}（LLM 分支最大步长飙至 {res['max_llm_step_unbal']:.2e}）"))
+            print(format_trace_step(2, "差异化学习率 + 全局梯度范数裁剪收敛", f"终态损失降至 {res['balanced_final_loss']:.4f}（触发裁剪 {res['clipped_steps']}/40 步，LLM 最大步长受控于 {res['max_llm_step_bal']:.4f}）"))
     return res
 
 
@@ -763,8 +724,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e11_02,
         section="§12.1.3",
         kernel="voice_tax_replay_retention",
-        try_it_zh="将 n_steps 从 1000 拉长到 3000，观察零回放 (rho=0) 下的文本准确率如何逼近遗忘底线 0.30。",
-        try_it_en="Extend n_steps from 1000 to 3000 to watch zero-replay text accuracy approach the 0.30 floor.",
+        try_it_zh="调节训练步数 n_steps（默认 1000）及速率参数 gamma_forget / gamma_restore / gamma_audio，观察零回放文本遗忘与帕累托膝点移动。",
+        try_it_en="Sweep n_steps (default 1000) and rate parameters gamma_forget, gamma_restore, gamma_audio to track zero-replay forgetting and the Pareto knee.",
     ),
     ExerciseSpec(
         id="E12-03",
@@ -847,8 +808,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e11_08,
         section="§12.3.1",
         kernel="dpo_loss_and_grad, dpo_duration_bias_demo",
-        try_it_zh="将 len_w 与 len_l 都设为 120，验证等长时原始序列似然差转为正值而不再偏向短语音。",
-        try_it_en="Set both len_w and len_l to 120 to verify raw sequence likelihood stops favoring short clips.",
+        try_it_zh="调节温度 beta（默认 0.2）与序列长度 len_w / len_l（如都设为 120），验证等长时原始序列似然差不再偏向短语音。",
+        try_it_en="Tune beta (default 0.2) and sequence lengths len_w / len_l (e.g., both 120) to verify raw sequence likelihood stops favoring short clips.",
     ),
     ExerciseSpec(
         id="E12-09",
@@ -889,8 +850,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e11_11,
         section="§13.2.1",
         kernel="grpo_group_advantage_and_objective, grpo_zero_variance_collapse_sim",
-        try_it_zh="把 group_size 从 8 增大到 16，验证极难/极易样本 (p=0.05/0.95) 的零方差坍塌率如何大幅下降。",
-        try_it_en="Increase group_size from 8 to 16 to see how dramatically tie-collapse drops at p=0.05/0.95.",
+        try_it_zh="调节组大小 group_size（默认 8，如增至 16）、裁剪上限 eps_clip 与 KL 系数 beta_kl，观察极难/极易样本的零方差坍塌率与目标值变化。",
+        try_it_en="Sweep group_size (default 8, e.g. 16), eps_clip, and beta_kl to see tie-collapse drop at p=0.05/0.95 and inspect GRPO objective shifts.",
     ),
     ExerciseSpec(
         id="E13-02",

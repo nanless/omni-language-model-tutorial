@@ -139,9 +139,14 @@ def _run_e14_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E15-01: 4-mic ULA DSB vs MVDR distortionless spatial filtering."""
     bf = _cached_ula_beamforming()
     if trace:
-        print(format_trace_step(1, "Raw Mic-0 SINR", bf["raw_mic0"]["sinr_db"], unit="dB"))
-        print(format_trace_step(2, "DSB (Delay-and-Sum)", f"SINR={bf['dsb']['sinr_db']} dB, interf={bf['dsb']['interf_response_db']} dB"))
-        print(format_trace_step(3, "MVDR distortionless", f"|w^H a_s|={bf['mvdr']['target_response_mag']}, interf={bf['mvdr']['interf_response_db']} dB, SINR={bf['mvdr']['sinr_db']} dB (+{bf['mvdr_over_dsb_gain_db']} dB over DSB)"))
+        if lang == "en":
+            print(format_trace_step(1, "Raw Mic-0 SINR", bf["raw_mic0"]["sinr_db"], unit="dB"))
+            print(format_trace_step(2, "DSB (Delay-and-Sum)", f"SINR={bf['dsb']['sinr_db']} dB, interf={bf['dsb']['interf_response_db']} dB"))
+            print(format_trace_step(3, "MVDR distortionless", f"|w^H a_s|={bf['mvdr']['target_response_mag']}, interf={bf['mvdr']['interf_response_db']} dB, SINR={bf['mvdr']['sinr_db']} dB (+{bf['mvdr_over_dsb_gain_db']} dB over DSB)"))
+        else:
+            print(format_trace_step(1, "原始 0 号单麦信干噪比 SINR", bf["raw_mic0"]["sinr_db"], unit="dB"))
+            print(format_trace_step(2, "延迟求和波束成形 (DSB)", f"输出 SINR={bf['dsb']['sinr_db']} dB，干扰响应={bf['dsb']['interf_response_db']} dB"))
+            print(format_trace_step(3, "无失真 MVDR 空间零陷", f"目标响应 |w^H a_s|={bf['mvdr']['target_response_mag']}，干扰零陷={bf['mvdr']['interf_response_db']} dB，SINR={bf['mvdr']['sinr_db']} dB（超 DSB +{bf['mvdr_over_dsb_gain_db']} dB）"))
 
     return {
         "raw_mic0_sinr_db": bf["raw_mic0"]["sinr_db"],
@@ -161,7 +166,10 @@ def _run_e14_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     drop_60 = round(sweep[0]["mean_sinr_db"] - sweep[3]["mean_sinr_db"], 3)
     if trace:
         for idx, row in enumerate(sweep, start=1):
-            print(format_trace_step(idx, f"Phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"SINR={row['mean_sinr_db']} dB, mean(dB)={row['mean_log_leakage_db']:.4f}, dB(mean power)={row['log_mean_leakage_db']:.4f}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"Phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"SINR={row['mean_sinr_db']} dB, mean(dB)={row['mean_log_leakage_db']:.4f}, dB(mean power)={row['log_mean_leakage_db']:.4f}"))
+            else:
+                print(format_trace_step(idx, f"独立编码相位抖动 +/-{row['phase_jitter_deg']:.0f} 度", f"输出 SINR={row['mean_sinr_db']} dB，均值(dB)={row['mean_log_leakage_db']:.4f}，dB(均功率)={row['log_mean_leakage_db']:.4f}"))
 
     return {
         "coherent_0deg_sinr_db": sweep[0]["mean_sinr_db"],
@@ -200,9 +208,14 @@ def _run_e14_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
     if trace:
-        print(format_trace_step(1, "Raw noisy", f"SDR={res['raw_sdr_db']} dB, AB-SDR={res['raw_ab_sdr_db']} dB, P_art={res['raw_art_power']}"))
-        print(format_trace_step(2, "Linear MVDR", f"SDR={res['mvdr_sdr_db']} dB, AB-SDR={res['mvdr_ab_sdr_db']} dB, P_art={res['mvdr_art_power']}"))
-        print(format_trace_step(3, "Aggressive nonlinear SE", f"SDR={res['nonlin_sdr_db']} dB (looks great!) vs AB-SDR={res['nonlin_ab_sdr_db']} dB (worse than raw!), pyth_err={res['nonlin_pythagorean_err']:.2e}"))
+        if lang == "en":
+            print(format_trace_step(1, "Raw noisy", f"SDR={res['raw_sdr_db']} dB, AB-SDR={res['raw_ab_sdr_db']} dB, P_art={res['raw_art_power']}"))
+            print(format_trace_step(2, "Linear MVDR", f"SDR={res['mvdr_sdr_db']} dB, AB-SDR={res['mvdr_ab_sdr_db']} dB, P_art={res['mvdr_art_power']}"))
+            print(format_trace_step(3, "Aggressive nonlinear SE", f"SDR={res['nonlin_sdr_db']} dB (looks great!) vs AB-SDR={res['nonlin_ab_sdr_db']} dB (worse than raw!), pyth_err={res['nonlin_pythagorean_err']:.2e}"))
+        else:
+            print(format_trace_step(1, "原始带噪语音基线", f"SDR={res['raw_sdr_db']} dB，AB-SDR={res['raw_ab_sdr_db']} dB，伪影功率 P_art={res['raw_art_power']}"))
+            print(format_trace_step(2, "线性无失真 MVDR", f"SDR={res['mvdr_sdr_db']} dB，AB-SDR={res['mvdr_ab_sdr_db']} dB，伪影功率 P_art={res['mvdr_art_power']}"))
+            print(format_trace_step(3, "激进非线性单麦增强", f"标准 SDR={res['nonlin_sdr_db']} dB（表面好看）但 AB-SDR 跌至 {res['nonlin_ab_sdr_db']} dB（劣于原带噪！），毕达哥拉斯误差={res['nonlin_pythagorean_err']:.2e}"))
 
     return res
 
@@ -217,7 +230,10 @@ def _run_e14_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     if trace:
         for idx, row in enumerate(oa["rows"], start=1):
-            print(format_trace_step(idx, f"OA alpha={row['alpha']:.1f}", f"SAR_tgt={row['sar_target_db']} dB, AB-SDR={row['ab_sdr_db']} dB, WER_proxy={row['wer_proxy_pct']}%"))
+            if lang == "en":
+                print(format_trace_step(idx, f"OA alpha={row['alpha']:.1f}", f"SAR_tgt={row['sar_target_db']} dB, AB-SDR={row['ab_sdr_db']} dB, WER_proxy={row['wer_proxy_pct']}%"))
+            else:
+                print(format_trace_step(idx, f"观测回混系数 alpha={row['alpha']:.1f}", f"目标信伪比 SAR={row['sar_target_db']} dB，AB-SDR={row['ab_sdr_db']} dB，代理 WER={row['wer_proxy_pct']}%"))
 
     return {
         "raw_wer_pct": oa["raw_wer_pct"],
@@ -240,7 +256,10 @@ def _run_e14_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sw = gse["snr_sweep"]
     if trace:
         for idx, row in enumerate(sw, start=1):
-            print(format_trace_step(idx, f"SNR={row['snr_db']:+5.1f} dB", f"SELM halluc={row['selm_halluc_rate_pct']}%, Hybrid halluc={row['hybrid_halluc_rate_pct']}%, disc_off_manifold={row['disc_off_manifold_mse']}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"SNR={row['snr_db']:+5.1f} dB", f"SELM halluc={row['selm_halluc_rate_pct']}%, Hybrid halluc={row['hybrid_halluc_rate_pct']}%, disc_off_manifold={row['disc_off_manifold_mse']}"))
+            else:
+                print(format_trace_step(idx, f"输入信噪比 SNR={row['snr_db']:+5.1f} dB", f"纯离散 SELM 幻觉率={row['selm_halluc_rate_pct']}%，混合连续特征幻觉率={row['hybrid_halluc_rate_pct']}%，判别离流形 MSE={row['disc_off_manifold_mse']}"))
 
     return {
         "snr_m10_selm_halluc_pct": sw[0]["selm_halluc_rate_pct"],
@@ -267,9 +286,14 @@ def _run_e14_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     rho_rift = _spearman_rank_corr(systems_sisdr, systems_human_mos)
 
     if trace:
-        print(format_trace_step(1, "Miipher-2 1M-hr budget (64x)", f"{m2['miipher2_accelerator_hours']} accel-hrs ({m2['miipher2_wall_days']} wall-days)"))
-        print(format_trace_step(2, "AR-SELM 1M-hr budget (64x)", f"{m2['ar_selm_accelerator_hours']} accel-hrs ({m2['ar_selm_wall_days']} wall-days, {m2['speedup_x']}x slower)"))
-        print(format_trace_step(3, "URGENT SI-SDR vs Human MOS Spearman", round(rho_rift, 4)))
+        if lang == "en":
+            print(format_trace_step(1, "Miipher-2 1M-hr budget (64x)", f"{m2['miipher2_accelerator_hours']} accel-hrs ({m2['miipher2_wall_days']} wall-days)"))
+            print(format_trace_step(2, "AR-SELM 1M-hr budget (64x)", f"{m2['ar_selm_accelerator_hours']} accel-hrs ({m2['ar_selm_wall_days']} wall-days, {m2['speedup_x']}x slower)"))
+            print(format_trace_step(3, "URGENT SI-SDR vs Human MOS Spearman", round(rho_rift, 4)))
+        else:
+            print(format_trace_step(1, "Miipher-2 百万小时清洗预算（64 卡）", f"{m2['miipher2_accelerator_hours']} 卡时（墙钟仅需 {m2['miipher2_wall_days']} 天）"))
+            print(format_trace_step(2, "自回归 SELM 同规模清洗预算（64 卡）", f"{m2['ar_selm_accelerator_hours']} 卡时（墙钟需 {m2['ar_selm_wall_days']} 天，慢 {m2['speedup_x']} 倍）"))
+            print(format_trace_step(3, "URGENT 传统 SI-SDR 对比真人 MOS 秩相关", round(rho_rift, 4)))
 
     return {
         "miipher2_accel_hours_1M": m2["miipher2_accelerator_hours"],
@@ -308,8 +332,14 @@ def _run_e14_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         for idx, ((az, el), rec) in enumerate(zip(test_dirs, recovered), start=1):
-            print(format_trace_step(idx, f"Free-field ({az:+.0f}, {el:+.0f}) deg", f"est=({rec[0]:+.2f}, {rec[1]:+.2f}) deg, psi={rec[2]}"))
-        print(format_trace_step(4, "24-source Fibonacci isotropic field", f"diffuseness psi={diff_est['diffuseness']}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"Free-field ({az:+.0f}, {el:+.0f}) deg", f"est=({rec[0]:+.2f}, {rec[1]:+.2f}) deg, psi={rec[2]}"))
+            else:
+                print(format_trace_step(idx, f"自由场单声源 ({az:+.0f}°, {el:+.0f}°)", f"有功声强估计=({rec[0]:+.2f}°, {rec[1]:+.2f}°)，扩散度 psi={rec[2]}"))
+        if lang == "en":
+            print(format_trace_step(4, "24-source Fibonacci isotropic field", f"diffuseness psi={diff_est['diffuseness']}"))
+        else:
+            print(format_trace_step(4, "24 源斐波那契球面各向同性扩散场", f"扩散度 psi={diff_est['diffuseness']}（趋近 1.0）"))
 
     return {
         "recovered_az_el_psi": recovered,
@@ -324,11 +354,18 @@ def _run_e14_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         azimuth_deg=45.0, elevation_deg=20.0, phase_jitter_deg_list=(0.0, 20.0, 45.0, 90.0), seed=1408,
     )
     if trace:
-        print(format_trace_step(1, "Full 4-ch AmbiX FOA", f"DOA err={col['full_foa_err_deg']} deg, psi={col['full_foa_diffuseness']}"))
-        print(format_trace_step(2, "Mono W_FOA-only collapse", f"L2 diff={col['mono_w_only_diff_l2']}, Fisher={col['mono_w_fisher_info']}"))
-        print(format_trace_step(3, "Scalar 4-ch avg ambiguity (30 vs 60 deg)", f"L2 diff={col['scalar_avg_30_vs_60_diff_l2']}"))
-        for idx, row in enumerate(col["independent_codec_phase_sweep"], start=4):
-            print(format_trace_step(idx, f"Codec phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"measured psi={row['measured_diffuseness']} vs theory={row['theory_diffuseness']}"))
+        if lang == "en":
+            print(format_trace_step(1, "Full 4-ch AmbiX FOA", f"DOA err={col['full_foa_err_deg']} deg, psi={col['full_foa_diffuseness']}"))
+            print(format_trace_step(2, "Mono W_FOA-only collapse", f"L2 diff={col['mono_w_only_diff_l2']}, Fisher={col['mono_w_fisher_info']}"))
+            print(format_trace_step(3, "Scalar 4-ch avg ambiguity (30 vs 60 deg)", f"L2 diff={col['scalar_avg_30_vs_60_diff_l2']}"))
+            for idx, row in enumerate(col["independent_codec_phase_sweep"], start=4):
+                print(format_trace_step(idx, f"Codec phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"measured psi={row['measured_diffuseness']} vs theory={row['theory_diffuseness']}"))
+        else:
+            print(format_trace_step(1, "完整 4 通道 AmbiX FOA 定位", f"角度误差={col['full_foa_err_deg']} 度，扩散度 psi={col['full_foa_diffuseness']}"))
+            print(format_trace_step(2, "仅留全向 W_FOA 通道空间坍缩", f"方向差异 L2={col['mono_w_only_diff_l2']}，Fisher 信息量={col['mono_w_fisher_info']}"))
+            print(format_trace_step(3, "四通道标量平均混缩歧义（30° vs 60°）", f"特征差异 L2={col['scalar_avg_30_vs_60_diff_l2']}"))
+            for idx, row in enumerate(col["independent_codec_phase_sweep"], start=4):
+                print(format_trace_step(idx, f"独立通道编码相位抖动 +/-{row['phase_jitter_deg']:.0f}°", f"实测伪扩散度 psi={row['measured_diffuseness']} vs 理论值={row['theory_diffuseness']}"))
 
     return {
         "full_foa_err_deg": col["full_foa_err_deg"],
@@ -358,9 +395,14 @@ def _run_e14_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     foa_150 = foa_active_intensity_doa(encode_foa_ambix(sig9, 150.0, 0.0))["azimuth_deg"]
 
     if trace:
-        print(format_trace_step(1, "Woodworth ITD cone of confusion (+30 vs +150 deg)", f"ITD(+30)={itd_30_ms} ms == ITD(+150)={itd_150_ms} ms (diff=0.0), ITD(-60)={itd_m60_ms} ms"))
-        print(format_trace_step(2, "Binaural ILD mirror symmetry", f"+30 deg={ild_p30_db:+.3f} dB, -30 deg={ild_m30_db:+.3f} dB, mono={ild_mono_db} dB"))
-        print(format_trace_step(3, "4-ch FOA resolves front/back", f"[+30, +150] deg -> [{foa_30}, {foa_150}] deg"))
+        if lang == "en":
+            print(format_trace_step(1, "Woodworth ITD cone of confusion (+30 vs +150 deg)", f"ITD(+30)={itd_30_ms} ms == ITD(+150)={itd_150_ms} ms (diff=0.0), ITD(-60)={itd_m60_ms} ms"))
+            print(format_trace_step(2, "Binaural ILD mirror symmetry", f"+30 deg={ild_p30_db:+.3f} dB, -30 deg={ild_m30_db:+.3f} dB, mono={ild_mono_db} dB"))
+            print(format_trace_step(3, "4-ch FOA resolves front/back", f"[+30, +150] deg -> [{foa_30}, {foa_150}] deg"))
+        else:
+            print(format_trace_step(1, "Woodworth ITD 双耳混淆锥 (+30° vs +150°)", f"ITD(+30°)={itd_30_ms} ms == ITD(+150°)={itd_150_ms} ms（前后无法分辨），ITD(-60°)={itd_m60_ms} ms"))
+            print(format_trace_step(2, "双耳强度差 ILD 左右镜像对称", f"+30°={ild_p30_db:+.3f} dB，-30°={ild_m30_db:+.3f} dB，单声道={ild_mono_db} dB"))
+            print(format_trace_step(3, "4 通道 FOA 单帧无歧义分辨前后", f"[+30°, +150°] -> 估计 [{foa_30}°, {foa_150}°]"))
 
     return {
         "woodworth_itd_30deg_ms": itd_30_ms,
@@ -378,9 +420,14 @@ def _run_e14_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E15-10: SING single-mic microstructure DOA & narrowband/phone-cut failure boundary."""
     sing = evaluate_sing_monaural_microstructure(n_sectors=8, n_trials_per_sector=25, snr_db=15.0, seed=1410)
     if trace:
-        print(format_trace_step(1, "Broadband 16 kHz (1 mic)", f"acc={sing['broadband_16khz']['accuracy_pct']}%, MAE={sing['broadband_16khz']['mean_abs_err_deg']} deg"))
-        print(format_trace_step(2, "Phone spectral proxy (3.4 kHz)", f"acc={sing['phone_8khz_cutoff']['accuracy_pct']}%, MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']} deg"))
-        print(format_trace_step(3, "Narrowband 1 kHz tone", f"acc={sing['narrowband_1khz_tone']['accuracy_pct']}% (~chance 12.5%), MAE={sing['narrowband_1khz_tone']['mean_abs_err_deg']} deg"))
+        if lang == "en":
+            print(format_trace_step(1, "Broadband 16 kHz (1 mic)", f"acc={sing['broadband_16khz']['accuracy_pct']}%, MAE={sing['broadband_16khz']['mean_abs_err_deg']} deg"))
+            print(format_trace_step(2, "Phone spectral proxy (3.4 kHz)", f"acc={sing['phone_8khz_cutoff']['accuracy_pct']}%, MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']} deg"))
+            print(format_trace_step(3, "Narrowband 1 kHz tone", f"acc={sing['narrowband_1khz_tone']['accuracy_pct']}% (~chance 12.5%), MAE={sing['narrowband_1khz_tone']['mean_abs_err_deg']} deg"))
+        else:
+            print(format_trace_step(1, "宽带 16 kHz 单麦微结构定位", f"扇区准确率={sing['broadband_16khz']['accuracy_pct']}%，MAE={sing['broadband_16khz']['mean_abs_err_deg']}°"))
+            print(format_trace_step(2, "电话 3.4 kHz 窄带截断退化", f"扇区准确率={sing['phone_8khz_cutoff']['accuracy_pct']}%，MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']}°"))
+            print(format_trace_step(3, "1 kHz 窄带纯音失效边界", f"准确率跌至 {sing['narrowband_1khz_tone']['accuracy_pct']}%（逼近 12.5% 随机猜测），MAE={sing['narrowband_1khz_tone']['mean_abs_err_deg']}°"))
 
     return {
         "sector_counts": {
@@ -407,9 +454,14 @@ def _run_e14_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         seed=1411,
     )
     if trace:
-        print(format_trace_step(1, "Orthogonality & det(D_1)", f"ortho_err={so3['ortho_err']:.2e}, det={so3['det_d1']}"))
-        print(format_trace_step(2, "Group homomorphism D(R2 R1)==D(R2)D(R1)", f"err={so3['homomorphism_err']:.2e}"))
-        print(format_trace_step(3, "Active-intensity equivariance", f"rel_err={so3['intensity_rel_equivariance_err']:.2e}, energy_err={so3['energy_rel_err']:.2e}, psi_err={so3['diffuseness_err']:.2e}"))
+        if lang == "en":
+            print(format_trace_step(1, "Orthogonality & det(D_1)", f"ortho_err={so3['ortho_err']:.2e}, det={so3['det_d1']}"))
+            print(format_trace_step(2, "Group homomorphism D(R2 R1)==D(R2)D(R1)", f"err={so3['homomorphism_err']:.2e}"))
+            print(format_trace_step(3, "Active-intensity equivariance", f"rel_err={so3['intensity_rel_equivariance_err']:.2e}, energy_err={so3['energy_rel_err']:.2e}, psi_err={so3['diffuseness_err']:.2e}"))
+        else:
+            print(format_trace_step(1, "Wigner-D 正交性与行列式检验", f"正交误差={so3['ortho_err']:.2e}，det(D_1)={so3['det_d1']}"))
+            print(format_trace_step(2, "SO(3) 群同态 D(R2 R1)==D(R2)D(R1)", f"误差={so3['homomorphism_err']:.2e}"))
+            print(format_trace_step(3, "有功声强旋转等变与能量/扩散度不变", f"声强等变相对误差={so3['intensity_rel_equivariance_err']:.2e}，能量误差={so3['energy_rel_err']:.2e}，扩散度误差={so3['diffuseness_err']:.2e}"))
     return so3
 
 
@@ -421,7 +473,10 @@ def _run_e14_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
     if trace:
         for idx, (k, v) in enumerate(comb_rows.items(), start=1):
-            print(format_trace_step(idx, f"Delay={k}", f"f0={v['first_notch_hz']} Hz, notches_300_4k={v['speech_band_notches']}, p2v={v['peak_to_notch_db']} dB, <=5ms={v['within_5ms_wall']}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"Delay={k}", f"f0={v['first_notch_hz']} Hz, notches_300_4k={v['speech_band_notches']}, p2v={v['peak_to_notch_db']} dB, <=5ms={v['within_5ms_wall']}"))
+            else:
+                print(format_trace_step(idx, f"处理延迟={k}", f"首陷波={v['first_notch_hz']} Hz，语音带陷波数={v['speech_band_notches']}，峰谷差={v['peak_to_notch_db']} dB，满足 <=5 ms 墙={v['within_5ms_wall']}"))
 
     return {
         k: {
@@ -441,8 +496,12 @@ def _run_e14_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         target_az_deg=45.0, interf_az_deg=-40.0, sample_rate=16000, duration_s=0.40, seed=1413,
     )
     if trace:
-        print(format_trace_step(1, "Input vs Output SINR", f"in={sem_h['input_sinr_db']} dB -> shared={sem_h['shared_mask_sinr_db']} dB, ind={sem_h['independent_mask_sinr_db']} dB"))
-        print(format_trace_step(2, "Per-TF-bin ILD distortion", f"shared={sem_h['shared_mask_tf_ild_err_db']} dB (exact!) vs independent={sem_h['independent_mask_tf_ild_err_db']} dB"))
+        if lang == "en":
+            print(format_trace_step(1, "Input vs Output SINR", f"in={sem_h['input_sinr_db']} dB -> shared={sem_h['shared_mask_sinr_db']} dB, ind={sem_h['independent_mask_sinr_db']} dB"))
+            print(format_trace_step(2, "Per-TF-bin ILD distortion", f"shared={sem_h['shared_mask_tf_ild_err_db']} dB (exact!) vs independent={sem_h['independent_mask_tf_ild_err_db']} dB"))
+        else:
+            print(format_trace_step(1, "输入与输出信干噪比 SINR 提升", f"输入={sem_h['input_sinr_db']} dB -> 共享实掩码={sem_h['shared_mask_sinr_db']} dB，独立双耳掩码={sem_h['independent_mask_sinr_db']} dB"))
+            print(format_trace_step(2, "逐时频点双耳强度差 ILD 畸变对比", f"共享掩码={sem_h['shared_mask_tf_ild_err_db']} dB（严格保真）vs 独立掩码={sem_h['independent_mask_tf_ild_err_db']} dB"))
     return sem_h
 
 
@@ -457,7 +516,10 @@ def _run_e14_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
     if trace:
         for idx, (k, v) in enumerate(scenarios.items(), start=1):
-            print(format_trace_step(idx, k, f"{v['stack_id']} (algo_lat={v['algo_latency_ms']} ms, feasible={v['feasible']})"))
+            if lang == "en":
+                print(format_trace_step(idx, k, f"{v['stack_id']} (algo_lat={v['algo_latency_ms']} ms, feasible={v['feasible']})"))
+            else:
+                print(format_trace_step(idx, f"场景 {k}", f"推荐栈={v['stack_id']}（算法延迟={v['algo_latency_ms']} ms，可行={v['feasible']}）"))
 
     return {
         k: {"stack_id": v["stack_id"], "algo_latency_ms": v["algo_latency_ms"], "feasible": v["feasible"]}
@@ -557,8 +619,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§18.3.1",
         "kernel": "ch15/core/foa_ambix_so3.py",
-        "try_it_zh": "对比自由场单声源（误差 0.0 度、psi=0）与 24 源球面各向同性扩散场（psi>0.9）。",
-        "try_it_en": "Contrast free-field zero-error DOA (psi=0) against the 24-source isotropic diffuse field (psi>0.9).",
+        "try_it_zh": "调节 FFT 点数 n_fft（128–2048，默认 512），对比自由场单声源（误差 0.0°、psi=0）与 24 源球面各向同性扩散场（psi>0.9）。",
+        "try_it_en": "Sweep n_fft (128-2048, default 512) to contrast free-field zero-error DOA (psi=0) against the 24-source isotropic diffuse field (psi>0.9).",
         "fn": _run_e14_07,
     },
     {
@@ -622,8 +684,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§18.4.2",
         "kernel": "ch15/core/hearing_aid_comb.py",
-        "try_it_zh": "对比 2 ms（仅 7 个陷波）与 12 ms（44 个密集陷波）及 80 ms 神经编解码（296 个陷波）。",
-        "try_it_en": "Compare 2 ms (7 notches) vs 12 ms (44 notches) vs 80 ms neural codec (296 notches).",
+        "try_it_zh": "调节助听处理延迟 delay_ms（0.5–80.0 ms，默认 5.0）与处理通道增益 processed_gain（默认 0.85），量化 2/12/80 ms 的梳状陷波密度与峰谷深度。",
+        "try_it_en": "Sweep delay_ms (0.5-80.0 ms, default 5.0) and processed_gain (default 0.85) to quantify comb-filter notch density and peak-to-valley depth.",
         "fn": _run_e14_12,
     },
     {

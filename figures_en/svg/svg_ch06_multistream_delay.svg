@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 509" width="1140" height="509" role="img" aria-label="Multi-Codebook Scheduling: 4×4 Delay Pattern vs. Thinker–Talker Decoupling (Ch06)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 494" width="1140" height="494" role="img" aria-label="Multi-Codebook Scheduling: 4×4 Delay Pattern vs. Thinker–Talker Decoupling (Ch06)">
   <title>Multi-Codebook Scheduling: 4×4 Delay Pattern vs. Thinker–Talker Decoupling (Ch06)</title>
   <desc>Two architectures for RVQ sequence length: single-backbone stagger (left) vs. decoupled systems (right)</desc>
   <defs>
@@ -28,7 +28,7 @@
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
     </marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="507.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="1138.5" height="492.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
   <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Multi-Codebook Scheduling: 4×4 Delay Pattern vs. Thinker–Talker Decoupling (Ch06)</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Two architectures for RVQ sequence length: single-backbone stagger (left) vs. decoupled systems (right)</text>
@@ -46,79 +46,79 @@
   <rect x="22" y="100" width="548.76" height="324" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="101" width="546.76" height="30" fill="#0F6A73" rx="6" />
   <rect x="23" y="124" width="546.76" height="7" fill="#0F6A73" />
-  <text x="296.38" y="116" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) 4×4 Delay Pattern Stagger (Solid Col t=4 Parallel Pred.)</text>
-  <text x="171.65" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=1</text>
-  <text x="230.97" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=2</text>
-  <text x="290.3" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=3</text>
-  <text x="349.62" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=4</text>
-  <text x="408.95" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=5</text>
-  <text x="468.27" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=6</text>
-  <text x="527.6" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=7</text>
-  <text x="134.49" y="184" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB1 Sem. (d=0)</text>
-  <rect x="144.49" y="162" width="54.32" height="44" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1.2" />
-  <text x="171.65" y="184" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,1)</text>
-  <rect x="203.81" y="162" width="54.32" height="44" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1.2" />
-  <text x="230.97" y="184" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,1)</text>
-  <rect x="263.14" y="162" width="54.32" height="44" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1.2" />
-  <text x="290.3" y="184" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,1)</text>
-  <rect x="322.46" y="162" width="54.32" height="44" fill="#0F6A73" rx="4.5" stroke="#0F6A73" stroke-width="1.2" />
-  <text x="349.62" y="177.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,1)</text>
-  <text x="349.62" y="193.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
-  <rect x="381.79" y="162" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="408.95" y="184" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="441.11" y="162" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="468.27" y="184" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="500.44" y="162" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="527.6" y="184" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <text x="134.49" y="233" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB2 Res. (d=1)</text>
-  <rect x="144.49" y="211" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="171.65" y="233" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="203.81" y="211" width="54.32" height="44" fill="#FDF3E2" rx="4.5" stroke="#E8C38A" stroke-width="1.2" />
-  <text x="230.97" y="233" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,2)</text>
-  <rect x="263.14" y="211" width="54.32" height="44" fill="#FDF3E2" rx="4.5" stroke="#E8C38A" stroke-width="1.2" />
-  <text x="290.3" y="233" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,2)</text>
-  <rect x="322.46" y="211" width="54.32" height="44" fill="#B45309" rx="4.5" stroke="#B45309" stroke-width="1.2" />
-  <text x="349.62" y="226.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,2)</text>
-  <text x="349.62" y="242.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
-  <rect x="381.79" y="211" width="54.32" height="44" fill="#FDF3E2" rx="4.5" stroke="#E8C38A" stroke-width="1.2" />
-  <text x="408.95" y="233" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,2)</text>
-  <rect x="441.11" y="211" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="468.27" y="233" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="500.44" y="211" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="527.6" y="233" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <text x="134.49" y="282" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB3 Res. (d=2)</text>
-  <rect x="144.49" y="260" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="171.65" y="282" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="203.81" y="260" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="230.97" y="282" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="263.14" y="260" width="54.32" height="44" fill="#F0EEF9" rx="4.5" stroke="#BEB5E0" stroke-width="1.2" />
-  <text x="290.3" y="282" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,3)</text>
-  <rect x="322.46" y="260" width="54.32" height="44" fill="#5B4B9A" rx="4.5" stroke="#5B4B9A" stroke-width="1.2" />
-  <text x="349.62" y="275.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,3)</text>
-  <text x="349.62" y="291.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
-  <rect x="381.79" y="260" width="54.32" height="44" fill="#F0EEF9" rx="4.5" stroke="#BEB5E0" stroke-width="1.2" />
-  <text x="408.95" y="282" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,3)</text>
-  <rect x="441.11" y="260" width="54.32" height="44" fill="#F0EEF9" rx="4.5" stroke="#BEB5E0" stroke-width="1.2" />
-  <text x="468.27" y="282" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,3)</text>
-  <rect x="500.44" y="260" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="527.6" y="282" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <text x="134.49" y="331" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB4 Fine (d=3)</text>
-  <rect x="144.49" y="309" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="171.65" y="331" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="203.81" y="309" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="230.97" y="331" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="263.14" y="309" width="54.32" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="290.3" y="331" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
-  <rect x="322.46" y="309" width="54.32" height="44" fill="#1F6F4A" rx="4.5" stroke="#1F6F4A" stroke-width="1.2" />
-  <text x="349.62" y="324.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,4)</text>
-  <text x="349.62" y="340.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
-  <rect x="381.79" y="309" width="54.32" height="44" fill="#E7F4EE" rx="4.5" stroke="#92CCB1" stroke-width="1.2" />
-  <text x="408.95" y="331" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,4)</text>
-  <rect x="441.11" y="309" width="54.32" height="44" fill="#E7F4EE" rx="4.5" stroke="#92CCB1" stroke-width="1.2" />
-  <text x="468.27" y="331" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,4)</text>
-  <rect x="500.44" y="309" width="54.32" height="44" fill="#E7F4EE" rx="4.5" stroke="#92CCB1" stroke-width="1.2" />
-  <text x="527.6" y="331" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,4)</text>
-  <text x="38" y="370.3" font-size="10.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="38" dy="0">Each codebook shifts right by 1 step (d_q = q - 1): at t=4, one step emits [a(4,1), a(3,2), a(2,3), a(1,4)]</tspan><tspan x="38" dy="15.05">in parallel, cutting 4×T steps to T+3 at the cost of Q-1=3 startup delay frames.</tspan></text>
+  <text x="296.38" y="116" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) Delay Pattern 4×4 Staircase (Filled Column s=4 Parallel Step)</text>
+  <text x="173.13" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=1</text>
+  <text x="232.22" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=2</text>
+  <text x="291.32" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=3</text>
+  <text x="350.42" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=4</text>
+  <text x="409.52" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=5</text>
+  <text x="468.61" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=6</text>
+  <text x="527.71" y="150" font-size="10.5" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">s=7</text>
+  <text x="136.08" y="184" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB1 Sem (Δ=0)</text>
+  <rect x="146.08" y="162" width="54.1" height="44" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1.2" />
+  <text x="173.13" y="184" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,1)</text>
+  <rect x="205.18" y="162" width="54.1" height="44" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1.2" />
+  <text x="232.22" y="184" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,1)</text>
+  <rect x="264.27" y="162" width="54.1" height="44" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1.2" />
+  <text x="291.32" y="184" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,1)</text>
+  <rect x="323.37" y="162" width="54.1" height="44" fill="#0F6A73" rx="4.5" stroke="#0F6A73" stroke-width="1.2" />
+  <text x="350.42" y="177.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,1)</text>
+  <text x="350.42" y="193.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
+  <rect x="382.47" y="162" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="409.52" y="184" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="441.57" y="162" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="468.61" y="184" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="500.66" y="162" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="527.71" y="184" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <text x="136.08" y="233" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB2 Res (Δ=1)</text>
+  <rect x="146.08" y="211" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="173.13" y="233" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="205.18" y="211" width="54.1" height="44" fill="#FDF3E2" rx="4.5" stroke="#E8C38A" stroke-width="1.2" />
+  <text x="232.22" y="233" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,2)</text>
+  <rect x="264.27" y="211" width="54.1" height="44" fill="#FDF3E2" rx="4.5" stroke="#E8C38A" stroke-width="1.2" />
+  <text x="291.32" y="233" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,2)</text>
+  <rect x="323.37" y="211" width="54.1" height="44" fill="#B45309" rx="4.5" stroke="#B45309" stroke-width="1.2" />
+  <text x="350.42" y="226.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,2)</text>
+  <text x="350.42" y="242.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
+  <rect x="382.47" y="211" width="54.1" height="44" fill="#FDF3E2" rx="4.5" stroke="#E8C38A" stroke-width="1.2" />
+  <text x="409.52" y="233" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,2)</text>
+  <rect x="441.57" y="211" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="468.61" y="233" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="500.66" y="211" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="527.71" y="233" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <text x="136.08" y="282" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB3 Res (Δ=2)</text>
+  <rect x="146.08" y="260" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="173.13" y="282" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="205.18" y="260" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="232.22" y="282" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="264.27" y="260" width="54.1" height="44" fill="#F0EEF9" rx="4.5" stroke="#BEB5E0" stroke-width="1.2" />
+  <text x="291.32" y="282" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,3)</text>
+  <rect x="323.37" y="260" width="54.1" height="44" fill="#5B4B9A" rx="4.5" stroke="#5B4B9A" stroke-width="1.2" />
+  <text x="350.42" y="275.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,3)</text>
+  <text x="350.42" y="291.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
+  <rect x="382.47" y="260" width="54.1" height="44" fill="#F0EEF9" rx="4.5" stroke="#BEB5E0" stroke-width="1.2" />
+  <text x="409.52" y="282" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,3)</text>
+  <rect x="441.57" y="260" width="54.1" height="44" fill="#F0EEF9" rx="4.5" stroke="#BEB5E0" stroke-width="1.2" />
+  <text x="468.61" y="282" font-size="10.4" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,3)</text>
+  <rect x="500.66" y="260" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="527.71" y="282" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <text x="136.08" y="331" font-size="10.6" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">CB4 Det (Δ=3)</text>
+  <rect x="146.08" y="309" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="173.13" y="331" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="205.18" y="309" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="232.22" y="331" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="264.27" y="309" width="54.1" height="44" fill="#EFECE5" rx="4.5" stroke="#C5BEB0" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="291.32" y="331" font-size="10.4" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PAD</text>
+  <rect x="323.37" y="309" width="54.1" height="44" fill="#1F6F4A" rx="4.5" stroke="#1F6F4A" stroke-width="1.2" />
+  <text x="350.42" y="324.84" font-size="10.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(1,4)</text>
+  <text x="350.42" y="340.68" font-size="9" fill="#F4F6F8" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sync</text>
+  <rect x="382.47" y="309" width="54.1" height="44" fill="#E7F4EE" rx="4.5" stroke="#92CCB1" stroke-width="1.2" />
+  <text x="409.52" y="331" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(2,4)</text>
+  <rect x="441.57" y="309" width="54.1" height="44" fill="#E7F4EE" rx="4.5" stroke="#92CCB1" stroke-width="1.2" />
+  <text x="468.61" y="331" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(3,4)</text>
+  <rect x="500.66" y="309" width="54.1" height="44" fill="#E7F4EE" rx="4.5" stroke="#92CCB1" stroke-width="1.2" />
+  <text x="527.71" y="331" font-size="10.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">a(4,4)</text>
+  <text x="38" y="370.3" font-size="10.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="38" dy="0">Each level shifts right by 1 (Δ = q - 1): step s=4 predicts [a(4,1), a(3,2), a(2,3), a(1,4)] in parallel,</tspan><tspan x="38" dy="15.05">cutting 4×T steps to T+3 at Q-1=3 frames startup lag.</tspan></text>
   <rect x="590.76" y="100" width="527.24" height="324" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="591.76" y="101" width="525.24" height="30" fill="#5B4B9A" rx="6" />
   <rect x="591.76" y="124" width="525.24" height="7" fill="#5B4B9A" />
@@ -127,21 +127,21 @@
   <text x="614.76" y="160" font-size="11.4" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Brain · Thinker (Large Omni LLM, e.g. 7B–30B)</text>
   <text x="614.76" y="180" font-size="10.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Unified audio/text/video input for reasoning, tools, and text tokens.</text>
   <text x="614.76" y="198" font-size="10.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Isolates acoustic gradients to shield math/code from speech tax.</text>
-  <rect x="1001.39" y="151.4" width="94.61" height="17.2" fill="#F0EEF9" rx="4" stroke="#BEB5E0" stroke-width="1" />
-  <text x="1048.69" y="160" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Reasoning Core</text>
+  <rect x="996.13" y="151.1" width="99.87" height="17.8" fill="#F0EEF9" rx="4" stroke="#BEB5E0" stroke-width="1" />
+  <text x="1046.07" y="160" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Reasoning Core</text>
   <line x1="854.38" y1="230" x2="854.38" y2="259" stroke="#0F6A73" stroke-width="2" marker-end="url(#arrow-teal)" />
-  <rect x="864.38" y="236.3" width="238.95" height="17.4" fill="#E6F4F5" rx="4" stroke="#8BC5CB" stroke-width="1" />
-  <text x="983.85" y="245" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Hidden h_t + Live Text (1-Way Grad Stop)</text>
+  <rect x="864.38" y="236.1" width="248.52" height="17.8" fill="#E6F4F5" rx="4" stroke="#8BC5CB" stroke-width="1" />
+  <text x="988.64" y="245" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Hidden h_t + Live Text (1-Way Grad Stop)</text>
   <rect x="602.76" y="262" width="503.24" height="84" fill="#F3FAF6" rx="6.5" stroke="#1F6F4A" stroke-width="1.4" />
   <text x="614.76" y="280" font-size="11.4" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Mouth · Talker (Light Speech Head + Causal Vocoder)</text>
   <text x="614.76" y="300" font-size="10.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Predicts low-rate acoustic codes from h_t for first-word low TTFA.</text>
   <text x="614.76" y="318" font-size="10.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Independent quant &amp; split deploy (compute Prefill vs. memory Talker).</text>
-  <rect x="1001.39" y="271.4" width="94.61" height="17.2" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1" />
-  <text x="1048.69" y="280" font-size="8.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Low-Latency Speech</text>
+  <rect x="996.13" y="271.1" width="99.87" height="17.8" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1" />
+  <text x="1046.07" y="280" font-size="8.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Low-Latency Speech</text>
   <rect x="602.76" y="358" width="503.24" height="56" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1" />
   <text x="612.76" y="373" font-size="10.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Architecture Choice (Delay Pattern vs. Thinker–Talker):</text>
   <text x="612.76" y="391" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Delay uses 1 unified backbone (simple, Moshi/music); Thinker–Talker is most stable (Qwen-Omni).</text>
-  <rect x="22" y="436" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
-  <rect x="22" y="436" width="4.5" height="49" fill="#5B4B9A" rx="2" />
-  <text x="37" y="452.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Key Contrast: Delay Pattern uses one Transformer with staggered steps for coarse→fine conditioning and parallelism; Thinker–Talker decouples language IQ from speech synthesis to</tspan><tspan x="37" dy="15.9">prevent forgetting and split deployment.</tspan></text>
+  <rect x="22" y="436" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
+  <rect x="22" y="436" width="4.5" height="34" fill="#5B4B9A" rx="2" />
+  <text x="37" y="453" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Key trade-off: Delay Pattern uses one backbone for simplicity; Thinker-Talker decouples reasoning from speech generation to prevent forgetting and split serving.</tspan></text>
 </svg>

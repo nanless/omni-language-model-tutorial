@@ -398,45 +398,64 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide(lang: str = "zh") -> str:
+def _load_or_synthesize_manifest(output_dir: Path = AUDIO_DIR) -> dict:
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        return strict_json_loads(manifest_path.read_bytes())
+    _, manifest = synthesize_all_ch18_assets()
+    return manifest
+
+
+def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> str:
     """Return concise 3-sentence blind-listening guides for both Chapter 19 (package ch18) audio groups."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    manifest = _load_or_synthesize_manifest(output_dir)
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    gains = manifest["shared_group_gains"]
+    f_contact = by_name["ch18_robot_contact_slip_impact.wav"]
+    f_estop = by_name["ch18_voiceguard_estop_workshop.wav"]
+    ev_by_type = {ev["event_type"]: ev for ev in f_contact["detected_events"]}
+    ev_impact = ev_by_type["impact_click"]
+    ev_slip = ev_by_type["frictional_slip"]
+    hum_rej = f_contact["hum_rejection_db"]
+    cmd_start, cmd_end = f_estop["command_window_s"]
+    estop_snr = f_estop["measured_active_snr_db"]
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 19 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
+                "=== 第 19 章盲听指南（组内共享导出增益，16 kHz 单声道，真实工业轴承与普通话男声母源）===",
                 "",
-                "[组 A：数字人唇形同步锚点（0 ms）vs. 120 ms 音频滞后（§19.2.1）]",
+                f"[组 A：数字人唇形同步锚点（0 ms）vs. 120 ms 音频滞后（§19.2.1，共享增益 = {gains['avatar_lipsync_pair']:.4f}）]",
                 "  Delta_AV (ms) = 视觉点击时刻 - 声音起振时刻（式 8-12 与 19-4），音频滞后 120 ms 对应 -120 ms。",
-                "  文件：ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav",
+                "  文件：ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav（母源：zh_male_clean.wav）",
                 "  1. 先播放 ch18_avatar_lipsync_anchor.wav 再播放 ch18_avatar_desync_lag120ms.wav，跟踪 0.32、0.80、1.28、1.76 与 2.24 s 五个 2.6 kHz 视觉张口提示音。",
-                "  2. 锚点片段中每个提示音与双唇爆破音 /p, b/ 起振紧密对齐（Delta_sync = 0 ms），而滞后片段中语音拖后 120 ms（Delta_sync = -120 ms），产生明显的双击错位感。",
+                "  2. 锚点片段中每个提示音与真实普通话男声（zh_male_clean.wav）的音节起振紧密对齐（Delta_sync = 0 ms），而滞后片段中语音拖后 120 ms（Delta_sync = -120 ms），产生明显的双击错位感。",
                 "  3. 尽管 -120 ms 勉强位于一般广播可察觉门限（-125 ms）内，但已超出近景数字人 [-60, +40] ms 紧窗口达 60 ms，说明必须将音频与视频 PTS 重新复用对齐。",
                 "",
-                "[组 B：具身 Audio-VLA 接触声学与 VoiceGuard 车间急停（§19.5.2-19.5.3）]",
-                "  文件：ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav",
-                "  1. 播放 ch18_robot_contact_slip_impact.wav，透过平稳的 85/170/255 Hz 伺服电机嗡鸣辨听 0.80 s 处的清脆卡扣撞击声与 1.55-2.00 s 的摩擦滑动声，随后播放 ch18_voiceguard_estop_workshop.wav 并重点关注 1.20-1.56 s。",
-                "  2. 对比瞬态高峭度金属撞击（kurtosis ~ 11.2）与持续砂纸状滑移（kurtosis ~ 4.3），并听取急促口令 'STOP!' 在 +3.0 dB 有效信噪比下穿透车间风扇噪声。",
-                "  3. 高通探针可衰减约 38 dB 电机嗡鸣；上述合成输入片段不用于度量真实检测延迟或停机耗时。",
+                f"[组 B：具身 Audio-VLA 接触声学与 VoiceGuard 车间急停（§19.5.2-19.5.3，共享增益 = {gains['embodied_audiovla_pair']:.4f}）]",
+                "  文件：ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav（母源：ind_machine_healthy_real.wav + ind_machine_fault_real.wav + zh_male_clean.wav）",
+                f"  1. 播放 ch18_robot_contact_slip_impact.wav，透过真实 CWRU 工业轴承低通伺服嗡鸣（ind_machine_healthy_real.wav，<500 Hz）辨听 0.80 s 处的清脆卡扣撞击声与 1.55-2.00 s 的摩擦滑动声（来自真实故障轴承高频纹理 ind_machine_fault_real.wav），随后播放 ch18_voiceguard_estop_workshop.wav 并重点关注 {cmd_start:.2f}-{cmd_end:.2f} s。",
+                f"  2. 对比瞬态高峭度金属撞击（实测 hf_kurtosis = {ev_impact['hf_kurtosis']:.2f}，检出起点 {ev_impact['start_s']:.3f} s，时长 {ev_impact['duration_ms']:.1f} ms）与持续摩擦滑移（实测 hf_kurtosis = {ev_slip['hf_kurtosis']:.2f}，检出起点 {ev_slip['start_s']:.3f} s，时长 {ev_slip['duration_ms']:.1f} ms），并听取急促的真实普通话男声急停指令（zh_male_clean.wav）在 +{estop_snr:.1f} dB 有效信噪比下穿透真实工业车间噪声。",
+                f"  3. 2 kHz 高通探针实测抑制低频伺服嗡鸣达 {hum_rej:.2f} dB；上述基于真实母源构造的输入片段仅用于声学机理对照，不用于度量真实部署的检测或停机延迟。",
             ]
         )
     return "\n".join(
         [
-            "=== Chapter 19 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 19 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz, Real CWRU Bearing & Mandarin Speech Masters) ===",
             "",
-            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. 120 ms Audio Lag (§19.2.1)]",
-            "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 18-4). A 120 ms audio lag gives -120 ms.",
-            "  Files: ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav",
+            f"[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. 120 ms Audio Lag (§19.2.1, shared gain = {gains['avatar_lipsync_pair']:.4f})]",
+            "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 19-4). A 120 ms audio lag gives -120 ms.",
+            "  Files: ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav (source: zh_male_clean.wav)",
             "  1. Play ch18_avatar_lipsync_anchor.wav then ch18_avatar_desync_lag120ms.wav, tracking the five 2.6 kHz visual mouth-opening click beats at 0.32, 0.80, 1.28, 1.76, and 2.24 s.",
-            "  2. In the anchor clip each click locks tightly onto the bilabial /p, b/ plosive onset (Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",
+            "  2. In the anchor clip each click locks tightly onto the real Mandarin male speech onset (zh_male_clean.wav, Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",
             "  3. Even though -120 ms barely sits inside general broadcast detectability (-125 ms), it breaches the [-60, +40] ms close-up avatar window by 60 ms, demonstrating why Avatar Workers must re-mux audio to shared video PTS.",
             "",
-            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§19.5.2-19.5.3)]",
-            "  Files: ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav",
-            "  1. Play ch18_robot_contact_slip_impact.wav listening through the steady 85/170/255 Hz servo hum for the crisp high-frequency snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s, then play ch18_voiceguard_estop_workshop.wav focusing on 1.20-1.56 s.",
-            "  2. Contrast the momentary high-kurtosis metallic click (kurtosis ~ 11.2) against the sustained sandy scrape (kurtosis ~ 4.3), and notice how the urgent spoken 'STOP!' cuts through heavy workshop fan noise at +3.0 dB active SNR.",
-            "  3. The high-pass probe attenuates motor hum by about 38 dB. These synthetic input clips do not measure detection or stop latency.",
+            f"[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§19.5.2-19.5.3, shared gain = {gains['embodied_audiovla_pair']:.4f})]",
+            "  Files: ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav (sources: ind_machine_healthy_real.wav + ind_machine_fault_real.wav + zh_male_clean.wav)",
+            f"  1. Play ch18_robot_contact_slip_impact.wav listening through the low-passed real CWRU industrial bearing hum (ind_machine_healthy_real.wav, <500 Hz) for the crisp snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s (derived from real fault bearing texture ind_machine_fault_real.wav), then play ch18_voiceguard_estop_workshop.wav focusing on {cmd_start:.2f}-{cmd_end:.2f} s.",
+            f"  2. Contrast the momentary high-kurtosis impact click (measured hf_kurtosis = {ev_impact['hf_kurtosis']:.2f}, onset {ev_impact['start_s']:.3f} s, duration {ev_impact['duration_ms']:.1f} ms) against the sustained frictional slip (measured hf_kurtosis = {ev_slip['hf_kurtosis']:.2f}, onset {ev_slip['start_s']:.3f} s, duration {ev_slip['duration_ms']:.1f} ms), and notice how the urgent real Mandarin male E-stop utterance (zh_male_clean.wav) cuts through real industrial workshop noise at +{estop_snr:.1f} dB active SNR.",
+            f"  3. The 2 kHz high-pass probe rejects low-frequency actuator hum by {hum_rej:.2f} dB; these real-source test clips illustrate acoustic separation physics and do not measure end-to-end robot detection or stopping latency.",
         ]
     )
 
@@ -450,7 +469,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide(args.lang))
+        print(format_listening_guide(args.lang, output_dir=args.output_dir))
         return 0
 
     if args.check:

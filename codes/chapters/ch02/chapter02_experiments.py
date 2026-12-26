@@ -579,13 +579,22 @@ def _run_e02_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     xattn_pairs = cost_rows[-1]["attn_pairs"]
     if trace:
         for idx, row in enumerate(cost_rows, start=1):
-            print(
-                format_trace_step(
-                    idx,
-                    row["adapter"],
-                    f"tokens={row['audio_tokens']:,} ({row['eff_hz']} Hz), pairs={row['attn_pairs']:,}, self_KV={row['self_kv_mib']} MiB",
+            if lang == "en":
+                print(
+                    format_trace_step(
+                        idx,
+                        row["adapter"],
+                        f"tokens={row['audio_tokens']:,} ({row['eff_hz']} Hz), pairs={row['attn_pairs']:,}, self_KV={row['self_kv_mib']} MiB",
+                    )
                 )
-            )
+            else:
+                print(
+                    format_trace_step(
+                        idx,
+                        f"适配器 {row['adapter']}",
+                        f"音频步数={row['audio_tokens']:,} ({row['eff_hz']} Hz), 注意力对={row['attn_pairs']:,}, 自注意力 KV={row['self_kv_mib']} MiB",
+                    )
+                )
     return {
         "raw_50hz_tokens": cost_rows[0]["audio_tokens"],
         "mlp_12hz_tokens": cost_rows[1]["audio_tokens"],
@@ -612,8 +621,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e02_01,
         section="§2.1.2",
         kernel="ch02/core/stft_mel.py",
-        try_it_zh="对比 HTK (W0=27.89 Hz, N_fft=400 空 4 带) 与 Slaney (W0=46.77 Hz, N_fft=256 空 13 带) 在零填充至 1024 后的修复。",
-        try_it_en="Compare HTK (W0=27.89 Hz, 4 empty at N_fft=400) vs Slaney (W0=46.77 Hz, 13 empty at N_fft=256) rescued by N_fft=1024.",
+        try_it_zh="调节通道数 n_mels（如从默认 128 改为 80 或 192），对比 HTK 与 Slaney 在 N_fft=256/400/512 下的空带数量及 N_fft=1024 修复效果。",
+        try_it_en="Vary n_mels (e.g., 80 or 192 vs. default 128) to compare HTK and Slaney empty filters across N_fft=256/400/512 and N_fft=1024 rescue.",
     ),
     ExerciseSpec(
         id="E02-02",
@@ -664,8 +673,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e02_05,
         section="§2.2.2",
         kernel="ch02/core/receptive_field.py",
-        try_it_zh="核验 31 帧梅尔感受野映射回 16 kHz 波形精确对应 5,200 采样点（325.0 ms）与 160 ms 步移。",
-        try_it_en="Verify 31 Mel frames map to 5,200 waveform samples (325.0 ms RF) with a 160.0 ms hop (6.25 Hz).",
+        try_it_zh="改变二维卷积级数参数 n_stages（默认 4 级对应 31 帧梅尔视野 / 325.0 ms 波形视野），观察帧率与步移的指数变化。",
+        try_it_en="Change n_stages (default 4 -> 31 Mel frames / 325.0 ms waveform RF) to observe how frame rate and hop scale exponentially.",
     ),
     ExerciseSpec(
         id="E02-06",

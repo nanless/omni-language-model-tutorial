@@ -468,7 +468,7 @@ def _check_numeric_schema(number: FigureNumber, metrics: dict[str, Any]) -> int:
 
 _QUICKSTART_DEMO_REL = "codes/chapters/ch00/quickstart_demo.py"
 _PRE_CLI_QUICKSTART_FILE_SHA256 = "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e"
-_POST_CLI_QUICKSTART_FILE_SHA256 = "78d776d7b002bbb3376930f921a1db9d45d56df3b364e7e230e8f34686f858f4"
+_POST_CLI_QUICKSTART_FILE_SHA256 = "38ec70e74f5e78faac83820a7ca1724d4f0f51c1571602a140a3a17c60639303"
 
 _PINNED_QUICKSTART_IMPORTS: frozenset[str] = frozenset({
     "ImportFrom(module='__future__', names=[alias(name='annotations', asname=None)], level=0)",
@@ -484,7 +484,7 @@ _PINNED_QUICKSTART_FUNC_SHAS: dict[str, str] = {
     "_fit_kmeans_deterministic": "671b33837032873de3cd550eb1cd890d3317597ecf3c6703f76e77a1b966ae80",
     "run_quickstart": "86f0a44449be9a42e8e9697346d4facc38a89792c76b75c87bb6703b84a53deb",
     "build_parser": "502531a7130694d6b1d827caa76fd301368a4b25cf8c870d6c380f3dc39bd71d",
-    "_print_report": "f54dac8278381639944c5aaa77cf0e83283f7e80185aa26c58045e19448ad08d",
+    "_print_report": "9c8ec0b31a7665a317d2fa6fb1978f3b458babdbe2f74ffad7e2f06c2dbca65b",
     "main": "2e685637f1fa3fcd1714d5c2b302a82c5b4a90c04236c16f5191eb453fe8a3d2",
 }
 

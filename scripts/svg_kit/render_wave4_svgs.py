@@ -2131,15 +2131,14 @@ def build_ch23_foa_so3() -> tuple[str, SvgCanvas]:
     right_w = avail_w - left_w - col_gap
 
     title = "一阶全景声（FOA）球谐极性与 SO(3) 旋转等变 Wigner-D 交换图（Ch23 §23.4）"
-    subtitle = "左栏对照零阶单极声压 W（旋转标量不变量）与一阶三偶极 Y / Z / X；右栏证明声场物理旋转 R 后编码严格等价于编码后左乘块对角 Wigner-D 矩阵 D^(1)(R)"
+    subtitle = "左栏对照零阶单极声压 W 与一阶三偶极 Y / Z / X；右栏证明声场旋转 R 后编码严格等价于编码后左乘块对角 Wigner-D 矩阵"
     footer = (
-        "群论等变优势：对任意三维旋转 R ∈ SO(3)，AmbiX 通道仅需一次 4×4 正交块对角线性变换（W 不变，Y/Z/X 经 D^(1)(R) 旋转）即可精确同步旋转声场，"
-        "实测等变与声强范数守恒误差均 ≤ 4.5e−16；但若各通道独立非保相压缩引入 ±90° 相移，对应轴向声强即归零崩溃。"
+        "群论等变优势：任意旋转 R ∈ SO(3) 仅需 4×4 正交块对角变换（W 不变，Y/Z/X 经 D^(1)(R) 旋转，误差 ≤ 4.5e−16）；若独立编码引入 ±90° 相移则轴向声强归零。"
     )
 
-    body_h = 548.0
-    footer_lines = wrap_text(footer, avail_w - 28, font_size=10.8)
-    footer_h = max(38.0, len(footer_lines) * 16.0 + 16.0)
+    body_h = 576.0
+    footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
+    footer_h = max(38.0, len(footer_lines) * 16.5 + 16.0)
     total_h = 84.0 + body_h + 14.0 + footer_h + 18.0
 
     c = SvgCanvas(width, total_h, title=title, desc=subtitle)
@@ -2149,40 +2148,38 @@ def build_ch23_foa_so3() -> tuple[str, SvgCanvas]:
     lx, ly, lw, lh = c.card(
         pad_x, y_cur, left_w, body_h,
         header="(a) FOA 零阶单极 W 与一阶三偶极 Y / Z / X 空间极性",
-        color="teal", fill=PALETTE["surface"], header_h=30.0, header_size=11.4,
+        color="teal", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
 
-    # Top tier: 0th-order monopole W (l=0, m=0) full-width banner card
-    w_h = 132.0
+    w_h = 136.0
     c.rect(lx, ly, lw, w_h, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.2, rx=6)
-    c.text(lx + 12, ly + 17, "零阶标量单极（l = 0, m = 0）：ACN 0 · W_FOA 全向声压", size=9.8, fill=SEMANTIC["teal"]["dark"], weight=700)
-    wcx, wcy = lx + 92.0, ly + 78.0
+    c.text(lx + 12, ly + 18, "零阶标量单极（l = 0, m = 0）：ACN 0 · W_FOA 全向声压", size=10.2, fill=SEMANTIC["teal"]["dark"], weight=700)
+    wcx, wcy = lx + 88.0, ly + 80.0
     c.circle(wcx, wcy, 38.0, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=2.0)
     c.text(wcx, wcy, "+1", size=13.5, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(lx + 156, ly + 52, "• 球对称无方向性：Y_0,0(u) ≡ 1", size=9.2, fill=PALETTE["ink_2"], weight=600)
-    c.text(lx + 156, ly + 74, "• 任何 SO(3) 旋转下严格保持 W' = W", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700)
-    c.text(lx + 156, ly + 96, "• 构成块对角矩阵左上 1×1 单位标量块 [ 1 ]", size=9.0, fill=PALETTE["ink_3"])
+    c.text(lx + 148, ly + 52, "• 球对称无方向性：Y_0,0(u) ≡ 1", size=9.8, fill=PALETTE["ink_2"], weight=600)
+    c.text(lx + 148, ly + 76, "• 任何 SO(3) 旋转下严格保持 W' = W", size=9.8, fill=SEMANTIC["teal"]["dark"], weight=700)
+    c.text(lx + 148, ly + 100, "• 构成块对角阵左上 1×1 标量块 [ 1 ]", size=9.6, fill=PALETTE["ink_3"])
 
-    # Middle tier: 1st-order three orthogonal dipoles Y, Z, X (3 equal columns)
     dip_y = ly + w_h + 12.0
-    dip_h = 256.0
+    dip_h = 268.0
     d_gap = 10.0
     dw = (lw - 2 * d_gap) / 3.0
 
     dipoles = [
-        ("ACN 1 · Y", "m = −1（左右）", "uy = cos θ_el sin φ", "左 +1", "右 −1", "horiz", "teal"),
-        ("ACN 2 · Z", "m = 0（上下）", "uz = sin θ_el", "上 +1", "下 −1", "vert", "indigo"),
-        ("ACN 3 · X", "m = +1（前后）", "ux = cos θ_el cos φ", "前 +1", "后 −1", "vert", "green"),
+        ("ACN 1 · Y", "m = −1（左右）", "uy = cosθ sinφ", "左+ / 右−", "horiz", "teal"),
+        ("ACN 2 · Z", "m = 0（上下）", "uz = sinθ", "上+ / 下−", "vert", "indigo"),
+        ("ACN 3 · X", "m = +1（前后）", "ux = cosθ cosφ", "前+ / 后−", "vert", "green"),
     ]
-    for idx, (d_hdr, d_sub, d_eq, pos_l, neg_l, orient, d_col) in enumerate(dipoles):
+    for idx, (d_hdr, d_sub, d_eq, pn_l, orient, d_col) in enumerate(dipoles):
         dx = lx + idx * (dw + d_gap)
         dtok = color_token(d_col)
         c.rect(dx, dip_y, dw, dip_h, fill=PALETTE["panel"], stroke=dtok["border"], stroke_width=1.1, rx=6)
-        c.text(dx + dw / 2.0, dip_y + 18, d_hdr, size=10.0, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
-        c.text(dx + dw / 2.0, dip_y + 36, d_sub, size=8.8, fill=PALETTE["ink_3"], anchor="middle")
+        c.text(dx + dw / 2.0, dip_y + 19, d_hdr, size=10.4, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
+        c.text(dx + dw / 2.0, dip_y + 39, d_sub, size=9.6, fill=PALETTE["ink_3"], anchor="middle")
 
         dcx = dx + dw / 2.0
-        dcy = dip_y + 126.0
+        dcy = dip_y + 132.0
         c.line(dcx - 48, dcy, dcx + 48, dcy, stroke=PALETTE["line"], stroke_width=0.9)
         c.line(dcx, dcy - 54, dcx, dcy + 54, stroke=PALETTE["line"], stroke_width=0.9)
 
@@ -2190,148 +2187,132 @@ def build_ch23_foa_so3() -> tuple[str, SvgCanvas]:
             rl = 26.0
             c.circle(dcx - rl, dcy, rl, fill=dtok["soft"], stroke=dtok["fg"], stroke_width=1.8)
             c.circle(dcx + rl, dcy, rl, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.8)
-            c.text(dcx - rl, dcy, "+1", size=10.0, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
-            c.text(dcx + rl, dcy, "−1", size=10.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+            c.text(dcx - rl, dcy, "+1", size=10.2, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
+            c.text(dcx + rl, dcy, "−1", size=10.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
         else:
             rl = 25.0
             c.circle(dcx, dcy - rl, rl, fill=dtok["soft"], stroke=dtok["fg"], stroke_width=1.8)
             c.circle(dcx, dcy + rl, rl, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.8)
-            c.text(dcx, dcy - rl, "+1", size=10.0, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
-            c.text(dcx, dcy + rl, "−1", size=10.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+            c.text(dcx, dcy - rl, "+1", size=10.2, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
+            c.text(dcx, dcy + rl, "−1", size=10.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
 
-        c.text(dx + dw / 2.0, dip_y + 198, f"{pos_l}  /  {neg_l}", size=8.8, fill=PALETTE["ink_2"], weight=600, anchor="middle")
-        c.text(dx + dw / 2.0, dip_y + 220, d_eq, size=8.4, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
-        c.text(dx + dw / 2.0, dip_y + 240, "l = 1 一阶偶极子", size=8.2, fill=PALETTE["ink_3"], anchor="middle")
+        c.text(dx + dw / 2.0, dip_y + 206, pn_l, size=9.6, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+        c.text(dx + dw / 2.0, dip_y + 229, d_eq, size=9.5, fill=dtok["dark"], weight=700, anchor="middle", mono=True)
+        c.text(dx + dw / 2.0, dip_y + 250, "l = 1 一阶偶极", size=9.5, fill=PALETTE["ink_3"], anchor="middle")
 
-    # Bottom ACN ordering & active intensity invariant strip
     inv_y = dip_y + dip_h + 12.0
     inv_h = lh - (inv_y - ly) - 2.0
     c.rect(lx, inv_y, lw, inv_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.0, rx=6)
-    c.text(lx + 12, inv_y + 18, "AmbiX（ACN / SN3D）编码与有功声强不变量", size=9.4, fill=PALETTE["ink"], weight=700)
-    c.text(lx + 12, inv_y + 42, "b_FOA(u) = [W_FOA, Y, Z, X]^T = [1, uy, uz, ux]^T · S(k,l)", size=8.8, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True)
-    c.text(lx + 12, inv_y + 64, "有功声强协变：I_a' = R·I_a  |  欧氏范数守恒：||I_a'|| = ||I_a||", size=8.8, fill=SEMANTIC["indigo"]["dark"], weight=600, mono=True)
+    c.text(lx + 12, inv_y + 20, "AmbiX（ACN / SN3D）编码与声强不变量", size=10.2, fill=PALETTE["ink"], weight=700)
+    c.text(lx + 12, inv_y + 46, "b_FOA = [W, Y, Z, X]^T = [1, uy, uz, ux]^T · S", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True)
+    c.text(lx + 12, inv_y + 70, "协变 I_a' = R·I_a  |  范数守恒 ||I_a'|| = ||I_a||", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=600, mono=True)
 
     # ---------------- Right Panel: SO(3) Equivariant Commutative Diagram ----------------
     rx0 = pad_x + left_w + col_gap
     rx, ry, rw, rh = c.card(
         rx0, y_cur, right_w, body_h,
-        header="(b) SO(3) 旋转等变交换图与 4×4 块对角 Wigner-D 矩阵结构",
-        color="indigo", fill=PALETTE["surface"], header_h=30.0, header_size=11.4,
+        header="(b) SO(3) 旋转等变交换图与 4×4 块对角 Wigner-D 矩阵",
+        color="indigo", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
 
-    # Top: 2x2 Commutative Diagram
-    cd_h = 286.0
+    cd_h = 294.0
     c.rect(rx, ry, rw, cd_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=1.0, rx=6)
 
-    node_w = 216.0
-    node_h = 84.0
-    x_left = rx + 18.0
-    x_right = rx + rw - node_w - 18.0
-    y_top_n = ry + 26.0
-    y_bot_n = ry + cd_h - node_h - 18.0
+    node_w = 224.0
+    node_h = 88.0
+    x_left = rx + 14.0
+    x_right = rx + rw - node_w - 14.0
+    y_top_n = ry + 22.0
+    y_bot_n = ry + cd_h - node_h - 16.0
 
     def draw_cd_node(nx: float, ny: float, col: str, title_n: str, line1: str, line2: str, arrow_deg: float | None = None) -> None:
         ntok = color_token(col)
         c.rect(nx, ny, node_w, node_h, fill=PALETTE["surface"], stroke=ntok["fg"], stroke_width=1.5, rx=6)
-        c.rect(nx + 1, ny + 1, node_w - 2, 24, fill=ntok["soft"], stroke="none", rx=5)
-        c.text(nx + node_w / 2.0, ny + 13, title_n, size=9.2, fill=ntok["dark"], weight=700, anchor="middle")
+        c.rect(nx + 1, ny + 1, node_w - 2, 25, fill=ntok["soft"], stroke="none", rx=5)
+        c.text(nx + node_w / 2.0, ny + 13.5, title_n, size=9.8, fill=ntok["dark"], weight=700, anchor="middle")
         if arrow_deg is not None:
-            # Mini compass circle on left of node showing physical sound-source rotation
-            mcx, mcy, mr = nx + 28.0, ny + 54.0, 17.0
+            mcx, mcy, mr = nx + 26.0, ny + 56.0, 16.0
             c.circle(mcx, mcy, mr, fill=ntok["tint"], stroke=ntok["border"], stroke_width=1.0)
             rad = math.radians(arrow_deg)
             c.line(mcx, mcy, mcx - mr * 0.8 * math.sin(rad), mcy - mr * 0.8 * math.cos(rad), stroke=ntok["fg"], stroke_width=2.0, arrow_end=col)
-            c.text(nx + 54, ny + 44, line1, size=9.0, fill=PALETTE["ink"], weight=700, mono=True)
-            c.text(nx + 54, ny + 64, line2, size=8.4, fill=PALETTE["ink_3"])
+            c.text(nx + 50, ny + 46, line1, size=9.6, fill=PALETTE["ink"], weight=700, mono=True)
+            c.text(nx + 50, ny + 67, line2, size=9.5, fill=PALETTE["ink_3"])
         else:
-            c.text(nx + node_w / 2.0, ny + 45, line1, size=9.0, fill=PALETTE["ink"], weight=700, anchor="middle", mono=True)
-            c.text(nx + node_w / 2.0, ny + 65, line2, size=8.4, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+            c.text(nx + node_w / 2.0, ny + 47, line1, size=9.6, fill=PALETTE["ink"], weight=700, anchor="middle", mono=True)
+            c.text(nx + node_w / 2.0, ny + 68, line2, size=9.5, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
-    # Top-Left: Physical sound field u
     draw_cd_node(x_left, y_top_n, "teal", "原始物理声场 u ∈ S²", "u = [1, 0, 0]^T", "正前 φ=0° 来波", arrow_deg=0.0)
-    # Top-Right: Physically rotated sound field R·u
-    draw_cd_node(x_right, y_top_n, "amber", "旋转后声场 R·u ∈ S²", "R·u = [0, 1, 0]^T", "绕 Z 轴转 +90° 至正左", arrow_deg=90.0)
-    # Bottom-Left: Encoded FOA b_FOA(u)
-    draw_cd_node(x_left, y_bot_n, "indigo", "AmbiX 编码 b_FOA(u)", "[1, 0, 0, 1]^T · S", "先对原始声场做球谐编码")
-    # Bottom-Right: Equivariant rotated FOA b_FOA(R·u) == D_AmbiX(R) b_FOA(u)
-    draw_cd_node(x_right, y_bot_n, "green", "旋转后编码 b_FOA(R·u)", "[1, 1, 0, 0]^T · S", "= D_AmbiX(R) · b_FOA(u)")
+    draw_cd_node(x_right, y_top_n, "amber", "旋转后声场 R·u ∈ S²", "R·u = [0, 1, 0]^T", "绕 Z 转 +90° 至正左", arrow_deg=90.0)
+    draw_cd_node(x_left, y_bot_n, "indigo", "AmbiX 编码 b_FOA(u)", "[1, 0, 0, 1]^T · S", "先对原声场球谐编码")
+    draw_cd_node(x_right, y_bot_n, "green", "旋转编码 b_FOA(R·u)", "[1, 1, 0, 0]^T · S", "= D_AmbiX(R)·b_FOA(u)")
 
-    # Top horizontal arrow: Physical rotation R
     c.line(x_left + node_w + 4, y_top_n + node_h / 2.0, x_right - 5, y_top_n + node_h / 2.0, stroke=SEMANTIC["amber"]["fg"], stroke_width=2.0, arrow_end="amber")
     mid_cd_x = rx + rw / 2.0
-    c.text(mid_cd_x, y_top_n + node_h / 2.0 - 15, "物理旋转 R ∈ SO(3)", size=8.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(mid_cd_x, y_top_n + node_h / 2.0 + 16, "先转声场（如 R_z(90°)）", size=8.2, fill=PALETTE["ink_3"], anchor="middle")
+    c.text(mid_cd_x, y_top_n + node_h / 2.0 - 16, "物理旋转 R", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    c.text(mid_cd_x, y_top_n + node_h / 2.0 + 16, "先转声场", size=9.5, fill=PALETTE["ink_3"], anchor="middle")
 
-    # Bottom horizontal arrow: Linear block-diagonal Wigner-D rotation
     c.line(x_left + node_w + 4, y_bot_n + node_h / 2.0, x_right - 5, y_bot_n + node_h / 2.0, stroke=SEMANTIC["green"]["fg"], stroke_width=2.0, arrow_end="green")
-    c.text(mid_cd_x, y_bot_n + node_h / 2.0 - 15, "线性矩阵 D_AmbiX(R)", size=8.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(mid_cd_x, y_bot_n + node_h / 2.0 + 16, "通道域直接旋转（免重建）", size=8.2, fill=PALETTE["ink_3"], anchor="middle")
+    c.text(mid_cd_x, y_bot_n + node_h / 2.0 - 16, "左乘 D_AmbiX", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(mid_cd_x, y_bot_n + node_h / 2.0 + 16, "通道域直转", size=9.5, fill=PALETTE["ink_3"], anchor="middle")
 
-    # Left & Right vertical arrows: AmbiX Encoding
     c.line(x_left + node_w / 2.0, y_top_n + node_h + 3, x_left + node_w / 2.0, y_bot_n - 4, stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.9, arrow_end="indigo")
-    c.text(x_left + node_w / 2.0 + 10, (y_top_n + node_h + y_bot_n) / 2.0, "AmbiX 编码", size=8.8, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start")
+    c.text(x_left + node_w / 2.0 + 10, (y_top_n + node_h + y_bot_n) / 2.0, "AmbiX 编码", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start")
 
     c.line(x_right + node_w / 2.0, y_top_n + node_h + 3, x_right + node_w / 2.0, y_bot_n - 4, stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.9, arrow_end="indigo")
-    c.text(x_right + node_w / 2.0 - 10, (y_top_n + node_h + y_bot_n) / 2.0, "AmbiX 编码", size=8.8, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="end")
+    c.text(x_right + node_w / 2.0 - 10, (y_top_n + node_h + y_bot_n) / 2.0, "AmbiX 编码", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="end")
 
-    # Center commutative equality badge
     mid_cd_y = (y_top_n + node_h + y_bot_n) / 2.0
-    c.rect(mid_cd_x - 86, mid_cd_y - 22, 172, 44, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.5, rx=6)
-    c.text(mid_cd_x, mid_cd_y - 6, "严格可交换（两条路径等价）", size=8.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(mid_cd_x, mid_cd_y + 11, "等变误差 ≤ 4.5e−16", size=8.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
+    c.rect(mid_cd_x - 88, mid_cd_y - 23, 176, 46, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.5, rx=6)
+    c.text(mid_cd_x, mid_cd_y - 7, "严格可交换（等价）", size=9.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(mid_cd_x, mid_cd_y + 11, "等变误差 ≤ 4.5e−16", size=9.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
 
     # Bottom: Explicit 4x4 Block-Diagonal Wigner-D Matrix Visualization
     bm_y = ry + cd_h + 12.0
     bm_h = rh - cd_h - 14.0
     c.rect(rx, bm_y, rw, bm_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.0, rx=6)
-    c.text(rx + 12, bm_y + 18, "4×4 块对角旋转矩阵 D_AmbiX(R) ∈ SO(4) 精确分块结构（式 23-39）", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700)
-    c.line(rx + 12, bm_y + 30, rx + rw - 12, bm_y + 30, stroke=PALETTE["line"], stroke_width=0.9)
+    c.text(rx + 12, bm_y + 19, "4×4 块对角旋转矩阵 D_AmbiX(R) ∈ SO(4) 分块结构（式 23-39）", size=10.2, fill=SEMANTIC["indigo"]["dark"], weight=700)
+    c.line(rx + 12, bm_y + 32, rx + rw - 12, bm_y + 32, stroke=PALETTE["line"], stroke_width=0.9)
 
-    # Draw visual 4x4 block matrix on left side of bm box
-    m_x0 = rx + 42.0
-    m_y0 = bm_y + 52.0
-    cs = 32.0
+    m_x0 = rx + 38.0
+    m_y0 = bm_y + 56.0
+    cs = 34.0
     cg = 4.0
     ch_names = ["W", "Y", "Z", "X"]
     for idx_c, cn in enumerate(ch_names):
-        c.text(m_x0 + idx_c * (cs + cg) + cs / 2.0, m_y0 - 11, cn, size=8.6, fill=PALETTE["ink_3"], weight=700, anchor="middle", mono=True)
-        c.text(m_x0 - 12, m_y0 + idx_c * (cs + cg) + cs / 2.0, cn, size=8.6, fill=PALETTE["ink_3"], weight=700, anchor="end", mono=True)
+        c.text(m_x0 + idx_c * (cs + cg) + cs / 2.0, m_y0 - 12, cn, size=9.6, fill=PALETTE["ink_3"], weight=700, anchor="middle", mono=True)
+        c.text(m_x0 - 12, m_y0 + idx_c * (cs + cg) + cs / 2.0, cn, size=9.6, fill=PALETTE["ink_3"], weight=700, anchor="end", mono=True)
 
-    # 1x1 teal block (0,0)
     c.rect(m_x0, m_y0, cs, cs, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.6, rx=4)
-    c.text(m_x0 + cs / 2.0, m_y0 + cs / 2.0, "1", size=10.5, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(m_x0 + cs / 2.0, m_y0 + cs / 2.0, "1", size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
 
-    # Zero off-diagonal blocks (row 0 cols 1..3, and col 0 rows 1..3)
     c.rect(m_x0 + cs + cg, m_y0, 3 * cs + 2 * cg, cs, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=4, dash="3,2")
-    c.text(m_x0 + cs + cg + (3 * cs + 2 * cg) / 2.0, m_y0 + cs / 2.0, "0^T  (无跨阶耦合)", size=8.6, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+    c.text(m_x0 + cs + cg + (3 * cs + 2 * cg) / 2.0, m_y0 + cs / 2.0, "0^T (无跨阶)", size=9.5, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
     c.rect(m_x0, m_y0 + cs + cg, cs, 3 * cs + 2 * cg, fill=PALETTE["surface"], stroke=PALETTE["line"], stroke_width=1.0, rx=4, dash="3,2")
-    c.text(m_x0 + cs / 2.0, m_y0 + cs + cg + (3 * cs + 2 * cg) / 2.0, "0", size=10.0, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+    c.text(m_x0 + cs / 2.0, m_y0 + cs + cg + (3 * cs + 2 * cg) / 2.0, "0", size=10.5, fill=PALETTE["ink_3"], anchor="middle", mono=True)
 
-    # 3x3 Wigner-D block D^(1)(R)
     bx3 = m_x0 + cs + cg
     by3 = m_y0 + cs + cg
     bw3 = 3 * cs + 2 * cg
     c.rect(bx3, by3, bw3, bw3, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.8, rx=5)
-    c.text(bx3 + bw3 / 2.0, by3 + bw3 * 0.36, "D^(1)(R)", size=12.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(bx3 + bw3 / 2.0, by3 + bw3 * 0.58, "P_ACN R P_ACN^T", size=7.8, fill=SEMANTIC["indigo"]["dark"], anchor="middle", mono=True)
-    c.text(bx3 + bw3 / 2.0, by3 + bw3 * 0.78, "3×3 正交旋转块", size=8.4, fill=PALETTE["ink_2"], anchor="middle")
+    c.text(bx3 + bw3 / 2.0, by3 + bw3 * 0.34, "D^(1)(R)", size=12.4, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(bx3 + bw3 / 2.0, by3 + bw3 * 0.58, "P R P^T", size=9.5, fill=SEMANTIC["indigo"]["dark"], anchor="middle", mono=True)
+    c.text(bx3 + bw3 / 2.0, by3 + bw3 * 0.80, "3×3 正交块", size=9.6, fill=PALETTE["ink_2"], anchor="middle")
 
-    # Right explanation list inside bm box
-    ex_x = m_x0 + 4 * cs + 3 * cg + 22.0
-    ex_w = (rx + rw) - ex_x - 12.0
+    ex_x = m_x0 + 4 * cs + 3 * cg + 20.0
+    ex_w = (rx + rw) - ex_x - 10.0
     props = [
-        ("① 阶内封闭：", "零阶声压 W 与一阶偶极 Y/Z/X 严格解耦，旋转永不跨阶混叠。", "teal"),
-        ("② 群同态正交：", "D^(1)(R1·R2) = D^(1)(R1)D^(1)(R2)，det=+1，有功声强模长守恒。", "indigo"),
-        ("③ 工程红线：", "编解码器若逐通道破坏相对相位（Δφ = ±90°），轴向声强立即归零。", "red"),
+        ("① 阶内封闭：", "W 与 Y/Z/X 严格解耦，旋转不跨阶混叠。", "teal"),
+        ("② 群同态正交：", "det=+1，声强模长精确守恒。", "indigo"),
+        ("③ 相位红线：", "若通道引入 ±90° 相移，轴向声强归零。", "red"),
     ]
-    ey_p = bm_y + 42.0
+    ey_p = bm_y + 44.0
     for pt_h, pt_b, pt_c in props:
         ptok = color_token(pt_c)
-        c.text(ex_x, ey_p + 7, pt_h, size=9.2, fill=ptok["dark"], weight=700)
-        pl = wrap_text(pt_b, ex_w - 4, font_size=8.6)
-        hu = c.multiline_text(ex_x, ey_p + 18, pl, size=8.6, line_height=1.34, fill=PALETTE["ink_2"])
-        ey_p += hu + 24.0
+        c.text(ex_x, ey_p + 8, pt_h, size=9.8, fill=ptok["dark"], weight=700)
+        pl = wrap_text(pt_b, ex_w - 4, font_size=9.5)
+        hu = c.multiline_text(ex_x, ey_p + 21, pl, size=9.5, line_height=1.36, fill=PALETTE["ink_2"])
+        ey_p += hu + 26.0
 
     c.draw_footer(footer, y_cur + body_h + 14.0, pad_x=pad_x, color="indigo")
     return c.to_svg(), c

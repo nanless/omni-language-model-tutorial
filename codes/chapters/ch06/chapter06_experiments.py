@@ -95,9 +95,6 @@ def _run_e06_01(*, trace: bool = False, lang: str = "zh") -> dict:
         "spike_steps": det16["entropy_spike_steps"],
         "loop_steps": det16["high_confidence_loop_steps"],
     }
-    if trace:
-        print("题面" if lang == "zh" else "Worked example", "V=16", paper)
-        print("扩展" if lang == "zh" else "Extension", "V=32, p=[0.55, 1/32, 0.97]")
     h_healthy_bits = float(det["entropies_nats"][0]) / ln2
     h_uniform_bits = float(det["entropies_nats"][4]) / ln2
     h_loop_bits = float(det["entropies_nats"][8]) / ln2
@@ -107,13 +104,17 @@ def _run_e06_01(*, trace: bool = False, lang: str = "zh") -> dict:
     )
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "Step entropy H_t (V=32, max=ln 32=3.4657 nats / 5.0 bits)", f"healthy(p=0.55)={det['entropies_nats'][0]:.4f} nats ({h_healthy_bits:.4f} bits), uniform@4={det['entropies_nats'][4]:.4f} nats ({h_uniform_bits:.4f} bits), loop(p=0.97)@8={det['entropies_nats'][8]:.4f} nats ({h_loop_bits:.4f} bits < 0.5 bit)"))
-            print(format_trace_step(2, "Detected anomalies", f"spike_steps={det['entropy_spike_steps']}, high_conf_loop={det['high_confidence_loop_steps']}"))
-            print(format_trace_step(3, "Repetition-aware sampling on recent=[3,1,1]", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f} (hard_masked={rep_fix['hard_masked_token']})"))
+            print(format_trace_step(1, "Worked example (V=16, max=4.0 bits) entropy triad", f"healthy(p=0.72)={paper['nats'][0]:.4f} nats ({paper['bits'][0]:.4f} bits), spike@4(p=0.14)={paper['nats'][1]:.4f} nats ({paper['bits'][1]:.4f} bits), loop@8(p=0.96)={paper['nats'][2]:.4f} nats ({paper['bits'][2]:.4f} bits)"))
+            print(format_trace_step(2, "Worked example (V=16) flagged anomalies", f"spike_steps={paper['spike_steps']}, high_conf_loop={paper['loop_steps']}"))
+            print(format_trace_step(3, "Extension (V=32, max=3.4657 nats / 5.0 bits) step entropy H_t", f"healthy(p=0.55)={det['entropies_nats'][0]:.4f} nats ({h_healthy_bits:.4f} bits), uniform@4={det['entropies_nats'][4]:.4f} nats ({h_uniform_bits:.4f} bits), loop(p=0.97)@8={det['entropies_nats'][8]:.4f} nats ({h_loop_bits:.4f} bits < 0.5 bit)"))
+            print(format_trace_step(4, "Extension (V=32) anomaly detection", f"spike_steps={det['entropy_spike_steps']}, high_conf_loop={det['high_confidence_loop_steps']}"))
+            print(format_trace_step(5, "Repetition-aware sampling on recent=[3,1,1]", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f} (hard_masked={rep_fix['hard_masked_token']})"))
         else:
-            print(format_trace_step(1, "步级香农熵 H_t（V=32，上限 ln 32=3.4657 nats / 5.0 bits）", f"健康(p=0.55)={det['entropies_nats'][0]:.4f} nats ({h_healthy_bits:.4f} bits)，白噪坍缩@4={det['entropies_nats'][4]:.4f} nats ({h_uniform_bits:.4f} bits)，低熵复读(p=0.97)@8={det['entropies_nats'][8]:.4f} nats ({h_loop_bits:.4f} bits < 0.5 bit)"))
-            print(format_trace_step(2, "异常检测结果", f"熵峰步={det['entropy_spike_steps']}，高置信循环步={det['high_confidence_loop_steps']}"))
-            print(format_trace_step(3, "重复感知采样（recent=[3,1,1]）", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f}（硬屏蔽={rep_fix['hard_masked_token']}）"))
+            print(format_trace_step(1, "题面算例（V=16，上限 4.0 bits）三态步级熵", f"健康(p=0.72)={paper['nats'][0]:.4f} nats ({paper['bits'][0]:.4f} bits)，熵峰@4(p=0.14)={paper['nats'][1]:.4f} nats ({paper['bits'][1]:.4f} bits)，复读@8(p=0.96)={paper['nats'][2]:.4f} nats ({paper['bits'][2]:.4f} bits)"))
+            print(format_trace_step(2, "题面算例（V=16）异常步检出", f"熵峰步={paper['spike_steps']}，高置信循环步={paper['loop_steps']}"))
+            print(format_trace_step(3, "扩展算例步级香农熵 H_t（V=32，上限 ln 32=3.4657 nats / 5.0 bits）", f"健康(p=0.55)={det['entropies_nats'][0]:.4f} nats ({h_healthy_bits:.4f} bits)，白噪坍缩@4={det['entropies_nats'][4]:.4f} nats ({h_uniform_bits:.4f} bits)，低熵复读(p=0.97)@8={det['entropies_nats'][8]:.4f} nats ({h_loop_bits:.4f} bits < 0.5 bit)"))
+            print(format_trace_step(4, "扩展算例（V=32）异常检测结果", f"熵峰步={det['entropy_spike_steps']}，高置信循环步={det['high_confidence_loop_steps']}"))
+            print(format_trace_step(5, "重复感知采样（recent=[3,1,1]）", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f}（硬屏蔽={rep_fix['hard_masked_token']}）"))
     return {
         "worked_example": paper,
         "max_entropy_nats": round(det["max_entropy_nats"], 4),
@@ -679,8 +680,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e06_01,
         section="§5.1.3",
         kernel="ch06/core/tts_align_prosody.py",
-        try_it_zh="调整 max_consecutive_same 与 penalty_strength，观察重复感知采样如何把锁死 token 概率清零。",
-        try_it_en="Tune max_consecutive_same and penalty_strength to see hard-masking break repetition lock-in.",
+        try_it_zh="调节低熵复读峰值概率 loop_peak_prob（0.70–0.999，默认 0.97），观察步级熵跌破 0.5 bit 触发复读告警及重复感知采样清零锁死 token。",
+        try_it_en="Sweep loop_peak_prob (0.70-0.999, default 0.97) to watch step entropy drop below 0.5 bit and repetition-aware masking break lock-in.",
     ),
     ExerciseSpec(
         id="E05-02",
@@ -763,8 +764,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e06_07,
         section="§5.2.3",
         kernel="ch06/core/tts_flow_g2p.py",
-        try_it_zh="比较 N=8 下均匀网格与 Sway (s=-1.0) 网格的早期步长密度与多峰积分误差降幅。",
-        try_it_en="Compare uniform vs Sway (s=-1.0) step density near tau=0 and 8-step Euler error reduction.",
+        try_it_zh="调整时间扭曲系数 sway_coef（-1.0 至 1.0，默认 -1.0；0.0 退化为均匀网格），比较 N=8 早期步长密度与多峰积分误差降幅。",
+        try_it_en="Sweep sway_coef (-1.0 to 1.0, default -1.0; 0.0 = uniform grid) to compare early step density and 8-step Euler error reduction.",
     ),
     ExerciseSpec(
         id="E05-08",

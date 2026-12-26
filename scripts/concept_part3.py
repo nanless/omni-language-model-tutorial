@@ -1060,10 +1060,10 @@ def make_fig122_concept_five_stage_training() -> Path:
 
 
 def make_fig123_concept_audio_rl_taxonomy() -> Path:
-    """Ch13 2D Quadrant & Gradient-Mechanism Map (Audio-Native: FlowTTS-GRPO + DiffusionNFT + GRPO/GSPO/DiffRO)."""
+    """Audio RL & Preference 2D Mechanism Map (Gradient/Feedback Path x Credit Granularity)."""
     fig, ax = setup_canvas(
         (12.8, 6.4), (0, 12.8), (0, 6.4),
-        "Ch13 音频强化学习与偏好优化二维机制图谱（采样模式 × 信用与梯度粒度）",
+        "音频强化学习与偏好优化二维机制图谱（梯度/反馈路径 × 信用与优化粒度）",
     )
 
     # 2D Quadrant canvas area: x in [1.06, 12.48], y in [0.88, 5.96]
@@ -1082,20 +1082,20 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     draw_arrow(ax, (x0, y0), (x1 + 0.16, y0), color=PALETTE["ink"], lw=1.7, style="-|>,head_length=6.5,head_width=4.0", zorder=3)
     draw_arrow(ax, (x0, y0), (x0, y1 + 0.16), color=PALETTE["ink"], lw=1.7, style="-|>,head_length=6.5,head_width=4.0", zorder=3)
 
-    # Axis labels
-    ax.text(3.36, 0.52, "离线静态偏好（衔接 Ch12）", ha="center", va="center", fontsize=8.8, fontweight=600, color=PALETTE["blue"])
-    ax.text(9.08, 0.52, "在线策略探索与音频原生 RL（Ch13 主线）", ha="center", va="center", fontsize=8.8, fontweight=600, color=PALETTE["teal"])
-    ax.text(6.77, 0.18, "采样与探索轴：固定离线对 → 在线组采样与流匹配客观验证 →", ha="center", va="center", fontsize=8.2, color=PALETTE["muted"])
+    # Axis labels (strictly consistent with DiffRO differentiable straight-through vs online black-box exploration)
+    ax.text(3.36, 0.54, "免黑盒探索（离线偏好 / 可微直通梯度）", ha="center", va="center", fontsize=8.6, fontweight=600, color=PALETTE["blue"])
+    ax.text(9.08, 0.54, "在线黑盒策略采样与组探索", ha="center", va="center", fontsize=8.6, fontweight=600, color=PALETTE["teal"])
+    ax.text(6.77, 0.18, "梯度与反馈路径轴：离线静对 / 冻结奖励可微直通 → 在线黑盒组采样与流匹配探索 →", ha="center", va="center", fontsize=8.2, color=PALETTE["muted"])
 
-    ax.text(0.50, 2.12, "序列 / Token 级\n黑盒优势信用", ha="center", va="center", fontsize=8.6, fontweight=600,
+    ax.text(0.50, 2.12, "序列 / Token 级\n偏好与优势信用", ha="center", va="center", fontsize=8.6, fontweight=600,
             color=PALETTE["slate"], rotation=90)
-    ax.text(0.50, 4.66, "声学 / 连续流\n精细或可微梯度", ha="center", va="center", fontsize=8.6, fontweight=600,
+    ax.text(0.50, 4.66, "声学 / 连续流\n可微或细粒度门控", ha="center", va="center", fontsize=8.6, fontweight=600,
             color=PALETTE["rust"], rotation=90)
 
     # ---- Quadrant 3 (Bottom-Left): Offline Preference (DPO / SimPO / KTO) ----
     draw_box(ax, 1.32, 1.14, 4.06, 1.98, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.3, rounding=0.10, zorder=4)
     draw_box(
-        ax, 1.46, 2.70, 3.78, 0.34, "DPO / SimPO / KTO（离线偏好）",
+        ax, 1.46, 2.70, 3.78, 0.34, "DPO / SimPO / KTO（离线静态偏好）",
         fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.5, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
     )
     draw_box(ax, 1.54, 1.90, 1.24, 0.60, r"正例 $y_w$" + "\n" + r"$\pi_\theta \uparrow$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=8.2, zorder=5)
@@ -1104,11 +1104,11 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     ax.text(3.35, 2.46, "拉大边际", ha="center", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600, zorder=6)
     ax.text(3.35, 1.44, "闭式消去 Z(x) · 免在线采样 · 受静态数据约束", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=5)
 
-    # ---- Quadrant 2 (Top-Left): DiffRO (Ch13) ----
+    # ---- Quadrant 2 (Top-Left): DiffRO (Differentiable Straight-Through) ----
     draw_box(ax, 1.32, 3.60, 4.06, 2.16, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.35, rounding=0.10, zorder=4)
     draw_box(
-        ax, 1.46, 5.32, 3.78, 0.34, "DiffRO（Ch13 · 离散直通 · CosyVoice 3）",
-        fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+        ax, 1.46, 5.32, 3.78, 0.34, "DiffRO（Gumbel-ST 可微直通 · CosyVoice 3）",
+        fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=8.2, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
     )
     draw_box(ax, 1.48, 4.50, 1.06, 0.58, "Logits\n25 Hz", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.9, fontsize=8.0, zorder=5)
     draw_box(ax, 2.82, 4.50, 1.08, 0.58, "Gumbel\nST", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=8.0, fontweight=600, zorder=5)
@@ -1118,11 +1118,11 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     draw_arrow(ax, (4.70, 4.46), (2.02, 4.46), color=PALETTE["rust"], lw=1.6, ls="--", rad=-0.25, zorder=6)
     ax.text(3.35, 3.92, "反向梯度直穿跳过声码器 · 显著降方差", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["rust"], zorder=6)
 
-    # ---- Quadrant 4 (Bottom-Right): GRPO & GSPO (Ch13) ----
+    # ---- Quadrant 4 (Bottom-Right): GRPO & GSPO ----
     draw_box(ax, 5.94, 1.14, 3.04, 1.98, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=1.3, rounding=0.10, zorder=4)
     draw_box(
-        ax, 6.06, 2.70, 2.80, 0.34, "GRPO（Ch13 · 组相对优势）",
-        fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+        ax, 6.06, 2.70, 2.80, 0.34, "GRPO（组相对优势）",
+        fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
     )
     draw_box(ax, 6.10, 1.94, 0.66, 0.48, "提示\nx", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.85, fontsize=8.0, zorder=5)
     for gy, gcol in [(2.42, PALETTE["teal"]), (2.20, PALETTE["slate"]), (1.98, PALETTE["teal"]), (1.76, PALETTE["rust"])]:
@@ -1133,8 +1133,8 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
 
     draw_box(ax, 9.18, 1.14, 3.12, 1.98, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=1.3, rounding=0.10, zorder=4)
     draw_box(
-        ax, 9.30, 2.70, 2.88, 0.34, "GSPO（Ch13 · 序列几何均值）",
-        fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+        ax, 9.30, 2.70, 2.88, 0.34, "GSPO（序列几何均值）",
+        fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.7, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
     )
     for k, bh in enumerate([0.16, 0.56, 0.14, 0.48, 0.18]):
         ax.add_patch(Rectangle((9.42 + k * 0.23, 1.84), 0.16, bh, fc=PALETTE["rust"] if bh > 0.3 else PALETTE["slate"], ec="none", zorder=5))
@@ -1143,14 +1143,13 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     ax.text(11.57, 2.34, r"$s_j = (\prod \rho_t)^{1/L}$", ha="center", va="center", fontsize=8.1, color=PALETTE["teal"], fontweight=600, zorder=6)
     ax.text(10.74, 1.42, "拉平 MoE 路由尖峰防训崩", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=5)
 
-    # ---- Quadrant 1 (Top-Right): Audio-Native Flow/Diffusion RL + Fine-Grained Gating (Ch13) ----
+    # ---- Quadrant 1 (Top-Right): Audio-Native Flow/Diffusion RL + Fine-Grained Gating ----
     draw_box(ax, 5.94, 3.60, 6.36, 2.16, "", fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.35, rounding=0.10, zorder=4)
     draw_box(
-        ax, 6.08, 5.32, 6.08, 0.34, "Ch13 音频原生流匹配/扩散 RL 与细粒度声学门控",
-        fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=8.4, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
+        ax, 6.08, 5.32, 6.08, 0.34, "音频原生流匹配 / 扩散 RL 与细粒度声学门控",
+        fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.7, fontsize=8.5, text_color="#FFFFFF", rounding=0.06, fontweight=600, zorder=5,
     )
 
-    # Top row inside Q1: Audio-Native FlowTTS-GRPO + DiffusionNFT (side-by-side featured cards)
     draw_box(
         ax, 6.08, 4.44, 2.96, 0.78,
         "FlowTTS-GRPO (Interspeech 2026)\nODE 噪声轨迹 · WER / SIM-o 组优势",
@@ -1164,16 +1163,15 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
         fontweight=600, linespacing=1.25, rounding=0.07, zorder=5,
     )
 
-    # Bottom row inside Q1: DuplexPO + MGRD / AudioRubrics (2-line balanced, zero icon collision)
     draw_box(
         ax, 6.08, 3.70, 2.96, 0.64,
-        "DuplexPO (Ch13)\n打断关键窗掩码 m=1 · 护语义",
+        "DuplexPO（全双工掩码对齐）\n打断关键窗掩码 m=1 · 护语义",
         fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=8.0, text_color=PALETTE["rust"],
         fontweight=600, linespacing=1.22, rounding=0.06, zorder=5,
     )
     draw_box(
         ax, 9.20, 3.70, 2.96, 0.64,
-        "MGRD / AudioRubrics (Ch13)\n声学锚定裁判门控 · MMAR 74.0%",
+        "MGRD / AudioRubrics（声学锚定裁判）\n防文本捷径门控 · MMAR 74.0%",
         fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=8.0, text_color=PALETTE["teal"],
         fontweight=600, linespacing=1.22, rounding=0.06, zorder=5,
     )

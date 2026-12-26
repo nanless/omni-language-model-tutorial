@@ -199,9 +199,11 @@ def _run_e13_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         return round(100.0 * edits / size, 2)
 
     if trace:
+        case_zh = {"equiv": "中英等义标点例", "one_word": "单英文词替换例"}
         for idx, (case, metrics) in enumerate(counts.items(), 1):
             details = " | ".join(f"{k}={n}/{d} ({pct(case, k):.2f}%)" for k, (n, d) in metrics.items())
-            print(format_trace_step(idx, case, details))
+            lbl = case if lang == "en" else case_zh.get(case, f"用例 {case}")
+            print(format_trace_step(idx, lbl, details))
     return {
         "edit_counts": counts,
         "unsafe_cjk_wer_pct": pct("equiv", "unsafe_regex"),
@@ -303,9 +305,14 @@ def _run_e13_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
 
     if trace:
-        print(format_trace_step(1, "DEAF conflict probe", f"acoustic_faith={judge_res['acoustic_faithfulness']:.4f}, text_hijack={judge_res['text_hijack_rate']:.4f}"))
-        print(format_trace_step(2, "AudioJudge one-way bias", f"first_slot_win={judge_res['one_way_first_slot_rate']:.4f}, acc={judge_res['one_way_acc']:.4f}"))
-        print(format_trace_step(3, "Swapped (A,B)+(B,A) consensus", f"flip_rate={judge_res['order_flip_rate']:.4f}, consensus_acc={judge_res['consensus_acc_on_decided']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "DEAF conflict probe", f"acoustic_faith={judge_res['acoustic_faithfulness']:.4f}, text_hijack={judge_res['text_hijack_rate']:.4f}"))
+            print(format_trace_step(2, "AudioJudge one-way bias", f"first_slot_win={judge_res['one_way_first_slot_rate']:.4f}, acc={judge_res['one_way_acc']:.4f}"))
+            print(format_trace_step(3, "Swapped (A,B)+(B,A) consensus", f"flip_rate={judge_res['order_flip_rate']:.4f}, consensus_acc={judge_res['consensus_acc_on_decided']:.4f}"))
+        else:
+            print(format_trace_step(1, "DEAF 声学与文本冲突探针", f"声学忠实度={judge_res['acoustic_faithfulness']:.4f}，文本捷径劫持率={judge_res['text_hijack_rate']:.4f}"))
+            print(format_trace_step(2, "AudioJudge 单向评测首位偏置", f"首位胜率={judge_res['one_way_first_slot_rate']:.4f}，单向准确率={judge_res['one_way_acc']:.4f}"))
+            print(format_trace_step(3, "双向互换 (A,B)+(B,A) 一致集校准", f"顺序翻转率={judge_res['order_flip_rate']:.4f}，一致集准确率升至 {judge_res['consensus_acc_on_decided']:.4f}"))
 
     return {
         "deaf_acoustic_faithfulness": round(judge_res["acoustic_faithfulness"], 4),
@@ -338,11 +345,18 @@ def _run_e13_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
     if trace:
-        print(format_trace_step(1, "Task A (p=0.85) pass^4", res["text_pass4"]))
-        print(format_trace_step(2, "Task B (p=0.796)", f"pass^4={res['voice_frontier_pass4']}, pass^8={res['voice_frontier_pass8']}"))
-        print(format_trace_step(3, "Task C (p=0.38) pass^4", res["voice_mid_pass4"]))
-        print(format_trace_step(4, "VoiceAgentBench macro PF", f"{res['macro_pf_pct']:.4f}%"))
-        print(format_trace_step(5, "p = [1, 0]", f"mean(p^4)={res['two_tasks_pass4']}, mean(p)^4={res['power_of_mean_counterexample']}"))
+        if lang == "en":
+            print(format_trace_step(1, "Task A (p=0.85) pass^4", res["text_pass4"]))
+            print(format_trace_step(2, "Task B (p=0.796)", f"pass^4={res['voice_frontier_pass4']}, pass^8={res['voice_frontier_pass8']}"))
+            print(format_trace_step(3, "Task C (p=0.38) pass^4", res["voice_mid_pass4"]))
+            print(format_trace_step(4, "VoiceAgentBench macro PF", f"{res['macro_pf_pct']:.4f}%"))
+            print(format_trace_step(5, "p = [1, 0]", f"mean(p^4)={res['two_tasks_pass4']}, mean(p)^4={res['power_of_mean_counterexample']}"))
+        else:
+            print(format_trace_step(1, "任务 A (p=0.85) 连续 4 次成功率 pass^4", res["text_pass4"]))
+            print(format_trace_step(2, "任务 B (p=0.796) 多次可靠性衰减", f"pass^4={res['voice_frontier_pass4']}，pass^8={res['voice_frontier_pass8']}"))
+            print(format_trace_step(3, "任务 C (p=0.38) 连续 4 次成功率 pass^4", res["voice_mid_pass4"]))
+            print(format_trace_step(4, "VoiceAgentBench 三任务宏平均填参得分", f"{res['macro_pf_pct']:.4f}%"))
+            print(format_trace_step(5, "Jensen 不等式反例 p=[1, 0]", f"先乘方再平均 mean(p^4)={res['two_tasks_pass4']} vs 先平均再乘方 mean(p)^4={res['power_of_mean_counterexample']}"))
 
     return res
 
@@ -354,9 +368,14 @@ def _run_e13_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     causal_c1 = streaming_rtf_and_latency_audit(4.4, hop_ms=80.0, window_ms=80.0, lookahead_frames=0, concurrency=1)
 
     if trace:
-        print(format_trace_step(1, "C=1 (hop=80ms, win=320ms, LA=2)", f"RTF_hop={c1['rtf_hop']:.4f}, algo_lat={c1['algo_latency_ms']:.1f}ms, causal={c1['strictly_causal']}"))
-        print(format_trace_step(2, "C=6 contention trap", f"RTF_hop={c6['rtf_hop']:.4f} (FAIL!) vs deceptive RTF_win={c6['rtf_window_deceptive']:.4f} (false_pass={c6['deceptive_realtime_false_pass']})"))
-        print(format_trace_step(3, "Strictly causal T-Mimi (LA=0)", f"RTF_hop={causal_c1['rtf_hop']:.4f}, algo_lat={causal_c1['algo_latency_ms']:.1f}ms"))
+        if lang == "en":
+            print(format_trace_step(1, "C=1 (hop=80ms, win=320ms, LA=2)", f"RTF_hop={c1['rtf_hop']:.4f}, algo_lat={c1['algo_latency_ms']:.1f}ms, causal={c1['strictly_causal']}"))
+            print(format_trace_step(2, "C=6 contention trap", f"RTF_hop={c6['rtf_hop']:.4f} (FAIL!) vs deceptive RTF_win={c6['rtf_window_deceptive']:.4f} (false_pass={c6['deceptive_realtime_false_pass']})"))
+            print(format_trace_step(3, "Strictly causal T-Mimi (LA=0)", f"RTF_hop={causal_c1['rtf_hop']:.4f}, algo_lat={causal_c1['algo_latency_ms']:.1f}ms"))
+        else:
+            print(format_trace_step(1, "单路 C=1（帧移 80 ms，窗长 320 ms，前瞻 2 帧）", f"真实 RTF_hop={c1['rtf_hop']:.4f}，算法延迟={c1['algo_latency_ms']:.1f} ms，严格因果={c1['strictly_causal']}"))
+            print(format_trace_step(2, "6 并发资源争用与窗长分母陷阱", f"真实 RTF_hop={c6['rtf_hop']:.4f}（超时失败！）vs 误导性 RTF_win={c6['rtf_window_deceptive']:.4f}（误判达标={c6['deceptive_realtime_false_pass']}）"))
+            print(format_trace_step(3, "严格因果 T-Mimi（0 帧前瞻）对照", f"RTF_hop={causal_c1['rtf_hop']:.4f}，算法延迟={causal_c1['algo_latency_ms']:.1f} ms"))
 
     return {
         "c1_rtf_hop": round(c1["rtf_hop"], 4),
@@ -387,8 +406,9 @@ def _run_e13_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         for idx, (k, r) in enumerate(reports.items(), start=1):
-            reason = r["blockers"][0] if r["blockers"] else (r["warnings"][0] if r["warnings"] else "clean")
-            print(format_trace_step(idx, k, f"{r['overall_verdict']} ({reason})"))
+            reason = r["blockers"][0] if r["blockers"] else (r["warnings"][0] if r["warnings"] else ("clean" if lang == "en" else "四层全绿"))
+            lbl = k if lang == "en" else f"技术栈 {k}"
+            print(format_trace_step(idx, lbl, f"{r['overall_verdict']} ({reason})"))
 
     return {
         "verdicts": verdicts,
@@ -415,7 +435,8 @@ def _run_e13_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         for idx, (k, v) in enumerate(res.items(), start=1):
-            print(format_trace_step(idx, k, v))
+            lbl = k if lang == "en" else f"策略场景 {k}"
+            print(format_trace_step(idx, lbl, v))
 
     return res
 
@@ -435,8 +456,12 @@ def _run_e13_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
 
     if trace:
-        print(format_trace_step(1, "S1 Support Agent", f"rejected={s1['n_rejected']}, pareto={s1['pareto_names']}"))
-        print(format_trace_step(2, "S2 Offline Mobile Edge", f"rejected={s2['n_rejected']}, pareto={s2['pareto_names']}"))
+        if lang == "en":
+            print(format_trace_step(1, "S1 Support Agent", f"rejected={s1['n_rejected']}, pareto={s1['pareto_names']}"))
+            print(format_trace_step(2, "S2 Offline Mobile Edge", f"rejected={s2['n_rejected']}, pareto={s2['pareto_names']}"))
+        else:
+            print(format_trace_step(1, "场景 S1 实时客服智能体", f"硬约束淘汰={s1['n_rejected']} 项，帕累托前沿={s1['pareto_names']}"))
+            print(format_trace_step(2, "场景 S2 离线手机端侧部署", f"硬约束淘汰={s2['n_rejected']} 项，帕累托前沿={s2['pareto_names']}"))
 
     return {
         "s1_rejected": s1["n_rejected"],
@@ -461,8 +486,12 @@ def _run_e13_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
 
     if trace:
-        print(format_trace_step(1, "S3 Studio TTS", f"rejected={s3['n_rejected']}, pareto={s3['pareto_names']}, dominated={list(s3['dominated_by'].keys())}"))
-        print(format_trace_step(2, "S4 Enterprise Meeting ASR", f"rejected={s4['n_rejected']}, pareto={s4['pareto_names']}, dominated={list(s4['dominated_by'].keys())}"))
+        if lang == "en":
+            print(format_trace_step(1, "S3 Studio TTS", f"rejected={s3['n_rejected']}, pareto={s3['pareto_names']}, dominated={list(s3['dominated_by'].keys())}"))
+            print(format_trace_step(2, "S4 Enterprise Meeting ASR", f"rejected={s4['n_rejected']}, pareto={s4['pareto_names']}, dominated={list(s4['dominated_by'].keys())}"))
+        else:
+            print(format_trace_step(1, "场景 S3 商用多语配音 TTS", f"硬约束淘汰={s3['n_rejected']}，前沿={s3['pareto_names']}，被严格支配={list(s3['dominated_by'].keys())}"))
+            print(format_trace_step(2, "场景 S4 私有化会议转写 ASR", f"硬约束淘汰={s4['n_rejected']}，前沿={s4['pareto_names']}，被严格支配={list(s4['dominated_by'].keys())}"))
 
     return {
         "s3_rejected": s3["n_rejected"],
@@ -496,11 +525,18 @@ def _run_e13_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     bt_exact = fit_bradley_terry_mle(w_mat, l2_reg=0.0)
 
     if trace:
-        print(format_trace_step(1, "Tournament matches", int(comparisons.shape[0]), shape=comparisons.shape))
-        print(format_trace_step(2, "MLE Elo scores", [round(float(x), 1) for x in bt_ci["elo"]]))
-        print(format_trace_step(3, "Bootstrap 95% CI widths", [round(float(x), 1) for x in bt_ci["ci_width"]]))
-        print(format_trace_step(4, "KKT gradient ||g||_inf", f"{bt_exact['grad_inf_norm']:.2e}"))
-        print(format_trace_step(5, "CI separability", f"#1 vs #2={bt_ci['adjacent_separable'][0]['ci_separated']}, #2 vs #3={bt_ci['adjacent_separable'][1]['ci_separated']}"))
+        if lang == "en":
+            print(format_trace_step(1, "Tournament matches", int(comparisons.shape[0]), shape=comparisons.shape))
+            print(format_trace_step(2, "MLE Elo scores", [round(float(x), 1) for x in bt_ci["elo"]]))
+            print(format_trace_step(3, "Bootstrap 95% CI widths", [round(float(x), 1) for x in bt_ci["ci_width"]]))
+            print(format_trace_step(4, "KKT gradient ||g||_inf", f"{bt_exact['grad_inf_norm']:.2e}"))
+            print(format_trace_step(5, "CI separability", f"#1 vs #2={bt_ci['adjacent_separable'][0]['ci_separated']}, #2 vs #3={bt_ci['adjacent_separable'][1]['ci_separated']}"))
+        else:
+            print(format_trace_step(1, "两两对决总场次", int(comparisons.shape[0]), shape=comparisons.shape))
+            print(format_trace_step(2, "Bradley-Terry 极大似然 Elo 分数", [round(float(x), 1) for x in bt_ci["elo"]]))
+            print(format_trace_step(3, "200 次自助法 95% 置信区间宽度", [round(float(x), 1) for x in bt_ci["ci_width"]]))
+            print(format_trace_step(4, "KKT 驻点梯度残差 ||g||_inf", f"{bt_exact['grad_inf_norm']:.2e}"))
+            print(format_trace_step(5, "相邻排位置信区间可分性", f"#1 vs #2={bt_ci['adjacent_separable'][0]['ci_separated']}，#2 vs #3={bt_ci['adjacent_separable'][1]['ci_separated']}"))
 
     return {
         "n_matches": int(comparisons.shape[0]),
@@ -517,9 +553,14 @@ def _run_e13_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     cal = proxy_calibration_and_ceiling_audit()
 
     if trace:
-        print(format_trace_step(1, "Synthetic 8-system Spearman", f"UTMOS={cal['full_utmos_spearman']:.4f}, TTSDS2={cal['full_ttsds2_spearman']:.4f}"))
-        print(format_trace_step(2, "Top-4 near-human ceiling", f"UTMOS Spearman={cal['top4_utmos_spearman']:.4f} (inverted!), TTSDS2={cal['top4_ttsds2_spearman']:.4f}"))
-        print(format_trace_step(3, "Linear calibration RMSE", f"all={cal['rmse_linear_all']:.4f}, top4={cal['rmse_linear_top4']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Synthetic 8-system Spearman", f"UTMOS={cal['full_utmos_spearman']:.4f}, TTSDS2={cal['full_ttsds2_spearman']:.4f}"))
+            print(format_trace_step(2, "Top-4 near-human ceiling", f"UTMOS Spearman={cal['top4_utmos_spearman']:.4f} (inverted!), TTSDS2={cal['top4_ttsds2_spearman']:.4f}"))
+            print(format_trace_step(3, "Linear calibration RMSE", f"all={cal['rmse_linear_all']:.4f}, top4={cal['rmse_linear_top4']:.4f}"))
+        else:
+            print(format_trace_step(1, "全部 8 个系统秩相关 Spearman", f"UTMOS={cal['full_utmos_spearman']:.4f}，TTSDS2={cal['full_ttsds2_spearman']:.4f}"))
+            print(format_trace_step(2, "前 4 名近真人高保真天花板区", f"UTMOS Spearman={cal['top4_utmos_spearman']:.4f}（发生秩反转！），TTSDS2={cal['top4_ttsds2_spearman']:.4f}"))
+            print(format_trace_step(3, "线性校准均方根误差 RMSE", f"全集={cal['rmse_linear_all']:.4f}，前 4 名={cal['rmse_linear_top4']:.4f}"))
 
     return {
         "synthetic_systems": cal["systems"],
@@ -554,10 +595,16 @@ def _run_e13_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     small_diag = compute_fad_psd_safe(emb_ref[:8], emb_gen[:8], return_diagnostics=True)
 
     if trace:
-        print(format_trace_step(1, "Analytical Gaussian FAD (d=12)", f"true_FAD={true_fad:.4f}"))
-        print(format_trace_step(2, "Small-sample bias (n=40)", f"FAD(40)={fad_small_n40:.4f} (bias=+{fad_small_n40-true_fad:.4f})"))
-        print(format_trace_step(3, "1/n extrapolated FAD_inf", f"FAD_inf={extrap['fad_inf']:.4f} (err={abs(extrap['fad_inf']-true_fad):.4f}, R^2={extrap['r2_linear_fit']:.4f})"))
-        print(format_trace_step(4, "Rank-deficient n=8 < d=12 guard", f"FAD={small_diag['fad']:.4f}, min_eig={small_diag['min_eig_sym_prod']:.2e}"))
+        if lang == "en":
+            print(format_trace_step(1, "Analytical Gaussian FAD (d=12)", f"true_FAD={true_fad:.4f}"))
+            print(format_trace_step(2, "Small-sample bias (n=40)", f"FAD(40)={fad_small_n40:.4f} (bias=+{fad_small_n40-true_fad:.4f})"))
+            print(format_trace_step(3, "1/n extrapolated FAD_inf", f"FAD_inf={extrap['fad_inf']:.4f} (err={abs(extrap['fad_inf']-true_fad):.4f}, R^2={extrap['r2_linear_fit']:.4f})"))
+            print(format_trace_step(4, "Rank-deficient n=8 < d=12 guard", f"FAD={small_diag['fad']:.4f}, min_eig={small_diag['min_eig_sym_prod']:.2e}"))
+        else:
+            print(format_trace_step(1, "12 维高斯分布解析真值 FAD", f"真值 FAD={true_fad:.4f}"))
+            print(format_trace_step(2, "小样本正偏置陷阱 (n=40)", f"FAD(40)={fad_small_n40:.4f}（虚高偏置 +{fad_small_n40-true_fad:.4f}）"))
+            print(format_trace_step(3, "1/n 线性外推无偏估计 FAD_inf", f"FAD_inf={extrap['fad_inf']:.4f}（与真值误差={abs(extrap['fad_inf']-true_fad):.4f}，R^2={extrap['r2_linear_fit']:.4f}）"))
+            print(format_trace_step(4, "秩亏小样本 n=8 < d=12 半正定截断保护", f"FAD={small_diag['fad']:.4f}，最小对称特征值={small_diag['min_eig_sym_prod']:.2e}"))
 
     return {
         "true_fad": round(true_fad, 4),
@@ -587,8 +634,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§15.3.1",
         "kernel": "ch14/core/text_normalization.py",
-        "try_it_zh": "把静音重复词从 4 次增至 8 次，观察 WER 突破 100% 且呈线性无界增长。",
-        "try_it_en": "Double the silence-loop repetitions and observe WER exceed 100% unboundedly.",
+        "try_it_zh": "把静音重复次数参数 halluc_repeats 从 4 增至 8，观察 WER 突破 100% 且呈线性无界增长。",
+        "try_it_en": "Raise halluc_repeats from 4 to 8 and observe WER exceed 100% unboundedly.",
         "fn": _run_e13_01,
     },
     {
@@ -704,8 +751,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§15.5.1",
         "kernel": "ch14/core/license_and_selection.py",
-        "try_it_zh": "将 NeMo-Sortformer 替换为 NeMo-Streaming-Sortformer-v2，观察会议栈从 BLOCK 变为 WARN 可商用。",
-        "try_it_en": "Swap NeMo-Sortformer for NeMo-Streaming-Sortformer-v2 to flip the meeting stack from BLOCK to shippable.",
+        "try_it_zh": "调节年营收阈值 revenue_arr_usd 与端侧开关 on_device_edge（如 True），观察八套真实开源技术栈的商用闸门判定切换。",
+        "try_it_en": "Sweep revenue_arr_usd and toggle on_device_edge (e.g., true) to watch commercial license gate verdicts flip across the 8 real-world stacks.",
         "fn": _run_e13_10,
     },
     {

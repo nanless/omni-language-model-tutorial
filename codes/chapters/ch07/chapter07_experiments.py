@@ -336,14 +336,17 @@ def _run_e07_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sc_probe = text_shortcut_conflict_probe(za, zl, alpha_grid=(0.0, 0.35, 0.50, 0.70, 1.0))
 
     if trace:
+        pred_summary = ", ".join(f"alpha={k}->{v}" for k, v in sc_probe["preds_by_alpha"].items())
         if lang == "en":
             print(format_trace_step(1, "Acoustic logits [angry, happy, neutral]", za))
             print(format_trace_step(2, "Lexical logits [angry, happy, neutral]", zl))
-            print(format_trace_step(3, "Eq. (7-10) critical flip threshold alpha*", f"3.2 / (3.2 + 4.0) = {sc_probe['critical_alpha_star']:.4f}; preds={sc_probe['preds_by_alpha']}"))
+            print(format_trace_step(3, "Eq. (7-6) critical lexical-flip threshold alpha*", f"3.2 / (3.2 + 4.0) = {sc_probe['critical_alpha_star']:.4f}"))
+            print(format_trace_step(4, "Predicted class across fusion weights", f"{pred_summary} (flips to lexical shortcut once alpha > alpha*)"))
         else:
             print(format_trace_step(1, "声学韵律 logits [愤怒反讽, 开心, 中性]", za))
             print(format_trace_step(2, "文本字面 logits [愤怒反讽, 开心, 中性]", zl))
-            print(format_trace_step(3, "式(7-10) 临界翻转权重 alpha*", f"3.2 / (3.2 + 4.0) = {sc_probe['critical_alpha_star']:.4f}; 预测={sc_probe['preds_by_alpha']}"))
+            print(format_trace_step(3, "式(7-6) 临界翻转权重 alpha*", f"3.2 / (3.2 + 4.0) = {sc_probe['critical_alpha_star']:.4f}"))
+            print(format_trace_step(4, "不同融合权重下的预测类别", f"{pred_summary}（权重跨过 alpha* 即被字面捷径劫持）"))
 
     return {
         "true_acoustic_cls": sc_probe["true_acoustic_cls"],
@@ -386,8 +389,10 @@ def _run_e07_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         for idx, (ln, an_v, am_v) in enumerate(zip(grid, inv["acc_naive"], inv["acc_mgrd"]), start=1):
-            lbl = f"L={ln}"
-            print(format_trace_step(idx, lbl, f"naive_acc={an_v:.4f}, mgrd_acc={am_v:.4f}, gap={am_v-an_v:+.4f}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"CoT length L={ln}", f"naive_acc={an_v:.4f}, mgrd_acc={am_v:.4f}, gap={am_v-an_v:+.4f}"))
+            else:
+                print(format_trace_step(idx, f"思维链长度 L={ln}", f"朴素 CoT={an_v:.4f}，MGRD={am_v:.4f}，差距={am_v-an_v:+.4f}"))
 
     return {
         "naive_peak_length": inv["naive_peak_length"],
@@ -434,9 +439,19 @@ def _run_e07_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     spk = curves["speaker"]
 
     if trace:
+        zh_names = {
+            "acoustic": "声学特征探针",
+            "prosody": "韵律特征探针",
+            "phonetic": "音素特征探针",
+            "semantic": "语义特征探针",
+            "speaker": "说话人特征探针",
+        }
         for idx, attr in enumerate(("acoustic", "prosody", "phonetic", "semantic", "speaker"), start=1):
             pk = int(np.argmax(curves[attr])) + 1
-            print(format_trace_step(idx, f"{attr} probe", f"peak=L{pk} ({max(curves[attr]):.4f}), L1={curves[attr][0]:.3f}, L7={curves[attr][6]:.3f}, L12={curves[attr][11]:.3f}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"{attr} probe", f"peak=L{pk} ({max(curves[attr]):.4f}), L1={curves[attr][0]:.3f}, L7={curves[attr][6]:.3f}, L12={curves[attr][11]:.3f}"))
+            else:
+                print(format_trace_step(idx, zh_names[attr], f"峰值=第 {pk} 层 ({max(curves[attr]):.4f})，L1={curves[attr][0]:.3f}，L7={curves[attr][6]:.3f}，L12={curves[attr][11]:.3f}"))
 
     return {
         "acoustic_peak_layer": int(np.argmax(curves["acoustic"])) + 1,
@@ -568,8 +583,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         section="§7.1.1",
         kernel="ch07/core/clap_infonce_ser.py",
-        try_it_zh="将温度 T 从 0.5 改小至 0.07，观察 2x2 损失与互信息下界如何快速趋近 ln(2)。",
-        try_it_en="Lower temperature from 0.5 to 0.07 and watch MI lower bound approach ln(2).",
+        try_it_zh="将温度参数 temperature 从 0.10 调小至 0.05 或调大至 0.50，观察对称 InfoNCE 损失与互信息下界如何变化。",
+        try_it_en="Sweep temperature (e.g., 0.05 to 0.50 vs. default 0.10) and watch symmetric InfoNCE loss and MI lower bound shift.",
         fn=_run_e07_01,
     ),
     ExerciseSpec(
@@ -763,8 +778,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="mechanistic_toy",
         section="§7.5.4",
         kernel="ch07/core/interp_probing_patching.py",
-        try_it_zh="把 AudioSAE 干预系数 scale 从 -0.15 改为 +1.0 验证零扰动恒等极限。",
-        try_it_en="Set AudioSAE steering scale to +1.0 to verify exact identity preservation.",
+        try_it_zh="调整 SARSteer 干预步长 eta（0.1–3.0，默认 1.0），对比朴素引导漂移与安全子空间正交投影的零漂移保护。",
+        try_it_en="Sweep SARSteer steering strength eta (0.1-3.0, default 1.0) to contrast naive benign drift vs. orthogonal zero-drift projection.",
         fn=_run_e07_16,
     ),
 )

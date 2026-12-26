@@ -952,14 +952,14 @@ def _side_thinker_talker(c: SvgCanvas, x: float, y: float, w: float, h: float) -
     c.text(x + 12, y + 20, "大脑 · Thinker（大参数多模态 LLM，如 7B–30B）", size=11.4, fill=SEMANTIC["indigo"]["dark"], weight=700)
     c.text(x + 12, y + 40, "• 统一理解音频 / 文本 / 视频输入，负责深层推理、工具调用与文本 token 生成。", size=10.1, fill=PALETTE["ink_2"])
     c.text(x + 12, y + 58, "• 关键防线：隔离高频声学重建梯度，保护数学/代码推理免受“语音税”侵蚀。", size=10.1, fill=PALETTE["ink_2"])
-    svg_badge(c, x + w - 10, y + 20, "专注理解与推理", color="indigo", font_size=9.2, anchor="end")
+    svg_badge(c, x + w - 10, y + 20, "专注理解与推理", color="indigo", font_size=9.8, anchor="end")
 
     # Stream interface arrow between Thinker and Talker
     mid_y1 = y + 4 + th_h
     mid_y2 = mid_y1 + 34
     cx = x + w * 0.50
     c.line(cx, mid_y1 + 2, cx, mid_y2 - 3, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.0, arrow_end="teal")
-    svg_badge(c, cx + 10, (mid_y1 + mid_y2) / 2.0, "隐状态 h_t + 实时文本流（单向隔离梯度）", color="teal", font_size=9.4, anchor="start", mono=False)
+    svg_badge(c, cx + 10, (mid_y1 + mid_y2) / 2.0, "隐状态 h_t + 实时文本流（单向隔离梯度）", color="teal", font_size=9.8, anchor="start", mono=False)
 
     # Bottom mouth: Talker (Lightweight Speech Head + Vocoder)
     tk_h = 84.0
@@ -967,7 +967,7 @@ def _side_thinker_talker(c: SvgCanvas, x: float, y: float, w: float, h: float) -
     c.text(x + 12, mid_y2 + 18, "小脑 / 发声口 · Talker（轻量语音头 + 因果声码器）", size=11.4, fill=SEMANTIC["green"]["dark"], weight=700)
     c.text(x + 12, mid_y2 + 38, "• 边接收 Thinker 隐态边因果预测低帧率声学码本，支持首词即出声（低 TTFA）。", size=10.1, fill=PALETTE["ink_2"])
     c.text(x + 12, mid_y2 + 56, "• 可独立量化与部署拆分（Thinker Prefill 算力密集 vs Talker 带宽密集）。", size=10.1, fill=PALETTE["ink_2"])
-    svg_badge(c, x + w - 10, mid_y2 + 18, "低延迟流式发声", color="green", font_size=9.2, anchor="end")
+    svg_badge(c, x + w - 10, mid_y2 + 18, "低延迟流式发声", color="green", font_size=9.8, anchor="end")
 
     # Compact tradeoff strip at bottom
     cmp_y = mid_y2 + tk_h + 12
@@ -978,21 +978,21 @@ def _side_thinker_talker(c: SvgCanvas, x: float, y: float, w: float, h: float) -
 
 
 def build_ch06_multistream_delay() -> tuple[str, SvgCanvas]:
-    # 4 codebooks (q=1..4) x 7 time steps showing classic 1-step Delay Pattern staircase
-    row_labels = ["CB1 语义 (d=0)", "CB2 残差 (d=1)", "CB3 残差 (d=2)", "CB4 细节 (d=3)"]
-    col_labels = ["t=1", "t=2", "t=3", "t=4", "t=5", "t=6", "t=7"]
+    # 4 codebooks (q=1..4) x 7 autoregressive steps (s=1..7) showing classic 1-step Delay Pattern staircase
+    row_labels = ["CB1 语义 (Δ=0)", "CB2 残差 (Δ=1)", "CB3 残差 (Δ=2)", "CB4 细节 (Δ=3)"]
+    col_labels = ["s=1", "s=2", "s=3", "s=4", "s=5", "s=6", "s=7"]
     row_colors = ["teal", "amber", "indigo", "green"]
 
     cells: list[list[MatrixCell]] = []
     for q in range(4):
         row: list[MatrixCell] = []
-        for t in range(7):
-            src_frame = t + 1 - q
+        for s_idx in range(7):
+            src_frame = s_idx + 1 - q
             if src_frame < 1 or src_frame > 4:
                 row.append(MatrixCell("PAD", color="slate", filled=False, dashed=True))
             else:
-                # Highlight the full active parallel column t=4 (index 3)
-                is_diag_step = (t == 3)
+                # Highlight the full active parallel column s=4 (index 3)
+                is_diag_step = (s_idx == 3)
                 row.append(
                     MatrixCell(
                         f"a({src_frame},{q+1})",
@@ -1008,8 +1008,8 @@ def build_ch06_multistream_delay() -> tuple[str, SvgCanvas]:
         row_labels,
         col_labels,
         cells,
-        matrix_heading="(a) Delay Pattern 4×4 阶梯对齐（实心列 t=4 同步并行预测）",
-        matrix_note="每层码本依次右移 1 步（d_q = q - 1）：t=4 一步内并行吐出 [a(4,1), a(3,2), a(2,3), a(1,4)]，把串行 4×T 步压回 T+3 步；代价是额外 Q-1=3 帧启动延迟。",
+        matrix_heading="(a) Delay Pattern 4×4 阶梯对齐（实心列 s=4 同步并行预测）",
+        matrix_note="每层码本依次右移 1 步（Δ = q - 1）：s=4 一步内并行吐出 [a(4,1), a(3,2), a(2,3), a(1,4)]，把串行 4×T 步压回 T+3 步；代价是额外 Q-1=3 帧启动延迟。",
         side_heading="(b) Thinker–Talker 双脑解耦（Qwen2.5 / 3 / 3.5-Omni 范式）",
         side_color="indigo",
         side_fn=_side_thinker_talker,
@@ -1022,7 +1022,7 @@ def build_ch06_multistream_delay() -> tuple[str, SvgCanvas]:
             ("双脑理解/推理主干", "indigo"),
             ("低延迟发声头", "green"),
         ],
-        footer="核心对比：Delay Pattern 用 1 套 Transformer 靠错位阶梯兼顾粗→细条件依赖与并行效率；Thinker–Talker 则把语言智商与声学发声彻底解耦，兼顾防遗忘与拆分部署。",
+        footer="核心对比：Delay Pattern 用 1 套主干靠错位阶梯兼顾条件依赖与并行效率；Thinker–Talker 把语言推理与声学发声彻底解耦，兼顾防遗忘与拆分部署。",
         footer_color="indigo",
         width=1140.0,
         cell_h=44.0,

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 622" width="1140" height="622" role="img" aria-label="Vocoder Checkerboard Artifacts (Stamp Overlap) vs Vocos Frequency-Domain iSTFT (Ch03 §3.5.1)">
+  <title>Vocoder Checkerboard Artifacts (Stamp Overlap) vs Vocos Frequency-Domain iSTFT (Ch03 §3.5.1)</title>
+  <desc>Left: Transposed conv K=5, S=2 uneven overlap vs K=4, S=2 flat; Right: Vocos bypasses time-domain upsampling via iSTFT</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="620.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Vocoder Checkerboard Artifacts (Stamp Overlap) vs Vocos Frequency-Domain iSTFT (Ch03 §3.5.1)</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: Transposed conv K=5, S=2 uneven overlap vs K=4, S=2 flat; Right: Vocos bypasses time-domain upsampling via iSTFT</text>
+  <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
+  <rect x="22" y="80" width="576" height="468" fill="#FFFFFF" rx="7" stroke="#E8C38A" stroke-width="1.35" />
+  <rect x="23" y="81" width="574" height="32" fill="#B45309" rx="6" />
+  <rect x="23" y="106" width="574" height="7" fill="#B45309" />
+  <text x="310" y="97" font-size="11.8" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) Transposed-Conv Stamp Overlap (Stride S = 2 · Interior n = 4..8)</text>
+  <rect x="34" y="128" width="552" height="196" fill="#FAF8F3" rx="6" stroke="#E9A9A4" stroke-width="1.2" />
+  <text x="46" y="146" font-size="11" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1. K=5, S=2 (S ∤ K) → 3,2,3,2,3</text>
+  <rect x="466.39" y="136.75" width="109.61" height="18.5" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1" />
+  <text x="521.19" y="146" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Uneven · Buzz</text>
+  <rect x="254.67" y="160" width="195.83" height="152" fill="#FFF6F5" rx="4" stroke="#E9A9A4" stroke-width="1" stroke-dasharray="4,3" />
+  <text x="90" y="173" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=0</text>
+  <rect x="99" y="166" width="193.83" height="13" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.1" />
+  <text x="90" y="191" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=1</text>
+  <rect x="177.33" y="184" width="193.83" height="13" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.1" />
+  <text x="90" y="209" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=2</text>
+  <rect x="255.67" y="202" width="193.83" height="13" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.1" />
+  <text x="90" y="227" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=3</text>
+  <rect x="334" y="220" width="193.83" height="13" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.1" />
+  <text x="90" y="245" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=4</text>
+  <rect x="412.33" y="238" width="154.67" height="13" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.1" />
+  <text x="90" y="286" font-size="10.5" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Count m</text>
+  <rect x="103" y="290.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="117.58" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="142.17" y="290.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="156.75" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="181.33" y="279" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="195.92" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="220.5" y="279" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="235.08" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="259.67" y="267.5" width="29.17" height="34.5" fill="#B42318" rx="2" fill-opacity="0.88" />
+  <text x="274.25" y="313" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3</text>
+  <rect x="298.83" y="279" width="29.17" height="23" fill="#B42318" rx="2" fill-opacity="0.88" />
+  <text x="313.42" y="313" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="338" y="267.5" width="29.17" height="34.5" fill="#B42318" rx="2" fill-opacity="0.88" />
+  <text x="352.58" y="313" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3</text>
+  <rect x="377.17" y="279" width="29.17" height="23" fill="#B42318" rx="2" fill-opacity="0.88" />
+  <text x="391.75" y="313" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="416.33" y="267.5" width="29.17" height="34.5" fill="#B42318" rx="2" fill-opacity="0.88" />
+  <text x="430.92" y="313" font-size="10.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3</text>
+  <rect x="455.5" y="279" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="470.08" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="494.67" y="279" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="509.25" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="533.83" y="290.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="548.42" y="313" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="34" y="340" width="552" height="196" fill="#FAF8F3" rx="6" stroke="#92CCB1" stroke-width="1.2" />
+  <text x="46" y="358" font-size="11" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2. K=4, S=2 (S | K) → 2,2,2,2,2</text>
+  <rect x="479.53" y="348.75" width="96.47" height="18.5" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1" />
+  <text x="527.77" y="358" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Flat · Clean</text>
+  <rect x="254.67" y="372" width="195.83" height="152" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="1" stroke-dasharray="4,3" />
+  <text x="90" y="385" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=0</text>
+  <rect x="99" y="378" width="154.67" height="13" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
+  <text x="90" y="403" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=1</text>
+  <rect x="177.33" y="396" width="154.67" height="13" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
+  <text x="90" y="421" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=2</text>
+  <rect x="255.67" y="414" width="154.67" height="13" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
+  <text x="90" y="439" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=3</text>
+  <rect x="334" y="432" width="154.67" height="13" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
+  <text x="90" y="457" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t=4</text>
+  <rect x="412.33" y="450" width="154.67" height="13" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
+  <text x="90" y="498" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Count m</text>
+  <rect x="103" y="502.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="117.58" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="142.17" y="502.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="156.75" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="181.33" y="491" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="195.92" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="220.5" y="491" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="235.08" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="259.67" y="491" width="29.17" height="23" fill="#1F6F4A" rx="2" fill-opacity="0.88" />
+  <text x="274.25" y="525" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="298.83" y="491" width="29.17" height="23" fill="#1F6F4A" rx="2" fill-opacity="0.88" />
+  <text x="313.42" y="525" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="338" y="491" width="29.17" height="23" fill="#1F6F4A" rx="2" fill-opacity="0.88" />
+  <text x="352.58" y="525" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="377.17" y="491" width="29.17" height="23" fill="#1F6F4A" rx="2" fill-opacity="0.88" />
+  <text x="391.75" y="525" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="416.33" y="491" width="29.17" height="23" fill="#1F6F4A" rx="2" fill-opacity="0.88" />
+  <text x="430.92" y="525" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="455.5" y="491" width="29.17" height="23" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="470.08" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2</text>
+  <rect x="494.67" y="502.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="509.25" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="533.83" y="502.5" width="29.17" height="11.5" fill="#B8B09E" rx="2" fill-opacity="0.45" />
+  <text x="548.42" y="525" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <rect x="616" y="80" width="502" height="468" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
+  <rect x="617" y="81" width="500" height="32" fill="#0F6A73" rx="6" />
+  <rect x="617" y="106" width="500" height="7" fill="#0F6A73" />
+  <text x="867" y="97" font-size="11.8" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Vocos / HiFTNet Bypass: Low-Rate Complex Spectrum + iSTFT</text>
+  <rect x="628" y="132" width="478" height="72" fill="#F8F7FC" rx="7" stroke="#5B4B9A" stroke-width="1.5" />
+  <text x="867" y="156" font-size="11.5" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1. ConvNeXt / Transformer Backbone (Low Rate)</text>
+  <text x="867" y="182" font-size="10.8" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Zero time-domain transposed conv → avoids uneven overlap</text>
+  <line x1="787" y1="204" x2="757" y2="236" stroke="#0F6A73" stroke-width="2" marker-end="url(#arrow-teal)" />
+  <line x1="947" y1="204" x2="977" y2="236" stroke="#B45309" stroke-width="2" marker-end="url(#arrow-amber)" />
+  <rect x="628" y="240" width="231" height="136" fill="#F2F9FA" rx="7" stroke="#0F6A73" stroke-width="1.4" />
+  <text x="743.5" y="264" font-size="11.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2A. Log-Mag Head â</text>
+  <text x="743.5" y="292" font-size="11.2" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">exp(â[k, l])</text>
+  <path d="M 652 348.39 L 668 338.25 L 684 324.72 L 700 317.96 L 716 324.32 L 732 335.93 L 748 340.3 L 764 335.55 L 780 331.79 L 796 336.85 L 812 345.91 L 828 351.68" fill="none" stroke="#0F6A73" stroke-width="2.2" />
+  <rect x="875" y="240" width="231" height="136" fill="#FFF9F0" rx="7" stroke="#B45309" stroke-width="1.4" />
+  <text x="990.5" y="264" font-size="11.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2B. Unit-Circle (cos, sin)</text>
+  <circle cx="990.5" cy="324" r="34" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6" />
+  <line x1="948.5" y1="324" x2="1032.5" y2="324" stroke="#B8B09E" stroke-width="1" />
+  <line x1="990.5" y1="284" x2="990.5" y2="364" stroke="#B8B09E" stroke-width="1" />
+  <line x1="990.5" y1="324" x2="1014.98" y2="300.54" stroke="#B45309" stroke-width="2" marker-end="url(#arrow-amber)" />
+  <text x="990.5" y="366" font-size="10.5" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">No ±π wrap jump</text>
+  <line x1="743.5" y1="376" x2="823" y2="408" stroke="#1F6F4A" stroke-width="2" marker-end="url(#arrow-green)" />
+  <line x1="990.5" y1="376" x2="911" y2="408" stroke="#1F6F4A" stroke-width="2" marker-end="url(#arrow-green)" />
+  <rect x="628" y="412" width="478" height="128" fill="#F3FAF6" rx="7" stroke="#1F6F4A" stroke-width="1.6" />
+  <text x="867" y="436" font-size="11.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3. One-Step iSTFT + Persistent OLA Tail Cache</text>
+  <text x="867" y="464" font-size="10.8" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">X̂ = exp(â)·(cos φ + j·sin φ) → Clean Waveform</text>
+  <rect x="646" y="484" width="442" height="42" fill="#FFFFFF" rx="5" stroke="#92CCB1" stroke-width="1.1" />
+  <text x="867" y="505" font-size="10.5" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Streaming tail L_tail = N_fft − H = 768 pts (48 ms @ 16 kHz)</text>
+  <rect x="22" y="562" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="562" width="4.5" height="34" fill="#0F6A73" rx="2" />
+  <text x="37" y="579" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Rule: Time-domain transposed conv requires S | K (e.g., K=2S) plus anti-aliased Snake; Vocos/HiFTNet predicts spectra at low rate + iSTFT to avoid checkerboards.</tspan></text>
+</svg>

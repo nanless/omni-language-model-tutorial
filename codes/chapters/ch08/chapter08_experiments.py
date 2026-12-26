@@ -416,7 +416,10 @@ def _run_e08_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         lag_errs.append(err)
         human_flags[f"{int(lag):+d}ms"] = bool(est["within_human_tolerance"])
         if trace:
-            print(format_trace_step(idx, f"True lag (audio-video) {lag:+.0f} ms", f"est={est['offset_ms']:+.3f} ms (err={err:.4f} ms), Delta_AV={est['delta_av_ms']:+.3f} ms, ITU[-125,+45]={est['within_human_tolerance']}"))
+            if lang == "en":
+                print(format_trace_step(idx, f"True lag (audio-video) {lag:+.0f} ms", f"est={est['offset_ms']:+.3f} ms (err={err:.4f} ms), Delta_AV={est['delta_av_ms']:+.3f} ms, ITU[-125,+45]={est['within_human_tolerance']}"))
+            else:
+                print(format_trace_step(idx, f"真实音画偏移 (音-视) {lag:+.0f} ms", f"估计值={est['offset_ms']:+.3f} ms (误差={err:.4f} ms)，Delta_AV={est['delta_av_ms']:+.3f} ms，满足 ITU[-125,+45]={est['within_human_tolerance']}"))
 
     return {
         "max_estimation_err_ms": round(max(lag_errs), 4),
@@ -660,8 +663,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="mechanistic_toy",
         section="§8.1.3",
         kernel="ch08/core/flow_matching_dit.py",
-        try_it_zh="对比弯曲 VP 上 4 步 Euler 与 4 步中点法的误差降幅（二阶 O(dt^2) 优势）。",
-        try_it_en="Compare 4-step Euler vs 4-step Midpoint error on curved VP trajectories.",
+        try_it_zh="调节 ODE 积分步数 n_steps（可选 2/4/8/16，默认 4），对比弯曲 VP 上 Euler 与中点法的二阶 O(dt^2) 误差降幅。",
+        try_it_en="Sweep ODE step count n_steps (2, 4, 8, or 16; default 4) to compare Euler vs. Midpoint error on curved VP trajectories.",
         fn=_run_e08_03,
     ),
     ExerciseSpec(
@@ -686,8 +689,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         section="§8.1.3",
         kernel="ch08/core/flow_matching_dit.py",
-        try_it_zh="固定 w_1=3.0 观察 w_2 从 3 升至 10 时 clip_distortion 如何急剧攀升。",
-        try_it_en="Hold w_1=3.0 and watch clip_distortion spike as w_2 climbs from 3 to 10.",
+        try_it_zh="调节等权重引导强度 w_eq（1.0–10.0，默认 4.0）验证 Dual-CFG 收缩恒等式，并观察高引导下的削波失真攀升。",
+        try_it_en="Sweep equal guidance strength w_eq (1.0-10.0, default 4.0) to verify the Dual-CFG telescoping identity and clipping distortion spike.",
         fn=_run_e08_05,
     ),
     ExerciseSpec(

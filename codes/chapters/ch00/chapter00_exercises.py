@@ -283,8 +283,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e00_01,
         section="§0.1.2",
         kernel="ch00/core/math_foundations.py",
-        try_it_zh="将语音峰均比 CF_dB 从 12 dB 改为 15 dB，观察有效信噪比下降幅度。",
-        try_it_en="Raise crest factor CF_dB from 12 dB to 15 dB and observe effective SQNR drop.",
+        try_it_zh="调整语音峰均比参数 cf_db（如从 12.0 改为 15.0 dB），观察有效信噪比下降幅度。",
+        try_it_en="Raise crest factor parameter cf_db from 12.0 to 15.0 dB and observe the effective SQNR drop.",
     ),
     ExerciseSpec(
         id="E00-02",
@@ -322,8 +322,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e00_04,
         section="§0.2.1",
         kernel="ch00/core/math_foundations.py",
-        try_it_zh="对比 hop_length=100 (75% 重叠常数 COLA) 与 hop_length=160 (60% NOLA) 的重建精度。",
-        try_it_en="Compare hop_length=100 (75% constant COLA) vs. hop_length=160 (60% NOLA).",
+        try_it_zh="对比 hop_good=100 (75% 重叠常数 COLA) 与默认 hop_good=160 (60% NOLA) 的重建精度。",
+        try_it_en="Compare hop_good=100 (75% constant COLA) vs. default hop_good=160 (60% NOLA).",
     ),
     ExerciseSpec(
         id="E00-05",
