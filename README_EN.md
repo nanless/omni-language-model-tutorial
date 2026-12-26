@@ -4,28 +4,11 @@
 
 [![Cutoff: 2026-12-25](https://img.shields.io/badge/Cutoff-2026--12--25-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
 
-An open bilingual textbook, zero-GPU runnable laboratory, and interactive course site for beginners, researchers, and real-time voice engineers, modeled on *Microphone Array Signal Processing*.
+An open bilingual textbook for beginners, speech and multimodal researchers, and real-time voice engineers. Starting from 16 kHz raw microphone waveforms, it builds in causal order through neural codecs, multi-stream omni backbones, full-duplex Voice Agents, audio RL, and edge serving—**letting you hear how audio breaks before you derive a single equation**.
 
-Before diving into equations, hear in your browser how heavy compression flattens Mandarin tones and feel the 830 ms gap between the two simulated responses in Lab 4 (1,150 ms and 320 ms), then run the **15-Minute Quickstart** in pure NumPy.
+**[▶ Interactive Course Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)** ｜ **[🚀 15-Minute Zero-GPU Quickstart](chapters_en/00a_quickstart.md)** ｜ **[⬇ Download 3-Volume Offline PDFs](https://github.com/nanless/omni-language-model-tutorial/releases)**
 
-Chapter 0 climbs Gates 1A–1B (acoustic sampling, time–frequency analysis, 1D convolutions, and Transformer attention/RoPE). Gates 2a–2b (quantization, CTC, flow matching, and delay patterns) are derived just in time in Chapters 3–6 (indexed in Ch. 0 §0.3.1), while Appendix C holds Gate 3 graduate proofs on demand.
-
-Across 26 core documents, the book spans **front-ends and codecs, multi-stream omni backbones, core audio tasks, full-duplex Voice Agents, data pretraining and audio RL, streaming edge serving, and four frontier extensions**.
-
-- **Quick Start**: **[🚀 15-Minute Zero-GPU Quickstart](chapters_en/00a_quickstart.md)** · [Full 26-Doc Roadmap](chapters_en/00_overview.md) · **[HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** · **[中文版](README.md)**
-- **Online Interactive**: **[Interactive English Course →](https://nanless.github.io/omni-language-model-tutorial/site_en/)** · **[Interactive Glossary](https://nanless.github.io/omni-language-model-tutorial/site_en/glossary.html)** · **[Ecosystem Dashboard](https://nanless.github.io/omni-language-model-tutorial/site_en/ecosystem.html)** · **[🔊 4 Failure-Mode Audio Contrasts](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases)** · **[▶ 1-Click Mel/RVQ Browser Lab](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en)**
-- **Monograph PDFs**: **[English PDF (1,105 pages / 40.59 MiB / 575 bookmarks)](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf)** (in-repo: [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)) · **[Chinese PDF (1,031 pages / 44.10 MiB / 575 bookmarks)](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf)** (in-repo: [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)) · **[GitHub Releases](https://github.com/nanless/omni-language-model-tutorial/releases)**
-- **Citation & Governance**: [Contributing](CONTRIBUTING.md) · [Citation (`CITATION.cff`)](CITATION.cff) · [Security Policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
-
-**26 bilingual core documents · 8 source & capstone handbooks · 36 zero-GPU NumPy kernel modules (58 source files) · 338 worked exercises · 485 standard numbered equations (+ 3 grouped multi-tag blocks in Ch. 15, 488 real `\tag` display blocks) · 39 bilingual chapter teaching SVGs + 169 bilingual PNG figures · 139 bundled WAVs (165 site `<audio>` players) · 14 offline bilingual browser tools (6 interactive labs + 8 chapter micro-simulators) · 268 SHA-pinned open-source repos · 831 active papers · 1,211 benchmark fields · 1,070 evidence locks**
-
-Original code uses the [MIT License](LICENSE); original prose, handbooks, and figures use [CC BY-NC-SA 4.0](LICENSE-DOCS).
-
-The [English site](site_en/index.html) (including the [Interactive Glossary](site_en/glossary.html) and [Ecosystem Dashboard](site_en/ecosystem.html)) and [Chinese site](site/index.html) bundle offline MathJax SVG with zero CDN dependency. Keep the repository together for offline audio. The [English PDF](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf) (in-repo: [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)) and [Chinese PDF](https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf) (in-repo: [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)) support offline reading; their external audio and online lab links require a connection.
-
-[Chapter-by-chapter literature & evidence review](docs/evidence-review.md#dec-2026-25-en) · [Model and API lifecycle notes](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)
-
-> **Information cutoff: 2026-12-25**. The repository lockfile (268 pinned repos), model/API lifecycle baselines, and frontier literature are verified through 2026-12-25. Check the model version, split, and measurement conditions before reusing a benchmark or cost estimate. The course site pairs with an interactive plain-language glossary and ecosystem dashboard driven from [`docs/glossary.md`](docs/glossary.md), [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json), and [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json), alongside the unified `omni-lab` semantic CLI entrypoint for current chapter numbers.
+> **Information cutoff: 2026-12-25** · Every chapter, all 12 audible-collapse micro-toys, all 4 engineering workshops, and all 14 interactive browser tools run on an ordinary CPU laptop with zero GPU required.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still-en.svg">
@@ -36,140 +19,137 @@ The [English site](site_en/index.html) (including the [Interactive Glossary](sit
 
 <a id="tracks-a-d"></a>
 
-## Four Unified Reading Tracks: Pick Your Starting Point (Tracks A–D)
+## Pick Your Study Track in 30 Seconds
 
-Every entry point across the book, static site, and appendices uses the same four canonical study tracks so you can pick a starting point in 30 seconds:
-
-| Reading Track | Audience & Time | Starting Point & Core Route |
+| Study Track | Audience & Time | Recommended Route & Outcome |
 | :--- | :--- | :--- |
-| **Track A · Weekend Architecture Sprint** | Product/system architects, engineering leads, and newcomers wanting a quick panorama (`6–8 hours`; 2–3 hours for selection-only audition) | Browser audition [Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) & [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) → [`00a` Quickstart](chapters_en/00a_quickstart.md) → [Gate 1A](chapters_en/00_math-foundations.md#sec-0-1) → [Ch01](chapters_en/01_problem-definition.md) & [`§1.4.5` Metric/License Card](chapters_en/01_problem-definition.md#sec-1-4-5) → [Ch06](chapters_en/06_multistream-omni-architectures.md) → [Ch09](chapters_en/09_full-duplex-dialogue.md)–[Ch10](chapters_en/10_voice-agent-engineering.md) → [Ch11 §11.2](chapters_en/11_data-engineering-and-multimodal-pretraining.md#sec-11-2) → [Ch15](chapters_en/15_evaluation-benchmarks-selection.md) (4 evaluation red lines & `L01–L29` license audit) |
-| **Track B · Core Algorithms & Voice Agent Spine** | Beginners, students, and speech/ML engineers (`~6 weeks`, **no GPU required**) | [`00a`](chapters_en/00a_quickstart.md) → [Ch00](chapters_en/00_math-foundations.md) (**Gates 1A → 1B**) → [Chapters 1–3](chapters_en/01_problem-definition.md) → [Chapters 4–6](chapters_en/04_asr-translation-speaker.md) (Gates 2a–2b derived just in time) → **[Ch09](chapters_en/09_full-duplex-dialogue.md)–[Ch10](chapters_en/10_voice-agent-engineering.md) (Full-Duplex & Voice Agents) → [Ch11](chapters_en/11_data-engineering-and-multimodal-pretraining.md)–[Ch13](chapters_en/13_audio-reinforcement-learning.md) (Data/Pretraining, SFT/Preference & Online Audio RL) → [Ch14](chapters_en/14_streaming-serving-edge.md)–[Ch16](chapters_en/16_safety-watermarking-privacy.md) (Serving, Evaluation & Safety)** → [HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (skip Appendix C on pass one) |
-| **Track C · DSP & LLM Background Fast-Track** | Experienced speech/DSP or text-only LLM engineers (`2–4 weeks`) | Use the dual-background self-check map in [Overview Section 3](chapters_en/00_overview.md) to skip familiar material and close cross-domain gaps directly (the core spine follows natural causal order with zero out-of-order jumps) |
-| **Track D · Frontier Research & Production** | Researchers, post-training/serving specialists, and production teams (`10–14 weeks`) | Complete Track B, then study [Appendix C](chapters_en/23_appendix-advanced-math.md) (Gate 3 proofs), [Ch07](chapters_en/07_audio-understanding-reasoning.md)–[Ch08](chapters_en/08_music-sfx-av-generation.md), all four frontier extensions [Ch17](chapters_en/17_continuous-and-diffusion-audio-lm.md)–[Ch20](chapters_en/20_clinical-neuro-and-scientific-acoustics.md), and **[`HB-00`–`HB-07` (8 Layer-2/3 Handbooks)](codes/chapters/ch00/research_en/README.md)** (`268` SHA-pinned repos) |
+| **⚡ Weekend Panorama (6 hours · `Track A`)** | Architects, engineering leads, and newcomers scanning the big picture | Audition the 4 failure contrasts plus Lab 1 and Lab 4 online → [`00a` Quickstart](chapters_en/00a_quickstart.md) → [Ch. 1 Problem Definition](chapters_en/01_problem-definition.md) → [Ch. 9–10 Full-Duplex & Voice Agents](chapters_en/09_full-duplex-dialogue.md) → [Ch. 15 Evaluation Red Lines & Licenses](chapters_en/15_evaluation-benchmarks-selection.md) |
+| **🛠️ Hands-On Voice Agent Track (2–6 weeks · `Track B` / `Track C`)** | Beginners, students, and systems engineers (**no GPU needed**) | [`00a`](chapters_en/00a_quickstart.md) → [Ch. 0 Math Bedrock](chapters_en/00_math-foundations.md) (Gates 1A–1B) → [Ch. 1–6 Front-Ends, Codecs & Backbones](chapters_en/01_problem-definition.md) → [Ch. 9–10 Full-Duplex & Agents](chapters_en/09_full-duplex-dialogue.md) → [Ch. 11–16 Data, Alignment, Serving & Safety](chapters_en/11_data-engineering-and-multimodal-pretraining.md) → [`workshops/`](workshops/README.md) & [HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
+| **🔬 Research & Multi-GPU Reproduction (10 weeks · `Track D`)** | Researchers, post-training specialists, and teams reproducing open weights | Build on the core spine with [Ch. 7–8 Reasoning & AV Generation](chapters_en/07_audio-understanding-reasoning.md), frontier topics [Ch. 17–20](chapters_en/17_continuous-and-diffusion-audio-lm.md), [Appendix C Proofs](chapters_en/23_appendix-advanced-math.md), and [`HB-00`–`HB-07` Source & Multi-GPU Handbooks](codes/chapters/ch00/research_en/README.md) |
 
-> See the full 26-document table below in [Curriculum Map](#curriculum-map), plus week-by-week plans and background skips in [Overview Section 3](chapters_en/00_overview.md) and [Appendix B §22.1](chapters_en/22_appendix-guide.md#sec-22-1).
-
----
-
-## Listen First: Zero-Install Audio Contrasts & 14 Interactive Browser Tools
-
-Before installing Python or downloading weights, hear the real acoustic bottlenecks of speech and omni models directly in your browser:
-
-- **[🔊 4 Featured A/B Failure Contrasts on the Course Homepage (8 shared-gain WAVs)](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases)** — Turn the volume down first. Compare [chunk seams (Ch. 3)](chapters_en/03_neural-codecs-tokenizers.md#sec-3-5), [scripted overlap and interruption (Ch. 9)](chapters_en/09_full-duplex-dialogue.md#sec-9-2), [4/4 and 8/32 bits in the vocoder body and tail (Ch. 14)](chapters_en/14_streaming-serving-edge.md#sec-14-3), and [Mandarin contours and fixed pitch at 192 Hz (Ch. 3)](chapters_en/03_neural-codecs-tokenizers.md#sec-3-3-4).
-- **18 Real Master Audio Clips + 9 Standalone LibriVox Excerpts + 112 Audition WAVs (165 Site `<audio>` Players)**: The repository ships 18 real 16 kHz master audio clips in [`assets/audio/real_voice/downloaded/`](assets/audio/real_voice/downloaded/speech_sources.json) (10 Mandarin/English speech + 8 environmental, music, birdsong, and CWRU bearing clips, `2.22 MiB`), 9 standalone public-domain LibriVox excerpts in [`assets/audio/real_voice/`](assets/audio/real_voice/MANIFEST.json) (`0.66 MiB`), and 112 shared-gain audition WAVs across 18 chapters (108 deterministically processed from those real masters + 4 pure physical sweep/breath mechanism demos; 139 bundled WAVs total; the static site renders 165 `<audio>` players: 8 homepage + 152 chapter inline + 5 handbook inline), covering misalignment, Emilia cleaning, reward hacking, metallic clipping, cafe false barge-in, Bluetooth loss, spatial collapse, and clinical/bioacoustic audio. Browse the listening map in [Overview Audio Map](chapters_en/00_overview.md#audio-assets), [Audio Listening & Verification Guide](docs/audio-listening.md#english), and [HB-05 Exercises & Audio Guide](codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md).
-- **Half-Duplex Cascade (1150 ms) vs. Native Full-Duplex (320 ms, 3.59× faster)** (paired with [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [Chapters 9–10](chapters_en/09_full-duplex-dialogue.md)):
-
-![Timing comparison between a half-duplex cascaded pipeline (1150 ms serial dead air and turn-locked drops) and a native full-duplex dual-stream architecture (synchronized user audio, inner monologue, and system output at 320 ms latency—3.59x faster—with backchannel preservation and barge-in KV rollback)](assets/readme/duplex-compare-en.svg)
-
-All **14 offline bilingual interactive browser tools (6 interactive labs + 8 chapter micro-simulators)** run as single local HTML files with an in-page language switch and autoplay strictly disabled (full guide in [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md)). When opening any local file directly in your browser (or via `scripts/serve_site.py`), click the top-right language toggle to switch to English.
-
-### 6 Comprehensive Browser Labs (`Lab 1`–`Lab 6`)
-
-| Lab | Live Online | Offline Local File | What You Can Hear or Verify Firsthand (with Failure Toggle) |
-|---|---|---|---|
-| **Lab 1** | [▶ Compression & Distortion](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) | [`lab01_mel_rvq_codec.html`](assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) | Sweep codebook depth $Q=1\text{–}8$ and hear voice detail return as bitrate rises; **Failure**: ultra-low bitrate flattens Mandarin tones |
-| **Lab 2** | [▶ Multi-Stream Alignment](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) | [`lab02_delay_pattern_tmrope.html`](assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) | Step through Flatten, Parallel, Delay Pattern, and 3D time grids; **Failure**: flattening 10 min of multi-codebook audio blows up memory |
-| **Lab 3** | [▶ Noise-to-Speech Flow Matching](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html?lang=en) | [`lab03_flow_matching_ode.html`](assets/readme/lab/lab03_flow_matching_ode.html?lang=en) | Compare straight and curved paths at the same step count. Increase guidance to hear overshoot. |
-| **Lab 4** | [▶ Walkie-Talkie vs. Live Call](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | [`lab04_duplex_latency_bargein.html`](assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | Compare simulated first responses at 1,150 ms and 320 ms. Test backchannels, interruptions and rollback in café noise. |
-| **Lab 5** | [▶ Audio RL & Anti-Robot Guard](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | [`lab05_grpo_diffro_alignment.html`](assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | Check why equal rewards yield zero relative advantage. Compare simulated word errors with prosody. |
-| **Lab 6** | [▶ GPU Quantization & 3D Compass](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | [`lab06_quantization_vram_spatial.html`](assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | Compare quantization at 50k steps and estimate concurrent capacity. Listen to spatial and mono renderings on headphones. |
-
-### 8 Chapter Micro-Simulators (`Sim-01`–`Sim-16`)
-
-| ID | Chapter | Online / Offline | Focused Mechanism |
-|---|---|---|---|
-| **Sim-01** | Ch. 0 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en) · [Offline](assets/readme/lab/sim01_math_sampling_stft_rope.html) | Nyquist aliasing FFT, STFT window trade-off & RoPE complex-plane rotation |
-| **Sim-02** | Ch. 2 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim02_frontend_mel_rf.html?lang=en) · [Offline](assets/readme/lab/sim02_frontend_mel_rf.html) | HTK vs. Slaney Mel filterbanks & causal dilated convolution receptive field |
-| **Sim-04** | Ch. 4 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en) · [Offline](assets/readme/lab/sim04_ctc_rnnt_lattice.html) | CTC path collapse & RNN-T / TDT 2D lattice dynamic programming |
-| **Sim-09** | Ch. 11–12 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim09_data_mix_replay.html?lang=en) · [Offline](assets/readme/lab/sim09_data_mix_replay.html) | Temperature-scaled domain mixing, text-replay ODE & DPO vs. SimPO length bias |
-| **Sim-12** | Ch. 15 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en) · [Offline](assets/readme/lab/sim12_wer_cer_mer_diff.html) | Code-switching WER / CER / MER normalization traps & exact Levenshtein diff |
-| **Sim-13** | Ch. 16 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim13_watermark_privacy.html?lang=en) · [Offline](assets/readme/lab/sim13_watermark_privacy.html) | Three-gen watermark codec BER, McAdams anonymization & compliance workbench |
-| **Sim-14** | Ch. 17 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en) · [Offline](assets/readme/lab/sim14_masked_diffusion_lm.html) | Absorbing-mask parallel unmasking, `1/τ` ELBO equalization & `σ-VAE` band lab |
-| **Sim-16** | Ch. 19 | [Online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/sim16_av_lipsync_estop.html?lang=en) · [Offline](assets/readme/lab/sim16_av_lipsync_estop.html) | ITU-R BT.1359 lip-sync perceptor & embodied voice E-stop damping clearance |
+> **For Text-LLM Engineers**: If you already know Transformers, GQA, and KV caches, follow the **Skip-to-Audio-Delta** fast track (`Track C`) at the top of each chapter to cover front-ends, codecs, delay patterns, and full-duplex mechanics in 2–4 weeks. You can also warm up with the [Four-Checkpoint Interactive Practice Guide](docs/learning-path-en.md).
 
 ---
 
-## Run Locally in 3 Commands (No GPU Required)
+## Run Locally in 3 Commands (10-Second Setup, No GPU)
 
-Use Python 3.12 or later. Run the following commands from the repository root on macOS or Linux. See the [Quickstart](chapters_en/00a_quickstart.md) for PowerShell instructions.
-
-```bash
-python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-.venv/bin/python -m unittest discover -s tests -v
-```
-
-The second command writes `first_vowel.wav` and pools pairs of Mel frames. At 50 Hz with eight codewords per level, the default 127 frames use 150 bps per level, reaching 1.20 kbps at eight levels. Mel reconstruction SNR rises from 6.86 to 15.19 dB in this example.
-
-The 1,150 and 320 ms figures are illustrative latency budgets. For the separate 25 Hz demonstration with four codewords per level and 50–200 bps, run `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`. The third command runs the tests.
-
-To run all 8 zero-GPU foundational math exercises from Chapter 0, route exercises and audio catalogs by current chapter number via `omni_lab.py`, or launch the local preview server with HTTP 206 Range audio seeking:
+The core learning runtime needs only `numpy>=1.26` on Python 3.10+ (3.12+ recommended)—no PyTorch install and no checkpoint downloads. Run from the repository root:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
-.venv/bin/python scripts/omni_lab.py list
-.venv/bin/python scripts/omni_lab.py run ch04
-.venv/bin/python scripts/omni_lab.py audio ch03 --list-only
+python3 -m venv .venv && .venv/bin/python -m pip install -e .
+.venv/bin/python scripts/omni_lab.py doctor && .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/serve_site.py --port 8877
 ```
 
-After an editable install (`.venv/bin/python -m pip install -e . --no-deps`), the same semantic router is also available as `omni-lab list`, `omni-lab run ch04`, and `omni-lab audio ch03 --list-only`. Once `scripts/serve_site.py` is running, open `http://127.0.0.1:8877/site_en/index.html` (or `/site/index.html` for Chinese) to browse the offline course site, labs, and WAV players locally.
+- **Lightweight install**: Command 1 installs the pure-NumPy core in seconds and registers the `omni-lab` CLI. Install `pip install -e ".[publish]"` only if you rebuild figures, static pages, or PDFs locally.
+- **Health check & instant audible demo**: Command 2 runs an environment, audio-master, and 12-toy check in under 1 s, then executes `toy 01` on a real 3.20 s cafe speech clip to export shared-gain aliasing and STFT smear WAVs. Swap in `toy 02` to hear single-layer RVQ metallic buzz and 160 ms chunk-boundary clicks.
+- **Offline course site**: Command 3 starts a local preview server with HTTP 206 Range audio seeking at `http://127.0.0.1:8877/site_en/index.html` (or `/site/index.html` for Chinese). Both sites bundle offline MathJax SVG and local WAVs with zero CDN dependency.
 
 ---
 
-## From 1D Waveforms to Real-Time Voice Agents: Six Core Problems
+## Edition 2.0: Three-Volume Architecture & 6-Step Map
 
-Raw microphones emit 16,000–48,000 samples per second, while spoken human meaning flows at roughly 3–5 text tokens per second. Modern speech and omni language models bridge this three-order-of-magnitude rate gap without losing words, speaker timbre, emotional tone, audiovisual sync, or sub-second conversational timing.
+Edition 2.0 separates core explanations, frontier recipes, and exercises into three volumes so newcomers never wade through multi-GPU configs or hundreds of problem sets on their first pass:
 
-| Core Pillar | Real-World Problem Solved | Key Ideas & Representative Methods | Chapters |
-|---|---|---|---|
-| **Front-Ends & Neural Codecs** | How do we compress fast continuous waveforms into compact sequences that LLMs can model and reconstruct cleanly? | STFT/Mel, self-supervised encoders (HuBERT/WavLM), residual quantization (RVQ/FSQ), and causal vocoders | [Ch. 2](chapters_en/02_acoustic-frontends-ssl.md) · [Ch. 3](chapters_en/03_neural-codecs-tokenizers.md) |
-| **Single-Stream Speech & Audio Tasks** | How do we handle streaming ASR, translation, zero-shot TTS, audio reasoning, and music/AV generation? | LLM-ASR & transducers, flow-matching TTS (OT-CFM), audio chain-of-thought, and joint AV diffusion | [04](chapters_en/04_asr-translation-speaker.md) · [05](chapters_en/05_tts-speech-generation.md) · [07](chapters_en/07_audio-understanding-reasoning.md) · [08](chapters_en/08_music-sfx-av-generation.md) |
-| **Unified Multi-Stream Omni Backbones** | Text, speech, and video run at very different rates; how can one model align them in time and fuse listening with speaking? | Delay patterns, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE) | [Ch. 6](chapters_en/06_multistream-omni-architectures.md) |
-| **Full-Duplex & Voice Agents** | How does an agent tell polite "uh-huh" backchannels from true barge-in while replying in ~300 ms? | Five-state full-duplex control, semantic endpointing, WebRTC transport, KV rollback, and `$/min` economics | [Ch. 9](chapters_en/09_full-duplex-dialogue.md) · [Ch. 10](chapters_en/10_voice-agent-engineering.md) |
-| **Data, SFT, Audio RL & Serving** | How do we curate audio corpora, avoid "voice tax" forgetting, align with RL, and deploy on edge hardware? | Multimodal pretraining, anti-forgetting SFT & offline preference, online audio RL (GRPO/DiffRO/DuplexPO), disaggregated serving & quantization | [Ch. 11](chapters_en/11_data-engineering-and-multimodal-pretraining.md) · [Ch. 12](chapters_en/12_multimodal-sft-and-preference.md) · [Ch. 13](chapters_en/13_audio-reinforcement-learning.md) · [Ch. 14](chapters_en/14_streaming-serving-edge.md) |
-| **Evaluation, Safety & Frontiers** | How do we avoid benchmark and license traps while bridging to watermarks, diffusion LMs, mic arrays, and vertical acoustics? | Four evaluation red lines & selection trees, latent watermarks & privacy, continuous/diffusion LMs, array front-ends, avatars & scientific acoustics | [15](chapters_en/15_evaluation-benchmarks-selection.md) · [16](chapters_en/16_safety-watermarking-privacy.md) · [17](chapters_en/17_continuous-and-diffusion-audio-lm.md) · [18](chapters_en/18_spatial-array-enhancement-bridge.md) · [19](chapters_en/19_embodied-av-avatars-gui-agents.md) · [20](chapters_en/20_clinical-neuro-and-scientific-acoustics.md) |
+| Volume | Scope | Purpose & Access |
+| :--- | :--- | :--- |
+| **Volume I · Core Spine** | Overview, `00a`, Chapters 0–16 | Beginner-first core textbook: Ch. 0 covers Gates 1A–1B math, while Gates 2a–2b (quantization, CTC, flow matching, and delay patterns) are derived just in time in Ch. 3–6, running cleanly through full-duplex Voice Agents, data/RL alignment, serving, evaluation, and safety |
+| **Volume II · Frontiers & Handbooks** | Chapters 17–20 + `HB-00`–`HB-07` | Tokenizer-free continuous and diffusion audio LMs, spatial mic-array bridging, embodied AV/GUI agents, clinical/scientific acoustics, and 8 source-code and multi-GPU handbooks |
+| **Volume III · Workbook & Appendices** | [`exercises/`](exercises/README.md) (23 workbooks, ZH) + Appendices A/B/C | All 338 zero-GPU exercises and step-by-step solutions separated from the main prose, paired with global notation tables, a six-layer fault triage tree, and on-demand Gate 3 proofs |
 
----
+Bound offline PDFs are ready in-repo at [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) (English) and [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf) (Chinese), with release bundles hosted on [GitHub Releases](https://github.com/nanless/omni-language-model-tutorial/releases).
 
-## Four Pedagogical Design Highlights
+### From 1D Waveforms to Full-Duplex Voice Agents: Six Core Steps
 
-- **15-Minute Zero-GPU Entry + Linear Four-Gate Math Ladder**: Build auditory and code intuition first with the [Quickstart](chapters_en/00a_quickstart.md) and browser labs, then advance linearly through [Chapter 0](chapters_en/00_math-foundations.md) for **Gate 1A (sampling & probability) → Gate 1B (time–frequency, convolutions & attention/RoPE)**. **Gates 2a/2b (quantization, CTC, delay patterns & flow matching)** are derived just in time in Chapters 3–6 (indexed in [Ch. 0 §0.3.1](chapters_en/00_math-foundations.md#sec-0-3-1)), while graduate **Gate 3** derivations sit on demand in [Appendix C](chapters_en/23_appendix-advanced-math.md).
-- **Zero-Skip Derivations + Pure-NumPy Verification**: Every key equation progresses from physical intuition and tiny hand-worked examples to step-by-step algebra, figure checks, and failure limits, with 338 worked exercises and 39 bilingual chapter teaching SVGs + 169 bilingual PNG figures verifiable without a GPU. Heavy multi-GPU recipes and upstream source walkthroughs are cleanly decoupled into **[8 Layer-2 Handbooks (`HB-00`–`HB-07`)](codes/chapters/ch00/research_en/README.md)** so the core text stays readable.
-- **Audition-First Failure Contrasts**: 139 bundled WAVs (165 site `<audio>` players) and 14 offline bilingual browser tools (6 interactive labs + 8 chapter micro-simulators) make production pitfalls directly audible—from Mandarin tone collapse and cafe false barge-in to INT4 vocoder metallic buzzing.
-- **Honest Evaluation & Fully Offline Reading**: Chapter 15 unpacks text-normalizer bias, proxy-metric ceilings, `L01–L29` (29) open-weight licensing boundaries, and per-minute cost math, while both bilingual sites and tagged PDFs work completely offline.
+Raw microphones sample `16,000–48,000` pressure values per second, whereas spoken meaning flows at roughly `4 tok/s`. Six modular stages bridge this `6,000x` rate gap while keeping response timing near `320 ms`:
+
+| Step | Real-World Problem | Key Methods & Concepts | Chapters |
+| :--- | :--- | :--- | :--- |
+| **1. Front-Ends & Neural Codecs** | How do we compress dense waveforms into low-rate sequences without losing tones or fricatives? | STFT/Mel, self-supervised encoders (HuBERT/WavLM), RVQ/FSQ, and causal Hann OLA vocoders | [Ch. 0–3](chapters_en/00_math-foundations.md) |
+| **2. Single-Stream Hearing & Generation** | How do we build streaming ASR, simultaneous translation, zero-shot TTS, audio reasoning, and AV generation? | CTC/RNN-T & LLM-ASR, OT-CFM flow-matching TTS, audio chain-of-thought, and joint AV diffusion | [04](chapters_en/04_asr-translation-speaker.md) · [05](chapters_en/05_tts-speech-generation.md) · [07](chapters_en/07_audio-understanding-reasoning.md) · [08](chapters_en/08_music-sfx-av-generation.md) |
+| **3. Multi-Stream Omni Backbones** | Text, speech, and video run at mismatched rates; how does one model align them in time? | Delay patterns, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE) | [Ch. 6](chapters_en/06_multistream-omni-architectures.md) |
+| **4. Full-Duplex & Voice Agents** | How does an agent ignore polite "uh-huh" backchannels, stop cleanly on real barge-in, and answer in ~`320 ms`? | Five-state duplex control, semantic endpointing, WebRTC transport, `played_ms` rollback, and call unit economics | [09](chapters_en/09_full-duplex-dialogue.md) · [10](chapters_en/10_voice-agent-engineering.md) |
+| **5. Data, Alignment & Edge Serving** | How do we curate wild audio, prevent "voice tax" forgetting, align with RL, and serve on single-GPU or edge hardware? | Multimodal pretraining, text-replay SFT, GRPO/DiffRO audio RL, disaggregated serving, and mixed quantization | [11](chapters_en/11_data-engineering-and-multimodal-pretraining.md) · [12](chapters_en/12_multimodal-sft-and-preference.md) · [13](chapters_en/13_audio-reinforcement-learning.md) · [14](chapters_en/14_streaming-serving-edge.md) |
+| **6. Evaluation, Safety & Frontiers** | How do we catch inflated leaderboards and license traps while bridging to watermarks, diffusion LMs, and arrays? | Four evaluation red lines, four-layer license gates, latent watermarks, diffusion audio LMs, spatial arrays, and scientific acoustics | [15](chapters_en/15_evaluation-benchmarks-selection.md) · [16](chapters_en/16_safety-watermarking-privacy.md) · [17–20](chapters_en/17_continuous-and-diffusion-audio-lm.md) |
+
+![Timing comparison between a half-duplex cascaded pipeline (1150 ms serial dead air and turn-locked drops) and a native full-duplex dual-stream architecture (synchronized user audio, inner monologue, and system output at 320 ms latency—3.59x faster—with backchannel preservation and barge-in KV rollback)](assets/readme/duplex-compare-en.svg)
+
+### Hands-On Trio: Micro-Toys · Workshops · Live Workbenches
+
+- **12 Audible-Collapse Micro-Toys (<120 lines each, [`codes/toys/`](codes/toys/__init__.py))**: Single-file pure-NumPy scripts that load real speech masters and export `-18 dBFS` shared-gain A/B WAVs. Run `omni_lab.py toy list --lang en` to browse all 12 failure demos—from aliasing, RVQ metallic buzz, and Mandarin tone collapse to CFG clipping, echo self-interruption, GRPO chanting, and INT4 vocoder buzz.
+- **4 Runnable Engineering Workshops ([`workshops/`](workshops/README.md))**: Importable, unit-tested capstone projects paired with `HB-07`, all runnable offline via `--mode cpu-offline`—full-duplex barge-in with async MCP, bilingual MER and four-red-line CI, audio curation with anti-forgetting SFT stitching, and streaming RTF/watermark/E-stop checks. Verify all four at once with `.venv/bin/python scripts/omni_lab.py workshop smoke`.
+- **Live Site Workbenches**: Explore three interactive dashboards alongside the text—the Labs Hub `labs.html` ([Live Hub](https://nanless.github.io/omni-language-model-tutorial/site_en/labs.html) · [14 Offline Tools Index](assets/readme/lab/README_EN.md)), the Ecosystem & Cost Dashboard `ecosystem.html` ([Live](https://nanless.github.io/omni-language-model-tutorial/site_en/ecosystem.html) · [Local](site_en/ecosystem.html)), and the Plain-Language Glossary `glossary.html` ([Live](https://nanless.github.io/omni-language-model-tutorial/site_en/glossary.html) · [Local](site_en/glossary.html)).
 
 ---
 
 <a id="curriculum-map"></a>
 
-## Curriculum Map (26 Core Documents + 8 Handbooks)
+## Complete Index, Workshop Details & Maintainer Ledgers
 
-| Stage | Chapters | Core Focus | Quick Links |
-|---|---|---|---|
-| **Warm-Up & Foundations** | Overview, Quickstart, Ch. 0–1 | 15-minute zero-GPU starter lab, Gates 1A–1B math bedrock, rate mismatch, and six paradigms | [Overview](chapters_en/00_overview.md) · [Quickstart](chapters_en/00a_quickstart.md) · [Ch. 0 Math](chapters_en/00_math-foundations.md) · [01 Problem Def.](chapters_en/01_problem-definition.md) |
-| **Acoustic Front-Ends & Neural Codecs** | Ch. 2–3 | Spectrograms & SSL encoders, discrete neural codecs (RVQ/FSQ), and streaming causal vocoders | [02 Front-Ends](chapters_en/02_acoustic-frontends-ssl.md) · [03 Codecs](chapters_en/03_neural-codecs-tokenizers.md) |
-| **Listen, Speak, Omni Backbones & Generation** | Ch. 4–8 | Streaming ASR & translation, zero-shot & OT-CFM TTS, multi-stream omni backbones, audio reasoning, music & AV generation | [04 ASR & ST](chapters_en/04_asr-translation-speaker.md) · [05 TTS](chapters_en/05_tts-speech-generation.md) · [06 Backbones](chapters_en/06_multistream-omni-architectures.md) · [07 Reasoning](chapters_en/07_audio-understanding-reasoning.md) · [08 Music & AV](chapters_en/08_music-sfx-av-generation.md) |
-| **Full-Duplex, Data, Post-Training & Production** | Ch. 9–16 | Full-duplex dialogue, Voice Agents, pretraining, SFT & preference, online audio RL, serving, evaluation and safety | [09 Full-Duplex](chapters_en/09_full-duplex-dialogue.md) · [10 Voice Agent](chapters_en/10_voice-agent-engineering.md) · [11 Data & Pretraining](chapters_en/11_data-engineering-and-multimodal-pretraining.md) · [12 SFT & Preference](chapters_en/12_multimodal-sft-and-preference.md) · [13 Online Audio RL](chapters_en/13_audio-reinforcement-learning.md) · [14 Edge Serving](chapters_en/14_streaming-serving-edge.md) · [15 Selection](chapters_en/15_evaluation-benchmarks-selection.md) · [16 Safety](chapters_en/16_safety-watermarking-privacy.md) |
-| **Frontier Extensions & Appendices** | Ch. 17–20, App. A/B/C | Continuous & diffusion LMs, spatial mic arrays, avatars/VLA, clinical, neural and industrial acoustics; notation, triage & Gate 3 | [17 Diffusion LM](chapters_en/17_continuous-and-diffusion-audio-lm.md) · [18 Spatial](chapters_en/18_spatial-array-enhancement-bridge.md) · [19 Embodied AV](chapters_en/19_embodied-av-avatars-gui-agents.md) · [20 Vertical](chapters_en/20_clinical-neuro-and-scientific-acoustics.md) · [App. A](chapters_en/21_appendix-symbols-math.md) · [App. B](chapters_en/22_appendix-guide.md) · [App. C](chapters_en/23_appendix-advanced-math.md) |
-| **Source & Capstone Handbooks** | `HB-00`–`HB-07` (8 guides) | Codec & model source analyses, GPU SFT/RL recipes, streaming serving, exercises & WAV catalog, benchmarks & capstone workshop | [HB-00 Index](codes/chapters/ch00/research_en/README.md) · [HB-01](codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) · [HB-02](codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) · [HB-03](codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) · [HB-04](codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) · [HB-05](codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) · [HB-06](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) · [HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
+<details>
+<summary><strong>Expand Full Directory: 26 Core Documents · 8 Handbooks (HB-00–HB-07) · 4 Workshops · 14 Browser Tools</strong></summary>
 
-Pick a route from [Four Unified Reading Tracks (Tracks A–D)](#tracks-a-d) above; full week-by-week plans and background skips live in [Overview Section 3](chapters_en/00_overview.md) and [Appendix B §22.1](chapters_en/22_appendix-guide.md#sec-22-1). After picking a track, try the [four checkpoints](docs/learning-path-en.md) twice: change one input each time and compare the first audio frame, the late order reply, a sarcastic request, and a bird call.
+### 1. All 26 Core Documents & 8 Research Handbooks
+
+| Stage | Scope | Quick Links |
+| :--- | :--- | :--- |
+| **Warm-Up & Math Bedrock** | Overview, `00a`, Ch. 0–1 | [Overview](chapters_en/00_overview.md) · [Quickstart `00a`](chapters_en/00a_quickstart.md) · [00 Math Bedrock](chapters_en/00_math-foundations.md) · [01 Problem Def.](chapters_en/01_problem-definition.md) |
+| **Front-Ends & Neural Codecs** | Ch. 2–3 | [02 Front-Ends & SSL](chapters_en/02_acoustic-frontends-ssl.md) · [03 Neural Codecs](chapters_en/03_neural-codecs-tokenizers.md) |
+| **Listen, Speak, Backbones & Generation** | Ch. 4–8 | [04 ASR & Translation](chapters_en/04_asr-translation-speaker.md) · [05 TTS & Flow Matching](chapters_en/05_tts-speech-generation.md) · [06 Omni Backbones](chapters_en/06_multistream-omni-architectures.md) · [07 Audio Reasoning](chapters_en/07_audio-understanding-reasoning.md) · [08 Music & AV](chapters_en/08_music-sfx-av-generation.md) |
+| **Full-Duplex, Training & Production** | Ch. 9–16 | [09 Full-Duplex](chapters_en/09_full-duplex-dialogue.md) · [10 Voice Agents](chapters_en/10_voice-agent-engineering.md) · [11 Data & Pretraining](chapters_en/11_data-engineering-and-multimodal-pretraining.md) · [12 SFT & Preference](chapters_en/12_multimodal-sft-and-preference.md) · [13 Online Audio RL](chapters_en/13_audio-reinforcement-learning.md) · [14 Edge Serving](chapters_en/14_streaming-serving-edge.md) · [15 Evaluation & Selection](chapters_en/15_evaluation-benchmarks-selection.md) · [16 Safety & Watermarks](chapters_en/16_safety-watermarking-privacy.md) |
+| **Frontiers & Reference Appendices** | Ch. 17–20, App. A/B/C | [17 Diffusion LM](chapters_en/17_continuous-and-diffusion-audio-lm.md) · [18 Spatial Arrays](chapters_en/18_spatial-array-enhancement-bridge.md) · [19 Embodied AV](chapters_en/19_embodied-av-avatars-gui-agents.md) · [20 Vertical Acoustics](chapters_en/20_clinical-neuro-and-scientific-acoustics.md) · [App. A](chapters_en/21_appendix-symbols-math.md) · [App. B](chapters_en/22_appendix-guide.md) · [App. C](chapters_en/23_appendix-advanced-math.md) |
+| **Exercise Workbooks (Vol. III)** | Ch. 0–20 + App. A/B | [`exercises/README.md`](exercises/README.md) (332 chapter exercises in the Chinese workbook, plus 6 Gate 3 theorem checks in Appendix C) |
+| **Source & GPU Handbooks** | `HB-00`–`HB-07` (8 guides) | [HB-00 Index](codes/chapters/ch00/research_en/README.md) · [HB-01 Codecs](codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) · [HB-02 Models](codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) · [HB-03 Training & RL](codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) · [HB-04 Serving & Agents](codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) · [HB-05 Exercises & Audio](codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) · [HB-06 Benchmarks & Licenses](codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) · [HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) |
 
 - **Track B key cross-language sections**: [Ch. 3 §3.3.4 (Tone)](chapters_en/03_neural-codecs-tokenizers.md#sec-3-3-4) · [Ch. 4 §4.2.5 (Code-switching)](chapters_en/04_asr-translation-speaker.md#sec-4-2-5) · [Ch. 4 §4.3 (Translation)](chapters_en/04_asr-translation-speaker.md#sec-4-3) · [HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (skip Appendix C on pass one).
 
----
+### 2. Four Runnable `workshops/` Projects
 
-## Repository Resource Map & Dual License
+| Workshop | Directory | Core Engineering Modules | Related Chapters & Handbooks |
+| :--- | :--- | :--- | :--- |
+| **Workshop 1 · Full-Duplex Voice Agent + Async MCP** | [`workshops/01_voice_agent_duplex/`](workshops/01_voice_agent_duplex/) | Word-timestamp rollback, loopback MCP order fixture, dual-processor barge-in fence, and single-clock stereo forensics | Ch. 9–10, `HB-04`, `HB-07` |
+| **Workshop 2 · Codec Probes, Bilingual MER & Red-Line CI** | [`workshops/02_codec_eval_and_redlines/`](workshops/02_codec_eval_and_redlines/) | Dual-locked text normalizer, tone $f_0$ and fricative probes, and four-red-line compliance CI gate | Ch. 3–4, 15, `HB-01`, `HB-06` |
+| **Workshop 3 · Audio Curation, Anti-Forgetting SFT & Talker Stitching** | [`workshops/03_omni_sft_data_and_lora/`](workshops/03_omni_sft_data_and_lora/) | PCM16/SNR/LSH curation pipeline, pure-NumPy text-replay defense, and Talker/Token2Wav checkpoint stitching | Ch. 11–13, `HB-03` |
+| **Workshop 4 · Streaming Bench, Edge Fallback, Watermarks & E-Stop** | [`workshops/04_streaming_edge_and_safety/`](workshops/04_streaming_edge_and_safety/) | Hop-normalized RTF/TTFA and KV memory ledger, RVQ watermark stress test, splice localization, and voice E-stop clearance | Ch. 14, 16, 19, `HB-04` |
 
-- **26-Document Roadmap & 15-Minute Quickstart**: [`chapters_en/00_overview.md`](chapters_en/00_overview.md) · [`chapters_en/00a_quickstart.md`](chapters_en/00a_quickstart.md)
-- **14 Offline Bilingual Browser Tools (6 Labs + 8 Micro-Simulators)**: [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md)
-- **Offline Course Site Workbenches**: [`site_en/index.html`](site_en/index.html) · [`site_en/glossary.html`](site_en/glossary.html) · [`site_en/ecosystem.html`](site_en/ecosystem.html)
-- **Layer-2 Source Code & GPU Reproduction Handbooks (`HB-00`–`HB-07`)**: [`codes/chapters/ch00/research_en/README.md`](codes/chapters/ch00/research_en/README.md) · [`codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md`](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)
-- **Pure-NumPy Kernels, 338 Exercises & 139 Bundled WAVs**: [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md) · [`codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md`](codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md)
-- **Upstream Repository Index, Coverage & Date-Stamped Snapshot**: [`codes/chapters/ch00/upstream/README_EN.md`](codes/chapters/ch00/upstream/README_EN.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
-- **Build, Figure, Static Site & PDF Scripts**: [`scripts/README_EN.md`](scripts/README_EN.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json)
-- **Documentation Hub, Glossary & Review/Replay Guides**: [`docs/README.md`](docs/README.md) (bilingual) · [`docs/glossary.md#english`](docs/glossary.md#english) · [`docs/evidence-review.md#english`](docs/evidence-review.md#english) · [`docs/audio-listening.md#english`](docs/audio-listening.md#english) · [`docs/replay-duplex.md#english`](docs/replay-duplex.md#english)
-- **Contributor Guide, Governance Files & Chinese Edition**: [`AGENTS_EN.md`](AGENTS_EN.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CITATION.cff`](CITATION.cff) · [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [`THIRD_PARTY.md#english`](THIRD_PARTY.md#english) · [`codes/chapters/ch00/COVERAGE_EN.md`](codes/chapters/ch00/COVERAGE_EN.md) · [`codes/chapters/ch00/THIRD_PARTY_EN.md`](codes/chapters/ch00/THIRD_PARTY_EN.md) · [`README.md`](README.md) · [`site/index.html`](site/index.html) · [GitHub Releases](https://github.com/nanless/omni-language-model-tutorial/releases)
+```bash
+.venv/bin/python scripts/omni_lab.py workshop list
+.venv/bin/python scripts/omni_lab.py workshop smoke
+.venv/bin/python -m unittest discover -s workshops -v
+```
 
-Original software and scripts in this repository are licensed under the [MIT License](LICENSE); original textbook prose, research handbooks, and instructional figures are licensed under [CC BY-NC-SA 4.0](LICENSE-DOCS). Third-party open-source references, public audio datasets, and commercial pricing baselines retain their respective original licenses and date-stamped terms.
+### 3. 14 Offline Bilingual Browser Tools (6 Labs + 8 Micro-Simulators)
+
+Full usage notes live in [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md), and the 4 featured A/B failure contrasts sit on the [Course Homepage Failure Showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) (turn your volume down first).
+
+- **6 Interactive Labs**: [Lab 1 Compression & Distortion](assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) · [Lab 2 Multi-Stream Alignment](assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en) · [Lab 3 Flow Matching & CFG](assets/readme/lab/lab03_flow_matching_ode.html?lang=en) · [Lab 4 Latency & Barge-In](assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) · [Lab 5 Audio RL & Anti-Robot Guard](assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) · [Lab 6 Quantization & 3D Compass](assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en)
+- **8 Chapter Micro-Simulators**: [Sim-01 Sampling/STFT/RoPE](assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en) · [Sim-02 Mel & Dilated Conv](assets/readme/lab/sim02_frontend_mel_rf.html?lang=en) · [Sim-04 CTC & RNN-T Lattice](assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en) · [Sim-09 Data Mix & DPO](assets/readme/lab/sim09_data_mix_replay.html?lang=en) · [Sim-12 WER/CER/MER Diff](assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en) · [Sim-13 Watermarks & Privacy](assets/readme/lab/sim13_watermark_privacy.html?lang=en) · [Sim-14 Masked Diffusion LM](assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en) · [Sim-16 Lip-Sync & Voice E-Stop](assets/readme/lab/sim16_av_lipsync_estop.html?lang=en)
+
+</details>
+
+<details>
+<summary><strong>Expand Maintainer Ledgers, Inventory Counts & Documentation Map</strong></summary>
+
+### Repository Inventory (Verified 2026-12-25)
+
+- **Text & Handbooks**: 26 bilingual core documents + 8 source and capstone handbooks (`HB-00`–`HB-07`) + 23 standalone exercise workbooks.
+- **Code, Exercises & Equations**: 36 zero-GPU pure-NumPy kernels (58 source files), 12 `<120`-line audible-collapse micro-toys, 4 engineering workshops, 338 worked exercises, and 485 standard numbered equations (+ 3 grouped multi-tag blocks in Ch. 15, 488 real `\tag` display blocks).
+- **Figures, Audio & Browser Tools**: 39 bilingual chapter teaching SVGs + 169 bilingual PNG figures (with 99 per-figure JSON numerical verification reports), 139 bundled WAVs (18 real master clips at `2.22 MiB` + 9 LibriVox excerpts at `0.66 MiB` + 112 shared-gain audition WAVs across 18 suites; 165 site `<audio>` players), and 14 offline bilingual browser tools.
+- **Provenance & Lockfiles**: 268 SHA-pinned open-source repositories, 831 active papers, 88 datasets + 88 benchmarks (1,211 benchmark fields), 1,070 evidence locks, 17 closed-system reports, and `L01–L29` (29) four-layer license checks.
+- **Offline Builds**: Both the [English site](site_en/index.html) and [Chinese site](site/index.html) bundle offline MathJax SVG and local WAVs with zero CDN dependency. Bound PDFs include [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) (`1,105 pages / 40.59 MiB / 575 bookmarks`) and [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf) (`1,031 pages / 44.10 MiB / 575 bookmarks`); external audio and live lab links inside PDFs require internet access.
+
+### Documentation & Engineering Guides
+
+- **Reader & Review Guides**: [`docs/README.md`](docs/README.md) · [`docs/glossary.md#english`](docs/glossary.md#english) · [`docs/evidence-review.md#english`](docs/evidence-review.md#english) · [`docs/audio-listening.md#english`](docs/audio-listening.md#english) · [`docs/replay-duplex.md#english`](docs/replay-duplex.md#english)
+- **Kernels, Lockfile & Snapshot**: [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md) · [`codes/chapters/ch00/upstream/README_EN.md`](codes/chapters/ch00/upstream/README_EN.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
+- **Build Scripts & Contributor Charter**: [`scripts/README_EN.md`](scripts/README_EN.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json) · [`AGENTS_EN.md`](AGENTS_EN.md)
+
+</details>
+
+<details>
+<summary><strong>Expand Dual License, Governance & Citation</strong></summary>
+
+- **Dual License**: Original software, scripts, micro-toys, and workshops use the [MIT License](LICENSE). Original textbook prose, research handbooks, and instructional figures use [CC BY-NC-SA 4.0](LICENSE-DOCS). Third-party components (including vendored offline MathJax), public-domain speech excerpts, and upstream repositories retain their original licenses; see [`THIRD_PARTY.md#english`](THIRD_PARTY.md#english), [`codes/chapters/ch00/THIRD_PARTY_EN.md`](codes/chapters/ch00/THIRD_PARTY_EN.md), and [`codes/chapters/ch00/COVERAGE_EN.md`](codes/chapters/ch00/COVERAGE_EN.md).
+- **Governance & Citation**: [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md) · [Citation (`CITATION.cff`)](CITATION.cff) · [Security Policy (`SECURITY.md`)](SECURITY.md) · [Code of Conduct (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md)
+
+</details>
