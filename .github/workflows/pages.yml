@@ -37,7 +37,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     env:
       PYTHONUTF8: "1"
       PYTHONDONTWRITEBYTECODE: "1"
@@ -51,16 +51,20 @@ jobs:
         with:
           python-version: '3.13'
           cache: 'pip'
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
       - name: Install locked zero-GPU Python dependencies
         run: python -m pip install -r requirements.txt
-      - name: Verify exact workspace before staging
-        run: python scripts/run_portable_ci.py
+      - name: Verify publication gates and portable intros before staging
+        # Full cross-platform unit tests and portable CI run in ci.yml.
+        run: |
+          python scripts/quality_check.py
+          python scripts/quality_check_en.py
+          python scripts/course_home/export_portable.py --check
+          python scripts/course_home_en/export_portable.py --check
       - uses: actions/configure-pages@v6
       - name: Stage and check the published bundle
-        run: python scripts/stage_pages.py
+        run: |
+          python scripts/stage_pages.py _pages
+          python scripts/stage_pages.py _pages --check
       - name: Record the validated bundle before publishing
         run: python scripts/release_record.py _pages release-record.json --create
       - uses: actions/upload-artifact@v6

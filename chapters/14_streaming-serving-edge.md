@@ -617,7 +617,7 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
 <details data-pdf-mode="open-compact">
 <summary>进阶展开：五大少步蒸馏数学族推导（式 14-14 至 式 14-18）与代表系统对照</summary>
 
-本折叠块遵循全局符号 `N2`（流时间 $\tau \in [0,1]$，起止流时刻 $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$）与 `N5`（引导强度 $w_{\mathrm{cfg}} \ge 1$）：
+**流时间方向声明**：本折叠块沿用正向流时间 $\tau=0$（纯噪声）$\to \tau=1$（目标语音），遵循全局符号 `N2`（起止流时刻 $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$）与 `N5`（引导强度 $w_{\mathrm{cfg}} \ge 1$）：
 
 - **1. 一致性模型（CoMoSpeech `2305.06908` / FlashSpeech `2404.14700`）**：将同一 ODE 轨迹任意时刻 $\mathbf{z}_\tau$ 直接映射至终点并锁死端点恒等：
   $$
@@ -646,6 +646,13 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer $T_{1\text
   $$
   \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{14-18}
   $$
+
+**式 `(14-14)`～`(14-18)` 核心 9 符号速译**：
+- $\mathbf{z}_\tau$：流时刻 $\tau \in [0, 1]$ 处的潜空间音频状态；$f_\theta$：一致性直达终点映射网络。
+- $\mathbf{c} / \varnothing$：文本或音色提示条件与无条件空占位符；$\mathbf{v}_{\mathrm{teach}}$：多步教师瞬时速度场。
+- $\mathbf{s}_\theta,\; \delta$：Shortcut 条件步长平均速度网络与单小步跨度（两步合并为 $2\delta$）。
+- $\mathbf{u}$：MeanFlow 在区间 $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$ 上的平均速度场（$\mathbf{u}_{\mathrm{int}}$ 为其免 JVP 积分形式）。
+- $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$：拉格朗日流映射算子，将 $\tau_{\mathrm{src}}$ 处状态一步推进至 $\tau_{\mathrm{dst}}$。
 
 | 代表系统 | 出处 | 核心机制 | 目标 NFE | 代表实测表现 |
 |---|---|---|---|---|

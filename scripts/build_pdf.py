@@ -75,6 +75,7 @@ from scripts.shared_content_render import (
     STANDALONE_IMG_P_RE,
     anchor_numbered_equations,
     enhance_details,
+    extract_svg_figure_keys,
     link_equation_references,
     link_figure_references,
     render_markdown,
@@ -114,6 +115,7 @@ MATHJAX_METRICS_FONT = MATHJAX_FONT_DIR / "MathJax_Math-Regular.woff"
 TOC_FONT_REGULAR = MATHJAX_FONT_DIR / "MathJax_SansSerif-Regular.woff"
 TOC_FONT_BOLD = MATHJAX_FONT_DIR / "MathJax_SansSerif-Bold.woff"
 
+REPO_HOME_URL = "https://github.com/nanless/omni-language-model-tutorial"
 REPO_BLOB_BASE = "https://github.com/nanless/omni-language-model-tutorial/blob/main/"
 PUBLISHED_PAGES_BASE = "https://nanless.github.io/omni-language-model-tutorial/"
 
@@ -175,11 +177,11 @@ li { margin: 0.24em 0; }
 ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.89em; line-height: 1.40; }
 ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.08em 0; orphans: 3; widows: 3; }
 /* Per-chapter bibliography & onboarding tail fine-fit calibrated to Option C v2.5 chapter IDs. */
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list,
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch03"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list,
 html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch06"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="ch19"], [data-chapter-id="ch20"]) .tutorial-bib-list {
   font-size: 0.84em; line-height: 1.32;
 }
-html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list li,
+html[lang="zh-CN"] section.chap:is([data-chapter-id="ch01"], [data-chapter-id="ch02"], [data-chapter-id="ch03"], [data-chapter-id="ch07"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch18"]) .tutorial-bib-list li,
 html[lang="en"] section.chap:is([data-chapter-id="ch05"], [data-chapter-id="ch06"], [data-chapter-id="ch08"], [data-chapter-id="ch09"], [data-chapter-id="ch11"], [data-chapter-id="ch12"], [data-chapter-id="ch13"], [data-chapter-id="ch15"], [data-chapter-id="ch17"], [data-chapter-id="ch19"], [data-chapter-id="ch20"]) .tutorial-bib-list li {
   margin: 0.03em 0;
 }
@@ -197,11 +199,17 @@ html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h2
 html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ h3 { margin: 15px 0 6px; }
 html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) { margin: 0.32em 0 0.72em; }
 html[lang="en"] section.chap[data-chapter-id="overview"] #ch-overview-sec-4 ~ :is(ul, ol) li { margin: 0.14em 0; }
+html[lang="en"] section.chap[data-chapter-id="appendix_a"] h2 { margin: 18px 0 8px; }
+html[lang="en"] section.chap[data-chapter-id="appendix_a"] h3 { margin: 15px 0 6px; }
+html[lang="en"] section.chap[data-chapter-id="appendix_a"] p { margin: 0 0 0.80em; }
+html[lang="en"] section.chap[data-chapter-id="appendix_a"] table { margin: 0.48em 0; }
+html[lang="en"] section.chap[data-chapter-id="appendix_a"] :is(th, td) { padding: 4px 6px; }
 html[lang="zh-CN"] section.chap[data-chapter-id="quickstart"] #ch-quickstart-sec-15 ~ ul { margin: 0.75em 0 1.25em; }
 html[lang="zh-CN"] section.chap[data-chapter-id="quickstart"] #ch-quickstart-sec-15 ~ ul > li { margin: 0.65em 0; line-height: 1.82; }
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
 a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
+.callout-icon, .details-icon { display: inline-block; width: 1em; height: 1em; margin-right: 0.35em; vertical-align: -0.15em; flex-shrink: 0; }
 figure, .callout, .metric-box { break-inside: avoid; }
 pre { background: #F4F1EA; border: 1px solid #DDD7CB; border-radius: 3px; margin: 0.65em 0; padding: 8px 11px; font-size: 12.5px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; break-inside: auto; }
 code { font-family: Menlo, Monaco, Consolas, "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", monospace; font-variant-ligatures: none; font-size: 0.86em; background: #F4F1EA; padding: 1px 4px; border-radius: 2px; overflow-wrap: anywhere; word-break: break-word; }
@@ -1013,6 +1021,65 @@ def _strip_embed_query_param(raw_url: str) -> str:
     return out
 
 
+_SIM_DESC_PREFIX_RE = re.compile(
+    r"(?:公式|式|图|表|Eqs?\.?|Equations?|Figs?\.?|Figures?|Tables?)\s*$",
+    re.I,
+)
+_SIM_DESC_ASCII_TAIL_RE = re.compile(r"[A-Za-z0-9_.\-+/%]+$")
+
+
+def _truncate_sim_desc(desc: str, max_len: int, *, english: bool) -> str:
+    """Truncate micro-simulator print card description on punctuation/whitespace boundaries without splitting formula numbers."""
+    if len(desc) <= max_len:
+        return desc
+    limit = max_len - 1
+    cut = desc[:limit]
+
+    # Never leave an unclosed parenthesis/bracket/quote (e.g. '式 (14-13)' -> '式 (14-')
+    bracket_pairs = (("(", ")"), ("（", "）"), ("[", "]"), ("「", "」"), ("『", "』"))
+    for opener, closer in bracket_pairs:
+        depth = 0
+        last_open = -1
+        for idx, ch in enumerate(cut):
+            if ch == opener:
+                if depth == 0:
+                    last_open = idx
+                depth += 1
+            elif ch == closer and depth > 0:
+                depth -= 1
+        if depth > 0 and last_open > 0:
+            candidate = cut[:last_open]
+            candidate = _SIM_DESC_PREFIX_RE.sub("", candidate)
+            if candidate.strip():
+                cut = candidate
+
+    # If the cut falls inside a contiguous ASCII/numeric/formula run, step back before that token.
+    if len(cut) == limit and cut and desc[limit] not in " \t\n，。；、：,.;:)]）】」』":
+        if re.match(r"[A-Za-z0-9_.\-+/%]", cut[-1]) and re.match(r"[A-Za-z0-9_.\-+/%]", desc[limit]):
+            stripped_tok = _SIM_DESC_ASCII_TAIL_RE.sub("", cut)
+            stripped_tok = _SIM_DESC_PREFIX_RE.sub("", stripped_tok)
+            if len(stripped_tok.strip()) >= max(12, int(limit * 0.4)):
+                cut = stripped_tok
+
+    # Prefer a natural punctuation/clause boundary in the latter portion of the slice.
+    min_keep = max(16, int(limit * 0.55))
+    punct_chars = (". ", "; ", ", ", " — ", " - ") if english else ("。", "；", "，", "、", "：", ";", ",")
+    best_punct = -1
+    for p in punct_chars:
+        pos = cut.rfind(p)
+        if pos >= min_keep and pos > best_punct:
+            best_punct = pos
+    if best_punct >= min_keep:
+        cut = cut[:best_punct]
+    elif english and " " in cut and len(cut) == limit and not desc[limit].isspace():
+        word_cut = cut.rsplit(" ", 1)[0]
+        if word_cut:
+            cut = word_cut
+
+    cut = _SIM_DESC_PREFIX_RE.sub("", cut.rstrip(" ,;:-–—，；、。：（([「『"))
+    return cut.rstrip(" ,;:-–—，；、。：（([「『") + "…"
+
+
 def sanitize_pdf_sim_embed_cards(html_body: str, *, english: bool = False) -> str:
     """Convert interactive .sim-embed-card blocks into compact 1-line print cards without buttons/iframes."""
     if "sim-embed-card" not in html_body:
@@ -1068,12 +1135,7 @@ def sanitize_pdf_sim_embed_cards(html_body: str, *, english: bool = False) -> st
             ).strip()
             max_len = 135 if english else 78
             if len(desc) > max_len:
-                cut = desc[: max_len - 1]
-                if english and " " in cut and not desc[max_len - 1].isspace():
-                    word_cut = cut.rsplit(" ", 1)[0]
-                    if word_cut:
-                        cut = word_cut
-                desc = cut.rstrip(" ,;，；、。") + "…"
+                desc = _truncate_sim_desc(desc, max_len, english=english)
 
         parts = [
             '<div class="pdf-sim-card">',
@@ -1183,6 +1245,11 @@ def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, d
             if fig_id not in existing_ids:
                 existing_ids.add(fig_id)
                 id_attr = f' id="{fig_id}"'
+            alt_m = IMG_ALT_RE.search(img_tag)
+            alt_text = unescape(alt_m.group(2)).strip() if alt_m else ""
+            if id_attr and alt_text:
+                for svg_key in extract_svg_figure_keys(alt_text, english=english):
+                    fig_map.setdefault(svg_key, fig_id)
             return f'<p{id_attr} class="pdf-figure pdf-figure-svg">{img_tag}</p>'
         fig_num_key = f"{int(num_m.group(1))}{num_m.group(2)}"
         fig_id = f"fig-{fig_num_key}"
@@ -1587,9 +1654,11 @@ _ZH_SHORT_REF_RE = re.compile(
     r"|附录" + _HS + r"*[A-C]\d*(?:" + _HS + r"*[–—\-~～]" + _HS + r"*[A-C]\d*)?(?![A-Za-z0-9_])"
     r"|关卡" + _HS + r"*[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*(?![A-Za-z0-9_])"
     r"|实验室" + _HS + r"*[1-6](?:" + _HS + r"*[–—\-~～]" + _HS + r"*[1-6])?(?![A-Za-z0-9_])"
+    r"|(?<![A-Za-z0-9_\-])E\d{2}[a-z]?-\d{2}\.\.\d{2}(?![A-Za-z0-9_])"
     r"|(?<![A-Za-z0-9_\-])Sim[\-–— \t\u00a0]?(?:0[1-9]|1[0-6])(?![A-Za-z0-9_])"
     r"|(?<![A-Za-z0-9_\-])SIM[\-–—][A-Za-z](?![A-Za-z0-9_\-])"
-    r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
+    r"|图" + _HS + r"*\d+(?:-[Ss][Vv][Gg](?:-\d+|\d+)?|-[A-Z](?![A-Za-z]))(?![A-Za-z0-9_.])"
+    r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?!-[Ss][Vv][Gg])(?!-[A-Z](?![A-Za-z]))(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
     r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[–—\-~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:[–—\-~～]\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
     r"|(?<![A-Za-z0-9_\u4e00-\u9fff])[cC][hH]\d{1,2}" + _HS + r"*清单"
     r")"
@@ -1599,7 +1668,8 @@ _EN_SHORT_REF_RE = re.compile(
     r"(?<![A-Za-z0-9_\-])(?:"
     r"(?:Chs?\.?|Chapters?)" + _HS + r"+\d+(?:[\-–—~～]\d+)?(?!\.\d)"
     r"|(?:Secs?\.?|Sections?)" + _HS + r"+\d+(?:\.\d+)*(?:[\-–—~～]\d+(?:\.\d+)*)?"
-    r"|(?:Figs?\.?|Figures?|Tables?)" + _HS + r"+\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?!\.\d)"
+    r"|(?:Figs?\.?|Figures?)" + _HS + r"+\d+(?:-[Ss][Vv][Gg](?:-\d+|\d+)?|-[A-Z](?![A-Za-z]))"
+    r"|(?:Figs?\.?|Figures?|Tables?)" + _HS + r"+\d+(?!-[Ss][Vv][Gg])(?!-[A-Z](?![A-Za-z]))(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?!\.\d)"
     r"|(?:Eqs?\.?|Equations?)" + _HS + r"+(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[\-–—~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+(?:[\-–—~～]\d+)*[a-z]?)(?!\.\d)"
     r"|(?:Apps?\.?|Appendi(?:x|ces))" + _HS + r"+[A-C](?:[\-–—~～][A-C])?"
     r"|Tracks?" + _HS + r"+[A-D](?:[\-–—~～][A-D])?"
@@ -1607,6 +1677,7 @@ _EN_SHORT_REF_RE = re.compile(
     r"|Parts?" + _HS + r"+(?:[IVX]{1,4}|[1-5])(?:[\-–—~～](?:[IVX]{1,4}|[1-5]))?"
     r"|Gates?" + _HS + r"+[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*"
     r"|Labs?" + _HS + r"+[1-6](?:[\-–—~～][1-6])?(?!" + _HS + r"*\." + _HS + r"+[A-Z0-9])"
+    r"|E\d{2}[a-z]?-\d{2}\.\.\d{2}"
     r"|Sim[\-–— \t\u00a0]?(?:0[1-9]|1[0-6])"
     r"|SIM[\-–—][A-Za-z](?!\-)"
     r"|[cC][hH]\d{1,2}" + _HS + r"+Manifest"
@@ -1779,7 +1850,7 @@ def _masked_math_ranges(masked_html: str) -> list[tuple[int, int]]:
     return ranges
 
 
-_ANCHOR_TAG_PAT = r'<a\b[^>]*\bclass="[^"]*\b(?:eq-ref|fig-ref)\b[^"]*"[^>]*>[^<]{1,18}</a>'
+_ANCHOR_TAG_PAT = r'<a\b[^>]*\bclass="[^"]*\b(?:eq-ref|fig-ref)\b[^"]*"[^>]*>[^<]{1,22}</a>'
 _SUBFIG_SUFFIX_PAT = r'(?:\([a-zA-Z0-9]{1,3}\))?'
 _EN_PREFIXED_ANCHOR_REF_RE = re.compile(
     r'(?<![A-Za-z0-9_\-])(?:Eqs?\.?|Equations?|Figs?\.?|Figures?)[ \t\u00a0]*'
@@ -2007,6 +2078,93 @@ def _protect_prefixed_anchor_refs(html_body: str, *, english: bool) -> str:
     return _wrap_unmasked_anchor_matches(stage, _ANCHOR_SUBFIG_SUFFIX_REF_RE)
 
 
+_TABLE_CELL_RE = re.compile(r"(<(?:td|th)\b[^>]*>)(.*?)(</(?:td|th)>)", re.S | re.I)
+_TABLE_TIME_UNIT_RE = re.compile(
+    r"(?<![A-Za-z0-9_.])(?:(?<!\d)[+\-\u2212])?\d+(?:\.\d+)?[ \t\u00a0]*(?:ms|s)\b(?![A-Za-z0-9_])"
+)
+
+
+def _protect_table_time_units(html_body: str) -> str:
+    """Wrap numeric millisecond/second quantities inside <td>/<th> in tutorial-nowrap-ref to prevent awkward splits."""
+    if "<td" not in html_body.lower() and "<th" not in html_body.lower():
+        return html_body
+
+    def _wrap_cell(cell_match: re.Match) -> str:
+        open_tag, inner, close_tag = cell_match.group(1), cell_match.group(2), cell_match.group(3)
+        if not _TABLE_TIME_UNIT_RE.search(inner):
+            return cell_match.group(0)
+
+        # 1. Protect inline <code> time quantities inside table cells
+        cur = inner
+        if "<code" in cur.lower():
+            parser_c = _NowrapProtectedRangeParser(cur, protect_anchors=True, protect_inline_code=False)
+            parser_c.feed(cur)
+            parser_c.finalize()
+            masked_c = _mask_char_ranges(cur, parser_c.protected_ranges + parser_c.comment_ranges)
+            out_c: list[str] = []
+            cursor_c = 0
+            for m in _INLINE_CODE_ELEM_RE.finditer(masked_c):
+                start, end = m.span()
+                if "\x00" in m.group(0):
+                    continue
+                attrs = cur[m.start("attrs") : m.end("attrs")]
+                body = cur[m.start("body") : m.end("body")]
+                if HTML_TAG_RE.search(body):
+                    continue
+                vis = unescape(body).strip()
+                if not vis or _INLINE_CODE_DISQUALIFY_RE.search(vis) or not _TABLE_TIME_UNIT_RE.search(vis):
+                    continue
+                if len(vis) <= MAX_NOWRAP_VISIBLE_CHARS and _TABLE_TIME_UNIT_RE.fullmatch(vis):
+                    out_c.append(cur[cursor_c:start])
+                    out_c.append(f"<code{_add_nowrap_class_to_attrs(attrs)}>{body}</code>")
+                    cursor_c = end
+                elif "&" not in body:
+                    sub_matches = list(_TABLE_TIME_UNIT_RE.finditer(body))
+                    if not sub_matches:
+                        continue
+                    pieces: list[str] = []
+                    sub_cur = 0
+                    for sm in sub_matches:
+                        s, e = sm.span()
+                        if e - s > MAX_NOWRAP_VISIBLE_CHARS:
+                            continue
+                        pieces.append(body[sub_cur:s])
+                        pieces.append(f'<span class="tutorial-nowrap-ref">{body[s:e]}</span>')
+                        sub_cur = e
+                    if sub_cur == 0:
+                        continue
+                    pieces.append(body[sub_cur:])
+                    out_c.append(cur[cursor_c:start])
+                    out_c.append(f"<code{attrs}>{''.join(pieces)}</code>")
+                    cursor_c = end
+            if cursor_c > 0:
+                out_c.append(cur[cursor_c:])
+                cur = "".join(out_c)
+
+        # 2. Protect plain-text time quantities inside table cells (outside code/tags/math/existing nowrap)
+        parser = _NowrapProtectedRangeParser(cur, protect_anchors=True, protect_inline_code=True)
+        parser.feed(cur)
+        parser.finalize()
+        base_masked = _mask_char_ranges(cur, parser.protected_ranges + parser.tag_ranges)
+        masked = _mask_char_ranges(base_masked, _masked_math_ranges(base_masked))
+        out: list[str] = []
+        cursor = 0
+        for m in _TABLE_TIME_UNIT_RE.finditer(masked):
+            start, end = m.span()
+            raw = cur[start:end]
+            if len(raw) > MAX_NOWRAP_VISIBLE_CHARS or "\x00" in m.group(0) or HTML_TAG_RE.search(raw):
+                continue
+            out.append(cur[cursor:start])
+            out.append(f'<span class="tutorial-nowrap-ref">{raw}</span>')
+            cursor = end
+        if cursor > 0:
+            out.append(cur[cursor:])
+            cur = "".join(out)
+        return f"{open_tag}{cur}{close_tag}"
+
+    return _TABLE_CELL_RE.sub(_wrap_cell, html_body)
+
+
 def protect_pdf_short_references(html_body: str, *, english: bool = False) -> str:
     """Wrap compact short chapter/section/gate/appendix/code tokens in tutorial-nowrap-ref."""
     if not html_body:
@@ -2038,7 +2196,8 @@ def protect_pdf_short_references(html_body: str, *, english: bool = False) -> st
         out.append(f'<span class="tutorial-nowrap-ref">{raw}</span>')
         cursor = end
     stage1 = cur if cursor == 0 else ("".join(out) + cur[cursor:])
-    return _protect_prefixed_anchor_refs(stage1, english=english)
+    stage2 = _protect_prefixed_anchor_refs(stage1, english=english)
+    return _protect_table_time_units(stage2)
 
 
 def build_combined_html_for_edition(
@@ -2201,7 +2360,8 @@ def build_combined_html_for_edition(
             f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} core documents with links to {len(authored_research(cfg))} handbooks and {n_labs + n_sims} interactive browser tools: {n_labs} labs + {n_sims} micro-simulators)</div>\n'
             f'    <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
             f'    <div><strong>Information Cutoff: {escape(cutoff)}</strong>. Research and API updates reflect this edition. Benchmark results and cost examples retain their original conditions.</div>\n'
-            '    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0 | Bundled third-party runtimes &amp; real audio retain original licenses (see <code>THIRD_PARTY.md</code>)</div>\n'
+            f'    <div>Online Edition &amp; Repository: <a href="{PUBLISHED_PAGES_BASE}site_en/">Online Course Site (EN)</a> (<code>{PUBLISHED_PAGES_BASE}site_en/</code>) · <a href="{REPO_HOME_URL}">GitHub Repository</a> (<code>{REPO_HOME_URL}</code>)</div>\n'
+            f'    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0 | Bundled third-party runtimes &amp; real audio retain original licenses (see <a href="{REPO_BLOB_BASE}THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>)</div>\n'
             '  </div>\n'
             '</section>'
         )
@@ -2215,7 +2375,8 @@ def build_combined_html_for_edition(
             f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录 {len(chapters)} 篇主文档，另附 {len(authored_research(cfg))} 篇手册与 {n_labs + n_sims} 枚离线交互工具（{n_labs} 个综合实验室 + {n_sims} 枚章节微模拟器）链接）</div>\n'
             f'    <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
             f'    <div><strong>信息截止日期：{escape(cutoff)}</strong>。新增研究和接口变更按此日期核对。基准与成本示例沿用各自的数据、版本和测量条件。</div>\n'
-            '    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0 ｜ 第三方运行时与真实音频保留原许可（见 <code>THIRD_PARTY.md</code>）</div>\n'
+            f'    <div>在线课程与开源仓库：<a href="{PUBLISHED_PAGES_BASE}site/">在线课程站（中文）</a>（<code>{PUBLISHED_PAGES_BASE}site/</code>）｜ <a href="{REPO_HOME_URL}">GitHub 开源仓库</a>（<code>{REPO_HOME_URL}</code>）</div>\n'
+            f'    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0 ｜ 第三方运行时与真实音频保留原许可（见 <a href="{REPO_BLOB_BASE}THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>）</div>\n'
             '  </div>\n'
             '</section>'
         )
@@ -3094,7 +3255,7 @@ def add_bookmarks(writer: PdfWriter, reader: PdfReader, outline: list[dict]) -> 
 DEFAULT_TOC_REG_FONT_ALIAS = "FOmniTocReg"
 DEFAULT_TOC_BOLD_FONT_ALIAS = "FOmniTocBold"
 DEFAULT_TOC_FIRST_CHAR = 32
-DEFAULT_TOC_LAST_CHAR = 57
+DEFAULT_TOC_LAST_CHAR = 126
 DEFAULT_TOC_RIGHT_X = 552.5
 _TOC_STYLE_BY_LEVEL: dict[int, tuple[str, float]] = {
     1: (DEFAULT_TOC_BOLD_FONT_ALIAS, 9.6),
@@ -3711,6 +3872,205 @@ def stamp_toc_page_numbers(
         fonts[NameObject(f"/{DEFAULT_TOC_BOLD_FONT_ALIAS}")] = bold_ref
 
     return stamped_page_numbers
+
+
+def _pdf_escape_literal(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+
+def _running_header_chapter_label(item_id: str) -> str:
+    """Return a clean pure-ASCII running-header chapter indicator safe for OMNITocSans."""
+    key = item_id.strip().lstrip("/").removeprefix("ch-")
+    if key == "overview":
+        return "Overview"
+    if key == "quickstart":
+        return "00a Quickstart"
+    m_ch = re.fullmatch(r"ch(\d+[a-z]?)", key, re.I)
+    if m_ch:
+        return f"Chapter {m_ch.group(1)}"
+    m_app = re.fullmatch(r"appendix_([a-z])", key, re.I)
+    if m_app:
+        return f"Appendix {m_app.group(1).upper()}"
+    cleaned = re.sub(r"[^A-Za-z0-9 .:/&\-]+", " ", key.replace("_", " ").replace("-", " ")).strip()
+    return cleaned.title() if cleaned else "Monograph"
+
+
+def _find_or_embed_pagination_font(
+    writer: PdfWriter,
+    reg_font_path: Path = TOC_FONT_REGULAR,
+) -> tuple[IndirectObject, dict[int, int]]:
+    """Reuse the already-embedded OMNITocSans font reference if present with full ASCII range, else embed once."""
+    for page in writer.pages:
+        resources = page.get("/Resources")
+        if isinstance(resources, IndirectObject):
+            resources = resources.get_object()
+        if not isinstance(resources, DictionaryObject):
+            continue
+        fonts = resources.get("/Font")
+        if isinstance(fonts, IndirectObject):
+            fonts = fonts.get_object()
+        if not isinstance(fonts, DictionaryObject):
+            continue
+        font_ref = fonts.get(f"/{DEFAULT_TOC_REG_FONT_ALIAS}")
+        if isinstance(font_ref, IndirectObject):
+            font_obj = font_ref.get_object()
+            if isinstance(font_obj, DictionaryObject):
+                first_c = int(font_obj.get("/FirstChar", 32))
+                last_c = int(font_obj.get("/LastChar", 57))
+                widths_arr = font_obj.get("/Widths")
+                if isinstance(widths_arr, IndirectObject):
+                    widths_arr = widths_arr.get_object()
+                if first_c <= 32 and last_c >= 122 and isinstance(widths_arr, ArrayObject):
+                    widths_by_cp = {first_c + i: int(w) for i, w in enumerate(widths_arr)}
+                    return font_ref, widths_by_cp
+    return build_embedded_toc_font(
+        writer,
+        reg_font_path,
+        "OMNITocSans",
+        first_char=DEFAULT_TOC_FIRST_CHAR,
+        last_char=DEFAULT_TOC_LAST_CHAR,
+    )
+
+
+def stamp_running_headers_and_footers(
+    writer: PdfWriter,
+    reader: PdfReader,
+    outline: list[dict[str, Any]],
+    *,
+    reg_font_path: Path = TOC_FONT_REGULAR,
+    english: bool = False,
+) -> dict[str, int]:
+    """Stamp PDF/UA-1 Pagination Artifacts (running header + centered page number footer) on pages 2..N.
+
+    Reuses the embedded ``OMNITocSans`` (pure-ASCII, zero CJK/Kangxi-radical risk, zero extra font bytes).
+    Skips cover page 1, omits top header on chapter-opening pages so H1 banners remain uncluttered,
+    and wraps every draw operation in ``/Artifact << /Type /Pagination >> BDC ... EMC``.
+    """
+    total_pages = len(writer.pages)
+    if total_pages <= 1:
+        return {"pages_stamped": 0, "headers_stamped": 0, "footers_stamped": 0}
+
+    destinations = reader.named_destinations
+    page_by_idnum = {
+        page.indirect_reference.idnum: idx
+        for idx, page in enumerate(reader.pages)
+        if getattr(page, "indirect_reference", None) is not None
+    }
+
+    chapter_starts: list[tuple[int, str]] = []
+    for item in outline:
+        item_id = str(item.get("id", "")).lstrip("/")
+        if not item_id:
+            continue
+        try:
+            _dest, dest_idx = heading_destination(
+                reader,
+                item_id,
+                destinations=destinations,
+                page_by_idnum=page_by_idnum,
+            )
+        except Exception:
+            continue
+        if 0 <= dest_idx < total_pages:
+            chapter_starts.append((dest_idx, _running_header_chapter_label(item_id)))
+    chapter_starts.sort(key=lambda pair: pair[0])
+
+    first_chap_page = chapter_starts[0][0] if chapter_starts else 1
+    chapter_start_set = {p_idx for p_idx, _ in chapter_starts}
+
+    font_ref, widths_by_cp = _find_or_embed_pagination_font(writer, reg_font_path)
+    book_short_title = "Omni & Speech LM Tutorial"
+    header_size = 8.0
+    footer_size = 8.5
+    margin_x = 42.52  # 15mm A4 side margin
+
+    def _chapter_label_for_page(p_idx: int) -> str:
+        if p_idx < first_chap_page:
+            return "Contents"
+        label = "Monograph"
+        for start_idx, ch_lbl in chapter_starts:
+            if start_idx <= p_idx:
+                label = ch_lbl
+            else:
+                break
+        return label
+
+    pages_stamped = 0
+    headers_stamped = 0
+    footers_stamped = 0
+
+    for p_idx in range(1, total_pages):
+        page = writer.pages[p_idx]
+        page_w = float(page.mediabox.width)
+        page_h = float(page.mediabox.height)
+        page_no = p_idx + 1
+        footer_text = f"{page_no} / {total_pages}"
+        footer_w = _measure_toc_num_width(footer_text, footer_size, widths_by_cp)
+        footer_x = max(margin_x, (page_w - footer_w) / 2.0)
+        footer_y = 24.0
+
+        draw_ops: list[str] = [
+            "/Artifact << /Type /Pagination >> BDC",
+            "q",
+        ]
+
+        # Omit top running header on chapter opening pages so the H1 banner stays crisp.
+        if p_idx not in chapter_start_set:
+            header_y = page_h - 26.4
+            rule_y = page_h - 32.4
+            right_label = _chapter_label_for_page(p_idx)
+            right_w = _measure_toc_num_width(right_label, header_size, widths_by_cp)
+            right_x = max(margin_x + 120.0, page_w - margin_x - right_w)
+            draw_ops.append(
+                f"0.82 0.80 0.77 RG 0.45 w {margin_x:.2f} {rule_y:.2f} m {page_w - margin_x:.2f} {rule_y:.2f} l S"
+            )
+            draw_ops.append(
+                "0.42 0.40 0.37 rg "
+                f"BT /{DEFAULT_TOC_REG_FONT_ALIAS} {header_size:.2f} Tf "
+                f"1 0 0 1 {margin_x:.2f} {header_y:.2f} Tm ({_pdf_escape_literal(book_short_title)}) Tj ET"
+            )
+            draw_ops.append(
+                "0.42 0.40 0.37 rg "
+                f"BT /{DEFAULT_TOC_REG_FONT_ALIAS} {header_size:.2f} Tf "
+                f"1 0 0 1 {right_x:.2f} {header_y:.2f} Tm ({_pdf_escape_literal(right_label)}) Tj ET"
+            )
+            headers_stamped += 1
+
+        draw_ops.append(
+            "0.36 0.35 0.33 rg "
+            f"BT /{DEFAULT_TOC_REG_FONT_ALIAS} {footer_size:.2f} Tf "
+            f"1 0 0 1 {footer_x:.2f} {footer_y:.2f} Tm ({_pdf_escape_literal(footer_text)}) Tj ET"
+        )
+        draw_ops.extend(["Q", "EMC"])
+        footers_stamped += 1
+        pages_stamped += 1
+
+        orig_bytes = _raw_page_content_bytes(page)
+        overlay_bytes = ("\n".join(draw_ops) + "\n").encode("latin-1")
+        combined = b"q\n" + orig_bytes + b"\nQ\n" + overlay_bytes
+        stream_decoded = DecodedStreamObject()
+        stream_decoded.set_data(combined)
+        page[NameObject("/Contents")] = writer._add_object(stream_decoded.flate_encode())
+
+        resources = page.get("/Resources")
+        if resources is None:
+            resources = DictionaryObject()
+            page[NameObject("/Resources")] = resources
+        elif isinstance(resources, IndirectObject):
+            resources = resources.get_object()
+        fonts = resources.get("/Font")
+        if fonts is None:
+            fonts = DictionaryObject()
+            resources[NameObject("/Font")] = fonts
+        elif isinstance(fonts, IndirectObject):
+            fonts = fonts.get_object()
+        fonts[NameObject(f"/{DEFAULT_TOC_REG_FONT_ALIAS}")] = font_ref
+
+    return {
+        "pages_stamped": pages_stamped,
+        "headers_stamped": headers_stamped,
+        "footers_stamped": footers_stamped,
+    }
 
 
 def _extract_right_column_numbers(
@@ -4847,13 +5207,32 @@ def validate_pdf_pages(
     tol = 0.1 if english else 0.05
     scale_samples: list[tuple[int, float]] = []
     page_texts: list[str] = []
+    body_texts: list[str] = []
     formula_idx: dict[int, list[tuple[int, str]]] | None = None
     sparse_pages: list[int] = []
 
     for page_no, page in enumerate(reader.pages, 1):
         check_a4_page(page, page_no)
 
+        artifact_stack: list[bool] = []
+        body_chunks: list[str] = []
+        saw_artifact = False
+
+        def _visit_op(op, args, _cm, _tm):
+            nonlocal saw_artifact
+            if op in (b"BDC", b"BMC"):
+                tag = str(args[0]) if args else ""
+                is_art = tag == "/Artifact"
+                if is_art:
+                    saw_artifact = True
+                artifact_stack.append(is_art)
+            elif op == b"EMC":
+                if artifact_stack:
+                    artifact_stack.pop()
+
         def _visit(text, cm, tm, _font, font_size, _pno=page_no):
+            if text and not any(artifact_stack):
+                body_chunks.append(text)
             if abs(font_size - expected_font_size) >= tol or abs(cm[1]) >= 1e-6 or abs(tm[1]) >= 1e-6:
                 return
             if english:
@@ -4863,22 +5242,30 @@ def validate_pdf_pages(
                 if len(re.findall(r"[\u4e00-\u9fff]", text)) >= 8:
                     scale_samples.append((_pno, abs(cm[0] * tm[0])))
 
-        text = page.extract_text(visitor_text=_visit) or ""
+        try:
+            text = page.extract_text(visitor_operand_before=_visit_op, visitor_text=_visit) or ""
+        except TypeError:
+            artifact_stack.clear()
+            body_chunks.clear()
+            saw_artifact = False
+            text = page.extract_text(visitor_text=_visit) or ""
+        body_text = "".join(body_chunks) if saw_artifact else text
         page_texts.append(text)
+        body_texts.append(body_text)
         image_count = len(page.images)
-        assessment = text
-        if image_count == 0 and (not text.strip() or pdf_page_is_sparse(text, 0, page_no)):
+        assessment = body_text
+        if image_count == 0 and (not body_text.strip() or pdf_page_is_sparse(body_text, 0, page_no)):
             if formula_idx is None:
                 formula_idx = pdf_formula_index(reader)
             formula_speech = pdf_formula_page_text(reader, page_no - 1, formula_idx.get(page_no - 1, []))
-            if not text.strip() or len(re.sub(r"\s+", "", formula_speech)) >= 320:
-                assessment = text + "\n" + formula_speech
+            if not body_text.strip() or len(re.sub(r"\s+", "", formula_speech)) >= 320:
+                assessment = body_text + "\n" + formula_speech
         if pdf_page_is_empty(assessment, image_count):
             raise SystemExit(f"PDF page {page_no} is empty (no text, images, or vector formulas)")
         if pdf_page_is_sparse(assessment, image_count, page_no):
             sparse_pages.append(page_no)
 
-    last_text = page_texts[-1]
+    last_text = body_texts[-1]
     if norm_text(end_marker) not in norm_text(last_text):
         raise SystemExit(f"PDF final page (p{npages}) missing end marker {end_marker!r}")
     if norm_text(last_text) == norm_text(end_marker):
@@ -5052,6 +5439,7 @@ def postprocess_and_validate_pdf(
     )
     n_ch, n_sec, n_sub = add_bookmarks(writer, reader, outline)
     toc_stamped = stamp_toc_page_numbers(writer, reader, outline)
+    pagination_stats = stamp_running_headers_and_footers(writer, reader, outline, english=english)
 
     with final_pdf.open("wb") as fh:
         opt = write_pdf_with_object_streams(writer, fh)
@@ -5103,6 +5491,7 @@ def postprocess_and_validate_pdf(
         f"XMP={tag_stats['has_xmp']}, min_CTM={page_stats['min_ctm']:.4f}, "
         f"bookmarks={n_ch}/{n_sec}/{n_sub} ({link_stats['bookmarks']} total), "
         f"toc_pages_stamped={len(toc_verified)}, "
+        f"pagination_pages={pagination_stats['pages_stamped']}, "
         f"links={link_stats['internal_links']} internal + {link_stats['uri_links']} external"
     )
     return {
@@ -5113,38 +5502,13 @@ def postprocess_and_validate_pdf(
         "bookmarks": (n_ch, n_sec, n_sub),
         "bookmark_total": n_ch + n_sec + n_sub,
         "toc_page_numbers": len(toc_stamped),
+        "pagination": pagination_stats,
         "semantics": sem_stats,
         "optimize": opt,
         "tags": tag_stats,
         "pages": page_stats,
         "links": link_stats,
     }
-
-
-def add_bookmarks_and_metadata(
-    raw_pdf: Path,
-    final_pdf: Path,
-    outline: list[dict],
-    identity: PDFInputIdentity,
-    manifest: dict,
-    *,
-    html_text: str,
-    min_pages: int = 1,
-) -> int:
-    """Backward-compatible wrapper around postprocess_and_validate_pdf for ZH PDF."""
-    stats = postprocess_and_validate_pdf(
-        raw_pdf,
-        final_pdf,
-        html_text=html_text,
-        outline=outline,
-        identity=identity,
-        manifest=manifest,
-        lang="zh-CN",
-        creator_tool="scripts/build_pdf.py",
-        expected_font_size=16.0,
-        min_pages=min_pages,
-    )
-    return int(stats["bookmark_total"])
 
 
 def draft_signature(identity: PDFInputIdentity, draft: Path) -> dict[str, str]:
@@ -5155,6 +5519,21 @@ def draft_current(cache: Path, draft: Path, identity: PDFInputIdentity) -> bool:
     try:
         return json.loads(cache.read_text(encoding="utf-8")) == draft_signature(identity, draft)
     except (OSError, ValueError):
+        return False
+
+
+def release_pdf_current(target_pdf: Path, identity: PDFInputIdentity) -> bool:
+    """Return True iff an existing release PDF matches /SourceDigest and /HTMLInputSHA256."""
+    try:
+        if not target_pdf.is_file() or target_pdf.stat().st_size <= 0:
+            return False
+        existing_meta = PdfReader(str(target_pdf)).metadata or {}
+        existing_id = PDFInputIdentity.from_metadata(existing_meta)
+        return (
+            existing_id.source_digest == identity.source_digest
+            and existing_id.html_sha256 == identity.html_sha256
+        )
+    except Exception:
         return False
 
 
@@ -5189,6 +5568,17 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
                 cache = OUT / f".build-cache-{language}.json"
                 if args.skip_if_unchanged and draft_current(cache, draft, identity):
                     print(f"Skip (unchanged): {draft.name} digest={identity.source_digest}")
+                    return 0
+            elif args.skip_if_unchanged:
+                existing_release = OUT / manifest[f"pdf_filename_{language}"]
+                if release_pdf_current(existing_release, identity):
+                    stage_dir = getattr(args, "stage_directory", None)
+                    if stage_dir is not None:
+                        shutil.copy2(existing_release, Path(stage_dir) / existing_release.name)
+                    print(
+                        f"Skip (unchanged): {existing_release.name} "
+                        f"digest={identity.source_digest} html_sha256={identity.html_sha256[:12]}"
+                    )
                     return 0
             print_pdf_with_chrome(combined, raw)
             require_unchanged_pdf_input(identity, combined, digest_fn)
@@ -5248,7 +5638,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-zh.pdf")
     parser.add_argument("--skip-if-unchanged", action="store_true",
-                        help="Skip when the source digest matches dist/.build-cache-zh.json and the target exists")
+                        help="Skip rebuilding when the target PDF matches /SourceDigest and /HTMLInputSHA256 (or dist/.build-cache-zh.json in --fast mode)")
     parser.add_argument("--stage-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 

@@ -699,7 +699,7 @@ details.math-disclosure summary {
       <a href="../../../site/04_asr-translation-speaker.html" data-site-page="04_asr-translation-speaker.html" data-i18n="backCh04">返回第 4 章正文 →</a>
     </div>
     <div class="top-nav-tools">
-      <button id="themeBtnTop" type="button" class="btn-ghost" data-toggle-theme aria-pressed="false">暗黑</button>
+      <button id="themeBtn" type="button" class="btn-ghost" data-toggle-theme aria-pressed="false">暗黑</button>
       <button id="langBtn" type="button" class="btn-ghost" lang="en">English</button>
       <button id="resetBtnTop" type="button" class="btn-ghost" data-reset-all data-i18n="btnReset">一键复位</button>
     </div>
@@ -2750,8 +2750,12 @@ if (typeof window !== "undefined") {
   }
 
   // ---- Theme & Language Sync ----
+  function getThemeButtons() {
+    return Array.from(new Set(document.querySelectorAll("#themeBtn, [data-toggle-theme]")));
+  }
+
   function syncThemeButtons() {
-    document.querySelectorAll("[data-toggle-theme]").forEach(btn => {
+    getThemeButtons().forEach(btn => {
       const isDark = theme === "dark";
       btn.setAttribute("aria-pressed", String(isDark));
       btn.textContent = lang === "en" ? (isDark ? "Light" : "Dark") : (isDark ? "浅色" : "暗黑");
@@ -2952,7 +2956,7 @@ if (typeof window !== "undefined") {
     renderRnnt();
   });
 
-  document.querySelectorAll("[data-toggle-theme]").forEach(btn => {
+  getThemeButtons().forEach(btn => {
     btn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark", true));
   });
 

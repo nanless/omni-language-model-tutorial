@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -206,7 +206,7 @@ window.MathJax = {
 <tr>
 <td>多时钟漂移重采样同步与共享 PTS 锁相复用（<a href="#sec-19-1">§19.1</a>）</td>
 <td><a class="eq-ref" href="#eq-19-1">式 (19-1)</a> ～ <a class="eq-ref" href="#eq-19-3">式 (19-3)</a></td>
-<td><a class="fig-ref" href="#fig-136">图 136</a>、图 19-SVG</td>
+<td><a class="fig-ref" href="#fig-136">图 136</a>、<a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">图 19-SVG</a></td>
 <td><a href="#e19-01"><code>E19-01</code></a>、<a href="#e19-03"><code>E19-03</code></a></td>
 </tr>
 <tr>
@@ -230,7 +230,7 @@ window.MathJax = {
 <tr>
 <td>具身接触声学 Audio-VLA 急停净空与智能眼镜功耗（<a href="#sec-19-5">§19.5</a>）</td>
 <td><a class="eq-ref" href="#eq-19-16">式 (19-16)</a> ～ <a class="eq-ref" href="#eq-19-22">式 (19-22)</a></td>
-<td>图 19-SVG、<a class="fig-ref" href="#fig-79">图 79</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">图 19-SVG</a>、<a class="fig-ref" href="#fig-79">图 79</a></td>
 <td><a href="#e19-09"><code>E19-09</code></a> ～ <a href="#e19-12"><code>E19-12</code></a></td>
 </tr>
 </tbody>
@@ -511,7 +511,7 @@ $$</p>
 <p><strong>失效边界</strong>：<code>LSE-D</code> 与 <code>LSE-C</code> 在最优平移 $s^*$ 处衡量局部相关性，若整条音轨存在 <code>-120 ms</code> 恒定滞后，<code>LSE-C</code> 仍高达 <code>1.1015</code> 掩盖严重失步；线上门禁须同时核验 $|\hat{\Delta}_{\mathrm{sync}}|$ 落窗、零偏移距离 $d(0)$ 与人工近景抽检。</p>
 </blockquote>
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures/fig78_ch17_lipsync_itu_bt1359.png" title="点击查看原尺寸图"><img loading="lazy" alt="图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示" src="../figures/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示</figcaption></figure>
-<p><strong>读图要点（<a class="fig-ref" href="#fig-78">图 78</a>）</strong>：顶部蓝条声明统一符号 <code>负值 = 声滞后 [-125 ms] | 正值 = 声超前 [+45 ms]</code>。左图 <code>(a)</code> 对比不持音直发时的视觉额外耗时：<code>TaoAvatar (11.1 ms)</code>、<code>LivePortrait (18.0 ms)</code>、<code>MuseTalk 1.5 (32.0 ms)</code> 落入 <code>+40 ms</code> EBU 绿带，<code>Ditto (45.0 ms)</code> 恰在 ITU 上界，而 <code>Avatar Forcing (~500 ms)</code> 与 <code>AvatarForcing (514 ms)</code> 均须经 PTS 持音复用。右图 <code>(b)</code> 双向有符号曲线显示 <code>-120 ms</code> 棕色点划线虽谷底尖锐（<code>LSE-C = 1.10</code>），却已滑出绿色 <code>[-60, +40] ms</code> 严格窗整整 <code>60 ms</code>，直指单报 <code>LSE-C</code> 的评测盲点；图中零偏移同步曲线包含贴近实拍的模拟嵌入底噪，谷底 <code>LSE-D = 0.22</code>，区别于 <code>E19-02</code> 无噪理想对照的 <code>0.0</code>。</p>
+<p><strong>读图要点（<a class="fig-ref" href="#fig-78">图 78</a>）</strong>：顶部蓝条声明统一符号 <code>负值 = 声滞后 [-125 ms] | 正值 = 声超前 [+45 ms]</code>。左图 <code>(a)</code> 对比不持音直发时的视觉额外耗时：<code>TaoAvatar (11.1 ms)</code>、<code>LivePortrait (18.0 ms)</code>、<code>MuseTalk 1.5 (32.0 ms)</code> 落入 <code>+40 ms</code> EBU 绿带，<code>Ditto (45.0 ms)</code> 恰在 ITU 上界，而 <code>Avatar Forcing (~500 ms)</code> 与 <code>AvatarForcing (514 ms)</code>（系两篇独立近名论文，消歧见 §19.2.3）均须经 PTS 持音复用。右图 <code>(b)</code> 双向有符号曲线显示 <code>-120 ms</code> 棕色点划线虽谷底尖锐（<code>LSE-C = 1.10</code>），却已滑出绿色 <code>[-60, +40] ms</code> 严格窗整整 <code>60 ms</code>，直指单报 <code>LSE-C</code> 的评测盲点；图中零偏移同步曲线包含贴近实拍的模拟嵌入底噪，谷底 <code>LSE-D = 0.22</code>，区别于 <code>E19-02</code> 无噪理想对照的 <code>0.0</code>。</p>
 <blockquote>
 <p><strong>即学即听 19-A <code>[真实语音衍生听觉对照]</code>：口型同步锚点 vs. 120 ms 声音滞后（共享增益 <code>1.1806</code>，试听前请调低音量）</strong></p>
 <p>两段 <code>2.56 s / 16 kHz</code> 音频在 <code>0.32 / 0.80 / 1.28 / 1.76 / 2.24 s</code> 放置相同 <code>2.6 kHz</code> 张口脉冲，搭配源自真实普通话男声 <code>zh_male_clean.wav</code> 的 5 段起音切片：</p>
@@ -1169,8 +1169,8 @@ $$</p>
 </blockquote>
 <h3 id="sec-19-5-3">19.5.3 <code>VoiceGuard</code> 具身急停阻尼净空与 <code>SocialVLA</code> 多模态提前干预</h3>
 <p>先区分原型实测与教学模型：<code>VoiceGuard</code>（<code>2611.19984</code>）固定托盘实测的是“口令结束至末次关节运动”中位 <code>210 ms</code>；下方核心式 4 用牛顿运动学拆解反应延迟段与匀减速制动段，用于定量比较不同通信与动作块时延假设（不替代实体机安全认证）。</p>
-<p><img alt="图 19-SVG 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹" src="../figures/svg/svg_ch19_av_sync_estop.svg" /></p>
-<p><strong>三问读懂图 19-SVG</strong>：</p>
+<figure id="fig-svg_ch19_av_sync_estop" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch19_av_sync_estop.svg" title="点击查看原尺寸图"><img alt="图 19-SVG 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹" src="../figures/svg/svg_ch19_av_sync_estop.svg" /></a><figcaption>图 19-SVG 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">图 19-SVG</a></strong>：</p>
 <ul>
 <li><strong>① 上栏 <code>(a)</code> 为何呈现周期性阶梯滞后？</strong> 上栏对比真实连续轨迹（唇动或伺服指令）与 <code>25→90 Hz</code> 零阶保持（ZOH）阶梯：因频率比 <code>90/25 = 3.6</code> 非整数倍，每 5 个源帧呈现 <code>4-4-3-4-3</code> 拍交替节律，留下 <code>20.0 ms</code> 平均滞后与 <code>11.55 ms</code> 抖动标准差，更平滑的高阶 FOH 与前瞻线性插值对比见 <code>§19.1.1</code> 与 <code>E19-03</code>。</li>
 <li><strong>② 下栏 <code>(b)</code> 为何证明本地硬件旁路不可妥协？</strong> 相同 <code>0.35 m/s</code> 初速与 <code>15.0 cm</code> 安全净空下，下栏绘制 <code>65 ms</code> 端侧直通（<code>4.73 cm</code>）、<code>240 ms</code> 本地缓冲（<code>10.85 cm</code>）与 <code>885 ms</code> 云端加半块动作块（<code>33.43 cm</code> 越界）三条制动曲线，满块 <code>1,385 ms / 50.93 cm</code> 极端工况见下文验算与 <code>E19-10</code>。图中端侧两段拆解（唤醒 <code>25 ms</code> 加确认 <code>40 ms</code> 共 <code>65 ms</code>）与 <code>E19-10</code> 三段拆解（采帧 <code>20 ms</code> 加检测 <code>35 ms</code> 加总线 <code>10 ms</code> 共 <code>65 ms</code>）总反应时长完全一致。</li>
@@ -1265,7 +1265,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>保留两位小数时，<code>4.725 / 33.425 / 50.925 cm</code> 按四舍五入记作 <code>4.73 / 33.43 / 50.93 cm</code>（与图 19-SVG 一致），而 Python 脚本与 <code>Sim-16</code> 按浮点偶数舍入显示 <code>4.72 / 33.42 / 50.92 cm</code>，两者仅差 <code>0.01 cm</code>、精确值完全一致。</p>
+<p>保留两位小数时，<code>4.725 / 33.425 / 50.925 cm</code> 按四舍五入记作 <code>4.73 / 33.43 / 50.93 cm</code>（与<a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">图 19-SVG</a> 一致），而 Python 脚本与 <code>Sim-16</code> 按浮点偶数舍入显示 <code>4.72 / 33.42 / 50.92 cm</code>，两者仅差 <code>0.01 cm</code>、精确值完全一致。</p>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：一元二次正根求解、高延迟渐近展开与最大允许反应时间</summary>
 <ol>
@@ -1569,7 +1569,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

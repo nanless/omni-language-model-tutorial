@@ -1,6 +1,9 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
+    "assets/audio/real_voice/downloaded/en_male_clean.wav": "d8391a25dc18dfd5c837eeec698fb4bd245a74048514cf6556430633084976b7",
+    "assets/audio/real_voice/downloaded/en_speaker_b_clean.wav": "3dbf35dcfafbd63259de976c589b53f43f1ca6268c96361b2440341d8c9975ab",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch17/core/adversarial_pgd.py": "a019119759725ca2286aee51c2e7b7c7d35edcd07ccb8649cb46843e6df651cc",
@@ -8,7 +11,7 @@
     "codes/chapters/ch17/core/privacy_fingerprint.py": "9961db6217d5134210ab71de1dd85f12001ece83ff05f71dff4cd04c579e26e3",
     "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
     "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
-    "codes/chapters/ch17/examples/generate_ch17_audio.py": "6df8625c7da54eba98fa848906e9777ae783a9a23ea9bea86a97c95650fc369c"
+    "codes/chapters/ch17/examples/generate_ch17_audio.py": "fcaae3b0cb05861871c9837aaf992f1a07d2b13e26cf797305a0807c750275ee"
   },
   "schema_version": "1.0",
   "chapter": "ch17",

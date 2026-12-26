@@ -1,11 +1,13 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
+    "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch13/core/consistency_pruning_toy.py": "14ea5630b33782fb56d2b4fb51f58808bd41977154a371c9798287a6dfa8fe4c",
     "codes/chapters/ch13/core/hetero_quantization.py": "c67d386b82bb6971c2669c1dbf281713ff227f83d117381f3b40456582aca1d1",
-    "codes/chapters/ch13/examples/generate_ch13_audio.py": "0b8617ca2e62b945ab4dea337a564f660c2ef537053a347c1c83e6635434eda5"
+    "codes/chapters/ch13/examples/generate_ch13_audio.py": "ed8424871854166797c4fa5da434d3922bcabc1f0e459959a1cb47c04e889947"
   },
   "schema_version": "1.0",
   "chapter": "ch13",

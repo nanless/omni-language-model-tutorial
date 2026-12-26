@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -208,7 +208,7 @@ window.MathJax = {
 <tr>
 <td>Prefill/Decode Roofline、双流 KV 增量、延迟雪球与投机解码（<a href="#sec-14-1">§14.1</a>）</td>
 <td><a class="eq-ref" href="#eq-14-1">式 (14-1)</a> ～ <a class="eq-ref" href="#eq-14-6">式 (14-6)</a></td>
-<td><a class="fig-ref" href="#fig-59">图 59</a>、图 14-SVG</td>
+<td><a class="fig-ref" href="#fig-59">图 59</a>、<a class="fig-ref" href="#fig-svg_ch14_chunk_snake_cliff">图 14-SVG</a></td>
 <td><a href="#e14-01"><code>E14-01</code></a> ～ <a href="#e14-04"><code>E14-04</code></a></td>
 </tr>
 <tr>
@@ -769,8 +769,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>上表清楚呈现两种卡顿统计口径的差异：固定时钟下第 3、4、5 块连续迟到（共 <strong>3 块</strong>，第 4 块自己仅用 <code>62 ms</code> 却仍替第 3 块背债迟到 <code>+22 ms</code>）；遇缺块等待并顺延时限的播放器仅暂停 <strong><code>1</code> 次共 <code>40 ms</code></strong>；加 <code>45 ms</code> 抖动缓冲（留 <code>5 ms</code> 余量）后两种卡顿计数均归零。</p>
-<p><img alt="图 14-SVG 流式分块延迟雪球与 BigVGAN Snake 量化放大悬崖" src="../figures/svg/svg_ch14_chunk_snake_cliff.svg" /></p>
-<p><strong>三问读懂图 14-SVG</strong>：① <strong>上栏 <code>(a)</code> 为何仅超载 5% 就触发断音？</strong> 在 <code>D_hop = 80 ms</code> 下，恒定超载 <code>RTF = 1.05</code> 每块耗时 <code>84 ms</code>、欠 <code>+4 ms</code>（前 4 块排程累积 <code>+4/+8/+12/+16 ms</code>），至第 <code>k = 20</code> 块（<code>1.6 s</code>）积压达 <code>+80 ms</code> 击穿单块时限；反观 <code>RTF = 0.70</code> 每块 <code>56 ms</code>、余 <code>24 ms</code> 稳态零积压。该图与 <code>E14-04</code>（平均 <code>RTF = 0.9125</code> 突发尖峰）构成持续超载与瞬时抖动两种互补视角；② <strong>下栏 <code>(b)</code> 预告了哪座量化悬崖？</strong> BigVGAN <code>Snake(x), α=5</code>（式 <code>14-13</code>）放大 INT4 相偏杂散；右侧三子系统红线卡片对应组 A 真实女声试听 <code>SI-SDR 34.7→7.4 dB</code>（区别于 <code>E14-10</code> 玩具核 <code>41.54→12.45 dB</code>）与 <code>T-Mimi</code> 50k 步 <code>PESQ −0.67</code>，明示声码器须守住 FP16 红线；③ <strong>上下两栏合定哪两条底线？</strong> 时间轴留足 <code>RTF ≤ 0.70</code> 裕度，波形轴守住声码器精度。</p>
+<figure id="fig-svg_ch14_chunk_snake_cliff" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch14_chunk_snake_cliff.svg" title="点击查看原尺寸图"><img alt="图 14-SVG 流式分块延迟雪球与 BigVGAN Snake 量化放大悬崖" src="../figures/svg/svg_ch14_chunk_snake_cliff.svg" /></a><figcaption>图 14-SVG 流式分块延迟雪球与 BigVGAN Snake 量化放大悬崖</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch14_chunk_snake_cliff">图 14-SVG</a></strong>：① <strong>上栏 <code>(a)</code> 为何仅超载 5% 就触发断音？</strong> 在 <code>D_hop = 80 ms</code> 下，恒定超载 <code>RTF = 1.05</code> 每块耗时 <code>84 ms</code>、欠 <code>+4 ms</code>（前 4 块排程累积 <code>+4/+8/+12/+16 ms</code>），至第 <code>k = 20</code> 块（<code>1.6 s</code>）积压达 <code>+80 ms</code> 击穿单块时限；反观 <code>RTF = 0.70</code> 每块 <code>56 ms</code>、余 <code>24 ms</code> 稳态零积压。该图与 <code>E14-04</code>（平均 <code>RTF = 0.9125</code> 突发尖峰）构成持续超载与瞬时抖动两种互补视角；② <strong>下栏 <code>(b)</code> 预告了哪座量化悬崖？</strong> BigVGAN <code>Snake(x), α=5</code>（式 <code>14-13</code>）放大 INT4 相偏杂散；右侧三子系统红线卡片对应组 A 真实女声试听 <code>SI-SDR 34.7→7.4 dB</code>（区别于 <code>E14-10</code> 玩具核 <code>41.54→12.45 dB</code>）与 <code>T-Mimi</code> 50k 步 <code>PESQ −0.67</code>，明示声码器须守住 FP16 红线；③ <strong>上下两栏合定哪两条底线？</strong> 时间轴留足 <code>RTF ≤ 0.70</code> 裕度，波形轴守住声码器精度。</p>
 <h4 id="h4-核心式-5-编解码器投机解码期望步数与有效加速比-e14-04">核心式 5：编解码器投机解码期望步数与有效加速比（<code>E14-04</code>）</h4>
 <p>把投机解码想象成“<strong>学徒快速起草 + 师傅一眼批改</strong>”：轻量草稿模型像学徒先低成本写好 $K$ 步草稿（单步耗时仅为主模型的 $\gamma$ 倍），主模型像师傅把几十亿权重从 HBM 搬进厨房一次，趁着 $B=1$ 带宽受限区（$I \approx 1 \ll 295$）空转的 Tensor Core，一眼并行校验全部 $K+1$ 个位置——耗时几乎与主模型单独算 <code>1</code> 步持平，从而在分母仅付出 $1 + K\gamma$ 的代价。</p>
 <p><strong>零跳步推导期望接收步数</strong>：设主模型逐位独立验证的几何接受率为 $\alpha \in [0, 1)$，单轮产出有效 token 数 $L_{\mathrm{acc}} \in \{1, 2, \dots, K+1\}$（即便第 1 步草稿被拒，主模型仍顺手纠正输出 1 个正确 token）。为何期望等于尾概率之和？先用 $K=2$ 手算拆开即清楚可见：</p>
@@ -1332,7 +1332,7 @@ $$</p>
 $$</p>
 <blockquote>
 <p><strong>符号速译</strong>：上式中一阶项把量化偏移 $\delta x$ 乘以 $\sin(2\alpha x)$ 直接调制出<strong>二倍频</strong>杂散，二阶项 $\alpha\cos(2\alpha x)(\delta x)^2$ 则随高频参数 $\alpha$ 线性放大，成为全 INT4 刺耳金属尖啸的直接元凶。</p>
-<p><strong>30 秒代入验算与退化极限（<code>E14-10</code>）</strong>：当 $\alpha = 5.0$、4-bit 仅引入 $\delta x = 0.05$ 偏移时，括号内相位角偏移 $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$，经 $\sin(2\alpha x)$ 与二次项 $\alpha(\delta x)^2$ 激发出强烈高频二倍频金属蜂鸣。在 <code>E14-10</code> 玩具声码器上，内层 INT8 + 尾层 FP32 保持 SI-SDR <strong><code>41.54 dB</code></strong>（高频杂散 <code>-23.19 dB</code>），全 INT8 降至 <code>37.33 dB</code>，全 INT4 断崖崩至 <strong><code>12.45 dB</code></strong>、高频杂散飙至 <strong><code>+6.37 dB</code></strong>（恶化 <code>+29.56 dB</code>）。直观曲线见<strong>图 14-SVG 下栏 <code>(b)</code></strong>，图中标示 <code>Snake(x), α=5</code>；右侧三子系统异构红线卡片对应组 A 真实女声试听 <code>SI-SDR 34.7→7.4 dB</code>（区分 <code>E14-10</code> 玩具核 <code>41.54→12.45 dB</code>）与 <code>T-Mimi</code> 50k 步 <code>PESQ −0.67</code>，明示声码器须守住 FP16 红线。<strong>退化极限</strong>：当 $\alpha \to 0^+$ 时，$\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$，函数退化为恒等映射，相位放大消失。</p>
+<p><strong>30 秒代入验算与退化极限（<code>E14-10</code>）</strong>：当 $\alpha = 5.0$、4-bit 仅引入 $\delta x = 0.05$ 偏移时，括号内相位角偏移 $2\alpha\delta x = 0.50\ \mathrm{rad} \approx 28.6^\circ$，经 $\sin(2\alpha x)$ 与二次项 $\alpha(\delta x)^2$ 激发出强烈高频二倍频金属蜂鸣。在 <code>E14-10</code> 玩具声码器上，内层 INT8 + 尾层 FP32 保持 SI-SDR <strong><code>41.54 dB</code></strong>（高频杂散 <code>-23.19 dB</code>），全 INT8 降至 <code>37.33 dB</code>，全 INT4 断崖崩至 <strong><code>12.45 dB</code></strong>、高频杂散飙至 <strong><code>+6.37 dB</code></strong>（恶化 <code>+29.56 dB</code>）。直观曲线见<strong><a class="fig-ref" href="#fig-svg_ch14_chunk_snake_cliff">图 14-SVG</a> 下栏 <code>(b)</code></strong>，图中标示 <code>Snake(x), α=5</code>；右侧三子系统异构红线卡片对应组 A 真实女声试听 <code>SI-SDR 34.7→7.4 dB</code>（区分 <code>E14-10</code> 玩具核 <code>41.54→12.45 dB</code>）与 <code>T-Mimi</code> 50k 步 <code>PESQ −0.67</code>，明示声码器须守住 FP16 红线。<strong>退化极限</strong>：当 $\alpha \to 0^+$ 时，$\frac{1}{\alpha}\sin^2(\alpha x) \approx \alpha x^2 \to 0$，函数退化为恒等映射，相位放大消失。</p>
 </blockquote>
 <p>Meta 的 <strong><code>T-Mimi</code></strong>（<code>arXiv:2601.20094</code>，12 层因果 Transformer $T_{1\text{–}12}$ + 线性波形头 $L$）以严格分层 QAT 证实了上述规律（完整训练 §4.2.2 与 50k 步表 2 口径隔离见 <a href="../docs/source-authority.md"><code>docs/source-authority.md</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（T-Mimi 逐层 QAT 配置 / 体积 MiB（十进制 MB））"><table>
@@ -1421,7 +1421,7 @@ $$</p>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-62">图 62</a></strong>：① <strong>左图 <code>(a)</code> 中未蒸馏红点线为何跌落？</strong> 标准 OT-CFM + CFG 需 <code>16–32 NFE</code> 才越过准无损线，砍至 <code>2 NFE</code> 质量骤崩；<code>IntMeanFlow</code> 与 <code>Kyutai LSD</code> 在绿色 <code>2–4 NFE</code> 甜点区即紧贴上限；② <strong>右图 <code>(b)</code> 中 16 步为何无法实时？</strong> 带 CFG 的 16 步共 <code>32 NFE</code>，按 <code>3.2 ms/NFE</code> 算耗时 <code>102.4 ms</code>，相对 <code>80 ms</code> 帧移达 <code>RTF = 1.28 &gt; 1</code>；蒸馏至 <code>2 NFE</code> 与 <code>1 NFE</code> 后分别降至 <code>0.08</code>（<code>12.5×</code> 实时）与 <code>0.04</code>（<code>25.0×</code> 实时，总提速 <strong><code>32.0×</code></strong>）；③ <strong>线上为何首选 <code>2–4 NFE</code> 而非盲追 1 步？</strong> 1 步在强背景音效与宽带摩擦音上易轻微发哑，<code>2–4 NFE</code> 已留足 <code>6×–12×</code> 实时余量。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>进阶展开：五大少步蒸馏数学族推导（式 14-14 至 式 14-18）与代表系统对照</summary>
-<p>本折叠块遵循全局符号 <code>N2</code>（流时间 $\tau \in [0,1]$，起止流时刻 $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$）与 <code>N5</code>（引导强度 $w_{\mathrm{cfg}} \ge 1$）：</p>
+<p><strong>流时间方向声明</strong>：本折叠块沿用正向流时间 $\tau=0$（纯噪声）$\to \tau=1$（目标语音），遵循全局符号 <code>N2</code>（起止流时刻 $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$）与 <code>N5</code>（引导强度 $w_{\mathrm{cfg}} \ge 1$）：</p>
 <ul>
 <li><strong>1. 一致性模型（CoMoSpeech <code>2305.06908</code> / FlashSpeech <code>2404.14700</code>）</strong>：将同一 ODE 轨迹任意时刻 $\mathbf{z}_\tau$ 直接映射至终点并锁死端点恒等：
     <span id="eq-14-14" class="equation-anchor">$$
@@ -1453,6 +1453,12 @@ $$</p>
   \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{14-18}
   $$</span></li>
 </ul>
+<p><strong>式 <a class="eq-ref" href="#eq-14-14">(14-14)</a>～<a class="eq-ref" href="#eq-14-18">(14-18)</a> 核心 9 符号速译</strong>：
+- $\mathbf{z}_\tau$：流时刻 $\tau \in [0, 1]$ 处的潜空间音频状态；$f_\theta$：一致性直达终点映射网络。
+- $\mathbf{c} / \varnothing$：文本或音色提示条件与无条件空占位符；$\mathbf{v}_{\mathrm{teach}}$：多步教师瞬时速度场。
+- $\mathbf{s}_\theta,\; \delta$：Shortcut 条件步长平均速度网络与单小步跨度（两步合并为 $2\delta$）。
+- $\mathbf{u}$：MeanFlow 在区间 $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$ 上的平均速度场（$\mathbf{u}_{\mathrm{int}}$ 为其免 JVP 积分形式）。
+- $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$：拉格朗日流映射算子，将 $\tau_{\mathrm{src}}$ 处状态一步推进至 $\tau_{\mathrm{dst}}$。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（代表系统 / 出处）"><table>
 <thead>
 <tr>
@@ -2208,7 +2214,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_audio-reinforcement-learning.html">← 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

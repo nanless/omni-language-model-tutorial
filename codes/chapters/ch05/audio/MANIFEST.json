@@ -3,13 +3,13 @@
     "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
     "assets/audio/real_voice/downloaded/en_male_clean.wav": "d8391a25dc18dfd5c837eeec698fb4bd245a74048514cf6556430633084976b7",
     "assets/audio/real_voice/downloaded/env_cafe_babble_real.wav": "030b5b8a81dcfd30d00141a47856114fb2217fee6fe12aaf4ba530420554f3cb",
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch05/core/ctc_rnnt_beam.py": "72dd813d31cc51368fa8b2e8152cb3ed8a7235cff3c2bbedf63873b73496dc91",
     "codes/chapters/ch05/core/s2st_waitk_diarize.py": "6534a391c0c1a8407bed3105206fdf97ee6bc227955c20647a8fd17b5733828d",
-    "codes/chapters/ch05/examples/generate_ch05_audio.py": "27276e5bd7d7d4cd47d3e583f209b142fb45c97a38d01a5a5af7505261ad7795"
+    "codes/chapters/ch05/examples/generate_ch05_audio.py": "9ded0016cff67265883ced22609526ce3dd77fed2e9b3d1d76c87919dd6ebf0a"
   },
   "schema_version": "1.0",
   "chapter": "ch05",

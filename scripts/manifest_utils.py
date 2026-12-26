@@ -34,6 +34,7 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "pdf_min_pages": 0,
     "pdf_min_formulas": 0,
     "min_audio_wavs": 112,
+    "min_bundled_audio_wavs": 139,
     "min_site_audio_players": 157,
     "min_language_bar_docs": 86,
     "min_lockfile_pinned": 268,

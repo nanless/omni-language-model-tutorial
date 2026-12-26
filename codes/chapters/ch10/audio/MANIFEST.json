@@ -1,8 +1,10 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/en_expressive_fast.wav": "193429a316ee4d0e6c35602a2b8de6382aadde473925b3e7798374d8f17aa286",
+    "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch10/examples/generate_ch10_audio.py": "4e898949d86441c8ffa4783488c55a680929eb23cfcc5abd96669e38b0b4758f"
+    "codes/chapters/ch10/examples/generate_ch10_audio.py": "4649e5f93c99226ea60095f12d15032ba91814639d033894db98d5d8e9d97048"
   },
   "schema_version": "1.0",
   "chapter": "ch10",

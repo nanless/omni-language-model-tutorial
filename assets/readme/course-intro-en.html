@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Omni &amp; Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents</title>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
 .skip-link{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
   padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px));text-decoration:none;font-weight:700}
 .skip-link:focus{transform:none}
-.course-page { --course-paper:#FAF8F3; background:#F6F4EF; }
+[data-theme="dark"] .skip-link{background:#171D25;color:#EAE6DC;border-color:#F07A6A}
+.course-page { background:#F6F4EF; }
 .course-page .breadcrumb { display:none; }
 .course-page .course-wrap { scroll-margin-top:18px; border-top:1.5px solid #D5CFC2; }
 
@@ -31,25 +33,31 @@
 
 /* Header & Language Switcher */
 .course-header {
-  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
-  padding-block:18px; border-bottom:1px solid var(--line);
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px;
+  padding-block:14px; border-bottom:1px solid var(--line);
 }
 .course-header nav {
-  display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center;
+  display:flex; gap:4px 10px; flex-wrap:wrap; align-items:center;
   margin-inline-start:auto;
 }
-.course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
+.course-header a { text-decoration:none; color:#2C2F33; font-size:13px; font-weight:560; white-space:nowrap; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
 .course-header .course-brand {
-  display:inline-flex; align-items:center; gap:9px; white-space:nowrap; flex-shrink:0;
-  font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
+  display:inline-flex; align-items:center; gap:7px; white-space:nowrap; flex-shrink:0;
+  font-size:16px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
 }
-.course-header .course-lang {
+.course-header .course-lang,
+.course-header .course-theme-btn {
   flex-shrink:0; white-space:nowrap;
-  padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px;
-  background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700;
+  padding:3px 9px; border:1px solid var(--line-strong); border-radius:999px;
+  background:var(--card); color:var(--blue); font-family:inherit; font-size:12.5px; font-weight:700;
+  line-height:1.35; cursor:pointer;
 }
-.course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
+.course-header .course-lang:hover,
+.course-header .course-theme-btn:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
+.course-header .course-theme-btn[aria-pressed="true"] {
+  background:var(--ink); color:var(--canvas); border-color:var(--ink);
+}
 .course-mark {
   display:grid; place-items:center; width:30px; height:30px; border-radius:6px;
   background:var(--graphite); color:var(--paper); font-size:19px; line-height:1;
@@ -64,6 +72,14 @@
 .course .course-kicker {
   margin:0 0 10px; font-size:.8rem; letter-spacing:.08em; font-weight:750;
   color:var(--red); text-transform:uppercase;
+}
+.course-hero .course-kicker {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .55rem;
+}
+.course-cutoff-pill {
+  display:inline-block; padding:1px 9px; border-radius:999px;
+  background:var(--blue-deep); color:#FFFFFF; font-size:.82em;
+  letter-spacing:.03em; vertical-align:middle; text-transform:none;
 }
 .course h1,
 .course-hero h1 {
@@ -81,22 +97,22 @@ main.course .course-online-note {
   margin:18px 0 22px; max-width:37rem;
   font-size:clamp(1rem,1.4vw,1.09rem); color:#323539; line-height:1.72;
 }
-.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .course .course-cta {
-  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:9px 18px;
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:9px 15px;
   background:var(--blue); color:#FFFFFF; text-decoration:none; border-radius:6px;
-  font-weight:680; font-size:.94rem; transition:background .15s ease;
+  font-weight:680; font-size:.92rem; transition:background .15s ease;
 }
 .course .course-cta:hover { background:var(--blue-deep); color:#FFFFFF; }
 .course .course-secondary {
-  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px;
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px;
   background:var(--card); color:var(--ink); border:1px solid var(--line-strong);
-  border-radius:6px; text-decoration:none; font-weight:620; font-size:.91rem;
+  border-radius:6px; text-decoration:none; font-weight:620; font-size:.89rem;
 }
 .course .course-secondary:hover { border-color:var(--blue); color:var(--blue); background:var(--paper); }
 .course-quiet {
   min-height:44px; display:inline-flex; align-items:center; gap:5px;
-  font-weight:640; font-size:.92rem; padding-inline:6px; color:#3D4147 !important;
+  font-weight:640; font-size:.9rem; padding-inline:6px; color:#3D4147 !important;
 }
 .course-quiet:hover { color:var(--red) !important; }
 
@@ -113,7 +129,8 @@ main.course .course-online-note {
 .course-stats > div:nth-child(4) { border-left-color:var(--plum); }
 .course-stats strong { display:block; font-size:.95rem; color:#181B1F; line-height:1.28; }
 .course-stats span { display:block; font-size:.8rem; color:var(--quiet); margin-top:3px; }
-.course .course-note { color:var(--quiet); font-size:.84rem; margin:10px 0 0; }
+.course .course-note { color:#2C2F33; font-size:.84rem; margin:10px 0 0; }
+.course .course-note strong { color:#181B1F; }
 
 /* Interactive Mechanism Workbench Figure */
 .course-demo {
@@ -313,7 +330,7 @@ main.course .course-online-note {
 /* Section 5: #course-path (Three Reading Tracks + Reference Strip) */
 .course-path { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,68px); }
 .course-routes {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px;
   list-style:none; margin:0 0 24px; padding:0;
 }
 .course-routes li {
@@ -322,7 +339,8 @@ main.course .course-online-note {
   border-radius:7px; background:var(--card);
 }
 .course-routes li:nth-child(2) { border-top-color:var(--green); }
-.course-routes li:nth-child(3) { border-top-color:var(--plum); }
+.course-routes li:nth-child(3) { border-top-color:var(--amber); }
+.course-routes li:nth-child(4) { border-top-color:var(--plum); }
 .course-route-meta {
   display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;
 }
@@ -378,6 +396,12 @@ main.course .course-online-note {
   gap:12px 24px; font-size:.92rem;
 }
 .course-bridge-down { font-weight:700; color:#E7BA78 !important; }
+.course-cutoff-note {
+  margin:14px 0 0; padding-top:12px; border-top:1px dashed #353B43;
+  font-size:.86rem; color:#E5E0D5;
+}
+.course-cutoff-note strong { color:#F0C684; }
+.course-license-note { margin:10px 0 0; font-size:.82rem; color:#C8C3B8; }
 
 /* Responsive Layout (Container-Query Driven for Embedded + Standalone Parity) */
 @container (min-width:960px) {
@@ -388,6 +412,7 @@ main.course .course-online-note {
   }
   .course-intro > * { grid-column:1; }
   .course-intro .course-kicker { grid-column:1 / -1; }
+  .course-intro .course-actions { max-width:500px; }
   .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:start; margin:4px 0 0; }
   .course-intro .course-note { grid-column:2; grid-row:4; align-self:start; margin-top:12px; }
 }
@@ -408,6 +433,7 @@ main.course .course-online-note {
   .course-header .course-brand { font-size:15.5px; gap:7px; }
   .course-mark { width:24px; height:24px; font-size:15px; }
   .course-header .course-lang { margin-inline-start:auto; padding:2px 9px; font-size:12.5px; }
+  .course-header .course-theme-btn { padding:2px 9px; font-size:12.5px; }
   .course-header nav {
     width:100%; min-width:0; max-width:100%; margin-inline-start:0;
     flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
@@ -471,7 +497,6 @@ main.course .course-online-note {
    ========================================================================== */
 [data-theme="dark"] body.course-page,
 [data-theme="dark"] .course-page {
-  --course-paper: #171D25;
   background: #101419;
 }
 [data-theme="dark"] .course-page .course-wrap {
@@ -481,7 +506,6 @@ main.course .course-online-note {
 [data-theme="dark"] .course {
   --ink: #EAE6DC;
   --quiet: #A6B3C2;
-  --muted: #A6B3C2;
   --line: #2A333E;
   --line-strong: #3E4B5B;
   --paper: #171D25;
@@ -502,14 +526,25 @@ main.course .course-online-note {
 
 [data-theme="dark"] .course-header a { color: #D4DCE6; }
 [data-theme="dark"] .course-header .course-brand { color: var(--ink); }
-[data-theme="dark"] .course-header .course-lang {
+[data-theme="dark"] .course-header .course-lang,
+[data-theme="dark"] .course-header .course-theme-btn {
   background: var(--stone);
   border-color: var(--line-strong);
   color: var(--blue);
 }
-[data-theme="dark"] .course-header .course-lang:hover {
+[data-theme="dark"] .course-header .course-lang:hover,
+[data-theme="dark"] .course-header .course-theme-btn:hover {
   background: rgba(121, 174, 242, 0.16);
   border-color: var(--blue);
+}
+[data-theme="dark"] .course-header .course-theme-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: #101419;
+  border-color: var(--ink);
+}
+[data-theme="dark"] .course-cutoff-pill {
+  background: var(--blue);
+  color: #101419;
 }
 [data-theme="dark"] .course-mark {
   background: #232C37;
@@ -563,8 +598,8 @@ main.course .course-online-note {
   border-left-color: var(--amber);
 }
 
-[data-theme="dark"] .course .course-note span { color: #B4C0CE !important; }
-[data-theme="dark"] .course .course-note strong { color: var(--ink) !important; }
+[data-theme="dark"] .course .course-note { color: #B4C0CE; }
+[data-theme="dark"] .course .course-note strong { color: var(--ink); }
 
 [data-theme="dark"] .course .course-cta {
   background: var(--blue);
@@ -731,43 +766,44 @@ main.course .course-online-note {
   <header class="course-header course-width">
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> Omni &amp; Speech LMs</a>
     <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/course-intro.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    <button type="button" class="course-theme-btn" data-course-theme-toggle aria-pressed="false" aria-label="Toggle dark theme">Dark</button>
     <nav aria-label="Course navigation">
-      <a href="#course-three-tracks">3-Track Entry</a>
-      <a href="#course-cases">Audio Contrasts</a>
+      <a href="#course-three-tracks">3 Tracks</a>
+      <a href="#course-cases">Audio</a>
       <a href="#course-tasks">Six Pillars</a>
-      <a href="#course-labs">14 Interactive Labs</a>
-      <a href="#course-path">Tracks</a>
+      <a href="#course-labs">14 Labs</a>
+      <a href="#course-path">Paths</a>
       <a href="#course-engineering">Production</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">Handbooks</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/glossary.html">Glossary</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/ecosystem.html">Ecosystem</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html">Read Online</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">PDF</a>
-      <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)">GitHub</a>
     </nav>
   </header>
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">Cutoff: 2026-12-25</span></p>
+      <p class="course-kicker"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill">Cutoff: 2026-12-25</span></p>
       <h1 id="course-title" tabindex="-1">Omni &amp; Speech Language Model Tutorial<br> <span>From Foundations to Voice Agents</span></h1>
       <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 14 interactive labs &amp; micro-simulators, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
       <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human meaning flows at just 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this textbook guides you step by step through neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and low-VRAM streaming serving.</p>
       <div class="course-actions">
         <a class="course-cta" href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">15-Min Zero-GPU Quickstart <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">Ch 0 · Gates 1A–1B Bedrock</a>
-        <a class="course-secondary" href="#course-labs">▶ 14 Interactive Labs &amp; Simulators</a>
-        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">⬇ Complete PDF (1,104 pages)</a>
-        <a class="course-secondary" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
-        <a class="course-quiet" href="#course-cases">🔊 Hear 4 Failure-Mode Contrasts <span aria-hidden="true">↓</span></a>
+        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">Ch 0 · Gates 1A–1B</a>
+        <a class="course-secondary" href="#course-labs">▶ 14 Interactive Labs</a>
+        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">⬇ Complete PDF (1,105 pp.)</a>
+        <a class="course-secondary" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)">GitHub Repository ↗</a>
+        <a class="course-quiet" href="#course-cases">🔊 Hear 4 Failure Contrasts <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope overview">
         <div><strong>26 Chapters + 8 Handbooks</strong><span>Overview, Quickstart, Ch 0–20, App A–C &amp; Capstone</span></div>
         <div><strong>338 Exercises · 36 NumPy Kernels</strong><span>Every core math idea runs deterministically on laptop CPU</span></div>
         <div><strong>139 Bundled WAVs + 14 Labs &amp; Sims</strong><span>18 real masters + 9 LibriVox clips + 112 contrast WAVs (165 site players) · 6 labs + 8 simulators</span></div>
-        <div><strong>39 Teaching SVGs + 169 Bilingual PNGs</strong><span>Self-contained bilingual offline sites &amp; tagged A4 PDF (1,104 pages · 40.34 MiB · 575 bookmarks)</span></div>
+        <div><strong>39 Teaching SVGs + 169 Bilingual PNGs</strong><span>Self-contained bilingual offline sites &amp; tagged A4 PDF (1,105 pages · 40.59 MiB · 575 bookmarks)</span></div>
       </div>
-      <p class="course-note"><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-25</strong>. Research and API updates reflect this edition; inspect pinned models, benchmarks, and licenses in the <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/06_benchmarks_errata_and_licenses.html">HB-06 Benchmark &amp; License Audit</a>. Benchmark results and cost examples retain their original conditions.</span></p>
+      <p class="course-note"><span><strong>Information cutoff: 2026-12-25</strong>. Research and API updates reflect this edition; inspect pinned models, benchmarks, and licenses in the <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/06_benchmarks_errata_and_licenses.html">HB-06 Benchmark &amp; License Audit</a>. Benchmark results and cost examples retain their original conditions.</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
@@ -1398,7 +1434,7 @@ main.course .course-online-note {
     <p class="course-kicker">Canonical Four-Track Study Map · Unified Site-Wide</p>
     <h2 id="course-path-title">Four Reading Tracks (Tracks A–D): Pick Your Starting Point</h2>
     <p class="course-section-intro">The textbook separates its linear core spine (Gates 1A→2b) from on-demand graduate proofs (Gate 3 in Appendix C). Pick the track that fits your background and schedule—from a weekend sprint to full research reproduction.</p>
-    <ol class="course-routes" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));">
+    <ol class="course-routes">
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK A</span><span class="course-route-time">Weekend · 6–8 hours</span></div>
         <h3>Weekend Architecture Sprint</h3>
@@ -1436,7 +1472,7 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
         </div>
       </li>
-      <li style="border-top-color:var(--amber);">
+      <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">Gap-Focused · 2–4 weeks</span></div>
         <h3>DSP &amp; LLM Background Fast-Track</h3>
         <p>Built for experienced speech/DSP or text-only LLM engineers: skip familiar basics and target Ch 3, 5–6, and 9–14 into HB-07—DSP readers add Ch 18, while text-LLM readers add Ch 1–2 (Ch 4 optional).</p>
@@ -1452,7 +1488,7 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
         </div>
       </li>
-      <li style="border-top-color:var(--plum);">
+      <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK D</span><span class="course-route-time">Full Monograph · 10–14 weeks</span></div>
         <h3>Frontier Research &amp; Capstone Deployment</h3>
         <p>Built for researchers and full-stack builders: complete Track B, master all six Gate 3 proofs in Appendix C and Frontier Extensions I–IV (Ch 17–20), and pair all 8 Layer-2 handbooks with multi-GPU and HB-07 deployment.</p>
@@ -1478,8 +1514,8 @@ main.course .course-online-note {
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/ecosystem.html">Ecosystem Dashboard</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · Voice Agent &amp; Omni SFT Capstone</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">Source &amp; Capstone Handbooks (8)</a>
-      <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">Download Complete English PDF (1,104 pages · 40.34 MiB · 575 bookmarks)</a>
-      <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub Repository &amp; Source ↗</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">Download Complete English PDF (1,105 pages · 40.59 MiB · 575 bookmarks)</a>
+      <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository and source code (opens in a new tab)">GitHub Repository &amp; Source ↗</a>
     </p>
   </section>
 
@@ -1522,45 +1558,81 @@ main.course .course-online-note {
         <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/04_serving_edge_and_voice_agents.html">HB-04 Handbook · Streaming Serving, Edge Deployment &amp; Voice Agent Stacks →</a>
         <a class="course-bridge-down" href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html">Open the Full Online Course Site: 26-Chapter Roadmap, Figure Map &amp; 139 Bundled WAVs →</a>
       </div>
-      <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">Information cutoff: 2026-12-25</strong> · Check the provider documentation for changes before deploying.</p>
-      <p class="course-license-note" style="margin:10px 0 0;font-size:.82rem;color:#C8C3B8;">Dual License: Original code and scripts are licensed under <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/LICENSE">MIT</a>; original text, handbooks, and teaching figures under <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/LICENSE-DOCS">CC BY-NC-SA 4.0</a>. Third-party components and real audio assets retain their original licenses—see <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.</p>
+      <p class="course-cutoff-note"><strong>Information cutoff: 2026-12-25</strong> · Check the provider documentation for changes before deploying.</p>
+      <p class="course-license-note">Dual License: Original code and scripts are licensed under <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/LICENSE">MIT</a>; original text, handbooks, and teaching figures under <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/LICENSE-DOCS">CC BY-NC-SA 4.0</a>. Third-party components and real audio assets retain their original licenses—see <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.</p>
     </div>
   </section>
 </main>
 
 <script>(() => {
-  const peer = document.querySelector(".course-lang, .topnav-lang");
-  if (peer) {
-    const rawHref = peer.getAttribute("href");
-    if (rawHref && !rawHref.startsWith("#")) {
-      const sharedAnchors = new Set([
-        "course-home",
-        "course-three-tracks",
-        "course-cases",
-        "course-tasks",
-        "course-labs",
-        "course-path",
-        "course-engineering",
-        "main-content",
-      ]);
-      function keepCoursePosition() {
-        let anchor = location.hash.slice(1);
-        try {
-          anchor = decodeURIComponent(anchor);
-        } catch {
-          // Literal percent signs remain valid in fragment identifiers.
+  if (!window.OmniSite) {
+    const peer = document.querySelector(".course-lang, .topnav-lang");
+    if (peer) {
+      const rawHref = peer.getAttribute("href");
+      if (rawHref && !rawHref.startsWith("#")) {
+        const sharedAnchors = new Set([
+          "course-home",
+          "course-three-tracks",
+          "course-cases",
+          "course-tasks",
+          "course-labs",
+          "course-path",
+          "course-engineering",
+          "main-content",
+        ]);
+        function keepCoursePosition() {
+          let anchor = location.hash.slice(1);
+          try {
+            anchor = decodeURIComponent(anchor);
+          } catch {
+            // Literal percent signs remain valid in fragment identifiers.
+          }
+          const base = rawHref.split("#", 1)[0];
+          const canonicalRe = /^(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+          const section = anchor ? document.getElementById(anchor) : null;
+          const keep =
+            (anchor && canonicalRe.test(anchor)) ||
+            (section && (section.closest(".course") || sharedAnchors.has(anchor)));
+          peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
         }
-        const base = rawHref.split("#", 1)[0];
-        const canonicalRe = /^(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
-        const section = anchor ? document.getElementById(anchor) : null;
-        const keep =
-          (anchor && canonicalRe.test(anchor)) ||
-          (section && (section.closest(".course") || sharedAnchors.has(anchor)));
-        peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
+        keepCoursePosition();
+        window.addEventListener("hashchange", keepCoursePosition);
       }
-      keepCoursePosition();
-      window.addEventListener("hashchange", keepCoursePosition);
     }
+  }
+
+  const themeBtn = document.querySelector("[data-course-theme-toggle]");
+  if (themeBtn) {
+    const THEME_KEY = "omni_tutorial_theme";
+    function resolveTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+      } catch {
+        // Storage may be unavailable in restricted contexts.
+      }
+      const cur = document.documentElement.dataset.theme;
+      if (cur === "dark" || cur === "light") return cur;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+    function syncTheme(nextTheme) {
+      const dark = nextTheme === "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      themeBtn.setAttribute("aria-pressed", String(dark));
+      themeBtn.textContent = dark ? "Light" : "Dark";
+    }
+    syncTheme(resolveTheme());
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore storage write errors.
+      }
+      syncTheme(next);
+    });
   }
 
   const scene = document.querySelector(".course-demo");

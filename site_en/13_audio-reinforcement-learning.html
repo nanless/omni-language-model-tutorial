@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 13: Online Audio Reinforcement Learning, Flow-Matching Policy Optimization &amp; Full-Duplex Alignment</h1>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter sits at <strong>Gate 2b + 3</strong>, continuing from <a href="12_multimodal-sft-and-preference.html">Chapter 12 (Multimodal Instruction Tuning, Anti-Forgetting Defenses &amp; Offline Preference Optimization)</a> and connecting <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2 and §5.5</a> on flow matching and four-dimensional reward interfaces, <a href="07_audio-understanding-reasoning.html#sec-7-4">Chapter 7 §7.4</a> on acoustic chains of thought, and <a href="09_full-duplex-dialogue.html">Chapter 9</a> on the five-state full-duplex machine. <strong>Readers with zero reinforcement learning background do not need to detour</strong>: <strong>§13.1</strong> establishes the unified online RL master equation, minimal sequential-decision MDP, clipped importance sampling, and critic-free group-relative advantages on the spot. First-pass core readers should study <strong>§13.1–§13.2</strong> and <strong>§13.3.4</strong> to master GRPO/GSPO, <code>FlowTTS-GRPO</code>/<code>DiffusionNFT</code>, DiffRO, and multi-GPU VRAM accounting, leaving <strong>§13.3.1–§13.3.3</strong> marked <code>[★★ Advanced]</code> for a second pass. Open <strong><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Browser Interactive Lab 5 (GRPO/GSPO, DiffRO &amp; WER Prosody Alignment Lab)</a></strong> alongside your reading, listen to the <strong>4 deterministic comparative audio clips</strong> (<a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>), and run the <strong>8 pure-NumPy zero-GPU exercises (<code>E13-01</code>–<code>E13-08</code>)</strong> consolidated in <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide (as of 2026-12-25)</strong>: This chapter sits at <strong>Gate 2b + 3</strong>, continuing from <a href="12_multimodal-sft-and-preference.html">Chapter 12 (Multimodal Instruction Tuning, Anti-Forgetting Defenses &amp; Offline Preference Optimization)</a> and connecting <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2 and §5.5</a> on flow matching and four-dimensional reward interfaces, <a href="07_audio-understanding-reasoning.html#sec-7-4">Chapter 7 §7.4</a> on acoustic chains of thought, and <a href="09_full-duplex-dialogue.html">Chapter 9</a> on the five-state full-duplex machine. <strong>Readers with zero reinforcement learning background do not need to detour</strong>: <strong>§13.1</strong> establishes the unified online RL master equation, minimal sequential-decision MDP, clipped importance sampling, and critic-free group-relative advantages on the spot. First-pass core readers should study <strong>§13.1–§13.2</strong> and <strong>§13.3.4</strong> to master GRPO/GSPO, <code>FlowTTS-GRPO</code>/<code>DiffusionNFT</code>, DiffRO, and multi-GPU VRAM accounting, leaving <strong>§13.3.1–§13.3.3</strong> marked <code>[★★ Advanced]</code> for a second pass. Open <strong><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Browser Interactive Lab 5 (GRPO/GSPO, DiffRO &amp; WER Prosody Alignment Lab)</a></strong> alongside your reading, listen to the <strong>4 deterministic comparative audio clips</strong> (<a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>), and run the <strong>8 pure-NumPy zero-GPU exercises (<code>E13-01</code>–<code>E13-08</code>)</strong> consolidated in <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Reading Track / Recommended Coverage)"><table>
 <thead>
@@ -215,19 +215,19 @@ window.MathJax = {
 <tr>
 <td>Online RL Master Equation, MDP Policy Gradient, Clipped Ratios &amp; Group Advantage (<a href="#sec-13-1">§13.1</a>)</td>
 <td>Master Eq., Eqs. <a class="eq-ref" href="#eq-13-1">(13-1)</a>–<a class="eq-ref" href="#eq-13-3">(13-3)</a></td>
-<td><a class="fig-ref" href="#fig-123">Fig. 123</a>, Fig. 13-SVG</td>
+<td><a class="fig-ref" href="#fig-123">Fig. 123</a>, <a class="fig-ref" href="#fig-svg_ch13_grpo_diffro">Fig. 13-SVG</a></td>
 <td><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="#e13-01"><code>E13-01</code></a></td>
 </tr>
 <tr>
 <td>Online GRPO Collapse, MoE Sequence GSPO, DiffRO &amp; Audio-Native Flow-Matching RL (<a href="#sec-13-2">§13.2</a>)</td>
-<td>Eqs. <a class="eq-ref" href="#eq-13-4">(13-4)</a>–<a class="eq-ref" href="#eq-13-11">(13-11)</a> &amp; Flow-RL Eqs.</td>
+<td>Eqs. <a class="eq-ref" href="#eq-13-4">(13-4)</a>–<a class="eq-ref" href="#eq-13-11b">(13-11b)</a></td>
 <td><a class="fig-ref" href="#fig-56">Fig. 56</a>, <a class="fig-ref" href="#fig-151">Fig. 151</a>, <a class="fig-ref" href="#fig-57">Fig. 57</a>, <a class="fig-ref" href="#fig-158">Fig. 158</a></td>
 <td><a href="#e13-01"><code>E13-01</code></a>–<a href="#e13-04"><code>E13-04</code></a></td>
 </tr>
 <tr>
 <td>Full-Duplex DuplexPO, Grounded MGRD, Post-RLVR RLHF &amp; Distributed VRAM Ledger (<a href="#sec-13-3">§13.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-13-12">(13-12)</a>–<a class="eq-ref" href="#eq-13-15">(13-15)</a></td>
-<td><a class="fig-ref" href="#fig-58">Fig. 58</a>, <a class="fig-ref" href="#fig-124">Fig. 124</a>, Fig. 13-SVG-2</td>
+<td><a class="fig-ref" href="#fig-58">Fig. 58</a>, <a class="fig-ref" href="#fig-124">Fig. 124</a>, <a class="fig-ref" href="#fig-svg_ch13_flow_rl_zero_grid">Fig. 13-SVG-2</a></td>
 <td><a href="#e13-05"><code>E13-05</code></a>–<a href="#e13-08"><code>E13-08</code></a></td>
 </tr>
 </tbody>
@@ -696,8 +696,8 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Whenever all $G$ trajectories in a binary-reward group succeed (<code>[1,1,1,1]</code>) or fail (<code>[0,0,0,0]</code>), $\sigma_R = 0$ and every numerator $r_j - \mu_R \equiv 0$, forcing all advantages $\hat{A}_j \equiv 0$ and zeroing the pure surrogate policy gradient completely.</p>
 </blockquote>
 <p>The three-panel diagram below juxtaposes this chapter's core online audio optimization mechanisms: <code>(a)</code> critic-free group-relative advantages (GRPO), <code>(b)</code> the <code>1±ε</code> probability-ratio clipping window (PPO), and <code>(c)</code> the DiffRO Gumbel-ST straight-through gradient bypass anchored to the continuous flow-matching routes (<code>FlowTTS-GRPO / DiffusionNFT</code>) at the bottom:</p>
-<p><img alt="Figure 13-SVG: Three core online audio RL mechanisms—GRPO group-relative advantage, 1±ε ratio clipping window, and DiffRO straight-through gradient bypass with continuous flow routes" src="../figures_en/svg/svg_ch13_grpo_diffro.svg" /></p>
-<p><strong>Three Questions to Read Figure 13-SVG</strong>:</p>
+<figure id="fig-svg_ch13_grpo_diffro" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch13_grpo_diffro.svg" title="Open full-size figure"><img alt="Figure 13-SVG: Three core online audio RL mechanisms—GRPO group-relative advantage, 1±ε ratio clipping window, and DiffRO straight-through gradient bypass with continuous flow routes" src="../figures_en/svg/svg_ch13_grpo_diffro.svg" /></a><figcaption>Figure 13-SVG: Three core online audio RL mechanisms—GRPO group-relative advantage, 1±ε ratio clipping window, and DiffRO straight-through gradient bypass with continuous flow routes</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch13_grpo_diffro">Figure 13-SVG</a></strong>:</p>
 <ol>
 <li><strong>How does panel <code>(a)</code> GRPO assign credit without a Critic?</strong> It samples $G=4$ candidate trajectories for the same audio prompt, scores them via external black-box judges (WER / <code>SIM-o</code> / rules), and z-scores rewards within the group using population std <code>ddof=0</code>; the group mean serves as an automatic baseline saving <code>40–50%</code> VRAM, while highlighting zero-variance collapse when every rollout ties.</li>
 <li><strong>Where does panel <code>(b)</code> PPO's <code>1±ε</code> clipping window cut off gradients?</strong> Inside the safe band $\rho \in [0.80, 1.20]$ ($\varepsilon=0.20$), gradients pass freely; positive advantages above $\rho > 1.20$ and negative advantages below $\rho \lt  0.80$ flatten into zero-slope plateaus to stop overshooting. Meanwhile, upward excursions on negative advantages stay unclipped, and hard plateaus turn into dead zones under MoE routing jitter—motivating GSPO, DAPO, and SAPO below.</li>
@@ -1491,18 +1491,19 @@ $$</p>
 <li><strong>Match the gate to the workload</strong>: Sparse-MoE long-horizon reasoning favors <code>GSPO + SAPO/CISPO</code>, while discrete <code>GRPO for LLM-TTS</code> prioritizes blocking drawling and length bias with <code>Dr. GRPO</code> plus multi-axis rewards.</li>
 </ol>
 <p><strong>2. Two Audio-Native Continuous Flow-Matching &amp; Diffusion RL Routes: <code>FlowTTS-GRPO</code> and <code>DiffusionNFT</code></strong></p>
-<p><a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>'s OT-CFM speech synthesis follows a deterministic ordinary differential equation (ODE): given initial noise, the denoising path is unique, collapsing the conditional transition into a zero-width Dirac spike without finite step log-likelihoods. By 2026, continuous flow-matching TTS has converged on two <strong>audio-native routes</strong> interfacing directly with Chapter 5 §5.5 and <code>E05-18</code>'s four-dimensional reward contract (see §13.3.4 Figure 13-SVG-2 for the unified route geometry and sharded VRAM grid).</p>
+<p><a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a>'s OT-CFM speech synthesis follows a deterministic ordinary differential equation (ODE): given initial noise, the denoising path is unique, collapsing the conditional transition into a zero-width Dirac spike without finite step log-likelihoods. By 2026, continuous flow-matching TTS has converged on two <strong>audio-native routes</strong> interfacing directly with Chapter 5 §5.5 and <code>E05-18</code>'s four-dimensional reward contract (see §13.3.4 <a class="fig-ref" href="#fig-svg_ch13_flow_rl_zero_grid">Figure 13-SVG-2</a> for the unified route geometry and sharded VRAM grid).</p>
 <blockquote>
 <p><strong>Explicit Time-Axis Convention</strong>: Both routes below adopt the reverse denoising clock <strong>$\tau = 1 \to 0$</strong> ($\tau = 1$ is pure Gaussian noise; $\tau = 0$ is clean speech, with interpolation $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$).</p>
 </blockquote>
 <p><strong>Block (A): <code>FlowTTS-GRPO</code> Reverse-SDE Exploration (<code>arXiv:2606.23190</code>, Interspeech 2026)</strong>. Rewrites the deterministic flow ODE into a marginally equivalent reverse SDE by injecting Gaussian exploration noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ at each step, exposing explicit transition mean $\boldsymbol{\mu}_\theta$ and closed-form Gaussian log-likelihoods for black-box WER and <code>SIM-o</code> group advantages:</p>
-<p>$$
+<p id="eq-13-11a" class="equation-anchor">$$
 \begin{aligned}
 d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigma_\tau^2}{2}\,\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)\right]d\tau + \sigma_\tau\, d\bar{\mathbf{w}}_\tau, \\
 \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau) &= \mathbf{x}_\tau - \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) + \frac{\sigma_\tau^2}{2\tau}\bigl(\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\bigr)\right]\Delta\tau, \\
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
 &= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
+\tag{13-11a}
 $$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 29 (Symbol / Role)"><table>
 <thead>
@@ -1571,7 +1572,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>Block (B): <code>DiffusionNFT</code> Forward Pull–Push Fine-Tuning (<code>arXiv:2509.16117</code>, ICLR 2026 Oral)</strong>. Skips reverse-SDE noise altogether and stays on the <strong>forward flow-matching velocity loss</strong>, weighting positive ($\mathbf{v}_\theta^+$) and negative ($\mathbf{v}_\theta^-$) implicit fields by normalized reward $r_j \in [0, 1]$ (preserving crisp fricatives and few-step distillation compatibility):</p>
-<p>$$
+<p id="eq-13-11b" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{NFT}}(\theta)
 &= \mathbb{E}_{\tau,\, \mathbf{x}_0,\, \boldsymbol{\epsilon}}\!\left[
@@ -1581,6 +1582,7 @@ r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
 \mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
 &= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
 \end{aligned}
+\tag{13-11b}
 $$</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 31 (Symbol / Role)"><table>
 <thead>
@@ -2016,8 +2018,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Figure 13-SVG-2 Audio Flow-Matching RL Routes and ZeRO Sharding Memory Layout" src="../figures_en/svg/svg_ch13_flow_rl_zero_grid.svg" /></p>
-<p><strong>Two Questions to Read Figure 13-SVG-2</strong>:</p>
+<figure id="fig-svg_ch13_flow_rl_zero_grid" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch13_flow_rl_zero_grid.svg" title="Open full-size figure"><img alt="Figure 13-SVG-2 Audio Flow-Matching RL Routes and ZeRO Sharding Memory Layout" src="../figures_en/svg/svg_ch13_flow_rl_zero_grid.svg" /></a><figcaption>Figure 13-SVG-2 Audio Flow-Matching RL Routes and ZeRO Sharding Memory Layout</figcaption></figure>
+<p><strong>Two Questions to Read <a class="fig-ref" href="#fig-svg_ch13_flow_rl_zero_grid">Figure 13-SVG-2</a></strong>:</p>
 <ol>
 <li><strong>How do the three flow-matching routes in panel <code>(a)</code> trade off exploration against high-frequency fidelity?</strong> (1) Deterministic ODE rails have zero exploration width and no finite step log-likelihood; (2) <strong><code>FlowTTS-GRPO</code></strong> injects reverse-SDE noise $\sigma_\tau d\bar{\mathbf{w}}_\tau$ to obtain closed-form Gaussian $\ln\pi$ for external WER and <code>SIM-o</code>, risking high-frequency blur if noise is too large; (3) <strong><code>DiffusionNFT</code></strong> stays on the forward velocity loss with positive pull ($v^+$) and negative push ($v^-$), preserving crisp fricatives and 2-step distillation compatibility.</li>
 <li><strong>Why is ZeRO-2 the practical sweet spot across the 4-GPU layout in panel <code>(b)</code>?</strong> Optimizer states consume <code>75%</code> of static memory (<code>12/16 B</code>), so ZeRO-1/2 already slash 7B per-GPU VRAM from <code>107.4 GiB</code> down to <code>48.7</code> and <code>38.9 GiB</code>. ZeRO-3 trims another <code>9.8 GiB</code> to <code>29.1 GiB</code>, but sharding weights triggers AllGather deadlocks whenever Talker branches are conditionally skipped.</li>
@@ -2259,7 +2261,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_multimodal-sft-and-preference.html">← Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

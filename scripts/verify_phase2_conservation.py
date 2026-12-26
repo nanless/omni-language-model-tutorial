@@ -636,6 +636,10 @@ def extract_repo_state(root: Path, *, git_head_override: str | None = None) -> d
         "audio_gain_groups": len(gain_groups),
         "audio_synthetic_wavs": synth_wav_count,
         "audio_recorded_wavs": rec_wav_count,
+        # Fixed conservation scope: 112 chapter reference WAVs + 9 LibriVox recorded clips = 121
+        # (the additional 18 downloaded real-speech source masters under assets/audio/real_voice/downloaded/
+        # are audited separately by scripts/audit_audio_inventory.py; do not alter this count or
+        # reports/phase2_conservation_batch5.json signatures will break).
         "audio_total_wavs": len(audio_files),
         "lockfile_repositories": len(lock_repos),
         "evidence_paper_readings": len(paper_rows),

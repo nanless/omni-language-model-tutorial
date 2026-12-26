@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -544,7 +544,8 @@ async def main() -&gt; None:
         ),
     )
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
-    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=&quot;gpt-4o-mini&quot;)
+    # 默认用 gpt-5-mini，避开将于 2027-01-14 退市的 gpt-4o 系列（可用 OPENAI_LLM_MODEL 覆盖）。
+    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=os.getenv(&quot;OPENAI_LLM_MODEL&quot;, &quot;gpt-5-mini&quot;))
     llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
     context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}])
     strategies = UserTurnStrategies(
@@ -582,7 +583,7 @@ if __name__ == &quot;__main__&quot;:
 <p><strong>Pipecat 帧流适配与时间戳截断说明</strong>：在上方 <code>main()</code> 拓扑中，<code>BargeInFenceProcessor</code> 位于 <code>llm</code> 上游，因此可第一时间拦截 <code>InterruptionFrame</code> 与入队垫话，但看不到 <code>llm</code> 下游流式吐出的 <code>LLMTextFrame</code> 回复分片，且 <code>agg.assistant()</code> 位于 <code>transport.output()</code> 之后。生产落地须在 <code>llm</code> 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 <code>item_id</code> 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。</p>
 </blockquote>
 <h3 id="sec-2-3">2.3 幻影上下文回滚与客户端 AEC / 打断闭环（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、<code>E22-09</code> / CLI <code>E22-05</code>）。<strong>请先将下方模块保存为 <code>ws1/phantom_rollback.py</code>（供 §2.2 <code>voice_agent_mcp.py</code> 导入，勿与 §2.2 颠倒顺序）</strong>，也可直接在根 <code>.venv</code> 零依赖执行 <code>python phantom_rollback.py</code> 验收回滚载荷：</p>
+<p>流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、<code>E22-09</code> / 排障卡 <code>C05</code>）。<strong>请先将下方模块保存为 <code>ws1/phantom_rollback.py</code>（供 §2.2 <code>voice_agent_mcp.py</code> 导入，勿与 §2.2 颠倒顺序）</strong>，也可直接在根 <code>.venv</code> 零依赖执行 <code>python phantom_rollback.py</code> 验收回滚载荷：</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -1888,7 +1889,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

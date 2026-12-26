@@ -21,6 +21,10 @@ import wave
 
 import numpy as np
 
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
 
 from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram

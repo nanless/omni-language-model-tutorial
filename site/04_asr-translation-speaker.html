@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -211,7 +211,7 @@ window.MathJax = {
 <tr>
 <td><strong>§4.1 识别范式</strong>：CTC 前后向、RNN-T/TDT 格点、AED 与 LLM-ASR（<a href="#sec-4-1">§4.1</a>）</td>
 <td><a class="eq-ref" href="#eq-4-1">式 (4-1)</a> ～ <a class="eq-ref" href="#eq-4-5">式 (4-5)</a></td>
-<td><a class="fig-ref" href="#fig-144">图 144</a>、图 4-SVG-1、图 4-SVG、Sim-04、<a class="fig-ref" href="#fig-25">图 25</a>、<a class="fig-ref" href="#fig-104">图 104</a>、<a class="fig-ref" href="#fig-26">图 26</a></td>
+<td><a class="fig-ref" href="#fig-144">图 144</a>、<a class="fig-ref" href="#fig-svg_ch04_ctc_trellis_rules">图 4-SVG-1</a>、<a class="fig-ref" href="#fig-svg_ch04_ctc_rnnt_grid">图 4-SVG-2</a>、Sim-04、<a class="fig-ref" href="#fig-25">图 25</a>、<a class="fig-ref" href="#fig-104">图 104</a>、<a class="fig-ref" href="#fig-26">图 26</a></td>
 <td><a href="#e04-02"><code>E04-02</code></a>、<a href="#e04-04"><code>E04-04</code></a>、<a href="#e04-05"><code>E04-05</code></a>（全套 <code>01..05</code>）</td>
 </tr>
 <tr>
@@ -242,8 +242,8 @@ window.MathJax = {
 <p><strong>连接主义时序分类（CTC）</strong>用一个巧妙办法化解了边界缺失问题：它在词表 $\mathcal{V}$ 里增设一个专用空白符 $\varnothing$（图中记作 <code>"_"</code>），让模型在每一帧独立输出 $\mathcal{V} \cup \{\varnothing\}$ 的概率分布，再规定一个确定性折叠算子 $\mathcal{B}$ 把长度 $T$ 的帧路径规约为最终文本。训练时不必猜“哪一条边界是唯一真值”，而是<strong>把所有折叠后能拼出目标文本的合法帧路径概率全部加起来</strong>，借助动态规划（DP）在 $O(TU)$ 步内一次算完并反向求导。</p>
 <figure id="fig-144" class="book-figure"><a class="figure-original" href="../figures/fig144_concept_ctc_trellis_collapse.png" title="点击查看原尺寸图"><img loading="lazy" alt="图144 CTC 空白符折叠法则与 5 帧格点路径追踪（&quot;book&quot; vs. &quot;bok&quot;）" src="../figures/fig144_concept_ctc_trellis_collapse.png" /></a><figcaption>图144 CTC 空白符折叠法则与 5 帧格点路径追踪（&quot;book&quot; vs. &quot;bok&quot;）</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-144">图 144</a></strong>：① <strong>空白符 $\varnothing$ 的真正职责是什么？</strong> 它不是普通静音，而是区分“单个元音拖长音”与“真实双写重复字母”的强制分隔符；② <strong>折叠顺序为何不可颠倒？</strong> 必须<strong>先合并相邻重复字符、再删除空白 $\varnothing$</strong>——绿色路径 <code>["b","o","∅","o","k"]</code> 保留中间 <code>∅</code> 精准还原 <code>"book"</code>，若先删 <code>∅</code> 再去重则会撞毁为 <code>"bok"</code>；③ <strong>红色路径为何出错？</strong> 路径 <code>["b","o","o","k"]</code> 缺少空白分隔，两个 <code>"o"</code> 相邻直接合并成单个 <code>"o"</code>。</p>
-<p><img alt="图 4-SVG-1 CTC 扩展序列跳格合法与禁止规则示意" src="../figures/svg/svg_ch04_ctc_trellis_rules.svg" /></p>
-<p><strong>三问读懂图 4-SVG-1</strong>：① <strong>扩展轨为什么有 $S=2U+1$ 格？</strong> 它把目标句的每个字前后与字间都插进一个空白停靠站，构成 <code>∅, y1, ∅, ..., yU, ∅</code>，让任何拖音、静音和双写字都有合法落脚点；② <strong>为什么图中有的斜跳标绿色实箭（<code>G1</code>/<code>G4</code>）、有的打红叉？</strong> 普通不同字母（如 <code>'b'</code> 到 <code>'o'</code>）可以跨过中间空白直接跳两格，但遇到相邻相同字母（如 <code>"book"</code> 的两个 <code>'o'</code>）或目标格本身是空白时，跳两格会被红叉禁止；③ <strong>首尾边界为何各占两格？</strong> 第 1 帧只能停在开头空白或首字（$s=1$ 或 $2$），最后一帧也必须把停在末字（$S-1$）与停在尾空白（$S$）两条合法结局汇合相加。</p>
+<figure id="fig-svg_ch04_ctc_trellis_rules" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch04_ctc_trellis_rules.svg" title="点击查看原尺寸图"><img alt="图 4-SVG-1 CTC 扩展序列跳格合法与禁止规则示意" src="../figures/svg/svg_ch04_ctc_trellis_rules.svg" /></a><figcaption>图 4-SVG-1 CTC 扩展序列跳格合法与禁止规则示意</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch04_ctc_trellis_rules">图 4-SVG-1</a></strong>：① <strong>扩展轨为什么有 $S=2U+1$ 格？</strong> 它把目标句的每个字前后与字间都插进一个空白停靠站，构成 <code>∅, y1, ∅, ..., yU, ∅</code>，让任何拖音、静音和双写字都有合法落脚点；② <strong>为什么图中有的斜跳标绿色实箭（<code>G1</code>/<code>G4</code>）、有的打红叉？</strong> 普通不同字母（如 <code>'b'</code> 到 <code>'o'</code>）可以跨过中间空白直接跳两格，但遇到相邻相同字母（如 <code>"book"</code> 的两个 <code>'o'</code>）或目标格本身是空白时，跳两格会被红叉禁止；③ <strong>首尾边界为何各占两格？</strong> 第 1 帧只能停在开头空白或首字（$s=1$ 或 $2$），最后一帧也必须把停在末字（$S-1$）与停在尾空白（$S$）两条合法结局汇合相加。</p>
 <p>为了把 CTC 动态规划彻底拆透，下面按<strong>四个递进步骤</strong>逐一推演（前 3 步先用直觉更强的普通线性概率记法，第 4 步再切回计算机实际运行的对数域总式）：</p>
 <p><strong>第 1 步：构造 $S = 2U + 1$ 扩展轨与起止规则</strong>。给定长度 $T$ 的编码器特征 $\mathbf{H} = (\mathbf{h}_1, \dots, \mathbf{h}_T)$ 与长度 $U$ 的目标序列 $\mathbf{y} = (y_1,\dots,y_U)$，在首、尾及每两个字之间各插入一个空白符 $\varnothing$，得到长度 $S = 2U + 1$ 的扩展轨（全书采用 <code>N1</code> 的 1-based 时间 $t \in \{1,\dots,T\}$ 与状态 $s \in \{1,\dots,S\}$）：</p>
 <pre><code class="language-text">状态编号 s :   1     2     3     4     5    ...   2U    2U+1
@@ -425,7 +425,7 @@ $$</p>
 <ol>
 <li><strong>为什么后向变量 $\beta_t(s)$ 不含帧 $t$ 发射概率</strong>：前向 $\alpha_t(s)$ 已乘入第 $t$ 帧的 $\ell_{t,y'_s}$，令 $\beta_t(s)$ 只累加第 $t+1\dots T$ 帧的转移与发射，即可直接把 $\alpha_t(s) + \beta_t(s)$ 相加而不重复计算第 $t$ 帧。后向跳格集合与前向对称：
     $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\} \cap \{1,\dots,S\}, & \text{otherwise}.\end{cases}$$
-    若 $y'_{s+2} = y'_s$（如 <code>"book"</code> 中相邻的两个 <code>'o'</code>），不可跳过中间空白，否则会塌缩成单字符 <code>"bok"</code>。该对称 1-based 前后向框架在本章完整自洽；第 5 章 §5.4.4 构造无切分发音评分 <code>GOP-SF</code> 时只需换用 0-based 数组下标直接复用即可。</li>
+    若 $y'_{s+2} = y'_s$（如 <code>"book"</code> 中相邻的两个 <code>'o'</code>），不可跳过中间空白，否则会塌缩成单字符 <code>"bok"</code>。该对称 1-based 前后向框架在本章完整自洽；第 5 章 §5.4.3 构造无切分发音评分 <code>GOP-SF</code> 时只需换用 0-based 数组下标直接复用即可。</li>
 <li><strong>退化极限自检</strong>：未出现字符 $k \notin \mathbf{y}'$ 恒满足 $\sum_{s:y'_s=k}\gamma_t(s) = 0$；当 $T = U = 1$ 时仅存唯一合法路径 $(y_1)$，<a class="eq-ref" href="#eq-4-1">式 (4-1)</a> 退化为标准单帧交叉熵梯度 $P(k\mid \mathbf{h}_1) - \mathbb{I}[k=y_1]$。</li>
 </ol>
 </details>
@@ -506,8 +506,8 @@ $$</p>
 <p>在 <code>E04-02</code> 的 3 帧锚点上，大束宽前缀束搜索与精确前向 DP 的误差仅 <code>5.55 × 10⁻¹⁷</code>。</p>
 <h3 id="sec-4-1-2">4.1.2 从一维 CTC 到二维 $(t, u)$ RNN-T 格点推导</h3>
 <p>为了同时打破 CTC 的“帧间独立”与“$U \le T$ 长度锁死”，Graves（<code>arXiv:1211.3711</code>）提出 <strong>RNN 换能器（RNN-T）</strong>。把一维 CTC 想象成只能单向向右的传送带，RNN-T 则是横轴为声学帧 $t \in \{1,\dots,T\}$、纵轴为已吐出文本索引 $u \in \{0,\dots,U\}$ 的二维棋盘：每步要么发射空白 $\varnothing$ 向右消费下一帧（$t \to t+1$），要么发射实 token $y_{u+1}$ 向上多写一字（$u \to u+1$）。同一帧允许连续垂直吐出多个字，从而彻底解除 $U \le T$ 限制，且每落一子都能回头看见已经写下的完整上文。</p>
-<p><img alt="图 4-SVG CTC 路径折叠与 RNN-T/TDT 二维格点对比" src="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" /></p>
-<p><strong>三问读懂图 4-SVG</strong>：① <strong>三栏 <code>(a)/(b)/(c)</code> 的步进规则差在哪？</strong> <code>(a)</code> 1D CTC 每帧必消费 1 帧（步数 $=T$），<code>(b)</code> 2D RNN-T 在 $(t, u)$ 棋盘上空白横走 $t\to t+1$、吐字竖走 $u\to u+1$（步数 $=T+U$）；② <strong>为何 CTC 在 $U > T$ 时路径归零而 RNN-T 仍可达？</strong> 因为 <code>(b)</code> 允许在同一声学帧内连续垂直吐字，合法路径数恒为组合数 $\binom{T+U-1}{U}$；③ <strong>栏 <code>(c)</code> 的斜弧省掉了什么？</strong> TDT 在输出符号时同步预测跨帧时长 $d$，沿 <code>(y1, d=2) → (y2, d=1) → (y3, d=1)</code> 仅用 <code>3</code> 步斜弧直达终点，比栏 <code>(b)</code> 的 <code>7</code> 条格点内转移边（不含末帧退出吸收空白；计入退出空白共 $T+U=8$ 步）省去 <code>4</code> 步空白移动，兼得精度与 <code>2–5×</code> 加速（流式稳定器与三规则端点联动见 §4.2.4 <a class="fig-ref" href="#fig-105">图 105</a>）。</p>
+<figure id="fig-svg_ch04_ctc_rnnt_grid" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" title="点击查看原尺寸图"><img alt="图 4-SVG-2 CTC 路径折叠与 RNN-T/TDT 二维格点对比" src="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" /></a><figcaption>图 4-SVG-2 CTC 路径折叠与 RNN-T/TDT 二维格点对比</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch04_ctc_rnnt_grid">图 4-SVG-2</a></strong>：① <strong>三栏 <code>(a)/(b)/(c)</code> 的步进规则差在哪？</strong> <code>(a)</code> 1D CTC 每帧必消费 1 帧（步数 $=T$），<code>(b)</code> 2D RNN-T 在 $(t, u)$ 棋盘上空白横走 $t\to t+1$、吐字竖走 $u\to u+1$（步数 $=T+U$）；② <strong>为何 CTC 在 $U > T$ 时路径归零而 RNN-T 仍可达？</strong> 因为 <code>(b)</code> 允许在同一声学帧内连续垂直吐字，合法路径数恒为组合数 $\binom{T+U-1}{U}$；③ <strong>栏 <code>(c)</code> 的斜弧省掉了什么？</strong> TDT 在输出符号时同步预测跨帧时长 $d$，沿 <code>(y1, d=2) → (y2, d=1) → (y3, d=1)</code> 仅用 <code>3</code> 步斜弧直达终点，比栏 <code>(b)</code> 的 <code>7</code> 条格点内转移边（不含末帧退出吸收空白；计入退出空白共 $T+U=8$ 步）省去 <code>4</code> 步空白移动，兼得精度与 <code>2–5×</code> 加速（流式稳定器与三规则端点联动见 §4.2.4 <a class="fig-ref" href="#fig-105">图 105</a>）。</p>
 <blockquote>
 <p><strong>三节前向口径切换提示（防混淆必读）</strong>：紧接读完 §4.1.1 CTC、§4.1.2 RNN-T 与 §4.1.3 TDT 时，三节前向变量 $\alpha$ 的定义边界存在细微切换，下表一次厘清：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（识别范式 / 前向变量记号）"><table>
@@ -648,7 +648,7 @@ $$</p>
 <ol>
 <li><strong>后向递推与精确梯度</strong>：定义 $\beta(t,u)$ 为从 $(t,u)$ 走完余下路径到达终点的总概率，满足 $\beta(T,U)=\varnothing(T,U)$ 及终态边界 $\beta(T+1,U)=1$、$\beta(T+1,u\lt U)=0$、$\beta(t,U+1)=0$：
     $$\beta(t, u) = \beta(t+1, u)\,\varnothing(t, u) + \beta(t, u+1)\,y(t, u)$$
-    记占据度 $\gamma(t,u)=\alpha(t,u)\beta(t,u)/P_{\mathrm{RNN\text{-}T}}$，经 Softmax 传导回 logits 得 $\partial\mathcal{L}_{\mathrm{RNN\text{-}T}}/\partial z_{t,u,k} = P(k\mid t,u)\bigl[\gamma(t,u)-\xi_k(t,u)\bigr]$，其中 $\xi_k(t,u)=\alpha(t,u)\beta(\text{next})/P_{\mathrm{RNN\text{-}T}}$ 仅在合法出边 $k\in\{\varnothing, y_{u+1}\}$ 上非零（训练期全在对数域以 <code>logaddexp</code> 防下溢）。</li>
+    记占据度 $\gamma(t,u)=\alpha(t,u)\beta(t,u)/P_{\mathrm{RNN\text{-}T}}$，经 Softmax 传导回 logits 得 $\partial\mathcal{L}_{\mathrm{RNN\text{-}T}}/\partial z_{t,u,k} = P(k\mid t,u)\bigl[\gamma(t,u)-\xi_k(t,u)\bigr]$，其中 $\xi_k(t,u)=\alpha(t,u)\beta(\text{next})/P_{\mathrm{RNN\text{-}T}}$ 仅在合法出边 $k\in\{\varnothing, y_{u+1}\}$ 上非零；此处 $\xi_k$ 不含公因子 $P(k\mid t,u)$，将其提至括号外即与标准写法 $P(k\mid t,u)\gamma(t,u) - \alpha(t,u)P(k\mid t,u)\beta(\text{next})/P_{\mathrm{RNN\text{-}T}}$ 严格等价（训练期全在对数域以 <code>logaddexp</code> 防下溢）。</li>
 <li><strong>退化极限自检</strong>：当 $U > T$ 时合法路径总数仍为正整数 $\binom{T+U-1}{U}$（<code>E04-03</code> 在 $T=2, U=3$ 验证为 $4$ 条，DP 与暴力求和误差 <code>0.0</code>）；当 $U=0$ 时退化为全空白连乘 $\prod_{t=1}^{T}\varnothing(t,0)$。</li>
 <li><strong>显存复杂度</strong>：物化四维张量 $(B, T, U+1, |\mathcal{V}'|)$ 在 $T=500, U=100, |\mathcal{V}'|=4096$ 下单样本 FP32 占约 <code>800 MiB</code>；工程普遍采用 <code>k2 / Pruned RNN-T</code> 仅在带状对齐窗口内评估联合网络，将显存压低十倍以上。</li>
 </ol>
@@ -704,7 +704,7 @@ $$</p>
 <tr>
 <td>$\alpha_{\mathrm{TDT}}(t,u)$</td>
 <td>状态</td>
-<td>TDT 跳帧前向变量，初值 $\alpha_{\mathrm{TDT}}(1,0)=1$，在虚拟终点 $T+1$ 取似然</td>
+<td>TDT 跳帧前向变量，初值 $\alpha_{\mathrm{TDT}}(1,0)=1$，仅对合法源帧 $1 \le t - d \le T$ 求和（抵达虚拟终点 $t=T+1$ 时跳过 $d=0$）</td>
 <td>$P_{\mathrm{TDT}}(\mathbf{y}\mid\mathbf{X}) = \alpha_{\mathrm{TDT}}(T+1, U)$</td>
 </tr>
 </tbody>
@@ -1296,7 +1296,7 @@ $$</p>
 <ol>
 <li><strong>语义感知逆文本归一化（ITN）与 <code>FORBID-ITN</code> 护栏</strong>：传统 WFST 规则引擎（WeTextProcessing / NeMo Sparrowhawk）容易误伤成语和约数。<strong>DF-ASR</strong>（<code>2609.02901</code>）划分 <code>REQUIRE-ITN</code>（日期、金额、百分比、时刻）与 <code>FORBID-ITN</code>（<code>"三五个人"</code>、<code>"一心一意"</code>、<code>"万一"</code>）双协议：<code>E04-11</code> 中朴素转换器把 <code>"三五个人花了三百五十元"</code> 错改为 <code>"35个人花了350元"</code> 并破坏 3 处禁转词，加占位符护栏后双指标同达 <code>100%</code>。实时流式增量 ITN 见 Read-Tag-Write 方案（<code>2610.19492</code>）。</li>
 <li><strong>逐字口语保真与叠字清洗</strong>：临床听写与口语评测常需保留填充词与口吃，<strong>CrisperWhisper</strong>（<code>2408.16589</code>；v2.0 <code>2607.18934</code>）支持可控逐字时间戳（注意 <code>L21</code>：代码 MIT，标准权重限非商用）。对流式切缝产生的非法口吃（<code>"我我我想想查查电电脑"</code>），配 <code>SAFE_REDUPLICATION_CHARS</code> 白名单（放行 <code>"爸爸/妈妈/慢慢/看看/谢谢"</code> 压至 2 字，其余压至 1 字），<code>E04-10</code> 精准复原为 <code>"我想想查电脑，看看爸爸妈妈慢慢走，谢谢！"</code>。</li>
-<li><strong>跨章桥接</strong>：本节与 §4.1 建立的 CTC 前后向格点直接支撑<a href="05_tts-speech-generation.html#sec-5-4-4">第 5 章 §5.4.4</a> 的无切分发音评测 <code>GOP-SF</code>（<code>2507.16838</code>，<code>E05-17</code>）。</li>
+<li><strong>跨章桥接</strong>：本节与 §4.1 建立的 CTC 前后向格点直接支撑<a href="05_tts-speech-generation.html#sec-5-4-3">第 5 章 §5.4.3</a> 的无切分发音评测 <code>GOP-SF</code>（<code>2507.16838</code>，<code>E05-17</code>）。</li>
 </ol>
 </details>
 <blockquote>
@@ -2061,7 +2061,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

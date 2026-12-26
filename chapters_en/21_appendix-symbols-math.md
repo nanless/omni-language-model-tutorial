@@ -1041,7 +1041,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 
 #### E21-15: `[T1 Warmup]` Custom Regex vs. General Normalization: 100 pp Phantom WER Swing
 
-**Problem**: Consider the phonetically equivalent English reference ``"In 2026, Dr. Lee is going to buy the color kit for $20."`` ($N=13$ words) and hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` (linking `E04-01` and `E15-01`). Compare raw scoring, basic punctuation/case stripping, a 7-rule bespoke regex, and Chapter 15's general `whisper_style_normalize` to show how protocol changes fabricate up to `100 pp` WER swings.
+**Problem**: Consider the phonetically equivalent English reference `"In 2026, Dr. Lee is going to buy the color kit for $20."` ($N=13$ words) and hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` (linking `E04-01` and `E15-01`). Compare raw scoring, basic punctuation/case stripping, a 7-rule bespoke regex, and Chapter 15's general `whisper_style_normalize` to show how protocol changes fabricate up to `100 pp` WER swings.
 
 <details>
 <summary>Hint</summary>

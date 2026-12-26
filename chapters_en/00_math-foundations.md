@@ -148,7 +148,7 @@ $$
    \frac{A_{\max}^2 / 2}{(4 A_{\max}^2 / 2^{2 B_{\mathrm{bit}}}) / 12}
    \right) \\
 &= 10\log_{10}\!\left(\frac{3}{2}\right)
- + B_{\mathrm{bit}} \cdot 10\log_{10}(4) \\
+ + B_{\mathrm{bit}}\cdot 10\log_{10}(4) \\
 &\approx 6.0206\,B_{\mathrm{bit}} + 1.7609
 \end{aligned}
 \tag{0-2}
@@ -213,7 +213,7 @@ where $f_0$ is the sine frequency and $T_0 = 1/f_0$ is its period; integrating t
 
 </details>
 
-![Figure 168: Uniform quantization staircase, bounded ±Δ/2 sawtooth error, and overload clipping](../figures_en/svg/svg_ch00_quant_clipping.svg)
+![Figure 168 [Teaching SVG]: Uniform quantization staircase, bounded ±Δ/2 sawtooth error, and overload clipping](../figures_en/svg/svg_ch00_quant_clipping.svg)
 
 *Figure 168 Reading Guide: What to look for—from left to right, observe the 3-bit staircase approximation, bounded sawtooth error inside the normal range, and hard flat-top clipping beyond full scale; Axes—all three panels plot discrete sample index horizontally, with pressure amplitude, quantization error $e[n]$, and overloaded amplitude relative to $\pm A_{\max}$ vertically; Claim verified—without overload, error stays strictly inside $[-\Delta/2, +\Delta/2]$ (variance $\Delta^2/12$), whereas crossing $\pm A_{\max}$ slices off wave peaks and injects harsh odd harmonics, explaining why real speech needs headroom.*
 
@@ -383,7 +383,7 @@ where $p_i, q_i$ are the entries of the two distributions on support $S$. Multip
 
 </details>
 
-![Figure 169: End-to-end probability chain from cosine scoring to stable Softmax and asymmetric KL divergence](../figures_en/svg/svg_ch00_softmax_kl.svg)
+![Figure 169 [Teaching SVG]: End-to-end probability chain from cosine scoring to stable Softmax and asymmetric KL divergence](../figures_en/svg/svg_ch00_softmax_kl.svg)
 
 *Figure 169 Reading Guide: What to look for—left shows unit-circle cosine angle, center compares low- and high-temperature probability bars, and right contrasts forward-KL vs. reverse-KL fits to a bimodal target; Axes—left plots normalized 2D feature coordinates, center plots probability vs. class, right plots probability density vs. continuous acoustic/prosodic feature; Claim verified—links Eqs. `(0-4)`, `(0-5)`, and `(0-6)` into one pipeline and shows visually why pure SFT (forward KL) blurs across a bimodal valley whereas reverse-KL-constrained RL locks onto one crisp peak.*
 
@@ -423,7 +423,7 @@ $$
 | $m$ | State | Local sample summation index inside the current analysis window | Non-negative integer, $m \in \{0, 1, \dots, N_{\mathrm{win}} - 1\}$ |
 | $H, N_{\mathrm{win}}, N_{\mathrm{fft}}$ | Control | Hop length, true window length, and FFT grid size | Positive integers, $N_{\mathrm{fft}} \ge N_{\mathrm{win}}$; one-sided bins $F = N_{\mathrm{fft}}/2 + 1$ (`+1` keeps both $0\ \mathrm{Hz}$ DC and $f_s/2$) |
 | $k, \ell$ | State | Frequency bin index $k$ and STFT time frame index $\ell$ | Non-negative integers; physical freq $k f_s / N_{\mathrm{fft}}$, frame rate $f_s / H$ |
-| $L$ | Output / Target | Total number of STFT time frames across the utterance | Positive integer; unpadded $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$ ($N$ total samples) |
+| $L$ | Output / Target | Total number of STFT time frames across the utterance | Positive integer; unpadded $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$ ($N$ total samples, following `torch.stft(..., center=False)` framing with slot length $N_{\mathrm{fft}}$) |
 | $\mathrm{j}$ | State | Imaginary unit $\sqrt{-1}$, typeset upright to avoid index clashes | Constant, $\mathrm{j}^2 = -1$ |
 | $X[k, \ell]$ | Output / Target | Complex spectrum at frame $\ell$ and bin $k$ (magnitude + phase) | Complex matrix $\mathbb{C}^{F \times L}$; real signals obey $X[N_{\mathrm{fft}}-k,\ell]=X^*[k,\ell]$ (`*` flips the imaginary sign) |
 
@@ -440,7 +440,7 @@ $$
 
 Three laws jump out from the table: peak magnitude $\lvert X[1] \rvert = \lvert X_{\mathrm{shift}}[1] \rvert = 2$ (time shift leaves magnitude intact), phase rotates from $0$ to $-\pi/2$ (phase encodes shift), and $X[3] = X^*[1]$ (real signals only need $F = N_{\mathrm{fft}}/2 + 1$ one-sided bins, e.g. $257$ bins for $N_{\mathrm{fft}}=512$).
 
-> - **(2) 10-Second Speech Frame Count**: For $N$ samples, unpadded frame count is $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$. On `10 s` of `16 kHz` speech ($N=160{,}000$) with $N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$:
+> - **(2) 10-Second Speech Frame Count**: For $N$ samples under `torch.stft(..., center=False)` framing with slot length $N_{\mathrm{fft}}$, the unpadded frame count is $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$. On `10 s` of `16 kHz` speech ($N=160{,}000$) with $N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$:
 >   - `center=False` (no end padding): $L = \lfloor(160000 - 512)/160\rfloor + 1 = \mathbf{997}$ frames, shape `[257, 997]`;
 >   - `center=True` (padding $N_{\mathrm{fft}}/2 = 256$ on each end, total $160{,}512$): $L = \lfloor(160512 - 512)/160\rfloor + 1 = \mathbf{1001}$ frames, shape `[257, 1001]`.
 

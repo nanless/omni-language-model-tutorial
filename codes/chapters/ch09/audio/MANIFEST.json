@@ -1,8 +1,12 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/en_expressive_fast.wav": "193429a316ee4d0e6c35602a2b8de6382aadde473925b3e7798374d8f17aa286",
+    "assets/audio/real_voice/downloaded/env_cafe_babble_real.wav": "030b5b8a81dcfd30d00141a47856114fb2217fee6fe12aaf4ba530420554f3cb",
+    "assets/audio/real_voice/downloaded/music_harmonic_real.wav": "cdec11ef7d63286b3114e3c10df1f9acd180b95dc262735f684a3a6c4d3f8a16",
+    "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch09/examples/generate_ch09_audio.py": "5cb421599f73dbd490aca9eee8be596b22e765007a0e6bcb2122a4d8dc8d5bd3"
+    "codes/chapters/ch09/examples/generate_ch09_audio.py": "816365f2eae7bd18abc02d38270f7ad833dda6e7c11c3afcbc332f762b87e7fb"
   },
   "schema_version": "1.0",
   "chapter": "ch09",

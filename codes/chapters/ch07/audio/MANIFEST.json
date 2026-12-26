@@ -1,8 +1,16 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/en_calm_slow.wav": "009ed77caf33582feb3c1b8fd48f30d817397b884ddeb380d17c9ca3cce71bcd",
+    "assets/audio/real_voice/downloaded/en_conversational_pause.wav": "9360b5674704cdc11c0f9e0342fbcd5c91933c5dadecaca21f5a4297678cc33b",
+    "assets/audio/real_voice/downloaded/en_expressive_fast.wav": "193429a316ee4d0e6c35602a2b8de6382aadde473925b3e7798374d8f17aa286",
+    "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
+    "assets/audio/real_voice/downloaded/en_male_clean.wav": "d8391a25dc18dfd5c837eeec698fb4bd245a74048514cf6556430633084976b7",
+    "assets/audio/real_voice/downloaded/env_alarm_siren_real.wav": "21f5a911a0b5ce4f017503357377a884fed07e3b0d4525212799bbe35ab60e16",
+    "assets/audio/real_voice/downloaded/env_rain_real.wav": "9ce405819279680b46b5495a3c801e5e3b0d4ce450f2426c2cfa5731d8b5dd68",
+    "assets/audio/real_voice/downloaded/music_harmonic_real.wav": "cdec11ef7d63286b3114e3c10df1f9acd180b95dc262735f684a3a6c4d3f8a16",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "codes/chapters/ch07/examples/generate_ch07_audio.py": "c98d863176e0f7ccd677343521d794231e87ef07a120edf8753bf6ac4363201d"
+    "codes/chapters/ch07/examples/generate_ch07_audio.py": "74c8b821eb525e480576fdc2a37c9cf63e6eec44e5b172186eb8abb038dff764"
   },
   "schema_version": "1.0",
   "chapter": "ch07",

@@ -36,7 +36,7 @@ Chapters 5–7 covered speech synthesis, multi-stream omni backbones, and audio 
 |---|---|---|---|
 | §8.1 SFX Generation: AdaLN-Zero, $v$-prediction, Inpainting & REPA ([§8.1](#sec-8-1)) | Eqs. `(8-1)`–`(8-5)` | Fig. 113, Fig. 40, Fig. 41, Lab 3 | [`E08-01`](#e08-01)–[`E08-07`](#e08-07) |
 | §8.2 Full-Song Music Generation & Long-Horizon Beat Control ([§8.2](#sec-8-2)) | Eq. `(8-6)` | Fig. 42 | [`E08-08`](#e08-08), [`E08-09`](#e08-09) |
-| §8.3 Video-to-Audio Foley, Scaled-RoPE & Native JAVG ([§8.3](#sec-8-3)) | Eqs. `(8-7)`–`(8-10)` | Fig. 8-SVG, Fig. 43, Fig. 114, 2 WAVs | [`E08-10`](#e08-10)–[`E08-12`](#e08-12) |
+| §8.3 Video-to-Audio Foley, Scaled-RoPE & Native JAVG ([§8.3](#sec-8-3)) | Eqs. `(8-7)`–`(8-10)` | Fig. 8-SVG-1, Fig. 43, Fig. 114, 2 WAVs | [`E08-10`](#e08-10)–[`E08-12`](#e08-12) |
 | §8.4 Instruction Editing & Prompted Separation (Meta SAM Audio, [§8.4](#sec-8-4)) | Eqs. `(8-11)`–`(8-14)` | Fig. 115, Fig. 44, 4 WAVs | [`E08-13`](#e08-13)–[`E08-16`](#e08-16) |
 
 ---
@@ -51,7 +51,7 @@ Switching to **continuous audio VAE + 1D Diffusion Transformer (1D DiT) + Optima
 
 <a name="sec-8-1-1"></a>
 
-### 8.1.1 AdaLN-Zero Zero-Initialized Residual Valves (Core Mechanism 1)
+### 8.1.1 AdaLN-Zero Residual Valves (Core Mechanism 1)
 
 **Physical Intuition**: Picture AdaLN-Zero's three modulation vectors as three mixing-console knobs on each attention and feed-forward branch—$\boldsymbol{\gamma}$ is the channel gain knob (scaling amplitude), $\boldsymbol{\beta}$ is the offset knob (shifting the baseline), and $\boldsymbol{\alpha}$ at the exit is the master water valve. Shutting every valve at step 0 ($\boldsymbol{\alpha}=\mathbf{0}$) sends audio latents straight through the residual highway untouched, preventing deep networks from diverging under random initial weights.
 
@@ -412,9 +412,9 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \i
 >
 > **How does an Attention Sink stop streaming drift?** Softmax forces attention weights at every step to sum to `1`, so when an audio frame has no relevant past context, leftover probability mass gets dumped onto early normal frames as noise. **OmniForcing** (`2603.11647`) prepends a zero-rotation, zero-value "acoustic wastebasket" slot (**Audio Sink Token**) that safely absorbs idle weight (`E08-11`: `74.08%` absorbed, dropping noise norm from `2.0799` to `0.5390`) without tainting real outputs.
 
-![Figure 8-SVG: Cross-Frame-Rate Audio-Visual Scaled-RoPE Phase Locking & ITU-R Asymmetric Sync Window](../figures_en/svg/svg_ch08_scaled_rope_av.svg)
+![Figure 8-SVG-1: Cross-Frame-Rate Audio-Visual Scaled-RoPE Phase Locking & ITU-R Asymmetric Sync Window](../figures_en/svg/svg_ch08_scaled_rope_av.svg)
 
-**Three Questions to Read Figure 8-SVG**:
+**Three Questions to Read Figure 8-SVG-1**:
 
 1. **What does top panel `(a)` illustrate?** Using `24 fps` video (`41.7 ms`/frame) and `12.5 Hz` audio (`80.0 ms`/frame), scaling audio rotary frequencies by $24/12.5 = 1.92$ ($\theta_a = 1.92\,\theta_v$) locks `v6↔a3 (≈0.25 s)`, `v12↔a6 (≈0.50 s)`, and `v19↔a10 (≈0.80 s)` onto the exact same physical timestamps, eliminating cross-modal phase drift (see `E08-11` for the `25 Hz` vs. `43.07 Hz` numerical comparison).
 2. **How does bottom panel `(b)` connect to `(a)`?** Scaled-RoPE is the **internal geometric mechanism** pinning clocks together; ITU-R BT.1359 (`[-125, +45] ms`) and EBU R37 (`[-60, +40] ms`) are the **external perceptual acceptance judge** ensuring outputs never breach the `+45 ms` early-audio cliff.

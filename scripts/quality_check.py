@@ -865,6 +865,32 @@ def verify_pdf_contract(
                 errors.append(
                     f"{label} cover page 1 contains stale phase token 'bilingual_complete'"
                 )
+        cover_uris: list[str] = []
+        cover_annots = reader.pages[0].get("/Annots") or []
+        if hasattr(cover_annots, "get_object"):
+            cover_annots = cover_annots.get_object()
+        for annot_ref in cover_annots:
+            annot = annot_ref.get_object() if hasattr(annot_ref, "get_object") else annot_ref
+            if not isinstance(annot, dict) or annot.get("/Subtype") != "/Link":
+                continue
+            action = annot.get("/A")
+            if hasattr(action, "get_object"):
+                action = action.get_object()
+            if isinstance(action, dict) and action.get("/URI"):
+                cover_uris.append(str(action.get("/URI")))
+        expected_site_url = (
+            "https://nanless.github.io/omni-language-model-tutorial/site_en/"
+            if expected_lang.lower().startswith("en")
+            else "https://nanless.github.io/omni-language-model-tutorial/site/"
+        )
+        if not any("github.com/nanless/omni-language-model-tutorial" in u for u in cover_uris):
+            errors.append(f"{label} cover page 1 missing clickable GitHub repository link (github.com)")
+        if not any(expected_site_url in u for u in cover_uris):
+            errors.append(
+                f"{label} cover page 1 missing clickable online course site link ({expected_site_url})"
+            )
+        if not any(u.endswith("THIRD_PARTY.md") for u in cover_uris):
+            errors.append(f"{label} cover page 1 missing clickable THIRD_PARTY.md link")
 
     root = reader.trailer["/Root"]
     if not build_pdf.pdf_marked_true(reader):
@@ -922,14 +948,21 @@ def verify_pdf_contract(
     except (SystemExit, Exception) as exc:
         errors.append(f"{label} structure tags validation failed: {exc}")
 
+    english = expected_lang.lower().startswith("en")
+    end_marker = build_pdf.monograph_end_banner(manifest, english=english)
     try:
-        min_ctm = build_pdf.validate_pdf_body_scale(
-            reader, expected_font_size=expected_font_size, lang=expected_lang
+        page_stats = build_pdf.validate_pdf_pages(
+            reader,
+            end_marker=end_marker,
+            min_pages=expected_min_pages,
+            expected_font_size=expected_font_size,
+            lang=expected_lang,
         )
+        min_ctm = float(page_stats.get("min_ctm", 0.0))
         if min_ctm < 0.74:
             errors.append(f"{label} body shrunk by Chrome (min_CTM={min_ctm:.4f} < 0.74)")
     except (SystemExit, Exception) as exc:
-        errors.append(f"{label} body scale CTM check failed: {exc}")
+        errors.append(f"{label} page/codepoint/TeX/CTM validation failed: {exc}")
 
     try:
         build_pdf.validate_pdf_links(pdf_path, reader=reader)

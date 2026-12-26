@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md)
 
-> **实战手册与互动实验联动**：查阅 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 获取 `ch19` 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [生态与合规总库](../site/ecosystem.html) 核对领域完整模型谱系、数据集与许可条款；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察窄带与低比特率下的共振峰及基频 `f0` 退化，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 对比构音障碍或口吃停顿与固定 VAD 过早截断。
+> **实战手册与互动实验联动（资料截止：2026-12-25）**：查阅 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 获取 `ch19` 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [生态与合规总库](../site/ecosystem.html) 核对领域完整模型谱系、数据集与许可条款；在 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 观察窄带与低比特率下的共振峰及基频 `f0` 退化，在 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 对比构音障碍或口吃停顿与固定 VAD 过早截断。
 
 > **`[★★ 跨学科科学声学选修]` 与核心主线分工提示**：中文声调低码率 $f_0$ 坍塌与 `ToneUnit` 保调量化请查阅 **[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)**，中英句内语码转换 BPE 膨胀与帧级 LAL 对齐请查阅 **[第 4 章 §4.2.5](04_asr-translation-speaker.md#sec-4-2-5)**。本章聚焦打破“流利青年成人空气可听语音”假设的**三大跨学科前沿**：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）皮层微电极瞬时合成、无声内心言语隐私解码、高密度 ECoG 与 SPARC 构音运动学编码；（3）宽带生态生物声学与 CWRU/DCASE 工业旋转轴承故障监测。
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -2179,7 +2179,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
 <td style="text-align: left;">GPT-4o System Card (<code>arXiv:2410.21276</code>), <a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>, <a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a>, <strong><code>gpt-live-1.2</code></strong> (<code>2026-12-18</code>)</td>
 <td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> defaults to GPT-Live as of December 11 and older choices retired. Developers pick an API separately: Realtime bills tokens, while <strong><code>gpt-live-1.2</code></strong> (<code>2026-12-18</code>) adds native full-duplex video and screen sharing atop <code>1.1</code>, billing session seconds plus separate backend LLM tokens (<code>Quip</code> is consumer-only with no developer API).</td>
-<td style="text-align: left;"><strong><code>gpt-live-1.2</code></strong> bills <code>$0.05/min</code> audio-only, <code>$0.07/min</code> AV, and <code>$0.02/min</code> standby plus backend LLM tokens. The <a href="https://developers.openai.com/api/docs/deprecations">API schedule</a> lists <code>tts-1</code>, <code>tts-1-hd</code> and <code>gpt-4o-mini-tts</code> for shutdown on 2027-01-06; retest voice, latency and billing with <code>gpt-realtime-2.1-mini</code>.</td>
+<td style="text-align: left;"><strong><code>gpt-live-1.2</code></strong> bills <code>$0.05/min</code> audio-only, <code>$0.07/min</code> AV, and <code>$0.02/min</code> standby plus backend LLM tokens. For all four 2027 Q1 retirement waves and replacements (including <code>gpt-realtime-2.1-mini</code>) from the <a href="https://developers.openai.com/api/docs/deprecations">API schedule</a>, see the retirement ledger below; retest voice, latency, and billing before migrating.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
@@ -2230,13 +2230,113 @@ window.MathJax = {
 <td style="text-align: left;"><code>v4 Turbo</code> ~100 ms median TTFA (<code>Flash v2.5</code> ~75 ms); <code>v4</code> &gt;1,300 Elo on Voice Arena; TTS <code>$0.08/1k</code> (v4) / <code>$0.04/1k</code> (Turbo); <code>Scribe v3</code> <strong><code>$0.20–$0.38 / audio hour</code></strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>10. Meta Active Voice, Lifecycle &amp; Negative Guardrails</strong></td>
-<td style="text-align: left;"><strong><code>Meta Muse Realtime Voice</code></strong> (<code>2026-12-17</code>); <strong>Hume AI (EVI / Octave)</strong>; <strong>Meta Llama 4 Scout / Maverick</strong></td>
-<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong> (<code>muse-realtime-voice-1.0</code>, <code>wss://api.meta.ai/v1/voice/realtime</code>) carries Meta's active realtime voice line with foreground native S2S and async background task delegation (no Llama 5 native audio as of <code>2026-12-25</code>); open <strong>Llama 4</strong> weights contain <strong>NO native audio encoder</strong>. <strong>Hume AI permanently shut down EVI &amp; Octave TTS on <code>2026-11-13</code> (12:01 a.m. EST)</strong>; retain strictly as a vendor-lock-in case study</td>
-<td style="text-align: left;"><code>Meta Muse Realtime Voice</code> bills <strong><code>$0.02/min</code></strong>; exclude Hume AI from all new production stacks; cite Meta's official blog/model card (2025-04) for Llama 4 and never cite the admin-removed preprint</td>
+<td style="text-align: left;"><strong>10. Meta Active Voice &amp; Negative Guardrails</strong></td>
+<td style="text-align: left;"><strong><code>Meta Muse Realtime Voice</code></strong> (<code>2026-12-17</code>); <strong>Meta Llama 4 Scout / Maverick</strong> (negative boundary)</td>
+<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong> (<code>muse-realtime-voice-1.0</code>, <code>wss://api.meta.ai/v1/voice/realtime</code>) carries Meta's active realtime voice line with foreground native S2S and async background task delegation (no Llama 5 native audio as of <code>2026-12-25</code>); open <strong>Llama 4</strong> weights contain <strong>NO native audio encoder</strong>. Permanently shut-down families (such as Hume AI) are removed from the active table and archived in the ledger below.</td>
+<td style="text-align: left;"><code>Meta Muse Realtime Voice</code> bills <strong><code>$0.02/min</code></strong>; cite Meta's official blog/model card (2025-04) for Llama 4 and never cite the admin-removed preprint.</td>
 </tr>
 </tbody>
 </table></div>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>2026–2027 Q1 Shutdowns, Deprecations, Price Changes & Negative-Evidence Ledger (Synced from <code>reports/snapshots/2026-12.json</code>)</summary>
+<p>The table below consolidates all shutdown, deprecation, price-increase, archive, and negative-evidence notices verified in <code>reports/snapshots/2026-12.json</code> as of <code>2026-12-25</code>; new production stacks must avoid retired endpoints:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Provider / Models / APIs)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Provider</th>
+<th scope="col" style="text-align: left;">Models / APIs</th>
+<th scope="col" style="text-align: left;">Status &amp; Key Dates</th>
+<th scope="col" style="text-align: left;">Recommended Replacement &amp; Boundary Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>tts-1</code>, <code>tts-1-hd</code>, <code>gpt-4o-mini-tts</code></td>
+<td style="text-align: left;">Scheduled shutdown: <code>2027-01-06</code> (notice <code>2026-10-01</code>)</td>
+<td style="text-align: left;">Migrate to <code>gpt-realtime-2.1-mini</code> (2027 Q1 Wave 1)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>gpt-4o</code>, <code>gpt-4.1</code></td>
+<td style="text-align: left;">Scheduled shutdown: <code>2027-01-14</code></td>
+<td style="text-align: left;">Migrate to GPT-5 / GPT-6 family (2027 Q1 Wave 2)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;">Legacy <code>gpt-realtime</code>, <code>gpt-audio</code></td>
+<td style="text-align: left;">Scheduled shutdown: <code>2027-01-20</code></td>
+<td style="text-align: left;">Migrate to <code>gpt-realtime-2.1</code> / <code>gpt-live-1.2</code> (2027 Q1 Wave 3)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>whisper-1</code>, <code>gpt-4o-transcribe</code>, <code>gpt-4o-mini-transcribe</code></td>
+<td style="text-align: left;">Scheduled shutdown: <code>2027-02-26</code></td>
+<td style="text-align: left;">Migrate to <code>gpt-transcribe</code> / <code>gpt-live-transcribe</code> (2027 Q1 Wave 4)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>Sora 2</code>, <code>Sora 2 Pro</code></td>
+<td style="text-align: left;">Permanently shut down: <code>2026-09-24</code></td>
+<td style="text-align: left;">No direct API replacement; removed from active flagship tables</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>ChatGPT Voice</code> / <code>gpt-live-1.2 Quip</code></td>
+<td style="text-align: left;">Consumer change: <code>2026-12-11</code> / Negative boundary</td>
+<td style="text-align: left;">ChatGPT defaults to GPT-Live and retired older voice modes; <code>Quip</code> is free consumer-only with no developer API</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>lyria-realtime-exp</code></td>
+<td style="text-align: left;">Permanently shut down: <code>2026-12-15</code></td>
+<td style="text-align: left;">Migrate to <code>lyria-4</code> released the same day (48 kHz stereo, <code>$0.10/track</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>gemini-3.1-flash-tts-preview</code></td>
+<td style="text-align: left;">Scheduled shutdown: <code>2027-01-30</code></td>
+<td style="text-align: left;">Shutdown extended to <code>2027-01-30</code> (do not treat as shut down on <code>2026-12-18</code>); migrate to <code>gemini-3.8-flash-tts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>gemini-3.8-flash-tts</code>, <code>gemini-3.8-flash-lite-tts</code></td>
+<td style="text-align: left;">Price increase: <code>2027-01-01</code> (promo ends <code>2026-12-31</code>)</td>
+<td style="text-align: left;">Audio output rates double (<code>2×</code>): Flash <code>$9→$18</code> and Flash-Lite <code>$6→$12</code> per 1M audio output tokens</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>gemini-2.5-flash</code> / <code>gemini-2.5-flash-preview-native-audio-dialog</code></td>
+<td style="text-align: left;">Auto-routed: <code>2026-12-01</code> / Shut down: <code>2025-10-20</code></td>
+<td style="text-align: left;"><code>gemini-2.5-flash</code> auto-routed to <code>gemini-3.5-flash-lite</code>; legacy preview audio dialog endpoint shut down</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>xAI</strong></td>
+<td style="text-align: left;"><code>grok-voice-think-fast-1.0</code></td>
+<td style="text-align: left;">Deprecated: <code>2026-10-14</code></td>
+<td style="text-align: left;">Migrate to <code>Grok Voice 3.0</code>; historical <code>67.3%</code> $\tau^3$-Voice belongs solely to the retired model</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hume AI</strong></td>
+<td style="text-align: left;"><code>EVI</code>, <code>Octave TTS</code></td>
+<td style="text-align: left;">Permanently shut down: <code>2026-11-13</code> (12:01 a.m. EST)</td>
+<td style="text-align: left;">Permanently discontinued; exclude from new production stacks and retain only as a vendor-risk case study</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Resemble AI</strong></td>
+<td style="text-align: left;"><code>Chatterbox</code> (open-source archive)</td>
+<td style="text-align: left;">Archived unmaintained: <code>2026-08-01</code></td>
+<td style="text-align: left;">Retired MIT research archive; architectural precursor to <code>Chatterbox-Flash</code> (<code>arXiv:2605.30748</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Meta</strong></td>
+<td style="text-align: left;"><code>Llama 4 Scout / Maverick</code> (and Llama 5 boundary)</td>
+<td style="text-align: left;">Negative boundary (as of <code>2026-12-25</code>)</td>
+<td style="text-align: left;">Open Llama 4 weights lack a native audio input encoder; no Llama 5 native audio as of <code>2026-12-25</code>; cite official blog/model card only</td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <h3 id="sec-2-2">2.2 Seven Live-Verified 2026 Frontier Quantitative Dossiers</h3>
 <ol>
 <li><strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong>: 32B <strong>text-output (<code>AQTA</code>)</strong> model with <strong>closed weights</strong> (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR collapses spoken understanding into rigid multiple-choice answers, shifting to rubric-based generative-RM <strong>Audio RLHF</strong> for empathetic text replies (speech-output prosody RLHF belongs to <code>StepAudio 2.5</code> <code>2605.23463</code>). Scores <strong><code>77.97</code></strong> across 8 benchmarks (Big Bench Audio S2T <strong><code>98.30</code></strong>, <code>MMSU</code> <strong><code>79.03</code></strong>, <code>MMAU</code> <strong><code>77.90</code></strong>, <code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>); keep distinct from <code>Step-Audio-R1.1</code>'s Dual-Brain streaming architecture.</li>
@@ -2252,7 +2352,7 @@ window.MathJax = {
 <p>The legacy eight-set evaluation (<a href="https://arxiv.org/html/2510.06961v1">Table 3</a>) includes AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech, TED-LIUM v3 and VoxPopuli. In the revised suite, URGENT24 and Voice Arena Monsoon replace some of these splits.</p>
 <p>The <a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">26 June 2026 Qwen3-ASR-1.7B-hf card</a> follows the <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py">removal of TED-LIUM v3</a>. Its seven WERs in the column order AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech and VoxPopuli give <code>(9.26 + 9.88 + 7.25 + 1.24 + 2.92 + 2.58 + 5.99) / 7 ≈ 5.59%</code>. Exclude this mean from both rankings. The revised seven public sets used for throughput are different.</p>
 <p><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Open ASR v1.18.0</a> averages WER over nine sets, including two hidden sets. The H200 RTFx column pools only the seven public sets. <a href="https://arxiv.org/html/2609.20104v1">IBM Table 6</a> reports a separate H100 run with batch size 128, greedy decoding and a first-stage checkpoint. The two Granite speeds do not isolate a hardware effect.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Model (Params) / Architecture)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Model (Params) / Architecture)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model (Params)</th>
@@ -2333,7 +2433,7 @@ window.MathJax = {
 <p>Mandarin 4-dataset unified average CER (AISHELL-1/2 plus two WenetSpeech splits; <code>2501.14350</code> &amp; <code>2603.10420</code>): <strong><code>FireRedASR2-LLM</code> 2.89%</strong>, <code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>, <code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>, <code>Seed-ASR</code> <strong>3.33%</strong>, <code>SenseVoice-L</code> <strong>4.47%</strong>, <code>Paraformer-Large</code> <strong>4.56%</strong>, <code>Whisper-large-v3</code> <strong>9.86%</strong>.</p>
 <h4 id="h4-matrix-b-zero-shot-tts-seed-tts-eval">Matrix B: Zero-Shot TTS (<code>Seed-TTS-Eval</code>) &amp; Neural Codec Reconstruction (<code>LibriSpeech test-clean</code>)</h4>
 <p>Both tables below use compact 5- to 6-column layouts that retain all verified metrics cleanly across web and PDF rendering:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Zero-Shot TTS Model (Scale / Open) / test-en WER / SIM-o)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Zero-Shot TTS Model (Scale / Open) / test-en WER / SIM-o)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Zero-Shot TTS Model (Scale / Open)</th>
@@ -2395,7 +2495,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Neural Codec (Causality) / Frame Rate / Bitrate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Neural Codec (Causality) / Frame Rate / Bitrate)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Neural Codec (Causality)</th>
@@ -2467,7 +2567,7 @@ window.MathJax = {
 </table></div>
 <h4 id="h4-matrix-c-audio-reasoning-full-duplex">Matrix C: Audio Reasoning, Full-Duplex Voice Agents &amp; Omni Benchmarks</h4>
 <p>The table below uses a compact 6-column layout retaining every verified score and explicit evaluation mode:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Model (Open Status) / MMAU / MMAR (%))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Model (Open Status) / MMAU / MMAR (%))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model (Open Status)</th>
@@ -2578,7 +2678,7 @@ window.MathJax = {
 </ul>
 <h3 id="sec-2-4">2.4 Commercial Voice API vs. Self-Hosted GPU Unit Economics (<code>2026-12</code>)</h3>
 <p>All rows normalize to a <strong>5.0-minute, 10-turn workload</strong>: 40% user speech, 40% agent speech, 20% silence, 20% barge-in TTS waste, 2,040 synthesized characters, and a 1,000-token system prompt:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Architecture &amp; Representative Stack / Transport)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Architecture &amp; Representative Stack / Transport)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Architecture &amp; Representative Stack</th>
@@ -2589,7 +2689,7 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Budget WebRTC cascade</strong> (AssemblyAI + GPT-4o-mini + Aura-2)</td>
+<td style="text-align: left;"><strong>Budget WebRTC cascade</strong> (AssemblyAI + lightweight LLM e.g. GPT-5-mini + Aura-2)</td>
 <td style="text-align: left;">WebRTC</td>
 <td style="text-align: center;"><strong><code>$0.016–$0.020</code></strong></td>
 <td style="text-align: left;">TTS drives ~65% of cost; text LLM often &lt; 5%</td>
@@ -2681,7 +2781,7 @@ window.MathJax = {
 <p>The lockfile <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (<code>schema_version: 2.1</code>, <code>verified_date: 2026-12-25</code>) registers and locks <strong>268 upstream repositories</strong> across nine domains (Cat 1–Cat 9): <strong>259 GitHub + 9 Hugging Face</strong>, 100% pinned to verified 40-hex Git commit SHAs with 0 <code>unverified_upstream</code>; full entries are authoritative in the lockfile and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</p>
 <p>Its fetcher enforces a <strong>five-tier gate</strong>: <strong>201 default-allowed repositories</strong> (197 <code>permissive</code> + 4 <code>weak_copyleft</code>) and <strong>67 explicitly isolated repositories</strong>. The isolated set covers <strong>2 <code>strong_copyleft</code> repos</strong> (<code>Plachtaa/seed-vc</code> GPL-3.0 and <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI, refused by default and requiring <code>--allow-copyleft</code>) plus <strong>65 <code>non_commercial_research</code> repos</strong> (requiring <code>--allow-non-commercial</code>), alongside a <code>closed_api_metadata_only</code> tier for closed-API metadata. Default sparse checkouts fetch source code only while excluding 42 binary weight and dataset suffixes.</p>
 <p>Distinguish read-only source checkout clearance from production deployment rights. Repositories such as <code>open-mmlab/Amphion</code> and <code>KwaiVGI/LivePortrait</code> hold MIT source trees (<code>permissive</code> for source inspection), yet shipping companion <code>Emilia</code> weights (<code>L05</code>) or bundled <code>InsightFace</code> detectors (<code>L11</code>) still triggers non-commercial traps.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Category / Domain (Locked Repo Count))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Category / Domain (Locked Repo Count))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">Category</th>
@@ -2746,7 +2846,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-3-3">3.3 Complete 29 High-Risk Four-Layer License Traps (<code>L01</code>–<code>L29</code>)</h3>
 <p>Use this checklist as a mandatory pre-launch legal gate across speech, omni, audio generation, edge TTS, and vertical clinical/bioacoustic stacks:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (ID / Project / Repository)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (ID / Project / Repository)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -2964,7 +3064,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-3-4">3.4 Eighteen Verified Canonical Upstream Repository Migrations</h3>
 <p>Use the verified canonical URLs on the right in all documentation and automation scripts to avoid stale organization names, deprecated clients, or 404 errors:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (Stale Shorthand / Old Path / Verified Canonical URL (in SOURCES.lock.json))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Stale Shorthand / Old Path / Verified Canonical URL (in SOURCES.lock.json))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Stale Shorthand / Old Path</th>
@@ -3070,7 +3170,7 @@ window.MathJax = {
 <p>This edition indexes 831 active arXiv IDs. The <a href="../../scripts/book_manifest.json">manifest</a> separately tracks 21 excluded IDs and six retired names, discussed in §4.3. Match the revision before checking whether a passage supports a particular claim.</p>
 <p>All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so <code>scripts/quality_check.py</code> and <a href="../../scripts/style_lint.py"><code>scripts/style_lint.py</code></a> enforce zero prose leakage.</p>
 <h3 id="sec-4-1">4.1 High-Confusion arXiv IDs, Mis-Mapped Papers &amp; Canonical Benchmark Names</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Target / Verified Canonical Citation / Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (Target / Verified Canonical Citation / Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Target</th>
@@ -3187,7 +3287,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-4-2">4.2 Key Technical Specifications, Author Attributions &amp; Homonym Disambiguations</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (No. / Model / Paper)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 29 (No. / Model / Paper)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">No.</th>
@@ -3309,7 +3409,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

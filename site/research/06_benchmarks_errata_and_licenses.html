@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -1846,7 +1846,7 @@ window.MathJax = {
 <td style="text-align: left;">持续众包盲测 A/B 偏好投票（含 Provider Voice Arena）；多语种</td>
 <td style="text-align: left;">商业与开源语音合成及语音智能体独立面板盲听偏好排名；Bradley-Terry / Elo 分</td>
 <td style="text-align: left;">公开评测榜单（独立商业评测平台）</td>
-<td style="text-align: left;">每个面板独立拟合 Bradley-Terry 并换算 Elo，抽样池与 <code>TTS-Arena-V2</code> 不同，严禁跨榜直接拼接 Elo 分</td>
+<td style="text-align: left;">每个面板独立拟合 Bradley-Terry 并换算 Elo，抽样池与 <code>TTS-Arena-V2</code> 不同，不可跨榜直接拼接 Elo 分</td>
 </tr>
 </tbody>
 </table></div>
@@ -2179,7 +2179,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
 <td style="text-align: left;">GPT-4o System Card（<code>arXiv:2410.21276</code>）、<a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>、<a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a>、<strong><code>gpt-live-1.2</code></strong>（<code>2026-12-18</code>）</td>
 <td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API：Realtime 依 token 计费；<strong><code>gpt-live-1.2</code></strong>（<code>2026-12-18</code>）在 <code>1.1</code> 基础上新增原生全双工实时视频与屏幕共享，按秒计费加独立后端 LLM（<code>Quip</code> 仅限消费端免费版，无开发者 API）。</td>
-<td style="text-align: left;"><strong><code>gpt-live-1.2</code></strong> 纯音 <code>$0.05/min</code>、音视 <code>$0.07/min</code>、待机 <code>$0.02/min</code> + 后端 LLM token。<a href="https://developers.openai.com/api/docs/deprecations">API 停用表</a>列明 <code>tts-1</code>、<code>tts-1-hd</code> 与 <code>gpt-4o-mini-tts</code> 计划于 2027-01-06 停用，建议迁往 <code>gpt-realtime-2.1-mini</code>。先复查语音、延迟与计费。</td>
+<td style="text-align: left;"><strong><code>gpt-live-1.2</code></strong> 纯音 <code>$0.05/min</code>、音视 <code>$0.07/min</code>、待机 <code>$0.02/min</code> + 后端 LLM token；<a href="https://developers.openai.com/api/docs/deprecations">官方 API 停用表</a>公布的 2027 Q1 四波退市明细与迁移替代（含 <code>gpt-realtime-2.1-mini</code> 等）见下方停服退市总账，迁移前先复查语音、延迟与计费。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
@@ -2230,13 +2230,113 @@ window.MathJax = {
 <td style="text-align: left;"><code>v4 Turbo</code> 中位 TTFA <strong>~100 ms</strong>（<code>Flash v2.5</code> ~75 ms），<code>v4</code> 居 Voice Arena <strong>&gt;1,300 Elo</strong>；TTS <code>$0.08/1k</code>（v4）/ <code>$0.04/1k</code>（Turbo）；<code>Scribe v3</code> <strong><code>$0.20–$0.38 / 音频小时</code></strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>10. Meta 实时主力、生态下线与负证据护栏</strong></td>
-<td style="text-align: left;"><strong><code>Meta Muse Realtime Voice</code></strong>（<code>2026-12-17</code>）；<strong>Hume AI（EVI / Octave）</strong>；<strong>Meta Llama 4 Scout / Maverick</strong></td>
-<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong>（<code>muse-realtime-voice-1.0</code>，<code>wss://api.meta.ai/v1/voice/realtime</code>）承接 Meta 实时语音主力线，支持前台原生 S2S 对话与异步后台任务委派（截至 <code>2026-12-25</code> 无 Llama 5 原生音频）；开源 <strong>Llama 4</strong> 权重<strong>不含原生音频输入编码器</strong>。<strong>Hume AI</strong> 已于 <strong><code>2026-11-13</code>（美东 00:01）永久停服</strong> EVI 与 Octave TTS，仅作供应商锁定风险历史案例</td>
-<td style="text-align: left;"><code>Meta Muse Realtime Voice</code> 按分钟计费 <strong><code>$0.02/min</code></strong>；不可将 Hume AI 纳入新生产架构；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），杜绝引用被管理员撤回的预印本</td>
+<td style="text-align: left;"><strong>10. Meta 实时主力与负证据护栏</strong></td>
+<td style="text-align: left;"><strong><code>Meta Muse Realtime Voice</code></strong>（<code>2026-12-17</code>）；<strong>Meta Llama 4 Scout / Maverick</strong>（负证据边界）</td>
+<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong>（<code>muse-realtime-voice-1.0</code>，<code>wss://api.meta.ai/v1/voice/realtime</code>）承接 Meta 实时语音主力线，支持前台原生 S2S 对话与异步后台任务委派（截至 <code>2026-12-25</code> 无 Llama 5 原生音频）；开源 <strong>Llama 4</strong> 权重<strong>不含原生音频输入编码器</strong>。已永久停服的历史家族（如 Hume AI）不再列于现役总表，统一归档于下方折叠总账。</td>
+<td style="text-align: left;"><code>Meta Muse Realtime Voice</code> 按分钟计费 <strong><code>$0.02/min</code></strong>；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），不引用被管理员撤回的预印本。</td>
 </tr>
 </tbody>
 </table></div>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>2026–2027 Q1 停服退市、涨价与负证据总账（同步自 <code>reports/snapshots/2026-12.json</code>）</summary>
+<p>下表集中归档 <code>reports/snapshots/2026-12.json</code> 中截至 <code>2026-12-25</code> 核验的全部停服、计划退市、涨价、归档与负证据条目，新生产架构须避开退市与停服接口：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（厂商 / 涉及模型 / API）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">厂商</th>
+<th scope="col" style="text-align: left;">涉及模型 / API</th>
+<th scope="col" style="text-align: left;">状态与关键日期</th>
+<th scope="col" style="text-align: left;">建议替代与边界说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>tts-1</code>、<code>tts-1-hd</code>、<code>gpt-4o-mini-tts</code></td>
+<td style="text-align: left;">计划退市：<code>2027-01-06</code>（通知日 <code>2026-10-01</code>）</td>
+<td style="text-align: left;">迁往 <code>gpt-realtime-2.1-mini</code>（2027 Q1 退市第 1 波）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>gpt-4o</code>、<code>gpt-4.1</code></td>
+<td style="text-align: left;">计划退市：<code>2027-01-14</code></td>
+<td style="text-align: left;">迁往 GPT-5 / GPT-6 系列（2027 Q1 退市第 2 波）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;">旧版 <code>gpt-realtime</code>、<code>gpt-audio</code></td>
+<td style="text-align: left;">计划退市：<code>2027-01-20</code></td>
+<td style="text-align: left;">迁往 <code>gpt-realtime-2.1</code> / <code>gpt-live-1.2</code>（2027 Q1 退市第 3 波）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>whisper-1</code>、<code>gpt-4o-transcribe</code>、<code>gpt-4o-mini-transcribe</code></td>
+<td style="text-align: left;">计划退市：<code>2027-02-26</code></td>
+<td style="text-align: left;">迁往 <code>gpt-transcribe</code> / <code>gpt-live-transcribe</code>（2027 Q1 退市第 4 波）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>Sora 2</code>、<code>Sora 2 Pro</code></td>
+<td style="text-align: left;">永久停服：<code>2026-09-24</code></td>
+<td style="text-align: left;">无直接 API 替代，已移出活跃旗舰表</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI</strong></td>
+<td style="text-align: left;"><code>ChatGPT Voice</code> / <code>gpt-live-1.2 Quip</code></td>
+<td style="text-align: left;">消费端变更：<code>2026-12-11</code> / 负证据</td>
+<td style="text-align: left;">ChatGPT 默认切至 GPT-Live 且旧语音退出；<code>Quip</code> 仅限免费消费端，无开发者 API</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>lyria-realtime-exp</code></td>
+<td style="text-align: left;">永久停服：<code>2026-12-15</code></td>
+<td style="text-align: left;">迁往同日发布的 <code>lyria-4</code>（48 kHz 立体声，<code>$0.10/曲</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>gemini-3.1-flash-tts-preview</code></td>
+<td style="text-align: left;">计划退市：<code>2027-01-30</code></td>
+<td style="text-align: left;">停服日已延至 <code>2027-01-30</code>（勿误判为 <code>2026-12-18</code> 下线）；建议迁往 <code>gemini-3.8-flash-tts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>gemini-3.8-flash-tts</code>、<code>gemini-3.8-flash-lite-tts</code></td>
+<td style="text-align: left;">涨价生效：<code>2027-01-01</code>（促销 <code>2026-12-31</code> 止）</td>
+<td style="text-align: left;">音频输出单价翻倍（<code>2×</code>）：Flash <code>$9→$18</code>、Flash-Lite <code>$6→$12</code> / 1M 音频输出 token</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google DeepMind</strong></td>
+<td style="text-align: left;"><code>gemini-2.5-flash</code> / <code>gemini-2.5-flash-preview-native-audio-dialog</code></td>
+<td style="text-align: left;">自动路由：<code>2026-12-01</code> / 停服：<code>2025-10-20</code></td>
+<td style="text-align: left;"><code>gemini-2.5-flash</code> 已自动路由至 <code>gemini-3.5-flash-lite</code>；旧预览音频对话接口已停服</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>xAI</strong></td>
+<td style="text-align: left;"><code>grok-voice-think-fast-1.0</code></td>
+<td style="text-align: left;">弃用：<code>2026-10-14</code></td>
+<td style="text-align: left;">迁往 <code>Grok Voice 3.0</code>；历史 <code>67.3%</code> $\tau^3$-Voice 仅属旧模型，不可张冠李戴</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hume AI</strong></td>
+<td style="text-align: left;"><code>EVI</code>、<code>Octave TTS</code></td>
+<td style="text-align: left;">永久停服：<code>2026-11-13</code>（美东 00:01）</td>
+<td style="text-align: left;">已永久停止服务，不纳入新生产栈，仅作供应商锁定风险历史案例</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Resemble AI</strong></td>
+<td style="text-align: left;"><code>Chatterbox</code>（开源归档）</td>
+<td style="text-align: left;">归档停维：<code>2026-08-01</code></td>
+<td style="text-align: left;">MIT 研究归档，架构前驱承接至 <code>Chatterbox-Flash</code>（<code>arXiv:2605.30748</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Meta</strong></td>
+<td style="text-align: left;"><code>Llama 4 Scout / Maverick</code>（及 Llama 5 负证据）</td>
+<td style="text-align: left;">负证据边界（截至 <code>2026-12-25</code>）</td>
+<td style="text-align: left;">开源 Llama 4 无原生音频输入编码器；截至 <code>2026-12-25</code> 无 Llama 5 原生音频，仅引官方博客与模型卡</td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <h3 id="sec-2-2">2.2 2026 前沿七项定量实证档案（一手论文实时核验）</h3>
 <ol>
 <li><strong><code>Step-Audio-R1.5</code>（<code>arXiv:2604.25719</code>）</strong>：32B 参数、<strong>纯文本输出（<code>AQTA</code>）且权重闭源</strong>（仅评测与代码 Apache-2.0）。针对纯 RLVR 强迫语音理解坍缩为僵硬单选答案而丧失语境共情的陷阱，转向细粒度 Rubric 生成式奖励模型 <strong>Audio RLHF</strong> 优化多轮共情文本回复（端到端语音合成韵律 RLHF 归属 <code>StepAudio 2.5</code> <code>2605.23463</code>）；在 8 项基准均值达 <strong><code>77.97</code></strong>，其中 <code>Big Bench Audio</code>（S2T）<strong><code>98.30</code></strong>、<code>MMSU</code> <strong><code>79.03</code></strong>、<code>MMAU</code> <strong><code>77.90</code></strong>、<code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>，须与 <code>Step-Audio-R1.1</code> 双脑流式架构区分。</li>
@@ -2252,7 +2352,7 @@ window.MathJax = {
 <p>经典八集（<a href="https://arxiv.org/html/2510.06961v1">表 3</a>）包括 AMI、Earnings22、GigaSpeech、LibriSpeech 的 clean 与 other、SPGISpeech、TED-LIUM v3 和 VoxPopuli。新版替换了部分集合，引入 URGENT24 与 Voice Arena Monsoon。</p>
 <p><a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py">移除 TED-LIUM v3</a>后，<a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf 模型卡</a>在 2026 年 6 月 26 日列出七项 WER。按 AMI、Earnings22、GigaSpeech、LibriSpeech clean 与 other、SPGISpeech、VoxPopuli 的顺序，<code>(9.26 + 9.88 + 7.25 + 1.24 + 2.92 + 2.58 + 5.99) / 7 ≈ 5.59%</code>。这个均值不参加两版排名。新版测速用的七个公开集也不同。</p>
 <p><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Open ASR v1.18.0</a> 的 WER 均值覆盖九个集合，其中两个不公开。单卡 H200 的 RTFx 只合并七个公开集计速。<a href="https://arxiv.org/html/2609.20104v1">IBM 表 6</a> 另用单卡 H100、批量 128、贪心解码和第一阶段检查点。两条 Granite 速度记录的差异不能单独归因于硬件。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（模型（参数量） / 架构）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（模型（参数量） / 架构）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型（参数量）</th>
@@ -2333,7 +2433,7 @@ window.MathJax = {
 <p>中文四集同框架按 AISHELL-1/2 与 WenetSpeech 两子集均值 CER 计（源 <code>2501.14350</code> 与 <code>2603.10420</code>）：<strong><code>FireRedASR2-LLM</code> 2.89%</strong>、<code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>、<code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>、<code>Seed-ASR</code> <strong>3.33%</strong>、<code>SenseVoice-L</code> <strong>4.47%</strong>、<code>Paraformer-Large</code> <strong>4.56%</strong>、<code>Whisper-large-v3</code> <strong>9.86%</strong>。</p>
 <h4 id="h4-矩阵-b-零样本-tts-seed-tts-eval-与神经编解码器重建">矩阵 B：零样本 TTS（<code>Seed-TTS-Eval</code>）与神经编解码器重建（<code>LibriSpeech test-clean</code>）</h4>
 <p>下两表采用 5～6 列紧凑视图，完整保留核验指标并适配离线网页与 PDF 排版：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（零样本 TTS 模型（规模 / 开源） / test-en WER / SIM-o）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（零样本 TTS 模型（规模 / 开源） / test-en WER / SIM-o）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">零样本 TTS 模型（规模 / 开源）</th>
@@ -2395,7 +2495,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（神经编解码器（因果性） / 帧率 / 码率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（神经编解码器（因果性） / 帧率 / 码率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">神经编解码器（因果性）</th>
@@ -2467,7 +2567,7 @@ window.MathJax = {
 </table></div>
 <h4 id="h4-矩阵-c-音频理解推理-全双工-voice-agent-与全模态基准快照">矩阵 C：音频理解推理、全双工 Voice Agent 与全模态基准快照</h4>
 <p>下表采用 6 列紧凑视图，完整保留全部核验数值与版本口径标注：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（模型（开源状态） / MMAU / MMAR (%)）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（模型（开源状态） / MMAU / MMAR (%)）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型（开源状态）</th>
@@ -2578,7 +2678,7 @@ window.MathJax = {
 </ul>
 <h3 id="sec-2-4">2.4 商业 Voice API 与自建 GPU 单位成本经济学快照（<code>2026-12</code>）</h3>
 <p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 token 系统提示词：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（架构与代表栈 / 传输层）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（架构与代表栈 / 传输层）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">架构与代表栈</th>
@@ -2589,7 +2689,7 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>经济级 WebRTC 级联</strong>（AssemblyAI + GPT-4o-mini + Aura-2）</td>
+<td style="text-align: left;"><strong>经济级 WebRTC 级联</strong>（AssemblyAI + 轻量 LLM，如 GPT-5-mini + Aura-2）</td>
 <td style="text-align: left;">WebRTC</td>
 <td style="text-align: center;"><strong><code>$0.016–$0.020</code></strong></td>
 <td style="text-align: left;">TTS 占约 65%；文本 LLM 占比常 &lt; 5%</td>
@@ -2681,7 +2781,7 @@ window.MathJax = {
 <p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（<code>schema_version: 2.1</code>，<code>verified_date: 2026-12-25</code>）跨九大分类（Cat 1–Cat 9）登记并锁定 <strong>268 个上游仓库</strong>（259 个 GitHub + 9 个 Hugging Face，100% 锁定实测 40 位 Git 提交 SHA，0 仓 <code>unverified_upstream</code>），详细条目以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。</p>
 <p>拉取脚本同步实施<strong>五级许可门禁</strong>：默认允许稀疏检出 <strong>201 仓</strong>（<code>permissive</code> 197 仓 + <code>weak_copyleft</code> 4 仓），显式授权隔离 <strong>67 仓</strong>。后者包含 <strong><code>strong_copyleft</code> 2 仓</strong>（默认拒绝 <code>Plachtaa/seed-vc</code> GPL-3.0 与 <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI，须传 <code>--allow-copyleft</code>）与 <strong><code>non_commercial_research</code> 65 仓</strong>（须传 <code>--allow-non-commercial</code>），另有 <code>closed_api_metadata_only</code> 档位用于闭源元数据登记。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
 <p>须严格区分“源码只读检出许可”与“商业生产部署许可”：<code>open-mmlab/Amphion</code> 与 <code>KwaiVGI/LivePortrait</code> 的源码树本身均为 MIT，因此在只读源码检出层归属 <code>permissive</code>；但若商用其配套 <code>Emilia</code> 权重（见 <code>L05</code>）或内嵌 <code>InsightFace</code> 检测器（见 <code>L11</code>），仍将触发非商用传染陷阱。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（分类编号 / 领域分类（锁定仓数））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（分类编号 / 领域分类（锁定仓数））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">分类编号</th>
@@ -2746,7 +2846,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-3-3">3.3 二十九类高危四层开源许可陷阱总账（<code>L01</code>–<code>L29</code>）</h3>
 <p>下表涵盖语音、全模态、音乐音效、端侧运行时与临床生物声学全栈，作为项目立项前的强制合规自查清单：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（编号 / 涉及项目 / 仓库）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 26（编号 / 涉及项目 / 仓库）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2964,7 +3064,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-3-4">3.4 已核验的 18 组上游规范仓库迁移路径</h3>
 <p>撰文与自动化拉取脚本应统一采用下表右侧的规范权威地址，避免沿用旧组织名、废弃客户端包或论文简称导致 404：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 26（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">常见旧简称 / 迁移前路径</th>
@@ -3069,7 +3169,7 @@ window.MathJax = {
 <h2 id="sec-4">4. 全书取证级引用勘误与永久 CI 禁用门禁总账（<code>[B-官方文档与论文]</code>）</h2>
 <p>本版的活跃题录包含 831 个 arXiv 编号。另有 21 个禁用编号与 6 项退役简称，保存在<a href="../../scripts/book_manifest.json">清单</a>并在 §4.3 说明。查证时先对齐论文版本，再检查原文是否支持要引用的具体结论。</p>
 <h3 id="sec-4-1">4.1 高易错论文编号、误映射真实论文与规范基准名权威正解表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（研究对象 / 权威核验编号 / 规范名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 28（研究对象 / 权威核验编号 / 规范名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">研究对象</th>
@@ -3186,7 +3286,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-4-2">4.2 关键技术规格、作者归属与同名文献消歧真值表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 28（序号 / 模型 / 文献）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 29（序号 / 模型 / 文献）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">序号</th>
@@ -3307,7 +3407,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

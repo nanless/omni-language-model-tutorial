@@ -248,10 +248,10 @@ $$
 
 **三步读懂图 20**：① 左图 (a) 在 $60\ \mathrm{s}$ 时展平红线直冲 `6,000` 步，Delay（`757`）与 Moshi（`750`）缩减 `7.9×`；② 右图 (b) 展示二次注意力倍率对首帧延迟的权衡，Flatten 挂顶 `(80 ms, 64.0×)`，Moshi RQ 回到 `(160 ms, 1.0×)`；③ 红框警示左下角 Parallel 为切断帧内依赖的“伪冠军”，真正可用的左下角方案是带帧内条件串行补齐的 Qwen3 Talker+MTP（Multi-Token Prediction 轻量多步预测子网，见 §6.3）。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Lab 2 / Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Lab 2 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 2 / Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐
+      Lab 2 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐
       <span class="sim-embed-sub">动手切换 Flatten / Parallel / Delay / RQ-Transformer，并对比 Qwen2.5 (40 ms) 与 Qwen3 (80 ms) 三维时钟网格</span>
     </div>
     <div class="sim-embed-actions">

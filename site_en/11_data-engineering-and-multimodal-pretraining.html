@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -231,7 +231,7 @@ window.MathJax = {
 <tr>
 <td>Pillar corpora, four-layer commercial license gate, and wild curation/packing (<a href="#sec-11-2">§11.2–§11.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-11-3">(11-3)</a>–<a class="eq-ref" href="#eq-11-4">(11-4)</a></td>
-<td>Fig. 11-SVG, <a class="fig-ref" href="#fig-54">Fig. 54</a>, <a class="fig-ref" href="#fig-148">Fig. 148</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch11_data_funnel">Fig. 11-SVG</a>, <a class="fig-ref" href="#fig-54">Fig. 54</a>, <a class="fig-ref" href="#fig-148">Fig. 148</a></td>
 <td><a href="#e11-02"><code>E11-02</code></a>, <a href="#e11-04"><code>E11-04</code></a>, <a href="#e11-08"><code>E11-08</code></a></td>
 </tr>
 <tr>
@@ -801,8 +801,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Figure 11-SVG: Six-stage audio curation funnel and DNSMOS false-rejection inflection point" src="../figures_en/svg/svg_ch11_data_funnel.svg" /></p>
-<p><strong>Three Questions to Read Figure 11-SVG</strong>:</p>
+<figure id="fig-svg_ch11_data_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch11_data_funnel.svg" title="Open full-size figure"><img alt="Figure 11-SVG: Six-stage audio curation funnel and DNSMOS false-rejection inflection point" src="../figures_en/svg/svg_ch11_data_funnel.svg" /></a><figcaption>Figure 11-SVG: Six-stage audio curation funnel and DNSMOS false-rejection inflection point</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch11_data_funnel">Figure 11-SVG</a></strong>:</p>
 <ol>
 <li><strong>What multiplicative attrition do the strictly linear bars in panel <code>(a)</code> show?</strong> Starting from <code>1,000,000 h (100.0%)</code> raw crawl, passing sequentially through VAD slicing (<code>×76%</code>), speaker clustering (<code>×75%</code>), DNSMOS denoising after BGM separation (<code>×65%</code>), dual-ASR alignment (<code>×77%</code>), and MinHash/LSH deduplication (<code>×80%</code>) leaves <strong><code>228,228 h (22.8%)</code></strong> (lower than the ~<code>36%</code> S1–S6 yield because step 6 folds in deduplication). Running <code>S2</code> vocal separation ahead of quality gating rescues music-backed clips like <code>C02</code> back into the clean pool.</li>
 <li><strong>Why does panel <code>(b)</code> mark $\tau_{\mathrm{dns}} = 3.5$ as a false-rejection inflection?</strong> Raising the cutoff from <code>3.0</code> to <code>3.5</code> trims red-dashed residual noise by just <strong><code>5.4 pp</code></strong> and barely touches studio read speech (<code>C10: 3.85</code>), yet collapses orange expressive/paralinguistic retention (laughter, coughs, emotion) to <strong><code>31%</code></strong>—a <strong><code>52 pp</code></strong> drop.</li>
@@ -2182,7 +2182,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_voice-agent-engineering.html">← Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

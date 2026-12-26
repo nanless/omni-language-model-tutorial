@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1248,62 +1248,8 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <li><strong>交互式在线检索（推荐）</strong>：直接打开 <strong><a href="../site/glossary.html">交互术语与符号词典</a></strong>，支持按中英文关键词实时过滤、字母跳转与 18 组撞车警告联动查看；</li>
 <li><strong>Markdown 源文件直查</strong>：查阅 <a href="../docs/glossary.md"><code>docs/glossary.md</code></a>（按七大板块与 <a href="../docs/glossary.md#az-index">A–Z 索引</a> 编目）。</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（词条区间 / 完整词典分组直达（docs/glossary.md））"><table>
-<thead>
-<tr>
-<th scope="col">词条区间</th>
-<th scope="col">完整词典分组直达（<code>docs/glossary.md</code>）</th>
-<th scope="col">覆盖章节</th>
-<th scope="col" style="text-align: right;">收录数</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../docs/glossary.md#group-1"><code>#001–#030</code></a></td>
-<td>信号处理、数学底座与听觉前端</td>
-<td>第 0～2 章</td>
-<td style="text-align: right;"><code>30</code></td>
-</tr>
-<tr>
-<td><a href="../docs/glossary.md#group-2"><code>#031–#047</code></a></td>
-<td>神经音频编解码器、离散化与流式声码器</td>
-<td>第 3 章</td>
-<td style="text-align: right;"><code>17</code></td>
-</tr>
-<tr>
-<td><a href="../docs/glossary.md#group-3"><code>#048–#078</code></a></td>
-<td>多流全模态主干、识别翻译、合成与音视频生成</td>
-<td>第 4～8 章</td>
-<td style="text-align: right;"><code>31</code></td>
-</tr>
-<tr>
-<td><a href="../docs/glossary.md#group-4"><code>#079–#092</code></a></td>
-<td>数据工程、多模态预训练、偏好优化与音频 RL</td>
-<td>第 11～13 章</td>
-<td style="text-align: right;"><code>14</code></td>
-</tr>
-<tr>
-<td><a href="../docs/glossary.md#group-5"><code>#093–#109</code></a></td>
-<td>全双工口语对话与实时语音智能体工程</td>
-<td>第 9～10 章</td>
-<td style="text-align: right;"><code>17</code></td>
-</tr>
-<tr>
-<td><a href="../docs/glossary.md#group-6"><code>#110–#124</code></a></td>
-<td>流式推理服务、边缘异构量化与评测基准体系</td>
-<td>第 14～15 章</td>
-<td style="text-align: right;"><code>15</code></td>
-</tr>
-<tr>
-<td><a href="../docs/glossary.md#group-7"><code>#125–#151</code></a></td>
-<td>空间声学、连续扩散、安全水印、具身、临床与证明</td>
-<td>第 16～23 章</td>
-<td style="text-align: right;"><code>27</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>下表精选跨章出现频率最高、初学者最容易绊脚的 <strong>Top-25 核心术语</strong>作案头直查；其余词条请直接使用上方 <a href="../site/glossary.html">交互术语词典</a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（中文规范术语 / 英文规范术语）"><table>
+<p>下表精选跨章出现频率最高、初学者最容易绊脚的 <strong>Top-25 核心术语</strong>作案头直查；其余 126 条词条请查阅紧随的七大板块直达总表或上方 <a href="../site/glossary.html">交互术语词典</a>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
 <th scope="col">中文规范术语</th>
@@ -1488,6 +1434,61 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>FOA 四通道记录 3D 旋转等变声场；MDLM 从全 <code>[MASK]</code>（公式简记 <code>[M]</code>）多轮并行揭开音频 token</td>
 <td>FOA / MDLM</td>
 <td>Ch 17 §17.3, Ch 18 §18.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>按七大专题板块直达 <a href="../docs/glossary.md"><code>docs/glossary.md</code></a> 全部 <strong>151 条</strong>词典记录：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（词条区间 / 完整词典分组直达（docs/glossary.md））"><table>
+<thead>
+<tr>
+<th scope="col">词条区间</th>
+<th scope="col">完整词典分组直达（<code>docs/glossary.md</code>）</th>
+<th scope="col">覆盖章节</th>
+<th scope="col" style="text-align: right;">收录数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../docs/glossary.md#group-1"><code>#001–#030</code></a></td>
+<td>信号处理、数学底座与听觉前端</td>
+<td>第 0～2 章</td>
+<td style="text-align: right;"><code>30</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-2"><code>#031–#047</code></a></td>
+<td>神经音频编解码器、离散化与流式声码器</td>
+<td>第 3 章</td>
+<td style="text-align: right;"><code>17</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-3"><code>#048–#078</code></a></td>
+<td>多流全模态主干、识别翻译、合成与音视频生成</td>
+<td>第 4～8 章</td>
+<td style="text-align: right;"><code>31</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-4"><code>#079–#092</code></a></td>
+<td>数据工程、多模态预训练、偏好优化与音频 RL</td>
+<td>第 11～13 章</td>
+<td style="text-align: right;"><code>14</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-5"><code>#093–#109</code></a></td>
+<td>全双工口语对话与实时语音智能体工程</td>
+<td>第 9～10 章</td>
+<td style="text-align: right;"><code>17</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-6"><code>#110–#124</code></a></td>
+<td>流式推理服务、边缘异构量化与评测基准体系</td>
+<td>第 14～15 章</td>
+<td style="text-align: right;"><code>15</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-7"><code>#125–#151</code></a></td>
+<td>空间声学、连续扩散、安全水印、具身、临床与证明</td>
+<td>第 16～23 章</td>
+<td style="text-align: right;"><code>27</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -2253,7 +2254,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="20_clinical-neuro-and-scientific-acoustics.html">← 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

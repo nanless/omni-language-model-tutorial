@@ -18,7 +18,7 @@ Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/d
 
 Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/` (**108** clips deterministically processed from the 18 real-audio masters + **4** pure physical-mechanism probes = **112** comparison WAVs; **139** bundled WAVs total).
 
-All 18 suites record generator input digests. Chapter 0 lists explicit inputs. The other 17 use `codes/chapters/audio_inputs.py` to follow local imports. Run each generator’s `--check` after changing shared code.
+All 18 suites record generator input digests (including referenced real-audio master files under `assets/audio/real_voice/downloaded/` so missing or modified masters fail `--check` immediately) and support **both** module invocation (`.venv/bin/python -m codes.chapters.chNN.examples.generate_chNN_audio --check`) and direct script execution **without setting `PYTHONPATH`** (`.venv/bin/python codes/chapters/chNN/examples/generate_chNN_audio.py --check`). Chapter 0 lists explicit inputs; the other 17 use `codes/chapters/audio_inputs.py` to follow local imports and real-master dependencies. Run each generator’s `--check` after changing shared code or real-audio masters.
 
 Mandatory contracts when authoring audio:
 
@@ -44,8 +44,9 @@ Mandatory contracts when authoring audio:
 
 - `assets/audio/real_voice/downloaded/` holds **18** bundled real-audio master clips (`10` voice + `8` scenes, `2.22 MiB`), and `assets/audio/real_voice/` holds **9** standalone LibriVox Public Domain Mark 1.0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`; together with the **112** suite WAVs the repository bundles **139** WAV clips total, while **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
 - Never re-license third-party audio or strip provenance fields from `MANIFEST.json`.
-- Audit real-master-derived comparison WAVs + recorded speech inventory (tone/artifact probes across 112 comparison WAVs + 9 LibriVox excerpts; pass `--source-dir` to compare archived MP3s with FFmpeg):
+- Verify real-voice endpoint fade-in/out zeroing, byte-identical RIFF `LIST/INFO` metadata preservation, and manifest SHA-256 hashes via `scripts/apply_real_voice_fade.py --check`, and audit the 112 comparison WAVs + 9 LibriVox recorded clips via `scripts/audit_audio_inventory.py` (pass `--source-dir` to compare archived MP3s with FFmpeg):
   ```bash
+  .venv/bin/python scripts/apply_real_voice_fade.py --check
   .venv/bin/python scripts/audit_audio_inventory.py
   .venv/bin/python scripts/audit_audio_inventory.py --json
   ```
@@ -79,17 +80,22 @@ Hard invariants for every lab edit:
 ## 4. Validation Gates
 
 ```bash
-# 1. Verify all 18 audio suites (--check and --guide --lang {zh,en})
+# 1. Verify all 18 audio suites (--check incl. real-master dependency digests, direct script execution
+#    without PYTHONPATH, and --guide --lang {zh,en})
 for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
+  .venv/bin/python "$s" --check
   mod="${s%.py}"; mod="${mod//\//.}"
   .venv/bin/python -m "$mod" --check
   .venv/bin/python -m "$mod" --guide --lang zh >/dev/null
   .venv/bin/python -m "$mod" --guide --lang en >/dev/null
 done
 
-# 2. Audit 121 tracked clips (112 real-master-derived/mechanistic comparison WAVs: 108 real-master-derived
-#    + 4 pure physical-mechanism probes, plus 9 LibriVox recorded clips; the 18 master clips are cataloged
-#    separately in assets/audio/real_voice/downloaded/{speech,scene}_sources.json) & ch11 duplex pins
+# 2. Verify real-voice endpoint fades & manifest SHA-256, waveform peaks bundle, 121 tracked clips
+#    (112 comparison WAVs: 108 real-master-derived + 4 pure physical-mechanism probes, plus 9 LibriVox
+#    recorded clips; the 18 master clips are cataloged separately in assets/audio/real_voice/downloaded/
+#    {speech,scene}_sources.json), and ch11 duplex pins
+.venv/bin/python scripts/apply_real_voice_fade.py --check
+.venv/bin/python scripts/build_audio_peaks.py --check
 .venv/bin/python scripts/audit_audio_inventory.py
 .venv/bin/python scripts/replay_duplex.py --check reports/replay_duplex.json
 
@@ -98,9 +104,9 @@ node assets/readme/lab/export-labs.mjs --check --verbose
 
 # 4. Run headless Chrome CDP checks across all 14 interactive tools (6 labs + 8 sims) + full-site HTTP 206 / SVG / interactive verification
 node assets/readme/lab/check-labs-browser.mjs
-# With scripts/serve_site.py running on 127.0.0.1:8877:
-# node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html
+# With scripts/serve_site.py running on 127.0.0.1:8877 (always pass all 3 viewports explicitly):
+# node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html --viewports 1440x900,1280x800,390x844
 
-# 5. Run audio, duplex-replay, listening-panel, guardrail & Phase 4 regression unit tests
-.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_replay_duplex.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py tests/test_phase4_regressions.py
+# 5. Run audio, frontend/tooling, duplex-replay, listening-panel, guardrail & Phase 4 regression unit tests
+.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_frontend_and_audio_tooling.py tests/test_replay_duplex.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py tests/test_phase4_regressions.py
 ```

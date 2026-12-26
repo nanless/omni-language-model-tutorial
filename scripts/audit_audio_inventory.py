@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from codes.chapters.audio_inputs import discover_real_audio_inputs
 from codes.chapters.ch00.io_contracts import strict_json_loads
 
 # Only these three *source* files are used by the nine recorded excerpts.
@@ -239,11 +240,42 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
     recorded = root / "assets/audio/real_voice/MANIFEST.json"
     paths = set()
     rows = []
+    real_audio_dependency_refs = 0
     for path in [*synthetic, recorded]:
         manifest = strict_json_loads(path.read_bytes())
         real = path == recorded
         if not real and manifest["chapter"] != path.parent.parent.name:
             raise ValueError(f"Chapter mismatch: {path}")
+        if not real:
+            chapter = manifest["chapter"]
+            gen_script = root / "codes" / "chapters" / chapter / "examples" / f"generate_{chapter}_audio.py"
+            if not gen_script.is_file():
+                raise ValueError(f"Missing generator script for {chapter}: {gen_script}")
+            gen_inputs = manifest.get("generator_inputs")
+            if not isinstance(gen_inputs, dict) or not gen_inputs:
+                raise ValueError(f"Missing or empty generator_inputs: {path}")
+            for rel_input, expected_digest in gen_inputs.items():
+                if not isinstance(rel_input, str) or not isinstance(expected_digest, str):
+                    raise ValueError(f"Malformed generator_inputs entry in {path}: {rel_input!r}")
+                input_path = (root / rel_input).resolve()
+                if not input_path.is_relative_to(root.resolve()) or not input_path.is_file():
+                    raise ValueError(f"Missing generator input {rel_input} referenced by {path}")
+                actual_digest = sha256(input_path.read_bytes()).hexdigest()
+                if actual_digest != expected_digest:
+                    raise ValueError(
+                        f"Stale generator_inputs SHA-256 for {rel_input} in {path}: "
+                        f"expected {expected_digest[:12]}, got {actual_digest[:12]}"
+                    )
+            expected_real_wavs = {
+                p.relative_to(root.resolve()).as_posix()
+                for p in discover_real_audio_inputs(gen_script)
+            }
+            missing_real_wavs = sorted(expected_real_wavs - set(gen_inputs.keys()))
+            if missing_real_wavs:
+                raise ValueError(
+                    f"Missing real-voice master WAV dependencies in {path}: {missing_real_wavs}"
+                )
+            real_audio_dependency_refs += len(expected_real_wavs)
         entries = manifest["clips" if real else "files"]
         if not real and any(k in manifest for k in ("groups", "shared_group_gains")):
             groups = manifest.get("groups", manifest.get("shared_group_gains"))
@@ -320,10 +352,13 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
         "chapter_comparison_pure_physics": pure_physics,
         "bundled_total": bundled_total,
     }
+    from scripts.manifest_utils import quality_floors
+
+    expected_bundled_floor = quality_floors().get("min_bundled_audio_wavs", 139)
     if (len(synthetic), chapter_comparison, real_derived, pure_physics, human, downloaded_count, bundled_total) != (
-        18, 112, 108, 4, 9, 18, 139
+        18, 112, 108, 4, 9, 18, expected_bundled_floor
     ):
-        raise ValueError(f"Unexpected edition inventory: {counts}")
+        raise ValueError(f"Unexpected edition inventory: {counts} (expected bundled floor={expected_bundled_floor})")
     report = {
         "counts": counts,
         "inventory_breakdown": {
@@ -344,6 +379,7 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
         "downloaded_real_voice_files": downloaded_rows,
         "gain_groups": len({r["group"] for r in rows if "group" in r}),
         "matched_recordings": sum("source_check" in r for r in rows),
+        "real_audio_dependency_refs": real_audio_dependency_refs,
     }
     if report["gain_groups"] != 36:
         raise ValueError("Unexpected synthetic gain group count")

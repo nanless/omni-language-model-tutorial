@@ -114,7 +114,8 @@ class TestFigureAndTranslationRegressions(unittest.TestCase):
 
         # EN translation table maps the live E10-12 annotation cleanly
         trans = strict_json_loads((ROOT / "scripts" / "figure_en_translations.json").read_bytes())
-        self.assertIn("护栏收敛：WER 4.36%\nMOS 跃升 4.408", trans["exact"])
+        self.assertIn("护栏稳升至 4.408", trans["exact"])
+        self.assertEqual(trans["exact"]["护栏稳升至 4.408"], "Guarded rises to 4.408")
 
     def test_fig138_concept_script_has_five_assumptions_not_four(self) -> None:
         script_text = (ROOT / "scripts" / "concept_part4.py").read_text(encoding="utf-8")

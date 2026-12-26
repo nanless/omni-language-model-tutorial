@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -556,8 +556,8 @@ $$</p>
 <hr />
 <h2 id="sec-3-2">3.2 量化架构与码率算术：RVQ、非均匀码本、FSQ 与混合量化</h2>
 <p>单张小码本无法无损容纳 512 维语音特征，把单表扩大到百万级又会拖垮训练与语言模型输出头。工程界发展出三条互补路径：<strong>多级残差接力（RVQ）</strong>、<strong>无查表隐式标量网格（FSQ / BSQ）</strong>，以及 2026 年异军突起的<strong>语义 VQ + 声学 FSQ 混合双支路（Voxtral Codec）</strong>。</p>
-<p><img alt="图3-A 神经音频离散化四代范式对照：单码本 VQ vs 残差 RVQ vs 隐式网格 FSQ vs Voxtral 混合" src="../figures/svg/svg_ch03_vq_rvq_fsq.svg" /></p>
-<p><strong>三问读懂图 3-A</strong>：① <strong>四栏按什么轴演进？</strong> 从左到右依次为单码本 VQ、多级残差 RVQ、无码本规则格点 FSQ，以及 2026 混合 VQ+FSQ（<code>Voxtral Codec</code>）；② <strong>几何本质差在哪？</strong> VQ/RVQ 靠可学习的非均匀中心贴合数据分布，FSQ 靠固定超立方网格免去码本表与死码维护；③ <strong>实际选型怎么落脚？</strong> 极简单流选单码本/FSQ，全双工低码率弹性流选 Split-RVQ，高保真多语全模态重点关注混合 VQ+FSQ。</p>
+<figure id="fig-svg_ch03_vq_rvq_fsq" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch03_vq_rvq_fsq.svg" title="点击查看原尺寸图"><img alt="图3-A 神经音频离散化四代范式对照：单码本 VQ vs 残差 RVQ vs 隐式网格 FSQ vs Voxtral 混合" src="../figures/svg/svg_ch03_vq_rvq_fsq.svg" /></a><figcaption>图3-A 神经音频离散化四代范式对照：单码本 VQ vs 残差 RVQ vs 隐式网格 FSQ vs Voxtral 混合</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch03_vq_rvq_fsq">图 3-A</a></strong>：① <strong>四栏按什么轴演进？</strong> 从左到右依次为单码本 VQ、多级残差 RVQ、无码本规则格点 FSQ，以及 2026 混合 VQ+FSQ（<code>Voxtral Codec</code>）；② <strong>几何本质差在哪？</strong> VQ/RVQ 靠可学习的非均匀中心贴合数据分布，FSQ 靠固定超立方网格免去码本表与死码维护；③ <strong>实际选型怎么落脚？</strong> 极简单流选单码本/FSQ，全双工低码率弹性流选 Split-RVQ，高保真多语全模态重点关注混合 VQ+FSQ。</p>
 <h3 id="sec-3-2-1">3.2.1 均匀与非均匀比特率算术与奠基声学支柱（EnCodec / DAC / MiMo）</h3>
 <p>对比任意编解码器之前，先把帧率、层数与每层词表折算到同一把尺子——<strong>十进制比特率</strong>（$1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$）。为什么词表大小 $V_q$ 恰好占 $\log_2(V_q)$ 比特？因为给一本 <code>1,024</code> 页的字典编二进制 <code>0/1</code> 页码，恰好需要 <code>10</code> 位开关（$2^{10} = 1{,}024$）。工程里语言模型常使用时间优先轴序 <code>(B, T, Q)</code>，而 EnCodec、DAC、Mimi 官方接口多输出码本优先 <code>(B, Q, T)</code>，对接时需用 <code>swap_time_codebook_axes</code> 显式转置。</p>
 <h4 id="h4-核心式-4-均匀与非均匀-rvq-比特率算术-e03-11">核心式 4：均匀与非均匀 RVQ 比特率算术（<code>E03-11</code>）</h4>
@@ -724,10 +724,10 @@ $$</p>
 </blockquote>
 <figure id="fig-14" class="book-figure"><a class="figure-original" href="../figures/fig14_ch03_rvq_residual_decay.png" title="点击查看原尺寸图"><img loading="lazy" alt="图14 RVQ 残差能量随码本深度的几何衰减与累积信噪比边际收益递减" src="../figures/fig14_ch03_rvq_residual_decay.png" /></a><figcaption>图14 RVQ 残差能量随码本深度的几何衰减与累积信噪比边际收益递减</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-14">图 14</a></strong>（<code>25 Hz</code> 四元音对数梅尔潜特征）：① <strong>左图看哪条线？</strong> 剩余残差能量比沿衰减包络（$\rho = 0.63$）从约 <code>30%</code> 跌至 <code>1.2%</code>；② <strong>右图双轴对应什么？</strong> 左蓝轴为累积 SNR（<code>5.4 → 19.4 dB</code>），右青轴为单级增益柱，第 1～2 级贡献了 <code>51%</code> 的总收益；③ <strong>为何与 <code>E03-08</code> 线性增益不同？</strong> 真实语音相邻帧高度相关、前几主成分集中大部分能量，而 <code>E03-08</code> 的各向同性高斯向量各维方差均等。</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="Lab 1 / Sim-03 真核实验室：RVQ / FSQ / Voxtral 混合量化与实测波形 SNR">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="Lab 1 真核实验室：RVQ / FSQ / Voxtral 混合量化与实测波形 SNR">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 1 / Sim-03 真核实验室——RVQ / FSQ / Voxtral 混合量化与实测波形 SNR
+      Lab 1 真核实验室——RVQ / FSQ / Voxtral 混合量化与实测波形 SNR
       <span class="sim-embed-sub">按需加载 · 实时拖动 RVQ 级数 Q 并切换 Mimi、X-Codec 2.0 FSQ、Voxtral 12.5 Hz 混合码率、MiMo 非均匀码本与 VibeVoice 7.5 Hz 预设，实算重建波形 SNR</span>
     </div>
     <div class="sim-embed-actions">
@@ -1287,8 +1287,8 @@ $$</p>
 <p><strong>符号速译</strong>：$T_{\mathrm{frame}}$ 为单帧物理攒帧时长（<code>s</code>，乘 $1{,}000$ 得 <code>ms</code>）；$C_{\mathrm{attn}}(f_r)$ 为同等语音时长下的自注意力二次计算量。帧率从 <code>50 Hz</code> 降到 <code>12.5 Hz</code>（$4\times$ 压缩），注意力算力降至 $1/16$，单帧底线由 <code>20 ms</code> 升至 <code>80 ms</code>；继续降到 <code>7.5 Hz</code>（VibeVoice）和 <code>6.25 Hz</code>（ZipCodec / AuT）则分别耗去 <code>133.3 ms</code> 与 <code>160.0 ms</code>。</p>
 <p><strong>直觉锚点</strong>：<strong>理论纠偏——<code>Probing Low Frame Rate</code>（<code>arXiv:2606.16969</code>）证伪“6.25 Hz 音素碰撞悬崖”</strong>。早期业界常以为自然语速下每秒约 10～15 个音素，一旦帧率低于 <code>6.25 Hz</code> 就会触发不可逆的音素信息坍塌。<code>arXiv:2606.16969</code> 通过高容量编码与上下文重建探针证明：<strong>声学与语义信息并不存在 6.25 Hz 悬崖，离线压缩可平滑下探至 <code>1.6～3.1 Hz</code> 仍保持高可懂度重建</strong>。真正把实时全双工对话卡在 <code>6.25～12.5 Hz</code> 的不是信息论容量，而是物理时钟——人类自然轮次交接的常见停顿阈值仅约 <code>200 ms</code>，留给全双工端到端首响的工程红线约 <code>320 ms</code>，而 <code>3.125 Hz</code> 仅攒齐第 1 帧就要等 <code>320 ms</code>（<code>1.56 Hz</code> 更达 <code>640 ms</code>），还没进入模型推理就已耗尽整条预算。</p>
 </blockquote>
-<p><img alt="图3-B 流式 6.25 Hz 攒帧物理下界 vs arXiv:2606.16969 离线 1.6–3.1 Hz 突破" src="../figures/svg/svg_ch03_low_fps_cliff.svg" /></p>
-<p><strong>三问读懂图 3-B</strong>：① <strong>横轴按什么比例画？</strong> 严格按线性毫秒绘制单帧物理攒帧时长 $\Delta t = 1{,}000 / f_r$（不含模型计算与网络）；② <strong>橙色与红色两条竖虚线分别代表什么？</strong> 橙线是 <code>6.25 Hz</code>（<code>160 ms</code>）流式物理边界，红线是约 <code>320 ms</code> 的全双工端到端首响红线（高于 <code>200 ms</code> 人类自然轮次停顿阈值，留出含网络与解码计算的工程上限）；③ <strong>两条路线如何分工？</strong> 实时对话坚守 <code>12.5 Hz</code>（<code>80 ms</code> 甜点）或 <code>6.25～7.5 Hz</code>；离线长录音理解、会议摘要与检索可放心启用 <code>1.6～3.1 Hz</code> 压短上下文。</p>
+<figure id="fig-svg_ch03_low_fps_cliff" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch03_low_fps_cliff.svg" title="点击查看原尺寸图"><img alt="图3-B 流式 6.25 Hz 攒帧物理下界 vs arXiv:2606.16969 离线 1.6–3.1 Hz 突破" src="../figures/svg/svg_ch03_low_fps_cliff.svg" /></a><figcaption>图3-B 流式 6.25 Hz 攒帧物理下界 vs arXiv:2606.16969 离线 1.6–3.1 Hz 突破</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch03_low_fps_cliff">图 3-B</a></strong>：① <strong>横轴按什么比例画？</strong> 严格按线性毫秒绘制单帧物理攒帧时长 $\Delta t = 1{,}000 / f_r$（不含模型计算与网络）；② <strong>橙色与红色两条竖虚线分别代表什么？</strong> 橙线是 <code>6.25 Hz</code>（<code>160 ms</code>）流式物理边界，红线是约 <code>320 ms</code> 的全双工端到端首响红线（高于 <code>200 ms</code> 人类自然轮次停顿阈值，留出含网络与解码计算的工程上限）；③ <strong>两条路线如何分工？</strong> 实时对话坚守 <code>12.5 Hz</code>（<code>80 ms</code> 甜点）或 <code>6.25～7.5 Hz</code>；离线长录音理解、会议摘要与检索可放心启用 <code>1.6～3.1 Hz</code> 压短上下文。</p>
 <h3 id="sec-3-4-2">3.4.2 超低定帧率代表：ZipCodec、FocalCodec、Kanade 与 TaDiCodec</h3>
 <p><strong>表 3-2　LibriSpeech <code>test-clean</code> 超低码率代表模型精简对照</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（编解码器 / 流式与帧延迟）"><table>
@@ -1681,10 +1681,10 @@ $$</p>
 <p><strong>失效边界</strong>：编码端必须按物理时钟等齐 $1000\cdot B_{\mathrm{blk}} / f_r\ \mathrm{ms}$ 实时采样，而解码端生成速度远快于实时（$\mathrm{RTF} \ll 1$），混用“物理帧周期”与“LM 实测 TTFP”会导致延迟预算错位；同时，单声道离散编解码器会破坏多麦通道间相位差，远场阵列必须先完成线性波束形成再送入单声道编码器（见<a href="18_spatial-array-enhancement-bridge.html#sec-18-2">第 18 章 §18.2</a>）。</p>
 </blockquote>
 <figure id="fig-19" class="book-figure"><a class="figure-original" href="../figures/fig19_ch03_causal_vs_dit_latency.png" title="点击查看原尺寸图"><img loading="lazy" alt="图19 因果直解与滑窗 DiT 首包延迟分解以及 NFE 步数与 CFG 计算放大倍数" src="../figures/fig19_ch03_causal_vs_dit_latency.png" /></a><figcaption>图19 因果直解与滑窗 DiT 首包延迟分解以及 NFE 步数与 CFG 计算放大倍数</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-19">图 19</a></strong>：① <strong>左图蓝色 <code>200 ms</code> 竖虚线意味着什么？</strong> 人类自然轮次停顿阈值，<code>Qwen3-TTS-12Hz</code>（<code>93 + 4 = 97 ms</code>）、<code>CosyVoice 2</code>（<code>40 + 80 + 30 = 150 ms</code>）与 <code>Mimi + Moshi</code>（<code>200 ms</code>）均压在 <code>200 ms</code> 以内，为网络与系统抖动留出余量、远低于图 3-B 中的 <code>320 ms</code> 全双工端到端首响红线，而大窗前瞻 DiT 跳到 <code>1,040 ms</code>；② <strong>右图 <code>NFE</code> 与 <code>CFG</code> 是什么？</strong> <code>NFE</code> 指流匹配求解 ODE 的迭代步数，<code>CFG</code>（无分类器引导）每步须并行跑有条件/无条件两路令算力翻倍；③ <strong>右图斜率差多大？</strong> 底部绿色因果直解恒定为 <code>1×</code>，10 步 Euler 竖虚线处无 CFG DiT 为 <code>9.05×</code>、带 CFG 高达 <code>17.05×</code>。</p>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-19">图 19</a></strong>：① <strong>左图蓝色 <code>200 ms</code> 竖虚线意味着什么？</strong> 人类自然轮次停顿阈值，<code>Qwen3-TTS-12Hz</code>（<code>93 + 4 = 97 ms</code>）、<code>CosyVoice 2</code>（<code>40 + 80 + 30 = 150 ms</code>）与 <code>Mimi + Moshi</code>（<code>200 ms</code>）均压在 <code>200 ms</code> 以内，为网络与系统抖动留出余量、远低于<a class="fig-ref" href="#fig-svg_ch03_low_fps_cliff">图 3-B</a> 中的 <code>320 ms</code> 全双工端到端首响红线，而大窗前瞻 DiT 跳到 <code>1,040 ms</code>；② <strong>右图 <code>NFE</code> 与 <code>CFG</code> 是什么？</strong> <code>NFE</code> 指流匹配求解 ODE 的迭代步数，<code>CFG</code>（无分类器引导）每步须并行跑有条件/无条件两路令算力翻倍；③ <strong>右图斜率差多大？</strong> 底部绿色因果直解恒定为 <code>1×</code>，10 步 Euler 竖虚线处无 CFG DiT 为 <code>9.05×</code>、带 CFG 高达 <code>17.05×</code>。</p>
 <p><a id="omni-mini-2"></a></p>
 <blockquote>
-<p><strong>微模拟器</strong>：<strong>Omni-Mini 零 GPU 贯通站 2 / 9（Day 4 · RVQ 与码率账本）</strong>——承接<a href="02_acoustic-frontends-ssl.html#omni-mini-1b">第 2 章站 1b</a>，先在上方 Lab 1 / Sim-03 交互体验码本深度，再运行 <code>python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08</code> 与 <code>--exercise E03-11</code>，并补全 <code>codes/chapters/ch03/student/stubs.py</code> 中对应填空。下一站前往<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章站 3</a>打通 CTC 听写。</p>
+<p><strong>微模拟器</strong>：<strong>Omni-Mini 零 GPU 贯通站 2 / 9（Day 4 · RVQ 与码率账本）</strong>——承接<a href="02_acoustic-frontends-ssl.html#omni-mini-1b">第 2 章站 1b</a>，先在上方 Lab 1 交互体验码本深度，再运行 <code>python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08</code> 与 <code>--exercise E03-11</code>，并补全 <code>codes/chapters/ch03/student/stubs.py</code> 中对应填空。下一站前往<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章站 3</a>打通 CTC 听写。</p>
 </blockquote>
 <hr />
 <h2 id="sec-3-6">3.6 域外退化、工程选型与分阶练习（E03-01 ～ E03-20）</h2>
@@ -2001,7 +2001,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

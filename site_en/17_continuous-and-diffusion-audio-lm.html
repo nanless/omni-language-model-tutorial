@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -180,7 +180,7 @@ window.MathJax = {
 <p>Looking back across Chapters 3–8, nearly every mainstream speech and omni-modal foundation model rests on two tacit premises. First, continuous acoustic waves must pass through vector or scalar quantization into discrete tokens so language models can apply cross-entropy and <code>softmax</code>. Second, audio generation proceeds strictly left-to-right frame by frame via autoregressive decoding. Together, these two premises powered flagship systems such as Mimi, Moshi, CosyVoice, and Qwen3-Omni—yet they also impose structural ceilings on acoustic fidelity, long-horizon stability, parallel throughput, and in-place local editing.</p>
 <p>As a frontier extension, this chapter dissects <strong>Paradigm F</strong> (introduced in Chapter 1) along two orthogonal axes. The first removes the discrete quantization bottleneck so language models directly predict continuous acoustic latent vectors, exemplified by <strong>MELLE, Kyutai CALM / Pocket-TTS, AudioCALM, MingTok-Audio, Microsoft VibeVoice (and its streaming line Realtime-0.5B), and OpenBMB VoxCPM2</strong>. The second replaces the causal autoregressive backbone with bidirectional <strong>absorbing-mask discrete diffusion language models (MDM / dLLM)</strong> and streaming <strong>Block Diffusion</strong>, represented by <strong>DIFFA / DIFFA-2, LLaDA-TTS, OmniVoice, Chatterbox-Flash, Omni-Diffusion</strong>, and the diffusion preference optimizer <strong>VRPO</strong>.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 3</strong> and assumes familiarity with Chapter 0 Gaussian likelihoods and KL divergence, Chapter 3 RVQ/FSQ codecs, <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> continuous flow matching (OT-CFM) and masked TTS, Chapters 12–13 offline preference optimization (DPO), and Chapter 14 few-step flow distillation.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide (as of 2026-12-25)</strong>: This chapter belongs to <strong>Gate 3</strong> and assumes familiarity with Chapter 0 Gaussian likelihoods and KL divergence, Chapter 3 RVQ/FSQ codecs, <a href="05_tts-speech-generation.html#sec-5-2">Chapter 5 §5.2</a> continuous flow matching (OT-CFM) and masked TTS, Chapters 12–13 offline preference optimization (DPO), and Chapter 14 few-step flow distillation.</p>
 <ul>
 <li><strong>Algorithm &amp; Architecture Engineers (Core Spine)</strong>: Read §17.1 → §17.2 (continuous latents, the $\sigma$-VAE dual-band Shannon corridor, LSD, and asymmetric VAE) → §17.3 (absorbing discrete diffusion, block diffusion, and VRPO) → §17.5; on a first pass you may skip <code>[★★ Advanced]</code> §17.4 and <a href="23_appendix-advanced-math.html#sec-23-2">Appendix C §23.2</a>.</li>
 <li><strong>Frontier Researchers (Full Track)</strong>: Read the entire chapter together with the continuous-time generator proof in <a href="23_appendix-advanced-math.html#sec-23-2">Appendix C §23.2</a>. All 14 zero-GPU pure-NumPy experiments live in <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>, and 6 deterministic listening clips are exported by <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a>.</li>
@@ -212,7 +212,7 @@ window.MathJax = {
 <tr>
 <td>Absorbing-mask diffusion, streaming block diffusion &amp; VRPO (<a href="#sec-17-3">§17.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-17-13">(17-13)</a>–<a class="eq-ref" href="#eq-17-23">(17-23)</a></td>
-<td>Fig. 17-SVG, Fig. 17-SVG-2, Sim-14 (Tab 1), Figs. <a class="fig-ref" href="#fig-133">133</a>, <a class="fig-ref" href="#fig-73">73</a>, <a class="fig-ref" href="#fig-167">167</a>, <a class="fig-ref" href="#fig-74">74</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch17_masked_diff_balance">Fig. 17-SVG</a>, <a class="fig-ref" href="#fig-svg_ch17_vrpo_jensen_antithetic">Fig. 17-SVG-2</a>, Sim-14 (Tab 1), Figs. <a class="fig-ref" href="#fig-133">133</a>, <a class="fig-ref" href="#fig-73">73</a>, <a class="fig-ref" href="#fig-167">167</a>, <a class="fig-ref" href="#fig-74">74</a></td>
 <td><a href="#e17-08"><code>E17-08</code></a>–<a href="#e17-13"><code>E17-13</code></a></td>
 </tr>
 <tr>
@@ -978,8 +978,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>This Section's Absorbing-Mask Discrete Diffusion ($\tau_{\mathrm{mask}}$)</strong>: $\tau_{\mathrm{mask}} = 0$ is clean tokens and $\tau_{\mathrm{mask}} = 1$ is all-<code>[M]</code>, with survival probability $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ falling from <code>1</code> to <code>0</code>; <strong>reverse unmasking runs backward $\tau_{\mathrm{mask}}: 1.0 \to 0.0$</strong>, consistent with <a href="21_appendix-symbols-math.html#sec-21-4-3">Appendix A §21.4.3</a> and <a href="23_appendix-advanced-math.html#sec-23-2">Appendix C §23.2</a>.</li>
 </ul>
 </blockquote>
-<p><img alt="Figure 17-SVG: Absorbing-Mask Diffusion 4-Token Blindfolded Fill-in-the-Blank Balance Scale and Reversed Time-Axis Comparison" src="../figures_en/svg/svg_ch17_masked_diff_balance.svg" /></p>
-<p>Read <strong>Figure 17-SVG</strong> across its top and bottom panels:</p>
+<figure id="fig-svg_ch17_masked_diff_balance" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch17_masked_diff_balance.svg" title="Open full-size figure"><img alt="Figure 17-SVG: Absorbing-Mask Diffusion 4-Token Blindfolded Fill-in-the-Blank Balance Scale and Reversed Time-Axis Comparison" src="../figures_en/svg/svg_ch17_masked_diff_balance.svg" /></a><figcaption>Figure 17-SVG: Absorbing-Mask Diffusion 4-Token Blindfolded Fill-in-the-Blank Balance Scale and Reversed Time-Axis Comparison</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-svg_ch17_masked_diff_balance">Figure 17-SVG</a></strong> across its top and bottom panels:</p>
 <ul>
 <li><strong>Top panel <code>(a)</code> (How the 4-token balance scale levels out)</strong>: With per-token bare entropy $\ln 2 \approx 0.6931\ \mathrm{nats}$, the light-mask pan (<code>1</code> masked token at $\tau_{\mathrm{mask}}=0.25$, <code>"It will [M] today"</code>) incurs only <code>0.6931 nats</code> bare cross-entropy, which the ELBO weight $1/\tau_{\mathrm{mask}} = 4.0$ scales up to <code>2.7726 nats</code>. The heavy-mask pan (<code>3</code> masked tokens at $\tau_{\mathrm{mask}}=0.75$, <code>"It [M] [M] [M]"</code>) incurs <code>2.0794 nats</code>, which weight <code>1.3333</code> scales down to the exact same <code>2.7726 nats</code>—keeping the fulcrum perfectly level via $\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}})\equiv 1$.</li>
 <li><strong>Bottom panel <code>(b)</code> (Why the two time axes run opposite)</strong>: Discrete masked diffusion runs clean at $\tau_{\mathrm{mask}}=0$ to all-<code>[M]</code> at $\tau_{\mathrm{mask}}=1$, unmasking backward $\tau_{\mathrm{mask}}: 1 \to 0$; continuous OT-CFM runs pure Gaussian noise at $\tau=0$ to clean audio at $\tau=1$, integrating forward $\tau: 0 \to 1$ (linear vs. cosine schedules appear in <strong><a class="fig-ref" href="#fig-73">Figure 73</a>(b)</strong>).</li>
@@ -1445,8 +1445,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 </blockquote>
-<p><img alt="Figure 17-SVG-2 VRPO Jensen Convex Inflation and Antithetic Variance Reduction" src="../figures_en/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></p>
-<p><strong>Two Questions to Read Figure 17-SVG-2</strong>:</p>
+<figure id="fig-svg_ch17_vrpo_jensen_antithetic" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch17_vrpo_jensen_antithetic.svg" title="Open full-size figure"><img alt="Figure 17-SVG-2 VRPO Jensen Convex Inflation and Antithetic Variance Reduction" src="../figures_en/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></a><figcaption>Figure 17-SVG-2 VRPO Jensen Convex Inflation and Antithetic Variance Reduction</figcaption></figure>
+<p><strong>Two Questions to Read <a class="fig-ref" href="#fig-svg_ch17_vrpo_jensen_antithetic">Figure 17-SVG-2</a></strong>:</p>
 <ul>
 <li><strong>(1) How does the left convex bowl explain <code>+62.6%</code> loss inflation under zero-mean noise?</strong> Because $f(z)=-\ln\sigma(z)$ curves upward, the chord connecting <code>-2</code> and <code>+2</code> sits at height <code>1.1269</code> well above the bowl floor <code>0.6931</code> at <code>0</code>; narrowing the noisy spread (cutting variance) pulls the chord midpoint down onto the true floor.</li>
 <li><strong>(2) How do the right 8-pass bars stack both variance-reduction pillars?</strong> Moving from <code>1×8</code> to <code>8×1</code> removes cross-time variance first (<code>3.60×</code> drop), and pairing those 8 passes into 4 complementary light/heavy seesaw pairs ($\rho=-0.4769$) reaches <code>5.94×</code> total reduction at zero extra forward cost.</li>
@@ -1884,7 +1884,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_safety-watermarking-privacy.html">← Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

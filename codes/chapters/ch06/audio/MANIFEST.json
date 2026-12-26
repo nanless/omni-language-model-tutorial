@@ -3,11 +3,11 @@
     "assets/audio/real_voice/downloaded/en_calm_slow.wav": "009ed77caf33582feb3c1b8fd48f30d817397b884ddeb380d17c9ca3cce71bcd",
     "assets/audio/real_voice/downloaded/en_expressive_fast.wav": "193429a316ee4d0e6c35602a2b8de6382aadde473925b3e7798374d8f17aa286",
     "assets/audio/real_voice/downloaded/en_female_clean.wav": "972915420437b39e0614a938f62d7ba108aa08daee73eccda3baa413c57d718f",
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch06/core/tts_flow_g2p.py": "7dd56ea733261a8d6c688483e2297fc4440fc1ed3ff052ffdcc6df88ad2d8c1c",
-    "codes/chapters/ch06/examples/generate_ch06_audio.py": "ad0c509c9bc1db24c809152b2eb135fe5cb3a6486db75ee2ebebb0c6539107f0"
+    "codes/chapters/ch06/examples/generate_ch06_audio.py": "a08b19710c908a965bbe8d0468eae6156d4ef5a7ed1823fc20c98396277e48d6"
   },
   "schema_version": "1.0",
   "chapter": "ch06",

@@ -1445,7 +1445,7 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
     # Real & Imaginary axes
     c.line(zcx - zr - 26, zcy, zcx + zr + 32, zcy, stroke=PALETTE["ink_2"], stroke_width=1.1, arrow_end="ink")
     c.line(zcx, zcy + zr + 18, zcx, zcy - zr - 20, stroke=PALETTE["ink_2"], stroke_width=1.1, arrow_end="ink")
-    c.text(zcx + zr + 36, zcy, "Re(z)", size=9.2, fill=PALETTE["ink_2"], weight=700, mono=True)
+    c.text(zcx + zr + 26, zcy - 15, "Re(z)", size=9.0, fill=PALETTE["ink_2"], weight=700, anchor="middle", mono=True)
     c.text(zcx + 8, zcy - zr - 16, "Im(z)", size=9.2, fill=PALETTE["ink_2"], weight=700, mono=True)
     c.text(zcx - zr - 8, zcy + 14, "−1", size=8.8, fill=PALETTE["ink_3"], anchor="end", mono=True)
     c.text(zcx + zr + 6, zcy + 14, "+1", size=8.8, fill=PALETTE["ink_3"], anchor="start", mono=True)
@@ -1528,14 +1528,14 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
         ("② 保留声带激励残差（保住可懂度）", "分析滤波器抽出原始残差 E(z) 再经弯曲声道 1/Ã(z) 合成，音节节奏与语调完好；α=0.82 时可懂度保 93.7%、无知 ASV EER 达 60.0%。", "green"),
         ("③ 知情攻击者红线（必须随机化 α）", "若全站写死固定 α，攻击者用相同 α 重训声纹模型即可把 EER 击穿回 6.8%；上线须每会话随机采样 α ∈ [0.76, 0.90]。", "red"),
     ]
-    my_c = by0 + 42.0
+    my_c = by0 + 40.0
     for m_title, m_body, m_col in mc_items:
         tok = color_token(m_col)
-        c.rect(right_x_b + 10, my_c, right_w_b - 20, 68, fill=tok["tint"], stroke=tok["border"], stroke_width=1.1, rx=5)
-        c.text(right_x_b + 18, my_c + 14, m_title, size=9.6, fill=tok["dark"], weight=700)
+        c.rect(right_x_b + 10, my_c, right_w_b - 20, 64, fill=tok["tint"], stroke=tok["border"], stroke_width=1.1, rx=5)
+        c.text(right_x_b + 18, my_c + 13, m_title, size=9.6, fill=tok["dark"], weight=700)
         m_lines = wrap_text(m_body, right_w_b - 36, font_size=9.0)
-        c.multiline_text(right_x_b + 18, my_c + 26, m_lines, size=9.0, line_height=1.34, fill=PALETTE["ink_2"])
-        my_c += 74.0
+        c.multiline_text(right_x_b + 18, my_c + 25, m_lines, size=9.0, line_height=1.32, fill=PALETTE["ink_2"])
+        my_c += 70.0
 
     c.draw_footer(footer, bot_y + bot_h + 14.0, pad_x=pad_x, color="indigo")
     return c.to_svg(), c

@@ -327,7 +327,8 @@ async def main() -> None:
         ),
     )
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
-    llm = OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], model="gpt-4o-mini")
+    # 默认用 gpt-5-mini，避开将于 2027-01-14 退市的 gpt-4o 系列（可用 OPENAI_LLM_MODEL 覆盖）。
+    llm = OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], model=os.getenv("OPENAI_LLM_MODEL", "gpt-5-mini"))
     llm.register_function("lookup_order_status", bridge.handle_tool)
     context = LLMContext(messages=[{"role": "system", "content": STATIC_PROMPT}])
     strategies = UserTurnStrategies(
@@ -366,7 +367,7 @@ if __name__ == "__main__":
 
 ### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、`E22-09` / CLI `E22-05`）。**请先将下方模块保存为 `ws1/phantom_rollback.py`（供 §2.2 `voice_agent_mcp.py` 导入，勿与 §2.2 颠倒顺序）**，也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
+流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、`E22-09` / 排障卡 `C05`）。**请先将下方模块保存为 `ws1/phantom_rollback.py`（供 §2.2 `voice_agent_mcp.py` 导入，勿与 §2.2 颠倒顺序）**，也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""

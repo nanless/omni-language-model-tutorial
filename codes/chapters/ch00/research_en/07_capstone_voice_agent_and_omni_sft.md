@@ -327,7 +327,8 @@ async def main() -> None:
         ),
     )
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
-    llm = OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], model="gpt-4o-mini")
+    # Defaults to gpt-5-mini to avoid the gpt-4o family retiring 2027-01-14 (override via OPENAI_LLM_MODEL).
+    llm = OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], model=os.getenv("OPENAI_LLM_MODEL", "gpt-5-mini"))
     llm.register_function("lookup_order_status", bridge.handle_tool)
     context = LLMContext(messages=[{"role": "system", "content": STATIC_PROMPT}])
     strategies = UserTurnStrategies(
@@ -366,7 +367,7 @@ if __name__ == "__main__":
 
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, `E22-09` / CLI `E22-05`). **Save the module below first as `ws1/phantom_rollback.py` (imported by §2.2 `voice_agent_mcp.py`)**, or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
+At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, `E22-09` / Triage Card `C05`). **Save the module below first as `ws1/phantom_rollback.py` (imported by §2.2 `voice_agent_mcp.py`)**, or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""

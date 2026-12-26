@@ -174,11 +174,15 @@ class Translator:
         payload = json.loads(path.read_text(encoding="utf-8"))
         self.exact: dict[str, str] = dict(payload.get("exact", {}))
         self.unwrapped_exact: dict[str, str] = {}
+        self.unwrapped_key_map: dict[str, str] = {}
         for k, v in self.exact.items():
             uk = _unwrap_soft_cjk(k)
             if uk not in self.unwrapped_exact:
                 self.unwrapped_exact[uk] = v
+                self.unwrapped_key_map[uk] = k
         self.overrides: dict[str, dict[str, str]] = payload.get("figure_overrides", {})
+        self.used_exact: set[str] = set()
+        self.used_overrides: set[tuple[str, str]] = set()
         self.table_sha256_full = hashlib.sha256(path.read_bytes()).hexdigest()
         self.table_sha256 = self.table_sha256_full[:16]
         self.script_sha256_full = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
@@ -189,29 +193,55 @@ class Translator:
             return text
         ov = self.overrides.get(fig_name)
         if ov and text in ov:
+            self.used_overrides.add((fig_name, text))
             return ov[text]
         if text in self.exact:
+            self.used_exact.add(text)
             return self.exact[text]
         stripped = text.strip()
         if stripped in self.exact:
+            self.used_exact.add(stripped)
             return text.replace(stripped, self.exact[stripped], 1)
         if CJK_RE.search(text):
             # Try line-by-line fallback if multi-line string
             if "\n" in text:
-                parts = [self.exact.get(line, self.exact.get(line.strip(), line)) for line in text.split("\n")]
+                line_hits: list[str] = []
+                parts: list[str] = []
+                for line in text.split("\n"):
+                    if line in self.exact:
+                        line_hits.append(line)
+                        parts.append(self.exact[line])
+                    elif line.strip() in self.exact:
+                        line_hits.append(line.strip())
+                        parts.append(self.exact[line.strip()])
+                    else:
+                        parts.append(line)
                 joined = "\n".join(parts)
                 if not CJK_RE.search(joined):
+                    self.used_exact.update(line_hits)
                     return joined
             uk = _unwrap_soft_cjk(stripped)
             if uk in self.unwrapped_exact:
+                self.used_exact.add(self.unwrapped_key_map[uk])
                 return self.unwrapped_exact[uk]
             no_nl = stripped.replace("\n", "")
             if no_nl in self.exact:
+                self.used_exact.add(no_nl)
                 return self.exact[no_nl]
             cleaned = _sanitize_fullwidth_punct(text)
             if not CJK_RE.search(cleaned):
                 return cleaned
         return text
+
+    def unused_entries(self) -> tuple[list[str], list[tuple[str, str]]]:
+        unused_exact = sorted(k for k in self.exact if k not in self.used_exact)
+        unused_overrides = sorted(
+            (fig_name, key)
+            for fig_name, mapping in self.overrides.items()
+            for key in mapping
+            if (fig_name, key) not in self.used_overrides
+        )
+        return unused_exact, unused_overrides
 
 
 def _strip_latex_for_width(s: str) -> str:
@@ -782,7 +812,10 @@ def generate_all(
     extract_missing: Path | None = None,
     check_layout: bool = True,
     strict_layout: bool = False,
+    check_unused_translations: bool = False,
 ) -> int:
+    if check_unused_translations and only_scripts:
+        raise SystemExit("--check-unused-translations requires a full run across all figure scripts.")
     if not TRANSLATIONS_PATH.is_file():
         raise SystemExit(f"Missing translation table: {TRANSLATIONS_PATH}")
     FIGURES_EN_DIR.mkdir(parents=True, exist_ok=True)
@@ -1199,6 +1232,26 @@ def generate_all(
         )
         exit_code = 1
 
+    if check_unused_translations:
+        unused_exact, unused_overrides = translator.unused_entries()
+        total_unused = len(unused_exact) + len(unused_overrides)
+        if total_unused:
+            print(
+                f"ERROR: {total_unused} unused translation entry(ies) detected "
+                f"(exact={len(unused_exact)}, figure_overrides={len(unused_overrides)}):",
+                file=sys.stderr,
+            )
+            for k in unused_exact[:20]:
+                print(f"  [exact] {k!r}", file=sys.stderr)
+            for fn, k in unused_overrides[:20]:
+                print(f"  [override:{fn}] {k!r}", file=sys.stderr)
+            exit_code = 1
+        else:
+            print(
+                f"[EN-FIG] Translation table check PASS: 0 unused entries "
+                f"(exact={len(translator.exact)}, figure_overrides={sum(len(v) for v in translator.overrides.values())})."
+            )
+
     if exit_code != 0:
         return exit_code
 
@@ -1222,12 +1275,19 @@ def main(argv: list[str] | None = None) -> int:
         default=False,
         help="fail with exit code 1 if any box-overflow or tick-overlap violations remain",
     )
+    parser.add_argument(
+        "--check-unused-translations",
+        action="store_true",
+        default=False,
+        help="fail with exit code 1 if scripts/figure_en_translations.json contains any zero-hit entries",
+    )
     args = parser.parse_args(argv)
     return generate_all(
         args.scripts or None,
         extract_missing=args.extract_missing,
         check_layout=args.check_layout,
         strict_layout=args.strict_layout,
+        check_unused_translations=args.check_unused_translations,
     )
 
 

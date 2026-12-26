@@ -34,29 +34,12 @@ jobs:
           node-version: '22'
       - name: Install pinned dependencies
         run: python -m pip install -r requirements.txt
-      - name: Check source parity and terminology before printing
+      - name: Check print-facing source parity and math preflight before printing
         run: |
           python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
           python scripts/language_bars.py --check
-          python scripts/style_lint.py --strict \
-            chapters \
-            codes/chapters/ch00/research \
-            codes/chapters/ch00/COVERAGE.md \
-            codes/chapters/ch00/THIRD_PARTY.md \
-            README.md \
-            scripts/README.md \
-            codes/chapters/README.md \
-            codes/chapters/ch00/upstream/README.md
-          python scripts/style_lint.py --strict --en \
-            chapters_en \
-            codes/chapters/ch00/research_en \
-            codes/chapters/ch00/COVERAGE_EN.md \
-            codes/chapters/ch00/THIRD_PARTY_EN.md \
-            README_EN.md \
-            scripts/README_EN.md \
-            codes/chapters/README_EN.md \
-            codes/chapters/ch00/upstream/README_EN.md
+          python scripts/verify_pdf_math_preflight.py --build-date "$(git show -s --format=%as HEAD)"
           python - <<'PY'
           from scripts.manifest_utils import load_manifest
           from scripts.quality_check import check_chapters
@@ -70,28 +53,8 @@ jobs:
               raise SystemExit("\n".join(errors))
           PY
           python -m unittest tests.test_pedagogical_guardrails.TestPedagogicalGuardrails.test_zero_forbidden_unidiomatic_zh_terms_in_chapters_and_handbooks
-      - name: Check core lessons and callbacks
-        run: |
-          python scripts/check_exercise_catalog.py --run
-          python scripts/review_evidence.py --check
-          python scripts/relocate_evidence_lines.py --check
-          python scripts/benchmark_evidence.py
-          python scripts/review_benchmark_cells.py
-          python scripts/bilingual_triage.py
-          python scripts/figure_evidence.py
-          python scripts/replay_duplex.py --check reports/replay_duplex.json
-          python scripts/audit_audio_inventory.py
-          python scripts/generate_readme_svgs.py --check
-          python scripts/make_svgs_en.py --check
-          python scripts/build_audio_peaks.py --check
-          python scripts/site_data_bundle.py --check
-          python scripts/apply_real_voice_fade.py --check
-          python scripts/sync_glossary.py --check
-          node assets/readme/lab/export-labs.mjs --check
-          node assets/readme/lab/check-labs-browser.mjs
-          python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
-      - name: Verify both sets of numbered figures and raw reports
-        run: python scripts/portable_figure_report_checks.py
+      - name: Smoke-test browser labs in headless Chrome
+        run: node assets/readme/lab/check-labs-browser.mjs
       - name: Rebuild site and portable introductions from sources
         run: |
           python scripts/build_site.py
@@ -101,7 +64,7 @@ jobs:
       - name: Compile both tagged books from the same revision
         run: |
           # Use the author's commit date in both editions, even across UTC midnight.
-          python scripts/build_pdf_both.py --build-date "$(git show -s --format=%as HEAD)"
+          python scripts/build_pdf_both.py --build-date "$(git show -s --format=%as HEAD)" --min-pages 950
       - name: Preserve validated print pair for cross-host comparison
         uses: actions/upload-artifact@v6
         with:

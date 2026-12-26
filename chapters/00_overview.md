@@ -7,7 +7,7 @@
 > **前置与阅读指引**：信息截止日期：2026-12-25。全书 26 篇主文档、8 篇源码手册、268 个锁定上游开源仓、36 套纯 NumPy 内核、338 道练习、39 对章节教学 SVG + 169 张双语插图、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段确定性对照 WAV 与 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）均可在普通 CPU 笔记本上零 GPU 运行；模型接口状态、实验版本与实测日期分列标注，引用榜单或核算成本前请核对数据划分与输入条件。
 >
 > - **首次上手与听觉直觉**：先打开免安装的[实验室 1（压缩码率与失真）](../assets/readme/lab/lab01_mel_rvq_codec.html)与[实验室 4（全双工打断与延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html)（全部 14 枚离线交互工具见[交互工具总索引](../assets/readme/lab/README.md)），再花 15 分钟跑通[入门前哨](00a_quickstart.md)的第一个纯 NumPy 实验。
-> - **零基础逐符号公式读法**：全书 483 组标准编号公式（另含第 15 章 3 组并列式号块，共 486 处真实 `\tag` 显示式）均按固定节奏展开——先讲物理直觉，再逐一列出符号含义与单位，随后用极小手算例代入验算并写明失效边界；配合 39 对教学 SVG 与 14 套浏览器工具，遇到推导卡壳时可先看图与手算数字再回头读式子。
+> - **零基础逐符号公式读法**：全书 485 组标准编号公式（另含第 15 章 3 组并列式号块，共 488 处真实 `\tag` 显示式）均按固定节奏展开——先讲物理直觉，再逐一列出符号含义与单位，随后用极小手算例代入验算并写明失效边界；配合 39 对教学 SVG 与 14 套浏览器工具，遇到推导卡壳时可先看图与手算数字再回头读式子。
 > - **三大高频工具入口**：随读随查的[互动白话词典（glossary.html）](../site/glossary.html)（含源码版[151 词双语术语表](../docs/glossary.md)）；截至 2026-12-25 的[全景生态与三轨成本看板（ecosystem.html）](../site/ecosystem.html)，涵盖 268 仓许可体检、7 组同口径前沿基准（SOTA，当前公开最优水平）矩阵与停服/三轨计费；以及统一语义实验命令 `python3 scripts/omni_lab.py list`。
 
 ![全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent](../figures/svg/svg_overview_roadmap.svg)
@@ -191,7 +191,7 @@ python3 scripts/omni_lab.py list
 
 全部 338 道零 GPU 练习入口另见[代码目录说明](../codes/chapters/README.md)与 [HB-05 练习与音频手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
 
-> **听觉对照**：试听任意 `.wav` 文件前请先调低音量——纯音、爆音、高引导强度（CFG）削波、INT4 电流蜂鸣与工业异响的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 18 章）建议佩戴耳机听辨。零门槛入门可直接打开课程首页的 [4 组精选 A/B 失效对照](#course-cases)，或在终端运行 `.venv/bin/python scripts/omni_lab.py audio all` 查看全部 18 套音频套件。
+> **听觉对照**：试听任意 `.wav` 文件前请先调低音量——纯音、爆音、高引导强度（CFG）削波、INT4 电流蜂鸣与工业异响的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 18 章）建议佩戴耳机听辨。零门槛入门可直接打开课程首页的 [4 组精选 A/B 失效对照](../site/index.html#course-cases)，或在终端运行 `.venv/bin/python scripts/omni_lab.py audio all` 查看全部 18 套音频套件。
 
 <details>
 <summary>扩展阅读：全书 169 张编号插图与 39 对教学 SVG 视觉导航总表与三句读图心法</summary>
@@ -244,11 +244,11 @@ python3 scripts/omni_lab.py list
 <summary>扩展阅读：初学者高频常见问题（FAQ）</summary>
 
 - **只有普通 CPU 笔记本能否学完整本书？** 可以。26 篇主文档、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、139 段随仓 WAV、36 套纯 NumPy 内核与 338 道练习全部在普通 CPU 上秒级运行；仅需微调几十亿参数大模型或高并发部署时，再按 [HB-01～HB-07](../codes/chapters/ch00/research/README.md) 租用云端 GPU。
-- **数学或信号处理基础薄弱怎么起步？** 先听 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)直觉主线直接进[第 1 章](01_problem-definition.md)；准备学第 2 章再读关卡 1B，第 3～6 章就地学关卡 2a/2b，首遍直接跳过折叠证明与[附录 C](23_appendix-advanced-math.md)。正文 483 组标准编号公式（另含第 15 章 3 组并列式号块，共 486 处真实 `\tag`）都配齐物理直觉、逐符号释义与极小手算例，结合 39 对教学 SVG 与 14 套浏览器工具按需展开即可。
+- **数学或信号处理基础薄弱怎么起步？** 先听 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)直觉主线直接进[第 1 章](01_problem-definition.md)；准备学第 2 章再读关卡 1B，第 3～6 章就地学关卡 2a/2b，首遍直接跳过折叠证明与[附录 C](23_appendix-advanced-math.md)。正文 485 组标准编号公式（另含第 15 章 3 组并列式号块，共 488 处真实 `\tag`）都配齐物理直觉、逐符号释义与极小手算例，结合 39 对教学 SVG 与 14 套浏览器工具按需展开即可。
 - **只关心工程选型与 Voice Agent 落地看哪些章？** 直接走 **Track A（周末速览与工程选型）**：`00a` → 第 0 章关卡 1A 直觉 → 第 1、9～10、`11.2`、`14.2～14.3`、15 章，随时配合[全景生态看板](../site/ecosystem.html)与[附录 B §22.3](22_appendix-guide.md#sec-22-3)排障树。
 - **中英文版与术语词典怎样配合？** 每篇顶部均有中英一键切换，26 篇主文档、8 篇手册、169 张图与 14 枚交互工具编号严格同步；查缩写与符号消歧优先用[互动白话词典](../site/glossary.html)、[术语表原文](../docs/glossary.md)或[附录 A](21_appendix-symbols-math.md)。
 - **不同论文的字错率（WER）、主观平均意见分（MOS）与自动音质代理分（UTMOS）能直接比高低吗？** 不能直接排高低。文本归一化规则不同会让同一模型字错率差出数个百分点，听众面板差异也会造成 MOS 漂移；横向对比前须按[第 15 章四条评测红线](15_evaluation-benchmarks-selection.md)对齐测试集与同口径预算。
-- **本地阅读看不到图片、公式或音频无法拖动怎么办？** 请保持完整仓库目录结构，不要把单个 Markdown 文件单独拷出。本地浏览课程站推荐在仓库根目录运行 `.venv/bin/python scripts/serve_site.py` 启动本地 HTTP 206 预览服务，避免 `file://` 下音频进度条无法拖动及内嵌微模拟器受 iframe 限制，再打开 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`）。离线阅读也可打开本地静态入口 [`site/index.html`](../site/index.html) 或千页级双语合订本 PDF——中文版 [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) 与英文版 [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)（各含 `575` 级书签与离线矢量公式；当版精确页数、体积、`/SourceDigest` 与 SHA-256 见 [`README.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/README.md) 与 [`docs/pdf-reading-check.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/pdf-reading-check.md)），无需联网即可完整显示。
+- **本地阅读看不到图片、公式或音频无法拖动怎么办？** 请保持完整仓库目录结构，不要把单个 Markdown 文件单独拷出。本地浏览课程站推荐在仓库根目录运行 `.venv/bin/python scripts/serve_site.py` 启动本地 HTTP 206 预览服务，避免 `file://` 下音频进度条无法拖动及内嵌微模拟器受 iframe 限制，再打开 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`）。离线阅读也可打开本地静态入口 [`site/index.html`](../site/index.html) 或千页级双语合订本 PDF——中文版 [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) 与英文版 [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)（内置完整多级目录书签与离线矢量公式；当版精确页数、体积与校验信息见 [`README.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/README.md) 与 [`docs/pdf-reading-check.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/pdf-reading-check.md)），无需联网即可完整显示。
 
 </details>
 

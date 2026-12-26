@@ -16,14 +16,14 @@
 - 全仓共随仓交付 **139 段 16 kHz、16 位 PCM WAV**，按来源分为三层：
   1. **18 段真实音频母源**（[`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/speech_sources.json)，含 10 段中英文真实人声与 8 段环境/音乐/鸟鸣/工业轴承场景，合计 `2,324,312` 字节、约 `2.22 MiB`，完整保留各自原始许可与 SHA-256，详表见 [`THIRD_PARTY.md`](../THIRD_PARTY.md) §1.2）；
   2. **9 段独立 LibriVox 真人朗读切片**（[录音清单](../assets/audio/real_voice/MANIFEST.json)，Public Domain Mark 1.0，每段 2.4 s，合计 `0.66 MiB`），单段独立截取并调过电平，请按录音与原件的关系核对来源，不用不同切片的响度推断模型优劣；
-  3. **18 套共 112 段基于真实母源确定性加工的共享增益对照 WAV**（36 组共享 `export_gain`），按主题内嵌于正文与研究手册，离线静态课程站共渲染 **165 个** `<audio>` 播放器（首页精选 8 处 + 正文内嵌 152 处 + 研究手册内嵌 5 处）。每组的 `export_gain` 表示整组导出的固定倍数，章内有多组时组间不保证电平可比；要验证增益确实施加到导出前的波形，请运行对应生成器的 `--check`，再用 `--guide` 查看同源对照。
+  3. **18 套共 112 段共享增益对照 WAV**（其中 108 段基于真实母源确定性加工，4 段为纯物理扫频/呼吸音机制演示，共 36 组共享 `export_gain`），按主题内嵌于正文与研究手册，离线静态课程站共渲染 **165 个** `<audio>` 播放器（首页精选 8 处 + 正文内嵌 152 处 + 研究手册内嵌 5 处）。每组的 `export_gain` 表示整组导出的固定倍数，章内有多组时组间不保证电平可比；要验证增益确实施加到导出前的波形，请运行对应生成器的 `--check`，再用 `--guide` 查看同源对照。
 - 上述 `audit_audio_inventory.py` 负责校验 18 套 112 段对照 WAV 与 9 段独立 LibriVox 切片共 **121 段**（18 段母源另由 `speech_sources.json`、`scene_sources.json` 与 `THIRD_PARTY.md` 锁定 SHA-256）；[手册 05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 的 16 段准入计划单列，不计入这 139 段随仓 WAV。
 
 这 121 段受审文件（以及 18 段真实母源）均为 16 kHz、16 位 PCM。正文第 9 章（底层兼容目录 `ch11`）的两个声道依次为用户和系统，正文第 18 章（底层兼容目录 `ch15`）依次为左耳和右耳。校验包括整文件 SHA-256、帧数、时长、采样格式、分声道峰值与均方根。电平按 32768 为满幅换算。第 0 章（`ch00`）的清单保留两位小数，允许 0.006 dB 的舍入及量化误差，其余章允许 0.002 dB。PCM 摘要另列，可发现文件头不同但样本一致的情形。
 
 ### 18 套章节音频清单权威入口
 
-以下按现行正文编号列出全部 18 套（共 112 段）基于真实母源确定性加工的章节对照 WAV 及其底层兼容包清单入口：
+以下按现行正文编号列出全部 18 套（共 112 段：108 段基于真实母源确定性加工 + 4 段纯物理扫频/呼吸音机制演示）章节对照 WAV 及其底层兼容包清单入口：
 
 | 现行章节 | 兼容包清单（`MANIFEST.json`） | WAV 段数 | 主要真实母源（`assets/audio/real_voice/downloaded/`） |
 |---|---|---:|---|
@@ -125,7 +125,7 @@
 
 Run `.venv/bin/python scripts/audit_audio_inventory.py` (or `--json`) from the repository root with no sound card or network required. Lower device volume before playback; without audio hardware, verify every contrast from the waveform measurements and time windows above.
 
-The repository ships **139 bundled 16 kHz, 16-bit PCM WAV files** across three layers: **18 real audio masters** (`assets/audio/real_voice/downloaded/`, 10 Mandarin/English speech + 8 scene/music/bioacoustic/bearing sources, `2.22 MiB`, SHA-256 locked in `THIRD_PARTY.md` §1.2), **9 standalone LibriVox excerpts** (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0, `0.66 MiB`), and **112 shared-gain audition WAVs** deterministically processed from those real masters across 18 chapter suites (36 shared-gain groups; the static site renders **165** `<audio>` players: 8 homepage + 152 chapter inline + 5 handbook inline; verify pre-export scaling via `--check` and `--guide`). `audit_audio_inventory.py` audits the 121 chapter-manifest + LibriVox files, while the 16 planned anchors in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) are listed separately.
+The repository ships **139 bundled 16 kHz, 16-bit PCM WAV files** across three layers: **18 real audio masters** (`assets/audio/real_voice/downloaded/`, 10 Mandarin/English speech + 8 scene/music/bioacoustic/bearing sources, `2.22 MiB`, SHA-256 locked in `THIRD_PARTY.md` §1.2), **9 standalone LibriVox excerpts** (`assets/audio/real_voice/MANIFEST.json`, Public Domain Mark 1.0, `0.66 MiB`), and **112 shared-gain audition WAVs** across 18 chapter suites (108 deterministically processed from those real masters + 4 pure physical sweep/breath mechanism demos; 36 shared-gain groups; the static site renders **165** `<audio>` players: 8 homepage + 152 chapter inline + 5 handbook inline; verify pre-export scaling via `--check` and `--guide`). `audit_audio_inventory.py` audits the 121 chapter-manifest + LibriVox files, while the 16 planned anchors in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) are listed separately.
 
 Without listening, the audit verifies four offline PCM cues against current on-disk WAVs (showing current textbook chapter numbers alongside legacy code packages): Ch 3 (`ch03`) splice jump (`1.0958` hard cut at frame `5120`, `0.32 s`, vs `0.4508` OLA at frame `4108`); Ch 11 (`ch09`) pause/clipping/collapse (`0/128` quiet 20 ms blocks and `0` rail samples on both `gen0` and `gen8`, with peak/RMS/`>4 kHz` dropping from `0.8500` / `0.1552` / `0.23%` on `gen0` to `0.5608` / `0.1490` / `0.00%` on `gen8`, and wild-vs-cleaned moving from `0/160` quiet blocks and `0.2864` RMS to `3/96` and `0.1350` RMS, `rail_samples = 0` after shared-gain export scaling); Ch 10 (`ch12`) `>4 kHz` fricative share (`15.47%` wideband vs `0.00%` HFP/PSTN, `<0.000001%`); and Ch 20 (`ch19`, linked to Ch 3 §3.3.4) tones resynthesized from the real `zh_four_tones.wav` vocal tract (centered 40 ms autocorrelation: Tone 1 `238.81 Hz`, Tone 2 `181.82–225.35 Hz`, Tone 3 `137.93–135.59–168.42 Hz`, Tone 4 `213.33–149.53 Hz` [~`150 Hz`], vs flattened `192.77 Hz` [~`193 Hz`]).
 

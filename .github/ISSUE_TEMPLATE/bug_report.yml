@@ -1,0 +1,60 @@
+name: Bug Report / 代码与工具缺陷
+description: Report a bug in Python kernels, CLI/build scripts, static course site, browser labs, or PDF output / 报告教学代码、构建脚本、课程站、浏览器实验室或 PDF 输出中的故障
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先确认已在仓库根目录使用 `.venv` 运行对应命令（参考 [`CONTRIBUTING.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/CONTRIBUTING.md)）。
+        如涉及安全漏洞，请勿提交公开 Issue，请改用 [GitHub Security Advisories](https://github.com/nanless/omni-language-model-tutorial/security/advisories/new)。
+        For security issues, please use [GitHub Security Advisories](https://github.com/nanless/omni-language-model-tutorial/security/advisories/new) instead of a public issue.
+  - type: dropdown
+    id: component
+    attributes:
+      label: 影响模块 / Affected Component
+      options:
+        - 零 GPU 教学代码核与练习（codes/chapters/）
+        - 构建、制图与校验脚本（scripts/）
+        - 离线静态课程站（site/ 或 site_en/）
+        - 交互浏览器实验室与微模拟器（assets/readme/lab/）
+        - 合订本 PDF（dist/omni-lm-tutorial*.pdf）
+        - 音频资产与试听清单（assets/audio/ 或 ch*/audio/）
+        - CI 或打包工作流（.github/workflows/）
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 文件路径、题号或页面地址 / File Path, Exercise ID, or Page URL
+      placeholder: "例如：scripts/serve_site.py / E06-01 / site/03_neural-codecs-tokenizers.html"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现命令与步骤 / Reproduction Command & Steps
+      description: 请给出在仓库根目录执行的完整命令或浏览器操作步骤。
+      placeholder: |
+        .venv/bin/python scripts/omni_lab.py run E06-01
+    validations:
+      required: true
+  - type: textarea
+    id: actual_expected
+    attributes:
+      label: 实际输出与预期结果 / Actual Output vs. Expected Result
+      description: 请粘贴完整报错或异常现象，并说明你预期的结果。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境 / Environment
+      description: 操作系统、Python/Node 版本、浏览器版本（如适用）及当前 Git 提交号。
+      placeholder: |
+        - OS: macOS / Ubuntu / Windows
+        - Python: 3.13.x
+        - Browser (if applicable): Chrome xxx
+        - Commit: git rev-parse --short HEAD
+    validations:
+      required: false

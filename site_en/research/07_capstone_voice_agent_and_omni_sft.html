@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -544,7 +544,8 @@ async def main() -&gt; None:
         ),
     )
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
-    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=&quot;gpt-4o-mini&quot;)
+    # Defaults to gpt-5-mini to avoid the gpt-4o family retiring 2027-01-14 (override via OPENAI_LLM_MODEL).
+    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=os.getenv(&quot;OPENAI_LLM_MODEL&quot;, &quot;gpt-5-mini&quot;))
     llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
     context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}])
     strategies = UserTurnStrategies(
@@ -582,7 +583,7 @@ if __name__ == &quot;__main__&quot;:
 <p><strong>Pipecat Frame-Flow &amp; Timestamp Truncation Adaptation</strong>: In <code>main()</code> above, <code>BargeInFenceProcessor</code> sits upstream of <code>llm</code> so it intercepts <code>InterruptionFrame</code> and queued heartbeat fillers immediately, but it never observes downstream token-level <code>LLMTextFrame</code> chunks emitted by <code>llm</code> (and <code>agg.assistant()</code> sits after <code>transport.output()</code>). Production pipelines attach a downstream response assembler between <code>llm</code> and TTS to bind each turn's <code>item_id</code> before synthesis, and prefer word-level TTS alignment timestamps over character-proportional scaling (<code>len(text) * played_ms / total_ms</code>) so uneven prosody and CJK–English mixes do not drift.</p>
 </blockquote>
 <h3 id="sec-2-3">2.3 Phantom Context Rollback &amp; Client AEC / Barge-In (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, <code>E22-09</code> / CLI <code>E22-05</code>). <strong>Save the module below first as <code>ws1/phantom_rollback.py</code> (imported by §2.2 <code>voice_agent_mcp.py</code>)</strong>, or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
+<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, <code>E22-09</code> / Triage Card <code>C05</code>). <strong>Save the module below first as <code>ws1/phantom_rollback.py</code> (imported by §2.2 <code>voice_agent_mcp.py</code>)</strong>, or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -1899,7 +1900,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

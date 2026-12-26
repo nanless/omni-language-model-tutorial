@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/12_multimodal-sft-and-preference.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，紧接 [第 11 章（音频数据工程、数据集治理与多模态预训练）](11_data-engineering-and-multimodal-pretraining.md)，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 6 章多流全模态主干、第 9 章全双工话轮与第 11 章阶段 1～3 预训练课程。本章聚焦无需在线采样的**多模态 SFT、防遗忘文本回放、无填充变长打包与离线偏好对齐（DPO / SimPO / KTO）**，配套 **10 道纯 NumPy 零 GPU 练习（`E12-01`～`E12-10`）**（统一归口 [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py)）；多卡微调配置与双语 LoRA 实战流程见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+> **前置门槛与双轨阅读指引（资料截止：2026-12-25）**：本章属于 **关卡 2b（Gate 2b）**，紧接 [第 11 章（音频数据工程、数据集治理与多模态预训练）](11_data-engineering-and-multimodal-pretraining.md)，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 6 章多流全模态主干、第 9 章全双工话轮与第 11 章阶段 1～3 预训练课程。本章聚焦无需在线采样的**多模态 SFT、防遗忘文本回放、无填充变长打包与离线偏好对齐（DPO / SimPO / KTO）**，配套 **10 道纯 NumPy 零 GPU 练习（`E12-01`～`E12-10`）**（统一归口 [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py)）；多卡微调配置与双语 LoRA 实战流程见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 | 阅读轨道 | 建议覆盖范围 | 配套练习与衔接指引 |
 |---|---|---|

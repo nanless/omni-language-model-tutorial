@@ -97,8 +97,9 @@ class TestPhase2Batch3OptionCStructure(unittest.TestCase):
                 [f"e12-{i:02d}" for i in range(1, 11)],
             )
 
-            # Ch13 holds 15 tags (13-1..15) with relocated §13.1 (Eq. 13-1..3) and 8 exercises (E13-01..08)
-            self.assertEqual(re.findall(r"\\tag\{([^}]+)\}", ch13), [f"13-{i}" for i in range(1, 16)])
+            # Ch13 holds 17 tags (13-1..11, 13-11a/b, 13-12..15) with relocated §13.1 (Eq. 13-1..3) and 8 exercises (E13-01..08)
+            expected_ch13_tags = [f"13-{i}" for i in range(1, 12)] + ["13-11a", "13-11b"] + [f"13-{i}" for i in range(12, 16)]
+            self.assertEqual(re.findall(r"\\tag\{([^}]+)\}", ch13), expected_ch13_tags)
             self.assertRegex(ch13, r'(?:name|id)=["\']sec-13-1["\']')
             self.assertEqual(
                 sorted(set(re.findall(r'<a id="(e13-\d{2})"></a>', ch13))),

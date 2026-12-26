@@ -43,9 +43,20 @@ IMG_ALT_RE = re.compile(r'\balt=(["\'])(.*?)\1', re.I | re.S)
 FIG_NUM_IN_SRC_RE = re.compile(r"fig(\d+)([a-z]?)_")
 ALT_SUBFIG_ZH_RE = re.compile(r"^图[ \t]*(\d+-\d+)\b")
 ALT_SUBFIG_EN_RE = re.compile(r"^(?:Fig\.?|Figure)[ \t]*(\d+-\d+)\b")
-_FIG_TOKEN_PAT = r"\d+(?:[a-z](?![a-zA-Z])|-\d+)?(?!\d)(?!\.\d)"
+ALT_SVG_LABEL_ZH_RE = re.compile(
+    r"^图[ \t]*(\d+)(?:-([Ss][Vv][Gg])(?:(-)?(\d+))?|-([A-Z])(?![A-Za-z]))?(?=$|[\s：:（(—–]|-(?![0-9A-Za-z]))"
+)
+ALT_SVG_LABEL_EN_RE = re.compile(
+    r"^(?:[Ff]ig\.?|[Ff]igure)[ \t]*(\d+)(?:-([Ss][Vv][Gg])(?:(-)?(\d+))?|-([A-Z])(?![A-Za-z]))?(?=$|[\s:(—–]|-(?![0-9A-Za-z]))"
+)
+_FIG_TOKEN_PAT = (
+    r"\d+(?:-[Ss][Vv][Gg](?:-\d+|\d+)?|-[A-Z](?![A-Za-z])|[a-z](?![a-zA-Z])|-\d+)?"
+    r"(?!-[Ss][Vv][Gg])(?!-[A-Z](?![A-Za-z]))(?!\d)(?!\.\d)"
+)
 _FIG_TOKEN_RE = re.compile(_FIG_TOKEN_PAT)
 _FIG_NORM_RE = re.compile(r"^(\d+)([a-z]?)$")
+_FIG_SVG_NORM_RE = re.compile(r"^(\d+)-([Ss][Vv][Gg])(-)?(\d+)?$")
+_FIG_ALPHA_NORM_RE = re.compile(r"^(\d+)-([A-Z])$")
 _FIG_CONN_ZH_PAT = r"(?:[ \t]*(?:、|以及|与|和|及|至|到|～|~|–|—)[ \t]*|[ \t]+(?:and|or|to)\b[ \t]*)"
 _FIG_CONN_EN_PLURAL_PAT = r"(?:[ \t]*,[ \t]+(?:and|or)\b[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:,|&|–|—|~|～)[ \t]*)"
 _FIG_CONN_EN_SING_PAT = r"(?:[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:&|–|—|~|～)[ \t]*)"
@@ -1034,8 +1045,62 @@ def link_equation_references(
 
 
 
+def normalize_figure_key(raw_key: str) -> str:
+    """Normalize a figure reference token (numeric, letter-suffixed, or teaching SVG label)."""
+    norm_m = _FIG_NORM_RE.match(raw_key)
+    if norm_m:
+        return f"{int(norm_m.group(1))}{norm_m.group(2)}"
+    svg_m = _FIG_SVG_NORM_RE.match(raw_key)
+    if svg_m:
+        chap_num = int(svg_m.group(1))
+        hyphen = svg_m.group(3) or ""
+        sub = svg_m.group(4)
+        if sub is not None:
+            return f"{chap_num}-SVG{hyphen}{int(sub)}"
+        return f"{chap_num}-SVG"
+    alpha_m = _FIG_ALPHA_NORM_RE.match(raw_key)
+    if alpha_m:
+        return f"{int(alpha_m.group(1))}-{alpha_m.group(2)}"
+    return raw_key
+
+
+def extract_svg_figure_keys(alt_text: str, *, english: bool = False) -> list[str]:
+    """Extract canonical figure lookup keys from a teaching SVG's alt text (e.g. 图 4-SVG-1, Fig. 23-SVG1, 图3-A, 图168)."""
+    if not alt_text:
+        return []
+    m = (ALT_SVG_LABEL_EN_RE if english else ALT_SVG_LABEL_ZH_RE).match(alt_text.strip())
+    if not m:
+        return []
+    chap_num = int(m.group(1))
+    svg_tok, hyphen, sub_num, alpha_tok = m.group(2), m.group(3), m.group(4), m.group(5)
+    if svg_tok:
+        if sub_num is not None:
+            sub_val = int(sub_num)
+            primary = f"{chap_num}-SVG-{sub_val}" if hyphen else f"{chap_num}-SVG{sub_val}"
+            alias = f"{chap_num}-SVG{sub_val}" if hyphen else f"{chap_num}-SVG-{sub_val}"
+            return [primary, alias]
+        return [f"{chap_num}-SVG"]
+    if alpha_tok:
+        return [f"{chap_num}-{alpha_tok}"]
+    return [str(chap_num)]
+
+
+def _lookup_fig_id(fig_map: dict[str, str], raw_key: str) -> str | None:
+    norm_key = normalize_figure_key(raw_key)
+    fig_id = fig_map.get(norm_key)
+    if fig_id:
+        return fig_id
+    svg_m = _FIG_SVG_NORM_RE.match(norm_key)
+    if svg_m and svg_m.group(4) is not None:
+        chap_num = int(svg_m.group(1))
+        sub_val = int(svg_m.group(4))
+        alt_key = f"{chap_num}-SVG{sub_val}" if svg_m.group(3) else f"{chap_num}-SVG-{sub_val}"
+        return fig_map.get(alt_key)
+    return None
+
+
 def link_figure_references(html_body: str, fig_map: dict[str, str], *, english: bool = False) -> str:
-    """Auto-link single, plural, and chained prose figure mentions to #fig-N outside code/links/captions/math."""
+    """Auto-link single, plural, and chained prose figure mentions (PNG & teaching SVG) outside code/links/captions/math."""
     if not fig_map:
         return html_body
     p_starts, p_ends = _prose_protected_ranges(html_body)
@@ -1047,10 +1112,7 @@ def link_figure_references(html_body: str, fig_map: dict[str, str], *, english: 
         if not tokens:
             return match.group(0)
         if len(tokens) == 1:
-            raw_key = tokens[0].group(0)
-            norm_m = _FIG_NORM_RE.match(raw_key)
-            norm_key = f"{int(norm_m.group(1))}{norm_m.group(2)}" if norm_m else raw_key
-            fig_id = fig_map.get(norm_key)
+            fig_id = _lookup_fig_id(fig_map, tokens[0].group(0))
             if not fig_id:
                 return match.group(0)
             return f'<a class="fig-ref" href="#{fig_id}">{match.group(0)}</a>'
@@ -1062,9 +1124,7 @@ def link_figure_references(html_body: str, fig_map: dict[str, str], *, english: 
             if tok.start() > cursor:
                 out.append(chain[cursor:tok.start()])
             raw_key = tok.group(0)
-            norm_m = _FIG_NORM_RE.match(raw_key)
-            norm_key = f"{int(norm_m.group(1))}{norm_m.group(2)}" if norm_m else raw_key
-            fig_id = fig_map.get(norm_key)
+            fig_id = _lookup_fig_id(fig_map, raw_key)
             if fig_id:
                 out.append(f'<a class="fig-ref" href="#{fig_id}">{raw_key}</a>')
                 any_linked = True

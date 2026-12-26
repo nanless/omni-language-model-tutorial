@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</h1>
 <blockquote>
-<p><strong>Companion Handbooks &amp; Interactive Labs</strong>: Check <a href="research/05_exercises_audio_and_labs.html">HB-05</a> for the <code>ch19</code> deterministic clinical, bioacoustic, and industrial WAV suite with pure-NumPy kernels, and consult <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> alongside the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a> for full model lineages, datasets, and license terms. Inspect narrowband and low-bitrate formant/<code>f0</code> loss in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, and contrast dysarthric or stuttered pauses against fixed-VAD premature cutoff in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>.</p>
+<p><strong>Companion Handbooks &amp; Interactive Labs (as of 2026-12-25)</strong>: Check <a href="research/05_exercises_audio_and_labs.html">HB-05</a> for the <code>ch19</code> deterministic clinical, bioacoustic, and industrial WAV suite with pure-NumPy kernels, and consult <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> alongside the <a href="../site_en/ecosystem.html">Ecosystem &amp; Compliance Atlas</a> for full model lineages, datasets, and license terms. Inspect narrowband and low-bitrate formant/<code>f0</code> loss in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, and contrast dysarthric or stuttered pauses against fixed-VAD premature cutoff in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>.</p>
 <p><strong><code>[★★ Interdisciplinary Scientific Acoustics Elective]</code> &amp; Core-Spine Routing</strong>: Mandarin tonal low-bitrate $f_0$ collapse and <code>ToneUnit</code> pitch-preserving quantization live in <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Chapter 3 §3.3.4</a></strong>, and intra-sentential Chinese–English code-switching BPE inflation with frame-level LAL alignment lives in <strong><a href="04_asr-translation-speaker.html#sec-4-2-5">Chapter 4 §4.2.5</a></strong>. This chapter covers <strong>three scientific frontiers</strong> that shatter the "fluent young adult airborne speech" assumption: (1) accessible stuttering/dysarthria interfaces and deconfounded clinical auscultation; (2) instantaneous intracortical speech synthesis, inner-speech privacy gating, high-density ECoG, and SPARC articulatory coding; and (3) wideband ecological bioacoustics plus CWRU/DCASE rotating-bearing anomaly detection.</p>
 </blockquote>
 <figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures_en/fig138_concept_four_domain_shift_axes.png" title="Open full-size figure"><img loading="lazy" alt="Figure 138: Overview of Four Orthogonal Domain-Shift Axes Breaking Clean Adult Speech Tokenizer Inductive Biases" src="../figures_en/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>Figure 138: Overview of Four Orthogonal Domain-Shift Axes Breaking Clean Adult Speech Tokenizer Inductive Biases</figcaption></figure>
@@ -195,19 +195,19 @@ window.MathJax = {
 <tr>
 <td>Stutter adaptive hangover, VSA/FCR collapse &amp; clinical deconfounding (<a href="#sec-20-1">§20.1</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-20-1">(20-1)</a>–<a class="eq-ref" href="#eq-20-5">(20-5)</a></td>
-<td><a class="fig-ref" href="#fig-138">Fig. 138</a>, Fig. 20-SVG1, <a class="fig-ref" href="#fig-81">Fig. 81</a></td>
+<td><a class="fig-ref" href="#fig-138">Fig. 138</a>, <a class="fig-ref" href="#fig-svg_ch20_vocal_tract_vsa">Fig. 20-SVG1</a>, <a class="fig-ref" href="#fig-81">Fig. 81</a></td>
 <td><a href="#e20-01"><code>E20-01</code></a>–<a href="#e20-04"><code>E20-04</code></a></td>
 </tr>
 <tr>
 <td>Intracortical/ECoG BCI speech, inner-speech gate &amp; SPARC inversion (<a href="#sec-20-2">§20.2</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-20-6">(20-6)</a>–<a class="eq-ref" href="#eq-20-10">(20-10)</a></td>
-<td>Fig. 20-SVG2, <a class="fig-ref" href="#fig-139">Fig. 139</a>, <a class="fig-ref" href="#fig-82">Fig. 82</a>(a)</td>
+<td><a class="fig-ref" href="#fig-svg_ch20_bci_cortex_sensors">Fig. 20-SVG2</a>, <a class="fig-ref" href="#fig-139">Fig. 139</a>, <a class="fig-ref" href="#fig-82">Fig. 82</a>(a)</td>
 <td><a href="#e20-05"><code>E20-05</code></a>–<a href="#e20-07"><code>E20-07</code></a></td>
 </tr>
 <tr>
 <td>Wideband bioacoustic transfer &amp; CWRU/DCASE bearing anomaly detection (<a href="#sec-20-3">§20.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-20-11">(20-11)</a>–<a class="eq-ref" href="#eq-20-15">(20-15)</a></td>
-<td><a class="fig-ref" href="#fig-82">Fig. 82</a>(b), Fig. 20-SVG3, <a class="fig-ref" href="#fig-82b">Fig. 82b</a></td>
+<td><a class="fig-ref" href="#fig-82">Fig. 82</a>(b), <a class="fig-ref" href="#fig-svg_ch20_bearing_bpfo_envelope">Fig. 20-SVG3</a>, <a class="fig-ref" href="#fig-82b">Fig. 82b</a></td>
 <td><a href="#e20-08"><code>E20-08</code></a>–<a href="#e20-11"><code>E20-11</code></a></td>
 </tr>
 </tbody>
@@ -408,7 +408,7 @@ window.MathJax = {
 <td style="text-align: right;"><code>1.3418</code></td>
 </tr>
 <tr>
-<td><strong>Severe dysarthria (Fig. 20-SVG1)</strong></td>
+<td><strong>Severe dysarthria (<a class="fig-ref" href="#fig-svg_ch20_vocal_tract_vsa">Fig. 20-SVG1</a>)</strong></td>
 <td><code>(560, 1280)</code>, <code>(390, 1760)</code>, <code>(410, 1160)</code></td>
 <td style="text-align: right;"><strong><code>46,200</code></strong></td>
 <td style="text-align: right;"><strong><code>85.03%</code></strong></td>
@@ -427,8 +427,8 @@ window.MathJax = {
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: VSA and FCR depend heavily on formant tracking; under severe breathiness, aphonia, or tremor, LPC poles mis-track harmonics or drop $F_2$, requiring human-verified transcripts and semantic-intent scores (<code>SemScore</code>) alongside acoustic metrics.</p>
 </blockquote>
-<p><img alt="Figure 20-SVG1: Sagittal Vocal-Tract Anatomy and Dysarthric VSA Vowel Triangle Collapse (FCR = 1.397)" src="../figures_en/svg/svg_ch20_vocal_tract_vsa.svg" /></p>
-<p><strong>Three Questions to Read Figure 20-SVG1</strong>:</p>
+<figure id="fig-svg_ch20_vocal_tract_vsa" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch20_vocal_tract_vsa.svg" title="Open full-size figure"><img alt="Figure 20-SVG1: Sagittal Vocal-Tract Anatomy and Dysarthric VSA Vowel Triangle Collapse (FCR = 1.397)" src="../figures_en/svg/svg_ch20_vocal_tract_vsa.svg" /></a><figcaption>Figure 20-SVG1: Sagittal Vocal-Tract Anatomy and Dysarthric VSA Vowel Triangle Collapse (FCR = 1.397)</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch20_vocal_tract_vsa">Figure 20-SVG1</a></strong>:</p>
 <ul>
 <li><strong>(1) How does the sagittal vocal tract on the left map onto the $(F_1, F_2)$ plane on the right?</strong> Tongue height and jaw opening set pharyngeal/oral volume ratios ($F_1$), while front-back tongue position sets anterior cavity length ($F_2$), opening the healthy teal triangle (<code>/i/</code>, <code>/a/</code>, <code>/u/</code>, <code>308,600 Hz^2</code>).</li>
 <li><strong>(2) Why does dysarthria collapse the triangle inward rather than shifting it rigidly?</strong> Weakened neuromotor control prevents extreme tongue/jaw excursions, pushing low formants up and high formants down toward neutral <code>/ə/</code>—shrinking the red severe triangle by <code>85.03%</code> to <code>46,200 Hz^2</code> (<code>FCR = 1.397</code> heading toward <code>2.0</code>) so vowel boundaries merge.</li>
@@ -646,8 +646,8 @@ window.MathJax = {
 </table></div>
 <p>Note: Subdural ECoG trades single-neuron resolution for long-term stability (<code>96.8%</code> frozen classifier accuracy across a <code>61</code>-day hiatus), whereas intracortical microarrays provide the single-neuron SNR powering 2025's <code>10 ms</code> Wairagkar synthesis and Kunz inner-speech decoding.</p>
 </details>
-<p><img alt="Figure 20-SVG2: Cortical Areas 6v/4/55b, Five BCI Sensor Modalities, and Wairagkar (2025) vs. Kunz (2025) Real-Time Decoding Comparison" src="../figures_en/svg/svg_ch20_bci_cortex_sensors.svg" /></p>
-<p><strong>Three Questions to Read Figure 20-SVG2 (Left vs. Right Panels)</strong>:</p>
+<figure id="fig-svg_ch20_bci_cortex_sensors" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch20_bci_cortex_sensors.svg" title="Open full-size figure"><img alt="Figure 20-SVG2: Cortical Areas 6v/4/55b, Five BCI Sensor Modalities, and Wairagkar (2025) vs. Kunz (2025) Real-Time Decoding Comparison" src="../figures_en/svg/svg_ch20_bci_cortex_sensors.svg" /></a><figcaption>Figure 20-SVG2: Cortical Areas 6v/4/55b, Five BCI Sensor Modalities, and Wairagkar (2025) vs. Kunz (2025) Real-Time Decoding Comparison</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch20_bci_cortex_sensors">Figure 20-SVG2</a> (Left vs. Right Panels)</strong>:</p>
 <ul>
 <li><strong>(1) Why does left panel <code>(a)</code> top highlight left-hemisphere areas <code>6v</code>, <code>4</code>, and <code>55b</code>?</strong> Ventral premotor cortex (<code>6v</code>), orofacial primary motor cortex (<code>4</code>), and laryngeal prosody cortex (<code>55b</code>) encode phonetic articulatory plans, lip/tongue/jaw drive, and vocal-fold pitch modulation—making them primary intracortical targets.</li>
 <li><strong>(2) How do the five sensors in <code>(a)</code> bottom step up in invasiveness and spatial resolution?</strong> Moving downward from scalp <code>EEG</code> (non-invasive, <code>~10–30 mm</code>) → <code>MEG</code> (<code>~5–10 mm</code>) → <code>fMRI</code> (<code>~1–3 mm</code>, slow BOLD lag) → subdural <code>ECoG</code> (semi-invasive, <code>~1–3 mm</code>) → <code>Utah microarrays</code> (intracortical, <code>~0.05–0.4 mm</code>), deeper access yields finer resolution and higher SNR.</li>
@@ -968,8 +968,8 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Light-load ball slip or non-stationary variable shaft speeds smear fixed-frequency BPFO lines by <code>1%–3%</code>, requiring angular order tracking or unsupervised deep acoustic representations.</p>
 </blockquote>
-<p><img alt="Figure 20-SVG3: Rolling-Bearing Outer-Race Fault BPFO Cross-Section and Hilbert Envelope Demodulation Chain (1,796 RPM CWRU SKF 6205)" src="../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg" /></p>
-<p><strong>Three Questions to Read Figure 20-SVG3 (Left vs. Right Panels)</strong>:</p>
+<figure id="fig-svg_ch20_bearing_bpfo_envelope" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg" title="Open full-size figure"><img alt="Figure 20-SVG3: Rolling-Bearing Outer-Race Fault BPFO Cross-Section and Hilbert Envelope Demodulation Chain (1,796 RPM CWRU SKF 6205)" src="../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg" /></a><figcaption>Figure 20-SVG3: Rolling-Bearing Outer-Race Fault BPFO Cross-Section and Hilbert Envelope Demodulation Chain (1,796 RPM CWRU SKF 6205)</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch20_bearing_bpfo_envelope">Figure 20-SVG3</a> (Left vs. Right Panels)</strong>:</p>
 <ul>
 <li><strong>(1) What do left panel <code>(a)</code>'s cross-section and CWRU kurtosis card show?</strong> An SKF 6205 bearing with $N_b = 9$ balls excites <code>2–6.5 kHz</code> shocks every time a ball crosses the 6-o'clock outer-race spall (theoretical $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$ at <code>1,796 RPM</code>); the bottom card contrasts real CWRU <code>97.mat</code> (healthy <code>Kurt = 2.79</code>) against <code>135.mat</code> (fault <code>Kurt = 6.73</code>, a <code>2.41×</code> jump).</li>
 <li><strong>(2) Why does right panel <code>(b)</code> follow "HF bandpass → Hilbert envelope → envelope FFT" instead of raw low-frequency FFT?</strong> The <code>107.3 Hz</code> impact cadence rides on <code>2–6.5 kHz</code> structural resonance while shaft hum buries raw low frequencies; Step (1) isolates the <code>3.4 kHz</code> ringing bursts ($T \approx 9.28\ \mathrm{ms}$), and Step (2) extracts $|z(t)|$ to strip the carrier.</li>
@@ -1451,7 +1451,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_embodied-av-avatars-gui-agents.html">← Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

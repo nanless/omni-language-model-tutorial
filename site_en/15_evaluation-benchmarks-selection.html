@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -211,7 +211,7 @@ window.MathJax = {
 <tr>
 <td>Edit Distance WER/CER/MER/cpWER, Normalization Traps &amp; <code>SIM-o</code>/<code>SIM-r</code> (<a href="#sec-15-3">§15.3</a>)</td>
 <td>Eq. (15-2)–<a class="eq-ref" href="#eq-15-8">Eq. (15-8)</a></td>
-<td><a class="fig-ref" href="#fig-65">Fig. 65</a>, Sim-12, Fig. 15-SVG, <a class="fig-ref" href="#fig-66">Fig. 66</a></td>
+<td><a class="fig-ref" href="#fig-65">Fig. 65</a>, Sim-12, <a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">Fig. 15-SVG</a>, <a class="fig-ref" href="#fig-66">Fig. 66</a></td>
 <td><a href="#e15-01"><code>E15-01</code></a>–<a href="#e15-06"><code>E15-06</code></a></td>
 </tr>
 <tr>
@@ -850,8 +850,8 @@ $$</p>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Cross-model and cross-codec comparisons must always report raw-reference <code>SIM-o</code>; reserve <code>SIM-r</code> strictly for within-codec ablations. Moreover, <a href="https://arxiv.org/html/2612.14337v2">cross-lingual speaker preservation evaluation</a> on bilingual EMIME shows that swapping a bilingual speaker's source- vs. target-language reference also alters similarity rankings, so cross-lingual audits must report agreement with listener preference and target-language references.</p>
 </blockquote>
-<p><img alt="Figure 15-SVG: Hyperspherical geometry of SIM-o vs. SIM-r coloration rank inversion" src="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" /></p>
-<p><strong>Three Questions to Read Figure 15-SVG</strong>: <strong>(1) Why do $\mathbf{e}_{\mathrm{ref}}$ and $\mathbf{e}_{\mathrm{resyn}}$ split on the left cross-section?</strong> Resynthesis pulls the raw reference along $\mathbf{u}_s$ toward the coloration axis $\mathbf{c}$ (with $\mathbf{v}_1$ out of plane), deflecting farther as $\beta_{\mathrm{col}}$ grows. <strong>(2) How does lossy codec B overtake A?</strong> B's output moves far from $\mathbf{u}_s$ (<code>SIM-o</code> <code>0.596</code> vs. A's <code>0.821</code>) yet closes the angle to $\mathbf{e}_{\mathrm{resyn}}$, pushing <code>SIM-r</code> to <code>0.888</code> above A (<code>0.825</code>). <strong>(3) What does Red Line #2 on the right guard?</strong> Even when true timbre vanishes (<code>SIM-o = 0</code>), both vectors collapse onto $\mathbf{c}$ and still yield <code>SIM-r = 0.78</code>; always use <code>SIM-o</code> across models.</p>
+<figure id="fig-svg_ch15_sim_sphere_bias" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" title="Open full-size figure"><img alt="Figure 15-SVG: Hyperspherical geometry of SIM-o vs. SIM-r coloration rank inversion" src="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" /></a><figcaption>Figure 15-SVG: Hyperspherical geometry of SIM-o vs. SIM-r coloration rank inversion</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">Figure 15-SVG</a></strong>: <strong>(1) Why do $\mathbf{e}_{\mathrm{ref}}$ and $\mathbf{e}_{\mathrm{resyn}}$ split on the left cross-section?</strong> Resynthesis pulls the raw reference along $\mathbf{u}_s$ toward the coloration axis $\mathbf{c}$ (with $\mathbf{v}_1$ out of plane), deflecting farther as $\beta_{\mathrm{col}}$ grows. <strong>(2) How does lossy codec B overtake A?</strong> B's output moves far from $\mathbf{u}_s$ (<code>SIM-o</code> <code>0.596</code> vs. A's <code>0.821</code>) yet closes the angle to $\mathbf{e}_{\mathrm{resyn}}$, pushing <code>SIM-r</code> to <code>0.888</code> above A (<code>0.825</code>). <strong>(3) What does Red Line #2 on the right guard?</strong> Even when true timbre vanishes (<code>SIM-o = 0</code>), both vectors collapse onto $\mathbf{c}$ and still yield <code>SIM-r = 0.78</code>; always use <code>SIM-o</code> across models.</p>
 <figure id="fig-66" class="book-figure"><a class="figure-original" href="../figures_en/fig66_ch13_proxy_vs_human_mos.png" title="Open full-size figure"><img loading="lazy" alt="Figure 66: Three audio evaluation red lines: cross-panel MOS drift, UTMOS over-optimization rank inversion (7 vs. 8 systems), and SIM-r coloration flip" src="../figures_en/fig66_ch13_proxy_vs_human_mos.png" /></a><figcaption>Figure 66: Three audio evaluation red lines: cross-panel MOS drift, UTMOS over-optimization rank inversion (7 vs. 8 systems), and SIM-r coloration flip</figcaption></figure>
 <p><strong>Three Questions to Read <a class="fig-ref" href="#fig-66">Figure 66</a></strong>: <strong>(1) How does panel <code>(a)</code> quantify Red Line 1?</strong> Identical audio scores <code>3.818</code> vs. <code>2.989</code> across weak/strong panels (<code>+0.83</code> phantom gap), whereas within-panel paired <code>CMOS</code> measures <code>+1.345 ± 0.091</code>. <strong>(2) How does panel <code>(b)</code> contrast 7 vs. 8 systems?</strong> It plots <code>E15-15</code>'s 7 normal systems (<code>UTMOS</code> $\rho_7=+0.86$, <code>TTSDS2</code> $\rho_7=+1.00$) plus the red-star 8th point <code>OverSmooth-Monotone</code> (human <code>MOS=4.06</code>, <code>UTMOS=4.38</code> beating real human <code>4.18</code>); adding system 8 drops global <code>UTMOS</code> to $\rho_8=+0.76$ and collapses the shaded <code>&gt;4.0</code> Top-4 zone to $\rho=-1.00$, while multidimensional <code>TTSDS2</code> stays at $\rho_8=+0.98$. <strong>(3) What does panel <code>(c)</code> verify?</strong> Under <code>SIM-o</code>, A (<code>0.7867</code>) beats B (<code>0.6019</code>); switching to <code>SIM-r</code> gives B a <code>+0.26</code> coloration boost to <code>0.8609</code>, wrongly overtaking A (<code>0.7911</code>).</p>
 <h3 id="sec-15-3-4">15.3.4 Full-Stack Objective Metric Quick Reference &amp; Multi-Trial Reliability $\mathrm{pass}^k$</h3>
@@ -1581,6 +1581,7 @@ R_i &= R_0 + \frac{400}{\ln 10}\left(\beta_i - \frac{1}{M}\sum_{k=1}^{M}\beta_k\
 \end{aligned}
 \tag{15-11, 15-12, 15-15}
 $$</p>
+<p><em>Note</em>: Eqs. <a class="eq-ref" href="#eq-15-13">(15-13)</a> and <a class="eq-ref" href="#eq-15-14">(15-14)</a> cover the ridge-regularized MLE and Hessian derivations inside the proof drawer below.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (Symbol / Role)"><table>
 <thead>
 <tr>
@@ -1948,7 +1949,7 @@ Continuing from <a href="14_streaming-serving-edge.html#omni-mini-9a">Station 9a
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_streaming-serving-edge.html">← Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

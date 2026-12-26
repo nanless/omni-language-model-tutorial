@@ -1,0 +1,51 @@
+name: Content Errata / 正文与推导勘误
+description: Report a typo, math derivation error, broken link, citation/benchmark mismatch, or translation discrepancy / 报告正文笔误、公式推导误差、断链、引文或基准出入、双语不一致
+title: "[Errata] "
+labels: ["errata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提交章节正文、公式推导、插图标签、习题题干、基准数字或中英对照勘误。
+        请尽量注明具体文档路径、小节号、公式号或题号（参考 [`CONTRIBUTING.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/CONTRIBUTING.md)）。
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 涉及语种与载体 / Edition & Surface
+      options:
+        - 中文 Markdown（chapters/ 或 research/）
+        - 英文 Markdown（chapters_en/ 或 research_en/）
+        - 中英双语同时存在出入
+        - 编号插图或教学 SVG（figures/ 或 figures_en/）
+        - 合订本 PDF 排版或页码（dist/）
+        - 配套文档与术语表（docs/ 或 README*.md）
+    validations:
+      required: true
+  - type: input
+    id: locator
+    attributes:
+      label: 文档路径与定位（小节号 / 公式号 / 图号 / 题号） / File Path & Locator
+      placeholder: "例如：chapters/03_neural-codecs-tokenizers.md §3.3.4 / 式 (3-8) / fig12 / E03-04"
+    validations:
+      required: true
+  - type: textarea
+    id: excerpt
+    attributes:
+      label: 原文片段 / Current Excerpt
+      description: 请复制有问题的原文、公式或表格行，便于快速定位。
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 问题描述与核对依据 / Issue Description & Primary Evidence
+      description: 请说明具体误差所在；若涉及论文数字、模型参数或基准榜单，请附一手出处（arXiv 链接、官方仓库或具体表号/页码）。
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议修改（可选） / Suggested Fix (Optional)
+      description: 如有现成的改法或双语对照建议，请写在这里。
+    validations:
+      required: false

@@ -19,10 +19,10 @@ Bilingual synchronization follows two explicit workflow stages tracked by `workf
 
 - **Phase A (`zh_rewrite` / `--profile zh-dev`)**: edit `chapters/*.md` and `codes/chapters/ch00/research/*.md` cleanly without blocking on immediate 1:1 EN mirroring (`scripts/bilingual_triage.py`, `scripts/review_bilingual.py`, and EN strict parity gates are deferred to Phase B). Preserve factual fidelity via `scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` (MUST pass `--baseline-ref HEAD --mode check` to enable per-chapter number+unit diffing and Formula Diff Guard; omitting `--baseline-ref` skips Section `[C]` baseline diffing) plus `scripts/style_lint.py --strict` and `edition_cutoff_date: "2026-12-25"` cross-file consistency.
 - **Phase B (`bilingual_release` / `--profile full-release`)**: mirror every `chapters/*.md` change into `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`), restoring full 1:1 bilingual parity:
-  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (`scripts/book_manifest.json:quality_floors.min_equations: 480` remains active and strictly enforced by `scripts/quality_check{,_en}.py`, replacing the retired `520` floor).
+  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (`scripts/book_manifest.json:quality_floors.min_equations: 480` is active and strictly enforced by `scripts/quality_check{,_en}.py`).
   - **H2 sections & equation notes**: `reports/bilingual_readings.json` tracks H2 section parity and SHA-256-keyed `display_differences` notes—whenever you add, remove, or rename an H2 heading in ANY chapter or `HB-00`–`HB-07` handbook (e.g., `HB-05` `codes/chapters/ch00/research{,_en}/05_exercises_audio_and_labs.md`), you MUST update `reports/bilingual_readings.json` in lockstep; `reports/bilingual_conditions.tsv` (`1,912` rows, archival snapshot from commit `f81f88c4`) is NOT a live sync target.
   - **EN interactive tool links & TeX CJK**: every EN Markdown link to any of the **14** offline interactive tools (`assets/readme/lab/lab0*.html` and `assets/readme/lab/sim*.html`) MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
-- **Single-chapter budget**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs.
+- **Single-chapter budget & no hardcoded PDF page counts**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs. **Never hardcode exact current PDF page counts in PDF-compiled `chapters/*.md` or `chapters_en/*.md` prose** (page numbers drift across typesetting rebuilds and belong only in release notes, README summaries, or the PDF's generated TOC).
 
 ## 2. Evidence Ledgers (De-Line-Numbered in Phase A, Full Re-Pin in Phase B)
 
@@ -54,11 +54,12 @@ Hard invariants ALWAYS enforced across both stages: zero `denylisted_arxiv_ids` 
 
 ## 4. Structural Metadata Sync & Validation Gates
 
-After any heading, exercise anchor, or chapter-list edit, sync anchors and check all 86 bilingual language bars:
+After any heading, exercise anchor, glossary, or chapter-list edit, sync anchors and check all 86 bilingual language bars plus bilingual glossary sync:
 ```bash
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/chapter_anchors.py --check
 .venv/bin/python scripts/language_bars.py --check
+.venv/bin/python scripts/sync_glossary.py --check
 ```
 
 Run full editorial, parity, and cryptographic ledger gates:
@@ -80,8 +81,13 @@ Run full editorial, parity, and cryptographic ledger gates:
 .venv/bin/python scripts/review_benchmark_cells.py
 
 # 2b. Semantic fact preservation (MUST pass --baseline-ref HEAD --mode check to enable
-#     number+unit diffing & Formula Diff Guard) and Phase 2 conservation baseline verification
+#     number+unit diffing & Formula Diff Guard) and dual Phase 2 conservation guards (migration + baseline)
 .venv/bin/python scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check
+.venv/bin/python scripts/verify_phase2_conservation.py \
+  --verify --mode migration \
+  --baseline reports/phase2_conservation_baseline_2996be9.json \
+  --chapter-mapping reports/carbon_phase2_chapter_mapping_2026-12-21.json \
+  --allow-approved-deltas reports/phase2_batch5_approved_deltas.json
 .venv/bin/python scripts/verify_phase2_conservation.py --verify --mode baseline --baseline reports/phase2_conservation_batch5.json
 
 # 3. Full ZH/EN publication gates & unit tests

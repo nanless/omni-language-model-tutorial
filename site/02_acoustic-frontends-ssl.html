@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1272,7 +1272,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30 秒代入验算（6 帧逐帧水位跟踪表）</strong>：设 6 帧权重为 <code>[0.10, 0.45, 0.65, 0.10, 0.55, 0.50]</code>、阈值 $\beta_{\mathrm{cif}} = 1.0$，逐帧状态如下（与图 2-SVG 下栏逐格对应）：</p>
+<p><strong>30 秒代入验算（6 帧逐帧水位跟踪表）</strong>：设 6 帧权重为 <code>[0.10, 0.45, 0.65, 0.10, 0.55, 0.50]</code>、阈值 $\beta_{\mathrm{cif}} = 1.0$，逐帧状态如下（与<a class="fig-ref" href="#fig-svg_ch02_cif_waterlevel">图 2-SVG</a> 下栏逐格对应）：</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（帧号 / 帧权重）"><table>
 <thead>
@@ -1342,8 +1342,8 @@ $$</p>
 <p>若设阈值 $\beta_{\mathrm{cif}} \lt  1.0$，可能出现 $a + \alpha_t \ge 2\beta_{\mathrm{cif}}$ 的单帧多发现象。<code>ssl_kmeans_projector.py</code> 用 <code>while</code> 循环逐次扣除 $\beta_{\mathrm{cif}}$：设第 $t$ 帧执行了 $m_t \ge 0$ 次发放，每次恰好从总权重池移除 $\beta_{\mathrm{cif}}$ 并保留剩余 $\alpha_t - (\beta_{\mathrm{cif}} - a) - (m_t - 1)\beta_{\mathrm{cif}}$ 作为新水位 $a'$。</p>
 <p>对全序列 $t = 0, \dots, T'-1$ 累加，中间水位逐项相消，必得精确不变量 $\bigl(\sum_{t=0}^{T'-1} m_t\bigr)\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t$，且 $0 \le a_{\mathrm{rem}} \lt  \beta_{\mathrm{cif}}$ 唯一确定 $\tilde{L} = \lfloor (\sum_{t=0}^{T'-1} \alpha_t)/\beta_{\mathrm{cif}} \rfloor$。</p>
 </details>
-<p><img alt="图 2-SVG CIF 软积分水位与多级帧率压缩链" src="../figures/svg/svg_ch02_cif_waterlevel.svg" /></p>
-<p><em>图 2-SVG 导读：看什么——上栏 (a) 追踪 <code>10 s</code> 语音（<code>160,000</code> 点）经 STFT 压至 <code>100 Hz</code> Log-Mel（<code>1,000</code> 帧）、经 <code>2×</code> 卷积至 <code>50 Hz</code> 编码器（Whisper 代表，<code>500</code> 帧），再分叉并列进入 <code>4×</code> 固定步幅适配器（<code>12.5 Hz</code>、<code>125</code> 帧）与 CIF 软积分（跳静音压至 <code>~25 token</code>），二者平行而非串联；下栏 (b) 以 6 帧手算还原蓄水与劈分；怎么读——下栏横轴为 0 起始帧 $t=0\sim 5$、纵轴为水位 $a+\alpha_t$，红虚线为 $\beta_{\mathrm{cif}}=1.00$，青=结转、紫/灰=增量、绿=满杯发放、橙虚=溢出 $\alpha_{t,2}$；证明什么——直观坐实<a class="eq-ref" href="#eq-2-14">式 (2-14)</a> 在 <code>t=2</code>（<code>1.20</code> 发 $\mathbf{z}_1$、结转 <code>0.20</code>）与 <code>t=5</code>（<code>1.35</code> 发 $\mathbf{z}_2$、残余 <code>0.35</code>）跳静音且满足 <code>2 × 1.00 + 0.35 = 2.35</code> 守恒。</em></p>
+<figure id="fig-svg_ch02_cif_waterlevel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch02_cif_waterlevel.svg" title="点击查看原尺寸图"><img alt="图 2-SVG CIF 软积分水位与多级帧率压缩链" src="../figures/svg/svg_ch02_cif_waterlevel.svg" /></a><figcaption>图 2-SVG CIF 软积分水位与多级帧率压缩链</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch02_cif_waterlevel">图 2-SVG</a> 导读：看什么——上栏 (a) 追踪 <code>10 s</code> 语音（<code>160,000</code> 点）经 STFT 压至 <code>100 Hz</code> Log-Mel（<code>1,000</code> 帧）、经 <code>2×</code> 卷积至 <code>50 Hz</code> 编码器（Whisper 代表，<code>500</code> 帧），再分叉并列进入 <code>4×</code> 固定步幅适配器（<code>12.5 Hz</code>、<code>125</code> 帧）与 CIF 软积分（跳静音压至 <code>~25 token</code>），二者平行而非串联；下栏 (b) 以 6 帧手算还原蓄水与劈分；怎么读——下栏横轴为 0 起始帧 $t=0\sim 5$、纵轴为水位 $a+\alpha_t$，红虚线为 $\beta_{\mathrm{cif}}=1.00$，青=结转、紫/灰=增量、绿=满杯发放、橙虚=溢出 $\alpha_{t,2}$；证明什么——直观坐实<a class="eq-ref" href="#eq-2-14">式 (2-14)</a> 在 <code>t=2</code>（<code>1.20</code> 发 $\mathbf{z}_1$、结转 <code>0.20</code>）与 <code>t=5</code>（<code>1.35</code> 发 $\mathbf{z}_2$、残余 <code>0.35</code>）跳静音且满足 <code>2 × 1.00 + 0.35 = 2.35</code> 守恒。</em></p>
 <blockquote>
 <p><strong>失效边界</strong>：推理阶段没有真实转写字数监督，在强背景噪声或超长静音中，即便静音帧 $\alpha_t$ 仅有 <code>0.01</code> 的微小正偏置，持续 <code>100</code> 帧（<code>2 s</code>）也会蓄满阈值触发“幽灵 token”幻觉发放。</p>
 </blockquote>
@@ -1723,7 +1723,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

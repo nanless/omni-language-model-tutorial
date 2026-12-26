@@ -146,8 +146,8 @@ class TestPhase2Conservation(unittest.TestCase):
         b5_sc = self.batch5_snapshot["summary_counts"]
         self.assertEqual(b5_sc["chapters_zh"], 26)
         self.assertEqual(b5_sc["chapters_en"], 26)
-        self.assertEqual(b5_sc["equation_tags_total_zh"], 487)
-        self.assertEqual(b5_sc["equation_tags_total_en"], 487)
+        self.assertEqual(b5_sc["equation_tags_total_zh"], 489)
+        self.assertEqual(b5_sc["equation_tags_total_en"], 489)
         self.assertEqual(b5_sc["lockfile_repositories"], 268)
         self.assertEqual(b5_sc["browser_labs"], 14)
         self.assertEqual(b5_sc["evidence_locks_total"], 1070)

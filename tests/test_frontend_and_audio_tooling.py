@@ -498,6 +498,78 @@ class TestSiteShell(unittest.TestCase):
         self.assertIn("Expand derivations", tools_en)
         self.assertIsNone(mse.CJK_RE.search(tools_en))
 
+    def test_stage_pages_topbar_and_root_portal_github_links_and_box_sizing(self) -> None:
+        import re
+        from scripts import stage_pages
+
+        repo_url = site_shell.GITHUB_REPO_URL
+        anchor_re = re.compile(
+            r'<a\b[^>]*href="' + re.escape(repo_url) + r'"[^>]*>',
+            re.IGNORECASE,
+        )
+        for name, html_snippet in (
+            ("GUIDE_TOPBAR_HTML", stage_pages.GUIDE_TOPBAR_HTML),
+            ("GUIDE_TOPBAR_HTML_EN", stage_pages.GUIDE_TOPBAR_HTML_EN),
+            ("ROOT_INDEX_HTML", stage_pages.ROOT_INDEX_HTML),
+        ):
+            with self.subTest(constant=name):
+                self.assertIn(repo_url, html_snippet)
+                m = anchor_re.search(html_snippet)
+                self.assertIsNotNone(m, f"{name} missing <a> linking to {repo_url}")
+                tag = m.group(0)
+                self.assertIn('target="_blank"', tag)
+                self.assertIn('rel="noopener noreferrer"', tag)
+
+        # Mobile overflow guard in root landing portal
+        self.assertRegex(
+            stage_pages.ROOT_INDEX_HTML,
+            r"box-sizing\s*:\s*border-box",
+            "ROOT_INDEX_HTML must include box-sizing:border-box to prevent mobile overflow",
+        )
+
+    def test_course_home_and_portable_intro_contain_github_repo_links(self) -> None:
+        import re
+
+        repo_url = site_shell.GITHUB_REPO_URL
+        anchor_re = re.compile(
+            r'<a\b[^>]*href="' + re.escape(repo_url) + r'"[^>]*>',
+            re.IGNORECASE,
+        )
+        targets = (
+            ROOT / "scripts" / "course_home" / "index.html",
+            ROOT / "scripts" / "course_home_en" / "index.html",
+            ROOT / "assets" / "readme" / "course-intro.html",
+            ROOT / "assets" / "readme" / "course-intro-en.html",
+        )
+        for path in targets:
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertTrue(path.is_file(), f"Missing course home artifact: {path}")
+                content = path.read_text(encoding="utf-8")
+                matches = anchor_re.findall(content)
+                self.assertTrue(matches, f"{path.relative_to(ROOT)} missing GitHub repository link")
+                self.assertTrue(
+                    any('target="_blank"' in tag and 'rel="noopener noreferrer"' in tag for tag in matches),
+                    f"{path.relative_to(ROOT)} GitHub link missing target=_blank rel=noopener noreferrer",
+                )
+
+    def test_built_sites_all_non_redirect_pages_include_topnav_github_link(self) -> None:
+        from scripts import build_site
+
+        repo_url = site_shell.GITHUB_REPO_URL
+        for site_name in ("site", "site_en"):
+            site_dir = ROOT / site_name
+            checked = 0
+            for html_file in sorted(site_dir.rglob("*.html")):
+                rel = html_file.relative_to(site_dir).as_posix()
+                if rel in build_site.LEGACY_HTML_REDIRECTS:
+                    continue
+                checked += 1
+                raw = html_file.read_text(encoding="utf-8")
+                with self.subTest(page=f"{site_name}/{rel}"):
+                    self.assertIn('class="topnav-github"', raw)
+                    self.assertIn(f'href="{repo_url}"', raw)
+            self.assertGreaterEqual(checked, 34, f"Unexpectedly few non-redirect pages in {site_name}/")
+
 
 class TestBuildAudioPeaks(unittest.TestCase):
     """Unit tests for scripts/build_audio_peaks.py across PCM widths, stereo, silence, and size limits."""

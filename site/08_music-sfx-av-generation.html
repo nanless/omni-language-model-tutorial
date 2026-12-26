@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -295,7 +295,7 @@ window.MathJax = {
 <tr>
 <td>§8.3 视频配音（V2A）、Scaled-RoPE 与原生音视频联合生成（<a href="#sec-8-3">§8.3</a>）</td>
 <td>式 <a class="eq-ref" href="#eq-8-7">(8-7)</a>～<a class="eq-ref" href="#eq-8-10">(8-10)</a></td>
-<td>图 8-SVG、<a class="fig-ref" href="#fig-43">图 43</a>、图 <a class="fig-ref" href="#fig-114">114</a>、2 段 WAV</td>
+<td><a class="fig-ref" href="#fig-svg_ch08_scaled_rope_av">图 8-SVG-1</a>、<a class="fig-ref" href="#fig-43">图 43</a>、图 <a class="fig-ref" href="#fig-114">114</a>、2 段 WAV</td>
 <td><a href="#e08-10"><code>E08-10</code></a>～<a href="#e08-12"><code>E08-12</code></a></td>
 </tr>
 <tr>
@@ -1112,8 +1112,8 @@ window.MathJax = {
 <p><strong>30 秒手算与 Attention Sink 人话</strong>：取 $t=2.0\ \mathrm{s}$、<code>24 FPS</code> 视频走到第 48 帧、<code>25 Hz</code> 音频走到第 50 帧；将音频角频率乘以 $24/25=0.96$，第 50 帧转角恰为 $50\times 0.96\theta=\mathbf{48\theta}$ 严丝合缝锁相。实验 <code>E08-11</code> 在 $r_v=25\ \mathrm{Hz},\ r_a=43.0664\ \mathrm{Hz}$ 上也将 <code>1.0 s</code> 的相位误差从 <code>3.0705 rad</code> 压至机器零 $10^{-15}\ \mathrm{rad}$；超出训练窗长时仍须叠加 NTK/YaRN 长时外推。</p>
 <p><strong>流式块的 Attention Sink（注意力汇聚槽）怎么工作？</strong> Softmax 强制每步所有注意力权重之和必须等于 <code>1</code>；当某帧音频与历史画面都无关时，多余权重会被迫灌进早期正常帧造成噪声串扰。<strong>OmniForcing</strong>（<code>2603.11647</code>）在前缀放一个零旋转、值全零的“吸音废纸篓”槽位（Audio Sink Token），让无处安放的冗余权重全倒进空槽（<code>E08-11</code> 吸走 <code>74.08%</code> 冗余权重，将噪声范数由 <code>2.0799</code> 压至 <code>0.5390</code>），既守住总和为 <code>1</code> 又零污染音画。</p>
 </blockquote>
-<p><img alt="图 8-SVG 跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗" src="../figures/svg/svg_ch08_scaled_rope_av.svg" /></p>
-<p><strong>三问读懂图 8-SVG 原理图</strong>：</p>
+<figure id="fig-svg_ch08_scaled_rope_av" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch08_scaled_rope_av.svg" title="点击查看原尺寸图"><img alt="图 8-SVG-1 跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗" src="../figures/svg/svg_ch08_scaled_rope_av.svg" /></a><figcaption>图 8-SVG-1 跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch08_scaled_rope_av">图 8-SVG-1</a> 原理图</strong>：</p>
 <ol>
 <li><strong>上栏 (a) 的跨帧率刻度对比在看什么？</strong> 以 <code>24 fps</code> 视频（<code>41.7 ms</code>/帧）与 <code>12.5 Hz</code> 音频（<code>80.0 ms</code>/帧）为例，将音频角频率乘以缩放因子 $24/12.5 = 1.92$（$\theta_a = 1.92\,\theta_v$）后，两条异构时间轴在 <code>v6↔a3 (≈0.25 s)</code>、<code>v12↔a6 (≈0.50 s)</code>、<code>v19↔a10 (≈0.80 s)</code> 等同一物理秒刻度上严格锁相，消除跨模态相位滑移（<code>25 Hz</code> 与 <code>43.07 Hz</code> 跨帧率相位误差数值对照见 <code>E08-11</code>）。</li>
 <li><strong>下栏 (b) 的非对称同步窗与它是什么关系？</strong> Scaled-RoPE 是在模型内部把帧间物理时钟钉齐的<strong>结构手段</strong>，而 ITU-R BT.1359（<code>[-125, +45] ms</code>）与 EBU R37（<code>[-60, +40] ms</code>）非对称容忍带则是交付端的<strong>感知验收裁判</strong>——只有内部时钟锁死，外部输出偏移才能稳收于窄窗内而不撞穿 <code>+45 ms</code> 声超前红线。</li>
@@ -1487,8 +1487,8 @@ window.MathJax = {
 \Delta t &= 1\ \mathrm{ms} = \frac{1}{4}\,T_{250\mathrm{Hz}} \;\Longrightarrow\; \phi = \frac{\pi}{2} \;\Longrightarrow\; \cot^2\!\left(\frac{\pi}{2}\right) = 0 \;\Longrightarrow\; \mathrm{SI\text{-}SDR} = -\infty\ \mathrm{dB}
 \end{aligned}$$</p>
 <p>其中 $s_\parallel$ 为沿参考方向的平行投影分量、$e_\perp$ 为正交残差分量；第一步利用 $\cos(\omega t)$ 与 $\sin(\omega t)$ 在整周期内正交且等能量，第二步说明区区 <code>1 ms</code> 偏移正好让 <code>250 Hz</code> 正弦波错开四分之一周期（$\pi/2$），平行投影瞬间归零。此外实验 <code>E08-14</code> 验证 <code>3.7×</code> 增益缩放下 SI-SDR 变化精确为 <code>0.0 dB</code>，但彻底反相（$c=-1$）也会令 $(\alpha')^2=(-\alpha^*)^2$ 分数不变而混音回加抵消，须另查 $\alpha^*>0$。这正是生成式分离必须配合无参考感知裁判 <strong>SAJ</strong>（SAM Audio Judge，Meta 训练的 1–5 分制自动感知裁判）与真人盲听综合分 <strong>OVR</strong>（Overall，1–5 分制）的根本原因。</p>
-<p><img alt="图 8-SVG-2 SI-SDR 正交投影与 250 Hz 相移归零陷阱示意" src="../figures/svg/svg_ch08_sisdr_phase_trap.svg" /></p>
-<p><strong>两问读懂图 8-SVG-2 原理图</strong>：</p>
+<figure id="fig-svg_ch08_sisdr_phase_trap" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch08_sisdr_phase_trap.svg" title="点击查看原尺寸图"><img alt="图 8-SVG-2 SI-SDR 正交投影与 250 Hz 相移归零陷阱示意" src="../figures/svg/svg_ch08_sisdr_phase_trap.svg" /></a><figcaption>图 8-SVG-2 SI-SDR 正交投影与 250 Hz 相移归零陷阱示意</figcaption></figure>
+<p><strong>两问读懂<a class="fig-ref" href="#fig-svg_ch08_sisdr_phase_trap">图 8-SVG-2</a> 原理图</strong>：</p>
 <ol>
 <li><strong>左图如何直观证明尺度不变性与正交误差分解？</strong> 从估计向量 $\hat{\mathbf{s}}$ 向参考轴 $\mathbf{s}$ 做垂线得到平行分量 $\alpha^*\mathbf{s}$ 与垂直误差 $\mathbf{e}_\perp=\hat{\mathbf{s}}-\alpha^*\mathbf{s}$；把 $\hat{\mathbf{s}}$ 整体拉伸任意非零倍数 $c$，直角三角形按等比例放大，夹角 $\theta$ 与邻边对边比 $\cot^2\theta$ 丝毫不变，故 SI-SDR 严格与音量无关。</li>
 <li><strong>右图为何显示 <code>1 ms</code> 偏移就能把 <code>250 Hz</code> 纯音的 SI-SDR 砸成 $-\infty\ \mathrm{dB}$？</strong> <code>250 Hz</code> 正弦波一个完整周期只有 <code>4 ms</code>，<code>1 ms</code> 延迟正好错开 <code>1/4</code> 周期（$\phi=\pi/2$），波形波峰恰好撞上参考波形零点，导致向量夹角张成 $90^\circ$、平行投影归零，哪怕人耳听感毫无差异，逐点指标也彻底失效。</li>
@@ -1813,7 +1813,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

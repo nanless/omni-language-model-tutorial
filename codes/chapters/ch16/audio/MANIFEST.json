@@ -1,13 +1,14 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/en_male_clean.wav": "d8391a25dc18dfd5c837eeec698fb4bd245a74048514cf6556430633084976b7",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch16/core/absorbing_mdlm_block.py": "650496f9acf415dfd1ae40d36e8b392098be05724125d59a850794d836bf0c3c",
     "codes/chapters/ch16/core/continuous_ar_vae.py": "bfc4d348abbe4cda53c84bcee476d5ef2c68bfcfd3c2689ce072bed132ff75e5",
     "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
     "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
-    "codes/chapters/ch16/examples/generate_ch16_audio.py": "153c07478121e990d9678b518db0ee82e54ca39e1dbeaff9b570e2bf72ff0904"
+    "codes/chapters/ch16/examples/generate_ch16_audio.py": "d06a4ec92348a44d96a75609bfd5065ab227ab2344d33bfe2051f866d1adedcf"
   },
   "schema_version": "1.0",
   "chapter": "ch16",

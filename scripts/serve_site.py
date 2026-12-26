@@ -246,6 +246,30 @@ class SiteRangeRequestHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def _registered_guide_md_redirect(self, resolved_path: str, query: str) -> str | None:
+        """Return `/docs/<stem>.html` redirect location for registered `/docs/<stem>.md` unless `?raw=1`."""
+        target = Path(resolved_path)
+        try:
+            rel = target.relative_to(self._serve_root)
+        except ValueError:
+            return None
+        if len(rel.parts) != 2 or rel.parts[0] != "docs" or not rel.parts[1].endswith(".md"):
+            return None
+        stem = rel.parts[1][:-3]
+        try:
+            from scripts import stage_pages
+        except Exception:
+            return None
+        if stem not in stage_pages.GUIDES or not target.is_file():
+            return None
+        qs = urllib.parse.parse_qs(query, keep_blank_values=True)
+        if "1" in qs.get("raw", []):
+            return None
+        location = f"/docs/{stem}.html"
+        if query:
+            location = f"{location}?{query}"
+        return location
+
     def _try_render_guide_in_memory(self, resolved_path: str) -> tuple[bytes, float] | None:
         """Render /docs/<stem>.html on demand from docs/<stem>.md to match staged GitHub Pages."""
         target = Path(resolved_path)
@@ -396,6 +420,16 @@ class SiteRangeRequestHandler(SimpleHTTPRequestHandler):
         if not served_from_dir and parsed.path.endswith("/"):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return None
+
+        if not served_from_dir:
+            guide_redirect = self._registered_guide_md_redirect(path, parsed.query)
+            if guide_redirect is not None:
+                self.send_response(HTTPStatus.FOUND)
+                self.send_header("Location", guide_redirect)
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
 
         ctype = self.guess_type(path)
         try:

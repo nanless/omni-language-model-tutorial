@@ -10,6 +10,7 @@
   "use strict";
 
   var THEME_STORAGE_KEY = "omni_tutorial_theme";
+  var GITHUB_REPO_URL = "https://github.com/nanless/omni-language-model-tutorial";
   var themeListeners = [];
   var heightTimer = null;
   var activeLabId = "";
@@ -385,6 +386,10 @@
       overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
       overview.setAttribute("aria-label", isEn ? "Back to all 14 interactive labs overview" : "返回 14 套交互实验室总览");
     }
+    var github = document.getElementById("labGithubLink");
+    if (github) {
+      github.setAttribute("aria-label", isEn ? "Open GitHub repository (opens in a new tab)" : "打开 GitHub 开源仓库（新标签页）");
+    }
     var sel = document.getElementById("labToolSwitcher");
     if (sel) {
       sel.setAttribute("aria-label", isEn ? "Switch across all 14 interactive labs and micro-simulators" : "切换 14 套交互实验室与微模拟器");
@@ -501,6 +506,16 @@
 
     wrap.appendChild(sel);
 
+    var github = document.createElement("a");
+    github.id = "labGithubLink";
+    github.className = "lab-overview-link lab-github-link hide-in-embed";
+    github.setAttribute("href", GITHUB_REPO_URL);
+    github.setAttribute("target", "_blank");
+    github.setAttribute("rel", "noopener noreferrer");
+    github.setAttribute("aria-label", isEn ? "Open GitHub repository (opens in a new tab)" : "打开 GitHub 开源仓库（新标签页）");
+    github.textContent = "GitHub ↗";
+    wrap.appendChild(github);
+
     // Insert before the rightmost control group if there are >= 2 children, else append
     var children = nav.children || [];
     if (children.length >= 2 && typeof nav.insertBefore === "function") {
@@ -600,6 +615,7 @@
 
   root.LabCore = {
     LAB_TOOLS: LAB_TOOLS,
+    GITHUB_REPO_URL: GITHUB_REPO_URL,
     escHtml: escHtml,
     fmtRich: fmtRich,
     clamp: clamp,

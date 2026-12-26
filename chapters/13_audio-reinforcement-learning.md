@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/13_audio-reinforcement-learning.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，承接[第 12 章（多模态指令微调、反遗忘防线与离线偏好优化）](12_multimodal-sft-and-preference.md)，并联动[第 5 章 §5.2、§5.5](05_tts-speech-generation.md#sec-5-2)流匹配与四维奖励接口、[第 7 章 §7.4](07_audio-understanding-reasoning.md#sec-7-4)声学思维链以及[第 9 章](09_full-duplex-dialogue.md)五态全双工状态机。**零强化学习背景的读者无需折返补课**：**§13.1** 就地建立在线 RL 统一主方程、极简序列决策 MDP、裁剪重要性采样与无 Critic 组内相对优势；首遍主干读者精读 **§13.1～§13.2** 与 **§13.3.4** 即可掌握 GRPO/GSPO、`FlowTTS-GRPO`/`DiffusionNFT`、DiffRO 与多卡显存账，标有 `[★★ 进阶选读]` 的 **§13.3.1～§13.3.3** 留待二遍展开。推荐同步打开 **[浏览器互动实验室 Lab 5（GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室）](../assets/readme/lab/lab05_grpo_diffro_alignment.html)**，试听 **4 段确定性对照音频**（[`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)），并运行 **8 道纯 NumPy 零 GPU 练习（`E13-01`～`E13-08`）**（统一归口 [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py)）。
+> **前置门槛与双轨阅读指引（资料截止：2026-12-25）**：本章属于 **关卡 2b + 3（Gate 2b+3）**，承接[第 12 章（多模态指令微调、反遗忘防线与离线偏好优化）](12_multimodal-sft-and-preference.md)，并联动[第 5 章 §5.2、§5.5](05_tts-speech-generation.md#sec-5-2)流匹配与四维奖励接口、[第 7 章 §7.4](07_audio-understanding-reasoning.md#sec-7-4)声学思维链以及[第 9 章](09_full-duplex-dialogue.md)五态全双工状态机。**零强化学习背景的读者无需折返补课**：**§13.1** 就地建立在线 RL 统一主方程、极简序列决策 MDP、裁剪重要性采样与无 Critic 组内相对优势；首遍主干读者精读 **§13.1～§13.2** 与 **§13.3.4** 即可掌握 GRPO/GSPO、`FlowTTS-GRPO`/`DiffusionNFT`、DiffRO 与多卡显存账，标有 `[★★ 进阶选读]` 的 **§13.3.1～§13.3.3** 留待二遍展开。推荐同步打开 **[浏览器互动实验室 Lab 5（GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室）](../assets/readme/lab/lab05_grpo_diffro_alignment.html)**，试听 **4 段确定性对照音频**（[`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)），并运行 **8 道纯 NumPy 零 GPU 练习（`E13-01`～`E13-08`）**（统一归口 [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py)）。
 
 | 阅读轨道 | 建议覆盖范围 | 配套互动、试听与跳过指引 |
 |---|---|---|
@@ -18,7 +18,7 @@
 | 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
 |---|---|---|---|
 | 在线 RL 统一主方程、MDP 策略梯度、裁剪比率与组相对优势（[§13.1](#sec-13-1)） | 主方程、式 (13-1) ～ 式 (13-3) | 图 123、图 13-SVG | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[`E13-01`](#e13-01) |
-| 在线 GRPO 坍塌、MoE 序列级 GSPO、DiffRO 与音频原生流匹配 RL（[§13.2](#sec-13-2)） | 式 (13-4) ～ 式 (13-11) 及流匹配 RL 方程 | 图 56、图 151、图 57、图 158 | [`E13-01`](#e13-01) ～ [`E13-04`](#e13-04) |
+| 在线 GRPO 坍塌、MoE 序列级 GSPO、DiffRO 与音频原生流匹配 RL（[§13.2](#sec-13-2)） | 式 (13-4) ～ 式 (13-11b) | 图 56、图 151、图 57、图 158 | [`E13-01`](#e13-01) ～ [`E13-04`](#e13-04) |
 | 全双工 DuplexPO、声学锚定 MGRD、后 RLVR RLHF 与分布式显存总账（[§13.3](#sec-13-3)） | 式 (13-12) ～ 式 (13-15) | 图 58、图 124、图 13-SVG-2 | [`E13-05`](#e13-05) ～ [`E13-08`](#e13-08) |
 
 ### 本章核心符号速查（消歧约定）
@@ -604,6 +604,7 @@ d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigm
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
 &= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
+\tag{13-11a}
 $$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |
@@ -632,6 +633,7 @@ r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
 \mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
 &= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
 \end{aligned}
+\tag{13-11b}
 $$
 
 | 符号 | 角色 | 中文人话 | 维度与单位・取值范围 |

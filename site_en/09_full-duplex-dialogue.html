@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -224,13 +224,13 @@ window.MathJax = {
 <tr>
 <td>Moshi, PersonaPlex, MiniCPM-o 4.5 &amp; five open-source timing paradigms (<a href="#sec-9-3">§9.3</a>)</td>
 <td><a class="eq-ref" href="#eq-9-11">Eq. (9-11)</a> – <a class="eq-ref" href="#eq-9-21">Eq. (9-21)</a></td>
-<td><a class="fig-ref" href="#fig-48">Fig. 48</a>, <a class="fig-ref" href="#fig-117">Fig. 117</a>, Fig. 9-SVG</td>
+<td><a class="fig-ref" href="#fig-48">Fig. 48</a>, <a class="fig-ref" href="#fig-117">Fig. 117</a>, <a class="fig-ref" href="#fig-svg_ch09_duplex_paradigms">Fig. 9-SVG-1</a></td>
 <td><a href="#e09-09"><code>E09-09</code></a> – <a href="#e09-15"><code>E09-15</code></a></td>
 </tr>
 <tr>
 <td>CTMC hazard rates, 256-state VAP, FDB frontier &amp; licensing (<a href="#sec-9-4">§9.4–§9.5</a>)</td>
 <td><a class="eq-ref" href="#eq-9-22">Eq. (9-22)</a> – <a class="eq-ref" href="#eq-9-25">Eq. (9-25)</a></td>
-<td><a class="fig-ref" href="#fig-49">Fig. 49</a>, Fig. 9-SVG-2</td>
+<td><a class="fig-ref" href="#fig-49">Fig. 49</a>, <a class="fig-ref" href="#fig-svg_ch09_ctmc_vap_windows">Fig. 9-SVG-2</a></td>
 <td><a href="#e09-16"><code>E09-16</code></a> – <a href="#e09-18"><code>E09-18</code></a></td>
 </tr>
 </tbody>
@@ -820,7 +820,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>FireRedVAD</strong> (<code>2603.10420</code>)</td>
-<td><strong><code>0.6M</code> DFSMN</strong> (ONNX, streaming/offline)</td>
+<td><strong><code>0.6M</code> DFSMN</strong> (Deep Feedforward Sequential Memory Network; ONNX, streaming/offline)</td>
 <td>Lightweight acoustic VAD + AED, <strong><code>97.57%</code> F1</strong></td>
 <td>Very high (robust in Chinese &amp; noise)</td>
 <td><strong><code>Apache-2.0</code></strong> (clean drop-in for TEN)</td>
@@ -1095,7 +1095,7 @@ $$</p>
 <td><strong>Raw audio chunks</strong> (<code>320 ms</code>) + speak state</td>
 <td>Chunk streaming</td>
 <td>Retractable pre-drafting, backchannel vs. barge-in</td>
-<td><strong>FACL v1.0/1.1</strong> (free <code>&lt; USD 500k</code>, no hosted services)</td>
+<td><strong>FACL v1.0/1.1</strong> (Fish Audio Community License; free <code>&lt; USD 500k</code>, no hosted services)</td>
 </tr>
 <tr>
 <td><strong>TEN Turn Detection</strong></td>
@@ -1106,7 +1106,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>AssemblyAI Univ.-Strm.</strong></td>
-<td>Joint audio + semantic CSR</td>
+<td>Joint audio + semantic Conversational Speech Recognition (CSR)</td>
 <td><code>&lt; 300 ms</code></td>
 <td>Iterative <code>Turn</code> + mid-entity protection (e.g. OTPs)</td>
 <td>Closed commercial API</td>
@@ -1128,12 +1128,12 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-9-2-3">9.2.3 Frontend Echo Interface, Playback Rollback &amp; 2026 Dynamic Control</h3>
-<p>In speakerphone or hands-free deployments, enabling full-duplex barge-in requires placing <strong>client-side Acoustic Echo Cancellation (AEC)</strong> right at the hardware clock boundary and upstream of neural denoisers. Denoisers such as DeepFilterNet 1/2/3 and DTLN lack a far-end speaker reference and cannot replace AEC, whereas neural echo canceller <strong>DTLN-aec</strong> (<code>arXiv:2010.14337</code>, MIT) can complement WebRTC AEC3. Client NLMS AEC, Geigel double-talk freezing, and Chromium Bug 687574 live in <a href="10_voice-agent-engineering.html#sec-10-3-3">Chapter 10 §10.3.3</a>, while faster-than-real-time "phantom context" truncation protocols (OpenAI <code>conversation.item.truncate</code> and Twilio <code>clear</code> + <code>mark</code>) live in <a href="10_voice-agent-engineering.html#sec-10-3-2">Chapter 10 §10.3.2</a>.</p>
+<p>In speakerphone or hands-free deployments, enabling full-duplex barge-in requires placing <strong>client-side Acoustic Echo Cancellation (AEC)</strong> right at the hardware clock boundary and upstream of neural denoisers. Denoisers such as DeepFilterNet 1/2/3 and DTLN lack a far-end speaker reference and cannot replace AEC, whereas neural echo canceller <strong>DTLN-aec</strong> (<code>arXiv:2010.14337</code>, MIT) can complement WebRTC AEC3. Client Normalized Least Mean Squares (NLMS) AEC, Geigel double-talk freezing, and Chromium Bug 687574 live in <a href="10_voice-agent-engineering.html#sec-10-3-3">Chapter 10 §10.3.3</a>, while faster-than-real-time "phantom context" truncation protocols (OpenAI <code>conversation.item.truncate</code> and Twilio <code>clear</code> + <code>mark</code>) live in <a href="10_voice-agent-engineering.html#sec-10-3-2">Chapter 10 §10.3.2</a>.</p>
 <p>Before inspecting <a class="fig-ref" href="#fig-150">Figure 150</a>, readers skipping optional §9.4 on a first pass only need one plain-English anchor for <strong>VAP (Voice Activity Projection)</strong>: <strong>instead of waiting out silent seconds, VAP listens to live pitch and rhythm to forecast who will speak over the next <code>2.0 s</code>, telling the system right at a pause whether to <code>Hold</code> or <code>Shift</code> (full 256-state equations appear in §9.4)</strong>. Placing the physical AEC fence beside the predictive VAP fence clarifies how they relay control:</p>
 <figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures_en/fig150_concept_aec_loop_vap_heatmap.png" title="Open full-size figure"><img loading="lazy" alt="Figure 150 Full-duplex physical defense and future prediction: (a) acoustic echo cancellation AEC loop and (b) VAP next 2.0 s probability heatmap" src="../figures_en/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>Figure 150 Full-duplex physical defense and future prediction: (a) acoustic echo cancellation AEC loop and (b) VAP next 2.0 s probability heatmap</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-150">Figure 150</a> in three steps</strong>:</p>
 <ol>
-<li><strong>Trace panel <code>(a)</code>'s physical AEC loop</strong>: Far-end speaker reference $x(t)$ passes through room impulse response $h(t)$ into microphone signal $y(t) = s(t) + h * x(t)$; adaptive filter $\hat{h}(t)$ subtracts the echo to produce clean residual $e(t) \approx s(t)$ for VAD (<code>ERLE &gt; 25 dB</code>), severing the self-interruption loop.</li>
+<li><strong>Trace panel <code>(a)</code>'s physical AEC loop</strong>: Far-end speaker reference $x(t)$ passes through room impulse response $h(t)$ into microphone signal $y(t) = s(t) + h * x(t)$; adaptive filter $\hat{h}(t)$ subtracts the echo to produce clean residual $e(t) \approx s(t)$ for VAD (Echo Return Loss Enhancement <code>ERLE &gt; 25 dB</code>), severing the self-interruption loop.</li>
 <li><strong>Read panel <code>(b)</code>'s VAP future heatmap</strong>: The grid plots marginal speaking probabilities across four future windows for both parties, while the <code>0.91</code> badge illustrates a separate joint hold probability. Because windows correlate strongly, joint hold probability cannot be multiplied from marginals—see optional §9.4 for the exact 256-state joint Softmax.</li>
 <li><strong>Note how both fences cooperate along the bottom bar</strong>: AEC first removes the agent's own voice to prevent self-barge-in, and VAP then looks 2 seconds ahead to separate hesitation from turn handoffs.</li>
 </ol>
@@ -1565,8 +1565,8 @@ $$</p>
 <p id="eq-9-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{9-21}$$</p>
 <p>Plugging in <code>E09-15</code> ($T_{\mathrm{tool}}=1{,}400\ \mathrm{ms},\ T_{\mathrm{TTFP}}=180\ \mathrm{ms},\ T_{\mathrm{hold}}=1{,}100\ \mathrm{ms}$): serial blocking leaves <code>1,580.0 ms</code> of silence, whereas <a class="eq-ref" href="#eq-9-21">Eq. (9-21)</a> cuts parallel dead air to <strong><code>480.0 ms</code></strong> (<code>69.62%</code> reduction). Dispatching the tool during first-packet wait trims the residual to <code>120 ms</code> (<code>300 ms</code> total); always audit production logs for the actual tool dispatch timestamp.</p>
 </details>
-<p><img alt="Figure 9-SVG Side-by-side timeline comparison of five open-source full-duplex timing paradigms" src="../figures_en/svg/svg_ch09_duplex_paradigms.svg" /></p>
-<p><strong>Three questions to read Figure 9-SVG</strong>:</p>
+<figure id="fig-svg_ch09_duplex_paradigms" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch09_duplex_paradigms.svg" title="Open full-size figure"><img alt="Figure 9-SVG-1: Side-by-side timeline comparison of five open-source full-duplex timing paradigms" src="../figures_en/svg/svg_ch09_duplex_paradigms.svg" /></a><figcaption>Figure 9-SVG-1: Side-by-side timeline comparison of five open-source full-duplex timing paradigms</figcaption></figure>
+<p><strong>Three questions to read <a class="fig-ref" href="#fig-svg_ch09_duplex_paradigms">Figure 9-SVG-1</a></strong>:</p>
 <ol>
 <li><strong>Which five open-source paradigms share this <code>0–1,000 ms</code> linear timeline (1:1 with Table 9-1 below)?</strong> Top to bottom: <code>① Freeze-Omni</code> (L1 zero text weight drift + dual buffers and 3-state head, <code>370–953 ms</code>), <code>② Moshi / PersonaPlex-7B</code> (L2 <code>12.5 Hz</code> parallel dual streams + Inner Monologue, PersonaPlex release <code>170 ms</code> / experimental <code>70 ms</code>), <code>③ SyncLLM</code> (L2 <code>200 ms</code> wall-clock lookahead slots), <code>④ MiniCPM-o 4.5</code> (L2 <code>1 Hz</code> audiovisual TDM macro-slices + <code>&lt;SPEAK&gt;/&lt;LISTEN&gt;</code> gate, <code>&lt;12 GiB</code> edge), and <code>⑤ SALMONN-omni / VoiceChat</code> (L2 codec-free thinking state and parallel tool smooth turns).</li>
 <li><strong>After the red dashed user barge-in line at <code>t = 400 ms</code>, how does each track yield and pivot?</strong> Freeze-Omni detects barge-in via its dual buffer and 3-state head before writing a fresh frozen-LLM reply; Moshi / PersonaPlex-7B yields within <code>70/170 ms</code> and pivots via Inner Monologue; SyncLLM switches at slot 3 end and answers in slot 4; MiniCPM-o 4.5 triggers <code>&lt;LISTEN&gt;</code> via its fast interrupt path before interleaving a new <code>&lt;SPEAK&gt;</code> slice; SALMONN-omni / VoiceChat pivots through <code>thinking</code> or concurrent tool dispatch into a smooth new turn.</li>
@@ -1627,8 +1627,8 @@ $$</p>
 <hr />
 <h2 id="sec-9-4">9.4 <code>[★★ Second-Pass Advanced]</code> Continuous-Time Markov Turn Hazards &amp; Voice Activity Projection (VAP)</h2>
 <p>A discrete five-state FSM ships quickly, yet asking <strong>"at millisecond $t$ into a pause, how do the competing probabilities of user continuation vs. system takeover evolve continuously?"</strong> calls for <strong>Continuous-Time Markov Chains (CTMCs)</strong> and self-supervised <strong>Voice Activity Projection (VAP)</strong>. The core intuition is <strong>racing random alarm clocks</strong>: dual-channel activity simplifies to four states (mutual silence, user only, system only, double-talk), and each state hangs an independent exponential alarm clock toward every reachable neighbor at hazard rate $\lambda_{ij}$—the higher the rate, the more impatient the clock, and whichever rings first dictates the next jump. VAP then trains a neural network on live prosody to forecast all 256 joint states over the next <code>2.0 s</code>.</p>
-<p><img alt="Figure 9-SVG-2 Four-State CTMC Hazard Loop and VAP 256-State Non-Uniform Window Encoding" src="../figures_en/svg/svg_ch09_ctmc_vap_windows.svg" /></p>
-<p><strong>Two questions to read Figure 9-SVG-2</strong>:</p>
+<figure id="fig-svg_ch09_ctmc_vap_windows" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch09_ctmc_vap_windows.svg" title="Open full-size figure"><img alt="Figure 9-SVG-2 Four-State CTMC Hazard Loop and VAP 256-State Non-Uniform Window Encoding" src="../figures_en/svg/svg_ch09_ctmc_vap_windows.svg" /></a><figcaption>Figure 9-SVG-2 Four-State CTMC Hazard Loop and VAP 256-State Non-Uniform Window Encoding</figcaption></figure>
+<p><strong>Two questions to read <a class="fig-ref" href="#fig-svg_ch09_ctmc_vap_windows">Figure 9-SVG-2</a></strong>:</p>
 <ol>
 <li><strong>How does panel <code>(a)</code>'s four-state rate loop read off the <code>0.222 s</code> silence dwell and <code>66.7%</code> system takeover?</strong> Two arrows leave top node <code>0:(0,0)</code> Mutual Silence: <code>3.0 s^-1</code> to System Only and <code>1.5 s^-1</code> to User Only, giving total exit rate <code>4.5 s^-1</code> and mean sojourn <code>1/4.5 = 0.222 s</code>. In this two-clock race, system takeover wins with probability <code>3.0 / 4.5 = 66.7%</code>; similarly, bottom node <code>3:(1,1)</code> Double-Talk exits at <code>5.0 s^-1</code>, with user barge-in winning <code>2.8 / 5.0 = 56.0%</code> and mutual drop at dashed $\lambda_{30} = 0.2$.</li>
 <li><strong>How does panel <code>(b)</code> pack the next <code>2.0 s</code> into <code>0..255</code> and split it into <code>115 / 26 / 115</code> states?</strong> Four bins grow from <code>0.2</code> to <code>0.4</code>, <code>0.6</code>, and <code>0.8 s</code>—fine near $t$ for crisp immediate handoffs, wider farther out for macro floor trends. User bits occupy low bits <code>0..3</code> and system bits occupy high bits <code>4..7</code>, so system-only activity in the last three bins encodes to $s = 224$; duration-weighted sums partition all 256 states into <code>115</code> Hold, <code>26</code> Tie, and <code>115</code> Shift states (<code>P_shift = 0.9074</code> vs. <code>P_hold = 0.0570</code> in <code>E09-18</code>).</li>
@@ -1700,7 +1700,7 @@ $$</p>
 </table></div>
 <p>Degenerate check: a 2-state chain $\mathbf{Q}_2=\begin{pmatrix}-a&a\\b&-b\end{pmatrix}$ has closed form $p_0(t)=\frac{b+ae^{-(a+b)t}}{a+b}$, matching the numerical solver to 6 decimal places at $t=0.40\ \mathrm{s}$.</p>
 <p><strong>Part 3 · 256-State Joint VAP Projection (<code>arXiv:2205.09812</code>, Eq. 9-25)</strong>: VAP partitions the upcoming <code>2.0 s</code> into 4 growing non-uniform bins (<code>0.2 / 0.4 / 0.6 / 0.8 s</code>—tight near $t$ for immediate handoff precision, wider farther out for macro floor trends) and encodes both speakers' 8 bits under one joint 256-way Softmax, avoiding 8 independent Sigmoids that misestimate mutual exclusion without manual turn labels.</p>
-<p>User bins take the low 4 bits ($2^0\dots 2^3$, spanning <code>0..15</code>), while system bins shift up by 4 bits—multiplying by $16 = 2^4$—to form one unique integer $s=\sum_{k=0}^3 2^k(u_k+16v_k) \in \{0,\dots,255\}$. For example, in Figure 9-SVG-2(b), silent user $u=(0,0,0,0)$ with system active on the last three bins $v=(0,1,1,1)$ evaluates by hand to $s = 0 + 16\times(2^1 + 2^2 + 2^3) = 16\times(2+4+8) = \mathbf{224}$ (likewise user last three = <code>14</code>, system all four = <code>240</code>, system first three = <code>112</code>, user first three/all four = <code>7</code>/<code>15</code>). Comparing duration-weighted active time partitions all 256 states into <code>115</code> shift states, <code>115</code> hold states, and <code>26</code> tie states; in its Figure 4a binary SHIFT/HOLD test, the original paper restricts each side to 4 single-speaker states with the last two bins active:</p>
+<p>User bins take the low 4 bits ($2^0\dots 2^3$, spanning <code>0..15</code>), while system bins shift up by 4 bits—multiplying by $16 = 2^4$—to form one unique integer $s=\sum_{k=0}^3 2^k(u_k+16v_k) \in \{0,\dots,255\}$. For example, in <a class="fig-ref" href="#fig-svg_ch09_ctmc_vap_windows">Figure 9-SVG-2</a>(b), silent user $u=(0,0,0,0)$ with system active on the last three bins $v=(0,1,1,1)$ evaluates by hand to $s = 0 + 16\times(2^1 + 2^2 + 2^3) = 16\times(2+4+8) = \mathbf{224}$ (likewise user last three = <code>14</code>, system all four = <code>240</code>, system first three = <code>112</code>, user first three/all four = <code>7</code>/<code>15</code>). Comparing duration-weighted active time partitions all 256 states into <code>115</code> shift states, <code>115</code> hold states, and <code>26</code> tie states; in its Figure 4a binary SHIFT/HOLD test, the original paper restricts each side to 4 single-speaker states with the last two bins active:</p>
 <p id="eq-9-25" class="equation-anchor">$$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p_{\mathrm{VAP}, s}(t), \qquad P_{\mathrm{hold}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}} p_{\mathrm{VAP}, s}(t) \tag{9-25}$$</p>
 <p>Here $u_k, v_k \in \{0, 1\}\ (k \in \{0, 1, 2, 3\})$ denote binary user and system activity in future bin $k$; $p_{\mathrm{VAP}, s}(t) \in [0, 1]$ is the joint Softmax probability of state $s \in \{0, \dots, 255\}$ at time $t$ ($\sum_{s=0}^{255} p_{\mathrm{VAP}, s}(t) = 1$); and $|\mathcal{S}_{\mathrm{sys}>\mathrm{usr}}| = |\mathcal{S}_{\mathrm{usr}>\mathrm{sys}}| = 115$ (plus <code>26</code> ties), yielding $P_{\mathrm{shift}}(t), P_{\mathrm{hold}}(t) \in [0, 1]$.</p>
 <p>In <code>E09-18</code>, the uniform limit gives $P_{\mathrm{shift}}=P_{\mathrm{hold}}=115/256=0.449219$ and $P_{\mathrm{tie}}=26/256=0.101562$. In the TRP handoff scene, $P_{\mathrm{shift}}=\mathbf{0.907412}$ dominates $P_{\mathrm{hold}}=0.057039$ (tie <code>0.035549</code>), flipping symmetrically in the mid-clause hold scene with exact sum <code>1.000000</code>.</p>
@@ -2205,7 +2205,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

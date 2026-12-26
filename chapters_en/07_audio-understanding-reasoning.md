@@ -185,7 +185,7 @@ Five Pareto anchors follow; the full 20+ model Matrix 4 lives in [`ecosystem.htm
 | **Gemini 3.1 Pro** (Closed) | 81.1 (test-mini) | **72.2** | **83.7** | `2604.15804`; multi-hop reasoning & anti-shortcut leader |
 | **Audio-DeepThinker** (Open) | **78.5** (v05.15) | — | **74.0** | `2604.18187`; Interspeech 2026 winner, 2-stage reasoning |
 | **Fun-Audio-Chat-30B-A3B** (Open) | 77.9 | 59.9 | — | `2512.20156` (Apache-2.0); 5 Hz dual-resolution workhorse |
-| **Step-Audio-R1** (32B Open) | 77.7 | — | — | `2511.15848`; MGRD acoustic grounding, `Big-Bench Audio 98.7%` |
+| **Step-Audio-R1** (32B Open) | 77.7 | — | — | `2511.15848`; Modality-Grounded Reasoning Distillation (MGRD) acoustic grounding, `Big-Bench Audio 98.7%` |
 
 ![Figure 36: 2025–2026 LALM Comparison on MMAU & MMAR and Step-Audio-R1 Five-Task Reasoning Jump](../figures_en/fig36_ch07_mmau_mmar_leaderboard.png)
 

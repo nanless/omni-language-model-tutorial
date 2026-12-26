@@ -8,7 +8,7 @@
 
 本章作为前沿专题，系统剖析第 1 章确立的**范式 F（Paradigm F）**，从两个正交维度突破上述束缚。第一条路线取消离散量化瓶颈，让语言模型直接预测连续声学潜向量，代表系统涵盖 **MELLE、Kyutai CALM / Pocket-TTS、AudioCALM、MingTok-Audio、Microsoft VibeVoice（及流式线 Realtime-0.5B）与 OpenBMB VoxCPM2**。第二条路线把自回归主干替换为双向**吸收态掩码离散扩散模型（MDM / dLLM）**与流式**块扩散（Block Diffusion）**，代表系统包括 **DIFFA / DIFFA-2、LLaDA-TTS、OmniVoice、Chatterbox-Flash、Omni-Diffusion** 及扩散偏好对齐算法 **VRPO**。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 的连续流匹配（OT-CFM）与掩码 TTS，第 12～13 章的离线偏好优化 DPO，以及第 14 章的少步流蒸馏思想。
+> **前置门槛与双轨阅读指引（资料截止：2026-12-25）**：本章属于 **关卡 3（Gate 3）**，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2) 的连续流匹配（OT-CFM）与掩码 TTS，第 12～13 章的离线偏好优化 DPO，以及第 14 章的少步流蒸馏思想。
 >
 > - **算法与架构工程师主干**：§17.1 → §17.2（连续潜空间与 $\sigma$-VAE 双级香农走廊、LSD 与非对称 VAE）→ §17.3（吸收态离散扩散、块扩散与 VRPO）→ §17.5，首遍可跳过标有 `[★★ 进阶选读]` 的 §17.4 与[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)。
 > - **前沿研究者全章深读**：通读全章并联动[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2)的连续时间生成元完整证明；全部 14 道零 GPU 纯 NumPy 实验位于 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，6 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 导出。

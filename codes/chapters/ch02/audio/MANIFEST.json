@@ -1,12 +1,12 @@
 {
   "generator_inputs": {
     "assets/audio/real_voice/downloaded/zh_female_clean.wav": "6f72a391456192ef42e55e3cbdcc867d7a833508b0fe7a76fe9e6a3236508423",
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch00/real_audio_loader.py": "b9cf352773b315d059a6516636e53859753e7691e15209db158e29bb80724662",
     "codes/chapters/ch02/core/stft_mel.py": "26619f2bab36270dfeae54776f4d8be38c5bd6b9d5de5b395a6747adf15530cf",
-    "codes/chapters/ch02/examples/generate_ch02_audio.py": "3f2087fed9bb168fd4c028faf7ab8c38c64d262262cc58a4a3d602398d569ddd"
+    "codes/chapters/ch02/examples/generate_ch02_audio.py": "fbfe5268f5f0a79af861c0220df6869a0aa75867b8b28afff2df422353d1f5e6"
   },
   "schema_version": "1.0",
   "chapter": "ch02",

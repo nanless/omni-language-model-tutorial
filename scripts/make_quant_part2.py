@@ -598,7 +598,7 @@ def make_fig47_ch09_vad_vs_eot_roc() -> tuple[Path, dict[str, Any]]:
 
     ax = axes[0]
     ax.plot([0, 1], [0, 1], color="#888888", linestyle=":", linewidth=1.1, label="随机猜测 ($\\mathrm{AUC}=0.50$)")
-    ax.plot(fpr_v, tpr_v, color=PALETTE["rust"], linewidth=2.1,
+    ax.plot(fpr_v, tpr_v, color=PALETTE["rust"], linewidth=2.1, linestyle="-.",
             label=f"纯声学 VAD 静音计时 ($\\mathrm{{AUC}}={auc_v:.4f}$)")
     ax.plot(fpr_p, tpr_p, color=PALETTE["ochre"], linewidth=2.0, linestyle="--",
             label=f"声学 + 韵律 $f_0$/能量 ($\\mathrm{{AUC}}={auc_p:.4f}$)")
@@ -649,7 +649,7 @@ def make_fig47_ch09_vad_vs_eot_roc() -> tuple[Path, dict[str, Any]]:
     ax.annotate("低置信句中停顿\n自动放宽至 $>900$ ms\n避免抢话",
                 xy=(0.15, adaptive_eot_timeout_ms(0.15)), xytext=(0.25, 860), fontsize=8.2, color="#8A5D10",
                 arrowprops={"arrowstyle": "->", "color": "#8A5D10", "lw": 1.0})
-    add_better_corner(ax, "down-right", "↘ 越右下接话越快", xy=(0.97, 0.04))
+    add_better_corner(ax, "down-right", "↘ 越右下接话越快", xy=(0.68, 0.04))
 
     ax.set_xlim(0.0, 1.02)
     ax.set_ylim(60, 1340)
@@ -689,9 +689,9 @@ def make_fig48_ch09_personaplex_kv_prefill() -> tuple[Path, dict[str, Any]]:
 
     ax = axes[0]
     ax.axvspan(139.84, 163.84, color=PALETTE["rust"], alpha=0.14, label="FIFO 淘汰系统提示区 (139.84–163.84 s)")
-    ax.plot(t_sec, voice_sim_pin, color=PALETTE["teal"], linewidth=2.4, label="KV 钉住：音色余弦相似度")
+    ax.plot(t_sec, voice_sim_pin, color=PALETTE["teal"], linewidth=2.4, marker="o", markevery=36, markersize=4.4, label="KV 钉住：音色余弦相似度")
     ax.plot(t_sec, persona_adh_pin, color=PALETTE["blue"], linewidth=2.0, linestyle="--", label="KV 钉住：角色人设遵循率")
-    ax.plot(t_sec, voice_sim_fifo, color=PALETTE["rust"], linewidth=2.3, label="普通 FIFO：音色漂移坍塌")
+    ax.plot(t_sec, voice_sim_fifo, color=PALETTE["rust"], linewidth=2.3, linestyle=(0, (6, 2)), marker="^", markevery=36, markersize=4.6, label="普通 FIFO：音色漂移坍塌")
     ax.plot(t_sec, persona_adh_fifo, color=PALETTE["ochre"], linewidth=2.0, linestyle="-.", label="普通 FIFO：人设指令遗忘")
     ax.annotate("对话 139.84～163.84 s\n逐步逐出 300 个提示槽",
                 xy=(151.84, 0.72), xytext=(228, 0.74), fontsize=8.1, color=PALETTE["rust"],
@@ -1025,22 +1025,22 @@ def make_fig51_ch10_plc_hfp_spectrum_loss() -> tuple[Path, dict[str, Any]]:
     ax.plot(plr, pesq_zero, marker="^", linewidth=2.0, color=PALETTE["rust"], linestyle=":", label="无 PLC 静音插空 (未压缩 PCM 基线)")
     ax.axhline(3.0, color="#666666", linestyle="-.", linewidth=1.1)
     ax.annotate("0% 丢包起点差：未压缩 PCM (4.40)\nvs. 有损 Opus 编码基线 (4.25)",
-                xy=(0.0, 4.38), xytext=(2.4, 4.50), ha="left", va="center",
-                fontsize=8.0, color=PALETTE["slate"],
+                xy=(0.0, 4.38), xytext=(0.25, 1.48), ha="left", va="center",
+                fontsize=7.9, color=PALETTE["slate"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FFFFFF", "edgecolor": PALETTE["slate"], "lw": 0.65})
     ax.annotate("可懂度警戒线\n$\\mathrm{PESQ}=3.0$", xy=(17.2, 3.0), xytext=(15.5, 2.02), ha="center",
                 fontsize=8.2, color="#444444",
                 arrowprops={"arrowstyle": "->", "color": "#555555", "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FFFFFF", "edgecolor": "#888888", "lw": 0.6})
-    add_better_corner(ax, "up", "↑ PESQ 越高越清晰", xy=(0.97, 0.78))
+    add_better_corner(ax, "up", "↑ PESQ 越高越清晰", xy=(0.97, 0.67))
     ax.set_xlim(-0.5, 20.6)
-    ax.set_ylim(1.0, 4.88)
+    ax.set_ylim(1.0, 5.88); ax.set_yticks([1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5])
     ax.set_xlabel("20 ms 音频包随机丢包率（%）")
     ax.set_ylabel("语音重建感知质量 PESQ-WB")
     ax.set_title("(a) 20 ms 丢包隐藏（PLC）策略在弱网下的质量退化", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
-    ax.legend(loc="lower left", fontsize=8.0, frameon=True)
+    ax.legend(loc="upper right", fontsize=7.9, frameon=True)
 
     # (b) Bluetooth HFP 8k/16k & PSTN 3.4 kHz brick-wall spectral cutoff on 4.5-6.6 kHz fricatives
     ax = axes[1]
@@ -1060,7 +1060,7 @@ def make_fig51_ch10_plc_hfp_spectrum_loss() -> tuple[Path, dict[str, Any]]:
                label="擦音 /s/ /f/ /sh/ 频带 (4.5–6.6 kHz)")
     ax.plot(freqs, psd_wb, color=PALETTE["teal"], linewidth=2.3, label="WebRTC Opus 24 kHz 宽带 (100% 留存)")
     ax.plot(freqs, psd_msbc, color=PALETTE["blue"], linewidth=2.0, linestyle="--", label="蓝牙 HFP 16 kHz mSBC (7 kHz 截断)")
-    ax.plot(freqs, psd_pstn, color=PALETTE["rust"], linewidth=2.3, label="PSTN G.711 / 蓝牙 CVSD (3.4 kHz 砖墙)")
+    ax.plot(freqs, psd_pstn, color=PALETTE["rust"], linewidth=2.3, linestyle="-.", marker="^", markevery=60, markersize=4.4, label="PSTN G.711 / 蓝牙 CVSD (3.4 kHz 砖墙)")
     ax.axvline(3.4, color=PALETTE["rust"], linestyle=":", linewidth=1.5)
     ax.text(3.48, -6.0, "3.4 kHz 窄带砖墙", ha="left", va="top", fontsize=8.1, fontweight="bold",
             color=PALETTE["rust"], bbox={"boxstyle": "round,pad=0.15", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
@@ -6685,7 +6685,7 @@ def make_fig163_ch17_mcadams_zplane_privacy_pareto() -> tuple[Path, dict[str, An
 
     # Clean inset in lower-left quadrant showing spectral envelope shift |1/A(e^jw)|
     f_env = np.linspace(100.0, 5200.0, 220)
-    ins = ax.inset_axes([0.16, 0.16, 0.26, 0.21])
+    ins = ax.inset_axes([0.24, 0.13, 0.23, 0.19])
     ins.set_facecolor("#FFFFFF")
     ins.set_zorder(10)
     ins.patch.set_alpha(1.0)
@@ -6697,8 +6697,8 @@ def make_fig163_ch17_mcadams_zplane_privacy_pareto() -> tuple[Path, dict[str, An
     ins.set_xticks([1, 3, 5])
     ins.set_yticks([-20, 0])
     ins.tick_params(labelsize=8.0)
-    ins.set_title("谱包络 $|1/\\tilde{A}|$ (dB, kHz)", fontsize=8.0, pad=2,
-                  bbox={"boxstyle": "round,pad=0.08", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.94})
+    ins.set_title("谱包络 $|1/\\tilde{A}|$ (dB, kHz)", fontsize=7.6, pad=2,
+                  bbox={"boxstyle": "round,pad=0.06", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.94})
     ins.grid(True, alpha=0.4)
 
     ax.set_aspect("equal", adjustable="box")
@@ -6739,9 +6739,9 @@ def make_fig163_ch17_mcadams_zplane_privacy_pareto() -> tuple[Path, dict[str, An
     ax.scatter([0.82], [eer_82], color=PALETTE["teal"], s=68, edgecolor="#111111", zorder=7)
     ax_r.scatter([0.82], [util_82], color=PALETTE["blue"], s=62, edgecolor="#111111", zorder=7)
     ax.annotate(f"甜点 $\\alpha=0.82$ (E16-13)：\n无知 EER {eer_82:.1f}% ｜ 效用 {util_82:.1f}%",
-                xy=(0.82, eer_82), xytext=(1.00, 62.0), ha="center",
-                fontsize=8.2, fontweight=600, color=PALETTE["teal"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
+                xy=(0.82, eer_82), xytext=(1.01, 97.5), ha="center",
+                fontsize=8.1, fontweight=600, color=PALETTE["teal"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0, "connectionstyle": "arc3,rad=0.18"},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
     ax.annotate(f"固定 $\\alpha$ 遭知情重训：\nEER 骤跌至 {eer_inf_82:.1f}%\n（须随机化 $\\alpha$!）",
                 xy=(0.82, eer_inf_82), xytext=(1.35, 25.5), ha="right", va="center",
@@ -6749,9 +6749,9 @@ def make_fig163_ch17_mcadams_zplane_privacy_pareto() -> tuple[Path, dict[str, An
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.set_xlim(0.64, 1.36)
-    ax.set_ylim(-4, 134)
+    ax.set_ylim(-4, 146)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
-    ax_r.set_ylim(58, 122)
+    ax_r.set_ylim(58, 128)
     ax_r.set_yticks([60, 70, 80, 90, 100])
     ax.set_xlabel("McAdams 极点弯曲系数 $\\alpha$（$\\alpha=1$ 为原声）")
     ax.set_ylabel("ASV 等错误率 EER（%，左轴，越高越隐私）")

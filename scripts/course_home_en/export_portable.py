@@ -187,7 +187,7 @@ def portable(template: str, css: str, script: str) -> str:
     if cutoff_end == -1:
         raise ValueError("Unterminated .course-cutoff-note in portable EN body")
     license_note = (
-        '\n      <p class="course-license-note" style="margin:10px 0 0;font-size:.82rem;color:#C8C3B8;">'
+        '\n      <p class="course-license-note">'
         f'Dual License: Original code and scripts are licensed under <a href="{escape(BLOB + "LICENSE", quote=True)}">MIT</a>; '
         f'original text, handbooks, and teaching figures under <a href="{escape(BLOB + "LICENSE-DOCS", quote=True)}">CC BY-NC-SA 4.0</a>. '
         f'Third-party components and real audio assets retain their original licenses—see <a href="{escape(BLOB + "THIRD_PARTY.md", quote=True)}">THIRD_PARTY.md</a>.</p>'
@@ -199,17 +199,28 @@ def portable(template: str, css: str, script: str) -> str:
         + body[len(root_open):-len("</div>\n")]
         + "</main>\n"
     )
+    theme_prepaint = (
+        "<script>(function(){try{"
+        "var t=localStorage.getItem('omni_tutorial_theme');"
+        "if(t!=='dark'&&t!=='light'){"
+        "t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';"
+        "}"
+        "document.documentElement.dataset.theme=t;"
+        "}catch(e){}})();</script>"
+    )
     rendered = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Omni &amp; Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents</title>
+{theme_prepaint}
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}}
 .skip-link{{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
   padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px));text-decoration:none;font-weight:700}}
 .skip-link:focus{{transform:none}}
+[data-theme="dark"] .skip-link{{background:#171D25;color:#EAE6DC;border-color:#F07A6A}}
 {css}</style>
 </head>
 <body>

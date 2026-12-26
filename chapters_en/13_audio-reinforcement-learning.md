@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/13_audio-reinforcement-learning.md) ｜ **English**
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 2b + 3**, continuing from [Chapter 12 (Multimodal Instruction Tuning, Anti-Forgetting Defenses & Offline Preference Optimization)](12_multimodal-sft-and-preference.md) and connecting [Chapter 5 §5.2 and §5.5](05_tts-speech-generation.md#sec-5-2) on flow matching and four-dimensional reward interfaces, [Chapter 7 §7.4](07_audio-understanding-reasoning.md#sec-7-4) on acoustic chains of thought, and [Chapter 9](09_full-duplex-dialogue.md) on the five-state full-duplex machine. **Readers with zero reinforcement learning background do not need to detour**: **§13.1** establishes the unified online RL master equation, minimal sequential-decision MDP, clipped importance sampling, and critic-free group-relative advantages on the spot. First-pass core readers should study **§13.1–§13.2** and **§13.3.4** to master GRPO/GSPO, `FlowTTS-GRPO`/`DiffusionNFT`, DiffRO, and multi-GPU VRAM accounting, leaving **§13.3.1–§13.3.3** marked `[★★ Advanced]` for a second pass. Open **[Browser Interactive Lab 5 (GRPO/GSPO, DiffRO & WER Prosody Alignment Lab)](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** alongside your reading, listen to the **4 deterministic comparative audio clips** ([`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)), and run the **8 pure-NumPy zero-GPU exercises (`E13-01`–`E13-08`)** consolidated in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide (as of 2026-12-25)**: This chapter sits at **Gate 2b + 3**, continuing from [Chapter 12 (Multimodal Instruction Tuning, Anti-Forgetting Defenses & Offline Preference Optimization)](12_multimodal-sft-and-preference.md) and connecting [Chapter 5 §5.2 and §5.5](05_tts-speech-generation.md#sec-5-2) on flow matching and four-dimensional reward interfaces, [Chapter 7 §7.4](07_audio-understanding-reasoning.md#sec-7-4) on acoustic chains of thought, and [Chapter 9](09_full-duplex-dialogue.md) on the five-state full-duplex machine. **Readers with zero reinforcement learning background do not need to detour**: **§13.1** establishes the unified online RL master equation, minimal sequential-decision MDP, clipped importance sampling, and critic-free group-relative advantages on the spot. First-pass core readers should study **§13.1–§13.2** and **§13.3.4** to master GRPO/GSPO, `FlowTTS-GRPO`/`DiffusionNFT`, DiffRO, and multi-GPU VRAM accounting, leaving **§13.3.1–§13.3.3** marked `[★★ Advanced]` for a second pass. Open **[Browser Interactive Lab 5 (GRPO/GSPO, DiffRO & WER Prosody Alignment Lab)](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** alongside your reading, listen to the **4 deterministic comparative audio clips** ([`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)), and run the **8 pure-NumPy zero-GPU exercises (`E13-01`–`E13-08`)** consolidated in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py).
 
 | Reading Track | Recommended Coverage | Interactive Lab, Audio & Skip Guidance |
 |---|---|---|
@@ -18,7 +18,7 @@ This chapter unfolds along three threads—building an online RL foundation via 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Online RL Master Equation, MDP Policy Gradient, Clipped Ratios & Group Advantage ([§13.1](#sec-13-1)) | Master Eq., Eqs. (13-1)–(13-3) | Fig. 123, Fig. 13-SVG | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), [`E13-01`](#e13-01) |
-| Online GRPO Collapse, MoE Sequence GSPO, DiffRO & Audio-Native Flow-Matching RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-11) & Flow-RL Eqs. | Fig. 56, Fig. 151, Fig. 57, Fig. 158 | [`E13-01`](#e13-01)–[`E13-04`](#e13-04) |
+| Online GRPO Collapse, MoE Sequence GSPO, DiffRO & Audio-Native Flow-Matching RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-11b) | Fig. 56, Fig. 151, Fig. 57, Fig. 158 | [`E13-01`](#e13-01)–[`E13-04`](#e13-04) |
 | Full-Duplex DuplexPO, Grounded MGRD, Post-RLVR RLHF & Distributed VRAM Ledger ([§13.3](#sec-13-3)) | Eqs. (13-12)–(13-15) | Fig. 58, Fig. 124, Fig. 13-SVG-2 | [`E13-05`](#e13-05)–[`E13-08`](#e13-08) |
 
 ### Core Notation Quick Reference (Disambiguation)
@@ -604,6 +604,7 @@ d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigm
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
 &= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
+\tag{13-11a}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |
@@ -632,6 +633,7 @@ r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
 \mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
 &= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
 \end{aligned}
+\tag{13-11b}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimensions, Units & Range |

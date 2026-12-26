@@ -167,7 +167,7 @@ def portable(template: str, css: str, script: str) -> str:
     if cutoff_end == -1:
         raise ValueError("Unterminated .course-cutoff-note in portable ZH body")
     license_note = (
-        '\n      <p class="course-license-note" style="margin:10px 0 0;font-size:.82rem;color:#C8C3B8;">'
+        '\n      <p class="course-license-note">'
         f'双重许可：原创代码与脚本采用 <a href="{escape(BLOB + "LICENSE", quote=True)}">MIT</a>，'
         f'原创正文、研究手册与教学插图采用 <a href="{escape(BLOB + "LICENSE-DOCS", quote=True)}">CC BY-NC-SA 4.0</a>；'
         f'第三方组件与真实音频母源保留原许可，详见 <a href="{escape(BLOB + "THIRD_PARTY.md", quote=True)}">THIRD_PARTY.md</a>。</p>'
@@ -179,17 +179,28 @@ def portable(template: str, css: str, script: str) -> str:
         + body[len(root_open):-len("</div>\n")]
         + "</main>\n"
     )
+    theme_prepaint = (
+        "<script>(function(){try{"
+        "var t=localStorage.getItem('omni_tutorial_theme');"
+        "if(t!=='dark'&&t!=='light'){"
+        "t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';"
+        "}"
+        "document.documentElement.dataset.theme=t;"
+        "}catch(e){}})();</script>"
+    )
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践</title>
+{theme_prepaint}
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}}
 .skip-link{{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
   padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px));text-decoration:none;font-weight:700}}
 .skip-link:focus{{transform:none}}
+[data-theme="dark"] .skip-link{{background:#171D25;color:#EAE6DC;border-color:#F07A6A}}
 {css}</style>
 </head>
 <body>

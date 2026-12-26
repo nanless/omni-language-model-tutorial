@@ -31,7 +31,7 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 ## 3. Fragile Pin Traps & De-Line-Locked `HB-06` Workflow
 
 - **Upstream commit bumps**: bumping `commit_sha` in `SOURCES.lock.json` for any of the **29** repos tracked in `reports/upstream_readings.json` invalidates `review_evidence.py --check` (`stale reading`) and `check_pin()` on GitHub-backed claims in `reports/claim_readings.json`. Re-read the target upstream files at the new SHA and update both ledgers in the same commit.
-- **`HB-06` absolute line lock retired (key-anchored verification across `zh_rewrite` & `bilingual_release`)**: the legacy absolute line-range lock (`L56–L317` / `L592`) on `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` is retired across both `zh_rewrite` and `bilingual_release`—you may insert, reorganize, or update rows in `HB-06` anchored by catalog key (`D01–D88`, `B01–B88`, repo ID, and benchmark matrix cell) and verified against primary sources. When `HB-06` or its ledgers change, keep `reports/catalog_readings.tsv`, `reports/bilingual_readings.json` (if any H2 heading changes), and `scripts/stage_pages.py` staging integrity synchronized.
+- **`HB-06` key-anchored verification (`zh_rewrite` & `bilingual_release`)**: `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` uses key-anchored verification (`D01–D88`, `B01–B88`, repo ID, and benchmark matrix cell) rather than absolute line-range locks across both `zh_rewrite` and `bilingual_release`—you may insert, reorganize, or update rows in `HB-06` once verified against primary sources. When `HB-06` or its ledgers change, keep `reports/catalog_readings.tsv`, `reports/bilingual_readings.json` (if any H2 heading changes), and `scripts/stage_pages.py` staging integrity synchronized.
 - **Release-barrier ledger sync**: before release (`bilingual_release`), synchronize `reports/catalog_readings.tsv` and `reports/paper_readings.tsv` spans for unchanged passages via `.venv/bin/python scripts/relocate_evidence_lines.py --ledgers catalog,paper --apply` (followed by `--check`), and re-verify primary sources whenever cell values or factual passages changed.
 
 ## 4. Cross-Pipeline Blast Radius
@@ -46,10 +46,11 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
 
 # 2. Verify claim_readings.json + upstream_readings.json + paper_readings.tsv + reference_titles.json,
-#    line-relocation spans (catalog + paper), and semantic fact preservation
+#    line-relocation spans (catalog + paper), and semantic fact preservation (MUST pass --baseline-ref HEAD
+#    to enable per-chapter number+unit diffing and Formula Diff Guard)
 .venv/bin/python scripts/review_evidence.py --check
 .venv/bin/python scripts/relocate_evidence_lines.py --ledgers catalog,paper --check
-.venv/bin/python scripts/audit_fact_preservation.py --mode check
+.venv/bin/python scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check
 
 # 3. Verify 7 SOTA matrices (94 sub-tables / 1,211 fields), 387 follow-up rows & 176 HB-06 catalog pins
 .venv/bin/python scripts/benchmark_evidence.py

@@ -325,6 +325,96 @@ class TestPhase0Toolchain(unittest.TestCase):
         for c_only in PHASE_BC_RELEASE_ONLY_TESTS:
             self.assertNotIn(f"tests.{Path(c_only).stem}", evergreen)
 
+    def test_reports_directory_exact_21_ledger_conservation(self):
+        """Strictly lock the 21 tracked files under reports/ (13 core ledgers + 8 Phase 2 JSONs)."""
+        repo_root = Path(__file__).resolve().parents[1]
+        reports_dir = repo_root / "reports"
+        expected_core_ledgers = frozenset(
+            {
+                "benchmark_followup.tsv",
+                "benchmark_sources.json",
+                "bilingual_conditions.tsv",
+                "bilingual_readings.json",
+                "catalog_readings.tsv",
+                "claim_readings.json",
+                "paper_readings.tsv",
+                "quant_part1_data.json",
+                "quant_part2_data.json",
+                "reference_titles.json",
+                "replay_duplex.json",
+                "snapshots/2026-12.json",
+                "upstream_readings.json",
+            }
+        )
+        expected_phase2_jsons = frozenset(
+            {
+                "carbon_phase2_chapter_mapping_2026-12-21.json",
+                "phase2_batch2_approved_deltas.json",
+                "phase2_batch3_approved_deltas.json",
+                "phase2_batch5_approved_deltas.json",
+                "phase2_conservation_baseline_2996be9.json",
+                "phase2_conservation_batch2.json",
+                "phase2_conservation_batch3.json",
+                "phase2_conservation_batch5.json",
+            }
+        )
+        self.assertEqual(len(expected_core_ledgers), 13)
+        self.assertEqual(len(expected_phase2_jsons), 8)
+        expected_all = expected_core_ledgers | expected_phase2_jsons
+        self.assertEqual(len(expected_all), 21)
+
+        actual_files = {
+            p.relative_to(reports_dir).as_posix()
+            for p in reports_dir.rglob("*")
+            if p.is_file() and not p.name.startswith("._") and p.name != ".DS_Store"
+        }
+        missing = sorted(expected_all - actual_files)
+        unexpected = sorted(actual_files - expected_all)
+        self.assertEqual(
+            actual_files,
+            expected_all,
+            f"reports/ ledger set drifted (missing={missing}, unexpected={unexpected})",
+        )
+        for rel in sorted(expected_all):
+            self.assertGreater((reports_dir / rel).stat().st_size, 0, f"Empty ledger: reports/{rel}")
+
+    def test_optional_gpu_handbooks_dependency_and_bundled_audio_floor(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        pyproject = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
+        opt_deps = pyproject["project"].get("optional-dependencies", {})
+        self.assertEqual(opt_deps.get("gpu-handbooks"), ["torch", "torchaudio"])
+
+        floors = quality_floors(load_manifest())
+        self.assertEqual(floors["min_audio_wavs"], 112)
+        self.assertEqual(floors["min_bundled_audio_wavs"], 139)
+
+    def test_run_portable_ci_wires_svg_kit_and_figure_layout_gates(self):
+        from unittest import mock
+        from scripts import run_portable_ci
+
+        recorded: list[tuple[str, list[str]]] = []
+        with (
+            mock.patch.object(run_portable_ci, "run_step", side_effect=lambda lbl, cmd: recorded.append((lbl, list(cmd)))),
+            mock.patch.object(run_portable_ci, "run_lockfile_verify", return_value=None),
+        ):
+            rc = run_portable_ci.main(["--profile", "full-release"])
+        self.assertEqual(rc, 0)
+        cmds = [cmd for _lbl, cmd in recorded]
+        self.assertTrue(
+            any("scripts/svg_kit/build_all.py" in cmd and "--check" in cmd for cmd in cmds),
+            "full-release CI must run scripts/svg_kit/build_all.py --check",
+        )
+        self.assertTrue(
+            any(
+                "scripts/audit_figure_layout.py" in cmd
+                and "--lang" in cmd
+                and "both" in cmd
+                and "--fail-on-error" in cmd
+                for cmd in cmds
+            ),
+            "full-release CI must run scripts/audit_figure_layout.py --lang both --fail-on-error",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

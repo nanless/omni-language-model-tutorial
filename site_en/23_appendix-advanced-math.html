@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -200,19 +200,19 @@ window.MathJax = {
 <tr>
 <td>Absorbing-Mask Continuous-Time Discrete Diffusion ELBO &amp; VRPO Variance Bound (<a href="#sec-23-2">§23.2</a>)</td>
 <td><a class="eq-ref" href="#eq-23-15">Eq. (23-15)</a>–<a class="eq-ref" href="#eq-23-23">Eq. (23-23)</a></td>
-<td>Fig. 23-SVG1</td>
+<td><a class="fig-ref" href="#fig-svg_ch23_ctmc_vrpo">Fig. 23-SVG1</a></td>
 <td><a href="#e23-02"><code>E23-02</code></a></td>
 </tr>
 <tr>
 <td>InfoNCE Mutual-Information Log Ceiling &amp; PSD-Safe Bures–Wasserstein FAD (<a href="#sec-23-3">§23.3</a>)</td>
 <td><a class="eq-ref" href="#eq-23-24">Eq. (23-24)</a>–<a class="eq-ref" href="#eq-23-34">Eq. (23-34)</a></td>
-<td>Fig. 23-SVG2</td>
+<td><a class="fig-ref" href="#fig-svg_ch23_infonce_psd">Fig. 23-SVG2</a></td>
 <td><a href="#e23-03"><code>E23-03</code></a></td>
 </tr>
 <tr>
 <td>First-Order Ambisonics (FOA) Active Intensity, Diffuseness &amp; $\mathrm{SO}(3)$ Equivariance (<a href="#sec-23-4">§23.4</a>)</td>
 <td><a class="eq-ref" href="#eq-23-35">Eq. (23-35)</a>–<a class="eq-ref" href="#eq-23-44">Eq. (23-44)</a></td>
-<td>Fig. 23-SVG3</td>
+<td><a class="fig-ref" href="#fig-svg_ch23_foa_so3">Fig. 23-SVG3</a></td>
 <td><a href="#e23-04"><code>E23-04</code></a></td>
 </tr>
 <tr>
@@ -514,8 +514,8 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Fig. 23-SVG1 Absorbing Black-Hole Transition Matrix and VRPO Antithetic Cancellation Geometry" src="../figures_en/svg/svg_ch23_ctmc_vrpo.svg" /></p>
-<p><strong>Three Questions to Read Fig. 23-SVG1</strong>: ① <strong>Why is the absorbing generator anti-idempotent?</strong> The left panel shows clean states flowing one-way into black hole $\mathrm{[M]}$ at rate $+\sigma(\tau)$ with zero exit rate; every row of $V=2$ obeys $(-1)+(+1)=0$, giving $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$ and collapsing $\exp(\Lambda\mathbf{Q}_{\mathrm{abs}})$ to $\bar{\alpha}_{\tau_{\mathrm{mask}}}\mathbf{I}+(1-\bar{\alpha}_{\tau_{\mathrm{mask}}})\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top$; ② <strong>How does the right panel contrast independent sampling vs. VRPO?</strong> Against the <code>+0.4000</code> dashed truth, independent draws drop to <code>+0.2925</code> (<code>-0.1075</code> error), whereas antithetic pair <code>(0.20, 0.80)</code> cancels <code>-0.030/+0.030</code> deviations identically; ③ <strong>Why does nonlinear variance drop 10,000×?</strong> Shared times cancel common difficulty, and antithetic pairing on monotone curves guarantees $\operatorname{Cov}(h(u),h(1-u))\lt 0$, cutting variance from <code>0.086902</code> to <code>6.97e-06</code> (<strong><code>12,475.0×</code></strong>).</p>
+<figure id="fig-svg_ch23_ctmc_vrpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch23_ctmc_vrpo.svg" title="Open full-size figure"><img alt="Fig. 23-SVG1 Absorbing Black-Hole Transition Matrix and VRPO Antithetic Cancellation Geometry" src="../figures_en/svg/svg_ch23_ctmc_vrpo.svg" /></a><figcaption>Fig. 23-SVG1 Absorbing Black-Hole Transition Matrix and VRPO Antithetic Cancellation Geometry</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch23_ctmc_vrpo">Fig. 23-SVG1</a></strong>: ① <strong>Why is the absorbing generator anti-idempotent?</strong> The left panel shows clean states flowing one-way into black hole $\mathrm{[M]}$ at rate $+\sigma(\tau)$ with zero exit rate; every row of $V=2$ obeys $(-1)+(+1)=0$, giving $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$ and collapsing $\exp(\Lambda\mathbf{Q}_{\mathrm{abs}})$ to $\bar{\alpha}_{\tau_{\mathrm{mask}}}\mathbf{I}+(1-\bar{\alpha}_{\tau_{\mathrm{mask}}})\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top$; ② <strong>How does the right panel contrast independent sampling vs. VRPO?</strong> Against the <code>+0.4000</code> dashed truth, independent draws drop to <code>+0.2925</code> (<code>-0.1075</code> error), whereas antithetic pair <code>(0.20, 0.80)</code> cancels <code>-0.030/+0.030</code> deviations identically; ③ <strong>Why does nonlinear variance drop 10,000×?</strong> Shared times cancel common difficulty, and antithetic pairing on monotone curves guarantees $\operatorname{Cov}(h(u),h(1-u))\lt 0$, cutting variance from <code>0.086902</code> to <code>6.97e-06</code> (<strong><code>12,475.0×</code></strong>).</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Proof Card and Counterexamples: Anti-Idempotent Exponential, Continuous ELBO Limit, VRPO Non-Monotone Counterexample, and Total Correlation (Eq. 23-16 to 23-23)</summary>
 <p><strong>(1) Anti-idempotency check and scaling-and-squaring verification (Eq. <code>23-16</code>)</strong>: Using $\mathbf{e}_{\mathrm{M}}^\top\mathbf{1}=1$:</p>
@@ -584,8 +584,8 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <blockquote>
 <p><strong>Symbol Key</strong>: $\widehat{\boldsymbol{\Sigma}}_r,\widehat{\boldsymbol{\Sigma}}_g$ are unbiased sample covariances; $\Phi(\cdot,\cdot)$ is the SDP variational fidelity functional. This proves expected bias is nonnegative, though single draws may still fall below truth and $1/n$ linear extrapolation still requires checking second-order residuals.</p>
 </blockquote>
-<p><img alt="Fig. 23-SVG2 InfoNCE lnK Ceiling and PSD Eigenvalue Truncation Geometry" src="../figures_en/svg/svg_ch23_infonce_psd.svg" /></p>
-<p><strong>Three Questions to Read Fig. 23-SVG2</strong>: ① <strong>Why do small batches miss high-MI acoustic detail?</strong> The left panel shows the InfoNCE bound hard-capped at $\ln K$; at true MI $5.0\ \mathrm{nats}$, $K=32$ tops out at <code>3.47 nats</code> (<code>1.53 nats</code> blind gap), requiring $K\ge 149$; ② <strong>How does eigenvalue truncation in right inset ① stop complex roots?</strong> When $n\lt d$, zero eigenvalues of symmetric $\mathbf{M}$ drift to <code>~-4.3e-16</code>, crashing direct square roots into complex <code>NaN</code>; <code>eigvalsh</code> plus $\lambda_k^+=\max(\lambda_k,0)$ zeroes them safely; ③ <strong>How does PSD cone projection in inset ② link to positive bias?</strong> Truncation equals exact Frobenius projection $\mathbf{M}_+$ onto cone $\mathbb{S}_+^d$ (<code>n=5&lt;d=12</code> gives <code>17.7858</code>), while joint concavity in <a class="eq-ref" href="#eq-23-34">Eq. (23-34)</a> plus mean-variance terms guarantees $\mathbb{E}[\widehat{\mathrm{FAD}}]\ge \mathrm{FAD}_\infty$.</p>
+<figure id="fig-svg_ch23_infonce_psd" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch23_infonce_psd.svg" title="Open full-size figure"><img alt="Fig. 23-SVG2 InfoNCE lnK Ceiling and PSD Eigenvalue Truncation Geometry" src="../figures_en/svg/svg_ch23_infonce_psd.svg" /></a><figcaption>Fig. 23-SVG2 InfoNCE lnK Ceiling and PSD Eigenvalue Truncation Geometry</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch23_infonce_psd">Fig. 23-SVG2</a></strong>: ① <strong>Why do small batches miss high-MI acoustic detail?</strong> The left panel shows the InfoNCE bound hard-capped at $\ln K$; at true MI $5.0\ \mathrm{nats}$, $K=32$ tops out at <code>3.47 nats</code> (<code>1.53 nats</code> blind gap), requiring $K\ge 149$; ② <strong>How does eigenvalue truncation in right inset ① stop complex roots?</strong> When $n\lt d$, zero eigenvalues of symmetric $\mathbf{M}$ drift to <code>~-4.3e-16</code>, crashing direct square roots into complex <code>NaN</code>; <code>eigvalsh</code> plus $\lambda_k^+=\max(\lambda_k,0)$ zeroes them safely; ③ <strong>How does PSD cone projection in inset ② link to positive bias?</strong> Truncation equals exact Frobenius projection $\mathbf{M}_+$ onto cone $\mathbb{S}_+^d$ (<code>n=5&lt;d=12</code> gives <code>17.7858</code>), while joint concavity in <a class="eq-ref" href="#eq-23-34">Eq. (23-34)</a> plus mean-variance terms guarantees $\mathbb{E}[\widehat{\mathrm{FAD}}]\ge \mathrm{FAD}_\infty$.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Proof Card: InfoNCE Variational Bound, Bures-Wasserstein OT & Finite-Sample FAD Bias (Eq. 23-24 to 23-34)</summary>
 <p><strong>(1) InfoNCE Bayes critic, self-contained Donsker–Varadhan proof, and CLAP gradient (Eq. <code>23-24</code>–<code>23-27</code>)</strong>: Define batch loss and uniform-prior posterior:</p>
@@ -657,8 +657,8 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <blockquote>
 <p><strong>Symbol Key</strong>: $\Delta\phi_c$ is dipole-$c$ phase error relative to $W_{\mathrm{FOA}}$; $\hat{I}_{a,c}$ is reconstructed intensity along axis $c$. At $\pm\pi/2$ localization collapses to zero; beyond $\pi/2$ it mirror-flips. Downmixing to mono (zeroing $Y,Z,X$) forces $\|\vec{I}_a^{\mathrm{mono}}\|_2=\mathbf{0.0}$ and $\psi=1.0$.</p>
 </blockquote>
-<p><img alt="Fig. 23-SVG3 FOA Spherical-Harmonic Polarity and SO(3) Rotation Equivariance Commutative Diagram" src="../figures_en/svg/svg_ch23_foa_so3.svg" /></p>
-<p><strong>Three Questions to Read Fig. 23-SVG3</strong>: ① <strong>How do four channels break front–back confusion in one frame?</strong> The left panel displays monopole $W_{\mathrm{FOA}}$ and three dipoles $(Y,Z,X)$ encoding $(\phi,\theta_{\mathrm{el}})$: multiplying by $W_{\mathrm{FOA}}^*$ flips sign between $+x$ and $-x$; ② <strong>How does the right panel show $\mathrm{SO}(3)$ equivariance?</strong> Rotating the source $+90^\circ$ around $Z$ then encoding hits the same vector as encoding then applying $\operatorname{diag}(1,\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top)$ (error $\le 4.5\times 10^{-16}$), obeying homomorphism $\mathbf{D}^{(1)}(\mathbf{R}_1\mathbf{R}_2)$; ③ <strong>Why does independent per-channel compression fail?</strong> <a class="eq-ref" href="#eq-23-42">Eq. (23-42)</a> scales intensity by $\cos(\Delta\phi_c)$ (zero at $\pm 90^\circ$), requiring joint phase-preserving quantization.</p>
+<figure id="fig-svg_ch23_foa_so3" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch23_foa_so3.svg" title="Open full-size figure"><img alt="Fig. 23-SVG3 FOA Spherical-Harmonic Polarity and SO(3) Rotation Equivariance Commutative Diagram" src="../figures_en/svg/svg_ch23_foa_so3.svg" /></a><figcaption>Fig. 23-SVG3 FOA Spherical-Harmonic Polarity and SO(3) Rotation Equivariance Commutative Diagram</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch23_foa_so3">Fig. 23-SVG3</a></strong>: ① <strong>How do four channels break front–back confusion in one frame?</strong> The left panel displays monopole $W_{\mathrm{FOA}}$ and three dipoles $(Y,Z,X)$ encoding $(\phi,\theta_{\mathrm{el}})$: multiplying by $W_{\mathrm{FOA}}^*$ flips sign between $+x$ and $-x$; ② <strong>How does the right panel show $\mathrm{SO}(3)$ equivariance?</strong> Rotating the source $+90^\circ$ around $Z$ then encoding hits the same vector as encoding then applying $\operatorname{diag}(1,\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top)$ (error $\le 4.5\times 10^{-16}$), obeying homomorphism $\mathbf{D}^{(1)}(\mathbf{R}_1\mathbf{R}_2)$; ③ <strong>Why does independent per-channel compression fail?</strong> <a class="eq-ref" href="#eq-23-42">Eq. (23-42)</a> scales intensity by $\cos(\Delta\phi_c)$ (zero at $\pm 90^\circ$), requiring joint phase-preserving quantization.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Proof Card and Counterexamples: Diffuseness Energy Bound, Wigner-D Equivariance, FuMa Conversion, and Norm-Preserving Non-Equivariant Counterexample (Eq. 23-37 to 23-44)</summary>
 <p><strong>(1) Active intensity energy bound and two physical limits (Eq. <code>23-37</code>)</strong>: Combining real-part norm bound, homogeneity, and AM-GM pointwise:</p>
@@ -1044,7 +1044,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="22_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

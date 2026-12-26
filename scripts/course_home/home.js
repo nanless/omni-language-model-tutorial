@@ -1,36 +1,72 @@
 (() => {
-  const peer = document.querySelector(".course-lang, .topnav-lang");
-  if (peer) {
-    const rawHref = peer.getAttribute("href");
-    if (rawHref && !rawHref.startsWith("#")) {
-      const sharedAnchors = new Set([
-        "course-home",
-        "course-three-tracks",
-        "course-cases",
-        "course-tasks",
-        "course-labs",
-        "course-path",
-        "course-engineering",
-        "main-content",
-      ]);
-      function keepCoursePosition() {
-        let anchor = location.hash.slice(1);
-        try {
-          anchor = decodeURIComponent(anchor);
-        } catch {
-          // Literal percent signs remain valid in fragment identifiers.
+  if (!window.OmniSite) {
+    const peer = document.querySelector(".course-lang, .topnav-lang");
+    if (peer) {
+      const rawHref = peer.getAttribute("href");
+      if (rawHref && !rawHref.startsWith("#")) {
+        const sharedAnchors = new Set([
+          "course-home",
+          "course-three-tracks",
+          "course-cases",
+          "course-tasks",
+          "course-labs",
+          "course-path",
+          "course-engineering",
+          "main-content",
+        ]);
+        function keepCoursePosition() {
+          let anchor = location.hash.slice(1);
+          try {
+            anchor = decodeURIComponent(anchor);
+          } catch {
+            // Literal percent signs remain valid in fragment identifiers.
+          }
+          const base = rawHref.split("#", 1)[0];
+          const canonicalRe = /^(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+          const section = anchor ? document.getElementById(anchor) : null;
+          const keep =
+            (anchor && canonicalRe.test(anchor)) ||
+            (section && (section.closest(".course") || sharedAnchors.has(anchor)));
+          peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
         }
-        const base = rawHref.split("#", 1)[0];
-        const canonicalRe = /^(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
-        const section = anchor ? document.getElementById(anchor) : null;
-        const keep =
-          (anchor && canonicalRe.test(anchor)) ||
-          (section && (section.closest(".course") || sharedAnchors.has(anchor)));
-        peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
+        keepCoursePosition();
+        window.addEventListener("hashchange", keepCoursePosition);
       }
-      keepCoursePosition();
-      window.addEventListener("hashchange", keepCoursePosition);
     }
+  }
+
+  const themeBtn = document.querySelector("[data-course-theme-toggle]");
+  if (themeBtn) {
+    const THEME_KEY = "omni_tutorial_theme";
+    function resolveTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+      } catch {
+        // Storage may be unavailable in restricted contexts.
+      }
+      const cur = document.documentElement.dataset.theme;
+      if (cur === "dark" || cur === "light") return cur;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+    function syncTheme(nextTheme) {
+      const dark = nextTheme === "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      themeBtn.setAttribute("aria-pressed", String(dark));
+      themeBtn.textContent = dark ? "浅色" : "暗黑";
+    }
+    syncTheme(resolveTheme());
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore storage write errors.
+      }
+      syncTheme(next);
+    });
   }
 
   const scene = document.querySelector(".course-demo");

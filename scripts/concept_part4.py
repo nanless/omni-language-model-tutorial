@@ -412,18 +412,18 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
     t_az = np.linspace(0, phi0, 24)
     ax_u, ax_v = proj3d(0.48 * np.cos(t_az), 0.48 * np.sin(t_az), np.zeros_like(t_az))
     ax.plot(ax_u, ax_v, color=PALETTE["plum"], lw=1.45, zorder=7)
-    ax.text(ax_u[len(ax_u) // 2] + 0.10, ax_v[len(ax_v) // 2] - 0.22, r"$\phi$", ha="center", va="center", fontsize=8.0, color=PALETTE["plum"], fontweight=600, zorder=8)
+    ax.text(ax_u[len(ax_u) // 2] + 0.08, ax_v[len(ax_v) // 2] - 0.34, r"$\phi$", ha="center", va="center", fontsize=8.0, color=PALETTE["plum"], fontweight=600, zorder=8)
     # Elevation arc theta from u0_xy to u0
     t_el = np.linspace(0, theta0, 24)
     el_u, el_v = proj3d(0.55 * np.cos(t_el) * np.cos(phi0), 0.55 * np.cos(t_el) * np.sin(phi0), 0.55 * np.sin(t_el))
     ax.plot(el_u, el_v, color=PALETTE["teal"], lw=1.45, zorder=7)
-    ax.text(el_u[len(el_u) // 2] - 0.15, el_v[len(el_v) // 2] + 0.06, r"$\theta$", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=8)
+    ax.text(el_u[len(el_u) // 2] - 0.22, el_v[len(el_v) // 2] + 0.03, r"$\theta$", ha="center", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600, zorder=8)
 
     draw_arrow(ax, (scx, scy), p_u0, color=PALETTE["blue"], lw=1.8, style="-|>,head_length=5.4,head_width=3.2", zorder=7)
     draw_arrow(ax, (scx, scy), p_u1, color=PALETTE["rust"], lw=1.8, style="-|>,head_length=5.4,head_width=3.2", zorder=7)
     ax.scatter([p_u0[0], p_u1[0]], [p_u0[1], p_u1[1]], s=24, color=[PALETTE["blue"], PALETTE["rust"]], zorder=8)
-    ax.text(p_u0[0] - 0.18, p_u0[1] + 0.10, r"$\mathbf{u}$", ha="center", va="center", fontsize=8.4, color=PALETTE["blue"], fontweight=600, zorder=8)
-    ax.text(p_u1[0] + 0.26, p_u1[1] + 0.08, r"$\mathbf{R}\mathbf{u}$", ha="center", va="center", fontsize=8.4, color=PALETTE["rust"], fontweight=600, zorder=8)
+    ax.text(p_u0[0] - 0.20, p_u0[1] + 0.12, r"$\mathbf{u}$", ha="center", va="center", fontsize=8.4, color=PALETTE["blue"], fontweight=600, zorder=8)
+    ax.text(p_u1[0] + 0.04, p_u1[1] + 0.18, r"$\mathbf{R}\mathbf{u}$", ha="center", va="center", fontsize=8.4, color=PALETTE["rust"], fontweight=600, zorder=8)
 
     ts = np.linspace(0.06, 0.92, 36)
     arc_pts = np.array([(1 - t) * u0 + t * u1 for t in ts])
@@ -1631,23 +1631,23 @@ def make_fig140_concept_tensor_axis_bridge() -> Path:
     draw_box(ax, j1 + 0.10, 2.74, jw - 0.20, 2.98, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.05, rounding=0.07)
     ax.text(j1 + jw / 2, 5.52, r"3D 轴转置 $(B,Q,T)\to(B,T,Q)$", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["rust"], zorder=5)
     # Left 3D Cuboid: (B, Q, T)
-    draw_3d_cuboid(j1 + 0.34, 4.12, 0.88, 0.64, 0.20, 0.18,
+    draw_3d_cuboid(j1 + 0.28, 4.12, 0.84, 0.64, 0.18, 0.18,
                    fc_front=TINTS["blue"], fc_top="#D6E6F4", fc_side="#C4DCEF", ec=PALETTE["blue"], n_rows=3, n_cols=5)
-    ax.text(j1 + 0.78, 3.98, "T", ha="center", va="top", fontsize=8.0, color=PALETTE["blue"], fontweight=600)
-    ax.text(j1 + 0.25, 4.44, "Q", ha="right", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600)
-    ax.text(j1 + 0.78, 3.52, "(B, Q, T)", ha="center", va="center", fontsize=7.9, color=PALETTE["blue"], fontweight=600)
+    ax.text(j1 + 0.70, 3.98, "T", ha="center", va="top", fontsize=8.0, color=PALETTE["blue"], fontweight=600)
+    ax.text(j1 + 0.20, 4.44, "Q", ha="right", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600)
+    ax.text(j1 + 0.70, 3.52, "(B, Q, T)", ha="center", va="center", fontsize=7.9, color=PALETTE["blue"], fontweight=600)
 
-    draw_arrow(ax, (j1 + 1.48, 4.50), (j1 + 1.98, 4.50), color=PALETTE["teal"], lw=1.7, style="-|>,head_length=5.2,head_width=3.2")
-    ax.text(j1 + 1.73, 4.68, "swap", ha="center", va="bottom", fontsize=7.8, color=PALETTE["teal"], fontweight=600)
-    ax.text(j1 + 1.66, 4.24, "禁reshape", ha="center", va="top", fontsize=7.0, color=PALETTE["rust"], fontweight=600,
+    draw_arrow(ax, (j1 + 1.38, 4.50), (j1 + 2.04, 4.50), color=PALETTE["teal"], lw=1.7, style="-|>,head_length=5.2,head_width=3.2")
+    ax.text(j1 + 1.71, 4.68, "swap", ha="center", va="bottom", fontsize=7.8, color=PALETTE["teal"], fontweight=600)
+    ax.text(j1 + 1.71, 4.18, "禁reshape", ha="center", va="top", fontsize=7.0, color=PALETTE["rust"], fontweight=600,
             bbox=dict(boxstyle="round,pad=0.06", fc="#FFFFFF", ec="none", alpha=0.92), zorder=7)
 
     # Right 3D Cuboid: (B, T, Q)
-    draw_3d_cuboid(j1 + 2.06, 3.98, 0.56, 0.92, 0.18, 0.16,
+    draw_3d_cuboid(j1 + 2.12, 3.98, 0.54, 0.92, 0.16, 0.16,
                    fc_front=TINTS["teal"], fc_top="#D3EAE3", fc_side="#BEE0D6", ec=PALETTE["teal"], n_rows=5, n_cols=3)
-    ax.text(j1 + 2.34, 3.86, "Q", ha="center", va="top", fontsize=8.0, color=PALETTE["teal"], fontweight=600)
-    ax.text(j1 + 2.86, 4.46, "T", ha="left", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600)
-    ax.text(j1 + 2.38, 3.52, "(B, T, Q)", ha="center", va="center", fontsize=7.9, color=PALETTE["teal"], fontweight=600)
+    ax.text(j1 + 2.39, 3.86, "Q", ha="center", va="top", fontsize=8.0, color=PALETTE["teal"], fontweight=600)
+    ax.text(j1 + 2.88, 4.46, "T", ha="left", va="center", fontsize=8.0, color=PALETTE["teal"], fontweight=600)
+    ax.text(j1 + 2.42, 3.52, "(B, T, Q)", ha="center", va="center", fontsize=7.9, color=PALETTE["teal"], fontweight=600)
 
     # Prominent GQA repeat vs tile pill
     draw_box(ax, j1 + 0.18, 2.86, 2.80, 0.46, "GQA: repeat [K1,K1,K2,K2] (禁 tile)",

@@ -27,8 +27,6 @@
 
 ---
 
-<a id="sec-5-1"></a>
-
 <a name="sec-5-1"></a>
 
 ## 5.1 自回归语音合成与混合流式架构：从 VALL-E 到 Qwen3-TTS 与 CosyVoice 3
@@ -40,8 +38,6 @@
 - **怎么把离散文字变成连续声波？** 工程界演进出两条主线：自回归逐帧续写（天然适合流式与灵动韵律）与非自回归流匹配（沿直线速度场并行雕琢声谱）。
 - **怎么防复读卡带或金属爆音？** 自回归靠步级熵监控与重复感知采样防锁死，流匹配靠引导强度上限防共振峰过冲。
 
-<a id="sec-5-1-1"></a>
-
 <a name="sec-5-1-1"></a>
 
 ### 5.1.1 物理与信息论直觉：暴露偏差为何引发“卡带”与“漏字”
@@ -51,8 +47,6 @@
 这种自由度的代价叫**暴露偏差（Exposure Bias）**。训练时采用**教师强制（Teacher Forcing）**——就像平时做题每写完一步老师都立刻给标准答案，模型每步看到的都是真实历史语音 token；可到了线上推理，没人再给标准答案，它只能顺着自己上一步采样出来的“歪字”往下续写。
 
 在 $75\ \mathrm{Hz}$ 等高帧率编解码器中，相邻帧原本就高度相似。一旦历史里出现微小抖动，误差就会朝两个相反极端分化：若生成出的声学片段碰巧与前文雷同，模型越听越像在复读，信心爆棚导致概率坍塌到单点，陷入**低熵复读循环（卡带）**；反之若歪进训练从未见过的陌生状态，模型对词表里每个词都拿不准，概率被摊平，注意力光标失焦跳过中间实词，造成**高熵漏字**。
-
-<a id="sec-5-1-2"></a>
 
 <a name="sec-5-1-2"></a>
 
@@ -69,12 +63,10 @@
 | **Qwen3-TTS-12Hz**（开源，**Apache-2.0**） | 纯离散双轨 AR，$12.5\ \mathrm{Hz}$（1 语义 + 15 RVQ） | 因果卷积直出波形，免多步 ODE；原生适配 vLLM 流式栈 | 官方单并发首包 `0.6B = 97 ms`（`93 + 4`），`1.7B = 101 ms`（`97 + 4`） |
 | **CosyVoice 3**（论文 1.5B 闭源 / 开源 `0.5B-2512` **Apache-2.0**） | 混合流式，$25\ \mathrm{Hz}$ 有限标量量化 FSQ + 分块因果 CFM | 上下文续写 + 可微奖励对齐 DiffRO/RL；严区分闭源 1.5B 与开源 0.5B | CosyVoice 2 实测 `150 ms`（2-token 前瞻）；1.5B RL `ZH 0.71%`、0.5B CV3-Eval `ZH 2.89%` |
 | **FireRedTTS-2** / **MOSS-TTS**（开源，**Apache-2.0**） | $12.5\ \mathrm{Hz}$ 因果离散 AR（双 Transformer / MOSS Tokenizer） | 原生长对话上下文、多说话人播客与跨轮音色锚定 | FireRedTTS-2 首包约 `140 ms`；Seed-TTS-Eval `ZH 1.14% / EN 1.95%` |
-| **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式神经声码器 DAC | 强多语克隆与戏剧表现力；商业 API 另为闭源 **S3 Pro**（`$15/1M` 字节） | **许可纠偏**：`S2-Pro` 为 Research License（零免费商用），`Drama 3` 为 FACL（`<$500k` 营收） |
+| **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式神经声码器 DAC | 强多语克隆与戏剧表现力；商业 API 另为闭源 **S3 Pro**（`$15/1M` 字节） | **许可纠偏**：`S2-Pro` 为 Research License（零免费商用），`Drama 3` 为 FACL（Fish Audio Community License，`<$500k` 营收） |
 | **VibeVoice-Realtime-0.5B** / **Kyutai Pocket TTS** | 轻量连续流式 AR（`7.5 Hz` / 连续潜变量自回归 CALM，Pocket 为门控 CC-BY-4.0） | 打破离散量化上限，面向轻量实时流式与纯 CPU 端侧 | Pocket 100M 纯 CPU `6×` 实时、首包约 `200 ms`；完整连续 AR 见第 17 章 |
 
 > **2026-12 商业云端与退市提醒**：商业线截至 `2026-12-25` 由 **Qwen-Audio-3.1-TTS**（AA Voice Arena 盲听榜 #1，约 `1365 Elo` 排位分）、**Mistral Voxtral Mini TTS 3.1**（`2026-12-21` 发布，39 语 / 43 音色 / 约 `90 ms` 首包，统一 `$13/1M` 字符，AA #4）、**Fish Audio S3 Pro**（`2026-12-02` 发布，AA #5）、**Seed TTS 3.0**、**MiniMax Speech 2.8 Turbo / HD**（`$60/$100` 每百万字，`<250 ms` 流式）、**Google Gemini 3.8 Flash / Flash-Lite TTS**（2026 年底前 `$9 / $6` 每百万输出音频 token，`2027-01-01` 起翻倍至 `$18 / $12`）与 **ElevenLabs Eleven v4 / v4 Turbo**（`$0.08 / $0.04` 每千字）主导。已于 `2026-11-13` 永久停服的 Hume Octave，以及排定于 `2027-01-06` 退市的 OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`（官方迁移目标为 `gpt-realtime-2.1-mini`）不再列入现役主表，历史归档见 [`ecosystem.html`](../site/ecosystem.html)。
-
-<a id="sec-5-1-3"></a>
 
 <a name="sec-5-1-3"></a>
 
@@ -241,11 +233,9 @@ $$
 
 > **失效边界**：当模型依赖整句双向注意力（$N_{\mathrm{la}} \to T_y$）时，式 (5-7) 的首包延迟随句长线性膨胀并退化为离线模式；反之若仅靠把首块压成 $N_{\mathrm{chunk}} = 1$ 来刷低首包，但单帧计算耗时超过帧移毫秒数（$t_{\mathrm{LM}} + t_{\mathrm{dec}} > 1000/f_r$），则 $\mathrm{RTF}_{\mathrm{steady}} > 1$，听众会在第一句开口后立刻听到断续卡顿。
 
-![图 5-SVG 流式 TTS 首包延迟 TTFA 瀑布拆解](../figures/svg/svg_ch05_ttfa_waterfall.svg)
+![图 5-SVG-1 流式 TTS 首包延迟 TTFA 瀑布拆解](../figures/svg/svg_ch05_ttfa_waterfall.svg)
 
-**三问读懂图 5-SVG**：① **图中各类色条分别对应哪几段耗时？** 上栏 `(a)` 与下栏 `(b)` 将式 (5-7) 合并为每行两段计算条——靛紫段表示“文本等待与 LM 首块生成”，琥珀段表示“CFM / 因果声码器解码与 OLA”；随后绿色长条是首包音频播放窗，上方青绿虚框是后台并发续播计算（单块算力耗时短于播放窗即满足 $\mathrm{RTF}_{\mathrm{steady}} < 1$ 平滑续播），下栏底行砖红段标出离线整句等待瓶颈；② **两组流式口径如何对应？** `Qwen3-TTS-12Hz (0.6B)` 官方实测 `97 ms (93 + 4)`，零前瞻直出 4 帧 `320 ms` 首包；`CosyVoice 2` 官方 2-token 前瞻实测总值约 `150 ms`，图中两段 `110 ms + 40 ms`（首包播 `200 ms`）是对齐该总值的教学示意拆解（对应 `E05-04`，非原论文逐段实测），两者前瞻假设与边界不同；③ **离线全句 NAR 为何慢至 `1,060 ms`？** 底行砖红段占去 `800 ms` 死等整句 24 词吐完，叠加 `260 ms` 声学积分，较流式慢 `7.1×–10.9×`。
-
-<a id="sec-5-1-4"></a>
+**三问读懂图 5-SVG-1**：① **图中各类色条分别对应哪几段耗时？** 上栏 `(a)` 与下栏 `(b)` 将式 (5-7) 合并为每行两段计算条——靛紫段表示“文本等待与 LM 首块生成”，琥珀段表示“CFM / 因果声码器解码与 OLA”；随后绿色长条是首包音频播放窗，上方青绿虚框是后台并发续播计算（单块算力耗时短于播放窗即满足 $\mathrm{RTF}_{\mathrm{steady}} < 1$ 平滑续播），下栏底行砖红段标出离线整句等待瓶颈；② **两组流式口径如何对应？** `Qwen3-TTS-12Hz (0.6B)` 官方实测 `97 ms (93 + 4)`，零前瞻直出 4 帧 `320 ms` 首包；`CosyVoice 2` 官方 2-token 前瞻实测总值约 `150 ms`，图中两段 `110 ms + 40 ms`（首包播 `200 ms`）是对齐该总值的教学示意拆解（对应 `E05-04`，非原论文逐段实测），两者前瞻假设与边界不同；③ **离线全句 NAR 为何慢至 `1,060 ms`？** 底行砖红段占去 `800 ms` 死等整句 24 词吐完，叠加 `260 ms` 声学积分，较流式慢 `7.1×–10.9×`。
 
 <a name="sec-5-1-4"></a>
 
@@ -259,15 +249,11 @@ $$
 
 ---
 
-<a id="sec-5-2"></a>
-
 <a name="sec-5-2"></a>
 
 ## 5.2 非自回归流匹配与掩码生成 TTS：OT-CFM、Sway Sampling 与 Dual-CFG（SSOT）
 
 如果说自回归合成是“边说边听”，整句非自回归（NAR）合成则是“先定篇幅、再把随机白雾沿平滑路径整体雕成清晰声谱”。需要明确一点：固定输出总长度只约束了总帧数，并不自动杜绝局部音节重复或漏读；同时像 `LongCat-AudioDiT2-AR-2.5B` 这类块自回归变体在块内用流匹配并行渲染、块间仍依赖前文，能否流式取决于下一块所需的前瞻输入。
-
-<a id="sec-5-2-1"></a>
 
 <a name="sec-5-2-1"></a>
 
@@ -283,8 +269,6 @@ $$
 
 **三问读懂图 92**：① **左栏传统扩散为何需要几十步？** 高曲率弯道上大步 Euler 切线步进会严重偏离流形；② **中栏 OT-CFM 省步的本质是什么？** 条件路径 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1$ 速度恒定，大幅拉直了传输几何；③ **右栏 CFG 的箭头指向哪里？** 从无条件速度 $\mathbf{v}_u$ 出发，沿条件增量 $\mathbf{v}_c - \mathbf{v}_u$ 外推放大特征区分度。
 
-<a id="sec-5-2-2"></a>
-
 <a name="sec-5-2-2"></a>
 
 ### 5.2.2 2026-12 非自回归与端侧轻量代表锚点
@@ -298,8 +282,6 @@ $$
 | **Chatterbox-Flash**（`2605.30748`，MIT 谱系） / **MaskGCT** | 先验校准块扩散 / 两阶段余弦掩码生成 | Chatterbox-Flash **8 步**流式块扩散 | EN WER `1.96%`（流式 `1.73%`，UTMOS `4.09`）；免显式音素对齐 |
 | **Gradium Phonon**（`2026-12-15`） | 超轻量端侧合成（`4.5M / 6.8M / 13M` + `2.7M` 编解码） | 总下载体积低至 **`11.5 MB`**，15 语 | 专为浏览器、穿戴设备与 MCU 极低存储预算打造 |
 | **KittenTTS 2**（`L22`） / **Kokoro-82M**（**Apache-2.0**） | `1.6-bit` 三值 1.7B（16 语 115 音色） / 82M 无扩散前馈 | 纯 CPU 远快于实时，免多步 ODE 积分 | **许可提醒**：`KittenTTS 2` 权重受 Stellon Labs Community License（`<$1M` 营收）约束，商用零风险基线选 `Kokoro-82M` |
-
-<a id="sec-5-2-3"></a>
 
 <a name="sec-5-2-3"></a>
 
@@ -551,10 +533,10 @@ $$
 
 **两问读懂图 5-SVG-2**：① **左面板如何直观印证“条件直、边缘弯”？** 从早期十字路口出发的两条条件轨迹各奔左右双峰，平均速度在早期相互拉锯偏小、过半程偏向一侧后才急拐拉直，解释了为何 Sway Sampling 要把步数集中压进早期；② **右面板的双段矢量折线如何体现 Dual-CFG 解耦？** 先从无条件基底沿文本差矢量拉长 $w_{\mathrm{txt}}$ 倍定清字音，再从中间点沿纯音色差矢量拉长 $w_{\mathrm{spk}}$ 倍刻画声线，两条方向互不重复叠加。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3 / Sim-05：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 3 / Sim-05：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲
+      Lab 3：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲
       <span class="sim-embed-sub">按需加载 · 切换五种预设，调 NFE 与 w_cfg 滑块并试听双反例</span>
     </div>
     <div class="sim-embed-actions">
@@ -565,7 +547,7 @@ $$
   <div class="sim-embed-stage"></div>
 </div>
 
-> **Lab 3 / Sim-05 观察点**（[离线直达](../assets/readme/lab/lab03_flow_matching_ode.html)）：① 在 `NFE = 2/4/8` 切换 `OT-CFM 直线流` 与 `弯曲扩散 (VP-SDE)`（或勾反例 B）看直曲漂移；② 点 `2 步 MeanFlow`、`LongCat-AudioDiT2`、`MeanFlowSE (1-NFE)` 对照 `2/1 pass` 蒸馏；③ 拖 $w_{\mathrm{cfg}}$ 至 `8.0`（或勾反例 A）试听共振峰过冲削波（Sway 与 Midpoint 见 `E05-06 / E05-07`）。
+> **Lab 3 观察点**（[离线直达](../assets/readme/lab/lab03_flow_matching_ode.html)）：① 在 `NFE = 2/4/8` 切换 `OT-CFM 直线流` 与 `弯曲扩散 (VP-SDE)`（或勾反例 B）看直曲漂移；② 点 `2 步 MeanFlow`、`LongCat-AudioDiT2`、`MeanFlowSE (1-NFE)` 对照 `2/1 pass` 蒸馏；③ 拖 $w_{\mathrm{cfg}}$ 至 `8.0`（或勾反例 A）试听共振峰过冲削波（Sway 与 Midpoint 见 `E05-06 / E05-07`）。
 
 此外，离散非自回归路线 **MaskGCT**（`arXiv:2409.00750`）省去显式音素时长对齐，把合成拆成 `T2S`（文本到粗语义码）与 `S2A`（语义码到多级声学码）两阶段，共跑 $R$ 轮迭代。第 $r$ 轮（$r = 0, 1, \dots, R$）结束后仍保持遮盖的掩码数由余弦掩码率 $\gamma(r/R)$ 决定：
 
@@ -584,8 +566,6 @@ $$
 | `7` / `8`（填细节） | `20` / `0` | **`18` / `20`**（共 `38` 格） | `12` / `0` | `13` / `12`（共 `25` 格） |
 
 > **2026-12 选型小结**：交互式实时播报优先考察低帧率流式 AR（如 `Qwen3-TTS-12Hz`）或 2 步蒸馏流匹配（如 `LongCat-AudioDiT2`）；超轻量端侧先按存储与商用许可在 `Gradium Phonon`、`Kokoro-82M`、`Kyutai Pocket TTS` 与 `KittenTTS 2` 间权衡。
-
-<a id="sec-5-2-4"></a>
 
 <a name="sec-5-2-4"></a>
 
@@ -627,15 +607,11 @@ $$
 
 ---
 
-<a id="sec-5-3"></a>
-
 <a name="sec-5-3"></a>
 
 ## 5.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽
 
 把声学模型的朗读字错率压进 `1%` 后，生产环境一半以上的尴尬事故仍发生在 LLM 与 TTS 之间的文本接口：模型把 `**重点**` 念成“星号星号重点”，把 Markdown 表格竖线和裸 URL 逐字拼读半分钟，或者把“银行行业”错读成 *xíng yè*。根源在于 LLM 习惯输出**二维视觉排版语法**，而语音是**一维不可回看的线性时间流**；陌生排版字符撞进声学模型，还会诱发 §5.1 的熵峰跳词。
-
-<a id="sec-5-3-1"></a>
 
 <a name="sec-5-3-1"></a>
 
@@ -646,8 +622,6 @@ $$
 - **上游原生口语对齐**：`Ready to Speak`（Thonet et al., EMNLP 2026，`arXiv:2609.01246`）构建 CORA 点单与 Recipe 菜谱口语偏好集，借助特征感知采样与微调直接让 LLM 生成天然适合朗读的句式，减少后处理硬切带来的语义断层。
 - **中游解码期硬门禁（`forbidden_tokens`）**：在 MiniCPM-o 4.5（`2604.27393`）或 vLLM 推理栈中，每步 Softmax 前将 `*`、`#`、`` ` ``、`|` 等排版符号的 logits 强制置 $-\infty$，在数学上实现零泄漏保证。
 - **下游非标准词规整（TN）、字素转音素（G2P）与流式切句**：先把专业缩写说清——**NSW（Non-Standard Word，非标准词）**指日期、金额、版本号等不能按字面直念的符号，**WFST（加权有限状态转换器）**是把替换规则编译成状态机的高速查表引擎，**G2P（Grapheme-to-Phoneme，字素转音素）**就是把汉字或英文拼写转成带调拼音/音标。确定性 WFST（如 `WeTextProcessing`，对照 ASR 侧免后处理端到端规整 CPPF `2309.07413`）以微秒级延迟展开常见 NSW；复杂语境歧义（如 `1/2` 读分数还是日期）则交由少样本神经规整器 `PolyNorm`（`2511.03080`，延续 GPT-TN `2309.13426`）处理。流式切句常在前 8～15 个汉字即刷出首块以保低 TTFA，但提前切句会截断句末问号与右侧搭配词，削弱疑问升调与多音字消歧。
-
-<a id="sec-5-3-2"></a>
 
 <a name="sec-5-3-2"></a>
 
@@ -720,15 +694,11 @@ $$
 
 ---
 
-<a id="sec-5-4"></a>
-
 <a name="sec-5-4"></a>
 
 ## 5.4 副语言情感解耦、多人播客合成与声音编辑
 
 做到“念准、像本人、不念乱码”之后，高阶发声能力取决于三项拓展：把“说什么、谁在说、怎么说”拆开控制的**属性解耦**，还原人类重叠附和与韵律呼应的**多人播客合成**，以及无需重录整句的**零样本换声与局部编辑**。
-
-<a id="sec-5-4-1"></a>
 
 <a name="sec-5-4-1"></a>
 
@@ -743,8 +713,6 @@ $$
 | [ch06_prosody_neutral.wav](../codes/chapters/ch06/audio/ch06_prosody_neutral.wav) | `2.40 s` / `1.00×` | `200.0 Hz` | `-18.78` / `-2.62` | 真实中性英语女声（`en_female_clean.wav`），平稳推进（实测谱质心 `620.8 Hz`） |
 | [ch06_prosody_happy_high_f0.wav](../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav) | `1.92 s` / `1.25×` | `158.4 Hz` | `-17.77` / `-1.41` | 真实高表现力英语语音（`en_expressive_fast.wav`），提速 `25%`、响度 `+1.01 dB`、高频更亮（谱质心 `784.0 Hz`） |
 | [ch06_prosody_sad_slow.wav](../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav) | `3.20 s` / `0.75×` | `92.5 Hz` | `-22.88` / `-5.39` | 真实舒缓低沉英语语音（`en_calm_slow.wav`），拉长至 `3.20 s`、响度 `-4.10 dB`、音色暗沉（谱质心 `408.0 Hz`） |
-
-<a id="sec-5-4-2"></a>
 
 <a name="sec-5-4-2"></a>
 
@@ -786,9 +754,10 @@ $$
 
 </details>
 
+<a id="sec-5-4-3"></a>
 <a id="sec-5-4-4"></a>
 
-<details data-pdf-mode="open-compact"><summary>进阶选读（§5.4.4）：计算机辅助发音评测（CAPT）、无切分 GOP-SF 与歌唱质量评价（式 5-22 ～ 5-24）</summary>
+<details data-pdf-mode="open-compact"><summary>进阶选读（§5.4.3）：计算机辅助发音评测（CAPT）、无切分 GOP-SF 与歌唱质量评价（式 5-22 ～ 5-24）</summary>
 
 发音评测在算法底层属于识别对齐诊断，与本章共同构成“人类纠音”与“TTS 多音字自动质检”的同一把标尺。经典强制对齐**发音优度（GOP）**依赖左闭右开先验切分帧窗 $[t_1, t_2)$（$0 \le t_1 < t_2 \le T$），在非空白音素词表 $\mathcal{V}$ 上计算目标音素 $p \in \mathcal{V}$ 相对帧内最优竞争音素 $q \in \mathcal{V}$ 的平均自然对数后验差（$\mathbf{x}_t$ 为第 $t$ 帧声学特征向量，得分单位 `nats`）。之所以得分恒 $\le 0$，是因为如果目标音素 $p$ 本身就是该帧概率最高者，差值恰好为 `0`（满分）；如果不如竞争音素，则得负分且落后越远扣分越多：
 
@@ -840,13 +809,9 @@ $$
 
 ---
 
-<a id="sec-5-5"></a>
-
 <a name="sec-5-5"></a>
 
 ## 5.5 失效模式总览、奖励接口（零 RL 推导）与练习（E05-01 ～ E05-18）
-
-<a id="sec-5-5-1"></a>
 
 <a name="sec-5-5-1"></a>
 
@@ -863,8 +828,6 @@ $$
 
 2026 年面向连续流匹配 TTS 的音频原生后训练沿两条互补路径消费上述奖励接口：**`FlowTTS-GRPO`** 沿第 13 章 §13.2.4 将确定性流匹配 ODE 转为等价随机 SDE 采样轨迹以计算组相对优势（确定性 ODE 每次走同一条路径，无法采出多样候选来对比优劣，因此须注入随机探索）；**`DiffusionNFT`**（亦被 `LongCat-AudioDiT2` 与 DMDR 少步蒸馏联动采用）则直接在前向流匹配速度目标上做正负奖励加权微调，避免反向 SDE 噪声调度损伤高频音质。无论采用哪条路线，都必须同步上报四项奖励的**最小值短板监控**：`E05-18` 复现显示，在重 WER 权重 `(0.90, 0.04, 0.03, 0.03)` 下，音色崩塌至 `0.35` 且语速拖慢 `1.65×` 的机械样本能骗到 **`0.9505`** 虚高总分（与短板裂口高达 `0.6005`），退化为纯 WER `(1, 0, 0, 0)` 时甚至直接反超健康语音。
 
-<a id="sec-5-5-2"></a>
-
 <a name="sec-5-5-2"></a>
 
 ### 5.5.2 全章五组核心机制可证伪失效边界总表
@@ -879,9 +842,7 @@ $$
 
 <a id="omni-mini-4"></a>
 
-> **Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）**：承接[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)，先在 [Lab 3 / Sim-05](../assets/readme/lab/lab03_flow_matching_ode.html) 观察 OT-CFM 与 CFG 过冲，再运行 `python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07` 与 `--mode student --check-student` 补全 `codes/chapters/ch06/student/stubs.py`；完成后前往[第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)。
-
-<a id="sec-5-5-3"></a>
+> **Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）**：承接[第 4 章 · 站 3](04_asr-translation-speaker.md#omni-mini-3)，先在 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 观察 OT-CFM 与 CFG 过冲，再运行 `python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07` 与 `--mode student --check-student` 补全 `codes/chapters/ch06/student/stubs.py`；完成后前往[第 6 章 · 站 5](06_multistream-omni-architectures.md#omni-mini-5)。
 
 <a name="sec-5-5-3"></a>
 

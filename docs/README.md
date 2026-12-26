@@ -42,13 +42,13 @@ This directory indexes **16 active companion documents + 1 historical archive (1
 
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
-| [bilingual-review.md](bilingual-review.md) | 中英双语 / Bilingual | 双语段落、600 对显示式、751 对表格与条件/方向线索的分诊复核规程 / Bilingual section, 600-display, 751-table, and condition/direction triage playbook. |
+| [bilingual-review.md](bilingual-review.md) | 中英双语 / Bilingual | 双语段落、600 对显示式、752 对表格与条件/方向线索的分诊复核规程 / Bilingual section, 600-display, 752-table, and condition/direction triage playbook. |
 | [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照）核验说明 / Verification manual for 342 exercise mappings, 751 numeric checks, and 57 transfer controls. |
 | [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | 合订本 PDF 构建比对方法与每版视觉/读屏抽查表（中文主本）/ Bound PDF build comparison and per-release visual/screen-reader checklist (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for bound PDF build comparison and per-release reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25 版全书结构清单、数据与模型截止口径、18 段真实音频母源明细及关键勘误核对项 / 2026-12-25 edition inventory, benchmark cutoff, 18 real audio masters, and verification entries. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验）、正式双册 PDF 构建（中文 `1,030` 页 / 英文 `1,104` 页，各 `575` 书签）、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks), bound PDF build (`1,030` ZH / `1,104` EN pages, `575` bookmarks each), staging, and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验）、正式双册 PDF 构建（中文 `1,031` 页 / 英文 `1,105` 页，各 `575` 书签）、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks), bound PDF build (`1,031` ZH / `1,105` EN pages, `575` bookmarks each), staging, and rollback playbook. |
 
 ### 4. `reports/` 机器可读证据台账（核心 13 份） · Machine-Readable Evidence Ledgers
 
@@ -68,7 +68,7 @@ The `reports/` directory centers on **13 offline machine-readable evidence ledge
 | [`paper_readings.tsv`](../reports/paper_readings.tsv) | `scripts/paper_readings.py`、`scripts/relocate_evidence_lines.py`、`stage_pages.py` | 命题台账外 802 条 arXiv 编号的代表双语语境与核读判定 / Representative bilingual passages and verdicts for 802 arXiv IDs outside `claim_readings.json`. |
 | [`reference_titles.json`](../reports/reference_titles.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | 全书 831 条可用 arXiv 编号离线题名索引 / Offline title index for all 831 active arXiv IDs powering course-site search. |
 | [`upstream_readings.json`](../reports/upstream_readings.json) | `scripts/review_evidence.py`、`evidence_search.py`、`stage_pages.py` | `2026-12-15` 基线 251 仓中，29 仓有 49 个文件的选段核读，未登记模型复跑（`2026-12-25` 增补的 17 仓详见 `evidence-review.md`） / Among the `2026-12-15` baseline of 251 pinned repositories, 29 have selected-passage readings across 49 files; no model reproduction is logged (the 17 repos added on `2026-12-25` are indexed in `evidence-review.md`). |
-| [`bilingual_readings.json`](../reports/bilingual_readings.json) | `scripts/bilingual_triage.py` | 34 篇文档 207 对二级节与 2 对异形显示式双语核读 / Bilingual reading records for 34 documents, 207 section pairs, and 2 non-identical display equations. |
+| [`bilingual_readings.json`](../reports/bilingual_readings.json) | `scripts/bilingual_triage.py` | 34 篇文档 207 对二级节双语核读（当前去空白异形显示式为 0 对，`display_differences: {}`；若后续存在异形显示式须按双语 TeX 原文 SHA-256 登记） / Bilingual reading records for 34 documents and 207 section pairs (currently 0 whitespace-normalized non-identical display equations, `display_differences: {}`; any future non-identical display pair must be registered by bilingual TeX SHA-256). |
 | [`bilingual_conditions.tsv`](../reports/bilingual_conditions.tsv) | `scripts/bilingual_triage.py`（历史归档快照） | 历史归档快照（提交 `061d576`/`f81f88c4`，对应重组前章节路径与行号，非现行同步台账）：记录 1,912 条双语条件与方向线索的逐项判定与修订行号 / Historical archive snapshot (commits `061d576`/`f81f88c4`, reflecting pre-reorganization chapter paths and line numbers; not an active synced ledger): itemized verdicts and edited lines for 1,912 bilingual condition and direction cues. |
 | [`replay_duplex.json`](../reports/replay_duplex.json) | `scripts/replay_duplex.py`、`run_portable_ci.py`、`stage_pages.py` | 第 9 章 10 段双声道静音无头浏览器回放 20 项摘要存档 / Archived 20-digest headless-browser stereo mute replay record for Ch 9 audio. |
 

@@ -1370,6 +1370,12 @@
         "dx": -4.0
       }
     },
+    "svg_ch16_watermark_generations.svg": {
+      "|z| = 1 稳定圆": {
+        "dx": -68.0,
+        "dy": -16.0
+      }
+    },
     "svg_ch17_vrpo_jensen_antithetic.svg": {
       "外层时间难度波动完全未平均": {
         "dx": 26.0

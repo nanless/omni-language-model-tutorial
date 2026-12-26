@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -397,7 +397,7 @@ $$</p>
    \frac{A_{\max}^2 / 2}{(4 A_{\max}^2 / 2^{2 B_{\mathrm{bit}}}) / 12}
    \right) \\
 &= 10\log_{10}\!\left(\frac{3}{2}\right)
- + B_{\mathrm{bit}} \cdot 10\log_{10}(4) \\
+ + B_{\mathrm{bit}}\cdot 10\log_{10}(4) \\
 &\approx 6.0206\,B_{\mathrm{bit}} + 1.7609
 \end{aligned}
 \tag{0-2}
@@ -515,8 +515,8 @@ P_s
 $$</p>
 <p>where $f_0$ is the sine frequency and $T_0 = 1/f_0$ is its period; integrating two cosine cycles yields zero, leaving the mean $1/2$ of the constant term.</p>
 </details>
-<p><img alt="Figure 168: Uniform quantization staircase, bounded ±Δ/2 sawtooth error, and overload clipping" src="../figures_en/svg/svg_ch00_quant_clipping.svg" /></p>
-<p><em>Figure 168 Reading Guide: What to look for—from left to right, observe the 3-bit staircase approximation, bounded sawtooth error inside the normal range, and hard flat-top clipping beyond full scale; Axes—all three panels plot discrete sample index horizontally, with pressure amplitude, quantization error $e[n]$, and overloaded amplitude relative to $\pm A_{\max}$ vertically; Claim verified—without overload, error stays strictly inside $[-\Delta/2, +\Delta/2]$ (variance $\Delta^2/12$), whereas crossing $\pm A_{\max}$ slices off wave peaks and injects harsh odd harmonics, explaining why real speech needs headroom.</em></p>
+<figure id="fig-svg_ch00_quant_clipping" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch00_quant_clipping.svg" title="Open full-size figure"><img alt="Figure 168 [Teaching SVG]: Uniform quantization staircase, bounded ±Δ/2 sawtooth error, and overload clipping" src="../figures_en/svg/svg_ch00_quant_clipping.svg" /></a><figcaption>Figure 168 [Teaching SVG]: Uniform quantization staircase, bounded ±Δ/2 sawtooth error, and overload clipping</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch00_quant_clipping">Figure 168</a> Reading Guide: What to look for—from left to right, observe the 3-bit staircase approximation, bounded sawtooth error inside the normal range, and hard flat-top clipping beyond full scale; Axes—all three panels plot discrete sample index horizontally, with pressure amplitude, quantization error $e[n]$, and overloaded amplitude relative to $\pm A_{\max}$ vertically; Claim verified—without overload, error stays strictly inside $[-\Delta/2, +\Delta/2]$ (variance $\Delta^2/12$), whereas crossing $\pm A_{\max}$ slices off wave peaks and injects harsh odd harmonics, explaining why real speech needs headroom.</em></p>
 <p>Real human speech is far spikier than a steady sine wave. Average loudness is measured by the root-mean-square amplitude $A_{\mathrm{rms}} = \sqrt{\frac{1}{N}\sum_{n} x[n]^2}$ (square each voltage, average, then take the square root), and the peak-to-RMS ratio is the <strong>crest factor</strong> $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\mathrm{peak}} / A_{\mathrm{rms}})$. A full-scale sine wave has $A_{\mathrm{rms}} = A_{\mathrm{peak}} / \sqrt{2}$, giving a crest factor of only $20\log_{10}\sqrt{2} \approx 3.01\ \mathrm{dB}$, whereas natural speech stays quiet most of the time and spikes sharply on loud vowels or bursts, reaching $12\text{–}18\ \mathrm{dB}$. Turning down recording gain to protect those peaks leaves $(\mathrm{CF}_{\mathrm{dB}} - 3.01)\ \mathrm{dB}$ of unused dynamic range. Consequently, the effective SQNR of <code>16-bit</code> PCM on real speech drops to roughly $98.09 + (3.01 - 12.0) = 89.10\ \mathrm{dB}$ ($14.51$ effective bits) at $\mathrm{CF} = 12\ \mathrm{dB}$, $86.10\ \mathrm{dB}$ ($14.01$ bits) at $\mathrm{CF} = 15\ \mathrm{dB}$, and $83.10\ \mathrm{dB}$ ($13.51$ bits) at $\mathrm{CF} = 18\ \mathrm{dB}$.</p>
 <p>Studio pipelines therefore record in <code>24-bit</code> with nominal peaks parked near <code>-18 dBFS</code> (leaving $18\ \mathrm{dB}$ of headroom below digital full scale): sudden laughter never clips, yet more than <code>18 bit</code> of clean dynamic range remains intact. When reducing <code>24-bit</code> audio down to <code>16-bit</code>, engineers add tiny random dither (TPDF dither) to break periodic low-level truncation distortion into a smooth noise floor.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audio Format / Codec / Sampling Rate)"><table>
@@ -879,8 +879,8 @@ $$</p>
 $$</p>
 <p>where $p_i, q_i$ are the entries of the two distributions on support $S$. Multiplying both sides by $-1$ reverses the inequality to $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$, with equality if and only if $\mathbf{p} = \mathbf{q}$.</p>
 </details>
-<p><img alt="Figure 169: End-to-end probability chain from cosine scoring to stable Softmax and asymmetric KL divergence" src="../figures_en/svg/svg_ch00_softmax_kl.svg" /></p>
-<p><em>Figure 169 Reading Guide: What to look for—left shows unit-circle cosine angle, center compares low- and high-temperature probability bars, and right contrasts forward-KL vs. reverse-KL fits to a bimodal target; Axes—left plots normalized 2D feature coordinates, center plots probability vs. class, right plots probability density vs. continuous acoustic/prosodic feature; Claim verified—links Eqs. <a class="eq-ref" href="#eq-0-4">(0-4)</a>, <a class="eq-ref" href="#eq-0-5">(0-5)</a>, and <a class="eq-ref" href="#eq-0-6">(0-6)</a> into one pipeline and shows visually why pure SFT (forward KL) blurs across a bimodal valley whereas reverse-KL-constrained RL locks onto one crisp peak.</em></p>
+<figure id="fig-svg_ch00_softmax_kl" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch00_softmax_kl.svg" title="Open full-size figure"><img alt="Figure 169 [Teaching SVG]: End-to-end probability chain from cosine scoring to stable Softmax and asymmetric KL divergence" src="../figures_en/svg/svg_ch00_softmax_kl.svg" /></a><figcaption>Figure 169 [Teaching SVG]: End-to-end probability chain from cosine scoring to stable Softmax and asymmetric KL divergence</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch00_softmax_kl">Figure 169</a> Reading Guide: What to look for—left shows unit-circle cosine angle, center compares low- and high-temperature probability bars, and right contrasts forward-KL vs. reverse-KL fits to a bimodal target; Axes—left plots normalized 2D feature coordinates, center plots probability vs. class, right plots probability density vs. continuous acoustic/prosodic feature; Claim verified—links Eqs. <a class="eq-ref" href="#eq-0-4">(0-4)</a>, <a class="eq-ref" href="#eq-0-5">(0-5)</a>, and <a class="eq-ref" href="#eq-0-6">(0-6)</a> into one pipeline and shows visually why pure SFT (forward KL) blurs across a bimodal valley whereas reverse-KL-constrained RL locks onto one crisp peak.</em></p>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Coding <code>p * log(p / q)</code> directly causes <code>NaN</code> gradients whenever any $q_i$ underflows to <code>0</code>; always work in log-probability space via <code>log_softmax</code> using <code>p * (log_p - log_q)</code> or <code>F.kl_div</code>. Moreover, fitting multimodal speech prosody with unimodal forward KL forces mass into low-density valleys between valid modes, causing muffled or blurred speech.</p>
 </blockquote>
@@ -944,7 +944,7 @@ $$</p>
 <td>$L$</td>
 <td>Output / Target</td>
 <td>Total number of STFT time frames across the utterance</td>
-<td>Positive integer; unpadded $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$ ($N$ total samples)</td>
+<td>Positive integer; unpadded $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$ ($N$ total samples, following <code>torch.stft(..., center=False)</code> framing with slot length $N_{\mathrm{fft}}$)</td>
 </tr>
 <tr>
 <td>$\mathrm{j}$</td>
@@ -1005,7 +1005,7 @@ $$</p>
 <p>Three laws jump out from the table: peak magnitude $\lvert X[1] \rvert = \lvert X_{\mathrm{shift}}[1] \rvert = 2$ (time shift leaves magnitude intact), phase rotates from $0$ to $-\pi/2$ (phase encodes shift), and $X[3] = X^*[1]$ (real signals only need $F = N_{\mathrm{fft}}/2 + 1$ one-sided bins, e.g. $257$ bins for $N_{\mathrm{fft}}=512$).</p>
 <blockquote>
 <ul>
-<li><strong>(2) 10-Second Speech Frame Count</strong>: For $N$ samples, unpadded frame count is $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$. On <code>10 s</code> of <code>16 kHz</code> speech ($N=160{,}000$) with $N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$:</li>
+<li><strong>(2) 10-Second Speech Frame Count</strong>: For $N$ samples under <code>torch.stft(..., center=False)</code> framing with slot length $N_{\mathrm{fft}}$, the unpadded frame count is $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$. On <code>10 s</code> of <code>16 kHz</code> speech ($N=160{,}000$) with $N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$:</li>
 <li><code>center=False</code> (no end padding): $L = \lfloor(160000 - 512)/160\rfloor + 1 = \mathbf{997}$ frames, shape <code>[257, 997]</code>;</li>
 <li><code>center=True</code> (padding $N_{\mathrm{fft}}/2 = 256$ on each end, total $160{,}512$): $L = \lfloor(160512 - 512)/160\rfloor + 1 = \mathbf{1001}$ frames, shape <code>[257, 1001]</code>.</li>
 </ul>
@@ -1756,8 +1756,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Figure 0-SVG-3 1D RoPE 2D Clock-Hand Rotation and Relative-Angle Invariance" src="../figures_en/svg/svg_ch00_rope_clock.svg" /></p>
-<p><em>Figure 0-SVG-3 Reading Guide: What to look for—the left and right clock faces compare $(m,n)=(2,3)$ with the 100-step shifted pair $(102,103)$, rotating both hands together by $100\theta_i$; Claim verified—even though absolute orientations change completely, the angle between $\mathbf{R}_m\mathbf{q}$ and $\mathbf{R}_n\mathbf{k}$ stays locked at $\phi_0 + (n-m)\theta_i$ (where $\phi_0$ is the initial content angle, independent of absolute position, reducing to $(n-m)\theta_i$ when aligned), keeping their dot product strictly invariant.</em></p>
+<figure id="fig-svg_ch00_rope_clock" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch00_rope_clock.svg" title="Open full-size figure"><img alt="Figure 0-SVG-3 1D RoPE 2D Clock-Hand Rotation and Relative-Angle Invariance" src="../figures_en/svg/svg_ch00_rope_clock.svg" /></a><figcaption>Figure 0-SVG-3 1D RoPE 2D Clock-Hand Rotation and Relative-Angle Invariance</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch00_rope_clock">Figure 0-SVG-3</a> Reading Guide: What to look for—the left and right clock faces compare $(m,n)=(2,3)$ with the 100-step shifted pair $(102,103)$, rotating both hands together by $100\theta_i$; Claim verified—even though absolute orientations change completely, the angle between $\mathbf{R}_m\mathbf{q}$ and $\mathbf{R}_n\mathbf{k}$ stays locked at $\phi_0 + (n-m)\theta_i$ (where $\phi_0$ is the initial content angle, independent of absolute position, reducing to $(n-m)\theta_i$ when aligned), keeping their dot product strictly invariant.</em></p>
 <blockquote>
 <p><strong>30-Second Worked Calculation (Anchor Calculation 0-2: Direct $n-m$ Check)</strong>: Fix one plane $d_h=2$ with $\theta_0 = \pi/2$ and content vectors $\mathbf{q}=[2, 0]^\top$, $\mathbf{k}=[0, 3]^\top$, and evaluate $\mathbf{q}^\top \mathbf{R}_{\Theta, n-m} \mathbf{k}$ directly from <a class="eq-ref" href="#eq-0-12">Eq. (0-12)</a>:</p>
 <ol>
@@ -2076,7 +2076,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

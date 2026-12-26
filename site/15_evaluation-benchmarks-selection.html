@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -211,7 +211,7 @@ window.MathJax = {
 <tr>
 <td>编辑距离 WER/CER/MER/cpWER、归一化陷阱与 <code>SIM-o</code>/<code>SIM-r</code>（<a href="#sec-15-3">§15.3</a>）</td>
 <td>式 (15-2) ～ <a class="eq-ref" href="#eq-15-8">式 (15-8)</a></td>
-<td><a class="fig-ref" href="#fig-65">图 65</a>、Sim-12、图 15-SVG、<a class="fig-ref" href="#fig-66">图 66</a></td>
+<td><a class="fig-ref" href="#fig-65">图 65</a>、Sim-12、<a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">图 15-SVG</a>、<a class="fig-ref" href="#fig-66">图 66</a></td>
 <td><a href="#e15-01"><code>E15-01</code></a> ～ <a href="#e15-06"><code>E15-06</code></a></td>
 </tr>
 <tr>
@@ -850,8 +850,8 @@ $$</p>
 <blockquote>
 <p><strong>失效边界</strong>：跨模型与跨编解码器对比一律以原始参考 <code>SIM-o</code> 为准，<code>SIM-r</code> 仅限同编解码器内部消融。此外，<a href="https://arxiv.org/html/2612.14337v2">跨语种音色保持评测</a> 在中英双语 EMIME 上证明，切换同一说话人的源语或目标语参照音也会改写相似度排序，跨语种评测须同时报告与听者偏好、与目标语参照评分的一致比例。</p>
 </blockquote>
-<p><img alt="图 15-SVG SIM-o 与 SIM-r 超球面染色反超几何对比" src="../figures/svg/svg_ch15_sim_sphere_bias.svg" /></p>
-<p><strong>三问读懂图 15-SVG</strong>：① <strong>左栏球面截面上，$\mathbf{e}_{\mathrm{ref}}$ 与 $\mathbf{e}_{\mathrm{resyn}}$ 为何分叉？</strong> 左栏为球面截面示意（$\mathbf{v}_1$ 正交于纸面）：重建把沿 $\mathbf{u}_s$ 的原始参考拉向染色轴 $\mathbf{c}$，偏转随 $\beta_{\mathrm{col}}$ 增大。② <strong>有损编解码器 B 如何反超？</strong> B 的生成向量远离 $\mathbf{u}_s$（<code>SIM-o</code> 仅 <code>0.596</code> 落后 A 的 <code>0.821</code>），却与 $\mathbf{e}_{\mathrm{resyn}}$ 夹角骤缩，使 <code>SIM-r</code> 飙至 <code>0.888</code> 反超 A（<code>0.825</code>）。③ <strong>右栏“音频评测红线 #2”守住什么？</strong> 真实音色归零时两条向量塌向 $\mathbf{c}$，<code>SIM-o</code> 归零预警而 <code>SIM-r</code> 仍虚高至 <code>0.78</code>，跨模型须以 <code>SIM-o</code> 为准。</p>
+<figure id="fig-svg_ch15_sim_sphere_bias" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch15_sim_sphere_bias.svg" title="点击查看原尺寸图"><img alt="图 15-SVG SIM-o 与 SIM-r 超球面染色反超几何对比" src="../figures/svg/svg_ch15_sim_sphere_bias.svg" /></a><figcaption>图 15-SVG SIM-o 与 SIM-r 超球面染色反超几何对比</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">图 15-SVG</a></strong>：① <strong>左栏球面截面上，$\mathbf{e}_{\mathrm{ref}}$ 与 $\mathbf{e}_{\mathrm{resyn}}$ 为何分叉？</strong> 左栏为球面截面示意（$\mathbf{v}_1$ 正交于纸面）：重建把沿 $\mathbf{u}_s$ 的原始参考拉向染色轴 $\mathbf{c}$，偏转随 $\beta_{\mathrm{col}}$ 增大。② <strong>有损编解码器 B 如何反超？</strong> B 的生成向量远离 $\mathbf{u}_s$（<code>SIM-o</code> 仅 <code>0.596</code> 落后 A 的 <code>0.821</code>），却与 $\mathbf{e}_{\mathrm{resyn}}$ 夹角骤缩，使 <code>SIM-r</code> 飙至 <code>0.888</code> 反超 A（<code>0.825</code>）。③ <strong>右栏“音频评测红线 #2”守住什么？</strong> 真实音色归零时两条向量塌向 $\mathbf{c}$，<code>SIM-o</code> 归零预警而 <code>SIM-r</code> 仍虚高至 <code>0.78</code>，跨模型须以 <code>SIM-o</code> 为准。</p>
 <figure id="fig-66" class="book-figure"><a class="figure-original" href="../figures/fig66_ch13_proxy_vs_human_mos.png" title="点击查看原尺寸图"><img loading="lazy" alt="图66 音频评测三大红线：跨面板 MOS 漂移、UTMOS 过优化秩反转（7 点 vs. 8 点）与 SIM-r 染色反转" src="../figures/fig66_ch13_proxy_vs_human_mos.png" /></a><figcaption>图66 音频评测三大红线：跨面板 MOS 漂移、UTMOS 过优化秩反转（7 点 vs. 8 点）与 SIM-r 染色反转</figcaption></figure>
 <p><strong>三问读懂<a class="fig-ref" href="#fig-66">图 66</a></strong>：① <strong>左图 <code>(a)</code> 如何量化红线一？</strong> 同一音频在弱/强面板绝对 MOS 为 <code>3.818</code> 与 <code>2.989</code>（虚差 <code>+0.83</code>），同面板配对 <code>CMOS</code> 稳健测得 <code>+1.345 ± 0.091</code>。② <strong>中图 <code>(b)</code> 如何呈现 7 点与第 8 点秩反转？</strong> 中图直接绘出 <code>E15-15</code> 的 7 个常规系统（<code>UTMOS</code> $\rho_7=+0.86$、<code>TTSDS2</code> $\rho_7=+1.00$）及红星第 8 点 <code>OverSmooth-Monotone</code>（真人 <code>MOS=4.06</code>，<code>UTMOS=4.38</code> 反超真人最高 <code>4.18</code>）；红影标出 <code>&gt;4.0</code> Top-4 过平滑反转区，加第 8 点后 <code>UTMOS</code> 全集跌至 $\rho_8=+0.76$ 且 Top-4 坍塌至 $\rho=-1.00$，而多维 <code>TTSDS2</code> 仍保持 $\rho_8=+0.98$。③ <strong>右图 <code>(c)</code> 印证了什么？</strong> <code>SIM-o</code> 下 A（<code>0.7867</code>）胜 B（<code>0.6019</code>），改测 <code>SIM-r</code> 后 B 借 <code>+0.26</code> 染色偏置跳至 <code>0.8609</code> 反超 A（<code>0.7911</code>）。</p>
 <h3 id="sec-15-3-4">15.3.4 全栈客观评测指标速查总览与重复通过率 $\mathrm{pass}^k$</h3>
@@ -1542,6 +1542,7 @@ R_i &= R_0 + \frac{400}{\ln 10}\left(\beta_i - \frac{1}{M}\sum_{k=1}^{M}\beta_k\
 \end{aligned}
 \tag{15-11, 15-12, 15-15}
 $$</p>
+<p>（注：式 <a class="eq-ref" href="#eq-15-13">(15-13)</a> 与 <a class="eq-ref" href="#eq-15-14">(15-14)</a> 为岭正则极大似然与海森中间推导，收于紧随推导卡内。）</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（符号 / 角色）"><table>
 <thead>
 <tr>
@@ -1909,7 +1910,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_streaming-serving-edge.html">← 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

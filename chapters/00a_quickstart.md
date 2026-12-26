@@ -82,7 +82,7 @@
 
 ### 第二步：5 分钟配好纯 NumPy 零 GPU 环境
 
-仓库仅需记住 5 个顶层目录：`chapters/` 与 `chapters_en/`（26 篇双语主文档）、`codes/chapters/`（36 套纯 NumPy 内核、338 道练习、112 段 WAV 与 8 篇手册）、`assets/readme/lab/`（14 枚离线交互工具：6 个综合实验室 + 8 枚章节微模拟器）、`figures/` 与 `figures_en/`（169 张双语编号原理图 + `svg/` 下 39 对章节教学矢量图）、`scripts/` 与 `tests/`（构建与自检工具）。根目录 `pyproject.toml` 与 `requirements.txt` 仅依赖 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量包，无需 PyTorch 或 CUDA。
+仓库仅需记住 5 个顶层目录：`chapters/` 与 `chapters_en/`（26 篇双语主文档）、`codes/chapters/`（36 套纯 NumPy 内核、338 道练习、112 段确定性对照 WAV 与 8 篇手册）、`assets/readme/lab/`（14 枚离线交互工具：6 个综合实验室 + 8 枚章节微模拟器）、`figures/` 与 `figures_en/`（169 张双语编号原理图 + `svg/` 下 39 对章节教学矢量图）、`scripts/` 与 `tests/`（构建与自检工具）。根目录 `pyproject.toml` 与 `requirements.txt` 仅依赖 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools` 六个轻量包，无需 PyTorch 或 CUDA。
 
 在仓库根目录确认 Python 版本不低于 `3.12`，执行对应平台命令（Windows PowerShell 将首行换为 `py -3.13 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
 
@@ -132,7 +132,7 @@ $$
 
 <!-- callout-sep -->
 
-> **30 秒代入验算**：将 $Q \in \{1, 2, 4, 8\}$ 代入上式，码率依次为 **`0.15`、`0.30`、`0.60`、`1.20 kbps`**，相对 `16 kHz / 16-bit` 原始 PCM（`256 kbps`；满幅正弦 16-bit 量化理论上限 $6.02 \times 16 + 1.76 \approx 98.09\ \mathrm{dB}$）压缩超 `200×`；名义步进 $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ 与级数 $Q$ 无关。边界算账：`40,960` 点做无填充有效 STFT 共得 $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ 帧；凑齐首组池化帧需 `400 + (pool - 1) × 160` 个采样点——`2×` 池化得 `127` 帧，首组需 `560` 点即 `35 ms`；`8×` 池化得 `31` 帧，首组需 `1,520` 点即 `95 ms`，后续步进 `80 ms`。
+> **30 秒代入验算**：将 $Q \in \{1, 2, 4, 8\}$ 代入上式，码率依次为 **`0.15`、`0.30`、`0.60`、`1.20 kbps`**，相对 `16 kHz / 16-bit` 原始 PCM（`256 kbps`；满幅正弦 16-bit 量化理论上限 $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$）压缩超 `200×`；名义步进 $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ 与级数 $Q$ 无关。边界算账：`40,960` 点做无填充有效 STFT 共得 $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ 帧；凑齐首组池化帧需 `400 + (pool - 1) × 160` 个采样点——`2×` 池化得 `127` 帧，首组需 `560` 点即 `35 ms`；`8×` 池化得 `31` 帧，首组需 `1,520` 点即 `95 ms`，后续步进 `80 ms`。
 
 **算术卡 2：半双工级联与原生全双工首响延迟比**：
 
@@ -155,7 +155,7 @@ $$
 .venv/bin/python scripts/omni_lab.py run quickstart
 ```
 
-整套实验只需下面 15 行骨架就能看清四步分工（想离线单文件修改参数并保存运行，点开下方折叠抽屉即可完整复制）：
+整套实验只需下面 16 行骨架就能看清四步分工（想离线单文件修改参数并保存运行，点开下方折叠抽屉即可完整复制）：
 
 ```py
 # 核心旋钮：fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
@@ -165,6 +165,7 @@ if "--save-wav" in sys.argv: write_pcm16_wav("first_vowel.wav", wav, fs=16000)
 
 # 2. 提取 100 Hz Log-Mel（40 带三角滤波，254 帧），保留零均值 ref 作统一评分标尺并池化至 50 Hz
 ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)             # shape: (40, 254)
+f_tok = (fs / hop) / pool                                           # 50.0 Hz
 t_tok = ref.shape[1] // pool                                        # pool=2 时 t_tok=127
 x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T   # shape: (t_tok, 40)
 
@@ -353,16 +354,16 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 | 学习轨道 | 预计投入 | 推荐起点与主干 | 完成后能做到 |
 |---|---|---|---|
-| **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A（约 45 分钟直觉首通）→ 第 1、9～10 章、§11.2、§14.2～14.3、第 15 章 | 吃透六大范式、延迟成本与选型红线 |
-| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～16 章（重点联动 §3.3.4 声调、§4.2.5 语码转换与 §4.3 同传）→ HB-07 | 复现核心算法并上线实时 Voice Agent |
-| **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md#sec-3)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
-| **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 17～20 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
+| **Track A · 周末速览与工程选型** | `6～8 小时` | 关卡 1A（约 45 分钟直觉首通）→ 第 1、9～10 章、§11.2、§14.2～14.3、第 15 章 | 吃透六大范式、延迟成本与选型红线 |
+| **Track B · 零基础核心主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～16 章（重点联动 §3.3.4 声调、§4.2.5 语码转换与 §4.3 同传）→ HB-07 | 复现核心算法并上线实时 Voice Agent |
+| **Track C · DSP / LLM 精准直通** | `2～4 周` | 按[导读第 3 节](00_overview.md#sec-3)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
+| **Track D · 前沿深研与全栈复现** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 17～20 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
 
 阅读时建议先看图示与小数字算例再顺推导：遇到陌生符号查[附录 A](21_appendix-symbols-math.md)，遇到延迟突增、爆音或掉质查[附录 B §22.3 排障树](22_appendix-guide.md#sec-22-3)，准备搭建亚 400 ms WebRTC Voice Agent 与全模态微调则直接看 [HB-07 毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 ### 音频试听安全与本地实验台四项自检
 
-> **听觉对照**：播放全书 112 段 `.wav` 音频前请先调低音量，纯音、爆音与量化失真体感响度明显高于人声；第 9 章双声道全双工与第 18 章 3D 空间声场建议戴耳机。
+> **听觉对照**：播放全书 139 段随仓 WAV 音频前请先调低音量，纯音、爆音与量化失真体感响度明显高于人声；第 9 章双声道全双工与第 18 章 3D 空间声场建议戴耳机。
 
 在仓库根目录运行下面四条命令即可核验本地零 GPU 环境（Windows 将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）；若需在浏览器顺畅试听音频并拖动进度条、或展开页面内嵌微模拟器，可额外运行 `.venv/bin/python scripts/serve_site.py` 启动本地 HTTP 206 预览服务并访问 `http://127.0.0.1:8877/site/index.html`：
 
@@ -373,7 +374,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-核对四项标志性读数即可继续：`first_omni_lab` 默认输出 `50.0 Hz / 127` 帧、首组 `35.0 ms`（加 `--pool 8` 为 `12.5 Hz / 31` 帧、首组 `95.0 ms`）；`omni_lab.py run quickstart`（对应 `quickstart_demo`）输出 `shape=(63, 40)` 与 `3.35 → 9.43 dB`；`chapter00_exercises` 以退出码 `0` 结束，首题宽动态信噪比输出 `65.0184 / 137.2656 dB`，STFT 与 RoPE（旋转位置编码）误差均小于 $10^{-13}$；`unittest` 结尾打印 `OK`。完整脚本说明见[`scripts/README.md`](../scripts/README.md)，338 题与 112 段音频索引见 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)，8 篇源码手册见 [HB-00](../codes/chapters/ch00/research/README.md)。
+核对四项标志性读数即可继续：`first_omni_lab` 默认输出 `50.0 Hz / 127` 帧、首组 `35.0 ms`（加 `--pool 8` 为 `12.5 Hz / 31` 帧、首组 `95.0 ms`）；`omni_lab.py run quickstart`（对应 `quickstart_demo`）输出 `shape=(63, 40)` 与 `3.35 → 9.43 dB`；`chapter00_exercises` 以退出码 `0` 结束，首题宽动态信噪比输出 `65.0184 / 137.2656 dB`，STFT 与 RoPE（旋转位置编码）误差均小于 $10^{-13}$；`unittest` 结尾打印 `OK`。完整脚本说明见[`scripts/README.md`](../scripts/README.md)，338 题与 139 段随仓 WAV 索引见 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)，8 篇源码手册见 [HB-00](../codes/chapters/ch00/research/README.md)。
 
 ### 15 分钟通关自检
 

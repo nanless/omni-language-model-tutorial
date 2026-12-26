@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -180,7 +180,7 @@ window.MathJax = {
 <p>回望第 3～8 章走过的技术主线，绝大多数主流语音与全模态大模型建立在两条默契前提之上：其一，连续声波须先经向量量化或标量量化压成离散 token，语言模型才能用交叉熵与 <code>softmax</code> 建模；其二，音频生成沿时间轴从左到右逐帧自回归推进。这两条前提成就了 Mimi、Moshi、CosyVoice 与 Qwen3-Omni 等一代工程旗舰，但也同时在声学保真度、长时稳定性、并行吞吐与原位编辑能力上筑起了结构性天花板。</p>
 <p>本章作为前沿专题，系统剖析第 1 章确立的<strong>范式 F（Paradigm F）</strong>，从两个正交维度突破上述束缚。第一条路线取消离散量化瓶颈，让语言模型直接预测连续声学潜向量，代表系统涵盖 <strong>MELLE、Kyutai CALM / Pocket-TTS、AudioCALM、MingTok-Audio、Microsoft VibeVoice（及流式线 Realtime-0.5B）与 OpenBMB VoxCPM2</strong>。第二条路线把自回归主干替换为双向<strong>吸收态掩码离散扩散模型（MDM / dLLM）</strong>与流式<strong>块扩散（Block Diffusion）</strong>，代表系统包括 <strong>DIFFA / DIFFA-2、LLaDA-TTS、OmniVoice、Chatterbox-Flash、Omni-Diffusion</strong> 及扩散偏好对齐算法 <strong>VRPO</strong>。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a> 的连续流匹配（OT-CFM）与掩码 TTS，第 12～13 章的离线偏好优化 DPO，以及第 14 章的少步流蒸馏思想。</p>
+<p><strong>前置门槛与双轨阅读指引（资料截止：2026-12-25）</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a> 的连续流匹配（OT-CFM）与掩码 TTS，第 12～13 章的离线偏好优化 DPO，以及第 14 章的少步流蒸馏思想。</p>
 <ul>
 <li><strong>算法与架构工程师主干</strong>：§17.1 → §17.2（连续潜空间与 $\sigma$-VAE 双级香农走廊、LSD 与非对称 VAE）→ §17.3（吸收态离散扩散、块扩散与 VRPO）→ §17.5，首遍可跳过标有 <code>[★★ 进阶选读]</code> 的 §17.4 与<a href="23_appendix-advanced-math.html#sec-23-2">附录 C §23.2</a>。</li>
 <li><strong>前沿研究者全章深读</strong>：通读全章并联动<a href="23_appendix-advanced-math.html#sec-23-2">附录 C §23.2</a>的连续时间生成元完整证明；全部 14 道零 GPU 纯 NumPy 实验位于 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，6 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 导出。</li>
@@ -212,7 +212,7 @@ window.MathJax = {
 <tr>
 <td>吸收态掩码扩散、块扩散流式化与 VRPO 对齐（<a href="#sec-17-3">§17.3</a>）</td>
 <td><a class="eq-ref" href="#eq-17-13">式 (17-13)</a> ～ <a class="eq-ref" href="#eq-17-23">式 (17-23)</a></td>
-<td>图 17-SVG、图 17-SVG-2、Sim-14（Tab 1）、<a class="fig-ref" href="#fig-133">图 133</a>、<a class="fig-ref" href="#fig-73">图 73</a>、<a class="fig-ref" href="#fig-167">图 167</a>、<a class="fig-ref" href="#fig-74">图 74</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch17_masked_diff_balance">图 17-SVG</a>、<a class="fig-ref" href="#fig-svg_ch17_vrpo_jensen_antithetic">图 17-SVG-2</a>、Sim-14（Tab 1）、<a class="fig-ref" href="#fig-133">图 133</a>、<a class="fig-ref" href="#fig-73">图 73</a>、<a class="fig-ref" href="#fig-167">图 167</a>、<a class="fig-ref" href="#fig-74">图 74</a></td>
 <td><a href="#e17-08"><code>E17-08</code></a> ～ <a href="#e17-13"><code>E17-13</code></a></td>
 </tr>
 <tr>
@@ -979,8 +979,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>本节吸收态掩码离散扩散（$\tau_{\mathrm{mask}}$）</strong>：$\tau_{\mathrm{mask}} = 0$ 为干净 token，$\tau_{\mathrm{mask}} = 1$ 为全遮挡 <code>[M]</code>，留存概率 $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ 从 <code>1</code> 单调降至 <code>0</code>；<strong>反向解蔽推理沿 $\tau_{\mathrm{mask}}: 1.0 \to 0.0$ 推进</strong>，与<a href="21_appendix-symbols-math.html#sec-21-4-3">附录 A §21.4.3</a>及<a href="23_appendix-advanced-math.html#sec-23-2">附录 C §23.2</a>保持一致。</li>
 </ul>
 </blockquote>
-<p><img alt="图 17-SVG 吸收态掩码扩散“今天下雨”蒙眼填空天平与时间轴对照" src="../figures/svg/svg_ch17_masked_diff_balance.svg" /></p>
-<p>读 <strong>图 17-SVG</strong> 抓住上下两栏的核心结构：</p>
+<figure id="fig-svg_ch17_masked_diff_balance" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_masked_diff_balance.svg" title="点击查看原尺寸图"><img alt="图 17-SVG 吸收态掩码扩散“今天下雨”蒙眼填空天平与时间轴对照" src="../figures/svg/svg_ch17_masked_diff_balance.svg" /></a><figcaption>图 17-SVG 吸收态掩码扩散“今天下雨”蒙眼填空天平与时间轴对照</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-svg_ch17_masked_diff_balance">图 17-SVG</a></strong> 抓住上下两栏的核心结构：</p>
 <ul>
 <li><strong>上半 <code>(a)</code>（“今天下雨”4 字天平如何配平？）</strong>：在每字裸熵 $\ln 2 \approx 0.6931\ \mathrm{nats}$ 下，左盘轻度掩码 <code>今天[M]雨</code>（$\tau_{\mathrm{mask}}=0.25$，盖 1 字）裸交叉熵仅 <code>0.6931 nats</code>，经 ELBO 权重 $1/\tau_{\mathrm{mask}} = 4.0$ 放大至 <code>2.7726 nats</code>；右盘重度掩码 <code>今[M][M][M]</code>（$\tau_{\mathrm{mask}}=0.75$，盖 3 字）裸交叉熵达 <code>2.0794 nats</code>，经权重 <code>1.3333</code> 压平后同为 <code>2.7726 nats</code>，支点以 $\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}})\equiv 1$ 严格水平配平。</li>
 <li><strong>下半 <code>(b)</code>（双时间轴为何反向？）</strong>：离散掩码扩散以 $\tau_{\mathrm{mask}}=0$ 为干净序列、$\tau_{\mathrm{mask}}=1$ 为全 <code>[M]</code>，推理并行解蔽沿 $\tau_{\mathrm{mask}}: 1 \to 0$ 反向推进；而连续流匹配 OT-CFM 以 $\tau=0$ 为纯高斯噪声、$\tau=1$ 为干净声学目标，ODE 推理沿 $\tau: 0 \to 1$ 前进，二者端点方向完全相反（线性与余弦调度剖面见下文 <strong><a class="fig-ref" href="#fig-73">图 73</a>(b)</strong>）。</li>
@@ -1447,8 +1447,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 </blockquote>
-<p><img alt="图 17-SVG-2 VRPO 琴生凸碗膨胀与互补对偶降方差示意" src="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></p>
-<p><strong>两问读懂图 17-SVG-2</strong>：</p>
+<figure id="fig-svg_ch17_vrpo_jensen_antithetic" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" title="点击查看原尺寸图"><img alt="图 17-SVG-2 VRPO 琴生凸碗膨胀与互补对偶降方差示意" src="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></a><figcaption>图 17-SVG-2 VRPO 琴生凸碗膨胀与互补对偶降方差示意</figcaption></figure>
+<p><strong>两问读懂<a class="fig-ref" href="#fig-svg_ch17_vrpo_jensen_antithetic">图 17-SVG-2</a></strong>：</p>
 <ul>
 <li><strong>① 左栏凸碗图如何直观说明“均值无偏，损失却被吹胖 <code>+62.6%</code>”？</strong> 严格凸曲线 $f(z)=-\ln\sigma(z)$ 像一只向上弯的碗：在真值 $0$ 处碗底高度为 <code>0.6931</code>，若估计量各以 <code>50%</code> 抖动到 <code>-2</code> 与 <code>+2</code>，连接两点弦的中点落在碗内上方 <code>1.1269</code> 处——只要把弦的两个端点收窄（压低方差），中点就会紧贴碗底消除虚胖。</li>
 <li><strong>② 右栏 8 次前向预算对比如何拆解两根降噪支柱？</strong> 从 <code>1×8</code> 切到 <code>8×1</code> 先用全方差分解砍掉跨时间波动（方差降 <code>3.60×</code>），再把 8 次改成 4 对互补跷跷板（一轻掩码配一重掩码，$\rho=-0.4769$），不增 1 次前向便把累计降噪推至 <code>5.94×</code>。</li>
@@ -1886,7 +1886,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="16_safety-watermarking-privacy.html">← 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

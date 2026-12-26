@@ -244,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Course Home Portable ZH", [py, "scripts/course_home/export_portable.py", "--check"])
     run_step("Course Home Portable EN", [py, "scripts/course_home_en/export_portable.py", "--check"])
     run_step("README SVGs Check", [py, "scripts/generate_readme_svgs.py", "--check"])
+    run_step("Teaching SVGs Check", [py, "scripts/svg_kit/build_all.py", "--check"])
     run_step("English Chapter SVGs Check", [py, "scripts/make_svgs_en.py", "--check"])
     run_step("Audio Waveform Peaks Check", [py, "scripts/build_audio_peaks.py", "--check"])
     run_step("Site Data Bundle Check", [py, "scripts/site_data_bundle.py", "--check"])
@@ -269,6 +270,10 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Evidence line relocation check", [py, "scripts/relocate_evidence_lines.py", "--check"])
     run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
     run_step("Portable Figure & 99-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
+    run_step(
+        "Bilingual Figure Layout & Typography Audit",
+        [py, "scripts/audit_figure_layout.py", "--lang", "both", "--fail-on-error"],
+    )
     run_step(
         "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
         [

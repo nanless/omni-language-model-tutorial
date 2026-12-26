@@ -38,7 +38,7 @@
 
 > **全仓权威资产计数基线（2026-12-25 定版）**：**26** 篇主教材文档（导读、前哨、第 0～20 章与附录 A–C）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**268** 个跨 **9** 大类别锁定的上游开源仓库（`SOURCES.lock.json`，259 GitHub + 9 Hugging Face）、**18** 段真实音频母源 + **9** 段独立 LibriVox 切片 + **18** 套 **112** 段确定性机制验证 WAV、**169** 张双语插图（99 定量 + 70 概念）与 **39** 对章节教学 SVG、**99** 份 JSON 核验报告、**36** 套纯 NumPy 内核、**338** 道可运行练习，以及 **14** 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）。
 >
-> **数学、文献与成品交付基线**：全书含 **483** 组标准编号公式（另含第 15 章 **3** 组并列式号块，共 **486** 处真实 `\tag` 显示式）、**831** 篇活跃论文（其中 **802** 篇完成补充核读）、**1,211** 项基准字段、**1,070** 项证据锁、**7** 张同口径 SOTA 矩阵与 **29** 条许可暗礁（`L01–L29`），并同步交付千页级双语合订本 PDF（各含 **575** 级书签与离线矢量公式；当版精确页数、体积、`/SourceDigest` 与 SHA-256 见 [`README.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/README.md) 与 [`docs/pdf-reading-check.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/pdf-reading-check.md)）。
+> **数学、文献与成品交付基线**：全书含 **485** 组标准编号公式（另含第 15 章 **3** 组并列式号块，共 **488** 处真实 `\tag` 显示式）、**831** 篇活跃论文（其中 **802** 篇完成补充核读）、**1,211** 项基准字段、**1,070** 项证据锁、**7** 张同口径 SOTA 矩阵与 **29** 条许可暗礁（`L01–L29`），并同步交付千页级双语合订本 PDF（内置完整多级目录书签与离线矢量公式；当版精确页数、体积与校验信息见 [`README.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/README.md) 与 [`docs/pdf-reading-check.md`](https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/pdf-reading-check.md)）。
 
 **统一语义命令行入口（`scripts/omni_lab.py`）**：因历史演进部分章节与底层代码包号不同（如第 6 章对应 `ch04`、第 14 章对应 `ch13`），日常学习与排查推荐直接使用现行章号、题号或排障卡号调用 `omni_lab.py`：
 

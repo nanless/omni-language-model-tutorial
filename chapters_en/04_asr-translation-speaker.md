@@ -20,7 +20,7 @@ Turning real human speech into production-ready text demands far more than raw a
 
 | Chapter Thread | Core Equations | Figures & Simulators | Core Exercises |
 |---|---|---|---|
-| **§4.1 Recognition Paradigms**: CTC forward-backward, RNN-T/TDT lattice, AED & LLM-ASR ([§4.1](#sec-4-1)) | Eq. (4-1) – Eq. (4-5) | Fig. 144, Fig. 4-SVG-1, Fig. 4-SVG, Sim-04, Fig. 25, Fig. 104, Fig. 26 | [`E04-02`](#e04-02), [`E04-04`](#e04-04), [`E04-05`](#e04-05) (full set `01..05`) |
+| **§4.1 Recognition Paradigms**: CTC forward-backward, RNN-T/TDT lattice, AED & LLM-ASR ([§4.1](#sec-4-1)) | Eq. (4-1) – Eq. (4-5) | Fig. 144, Fig. 4-SVG-1, Fig. 4-SVG-2, Sim-04, Fig. 25, Fig. 104, Fig. 26 | [`E04-02`](#e04-02), [`E04-04`](#e04-04), [`E04-05`](#e04-05) (full set `01..05`) |
 | **§4.2 Streaming & Text Layer**: CIF/endpointing, TCPGen, hallucination projection, LCP & code-switching ([§4.2](#sec-4-2)) | Eq. (4-6) – Eq. (4-10) | Fig. 27, Fig. 28, Fig. 105, Fig. 80b | `E04-06..11`, `E04-19..20` |
 | **§4.3 Simultaneous Translation**: Wait-$k$/LAAL, AlignAtt/EMMA & isochronic dubbing ([§4.3](#sec-4-3)) | Eq. (4-11) – Eq. (4-12) | Fig. 29 | `E04-12..14` |
 | **§4.4 Speaker Intelligence**: AAM-Softmax, 4-gen diarization, PIT/SOT & DER/tcpWER ([§4.4](#sec-4-4)) | Eq. (4-13) – Eq. (4-15) | Fig. 106 | [`E04-15`](#e04-15), [`E04-17`](#e04-17) (full set `15..18`) |
@@ -137,7 +137,7 @@ Summing the two terminal states gives $P_{\mathrm{CTC}}(\text{"a"}) = 0.4500 + 0
 
 1. **Why $\beta_t(s)$ excludes frame-$t$ emission**: Forward $\alpha_t(s)$ already multiplies in $\ell_{t,y'_s}$. Defining $\beta_t(s)$ strictly over frames $t+1\dots T$ lets us add $\alpha_t(s) + \beta_t(s)$ directly without double-counting frame $t$. Explicitly, the backward neighborhood mirrors the forward rule:
    $$\mathcal{N}_{\mathrm{bwd}}(s) = \begin{cases}\{s, s+1, s+2\}, & s \le S-2 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\ \{s, s+1\} \cap \{1,\dots,S\}, & \text{otherwise}.\end{cases}$$
-   When $y'_{s+2} = y'_s$ (as with the two `'o'` letters in `"book"`), skipping the intervening blank is forbidden so the two letters never merge into `"bok"`. This symmetric 1-based recursion is self-contained here; Chapter 5 §5.4.4 directly reuses it in 0-based array indexing for segmentation-free pronunciation scoring (`GOP-SF`).
+   When $y'_{s+2} = y'_s$ (as with the two `'o'` letters in `"book"`), skipping the intervening blank is forbidden so the two letters never merge into `"bok"`. This symmetric 1-based recursion is self-contained here; Chapter 5 §5.4.3 directly reuses it in 0-based array indexing for segmentation-free pronunciation scoring (`GOP-SF`).
 2. **Degenerate limit check**: Any symbol $k \notin \mathbf{y}'$ satisfies $\sum_{s:y'_s=k}\gamma_t(s) = 0$. When $T = U = 1$, only the single path $(y_1)$ exists, and Eq. (4-1) reduces to standard single-frame cross-entropy gradient $P(k\mid \mathbf{h}_1) - \mathbb{I}[k=y_1]$.
 
 </details>
@@ -180,9 +180,9 @@ On the 3-frame anchor in `E04-02`, wide prefix beam search matches exact forward
 
 To break both CTC's frame-independence assumption and its $U \le T$ length ceiling, Graves (`arXiv:1211.3711`) introduced the **RNN Transducer (RNN-T)**. Picture 1D CTC as a one-way conveyor belt that always steps right; RNN-T turns alignment into a 2D chessboard indexed horizontally by acoustic frame $t \in \{1,\dots,T\}$ and vertically by emitted text count $u \in \{0,\dots,U\}$. Each move either emits blank $\varnothing$ to advance one acoustic frame ($t \to t+1$) or emits a real token $y_{u+1}$ to step upward ($u \to u+1$). Emitting multiple tokens on the same frame removes the $U \le T$ limit while conditioning every token on all text generated so far.
 
-![Figure 4-SVG: CTC Path Collapse vs. 2D RNN-T and TDT Lattice Transitions](../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg)
+![Figure 4-SVG-2: CTC Path Collapse vs. 2D RNN-T and TDT Lattice Transitions](../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg)
 
-**Three Questions to Read Figure 4-SVG**: (1) **How do stepping rules differ across panels `(a)/(b)/(c)`?** Panel `(a)` 1D CTC consumes exactly one frame per step ($T$ steps total), while panel `(b)` 2D RNN-T walks right on blanks ($t\to t+1$) and upward on tokens ($u\to u+1$) for $T+U$ steps. (2) **Why does RNN-T survive $U > T$ where CTC fails?** Because panel `(b)` allows multiple vertical emissions inside one acoustic frame, yielding $\binom{T+U-1}{U}$ valid paths. (3) **What do panel `(c)`'s diagonal arcs save?** TDT jointly predicts a frame-skip duration $d$, jumping along `(y1, d=2) → (y2, d=1) → (y3, d=1)` in `3` diagonal moves instead of panel `(b)`'s `7` intra-lattice edges (`8` steps including the exit blank), cutting `4` blank steps for a `2–5×` speedup (see Fig. 105 in §4.2.4 for streaming stabilization).
+**Three Questions to Read Figure 4-SVG-2**: (1) **How do stepping rules differ across panels `(a)/(b)/(c)`?** Panel `(a)` 1D CTC consumes exactly one frame per step ($T$ steps total), while panel `(b)` 2D RNN-T walks right on blanks ($t\to t+1$) and upward on tokens ($u\to u+1$) for $T+U$ steps. (2) **Why does RNN-T survive $U > T$ where CTC fails?** Because panel `(b)` allows multiple vertical emissions inside one acoustic frame, yielding $\binom{T+U-1}{U}$ valid paths. (3) **What do panel `(c)`'s diagonal arcs save?** TDT jointly predicts a frame-skip duration $d$, jumping along `(y1, d=2) → (y2, d=1) → (y3, d=1)` in `3` diagonal moves instead of panel `(b)`'s `7` intra-lattice edges (`8` steps including the exit blank), cutting `4` blank steps for a `2–5×` speedup (see Fig. 105 in §4.2.4 for streaming stabilization).
 
 > **Three-Section Convention Alert (Avoid Mixing Forward Variables)**: Across §4.1.1 CTC, §4.1.2 RNN-T, and §4.1.3 TDT, the forward variable $\alpha$ shifts its boundary convention subtly. Keep this compact reference handy:
 >
@@ -235,7 +235,7 @@ Cross-check by enumerating both valid paths directly: path 1 (`a → ∅ → ∅
 
 1. **Backward recursion and exact gradients**: Define $\beta(t,u)$ as total probability from $(t,u)$ to termination, with $\beta(T,U)=\varnothing(T,U)$ and boundary $\beta(T+1,U)=1$, $\beta(T+1,u<U)=0$, $\beta(t,U+1)=0$:
    $$\beta(t, u) = \beta(t+1, u)\,\varnothing(t, u) + \beta(t, u+1)\,y(t, u)$$
-   With occupancy $\gamma(t,u)=\alpha(t,u)\beta(t,u)/P_{\mathrm{RNN\text{-}T}}$, backpropagating through softmax gives $\partial\mathcal{L}_{\mathrm{RNN\text{-}T}}/\partial z_{t,u,k} = P(k\mid t,u)\bigl[\gamma(t,u)-\xi_k(t,u)\bigr]$, where $\xi_k(t,u)=\alpha(t,u)\beta(\text{next})/P_{\mathrm{RNN\text{-}T}}$ is non-zero only on legal outgoing edges $k\in\{\varnothing, y_{u+1}\}$ (computed with `logaddexp` in training).
+   With occupancy $\gamma(t,u)=\alpha(t,u)\beta(t,u)/P_{\mathrm{RNN\text{-}T}}$, backpropagating through softmax gives $\partial\mathcal{L}_{\mathrm{RNN\text{-}T}}/\partial z_{t,u,k} = P(k\mid t,u)\bigl[\gamma(t,u)-\xi_k(t,u)\bigr]$, where $\xi_k(t,u)=\alpha(t,u)\beta(\text{next})/P_{\mathrm{RNN\text{-}T}}$ is non-zero only on legal outgoing edges $k\in\{\varnothing, y_{u+1}\}$; here $\xi_k$ omits the common factor $P(k\mid t,u)$, so factoring it outside the brackets is strictly equivalent to the standard form $P(k\mid t,u)\gamma(t,u) - \alpha(t,u)P(k\mid t,u)\beta(\text{next})/P_{\mathrm{RNN\text{-}T}}$ (computed with `logaddexp` in training).
 2. **Degenerate limit check**: Even when $U > T$, the legal path count stays strictly positive at $\binom{T+U-1}{U}$ (`E04-03` verifies $4$ paths for $T=2, U=3$ with `0.0` DP-vs-brute-force error); for $U=0$, likelihood reduces to $\prod_{t=1}^{T}\varnothing(t,0)$.
 3. **Memory footprint**: Materializing the 4D tensor $(B, T, U+1, |\mathcal{V}'|)$ for $T=500, U=100, |\mathcal{V}'|=4096$ consumes roughly `800 MiB` per FP32 sample. Production systems use `k2 / Pruned RNN-T` to evaluate the joiner only inside a narrow alignment band, cutting VRAM by over $10\times$.
 
@@ -267,7 +267,7 @@ $$
 | $D_{\max}$ | Control | Maximum acoustic frames allowed in a single jump | Positive integer, typically $D_{\max} = 4$ |
 | $P_{\mathrm{tok}},\ P_{\mathrm{dur}}$ | State | Two conditionally independent joiner heads for token and non-blank duration | Separate softmax distributions |
 | $P_{\mathrm{dur}}^{(\varnothing)}(d\mid t,u)$ | Control | Dedicated duration head for blanks (forbids $d=0$ to prevent infinite loops) | Independent softmax over $d \in \{1,\dots,D_{\max}\}$ |
-| $\alpha_{\mathrm{TDT}}(t,u)$ | State | Frame-skipping forward variable, $\alpha_{\mathrm{TDT}}(1,0)=1$, evaluated at virtual end $T+1$ | $P_{\mathrm{TDT}}(\mathbf{y}\mid\mathbf{X}) = \alpha_{\mathrm{TDT}}(T+1, U)$ |
+| $\alpha_{\mathrm{TDT}}(t,u)$ | State | Frame-skipping forward variable, $\alpha_{\mathrm{TDT}}(1,0)=1$, summed over valid source frames $1 \le t - d \le T$ (skipping $d=0$ at virtual end $t=T+1$) | $P_{\mathrm{TDT}}(\mathbf{y}\mid\mathbf{X}) = \alpha_{\mathrm{TDT}}(T+1, U)$ |
 
 > **30-Second Hand Calculation**: Take the `E04-04` utterance of $T=100$ frames (`8.0 s` at `12.5 Hz`) and $U=16$ tokens: each word spans `4` frames, separated by `15` two-frame silences, with `2` leading and `4` trailing silence frames. Comparing Joiner call counts across RNN-T and TDT shows why skipping pays off (while producing word timestamps for free):
 
@@ -562,7 +562,7 @@ $$
 
 1. **Semantics-aware Inverse Text Normalization (ITN) and `FORBID-ITN` guardrails**: Classical WFST normalizers (WeTextProcessing / NeMo Sparrowhawk) corrupt idioms and approximations. **DF-ASR** (`2609.02901`) splits `REQUIRE-ITN` (dates, currency, percentages, clock times) from `FORBID-ITN` idioms (e.g., Mandarin *sān-wǔ gè rén* "three to five people", *yīxīn-yīyì* "wholeheartedly", *wànyī* "just in case"). In `E04-11`, a naive converter corrupts "three to five people" into `"35 people"` and breaks all 3 `FORBID-ITN` idioms, whereas placeholder guardrails score `100%` on both protocols. Streaming incremental ITN via Read-Tag-Write is detailed in `2610.19492`.
 2. **Verbatim disfluency fidelity and stutter sanitization**: Clinical dictation and pronunciation grading need intact fillers and stutters; **CrisperWhisper** (`2408.16589`; v2.0 `2607.18934`) provides verbatim timestamps (note `L21`: MIT code, standard weights non-commercial). To remove chunk-seam stutters without deleting legitimate Mandarin reduplications (*bàba* "dad", *māma* "mom", *mànmàn* "slowly", *kànkan* "look", *xièxie* "thanks"), `SAFE_REDUPLICATION_CHARS` clamps whitelisted runs to length 2 and all other repeats to length 1 (`E04-10`).
-3. **Cross-chapter bridge**: The CTC forward–backward lattice from §4.1 directly powers [Chapter 5 §5.4.4](05_tts-speech-generation.md#sec-5-4-4)'s segmentation-free pronunciation scorer `GOP-SF` (`2507.16838`, `E05-17`).
+3. **Cross-chapter bridge**: The CTC forward–backward lattice from §4.1 directly powers [Chapter 5 §5.4.3](05_tts-speech-generation.md#sec-5-4-3)'s segmentation-free pronunciation scorer `GOP-SF` (`2507.16838`, `E05-17`).
 
 </details>
 

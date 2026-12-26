@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -1225,8 +1225,8 @@ $$</p>
 <p><em>口径注</em>：上面 5 段口径方便纸笔相加；线上生产监控还会把采集、编解码、播放等环节拆得更细（8 / 7 / 4 跳），并同时汇报中位数与 <strong>P95</strong>（95% 对话不慢于此值，衡量最慢 5% 尾延迟）。对应上述三档的生产中位和与 P95 依次为 <code>785.0 / 927.6 ms</code>（8 跳）、<code>370.0 / 421.4 ms</code>（7 跳）与 <code>295.0 / 343.9 ms</code>（4 跳）。</p>
 <p><strong>失效边界</strong>：<a class="eq-ref" href="#eq-1-9">式 (1-9)</a> 仅刻画非重叠串行关键路径；启用语义早判、流式子句切分或投机解码并行时，端到端延迟小于五项直接相加，须按实际关键路径与 P95 尾延迟实测。</p>
 </blockquote>
-<p><img alt="图 1-SVG 级联与全双工延迟瀑布对比" src="../figures/svg/svg_ch01_v2v_waterfall.svg" /></p>
-<p><strong>三问读懂图 1-SVG</strong>：① <strong>横向时间轴上并排对比了哪 4 行？</strong> 自上而下依次为人类自然对话参考（<code>200 ms</code> 基准与竖虚参考线）、① 传统未优化级联（<code>1,150 ms</code>）、② 流式优化级联（<code>550 ms</code>，<code>2.09×</code>：语义 EOT <code>150</code> + 流式 ASR <code>100</code> + 首词 LLM <code>140</code> + 流式 TTS <code>100</code> + 网络 <code>60 ms</code>，右注叠加投机预生成可进一步压至 <code>370–410 ms</code>）以及 ③ 原生全双工 S2S（<code>320 ms</code>，<code>3.59×</code>：机内 <code>240 ms</code> + 网络 <code>80 ms</code>）；② <strong>传统级联的“时间大头”堵在哪里？</strong> 五个串行模块首尾相接，尤其在用户说完后须先干等 VAD/EOT 静音确认（<code>300 ms</code>，噪声下升至 <code>650 ms</code>），叠加 ASR、LLM 首字、TTS 首包与网络直接跨过 1 秒；③ <strong>原生全双工为何能把瀑布压缩 <code>3.59×</code>？</strong> 流式级联虽靠语义 EOT 与边听边译把延迟压至 <code>550 ms</code>，但仍保留文本中转；原生全双工直接省去静音判停与转写，由编码、双流主干与流式解码接力，把响应拉回人类自然对话体感区。读者可在离线 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4</a> 亲耳试听延迟差距。</p>
+<figure id="fig-svg_ch01_v2v_waterfall" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch01_v2v_waterfall.svg" title="点击查看原尺寸图"><img alt="图 1-SVG 级联与全双工延迟瀑布对比" src="../figures/svg/svg_ch01_v2v_waterfall.svg" /></a><figcaption>图 1-SVG 级联与全双工延迟瀑布对比</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch01_v2v_waterfall">图 1-SVG</a></strong>：① <strong>横向时间轴上并排对比了哪 4 行？</strong> 自上而下依次为人类自然对话参考（<code>200 ms</code> 基准与竖虚参考线）、① 传统未优化级联（<code>1,150 ms</code>）、② 流式优化级联（<code>550 ms</code>，<code>2.09×</code>：语义 EOT <code>150</code> + 流式 ASR <code>100</code> + 首词 LLM <code>140</code> + 流式 TTS <code>100</code> + 网络 <code>60 ms</code>，右注叠加投机预生成可进一步压至 <code>370–410 ms</code>）以及 ③ 原生全双工 S2S（<code>320 ms</code>，<code>3.59×</code>：机内 <code>240 ms</code> + 网络 <code>80 ms</code>）；② <strong>传统级联的“时间大头”堵在哪里？</strong> 五个串行模块首尾相接，尤其在用户说完后须先干等 VAD/EOT 静音确认（<code>300 ms</code>，噪声下升至 <code>650 ms</code>），叠加 ASR、LLM 首字、TTS 首包与网络直接跨过 1 秒；③ <strong>原生全双工为何能把瀑布压缩 <code>3.59×</code>？</strong> 流式级联虽靠语义 EOT 与边听边译把延迟压至 <code>550 ms</code>，但仍保留文本中转；原生全双工直接省去静音判停与转写，由编码、双流主干与流式解码接力，把响应拉回人类自然对话体感区。读者可在离线 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4</a> 亲耳试听延迟差距。</p>
 <h3 id="sec-1-4-3">1.4.3 数据处理不等式：为何 0% 词错率仍会丢掉语气？</h3>
 <p>本节需要用到三个信息论概念，直接用日常话现教现用：设真实意图为 $Y$、完整声音为 $X$、纯文本转写为 $\hat{W}$。① <strong>马尔可夫链 $Y \to X \to \hat{W}$</strong> 就像传话游戏——转写器 $\hat{W}$ 只能听着声音 $X$ 干活，无法绕过声音偷看说话人脑子里的意图 $Y$；② <strong>条件熵 $H(Y \mid \hat{W})$</strong> 表示“看完转写文字后，心里对真实意图还剩多少没猜透的疑惑”（单位 <code>bit</code>，即猜多少次是非题）；③ <strong>互信息 $I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W})$</strong> 则是“转写文字帮你消掉的那部分疑惑”（原疑惑减剩余疑惑）。信息论的<strong>数据处理不等式（DPI）</strong>断定：经过窄门后的互信息永远不会增加：</p>
 <p id="eq-1-10" class="equation-anchor">$$
@@ -1732,7 +1732,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 声音信号、信息论与序列注意力按需基石</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

@@ -42,6 +42,10 @@ dependencies = [
   "fonttools==4.65.0",
 ]
 
+[project.optional-dependencies]
+# Optional dependencies strictly for Layer-2 GPU reproduction handbooks (core textbook & labs are 100% zero-GPU).
+gpu-handbooks = ["torch", "torchaudio"]
+
 [project.urls]
 Homepage = "https://nanless.github.io/omni-language-model-tutorial/"
 Repository = "https://github.com/nanless/omni-language-model-tutorial"

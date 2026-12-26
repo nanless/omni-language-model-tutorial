@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -515,7 +515,7 @@ $$</p>
 <td>77.7</td>
 <td>—</td>
 <td>—</td>
-<td><code>2511.15848</code>; MGRD acoustic grounding, <code>Big-Bench Audio 98.7%</code></td>
+<td><code>2511.15848</code>; Modality-Grounded Reasoning Distillation (MGRD) acoustic grounding, <code>Big-Bench Audio 98.7%</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1012,8 +1012,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>Counterfactual check: disabling self-echo ($\lambda_{\mathrm{echo}}=0$) leaves <code>7.5%</code> at $s=500$, proving exponential decay comes from echo drift. For non-uniform group logits, replace arithmetic means with logsumexp mean $m_G=\ln(\sum_{j\in G}e^{z_j})-\ln|G|$ (e.g., audio <code>(0,0)</code> vs. text <code>(-2,2)</code> yields true share <code>0.2100</code>, not <code>0.5</code>).</p>
-<p><img alt="Figure 7-SVG: Long-CoT Audio Attention Dilution &amp; Temporal Mean-Pooling Blind Spot" src="../figures_en/svg/svg_ch07_attn_dilution.svg" /></p>
-<p><strong>Three Questions to Read Figure 7-SVG</strong>:</p>
+<figure id="fig-svg_ch07_attn_dilution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch07_attn_dilution.svg" title="Open full-size figure"><img alt="Figure 7-SVG: Long-CoT Audio Attention Dilution &amp; Temporal Mean-Pooling Blind Spot" src="../figures_en/svg/svg_ch07_attn_dilution.svg" /></a><figcaption>Figure 7-SVG: Long-CoT Audio Attention Dilution &amp; Temporal Mean-Pooling Blind Spot</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch07_attn_dilution">Figure 7-SVG</a></strong>:</p>
 <ol>
 <li><strong>What does the left panel compare?</strong> Under <a class="eq-ref" href="#eq-7-7">Eq. (7-7)</a> ($T_a=200,\ \Delta_{\mathrm{mod}}=1.6$), red self-echo ($\lambda_{\mathrm{echo}}=0.004$) decays exponentially, orange no-echo ($\lambda_{\mathrm{echo}}=0$) decays slowly as $O(1/s)$ (<code>7.5%</code> at $s=500$), while green ATT acoustic re-anchoring holds step attention $\ge 45\%$ (the shaded peak band $L^* \approx 44$ matches the exact analytic peak <code>44</code> of <a class="eq-ref" href="#eq-7-8">Eq. (7-8)</a>, with coarse-grid peak <code>40</code>). Bottom bars at <code>s=1 / 60 / 500</code> show audio mass falling from <code>97.6% → 34.6% → 1.08%</code>, detaching sarcasm from raw audio amid <code>98.9%</code> text echo.</li>
 <li><strong>How does the right panel illustrate <a class="eq-ref" href="#eq-7-4">Eq. (7-4)</a>?</strong> Two opposite 6 s clips—Sample A <em>"laugh then scold"</em> (<code>+0.85 → -0.85</code>) and Sample B <em>"scold then laugh"</em> (<code>-0.85 → +0.85</code>)—cancel identically to <code>0.00</code> neutral under commutative time-averaging, showing why frame order and time positional encodings are indispensable.</li>
@@ -1115,7 +1115,7 @@ $$</p>
 <thead>
 <tr>
 <th scope="col">Convention Pair</th>
-<th scope="col">Figures (Fig. 7-SVG / Fig. 38b / <a class="fig-ref" href="#fig-111">Fig. 111</a>)</th>
+<th scope="col">Figures (<a class="fig-ref" href="#fig-svg_ch07_attn_dilution">Fig. 7-SVG</a> / Fig. 38b / <a class="fig-ref" href="#fig-111">Fig. 111</a>)</th>
 <th scope="col">Equations (Eq. 7-8 / Lab <code>E07-11</code>)</th>
 </tr>
 </thead>
@@ -1127,7 +1127,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Turning-point peak</strong></td>
-<td>Fig. 7-SVG shades the analytic peak <strong><code>L* ≈ 44</code></strong> (coarse 7-point grid peak sits at <code>L = 40</code>, <code>0.6613</code>)</td>
+<td><a class="fig-ref" href="#fig-svg_ch07_attn_dilution">Fig. 7-SVG</a> shades the analytic peak <strong><code>L* ≈ 44</code></strong> (coarse 7-point grid peak sits at <code>L = 40</code>, <code>0.6613</code>)</td>
 <td>Exact token-by-token discrete peak at <strong><code>L* = 44</code></strong> (<code>0.6617</code>, <code>0.0004</code> apart)</td>
 </tr>
 <tr>
@@ -1880,7 +1880,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_multistream-omni-architectures.html">← Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

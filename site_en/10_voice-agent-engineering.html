@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 10: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -1398,8 +1398,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Figure 10-SVG Browser AEC and Bluetooth HFP pitfalls alongside multi-turn O(K^2) sliding-window cost capping" src="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" /></p>
-<p><strong>Three questions to read Figure 10-SVG</strong>:</p>
+<figure id="fig-svg_ch10_browser_aec_pitfalls" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" title="Open full-size figure"><img alt="Figure 10-SVG Browser AEC and Bluetooth HFP pitfalls alongside multi-turn O(K^2) sliding-window cost capping" src="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" /></a><figcaption>Figure 10-SVG Browser AEC and Bluetooth HFP pitfalls alongside multi-turn O(K^2) sliding-window cost capping</figcaption></figure>
+<p><strong>Three questions to read <a class="fig-ref" href="#fig-svg_ch10_browser_aec_pitfalls">Figure 10-SVG</a></strong>:</p>
 <ul>
 <li><strong>How does top panel <code>(a)</code> unpack browser echo and Bluetooth narrowband traps?</strong> The left red box shows <code>AudioWorklet</code> wired straight to <code>destination</code>, bypassing Chromium AEC3 reference (<code>ERLE ≈ 0 dB</code>) and triggering self-barge-in; the green box routes <code>RTCPeerConnection → native &lt;audio&gt;</code> to feed the far-end reference, restoring <code>ERLE ≈ 22 dB</code> and <code>0.0%</code> false barge-in; the right orange box highlights Bluetooth HFP forcing <code>8 kHz</code> narrowband and slicing <code>/s/</code> and <code>/f/</code> above <code>3.4 kHz</code>.</li>
 <li><strong>How does bottom panel <code>(b)</code> flatten a 40-turn quadratic bill into linear growth?</strong> Uncompressed history re-sends accumulate quadratically to <code>819,000 tok</code>; enabling sliding-window capping at $W_{\mathrm{trig}} = 25{,}000\ \mathrm{tok}$ triggers at turn 24, cutting cumulative history to <code>527,450 tok</code> (<code>35.6%</code> history-only reduction) and pulling full-stack per-minute cost back to <code>USD 0.0930/min</code> (<code>31.98%</code> savings; derived in §10.4.2 and <code>E10-14</code>).</li>
@@ -1833,7 +1833,7 @@ $$</p>
 <p><strong>Three questions to read <a class="fig-ref" href="#fig-52">Figure 52</a></strong>:</p>
 <ul>
 <li><strong>How do the seven curves in left panel <code>(a)</code> separate the three billing generations?</strong> Under uncached warnings, red dashed <code>OpenAI cache-miss O(K²)</code> climbs linearly per minute past <code>USD 0.50/min</code> at 40 turns alongside gray dotted legacy uncached Gemini, because $K(K-1)$ history divided by fixed 30-second turn duration grows linearly in $K-1$. Cached solid lines flatten the slope: teal <code>gemini-live-1</code> with 95% implicit caching stays nearly flat (<code>USD 0.0141</code> at 10 turns → <code>USD 0.0187/min</code> at 40 turns) alongside gold <code>gpt-realtime-2.1</code> cache-hit. Three horizontal lines mark flat per-second duplex tiers: <code>gemini-live-duplex-1</code> AV (<code>USD 0.105</code>) and audio (<code>USD 0.090</code>), plus <code>gpt-live-1.2</code> AV (<code>USD 0.070</code>). Note the caching convention: the summary table above and <code>E10-14</code> apply the conservative 95% discount to audio history only (<code>~USD 0.0201/min</code> at 40 turns), whereas <a class="fig-ref" href="#fig-52">Figure 52</a>'s solid line also caches the system prompt at 95%, lowering the curve to <code>USD 0.0141→USD 0.0187/min</code>.</li>
-<li><strong>Why is sliding-window compression not plotted here, and how do panel <code>(a)</code>'s track numbers relate to §10.4.2?</strong> The sliding-window sawtooth area comparison lives above in <strong>Figure 10-SVG(b)</strong>. Panel <code>(a)</code>'s legend labels (<code>Track 1 warning / Track 2 cached / Track 3 per-second</code>) subdivide commercial API billing forms, whereas §10.4.2's macro three tracks group cached token APIs in Track 1, per-second duplex in Track 2, and self-hosted GPUs in Track 3.</li>
+<li><strong>Why is sliding-window compression not plotted here, and how do panel <code>(a)</code>'s track numbers relate to §10.4.2?</strong> The sliding-window sawtooth area comparison lives above in <strong><a class="fig-ref" href="#fig-svg_ch10_browser_aec_pitfalls">Figure 10-SVG</a>(b)</strong>. Panel <code>(a)</code>'s legend labels (<code>Track 1 warning / Track 2 cached / Track 3 per-second</code>) subdivide commercial API billing forms, whereas §10.4.2's macro three tracks group cached token APIs in Track 1, per-second duplex in Track 2, and self-hosted GPUs in Track 3.</li>
 <li><strong>How do you read the seven range bars and dots in right panel <code>(b)</code>?</strong> Horizontal bars span 10–40 turns or audio/AV ranges (<code>gemini-live-1</code> <code>USD 0.014–0.019</code>, economy WebRTC <code>USD 0.016–0.020</code>, <code>gpt-live-1.1/1.2</code> <code>USD 0.050–0.070</code>, <code>gemini-live-duplex-1</code> <code>USD 0.090–0.105</code>), while dots mark fixed per-second rates or <code>E10-13</code> 10-turn points (<code>Meta Muse USD 0.0200</code>, <code>gpt-realtime-2.1</code> hit <code>USD 0.0431</code> vs. miss <code>USD 0.1520</code>).</li>
 </ul>
 <h3 id="sec-10-4-3">10.4.3 Track 3: Self-Hosted GPU HBM Bandwidth Ceiling, Dual-Convention Break-Even &amp; Permanent-Loss Boundary</h3>
@@ -2381,7 +2381,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_full-duplex-dialogue.html">← Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

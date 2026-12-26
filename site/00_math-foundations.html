@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -513,8 +513,8 @@ P_s
 $$</p>
 <p>两周期余弦积分为零，剩下常数 $1$ 的均值 $1/2$。</p>
 </details>
-<p><img alt="图168 声波均匀量化台阶、±Δ/2 锯齿误差与过载削波对比" src="../figures/svg/svg_ch00_quant_clipping.svg" /></p>
-<p><em>图 168 导读：看什么——从左到右依次观察 3-bit 阶梯逼近、正常区间内的有界锯齿误差以及超幅后的硬削波削顶；轴是什么——三栏横轴均为时间采样序列，纵轴分别为声压幅值、量化误差 $e[n]$ 与相对 $\pm A_{\max}$ 的过载幅值；证明哪句结论——正常未削波时误差严格受限于 $[-\Delta/2, +\Delta/2]$（方差 $\Delta^2/12$），而一旦瞬时峰值撞破 $\pm A_{\max}$，波形顶部被硬砍平并激发出刺耳高次奇次谐波，因此真实语音必须预留净空。</em></p>
+<figure id="fig-svg_ch00_quant_clipping" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_quant_clipping.svg" title="点击查看原尺寸图"><img alt="图168 [教学 SVG] 声波均匀量化台阶、±Δ/2 锯齿误差与过载削波对比" src="../figures/svg/svg_ch00_quant_clipping.svg" /></a><figcaption>图168 [教学 SVG] 声波均匀量化台阶、±Δ/2 锯齿误差与过载削波对比</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch00_quant_clipping">图 168</a> 导读：看什么——从左到右依次观察 3-bit 阶梯逼近、正常区间内的有界锯齿误差以及超幅后的硬削波削顶；轴是什么——三栏横轴均为时间采样序列，纵轴分别为声压幅值、量化误差 $e[n]$ 与相对 $\pm A_{\max}$ 的过载幅值；证明哪句结论——正常未削波时误差严格受限于 $[-\Delta/2, +\Delta/2]$（方差 $\Delta^2/12$），而一旦瞬时峰值撞破 $\pm A_{\max}$，波形顶部被硬砍平并激发出刺耳高次奇次谐波，因此真实语音必须预留净空。</em></p>
 <p>真实人声并不是平稳正弦波。衡量一段声音的平均响度，用均方根振幅 $A_{\mathrm{rms}} = \sqrt{\frac{1}{N}\sum_{n} x[n]^2}$（各点电压平方求平均再开根号）；最高峰与平均响度之比称为<strong>波峰因数</strong> $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\mathrm{peak}} / A_{\mathrm{rms}})$。满幅正弦波的有效值恰为 $A_{\mathrm{peak}} / \sqrt{2}$，波峰因数仅 $20\log_{10}\sqrt{2} \approx 3.01\ \mathrm{dB}$；而自然语音平时电平低、爆破音才冲尖峰，波峰因数达 $12\text{–}18\ \mathrm{dB}$。</p>
 <p>为防尖峰削波而调低录音电平，相当于少用 $(\mathrm{CF}_{\mathrm{dB}} - 3.01)\ \mathrm{dB}$ 有效动态。<code>16-bit</code> PCM 录真实语音的有效信噪比随之下降：$\mathrm{CF} = 12\ \mathrm{dB}$ 时约 $98.09 + (3.01 - 12.0) = 89.10\ \mathrm{dB}$（$14.51\ \mathrm{bit}$）；$15\ \mathrm{dB}$ 时约 $86.10\ \mathrm{dB}$（$14.01\ \mathrm{bit}$）；$18\ \mathrm{dB}$ 时约 $83.10\ \mathrm{dB}$（$13.51\ \mathrm{bit}$）。</p>
 <p>专业棚录采用 <code>24-bit</code> 并将常规峰值留在 <code>-18 dBFS</code>（低于满刻度 $18\ \mathrm{dB}$ 的净空），既防大笑削波，又保留超 <code>18 bit</code> 纯净动态；降至 <code>16-bit</code> 时常加微小随机抖动（TPDF dither）打散周期性截断失真。</p>
@@ -878,8 +878,8 @@ $$</p>
 $$</p>
 <p>两侧同乘 $-1$ 并翻转不等号，便得到 $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$，等号成立当且仅当 $\mathbf{p} = \mathbf{q}$。</p>
 </details>
-<p><img alt="图169 从余弦打分到稳定 Softmax 与非对称 KL 散度一图通" src="../figures/svg/svg_ch00_softmax_kl.svg" /></p>
-<p><em>图 169 导读：看什么——左栏单位圆夹角余弦、中栏低温/高温柱状分布对比、右栏双峰真实分布下前向与反向 KL 的不同拟合曲线；轴是什么——左栏为归一化二维特征坐标，中栏横轴为候选类别、纵轴为概率，右栏横轴为连续韵律/声学特征、纵轴为概率密度；证明哪句结论——将式 <a class="eq-ref" href="#eq-0-4">(0-4)</a>、<a class="eq-ref" href="#eq-0-5">(0-5)</a>、<a class="eq-ref" href="#eq-0-6">(0-6)</a> 串成完整概率链条，并直观解释为什么纯 SFT（前向 KL）会跨过双峰低谷吐出模糊平均音，而引入反向 KL 约束的 RL 能锁定清晰单峰。</em></p>
+<figure id="fig-svg_ch00_softmax_kl" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_softmax_kl.svg" title="点击查看原尺寸图"><img alt="图169 [教学 SVG] 从余弦打分到稳定 Softmax 与非对称 KL 散度一图通" src="../figures/svg/svg_ch00_softmax_kl.svg" /></a><figcaption>图169 [教学 SVG] 从余弦打分到稳定 Softmax 与非对称 KL 散度一图通</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch00_softmax_kl">图 169</a> 导读：看什么——左栏单位圆夹角余弦、中栏低温/高温柱状分布对比、右栏双峰真实分布下前向与反向 KL 的不同拟合曲线；轴是什么——左栏为归一化二维特征坐标，中栏横轴为候选类别、纵轴为概率，右栏横轴为连续韵律/声学特征、纵轴为概率密度；证明哪句结论——将式 <a class="eq-ref" href="#eq-0-4">(0-4)</a>、<a class="eq-ref" href="#eq-0-5">(0-5)</a>、<a class="eq-ref" href="#eq-0-6">(0-6)</a> 串成完整概率链条，并直观解释为什么纯 SFT（前向 KL）会跨过双峰低谷吐出模糊平均音，而引入反向 KL 约束的 RL 能锁定清晰单峰。</em></p>
 <blockquote>
 <p><strong>失效边界</strong>：代码中直接手写 <code>p * log(p / q)</code> 会在某个 $q_i$ 下溢为 <code>0</code> 时触发 <code>NaN</code> 污染整步梯度，应当改用基于 <code>log_softmax</code> 的对数域差值 <code>p * (log_p - log_q)</code> 或 <code>F.kl_div</code>；同时若在多峰语音生成任务上只用单模前向 KL 拟合，模型会被迫在合法韵律之间的低谷分配高概率，造成语音发闷或含糊。</p>
 </blockquote>
@@ -943,7 +943,7 @@ $$</p>
 <td>$L$</td>
 <td>输出·目标</td>
 <td>整段波形经分帧后的 STFT 总时间帧数</td>
-<td>正整数，不补零时 $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$（$N$ 为总采样点数）</td>
+<td>正整数，按 <code>torch.stft(..., center=False)</code> 以 $N_{\mathrm{fft}}$ 为槽长切分时不补零帧数 $L = \lfloor (N - N_{\mathrm{fft}}) / H \rfloor + 1$（$N$ 为总采样点数）</td>
 </tr>
 <tr>
 <td>$\mathrm{j}$</td>
@@ -1004,7 +1004,7 @@ $$</p>
 <p>从表里一眼验证三条规律：主峰幅度 $\lvert X[1] \rvert = \lvert X_{\mathrm{shift}}[1] \rvert = 2$（平移不改幅度）；相角从 $0$ 精确转到 $-\pi/2$（相位编码时移）；且 $X[3] = X^*[1]$（对称冗余，故实信号只需存单边 $F = N_{\mathrm{fft}}/2 + 1$ 个频点，如 $N_{\mathrm{fft}}=512$ 存 $257$ 点）。</p>
 <blockquote>
 <ul>
-<li><strong>② 10 秒语音帧数手算</strong>：对长度 $N$ 点的音频，不补零帧数为 $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$。取 <code>10 s</code>、<code>16 kHz</code> 语音（$N=160{,}000$）、$N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$：</li>
+<li><strong>② 10 秒语音帧数手算</strong>：对长度 $N$ 点的音频，按 <code>torch.stft(..., center=False)</code> 以 $N_{\mathrm{fft}}$ 为槽长切分，不补零帧数为 $L = \lfloor(N - N_{\mathrm{fft}})/H\rfloor + 1$。取 <code>10 s</code>、<code>16 kHz</code> 语音（$N=160{,}000$）、$N_{\mathrm{win}}=400, N_{\mathrm{fft}}=512, H=160$：</li>
 <li><code>center=False</code>（首尾不补零）：$L = \lfloor(160000 - 512)/160\rfloor + 1 = \mathbf{997}$ 帧，输出形状 <code>[257, 997]</code>；</li>
 <li><code>center=True</code>（首尾各补 $N_{\mathrm{fft}}/2 = 256$ 点，总长 $160{,}512$）：$L = \lfloor(160512 - 512)/160\rfloor + 1 = \mathbf{1001}$ 帧，输出形状 <code>[257, 1001]</code>。</li>
 </ul>
@@ -1754,8 +1754,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图" src="../figures/svg/svg_ch00_rope_clock.svg" /></p>
-<p><em>图 0-SVG-3 导读：先看什么——左右两只表盘分别对应 $(m,n)=(2,3)$ 与整体平移 100 格后的 $(102,103)$，两根指针同步转过 $100\theta_i$；证明什么——虽然绝对指向彻底改变，但 $\mathbf{R}_m\mathbf{q}$ 与 $\mathbf{R}_n\mathbf{k}$ 之间的夹角始终锁死在 $\phi_0 + (n-m)\theta_i$（$\phi_0$ 为原始内容夹角，与绝对位置无关；若两者同向则恰为 $(n-m)\theta_i$），因此点积值严格不变。</em></p>
+<figure id="fig-svg_ch00_rope_clock" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_rope_clock.svg" title="点击查看原尺寸图"><img alt="图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图" src="../figures/svg/svg_ch00_rope_clock.svg" /></a><figcaption>图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch00_rope_clock">图 0-SVG-3</a> 导读：先看什么——左右两只表盘分别对应 $(m,n)=(2,3)$ 与整体平移 100 格后的 $(102,103)$，两根指针同步转过 $100\theta_i$；证明什么——虽然绝对指向彻底改变，但 $\mathbf{R}_m\mathbf{q}$ 与 $\mathbf{R}_n\mathbf{k}$ 之间的夹角始终锁死在 $\phi_0 + (n-m)\theta_i$（$\phi_0$ 为原始内容夹角，与绝对位置无关；若两者同向则恰为 $(n-m)\theta_i$），因此点积值严格不变。</em></p>
 <blockquote>
 <p><strong>30 秒代入验算（锚点手算 0-2：直接用 $n-m$ 检验相对距离不变性）</strong>：设单平面 $d_h=2$、角速度 $\theta_0 = \pi/2$，固定内容 $\mathbf{q}=[2, 0]^\top$、$\mathbf{k}=[0, 3]^\top$，直接按<a class="eq-ref" href="#eq-0-12">式 (0-12)</a> 计算 $\mathbf{q}^\top \mathbf{R}_{\Theta, n-m} \mathbf{k}$：</p>
 <ol>
@@ -2074,7 +2074,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨：15 分钟零 GPU 上手与学习路线指南</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

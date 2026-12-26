@@ -1228,6 +1228,75 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertEqual(quality_check.EXPECTED_PDF_MIN_PAGES, floor)
         self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_PAGES, floor)
 
+    def test_svg_figure_references_not_mislinked_to_png_figures(self) -> None:
+        """Teaching SVG figure labels (e.g. 图 4-SVG-1, Figure 4-SVG-1, Fig. 23-SVG1) must never mislink to #fig-N."""
+        from scripts import shared_content_render as scr
+
+        # 1. Direct shared_content_render.link_figure_references checks (ZH & EN)
+        fig_map = {"4": "fig-4", "9": "fig-9", "23": "fig-23", "80b": "fig-80b"}
+
+        zh_prose = (
+            "<p>对比图 4-SVG-1 与图 9-SVG-2，再回到图 4、图 80b；"
+            "链式引用图 4 与图 9-SVG-2 时仅图 4 链接。</p>"
+        )
+        zh_linked = scr.link_figure_references(zh_prose, fig_map, english=False)
+        self.assertNotIn('href="#fig-4">图 4</a>-SVG-1', zh_linked)
+        self.assertNotIn('href="#fig-9">图 9</a>-SVG-2', zh_linked)
+        self.assertNotIn('href="#fig-4">4</a>-SVG-1', zh_linked)
+        self.assertNotIn('href="#fig-9">9</a>-SVG-2', zh_linked)
+        self.assertIn("图 4-SVG-1", zh_linked)
+        self.assertIn("图 9-SVG-2", zh_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-4">图 4</a>', zh_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-80b">图 80b</a>', zh_linked)
+
+        en_prose = (
+            "<p>Inspect Figure 4-SVG-1 and Fig. 23-SVG1 alongside Figure 4, Fig. 23, and Figure 80b.</p>"
+        )
+        en_linked = scr.link_figure_references(en_prose, fig_map, english=True)
+        self.assertNotIn('href="#fig-4">Figure 4</a>-SVG-1', en_linked)
+        self.assertNotIn('href="#fig-23">Fig. 23</a>-SVG1', en_linked)
+        self.assertNotIn('href="#fig-4">4</a>-SVG-1', en_linked)
+        self.assertNotIn('href="#fig-23">23</a>-SVG1', en_linked)
+        self.assertIn("Figure 4-SVG-1", en_linked)
+        self.assertIn("Fig. 23-SVG1", en_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-4">Figure 4</a>', en_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-23">Fig. 23</a>', en_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-80b">Figure 80b</a>', en_linked)
+
+        # 2. Integrated build_pdf.anchor_pdf_figures + link_figure_references checks (ZH & EN)
+        zh_pdf_html = (
+            '<p><img alt="图 4 RoPE 与 KV 增长" src="../figures/fig04_ch00_rope_kv_growth.png" /></p>\n'
+            '<p><img alt="图 9 HTK 与 Slaney Mel" src="../figures/fig09_ch02_htk_vs_slaney_mel.png" /></p>\n'
+            '<p><img alt="图 80b 声码器对照" src="../figures/fig80b_demo.png" /></p>\n'
+            '<p><img alt="图 4-SVG-1 CTC 跳格规则" src="../figures/svg/svg_ch04_ctc_trellis_rules.svg" /></p>\n'
+            '<p>参见图 4-SVG-1、图 9-SVG-2、图 4 以及图 80b。</p>'
+        )
+        zh_anchored, zh_map = build_pdf.anchor_pdf_figures(zh_pdf_html, english=False)
+        self.assertEqual(zh_map.get("4"), "fig-4")
+        self.assertEqual(zh_map.get("9"), "fig-9")
+        self.assertEqual(zh_map.get("80b"), "fig-80b")
+        self.assertIn('id="fig-svg_ch04_ctc_trellis_rules"', zh_anchored)
+        zh_pdf_linked = scr.link_figure_references(zh_anchored, zh_map, english=False)
+        self.assertNotIn('href="#fig-4">图 4</a>-SVG-1', zh_pdf_linked)
+        self.assertNotIn('href="#fig-9">图 9</a>-SVG-2', zh_pdf_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-4">图 4</a>', zh_pdf_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-80b">图 80b</a>', zh_pdf_linked)
+
+        en_pdf_html = (
+            '<p><img alt="Figure 4 RoPE and KV growth" src="../figures_en/fig04_ch00_rope_kv_growth.png" /></p>\n'
+            '<p><img alt="Figure 23 MoE active params" src="../figures_en/fig23_ch04_moe_active_params.png" /></p>\n'
+            '<p><img alt="Figure 4-SVG-1 CTC trellis rules" src="../figures_en/svg/svg_ch04_ctc_trellis_rules.svg" /></p>\n'
+            '<p>See Figure 4-SVG-1, Fig. 23-SVG1, Figure 4, and Fig. 23.</p>'
+        )
+        en_anchored, en_map = build_pdf.anchor_pdf_figures(en_pdf_html, english=True)
+        self.assertEqual(en_map.get("4"), "fig-4")
+        self.assertEqual(en_map.get("23"), "fig-23")
+        en_pdf_linked = scr.link_figure_references(en_anchored, en_map, english=True)
+        self.assertNotIn('href="#fig-4">Figure 4</a>-SVG-1', en_pdf_linked)
+        self.assertNotIn('href="#fig-23">Fig. 23</a>-SVG1', en_pdf_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-4">Figure 4</a>', en_pdf_linked)
+        self.assertIn('<a class="fig-ref" href="#fig-23">Fig. 23</a>', en_pdf_linked)
+
 
 if __name__ == "__main__":
     unittest.main()

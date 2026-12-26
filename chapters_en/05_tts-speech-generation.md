@@ -63,7 +63,7 @@ For zero-shot cloning, autoregressive and hybrid streaming TTS converged onto tw
 | **Qwen3-TTS-12Hz** (Open, **Apache-2.0**) | Pure discrete dual-track AR, $12.5\ \mathrm{Hz}$ (1 semantic + 15 RVQ) | Causal conv waveform decoder, zero ODE steps; native vLLM streaming | Official single-stream TTFA `0.6B = 97 ms` (`93 + 4`), `1.7B = 101 ms` (`97 + 4`) |
 | **CosyVoice 3** (1.5B closed / `0.5B-2512` **Apache-2.0**) | Hybrid streaming, $25\ \mathrm{Hz}$ Finite Scalar Quantization (FSQ) + chunk-causal CFM | In-context continuation + differentiable reward alignment (DiffRO/RL); isolate 1.5B vs. 0.5B | CosyVoice 2 measured `150 ms` (2-token lookahead); 1.5B RL `ZH 0.71%`, 0.5B CV3-Eval `ZH 2.89%` |
 | **FireRedTTS-2** / **MOSS-TTS** (Open, **Apache-2.0**) | $12.5\ \mathrm{Hz}$ causal discrete AR (dual Transformer / MOSS Tokenizer) | Native multi-turn podcast context and cross-turn timbre anchoring | FireRedTTS-2 TTFA `~140 ms`; Seed-TTS-Eval `ZH 1.14% / EN 1.95%` |
-| **Fish Audio S2-Pro / Drama 3** (`L10` split) | Pure LLM dual-level discrete AR + `44.1 kHz` streaming neural vocoder (DAC) | Expressive multilingual cloning; commercial API is closed **S3 Pro** (`$15/1M` bytes) | **License audit**: `S2-Pro` is Research License (no free commercial); `Drama 3` is FACL (`<$500k` rev) |
+| **Fish Audio S2-Pro / Drama 3** (`L10` split) | Pure LLM dual-level discrete AR + `44.1 kHz` streaming neural vocoder (DAC) | Expressive multilingual cloning; commercial API is closed **S3 Pro** (`$15/1M` bytes) | **License audit**: `S2-Pro` is Research License (no free commercial); `Drama 3` is FACL (Fish Audio Community License, `<$500k` rev) |
 | **VibeVoice-Realtime-0.5B** / **Kyutai Pocket TTS** | Lightweight continuous streaming AR (`7.5 Hz` / continuous-latent CALM; Pocket gated CC-BY-4.0) | Breaks discrete quantization ceiling for edge and CPU-only streaming | Pocket 100M CPU `6×` real-time, TTFA `~200 ms`; full continuous AR in Chapter 17 |
 
 > **2026-12 Commercial Cloud & Sunset Notice**: As of `2026-12-25`, commercial leaders include **Qwen-Audio-3.1-TTS** (AA Voice Arena blind-test #1, `~1365 Elo` rating), **Mistral Voxtral Mini TTS 3.1** (released `2026-12-21`, 39 languages / 43 voices / `~90 ms` TTFA, flat `$13/1M` chars, AA #4), **Fish Audio S3 Pro** (`2026-12-02`, AA #5), **Seed TTS 3.0**, **MiniMax Speech 2.8 Turbo / HD** (`$60/$100` per 1M chars, `<250 ms` streaming), **Google Gemini 3.8 Flash / Flash-Lite TTS** (`$9 / $6` per 1M output audio tokens through end-2026, doubling to `$18 / $12` on `2027-01-01`), and **ElevenLabs Eleven v4 / v4 Turbo** (`$0.08 / $0.04` per 1k chars). Permanently sunset Hume Octave (`2026-11-13`) and OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts` (scheduled EOL `2027-01-06`, migrating to `gpt-realtime-2.1-mini`) are excluded from active selection and archived in [`ecosystem.html`](../site_en/ecosystem.html).
@@ -233,9 +233,9 @@ $$
 
 > **Failure Boundary**: Bidirectional whole-sentence attention ($N_{\mathrm{la}} \to T_y$) makes Eq. (5-7) scale linearly with sentence length, collapsing into offline mode. Conversely, shrinking $N_{\mathrm{chunk}} = 1$ to game TTFA while $t_{\mathrm{LM}} + t_{\mathrm{dec}} > 1000/f_r$ drives $\mathrm{RTF}_{\mathrm{steady}} > 1$, causing immediate stuttering right after the first syllable.
 
-![Figure 5-SVG: Streaming TTS Time-to-First-Audio (TTFA) Waterfall Breakdown](../figures_en/svg/svg_ch05_ttfa_waterfall.svg)
+![Figure 5-SVG-1: Streaming TTS Time-to-First-Audio (TTFA) Waterfall Breakdown](../figures_en/svg/svg_ch05_ttfa_waterfall.svg)
 
-**Three Questions to Read Figure 5-SVG**: (1) **What do the bar colors represent?** Panels `(a)` and `(b)` group Eq. (5-7) into two compute segments—indigo for text wait + LM first-chunk generation, amber for CFM / causal vocoder decode + OLA—followed by the green playback window and dashed teal background continuation compute (shorter than playback implies $\mathrm{RTF}_{\mathrm{steady}} < 1$), while the bottom brick-red bar exposes offline whole-sentence waiting. (2) **How do the two streaming protocols compare?** `Qwen3-TTS-12Hz (0.6B)` officially logs `97 ms (93 + 4)` emitting a 4-frame `320 ms` zero-lookahead packet, whereas `CosyVoice 2` logs `~150 ms` at 2-token lookahead (drawn as a pedagogical `110 ms + 40 ms` split matching `E05-04`, `200 ms` first packet, rather than per-stage paper measurements) under different lookahead boundaries. (3) **Why does offline NAR take `1,060 ms`?** The bottom brick-red wait burns `800 ms` waiting for all 24 text tokens before `260 ms` of ODE integration (`7.1×–10.9×` slower).
+**Three Questions to Read Figure 5-SVG-1**: (1) **What do the bar colors represent?** Panels `(a)` and `(b)` group Eq. (5-7) into two compute segments—indigo for text wait + LM first-chunk generation, amber for CFM / causal vocoder decode + OLA—followed by the green playback window and dashed teal background continuation compute (shorter than playback implies $\mathrm{RTF}_{\mathrm{steady}} < 1$), while the bottom brick-red bar exposes offline whole-sentence waiting. (2) **How do the two streaming protocols compare?** `Qwen3-TTS-12Hz (0.6B)` officially logs `97 ms (93 + 4)` emitting a 4-frame `320 ms` zero-lookahead packet, whereas `CosyVoice 2` logs `~150 ms` at 2-token lookahead (drawn as a pedagogical `110 ms + 40 ms` split matching `E05-04`, `200 ms` first packet, rather than per-stage paper measurements) under different lookahead boundaries. (3) **Why does offline NAR take `1,060 ms`?** The bottom brick-red wait burns `800 ms` waiting for all 24 text tokens before `260 ms` of ODE integration (`7.1×–10.9×` slower).
 
 <a name="sec-5-1-4"></a>
 
@@ -531,10 +531,10 @@ Here the middle terms cancel cleanly to recover the exact joint velocity, and th
 
 **Two Questions to Read Figure 5-SVG-2**: (1) **How does the left panel show "straight conditionals, curved marginals"?** Conditional lines from the early intersection head straight toward opposite modes, so their average stalls early in a tug-of-war before bending sharply once one branch wins—explaining Sway Sampling's front-loaded grid. (2) **How does the right piecewise-vector polyline depict Dual-CFG decoupling?** Starting from the unconditional base, the first arrow stretches $w_{\mathrm{txt}}\times$ along the text delta, and the second stretches $w_{\mathrm{spk}}\times$ along the pure timbre delta without double-counting text.
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1&lang=en" data-sim-title="Lab 3 / Sim-05 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation & CFG Formant Overshoot">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1&lang=en" data-sim-title="Lab 3 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation & CFG Formant Overshoot">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 3 / Sim-05 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation &amp; CFG Formant Overshoot
+      Lab 3 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation &amp; CFG Formant Overshoot
       <span class="sim-embed-sub">Load on demand · Switch across five vector-field and few-step distillation presets, drag NFE and w_cfg sliders, and toggle both counterexamples to inspect drift and clipping audio</span>
     </div>
     <div class="sim-embed-actions">
@@ -545,7 +545,7 @@ Here the middle terms cancel cleanly to recover the exact joint velocity, and th
   <div class="sim-embed-stage"></div>
 </div>
 
-> **Lab 3 / Sim-05 Checkpoints** (offline link: [Lab 3 / Sim-05 Interactive Lab](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en)): (1) At `NFE = 2 / 4 / 8`, switch between `OT-CFM Straight Path` and `Curved Diffusion (VP-SDE)` (or toggle Counterexample B: 2-step naive Euler collapse) to see how curvature amplifies discrete drift; (2) click `2-Step MeanFlow Distilled`, `LongCat-AudioDiT2 (2-Step)`, and `MeanFlowSE (1-NFE)` to see effective forward passes drop to `2 pass` and `1 pass`; (3) push $w_{\mathrm{cfg}}$ from `2.0` up to `8.0` (or toggle Counterexample A) with audio enabled to hear formant overshoot and metallic clipping firsthand (Sway grids and RK2 Midpoint are verified independently in zero-GPU scripts `E05-06 / E05-07`).
+> **Lab 3 Checkpoints** (offline link: [Lab 3 Interactive Lab](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en)): (1) At `NFE = 2 / 4 / 8`, switch between `OT-CFM Straight Path` and `Curved Diffusion (VP-SDE)` (or toggle Counterexample B: 2-step naive Euler collapse) to see how curvature amplifies discrete drift; (2) click `2-Step MeanFlow Distilled`, `LongCat-AudioDiT2 (2-Step)`, and `MeanFlowSE (1-NFE)` to see effective forward passes drop to `2 pass` and `1 pass`; (3) push $w_{\mathrm{cfg}}$ from `2.0` up to `8.0` (or toggle Counterexample A) with audio enabled to hear formant overshoot and metallic clipping firsthand (Sway grids and RK2 Midpoint are verified independently in zero-GPU scripts `E05-06 / E05-07`).
 
 Meanwhile, the discrete NAR track **MaskGCT** (`arXiv:2409.00750`) eliminates explicit phoneme aligners by splitting synthesis into `T2S` (text-to-semantic) and `S2A` (semantic-to-acoustic), running $R$ unmasking rounds where the remaining masked count at round $r \in \{0,\dots,R\}$ follows a cosine schedule:
 
@@ -673,7 +673,7 @@ $$
 | $\mathbf{u}_p^\top \mathbf{h}_i,\; w_{c_i, p}$ | State / Control | Syllable-context match score; multiplicative dictionary frequency prior | Real scalar; $w_{c_i, p} \ge 0$ |
 | $P_{\mathrm{g2pW}}(p;\, \mathbf{h}_i, c_i)$ | Target | Constrained polyphone posterior probability | $[0, 1]$; illegal readings strictly `0` |
 
-> **30-Second Hand Calculation**: On `E05-12`'s 6-syllable logits (uniform $w = 1$), the Mandarin polyphone *xíng/háng* permits only `{1: 'xíng', 2: 'háng'}`. Unconstrained softmax leaks **`74.85%`** mass onto illegal readings and mispredicts `4`, whereas Eq. (5-18) zeroes illegal mass and selects **`2` (`háng`)**:
+> **30-Second Hand Calculation**: On `E05-12`'s 6-syllable logits (uniform $w = 1$), the Mandarin polyphone *xíng/háng* permits only `{1: 'xíng', 2: 'háng'}`. Unconstrained softmax is hijacked by index `4` ($e^{3.6} \approx 36.60$), leaking **`74.85%`** mass onto illegal readings and mispredicting `4`, whereas Eq. (5-18) zeroes illegal mass and selects **`2` (`háng`)**:
 
 | Syllable Index | Raw Logit $\mathbf{u}_p^\top\mathbf{h}_i$ | Unconstrained Prob | Legal Mask | `g2pW` Masked Prob |
 |---:|---:|---:|:---:|---:|
@@ -752,9 +752,10 @@ Single-frame sentinels $\langle\mathrm{MASK}\rangle$ (`-1`) and $\langle\mathrm{
 
 </details>
 
+<a id="sec-5-4-3"></a>
 <a id="sec-5-4-4"></a>
 
-<details data-pdf-mode="open-compact"><summary>Advanced Track (§5.4.4): Computer-Assisted Pronunciation Assessment (CAPT), Segmentation-Free GOP-SF & Singing Quality (Eqs. 5-22 to 5-24)</summary>
+<details data-pdf-mode="open-compact"><summary>Advanced Track (§5.4.3): Computer-Assisted Pronunciation Assessment (CAPT), Segmentation-Free GOP-SF & Singing Quality (Eqs. 5-22 to 5-24)</summary>
 
 Pronunciation scoring rests on recognition-alignment diagnostics and forms a shared ruler for both human language coaching and automated TTS pronunciation QA. Classical forced-alignment **Goodness of Pronunciation (GOP)** relies on a half-open frame window $[t_1, t_2)$ ($0 \le t_1 < t_2 \le T$) over non-blank phoneme set $\mathcal{V}$, averaging natural log-posterior margins of target phoneme $p \in \mathcal{V}$ against each frame's strongest competitor $q \in \mathcal{V}$ (feature vector $\mathbf{x}_t$, units `nats`). The score is always $\le 0$: if target $p$ wins the frame, the margin is `0` (perfect); otherwise it incurs a negative penalty proportional to how far behind $p$ trails:
 
@@ -839,7 +840,7 @@ In 2026, continuous flow-matching TTS post-training consumes this interface via 
 
 <a id="omni-mini-4"></a>
 
-> **Omni-Mini Zero-GPU Station 4 / 9 (Day 6 · Single-Stream Speaking Loop)**: Continuing from [Chapter 4 Station 3](04_asr-translation-speaker.md#omni-mini-3), inspect OT-CFM and CFG overshoot in [Lab 3 / Sim-05](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), then run `python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07` and `--mode student --check-student` to complete `codes/chapters/ch06/student/stubs.py`. Next stop: [Chapter 6 Station 5](06_multistream-omni-architectures.md#omni-mini-5).
+> **Omni-Mini Zero-GPU Station 4 / 9 (Day 6 · Single-Stream Speaking Loop)**: Continuing from [Chapter 4 Station 3](04_asr-translation-speaker.md#omni-mini-3), inspect OT-CFM and CFG overshoot in [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), then run `python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07` and `--mode student --check-student` to complete `codes/chapters/ch06/student/stubs.py`. Next stop: [Chapter 6 Station 5](06_multistream-omni-architectures.md#omni-mini-5).
 
 <a name="sec-5-5-3"></a>
 

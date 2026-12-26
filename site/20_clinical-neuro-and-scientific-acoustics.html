@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -176,7 +176,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</h1>
 <blockquote>
-<p><strong>实战手册与互动实验联动</strong>：查阅 <a href="research/05_exercises_audio_and_labs.html">HB-05</a> 获取 <code>ch19</code> 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> 与 <a href="../site/ecosystem.html">生态与合规总库</a> 核对领域完整模型谱系、数据集与许可条款；在 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 观察窄带与低比特率下的共振峰及基频 <code>f0</code> 退化，在 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 对比构音障碍或口吃停顿与固定 VAD 过早截断。</p>
+<p><strong>实战手册与互动实验联动（资料截止：2026-12-25）</strong>：查阅 <a href="research/05_exercises_audio_and_labs.html">HB-05</a> 获取 <code>ch19</code> 临床与生物声学确定性 WAV 套件及纯 NumPy 核，在 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> 与 <a href="../site/ecosystem.html">生态与合规总库</a> 核对领域完整模型谱系、数据集与许可条款；在 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 观察窄带与低比特率下的共振峰及基频 <code>f0</code> 退化，在 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 对比构音障碍或口吃停顿与固定 VAD 过早截断。</p>
 <p><strong><code>[★★ 跨学科科学声学选修]</code> 与核心主线分工提示</strong>：中文声调低码率 $f_0$ 坍塌与 <code>ToneUnit</code> 保调量化请查阅 <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a></strong>，中英句内语码转换 BPE 膨胀与帧级 LAL 对齐请查阅 <strong><a href="04_asr-translation-speaker.html#sec-4-2-5">第 4 章 §4.2.5</a></strong>。本章聚焦打破“流利青年成人空气可听语音”假设的<strong>三大跨学科前沿</strong>：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）皮层微电极瞬时合成、无声内心言语隐私解码、高密度 ECoG 与 SPARC 构音运动学编码；（3）宽带生态生物声学与 CWRU/DCASE 工业旋转轴承故障监测。</p>
 </blockquote>
 <figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img loading="lazy" alt="图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景" src="../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景</figcaption></figure>
@@ -195,19 +195,19 @@ window.MathJax = {
 <tr>
 <td>口吃自适应挂起、构音 VSA/FCR 塌缩与临床去混杂（<a href="#sec-20-1">§20.1</a>）</td>
 <td><a class="eq-ref" href="#eq-20-1">式 (20-1)</a> ～ <a class="eq-ref" href="#eq-20-5">式 (20-5)</a></td>
-<td><a class="fig-ref" href="#fig-138">图 138</a>、图 20-SVG1、<a class="fig-ref" href="#fig-81">图 81</a></td>
+<td><a class="fig-ref" href="#fig-138">图 138</a>、<a class="fig-ref" href="#fig-svg_ch20_vocal_tract_vsa">图 20-SVG1</a>、<a class="fig-ref" href="#fig-81">图 81</a></td>
 <td><a href="#e20-01"><code>E20-01</code></a> ～ <a href="#e20-04"><code>E20-04</code></a></td>
 </tr>
 <tr>
 <td>皮层微电极/ECoG 脑机语音、内心言语门控与 SPARC 反演（<a href="#sec-20-2">§20.2</a>）</td>
 <td><a class="eq-ref" href="#eq-20-6">式 (20-6)</a> ～ <a class="eq-ref" href="#eq-20-10">式 (20-10)</a></td>
-<td>图 20-SVG2、<a class="fig-ref" href="#fig-139">图 139</a>、<a class="fig-ref" href="#fig-82">图 82</a>(a)</td>
+<td><a class="fig-ref" href="#fig-svg_ch20_bci_cortex_sensors">图 20-SVG2</a>、<a class="fig-ref" href="#fig-139">图 139</a>、<a class="fig-ref" href="#fig-82">图 82</a>(a)</td>
 <td><a href="#e20-05"><code>E20-05</code></a> ～ <a href="#e20-07"><code>E20-07</code></a></td>
 </tr>
 <tr>
 <td>宽带生物声学迁移与 CWRU/DCASE 工业轴承异常检测（<a href="#sec-20-3">§20.3</a>）</td>
 <td><a class="eq-ref" href="#eq-20-11">式 (20-11)</a> ～ <a class="eq-ref" href="#eq-20-15">式 (20-15)</a></td>
-<td><a class="fig-ref" href="#fig-82">图 82</a>(b)、图 20-SVG3、<a class="fig-ref" href="#fig-82b">图 82b</a></td>
+<td><a class="fig-ref" href="#fig-82">图 82</a>(b)、<a class="fig-ref" href="#fig-svg_ch20_bearing_bpfo_envelope">图 20-SVG3</a>、<a class="fig-ref" href="#fig-82b">图 82b</a></td>
 <td><a href="#e20-08"><code>E20-08</code></a> ～ <a href="#e20-11"><code>E20-11</code></a></td>
 </tr>
 </tbody>
@@ -408,7 +408,7 @@ window.MathJax = {
 <td style="text-align: right;"><code>1.3418</code></td>
 </tr>
 <tr>
-<td><strong>重度构音障碍（图 20-SVG1）</strong></td>
+<td><strong>重度构音障碍（<a class="fig-ref" href="#fig-svg_ch20_vocal_tract_vsa">图 20-SVG1</a>）</strong></td>
 <td><code>(560, 1280)</code>, <code>(390, 1760)</code>, <code>(410, 1160)</code></td>
 <td style="text-align: right;"><strong><code>46,200</code></strong></td>
 <td style="text-align: right;"><strong><code>85.03%</code></strong></td>
@@ -427,8 +427,8 @@ window.MathJax = {
 <blockquote>
 <p><strong>失效边界</strong>：VSA 与 FCR 高度依赖共振峰跟踪精度；对伴随强气声、失声或剧烈震颤的重度构音障碍录音，LPC 极点容易误追谐波或丢失 $F_2$，须联合人工复核转录与语义意图分（SemScore）评估系统可用性。</p>
 </blockquote>
-<p><img alt="图 20-SVG1 口腔矢状剖面与 VSA 元音三角塌缩" src="../figures/svg/svg_ch20_vocal_tract_vsa.svg" /></p>
-<p><strong>三问读懂图 20-SVG1</strong>：</p>
+<figure id="fig-svg_ch20_vocal_tract_vsa" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch20_vocal_tract_vsa.svg" title="点击查看原尺寸图"><img alt="图 20-SVG1 口腔矢状剖面与 VSA 元音三角塌缩" src="../figures/svg/svg_ch20_vocal_tract_vsa.svg" /></a><figcaption>图 20-SVG1 口腔矢状剖面与 VSA 元音三角塌缩</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch20_vocal_tract_vsa">图 20-SVG1</a></strong>：</p>
 <ul>
 <li><strong>① 左栏口腔矢状剖面怎样映射到右栏的 $(F_1, F_2)$ 平面？</strong> 舌体上下张合决定咽腔与口腔前部容积比，控制第一共振峰 $F_1$；舌体前后伸缩决定前腔有效管长，控制第二共振峰 $F_2$。<code>/i/</code>（高前）、<code>/a/</code>（低央）、<code>/u/</code>（高后）由此撑开健康成人的外圈青绿色大三角（<code>308,600 Hz^2</code>）。</li>
 <li><strong>② 为什么构音障碍会让三角形向中央塌缩而非整体平移？</strong> 神经肌肉受限削弱了舌尖与下颌抵达极端位置的能力，原本偏低的四项频率齐升、偏高的两项齐降，外圈三角向央元音 <code>/ə/</code> 收缩为红色小三角（重度示例中面积骤减 <code>85.03%</code> 至 <code>46,200 Hz^2</code>，<code>FCR</code> 升至 <code>1.397</code> 并朝 <code>2.0</code> 攀升），令元音决策边界互相吞并。</li>
@@ -646,8 +646,8 @@ window.MathJax = {
 </table></div>
 <p>注：硬膜下 ECoG 虽空间分辨率较粗，但冻结分类器跨 <code>61</code> 天停录仍保持 <code>96.8%</code> 稳定准确率；皮层内微电极单神经元信噪比极高，奠定了 2025 年 Wairagkar <code>10 ms</code> 合成与 Kunz 内心言语解码的物理底座。</p>
 </details>
-<p><img alt="图 20-SVG2 人脑皮层 6v/4/55b 五类 BCI 传感器解剖与实时解码对照" src="../figures/svg/svg_ch20_bci_cortex_sensors.svg" /></p>
-<p><strong>三问读懂图 20-SVG2（左右两栏对照）</strong>：</p>
+<figure id="fig-svg_ch20_bci_cortex_sensors" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch20_bci_cortex_sensors.svg" title="点击查看原尺寸图"><img alt="图 20-SVG2 人脑皮层 6v/4/55b 五类 BCI 传感器解剖与实时解码对照" src="../figures/svg/svg_ch20_bci_cortex_sensors.svg" /></a><figcaption>图 20-SVG2 人脑皮层 6v/4/55b 五类 BCI 传感器解剖与实时解码对照</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch20_bci_cortex_sensors">图 20-SVG2</a>（左右两栏对照）</strong>：</p>
 <ul>
 <li><strong>① 左栏 <code>(a)</code> 上半区为何重点标注大脑左半球 <code>6v</code>、<code>4</code> 与 <code>55b</code> 三个皮层区？</strong> 腹侧运动前区（<code>6v</code>）、初级运动皮层口面部表征区（<code>4</code>）与喉部韵律控制区（<code>55b</code>）分别负责音素口型编码、唇舌下颌直接驱动与声带基频语调调制，正是侵入式微电极捕获高信噪比神经脉冲的核心解剖靶点。</li>
 <li><strong>② 左栏 <code>(a)</code> 下半区的五类传感器如何在侵入层级与空间分辨率上逐级跃升？</strong> 由上至下依次为 <code>EEG</code> 头皮脑电（无创、<code>~10–30 mm</code>）、<code>MEG</code> 脑磁图（无创磁屏蔽、<code>~5–10 mm</code>）、<code>fMRI</code> 功能磁共振（无创但血氧滞后、<code>~1–3 mm</code>）、<code>ECoG</code> 硬膜下网格（半侵入皮层表面、<code>~1–3 mm</code>）与<code>犹他微电极阵列</code>（侵入皮层内、<code>~0.05–0.4 mm</code>），侵入越深则单神经元尺度越精细、信噪比越高。</li>
@@ -969,8 +969,8 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <blockquote>
 <p><strong>失效边界</strong>：当轴承处于极轻载打滑或主轴非平稳变速工况时，滚珠通过周期会出现 <code>1%～3%</code> 漂移并令定频包络峰展宽模糊，此时须改用角域重采样（阶次跟踪）或结合无监督深度学习表征检测。</p>
 </blockquote>
-<p><img alt="图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链" src="../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" /></p>
-<p><strong>三问读懂图 20-SVG3（左右两栏对照）</strong>：</p>
+<figure id="fig-svg_ch20_bearing_bpfo_envelope" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" title="点击查看原尺寸图"><img alt="图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链" src="../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" /></a><figcaption>图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch20_bearing_bpfo_envelope">图 20-SVG3</a>（左右两栏对照）</strong>：</p>
 <ul>
 <li><strong>① 左栏 <code>(a)</code> 的轴承外圈缺陷剖面与下方 CWRU 实测峰度卡片说明了什么？</strong> SKF 6205 驱动端轴承含 $N_b = 9$ 颗滚珠，内圈旋转带动滚珠周期碾过 6 点钟外圈点蚀剥落坑并激发出 <code>2–6.5 kHz</code> 高频冲击（<code>1,796 rpm</code> 下理论 $\mathrm{BPFO} = 107.3\ \mathrm{Hz}$）；下方实测卡片直观对比 CWRU <code>97.mat</code>（健康平稳基线，原始峰度 <code>Kurt = 2.79</code>）与 <code>135.mat</code>（外圈故障强冲击，<code>Kurt = 6.73</code>，跃升 <code>2.41×</code>）。</li>
 <li><strong>② 右栏 <code>(b)</code> 的三阶包络解调链为什么要走“高频带通 → 希尔伯特包络 → 包络谱 FFT”，而不是直接对原信号做低频 FFT？</strong> 原始频谱中 <code>107.3 Hz</code> 故障能量调制在 <code>2–6.5 kHz</code> 金属壳体共振载波上，低频段被轴频谐波与底噪掩盖；步骤 ① 先用高频带通隔离 <code>3.4 kHz</code>“钟声”冲击串（周期 $T \approx 9.28\ \mathrm{ms}$），步骤 ② 再借希尔伯特解析模值 $|z(t)|$ 剥离高频载波、留存纯周期冲击包络。</li>
@@ -1452,7 +1452,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="章节翻页"><a href="19_embodied-av-avatars-gui-agents.html">← 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

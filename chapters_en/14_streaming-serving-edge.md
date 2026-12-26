@@ -617,7 +617,7 @@ Standard flow matching learns instantaneous tangent velocity $\mathbf{v}_\theta(
 <details data-pdf-mode="open-compact">
 <summary>Advanced Expansion: Five Few-Step Distillation Equation Families (Eq. 14-14 to Eq. 14-18) and Representative Systems</summary>
 
-This block follows global symbols `N2` (flow time $\tau \in [0, 1]$, endpoints $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$) and `N5` (CFG guidance strength $w_{\mathrm{cfg}} \ge 1$):
+**Flow-Time Direction Convention**: This drawer follows forward flow time $\tau=0$ (pure noise) $\to \tau=1$ (target speech), obeying global symbols `N2` (start/end flow times $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$) and `N5` (CFG guidance strength $w_{\mathrm{cfg}} \ge 1$):
 
 - **1. Consistency Models (CoMoSpeech `2305.06908` / FlashSpeech `2404.14700`)**: Map any point $\mathbf{z}_\tau$ on an ODE trajectory directly to the endpoint with boundary identity:
   $$
@@ -646,6 +646,13 @@ This block follows global symbols `N2` (flow time $\tau \in [0, 1]$, endpoints $
   $$
   \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{14-18}
   $$
+
+**Nine-Symbol Quick Key for Eqs. `(14-14)`–`(14-18)`**:
+- $\mathbf{z}_\tau$: latent audio state at flow time $\tau \in [0, 1]$; $f_\theta$: consistency endpoint-mapping network.
+- $\mathbf{c} / \varnothing$: conditioning prompt (text/timbre) vs. null unconditional token; $\mathbf{v}_{\mathrm{teach}}$: multi-step teacher velocity field.
+- $\mathbf{s}_\theta,\; \delta$: Shortcut step-conditioned average-velocity network and half-step size (merged into $2\delta$).
+- $\mathbf{u}$: MeanFlow average velocity over $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$ (with JVP-free integral variant $\mathbf{u}_{\mathrm{int}}$).
+- $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$: Lagrangian flow-map operator advancing a state from $\tau_{\mathrm{src}}$ directly to $\tau_{\mathrm{dst}}$.
 
 | Representative System | Reference | Core Mechanism | Target NFE | Representative Measured Result |
 |---|---|---|---|---|

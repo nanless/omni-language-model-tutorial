@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -206,7 +206,7 @@ window.MathJax = {
 <tr>
 <td>Multi-clock drift, resampling &amp; shared-PTS lockstep muxing (<a href="#sec-19-1">§19.1</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-19-1">(19-1)</a>–<a class="eq-ref" href="#eq-19-3">(19-3)</a></td>
-<td><a class="fig-ref" href="#fig-136">Fig. 136</a>, Fig. 19-SVG</td>
+<td><a class="fig-ref" href="#fig-136">Fig. 136</a>, <a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">Fig. 19-SVG</a></td>
 <td><a href="#e19-01"><code>E19-01</code></a>, <a href="#e19-03"><code>E19-03</code></a></td>
 </tr>
 <tr>
@@ -230,7 +230,7 @@ window.MathJax = {
 <tr>
 <td>Contact-acoustic Audio-VLA E-stop clearance &amp; smart-glasses power (<a href="#sec-19-5">§19.5</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-19-16">(19-16)</a>–<a class="eq-ref" href="#eq-19-22">(19-22)</a></td>
-<td>Fig. 19-SVG, <a class="fig-ref" href="#fig-79">Fig. 79</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">Fig. 19-SVG</a>, <a class="fig-ref" href="#fig-79">Fig. 79</a></td>
 <td><a href="#e19-09"><code>E19-09</code></a>–<a href="#e19-12"><code>E19-12</code></a></td>
 </tr>
 </tbody>
@@ -511,7 +511,7 @@ $$</p>
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: <code>LSE-D</code> and <code>LSE-C</code> evaluate correlation at the <em>best shifted offset</em> $s^*$, so a constant <code>-120 ms</code> audio lag still reports <strong><code>LSE-C = 1.1015</code></strong> while visibly breaking close-up lip sync. Production gates must jointly verify $|\hat{\Delta}_{\mathrm{sync}}|$ window compliance, zero-shift distance $d(0)$, and close-up human spot checks.</p>
 </blockquote>
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" title="Open full-size figure"><img loading="lazy" alt="Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet -120 ms Audio-Lag Blind-Spot Warning" src="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet -120 ms Audio-Lag Blind-Spot Warning</figcaption></figure>
-<p><strong>How to Read <a class="fig-ref" href="#fig-78">Figure 78</a></strong>: The top banner fixes the sign convention <code>Negative = Audio Lag [-125 ms] | Positive = Audio Lead [+45 ms]</code>. Left panel <code>(a)</code> compares unbuffered extra video delay: <code>TaoAvatar (11.1 ms)</code>, <code>LivePortrait (18.0 ms)</code>, and <code>MuseTalk 1.5 (32.0 ms)</code> stay inside the <code>+40 ms</code> EBU green zone, <code>Ditto (45.0 ms)</code> touches the ITU ceiling, and <code>Avatar Forcing (~500 ms)</code> / <code>AvatarForcing (514 ms)</code> require PTS hold muxing. Right panel <code>(b)</code> shows the <code>-120 ms</code> brown dash-dot curve maintaining a sharp valley (<code>LSE-C = 1.10</code>) despite sliding <code>60 ms</code> outside the green <code>[-60, +40] ms</code> tight window; the zero-shift curve includes realistic embedding noise (<code>LSE-D = 0.22</code> vs. <code>0.0</code> noiseless in <code>E19-02</code>).</p>
+<p><strong>How to Read <a class="fig-ref" href="#fig-78">Figure 78</a></strong>: The top banner fixes the sign convention <code>Negative = Audio Lag [-125 ms] | Positive = Audio Lead [+45 ms]</code>. Left panel <code>(a)</code> compares unbuffered extra video delay: <code>TaoAvatar (11.1 ms)</code>, <code>LivePortrait (18.0 ms)</code>, and <code>MuseTalk 1.5 (32.0 ms)</code> stay inside the <code>+40 ms</code> EBU green zone, <code>Ditto (45.0 ms)</code> touches the ITU ceiling, and <code>Avatar Forcing (~500 ms)</code> / <code>AvatarForcing (514 ms)</code> (two distinct papers; see §19.2.3 for disambiguation) require PTS hold muxing. Right panel <code>(b)</code> shows the <code>-120 ms</code> brown dash-dot curve maintaining a sharp valley (<code>LSE-C = 1.10</code>) despite sliding <code>60 ms</code> outside the green <code>[-60, +40] ms</code> tight window; the zero-shift curve includes realistic embedding noise (<code>LSE-D = 0.22</code> vs. <code>0.0</code> noiseless in <code>E19-02</code>).</p>
 <blockquote>
 <p><strong>Listen-First Box 19-A <code>[Real-Speech-Derived Audition]</code>: Lip-Sync Anchor vs. 120 ms Audio Lag (Shared Gain <code>1.1806</code>; Lower Volume First)</strong></p>
 <p>Both <code>2.56 s / 16 kHz</code> clips place identical <code>2.6 kHz</code> visual-opening clicks at <code>0.32 / 0.80 / 1.28 / 1.76 / 2.24 s</code> paired with five real Mandarin speech onsets sliced from <code>zh_male_clean.wav</code>:</p>
@@ -1169,8 +1169,8 @@ $$</p>
 </blockquote>
 <h3 id="sec-19-5-3">19.5.3 <code>VoiceGuard</code> Embodied E-Stop Clearance and <code>SocialVLA</code> Multimodal Early Intervention</h3>
 <p>Distinguish hardware measurements from kinematics modeling: <code>VoiceGuard</code> (<code>2611.19984</code>) reports <code>210 ms</code> median end-of-word to last-joint-motion on a fixed tray, while Core Equation 4 below uses Newtonian kinematics to compare communication and action-chunk delay assumptions (not a substitute for physical safety certification).</p>
-<p><img alt="Figure 19-SVG: Cross-Rate 25→90 Hz Resampling Staircase (4-4-3-4-3 Cadence) and Embodied Voice E-Stop Braking Clearance Trajectories" src="../figures_en/svg/svg_ch19_av_sync_estop.svg" /></p>
-<p><strong>Three Questions to Read Figure 19-SVG</strong>:</p>
+<figure id="fig-svg_ch19_av_sync_estop" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch19_av_sync_estop.svg" title="Open full-size figure"><img alt="Figure 19-SVG: Cross-Rate 25→90 Hz Resampling Staircase (4-4-3-4-3 Cadence) and Embodied Voice E-Stop Braking Clearance Trajectories" src="../figures_en/svg/svg_ch19_av_sync_estop.svg" /></a><figcaption>Figure 19-SVG: Cross-Rate 25→90 Hz Resampling Staircase (4-4-3-4-3 Cadence) and Embodied Voice E-Stop Braking Clearance Trajectories</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">Figure 19-SVG</a></strong>:</p>
 <ul>
 <li><strong>(1) Why does top panel <code>(a)</code> show periodic staircase lag?</strong> Comparing a smooth target curve against <code>25→90 Hz</code> Zero-Order Hold (ZOH), non-integer ratio <code>90/25 = 3.6</code> repeats every 5 source frames in a <strong><code>4-4-3-4-3</code></strong> beat cadence, leaving <code>20.0 ms</code> mean staleness and <code>11.55 ms</code> jitter std (smoother FOH and lookahead linear curves appear in §19.1.1 and <code>E19-03</code>).</li>
 <li><strong>(2) Why does bottom panel <code>(b)</code> prove local hardware bypasses are non-negotiable?</strong> At <code>0.35 m/s</code> approach speed and <code>15.0 cm</code> safety clearance, panel <code>(b)</code> contrasts <code>65 ms</code> edge direct (<code>4.73 cm</code>), <code>240 ms</code> local buffered (<code>10.85 cm</code>), and <code>885 ms</code> cloud + half-chunk (<code>33.43 cm</code>, breaching clearance; full-chunk <code>1,385 ms / 50.93 cm</code> follows below). The diagram's two-part <code>65 ms</code> split (<code>25 ms</code> wake + <code>40 ms</code> confirm) matches <code>E19-10</code>'s three-part split (<code>20 ms</code> frame + <code>35 ms</code> detect + <code>10 ms</code> bus = <code>65 ms</code>).</li>
@@ -1265,7 +1265,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Rounded to two decimals, half-up formatting gives <code>4.73 / 33.43 / 50.93 cm</code> (matching Fig. 19-SVG), while Python/<code>Sim-16</code> round-to-even displays <code>4.72 / 33.42 / 50.92 cm</code>—the exact underlying values are identical.</p>
+<p>Rounded to two decimals, half-up formatting gives <code>4.73 / 33.43 / 50.93 cm</code> (matching <a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">Fig. 19-SVG</a>), while Python/<code>Sim-16</code> round-to-even displays <code>4.72 / 33.42 / 50.92 cm</code>—the exact underlying values are identical.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation &amp; Proof: Quadratic Positive Root, High-Latency Asymptote, and Max Reaction Time</summary>
 <ol>
@@ -1568,7 +1568,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

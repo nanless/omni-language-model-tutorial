@@ -27,6 +27,7 @@
     "pdf_min_pages": 950,
     "pdf_min_formulas": 10000,
     "min_audio_wavs": 112,
+    "min_bundled_audio_wavs": 139,
     "min_site_audio_players": 157,
     "min_language_bar_docs": 86,
     "min_lockfile_pinned": 268

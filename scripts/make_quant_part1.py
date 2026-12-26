@@ -3278,8 +3278,8 @@ def make_fig34_ch06_capt_gop_scoring() -> Path:
 
 def make_fig35_ch07_clap_infonce_matrix() -> Path:
     """CLAP symmetric Audio-Text InfoNCE cosine similarity matrix & temperature tau sensitivity."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
-    fig.subplots_adjust(wspace=0.36, top=0.81)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.30))
+    fig.subplots_adjust(wspace=0.36, top=0.83, bottom=0.19)
     add_takeaway_suptitle(fig, "温标 T ≈ 0.07 在训练中段精准放大难负例梯度，收敛后期边距拉大后梯度自然回落（机理示意）")
 
     labels = ["人声朗读", "钢琴独奏", "雨声环境", "狗吠声", "警笛长鸣", "脚步声"]
@@ -3311,7 +3311,7 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
                 zorder=6,
             )
         )
-    ax.text(0.02, -0.24, "红框 = 4 组高混淆难负例（雨声/脚步 0.34、狗吠/警笛 0.31）",
+    ax.text(0.00, -0.23, "红框 = 4 组高混淆难负例（雨声/脚步 0.34、狗吠/警笛 0.31）",
             transform=ax.transAxes, ha="left", va="top", fontsize=8.0, color=PALETTE["rust"])
     ax.set_xticks(range(6))
     ax.set_xticklabels(labels, fontsize=8.2, rotation=24, ha="right")
@@ -3363,7 +3363,7 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
     ax.plot(taus, losses_late, color=PALETTE["blue"], linewidth=1.5, linestyle="--", alpha=0.50,
             label="收敛后期对称损失 (左轴)")
     ax_r = ax.twinx()
-    ax_r.plot(taus, grad_mid, color=PALETTE["rust"], linewidth=2.3,
+    ax_r.plot(taus, grad_mid, color=PALETTE["rust"], linewidth=2.3, marker="o", markevery=15, markersize=3.8,
               label="训练中段难负例梯度 (0.55 vs 0.35, 右轴)")
     ax_r.plot(taus, grad_late, color=PALETTE["rust"], linewidth=1.5, linestyle="--", alpha=0.50,
               label="收敛后期难负例梯度 (0.85 vs 0.34, 右轴)")
@@ -3371,7 +3371,7 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
     peak_idx = int(np.argmax(grad_mid))
     ax_r.scatter([taus[peak_idx]], [grad_mid[peak_idx]], color=PALETTE["rust"], s=65, edgecolor="#111111", zorder=6)
     ax_r.annotate(f"中段梯度峰 T≈{taus[peak_idx]:.2f}\nCLAP 常用温标 0.05～0.07\n正落于高梯度驱动区",
-                  xy=(taus[peak_idx], grad_mid[peak_idx]), xytext=(0.133, 1.24),
+                  xy=(taus[peak_idx], grad_mid[peak_idx]), xytext=(0.126, 1.18),
                   fontsize=8.0, color=PALETTE["teal"],
                   arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                   bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
@@ -3384,8 +3384,8 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
     ax.set_ylabel("对称 InfoNCE 损失（nats，左轴）", color=PALETTE["blue"])
     ax_r.set_ylabel("难负例梯度权重（右轴）", color=PALETTE["rust"])
     ax.set_xlim(0.015, 0.56)
-    ax.set_ylim(-0.05, 2.15)
-    ax_r.set_ylim(-0.05, 1.88)
+    ax.set_ylim(-0.05, 2.30)
+    ax_r.set_ylim(-0.05, 2.02)
     ax.set_title(r"(b) 温度系数 $T_{\mathrm{temp}}$ 在训练中段 vs. 后期对梯度的调控", fontsize=10.0, pad=8)
     ax.grid(True, which="major", alpha=0.65)
     style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["rust"])
@@ -3552,7 +3552,7 @@ def make_fig37_ch07_ser_prosody_confusion() -> Path:
             bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
     ax.text(0.56, -0.44, "低唤醒：基频平缓\n停顿延长", ha="center", va="center", fontsize=8.0, color=PALETTE["blue"],
             bbox={"boxstyle": "round,pad=0.18", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.6})
-    ax.set_xlim(-1.15, 1.18)
+    ax.set_xlim(-1.40, 1.25)
     ax.set_ylim(-1.25, 1.50)
     ax.set_xlabel("效价 Valence（负面 ← → 正面）")
     ax.set_ylabel("唤醒度 Arousal（低 ← → 高）")

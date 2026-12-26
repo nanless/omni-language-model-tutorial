@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.site_shell import GITHUB_REPO_URL
+
 PREFIX = "/omni-language-model-tutorial/"
 GUIDES = {
     "glossary": ("zh-CN", "术语表 · Glossary"),
@@ -39,6 +41,13 @@ body {
   color: #14191F;
   margin: 0;
   overflow-x: clip;
+}
+:focus-visible {
+  outline: 2.5px solid #1C4A86;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] :focus-visible {
+  outline-color: #79AEF2;
 }
 .guide-topbar {
   position: sticky;
@@ -204,6 +213,18 @@ html[data-theme="dark"] .book-figure:target {
   background: rgba(233, 166, 77, 0.16);
   outline-color: rgba(233, 166, 77, 0.55);
 }
+@media (max-width: 640px) {
+  .guide-topbar {
+    padding: 0.45rem 0.75rem;
+  }
+  .guide-topbar-inner {
+    gap: 0.35rem 0.5rem;
+    font-size: 0.84rem;
+  }
+  .guide-sep {
+    display: none;
+  }
+}
 """
 
 GUIDE_TOPBAR_HTML = (
@@ -217,7 +238,7 @@ GUIDE_TOPBAR_HTML = (
     '<span class="guide-sep" aria-hidden="true">|</span>'
     '<a href="../site/ecosystem.html">生态看板</a>'
     '<span class="guide-sep" aria-hidden="true">|</span>'
-    '<a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>'
+    f'<a href="{GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）">GitHub 仓库 ↗</a>'
     '<button type="button" class="guide-theme-btn" data-guide-theme-toggle aria-pressed="false">暗黑</button>'
     '</nav>'
     '</header>'
@@ -234,7 +255,7 @@ GUIDE_TOPBAR_HTML_EN = (
     '<span class="guide-sep" aria-hidden="true">|</span>'
     '<a href="../site_en/ecosystem.html">Ecosystem</a>'
     '<span class="guide-sep" aria-hidden="true">|</span>'
-    '<a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub ↗</a>'
+    f'<a href="{GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)">GitHub ↗</a>'
     '<button type="button" class="guide-theme-btn" data-guide-theme-toggle aria-pressed="false">Dark</button>'
     '</nav>'
     '</header>'
@@ -267,6 +288,9 @@ ROOT_INDEX_HTML = (
     '<title>全模态与语音语言模型教程 · Omni &amp; Speech LM Tutorial</title>'
     + THEME_INIT_SCRIPT
     + '<style>'
+    '*,*::before,*::after{box-sizing:border-box;}'
+    ':focus-visible{outline:2.5px solid #1C4A86;outline-offset:2px;}'
+    'html[data-theme="dark"] :focus-visible{outline-color:#79AEF2;}'
     'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;'
     'background:#F6F4EE;color:#14191F;font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;}'
     '.gate-card{max-width:520px;width:100%;background:#FFFFFF;border:1px solid #DBD5C7;'
@@ -297,6 +321,7 @@ ROOT_INDEX_HTML = (
     'html[data-theme="dark"] .gate-btn--primary:hover{background:#3A72BC;color:#FFFFFF;}'
     'html[data-theme="dark"] .gate-links{border-top-color:#2A333E;color:#93A1B2;}'
     'html[data-theme="dark"] .gate-links a{color:#79AEF2;}'
+    '@media (max-width:480px){body{padding:1rem;}.gate-card{padding:1.25rem;}}'
     '</style></head><body>'
     '<main class="gate-card">'
     '<p class="gate-kicker">Bilingual Offline Course · Zero-GPU Textbook &amp; Labs</p>'
@@ -311,7 +336,7 @@ ROOT_INDEX_HTML = (
     '<a href="./site/ecosystem.html">生态图谱与成本看板</a>'
     '<a href="./site_en/glossary.html">EN Glossary</a>'
     '<a href="./site_en/ecosystem.html">EN Ecosystem</a>'
-    '<a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>'
+    f'<a href="{GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）">GitHub 仓库 ↗</a>'
     '</div></main></body></html>'
 )
 

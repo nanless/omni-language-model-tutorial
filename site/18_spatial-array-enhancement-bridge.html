@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -225,7 +225,7 @@ window.MathJax = {
 <tr>
 <td>物理麦克风阵列波束形成、SE–ASR 失配与观测回混桥接（<a href="#sec-18-1">§18.1</a>）</td>
 <td><a class="eq-ref" href="#eq-18-1">式 (18-1)</a> ～ <a class="eq-ref" href="#eq-18-10">式 (18-10)</a></td>
-<td>图 18-SVG、<a class="fig-ref" href="#fig-130">图 130</a>、<a class="fig-ref" href="#fig-69">图 69</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">图 18-SVG</a>、<a class="fig-ref" href="#fig-130">图 130</a>、<a class="fig-ref" href="#fig-69">图 69</a></td>
 <td><a href="#e18-01"><code>E18-01</code></a> ～ <a href="#e18-04"><code>E18-04</code></a></td>
 </tr>
 <tr>
@@ -378,8 +378,8 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>上表最后一行显示，4 根箭头的实部近乎抵消、虚部仍留下一截，残余干扰功率 <code>0.1959</code> 仅衰减 <strong><code>-7.080 dB</code></strong>，使输出 SINR 仅升至 <strong><code>7.025 dB</code></strong>。退化极限自检：当 $d \to 0$ 或 $f \to 0$ 时，所有导向矢量退化为全 <code>1</code> 向量，阵列丧失空间分辨力。</p>
-<p><img alt="图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向" src="../figures/svg/svg_ch18_foa_beamforming.svg" /></p>
-<p><strong>三问读懂图 18-SVG</strong>：① <strong>左栏 <code>(a)</code> 上半为何把方位角 $\phi$ 统一为“正前 $0^\circ$、左正右负”？</strong> 它直接对齐右手坐标系（$+x$ 正前、$+y$ 正左、$+z$ 正上），让 1D 线阵、双耳 ITD/ILD、4 通道 AmbiX FOA 与 <code>Lab 6B</code> 罗盘共享同一角度原点与正方向，消除同章符号反转；② <strong>左栏 <code>(a)</code> 下半 2×2 卡片怎样打破前后盲区？</strong> 卡片中 <code>S(k,l)</code> 表示 STFT 时频谱，全向圆 $W_{\mathrm{FOA}}$ 四面为正，偶极子 $X$ 前正后负、$Y$ 左正右负、$Z$ 上正下负，声压与三维振速共轭相乘取实部即可单帧定方向；③ <strong>右栏 <code>(b)</code> 极坐标波束图为何忌讳独立编解码？</strong> 右栏采用与 <code>E18-01</code> 完全一致的物理参数（$M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$），MVDR 靠微秒级跨麦相干相位在 $+45^\circ$ 切出 <code>-57.254 dB</code> 真实深零陷（极坐标绘底截断至 <code>-35 dB</code>，对比 DSB <code>-7.080 dB</code>），独立通道相位抖动一旦达 <code>60°</code> 即击穿零陷并令 SINR 跌落 <code>14.721 dB</code>。</p>
+<figure id="fig-svg_ch18_foa_beamforming" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch18_foa_beamforming.svg" title="点击查看原尺寸图"><img alt="图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向" src="../figures/svg/svg_ch18_foa_beamforming.svg" /></a><figcaption>图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向</figcaption></figure>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">图 18-SVG</a></strong>：① <strong>左栏 <code>(a)</code> 上半为何把方位角 $\phi$ 统一为“正前 $0^\circ$、左正右负”？</strong> 它直接对齐右手坐标系（$+x$ 正前、$+y$ 正左、$+z$ 正上），让 1D 线阵、双耳 ITD/ILD、4 通道 AmbiX FOA 与 <code>Lab 6B</code> 罗盘共享同一角度原点与正方向，消除同章符号反转；② <strong>左栏 <code>(a)</code> 下半 2×2 卡片怎样打破前后盲区？</strong> 卡片中 <code>S(k,l)</code> 表示 STFT 时频谱，全向圆 $W_{\mathrm{FOA}}$ 四面为正，偶极子 $X$ 前正后负、$Y$ 左正右负、$Z$ 上正下负，声压与三维振速共轭相乘取实部即可单帧定方向；③ <strong>右栏 <code>(b)</code> 极坐标波束图为何忌讳独立编解码？</strong> 右栏采用与 <code>E18-01</code> 完全一致的物理参数（$M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$），MVDR 靠微秒级跨麦相干相位在 $+45^\circ$ 切出 <code>-57.254 dB</code> 真实深零陷（极坐标绘底截断至 <code>-35 dB</code>，对比 DSB <code>-7.080 dB</code>），独立通道相位抖动一旦达 <code>60°</code> 即击穿零陷并令 SINR 跌落 <code>14.721 dB</code>。</p>
 <h4 id="h4-核心式-2-mvdr-最小方差无失真响应与独立编解码相位破坏律-e18-">核心式 2：MVDR 最小方差无失真响应与独立编解码相位破坏律（<code>E18-01</code>、<code>E18-02</code>）</h4>
 <p><strong>直觉画面</strong>：DSB 只管把目标方向的 4 根箭头排齐，不管干扰方向的 4 根箭头有没有首尾闭合，因此干扰泄漏很重。最小方差无失真响应（MVDR）波束形成器同时做两件事：一方面要求目标方向总响应 $\mathbf{w}^H \mathbf{a}_s = 1$（保证目标说话人响度与音色零失真）；另一方面尽量压低输出端的干扰加噪声总功率 $\mathbb{E}[|\mathbf{w}^H(\mathbf{a}_i I + \mathbf{n})|^2] = \mathbf{w}^H \mathbf{R}_n \mathbf{w}$。这里的空间协方差矩阵 $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_{M_{\mathrm{mic}}}$ 记录着各麦干扰与噪声的统计画像：对角线是每支麦自身噪声功率，非对角线记录两支麦接收到同一干扰源的跨通道相关性。</p>
 <p>在约束 $\mathbf{w}^H\mathbf{a}_s = 1$ 下最小化 $\mathbf{w}^H\mathbf{R}_n\mathbf{w}$，闭式最优权重写作：</p>
@@ -1800,7 +1800,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_continuous-and-diffusion-audio-lm.html">← 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

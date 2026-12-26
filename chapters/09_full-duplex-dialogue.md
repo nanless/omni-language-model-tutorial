@@ -32,7 +32,7 @@
 |---|---|---|---|
 | 会话轮次动力学（TCU/TRP）、五态状态机与重叠判别（[§9.1](#sec-9-1)） | 式 (9-1) ～ 式 (9-5) | 图 45、图 116、图 46、图 118 | [`E09-01`](#e09-01)、[`E09-05`](#e09-05)、[`E09-06`](#e09-06) |
 | 声学 VAD 施密特滞回、自适应 EOT 与前端回声/回滚（[§9.2](#sec-9-2)） | 式 (9-6) ～ 式 (9-10) | 图 159、图 47、图 150 | [`E09-02`](#e09-02) ～ [`E09-04`](#e09-04)、[`E09-07`](#e09-07)、[`E09-08`](#e09-08) |
-| Moshi、PersonaPlex、MiniCPM-o 4.5 与五大开源时序范式（[§9.3](#sec-9-3)） | 式 (9-11) ～ 式 (9-21) | 图 48、图 117、图 9-SVG | [`E09-09`](#e09-09) ～ [`E09-15`](#e09-15) |
+| Moshi、PersonaPlex、MiniCPM-o 4.5 与五大开源时序范式（[§9.3](#sec-9-3)） | 式 (9-11) ～ 式 (9-21) | 图 48、图 117、图 9-SVG-1 | [`E09-09`](#e09-09) ～ [`E09-15`](#e09-15) |
 | CTMC 风险率、VAP 256 态投影、FDB 前沿与许可合规（[§9.4–§9.5](#sec-9-4)） | 式 (9-22) ～ 式 (9-25) | 图 49、图 9-SVG-2 | [`E09-16`](#e09-16) ～ [`E09-18`](#e09-18) |
 
 ### 本章核心符号速查
@@ -299,7 +299,7 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 |---|---|---|---|---|
 | **WebRTC VAD** | 分频带 GMM + 能量/ZCR（纯 C） | `10/20/30 ms`，近零 CPU（`8–48 kHz`） | 偏弱（易误判键盘与音乐） | `BSD-3-Clause`（仅适合极窄遗留端） |
 | **Silero VAD**（v4～v6） | 紧凑 DNN（ONNX / Wasm，`~1.9 MiB`） | `30 ms` 分块，单核 `< 1 ms`（`8/16 kHz`） | 高（覆数千语种与复杂噪声） | **`MIT`**（零附加条款，工业界默认） |
-| **FireRedVAD**（`2603.10420`） | **`0.6M` DFSMN**（ONNX，流式/非流式） | 轻量声学 VAD + 音频事件检测，**`97.57%` F1** | 很高（中文与复杂环境稳健） | **`Apache-2.0`**（商用洁净，可平替 TEN） |
+| **FireRedVAD**（`2603.10420`） | **`0.6M` DFSMN**（深度前馈序列记忆网络，Deep Feedforward Sequential Memory Network；ONNX，流式/非流式） | 轻量声学 VAD + 音频事件检测，**`97.57%` F1** | 很高（中文与复杂环境稳健） | **`Apache-2.0`**（商用洁净，可平替 TEN） |
 | **TEN VAD**（Agora） | 轻量 ONNX / Wasm DNN（`293–684 KiB`） | **`10/16 ms`** 微帧，`RTF ≈ 0.015`（`16 kHz`） | 很高（停口切变响应极快） | **非 OSI 受限许可**（含反竞业与端侧限制） |
 | **FSMN-VAD**（FunASR） | 前馈序列记忆网络（中等体积） | 流式/离线均支持（`16 kHz`） | 高（中文/中英语料强） | `Apache-2.0`（适合服务端预处理） |
 
@@ -391,9 +391,9 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 | **VAP**（`2205.09812`） | **双声道原始语音** | 实时流式 | 预测未来 `2.0 s` 256 联合态，免标注 | 自监督声学轮次奠基（见 `§9.4`） |
 | **LiveKit Turn Detector** | 流式 ASR 文本（`378 MiB` INT8） | `50–160 ms` CPU | VAD 停顿触发，动态伸缩等待窗 | **LiveKit 专属受限许可**（不可脱离复用） |
 | **Smart-Turn v3**（Daily） | **原始音频波形**（`7.6 MiB` INT8） | **`~12 ms`** CPU | Whisper-Tiny 直听落调与“嗯/um”，23 语种 | **`BSD-2-Clause`**（零 GPU 商用首选） |
-| **Fish Audio ATD / `realtime1-mini-atd`**（`2612.21921`） | **原始音频块**（`320 ms`）+ 播报态 | 块级流式 | 支持可撤回预起草，区分附和与打断 | **FACL v1.0/1.1**（`<$500k` 免费，禁托管服务） |
+| **Fish Audio ATD / `realtime1-mini-atd`**（`2612.21921`） | **原始音频块**（`320 ms`）+ 播报态 | 块级流式 | 支持可撤回预起草，区分附和与打断 | **FACL v1.0/1.1**（Fish Audio Community License，`<$500k` 免费，禁托管服务） |
 | **TEN Turn Detection** | 文本/对话流轻量分类器 | 低 | 三态输出：`finished / wait / unfinished` | **非 OSI 受限许可**（沿用 Agora 竞业与端侧条款） |
-| **AssemblyAI Univ.-Strm.** | 音频 + 语义联合 CSR | `< 300 ms` | 迭代 `Turn` + 实体中途保护（不切验证码） | 商业闭源 API |
+| **AssemblyAI Univ.-Strm.** | 音频 + 语义联合对话语音识别（CSR，Conversational Speech Recognition） | `< 300 ms` | 迭代 `Turn` + 实体中途保护（不切验证码） | 商业闭源 API |
 | **Deepgram Flux** | 音频 + 语义联合 CSR | **`~260 ms`** | `EndOfTurn` / `EagerEndOfTurn` / `TurnResumed` | 商业闭源 API（投机级联标杆） |
 | **OpenAI Semantic VAD** | 服务端音频 + 语义 | 服务端托管 | 依据语义与填充词动态伸缩容忍窗 | 闭源 OpenAI Realtime 内置 |
 
@@ -401,7 +401,7 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 ### 9.2.3 前端回声接口、播报截断回滚与 2026 动态控制
 
-在免提手机或外放场景下，开启全双工打断必须将**客户端声学回声消除（AEC）**置于硬件时钟边界且排在神经降噪器之前（如 DeepFilterNet 1/2/3 与 DTLN 不含扬声器参考路，无法替代 AEC；端侧神经回声消除 **DTLN-aec**，`arXiv:2010.14337` MIT，可与 WebRTC AEC3 协同）。客户端 NLMS AEC、Geigel 双讲冻结与 Chromium Bug 687574 推导归口[第 10 章 §10.3.3](10_voice-agent-engineering.md#sec-10-3-3)，快于实时合成引发的“幻影上下文”截断协议（OpenAI `conversation.item.truncate` 与 Twilio `clear` + `mark`）归口[第 10 章 §10.3.2](10_voice-agent-engineering.md#sec-10-3-2)。
+在免提手机或外放场景下，开启全双工打断必须将**客户端声学回声消除（AEC）**置于硬件时钟边界且排在神经降噪器之前（如 DeepFilterNet 1/2/3 与 DTLN 不含扬声器参考路，无法替代 AEC；端侧神经回声消除 **DTLN-aec**，`arXiv:2010.14337` MIT，可与 WebRTC AEC3 协同）。客户端归一化最小均方（NLMS，Normalized Least Mean Squares）AEC、Geigel 双讲冻结与 Chromium Bug 687574 推导归口[第 10 章 §10.3.3](10_voice-agent-engineering.md#sec-10-3-3)，快于实时合成引发的“幻影上下文”截断协议（OpenAI `conversation.item.truncate` 与 Twilio `clear` + `mark`）归口[第 10 章 §10.3.2](10_voice-agent-engineering.md#sec-10-3-2)。
 
 在看下方图 150 之前，对首遍跳过选修 §9.4 的读者补一句 **VAP（语音活动预测，Voice Activity Projection）** 的白话导读：**VAP 不靠死等静音秒数，而是根据眼前的语调起伏与语速，向前预测未来 `2.0 s` 内用户和系统谁更可能发声，从而在停顿瞬间直接判断该“继续等（Hold）”还是“立刻接（Shift）”（完整 256 态公式详见选修 §9.4）**。把物理防线 AEC 与预测防线 VAP 放在同一张全景图里，两道关口的接力关系如下：
 
@@ -409,7 +409,7 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 **三步读懂图 150**：
 
-1. **左栏 `(a)` 看 AEC 物理回路**：扬声器参考 $x(t)$ 经房间响应 $h(t)$ 变成回声混入麦克风 $y(t) = s(t) + h*x(t)$；自适应滤波器 $\hat{h}(t)$ 实时相减得到干净残差 $e(t) \approx s(t)$ 送入 VAD（`ERLE > 25 dB`），彻底斩断自打断环路。
+1. **左栏 `(a)` 看 AEC 物理回路**：扬声器参考 $x(t)$ 经房间响应 $h(t)$ 变成回声混入麦克风 $y(t) = s(t) + h*x(t)$；自适应滤波器 $\hat{h}(t)$ 实时相减得到干净残差 $e(t) \approx s(t)$ 送入 VAD（回声返回损耗增强 `ERLE > 25 dB`，Echo Return Loss Enhancement），彻底斩断自打断环路。
 2. **右栏 `(b)` 读 VAP 未来热图**：热图展示双方在未来四个时间窗的边际活跃概率，标牌 `0.91` 为按联合分布另设的保持概率示意值；由于各窗存在强相关性，联合保持概率不能直接按边际概率独立相乘估算，完整 256 态联合 Softmax 定义见选修 §9.4。
 3. **底部总结两道防线协同**：AEC 先扣掉“智能体自己的声音”防自断，VAP 再朝前看 2 秒区分犹豫与交权。
 
@@ -638,9 +638,9 @@ $$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \m
 
 </details>
 
-![图 9-SVG 五大开源全双工时序范式横向对比时间轴](../figures/svg/svg_ch09_duplex_paradigms.svg)
+![图 9-SVG-1 五大开源全双工时序范式横向对比时间轴](../figures/svg/svg_ch09_duplex_paradigms.svg)
 
-**三问读懂图 9-SVG**：
+**三问读懂图 9-SVG-1**：
 
 1. **这张 `0–1,000 ms` 统一线性时间轴对比哪五种开源范式（与下方表 9-1 严格一一对应）？** 从上到下依次为 `① Freeze-Omni`（L1 零文本权重改写 + 双缓冲与三态头，`370–953 ms`）、`② Moshi / PersonaPlex-7B`（L2 `12.5 Hz` 全双工双流并行 + 内心独白，PersonaPlex 发布版 `170 ms` / 实验版 `70 ms`）、`③ SyncLLM`（L2 墙钟 `200 ms` 固定时间槽前瞻双方）、`④ MiniCPM-o 4.5`（L2 `1 Hz` 视听宏片块级交错与 `<SPEAK>/<LISTEN>` 门控，`<12 GiB` 端侧）与 `⑤ SALMONN-omni / VoiceChat`（L2 免码本连续流思考态与并发工具平滑轮转）。
 2. **在 `t = 400 ms` 红色竖虚线“用户开口插话”之后，五条轨怎样完成退让与切入？** Freeze-Omni 经双缓冲入块由三态头判停退让，再由冻结主干新生成写入缓冲；Moshi / PersonaPlex-7B 在 `70/170 ms` 级节拍内直接退让静听，并用内心独白先行接新答复；SyncLLM 在槽 3 槽尾切换、槽 4 切入新答复；MiniCPM-o 4.5 经门控快路径截断切回 `<LISTEN>`，再由新宏片交错输出 `<SPEAK>`；SALMONN-omni / VoiceChat 则切入 `thinking` 思考态或并行查库并平滑轮转输出新答复。

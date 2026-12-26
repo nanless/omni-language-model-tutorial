@@ -340,10 +340,10 @@ $$
 
 **三问读懂图 14**（`25 Hz` 四元音对数梅尔潜特征）：① **左图看哪条线？** 剩余残差能量比沿衰减包络（$\rho = 0.63$）从约 `30%` 跌至 `1.2%`；② **右图双轴对应什么？** 左蓝轴为累积 SNR（`5.4 → 19.4 dB`），右青轴为单级增益柱，第 1～2 级贡献了 `51%` 的总收益；③ **为何与 `E03-08` 线性增益不同？** 真实语音相邻帧高度相关、前几主成分集中大部分能量，而 `E03-08` 的各向同性高斯向量各维方差均等。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="Lab 1 / Sim-03 真核实验室：RVQ / FSQ / Voxtral 混合量化与实测波形 SNR">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="Lab 1 真核实验室：RVQ / FSQ / Voxtral 混合量化与实测波形 SNR">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 1 / Sim-03 真核实验室——RVQ / FSQ / Voxtral 混合量化与实测波形 SNR
+      Lab 1 真核实验室——RVQ / FSQ / Voxtral 混合量化与实测波形 SNR
       <span class="sim-embed-sub">按需加载 · 实时拖动 RVQ 级数 Q 并切换 Mimi、X-Codec 2.0 FSQ、Voxtral 12.5 Hz 混合码率、MiMo 非均匀码本与 VibeVoice 7.5 Hz 预设，实算重建波形 SNR</span>
     </div>
     <div class="sim-embed-actions">
@@ -950,7 +950,7 @@ $$
 
 <a id="omni-mini-2"></a>
 
-> **微模拟器**：**Omni-Mini 零 GPU 贯通站 2 / 9（Day 4 · RVQ 与码率账本）**——承接[第 2 章站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)，先在上方 Lab 1 / Sim-03 交互体验码本深度，再运行 `python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08` 与 `--exercise E03-11`，并补全 `codes/chapters/ch03/student/stubs.py` 中对应填空。下一站前往[第 4 章站 3](04_asr-translation-speaker.md#omni-mini-3)打通 CTC 听写。
+> **微模拟器**：**Omni-Mini 零 GPU 贯通站 2 / 9（Day 4 · RVQ 与码率账本）**——承接[第 2 章站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)，先在上方 Lab 1 交互体验码本深度，再运行 `python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08` 与 `--exercise E03-11`，并补全 `codes/chapters/ch03/student/stubs.py` 中对应填空。下一站前往[第 4 章站 3](04_asr-translation-speaker.md#omni-mini-3)打通 CTC 听写。
 
 ---
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -201,7 +201,7 @@ window.MathJax = {
 <p><a name="sec-1"></a></p>
 <h2 id="sec-1">1. Hear the Core Tension First, Then Set Up Locally in 5 Minutes</h2>
 <p>Beginners exploring speech language models rarely stall because the equations are too deep. More often, they hit a wall of cross-disciplinary jargon before ever hearing quantization artifacts or a sluggish conversational pause with their own ears. The pipeline diagram below lays out the book's central thread up front: how raw sound is compressed step by step into discrete tokens that a language model can read and write, and then spoken back with low latency.</p>
-<p><img alt="How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline" src="../figures_en/svg/svg_00a_wave_to_token.svg" /></p>
+<figure id="fig-svg_00a_wave_to_token" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_00a_wave_to_token.svg" title="Open full-size figure"><img alt="How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline" src="../figures_en/svg/svg_00a_wave_to_token.svg" /></a><figcaption>How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline</figcaption></figure>
 <ul>
 <li><strong>How to read</strong>: Follow the five cards from left to right across the acoustic front-end domain (Chapters 0 and 2), the codec and backbone domain (Chapters 3 and 6), and the real-time interaction domain (Chapter 9). The bottom bar marks the exact checkpoints observed in this quickstart lab.</li>
 <li><strong>Numbers to watch</strong>: Track the rate drop along the bottom of the cards: <code>256 kbps</code> raw audio passes through <code>100 → 12.5 Hz</code> downsampling and <code>&gt;200×</code> discrete compression before entering the unified backbone. On the far right, compare <code>1,150 ms</code> half-duplex cascading against <code>320 ms</code> native full-duplex first-audio response. The former acts like a walkie-talkie (listen, then think, then speak), while the latter behaves like a phone call (listen and speak simultaneously).</li>
@@ -331,7 +331,7 @@ window.MathJax = {
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --exercise E01-02,E01-11 --trace --lang en
 </code></pre>
 <h3 id="h3-step-2-set-up-your-pure-numpy-zero-g">Step 2: Set Up Your Pure-NumPy Zero-GPU Environment in 5 Minutes</h3>
-<p>Only five top-level directories in the repository matter day to day: <code>chapters/</code> and <code>chapters_en/</code> (26 bilingual main chapters), <code>codes/chapters/</code> (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), <code>assets/readme/lab/</code> (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), <code>figures/</code> and <code>figures_en/</code> (169 bilingual numbered figures + 39 pairs of chapter teaching SVGs under <code>svg/</code>), plus <code>scripts/</code> and <code>tests/</code> (build and verification utilities). Root <code>pyproject.toml</code> and <code>requirements.txt</code> depend only on six lightweight packages—<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, and <code>fonttools</code>—requiring neither PyTorch nor CUDA.</p>
+<p>Only five top-level directories in the repository matter day to day: <code>chapters/</code> and <code>chapters_en/</code> (26 bilingual main chapters), <code>codes/chapters/</code> (36 pure-NumPy kernels, 338 exercises, 112 deterministic contrast WAV clips, and 8 handbooks), <code>assets/readme/lab/</code> (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), <code>figures/</code> and <code>figures_en/</code> (169 bilingual numbered figures + 39 pairs of chapter teaching SVGs under <code>svg/</code>), plus <code>scripts/</code> and <code>tests/</code> (build and verification utilities). Root <code>pyproject.toml</code> and <code>requirements.txt</code> depend only on six lightweight packages—<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, and <code>fonttools</code>—requiring neither PyTorch nor CUDA.</p>
 <p>From the repository root, confirm your Python version is <code>3.12</code> or newer, then run the setup commands below. On Windows PowerShell, replace the first command with <code>py -3.13 -m venv .venv</code> and replace <code>.venv/bin/python</code> with <code>.\.venv\Scripts\python.exe</code>:</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
@@ -396,7 +396,7 @@ $$</p>
 <!-- callout-sep -->
 
 <blockquote>
-<p><strong>30-Second Verification</strong>: Plugging $Q \in \{1, 2, 4, 8\}$ into the formula yields bitrates of <strong><code>0.15</code>, <code>0.30</code>, <code>0.60</code>, and <code>1.20 kbps</code></strong>, achieving over <code>200×</code> compression relative to <code>16 kHz / 16-bit</code> raw PCM (<code>256 kbps</code>, where a full-scale sine wave has a theoretical 16-bit quantization ceiling of $6.02 \times 16 + 1.76 \approx 98.09\ \mathrm{dB}$). The nominal step $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ does not depend on $Q$. Boundary check: unpadded valid STFT over <code>40,960</code> samples yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames, and forming the first pooled group requires <code>400 + (pool - 1) × 160</code> samples—so <code>2×</code> pooling gives <code>127</code> frames with a first group of <code>560</code> samples (<code>35 ms</code>), while <code>8×</code> pooling gives <code>31</code> frames with a first group of <code>1,520</code> samples (<code>95 ms</code>) and an <code>80 ms</code> step thereafter.</p>
+<p><strong>30-Second Verification</strong>: Plugging $Q \in \{1, 2, 4, 8\}$ into the formula yields bitrates of <strong><code>0.15</code>, <code>0.30</code>, <code>0.60</code>, and <code>1.20 kbps</code></strong>, achieving over <code>200×</code> compression relative to <code>16 kHz / 16-bit</code> raw PCM (<code>256 kbps</code>, where a full-scale sine wave has a theoretical 16-bit quantization ceiling of $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$). The nominal step $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ does not depend on $Q$. Boundary check: unpadded valid STFT over <code>40,960</code> samples yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames, and forming the first pooled group requires <code>400 + (pool - 1) × 160</code> samples—so <code>2×</code> pooling gives <code>127</code> frames with a first group of <code>560</code> samples (<code>35 ms</code>), while <code>8×</code> pooling gives <code>31</code> frames with a first group of <code>1,520</code> samples (<code>95 ms</code>) and an <code>80 ms</code> step thereafter.</p>
 </blockquote>
 <p><strong>Arithmetic Card 2: Half-Duplex Cascaded vs. Native Full-Duplex TTFA Ratio</strong>:</p>
 <p>$$
@@ -415,7 +415,7 @@ $$</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python scripts/omni_lab.py run quickstart --lang en
 </code></pre>
-<p>The 15-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 131-line script:</p>
+<p>The 16-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 131-line script:</p>
 <pre><code class="language-py"># Core knobs: fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
 # 1. Synthesize four-vowel waveform (/a/ -&gt; /i/ -&gt; /u/ -&gt; /e/): 27 harmonics shaped by F1/F2/F3 formants
 wav = synthesize_four_vowels(fs=16000, dur=2.56, f0_base=135.0, seed=2026)
@@ -423,6 +423,7 @@ if &quot;--save-wav&quot; in sys.argv: write_pcm16_wav(&quot;first_vowel.wav&quo
 
 # 2. Extract 100 Hz Log-Mel (40 triangular bands, 254 frames), keep zero-mean ref as yardstick, pool to 50 Hz
 ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)             # shape: (40, 254)
+f_tok = (fs / hop) / pool                                           # 50.0 Hz
 t_tok = ref.shape[1] // pool                                        # t_tok=127 when pool=2
 x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T   # shape: (t_tok, 40)
 
@@ -637,25 +638,25 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </thead>
 <tbody>
 <tr>
-<td><strong>Track A · Weekend Overview Sprint</strong></td>
+<td><strong>Track A · Weekend Sprint &amp; Engineering Selection</strong></td>
 <td><code>6–8 hours</code></td>
 <td>Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15</td>
 <td>Master six paradigms, latency/cost math &amp; selection red lines</td>
 </tr>
 <tr>
-<td><strong>Track B · Core Algorithms &amp; Voice Agent Spine</strong></td>
+<td><strong>Track B · Zero-Background Core Spine</strong></td>
 <td><code>~6 weeks</code></td>
 <td>Gates 1A→2b linearly through Ch. 0–16 (highlighting §3.3.4 lexical tones, §4.2.5 code-switching &amp; §4.3 simultaneous translation) → HB-07</td>
 <td>Reproduce core algorithms and ship a real-time Voice Agent</td>
 </tr>
 <tr>
-<td><strong>Track C · DSP / LLM Dual-Background Fast-Track</strong></td>
+<td><strong>Track C · DSP / LLM Targeted Fast-Track</strong></td>
 <td><code>2–4 weeks</code></td>
 <td>Skip familiar sections via <a href="index.html#sec-3">Overview Section 3</a> to target blind spots</td>
 <td>Close cross-disciplinary acoustic or LLM gaps quickly</td>
 </tr>
 <tr>
-<td><strong>Track D · Frontier Research &amp; Capstone Deployment</strong></td>
+<td><strong>Track D · Frontier Research &amp; Full-Stack Reproduction</strong></td>
 <td><code>10–14 weeks</code></td>
 <td>Track B + Appendix C Gate 3 + Ch. 17–20 + all 8 handbooks</td>
 <td>Derive frontier methods and run multi-GPU source reproductions</td>
@@ -665,7 +666,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>While reading, inspect each figure and small hand-worked example before stepping through algebra. Look up unfamiliar symbols in <a href="21_appendix-symbols-math.html">Appendix A</a>, diagnose latency spikes, clicks, or fidelity drops with <a href="22_appendix-guide.html#sec-22-3">Appendix B §22.3 Triage Tree</a>, and turn directly to <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Capstone</a> when ready to build a sub-400 ms WebRTC Voice Agent and omni fine-tuning pipeline.</p>
 <h3 id="h3-audio-listening-safety-four-local-wo">Audio Listening Safety &amp; Four Local Workbench Health Checks</h3>
 <blockquote>
-<p><strong>Listening Safety Notice</strong>: Always lower playback volume before playing any of the book's 112 <code>.wav</code> clips, as pure tones, clicks, and quantization artifacts sound noticeably louder than speech. Headphones are recommended for stereo full-duplex clips in Chapter 9 and 3D spatial soundfields in Chapter 18.</p>
+<p><strong>Listening Safety Notice</strong>: Always lower playback volume before playing any of the book's 139 bundled WAV clips, as pure tones, clicks, and quantization artifacts sound noticeably louder than speech. Headphones are recommended for stereo full-duplex clips in Chapter 9 and 3D spatial soundfields in Chapter 18.</p>
 </blockquote>
 <p>Run the four commands below from the repository root to verify your local zero-GPU environment (on Windows PowerShell, replace <code>.venv/bin/python</code> with <code>.\.venv\Scripts\python.exe</code>). For smooth browser audio seeking and embedded micro-simulators without <code>file://</code> limits, also run <code>.venv/bin/python scripts/serve_site.py</code> to launch the local HTTP 206 preview server at <code>http://127.0.0.1:8877/site_en/index.html</code>:</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
@@ -673,7 +674,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m unittest discover -s tests -v
 </code></pre>
-<p>Confirm four signature readings before moving on: <code>first_omni_lab</code> prints <code>50.0 Hz / 127</code> frames and a <code>35.0 ms</code> first group by default (or <code>12.5 Hz / 31</code> frames and <code>95.0 ms</code> with <code>--pool 8</code>); <code>omni_lab.py run quickstart</code> (<code>quickstart_demo</code>) prints <code>shape=(63, 40)</code> and <code>3.35 → 9.43 dB</code>; <code>chapter00_exercises</code> exits with code <code>0</code>, reporting <code>65.0184 / 137.2656 dB</code> for wide-dynamic-range SNR in <code>E00-01</code> plus STFT and RoPE (Rotary Position Embedding) errors below $10^{-13}$; and <code>unittest</code> finishes with <code>OK</code>. Full script usage lives in <a href="../scripts/README_EN.md"><code>scripts/README_EN.md</code></a>, the index of all 338 exercises and 112 WAV clips lives in <a href="research/05_exercises_audio_and_labs.html">HB-05</a>, and all 8 source handbooks are indexed in <a href="research/index.html">HB-00</a>.</p>
+<p>Confirm four signature readings before moving on: <code>first_omni_lab</code> prints <code>50.0 Hz / 127</code> frames and a <code>35.0 ms</code> first group by default (or <code>12.5 Hz / 31</code> frames and <code>95.0 ms</code> with <code>--pool 8</code>); <code>omni_lab.py run quickstart</code> (<code>quickstart_demo</code>) prints <code>shape=(63, 40)</code> and <code>3.35 → 9.43 dB</code>; <code>chapter00_exercises</code> exits with code <code>0</code>, reporting <code>65.0184 / 137.2656 dB</code> for wide-dynamic-range SNR in <code>E00-01</code> plus STFT and RoPE (Rotary Position Embedding) errors below $10^{-13}$; and <code>unittest</code> finishes with <code>OK</code>. Full script usage lives in <a href="../scripts/README_EN.md"><code>scripts/README_EN.md</code></a>, the index of all 338 exercises and 139 bundled WAV clips lives in <a href="research/05_exercises_audio_and_labs.html">HB-05</a>, and all 8 source handbooks are indexed in <a href="research/index.html">HB-00</a>.</p>
 <h3 id="sec-15">15-Minute Readiness Check</h3>
 <ul>
 <li>You have heard chunk-seam clicks, flattened four tones, vocoder quantization distortion, and cascaded pauses firsthand, and locked in the <code>6,000×</code> rate cliff and <code>81.13%</code> sarcasm intent loss.</li>
@@ -689,7 +690,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

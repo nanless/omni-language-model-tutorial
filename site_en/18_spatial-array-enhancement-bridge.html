@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -225,7 +225,7 @@ window.MathJax = {
 <tr>
 <td>Physical array beamforming, SE–ASR mismatch &amp; Observation Adding (<a href="#sec-18-1">§18.1</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-18-1">(18-1)</a>–<a class="eq-ref" href="#eq-18-10">(18-10)</a></td>
-<td>Fig. 18-SVG, <a class="fig-ref" href="#fig-130">Fig. 130</a>, <a class="fig-ref" href="#fig-69">Fig. 69</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">Fig. 18-SVG</a>, <a class="fig-ref" href="#fig-130">Fig. 130</a>, <a class="fig-ref" href="#fig-69">Fig. 69</a></td>
 <td><a href="#e18-01"><code>E18-01</code></a>–<a href="#e18-04"><code>E18-04</code></a></td>
 </tr>
 <tr>
@@ -378,8 +378,8 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>As the summary row shows, real parts nearly cancel while imaginary parts remain sizable, leaving residual interference power <code>0.1959</code> (<strong><code>-7.080 dB</code></strong> attenuation) and lifting output SINR only to <strong><code>7.025 dB</code></strong>. Degenerate check: letting $d \to 0$ or $f \to 0$ collapses every steering vector to all-ones, eliminating spatial resolution.</p>
-<p><img alt="Figure 18-SVG: Unified Spatial Coordinates, FOA Spherical-Harmonic Polarity, and MVDR Deep Null Beampattern" src="../figures_en/svg/svg_ch18_foa_beamforming.svg" /></p>
-<p><strong>Three Questions to Read Figure 18-SVG</strong>: (1) <strong>Why does left panel <code>(a)</code> top standardize azimuth $\phi$ as "<code>0°</code> front, left-positive"?</strong> It matches the right-handed frame ($+x$ front, $+y$ left, $+z$ up) so 1D arrays, binaural ITD/ILD, 4-channel AmbiX FOA, and <code>Lab 6B</code> share one origin and sign convention without mid-chapter sign flips. (2) <strong>How do the 2×2 cards in <code>(a)</code> bottom break front-back ambiguity?</strong> Here <code>S(k,l)</code> denotes the STFT spectrum: omnidirectional $W_{\mathrm{FOA}}$ is positive everywhere, whereas dipoles $X$ (front+/back−), $Y$ (left+/right−), and $Z$ (up+/down−) flip sign; taking $\operatorname{Re}(W_{\mathrm{FOA}}^*\mathbf{v})$ recovers 3D direction in one frame. (3) <strong>Why does right panel <code>(b)</code> forbid independent channel codecs?</strong> Using <code>E18-01</code>'s exact parameters ($M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$), MVDR carves a true <strong><code>-57.254 dB</code></strong> deep null at <code>+45°</code> (polar floor clipped at <code>-35 dB</code>, vs. DSB <strong><code>-7.080 dB</code></strong>); <code>60°</code> of independent phase jitter punches straight through that null and drops SINR by <code>14.721 dB</code>.</p>
+<figure id="fig-svg_ch18_foa_beamforming" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch18_foa_beamforming.svg" title="Open full-size figure"><img alt="Figure 18-SVG: Unified Spatial Coordinates, FOA Spherical-Harmonic Polarity, and MVDR Deep Null Beampattern" src="../figures_en/svg/svg_ch18_foa_beamforming.svg" /></a><figcaption>Figure 18-SVG: Unified Spatial Coordinates, FOA Spherical-Harmonic Polarity, and MVDR Deep Null Beampattern</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">Figure 18-SVG</a></strong>: (1) <strong>Why does left panel <code>(a)</code> top standardize azimuth $\phi$ as "<code>0°</code> front, left-positive"?</strong> It matches the right-handed frame ($+x$ front, $+y$ left, $+z$ up) so 1D arrays, binaural ITD/ILD, 4-channel AmbiX FOA, and <code>Lab 6B</code> share one origin and sign convention without mid-chapter sign flips. (2) <strong>How do the 2×2 cards in <code>(a)</code> bottom break front-back ambiguity?</strong> Here <code>S(k,l)</code> denotes the STFT spectrum: omnidirectional $W_{\mathrm{FOA}}$ is positive everywhere, whereas dipoles $X$ (front+/back−), $Y$ (left+/right−), and $Z$ (up+/down−) flip sign; taking $\operatorname{Re}(W_{\mathrm{FOA}}^*\mathbf{v})$ recovers 3D direction in one frame. (3) <strong>Why does right panel <code>(b)</code> forbid independent channel codecs?</strong> Using <code>E18-01</code>'s exact parameters ($M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$), MVDR carves a true <strong><code>-57.254 dB</code></strong> deep null at <code>+45°</code> (polar floor clipped at <code>-35 dB</code>, vs. DSB <strong><code>-7.080 dB</code></strong>); <code>60°</code> of independent phase jitter punches straight through that null and drops SINR by <code>14.721 dB</code>.</p>
 <h4 id="h4-core-equation-2-mvdr-distortionless-">Core Equation 2: MVDR Distortionless Beamformer and Independent-Codec Phase Destruction (<code>E18-01</code>, <code>E18-02</code>)</h4>
 <p><strong>Physical Intuition</strong>: DSB aligns the four target arrows but ignores whether the four interference arrows cancel out. Minimum Variance Distortionless Response (MVDR) balances two goals: keeping unity response along the target direction ($\mathbf{w}^H \mathbf{a}_s = 1$, preserving target loudness and timbre without distortion) while minimizing total output interference-plus-noise power $\mathbb{E}[|\mathbf{w}^H(\mathbf{a}_i I + \mathbf{n})|^2] = \mathbf{w}^H \mathbf{R}_n \mathbf{w}$. Spatial covariance $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_{M_{\mathrm{mic}}}$ profiles the background: diagonal entries hold each mic's own noise power, while off-diagonal entries record cross-mic correlation from the shared interferer.</p>
 <p>Minimizing $\mathbf{w}^H \mathbf{R}_n \mathbf{w}$ subject to $\mathbf{w}^H \mathbf{a}_s = 1$ yields the closed-form optimal weight vector:</p>
@@ -1800,7 +1800,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_continuous-and-diffusion-audio-lm.html">← Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

@@ -658,6 +658,8 @@ R_i &= R_0 + \frac{400}{\ln 10}\left(\beta_i - \frac{1}{M}\sum_{k=1}^{M}\beta_k\
 \tag{15-11, 15-12, 15-15}
 $$
 
+*Note*: Eqs. `(15-13)` and `(15-14)` cover the ridge-regularized MLE and Hessian derivations inside the proof drawer below.
+
 | Symbol | Role | Plain-English Meaning | Dimension, Unit & Typical Range |
 |---|---|---|---|
 | $P(i \succ j)$ | State | Theoretical probability that model $i$ beats model $j$ in blind voting | Probability scalar $\in (0, 1)$ |

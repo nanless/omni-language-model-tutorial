@@ -32,7 +32,7 @@ Treating spoken dialogue as turn-based text chat wrapped in a speech shell is th
 |---|---|---|---|
 | Conversational turn dynamics (TCU/TRP), 5-state FSM & overlap classes ([§9.1](#sec-9-1)) | Eq. (9-1) – Eq. (9-5) | Fig. 45, Fig. 116, Fig. 46, Fig. 118 | [`E09-01`](#e09-01), [`E09-05`](#e09-05), [`E09-06`](#e09-06) |
 | Acoustic VAD Schmitt hysteresis, adaptive EOT & echo/rollback ([§9.2](#sec-9-2)) | Eq. (9-6) – Eq. (9-10) | Fig. 159, Fig. 47, Fig. 150 | [`E09-02`](#e09-02) – [`E09-04`](#e09-04), [`E09-07`](#e09-07), [`E09-08`](#e09-08) |
-| Moshi, PersonaPlex, MiniCPM-o 4.5 & five open-source timing paradigms ([§9.3](#sec-9-3)) | Eq. (9-11) – Eq. (9-21) | Fig. 48, Fig. 117, Fig. 9-SVG | [`E09-09`](#e09-09) – [`E09-15`](#e09-15) |
+| Moshi, PersonaPlex, MiniCPM-o 4.5 & five open-source timing paradigms ([§9.3](#sec-9-3)) | Eq. (9-11) – Eq. (9-21) | Fig. 48, Fig. 117, Fig. 9-SVG-1 | [`E09-09`](#e09-09) – [`E09-15`](#e09-15) |
 | CTMC hazard rates, 256-state VAP, FDB frontier & licensing ([§9.4–§9.5](#sec-9-4)) | Eq. (9-22) – Eq. (9-25) | Fig. 49, Fig. 9-SVG-2 | [`E09-16`](#e09-16) – [`E09-18`](#e09-18) |
 
 ### Core Symbol Quick Reference
@@ -299,7 +299,7 @@ Acoustic VAD answers one physical question: **"Is human voice present in this `1
 |---|---|---|---|---|
 | **WebRTC VAD** | Subband GMM + energy/ZCR (pure C) | `10/20/30 ms`, near-zero CPU (`8–48 kHz`) | Weak (trips on keyboards and music) | `BSD-3-Clause` (legacy constrained edge only) |
 | **Silero VAD** (v4–v6) | Compact DNN (ONNX / Wasm, `~1.9 MiB`) | `30 ms` chunks, `< 1 ms` single-core (`8/16 kHz`) | High (thousands of languages & noises) | **`MIT`** (unencumbered industry default) |
-| **FireRedVAD** (`2603.10420`) | **`0.6M` DFSMN** (ONNX, streaming/offline) | Lightweight acoustic VAD + AED, **`97.57%` F1** | Very high (robust in Chinese & noise) | **`Apache-2.0`** (clean drop-in for TEN) |
+| **FireRedVAD** (`2603.10420`) | **`0.6M` DFSMN** (Deep Feedforward Sequential Memory Network; ONNX, streaming/offline) | Lightweight acoustic VAD + AED, **`97.57%` F1** | Very high (robust in Chinese & noise) | **`Apache-2.0`** (clean drop-in for TEN) |
 | **TEN VAD** (Agora) | Compact ONNX / Wasm DNN (`293–684 KiB`) | **`10/16 ms`** micro-hops, `RTF ≈ 0.015` (`16 kHz`) | Very high (ultra-fast offset drop) | **Non-OSI restricted** (anti-compete & device caps) |
 | **FSMN-VAD** (FunASR) | Feedforward sequential memory net (medium) | Streaming and offline (`16 kHz`) | High (strong Chinese/bilingual corpus) | `Apache-2.0` (suited for server preprocessing) |
 
@@ -391,9 +391,9 @@ The table below compares nine major EOT and turn-detection systems (split by tex
 | **VAP** (`2205.09812`) | **Dual-channel raw audio** | Real-time streaming | Predicts 256 joint states over next `2.0 s`, label-free | Self-supervised acoustic turn foundation (`§9.4`) |
 | **LiveKit Turn Detector** | Streaming ASR text (`378 MiB` INT8) | `50–160 ms` CPU | VAD-triggered dynamic timeout scaling | **LiveKit proprietary restricted** (platform-locked) |
 | **Smart-Turn v3** (Daily) | **Raw audio waveform** (`7.6 MiB` INT8) | **`~12 ms`** CPU | Whisper-Tiny hears pitch fall & "um", 23 languages | **`BSD-2-Clause`** (zero-GPU commercial top pick) |
-| **Fish Audio ATD / `realtime1-mini-atd`** (`2612.21921`) | **Raw audio chunks** (`320 ms`) + speak state | Chunk streaming | Retractable pre-drafting, backchannel vs. barge-in | **FACL v1.0/1.1** (free `< USD 500k`, no hosted services) |
+| **Fish Audio ATD / `realtime1-mini-atd`** (`2612.21921`) | **Raw audio chunks** (`320 ms`) + speak state | Chunk streaming | Retractable pre-drafting, backchannel vs. barge-in | **FACL v1.0/1.1** (Fish Audio Community License; free `< USD 500k`, no hosted services) |
 | **TEN Turn Detection** | Lightweight text/dialogue classifier | Low | Three-way output: `finished / wait / unfinished` | **Non-OSI restricted** (Agora anti-compete clauses) |
-| **AssemblyAI Univ.-Strm.** | Joint audio + semantic CSR | `< 300 ms` | Iterative `Turn` + mid-entity protection (e.g. OTPs) | Closed commercial API |
+| **AssemblyAI Univ.-Strm.** | Joint audio + semantic Conversational Speech Recognition (CSR) | `< 300 ms` | Iterative `Turn` + mid-entity protection (e.g. OTPs) | Closed commercial API |
 | **Deepgram Flux** | Joint audio + semantic CSR | **`~260 ms`** | `EndOfTurn` / `EagerEndOfTurn` / `TurnResumed` | Closed commercial API (speculative benchmark) |
 | **OpenAI Semantic VAD** | Server-side audio + semantics | Server-hosted | Dynamically scales pause tolerance on fillers | Closed OpenAI Realtime built-in |
 
@@ -401,7 +401,7 @@ The table below compares nine major EOT and turn-detection systems (split by tex
 
 ### 9.2.3 Frontend Echo Interface, Playback Rollback & 2026 Dynamic Control
 
-In speakerphone or hands-free deployments, enabling full-duplex barge-in requires placing **client-side Acoustic Echo Cancellation (AEC)** right at the hardware clock boundary and upstream of neural denoisers. Denoisers such as DeepFilterNet 1/2/3 and DTLN lack a far-end speaker reference and cannot replace AEC, whereas neural echo canceller **DTLN-aec** (`arXiv:2010.14337`, MIT) can complement WebRTC AEC3. Client NLMS AEC, Geigel double-talk freezing, and Chromium Bug 687574 live in [Chapter 10 §10.3.3](10_voice-agent-engineering.md#sec-10-3-3), while faster-than-real-time "phantom context" truncation protocols (OpenAI `conversation.item.truncate` and Twilio `clear` + `mark`) live in [Chapter 10 §10.3.2](10_voice-agent-engineering.md#sec-10-3-2).
+In speakerphone or hands-free deployments, enabling full-duplex barge-in requires placing **client-side Acoustic Echo Cancellation (AEC)** right at the hardware clock boundary and upstream of neural denoisers. Denoisers such as DeepFilterNet 1/2/3 and DTLN lack a far-end speaker reference and cannot replace AEC, whereas neural echo canceller **DTLN-aec** (`arXiv:2010.14337`, MIT) can complement WebRTC AEC3. Client Normalized Least Mean Squares (NLMS) AEC, Geigel double-talk freezing, and Chromium Bug 687574 live in [Chapter 10 §10.3.3](10_voice-agent-engineering.md#sec-10-3-3), while faster-than-real-time "phantom context" truncation protocols (OpenAI `conversation.item.truncate` and Twilio `clear` + `mark`) live in [Chapter 10 §10.3.2](10_voice-agent-engineering.md#sec-10-3-2).
 
 Before inspecting Figure 150, readers skipping optional §9.4 on a first pass only need one plain-English anchor for **VAP (Voice Activity Projection)**: **instead of waiting out silent seconds, VAP listens to live pitch and rhythm to forecast who will speak over the next `2.0 s`, telling the system right at a pause whether to `Hold` or `Shift` (full 256-state equations appear in §9.4)**. Placing the physical AEC fence beside the predictive VAP fence clarifies how they relay control:
 
@@ -409,7 +409,7 @@ Before inspecting Figure 150, readers skipping optional §9.4 on a first pass on
 
 **How to read Figure 150 in three steps**:
 
-1. **Trace panel `(a)`'s physical AEC loop**: Far-end speaker reference $x(t)$ passes through room impulse response $h(t)$ into microphone signal $y(t) = s(t) + h * x(t)$; adaptive filter $\hat{h}(t)$ subtracts the echo to produce clean residual $e(t) \approx s(t)$ for VAD (`ERLE > 25 dB`), severing the self-interruption loop.
+1. **Trace panel `(a)`'s physical AEC loop**: Far-end speaker reference $x(t)$ passes through room impulse response $h(t)$ into microphone signal $y(t) = s(t) + h * x(t)$; adaptive filter $\hat{h}(t)$ subtracts the echo to produce clean residual $e(t) \approx s(t)$ for VAD (Echo Return Loss Enhancement `ERLE > 25 dB`), severing the self-interruption loop.
 2. **Read panel `(b)`'s VAP future heatmap**: The grid plots marginal speaking probabilities across four future windows for both parties, while the `0.91` badge illustrates a separate joint hold probability. Because windows correlate strongly, joint hold probability cannot be multiplied from marginals—see optional §9.4 for the exact 256-state joint Softmax.
 3. **Note how both fences cooperate along the bottom bar**: AEC first removes the agent's own voice to prevent self-barge-in, and VAP then looks 2 seconds ahead to separate hesitation from turn handoffs.
 
@@ -638,9 +638,9 @@ Plugging in `E09-15` ($T_{\mathrm{tool}}=1{,}400\ \mathrm{ms},\ T_{\mathrm{TTFP}
 
 </details>
 
-![Figure 9-SVG Side-by-side timeline comparison of five open-source full-duplex timing paradigms](../figures_en/svg/svg_ch09_duplex_paradigms.svg)
+![Figure 9-SVG-1: Side-by-side timeline comparison of five open-source full-duplex timing paradigms](../figures_en/svg/svg_ch09_duplex_paradigms.svg)
 
-**Three questions to read Figure 9-SVG**:
+**Three questions to read Figure 9-SVG-1**:
 
 1. **Which five open-source paradigms share this `0–1,000 ms` linear timeline (1:1 with Table 9-1 below)?** Top to bottom: `① Freeze-Omni` (L1 zero text weight drift + dual buffers and 3-state head, `370–953 ms`), `② Moshi / PersonaPlex-7B` (L2 `12.5 Hz` parallel dual streams + Inner Monologue, PersonaPlex release `170 ms` / experimental `70 ms`), `③ SyncLLM` (L2 `200 ms` wall-clock lookahead slots), `④ MiniCPM-o 4.5` (L2 `1 Hz` audiovisual TDM macro-slices + `<SPEAK>/<LISTEN>` gate, `<12 GiB` edge), and `⑤ SALMONN-omni / VoiceChat` (L2 codec-free thinking state and parallel tool smooth turns).
 2. **After the red dashed user barge-in line at `t = 400 ms`, how does each track yield and pivot?** Freeze-Omni detects barge-in via its dual buffer and 3-state head before writing a fresh frozen-LLM reply; Moshi / PersonaPlex-7B yields within `70/170 ms` and pivots via Inner Monologue; SyncLLM switches at slot 3 end and answers in slot 4; MiniCPM-o 4.5 triggers `<LISTEN>` via its fast interrupt path before interleaving a new `<SPEAK>` slice; SALMONN-omni / VoiceChat pivots through `thinking` or concurrent tool dispatch into a smooth new turn.

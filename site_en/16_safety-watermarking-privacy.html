@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -216,13 +216,13 @@ window.MathJax = {
 <tr>
 <td>Deepfake Detection (<code>EER / min-tDCF / C_llr</code>) &amp; Partial TFL (<a href="#sec-16-2">§16.2</a>)</td>
 <td><a class="eq-ref" href="#eq-16-3">Eq. (16-3)</a>–<a class="eq-ref" href="#eq-16-6">Eq. (16-6)</a></td>
-<td>Fig. 16-SVG-2, <a class="fig-ref" href="#fig-76">Fig. 76</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch16_tdcf_dirtypaper">Fig. 16-SVG-2</a>, <a class="fig-ref" href="#fig-76">Fig. 76</a></td>
 <td><a href="#e16-04"><code>E16-04</code></a>–<a href="#e16-06"><code>E16-06</code></a></td>
 </tr>
 <tr>
 <td>3 Watermark Generations, Codec Washout, Fingerprints &amp; Calibration (<a href="#sec-16-3">§16.3–§16.4</a>)</td>
 <td><a class="eq-ref" href="#eq-16-7">Eq. (16-7)</a>–<a class="eq-ref" href="#eq-16-13">Eq. (16-13)</a></td>
-<td><a class="fig-ref" href="#fig-135">Fig. 135</a>, Fig. 16-SVG, <a class="fig-ref" href="#fig-77">Fig. 77</a></td>
+<td><a class="fig-ref" href="#fig-135">Fig. 135</a>, <a class="fig-ref" href="#fig-svg_ch16_watermark_generations">Fig. 16-SVG</a>, <a class="fig-ref" href="#fig-77">Fig. 77</a></td>
 <td><a href="#e16-07"><code>E16-07</code></a>–<a href="#e16-12"><code>E16-12</code></a></td>
 </tr>
 <tr>
@@ -487,7 +487,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-16-2-2">16.2.2 Equal Error Rate (EER) &amp; Tandem Detection Cost Function (min-tDCF)</h3>
-<p>Checking only symmetric EER ignores huge cost asymmetries between rejecting legitimate callers and admitting spoofing attacks. Under the ASVspoof 2021 evaluation plan (restoring the downstream ASV floor $C_0$ omitted in 2019), a production gate cascades <strong>two security checkpoints in a logical AND gate</strong>: Gate 1 is the countermeasure (CM, asking "is this a live human?"), and Gate 2 is a fixed ASV verifier (asking "is this the enrolled owner?"). <strong>Entry is granted only if both gates say yes.</strong> Three visitor paths follow (full decision tree in §16.3.3 <strong>Figure 16-SVG-2(a)</strong>): a genuine owner fails if either gate rejects ($C_{\mathrm{miss}}$), while a human impostor ($C_{\mathrm{fa}}$) or spoof attack ($C_{\mathrm{fa,spoof}}$) succeeds only by passing both gates.</p>
+<p>Checking only symmetric EER ignores huge cost asymmetries between rejecting legitimate callers and admitting spoofing attacks. Under the ASVspoof 2021 evaluation plan (restoring the downstream ASV floor $C_0$ omitted in 2019), a production gate cascades <strong>two security checkpoints in a logical AND gate</strong>: Gate 1 is the countermeasure (CM, asking "is this a live human?"), and Gate 2 is a fixed ASV verifier (asking "is this the enrolled owner?"). <strong>Entry is granted only if both gates say yes.</strong> Three visitor paths follow (full decision tree in §16.3.3 <strong><a class="fig-ref" href="#fig-svg_ch16_tdcf_dirtypaper">Figure 16-SVG-2</a>(a)</strong>): a genuine owner fails if either gate rejects ($C_{\mathrm{miss}}$), while a human impostor ($C_{\mathrm{fa}}$) or spoof attack ($C_{\mathrm{fa,spoof}}$) succeeds only by passing both gates.</p>
 <h4 id="h4-core-equation-2-equal-error-rate-nor">Core Equation 2: Equal Error Rate &amp; Normalized Tandem Detection Cost min-tDCF (<code>E16-04</code>)</h4>
 <p>First define CM false rejection, false acceptance, and symmetric EER at threshold $\theta$:</p>
 <p id="eq-16-3" class="equation-anchor">$$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n \lt  \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta], \qquad \mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{16-3}$$</p>
@@ -892,8 +892,8 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <li><strong>Right <code>(b)</code> latent &amp; token-native marks</strong>: Moving marks into low-frequency perceptual manifolds and discrete token spectral bases forces any intelligibility-preserving codec to carry the mark along.</li>
 <li><strong>Bottom compliance capsules</strong>: EU, China, and US regimes converge on dual-layer machine-readable provenance combining <code>C2PA 2.5</code> manifests with re-encoding-resistant watermarks (§16.5.3).</li>
 </ul>
-<p><img alt="Figure 16-SVG: Three generations of audio watermarking against codec washout and McAdams complex-plane pole shifting" src="../figures_en/svg/svg_ch16_watermark_generations.svg" /></p>
-<p><strong>Three Questions to Read Figure 16-SVG</strong>:</p>
+<figure id="fig-svg_ch16_watermark_generations" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_watermark_generations.svg" title="Open full-size figure"><img alt="Figure 16-SVG: Three generations of audio watermarking against codec washout and McAdams complex-plane pole shifting" src="../figures_en/svg/svg_ch16_watermark_generations.svg" /></a><figcaption>Figure 16-SVG: Three generations of audio watermarking against codec washout and McAdams complex-plane pole shifting</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch16_watermark_generations">Figure 16-SVG</a></strong>:</p>
 <ul>
 <li><strong>(1) Why does survival after neural RVQ jump from <code>37.5%</code> to <code>&gt;95%</code> in panel <code>(a)</code>?</strong> Gen-1 high-frequency waveform spread-spectrum (<code>32.4 dB</code> clean SNR) loses phase coherence under low-bitrate RVQ, dropping to <code>37.5%–50.0%</code> bit accuracy (<code>BER 50.0%–62.5%</code>, washed out). Gen-2 moves to perceptual masking and low-frequency latent dirty-paper coding (<code>AudioSeal</code> bridging Gen-1/Gen-2 perceptual masking alongside <code>Latent-Mark</code>), preserving all <code>16/16</code> bits (<code>BER=0.0</code> on both the real-speech audition and <code>E16-09</code>, and ~<code>93.8%–100%</code> across multi-seed stress tests) across unseen 4-layer RVQ. Gen-3 adds graph-Laplacian discrete token bases (<code>Redwing</code>) and codec-in-the-loop augmentation (which also extends <code>AudioSeal</code> into Gen-3 washout defense), pushing survival <code>&gt;95%</code> alongside <code>C2PA 2.5</code> soft binding.</li>
 <li><strong>(2) Why do poles move "outward at low frequencies, inward at high frequencies" in panel <code>(b)</code>?</strong> At <code>16 kHz</code>, power warping $\phi'=\phi^{0.80}$ pivots around fixed point $\phi = 1\ \mathrm{rad}$ (<code>2,546 Hz</code>): low-frequency $F_1$ ($\phi\lt 1$) expands from <code>800 Hz</code> to <code>1,008 Hz</code> (<code>+208 Hz</code>), high-frequency $F_3$ ($\phi>1$) contracts from <code>3,200 Hz</code> to <code>3,057 Hz</code> (<code>-143 Hz</code>), while real-axis poles freeze and $r\lt 1$ conjugate symmetry maintains filter stability.</li>
@@ -1019,9 +1019,9 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Post-hoc spread-spectrum waveform watermarks hold only under linear DSP and classic lossy compression (MP3 / AAC); any neural-codec pipeline requires latent dirty-paper or discrete-token spectral watermarks.</p>
 </blockquote>
 <h4 id="h4-core-equation-5-gen-2-codec-latent-c">Core Equation 5: Gen-2 Codec-Latent Costa Dirty-Paper Watermarking (<code>E16-09</code>)</h4>
-<p>Why call this <strong>"dirty-paper coding"</strong>? Picture the host audio latent $\mathbf{z}$ as a sheet of paper already covered in ink smudges—the blind detector cannot see the original paper, yet <strong>the embedder knows the smudges in advance</strong>. Instead of shouting over them, the embedder splits its update into two moves: erase the known host projection along the secret key directions ($-\mathbf{P}^\top\mathbf{P}\mathbf{z}$), then write the new payload margin ($+\mathbf{P}^\top\Delta\tilde{\mathbf{b}}$), shown alongside the two-gate decision tree in <strong>Figure 16-SVG-2</strong>:</p>
-<p><img alt="Figure 16-SVG-2 Two-Gate min-tDCF Decision Tree and Dirty-Paper Watermark Geometry" src="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" /></p>
-<p><strong>Two Questions to Read Figure 16-SVG-2</strong>:</p>
+<p>Why call this <strong>"dirty-paper coding"</strong>? Picture the host audio latent $\mathbf{z}$ as a sheet of paper already covered in ink smudges—the blind detector cannot see the original paper, yet <strong>the embedder knows the smudges in advance</strong>. Instead of shouting over them, the embedder splits its update into two moves: erase the known host projection along the secret key directions ($-\mathbf{P}^\top\mathbf{P}\mathbf{z}$), then write the new payload margin ($+\mathbf{P}^\top\Delta\tilde{\mathbf{b}}$), shown alongside the two-gate decision tree in <strong><a class="fig-ref" href="#fig-svg_ch16_tdcf_dirtypaper">Figure 16-SVG-2</a></strong>:</p>
+<figure id="fig-svg_ch16_tdcf_dirtypaper" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" title="Open full-size figure"><img alt="Figure 16-SVG-2 Two-Gate min-tDCF Decision Tree and Dirty-Paper Watermark Geometry" src="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" /></a><figcaption>Figure 16-SVG-2 Two-Gate min-tDCF Decision Tree and Dirty-Paper Watermark Geometry</figcaption></figure>
+<p><strong>Two Questions to Read <a class="fig-ref" href="#fig-svg_ch16_tdcf_dirtypaper">Figure 16-SVG-2</a></strong>:</p>
 <ul>
 <li><strong>(1) How does the left two-gate decision tree explain the minus sign in $C_1$ and the denominator of §16.2.2 <a class="eq-ref" href="#eq-16-4">Eq. (16-4)</a>?</strong> Follow the middle "human impostor" branch: whenever Gate 1 (CM) falsely flags a human impostor as spoofed, it accidentally blocks them before Gate 2 (ASV) can misaccept them—subtracting $P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ from $C_1$. The bottom coefficient breakdown card pairs this with the always-accept ($C_0+C_2$) vs. always-reject ($C_0+C_1$) denominator rule and normalized lower bound $\mathrm{ASV\ floor} = C_0/(C_0+\min(C_1,C_2)) = 0.3242$.</li>
 <li><strong>(2) How does the right 2D dirty-paper geometry guarantee zero host interference?</strong> The embedder projects the known host $\mathbf{z}$ onto secret direction $\mathbf{p}$ to cancel its original component, landing squarely on $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}}=+\Delta$; any unseen RVQ noise ball of radius $\lt \Delta$ cannot cross the decision line at the origin.</li>
@@ -1938,7 +1938,7 @@ C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_evaluation-benchmarks-selection.html">← Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

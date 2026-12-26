@@ -1,12 +1,18 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/bio_birdsong_real.wav": "ea58dff0eb986c212fa02c50ea6b1392fd94598a0533f43e4888936548765dbe",
+    "assets/audio/real_voice/downloaded/en_calm_slow.wav": "009ed77caf33582feb3c1b8fd48f30d817397b884ddeb380d17c9ca3cce71bcd",
+    "assets/audio/real_voice/downloaded/ind_machine_fault_real.wav": "867e7bc6a742f7d56ac7af9bd764578d0b3002605b36dca13982d88f65f5e0c5",
+    "assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav": "c0ea32957c0b1ed91147ef08288a455d0f7470349aacff3da0fdb7b3b35c67a7",
+    "assets/audio/real_voice/downloaded/zh_four_tones.wav": "e2dd43c50056c636e45b17069c2a533f7170846f9efe2bebc7208e8d1e46a604",
+    "assets/audio/real_voice/downloaded/zh_male_clean.wav": "0a9b16cd11b01336869a161ee729bad65b6f73352b1a9f3144a9df6cfb438186",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
     "codes/chapters/ch19/core/neuro_bio_industrial.py": "de689e8fc57257f35d95e3ed40180bfb8671f079d091e718c33d0fa069075834",
     "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
     "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
-    "codes/chapters/ch19/examples/generate_ch19_audio.py": "d272697132cb99711e33053a88be7b8fb30d1df29145328b3f54997616e2eac4"
+    "codes/chapters/ch19/examples/generate_ch19_audio.py": "b88493b0d494e346f26776421a20cc06992f27c92dbf44db1446a0fd58a54e78"
   },
   "schema_version": "1.0",
   "chapter": "ch19",

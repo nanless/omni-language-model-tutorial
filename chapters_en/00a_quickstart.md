@@ -84,7 +84,7 @@ When the irony rate rises to `50%`, text-only mutual information collapses to `0
 
 ### Step 2: Set Up Your Pure-NumPy Zero-GPU Environment in 5 Minutes
 
-Only five top-level directories in the repository matter day to day: `chapters/` and `chapters_en/` (26 bilingual main chapters), `codes/chapters/` (36 pure-NumPy kernels, 338 exercises, 112 WAV clips, and 8 handbooks), `assets/readme/lab/` (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), `figures/` and `figures_en/` (169 bilingual numbered figures + 39 pairs of chapter teaching SVGs under `svg/`), plus `scripts/` and `tests/` (build and verification utilities). Root `pyproject.toml` and `requirements.txt` depend only on six lightweight packages—`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`—requiring neither PyTorch nor CUDA.
+Only five top-level directories in the repository matter day to day: `chapters/` and `chapters_en/` (26 bilingual main chapters), `codes/chapters/` (36 pure-NumPy kernels, 338 exercises, 112 deterministic contrast WAV clips, and 8 handbooks), `assets/readme/lab/` (14 offline interactive tools: 6 full labs + 8 chapter micro-simulators), `figures/` and `figures_en/` (169 bilingual numbered figures + 39 pairs of chapter teaching SVGs under `svg/`), plus `scripts/` and `tests/` (build and verification utilities). Root `pyproject.toml` and `requirements.txt` depend only on six lightweight packages—`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`—requiring neither PyTorch nor CUDA.
 
 From the repository root, confirm your Python version is `3.12` or newer, then run the setup commands below. On Windows PowerShell, replace the first command with `py -3.13 -m venv .venv` and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`:
 
@@ -134,7 +134,7 @@ $$
 
 <!-- callout-sep -->
 
-> **30-Second Verification**: Plugging $Q \in \{1, 2, 4, 8\}$ into the formula yields bitrates of **`0.15`, `0.30`, `0.60`, and `1.20 kbps`**, achieving over `200×` compression relative to `16 kHz / 16-bit` raw PCM (`256 kbps`, where a full-scale sine wave has a theoretical 16-bit quantization ceiling of $6.02 \times 16 + 1.76 \approx 98.09\ \mathrm{dB}$). The nominal step $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ does not depend on $Q$. Boundary check: unpadded valid STFT over `40,960` samples yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames, and forming the first pooled group requires `400 + (pool - 1) × 160` samples—so `2×` pooling gives `127` frames with a first group of `560` samples (`35 ms`), while `8×` pooling gives `31` frames with a first group of `1,520` samples (`95 ms`) and an `80 ms` step thereafter.
+> **30-Second Verification**: Plugging $Q \in \{1, 2, 4, 8\}$ into the formula yields bitrates of **`0.15`, `0.30`, `0.60`, and `1.20 kbps`**, achieving over `200×` compression relative to `16 kHz / 16-bit` raw PCM (`256 kbps`, where a full-scale sine wave has a theoretical 16-bit quantization ceiling of $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$). The nominal step $L_{\mathrm{buf}} = 1/50 = 20.0\ \mathrm{ms}$ does not depend on $Q$. Boundary check: unpadded valid STFT over `40,960` samples yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames, and forming the first pooled group requires `400 + (pool - 1) × 160` samples—so `2×` pooling gives `127` frames with a first group of `560` samples (`35 ms`), while `8×` pooling gives `31` frames with a first group of `1,520` samples (`95 ms`) and an `80 ms` step thereafter.
 
 **Arithmetic Card 2: Half-Duplex Cascaded vs. Native Full-Duplex TTFA Ratio**:
 
@@ -157,7 +157,7 @@ Run the first command from the repository root to export the raw synthesized fou
 .venv/bin/python scripts/omni_lab.py run quickstart --lang en
 ```
 
-The 15-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 131-line script:
+The 16-line skeleton below shows how the four stages divide the work. To modify parameters in a standalone local file, expand the collapsible drawer underneath and copy the full 131-line script:
 
 ```py
 # Core knobs: fs=16000, dur=2.56, n_fft=400, hop=160, pool=2, bits=3, q_max=8, vad_eot=300.0
@@ -167,6 +167,7 @@ if "--save-wav" in sys.argv: write_pcm16_wav("first_vowel.wav", wav, fs=16000)
 
 # 2. Extract 100 Hz Log-Mel (40 triangular bands, 254 frames), keep zero-mean ref as yardstick, pool to 50 Hz
 ref = log_mel_100hz(wav, n_fft=400, hop=160, n_mels=40)             # shape: (40, 254)
+f_tok = (fs / hop) / pool                                           # 50.0 Hz
 t_tok = ref.shape[1] // pool                                        # t_tok=127 when pool=2
 x = ref[:, :t_tok * pool].reshape(40, t_tok, pool).mean(axis=2).T   # shape: (t_tok, 40)
 
@@ -357,16 +358,16 @@ Prerequisite math across the book is staged into three on-demand tiers. Essentia
 
 | Study Track | Time Budget | Recommended Starting Spine | Outcome Upon Completion |
 |---|---|---|---|
-| **Track A · Weekend Overview Sprint** | `6–8 hours` | Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15 | Master six paradigms, latency/cost math & selection red lines |
-| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A→2b linearly through Ch. 0–16 (highlighting §3.3.4 lexical tones, §4.2.5 code-switching & §4.3 simultaneous translation) → HB-07 | Reproduce core algorithms and ship a real-time Voice Agent |
-| **Track C · DSP / LLM Dual-Background Fast-Track** | `2–4 weeks` | Skip familiar sections via [Overview Section 3](00_overview.md#sec-3) to target blind spots | Close cross-disciplinary acoustic or LLM gaps quickly |
-| **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + Appendix C Gate 3 + Ch. 17–20 + all 8 handbooks | Derive frontier methods and run multi-GPU source reproductions |
+| **Track A · Weekend Sprint & Engineering Selection** | `6–8 hours` | Gate 1A (~45-min intuition pass) → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15 | Master six paradigms, latency/cost math & selection red lines |
+| **Track B · Zero-Background Core Spine** | `~6 weeks` | Gates 1A→2b linearly through Ch. 0–16 (highlighting §3.3.4 lexical tones, §4.2.5 code-switching & §4.3 simultaneous translation) → HB-07 | Reproduce core algorithms and ship a real-time Voice Agent |
+| **Track C · DSP / LLM Targeted Fast-Track** | `2–4 weeks` | Skip familiar sections via [Overview Section 3](00_overview.md#sec-3) to target blind spots | Close cross-disciplinary acoustic or LLM gaps quickly |
+| **Track D · Frontier Research & Full-Stack Reproduction** | `10–14 weeks` | Track B + Appendix C Gate 3 + Ch. 17–20 + all 8 handbooks | Derive frontier methods and run multi-GPU source reproductions |
 
 While reading, inspect each figure and small hand-worked example before stepping through algebra. Look up unfamiliar symbols in [Appendix A](21_appendix-symbols-math.md), diagnose latency spikes, clicks, or fidelity drops with [Appendix B §22.3 Triage Tree](22_appendix-guide.md#sec-22-3), and turn directly to [HB-07 End-to-End Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) when ready to build a sub-400 ms WebRTC Voice Agent and omni fine-tuning pipeline.
 
 ### Audio Listening Safety & Four Local Workbench Health Checks
 
-> **Listening Safety Notice**: Always lower playback volume before playing any of the book's 112 `.wav` clips, as pure tones, clicks, and quantization artifacts sound noticeably louder than speech. Headphones are recommended for stereo full-duplex clips in Chapter 9 and 3D spatial soundfields in Chapter 18.
+> **Listening Safety Notice**: Always lower playback volume before playing any of the book's 139 bundled WAV clips, as pure tones, clicks, and quantization artifacts sound noticeably louder than speech. Headphones are recommended for stereo full-duplex clips in Chapter 9 and 3D spatial soundfields in Chapter 18.
 
 Run the four commands below from the repository root to verify your local zero-GPU environment (on Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`). For smooth browser audio seeking and embedded micro-simulators without `file://` limits, also run `.venv/bin/python scripts/serve_site.py` to launch the local HTTP 206 preview server at `http://127.0.0.1:8877/site_en/index.html`:
 
@@ -377,7 +378,7 @@ Run the four commands below from the repository root to verify your local zero-G
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Confirm four signature readings before moving on: `first_omni_lab` prints `50.0 Hz / 127` frames and a `35.0 ms` first group by default (or `12.5 Hz / 31` frames and `95.0 ms` with `--pool 8`); `omni_lab.py run quickstart` (`quickstart_demo`) prints `shape=(63, 40)` and `3.35 → 9.43 dB`; `chapter00_exercises` exits with code `0`, reporting `65.0184 / 137.2656 dB` for wide-dynamic-range SNR in `E00-01` plus STFT and RoPE (Rotary Position Embedding) errors below $10^{-13}$; and `unittest` finishes with `OK`. Full script usage lives in [`scripts/README_EN.md`](../scripts/README_EN.md), the index of all 338 exercises and 112 WAV clips lives in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
+Confirm four signature readings before moving on: `first_omni_lab` prints `50.0 Hz / 127` frames and a `35.0 ms` first group by default (or `12.5 Hz / 31` frames and `95.0 ms` with `--pool 8`); `omni_lab.py run quickstart` (`quickstart_demo`) prints `shape=(63, 40)` and `3.35 → 9.43 dB`; `chapter00_exercises` exits with code `0`, reporting `65.0184 / 137.2656 dB` for wide-dynamic-range SNR in `E00-01` plus STFT and RoPE (Rotary Position Embedding) errors below $10^{-13}$; and `unittest` finishes with `OK`. Full script usage lives in [`scripts/README_EN.md`](../scripts/README_EN.md), the index of all 338 exercises and 139 bundled WAV clips lives in [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
 
 ### 15-Minute Readiness Check
 

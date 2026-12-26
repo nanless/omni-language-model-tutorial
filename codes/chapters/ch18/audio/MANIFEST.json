@@ -1,12 +1,15 @@
 {
   "generator_inputs": {
-    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "assets/audio/real_voice/downloaded/ind_machine_fault_real.wav": "867e7bc6a742f7d56ac7af9bd764578d0b3002605b36dca13982d88f65f5e0c5",
+    "assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav": "c0ea32957c0b1ed91147ef08288a455d0f7470349aacff3da0fdb7b3b35c67a7",
+    "assets/audio/real_voice/downloaded/zh_male_clean.wav": "0a9b16cd11b01336869a161ee729bad65b6f73352b1a9f3144a9df6cfb438186",
+    "codes/chapters/audio_inputs.py": "fe9dc9b8fe8851b64e2ee98615a0341b2c8a22f1e6e9496a9b2efbbf6dcc2eb4",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch18/core/avatar_rendering.py": "67939c931f9c2db49db0409c926c31d05ac152348589707df9f705ac6365e358",
     "codes/chapters/ch18/core/gui_and_audiovla.py": "8f945217249ba24e3e422bf49c34a10f387b9a5c3fad48bfdc70f24e69a92fc6",
     "codes/chapters/ch18/core/multiclock_avatar_vla.py": "6238d3097dc373cebdac2387d86250a47c76e43544d71913dddb23920f370ddb",
     "codes/chapters/ch18/core/multiclock_sync.py": "5d03317d83e1317162315c5ef0132562311f9204a4a17cb4dd537f16d3d72023",
-    "codes/chapters/ch18/examples/generate_ch18_audio.py": "1ebc1da7f947490254d43862d9a6fafe2dd3f4811a5e46eedeeea1d165c60ed1"
+    "codes/chapters/ch18/examples/generate_ch18_audio.py": "f904cbba485540966594b185411873dddf5e1312a0b4002c48100a3e9fe28512"
   },
   "schema_version": "1.0",
   "chapter": "ch18",

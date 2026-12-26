@@ -1318,6 +1318,13 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && tooltipEl) tooltipEl.classList.remove("is-open");
     });
+
+    window.addEventListener("scroll", function () {
+      if (tooltipEl && tooltipEl.classList.contains("is-open")) {
+        clearTimeout(tooltipHideTimer);
+        tooltipEl.classList.remove("is-open");
+      }
+    }, { passive: true });
   }
 
   /* ---------------- 6. Click-to-Activate Micro-Simulators ---------------- */
@@ -1421,9 +1428,18 @@
       btn.addEventListener("click", function () {
         var on = !document.documentElement.classList.contains("beginner-mode");
         applyBeginnerMode(on, true);
-        showToast(IS_EN
-          ? (on ? "Beginner mode: hiding advanced proofs" : "Full mode: showing all derivations")
-          : (on ? "已切至新手精简模式（隐藏高阶推导与扩展阅读）" : "已切回完整推导模式"));
+        var hasBeginnerTargets = Boolean(
+          document.querySelector("details.details-proof, details.details-reading, details.details-script")
+        );
+        if (on && !hasBeginnerTargets) {
+          showToast(IS_EN
+            ? "Beginner concise preference saved; it will apply on chapter pages"
+            : "已保存新手精简偏好，将在进入章节页时生效");
+        } else {
+          showToast(IS_EN
+            ? (on ? "Beginner mode: hiding advanced proofs" : "Full mode: showing all derivations")
+            : (on ? "已切至新手精简模式（隐藏高阶推导与扩展阅读）" : "已切回完整推导模式"));
+        }
       });
     });
     document.querySelectorAll("[data-toggle-proofs]").forEach(function (btn) {

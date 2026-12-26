@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c0dc07c24bbc">
+<meta name="tutorial-source-digest" content="6dc64601d901">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -284,7 +284,7 @@ window.MathJax = {
 <td><strong>Fish Audio S2-Pro / Drama 3</strong> (<code>L10</code> split)</td>
 <td>Pure LLM dual-level discrete AR + <code>44.1 kHz</code> streaming neural vocoder (DAC)</td>
 <td>Expressive multilingual cloning; commercial API is closed <strong>S3 Pro</strong> (<code>$15/1M</code> bytes)</td>
-<td><strong>License audit</strong>: <code>S2-Pro</code> is Research License (no free commercial); <code>Drama 3</code> is FACL (<code>&lt;$500k</code> rev)</td>
+<td><strong>License audit</strong>: <code>S2-Pro</code> is Research License (no free commercial); <code>Drama 3</code> is FACL (Fish Audio Community License, <code>&lt;$500k</code> rev)</td>
 </tr>
 <tr>
 <td><strong>VibeVoice-Realtime-0.5B</strong> / <strong>Kyutai Pocket TTS</strong></td>
@@ -704,8 +704,8 @@ $$</p>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Bidirectional whole-sentence attention ($N_{\mathrm{la}} \to T_y$) makes <a class="eq-ref" href="#eq-5-7">Eq. (5-7)</a> scale linearly with sentence length, collapsing into offline mode. Conversely, shrinking $N_{\mathrm{chunk}} = 1$ to game TTFA while $t_{\mathrm{LM}} + t_{\mathrm{dec}} > 1000/f_r$ drives $\mathrm{RTF}_{\mathrm{steady}} > 1$, causing immediate stuttering right after the first syllable.</p>
 </blockquote>
-<p><img alt="Figure 5-SVG: Streaming TTS Time-to-First-Audio (TTFA) Waterfall Breakdown" src="../figures_en/svg/svg_ch05_ttfa_waterfall.svg" /></p>
-<p><strong>Three Questions to Read Figure 5-SVG</strong>: (1) <strong>What do the bar colors represent?</strong> Panels <code>(a)</code> and <code>(b)</code> group <a class="eq-ref" href="#eq-5-7">Eq. (5-7)</a> into two compute segments—indigo for text wait + LM first-chunk generation, amber for CFM / causal vocoder decode + OLA—followed by the green playback window and dashed teal background continuation compute (shorter than playback implies $\mathrm{RTF}_{\mathrm{steady}} \lt  1$), while the bottom brick-red bar exposes offline whole-sentence waiting. (2) <strong>How do the two streaming protocols compare?</strong> <code>Qwen3-TTS-12Hz (0.6B)</code> officially logs <code>97 ms (93 + 4)</code> emitting a 4-frame <code>320 ms</code> zero-lookahead packet, whereas <code>CosyVoice 2</code> logs <code>~150 ms</code> at 2-token lookahead (drawn as a pedagogical <code>110 ms + 40 ms</code> split matching <code>E05-04</code>, <code>200 ms</code> first packet, rather than per-stage paper measurements) under different lookahead boundaries. (3) <strong>Why does offline NAR take <code>1,060 ms</code>?</strong> The bottom brick-red wait burns <code>800 ms</code> waiting for all 24 text tokens before <code>260 ms</code> of ODE integration (<code>7.1×–10.9×</code> slower).</p>
+<figure id="fig-svg_ch05_ttfa_waterfall" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch05_ttfa_waterfall.svg" title="Open full-size figure"><img alt="Figure 5-SVG-1: Streaming TTS Time-to-First-Audio (TTFA) Waterfall Breakdown" src="../figures_en/svg/svg_ch05_ttfa_waterfall.svg" /></a><figcaption>Figure 5-SVG-1: Streaming TTS Time-to-First-Audio (TTFA) Waterfall Breakdown</figcaption></figure>
+<p><strong>Three Questions to Read <a class="fig-ref" href="#fig-svg_ch05_ttfa_waterfall">Figure 5-SVG-1</a></strong>: (1) <strong>What do the bar colors represent?</strong> Panels <code>(a)</code> and <code>(b)</code> group <a class="eq-ref" href="#eq-5-7">Eq. (5-7)</a> into two compute segments—indigo for text wait + LM first-chunk generation, amber for CFM / causal vocoder decode + OLA—followed by the green playback window and dashed teal background continuation compute (shorter than playback implies $\mathrm{RTF}_{\mathrm{steady}} \lt  1$), while the bottom brick-red bar exposes offline whole-sentence waiting. (2) <strong>How do the two streaming protocols compare?</strong> <code>Qwen3-TTS-12Hz (0.6B)</code> officially logs <code>97 ms (93 + 4)</code> emitting a 4-frame <code>320 ms</code> zero-lookahead packet, whereas <code>CosyVoice 2</code> logs <code>~150 ms</code> at 2-token lookahead (drawn as a pedagogical <code>110 ms + 40 ms</code> split matching <code>E05-04</code>, <code>200 ms</code> first packet, rather than per-stage paper measurements) under different lookahead boundaries. (3) <strong>Why does offline NAR take <code>1,060 ms</code>?</strong> The bottom brick-red wait burns <code>800 ms</code> waiting for all 24 text tokens before <code>260 ms</code> of ODE integration (<code>7.1×–10.9×</code> slower).</p>
 <h3 id="sec-5-1-4">5.1.4 Visual Walkthrough &amp; Section Failure Boundary</h3>
 <figure id="fig-30" class="book-figure"><a class="figure-original" href="../figures_en/fig30_ch06_ar_tts_entropy_loop.png" title="Open full-size figure"><img loading="lazy" alt="Figure 30: AR TTS Exposure-Bias Entropy Collapse Loop Trap and Joint Temperature–Frame-Rate Instability Curves" src="../figures_en/fig30_ch06_ar_tts_entropy_loop.png" /></a><figcaption>Figure 30: AR TTS Exposure-Bias Entropy Collapse Loop Trap and Joint Temperature–Frame-Rate Instability Curves</figcaption></figure>
 <p><strong>Three Questions to Read <a class="fig-ref" href="#fig-30">Figure 30</a></strong>: (1) <strong>Where do the green and red curves split in panel <code>(a)</code>?</strong> Greedy/low-temperature decoding drops below the <code>1.1–2.6 nats</code> healthy corridor at step <code>46</code> and locks into a <code>&lt; 0.25 nats</code> repetition attractor, whereas RAS + Top-$p$ stays inside the corridor throughout. (2) <strong>Why is panel <code>(b)</code> U-shaped?</strong> Low temperature triggers loops, high temperature triggers skips, leaving a sweet spot around $T_{\mathrm{temp}} \in [0.65, 0.95]$. (3) <strong>What does the vertical gap across frame rates prove?</strong> At $T_{\mathrm{temp}} = 0.8$, low-rate <code>12.5 Hz</code> multi-codebook AR suffers only <code>0.70%</code> instability vs. <code>1.26%</code> at <code>25 Hz</code> and <code>2.09%</code> at <code>75 Hz</code>—fewer autoregressive steps accumulate less exposure bias.</p>
@@ -1328,12 +1328,12 @@ $$</p>
 <p><strong>30-Second Hand Calculation</strong>: Using <code>E05-08</code> velocities <code>[0.2, -0.1]</code>, <code>[1.0, -0.4]</code>, and <code>[1.3, -0.9]</code> with $w_{\mathrm{txt}} = 2.0, w_{\mathrm{spk}} = 3.0$: the text delta is <code>[0.8, -0.3]</code> and the pure speaker delta is <code>[0.3, -0.5]</code>, yielding $[0.2, -0.1]^\top + 2.0[0.8, -0.3]^\top + 3.0[0.3, -0.5]^\top = \mathbf{[2.7,\, -2.2]^\top}$.</p>
 <p><strong>Failure Boundary</strong>: Dual-CFG demands three forward passes per ODE step (+50% compute over standard CFG), and training must drop $\mathbf{c}_{\mathrm{spk}}$ and $\mathbf{c}_{\mathrm{txt}}$ independently or the intermediate $\mathbf{v}_\theta(\mathbf{c}_{\mathrm{txt}}, \varnothing)$ query goes out of distribution and drifts timbre.</p>
 </blockquote>
-<p><img alt="Figure 5-SVG-2 OT-CFM Crossroads Vector Averaging and Dual-CFG Extrapolation" src="../figures_en/svg/svg_ch05_flow_crossroads.svg" /></p>
-<p><strong>Two Questions to Read Figure 5-SVG-2</strong>: (1) <strong>How does the left panel show "straight conditionals, curved marginals"?</strong> Conditional lines from the early intersection head straight toward opposite modes, so their average stalls early in a tug-of-war before bending sharply once one branch wins—explaining Sway Sampling's front-loaded grid. (2) <strong>How does the right piecewise-vector polyline depict Dual-CFG decoupling?</strong> Starting from the unconditional base, the first arrow stretches $w_{\mathrm{txt}}\times$ along the text delta, and the second stretches $w_{\mathrm{spk}}\times$ along the pure timbre delta without double-counting text.</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1&lang=en" data-sim-title="Lab 3 / Sim-05 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation & CFG Formant Overshoot">
+<figure id="fig-svg_ch05_flow_crossroads" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch05_flow_crossroads.svg" title="Open full-size figure"><img alt="Figure 5-SVG-2 OT-CFM Crossroads Vector Averaging and Dual-CFG Extrapolation" src="../figures_en/svg/svg_ch05_flow_crossroads.svg" /></a><figcaption>Figure 5-SVG-2 OT-CFM Crossroads Vector Averaging and Dual-CFG Extrapolation</figcaption></figure>
+<p><strong>Two Questions to Read <a class="fig-ref" href="#fig-svg_ch05_flow_crossroads">Figure 5-SVG-2</a></strong>: (1) <strong>How does the left panel show "straight conditionals, curved marginals"?</strong> Conditional lines from the early intersection head straight toward opposite modes, so their average stalls early in a tug-of-war before bending sharply once one branch wins—explaining Sway Sampling's front-loaded grid. (2) <strong>How does the right piecewise-vector polyline depict Dual-CFG decoupling?</strong> Starting from the unconditional base, the first arrow stretches $w_{\mathrm{txt}}\times$ along the text delta, and the second stretches $w_{\mathrm{spk}}\times$ along the pure timbre delta without double-counting text.</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1&lang=en" data-sim-title="Lab 3 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation & CFG Formant Overshoot">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 3 / Sim-05 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation &amp; CFG Formant Overshoot
+      Lab 3 Interactive Lab: OT-CFM Straight Flow, 1–2 Step Distillation &amp; CFG Formant Overshoot
       <span class="sim-embed-sub">Load on demand · Switch across five vector-field and few-step distillation presets, drag NFE and w_cfg sliders, and toggle both counterexamples to inspect drift and clipping audio</span>
     </div>
     <div class="sim-embed-actions">
@@ -1345,7 +1345,7 @@ $$</p>
 </div>
 
 <blockquote>
-<p><strong>Lab 3 / Sim-05 Checkpoints</strong> (offline link: <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 / Sim-05 Interactive Lab</a>): (1) At <code>NFE = 2 / 4 / 8</code>, switch between <code>OT-CFM Straight Path</code> and <code>Curved Diffusion (VP-SDE)</code> (or toggle Counterexample B: 2-step naive Euler collapse) to see how curvature amplifies discrete drift; (2) click <code>2-Step MeanFlow Distilled</code>, <code>LongCat-AudioDiT2 (2-Step)</code>, and <code>MeanFlowSE (1-NFE)</code> to see effective forward passes drop to <code>2 pass</code> and <code>1 pass</code>; (3) push $w_{\mathrm{cfg}}$ from <code>2.0</code> up to <code>8.0</code> (or toggle Counterexample A) with audio enabled to hear formant overshoot and metallic clipping firsthand (Sway grids and RK2 Midpoint are verified independently in zero-GPU scripts <code>E05-06 / E05-07</code>).</p>
+<p><strong>Lab 3 Checkpoints</strong> (offline link: <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 Interactive Lab</a>): (1) At <code>NFE = 2 / 4 / 8</code>, switch between <code>OT-CFM Straight Path</code> and <code>Curved Diffusion (VP-SDE)</code> (or toggle Counterexample B: 2-step naive Euler collapse) to see how curvature amplifies discrete drift; (2) click <code>2-Step MeanFlow Distilled</code>, <code>LongCat-AudioDiT2 (2-Step)</code>, and <code>MeanFlowSE (1-NFE)</code> to see effective forward passes drop to <code>2 pass</code> and <code>1 pass</code>; (3) push $w_{\mathrm{cfg}}$ from <code>2.0</code> up to <code>8.0</code> (or toggle Counterexample A) with audio enabled to hear formant overshoot and metallic clipping firsthand (Sway grids and RK2 Midpoint are verified independently in zero-GPU scripts <code>E05-06 / E05-07</code>).</p>
 </blockquote>
 <p>Meanwhile, the discrete NAR track <strong>MaskGCT</strong> (<code>arXiv:2409.00750</code>) eliminates explicit phoneme aligners by splitting synthesis into <code>T2S</code> (text-to-semantic) and <code>S2A</code> (semantic-to-acoustic), running $R$ unmasking rounds where the remaining masked count at round $r \in \{0,\dots,R\}$ follows a cosine schedule:</p>
 <p>$$
@@ -1653,7 +1653,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>30-Second Hand Calculation</strong>: On <code>E05-12</code>'s 6-syllable logits (uniform $w = 1$), the Mandarin polyphone <em>xíng/háng</em> permits only <code>{1: 'xíng', 2: 'háng'}</code>. Unconstrained softmax leaks <strong><code>74.85%</code></strong> mass onto illegal readings and mispredicts <code>4</code>, whereas <a class="eq-ref" href="#eq-5-18">Eq. (5-18)</a> zeroes illegal mass and selects <strong><code>2</code> (<code>háng</code>)</strong>:</p>
+<p><strong>30-Second Hand Calculation</strong>: On <code>E05-12</code>'s 6-syllable logits (uniform $w = 1$), the Mandarin polyphone <em>xíng/háng</em> permits only <code>{1: 'xíng', 2: 'háng'}</code>. Unconstrained softmax is hijacked by index <code>4</code> ($e^{3.6} \approx 36.60$), leaking <strong><code>74.85%</code></strong> mass onto illegal readings and mispredicting <code>4</code>, whereas <a class="eq-ref" href="#eq-5-18">Eq. (5-18)</a> zeroes illegal mass and selects <strong><code>2</code> (<code>háng</code>)</strong>:</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 29 (Syllable Index / Raw Logit)"><table>
 <thead>
@@ -1780,9 +1780,10 @@ $$</p>
 $$</p>
 <p>Single-frame sentinels $\langle\mathrm{MASK}\rangle$ (<code>-1</code>) and $\langle\mathrm{END}\rangle$ (<code>-2</code>) delimit the gap and completion; stripping sentinels reinserts $\mathbf{E}_{\mathrm{new}}$ losslessly into final length $T - (b-a) + T_{\mathrm{new}}$.</p>
 </details>
-<p><a id="sec-5-4-4"></a></p>
+<p><a id="sec-5-4-3"></a>
+<a id="sec-5-4-4"></a></p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>Advanced Track (§5.4.4): Computer-Assisted Pronunciation Assessment (CAPT), Segmentation-Free GOP-SF & Singing Quality (Eqs. 5-22 to 5-24)</summary>
+<summary>Advanced Track (§5.4.3): Computer-Assisted Pronunciation Assessment (CAPT), Segmentation-Free GOP-SF & Singing Quality (Eqs. 5-22 to 5-24)</summary>
 <p>Pronunciation scoring rests on recognition-alignment diagnostics and forms a shared ruler for both human language coaching and automated TTS pronunciation QA. Classical forced-alignment <strong>Goodness of Pronunciation (GOP)</strong> relies on a half-open frame window $[t_1, t_2)$ ($0 \le t_1 \lt  t_2 \le T$) over non-blank phoneme set $\mathcal{V}$, averaging natural log-posterior margins of target phoneme $p \in \mathcal{V}$ against each frame's strongest competitor $q \in \mathcal{V}$ (feature vector $\mathbf{x}_t$, units <code>nats</code>). The score is always $\le 0$: if target $p$ wins the frame, the margin is <code>0</code> (perfect); otherwise it incurs a negative penalty proportional to how far behind $p$ trails:</p>
 <p id="eq-5-22" class="equation-anchor">$$
 \mathrm{GOP}_{\mathrm{FA}}(p;\, t_1, t_2) = \frac{1}{t_2 - t_1}\sum_{t=t_1}^{t_2-1}\left(\ln P(p \mid \mathbf{x}_t) - \max_{q \in \mathcal{V}} \ln P(q \mid \mathbf{x}_t)\right) \le 0 \tag{5-22}
@@ -1953,7 +1954,7 @@ $$</p>
 </table></div>
 <p><a id="omni-mini-4"></a></p>
 <blockquote>
-<p><strong>Omni-Mini Zero-GPU Station 4 / 9 (Day 6 · Single-Stream Speaking Loop)</strong>: Continuing from <a href="04_asr-translation-speaker.html#omni-mini-3">Chapter 4 Station 3</a>, inspect OT-CFM and CFG overshoot in <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 / Sim-05</a>, then run <code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> and <code>--mode student --check-student</code> to complete <code>codes/chapters/ch06/student/stubs.py</code>. Next stop: <a href="06_multistream-omni-architectures.html#omni-mini-5">Chapter 6 Station 5</a>.</p>
+<p><strong>Omni-Mini Zero-GPU Station 4 / 9 (Day 6 · Single-Stream Speaking Loop)</strong>: Continuing from <a href="04_asr-translation-speaker.html#omni-mini-3">Chapter 4 Station 3</a>, inspect OT-CFM and CFG overshoot in <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a>, then run <code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> and <code>--mode student --check-student</code> to complete <code>codes/chapters/ch06/student/stubs.py</code>. Next stop: <a href="06_multistream-omni-architectures.html#omni-mini-5">Chapter 6 Station 5</a>.</p>
 </blockquote>
 <h3 id="sec-5-5-3">5.5.3 Core Exercises (5 Core Inline, 13 Extended in Drawer)</h3>
 <p>Run both commands from the repository root to verify all 18 deterministic exercises in <code>&lt; 0.3 s</code> and audit all 6 shared-gain WAVs:</p>
@@ -2147,7 +2148,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_asr-translation-speaker.html">← Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>c0dc07c24bbc</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
     </footer>
   </main>
   </div>

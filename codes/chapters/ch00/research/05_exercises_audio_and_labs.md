@@ -84,7 +84,7 @@ pip install -r requirements.txt
 
 下表按**现行 26 章正文题号**计数，并同时标注底层兼容代码包路径（`scripts/book_manifest.json` 的 `code_pkg`；推荐直接用 `.venv/bin/python scripts/omni_lab.py run <正文题号>` 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 `E11-09`～`E11-12`（位于兼容包 `ch09`）。附录 B（第 22 篇）已将正文 12 题（`--exercise E22-01..E22-12`）与 8 张值班排障卡（`--triage-card C01..C08`）独立分轨，均支持单独运行。
 
-复现附录 B 正文回滚题 `E22-09` 时，运行 `.venv/bin/python scripts/omni_lab.py run E22-09`（或直连 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09`；对应值班排障卡为 `--triage-card C05` 或 `scripts/omni_lab.py run C05`）。附录 C（第 23 篇）的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
+复现附录 B 正文回滚题 `E22-09` 时，运行 `.venv/bin/python scripts/omni_lab.py run E22-09`，或直连 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09`。对应值班排障卡则运行 `--triage-card C05` 或 `scripts/omni_lab.py run C05`。附录 C（第 23 篇）的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
 
 全套套件共包含 **1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器**（合计 **23 套**），底层共享 **36 个唯一实现的纯 NumPy 算法核**（跨章仅引用不重复复制，其中对应第 15～20 章的兼容包 `ch14`–`ch19` 6 个门面模块拆分为 20 个 `<= 570` 行聚焦子模块）。
 

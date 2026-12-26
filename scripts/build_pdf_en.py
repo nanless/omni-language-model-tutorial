@@ -23,26 +23,19 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.build_pdf import (
-    INLINE_LAYOUT_SCRIPT,
-    publish_edition,
     OUT,
-    PDF_MATH_SCRIPT,
     build_combined_html_for_edition,
     check_mathjax_assets,
-    postprocess_and_validate_pdf,
-    print_pdf_with_chrome,
+    publish_edition,
 )
 from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import (
     authored_chapters,
-    edition_cutoff_date,
     load_manifest,
     pdf_manifest_digest_bytes,
 )
 from scripts.pdf_input_identity import (
-    PDFInputIdentity,
     html_input_identity,
-    require_unchanged_pdf_input,
     verify_canonical_html_input,
 )
 
@@ -103,31 +96,6 @@ def build_combined_html_en(build_date: str, manifest: dict | None = None) -> tup
     )
 
 
-def add_bookmarks_and_metadata_en(
-    raw_pdf: Path,
-    final_pdf: Path,
-    outline: list[dict],
-    identity: PDFInputIdentity,
-    manifest: dict,
-    *,
-    html_text: str,
-    min_pages: int = 1,
-) -> int:
-    stats = postprocess_and_validate_pdf(
-        raw_pdf,
-        final_pdf,
-        html_text=html_text,
-        outline=outline,
-        identity=identity,
-        manifest=manifest,
-        lang="en-US",
-        creator_tool="scripts/build_pdf_en.py",
-        expected_font_size=15.5,
-        min_pages=min_pages,
-    )
-    return int(stats["bookmark_total"])
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html-only", action="store_true")
@@ -136,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-en.pdf")
     parser.add_argument("--skip-if-unchanged", action="store_true",
-                        help="Skip when the source digest matches dist/.build-cache-en.json and the target exists")
+                        help="Skip rebuilding when the target PDF matches /SourceDigest and /HTMLInputSHA256 (or dist/.build-cache-en.json in --fast mode)")
     parser.add_argument("--stage-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 

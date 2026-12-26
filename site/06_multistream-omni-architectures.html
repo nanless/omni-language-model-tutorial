@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -341,7 +341,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>每步吐出 4 个码元，下一步怎样塞回同一个 Transformer？</strong> 把 4 路嵌入向量逐元相加成一个 $d_{\mathrm{llm}}$ 维（语言主干隐藏维）向量即可：第 $s=2$ 步输入 $\mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$，顶部 4 个并行线性头同时预测 $c_{2,1}$ 与 $c_{1,2}$（<code>CB2</code> 已看见刚生成的 $c_{1,1}$）；第 $s=4$ 步同步吐出 <code>(4,1), (3,2), (2,3), (1,4)</code>，首帧 4 层正式齐备。</p>
-<p><img alt="图 6-SVG-1 多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦" src="../figures/svg/svg_ch06_multistream_delay.svg" /></p>
+<figure id="fig-svg_ch06_multistream_delay" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch06_multistream_delay.svg" title="点击查看原尺寸图"><img alt="图 6-SVG-1 多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦" src="../figures/svg/svg_ch06_multistream_delay.svg" /></a><figcaption>图 6-SVG-1 多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦</figcaption></figure>
 <p><strong>三问读懂上面的矢量原理图</strong>：</p>
 <ol>
 <li><strong>左面板 <code>(a)</code> 在看什么？</strong> 4 行从 <code>CB1</code> 到 <code>CB4</code> 依次右移 1 格（图中横轴 <code>t=1..7</code> 对应正文自回归步 <code>s=1..7</code>，行标 <code>d=0..3</code> 对应偏移 $\Delta_1..\Delta_4$）；深色实心列 <code>t=4</code>（即 $s=4$）标出全通道同步预测步 <code>[a(4,1), a(3,2), a(2,3), a(1,4)]</code>，把串行 $4T$ 步压回 $T+3$ 步，左下灰色虚线 <code>PAD</code> 直观标出 $Q-1=3$ 帧启动延迟。</li>
@@ -633,10 +633,10 @@ $$</p>
 <h3 id="sec-6-1-4">6.1.4 配套定量图、互动微模拟器与多流对齐听觉对照</h3>
 <figure id="fig-20" class="book-figure"><a class="figure-original" href="../figures/fig20_ch04_delay_pattern_steps.png" title="点击查看原尺寸图"><img loading="lazy" alt="图20 四种多流自回归模式的主干线性步数增长与注意力 FLOPs 对首帧延迟权衡" src="../figures/fig20_ch04_delay_pattern_steps.png" /></a><figcaption>图20 四种多流自回归模式的主干线性步数增长与注意力 FLOPs 对首帧延迟权衡</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-20">图 20</a></strong>：① 左图 (a) 在 $60\ \mathrm{s}$ 时展平红线直冲 <code>6,000</code> 步，Delay（<code>757</code>）与 Moshi（<code>750</code>）缩减 <code>7.9×</code>；② 右图 (b) 展示二次注意力倍率对首帧延迟的权衡，Flatten 挂顶 <code>(80 ms, 64.0×)</code>，Moshi RQ 回到 <code>(160 ms, 1.0×)</code>；③ 红框警示左下角 Parallel 为切断帧内依赖的“伪冠军”，真正可用的左下角方案是带帧内条件串行补齐的 Qwen3 Talker+MTP（Multi-Token Prediction 轻量多步预测子网，见 §6.3）。</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Lab 2 / Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Lab 2 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 2 / Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐
+      Lab 2 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐
       <span class="sim-embed-sub">动手切换 Flatten / Parallel / Delay / RQ-Transformer，并对比 Qwen2.5 (40 ms) 与 Qwen3 (80 ms) 三维时钟网格</span>
     </div>
     <div class="sim-embed-actions">
@@ -1460,7 +1460,7 @@ $$</p>
 </details>
 <p><strong>几何正交槽容量失效边界：为什么 Qwen3.5-Omni 必须采用 3:1 混合骨干？</strong> 在 $d_k$ 维空间里，两两正交的单位槽最多只有 $d_k$ 个。拿上面 $2\times 2$ 黑板测试斜向键 $\mathbf{k}'=[0.6,0.8]^\top$（与槽 1 内积 <code>0.6 != 0</code>）：覆写槽 1 前回读 $\mathbf{S}_{t-1}\mathbf{k}' = [2\times 0.6 + (-1)\times 0.8,\; 4\times 0.6 + 3\times 0.8]^\top = \mathbf{[0.4,\, 4.8]^\top}$；覆写槽 1 后变为 $\mathbf{S}_t\mathbf{k}' = [5\times 0.6 + (-1)\times 0.8,\; (-2)\times 0.6 + 3\times 0.8]^\top = \mathbf{[2.2,\, 1.2]^\top}$（误差 <code>[1.8, -3.6]</code>）。</p>
 <p>因此，一旦超长对话的话题数超过 $d_k$，斜向键碰撞在几何上不可避免。<strong>Qwen3.5-Omni</strong> 与 <strong>ZONOS3</strong> 由此采用混合骨干——每 4 层排 <strong>3 层 Gated DeltaNet + 1 层全 Softmax GQA</strong>，用 75% 线性层锁住显存，用 25% 全注意力层周期性执行大海捞针精确检索。</p>
-<p><img alt="图 6-SVG-2 Gated DeltaNet 定长磁力黑板原地覆写与 3:1 混合骨干层叠图" src="../figures/svg/svg_ch06_gated_deltanet.svg" /></p>
+<figure id="fig-svg_ch06_gated_deltanet" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch06_gated_deltanet.svg" title="点击查看原尺寸图"><img alt="图 6-SVG-2 Gated DeltaNet 定长磁力黑板原地覆写与 3:1 混合骨干层叠图" src="../figures/svg/svg_ch06_gated_deltanet.svg" /></a><figcaption>图 6-SVG-2 Gated DeltaNet 定长磁力黑板原地覆写与 3:1 混合骨干层叠图</figcaption></figure>
 <p><strong>三问读懂上面的矢量原理图</strong>：</p>
 <ol>
 <li><strong>左面板 <code>(a)</code> 在看什么？</strong> 底部三层青色 Gated DeltaNet 维持 $O(1)$ 恒定状态，顶层紫色虚框第 4 层保留全 GQA 的 $O(T)$ 精确 KV，按 <code>3:1</code> 堆叠。</li>
@@ -2200,7 +2200,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="05_tts-speech-generation.html">← 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

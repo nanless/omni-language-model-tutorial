@@ -277,7 +277,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B63** | **InstructTTSEval** | `arXiv:2506.16381`；HF | **6,000** 测例（3 档 × 1k EN + 1k ZH）；EN、ZH | 三层自然语言控制 TTS：声学参数、风格指令、角色扮演；音频裁判 + 人工 | 开放研究（HF） | 提示可控 TTS 旗舰基准，使用时须持续校准音频裁判偏置 |
 | **B64** | **Meta Audiobox-Aesthetics** | `arXiv:2502.05139`；GH `facebookresearch/audiobox-aesthetics` | 覆盖语音、音乐与音效的统一无参考美学模型；通用音频 | 四轴无参考评分（1–10）：**CE** 愉悦度、**CU** 可用性、**PC** 复杂度、**PQ** 制作质量 | **CC-BY-4.0（署名可商用）** | 跨语/乐/效统一美学标尺；辅以 `UTMOSv2`（`2409.09305`）、`SCOREQ`（`2410.06675`）与 `NISQA`（`2104.09494`） |
 | **B65** | **TTS-Arena-V2** | GH `TTS-AGI/TTS-Arena-V2` | 持续众包盲测 A/B 偏好投票；多语种 | 开源与商业 TTS 两匿名模型盲听成对偏好排名；Bradley-Terry / Elo 分 | 平台 **Apache-2.0** | 强主观代理指标，但易受短句偏好与提示词抽样分布倾斜影响；与 Artificial Analysis 独立计分不可合并 |
-| **B65b** | **Artificial Analysis Speech Arena** | [Artificial Analysis Speech Arena](https://artificialanalysis.ai/text-to-speech/arena) | 持续众包盲测 A/B 偏好投票（含 Provider Voice Arena）；多语种 | 商业与开源语音合成及语音智能体独立面板盲听偏好排名；Bradley-Terry / Elo 分 | 公开评测榜单（独立商业评测平台） | 每个面板独立拟合 Bradley-Terry 并换算 Elo，抽样池与 `TTS-Arena-V2` 不同，严禁跨榜直接拼接 Elo 分 |
+| **B65b** | **Artificial Analysis Speech Arena** | [Artificial Analysis Speech Arena](https://artificialanalysis.ai/text-to-speech/arena) | 持续众包盲测 A/B 偏好投票（含 Provider Voice Arena）；多语种 | 商业与开源语音合成及语音智能体独立面板盲听偏好排名；Bradley-Terry / Elo 分 | 公开评测榜单（独立商业评测平台） | 每个面板独立拟合 Bradley-Terry 并换算 Elo，抽样池与 `TTS-Arena-V2` 不同，不可跨榜直接拼接 Elo 分 |
 
 ### 1B.6 音乐推理与语音增强 / 分离基准（5 项）
 
@@ -341,7 +341,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | 家族 | 代表系统 / 报告编号 | 核心架构、流式协议与安全护栏 | 核验定价、关键实测与生命周期边界 |
 | :--- | :--- | :--- | :--- |
-| **1. OpenAI** | GPT-4o System Card（`arXiv:2410.21276`）、[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)、[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1)、**`gpt-live-1.2`**（`2026-12-18`） | [ChatGPT Voice](https://help.openai.com/en/articles/20001274-chatgpt-voice) 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API：Realtime 依 token 计费；**`gpt-live-1.2`**（`2026-12-18`）在 `1.1` 基础上新增原生全双工实时视频与屏幕共享，按秒计费加独立后端 LLM（`Quip` 仅限消费端免费版，无开发者 API）。 | **`gpt-live-1.2`** 纯音 `$0.05/min`、音视 `$0.07/min`、待机 `$0.02/min` + 后端 LLM token。[API 停用表](https://developers.openai.com/api/docs/deprecations)列明 `tts-1`、`tts-1-hd` 与 `gpt-4o-mini-tts` 计划于 2027-01-06 停用，建议迁往 `gpt-realtime-2.1-mini`。先复查语音、延迟与计费。 |
+| **1. OpenAI** | GPT-4o System Card（`arXiv:2410.21276`）、[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)、[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1)、**`gpt-live-1.2`**（`2026-12-18`） | [ChatGPT Voice](https://help.openai.com/en/articles/20001274-chatgpt-voice) 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API：Realtime 依 token 计费；**`gpt-live-1.2`**（`2026-12-18`）在 `1.1` 基础上新增原生全双工实时视频与屏幕共享，按秒计费加独立后端 LLM（`Quip` 仅限消费端免费版，无开发者 API）。 | **`gpt-live-1.2`** 纯音 `$0.05/min`、音视 `$0.07/min`、待机 `$0.02/min` + 后端 LLM token；[官方 API 停用表](https://developers.openai.com/api/docs/deprecations)公布的 2027 Q1 四波退市明细与迁移替代（含 `gpt-realtime-2.1-mini` 等）见下方停服退市总账，迁移前先复查语音、延迟与计费。 |
 | **2. Google DeepMind** | Gemini 1.5（`2403.05530`）、2.5（`2507.06261`）、3.8 Live、[4 Live 与 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)、**`gemini-live-1` & `gemini-live-duplex-1`**（`2026-12-16`） | **`gemini-live-1`**（`2026-12-16` GA，Live Interactions `v1beta` WebRTC/WS，70+ 语种、2,000+ 音色）引入 **95% 隐式上下文缓存**；同日发布的 **`gemini-live-duplex-1`** 为真全双工音视频同辈模型。12 月 2 日公布的 `gemini-4-live` 与 `gemini-4-live-translate` 分别服务对话与同传。 | `gemini-live-1` 凭 95% 隐式缓存化解旧版无缓存重算（1 FPS 视频 `$0.015/min`）；`gemini-live-duplex-1` 按秒计费纯音 **`$0.09/min`**、音视 **`$0.105/min`**、待机 `$0.02/min` + 后台思考 token。[12 月 10 日转写模型卡](https://deepmind.google/models/model-cards/gemini-transcribe-1/)另列 `gemini-transcribe-live-1` 与 `gemini-transcribe-1`（最多 8 人限定在不足 15 分钟录音）。[单价按型号查](https://ai.google.dev/gemini-api/docs/pricing)。 |
 | **3. Amazon** | **Nova Sonic v1** → **Nova 2 Sonic** → **Nova 2.5 Sonic**（2026-10-05） | AWS Bedrock 统一语音编码器 + 多模态 LLM + 渲染器，经单条双向 RPC `InvokeModelWithBidirectionalStream` 支持原生打断、韵律自适应、可调停顿灵敏度（`low`/`medium`/`high`）及 Strands Bidi 异步非阻塞工具调用；**2.5 Sonic** 扩展至 **256K 上下文** / 64K 输出并覆盖 7 语种多语音色 | 音频 `$3/1M` 入 / `$12/1M` 出，文本 `$0.33/$2.75`（标准 10 轮约 **`$0.025–$0.042/min`**，2 与 2.5 同价）；在 MLS 与含噪 AMI 表现稳健 |
 | **4. Apple** | **AFM 2025**（`arXiv:2507.13575`）+ **SpeLangy**（`2510.20860`）/ **SALAD**（`2510.13632`）/ **DDSD** | **真值边界声明**：`arXiv:2507.13575` 仅涵盖**文本 + 视觉**架构，端侧 ~3B 采用跨层 KV 共享、2-bit QAT 与动态 LoRA，Private Cloud Compute 服务端采用并行轨稀疏混合专家 PT-MoE，**未公开原生端到端语音编解码器**。Apple 公开语音语言模型研究独立发布于 **`SpeLangy`**（3.8B 靠数据清洗在 Spoken QA 超越大 3× 模型 +10.2%）、**`SALAD`**（主动采样蒸馏，数据省 >10× 缓解遗忘）与 **`DDSD`**（设备定向语音检测） | 端侧 Swift Foundation Models 零 API 费；写作与架构引用须严格区分 `2507.13575` 视觉文本边界与 `SpeLangy`/`SALAD` 语音研究 |
@@ -350,7 +350,31 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **7. ByteDance Seed** | **Seed-LiveInterpret 2.0**（`arXiv:2507.17527`）；**Seeduplex / SeedRealtime**（2026-08-05，官方博客） | **LiveInterpret 2.0** 以端到端全双工 MLLM + 两阶段 RL（细粒度延迟过程奖励 + 全局译文结果奖励）实现中英实时零样本音色克隆同传。**Seeduplex / SeedRealtime** 持续并行吞吐原始音频与 **~2 FPS 视频帧**，以视听语义联合推理取代独立外部 VAD，支持主动视觉插话 | [RealSI 表 1](https://arxiv.org/html/2507.17527v3) 中译英的语音到文本 FLAL 是 2.37 s。语音到语音中译英和英译中分别为 2.71 和 2.34 s。 |
 | **8. MiniMax** | **Speech 2.5 / Speech 2.6**（承袭 `Speech-02` `2505.07916`） | 面向语音智能体的流式 TTS 体系，扩至 **40+ 语种**，端到端流式目标 **<250 ms**；引入 **Fluent LoRA** ~10 s 抗不流畅即时音色克隆及内置原生文本正则化（直接解析 URL/电话/IP/日期/货币，无需脆弱前置正则） | **`$60 / 1M` 字符（Turbo）** 至 **`$100 / 1M` 字符（HD）**，支持长文本异步批处理与句级时间戳 |
 | **9. ElevenLabs** | **Eleven v4 / v4 Turbo**；**Scribe v3 / Live Medical**；**ElevenAgents** | **v4 系列**覆盖 **90+ 语种**、10,000 字符长窗、多人对话、行内情绪标签、IPA 音素与授权可控克隆（IVC/PVC）。**Scribe v3** 提供 90+ 语种实时/批处理转写、词级时间戳、说话人日志、非语音事件标记及临床专用 **`Live Medical`** 档位 | `v4 Turbo` 中位 TTFA **~100 ms**（`Flash v2.5` ~75 ms），`v4` 居 Voice Arena **>1,300 Elo**；TTS `$0.08/1k`（v4）/ `$0.04/1k`（Turbo）；`Scribe v3` **`$0.20–$0.38 / 音频小时`** |
-| **10. Meta 实时主力、生态下线与负证据护栏** | **`Meta Muse Realtime Voice`**（`2026-12-17`）；**Hume AI（EVI / Octave）**；**Meta Llama 4 Scout / Maverick** | **Meta `Muse Realtime Voice`**（`muse-realtime-voice-1.0`，`wss://api.meta.ai/v1/voice/realtime`）承接 Meta 实时语音主力线，支持前台原生 S2S 对话与异步后台任务委派（截至 `2026-12-25` 无 Llama 5 原生音频）；开源 **Llama 4** 权重**不含原生音频输入编码器**。**Hume AI** 已于 **`2026-11-13`（美东 00:01）永久停服** EVI 与 Octave TTS，仅作供应商锁定风险历史案例 | `Meta Muse Realtime Voice` 按分钟计费 **`$0.02/min`**；不可将 Hume AI 纳入新生产架构；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），杜绝引用被管理员撤回的预印本 |
+| **10. Meta 实时主力与负证据护栏** | **`Meta Muse Realtime Voice`**（`2026-12-17`）；**Meta Llama 4 Scout / Maverick**（负证据边界） | **Meta `Muse Realtime Voice`**（`muse-realtime-voice-1.0`，`wss://api.meta.ai/v1/voice/realtime`）承接 Meta 实时语音主力线，支持前台原生 S2S 对话与异步后台任务委派（截至 `2026-12-25` 无 Llama 5 原生音频）；开源 **Llama 4** 权重**不含原生音频输入编码器**。已永久停服的历史家族（如 Hume AI）不再列于现役总表，统一归档于下方折叠总账。 | `Meta Muse Realtime Voice` 按分钟计费 **`$0.02/min`**；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），不引用被管理员撤回的预印本。 |
+
+<details data-pdf-mode="open-compact">
+<summary>2026–2027 Q1 停服退市、涨价与负证据总账（同步自 <code>reports/snapshots/2026-12.json</code>）</summary>
+
+下表集中归档 `reports/snapshots/2026-12.json` 中截至 `2026-12-25` 核验的全部停服、计划退市、涨价、归档与负证据条目，新生产架构须避开退市与停服接口：
+
+| 厂商 | 涉及模型 / API | 状态与关键日期 | 建议替代与边界说明 |
+| :--- | :--- | :--- | :--- |
+| **OpenAI** | `tts-1`、`tts-1-hd`、`gpt-4o-mini-tts` | 计划退市：`2027-01-06`（通知日 `2026-10-01`） | 迁往 `gpt-realtime-2.1-mini`（2027 Q1 退市第 1 波） |
+| **OpenAI** | `gpt-4o`、`gpt-4.1` | 计划退市：`2027-01-14` | 迁往 GPT-5 / GPT-6 系列（2027 Q1 退市第 2 波） |
+| **OpenAI** | 旧版 `gpt-realtime`、`gpt-audio` | 计划退市：`2027-01-20` | 迁往 `gpt-realtime-2.1` / `gpt-live-1.2`（2027 Q1 退市第 3 波） |
+| **OpenAI** | `whisper-1`、`gpt-4o-transcribe`、`gpt-4o-mini-transcribe` | 计划退市：`2027-02-26` | 迁往 `gpt-transcribe` / `gpt-live-transcribe`（2027 Q1 退市第 4 波） |
+| **OpenAI** | `Sora 2`、`Sora 2 Pro` | 永久停服：`2026-09-24` | 无直接 API 替代，已移出活跃旗舰表 |
+| **OpenAI** | `ChatGPT Voice` / `gpt-live-1.2 Quip` | 消费端变更：`2026-12-11` / 负证据 | ChatGPT 默认切至 GPT-Live 且旧语音退出；`Quip` 仅限免费消费端，无开发者 API |
+| **Google DeepMind** | `lyria-realtime-exp` | 永久停服：`2026-12-15` | 迁往同日发布的 `lyria-4`（48 kHz 立体声，`$0.10/曲`） |
+| **Google DeepMind** | `gemini-3.1-flash-tts-preview` | 计划退市：`2027-01-30` | 停服日已延至 `2027-01-30`（勿误判为 `2026-12-18` 下线）；建议迁往 `gemini-3.8-flash-tts` |
+| **Google DeepMind** | `gemini-3.8-flash-tts`、`gemini-3.8-flash-lite-tts` | 涨价生效：`2027-01-01`（促销 `2026-12-31` 止） | 音频输出单价翻倍（`2×`）：Flash `$9→$18`、Flash-Lite `$6→$12` / 1M 音频输出 token |
+| **Google DeepMind** | `gemini-2.5-flash` / `gemini-2.5-flash-preview-native-audio-dialog` | 自动路由：`2026-12-01` / 停服：`2025-10-20` | `gemini-2.5-flash` 已自动路由至 `gemini-3.5-flash-lite`；旧预览音频对话接口已停服 |
+| **xAI** | `grok-voice-think-fast-1.0` | 弃用：`2026-10-14` | 迁往 `Grok Voice 3.0`；历史 `67.3%` $\tau^3$-Voice 仅属旧模型，不可张冠李戴 |
+| **Hume AI** | `EVI`、`Octave TTS` | 永久停服：`2026-11-13`（美东 00:01） | 已永久停止服务，不纳入新生产栈，仅作供应商锁定风险历史案例 |
+| **Resemble AI** | `Chatterbox`（开源归档） | 归档停维：`2026-08-01` | MIT 研究归档，架构前驱承接至 `Chatterbox-Flash`（`arXiv:2605.30748`） |
+| **Meta** | `Llama 4 Scout / Maverick`（及 Llama 5 负证据） | 负证据边界（截至 `2026-12-25`） | 开源 Llama 4 无原生音频输入编码器；截至 `2026-12-25` 无 Llama 5 原生音频，仅引官方博客与模型卡 |
+
+</details>
 
 ### 2.2 2026 前沿七项定量实证档案（一手论文实时核验）
 
@@ -440,7 +464,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | 架构与代表栈 | 传输层 | 综合每分钟成本（USD/min） | 主导成本因子与工程警示 |
 | :--- | :--- | :---: | :--- |
-| **经济级 WebRTC 级联**（AssemblyAI + GPT-4o-mini + Aura-2） | WebRTC | **`$0.016–$0.020`** | TTS 占约 65%；文本 LLM 占比常 < 5% |
+| **经济级 WebRTC 级联**（AssemblyAI + 轻量 LLM，如 GPT-5-mini + Aura-2） | WebRTC | **`$0.016–$0.020`** | TTS 占约 65%；文本 LLM 占比常 < 5% |
 | **标准 PSTN 级联**（Flux/Scribe v3 + GPT-5-mini + v4 Turbo + SIP） | PSTN/SIP | **`$0.035–$0.046`** | TTS（~40%）+ 电话中继（~25%）；高打断场景 TTS 浪费可增 15%–35% |
 | **Mistral `Voxtral 3.1` 欧盟级联 / Agent 栈**（`2026-12-21`） | WebRTC/SIP | **`$0.015–$0.080`** | `Mini 3.1` `$0.0035/min`、`Small 3.1` `$0.004/min`、`Realtime 3.1` `$0.008/min`、`Mini TTS 3.1` `$13/1M` 字符，全托管 Agent 最高约 `$0.08/min` |
 | **Google `gemini-live-1`**（`2026-12-16` GA） | WebRTC/WS | **`~$0.0141–$0.020`**（10～40 轮，95% 隐式缓存） | Live Interactions `v1beta` 默认模型，**95% 隐式上下文缓存**化解二次方重算；1 FPS 视频 `$0.015/min` |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="f2132aaaedf7">
+<meta name="tutorial-source-digest" content="2d037ff48c17">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -285,7 +285,7 @@ pip install -r requirements.txt
 <hr />
 <h2 id="sec-2">2. 全书 26 篇主文档 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
 <p>下表按<strong>现行 26 章正文题号</strong>计数，并同时标注底层兼容代码包路径（<code>scripts/book_manifest.json</code> 的 <code>code_pkg</code>；推荐直接用 <code>.venv/bin/python scripts/omni_lab.py run &lt;正文题号&gt;</code> 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 <code>E11-09</code>～<code>E11-12</code>（位于兼容包 <code>ch09</code>）。附录 B（第 22 篇）已将正文 12 题（<code>--exercise E22-01..E22-12</code>）与 8 张值班排障卡（<code>--triage-card C01..C08</code>）独立分轨，均支持单独运行。</p>
-<p>复现附录 B 正文回滚题 <code>E22-09</code> 时，运行 <code>.venv/bin/python scripts/omni_lab.py run E22-09</code>（或直连 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09</code>；对应值班排障卡为 <code>--triage-card C05</code> 或 <code>scripts/omni_lab.py run C05</code>）。附录 C（第 23 篇）的 <code>E23-01</code>～<code>E23-06</code> 对应主键 <code>23.1</code>～<code>23.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
+<p>复现附录 B 正文回滚题 <code>E22-09</code> 时，运行 <code>.venv/bin/python scripts/omni_lab.py run E22-09</code>，或直连 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09</code>。对应值班排障卡则运行 <code>--triage-card C05</code> 或 <code>scripts/omni_lab.py run C05</code>。附录 C（第 23 篇）的 <code>E23-01</code>～<code>E23-06</code> 对应主键 <code>23.1</code>～<code>23.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
 <p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中对应第 15～20 章的兼容包 <code>ch14</code>–<code>ch19</code> 6 个门面模块拆分为 20 个 <code>&lt;= 570</code> 行聚焦子模块）。</p>
 <h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～3 章，共 56 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
@@ -916,7 +916,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>f2132aaaedf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
     </footer>
   </main>
   </div>

@@ -1110,8 +1110,10 @@ from scripts.shared_content_render import (
     _update_details_open_tag,
     anchor_numbered_equations,
     enhance_details,
+    extract_svg_figure_keys,
     link_equation_references,
     link_figure_references,
+    normalize_figure_key,
     render_markdown,
     strip_tags,
 )
@@ -1155,7 +1157,7 @@ def inject_audio_players(html_body: str, *, english: bool = False) -> str:
 
 
 def wrap_and_anchor_figures(html_body: str, *, english: bool = False) -> tuple[str, dict[str, str]]:
-    """Wrap numbered figure paragraphs in <figure id="fig-N" class="book-figure"> with <figcaption>."""
+    """Wrap numbered PNG & teaching SVG figure paragraphs in <figure id="fig-..." class="book-figure"> with <figcaption>."""
     existing_ids = _collect_existing_ids(html_body)
     fig_map: dict[str, str] = {}
     code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
@@ -1171,26 +1173,37 @@ def wrap_and_anchor_figures(html_body: str, *, english: bool = False) -> tuple[s
         if not src_m:
             return match.group(0)
         src = unescape(src_m.group(2))
-        num_m = FIG_NUM_IN_SRC_RE.search(src)
-        if not num_m:
-            return match.group(0)
-        fig_num_key = f"{int(num_m.group(1))}{num_m.group(2)}"
-        fig_id = f"fig-{fig_num_key}"
-        id_attr = ""
-        if fig_id not in existing_ids:
-            existing_ids.add(fig_id)
-            id_attr = f' id="{fig_id}"'
-            fig_map[fig_num_key] = fig_id
+        is_svg = src.lower().split("?", 1)[0].endswith(".svg")
         alt_m = IMG_ALT_RE.search(img_tag)
         alt_text = unescape(alt_m.group(2)).strip() if alt_m else ""
-        if id_attr and alt_text:
-            sub_m = (ALT_SUBFIG_EN_RE if english else ALT_SUBFIG_ZH_RE).match(alt_text)
-            if sub_m and sub_m.group(1) not in fig_map:
-                fig_map[sub_m.group(1)] = fig_id
+        num_m = FIG_NUM_IN_SRC_RE.search(src)
+        if not num_m:
+            if not is_svg or src.lower().startswith(("http://", "https://")):
+                return match.group(0)
+            stem = re.sub(r"[^0-9A-Za-z_-]+", "-", Path(src.split("?", 1)[0]).stem).strip("-").lower()
+            fig_id = f"fig-{stem}" if stem.startswith("svg") else f"fig-svg-{stem or 'diagram'}"
+            id_attr = ""
+            if fig_id not in existing_ids:
+                existing_ids.add(fig_id)
+                id_attr = f' id="{fig_id}"'
+            if id_attr and alt_text:
+                for svg_key in extract_svg_figure_keys(alt_text, english=english):
+                    fig_map.setdefault(svg_key, fig_id)
+        else:
+            fig_num_key = f"{int(num_m.group(1))}{num_m.group(2)}"
+            fig_id = f"fig-{fig_num_key}"
+            id_attr = ""
+            if fig_id not in existing_ids:
+                existing_ids.add(fig_id)
+                id_attr = f' id="{fig_id}"'
+                fig_map[fig_num_key] = fig_id
+            if id_attr and alt_text:
+                sub_m = (ALT_SUBFIG_EN_RE if english else ALT_SUBFIG_ZH_RE).match(alt_text)
+                if sub_m and sub_m.group(1) not in fig_map:
+                    fig_map[sub_m.group(1)] = fig_id
         safe_src = escape(src, quote=True)
-        is_svg = src.lower().split("?", 1)[0].endswith(".svg")
         fmt_attr = ' data-figure-format="svg"' if is_svg else ""
-        if "loading=" not in img_tag.lower():
+        if not is_svg and "loading=" not in img_tag.lower():
             img_tag = re.sub(r"<img\b", '<img loading="lazy"', img_tag, count=1, flags=re.I)
         caption_html = f"<figcaption>{escape(alt_text)}</figcaption>" if alt_text else ""
         return (

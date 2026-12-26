@@ -313,7 +313,12 @@ def _locate_text_spans(reader: PdfReader) -> list[tuple[int, float, float, str]]
 
 def _page_printable_bottom_whitespace_pypdf(reader: PdfReader, page_no: int) -> float:
     """Compute bottom unused fraction of the A4 printable box on ``page_no`` (1-based) via pure ``pypdf``."""
-    page_spans = [s for s in _locate_text_spans(reader) if s[0] == page_no]
+    # Exclude running pagination header/footer artifacts stamped outside the printable margin box.
+    page_spans = [
+        s
+        for s in _locate_text_spans(reader)
+        if s[0] == page_no and PAGE_MARGIN_PT <= s[1] <= (PAGE_MARGIN_PT + PRINTABLE_HEIGHT_PT)
+    ]
     if not page_spans:
         return 1.0
     # Subtract ~0.25 * font_pt descender allowance below the lowest text baseline on the page.

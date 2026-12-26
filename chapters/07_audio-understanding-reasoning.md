@@ -185,7 +185,7 @@ CLAP 将整段声波压成单点向量，难以支撑开放式多轮对话与长
 | **Gemini 3.1 Pro**（闭源） | 81.1（test-mini） | **72.2** | **83.7** | `2604.15804`；深层多跳推理与抗捷径领先 |
 | **Audio-DeepThinker**（开源） | **78.5**（v05.15） | — | **74.0** | `2604.18187`；Interspeech 2026 优胜，两阶段音频推理 |
 | **Fun-Audio-Chat-30B-A3B**（开源） | 77.9 | 59.9 | — | `2512.20156`（Apache-2.0）；5 Hz 双分辨率主力 |
-| **Step-Audio-R1**（32B 开源） | 77.7 | — | — | `2511.15848`；MGRD 模态锚定，`Big-Bench Audio 98.7%` |
+| **Step-Audio-R1**（32B 开源） | 77.7 | — | — | `2511.15848`；模态锚定推理蒸馏（MGRD，Modality-Grounded Reasoning Distillation），`Big-Bench Audio 98.7%` |
 
 ![图36 2025～2026 主流音频语言模型在 MMAU 与 MMAR 上的能力对比及 Step-Audio-R1 五项推理跃升](../figures/fig36_ch07_mmau_mmar_leaderboard.png)
 

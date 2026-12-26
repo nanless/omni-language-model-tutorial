@@ -248,10 +248,10 @@ Notably, **MoshiVis** (`2503.15633`) adds vision to frozen Moshi via a ~206M gat
 
 **Three Steps to Read Figure 20**: (1) In panel `(a)`, Flatten surges to `6,000` steps at `60 s`, whereas Delay (`757`) and Moshi (`750`) compress length `7.9×`. (2) Panel `(b)` plots quadratic attention vs. startup latency: Flatten sits atop `(80 ms, 64.0×)`, while Moshi RQ lands at `(160 ms, 1.0×)`. (3) The red callout warns that bottom-left Parallel cheats by severing intra-frame coupling; the truly viable bottom-left design is conditional Qwen3 Talker+MTP (Multi-Token Prediction, §6.3).
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en&embed=1" data-sim-title="Lab 2 / Sim-06 Interactive Lab: Multi-Stream Delay Pattern & TMRoPE Time Alignment">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en&embed=1" data-sim-title="Lab 2 Interactive Lab: Multi-Stream Delay Pattern & TMRoPE Time Alignment">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Lab 2 / Sim-06 Interactive Lab: Multi-Stream Delay Pattern &amp; TMRoPE Time Alignment
+      Lab 2 Interactive Lab: Multi-Stream Delay Pattern &amp; TMRoPE Time Alignment
       <span class="sim-embed-sub">Switch between Flatten / Parallel / Delay / RQ-Transformer and compare Qwen2.5 (40 ms) vs. Qwen3 (80 ms) 3D wall-clock grids</span>
     </div>
     <div class="sim-embed-actions">

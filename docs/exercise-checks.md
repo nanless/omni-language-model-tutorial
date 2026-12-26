@@ -20,7 +20,7 @@
 - 338 个正文题号加上 4 个纯命令行扩展，共 342 条映射。`E11-09`～`E11-12`（位于第 11 章底层兼容包 `ch09`）没有对应的正文题干。附录 B（第 22 篇）的一张合并卡可以服务两题，检查时按正文题号拆开对应字段。例如 `--id E22-03` 检查第二张卡的声调误差，`--id E22-04` 检查同一张卡的接缝。
 - [核对表](../scripts/exercise_numeric_checks.py)手写期望值。每条记录给出核验依据、字段路径、期望值、实际值和绝对容差。`calculation` 用算式、计数或手算值，`fixture` 用固定种子、小例、表格或独立复算的参考值，`condition` 只验证边界条件或不变量。浮点容差按输出精度设置，布尔值与数字分开比较。
 - 默认核对 751 个指定字段。某题通过表明该组字段符合预期。它不能证明所有输出都正确，也不能代替完整证明、真人评测、外部榜单复测或许可审定。
-- `--transfer` 单独执行 57 个对照，覆盖 20 个标成参数迁移的条目，另含前哨、`E03-11`、`E14-01`、`E18-09`。`E11-11` 的固定示例没有可换参的入口，迁移题单独从重复文本计数，默认回调的结果仍须用 `--verify` 核对。参见[换参条件](../scripts/exercise_transfer_checks.py)。
+- `--transfer` 单独执行 57 个对照，覆盖 24 个题号（含全表 25 个标为`参数迁移`条目中的 15 个，另含 9 个扩展对照条目，如前哨、`E03-11`、`E14-01`、`E18-09` 等）。`E11-11` 的固定示例没有可换参的入口，迁移题单独从重复文本计数，默认回调的结果仍须用 `--verify` 核对。参见[换参条件](../scripts/exercise_transfer_checks.py)。
 - 附录 C（第 23 篇）的六个程序分别检查章节中的推导与极限。`E23-05` 题设利用率为 0.75，程序另以 0.8 为例。`E14-01` 的 H100 和 `E18-09` 的 45° 手算例，请用 `--transfer` 检查。默认程序分别使用其他硬件档和角度。
 
 核对列表时逐个比较元素。例如，`E04-05` 检查六个模型的名称、词错率和吞吐量。`E15-12` 的两个场景各有三个候选，交换名单仍会报错。指定 `--transfer --id E20-06` 只执行该题。将输入从线性轨迹换成中间帧为 1 的三点脉冲，平滑系数从 0 变为 4 时，末值应从 0 变为 8/25。线性轨迹的二阶差分始终为零，无法发现平滑参数被忽略。
@@ -37,7 +37,7 @@ The 342 rows cover 338 current textbook IDs (26-chapter numbering) and four CLI-
 
 The 751 checks report a field path, reference, observation and absolute tolerance. A `calculation` uses arithmetic or a count. A `fixture` checks a specific example or a recorded reference. A `condition` checks a boundary or invariant. A passing result covers only those fields. It cannot certify the proof, other parameters or real-world performance.
 
-The 57 separate controls include all 20 transfer rows. `E11-11` varies the repeated text in an independent paper count since its CLI example has fixed inputs. The H100 example in `E14-01` and 45-degree example in `E18-09` use `--transfer`. The section-level verifier for `E23-05` uses 0.8 utilization, while the paper question uses 0.75.
+The 57 separate `--transfer` controls cover 24 exercise IDs (15 of the 25 catalog entries tagged `参数迁移` plus 9 extended control entries such as Quickstart `00a`, `E03-11`, `E14-01`, and `E18-09`). `E11-11` varies the repeated text in an independent paper count since its CLI example has fixed inputs. The H100 example in `E14-01` and 45-degree example in `E18-09` use `--transfer`. The section-level verifier for `E23-05` uses 0.8 utilization, while the paper question uses 0.75.
 
 List checks compare entries, including the six models and their measurements in `E04-05` and the two distinct candidate lists in `E15-12`. Use `--transfer --id E20-06` to run just that exercise. A three-frame impulse [0, 1, 0] changes its last value from 0 to 8/25 as the smoothing penalty rises from 0 to 4. A linear ramp has zero second differences and would hide an ignored penalty.
 
