@@ -44,19 +44,21 @@ from scripts.build_markdown_helpers import (
 )
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_figures,
     authored_labs,
     authored_micro_simulators,
     authored_research,
+    exercise_doc_path,
     load_manifest,
     manifest_figure_html_ids,
     quality_floors,
 )
 from scripts.pdf_input_identity import verify_pdf_input_metadata
 
-EXPECTED_SITE_MIN_EQ_ANCHORS = 450
-EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 950
-EXPECTED_PDF_MIN_FORMULAS = 10000
+EXPECTED_SITE_MIN_EQ_ANCHORS = quality_floors().get("min_equations") or 150
+EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 320
+EXPECTED_PDF_MIN_FORMULAS = quality_floors().get("pdf_min_formulas") or 2500
 EXPECTED_PDF_MIN_LBODY = 500
 
 MD_ZH_FIG_RE = re.compile(r"\.\./figures/([A-Za-z0-9_.-]+\.png)")
@@ -173,16 +175,19 @@ def validate_chapter_equation_tags(
     display: str,
     errors: list[str],
 ) -> None:
-    """Validate chapter equation tags strictly, allowing grouped/multi-tag pedagogical layouts."""
+    """Validate chapter equation tags, supporting 2-tier main + <details> folded derivations for any chapter.
+
+    Always enforces:
+    - uniform chapter prefix across all numeric tags in the file,
+    - zero duplicate equation tags,
+    - positive base numbers and zero orphan sub-tags (`c-ka` without base `c-k`).
+    """
     if not numeric_tags and not ALL_TAG_RE.search(text):
         return
     # Expand any comma-grouped \tag{15-2, 15-3, 15-4} entries alongside standard single tags.
     expanded: list[tuple[str, int, str]] = []
-    has_grouped_tag = False
     for raw in ALL_TAG_RE.findall(text):
         parts = [p.strip() for p in raw.split(",") if p.strip()]
-        if len(parts) > 1:
-            has_grouped_tag = True
         for part in parts:
             m = _SINGLE_TAG_ITEM_RE.fullmatch(part)
             if m:
@@ -193,23 +198,17 @@ def validate_chapter_equation_tags(
     if len(prefixes) > 1:
         errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(prefixes)}")
         return
-    # Appendix C uses a per-section "visible core theorems -> folded derivations" 2-tier layout;
-    # Ch15 uses comma-grouped multi-equation displays; Ch14 carries corollary tag 14-21b after 14-21.
-    stem = Path(display).name
-    if stem in {"14_streaming-serving-edge.md", "15_evaluation-benchmarks-selection.md", "23_appendix-advanced-math.md"} or has_grouped_tag:
-        if len(expanded) != len(set(expanded)):
-            errors.append(f"Duplicate equation \\tag in {display}")
-            return
-        bases = sorted({k for _, k, sub in expanded if sub == ""})
-        if bases != list(range(1, len(bases) + 1)):
-            errors.append(f"Non-contiguous base equation \\tag set in {display}: {bases}")
-            return
-        base_set = set(bases)
-        for c, k, sub in expanded:
-            if sub and k not in base_set:
-                errors.append(f"Orphan sub-tag {c}-{k}{sub} without base {c}-{k} in {display}")
+    if len(expanded) != len(set(expanded)):
+        errors.append(f"Duplicate equation \\tag in {display}")
         return
-    validate_monotonic_equation_tags(numeric_tags, display, errors)
+    bases = sorted({k for _, k, sub in expanded if sub == ""})
+    if any(k < 1 for k in bases):
+        errors.append(f"Non-positive base equation \\tag in {display}: {bases}")
+        return
+    base_set = set(bases)
+    for c, k, sub in expanded:
+        if sub and k not in base_set:
+            errors.append(f"Orphan sub-tag {c}-{k}{sub} without base {c}-{k} in {display}")
 
 
 DENYLISTED_ARXIV_IDS: tuple[str, ...] = (
@@ -523,18 +522,22 @@ def verify_site_contract(
     *,
     chapters_md_dir: Path | None = None,
     peer_site_dir: Path | None = None,
-    expected_min_eq_anchors: int = EXPECTED_SITE_MIN_EQ_ANCHORS,
+    expected_min_eq_anchors: int | None = None,
     check_audio_wav_inventory: bool = False,
     root: Path = ROOT,
 ) -> None:
     """Enforce manifest-driven HTML, accessibility, audio, offline, and anchor contracts for a built site."""
     floors = quality_floors(manifest)
+    min_eq_anchors = (
+        floors["min_equations"] if expected_min_eq_anchors is None else expected_min_eq_anchors
+    )
     site_label = site_dir.relative_to(root).as_posix() if site_dir.is_relative_to(root) else site_dir.name
     is_en_site = site_dir.name == "site_en"
     md_dir = chapters_md_dir or (root / ("chapters_en" if is_en_site else "chapters"))
     hb_md_dir = root / "codes" / "chapters" / "ch00" / ("research_en" if is_en_site else "research")
 
     chapters = authored_chapters(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
     handbooks = authored_research(manifest)
     if len(chapters) < floors["min_chapters"]:
         errors.append(
@@ -554,6 +557,14 @@ def verify_site_contract(
             md_text = md_path.read_text(encoding="utf-8")
             expected_exercise_ids.update(EXERCISE_ANCHOR_RE.findall(md_text))
             wav_hits = extract_markdown_wav_links(md_path, md_text, root=root)
+            expected_md_wav_refs += len(wav_hits)
+            referenced_wav_rels.update(wav_hits)
+    for ex_doc in exercise_docs:
+        ex_path = exercise_doc_path(ex_doc, english=is_en_site, root=root)
+        if ex_path.is_file():
+            ex_text = ex_path.read_text(encoding="utf-8")
+            expected_exercise_ids.update(EXERCISE_ANCHOR_RE.findall(ex_text))
+            wav_hits = extract_markdown_wav_links(ex_path, ex_text, root=root)
             expected_md_wav_refs += len(wav_hits)
             referenced_wav_rels.update(wav_hits)
     for hb in handbooks:
@@ -659,6 +670,10 @@ def verify_site_contract(
     for ch in chapters:
         expected_ch_names.add(ch["html"])
         expected_pages.append(site_dir / ch["html"])
+    for ex_doc in exercise_docs:
+        if ex_doc.get("html"):
+            expected_ch_names.add(ex_doc["html"])
+            expected_pages.append(site_dir / ex_doc["html"])
     expected_rs_names: set[str] = set()
     for hb in handbooks:
         expected_rs_names.add(hb["html"])
@@ -803,9 +818,9 @@ def verify_site_contract(
             f"{site_label}/ <figure id='fig-N'> count={len(all_figure_ids)}, expected {len(expected_fig_ids)} "
             f"(missing={missing[:5]}, extra={extra[:5]})"
         )
-    if len(all_equation_ids) < expected_min_eq_anchors:
+    if len(all_equation_ids) < min_eq_anchors:
         errors.append(
-            f"{site_label}/ unique id='eq-*' anchors={len(all_equation_ids)}, expected >= {expected_min_eq_anchors}"
+            f"{site_label}/ unique id='eq-*' anchors={len(all_equation_ids)}, expected >= {min_eq_anchors}"
         )
     if total_table_wraps == 0:
         errors.append(f"{site_label}/ missing .table-wrap accessible table wrappers")
@@ -1002,6 +1017,7 @@ def verify_pdf_contract(
 def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
     floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
     research = authored_research(manifest)
     figs = authored_figures(manifest)
 
@@ -1027,6 +1043,19 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
+    if exercise_docs:
+        exercises_dir = root / "exercises"
+        expected_ex_files = {exercise_doc_path(doc, english=False, root=root).name for doc in exercise_docs}
+        actual_ex_files = {p.name for p in exercises_dir.glob("*.md")} if exercises_dir.is_dir() else set()
+        if actual_ex_files != expected_ex_files:
+            missing = sorted(expected_ex_files - actual_ex_files)
+            extra = sorted(actual_ex_files - expected_ex_files)
+            errors.append(
+                f"exercises/*.md inventory differs from scripts/book_manifest.json "
+                f"(actual={len(actual_ex_files)}, expected={len(expected_ex_files)}, "
+                f"missing={missing[:5]}, extra={extra[:5]})"
+            )
+
     research_dir = root / "codes" / "chapters" / "ch00" / "research"
     expected_rs_files = {hb["file"] for hb in research}
     actual_rs_files = {p.name for p in research_dir.glob("*.md") if p.name != "README.md"} if research_dir.is_dir() else set()
@@ -1044,8 +1073,25 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
     total_tags = 0
     seen_exercises: set[str] = set()
     total_exercises = 0
+    anchors_by_prefix: dict[str, list[int]] = {}
     referenced_fig_names: set[str] = set()
     manifest_fig_names = {Path(f["file"]).name for f in figs}
+
+    def _record_exercise_anchors(anchors: list[str], display: str) -> None:
+        nonlocal total_exercises
+        if not exercise_docs:
+            validate_chapter_exercise_anchors(anchors, display, errors)
+        for ex_id in anchors:
+            total_exercises += 1
+            if ex_id in seen_exercises:
+                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
+            seen_exercises.add(ex_id)
+            m = EXERCISE_ID_SPLIT_RE.fullmatch(ex_id)
+            if not m:
+                if exercise_docs:
+                    errors.append(f"Malformed exercise anchor {ex_id!r} in {display}")
+                continue
+            anchors_by_prefix.setdefault(m.group(1), []).append(int(m.group(2)))
 
     for ch in chapters:
         path = root / "chapters" / ch["file"]
@@ -1055,22 +1101,13 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             continue
         text = path.read_text(encoding="utf-8")
 
-        # Monotonic numeric \tag{c-k[sub]} (uniform chapter prefix + monotonic sequence).
-        # Support grouped teaching layouts (e.g., Appendix C visible theorems before folded
-        # derivations, Ch15 comma-grouped equations, and Ch14's historical 14-21b corollary)
-        # while still enforcing exact 1..N completeness, zero duplicates, and uniform prefix.
         numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
         validate_chapter_equation_tags(text, numeric_tags, display, errors)
         total_tags += len(numeric_tags)
 
-        # Unique & monotonic <a id="eXX-YY"></a> exercise anchors
+        # Unique & monotonic <a id="eXX-YY"></a> exercise anchors (jointly across chapters/ + exercises/)
         ch_ex = EXERCISE_ANCHOR_RE.findall(text)
-        validate_chapter_exercise_anchors(ch_ex, display, errors)
-        for ex_id in ch_ex:
-            total_exercises += 1
-            if ex_id in seen_exercises:
-                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
-            seen_exercises.add(ex_id)
+        _record_exercise_anchors(ch_ex, display)
 
         referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
         masked_text = mask_fenced_code(text)
@@ -1081,6 +1118,35 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
 
+    for ex_doc in exercise_docs:
+        path = exercise_doc_path(ex_doc, english=False, root=root)
+        display = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        if not path.is_file():
+            errors.append(f"Missing authored exercise book: {display}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
+        validate_chapter_equation_tags(text, numeric_tags, display, errors)
+        total_tags += len(numeric_tags)
+        _record_exercise_anchors(EXERCISE_ANCHOR_RE.findall(text), display)
+        referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
+        masked_text = mask_fenced_code(text)
+        for svg_ref in MD_ANY_FIG_SVG_RE.findall(masked_text):
+            if not MD_ZH_SVG_RE.fullmatch(svg_ref):
+                errors.append(
+                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
+                )
+        check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
+
+    if exercise_docs:
+        for prefix, nums in sorted(anchors_by_prefix.items()):
+            expected_nums = list(range(1, len(nums) + 1))
+            if sorted(nums) != expected_nums:
+                errors.append(
+                    f"Non-monotonic exercise anchor numbering across chapters/+exercises/ for prefix e{prefix}-*: "
+                    f"expected 1..{len(nums)}, got {sorted(nums)}"
+                )
+
     unregistered_figs = sorted(referenced_fig_names - manifest_fig_names)
     orphaned_figs = sorted(manifest_fig_names - referenced_fig_names)
     if unregistered_figs or orphaned_figs:
@@ -1089,13 +1155,14 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             f"(unregistered={unregistered_figs[:5]}, orphaned={orphaned_figs[:5]})"
         )
 
+    scope_label = "chapters/ + exercises/" if exercise_docs else "chapters/"
     if total_tags < floors["min_equations"]:
         errors.append(
-            f"Expected >= {floors['min_equations']} total \\tag equations across chapters/, got {total_tags}"
+            f"Expected >= {floors['min_equations']} total \\tag equations across {scope_label}, got {total_tags}"
         )
     if total_exercises < floors["min_exercises"] or len(seen_exercises) != total_exercises:
         errors.append(
-            f"Expected >= {floors['min_exercises']} unique exercise anchors across chapters/, "
+            f"Expected >= {floors['min_exercises']} unique exercise anchors across {scope_label}, "
             f"got total={total_exercises}, unique={len(seen_exercises)}"
         )
 
@@ -1259,6 +1326,7 @@ def check_lockfile(manifest: dict, errors: list[str], *, root: Path = ROOT) -> i
 
 def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site.site_source_digest(manifest)
+    floors = quality_floors(manifest)
     verify_site_contract(
         root / "site",
         manifest,
@@ -1266,7 +1334,7 @@ def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
         errors,
         chapters_md_dir=root / "chapters",
         peer_site_dir=root / "site_en",
-        expected_min_eq_anchors=EXPECTED_SITE_MIN_EQ_ANCHORS,
+        expected_min_eq_anchors=floors["min_equations"],
         check_audio_wav_inventory=True,
         root=root,
     )

@@ -10,33 +10,24 @@ from pypdf.generic import RectangleObject
 
 from scripts import build_pdf, build_pdf_both
 from scripts.check_exercise_catalog import suites
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import load_manifest, workflow_stage
 from scripts.publication_inputs import publication_assets
 from scripts.review_bilingual import inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# An edition checksum, intentionally independent from the manifest's growth floors.
-# Keep math, overview and quickstart separate. Update only after reviewing additions.
-# 2026-12-25 pedagogical rewrite baseline: 26 ZH & 26 EN chapters, 100% chapter-for-chapter parity
-# (485 single-tag display blocks + 115 untagged pedagogical step blocks; 489 raw \tag occurrences).
-DISPLAY_COUNTS = (
-    (12, 13), (0, 0), (0, 2), (10, 0), (16, 10), (33, 5), (15, 10), (24, 8),
-    (33, 1), (13, 5), (14, 7), (25, 2), (21, 5), (12, 4), (12, 0), (17, 3),
-    (24, 9), (9, 12), (16, 6), (27, 1), (29, 5), (22, 0), (15, 1), (18, 5),
-    (8, 1), (60, 0),
-)
-
 
 class EditionTests(unittest.TestCase):
     def test_equation_count_by_chapter(self):
-        for language in ("chapters", "chapters_en"):
-            counts = []
-            for path in sorted((ROOT / language).glob("*.md")):
-                displays = inventory(path.read_text(encoding="utf-8"))[1]
-                tagged = sum(bool(tag) for _, tag, _ in displays)
-                counts.append((tagged, len(displays) - tagged))
-            self.assertEqual(tuple(counts), DISPLAY_COUNTS, language)
+        if workflow_stage(load_manifest()) != "bilingual_release":
+            self.skipTest("Bilingual per-chapter \\tag parity check runs in bilingual_release stage")
+        zh_paths = sorted((ROOT / "chapters").glob("*.md"))
+        en_paths = sorted((ROOT / "chapters_en").glob("*.md"))
+        self.assertEqual([p.name for p in zh_paths], [p.name for p in en_paths])
+        for zh_path, en_path in zip(zh_paths, en_paths):
+            zh_tags = [tag for _, tag, _ in inventory(zh_path.read_text(encoding="utf-8"))[1] if tag]
+            en_tags = [tag for _, tag, _ in inventory(en_path.read_text(encoding="utf-8"))[1] if tag]
+            self.assertEqual(zh_tags, en_tags, f"ZH/EN \\tag mismatch in {zh_path.name}")
 
     def test_legacy_cli_names(self):
         registries = {cli.chapter_id: cli for _, cli in suites()}

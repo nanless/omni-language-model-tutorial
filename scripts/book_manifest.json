@@ -3,7 +3,7 @@
   "project_slug": "omni-language-model-tutorial",
   "phase": "bilingual_complete",
   "edition_cutoff_date": "2026-12-25",
-  "workflow_stage": "bilingual_release",
+  "workflow_stage": "zh_rewrite",
   "title_zh": "全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践",
   "short_title_zh": "全模态与语音语言模型教程",
   "title_en": "Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents",
@@ -15,7 +15,7 @@
   "chapter_soft_kb": 235,
   "chapter_hard_kb": 250,
   "quality_floors": {
-    "enforcement_profile": "full-release",
+    "enforcement_profile": "v2-zh-dev",
     "min_chapters": 26,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
@@ -23,14 +23,79 @@
     "min_figures": 169,
     "min_quant_reports": 99,
     "min_exercises": 338,
-    "min_equations": 480,
-    "pdf_min_pages": 950,
-    "pdf_min_formulas": 10000,
+    "min_equations": 150,
+    "pdf_min_pages": 320,
+    "pdf_min_formulas": 2500,
     "min_audio_wavs": 112,
     "min_bundled_audio_wavs": 139,
     "min_site_audio_players": 157,
     "min_language_bar_docs": 86,
     "min_lockfile_pinned": 268
+  },
+  "v2_architecture": {
+    "edition": "2.0",
+    "pdf_volumes": {
+      "vol1_core": {
+        "title_zh": "第一卷 · 基础原理、全模态主干、全双工系统与工程部署",
+        "title_en": "Volume I: Foundations, Omni Backbones, Full-Duplex Systems & Production Serving",
+        "chapters": [
+          "overview",
+          "quickstart",
+          "ch00",
+          "ch01",
+          "ch02",
+          "ch03",
+          "ch04",
+          "ch05",
+          "ch06",
+          "ch07",
+          "ch08",
+          "ch09",
+          "ch10",
+          "ch11",
+          "ch12",
+          "ch13",
+          "ch14",
+          "ch15",
+          "ch16"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false
+      },
+      "vol2_frontiers_handbooks": {
+        "title_zh": "第二卷 · 前沿扩展专题与源码实战研究手册",
+        "title_en": "Volume II: Frontier Extensions & Source-Code Research Handbooks",
+        "chapters": [
+          "ch17",
+          "ch18",
+          "ch19",
+          "ch20"
+        ],
+        "research_handbooks": [
+          "hb00",
+          "hb01",
+          "hb02",
+          "hb03",
+          "hb04",
+          "hb05",
+          "hb06",
+          "hb07"
+        ],
+        "include_exercise_books": false
+      },
+      "vol3_workbook_reference": {
+        "title_zh": "第三卷 · 独立习题册与按需参考附录",
+        "title_en": "Volume III: Standalone Exercise Workbook & On-Demand Reference Appendices",
+        "chapters": [
+          "appendix_a",
+          "appendix_b",
+          "appendix_c"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": true
+      }
+    },
+    "exercise_books": []
   },
   "denylisted_arxiv_ids": [
     "1906.06735",

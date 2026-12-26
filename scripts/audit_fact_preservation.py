@@ -38,7 +38,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from scripts.manifest_utils import authored_chapters, edition_cutoff_date, load_manifest
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_exercise_docs,
+    edition_cutoff_date,
+    exercise_doc_path,
+    load_manifest,
+    workflow_stage,
+)
 from scripts.style_lint import URL_RE, mask_fenced_code
 
 SKIP_DIR_NAMES = frozenset({
@@ -88,6 +95,55 @@ LOG_FN_RE = re.compile(
     r"\\operatorname\{[A-Za-z0-9_]+\}"
 )
 BOUNDED_OP_RE = re.compile(r"\\(?:sum|prod|int|lim|max|min|mathbb\{E\})(?![A-Za-z])")
+DETAILS_BLOCK_RE = re.compile(r"<details\b[^>]*>.*?</details>", re.S | re.I)
+FP_RESIDUAL_SCI_RE = re.compile(
+    r"(?:(?:-?\d+(?:\.\d+)?)\s*(?:[eE]\s*-\s*1[0-8]|(?:\\times|×)\s*10\^\{?-1[0-8]\}?)|10\^\{?-1[0-8]\}?)"
+)
+FP_RESIDUAL_LATEX_TERM_RE = re.compile(
+    r"(?:[+\-<>]|\\(?:le|leq|ge|geq|approx|sim|pm))?\s*"
+    r"(?:\d+(?:\.\d+)?\s*(?:\\times\s*)?)?"
+    r"(?:10\^\{?-1[0-8]\}?|\d+(?:\.\d+)?[eE]-1[0-8])"
+)
+V2_NUMERIC_REL_TOL = 0.01
+
+
+def _strip_fp_residuals_from_latex(latex: str) -> str:
+    return FP_RESIDUAL_LATEX_TERM_RE.sub("", latex)
+
+
+def _count_derivation_lines(latex: str) -> int:
+    return len(re.findall(r"\\\\", latex)) + 1
+
+
+def _parse_numeric_fact(fact: str) -> tuple[str, float, str] | None:
+    if fact.startswith("$"):
+        m = re.fullmatch(r"\$(-?\d+(?:\.\d+)?)/(.+)", fact)
+        if not m:
+            return None
+        return ("usd", float(m.group(1)), m.group(2))
+    parts = fact.rsplit(" ", 1)
+    if len(parts) != 2:
+        return None
+    try:
+        return ("unit", float(parts[0]), parts[1])
+    except ValueError:
+        return None
+
+
+def _is_fp_residual_fact(fact: str, baseline_text: str) -> bool:
+    parsed = _parse_numeric_fact(fact)
+    if parsed is None:
+        return False
+    _, val, _ = parsed
+    if 0.0 < abs(val) <= 1e-9:
+        return True
+    # Detect scientific-notation float residuals like `1.2e-16` / `10^{-15}` where NUM_UNIT_RE
+    # may match an adjacent exponent token such as `-16 x` or `-15 db`.
+    if val in {-10.0, -11.0, -12.0, -13.0, -14.0, -15.0, -16.0, -17.0, -18.0}:
+        exp_int = int(abs(val))
+        if re.search(rf"(?:[eE]-{exp_int}\b|10\^\{{?-{exp_int}\}}?)", baseline_text):
+            return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -262,13 +318,26 @@ def extract_formula_signature(latex: str) -> dict[str, Any]:
     }
 
 
-def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "<memory>") -> dict[str, Any]:
+def diff_formula_blocks(
+    baseline_text: str,
+    current_text: str,
+    rel_path: str = "<memory>",
+    *,
+    v2_tolerance: bool = False,
+    extra_curr_by_tag: dict[str, FormulaBlock] | None = None,
+) -> dict[str, Any]:
     """Compare tagged display equations between baseline and current markdown text."""
     base_blocks = extract_display_formulas(baseline_text)
     curr_blocks = extract_display_formulas(current_text)
 
     base_by_tag = {b.tag: b for b in base_blocks if b.tag is not None}
     curr_by_tag = {b.tag: b for b in curr_blocks if b.tag is not None}
+    if extra_curr_by_tag:
+        for tag, blk in extra_curr_by_tag.items():
+            curr_by_tag.setdefault(tag, blk)
+
+    details_blob = "\n".join(m.group(0) for m in DETAILS_BLOCK_RE.finditer(current_text))
+    details_sig = extract_formula_signature(details_blob) if details_blob else None
 
     alerts: list[dict[str, Any]] = []
     removed_tags = sorted(set(base_by_tag) - set(curr_by_tag))
@@ -279,19 +348,30 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
             "path": rel_path,
             "tag": tag,
             "line": base_by_tag[tag].line,
-            "severity": "medium",
+            "severity": "info" if v2_tolerance else "medium",
             "kind": "tagged_equation_removed",
             "detail": f"Equation \\tag{{{tag}}} present in baseline was removed",
         })
 
     for tag in sorted(set(base_by_tag) & set(curr_by_tag)):
-        b_sig = extract_formula_signature(base_by_tag[tag].body)
-        c_sig = extract_formula_signature(curr_by_tag[tag].body)
+        base_body = base_by_tag[tag].body
+        curr_body = curr_by_tag[tag].body
+        if v2_tolerance:
+            base_body_cmp = _strip_fp_residuals_from_latex(base_body)
+            curr_body_cmp = _strip_fp_residuals_from_latex(curr_body)
+        else:
+            base_body_cmp = base_body
+            curr_body_cmp = curr_body
+
+        b_sig = extract_formula_signature(base_body_cmp)
+        c_sig = extract_formula_signature(curr_body_cmp)
         line = curr_by_tag[tag].line
+
+        tag_alerts: list[dict[str, Any]] = []
 
         # 1. Sign / polarity check
         if b_sig["add_sub"] != c_sig["add_sub"]:
-            alerts.append({
+            tag_alerts.append({
                 "path": rel_path,
                 "tag": tag,
                 "line": line,
@@ -302,7 +382,7 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
 
         # 2. Relational operator flip check
         if b_sig["rel_ops"] != c_sig["rel_ops"]:
-            alerts.append({
+            tag_alerts.append({
                 "path": rel_path,
                 "tag": tag,
                 "line": line,
@@ -313,7 +393,7 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
 
         # 3. Log base / core function swap check
         if b_sig["log_ops"] != c_sig["log_ops"]:
-            alerts.append({
+            tag_alerts.append({
                 "path": rel_path,
                 "tag": tag,
                 "line": line,
@@ -324,7 +404,7 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
 
         # 4. Summation / integral / product bounds check
         if b_sig["bounds"] != c_sig["bounds"]:
-            alerts.append({
+            tag_alerts.append({
                 "path": rel_path,
                 "tag": tag,
                 "line": line,
@@ -335,7 +415,7 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
 
         # 5. Normalization / fraction denominator check
         if b_sig["frac_denominators"] != c_sig["frac_denominators"]:
-            alerts.append({
+            tag_alerts.append({
                 "path": rel_path,
                 "tag": tag,
                 "line": line,
@@ -350,7 +430,7 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
         # 6. Core Greek / matrix symbol removal check
         dropped_syms = sorted(set(b_sig["core_symbols"]) - set(c_sig["core_symbols"]))
         if dropped_syms:
-            alerts.append({
+            tag_alerts.append({
                 "path": rel_path,
                 "tag": tag,
                 "line": line,
@@ -358,6 +438,22 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
                 "kind": "symbol_removed",
                 "detail": f"Core symbols removed from \\tag{{{tag}}}: {dropped_syms}",
             })
+
+        if v2_tolerance and tag_alerts:
+            base_lines = _count_derivation_lines(base_body)
+            curr_lines = _count_derivation_lines(curr_body)
+            simplified_multistep = base_lines > curr_lines and base_lines >= 2
+            folded_to_details = bool(
+                details_sig
+                and dropped_syms
+                and set(dropped_syms).issubset(set(details_sig["core_symbols"]))
+            )
+            if simplified_multistep or folded_to_details:
+                for alert in tag_alerts:
+                    alert["severity"] = "info"
+                    alert["kind"] = f"v2_tolerated_{alert['kind']}"
+
+        alerts.extend(tag_alerts)
 
     high_alerts = [a for a in alerts if a["severity"] == "high"]
     return {
@@ -369,13 +465,20 @@ def diff_formula_blocks(baseline_text: str, current_text: str, rel_path: str = "
         "added_tags": added_tags,
         "high_alert_count": len(high_alerts),
         "alerts": alerts,
+        "v2_tolerance": v2_tolerance,
     }
 
 
-def extract_numeric_unit_facts(text: str) -> set[str]:
+def extract_numeric_unit_facts(
+    text: str,
+    *,
+    strip_fp_residuals: bool = False,
+) -> set[str]:
     """Extract normalized `(number, unit)` fact strings from Markdown prose & tables."""
     masked = mask_fenced_code(text)
     masked = URL_RE.sub(" ", masked)
+    if strip_fp_residuals:
+        masked = FP_RESIDUAL_SCI_RE.sub(" ", masked)
     facts: set[str] = set()
 
     for m in NUM_UNIT_RE.finditer(masked):
@@ -399,13 +502,66 @@ def extract_numeric_unit_facts(text: str) -> set[str]:
     return facts
 
 
-def diff_numeric_unit_facts(baseline_text: str, current_text: str, rel_path: str = "<memory>") -> dict[str, Any]:
-    base_facts = extract_numeric_unit_facts(baseline_text)
-    curr_facts = extract_numeric_unit_facts(current_text)
-    removed = sorted(base_facts - curr_facts)
+def diff_numeric_unit_facts(
+    baseline_text: str,
+    current_text: str,
+    rel_path: str = "<memory>",
+    *,
+    v2_tolerance: bool = False,
+    rel_tol: float = V2_NUMERIC_REL_TOL,
+) -> dict[str, Any]:
+    raw_base_facts = extract_numeric_unit_facts(baseline_text, strip_fp_residuals=False)
+    base_facts = (
+        extract_numeric_unit_facts(baseline_text, strip_fp_residuals=True)
+        if v2_tolerance
+        else raw_base_facts
+    )
+    curr_facts = extract_numeric_unit_facts(current_text, strip_fp_residuals=v2_tolerance)
+    raw_removed = sorted(base_facts - curr_facts)
     added = sorted(curr_facts - base_facts)
-    preserved = len(base_facts & curr_facts)
-    rate = 100.0 if not base_facts else round(100.0 * preserved / len(base_facts), 2)
+
+    rounded_preserved: list[dict[str, Any]] = []
+    stripped_fp: list[str] = sorted(raw_base_facts - base_facts) if v2_tolerance else []
+    extra_fp_ignored: list[str] = []
+    removed: list[str] = []
+
+    if v2_tolerance:
+        parsed_curr: dict[tuple[str, str], list[tuple[float, str]]] = {}
+        for cf in curr_facts:
+            p = _parse_numeric_fact(cf)
+            if p is not None:
+                parsed_curr.setdefault((p[0], p[2]), []).append((p[1], cf))
+
+        for bf in raw_removed:
+            if _is_fp_residual_fact(bf, baseline_text):
+                extra_fp_ignored.append(bf)
+                continue
+            bp = _parse_numeric_fact(bf)
+            matched_rounded = None
+            if bp is not None:
+                bkind, bval, bunit = bp
+                best_err = None
+                for cval, cf in parsed_curr.get((bkind, bunit), ()):
+                    denom = max(abs(bval), 1e-12)
+                    rel_err = abs(cval - bval) / denom
+                    if rel_err <= rel_tol and (best_err is None or rel_err < best_err):
+                        best_err = rel_err
+                        matched_rounded = {
+                            "baseline": bf,
+                            "current": cf,
+                            "rel_err_pct": round(rel_err * 100.0, 4),
+                        }
+            if matched_rounded is not None:
+                rounded_preserved.append(matched_rounded)
+            else:
+                removed.append(bf)
+    else:
+        removed = raw_removed
+
+    fp_residual_ignored = stripped_fp + extra_fp_ignored
+    effective_base = len(base_facts) - len(extra_fp_ignored)
+    preserved = len(base_facts & curr_facts) + len(rounded_preserved)
+    rate = 100.0 if effective_base <= 0 else round(100.0 * preserved / effective_base, 2)
     return {
         "path": rel_path,
         "baseline_count": len(base_facts),
@@ -416,6 +572,9 @@ def diff_numeric_unit_facts(baseline_text: str, current_text: str, rel_path: str
         "added_count": len(added),
         "removed": removed,
         "added": added,
+        "rounded_preserved": rounded_preserved,
+        "fp_residual_ignored": fp_residual_ignored,
+        "v2_tolerance": v2_tolerance,
     }
 
 
@@ -603,9 +762,22 @@ def audit_baseline_diff(
     manifest: dict[str, Any],
     baseline_ref: str,
     raw_chapters: list[str] | None = None,
+    *,
+    v2_tolerance: bool | None = None,
 ) -> dict[str, Any]:
     """Compare current Chinese chapters against `<baseline_ref>` via numeric-unit & Formula Diff Guard."""
+    effective_v2_tol = (
+        (workflow_stage(manifest) == "zh_rewrite") if v2_tolerance is None else bool(v2_tolerance)
+    )
     targets = _resolve_target_chapters(root, manifest, raw_chapters)
+    exercise_curr_by_tag: dict[str, FormulaBlock] = {}
+    for ex_doc in authored_exercise_docs(manifest):
+        ex_path = exercise_doc_path(ex_doc, english=False, root=root)
+        if ex_path.is_file():
+            for blk in extract_display_formulas(ex_path.read_text(encoding="utf-8")):
+                if blk.tag is not None:
+                    exercise_curr_by_tag.setdefault(blk.tag, blk)
+
     chapter_reports: list[dict[str, Any]] = []
     total_high_formula_alerts = 0
     total_formula_alerts = 0
@@ -623,8 +795,16 @@ def audit_baseline_diff(
                 "formula_diff": None,
             })
             continue
-        num_diff = diff_numeric_unit_facts(base_text, curr_text, rel_path=rel)
-        form_diff = diff_formula_blocks(base_text, curr_text, rel_path=rel)
+        num_diff = diff_numeric_unit_facts(
+            base_text, curr_text, rel_path=rel, v2_tolerance=effective_v2_tol
+        )
+        form_diff = diff_formula_blocks(
+            base_text,
+            curr_text,
+            rel_path=rel,
+            v2_tolerance=effective_v2_tol,
+            extra_curr_by_tag=exercise_curr_by_tag or None,
+        )
         total_numeric_removed += num_diff["removed_count"]
         total_formula_alerts += len(form_diff["alerts"])
         total_high_formula_alerts += form_diff["high_alert_count"]
@@ -637,6 +817,7 @@ def audit_baseline_diff(
 
     return {
         "baseline_ref": baseline_ref,
+        "v2_tolerance": effective_v2_tol,
         "chapters_checked": len(targets),
         "total_numeric_removed": total_numeric_removed,
         "total_formula_alerts": total_formula_alerts,
@@ -652,12 +833,15 @@ def run_audit(
     chapters: list[str] | None = None,
     baseline_ref: str | None = None,
     fail_on_numeric_drop: bool = False,
+    v2_tolerance: bool | None = None,
 ) -> dict[str, Any]:
     manifest = load_manifest(root)
     denylist_res = audit_denylisted_arxiv(root, manifest)
     cutoff_res = audit_edition_cutoff_date(root, manifest)
     baseline_res = (
-        audit_baseline_diff(root, manifest, baseline_ref, chapters)
+        audit_baseline_diff(
+            root, manifest, baseline_ref, chapters, v2_tolerance=v2_tolerance
+        )
         if baseline_ref
         else None
     )
@@ -759,6 +943,16 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="In check mode with --baseline-ref, also fail if any numeric+unit fact was removed.",
     )
+    parser.add_argument(
+        "--v2-tolerance",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Enable v2.0 rewrite tolerance (<=1%% significant-digit rounding, e-10..e-18 float residual "
+            "stripping, and <details>-folded/simplified derivation non-blocking). "
+            "Defaults to enabled when workflow_stage=='zh_rewrite'."
+        ),
+    )
     parser.add_argument("--json", action="store_true", help="Emit structured JSON report to stdout.")
     parser.add_argument("--output", type=Path, default=None, help="Optional path to save JSON report.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory.")
@@ -773,6 +967,7 @@ def main(argv: list[str] | None = None) -> int:
             chapters=args.chapters,
             baseline_ref=args.baseline_ref,
             fail_on_numeric_drop=args.fail_on_numeric_drop,
+            v2_tolerance=args.v2_tolerance,
         )
     except (FileNotFoundError, ValueError, OSError) as exc:
         print(f"audit_fact_preservation error: {exc}", file=sys.stderr)

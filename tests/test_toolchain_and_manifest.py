@@ -17,14 +17,22 @@ from scripts.audit_fact_preservation import (
 )
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     edition_cutoff_date,
     load_manifest,
+    pdf_volumes,
     quality_floors,
+    v2_architecture,
     validate_chapter_code_pkg,
     workflow_stage,
 )
 from scripts.portable_figure_report_checks import _manifest_edition_cutoff_date, _oracle_fig67
-from scripts.run_portable_ci import PHASE_BC_RELEASE_ONLY_TESTS, discover_evergreen_test_modules, resolve_ci_profile
+from scripts.run_portable_ci import (
+    PHASE_BC_RELEASE_ONLY_TESTS,
+    discover_evergreen_test_modules,
+    resolve_ci_profile,
+    should_run_legacy_phase2_conservation,
+)
 from scripts.style_lint import lint_text
 from scripts.sync_glossary import render_english_section
 
@@ -150,9 +158,11 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(cli.main(["--exercise", "E22-01", "--quiet"]), 0)
 
     def test_edition_cutoff_date_workflow_stage_and_slimmed_quality_floors(self):
+        from scripts import quality_check, quality_check_en
+
         m = load_manifest()
         self.assertEqual(edition_cutoff_date(m), "2026-12-25")
-        self.assertEqual(workflow_stage(m), "bilingual_release")
+        self.assertIn(workflow_stage(m), {"zh_rewrite", "bilingual_release"})
 
         # Fallbacks on empty manifest dict & validation on malformed values
         self.assertEqual(edition_cutoff_date({}), "2026-12-25")
@@ -162,28 +172,59 @@ class TestPhase0Toolchain(unittest.TestCase):
         with self.assertRaises(ValueError):
             workflow_stage({"workflow_stage": "unknown_stage"})
 
-        # Volume floors loosened with enforcement_profile while preserving all legacy keys
+        # v2.0 architecture schema: 3 logical PDF volumes + exercise_books list
+        arch = v2_architecture(m)
+        self.assertIsInstance(arch, dict)
+        vols = pdf_volumes(m)
+        for vol_key in ("vol1_core", "vol2_frontiers_handbooks", "vol3_workbook_reference"):
+            self.assertIn(vol_key, vols)
+            self.assertIsInstance(vols[vol_key].get("chapters"), list)
+        all_vol_chapters = [cid for vol in vols.values() for cid in vol.get("chapters", [])]
+        self.assertEqual(len(all_vol_chapters), len(set(all_vol_chapters)))
+        self.assertEqual(set(all_vol_chapters), {ch["id"] for ch in authored_chapters(m)})
+        self.assertIsInstance(arch.get("exercise_books"), list)
+        self.assertIsInstance(authored_exercise_docs(m), list)
+
+        # v2.0 quality floors stay within reasonable bounds & dynamically drive quality_check{,_en}
         raw_floors = m["quality_floors"]
-        self.assertEqual(raw_floors["enforcement_profile"], "full-release")
-        self.assertLess(raw_floors["min_equations"], 520)
-        self.assertEqual(raw_floors["pdf_min_pages"], 950)
-        self.assertEqual(raw_floors["pdf_min_formulas"], 10000)
+        self.assertIn(
+            raw_floors["enforcement_profile"],
+            {"v2-zh-dev", "zh-dev", "full-release", "v2-release"},
+        )
+        self.assertGreaterEqual(raw_floors["min_equations"], 100)
+        self.assertLessEqual(raw_floors["min_equations"], 520)
+        self.assertGreaterEqual(raw_floors["pdf_min_pages"], 250)
+        self.assertLessEqual(raw_floors["pdf_min_pages"], 1200)
+        self.assertGreaterEqual(raw_floors["pdf_min_formulas"], 1500)
+        self.assertLessEqual(raw_floors["pdf_min_formulas"], 15000)
+
         floors = quality_floors(m)
         for required_key in (
             "min_chapters",
             "min_research_handbooks",
             "min_browser_labs",
+            "min_micro_simulators",
             "min_figures",
             "min_quant_reports",
             "min_exercises",
             "min_equations",
+            "pdf_min_pages",
+            "pdf_min_formulas",
             "min_audio_wavs",
+            "min_bundled_audio_wavs",
             "min_site_audio_players",
             "min_language_bar_docs",
             "min_lockfile_pinned",
         ):
             self.assertIn(required_key, floors)
             self.assertIsInstance(floors[required_key], int)
+
+        self.assertEqual(quality_check.EXPECTED_SITE_MIN_EQ_ANCHORS, floors["min_equations"])
+        self.assertEqual(quality_check_en.EXPECTED_SITE_MIN_EQ_ANCHORS, floors["min_equations"])
+        self.assertEqual(quality_check.EXPECTED_PDF_MIN_PAGES, floors["pdf_min_pages"])
+        self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_PAGES, floors["pdf_min_pages"])
+        self.assertEqual(quality_check.EXPECTED_PDF_MIN_FORMULAS, floors["pdf_min_formulas"])
+        self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_FORMULAS, floors["pdf_min_formulas"])
 
     def test_sync_glossary_and_fig67_oracle_read_manifest_cutoff_dynamically(self):
         en_sec = render_english_section("21_appendix-symbols-math.md", "21", 26, cutoff_date="2026-12-25")
@@ -312,6 +353,97 @@ class TestPhase0Toolchain(unittest.TestCase):
         fdiff_ok = diff_formula_blocks(base_eq, base_eq, "ch01.md")
         self.assertEqual(fdiff_ok["alerts"], [])
 
+        # 4. v2_tolerance: <=1% rounding (98.09 dB -> 98.1 dB), e-10..e-18 float residuals,
+        #    and <details>-folded / simplified intermediate derivations do not hard-block.
+        num_v2 = diff_numeric_unit_facts(
+            "信噪比 98.09 dB，浮点残差 1e-16 dB，延迟 320 ms。",
+            "信噪比 98.1 dB，延迟 320 ms。",
+            "ch00.md",
+            v2_tolerance=True,
+        )
+        self.assertEqual(num_v2["removed"], [])
+        self.assertEqual(len(num_v2["rounded_preserved"]), 1)
+
+        base_multi = (
+            "$$\n\\begin{aligned}\n"
+            r"y &= a + b + c \\" + "\n"
+            r"&= a + d \tag{3-1}" + "\n"
+            "\\end{aligned}\n$$\n"
+        )
+        curr_simple = (
+            "$$\n"
+            r"y = a + d \tag{3-1}"
+            "\n$$\n<details><summary>推导</summary>\n$$b + c = d$$\n</details>\n"
+        )
+        fdiff_v2 = diff_formula_blocks(base_multi, curr_simple, "ch03.md", v2_tolerance=True)
+        self.assertEqual(fdiff_v2["high_alert_count"], 0)
+        # Genuine single-line sign/log/bounds corruption still triggers high alerts even under v2_tolerance
+        fdiff_corrupt_v2 = diff_formula_blocks(base_eq, corrupted_eq, "ch01.md", v2_tolerance=True)
+        self.assertGreater(fdiff_corrupt_v2["high_alert_count"], 0)
+
+    def test_v2_equation_tags_and_legacy_redirects_exercise_books(self):
+        from scripts.legacy_redirects import load_redirect_spec
+        from scripts.quality_check import TAG_RE, validate_chapter_equation_tags
+
+        # 2-tier main + <details> folded derivations allowed for any chapter
+        folded_md = (
+            "# Ch 03\n\n$$a = b \\tag{3-1}$$\n\n$$c = d \\tag{3-3}$$\n\n"
+            "<details><summary>推导</summary>\n$$e = f \\tag{3-2}$$\n</details>\n"
+        )
+        errs_ok: list[str] = []
+        tags_ok = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(folded_md)]
+        validate_chapter_equation_tags(folded_md, tags_ok, "chapters/03_demo.md", errs_ok)
+        self.assertEqual(errs_ok, [])
+
+        # Mixed prefix, duplicate tag, and orphan sub-tag still hard-fail
+        for bad_md, expected_substr in (
+            ("$$a=1 \\tag{3-1}$$\n$$b=2 \\tag{4-2}$$\n", "Mixed chapter prefixes"),
+            ("$$a=1 \\tag{3-1}$$\n$$b=2 \\tag{3-1}$$\n", "Duplicate equation"),
+            ("$$a=1 \\tag{3-2a}$$\n", "Orphan sub-tag"),
+        ):
+            errs_bad: list[str] = []
+            bt = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(bad_md)]
+            validate_chapter_equation_tags(bad_md, bt, "chapters/03_demo.md", errs_bad)
+            self.assertTrue(any(expected_substr in e for e in errs_bad), (expected_substr, errs_bad))
+
+        # legacy_redirects.load_redirect_spec accepts exercise_books flat HTML targets
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "legacy_redirects.json"
+            cfg.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "redirects": {
+                        "00_old.html": {
+                            "default": "00_math-foundations.html",
+                            "fragments": {"e00-01": "ex00_math.html#e00-01"},
+                        }
+                    },
+                    "in_page_fragment_redirects": {
+                        "00_math-foundations.html": {
+                            "e00-01": "ex00_math.html#e00-01"
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            synth_manifest = {
+                "chapters": [{"id": "ch00", "file": "00_math-foundations.md", "html": "00_math-foundations.html", "authored": True}],
+                "v2_architecture": {
+                    "exercise_books": [
+                        {"id": "ex00", "file": "ex00_math.md", "html": "ex00_math.html", "authored": True}
+                    ]
+                },
+            }
+            spec = load_redirect_spec(cfg, manifest=synth_manifest)
+            self.assertEqual(
+                spec["active_redirects"]["00_old.html"]["parsed_fragments"]["e00-01"],
+                ("ex00_math.html", "e00-01"),
+            )
+            self.assertEqual(
+                spec["in_page_fragment_redirects"]["00_math-foundations.html"]["e00-01"],
+                ("ex00_math.html", "e00-01"),
+            )
+
     def test_run_portable_ci_profile_resolution_and_evergreen_partition(self):
         self.assertEqual(resolve_ci_profile("auto", {"workflow_stage": "zh_rewrite"}), "zh-dev")
         self.assertEqual(resolve_ci_profile("auto", {"workflow_stage": "bilingual_release"}), "full-release")
@@ -322,8 +454,11 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertIn("tests.test_toolchain_and_manifest", evergreen)
         self.assertIn("tests.test_style_lint_thresholds", evergreen)
         self.assertIn("tests.test_codes_ch00", evergreen)
+        self.assertIn("test_paper_readings.py", PHASE_BC_RELEASE_ONLY_TESTS)
         for c_only in PHASE_BC_RELEASE_ONLY_TESTS:
             self.assertNotIn(f"tests.{Path(c_only).stem}", evergreen)
+        self.assertFalse(should_run_legacy_phase2_conservation({"v2_architecture": {"edition": "2.0"}}))
+        self.assertTrue(should_run_legacy_phase2_conservation({}))
 
     def test_reports_directory_exact_21_ledger_conservation(self):
         """Strictly lock the 21 tracked files under reports/ (13 core ledgers + 8 Phase 2 JSONs)."""

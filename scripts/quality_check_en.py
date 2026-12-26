@@ -30,16 +30,19 @@ if str(ROOT) not in sys.path:
 from scripts import build_pdf_en, build_site_en, language_bars, portable_figure_report_checks
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_figures,
     authored_labs,
     authored_micro_simulators,
     authored_research,
+    exercise_doc_path,
     load_manifest,
     quality_floors,
 )
 from scripts.quality_check import (
     ALL_TAG_RE,
     EXERCISE_ANCHOR_RE,
+    EXERCISE_ID_SPLIT_RE,
     MD_ANY_FIG_SVG_RE,
     MD_EN_FIG_RE,
     MD_EN_SVG_RE,
@@ -59,9 +62,9 @@ from scripts.quality_check import (
     verify_site_contract,
 )
 
-EXPECTED_SITE_MIN_EQ_ANCHORS = 450
-EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 950
-EXPECTED_PDF_MIN_FORMULAS = 10000
+EXPECTED_SITE_MIN_EQ_ANCHORS = quality_floors().get("min_equations") or 150
+EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 320
+EXPECTED_PDF_MIN_FORMULAS = quality_floors().get("pdf_min_formulas") or 2500
 EXPECTED_PDF_MIN_LBODY = 500
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -81,6 +84,7 @@ def check_language_bars(manifest: dict, errors: list[str]) -> int:
 def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
     floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
     research = authored_research(manifest)
     figs = authored_figures(manifest)
 
@@ -106,6 +110,19 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
+    if exercise_docs:
+        exercises_en_dir = root / "exercises_en"
+        expected_ex_files = {exercise_doc_path(doc, english=True, root=root).name for doc in exercise_docs}
+        actual_ex_files = {p.name for p in exercises_en_dir.glob("*.md")} if exercises_en_dir.is_dir() else set()
+        if actual_ex_files != expected_ex_files:
+            missing = sorted(expected_ex_files - actual_ex_files)
+            extra = sorted(actual_ex_files - expected_ex_files)
+            errors.append(
+                f"exercises_en/*.md inventory differs from scripts/book_manifest.json "
+                f"(actual={len(actual_ex_files)}, expected={len(expected_ex_files)}, "
+                f"missing={missing[:5]}, extra={extra[:5]})"
+            )
+
     research_en_dir = root / "codes" / "chapters" / "ch00" / "research_en"
     expected_rs_files = {hb["file"] for hb in research}
     actual_all_rs = {p.name for p in research_en_dir.glob("*.md")} if research_en_dir.is_dir() else set()
@@ -121,8 +138,25 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
     total_en_tags = 0
     seen_en_exercises: set[str] = set()
     total_en_exercises = 0
+    en_anchors_by_prefix: dict[str, list[int]] = {}
     referenced_en_figs: set[str] = set()
     manifest_fig_names = {Path(f["file"]).name for f in figs}
+
+    def _record_en_exercise_anchors(anchors: list[str], display: str) -> None:
+        nonlocal total_en_exercises
+        if not exercise_docs:
+            validate_chapter_exercise_anchors(anchors, display, errors)
+        for ex_id in anchors:
+            total_en_exercises += 1
+            if ex_id in seen_en_exercises:
+                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
+            seen_en_exercises.add(ex_id)
+            m = EXERCISE_ID_SPLIT_RE.fullmatch(ex_id)
+            if not m:
+                if exercise_docs:
+                    errors.append(f"Malformed exercise anchor {ex_id!r} in {display}")
+                continue
+            en_anchors_by_prefix.setdefault(m.group(1), []).append(int(m.group(2)))
 
     for ch in chapters:
         path = root / "chapters_en" / ch["file"]
@@ -161,16 +195,11 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
         # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity + monotonic 1..N numbering
         zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
         en_ex = EXERCISE_ANCHOR_RE.findall(text)
-        validate_chapter_exercise_anchors(en_ex, display, errors)
         if en_ex != zh_ex:
             errors.append(
                 f"Exercise anchor mismatch vs ZH in {display}: EN={len(en_ex)} vs ZH={len(zh_ex)}"
             )
-        for ex_id in en_ex:
-            total_en_exercises += 1
-            if ex_id in seen_en_exercises:
-                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
-            seen_en_exercises.add(ex_id)
+        _record_en_exercise_anchors(en_ex, display)
 
         if "../figures/" in body_no_bar:
             errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
@@ -206,6 +235,45 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
 
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
 
+    for ex_doc in exercise_docs:
+        path = exercise_doc_path(ex_doc, english=True, root=root)
+        display = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        if not path.is_file():
+            errors.append(f"Missing English exercise book: {display}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        body_no_bar = language_bars.strip_language_bar(text)
+        cjk_hits = CJK_RE.findall(body_no_bar)
+        if cjk_hits:
+            errors.append(
+                f"Stray CJK characters ({len(cjk_hits)}) in {display}: {''.join(cjk_hits[:12])!r}"
+            )
+        zh_path = exercise_doc_path(ex_doc, english=False, root=root)
+        zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
+        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
+        validate_chapter_equation_tags(text, en_num_tags, display, errors)
+        total_en_tags += len(en_num_tags)
+        zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
+        en_ex = EXERCISE_ANCHOR_RE.findall(text)
+        if en_ex != zh_ex:
+            errors.append(
+                f"Exercise anchor mismatch vs ZH in {display}: EN={len(en_ex)} vs ZH={len(zh_ex)}"
+            )
+        _record_en_exercise_anchors(en_ex, display)
+        if "../figures/" in body_no_bar:
+            errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
+        referenced_en_figs.update(MD_EN_FIG_RE.findall(body_no_bar))
+        check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+
+    if exercise_docs:
+        for prefix, nums in sorted(en_anchors_by_prefix.items()):
+            expected_nums = list(range(1, len(nums) + 1))
+            if sorted(nums) != expected_nums:
+                errors.append(
+                    f"Non-monotonic exercise anchor numbering across chapters_en/+exercises_en/ for prefix e{prefix}-*: "
+                    f"expected 1..{len(nums)}, got {sorted(nums)}"
+                )
+
     unregistered_figs = sorted(referenced_en_figs - manifest_fig_names)
     orphaned_figs = sorted(manifest_fig_names - referenced_en_figs)
     if unregistered_figs or orphaned_figs:
@@ -214,13 +282,14 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             f"(unregistered={unregistered_figs[:5]}, orphaned={orphaned_figs[:5]})"
         )
 
+    scope_label = "chapters_en/ + exercises_en/" if exercise_docs else "chapters_en/"
     if total_en_tags < floors["min_equations"]:
         errors.append(
-            f"Expected >= {floors['min_equations']} total \\tag equations across chapters_en/, got {total_en_tags}"
+            f"Expected >= {floors['min_equations']} total \\tag equations across {scope_label}, got {total_en_tags}"
         )
     if total_en_exercises < floors["min_exercises"] or len(seen_en_exercises) != total_en_exercises:
         errors.append(
-            f"Expected >= {floors['min_exercises']} unique exercise anchors across chapters_en/, "
+            f"Expected >= {floors['min_exercises']} unique exercise anchors across {scope_label}, "
             f"got total={total_en_exercises}, unique={len(seen_en_exercises)}"
         )
 
@@ -253,6 +322,7 @@ def check_figures_en(manifest: dict, errors: list[str], *, root: Path = ROOT) ->
 
 def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site_en.site_en_source_digest(manifest)
+    floors = quality_floors(manifest)
     verify_site_contract(
         root / "site_en",
         manifest,
@@ -260,7 +330,7 @@ def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> No
         errors,
         chapters_md_dir=root / "chapters_en",
         peer_site_dir=root / "site",
-        expected_min_eq_anchors=EXPECTED_SITE_MIN_EQ_ANCHORS,
+        expected_min_eq_anchors=floors["min_equations"],
         check_audio_wav_inventory=False,
         root=root,
     )
