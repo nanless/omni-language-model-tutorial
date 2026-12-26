@@ -1,0 +1,31 @@
+# 全模态与语音语言模型实战营（`workshops/`）
+
+本目录是 [手册 07（HB-07）](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 配套的 **4 营真实可导入、可单测、可命令行复跑** 工程代码库。所有 `cpu-offline` 路径仅依赖仓库根 `.venv`（Python 标准库 + NumPy），直接读取随仓真实 WAV 音频，无需 GPU 或付费 API Key。
+
+## 目录结构与四营职责
+
+| 实战营 | 目录 | 核心模块 | 对应正文与手册 |
+| :--- | :--- | :--- | :--- |
+| **营 1 · 全双工 Voice Agent + 异步 MCP** | [`01_voice_agent_duplex/`](01_voice_agent_duplex/) | `rollback.py`（词级时间戳 + 事件 ID 去重）、`mcp_server_fixture.py`（回环查单夹具）、`duplex_pipeline.py`（上游 `BargeInFenceProcessor` + 下游 `AssistantTurnAssembler` 双处理器拓扑）、`stereo_forensics.py`（真实 WAV 单时钟取证 + 300～400 ms 灰区落盘 + ERLE < 20 dB 拦截） | `Ch 9–10`、`HB-04`、`HB-07` |
+| **营 2 · 编解码听诊、双语 MER 与四红线 CI** | [`02_codec_eval_and_redlines/`](02_codec_eval_and_redlines/) | `mer_normalizer.py`（双边锁定归一化 + 中英 MER/CER/WER 逐词 diff）、`acoustic_probes.py`（真实 WAV 四声 $f_0$ cents、4～8 kHz 擦音能量、SI-SDR）、`redlines_ci.py`（从实测 JSON 校验四红线与第五合规门禁） | `Ch 3–4`、`Ch 15`、`HB-01`、`HB-06` |
+| **营 3 · 双语清洗、防遗忘 SFT 与 Talker 回拼** | [`03_omni_sft_data_and_lora/`](03_omni_sft_data_and_lora/) | `configs/stage1_aligner.yaml` & `stage2_bilingual_lora.yaml`、`curate_audio_pipeline.py`（PCM16 削波、SNR、16×8 MinHash LSH 与四层许可）、`tiny_projector_replay.py`（纯 NumPy CPU 复现 0% 遗忘 vs 50% 回放保分）、`resolve_and_stitch.py`（解析 `v0-*/checkpoint-N` 并回拼 Talker + Token2Wav 分片） | `Ch 11–13`、`HB-03` |
+| **营 4 · 流式压测、端侧回退、水印与安全急停** | [`04_streaming_edge_and_safety/`](04_streaming_edge_and_safety/) | `streaming_rtf_bench.py`（帧移 `RTF_hop` / TTFA 与 KV/FP8 显存账本）、`watermark_stress.py`（扩频 vs 潜空间水印 + 4-stage RVQ 洗白）、`spoof_and_privacy.py`（PartialSpoof 拼接定位 + McAdams 匿名化）、`av_estop_guard.py`（ITU-R BT.1359 口型同步 + 车间语音急停刹车净空） | `Ch 14`、`Ch 16`、`Ch 19`、`HB-04` |
+
+## 真实音频资产自动解析
+
+公共入口 [`conftest.py`](conftest.py) 优先查找 `assets/audio/v2/`；若该目录尚未生成，则自动无痛回退至随仓 18 段真实 WAV 母源 [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/)，同时兼容 `pytest` 与标准库 `unittest`。
+
+## 一键验通与逐营运行
+
+在仓库根目录执行（总耗时 `< 5 s`）：
+
+```bash
+# 运行全部 4 营冒烟测试（根 .venv 使用 unittest；已装 pytest 的环境可直接 pytest workshops/）
+.venv/bin/python -m unittest discover -s workshops -v
+
+# 逐营运行 --mode cpu-offline 命令行全流程自检
+.venv/bin/python workshops/01_voice_agent_duplex/src/run_agent.py --mode cpu-offline
+.venv/bin/python workshops/02_codec_eval_and_redlines/src/run_eval_suite.py --mode cpu-offline
+.venv/bin/python workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py --mode cpu-offline
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline
+```

@@ -1,0 +1,29 @@
+# Workshop 3 Stage 2: Joint Bilingual LoRA SFT + 50% Text Replay (rho_txt = 0.50)
+# IMPORTANT:
+# 1. `model` MUST point to the resolved Stage 1 aligner checkpoint (e.g., symlink
+#    `output/stage1_aligner/checkpoint-best` produced by `resolve_and_stitch.py`),
+#    never back to the raw base model, otherwise Stage 1 warmup gains are silently lost.
+# 2. Export ENABLE_AUDIO_OUTPUT=0 during Stage 2 SFT; after `swift export --merge_lora`,
+#    run `resolve_and_stitch.py` to stitch base Talker + Token2Wav shards back into the
+#    merged directory before launching `vllm serve --omni`.
+
+model: output/stage1_aligner/checkpoint-best
+tuner_type: lora
+torch_dtype: bfloat16
+dataset:
+  - data/curated_bilingual_500.jsonl
+  - data/commercial_text_replay_500.jsonl
+split_dataset_ratio: 0.10
+num_train_epochs: 3
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.0e-4
+warmup_ratio: 0.05
+lora_rank: 16
+lora_alpha: 32
+target_modules: all-linear
+freeze_vit: true
+freeze_aligner: false
+gradient_checkpointing: true
+max_length: 2048
+output_dir: output/qwen25_omni_bilingual_lora

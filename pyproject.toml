@@ -7,7 +7,7 @@ name = "omni-language-model-tutorial"
 version = "2.0.0"
 description = "Speech, Audio & Omni-Modal Language Models: 26-Chapter Zero-GPU Pure-NumPy Textbook, Real Audio & 14 Interactive Labs (2026-12-25 Edition)"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 license = "MIT AND CC-BY-NC-SA-4.0"
 license-files = [
   "LICENSE",
@@ -27,22 +27,42 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Topic :: Education",
   "Topic :: Multimedia :: Sound/Audio :: Speech",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+# Core zero-GPU learning runtime (10-second install: pure NumPy + stdlib for all exercises & 12 audible toys).
 dependencies = [
-  "numpy==2.5.3",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Offline publication toolchain (figures, static course site, tagged PDF/UA, portable CI).
+publish = [
   "matplotlib==3.11.2",
   "Markdown==3.10.3",
   "pypdf==6.19.0",
   "pillow==12.3.0",
   "fonttools==4.65.0",
 ]
-
-[project.optional-dependencies]
+# Contributor & test development environment.
+dev = [
+  "matplotlib==3.11.2",
+  "Markdown==3.10.3",
+  "pypdf==6.19.0",
+  "pillow==12.3.0",
+  "fonttools==4.65.0",
+  "pytest>=8.0",
+]
+# End-to-end zero-GPU workshops (core NumPy plus optional plotting).
+workshops = [
+  "numpy>=1.26",
+  "matplotlib>=3.8",
+]
 # Optional dependencies strictly for Layer-2 GPU reproduction handbooks (core textbook & labs are 100% zero-GPU).
 gpu-handbooks = ["torch", "torchaudio"]
 

@@ -1,0 +1,24 @@
+# Workshop 3 Stage 1: Audio Projector Warmup (Qwen2.5-Omni-7B via ms-swift)
+# IMPORTANT: Export ENABLE_AUDIO_OUTPUT=0 before running on single 24 GiB GPU or ZeRO-3
+# to skip the untrained Talker branch and avoid DeepSpeed gradient deadlocks (HB-03 §2.4).
+# After Stage 1 finishes, run `src/resolve_and_stitch.py` to resolve `v0-*/checkpoint-N`
+# into `output/stage1_aligner/checkpoint-best` before launching Stage 2.
+
+model: Qwen/Qwen2.5-Omni-7B
+tuner_type: full
+torch_dtype: bfloat16
+dataset:
+  - data/curated_bilingual_500.jsonl
+split_dataset_ratio: 0.10
+num_train_epochs: 1
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 2.0e-4
+warmup_ratio: 0.05
+freeze_llm: true
+freeze_vit: true
+freeze_aligner: false
+gradient_checkpointing: true
+save_only_model: true
+max_length: 2048
+output_dir: output/stage1_aligner

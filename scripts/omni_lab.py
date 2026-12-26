@@ -10,19 +10,34 @@ Usage:
     python3 scripts/omni_lab.py labs [--lang zh|en] [--json]
     python3 scripts/omni_lab.py run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]
     python3 scripts/omni_lab.py audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]
+    python3 scripts/omni_lab.py doctor [--json]
+    python3 scripts/omni_lab.py toy <list|all|01..12> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]
+    python3 scripts/omni_lab.py check [<E??-??|chXX|all>] [--progress] [--lang zh|en] [--json]
+    python3 scripts/omni_lab.py workshop [list|smoke|run <name>] [--json]
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import importlib
+import importlib.util
 import json
 from pathlib import Path
+import platform
+import py_compile
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from typing import Any
 import unicodedata
+import wave
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 MANIFEST_PATH = REPO_ROOT / "scripts" / "book_manifest.json"
 
 _EXERCISE_TOKEN_RE = re.compile(r"^E(\d{2})-\d{2}$", re.IGNORECASE)
@@ -597,6 +612,528 @@ def _cmd_audio(args: argparse.Namespace) -> int:
     return 0
 
 
+def _detect_audio_player() -> dict[str, Any]:
+    """Detect an available local command-line audio player across macOS/Linux/Windows."""
+    system = platform.system().lower()
+    candidates = (
+        ("afplay", "ffplay", "play")
+        if system == "darwin"
+        else ("aplay", "paplay", "ffplay", "play")
+        if system == "linux"
+        else ("ffplay", "powershell")
+    )
+    for exe in candidates:
+        found = shutil.which(exe)
+        if found:
+            return {"available": True, "command": exe, "path": found}
+    if system == "windows" and importlib.util.find_spec("winsound") is not None:
+        return {"available": True, "command": "winsound", "path": "stdlib:winsound"}
+    return {"available": False, "command": None, "path": None}
+
+
+def _parse_ver_tuple(ver_str: str) -> tuple[int, ...]:
+    nums = [int(m) for m in re.findall(r"\d+", ver_str)]
+    return tuple(nums[:3]) if nums else (0,)
+
+
+def run_doctor() -> dict[str, Any]:
+    """Run a fast (<10 s) environment, audio-player, master-WAV, and 12-toy health check."""
+    t0 = time.monotonic()
+    py_ver = platform.python_version()
+    py_ok = sys.version_info >= (3, 10)
+
+    np_ok = False
+    np_ver: str | None = None
+    try:
+        import numpy as _np
+
+        np_ver = str(getattr(_np, "__version__", "0.0"))
+        np_ok = _parse_ver_tuple(np_ver) >= (1, 26)
+    except Exception:
+        np_ok = False
+
+    optional_publish: dict[str, bool] = {}
+    for mod_name in ("matplotlib", "markdown", "pypdf", "PIL", "fontTools"):
+        optional_publish[mod_name] = importlib.util.find_spec(mod_name) is not None
+
+    player = _detect_audio_player()
+
+    manifest_ok = False
+    chapter_count = 0
+    try:
+        m = _load_manifest()
+        chapter_count = len(m.get("chapters", []))
+        manifest_ok = chapter_count >= 26
+    except Exception:
+        manifest_ok = False
+
+    dl_dir = REPO_ROOT / "assets" / "audio" / "real_voice" / "downloaded"
+    dl_wavs = sorted(dl_dir.glob("*.wav")) if dl_dir.is_dir() else []
+    bad_wavs: list[str] = []
+    for w in dl_wavs:
+        try:
+            with wave.open(str(w), "rb") as wf:
+                if wf.getnframes() <= 0 or wf.getframerate() <= 0:
+                    bad_wavs.append(w.name)
+        except Exception:
+            bad_wavs.append(w.name)
+    hero_wav = REPO_ROOT / "assets" / "audio" / "v2" / "hero" / "hero_zh_cafe_clean_3200ms.wav"
+    audio_ok = len(dl_wavs) >= 18 and not bad_wavs
+
+    toys_ok = False
+    toy_count = 0
+    toy_over_limit: list[str] = []
+    try:
+        from codes.toys import TOY_REGISTRY, TOYS_DIR
+
+        toy_count = len(TOY_REGISTRY)
+        for spec in TOY_REGISTRY:
+            tp = TOYS_DIR / spec.filename
+            if not tp.is_file():
+                toy_over_limit.append(f"{spec.filename}:missing")
+            else:
+                n_lines = len(tp.read_text(encoding="utf-8").splitlines())
+                if n_lines > 120:
+                    toy_over_limit.append(f"{spec.filename}:{n_lines}L")
+        toys_ok = toy_count == 12 and not toy_over_limit
+    except Exception as exc:
+        toy_over_limit.append(str(exc))
+
+    overall_ok = bool(py_ok and np_ok and manifest_ok and audio_ok and toys_ok)
+    return {
+        "ok": overall_ok,
+        "elapsed_s": round(time.monotonic() - t0, 3),
+        "python": {"ok": py_ok, "version": py_ver, "executable": sys.executable, "min_required": "3.10"},
+        "numpy": {"ok": np_ok, "version": np_ver, "min_required": "1.26"},
+        "optional_publish": optional_publish,
+        "audio_player": player,
+        "manifest": {"ok": manifest_ok, "chapters": chapter_count, "path": str(MANIFEST_PATH.relative_to(REPO_ROOT))},
+        "real_audio": {
+            "ok": audio_ok,
+            "downloaded_wavs": len(dl_wavs),
+            "corrupted": bad_wavs,
+            "hero_v2_ready": hero_wav.is_file(),
+            "hero_v2_path": str(hero_wav.relative_to(REPO_ROOT)),
+        },
+        "toys": {"ok": toys_ok, "count": toy_count, "issues": toy_over_limit},
+    }
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    rep = run_doctor()
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0 if rep["ok"] else 1
+
+    tag = lambda ok: "[PASS]" if ok else "[FAIL]"
+    print("=" * 84)
+    print(f"Omni-Lab Doctor 体检报告 ({rep['elapsed_s']:.2f}s)")
+    print("=" * 84)
+    print(f"  {tag(rep['python']['ok'])} Python       : {rep['python']['version']} (>= {rep['python']['min_required']}) [{rep['python']['executable']}]")
+    print(f"  {tag(rep['numpy']['ok'])} NumPy        : {rep['numpy']['version'] or 'missing'} (>= {rep['numpy']['min_required']})")
+    pl = rep["audio_player"]
+    pl_tag = "[PASS]" if pl["available"] else "[WARN]"
+    print(f"  {pl_tag} 音频播放器   : {pl['command'] or '未检测到命令行播放器（可用系统默认播放器打开WAV）'}")
+    print(f"  {tag(rep['manifest']['ok'])} 全书清单     : {rep['manifest']['chapters']} 章 ({rep['manifest']['path']})")
+    ra = rep["real_audio"]
+    hero_lbl = "已就绪" if ra["hero_v2_ready"] else "未就绪（自动回退 real_voice）"
+    print(f"  {tag(ra['ok'])} 真实母源WAV  : {ra['downloaded_wavs']} 段完好 | hero_v2: {hero_lbl}")
+    ty = rep["toys"]
+    print(f"  {tag(ty['ok'])} 12套微玩具   : {ty['count']}/12 套 (全部 <=120 行)" + (f" issues={ty['issues']}" if ty["issues"] else ""))
+    opt_present = [k for k, v in rep["optional_publish"].items() if v]
+    opt_missing = [k for k, v in rep["optional_publish"].items() if not v]
+    print(f"  [INFO] 可选出版依赖 : 已装 {len(opt_present)}/5 ({', '.join(opt_present) or '-'})" + (f" | 未装: {', '.join(opt_missing)} (按需 pip install -e \".[publish]\")" if opt_missing else ""))
+    print("-" * 84)
+    if rep["ok"]:
+        print("体检通过！下一步推荐：")
+        print("  1) python3 scripts/omni_lab.py toy 02               # 10 秒听 RVQ 金属电音崩塌")
+        print("  2) python3 scripts/omni_lab.py check --progress     # 查看全书 48 道学生实验进度")
+    else:
+        print("体检发现核心缺失项，请先修复标记为 [FAIL] 的项目。")
+    return 0 if rep["ok"] else 1
+
+
+def _cmd_toy(args: argparse.Namespace) -> int:
+    from codes.toys import TOY_REGISTRY, TOYS_DIR, resolve_toy
+
+    target = args.target.strip().lower()
+    if target == "list":
+        rows = [spec.to_dict() for spec in TOY_REGISTRY]
+        if args.json:
+            print(json.dumps({"count": len(rows), "toys": rows}, ensure_ascii=False, indent=2))
+            return 0
+        lang = args.lang
+        headers = ("ID", "Ch", "Exercise", "Script", "Title") if lang == "en" else ("编号", "章节", "对接题号", "单文件脚本", "可听崩塌微玩具")
+        trows = [
+            (s.id, s.chapter, s.exercise_id, s.filename, s.title_en if lang == "en" else s.title_zh)
+            for s in TOY_REGISTRY
+        ]
+        widths = [max(_display_width(headers[i]), *(_display_width(r[i]) for r in trows)) for i in range(4)]
+        sep = "=" * 96
+        print(sep)
+        print("Omni LM Tutorial — 12 Audible-Collapse Micro-Toys (<=120 lines, pure NumPy)" if lang == "en" else "全模态与语音语言模型教程 · 12 套可听崩塌微玩具（单文件 <=120 行，纯 NumPy）")
+        print(sep)
+        print("  ".join([_pad(headers[i], widths[i]) for i in range(4)] + [headers[4]]))
+        print("-" * 96)
+        for r in trows:
+            print("  ".join([_pad(r[i], widths[i]) for i in range(4)] + [r[4]]))
+        print(sep)
+        print("用法：python3 scripts/omni_lab.py toy 02 [--in your.wav] [--out /tmp/toy02] [--student]")
+        return 0
+
+    if target == "all":
+        base_out = Path(args.out) if args.out else Path(tempfile.gettempdir()) / "omni_toys"
+        results: list[dict[str, Any]] = []
+        failed = 0
+        for spec in TOY_REGISTRY:
+            toy_out = base_out / spec.slug
+            cmd = [sys.executable, str(TOYS_DIR / spec.filename), "--out", str(toy_out)]
+            if args.in_wav:
+                cmd.extend(["--in", args.in_wav])
+            if args.student:
+                cmd.append("--student")
+            t0 = time.monotonic()
+            proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=bool(args.json), text=True, check=False)
+            dt = round(time.monotonic() - t0, 3)
+            wavs = sorted(p.name for p in toy_out.glob("*.wav")) if toy_out.is_dir() else []
+            if proc.returncode != 0:
+                failed += 1
+            results.append(
+                {
+                    "id": spec.id,
+                    "slug": spec.slug,
+                    "returncode": int(proc.returncode),
+                    "elapsed_s": dt,
+                    "out_dir": str(toy_out),
+                    "wav_count": len(wavs),
+                    "wavs": wavs,
+                }
+            )
+        if args.json:
+            print(json.dumps({"total": len(results), "failed": failed, "results": results}, ensure_ascii=False, indent=2))
+        else:
+            print(f"\n[omni-lab toy all] 完成 {len(results) - failed}/{len(results)} 套微玩具，输出根目录：{base_out}")
+        return 0 if failed == 0 else 1
+
+    spec = resolve_toy(target)
+    if spec is None:
+        print(f"[omni-lab] 未知微玩具编号 {args.target!r}。运行 `python3 scripts/omni_lab.py toy list` 查看 01..12。", file=sys.stderr)
+        return 2
+    cmd = [sys.executable, str(TOYS_DIR / spec.filename)]
+    if args.in_wav:
+        cmd.extend(["--in", args.in_wav])
+    if args.out:
+        cmd.extend(["--out", args.out])
+    if args.student:
+        cmd.append("--student")
+    proc = subprocess.run(cmd, cwd=REPO_ROOT, check=False)
+    return int(proc.returncode)
+
+
+def _student_tasks_for_chapter(entry: dict[str, Any]) -> list[str]:
+    """Return current-edition student exercise IDs belonging to a manifest chapter entry."""
+    pkg = entry.get("code_pkg")
+    topic_no = int(entry.get("topic_no", -99))
+    if not pkg or not str(pkg).startswith("ch") or entry.get("id") == "quickstart":
+        return []
+    try:
+        mod = importlib.import_module(f"codes.chapters.{pkg}.student")
+    except Exception:
+        return []
+    raw_tasks = getattr(mod, "STUDENT_TASKS", {})
+    prefix = f"E{topic_no:02d}-"
+    return sorted(k for k in raw_tasks.keys() if str(k).upper().startswith(prefix))
+
+
+def collect_student_progress(lang: str = "zh") -> dict[str, Any]:
+    """Run all unique chapter student checks in parallel and map results to current chapters."""
+    catalog = build_chapter_catalog()
+    pkg_to_runner: dict[str, str] = {}
+    for row in catalog:
+        pkg = row.get("code_pkg")
+        mod = row.get("runner_module")
+        if pkg and str(pkg).startswith("ch") and mod and row["id"] != "quickstart" and pkg not in pkg_to_runner:
+            pkg_to_runner[str(pkg)] = str(mod)
+
+    def _run_pkg(item: tuple[str, str]) -> tuple[str, dict[str, Any]]:
+        pkg, mod = item
+        proc = subprocess.run(
+            [sys.executable, "-m", mod, "--check-student", "--json", "--lang", lang],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        raw = proc.stdout.strip()
+        data = json.loads(raw) if raw.startswith("{") else {}
+        return pkg, data
+
+    pkg_results: dict[str, dict[str, Any]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for pkg, data in pool.map(_run_pkg, sorted(pkg_to_runner.items())):
+            pkg_results[pkg] = data
+
+    chapters_out: list[dict[str, Any]] = []
+    all_tasks: list[dict[str, Any]] = []
+    for row in catalog:
+        cid = str(row["id"])
+        pkg = row.get("code_pkg")
+        topic_no = int(row.get("topic_no", -99))
+        if not pkg or str(pkg) not in pkg_results or cid == "quickstart" or not (0 <= topic_no <= 20):
+            continue
+        prefix = f"E{topic_no:02d}-"
+        matched = {k: v for k, v in pkg_results[str(pkg)].items() if str(k).upper().startswith(prefix)}
+        if not matched:
+            continue
+        ch_tasks: list[dict[str, Any]] = []
+        for ex_id in sorted(matched.keys()):
+            info = dict(matched[ex_id])
+            status = str(info.get("status", "INCOMPLETE")).upper()
+            rec = {
+                "exercise_id": ex_id,
+                "chapter_id": cid,
+                "status": status,
+                "stub_file": str(info.get("stub_file", "")),
+                "todo_fn": str(info.get("todo_fn", "")),
+                "equations": info.get("equations", []),
+            }
+            ch_tasks.append(rec)
+            all_tasks.append(rec)
+        ch_pass = sum(1 for t in ch_tasks if t["status"] == "PASS")
+        chapters_out.append(
+            {
+                "chapter_id": cid,
+                "title_zh": row["title_zh"],
+                "title_en": row["title_en"],
+                "passed": ch_pass,
+                "total": len(ch_tasks),
+                "tasks": ch_tasks,
+            }
+        )
+
+    total = len(all_tasks)
+    passed = sum(1 for t in all_tasks if t["status"] == "PASS")
+    incomplete = sum(1 for t in all_tasks if t["status"] == "INCOMPLETE")
+    failed = total - passed - incomplete
+    pct = round(100.0 * passed / total, 1) if total else 0.0
+    return {
+        "total": total,
+        "passed": passed,
+        "incomplete": incomplete,
+        "failed": failed,
+        "percent": pct,
+        "chapters": chapters_out,
+        "tasks": all_tasks,
+    }
+
+
+def _cmd_check(args: argparse.Namespace) -> int:
+    target = (args.target or "").strip()
+    if args.progress or not target or target.lower() == "all":
+        rep = collect_student_progress(lang=args.lang)
+        if args.json:
+            print(json.dumps(rep, ensure_ascii=False, indent=2))
+            return 0
+        filled = int(round((rep["percent"] / 100.0) * 28))
+        bar = "█" * filled + "░" * (28 - filled)
+        print("=" * 88)
+        print(f"Omni-Lab 学生微实验进度看板  [{bar}]  {rep['passed']}/{rep['total']} ({rep['percent']:.1f}%)")
+        print("=" * 88)
+        for ch in rep["chapters"]:
+            title = ch["title_en"] if args.lang == "en" else ch["title_zh"]
+            marks = " ".join(f"{t['exercise_id']}:{'✓' if t['status']=='PASS' else '○' if t['status']=='INCOMPLETE' else '✗'}" for t in ch["tasks"])
+            print(f"  {ch['chapter_id']:<5} ({ch['passed']}/{ch['total']})  {marks:<36}  {title}")
+        print("-" * 88)
+        print("单题验收示例：python3 scripts/omni_lab.py check E06-02   （已自动屏蔽底层历史包号错位）")
+        return 0
+
+    catalog = build_chapter_catalog()
+    ch_entry = _resolve_chapter_entry(target, catalog)
+    if ch_entry is not None:
+        ex_ids = _student_tasks_for_chapter(ch_entry)
+        if not ex_ids:
+            print(f"[omni-lab] 现行章节 {ch_entry['id']} 暂无学生填空 TODO 任务。")
+            return 0
+        cmd = [
+            sys.executable,
+            "-m",
+            ch_entry["runner_module"],
+            "--exercise",
+            ",".join(ex_ids),
+            "--check-student",
+            "--lang",
+            args.lang,
+        ]
+        if args.json:
+            cmd.append("--json")
+        else:
+            print(f"[omni-lab check] {ch_entry['id']} ({', '.join(ex_ids)})", file=sys.stderr)
+        return int(subprocess.run(cmd, cwd=REPO_ROOT, check=False).returncode)
+
+    try:
+        entry, module, forwarded = resolve_run_target(target, [], catalog)
+    except ValueError as exc:
+        print(f"[omni-lab] Error: {exc}", file=sys.stderr)
+        return 2
+    cmd = [sys.executable, "-m", module, *forwarded, "--check-student", "--lang", args.lang]
+    if args.json:
+        cmd.append("--json")
+    else:
+        print(f"[omni-lab check] {target.upper()} -> {entry['id']}", file=sys.stderr)
+    return int(subprocess.run(cmd, cwd=REPO_ROOT, check=False).returncode)
+
+
+def discover_workshops() -> list[dict[str, Any]]:
+    """Discover workshops under workshops/ (supporting src/run_*.py entries and tests/test_*_smoke.py)."""
+    ws_dir = REPO_ROOT / "workshops"
+    if not ws_dir.is_dir():
+        return []
+    found: list[dict[str, Any]] = []
+    for item in sorted(ws_dir.iterdir()):
+        if item.name.startswith((".", "_")) or item.name in ("conftest.py", "__init__.py"):
+            continue
+        if item.is_dir():
+            src_dir = item / "src"
+            search_dir = src_dir if src_dir.is_dir() else item
+            all_py = sorted(p for p in search_dir.glob("*.py") if not p.name.startswith("_"))
+            run_entries = [p for p in all_py if p.name.startswith("run_")]
+            entry_path = run_entries[0] if run_entries else (all_py[0] if all_py else None)
+            tests_dir = item / "tests"
+            smoke_tests = sorted(tests_dir.glob("test_*.py")) if tests_dir.is_dir() else []
+            readme = item / "README.md"
+            title = ""
+            if readme.is_file():
+                for ln in readme.read_text(encoding="utf-8").splitlines():
+                    if ln.startswith("#"):
+                        title = ln.lstrip("# ").strip()
+                        break
+            m_id = re.match(r"^(\d+)_", item.name)
+            ws_id = m_id.group(1) if m_id else item.name
+            found.append(
+                {
+                    "id": ws_id,
+                    "name": item.name,
+                    "kind": "dir",
+                    "path": str(item.relative_to(REPO_ROOT)),
+                    "entry": str(entry_path.relative_to(REPO_ROOT)) if entry_path else None,
+                    "scripts": [str(p.relative_to(REPO_ROOT)) for p in all_py],
+                    "smoke_tests": [str(p.relative_to(REPO_ROOT)) for p in smoke_tests],
+                    "title": title or item.name,
+                }
+            )
+        elif item.is_file() and item.suffix == ".py":
+            found.append(
+                {
+                    "id": item.stem,
+                    "name": item.stem,
+                    "kind": "script",
+                    "path": str(item.relative_to(REPO_ROOT)),
+                    "entry": str(item.relative_to(REPO_ROOT)),
+                    "scripts": [str(item.relative_to(REPO_ROOT))],
+                    "smoke_tests": [],
+                    "title": item.stem,
+                }
+            )
+    return found
+
+
+def _match_workshop(token: str, items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    raw = token.strip().lower()
+    if raw.startswith("ws") and raw[2:].isdigit():
+        raw = f"{int(raw[2:]):02d}"
+    elif raw.isdigit():
+        raw = f"{int(raw):02d}"
+    for it in items:
+        if raw in (it["name"].lower(), str(it.get("id", "")).lower(), f"ws{it.get('id', '')}"):
+            return it
+    return None
+
+
+def _cmd_workshop(args: argparse.Namespace) -> int:
+    ws_dir = REPO_ROOT / "workshops"
+    items = discover_workshops()
+    action = (args.action or "list").strip().lower()
+
+    if action == "list":
+        payload = {"exists": ws_dir.is_dir(), "count": len(items), "workshops": items}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 0
+        if not items:
+            print("[omni-lab workshop] 当前仓库尚未放置 workshops/ 专题工作坊脚本。")
+            return 0
+        print("=== Omni LM Tutorial · Workshops ===")
+        for idx, it in enumerate(items, start=1):
+            smoke_lbl = f"{len(it['smoke_tests'])} smoke" if it.get("smoke_tests") else "no smoke"
+            print(f"  {idx:>2}. {it['name']:<30} {it['entry'] or '(docs only)':<48} [{smoke_lbl}]")
+        print("用法：python3 scripts/omni_lab.py workshop smoke [01..04] ｜ workshop run <01..04|name>")
+        return 0
+
+    if action == "smoke":
+        targets = items
+        if args.name:
+            one = _match_workshop(args.name, items)
+            if one is None:
+                print(f"[omni-lab workshop] 未找到工作坊 {args.name!r}。", file=sys.stderr)
+                return 2
+            targets = [one]
+        checked: list[dict[str, Any]] = []
+        failed = 0
+        for it in targets:
+            smoke_tests = it.get("smoke_tests") or []
+            if smoke_tests:
+                test_dir = str((REPO_ROOT / it["path"] / "tests"))
+                p = subprocess.run(
+                    [sys.executable, "-m", "unittest", "discover", "-s", test_dir, "-p", "test_*.py"],
+                    cwd=REPO_ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    check=False,
+                )
+                ok = p.returncode == 0
+                err = "" if ok else (p.stderr or p.stdout).strip()[:300]
+                if not ok:
+                    failed += 1
+                checked.append({"workshop": it["name"], "target": f"{it['path']}/tests", "ok": ok, "error": err})
+            else:
+                for rel_py in it["scripts"]:
+                    full = REPO_ROOT / rel_py
+                    ok, err = True, ""
+                    try:
+                        py_compile.compile(str(full), doraise=True)
+                    except Exception as exc:
+                        ok, err = False, str(exc)
+                    if not ok:
+                        failed += 1
+                    checked.append({"workshop": it["name"], "target": rel_py, "ok": ok, "error": err})
+        if args.json:
+            print(json.dumps({"exists": ws_dir.is_dir(), "checked": len(checked), "failed": failed, "results": checked}, ensure_ascii=False, indent=2))
+        else:
+            if not checked:
+                print("[omni-lab workshop smoke] workshops/ 暂无可执行脚本，冒烟跳过 (0/0)。")
+            else:
+                for c in checked:
+                    print(f"  [{'PASS' if c['ok'] else 'FAIL'}] {c['workshop']:<30} ({c['target']})" + (f" -> {c['error']}" if c["error"] else ""))
+                print(f"Workshop smoke summary: {len(checked) - failed}/{len(checked)} passed.")
+        return 0 if failed == 0 else 1
+
+    if action == "run":
+        if not args.name:
+            print("[omni-lab workshop] 请指定工作坊名称或编号：omni_lab.py workshop run <01..04|name>", file=sys.stderr)
+            return 2
+        match = _match_workshop(args.name, items)
+        if match is None or not match.get("entry"):
+            print(f"[omni-lab workshop] 未找到可执行工作坊 {args.name!r}。", file=sys.stderr)
+            return 2
+        proc = subprocess.run([sys.executable, str(REPO_ROOT / match["entry"]), *args.extra_args], cwd=REPO_ROOT, check=False)
+        return int(proc.returncode)
+
+    print(f"[omni-lab workshop] 未知动作 {action!r}，支持 list / smoke / run。", file=sys.stderr)
+    return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="omni_lab.py",
@@ -637,6 +1174,32 @@ def build_parser() -> argparse.ArgumentParser:
     p_audio.add_argument("--json", action="store_true", help="Output machine-readable JSON inventory.")
     p_audio.set_defaults(func=_cmd_audio)
 
+    p_doc = sub.add_parser("doctor", help="10-second check of Python, NumPy, audio player, real WAV masters, and 12 micro-toys.")
+    p_doc.add_argument("--json", action="store_true", help="Output machine-readable JSON health report.")
+    p_doc.set_defaults(func=_cmd_doctor)
+
+    p_toy = sub.add_parser("toy", help="List or run the 12 Karpathy-style audible-collapse micro-toys.")
+    p_toy.add_argument("target", help="'list', 'all', or toy ID (01..12 / toy01..toy12).")
+    p_toy.add_argument("--in", dest="in_wav", default=None, help="Optional user WAV recording to test.")
+    p_toy.add_argument("--out", default=None, help="Output directory for shared-gain A/B WAV files.")
+    p_toy.add_argument("--student", action="store_true", help="Hook chapter student TODO stub verification.")
+    p_toy.add_argument("--lang", choices=("zh", "en"), default="zh", help="Display language (default: zh).")
+    p_toy.add_argument("--json", action="store_true", help="Output machine-readable JSON (for 'list' or 'all').")
+    p_toy.set_defaults(func=_cmd_toy)
+
+    p_chk = sub.add_parser("check", help="Check student TODO stubs by current exercise/chapter ID or show overall progress.")
+    p_chk.add_argument("target", nargs="?", default=None, help="Exercise ID (e.g. E06-02), chapter ID (ch06), or 'all'.")
+    p_chk.add_argument("--progress", action="store_true", help="Display overall progress across all 48 student tasks.")
+    p_chk.add_argument("--lang", choices=("zh", "en"), default="zh", help="Display language (default: zh).")
+    p_chk.add_argument("--json", action="store_true", help="Output machine-readable JSON report.")
+    p_chk.set_defaults(func=_cmd_check)
+
+    p_ws = sub.add_parser("workshop", help="List, smoke-test, or run zero-GPU workshops under workshops/.")
+    p_ws.add_argument("action", nargs="?", default="list", choices=("list", "smoke", "run"), help="Workshop action (default: list).")
+    p_ws.add_argument("name", nargs="?", default=None, help="Optional workshop name/ID (for 'smoke' or 'run').")
+    p_ws.add_argument("--json", action="store_true", help="Output machine-readable JSON report.")
+    p_ws.set_defaults(func=_cmd_workshop, extra_args=[])
+
     return parser
 
 
@@ -660,6 +1223,16 @@ def main(argv: list[str] | None = None) -> int:
                 func=_cmd_run,
             )
             return ns.func(ns)
+    if len(raw) >= 3 and raw[0] == "workshop" and raw[1] == "run" and raw[2] not in ("-h", "--help"):
+        ns = argparse.Namespace(
+            command="workshop",
+            action="run",
+            name=raw[2],
+            json=False,
+            extra_args=raw[3:],
+            func=_cmd_workshop,
+        )
+        return ns.func(ns)
     args = parser.parse_args(raw)
     return int(args.func(args))
 

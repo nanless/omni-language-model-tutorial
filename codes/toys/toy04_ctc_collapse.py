@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Toy 04: CTC greedy collapse vs prefix DP marginal & silence loop hallucination (<=120 lines)."""
+from __future__ import annotations
+import argparse, importlib, sys, tempfile, wave
+from pathlib import Path
+import numpy as np
+
+SR, VOCAB = 16000, ["<blk>", "你", "好"]
+
+
+def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
+    root = Path(__file__).resolve().parents[2]
+    cands = ([Path(in_wav)] if in_wav else []) + [
+        root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav",
+        root / "assets/audio/real_voice/downloaded/zh_female_clean.wav",
+    ]
+    for p in cands:
+        if p.is_file():
+            with wave.open(str(p), "rb") as wf:
+                sr_in, ch = wf.getframerate(), wf.getnchannels()
+                x = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float64) / 32768.0
+            x = x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
+            if sr_in != SR:
+                x = np.interp(np.linspace(0, 1, int(round(len(x) * SR / sr_in)), endpoint=False), np.linspace(0, 1, len(x), endpoint=False), x)
+            return x[: int(2.0 * SR)], p.name
+    t = np.arange(int(1.6 * SR)) / SR
+    return 0.45 * np.sin(2 * np.pi * 240 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 3.5 * t)), "builtin_fallback"
+
+
+def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fade = int(0.015 * SR)
+    faded = {}
+    for k, v in tracks.items():
+        y = np.array(v, dtype=np.float64, copy=True)
+        n = min(fade, len(y) // 2)
+        if n > 0:
+            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2
+            y[:n] *= r; y[-n:] *= r[::-1]
+        faded[k] = y
+    ref = next(iter(faded.values()))
+    g = (10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(ref ** 2))), 1e-9)
+    g = min(g, 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
+    for name, y in faded.items():
+        pcm = np.clip(np.round(y * g * 32767.0), -32767, 32767).astype(np.int16)
+        with wave.open(str(out_dir / f"{name}.wav"), "wb") as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes(pcm.tobytes())
+    return g
+
+
+def ctc_decode(probs: np.ndarray) -> tuple[list[int], float, list[int], float]:
+    raw = [int(np.argmax(r)) for r in probs]
+    gp = float(np.prod([probs[t, raw[t]] for t in range(len(probs))]))
+    gt = [tok for i, tok in enumerate(raw) if tok != 0 and (i == 0 or tok != raw[i - 1])]
+    beams: dict[tuple[int, ...], tuple[float, float]] = {(): (1.0, 0.0)}
+    for row in probs:
+        nxt: dict[tuple[int, ...], list[float]] = {}
+        for pf, (pb, pnb) in beams.items():
+            tot = pb + pnb
+            nxt.setdefault(pf, [0.0, 0.0])[0] += tot * float(row[0])
+            for c in range(1, len(row)):
+                p = float(row[c])
+                if pf and pf[-1] == c:
+                    nxt.setdefault(pf, [0.0, 0.0])[1] += pnb * p
+                    nxt.setdefault(pf + (c,), [0.0, 0.0])[1] += pb * p
+                else:
+                    nxt.setdefault(pf + (c,), [0.0, 0.0])[1] += tot * p
+        beams = {k: (v[0], v[1]) for k, v in sorted(nxt.items(), key=lambda kv: sum(kv[1]), reverse=True)[:6]}
+    best, (bp, bn) = max(beams.items(), key=lambda kv: sum(kv[1]))
+    return gt, gp, list(best), bp + bn
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Toy 04: CTC greedy collapse vs DP marginal & silence loop.")
+    ap.add_argument("--in", dest="in_wav", default=None)
+    ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "omni_toys" / "toy04"))
+    ap.add_argument("--student", action="store_true", help="Hook ch05 todo_e05_02_ctc_prefix_marginal.")
+    args = ap.parse_args()
+    # Argmax per frame is [<blk>, <blk>, 你, <blk>, <blk>] -> greedy collapses to '你', while DP marginal merges '你好'!
+    probs = np.array([[0.50, 0.35, 0.15], [0.50, 0.35, 0.15], [0.10, 0.80, 0.10], [0.46, 0.10, 0.44], [0.48, 0.08, 0.44]])
+    g_tok, g_p, dp_tok, dp_p = ctc_decode(probs)
+    st_msg = ""
+    if args.student:
+        root = Path(__file__).resolve().parents[2]
+        if (root / "codes/chapters").is_dir() and str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        try:
+            res = importlib.import_module("codes.chapters.ch05.student.stubs").todo_e05_02_ctc_prefix_marginal(np.log(probs), blank=0, beam_width=4)
+            ok = list(res.get("beam_best_tokens", res.get("marginal_tokens", []))) == dp_tok
+            st_msg = "[GREEN STUDENT PASS] E04-02 CTC 前缀边际和验收通过！" if ok else "[RED STUDENT CHECK] E04-02 前缀结果不一致，运行 omni_lab.py check E04-02。"
+        except NotImplementedError:
+            st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch05/student/stubs.py::todo_e05_02_ctc_prefix_marginal (E04-02)；填完后运行 python3 scripts/omni_lab.py check E04-02。"
+        except ImportError:
+            st_msg = "[STANDALONE] 脱离仓库运行，跳过 student 校验。"
+    x, src = load_audio(args.in_wav)
+    sil = np.zeros(int(1.2 * SR))
+    ref = np.concatenate([x, sil])
+    syll = x[int(0.55 * len(x)) : int(0.55 * len(x)) + int(0.22 * SR)] * np.hanning(int(0.22 * SR))
+    halluc = np.concatenate([x, np.tile(syll, 5)[: len(sil)] * 0.92])
+    tracks = {"01_ref_speech_silence": ref, "02_collapse_silence_hallucination_loop": halluc, "03_ok_ctc_dp_clean": ref}
+    gain = save_group(Path(args.out), tracks)
+    g_s, d_s = "".join(VOCAB[i] for i in g_tok) or "<空>", "".join(VOCAB[i] for i in dp_tok) or "<空>"
+    print(f"=== Toy 04: CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
+    for ti, r in enumerate(probs):
+        print(f"  t={ti}: <blk>={r[0]:.2f} {'█'*int(r[0]*10):<10} 你={r[1]:.2f} {'█'*int(r[1]*10):<10} 好={r[2]:.2f} {'█'*int(r[2]*10)}")
+    print(f"  贪心解码   -> '{g_s}' (单路径 p={g_p:.4f}) [RED COLLAPSE] 高概率<blk>分裂致漏字+静音复读5次")
+    print(f"  前向DP边际 -> '{d_s}' (边际和 p={dp_p:.4f}) [GREEN OK]     合并多条对齐路径+静音门控干净")
+    if st_msg:
+        print(f"  {st_msg}")
+    print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
