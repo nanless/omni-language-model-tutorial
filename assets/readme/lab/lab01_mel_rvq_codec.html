@@ -111,7 +111,7 @@
     <p class="sub" data-i18n="intro">本实验室在浏览器中生成 16 kHz 多谐波合成语音（基频、16 阶泛音、三共振峰与音节起首瞬态辅音），经正交 DCT-II 块变换后执行真实的逐层残差量化（RVQ）与有限标量量化（FSQ），直接用原始信号能量与真实量化误差能量实算 SNR、残差波形与误差频谱。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
     <p class="guide-title" data-i18n="guideTitle">3 步引导探索（建议按顺序体验 2 分钟）</p>
     <div class="guide-grid">
       <div class="guide-step">
@@ -293,7 +293,32 @@
     </div>
   </section>
 
-  <section class="hide-in-embed" aria-labelledby="table-h">
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实人声对比听诊条（Audio Pack v2）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">把上方合成量化实验与真实人声对照试听：感受 3.20 s 咖啡馆四声与自纠正母源、+5 dB 噪声叠加及高频齿擦音（4–8 kHz 占 35.7%）对编解码码率的真实压力。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2Clip1Cap">1. 3.20 s 咖啡馆中文清晰母源（含四声与擦音）</p>
+        <p class="v2-audio-meta" data-i18n="v2Clip1Meta">「请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。」</p>
+        <audio controls preload="none" src="../../audio/v2/hero/hero_zh_cafe_clean_3200ms.wav" aria-label="3.20 秒咖啡馆中文清晰母源" data-aria-zh="3.20 秒咖啡馆中文清晰母源" data-aria-en="3.20 s Mandarin cafe clean Hero Clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2Clip2Cap">2. 3.20 s 咖啡馆 +5 dB SNR 噪声真混音</p>
+        <p class="v2-audio-meta" data-i18n="v2Clip2Meta">共享增益混入真实餐厅人声底噪，低码率码本最先被背景噪点耗尽。</p>
+        <audio controls preload="none" src="../../audio/v2/hero/hero_cafe_mix_snr5db.wav" aria-label="咖啡馆 +5 dB 信噪比真混音" data-aria-zh="咖啡馆 +5 dB 信噪比真混音" data-aria-en="3.20 s cafe mixture at +5 dB SNR"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2Clip3Cap">3. 密集齿擦音探针（4–8 kHz 高频能量 35.7%）</p>
+        <p class="v2-audio-meta" data-i18n="v2Clip3Meta">「四十四只石狮子守在十字街头……」用于听辨编解码高频模糊与金属感。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/broadcast_sibilant_zh.wav" aria-label="中文密集齿擦音探针" data-aria-zh="中文密集齿擦音探针" data-aria-en="Dense Mandarin sibilant probe clip"></audio>
+      </div>
+    </div>
+  </section>
+
+  <section class="embed-hide-table" aria-labelledby="table-h">
     <h2 id="table-h" data-i18n="tableTitle">04 / 前沿语音编解码器精确码率与 Python 核对照表</h2>
     <p class="sub" data-i18n="tableSub">下表码率由本页 Tier A 数学核实时计算，与仓库 codes/chapters/ch03/core/vq_rvq_fsq.py 对应函数逐位对拍（误差 ≤ 1e-4）。</p>
     <table class="lab-table" id="codecTable">
@@ -1547,6 +1572,14 @@ const Lab1 = (function () {
   const I18N = {
     zh: {
       pageTitle: "Lab 1 (Sim-03) · 真实 RVQ/FSQ 量化与梅尔失真实验室",
+      v2Title: "🎧 真实人声对比听诊条（Audio Pack v2）",
+      v2Desc: "把上方合成量化实验与真实人声对照试听：感受 3.20 s 咖啡馆四声与自纠正母源、+5 dB 噪声叠加及高频齿擦音（4–8 kHz 占 35.7%）对编解码码率的真实压力。",
+      v2Clip1Cap: "1. 3.20 s 咖啡馆中文清晰母源（含四声与擦音）",
+      v2Clip1Meta: "「请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。」",
+      v2Clip2Cap: "2. 3.20 s 咖啡馆 +5 dB SNR 噪声真混音",
+      v2Clip2Meta: "共享增益混入真实餐厅人声底噪，低码率码本最先被背景噪点耗尽。",
+      v2Clip3Cap: "3. 密集齿擦音探针（4–8 kHz 高频能量 35.7%）",
+      v2Clip3Meta: "「四十四只石狮子守在十字街头……」用于听辨编解码高频模糊与金属感。",
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       audBarAria: "试听通道切换",
@@ -1611,6 +1644,14 @@ const Lab1 = (function () {
     },
     en: {
       pageTitle: "Lab 1 (Sim-03) · Real RVQ & FSQ Quantization and Mel Distortion Lab",
+      v2Title: "🎧 Real Speech Comparison Strip (Audio Pack v2)",
+      v2Desc: "Audition real speech alongside the synthetic RVQ probe above: compare the 3.20 s tonal Hero Clip, +5 dB cafe babble mix, and dense sibilants (35.7% energy in 4-8 kHz).",
+      v2Clip1Cap: "1. 3.20 s Mandarin Cafe Clean Hero Clip (4 tones + sibilants)",
+      v2Clip1Meta: "Tonal Mandarin utterance with digits, fricative pause, and mid-sentence self-correction.",
+      v2Clip2Cap: "2. 3.20 s Cafe Babble Mixture (+5 dB SNR, shared gain)",
+      v2Clip2Meta: "Real restaurant babble mixed at +5 dB SNR; shows how noise consumes low-bitrate codebook capacity.",
+      v2Clip3Cap: "3. Dense Sibilant Probe (35.7% energy in 4-8 kHz)",
+      v2Clip3Meta: "Broadcast-grade s/sh/x fricative tongue-twister for auditing high-frequency codec blur.",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       audBarAria: "Audition channel selector",

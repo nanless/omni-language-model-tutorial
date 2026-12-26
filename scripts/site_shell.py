@@ -2,7 +2,7 @@
 """Shared frontend shell & asset bundler for the offline course website (`site/` and `site_en/`).
 
 Provides the unified API consumed by `scripts/build_site.py`, `scripts/build_site_en.py`,
-and standalone pages (`glossary.html`, `ecosystem.html`):
+and standalone pages (`labs.html`, `glossary.html`, `ecosystem.html`):
     - `copy_site_assets(site_dir, rel_prefix)`
     - `render_topbar(active_tab, lang, rel_prefix, ...)`
     - `site_head_links(rel_prefix, ...)`
@@ -13,15 +13,21 @@ from __future__ import annotations
 
 from html import escape
 from pathlib import Path
-import re
 import shutil
-
-from scripts.manifest_utils import load_manifest
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_ASSETS_SRC = Path(__file__).resolve().parent / "site_assets"
 SITE_ASSET_FILES: tuple[str, ...] = ("site.css", "site.js", "highlight.js")
 GITHUB_REPO_URL = "https://github.com/nanless/omni-language-model-tutorial"
+
+_SEARCH_ICON_SVG = (
+    '<svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" '
+    'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="7" cy="7" r="4.8"/>'
+    '<path d="M10.7 10.7 14 14"/></svg>'
+)
+
 _GITHUB_ICON_SVG = (
     '<svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" '
     'fill="currentColor" aria-hidden="true">'
@@ -34,13 +40,19 @@ _GITHUB_ICON_SVG = (
     '8c0-4.42-3.58-8-8-8z"/></svg>'
 )
 
-# Pre-paint anti-FOUC theme & beginner-mode bootstrap (tiny inline snippet)
+# Pre-paint anti-FOUC theme & reading-depth bootstrap (tiny inline snippet)
 _THEME_PREPAINT_JS = (
     "(function(){try{"
     "var t=localStorage.getItem('omni_tutorial_theme');"
     "if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;"
-    "if(localStorage.getItem('omni_tutorial_beginner')==='1')"
-    "document.documentElement.classList.add('beginner-mode');"
+    "var d='';"
+    "var raw=localStorage.getItem('omni_progress_v1');"
+    "if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}"
+    "if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';"
+    "if(d==='beginner'||d==='delta'||d==='full'){"
+    "document.documentElement.dataset.readingDepth=d;"
+    "if(d==='beginner')document.documentElement.classList.add('beginner-mode');"
+    "}"
     "}catch(e){}})();"
 )
 
@@ -82,22 +94,6 @@ def copy_site_assets(site_dir: str | Path, rel_prefix: str = "") -> list[Path]:
     return written
 
 
-def _hb_code(hb: dict, idx: int) -> str:
-    hb_id = str(hb.get("id", "")).strip()
-    m = re.match(r"^hb(\d+)$", hb_id, re.I)
-    if m:
-        return f"HB-{int(m.group(1)):02d}"
-    return f"HB-{idx:02d}"
-
-
-def _clean_item_title(entry: dict, *, english: bool, code: str) -> str:
-    raw = str(entry.get("title_en" if english else "title_zh") or entry.get("title") or code).strip()
-    cleaned = re.sub(rf"^{re.escape(code)}\s*[·:：—–-]?\s*", "", raw, flags=re.I)
-    if not english:
-        cleaned = re.sub(r"^手册\s*0?\d+\s*[·:：—–-]?\s*", "", cleaned)
-    return cleaned or raw
-
-
 def render_topbar(
     active_tab: str = "home",
     lang: str = "zh",
@@ -107,128 +103,81 @@ def render_topbar(
     counterpart_href: str | None = None,
     current_html: str = "",
 ) -> str:
-    """Render the unified 5-item top navigation bar.
+    """Render the streamlined v2.0 5-entry top navigation bar.
 
-    Chinese left navigation strictly contains 5 items / 17 CJK characters:
-        `首页` | `实战手册 ▾` | `实验室 ▾` | `生态图谱` | `术语词典`
+    Primary left navigation strictly contains 5 direct entries:
+        ZH: `首页` (index.html) | `课程大纲` (00_overview.html) | `实验室` (labs.html) |
+            `生态选型` (ecosystem.html) | `术语问答` (glossary.html)
+        EN: `Home` | `Syllabus` | `Labs` | `Ecosystem` | `Glossary`
     Right controls:
-        `全文搜索 /` | `GitHub` | `EN` (or `ZH`) | `暗黑` | `新手模式`
+        `搜索/提问 /` | `EN`/`ZH` | `暗黑`/`Dark` | `GitHub`
     """
+    _ = manifest
     english = str(lang).lower().startswith("en")
     prefix = _norm_prefix(rel_prefix)
     repo_prefix = f"{prefix}../"
-    data = manifest if manifest is not None else load_manifest()
     active = str(active_tab or "").strip().lower()
+    cur_page = str(current_html or "").strip().lower()
 
     if counterpart_href is None:
         other_site = "site" if english else "site_en"
         target_name = current_html or "index.html"
         counterpart_href = f"{repo_prefix}{other_site}/{target_name}"
 
-    lab_query = "?lang=en" if english else ""
-
     if english:
         nav_aria = "Primary navigation"
         rail_label = "Menu"
         home_lbl = "Home"
-        hb_lbl = "Handbooks"
-        hb_aria = "Research handbooks menu"
-        lab_lbl = "Labs"
-        lab_aria = "Interactive browser labs menu"
+        overview_lbl = "Syllabus"
+        labs_lbl = "Labs"
         eco_lbl = "Ecosystem"
         gloss_lbl = "Glossary"
-        search_lbl = "Search"
-        search_aria = "Open offline full-text search (shortcut / or Ctrl+K)"
+        search_lbl = "Search / Q&A"
+        search_aria = "Open offline full-text search and Q&A (shortcut / or Ctrl+K)"
         lang_lbl = "ZH"
         lang_code = "zh-CN"
         lang_aria = "Switch to Chinese edition"
         dark_lbl = "Dark"
         dark_aria = "Toggle dark theme"
-        beginner_lbl = "Beginner"
-        beginner_aria = "Toggle beginner concise mode"
         github_aria = "Open GitHub repository (opens in a new tab)"
     else:
         nav_aria = "主导航"
         rail_label = "目录"
         home_lbl = "首页"
-        hb_lbl = "实战手册"
-        hb_aria = "实战手册菜单"
-        lab_lbl = "实验室"
-        lab_aria = "交互实验室菜单"
-        eco_lbl = "生态图谱"
-        gloss_lbl = "术语词典"
-        search_lbl = "全文搜索"
-        search_aria = "打开离线全文搜索（快捷键 / 或 Ctrl+K）"
+        overview_lbl = "课程大纲"
+        labs_lbl = "实验室"
+        eco_lbl = "生态选型"
+        gloss_lbl = "术语问答"
+        search_lbl = "搜索/提问"
+        search_aria = "打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）"
         lang_lbl = "EN"
         lang_code = "en"
         lang_aria = "切换到英文版"
         dark_lbl = "暗黑"
         dark_aria = "切换暗黑模式"
-        beginner_lbl = "新手模式"
-        beginner_aria = "切换新手精简 / 完整推导模式"
         github_aria = "打开 GitHub 开源仓库（新标签页）"
 
-    in_research = prefix == "../"
-    hb_items: list[str] = []
-    for idx, hb in enumerate(data.get("research_handbooks", [])):
-        if not hb.get("authored"):
-            continue
-        hb_html = str(hb["html"])
-        href = hb_html if in_research else f"{prefix}research/{hb_html}"
-        code = _hb_code(hb, idx)
-        title = _clean_item_title(hb, english=english, code=code)
-        cur_attr = ' aria-current="page"' if (active == "handbooks" and current_html == hb_html) else ""
-        hb_items.append(
-            f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}"{cur_attr}>'
-            f'<span class="topnav-badge">{escape(code)}</span>'
-            f'<span class="topnav-item-title">{escape(title)}</span></a>'
-        )
+    if not active:
+        if cur_page == "index.html":
+            active = "home"
+        elif cur_page == "00_overview.html":
+            active = "overview"
+        elif cur_page == "labs.html":
+            active = "labs"
+        elif cur_page == "ecosystem.html":
+            active = "ecosystem"
+        elif cur_page == "glossary.html":
+            active = "glossary"
 
-    lab_items: list[str] = []
-    full_labs = [lab for lab in data.get("browser_labs", []) if lab.get("authored") is not False]
-    micro_sims = [sim for sim in data.get("micro_simulators", []) if sim.get("authored") is not False]
-    grp_style_first = (
-        "padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;"
-        "color:var(--ink-3);text-transform:uppercase;"
-    )
-    grp_style_next = (
-        grp_style_first
-        + "margin-top:5px;padding-top:7px;border-top:1px solid var(--line);"
-    )
-    if full_labs:
-        full_lbl = f"Full Browser Labs ({len(full_labs)})" if english else f"综合浏览器实验室（{len(full_labs)}）"
-        lab_items.append(f'<div class="topnav-menu-group" role="presentation" style="{grp_style_first}">{escape(full_lbl)}</div>')
-        for idx, lab in enumerate(full_labs, start=1):
-            lab_file = str(lab["file"]).lstrip("/")
-            href = f"{repo_prefix}{lab_file}{lab_query}"
-            code = f"Lab {idx}"
-            title = _clean_item_title(lab, english=english, code=code)
-            title = re.sub(rf"^(?:Lab\s*0?{idx}|实验室\s*0?{idx})\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
-            lab_items.append(
-                f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
-                f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
-                f'<span class="topnav-item-title">{escape(title)}</span></a>'
-            )
-    if micro_sims:
-        sim_lbl = f"Chapter Micro-Simulators ({len(micro_sims)})" if english else f"章节微模拟器（{len(micro_sims)}）"
-        lab_items.append(f'<div class="topnav-menu-group" role="presentation" style="{grp_style_next}">{escape(sim_lbl)}</div>')
-        for idx, sim in enumerate(micro_sims, start=1):
-            sim_file = str(sim["file"]).lstrip("/")
-            href = f"{repo_prefix}{sim_file}{lab_query}"
-            code = str(sim.get("badge") or f"Sim-{idx:02d}").strip()
-            title = _clean_item_title(sim, english=english, code=code)
-            title = re.sub(r"^Sim[-\s]*0?\d+\s*[·:：—–-]?\s*", "", title, flags=re.I) or title
-            lab_items.append(
-                f'<a class="topnav-menu-item" role="menuitem" href="{escape(href)}">'
-                f'<span class="topnav-badge topnav-badge--lab">{escape(code)}</span>'
-                f'<span class="topnav-item-title">{escape(title)}</span></a>'
-            )
+    def _is_active(name: str) -> bool:
+        if name == "overview":
+            return active in ("overview", "syllabus", "curriculum")
+        return active == name
 
-    def _tab_cls(name: str) -> str:
-        return " is-active" if active == name else ""
-
-    def _page_aria(name: str) -> str:
-        return ' aria-current="page"' if active == name else ""
+    def _tab_attrs(name: str) -> str:
+        if _is_active(name):
+            return ' class="topnav-link is-active" aria-current="page"'
+        return ' class="topnav-link"'
 
     return (
         '<header class="site-topbar">'
@@ -236,38 +185,25 @@ def render_topbar(
         '<div class="topnav-left">'
         f'<button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">{escape(rail_label)}</button>'
         '<div class="topnav-links">'
-        f'<a class="topnav-link{_tab_cls("home")}" href="{escape(prefix + "index.html")}"{_page_aria("home")}>'
-        f'<span>{escape(home_lbl)}</span></a>'
-        f'<details class="topnav-dropdown{_tab_cls("handbooks")}" data-topnav-menu="handbooks">'
-        f'<summary class="topnav-btn" aria-label="{escape(hb_aria)}">'
-        f'<span>{escape(hb_lbl)}</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary>'
-        f'<div class="topnav-menu" role="menu">{"".join(hb_items)}</div>'
-        "</details>"
-        f'<details class="topnav-dropdown{_tab_cls("labs")}" data-topnav-menu="labs">'
-        f'<summary class="topnav-btn" aria-label="{escape(lab_aria)}">'
-        f'<span>{escape(lab_lbl)}</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary>'
-        f'<div class="topnav-menu" role="menu">{"".join(lab_items)}</div>'
-        "</details>"
-        f'<a class="topnav-link{_tab_cls("ecosystem")}" href="{escape(prefix + "ecosystem.html")}"{_page_aria("ecosystem")}>'
-        f'<span>{escape(eco_lbl)}</span></a>'
-        f'<a class="topnav-link{_tab_cls("glossary")}" href="{escape(prefix + "glossary.html")}"{_page_aria("glossary")}>'
-        f'<span>{escape(gloss_lbl)}</span></a>'
+        f'<a{_tab_attrs("home")} href="{escape(prefix + "index.html")}"><span>{escape(home_lbl)}</span></a>'
+        f'<a{_tab_attrs("overview")} href="{escape(prefix + "00_overview.html")}"><span>{escape(overview_lbl)}</span></a>'
+        f'<a{_tab_attrs("labs")} href="{escape(prefix + "labs.html")}"><span>{escape(labs_lbl)}</span></a>'
+        f'<a{_tab_attrs("ecosystem")} href="{escape(prefix + "ecosystem.html")}"><span>{escape(eco_lbl)}</span></a>'
+        f'<a{_tab_attrs("glossary")} href="{escape(prefix + "glossary.html")}"><span>{escape(gloss_lbl)}</span></a>'
         "</div>"
         "</div>"
         '<div class="topnav-actions">'
         '<button type="button" class="topnav-search-btn" data-open-omni-search '
         f'aria-label="{escape(search_aria)}" aria-haspopup="dialog">'
-        f'<span>{escape(search_lbl)}</span> <kbd>/</kbd></button>'
-        f'<a class="topnav-github" href="{escape(GITHUB_REPO_URL)}" target="_blank" '
-        f'rel="noopener noreferrer" aria-label="{escape(github_aria)}" title="GitHub">'
-        f'{_GITHUB_ICON_SVG}<span class="topnav-github-label">GitHub</span></a>'
+        f'{_SEARCH_ICON_SVG}<span>{escape(search_lbl)}</span> <kbd>/</kbd></button>'
         f'<a class="topnav-lang" href="{escape(counterpart_href)}" '
         f'lang="{escape(lang_code)}" hreflang="{escape(lang_code)}" '
         f'aria-label="{escape(lang_aria)}">{escape(lang_lbl)}</a>'
         f'<button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" '
         f'aria-label="{escape(dark_aria)}">{escape(dark_lbl)}</button>'
-        f'<button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" '
-        f'aria-label="{escape(beginner_aria)}">{escape(beginner_lbl)}</button>'
+        f'<a class="topnav-github" href="{escape(GITHUB_REPO_URL)}" target="_blank" '
+        f'rel="noopener noreferrer" aria-label="{escape(github_aria)}" title="GitHub">'
+        f'{_GITHUB_ICON_SVG}<span class="topnav-github-label">GitHub</span></a>'
         "</div>"
         "</nav>"
         "</header>"
@@ -314,22 +250,45 @@ def site_body_scripts(
 
 
 def render_page_tools_bar(lang: str = "zh") -> str:
-    """Render the page-top beginner-mode notice banner and 'Expand/Collapse derivations' button."""
+    """Render the chapter-top 3-tier reading depth capsule, status notice, and derivation toggle."""
     english = str(lang).lower().startswith("en")
     if english:
-        banner_txt = "Beginner concise mode active: advanced proofs and extended readings are hidden."
-        switch_txt = "Show full derivations"
+        bar_aria = "Reading depth and page tools"
+        depth_lbl = "Reading Depth"
+        group_aria = "Select reading depth tier"
+        opt_beginner = "Foundations"
+        opt_delta = "LLM Delta"
+        opt_full = "Full Research"
+        banner_txt = "Foundations mode active: advanced derivations and extended readings are collapsed."
+        switch_txt = "Switch to Full Research"
         proof_txt = "Expand derivations"
     else:
-        banner_txt = "当前为新手精简模式：已隐藏高阶推导证明与扩展阅读，可随时切回完整视图。"
-        switch_txt = "切回完整推导"
+        bar_aria = "阅读深度与页面工具"
+        depth_lbl = "阅读深度"
+        group_aria = "切换阅读深度档位"
+        opt_beginner = "零基础精读"
+        opt_delta = "LLM 工程师 Delta"
+        opt_full = "研究全量"
+        banner_txt = "当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。"
+        switch_txt = "切回研究全量"
         proof_txt = "展开本页推导"
+
     return (
-        '<div class="beginner-banner" role="status">'
-        f"<span>{escape(banner_txt)}</span>"
-        f'<button type="button" class="page-tool-btn" data-toggle-beginner>{escape(switch_txt)}</button>'
+        f'<div class="page-tools-bar" role="region" aria-label="{escape(bar_aria)}">'
+        '<div class="reading-depth-bar">'
+        f'<span class="reading-depth-label">{escape(depth_lbl)}</span>'
+        f'<div class="depth-capsule" role="radiogroup" aria-label="{escape(group_aria)}">'
+        f'<button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">{escape(opt_beginner)}</button>'
+        f'<button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">{escape(opt_delta)}</button>'
+        f'<button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">{escape(opt_full)}</button>'
+        "</div>"
         "</div>"
         '<div class="page-tools-inline">'
         f'<button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">{escape(proof_txt)}</button>'
+        "</div>"
+        "</div>"
+        '<div class="beginner-banner depth-banner" role="status">'
+        f'<span class="depth-banner-text">{escape(banner_txt)}</span>'
+        f'<button type="button" class="page-tool-btn" data-reading-depth-reset="full">{escape(switch_txt)}</button>'
         "</div>"
     )

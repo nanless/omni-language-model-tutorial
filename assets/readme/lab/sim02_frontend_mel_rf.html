@@ -162,7 +162,7 @@
     <p class="sub" data-i18n="intro">精确复刻第 2 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" data-aria-zh="3 步引导探索" data-aria-en="3-step guided exploration" id="guideCard">
+  <div class="guide-card" aria-label="3 步引导探索" data-aria-zh="3 步引导探索" data-aria-en="3-step guided exploration" id="guideCard">
     <p class="guide-title" data-i18n="guideTitle">3 步引导探索（2 分钟看懂前端梅尔归一化与流式前瞻）</p>
     <div class="guide-grid">
       <div class="guide-step">
@@ -466,6 +466,32 @@
       </details>
     </section>
   </div>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实人声对比听诊条（Audio Pack v2 · 高频擦音与梅尔前端）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+    </div>
+    <div class="vol-warn" style="margin:.35rem 0 .45rem" data-i18n="v2VolWarn">🔊 音量安全提示：请先调低音量再试听。所有音频禁用自动播放（preload="none"）。</div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">对比密集高频擦音与咖啡馆噪声混合语音：体会为什么 HTK 单位峰在 4–8 kHz 宽频带会成倍放大擦音/白噪能量，而 Slaney 单位面积归一化可保持频谱斜率平坦。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2SibZhCap">1. 中文密集齿擦音（4–8 kHz 占比 35.7%）</p>
+        <p class="v2-audio-meta" data-i18n="v2SibZhMeta">「四十四只石狮子守在十字街头……」集中检验梅尔高频区权重差异。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/broadcast_sibilant_zh.wav" aria-label="中文密集齿擦音" data-aria-zh="中文密集齿擦音" data-aria-en="Dense Mandarin sibilant speech clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2SibEnCap">2. 英文密集齿擦音（4–8 kHz 占比 22.7%）</p>
+        <p class="v2-audio-meta" data-i18n="v2SibEnMeta">"Sixty-six crisp silver scissors swiftly slice silky satin sheets..."</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/broadcast_sibilant_en.wav" aria-label="英文密集齿擦音" data-aria-zh="英文密集齿擦音" data-aria-en="Dense English sibilant speech clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2CafeCap">3. 3.20 s 咖啡馆 +10 dB SNR 真人声混音</p>
+        <p class="v2-audio-meta" data-i18n="v2CafeMeta">含持续宽带背景杂音，对照观察前端滤波与因果卷积感受野的抗噪窗口。</p>
+        <audio controls preload="none" src="../../audio/v2/hero/hero_cafe_mix_snr10db.wav" aria-label="咖啡馆 +10 dB 真人声混音" data-aria-zh="咖啡馆 +10 dB 真人声混音" data-aria-en="3.20 s cafe speech mixture at +10 dB SNR"></audio>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script src="lab_core.js"></script>
@@ -833,6 +859,15 @@ const Sim02 = (function () {
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 互动微模拟器 Sim-02（第 2 章前端数学核）",
+      v2Title: "🎧 真实人声对比听诊条（Audio Pack v2 · 高频擦音与梅尔前端）",
+      v2VolWarn: "🔊 音量安全提示：请先调低音量再试听。所有音频禁用自动播放（preload=\"none\"）。",
+      v2Desc: "对比密集高频擦音与咖啡馆噪声混合语音：体会为什么 HTK 单位峰在 4–8 kHz 宽频带会成倍放大擦音/白噪能量，而 Slaney 单位面积归一化可保持频谱斜率平坦。",
+      v2SibZhCap: "1. 中文密集齿擦音（4–8 kHz 占比 35.7%）",
+      v2SibZhMeta: "「四十四只石狮子守在十字街头……」集中检验梅尔高频区权重差异。",
+      v2SibEnCap: "2. 英文密集齿擦音（4–8 kHz 占比 22.7%）",
+      v2SibEnMeta: "\"Sixty-six crisp silver scissors swiftly slice silky satin sheets...\"",
+      v2CafeCap: "3. 3.20 s 咖啡馆 +10 dB SNR 真人声混音",
+      v2CafeMeta: "含持续宽带背景杂音，对照观察前端滤波与因果卷积感受野的抗噪窗口。",
       title: "HTK vs Slaney 梅尔滤波器组与因果扩张卷积感受野实验室",
       tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
       tierMeta: "对齐 codes/chapters/ch00/core/math_foundations.py & ch02/core/{stft_mel,receptive_field}.py",
@@ -914,6 +949,15 @@ const Sim02 = (function () {
       themeDark: "Dark",
       themeLight: "Light",
       kicker: "OMNI & SPEECH LM · INTERACTIVE SIMULATOR SIM-02 (CH 2 FRONT-END KERNEL)",
+      v2Title: "🎧 Real Speech Comparison Strip (Audio Pack v2 · Sibilants & Mel Front-End)",
+      v2VolWarn: "🔊 Volume Safety: Lower device volume before playing. Autoplay is disabled (preload=\"none\").",
+      v2Desc: "Compare dense high-frequency sibilants and cafe-noise speech to hear why HTK unit-peak triangles tilt 4-8 kHz energy upward while Slaney unit-area normalization preserves flat spectral balance.",
+      v2SibZhCap: "1. Dense Mandarin Sibilants (35.7% energy in 4-8 kHz)",
+      v2SibZhMeta: "High-density s/sh/x fricatives probing upper Mel filterbank bandwidth weighting.",
+      v2SibEnCap: "2. Dense English Sibilants (22.7% energy in 4-8 kHz)",
+      v2SibEnMeta: "\"Sixty-six crisp silver scissors swiftly slice silky satin sheets...\"",
+      v2CafeCap: "3. 3.20 s Cafe Babble Mixture (+10 dB SNR)",
+      v2CafeMeta: "Broadband restaurant babble showing why front-end filtering and causal RF span matter.",
       title: "HTK vs Slaney Mel Filterbank & Causal Dilated Conv RF Lab",
       tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
       tierMeta: "Exact match to codes/chapters/ch00/core/math_foundations.py & ch02/core/{stft_mel,receptive_field}.py",
@@ -1797,6 +1841,10 @@ const Sim02 = (function () {
   applyLang();
   updateMel();
   updateRf();
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(["mel", "rf"], { htk: "mel", slaney: "mel", filterbank: "mel", conv: "rf", receptive: "rf" }, "mel")
+    : "mel";
+  if (initialTab !== "mel") switchTab(initialTab);
 })();
 </script>
 </body>

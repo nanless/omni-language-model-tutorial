@@ -715,6 +715,14 @@
           </div>
           <div class="formula-strip" id="formulaA">f_alias = |6500 - 1×8000| = 1500 Hz</div>
         </div>
+
+        <div class="ctrl-card">
+          <div class="vol-warn" style="margin-top:0" data-i18n="aliasVolWarn">🔊 音量安全提示：请先调低音量再试听。本页绝不自动播放；点击按钮用 WebAudio 依次播放真实高频 f_0 与折返混叠纯音 f_alias（15 ms 淡入淡出防爆音，约 1.6 s 后自动停止）。</div>
+          <div class="preset-row" style="margin-top:0.42rem;align-items:center">
+            <button id="btnPlayAliasAudio" type="button" class="btn-webaudio" aria-pressed="false" data-i18n="btnPlayAlias">▶ 听原始高频 vs 降采样混叠怪音</button>
+          </div>
+          <p class="slider-hint" id="aliasAudioStatus" aria-live="polite" data-i18n="aliasAudioIdle">点击上方按钮对比原波频率与混叠折返后的实际听感音高。</p>
+        </div>
       </div>
 
       <div class="sim-stage">
@@ -1496,6 +1504,10 @@ const Sim01Core = (function () {
       presetASafe: "安全语音 (1.5k @ 16k, 16-bit)",
       presetANyq: "奈奎斯特死角 (4k @ 8k)",
       presetAQuant: "粗糙 3-bit 噪底 (1.5k @ 16k)",
+      aliasVolWarn: "🔊 音量安全提示：请先调低音量再试听。本页绝不自动播放；点击按钮用 WebAudio 依次播放真实高频 f_0 与折返混叠纯音 f_alias（15 ms 淡入淡出防爆音，约 1.6 s 后自动停止）。",
+      btnPlayAlias: "▶ 听原始高频 vs 降采样混叠怪音",
+      btnStopAlias: "■ 停止混叠纯音试听",
+      aliasAudioIdle: "点击上方按钮对比原波频率与混叠折返后的实际听感音高。",
       kpiNyqLbl: "折叠频率",
       kpiAliasLbl: "精确混叠频率",
       kpiSqnrMeasLbl: "实测信号 SQNR",
@@ -1618,6 +1630,10 @@ const Sim01Core = (function () {
       presetASafe: "Safe Speech (1.5k @ 16k, 16-bit)",
       presetANyq: "Nyquist Null (4k @ 8k)",
       presetAQuant: "Coarse 3-bit Floor (1.5k @ 16k)",
+      aliasVolWarn: "🔊 Volume Safety: Lower device volume first. Zero autoplay; clicking plays true f_0 then aliased f_alias via WebAudio (15 ms fade-in/out, auto-stops in ~1.6 s).",
+      btnPlayAlias: "▶ Listen: True High-Freq vs. Aliased Tone",
+      btnStopAlias: "■ Stop Aliasing Tone Audition",
+      aliasAudioIdle: "Click above to hear the true pitch f_0 followed by the folded aliased pitch f_alias.",
       kpiNyqLbl: "Folding limit",
       kpiAliasLbl: "Exact aliased freq",
       kpiSqnrMeasLbl: "Measured SQNR",
@@ -1845,6 +1861,7 @@ const Sim01Core = (function () {
 
     syncSiteLinks(state.lang);
     updateThemeLabels();
+    if (typeof syncAliasAudioUi === "function") syncAliasAudioUi();
   }
 
   function updateThemeLabels() {
@@ -2783,10 +2800,11 @@ const Sim01Core = (function () {
     $("langBtn").addEventListener("click", toggleLang);
     $("embedLangBtn").addEventListener("click", toggleLang);
 
-    const resetA = () => { state.a = { ...DEFAULTS.a }; renderModuleA(); };
+    const resetA = () => { stopAliasAudio(); state.a = { ...DEFAULTS.a }; renderModuleA(); };
     const resetB = () => { state.b = { ...DEFAULTS.b }; renderModuleB(); };
     const resetC = () => { state.c = { ...DEFAULTS.c }; renderModuleC(); };
     const resetAll = () => {
+      stopAliasAudio();
       state.a = { ...DEFAULTS.a };
       state.b = { ...DEFAULTS.b };
       state.c = { ...DEFAULTS.c };
@@ -2806,6 +2824,9 @@ const Sim01Core = (function () {
     $("presetASafe").addEventListener("click", () => { state.a = { f0: 1500, fs: 16000, bits: 16 }; renderModuleA(); });
     $("presetANyq").addEventListener("click", () => { state.a = { f0: 4000, fs: 8000, bits: 8 }; renderModuleA(); });
     $("presetAQuant").addEventListener("click", () => { state.a = { f0: 1500, fs: 16000, bits: 3 }; renderModuleA(); });
+    if ($("btnPlayAliasAudio")) {
+      $("btnPlayAliasAudio").addEventListener("click", toggleAliasAudio);
+    }
 
     $("sliderWinIdx").addEventListener("input", e => { state.b.winIdx = Number(e.target.value); renderModuleB(); });
     document.querySelectorAll("[data-win-idx]").forEach(btn => {
@@ -2865,6 +2886,93 @@ const Sim01Core = (function () {
   }
 
   // ========================================================================
+  // Lightweight Real WebAudio Aliasing Tone Audition (Click-only, 15ms fades)
+  // ========================================================================
+  let aliasAudioCtx = null;
+  let aliasAudioNodes = [];
+  let aliasAudioTimer = null;
+  let aliasPlaying = false;
+
+  function syncAliasAudioUi(customStatus) {
+    const btn = $("btnPlayAliasAudio");
+    const st = $("aliasAudioStatus");
+    const dict = I18N[state.lang];
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(aliasPlaying));
+      btn.classList.toggle("is-playing", aliasPlaying);
+      btn.textContent = aliasPlaying ? dict.btnStopAlias : dict.btnPlayAlias;
+    }
+    if (st) {
+      st.textContent = customStatus !== undefined ? customStatus : dict.aliasAudioIdle;
+    }
+  }
+
+  function stopAliasAudio() {
+    clearTimeout(aliasAudioTimer);
+    aliasAudioTimer = null;
+    aliasAudioNodes.forEach(n => {
+      try { if (typeof n.stop === "function") n.stop(); } catch (_) {}
+      try { if (typeof n.disconnect === "function") n.disconnect(); } catch (_) {}
+    });
+    aliasAudioNodes = [];
+    aliasPlaying = false;
+    syncAliasAudioUi();
+  }
+
+  function playToneSegment(ctx, freqHz, startT, durS, gainLevel) {
+    if (!Number.isFinite(freqHz) || freqHz <= 20 || gainLevel <= 0) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freqHz;
+    const fade = 0.015;
+    if (g.gain && typeof g.gain.setValueAtTime === "function") {
+      g.gain.setValueAtTime(0.0001, startT);
+      g.gain.linearRampToValueAtTime(gainLevel, startT + fade);
+      g.gain.setValueAtTime(gainLevel, startT + Math.max(fade, durS - fade));
+      g.gain.linearRampToValueAtTime(0.0001, startT + durS);
+    } else if (g.gain) {
+      g.gain.value = gainLevel;
+    }
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(startT);
+    osc.stop(startT + durS + 0.01);
+    aliasAudioNodes.push(osc, g);
+  }
+
+  function toggleAliasAudio() {
+    if (aliasPlaying) { stopAliasAudio(); return; }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!aliasAudioCtx) aliasAudioCtx = new AudioCtx();
+    if (typeof aliasAudioCtx.resume === "function") {
+      try { aliasAudioCtx.resume(); } catch (_) {}
+    }
+    const { f0, fs, bits } = state.a;
+    const al = Core.runSamplingExperiment(f0, fs, bits, 1024).alias;
+    const now = Number.isFinite(aliasAudioCtx.currentTime) ? aliasAudioCtx.currentTime + 0.03 : 0.03;
+    const segDur = 0.70;
+    const gap = 0.16;
+    const level = 0.14;
+    playToneSegment(aliasAudioCtx, f0, now, segDur, level);
+    if (!al.isNyquistEdge && al.fAlias > 20) {
+      playToneSegment(aliasAudioCtx, al.fAlias, now + segDur + gap, segDur, level);
+    }
+    aliasPlaying = true;
+    const isEn = state.lang === "en";
+    const msg = al.isNyquistEdge
+      ? (isEn
+          ? `Playing: ${f0} Hz original → Nyquist null silence (0 Hz; all samples = 0)...`
+          : `正在试听：原始 ${f0} Hz → 奈奎斯特死角静音（0 Hz，采样点全零）...`)
+      : (isEn
+          ? `Playing: ${f0} Hz original → ${Math.round(al.fAlias)} Hz ${al.isAliased ? "aliased ghost" : "alias-free"} (fs=${fs} Hz)...`
+          : `正在试听：原始 ${f0} Hz → ${Math.round(al.fAlias)} Hz ${al.isAliased ? "混叠怪音" : "无混叠原音"}（fs=${fs} Hz）...`);
+    syncAliasAudioUi(msg);
+    aliasAudioTimer = setTimeout(() => { stopAliasAudio(); }, Math.round((segDur * 2 + gap + 0.12) * 1000));
+  }
+
+  // ========================================================================
   // Initialization (URL params: ?lang=en|zh, ?embed=1, ?theme=dark|light, ?tab=all|a|b|c)
   // ========================================================================
   function detectInitialLang(params) {
@@ -2911,10 +3019,17 @@ const Sim01Core = (function () {
       });
     }
 
-    const qTab = (params.get("tab") || "").toLowerCase();
-    const tabAlias = { sampling: "a", fft: "a", stft: "b", rope: "c", a: "a", b: "b", c: "c", all: "all" };
-    if (qTab && tabAlias[qTab]) {
-      applyTab(tabAlias[qTab]);
+    const tabAlias = {
+      aliasing: "a", sampling: "a", fft: "a",
+      stft: "b", window: "b",
+      rope: "c", rotation: "c",
+      a: "a", b: "b", c: "c", all: "all"
+    };
+    const requestedTab = (hasLabCore && typeof window.LabCore.getRequestedTab === "function")
+      ? window.LabCore.getRequestedTab(["all", "a", "b", "c"], tabAlias, "")
+      : (tabAlias[(params.get("tab") || "").toLowerCase()] || "");
+    if (requestedTab) {
+      applyTab(requestedTab);
     } else if (state.embed) {
       applyTab("a");
     } else {

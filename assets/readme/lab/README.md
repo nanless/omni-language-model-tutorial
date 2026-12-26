@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-本目录包含全书全部 **14 枚**免安装、离线可运行、支持中英一键切换与浅/暗双主题的交互式浏览器工具：**6 个综合实验室（`Lab 1`–`Lab 6`）+ 8 枚章节微模拟器（`Sim-01`–`Sim-16`）**。全部工具均在浏览器本地完成确定性数学计算与 Canvas/SVG 绘图，不依赖后端服务器、GPU 或外部 CDN；含音频合成的 6 枚工具（Lab 1、3、4、5、6 与 Sim-16）均默认静音、不自动播放，并附带固定导出增益与音量安全提示。各工具配备顶部引导步骤、关键指标白话释义与一键触发的反例开关。
+本目录包含全书全部 **14 枚**免安装、离线可运行、支持中英一键切换、浅/暗双主题以及 `?embed=1&tab=<name>` 单概念聚焦嵌入的交互式浏览器工具：**6 个综合实验室（`Lab 1`–`Lab 6`）+ 8 枚章节微模拟器（`Sim-01`–`Sim-16`）**。全部工具均在浏览器本地完成确定性数学计算与 Canvas/SVG 绘图，不依赖后端服务器、GPU 或外部 CDN；含合成音频、实时 WebAudio 发声或随仓真实人声听诊条（Audio Pack v2）的 **9 枚**工具（Lab 1、3、4、5、6 与 Sim-01、02、13、16）均默认静音、禁用自动播放（静态 WAV 统一 `controls preload="none"`），并附带固定导出增益与音量安全提示。各工具在独立打开与 `?embed=1` 嵌入态下均保留引导提示（嵌入态自动收紧页眉并保留精简引导），并支持通过 `?tab=...` 直达聚焦子面板。
 
 > **建议体验顺序**：初次接触全模态音频的读者可先体验 **Lab 1**、**Lab 4** 与 **Sim-01**（★ 入门基础，各约 3 分钟），再按阅读进度进入各章专项微模拟器（**Sim-02 / 04 / 09 / 12 / 13 / 14 / 16**）与 **Lab 2 / Lab 3**（★★ 架构与生成），最后深入 **Lab 5 / Lab 6**（★★★ 对齐与部署）。
 
@@ -10,25 +10,25 @@
 
 | 实验室 | 难度 / 耗时 | 文件名 | 关联章节 | 核心实验、聚焦页签与一键反例 | 状态 |
 |---|---|---|---|---|---|
-| **Lab 1** | ★ 入门 · 3 分钟 | [`lab01_mel_rvq_codec.html`](lab01_mel_rvq_codec.html) | 入门前哨、第 2、3、20 章 | 真实 RVQ / FSQ 码本深度（$Q=1\sim 8$）码率失真听辨与残差频谱；反例：普通话四声轮廓在 $Q=1$ 极低码率下被拉平为阶梯 | 已发布 |
+| **Lab 1** | ★ 入门 · 3 分钟 | [`lab01_mel_rvq_codec.html`](lab01_mel_rvq_codec.html) | 入门前哨、第 2、3、20 章 | 真实 RVQ / FSQ 码本深度（$Q=1\sim 8$）码率失真听辨与残差频谱；接入 Audio Pack v2 真实咖啡馆/密集擦音对照听诊条；反例：普通话四声轮廓在 $Q=1$ 极低码率下被拉平为阶梯 | 已发布 |
 | **Lab 2** | ★★ 进阶 · 4 分钟 | [`lab02_delay_pattern_tmrope.html`](lab02_delay_pattern_tmrope.html) | 第 6 章 | 六种多流自回归与音视频同步排布（Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 40 ms & Qwen3 80 ms 3D TMRoPE）；反例：10 分钟 75 Hz × 8 码本展平引发 KV Cache 与步数暴涨 | 已发布 |
-| **Lab 3** | ★★ 进阶 · 4 分钟 | [`lab03_flow_matching_ode.html`](lab03_flow_matching_ode.html) | 第 5、8 章 | OT-CFM 直线流、弯曲扩散 VP-SDE 与 2 步 MeanFlow 蒸馏 ODE 求解及共振峰音频合成；反例 A：$w_{\mathrm{cfg}}=8.0$ 过冲金属削波；反例 B：2 步朴素 Euler 弯曲扩散坍缩 | 已发布 |
-| **Lab 4** | ★ 入门 · 3 分钟 | [`lab04_duplex_latency_bargein.html`](lab04_duplex_latency_bargein.html) | 入门前哨、第 9、10 章 | 级联管线（1150 ms）与原生全双工（320 ms）五态机、延迟瀑布、三轨实时计费与打断回滚追踪；反例：咖啡馆噪声叠加用户“嗯/对”回馈词误打断 | 已发布 |
-| **Lab 5** | ★★★ 深潜 · 5 分钟 | [`lab05_grpo_diffro_alignment.html`](lab05_grpo_diffro_alignment.html) | 第 13 章、附录 C（§23.1） | **Tab 1** 对照合成语音、代理 WER 与模拟自然度（DuplexPO 掩码仅隔离窗外位置对策略代理项的直接贡献，共享参数仍会更新）；**Tab 2** 观察 GRPO 同分组；**Tab 3** 比较 GSPO 与 GRPO 路由波动；**Tab 4** 调节 DiffRO 温度对比软采样与直通估计的偏差和方差 | 已发布 |
-| **Lab 6** | ★★★ 深潜 · 5 分钟 | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html) | 第 14、18 章、附录 C（§23.6） | **6A** 估算 H100 并发、调节激活峰度并对照 T-Mimi 表 2（50k 步混合精度 / 全 INT8 / 全 INT4 的 PESQ-WB 分别为 2.99 / 2.74 / 2.32），合成音演示蜂鸣失真；**6B** 拖动方位罗盘对照 AmbiX FOA 有功声强与双耳听感 | 已发布 |
+| **Lab 3** | ★★ 进阶 · 4 分钟 | [`lab03_flow_matching_ode.html`](lab03_flow_matching_ode.html) | 第 5、8 章 | OT-CFM 直线流、弯曲扩散 VP-SDE 与 2 步 MeanFlow 蒸馏 ODE 求解及共振峰音频合成；接入 Audio Pack v2 同句四情真实人声听诊条；反例 A：$w_{\mathrm{cfg}}=8.0$ 过冲金属削波；反例 B：2 步朴素 Euler 弯曲扩散坍缩 | 已发布 |
+| **Lab 4** | ★ 入门 · 3 分钟 | [`lab04_duplex_latency_bargein.html`](lab04_duplex_latency_bargein.html) | 入门前哨、第 9、10 章 | 级联管线（1150 ms）与原生全双工（320 ms）五态机、延迟瀑布、三轨实时计费与打断回滚追踪；接入 Audio Pack v2 立体声回馈词/抢话/回声自打断听诊条；反例：咖啡馆噪声叠加用户“嗯/对”回馈词误打断 | 已发布 |
+| **Lab 5** | ★★★ 深潜 · 5 分钟 | [`lab05_grpo_diffro_alignment.html`](lab05_grpo_diffro_alignment.html) | 第 13 章、附录 C（§23.1） | **Tab 1** 对照合成语音、代理 WER 与模拟自然度并接入 Audio Pack v2 中英文同句真诚 vs 反讽听诊条；**Tab 2** 观察 GRPO 同分组；**Tab 3** 比较 GSPO 与 GRPO 路由波动；**Tab 4** 调节 DiffRO 温度对比软采样与直通估计（支持 `?tab=wer\|grpo\|gspo\|diffro`） | 已发布 |
+| **Lab 6** | ★★★ 深潜 · 5 分钟 | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html) | 第 14、18 章、附录 C（§23.6） | **6A** 估算 H100 并发、调节激活峰度并对照 T-Mimi 表 2（50k 步混合精度 / 全 INT8 / 全 INT4 的 PESQ-WB 分别为 2.99 / 2.74 / 2.32）；**6B** 拖动方位罗盘实时触发 WebAudio StereoPanner / ITD-ILD 双耳方位移动与单声道坍缩（支持 `?tab=6a\|6b`） | 已发布 |
 
 ## 二、8 枚章节微模拟器（`sim01`–`sim16`）
 
 | 微模拟器 | 难度 / 耗时 | 文件名 | 关联章节 | 核心数学核与交互反例 | 状态 |
 |---|---|---|---|---|---|
-| **Sim-01** | ★ 入门 · 3 分钟 | [`sim01_math_sampling_stft_rope.html`](sim01_math_sampling_stft_rope.html) | 第 0 章（数学基石） | 真实 Radix-2 FFT 采样混叠与均匀量化、周期 Hann 窗 STFT 时频权衡、RoPE 复平面旋转矩阵（对齐 `codes/chapters/ch00/core/math_foundations.py`） | 已发布 |
-| **Sim-02** | ★★ 进阶 · 3 分钟 | [`sim02_frontend_mel_rf.html`](sim02_frontend_mel_rf.html) | 第 2 章 | HTK 单位峰与 Slaney 单位面积梅尔滤波器组对比及白噪声高频倾斜效应；多层因果/居中/空洞 Conv1D 精确感受野与前瞻延迟 | 已发布 |
-| **Sim-04** | ★★ 进阶 · 4 分钟 | [`sim04_ctc_rnnt_lattice.html`](sim04_ctc_rnnt_lattice.html) | 第 4 章 | 对数域 CTC 前向-后向精确 DP（空白 $\varepsilon$ 分隔重复字母）与二维 $(t, u)$ RNN-T / TDT 跨帧跳步格点规划；反例：极速说话 $U > T$ 下 CTC 归零而 RNN-T 可行 | 已发布 |
-| **Sim-09** | ★★ 进阶 · 4 分钟 | [`sim09_data_mix_replay.html`](sim09_data_mix_replay.html) | 第 11、12 章 | 温度缩放五域混合 $p_i \propto D_i^{1/T_{\mathrm{mix}}}$ 与香农有效熵、闭式文本回放防遗忘 ODE 与式 (11-10) 漂移上界、长语音 DPO 长度偏置翻号与 SimPO 长度归一化对照 | 已发布 |
+| **Sim-01** | ★ 入门 · 3 分钟 | [`sim01_math_sampling_stft_rope.html`](sim01_math_sampling_stft_rope.html) | 第 0 章（数学基石） | 真实 Radix-2 FFT 采样混叠与均匀量化（附 WebAudio 原始高频 vs 混叠怪音试听）、周期 Hann 窗 STFT 时频权衡、RoPE 复平面旋转矩阵（支持 `?tab=all\|a\|b\|c`） | 已发布 |
+| **Sim-02** | ★★ 进阶 · 3 分钟 | [`sim02_frontend_mel_rf.html`](sim02_frontend_mel_rf.html) | 第 2 章 | HTK 单位峰与 Slaney 单位面积梅尔滤波器组对比及白噪声高频倾斜效应；接入 Audio Pack v2 中英文密集擦音与咖啡馆噪声听诊条；多层因果/居中/空洞 Conv1D 精确感受野（支持 `?tab=mel\|rf`） | 已发布 |
+| **Sim-04** | ★★ 进阶 · 4 分钟 | [`sim04_ctc_rnnt_lattice.html`](sim04_ctc_rnnt_lattice.html) | 第 4 章 | 对数域 CTC 前向-后向精确 DP（空白 $\varepsilon$ 分隔重复字母）与二维 $(t, u)$ RNN-T / TDT 跨帧跳步格点规划；反例：极速说话 $U > T$ 下 CTC 归零而 RNN-T 可行（支持 `?tab=ctc\|rnnt`） | 已发布 |
+| **Sim-09** | ★★ 进阶 · 4 分钟 | [`sim09_data_mix_replay.html`](sim09_data_mix_replay.html) | 第 11、12 章 | 温度缩放五域混合 $p_i \propto D_i^{1/T_{\mathrm{mix}}}$ 与香农有效熵、闭式文本回放防遗忘 ODE 与式 (11-10) 漂移上界、长语音 DPO 长度偏置翻号与 SimPO 对照（支持 `?tab=mix\|replay\|dpo`） | 已发布 |
 | **Sim-12** | ★ 入门 · 3 分钟 | [`sim12_wer_cer_mer_diff.html`](sim12_wer_cer_mer_diff.html) | 第 15 章 | 6 枚独立文本归一化开关与精确 Wagner-Fischer Levenshtein DP 逐词对齐，实时拆解 WER / CER / 中英混说 MER；反例：单边归一化制造幽灵错误 | 已发布 |
-| **Sim-13** | ★★ 进阶 · 4 分钟 | [`sim13_watermark_privacy.html`](sim13_watermark_privacy.html) | 第 16 章 | 三代音频水印精确二项检验 $p$ 值与香农容量（式 16-12）及 Deepfake-Eval-2024 野外压测、McAdams 共振峰极角弯曲（式 16-14～16-15）、2026-12-25 全球音频 AI 合规决策表 | 已发布 |
-| **Sim-14** | ★★★ 深潜 · 4 分钟 | [`sim14_masked_diffusion_lm.html`](sim14_masked_diffusion_lm.html) | 第 17 章 | 吸收态掩码离散扩散（MDLM）并行解蔽与 $1/\tau$ 考分恒等拉平（2.7726 nats）、$\sigma$-VAE 单路 1 kbps 严带 $[0.1414, 0.25]$ 与高维带宽检核 | 已发布 |
-| **Sim-16** | ★★ 进阶 · 4 分钟 | [`sim16_av_lipsync_estop.html`](sim16_av_lipsync_estop.html) | 第 19 章 | ITU-R BT.1359-1 / EBU R37 非对称音画同步容忍窗与手动触发光声节拍演示、具身机器人语音急停阻尼净空与 25→90 Hz 重采样抖动测算 | 已发布 |
+| **Sim-13** | ★★ 进阶 · 4 分钟 | [`sim13_watermark_privacy.html`](sim13_watermark_privacy.html) | 第 16 章 | 三代音频水印精确二项检验 $p$ 值与香农容量（式 16-12）及 Deepfake-Eval-2024 野外压测、McAdams 共振峰极角弯曲、2026-12-25 合规决策表；接入 Audio Pack v2 干净 vs +5 dB 噪声母源听诊条（支持 `?tab=wm\|mc\|law`） | 已发布 |
+| **Sim-14** | ★★★ 深潜 · 4 分钟 | [`sim14_masked_diffusion_lm.html`](sim14_masked_diffusion_lm.html) | 第 17 章 | 吸收态掩码离散扩散（MDLM）并行解蔽与 $1/\tau$ 考分恒等拉平（2.7726 nats）、$\sigma$-VAE 单路 1 kbps 严带 $[0.1414, 0.25]$ 与高维带宽检核（支持 `?tab=mdlm\|sigma`） | 已发布 |
+| **Sim-16** | ★★ 进阶 · 4 分钟 | [`sim16_av_lipsync_estop.html`](sim16_av_lipsync_estop.html) | 第 19 章 | ITU-R BT.1359-1 / EBU R37 非对称音画同步容忍窗、具身机器人语音急停阻尼净空与 25→90 Hz 重采样抖动；接入 Audio Pack v2 120 BPM 真实陶鼓（0 ms / +120 ms）与工业轴承噪声急停口令听诊条（支持 `?tab=sync\|estop`） | 已发布 |
 
 ## 三、核心共享资源与离线同目录依赖
 

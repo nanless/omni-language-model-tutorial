@@ -105,7 +105,7 @@
     <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:0.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
     <p class="guide-title" data-i18n="guideTitle">3 步引导探索（用 2D 向量场与耳朵秒懂流匹配、CFG 与 1–2 步蒸馏）</p>
     <div class="guide-grid">
       <div class="guide-step">
@@ -272,6 +272,36 @@
       <summary data-i18n="mathSum">展开查看精确 ODE 速度场、CFG、LongCat-AudioDiT2 与 MeanFlow 恒等式</summary>
       <div id="mathBody" style="margin-top:0.55rem;line-height:1.65;"></div>
     </details>
+  </section>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实人声对比听诊条（Audio Pack v2 · 同句四情）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">同一句文本「今天下午三点在会议室讨论新方案。」在统一导出增益下呈现四种情绪：对比中性、开心、低落与急怒的基频起伏与语速分布，体会流匹配 CFG 引导对韵律控制的目标。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EmoNeutralCap">1. 中性基线（Neutral · F0 中位 237 Hz）</p>
+        <p class="v2-audio-meta" data-i18n="v2EmoNeutralMeta">3.24 s 标准播报语速，作为同句情绪对照锚点。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/emo_same_text_neutral.wav" aria-label="同句四情中性基线" data-aria-zh="同句四情中性基线" data-aria-en="Same-text neutral baseline emotion clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EmoHappyCap">2. 开心高扬（Happy · F0 中位 310 Hz）</p>
+        <p class="v2-audio-meta" data-i18n="v2EmoHappyMeta">2.57 s 轻快语速，基频四分位距扩宽至 146 Hz。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/emo_same_text_happy.wav" aria-label="同句四情开心高扬" data-aria-zh="同句四情开心高扬" data-aria-en="Same-text happy emotion clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EmoSadCap">3. 低沉缓慢（Sad · F0 中位 148 Hz）</p>
+        <p class="v2-audio-meta" data-i18n="v2EmoSadMeta">4.99 s 拖长停顿，高频能量收暗、基频下探。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/emo_same_text_sad.wav" aria-label="同句四情低沉缓慢" data-aria-zh="同句四情低沉缓慢" data-aria-en="Same-text sad emotion clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EmoAngryCap">4. 急促重音（Angry · F0 中位 356 Hz）</p>
+        <p class="v2-audio-meta" data-i18n="v2EmoAngryMeta">2.09 s 最短时长与最大 F0 波动（IQR 183 Hz），过高 CFG 最易在此类重音处削波。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/emo_same_text_angry.wav" aria-label="同句四情急促重音" data-aria-zh="同句四情急促重音" data-aria-en="Same-text urgent angry emotion clip"></audio>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -636,6 +666,16 @@ const Lab3 = (function () {
   const I18N = {
     zh: {
       pageTitle: "Lab 3 · OT-CFM 流匹配、CFG 与 1–2 步蒸馏实验室",
+      v2Title: "🎧 真实人声对比听诊条（Audio Pack v2 · 同句四情）",
+      v2Desc: "同一句文本「今天下午三点在会议室讨论新方案。」在统一导出增益下呈现四种情绪：对比中性、开心、低落与急怒的基频起伏与语速分布，体会流匹配 CFG 引导对韵律控制的目标。",
+      v2EmoNeutralCap: "1. 中性基线（Neutral · F0 中位 237 Hz）",
+      v2EmoNeutralMeta: "3.24 s 标准播报语速，作为同句情绪对照锚点。",
+      v2EmoHappyCap: "2. 开心高扬（Happy · F0 中位 310 Hz）",
+      v2EmoHappyMeta: "2.57 s 轻快语速，基频四分位距扩宽至 146 Hz。",
+      v2EmoSadCap: "3. 低沉缓慢（Sad · F0 中位 148 Hz）",
+      v2EmoSadMeta: "4.99 s 拖长停顿，高频能量收暗、基频下探。",
+      v2EmoAngryCap: "4. 急促重音（Angry · F0 中位 356 Hz）",
+      v2EmoAngryMeta: "2.09 s 最短时长与最大 F0 波动（IQR 183 Hz），过高 CFG 最易在此类重音处削波。",
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
@@ -703,6 +743,16 @@ const Lab3 = (function () {
     },
     en: {
       pageTitle: "Lab 3 · OT-CFM Flow Matching, CFG & 1–2 Step Distillation Lab",
+      v2Title: "🎧 Real Speech Comparison Strip (Audio Pack v2 · 4 Emotions, Same Text)",
+      v2Desc: "Same sentence spoken in four emotions under a shared export gain: hear how pitch range and speaking rate shift across neutral, happy, sad, and angry deliveries that flow-matching CFG must steer without clipping.",
+      v2EmoNeutralCap: "1. Neutral Baseline (median F0 237 Hz)",
+      v2EmoNeutralMeta: "3.24 s steady cadence serving as the controlled baseline.",
+      v2EmoHappyCap: "2. Happy & Lively (median F0 310 Hz)",
+      v2EmoHappyMeta: "2.57 s brisk delivery with expanded F0 IQR (146 Hz).",
+      v2EmoSadCap: "3. Sad & Slow (median F0 148 Hz)",
+      v2EmoSadMeta: "4.99 s drawn-out phrasing with lower pitch and softer highs.",
+      v2EmoAngryCap: "4. Urgent Angry (median F0 356 Hz)",
+      v2EmoAngryMeta: "2.09 s fastest delivery with widest F0 swing (IQR 183 Hz), where excessive CFG clips first.",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",

@@ -84,7 +84,7 @@
     <p class="sub" data-i18n="intro">围绕第 19 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
     <div class="guide-head">
       <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（非对称音画窗 → 手动触发光声节拍 → 语音急停净空边界）</p>
       <span id="statusBadge" class="badge">Δ_AV = 0 ms (EBU R37) · d_stop = 4.72 cm (SAFE)</span>
@@ -342,6 +342,41 @@
         <span class="badge" id="badgeEstop">t_react = 65.0 ms · v_max = 0.719 m/s</span>
       </div>
       <canvas id="estopCanvas" width="680" height="285" role="img" aria-label="具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图" data-aria-zh="具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图" data-aria-en="Embodied robot voice E-stop velocity/clearance trajectory and 25-to-90 Hz resampling plot"></canvas>
+    </div>
+  </section>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实鼓点与急停对比听诊条（Audio Pack v2 · 120 BPM 同步与工业急停）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">左三段为真实 CC0 陶鼓 120 BPM 节拍（0 ms 对齐 vs +120 ms 滞后失步），右两段为真实 CWRU 轴承故障噪声（+3 dB SNR）下的中英文急停口令，直观验证音画同步窗与具身急停抗噪边界。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2BeatCap">1. 120.0 BPM 真实陶鼓节拍基准（500 ms 步距）</p>
+        <p class="v2-audio-meta" data-i18n="v2BeatMeta">精确对齐 8 拍网格，作为音画节奏锁定参考。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/music_120bpm_beat_real.wav" aria-label="120 BPM 真实陶鼓节拍" data-aria-zh="120 BPM 真实陶鼓节拍" data-aria-en="120 BPM real ceramic djembe beat clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2Sync0Cap">2. 音画同步 0 ms 基准鼓点</p>
+        <p class="v2-audio-meta" data-i18n="v2Sync0Meta">击鼓瞬态精确落在 0.40, 0.90, ..., 2.90 s 视觉锚点。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/av_sync_0ms.wav" aria-label="0 毫秒对齐鼓点" data-aria-zh="0 毫秒对齐鼓点" data-aria-en="0 ms AV-aligned djembe strikes"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2Sync120Cap">3. 音画失步 +120 ms 滞后鼓点</p>
+        <p class="v2-audio-meta" data-i18n="v2Sync120Meta">同一鼓点延后 120 ms（1920 样本），已逼近 ITU-R BT.1359-1 滞后可感知上限。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/av_sync_plus120ms_desync.wav" aria-label="+120 毫秒滞后失步鼓点" data-aria-zh="+120 毫秒滞后失步鼓点" data-aria-en="+120 ms delayed AV-desync djembe strikes"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EstopZhCap">4. 中文紧急急停口令（轴承噪声 +3 dB SNR）</p>
+        <p class="v2-audio-meta" data-i18n="v2EstopZhMeta">「停！立刻停止！」叠加 CWRU 外圈故障机械噪声，0.45 s 触发。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/estop_urgent_zh.wav" aria-label="中文工业噪声下急停口令" data-aria-zh="中文工业噪声下急停口令" data-aria-en="Mandarin urgent E-stop command over bearing noise"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EstopEnCap">5. 英文紧急急停口令（轴承噪声 +3 dB SNR）</p>
+        <p class="v2-audio-meta" data-i18n="v2EstopEnMeta">"Stop! Emergency stop now!" 叠加相同真实工业轴承噪声。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/estop_urgent_en.wav" aria-label="英文工业噪声下急停口令" data-aria-zh="英文工业噪声下急停口令" data-aria-en="English urgent E-stop command over bearing noise"></audio>
+      </div>
     </div>
   </section>
 
@@ -657,6 +692,18 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
   const I18N = {
     zh: {
       pageTitle: "Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台",
+      v2Title: "🎧 真实鼓点与急停对比听诊条（Audio Pack v2 · 120 BPM 同步与工业急停）",
+      v2Desc: "左三段为真实 CC0 陶鼓 120 BPM 节拍（0 ms 对齐 vs +120 ms 滞后失步），右两段为真实 CWRU 轴承故障噪声（+3 dB SNR）下的中英文急停口令，直观验证音画同步窗与具身急停抗噪边界。",
+      v2BeatCap: "1. 120.0 BPM 真实陶鼓节拍基准（500 ms 步距）",
+      v2BeatMeta: "精确对齐 8 拍网格，作为音画节奏锁定参考。",
+      v2Sync0Cap: "2. 音画同步 0 ms 基准鼓点",
+      v2Sync0Meta: "击鼓瞬态精确落在 0.40, 0.90, ..., 2.90 s 视觉锚点。",
+      v2Sync120Cap: "3. 音画失步 +120 ms 滞后鼓点",
+      v2Sync120Meta: "同一鼓点延后 120 ms（1920 样本），已逼近 ITU-R BT.1359-1 滞后可感知上限。",
+      v2EstopZhCap: "4. 中文紧急急停口令（轴承噪声 +3 dB SNR）",
+      v2EstopZhMeta: "「停！立刻停止！」叠加 CWRU 外圈故障机械噪声，0.45 s 触发。",
+      v2EstopEnCap: "5. 英文紧急急停口令（轴承噪声 +3 dB SNR）",
+      v2EstopEnMeta: "\"Stop! Emergency stop now!\" 叠加相同真实工业轴承噪声。",
       navLabel: "课程导航",
       ceGroupLabel: "快捷反例触发器",
       tablistLabel: "实验模块切换",
@@ -742,6 +789,18 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
     },
     en: {
       pageTitle: "Sim-16 · ITU-R BT.1359 Lip-Sync Perceptor & Embodied Voice E-Stop Clearance Lab",
+      v2Title: "🎧 Real 120 BPM Drum & Voice E-Stop Comparison Strip (Audio Pack v2)",
+      v2Desc: "First three clips provide real CC0 djembe hits (120 BPM grid, 0 ms aligned vs. +120 ms delayed); the last two pair Mandarin and English E-stop commands with real CWRU bearing fault noise at +3 dB SNR.",
+      v2BeatCap: "1. 120.0 BPM Real Djembe Beat Grid (500 ms spacing)",
+      v2BeatMeta: "Eight real ceramic djembe strikes locked to a 500 ms beat grid.",
+      v2Sync0Cap: "2. 0 ms AV-Aligned Djembe Strikes",
+      v2Sync0Meta: "Transients aligned exactly at 0.40, 0.90, ..., 2.90 s visual anchors.",
+      v2Sync120Cap: "3. +120 ms Delayed AV-Desync Djembe Strikes",
+      v2Sync120Meta: "Identical strikes shifted +120 ms (+1920 samples) near the ITU-R BT.1359-1 lag limit.",
+      v2EstopZhCap: "4. Mandarin Urgent E-Stop (+3 dB SNR over bearing noise)",
+      v2EstopZhMeta: "Mandarin urgent stop command at 0.45 s over real CWRU outer-race fault noise.",
+      v2EstopEnCap: "5. English Urgent E-Stop (+3 dB SNR over bearing noise)",
+      v2EstopEnMeta: "\"Stop! Emergency stop now!\" over identical real CWRU industrial bearing noise.",
       navLabel: "Course Navigation",
       ceGroupLabel: "Counterexample Triggers",
       tablistLabel: "Simulator Tabs",
@@ -1682,7 +1741,10 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
     update();
   });
 
-  setActiveTab("sync", false);
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, { lipsync: "sync", av: "sync", stop: "estop", robot: "estop" }, "sync")
+    : "sync";
+  setActiveTab(initialTab, false);
   applyLang();
   update();
 })();

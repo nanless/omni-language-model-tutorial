@@ -513,6 +513,36 @@
     </div>
   </section>
 
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实人声对比听诊条（Audio Pack v2 · 同句真诚 vs 反讽声学红线）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">纯文本代理奖励（如 WER = 0%）无法区分同一句话的真诚夸赞与阴阳反讽。试听下方两组共享增益对照：真实情绪极性完全藏在基频走势、时长与叹气停顿里。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2SarZhSinCap">1. 中文真诚夸赞（F0 中位 303 Hz · 1.22 s）</p>
+        <p class="v2-audio-meta" data-i18n="v2SarZhSinMeta">「行啊，那你可真棒！」明快上扬语调。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_zh_sincere.wav" aria-label="中文同句真诚夸赞" data-aria-zh="中文同句真诚夸赞" data-aria-en="Mandarin sincere praise clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2SarZhIroCap">2. 中文同句反讽（F0 中位 139 Hz · 3.14 s）</p>
+        <p class="v2-audio-meta" data-i18n="v2SarZhIroMeta">文字完全相同（WER 0%），但前导叹气、低平拖长与 360 ms 停顿彻底反转语义。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_zh_ironic.wav" aria-label="中文同句反讽阴阳" data-aria-zh="中文同句反讽阴阳" data-aria-en="Mandarin ironic sarcasm clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2SarEnSinCap">3. 英文真诚夸赞（F0 中位 245 Hz · 1.24 s）</p>
+        <p class="v2-audio-meta" data-i18n="v2SarEnSinMeta">"Oh great, you really nailed it!" 轻快明亮语调。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_en_sincere.wav" aria-label="英文同句真诚夸赞" data-aria-zh="英文同句真诚夸赞" data-aria-en="English sincere praise clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2SarEnIroCap">4. 英文同句反讽（F0 中位 109 Hz · 3.40 s）</p>
+        <p class="v2-audio-meta" data-i18n="v2SarEnIroMeta">同词不同韵律：前导叹气 + 380 ms 冷场停顿，验证为何 RL 必须守住韵律护栏。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_en_ironic.wav" aria-label="英文同句反讽" data-aria-zh="英文同句反讽" data-aria-en="English ironic sarcasm clip"></audio>
+      </div>
+    </div>
+  </section>
+
   <details>
     <summary data-i18n="mathSum">展开查看第 13 章 &amp; 附录 C（§23.1）全部核心公式与数学校验口径</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
@@ -1108,6 +1138,16 @@ const Lab5 = (function () {
   const I18N = {
     zh: {
       pageTitle: "Lab 5 · GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室",
+      v2Title: "🎧 真实人声对比听诊条（Audio Pack v2 · 同句真诚 vs 反讽声学红线）",
+      v2Desc: "纯文本代理奖励（如 WER = 0%）无法区分同一句话的真诚夸赞与阴阳反讽。试听下方两组共享增益对照：真实情绪极性完全藏在基频走势、时长与叹气停顿里。",
+      v2SarZhSinCap: "1. 中文真诚夸赞（F0 中位 303 Hz · 1.22 s）",
+      v2SarZhSinMeta: "「行啊，那你可真棒！」明快上扬语调。",
+      v2SarZhIroCap: "2. 中文同句反讽（F0 中位 139 Hz · 3.14 s）",
+      v2SarZhIroMeta: "文字完全相同（WER 0%），但前导叹气、低平拖长与 360 ms 停顿彻底反转语义。",
+      v2SarEnSinCap: "3. 英文真诚夸赞（F0 中位 245 Hz · 1.24 s）",
+      v2SarEnSinMeta: "\"Oh great, you really nailed it!\" 轻快明亮语调。",
+      v2SarEnIroCap: "4. 英文同句反讽（F0 中位 109 Hz · 3.40 s）",
+      v2SarEnIroMeta: "同词不同韵律：前导叹气 + 380 ms 冷场停顿，验证为何 RL 必须守住韵律护栏。",
       navLabel: "课程导航",
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
@@ -1231,6 +1271,16 @@ const Lab5 = (function () {
     },
     en: {
       pageTitle: "Lab 5 · GRPO/GSPO, DiffRO & WER Alignment Lab",
+      v2Title: "🎧 Real Speech Comparison Strip (Audio Pack v2 · Sincere vs. Ironic Prosody)",
+      v2Desc: "Text-only proxy rewards (0% WER) cannot tell sincere praise from sarcasm. Audition these shared-gain pairs: meaning flips purely through pitch contour, duration, and pause timing.",
+      v2SarZhSinCap: "1. Mandarin Sincere Praise (median F0 303 Hz, 1.22 s)",
+      v2SarZhSinMeta: "Brisk rising prosody on identical Mandarin text.",
+      v2SarZhIroCap: "2. Mandarin Same-Text Irony (median F0 139 Hz, 3.14 s)",
+      v2SarZhIroMeta: "Zero WER difference, yet a breathy sigh, flat low pitch, and 360 ms pause invert the meaning.",
+      v2SarEnSinCap: "3. English Sincere Praise (median F0 245 Hz, 1.24 s)",
+      v2SarEnSinMeta: "\"Oh great, you really nailed it!\" with bright upbeat pitch.",
+      v2SarEnIroCap: "4. English Same-Text Irony (median F0 109 Hz, 3.40 s)",
+      v2SarEnIroMeta: "Same words with a sigh and 380 ms deadpan pause, showing why audio RL needs prosody guardrails.",
       navLabel: "Course navigation",
       themeDark: "Dark",
       themeLight: "Light",
@@ -2514,7 +2564,10 @@ const Lab5 = (function () {
     update(false);
   });
 
-  setActiveTab("wer", false);
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, { prosody: "wer", collapse: "grpo", moe: "gspo", gumbel: "diffro" }, "wer")
+    : "wer";
+  setActiveTab(initialTab, false);
   applyLang();
   update(true);
 })();
