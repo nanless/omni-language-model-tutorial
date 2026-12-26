@@ -901,7 +901,7 @@ def _oracle_fig14(m: dict[str, Any], _root: Path) -> None:
 
 def _oracle_fig15(m: dict[str, Any], _root: Path) -> None:
     fu = m["final_util_pct"]
-    _close(fu, {"vanilla": 62.5, "ema_reset": 92.1875, "fsq": 100.0}, "fig15/final_util_pct")
+    _close(fu, {"vanilla": 15.625, "ema_reset": 98.4375, "fsq": 100.0}, "fig15/final_util_pct")
     _require(fu["fsq"] > fu["ema_reset"] > fu["vanilla"], "fig15: FSQ must beat EMA-reset and vanilla")
 
 

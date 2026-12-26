@@ -4,7 +4,7 @@
   "chapter": "ch19",
   "seed": 1814,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "cb05a5b6e0308618c55ad34bdd18fe479c8998ab7228323456b0f37f386df902",
+  "source_script_sha256": "48c283e34dcbad5a775b7f7c22e990e822b1f7c921c0f1e30e1fcc553209d3bb",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
@@ -12,7 +12,7 @@
     "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
     "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "cb05a5b6e0308618c55ad34bdd18fe479c8998ab7228323456b0f37f386df902",
+    "scripts/make_quant_part2.py": "48c283e34dcbad5a775b7f7c22e990e822b1f7c921c0f1e30e1fcc553209d3bb",
     "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
   },
   "metrics": {

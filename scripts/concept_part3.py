@@ -570,7 +570,7 @@ def make_fig118_concept_backchannel_vs_bargein() -> Path:
     ax.text(11.14, 1.26, "立即消音 → LISTEN", ha="center", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600,
             bbox=dict(boxstyle="round,pad=0.12", fc="#FFFFFF", ec="none", alpha=0.92), zorder=7)
 
-    ax.text(9.99, 0.58, "动作：掐断播音队列 + 按已播毫秒回滚（图 120）+ 任务升代（图 119）",
+    ax.text(9.99, 0.58, "动作：掐断播音队列 + 按已播毫秒回滚 + 任务升代",
             ha="center", va="center", fontsize=7.7, color=PALETTE["ink"])
 
     draw_arrow(ax, (6.90, 2.40), (7.32, 4.18), color=PALETTE["teal"], lw=1.6)
@@ -615,7 +615,7 @@ def make_fig119_concept_gander_dual_brain() -> Path:
 
     # Compact formula pill (matches Ch 10 Eq. 10-2!)
     draw_box(ax, 3.96, 3.74, 4.88, 0.56,
-             r"围栏准入 (式 10-2)：$\sigma_j \neq \mathrm{cancelled}\ \wedge\ (b_{\mathrm{fork}}=1\ \vee\ r = g_j)$",
+             r"围栏准入条件：$\sigma_j \neq \mathrm{cancelled}\ \wedge\ (b_{\mathrm{fork}}=1\ \vee\ r = g_j)$",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.1, fontsize=7.9, fontweight=600)
 
     # Enlarged concrete timeline (Ch10 E10-11: Tuesday -> Wednesday flight change)
@@ -851,79 +851,80 @@ def make_fig121_concept_voice_agent_4tier_qa() -> Path:
 
 
 def make_fig122_concept_five_stage_training() -> Path:
-    """Slimmed & Airy Redesign: Emilia-Pipe ribbon -> 5-Stage Unfreeze Matrix (Ch11/Ch12/Ch13) + Data-Mix Bars."""
+    """Clean 5-Stage Training Roadmap: Emilia-Pipe -> Independent Legend -> Unfreeze Matrix + Complete Data-Mix Bars."""
     fig, ax = setup_canvas(
-        (12.8, 6.4), (0, 12.8), (0, 6.4),
-        "Ch11–Ch13 五阶段全模态训练路线：数据清洗入口、逐级解冻矩阵与数据配比",
+        (12.8, 6.2), (0, 12.8), (0, 6.2),
+        "五阶段全模态训练路线：数据清洗入口、逐级解冻矩阵与数据配比",
     )
 
-    # ---- Top Airy Input Ribbon (a): Emilia-Pipe S1..S6 (minimal framing, high readability) ----
+    # ---- Top Airy Input Ribbon (a): Emilia-Pipe S1..S6 ----
     ax.add_patch(
         FancyBboxPatch(
-            (0.18, 5.44), 12.44, 0.72,
+            (0.18, 5.26), 12.44, 0.70,
             boxstyle="round,pad=0.02,rounding_size=0.10",
             facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=1.1, zorder=1,
         )
     )
     ax.text(
-        0.38, 5.80, "(a) Ch11 清洗入口",
-        ha="left", va="center", fontsize=8.8, fontweight=600, color=PALETTE["teal"], zorder=3,
+        0.36, 5.61, "(a) 数据清洗入口",
+        ha="left", va="center", fontsize=8.6, fontweight=600, color=PALETTE["teal"], zorder=3,
     )
     ax.text(
-        5.82, 5.80,
-        "S1 响度  →  S2 源分离  →  S3 日志  →  S4 VAD 切分  →  S5 DNSMOS≥3  →  S6 多ASR",
-        ha="center", va="center", fontsize=8.4, fontweight=600, color=PALETTE["ink"], zorder=3,
+        5.84, 5.61,
+        "S1 响度  →  S2 源分离  →  S3 说话人分离  →  S4 VAD 切分  →  S5 DNSMOS≥3  →  S6 多ASR",
+        ha="center", va="center", fontsize=8.1, fontweight=600, color=PALETTE["ink"], zorder=3,
     )
     draw_arrow(
-        ax, (9.62, 5.80), (9.96, 5.80),
+        ax, (9.80, 5.61), (10.12, 5.61),
         color=PALETTE["teal"], lw=1.45, style="-|>,head_length=4.4,head_width=2.6", zorder=4,
     )
     draw_box(
-        ax, 10.02, 5.56, 2.46, 0.48, "留存 36% 洁净语料\n见 Ch11 图 54 / 图 148",
-        fc="#FFFFFF", ec=PALETTE["teal"], lw=1.0, fontsize=8.0, text_color=PALETTE["teal"],
+        ax, 10.18, 5.38, 2.30, 0.46, "留存 36% 洁净语料\n流式打包零跨句泄漏",
+        fc="#FFFFFF", ec=PALETTE["teal"], lw=1.0, fontsize=7.9, text_color=PALETTE["teal"],
         fontweight=600, rounding=0.07, linespacing=1.18, zorder=4,
     )
 
-    # Downward feed arrow to matrix
-    draw_arrow(ax, (6.40, 5.40), (6.40, 5.10), color=PALETTE["teal"], lw=1.6, zorder=4)
+    draw_arrow(ax, (6.40, 5.22), (6.40, 4.94), color=PALETTE["teal"], lw=1.55, zorder=4)
 
-    # ---- Central Body (b): Airy 5-Stage Unfreeze Matrix (zebra rows, pill-only active states) ----
+    # ---- Central Body (b): Independent Top Horizontal Swatch Legend + 5-Stage Unfreeze Matrix ----
     ax.add_patch(
         FancyBboxPatch(
-            (0.18, 0.84), 12.44, 4.22,
+            (0.18, 0.22), 12.44, 4.68,
             boxstyle="round,pad=0.02,rounding_size=0.11",
             facecolor=PALETTE["bg"], edgecolor=PALETTE["blue"], lw=1.15, zorder=1,
         )
     )
 
-    # Column geometry (5 stages with generous horizontal breathing room)
-    col_x0 = 2.24
-    col_w = 1.92
-    col_gap = 0.15
-    col_xs = [col_x0 + i * (col_w + col_gap) for i in range(5)]
-
-    # Chapter ownership grouping band above stages (Ch11 vs Ch12 vs Ch13)
-    ch11_w = col_xs[2] + col_w - col_xs[0]
-    ax.add_patch(Rectangle((col_xs[0], 4.78), ch11_w, 0.18, facecolor=TINTS["blue"], edgecolor="none", zorder=2))
+    # Top bar inside (b): Title on left + Independent Horizontal Color-Block Legend on right
     ax.text(
-        col_xs[0] + ch11_w / 2, 4.87, "Ch11 · 三阶段渐进预训练",
-        ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["blue"], zorder=3,
-    )
-    ax.add_patch(Rectangle((col_xs[3], 4.78), col_w, 0.18, facecolor=TINTS["ochre"], edgecolor="none", zorder=2))
-    ax.text(
-        col_xs[3] + col_w / 2, 4.87, "Ch12 · 多模态 SFT",
-        ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["ochre"], zorder=3,
-    )
-    ax.add_patch(Rectangle((col_xs[4], 4.78), col_w, 0.18, facecolor=TINTS["rust"], edgecolor="none", zorder=2))
-    ax.text(
-        col_xs[4] + col_w / 2, 4.87, "Ch13 · 在线 RL",
-        ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["rust"], zorder=3,
-    )
-
-    ax.text(
-        0.36, 4.84, "(b) 模块冻/训矩阵",
+        0.38, 4.66, "(b) 模块解冻训练矩阵与各阶段数据配比",
         ha="left", va="center", fontsize=8.8, fontweight=600, color=PALETTE["blue"], zorder=3,
     )
+    legend_items = [
+        (5.40, TINTS["teal"], PALETTE["teal"], "解冻全训"),
+        (7.16, TINTS["ochre"], PALETTE["ochre"], "解冻微调"),
+        (8.92, TINTS["rust"], PALETTE["rust"], "在线 RL"),
+        (10.56, "#F3F1EB", PALETTE["line"], "冻结 / 未启用"),
+    ]
+    for lx, lfc, lec, llbl in legend_items:
+        ax.add_patch(Rectangle((lx, 4.56), 0.28, 0.20, facecolor=lfc, edgecolor=lec, lw=1.05, zorder=4))
+        ax.text(lx + 0.36, 4.66, llbl, ha="left", va="center", fontsize=8.0, fontweight=600, color=PALETTE["ink"], zorder=4)
+    ax.plot([0.32, 12.46], [4.46, 4.46], color=PALETTE["line"], lw=0.75, zorder=2)
+
+    # Column geometry (5 stages)
+    col_x0 = 2.18
+    col_w = 1.94
+    col_gap = 0.14
+    col_xs = [col_x0 + i * (col_w + col_gap) for i in range(5)]
+
+    # Phase grouping band (topic names only, zero volatile chapter numbers!)
+    pre_w = col_xs[2] + col_w - col_xs[0]
+    ax.add_patch(Rectangle((col_xs[0], 4.18), pre_w, 0.20, facecolor=TINTS["blue"], edgecolor="none", zorder=2))
+    ax.text(col_xs[0] + pre_w / 2, 4.28, "三阶段渐进预训练", ha="center", va="center", fontsize=8.2, fontweight=600, color=PALETTE["blue"], zorder=3)
+    ax.add_patch(Rectangle((col_xs[3], 4.18), col_w, 0.20, facecolor=TINTS["ochre"], edgecolor="none", zorder=2))
+    ax.text(col_xs[3] + col_w / 2, 4.28, "多模态指令微调", ha="center", va="center", fontsize=8.2, fontweight=600, color=PALETTE["ochre"], zorder=3)
+    ax.add_patch(Rectangle((col_xs[4], 4.18), col_w, 0.20, facecolor=TINTS["rust"], edgecolor="none", zorder=2))
+    ax.text(col_xs[4] + col_w / 2, 4.28, "在线偏好强化学习", ha="center", va="center", fontsize=8.2, fontweight=600, color=PALETTE["rust"], zorder=3)
 
     # 5 stage column headers
     stage_headers = [
@@ -935,126 +936,90 @@ def make_fig122_concept_five_stage_training() -> Path:
     ]
     for i, (stitle, scol) in enumerate(stage_headers):
         draw_box(
-            ax, col_xs[i], 4.24, col_w, 0.44, stitle,
-            fc=scol, ec=scol, lw=0.7, fontsize=8.6, text_color="#FFFFFF",
+            ax, col_xs[i], 3.66, col_w, 0.44, stitle,
+            fc=scol, ec=scol, lw=0.7, fontsize=8.5, text_color="#FFFFFF",
             fontweight=600, rounding=0.07, zorder=4,
         )
         if i < 4:
             draw_arrow(
-                ax, (col_xs[i] + col_w + 0.02, 4.46), (col_xs[i + 1] - 0.02, 4.46),
+                ax, (col_xs[i] + col_w + 0.02, 3.88), (col_xs[i + 1] - 0.02, 3.88),
                 color=PALETTE["slate"], lw=1.1, style="-|>,head_length=3.4,head_width=2.2", zorder=5,
             )
 
-    # Compact legend placed cleanly on left above rows
-    ax.text(
-        0.36, 4.46, "青=全训 · 赭=微调 · 红=RL",
-        ha="left", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=3,
-    )
-
-    # 4 Module rows: zebra bands instead of 20 dense bordered rectangles
+    # 4 Module rows
     row_specs = [
-        ("音频编码器", "Whisper / AuT", 3.58),
-        ("跨模态投影", "Adapter / Pool", 2.94),
-        ("语言主干", "Thinker LLM", 2.30),
-        ("语音发声头", "Talker / Flow", 1.66),
+        ("音频编码器", "Whisper / AuT", 2.98),
+        ("跨模态投影", "Adapter / Pool", 2.34),
+        ("语言主干", "Thinker LLM", 1.70),
+        ("语音发声头", "Talker / Flow", 1.06),
     ]
-    # None -> muted borderless text; tuple -> highlighted active status pill (fc, ec, tc)
     U = (TINTS["teal"], PALETTE["teal"], PALETTE["teal"])
     L = (TINTS["ochre"], PALETTE["ochre"], PALETTE["ochre"])
     R = (TINTS["rust"], PALETTE["rust"], PALETTE["rust"])
 
     matrix_cells = [
-        # Row 0: Encoder
         [("冻结", None), ("解冻微调", L), ("冻结", None), ("冻结", None), ("冻结", None)],
-        # Row 1: Projector
         [("解冻全训", U), ("解冻全训", U), ("冻结", None), ("解冻微调", L), ("冻结", None)],
-        # Row 2: Thinker LLM
         [("冻结", None), ("全解冻 (50%文)", U), ("冻结", None), ("MoLoRA / 续训", L), ("GRPO / MGRD", R)],
-        # Row 3: Talker / Flow
         [("未启用", None), ("旁路预热", None), ("解冻全训", U), ("解冻 (双工)", U), ("DPO / DiffRO", R)],
     ]
 
-    row_h = 0.54
+    row_h = 0.56
     for r_idx, (rname, rsub, ry) in enumerate(row_specs):
         band_fc = "#FFFFFF" if r_idx % 2 == 0 else "#F5F2EA"
-        ax.add_patch(
-            Rectangle((0.32, ry), 12.14, row_h, facecolor=band_fc, edgecolor="none", zorder=2)
-        )
+        ax.add_patch(Rectangle((0.32, ry), 12.14, row_h, facecolor=band_fc, edgecolor="none", zorder=2))
         ax.plot([0.32, 12.46], [ry, ry], color=PALETTE["line"], lw=0.65, zorder=2)
-        # Left module title (no heavy box)
-        ax.text(
-            1.22, ry + row_h * 0.64, rname,
-            ha="center", va="center", fontsize=8.6, fontweight=600, color=PALETTE["ink"], zorder=3,
-        )
-        ax.text(
-            1.22, ry + row_h * 0.25, rsub,
-            ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=3,
-        )
+        ax.text(1.18, ry + row_h * 0.64, rname, ha="center", va="center", fontsize=8.5, fontweight=600, color=PALETTE["ink"], zorder=3)
+        ax.text(1.18, ry + row_h * 0.25, rsub, ha="center", va="center", fontsize=7.8, color=PALETTE["muted"], zorder=3)
         for c_idx in range(5):
             ctxt, style = matrix_cells[r_idx][c_idx]
             cx = col_xs[c_idx]
             if style is None:
-                ax.text(
-                    cx + col_w / 2, ry + row_h / 2, ctxt,
-                    ha="center", va="center", fontsize=8.2, color=PALETTE["muted"], zorder=4,
-                )
+                ax.text(cx + col_w / 2, ry + row_h / 2, ctxt, ha="center", va="center", fontsize=8.2, color=PALETTE["muted"], zorder=4)
             else:
                 cfc, cec, ctc = style
                 draw_box(
-                    ax, cx + 0.08, ry + 0.07, col_w - 0.16, row_h - 0.14, ctxt,
-                    fc=cfc, ec=cec, lw=1.05, fontsize=8.3, text_color=ctc,
+                    ax, cx + 0.08, ry + 0.08, col_w - 0.16, row_h - 0.16, ctxt,
+                    fc=cfc, ec=cec, lw=1.05, fontsize=8.25, text_color=ctc,
                     fontweight=600, rounding=0.08, zorder=4,
                 )
 
-    # Row 5: Clean Stacked Text/Audio Data-Mix Bars (no nested boxes)
-    ax.text(
-        1.22, 1.38, "数据配比",
-        ha="center", va="center", fontsize=8.6, fontweight=600, color=PALETTE["blue"], zorder=3,
-    )
-    ax.text(
-        1.22, 1.07, "文本 vs 音频",
-        ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=3,
-    )
+    # Row 5: Stacked Text/Audio Data-Mix Bars (ALL non-zero blue segments explicitly labeled!)
+    ax.text(1.18, 0.78, "数据配比", ha="center", va="center", fontsize=8.5, fontweight=600, color=PALETTE["blue"], zorder=3)
+    ax.text(1.18, 0.46, "蓝=文本 · 青/红=音", ha="center", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=3)
 
     mix_specs = [
         (0.00, 1.00, "", "100% 音文", "ASR / 音频字幕"),
         (0.50, 0.50, "50%文", "50%音", "半数文本防遗忘"),
-        (0.15, 0.85, "", "85% 语音", "12.5 Hz 声学码本"),
+        (0.15, 0.85, "15%", "85% 语音", "12.5 Hz 声学码本"),
         (0.35, 0.65, "35%文", "65%对话", "指令 + 双工对话"),
-        (0.20, 0.80, "", "在线 RL", "可验证声学奖励"),
+        (0.20, 0.80, "20%", "80% RL", "可验证声学奖励"),
     ]
     for c_idx, (tf, af, tlbl, albl, subcap) in enumerate(mix_specs):
-        bx = col_xs[c_idx] + 0.06
-        bw = col_w - 0.12
-        bar_y, bar_h = 1.24, 0.28
+        bx = col_xs[c_idx] + 0.05
+        bw = col_w - 0.10
+        bar_y, bar_h = 0.62, 0.30
         if tf > 0:
             tw = bw * tf
             ax.add_patch(
-                Rectangle((bx, bar_y), tw, bar_h, facecolor=PALETTE["blue"], edgecolor="#FFFFFF", lw=0.7, alpha=0.88, zorder=4)
+                Rectangle((bx, bar_y), tw, bar_h, facecolor=PALETTE["blue"], edgecolor="#FFFFFF", lw=0.7, alpha=0.90, zorder=4)
             )
             if tlbl:
+                t_fs = 6.3 if tf <= 0.16 else (7.0 if tf <= 0.22 else 7.7)
                 ax.text(bx + tw / 2, bar_y + bar_h / 2, tlbl, ha="center", va="center",
-                        fontsize=7.8, color="#FFFFFF", fontweight=600, zorder=5)
+                        fontsize=t_fs, color="#FFFFFF", fontweight=600, zorder=5)
         if af > 0:
             aw = bw * af
             ax.add_patch(
                 Rectangle(
                     (bx + bw * tf, bar_y), aw, bar_h,
                     facecolor=PALETTE["rust"] if c_idx == 4 else PALETTE["teal"],
-                    edgecolor="#FFFFFF", lw=0.7, alpha=0.88, zorder=4,
+                    edgecolor="#FFFFFF", lw=0.7, alpha=0.90, zorder=4,
                 )
             )
             ax.text(bx + bw * tf + aw / 2, bar_y + bar_h / 2, albl, ha="center", va="center",
-                    fontsize=7.8, color="#FFFFFF", fontweight=600, zorder=5)
-        ax.text(bx + bw / 2, 1.04, subcap, ha="center", va="center", fontsize=7.9, color=PALETTE["muted"], zorder=4)
-
-    # ---- Compact Footer Cross-Chapter Pointer (strictly Ch12 + Ch13) ----
-    draw_box(
-        ax, 0.18, 0.16, 12.44, 0.48,
-        "反遗忘防线与多流 SFT 掩码 → Ch12 §12.1.2 / 图 166   ｜   在线音频 RL 算法族 → Ch13 §13.2 / 图 123",
-        fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.05, fontsize=8.6, text_color=PALETTE["plum"],
-        fontweight=600, rounding=0.07, zorder=3,
-    )
+                    fontsize=7.7, color="#FFFFFF", fontweight=600, zorder=5)
+        ax.text(bx + bw / 2, 0.42, subcap, ha="center", va="center", fontsize=7.8, color=PALETTE["muted"], zorder=4)
 
     return save_concept_png(fig, FIG_DIR / "fig122_concept_five_stage_training.png")
 
@@ -1279,7 +1244,7 @@ def make_fig124_concept_duplexpo_mgrd_windows() -> Path:
     draw_arrow(ax, (12.05, 2.33), (12.05, 2.21), color=PALETTE["teal"], lw=1.4, style="-|>,head_length=3.8,head_width=2.3", zorder=6)
 
     draw_box(ax, 6.70, 0.38, 5.74, 1.14,
-             "双重门控与 RLVR 闭环收益（反讽案例见第 7 章图 111）：\n"
+             "双重门控与 RLVR 闭环收益：\n"
              "• 轨迹门 $w_i$ 拦截纯文本猜字捷径与全对/全错零方差空转\n"
              "• 帧掩码 $m_t$ × 轨迹门 $w_i$ 联手把梯度精准钉在声学因果上",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=1.0, fontsize=7.65, ha="left", pad_x=0.14)
@@ -1384,64 +1349,127 @@ def make_fig125_concept_disaggregated_serving() -> Path:
 
 
 def make_fig126_concept_hetero_quant_3subsystems() -> Path:
+    """Strictly shared precision x-axis (FP32 -> W4A4) for 3 subsystems + right-hand degradation mini bar charts."""
     fig, ax = setup_canvas(
-        (12.8, 6.0), (0, 12.8), (0, 6.0),
-        "三个子系统的量化风险与 T-Mimi 分阶段对照",
+        (13.2, 6.1), (0, 13.2), (0, 6.1),
+        "全模态三子系统异构量化安全区间（共享精度横轴）与实测退化对照",
     )
 
-    # Top precision scale bar
-    draw_box(ax, 0.18, 5.10, 12.44, 0.64, "", fc=PALETTE["bg"], ec=PALETTE["line"], lw=1.0, rounding=0.08)
-    ax.text(0.38, 5.42, "量化精度梯度：", ha="left", va="center", fontsize=8.4, fontweight=600, color=PALETTE["ink"])
+    # ---- Left Panel (a): Strictly Shared 5-Precision X-Axis (x = 0.18 .. 9.32) ----
+    draw_box(ax, 0.18, 0.68, 9.14, 5.14, "", fc=PALETTE["bg"], ec=PALETTE["slate"], lw=1.15, rounding=0.10, zorder=1)
+    ax.text(0.36, 5.60, "(a) 三子系统严格共享精度横轴：从高保真到极低位宽的异构悬崖",
+            ha="left", va="center", fontsize=8.4, fontweight=600, color=PALETTE["ink"], zorder=3)
+
+    # 5 evenly spaced precision columns: x_start=2.24, col_w=1.24, gap=0.16 -> end=9.08
+    p_x0, p_w, p_gap = 2.24, 1.24, 0.16
+    p_xs = [p_x0 + i * (p_w + p_gap) for i in range(5)]
     precs = [
-        (2.38, "FP32 基准", TINTS["teal"], PALETTE["teal"]),
-        (4.44, "BF16 / FP16", TINTS["teal"], PALETTE["teal"]),
-        (6.50, "FP8 / INT8", TINTS["blue"], PALETTE["blue"]),
-        (8.56, "W4A8 / 6-bit", TINTS["ochre"], PALETTE["ochre"]),
-        (10.62, "全 W4A4 / INT4", TINTS["rust"], PALETTE["rust"]),
+        ("FP32", TINTS["teal"], PALETTE["teal"]),
+        ("BF16", TINTS["teal"], PALETTE["teal"]),
+        ("INT8 / FP8", TINTS["blue"], PALETTE["blue"]),
+        ("W4A8", TINTS["ochre"], PALETTE["ochre"]),
+        ("W4A4", TINTS["rust"], PALETTE["rust"]),
     ]
-    for idx, (px, plbl, pfc, pec) in enumerate(precs):
-        draw_box(ax, px, 5.22, 1.72, 0.40, plbl, fc=pfc, ec=pec, lw=1.0, fontsize=7.8, fontweight=600, rounding=0.06)
+    for idx, (plbl, pfc, pec) in enumerate(precs):
+        px = p_xs[idx]
+        draw_box(ax, px, 5.04, p_w, 0.36, plbl, fc=pfc, ec=pec, lw=1.0, fontsize=7.9,
+                 text_color=pec, fontweight=600, rounding=0.05, zorder=4)
         if idx < 4:
-            draw_arrow(ax, (px + 1.76, 5.42), (precs[idx + 1][0] - 0.04, 5.42), color=PALETTE["slate"], lw=1.3)
+            draw_arrow(ax, (px + p_w + 0.02, 5.22), (p_xs[idx + 1] - 0.02, 5.22),
+                       color=PALETTE["slate"], lw=1.15, style="-|>,head_length=3.6,head_width=2.2", zorder=5)
+            gx = px + p_w + p_gap / 2.0
+            ax.plot([gx, gx], [0.82, 4.98], color=PALETTE["line"], lw=0.85, ls=":", zorder=2)
 
-    for gx in [4.28, 6.34, 8.40, 10.46]:
-        ax.plot([gx, gx], [0.62, 5.06], color=PALETTE["line"], lw=0.8, ls=":", zorder=1)
-
+    # Track helper: safe_end_idx (inclusive column index 0..4)
+    # Track 1 (LLM): safe 0..2 (FP32..INT8/FP8), cliff between col 2 & 3 -> danger 3..4 (W4A8..W4A4)
+    # Track 2 (Audio Encoder): safe 0..3 (FP32..W4A8), cliff between col 3 & 4 -> danger 4 (W4A4)
+    # Track 3 (Codec / Vocoder): safe 0..1 (FP32..BF16 + mixed FP32 head), cliff between col 1 & 2 -> danger 2..4 (INT8..W4A4)
     lanes = [
         (
-            3.60, "子系统 1\nLLM 骨干\n(Thinker)", PALETTE["blue"], 8.40,
-            2.38, 5.90, "安全区：FP8 / INT8 / W4A16\n文本推理与 ASR 词错率基本无损",
-            8.52, 3.92, "词义盲点警示：6-bit 翻译差 -0.13 (CI 含 0)，\n但 RAVDESS 情感显著跌 -3.71 pp (p=0.015)",
+            3.62, "子系统 1\nLLM 骨干\n(Thinker)", PALETTE["blue"], 2,
+            "安全区：FP8 / INT8 / W4A16\n文本推理与 ASR 词错率基本无损",
+            "6-bit 词义盲点：\n情感跌 -3.71 pp",
             "情感↓",
         ),
         (
-            2.12, "子系统 2\n音频编码器\n(Whisper/AuT)", PALETTE["teal"], 10.46,
-            2.38, 7.96, "安全区：BF16 / W4A8 / Dynamic INT8\n" + r"保住高离群峰度 $\kappa$ 声学动态范围",
-            10.58, 1.86, "全 W4A4 截断峰值\n噪声/口音 WER 飙升",
+            2.22, "子系统 2\n音频编码器\n(Whisper / AuT)", PALETTE["teal"], 3,
+            "安全区：BF16 / W4A8 / Dynamic INT8\n" + r"保住高离群峰度 $\kappa$ 动态范围",
+            "峰值截断\nWER 飙升",
             "WER↑",
         ),
         (
-            0.64, "子系统 3\nCodec / 声码\n(Mimi/Code2Wav)", PALETTE["rust"], 8.40,
-            2.38, 5.90, "T-Mimi 完整训练后的 PESQ\nFP32 为 3.21，混合精度为 3.16\n混合方案保留末两层和输出头为 FP32",
-            8.52, 3.92, "T-Mimi 训练 50k 步的 PESQ\n混合 2.99，全 INT8 2.74\n全 4-bit 2.32",
+            0.82, "子系统 3\nCodec / 声码\n(Mimi / Code2Wav)", PALETTE["rust"], 1,
+            "安全区：FP32 / 混合精度\n末两层与输出头保 FP32",
+            "全 INT8 / 4-bit 音质断崖：\n金属蜂鸣 · 4–8 kHz 擦音糊化",
             "PESQ↓",
         ),
     ]
 
-    for ly, lname, lec, cliff_x, sx, sw, stxt, rx, rw, rtxt, drop_lbl in lanes:
-        draw_box(ax, 0.18, ly, 12.44, 1.32, "", fc=PALETTE["bg"], ec=lec, lw=1.2, rounding=0.08, zorder=2)
-        draw_box(ax, 0.32, ly + 0.14, 1.92, 1.04, lname, fc=lec, ec=lec, lw=0.8, fontsize=7.9,
-                 text_color="#FFFFFF", fontweight=600, rounding=0.06, zorder=4)
-        draw_box(ax, sx, ly + 0.14, sw, 1.04, stxt, fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=7.75, zorder=4)
-        draw_box(ax, rx, ly + 0.14, rw, 1.04, rtxt, fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.15, fontsize=7.55,
-                 ha="left", pad_x=0.14, zorder=4)
-        ax.plot([cliff_x, cliff_x], [ly + 0.10, ly + 1.22], color=PALETTE["rust"], lw=2.2, ls="--", zorder=5)
-        ax.text(cliff_x, ly + 1.02, drop_lbl, ha="center", va="center", fontsize=7.3, fontweight=600,
-                color="#FFFFFF", bbox=dict(boxstyle="round,pad=0.11", fc=PALETTE["rust"], ec="#FFFFFF", lw=0.7), zorder=7)
+    for ly, lname, lec, safe_col, stxt, rtxt, cliff_lbl in lanes:
+        lh = 1.24
+        ax.add_patch(FancyBboxPatch((0.30, ly), 8.90, lh, boxstyle="round,pad=0.02,rounding_size=0.07",
+                                    facecolor="#FFFFFF", edgecolor=lec, lw=1.05, zorder=2.5))
+        draw_box(ax, 0.38, ly + 0.10, 1.74, lh - 0.20, lname, fc=lec, ec=lec, lw=0.7, fontsize=7.8,
+                 text_color="#FFFFFF", fontweight=600, rounding=0.05, zorder=4)
+        cliff_x = p_xs[safe_col] + p_w + p_gap / 2.0
+        safe_x0 = p_xs[0]
+        safe_w = cliff_x - safe_x0 - 0.05
+        risk_x0 = cliff_x + 0.05
+        risk_w = (p_xs[4] + p_w) - risk_x0
+        draw_box(ax, safe_x0, ly + 0.12, safe_w, lh - 0.24, stxt, fc=TINTS["teal"], ec=PALETTE["teal"],
+                 lw=1.0, fontsize=7.55, text_color=PALETTE["ink"], rounding=0.05, zorder=4)
+        draw_box(ax, risk_x0, ly + 0.12, risk_w, lh - 0.24, rtxt, fc=TINTS["rust"], ec=PALETTE["rust"],
+                 lw=1.1, fontsize=7.4, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=4)
+        ax.plot([cliff_x, cliff_x], [ly + 0.06, ly + lh - 0.06], color=PALETTE["rust"], lw=2.0, ls="--", zorder=5)
+        ax.text(cliff_x, ly + lh - 0.22, cliff_lbl, ha="center", va="center", fontsize=7.1, fontweight=600,
+                color="#FFFFFF", bbox=dict(boxstyle="round,pad=0.10", fc=PALETTE["rust"], ec="#FFFFFF", lw=0.7), zorder=7)
 
-    draw_box(ax, 0.18, 0.14, 12.44, 0.38,
-             r"放行铁律（红线 #4）：量化验收必测副语言情感 + 声调 $f_0$ + 4–8 kHz 擦音三探针，严禁只看文本 WER！",
-             fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=7.9, fontweight=600, text_color=PALETTE["rust"], rounding=0.06)
+    # ---- Right Panel (b): Embedded Quantitative Degradation Mini Bar Charts (x = 9.50 .. 13.02) ----
+    draw_box(ax, 9.50, 0.68, 3.52, 5.14, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.2, rounding=0.10, zorder=1)
+    ax.text(11.26, 5.60, "(b) 量化退化实测对照", ha="center", va="center", fontsize=8.4, fontweight=600, color=PALETTE["rust"], zorder=3)
+
+    # Mini Bar Chart 1 (Top): T-Mimi PESQ (3.21 / 3.16 / 2.74 / 2.32)
+    draw_box(ax, 9.64, 3.06, 3.24, 2.34, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, rounding=0.07, zorder=2.5)
+    ax.text(11.26, 5.22, "Codec / 声码 PESQ（T-Mimi）", ha="center", va="center", fontsize=7.85, fontweight=600, color=PALETTE["ink"], zorder=4)
+    pesq_data = [
+        ("FP32 基准", 3.21, PALETTE["teal"]),
+        ("混合精度*", 3.16, PALETTE["blue"]),
+        ("全 INT8", 2.74, PALETTE["ochre"]),
+        ("全 4-bit", 2.32, PALETTE["rust"]),
+    ]
+    bx_p, bw_max = 10.66, 1.72
+    for i, (plbl, pval, pcol) in enumerate(pesq_data):
+        by = 4.72 - i * 0.40
+        bar_w = bw_max * ((pval - 1.5) / 2.0)  # scale 1.5..3.5 for clear perceptual contrast
+        ax.text(bx_p - 0.08, by + 0.11, plbl, ha="right", va="center", fontsize=7.35, color=PALETTE["ink"], fontweight=600, zorder=5)
+        ax.add_patch(Rectangle((bx_p, by), bar_w, 0.22, facecolor=pcol, edgecolor="none", alpha=0.88, zorder=4))
+        ax.text(bx_p + bar_w + 0.06, by + 0.11, f"{pval:.2f}", ha="left", va="center", fontsize=7.55, fontweight=600, color=pcol, zorder=5)
+    ax.text(11.26, 3.22, "*混合精度：末两层与输出头保 FP32", ha="center", va="center", fontsize=7.1, color=PALETTE["muted"], zorder=5)
+
+    # Mini Bar Chart 2 (Bottom): LLM 6-bit Semantics vs Paralinguistic Emotion Collapse
+    draw_box(ax, 9.64, 0.82, 3.24, 2.08, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=0.95, rounding=0.07, zorder=2.5)
+    ax.text(11.26, 2.72, "LLM 6-bit 词义盲点对比", ha="center", va="center", fontsize=7.85, fontweight=600, color=PALETTE["blue"], zorder=4)
+    # Zero reference line on right, bars extend left (negative drop)
+    zx = 12.16
+    ax.plot([zx, zx], [1.34, 2.46], color=PALETTE["slate"], lw=1.1, zorder=4)
+    ax.text(zx, 2.51, "0", ha="center", va="bottom", fontsize=7.1, color=PALETTE["muted"], zorder=5)
+
+    # Bar 1: Translation -0.13 (tiny, CI includes 0)
+    w_tr = 1.85 * (0.13 / 4.2)
+    ax.add_patch(Rectangle((zx - w_tr, 2.04), w_tr, 0.26, facecolor=PALETTE["blue"], edgecolor="none", alpha=0.85, zorder=5))
+    ax.text(zx - w_tr - 0.08, 2.17, "翻译差 -0.13 (CI含0)", ha="right", va="center", fontsize=7.3, color=PALETTE["blue"], fontweight=600, zorder=5)
+
+    # Bar 2: RAVDESS Emotion -3.71 pp (p=0.015)
+    w_em = 1.85 * (3.71 / 4.2)
+    ax.add_patch(Rectangle((zx - w_em, 1.52), w_em, 0.28, facecolor=PALETTE["rust"], edgecolor="none", alpha=0.90, zorder=5))
+    ax.text(zx - w_em / 2.0, 1.66, "-3.71 pp", ha="center", va="center", fontsize=7.5, color="#FFFFFF", fontweight=600, zorder=6)
+    ax.text(zx + 0.08, 1.66, "p=0.015", ha="left", va="center", fontsize=7.1, color=PALETTE["rust"], fontweight=600, zorder=5)
+    ax.text(11.26, 1.10, "RAVDESS 情感显著塌陷（文本指标难察觉）", ha="center", va="center", fontsize=7.2, color=PALETTE["rust"], fontweight=600, zorder=5)
+
+    # Bottom verification banner (zero volatile rule numbers!)
+    draw_box(ax, 0.18, 0.14, 12.84, 0.40,
+             r"量化放行铁律：验收必测副语言情感 + 声调 $f_0$ + 4–8 kHz 擦音三探针，严禁只看文本 WER！",
+             fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, fontsize=8.0, fontweight=600, text_color=PALETTE["rust"], rounding=0.06)
 
     return save_concept_png(fig, FIG_DIR / "fig126_concept_hetero_quant_3subsystems.png")
 
@@ -1495,7 +1523,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
 
     draw_box(ax, 0.38, 0.38, 5.66, 0.78,
              "端侧实测：M4 Max 首包 < 650 ms · RTX 4090 < 550 ms\n"
-             "（异构示意：LLM Q4_K_M / Talker Q8 / 声码 F16；原则见图 126）",
+             "（异构量化示意：LLM Q4_K_M / Talker Q8 / 声码 F16）",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=8.0, ha="left", pad_x=0.14)
 
     # Right panel (b): 4000 / 3500 Sliding KV Cache + RoPE Shift
@@ -1683,9 +1711,9 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     ax.plot([1.76, 1.30, 1.30], [3.74, 3.74, 1.64], color=PALETTE["teal"], lw=1.5, zorder=3)
     draw_arrow(ax, (1.30, 1.74), (1.30, 1.54), color=PALETTE["teal"], lw=1.5)
     ax.text(1.52, 3.92, "Yes", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["teal"])
-    draw_box(ax, 0.14, 0.24, 2.32, 1.26,
-             "端侧实时方案\nGemma 3n/4 · MiniCPM-o + Mimi\n(Gemma 4 Apache-2.0 ·\n核查权重许可)",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.25, fontsize=7.25)
+    draw_box(ax, 0.14, 0.24, 2.34, 1.26,
+             "端侧实时方案\nGemma 3n/4 · MiniCPM-o\n+ Mimi 编解码\n(Gemma 4: Apache-2.0)",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.25, fontsize=7.45)
 
     # D2 -> No -> D3 (Monthly > 300k min self-host?)
     ax.plot([4.48, 4.74, 4.74], [3.74, 3.74, 2.94], color=PALETTE["rust"], lw=1.5, zorder=3)
@@ -1743,10 +1771,10 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     # D4 -> No -> Leaf 5 (straight unobstructed drop outside NC box at x=12.16!)
     ax.plot([11.26, 12.16, 12.16], [3.74, 3.74, 1.64], color=PALETTE["plum"], lw=1.55, zorder=3)
     draw_arrow(ax, (12.16, 1.74), (12.16, 1.54), color=PALETTE["plum"], lw=1.55)
-    ax.text(11.98, 3.92, "No（转写/日志）", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["plum"])
-    draw_box(ax, 10.30, 0.24, 2.72, 1.26,
-             "私有化企业 ASR / 日志\nQwen3-ASR (精度王)\nParakeet-TDT (吞吐王)\nWhisper + pyannote",
-             fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.25, fontsize=7.6)
+    ax.text(11.98, 3.92, "No（转写/说话人分离）", ha="center", va="center", fontsize=7.65, fontweight=600, color=PALETTE["plum"])
+    draw_box(ax, 10.22, 0.24, 2.82, 1.26,
+             "私有化企业 ASR / 说话人分离\nQwen3-ASR (精度王)\nParakeet-TDT (吞吐王)\nWhisper + pyannote",
+             fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.25, fontsize=7.55)
 
     return save_concept_png(fig, FIG_DIR / "fig129_concept_selection_decision_tree.png")
 
