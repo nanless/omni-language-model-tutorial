@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">全部 23 份习题册</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a></li>
+<li><a href="ex01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></li>
+<li><a href="ex04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a></li>
+<li><a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
+<li><a href="ex10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a></li>
+<li><a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html" class="active">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a></li>
+<li><a href="ex21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a></li>
+<li><a href="ex22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/ex17_continuous-and-diffusion-audio-lm.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 独立习题册 / 习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</span>
+      <span class="lang-pill">
+        <a href="../site_en/ex17_continuous-and-diffusion-audio-lm.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>配套习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</h1>
+<blockquote>
+<p>本文档为 <a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E17-03 ～ E17-14）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<ul>
+<li><strong>返回主干正文</strong>：<a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
+<li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch17</code></li>
+<li><strong>运行全章实验核</strong>：<code>.venv/bin/python scripts/omni_lab.py run ch17 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-17-5-2">17.5.2 14 道零 GPU 动手练习（正文 4 道核心题 + 10 道拓展题）</h3>
+<p>全部 14 道纯 NumPy 零 GPU 练习位于历史目录 <code>codes/chapters/ch16/</code>（入口 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，核心 <a href="../codes/chapters/ch16/core/discrete_diffusion_toy.py"><code>discrete_diffusion_toy.py</code></a>）。日常单题精练<strong>推荐优先使用统一入口 <code>omni_lab.py</code> 并加 <code>--trace</code> 观察逐步中间量</strong>，也可一键全量回归：</p>
+<pre><code class="language-bash"># 推荐单题带过程追踪运行（将 E17-03 替换为 E17-01～E17-14 任意题号）
+.venv/bin/python scripts/omni_lab.py run E17-03 --trace
+# 全量 14 题回归（约 0.3 s）与 6 段试听音频校验
+.venv/bin/python -m codes.chapters.ch16.chapter16_experiments
+.venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --check
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（练习阶梯 / 推荐题号）"><table>
+<thead>
+<tr>
+<th scope="col">练习阶梯</th>
+<th scope="col">推荐题号</th>
+<th scope="col">核心训练目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一阶：入门热身</strong></td>
+<td><a href="#e17-01">E17-01</a>、<a href="#e17-04">E17-04</a>、<a href="#e17-07">E17-07</a></td>
+<td>离散 vs 连续容量账本、VibeVoice 步幅链、VoxCPM2 非对称超分</td>
+</tr>
+<tr>
+<td><strong>第二阶：核心验算</strong></td>
+<td><a href="#e17-02">E17-02</a>、<a href="#e17-06">E17-06</a>、<a href="#e17-08">E17-08</a>、<a href="#e17-11">E17-11</a></td>
+<td>MELLE 高斯 NLL 与通量、Pocket-TTS 实时率、吸收态权重拉平、块扩散加速</td>
+</tr>
+<tr>
+<td><strong>第三阶：零 GPU 仿真</strong></td>
+<td><a href="#e17-03">E17-03</a>、<a href="#e17-05">E17-05</a>、<a href="#e17-09">E17-09</a>、<a href="#e17-10">E17-10</a></td>
+<td>$\sigma$-VAE 双级走廊、LSD 曲率误差、解蔽相变与零样本词级编辑</td>
+</tr>
+<tr>
+<td><strong>第四阶：★ 对齐与理论</strong></td>
+<td><a href="#e17-12">E17-12</a>、<a href="#e17-13">E17-13</a>、<a href="#e17-14">E17-14</a></td>
+<td>VRPO 有限差分梯度、对偶配对降噪消偏、连续时间 ELBO 零间隙定理</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-正文-4-道核心必做题-e17-03-e17-08-e17-11-e17">正文 4 道核心必做题（<code>E17-03 / E17-08 / E17-11 / E17-13</code>）</h4>
+<p><a id="e17-03"></a></p>
+<h4 id="e17-03-heading">E17-03：<code>[实验 · 零 GPU]</code> 连续自回归暴露偏差漂移与 $\sigma$-VAE 李雅普诺夫稳态</h4>
+<p><strong>题目</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py run E17-03 --trace</code>（<code>120</code> 步、<code>8</code> 维正弦潜轨迹，40 次试验，$\sigma_z^2 \approx 0.50, a=0.96, \eta=0.08$，单步噪声 <code>0.035</code>）：（1）按式 <code>(17-26)</code>～<code>(17-27)</code> 手算临界稳定下界 $\sigma_{\min}$、$\sigma_{\mathrm{inj}}\in\{0.0, 0.35\}$ 的反馈特征值 $\lambda_{\mathrm{cl}}$，以及 $D=64, f_r=7.5\ \mathrm{Hz}$ 下单路 <code>1,000 bps</code> 上界 $\sigma_{\max}^{(1\mathrm{k})}$ 与双路 <code>500 bps</code> 上界 $\sigma_{\max}^{(500)}$；（2）核对三档 $\sigma_{\mathrm{inj}}\in\{0.0, 0.35, 2.0\}$ 的末帧 RMS 与信道容量。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：$\sigma=0$ 就像不加阻尼的复印机反复复印，误差会在 120 步里呈指数放大超过百倍；$\sigma=0.35$ 应稳稳把闭环谱半径压到 <code>1</code> 以下且留出 <code>500+ bps</code> 声学容量；而 $\sigma=2.0$ 噪声过大，虽然不发散但信息几乎被淹没。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>纸笔核算：$\sigma_{\min} = \sqrt{0.50\times 0.04} = \mathbf{0.1414}$；$\sigma_{\mathrm{inj}}=0$ 时 $\lambda_{\mathrm{cl}}=\mathbf{1.0400}$；$\sigma_{\mathrm{inj}}=0.35$ 时 $\gamma=0.8032 \implies \lambda_{\mathrm{cl}}=\mathbf{0.8353}\lt 1$。按式 <code>(17-27)</code>，$1{,}000\ \mathrm{bps}$ 单路严带上界为 <strong><code>0.172</code></strong>，$500\ \mathrm{bps}$ 双路残差带上界为 <strong><code>0.393</code></strong>，$\sigma=0.35$ 精确承载 <strong><code>562.9 bps</code></strong> 稳落双路残差带。</li>
+<li>零 GPU 实测：$\sigma=0.0$ 末帧 RMS 飙至 <strong><code>12.6183</code></strong>；$\sigma=0.35$ 收束于 <strong><code>0.0944</code></strong>（缩小 <code>133.7×</code>，样本潜信噪比 <code>5.932 dB</code>，略高于纯噪声底 <code>0.0637</code> 源于岭收缩偏置）；$\sigma=2.0$ 单维容量塌至 <strong><code>0.0849 bits/dim</code></strong>。注意不可把 $\sigma_z^2=0.50$ 误作 $\sigma_z=0.50$。</li>
+</ol>
+</details>
+<p><a id="e17-08"></a></p>
+<h4 id="e17-08-heading">E17-08：<code>[核心 · 推导与实验]</code> 吸收态离散扩散线性与余弦调度及经验掩码率核验</h4>
+<p><strong>题目</strong>：按式 <code>(17-13)</code>～<code>(17-14)</code> 对比线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 与余弦调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$：（1）手算 $\tau_{\mathrm{mask}}=0.25$ 处的线性权重 $w_{\mathrm{lin}}(0.25)$、余弦掩码率与权重 $w_{\mathrm{cos}}(0.25)$，及 $\tau_{\mathrm{mask}}=0.50$ 处余弦掩码率，并验算 4 字短语“今天下雨”在 $\tau_{\mathrm{mask}}=0.25$ 与 $0.75$ 下的线性加权损失是否严格拉平在 <code>2.7726 nats</code>；（2）运行 <code>.venv/bin/python scripts/omni_lab.py run E17-08 --trace</code> 核验 <code>20,000</code> token 抽样在线性 <code>0.40</code> 与余弦 <code>0.50</code> 处的经验掩码率。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：线性调度盖 1 字给 4 倍权重、盖 3 字给 <code>4/3</code> 倍权重，两边乘积必然严格拉平；余弦调度在 $\tau_{\mathrm{mask}}=0.25$ 处遮得更轻，所以分母更小、权重必然明显高于线性的 <code>4.0</code>。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>解析手算：$w_{\mathrm{lin}}(0.25)=1/0.25=\mathbf{4.0}$；余弦 <code>0.25</code> 处掩码率 $1-\cos(\pi/8)=\mathbf{0.0761}$、导数 $\frac{\pi}{2}\sin(\pi/8)\approx 0.60111 \implies w_{\mathrm{cos}}(0.25)=\mathbf{7.8969}$；余弦 <code>0.50</code> 处掩码率 <strong><code>0.2929</code></strong>。4 字短语单字交叉熵 <code>0.6931 nats</code> 时，盖 1 字 <code>0.6931 × 4.0 = 2.7726 nats</code>、盖 3 字 <code>2.0794 × 1.3333 = 2.7726 nats</code>，精确拉平。</li>
+<li>抽样验算：线性 <code>0.40</code> 经验掩码率 <strong><code>0.4037</code></strong>（理论 <code>0.4000</code>，偏差 <code>1.07</code> 个标准误），余弦 <code>0.50</code> 经验掩码率 <strong><code>0.2946</code></strong>（理论 <code>0.2929</code>，偏差 <code>0.53</code> 个标准误）。注意余弦求导须乘链式因子 $\frac{\pi}{2}$。</li>
+</ol>
+</details>
+<p><a id="e17-11"></a></p>
+<h4 id="e17-11-heading">E17-11：<code>[核心 · 推导与实验]</code> 块扩散流式 KV 缓存加速与双极限退化自检</h4>
+<p><strong>题目</strong>：在 $L_p=32, L=128, f_r=12.5\ \mathrm{Hz}$ 下按式 <code>(17-16)</code>：（1）手算全序列扩散（$S_{\mathrm{full}}=32$）与块扩散（$B_{\mathrm{blk}}=16, S_{\mathrm{blk}}=4$）的总注意力配对数之比；（2）运行 <code>.venv/bin/python scripts/omni_lab.py run E17-11 --trace</code> 对比三类架构的 TTFA，并检验 $L=64$ 上 $B=1, S_{\mathrm{blk}}=1$ 与 $B=L, L_p=0$ 双极限误差。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：全序列扩散要算完一整段 <code>128</code> 帧才出第一声，而块扩散算完第一块 <code>16</code> 帧就能播，TTFA 应当能压缩一个数量级以上，且两种极端块宽会精确退化回纯 AR 和全序列扩散。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>配对数手算：$\mathcal{C}_{\mathrm{full}} = 32\times 160^2 = \mathbf{819{,}200}$；8 块等差求和 $\sum_{b=0}^{7}(48+16b)=832$，乘以 $64$ 得 $\mathcal{C}_{\mathrm{block}} = \mathbf{53{,}248}$，算力削减 <strong><code>15.38×</code></strong>。</li>
+<li>脚本实测：TTFA 从全序列 <strong><code>455.68 ms</code></strong> 压至块扩散 <strong><code>17.23 ms</code></strong>（加速 <strong><code>26.45×</code></strong>，紧追纯 AR <strong><code>4.01 ms</code></strong>）；双极限相对误差均精确为 <strong><code>0.0</code></strong>。</li>
+</ol>
+</details>
+<p><a id="e17-13"></a></p>
+<h4 id="e17-13-heading">E17-13：<code>[挑战 ★ · 实验]</code> VRPO 固定预算方差缩减与非线性琴生偏差实证</h4>
+<p><strong>题目</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py run E17-13 --trace</code>（种子 <code>1513</code>，240 次试验），在固定预算 $N_{\mathrm{mc}}=n_{\tau_{\mathrm{mask}}}\times n_{\mathrm{mask}}=8$ 及 $L=16, \beta_{\mathrm{DPO}}=0.25$ 下，按式 <code>(17-18)</code> 与 <code>(17-22)</code>～<code>(17-23)</code> 对比朴素分配 $1\times 8$、VRPO 最优 $8\times 1$ 与 VRPO 互补对偶配对的偏好边际方差、相关系数 $\rho$ 与琴生偏差。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：同样是 8 次前向，把算力从“1 个时间步抽 8 份掩码”分散到“8 个不同时间步各抽 1 份”就能砍掉跨时间大波动；再两两配成“轻掩码 + 重掩码”互补跷跷板（$\rho \lt  0$），方差与琴生偏差应会进一步腰斩。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>预算重配（$1\times 8 \to 8\times 1$）：方差由 <strong><code>3.4186</code></strong> 降至 <strong><code>0.9498</code></strong>（缩小 <code>3.60×</code>），琴生偏差由 <strong><code>0.02284</code></strong> 降至 <strong><code>0.00820</code></strong>。</li>
+<li>对偶配对二次压降：成对相关系数 <strong>$\rho = -0.4769$</strong>，总方差压至 <strong><code>0.5753</code></strong>（累计降噪 <strong><code>5.94×</code></strong>），琴生偏差骤降至 <strong><code>0.00356</code></strong>（缩减 <strong><code>6.4×</code></strong>），且 4 对对偶样本总前向仍为 <code>8</code> 次、零额外算力。</li>
+</ol>
+</details>
+<details class="tutorial-disclosure">
+<summary>拓展练习：容量账本、MELLE、LSD、VoxCPM2、解蔽编辑与 ELBO 零间隙（共 10 题）</summary>
+<blockquote>
+<p>收录题号：<code>E17-01</code>、<code>E17-02</code>、<code>E17-04</code>、<code>E17-05</code>、<code>E17-06</code>、<code>E17-07</code>、<code>E17-09</code>、<code>E17-10</code>、<code>E17-12</code>、<code>E17-14</code>。</p>
+</blockquote>
+<p><a id="e17-01"></a></p>
+<h4 id="e17-01-heading">E17-01：<code>[热身 · 纸笔手算]</code> 离散多码本开销与连续高斯潜容量账本对比</h4>
+<p><strong>题目</strong>：取 <code>10 s</code>、<code>24 kHz</code>、<code>12.5 Hz</code> 语音，按式 <code>(17-1)</code> 对比 8 码本离散 RVQ（$V_q=2{,}048$）与 32 维 <code>20 dB</code> 连续高斯潜流的压缩比、码率、延迟模式滞后、序列长度与容量比。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>离散流压缩比 <strong><code>1,920×</code></strong>（帧长 <code>80 ms</code>、<code>125</code> 帧）、码率 <strong><code>1,100.0 bps</code></strong>、延迟模式滞后 <strong><code>560.0 ms</code></strong>、展平 <strong><code>1,000</code></strong> token；32 维连续流仅 <strong><code>125</code></strong> 帧、单帧 <code>106.53 bits</code>、等效码率 <strong><code>1,331.6 bps</code></strong>，容量比达 <strong><code>1.211×</code></strong>。</p>
+</details>
+<p><a id="e17-02"></a></p>
+<h4 id="e17-02-heading">E17-02：<code>[核心 · 推导与实验]</code> 对角高斯 NLL 退化、KL 先验中心与 MELLE 频谱通量防停滞</h4>
+<p><strong>题目</strong>：（1）手算 4 维帧 $\mathbf{z}_t=[1.2,-0.4,0.8,-0.6]^\top, \boldsymbol{\mu}_t=[1.0,-0.5,0.6,-0.3]^\top, \sigma=0.5$ 的 NLL 与退化偏差；（2）核对 MELLE 先验 $\mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ 在 $\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}$ 与 $\boldsymbol{\mu}_t=\mathbf{0}$（$\boldsymbol{\sigma}_t=\mathbf{1}$）下的 KL 值；（3）运行 <code>E17-02</code>（$24\times 16$ 演化谱，$\lambda_{\mathrm{KL}}=0.01, \lambda_{\mathrm{flux}}=0.5$）对比停滞抄写与动态跟随的通量及总损失。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>4 维 NLL 为 <strong><code>1.2632 nats</code></strong>，与各向同性闭式解偏差精确 <strong><code>0.0</code></strong>。</li>
+<li>$\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t=\mathbf{1}$ 时 KL 精确 <strong><code>0.0</code></strong>；$\boldsymbol{\mu}_t=\mathbf{0}, \boldsymbol{\sigma}_t=\mathbf{1}$ 时逐帧平均 KL 为 <strong><code>4.4604</code></strong>（仅目标全零时归零）。</li>
+<li>停滞抄写 $\mathcal{L}_{\mathrm{flux}}=\mathbf{0.0}$、总损失 <strong><code>8.2835</code></strong>；动态预测逐帧平均通量 <strong><code>-3.4561</code></strong>（原式量级 <code>-79.4897</code>）、总损失 <strong><code>0.6200</code></strong>。</li>
+</ol>
+</details>
+<p><a id="e17-04"></a></p>
+<h4 id="e17-04-heading">E17-04：<code>[热身 · 纸笔手算]</code> VibeVoice 精确步幅链与 64k 上下文 90 分钟续航核算</h4>
+<p><strong>题目</strong>：按式 <code>(17-6)</code> 核对 <code>24 kHz</code> 步幅链 <code>[8, 5, 5, 4, 2, 2]</code> 的总压缩比、帧率、单帧时长与 90 分钟总帧数；在 <code>65,536</code> 上下文预留 <code>20%</code> 文本（剩 <code>52,428</code> 槽位）下，对比 <code>7.5 Hz</code>、<code>12.5 Hz</code> 单流与 <code>50 Hz</code> 8-RVQ 展平流的最大续航分钟数。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>总压缩比 <strong><code>3,200×</code></strong>、帧率 <strong><code>7.5 Hz</code></strong>、帧长 <strong><code>133.333 ms</code></strong>、90 分钟共 <strong><code>40,500</code></strong> 帧。三类方案 64k 最大续航依次为 <strong><code>116.51 min</code></strong>、<strong><code>69.90 min</code></strong> 与 <strong><code>2.18 min</code></strong>（差距逾 <code>53×</code>）。</p>
+</details>
+<p><a id="e17-05"></a></p>
+<h4 id="e17-05-heading">E17-05：<code>[实验 · 零 GPU]</code> CALM / LSD 单步流映射与多步 CFM 数值积分精度对比</h4>
+<p><strong>题目</strong>：在式 <code>(17-8)</code> 与 <code>(17-10)</code> 的 4 维螺线流（$\omega=2.4\ \mathrm{rad}$）上运行 <code>E17-05</code>，核验 LSD 单步误差、半群自洽误差、$\tau=0.45$ 拉格朗日 PDE 残差，并与 CFM 欧拉（1/4/16 步）及中点法（4/16 步）对比。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>LSD 单步与半群复合误差均为 <strong><code>0.0</code></strong>，中心差分拉格朗日 PDE 残差 <strong><code>1.41e-10</code></strong>；CFM 欧拉 1/4/16 步误差依次 <strong><code>8.0829 / 1.3596 / 0.0408</code></strong>，二阶中点法 4/16 步为 <strong><code>0.2126 / 0.0153</code></strong>。</p>
+</details>
+<p><a id="e17-06"></a></p>
+<h4 id="e17-06-heading">E17-06：<code>[核心 · 推导与实验]</code> Pocket-TTS 高斯温度先验、潜空间 CFG 与 CPU 实时率核算</h4>
+<p><strong>题目</strong>：按式 <code>(17-11)</code> 取 $T_{\mathrm{temp}}=0.7, w_{\mathrm{cfg}}=2.0$，手算先验标准差并核对 $\tau=0.25$ 处 CFG 速度范数；在 <code>12.5 Hz</code>（<code>80 ms</code>/帧，主干 <code>11.0 ms</code>、流头单次 <code>2.0 ms</code>）CPU 预算下对比 1 步 LSD 与 16 步 CFG（32 NFE）的 RTF、RTFx 与加速比。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>先验标准差 $\sqrt{0.7}=\mathbf{0.83666}$，CFG 速度范数 <strong><code>14.0597</code></strong>；1 步 LSD 耗时 <code>13.0 ms</code>（$\mathrm{RTF}=\mathbf{0.1625}$，<strong><code>6.154×</code> 实时</strong>），16 步 CFG 耗时 <code>75.0 ms</code>（$\mathrm{RTF}=\mathbf{0.9375}$），端到端加速 <strong><code>5.769×</code></strong>。</p>
+</details>
+<p><a id="e17-07"></a></p>
+<h4 id="e17-07-heading">E17-07：<code>[热身 · 纸笔手算]</code> VoxCPM2 非对称 16→48 kHz AudioVAE V2 与半离散 FSQ 容量</h4>
+<p><strong>题目</strong>：按式 <code>(17-12)</code> 核对输入 <code>16 kHz</code>、输出 <code>48 kHz</code>、编码 <code>[2, 5, 8, 8]</code>、解码 <code>[8, 6, 5, 2, 2, 2]</code>、$P=4$、512 维 9 级 FSQ 的各项比率、帧率、奈奎斯特增量与每块比特容量。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>$R_{\mathrm{enc}}=\mathbf{640}$，$R_{\mathrm{dec}}=\mathbf{1{,}920}$，$\rho_{\mathrm{asym}}=\mathbf{3.0}$，奈奎斯特带宽净增 <strong><code>+16.0 kHz</code></strong>（<code>8 → 24 kHz</code>）；潜帧率 <strong><code>25.0 Hz</code></strong>、块率 <strong><code>6.25 Hz</code></strong>；每块 FSQ 容量 $512\log_2 9=\mathbf{1{,}623.0\ \mathrm{bits/patch}}$，全部 <strong><code>9</code></strong> 格点均激活。</p>
+</details>
+<p><a id="e17-09"></a></p>
+<h4 id="e17-09-heading">E17-09：<code>[实验 · 零 GPU]</code> 并行迭代解蔽步数曲线与置信度、负熵及随机策略对比</h4>
+<p><strong>题目</strong>：运行 <code>E17-09</code>（$L=64, V=12$，12 种子均值，余弦进度表），记录置信度策略在 $S\in\{1, 2, 4, 8, 16\}$ 的准确率曲线，并对比 $S=8$ 下置信度、式 <code>(17-15)</code> 负熵与随机解蔽三策略。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>置信度曲线：$S=1$ <strong><code>0.4779</code></strong>（即约 <code>47.8%</code>）、$S=2$ <strong><code>0.7240</code></strong>、$S=4$ <strong><code>0.9909</code></strong>（相变拐点）、$S=8$ <strong><code>0.9961</code></strong>、$S=16$ <strong><code>1.0000</code></strong>；8 步横向对比：置信度 <strong><code>0.9961</code></strong> $>$ 负熵 <strong><code>0.8503</code></strong> $>$ 随机 <strong><code>0.6901</code></strong>。</p>
+</details>
+<p><a id="e17-10"></a></p>
+<h4 id="e17-10-heading">E17-10：<code>[实验 · 零 GPU]</code> Omni-Diffusion 尾段位置惩罚与 LLaDA-TTS 零样本词级编辑</h4>
+<p><strong>题目</strong>：运行 <code>E17-10</code>：（1）$L=140$ 线性 10 步负熵解蔽，比较式 <code>(17-17)</code> 无惩罚与 $\gamma_p=0.5$ 时末 40 位平均解蔽轮次；（2）$L=100$ 替换跨度 $[40, 52)$ 加左右裕量 $C=5$，手算掩码总数并核对外部改动数与编辑区准确率。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>（1）尾 40 位平均解蔽轮次由 <strong><code>4.725</code></strong> 延后至 <strong><code>7.900</code></strong>；（2）掩码扩展为 $[35, 57)$ 共 <strong><code>22</code></strong> 个 token，8 步重绘后外部改动 <strong><code>0</code></strong>、编辑区准确率 <strong><code>1.0</code>（100%）</strong>。</p>
+</details>
+<p><a id="e17-12"></a></p>
+<h4 id="e17-12-heading">E17-12：<code>[挑战 ★ · 实验]</code> VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验</h4>
+<p><strong>题目</strong>：运行 <code>E17-12</code>（$N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$，种子 <code>1512</code>），按式 <code>(17-19)</code>～<code>(17-21)</code> 核对偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$、DPO-ELBO 损失及步长 $10^{-6}$ 中心有限差分的最大梯度误差。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>$\hat{\Delta}_{\mathrm{ELBO}}=\mathbf{-1.105607}$，手算 $\ln(1+e^{0.165841})=\mathbf{0.779502}$；胜出 3 坐标与落败 2 坐标解析梯度相对中心有限差分最大绝对误差 <strong><code>8.79e-11</code></strong>。</p>
+</details>
+<p><a id="e17-14"></a></p>
+<h4 id="e17-14-heading">E17-14：<code>[挑战 ★ · 推导与实验]</code> 连续时间吸收态 ELBO 双 token 精确零间隙与互信息定理</h4>
+<p><strong>题目</strong>：运行 <code>E17-14</code>（强相关 $4\times 4$ 联合分布，400 点高斯-勒让德求积），按式 <code>(17-24)</code>～<code>(17-25)</code> 核验联合熵 $H(X_1,X_2)$、互信息 $I(X_1;X_2)$、线性与余弦调度贝叶斯最优间隙及独立分解模型的超额损失。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>联合熵 <strong><code>2.044659 nats</code></strong>、互信息 <strong><code>0.521609 nats</code></strong>；贝叶斯最优间隙线性 <strong><code>0.0</code></strong>、余弦 <strong><code>8.88e-16</code></strong>；独立分解模型负 ELBO 升至 <strong><code>2.566268 nats</code></strong>，超额量精确等于互信息（误差 <strong><code>0.0</code></strong>）。</p>
+</details>
+</details>
+<hr />
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
+<ol>
+<li><strong>连续潜空间靠噪声走廊保稳、靠单步流映射提速</strong>：去掉离散 VQ 并不免费，必须用 $\sigma$-VAE 落入李雅普诺夫下界与香农上界夹出的双级安全走廊压住暴露偏差，并用 LSD 单步流映射拆除 CPU 端 NFE 墙；</li>
+<li><strong>离散扩散解锁原位编辑，块扩散解锁流式首响</strong>：吸收态掩码扩散借双向注意力与权重 $w(\tau_{\mathrm{mask}})$ 实现并行解蔽和零样本词级插删，而块扩散用“块间因果 KV 缓存 + 块内双向去噪”把长句首响延迟从数百毫秒压到十几毫秒；</li>
+<li><strong>双向扩散偏好对齐必须先降方差再进 DPO</strong>：没有闭式似然的 ELBO 估计放进严格凸函数会产生琴生膨胀，VRPO 用“时间步拉满（$n_{\mathrm{mask}}=1$）+ 互补对偶配对”在不增 1 次前向的前提下实现近 6 倍降噪。</li>
+</ol>
+<p><strong>下一章阅读导航</strong>：若你的系统需要面对远场会议室混响、多人交叠拾音、3D 空间音频或开放式助听器低延迟约束，请继续进入 <strong><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 空间音频、麦克风阵列前端衔接与生成式语音增强</a></strong>；也可以按需直接跳转 <a href="19_embodied-av-avatars-gui-agents.html">第 19 章（具身视听与数字人）</a> 或 <a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章（临床神经与科学声学）</a>。</p>
+</blockquote>
+    </div>
+    <nav class="pager" aria-label="习题册翻页"><a href="ex16_safety-watermarking-privacy.html">← 习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a><a href="ex18_spatial-array-enhancement-bridge.html">习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

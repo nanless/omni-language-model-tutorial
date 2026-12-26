@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html" class="active">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex04_asr-translation-speaker.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</span>
+      <span class="lang-pill">
+        <a href="../site/ex04_asr-translation-speaker.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a> (<strong>20</strong> exercises: <code>E04-02–E04-20</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch04</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch04 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-4-5-2">4.5.2 20 Zero-GPU Exercises: 5 Core + 15 Extended (E04-01 – E04-20)</h3>
+<p>All 20 deterministic exercises reproduce in pure NumPy on CPU in <code>&lt; 0.5 s</code>:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch05.chapter05_experiments
+.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check
+</code></pre>
+<p>Below are the <strong>5 skeleton core exercises</strong> for a first pass, followed by a collapsible drawer holding the remaining 15 tiered exercises (preserving all 20 anchor IDs <code>E04-01..E04-20</code>).</p>
+<p><a id="e04-02"></a></p>
+<h4 id="e04-02-heading">E04-02 (Core 1): CTC Greedy Mismatch Counterexample &amp; Forward DP Cross-Check</h4>
+<p><strong>Problem</strong>: Given vocabulary $\{\varnothing, \mathrm{a}\}$: (1) on two frames with identical probabilities <code>[0.55, 0.45]</code>, compute greedy output vs. Eq. (4-2) prefix beam search optimal string and marginal probability; (2) on the 3-frame anchor <code>[0.5, 0.5]</code>, <code>[0.4, 0.6]</code>, <code>[0.7, 0.3]</code>, hand-compute the marginal probability collapsing to <code>"a"</code> and verify error.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Across the $2^3 = 8$ three-frame paths, subtracting the two paths that do not collapse to <code>"a"</code>—all-blank $(\varnothing,\varnothing,\varnothing)$ and blank-separated $(\mathrm{a},\varnothing,\mathrm{a})$—is fastest.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>On 2 frames, greedy picks $(\varnothing,\varnothing)$ at <code>0.3025</code> (empty string), while prefix beam search sums $(\varnothing,\mathrm{a}), (\mathrm{a},\varnothing), (\mathrm{a},\mathrm{a})$ to $0.2475 + 0.2475 + 0.2025 = \mathbf{0.6975}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>On the 3-frame anchor, all-blank has probability <code>0.14</code> and <code>"aa"</code> has <code>0.06</code>, giving $P_{\mathrm{CTC}}(\text{"a"}) = 1 - 0.14 - 0.06 = \mathbf{0.80}$ (<code>5.55 × 10⁻¹⁷</code> error vs. <code>ctc_forward_logprob</code>).</p>
+</details>
+<p><a id="e04-04"></a></p>
+<h4 id="e04-04-heading">E04-04 (Core 2): TDT Frame-Skipping Speedup &amp; Exact RNN-T Degenerate Limit</h4>
+<p><strong>Problem</strong>: (1) Verify Eq. (4-4)'s exact deviation from Eq. (4-3) RNN-T when $D_{\max}=1$ with non-blanks forced to $d=0$ and blanks forced to $d=1$; (2) for $T=100$ frames (<code>12.5 Hz</code>) and $U=16$ tokens (each starting at $6i+2$ spanning 4 frames, 2-frame inter-word silences, 4-frame trailing silence), compare joiner evaluation counts and speedups across RNN-T, $D_{\max}=1$, and $D_{\max}=4$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Tally <code>D_max = 4</code> steps segment by segment: 16 four-frame words take 1 diagonal jump each, plus blank skips over the 2 leading frames, 15 two-frame gaps, and 4 trailing frames.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>The degenerate limit matches Eq. (4-3) identically (<code>0.0</code> error); standard RNN-T takes $100 + 16 = \mathbf{116}$ evaluations, and $D_{\max}=1$ drops to <strong><code>100</code></strong> by saving 16 blank steps.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>$D_{\max}=4$ requires <code>16</code> non-blank skips + <code>17</code> blank skips = <strong><code>33</code></strong> evaluations, a <strong><code>71.55%</code></strong> reduction and $116/33 = \mathbf{3.515\times}$ speedup (<code>worked_example</code> in script covers the 100-frame case; additional fields preserve the 150-frame extension).</p>
+</details>
+<p><a id="e04-05"></a></p>
+<h4 id="e04-05-heading">E04-05 (Core 3): Encoder–Projector–LLM Rate Ledger &amp; Open ASR Pareto Frontier</h4>
+<p><strong>Problem</strong>: (1) Using Eq. (4-5), track frame rate and 30-second token counts from <code>100.0 Hz</code> Mel through <code>2×</code> convolution and <code>4×</code> / <code>8×</code> adapters; (2) on six Legacy 8-Set A100 models <code>(WER%, RTFx)</code>—<code>Canary-Qwen-2.5B (5.63, 418.28)</code>, <code>Granite-Speech-3.3-8B (5.74, 145.42)</code>, <code>Phi-4-Multimodal-Instruct (6.02, 151.1)</code>, <code>Parakeet-TDT-0.6B-v2 (6.05, 3386.02)</code>, <code>Parakeet-TDT-0.6B-v3 (6.32, 3332.74)</code>, <code>Whisper-large-v3 (7.44, 145.51)</code>—find the Pareto frontier, compute Parakeet v2's speedup over Whisper-v3, and explain why <code>Qwen3-ASR-1.7B-hf</code>'s <code>5.59%</code> (2026-06 7-Set without TED-LIUM) must remain isolated.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p><code>Canary-Qwen-2.5B</code> beats <code>Granite-3.3-8B</code>, <code>Phi-4</code>, and <code>Whisper-v3</code> on both WER and RTFx; <code>Parakeet v2</code> strictly dominates <code>v3</code>.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Frame rates step <code>100.0 → 50.0 → 12.5 Hz</code> (<strong><code>375</code></strong> tokens per 30 s) or <code>6.25 Hz</code> (<strong><code>188</code></strong> tokens per 30 s).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>The Legacy 8-Set Pareto frontier holds only <strong><code>Canary-Qwen-2.5B</code></strong> and <strong><code>Parakeet-TDT-0.6B-v2</code></strong>; Parakeet v2 is $3{,}386.02 / 145.51 = \mathbf{23.27\times}$ faster than Whisper-v3; <code>Qwen3-ASR-1.7B-hf</code>'s <code>5.59%</code> omits TED-LIUM and lacks matching A100 RTFx, so it cannot be merged with 8-Set or 9-Set (<code>6.15%</code> @ <code>836×</code> H200).</p>
+</details>
+<p><a id="e04-15"></a></p>
+<h4 id="e04-15-heading">E04-15 (Core 4): Speaker Cosine Verification, AAM-Softmax Margin &amp; EER/minDCF</h4>
+<p><strong>Problem</strong>: Place three unit-circle prototypes at <code>0° / 75° / 180°</code> with a class-0 embedding at <code>35°</code> ($s=16.0$): (1) using Eq. (4-13), hand-compute true cosine, losses at $m=0$ and $m=0.2\ \mathrm{rad}$, and their delta; (2) on seed <code>515</code> (200 positive / 400 negative scores, $P_{\mathrm{tgt}}=0.01, C_{\mathrm{miss}}=C_{\mathrm{fa}}=1$), verify exact EER, cosine threshold $\eta^*$, and normalized <code>minDCF</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Convert $m = 0.2\ \mathrm{rad}$ (~<code>11.459°</code>) before adding to <code>35°</code> (<code>46.459°</code>); normalize <code>minDCF</code> by dividing by the default cost <code>0.01</code>.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>True cosine is $\cos 35^\circ = \mathbf{0.819152}$; $m=0$ gives <strong><code>0.355948</code></strong> (<code>0.0</code> reduction error); at $m=0.2\ \mathrm{rad}$, the target logit drops to <code>11.0219</code>, below the impostor's <code>12.2567</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>With angular margin, loss jumps to <strong><code>1.490109</code></strong> (unrounded gain <strong><code>+1.134160</code></strong>); full threshold sweep on seed <code>515</code> yields <strong><code>EER = 2.5%</code></strong> ($\eta^* = 0.5069$) and normalized <strong><code>minDCF = 0.29</code></strong> (compare active backbone <code>ReDimNet2</code> at <code>0.287% EER</code> on VoxCeleb1-O).</p>
+</details>
+<p><a id="e04-17"></a></p>
+<h4 id="e04-17-heading">E04-17 (Core 5): DER Three-Term Decomposition &amp; Unbreakable Single-Talker Overlap Floor</h4>
+<p><strong>Problem</strong> (paper-and-pencil): In a <code>100</code>-frame (<code>1.0 s</code>) two-talker clip, speaker 0 is active on frames <code>0–59</code> (60 frames) and speaker 1 on <code>40–99</code> (60 frames), overlapping across <code>20</code> frames (<code>20%</code> clock overlap). Using Eq. (4-15), compare all three error components and total DER for ideal single-speaker clustering vs. channel-swapped Powerset EEND.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>The DER denominator $D_{\mathrm{ref}}$ sums per-speaker speech durations (<code>60 + 60 = 120</code> frames), not clip wall-clock length (<code>100</code> frames).</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Single-speaker clustering inevitably misses 1 talker on every one of the <code>20</code> overlap frames ($D_{\mathrm{miss}} = 20$), with zero confusion and zero false alarms elsewhere.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Single-speaker clustering suffers $20/120 = \mathbf{16.67\%}$ miss rate, <code>0.0%</code> confusion, and <code>0.0%</code> false alarm—an unbreakable <strong><code>16.67%</code></strong> DER floor—whereas Powerset EEND achieves <strong><code>0.0%</code></strong> DER after optimal speaker mapping.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: Remaining 15 Tiered Hand Calculations & Zero-GPU Labs (E04-01, 03, 06–14, 16, 18–20)</summary>
+<p><a id="e04-01"></a></p>
+<h4 id="e04-01-heading">E04-01: Exact WER/CER Edit Distance &amp; Text Normalization Trap</h4>
+<p><strong>Problem</strong>: Compare English reference <code>"Hello, uh, it costs twenty dollars today."</code> against <code>"hello it costs twenty dollars today"</code>, and 8-character romanized Mandarin reference <code>["jin1","tian1","xia4","wu3","san1","dian3","kai1","hui4","."]</code> ("meeting at 3 PM today") against <code>["jin1","tian1","xia4","wu3","si4","dian3","kai1","hui2","."]</code> (2 substituted syllables). Compute unnormalized/normalized English WER and punctuation-stripped Mandarin CER.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Without normalization, 7 whitespace words yield $N_S=2, N_D=1, N_I=0 \Rightarrow$ <strong><code>WER = 42.86%</code></strong>; after lowercasing and removing punctuation plus <code>"uh"</code>, all 6 words match (<strong><code>0.0%</code></strong>); stripping the period leaves 8 Mandarin characters with 2 errors (<strong><code>CER = 25.0%</code></strong>; matches script <code>worked_example</code>).</p>
+</details>
+<p><a id="e04-03"></a></p>
+<h4 id="e04-03-heading">E04-03: 2D $(t, u)$ RNN-T Forward Lattice DP &amp; $U > T$ Feasibility</h4>
+<p><strong>Problem</strong>: Under Eq. (4-3) with vocabulary $V=3$ (seed <code>503</code>), derive and verify total valid monotonic paths and DP-vs-brute-force error for $T=3, U=2$ and $T=2, U=3$ ($U>T$).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Valid paths equal $\binom{T+U-1}{U}$: $T=3, U=2$ has <strong><code>6</code></strong> paths (probability <code>0.01083917</code>, log error <code>8.88 × 10⁻¹⁶</code>); $T=2, U=3$ has <strong><code>4</code></strong> paths (impossible under CTC yet exact under RNN-T, error <code>0.0</code>).</p>
+</details>
+<p><a id="e04-06"></a></p>
+<h4 id="e04-06-heading">E04-06: Three-Rule Streaming Endpointing &amp; X-ASR Chunk Trade-off</h4>
+<p><strong>Problem</strong>: With $D_{\mathrm{ep},1}=1.8\ \mathrm{s}, D_{\mathrm{ep},2}=0.45\ \mathrm{s}, D_{\mathrm{ep},3}=12.0\ \mathrm{s}$ in Eq. (4-6), classify states A (no speech, <code>1.85 s</code> silence), B (speech emitted, <code>0.30 s</code> pause), C (speech emitted, <code>0.50 s</code> silence), and D (speech emitted, <code>12.10 s</code> total); compute X-ASR's absolute LibriSpeech-other WER drop from <code>160 ms</code> (<code>8.75%</code>) to <code>960 ms</code> (<code>6.77%</code>).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>A triggers Rule 1, B stays open, C triggers Rule 2, and D triggers Rule 3; X-ASR drops <code>8.75% - 6.77% = 1.98</code> percentage points.</p>
+</details>
+<p><a id="e04-07"></a></p>
+<h4 id="e04-07-heading">E04-07: Hotword Trie Shallow-Fusion Rescue, Over-Biasing FP &amp; TCPGen Gate</h4>
+<p><strong>Problem</strong>: Vocabulary <code>{0:∅, 1:p, 2:a, 3:r, 4:b}</code>, hotword <code>"par"</code> (<code>[1,2,3]</code>): (1) compare $\beta_{\mathrm{hw}} \in \{0.0, 0.5, 2.0\}$ on ambiguous onset (<code>'b'</code> <code>0.48</code> vs. <code>'p'</code> <code>0.38</code>) and clean <code>"bar"</code> (<code>0.89</code> vs. <code>0.04</code>); (2) under Eq. (4-7) with $p_{\mathrm{gen}}=0.4$, base <code>[0.05, 0.15, 0.10, 0.10, 0.60]</code>, and pointer <code>[0, 0.95, 0.05, 0, 0]</code>, compute <code>P(p)</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>First-frame acoustic log gaps are <code>0.2336</code> and <code>3.1023</code>; $\beta_{\mathrm{hw}}=0.5$ (boost <code>1.5</code>) rescues ambiguous <code>"par"</code> with zero FP on clean <code>"bar"</code>, whereas $\beta_{\mathrm{hw}}=2.0$ (boost <code>6.0</code>) corrupts <code>"bar"</code>; TCPGen yields <strong><code>P(p) = 0.63</code></strong> and <code>[0.02, 0.63, 0.07, 0.04, 0.24]</code> summing to <code>1.0</code>.</p>
+</details>
+<p><a id="e04-08"></a></p>
+<h4 id="e04-08-heading">E04-08: Silence-Hallucination Attention Probe &amp; Orthogonal Subspace Projection</h4>
+<p><strong>Problem</strong>: (1) Compute <code>AUDIORATIO</code> and normalized audio entropy under Eq. (4-8) for 5 normal audio keys <code>[0.04, 0.10, 0.52, 0.14, 0.04]</code> vs. uniform silence <code>0.024</code>; (2) on seed <code>508</code> (8D state: first 2 dims non-speech drift, last 6 dims speech), compute hallucination energy and speech retention before/after rank-2 projection.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Normal frame gives <code>AUDIORATIO = 0.84</code> and entropy <code>0.7076</code>; silence drops to <code>0.12</code> and saturates entropy at <code>1.0000</code>; rank-2 projection zeros hallucination energy from <code>2.4620</code> to <code>0.0</code> with <code>100.0%</code> orthogonal speech retention.</p>
+</details>
+<p><a id="e04-09"></a></p>
+<h4 id="e04-09-heading">E04-09: Streaming LCP Stabilizer &amp; Caption Flicker Elimination</h4>
+<p><strong>Problem</strong>: Run Eq. (4-9) ($W=4, m_{\mathrm{vote}}=2$) on the 11-step jittery trace in <code>chapter05_experiments</code> (isomorphic to <code>["so", "son", "some", "soon", "soon ", "soon we", "soon be", "soon we go", "soon we go ", "soon we go out", "soon we go out!"]</code>) and compare raw vs. stabilized rollback counts and erased characters.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>The raw stream suffers <strong><code>4</code> rollbacks</strong> and <strong><code>7</code> erased characters</strong>; the stabilizer commits monotonically with <strong><code>0</code> rollbacks</strong> and <strong><code>0</code> erasures</strong>.</p>
+</details>
+<p><a id="e04-10"></a></p>
+<h4 id="e04-10-heading">E04-10: Chunk-Boundary Stutter Sanitizer &amp; Reduplication Allowlist</h4>
+<p><strong>Problem</strong>: Given allowlist <code>SAFE_REDUPLICATION_CHARS</code> (covering Mandarin <em>xiǎng</em> "think", <em>kàn</em> "look", <em>bà</em> "dad", <em>mā</em> "mom", <em>màn</em> "slow", <em>xiè</em> "thanks"), sanitize the chunk-stuttered Mandarin utterance in <code>chapter05_experiments</code> (triple <em>wǒ</em>, double <em>chá</em>, double <em>diàn</em>, triple <em>kàn</em> alongside six valid reduplications) by clamping whitelisted runs to 2 and others to 1.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>All <code>6</code> valid reduplications are preserved, triple <em>kàn</em> trims to legal double <em>kànkan</em>, and all <code>4</code> chunk-seam stutters are removed cleanly.</p>
+</details>
+<p><a id="e04-11"></a></p>
+<h4 id="e04-11-heading">E04-11: Post-ASR Semantics-Aware ITN (<code>REQUIRE-ITN</code> vs. <code>FORBID-ITN</code>)</h4>
+<p><strong>Problem</strong>: Audit guarded vs. naive ITN on two utterances matching <code>chapter05_experiments</code>. They contain <code>4</code> <code>REQUIRE-ITN</code> items (date, clock time, currency, percentage) and <code>3</code> <code>FORBID-ITN</code> numeric idioms ("three to five people", "wholeheartedly", and "just in case"). Compare accuracy on both splits.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Guarded ITN reaches <strong><code>100%</code></strong> on both <code>REQUIRE-ITN</code> (4/4) and <code>FORBID-ITN</code> (3/3), converting <code>"2026-12-07 / 3:30 PM / 350"</code> while protecting <code>"three to five people"</code>; naive ITN collapses to <strong><code>0%</code></strong> on <code>FORBID-ITN</code> with <strong><code>3</code></strong> over-conversion errors.</p>
+</details>
+<p><a id="e04-12"></a></p>
+<h4 id="e04-12-heading">E04-12: Wait-$k$ Schedule &amp; SOV→SVO Verb Blind-Spot Arithmetic</h4>
+<p><strong>Problem</strong>: Translate a 6-chunk Japanese SOV utterance (verb in chunk 6, <code>320.0 ms</code>/chunk) into SVO (verb at step 2). Under Eq. (4-11), find visible source prefixes at step 2 for $k \in \{1, 3, 5\}$ and first-word lag at $k=5$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>$k=1, 3$ give $g(2)=2, 4 \lt  6$ (verb blind spot); $k=5$ yields $g(2)=6$, clearing the blind spot at a first-word delay of <strong><code>1,600.0 ms</code></strong>.</p>
+</details>
+<p><a id="e04-13"></a></p>
+<h4 id="e04-13-heading">E04-13: <code>AL_hyp</code>, <code>AL_ref</code>, <code>LAAL</code> Correction &amp; Burst-Emission Counterexample</h4>
+<p><strong>Problem</strong> (paper-and-pencil): With $|\mathbf{X}|=10.0\ \mathrm{s}$ and $|\mathbf{y}^*|=10$, compute all three metrics under Eq. (4-11) for (1) over-generation $|\mathbf{y}|=20, d(t)=0.5t$, (2) under-generation $|\mathbf{y}|=5, d(t)=t$, and (3) equal-length Wait-3 ($|\mathbf{y}|=10, d(t)=\min(t+2,10)$).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>(1) $\mathrm{AL}_{\mathrm{ref}}=-4.25\ \mathrm{s}$, $\mathrm{LAAL}=\mathrm{AL}_{\mathrm{hyp}}=+0.50\ \mathrm{s}$; (2) $\mathrm{AL}_{\mathrm{hyp}}=-1.00\ \mathrm{s}$, $\mathrm{LAAL}=\mathrm{AL}_{\mathrm{ref}}=+1.00\ \mathrm{s}$; (3) $t_{\mathrm{cut}}=8$, all three equal <strong><code>3.0 s</code></strong> (and <code>-0.2 s</code> for the 5 s burst-emission counterexample).</p>
+</details>
+<p><a id="e04-14"></a></p>
+<h4 id="e04-14-heading">E04-14: Singularity-Free EMMA Monotonic Attention &amp; Hibiki Delay-Stream Timing</h4>
+<p><strong>Problem</strong>: (1) Starting from $\alpha_{0,1}=1,\ \alpha_{0,j}=0\ (j \ge 2)$, run Eq. (4-12) on the $3 \times 4$ matrix $\mathbf{p}$ with rows <code>[0,0.8,0.5,0.9]</code>, <code>[0,0.2,0.7,0.9]</code>, and <code>[0,0,0.3,0.95]</code> to find row sums and conditional expected positions; (2) compute <code>12.5 Hz</code> Mimi frame step and $\Delta_{\mathrm{ac}}=2$ offset.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Row sums are <code>0.99</code>, <code>0.9588</code>, and <code>0.92103</code>, with expected source positions advancing monotonically <code>2.2828 → 3.1260 → 3.7792</code>; Mimi steps at <code>80.0 ms</code>, giving a 2-frame offset of <strong><code>160.0 ms</code></strong>.</p>
+</details>
+<p><a id="e04-16"></a></p>
+<h4 id="e04-16-heading">E04-16: Two-Talker PIT Loss vs. Fixed-Order Collapse</h4>
+<p><strong>Problem</strong> (paper-and-pencil): In an 8-frame clip where speaker 0 is active on <code>0–4</code> and speaker 1 on <code>3–7</code> (overlap on frames 3, 4), a model predicts accurately (<code>0.92 / 0.08</code>) with swapped tracks. Compute fixed-order vs. PIT loss under Eq. (4-14).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Fixed ordering mismatches 12 of 16 cells for BCE <strong><code>1.915142</code></strong>; PIT selects permutation <code>[1, 0]</code> to drop loss to <strong><code>0.083382</code></strong>, a gap of <strong><code>1.831760</code></strong>.</p>
+</details>
+<p><a id="e04-18"></a></p>
+<h4 id="e04-18-heading">E04-18: SOT Onset Serialization &amp; <code>cpWER</code> vs. <code>tcpWER</code> Tolerance Audit</h4>
+<p><strong>Problem</strong>: (1) Serialize <code>(2.1 s, B, "sure okay")</code>, <code>(0.5 s, A, "hello please start")</code>, and <code>(4.0 s, A, "thanks")</code> via Eq. (4-14); (2) reference A speaks <code>"yes"</code> at <code>1.0 s</code> and <code>"done"</code> at <code>25.0 s</code>, B speaks <code>"start now"</code> at <code>10.0/11.0 s</code>, while hypothesis S1 outputs <code>"yes"/"done"</code> at <code>24.5/25.5 s</code> and S2 outputs <code>"start now"</code> at <code>10.1/11.2 s</code>. Compare <code>cpWER</code> and $\Delta=5.0\ \mathrm{s}$ <code>tcpWER</code> under Eq. (4-15).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>SOT yields <code>"hello please start &lt;sc&gt; sure okay &lt;sc&gt; thanks &lt;eos&gt;"</code>; <code>cpWER</code> falsely scores <strong><code>0.0%</code></strong>, while <code>tcpWER</code> rejects the <code>23.5 s</code>-displaced <code>"yes"</code> (1 deletion + 1 insertion) to report <strong><code>50.0%</code></strong>.</p>
+</details>
+<p><a id="e04-19"></a></p>
+<h4 id="e04-19-heading">E04-19: ZH–EN Code-Switching BPE Fertility, CMI &amp; Frame-Level LAL Margin Flip</h4>
+<p><strong>Problem</strong>: For <code>4.0 s</code> of 12-word speech at <code>12.5 Hz</code> (50 frames) with $\Phi = 1.25, 1.95, 3.80$ for English, ZH–EN, and Yorùbá: (1) compute Yorùbá's inflation ratio, all three $\rho_{\mathrm{a/t}}$ values, and <code>CMI</code> for a 5-ZH / 3-EN utterance under Eq. (4-10); (2) for embedded <code>"sync"</code> (acoustic <code>-1.2</code> vs. homophone <code>-2.6</code>, $\gamma=0.65$), compare monolingual Mandarin prior (<code>-5.4</code> vs. <code>-1.4</code>) against LAL (<code>-2.1</code> vs. <code>-2.4</code>).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Yorùbá inflates <strong><code>3.04×</code></strong>, ratios are <code>3.3333 / 2.1368 / 1.0965</code>, and <code>CMI = 37.5%</code>; total score margin flips from <strong><code>-1.200</code></strong> under the monolingual prior to <strong><code>+1.595</code></strong> with LAL (<code>+2.795</code> gain).</p>
+</details>
+<p><a id="e04-20"></a></p>
+<h4 id="e04-20-heading">E04-20: Intra-Sentential ZH–EN Mixed Error Rate (MER) vs. Whitespace WER Distortion</h4>
+<p><strong>Problem</strong>: Compare standard Eq. (4-10) MER against naive whitespace WER on reference <code>"qing·bang·wo review zhe·fen latency bao·gao"</code> (7 unspaced CJK characters + 2 English words) vs. hypothesis <code>"qing·bang·wo·rui·wei·zhe·fen latency bao·gao"</code> (where <code>review</code> becomes two unspaced homophone characters <code>rui·wei</code>).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Standard MER counts 1 substitution + 1 insertion (<code>review → rui + wei</code>), giving <strong><code>MER = 2/9 = 22.22%</code></strong>; naive whitespace splitting glues adjacent characters together, inflating error <code>2.7×</code> to <strong><code>WER = 3/5 = 60.00%</code></strong>.</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex03_neural-codecs-tokenizers.html">← Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="ex05_tts-speech-generation.html">Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

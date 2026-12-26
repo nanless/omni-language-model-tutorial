@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html" class="active">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex08_music-sfx-av-generation.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</span>
+      <span class="lang-pill">
+        <a href="../site/ex08_music-sfx-av-generation.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a> (<strong>16</strong> exercises: <code>E08-01–E08-16</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch08</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch08 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-8-5-2">8.5.2 16 Zero-GPU Exercises (5 Core Inline + 11 Extended in Drawer)</h3>
+<p>All 16 deterministic pure-NumPy labs run in <code>&lt; 0.1 s</code> from the repository root:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch08.chapter08_experiments
+.venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
+</code></pre>
+<p>The <strong>5 core exercises</strong> (<code>E08-01</code>, <code>E08-05</code>, <code>E08-08</code>, <code>E08-10</code>, <code>E08-14</code>) appear inline, with the remaining <strong>11 extended exercises</strong> inside the collapsible drawer below:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Tier / Exercise IDs)"><table>
+<thead>
+<tr>
+<th scope="col">Tier</th>
+<th scope="col">Exercise IDs</th>
+<th scope="col">Format</th>
+<th scope="col">Core Learning Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1: Warm-Up Hand Calc</strong></td>
+<td><code>E08-02</code>, <code>E08-05</code>, <code>E08-09</code>, <code>E08-12</code>, <code>E08-15</code></td>
+<td>5-min paper</td>
+<td>$v$-pred inversion, Dual-CFG, collisions, closed FAD, 464d concat</td>
+</tr>
+<tr>
+<td><strong>Tier 2: Core Derivations</strong></td>
+<td><code>E08-04</code>, <code>E08-08</code>, <code>E08-10</code>, <code>E08-13</code></td>
+<td>Math &amp; budgets</td>
+<td>Timing disambiguation, song drift, ITU-R xcorr, 32/256 NFE</td>
+</tr>
+<tr>
+<td><strong>Tier 3: Zero-GPU Labs</strong></td>
+<td><code>E08-01</code>, <code>E08-03</code>, <code>E08-06</code>, <code>E08-07</code></td>
+<td>NumPy verify</td>
+<td>AdaLN-Zero Jacobian, OT-CFM curvature, inpainting, REPA grad</td>
+</tr>
+<tr>
+<td><strong>Tier 4 ★: Frontier Labs</strong></td>
+<td><code>E08-11</code>, <code>E08-14</code>, <code>E08-16</code></td>
+<td>AV &amp; separation</td>
+<td>Scaled-RoPE + Audio Sink, SI-SDR conservation, Best-of-$k$</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e08-01"></a></p>
+<h4 id="e08-01-heading">E08-01 <code>[Core · Lab]</code>: DiT AdaLN-Zero Identity Initialization &amp; Non-Zero Modulation</h4>
+<p>Using Eqs. <code>(8-1)</code>–<code>(8-2)</code>: (1) prove for $\mathbf{h}=(1.0, 3.0)^\top$ that $\mathbf{W}_{\mathrm{mod}}=\mathbf{0}, \mathbf{b}_{\mathrm{mod}}=\mathbf{0}$ yields exact $\mathbf{Z}=\mathbf{X}$ and $\partial\mathbf{Z}/\partial\mathbf{X}=\mathbf{I}$; (2) run <code>chapter08_experiments.py</code> on $4\times 8$ latents (seed <code>801</code>, $\tau=0.35$) to check zero-init error, $8\times 8$ Jacobian error, and post-activation $\|\boldsymbol{\alpha}_1\|_2$ and $\|\mathbf{Z}-\mathbf{X}\|_2$ (<code>std=0.25</code>).</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Hints and Solution</summary>
+<ul>
+<li><strong>Hint</strong>: Zero-init zeroes all six vectors so both gates $\boldsymbol{\alpha}_1=\boldsymbol{\alpha}_2=\mathbf{0}$ stay closed while $(1+\boldsymbol{\gamma})$ keeps step-0 gate gradients non-zero.</li>
+<li><strong>Key Step</strong>: $\mathbf{Y}=\mathbf{X}+\mathbf{0}=\mathbf{X}$ and $\mathbf{Z}=\mathbf{Y}+\mathbf{0}=\mathbf{X}$, making the input–output Jacobian identically $\mathbf{I}$.</li>
+<li><strong>Final Answer</strong>: Zero-init max error is <strong><code>0.0</code></strong>, finite-difference Jacobian deviation is <strong><code>1.4e-10</code></strong>; active modulation gives $\|\boldsymbol{\alpha}_1\|_2 = \mathbf{0.410798}$ and displacement $\|\mathbf{Z}-\mathbf{X}\|_2 = \mathbf{1.791313}$.</li>
+</ul>
+</details>
+<p><a id="e08-05"></a></p>
+<h4 id="e08-05-heading">E08-05 <code>[Core · Paper]</code>: Dual-CFG Velocity Decomposition, Collapse &amp; Clipping Ceiling</h4>
+<p>Given $\mathbf{v}(\varnothing,\varnothing)=(0.2,-0.1,0.15,0.05)^\top$, $\mathbf{v}(\mathbf{c}_1,\varnothing)=(0.8,0.3,0.15,-0.05)^\top$, and $\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)=(0.9,0.4,0.85,0.55)^\top$: (1) compute $\Delta\mathbf{v}_1,\Delta\mathbf{v}_2$, verify exact collapse to single CFG at $w_1=w_2=4.0$, and state the NFE multiplier; (2) fixing $w_1=3.0$ and clip radius <code>3.5</code>, compute clipping overflow $\max(0,\|\tilde{\mathbf{v}}\|_2-3.5)$ at $w_2\in\{1.0, 3.0, 6.0, 10.0\}$.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Hints and Solution</summary>
+<ul>
+<li><strong>Hint</strong>: Expanding Chapter 5 Eq. <code>(5-16)</code> cancels intermediate terms at $w_1=w_2$; Dual-CFG runs 3 passes instead of 2.</li>
+<li><strong>Key Step</strong>: $\Delta\mathbf{v}_1=(0.6,0.4,0.0,-0.1)^\top$, $\Delta\mathbf{v}_2=(0.1,0.1,0.7,0.6)^\top$; collapse error <code>4.44e-16</code>, NFE multiplier <strong><code>1.5×</code></strong>.</li>
+<li><strong>Final Answer</strong>: From base $(2.0,1.1,0.15,-0.25)^\top$, clipping overflows are <strong><code>0.000000</code></strong>, <strong><code>0.336014</code></strong>, <strong><code>2.808328</code></strong>, and <strong><code>6.379018</code></strong> (matching Fig. 40).</li>
+</ul>
+</details>
+<p><a id="e08-08"></a></p>
+<h4 id="e08-08-heading">E08-08 <code>[Core · Derivation]</code>: Four-Minute Song Frame Budget &amp; 96-Bar Tempo Drift</h4>
+<p>For a $D=240\ \mathrm{s}$, <code>120 BPM</code> <code>4/4</code> song: (1) compute Eq. <code>(8-6)</code> sequence budgets for MusicGen (<code>50 Hz × 4</code>), Stable Audio 2 (<code>21.5 Hz</code>), HeartCodec (<code>12.5 Hz</code>), and DiffRhythm 2 (<code>5 Hz</code>); (2) at $\mu_{\mathrm{bias}}=2.5\ \mathrm{ms}, \sigma_{\mathrm{jit}}=14.0\ \mathrm{ms}$, compute bar $b=96$ theoretical RMS drift and compare with 64-run Monte Carlo outputs.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Hints and Solution</summary>
+<ul>
+<li><strong>Hint</strong>: Systematic bias squares as $b^2\mu_{\mathrm{bias}}^2$ while random variance scales linearly as $b\sigma_{\mathrm{jit}}^2$.</li>
+<li><strong>Key Step</strong>: Sequence lengths are <strong><code>48,000</code></strong>, <strong><code>5,160</code></strong>, <strong><code>3,000</code></strong>, and <strong><code>1,200</code></strong> (<code>40×</code> compression from MusicGen to DiffRhythm 2).</li>
+<li><strong>Final Answer</strong>: Theoretical RMS drift is $\sqrt{(96\times 2.5)^2 + 96\times 14^2} \approx \mathbf{276.43\ \mathrm{ms}}$; 64 runs measure <strong><code>262.61 ms</code></strong> open-loop AR (<code>&gt; 250 ms</code> half-beat), <strong><code>24.78 ms</code></strong> with 8-bar anchors, and <strong><code>12.33 ms</code></strong> under hybrid LM+DiT (<code>&gt;21×</code> smaller).</li>
+</ul>
+</details>
+<p><a id="e08-10"></a></p>
+<h4 id="e08-10-heading">E08-10 <code>[Core · Derivation]</code>: ITU-R Asymmetric Sync Window &amp; Sub-Frame Parabolic Cross-Correlation</h4>
+<p>Inject six signed ITU-R offsets $\Delta_{\mathrm{AV}}\in\{+80, +30, 0, -40, -120, -200\}\ \mathrm{ms}$ on a <code>100 Hz</code>, <code>3.0 s</code> grid (script takes $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$): (1) classify pass/fail under Eq. <code>(8-7)</code>; (2) verify max estimation error of Eq. <code>(8-8)</code> 3-point parabolic refinement.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Hints and Solution</summary>
+<ul>
+<li><strong>Hint</strong>: Negative = audio late (tolerant down to <code>-125 ms</code>); positive = audio early (strict ceiling <code>+45 ms</code>).</li>
+<li><strong>Key Step</strong>: <code>+30, 0, -40, -120 ms</code> pass; <strong><code>+80 ms</code></strong> (too early past <code>+45 ms</code>) and <strong><code>-200 ms</code></strong> (too late past <code>-125 ms</code>) fail.</li>
+<li><strong>Final Answer</strong>: <code>E08-10</code> achieves <strong><code>0.0112 ms</code></strong> max absolute error across all 6 cases, catching early-audio failures hidden by unsigned <code>|DeSync|</code>.</li>
+</ul>
+</details>
+<p><a id="e08-14"></a></p>
+<h4 id="e08-14-heading">E08-14 <code>[Challenge ★ · Core Lab]</code>: Dual-Stem Mix-Conservation Projection &amp; SI-SDR Scale Invariance</h4>
+<p>On <code>16 kHz</code> synthetic mix (<code>2,048</code> samples, seed <code>814</code>): (1) prove Eq. <code>(8-13)</code> guarantees $\tilde{\mathbf{s}}_{\mathrm{tgt}}+\tilde{\mathbf{s}}_{\mathrm{res}}\equiv\mathbf{x}_{\mathrm{mix}}$ with minimum squared edit energy; (2) verify <code>3.7×</code> SI-SDR invariance, pre/post conservation error, SI-SDRi gain, and the $c=-1$ polarity blind spot.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Hints and Solution</summary>
+<ul>
+<li><strong>Hint</strong>: Equal split meets Cauchy–Schwarz $a^2+b^2\ge\frac{1}{2}(a+b)^2$; in Eq. <code>(8-12)</code>, $c=-1$ leaves $(\alpha')^2=(-\alpha^*)^2$ unchanged.</li>
+<li><strong>Key Step</strong>: $\tilde{\mathbf{s}}_{\mathrm{tgt}}+\tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{tgt}}+\hat{\mathbf{s}}_{\mathrm{res}}+\mathbf{e}_{\mathrm{cons}} \equiv \mathbf{x}_{\mathrm{mix}}$; <code>3.7×</code> scaling changes SI-SDR by <strong><code>0.0 dB</code></strong>.</li>
+<li><strong>Final Answer</strong>: Relative conservation error drops from <strong><code>0.098479</code></strong> (<code>9.85%</code>) to <strong><code>6.71e-17</code></strong>; target SI-SDR improves from <code>1.007 dB</code> to <strong><code>16.618 dB</code></strong> (<strong><code>SI-SDRi = +15.611 dB</code></strong>); always check $\alpha^*>0$ to catch $c=-1$ inversion.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: Remaining 11 Hand Calculations and Zero-GPU Labs (E08-02 to E08-04, E08-06 to E08-07, E08-09, E08-11 to E08-13, E08-15 to E08-16)</summary>
+<p><a id="e08-02"></a></p>
+<h4 id="e08-02-heading">E08-02 <code>[Warm-Up · Paper]</code>: Exact $v$-Prediction Inversion &amp; Ultra-Low-SNR Stability</h4>
+<p>Under $\alpha_\tau=\sin(\frac{\pi}{2}\tau)$, $\sigma_\tau=\cos(\frac{\pi}{2}\tau)$ for $\mathbf{z}_1=(1.2,-0.8,0.5,-1.5)^\top$ and $\boldsymbol{\epsilon}=(-0.4,0.9,-1.1,0.7)^\top$: (1) compute $\mathrm{SNR}(\tau)$ at $\tau\in\{0.05, 0.50, 0.95\}$; (2) compare $\epsilon$-pred vs. Eq. <code>(8-3)</code> $v$-pred error amplification at $\tau=0.05$.</p>
+<ul>
+<li><strong>Solution</strong>: SNRs are <strong><code>-22.08 dB</code></strong>, <strong><code>0.0 dB</code></strong>, <strong><code>+22.08 dB</code></strong>; max reconstruction error is <strong><code>2.22e-16</code></strong>; at $\tau=0.05$, $\epsilon$-pred amplifies error <code>12.7062×</code> vs. $v$-pred's <code>0.9969×</code> (ratio $1/\alpha_\tau\approx 12.7455$).</li>
+</ul>
+<p><a id="e08-03"></a></p>
+<h4 id="e08-03-heading">E08-03 <code>[Lab · Zero-GPU]</code>: OT-CFM Straight Flow vs. Curved VP Curvature &amp; ODE Error</h4>
+<p>Compare straight OT-CFM against curved VP on $\mathbf{z}_0=(1.0,0.0,-0.8,0.6)^\top$, $\mathbf{z}_1=(-0.5,1.2,0.9,-0.4)^\top$ with feedback field $\mathbf{v}(\mathbf{z},\tau)=\dot{\mathbf{z}}_*(\tau)+0.35(\mathbf{z}-\mathbf{z}_*(\tau))$ over <code>1, 4, 16</code> Euler/RK2 steps.</p>
+<ul>
+<li><strong>Solution</strong>: OT-CFM has tortuosity <code>1.0</code>, curvature <code>0.0</code>, and <code>0.0</code> 1-step Euler error; curved VP has tortuosity <strong><code>1.026693</code></strong> and curvature <strong><code>0.462397</code></strong>, giving <strong><code>0.289519</code></strong> (4 Euler), <strong><code>0.020367</code></strong> (4 Midpoint, <code>14.2×</code> better), and <strong><code>0.001392</code></strong> (16 Midpoint, $O(h^2)$).</li>
+</ul>
+<p><a id="e08-04"></a></p>
+<h4 id="e08-04-heading">E08-04 <code>[Core · Derivation]</code>: Stable Audio Timing Embedding Section Disambiguation</h4>
+<p>Encode four 10 s windows with a 32D Fourier timing encoder: intro <code>(0, 180)</code>, chorus <code>(60, 180)</code>, outro <code>(170, 180)</code>, and standalone SFX <code>(0, 10)</code>. Compute end progress and cosine similarities.</p>
+<ul>
+<li><strong>Solution</strong>: End progress is <strong><code>0.0556</code></strong>, <strong><code>0.3889</code></strong>, <strong><code>1.0000</code></strong>, <strong><code>1.0000</code></strong>; embedding cosines are <strong><code>0.3009</code></strong> (intro vs. outro), <strong><code>0.4950</code></strong> (intro vs. SFX), and <strong><code>0.0614</code></strong> (chorus vs. outro).</li>
+</ul>
+<p><a id="e08-06"></a></p>
+<h4 id="e08-06-heading">E08-06 <code>[Lab · Zero-GPU]</code>: Masked ODE Audio Inpainting (DAW Local Repair)</h4>
+<p>Mask frames <code>[10, 22)</code> of a $32\times 6$ sinusoidal sequence, clamp context via Eq. <code>(8-4)</code>, and run 16-step Midpoint relaxation toward boundary frames 9 and 22 (seed <code>806</code>).</p>
+<ul>
+<li><strong>Solution</strong>: All 20 preserved frames hold <strong><code>0.0</code></strong> error; 16-step Midpoint hits <strong><code>0.000303</code></strong> integration RMSE vs. $h+(z_0-h)/e$ and <strong><code>0.694878</code></strong> vs. hidden ground truth, smoothing seam 9→10 from <code>1.5171</code> to <code>1.4831</code>.</li>
+</ul>
+<p><a id="e08-07"></a></p>
+<h4 id="e08-07-heading">E08-07 <code>[Lab · Zero-GPU]</code>: REPA Intermediate Alignment Loss &amp; Analytic Gradient Check</h4>
+<p>Evaluate Eq. <code>(8-5)</code> on $24\times 10$ student and $24\times 8$ frozen teacher features (seed <code>807</code>), verifying <code>(2, 5)</code> finite-difference gradient and 60-step (<code>lr=0.5</code>) mean cosine progress.</p>
+<ul>
+<li><strong>Solution</strong>: Tangent gradient matches central difference to <strong><code>1.14e-11</code></strong>; mean cosine climbs from <strong><code>0.041993</code></strong> to <strong><code>0.584331</code></strong> over 60 steps (<code>16</code> overshoots under fixed large step due to $1/\|\mathbf{p}_t\|_2$ curvature).</li>
+</ul>
+<p><a id="e08-09"></a></p>
+<h4 id="e08-09-heading">E08-09 <code>[Warm-Up · Paper]</code>: Symbolic Exact Intervals vs. 12.5 Hz Rapid-Note Frame Collisions</h4>
+<p>Compute onset spacing (IOI), distinct frame count, and collision ratio for 8 consecutive 32nd notes at <code>160 BPM</code> quantized onto a <code>12.5 Hz</code> (<code>80 ms</code>) grid.</p>
+<ul>
+<li><strong>Solution</strong>: Quarter / 16th / 32nd IOIs are <strong><code>375.0 ms</code></strong>, <strong><code>93.75 ms</code></strong>, <strong><code>46.875 ms</code></strong>; the 8 notes collapse onto frames <code>0, 0, 1, 1, 2, 2, 3, 4</code> (<strong><code>5</code></strong> slots, <strong><code>37.5%</code></strong> collision), while MIDI <code>(60, 64, 67)</code> stores <code>[4, 7]</code> semitones losslessly.</li>
+</ul>
+<p><a id="e08-11"></a></p>
+<h4 id="e08-11-heading">E08-11 <code>[Challenge ★ · Lab]</code>: Cross-Rate Scaled-RoPE Phase Locking &amp; Audio Sink Token</h4>
+<p>(1) Compute Eq. <code>(8-9)</code> scale factor and <code>1.0 s / 3.5 s</code> phase errors for $r_v=25\ \mathrm{Hz}, r_a=43.06640625\ \mathrm{Hz}$; (2) verify zero-rotation Audio Sink absorption on 4 queries and 12 noisy keys (seed <code>811</code>).</p>
+<ul>
+<li><strong>Solution</strong>: Scale $r_v/r_a\approx\mathbf{0.5805}$ drops <code>1.0 s</code> error from <strong><code>3.0705 rad</code></strong> to <strong><code>1.78e-15 rad</code></strong> (<code>7.11e-15 rad</code> at <code>3.5 s</code>); Audio Sink absorbs <strong><code>74.08%</code></strong> excess attention, cutting noise norm from <strong><code>2.0799</code></strong> to <strong><code>0.5390</code></strong>.</li>
+</ul>
+<p><a id="e08-12"></a></p>
+<h4 id="e08-12-heading">E08-12 <code>[Warm-Up · Paper]</code>: Metrics Box #3 — Closed-Form Gaussian FAD &amp; CLAP Cosine</h4>
+<p>Compute closed-form FAD between $\mathcal{N}(\mathbf{0}, \mathrm{diag}(1.0, 0.64, 0.25, 0.16))$ and $\mathcal{N}((0.5,-0.3,0.2,0.1)^\top, \mathrm{diag}(1.44, 0.81, 0.36, 0.25))$, plus CLAP cosines of $(0.8, 0.5, 0.2, -0.1)^\top$ against matched <code>(0.75, 0.55, 0.25, -0.05)</code> and mismatched <code>(-0.4, 0.1, 0.7, 0.6)</code>.</p>
+<ul>
+<li><strong>Solution</strong>: Mean squared diff <code>0.39</code> + std squared diff <code>0.07</code> = <strong><code>FAD = 0.460000</code></strong> (subtract stds, not variances); CLAP cosines are <strong><code>0.9947</code></strong> (match) and <strong><code>-0.1940</code></strong> (mismatch).</li>
+</ul>
+<p><a id="e08-13"></a></p>
+<h4 id="e08-13-heading">E08-13 <code>[Core · Derivation]</code>: Meta SAM Audio DAC-VAE Dual-Stem Packing &amp; 16-Step Midpoint ODE</h4>
+<p>For 48 kHz / 25 Hz dual 128d stems: (1) find compression ratio, frame step, 1 s packed shape, and CFG-free 16-step Midpoint NFE for 1 draw and <code>Best-of-8</code>; (2) compare 4-step Euler vs. 16-step Midpoint latent RMSE.</p>
+<ul>
+<li><strong>Solution</strong>: <strong><code>1,920×</code></strong> compression, <strong><code>40.0 ms</code></strong> frame, 1 s shape <strong><code>(25, 256)</code></strong>, <code>32 NFE</code>/draw, <strong><code>256 NFE</code></strong> for <code>Best-of-8</code>; latent RMSE drops <code>37.8×</code> from <strong><code>0.021608</code></strong> (4 Euler) to <strong><code>0.000571</code></strong> (16 Midpoint).</li>
+</ul>
+<p><a id="e08-15"></a></p>
+<h4 id="e08-15-heading">E08-15 <code>[Warm-Up · Paper]</code>: SAM Audio Frame-Level Time-Span Anchors &amp; 464d Channel Concat</h4>
+<p>On a <code>3.0 s</code>, <code>25 Hz</code> clip with target spans <code>[0.4, 1.0] s</code> and <code>[1.8, 2.4] s</code> (<code>16d</code> span embed), compute total frames, active fraction, and DiT frame channel width.</p>
+<ul>
+<li><strong>Solution</strong>: <strong><code>75</code></strong> total frames, <strong><code>30</code></strong> active (<strong><code>40.0%</code></strong>); channel concat width <code>256 + 128 + 64 + 16 = 464</code>, while variable-length T5 text enters via Cross-Attention.</li>
+</ul>
+<p><a id="e08-16"></a></p>
+<h4 id="e08-16-heading">E08-16 <code>[Challenge ★ · Lab]</code>: Test-Time Best-of-$k$ Reranking Gain &amp; Judge-Mismatch Boundary</h4>
+<p>Over 60 trials ($Q\sim\mathcal{N}(10.0, 2.5^2)\ \mathrm{dB}$, seed <code>816</code>), predict Eq. <code>(8-14)</code> gain at $\rho=0$ and verify calibrated (CLAP+SAJ) vs. random judge gains across $k\in\{1,2,4,8\}$.</p>
+<ul>
+<li><strong>Solution</strong>: $\rho=0$ predicts <strong><code>0.0 dB</code></strong>; calibrated reranking achieves <code>0.000</code>, <code>+1.459</code>, <code>+2.064</code>, <strong><code>+2.902 dB</code></strong> (supporting default <code>k=8</code>), while a random judge collapses to <strong><code>+0.291 dB</code></strong> noise at <code>256 NFE</code>.</li>
+</ul>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex07_audio-understanding-reasoning.html">← Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="ex09_full-duplex-dialogue.html">Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

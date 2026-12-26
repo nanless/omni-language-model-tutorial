@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1" open>
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html" class="active">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex01_problem-definition.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</span>
+      <span class="lang-pill">
+        <a href="../site/ex01_problem-definition.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a> (<strong>12</strong> exercises: <code>E01-02–E01-12</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch01</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch01 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-1-5-2">1.5.2 12 Zero-GPU Exercises: 5 Core Must-Do + 7 Tiered Extensions (E01-01 to E01-12)</h3>
+<p>Work every problem on paper first, then cross-check with the zero-GPU deterministic runner below (append <code>--exercise E01-08 --trace</code> to inspect step-by-step arithmetic for any problem):</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --lang en
+</code></pre>
+<p>The main text lists the <strong>5 core skeleton exercises</strong> to complete on a first pass—covering the rate ladder, the primary KV-cache ledger, the primary RTF window-length trap, the V2V waterfall, and the DPI sarcasm bottleneck. All 7 remaining consolidation and selection exercises live inside the collapsible drawer immediately below, preserving all 12 anchors <code>E01-01</code> through <code>E01-12</code>.</p>
+<p><a id="e01-02"></a></p>
+<h4 id="e01-02-heading">E01-02 (Core 1): Audio-to-Text Modality Rate Ladder (60 Seconds and 10 Minutes)</h4>
+<p><strong>Problem</strong>: Taking natural spoken text at <code>4 tok/s</code> as baseline, apply Eq. <code>(1-1)</code> to compute unit counts over $D = 60\ \mathrm{s}$ and $D = 600\ \mathrm{s}$ (10 minutes) across six representations: <code>24 kHz</code> raw PCM, <code>100 Hz</code> Log-Mel, <code>50 Hz</code> self-supervised features, flattened <code>75 Hz × 8</code> EnCodec, <code>12.5 Hz × 8</code> Mimi (distinguishing temporal steps from flattened totals), and text tokens. Then compute the multiples relative to text for <code>24 kHz</code> PCM, flattened EnCodec, and Mimi temporal steps.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Compute all <code>60 s</code> entries first, then multiply by <code>10</code> for <code>600 s</code>. Multiples relative to text depend only on per-second rates $f_r Q / 4$ (independent of $D$); keep Mimi's temporal steps (<code>12.5 Hz</code>) separate from its flattened token count (<code>100 tok/s</code>).</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Substitute into $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ and $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$ for <code>60 s</code> and <code>600 s</code>, then divide each per-second rate by <code>4</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong><code>60 s</code> unit counts</strong>: <code>24 kHz</code> PCM = <code>1,440,000</code> samples; <code>100 Hz</code> Mel = <code>6,000</code> frames; <code>50 Hz</code> SSL = <code>3,000</code> frames; flattened EnCodec = <code>36,000</code> tokens; Mimi = <code>750</code> temporal steps (<code>6,000</code> flattened tokens); text = <code>240</code> tokens.</li>
+<li><strong><code>600 s</code> unit counts</strong>: Multiply every entry by 10 to obtain <code>14,400,000</code>, <code>60,000</code>, <code>30,000</code>, <code>360,000</code>, <code>7,500</code> (<code>60,000</code> flattened), and <code>2,400</code>.</li>
+<li><strong>Multiples relative to text</strong>: <code>24 kHz</code> PCM is <strong><code>6,000.0×</code></strong>, flattened EnCodec is <strong><code>150.0×</code></strong>, and Mimi backbone temporal steps shrink to <strong><code>3.125×</code></strong>.</li>
+</ul>
+</details>
+<p><a id="e01-06"></a></p>
+<h4 id="e01-06-heading">E01-06 (Core 2): Long-Context GQA Model KV-Cache Memory Budget</h4>
+<p><strong>Problem</strong>: Given a GQA backbone with $L_{\mathrm{lyr}} = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, head dimension $d_h = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$), use binary units (<code>KiB / MiB / GiB</code>, base <code>1,024</code>) and Eq. <code>(1-5)</code> to find: (1) per-token KV footprint; (2) 10-minute VRAM at <code>4 tok/s</code>, <code>12.5 Hz</code>, <code>50 Hz</code>, and <code>600 tok/s</code>, plus 1 hour at <code>12.5 Hz</code>; (3) maximum continuous audio minutes fitting inside a pure <code>24 GiB</code> KV budget at <code>12.5 Hz</code> versus <code>600 tok/s</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Confirm first that one step takes exactly <code>128 KiB = 1/8 MiB</code> (<code>1 MiB</code> every 8 steps). Remember the K+V factor of <code>2</code> and convert strictly in base <code>1,024</code> for <code>GiB</code>.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Per-step bytes equal $2 \times 32 \times 1 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$. A pure <code>24 GiB</code> KV budget holds $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ steps; divide by per-minute steps to get duration in minutes.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>(1) Per-token footprint</strong>: <strong><code>128.0 KiB/token</code></strong> (<code>131,072 bytes</code>).</li>
+<li><strong>(2) VRAM across durations and rates</strong>: For 10 minutes, <code>4 tok/s</code> takes <strong><code>300.0 MiB</code></strong>, <code>12.5 Hz</code> takes <strong><code>937.5 MiB</code></strong>, <code>50 Hz</code> takes <strong><code>3.6621 GiB</code></strong>, and <code>600 tok/s</code> takes <strong><code>43.9453 GiB</code></strong>; 1 hour at <code>12.5 Hz</code> takes <strong><code>5.4932 GiB</code></strong>.</li>
+<li><strong>(3) 24 GiB budget endurance</strong>: <code>12.5 Hz</code> lasts <strong><code>262.14</code> minutes</strong>, while <code>600 tok/s</code> lasts only <strong><code>5.46</code> minutes</strong>.</li>
+</ul>
+</details>
+<p><a id="e01-08"></a></p>
+<h4 id="e01-08-heading">E01-08 (Core 3): Hop-Normalized RTF and the Analysis-Window Trap</h4>
+<p><strong>Problem</strong>: A streaming acoustic front-end uses analysis window $T_{\mathrm{win}} = 25\ \mathrm{ms}$, frame hop $T_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured per-step compute $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Using Eqs. <code>(1-6)</code> and <code>(1-7)</code>, calculate: (1) true hop-normalized $\mathrm{RTF}_{\mathrm{true}}$ and $\mathrm{RTFx}$; (2) spurious window-normalized $\mathrm{RTF}_{\mathrm{fake}}$ and its underestimation multiple; (3) queue backlog after <code>60 s</code> of continuous streaming. Finally, verify the first 6 queueing waits if per-frame compute alternates between <code>15 ms</code> and <code>4 ms</code> at <code>10 ms</code> arrival spacing.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>The conveyor belt drops a new frame every <code>10 ms</code> regardless of window overlap, so the denominator is always $T_{\mathrm{hop}}$. For alternating compute times, iterate $Q_{i+1} = \max(0, Q_i + T_{\mathrm{proc},i} - 10)$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Divide <code>12 ms</code> by <code>10 ms</code> and <code>25 ms</code> for true and spurious RTF, evaluate the ratio $25/10$, and compute the 60-second backlog $60 \times (1.20 - 1)$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>(1) True hop-normalized metric</strong>: $\mathrm{RTF}_{\mathrm{true}} = \mathbf{1.20} > 1.0$, $\mathrm{RTFx} \approx \mathbf{0.8333\times}$; <strong>not real-time</strong>.</li>
+<li><strong>(2) Window-length trap</strong>: Spurious $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} \lt  1.0$, systematically understating true load by <strong><code>2.5×</code></strong>.</li>
+<li><strong>(3) 60-second backlog and alternating queue</strong>: 60 seconds of streaming builds <strong><code>12.0 s</code></strong> of lag; alternating <code>15 / 4 ms</code> step times produce wait sequence <strong><code>[0.0, 5.0, 0.0, 5.0, 0.0, 5.0] ms</code></strong> (mean load <code>0.95 &lt;= 1</code>, non-divergent).</li>
+</ul>
+</details>
+<p><a id="e01-10"></a></p>
+<h4 id="e01-10-heading">E01-10 (Core 4): Cascaded vs. Native Full-Duplex V2V Latency and Endpoint Sensitivity</h4>
+<p><strong>Problem</strong>: Given typical end-to-end stage budgets—cascaded VAD/EOT, ASR, LLM TTFT, TTS first packet, and network at <code>300 / 200 / 350 / 220 / 80 ms</code>, versus native full-duplex codec buffering, dual-stream inference, vocoder, and network at <code>80 / 100 / 60 / 80 ms</code>—use the <code>200 ms</code> human turn gap and Eq. <code>(1-9)</code> to compute both V2V totals, speedup ratio, and excess over human pacing. Then recalculate the cascaded total and endpoint share when VAD/EOT increases conservatively to <code>650 ms</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Sum serial stages directly and subtract <code>200 ms</code> for excess over human pacing. Raising VAD/EOT from <code>300</code> to <code>650 ms</code> adds exactly <code>+350 ms</code> to the cascaded total.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Sum the 5 cascaded stages and 4 native stages, take their ratio, then replace VAD/EOT with <code>650 ms</code> and evaluate $650 / 1{,}500$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>Baseline totals and speedup</strong>: Cascade totals <strong><code>1,150.0 ms</code></strong> (<code>950.0 ms</code> above human cadence), native full-duplex totals <strong><code>320.0 ms</code></strong> (only <code>120.0 ms</code> above), achieving a <strong><code>3.5938×</code></strong> end-to-end speedup.</li>
+<li><strong>Endpoint wait sensitivity</strong>: Raising VAD/EOT to <code>650 ms</code> pushes the cascade to <strong><code>1,500.0 ms</code></strong>, with endpointing alone consuming <strong><code>43.33%</code></strong>.</li>
+</ul>
+</details>
+<p><a id="e01-11"></a></p>
+<h4 id="e01-11-heading">E01-11 (Core 5): Data Processing Inequality and Sarcastic Information Loss in Plain Text</h4>
+<p><strong>Problem</strong>: In §1.4.3's intent channel, $W \sim \mathrm{Bernoulli}(0.5)$, independent sarcasm flag $S \sim \mathrm{Bernoulli}(p_{\mathrm{irony}})$, and true intent $Y = W \oplus S$ ($H(Y) = 1.0\ \mathrm{bit}$). Full speech $X = (W, A)$ flips $S$ with probability $\epsilon_a$, whereas cascaded transcript $\hat{W}$ drops $A$ and flips $W$ with WER $\epsilon_w$. Using Eq. <code>(1-10)</code>, verify: (1) $I(Y;X)$, $I(Y;\hat{W})$, and loss ratio at $p_{\mathrm{irony}} = 0.25$ with noiseless <code>0% WER</code>; (2) $I(Y;\hat{W})$ at $p_{\mathrm{irony}} = 0.50$; (3) whether $I(Y;\hat{W}) \le I(Y;X)$ still holds at $\epsilon_a = 0.10,\ \epsilon_w = 0.05$ ($p_{\mathrm{irony}} = 0.25$).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>In part (3), because the prior $p_{\mathrm{irony}} = 0.25$ is asymmetric, acoustic conditional entropy is not $H_2(0.10)$. First compute marginals $P(A=1)=0.30$ and $P(A=0)=0.70$, then average the two Bayes posterior entropies for $H(S \mid A)$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Apply binary entropy $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ and $I(Y;\cdot) = 1 - H(Y \mid \cdot)$: in part (3), the plain-text combined flip rate is <code>0.275</code>, and acoustic posteriors are <code>0.75</code> and <code>1/28</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>(1) Noiseless <code>0% WER</code> ($p_{\mathrm{irony}}=0.25$)</strong>: $I(Y;X) = \mathbf{1.0\ \mathrm{bit}}$ and $I(Y;\hat{W}) \approx \mathbf{0.188722\ \mathrm{bit}}$, an irreversible loss of <strong><code>0.811278 bit</code></strong> (<strong><code>81.13%</code></strong>).</li>
+<li><strong>(2) Maximal sarcasm ambiguity ($p_{\mathrm{irony}}=0.50$)</strong>: $I(Y;\hat{W}) = \mathbf{0.0\ \mathrm{bit}}$; perfect transcription yields zero intent signal.</li>
+<li><strong>(3) Noisy channel check</strong>: $I(Y;\hat{W}) \approx \mathbf{0.151452\ \mathrm{bit}}$ and $I(Y;X) \approx \mathbf{0.601017\ \mathrm{bit}}$; all three regimes strictly obey $I(Y;\hat{W}) \le I(Y;X)$.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: 7 Tiered Consolidation and Selection Problems (E01-01, 03, 04, 05, 07, 09, 12)</summary>
+<p><a id="e01-01"></a></p>
+<h4 id="e01-01-heading">E01-01: Strict Boundary Classification Across Five Speech and Omni Systems</h4>
+<p><strong>Problem</strong>: Using §1.1's input-output domain contracts and L0–L3 duplex tiers, classify five systems: (1) environmental sound plus text in, offline text QA out; (2) pure spoken waveform in, offline spoken continuation out; (3) continuous bidirectional speech tracked on one fixed frame clock inside a single model outputting text and speech; (4) text, audio, image, and video in with synchronized text and speech out plus an L1 duplex head; (5) bidirectional speech paired with external L0 VAD and a flight-rebooking API callback.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>Check three tests in sequence: whether acoustics extend beyond speech $\mathcal{S}$ to general audio $\mathcal{A}$, whether vision $\mathcal{I}/\mathcal{V}$ or L0–L3 synchronous dual-stream control is present, and whether closed-loop external tools $\mathcal{U}_{\mathrm{tool}}$ mutate state.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>(1) <strong>ALM</strong>; (2) <strong>SLM</strong>; (3) <strong>SDM (Full-Duplex L2)</strong>; (4) <strong>OLM</strong>; (5) <strong>Voice Agent</strong>.</p>
+</details>
+<p><a id="e01-03"></a></p>
+<h4 id="e01-03-heading">E01-03: Multi-Codebook Sequence Expansion and the 128k Context Horizon</h4>
+<p><strong>Problem</strong>: Consider EnCodec ($f_r = 75\ \mathrm{Hz}, Q = 8$) and Mimi ($f_r = 12.5\ \mathrm{Hz}, Q = 8$). Using Eqs. <code>(1-1)</code> and <code>(1-2)</code>, compute EnCodec flattened lengths and delay-pattern steps, plus Mimi flattened lengths and parallel temporal steps, at <code>60 s</code>, <code>600 s</code>, and <code>3,600 s</code> (1 hour). Then find the maximum continuous audio minutes fitting inside a binary <code>128k</code> (<code>131,072</code>-token) window for flattened EnCodec versus Mimi temporal steps.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>Multiply by $Q$ for flattening, add $Q - 1 = 7$ for delay pattern, and take $f_r D$ for parallel temporal steps. Divide <code>131,072</code> by per-minute steps (<code>36,000</code> vs. <code>750</code>) for horizon minutes.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>EnCodec</strong>: Flattened totals are <code>36,000</code>, <code>360,000</code>, and <code>2,160,000</code> tokens; delay steps are <code>4,507</code>, <code>45,007</code>, and <code>270,007</code>.</li>
+<li><strong>Mimi</strong>: Flattened totals are <code>6,000</code>, <code>60,000</code>, and <code>360,000</code> tokens; parallel temporal steps are <code>750</code>, <code>7,500</code>, and <code>45,000</code>.</li>
+<li><strong>128k horizon</strong>: Flattened EnCodec caps at <strong><code>3.6409</code> minutes</strong>, whereas Mimi temporal steps reach <strong><code>174.7627</code> minutes</strong> (about <code>2.91</code> hours).</li>
+</ul>
+</details>
+<p><a id="e01-04"></a></p>
+<h4 id="e01-04-heading">E01-04: Quadratic Self-Attention Compute Explosion and Squared Rate Reduction</h4>
+<p><strong>Problem</strong>: For 10 minutes ($D = 600\ \mathrm{s}$) of audio with $d_{\mathrm{model}} = 4{,}096$, apply Eq. <code>(1-4)</code> to compute sequence length $N$, pair count $N^2$, and single-layer core attention compute $4 N^2 d_{\mathrm{model}}$ (in <code>GFLOPs</code>) for <code>100 Hz</code> Mel, <code>50 Hz</code> SSL, <code>12.5 Hz</code> Mimi, and <code>4 tok/s</code> text, and verify the squared reduction ratios from <code>100 Hz</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>First compute $N = 600 f_r$. Remember the single-layer attention prefactor is <code>4</code> ($2 N^2 d_{\mathrm{model}}$ for scoring plus $2 N^2 d_{\mathrm{model}}$ for value weighting), and check reduction factors via $(f_{r,1}/f_{r,2})^2$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong><code>100 Hz</code> and <code>50 Hz</code></strong>: <code>100 Hz</code> gives $N=60{,}000$, $N^2=3.6\times 10^9$, and <strong><code>58,982.4 GFLOPs</code></strong>; <code>50 Hz</code> gives $N=30{,}000$, $N^2=9.0\times 10^8$, and <strong><code>14,745.6 GFLOPs</code></strong>.</li>
+<li><strong><code>12.5 Hz</code> and <code>4 tok/s</code></strong>: <code>12.5 Hz</code> gives $N=7{,}500$, $N^2=5.625 \times 10^7$, and <strong><code>921.6 GFLOPs</code></strong>; text gives $N=2{,}400$, $N^2=5.76 \times 10^6$, and <strong><code>94.37 GFLOPs</code></strong>.</li>
+<li><strong>Squared reduction ratios</strong>: Compressing from <code>100 Hz</code> Mel to <code>50 / 12.5 / 4 Hz</code> cuts attention compute by <strong><code>4.0×</code></strong>, <strong><code>64.0×</code></strong>, and <strong><code>625.0×</code></strong>.</li>
+</ul>
+</details>
+<p><a id="e01-05"></a></p>
+<h4 id="e01-05-heading">E01-05: 2025–2026 Discrete Audio Tokenizer Bitrates and 24 kHz PCM Compression Ratios</h4>
+<p><strong>Problem</strong>: Using Eq. <code>(1-3)</code>, calculate exact decimal bitrates (<code>bps</code>) and compression ratios relative to <code>24 kHz / 16-bit</code> mono PCM (<code>384,000 bps</code>) for three 2025–2026 discrete tokenizers: (1) <strong>MOSS-Audio-Tokenizer 16-codebook tier</strong> ($f_r = 12.5\ \mathrm{Hz}, Q = 16, V_q = 1{,}024$); (2) <strong>WavTokenizer single-codebook tier</strong> ($f_r = 40\ \mathrm{Hz}, Q = 1, V_1 = 4{,}096$); (3) <strong>DualCodec 6-codebook asymmetric tier</strong> ($f_r = 12.5\ \mathrm{Hz}, V_1 = 16{,}384$, layers <code>2..6</code> with $V_q = 1{,}024$). Then compare 60-second temporal step counts between WavTokenizer and DualCodec.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>Convert codebook sizes to bit widths: $1{,}024 = 2^{10}$, $4{,}096 = 2^{12}$, and $16{,}384 = 2^{14}$. Per-frame bit depths are <code>160</code>, <code>12</code>, and <code>14 + 5×10 = 64 bit</code>; multiply by $f_r$ and divide into <code>384,000</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>MOSS-Audio-Tokenizer (16-cb)</strong>: <strong><code>2,000.0 bps</code></strong> (<code>2.0 kbps</code>), compression ratio <strong><code>192.0×</code></strong>.</li>
+<li><strong>WavTokenizer (40 Hz single-cb)</strong>: <strong><code>480.0 bps</code></strong>, compression ratio <strong><code>800.0×</code></strong>.</li>
+<li><strong>DualCodec (12.5 Hz 6-cb)</strong>: <strong><code>800.0 bps</code></strong>, compression ratio <strong><code>480.0×</code></strong>.</li>
+<li><strong>60-second step trade-off</strong>: WavTokenizer needs <code>2,400</code> steps versus <code>750</code> for DualCodec, cutting quadratic attention by $(40/12.5)^2 = \mathbf{10.24\times}$.</li>
+</ul>
+</details>
+<p><a id="e01-07"></a></p>
+<h4 id="e01-07-heading">E01-07: Six-Paradigm 10-Minute Step Budgets and First-Audio Latency Comparison</h4>
+<p><strong>Problem</strong>: For 10 minutes ($600\ \mathrm{s}$) of continuous audio, compare backbone step counts and typical cold-start TTFA ranges across Paradigm A (<code>4 tok/s</code> text entry) and Paradigms B–F (<code>12.5 Hz</code> backbone step clock). Identify the two paradigms that most reliably stay under <code>250 ms</code> and explain why.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>Compute backbone steps (<code>2,400</code> vs. <code>7,500</code>), without confusing fewest steps with fastest first audio. Check §1.3.2 for the two paradigms that eliminate end-of-utterance silence pauses.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>Paradigm A</strong>: Enters the backbone at only <code>2,400</code> steps, yet serial waiting puts TTFA at <strong><code>700–1,500 ms</code></strong>.</li>
+<li><strong>Paradigms B, C, and F</strong>: All take <code>7,500</code> steps; Paradigm B emits text only, Paradigm C spans <strong><code>300–800 ms</code></strong>, and Paradigm F spans <strong><code>150–1,000 ms</code></strong>.</li>
+<li><strong>Two reliable sub-<code>250 ms</code> paradigms</strong>: <strong>Paradigm D</strong> (<code>160–250 ms</code>, fixed-clock dual tracks eliminate VAD pauses) and <strong>Paradigm E</strong> (<code>210–250 ms</code>, small-chunk streaming encoding paired with a lightweight Talker).</li>
+</ul>
+</details>
+<p><a id="e01-09"></a></p>
+<h4 id="e01-09-heading">E01-09: Algorithmic Latency and TTFA for Strictly Causal vs. 3-Frame Lookahead</h4>
+<p><strong>Problem</strong>: A <code>12.5 Hz</code> streaming system has hop $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, per-step compute $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and network plus jitter buffer $L_{\mathrm{net}} = 60\ \mathrm{ms}$. Using Eq. <code>(1-8)</code>, compare algorithmic latency, total TTFA, and pure lookahead overhead between strict causality ($N_{\mathrm{look}} = 0$) and 3-frame lookahead ($N_{\mathrm{look}} = 3$).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>Even strict causality waits for the current 1 frame ($1 \times 80\ \mathrm{ms}$); 3-frame lookahead waits 4 frames in total, with pure overhead equal to $3 T_{\mathrm{hop}}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>Strictly causal ($N_{\mathrm{look}} = 0$)</strong>: Algorithmic latency <strong><code>80.0 ms</code></strong>, total TTFA <strong><code>175.0 ms</code></strong>.</li>
+<li><strong>3-frame right lookahead ($N_{\mathrm{look}} = 3$)</strong>: Algorithmic latency <strong><code>320.0 ms</code></strong>, total TTFA <strong><code>415.0 ms</code></strong>.</li>
+<li><strong>Pure lookahead penalty</strong>: Three lookahead frames add <strong><code>240.0 ms</code></strong> alone—more than the entire strictly causal end-to-end latency.</li>
+</ul>
+</details>
+<p><a id="e01-12"></a></p>
+<h4 id="e01-12-heading">E01-12: Quantifying the "Voice Tax" and Paradigm Selection for Three Workloads</h4>
+<p><strong>Problem</strong>: On VERA (<code>arXiv:2509.26542</code>) competition math, plain-text accuracy reaches <code>74.8%</code>, native voice falls to <code>6.1%</code>, and the low-latency streaming plateau sits near <code>10.0%</code>. Using §1.4.4's metrics, calculate absolute drop, reasoning retention, and relative Voice Tax; then recommend a paradigm and justification for (a) regulated banking Q&amp;A, (b) ultra-low-latency empathetic companionship, and (c) an on-device live audiovisual assistant.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Key Step</summary>
+<p>Keep absolute drop (<code>pp</code>), retention $A_{\mathrm{voice}}/A_{\mathrm{text}}$, and relative Voice Tax $1 - A_{\mathrm{voice}}/A_{\mathrm{text}}$ distinct. For workload selection, anchor on each scenario's single non-negotiable constraint.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<ul>
+<li><strong>Voice Tax metrics</strong>: Absolute drop <strong><code>68.7 pp</code></strong>, reasoning retention <strong><code>8.16%</code></strong> (<code>6.1 / 74.8</code>), and relative Voice Tax <strong><code>91.84%</code></strong>; against the <code>10.0%</code> plateau, the absolute drop remains <strong><code>64.8 pp</code></strong>.</li>
+<li><strong>Three workload recommendations</strong>: (a) <strong>Regulated banking Q&amp;A</strong> selects <strong>Paradigm A (cascade) or frozen-backbone Paradigm E</strong> (zero Voice Tax and full text audit trail); (b) <strong>Ultra-low-latency empathetic chat</strong> selects <strong>Paradigm D (Moshi-class temporal-depth full-duplex)</strong> (<code>200 ms</code>-class pacing and natural barge-in); (c) <strong>On-device live audiovisual assistant</strong> selects <strong>Paradigm E (MiniCPM-o 4.5-class edge TDM Thinker–Talker)</strong> (audiovisual sync and reasoning retention within tight VRAM).</li>
+</ul>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex00_math-foundations.html">← Workbook · Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="ex02_acoustic-frontends-ssl.html">Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

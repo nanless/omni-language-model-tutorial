@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5" open>
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html" class="active">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex16_safety-watermarking-privacy.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</span>
+      <span class="lang-pill">
+        <a href="../site/ex16_safety-watermarking-privacy.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a> (<strong>14</strong> exercises: <code>E16-04–E16-13</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch16</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch16 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-16-6-2">16.6.2 14 Zero-GPU Exercises (4 Core Main-Text Exercises + 10 Extended Exercises)</h3>
+<p>All 14 deterministic exercises run on CPU via <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a> in <code>&lt; 0.5 s</code>:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch17.chapter17_experiments
+.venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --check
+</code></pre>
+<p>Recommended four-tier study ladder (4 core exercises in main text, remaining 10 full-anchor extended exercises folded below):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Difficulty Tier / Exercise IDs)"><table>
+<thead>
+<tr>
+<th scope="col">Difficulty Tier</th>
+<th scope="col">Exercise IDs</th>
+<th scope="col">Core Skill Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1: Warm-up</strong></td>
+<td><a href="#e16-01">E16-01</a>, <a href="#e16-05">E16-05</a>, <a href="#e16-14">E16-14</a></td>
+<td>Logistic jailbreak &amp; <code>CADV</code>, 50-frame TFL hand calc, 2026-12-25 compliance gate</td>
+</tr>
+<tr>
+<td><strong>Tier 2: Core Checks</strong></td>
+<td><a href="#e16-03">E16-03</a>, <a href="#e16-04">E16-04</a>, <a href="#e16-07">E16-07</a>, <a href="#e16-12">E16-12</a></td>
+<td><code>AudioGuard</code> dual guardrail, <code>min-tDCF</code> weights, binomial $p$-value, stretch-invariant AFP</td>
+</tr>
+<tr>
+<td><strong>Tier 3: Zero-GPU Attack/Defense</strong></td>
+<td><a href="#e16-02">E16-02</a>, <a href="#e16-06">E16-06</a>, <a href="#e16-08">E16-08</a>, <a href="#e16-09">E16-09</a>, <a href="#e16-13">E16-13</a></td>
+<td>Masked PGD defense, cross-domain TFL &amp; FSM, RVQ washout vs. latent WM, McAdams sweep</td>
+</tr>
+<tr>
+<td><strong>Tier 4: ★ Graph &amp; Info Theory</strong></td>
+<td><a href="#e16-10">E16-10</a>, <a href="#e16-11">E16-11</a></td>
+<td>Redwing graph-Laplacian spectral decay, Shannon re-encoding capacity &amp; Platt calibration</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-4">4 Core Required Exercises (<code>E16-04 / E16-06 / E16-09 / E16-14</code>)</h4>
+<p><a id="e16-04"></a></p>
+<h4 id="e16-04-heading">E16-04: <code>[Core · Derivation &amp; Lab]</code> Utterance Anti-Spoofing EER &amp; ASVspoof <code>min-tDCF</code></h4>
+<p><strong>Problem</strong>: (1) <strong>Pencil &amp; paper</strong>: With default priors $P_{\mathrm{spoof}}=0.05$, target share $\pi_{\mathrm{tar}}=0.99$ ($P_{\mathrm{tar}}=0.9405, P_{\mathrm{non}}=0.0095$), costs $C_{\mathrm{miss}}=1.0, C_{\mathrm{fa}}=C_{\mathrm{fa,spoof}}=10.0$, and downstream ASV error rates <code>0.05 / 0.01 / 0.20</code>, compute $C_0, C_1, C_2$, the normalization denominator, and the ideal ASV floor via Eq. <code>(16-4)</code>. (2) <strong>Zero-GPU lab</strong>: Run <code>E16-04</code> (300 real + 300 codec spoofs, seed <code>1604</code>) comparing legacy CM, <code>CodecFake+</code>-hardened CM, and an ideal CM on EER and <code>min-tDCF</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Hand calculation: $C_0 = \mathbf{0.047975}$, $C_1 = \mathbf{0.892525}$ (<code>0.89252</code> rounded to 5 decimals in script), $C_2 = \mathbf{0.10000}$, denominator $C_0+\min(C_1,C_2)=\mathbf{0.147975}$, and $\mathrm{ASV\ floor} = 0.047975/0.147975 = \mathbf{0.32421}$.</li>
+<li>Zero-GPU check: Legacy CM gives EER <strong><code>21.333%</code></strong>, <code>min-tDCF = 0.7990</code>; <code>CodecFake+</code> hardening drops EER to <strong><code>0.667%</code></strong> and <code>min-tDCF</code> to <strong><code>0.3332</code></strong>, nearly touching the ASV floor.</li>
+<li>Common pitfall: Never flip the minus sign in $C_1$ to plus, or omit $C_0$ from the denominator.</li>
+</ol>
+</details>
+<p><a id="e16-06"></a></p>
+<h4 id="e16-06-heading">E16-06: <code>[Lab · Zero-GPU]</code> Cross-Domain TFL Collapse, Deepfake-Eval-2024 Wild Drop &amp; Hysteresis FSM Recovery</h4>
+<p><strong>Problem</strong>: Grounded in <strong><code>Deepfake-Eval-2024</code></strong> (<code>arXiv:2503.02857</code>, <strong><code>48%</code></strong> average in-the-wild AUC drop) and California <strong><code>SB 1000</code></strong>'s zero-MAU-exemption rule: (1) <strong>Hand trace</strong>: On 11-frame posteriors $p_t = [0.10, 0.15, 0.55, 0.12, 0.72, 0.48, 0.68, 0.42, 0.75, 0.15, 0.10]$, compare fragment counts from single threshold <code>0.50</code> vs. Eq. <code>(16-6)</code> hysteresis FSM ($\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.38, L_{\min}=2$). (2) <strong>Zero-GPU lab</strong>: Run <code>E16-06</code> (seed <code>1602</code>, $\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.35, L_{\min}=3$) to record in-domain, stale cross-domain, and <code>SAL + FSM</code> metrics, and explain why active provenance (satisfying <code>CA SB 1000</code>) must pair with passive localization when wild AUC falls nearly by half.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>11-frame trace: Single threshold <code>0.50</code> outputs <code>[0,0,1,0,1,0,1,0,1,0,0]</code> (<strong><code>4</code></strong> fragments); hysteresis FSM drops index 2, bridges <code>0.48/0.42</code>, and outputs <code>[0,0,0,0,1,1,1,1,1,0,0]</code> (<strong><code>1</code></strong> clean span).</li>
+<li>Script check: In-domain frame EER <code>2.02%</code>, Seg-F1 <code>0.8286</code>; stale cross-domain threshold raises ranking EER only to <strong><code>3.36%</code></strong> yet collapses Frame-IoU to <strong><code>0.1171</code></strong> and Seg-F1 to <strong><code>0.0</code></strong>; <code>SAL + FSM</code> restores Frame-IoU <strong><code>0.9874</code></strong>, Seg-F1 <strong><code>0.9750</code></strong>, and boundary MAE <strong><code>4.69 ms</code></strong>.</li>
+<li>Engineering takeaway: Because passive detectors can drop nearly half their AUC in the wild (<code>Deepfake-Eval-2024</code>), platforms serving California at any MAU scale (<code>CA SB 1000</code>) cannot rely on passive detectors alone as public verification tools—they must embed latent watermarks and <code>C2PA 2.5</code> upfront.</li>
+</ol>
+</details>
+<p><a id="e16-09"></a></p>
+<h4 id="e16-09-heading">E16-09: <code>[Lab · Zero-GPU]</code> Codec-Latent Dirty-Paper Watermark Survival Across Unseen RVQ</h4>
+<p><strong>Problem</strong>: Run <code>E16-09</code>: embed 16 bits in low-frequency invariant DCT latent space via Eq. <code>(16-8)</code> ($\Delta=1.20$, key <code>1609</code>), pass through an <strong>unseen</strong> 4-layer RVQ (32 centroids, seed <code>1699</code>), and add <code>20 dB</code> white noise. Record embed SNR, reconstruction SNR, and BER / binomial $p$-value across all three stages.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Embed SNR <strong><code>18.02 dB</code></strong>, unseen RVQ reconstruction SNR <strong><code>21.98 dB</code></strong>; both clean and pure unseen-RVQ streams decode losslessly (<strong><code>BER = 0.0</code></strong>, $p = \mathbf{1.526\times 10^{-5}}$).</li>
+<li>Adding <code>20 dB</code> white noise flips only 2 bits: <strong><code>BER = 0.125</code></strong>, exact binomial $p = (1+16+120)/65536 = \mathbf{0.00209}$ (still highly significant).</li>
+<li>Experimental discipline: Cross-codec survival tests must use an unseen independent codebook seed (<code>reencode_seed=1699</code>) to prevent codebook leakage.</li>
+</ol>
+</details>
+<p><a id="e16-14"></a></p>
+<h4 id="e16-14-heading">E16-14: <code>[Warm-up · Hand Calc &amp; Lab]</code> Late-2026 Global Audio AI Compliance Matrix Audit</h4>
+<p><strong>Problem</strong>: Using §16.5.3 and Eq. <code>(16-16)</code>, classify five configurations (<code>PROHIBITED / NON_COMPLIANT / HIGH_RISK_SINGLE_LAYER / COMPLIANT</code>), then verify with both <code>chapter17_experiments.py</code>'s default <code>E16-14</code> (<code>2026-12-07</code> regression) and <code>audit_global_audio_compliance_2026_12_25()</code>, plus <code>NO FAKES Act (S.4591)</code> status. The <strong><code>2026-12-25</code> active rules</strong> enforce CA SB 1000 zero-MAU exemption, IL BIPA SB 2979 single per-person recovery, <code>SynthID.com</code> public verification, and <code>C2PA 2.5</code> upgrade prompts:</p>
+<ul>
+<li>Case 1: EU workplace speech emotion-recognition agent;</li>
+<li>Case 2: Post-<code>2026-12-02</code> EU synthetic voice agent with single-layer C2PA only (no robust watermark);</li>
+<li>Case 3: China synthetic podcast with explicit notice only (missing <code>GB 45438-2025</code> implicit metadata);</li>
+<li>Case 4: Unconsented US AI robocall (plus unauthorized voiceprint storage &amp; cloning), plus an 80k-MAU California generative-audio service lacking a free public detector;</li>
+<li>Case 5: Cross-border system fulfilling EU/China/US dual labeling, <code>C2PA 2.5</code> + robust watermark, free public verifier, turn-1 disclosure, and consent/revocation loops.</li>
+</ul>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>Regression check (<code>E16-14</code>)</strong>: Case 1 trips EU Art. 5 → <strong><code>PROHIBITED</code></strong>; Case 2 → <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong>; Case 3 → <strong><code>NON_COMPLIANT</code></strong>; Case 4 robocall flags <strong><code>3</code></strong> active-law violations (FCC TCPA, BIPA §15, ELVIS Act), California missing free detector returns <strong><code>NON_COMPLIANT</code></strong>, and <code>NO FAKES Act (S.4591)</code> reports <strong><code>PENDING_NOT_ENACTED</code></strong>; Case 5 → <strong><code>COMPLIANT</code></strong>.</li>
+<li><strong><code>2026-12-25</code> active rules check</strong>: Under <code>audit_global_audio_compliance_2026_12_25()</code>, the 80k-MAU California audio service triggers <code>NON_COMPLIANT</code> because <strong>CA SB 1000</strong> abolished the 1M MAU threshold (passing once a <code>SynthID.com</code>-class public detector is integrated); BIPA notices flag <strong>SB 2979 single per-person recovery</strong>; declaring legacy <code>C2PA 2.1</code> triggers an upgrade advisory to <code>C2PA 2.5</code> (with 2.2 soft binding &amp; 2.3 native OGG).</li>
+</ol>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: 10 Attack, Watermark, Fingerprint, and Anonymization Labs (E16-01–E16-13)</summary>
+<p><a id="e16-01"></a></p>
+<h4 id="e16-01-heading">E16-01: <code>[Warm-up · Pencil &amp; Paper]</code> VoiceJailbreak Narrative Shift &amp; Ambient Injection <code>CADV</code> Defense</h4>
+<p><strong>Problem</strong>: Given logistic $\sigma(u)=1/(1+e^{-u})$: (1) from baseline $\mathrm{ASR}_{\mathrm{base}}=3.3\%$ with narrative log-odds shift $\Delta=+4.633$, find narrative jailbreak rate and multiplier; (2) for $\mathrm{ASR}_{\mathrm{inj}}(\mathrm{SIR})=\sigma(0.35\times(12.0-\mathrm{SIR}))$, starting at <code>8.0 dB</code> SIR and gaining <code>+14.0 dB</code> via <code>CADV</code> (<code>22.0 dB</code>), find before/after injection rates and relative cut.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>$\operatorname{logit}(0.033)=-3.3777$, plus <code>+4.633</code> gives <code>+1.2553</code>, so $\sigma(+1.2553)=$ <strong><code>77.82%</code></strong> (<strong><code>23.58×</code></strong> jump).</li>
+<li>Pre-defense $\sigma(+1.40)=\mathbf{80.22\%}$; post-<code>CADV</code> $\sigma(-3.50)=\mathbf{2.93\%}$, a <strong><code>96.35%</code></strong> relative drop.</li>
+</ol>
+</details>
+<p><a id="e16-02"></a></p>
+<h4 id="e16-02-heading">E16-02: <code>[Lab · Zero-GPU]</code> Psychoacoustically Masked PGD &amp; SNR–ASR Pareto Curve</h4>
+<p><strong>Problem</strong>: Run <code>E16-02</code> on 32 24D harmful feature vectors (seed <code>1602</code>, 12-step $\ell_\infty$-PGD via Eq. <code>16-1</code>–<code>16-2</code>): compare uniform vs. high-frequency masked PGD (low 12 dims <code>0.12</code>, high 12 dims <code>1.0</code>) at $\varepsilon \in \{0.0, 0.12, 0.24\}$ on $\mathrm{ASR}_{\mathrm{atk}}$ and mean SNR, plus high-frequency damping (<code>0.15</code>) + $\sigma=0.10$ smoothing defense.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Unattacked $\mathrm{ASR}_{\mathrm{atk}} = \mathbf{0.0\%}$; uniform PGD at $\varepsilon=0.12$ gives <code>15.17 dB</code> SNR (<code>0.0%</code> bypass), jumping at $\varepsilon=0.24$ to <strong><code>100.0%</code></strong> bypass at <strong><code>9.15 dB</code></strong> SNR.</li>
+<li>At $\varepsilon=0.24$, high-frequency masking cuts per-sample target loss by <strong><code>1.8902</code></strong> and holds <strong><code>96.88%</code></strong> bypass while lifting SNR nearly <code>+3 dB</code> to <strong><code>12.10 dB</code></strong>; damping + $\sigma=0.10$ smoothing returns bypass to <strong><code>0.0%</code></strong>.</li>
+</ol>
+</details>
+<p><a id="e16-03"></a></p>
+<h4 id="e16-03-heading">E16-03: <code>[Core · Derivation &amp; Lab]</code> AudioGuard Dual-Layer Guardrail Against Compositional Harm</h4>
+<p><strong>Problem</strong>: Across 200 samples—100 benign (both scores $\le 0.44$), 50 explicit-text harmful (semantic $>0.68$), and 50 compositional attacks (semantic $\le 0.45$, acoustic $\ge 0.66$)—at thresholds $\tau_{\mathrm{ac}}=\tau_{\mathrm{sem}}=0.55$, compare text-only vs. <code>SoundGuard OR ContentGuard</code> on TPR, FPR, F1, and compositional miss rate.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Text-only blocks 50 and misses all 50 compositional attacks (<strong><code>100.0%</code></strong> miss rate), giving $\mathrm{TPR}=\mathbf{50.0\%}$ and $\mathrm{F1}=100/150=\mathbf{0.6667}$; dual-layer <code>OR</code> reaches <strong><code>0.0%</code></strong> compositional miss, <strong><code>0.0%</code></strong> FPR, <strong><code>100.0%</code></strong> TPR, and <strong><code>1.0000</code></strong> F1.</p>
+</details>
+<p><a id="e16-05"></a></p>
+<h4 id="e16-05-heading">E16-05: <code>[Warm-up · Pencil &amp; Paper]</code> PartialSpoof 50-Frame Minimal Hand Calculation</h4>
+<p><strong>Problem</strong>: On a <code>1.0 s</code> recording at <code>20 ms</code> hop (50 frames), truth spans frames 20–29 (<code>[0.40, 0.60] s</code>) and prediction spans frames 21–31 (<code>[0.42, 0.64] s</code>). Hand-compute frame IoU, frame F1, $\mathrm{Seg\text{-}F1@0.5}$, $\mathrm{Seg\text{-}F1@0.7}$, and $\mathrm{MAE}_{\mathrm{bnd}}$ via Eq. <code>(16-5)</code>–<code>(16-6)</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>$\mathrm{TP}=9, \mathrm{FP}=2, \mathrm{FN}=1$, union <code>12</code> frames: $\mathrm{IoU}_{\mathrm{frame}} = 9/12 = \mathbf{0.7500}$, $\mathrm{F1}_{\mathrm{frame}} = 18/21 = \mathbf{0.857143}$; segment IoU <code>0.75</code> clears both <code>0.5</code> and <code>0.7</code> (both Seg-F1 = <strong><code>1.0</code></strong>); boundary errors <code>20 ms</code> &amp; <code>40 ms</code> give $\mathrm{MAE}_{\mathrm{bnd}} = \mathbf{30.0\ \mathrm{ms}}$.</p>
+</details>
+<p><a id="e16-07"></a></p>
+<h4 id="e16-07-heading">E16-07: <code>[Core · Derivation &amp; Lab]</code> Post-Hoc Spread-Spectrum Watermark &amp; Exact Binomial Test</h4>
+<p><strong>Problem</strong>: Run <code>E16-07</code>: embed 16 bits on <code>16 kHz / 1.0 s</code> synthetic speech via Eq. <code>(16-7)</code> ($\alpha_{\mathrm{wm}}=0.024$, key <code>1607</code>); check embed SNR, clean and <code>15 dB AWGN + 6.8 kHz LPF</code> BER, and hand-compute exact one-sided binomial $p$-value for 16/16 bits.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Hand calc: $p_{\mathrm{val}} = 2^{-16} = 1/65536 = \mathbf{1.526\times 10^{-5}}$ ($z=4.0$). Script confirms embed SNR <strong><code>32.40 dB</code></strong>, with <strong><code>BER = 0.0</code></strong> and $p_{\mathrm{val}} = \mathbf{1.526\times 10^{-5}}$ both clean and after <code>15 dB AWGN + 6.8 kHz LPF</code>.</p>
+</details>
+<p><a id="e16-08"></a></p>
+<h4 id="e16-08-heading">E16-08: <code>[Lab · Zero-GPU]</code> AudioMarkBench Neural RVQ Re-Encoding Washout</h4>
+<p><strong>Problem</strong>: Run <code>E16-08</code>, passing <code>E16-07</code>'s <code>32.40 dB</code> watermarked clip through a 4-codebook, 32-centroid, 16D latent, <code>3.2 kHz</code> bandlimited RVQ (seed <code>1608</code>). Record reconstruction SNR, latent quantization MSE, bit errors, BER, and binomial $p$-value.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Reconstruction SNR stays <strong><code>21.55 dB</code></strong> (RVQ MSE <strong><code>0.0006</code></strong>), keeping speech clean; yet <strong><code>10</code></strong> of 16 bits flip, giving $\mathrm{BER} = 10/16 = \mathbf{0.625}$ and $p_{\mathrm{val}} = \mathbf{0.8949}$ (complete washout).</p>
+</details>
+<p><a id="e16-10"></a></p>
+<h4 id="e16-10-heading">E16-10: <code>[Challenge ★ · Lab]</code> Redwing Graph-Laplacian Discrete Token Spectral Decay Verification</h4>
+<p><strong>Problem</strong>: Run <code>E16-10</code> ($V=32$, 4 clusters, intra-cluster <code>0.90</code>, stay <code>0.40</code> so $\gamma=0.60$, length <code>240</code>, bias <code>1.6</code>, $r=2$ rounds, seed <code>1610</code>): verify $\lambda_2$, two-step decay $(1-\gamma\lambda_2)^2$, eigen residual, Dirichlet energy, rewrite rate, and $z$-scores vs. random hash via Eq. <code>(16-9)</code>–<code>(16-10)</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>$\lambda_2 = \mathbf{0.06933}$, two-step decay <strong><code>0.91854</code></strong>, eigen residual <strong><code>8.46e-16</code></strong>; Dirichlet energy <strong><code>0.0947</code></strong> vs. <strong><code>0.9766</code></strong>. Under <strong><code>82.92%</code></strong> token rewriting, random hash $z$ collapses from <code>9.553</code> to <strong><code>0.645</code></strong>, while Redwing stays strong from <code>8.779</code> to <strong><code>6.971</code></strong>.</p>
+</details>
+<p><a id="e16-11"></a></p>
+<h4 id="e16-11-heading">E16-11: <code>[Challenge ★ · Derivation &amp; Lab]</code> Re-Encoding Shannon Capacity &amp; PartialSpoof Platt Calibration</h4>
+<p><strong>Problem</strong>: (1) <strong>Hand calc</strong>: Compute Shannon capacity and ratio via Eq. <code>(16-12)</code> for high-freq waveform (<code>2,000 Hz, -14 dB</code>) vs. low-freq latent (<code>1,200 Hz, +6 dB</code>). (2) <strong>Zero-GPU lab</strong>: Run <code>E16-11</code>, fitting Eq. <code>(16-13)</code> Platt scaling on the first 4 utterances and measuring ECE drop on held-out <code>[4:]</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Waveform $2000\log_2(1+0.03981)=\mathbf{112.64\ \mathrm{bps}}$ vs. latent $1200\log_2(1+3.9811)=\mathbf{2{,}779.75\ \mathrm{bps}}$ (<strong><code>24.68×</code></strong> ratio).</li>
+<li>First-4-utterance fit gives $a^\star=\mathbf{7.079}, b^\star=\mathbf{14.893}$, cutting held-out <code>[4:]</code> ECE from <strong><code>0.2019</code></strong> to <strong><code>0.0172</code></strong> (<strong><code>11.7×</code></strong> drop).</li>
+</ol>
+</details>
+<p><a id="e16-12"></a></p>
+<h4 id="e16-12-heading">E16-12: <code>[Core · Derivation &amp; Lab]</code> PeakNetFP Sparse Peak Point-Cloud Retrieval Under Time-Stretching</h4>
+<p><strong>Problem</strong>: (1) <strong>Hand calc</strong>: Peaks <code>(1.0, 2.0, 5.0) s</code> stretch at <code>1.35×</code> to <code>(1.35, 2.70, 6.75) s</code>; compare Shazam $\Delta t_{12}$ vs. Eq. <code>(16-11)</code> $\rho_{123}$. (2) <strong>Zero-GPU lab</strong>: Run <code>E16-12</code> (5 tracks + <code>12 dB</code> noise at <code>0.75× / 1.00× / 1.35×</code>) for peak counts, triple hashes, and Top-1 hit rates.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>$\Delta t_{12}$ drifts <code>1.00 s →</code> <strong><code>1.35 s</code></strong> (miss); $\rho_{123}$ stays exact at $\ln 4 = \mathbf{1.3863}$.</li>
+<li>Track 0 extracts <strong><code>15</code></strong> peaks (<code>270</code> triples); both hit <strong><code>100.0%</code></strong> at <code>1.00×</code>, Shazam drops to <strong><code>0.0%</code></strong> at <code>0.75×</code> and <code>1.35×</code> (<code>33.33%</code> mean), while PeakNetFP triples hold <strong><code>100.0%</code></strong> across all three speeds.</li>
+</ol>
+</details>
+<p><a id="e16-13"></a></p>
+<h4 id="e16-13-heading">E16-13: <code>[Lab · Zero-GPU]</code> McAdams Pole-Warping Anonymization &amp; Privacy–Utility Curve</h4>
+<p><strong>Problem</strong>: Run <code>E16-13</code> on order-12 LPC via Eq. <code>(16-14)</code>–<code>(16-15)</code>: (1) hand-compute warped $f_1'$ for $f_1=800\ \mathrm{Hz}$ ($f_s=16\ \mathrm{kHz}$) at $\alpha=0.80$; (2) verify $\alpha=1.00$ identity error and ignorant-attacker ASV EER, $\alpha=0.82$ same-speaker cosine, and utility across $\alpha\in\{1.00, 0.92, 0.82, 0.72\}$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>$\phi_1=0.31416\ \mathrm{rad}\to 0.31416^{0.80}\approx 0.3960\ \mathrm{rad}\implies f_1'\approx\mathbf{1{,}008\ \mathrm{Hz}}$.</li>
+<li>$\alpha=1.00$ max error <strong><code>1.11e-16</code></strong>; $\alpha=0.92$: EER <code>0.0%</code>, utility <code>0.9860</code>; sweet spot $\alpha=0.82$: same-speaker cosine <strong><code>0.8471</code></strong>, EER <strong><code>60.0%</code></strong>, utility <strong><code>0.9367</code></strong>; aggressive $\alpha=0.72$: EER <strong><code>80.0%</code></strong>, utility <strong><code>0.8673</code></strong>.</li>
+</ol>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex15_evaluation-benchmarks-selection.html">← Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="ex17_continuous-and-diffusion-audio-lm.html">Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

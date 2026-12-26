@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="2d037ff48c17">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
-<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/v2_overrides.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -31,84 +32,110 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-25</p>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">
-<li><a href="../index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>
-<li><a href="../ecosystem.html">生态图谱与三轨成本看板</a></li>
-<li><a href="../glossary.html">交互术语词典与符号消歧</a></li>
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="../00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="../00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="../00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="../01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="../02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="../03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="../04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="../05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="../06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="../07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="../12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="../13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="../14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="../15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="../16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="../17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="../18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="../19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="../20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="../22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="../23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
+<li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="../glossary.html">📖 交互术语词典</a></li>
 </ul>
-<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
-<li><a href="../index.html">导读与导航</a>
-</li>
-<li><a href="../00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
-</li>
-</ul>
-<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
-<li><a href="../00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
-</li>
-<li><a href="../01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
-</li>
-<li><a href="../02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
-</li>
-<li><a href="../03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
-</li>
-</ul>
-<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
-<li><a href="../04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
-</li>
-<li><a href="../05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
-</li>
-<li><a href="../06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
-</li>
-<li><a href="../07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
-</li>
-<li><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
-</li>
-</ul>
-<div class="nav-part">第三部分 · 实时全双工对话与端到端 Voice Agent 系统</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
-</li>
-<li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
-</li>
-</ul>
-<div class="nav-part">第四部分 · 大规模数据工程、监督对齐与音频强化学习</div><ul class="nav-list">
-<li><a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
-</li>
-<li><a href="../12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
-</li>
-<li><a href="../13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
-</li>
-</ul>
-<div class="nav-part">第五部分 · 流式推理部署、评测选型与安全合规门禁</div><ul class="nav-list">
-<li><a href="../14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
-</li>
-<li><a href="../15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
-</li>
-<li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
-</li>
-</ul>
-<div class="nav-part">第六部分 · 前沿架构演进与跨学科声学扩展</div><ul class="nav-list">
-<li><a href="../17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
-</li>
-<li><a href="../18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
-</li>
-<li><a href="../19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
-</li>
-<li><a href="../20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
-</li>
-</ul>
-<div class="nav-part">附录与按需参考基准</div><ul class="nav-list">
-<li><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
-</li>
-<li><a href="../22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
-</li>
-<li><a href="../23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
-</li>
-</ul>
-<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">源码手册目录</span></summary>
+<ul class="nav-list">
 <li><a href="index.html">源码与 GPU 复现研究手册总索引</a></li>
 <li><a href="01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
@@ -117,29 +144,11 @@ window.MathJax = {
 <li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
-</ul>
-<div class="nav-part">综合浏览器实验室（6）</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
-<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
-<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
-<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
-<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
-</ul>
-<div class="nav-part">章节微模拟器（8）</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</a></li>
-<li><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野</a></li>
-<li><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</a></li>
-<li><a href="../../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</a></li>
-<li><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</a></li>
-<li><a href="../../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</a></li>
-<li><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</a></li>
-<li><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</a></li>
-</ul>
-</nav></details>
+</ul></details>
+</div></nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html" aria-current="page"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a><a class="topnav-lang" href="../../site_en/research/03_training_sft_and_rl_recipes.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><a class="topnav-link" href="../00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="../labs.html"><span>实验室</span></a><a class="topnav-link" href="../ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="../glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/03_training_sft_and_rl_recipes.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="../index.html">首页</a> / 源码手册 / 手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span>
@@ -148,44 +157,57 @@ window.MathJax = {
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <div class="beginner-banner" role="status"><span>当前为新手精简模式：已隐藏高阶推导证明与扩展阅读，可随时切回完整视图。</span><button type="button" class="page-tool-btn" data-toggle-beginner>切回完整推导</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
     <div class="content">
       <h1>手册 03 · 预训练、多模态 SFT 与音频 RL 源码实录（HB-03）</h1>
 <blockquote>
-<p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>（音频数据工程与全模态预训练）、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a>（多模态指令微调与离线偏好）、<a href="../13_audio-reinforcement-learning.html">第 13 章</a>（在线音频强化学习与全双工对齐）及 <a href="../23_appendix-advanced-math.html">附录 C</a> <code>§23.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 后置参考字典与排障矩阵”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
-<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库 URL 与四层许可均与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 2</a>。</p>
+<p><strong>初学者四问导读卡</strong></p>
+<ul>
+<li><strong>什么时候看这篇</strong>：学完正文第 11～13 章的数据清洗、抗遗忘微调与音频强化学习后，准备在单卡或多卡 GPU 上动手微调 <code>Qwen3-ASR</code> / <code>Qwen-Omni</code> 或排障 ZeRO-3 / GRPO 时看这篇。</li>
+<li><strong>看完能解决什么</strong>：先在 3 条真实人声样本上用 10 分钟跑通完整单卡 LoRA 过拟合预检，并掌握 <code>ENABLE_AUDIO_OUTPUT=0</code> 死锁根因、GSPO/DAPO 开关与无填充序列打包配方。</li>
+<li><strong>10 分钟最小跑通路径</strong>：直接执行 §1.1 的 3 样本预检脚本生成 <code>tiny_sft_3.jsonl</code> 并跑 30 步 <code>swift sft</code>（无 GPU 读者可先跑 §3.2 底部纯 CPU 奖励插件样例）。</li>
+<li><strong>什么情况可以先跳过</strong>：如果你目前只需部署现成开源模型做推理或搭建 WebRTC 语音智能体，可先跳过本篇直接看 <code>HB-02</code> 或 <code>HB-04</code>。</li>
+</ul>
+<p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>（音频数据工程与全模态预训练）、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a>（多模态指令微调与离线偏好）、<a href="../13_audio-reinforcement-learning.html">第 13 章</a>（在线音频强化学习与全双工对齐）及 <a href="../23_appendix-advanced-math.html">附录 C</a> <code>§23.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 抗遗忘配置增量与多卡排障”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
+<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部训练框架与模型家族注册表及四层许可统一归口交互式 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 营 3</a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 20 行可运行 Hello-World、环境隔离与参数红线 <code>[Tier 1 单卡 GPU]</code></h2>
 <p>许多初学者一上来就直接挂载 20,000 条语音样本跑多卡微调，等了几小时才发现 <code>&lt;audio&gt;</code> 占位符未展开、路径读错或显存溢出。正确做法是先用仓库自带的 3 段短 WAV 做一次 <strong>10 分钟单卡过拟合预检</strong>：只要 3 条样本能在 30 步内把 <code>train_loss</code> 压到 <code>0.1</code> 以下，就证明音频重采样、特征投影、词表对齐与反向传播全部通畅。</p>
 <h3 id="sec-1-1">1.1 20 行 3 样本过拟合预检（Hello-World）</h3>
-<p>先激活下方 §1.2 的 <strong>Env A</strong>，在仓库根目录运行这 20 行脚本，自动生成 <code>tiny_sft_3.jsonl</code>、校验音频时长与预期 12.5 Hz AuT token 长度，并打印下一步的单卡 30 步过拟合命令：</p>
+<p>先激活下方 §1.2 的 <strong>Env A</strong>，在仓库根目录运行这 20 行脚本。脚本直接读取仓库自带的 3 段完整真实人声母源（<code>assets/audio/real_voice/downloaded/</code>，权威语种与逐字转写均登记于 <a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>），自动生成 <code>tiny_sft_3.jsonl</code> 并核对预期 12.5 Hz AuT token 长度：</p>
 <pre><code class="language-python">import json, pathlib, soundfile as sf
 
-# 1) 直接复用本仓库自带的 3 段确定性测试 WAV（无需额外下载语料）
+# 1) 直接复用仓库自带的 3 段完整真实人声母源，转写标签严格对齐 speech_sources.json
+#    其中 zh_female_clean.wav 为 ch00_pcm_16bit.wav 的完整母源，
+#    en_female_clean.wav 为 ch03_ref_clean.wav / ch03_rvq_q4_200bps.wav 的完整母源。
 samples = [
-    (&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, &quot;三元音谐波共振峰测试句，16 比特清晰采样。&quot;),
-    (&quot;codes/chapters/ch03/audio/ch03_ref_clean.wav&quot;, &quot;四元音与擦音清晰参考波形。&quot;),
-    (&quot;codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav&quot;, &quot;四级残差量化重建语音样例。&quot;),
+    (&quot;assets/audio/real_voice/downloaded/zh_female_clean.wav&quot;, &quot;zh-CN&quot;, &quot;就在天空中也显出将到新年的气象来。&quot;),
+    (&quot;assets/audio/real_voice/downloaded/zh_male_clean.wav&quot;, &quot;zh-CN&quot;, &quot;但这桩古典，都是太虚幻境中之楼台亭阁。&quot;),
+    (&quot;assets/audio/real_voice/downloaded/en_female_clean.wav&quot;, &quot;en&quot;, &quot;Who dares denounce her ordered plan with murderous intent.&quot;),
 ]
 
 out_path = pathlib.Path(&quot;tiny_sft_3.jsonl&quot;)
 with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
-    for rel, transcript in samples:
+    for rel, lang, transcript in samples:
         wav_path = str(pathlib.Path(rel).resolve())
         info = sf.info(wav_path)
         est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz 帧率估算
+        prompt = &quot;&lt;audio&gt;请准确转写这段中文语音内容。&quot; if lang == &quot;zh-CN&quot; else &quot;&lt;audio&gt;Transcribe this English speech accurately.&quot;
         rec = {
             &quot;messages&quot;: [
-                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;请准确转写这段音频内容。&quot;},
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt},
                 {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: transcript},
             ],
             &quot;audios&quot;: [wav_path],
         }
         f.write(json.dumps(rec, ensure_ascii=False) + &quot;\n&quot;)
-        print(f&quot;[Sanity] {pathlib.Path(rel).name:&lt;24s} | {info.duration:.2f}s @ {info.samplerate}Hz -&gt; ~{est_tokens} audio tokens&quot;)
+        print(f&quot;[Sanity] {pathlib.Path(rel).name:&lt;22s} ({lang:&lt;5s}) | {info.duration:.2f}s @ {info.samplerate}Hz -&gt; ~{est_tokens} audio tokens&quot;)
 </code></pre>
-<p>确认终端打印出 3 条合法路径与 <code>25～32</code> 个音频 token 估算值后，在单张 16–24 GiB GPU 上执行 30 步过拟合冒烟测试（约 2～5 分钟即可观察 <code>loss</code> 从 <code>~2.5</code> 迅速收敛至 <code>&lt; 0.1</code>）：</p>
+<blockquote>
+<p><strong>真实标签对齐提醒</strong>：上表 3 段完整母源来自公域 LibriVox 朗读，<code>zh_female_clean.wav</code>（<code>3.76 s</code> 中文普通话女声）与 <code>en_female_clean.wav</code>（<code>3.83 s</code> 英文女声）分别对应 <code>ch00_pcm_16bit.wav</code>（截 <code>0.10–2.10 s</code>）和 <code>ch03_ref_clean.wav</code> / <code>ch03_rvq_q4_200bps.wav</code>（截 <code>0.10–2.66 s</code>）的未截断原音。微调时不要把截断切片直接硬配整句文本或自编标签；若接入自有未标注音频切片，请先用基座 ASR（如 <code>Qwen3-ASR-1.7B</code>）做预转写，再人工核对起止边界后写入 JSONL。</p>
+</blockquote>
+<p>确认终端打印出 3 条合法路径与 <code>47～50</code> 个音频 token 估算值后，在单张 16–24 GiB GPU 上执行 30 步过拟合冒烟测试（约 2～5 分钟即可观察 <code>loss</code> 从 <code>~2.5</code> 迅速收敛至 <code>&lt; 0.1</code>）：</p>
 <pre><code class="language-bash">CUDA_VISIBLE_DEVICES=0 swift sft \
     --model Qwen/Qwen3-ASR-1.7B --dataset tiny_sft_3.jsonl \
     --tuner_type lora --torch_dtype bfloat16 --lora_rank 8 --lora_alpha 32 \
@@ -795,203 +817,13 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <p><strong>变长打包位置编码重置红线</strong>：除 <code>cu_seqlens</code> 外，送入 FlashAttention-2 变长核的每个分段都必须在 <code>cu_seqlens[k]</code> 边界把 <code>position_ids</code> 与 3D TMRoPE 时间戳显式归零重计；若直接沿整条拼接流递增位置索引，后段样本会继承前段位置偏移并污染跨片段注意力。</p>
 </blockquote>
 <hr />
-<h2 id="sec-5">5. 后置参考字典：<code>ms-swift</code> 注册表、九大训练框架与排障矩阵</h2>
-<p>以下三张字典表汇总上游模型家族注册标识、9 套主流开源训练框架许可边界，以及抗遗忘与多卡训练排障对照，便于选型与排错时随时翻查。</p>
-<h3 id="sec-5-1">5.1 <code>ms-swift</code> 主流音频与全模态模型家族注册表（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h3>
-<p>核查 <code>swift/model/models/</code> 注册表与 2025–2026 主流生态演进，下表聚焦现役主力家族（2023–2024 历史 checkpoint 收拢至末行）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（序号 / 注册类型标识）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: center;">序号</th>
-<th scope="col" style="text-align: left;">注册类型标识</th>
-<th scope="col" style="text-align: left;">源码定义文件 / 生态支持</th>
-<th scope="col" style="text-align: left;">核心加载器 / 模板要点</th>
-<th scope="col" style="text-align: left;">支持模态与典型 checkpoint</th>
-<th scope="col" style="text-align: left;">关键依赖与许可注意事项</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: center;">1</td>
-<td style="text-align: left;"><code>qwen3_5_omni</code></td>
-<td style="text-align: left;"><code>modelscope/ms-swift</code> &amp; <code>vllm-omni</code></td>
-<td style="text-align: left;">3:1 Gated DeltaNet 混合 MoE + <strong>ARIA</strong> 对齐</td>
-<td style="text-align: left;">四模态 256K 长上下文（<code>Qwen3.5-Omni</code>，<code>arXiv:2604.15804</code>）</td>
-<td style="text-align: left;"><strong>Plus/Flash/Light 为闭源 API</strong>；适配开源变体需 <code>transformers&gt;=4.50</code> 与新版 <code>qwen-omni-utils</code></td>
-</tr>
-<tr>
-<td style="text-align: center;">2</td>
-<td style="text-align: left;"><code>qwen3_omni_moe</code></td>
-<td style="text-align: left;"><code>swift/model/models/qwen.py</code></td>
-<td style="text-align: left;"><code>Qwen3OmniLoader</code> / <code>Qwen3OmniTemplate</code></td>
-<td style="text-align: left;">四模态 MoE（30B-A3B Thinker / ~35.3B 完整包，Apache-2.0）</td>
-<td style="text-align: left;">须装 <code>qwen-omni-utils&gt;=0.0.9</code>；ZeRO-3 须设 <code>ENABLE_AUDIO_OUTPUT=0</code></td>
-</tr>
-<tr>
-<td style="text-align: center;">3</td>
-<td style="text-align: left;"><code>qwen3_asr</code></td>
-<td style="text-align: left;"><code>swift/model/models/qwen.py</code></td>
-<td style="text-align: left;"><code>Qwen3ASR</code> 加载器与模板</td>
-<td style="text-align: left;">多语语音转写与时间戳（0.6B / 1.7B，Apache-2.0）</td>
-<td style="text-align: left;">AuT 12.5 Hz 编码器，原生兼容 <code>transformers&gt;=4.50</code> 单卡旗舰</td>
-</tr>
-<tr>
-<td style="text-align: center;">4</td>
-<td style="text-align: left;"><code>qwen2_5_omni</code></td>
-<td style="text-align: left;"><code>swift/model/models/qwen.py</code></td>
-<td style="text-align: left;"><code>Qwen2_5OmniLoader</code> / <code>Qwen2_5OmniTemplate</code></td>
-<td style="text-align: left;">文本 + 图像 + 音频 + 视频（3B / 7B）</td>
-<td style="text-align: left;">须装 <code>qwen-omni-utils</code> 与 <code>decord</code>；7B 为 Apache-2.0，3B 权重非商用</td>
-</tr>
-<tr>
-<td style="text-align: center;">5</td>
-<td style="text-align: left;"><code>minicpmo</code></td>
-<td style="text-align: left;"><code>swift/model/models/minicpm.py</code></td>
-<td style="text-align: left;">MiniCPM-o 系列加载器与模板</td>
-<td style="text-align: left;">音视频全双工端侧（MiniCPM-o 2.6 / 4.5）</td>
-<td style="text-align: left;">需区分单工对话与 1 Hz 分片数据模板</td>
-</tr>
-<tr>
-<td style="text-align: center;">6</td>
-<td style="text-align: left;"><code>step_audio</code> / <code>step_audio2_mini</code></td>
-<td style="text-align: left;"><code>swift/model/models/stepfun.py</code></td>
-<td style="text-align: left;">Step-Audio &amp; Step-Audio 2 mini 加载器</td>
-<td style="text-align: left;">8B 原生 S2S 对话与工具调用（Apache-2.0）</td>
-<td style="text-align: left;">轻量原生 S2S 微调优选；注意 <code>Step-Audio-R1.5</code>（32B）权重闭源</td>
-</tr>
-<tr>
-<td style="text-align: center;">7</td>
-<td style="text-align: left;"><code>gemma4</code> / <code>voxtral</code></td>
-<td style="text-align: left;">上游 <code>ms-swift</code> / <code>trl</code> + <code>mistral-common</code></td>
-<td style="text-align: left;">原生音频编码塔 + 因果流式适配</td>
-<td style="text-align: left;"><code>Gemma 4</code>（<code>2607.02770</code>）；<code>Voxtral-Mini-4B-Realtime</code>（<code>2602.11298</code>）</td>
-<td style="text-align: left;"><strong>仅 Gemma 4 <code>E2B/E4B/12B Unified</code> 支持原生音频</strong>（26B/31B 无音频）；均 Apache-2.0</td>
-</tr>
-<tr>
-<td style="text-align: center;">8</td>
-<td style="text-align: left;"><code>qwen2_audio</code></td>
-<td style="text-align: left;"><code>swift/model/models/qwen.py</code></td>
-<td style="text-align: left;"><code>Qwen2AudioLoader</code></td>
-<td style="text-align: left;">音频 + 文本（Qwen2-Audio-7B-Instruct）</td>
-<td style="text-align: left;"><strong>版本隔离</strong>：须在独立 Env A-Legacy（<code>transformers==4.48.*</code>）运行</td>
-</tr>
-<tr>
-<td style="text-align: center;">—</td>
-<td style="text-align: left;"><em>2023–2024 历史兼容</em></td>
-<td style="text-align: left;"><code>qwen.py</code> / <code>llama.py</code> / <code>mllm.py</code> / <code>internlm.py</code></td>
-<td style="text-align: left;"><code>qwen_audio</code>、<code>llama3_1_omni</code>、<code>megrez_omni</code>、<code>xcomposer2_5_ol_audio</code></td>
-<td style="text-align: left;">早期 30 s 固定窗音频或三模态基座</td>
-<td style="text-align: left;">保留向后兼容；<code>llama3_1_omni</code> 受学术 NC 与 Llama 条款约束，新项目优先选上表 2–7</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-5-2">5.2 九大开源语音与全模态训练框架横评（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>除 <code>ms-swift</code> 与 <code>verl-omni</code> 之外，开源训练生态在语音全栈（<code>ESPnet</code>、<code>WeNet</code>、<code>NeMo</code>）、轻量微调与编解码（<code>SLAM-LLM</code>、<code>Amphion</code>、<code>LLaMA-Factory</code>、<code>Unsloth</code>）及通用后训练对齐（<strong><code>TRL</code></strong>、<strong><code>OpenRLHF</code></strong>）三条主线上分工清晰（许可边界核验自 <code>SOURCES.lock.json</code> Cat 4，资料截止 <code>2026-12-25</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（框架与官方仓库 / 核心定位与代表模型）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">框架与官方仓库</th>
-<th scope="col" style="text-align: left;">核心定位与代表模型</th>
-<th scope="col" style="text-align: left;">数据与分布式能力</th>
-<th scope="col" style="text-align: left;">许可与商业合规提醒</th>
-<th scope="col" style="text-align: left;">适用场景建议</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/huggingface/trl">huggingface/trl</a></strong></td>
-<td style="text-align: left;">Hugging Face 官方后训练库（<code>SFTTrainer</code>、<code>DPOTrainer</code>、<code>GRPOTrainer</code>，原生支持音频多模态处理器）</td>
-<td style="text-align: left;">内置 <code>Dr. GRPO</code> / <code>DAPO</code> 损失、PEFT LoRA、DeepSpeed 与 vLLM 采样加速</td>
-<td style="text-align: left;">代码 Apache-2.0，继承目标模型与数据许可</td>
-<td style="text-align: left;">中小集群快速搭建音频 SFT/DPO/GRPO 实验与自定义奖励函数</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/OpenRLHF/OpenRLHF">OpenRLHF/OpenRLHF</a></strong></td>
-<td style="text-align: left;">基于 Ray + vLLM + DeepSpeed 的大规模分布式 RLHF 引擎（含 <code>OpenRLHF-M</code> 多模态管线）</td>
-<td style="text-align: left;">Actor/Critic/RM/vLLM 异构解耦编排、Ring Attention 长序列与 GRPO/RLOO/REINFORCE++</td>
-<td style="text-align: left;">代码 Apache-2.0，商用友好</td>
-<td style="text-align: left;">30B+ 多机大规模音频 RLHF（含 Rubric 生成式奖励模型联合训练）</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/espnet/espnet">espnet/espnet</a></strong></td>
-<td style="text-align: left;">学术界全能语音工具箱（ASR、TTS、ST、SE、Codec、<strong>ESPnet-SpeechLM</strong>）</td>
-<td style="text-align: left;">Kaldi 风格多阶段配方，对接 <code>Lhotse</code> 与 VERSA 评测</td>
-<td style="text-align: left;">代码 Apache-2.0；各配方数据与 checkpoint 许可差异大</td>
-<td style="text-align: left;">端到端语音论文复现、编解码器训练与标准基线对照</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/X-LANCE/SLAM-LLM">X-LANCE/SLAM-LLM</a></strong></td>
-<td style="text-align: left;">轻量化 <code>音频编码器 + 投影器 + LLM</code> 科研框架（SLAM-ASR / SLAM-Omni）</td>
-<td style="text-align: left;">模块化 PyTorch 配方，快速替换 Whisper/WavLM 与投影器</td>
-<td style="text-align: left;">核心 MIT；<strong>部分第三方数据子配方含 GPL-3.0 声明</strong></td>
-<td style="text-align: left;">教学实验与快速验证跨模态适配器/投影器消融</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/open-mmlab/Amphion">open-mmlab/Amphion</a></strong></td>
-<td style="text-align: left;">语音与音乐生成及预处理全栈（<code>DualCodec</code>、<code>MaskGCT</code>、<code>Vevo</code>、<code>Emilia-Pipe</code>）</td>
-<td style="text-align: left;">内置野外语料清洗引擎与多款神经声码器/编解码器</td>
-<td style="text-align: left;">代码 MIT；<strong>原版 Emilia 与 Emilia2 语料为 CC-BY-NC-4.0，仅 <code>Emilia-YODAS</code> 为 CC-BY-4.0</strong></td>
-<td style="text-align: left;">自研神经编解码器、歌声转换与清洗自有商业语料</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/wenet-e2e/wenet">wenet-e2e/wenet</a></strong></td>
-<td style="text-align: left;">工业级流式/离线统一 ASR（U2/U2++ DCT Conformer、OSUM 多任务语音理解）</td>
-<td style="text-align: left;">原生 WebDataset 分片流式加载 + 生产级 ONNX/C++ 导出</td>
-<td style="text-align: left;">代码 Apache-2.0，商用友好</td>
-<td style="text-align: left;">企业级低延迟流式 ASR 与自研中文/方言多任务语音模型</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/NVIDIA/NeMo">NVIDIA/NeMo</a></strong></td>
-<td style="text-align: left;">企业级语音与多模态套件（Parakeet-TDT、Canary、Streaming Sortformer）</td>
-<td style="text-align: left;">深度集成 <code>Lhotse</code> Shar、Megatron-Core 与 FP8 训练</td>
-<td style="text-align: left;">代码 Apache-2.0；<strong>Parakeet v2/v3、Canary v2、Canary-Qwen-2.5B 与 Streaming Sortformer v2 为 CC-BY-4.0（v2.1 为 NVIDIA Open Model License，可商用）；仅离线 Sortformer v1 与 Canary v1 为 NC</strong></td>
-<td style="text-align: left;">大规模工业 ASR/日志训练与直连 TensorRT-LLM/Triton 生产部署</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/hiyouga/LLaMA-Factory">hiyouga/LLaMA-Factory</a></strong></td>
-<td style="text-align: left;">低门槛 YAML 驱动微调套件（支持 Qwen2-Audio、Qwen2.5-Omni、MiniCPM-o）</td>
-<td style="text-align: left;">支持 LoRA/QLoRA、DPO、PPO、DeepSpeed/FSDP</td>
-<td style="text-align: left;">代码 Apache-2.0，继承目标模型与数据许可</td>
-<td style="text-align: left;">团队已有 YAML 工程体系且侧重单工多模态 SFT/DPO</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><a href="https://github.com/unslothai/unsloth">unslothai/unsloth</a></strong></td>
-<td style="text-align: left;">单卡极致显存优化 LoRA/QLoRA/GRPO（Whisper、Orpheus/CSM TTS、Gemma 3n/4）</td>
-<td style="text-align: left;">自定义 Triton 内核，最高 2× 加速与 70% 显存降幅</td>
-<td style="text-align: left;"><strong>分层许可</strong>：核心库 <code>unsloth/*</code> 为 Apache-2.0，<strong>Studio UI 与 CLI 为 AGPL-3.0</strong></td>
-<td style="text-align: left;">单卡快速微调离散 token TTS 与轻量多模态模型；商用勿打包 Studio UI</td>
-</tr>
-</tbody>
-</table></div>
-<pre><code class="language-python"># 最小 TRL Dr. GRPO 音频后训练配置片段（Env A：pip install &quot;trl[vllm]&quot; peft）
-from trl import GRPOConfig, GRPOTrainer
-
-grpo_args = GRPOConfig(
-    output_dir=&quot;output/audio_dr_grpo&quot;,
-    loss_type=&quot;dr_grpo&quot;,        # Dr. GRPO（2503.20783）消除长度与组标准差偏置
-    scale_rewards=False,
-    epsilon=0.2,
-    epsilon_high=0.28,          # DAPO Clip-Higher（2503.14476）鼓励低概率声学探索
-    num_generations=8,
-    max_completion_length=1024,
-    beta=0.0,
-    bf16=True,
-    use_vllm=True,
-)
-# trainer = GRPOTrainer(model=model, processing_class=processor,
-#                       reward_funcs=[audio_temporal_rlvr_reward], args=grpo_args, train_dataset=ds)
-</code></pre>
-<pre><code class="language-bash"># 最小 OpenRLHF Ray + vLLM 分布式音频 RLHF/GRPO 启动骨架（独立 OpenRLHF 环境）
-ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
-  python3 -m openrlhf.cli.train_ppo_ray \
-  --pretrain Qwen/Qwen2.5-Omni-7B \
-  --advantage_estimator group_norm \
-  --n_samples_per_prompt 8 --colocate_all_models --vllm_enable_sleep \
-  --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
-</code></pre>
-<h3 id="sec-5-3">5.3 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h3>
+<h2 id="sec-5">5. 抗遗忘配置增量、多卡排障与全景生态入口</h2>
+<blockquote>
+<p><strong>单一事实源直达</strong>：<code>ms-swift</code> 全量模型注册表与九大开源训练框架（<code>TRL</code>、<code>OpenRLHF</code>、<code>ESPnet</code>、<code>SLAM-LLM</code>、<code>Amphion</code>、<code>WeNet</code>、<code>NeMo</code>、<code>LLaMA-Factory</code>、<code>Unsloth</code>）的四层许可横评已统一归口至交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> Cat 4 与 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 自动渲染）及 <strong><a href="06_benchmarks_errata_and_licenses.html">HB-06</a></strong>。</p>
+</blockquote>
+<h3 id="sec-5-1">5.1 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h3>
 <p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a> <code>§11.5</code>、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a> <code>§12.1–12.2</code> 及多流 SFT 掩码图 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（工程目标 / 对应机制与论文）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（工程目标 / 对应机制与论文）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">工程目标</th>
@@ -1027,7 +859,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 </tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（故障现象 / 高概率根因）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（故障现象 / 高概率根因）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">故障现象</th>
@@ -1100,7 +932,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
     </footer>
   </main>
   </div>
@@ -1109,5 +941,6 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <script defer src="../assets/glossary_data.js"></script>
 <script defer src="../assets/site.js"></script>
 <script defer src="../site_search.js"></script>
+<script defer src="../assets/v2_shell_enhancer.js"></script>
 </body>
 </html>

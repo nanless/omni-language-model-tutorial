@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="2d037ff48c17">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
-<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/v2_overrides.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -31,84 +32,110 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-25</p>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">
-<li><a href="../index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>
-<li><a href="../ecosystem.html">生态图谱与三轨成本看板</a></li>
-<li><a href="../glossary.html">交互术语词典与符号消歧</a></li>
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="../00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="../00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="../00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="../01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="../02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="../03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="../04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="../05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="../06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="../07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="../12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="../13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="../14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="../15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="../16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="../17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="../18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="../19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="../20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="../22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="../23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
+<li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="../glossary.html">📖 交互术语词典</a></li>
 </ul>
-<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
-<li><a href="../index.html">导读与导航</a>
-</li>
-<li><a href="../00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
-</li>
-</ul>
-<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
-<li><a href="../00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
-</li>
-<li><a href="../01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
-</li>
-<li><a href="../02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
-</li>
-<li><a href="../03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
-</li>
-</ul>
-<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
-<li><a href="../04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
-</li>
-<li><a href="../05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
-</li>
-<li><a href="../06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
-</li>
-<li><a href="../07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
-</li>
-<li><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
-</li>
-</ul>
-<div class="nav-part">第三部分 · 实时全双工对话与端到端 Voice Agent 系统</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
-</li>
-<li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
-</li>
-</ul>
-<div class="nav-part">第四部分 · 大规模数据工程、监督对齐与音频强化学习</div><ul class="nav-list">
-<li><a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
-</li>
-<li><a href="../12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
-</li>
-<li><a href="../13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
-</li>
-</ul>
-<div class="nav-part">第五部分 · 流式推理部署、评测选型与安全合规门禁</div><ul class="nav-list">
-<li><a href="../14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
-</li>
-<li><a href="../15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
-</li>
-<li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
-</li>
-</ul>
-<div class="nav-part">第六部分 · 前沿架构演进与跨学科声学扩展</div><ul class="nav-list">
-<li><a href="../17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
-</li>
-<li><a href="../18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
-</li>
-<li><a href="../19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
-</li>
-<li><a href="../20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
-</li>
-</ul>
-<div class="nav-part">附录与按需参考基准</div><ul class="nav-list">
-<li><a href="../21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
-</li>
-<li><a href="../22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
-</li>
-<li><a href="../23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
-</li>
-</ul>
-<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">源码手册目录</span></summary>
+<ul class="nav-list">
 <li><a href="index.html">源码与 GPU 复现研究手册总索引</a></li>
 <li><a href="01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
@@ -117,29 +144,11 @@ window.MathJax = {
 <li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
-</ul>
-<div class="nav-part">综合浏览器实验室（6）</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
-<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
-<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
-<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
-<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
-</ul>
-<div class="nav-part">章节微模拟器（8）</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</a></li>
-<li><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野</a></li>
-<li><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</a></li>
-<li><a href="../../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</a></li>
-<li><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</a></li>
-<li><a href="../../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</a></li>
-<li><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</a></li>
-<li><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</a></li>
-</ul>
-</nav></details>
+</ul></details>
+</div></nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html" aria-current="page"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a><a class="topnav-lang" href="../../site_en/research/07_capstone_voice_agent_and_omni_sft.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><a class="topnav-link" href="../00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="../labs.html"><span>实验室</span></a><a class="topnav-link" href="../ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="../glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/07_capstone_voice_agent_and_omni_sft.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="../index.html">首页</a> / 源码手册 / 手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span>
@@ -148,1624 +157,353 @@ window.MathJax = {
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <div class="beginner-banner" role="status"><span>当前为新手精简模式：已隐藏高阶推导证明与扩展阅读，可随时切回完整视图。</span><button type="button" class="page-tool-btn" data-toggle-beginner>切回完整推导</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
     <div class="content">
       <h1>手册 07 · 端到端全双工 Voice Agent 与全模态微调实战（HB-07）</h1>
 <blockquote>
-<p><strong>信息截止日期：2026-12-25</strong>。两套工坊串联全书的语音交互与全模态微调。实战一以首响低于 400 ms 为目标，搭建 WebRTC Voice Agent 并接入非阻塞 Remote MCP。实战二以筛出 500 条中英文音频为目标，演练 <code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
-<p><strong>环境与证据</strong>：命令均在独立 <code>uv</code> 环境中运行，不改根目录零 GPU <code>.venv</code>。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（268 个锁定仓库）与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 四层许可总账。</p>
+<p><strong>初学者四问导读卡</strong></p>
+<ul>
+<li><strong>什么时候看这篇</strong>：已掌握全书基础原理，准备把语音编解码、全双工交互、双语微调、流式部署与安全水印串成可测试工程闭环时看这篇。</li>
+<li><strong>看完能解决什么</strong>：直接上手仓库顶层 <a href="../../workshops/README.md"><code>workshops/</code></a> 的 4 套真实可导入代码库，先在纯 CPU 根 <code>.venv</code> 里 3 秒跑通全套 17 项单测与 4 营离线自检，再按需升级至单卡或多卡生产部署。</li>
+<li><strong>10 分钟最小跑通路径</strong>：无需 GPU 或云端 API Key，在仓库根目录先执行 <code>.venv/bin/python -m unittest discover -s workshops -v</code>，再按第 2 节依次运行 4 营 <code>--mode cpu-offline</code> 命令行。</li>
+<li><strong>什么情况可以先跳过</strong>：若仅需查阅单一底层模块的源码或训练参数，可先阅读 <code>HB-01</code>～<code>HB-06</code>，等做整机系统集成与上线验收时再回到本总控手册。</li>
+</ul>
+<p><strong>信息截止日期：2026-12-26</strong>。本手册作为顶层实战目录 <a href="../../workshops/README.md"><code>workshops/</code></a> 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与自动化测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测。</p>
+<p><strong>环境与证据</strong>：全部 <code>cpu-offline</code> 路径仅依赖仓库根 <code>.venv</code>（Python 标准库 + NumPy），不改动根目录零 GPU 环境；GPU 与实时通话扩展在独立 <code>uv</code> 环境中运行。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可口径同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 四层总账。</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. 总览、全书串联地图与验收门禁</h2>
-<p>本手册将前六篇手册的独立模块装配为上线系统，并把每一步操作回锚到正文原理与四条红线。</p>
-<h3 id="sec-1-1">1.1 两套工坊与全书 26 篇主文档映射</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（实战环节 / 串联章节与手册）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">实战环节</th>
-<th scope="col" style="text-align: left;">串联章节与手册</th>
-<th scope="col" style="text-align: left;">验证核心原理</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>实战一 · 2.1–2.2</strong> WebRTC + VAD/EOT + MCP</td>
-<td style="text-align: left;"><code>Ch 0–02</code>、<code>Ch 4–05</code>、<code>Ch 9–10</code>、<a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
-<td style="text-align: left;">20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>实战一 · 2.3–2.4</strong> 回滚、AEC3 与取证</td>
-<td style="text-align: left;"><code>Ch 9–10</code>、<code>Ch 15</code>、<code>Ch 16</code>、<code>Ch 22</code></td>
-<td style="text-align: left;"><code>conversation.item.truncate</code> 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>实战二 · 3.1</strong> 清洗、MinHash 与许可</td>
-<td style="text-align: left;"><code>Ch 2</code>、<code>Ch 4</code>、<code>Ch 11</code>、<code>Ch 15</code>、<a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
-<td style="text-align: left;">DNSMOS/SNR 拐点；声学 MinHash 防污；<code>L01</code>–<code>L29</code> 四层许可零 <code>NC</code>/<code>GPL-3.0</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>实战二 · 3.2</strong> <code>ms-swift</code> LoRA 回放</td>
-<td style="text-align: left;"><code>Ch 3–04</code>、<code>Ch 11</code>、<code>Ch 12–13</code>、<a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
-<td style="text-align: left;"><code>ρ_txt ≈ 0.50</code> 帕累托膝点抑语音税；ZeRO-3 设 <code>ENABLE_AUDIO_OUTPUT=0</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>实战二 · 3.3–3.4</strong> 红线与云边部署</td>
-<td style="text-align: left;"><code>Ch 7–08</code>、<code>Ch 14–15</code>、<code>Ch 16</code>、<code>Ch 3 §3.3.4</code>、<code>Ch 20–22</code></td>
-<td style="text-align: left;">词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-1-2">1.2 三档硬件分级与四条红线门禁</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（硬件档位 / 典型配置）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">硬件档位</th>
-<th scope="col" style="text-align: left;">典型配置</th>
-<th scope="col" style="text-align: left;">实战一范围</th>
-<th scope="col" style="text-align: left;">实战二范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Tier 0 · CPU 零费用干跑</strong></td>
-<td style="text-align: left;">笔记本 CPU（16 GiB RAM，零 API Key）</td>
-<td style="text-align: left;">§2.3–§2.5 零 API Key 本地干跑闭环（回滚 + 模拟异步 MCP + 合成双声道取证）</td>
-<td style="text-align: left;">§3.1–§3.3 本地干跑清洗、MinHash、MER、四红线与许可审计（零 GPU）</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 1 · 单卡 24 GiB</strong></td>
-<td style="text-align: left;">1×RTX 4090 / L4 / A10G</td>
-<td style="text-align: left;">本地 ASR/TTS 节点 + 实战一闭环</td>
-<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> LoRA（<code>r=16</code>, BF16）或 <code>Qwen3-ASR-1.7B</code> 单卡微调与 FP8</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 2 · 多卡集群</strong></td>
-<td style="text-align: left;">2×48 GiB L40S / 2×80 GiB H100</td>
-<td style="text-align: left;">多路压测与双脑解耦部署</td>
-<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> / <code>Fun-Audio-Chat-8B</code> ZeRO-2/3 + 解耦 <code>vLLM-Omni</code>/<code>SGLang-Omni</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>任一上线门禁未通过时，暂停发布。若该版本已部署，则回滚。</p>
-<ul>
-<li><strong>实战一</strong>：双声道 V2V <code>p50 &lt;= 320 ms</code>、<code>p95 &lt;= 400 ms</code>、<code>p99 &lt;= 550 ms</code>，打断停播 <code>&lt;= 250 ms</code>，回馈误打断 <code>&lt; 5%</code>，$\mathrm{ERLE} \ge 20\ \mathrm{dB}$，前缀缓存命中 <code>&gt;= 80%</code>。</li>
-<li><strong>实战二</strong>：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 <code>&gt;= -0.05</code>；红线 2 锁定归一化双语 <code>MER &lt;= 8.0%</code> 且改善至少 1 个百分点、纯文本退化 <code>&lt;= 1.5 pp</code>、四声 $f_0 \lt  50\ \mathrm{cents}$ 且 <code>SIM-o &gt;= 0.75</code>；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ 且 <code>TTFA p95 &lt;= 400 ms</code>；红线 4 量化后 SER 降幅 <code>&lt;= 2.0 pp</code>、SI-SDR 跌落 <code>&lt;= 1.5 dB</code> 且声码器末层保 FP16/FP32；第五门禁零 <code>NC</code>/<code>GPL-3.0</code> 且重编码水印存活。</li>
-</ul>
-<h3 id="sec-1-3">1.3 初学者起步准备、前置微实验与工作区文件清单</h3>
-<p>若首次接触全双工语音系统或全模态微调，建议先花 30 分钟在仓库根 <code>.venv</code>（零 GPU、零付费 API）跑通四组前置微实验并打开两座交互实验台，再落盘下方工作区文件：</p>
-<ul>
-<li><strong>四组零 GPU 前置微实验</strong>：依次演练 <code>ch09</code> <code>E11-03</code>（MinHash LSH 召回与去重阈值）、<code>ch10</code> <code>E12-02</code>（文本回放与语音税防遗忘）、<code>ch11</code> <code>E09-02</code>（施密特双门限 VAD 滞回与防抖）与 <code>ch12</code> <code>E10-05</code>；可附加 <code>generate_ch12_audio --custom-loss-rate 0.15</code> 试听 15% 丢包下的 PLC 补偿劣化（命令索引见 <a href="05_exercises_audio_and_labs.html">HB-05</a>）。</li>
-<li><strong>两座浏览器实验台</strong>：先在 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 拖动 <code>RTF_tts</code> 与打断时刻观察幻影文本占比，再在 <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 对照 <code>INT4</code> 量化击穿声码器末层的失真边界。</li>
-</ul>
-<p>为彻底避免跨文件导入失败（例如未保存 §2.3 就直接运行 §2.2 触发 <code>ModuleNotFoundError</code>），请按以下目录树与<strong>保存顺序</strong>创建本地工作区：</p>
-<pre><code class="language-text">~/omni-capstone/
-├── ws1/
-│   ├── phantom_rollback.py        # [必先保存] 来自 §2.3；被 voice_agent_mcp.py 导入
-│   ├── stereo_forensics.py        # 来自 §2.4；零 API Key 双声道 V2V/ERLE/缓存审计
-│   ├── tier0_ws1_dry_run.py       # 来自 §2.5；零 API Key 异步 MCP 心跳与 900 ms 回滚干跑
-│   └── voice_agent_mcp.py         # [后置启动] 来自 §2.2；Tier-1/2 实时 Pipecat WebRTC 管线
-└── ws2/
-    ├── curate_bilingual.py        # 来自 §3.1；质量/削波/MinHash/四层许可门禁
-    ├── qwen25_omni_bilingual_lora.yaml  # 来自 §3.2；Stage 2 YAML（加载 output/stage1_aligner）
-    ├── validate_mer_retention.py  # 来自 §3.2；中英混说 token 级 MER 与文本留存校验
-    └── audit_four_red_lines.py    # 来自 §3.3；四条红线 + 第五合规门禁自动化审计
+<h2 id="sec-1">1. 总览、四营串联架构与硬件分级</h2>
+<h3 id="sec-1-1">1.1 四营端到端系统拓扑</h3>
+<p>四座实战营按“全双工交互管线 → 声学与四红线 CI → 数据清洗与微调回拼 → 流式压测与安全门禁”依次串联，统一通过 <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> 解析真实音频并注册包命名空间 <code>ws01</code>～<code>ws04</code>：</p>
+<pre><code class="language-text">  [真实 WAV 资产] assets/audio/v2/ (优先) ──▶ 回退 assets/audio/real_voice/downloaded/ (18 段 16kHz PCM16)
+         │
+         ├──▶ 营 1 (01_voice_agent_duplex) ── 亚 400 ms 全双工 Voice Agent + 异步 MCP
+         │      Input ─▶ BargeInFenceProcessor (上游打断 / event_id 去重 / GenerationFence)
+         │                   └─▶ LLM + Loopback MCP (0.35 s / 3.0 s 垫话心跳)
+         │                         └─▶ AssistantTurnAssembler (下游流式组装 / 词级时间戳 / item_id)
+         │                               └─▶ TTS ─▶ 双声道单时钟取证 (ERLE&gt;=20dB + 300~400ms 灰区落盘)
+         │
+         ├──▶ 营 2 (02_codec_eval_and_redlines) ── 编解码听诊、双语 MER 与四红线 CI
+         │      真实 WAV ─▶ 四声 f0 cents / 4~8kHz 擦音 / SI-SDR + 双边锁定 MER/CER/WER 逐词 diff
+         │                   └─▶ 实测 JSON 落盘 ─▶ Four Red Lines + Gate 5 SBOM 自动拦截
+         │
+         ├──▶ 营 3 (03_omni_sft_data_and_lora) ── 双语清洗、防遗忘 SFT 与 Talker 回拼
+         │      真实 WAV 目录 ─▶ PCM16 削波 / SNR / 16x8 MinHash / 四层许可
+         │                   └─▶ 0% vs 50% 文本回放对照 ─▶ v0-*/checkpoint-N 解析 &amp; Talker+Token2Wav 回拼
+         │
+         └──▶ 营 4 (04_streaming_edge_and_safety) ── 流式压测、端侧回退、水印与急停安全
+                帧移 RTF_hop / KV-FP8 显存账本 + 扩频/潜空间水印 RVQ 洗白 + PartialSpoof/McAdams + AV/急停净空
 </code></pre>
-<blockquote>
-<p><strong>保存与导入顺序提示</strong>：§2.3 <code>phantom_rollback.py</code> 必须与 §2.2 <code>voice_agent_mcp.py</code> 置于同一目录 <code>ws1/</code>，或通过 <code>PYTHONPATH=~/omni-capstone/ws1</code> 暴露模块路径。Tier-0 阶段无需安装 <code>pipecat-ai</code> 或准备云端 Key，只需仓库根 <code>.venv</code> 即可依次跑通其余 6 份独立 Python 检查点。</p>
-</blockquote>
-<h3 id="sec-1-4">1.4 四阶段渐进通关路线与可运行检查点</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（阶段 / 硬件与耗时）"><table>
+<h3 id="sec-1-2">1.2 四营选型、全书映射与三档硬件分级</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（实战营 / 真实代码目录）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">实战营</th>
+<th scope="col" style="text-align: left;">真实代码目录</th>
+<th scope="col" style="text-align: left;">串联章节与手册</th>
+<th scope="col" style="text-align: left;">Tier 0（笔记本 CPU，零费用）</th>
+<th scope="col" style="text-align: left;">Tier 1（单卡 24 GiB）/ Tier 2（多卡集群）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>营 1 · 全双工与 MCP</strong></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><code>Ch 9–10</code>、<code>Ch 22</code>、<a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;">本地 loopback MCP + 双处理器流式打断 + 真实 WAV 双声道取证</td>
+<td style="text-align: left;">接入 Pipecat / Daily WebRTC + 本地或云端 STT/LLM/TTS</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>营 2 · 编解码与红线 CI</strong></td>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><code>Ch 3–4</code>、<code>Ch 15</code>、<a href="01_codecs_and_tokenizers.html">HB-01</a>、<a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+<td style="text-align: left;">真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI</td>
+<td style="text-align: left;">接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>营 3 · 清洗、SFT 与回拼</strong></td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><code>Ch 11–13</code>、<a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
+<td style="text-align: left;">真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼</td>
+<td style="text-align: left;"><code>ms-swift</code> 两阶段微调 <code>Qwen2.5-Omni-7B</code> 并回拼真实 Talker 分片</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>营 4 · 流式、端侧与安全</strong></td>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><code>Ch 14</code>、<code>Ch 16</code>、<code>Ch 19</code>、<a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;">帧移 <code>RTF_hop</code> + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空</td>
+<td style="text-align: left;"><code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 压测 + <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> 端侧回退</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-1-3">1.3 四阶段渐进通关路线与一键全局验通</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（阶段 / 硬件与耗时）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">阶段</th>
 <th scope="col" style="text-align: left;">硬件与耗时</th>
-<th scope="col" style="text-align: left;">必跑脚本与输入</th>
+<th scope="col" style="text-align: left;">必跑命令与动作</th>
 <th scope="col" style="text-align: left;">量化通关判据（PASS Checkpoint）</th>
-<th scope="col" style="text-align: left;">常见阻断与回跳章节</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Stage A · Tier-0 零费用干跑闭环</strong></td>
-<td style="text-align: left;">笔记本 CPU，<code>&lt; 15 min</code>（根 <code>.venv</code>）</td>
-<td style="text-align: left;">依次跑 <code>phantom_rollback.py</code>、<code>stereo_forensics.py</code>、<code>tier0_ws1_dry_run.py</code>、<code>curate_bilingual.py</code>、<code>validate_mer_retention.py</code>、<code>audit_four_red_lines.py</code></td>
-<td style="text-align: left;"><code>passed=true</code>、<code>dry_run_passed=true</code>、<code>curation_stats.kept=2</code>、<code>sft_passed=true</code>、<code>passing_candidate.approved=true</code> 且 <code>blocked_candidate.approved=false</code></td>
-<td style="text-align: left;">漏存 <code>phantom_rollback.py</code> 报 <code>ModuleNotFoundError</code>；<code>numpy</code> 未装时切回仓库根 <code>.venv</code></td>
+<td style="text-align: left;"><strong>Stage A · 零费用离线闭环</strong></td>
+<td style="text-align: left;">笔记本 CPU，<code>&lt; 5 min</code></td>
+<td style="text-align: left;">运行全量单测 + 4 营 <code>--mode cpu-offline</code></td>
+<td style="text-align: left;">17 项冒烟测试全绿（总耗时 <code>&lt; 5 s</code>），4 营 <code>overall_passed = true</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Stage B · 故障注入与红灯反证演练</strong></td>
-<td style="text-align: left;">笔记本 CPU，<code>30–45 min</code></td>
-<td style="text-align: left;">手工注入 4 类故障：消回声残余 <code>0.008 -&gt; 0.030</code>、重叠语音 <code>350 ms</code> 盲区探针、非商用 <code>CC-BY-NC-4.0</code> 分片、<code>vocoder_tail_dtype="INT4"</code></td>
-<td style="text-align: left;">审计器全部 fail-closed 拦截：<code>erle_db &lt; 20</code>、<code>gates.aec=false</code>、<code>license=1</code>、<code>rl4_artifact_probes=false</code>、<code>approved=false</code></td>
-<td style="text-align: left;"><code>300–400 ms</code> 灰区未入 FIR 统计，须回看 §2.4 提示并核查 <code>user_ends</code> 与 <code>Ch 9</code></td>
+<td style="text-align: left;"><strong>Stage B · 红灯反证演练</strong></td>
+<td style="text-align: left;">笔记本 CPU，<code>15–30 min</code></td>
+<td style="text-align: left;">检查营 1 高回声残余、营 2 INT4+NC 污染、营 3 0% 回放遗忘与缺分片、营 4 高速急停</td>
+<td style="text-align: left;">所有故障探针均触发 fail-closed 拦截，并落盘 <code>300～400 ms</code> 灰区 JSON</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Stage C · 本地环回声路与单卡微调联调</strong></td>
-<td style="text-align: left;">耳机/环回 MCP 或 1×24 GiB GPU，<code>0.5–1.5 days</code></td>
-<td style="text-align: left;"><code>ws1</code> 先起 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2 查单夹具再跑 <code>voice_agent_mcp.py</code>；<code>ws2</code> 设 <code>ENABLE_AUDIO_OUTPUT=0</code> 依次跑 Stage 1 投影器 warmup 与 Stage 2 联合 LoRA</td>
-<td style="text-align: left;">查单夹具返回 <code>eta_minutes=18</code>；双声道实录 <code>erle_db &gt;= 20</code>；Stage 2 YAML 正确加载 <code>output/stage1_aligner</code> 且文本退化 <code>&lt;= 1.5 pp</code></td>
-<td style="text-align: left;">ZeRO-3 首步死锁查 <code>ENABLE_AUDIO_OUTPUT=0</code>（<a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4）；<code>checkpoint-best</code> 需先建软链</td>
+<td style="text-align: left;"><strong>Stage C · 本地环回与单卡联调</strong></td>
+<td style="text-align: left;">耳机 / <code>1×24 GiB</code> GPU</td>
+<td style="text-align: left;">启动营 1 独立 MCP 与本地语音栈；按营 3 两份 YAML 执行 Stage 1/2 微调与分片回拼</td>
+<td style="text-align: left;">实机双声道 <code>ERLE &gt;= 20 dB</code>；Stage 2 正确加载 Stage 1 <code>checkpoint-best</code> 且文本退化 <code>&lt;= 1.5 pp</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Stage D · 端到端全链路签收与复盘</strong></td>
-<td style="text-align: left;">单卡 FP8 服务 + 端侧录音</td>
-<td style="text-align: left;">完成 Talker/Token2Wav 分片回拼（或纯 Thinker 模式），运行 §3.4 <code>vllm serve</code> 与真实双声道通话取证并归档合规台账</td>
-<td style="text-align: left;"><code>v2v_ms p95 &lt;= 400 ms</code>、<code>TTFA p95 &lt;= 400 ms</code>、<code>RTF_hop &lt; 0.70</code>、四红线+第五门禁全绿且未测项如实标注 <code>"unverified"</code></td>
-<td style="text-align: left;">缺 Talker 分片触发 <code>--omni</code> 报错；<code>SIM-r</code> 冒充 <code>SIM-o</code> 或遗漏 <code>hardware_playback</code> 声明</td>
+<td style="text-align: left;"><strong>Stage D · 生产量化与安全签收</strong></td>
+<td style="text-align: left;">单卡 FP8 / 端侧设备</td>
+<td style="text-align: left;">跑 <code>vllm serve --omni</code> 并以营 4 <code>--mode vllm-probe</code> 与 <code>--mode onnx-edge</code> 巡检</td>
+<td style="text-align: left;"><code>RTF_hop &lt; 0.70</code>、<code>TTFA p95 &lt;= 400 ms</code>、四红线与第五门禁全绿、未测项标 <code>"unverified"</code></td>
 </tr>
 </tbody>
 </table></div>
-<hr />
-<h2 id="sec-2">2. 实战一：亚 400 ms 全双工 WebRTC Voice Agent 与 MCP 工具调用</h2>
+<p>在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合两座离线浏览器实验台建立直觉：</p>
+<pre><code class="language-bash"># 运行全部 4 营 17 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
+.venv/bin/python -m unittest discover -s workshops -v
+
+# 依次执行 4 营纯 CPU 离线端到端闭环（总耗时 &lt; 5 s，自动读取随仓真实 WAV）
+.venv/bin/python workshops/01_voice_agent_duplex/src/run_agent.py --mode cpu-offline
+.venv/bin/python workshops/02_codec_eval_and_redlines/src/run_eval_suite.py --mode cpu-offline
+.venv/bin/python workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py --mode cpu-offline
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline
+</code></pre>
 <blockquote>
-<p><strong>工坊一启动前检查与预期 PASS 输出（Workshop 1 Pre-Flight &amp; Expected PASS Output）</strong></p>
+<p><strong>音频资产自动解析与目录约定</strong></p>
 <ul>
-<li><strong>Tier 0 零费用快速验通（推荐初学者第一步，耗时 <code>&lt; 1 min</code>）</strong>：无需任何云端 API Key，直接在仓库根 <code>.venv</code> 依次运行 §2.3 <code>phantom_rollback.py</code>、§2.4 双声道取证脚本与 §2.5 <code>tier0_ws1_dry_run.py</code>。</li>
-<li><strong>Tier 1/2 真实 WebRTC 通话前置</strong>：在独立 <code>uv</code> 环境中装齐 §2.1 依赖，在 <code>.env</code> 填齐 <code>DAILY_*</code> / <code>DEEPGRAM_*</code> / <code>OPENAI_*</code> / <code>CARTESIA_*</code>，<strong>先将 §2.3 保存为 <code>ws1/phantom_rollback.py</code></strong>（供 §2.2 导入），在终端 1 启动本地 MCP Server（监听 <code>http://127.0.0.1:8765/mcp</code>），再在终端 2 运行 §2.2 <code>voice_agent_mcp.py</code>。</li>
-<li><strong>预期 PASS 关键输出核对（Tier 0 实测基线）</strong>：</li>
-<li>§2.3 回滚载荷：<code>generation_id = 1</code>，<code>truncate_event.audio_end_ms = 900</code>，<code>trimmed_assistant_turn</code> 含 <code>"[interrupted at 900 ms]"</code>；</li>
-<li>§2.4 双声道取证：<code>v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}</code>，<code>barge_stop_p95_ms = 160.0</code>，<code>backchannel_fir = 0.0</code>，<code>erle_db = 21.58</code>，<code>cache_hit_ratio = 0.88</code>，<code>passed = true</code>；</li>
-<li>§2.5 干跑闭环：<code>fillers_emitted = ["Checking now."]</code>，<code>stale_mcp_result.status = "superseded"</code>，<code>fresh_mcp_result.status = "ok"</code>，<code>dry_run_passed = true</code>。</li>
+<li><a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> 优先查找 <code>assets/audio/v2/</code>；当该目录尚未生成或为空时，自动无痛回退至随仓 18 段真实 16 kHz PCM16 WAV 母源 <a href="../../assets/audio/real_voice/downloaded/"><code>assets/audio/real_voice/downloaded/</code></a>。</li>
+<li>交互直觉预热：先打开 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 双工延迟与打断</a> 观察 <code>RTF_tts</code> 与幻影占比，再打开 <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 量化显存与声码器失真</a> 对照 <code>INT4</code> 声码器末层失真边界。</li>
 </ul>
 </blockquote>
-<p>本工坊采用 100% 商用宽松栈：<code>Pipecat</code>（BSD-2-Clause）+ <code>Silero VAD v5</code>（MIT）+ <code>Smart-Turn v3</code>（BSD-2-Clause，8 MB ONNX）+ <code>mcp</code>（MIT）。若团队已用 LiveKit SFU/SIP，可按 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.1 切至 <code>livekit-agents</code>（注意 <code>livekit/turn-detector</code> 权重仅限在 LiveKit Agents 框架内使用）。</p>
-<h3 id="sec-2-1">2.1 隔离环境搭建与版本锁定（<code>[C-隔离环境复现配方]</code>）</h3>
-<pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
-uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
-uv pip install &quot;pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0&quot; \
-  &quot;mcp==1.27.0&quot; &quot;onnxruntime==1.21.1&quot; &quot;numpy==2.2.4&quot; &quot;soundfile==0.13.1&quot; \
-  &quot;opentelemetry-sdk==1.33.1&quot; &quot;python-dotenv==1.1.0&quot; &quot;pytest==8.3.5&quot; &quot;pytest-asyncio==0.26.0&quot;
-
-cat &lt;&lt;'EOF' &gt; .env
-DAILY_ROOM_URL=https://your-org.daily.co/capstone
-DAILY_TOKEN=&lt;token&gt;
-DEEPGRAM_API_KEY=&lt;key&gt;
-OPENAI_API_KEY=&lt;key&gt;
-CARTESIA_API_KEY=&lt;key&gt;
-MCP_SERVER_URL=http://127.0.0.1:8765/mcp
-EOF
-</code></pre>
-<h3 id="sec-2-2">2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>外部 API 调用通常耗时 1～4 秒。下方 <code>voice_agent_mcp.py</code> 串联 WebRTC、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、§2.3 的 <code>PhantomRollbackController</code> 与异步 Remote MCP。<strong>运行前请务必先将 §2.3 代码块保存为同目录下的 <code>phantom_rollback.py</code>（见 §1.3 目录树）。</strong></p>
-<p>先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。若把只读查单扩展为需审批的操作，按 HB-04 §4.2 在改向后传入派发时保存的任务代际。播放端的打断计数不能替代任务代际。</p>
-<p>接线示例需要适配器。生成回复时分配唯一 <code>item_id</code>，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 <code>played_ms</code>。播放端也要拦截过期的 <code>filler_generation</code>。可信打断即使早于首个播放帧，也使待处理的工具调用失效。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
-from __future__ import annotations
-
-import asyncio
-import json
-import logging
-import os
-from dataclasses import dataclass
-from typing import Any
-
-try:
-    from phantom_rollback import PhantomRollbackController
-except ModuleNotFoundError as exc:
-    raise ModuleNotFoundError(
-        &quot;Save the §2.3 code block as phantom_rollback.py alongside voice_agent_mcp.py &quot;
-        &quot;(e.g. ws1/phantom_rollback.py) before running §2.2 (see HB-07 §1.3 &amp; §2.3).&quot;
-    ) from exc
-
-from dotenv import load_dotenv
-from mcp import ClientSession
-import httpx
-from mcp.client.streamable_http import streamable_http_client
-from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
-from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.audio.vad.vad_analyzer import VADParams
-from pipecat.frames.frames import Frame, InterruptionFrame, TTSSpeakFrame
-from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.worker import PipelineParams, PipelineWorker
-from pipecat.workers.runner import WorkerRunner
-from pipecat.processors.aggregators.llm_context import LLMContext
-from pipecat.processors.aggregators.llm_response_universal import (
-    LLMContextAggregatorPair,
-    LLMUserAggregatorParams,
-)
-from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
-from pipecat.services.cartesia.tts import CartesiaTTSService
-from pipecat.services.deepgram.stt import DeepgramSTTService
-from pipecat.services.llm_service import FunctionCallParams
-from pipecat.services.openai.llm import OpenAILLMService
-from pipecat.transports.daily.transport import DailyParams, DailyTransport
-from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
-from pipecat.turns.user_turn_strategies import UserTurnStrategies
-
-STATIC_PROMPT = &quot;Concise bilingual voice assistant. Reply in 1-2 spoken sentences.&quot;
-
-
-@dataclass
-class GenerationFence:
-    &quot;&quot;&quot;Monotonic epoch guard inspired by Gander (arXiv:2609.08977).&quot;&quot;&quot;
-
-    gen: int = 0
-
-    def bump(self) -&gt; int:
-        self.gen += 1
-        return self.gen
-
-
-class NonBlockingMCPBridge:
-    &quot;&quot;&quot;Dispatches Remote MCP calls with spoken heartbeats and barge-in rollback fencing.&quot;&quot;&quot;
-
-    def __init__(
-        self,
-        url: str,
-        fence: GenerationFence,
-        rollback: PhantomRollbackController,
-    ) -&gt; None:
-        self.url = url
-        self.fence = fence
-        self.rollback = rollback
-        self.worker: PipelineWorker | None = None
-
-    def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -&gt; tuple[int, dict[str, Any] | None]:
-        &quot;&quot;&quot;Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies.&quot;&quot;&quot;
-        if not item_id or item_id not in self.rollback.turns:
-            # A trusted interruption invalidates tools even before the first audio frame.
-            self.rollback.generation_id = self.fence.bump()
-            return self.fence.gen, None
-        truncate_event = self.rollback.on_barge_in(played_ms=played_ms, item_id=item_id)
-        if truncate_event is None:
-            return self.fence.gen, None
-        new_gen = self.fence.bump()
-        self.rollback.generation_id = new_gen
-        return new_gen, truncate_event
-
-    async def _invoke(self, name: str, args: dict[str, Any]) -&gt; str:
-        async with (httpx.AsyncClient(trust_env=False) as http,
-                    streamable_http_client(self.url, http_client=http) as (read_stream, write_stream, _)):
-            async with ClientSession(read_stream, write_stream) as session:
-                await session.initialize()
-                result = await session.call_tool(name, arguments=args)
-                if getattr(result, &quot;isError&quot;, False):
-                    raise RuntimeError(&quot;MCP tool failed&quot;)
-                return &quot; &quot;.join(getattr(chunk, &quot;text&quot;, str(chunk)) for chunk in result.content).strip()
-
-    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
-        await asyncio.sleep(0.35)
-        filler = &quot;Checking now.&quot;
-        while not tool_task.done() and call_gen == self.fence.gen:
-            if self.worker is not None:
-                frame = TTSSpeakFrame(filler)
-                frame.filler_generation = call_gen
-                await self.worker.queue_frame(frame)
-            filler = &quot;Still fetching.&quot;
-            await asyncio.sleep(3.0)
-
-    async def check_fixture(self) -&gt; None:
-        # Only against HB-04's isolated loopback mock.
-        data = await asyncio.wait_for(self._invoke(&quot;lookup_order_status&quot;, {&quot;order_id&quot;: &quot;demo&quot;}), 8.0)
-        result = json.loads(data)
-        if result.get(&quot;order_id&quot;) != &quot;demo&quot; or result.get(&quot;eta_minutes&quot;) != 18:
-            raise RuntimeError(&quot;Unexpected response from order fixture&quot;)
-
-    async def handle_tool(self, params: FunctionCallParams) -&gt; None:
-        call_gen = self.fence.gen
-        tool_task = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
-        heartbeat_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
-        outcome, data = &quot;ok&quot;, &quot;&quot;
-        try:
-            data = await asyncio.wait_for(tool_task, timeout=8.0)
-        except asyncio.TimeoutError:
-            outcome = &quot;timeout&quot;
-        except Exception:
-            outcome = &quot;error&quot;
-        finally:
-            heartbeat_task.cancel()
-            await asyncio.gather(heartbeat_task, return_exceptions=True)
-        current = call_gen == self.fence.gen
-        await params.result_callback({
-            &quot;generation_id&quot;: call_gen, &quot;outcome&quot;: outcome,
-            &quot;status&quot;: outcome if current else &quot;superseded&quot;,
-            &quot;data&quot;: data if current and outcome == &quot;ok&quot; else &quot;&quot;,
-        })
-
-
-class BargeInFenceProcessor(FrameProcessor):
-    &quot;&quot;&quot;Wires InterruptionFrame directly into PhantomRollbackController and LLMContext.&quot;&quot;&quot;
-
-    def __init__(
-        self,
-        bridge: NonBlockingMCPBridge,
-        rollback: PhantomRollbackController,
-        context: LLMContext,
-    ) -&gt; None:
-        super().__init__()
-        self.bridge = bridge
-        self.rollback = rollback
-        self.context = context
-
-    @staticmethod
-    def bind_playback(message, frame, item_id):
-        &quot;&quot;&quot;Call from the response adapter before dispatching the whole-reply frame.&quot;&quot;&quot;
-        if not item_id or message.get(&quot;role&quot;) != &quot;assistant&quot;:
-            raise ValueError(&quot;Expected an assistant message and stable playback ID&quot;)
-        if message.get(&quot;item_id&quot;) not in (None, item_id) or getattr(frame, &quot;item_id&quot;, None) not in (None, item_id):
-            raise ValueError(&quot;Conflicting playback ID&quot;)
-        frame.item_id = item_id
-        message[&quot;item_id&quot;] = item_id
-
-    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -&gt; bool:
-        item_id = truncate_event.get(&quot;item_id&quot;)
-        history = [m for m in self.rollback.history if m.get(&quot;item_id&quot;) == item_id]
-        targets = [m for m in self.context.messages
-                   if m.get(&quot;role&quot;) == &quot;assistant&quot; and m.get(&quot;item_id&quot;) == item_id]
-        if not item_id or len(history) != 1 or len(targets) != 1:
-            logging.warning(&quot;Missing or ambiguous playback binding; context unchanged&quot;)
-            return False
-        targets[0][&quot;content&quot;] = history[0][&quot;content&quot;]
-        return True
-
-    async def process_frame(self, frame: Frame, direction: FrameDirection) -&gt; None:
-        await super().process_frame(frame, direction)
-        if isinstance(frame, TTSSpeakFrame) and hasattr(frame, &quot;filler_generation&quot;):
-            if frame.filler_generation == self.bridge.fence.gen:
-                await self.push_frame(frame, direction)
-            return
-        if isinstance(frame, TTSSpeakFrame) and frame.text:
-            est_ms = max(400, int(len(frame.text) * 65))
-            # The response adapter must place the same stable ID on message and frame.
-            turn_id = getattr(frame, &quot;item_id&quot;, None)
-            if not isinstance(turn_id, str) or not turn_id or any(m.get(&quot;item_id&quot;) == turn_id for m in self.rollback.history):
-                logging.warning(&quot;Missing or duplicate playback ID; cannot bind this turn&quot;)
-            else:
-                self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
-        elif isinstance(frame, InterruptionFrame):
-            item_id = getattr(frame, &quot;item_id&quot;, None)
-            played_ms = getattr(frame, &quot;played_ms&quot;, None)
-            targets = [m for m in self.context.messages
-                       if m.get(&quot;role&quot;) == &quot;assistant&quot; and m.get(&quot;item_id&quot;) == item_id]
-            if (not isinstance(item_id, str) or item_id not in self.rollback.turns
-                    or len(targets) != 1 or type(played_ms) is not int or played_ms &lt; 0):
-                self.bridge.on_user_barge_in()
-                logging.warning(&quot;Tools invalidated; no unique playback event and clock for truncation&quot;)
-            else:
-                _, event = self.bridge.on_user_barge_in(played_ms=played_ms, item_id=item_id)
-                if event is not None:
-                    self._sync_truncated_assistant_message(event)
-        await self.push_frame(frame, direction)
-
-
-async def main() -&gt; None:
-    load_dotenv(override=True)
-    fence = GenerationFence()
-    rollback = PhantomRollbackController()
-    bridge = NonBlockingMCPBridge(os.environ[&quot;MCP_SERVER_URL&quot;], fence, rollback)
-    await bridge.check_fixture()  # Fail before opening audio if the local fixture is unavailable.
-    transport = DailyTransport(
-        os.environ[&quot;DAILY_ROOM_URL&quot;],
-        os.environ[&quot;DAILY_TOKEN&quot;],
-        &quot;CapstoneAgent&quot;,
-        DailyParams(
-            audio_in_enabled=True,
-            audio_out_enabled=True,
-        ),
-    )
-    # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
-    # 默认用 gpt-5-mini，避开将于 2027-01-14 退市的 gpt-4o 系列（可用 OPENAI_LLM_MODEL 覆盖）。
-    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=os.getenv(&quot;OPENAI_LLM_MODEL&quot;, &quot;gpt-5-mini&quot;))
-    llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
-    context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}])
-    strategies = UserTurnStrategies(
-        stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
-    )
-    user_params = LLMUserAggregatorParams(
-        user_turn_strategies=strategies,
-        vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
-    )
-    agg = LLMContextAggregatorPair(context, user_params=user_params)
-    pipeline = Pipeline(
-        [
-            transport.input(),
-            DeepgramSTTService(api_key=os.environ[&quot;DEEPGRAM_API_KEY&quot;]),
-            agg.user(),
-            BargeInFenceProcessor(bridge, rollback, context),
-            llm,
-            CartesiaTTSService(
-                api_key=os.environ[&quot;CARTESIA_API_KEY&quot;],
-                voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;,
-            ),
-            transport.output(),
-            agg.assistant(),
-        ]
-    )
-    worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
-    bridge.worker = worker
-    await WorkerRunner().run(worker)
-
-
-if __name__ == &quot;__main__&quot;:
-    asyncio.run(main())
-</code></pre>
-<blockquote>
-<p><strong>Pipecat 帧流适配与时间戳截断说明</strong>：在上方 <code>main()</code> 拓扑中，<code>BargeInFenceProcessor</code> 位于 <code>llm</code> 上游，因此可第一时间拦截 <code>InterruptionFrame</code> 与入队垫话，但看不到 <code>llm</code> 下游流式吐出的 <code>LLMTextFrame</code> 回复分片，且 <code>agg.assistant()</code> 位于 <code>transport.output()</code> 之后。生产落地须在 <code>llm</code> 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 <code>item_id</code> 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。</p>
-</blockquote>
-<h3 id="sec-2-3">2.3 幻影上下文回滚与客户端 AEC / 打断闭环（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、<code>E22-09</code> / 排障卡 <code>C05</code>）。<strong>请先将下方模块保存为 <code>ws1/phantom_rollback.py</code>（供 §2.2 <code>voice_agent_mcp.py</code> 导入，勿与 §2.2 颠倒顺序）</strong>，也可直接在根 <code>.venv</code> 零依赖执行 <code>python phantom_rollback.py</code> 验收回滚载荷：</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
-from __future__ import annotations
-
-from dataclasses import dataclass, field
-import json
-import time
-from typing import Any
-
-
-@dataclass
-class PhantomRollbackController:
-    history: list[dict[str, Any]] = field(default_factory=list)
-    active: dict[str, Any] | None = None
-    generation_id: int = 0
-    turns: dict[str, dict[str, Any]] = field(default_factory=dict)
-    pending_truncations: list[dict[str, Any]] = field(default_factory=list)
-
-    def start_turn(
-        self,
-        item_id: str,
-        text: str,
-        total_ms: int,
-        started_at_s: float | None = None,
-    ) -&gt; None:
-        if not item_id or item_id in self.turns:
-            raise ValueError(&quot;Playback IDs must be unique&quot;)
-        self.active = {
-            &quot;id&quot;: item_id,
-            &quot;text&quot;: text,
-            &quot;ms&quot;: max(1, total_ms),
-            &quot;started_at_s&quot;: time.monotonic() if started_at_s is None else started_at_s,
-            &quot;cut&quot;: False,
-        }
-        self.turns[item_id] = self.active
-        self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
-
-    def elapsed_played_ms(self, now_s: float | None = None) -&gt; int:
-        if not self.active:
-            return 0
-        current_s = time.monotonic() if now_s is None else now_s
-        elapsed_ms = int(round(max(0.0, current_s - self.active[&quot;started_at_s&quot;]) * 1000.0))
-        return min(elapsed_ms, self.active[&quot;ms&quot;])
-
-    def on_barge_in(
-        self,
-        played_ms: int | None = None,
-        now_s: float | None = None,
-        *, item_id: str | None = None,
-    ) -&gt; dict[str, Any] | None:
-        # Only the single-turn standalone example can omit the ID.
-        turn = self.active if item_id is None and len(self.turns) == 1 else self.turns.get(item_id)
-        if not turn or turn[&quot;cut&quot;]:
-            return None
-        if played_ms is None:
-            if turn is not self.active:
-                return None
-            played_ms = self.elapsed_played_ms(now_s)
-        self.generation_id += 1
-        resolved_ms = played_ms
-        clamped_ms = max(0, min(int(resolved_ms), turn[&quot;ms&quot;]))
-        turn[&quot;cut&quot;] = True
-
-        total_chars = len(turn[&quot;text&quot;])
-        keep_chars = int(round(total_chars * (clamped_ms / float(turn[&quot;ms&quot;]))))
-        spoken_prefix = turn[&quot;text&quot;][:keep_chars].rstrip()
-        if keep_chars &lt; total_chars:
-            spoken_prefix = f&quot;{spoken_prefix} [interrupted at {clamped_ms} ms]&quot;.strip()
-
-        for msg in reversed(self.history):
-            if msg.get(&quot;item_id&quot;) == turn[&quot;id&quot;]:
-                msg[&quot;content&quot;] = spoken_prefix
-                break
-
-        truncate_event = {
-            &quot;type&quot;: &quot;conversation.item.truncate&quot;,
-            &quot;item_id&quot;: turn[&quot;id&quot;],
-            &quot;content_index&quot;: 0,
-            &quot;audio_end_ms&quot;: clamped_ms,
-        }
-        self.pending_truncations.append(truncate_event)
-        return truncate_event
-
-
-if __name__ == &quot;__main__&quot;:
-    controller = PhantomRollbackController()
-    controller.start_turn(
-        item_id=&quot;turn_001&quot;,
-        text=&quot;Your order 42 is scheduled for delivery tomorrow between nine and eleven.&quot;,
-        total_ms=6000,
-    )
-    event = controller.on_barge_in(played_ms=900)
-    assert event is not None and event[&quot;audio_end_ms&quot;] == 900
-    assert &quot;[interrupted at 900 ms]&quot; in controller.history[-1][&quot;content&quot;]
-    print(
-        json.dumps(
-            {
-                &quot;generation_id&quot;: controller.generation_id,
-                &quot;truncate_event&quot;: event,
-                &quot;trimmed_assistant_turn&quot;: controller.history[-1][&quot;content&quot;],
-            },
-            indent=2,
-        )
-    )
-</code></pre>
-<p>客户端封堵三类回声陷阱（JS 源码见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3）：<strong>Chromium Bug 687574</strong> 经 <code>MediaStreamAudioDestinationNode</code> 接隐藏且 <code>muted=false</code> 的 <code>&lt;audio&gt;</code> 恢复 AEC3 参考；<strong>iOS</strong> 设 <code>.playAndRecord</code> + <code>.voiceChat</code> + <code>.defaultToSpeaker</code> 并前 1.5 s 渐强；<strong>蓝牙 HFP</strong> 切 8 kHz CVSD 时重标定 VAD 底噪并切窄带 ASR。</p>
-<h3 id="sec-2-4">2.4 双声道取证、四层 QA 与前缀缓存核账（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>服务端日志看不到下行传输与客户端播放缓冲。需在端侧录制双声道音频（<code>Ch0=用户上行</code>，<code>Ch1=助手下行</code>），并运行下方 Tier-0 CPU 审计脚本（已装 <code>soundfile</code> 时优先调用，否则回退标准库 <code>wave</code>）。</p>
-<p>用 20 ms 帧对齐上行消回声后麦克风和下行播放两路。每个非回馈语段需要一次独立响应。教学例按先后顺序消耗回复起点，超过 2500 ms 的间隔仍计入样本并阻止放行，缺失回复同样阻止放行。先按线性插值对未舍入间隔求分位，再逐项判定。空值表示未测。时长启发式无法识别意图或并发任务归属，实机需用标注事件复核。</p>
-<p>在已知用户静默且远端单讲的窗口内，另录同步、同增益的消除前麦克风回声。播放功率与残余功率比还含声路衰减。示例的消除前后幅度为 0.096 和 0.008，ERLE 为 20 log10(12)，约 21.58 dB。缺参照、残余静音或无有效窗时保留未验证状态。</p>
-<p>分别记录合成检查、实机回放、真人会话和辅助技术。每次登记输入、设备与声路、采样率、时钟、预热、网络、事件数、故障数与未测项。真人测试先获同意，仅留必要记录，指定删除责任人和期限。下例仅报告合成数据，两个交接点不足以推断线上尾延迟。</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Dual-channel stereo forensics &amp; prefix-cache cost auditor.&quot;&quot;&quot;
-from __future__ import annotations
-
-import json
-from pathlib import Path
-import wave
-
-import numpy as np
-
-
-def _read_stereo_wav(wav_path: str | Path) -&gt; tuple[np.ndarray, int]:
-    &quot;&quot;&quot;Load stereo audio as float64 in [-1, 1]; uses soundfile if installed, else stdlib wave.&quot;&quot;&quot;
-    try:
-        import soundfile as sf  # type: ignore[import-not-found]
-
-        wav, sample_rate = sf.read(str(wav_path), always_2d=True)
-        return np.asarray(wav, dtype=np.float64), int(sample_rate)
-    except ImportError:
-        with wave.open(str(wav_path), &quot;rb&quot;) as reader:
-            sample_rate = reader.getframerate()
-            n_channels = reader.getnchannels()
-            raw = reader.readframes(reader.getnframes())
-        pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
-        return pcm.reshape(-1, n_channels), sample_rate
-
-
-def _write_stereo_pcm16(wav_path: Path, stereo: np.ndarray, sample_rate: int) -&gt; None:
-    &quot;&quot;&quot;Write float stereo array (N, 2) in [-1, 1] to 16-bit PCM WAV using stdlib wave.&quot;&quot;&quot;
-    clipped = np.clip(stereo, -1.0, 1.0)
-    pcm16 = (clipped * 32767.0).astype(np.int16)
-    with wave.open(str(wav_path), &quot;wb&quot;) as writer:
-        writer.setnchannels(2)
-        writer.setsampwidth(2)
-        writer.setframerate(sample_rate)
-        writer.writeframes(pcm16.tobytes())
-
-
-def _frame_rms_db(signal: np.ndarray, hop_samples: int) -&gt; np.ndarray:
-    &quot;&quot;&quot;Compute per-frame RMS level in dBFS over non-overlapping hop_samples windows.&quot;&quot;&quot;
-    n_frames = len(signal) // hop_samples
-    frames = signal[: n_frames * hop_samples].reshape(n_frames, hop_samples)
-    mean_square = np.mean(frames * frames, axis=1) + 1e-12
-    return 20.0 * np.log10(np.sqrt(mean_square))
-
-
-def _active_segments(active_mask: np.ndarray, hop_ms: float) -&gt; list[tuple[float, float]]:
-    &quot;&quot;&quot;Convert a boolean frame activity mask into contiguous (start_ms, end_ms) intervals.&quot;&quot;&quot;
-    segments: list[tuple[float, float]] = []
-    start_idx: int | None = None
-    for idx, is_active in enumerate(active_mask):
-        if is_active and start_idx is None:
-            start_idx = idx
-        elif not is_active and start_idx is not None:
-            segments.append((start_idx * hop_ms, idx * hop_ms))
-            start_idx = None
-    if start_idx is not None:
-        segments.append((start_idx * hop_ms, len(active_mask) * hop_ms))
-    return segments
-
-
-def _window_mask(
-    n_frames: int,
-    hop_ms: float,
-    windows_ms: list[tuple[float, float]],
-) -&gt; np.ndarray:
-    &quot;&quot;&quot;Build a boolean frame mask selecting frame centers inside any [start_ms, end_ms) window.&quot;&quot;&quot;
-    frame_centers_ms = (np.arange(n_frames) + 0.5) * hop_ms
-    mask = np.zeros(n_frames, dtype=bool)
-    for start_ms, end_ms in windows_ms:
-        mask |= (frame_centers_ms &gt;= start_ms) &amp; (frame_centers_ms &lt; end_ms)
-    return mask
-
-
-def audit_stereo_call(
-    wav_path: str | Path,
-    usage: list[dict[str, int]],
-    minutes: float,
-    solo_windows_ms: list[tuple[float, float]] | None = None,
-    price_in_per_m: float = 32.0,
-    price_cache_per_m: float = 0.40,
-    price_out_per_m: float = 64.0,
-    *, pre_aec_echo: np.ndarray | None = None,
-) -&gt; dict[str, object]:
-    &quot;&quot;&quot;Audit edge-recorded stereo audio (Ch0=user, Ch1=agent) plus token-billing logs.&quot;&quot;&quot;
-    # Step 1: Load dual-channel audio and detect 20 ms speech segments above -38 dBFS.
-    wav, sample_rate = _read_stereo_wav(wav_path)
-    return audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms,
-                         price_in_per_m, price_cache_per_m, price_out_per_m,
-                         pre_aec_echo=pre_aec_echo)
-
-
-def handoff_gate(user_ends_ms, reply_starts_ms):
-    &quot;&quot;&quot;FIFO matching for annotated, ordered events. Each onset can be used once.&quot;&quot;&quot;
-    ends, replies = list(user_ends_ms), list(reply_starts_ms)
-    if any(isinstance(t, (bool, np.bool_)) or not isinstance(t, (int, float, np.integer, np.floating))
-           or not np.isfinite(t) or t &lt; 0 for t in ends + replies):
-        return {&quot;expected&quot;: len(ends), &quot;paired&quot;: 0, &quot;late&quot;: 0, &quot;missing&quot;: len(ends),
-                &quot;failed_percentiles&quot;: [&quot;p50&quot;, &quot;p95&quot;, &quot;p99&quot;], &quot;error&quot;: &quot;invalid_timestamp&quot;,
-                &quot;v2v_ms&quot;: dict.fromkeys((&quot;p50&quot;, &quot;p95&quot;, &quot;p99&quot;)), &quot;passed&quot;: False}
-    starts = iter(sorted(replies))
-    start = next(starts, None)
-    gaps, missing, late = [], 0, 0
-    for end in sorted(ends):
-        while start is not None and start &lt; end:
-            start = next(starts, None)
-        if start is None:
-            missing += 1
-            continue
-        gap = start - end
-        gaps.append(gap)
-        late += int(gap &gt; 2500)
-        start = next(starts, None)
-    limits = {&quot;p50&quot;: 320, &quot;p95&quot;: 400, &quot;p99&quot;: 550}
-    ranks = np.percentile(gaps, [50, 95, 99], method=&quot;linear&quot;) if gaps else [None] * 3
-    failed = [key for key, value in zip(limits, ranks)
-              if value is None or value &gt; limits[key]]
-    return {
-        &quot;expected&quot;: len(gaps) + missing, &quot;paired&quot;: len(gaps), &quot;late&quot;: late,
-        &quot;missing&quot;: missing, &quot;failed_percentiles&quot;: failed,
-        &quot;v2v_ms&quot;: {k: None if v is None else round(float(v), 1)
-                   for k, v in zip(limits, ranks)},
-        &quot;passed&quot;: not (failed or missing or late),
-    }
-
-
-def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
-                  price_in_per_m=32.0, price_cache_per_m=0.40, price_out_per_m=64.0,
-                  *, pre_aec_echo=None):
-    if wav.ndim != 2 or wav.shape[1] != 2 or not np.isfinite(wav).all():
-        raise ValueError(&quot;Expected finite (samples, 2) audio&quot;)
-    if sample_rate &lt;= 0 or sample_rate % 50 or not np.isfinite(minutes) or minutes &lt;= 0:
-        raise ValueError(&quot;Need integral 20 ms frames and positive billing duration&quot;)
-    hop_ms = 20.0
-    hop_samples = int(sample_rate * 0.02)
-    user_db = _frame_rms_db(wav[:, 0], hop_samples)
-    agent_db = _frame_rms_db(wav[:, 1], hop_samples)
-    user_active = user_db &gt; -38.0
-    agent_active = agent_db &gt; -38.0
-    user_segments = _active_segments(user_active, hop_ms)
-    agent_segments = _active_segments(agent_active, hop_ms)
-
-    # Step 2: Classify overlapping user speech into short backchannels vs. true barge-ins,
-    # and measure turn-handoff V2V latency only on non-backchannel user turns.
-    user_ends = []
-    barge_in_stop_ms: list[float] = []
-    backchannel_count = 0
-    backchannel_false_stops = 0
-
-    for user_start_ms, user_end_ms in user_segments:
-        utterance_ms = user_end_ms - user_start_ms
-        overlapping_agent_ends = [
-            agent_end_ms
-            for agent_start_ms, agent_end_ms in agent_segments
-            if agent_start_ms &lt; user_start_ms &lt; agent_end_ms
-        ]
-
-        is_backchannel = bool(overlapping_agent_ends) and (150.0 &lt;= utterance_ms &lt;= 300.0)
-        is_true_barge_in = bool(overlapping_agent_ends) and (utterance_ms &gt;= 400.0)
-
-        if is_backchannel:
-            backchannel_count += 1
-            remaining_agent_ms = overlapping_agent_ends[0] - user_start_ms
-            if remaining_agent_ms &lt; 400.0:
-                backchannel_false_stops += 1
-            continue
-
-        if is_true_barge_in:
-            stop_delay_ms = max(0.0, overlapping_agent_ends[0] - user_start_ms)
-            barge_in_stop_ms.append(stop_delay_ms)
-
-        user_ends.append(user_end_ms)
-
-    handoff = handoff_gate(user_ends, [start for start, _ in agent_segments])
-
-    # Step 3: use only independently annotated far-end solo windows.
-    solo = agent_active &amp; _window_mask(len(agent_db), hop_ms, solo_windows_ms or [])
-    erle_db = playback_ratio_db = None
-    if np.any(solo):
-        samples = wav[:len(solo) * hop_samples].reshape(-1, hop_samples, 2)[solo]
-        residual, playback = (np.mean(samples[..., ch]**2) for ch in (0, 1))
-        if residual &gt; 0 and playback &gt; 0:
-            playback_ratio_db = float(10 * np.log10(playback / residual))
-            if pre_aec_echo is not None:
-                ref = np.asarray(pre_aec_echo, dtype=np.float64)
-                if ref.shape != (len(wav),) or not np.isfinite(ref).all():
-                    raise ValueError(&quot;Expected aligned pre-AEC microphone echo&quot;)
-                before = ref[:len(solo) * hop_samples].reshape(-1, hop_samples)[solo]
-                power = np.mean(before**2)
-                if power &gt; 0:
-                    erle_db = float(10 * np.log10(power / residual))
-
-    # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
-    valid_usage = isinstance(usage, list) and bool(usage) and all(
-        isinstance(t, dict) and all(type(t.get(k)) is int and t[k] &gt;= 0
-                                   for k in (&quot;prompt_tokens&quot;, &quot;cached_tokens&quot;, &quot;output_tokens&quot;))
-        and t[&quot;cached_tokens&quot;] &lt;= t[&quot;prompt_tokens&quot;] for t in usage
-    )
-    cache_hit_ratio = cost_per_min_usd = None
-    if valid_usage:
-        prompt = sum(t[&quot;prompt_tokens&quot;] for t in usage)
-        cached = sum(t[&quot;cached_tokens&quot;] for t in usage)
-        output = sum(t[&quot;output_tokens&quot;] for t in usage)
-        if prompt:
-            cache_hit_ratio = cached / prompt
-            cost_per_min_usd = ((prompt - cached) * price_in_per_m + cached * price_cache_per_m
-                                + output * price_out_per_m) / (1e6 * minutes)
-
-    # Step 5: a missing probe cannot pass a release gate.
-    stop_p95 = (float(np.percentile(barge_in_stop_ms, 95, method=&quot;linear&quot;))
-                if barge_in_stop_ms else None)
-    fir = backchannel_false_stops / backchannel_count if backchannel_count else None
-    gates = {
-        &quot;handoff&quot;: handoff[&quot;passed&quot;],
-        &quot;barge&quot;: None if stop_p95 is None else stop_p95 &lt;= 250,
-        &quot;backchannel&quot;: None if fir is None else fir &lt; 0.05,
-        &quot;aec&quot;: None if erle_db is None else erle_db &gt;= 20,
-        &quot;cache&quot;: None if cache_hit_ratio is None else cache_hit_ratio &gt;= 0.80,
-    }
-    passed = all(value is True for value in gates.values())
-    return {
-        &quot;handoff&quot;: handoff, &quot;v2v_ms&quot;: handoff[&quot;v2v_ms&quot;], &quot;gates&quot;: gates,
-        &quot;barge_count&quot;: len(barge_in_stop_ms), &quot;backchannel_count&quot;: backchannel_count,
-        &quot;barge_stop_p95_ms&quot;: None if stop_p95 is None else round(stop_p95, 1),
-        &quot;backchannel_fir&quot;: None if fir is None else round(fir, 4),
-        &quot;playback_residual_db&quot;: None if playback_ratio_db is None else round(playback_ratio_db, 2),
-        &quot;erle_db&quot;: None if erle_db is None else round(erle_db, 2),
-        &quot;cache_hit_ratio&quot;: None if cache_hit_ratio is None else round(cache_hit_ratio, 4),
-        &quot;cost_per_min_usd&quot;: None if cost_per_min_usd is None else round(cost_per_min_usd, 4),
-        &quot;passed&quot;: passed,
-    }
-
-
-def demo_samples(sample_rate: int = 16000):
-    &quot;&quot;&quot;Generate a deterministic 6 s stereo call WAV on CPU for zero-API-key QA verification.&quot;&quot;&quot;
-    n_samples = int(6.0 * sample_rate)
-    t_sec = np.arange(n_samples, dtype=np.float64) / sample_rate
-    stereo = np.zeros((n_samples, 2), dtype=np.float64)
-
-    def add_tone(ch: int, start_s: float, end_s: float, freq_hz: float, amp: float) -&gt; None:
-        sl = slice(int(start_s * sample_rate), int(end_s * sample_rate))
-        stereo[sl, ch] += amp * np.sin(2.0 * np.pi * freq_hz * t_sec[sl])
-
-    # Turn 1: user speaks [0.20, 1.20]s -&gt; agent replies [1.46, 2.80]s (V2V = 260 ms)
-    add_tone(0, 0.20, 1.20, 320.0, 0.25)
-    add_tone(1, 1.46, 2.80, 440.0, 0.25)
-    # Pre-AEC mic echo amplitude 0.096, post-AEC 0.008. No live device here.
-    add_tone(0, 1.46, 2.80, 440.0, 0.008)
-    # Short backchannel &quot;uh-huh&quot; [2.00, 2.22]s (220 ms); agent keeps talking until 2.80s
-    add_tone(0, 2.00, 2.22, 300.0, 0.25)
-    # Turn 2: agent speaks [3.20, 4.16]s, user barges in [4.00, 4.70]s -&gt; agent stops in 160 ms
-    add_tone(1, 3.20, 4.16, 440.0, 0.25)
-    add_tone(0, 4.00, 4.70, 340.0, 0.25)
-    # Post-barge-in reply [4.94, 5.60]s (V2V = 240 ms)
-    add_tone(1, 4.94, 5.60, 440.0, 0.25)
-
-    pre_aec = 0.096 * np.sin(2 * np.pi * 440 * t_sec)
-    return stereo, pre_aec, [(1500.0, 1960.0), (2300.0, 2760.0)]
-
-
-def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000):
-    stereo, _, windows = demo_samples(sample_rate)
-    _write_stereo_pcm16(wav_path, stereo, sample_rate)
-    return windows
-
-
-if __name__ == &quot;__main__&quot;:
-    demo_usage = [
-        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
-        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
-        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
-    ]
-    stereo, before, windows = demo_samples()
-    report = audit_samples(stereo, 16000, demo_usage, 1.0, windows, pre_aec_echo=before)
-    report[&quot;validation&quot;] = {
-        &quot;simulation&quot;: {&quot;passed&quot;: report[&quot;passed&quot;], &quot;source&quot;: &quot;demo_samples&quot;,
-                       &quot;device&quot;: &quot;CPU&quot;, &quot;sample_rate&quot;: 16000, &quot;clock&quot;: &quot;sample index&quot;,
-                       &quot;warmup&quot;: &quot;none&quot;, &quot;network&quot;: &quot;none&quot;,
-                       &quot;faults&quot;: sum(v is False for v in report[&quot;gates&quot;].values())},
-        &quot;hardware_playback&quot;: &quot;unverified&quot;, &quot;human_conversation&quot;: &quot;unverified&quot;,
-        &quot;assistive_technology&quot;: &quot;unverified&quot;,
-    }
-    assert report[&quot;passed&quot;] is True
-    assert not handoff_gate([1000, 4000], [1200, 6520])[&quot;passed&quot;]
-    assert not audit_samples(stereo, 16000, demo_usage, 1.0, windows)[&quot;passed&quot;]
-    print(json.dumps(report, indent=2))
-</code></pre>
-<blockquote>
-<p><strong>重叠语音 <code>300～400 ms</code> 盲区提醒</strong>：在 <code>audit_samples</code> 中，时长落在 <code>300～400 ms</code> 开区间内的重叠用户语音既不触发 <code>is_backchannel</code>（<code>150～300 ms</code>），也不触发 <code>is_true_barge_in</code>（<code>&gt;= 400 ms</code>），因此不会计入回馈词误停或真打断停播统计，但仍会写入 <code>user_ends</code> 并要求 <code>handoff_gate</code> 匹配一次新回复。生产 QA 应对该灰区单独落盘并结合意图标签复核，避免仅靠时长阈值造成假阴性。</p>
-</blockquote>
-<p>将脚本接入四层 QA：Tier 1 每次 PR（<code>&lt; 30 s</code>）单测回滚与围栏；Tier 2 每夜用 WAV + 本地 Kokoro/Moonshine 跑 <code>pytest-timeout</code>；Tier 3 发版前注 <code>tc netem</code> 2%～5% 丢包分测回馈词与真打断；Tier 4 线上对齐双声道、OTel 与 <code>cached_tokens</code>。</p>
-<h3 id="sec-2-5">2.5 Tier-0 零 API Key 本地干跑闭环（Workshop 1 Local Dry-Run Harness）</h3>
-<p>将下方代码保存为 <code>tier0_ws1_dry_run.py</code>，在根 <code>.venv</code> 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。 此例要求每次打断只传入一次。若上游重试，须在调用前按事件号去重。即使历史已截断，重复调用仍会递增代际。</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy).&quot;&quot;&quot;
-from __future__ import annotations
-
-import asyncio
-from dataclasses import dataclass, field
-import json
-from typing import Any
-
-
-@dataclass
-class LocalGenerationFence:
-    gen: int = 0
-
-    def bump(self) -&gt; int:
-        self.gen += 1
-        return self.gen
-
-
-@dataclass
-class LocalPhantomRollback:
-    history: list[dict[str, Any]] = field(default_factory=list)
-    active: dict[str, Any] | None = None
-    generation_id: int = 0
-
-    def start_turn(self, item_id: str, text: str, total_ms: int) -&gt; None:
-        self.active = {&quot;id&quot;: item_id, &quot;text&quot;: text, &quot;ms&quot;: max(1, total_ms), &quot;cut&quot;: False}
-        self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
-
-    def on_barge_in(self, played_ms: int) -&gt; dict[str, Any] | None:
-        self.generation_id += 1
-        if not self.active or self.active[&quot;cut&quot;]:
-            return None
-        clamped_ms = max(0, min(played_ms, self.active[&quot;ms&quot;]))
-        self.active[&quot;cut&quot;] = True
-        keep = int(round(len(self.active[&quot;text&quot;]) * (clamped_ms / float(self.active[&quot;ms&quot;]))))
-        spoken = self.active[&quot;text&quot;][:keep].rstrip()
-        if keep &lt; len(self.active[&quot;text&quot;]):
-            spoken = f&quot;{spoken} [interrupted at {clamped_ms} ms]&quot;.strip()
-        for msg in reversed(self.history):
-            if msg.get(&quot;item_id&quot;) == self.active[&quot;id&quot;]:
-                msg[&quot;content&quot;] = spoken
-                break
-        return {
-            &quot;type&quot;: &quot;conversation.item.truncate&quot;,
-            &quot;item_id&quot;: self.active[&quot;id&quot;],
-            &quot;content_index&quot;: 0,
-            &quot;audio_end_ms&quot;: clamped_ms,
-        }
-
-
-class LocalMockMCPBridge:
-    &quot;&quot;&quot;In-process async mirror of NonBlockingMCPBridge for zero-API-key CPU dry runs.&quot;&quot;&quot;
-
-    def __init__(self, fence: LocalGenerationFence, rollback: LocalPhantomRollback) -&gt; None:
-        self.fence = fence
-        self.rollback = rollback
-        self.spoken_fillers: list[str] = []
-
-    def on_user_barge_in(self, played_ms: int) -&gt; tuple[int, dict[str, Any] | None]:
-        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
-        new_gen = self.fence.bump()
-        self.rollback.generation_id = new_gen
-        return new_gen, truncate_event
-
-    async def _mock_remote_tool(self, order_id: str, delay_s: float) -&gt; str:
-        await asyncio.sleep(delay_s)
-        return f&quot;order={order_id}, status=out_for_delivery, eta_min=18&quot;
-
-    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
-        # Compressed timings for sub-second dry run (production uses 0.35 s / 3.0 s).
-        for wait_s, filler in ((0.04, &quot;Checking now.&quot;), (0.18, &quot;Still fetching.&quot;)):
-            await asyncio.sleep(wait_s)
-            if not tool_task.done() and call_gen == self.fence.gen:
-                self.spoken_fillers.append(filler)
-
-    async def call_order_tool(self, order_id: str, delay_s: float) -&gt; dict[str, str]:
-        call_gen = self.fence.gen
-        tool_task = asyncio.create_task(self._mock_remote_tool(order_id, delay_s))
-        hb_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
-        try:
-            data = await asyncio.wait_for(tool_task, timeout=2.0)
-        finally:
-            hb_task.cancel()
-        still_current = call_gen == self.fence.gen
-        return {
-            &quot;status&quot;: &quot;ok&quot; if still_current else &quot;superseded&quot;,
-            &quot;data&quot;: data if still_current else &quot;&quot;,
-        }
-
-
-async def run_workshop1_dry_run() -&gt; dict[str, Any]:
-    fence = LocalGenerationFence()
-    rollback = LocalPhantomRollback()
-    bridge = LocalMockMCPBridge(fence, rollback)
-
-    # 1) Start a 6000 ms assistant response while launching a slow 0.16 s Remote MCP query.
-    rollback.start_turn(
-        item_id=&quot;turn_001&quot;,
-        text=&quot;Your order 42 is out for delivery and should arrive by five o'clock today.&quot;,
-        total_ms=6000,
-    )
-    stale_call = asyncio.create_task(bridge.call_order_tool(order_id=&quot;42&quot;, delay_s=0.16))
-
-    # 2) After 0.08 s (heartbeat already spoken), user barges in at client played_ms=900.
-    await asyncio.sleep(0.08)
-    new_gen, truncate_event = bridge.on_user_barge_in(played_ms=900)
-    stale_result = await stale_call
-
-    # 3) Next user request executes on the fresh generation epoch and succeeds cleanly.
-    fresh_result = await bridge.call_order_tool(order_id=&quot;99&quot;, delay_s=0.02)
-
-    assert &quot;Checking now.&quot; in bridge.spoken_fillers
-    assert truncate_event is not None and truncate_event[&quot;audio_end_ms&quot;] == 900
-    assert stale_result == {&quot;status&quot;: &quot;superseded&quot;, &quot;data&quot;: &quot;&quot;}
-    assert fresh_result[&quot;status&quot;] == &quot;ok&quot; and &quot;order=99&quot; in fresh_result[&quot;data&quot;]
-
-    return {
-        &quot;fillers_emitted&quot;: bridge.spoken_fillers,
-        &quot;barge_in_generation&quot;: new_gen,
-        &quot;truncate_event&quot;: truncate_event,
-        &quot;trimmed_history&quot;: rollback.history[-1][&quot;content&quot;],
-        &quot;stale_mcp_result&quot;: stale_result,
-        &quot;fresh_mcp_result&quot;: fresh_result,
-        &quot;dry_run_passed&quot;: True,
-    }
-
-
-if __name__ == &quot;__main__&quot;:
-    summary = asyncio.run(run_workshop1_dry_run())
-    print(json.dumps(summary, indent=2))
-</code></pre>
-<blockquote>
-<p><strong>实战一常见故障速查（If X Fails → Check Y）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（若出现以下现象（If X Fails） / 优先排查项与立即修复动作（Check Y））"><table>
+<hr />
+<h2 id="sec-2">2. 四大实战营总控入口与实跑验收</h2>
+<h3 id="sec-2-1">2.1 营 1：亚 400 ms 全双工 Voice Agent 与异步 MCP（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>营 1 采用 100% 商用宽松栈（Pipecat BSD-2-Clause + Silero VAD MIT + Smart-Turn v3 BSD-2-Clause + MCP MIT），聚焦四项通话硬门禁：双声道 V2V <code>p50 &lt;= 320 ms</code> / <code>p95 &lt;= 400 ms</code> / <code>p99 &lt;= 550 ms</code>、打断停播 <code>p95 &lt;= 250 ms</code>、回馈误停 <code>&lt; 5%</code>、独立远端单讲窗 $\mathrm{ERLE} \ge 20\ \mathrm{dB}$ 且前缀缓存命中 <code>&gt;= 80%</code>。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模块文件 / 核心职责与工程契约）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">若出现以下现象（If X Fails）</th>
-<th scope="col" style="text-align: left;">优先排查项与立即修复动作（Check Y）</th>
+<th scope="col" style="text-align: left;">模块文件</th>
+<th scope="col" style="text-align: left;">核心职责与工程契约</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">MCP 报连接拒绝或返回 <code>"timeout"</code></td>
-<td style="text-align: left;">确认终端 1 已启动本地 MCP Server 且 <code>.env</code> 中 <code>MCP_SERVER_URL</code> 包含完整 <code>/mcp</code> 路径后缀，放宽 <code>timeout</code> 前先用 <code>curl</code> 探活</td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/rollback.py"><code>rollback.py</code></a></td>
+<td style="text-align: left;">基于 TTS 词级时间戳（<code>WordTiming</code>）裁剪未播幻影上下文；按 <code>event_id</code> 幂等去重，防止重试打断重复递增代际号；拒绝 <code>float</code> 或 <code>bool</code> 类型的 <code>played_ms</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">助手播音 200 ms 即自打断，且 <code>erle_db &lt; 20 dB</code></td>
-<td style="text-align: left;">浏览器直接输出 WebAudio 绕过了 AEC3（Chromium Bug 687574）；按 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 补隐藏 <code>&lt;audio&gt;</code> 路由，或先戴耳机隔离验证</td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/mcp_server_fixture.py"><code>mcp_server_fixture.py</code></a></td>
+<td style="text-align: left;">整合自 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2 的独立回环查单夹具，强制绑定 <code>http://127.0.0.1:&lt;port&gt;/mcp</code>，内置零依赖 JSON-RPC 2.0 服务端与可选 <code>FastMCP</code> 工厂</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>backchannel_fir &gt;= 0.05</code>（说“嗯/对”即误停播）</td>
-<td style="text-align: left;">检查 <code>SileroVADAnalyzer</code> 是否把 <code>stop_secs</code> 调过大或遗漏挂载 <code>LocalSmartTurnAnalyzerV3</code> 语义轮次停止策略，施密特滞回边界见 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py"><code>duplex_pipeline.py</code></a></td>
+<td style="text-align: left;">完整双处理器拓扑：上游 <code>BargeInFenceProcessor</code> 拦截 <code>InterruptionFrame</code> 与过期垫话，下游 <code>AssistantTurnAssembler</code> 在 LLM 与 TTS 之间组装流式 <code>LLMTextFrame</code> 并绑定唯一 <code>item_id</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">打断后下一轮助手坚称念完或旧 MCP 结果插播</td>
-<td style="text-align: left;">核对 <code>BargeInFenceProcessor</code> 拦截与 <code>llm</code> 下游回复组装器是否正确绑定 <code>item_id</code>、是否把客户端 <code>played_ms</code> 或 TTS 词级时间戳传入 <code>on_user_barge_in</code> 并同步递增 <code>fence.gen</code></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/stereo_forensics.py"><code>stereo_forensics.py</code></a></td>
+<td style="text-align: left;">读取 <code>zh_female_clean.wav</code> 与 <code>en_female_clean.wav</code> 在 16 kHz 单时钟对齐取证；将 <code>300～400 ms</code> 灰区重叠事件落盘为 JSON；当 $\mathrm{ERLE} \lt  20\ \mathrm{dB}$ 或缺少消除前参考时阻断放行</td>
 </tr>
 <tr>
-<td style="text-align: left;">多轮账单飙升且 <code>cache_hit_ratio &lt; 0.80</code></td>
-<td style="text-align: left;">检查 <code>STATIC_PROMPT</code> 是否在每轮动态拼入当前时间或临时状态，导致前缀缓存连续击穿并诱发 $O(K^2)$ 全价重算</td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/run_agent.py"><code>run_agent.py</code></a> / <a href="../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py"><code>test_ws01_smoke.py</code></a></td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline | local-open | cloud-pipecat</code> 三档运行与 5 项冒烟测试</td>
 </tr>
 </tbody>
 </table></div>
-</blockquote>
-<h3 id="sec-2-6">2.6 工坊一输出解读与分步调试探针</h3>
-<p>读懂 JSON 报告中的四个核心数值，即可判断问题出在声学层、打断围栏还是账单层：</p>
+<figure id="fig-159" class="book-figure"><a class="figure-original" href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png" title="点击查看原尺寸图"><img loading="lazy" alt="VAD 施密特滞回与双门限可行域边界" src="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>VAD 施密特滞回与双门限可行域边界</figcaption></figure>
 <ul>
-<li><strong><code>v2v_ms</code> 分位数（<code>p50=250.0</code> / <code>p95=259.0</code> / <code>p99=259.8</code>）</strong>：合成样本含两次非回馈交接（<code>260 ms</code> 与 <code>240 ms</code>），经线性插值后落在阈内；但仅 2 个样本不能外推线上尾延迟，<code>validation.human_conversation</code> 仍保持 <code>"unverified"</code>。</li>
-<li><strong><code>erle_db = 21.58</code> vs <code>playback_residual_db = 29.9</code></strong>：前者比较同一麦克风消除前/后回声（<code>0.096</code> 与 <code>0.008</code>，即 $20\log_{10} 12$），后者含空气声路衰减（<code>0.25</code> 播放幅度对 <code>0.008</code> 残余）；缺 <code>pre_aec_echo</code> 时 <code>erle_db</code> 为 <code>null</code> 且门禁自动判否。</li>
-<li><strong><code>barge_in_generation = 1</code> 与 <code>cost_per_min_usd = 0.0608</code></strong>：前者证明打断瞬间已递增代际并拦截旧 MCP 结果（<code>status="superseded"</code>）；后者对应三轮 <code>9000</code> 个提示 token 中有 <code>88%</code> 命中前缀缓存。</li>
+<li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：流式 3 分片经 <code>AssistantTurnAssembler</code> 聚合为 18 词后在 <code>played_ms = 900</code> 处按词级时间戳截断（保留 5 词，幻影占比 <code>0.7222</code>），重复投递同一 <code>event_id</code> 保持 <code>barge_in_generation = 1</code>；慢查单触发 <code>"Checking now."</code> 垫话后被标为 <code>status = "superseded"</code>，新一轮查单返回 <code>status = "ok"</code>；真实 WAV 双声道取证测得 <code>erle_db = 22.18</code>、<code>barge_stop_p95_ms = 160.0</code>、<code>backchannel_fir = 0.0</code>、<code>cache_hit_ratio = 0.88</code>、<code>grey_zone_count = 1</code> 落盘，注入高回声残余探针后 <code>aec_gate = false</code> 精准阻断。</li>
+<li><strong>认识论边界与客户端回声治理</strong>：离线报告严格保留 <code>hardware_playback</code>、<code>human_conversation</code>、<code>assistive_technology</code> 三项为 <code>"unverified"</code>。浏览器实机需按 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 通过 <code>MediaStreamAudioDestinationNode</code> 接隐藏且 <code>muted = false</code> 的 <code>&lt;audio&gt;</code> 修复 Chromium Bug 687574；iOS 设 <code>.playAndRecord</code> + <code>.voiceChat</code> 并前 <code>1.5 s</code> 渐强；蓝牙 HFP 切 8 kHz 时重标定 VAD 底噪。</li>
+<li><strong>Tier 1/2 实时环境升级</strong>：在独立 <code>uv</code> 环境中安装 <code>pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0</code> 与 <code>mcp==1.27.0</code>，配齐 <code>.env</code> 后运行 <code>run_agent.py --mode cloud-pipecat</code> 核对就绪清单。</li>
 </ul>
-<p>排障时可先插入三条最小打印探针（勿直接修改门禁阈值）：</p>
-<ol>
-<li><strong>查交接漏配或 <code>300～400 ms</code> 灰区</strong>：当 <code>handoff_gate</code> 报 <code>missing &gt; 0</code> 或 <code>late &gt; 0</code> 时，在 <code>audit_samples</code> 内临时打印 <code>user_segments</code>、<code>agent_segments</code> 与落在开区间 <code>(300, 400)</code> 的重叠时长，区分“真漏回”与“时长启发式盲区”。</li>
-<li><strong>查 <code>played_ms</code> 类型拒收</strong>：在 <code>BargeInFenceProcessor.process_frame</code> 中核对 <code>type(played_ms) is int</code>；传入 <code>float</code>（如 <code>325.0</code>）或 <code>bool</code> 会触发安全分支——仅递增 <code>fence.gen</code> 拦截工具，不改写上下文。</li>
-<li><strong>查重试是否误增代际</strong>：在 <code>tier0_ws1_dry_run.py</code> 中对同一打断事件重复调用 <code>bridge.on_user_barge_in(900)</code>，观察 <code>fence.gen</code> 每次仍会递增；接入生产前须先按事件 ID 去重。</li>
-</ol>
-<hr />
-<h2 id="sec-3">3. 实战二：双语数据清洗、全模态 LoRA 微调与量化部署</h2>
-<blockquote>
-<p><strong>工坊二启动前检查与预期 PASS 输出（Workshop 2 Pre-Flight &amp; Expected PASS Output）</strong></p>
-<ul>
-<li><strong>Tier 0 零 GPU 快速验通（推荐初学者第一步，耗时 <code>&lt; 1 min</code>）</strong>：直接在仓库根 <code>.venv</code> 依次运行 §3.1 清洗去重与四层许可门禁、§3.2 双语 MER 留存校验与 §3.3 四红线自动化审计脚本，先验证数据与合规护栏逻辑无误。</li>
-<li><strong>Tier 1/2 单卡 / 多卡微调前置</strong>：在独立 <code>uv</code> 环境中装齐 §3.2 依赖（<code>torch&gt;=2.5</code>、<code>ms-swift</code>、<code>qwen-omni-utils</code>），确认显存 <code>&gt;= 24 GiB</code>、磁盘预留 <code>&gt;= 25 GiB</code> 权重缓存，并务必显式设置 <code>ENABLE_AUDIO_OUTPUT=0</code>。</li>
-<li><strong>预期 PASS 关键输出核对（Tier 0 实测基线）</strong>：</li>
-<li>§3.1 清洗与许可门禁：<code>curation_stats = {"kept": 2, "quality": 1, "license": 1, "eval_leak": 1, "dup": 1}</code>，<code>jsonl_lines = 2</code>；</li>
-<li>§3.2 双语 MER 留存：<code>base_mer = 0.2105</code> 降至 <code>sft_mer = 0.0</code>，<code>text_drop_pp = 0.8</code>（<code>&lt;= 1.5 pp</code>），<code>sft_passed = true</code>；</li>
-<li>§3.3 四红线 + 第五门禁：<code>passing_candidate.approved = true</code>（<code>rtf_hop = 0.525</code>、<code>ser_drop_pp = 1.2</code>、<code>si_sdr_drop_db = 0.8</code>），<code>blocked_candidate.approved = false</code>（精准拦下 <code>rl4_artifact_probes</code> 与 <code>gate5_compliance</code>）。</li>
-</ul>
-</blockquote>
-<p>本工坊以清洗、去重和授权核验后保留 500 条中英文音频为目标。原始候选要留出筛除余量。下例只用 6 条模拟记录演示筛选，其中 2 条通过。<code>limit=500</code> 只限制最多写入的条数。进入 §3.2 前，请用自己的已审核数据另备两份训练清单，核对条数及音频路径。</p>
-<h3 id="sec-3-1">3.1 双语音频筛选、声学 MinHash 去重与四层许可预检（目标保留 500 条，<code>[C-隔离环境复现配方]</code>）</h3>
-<p>参照 <code>Ch 11</code>（<a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>）与第 12～13 章 <code>E12-04</code>/<code>E12-05</code>，逐条准备和检查待入库数据。</p>
-<ul>
-<li><strong>切片</strong>：统一 16/24 kHz WAV，以 <code>silero-vad</code>（MIT）配 <code>pyannote/speaker-diarization-3.1</code>（MIT）或 <code>Streaming Sortformer v2</code>（CC-BY-4.0，<code>arXiv:2507.18446</code>）切 3～30 s 单人段。</li>
-<li><strong>对齐</strong>：用 <code>Qwen3-ASR-1.7B</code>（Apache-2.0，<code>arXiv:2601.21337</code>）或 <code>faster-whisper</code>（MIT）转写并滤掉复读。</li>
-<li><strong>质量</strong>：卡死 <code>DNSMOS OVRL &gt;= 3.0</code>、<code>SNR &gt;= 15 dB</code> 与削波 <code>&lt; 0.1%</code>。</li>
-<li><strong>候选检索</strong>。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。<code>build_index</code> 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回，LSH S 曲线与递归塌缩见 <a href="../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>。</li>
-<li><strong>覆盖检查</strong>。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。</li>
-<li><strong>入库预检与依赖审查</strong>。隔离 <code>Emilia-YODAS</code>（<code>arXiv:2501.15907</code>）与原版 <code>Emilia</code>。按 §11.2.2 用已核对的台账比对四项元数据。下面仅登记一个虚构授权编号及其对应字段。实际入库要逐条核实授权用途、有效期和撤回状态。<code>Seed-VC</code>（<code>arXiv:2411.09943</code>）等代码依赖另在 §3.3 的 SBOM 中审查。示例只写 JSONL。</li>
-</ul>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
-from __future__ import annotations
-
-import hashlib
-import json
-from pathlib import Path
-import tempfile
-from typing import Any
-
-import numpy as np
-
-# Fictional reviewed record for this dry run only. Load a trusted register in production.
-REVIEWED = {
-    &quot;demo-consent-001&quot;: {&quot;code&quot;: &quot;Apache-2.0&quot;, &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
-                         &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;},
-}
-
-
-def grams(tokens):
-    if len(tokens) &lt; 4:
-        raise ValueError(&quot;Expected at least four acoustic tokens&quot;)
-    return frozenset(tuple(tokens[i:i + 4]) for i in range(len(tokens) - 3))
-
-
-def clip_ok(rec):
-    n, clipped = rec.get(&quot;sample_count&quot;), rec.get(&quot;clipped_count&quot;)
-    return (type(n) is int and type(clipped) is int and
-            0 &lt;= clipped &lt;= n and 1000 * clipped &lt; n)
-
-
-def near(a, b):
-    # Exact Jaccard &gt;= 3/4 for this exercise, independent of the LSH knee.
-    return 4 * len(a &amp; b) &gt;= 3 * len(a | b)
-
-
-def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -&gt; np.ndarray:
-    shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
-    sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
-    for shingle in shingles:
-        raw = &quot;,&quot;.join(map(str, shingle)).encode(&quot;utf-8&quot;)
-        h0 = int.from_bytes(hashlib.blake2b(raw, digest_size=8).digest(), &quot;little&quot;)
-        for perm_idx in range(num_perm):
-            mixed = (h0 * (6364136223846793005 + 2 * perm_idx) + 1442695040888963407) &amp; ((1 &lt;&lt; 64) - 1)
-            val = np.uint64(mixed)
-            if val &lt; sig[perm_idx]:
-                sig[perm_idx] = val
-    return sig
-
-
-def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -&gt; list[tuple[int, bytes]]:
-    return [(band, sig[band * rows : (band + 1) * rows].astype(&quot;&lt;u8&quot;).tobytes()) for band in range(bands)]
-
-
-def build_index(sequences):
-    index = {}
-    for tokens in sequences:
-        group = grams(tokens)
-        for key in lsh_keys(minhash_sig(tokens)):
-            index.setdefault(key, set()).add(group)
-    return index
-
-
-def confirmed(keys, group, index):
-    return any(near(group, other) for key in keys for other in index.get(key, ()))
-
-
-def recall_probe(reference, probes):
-    index = build_index([reference])
-    actual, missed = 0, []
-    for pos, tokens in enumerate(probes):
-        if near(grams(reference), grams(tokens)):
-            actual += 1
-            if not confirmed(lsh_keys(minhash_sig(tokens)), grams(tokens), index):
-                missed.append(pos)
-    return {&quot;actual&quot;: actual, &quot;missed&quot;: missed}
-
-
-def license_violations(layers: object) -&gt; list[str]:
-    if not isinstance(layers, dict):
-        return [&quot;license_layers&quot;]
-    proof = layers.get(&quot;consent_proof&quot;)
-    if not isinstance(proof, str) or proof not in REVIEWED:
-        return [&quot;consent_proof&quot;]
-    expected = REVIEWED[proof]
-    bad = [key for key, value in expected.items() if layers.get(key) != value]
-    if layers.keys() - expected.keys() - {&quot;consent_proof&quot;}:
-        bad.append(&quot;unexpected field&quot;)
-    return bad
-
-
-def curate_manifest(
-    records: list[dict[str, Any]],
-    eval_bands: dict[tuple[int, bytes], set] | set[tuple[int, bytes]],
-    out_jsonl: Path,
-    limit: int = 500,
-) -&gt; dict[str, int]:
-    if isinstance(eval_bands, set):
-        if eval_bands:
-            raise ValueError(&quot;Bare keys cannot verify similarity; use build_index(tokens)&quot;)
-        eval_bands = {}
-    seen_bands = {}
-    kept_lines: list[str] = []
-    stats = {&quot;kept&quot;: 0, &quot;quality&quot;: 0, &quot;license&quot;: 0, &quot;eval_leak&quot;: 0, &quot;dup&quot;: 0}
-    for rec in records:
-        if len(kept_lines) &gt;= limit:
-            break
-        quality_ok = 3.0 &lt;= rec[&quot;duration_s&quot;] &lt;= 30.0 and rec[&quot;dnsmos_ovrl&quot;] &gt;= 3.0 and rec[&quot;snr_db&quot;] &gt;= 15.0
-        if not quality_ok or not clip_ok(rec):
-            stats[&quot;quality&quot;] += 1
-            continue
-        if license_violations(rec.get(&quot;license_layers&quot;)):
-            stats[&quot;license&quot;] += 1
-            continue
-        keys = lsh_keys(minhash_sig(rec[&quot;acoustic_tokens&quot;]))
-        group = grams(rec[&quot;acoustic_tokens&quot;])
-        if confirmed(keys, group, eval_bands):
-            stats[&quot;eval_leak&quot;] += 1
-            continue
-        if confirmed(keys, group, seen_bands):
-            stats[&quot;dup&quot;] += 1
-            continue
-        for key in keys:
-            seen_bands.setdefault(key, set()).add(group)
-        kept_lines.append(
-            json.dumps(
-                {
-                    &quot;messages&quot;: [
-                        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe and summarize intent.&quot;},
-                        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: rec[&quot;transcript&quot;]},
-                    ],
-                    &quot;audios&quot;: [rec[&quot;wav_path&quot;]],
-                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;],
-                             &quot;license_layers&quot;: rec[&quot;license_layers&quot;]},
-                },
-                ensure_ascii=False,
-            )
-        )
-        stats[&quot;kept&quot;] += 1
-    out_jsonl.parent.mkdir(parents=True, exist_ok=True)
-    out_jsonl.write_text(&quot;\n&quot;.join(kept_lines) + (&quot;\n&quot; if kept_lines else &quot;&quot;), encoding=&quot;utf-8&quot;)
-    return stats
-
-
-if __name__ == &quot;__main__&quot;:
-    clean_lic = {
-        &quot;code&quot;: &quot;Apache-2.0&quot;,
-        &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
-        &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;,
-        &quot;consent_proof&quot;: &quot;demo-consent-001&quot;,
-    }
-    nc_lic = dict(clean_lic, raw_audio_split=&quot;CC-BY-NC-4.0&quot;)
-    eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
-    eval_index = build_index([eval_tokens])
-    a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
-    probe = recall_probe(a, [a[:-1] + [88], a[:-1] + [101]])
-    assert probe == {&quot;actual&quot;: 2, &quot;missed&quot;: [1]}
-
-    demo_records = [
-        {
-            &quot;clip_id&quot;: &quot;zh_001&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/zh_001.wav&quot;,
-            &quot;sample_count&quot;: 83200, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
-            &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;en_002&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/en_002.wav&quot;,
-            &quot;sample_count&quot;: 76800, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 4.8, &quot;dnsmos_ovrl&quot;: 3.8, &quot;snr_db&quot;: 24.5,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [31, 32, 33, 34, 35, 36, 37, 38],
-            &quot;transcript&quot;: &quot;Please schedule a callback tomorrow at ten.&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;low_snr_003&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/low_003.wav&quot;,
-            &quot;sample_count&quot;: 96000, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 6.0, &quot;dnsmos_ovrl&quot;: 2.4, &quot;snr_db&quot;: 9.5,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [51, 52, 53, 54, 55, 56, 57, 58],
-            &quot;transcript&quot;: &quot;High-noise rejected clip&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;nc_taint_004&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/nc_004.wav&quot;,
-            &quot;sample_count&quot;: 80000, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.0, &quot;dnsmos_ovrl&quot;: 3.9, &quot;snr_db&quot;: 25.0,
-            &quot;license_layers&quot;: nc_lic, &quot;acoustic_tokens&quot;: [61, 62, 63, 64, 65, 66, 67, 68],
-            &quot;transcript&quot;: &quot;Non-commercial corpus sample&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;eval_leak_005&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/leak_005.wav&quot;,
-            &quot;sample_count&quot;: 88000, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.5, &quot;dnsmos_ovrl&quot;: 3.7, &quot;snr_db&quot;: 23.0,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: list(eval_tokens),
-            &quot;transcript&quot;: &quot;Leaked benchmark utterance&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;dup_006&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/dup_006.wav&quot;,
-            &quot;sample_count&quot;: 83200, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
-            &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
-        },
-    ]
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        out_path = Path(tmp_dir) / &quot;curated_bilingual.jsonl&quot;
-        summary = curate_manifest(demo_records, eval_index, out_path, limit=500)
-        assert summary == {&quot;kept&quot;: 2, &quot;quality&quot;: 1, &quot;license&quot;: 1, &quot;eval_leak&quot;: 1, &quot;dup&quot;: 1}
-        print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
-</code></pre>
-<h3 id="sec-3-2">3.2 <code>ms-swift</code> 多阶段 LoRA SFT 与文本回放防遗忘（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>沿用 <code>E12-02</code> 的回放算例与多流 SFT 防遗忘掩码 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png">图 166</a>，将 500 条筛选后的音频与 500 条已获授权的文本指令按条数配成 <code>1:1</code>。等概率抽样时，预期文本样本占比 $\rho_{\mathrm{txt}}=0.50$。两类样本长度可能不同，须另计有效 token 占比。在 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调。Stage 1 预热音频投影器并输出到 <code>output/stage1_aligner</code>。Stage 2 加载该检查点进行联合 LoRA 微调。</p>
-<p>若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 <code>Qwen/Qwen3-ASR-1.7B</code> 或 <code>FunAudioLLM/Fun-Audio-Chat-8B</code>（<code>arXiv:2512.20156</code>）。单卡 24 GiB 或 ZeRO-3 须按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 设 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过 Talker 防死锁。</p>
-<pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
-# Stage 2 必须直接加载 Stage 1 投影器 warmup 输出目录，而非重新加载原始基座
-# Qwen/Qwen2.5-Omni-7B，否则 Stage 1 投影器 warmup 权重将被丢弃。
-model: output/stage1_aligner
-tuner_type: lora
-torch_dtype: bfloat16
-dataset: [data/curated_bilingual_500.jsonl, data/commercial_text_replay_500.jsonl]
-split_dataset_ratio: 0.10
-num_train_epochs: 3
-per_device_train_batch_size: 1
-gradient_accumulation_steps: 16
-learning_rate: 1.0e-4
-warmup_ratio: 0.05
-lora_rank: 16
-lora_alpha: 32
-target_modules: all-linear
-freeze_vit: true
-freeze_aligner: false
-gradient_checkpointing: true
-max_length: 2048
-output_dir: output/qwen25_omni_bilingual_lora
-</code></pre>
-<pre><code class="language-bash">mkdir -p ~/omni-capstone/ws2 &amp;&amp; cd ~/omni-capstone/ws2
-uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
-uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.50&quot; \
-               &quot;qwen-omni-utils&gt;=0.0.9&quot; &quot;soundfile&quot; &quot;deepspeed&gt;=0.15&quot; &quot;ms-swift&quot;
-
-# Stage 1：从基座 warmup 音频投影器（冻结 LLM 与视觉塔），输出 checkpoint 直喂 Stage 2
-ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --model Qwen/Qwen2.5-Omni-7B \
-  --tuner_type full --dataset data/curated_bilingual_500.jsonl --torch_dtype bfloat16 \
-  --num_train_epochs 1 --freeze_llm true --freeze_vit true --freeze_aligner false \
-  --learning_rate 2e-4 --save_only_model true --output_dir output/stage1_aligner
-
-# Stage 2：加载 output/stage1_aligner 运行联合 LoRA + 50% 文本回放，随后合并适配器
-ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --config qwen25_omni_bilingual_lora.yaml
-swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
-  --merge_lora true --output_dir output/qwen25_omni_merged
-</code></pre>
-<blockquote>
-<p><strong>版本子目录解析与 Talker 权重回拼桥接</strong>：第一，<code>ms-swift</code> 默认把检查点写入带版本前缀的子目录（如 <code>output/stage1_aligner/v0-*/checkpoint-N</code>），不会自动生成 <code>checkpoint-best</code>，进入 Stage 2 YAML 或执行 <code>swift export --adapters</code> 前须先解析实际最优目录或建立软链。第二，因 Stage 1/2 均导出 <code>ENABLE_AUDIO_OUTPUT=0</code>，导出的 <code>output/qwen25_omni_merged</code> 仅含 Thinker 权重、未含 Talker 与 Token2Wav 分片（见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4）；若要在 §3.4 以 <code>vllm serve --omni</code> 启用全双工语音输出，须先把原基座 <code>Qwen/Qwen2.5-Omni-7B</code> 的 Talker 与 Token2Wav 权重回拼进合并目录，否则仅能以纯 Thinker 文本理解模式部署。</p>
-</blockquote>
-<p>用下方验证脚本核对双语 MER 提升与纯文本留存（要求文本退化 <code>&lt;= 1.5 pp</code>）：</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Post-SFT bilingual MER &amp; text-replay retention validator.&quot;&quot;&quot;
-from __future__ import annotations
-
-import json
-import re
-from decimal import Decimal
-
-
-def tokenize_bilingual(text: str) -&gt; list[str]:
-    &quot;&quot;&quot;Split CJK characters individually and keep alphanumeric Latin words intact.&quot;&quot;&quot;
-    return re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, text.lower())
-
-
-def levenshtein_distance(ref_tokens: list[str], hyp_tokens: list[str]) -&gt; int:
-    &quot;&quot;&quot;Compute exact token-level edit distance via standard dynamic programming.&quot;&quot;&quot;
-    prev_row = list(range(len(hyp_tokens) + 1))
-    for i, ref_tok in enumerate(ref_tokens, start=1):
-        curr_row = [i] + [0] * len(hyp_tokens)
-        for j, hyp_tok in enumerate(hyp_tokens, start=1):
-            sub_cost = 0 if ref_tok == hyp_tok else 1
-            curr_row[j] = min(
-                prev_row[j] + 1,          # deletion
-                curr_row[j - 1] + 1,      # insertion
-                prev_row[j - 1] + sub_cost,  # substitution / match
-            )
-        prev_row = curr_row
-    return prev_row[-1]
-
-
-def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float | None:
-    total_edits = 0
-    total_ref_tokens = 0
-    for ref_text, hyp_text in pairs:
-        ref_tokens = tokenize_bilingual(ref_text)
-        hyp_tokens = tokenize_bilingual(hyp_text)
-        total_edits += levenshtein_distance(ref_tokens, hyp_tokens)
-        total_ref_tokens += len(ref_tokens)
-    return total_edits / total_ref_tokens if total_ref_tokens else None
-
-
-def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -&gt; bool:
-    if any(v is None for v in (base_mer, sft_mer, base_txt, sft_txt)):
-        return False
-    bm, sm, bt, st = [Decimal(str(x)) for x in (base_mer, sft_mer, base_txt, sft_txt)]
-    return bm - sm &gt;= Decimal(&quot;0.01&quot;) and bt - st &lt;= Decimal(&quot;0.015&quot;)
-
-
-if __name__ == &quot;__main__&quot;:
-    # Unicode escapes exercise CJK character + Latin word tokenization while keeping source ASCII-clean.
-    ref_zh_en_1 = &quot;\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b order 42 \u7684\u72b6\u6001&quot;
-    hyp_zh_en_1 = &quot;\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b older 42 \u7684\u88c5\u6001&quot;
-    ref_zh_en_2 = &quot;\u5f00\u542f prefix cache \u964d\u4f4e\u5ef6\u8fdf&quot;
-    hyp_zh_en_2 = &quot;\u5f00\u542f pre fix cache \u964d\u4f4e\u5ef6\u8fdf&quot;
-    base_pairs = [(ref_zh_en_1, hyp_zh_en_1), (ref_zh_en_2, hyp_zh_en_2)]
-    sft_pairs = [(ref_zh_en_1, ref_zh_en_1), (ref_zh_en_2, ref_zh_en_2)]
-    base_mer = corpus_mer(base_pairs)
-    sft_mer = corpus_mer(sft_pairs)
-    passed = sft_passed(base_mer, sft_mer, base_txt=0.812, sft_txt=0.804)
-    assert passed is True
-    print(
-        json.dumps(
-            {
-                &quot;retention&quot;: {
-                    &quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
-                    &quot;base_mer&quot;: base_mer, &quot;sft_mer&quot;: sft_mer,
-                    &quot;base_txt&quot;: 0.812, &quot;sft_txt&quot;: 0.804,
-                },
-                &quot;base_mer&quot;: round(base_mer, 4),
-                &quot;sft_mer&quot;: round(sft_mer, 4),
-                &quot;text_drop_pp&quot;: round((0.812 - 0.804) * 100.0, 2),
-                &quot;sft_passed&quot;: passed,
-            },
-            indent=2,
-        )
-    )
-</code></pre>
-<h3 id="sec-3-3">3.3 上线前“四条评测红线”与第五合规门禁自动化审计（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>把 §3.2 的未舍入 <code>retention</code> 对象传给 <code>four_red_lines_audit</code>。候选标识需绑定基线、模型及量化方案，评测标识需绑定音频与文本划分及归一化器。下例沿用 4/19 降至 0 的合成记录。输入均用比例，<code>mer_pct</code> 为最终比例乘 100。未提供记录、标识不符或口径矛盾均标为未验证并阻止放行。</p>
-<p><code>approved</code> 仅按工坊要求判定。附录 B §22.4.3 另设 1.5 个百分点的 SER 通过线。两条线同时适用时查看 <code>workshop_plus_appendix_ser</code>，还需另核附录的端到端 V2V 等项目。未达附录通过线本身不能直接推出强制驳回。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（门禁编号（对齐全书四红线） / 核心验收指标）"><table>
+<h3 id="sec-2-2">2.2 营 2：编解码听诊、双语 MER 与四红线 CI（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>营 2 把全书“四条音频评测红线”与第五合规门禁落为文件驱动自动化 CI：所有指标先由真实 WAV 声学探针与锁定归一化器计算并落盘 JSON，再交审计器独立读取校验，不使用写死假字典替代实测。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模块文件 / 核心职责与工程契约）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">门禁编号（对齐全书四红线）</th>
-<th scope="col" style="text-align: left;">核心验收指标</th>
+<th scope="col" style="text-align: left;">模块文件</th>
+<th scope="col" style="text-align: left;">核心职责与工程契约</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/mer_normalizer.py"><code>mer_normalizer.py</code></a></td>
+<td style="text-align: left;"><code>PinnedBilingualNormalizer</code>（版本 <code>omni-bilingual-norm-v1.0</code> + SHA-256 指纹）对参考与假设双边锁定 NFKC 与缩写展开，输出中英混说 MER、CER、WER 与逐词 DP diff</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/acoustic_probes.py"><code>acoustic_probes.py</code></a></td>
+<td style="text-align: left;">直接读取 <code>zh_four_tones.wav</code> 与 <code>zh_female_clean.wav</code>，用纯 NumPy 测普通话四声 $f_0$ RMSE（单位 cents）、4～8 kHz 擦音能量保留率（<code>fricative_keep</code>）与零均值 SI-SDR（dB）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/redlines_ci.py"><code>redlines_ci.py</code></a></td>
+<td style="text-align: left;"><code>audit_metrics_file()</code> 从实测 JSON 校验红线 1～4 与第五合规门禁，同时输出工坊 SER <code>&lt;= 2.0 pp</code> 与附录 B <code>&lt;= 1.5 pp</code> 双口径；遇 <code>mer_pct</code> 与 <code>retention.sft_mer</code> 口径冲突或缺失字段立即阻断</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py"><code>run_eval_suite.py</code></a> / <a href="../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py"><code>test_ws02_smoke.py</code></a></td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline</code> 实测落盘，及 <code>--metrics-json &lt;path&gt;</code> 审计外部评测 JSON</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（门禁编号 / 核心验收口径）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">门禁编号</th>
+<th scope="col" style="text-align: left;">核心验收口径</th>
 <th scope="col" style="text-align: left;">生产 CI 放行阈值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>红线 1 · 配对盲听 CMOS</strong> (<code>rl1_blind_cmos</code>)</td>
-<td style="text-align: left;">禁止跨面板拼凑绝对 MOS；同面板盲听配对 CMOS 95% 下界</td>
-<td style="text-align: left;"><code>same_panel_blind == True</code> 且 <code>cmos_ci_low &gt;= -0.05</code></td>
+<td style="text-align: left;"><strong>红线 1 · 配对盲听 CMOS</strong></td>
+<td style="text-align: left;">同面板盲听配对 CMOS，禁止跨面板直接比较绝对 MOS</td>
+<td style="text-align: left;"><code>same_panel_blind == true</code> 且 <code>cmos_ci_low &gt;= -0.05</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>红线 2 · 代理/ASR/MER/声调与 <code>SIM-o</code></strong> (<code>rl2_proxy_mer_sim_o</code>)</td>
-<td style="text-align: left;">锁定双边归一化器测双语 MER、四声 $f_0$、原始 <code>SIM-o</code>（非 <code>SIM-r</code>）与裁判翻转率</td>
-<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code> 且改善至少 1 个百分点、文本退化至多 1.5 个百分点、$f_0 \lt  50\ \mathrm{cents}$、<code>sim_o &gt;= 0.75</code>、<code>judge_flip &lt;= 0.15</code></td>
+<td style="text-align: left;"><strong>红线 2 · 代理、MER 与 <code>SIM-o</code></strong></td>
+<td style="text-align: left;">锁定归一化双语 MER、纯文本留存、四声 $f_0$、原始 <code>SIM-o</code> 与裁判翻转率</td>
+<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code> 且改善 <code>&gt;= 1 pp</code>、文本退化 <code>&lt;= 1.5 pp</code>、$f_0 \lt  50\ \mathrm{cents}$、<code>sim_o &gt;= 0.75</code>、<code>judge_flip &lt;= 0.15</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>红线 3 · 帧移流式实时率与尾延迟</strong> (<code>rl3_streaming_rtf</code>)</td>
-<td style="text-align: left;">严格区分因果/流式，按新增帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$ 与边缘 $p95$ TTFA</td>
+<td style="text-align: left;"><strong>红线 3 · 帧移流式实时率</strong></td>
+<td style="text-align: left;">按新增帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$ 与边缘 $p95$ TTFA</td>
 <td style="text-align: left;">$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ 且 <code>ttfa_p95_ms &lt;= 400.0</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>红线 4 · 量化与伪影探针</strong> (<code>rl4_artifact_probes</code>)</td>
-<td style="text-align: left;">对照词义盲点（<code>2609.26823</code>）、<code>T-Mimi</code>（<code>2601.20094</code>）与生成式降噪伪影边界 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a> 核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音</td>
-<td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code>、<code>si_sdr_drop &lt;= 1.5 dB</code>、擦音 <code>&gt;= 90%</code>、末层 FP16/FP32</td>
+<td style="text-align: left;"><strong>红线 4 · 量化与伪影探针</strong></td>
+<td style="text-align: left;">词义盲点 SER 降幅、SI-SDR 跌落、4～8 kHz 擦音与声码器末层精度</td>
+<td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code>（附录 B 严线 <code>&lt;= 1.5 pp</code>）、<code>si_sdr_drop &lt;= 1.5 dB</code>、擦音 <code>&gt;= 90%</code>、末层 <code>FP16</code>/<code>FP32</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>第五门禁 · 四层许可与水印存活</strong> (<code>gate5_compliance</code>)</td>
-<td style="text-align: left;">对照 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 做四层传递许可 SBOM 审计（零 <code>NC</code>/<code>GPL-3.0</code>）+ 内生 MIT 水印（<code>WavMark</code>/<code>SilentCipher</code>）重编码存活</td>
-<td style="text-align: left;"><code>sbom_violations == []</code> 且重编码后水印存活（EU AI Act 第 50 条 / CA SB 1000 / GB 45438-2025，见 <code>L29</code>）</td>
+<td style="text-align: left;"><strong>第五门禁 · 许可与水印存活</strong></td>
+<td style="text-align: left;">对照 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> 四层 SBOM 审查与重编码水印存活</td>
+<td style="text-align: left;"><code>sbom_violations == []</code> 且 <code>watermark_survived == true</code></td>
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor.&quot;&quot;&quot;
-from __future__ import annotations
-
-import json
-import math
-from decimal import Decimal, InvalidOperation
-from typing import Any
-
-
-def retention_gate(m):
-    # Ratios in the input record, percentage points in the policy.
-    rec = m.get(&quot;retention&quot;)
-    if not isinstance(rec, dict):
-        return None
-    for key in (&quot;candidate&quot;, &quot;suite&quot;):
-        if not isinstance(m.get(key), str) or not m[key].strip() or m[key] != rec.get(key):
-            return None
-    try:
-        if any(type(rec[k]) not in (int, float) for k in (&quot;base_mer&quot;, &quot;sft_mer&quot;, &quot;base_txt&quot;, &quot;sft_txt&quot;)):
-            return None
-        bm, sm, bt, st = [Decimal(str(rec[k])) for k in
-                          (&quot;base_mer&quot;, &quot;sft_mer&quot;, &quot;base_txt&quot;, &quot;sft_txt&quot;)]
-        pct = Decimal(str(m[&quot;mer_pct&quot;]))
-        if not all(v.is_finite() for v in (bm, sm, bt, st, pct)):
-            return None
-        if min(bm, sm) &lt; 0 or not (0 &lt;= bt &lt;= 1 and 0 &lt;= st &lt;= 1):
-            return None
-        # Permit only floating conversion noise in the redundant display field.
-        canonical_pct = 100 * sm
-        if abs(pct - canonical_pct) &gt; Decimal(&quot;1e-14&quot;):
-            return None
-        return 100 * (bm - sm) &gt;= 1 and 100 * (bt - st) &lt;= Decimal(&quot;1.5&quot;) and canonical_pct &lt;= 8
-    except (KeyError, InvalidOperation):
-        return None
-
-
-def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
-    limits = {
-        &quot;cmos_ci_low&quot;: (-3, 3), &quot;mer_pct&quot;: (0, math.inf), &quot;tone_f0_cents&quot;: (0, math.inf),
-        &quot;sim_o&quot;: (-1, 1), &quot;judge_flip&quot;: (0, 1), &quot;compute_ms&quot;: (0, math.inf),
-        &quot;hop_ms&quot;: (0, math.inf), &quot;ttfa_p95_ms&quot;: (0, math.inf),
-        &quot;fp16_ser&quot;: (0, 1), &quot;quant_ser&quot;: (0, 1), &quot;fricative_keep&quot;: (0, 1),
-        &quot;fp16_si_sdr_db&quot;: (-math.inf, math.inf), &quot;quant_si_sdr_db&quot;: (-math.inf, math.inf),
-    }
-    invalid = [k for k, (lo, hi) in limits.items()
-               if type(m.get(k)) not in (int, float) or not math.isfinite(m[k])
-               or not lo &lt;= m[k] &lt;= hi or (k == &quot;hop_ms&quot; and m[k] == 0)]
-    invalid.extend(k for k in (&quot;same_panel_blind&quot;, &quot;watermark_survived&quot;, &quot;pinned_normalizer&quot;)
-                   if type(m.get(k)) is not bool)
-    if not isinstance(m.get(&quot;sbom_violations&quot;), list):
-        invalid.append(&quot;sbom_violations&quot;)
-    if not isinstance(m.get(&quot;vocoder_tail_dtype&quot;), str):
-        invalid.append(&quot;vocoder_tail_dtype&quot;)
-    if invalid:
-        return {&quot;approved&quot;: False, &quot;workshop_plus_appendix_ser&quot;: False,
-                &quot;invalid_fields&quot;: invalid, &quot;retention&quot;: None, &quot;gates&quot;: {}}
-    rtf_hop = float(m[&quot;compute_ms&quot;]) / float(m[&quot;hop_ms&quot;])
-    fp, quant = [Decimal(str(m[key])) for key in (&quot;fp16_ser&quot;, &quot;quant_ser&quot;)]
-    if not all(v.is_finite() and 0 &lt;= v &lt;= 1 for v in (fp, quant)):
-        raise ValueError(&quot;SER accuracies must be fractions in [0, 1]&quot;)
-    ser_drop_pp = (fp - quant) * 100
-    workshop_ser = ser_drop_pp &lt;= 2
-    appendix_ser = ser_drop_pp &lt;= Decimal(&quot;1.5&quot;)
-    retention = retention_gate(m)
-    si_sdr_drop_db = Decimal(str(m[&quot;fp16_si_sdr_db&quot;])) - Decimal(str(m[&quot;quant_si_sdr_db&quot;]))
-    gates = {
-        &quot;rl1_blind_cmos&quot;: (
-            m[&quot;same_panel_blind&quot;] is True and float(m[&quot;cmos_ci_low&quot;]) &gt;= -0.05
-        ),
-        &quot;rl2_proxy_mer_sim_o&quot;: (
-            m[&quot;pinned_normalizer&quot;] is True
-            and retention is True
-            and float(m[&quot;tone_f0_cents&quot;]) &lt; 50.0
-            and float(m[&quot;sim_o&quot;]) &gt;= 0.75
-            and float(m[&quot;judge_flip&quot;]) &lt;= 0.15
-        ),
-        &quot;rl3_streaming_rtf&quot;: (
-            rtf_hop &lt; 0.70 and float(m[&quot;ttfa_p95_ms&quot;]) &lt;= 400.0
-        ),
-        &quot;rl4_artifact_probes&quot;: (
-            workshop_ser
-            and si_sdr_drop_db &lt;= 1.5
-            and float(m[&quot;fricative_keep&quot;]) &gt;= 0.90
-            and str(m[&quot;vocoder_tail_dtype&quot;]).upper() in {&quot;FP16&quot;, &quot;FP32&quot;}
-        ),
-        &quot;gate5_compliance&quot;: (
-            m[&quot;sbom_violations&quot;] == [] and m[&quot;watermark_survived&quot;] is True
-        ),
-    }
-    return {
-        &quot;rtf_hop&quot;: round(rtf_hop, 4),
-        &quot;ser_drop_pp&quot;: round(float(ser_drop_pp), 2),
-        &quot;ser_limits&quot;: {&quot;workshop&quot;: workshop_ser, &quot;appendix_b&quot;: appendix_ser},
-        &quot;retention&quot;: retention,
-        &quot;workshop_plus_appendix_ser&quot;: all(gates.values()) and appendix_ser,
-        &quot;si_sdr_drop_db&quot;: round(float(si_sdr_drop_db), 2),
-        &quot;gates&quot;: gates,
-        &quot;approved&quot;: all(gates.values()),
-    }
-
-
-if __name__ == &quot;__main__&quot;:
-    passing_candidate = {
-        &quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
-        &quot;retention&quot;: {&quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
-                      &quot;base_mer&quot;: 4 / 19, &quot;sft_mer&quot;: 0, &quot;base_txt&quot;: 0.812, &quot;sft_txt&quot;: 0.804},
-        &quot;same_panel_blind&quot;: True, &quot;cmos_ci_low&quot;: -0.02,
-        &quot;pinned_normalizer&quot;: True, &quot;mer_pct&quot;: 0.0, &quot;tone_f0_cents&quot;: 31.5,
-        &quot;sim_o&quot;: 0.81, &quot;judge_flip&quot;: 0.08,
-        &quot;compute_ms&quot;: 42.0, &quot;hop_ms&quot;: 80.0, &quot;ttfa_p95_ms&quot;: 340.0,
-        &quot;fp16_ser&quot;: 0.78, &quot;quant_ser&quot;: 0.768,
-        &quot;fp16_si_sdr_db&quot;: 14.2, &quot;quant_si_sdr_db&quot;: 13.4,
-        &quot;fricative_keep&quot;: 0.94, &quot;vocoder_tail_dtype&quot;: &quot;FP16&quot;,
-        &quot;sbom_violations&quot;: [], &quot;watermark_survived&quot;: True,
-    }
-    blocked_candidate = dict(
-        passing_candidate,
-        quant_ser=0.67,  # -11 pp lexical-blindspot SER drop
-        vocoder_tail_dtype=&quot;INT4&quot;,
-        sbom_violations=[&quot;upstream_data=CC-BY-NC-4.0&quot;],
-    )
-    verdict_ok = four_red_lines_audit(passing_candidate)
-    verdict_bad = four_red_lines_audit(blocked_candidate)
-    assert verdict_ok[&quot;approved&quot;] is True
-    assert verdict_bad[&quot;approved&quot;] is False
-    assert not four_red_lines_audit(dict(passing_candidate, retention=None))[&quot;approved&quot;]
-    drop = dict(passing_candidate[&quot;retention&quot;], base_txt=0.81, sft_txt=0.78)
-    assert not four_red_lines_audit(dict(passing_candidate, retention=drop))[&quot;approved&quot;]
-    print(json.dumps({&quot;passing_candidate&quot;: verdict_ok, &quot;blocked_candidate&quot;: verdict_bad}, indent=2))
-</code></pre>
-<h3 id="sec-3-4">3.4 生产量化部署：云端 FP8 服务与端侧回退（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>通过审计后，云端仅对 Thinker 线性层启用 FP8（音频塔与声码器末层保 BF16/FP16），并配端侧回退应对公网抖动；若启用下方 <code>--omni</code> 语音输出，确认 <code>output/qwen25_omni_merged</code> 已按 §3.2 桥接说明回拼基座 Talker 与 Token2Wav 分片（仅需文本理解时移除 <code>--omni</code> 即可）：</p>
-<pre><code class="language-bash"># 云端 A：vLLM-Omni FP8 服务 + Prometheus SLO 探测（TTFA p95 &gt; 400 ms 告警）
-CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_merged \
-  --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
-curl -s http://127.0.0.1:8091/metrics | grep -E &quot;vllm:(time_to_first_token|gpu_cache_usage)&quot;
-
-# 云端 B：SGLang-Omni RadixAttention FP8（长对话前缀复用 + /v1/realtime）
-CUDA_VISIBLE_DEVICES=0 python3 -m sglang_omni.launch_server \
-  --model-path output/qwen25_omni_merged --quantization fp8 --port 8092
-
-# 端侧回退：llama.cpp-omni（5-GGUF）与 sherpa-onnx（Apache-2.0 CPU）
-~/src/llama.cpp-omni/build/bin/llama-omni-server \
-  -m ~/models/MiniCPM-o-4_5-gguf/MiniCPM-o-4_5-Q4_K_M.gguf --host 127.0.0.1 --port 8093
-sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
-  --decoder=decoder-epoch.onnx --joiner=joiner-epoch.int8.onnx test_bilingual.wav
-</code></pre>
-<blockquote>
-<p><strong>实战二常见故障速查（If X Fails → Check Y）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（若出现以下现象（If X Fails） / 优先排查项与立即修复动作（Check Y））"><table>
+<ul>
+<li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：锁定归一化器测得 <code>base_mer = 0.1818</code>（CER <code>0.0465</code> / WER <code>0.3636</code>）降至 <code>sft_mer = 0.0</code>；真实 WAV 探针测得 FP16 基线 <code>SI-SDR = 19.20 dB</code>、$f_0$ <code>6.33 cents</code>、擦音 <code>1.0</code>，Thinker-FP8 + FP16 声码器候选 <code>SI-SDR = 18.30 dB</code>（仅跌 <code>0.90 dB</code>）获 CI 放行；INT4 声码器叠加窄带与 <code>CC-BY-NC-4.0</code> 污染候选 <code>SI-SDR</code> 跌至 <code>13.99 dB</code>、擦音保留跌至 <code>0.238</code>，被红线 4 与第五门禁同时拦下。</li>
+</ul>
+<h3 id="sec-2-3">2.3 营 3：双语音频清洗、防遗忘微型 SFT 与 Talker 回拼（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>营 3 覆盖从真实 WAV 目录清洗、四层许可预检、两阶段 <code>ms-swift</code> LoRA 微调到检查点解析与 Talker 分片回拼的完整链路，并在纯 CPU 上用约 <code>0.1 s</code> 的真实梯度更新复现“0% 文本回放灾难性遗忘 vs 50% 文本回放保分”。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（模块与配置文件 / 核心职责与工程契约）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">若出现以下现象（If X Fails）</th>
-<th scope="col" style="text-align: left;">优先排查项与立即修复动作（Check Y）</th>
+<th scope="col" style="text-align: left;">模块与配置文件</th>
+<th scope="col" style="text-align: left;">核心职责与工程契约</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>curate_manifest</code> 把样本计入 <code>license</code> 拒收项</td>
-<td style="text-align: left;">逐项比对 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code> 和 <code>consent_proof</code> 与台账记录。仓库审查的 <code>embedded_deps</code> 等字段单独保存。</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/configs/stage1_aligner.yaml"><code>stage1_aligner.yaml</code></a> / <a href="../../workshops/03_omni_sft_data_and_lora/configs/stage2_bilingual_lora.yaml"><code>stage2_bilingual_lora.yaml</code></a></td>
+<td style="text-align: left;">Stage 1 冻结 LLM/视觉塔预热音频投影器；Stage 2 加载解析后的 Stage 1 <code>checkpoint-best</code> 开展 <code>r = 16, alpha = 32</code> 联合 LoRA 与 50% 文本回放（均设 <code>ENABLE_AUDIO_OUTPUT=0</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZeRO-3 多卡微调首步死锁或参数梯度挂起</td>
-<td style="text-align: left;">确认命令行前已显式导出 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过未训 Talker 分支（原理见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4）</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/curate_audio_pipeline.py"><code>curate_audio_pipeline.py</code></a></td>
+<td style="text-align: left;">读取真实语音目录 WAV，按未缩放 PCM16 样点计算削波比例与帧能量 SNR，提取离散声学序列执行 16×8 BLAKE2b-64 MinHash LSH + 精确 Jaccard <code>&gt;= 0.75</code> 去重及防评测泄露，并核验四层许可台账</td>
 </tr>
 <tr>
-<td style="text-align: left;">Stage 2 训练完成后音频投影器对齐收益归零</td>
-<td style="text-align: left;">核对 YAML 中 <code>model:</code> 是否指向 <code>output/stage1_aligner</code>，避免错指回原始基座导致 Stage 1 权重被静默覆盖</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/tiny_projector_replay.py"><code>tiny_projector_replay.py</code></a></td>
+<td style="text-align: left;">纯 NumPy 共享骨干 + 音频投影器真实反向传播实验：对比 <code>rho_txt = 0.0</code> 与 <code>rho_txt = 0.50</code> 在分布偏移音频 SFT 下的纯文本遗忘幅度</td>
 </tr>
 <tr>
-<td style="text-align: left;">微调后双语 MER 改善但纯文本逻辑退化超 <code>1.5 pp</code></td>
-<td style="text-align: left;">检查 <code>dataset</code> 是否包含 <code>commercial_text_replay_500.jsonl</code>，核对实际抽样比例和有效 token 占比，再用留出集调节回放比例</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py"><code>resolve_and_stitch.py</code></a></td>
+<td style="text-align: left;">自动解析 <code>ms-swift</code> 的 <code>v0-*/checkpoint-N</code> 并维护 <code>checkpoint-best</code> 软链；将基座 <code>talker.*</code> 与 <code>token2wav.*</code> 分片回拼进 Thinker 合并目录并校验索引与 SHA-256</td>
 </tr>
 <tr>
-<td style="text-align: left;">红线 4 亮红灯（<code>ser_drop_pp &gt; 2.0</code> 或声码器蜂鸣）</td>
-<td style="text-align: left;">核对量化范围是否误将声码器末层压至 <code>INT4</code>（须保 <code>FP16</code>/<code>FP32</code>）或对连续音频编码器启了 <code>W4A4</code>（可用 Lab 6 面板 <code>6A</code> 对照）</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>swift export</code> 找不到 <code>checkpoint-best</code> 或 <code>vllm serve --omni</code> 缺 Talker 报错</td>
-<td style="text-align: left;">先解析 <code>ms-swift</code> 版本子目录 <code>v0-*/checkpoint-N</code> 并建软链；因训练期设 <code>ENABLE_AUDIO_OUTPUT=0</code> 仅导出了 Thinker，须回拼原基座 Talker/Token2Wav 分片或切回纯 Thinker 文本模式</td>
-</tr>
-<tr>
-<td style="text-align: left;">云端 <code>vllm serve</code> OOM 或 <code>TTFA p95 &gt; 400 ms</code></td>
-<td style="text-align: left;">检查是否漏传 <code>--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching</code>，或并发路数超出单卡 HBM 容量墙</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py"><code>run_sft_workflow.py</code></a> / <a href="../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py"><code>test_ws03_smoke.py</code></a></td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline | gpu-ms-swift</code> 运行与 4 项冒烟测试</td>
 </tr>
 </tbody>
 </table></div>
-</blockquote>
-<h3 id="sec-3-5">3.5 工坊二输出解读与分步调试探针</h3>
-<p>核对下方四个关键字段，即可区分数据召回漏检、评测口径冲突与量化红灯：</p>
+<figure id="fig-166" class="book-figure"><a class="figure-original" href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png" title="点击查看原尺寸图"><img loading="lazy" alt="多流 SFT 掩码与文本回放防遗忘机制" src="../../figures/fig166_concept_multistream_sft_mask_antiforget.png" /></a><figcaption>多流 SFT 掩码与文本回放防遗忘机制</figcaption></figure>
 <ul>
-<li><strong><code>recall_probe = {"actual": 2, "missed": [1]}</code></strong>：两个探针的精确 Jaccard 均达 <code>6/8 = 0.75</code>，但尾项为 <code>101</code> 的样本未落入 16×8 带键哈希桶而被 LSH 漏提名；近似检索必须配合精确集合复核并单独披露漏检率。</li>
-<li><strong><code>base_mer = 0.2105</code>（<code>4/19</code>）与 <code>text_drop_pp = 0.8</code></strong>：两句中英混说参考共 19 个 token（汉字逐字切分、英文与数字整词保留），4 处编辑对应 <code>4/19 ≈ 0.2105</code>；纯文本留存退化 <code>0.8 pp &lt;= 1.5 pp</code>，因此 <code>sft_passed = true</code>。</li>
-<li><strong><code>rtf_hop = 0.525</code> 与 <code>workshop_plus_appendix_ser</code></strong>：前者为 <code>42.0 / 80.0</code>，低于 <code>0.70</code> 流式门限；后者同时校验工坊 <code>2.0 pp</code> 与附录 B <code>1.5 pp</code> 两条 SER 线，避免仅看 <code>approved = true</code> 漏过附录更严口径。</li>
+<li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：扫描 10 段随仓人声 WAV（末段留作评测泄露锚点，另注入 4 条负向控制探针），输出 <code>kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1</code> 并披露 LSH 漏检探针 <code>missed = [1]</code>；微型 NumPy 实验耗时 <code>103.3 ms</code>，基座纯文本准确率 <code>99.58%</code>，Stage 2 在 <code>rho_txt = 0.0</code> 时音频升至 <code>99.17%</code> 但文本骤降至 <code>52.50%</code>（遗忘 <code>47.08 pp</code>，未过 <code>&lt;= 1.5 pp</code> 门禁），改用 <code>rho_txt = 0.50</code> 后音频达 <code>99.58%</code> 且文本保持 <code>100.0%</code>；<code>resolve_and_stitch.py</code> 拦截未回拼 Thinker 目录并在回拼后校验三塔全绿。</li>
+<li><strong>Tier 1/2 单卡 / 多卡训练命令</strong>：在独立 <code>uv</code> 环境中装齐 <code>torch&gt;=2.5</code>、<code>ms-swift</code>、<code>qwen-omni-utils</code>、<code>deepspeed&gt;=0.15</code>，执行 <code>run_sft_workflow.py --mode gpu-ms-swift</code> 打印完整 <code>ENABLE_AUDIO_OUTPUT=0</code> 两阶段训练、自动解析与 Talker 回拼命令序列。</li>
 </ul>
-<p>调试拦截失败时，优先执行三条最小检查探针：</p>
-<ol>
-<li><strong>查 <code>license_violations</code> 差异</strong>：对被计入 <code>license</code> 的样本直接打印 <code>license_violations(rec.get("license_layers"))</code>，确认是否混入未登记字段或把 <code>CC-BY-NC-4.0</code> 误填入 <code>raw_audio_split</code>。</li>
-<li><strong>查 <code>invalid_fields</code> 与 <code>retention is None</code></strong>：在 <code>four_red_lines_audit</code> 返回 <code>approved: false</code> 时先看 <code>invalid_fields</code>；若为空再查 <code>retention</code> 是否为 <code>None</code>（例如 <code>mer_pct = 8.0</code> 而 <code>sft_mer = 0.0</code> 会违反 <code>abs(pct - 100 * sm) &lt;= 1e-14</code> 的一致性约束）。</li>
-<li><strong>查检查点路径与 Talker 分片</strong>：运行 <code>swift export</code> 或 <code>vllm serve --omni</code> 前，用 <code>ls -la output/stage1_aligner output/qwen25_omni_merged</code> 确认已解析 <code>v0-*/checkpoint-N</code> 软链，且未把仅含 Thinker 的目录误当全模态目录启动。</li>
-</ol>
+<h3 id="sec-2-4">2.4 营 4：流式压测、端侧回退、水印与急停安全门禁（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>营 4 负责上线前的流式容量核算、抗神经编解码洗白水印、反伪造隐私与物理安全急停净空校验，并衔接云端 <code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 与端侧 <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> 回退。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（模块文件 / 核心职责与工程契约）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">模块文件</th>
+<th scope="col" style="text-align: left;">核心职责与工程契约</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/streaming_rtf_bench.py"><code>streaming_rtf_bench.py</code></a></td>
+<td style="text-align: left;">对真实 WAV 分块测量帧移 $\mathrm{RTF}_{\mathrm{hop}}$ 与 <code>TTFA</code> 分位数；按二进制 <code>GiB</code> 核算 BF16 与 Thinker-FP8 + KV-FP8（声码器末层保 FP16）的 10 分钟流式显存账本</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/watermark_stress.py"><code>watermark_stress.py</code></a></td>
+<td style="text-align: left;">在真实 WAV 上对比 4～7 kHz 高带扩频水印与 400～2800 Hz 交错子带潜空间 QIM 水印，经纯 NumPy 4-stage RVQ 重编码洗白测 BER</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/spoof_and_privacy.py"><code>spoof_and_privacy.py</code></a></td>
+<td style="text-align: left;">拼接 <code>zh_female_clean.wav</code> 与 <code>zh_male_clean.wav</code> 做 PartialSpoof 高频底噪断层定位；用纯 NumPy Levinson-Durbin LPC 实现 McAdams 系数 $\alpha$ 匿名化可懂度权衡扫描</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/av_estop_guard.py"><code>av_estop_guard.py</code></a></td>
+<td style="text-align: left;">按 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 校验 ITU-R BT.1359 <code>[-125, +45] ms</code> 与 EBU R37 <code>[-60, +40] ms</code> 及 Qwen2.5/3-Omni 时钟网格；混合 <code>ind_machine_fault_real.wav</code> 实测车间信噪比与制动净空</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py"><code>run_edge_gate.py</code></a> / <a href="../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py"><code>test_ws04_smoke.py</code></a></td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline | onnx-edge | vllm-probe</code> 三档模式与 5 项冒烟测试</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：流式帧移 <code>RTF_hop p95 = 0.5160</code>（<code>&lt; 0.70</code>）、<code>TTFA p95 = 262.6 ms</code>（<code>&lt;= 400 ms</code>）；<code>24 GiB</code> 单卡 10 分钟对话在 BF16 下权重占 <code>16.39 GiB</code>、最多 7 路并发，切至 Thinker-FP8 + KV-FP8（声码器保 FP16）后权重降至 <code>9.31 GiB</code>、最多支持 31 路（并发提升 <code>4.43×</code>）；经 4-stage RVQ 洗白后，高带扩频水印 BER 由 <code>0.0</code> 恶化至 <code>0.5625</code>（失效），潜空间子带 QIM 水印保持 <code>0.0625</code>（存活）；PartialSpoof 在 <code>[1100, 2200] ms</code> 拼接段定位到 <code>[1150, 1920] ms</code>（<code>IoU = 0.70</code>）；McAdams $\alpha \in \{1.0, 0.90, 0.80, 0.72\}$ 呈现单调声道偏移与可懂度权衡；车间语音急停实测 <code>SNR = 9.71 dB</code>，低速 <code>1.4 m/s</code> 净空裕度 <code>+0.2102 m</code> 放行，高速 <code>2.4 m/s</code>（裕度 <code>-0.802 m</code>）或缺少 ISO 13850 硬件急停时阻断放行。</li>
+<li><strong>云边部署与探活命令</strong>：</li>
+</ul>
+<pre><code class="language-bash"># 云端 FP8 服务（须指向经营 3 回拼 Talker 后的目录；纯文本模式去掉 --omni）
+CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
+  --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
+
+# 使用营 4 探针巡检 Prometheus TTFA/KV 指标与端侧 ONNX 回退栈
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode vllm-probe
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode onnx-edge
+</code></pre>
 <hr />
-<h2 id="sec-4">4. 故障排查手册与进阶扩展挑战</h2>
-<h3 id="sec-4-1">4.1 实战高频故障 → 附录 B 六级排障层映射</h3>
-<p>下表将零基排障层 <code>L0–L5</code> 一一映射至附录 B（<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a> §22.3.2）<code>Layer 1–6</code> 故障码，严格按“上游物理优先”归因：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（排障层（L0–L5 ↔ 附录 B） / 实战症状）"><table>
+<h2 id="sec-3">3. 两大核心工程暗坑解析与六级排障速查</h2>
+<h3 id="sec-3-1">3.1 暗坑一：单处理器拓扑断链 → 上游打断围栏与下游回复组装器解耦</h3>
+<p>早期原型将打断拦截与助手回复登记塞入同一个位于 LLM 上游的 <code>BargeInFenceProcessor</code>。在真实流式语音管线中，LLM 下游吐出的 <code>LLMTextFrame</code> 分片不会回流至上游处理器，导致 <code>rollback.start_turn</code> 无法登记真实回复文本与词级时间戳，打断发生时既无法定位对应 <code>item_id</code>，也只能退化为按字符比例粗估截断。</p>
+<p><a href="../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py"><code>duplex_pipeline.py</code></a> 采用<strong>双处理器解耦拓扑</strong>彻底闭合该断链：</p>
+<ol>
+<li><strong>上游 <code>BargeInFenceProcessor</code>（位于用户聚合器与 LLM 之间）</strong>：第一时间截获 <code>InterruptionFrame</code>，按 <code>event_id</code> 执行幂等去重防止网络重试双倍递增 <code>GenerationFence</code>，即时使在途 MCP 工具调用返回 <code>superseded</code>，并丢弃携带旧 <code>filler_generation</code> 的过期垫话帧。</li>
+<li><strong>下游 <code>AssistantTurnAssembler</code>（位于 LLM 与 TTS 之间）</strong>：真实接收 LLM 下游流式吐出的 <code>LLMTextFrame</code> 分片，聚合整轮文本并绑定词级时间戳与全局唯一 <code>item_id</code>，同步写入 <code>LLMContext</code> 与 <code>PhantomRollbackController</code> 后再推送 <code>TTSSpeakFrame</code>。当客户端打断携 <code>item_id</code> 与实测整数 <code>played_ms</code> 回传时，系统按词边界精准截断未播幻影。</li>
+</ol>
+<h3 id="sec-3-2">3.2 暗坑二：<code>ENABLE_AUDIO_OUTPUT=0</code> 缺失 Talker 分片 → 自动解析与分片回拼</h3>
+<p>单卡 <code>24 GiB</code> 或 DeepSpeed ZeRO-3 微调 <code>Qwen2.5-Omni-7B</code> 时，必须显式导出 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过未训练的 Talker 分支以防梯度同步死锁（详见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4）。这一开关会连带引发两类高频部署阻塞：</p>
+<ol>
+<li><strong>检查点路径漂移</strong>：<code>ms-swift</code> 默认把输出写入带版本与时间戳的子目录 <code>v0-YYYYMMDD-HHMMSS/checkpoint-N</code>，不会自动生成 <code>checkpoint-best</code>，直接按固定路径喂入 Stage 2 或 <code>swift export</code> 会报路径不存在。</li>
+<li><strong>合并目录缺塔</strong>：训练期跳过音频输出后，合并导出的权重目录仅包含 <code>thinker.*</code> 张量，若直接交给 <code>vllm serve --omni</code> 启动语音输出，会因缺失 <code>talker.*</code> 与 <code>token2wav.*</code> 权重分片而崩溃。</li>
+</ol>
+<p><a href="../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py"><code>resolve_and_stitch.py</code></a> 将两步桥接自动化并做成 fail-closed 门禁：<code>resolve_swift_checkpoint()</code> 优先读取 <code>trainer_state.json</code> 的 <code>best_model_checkpoint</code>（否则取最高版本与步数）并刷新 <code>checkpoint-best</code> 软链；合并 LoRA 后，<code>stitch_talker_and_token2wav()</code> 在隔离文件名前缀下把原基座 <code>talker.*</code> 与 <code>token2wav.*</code> 分片、索引表及 <code>enable_audio_output = true</code> 回拼至统一目录，并对三塔键位、引用分片存在性与 SHA-256 做完整性复核。</p>
+<figure id="fig-162" class="book-figure"><a class="figure-original" href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png" title="点击查看原尺寸图"><img loading="lazy" alt="生成式降噪与量化伪影边界" src="../../figures/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>生成式降噪与量化伪影边界</figcaption></figure>
+<h3 id="sec-3-3">3.3 实战高频故障与附录 B 六级排障映射</h3>
+<p>遵循“上游物理优先”归因原则，将实战 6 类高频故障一一映射至附录 B（<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a> §22.3.2）<code>Layer 1–6</code> 故障码：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（排障层（L0–L5 ↔ 附录 B） / 典型实战现象）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">排障层（<code>L0–L5</code> ↔ 附录 B）</th>
-<th scope="col" style="text-align: left;">实战症状</th>
+<th scope="col" style="text-align: left;">典型实战现象</th>
 <th scope="col" style="text-align: left;">附录 B 故障码</th>
-<th scope="col" style="text-align: left;">探针与修复</th>
+<th scope="col" style="text-align: left;">优先排查探针与修复入口</th>
 </tr>
 </thead>
 <tbody>
@@ -1773,123 +511,112 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <td style="text-align: left;"><strong><code>L0</code> ↔ Layer 1</strong> 客户端声学</td>
 <td style="text-align: left;">播音 200 ms 自打断；蓝牙擦音骤降</td>
 <td style="text-align: left;"><code>AEC_REFERENCE_BYPASS</code><br><code>HFP_OR_PSTN_NARROWBAND</code></td>
-<td style="text-align: left;">测 <code>ERLE &lt; 20 dB</code>；经 <code>MediaStreamAudioDestinationNode</code> 接 <code>&lt;audio&gt;</code>；切机身麦</td>
+<td style="text-align: left;">跑营 1 <code>stereo_forensics.py</code> 测 <code>ERLE &lt; 20 dB</code>；补 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 <code>&lt;audio&gt;</code> 路由</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L1</code> ↔ Layer 2</strong> 前端声码器</td>
-<td style="text-align: left;">流式 80 ms 爆音；四声发平</td>
+<td style="text-align: left;">流式边界爆音；四声发平或擦音塌陷</td>
 <td style="text-align: left;"><code>VOCODER_CHUNK_BOUNDARY_CLICK</code><br><code>CODEC_TONAL_F0_COLLAPSE</code></td>
-<td style="text-align: left;">测 $\mathrm{Click}_{\mathrm{dB}}$ 与四声 $\mathrm{RMSE}_{\mathrm{cents}}$；补 10 ms Hann OLA 并留 RVQ</td>
+<td style="text-align: left;">跑营 2 <code>acoustic_probes.py</code> 查四声 $f_0$ 与 4～8 kHz 保留率；声码器末层保 FP16</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L2</code> ↔ Layer 3</strong> 主干与 KV</td>
-<td style="text-align: left;">超 10 min OOM 或语义错乱</td>
+<td style="text-align: left;">长对话 OOM 或滑窗位置错乱</td>
 <td style="text-align: left;"><code>KV_PRESSURE_OR_ROPE_SHIFT_BUG</code></td>
-<td style="text-align: left;">查 <code>gpu_cache_usage</code>；开 FP8 KV 并在滑窗后调用 <code>llama_memory_seq_add</code></td>
+<td style="text-align: left;">跑营 4 <code>streaming_rtf_bench.py</code> 核对 <code>GiB</code> 账本；启 FP8 KV 并配合前缀缓存</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L3</code> ↔ Layer 4</strong> 数据与对齐</td>
-<td style="text-align: left;">微调后逻辑暴跌或语调机械</td>
+<td style="text-align: left;">微调后纯文本逻辑暴跌或评测集污染</td>
 <td style="text-align: left;"><code>REWARD_HACKING_PROSODY_COLLAPSE</code></td>
-<td style="text-align: left;">查文本留存率；恢复 $\rho_{\mathrm{txt}}=0.50$ 回放或用 MoLoRA 冻结主干</td>
+<td style="text-align: left;">跑营 3 <code>curate_audio_pipeline.py</code> 与 <code>tiny_projector_replay.py</code>；恢复 50% 文本回放</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L4</code> ↔ Layer 5</strong> 双工与工具</td>
-<td style="text-align: left;">打断后坚称念完；旧 MCP 插播</td>
+<td style="text-align: left;">打断后坚称念完；旧 MCP 延迟插播</td>
 <td style="text-align: left;"><code>BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE</code><br><code>V2V_TAIL_LATENCY_AMPLIFICATION</code></td>
-<td style="text-align: left;">核对 <code>audio_end_ms</code> 与 <code>GenerationFence</code>；OTel 拆解前两大方差阶段</td>
+<td style="text-align: left;">核对营 1 上下游双处理器 <code>item_id</code> 绑定、<code>event_id</code> 去重与 <code>GenerationFence</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L5</code> ↔ Layer 6</strong> Serving 成本</td>
-<td style="text-align: left;">量化后 SER 暴跌；多轮账单暴涨</td>
+<td style="text-align: left;">量化后 SER 暴跌；多轮账单飙升</td>
 <td style="text-align: left;"><code>QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF</code><br><code>QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK</code></td>
-<td style="text-align: left;">跑红线审计与 <code>cached_tokens</code> 核账；声码器末层保 FP16；冻结前缀</td>
+<td style="text-align: left;">跑营 2 <code>redlines_ci.py</code> 与营 1 前缀缓存核账；冻结静态系统提示词</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-4-2">4.2 四项进阶扩展挑战</h3>
-<ol>
-<li><strong>双系统升级</strong>：升级实战一为 <code>Gander</code>（<code>arXiv:2609.08977</code>）式 1 s 小脑 + <code>faster-whisper</code> + 三原语 MCP（<code>context_fetch</code>/<code>memory_search</code>/<code>share</code>）。</li>
-<li><strong>音频偏好对齐</strong>：按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> 用 <code>verl-omni</code>/<code>ms-swift</code> 对实战二权重跑 <code>DAPO</code>/<code>DiffRO</code>/<code>DuplexPO</code>，验证难度过滤与韵律奖励。</li>
-<li><strong>音视频口型同步</strong>：接摄像头与数字人（第 19 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 <code>round(t_ms / 40)</code>，Qwen3-Omni 用 <code>round(t_ms / 80)</code> 交错 <code>[24,20,20]</code>；参照虚拟人漂移分析 <a href="../../figures/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>，按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 <code>[-125, +45] ms</code> 与 EBU R37 紧口型窗 <code>[-60, +40] ms</code>。</li>
-<li><strong>反伪造与水印压测</strong>：嵌入 <code>WavMark</code>/<code>SilentCipher</code>（MIT），经 24 kbps Opus 重编码测 BER，上行串联 <code>AASIST</code> 反伪造门禁。</li>
-</ol>
-<h3 id="sec-4-3">4.3 综合实战反思自检与毕业验收量表</h3>
-<p>完成至少 Stage A–B（或进阶至 Stage C–D）后，按下方六维量化量表逐项自检毕业产物：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（评估维度 / 不通过（Red / Block））"><table>
+<hr />
+<h2 id="sec-4">4. 毕业验收量表、反思自检与延伸导航</h2>
+<h3 id="sec-4-1">4.1 六维毕业验收量表</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（评估维度 / 阻断条件（Red / Block））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">评估维度</th>
-<th scope="col" style="text-align: left;">不通过（Red / Block）</th>
-<th scope="col" style="text-align: left;">达标（Tier-0/1 Pass）</th>
-<th scope="col" style="text-align: left;">生产就绪（Production-Ready）</th>
-<th scope="col" style="text-align: left;">核验产物</th>
+<th scope="col" style="text-align: left;">阻断条件（Red / Block）</th>
+<th scope="col" style="text-align: left;">Tier-0 CPU 达标线</th>
+<th scope="col" style="text-align: left;">生产就绪线（Production-Ready）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>1. 全双工轮次交接与打断回滚</strong></td>
-<td style="text-align: left;">缺失 <code>item_id</code> 绑定或旧 MCP 仍可插播；<code>audio_end_ms</code> 失同步</td>
-<td style="text-align: left;"><code>dry_run_passed=true</code>、<code>stale_mcp_result.status="superseded"</code></td>
-<td style="text-align: left;">真实通话 <code>v2v_ms p95 &lt;= 400 ms</code>、打断停播 <code>p95 &lt;= 250 ms</code>、回馈误停 <code>&lt; 5%</code></td>
-<td style="text-align: left;"><code>tier0_ws1_dry_run.py</code> 与双声道审计 JSON</td>
+<td style="text-align: left;"><strong>1. 双工拓扑与回滚</strong></td>
+<td style="text-align: left;">缺下游 <code>AssistantTurnAssembler</code> 或重复事件误增代际</td>
+<td style="text-align: left;"><code>ws01</code> 5 项单测全绿、<code>barge_in_generation = 1</code>、旧 MCP 判 <code>superseded</code></td>
+<td style="text-align: left;">实机双声道 <code>v2v_ms p95 &lt;= 400 ms</code>、打断停播 <code>&lt;= 250 ms</code>、回馈误停 <code>&lt; 5%</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>2. 客户端声学与回声消除取证</strong></td>
-<td style="text-align: left;">缺 <code>pre_aec_echo</code> 却报合格，或 <code>erle_db &lt; 20 dB</code> 仍放行</td>
-<td style="text-align: left;">合成双声道 <code>erle_db = 21.58</code> 且注入残余 <code>0.030</code> 时判否</td>
-<td style="text-align: left;">实机浏览器/iOS/蓝牙 HFP 三路复测 <code>ERLE &gt;= 20 dB</code> 且留存设备清单</td>
-<td style="text-align: left;"><code>stereo_forensics.py</code> 报告与双声道 WAV</td>
+<td style="text-align: left;"><strong>2. 声学与回声取证</strong></td>
+<td style="text-align: left;">缺 <code>pre_aec_echo</code> 仍报合格，或 <code>300～400 ms</code> 灰区静默丢弃</td>
+<td style="text-align: left;">真实 WAV <code>erle_db &gt;= 20 dB</code> 放行、高回声阻断、灰区 JSON 落盘</td>
+<td style="text-align: left;">浏览器 / iOS / 蓝牙 HFP 三端复测 <code>ERLE &gt;= 20 dB</code> 并归档设备清单</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>3. 数据清洗、声学去重与四层许可</strong></td>
-<td style="text-align: left;">削波计数缺失、混入 <code>CC-BY-NC-4.0</code> 或仅靠 LSH 裸键判重</td>
-<td style="text-align: left;"><code>curation_stats.kept=2</code>、四层台账全核且披露 <code>missed=[1]</code></td>
-<td style="text-align: left;">真实 500 条清单逐条核实有效期/撤回状态并完成 SBOM 审计</td>
-<td style="text-align: left;"><code>curated_bilingual.jsonl</code> 与许可台账</td>
+<td style="text-align: left;"><strong>3. 编解码与四红线 CI</strong></td>
+<td style="text-align: left;">CI 直接硬编码假字典，或放行 <code>vocoder_tail_dtype = "INT4"</code></td>
+<td style="text-align: left;">真实 WAV 探针落盘 JSON 驱动 <code>ws02</code> CI，拦截劣化与 NC 污染候选</td>
+<td style="text-align: left;">独立留出集双语 <code>MER &lt;= 8.0%</code>、改善 <code>&gt;= 1 pp</code>、同面板盲听 <code>CMOS &gt;= -0.05</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>4. 多阶段微调与防遗忘回放</strong></td>
-<td style="text-align: left;">Stage 2 误加载原始基座，或纯文本退化 <code>&gt; 1.5 pp</code></td>
-<td style="text-align: left;"><code>base_mer=0.2105</code> 降至 <code>0.0</code> 且 <code>text_drop_pp=0.8</code></td>
-<td style="text-align: left;">独立留出集双语 <code>MER &lt;= 8.0%</code>、改善 <code>&gt;= 1 pp</code> 且文本退化 <code>&lt;= 1.5 pp</code></td>
-<td style="text-align: left;"><code>qwen25_omni_bilingual_lora.yaml</code> 与留存报告</td>
+<td style="text-align: left;"><strong>4. 清洗、回放与回拼</strong></td>
+<td style="text-align: left;">削波缺失、纯文本退化 <code>&gt; 1.5 pp</code> 或未回拼 Talker 即启 <code>--omni</code></td>
+<td style="text-align: left;"><code>ws03</code> 4 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过</td>
+<td style="text-align: left;">真实 500 条音频逐条核实有效期与撤回状态，合并权重三塔通过 <code>vllm serve</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>5. 四红线与异构量化伪影防线</strong></td>
-<td style="text-align: left;"><code>vocoder_tail_dtype="INT4"</code> 或 <code>ser_drop_pp &gt; 2.0</code> 仍批准</td>
-<td style="text-align: left;">拦截 <code>blocked_candidate</code> 并区分附录 B <code>1.5 pp</code> 严线</td>
-<td style="text-align: left;"><code>RTF_hop &lt; 0.70</code>、<code>TTFA p95 &lt;= 400 ms</code>、<code>SI-SDR</code> 跌落 <code>&lt;= 1.5 dB</code>、水印存活</td>
-<td style="text-align: left;"><code>audit_four_red_lines.py</code> 与 Prometheus 抓取</td>
+<td style="text-align: left;"><strong>5. 流式、水印与急停</strong></td>
+<td style="text-align: left;">4-stage RVQ 水印洗白未检出，或语音急停替代硬件按钮</td>
+<td style="text-align: left;"><code>ws04</code> 5 项单测全绿、<code>RTF_hop &lt; 0.70</code>、潜空间水印存活、超净空拦截</td>
+<td style="text-align: left;">真实多路并发 Prometheus 监控达标，安全急停保留独立 ISO 13850 硬件回路</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>6. 认识论边界与未测项诚实披露</strong></td>
-<td style="text-align: left;">把合成测试结果宣称为“真人通话/实机硬件已通过”</td>
-<td style="text-align: left;"><code>hardware_playback</code> 等三项均保留 <code>"unverified"</code></td>
-<td style="text-align: left;">四类记录（合成/回放/真人/辅助技术）分离归档并注明删除责任人与期限</td>
-<td style="text-align: left;">复跑签收单与实验日志</td>
+<td style="text-align: left;"><strong>6. 认识论边界披露</strong></td>
+<td style="text-align: left;">把离线仿真宣称为实机硬件或真人对话已通过</td>
+<td style="text-align: left;">报告明确将 <code>hardware_playback</code> 等三项标为 <code>"unverified"</code></td>
+<td style="text-align: left;">合成、硬件回放、真人会话与辅助技术四类记录分离归档并注明保留期限</td>
 </tr>
 </tbody>
 </table></div>
-<p>在提交毕业复盘前，建议用自己的实测输出书面回答以下 4 个反思问题（每题 2～3 句）：</p>
+<h3 id="sec-4-2">4.2 毕业复盘四问</h3>
+<p>完成 4 营实跑后，结合各营 JSON 输出书面回答以下四个问题（每题 2～3 句）：</p>
 <ol>
-<li><strong>近似检索与污染漏检（回锚 <code>Ch 11</code>）</strong>：为什么 <code>recall_probe</code> 中精确 Jaccard 同为 <code>6/8</code> 的两个探针会出现 <code>missed: [1]</code>？在真实评测集防污染流水线中，为何必须保留精确集合复核并单独报告各留出集的漏检数？</li>
-<li><strong>字符比例截断与混说漂移（回锚 <code>Ch 10</code> / <code>Ch 15</code>）</strong>：<code>PhantomRollbackController</code> 用 <code>len(text) * (played_ms / total_ms)</code> 估算已播文本，在哪些中英混说或语速突变的 TTS 场景会严重漂移？换成词级时间戳后还需要绑定哪些标识？</li>
-<li><strong>Talker 分片与 <code>ENABLE_AUDIO_OUTPUT=0</code>（回锚 <code>Ch 3</code> / <code>Ch 13</code> / <code>Ch 14</code>）</strong>：为什么单卡/ZeRO-3 微调必须设置 <code>ENABLE_AUDIO_OUTPUT=0</code>，而这一开关又为什么会导致 §3.4 的 <code>vllm serve --omni</code> 缺失语音输出能力？发布前应如何二选一闭环？</li>
-<li><strong>合成门禁与认识论边界（回锚 <code>Ch 22</code>）</strong>：当 <code>audit_samples</code> 返回 <code>simulation.passed = true</code> 时，哪三项现实维度仍然严格处于 <code>"unverified"</code>？如果只看 <code>approved = true</code> 而不看 <code>workshop_plus_appendix_ser</code>，会漏掉哪一条更严格的发布约束？</li>
+<li><strong>双处理器与词级时间戳（回锚 <code>Ch 10</code>）</strong>：为何单靠 LLM 上游处理器无法捕获真实流式回复，以及在中英混说语速波动时，词级时间戳相比按字符比例截断解决了什么漂移？</li>
+<li><strong>近似 LSH 漏检与四层许可（回锚 <code>Ch 11</code>）</strong>：营 3 <code>recall_probe</code> 中精确 Jaccard 同为 <code>6/8</code> 的探针为何仍会出现 <code>missed = [1]</code>，在生产防污染流水线中应如何配合精确复核？</li>
+<li><strong>文本回放与 Talker 回拼（回锚 <code>Ch 12</code> / <code>HB-03</code>）</strong>：营 3 微型实验中 0% 与 50% 文本回放为何呈现截然不同的纯文本留存曲线，以及启用 <code>ENABLE_AUDIO_OUTPUT=0</code> 后发布全双工语音模型必须补齐哪一步？</li>
+<li><strong>物理安全与评测红线（回锚 <code>Ch 15–16</code> / <code>Ch 22</code>）</strong>：为何高带扩频水印在 4-stage RVQ 重编码后崩溃而潜空间子带水印存活，以及车间语音急停为何只能作为 ISO 13850 硬件急停的辅助通道？</li>
 </ol>
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>训练与 RL 源码见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>；Serving、端侧与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>；338 道零 GPU 练习、18 段真实音频母源 / 112 段对照 WAV 与 14 枚离线交互工具（Lab 1～6 + 8 枚微模拟器）见 <a href="05_exercises_audio_and_labs.html">HB-05</a>；榜单与 268 仓四层许可总账（<code>L01</code>–<code>L29</code>）见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
-<li>对应正文：<a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>、<a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>、<a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>、<a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>、<a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>、<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a>；双工回放与复跑记录见 <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>。</li>
-<li>核心验收原理图：VAD 施密特滞回边界 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>、多流 SFT 掩码与防遗忘 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>、生成式降噪伪影边界 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>。</li>
+<li>实战代码总入口：<a href="../../workshops/README.md"><code>workshops/README.md</code></a> 与共享音频解析夹具 <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>。</li>
+<li>同系列研究手册：编解码见 <a href="01_codecs_and_tokenizers.html">HB-01</a>、训练与 RL 见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>、Serving 与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>、练习与 14 枚交互工具见 <a href="05_exercises_audio_and_labs.html">HB-05</a>、榜单与四层许可总账见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
+<li>核心对应正文：<a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>、<a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>、<a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>、<a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>、<a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>、<a href="../16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a>、<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a> 与 <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>。</li>
+<li>配套交互实验台与图示：<a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 双工延迟与打断</a>、<a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 量化显存与声码器失真</a>、VAD 施密特滞回 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>、多流 SFT 防遗忘 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>、生成式降噪伪影 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>。</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
     </footer>
   </main>
   </div>
@@ -1898,5 +625,6 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <script defer src="../assets/glossary_data.js"></script>
 <script defer src="../assets/site.js"></script>
 <script defer src="../site_search.js"></script>
+<script defer src="../assets/v2_shell_enhancer.js"></script>
 </body>
 </html>

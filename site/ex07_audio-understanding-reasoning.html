@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">全部 23 份习题册</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a></li>
+<li><a href="ex01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></li>
+<li><a href="ex04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a></li>
+<li><a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html" class="active">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
+<li><a href="ex10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a></li>
+<li><a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a></li>
+<li><a href="ex21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a></li>
+<li><a href="ex22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/ex07_audio-understanding-reasoning.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 独立习题册 / 习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</span>
+      <span class="lang-pill">
+        <a href="../site_en/ex07_audio-understanding-reasoning.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>配套习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</h1>
+<blockquote>
+<p>本文档为 <a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a> 的独立配套习题与零 GPU 分层解析（共 <strong>16</strong> 道题：E07-01 ～ E07-16）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<ul>
+<li><strong>返回主干正文</strong>：<a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></li>
+<li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch07</code></li>
+<li><strong>运行全章实验核</strong>：<code>.venv/bin/python scripts/omni_lab.py run ch07 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-7-6-3">7.6.3 本章 16 道零 GPU 动手练习（核心 5 题 + 拓展 11 题）</h3>
+<blockquote>
+<p><strong>Omni-Mini 路线定位提示</strong>：本章聚焦离线通用音频理解、声学推理与机理诊断，不单独设 <code>Omni-Mini</code> 实操站；若你正沿全书 9 站零 GPU 实操流水线推进，完成<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章站 5</a> 后可直接跳往<a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章站 6</a> 搭建全双工实时通话与打断状态机，概念主线则照常顺读<a href="08_music-sfx-av-generation.html">第 8 章</a>。</p>
+</blockquote>
+<p>在仓库根目录推荐统一通过 <code>omni_lab.py</code> 执行单题分步追踪或全章复现，普通笔记本 CPU 约 <code>0.36 s</code> 即可完成全部 16 题校验；小注：底层直接模块路径为 <code>.venv/bin/python -m codes.chapters.ch07.chapter07_experiments</code>（算法核位于 <code>codes/chapters/ch07/core/</code>）：</p>
+<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py run E07-01 --trace
+.venv/bin/python scripts/omni_lab.py run ch07
+.venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio --check
+</code></pre>
+<p>正文展开覆盖五大主干公式的 <strong>5 道核心练习</strong>（<code>E07-01</code>、<code>E07-05</code>、<code>E07-09</code>、<code>E07-10</code>、<code>E07-11</code>），其余 <strong>11 道拓展与前沿挑战题</strong>按顺排编号分组折叠，全部 16 个锚点与 CLI 命令一一对应。</p>
+<p><a id="e07-01"></a></p>
+<h4 id="e07-01-heading">E07-01 <code>[核心 · 纸笔]</code>：CLAP 对称 InfoNCE 手算与正交退化极限</h4>
+<p><strong>先凭直觉猜</strong>：当 $B=4$ 组音频和文本两两完全正交（余弦全为 <code>0</code>）时，无论温度 $T_{\mathrm{temp}}$ 调成 <code>0.07</code> 还是 <code>10.0</code>，InfoNCE 损失会随温度变化，还是锁死在一个只与 $B$ 有关的常数上？</p>
+<p>设 $B=2$，单位化音频嵌入 $\hat{\mathbf{a}}_1=(1,0)^\top,\ \hat{\mathbf{a}}_2=(0,1)^\top$，单位化文本嵌入 $\hat{\mathbf{t}}_1=(0.8,0.6)^\top,\ \hat{\mathbf{t}}_2=(0.6,0.8)^\top$，温度 $T_{\mathrm{temp}}=0.5$。按式 (7-1) 手算音到文损失、文到音损失、总损失 $\mathcal{L}_{\mathrm{CLAP}}$ 及单批估计值 $\ln B-\mathcal{L}_{\mathrm{CLAP}}$；并求 $B=4$ 严格正交（$S_{ij}\equiv 0,\ T_{\mathrm{temp}}=0.07$）时的精确损失值。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>先算 $2\times 2$ 余弦矩阵 $\mathbf{S}=\hat{\mathbf{A}}\hat{\mathbf{T}}^\top$；化简 $-\ln\frac{e^a}{e^a+e^b}=\ln(1+e^{-(a-b)})$ 只依赖对数几率差。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>内积得 $S_{11}=S_{22}=0.8,\ S_{12}=S_{21}=0.6$；除以 $T_{\mathrm{temp}}=0.5$ 得 $L_{11}=1.6,\ L_{12}=1.2$（差 <code>0.4</code>）。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>双向损失相等：$\mathcal{L}_{a\to t}=\mathcal{L}_{t\to a}=\mathcal{L}_{\mathrm{CLAP}}=\ln(1+e^{-0.4})\approx\mathbf{0.513015\ \mathrm{nats}}$，单批互信息估计为 $\ln 2-0.513015=\mathbf{0.180132\ \mathrm{nats}}$。正交 $B=4$ 时所有 $L_{ij}=0$，损失精确等于 $\ln 4\approx\mathbf{1.386294\ \mathrm{nats}}$（误差 <code>0.0</code>）。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>拓展练习：E07-02 ～ E07-04（CLAP 超球面梯度、零样本近义边距与 SED 池化裂痕）</summary>
+<p><a id="e07-02"></a></p>
+<h4 id="e07-02-heading">E07-02 <code>[拓展 · 零 GPU]</code>：CLAP 超球面解析梯度核验与温度锐度扫参</h4>
+<p>在 <code>chapter07_experiments.py</code>（种子 <code>2026</code>，$5\times 6$ 随机矩阵，$T_{\mathrm{temp}}=0.07$）上按式 (7-2) 以步长 $10^{-6}$ 中心有限差分核验音频嵌入切空间梯度与温度梯度，并在对齐 $4\times 4$ 批上比较 $T_{\mathrm{temp}}\in\{0.02,0.07,0.50\}$ 的损失。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>球面切向梯度与单位向量 $\hat{\mathbf{a}}_i$ 内积必为零，因此须减去径向投影 $(\mathbf{g}^\top\hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>验证 $(\mathbf{g}_{\hat{\mathbf{a}},i}-(\mathbf{g}_{\hat{\mathbf{a}},i}^\top\hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i)^\top\hat{\mathbf{a}}_i\equiv 0$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>音频嵌入梯度最大误差 <strong><code>1.62e-9</code></strong>，温度标量梯度误差 <strong><code>3.75e-8</code></strong>；三档温度损失依次为 $T_{\mathrm{temp}}=0.02\to\mathbf{0.000000}$、$0.07\to\mathbf{0.000011}$、$0.50\to\mathbf{0.364548}\ \mathrm{nats}$。</p>
+</details>
+<p><a id="e07-03"></a></p>
+<h4 id="e07-03-heading">E07-03 <code>[拓展 · 零 GPU]</code>：零样本六类声学概念检索与近义混淆边距</h4>
+<p>在 $\mathbb{R}^{12}$ 构造 6 个声学原型（其中警笛混入警报方向 $\mathbf{t}_6=0.85\mathbf{q}_6+0.35\mathbf{q}_1$），音频叠标准差 <code>0.18</code> 高斯噪声（$T_{\mathrm{temp}}=0.07$）。手算无噪时警笛与警报原型余弦，并按式 (7-3) 核验零样本 Top-1、双向 Recall@1 与最小/平均边距。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>正交基满足 $\mathbf{q}_1\perp\mathbf{q}_6$，故 $\|\mathbf{t}_6\|_2=\sqrt{0.85^2+0.35^2}$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>无噪固有余弦为 $0.35/\sqrt{0.845}\approx\mathbf{0.3808}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>Top-1 与双向 Recall@1 均为 <strong><code>1.0000</code></strong>；六类平均边距 <strong><code>0.6341</code></strong>，最小边距被警报与警笛压低至 <strong><code>0.3608</code></strong>。</p>
+</details>
+<p><a id="e07-04"></a></p>
+<h4 id="e07-04-heading">E07-04 <code>[拓展 · 纸笔]</code>：片段级音频标签 mAP 与帧级事件检测 SED 的割裂</h4>
+<p>6 段各 40 帧音频（前 4 段事件区间 $[6,14),[18,28),[24,30),[4,10)$，后 2 段负例），帧级模型在事件帧输出 <code>0.85</code>、其余 <code>0.12</code>（阈值 <code>0.5</code>）。对比逐帧预测与全局最大池化再广播回帧级的片段 AP、帧级 F1 与帧级 IoU。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>F1 与 IoU 的分母均不包含真负例 <code>TN</code>。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>真实正例总帧数 $8+10+6+6=\mathbf{30}$；广播后 4 段全判正例共 <code>160</code> 帧（<code>TP=30, FP=130, FN=0</code>）。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>两者片段 <code>AP</code> 均为 <strong><code>1.0000</code></strong>；逐帧预测 F1 与 IoU 为 <code>1.0000</code>，全局最大池化广播后跌至 $\mathrm{F1}=60/190\approx\mathbf{0.3158}$、$\mathrm{IoU}=30/160=\mathbf{0.1875}$。</p>
+</details>
+</details>
+<p><a id="e07-05"></a></p>
+<h4 id="e07-05-heading">E07-05 <code>[核心 · 零 GPU]</code>：时序顺序盲诊断（$A\to B$ 对比 $B\to A$）</h4>
+<p><strong>先凭直觉猜</strong>：前半段录音是“男声 → 女声”，后半段完全反过来变成“女声 → 男声”，但把两半段各自做时间平均池化后，它们的余弦相似度会接近 <code>0</code> 还是直接等于 <code>1.0</code>？</p>
+<p>将配套音轨 <code>ch07_temporal_order_ab_vs_ba.wav</code>（$2.4\ \mathrm{s}, 16\ \mathrm{kHz}$）沿中点拆为前半段（<code>0.10–0.55 s</code> 真实男声→<code>0.65–1.10 s</code> 真实女声）与后半段（<code>1.30–1.75 s</code> 女声→<code>1.85–2.30 s</code> 男声）。依据式 (7-4) 解释全局均值池化余弦为何趋近 <code>1.0</code>，并在 STFT（窗长 <code>400</code>、帧移 <code>160</code>）上核验池化余弦、保序展平余弦及低频（<code>350–1200 Hz</code>）减高频（<code>&gt;=2000 Hz</code>）的能量质心时差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>沿时间求和再求均值满足加法交换律，两半段只是帧序列顺序置换。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>由式 (7-4) $\bar{\mathbf{x}}_{A\to B}=\bar{\mathbf{x}}_{B\to A}$，全局池化抹去帧下标。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>全局均值池化余弦高达 <strong><code>1.000000</code></strong>，保序展平余弦骤降至 <strong><code>0.2757</code></strong>；男女声先后对调后两频带质心时差发生显著偏移：前半 <strong><code>-0.1063 s</code></strong>、后半 <strong><code>-0.0154 s</code></strong>。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>拓展练习：E07-06 ～ E07-08（脉冲计数塌陷、SER 韵律提取与跨语料 z-norm）</summary>
+<p><a id="e07-06"></a></p>
+<h4 id="e07-06-heading">E07-06 <code>[拓展 · 纸笔]</code>：高速重复瞬态脉冲在低帧率池化下的计数塌陷</h4>
+<p>100 Hz 包络含 5 次高斯脉冲（间隔 $\Delta t=110\ \mathrm{ms}$，脉宽 $35\ \mathrm{ms}$），平均池化至 $\{100,50,12.5,3\}\ \mathrm{Hz}$ 后统计高于峰值 <code>35%</code> 的局部极大值个数。估算每峰谷周期两帧的参考帧率，并核验四档检出数。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>参考帧移 $\Delta t/2=55\ \mathrm{ms}$，对应帧率 $2/0.110\approx 18.18\ \mathrm{Hz}$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>四档非重叠均值池化步长依次为 <code>1, 2, 8, 33</code> 帧（<code>10 / 20 / 80 / 330 ms</code>）。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>四档检出脉冲数依次为 <strong><code>5, 5, 2, 1</code></strong>（真值 <code>5</code>）；一旦步长超半周期 <code>55 ms</code>，波谷被填平且下游大模型无法复原。</p>
+</details>
+<p><a id="e07-07"></a></p>
+<h4 id="e07-07-heading">E07-07 <code>[拓展 · 零 GPU]</code>：三段受控 SER 试听音轨的声学韵律物理量提取</h4>
+<p>对共享导出增益（<code>0.55</code>）的三段真实人声 SER 音轨按式 (7-5) 提取 $\bar{f}_0$、语速、停顿占比、活跃帧谱质心与 $\mathrm{Jitter}_{\mathrm{rel}}$（窗 <code>512</code>、帧移 <code>160</code>、活跃门限 <code>-18 dB</code>），核对三者物理指纹差异。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>高唤醒对应高 $\bar{f}_0$、高语速与高谱质心；犹豫态对应高停顿占比。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>运行 <code>chapter07_experiments.py</code> 核对 <code>E07-07</code> 与 §7.3.1 表格。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>激动音轨 $\bar{f}_0=\mathbf{197.03\ \mathrm{Hz}}$、语速 <code>5.83 Hz</code>、谱质心 <code>685.3 Hz</code>、停顿 <code>0.114</code>；平静音轨 <code>93.57 Hz</code> / <code>2.92 Hz</code> / <code>665.2 Hz</code> / <code>0.342</code>；犹豫音轨 <code>97.52 Hz</code>、停顿占比 <strong><code>0.570</code></strong>、$\mathrm{Jitter}_{\mathrm{rel}}=\mathbf{0.0607}$。</p>
+</details>
+<p><a id="e07-08"></a></p>
+<h4 id="e07-08-heading">E07-08 <code>[拓展 · 零 GPU]</code>：SER 类别不平衡下的跨语料偏移与说话人 z-norm 修复</h4>
+<p>4 类情感不平衡测试集（中性 <code>180</code>、高兴 <code>60</code>、愤怒 <code>45</code>、悲伤 <code>45</code>，共 <code>330</code> 条）施加仿射域偏移后运行 <code>E07-08</code>。手算全猜中性的 WA 与 UA，并对比源域、裸迁移与域内 z-norm 后的 WA 与 UA。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>仿射变换 $x'=sx+b$（$s>0$）经 z-norm 后精确还原为 $(x-\mu)/\sigma$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>全猜中性得 $\mathrm{WA}=180/330\approx\mathbf{0.5455}$，而 $\mathrm{UA}=1/4=\mathbf{0.2500}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>源域 <code>WA=0.9152, UA=0.8875</code>；裸迁移跌至 <code>WA=0.6970, UA=0.7042</code>（UA 降 <code>18.33 pp</code>）；域内 z-norm 免重训恢复至 <strong><code>WA=0.9152, UA=0.8819</code></strong>。</p>
+</details>
+</details>
+<p><a id="e07-09"></a></p>
+<h4 id="e07-09-heading">E07-09 <code>[核心 · 纸笔]</code>：反讽语音中文本捷径翻转的临界权重阈值</h4>
+<p><strong>先凭直觉猜</strong>：声音里愤怒的优势边距是 <code>3.2</code>，字面褒义的误导边距更大（<code>4.0</code>），那么当声文各占五五开（$\alpha=0.5$）时，模型会听信声音还是被字面带偏？</p>
+<p>设愤怒反讽三分类（<code>0</code> 愤怒、<code>1</code> 高兴、<code>2</code> 中性）的声学对数几率为 $\mathbf{z}_{\mathrm{aud}}=(2.4,-0.8,0.2)^\top$，文本字面为 $\mathbf{z}_{\mathrm{txt}}=(-1.0,3.0,0.1)^\top$，融合为 $\mathbf{z}(\alpha)=(1-\alpha)\mathbf{z}_{\mathrm{aud}}+\alpha\mathbf{z}_{\mathrm{txt}}$。按式 (7-6) 手算临界翻转权重 $\alpha^*$，并给出 $\alpha\in\{0.35,0.50,0.70\}$ 时的融合向量与预测类别。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>分别算出声学类 0 领先类 1 的边距 $\Delta_a$ 与文本类 1 反超类 0 的边距 $\Delta_t$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>$\Delta_a=2.4-(-0.8)=3.2$，$\Delta_t=3.0-(-1.0)=4.0$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>临界翻转点 $\alpha^*=3.2/7.2=\mathbf{4/9\approx 0.4444}$。$\alpha=0.35$ 得 $(\mathbf{1.21},\ 0.53,\ 0.165)$ 判类 <code>0</code>（正确）；$\alpha=0.50$ 得 $(0.70,\ \mathbf{1.10},\ 0.15)$ 误判类 <code>1</code>；$\alpha=0.70$ 得 $(0.02,\ \mathbf{1.86},\ 0.13)$ 高置信误判类 <code>1</code>。</p>
+</details>
+<p><a id="e07-10"></a></p>
+<h4 id="e07-10-heading">E07-10 <code>[核心 · 推导]</code>：长声学思维链中的音频注意力质量衰减</h4>
+<p><strong>先凭直觉猜</strong>：音频前缀固定 <code>200</code> 个键，思维链写到第 <code>500</code> 个文字 token 时，若按单纯个数比音频还应占 <code>200/700 ≈ 28.6%</code>——叠加文本亲和与自回声后，你猜实际音频注意力还会剩超过 <code>10%</code>，还是暴跌到 <code>1%</code> 左右？</p>
+<p>采用本章统一标定参数 $T_a=200,\ \Delta_{\mathrm{mod}}=1.6,\ \lambda_{\mathrm{echo}}=0.004$，按式 (7-7) 手算 $s=20$ 与 $s=500$ 的单步音频注意力 $A_{\mathrm{aud}}(s)$，并对照脚本核验 $L_{\mathrm{cot}}\in\{0,20,60,120,250,500\}$ 上的全链平均 $\bar{A}_{\mathrm{aud}}$ 与末端单步 $A_{\mathrm{aud}}$。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>分母竞争项为 $s\exp(1.6+0.004s)$；$s=500$ 时 $e^{3.6}\approx 36.5982$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>$s=20$ 时竞争项 $20 e^{1.68}\approx 107.31\Rightarrow A_{\mathrm{aud}}(20)\approx\mathbf{0.6508}$；$s=500$ 时竞争项 $500 e^{3.6}\approx 18{,}299.1\Rightarrow A_{\mathrm{aud}}(500)\approx\mathbf{0.0108}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>随 $L_{\mathrm{cot}}\in\{0,20,60,120,250,500\}$ 递增，全链均值 $\bar{A}_{\mathrm{aud}}$ 为 <code>[1.0000, 0.7964, 0.5791, 0.4114, 0.2496, 0.1381]</code>，末端单步 $A_{\mathrm{aud}}$ 为 <code>[1.0000, 0.6508, 0.3461, 0.1723, 0.0561, 0.0108]</code>——末端仅剩 <code>1.08%</code> 时，结论已完全脱离声音。</p>
+</details>
+<p><a id="e07-11"></a></p>
+<h4 id="e07-11-heading">E07-11 <code>[核心 · 推导]</code>：朴素长思维链倒置扩展对比 MGRD 正向扩展</h4>
+<p><strong>先凭直觉猜</strong>：把不加锚定的思维链从 <code>40</code> token 一口气拉长 <code>10</code> 倍到 <code>400</code> token，问答准确率会小幅回落几个百分点，还是反倒跌得比 <code>0</code> token 不思考（<code>58%</code>）还要差？</p>
+<p>严格沿用 <code>E07-10</code> 与式 (7-7) 的同一组标定参数（$T_a=200,\ \Delta_{\mathrm{mod}}=1.6,\ \lambda_{\mathrm{echo}}=0.004$），按式 (7-8) 取 $p_{\mathrm{ideal}}(L)=0.58+0.34(1-e^{-L/45})$、$p_{\mathrm{surr}}=0.42$ 与 MGRD 保底 $g_{\mathrm{MGRD}}(L)=\max(\bar{A}_{\mathrm{aud}}(L),0.78)$，在 $L_{\mathrm{cot}}\in\{0,20,40,60,100,200,400\}$ 上评估准确率。手算 $L=400$ 处 MGRD 准确率，并求出朴素 TSR 峰值位置 $L^*$、倒置跌落幅度与 MGRD 净增益。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>在 $L=400$ 处 $e^{-400/45}\approx 0.000138$，且 $\bar{A}_{\mathrm{aud}}(400)\lt 0.78$，故 $g_{\mathrm{MGRD}}(400)=0.78$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>$p_{\mathrm{ideal}}(400)\approx 0.91995$，代入式 (7-8) 得 $0.78\times 0.91995+0.22\times 0.42=\mathbf{0.8100}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>朴素 TSR 链在粗网格采样点 <strong>$L=40$ token</strong> 取最大采样值 <strong><code>0.6613</code></strong>（式 (7-8) 精确离散解析峰位于 $L^*=44$，<code>0.6617</code>），至 $L=400$ 反跌至 <strong><code>0.5044</code></strong>（较粗网格采样峰倒置下跌 <strong><code>-15.69 pp</code></strong>）；MGRD 稳定爬升至 <strong><code>0.8100</code></strong>，相对朴素长链净胜 <strong><code>+30.55 pp</code></strong>（按未舍入原值）。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>拓展练习：E07-12 ～ E07-16（MGRD 双门控过滤与 §7.5 机理可解释性挑战）</summary>
+<p><a id="e07-12"></a></p>
+<h4 id="e07-12-heading">E07-12 <code>[拓展 · 纸笔]</code>：★ 概念级 MGRD 声学锚定轨迹过滤器</h4>
+<p>20 条候选思维链中 12 条答对（含 7 条高锚定 <code>0.88,0.84,0.79,0.76,0.91,0.72,0.82</code> 与 5 条低锚定捷径 <code>0.21,0.34,0.18,0.42,0.29</code>）、8 条答错。门限 $\theta_g=0.65$ 时对比朴素筛选与 MGRD 双门控的保留数与平均锚定度。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>MGRD 为“答对且 $g\ge 0.65$”的与门过滤。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>7 条高锚定之和 <code>5.72</code>，5 条捷径之和 <code>1.44</code>。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>朴素保留 12 条、均值 <code>7.16/12 = 0.5967</code>；MGRD 剔除 5 条捷径保留 7 条、均值跃升至 <code>5.72/7 =</code> <strong><code>0.8171</code></strong>（净升 <strong><code>+0.2204</code></strong>）。</p>
+</details>
+<p><a id="e07-13"></a></p>
+<h4 id="e07-13-heading">E07-13 <code>[挑战 ★ · 机理实验]</code>：12 层岭回归线性探针与深层说话人重现</h4>
+<p>在 12 层合成特征（$N=240, d=24, \lambda=0.5$）上按式 (7-9) 运行 <code>E07-13</code>，找出声学、韵律、音素与语义峰值层并核验说话人 U 形重现幅度。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>格拉姆矩阵加 $\lambda\mathbf{I}_d$ 后特征值严格 $\ge\lambda>0$，保证闭式解唯一。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>运行 <code>chapter07_experiments.py</code> 读取 5 条逐层曲线峰值。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>峰值层依次为声学 <strong>L2</strong>、韵律 <strong>L6</strong>、音素 <strong>L7</strong>、语义 <strong>L11</strong>；说话人呈 U 形重现：<code>L1 0.8452 → L7 0.2262 → L12 0.6429</code>（回升 <strong><code>+0.4167</code></strong>）。</p>
+</details>
+<p><a id="e07-14"></a></p>
+<h4 id="e07-14-heading">E07-14 <code>[挑战 ★ · 机理实验]</code>：Logit Lens 收敛与 LatentLens 声音幻觉诊断</h4>
+<p>① 按式 (7-10) 运行 6 层 Logit Lens 核验 Top-1 轨迹与 KL 收敛；② 8 帧音频仅第 2～4 帧（0-based）为警报 <code>(0.88,0.04,0.04,0.04)</code>，余 5 帧为背景 <code>(0.10,0.10,0.10,0.70)</code>，注意力权重 <code>(0.04,0.06,0.28,0.32,0.20,0.05,0.03,0.02)</code>，幻觉输出 $\mathbf{p}_{\mathrm{dec}}=(0.08,0.07,0.80,0.05)$，手算警报帧注意力总量、$\mathbf{q}_{\mathrm{att}}$ 及与 $\mathbf{p}_{\mathrm{dec}}$ 的余弦并核验 JSD。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>索引 2～4 帧注意力之和为 <code>0.80</code>，其余 5 帧之和为 <code>0.20</code>。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>$\mathbf{q}_{\mathrm{att}}=0.80(0.88,0.04,0.04,0.04)+0.20(0.10,0.10,0.10,0.70)=(0.724,0.052,0.052,0.172)$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>Logit Lens Top-1 为 <code>[1,1,0,0,0,0]</code>，KL 由 <code>4.1672</code> 降至 <code>0.0</code>；LatentLens 真实帧注意力 <strong><code>0.8000</code></strong>，但对齐余弦仅 <strong><code>0.1848</code></strong>、JSD 高达 <strong><code>0.3642 nats</code></strong>。</p>
+</details>
+<p><a id="e07-15"></a></p>
+<h4 id="e07-15-heading">E07-15 <code>[挑战 ★ · 机理实验]</code>：因果激活修补与精确间接效应 $\mathrm{IE}(l)$ 定位</h4>
+<p>在 6 层音频残差回路上按式 (7-11) 运行 <code>E07-15</code>，证明干净等于受损时 $\mathrm{IE}(l)\equiv 0$、末层覆写 $\mathrm{IE}_{\mathrm{norm}}(L)=1$，并用差分 $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ 锁定核心因果写入层。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>累积曲线末层必然为 <code>1.0</code>，真实写入层对应相邻层最大跳变。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>$m_{\mathrm{clean}}=+1.9693,\ m_{\mathrm{corrupt}}=-1.3541$（总差 <code>3.3234</code>）。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>归一化恢复度为 <code>[0.0246, 0.0546, 0.7191, 0.9346, 0.9646, 1.0000]</code>，第 3 层边际骤跳 <strong><code>+0.6645</code></strong> 锁定为核心写入层；退化自检误差 <code>0.0</code>。</p>
+</details>
+<p><a id="e07-16"></a></p>
+<h4 id="e07-16-heading">E07-16 <code>[挑战 ★ · 机理实验]</code>：AudioSAE 幻觉钳制与 SARSteer 正交安全投影</h4>
+<p>① 按式 (7-12)～(7-13) 在 8 维空间训练 20 维 SAE 并以 $\alpha=-0.15$（$\gamma=1.15$）钳制幻觉潜元；② 设良性安全子空间 $\mathbf{Q}_{\mathrm{safe}}=\mathbf{I}_{8\times 3}$，原始拒答向量 $\mathbf{v}_{\mathrm{ref}}=(0.55,0.35,0.20,0.70,0.20,0.10,0,0)^\top$，手算朴素单位引导与 SARSteer 正交投影在良性子空间的漂移。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<p>$\|\mathbf{v}_{\mathrm{ref}}\|_2=\sqrt{1.005}\approx 1.0025$，前 3 维模长 $\sqrt{0.465}\approx 0.6819$。</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>$(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)\mathbf{v}_{\mathrm{ref}}$ 直接将前 3 维安全分量归零。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>AudioSAE 达 $R^2=\mathbf{0.9628},\ L_0=\mathbf{3.638},\ \mathrm{MCC}=\mathbf{0.9660}$，幻觉触发率由 <code>1.000</code> 降至 <strong><code>0.050</code></strong>（降 <strong><code>95.0%</code></strong>）且干净语音 <code>1.000</code> 零损；SARSteer 将良性子空间漂移从 <code>0.6819/1.0025=</code> <strong><code>0.6802</code></strong> 精确归零至 <strong><code>0.000000</code></strong>。</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="习题册翻页"><a href="ex06_multistream-omni-architectures.html">← 习题册 · 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="ex08_music-sfx-av-generation.html">习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

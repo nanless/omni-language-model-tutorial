@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html" class="active">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex07_audio-understanding-reasoning.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</span>
+      <span class="lang-pill">
+        <a href="../site/ex07_audio-understanding-reasoning.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a> (<strong>16</strong> exercises: <code>E07-01–E07-16</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch07</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch07 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-7-6-3">7.6.3 16 Zero-GPU Hands-On Exercises (5 Core + 11 Extended)</h3>
+<p>Run both commands from the repository root to reproduce all 16 deterministic labs (<code>codes/chapters/ch07/core/</code>) in <code>~0.36 s</code> on CPU and verify all 6 WAV tracks:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch07.chapter07_experiments
+.venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio --check
+</code></pre>
+<p>The <strong>5 core exercises</strong> (<code>E07-01</code>, <code>E07-05</code>, <code>E07-09</code>, <code>E07-10</code>, <code>E07-11</code>) appear inline, while the <strong>11 extended and advanced exercises</strong> sit in ordered drawers preserving monotonic anchors <code>E07-01..E07-16</code>.</p>
+<p><a id="e07-01"></a></p>
+<h4 id="e07-01-heading">E07-01 <code>[Core · Paper]</code>: Symmetric CLAP InfoNCE Hand Calculation &amp; Orthogonal Limit</h4>
+<p>Let $B=2$, $\hat{\mathbf{a}}_1=(1,0)^\top,\ \hat{\mathbf{a}}_2=(0,1)^\top$, $\hat{\mathbf{t}}_1=(0.8,0.6)^\top,\ \hat{\mathbf{t}}_2=(0.6,0.8)^\top$, and $T_{\mathrm{temp}}=0.5$. Compute audio-to-text loss, text-to-audio loss, total $\mathcal{L}_{\mathrm{CLAP}}$, and single-batch MI estimate $\ln B-\mathcal{L}_{\mathrm{CLAP}}$ via Eq. (7-1); then compute exact loss for orthogonal $B=4$ ($S_{ij}\equiv 0,\ T_{\mathrm{temp}}=0.07$).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Compute $2\times 2$ cosine matrix $\mathbf{S}=\hat{\mathbf{A}}\hat{\mathbf{T}}^\top$, then simplify $-\ln\frac{e^a}{e^a+e^b}=\ln(1+e^{-(a-b)})$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$S_{11}=S_{22}=0.8,\ S_{12}=S_{21}=0.6$; dividing by $T_{\mathrm{temp}}=0.5$ gives $L_{11}=1.6,\ L_{12}=1.2$ (gap <code>0.4</code>).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Both directions equal $\mathcal{L}_{\mathrm{CLAP}}=\ln(1+e^{-0.4})\approx\mathbf{0.513015\ \mathrm{nats}}$, giving single-batch MI estimate $\ln 2-0.513015=\mathbf{0.180132\ \mathrm{nats}}$. Orthogonal $B=4$ yields exact $\ln 4\approx\mathbf{1.386294\ \mathrm{nats}}$ (<code>0.0</code> error).</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: E07-02 to E07-04 (CLAP Hypersphere Gradients, Zero-Shot Margins & SED Pooling Rift)</summary>
+<p><a id="e07-02"></a></p>
+<h4 id="e07-02-heading">E07-02 <code>[Extended · Zero-GPU]</code>: CLAP Analytic Hypersphere Gradients &amp; Temperature Sweep</h4>
+<p>In <code>chapter07_experiments.py</code> (seed <code>2026</code>, $5\times 6$ random matrices, $T_{\mathrm{temp}}=0.07$), verify Eq. (7-2) tangent audio and temperature gradients against $10^{-6}$ central finite differences, and compare $4\times 4$ aligned losses at $T_{\mathrm{temp}}\in\{0.02,0.07,0.50\}$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Tangent gradients must be orthogonal to $\hat{\mathbf{a}}_i$, requiring subtraction of radial component $(\mathbf{g}^\top\hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Verify $(\mathbf{g}_{\hat{\mathbf{a}},i}-(\mathbf{g}_{\hat{\mathbf{a}},i}^\top\hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i)^\top\hat{\mathbf{a}}_i\equiv 0$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Max gradient errors: audio <strong><code>1.62e-9</code></strong>, temperature <strong><code>3.75e-8</code></strong>; losses across temperatures: $0.02\to\mathbf{0.000000}$, $0.07\to\mathbf{0.000011}$, $0.50\to\mathbf{0.364548}\ \mathrm{nats}$.</p>
+</details>
+<p><a id="e07-03"></a></p>
+<h4 id="e07-03-heading">E07-03 <code>[Extended · Zero-GPU]</code>: Six-Class Zero-Shot Retrieval &amp; Confusable-Class Margin</h4>
+<p>In $\mathbb{R}^{12}$, build 6 prototypes with siren mixing alarm ($\mathbf{t}_6=0.85\mathbf{q}_6+0.35\mathbf{q}_1$) and Gaussian noise std <code>0.18</code> ($T_{\mathrm{temp}}=0.07$). Hand-compute clean siren–alarm cosine and verify Eq. (7-3) Top-1, Recall@1, and min/mean margins.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>With $\mathbf{q}_1\perp\mathbf{q}_6$, $\|\mathbf{t}_6\|_2=\sqrt{0.85^2+0.35^2}$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Clean siren–alarm cosine equals $0.35/\sqrt{0.845}\approx\mathbf{0.3808}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Top-1 and bidirectional Recall@1 equal <strong><code>1.0000</code></strong>; mean margin is <strong><code>0.6341</code></strong>, while alarm–siren narrows min margin to <strong><code>0.3608</code></strong>.</p>
+</details>
+<p><a id="e07-04"></a></p>
+<h4 id="e07-04-heading">E07-04 <code>[Extended · Paper]</code>: Clip-Level mAP vs. Frame-Level SED IoU Rift</h4>
+<p>Across six 40-frame clips (first 4 positive spans $[6,14),[18,28),[24,30),[4,10)$, last 2 negative), compare framewise predictions (<code>0.85</code> active / <code>0.12</code> inactive, threshold <code>0.5</code>) against broadcast global max-pooling on clip AP, frame F1, and frame IoU.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Neither F1 nor IoU includes true negatives (<code>TN</code>) in its denominator.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>True positives total $8+10+6+6=\mathbf{30}$ frames; broadcast marks all <code>160</code> frames of the 4 positive clips (<code>TP=30, FP=130, FN=0</code>).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Both get clip <code>AP = 1.0000</code>; framewise gets <code>F1 = IoU = 1.0000</code>, while broadcast pooling collapses to $\mathrm{F1}=60/190\approx\mathbf{0.3158}$ and $\mathrm{IoU}=30/160=\mathbf{0.1875}$.</p>
+</details>
+</details>
+<p><a id="e07-05"></a></p>
+<h4 id="e07-05-heading">E07-05 <code>[Core · Zero-GPU]</code>: Temporal-Order Blindness Diagnosis ($A\to B$ vs. $B\to A$)</h4>
+<p>Split <code>ch07_temporal_order_ab_vs_ba.wav</code> (<code>2.4 s, 16 kHz</code>) at its midpoint into halves (first half: real male speech at <code>0.10–0.55 s</code> → female speech at <code>0.65–1.10 s</code>; second half: female at <code>1.30–1.75 s</code> → male at <code>1.85–2.30 s</code>). Explain via Eq. (7-4) why pooled cosine approaches <code>1.0</code>, and verify STFT (<code>win=400, hop=160</code>) pooled cosine, order-preserving <code>temporal_cosine</code>, and low-band (<code>350–1200 Hz</code>) minus high-band (<code>&gt;=2000 Hz</code>) energy-centroid time differences.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Time-averaging commutes over frame permutations, erasing order completely.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>By Eq. (7-4), $\bar{\mathbf{x}}_{A\to B}=\bar{\mathbf{x}}_{B\to A}$ whenever both halves share the same multiset of frames.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Global mean-pooled cosine reaches <strong><code>1.000000</code></strong>, while order-preserving <code>temporal_cosine</code> drops to <strong><code>0.2757</code></strong>; swapping halves shifts the low-minus-high centroid difference from <strong><code>-0.1063 s</code></strong> to <strong><code>-0.0154 s</code></strong>.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: E07-06 to E07-08 (Pulse-Counting Collapse, SER Prosody Extraction & Cross-Corpus z-norm)</summary>
+<p><a id="e07-06"></a></p>
+<h4 id="e07-06-heading">E07-06 <code>[Extended · Paper]</code>: Rapid Pulse-Counting Collapse Under Low-Rate Pooling</h4>
+<p>A <code>100 Hz</code> envelope carries 5 Gaussian pulses spaced $\Delta t=110\ \mathrm{ms}$ (<code>35 ms</code> width). Average-pool to $\{100,50,12.5,3\}\ \mathrm{Hz}$ and count local maxima above <code>35%</code> peak. Estimate the 2-frames-per-cycle reference rate and verify counts.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Half-period hop $\Delta t/2=55\ \mathrm{ms}$ corresponds to $2/0.110\approx 18.18\ \mathrm{Hz}$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Non-overlapping pooling strides are <code>1, 2, 8, 33</code> frames (<code>10 / 20 / 80 / 330 ms</code>).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Detected counts are <strong><code>5, 5, 2, 1</code></strong> (true <code>5</code>); strides exceeding <code>55 ms</code> erase inter-peak valleys irreversibly.</p>
+</details>
+<p><a id="e07-07"></a></p>
+<h4 id="e07-07-heading">E07-07 <code>[Extended · Zero-GPU]</code>: Prosodic Physics Extraction on Three Controlled Real-Voice SER Tracks</h4>
+<p>Apply Eq. (7-5) (<code>win=512, hop=160</code>, active threshold <code>-18 dB</code>) to the three shared-gain (<code>0.55</code>) real-voice SER tracks to extract $\bar{f}_0$, speech rate, pause ratio, active spectral centroid, and $\mathrm{Jitter}_{\mathrm{rel}}$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>High arousal maps to high $\bar{f}_0$, fast rate, and bright centroid; hesitation maps to high pause ratio.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Run <code>chapter07_experiments.py</code> and cross-check <code>E07-07</code> against §7.3.1's table.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Excited: $\bar{f}_0=\mathbf{197.03\ \mathrm{Hz}}$, rate <code>5.83 Hz</code>, centroid <code>685.3 Hz</code>, pause <code>0.114</code>; Calm: <strong><code>93.57 Hz</code></strong> / <code>2.92 Hz</code> / <code>665.2 Hz</code> / <strong><code>0.342</code></strong>; Hesitant: <strong><code>97.52 Hz</code></strong>, pause ratio <strong><code>0.570</code></strong>, $\mathrm{Jitter}_{\mathrm{rel}}=\mathbf{0.0607}$.</p>
+</details>
+<p><a id="e07-08"></a></p>
+<h4 id="e07-08-heading">E07-08 <code>[Extended · Zero-GPU]</code>: Cross-Corpus SER Shift Under Class Imbalance &amp; Per-Speaker z-norm Recovery</h4>
+<p>On a 4-class imbalanced set (neutral <code>180</code>, happy <code>60</code>, angry <code>45</code>, sad <code>45</code>; total <code>330</code>) with affine domain shift, hand-compute all-neutral WA vs. UA and compare source, raw-transfer, and z-normed WA/UA in <code>E07-08</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Affine transform $x'=sx+b$ ($s>0$) maps back identically to $(x-\mu)/\sigma$ under z-norm.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Always predicting neutral yields $\mathrm{WA}=180/330\approx\mathbf{0.5455}$ vs. $\mathrm{UA}=1/4=\mathbf{0.2500}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Source <code>WA=0.9152, UA=0.8875</code>; raw transfer falls to <code>WA=0.6970, UA=0.7042</code> (<code>-18.33 pp</code> UA); in-domain z-norm restores <strong><code>WA=0.9152, UA=0.8819</code></strong> without retraining.</p>
+</details>
+</details>
+<p><a id="e07-09"></a></p>
+<h4 id="e07-09-heading">E07-09 <code>[Core · Paper]</code>: Critical Text-Shortcut Flip Threshold on Sarcastic Speech</h4>
+<p>For 3-class sarcasm (<code>0</code> angry, <code>1</code> happy, <code>2</code> neutral) with $\mathbf{z}_{\mathrm{aud}}=(2.4,-0.8,0.2)^\top$, $\mathbf{z}_{\mathrm{txt}}=(-1.0,3.0,0.1)^\top$, and $\mathbf{z}(\alpha)=(1-\alpha)\mathbf{z}_{\mathrm{aud}}+\alpha\mathbf{z}_{\mathrm{txt}}$, compute $\alpha^*$ via Eq. (7-6) and evaluate $\mathbf{z}(\alpha)$ and predictions at $\alpha\in\{0.35,0.50,0.70\}$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Compute acoustic margin $\Delta_a$ favoring class 0 over 1 and text margin $\Delta_t$ favoring class 1 over 0.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$\Delta_a=2.4-(-0.8)=3.2$, $\Delta_t=3.0-(-1.0)=4.0$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Critical flip point $\alpha^*=3.2/7.2=\mathbf{4/9\approx 0.4444}$. $\alpha=0.35$ gives $(\mathbf{1.21},\ 0.53,\ 0.165)$ → class <code>0</code> (correct); $\alpha=0.50$ gives $(0.70,\ \mathbf{1.10},\ 0.15)$ → false class <code>1</code>; $\alpha=0.70$ gives $(0.02,\ \mathbf{1.86},\ 0.13)$ → high-confidence false class <code>1</code>.</p>
+</details>
+<p><a id="e07-10"></a></p>
+<h4 id="e07-10-heading">E07-10 <code>[Core · Derivation]</code>: Audio Attention-Mass Decay Along Long Acoustic CoT</h4>
+<p>Using unified parameters $T_a=200,\ \Delta_{\mathrm{mod}}=1.6,\ \lambda_{\mathrm{echo}}=0.004$, hand-compute Eq. (7-7) $A_{\mathrm{aud}}(s)$ at $s=20$ and $s=500$, and verify $\bar{A}_{\mathrm{aud}}$ and terminal $A_{\mathrm{aud}}$ across $L_{\mathrm{cot}}\in\{0,20,60,120,250,500\}$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Denominator text term is $s\exp(1.6+0.004s)$; at $s=500$, $e^{3.6}\approx 36.5982$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$s=20$: $20 e^{1.68}\approx 107.31\Rightarrow A_{\mathrm{aud}}(20)\approx\mathbf{0.6508}$; $s=500$: $500 e^{3.6}\approx 18{,}299.1\Rightarrow A_{\mathrm{aud}}(500)\approx\mathbf{0.0108}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Across $L_{\mathrm{cot}}\in\{0,20,60,120,250,500\}$, chain means $\bar{A}_{\mathrm{aud}}$ are <code>[1.0000, 0.7964, 0.5791, 0.4114, 0.2496, 0.1381]</code> and terminal step shares are <code>[1.0000, 0.6508, 0.3461, 0.1723, 0.0561, 0.0108]</code>—at <code>1.08%</code>, decoding is detached from audio.</p>
+</details>
+<p><a id="e07-11"></a></p>
+<h4 id="e07-11-heading">E07-11 <code>[Core · Derivation]</code>: Naive Long-CoT Inverted Scaling vs. MGRD Positive Scaling</h4>
+<p>Keeping <code>E07-10</code>'s exact Eq. (7-7) parameters ($T_a=200,\ \Delta_{\mathrm{mod}}=1.6,\ \lambda_{\mathrm{echo}}=0.004$), evaluate Eq. (7-8) with $p_{\mathrm{ideal}}(L)=0.58+0.34(1-e^{-L/45})$, $p_{\mathrm{surr}}=0.42$, and $g_{\mathrm{MGRD}}(L)=\max(\bar{A}_{\mathrm{aud}}(L),0.78)$ across $L_{\mathrm{cot}}\in\{0,20,40,60,100,200,400\}$. Hand-compute MGRD at $L=400$, and find naive TSR peak $L^*$, drop, and MGRD gain.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>At $L=400$, $e^{-400/45}\approx 0.000138$ and $\bar{A}_{\mathrm{aud}}(400)\lt 0.78$, so $g_{\mathrm{MGRD}}(400)=0.78$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$p_{\mathrm{ideal}}(400)\approx 0.91995 \Rightarrow 0.78\times 0.91995+0.22\times 0.42=\mathbf{0.8100}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Naive TSR peaks on the coarse grid at <strong>$L=40$ tokens</strong> (<strong><code>0.6613</code></strong>; exact discrete peak $L^*=44$ at <code>0.6617</code>) then falls to <strong><code>0.5044</code></strong> at $L=400$ (<strong><code>-15.69 pp</code></strong> drop); MGRD rises monotonically to <strong><code>0.8100</code></strong>, beating naive long CoT by <strong><code>+30.55 pp</code></strong> (unrounded).</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: E07-12 to E07-16 (MGRD Dual-Gate Filter & §7.5 Mechanistic Interpretability Challenges)</summary>
+<p><a id="e07-12"></a></p>
+<h4 id="e07-12-heading">E07-12 <code>[Extended · Paper]</code>: ★ Conceptual MGRD Acoustic-Grounding Trajectory Filter</h4>
+<p>Out of 20 candidate CoTs, 12 answer correctly (7 high-grounding <code>0.88,0.84,0.79,0.76,0.91,0.72,0.82</code> + 5 low-grounding shortcuts <code>0.21,0.34,0.18,0.42,0.29</code>) and 8 fail. At threshold $\theta_g=0.65$, compare naive vs. MGRD retention and mean grounding.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>MGRD requires both exact correctness AND $g\ge 0.65$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>The 7 high-grounding scores sum to <code>5.72</code>; the 5 shortcuts sum to <code>1.44</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Naive keeps 12 trajectories at mean <code>7.16/12 = 0.5967</code>; MGRD rejects all 5 shortcuts, keeping 7 at mean <code>5.72/7 =</code> <strong><code>0.8171</code></strong> (<strong><code>+0.2204</code></strong> gain).</p>
+</details>
+<p><a id="e07-13"></a></p>
+<h4 id="e07-13-heading">E07-13 <code>[Challenge ★ · Mech Lab]</code>: 12-Layer Ridge Linear Probing &amp; Deep Speaker Re-Emergence</h4>
+<p>Run <code>E07-13</code> (Eq. 7-9, $N=240, d=24, \lambda=0.5$) on 12-layer synthetic features to locate acoustic, prosody, phonetic, and semantic peak layers and speaker U-curve rebound.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Adding $\lambda\mathbf{I}_d$ keeps all Gram eigenvalues $\ge\lambda>0$ for a unique solution.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Inspect the 5 layerwise curves returned by <code>chapter07_experiments.py</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Peaks sit at acoustics <strong>L2</strong>, prosody <strong>L6</strong>, phonetics <strong>L7</strong>, semantics <strong>L11</strong>; speaker identity rebounds in a U-curve <code>L1 0.8452 → L7 0.2262 → L12 0.6429</code> (<strong><code>+0.4167</code></strong>).</p>
+</details>
+<p><a id="e07-14"></a></p>
+<h4 id="e07-14-heading">E07-14 <code>[Challenge ★ · Mech Lab]</code>: Logit Lens Convergence &amp; LatentLens Hallucination Diagnosis</h4>
+<p>(1) Run 6-layer Logit Lens (Eq. 7-10) for Top-1 trace and KL decay; (2) for 8 audio frames with alarm <code>(0.88,0.04,0.04,0.04)</code> on 0-based frames 2–4, background <code>(0.10,0.10,0.10,0.70)</code> elsewhere, attention <code>(0.04,0.06,0.28,0.32,0.20,0.05,0.03,0.02)</code>, and hallucinated $\mathbf{p}_{\mathrm{dec}}=(0.08,0.07,0.80,0.05)$, compute alarm attention mass, $\mathbf{q}_{\mathrm{att}}$, cosine alignment, and JSD.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Frames 2–4 sum to <code>0.80</code> attention; the remaining 5 frames sum to <code>0.20</code>.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$\mathbf{q}_{\mathrm{att}}=0.80(0.88,0.04,0.04,0.04)+0.20(0.10,0.10,0.10,0.70)=(0.724,0.052,0.052,0.172)$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Logit Lens Top-1 is <code>[1,1,0,0,0,0]</code> with KL dropping <code>4.1672 → 0.0</code>; LatentLens logs <strong><code>0.8000</code></strong> real-frame attention yet only <strong><code>0.1848</code></strong> cosine alignment and <strong><code>0.3642 nats</code></strong> JSD.</p>
+</details>
+<p><a id="e07-15"></a></p>
+<h4 id="e07-15-heading">E07-15 <code>[Challenge ★ · Mech Lab]</code>: Causal Activation Patching &amp; Indirect Effect $\mathrm{IE}(l)$ Localization</h4>
+<p>Run <code>E07-15</code> (Eq. 7-11) on the 6-layer audio circuit, verify $\mathrm{IE}(l)\equiv 0$ when clean equals corrupt and $\mathrm{IE}_{\mathrm{norm}}(L)=1$, and locate the core causal layer via $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Cumulative recovery always ends at <code>1.0</code>; the true causal write layer creates the largest adjacent jump.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$m_{\mathrm{clean}}=+1.9693,\ m_{\mathrm{corrupt}}=-1.3541$ (total effect <code>3.3234</code>).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Normalized recovery <code>[0.0246, 0.0546, 0.7191, 0.9346, 0.9646, 1.0000]</code> jumps <strong><code>+0.6645</code></strong> at layer 3, locking the core causal hub (<code>0.0</code> degenerate error).</p>
+</details>
+<p><a id="e07-16"></a></p>
+<h4 id="e07-16-heading">E07-16 <code>[Challenge ★ · Mech Lab]</code>: AudioSAE Hallucination Clamping &amp; SARSteer Orthogonal Projection</h4>
+<p>(1) Train the 20D SAE on 8D activations (Eqs. 7-12–7-13) and clamp the hallucination latent at $\alpha=-0.15$ ($\gamma=1.15$); (2) with benign subspace $\mathbf{Q}_{\mathrm{safe}}=\mathbf{I}_{8\times 3}$ and $\mathbf{v}_{\mathrm{ref}}=(0.55,0.35,0.20,0.70,0.20,0.10,0,0)^\top$, compute naive vs. SARSteer drift inside the benign subspace.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>$\|\mathbf{v}_{\mathrm{ref}}\|_2=\sqrt{1.005}\approx 1.0025$; first-3-dim norm is $\sqrt{0.465}\approx 0.6819$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)\mathbf{v}_{\mathrm{ref}}$ zeroes the first 3 safe dimensions identically.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>AudioSAE reaches $R^2=\mathbf{0.9628},\ L_0=\mathbf{3.638},\ \mathrm{MCC}=\mathbf{0.9660}$, cutting hallucinations <code>1.000 → 0.050</code> (<strong><code>-95.0%</code></strong>) at <code>1.000</code> clean accuracy; SARSteer zeroes benign drift from <code>0.6819/1.0025=</code> <strong><code>0.6802</code></strong> to <strong><code>0.000000</code></strong>.</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex06_multistream-omni-architectures.html">← Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="ex08_music-sfx-av-generation.html">Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

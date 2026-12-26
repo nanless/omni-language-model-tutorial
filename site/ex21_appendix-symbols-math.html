@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">全部 23 份习题册</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a></li>
+<li><a href="ex01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></li>
+<li><a href="ex04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a></li>
+<li><a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
+<li><a href="ex10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a></li>
+<li><a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a></li>
+<li><a href="ex21_appendix-symbols-math.html" class="active">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a></li>
+<li><a href="ex22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/ex21_appendix-symbols-math.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 独立习题册 / 习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</span>
+      <span class="lang-pill">
+        <a href="../site_en/ex21_appendix-symbols-math.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>配套习题册 · 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</h1>
+<blockquote>
+<p>本文档为 <a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a> 的独立配套习题与零 GPU 分层解析（共 <strong>15</strong> 道题：E21-01 ～ E21-15）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<ul>
+<li><strong>返回主干正文</strong>：<a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a></li>
+<li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check appendix_a</code></li>
+<li><strong>运行全章实验核</strong>：<code>.venv/bin/python scripts/omni_lab.py run appendix_a --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="sec-21-5">21.5 十五道数值与工程口径陷阱复算题（E21-01～E21-15）</h2>
+<p>理论公式落成代码时，最昂贵的故障往往是<strong>半精度溢出、静音下溢、标度偏移、轴序误改、符号反转与评测口径错配</strong>。本节精选全模态与语音工程中复发率最高的 15 类真实陷阱，每道题均提供错误写法与规范写法的定量对照，并由 <a href="../codes/chapters/appendix_a/verify_appendix_a.py"><code>verify_appendix_a.py</code></a> 确定性验证。</p>
+<figure id="fig-83" class="book-figure"><a class="figure-original" href="../figures/fig83_appa_numerical_traps_error.png" title="点击查看原尺寸图"><img loading="lazy" alt="图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比" src="../figures/fig83_appa_numerical_traps_error.png" /></a><figcaption>图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比</figcaption></figure>
+<p><strong>三步读<a class="fig-ref" href="#fig-83">图 83</a></strong>：</p>
+<ol>
+<li><strong>先看左图 <code>(a)</code> 三色分层全景</strong>：锈红组（<code>E21-01–05</code>）覆盖前端、量化与张量内存（<code>NaN</code> 崩溃、梯度 $10^{12}$、<code>68.4%</code> 死码、<code>-2.2 dB</code>）；土金组（<code>E21-06–10</code>）覆盖流匹配、RTF、单位与 <code>SIM</code>（<code>2×</code> 弦长反冲 <code>7.21</code>、<code>10 s</code> 积压 <code>2500 ms</code>）；深蓝组（<code>E21-11–15</code>）覆盖 CTC、因果卷积、RoPE、GQA 与 WER（<code>100 pp</code> 幽灵波动）。</li>
+<li><strong>再看右图 <code>(b)</code> 排队曲线</strong>：<code>E21-08</code> 新增帧移 <code>80 ms</code>，单步耗时 <code>100 ms</code> 误除 <code>320 ms</code> 窗长得虚假 <code>0.31</code>，真实 $\mathrm{RTF}_{\mathrm{hop}}=1.25$ 令红线 <code>10 s</code> 内积压 $125\times 20=2500\ \mathrm{ms}$；单步 <code>64.8 ms</code> 时 $\mathrm{RTF}_{\mathrm{hop}}=0.81$，绿虚线积压恒为零。</li>
+<li><strong>最后放大左上角嵌入式柱图（<code>E21-04</code>）</strong>：偶数级 FSQ 漏预平移时单维损失 $1/4$ 码点，随维度从 <code>1D</code> 增至 <code>6D</code>，死码率按 $1-(3/4)^D$ 在 <code>4D</code> 即飙升至 <code>68.4%</code>。</li>
+</ol>
+<p>作为<strong>查阅型附录</strong>，以下 15 张核对卡（稳定锚点 <code>E21-01</code>～<code>E21-15</code>）供跨仓移植或复核榜单时按需翻查；执行 <code>.venv/bin/python scripts/omni_lab.py run appendix_a</code>（或 <code>run E21-01 --trace</code> 单卡排查）即可全量复算：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（练习阶梯 / 题号范围）"><table>
+<thead>
+<tr>
+<th scope="col">练习阶梯</th>
+<th scope="col">题号范围</th>
+<th scope="col">核心排查主题与跨章螺旋回链</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[T1 热身] 热身直觉</strong></td>
+<td><a href="#e21-01">E21-01</a>、<a href="#e21-09">E21-09</a>、<a href="#e21-11">E21-11</a>、<a href="#e21-15">E21-15</a></td>
+<td>半精度上溢、<code>GiB/GB</code> 与 <code>kbps</code>、CTC 折叠次序、WER 归一化（回链 <code>E04-01</code> / <code>E15-01</code>）</td>
+</tr>
+<tr>
+<td><strong>[T2 推导] 手算推导</strong></td>
+<td><a href="#e21-04">E21-04</a>、<a href="#e21-06">E21-06</a>、<a href="#e21-07">E21-07</a>、<a href="#e21-08">E21-08</a>、<a href="#e21-10">E21-10</a>、<a href="#e21-12">E21-12</a></td>
+<td>偶数 FSQ 死码、OT-CFM 符号、CFG 换算、帧移 RTF（回链 <code>E15-09</code>）、<code>SIM-o/r</code>、因果卷积</td>
+</tr>
+<tr>
+<td><strong>[T3 实验] 代码实验</strong></td>
+<td><a href="#e21-02">E21-02</a>、<a href="#e21-03">E21-03</a>、<a href="#e21-05">E21-05</a>、<a href="#e21-14">E21-14</a></td>
+<td>Log-Mel 静音梯度、HTK vs Slaney、<code>(B,Q,T)</code> <code>reshape</code> 负 SNR、GQA <code>tile</code> 错配</td>
+</tr>
+<tr>
+<td><strong>[T4 系统] 系统设计</strong></td>
+<td><a href="#e21-13">E21-13</a></td>
+<td>长上下文 RoPE 基数混用与高频退相干错相</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-21-5-1">21.5.1 前端数值稳定性、量化与张量轴序陷阱（E21-01～E21-05）</h3>
+<p><a id="e21-01"></a></p>
+<h4 id="e21-01-heading">E21-01：<code>[T1 热身]</code> 半精度 Softmax 指数上溢与对数和指数稳定化</h4>
+<p><strong>题目</strong>：设对数几率 $\mathbf{z} = [2.0, 1.0, 0.0]^\top$，在混合精度中残差平移为 $\mathbf{z} + 100$（<code>float16</code>）与 $\mathbf{z} + 1000$（<code>float64</code>）。已知 <code>float16</code> 最大有限数为 $65{,}504$，求指数安全上限、朴素求值故障以及最大值平移稳定化后的概率与最大绝对误差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：<code>float16</code> 安全上限为 $\ln 65504$；Softmax 对常数平移具有精确不变性。</li>
+<li><strong>常见误区</strong>：以为切换到 <code>bfloat16</code> 就可省去最大值平移——大对数几率下两步 <code>log(softmax)</code> 仍会下溢。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p><code>float16</code> 指数临界上限为 $\ln 65504 \approx 11.0899$，<code>float64</code> 上限为 $\ln(1.7977\times 10^{308}) \approx 709.78$，朴素求值在两组平移输入上均溢成 <code>inf/inf = NaN</code>。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>减去最大值 $m = \max_j z_j$ 并在高精度归约：</p>
+<p>$$
+\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} \approx [0.665241,\; 0.244728,\; 0.090031].
+$$</p>
+<p>稳定实现在两精度上最大误差均为 $0.0$。同理，单精度两步式 $\ln(\mathrm{softmax}(z)_i)$ 在 $z_i - m \lt  -87.34$ 触及正规数下界，在 $-103.97$（$\ln 2^{-150}$）舍入为 <code>0</code> 得 $-\infty$，须用融合式 $\operatorname{log\_softmax}(z)_i = (z_i - m) - \ln\sum_j e^{z_j - m}$。</p>
+<pre><code class="language-python"># 错误：直接求指数，float16 下超过 11.09 即溢出为 NaN
+probs_bad = np.exp(z_fp16) / np.sum(np.exp(z_fp16))
+# 正确：升精度并减去每行最大值，平移不变且零误差
+z64 = z_fp16.astype(np.float64); ex = np.exp(z64 - z64.max(axis=-1, keepdims=True))
+probs_ok = ex / ex.sum(axis=-1, keepdims=True)
+</code></pre>
+</details>
+<p><a id="e21-02"></a></p>
+<h4 id="e21-02-heading">E21-02：<code>[T3 实验]</code> Log-Mel 静音零点对数下溢与梯度爆炸</h4>
+<p><strong>题目</strong>：设梅尔帧能量 $\mathbf{E} = [1.0, 0.25, 10^{-4}, 0.0]$（尾帧精确数字静音），比较（a）$\ln E$、（b）$\ln(E + 10^{-12})$ 与（c）$\ln\max(E, 10^{-5})$ 的静音对数值、动态范围、$E=0$ 导数及对前 3 语音帧 CMVN 的 $L_2$ 偏移。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：比较 $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E+\varepsilon)=1/(E+\varepsilon)$ 在 $E=0$ 处的爆炸导数与钳位死区的零导数。</li>
+<li><strong>常见误区</strong>：误以为加性常数越小越精确——越小反而越拉偏整句 CMVN 统计量。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>直接取 $\ln 0$ 得 $-\infty$。两种防下溢策略对比如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（保护写法 / 静音帧对数值）"><table>
+<thead>
+<tr>
+<th scope="col">保护写法</th>
+<th scope="col">静音帧对数值</th>
+<th scope="col">帧内动态范围</th>
+<th scope="col">$E=0$ 处梯度</th>
+<th scope="col">训练影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加常数 $\ln(E + 10^{-12})$</td>
+<td>$-27.6310\ \mathrm{nats}$</td>
+<td>$27.6310\ \mathrm{nats}$</td>
+<td>$1.0 \times 10^{12}$</td>
+<td>拉偏均值方差，反向梯度爆炸</td>
+</tr>
+<tr>
+<td>钳位 $\ln\max(E, 10^{-5})$</td>
+<td>$-11.5129\ \mathrm{nats}$</td>
+<td>$11.5129\ \mathrm{nats}$</td>
+<td>$0.0$</td>
+<td>跨度缩至约 $1/2.4$，静音零梯度</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>极小加性常数将有效语音帧经 CMVN 后的特征拉偏 $0.825242$（$L_2$ 范数）。声学前端应使用下限钳位 <code>max(E, 1e-5)</code> 兼顾动态范围收敛与零梯度保护。</p>
+<pre><code class="language-python"># 错误：log(0) 得 -inf，加 1e-12 则静音梯度爆至 1e12 且拉偏 CMVN
+log_bad = np.log(mel_energy + 1e-12)
+# 正确：能量下限钳位，收窄动态范围且静音死区导数为 0
+log_ok = np.log(np.maximum(mel_energy, 1e-5))
+</code></pre>
+</details>
+<p><a id="e21-03"></a></p>
+<h4 id="e21-03-heading">E21-03：<code>[T3 实验]</code> HTK 与 Slaney 梅尔滤波器组混用偏移</h4>
+<p><strong>题目</strong>：在 $f_s = 16\ \mathrm{kHz}$、$N_{\mathrm{fft}} = 512$、$B_{\mathrm{mel}} = 80$ 下，对含三组共振峰（$700 / 1{,}200 / 2{,}500\ \mathrm{Hz}$、$f_0 = 140\ \mathrm{Hz}$）的合成浊音帧分别计算 HTK 与 Slaney（含面积归一化）对数梅尔谱，对比第 10 频带中心、最大频差、$F_1$ 峰位及全谱 MAE。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：按式 <code>(21-1)</code>，Slaney 在 $1\ \mathrm{kHz}$ 以下线性等距并乘面积因子 $2/(f_r-f_l)$，导致频点与幅值双偏移。</li>
+<li><strong>常见误区</strong>：只核对 <code>n_mels=80</code> 和 <code>n_fft=512</code>，漏查 <code>htk=False</code> 与 <code>norm="slaney"</code> 默认开关。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>第 10 频带中心由 HTK 的 $285.65\ \mathrm{Hz}$ 跳升至 Slaney 的 $409.63\ \mathrm{Hz}$；最大中心频差出现在第 63 频带，达 $262.15\ \mathrm{Hz}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>$700\ \mathrm{Hz}$ 的 $F_1$ 主峰由第 21 频带滑移至第 18 频带；叠加面积归一化缩放后，两者对数梅尔谱 MAE 达 $3.4452\ \mathrm{nats}$。对接预训练编码器必须锁死同一标度与面积归一化约定。</p>
+</details>
+<p><a id="e21-04"></a></p>
+<h4 id="e21-04-heading">E21-04：<code>[T2 推导]</code> ★ 偶数级 FSQ 先取整后平移导致的 68.36% 死码陷阱</h4>
+<p><strong>题目</strong>：在 $z \in [-6, 6]$ 上实现偶数级 $L = 4$（半宽 $h = 1.5$）FSQ，对比（a）$\operatorname{round}(1.5\tanh z)$、（b）$\operatorname{round}(2.0\tanh z)$、（c）预平移取整与（d）Mentzer 偏移的量化级数、四维 <code>[4,4,4,4]</code> 死码率、对称误差及 $z=0$ 输出。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：$\tanh(z)\in(-1,1)$ 使 $1.5\tanh(z)$ 达不到 $\pm 1.5$，单维仅得 3 级，$D$ 维可达比为 $(3/4)^D$（对照<a class="fig-ref" href="#fig-83">图 83</a>(b) 插图与第 3 章 §3.2.4）。</li>
+<li><strong>常见误区</strong>：随手改乘 $L/2 = 2.0$ 凑级数，反而产出 5 级击穿词表上界。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>实现（a）仅产出 $\{-1, 0, +1\}$ 共 3 级，四维有效码字从 $256$ 萎缩至 $81$，死码率为：</p>
+<p>$$
+R_{\mathrm{dead}} = \left(1 - \frac{3^4}{4^4}\right)\times 100\% = \frac{175}{256}\times 100\% = 68.3594\%.
+$$</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>实现（b）产出 5 级越界；按式 <code>(21-2)</code> 采用预平移或 Mentzer 偏移均精确覆盖 4 级：前者在 $\{-1.5,-0.5,+0.5,+1.5\}$ 上对称均值误差为 $0.0$，后者在 $z=0$ 精确输出 $0.0$。</p>
+<pre><code class="language-python"># 错误：对 (-1.5, +1.5) 直接取整仅得 {-1, 0, +1}，4D 死码率 68.36%
+q_bad = np.round(1.5 * np.tanh(z))
+# 正确：先加半宽 h=1.5 平移到 (0, 3) 再取整，完整覆盖 4 级码点
+q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
+</code></pre>
+</details>
+<p><a id="e21-05"></a></p>
+<h4 id="e21-05-heading">E21-05：<code>[T3 实验]</code> <code>(B, Q, T)</code> 与 <code>(B, T, Q)</code> 误用 <code>reshape</code> 触发静默负信噪比</h4>
+<p><strong>题目</strong>：设 <code>EnCodec/Mimi</code> 输出形状 $(B, Q, T) = (2, 8, 8)$（$Q=8$ 级 RVQ 按 $0.65^q$ 衰减），下游解码器期望 $(B, T, Q)$。对比误用 <code>reshape</code> 与规范 <code>swapaxes</code> 的错配率、重建 SNR 与往返还原误差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：<code>reshape</code> 不换步幅，$Q=T$ 时形状完全相同却把不同时刻的语义拼进同一帧的粗细层。</li>
+<li><strong>常见误区</strong>：单测用 $Q=T=8$ 仅校验形状，漏查真实元素配对；接口测试应使用 $Q\ne T$ 并断言元素值。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>在 $(2, 8, 8)$ 边界上，<code>reshape</code> 静默通过且错配了 <code>106 / 128</code> 个 token（错配率 $82.81\%$），重建特征 SNR 跌至 $-2.23\ \mathrm{dB}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>改用 <code>np.swapaxes(codes, 1, 2)</code>（或 <code>transpose(0, 2, 1)</code>）精确交换码本轴与时间轴，往返还原误差严格为 $0.0$。</p>
+<pre><code class="language-python"># 错误：Q=T=8 时 reshape 静默通过，错配率 82.81%，SNR 跌至 -2.23 dB
+bad_btq = codes_bqt.reshape(B, T, Q)
+# 正确：swapaxes 显式交换 Q 与 T 轴，无损还原误差为 0.0
+ok_btq = np.swapaxes(codes_bqt, 1, 2)
+</code></pre>
+</details>
+<h3 id="sec-21-5-2">21.5.2 流匹配、CFG、实时率、存储单位与音色基准陷阱（E21-06～E21-10）</h3>
+<p><a id="e21-06"></a></p>
+<h4 id="e21-06-heading">E21-06：<code>[T2 推导]</code> OT-CFM $\tau:0\to 1$ 与 DDPM $s:1\to 0$ 速度符号反转</h4>
+<p><strong>题目</strong>：设初始噪声 $\mathbf{x}_0 = [-1.0, 0.5]^\top$、目标特征 $\mathbf{x}_1 = [2.0, -1.5]^\top$（弦长 $\|\mathbf{x}_1 - \mathbf{x}_0\|_2 = \sqrt{13} \approx 3.605551$），在 4 步正向欧拉循环（$\Delta\tau = 0.25$）中按式 <code>(21-3)</code> 对比传入正向速度 $\mathbf{x}_1 - \mathbf{x}_0$ 与误传逆向速度 $\mathbf{x}_0 - \mathbf{x}_1$ 的终点误差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：常速度直线路径单步步长无关，正向到达 $\mathbf{x}_1$，反号则从 $\mathbf{x}_0$ 背向走完整弦长到 $2\mathbf{x}_0 - \mathbf{x}_1$。</li>
+<li><strong>常见误区</strong>：把逆向扩散网络直接塞进 <code>x = x + dt * v</code> 循环，误以为只是步长没调好。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>正向速度精确抵达 $[2.0, -1.5]^\top$（终点误差 $0.0$）；误传逆向速度后落到 $2\mathbf{x}_0 - \mathbf{x}_1 = [-4.0, 2.5]^\top$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>反冲终点距目标误差精确等于 2 倍弦长：$2\sqrt{13} \approx 7.211103$。移植流匹配权重务必核实时间零点定义。</p>
+<pre><code class="language-python"># 错误：逆向速度 v_rev = x0 - x1 直接加进正向 +dt 循环，终点反冲 2 倍弦长
+x_bad = x_bad + dt * v_rev
+# 正确：正向 OT-CFM 加 (x1 - x0)，接入逆向速度场则取负号相减
+x_ok = x_ok - dt * v_rev
+</code></pre>
+</details>
+<p><a id="e21-07"></a></p>
+<h4 id="e21-07-heading">E21-07：<code>[T2 推导]</code> ★ CFG 形式 A（$w$）与形式 B（$\alpha = w - 1$）错配过引导</h4>
+<p><strong>题目</strong>：设 $\mathbf{v}_u = [0.4, -0.2]^\top$、$\mathbf{v}_c = [1.6, 0.8]^\top$，目标 $w_{\mathrm{cfg}} = 3.0$。形式 A 为 $\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$，形式 B 为 $\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$。按式 <code>(21-4)</code> 验证换算精度，并求错传 <code>3.0</code> 及误传 <code>1.0</code> 试图关引导时的生效权重与 $L_2$ 误差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：把 $\mathbf{v}_c$ 改写为 $\mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$，可得 $w_{\mathrm{eff}} = \alpha + 1$。</li>
+<li><strong>常见误区</strong>：消融关 CFG 时习惯性传 <code>1.0</code>，在形式 B 下其实施加了 2 倍引导，须传 <code>0.0</code>。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>差向量 $\Delta\mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2, 1.0]^\top$，模长 $\|\Delta\mathbf{v}\|_2 = \sqrt{2.44} \approx 1.562050$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<ul>
+<li><strong>规范换算</strong>：按式 <code>(21-4)</code> 传 $\alpha = 2.0$，与形式 A 均得 $[4.0, 2.8]^\top$（范数 $4.882622$），偏差仅 $8.88 \times 10^{-16}$。</li>
+<li><strong>直接错传 <code>3.0</code></strong>：形式 B 生效 $w_{\mathrm{eff}} = 4.0$，输出膨胀至 $[5.2, 3.8]^\top$（范数 $6.440497$），$L_2$ 误差 $1.562050$。</li>
+<li><strong>误关引导</strong>：传 <code>1.0</code> 仍触发 $2\times$ 引导，产生相同 $1.562050$ 误差。</li>
+</ul>
+<pre><code class="language-python"># 错误：直接把形式 A 的 w=3.0 传给形式 B，实际变成 w_eff=4.0 过引导
+v_bad = v_c + w_target * (v_c - v_u)
+# 正确：按式 (21-4) 换算 alpha = w - 1，与形式 A 精度偏差仅 8.88e-16
+v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
+</code></pre>
+</details>
+<p><a id="e21-08"></a></p>
+<h4 id="e21-08-heading">E21-08：<code>[T2 推导]</code> 流式实时率误除重叠窗长而非新增帧移时长</h4>
+<p><strong>题目</strong>：某流式模块分析窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$，帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$，单步耗时 $T_{\mathrm{comp}} = 100\ \mathrm{ms}$（回链第 15 章 <code>E15-09</code>）。按式 <code>(21-5)</code> 对比误除窗长与除帧移的 $\mathrm{RTF}/\mathrm{RTFx}$，并求持续推流 $10\ \mathrm{s}$ 的积压延迟。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：每 $80\ \mathrm{ms}$ 来一帧新音频、耗时 $100\ \mathrm{ms}$，每步净欠 $20\ \mathrm{ms}$，10 秒共 125 步（见<a class="fig-ref" href="#fig-83">图 83</a>(b)）。</li>
+<li><strong>常见误区</strong>：误把 $\mathrm{RTF}_{\mathrm{win}} = 0.3125$ 当作 3 倍实时，忽略了相邻窗共享 <code>240 ms</code> 历史。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>误除窗长算出虚假乐观值 $\mathrm{RTF}_{\mathrm{win}} = 100/320 = 0.3125$（$\mathrm{RTFx}_{\mathrm{win}} = 3.20$）。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>按规范 <code>N7</code> 除以新增帧移得真实 $\mathrm{RTF}_{\mathrm{hop}} = 100/80 = 1.2500 > 1$（$\mathrm{RTFx}_{\mathrm{hop}} = 0.80$）。持续 $10\ \mathrm{s}$ 后积压队列死延迟达：</p>
+<p>$$
+L_{\mathrm{queue}}(10\ \mathrm{s}) = (1.25 - 1.0) \times 10{,}000 = 2{,}500.0\ \mathrm{ms}.
+$$</p>
+<pre><code class="language-python"># 错误：除以重叠窗长 320 ms，虚报 RTF=0.3125（假 3.2x 实时）
+rtf_bad = t_comp_ms / d_win_ms
+# 正确：除以新增帧移 80 ms，如实暴露 RTF=1.25 &gt; 1（10 s 积压 2500 ms）
+rtf_ok = t_comp_ms / d_hop_ms
+</code></pre>
+</details>
+<p><a id="e21-09"></a></p>
+<h4 id="e21-09-heading">E21-09：<code>[T1 热身]</code> 二进制 <code>MiB/GiB</code> 与十进制 <code>MB/GB</code> 显存及码率换算失算</h4>
+<p><strong>题目</strong>：（1）按式 <code>(21-6)</code> 核算 <code>GiB/GB</code> 与 <code>MiB/MB</code> 差额；若分配 $23.0\ \mathrm{GiB}$ 显存却误装入十进制 $24\ \mathrm{GB}$ 池，求溢出赤字（$\mathrm{MiB}$），并换算 $24.5\ \mathrm{GB}$ 对应的 <code>GiB</code>。（2）把 <code>Mimi</code> $1.1\ \mathrm{kbps}$ 换算为字节速率，求误作 $1.1\ \mathrm{KiB/s}$ 的放大倍数。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：$1\ \mathrm{GiB} = 1024^3 \approx 1.07374\times 10^9\ \mathrm{B}$；小写 <code>b</code> 为 bit、大写 <code>B</code> 为 Byte（$1\ \mathrm{B}=8\ \mathrm{b}$）。</li>
+<li><strong>常见误区</strong>：把 <code>kbps</code> 当 <code>KiB/s</code> 瞬间将带宽预算算错 $8.192\times$。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p><code>GiB</code> 高出 <code>GB</code> $7.3742\%$，<code>MiB</code> 高出 <code>MB</code> $4.8576\%$。$24.5\ \mathrm{GB} \approx 22.8174\ \mathrm{GiB}$；而 $23.0\ \mathrm{GiB} \approx 24.6961\ \mathrm{GB}$，放入 $24\ \mathrm{GB}$ 池直接溢出 $-663.82\ \mathrm{MiB}$。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>$1.1\ \mathrm{kbps}$ 真实字节流为 $1.1\times 1000 / 8 = 137.50\ \mathrm{B/s}$；若误作 $1.1\ \mathrm{KiB/s} = 1{,}126.4\ \mathrm{B/s}$，预算被系统性放大 $8.192\times$。</p>
+</details>
+<p><a id="e21-10"></a></p>
+<h4 id="e21-10-heading">E21-10：<code>[T2 推导]</code> ★ <code>SIM-o</code> 与 <code>SIM-r</code> 说话人参考基准错配虚增相似度</h4>
+<p><strong>题目</strong>：在 $192$ 维单位声纹空间中，原始音色 $\mathbf{e}_o$、编解码正交染色 $\alpha_{\mathrm{codec}}\mathbf{u}_c$（$\alpha_{\mathrm{codec}}=0.55$）与合成正交误差 $\beta_{\mathrm{syn}}\mathbf{u}_s$（$\beta_{\mathrm{syn}}=0.40$）两两正交。重建参考 $\mathbf{e}_r \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c$，合成向量 $\mathbf{e}_g \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c + \beta_{\mathrm{syn}}\mathbf{u}_s$。求 $\mathrm{SIM\text{-}o}$、$\mathrm{SIM\text{-}r}$ 及虚增幅度。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：三基底两两正交，模长由勾股定理给出，内积仅留同基底系数乘积之和。</li>
+<li><strong>常见误区</strong>：拿一篇论文的 <code>SIM-r</code> 去和另一篇的 <code>SIM-o</code> 直接比高低，把编解码染色项 $\alpha_{\mathrm{codec}}^2$ 错当加分项。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>闭式求得：</p>
+<p>$$
+\mathrm{SIM\text{-}o} = \frac{1}{\sqrt{1 + 0.55^2 + 0.40^2}} \approx 0.826898, \qquad
+\mathrm{SIM\text{-}r} = \sqrt{1 + 0.55^2}\,\mathrm{SIM\text{-}o} \approx 0.943715.
+$$</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>仿真与解析值偏差仅 $3.33 \times 10^{-16}$。同源染色项将分数凭空虚抬 $+0.116817$；跨模型对比音色克隆必须统一锁定原声参考 $\mathrm{SIM\text{-}o}$。</p>
+</details>
+<h3 id="sec-21-5-3">21.5.3 CTC 折叠、因果卷积、RoPE 基数、GQA 广播与 WER 归一化陷阱（E21-11～E21-15）</h3>
+<p><a id="e21-11"></a></p>
+<h4 id="e21-11-heading">E21-11：<code>[T1 热身]</code> CTC 空白折叠顺序颠倒吞噬全部双写字母</h4>
+<p><strong>题目</strong>：给定四条 CTC 路径（<code>_</code> 为 $\varnothing$）：<code>["a","a","_"]</code>、<code>["a","_","a"]</code>、<code>["h","e","l","l","_","l","o"]</code>、<code>["b","o","_","o","k"]</code>。对比规范顺序（先合并重复、再去空白）与错误逆序的解码结果及错条数。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：盯住 <code>l, l, _, l</code> 与 <code>o, _, o</code> 中的下划线——先合并时它充当分隔同字母的挡板。</li>
+<li><strong>常见误区</strong>：把 $\varnothing$ 误当普通静音，以为先删后删结果一致。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（原始对齐路径 / 规范顺序（先合并再去空白））"><table>
+<thead>
+<tr>
+<th scope="col">原始对齐路径</th>
+<th scope="col">规范顺序（先合并再去空白）</th>
+<th scope="col">逆序写法（先去空白再合并）</th>
+<th scope="col">是否一致</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>["a","a","_"]</code></td>
+<td><code>"a"</code></td>
+<td><code>"a"</code></td>
+<td>一致</td>
+</tr>
+<tr>
+<td><code>["a","_","a"]</code></td>
+<td><code>"aa"</code></td>
+<td><code>"a"</code></td>
+<td>错误（吞双字母）</td>
+</tr>
+<tr>
+<td><code>["h","e","l","l","_","l","o"]</code></td>
+<td><code>"hello"</code></td>
+<td><code>"helo"</code></td>
+<td>错误（漏 <code>l</code>）</td>
+</tr>
+<tr>
+<td><code>["b","o","_","o","k"]</code></td>
+<td><code>"book"</code></td>
+<td><code>"bok"</code></td>
+<td>错误（漏 <code>o</code>）</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>先滤除空白符会使相邻同字母紧贴而被误合并，4 条中多达 3 条漏字。手写解码器须严格先去重、后删空。</p>
+<pre><code class="language-python"># 错误：先去空白再合并重复，&quot;book&quot; 的 [&quot;b&quot;,&quot;o&quot;,&quot;_&quot;,&quot;o&quot;,&quot;k&quot;] 坍缩成 &quot;bok&quot;
+no_b = [x for x in path if x != &quot;_&quot;]
+bad = &quot;&quot;.join(c for i, c in enumerate(no_b) if i == 0 or c != no_b[i - 1])
+# 正确：先合并相邻重复字符，再移除空白符 &quot;_&quot;
+dedup = [c for i, c in enumerate(path) if i == 0 or c != path[i - 1]]
+ok = &quot;&quot;.join(c for c in dedup if c != &quot;_&quot;)
+</code></pre>
+</details>
+<p><a id="e21-12"></a></p>
+<h4 id="e21-12-heading">E21-12：<code>[T2 推导]</code> 对称 Same 填充 1D 卷积引发 7 采样点未来泄漏</h4>
+<p><strong>题目</strong>：三层膨胀 1D 卷积参数 $(3,1),(3,2),(3,4)$，种子 <code>2026</code> 生成长度 40 的标准正态输入及三个均值为零、标准差 <code>0.5</code> 的卷积核。在 $t_0=20$ 后单点 $t_0+1$ 加 <code>5.0</code>（或从 $t_0+1$ 至末尾持续加 <code>5.0</code>），按式 <code>(21-9)</code> 对比对称 <code>same</code> 填充与严格因果左填充在 $t \le t_0$ 的泄漏步数与峰值。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：单层对称填充向右借用 $(k_l-1)d_l/2$ 点，三层直接相加。</li>
+<li><strong>常见误区</strong>：图省事直接写 <code>padding="same"</code>，上线逐块流式拿不到未来帧导致音质暴跌。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p>对称填充三层累计向右前瞻 $L_{\mathrm{right}} = 1 + 2 + 4 = 7$ 个未来采样点。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>对称填充下，单点脉冲污染 $t\le t_0$ 的 7 个位置、泄漏峰值 $1.410685$；持续阶跃同样污染 7 个位置、峰值 $5.450844$。改按式 <code>(21-9)</code> 施加严格左填充 $P_{\mathrm{left}}^{(l)}=(k_l-1)d_l$、右侧零填充后，最大泄漏严格为 $0.0$。</p>
+<pre><code class="language-python"># 错误：左右对称填充，三层膨胀卷积偷偷前瞻 7 个未来采样点
+x_bad = np.pad(x, (pad // 2, pad // 2))
+# 正确：严格因果左填充 P_left = (k - 1) * d、右侧零填充，未来泄漏为 0.0
+x_ok = np.pad(x, ((k - 1) * d, 0))
+</code></pre>
+</details>
+<p><a id="e21-13"></a></p>
+<h4 id="e21-13-heading">E21-13：<code>[T4 系统]</code> ★ 长上下文 RoPE 基数混用与高频退相干错相</h4>
+<p><strong>题目</strong>：在 $d = 64$ 维头与 $25\ \mathrm{Hz}$ 长上下文（$m = 4{,}000$）中，用 <code>q = np.random.default_rng(2026).normal(size=64) / 8</code> 且 <code>k = q.copy()</code>，按相邻坐标两两旋转计算未缩放点积。（1）比较 $\theta_{\mathrm{base}}=10^6$ 与 $10^4$ 在滞后 <code>1,024</code> 与 <code>3,000</code> 步的自点积；（2）比较同基数与混基数（查 $10^6$、键 $10^4$）在位置 <code>100</code> 与 <code>500</code> 的零滞后点积绝对差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：角频率 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；同基数点积仅依赖相对距离 $m-n$，混基数则残留绝对位置项 $(\omega_i^{(q)}-\omega_i^{(k)})m$。</li>
+<li><strong>常见误区</strong>：仅取首对坐标非零时角频率恒为 <code>1</code>，会掩盖混基数错相缺陷。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（相对滞后步数 / 长窗基数）"><table>
+<thead>
+<tr>
+<th scope="col">相对滞后步数</th>
+<th scope="col">长窗基数 $\theta_{\mathrm{base}} = 10^6$</th>
+<th scope="col">旧默认基数 $\theta_{\mathrm{base}} = 10^4$</th>
+<th scope="col">物理表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>滞后 $1{,}024$ 步</td>
+<td>$+0.703245$</td>
+<td>$+0.382638$</td>
+<td>低基数高频分量快速失相</td>
+</tr>
+<tr>
+<td>滞后 $3{,}000$ 步</td>
+<td>$+0.635807$</td>
+<td>$-0.164554$</td>
+<td>低基数远程自相关翻负</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>同基数在位置 <code>100</code> 与 <code>500</code> 的零滞后点积差严格为 $0.0$；混用两套基数时两点积分别为 <code>0.568470</code> 与 <code>0.607666</code>，未舍入绝对差保留六位小数为 $0.039195$。推理引擎必须与权重逐字锁死 <code>rope_theta</code>。</p>
+</details>
+<p><a id="e21-14"></a></p>
+<h4 id="e21-14-heading">E21-14：<code>[T3 实验]</code> ★ GQA 键值头展开误用 <code>tile</code> 替代 <code>repeat</code> 导致半数头错配</h4>
+<p><strong>题目</strong>：某 GQA 层含 $n_h = 8$ 查询头与 $n_{\mathrm{kv}} = 2$ 键值头（值特征恒为 $+1.0$ 与 $-3.0$）。对比 <code>np.repeat</code> 与误用 <code>np.tile</code> 的头映射序列、被污染头索引、查询头 1 输出及最大绝对误差。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：写出两个长度为 8 的索引序列——<code>repeat([0,1], 4)</code> 连续分块，<code>tile([0,1], 4)</code> 周期交错。</li>
+<li><strong>常见误区</strong>：两者输出张量形状一致且无运行时报错，须写单测断言每个头的分组映射。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<p><code>repeat</code> 产出 <code>[0,0,0,0,1,1,1,1]</code>（查询头 1 输出 <code>+1.0</code>）；<code>tile</code> 产出 <code>[0,1,0,1,0,1,0,1]</code>，污染索引 <code>{1,3,4,6}</code> 共 4 个查询头（50%），令查询头 1 翻转为 <code>-3.0</code>，最大绝对误差达 <code>4.0</code>。</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>导出 ONNX 或手写注意力核时必须按组使用 <code>repeat</code> 展开键值头并对各头索引做显式断言。</p>
+<pre><code class="language-python"># 错误：np.tile 周期交错 [0,1,0,1,0,1,0,1]，静默污染 50% 查询头
+kv_bad = np.tile(kv_heads, (1, n_h // n_kv, 1, 1))
+# 正确：np.repeat 按组连续复制 [0,0,0,0,1,1,1,1]，各查询头精确对齐
+kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
+</code></pre>
+</details>
+<p><a id="e21-15"></a></p>
+<h4 id="e21-15-heading">E21-15：<code>[T1 热身]</code> 自定义正则与通用规则：高达 100 pp 的幽灵 WER 波动</h4>
+<p><strong>题目</strong>：考察读音等价的英文参考句 <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code>（$N=13$ 词）与转写 <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code>（承接 <code>E04-01</code> 与 <code>E15-01</code>）。对比原始比对、去标点小写、定制 7 条正则与第 15 章通用 <code>whisper_style_normalize</code> 的 WER，说明口径切换如何制造高达 <code>100 pp</code> 波动。</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
+<ul>
+<li><strong>解题要点</strong>：逐项清点大小写、数字 <code>2026</code>、称谓 <code>Dr.</code>、连读 <code>gonna</code>、填充词 <code>uh</code>、拼写 <code>colour</code> 与货币 <code>$20</code>。</li>
+<li><strong>常见误区</strong>：跨论文直接拼表比 WER，却未锁定同一版本归一化脚本。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（文本归一化流水线 / 替换 / 删除 / 插入（））"><table>
+<thead>
+<tr>
+<th scope="col">文本归一化流水线</th>
+<th scope="col">替换 / 删除 / 插入（$N$）</th>
+<th scope="col">实测 WER</th>
+<th scope="col">误差根源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始逐词比对</td>
+<td>$S=9,\ D=0,\ I=4$（$N=13$）</td>
+<td>$100.00\%$</td>
+<td>大小写、标点、数字、货币、缩写与英美拼写全判错</td>
+</tr>
+<tr>
+<td>基础去标点小写</td>
+<td>$S=5,\ D=1,\ I=5$（$N=13$）</td>
+<td>$84.62\%$</td>
+<td>仍将 <code>2026</code>、<code>Dr.</code>、<code>$20</code>、<code>colour</code>、<code>gonna</code> 与 <code>uh</code> 判错</td>
+</tr>
+<tr>
+<td>定制 7 条正则（仅作反例）</td>
+<td>$S=0,\ D=0,\ I=0$（$N=13$）</td>
+<td>$0.00\%$</td>
+<td>为单句写死去 <code>uh</code>、展 <code>gonna</code> 与 <code>Dr.</code>，不可跨题复用</td>
+</tr>
+<tr>
+<td>第 15 章通用 <code>whisper_style_normalize</code></td>
+<td>$S=2,\ D=1,\ I=1$（$N=14$）</td>
+<td>$28.57\%$</td>
+<td>归一了年份、货币（<code>$20</code> 展为两词故 $N=14$）与拼写，保留 <code>uh/gonna/Dr.</code> 差异</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
+<p>相对原始 <code>100.00%</code>，定制 7 条正则制造 <code>100.00 pp</code> 幽灵波动，通用规则亦差 <code>71.43 pp</code>（实测 <code>28.57%</code>）。跨模型比 WER 必须锁定并披露同一归一化脚本版本，禁止单句定制规则。</p>
+</details>
+<p>下表汇总全部 15 道复算题的核验指标：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（练习编号 / 陷阱类别）"><table>
+<thead>
+<tr>
+<th scope="col">练习编号</th>
+<th scope="col">陷阱类别</th>
+<th scope="col">错用基线实测结果</th>
+<th scope="col">规范修正实测结果</th>
+<th scope="col">关联章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E21-01</code></td>
+<td>Softmax 上溢</td>
+<td><code>fp16/fp64</code> 均 <code>NaN</code>（上限 <code>11.09/709.78</code>）</td>
+<td>误差 <code>0.0</code>，<code>[0.6652, 0.2447, 0.0900]</code></td>
+<td>Ch 0 §0.1</td>
+</tr>
+<tr>
+<td><code>E21-02</code></td>
+<td>Log-Mel 静音下溢</td>
+<td><code>log(0)=-inf</code>；<code>+1e-12</code> 导数 <code>1e12</code></td>
+<td><code>max(E,1e-5)</code> 静区 <code>-11.51</code>，导数 <code>0.0</code></td>
+<td>Ch 0 §0.2, Ch 2</td>
+</tr>
+<tr>
+<td><code>E21-03</code></td>
+<td>HTK vs. Slaney</td>
+<td>最大频差 <code>262.15 Hz</code>，MAE <code>3.45 nats</code></td>
+<td>统一标度与面积归一化，峰位对齐</td>
+<td>Ch 0 §0.2, Ch 2</td>
+</tr>
+<tr>
+<td><code>E21-04</code></td>
+<td>偶数 FSQ 取整</td>
+<td>仅 3 级（4D 死码 <code>68.36%</code>）或 5 级越界</td>
+<td>预平移 / Mentzer 精确 4 级，误差 <code>0.0</code></td>
+<td>Ch 3 §3.2</td>
+</tr>
+<tr>
+<td><code>E21-05</code></td>
+<td><code>(B,Q,T)</code> <code>reshape</code></td>
+<td>静默错配 <code>82.81%</code>，SNR <code>-2.23 dB</code></td>
+<td><code>swapaxes(1, 2)</code> 零误差还原（<code>0.0</code>）</td>
+<td>Ch 3, Ch 6</td>
+</tr>
+<tr>
+<td><code>E21-06</code></td>
+<td>OT-CFM 符号反转</td>
+<td>终点反冲，误差 <code>7.2111</code>（$2\times$ 弦长）</td>
+<td>统一 $\tau:0\to 1$ 方向，误差 <code>0.0</code></td>
+<td>Ch 5, Ch 8</td>
+</tr>
+<tr>
+<td><code>E21-07</code></td>
+<td>CFG $w$ vs. $w-1$</td>
+<td>隐式放大至 $w=4$，误差 <code>1.5621</code></td>
+<td>换算 $\alpha=w-1$，偏差 <code>8.88e-16</code></td>
+<td>Ch 5, Ch 8</td>
+</tr>
+<tr>
+<td><code>E21-08</code></td>
+<td>RTF 除窗长 vs. 帧移</td>
+<td>虚报 <code>0.3125</code>（<code>3.2×</code> 实时）</td>
+<td>真实 <code>1.2500</code>，10 s 积压 <code>2500 ms</code></td>
+<td>Ch 1, 14, 15</td>
+</tr>
+<tr>
+<td><code>E21-09</code></td>
+<td><code>GiB</code> vs. <code>GB</code> / <code>kbps</code></td>
+<td><code>23 GiB</code> 装 <code>24 GB</code> 爆 <code>-663.82 MiB</code>；<code>8.192×</code> 错</td>
+<td>二进制算显存、十进制算码率</td>
+<td>Ch 3, Ch 14</td>
+</tr>
+<tr>
+<td><code>E21-10</code></td>
+<td><code>SIM-o</code> vs. <code>SIM-r</code></td>
+<td><code>SIM-r = 0.9437</code> 虚高 <code>+0.1168</code></td>
+<td>统一锁定原声参考 <code>SIM-o = 0.8269</code></td>
+<td>Ch 3, 5, 15</td>
+</tr>
+<tr>
+<td><code>E21-11</code></td>
+<td>CTC 折叠顺序</td>
+<td>错删双字母（<code>"book"→"bok"</code>，<code>3/4</code> 错）</td>
+<td>先合并重复后去空白，<code>4/4</code> 精确</td>
+<td>Ch 4 §4.1</td>
+</tr>
+<tr>
+<td><code>E21-12</code></td>
+<td>因果 vs. 对称卷积</td>
+<td>对称填充泄漏 7 步未来，幅值 <code>1.4107</code></td>
+<td>严格左填充，未来泄漏 <code>0.0</code></td>
+<td>Ch 0 §0.2, Ch 2–3</td>
+</tr>
+<tr>
+<td><code>E21-13</code></td>
+<td>RoPE 基数混用</td>
+<td>滞后 3000 翻负 <code>-0.1646</code>，失平移不变</td>
+<td>同用 $\theta_{\mathrm{base}}=10^6$，误差 <code>0.0</code></td>
+<td>Ch 0 §0.2, Ch 6, 14</td>
+</tr>
+<tr>
+<td><code>E21-14</code></td>
+<td>GQA <code>tile</code> vs. <code>repeat</code></td>
+<td>污染 4/8 查询头，误差 <code>4.0</code></td>
+<td><code>np.repeat</code> 精确分组配对</td>
+<td>Ch 0 §0.2, Ch 6, 14</td>
+</tr>
+<tr>
+<td><code>E21-15</code></td>
+<td>WER 归一化陷阱</td>
+<td>原始 <code>100.0%</code> vs. 基本 <code>84.62%</code></td>
+<td>通用 <code>28.57%</code>；定制 7 正则 <code>0.0%</code>（反例）</td>
+<td>Ch 4, Ch 15</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-21-5-4">21.5.4 四条音频评测红线与八要素定量口径速查卡</h3>
+<p>所有跨章论文表格与线上验收主张须同时满足全书统一的<strong>四条音频评测红线</strong>与<strong>八要素口径检查单</strong>（详案见<a href="15_evaluation-benchmarks-selection.html">第 15 章</a>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（核查项目 / 强制验收标准）"><table>
+<thead>
+<tr>
+<th scope="col">核查项目</th>
+<th scope="col">强制验收标准</th>
+<th scope="col">典型违规反例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>红线 1：听测面板边界</strong></td>
+<td>仅在同组盲听、CMOS、MUSHRA 或 Bradley-Terry 置信区间内比较主观分</td>
+<td>把不同论文、不同听众面板的绝对 MOS 直接相减宣称领先</td>
+</tr>
+<tr>
+<td><strong>红线 2：代理指标边界</strong></td>
+<td>将 UTMOS、FAD、Whisper 裁判视作趋势辅助而非真人盲听替代</td>
+<td>只看 UTMOS 上涨或混用 <code>SIM-r</code> 宣称音色克隆优于真人</td>
+</tr>
+<tr>
+<td><strong>红线 3：流式实时口径</strong></td>
+<td>明确标注前瞻帧数、硬件型号、并发路数与按帧移归一化之 $\mathrm{RTF}_{\mathrm{hop}}$</td>
+<td>把带 $320\ \mathrm{ms}$ 前瞻且按窗长算出的 $\mathrm{RTF}_{\mathrm{win}}$ 标为严格因果实时</td>
+</tr>
+<tr>
+<td><strong>红线 4：伪影探针放行</strong></td>
+<td>降噪、低比特量化与低码率编解码同步核查情感、声调与高频擦音</td>
+<td>仅凭文本翻译 chrF 或干净集 WER 放行量化模型，忽略情感暴跌</td>
+</tr>
+<tr>
+<td><strong>八要素完整度</strong></td>
+<td>齐备数据集划分、声学条件、因果前瞻、指标方向、同条件基线、统计聚合、算力延迟与一手出处</td>
+<td>仅给出单一裸分且省略文本归一化版本、采样率或置信区间</td>
+</tr>
+</tbody>
+</table></div>
+<p>在仓库根目录运行以下任一零 GPU 命令，即可在 0.1 秒内输出全部 15 项陷阱的断言核验结果：</p>
+<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py run appendix_a
+.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --json
+</code></pre>
+    </div>
+    <nav class="pager" aria-label="习题册翻页"><a href="ex20_clinical-neuro-and-scientific-acoustics.html">← 习题册 · 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="ex22_appendix-guide.html">习题册 · 附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

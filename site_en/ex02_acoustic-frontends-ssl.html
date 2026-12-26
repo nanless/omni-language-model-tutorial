@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2" open>
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html" class="active">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex02_acoustic-frontends-ssl.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</span>
+      <span class="lang-pill">
+        <a href="../site/ex02_acoustic-frontends-ssl.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a> (<strong>16</strong> exercises: <code>E02-01–E02-15</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch02</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch02 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-2-5-3">2.5.3 16 Zero-GPU Exercises: 5 Core Required + 11 Progressive Extensions (<code>E02-01</code> – <code>E02-16</code>)</h3>
+<p>Run the commands below from the repository root to reproduce all 16 deterministic experiments on CPU in roughly <code>0.2 s</code> (algorithmic kernels live in <code>codes/chapters/ch02/core/</code>):</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch02.chapter02_experiments
+.venv/bin/python -m codes.chapters.ch02.examples.generate_ch02_audio --check
+</code></pre>
+<p>Below are the <strong>5 core required exercises</strong> spanning all four parts of the chapter, followed by a folded drawer preserving all 11 progressive exercises, anchors, and exact reference values.</p>
+<p><a id="e02-01"></a></p>
+<h4 id="e02-01-heading">E02-01 (Core 1): 128-Band HTK/Slaney Empty-Band Trap (<code>N_fft=256/400/512</code>) &amp; <code>N_fft=1024</code> Fix</h4>
+<p><strong>Problem</strong> (hand calculation + zero-GPU check): Set $B_{\mathrm{mel}} = 128$, $f_s = 16\ \mathrm{kHz}$, and passband $[0, 8{,}000]\ \mathrm{Hz}$. Using Eqs. <code>(2-1)</code> and <code>(2-2)</code>, compute: (1) full base width $W_0 = f_2 - f_0$ of filter 0 under HTK and Slaney; (2) all-zero empty-band counts for both scales at $N_{\mathrm{fft}} \in \{256, 400, 512\}$ ($\Delta f \in \{62.5, 40.0, 31.25\}\ \mathrm{Hz}$); (3) empty-band counts and flat white-noise top-quarter to bottom-quarter mean ratios after zero-padding to $N_{\mathrm{fft}} = 1{,}024$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Band $b$ is non-empty if and only if an integer $k$ satisfies $f_b \lt  k\Delta f \lt  f_{b+2}$. HTK reaches <code>2840.0237 mel</code> at <code>8,000 Hz</code> (first step <code>13.8088 Hz</code>), while Slaney's linear step below <code>1 kHz</code> is constant at <code>23.3828 Hz</code>.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Filter 0 full base widths: HTK gives $W_{\mathrm{HTK},0} = \mathbf{27.8901\ \mathrm{Hz}}$, while Slaney gives $W_{\mathrm{Slaney},0} = 2 \times 23.3828 = \mathbf{46.7655\ \mathrm{Hz}}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>For <code>N_fft = 256 / 400 / 512 / 1024</code>, HTK empty bands are <strong><code>14 / 4 / 1 / 0</code></strong> and Slaney empty bands are <strong><code>13 / 0 / 0 / 0</code></strong>. Zero-padding to <code>1024</code> ($\Delta f = \mathbf{15.625\ \mathrm{Hz}}$) clears all empty bands; white-noise top/bottom quarter mean ratios are <strong><code>1.001×</code></strong> (Slaney) and <strong><code>6.525×</code></strong> (HTK).</p>
+</details>
+<p><a id="e02-05"></a></p>
+<h4 id="e02-05-heading">E02-05 (Core 2): Qwen3.5-Omni AuT 4-Stage 2D Mel Subsampling (<code>16×</code>) &amp; Waveform Receptive Field</h4>
+<p><strong>Problem</strong> (hand calculation + verification): An ultra-low-rate front-end (Qwen3.5/3.8-Omni AuT <code>6.25 Hz</code> mode) stacks <strong>4 centered 2D layers <code>Conv2D(k=(3,3), s=(2,2), d=(1,1))</code></strong> on <code>100 Hz</code> Mel spectrograms (<code>16 kHz</code> PCM, $N_{\mathrm{win}}=400, H=160$). Using Eq. <code>(2-5)</code>, compute: (1) cumulative stride $S_4$, output frame rate, and hop in milliseconds; (2) 2D Mel receptive fields $(R_{4,t}, R_{4,f})$; (3) raw waveform sample span $R_{\mathrm{wav}}$, duration in milliseconds, and overlap between adjacent tokens.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Preceding cumulative strides are $1, 2, 4, 8$; convert to waveform span via $R_{\mathrm{wav}} = N_{\mathrm{win}} + (R_{\mathrm{mel}} - 1)H$ without omitting the extra <code>240</code> samples (<code>15 ms</code>) from the first window.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$S_4 = 2^4 = \mathbf{16} \Rightarrow \mathbf{6.25\ \mathrm{Hz}}$ (hop <strong><code>160.0 ms</code></strong> = <code>2,560</code> samples); both Mel receptive fields equal $R_{4,t} = R_{4,f} = 1 + 2(1+2+4+8) = \mathbf{31}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Waveform receptive field is $R_{\mathrm{wav}} = 400 + 30 \times 160 = \mathbf{5{,}200}$ samples (<strong><code>325.0 ms</code></strong>); adjacent <code>6.25 Hz</code> tokens overlap by $325.0 - 160.0 = \mathbf{165.0\ \mathrm{ms}}$.</p>
+</details>
+<p><a id="e02-10"></a></p>
+<h4 id="e02-10-heading">E02-10 (Core 3): wav2vec 2.0 Masked Contrastive InfoNCE &amp; Orthogonal Collapse Limit</h4>
+<p><strong>Problem</strong> (hand calculation + verification): Using Eq. <code>(2-7)</code> with $N_{\mathrm{neg}} = 3$ and $\kappa = 0.1$, compute the loss in <code>nats</code> for two cases: (1) context-to-positive cosine <code>1.0</code> and all 3 negatives <code>0.0</code>; (2) all positive and negative cosines <code>0.0</code>, checking the discrepancy against $\ln(1 + N_{\mathrm{neg}})$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Divide cosine similarities by $\kappa = 0.1$ before applying Softmax negative log-likelihood in natural log units (<code>nats</code>).</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Under perfect alignment, scaled logits are <code>(10, 0, 0, 0)</code>, giving loss $\ln(1 + 3e^{-10}) \approx \mathbf{0.000136\ \mathrm{nats}}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>The all-orthogonal limit equals $\ln 4 \approx \mathbf{1.386294\ \mathrm{nats}}$, matching the closed-form reference with exact <strong><code>0.0</code></strong> discrepancy.</p>
+</details>
+<p><a id="e02-14"></a></p>
+<h4 id="e02-14-heading">E02-14 (Core 4): CIF Adaptive Silence Skipping &amp; Exact Weight Conservation</h4>
+<p><strong>Problem</strong> (hand calculation + verification): Given $T' = 10$ frame weights $\boldsymbol{\alpha} = [0.05, 0.05, 0.05, 0.40, 0.50, 0.30, 0.05, 0.05, 0.60, 0.70]$ and threshold $\beta_{\mathrm{cif}} = 1.0$, trace accumulator $a$ via Eq. <code>(2-14)</code> to find total weight, emitted token count, firing frame indices, residual weight, and conservation error.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Whenever the sum crosses <code>1.0</code>, carry overflow $\alpha_{t,2} = a + \alpha_t - 1.0$ into the next step, then check $\tilde{L}\cdot 1.0 + a_{\mathrm{rem}} = \sum \alpha_t$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>The first 3 silent frames sum to <code>0.15</code>; <code>t = 4</code> hits <code>1.05</code> and fires first (carry <code>0.05</code>); <code>t = 5–7</code> reach <code>0.45</code>; <code>t = 8</code> hits <code>1.05</code> and fires second (carry <code>0.05</code>); final frame <code>t = 9</code> leaves <strong><code>0.75</code></strong>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Total weight is <strong><code>2.75</code></strong>, emitting <strong>$\tilde{L} = 2$</strong> tokens at indices <strong><code>[4, 8]</code></strong>, with tail residual <strong><code>0.75</code></strong> ($2 \times 1.0 + 0.75 = 2.75$, conservation error <strong><code>0.0</code></strong>).</p>
+</details>
+<p><a id="e02-16"></a></p>
+<h4 id="e02-16-heading">E02-16 (Core 5): Chapter Capstone—10-Minute Audio Compute &amp; KV Cache Ledger Across Five Adapters</h4>
+<p><strong>Problem</strong> (hand math + system check): A <code>10 min</code> (<code>600 s</code>) recording passes through a <code>50 Hz</code> encoder and joins $L_{\mathrm{txt}} = 128$ text tokens on a 32-layer, $H_{\mathrm{kv}}=8$, $d_h=128$, FP16 backbone (<code>128 KiB = 0.125 MiB</code> per token). Using Eq. <code>(2-16)</code>, compute audio tokens, attention reduction ratio, and backbone self-attention KV (<code>MiB</code>) for raw <code>50 Hz</code>, <code>4×</code> MLP (<code>12.5 Hz</code>), Window Q-Former (<code>W=17, N_q=1</code>), and external Gated XATTN (<code>12.5 Hz</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Under external cross-attention, backbone self-attention holds only the $L_{\mathrm{txt}}=128$ text tokens, while the <code>7,500</code> audio tokens appear only in the cross term $L_{\mathrm{txt}} T_a$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Raw <code>50 Hz</code> baseline: <code>30,000</code> audio tokens, total length <code>30,128</code>, <strong><code>9.08 × 10^8</code></strong> attention pairs, <strong><code>3,766.0 MiB</code></strong> KV. <code>4×</code> MLP: <code>7,500</code> audio tokens, <strong><code>5.82 × 10^7</code></strong> pairs (<strong><code>15.6×</code></strong> cut), <strong><code>953.5 MiB</code></strong> KV.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Window Q-Former keeps $\lceil 30{,}000/17 \rceil = \mathbf{1{,}765}$ tokens (<strong><code>253.3×</code></strong> cut, <strong><code>236.6 MiB</code></strong> KV); Gated XATTN needs just <code>976,384</code> pairs (<strong><code>929.7×</code></strong> cut) and locks backbone self-attention KV at <strong><code>16.0 MiB</code></strong>.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Extended Exercises: Remaining 11 Progressive Experiments and Reference Solutions (E02-02–04, E02-06–09, E02-11–13, E02-15)</summary>
+<p><a id="e02-02"></a></p>
+<h4 id="e02-02-heading">E02-02: Periodic Hann STFT WOLA Perfect Reconstruction &amp; Frequency Grid</h4>
+<p><strong>Problem</strong>: Generate 80 frames of a voiced vowel trajectory at $f_s = 16\ \mathrm{kHz}$ ($N = 13{,}040$ samples) and run periodic Hann STFT and WOLA iSTFT ($N_{\mathrm{fft}}=400, H=160$, <a href="00_math-foundations.html#sec-0-2-1">Chapter 0 Eqs. 0-7–0-8</a>). Find the complex spectrogram shape, maximum interior error on <code>[400, N-400)</code>, and bin spacing $\Delta f$ for $N_{\mathrm{fft}} \in \{256, 512, 1024\}$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Non-negative bins equal $400/2+1 = 201$, giving shape <strong><code>201 × 80</code></strong>; pointwise squared-window normalized interior error is <strong><code>3.33 × 10^-16</code></strong>; $\Delta f = f_s / N_{\mathrm{fft}}$ equals <strong><code>62.50 Hz</code></strong>, <strong><code>31.25 Hz</code></strong>, and <strong><code>15.625 Hz</code></strong> (script prints <code>15.62 Hz</code>).</p>
+</details>
+<p><a id="e02-03"></a></p>
+<h4 id="e02-03-heading">E02-03: Orthogonal DCT-II Matrix &amp; 39-Dim MFCC Covariance Decorrelation</h4>
+<p><strong>Problem</strong>: Extract 40-band log-Mel features from <code>E02-02</code>'s 80 frames, build the $40 \times 40$ orthonormal DCT-II matrix, and stack the first 13 static cepstra with $\Delta, \Delta^2$ ($W_\Delta = 2$) into 39-dim MFCCs. Verify orthogonality error, output shape, and the drop in off-diagonal covariance ratio $\rho_{\mathrm{off}}$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Orthogonality error $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = \mathbf{5.06 \times 10^{-15}}$, MFCC shape <strong><code>39 × 80</code></strong>, and off-diagonal covariance ratio drops from <strong><code>0.9225</code></strong> to <strong><code>0.7821</code></strong> (Frobenius norm strictly conserved).</p>
+</details>
+<p><a id="e02-04"></a></p>
+<h4 id="e02-04-heading">E02-04: Frame Energy, Autocorrelation Pitch Tracking &amp; 40/8-Band Mel Inversion Probes</h4>
+<p><strong>Problem</strong>: On a <code>16 kHz</code>, <code>0.815 s</code> four-vowel voiced signal ($f_0(t)=150+25\sin(2\pi\cdot 1.2 t)\ \mathrm{Hz}$), run three probes: frame RMS energy ($N_{\mathrm{win}}=400, H=160$), autocorrelation plus parabolic interpolation $f_0$ ($N_{\mathrm{win}}=512$), and 40/8-band Mel pseudoinverse with 16-iteration Griffin-Lim LSD.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Mean frame RMS energy is <strong><code>-12.56 dB</code></strong>; voiced fraction is <strong><code>1.0</code></strong> with parabolic $f_0$ MAE <strong><code>0.092 Hz</code></strong>; 40-band inversion LSD is <strong><code>26.428 dB</code></strong>, degrading at 8 bands to <strong><code>47.777 dB</code></strong> (<code>+21.35 dB</code> worse).</p>
+</details>
+<p><a id="e02-06"></a></p>
+<h4 id="e02-06-heading">E02-06: Whisper Encoder vs. SenseVoice LFR Frame Rate &amp; Waveform Span</h4>
+<p><strong>Problem</strong>: Both consume <code>100 Hz</code>, 80-dim Mel/Fbank features ($N_{\mathrm{win}}=400, H=160, f_s=16\ \mathrm{kHz}$). Whisper uses two centered convolutions <code>[(3,1,1),(3,2,1)]</code>; SenseVoice uses LFR ($m=7, n=6$). Using Eq. <code>(2-5)</code>, find output rate, hop, waveform receptive field, and LFR stacked dimension.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p><strong>Whisper</strong>: <code>50.0 Hz</code> (<code>20.0 ms</code>), $R_{\mathrm{mel}}=5$ frames, waveform span <strong><code>1,040</code> samples (<code>65.0 ms</code>)</strong>. <strong>SenseVoice LFR</strong>: <code>16.67 Hz</code> (<code>60.0 ms</code>), $R_{\mathrm{mel}}=7$ frames, waveform span <strong><code>1,360</code> samples (<code>85.0 ms</code>)</strong>, stacked width $7 \times 80 = \mathbf{560}$.</p>
+</details>
+<p><a id="e02-07"></a></p>
+<h4 id="e02-07-heading">E02-07: Qwen3-Omni AuT 2D Subsampling vs. Voxtral Realtime Strictly Causal Front-End</h4>
+<p><strong>Problem</strong>: Both ingest <code>100 Hz</code> Mel spectrograms and emit <code>12.5 Hz</code> to the LLM. AuT uses 3 centered <code>Conv2D(k=(3,3), s=(2,2))</code> layers; Voxtral Realtime uses a 2-layer causal stem <code>[(3,1,1),(3,2,1)]</code> to <code>50 Hz</code>, 32 layers of <code>15.0 s</code> causal sliding-window attention, and an exit <code>4×</code> frame stack to <code>12.5 Hz</code>. Using Eqs. <code>(2-4)</code>–<code>(2-5)</code>, find Mel spans, local waveform spans, and conv lookahead.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p><strong>Qwen3-Omni AuT</strong>: <code>12.5 Hz</code>, both Mel receptive fields <strong><code>15</code></strong>, waveform span <strong><code>2,640</code> samples (<code>165.0 ms</code>)</strong>. <strong>Voxtral Realtime</strong>: causal stem outputs <code>50 Hz</code>, $R_{\mathrm{mel}} = \mathbf{5}$ frames, local waveform span <strong><code>1,040</code> samples (<code>65.0 ms</code>)</strong>, conv lookahead strictly <strong><code>0.0 ms</code></strong>; exit <code>4×</code> stack outputs <strong><code>12.5 Hz</code> (<code>80.0 ms</code> hop)</strong>.</p>
+</details>
+<p><a id="e02-08"></a></p>
+<h4 id="e02-08-heading">E02-08: Causal vs. Centered Input Intervals &amp; Naive Temporal Subsampling Distortion</h4>
+<p><strong>Problem</strong>: (1) For three 1D conv layers <code>[(3,2,1)]×3</code> ($S_3=8, R_3=15$), use Eq. <code>(2-4)</code> to find exact input closed intervals and right lookahead at $t=2$ under strict causal and centered padding; (2) naively block-average <code>E02-02</code>'s 80-frame magnitude spectrogram to <code>50 Hz</code> and <code>12.5 Hz</code>, upsample back, and compute relative Frobenius magnitude error.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Strict causal ($P_3=14$) has <strong><code>0</code> frames</strong> lookahead over <strong><code>[2, 16]</code></strong>; centered ($P_3=7$) has <strong><code>7</code> frames</strong> lookahead over <strong><code>[9, 23]</code></strong>. Naive averaging yields relative magnitude error <strong><code>0.1196</code></strong> at <code>50 Hz</code>, jumping to <strong><code>0.3570</code></strong> at <code>12.5 Hz</code>.</p>
+</details>
+<p><a id="e02-09"></a></p>
+<h4 id="e02-09-heading">E02-09: Deterministic $k$-Means++ Monotonic Inertia Drop &amp; Four-Vowel Cluster Purity</h4>
+<p><strong>Problem</strong>: On <code>E02-03</code>'s <code>80 × 40</code> four-vowel log-Mel matrix, run $k$-means++ and Lloyd iterations with seed <code>2026</code> and $K=4$ (Eq. 2-6). Verify iteration count, monotonic inertia drop, and vowel cluster purity.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Converges in <strong><code>3</code> steps</strong>, dropping inertia monotonically from <strong><code>19,467.87</code></strong> to <strong><code>7,392.66</code></strong>; four-vowel cluster purity is <strong><code>0.70</code></strong> (<code>70%</code>).</p>
+</details>
+<p><a id="e02-11"></a></p>
+<h4 id="e02-11-heading">E02-11: HuBERT Masked Cross-Entropy &amp; Shallow/Mid/Top Layer Purity Evolution</h4>
+<p><strong>Problem</strong>: Construct $T=64$ frames of orthogonal 4-phoneme × 4-speaker synthetic features (shallow speaker weight <code>0.85</code>, mid phoneme weight <code>0.85</code>, top phoneme weight <code>0.65</code>). Using Eq. <code>(2-8)</code> with $T_{\mathrm{hub}}=0.1$, compute masked cross-entropy on mid-layer even frames and compare $K=4$ purity across the three layers.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Mean cross-entropy across the 32 masked even frames is <strong><code>0.0111 nats</code></strong>; shallow → mid → top phoneme purity is <strong><code>0.2500 → 1.0000 → 0.7969</code></strong>, while speaker purity is <strong><code>1.0000 → 0.2500 → 0.390625</code></strong> (note this 3-layer 4-phoneme probe is distinct from Figure 11's 12-layer simulation).</p>
+</details>
+<p><a id="e02-12"></a></p>
+<h4 id="e02-12-heading">E02-12: Frame-Stack MLP &amp; Strict Causal Strided Conv1D Future-Leakage Test</h4>
+<p><strong>Problem</strong> (hand math + zero-GPU check): Given input <code>(B=2, T'=100, d_a=16)</code>, target $d_{\mathrm{llm}}=24$, and $r=4$, apply Eq. <code>(2-12)</code> to find output shapes for a frame-stack MLP (hidden 32) and strict causal Conv1D ($k=5, r=4, p_L=4, p_R=0$). Inject a <code>+10.0</code> spike at $t\ge 41$ to measure max drift on steps <code>0–10</code>, and find output shape after tail zero-padding.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Both emit shape <strong><code>(2, 25, 24)</code></strong>; steps <code>0–10</code> read only $t \le 40$, so max absolute drift is exact <strong><code>0.0</code></strong>; appending 1 zero at stream end yields <strong><code>(2, 26, 24)</code></strong>.</p>
+</details>
+<p><a id="e02-13"></a></p>
+<h4 id="e02-13-heading">E02-13: SALMONN-Style Window Q-Former Compression Ratio &amp; Attention Normalization</h4>
+<p><strong>Problem</strong> (hand math + check): For a single utterance with $T'=102, d_a=16$, construct a Window Q-Former with $W=17, N_q=1, d_q=12, d_{\mathrm{llm}}=24$ via Eq. <code>(2-13)</code>. Compute output tensor shape, temporal compression factor, and window-0 attention weight sum.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>Window count $M_w = 102/17 = 6$, output shape <strong><code>(1, 6, 24)</code></strong>, temporal compression <strong><code>17.0×</code></strong> (<code>50 Hz → 2.94 Hz</code>), and window-0 17-frame weights sum to exact <strong><code>1.0</code></strong>.</p>
+</details>
+<p><a id="e02-15"></a></p>
+<h4 id="e02-15-heading">E02-15: Zero-Initialized Identity Check for Gated Cross-Attention XATTN-Dense</h4>
+<p><strong>Problem</strong> (hand math + zero-GPU check): Following Eq. <code>(2-15)</code> with text hidden states <code>(1, 8, 16)</code> and audio context <code>(1, 25, 16)</code>, evaluate max absolute drift relative to input text and cross-attention matrix shape at $\gamma=0.0$ and $\gamma=0.8$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint and Reference Answer</summary>
+<p>At $\gamma=0.0$, $\tanh(0)=0$ yields exact <strong><code>0.0</code></strong> drift; at $\gamma=0.8$, $\tanh(0.8)\approx 0.6640$ gives max hidden shift <strong><code>0.43639</code></strong> and cross-attention shape <strong><code>8 × 25</code></strong>.</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex01_problem-definition.html">← Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="ex03_neural-codecs-tokenizers.html">Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

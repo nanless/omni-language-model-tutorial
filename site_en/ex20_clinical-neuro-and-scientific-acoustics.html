@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html" class="active">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex20_clinical-neuro-and-scientific-acoustics.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</span>
+      <span class="lang-pill">
+        <a href="../site/ex20_clinical-neuro-and-scientific-acoustics.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a> (<strong>11</strong> exercises: <code>E20-01–E20-11</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch20</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch20 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-20-4-2">20.4.2 11 Zero-GPU Exercises (E20-01 – E20-11: 5 Core Required + 6 Extended)</h3>
+<p>All 11 exercises run via pure-NumPy kernel <a href="../codes/chapters/ch19/core/tonal_clinical_bio_toy.py"><code>tonal_clinical_bio_toy.py</code></a> and runner <a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a> in <code>&lt; 0.1 s</code>, verifying all 10 deterministic WAVs (8 real-derived + 2 synthetic cough/wheeze; 2 Mandarin tone clips in Ch. 3 §3.3.4):</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch19.chapter19_experiments
+.venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --check
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Exercise Tier / Core Required (5))"><table>
+<thead>
+<tr>
+<th scope="col">Exercise Tier</th>
+<th scope="col">Core Required (5)</th>
+<th scope="col">Extended (6)</th>
+<th scope="col">Core Training Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[T1 Warm-Up]</strong></td>
+<td><a href="#e20-02">E20-02</a>, <a href="#e20-05">E20-05</a></td>
+<td>—</td>
+<td>Dysarthric VSA/FCR &amp; 30 s cutoff; 80 ms ECoG / 10 ms microarray latency</td>
+</tr>
+<tr>
+<td><strong>[T2 Derivation]</strong></td>
+<td><a href="#e20-01">E20-01</a></td>
+<td><a href="#e20-07">E20-07</a>, <a href="#e20-08">E20-08</a></td>
+<td>Stuttering <code>erfc</code> cutoff, Sylber 2.0 bitrate, Mel broadening &amp; Nyquist fold</td>
+</tr>
+<tr>
+<td><strong>[T3 Experiment ★]</strong></td>
+<td><a href="#e20-10">E20-10</a></td>
+<td><a href="#e20-03">E20-03</a>, <a href="#e20-04">E20-04</a>, <a href="#e20-09">E20-09</a></td>
+<td>Device deconfounding, respiratory probes, Perch transfer, BPFO &amp; CWRU</td>
+</tr>
+<tr>
+<td><strong>[T4 System ★]</strong></td>
+<td><a href="#e20-06">E20-06</a></td>
+<td><a href="#e20-11">E20-11</a></td>
+<td>Ill-conditioned SPARC Sylvester inversion, DCASE dual-center &amp; dual-mic</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Legend</strong>: Exercises follow strict monotonic order <code>E20-01</code> – <code>E20-11</code>, with <code>★</code> marking <code>[T3 Experiment]</code> and <code>[T4 System]</code> challenges; complete the 5 core exercises first, then pick from the 6 extended problems.</p>
+</blockquote>
+<p><a id="e20-01"></a></p>
+<h4 id="e20-01-heading">E20-01: <code>[T2 Derivation · Hand &amp; Script]</code> Stuttering Silent-Block Fixed-VAD Cutoff vs. Adaptive Hangover Rescue</h4>
+<p><strong>Prompt</strong>: <code>200</code> stuttered blocks follow $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$ (<code>ms</code>, median ~<code>854 ms</code>). Compute theoretical cutoff rates at <code>600 ms</code> and <code>1,800 ms</code> via Eq. <code>(20-1)</code>; then apply Eq. <code>(20-2)</code> ($T_{\mathrm{base}}=600\ \mathrm{ms}$, $\Delta T_{\max}=1{,}400\ \mathrm{ms}$, $\alpha_{\mathrm{sed}}=0.5$, mid-sentence $p_{\mathrm{cont}}\in[0.68,0.96]$, $s_{\mathrm{disf}}\in[0.55,0.95]$) and check fluent end-of-sentence hangover ($p_{\mathrm{cont}}=0.05, s_{\mathrm{disf}}=0$).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>Theory</strong>: At <code>600 ms</code>, $(\ln 600 - 6.75)/(0.45\sqrt{2}) \approx -0.5548 \implies$ <strong><code>78.37%</code></strong> cutoff (<code>1,500 ms</code>: <code>10.5358%</code>); at <code>1,800 ms</code>, argument <code>+1.1715</code> lowers cutoff to <strong><code>4.88%</code></strong>.</li>
+<li><strong>Script check</strong>: Across <code>200</code> draws, fixed <code>600 ms</code> cuts <code>150</code> (<strong><code>75.0%</code></strong>) and <code>1,500 ms</code> cuts <code>20</code> (<code>10.0%</code>); adaptive gating averages <code>1,989.18 ms</code> and cuts only <code>9</code> (<strong><code>4.5%</code></strong>), rescuing <strong><code>94.0%</code></strong> of premature cutoffs while holding fluent turn-ends to $600 + 1400\times 0.05 = \mathbf{670.0\ \mathrm{ms}}$.</li>
+</ol>
+</details>
+<p><a id="e20-02"></a></p>
+<h4 id="e20-02-heading">E20-02: <code>[T1 Warm-Up · Hand &amp; Script]</code> Dysarthric VSA Collapse, FCR Elevation, and 30 s Window Audit</h4>
+<p><strong>Prompt</strong>: Healthy adult formants are <code>/a/(730, 1090)</code>, <code>/i/(270, 2290)</code>, <code>/u/(300, 870)</code> (<code>Hz</code>); moderate dysarthria compresses to <code>/a/(580, 1260)</code>, <code>/i/(380, 1790)</code>, <code>/u/(400, 1140)</code>. (1) Compute VSA, area loss <code>%</code>, and FCR via Eq. <code>(20-3)</code>; (2) compare <code>35</code>-word durations at <code>140 WPM</code> vs. <code>48 WPM</code> and <code>30 s</code> clipping loss.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>VSA &amp; FCR</strong>: Healthy $\mathrm{VSA} = \mathbf{308{,}600.0\ \mathrm{Hz}^2}$, $\mathrm{FCR} = 2530/3020 \approx \mathbf{0.8377}$; dysarthric $\mathrm{VSA} = \mathbf{59{,}700.0\ \mathrm{Hz}^2}$, $\mathrm{FCR} = 3180/2370 \approx \mathbf{1.3418}$—an <strong><code>80.65%</code></strong> collapse (degenerate <code>(500, 1500)</code> gives exact <code>VSA = 0, FCR = 2.0</code>).</li>
+<li><strong>30 s audit</strong>: <code>140 WPM</code> finishes in <code>15.0 s</code> intact; <code>48 WPM</code> stretches to <strong><code>43.75 s</code></strong>, so a hard <code>30 s</code> cap discards <strong><code>31.43%</code></strong> of trailing words.</li>
+</ol>
+</details>
+<p><a id="e20-03"></a></p>
+<h4 id="e20-03-heading">E20-03: <code>[T3 Experiment · Zero-GPU Simulation]</code> ★ Clinical Device Confounding and Orthogonal Deconfounding</h4>
+<p><strong>Prompt</strong>: In a <code>400</code>-train / <code>400</code>-test clinical simulation (pathology effect <code>0.55</code>, training device-label correlation <code>0.90</code>, device shift <code>3.2</code>), evaluate naive ridge vs. Eq. <code>(20-5)</code> within-class projection across random confounded, device-balanced, and reversed-hospital splits via Eq. <code>(20-4)</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model / Confounded AUC)"><table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th scope="col" style="text-align: right;">Confounded AUC</th>
+<th scope="col" style="text-align: right;">Device Leakage AUC</th>
+<th scope="col" style="text-align: right;">Balanced AUC</th>
+<th scope="col" style="text-align: right;">Reversed-Hospital AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive ridge classifier</td>
+<td style="text-align: right;"><strong><code>0.8646</code></strong></td>
+<td style="text-align: right;"><strong><code>0.9850</code></strong></td>
+<td style="text-align: right;"><code>0.4786</code></td>
+<td style="text-align: right;"><code>0.1067</code></td>
+</tr>
+<tr>
+<td>Within-class orthogonal projection</td>
+<td style="text-align: right;"><code>0.5343</code></td>
+<td style="text-align: right;"><code>0.5763</code></td>
+<td style="text-align: right;"><strong><code>0.5879</code></strong></td>
+<td style="text-align: right;"><strong><code>0.5559</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Naive ridge exploits hardware shortcuts and inverts on reversed hospitals (<code>0.1067</code>); Eq. <code>(20-5)</code> strips within-class device shifts and restores both cross-site tests above chance.</p>
+</details>
+<p><a id="e20-04"></a></p>
+<h4 id="e20-04-heading">E20-04: <code>[T3 Experiment · Zero-GPU Probe]</code> ★ Dry-Cough Impulses vs. Narrowband Expiratory Wheeze Probes</h4>
+<p><strong>Prompt</strong>: On the <code>16 kHz</code> loudness-calibrated synthetic dry-cough and wheeze waveforms (shared gain <code>0.9171</code>, <code>4.22 dB</code> RMS spread), extract excess kurtosis $\kappa_{\mathrm{ex}}$, crest factor, spectral flatness, and narrowband peak-to-median ratio (<code>dB</code>).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Respiratory Sound / Excess Kurtosis)"><table>
+<thead>
+<tr>
+<th scope="col">Respiratory Sound</th>
+<th scope="col" style="text-align: right;">Excess Kurtosis $\kappa_{\mathrm{ex}}$</th>
+<th scope="col" style="text-align: right;">Crest Factor</th>
+<th scope="col" style="text-align: right;">Spectral Flatness</th>
+<th scope="col" style="text-align: right;">Narrowband Peak-to-Median (<code>dB</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synthetic dry cough bursts</td>
+<td style="text-align: right;"><strong><code>33.247</code></strong></td>
+<td style="text-align: right;"><strong><code>13.298</code></strong></td>
+<td style="text-align: right;"><strong><code>0.4535</code></strong></td>
+<td style="text-align: right;"><code>18.066 dB</code></td>
+</tr>
+<tr>
+<td>Synthetic expiratory wheeze</td>
+<td style="text-align: right;"><strong><code>-0.452</code></strong></td>
+<td style="text-align: right;"><code>2.442</code></td>
+<td style="text-align: right;"><code>0.0001</code></td>
+<td style="text-align: right;"><strong><code>75.659 dB</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Dry cough is a broadband transient (high $\kappa_{\mathrm{ex}}$, crest, flatness); wheeze is continuous ~<code>450 Hz</code> tonal oscillation (negative $\kappa_{\mathrm{ex}}$, near-zero flatness, huge tonal peak).</p>
+</details>
+<p><a id="e20-05"></a></p>
+<h4 id="e20-05-heading">E20-05: <code>[T1 Warm-Up · Hand &amp; Script]</code> 80 ms Causal ECoG vs. Utterance Buffering and 10 ms Microarray Latency</h4>
+<p><strong>Prompt</strong>: An ECoG pipeline has fixed backend stages: encoder <code>28 ms</code>, transducer <code>22 ms</code>, vocoder <code>45 ms</code>, playback buffer <code>35 ms</code>. Compare <code>80 ms</code> causal streaming, <code>500 ms</code> sliding window, and <code>3,500 ms</code> utterance buffering via Eqs. <code>(20-6)</code>–<code>(20-7)</code> in onset latency, speedup, serial $\mathrm{RTF}_{\mathrm{causal}}$, and ratio to the <code>5 ms</code> hearing-aid wall, alongside <strong><code>10 ms</code> intracortical BCI (Wairagkar 2025)</strong>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Fixed backend sums to <code>130.0 ms</code> (<code>chapter19_experiments.py</code> verifies <code>80 ms ECoG</code> vs. <code>3,500 ms</code> batch):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (BCI Speech Mode / Hop / Utterance Wait)"><table>
+<thead>
+<tr>
+<th scope="col">BCI Speech Mode</th>
+<th scope="col" style="text-align: right;">Hop / Utterance Wait</th>
+<th scope="col" style="text-align: right;">End-to-End Onset</th>
+<th scope="col" style="text-align: right;">Speedup vs. Batch</th>
+<th scope="col" style="text-align: right;">Ratio to <code>5 ms</code> Wall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utterance batch (<code>3.5 s</code>)</td>
+<td style="text-align: right;"><code>3,500 ms</code></td>
+<td style="text-align: right;"><strong><code>3,630.0 ms</code></strong></td>
+<td style="text-align: right;"><code>1.00×</code></td>
+<td style="text-align: right;"><code>726.0×</code></td>
+</tr>
+<tr>
+<td><code>500 ms</code> sliding quasi-stream</td>
+<td style="text-align: right;"><code>500 ms</code></td>
+<td style="text-align: right;"><code>630.0 ms</code></td>
+<td style="text-align: right;"><code>5.76×</code></td>
+<td style="text-align: right;"><code>126.0×</code></td>
+</tr>
+<tr>
+<td><code>80 ms</code> causal ECoG (script baseline)</td>
+<td style="text-align: right;"><code>80 ms</code></td>
+<td style="text-align: right;"><strong><code>210.0 ms</code></strong></td>
+<td style="text-align: right;"><strong><code>17.29×</code></strong></td>
+<td style="text-align: right;"><strong><code>42.0×</code></strong></td>
+</tr>
+<tr>
+<td><strong><code>10 ms</code> microarray BCI (Wairagkar 2025)</strong></td>
+<td style="text-align: right;"><code>10 ms</code> hop</td>
+<td style="text-align: right;"><strong><code>10 ms</code> class (E2E)</strong></td>
+<td style="text-align: right;"><code>~363×</code> (cross-pipeline scale)</td>
+<td style="text-align: right;"><strong><code>2.0×</code></strong> (live pitch &amp; singing)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note: At <code>80 ms</code>, serial $\mathrm{RTF}_{\mathrm{causal}} = (28+22+45)/80 = \mathbf{1.1875} > 1$ requires 3-stage pipelining (slowest stage <code>45 ms &lt; 80 ms</code> keeps queues bounded); <code>~363×</code> compares <code>3,630 ms / 10 ms</code> across architectures because <code>Wairagkar (2025)</code> uses a lightweight direct causal vocoder without the <code>130 ms</code> ECoG backend.</p>
+</details>
+<p><a id="e20-06"></a></p>
+<h4 id="e20-06-heading">E20-06: <code>[T4 System · Derivation &amp; Zero-GPU]</code> ★ Ill-Conditioned SPARC AAI and Second-Difference Kinematic Smoothing</h4>
+<p><strong>Prompt</strong>: On <code>1.0 s</code>, <code>50 Hz</code> ($T=50$) 4-channel smooth kinematics (<code>2–4.5 Hz</code>) with forward matrix $\mathbf{A}\in\mathbb{R}^{6\times 4}$ having singular values <code>(1.5, 0.9, 0.35, 0.06)</code> and <code>0.08</code>-std Gaussian observation noise, compare unregularized least squares ($\lambda_{\mathrm{kin}}=0$) vs. smoothed Eq. <code>(20-8)</code>–<code>(20-10)</code> ($\lambda_{\mathrm{kin}}=0.35$) in $\kappa(\mathbf{A})$, RMSE reduction, and KKT residual.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>Condition number</strong>: $\kappa(\mathbf{A}) = 1.5/0.06 = \mathbf{25.0}$; unregularized inversion amplifies noise <code>16.7×</code> along the smallest singular axis, pushing RMSE to <strong><code>0.7590</code></strong>.</li>
+<li><strong>Spectral decoupling &amp; KKT</strong>: Transposing row equations splits <code>(20-9) → (20-10)</code> into <code>50</code> independent <code>4×4</code> SPD solves; at $\lambda_{\mathrm{kin}}=0.35$, KKT gradient norm is <strong><code>8.56e-12</code></strong> and RMSE drops <strong><code>2.88×</code></strong> to <strong><code>0.2640</code></strong>.</li>
+</ol>
+</details>
+<p><a id="e20-07"></a></p>
+<h4 id="e20-07-heading">E20-07: <code>[T2 Derivation · Hand &amp; Script]</code> SPARC (50 Hz) vs. Sylber 2.0 (4.5 Hz) 60-Second Sequence &amp; Bitrate Ledger</h4>
+<p><strong>Prompt</strong>: Compare <code>60 s</code> of speech across <code>50 Hz</code> HuBERT (<code>9 bits/frame</code>), <code>50 Hz</code> SPARC (<code>14</code> standard / <code>17</code> extended channels at <code>8 bits</code>), <code>12.5 Hz</code> Mimi (<code>8</code> codebooks, <code>1.10 kbps</code>), and <code>4.5 Hz</code> Sylber 2.0 (<code>12 bits/unit</code>).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Representation / Frame / Unit Rate)"><table>
+<thead>
+<tr>
+<th scope="col">Representation</th>
+<th scope="col" style="text-align: right;">Frame / Unit Rate</th>
+<th scope="col" style="text-align: right;">Steps per 60 s</th>
+<th scope="col" style="text-align: right;">Compression vs. <code>50 Hz</code></th>
+<th scope="col" style="text-align: right;">Estimated Bitrate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>50 Hz</code> SSL (HuBERT)</td>
+<td style="text-align: right;"><code>50.0 Hz</code></td>
+<td style="text-align: right;"><code>3,000</code></td>
+<td style="text-align: right;"><code>1.00×</code></td>
+<td style="text-align: right;"><code>450.0 bps</code></td>
+</tr>
+<tr>
+<td><code>50 Hz</code> SPARC (14ch / 17ch)</td>
+<td style="text-align: right;"><code>50.0 Hz</code></td>
+<td style="text-align: right;"><code>3,000</code></td>
+<td style="text-align: right;"><code>1.00×</code></td>
+<td style="text-align: right;"><code>5,600.0 bps</code> (17ch <code>6,800.0 bps</code>)</td>
+</tr>
+<tr>
+<td><code>12.5 Hz</code> Mimi (8 codebooks)</td>
+<td style="text-align: right;"><code>12.5 Hz</code></td>
+<td style="text-align: right;"><code>750</code></td>
+<td style="text-align: right;"><code>4.00×</code></td>
+<td style="text-align: right;"><code>1,100.0 bps</code></td>
+</tr>
+<tr>
+<td><code>4.5 Hz</code> Sylber 2.0</td>
+<td style="text-align: right;"><code>4.5 Hz</code></td>
+<td style="text-align: right;"><strong><code>270</code></strong></td>
+<td style="text-align: right;"><strong><code>11.11×</code></strong></td>
+<td style="text-align: right;"><strong><code>54.0 bps</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<p><a id="e20-08"></a></p>
+<h4 id="e20-08-heading">E20-08: <code>[T2 Derivation · Hand &amp; Script]</code> Birdsong/Ultrasound Nyquist Fold-Back and 80-Mel Broadening Theorem</h4>
+<p><strong>Prompt</strong>: (1) Compute <code>80</code>-Mel (<code>0–8 kHz</code>) bandwidth $\Delta f(f)$ at <code>300 / 6,000 / 7,500 Hz</code>, the <code>6 kHz / 300 Hz</code> broadening ratio, and <code>256</code>-Mel <code>32 kHz</code> (<code>f_max = 16 kHz</code>) width at <code>6,000 Hz</code> via Eq. <code>(20-11)</code>; (2) compute aliased frequencies for <code>6.2 kHz</code> birdsong at <code>8 kHz</code> and <code>45 kHz</code> bat ultrasound at <code>16 kHz</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>Mel broadening</strong>: $m(8000) \approx 2840.02\ \mathrm{mel}$, $\Delta m = 2840.02/81 \approx 35.06\ \mathrm{mel}$. Widths are <code>31.11 Hz</code> (<code>300 Hz</code>), <strong><code>208.44 Hz</code></strong> (<code>6,000 Hz</code>), and <code>255.11 Hz</code> (<code>7,500 Hz</code>)—exact <strong><code>6.70×</code></strong> broadening; <code>256</code>-Mel <code>32 kHz</code> narrows <code>6,000 Hz</code> to <strong><code>82.70 Hz</code></strong>.</li>
+<li><strong>Nyquist fold-back</strong>: $f_{\mathrm{alias}}(6200; 8000) = |6200 - 8000| = \mathbf{1{,}800.0\ \mathrm{Hz}}$ and $f_{\mathrm{alias}}(45000; 16000) = |45000 - 48000| = \mathbf{3{,}000.0\ \mathrm{Hz}}$.</li>
+</ol>
+</details>
+<p><a id="e20-09"></a></p>
+<h4 id="e20-09-heading">E20-09: <code>[T3 Experiment · Zero-GPU Simulation]</code> ★ Perch 2.0 "Bittern Lesson" Cross-Taxa Prototype Transfer</h4>
+<p><strong>Prompt</strong>: Compare two 16D projections—fine-grained 48-species (equal nonzero singular values) vs. coarse (two <code>1</code>s, fourteen <code>0.08</code>s)—on 6 unseen marine taxa (<code>5</code> support, <code>25</code> query each), reporting effective rank, <code>5-shot</code> accuracy, and transfer gain.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Fine-grained projection keeps effective rank <strong><code>16.00</code></strong> and reaches <strong><code>98.67%</code></strong> (<code>148/150</code>) <code>5-shot</code> accuracy; coarse projection collapses to effective rank <strong><code>2.18</code></strong> (exact <code>2.18259</code>; always substitute projection singular values $\sigma_j$—squaring them first as covariance eigenvalues $\sigma_j^2$ wrongly yields <code>2.00115</code>) and <strong><code>55.33%</code></strong> (<code>83/150</code>), yielding a <strong><code>+43.33 pp</code></strong> fine-grained transfer gain.</p>
+</details>
+<p><a id="e20-10"></a></p>
+<h4 id="e20-10-heading">E20-10: <code>[T3 Experiment · Derivation &amp; Zero-GPU]</code> ★ Rolling-Bearing BPFO Calculation and Hilbert Envelope Detection</h4>
+<p><strong>Prompt</strong>: For $N_b=9$, $f_{\mathrm{shaft}}=30.0\ \mathrm{Hz}$, $d_b=8.2\ \mathrm{mm}$, $D_p=40.0\ \mathrm{mm}$, $\alpha_c=0^\circ$, compute analytic $\mathrm{BPFO}$ via Eq. <code>(20-12)</code>, run <code>2–6.5 kHz</code> Hilbert demodulation on <code>16 kHz</code> synthetic healthy vs. fault (<code>0.72</code> severity) clips, report peak frequency, <code>1× / 2×</code> SNR, and $\kappa_{\mathrm{ex}}$, and compare with real CWRU SKF 6205.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>Analytic BPFO</strong>: $\mathrm{BPFO} = \frac{9}{2}\times 30.0\times(1 - \frac{8.2}{40.0}\cos 0^\circ) = 135.0\times 0.795 = \mathbf{107.325\ \mathrm{Hz}}$.</li>
+<li><strong>Synthetic check</strong>: Healthy <code>1×</code> SNR <code>6.52 dB</code>, $\kappa_{\mathrm{ex}} = \mathbf{-0.490}$; fault locks <strong><code>107.422 Hz</code></strong> (<code>&lt; 0.1 Hz</code> error), lifting <code>1×</code> SNR to <strong><code>38.60 dB</code></strong>, <code>2×</code> to <strong><code>33.74 dB</code></strong>, and $\kappa_{\mathrm{ex}}$ to <strong><code>+1.135</code></strong>.</li>
+<li><strong>Real CWRU echo</strong>: On SKF 6205 (<code>1,796 RPM</code>), healthy <code>97.mat</code> has $\kappa_{\mathrm{raw}} = 2.79$ ($\kappa_{\mathrm{ex}}=-0.21$), while outer-race fault <code>135.mat</code> jumps to $\kappa_{\mathrm{raw}} = 6.73$ ($\kappa_{\mathrm{ex}}=+3.73$) with envelope peak <code>107.8 Hz</code> matching theoretical <code>107.3 Hz</code>.</li>
+</ol>
+</details>
+<p><a id="e20-11"></a></p>
+<h4 id="e20-11-heading">E20-11: <code>[T4 System · Zero-GPU Simulation]</code> ★ DCASE Task 2 Regime-Shift Adaptation and Dual-Mic Cancellation</h4>
+<p><strong>Prompt</strong>: In 12D anisotropic embeddings (regime shift norm <code>3.4</code>, orthogonal fault norm <code>1.65</code>): (1) compare source, unadapted mixed-regime, and <code>16</code>-shot dual-center Mahalanobis $\mathrm{pAUC}_{0.1}$ and PCA-AE AUC via Eqs. <code>(20-13)</code>–<code>(20-15)</code>, checking theoretical vs. empirical shift inflation; (2) compare single-mic vs. dual-mic reference cancellation $\mathrm{pAUC}_{0.1}$ under DCASE 2026 heavy shop noise.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li><strong>Regime shift &amp; adaptation</strong>: Source achieves Mahalanobis $\mathrm{AUC} = 1.0000$, $\mathrm{pAUC}_{0.1} = \mathbf{1.0000}$; unadapted shift inflates scores by <strong><code>62.58</code></strong> theory (<code>60.17</code> empirical), dropping $\mathrm{pAUC}_{0.1}$ to <strong><code>0.6957</code></strong> (PCA-AE AUC <code>0.7175</code>); <code>16</code>-shot dual-center adaptation restores <strong><code>0.9997</code></strong> (PCA-AE AUC <strong><code>1.0000</code></strong>).</li>
+<li><strong>DCASE 2026 dual-mic</strong>: Heavy noise collapses single-mic $\mathrm{pAUC}_{0.1}$ to <strong><code>0.5432</code></strong>, while far-field reference subtraction lifts it to <strong><code>0.9937</code></strong>.</li>
+</ol>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex19_embodied-av-avatars-gui-agents.html">← Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="ex21_appendix-symbols-math.html">Workbook · Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

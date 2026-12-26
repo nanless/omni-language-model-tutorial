@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html" class="active">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex17_continuous-and-diffusion-audio-lm.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</span>
+      <span class="lang-pill">
+        <a href="../site/ex17_continuous-and-diffusion-audio-lm.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a> (<strong>14</strong> exercises: <code>E17-03–E17-14</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch17</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch17 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-17-5-2">17.5.2 14 Zero-GPU Hands-On Exercises (4 Core + 10 Extended)</h3>
+<p>All 14 pure-NumPy zero-GPU exercises run via <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a> backed by <a href="../codes/chapters/ch16/core/discrete_diffusion_toy.py"><code>discrete_diffusion_toy.py</code></a>. From the repository root, the following commands reproduce every number and verify all 6 WAVs in under <code>0.3 s</code>:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch16.chapter16_experiments
+.venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --check
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Exercise Tier / Recommended IDs)"><table>
+<thead>
+<tr>
+<th scope="col">Exercise Tier</th>
+<th scope="col">Recommended IDs</th>
+<th scope="col">Core Training Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1: Warm-Up</strong></td>
+<td><a href="#e17-01">E17-01</a>, <a href="#e17-04">E17-04</a>, <a href="#e17-07">E17-07</a></td>
+<td>Discrete vs. continuous capacity, VibeVoice stride chain, VoxCPM2 asymmetric upsampling</td>
+</tr>
+<tr>
+<td><strong>Tier 2: Core Hand Checks</strong></td>
+<td><a href="#e17-02">E17-02</a>, <a href="#e17-06">E17-06</a>, <a href="#e17-08">E17-08</a>, <a href="#e17-11">E17-11</a></td>
+<td>MELLE Gaussian NLL &amp; flux, Pocket-TTS RTF, absorbing weight leveling, block diffusion speedup</td>
+</tr>
+<tr>
+<td><strong>Tier 3: Zero-GPU Simulation</strong></td>
+<td><a href="#e17-03">E17-03</a>, <a href="#e17-05">E17-05</a>, <a href="#e17-09">E17-09</a>, <a href="#e17-10">E17-10</a></td>
+<td>$\sigma$-VAE dual corridor, LSD curvature error, unmasking transition &amp; zero-shot editing</td>
+</tr>
+<tr>
+<td><strong>Tier 4: ★ Alignment &amp; Theory</strong></td>
+<td><a href="#e17-12">E17-12</a>, <a href="#e17-13">E17-13</a>, <a href="#e17-14">E17-14</a></td>
+<td>VRPO finite-difference gradients, antithetic variance/bias cut, continuous ELBO zero-gap theorem</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-4">4 Core Required Exercises (<code>E17-03 / E17-08 / E17-11 / E17-13</code>)</h4>
+<p><a id="e17-03"></a></p>
+<h4 id="e17-03-heading">E17-03: <code>[Experiment · Zero-GPU]</code> Continuous AR Exposure-Bias Drift and $\sigma$-VAE Lyapunov Stability</h4>
+<p><strong>Prompt</strong>: On <code>chapter16_experiments.py</code>'s <code>120</code>-step, <code>8D</code> sinusoidal latent rollout (40 trials, $\sigma_z^2 \approx 0.50, a=0.96, \eta=0.08$, step noise <code>0.035</code>): (1) compute by hand via Eqs. <code>(17-26)</code>–<code>(17-27)</code> the critical stability floor $\sigma_{\min}$, closed-loop eigenvalue $\lambda_{\mathrm{cl}}$ for $\sigma_{\mathrm{inj}}\in\{0.0, 0.35\}$, and the <code>1,000 bps</code> single-stream ceiling $\sigma_{\max}^{(1\mathrm{k})}$ vs. <code>500 bps</code> dual-stream ceiling $\sigma_{\max}^{(500)}$ at $D=64, f_r=7.5\ \mathrm{Hz}$; (2) run the script to verify terminal RMS and capacity at $\sigma_{\mathrm{inj}}\in\{0.0, 0.35, 2.0\}$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Hand calculation: $\sigma_{\min} = \sqrt{0.50\times 0.04} = \mathbf{0.1414}$; at $\sigma_{\mathrm{inj}}=0$, $\lambda_{\mathrm{cl}}=\mathbf{1.0400}$; at $\sigma_{\mathrm{inj}}=0.35$, $\gamma=0.8032 \implies \lambda_{\mathrm{cl}}=\mathbf{0.8353}\lt 1$. By Eq. <code>(17-27)</code>, the single-stream <code>1,000 bps</code> ceiling is <strong><code>0.172</code></strong> and the dual-stream <code>500 bps</code> residual ceiling is <strong><code>0.393</code></strong>; $\sigma=0.35$ carries <strong><code>562.9 bps</code></strong>, squarely inside the dual-stream band.</li>
+<li>Zero-GPU run: $\sigma=0.0$ diverges to terminal RMS <strong><code>12.6183</code></strong>; $\sigma=0.35$ holds steady at <strong><code>0.0944</code></strong> (<code>133.7×</code> lower; empirical latent SNR <code>5.932 dB</code>, slightly above the <code>0.0637</code> pure-noise floor due to ridge bias); $\sigma=2.0$ collapses capacity to <strong><code>0.0849 bits/dim</code></strong>. Do not confuse $\sigma_z^2=0.50$ with $\sigma_z=0.50$.</li>
+</ol>
+</details>
+<p><a id="e17-08"></a></p>
+<h4 id="e17-08-heading">E17-08: <code>[Core · Derivation &amp; Experiment]</code> Absorbing Diffusion Linear vs. Cosine Schedules and Empirical Mask Rate</h4>
+<p><strong>Prompt</strong>: Compare the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ and cosine schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ via Eqs. <code>(17-13)</code>–<code>(17-14)</code>: (1) compute by hand $w_{\mathrm{lin}}(0.25)$, cosine mask probability and $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau_{\mathrm{mask}}=0.50$, and verify that the 4-word phrase <code>"It will rain today"</code> levels at <strong><code>2.7726 nats</code></strong> for both $\tau_{\mathrm{mask}}=0.25$ and $0.75$; (2) run the script over <code>20,000</code> token draws to check empirical mask rates at linear <code>0.40</code> and cosine <code>0.50</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Analytic hand check: $w_{\mathrm{lin}}(0.25)=1/0.25=\mathbf{4.0}$; cosine at <code>0.25</code> has mask rate $1-\cos(\pi/8)=\mathbf{0.0761}$ and derivative $\frac{\pi}{2}\sin(\pi/8)\approx 0.60111 \implies w_{\mathrm{cos}}(0.25)=\mathbf{7.8969}$; cosine at <code>0.50</code> has mask rate <strong><code>0.2929</code></strong>. For <code>"It will rain today"</code> at <code>0.6931 nats/word</code>, masking 1 word gives <code>0.6931 × 4.0 = 2.7726 nats</code> and masking 3 words gives <code>2.0794 × 1.3333 = 2.7726 nats</code>—leveling out identically.</li>
+<li>Empirical draw check: linear <code>0.40</code> yields empirical mask rate <strong><code>0.4037</code></strong> (theory <code>0.4000</code>, deviation <code>1.07</code> standard errors); cosine <code>0.50</code> yields <strong><code>0.2946</code></strong> (theory <code>0.2929</code>, deviation <code>0.53</code> standard errors). Remember the chain-rule factor $\frac{\pi}{2}$ when differentiating the cosine schedule.</li>
+</ol>
+</details>
+<p><a id="e17-11"></a></p>
+<h4 id="e17-11-heading">E17-11: <code>[Core · Derivation &amp; Experiment]</code> Streaming Block Diffusion KV-Cache Speedup and Dual-Limit Check</h4>
+<p><strong>Prompt</strong>: At $L_p=32, L=128, f_r=12.5\ \mathrm{Hz}$ using Eq. <code>(17-16)</code>: (1) compute by hand the attention-pair ratio between full-sequence diffusion ($S_{\mathrm{full}}=32$) and block diffusion ($B_{\mathrm{blk}}=16, S_{\mathrm{blk}}=4$); (2) run the script to compare TTFA across all three paradigms and verify the $B=1, S_{\mathrm{blk}}=1$ and $B=L, L_p=0$ degenerate limits at $L=64$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Attention pairs: $\mathcal{C}_{\mathrm{full}} = 32\times 160^2 = \mathbf{819{,}200}$; summing 8 blocks gives $\sum_{b=0}^{7}(48+16b)=832$, multiplied by $64$ for $\mathcal{C}_{\mathrm{block}} = \mathbf{53{,}248}$—a <strong><code>15.38×</code></strong> compute reduction.</li>
+<li>Script verification: TTFA drops from <strong><code>455.68 ms</code></strong> (full diffusion) to <strong><code>17.23 ms</code></strong> (block diffusion, <strong><code>26.45×</code></strong> faster, close to pure AR's <strong><code>4.01 ms</code></strong>); both degenerate limits match with exact relative error <strong><code>0.0</code></strong>.</li>
+</ol>
+</details>
+<p><a id="e17-13"></a></p>
+<h4 id="e17-13-heading">E17-13: <code>[Challenge ★ · Experiment]</code> VRPO Fixed-Budget Variance Reduction and Nonlinear Jensen Bias</h4>
+<p><strong>Prompt</strong>: Run <code>E17-13</code> (seed <code>1513</code>, 240 trials) under fixed budget $N_{\mathrm{mc}}=n_{\tau_{\mathrm{mask}}}\times n_{\mathrm{mask}}=8$ with $L=16, \beta_{\mathrm{DPO}}=0.25$. Using Eqs. <code>(17-18)</code> and <code>(17-22)</code>–<code>(17-23)</code>, compare preference-margin variance, pair correlation $\rho$, and Jensen bias across naive <code>1×8</code>, VRPO optimal <code>8×1</code>, and VRPO antithetic pairing.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>Allocation shift (<code>1×8 → 8×1</code>): variance drops from <strong><code>3.4186</code></strong> to <strong><code>0.9498</code></strong> (<code>3.60×</code> lower) and Jensen bias drops from <strong><code>0.02284</code></strong> to <strong><code>0.00820</code></strong>.</li>
+<li>Antithetic pairing: pair correlation <strong>$\rho = -0.4769$</strong> slashes variance further to <strong><code>0.5753</code></strong> (<strong><code>5.94×</code></strong> cumulative cut) and Jensen bias to <strong><code>0.00356</code></strong> (<strong><code>6.4×</code></strong> cut) using 4 complementary pairs—still <code>8</code> total forward passes with zero extra compute.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: Capacity, MELLE, LSD, VoxCPM2, Editing & Zero-Gap ELBO (10 Problems)</summary>
+<blockquote>
+<p>Covered IDs: <code>E17-01</code>, <code>E17-02</code>, <code>E17-04</code>, <code>E17-05</code>, <code>E17-06</code>, <code>E17-07</code>, <code>E17-09</code>, <code>E17-10</code>, <code>E17-12</code>, <code>E17-14</code>.</p>
+</blockquote>
+<p><a id="e17-01"></a></p>
+<h4 id="e17-01-heading">E17-01: <code>[Warm-Up · Hand Calculation]</code> Discrete Multi-Codebook Overhead vs. Continuous Gaussian Latent Capacity</h4>
+<p><strong>Prompt</strong>: For <code>10 s</code> of <code>24 kHz</code> speech at <code>12.5 Hz</code>, compare via Eq. <code>(17-1)</code> an 8-codebook discrete RVQ ($V_q=2{,}048$) against a 32D <code>20 dB</code> continuous Gaussian latent stream in compression ratio, bitrate, Delay Pattern lag, sequence length, and capacity ratio.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Discrete stream: <strong><code>1,920×</code></strong> compression (<code>80 ms</code> frame, <code>125</code> frames), <strong><code>1,100.0 bps</code></strong>, <strong><code>560.0 ms</code></strong> Delay Pattern lag, and <strong><code>1,000</code></strong> flattened tokens. The 32D continuous stream needs only <strong><code>125</code></strong> frames, carries <code>106.53 bits/frame</code> (<strong><code>1,331.6 bps</code></strong>), and achieves a <strong><code>1.211×</code></strong> capacity ratio.</p>
+</details>
+<p><a id="e17-02"></a></p>
+<h4 id="e17-02-heading">E17-02: <code>[Core · Derivation &amp; Experiment]</code> Diagonal Gaussian NLL Limit, Target-Centered KL, and MELLE Flux</h4>
+<p><strong>Prompt</strong>: (1) Compute NLL and isotropic deviation for $\mathbf{z}_t=[1.2,-0.4,0.8,-0.6]^\top, \boldsymbol{\mu}_t=[1.0,-0.5,0.6,-0.3]^\top, \sigma=0.5$; (2) evaluate MELLE's target-centered KL against $\mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ at $\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}$ and $\boldsymbol{\mu}_t=\mathbf{0}$ ($\boldsymbol{\sigma}_t=\mathbf{1}$); (3) run <code>E17-02</code> ($24\times 16$ spectrogram, $\lambda_{\mathrm{KL}}=0.01, \lambda_{\mathrm{flux}}=0.5$) comparing frame-copying against dynamic tracking.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<ol>
+<li>4D NLL is <strong><code>1.2632 nats</code></strong> with exact <strong><code>0.0</code></strong> deviation from the isotropic formula.</li>
+<li>$\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t=\mathbf{1}$ gives exact KL <strong><code>0.0</code></strong>; $\boldsymbol{\mu}_t=\mathbf{0}, \boldsymbol{\sigma}_t=\mathbf{1}$ raises per-frame mean KL to <strong><code>4.4604</code></strong> (zero only if targets are all zero).</li>
+<li>Stagnant copying yields $\mathcal{L}_{\mathrm{flux}}=\mathbf{0.0}$ and total loss <strong><code>8.2835</code></strong>; dynamic prediction lowers per-frame mean flux to <strong><code>-3.4561</code></strong> (sum scale <code>-79.4897</code>) and total loss to <strong><code>0.6200</code></strong>.</li>
+</ol>
+</details>
+<p><a id="e17-04"></a></p>
+<h4 id="e17-04-heading">E17-04: <code>[Warm-Up · Hand Calculation]</code> VibeVoice Stride Chain and 64k Context 90-Minute Horizon</h4>
+<p><strong>Prompt</strong>: Using Eq. <code>(17-6)</code>, verify total compression, frame rate, frame duration, and 90-minute frame count for <code>24 kHz</code> strides <code>[8, 5, 5, 4, 2, 2]</code>. Reserving <code>20%</code> of <code>65,536</code> slots for text (<code>52,428</code> audio slots left), compare max minutes across <code>7.5 Hz</code>, <code>12.5 Hz</code> single-stream, and <code>50 Hz</code> flattened 8-RVQ.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Total compression <strong><code>3,200×</code></strong>, frame rate <strong><code>7.5 Hz</code></strong>, frame duration <strong><code>133.333 ms</code></strong>, and <strong><code>40,500</code></strong> frames for 90 minutes. Max 64k durations are <strong><code>116.51 min</code></strong>, <strong><code>69.90 min</code></strong>, and <strong><code>2.18 min</code></strong> (over <code>53×</code> spread).</p>
+</details>
+<p><a id="e17-05"></a></p>
+<h4 id="e17-05-heading">E17-05: <code>[Experiment · Zero-GPU]</code> CALM / LSD 1-Step Flow Map vs. Multi-Step CFM ODE Solvers</h4>
+<p><strong>Prompt</strong>: Run <code>E17-05</code> on the 4D spiral flow ($\omega=2.4\ \mathrm{rad}$) from Eqs. <code>(17-8)</code> and <code>(17-10)</code>, verifying LSD single-step error, semigroup consistency error, Lagrangian PDE residual at $\tau=0.45$, and CFM Euler (1/4/16 steps) vs. midpoint (4/16 steps).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>LSD achieves <strong><code>0.0</code></strong> single-step and semigroup error with <strong><code>1.41e-10</code></strong> central-difference PDE residual; CFM Euler 1/4/16-step errors are <strong><code>8.0829 / 1.3596 / 0.0408</code></strong>, and midpoint 4/16-step errors are <strong><code>0.2126 / 0.0153</code></strong>.</p>
+</details>
+<p><a id="e17-06"></a></p>
+<h4 id="e17-06-heading">E17-06: <code>[Core · Derivation &amp; Experiment]</code> Pocket-TTS Temperature Prior, Latent CFG, and CPU Real-Time Factor</h4>
+<p><strong>Prompt</strong>: Using Eq. <code>(17-11)</code> with $T_{\mathrm{temp}}=0.7, w_{\mathrm{cfg}}=2.0$, compute the prior std and check the CFG velocity norm at $\tau=0.25$. Under a <code>12.5 Hz</code> (<code>80 ms/frame</code>) CPU budget (<code>11.0 ms</code> backbone, <code>2.0 ms</code> per flow pass), compare 1-step LSD against 16-step CFG (32 NFE) in RTF, RTFx, and speedup.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Prior std $\sqrt{0.7}=\mathbf{0.83666}$, CFG velocity norm <strong><code>14.0597</code></strong>. One-step LSD runs in <code>13.0 ms</code> ($\mathrm{RTF}=\mathbf{0.1625}$, <strong><code>6.154×</code> real-time</strong>), versus <code>75.0 ms</code> ($\mathrm{RTF}=\mathbf{0.9375}$) for 16-step CFG—a <strong><code>5.769×</code></strong> end-to-end speedup.</p>
+</details>
+<p><a id="e17-07"></a></p>
+<h4 id="e17-07-heading">E17-07: <code>[Warm-Up · Hand Calculation]</code> VoxCPM2 Asymmetric 16→48 kHz AudioVAE V2 and Semi-Discrete FSQ Capacity</h4>
+<p><strong>Prompt</strong>: Using Eq. <code>(17-12)</code> for <code>16 kHz</code> input, <code>48 kHz</code> output, encoder strides <code>[2, 5, 8, 8]</code>, decoder strides <code>[8, 6, 5, 2, 2, 2]</code>, patch size $P=4$, and 512D 9-level FSQ, verify downsampling/upsampling ratios, rates, Nyquist gain, and bits per patch.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>$R_{\mathrm{enc}}=\mathbf{640}$, $R_{\mathrm{dec}}=\mathbf{1{,}920}$, $\rho_{\mathrm{asym}}=\mathbf{3.0}$, Nyquist bandwidth gain <strong><code>+16.0 kHz</code></strong> (<code>8 → 24 kHz</code>), latent rate <strong><code>25.0 Hz</code></strong>, patch rate <strong><code>6.25 Hz</code></strong>, and FSQ capacity $512\log_2 9=\mathbf{1{,}623.0\ \mathrm{bits/patch}}$ with all <strong><code>9</code></strong> grid levels active.</p>
+</details>
+<p><a id="e17-09"></a></p>
+<h4 id="e17-09-heading">E17-09: <code>[Experiment · Zero-GPU]</code> Iterative Unmasking Step Curve and Confidence vs. Negative-Entropy vs. Random</h4>
+<p><strong>Prompt</strong>: Run <code>E17-09</code> ($L=64, V=12$, 12-seed mean, cosine schedule) to record confidence unmasking accuracy across $S\in\{1, 2, 4, 8, 16\}$, and compare confidence, Eq. <code>(17-15)</code> negative entropy, and random unmasking at $S=8$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Confidence curve: $S=1$ <strong><code>0.4779</code></strong> (~<code>47.8%</code>), $S=2$ <strong><code>0.7240</code></strong>, $S=4$ <strong><code>0.9909</code></strong> (phase-transition knee), $S=8$ <strong><code>0.9961</code></strong>, $S=16$ <strong><code>1.0000</code></strong>. At 8 steps: confidence <strong><code>0.9961</code></strong> $>$ negative entropy <strong><code>0.8503</code></strong> $>$ random <strong><code>0.6901</code></strong>.</p>
+</details>
+<p><a id="e17-10"></a></p>
+<h4 id="e17-10-heading">E17-10: <code>[Experiment · Zero-GPU]</code> Omni-Diffusion Tail Position Penalty and LLaDA-TTS Zero-Shot Word Editing</h4>
+<p><strong>Prompt</strong>: Run <code>E17-10</code>: (1) on $L=140$ with 10-step linear negative-entropy unmasking, compare mean unmasking round of the final 40 tokens without penalty vs. Eq. <code>(17-17)</code> at $\gamma_p=0.5$; (2) on $L=100$ replacing span <code>[40, 52)</code> with margin $C=5$, compute total masked tokens and verify exterior modifications and edited-span accuracy.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>(1) Final-40 mean unmasking round shifts from <strong><code>4.725</code></strong> to <strong><code>7.900</code></strong>; (2) masked span expands to <code>[35, 57)</code> (<code>22</code> tokens), yielding <strong><code>0</code></strong> exterior edits and <strong><code>1.0</code> (<code>100%</code>)</strong> edited-span accuracy after 8 redraw steps.</p>
+</details>
+<p><a id="e17-12"></a></p>
+<h4 id="e17-12-heading">E17-12: <code>[Challenge ★ · Experiment]</code> VRPO Discrete-Diffusion DPO-ELBO Loss and Finite-Difference Gradient Check</h4>
+<p><strong>Prompt</strong>: Run <code>E17-12</code> ($N_{\mathrm{mc}}=4, L=6, V=5, \beta_{\mathrm{DPO}}=0.15$, seed <code>1512</code>) and verify via Eqs. <code>(17-19)</code>–<code>(17-21)</code> the preference margin $\hat{\Delta}_{\mathrm{ELBO}}$, DPO-ELBO loss, and max gradient error against central finite differences at step $10^{-6}$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>$\hat{\Delta}_{\mathrm{ELBO}}=\mathbf{-1.105607}$, hand check $\ln(1+e^{0.165841})=\mathbf{0.779502}$; analytic gradients across 3 preferred and 2 dispreferred logit coordinates match central finite differences to <strong><code>8.79e-11</code></strong>.</p>
+</details>
+<p><a id="e17-14"></a></p>
+<h4 id="e17-14-heading">E17-14: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Continuous-Time Zero-Gap Absorbing ELBO and Mutual Information Theorem</h4>
+<p><strong>Prompt</strong>: Run <code>E17-14</code> (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify via Eqs. <code>(17-24)</code>–<code>(17-25)</code> the joint entropy $H(X_1,X_2)$, mutual information $I(X_1;X_2)$, linear and cosine Bayes-optimal gaps, and factorized excess loss.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Joint entropy <strong><code>2.044659 nats</code></strong>, mutual information <strong><code>0.521609 nats</code></strong>; Bayes-optimal gaps <strong><code>0.0</code></strong> (linear) and <strong><code>8.88e-16</code></strong> (cosine); factorized negative ELBO rises to <strong><code>2.566268 nats</code></strong>, matching mutual information with <strong><code>0.0</code></strong> error.</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex16_safety-watermarking-privacy.html">← Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="ex18_spatial-array-enhancement-bridge.html">Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

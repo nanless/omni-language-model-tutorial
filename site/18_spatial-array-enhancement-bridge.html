@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="2d037ff48c17">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
-<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -31,139 +32,134 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-25</p>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">
-<li><a href="index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>
-<li><a href="ecosystem.html">生态图谱与三轨成本看板</a></li>
-<li><a href="glossary.html">交互术语词典与符号消歧</a></li>
-</ul>
-<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
-<li><a href="index.html">导读与导航</a>
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
 </li>
-</ul>
-<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
-<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
 </li>
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
-<li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
-<li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-</ul>
-<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
-<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
 </li>
-<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
-<li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
-<li><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
 </li>
-</ul>
-<div class="nav-part">第三部分 · 实时全双工对话与端到端 Voice Agent 系统</div><ul class="nav-list">
-<li><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
 </li>
-<li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-</ul>
-<div class="nav-part">第四部分 · 大规模数据工程、监督对齐与音频强化学习</div><ul class="nav-list">
-<li><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
 </li>
-<li><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
 </li>
-</ul>
-<div class="nav-part">第五部分 · 流式推理部署、评测选型与安全合规门禁</div><ul class="nav-list">
-<li><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
-<li><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
 </li>
-<li><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
-</ul>
-<div class="nav-part">第六部分 · 前沿架构演进与跨学科声学扩展</div><ul class="nav-list">
-<li><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
-<li><a href="18_spatial-array-enhancement-bridge.html" class="active">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html" class="active">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 <ul class="toc-sub">
-<li><a href="#h3-本章空间坐标总表-全章-公式与-lab-6b-统一约定">本章空间坐标总表（全章、公式与 Lab 6B 统一约定）</a></li>
-<li><a href="#h3-本章要点快速索引">本章要点快速索引</a></li>
-<li><a href="#sec-18-1">18.1 姊妹书物理阵列前端与全模态模型的系统衔接</a></li>
-<li><a href="#sec-18-1-1">18.1.1 姊妹书阵列前端到全模态大模型的三阶段接口地图</a></li>
-<li><a href="#sec-18-1-2">18.1.2 核心组 1 与组 2：平面波导向矢量、MVDR 无失真波束与“先阵列、后编码”律</a></li>
-<li><a href="#sec-18-1-3">18.1.3 核心组 3：SE–ASR 失配悖论、Iwamoto OPD 分解与观测回混（OA）</a></li>
-<li><a href="#sec-18-2">18.2 生成式语音增强、单步流匹配与通用语音修复</a></li>
-<li><a href="#sec-18-2-1">18.2.1 三类前沿架构代表对照（2026-12 格局）</a></li>
-<li><a href="#sec-18-2-2">18.2.2 五项核心设计取舍剖析</a></li>
-<li><a href="#sec-18-2-3">18.2.3 低信噪比音素幻觉边界与 URGENT 指标—感知裂谷</a></li>
-<li><a href="#sec-18-3">18.3 空间音频大模型、一阶全景声（FOA/AmbiX）与单麦微结构传感</a></li>
-<li><a href="#sec-18-3-1">18.3.1 核心组 4 与组 5：双耳混淆锥、AmbiX FOA 编码与有功声强 3D 定位</a></li>
+<li><a href="#h3-统一空间坐标与核心符号速查">统一空间坐标与核心符号速查</a></li>
+<li><a href="#sec-18-1">18.1 物理阵列前端与全模态模型的接口契约</a></li>
+<li><a href="#sec-18-1-1">18.1.1 姊妹书物理前端到全模态大模型的三阶段接口地图</a></li>
+<li><a href="#sec-18-1-2">18.1.2 “先阵列、后编码”相位破坏律与接口契约</a></li>
+<li><a href="#sec-18-1-3">18.1.3 SE–ASR 失配悖论、Iwamoto OPD 分解与观测回混（OA）</a></li>
+<li><a href="#sec-18-2">18.2 生成式语音增强的幻觉边界与多说话人前端衔接</a></li>
+<li><a href="#sec-18-2-1">18.2.1 三条演进主线与多说话人前端协作（年份名录见 ecosystem.html）</a></li>
+<li><a href="#sec-18-2-2">18.2.2 四项核心取舍、许可红线与多说话人前端衔接</a></li>
+<li><a href="#sec-18-2-3">18.2.3 低信噪比音素幻觉悬崖与 URGENT 指标—感知裂谷</a></li>
+<li><a href="#sec-18-3">18.3 空间音频坍缩规律、Spatial AuT 接口与 SING 单麦概览</a></li>
+<li><a href="#sec-18-3-1">18.3.1 双耳前后混淆锥与 AmbiX 一阶全景声（FOA）核心表达</a></li>
 <li><a href="#sec-18-3-2">18.3.2 单声道混缩空间坍缩与独立通道编码伪扩散度</a></li>
-<li><a href="#sec-18-3-3">18.3.3 空间音频大模型谱系、DCASE Stereo SELD 与 SING 单麦物理微结构</a></li>
-<li><a href="#sec-18-4">18.4 [★★ 进阶选读] FOA 球谐 $\mathrm{SO}(3)$ 旋转等变与助听器 ≤ 5 ms 声学延迟墙</a></li>
-<li><a href="#sec-18-4-1">18.4.1 [★★ 进阶选读] $\mathrm{SO}(3)$ Wigner-D 一阶旋转等变与头动稳定化</a></li>
-<li><a href="#sec-18-4-2">18.4.2 [★★ 进阶选读] 开放式助听器的梳状滤波与低延迟神经增强</a></li>
-<li><a href="#sec-18-4-3">18.4.3 [★★ 进阶选读] Semantic Hearing 与共享双耳实数掩码</a></li>
-<li><a href="#sec-18-5">18.5 系统选型验收矩阵与 14 道零 GPU 练习</a></li>
+<li><a href="#sec-18-3-3">18.3.3 Spatial AuT 空间大模型接口契约与 SING 单麦物理微结构概览</a></li>
+<li><a href="#sec-18-4">18.4 [★★ 进阶选读] 头动旋转接口、助听器 ≤ 5 ms 延迟墙与双耳掩码</a></li>
+<li><a href="#sec-18-4-1">18.4.1 FOA 球谐 $\mathrm{SO}(3)$ 旋转等变接口概览</a></li>
+<li><a href="#sec-18-4-2">18.4.2 开放式助听器的 ≤ 5 ms 声学延迟墙与旁路架构</a></li>
+<li><a href="#sec-18-4-3">18.4.3 Semantic Hearing 与共享双耳实数掩码</a></li>
+<li><a href="#sec-18-5">18.5 系统选型验收矩阵与独立习题册</a></li>
 <li><a href="#sec-18-5-1">18.5.1 五大真实声学场景的硬约束选型与失效红线总表</a></li>
-<li><a href="#sec-18-5-2">18.5.2 14 道零 GPU 练习（E18-01 ～ E18-14）与 8 段试听复现</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e18-01-e18-14-共-14-题">配套动手微玩具与独立习题册（E18-01 ～ E18-14，共 14 题）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
-<li><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
 </li>
-<li><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
 </li>
-</ul>
-<div class="nav-part">附录与按需参考基准</div><ul class="nav-list">
-<li><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
 </li>
-<li><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
 </li>
-<li><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
 </li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
 </ul>
-<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
-<li><a href="research/index.html">源码与 GPU 复现研究手册总索引</a></li>
-<li><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
-<li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
-<li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
-<li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
-<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
-</ul>
-<div class="nav-part">综合浏览器实验室（6）</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
-<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
-<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
-<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
-<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
-</ul>
-<div class="nav-part">章节微模拟器（8）</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</a></li>
-<li><a href="../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野</a></li>
-<li><a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</a></li>
-<li><a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</a></li>
-<li><a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</a></li>
-<li><a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</a></li>
-<li><a href="../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</a></li>
-<li><a href="../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</a></li>
-</ul>
-</nav></details>
+</div></nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a><a class="topnav-lang" href="../site_en/18_spatial-array-enhancement-bridge.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/18_spatial-array-enhancement-bridge.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</span>
@@ -172,89 +168,66 @@ window.MathJax = {
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <div class="beginner-banner" role="status"><span>当前为新手精简模式：已隐藏高阶推导证明与扩展阅读，可随时切回完整视图。</span><button type="button" class="page-tool-btn" data-toggle-beginner>切回完整推导</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
     <div class="content">
       <h1>第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</h1>
-<p>前十七章已经建立起全模态与语音语言模型的底层表征、核心任务、实时对话工程、训练对齐、流式部署与连续扩散架构体系。从本章起深入物理声学落地现场，正面回答一个在真实设备中反复出现的工程命题：<strong>当语音来自混响会议室、街头噪声、多人交叠的鸡尾酒会、智能眼镜或开放式助听器时，经典麦克风阵列前端应当如何与神经音频编解码器及全模态大模型衔接</strong>。</p>
-<p>本教程与姊妹书《麦克风阵列信号处理》构成完整的“物理声学前端 $\to$ 全模态智能主干”双书体系。在真实部署现场，工程师常遭遇两类看似反直觉的现象：把现成的单通道神经降噪模块直接串在 Whisper 或语音大模型之前，客观感知分（PESQ、SI-SDR）涨了一大截，下游词错率（WER）却反比原始带噪音频更差；把四通道全景声录音混缩为单声道送入多模态大模型，模型无论参数多大，对声源方位与仰角的判断都会退化为随机猜测。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握<a href="02_acoustic-frontends-ssl.html">第 2 章</a>的 STFT 与梅尔频谱、<a href="03_neural-codecs-tokenizers.html">第 3 章</a>的神经音频编解码器、<a href="09_full-duplex-dialogue.html">第 9 章</a>的全双工回声与打断机制，以及<a href="10_voice-agent-engineering.html">第 10 章</a>的实时语音智能体延迟预算。正文采用双轨编排：<strong>§18.1～§18.3 与 §18.5</strong> 为核心主干；首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§18.4</strong>（球谐旋转等变、开放式助听器延迟预算与双耳掩码）。</p>
-<p><strong>配套代码、音频与交互实验</strong>：纯 NumPy 零 GPU 算法核位于 <a href="../codes/chapters/ch15/core/spatial_foa_bridge.py"><code>spatial_foa_bridge.py</code></a>，14 道练习入口为 <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>，配套 8 段双耳与增强对比立体声 WAV（<a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a>，请佩戴耳机并先调低音量试听），以及零安装浏览器沙盒 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6（面板 B：FOA 方位罗盘与单声道坍缩实时试听）</strong></a>。经典阵列的完整推导归口姊妹书《麦克风阵列信号处理》，高阶 $\mathrm{SO}(3)$ Wigner-D 球谐理论详见<a href="23_appendix-advanced-math.html#sec-23-4">附录 C §23.4</a>。</p>
+<p><strong>卷二定位与阅读建议</strong>：本章属于<strong>本书《卷二 · 前沿扩展专题》独立进阶章节（不影响卷一主干顺读，按研究/业务方向选修）</strong>，预计精读耗时 <strong>40～55 分钟</strong>（资料截止：<code>2026-12-25</code>）。</p>
+<ul>
+<li><strong>与姊妹书及卷一分工</strong>：底层阵列几何、波束推导与助听器多通道维纳滤波已完整归口姊妹书《麦克风阵列信号处理》（第 4～9、14、18 章），本章不再重复推导，仅保留对接语音与全模态大模型的<strong>物理接口契约、相位破坏律、生成式 SE 幻觉边界与空间大模型接口</strong>；多说话人目标提取（TSE）与声纹个性化增强（PSE）主线呼应卷一<a href="04_asr-translation-speaker.html">第 4 章</a>。模型年份清单与四层许可详见<a href="../site/ecosystem.html">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>。</li>
+<li><strong>代码、微玩具与交互联动</strong>：纯 NumPy 核与试听音频沿用历史编号 <code>ch15</code>（入口 <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>、音频 <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a>）；正文题号与统一 CLI 使用 <code>E18-01</code>～<code>E18-14</code>，可运行 <code>.venv/bin/python scripts/omni_lab.py toy 11</code> 亲耳对比过度降噪空洞与 <code>2 ms</code> 梳状滤波，并联动浏览器沙盒 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6B（FOA 方位罗盘与单声道坍缩）</a>。</li>
+</ul>
 </blockquote>
-<h3 id="h3-本章空间坐标总表-全章-公式与-lab-6b-统一约定">本章空间坐标总表（全章、公式与 Lab 6B 统一约定）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（角度 / 向量符号 / 物理定义与零点）"><table>
+<p>在会议室或街头部署语音助手时，工程师常撞上两桩反常现象：给 ASR 或语音大模型前直接串一个单麦神经降噪器，客观分（PESQ、SI-SDR）涨了一大截，下游词错率（WER）却反比原始带噪录音更差；把四通道全景声混缩成单声道送进大模型，模型参数再大也分不清说话人在左边还是右边。本章沿着<strong>“阵列接口契约 $\to$ SE–ASR 失配与生成式 SE 幻觉边界 $\to$ 空间音频大模型接口与可穿戴延迟墙”</strong>主线，把物理前端与神经大模型干净接通。</p>
+<h3 id="h3-统一空间坐标与核心符号速查">统一空间坐标与核心符号速查</h3>
+<p>全章与 <code>Lab 6B</code> 统一采用右手系：正前 $+x$ 轴方位角 $\phi = 0^\circ$（<strong>左正右负</strong>，$+90^\circ$ 正左 $-90^\circ$ 正右），水平面仰角 $\theta_{\mathrm{el}} = 0^\circ$（<strong>上正下负</strong>），三维单位来波向量 $\mathbf{u}(\phi, \theta_{\mathrm{el}}) = [\cos\theta_{\mathrm{el}}\cos\phi,\, \cos\theta_{\mathrm{el}}\sin\phi,\, \sin\theta_{\mathrm{el}}]^\top$。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（符号 / 含义与工程直觉）"><table>
 <thead>
 <tr>
-<th scope="col">角度 / 向量符号</th>
-<th scope="col">物理定义与零点</th>
-<th scope="col">正负方向与阵列对应约定</th>
+<th scope="col">符号</th>
+<th scope="col">含义与工程直觉</th>
+<th scope="col">首次出现</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>方位角 $\phi$</td>
-<td>水平面来波方向，正前方 $+x$ 轴为 $0^\circ$</td>
-<td><strong>左正右负</strong>：$+90^\circ$ 正左（$+y$ 轴），$-90^\circ$ 正右（$-y$ 轴），$\pm 180^\circ$ 正后</td>
+<td>$\mathbf{w}_{\mathrm{MVDR}},\ \sigma_\phi$</td>
+<td>最小方差无失真线性波束权重与独立编解码相位抖动半宽（弧度）</td>
+<td>§18.1.2</td>
 </tr>
 <tr>
-<td>仰角 $\theta_{\mathrm{el}}$</td>
-<td>相对水平面的俯仰方向，水平面为 $0^\circ$</td>
-<td><strong>上正下负</strong>：$+90^\circ$ 正上（$+z$ 轴），$-90^\circ$ 正下（$-z$ 轴）</td>
+<td>$\mathbf{e}_{\mathrm{art}},\ \alpha,\ \omega$</td>
+<td>正交处理伪影分量、增强语音权重与原声回混比例（$\omega = 1 - \alpha$）</td>
+<td>§18.1.3</td>
 </tr>
 <tr>
-<td>单位来波向量 $\mathbf{u}$</td>
-<td>$\mathbf{u}(\phi, \theta_{\mathrm{el}}) = [\cos\theta_{\mathrm{el}}\cos\phi,\, \cos\theta_{\mathrm{el}}\sin\phi,\, \sin\theta_{\mathrm{el}}]^\top$</td>
-<td>与 AmbiX 及 <code>Lab 6B</code> 严格一致；1D 均匀线阵沿 $-y$ 轴从左向右排列 $y_m = -m d$，故左侧来波（$\phi > 0$）相对 Mic 0 产生正时延 $\Delta\tau_m = m d \sin\phi / c$</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>右手系站位锚定</strong>：想象站在原点面朝正前方（$+x$ 轴），伸出左手指向 $+y$（左正），右手指向 $-y$（右负），头顶为 $+z$（上正）。均匀线阵从左向右排开，各阵元自然落在 $-y$ 轴上；由于远场平面波阵面垂直于来波方向，第 $m$ 支麦比最左侧 Mic 0 多走的一段直角边，恰好等于斜边 $m d$ 乘以 $\sin\phi$。</p>
-</blockquote>
-<h3 id="h3-本章要点快速索引">本章要点快速索引</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（本章要点 / 对应公式）"><table>
-<thead>
-<tr>
-<th scope="col">本章要点</th>
-<th scope="col">对应公式</th>
-<th scope="col">对应配图</th>
-<th scope="col">对应实验 / 练习</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>物理麦克风阵列波束形成、SE–ASR 失配与观测回混桥接（<a href="#sec-18-1">§18.1</a>）</td>
-<td><a class="eq-ref" href="#eq-18-1">式 (18-1)</a> ～ <a class="eq-ref" href="#eq-18-10">式 (18-10)</a></td>
-<td><a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">图 18-SVG</a>、<a class="fig-ref" href="#fig-130">图 130</a>、<a class="fig-ref" href="#fig-69">图 69</a></td>
-<td><a href="#e18-01"><code>E18-01</code></a> ～ <a href="#e18-04"><code>E18-04</code></a></td>
+<td>$\mathrm{AB\text{-}SDR},\ \lambda_{\mathrm{art}}$</td>
+<td>伪影加权失真比与正交伪影惩罚倍数（专治高 SDR 劣化 WER）</td>
+<td>§18.1.3</td>
 </tr>
 <tr>
-<td>判别式高效骨干、单步流匹配增强与通用语音修复的幻觉边界（<a href="#sec-18-2">§18.2</a>）</td>
-<td>—（承接流匹配速度场）</td>
-<td><a class="fig-ref" href="#fig-162">图 162</a></td>
-<td><a href="#e18-05"><code>E18-05</code></a>、<a href="#e18-06"><code>E18-06</code></a></td>
+<td>$\tau_{\mathrm{ITD}},\ \alpha_{\mathrm{lat}}$</td>
+<td>双耳到达时间差与侧向折返角 $\arcsin(\sin\phi)$（前后混淆锥根源）</td>
+<td>§18.3.1</td>
 </tr>
 <tr>
-<td>双耳 ITD/ILD 混淆锥、一阶全景声 FOA/AmbiX、Stereo SELD 与单麦微结构（<a href="#sec-18-3">§18.3</a>）</td>
-<td><a class="eq-ref" href="#eq-18-11">式 (18-11)</a> ～ <a class="eq-ref" href="#eq-18-19">式 (18-19)</a></td>
-<td><a class="fig-ref" href="#fig-153">图 153</a>、<a class="fig-ref" href="#fig-70">图 70</a>、<a class="fig-ref" href="#fig-131">图 131</a>、Lab 6B</td>
-<td><a href="#e18-07"><code>E18-07</code></a> ～ <a href="#e18-10"><code>E18-10</code></a></td>
+<td>$W_{\mathrm{FOA}},\ \mathbf{v},\ \mathbf{I}_a,\ \psi$</td>
+<td>AmbiX 全向声压、偶极振速、有功声强矢量与声场扩散度</td>
+<td>§18.3.1</td>
 </tr>
 <tr>
-<td>FOA 球谐 $\mathrm{SO}(3)$ 旋转等变、助听器 <code>≤5 ms</code> 示例预算与双耳掩码（<a href="#sec-18-4">§18.4</a>）</td>
-<td><a class="eq-ref" href="#eq-18-20">式 (18-20)</a> ～ <a class="eq-ref" href="#eq-18-29">式 (18-29)</a></td>
-<td><a class="fig-ref" href="#fig-71">图 71</a></td>
-<td><a href="#e18-11"><code>E18-11</code></a> ～ <a href="#e18-14"><code>E18-14</code></a></td>
+<td>$\tau_p,\ \Delta f_{\mathrm{comb}},\ M_{\mathrm{shared}}$</td>
+<td>助听器群延迟、梳状凹口间距（$1/\tau_p$）与双耳共享实数掩码</td>
+<td>§18.4.2</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-18-1">18.1 姊妹书物理阵列前端与全模态模型的系统衔接</h2>
-<p>把传统声学前端和现代全模态大模型拼在一起，常被误解为旧模块给新模型做简单预处理。事实相反：声波传播的时空几何规律决定了一批物理信息在单通道波形或离散语音 token 空间里无法凭空恢复。</p>
-<p>设想一个典型落地现场：一间 12 平方米的玻璃会议室中央放着一台 4 麦智能音箱，背面扬声器正在播放大模型回复，正前方有主讲人发言，左侧 $+45^\circ$ 还有同事翻书并低声插话。如果把任意一支麦克风的波形直接送入神经编解码器与全模态大模型，系统会同时撞上三道物理死结：扬声器外放回声会触发错误打断；单麦分不清正前主讲人与左侧插话者；玻璃墙面的混响拖尾会把清辅音糊成一片。</p>
-<h3 id="sec-18-1-1">18.1.1 姊妹书阵列前端到全模态大模型的三阶段接口地图</h3>
-<p>姊妹书《麦克风阵列信号处理》系统推导了 9 大物理前端算法。对接全模态大模型时，只需按物理因果将它们归纳为三道顺次衔接的接口关卡，具体数学推导与自适应实现详见姊妹书对应章节：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（物理阶段与姊妹书归口 / 核心任务与代表算法）"><table>
+<h2 id="sec-18-1">18.1 物理阵列前端与全模态模型的接口契约</h2>
+<p>线性物理前端与神经大模型并非新旧替代关系，而是明确分工：<strong>线性物理前端解决多麦几何相位与因果可分离问题，神经大模型解决语义与声学流形先验问题</strong>。声波的跨麦微秒级相位信息一旦在入口处被混缩或独立编码破坏，后续网络参数再大也无法凭空还原。</p>
+<h3 id="sec-18-1-1">18.1.1 姊妹书物理前端到全模态大模型的三阶段接口地图</h3>
+<p>对接全模态大模型与全双工 Voice Agent（第 9～10 章）时，姊妹书《麦克风阵列信号处理》中的九类算法可按因果次序收束为三道接口关卡：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（物理阶段与姊妹书归口 / 核心任务与代表算法）"><table>
 <thead>
 <tr>
 <th scope="col">物理阶段与姊妹书归口</th>
@@ -265,188 +238,34 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>阶段 1 · 消已知回声与混响</strong><br>姊妹书第 6 章 AEC · 第 7 章 WPE</td>
-<td>声学回声消除（AEC，利用已知扬声器参考）与线性去混响（WPE，跳过保护间隔 $\Delta$）</td>
-<td>全双工对话（第 9 章）与远场音箱的前提：先剔除已知外放回声与晚期反射拖尾，保住清辅音瞬态与共振峰</td>
+<td>声学回声消除（AEC，利用扬声器参考）与线性去混响（WPE）</td>
+<td>全双工对话前提：剔除外放回声防自打断，清除晚期混响保清辅音瞬态</td>
 </tr>
 <tr>
 <td><strong>阶段 2 · 几何定向与空间分离</strong><br>姊妹书第 4–5 章 DOA/波束 · 第 8–9 章分离</td>
-<td>声源定位（GCC-PHAT/SRP-PHAT）、线性无失真波束（DSB/MVDR）与空间盲分离</td>
-<td>靠多麦几何相位差压制旁向干扰而不引入非线性频谱孔洞，并为空间音频大模型提供 3D 方向线索</td>
+<td>声源定位（GCC/SRP-PHAT）、线性无失真波束（DSB/MVDR）与空间分离</td>
+<td>靠多麦相位差压制旁向干扰而不造频谱孔洞，输出 3D 方向线索</td>
 </tr>
 <tr>
-<td><strong>阶段 3 · 硬件同步与边缘接入</strong><br>姊妹书第 10–11 章实时工程 · 第 14–15 章空间</td>
-<td>级联次序、采样率频偏（SRO）补偿、一阶全景声（FOA）与低延迟微阵列</td>
-<td>将前端耗时控在 <code>10～30 ms</code> 内（为第 10 章 <code>&lt;300 ms</code> 对话轮次留余量），直连本章 §18.2～§18.4</td>
+<td><strong>阶段 3 · 硬件同步与边缘接入</strong><br>姊妹书第 10–11、14–15 章</td>
+<td>采样率频偏（SRO）补偿、一阶全景声（FOA）与低延迟微阵列</td>
+<td>将前端耗时控在 <code>10～30 ms</code> 内，为端到端对话轮次留足预算</td>
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>零基础术语速记</strong>：首次接触表内缩写只需记住四个主力名称——<strong>AEC</strong> 消音箱回声，<strong>WPE</strong> 消房间混响拖尾，<strong>MVDR</strong> 是保持目标方向不变形的线性空间滤波器，<strong>SRO</strong> 是两支独立晶振麦克风之间的微小采样率漂移。由此确立贯穿全章的系统分工：<strong>线性物理前端解决几何与因果可分离问题，神经大模型后端解决语义与声学流形先验问题</strong>。</p>
-</blockquote>
-<h3 id="sec-18-1-2">18.1.2 核心组 1 与组 2：平面波导向矢量、MVDR 无失真波束与“先阵列、后编码”律</h3>
-<p>在多设备边缘部署中，常出现一种看似省带宽的方案：先把阵列里每支麦克风分别通过 Mimi 或 EnCodec 压成低码率离散 token，传到云端解码后再做波束形成。下面用精确物理方程证明：<strong>独立通道神经编解码会系统性摧毁跨麦相位一致性，令空域零陷彻底塌陷</strong>。</p>
-<h4 id="h4-核心式-1-远场平面波导向矢量与多麦频域观测模型-e18-01">核心式 1：远场平面波导向矢量与多麦频域观测模型（<code>E18-01</code>）</h4>
-<p><strong>直觉画面</strong>：把 $M_{\mathrm{mic}}$ 支间距为 $d$ 的麦克风沿 $-y$ 轴从左向右排成一排（$y_m = -m d$）。当远场声波从水平方位角 $\phi$（正前 $0^\circ$，左正右负）斜射过来时，声波先到达最左边的 Mic 0，再多走一段直角三角形投影路程 $\Delta r_m = m d \sin\phi$ 才撞上第 $m$ 支麦。路程除以声速 $c$ 得到到达时延 $\Delta\tau_m$。对频率为 $f$ 的单频正弦波，晚到 $\Delta\tau_m$ 秒等价于相位落后 $2\pi f\Delta\tau_m$ 弧度；在复平面上，这相当于把复数箭头顺时针旋转同一角度，记作乘以单位复旋转因子 $e^{-\mathrm{j}2\pi f\Delta\tau_m}$。</p>
-<p><strong>极小手算玩具例</strong>：取 4 麦均匀线阵，参数 $M_{\mathrm{mic}}=4,\ d=0.04\ \mathrm{m},\ c=343.0\ \mathrm{m/s},\ f=2{,}000\ \mathrm{Hz}$。此时半波长 $\lambda/2 = 0.08575\ \mathrm{m} > d$，避免空间栅瓣混叠（波长短于两倍麦距时会冒出假主瓣）。目标在正前 $\phi_s = 0^\circ$ 时导向矢量为 $\mathbf{a}_s = [1, 1, 1, 1]^\top$；左前 $\phi_i = +45^\circ$ 干扰相邻多走 $2.83\ \mathrm{cm}$、时延 $82.46\ \mu\mathrm{s}$、相移 $1.036\ \mathrm{rad}$（$59.37^\circ$），得 $\mathbf{a}_i = [1, e^{-\mathrm{j}1.036}, e^{-\mathrm{j}2.072}, e^{-\mathrm{j}3.109}]^\top$。</p>
-<p>对远场水平方位角 $\phi$，在采样率 $f_s$、点长 $N_{\mathrm{FFT}}$ 的第 $k$ 个 STFT 窄带频点 $f = k f_s / N_{\mathrm{FFT}}$ 处，平面波导向矢量各分量为：</p>
-<p>$$a_m(f, \phi) = \exp\!\left(-\mathrm{j}\frac{2\pi f m d \sin\phi}{c}\right), \qquad m = 0, 1, \dots, M_{\mathrm{mic}} - 1$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\phi$ 为统一坐标方位角（正前 $0^\circ$，左正右负），$m$ 为沿 $-y$ 轴从左向右排列的阵元编号，$d$ 为阵元间距，$c = 343.0\ \mathrm{m/s}$ 为声速；各分量模长恒为 <code>1</code>，仅编码相对 Mic 0 的微秒级传播相移。</p>
-</blockquote>
-<p>将目标、干扰与独立白噪声叠加，4 麦同步频域观测矢量模型写作：</p>
-<p id="eq-18-1" class="equation-anchor">$$\mathbf{x}[k, \ell] = \mathbf{a}_s(f)\,S[k, \ell] + \mathbf{a}_i(f)\,I[k, \ell] + \mathbf{n}[k, \ell] \tag{18-1}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\mathbf{a}_s(f),\; \mathbf{a}_i(f)$</td>
-<td>传递</td>
-<td>目标方位 $\phi_s$ 与干扰方位 $\phi_i$ 对应的复数平面波导向矢量</td>
-<td>$\mathbb{C}^{M_{\mathrm{mic}}}$，模长逐元为 <code>1</code></td>
-</tr>
-<tr>
-<td>$S[k,\ell],\; I[k,\ell]$</td>
-<td>声源</td>
-<td>频点 $k$、帧 $\ell$ 处的目标说话人与干扰声源复数频谱</td>
-<td>$\mathbb{C}$，功率分别为 $\sigma_s^2, \sigma_i^2$</td>
-</tr>
-<tr>
-<td>$\mathbf{x}[k,\ell],\; \mathbf{n}[k,\ell]$</td>
-<td>观测</td>
-<td>多麦同步复频谱矢量与各麦独立传感器白噪声矢量</td>
-<td>$\mathbb{C}^{M_{\mathrm{mic}}}$，白噪功率 $\sigma_n^2$</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>术语先定再算</strong>：<strong>信干比</strong> $\mathrm{SIR} = 10\log_{10}(\sigma_s^2/\sigma_i^2)$ 只比较目标与干扰功率；<strong>信干噪比</strong> $\mathrm{SINR} = 10\log_{10}\frac{\sigma_s^2|\mathbf{w}^H\mathbf{a}_s|^2}{\sigma_i^2|\mathbf{w}^H\mathbf{a}_i|^2 + \sigma_n^2\|\mathbf{w}\|_2^2}$ 同时计入干扰与传感器白噪；上标共轭转置 $(\cdot)^H$ 表示“先转置再把虚部变号”，用于将权重与导向矢量的相移相减对齐。</p>
-</blockquote>
-<p>设 $\sigma_s^2 = 1,\ \sigma_i^2 = 1$（输入 $\mathrm{SIR}=0\ \mathrm{dB}$）、$\sigma_n^2 = 0.01$（输入 $\mathrm{SNR}=20\ \mathrm{dB}$）。单麦 Mic 0 输出 $\mathrm{SINR}_0 = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\ \mathrm{dB}}$。延迟求和（DSB）取 $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1,1,1,1]^\top$，把 $+45^\circ$ 干扰在 4 支麦上的复数箭头逐支展开相加再除以 4：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（阵元编号 / 相对 Mic 0 路程差）"><table>
-<thead>
-<tr>
-<th scope="col">阵元编号</th>
-<th scope="col" style="text-align: right;">相对 Mic 0 路程差</th>
-<th scope="col" style="text-align: right;">到达时延 $\Delta\tau_m$</th>
-<th scope="col" style="text-align: right;">相位滞后角</th>
-<th scope="col" style="text-align: right;">复数分量 $a_{i,m}$（实部 + 虚部）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Mic 0</td>
-<td style="text-align: right;"><code>0.00 cm</code></td>
-<td style="text-align: right;"><code>0.00 μs</code></td>
-<td style="text-align: right;"><code>0.00°</code>（<code>0.000 rad</code>）</td>
-<td style="text-align: right;"><code>+1.000 + 0.000j</code></td>
-</tr>
-<tr>
-<td>Mic 1</td>
-<td style="text-align: right;"><code>2.83 cm</code></td>
-<td style="text-align: right;"><code>82.46 μs</code></td>
-<td style="text-align: right;"><code>59.37°</code>（<code>1.036 rad</code>）</td>
-<td style="text-align: right;"><code>+0.509 - 0.860j</code></td>
-</tr>
-<tr>
-<td>Mic 2</td>
-<td style="text-align: right;"><code>5.66 cm</code></td>
-<td style="text-align: right;"><code>164.92 μs</code></td>
-<td style="text-align: right;"><code>118.74°</code>（<code>2.072 rad</code>）</td>
-<td style="text-align: right;"><code>-0.481 - 0.877j</code></td>
-</tr>
-<tr>
-<td>Mic 3</td>
-<td style="text-align: right;"><code>8.49 cm</code></td>
-<td style="text-align: right;"><code>247.38 μs</code></td>
-<td style="text-align: right;"><code>178.12°</code>（<code>3.109 rad</code>）</td>
-<td style="text-align: right;"><code>-0.999 - 0.033j</code></td>
-</tr>
-<tr>
-<td><strong>4 麦均值</strong> $\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i$</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;">四项相加除以 4</td>
-<td style="text-align: right;"><strong><code>+0.007 - 0.443j</code></strong>（功率 <code>0.1959</code>）</td>
-</tr>
-</tbody>
-</table></div>
-<p>上表最后一行显示，4 根箭头的实部近乎抵消、虚部仍留下一截，残余干扰功率 <code>0.1959</code> 仅衰减 <strong><code>-7.080 dB</code></strong>，使输出 SINR 仅升至 <strong><code>7.025 dB</code></strong>。退化极限自检：当 $d \to 0$ 或 $f \to 0$ 时，所有导向矢量退化为全 <code>1</code> 向量，阵列丧失空间分辨力。</p>
-<figure id="fig-svg_ch18_foa_beamforming" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch18_foa_beamforming.svg" title="点击查看原尺寸图"><img alt="图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向" src="../figures/svg/svg_ch18_foa_beamforming.svg" /></a><figcaption>图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">图 18-SVG</a></strong>：① <strong>左栏 <code>(a)</code> 上半为何把方位角 $\phi$ 统一为“正前 $0^\circ$、左正右负”？</strong> 它直接对齐右手坐标系（$+x$ 正前、$+y$ 正左、$+z$ 正上），让 1D 线阵、双耳 ITD/ILD、4 通道 AmbiX FOA 与 <code>Lab 6B</code> 罗盘共享同一角度原点与正方向，消除同章符号反转；② <strong>左栏 <code>(a)</code> 下半 2×2 卡片怎样打破前后盲区？</strong> 卡片中 <code>S(k,l)</code> 表示 STFT 时频谱，全向圆 $W_{\mathrm{FOA}}$ 四面为正，偶极子 $X$ 前正后负、$Y$ 左正右负、$Z$ 上正下负，声压与三维振速共轭相乘取实部即可单帧定方向；③ <strong>右栏 <code>(b)</code> 极坐标波束图为何忌讳独立编解码？</strong> 右栏采用与 <code>E18-01</code> 完全一致的物理参数（$M_{\mathrm{mic}}=4, d=0.04\,\mathrm{m}, f=2{,}000\,\mathrm{Hz}$），MVDR 靠微秒级跨麦相干相位在 $+45^\circ$ 切出 <code>-57.254 dB</code> 真实深零陷（极坐标绘底截断至 <code>-35 dB</code>，对比 DSB <code>-7.080 dB</code>），独立通道相位抖动一旦达 <code>60°</code> 即击穿零陷并令 SINR 跌落 <code>14.721 dB</code>。</p>
-<h4 id="h4-核心式-2-mvdr-最小方差无失真响应与独立编解码相位破坏律-e18-">核心式 2：MVDR 最小方差无失真响应与独立编解码相位破坏律（<code>E18-01</code>、<code>E18-02</code>）</h4>
-<p><strong>直觉画面</strong>：DSB 只管把目标方向的 4 根箭头排齐，不管干扰方向的 4 根箭头有没有首尾闭合，因此干扰泄漏很重。最小方差无失真响应（MVDR）波束形成器同时做两件事：一方面要求目标方向总响应 $\mathbf{w}^H \mathbf{a}_s = 1$（保证目标说话人响度与音色零失真）；另一方面尽量压低输出端的干扰加噪声总功率 $\mathbb{E}[|\mathbf{w}^H(\mathbf{a}_i I + \mathbf{n})|^2] = \mathbf{w}^H \mathbf{R}_n \mathbf{w}$。这里的空间协方差矩阵 $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_{M_{\mathrm{mic}}}$ 记录着各麦干扰与噪声的统计画像：对角线是每支麦自身噪声功率，非对角线记录两支麦接收到同一干扰源的跨通道相关性。</p>
-<p>在约束 $\mathbf{w}^H\mathbf{a}_s = 1$ 下最小化 $\mathbf{w}^H\mathbf{R}_n\mathbf{w}$，闭式最优权重写作：</p>
-<p id="eq-18-2" class="equation-anchor">$$\mathbf{w}_{\mathrm{MVDR}} = \frac{\mathbf{R}_n^{-1} \mathbf{a}_s}{\mathbf{a}_s^H \mathbf{R}_n^{-1} \mathbf{a}_s}. \tag{18-2}$$</p>
-<blockquote>
-<p><strong>三步读懂<a class="eq-ref" href="#eq-18-2">式 (18-2)</a></strong>：<a class="eq-ref" href="#eq-18-2">式 (18-2)</a> 的物理动作拆开只有三步：① 左乘逆协方差 $\mathbf{R}_n^{-1}$ 相当于“空间白化”，专把高能量干扰方向狠狠压扁；② 再对准目标导向矢量 $\mathbf{a}_s$ 做匹配相加，把目标从压扁后的背景里捞出来；③ 最后除以标量分母 $\mathbf{a}_s^H\mathbf{R}_n^{-1}\mathbf{a}_s$，把目标方向的总增益精确拉回 <code>1</code>。在 <code>E18-01</code> 实测中，MVDR 保持目标幅值 <strong><code>1.0000</code></strong> 零失真、<code>+45°</code> 干扰零陷深达 <strong><code>-57.254 dB</code></strong>、输出 SINR 跃至 <strong><code>25.076 dB</code></strong>（较单麦净增 <strong><code>+25.119 dB</code></strong>，较 DSB 净增 <strong><code>+18.051 dB</code></strong>）。</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\mathbf{R}_n$</td>
-<td>统计</td>
-<td>干扰加传感器白噪声的空间协方差矩阵（实作加 $10^{-6}\mathbf{I}$ 微量白噪防逆矩阵发散）</td>
-<td>$\mathbb{C}^{M_{\mathrm{mic}}\times M_{\mathrm{mic}}}$，共轭对称正定</td>
-</tr>
-<tr>
-<td>$\mathbf{w},\; \mathbf{w}_{\mathrm{MVDR}}$</td>
-<td>目标</td>
-<td>线性空域复权重向量及最小方差无失真最优解</td>
-<td>$\mathbb{C}^{M_{\mathrm{mic}}}$，满足 $\mathbf{w}^H\mathbf{a}_s = 1$</td>
-</tr>
-<tr>
-<td>$\mathbf{a}_s$</td>
-<td>约束</td>
-<td>目标说话人方向的平面波导向矢量</td>
-<td>$\mathbb{C}^{M_{\mathrm{mic}}}$，模长逐元为 <code>1</code></td>
-</tr>
-</tbody>
-</table></div>
-<details class="tutorial-disclosure">
-<summary>进阶推导：Wirtinger 复梯度求极值与 Sherman-Morrison 深零陷机理</summary>
-<p>构造拉格朗日函数 $\mathcal{J}(\mathbf{w}, \lambda) = \mathbf{w}^H \mathbf{R}_n \mathbf{w} - \lambda(\mathbf{w}^H \mathbf{a}_s - 1)$，利用 Wirtinger 复梯度（将 $\mathbf{w}$ 与共轭 $\mathbf{w}^*$ 视作独立变量）对 $\mathbf{w}^*$ 求导置零并代回约束：</p>
-<p>$$
-\begin{aligned}
-\nabla_{\mathbf{w}^*}\mathcal{J} &= \mathbf{R}_n \mathbf{w} - \lambda \mathbf{a}_s = \mathbf{0} \implies \mathbf{w} = \lambda \mathbf{R}_n^{-1} \mathbf{a}_s, \\
-\mathbf{w}^H \mathbf{a}_s &= 1 \implies \lambda^* (\mathbf{a}_s^H \mathbf{R}_n^{-1} \mathbf{a}_s) = 1 \implies \lambda = \frac{1}{\mathbf{a}_s^H \mathbf{R}_n^{-1} \mathbf{a}_s}.
-\end{aligned}
-$$</p>
-<p>其中 $\lambda$ 为拉格朗日乘子，$\nabla_{\mathbf{w}^*}$ 为复共轭梯度算子。进一步对秩 1 加单位阵结构的 $\mathbf{R}_n = \sigma_i^2\mathbf{a}_i\mathbf{a}_i^H + \sigma_n^2\mathbf{I}_{M_{\mathrm{mic}}}$ 应用 Sherman–Morrison 矩阵求逆恒等式，可得：</p>
-<p>$$\mathbf{R}_n^{-1} = \frac{1}{\sigma_n^2}\!\left(\mathbf{I}_{M_{\mathrm{mic}}} - \frac{\sigma_i^2}{\sigma_n^2 + M_{\mathrm{mic}}\sigma_i^2}\,\mathbf{a}_i\mathbf{a}_i^H\right).$$</p>
-<p>其中 $M_{\mathrm{mic}}$ 为阵元数。将该逆矩阵代回<a class="eq-ref" href="#eq-18-2">式 (18-2)</a> 并与 $\mathbf{a}_i$ 做内积，可见干扰残留幅值被乘上极小因子 $\sigma_n^2/(\sigma_n^2 + M_{\mathrm{mic}}\sigma_i^2) \approx 0.01/4$，取平方即达 <code>-52 dB</code> 量级，连同导向夹角形成 <code>-57.254 dB</code> 深零陷。</p>
-</details>
-<p>现在检验“先独立编码、后波束”的反例。假设 4 支麦先经独立神经音频编解码，各通道在频点 $f$ 注入独立均匀随机相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，等效导向矢量变为逐元素相乘 $\tilde{\mathbf{a}}_i = \mathbf{a}_i \odot e^{\mathrm{j}\Delta\boldsymbol{\phi}}$（其中 $\odot$ 表示同位置分量两两相乘）。先求单通道随机相移的期望积分：</p>
-<p>$$\mathbb{E}\!\left[e^{\mathrm{j}\Delta\phi_m}\right] = \frac{1}{2\sigma_\phi}\int_{-\sigma_\phi}^{\sigma_\phi}(\cos\theta + \mathrm{j}\sin\theta)\,\mathrm{d}\theta = \frac{\sin\sigma_\phi}{\sigma_\phi} \triangleq \operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi).$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：上式利用了奇函数 $\sin\theta$ 在对称区间积分归零的性质，$\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi)$ 表示弧度制辛格衰减因子。</p>
-</blockquote>
-<p>展开 $|\mathbf{w}_{\mathrm{MVDR}}^H\tilde{\mathbf{a}}_i|^2 = \sum_{m,n} w_m^* w_n a_{i,m} a_{i,n}^* e^{\mathrm{j}(\Delta\phi_m - \Delta\phi_n)}$：对角项（$m=n$）中相位差 $\Delta\phi_m-\Delta\phi_m=0$ 自我抵消，系数恒为 <code>1</code>；交叉项（$m\neq n$）中两通道相位独立，各自乘出一个 $\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi)$。把交叉项补齐再减去多补的对角项（利用 $|a_{i,m}|^2=1$），合并同类项得到线性期望功率闭式律（详见姊妹书第 5 章）：</p>
+<h3 id="sec-18-1-2">18.1.2 “先阵列、后编码”相位破坏律与接口契约</h3>
+<p>边缘部署中常出现一种省带宽误区：先把阵列里每支麦克风分别经 Mimi 或 EnCodec 压成低码率 token，传到云端解码后再做波束形成。平面波导向矢量建模、4 麦均匀线阵时延表及最小方差无失真响应（MVDR）的 Wirtinger 复梯度闭式推导均完整归口于<strong>姊妹书《麦克风阵列信号处理》第 4～5 章</strong>；此处直接考察对接神经编解码时的核心物理禁令——<strong>独立通道编解码如何系统性摧毁跨麦空域零陷</strong>。</p>
+<p>在相干 PCM 域（<code>E18-01</code>：$M_{\mathrm{mic}}=4$ 均匀线阵、间距 <code>4 cm</code>、<code>2 kHz</code>、正前目标与 <code>+45°</code> 同功率干扰），线性 MVDR 借微秒级跨麦相位对齐在 <code>+45°</code> 切出 <strong><code>-57.3 dB</code></strong> 深零陷，将输出 SINR 从单麦 <code>-0.04 dB</code> 推升至 <strong><code>25.1 dB</code></strong>（零失真保住目标幅值 <code>1.0</code>）。现在假设 4 支麦先经独立神经编解码，各通道在频点 $f$ 引入独立均匀随机相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$（等效干扰导向矢量变为 $\tilde{\mathbf{a}}_i = \mathbf{a}_i \odot e^{\mathrm{j}\Delta\boldsymbol{\phi}}$）。令弧度制衰减因子 $\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi) = \sin(\sigma_\phi)/\sigma_\phi$，展开期望功率可得<strong>独立编解码相位破坏律</strong>（<code>E18-02</code>）：</p>
 <p id="eq-18-3" class="equation-anchor">$$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2\right] = \left|\mathbf{w}_{\mathrm{MVDR}}^H \mathbf{a}_i\right|^2 \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi) + \bigl(1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)\bigr)\,\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2 \tag{18-3}$$</p>
-<blockquote>
-<p><strong>物理直觉与退化极限</strong>：<a class="eq-ref" href="#eq-18-3">式 (18-3)</a> 揭示了一条朴素规律——相位抖动把原本靠精确反相抵消掉的相干波束能量，按比例 $1-\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 打散成“无法再相消的白噪状能量”，顺着权重范数平方 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接漏进输出端。其中 $\sigma_\phi$ 为均匀相位抖动半宽（弧度），$\tilde{\mathbf{a}}_i$ 为失相后的等效干扰导向矢量。当完全保相（$\sigma_\phi \to 0$）时，$\operatorname{sinc}_{\mathrm{rad}}(0) = 1$，第二项归零，完整恢复 <code>-57.254 dB</code> 零陷；当独立声码器彻底打乱相位（$\sigma_\phi \to \pi$）时，$\operatorname{sinc}_{\mathrm{rad}}(\pi) = 0$，空域零陷消失。</p>
-</blockquote>
-<p><a class="eq-ref" href="#eq-18-3">式 (18-3)</a> 预测线性功率期望；以 <code>E18-02</code>（<code>300</code> 次试验，种子 <code>1402</code>）在 <code>60°</code> 档为例，先平均功率再取分贝得 <code>-10.0703 dB</code>，先逐次转分贝再平均得 <code>-12.3774 dB</code>，因对数凹性（Jensen 差）后者偏低 <code>2.3071 dB</code>。打个数字比方：对 <code>100</code> 和 <code>1</code> 两个数，先求平均 <code>50.5</code> 再算 $10\log_{10}(50.5)$ 得 <code>17.03 dB</code>，而先取对数 <code>20.00 dB</code> 与 <code>0.00 dB</code> 再求平均只得 <code>10.00 dB</code>。下表按逐次分贝均值给出五档扫描：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（独立通道相位抖动 / 目标平均幅值）"><table>
+<p>其中 $\mathbf{a}_i$ 为原始干扰导向矢量，$\tilde{\mathbf{a}}_i$ 为失相后的等效导向矢量，$\sigma_\phi \in [0, \pi]$ 为相位抖动半宽（弧度），$\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi) = \sin(\sigma_\phi)/\sigma_\phi$ 为相干保留因子，$\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 为波束白噪增益。</p>
+<p><a class="eq-ref" href="#eq-18-3">式 (18-3)</a> 揭示了独立的随机相位抖动如何瓦解空间零陷：原本精确反相抵消的相干干扰，会按漏能比 $1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 被打散成非相干白噪状能量并顺着白噪增益漏进输出端。当典型神经声码器引入 $\sigma_\phi = 60^\circ = \pi/3\ \mathrm{rad}$ 抖动时，$\operatorname{sinc}_{\mathrm{rad}}(\pi/3) = \frac{3\sqrt{3}}{2\pi} \approx 0.827$，相干功率保留率仅 <code>68.4%</code>，足足 <strong><code>31.6%</code></strong> 的干扰能量脱离零陷控制。退化自检同样清晰：$\sigma_\phi \to 0$ 时 $\operatorname{sinc}_{\mathrm{rad}}(0) = 1$，第二项归零并恢复 <code>-57.3 dB</code> 深零陷；$\sigma_\phi \to \pi$ 时 $\operatorname{sinc}_{\mathrm{rad}}(\pi) = 0$，空域零陷彻底消失。</p>
+<p><code>E18-02</code>（<code>300</code> 次仿真）按逐次分贝均值扫描五档相位抖动的结果如下（注意因对数函数的凹性，先算功率均值再取分贝得到的 <code>-10.1 dB</code> 与逐次转分贝再平均得到的 <code>-12.4 dB</code> 在 <code>60°</code> 档存在 <code>2.3 dB</code> 的琴生差，评测对比时须保持同一聚合口径）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（独立通道相位抖动 / 目标保留幅值）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">独立通道相位抖动 $\sigma_\phi$</th>
-<th scope="col" style="text-align: right;">目标平均幅值 $\mathbb{E}[\lvert\mathbf{w}^H\tilde{\mathbf{a}}_s\rvert]$</th>
-<th scope="col" style="text-align: right;">干扰零陷泄漏均值（dB）</th>
+<th scope="col" style="text-align: right;">目标保留幅值</th>
+<th scope="col" style="text-align: right;">干扰零陷泄漏（dB）</th>
 <th scope="col" style="text-align: right;">输出平均 SINR（dB）</th>
 <th scope="col" style="text-align: right;">相对相干 PCM 损失（dB）</th>
 </tr>
@@ -454,109 +273,52 @@ $$</p>
 <tbody>
 <tr>
 <td style="text-align: right;"><strong><code>0°</code>（先波束，后编码）</strong></td>
-<td style="text-align: right;"><strong><code>1.0000</code></strong></td>
-<td style="text-align: right;"><strong><code>-57.254</code></strong></td>
-<td style="text-align: right;"><strong><code>25.076</code></strong></td>
-<td style="text-align: right;"><code>0.000</code></td>
+<td style="text-align: right;"><strong><code>1.000</code></strong></td>
+<td style="text-align: right;"><strong><code>-57.3</code></strong></td>
+<td style="text-align: right;"><strong><code>25.1</code></strong></td>
+<td style="text-align: right;"><code>0.0</code></td>
 </tr>
 <tr>
-<td style="text-align: right;"><code>15°</code>（轻度相位抖动）</td>
-<td style="text-align: right;"><code>0.9923</code></td>
-<td style="text-align: right;"><code>-23.545</code></td>
-<td style="text-align: right;"><code>20.556</code></td>
-<td style="text-align: right;"><code>-4.520</code></td>
+<td style="text-align: right;"><code>15°</code>（轻度抖动）</td>
+<td style="text-align: right;"><code>0.992</code></td>
+<td style="text-align: right;"><code>-23.5</code></td>
+<td style="text-align: right;"><code>20.6</code></td>
+<td style="text-align: right;"><code>-4.5</code></td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>30°</code>（中度编解码失真）</td>
-<td style="text-align: right;"><code>0.9642</code></td>
-<td style="text-align: right;"><code>-18.719</code></td>
-<td style="text-align: right;"><code>16.845</code></td>
-<td style="text-align: right;"><code>-8.231</code></td>
+<td style="text-align: right;"><code>0.964</code></td>
+<td style="text-align: right;"><code>-18.7</code></td>
+<td style="text-align: right;"><code>16.8</code></td>
+<td style="text-align: right;"><code>-8.2</code></td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>60°</code>（典型神经声码器）</td>
-<td style="text-align: right;"><code>0.8598</code></td>
-<td style="text-align: right;"><code>-12.377</code></td>
-<td style="text-align: right;"><code>10.355</code></td>
-<td style="text-align: right;"><strong><code>-14.721</code></strong></td>
+<td style="text-align: right;"><code>0.860</code></td>
+<td style="text-align: right;"><code>-12.4</code></td>
+<td style="text-align: right;"><code>10.4</code></td>
+<td style="text-align: right;"><strong><code>-14.7</code></strong></td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>90°</code>（低码率独立 RVQ）</td>
-<td style="text-align: right;"><code>0.7201</code></td>
-<td style="text-align: right;"><code>-9.674</code></td>
-<td style="text-align: right;"><code>5.823</code></td>
-<td style="text-align: right;"><strong><code>-19.253</code></strong></td>
+<td style="text-align: right;"><code>0.720</code></td>
+<td style="text-align: right;"><code>-9.7</code></td>
+<td style="text-align: right;"><code>5.8</code></td>
+<td style="text-align: right;"><strong><code>-19.3</code></strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>仅 <code>15°</code> 的跨麦相位抖动便把 <code>-57.254 dB</code> 零陷抬升至 <code>-23.545 dB</code>；达到 <code>60°</code> 时，输出 SINR 暴跌 <strong><code>14.721 dB</code></strong> 且目标自身被相消近 <code>14%</code>。因此多麦系统必须遵守级联次序：<strong>相干多麦原始 PCM $\to$ AEC $\to$ WPE $\to$ 线性 MVDR $\to$ 神经音频编解码器 / 全模态大模型</strong>。</p>
+<p>仅 <code>15°</code> 抖动就会把 <code>-57.3 dB</code> 深零陷抬升 <code>33.7 dB</code>；达 <code>60°</code> 时 SINR 暴跌 <strong><code>14.7 dB</code></strong> 且目标语音自身被相消近 <code>14%</code>。由此确立多麦系统必须遵守的<strong>物理接口契约</strong>：<strong>同源时钟相干多麦原始 PCM $\to$ AEC $\to$ WPE $\to$ 线性 MVDR $\to$ 神经音频编解码器 / 全模态大模型</strong>。</p>
+<p>从工程链路落地上看，这条接口契约还隐含三项交付约束：第一，麦克风硬件必须共享同一主时钟晶振（如 TDM / I2S 同步采样），避免 USB 多声卡各自独立晶振造成数十 ppm 的采样率漂移；第二，前端输出到语音编码器的音频必须标明采样率与帧对齐时间戳，防止下游 VAD 或流式切片误吞声学前导帧；第三，若后端是全双工对话系统（第 9 章），AEC 参考信号须取自功率放大器前或真实硬件回采回路，避免非线性喇叭失真击穿线性回声抵消。</p>
+<figure id="fig-svg_ch18_foa_beamforming" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch18_foa_beamforming.svg" title="点击查看原尺寸图"><img alt="图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向" src="../figures/svg/svg_ch18_foa_beamforming.svg" /></a><figcaption>图 18-SVG 统一空间坐标、FOA 球谐极性与 MVDR 零陷指向</figcaption></figure>
 <figure id="fig-130" class="book-figure"><a class="figure-original" href="../figures/fig130_concept_array_to_omni_bridge.png" title="点击查看原尺寸图"><img loading="lazy" alt="图130 麦克风阵列物理前端（AEC/WPE/MVDR）到神经编解码与全模态大模型的系统衔接图" src="../figures/fig130_concept_array_to_omni_bridge.png" /></a><figcaption>图130 麦克风阵列物理前端（AEC/WPE/MVDR）到神经编解码与全模态大模型的系统衔接图</figcaption></figure>
+<p><strong><a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">图 18-SVG</a></strong> 与 <strong><a class="fig-ref" href="#fig-130">图 130</a></strong> 展示了这一前端接口全景：<a class="fig-ref" href="#fig-svg_ch18_foa_beamforming">图 18-SVG</a> 统一了全章右手坐标系、4 通道 FOA 极性与 MVDR 在 <code>+45°</code> 切出的深零陷（极坐标绘底截断至 <code>-35 dB</code>）；<a class="fig-ref" href="#fig-130">图 130</a> 标明了 <code>(4, 160000)</code> 同步 PCM 必须先在左栏物理域收敛为单通道 <code>(1, 160000)</code>，再经中栏观测回混或生成式增强，最后才进入 <code>12.5 Hz</code> 神经编解码序列与全模态大模型（并用声纹/语义先验反哺前端提取）。</p>
 <blockquote>
-<p><strong><a class="fig-ref" href="#fig-130">图 130</a> 三步导读（对齐本章统一坐标系与三栏工程分工）</strong>：</p>
-<ul>
-<li><strong>顶部端到端张量流</strong>：<code>M=4</code> 同源时钟同步麦原始波形 <code>(4, 160000)</code> 必须先经线性 MVDR 波束收敛为无失真单通道 <code>(1, 160000)</code>，再过衔接层（OA 回混或生成式增强），最后才压成 <code>12.5 Hz</code> 神经编解码序列（10 秒音频 125 帧）。</li>
-<li><strong>三栏模块分工</strong>：① 左栏物理域执行 AEC、WPE 与无失真 MVDR，图内方向图记号 $\phi_0, \phi_i$ 与 $\mathbf{d}(\phi_0, \theta_{\mathrm{el}})$ 分别对应本章正文的目标/干扰方位角 $\phi_s, \phi_i$ 与导向矢量 $\mathbf{a}_s$；② 中栏衔接层化解单麦非线性 SE 的 OPD 伪影——路径 A 用观测回混 $\hat{\mathbf{y}} = \alpha\hat{\mathbf{s}} + (1-\alpha)\mathbf{y}$（回混率 $\omega = 1-\alpha$）保护 ASR，路径 B 转向生成式语音增强；③ 右栏交给全模态大模型，并用声纹与语义先验反哺前端提取。</li>
-<li><strong>底部助听器预警</strong>：直达声与处理声相干叠加时，<code>10 ms</code> 延迟产生 <code>100 Hz</code> 间距梳状凹口；§18.4.2 将以 <code>5 ms</code> 为示例预算解析可穿戴低延迟约束。</li>
-</ul>
-<p><strong>本节失效边界</strong>：当多支麦克风采用独立廉价晶振且存在 <code>&gt;50 ppm</code> 未补偿采样率频偏（SRO），或工作频率超越半波长间距（$d > \lambda/2$）引发空间栅瓣混叠时，即使未经神经编解码，跨通道相干性也会在数百毫秒内失效，须先做在线 SRO 重采样补偿并约束高频阵元间距。</p>
+<p><strong>失效边界</strong>：若多支麦克风采用独立廉价晶振且存在 <code>&gt; 50 ppm</code> 未补偿采样率频偏（SRO），或工作频率超过半波长间距（$d > \lambda/2$）引发空间栅瓣混叠，即便未经神经编解码，跨麦相干性也会在数百毫秒内瓦解，须先执行在线 SRO 重采样补偿。</p>
 </blockquote>
-<h3 id="sec-18-1-3">18.1.3 核心组 3：SE–ASR 失配悖论、Iwamoto OPD 分解与观测回混（OA）</h3>
-<p>单麦手机或耳机无法部署多麦线阵时，工程师常在 Whisper 或语音大模型前端串联 Conv-TasNet（<code>arXiv:1809.07454</code>）、Demucs 或 DeepFilterNet3（<code>arXiv:2305.08227</code>）。然而业界反复出现 <strong>SE–ASR 失配悖论</strong>：降噪把客观听感与标准 SDR 拉高好几个分贝，下游 ASR 词错率反而恶化。Iwamoto 等人（Interspeech 2022，<code>arXiv:2201.06685</code>）用<strong>正交投影分解（OPD）</strong>给出了几何根因，Ochiai 等人（<code>arXiv:2404.14860</code>）据此提出伪影加权失真比（AB-SDR）。</p>
-<h4 id="h4-核心式-3-iwamoto-正交投影分解-ab-sdr-与观测回混单调增">核心式 3：Iwamoto 正交投影分解、AB-SDR 与观测回混单调增 SAR 定律（<code>E18-03</code>、<code>E18-04</code>）</h4>
-<p><strong>直觉画面</strong>：把 1 秒 <code>16,000</code> 采样语音看作 <code>16,000</code> 维空间里的一根向量。原始带噪观测 $\mathbf{y} = \mathbf{s} + \mathbf{n}$ 完全躺在干净语音 $\mathbf{s}$ 与自然噪声 $\mathbf{n}$ 张成的二维物理平面（“画纸”）里，经多条件预训练的语音编码器早已见过这张画纸上的平稳底噪。但单麦非线性掩码强压低信噪比频点时，会雕出“水泡状”音乐噪声与清辅音频谱孔洞——它们垂直刺出画纸平面，落在正交补空间里，属于识别器从未见过的分布外畸变。</p>
-<p><strong>3 维极小手算玩具例</strong>：设干净语音 $\mathbf{s} = [1.0, 0.0, 0.0]^\top$、非正交噪声 $\mathbf{n} = [0.2, 1.0, 0.0]^\top$，原始观测 $\mathbf{y} = \mathbf{s} + \mathbf{n} = [1.2, 1.0, 0.0]^\top$。非线性增强输出为 $\hat{\mathbf{s}} = 0.8\mathbf{s} + 0.25\mathbf{n} + [0, 0, 0.4]^\top = [0.85, 0.25, 0.40]^\top$。留意第一维为何是 <code>0.85</code> 而非 <code>0.80</code>：因为有限长噪声 $\mathbf{n}$ 沿语音轴带有 <code>0.2</code> 分量，$0.25\times 0.2 = 0.05$ 被一并投影进语音轴，合得 <code>0.80 + 0.05 = 0.85</code>。取伪影惩罚 $\lambda_{\mathrm{art}} = 10$，将纯增强（$\alpha = 1.0$）与对半回混原声（$\alpha = 0.5$）展开逐项对照：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（指标项 / 纯增强 （））"><table>
-<thead>
-<tr>
-<th scope="col">指标项</th>
-<th scope="col">纯增强 $\hat{\mathbf{s}}$（$\alpha = 1.0$）</th>
-<th scope="col">观测回混 $\hat{\mathbf{y}}(0.5) = 0.5\hat{\mathbf{s}} + 0.5\mathbf{y}$</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>三维坐标（语音、地噪、伪影）</td>
-<td><code>[0.850, 0.250, 0.400]</code></td>
-<td><code>[1.025, 0.625, 0.200]</code></td>
-</tr>
-<tr>
-<td>目标语音功率 $P_t$</td>
-<td><code>0.85² = 0.7225</code></td>
-<td><code>1.025² = 1.0506</code></td>
-</tr>
-<tr>
-<td>面内残余噪声功率 $P_n$</td>
-<td><code>0.25² = 0.0625</code></td>
-<td><code>0.625² = 0.3906</code></td>
-</tr>
-<tr>
-<td>垂直伪影功率 $P_a$</td>
-<td><code>0.40² = 0.1600</code></td>
-<td><code>0.20² = 0.0400</code>（缩为 <code>1/4</code>）</td>
-</tr>
-<tr>
-<td>勾股能量和 $P_t + P_n + P_a$</td>
-<td><code>0.9450</code>（等于 $\|\hat{\mathbf{s}}\|_2^2$）</td>
-<td><code>1.4813</code>（等于 $\|\hat{\mathbf{y}}\|_2^2$）</td>
-</tr>
-<tr>
-<td>标准 $\mathrm{SDR} = 10\log_{10}\frac{P_t}{P_n+P_a}$</td>
-<td><code>10log10(0.7225/0.2225) = +5.115 dB</code></td>
-<td><code>10log10(1.0506/0.4306) = +3.873 dB</code></td>
-</tr>
-<tr>
-<td>$\mathrm{AB\text{-}SDR} = 10\log_{10}\frac{P_t}{P_n+10P_a}$</td>
-<td><code>10log10(0.7225/1.6625) =</code> <strong><code>-3.619 dB</code></strong></td>
-<td><code>10log10(1.0506/0.7906) =</code> <strong><code>+1.235 dB</code></strong></td>
-</tr>
-<tr>
-<td>目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}} = 10\log_{10}\frac{P_t}{P_a}$</td>
-<td><code>10log10(0.7225/0.1600) = 6.55 dB</code></td>
-<td><code>10log10(1.0506/0.0400) =</code> <strong><code>14.19 dB</code></strong></td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>几何分解定义</strong>：由于有限长语音 $\mathbf{s}$ 与噪声 $\mathbf{n}$ 并不完全垂直，不能直接把两根轴的投影简单相加，必须把二者并排组成矩阵 $\mathbf{A} = [\mathbf{s}, \mathbf{n}] \in \mathbb{R}^{N\times 2}$（列满秩），用最小二乘投影 $\mathbf{P}_{sn} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1}\mathbf{A}^\top$ 投向二维“画纸”，再用 $\mathbf{P}_s = \frac{\mathbf{s}\mathbf{s}^\top}{\|\mathbf{s}\|_2^2}$ 投向语音轴（满足 $\mathbf{P}_s \mathbf{P}_{sn} = \mathbf{P}_s$）。OPD 将任意增强输出 $\hat{\mathbf{s}}$ 精确拆为三项两两正交的分量：</p>
+<h3 id="sec-18-1-3">18.1.3 SE–ASR 失配悖论、Iwamoto OPD 分解与观测回混（OA）</h3>
+<p>单麦手机或耳机无法部署多麦线阵时，给 Whisper 或语音大模型前端直接串接激进非线性降噪器，常出现 <strong>SE–ASR 失配悖论</strong>：客观听感与标准 SDR 大涨，下游 ASR 词错率反而升高。Iwamoto 等人（<code>arXiv:2201.06685</code>）用<strong>正交投影分解（OPD）</strong>揭示了几何根因：原始带噪观测 $\mathbf{y} = \mathbf{s} + \mathbf{n}$ 完全躺在干净语音 $\mathbf{s}$ 与自然噪声 $\mathbf{n}$ 张成的二维物理平面内（矩阵 $\mathbf{A} = [\mathbf{s}, \mathbf{n}]$ 的列空间），多条件预训练的 ASR 已见过这片平面上的平稳底噪；而单麦非线性掩码强压频点会雕出“水泡状”音乐噪声与辅音孔洞，垂直刺出二维平面成为识别器陌生的正交伪影。</p>
+<p>用 $\mathbf{P}_s = \mathbf{s}\mathbf{s}^\top/\|\mathbf{s}\|_2^2$ 与 $\mathbf{P}_{sn} = \mathbf{A}(\mathbf{A}^\top\mathbf{A})^{-1}\mathbf{A}^\top$ 将任意增强输出 $\hat{\mathbf{s}}$ 精确拆为两两正交的三项（<code>E18-03</code>）：</p>
 <p id="eq-18-4" class="equation-anchor">$$
 \begin{aligned}
 \mathbf{s}_{\mathrm{target}} &= \mathbf{P}_s \hat{\mathbf{s}} = \gamma_s \mathbf{s}, \qquad \gamma_s = \frac{\mathbf{s}^\top \hat{\mathbf{s}}}{\|\mathbf{s}\|_2^2}, \\
@@ -564,15 +326,9 @@ $$</p>
 \mathbf{e}_{\mathrm{art}} &= (\mathbf{I}_N - \mathbf{P}_{sn})\,\hat{\mathbf{s}}.
 \end{aligned} \tag{18-4}
 $$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\mathbf{P}_s$ 与 $\mathbf{P}_{sn}$ 分别为干净语音轴与“语音+噪声”二维子空间的正交投影阵，$\gamma_s$ 为目标幅度增益，三向量严格满足 $\mathbf{s}_{\mathrm{target}} + \mathbf{e}_{\mathrm{noise}} + \mathbf{e}_{\mathrm{art}} = \hat{\mathbf{s}}$。</p>
-</blockquote>
-<p>因 $\mathbf{P}_s(\mathbf{P}_{sn}-\mathbf{P}_s) = \mathbf{0}$ 且 $\mathbf{P}_{sn}(\mathbf{I}_N-\mathbf{P}_{sn}) = \mathbf{0}$，三项两两内积恒为零，有限长非正交样本上亦严格成立<strong>勾股能量守恒</strong>：</p>
+<p>其中 $\mathbf{P}_s$ 与 $\mathbf{P}_{sn}$ 分别为语音轴与“语音+噪声”二维画纸的正交投影阵，$\gamma_s$ 为语音幅度增益，$\mathbf{s}_{\mathrm{target}}, \mathbf{e}_{\mathrm{noise}}, \mathbf{e}_{\mathrm{art}}$ 依次为目标语音、面内残余噪声与垂直正交伪影。因为三向量两两内积恒为零，有限长非正交样本上依然严格满足勾股能量守恒：</p>
 <p id="eq-18-5" class="equation-anchor">$$\|\hat{\mathbf{s}}\|_2^2 = \|\mathbf{s}_{\mathrm{target}}\|_2^2 + \|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{18-5}$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\|\hat{\mathbf{s}}\|_2^2$ 为增强波形总能量，右侧依次为目标语音能量 $P_t$、残余噪声能量 $P_n$ 与正交伪影能量 $P_a$。</p>
-</blockquote>
-<p>由此定义残余信噪比 $\mathrm{SNR}_{\mathrm{res}}$、目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}}$ 与伪影加权失真比 $\mathrm{AB\text{-}SDR}$（对应 Ochiai 等人 <code>arXiv:2404.14860</code> 式 (18) 伪影幅度权重 $b > 1$ 的平方 $\lambda_{\mathrm{art}} = b^2$）：</p>
+<p>其中右侧三项依次记作目标功率 $P_t$、残余噪声功率 $P_n$ 与正交伪影功率 $P_a$。据此定义残余信噪比 $\mathrm{SNR}_{\mathrm{res}}$、目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}}$ 以及 Ochiai 等人（<code>arXiv:2404.14860</code>）提出的伪影加权失真比 $\mathrm{AB\text{-}SDR}$：</p>
 <p id="eq-18-6" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{SNR}_{\mathrm{res}} &= 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{noise}}\|_2^2}, \qquad
@@ -580,136 +336,63 @@ $$</p>
 \mathrm{AB\text{-}SDR}(\lambda_{\mathrm{art}}) &= 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \lambda_{\mathrm{art}}\|\mathbf{e}_{\mathrm{art}}\|_2^2}.
 \end{aligned} \tag{18-6}
 $$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\lambda_{\mathrm{art}} > 1$ 放大正交处理伪影的功率惩罚权重；当 $\lambda_{\mathrm{art}} = 1$ 时<a class="eq-ref" href="#eq-18-6">式 (18-6)</a> 退化为标准 SDR。</p>
-</blockquote>
-<p>无需重训前后端，<strong>观测回混（Observation Adding, OA）</strong>只做一行线性混合：</p>
+<p>其中 $\lambda_{\mathrm{art}} > 1$ 为正交处理伪影的功率惩罚倍数（取 $\lambda_{\mathrm{art}} = 1$ 时退回标准 SDR）。无需重训前后端，<strong>观测回混（Observation Adding, OA）</strong>只做一行线性混合：</p>
 <p id="eq-18-7" class="equation-anchor">$$\hat{\mathbf{y}}(\alpha) = \alpha\,\hat{\mathbf{s}} + (1 - \alpha)\,\mathbf{y}, \qquad \alpha \in [0, 1]. \tag{18-7}$$</p>
-<blockquote>
-<p><strong>符号速译与两条直觉规律</strong>：式中 $\alpha$ 为增强语音保留权重，$\omega = 1 - \alpha$ 为原始带噪观测 $\mathbf{y}$ 的回混比例。把原声混回增强语音 $\hat{\mathbf{s}}$，立刻发生两件事：① 原声完全躺在物理画纸里、伪影为零，所以回混权重 $\alpha$ 让正交伪影能量按 $\alpha^2$ 骤降（对半混合 $\alpha = 0.5$ 时伪影功率立减四分之三）；② 原声把语音拉大、同时也把一部分自然噪声带回画面，两相权衡自然走出 U 型最优谷底。</p>
-</blockquote>
-<details class="tutorial-disclosure">
-<summary>进阶推导：OA 伪影二次衰减、信伪比单调闭式与最优点求导</summary>
-<p>因原始观测 $\mathbf{y} \in \operatorname{col}(\mathbf{A})$ 满足 $(\mathbf{I}_N - \mathbf{P}_{sn})\mathbf{y} = \mathbf{0}$，对 $\hat{\mathbf{y}}(\alpha)$ 施加伪影投影算子可得伪影功率二次衰减律：</p>
+<p>其中 $\alpha$ 为增强输出保留权重，$\omega = 1 - \alpha$ 为原始带噪观测 $\mathbf{y}$ 的回混比例。因为原始观测完全躺在物理画纸里、正交伪影恒为零，回混后伪影功率按 $\alpha^2$ 骤降（对半混合 $\alpha = 0.5$ 时伪影能量立减四分之三）：</p>
 <p id="eq-18-8" class="equation-anchor">$$\mathbf{e}_{\mathrm{art}}(\alpha) = (\mathbf{I}_N - \mathbf{P}_{sn})\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \alpha\,\mathbf{e}_{\mathrm{art}} \implies \|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2 = \alpha^2 \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{18-8}$$</p>
-<p>其中 $\mathbf{e}_{\mathrm{art}}(\alpha)$ 为回混后的正交伪影分量，其能量按 $\alpha^2$ 精确缩放。令样本相关投影系数 $c = \mathbf{s}^\top \mathbf{n} / \|\mathbf{s}\|_2^2$，则 $\mathbf{P}_s\mathbf{y} = (1+c)\mathbf{s}$，故目标分量随 $\alpha$ 线性变化：</p>
-<p id="eq-18-9" class="equation-anchor">$$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)(1+c)\bigr)\,\mathbf{s}. \tag{18-9}$$</p>
-<p>其中 $c$ 度量有限长语音与噪声的非正交相关项（完全正交时 $c = 0$），括号内系数给出回混后的有效语音幅度增益。将<a class="eq-ref" href="#eq-18-9">式 (18-9)</a> 与<a class="eq-ref" href="#eq-18-8">式 (18-8)</a> 能量相除，得到回混后目标信伪比的精确闭合式：</p>
+<p>其中 $\mathbf{e}_{\mathrm{art}}(\alpha)$ 为回混后的正交伪影分量。同时目标分量随回混线性回升，令有限长样本的语噪投影相关系数为 $c = \mathbf{s}^\top\mathbf{n}/\|\mathbf{s}\|_2^2$，目标信伪比随回混比例 $\omega = 1 - \alpha$ 单调爬升（<code>E18-04</code>）：</p>
 <p id="eq-18-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + (1+c)\frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{18-10}$$</p>
-<p>其中当 $\omega = 1-\alpha$ 增大时 $(1-\alpha)/\alpha$ 严格递增，保证 $\mathrm{SAR}_{\mathrm{tgt}}$ 随回混单调爬升。设 $\mathbf{n}_\perp = (\mathbf{I}_N - \mathbf{P}_s)\mathbf{n}$ 为噪声垂直于语音轴的分量，残余噪声写作 $\mathbf{e}_{\mathrm{noise}}(\alpha) = \alpha\mathbf{e}_{\mathrm{noise}} + (1-\alpha)\mathbf{n}_\perp$。在低相关区（$\mathbf{e}_{\mathrm{noise}}^\top\mathbf{n}_\perp \approx 0$）构造伪影加权失真代价函数 $L(\alpha) = \alpha^2(\|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \lambda_{\mathrm{art}}\|\mathbf{e}_{\mathrm{art}}\|_2^2) + (1-\alpha)^2\|\mathbf{n}_\perp\|_2^2$，对 $\alpha$ 求导并令 $L'(\alpha) = 0$：</p>
-<p>$$2\alpha\bigl(\|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \lambda_{\mathrm{art}}\|\mathbf{e}_{\mathrm{art}}\|_2^2\bigr) - 2(1-\alpha)\|\mathbf{n}_\perp\|_2^2 = 0 \implies \alpha^\star = \frac{\|\mathbf{n}_\perp\|_2^2}{\|\mathbf{n}_\perp\|_2^2 + \|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \lambda_{\mathrm{art}}\|\mathbf{e}_{\mathrm{art}}\|_2^2}.$$</p>
-<p>其中唯一内部最优点 $\alpha^\star \in (0, 1)$ 对应下表中的 U 型谷底。</p>
-</details>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（符号 / 角色）"><table>
+<p>其中 $\mathbf{s}_{\mathrm{target}}(\alpha)$ 为回混后的目标语音投影，$(1-\alpha)/\alpha$ 随原声回混严格递增。</p>
+<p>用一个 3 维极小手算例直观核对这一机制：设干净语音 $\mathbf{s} = [1.0, 0, 0]^\top$、噪声 $\mathbf{n} = [0.2, 1.0, 0]^\top$，原始观测 $\mathbf{y} = [1.2, 1.0, 0]^\top$；某非线性增强输出为 $\hat{\mathbf{s}} = [0.85, 0.25, 0.40]^\top$，第三维 <code>0.40</code> 即刺出二维画纸的正交伪影。在 $\lambda_{\mathrm{art}} = 10$ 下，纯增强（$\alpha = 1.0$）虽然标准 SDR 达 <code>+5.12 dB</code>，AB-SDR 却被正交伪影拖垮至 <strong><code>-3.62 dB</code></strong>；只需对半回混原声（$\alpha = 0.5$），向量变为 <code>[1.025, 0.625, 0.200]</code>，伪影功率从 <code>0.16</code> 缩为 <code>0.04</code>，标准 SDR 略降至 <code>+3.87 dB</code>，AB-SDR 却跃升 <strong><code>+4.85 dB</code></strong> 至 <strong><code>+1.24 dB</code></strong>，目标 $\mathrm{SAR}_{\mathrm{tgt}}$ 更从 <code>6.55 dB</code> 飙升至 <strong><code>14.19 dB</code></strong>。</p>
+<p>在 <code>E18-03 / E18-04</code>（$\lambda_{\mathrm{art}} = 10$）全网格扫描中，线性 MVDR 伪影为零、<code>SDR = AB-SDR = 13.03 dB</code>；单麦激进 SE 的各档观测回混对比如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（增强权重 （回混 ） / 标准 SDR（dB））"><table>
 <thead>
 <tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\alpha,\; \omega = 1 - \alpha$</td>
-<td>调控</td>
-<td>增强语音权重与原始带噪观测回混权重</td>
-<td>标量 $\in [0, 1]$，工程甜点常落 $\alpha \in [0.5, 0.7]$</td>
-</tr>
-<tr>
-<td>$\gamma_s,\; c$</td>
-<td>状态</td>
-<td>增强器语音增益与有限长样本语噪投影系数</td>
-<td>实标量（正常增强 $\gamma_s > 0,\ 1 + c > 0$）</td>
-</tr>
-<tr>
-<td>$\mathbf{s}_{\mathrm{target}}(\alpha),\; \mathbf{e}_{\mathrm{art}}(\alpha)$</td>
-<td>分解</td>
-<td>回混后在语音轴与正交伪影子空间上的投影分量</td>
-<td>$\mathbb{R}^N$，功率分别为 $P_t(\alpha), P_a(\alpha)$</td>
-</tr>
-<tr>
-<td>$\lambda_{\mathrm{art}}$</td>
-<td>指标</td>
-<td>AB-SDR 中对正交处理伪影的功率惩罚倍数</td>
-<td>实数 $> 1$（原论文取 $b \in \{1.5, 2.0\}$，本节算例取 <code>10.0</code>）</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>网格验算（<code>E18-03</code>、<code>E18-04</code>）</strong>：在 <code>E18-03</code> 与 <code>E18-04</code> 算例（自设 $\lambda_{\mathrm{art}}=10$ 与模拟词错率 $\mathrm{WER}_{\mathrm{proxy}} = 5.0 + 26.0 P_n/P_t + 260.0 P_a/P_t$，实际识别率须独立评测）中，纯线性 MVDR 伪影为 <code>0.0</code> 且 <code>SDR = AB-SDR = 13.0302 dB</code>；单麦激进 SE 的全网格扫描如下（伪影 $\alpha^2$ 缩放最大误差 <code>1.42e-14</code>）：</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（增强权重 （回混 ） / 标准 SDR（dB））"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: right;">增强权重 $\alpha$（回混 $\omega = 1-\alpha$）</th>
+<th scope="col" style="text-align: right;">增强权重 $\alpha$（回混 $\omega = 1 - \alpha$）</th>
 <th scope="col" style="text-align: right;">标准 SDR（dB）</th>
-<th scope="col" style="text-align: right;">$\mathrm{SNR}_{\mathrm{res}}$（dB）</th>
-<th scope="col" style="text-align: right;">$\mathrm{SAR}_{\mathrm{tgt}}$（dB）</th>
+<th scope="col" style="text-align: right;">目标 $\mathrm{SAR}_{\mathrm{tgt}}$（dB）</th>
 <th scope="col" style="text-align: right;">AB-SDR（dB）</th>
 <th scope="col" style="text-align: right;">ASR 代理 WER（%）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: right;"><code>0.0</code>（$\omega = 1.0$，纯原始带噪）</td>
-<td style="text-align: right;"><code>3.074</code></td>
-<td style="text-align: right;"><code>3.074</code></td>
+<td style="text-align: right;"><code>0.0</code>（纯原始带噪）</td>
+<td style="text-align: right;"><code>3.07</code></td>
 <td style="text-align: right;">$+\infty$（无伪影）</td>
-<td style="text-align: right;"><code>3.074</code></td>
-<td style="text-align: right;"><code>17.810</code></td>
+<td style="text-align: right;"><code>3.07</code></td>
+<td style="text-align: right;"><code>17.8</code></td>
 </tr>
 <tr>
-<td style="text-align: right;"><code>0.4</code>（$\omega = 0.6$，偏保守回混）</td>
-<td style="text-align: right;"><code>6.205</code></td>
-<td style="text-align: right;"><code>6.358</code></td>
-<td style="text-align: right;"><code>20.806</code></td>
-<td style="text-align: right;"><code>5.026</code></td>
-<td style="text-align: right;"><code>13.173</code></td>
+<td style="text-align: right;"><strong><code>0.5</code>（粗网格最优）</strong></td>
+<td style="text-align: right;"><code>7.17</code></td>
+<td style="text-align: right;"><code>18.8</code></td>
+<td style="text-align: right;"><strong><code>5.07</code></strong></td>
+<td style="text-align: right;"><strong><code>13.1</code></strong></td>
 </tr>
 <tr>
-<td style="text-align: right;"><strong><code>0.5</code>（$\omega = 0.5$，粗网格最优）</strong></td>
-<td style="text-align: right;"><code>7.171</code></td>
-<td style="text-align: right;"><code>7.482</code></td>
-<td style="text-align: right;"><code>18.771</code></td>
-<td style="text-align: right;"><strong><code>5.068</code></strong></td>
-<td style="text-align: right;"><strong><code>13.094</code></strong></td>
+<td style="text-align: right;"><code>0.6</code>（工程常用甜点）</td>
+<td style="text-align: right;"><code>8.20</code></td>
+<td style="text-align: right;"><code>17.1</code></td>
+<td style="text-align: right;"><code>4.85</code></td>
+<td style="text-align: right;"><code>13.5</code></td>
 </tr>
 <tr>
-<td style="text-align: right;"><code>0.6</code>（$\omega = 0.4$，工程甜点）</td>
-<td style="text-align: right;"><code>8.203</code></td>
-<td style="text-align: right;"><code>8.804</code></td>
-<td style="text-align: right;"><code>17.089</code></td>
-<td style="text-align: right;"><code>4.852</code></td>
-<td style="text-align: right;"><code>13.507</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>0.8</code>（$\omega = 0.2$，轻度回混）</td>
-<td style="text-align: right;"><code>10.283</code></td>
-<td style="text-align: right;"><code>12.418</code></td>
-<td style="text-align: right;"><code>14.391</code></td>
-<td style="text-align: right;"><code>3.755</code></td>
-<td style="text-align: right;"><code>15.951</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>1.0</code>（$\omega = 0.0$，纯激进 SE）</td>
-<td style="text-align: right;"><strong><code>11.446</code></strong></td>
-<td style="text-align: right;"><strong><code>19.174</code></strong></td>
-<td style="text-align: right;"><code>12.248</code></td>
-<td style="text-align: right;"><code>2.161</code></td>
-<td style="text-align: right;"><strong><code>20.809</code></strong>（逊于原声）</td>
+<td style="text-align: right;"><code>1.0</code>（纯激进 SE）</td>
+<td style="text-align: right;"><strong><code>11.45</code></strong></td>
+<td style="text-align: right;"><code>12.2</code></td>
+<td style="text-align: right;"><code>2.16</code></td>
+<td style="text-align: right;"><strong><code>20.8</code></strong>（劣于原声）</td>
 </tr>
 </tbody>
 </table></div>
 <figure id="fig-69" class="book-figure"><a class="figure-original" href="../figures/fig69_ch14_se_asr_opd_oa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图69 SE-ASR 失配悖论：Iwamoto 正交投影分解、观测回混（OA）单调增 SAR 与 U 型 WER 曲线" src="../figures/fig69_ch14_se_asr_opd_oa.png" /></a><figcaption>图69 SE-ASR 失配悖论：Iwamoto 正交投影分解、观测回混（OA）单调增 SAR 与 U 型 WER 曲线</figcaption></figure>
-<blockquote>
-<p><strong><a class="fig-ref" href="#fig-69">图 69</a> 两步导读</strong>：① 左图 <code>(a)</code> 柱状对比中，原始带噪与线性 MVDR 伪影为零，标准 SDR 与 AB-SDR 等高（<code>3.07</code> 与 <code>13.03 dB</code>）；唯独单麦非线性 SE 的标准 SDR 冲到 <code>11.45 dB</code>，AB-SDR 却因正交伪影骤跌 <code>-9.3 dB</code> 至 <code>2.16 dB</code>。② 右图 <code>(b)</code> 以原声回混比例 $\omega = 1-\alpha$ 为横轴，绿虚线 SAR 单调攀升，红实线代理 WER 走出 U 型并在连续细扫最优点 <code>ω* = 0.53 (α* = 0.47)</code> 触底 <strong><code>13.07%</code></strong>（粗网格 <code>α = 0.5</code> 为 <code>13.094%</code>）。在 NOTSOFAR-1 与 CHiME-8（<code>arXiv:2401.08887</code>、<code>2407.16447</code>）等远场会议评测中，多麦线性前端优先；纯单麦场景则对比 OA 回混与端到端联训（如 ESPnet-SE++，<code>arXiv:2207.09514</code>）。</p>
-</blockquote>
-<p><strong>耳机试听实验室（Group A：4 段增强对比，先调低音量再播放）</strong>：四段 <code>3.20 s</code>、<code>16 kHz</code> 双声道音频采用真实普通话女声母源（<code>zh_female_clean.wav</code>）叠加真实咖啡厅人声噪声（<code>env_cafe_babble_real.wav</code>），并共享统一导出增益 <code>0.7594</code>，请重点听辨停顿间隙与清辅音过渡处的底噪质地差异：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（试听音频链接（统一增益 0.7594） / 左/右耳电平（dBFS））"><table>
+<p><strong><a class="fig-ref" href="#fig-69">图 69</a></strong> 对照了上述反差：左图 <code>(a)</code> 直观展示单麦非线性 SE 的标准 SDR 与 AB-SDR 裂开 <code>-9.3 dB</code> 鸿沟；右图 <code>(b)</code> 中原声回混比例 $\omega$ 拉高 SAR 并使代理 WER 在最优点 $\omega^* = 0.53$ 处走出 U 型谷底（<code>13.07%</code>）。</p>
+<p><strong>耳机试听实验室（Group A：4 段增强对照，共享增益 <code>0.7594</code>，试听前请调低音量）</strong>：基于真实普通话女声（<code>zh_female_clean.wav</code>）叠加真实咖啡厅人声噪声（<code>env_cafe_babble_real.wav</code>），重点听辨停顿间隙与清辅音处的底噪质地：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频链接（3.20 s / 16 kHz） / 左/右耳电平（dBFS））"><table>
 <thead>
 <tr>
-<th scope="col">试听音频链接（统一增益 <code>0.7594</code>）</th>
+<th scope="col">试听音频链接（<code>3.20 s / 16 kHz</code>）</th>
 <th scope="col" style="text-align: right;">左/右耳电平（dBFS）</th>
 <th scope="col">听音要点与 OPD / OA 诊断</th>
 </tr>
@@ -717,458 +400,209 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav">ch15_01_noisy_reverb_input.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_01_noisy_reverb_input.wav" src="../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-18.33</code> / <code>-18.22</code></td>
-<td>真实女声叠加真实咖啡厅人声噪声（<code>+2 dB SNR</code>）与 $0.35\ \mathrm{s}$ 混响尾，语流共振峰连贯完整</td>
+<td style="text-align: right;"><code>-18.3</code> / <code>-18.2</code></td>
+<td>真实女声叠咖啡厅底噪（<code>+2 dB SNR</code>）与 <code>0.35 s</code> 混响，共振峰连贯</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_02_aggressive_se_musical_noise.wav">ch15_02_aggressive_se_musical_noise.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_02_aggressive_se_musical_noise.wav" src="../codes/chapters/ch15/audio/ch15_02_aggressive_se_musical_noise.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-20.91</code> / <code>-20.69</code></td>
-<td>激进非线性谱减压低背景声却在间隙爆出“金属水泡”音乐噪声与辅音孔洞（目标 $\mathrm{SAR} = 4.42\ \mathrm{dB}$）</td>
+<td style="text-align: right;"><code>-20.9</code> / <code>-20.7</code></td>
+<td>激进非线性谱减压低背景却爆出“金属水泡”与辅音空洞（$\mathrm{SAR} = 4.4\ \mathrm{dB}$）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav">ch15_03_observation_adding_balanced.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_03_observation_adding_balanced.wav" src="../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-20.05</code> / <code>-19.87</code></td>
-<td>回混 <code>40%</code> 原声（$\alpha = 0.60$）：温和底噪填平孔洞，目标 $\mathrm{SAR}$ 跃升 <strong><code>+5.12 dB</code></strong> 至 <strong><code>9.54 dB</code></strong></td>
+<td style="text-align: right;"><code>-20.1</code> / <code>-19.9</code></td>
+<td>回混 <code>40%</code> 原声（$\alpha = 0.60$）：温和底噪填平孔洞，$\mathrm{SAR}$ 跃升至 <strong><code>9.5 dB</code></strong></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav">ch15_04_generative_clean_recon.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_04_generative_clean_recon.wav" src="../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-20.35</code> / <code>-20.35</code></td>
-<td>真实普通话女声干声参考（<code>zh_female_clean.wav</code>，未运行增强模型），作为 §18.2 重建目标对照</td>
+<td style="text-align: right;"><code>-20.4</code> / <code>-20.4</code></td>
+<td>真实女声干声参考（未跑增强模型），作 §18.2 流形重建目标对照</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>本节失效边界</strong>：观测回混假设增强输出与原始观测严格时间对齐且无频带相位反转（$\gamma_s > 0$）；若前端存在未对齐群延迟，线性相加会在部分频点产生相消；且在 <code>SNR &lt; -5 dB</code> 或强竞争人声干扰下，回混原声会淹没目标词义，须转向空间分离或条件提取。</p>
+<p><strong>立即动手（<code>omni-lab toy 11</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 11</code>（支持 <code>--in your_voice.wav</code>），10 秒内亲耳对比激进过度降噪制造的“金属空洞”与下节 <code>2 ms</code> 梳状滤波染色。</p>
+<p><strong>衔接卷一第 4 章 TSE / PSE 与失效边界</strong>：观测回混要求增强输出与原声严格时间对齐；更重要的是，在 <code>SNR &lt; -5 dB</code> 或<strong>存在清晰竞争人声（鸡尾酒会）</strong>时，回混原声会把干扰人声一并拉回，使单麦降噪与 OA 双双失效——此时必须衔接卷一<a href="04_asr-translation-speaker.html">第 4 章</a>的<strong>目标说话人提取（TSE）与声纹个性化语音增强（PSE）</strong>，以注册声纹或视听线索定向锁定目标说话人，再交由后端 ASR / 全模态模型解码。</p>
 </blockquote>
 <hr />
-<h2 id="sec-18-2">18.2 生成式语音增强、单步流匹配与通用语音修复</h2>
-<p>想象给两张截然不同的清晰人像取像素平均，结果只会得到一张重影模糊的虚像；生成式增强则像从清晰人像库里挑出一张锐利照片，画面清晰，却存在挑错人的风险。在强噪声掩蔽下，同一帧带噪清辅音可能对应 <code>/s/</code>（高频峰偏低）也可能对应 <code>/f/</code>（高频峰偏高），令该帧真实干净频带值为条件随机变量 $Y$、模型单点输出为 $a$，平方风险 $\mathbb{E}[(Y-a)^2]$ 在条件均值处最小，绝对风险 $\mathbb{E}|Y-a|$ 在条件中位数处最小：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（条件分布场景 / 最优均方估计（均值））"><table>
-<thead>
-<tr>
-<th scope="col">条件分布场景</th>
-<th scope="col">最优均方估计（均值）</th>
-<th scope="col">最优绝对值估计（中位数）</th>
-<th scope="col">听感与风险对照</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>两个等概率清晰峰 <code>[0, 10, 0]</code> 与 <code>[0, 0, 10]</code></td>
-<td><code>[0, 5, 5]</code>（两峰摊半）</td>
-<td>任一单峰或区间内点</td>
-<td>MSE 取平均把清辅音糊成两个半峰，听感发闷</td>
-</tr>
-<tr>
-<td>某频带 <code>80%</code> 取 <code>0</code>、<code>20%</code> 取 <code>10</code></td>
-<td>均值 <code>2.0</code>（绝对风险 <code>3.2</code>）</td>
-<td>中位数 <code>0.0</code>（绝对风险 <code>2.0</code>）</td>
-<td>均值把本应安静的频带拉出底噪，中位数更保稀疏</td>
-</tr>
-</tbody>
-</table></div>
-<p>生成式增强通过学习干净语音流形分布直接从多峰条件分布中采样，避开了均值模糊，却必须回答同一道核心权衡：<strong>如何在低信噪比下压住语言先验乱编词（音素幻觉），同时把推理步数压进实时预算？</strong></p>
-<h3 id="sec-18-2-1">18.2.1 三类前沿架构代表对照（2026-12 格局）</h3>
-<p>顺着“判别式高效主干 $\to$ 连续扩散与单步流匹配 $\to$ 语音大模型与语料清洗”三条主线，下表浓缩三类最具工程代表性的架构坐标（任意声音事件/乐器的提示分离见<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>的 AudioSep、CLAPSep 与 Meta SAM Audio）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（路线类别 / 代表模型与一手出处）"><table>
-<thead>
-<tr>
-<th scope="col">路线类别</th>
-<th scope="col">代表模型与一手出处</th>
-<th scope="col">输入 $\to$ 输出载体</th>
-<th scope="col">核心机制与关键取舍</th>
-<th scope="col">典型适用场景</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>类 1 · 判别式与线性注意力骨干</strong></td>
-<td><strong>TF-GridNet</strong>（<code>2211.12433</code>）、<strong>TIGER</strong>（<code>2410.01469</code>）、<strong>SepReformer</strong>（<code>2406.05983</code>）、<strong>FLASepformer</strong>（<code>2508.19528</code>）</td>
-<td>波形或复数 STFT $\to$ 复数掩码 / 分离波形</td>
-<td>时频全子带交互与非对称重构；<code>TIGER</code> 较 TF-GridNet 降参 <code>94.3%</code>、降算 <code>95.3%</code>；<code>FLASepformer</code> 用门控聚焦线性注意力把长音频分离压至 $\mathcal{O}(N)$</td>
-<td>中高信噪比实时降噪与低延迟鸡尾酒会分离（需防 OPD 伪影）</td>
-</tr>
-<tr>
-<td><strong>类 2 · 连续扩散、流匹配与单步修复</strong></td>
-<td><strong>Diffiner</strong>（<code>2210.17287</code>）、<strong>FlowSE</strong>（<code>2505.19476</code> / <code>2508.06840</code>）、<strong>MeanFlowSE</strong>（<code>2509.23299</code>）、<strong>SonicMaster</strong>（<code>2508.03448</code>）</td>
-<td>带噪谱、SSL 条件或前端粗输出 $\to$ 干净复谱 / 梅尔谱 / 潜表征</td>
-<td><code>Diffiner</code> 即插即用洗掉任意前端伪影；<strong><code>MeanFlowSE</code></strong> 基于 SSL 条件与潜空间用平均速度场和 JVP 实现免蒸馏 <strong>1-NFE 单步生成</strong>；<strong><code>SonicMaster</code></strong> 以文本指令做音乐与全带音频母带修复（非 ASR 语音前端）</td>
-<td>实时低延迟流形保真（1-NFE）与指令可控音乐/全带音频母带</td>
-</tr>
-<tr>
-<td><strong>类 3 · 离散/混合语音大模型与清洗引擎</strong></td>
-<td><strong>SELM</strong>（<code>2312.09747</code>）、<strong>LLaSE-G1</strong>（<code>2503.00493</code>）、<strong>UniSE</strong>（<code>2510.20441</code>）、<strong>Miipher-2</strong>（<code>2505.04457</code>）、<strong>UniPASE</strong>（<code>2604.14606</code>）</td>
-<td>连续 SSL（WavLM / USM）$\to$ 编解码 token 或声码器波形</td>
-<td>从纯离散 <code>SELM</code> 演进为连续特征输入；<code>LLaSE-G1</code> 双通道免任务 ID 五合一；<code>UniSE</code> 加渐进式 RL；<code>Miipher-2</code> 并行适配器离线 <code>RTF=0.0078</code>；<code>UniPASE</code> 多采样率低幻觉</td>
-<td>多退化通用语音修复、多任务统一与百万小时语料离线清洗</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-18-2-2">18.2.2 五项核心设计取舍剖析</h3>
-<p>从上表三类路线中提炼出五项直接决定生产落地的工程设计：</p>
+<h2 id="sec-18-2">18.2 生成式语音增强的幻觉边界与多说话人前端衔接</h2>
+<p>把两张清晰人像做像素平均只会得到模糊虚像；同理，强噪声掩蔽下同一帧带噪清辅音可能对应 <code>/s/</code> 也可能对应 <code>/f/</code>，判别式 MSE 回归取条件均值会把两个高频峰摊平成发闷的半峰。<strong>生成式语音增强</strong>改从干净语音流形分布中采样，避开了均值模糊，却引入一道更隐蔽的工程风险：<strong>在极低信噪比下，语言先验会自信地把听不清的词“脑补”成另一个音质清脆却完全错误的词（音素幻觉）</strong>。</p>
+<h3 id="sec-18-2-1">18.2.1 三条演进主线与多说话人前端协作（年份名录见 <code>ecosystem.html</code>）</h3>
+<p>当前语音增强与修复的完整模型年份谱系、公开基准分数及四层许可账本均已统一归口<a href="../site/ecosystem.html">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>（通用声音与乐器提示分离见<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>）。从系统架构看，语音前端增强与修复正沿三条路线分工：</p>
 <ul>
-<li><strong>连续特征输入取代硬离散量化（<code>SELM</code> $\to$ <code>LLaSE-G1</code> / <code>UniSE</code>）</strong>：<code>SELM</code> 先对带噪 WavLM 特征做 $k$-means 硬量化再送入语言模型，低信噪比下丢失连续声学置信度，易引发说话人音色漂移与音素幻觉。<code>LLaSE-G1</code>（ASLP-Lab，代码 Apache-2.0；但上游 X-Codec2 权重带 CC-BY-NC-4.0 许可，商用须替换编解码器，见<a href="15_evaluation-benchmarks-selection.html#sec-15-5-2">第 15 章 §15.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>）改用连续 WavLM 特征输入并预测 X-Codec2 输出，以双通道 I/O 免任务 ID 统一去噪、目标说话人提取（TSE）、丢包隐藏、回声消除与双人分离五大任务。<code>UniSE</code> 则预测 BiCodec 离散码，并在两阶段渐进式强化学习中依次按 DNSMOS 与 WavLM 特征距离构造偏好（偏好优化推导见<a href="12_multimodal-sft-and-preference.html">第 12 章</a>与<a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1</a>）。</li>
-<li><strong>即插即用精修与单步平均流匹配（<code>Diffiner</code> $\to$ <code>MeanFlowSE</code>）</strong>：<code>Diffiner</code> 仅在干净语音上训练扩散先验，可串接在既有判别式前端之后替换畸变片段，但多步迭代拖累实时率。2025～2026 年的 <strong><code>MeanFlowSE</code></strong>（<code>arXiv:2509.23299</code>）把第 14 章的 MeanFlow 平均速度场引入基于 SSL 条件与潜空间的语音增强，在训练期经 Jacobian-vector 乘积（JVP）直接对齐区间平均速度，推理期以 <strong>1-NFE（只需 1 次前向推理，不用迭代几十步去噪）</strong>完成高保真生成，无需教师模型蒸馏，同时把延迟与多步采样累积的音素漂移压至最低。<code>SonicMaster</code>（<code>arXiv:2508.03448</code>）则将条件流匹配面向音乐与全带音频母带修复（去混响、去削波、均衡与立体声修复），定位为音乐/母带工具而非 ASR 语音前端。</li>
-<li><strong>百万小时语料离线吞吐（<code>Miipher-2</code>）</strong>：Google DeepMind 的 <code>Miipher-2</code>（<code>arXiv:2505.04457</code>）冻结覆盖 300 余语种的通用语音模型（USM），仅用并行适配器预测干净特征并由 WaveFit 还原波形。论文表 1 在单颗 TPU v4i（bfloat16，16 kHz、30 秒片段）上测得单段 <code>RTF = 0.0555</code>，每批 8 段（合计 240 秒音频）离线吞吐 <code>RTF = 0.0078</code>。在 <code>E18-06</code> 的 64 卡满载核算中，清洗 $1{,}000{,}000$ 小时语料时，假设自回归增强器 <code>RTF = 0.15</code> 需 <code>150,000</code> 加速器小时（<code>97.66</code> 天），而 <code>Miipher-2</code> 仅需 <code>7,800</code> 加速器小时（<code>5.08</code> 天，算力比 <code>19.23×</code>；真实集群还须计入 I/O 与调度开销）。</li>
-<li><strong>多采样率保真与低幻觉（<code>UniPASE</code>）</strong>：南京大学 <code>UniPASE</code>（<code>arXiv:2604.14606</code>）先估计语音表征、合成 <code>16 kHz</code> 波形再经 PostNet 扩至 <code>48 kHz</code> 并重采样回原采样率，其扩展系统获 ICASSP 2026 URGENT 客观评估第一；但任何高客观分仍须在带噪录音上单独复核词级内容保真度。</li>
+<li><strong>路线一 · 高效判别式与线性注意力骨干</strong>：面向中高信噪比实时降噪与低延迟鸡尾酒会分离，将时频全子带交互的算力压入端侧预算，但在单麦激进压噪时容易引入 §18.1.3 的 OPD 伪影。</li>
+<li><strong>路线二 · 连续扩散与 1-NFE 单步流匹配</strong>：在频谱或 SSL 潜空间学习干净语音流形分布，避开判别式均值模糊，通过平均速度场（如 <code>MeanFlowSE</code>）将推理压缩至单步前向。</li>
+<li><strong>路线三 · 连续输入语音大模型与离线语料清洗</strong>：放弃易丢声学置信度的硬离散量化，改由连续 SSL 特征驱动统一多任务修复（去噪、目标提取、丢包隐藏与回声抑制），或采用冻结大编码器配轻量并行适配器完成百万小时级离线语料清洗。</li>
 </ul>
-<h3 id="sec-18-2-3">18.2.3 低信噪比音素幻觉边界与 URGENT 指标—感知裂谷</h3>
-<p>在 <code>-5 dB</code> 街头车流中，用户报出人名 <code>"Kobe"</code> 或验证码 <code>"3-7-2"</code>。若前端硬量化丢掉了微弱声学置信度，语言模型便会凭高频语法先验自信地合成出音质清脆却内容篡改的 <code>"code"</code>。</p>
-<p>零 GPU 实验 <code>E18-05</code> 在 $\mathbb{R}^4$ 单位超球面 $V=8$ 个音素原型与二元语法转移先验（含 <code>35%</code> 偏离高频习惯的专有名词/数字跳转，<code>60</code> 句×<code>16</code> 帧，种子 <code>1405</code>）上，横跨 <code>-10</code> 至 <code>+10 dB</code> 对比了判别式 MMSE 收缩、硬离散输入 SELM 与连续高斯似然混合 LM：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（输入 SNR / 判别式（离流形 MSE / 错误率））"><table>
+<p>在真实会议、课堂与家庭场景中，环境干扰往往不只是空调或街道稳态底噪，而是<strong>与目标说话人能量相当的清晰竞争人声</strong>。常规无条件语音增强既无法判断哪一路人声属于目标用户，也会在强人声串扰下触发严重的文本幻觉。此时必须与卷一<a href="04_asr-translation-speaker.html">第 4 章</a>的<strong>声纹注册个性化语音增强（PSE）</strong>与<strong>目标说话人提取（TSE）</strong>形成两级衔接：多麦设备先用线性空间前端锁定目标方位，再交由条件 PSE/TSE 滤除同方向或近旁干扰者；单麦设备则直接以注册声纹嵌入或唇动视觉提示引导连续输入增强器，把干净目标语音送入后端 ASR 或全模态大模型，而非盲目叠加通用单麦降噪与观测回混。</p>
+<h3 id="sec-18-2-2">18.2.2 四项核心取舍、许可红线与多说话人前端衔接</h3>
+<ol>
+<li><strong>连续特征输入取代硬离散量化（<code>SELM</code> $\to$ <code>LLaSE-G1 / UniSE</code>）</strong>：<code>SELM</code>（<code>2312.09747</code>）先对带噪 WavLM 做 $k$-means 硬量化再送入 LM，低信噪比下丢掉了连续声学置信度，极易诱发音色漂移与音素篡改。<code>LLaSE-G1</code>（<code>2503.00493</code>）改用连续 WavLM 输入并以双通道 I/O 免任务 ID 统一去噪、<strong>目标说话人提取（TSE）</strong>、回声消除、丢包隐藏与双人分离五大任务，直接呼应卷一<a href="04_asr-translation-speaker.html">第 4 章</a>的 TSE / PSE 前端统一趋势。</li>
+<li><strong>1-NFE 单步平均流匹配破除延迟墙（<code>MeanFlowSE</code>）</strong>：传统多步扩散精修（如 <code>Diffiner</code>）实时率吃紧；衔接<a href="14_streaming-serving-edge.html#sec-14-4">第 14 章 §14.4</a>的 <strong><code>MeanFlowSE</code></strong>（<code>2509.23299</code>）借平均速度场与 JVP 实现免教师蒸馏 <strong>1-NFE 单步生成</strong>，兼顾实时延迟与流形锐度。</li>
+<li><strong>百万小时语料离线清洗看吞吐（<code>Miipher-2</code>）</strong>：<code>Miipher-2</code>（<code>2505.04457</code>）冻结多语 USM、仅用并行适配器配合 WaveFit 在 TPU v4i 批 8 跑出 <strong><code>RTF = 0.0078</code></strong>；按 64 卡满载清洗百万小时语料核算（<code>E18-06</code>），仅需约 <code>5.1</code> 天，较自回归增强器（<code>RTF = 0.15</code>，<code>97.7</code> 天）省算力 <strong><code>19.2×</code></strong>。</li>
+<li><strong>开源许可分层警示</strong>：<code>LLaSE-G1</code> 代码虽为 Apache-2.0，默认依赖的 <strong>X-Codec2 权重附带 <code>CC-BY-NC-4.0</code></strong>，商用前须替换为商业清白编解码器并查清四层依赖（见 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>）。</li>
+</ol>
+<h3 id="sec-18-2-3">18.2.3 低信噪比音素幻觉悬崖与 URGENT 指标—感知裂谷</h3>
+<p>在 <code>-5 dB</code> 街头车流中，用户报出人名 <code>"Kobe"</code> 或验证码 <code>"3-7-2"</code>，强语言先验的生成式模型可能输出音质极佳的 <code>"code"</code>。零 GPU 实验 <code>E18-05</code> 在 8 音素原型与含 <code>35%</code> 专有名词跳转的序列上横跨 <code>-10</code> 至 <code>+10 dB</code> 对比了判别式 MMSE、硬离散输入 SELM 与连续似然混合 LM：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（输入 SNR / 判别式（离流形 MSE / 错率））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">输入 SNR</th>
-<th scope="col" style="text-align: right;">判别式（离流形 MSE / 错误率）</th>
-<th scope="col" style="text-align: right;">离散输入 SELM（错误率 / 幻觉率）</th>
-<th scope="col" style="text-align: right;">连续混合输入（错误率 / 幻觉率）</th>
+<th scope="col" style="text-align: right;">判别式（离流形 MSE / 错率）</th>
+<th scope="col" style="text-align: right;">离散输入 SELM（错率 / 幻觉率）</th>
+<th scope="col" style="text-align: right;">连续混合输入（错率 / 幻觉率）</th>
 <th scope="col" style="text-align: right;">生成式离流形 MSE</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;"><strong><code>-10 dB</code></strong></td>
-<td style="text-align: right;"><code>0.1638</code> / <code>74.79%</code></td>
-<td style="text-align: right;"><code>81.46%</code> / <strong><code>58.78%</code></strong></td>
-<td style="text-align: right;"><code>72.29%</code> / <strong><code>28.56%</code></strong></td>
-<td style="text-align: right;"><strong><code>0.0000</code></strong></td>
+<td style="text-align: right;"><code>0.164</code> / <code>74.8%</code></td>
+<td style="text-align: right;"><code>81.5%</code> / <strong><code>58.8%</code></strong></td>
+<td style="text-align: right;"><code>72.3%</code> / <strong><code>28.6%</code></strong></td>
+<td style="text-align: right;"><strong><code>0.000</code></strong></td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>-5 dB</code></strong></td>
-<td style="text-align: right;"><strong><code>0.1271</code></strong> / <code>53.96%</code></td>
-<td style="text-align: right;"><code>71.15%</code> / <strong><code>48.22%</code></strong></td>
-<td style="text-align: right;"><code>50.42%</code> / <strong><code>15.11%</code></strong></td>
-<td style="text-align: right;"><strong><code>0.0000</code></strong></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>0 dB</code></td>
-<td style="text-align: right;"><code>0.0981</code> / <code>29.27%</code></td>
-<td style="text-align: right;"><code>48.96%</code> / <code>31.44%</code></td>
-<td style="text-align: right;"><code>25.42%</code> / <code>4.00%</code></td>
-<td style="text-align: right;"><code>0.0000</code></td>
+<td style="text-align: right;"><code>0.127</code> / <code>54.0%</code></td>
+<td style="text-align: right;"><code>71.2%</code> / <strong><code>48.2%</code></strong></td>
+<td style="text-align: right;"><code>50.4%</code> / <strong><code>15.1%</code></strong></td>
+<td style="text-align: right;"><strong><code>0.000</code></strong></td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>+5 dB</code></td>
-<td style="text-align: right;"><code>0.0563</code> / <code>2.92%</code></td>
-<td style="text-align: right;"><code>26.77%</code> / <code>19.11%</code></td>
-<td style="text-align: right;"><strong><code>2.60%</code></strong> / <strong><code>0.00%</code></strong></td>
-<td style="text-align: right;"><code>0.0000</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>+10 dB</code></td>
-<td style="text-align: right;"><code>0.0230</code> / <code>0.00%</code></td>
-<td style="text-align: right;"><code>19.38%</code> / <code>14.89%</code></td>
-<td style="text-align: right;"><strong><code>0.00%</code></strong> / <strong><code>0.00%</code></strong></td>
-<td style="text-align: right;"><code>0.0000</code></td>
+<td style="text-align: right;"><code>0.056</code> / <code>2.9%</code></td>
+<td style="text-align: right;"><code>26.8%</code> / <code>19.1%</code></td>
+<td style="text-align: right;"><strong><code>2.6%</code></strong> / <strong><code>0.0%</code></strong></td>
+<td style="text-align: right;"><code>0.000</code></td>
 </tr>
 </tbody>
 </table></div>
 <figure id="fig-162" class="book-figure"><a class="figure-original" href="../figures/fig162_ch15_gen_se_hallucination_urgent.png" title="点击查看原尺寸图"><img loading="lazy" alt="图162 生成式语音增强在 -10 至 +10 dB 信噪比下的音素幻觉悬崖与 -5 dB 多维 URGENT 评测剖面" src="../figures/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>图162 生成式语音增强在 -10 至 +10 dB 信噪比下的音素幻觉悬崖与 -5 dB 多维 URGENT 评测剖面</figcaption></figure>
-<blockquote>
-<p><strong><a class="fig-ref" href="#fig-162">图 162</a> 两步导读</strong>：① 左栏 <code>(a)</code> 显示离散输入 SELM 在 <code>-10 dB</code> 与 <code>-5 dB</code> 幻觉率飙升至 <strong><code>58.78%</code></strong> 与 <strong><code>48.22%</code></strong>，而保留连续声学似然的混合架构在 <code>-5 dB</code> 压降 <strong><code>3.19×</code></strong>（<code>15.11%</code>），于 <code>+5 dB</code> 清零且错误率（<code>2.60%</code>）优于判别式基线（<code>2.92%</code>）。② 右栏 <code>(b)</code> 将 <code>-5 dB</code> 四维原始误差换算为 <code>0–100%</code> 越高越好的归一化得分（流形自然度与信号重建按 <code>(1 - MSE)×100%</code> 映射，内容保真与零幻觉按 <code>100% - 错率</code> 映射）：两类生成模型流形自然度满分 <code>100%</code>（离流形 MSE <code>0.0000</code>——意味着输出听起来完全像清晰人声，哪怕说错了字；对比判别式 <code>0.1271</code> 折合 <code>87%</code>），但干净目标重建 MSE 分别为 <code>0.3917</code>（SELM 折合 <code>61%</code>）与 <code>0.2495</code>（混合折合 <code>75%</code>），均逊于判别式 <code>0.1851</code>（折合 <code>81%</code>）——说明自然音质不等于内容忠实。</p>
-</blockquote>
-<p>这一结构直接对应 <strong>URGENT 2024～2026 挑战赛</strong>（<code>2506.01611</code>、<code>2505.23212</code>、<code>2601.13531</code>）揭示的<strong>指标—感知裂谷</strong>：在客观评估中判别式与判别—生成混合系统占优，而在主观盲听中部分生成式系统更受听者偏好；<code>E18-06</code> 的 6 系统算例给出侵入式 SI-SDR 与模拟 MOS 的 Spearman 秩相关系数为 <strong><code>-0.4857</code></strong>。对照<a href="15_evaluation-benchmarks-selection.html">第 15 章</a>四条音频评测红线，生成式增强上线必须把同口径 WER/PER、说话人相似度（区分 <code>SIM-o</code> 与 <code>SIM-r</code>）与同组盲听三线并查；在法庭、医疗与金融报数场景须加挂保真门控。</p>
+<p><strong><a class="fig-ref" href="#fig-162">图 162</a></strong> 精准刻画了 <strong>URGENT 2024～2026 挑战赛</strong>（<code>2506.01611</code>、<code>2601.13531</code>）揭示的<strong>指标—感知裂谷</strong>：左栏显示保留连续声学似然在 <code>-5 dB</code> 把音素幻觉压降 <strong><code>3.2×</code></strong>（由 <code>48.2%</code> 降至 <code>15.1%</code>），于 <code>+5 dB</code> 清零；右栏 <code>-5 dB</code> 剖面则暴露了两类生成模型在“流形自然度”拿满分 <code>100%</code>（听感像干净真人），但在“内容保真与信号重建”反落后于判别式基线的本质矛盾（<code>E18-06</code> 算例中侵入式 SI-SDR 与模拟 MOS 的 Spearman 相关系数为 <strong><code>-0.49</code></strong>）。</p>
+<p>工程上线前，如何把生成式 SE 的听感优势与低幻觉要求兼得？实践中可采用三道协同防线：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（业务场景与信噪比区间 / 前端与增强配置）"><table>
+<thead>
+<tr>
+<th scope="col">业务场景与信噪比区间</th>
+<th scope="col">前端与增强配置</th>
+<th scope="col">保真防幻觉验收动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>高保真报数 / 医疗问诊（任意 SNR）</strong></td>
+<td>多麦线性前端优先；单麦用观测回混（$\alpha \in [0.5, 0.6]$）或卷一 Ch04 注册声纹 PSE</td>
+<td>关闭无约束生成式补全，以同口径 WER/CER 与数字串精确率为一票否决线</td>
+</tr>
+<tr>
+<td><strong>日常语音通话与会议（<code>0～+15 dB</code>）</strong></td>
+<td>连续输入生成式 SE（如 <code>MeanFlowSE</code> / <code>LLaSE-G1</code>）衔接后端 ASR/LLM</td>
+<td>并行核验 <code>SIM-o / SIM-r</code> 音色漂移与同组盲听，防止副语言与高频擦音畸变</td>
+</tr>
+<tr>
+<td><strong>极噪街头或强竞争人声（<code>&lt; -5 dB</code>）</strong></td>
+<td>先经阵列波束或视听 TSE 锁定目标说话人，再启用置信度门控</td>
+<td>当输入声学置信度低于阈值时主动回退“请重说”提示，避免靠语言先验编造词句</td>
+</tr>
+</tbody>
+</table></div>
+<p>对照<a href="15_evaluation-benchmarks-selection.html">第 15 章</a>四条音频评测红线，任何前端增强器的上线验收均须同时提供侵入式内容保真（WER/PER）、说话人一致性（区分 <code>SIM-o</code> 与 <code>SIM-r</code>）与同组盲听三线证据，不可仅凭单维 UTMOS 或 DNSMOS 放行。</p>
 <hr />
-<h2 id="sec-18-3">18.3 空间音频大模型、一阶全景声（FOA/AmbiX）与单麦微结构传感</h2>
-<p>人类靠双耳和头部微动感知三维声场，而多数主流音频大模型在入口处会把多通道音频强行混缩为单声道，瞬间擦除全部三维几何线索。本节按章首统一的右手坐标系（方位角 $\phi$ 正前 $0^\circ$、左正右负；仰角 $\theta_{\mathrm{el}}$ 水平 $0^\circ$、上正下负），从双耳混淆锥过渡到 <strong>AmbiX 一阶全景声（FOA）</strong>与空间音频大模型谱系。</p>
-<h3 id="sec-18-3-1">18.3.1 核心组 4 与组 5：双耳混淆锥、AmbiX FOA 编码与有功声强 3D 定位</h3>
-<p>人类定位声源依赖三条物理线索（详参姊妹书第 2 章与第 18 章）：低频（<code>&lt; 1.5 kHz</code>）主导的<strong>双耳时间差（ITD）</strong>、高频（<code>&gt; 1.5–2 kHz</code>）头颅遮挡产生的<strong>双耳声级差（ILD）</strong>（高频头影典型 <code>10–20 dB</code>，过渡频段约 <code>6 dB</code> 起），以及外耳廓褶皱刻出的<strong>头部相关传递函数（HRTF）</strong>（工程封装标准为 SOFA 2.1 / AES69-2022）。按球头半径 $a_{\mathrm{head}} = 0.0875\ \mathrm{m}$、声速 $c = 343.0\ \mathrm{m/s}$，令水平方位角 $\phi$ 对应的横向角 $\alpha_{\mathrm{lat}} = \arcsin(\sin\phi) \in [-\pi/2, +\pi/2]$，<strong>Woodworth 球头衍射公式</strong>由自由空间切线段 $a_{\mathrm{head}}\sin\alpha_{\mathrm{lat}}$ 与贴头爬行弧长 $a_{\mathrm{head}}\alpha_{\mathrm{lat}}$ 相加给出：</p>
+<h2 id="sec-18-3">18.3 空间音频坍缩规律、Spatial AuT 接口与 SING 单麦概览</h2>
+<p>多数通用音频大模型在入口处把多通道录音强行混缩成单声道，瞬间擦除全部三维几何线索。本节精简双耳与一阶全景声基础（完整推导见姊妹书第 2、14、18 章），聚焦<strong>单声道混缩空间坍缩、空间大模型接口契约与 SING 单麦微结构</strong>。</p>
+<h3 id="sec-18-3-1">18.3.1 双耳前后混淆锥与 AmbiX 一阶全景声（FOA）核心表达</h3>
+<p>人耳定位依靠低频（<code>&lt; 1.5 kHz</code>）双耳时间差 <strong>ITD</strong>、高频（<code>&gt; 1.5 kHz</code>）头颅遮挡声级差 <strong>ILD</strong> 与外耳廓 <strong>HRTF</strong>（工程标准 SOFA 2.1）。按球头半径 $a_{\mathrm{head}} = 0.0875\ \mathrm{m}$、声速 $c = 343.0\ \mathrm{m/s}$ 及侧向折返角 $\alpha_{\mathrm{lat}} = \arcsin(\sin\phi) \in [-\pi/2, +\pi/2]$，Woodworth 衍射公式给出双耳时间差：</p>
 <p id="eq-18-11" class="equation-anchor">$$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{lat}} + \sin\alpha_{\mathrm{lat}}\bigr). \tag{18-11}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\tau_{\mathrm{ITD}}(\phi)$</td>
-<td>输出</td>
-<td>声源位于水平方位角 $\phi$ 时的双耳到达时间差（左耳早到取正）</td>
-<td>秒（常换算为毫秒），$[-0.656, +0.656]\ \mathrm{ms}$</td>
-</tr>
-<tr>
-<td>$a_{\mathrm{head}}$</td>
-<td>几何</td>
-<td>成人等效刚性球头半径</td>
-<td>米，标准取值 $0.0875\ \mathrm{m}$</td>
-</tr>
-<tr>
-<td>$c$</td>
-<td>物理</td>
-<td>空气声速</td>
-<td>米/秒，常温标准取值 $343.0\ \mathrm{m/s}$</td>
-</tr>
-<tr>
-<td>$\alpha_{\mathrm{lat}}$</td>
-<td>角度</td>
-<td>声源相对双耳正中面的侧向夹角 $\arcsin(\sin\phi)$，<strong>代入必须用弧度</strong></td>
-<td>弧度 $\in [-\pi/2, +\pi/2]$（如 $+45^\circ$ 取 $\pi/4$）</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>符号速译、防呆注与频段边界</strong>：不要把 $\alpha_{\mathrm{lat}} = \arcsin(\sin\phi)$ 直接约成 $\phi$。正因为 $\sin 135^\circ = \sin 45^\circ$，$\arcsin(\sin 135^\circ) = 45^\circ$ 会把背后声源镜像折返到前半球，这正是纯双耳分不清前后的代数根源。计算<a class="eq-ref" href="#eq-18-11">式 (18-11)</a> 时首项 $\alpha_{\mathrm{lat}}$ 必须取<strong>弧度</strong>：以正左 $\phi = +90^\circ$ 为例，$\alpha_{\mathrm{lat}} = \pi/2 \approx 1.5708\,\mathrm{rad}$，代入算出 $\frac{0.0875}{343}(\pi/2 + 1) \approx \mathbf{0.656\,\mathrm{ms}}$。<a class="eq-ref" href="#eq-18-11">式 (18-11)</a> 适用于中高频衍射；低频（<code>&lt; 500 Hz</code>）Kuhn 近似给出 $\tau_{\mathrm{ITD}}^{\mathrm{LF}} \approx 3\frac{a_{\mathrm{head}}}{c}\sin\alpha_{\mathrm{lat}}$，小角斜率是其 <code>1.5×</code>。频率越过 <code>~0.8–1.5 kHz</code> 后半波长短于两耳 <code>17.5 cm</code> 间距，晚到 <code>0.1</code> 周期与 <code>1.1</code> 周期波峰重合（相位缠绕），耳朵分不清周期差，定位主导权交棒给头影 ILD（双工理论）。</p>
-</blockquote>
-<p><strong>前后混淆锥（Cone of Confusion）</strong>：将左前 $\phi = +45^\circ$ 与左后 $\phi = +135^\circ$ 代入<a class="eq-ref" href="#eq-18-11">式 (18-11)</a>，二者共享 $\sin\phi = \sqrt{2}/2$、$\alpha_{\mathrm{lat}} = \pi/4$，给出完全相等的 $\tau_{\mathrm{ITD}} = \mathbf{+0.3807\ \mathrm{ms}}$（同理 <code>+30°</code> 与 <code>+150°</code> 均给出 <strong><code>+0.2611 ms</code></strong>，前后差精确为 <strong><code>0.0 ms</code></strong>）。缺少个体化耳廓 HRTF 或转头动作时，纯双耳无法区分前后。</p>
+<p>其中 $a_{\mathrm{head}} = 0.0875\ \mathrm{m}$ 为等效刚性球头半径，$c = 343.0\ \mathrm{m/s}$ 为声速，$\alpha_{\mathrm{lat}} = \arcsin(\sin\phi) \in [-\pi/2, +\pi/2]$ 为侧向折返角（代入须用弧度）。因为 $\sin 135^\circ = \sin 45^\circ$，左前 $+45^\circ$ 与左后 $+135^\circ$ 共享完全相同的 $\tau_{\mathrm{ITD}} = \mathbf{+0.381\ \mathrm{ms}}$（正左 $+90^\circ$ 达峰值 <code>0.656 ms</code>），构成纯双耳无法分辨的<strong>前后混淆锥</strong>；且当频率越过约 <code>1.5 kHz</code>、半波长短于两耳间距后，ITD 出现相位缠绕，定位主导权交棒给高频头影 ILD。</p>
 <figure id="fig-153" class="book-figure"><a class="figure-original" href="../figures/fig153_concept_binaural_itd_ild_cone.png" title="点击查看原尺寸图"><img loading="lazy" alt="图153 双耳定位物理直觉：ITD 路径差与 ILD 头影、前后混淆锥及 4 通道 FOA 破局" src="../figures/fig153_concept_binaural_itd_ild_cone.png" /></a><figcaption>图153 双耳定位物理直觉：ITD 路径差与 ILD 头影、前后混淆锥及 4 通道 FOA 破局</figcaption></figure>
-<blockquote>
-<p><strong><a class="fig-ref" href="#fig-153">图 153</a> 两步导读</strong>：① 左图 <code>(a)</code> 展示近耳直达与远耳绕射路程差 $\Delta d = d_L - d_R$ 产生 ITD，阴影区阻挡高频形成 ILD；② 右图 <code>(b)</code> 中红色圆锥面同时穿过对称前后两点 $S_1, S_2$（$\Delta d_1 = \Delta d_2$），构成双耳盲区；右侧 4 通道 FOA 在单声源主导时借助 $\operatorname{Re}(W_{\mathrm{FOA}}^* X)$ 的前正后负符号（交叉项为零时不判前后）单帧破局。</p>
-</blockquote>
-<h4 id="h4-核心式-4-ambix-acn-sn3d-一阶全景声四通道编码-e18-">核心式 4：AmbiX（ACN/SN3D）一阶全景声四通道编码（<code>E18-07</code>）</h4>
-<p><strong>直觉画面</strong>：为了摆脱个体耳廓差异、单帧覆盖全三维球面，工业界采用 <strong>AmbiX 一阶全景声（FOA）</strong>——在空间同一点放 1 支全向声压话筒 $W_{\mathrm{FOA}}$（四面增益恒为 <code>+1</code>）和 3 支互相垂直的 8 字形偶极子振速话筒 $(X, Y, Z)$。8 字形偶极子的物理特性是双面反相拾音：声波从正面撞击振膜输出<strong>正电压</strong>，从背面撞击反推振膜输出<strong>负电压</strong>，从正侧面掠过则两侧气压抵消输出 <code>0</code>。其中 <strong>ACN</strong> 规定通道顺序固定为 $[W_{\mathrm{FOA}}, Y, Z, X]$，<strong>SN3D</strong> 规定零阶与一阶峰值归一化系数全为 <code>1</code>（不必像旧 FuMa 对 $W_{\mathrm{FOA}}$ 乘 $1/\sqrt{2}$）。全局符号 <code>N6</code> 约定用 $W_{\mathrm{FOA}}$ 避免与权重矩阵 $\mathbf{W}$ 冲突，粗体 $\mathbf{u}, \mathbf{v}, \mathbf{I}_a$ 对应<a href="23_appendix-advanced-math.html#sec-23-4">附录 C §23.4</a>的矢量记号。</p>
-<p><strong>极小手算玩具例</strong>：一束窄带平面波从正左方水平来波 $(\phi = +90^\circ, \theta_{\mathrm{el}} = 0^\circ)$，单位来波向量 $\mathbf{u} = [0, 1, 0]^\top$，四通道即刻等于 $[W_{\mathrm{FOA}}, Y, Z, X]^\top = [s, s, 0, 0]^\top$；若移到左前 $(\phi = +45^\circ, \theta_{\mathrm{el}} = 0^\circ)$ 则为 $[1, 0.707, 0, +0.707]^\top s$，移到左后 $(\phi = +135^\circ, \theta_{\mathrm{el}} = 0^\circ)$ 时 $X$ 立刻反号为 <code>-0.707 s</code>，一眼区分前后。</p>
-<p>对任意三维方向 $(\phi, \theta_{\mathrm{el}})$ 入射的单声源 $s[n]$，AmbiX（ACN/SN3D）编码方程为：</p>
-<p id="eq-18-12" class="equation-anchor">$$
-\mathbf{b}_{\mathrm{AmbiX}}[n] = \begin{bmatrix} W_{\mathrm{FOA}}[n] \\ Y[n] \\ Z[n] \\ X[n] \end{bmatrix} = \begin{bmatrix} 1 \\ \cos\theta_{\mathrm{el}}\sin\phi \\ \sin\theta_{\mathrm{el}} \\ \cos\theta_{\mathrm{el}}\cos\phi \end{bmatrix} s[n] = \begin{bmatrix} 1 \\ u_y \\ u_z \\ u_x \end{bmatrix} s[n]. \tag{18-12}
-$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\mathbf{b}_{\mathrm{AmbiX}}[n]$</td>
-<td>输出</td>
-<td>采样点 $n$ 处的 4 通道 AmbiX 一阶全景声信号矢量</td>
-<td>$\mathbb{R}^4$，严格按 ACN 通道序 <code>[0:W, 1:Y, 2:Z, 3:X]</code></td>
-</tr>
-<tr>
-<td>$W_{\mathrm{FOA}}[n]$</td>
-<td>全向</td>
-<td>零阶球谐声压通道（各向同性，携带声源响度与相位参考）</td>
-<td>标量，SN3D 增益恒为 <code>1</code></td>
-</tr>
-<tr>
-<td>$Y[n],\; Z[n],\; X[n]$</td>
-<td>偶极子</td>
-<td>一阶三轴 8 字形通道（依次指向正左 $+y$、正上 $+z$、正前 $+x$）</td>
-<td>实标量，幅值比由单位方向向量分量给出</td>
-</tr>
-<tr>
-<td>$\mathbf{u} = [u_x, u_y, u_z]^\top$</td>
-<td>几何</td>
-<td>由统一坐标 $(\phi, \theta_{\mathrm{el}})$ 决定的三维单位来波方向向量</td>
-<td>$\mathbb{R}^3$，$\Vert \mathbf{u}\Vert _2 = 1$</td>
-</tr>
-<tr>
-<td>$s[n]$</td>
-<td>声源</td>
-<td>单通道干声源时域波形</td>
-<td>实标量</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-核心式-5-有功声强矢量三维定位与声场扩散度-e18-07">核心式 5：有功声强矢量三维定位与声场扩散度（<code>E18-07</code>）</h4>
-<p><strong>直觉画面</strong>：全向通道 $W_{\mathrm{FOA}}$ 对应声压，偶极子三元组 $\mathbf{v} = [X, Y, Z]^\top$ 对应三维空气质点振速（反号归一化）。为什么要把 $W_{\mathrm{FOA}}$ 先取复共轭、乘以 $\mathbf{v}$ 再取实部？声波向前传播时，气压高低（$W_{\mathrm{FOA}}$）与空气前后推挤速度（$\mathbf{v}$）步调一致（同相位），复共轭相乘让两者的公共相位 $e^{-\mathrm{j}\theta}e^{+\mathrm{j}\theta} = 1$ 抵消，实部留下纯粹的能量流方向（声学坡印廷矢量）。反之，墙面来回反弹形成的原地晃动驻波相位差恰好为 $90^\circ$，相乘变成纯虚数，取实部后自动归零，从而干净滤除无功驻波干扰。</p>
-<p>在 STFT 时频域令声压谱为 $W_{\mathrm{FOA}}[k, \ell]$、振速谱矢量为 $\mathbf{v}[k, \ell] = [X[k,\ell], Y[k,\ell], Z[k,\ell]]^\top$，定义有功声强矢量与声能密度：</p>
-<p id="eq-18-13" class="equation-anchor">$$
-\begin{aligned}
-\mathbf{I}_a[k, \ell] &= \operatorname{Re}\!\Bigl(W_{\mathrm{FOA}}^*[k, \ell]\,\mathbf{v}[k, \ell]\Bigr) \in \mathbb{R}^3, \\
-E[k, \ell] &= \frac{1}{2}\Bigl(\bigl|W_{\mathrm{FOA}}[k, \ell]\bigr|^2 + \|\mathbf{v}[k, \ell]\|_2^2\Bigr) \ge 0.
-\end{aligned} \tag{18-13}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\mathbf{I}_a[k,\ell]$ 为时频点 $(k,\ell)$ 处的三维有功声强矢量，上标 $*$ 表示复共轭，$E[k,\ell]$ 为归一化局部声能密度。</p>
-</blockquote>
-<p>代入单平面波模型 $W_{\mathrm{FOA}}[k,\ell] = S[k,\ell]$、$\mathbf{v}[k,\ell] = \mathbf{u}\,S[k,\ell]$（$\|\mathbf{u}\|_2^2 = 1$），零跳步化简得：</p>
-<p id="eq-18-14" class="equation-anchor">$$
-\begin{aligned}
-\mathbf{I}_a[k, \ell] &= \operatorname{Re}\!\bigl(|S[k, \ell]|^2 \mathbf{u}\bigr) = |S[k, \ell]|^2 \mathbf{u}, \\
-E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^2\bigr) = |S[k, \ell]|^2.
-\end{aligned} \tag{18-14}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：单平面波下每个时频点的声强模长与声能密度严格相等，均等于源功率谱 $|S[k,\ell]|^2$，方向精确指向 $\mathbf{u}$。</p>
-</blockquote>
-<p>对时频网格求和得全局声强 $\bar{\mathbf{I}}_a = [I_x, I_y, I_z]^\top = \sum_{k,\ell} \mathbf{I}_a[k, \ell]$ 与总声能 $\bar{E} = \sum_{k,\ell} E[k, \ell]$，反解三维方位角、仰角与<strong>声场扩散度</strong> $\psi$：</p>
+<p>为单帧覆盖全三维球面并彻底打破前后盲区，工业界采用 <strong>AmbiX（ACN 通道序 <code>[W, Y, Z, X]</code> / SN3D 归一化）一阶全景声（FOA）</strong>：由 1 支全向声压话筒 $W_{\mathrm{FOA}}$ 配 3 支正交 8 字形偶极振速话筒 $(Y, Z, X)$ 组成：</p>
+<p id="eq-18-12" class="equation-anchor">$$\mathbf{b}_{\mathrm{AmbiX}}[n] = \begin{bmatrix} W_{\mathrm{FOA}}[n] \\ Y[n] \\ Z[n] \\ X[n] \end{bmatrix} = \begin{bmatrix} 1 \\ \cos\theta_{\mathrm{el}}\sin\phi \\ \sin\theta_{\mathrm{el}} \\ \cos\theta_{\mathrm{el}}\cos\phi \end{bmatrix} s[n] = \begin{bmatrix} 1 \\ u_y \\ u_z \\ u_x \end{bmatrix} s[n]. \tag{18-12}$$</p>
+<p>式中 $s[n]$ 为干声源，$\mathbf{u} = [u_x, u_y, u_z]^\top$ 为三维单位来波方向。左前 $+45^\circ$ 时 $X = +0.707\,s$，左后 $+135^\circ$ 时 $X = -0.707\,s$，符号翻转一眼区分前后。在 STFT 时频域令振速谱 $\mathbf{v}[k,\ell] = [X, Y, Z]^\top$，取声压复共轭与振速乘积实部即可过滤驻波、得到三维<strong>有功声强矢量</strong> $\mathbf{I}_a$ 与声能密度 $E$，跨时频累加为 $\bar{\mathbf{I}}_a = [I_x, I_y, I_z]^\top$ 与 $\bar{E}$ 后直接反解三维来向与<strong>声场扩散度</strong> $\psi \in [0, 1]$（自由直达声 $\psi=0$，各向同性强混响 $\psi\to 1$，<code>E18-07</code>）：</p>
+<p id="eq-18-13" class="equation-anchor">$$\mathbf{I}_a[k, \ell] = \operatorname{Re}\!\Bigl(W_{\mathrm{FOA}}^*[k, \ell]\,\mathbf{v}[k, \ell]\Bigr), \qquad E[k, \ell] = \frac{1}{2}\Bigl(\bigl|W_{\mathrm{FOA}}[k, \ell]\bigr|^2 + \|\mathbf{v}[k, \ell]\|_2^2\Bigr). \tag{18-13}$$</p>
+<p>其中 $W_{\mathrm{FOA}}^*$ 为全向声压谱的复共轭，$\mathbf{v}[k,\ell] = [X, Y, Z]^\top$ 为三维偶极振速谱，实部运算天然滤除相位差 $90^\circ$ 的原地晃动驻波。跨时频累加为全局声强 $\bar{\mathbf{I}}_a = [I_x, I_y, I_z]^\top$ 与总声能 $\bar{E}$ 后，即可直接反解三维方位角 $\hat{\phi}$、仰角 $\hat{\theta}_{\mathrm{el}}$ 与声场扩散度 $\psi$：</p>
 <p id="eq-18-15" class="equation-anchor">$$\hat{\phi} = \operatorname{atan2}(I_y, I_x), \qquad \hat{\theta}_{\mathrm{el}} = \operatorname{atan2}\!\left(I_z,\ \sqrt{I_x^2 + I_y^2}\right), \qquad \psi = 1 - \frac{\|\bar{\mathbf{I}}_a\|_2}{\bar{E}}. \tag{18-15}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\bar{\mathbf{I}}_a = [I_x, I_y, I_z]^\top$</td>
-<td>中间量</td>
-<td>跨时频网格累加的三维全局有功声强矢量</td>
-<td>$\mathbb{R}^3$，指向主导直达声方向</td>
-</tr>
-<tr>
-<td>$\bar{E}$</td>
-<td>中间量</td>
-<td>跨时频网格累加的总声能密度（恒满足 $\Vert \bar{\mathbf{I}}_a\Vert _2 \le \bar{E}$）</td>
-<td>非负实标量</td>
-</tr>
-<tr>
-<td>$\hat{\phi},\; \hat{\theta}_{\mathrm{el}}$</td>
-<td>目标</td>
-<td>估计的水平方位角（左正右负）与仰角（上正下负）</td>
-<td>弧度或度，$\hat{\phi}\in(-180^\circ,180^\circ]$，$\hat{\theta}_{\mathrm{el}}\in[-90^\circ,90^\circ]$</td>
-</tr>
-<tr>
-<td>$\psi$</td>
-<td>诊断</td>
-<td>声场扩散度（衡量直达声清晰度与房间混响漫反射比例）</td>
-<td>无量纲 $\in [0, 1]$，自由场为 <code>0</code>，各向同性漫反射为 <code>1</code></td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>风向仪直觉与有界核验（<code>E18-07</code>）</strong>：扩散度 $\psi = 1 - \|\bar{\mathbf{I}}_a\|_2/\bar{E}$ 就像一台三维风速仪——四面刮乱风时各向风矢抵消、净风向为 <code>0</code>，得 $\psi = 1$（强混响漫反射）；单方向吹直风时净风向等于总风能，得 $\psi = 0$（无混响直达声）。由柯西与均值不等式，逐频点有 $\|\mathbf{I}_a[k,\ell]\|_2 \le |W_{\mathrm{FOA}}|\|\mathbf{v}\|_2 \le \frac{1}{2}(|W_{\mathrm{FOA}}|^2 + \|\mathbf{v}\|_2^2) = E[k,\ell]$，跨时频累加再套三角不等式无条件保证 $\psi \in [0, 1]$。自由场单源代入 <code>E18-07</code> 三组方向 <code>(45°, 0°)</code>、<code>(-60°, 30°)</code>、<code>(135°, -20°)</code>，最大大圆角误差精确 <strong><code>0.0000°</code></strong>、$\psi = \mathbf{0.0000}$；而在 24 源斐波那契球面漫反射场中，$\mathbb{E}[\mathbf{u}] = \mathbf{0}$，实测扩散度高达 <strong><code>0.9783</code></strong>，逼近理想极限 <code>1.0</code>。</p>
-</blockquote>
+<p>其中 $\psi \in [0, 1]$ 刻画直达声清晰度与房间漫反射比例：自由场单源下 $\psi = 0$（<code>E18-07</code> 三组方向大圆角误差均为 <code>0.0°</code>），而 24 源各向同性漫反射场中实测扩散度高达 <strong><code>0.978</code></strong>，逼近理想极限 <code>1.0</code>。</p>
 <h3 id="sec-18-3-2">18.3.2 单声道混缩空间坍缩与独立通道编码伪扩散度</h3>
-<p>用两组角度的算术检验单声道混缩的后果：同一段语音 $s[n]$ 放在正前 $(\phi=0^\circ, \theta_{\mathrm{el}}=0^\circ)$ 得 $\mathbf{b}(0^\circ) = [s, 0, 0, s]^\top$，放在正左 $(\phi=+90^\circ, \theta_{\mathrm{el}}=0^\circ)$ 得 $\mathbf{b}(90^\circ) = [s, s, 0, 0]^\top$。若仅保留全向 $W_{\mathrm{FOA}}$，两方向波形逐点相同；若四通道求算术平均，两者均产出 $0.5\,s[n]$，相距 $90^\circ$ 的说话人混缩后连振幅都完全一致。这背后是三条严格的空间坍缩规律（<code>E18-08</code>）：</p>
+<p>将 4 通道 FOA 压成单声道送入大模型会触发不可逆的信息坍缩（<code>E18-08</code>）：</p>
 <ul>
-<li><strong>单通道 $W_{\mathrm{FOA}}$ 零 Fisher 信息</strong>：Fisher 信息本质上是“测量信号随角度变化的灵敏度平方”。自由场中 $W_{\mathrm{FOA}}[n] = s[n]$ 与来波角度无关，偏导恒为零；按数据处理不等式，上游灵敏度一旦归零，后续网络参数再大也凭空变不出方向信息（均匀方位先验下最短圆弧误差期望退化至 $90^\circ$）：</li>
+<li><strong>单通道 $W_{\mathrm{FOA}}$ 零 Fisher 信息</strong>：自由场中全向压力 $W_{\mathrm{FOA}}[n] = s[n]$ 与来波角度无关，按数据处理不等式，上游偏导归零后任何大模型都凭空变不出方向（均匀方位先验下圆弧误差退化至 <code>90°</code>）：</li>
 </ul>
 <p id="eq-18-16" class="equation-anchor">$$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta_{\mathrm{el}}} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta_{\mathrm{el}}) = \mathbf{0}_{2\times 2}. \tag{18-16}$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\mathcal{I}_{\mathrm{Fisher}}(\phi, \theta_{\mathrm{el}})$ 为关于方位角与仰角的 $2\times 2$ 费舍尔信息矩阵；矩阵全零意味着方向互信息归零。</p>
-</blockquote>
+<p>其中 $\mathcal{I}_{\mathrm{Fisher}}(\phi, \theta_{\mathrm{el}})$ 为关于方位角与仰角的 $2 \times 2$ 费舍尔信息矩阵；信息阵全零意味着方向互信息归零。</p>
 <ul>
-<li><strong>四通道标量平均等值锥</strong>：算术平均 $\bar{x}[n] = \frac{1}{4}(1 + u_x + u_y + u_z)s[n]$ 把二维球面压成单一增益标量，<code>(30°, 15°)</code> 与 <code>(60°, 15°)</code> 共享同一 $u_x + u_y$，<code>E18-08</code> 实测两方向混缩波形 $L_2$ 差精确为 <strong><code>0.0</code></strong>。</li>
-<li><strong>四通道独立编码伪扩散度</strong>：即使保留 4 通道，若各通道分别经过独立声码器引入均匀相位误差 $\Delta\phi_c \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，把相位差用欧拉公式和两角差余弦拆开，再利用两通道独立及奇函数期望 $\mathbb{E}[\sin\Delta\phi_c] = 0$，有功声强期望按 $\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 衰减：</li>
+<li><strong>四通道算术平均等值锥</strong>：求均值 $\frac{1}{4}(1+u_x+u_y+u_z)s[n]$ 把三维球面压成单一增益，<code>(30°, 15°)</code> 与 <code>(60°, 15°)</code> 混缩波形完全相同。</li>
+<li><strong>四通道独立编码伪扩散度</strong>：即使保留 4 通道，若各自经独立声码器引入均匀相位抖动半宽 $\sigma_\phi$（弧度），有功声强模长会按 $\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 衰减，在干声中凭空造出<strong>伪扩散度</strong>：</li>
 </ul>
-<p id="eq-18-17" class="equation-anchor">$$
-\begin{aligned}
-\mathbb{E}\!\left[\operatorname{Re}\!\left(W_{\mathrm{FOA}}^* \mathbf{v} e^{\mathrm{j}(\Delta\phi_v - \Delta\phi_w)}\right)\right]
-&= |S|^2 \mathbf{u}\,\mathbb{E}\!\left[\cos(\Delta\phi_v - \Delta\phi_w)\right] \\
-&= |S|^2 \mathbf{u}\,\Bigl(\mathbb{E}[\cos\Delta\phi_v]\,\mathbb{E}[\cos\Delta\phi_w] + \underbrace{\mathbb{E}[\sin\Delta\phi_v]}_{0}\underbrace{\mathbb{E}[\sin\Delta\phi_w]}_{0}\Bigr)
-= |S|^2 \mathbf{u}\,\left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}.
-\end{aligned} \tag{18-17}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\Delta\phi_w, \Delta\phi_v$ 分别为 $W_{\mathrm{FOA}}$ 与偶极子通道的独立随机相位误差，$|S|^2$ 为源功率，相位抖动不削减声能密度 $\bar{E}$ 却直接压低有功声强模长。</p>
-</blockquote>
-<p>由此在自由场干声中凭空造出<strong>伪扩散度（Artificial Diffuseness）</strong>：</p>
 <p id="eq-18-18" class="equation-anchor">$$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{18-18}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\mathcal{I}_{\mathrm{Fisher}}(\phi, \theta_{\mathrm{el}})$</td>
-<td>信息量</td>
-<td>关于水平方位角与仰角的 $2\times 2$ 费舍尔信息矩阵</td>
-<td>$\mathbb{R}^{2\times 2}$，全零即方向信息归零</td>
-</tr>
-<tr>
-<td>$\Delta\phi_w,\; \Delta\phi_v$</td>
-<td>扰动</td>
-<td>$W_{\mathrm{FOA}}$ 与偶极子通道各自独立的随机编码相位误差</td>
-<td>弧度，均服从 $\mathcal{U}[-\sigma_\phi, +\sigma_\phi]$</td>
-</tr>
-<tr>
-<td>$\sigma_\phi$</td>
-<td>参数</td>
-<td>独立通道均匀相位抖动半宽，<strong>公式代入必须用弧度</strong></td>
-<td>弧度 $\in [0, \pi]$（如 $90^\circ = \pi/2\ \mathrm{rad}$）</td>
-</tr>
-<tr>
-<td>$\psi_{\mathrm{art}}(\sigma_\phi)$</td>
-<td>指标</td>
-<td>独立通道编码在自由场干声上凭空制造的虚假混响扩散度</td>
-<td>无量纲 $\in [0, 1]$，理想保相为 <code>0</code></td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>符号速译与手算例</strong>：$\sigma_\phi$ 代入式 <a class="eq-ref" href="#eq-18-17">(18-17)</a>～<a class="eq-ref" href="#eq-18-18">(18-18)</a> 必须换算为弧度；取 $\sigma_\phi = 90^\circ = \pi/2\,\mathrm{rad}$ 时，$\frac{\sin(\pi/2)}{\pi/2} = \frac{2}{\pi} \approx 0.6366$，平方得 $0.4053$，故 $\psi_{\mathrm{art}}(\pi/2) = 1 - 4/\pi^2 = \mathbf{0.5947}$。</p>
-</blockquote>
-<p>在 <code>E18-08</code> 中（跨时频先平均声强矢量再求范数），四档相位抖动实测与理论值紧密吻合：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（独立通道相位抖动 / 声强保留率）"><table>
+<p>其中 $\sigma_\phi \in [0, \pi]$ 为独立通道相位抖动半宽（弧度），$\psi_{\mathrm{art}} \in [0, 1]$ 为凭空制造的虚假扩散度。下表对比 <code>E18-08</code> 四档相位抖动的理论与实测偏差：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（独立通道相位抖动 / 声强保留率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">独立通道相位抖动 $\sigma_\phi$</th>
 <th scope="col" style="text-align: right;">声强保留率 $\lVert\bar{\mathbf{I}}_a\rVert/\bar{E}$</th>
 <th scope="col" style="text-align: right;">实测伪扩散度 $\psi$</th>
-<th scope="col" style="text-align: right;">理论伪扩散度 $1 - (\sin\sigma_\phi/\sigma_\phi)^2$</th>
-<th scope="col" style="text-align: right;">3D 方位角误差</th>
+<th scope="col" style="text-align: right;">理论伪扩散度<a class="eq-ref" href="#eq-18-18">式 (18-18)</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;"><code>0°</code>（联合保相 FOA）</td>
-<td style="text-align: right;"><code>1.0000</code></td>
-<td style="text-align: right;"><code>0.0000</code></td>
-<td style="text-align: right;"><code>0.0000</code></td>
-<td style="text-align: right;"><code>0.000°</code></td>
+<td style="text-align: right;"><code>1.000</code></td>
+<td style="text-align: right;"><code>0.000</code></td>
+<td style="text-align: right;"><code>0.000</code></td>
 </tr>
 <tr>
-<td style="text-align: right;"><code>20°</code></td>
-<td style="text-align: right;"><code>0.9599</code></td>
-<td style="text-align: right;"><code>0.0401</code></td>
-<td style="text-align: right;"><code>0.0400</code></td>
-<td style="text-align: right;"><code>0.040°</code></td>
+<td style="text-align: right;"><code>20°</code>（轻度相位偏移）</td>
+<td style="text-align: right;"><code>0.960</code></td>
+<td style="text-align: right;"><code>0.040</code></td>
+<td style="text-align: right;"><code>0.040</code></td>
 </tr>
 <tr>
-<td style="text-align: right;"><code>45°</code></td>
-<td style="text-align: right;"><code>0.8136</code></td>
-<td style="text-align: right;"><code>0.1864</code></td>
-<td style="text-align: right;"><code>0.1894</code></td>
-<td style="text-align: right;"><code>0.198°</code></td>
+<td style="text-align: right;"><code>45°</code>（中度编码失真）</td>
+<td style="text-align: right;"><code>0.814</code></td>
+<td style="text-align: right;"><code>0.186</code></td>
+<td style="text-align: right;"><code>0.189</code></td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>90°</code>（独立 RVQ 声码器）</strong></td>
-<td style="text-align: right;"><strong><code>0.4046</code></strong></td>
-<td style="text-align: right;"><strong><code>0.5954</code></strong></td>
-<td style="text-align: right;"><strong><code>0.5947</code></strong>（$= 1 - 4/\pi^2$）</td>
-<td style="text-align: right;"><code>0.858°</code>（单帧发散）</td>
+<td style="text-align: right;"><strong><code>0.405</code></strong></td>
+<td style="text-align: right;"><strong><code>0.595</code></strong></td>
+<td style="text-align: right;"><strong><code>0.595</code></strong>（$= 1 - 4/\pi^2$）</td>
 </tr>
 </tbody>
 </table></div>
+<p>当独立 RVQ 声码器引入 <code>90°</code> 相位抖动时，近 <code>60%</code> 的直达声强被抹平，把消声室干声扭曲成强混响大厅。</p>
 <figure id="fig-70" class="book-figure"><a class="figure-original" href="../figures/fig70_ch14_foa_spatial_collapse.png" title="点击查看原尺寸图"><img loading="lazy" alt="图70 一阶全景声（FOA/AmbiX）有功声强定位、单声道混缩空间坍缩与独立编码伪扩散度曲线" src="../figures/fig70_ch14_foa_spatial_collapse.png" /></a><figcaption>图70 一阶全景声（FOA/AmbiX）有功声强定位、单声道混缩空间坍缩与独立编码伪扩散度曲线</figcaption></figure>
-<blockquote>
-<p><strong><a class="fig-ref" href="#fig-70">图 70</a> 两步导读</strong>：① 左图 <code>(a)</code> 极坐标按统一右手系以正前 <code>0°</code> 朝上、逆时针左正右负（图内周向刻度按 <code>0°–360°</code> 排布，右前 <code>-60°</code> 同步注为 <code>300°</code>，径向刻度 <code>0.25–1.0</code> 为归一化声强模长 $\|\bar{\mathbf{I}}_a\|_2/\bar{E}$），绘出 <code>+45°</code>、<code>+135°</code> 与 <code>-60°</code> 的完整 FOA 声强箭头；一旦单声道混缩仅留 $W_{\mathrm{FOA}}$，箭头瞬间塌缩至圆心红叉 <code>||I_a|| = 0</code>。② 右图 <code>(b)</code> 横轴最大相位抖动记号 $\Delta\phi$ 对应正文 $\sigma_\phi$，蓝线为理论<a class="eq-ref" href="#eq-18-18">式 (18-18)</a>，红点为每次 <code>4,000</code> 抽样的独立相位扰动实测，<code>90°</code> 处分别落于 <code>0.5947</code> 与 <code>0.5965</code>，把干声扭曲成近 <code>60%</code> 扩散度的强混响大厅。</p>
-</blockquote>
-<p><strong>耳机试听实验室（Group B：3 段 AmbiX FOA 双耳空间对比，请佩戴立体声耳机并先调低音量）</strong>：三段 <code>3.20 s</code>、<code>16 kHz</code> 双声道音频（<code>Ch0=左 / Ch1=右</code>）基于真实普通话女声母源（<code>zh_female_clean.wav</code>）并共享统一导出增益 <code>1.1134</code>，依次切换即可亲耳对比左前、右前与单声道塌缩回颅内正中：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（双耳试听链接（统一增益 1.1134） / 左/右耳电平（dBFS））"><table>
+<p><strong><a class="fig-ref" href="#fig-70">图 70</a></strong> 左栏展示单声道混缩如何让 <code>+45° / +135° / -60°</code> 的声强箭头瞬间塌缩至圆心红叉 <code>||I_a|| = 0</code>；右栏绘出<a class="eq-ref" href="#eq-18-18">式 (18-18)</a> 理论蓝线与独立相位扰动实测红点的紧密吻合。</p>
+<p><strong>耳机试听实验室（Group B：3 段 AmbiX FOA 双耳对照，共享增益 <code>1.1134</code>，请戴耳机并先调低音量）</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（双耳试听链接（3.20 s / 16 kHz） / 左/右耳电平（dBFS））"><table>
 <thead>
 <tr>
-<th scope="col">双耳试听链接（统一增益 <code>1.1134</code>）</th>
+<th scope="col">双耳试听链接（<code>3.20 s / 16 kHz</code>）</th>
 <th scope="col" style="text-align: right;">左/右耳电平（dBFS）</th>
-<th scope="col" style="text-align: right;">双耳声级差 ILD（dB）</th>
-<th scope="col">听音要点与物理指标</th>
+<th scope="col" style="text-align: right;">双耳 ILD（dB）</th>
+<th scope="col">听音要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_05_binaural_left_45deg_foa.wav">ch15_05_binaural_left_45deg_foa.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_05_binaural_left_45deg_foa.wav" src="../codes/chapters/ch15/audio/ch15_05_binaural_left_45deg_foa.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-19.87</code> / <code>-23.03</code></td>
-<td style="text-align: right;"><strong><code>+3.166</code></strong></td>
-<td>FOA <code>+45°</code> 左前真实女声：左耳更响且早到 <code>+0.38 ms</code> ITD，声像清晰锁在左前</td>
+<td style="text-align: right;"><code>-19.9</code> / <code>-23.0</code></td>
+<td style="text-align: right;"><strong><code>+3.17</code></strong></td>
+<td>FOA <code>+45°</code> 左前真实女声：左耳更响且早到 <code>+0.38 ms</code>，声像锁左前</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_06_binaural_right_45deg_foa.wav">ch15_06_binaural_right_45deg_foa.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_06_binaural_right_45deg_foa.wav" src="../codes/chapters/ch15/audio/ch15_06_binaural_right_45deg_foa.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-23.03</code> / <code>-19.87</code></td>
-<td style="text-align: right;"><strong><code>-3.166</code></strong></td>
-<td>FOA <code>-45°</code> 右前精确镜像：右耳更响且早到 <code>-0.38 ms</code> ITD，声像跳至右前</td>
+<td style="text-align: right;"><code>-23.0</code> / <code>-19.9</code></td>
+<td style="text-align: right;"><strong><code>-3.17</code></strong></td>
+<td>FOA <code>-45°</code> 右前精确镜像：右耳更响且早到 <code>-0.38 ms</code>，声像跳右前</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_07_mono_downmix_spatial_collapse.wav">ch15_07_mono_downmix_spatial_collapse.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_07_mono_downmix_spatial_collapse.wav" src="../codes/chapters/ch15/audio/ch15_07_mono_downmix_spatial_collapse.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-22.53</code> / <code>-22.53</code></td>
-<td style="text-align: right;"><strong><code>0.000</code></strong></td>
-<td>同一 <code>+45°</code> 音频仅留 $W_{\mathrm{FOA}}$ 单声道混缩：左右耳逐点相同，声像塌回正中</td>
+<td style="text-align: right;"><code>-22.5</code> / <code>-22.5</code></td>
+<td style="text-align: right;"><strong><code>0.00</code></strong></td>
+<td>仅留 $W_{\mathrm{FOA}}$ 单声道混缩：左右耳逐点相同，声像塌回颅内正中</td>
 </tr>
 </tbody>
 </table></div>
@@ -1176,7 +610,7 @@ $$</p>
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Lab 6B 4 通道 FOA 方位罗盘与单声道坍缩实时试听
-      <span class="sim-embed-sub">展开后请切换至面板 B（Tab 6B），在 4 通道 FOA 模式下交替点击 +45° FL 与 +135° BL 验证混淆锥破局（ITD 冻结在 +0.381 ms 而 X 由 +0.71 翻为 -0.71）、拖动仰角滑块核对 Z = sin θ_el，再切换单声道混缩反例观察方向 Fisher 信息清空与声像缩回正中</span>
+      <span class="sim-embed-sub">展开后切至面板 B（Tab 6B），交替点击 +45° FL 与 +135° BL 验证混淆锥破局（ITD 冻结在 +0.381 ms 而 X 翻号），再点击反例 B 亲耳体验单声道混缩空间坍缩</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -1186,621 +620,212 @@ $$</p>
   <div class="sim-embed-stage"></div>
 </div>
 
-<h3 id="sec-18-3-3">18.3.3 空间音频大模型谱系、DCASE Stereo SELD 与 SING 单麦物理微结构</h3>
-<p>2024～2026 年的空间音频感知与生成沿着双耳、4 通道 FOA 与单麦物理微结构三条路径并行演进。同期 DCASE 挑战赛把定位基准从专用全景阵拓展到日常双声道视频：<strong>DCASE 2025 Task 3 Stereo SELD</strong>（<code>arXiv:2507.12042</code>）引入立体声距离估计与画面内外判断，同期 SELD 研究向全景语义声学成像演进（代表方法如 <code>SAID</code>，<code>arXiv:2609.31492</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（代表模型 / 基准（一手出处） / 空间输入形态）"><table>
-<thead>
-<tr>
-<th scope="col">代表模型 / 基准（一手出处）</th>
-<th scope="col">空间输入形态</th>
-<th scope="col">核心空间编码与融合机制</th>
-<th scope="col">解锁的核心能力</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Spatial-AST &amp; BAT</strong>（<code>2402.01591</code>）</td>
-<td>双耳 2 通道</td>
-<td>左右梅尔谱与 IPD 正余弦梅尔投影 $\to$ Spatial-AST $\to$ LLaMA-2-7B</td>
-<td>声音类别、方向、距离与空间问答</td>
-</tr>
-<tr>
-<td><strong>ELSA</strong>（<code>2409.11369</code>）与 <code>2406.07914</code></td>
-<td>4 通道 FOA / 多麦</td>
-<td>空间对比学习（Spatial CLAP）与显式有功声强适配器</td>
-<td>联合编码语义、3D 方向、距离与混响，按方向提取语音</td>
-</tr>
-<tr>
-<td><strong>SING</strong>（<code>2504.08907</code>）</td>
-<td><strong>单麦 + 物理微腔</strong></td>
-<td>非对称微腔 <code>2–7.5 kHz</code> 方向性谱凹口 + Whisper + LoRA LLaMA-3.2-3B</td>
-<td>零多麦阵列实现可穿戴定位与识别（<em>OmniTalk</em> <code>25.72°</code> / <code>5.3</code> WER）</td>
-</tr>
-<tr>
-<td><strong>DCASE 2025 Stereo SELD 与 SAID</strong>（<code>2507.12042</code> / <code>2609.31492</code>）</td>
-<td>消费级立体声视频 / 4 通道全景</td>
-<td>立体声方位距离与画面内外检测；同期 SELD 研究向全景语义声学成像演进（代表方法如 <code>SAID</code>）</td>
-<td>贴近普通双声道手机与全景相机的三维声源事件定位基准</td>
-</tr>
-<tr>
-<td><strong>Sci-Phi</strong>（<code>2510.05542</code>）与 <strong>Spatial-Omni</strong>（<code>2606.10738</code>）</td>
-<td>4 通道 FOA（AmbiX）</td>
-<td>空间—频谱双编码器 / 热插拔轻量 FOA 声强编码器（SO-Encoder）</td>
-<td>多声源方位距离响度与 $C_{50}/T_{60}$ 描述；免重训主干注入三维感知</td>
-</tr>
-<tr>
-<td><strong>MiDashengLM-Spatial</strong>（<code>2610.11156</code>，代码与权重 Apache-2.0，训练数据以各自上游许可为准）</td>
-<td>双耳 / 多通道 + 单声道兼容</td>
-<td>保留原语义分支，向新增 <code>Spatial-Dasheng</code> 空间编码器多深度注入语义条件</td>
-<td>开源统一模型兼顾通用单声道理解与双耳方位、距离和运动推理</td>
-</tr>
-<tr>
-<td><strong>SAIL</strong>（<code>2609.34347</code>）与 <strong>HLR-LLM</strong>（<code>2610.21588</code>）</td>
-<td>双耳 / 视听双耳分支</td>
-<td>声学—空间解耦双流 Q-Former（SAIL）；听辨 $\to$ 定位 $\to$ 推理（HLR）</td>
-<td>声源属性精准绑定与跨视角三维场景空间推理</td>
-</tr>
-</tbody>
-</table></div>
-<p>在空间音频生成与动态评测侧，单声道到双耳合成由两阶段扩散 <strong>BinauralGrad</strong>（<code>2205.14807</code>）演进至流式条件流匹配 <strong>BinauralFlow</strong>（<code>2505.22865</code>）；文本与全景生成涵盖 <strong>SpatialSonic</strong>、<strong>OmniAudio</strong>（<code>2504.14906</code>，360° 视频生成 4 通道 FOA）与 <strong>Audible World Models</strong>（<code>2609.38444</code>）。</p>
-<p>面向多人交互与听者运动，<strong>SAVVY</strong> 与方向性多说话人 LLM（<code>2506.05414</code>、<code>2602.07211</code>）结合 <strong>MovingListenerBench</strong>（<code>2612.19604</code>，校验听者转头后的相对方位推理），共同构成三维空间感知、生成与动态评测体系。</p>
-<h4 id="h4-sing-单麦物理微结构传感机制与窄带失效边界-e18-10">SING 单麦物理微结构传感机制与窄带失效边界（<code>E18-10</code>）</h4>
-<p>超轻眼镜或胸针难以容纳 4～8 支同步麦。<strong>SING</strong>（<code>arXiv:2504.08907</code>）仅用 1 支单麦，在外部包裹 3D 打印的非对称微腔壳体（程差 $\Delta L \approx 1\text{–}4\ \mathrm{cm}$），受人耳廓 HRTF 启发在 <code>2–7.5 kHz</code> 刻出随水平方位角 $\phi$ 唯一漂移的方向性频谱凹口：</p>
+<h3 id="sec-18-3-3">18.3.3 Spatial AuT 空间大模型接口契约与 SING 单麦物理微结构概览</h3>
+<p>为了让语音与全模态大模型原生读懂三维声景而不破坏通用单声道能力，2024～2026 年的<strong>空间音频编码器与 Spatial AuT / 空间大模型接口</strong>收敛出两条清晰工程契约（完整模型年份表如 Spatial-AST、ELSA、Sci-Phi、Spatial-Omni、MiDashengLM-Spatial、SAIL、HLR-LLM、DCASE Stereo SELD 与空间音频生成谱系详见<a href="../site/ecosystem.html">生态与合规总库</a>）：</p>
+<ul>
+<li><strong>契约一 · 保相双流注入（不替换原单声道语义干路）</strong>：双耳场景输入“左右梅尔谱 + 跨耳相位差 IPD 正余弦”，4 通道 FOA 场景输入“全向梅尔谱 + 归一化三维有功声强矢量”，经轻量空间编码器（如 <code>SO-Encoder</code>、<code>Spatial-Dasheng</code> 等热插拔 Spatial AuT 风格适配器）按时间帧对齐并多深度注入冻结语义主干。这一接口契约既保住原有单声道 ASR 与语音理解精度，又为模型注入方位、距离、房间混响 $T_{60}$ 推理及多声源属性绑定能力。</li>
+<li><strong>契约二 · 联合多通道编码与标准格式对齐</strong>：面向双耳或 4 通道 FOA 生成时，须避免对各通道分别套用独立声码器（否则按式 18-18 引入高达 <code>59.5%</code> 的伪扩散度），应联合预测单源内容与空间传递特征；同时在数据管线入口统一校验 <code>AmbiX (ACN/SN3D)</code> 通道序与右手坐标系符号，防止训练与推理出现左右镜像或前后翻转。</li>
+<li><strong>契约三 · 立体声日常视频迁移（DCASE Stereo SELD）</strong>：当终端只有普通手机双声道录音而非 4 通道全景阵时，遵循 DCASE Stereo SELD 协议输出“画面内/外判定 + 水平方位 + 距离估计”，并与第 19 章视觉主动说话人检测（ASD）互补解决前后混淆锥。</li>
+</ul>
+<p><strong><code>SING</code> 单麦物理微结构概览（<code>arXiv:2504.08907</code>，<code>E18-10</code>）</strong>：超轻眼镜或胸针放不下 4 支同步麦时，<strong>SING</strong> 仅用 1 支单麦套上 3D 打印非对称微腔壳体（程差 $\Delta L \approx 1\text{–}4\ \mathrm{cm}$），借直达波与壳内折返波的半波长干涉（$f_{\mathrm{notch}} = c/(2\Delta L)$，如 $\Delta L = 4\ \mathrm{cm}$ 对应 <code>4.29 kHz</code>），在 <code>2–7.5 kHz</code> 刻出随水平方位角 $\phi$ 唯一漂移的“声学条形码”凹口，无需改动 Whisper + LLM 单通道输入即可实现定位：</p>
 <p id="eq-18-19" class="equation-anchor">$$Y_{\mathrm{SING}}(f) = H_{\mathrm{SING}}(f, \phi)\,S(f) + N(f) \tag{18-19}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$Y_{\mathrm{SING}}(f)$</td>
-<td>观测</td>
-<td>单麦经微腔壳体拾取到的频域复频谱</td>
-<td>$\mathbb{C}$，频率 $f$ 单位为 Hz</td>
-</tr>
-<tr>
-<td>$H_{\mathrm{SING}}(f, \phi)$</td>
-<td>传递</td>
-<td>非对称声学微腔的方向相关传递函数，在 <code>2–7.5 kHz</code> 刻出角度凹口</td>
-<td>$\mathbb{C}$，随水平方位角 $\phi$ 唯一漂移</td>
-</tr>
-<tr>
-<td>$S(f),\; N(f)$</td>
-<td>输入</td>
-<td>原始宽带声源频谱与环境背景噪声频谱</td>
-<td>$\mathbb{C}$，需在凹口频段具备有效声能</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>声学条形码直觉与极简手算</strong>：声波钻进非对称微腔后，一路直达振膜，另一路在壳内折返多走声程差 $\Delta L(\phi)$。当程差恰好等于半个波长（$\Delta L = \lambda/2$）时，两路波峰撞波谷相互抵消，在频谱上挖出随入射角唯一漂移的深凹槽，宛如为每个方向贴上专属的“声学条形码”。首道凹口位于 $f_{\mathrm{notch}} = c/(2\Delta L)$：取声速 $c = 343.0\,\mathrm{m/s}$、微腔程差 $\Delta L = 4\,\mathrm{cm} = 0.04\,\mathrm{m}$，代入算出 $f_{\mathrm{notch}} = \frac{343.0}{2\times 0.04} = \mathbf{4{,}287.5\,\mathrm{Hz} \approx 4.29\,\mathrm{kHz}}$，正好落在 <code>2–7.5 kHz</code> 宽带敏感区内；对数梅尔谱直接保留该凹口指纹，无需改动 Whisper 与 LLM 单通道接口，但电话窄带 <code>3.4 kHz</code> 截止会直接抹去这道方向特征。</p>
-</blockquote>
-<p>实验 <code>E18-10</code>（单麦 $M_{\mathrm{mic}}=1$，3 条凹口分布于 <code>2.0–6.8 kHz</code>，8 个 $45^\circ$ 扇区每区 25 次共 200 次，种子 <code>1410</code>；随机基线 <code>12.5%</code> / MAE <code>90°</code>）验证了其优势与可证伪失效边界（宽带组 <code>15 dB</code> 噪声，电话代理将 <code>&gt;3.4 kHz</code> 源幅压至 <code>0.02</code> 并与纯音组分别叠加系数 <code>0.18</code> / <code>0.08</code> 的半正态噪声，即取绝对值保非负的幅值噪声）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（测试声学条件（单麦 8 扇区 ） / 命中次数 / 总次）"><table>
+<p>其中 $Y_{\mathrm{SING}}(f)$ 为单麦拾取复频谱，$H_{\mathrm{SING}}(f, \phi)$ 为随方位角漂移的微腔传递函数，$S(f), N(f)$ 分别为宽带声源与环境底噪频谱。<code>E18-10</code>（8 扇区 <code>200</code> 次仿真，随机基线 <code>12.5%</code>）检验了宽带优势与窄带失效边界：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（测试声学条件（单麦 8 扇区 ） / 命中次数 / 总次）"><table>
 <thead>
 <tr>
 <th scope="col">测试声学条件（单麦 8 扇区 $360^\circ$）</th>
 <th scope="col" style="text-align: right;">命中次数 / 总次</th>
 <th scope="col" style="text-align: right;">扇区准确率</th>
 <th scope="col" style="text-align: right;">平均角误差 MAE</th>
-<th scope="col">物理成因诊断</th>
+<th scope="col">物理诊断</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>16 kHz</code> 宽带语音</strong>（<code>0.1～7.8 kHz</code>）</td>
+<td><strong><code>16 kHz</code> 宽带语音（<code>0.1～7.8 kHz</code>）</strong></td>
 <td style="text-align: right;"><code>196 / 200</code></td>
-<td style="text-align: right;"><strong><code>98.00%</code></strong></td>
+<td style="text-align: right;"><strong><code>98.0%</code></strong></td>
 <td style="text-align: right;"><strong><code>1.57°</code></strong></td>
-<td>宽带完整照亮 3 条高频凹口，单麦打破前后左右歧义</td>
+<td>宽带完整照亮 3 条高频凹口，单麦打破前后歧义</td>
 </tr>
 <tr>
-<td><strong>电话频谱代理</strong>（<code>&lt;= 3.4 kHz</code>）</td>
+<td><strong>电话窄带代理（<code>&lt;= 3.4 kHz</code>）</strong></td>
 <td style="text-align: right;"><code>117 / 200</code></td>
-<td style="text-align: right;"><code>58.50%</code></td>
-<td style="text-align: right;"><code>39.60°</code></td>
-<td>高频衰减削弱 3 条凹口中的 2 条，可辨识度骤降</td>
+<td style="text-align: right;"><code>58.5%</code></td>
+<td style="text-align: right;"><code>39.6°</code></td>
+<td>高频截断抹去 2 条凹口，分辨力骤降</td>
 </tr>
 <tr>
 <td><strong><code>1 kHz</code> 纯音窄带声源</strong></td>
 <td style="text-align: right;"><code>24 / 200</code></td>
-<td style="text-align: right;"><strong><code>12.00%</code></strong></td>
-<td style="text-align: right;"><strong><code>86.40°</code></strong></td>
-<td>凹口频段零能量，单麦失明（多麦相位阵仍可定位）</td>
+<td style="text-align: right;"><strong><code>12.0%</code></strong></td>
+<td style="text-align: right;"><strong><code>86.4°</code></strong></td>
+<td>凹口频段零能量，退化至随机盲猜</td>
 </tr>
 </tbody>
 </table></div>
 <figure id="fig-131" class="book-figure"><a class="figure-original" href="../figures/fig131_concept_foa_so3_sing_sensing.png" title="点击查看原尺寸图"><img loading="lazy" alt="图131 FOA 一阶全景声 SO(3) 球谐旋转等变与 SING 单麦物理微结构频谱凹口传感对比" src="../figures/fig131_concept_foa_so3_sing_sensing.png" /></a><figcaption>图131 FOA 一阶全景声 SO(3) 球谐旋转等变与 SING 单麦物理微结构频谱凹口传感对比</figcaption></figure>
-<blockquote>
-<p><strong><a class="fig-ref" href="#fig-131">图 131</a> 两步导读</strong>：① 左蓝框 <code>(a)</code> 展示 4 通道 FOA 球谐极性与 $\mathrm{SO}(3)$ 块对角旋转矩阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$（图中俯仰角记号 $\theta$ 对应本章统一仰角 $\theta_{\mathrm{el}}$），适合会议室、VR 与机器人；② 右橙框 <code>(b)</code> 展示 SING 单麦非对称微腔在 <code>2–7.5 kHz</code> 刻出角度指纹直接接入 Whisper + LLM，硬件仅 1 路 ADC，须避开蓝牙 HFP <code>8 kHz</code> 窄带截断。</p>
-<p><strong>本节失效边界</strong>：多强声源同时发声且在时频上完全重叠时，单帧有功声强矢量指向合成方向而非单个声源；SING 方案在窄带纯音激励下准确率跌至 <code>12.00%</code>（随机基线 <code>12.5%</code>），此时须回退多麦相位阵列。</p>
-</blockquote>
+<p><strong><a class="fig-ref" href="#fig-131">图 131</a></strong> 左右对照了两条硬件形态路线：左栏 4 通道 FOA 适合会议室、VR 与机器人，右栏 SING 单麦微腔仅需 1 路 ADC 却必须守住 <code>16 kHz</code> 宽带（防止蓝牙 HFP <code>8 kHz</code> 窄带抹平高频凹口）。</p>
+<p>把本节三种空间传感形态放进同一张接口对照表，便于系统架构师按设备形态快速落地：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（空间采集形态 / 硬件通道与采样率）"><table>
+<thead>
+<tr>
+<th scope="col">空间采集形态</th>
+<th scope="col">硬件通道与采样率</th>
+<th scope="col">送入空间大模型的标准保相特征</th>
+<th scope="col">核心盲区与备选对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>双耳立体声 / 耳机</strong></td>
+<td><code>2</code> 通道、<code>16～48 kHz</code></td>
+<td>左右对数梅尔谱 + 跨耳相位差 IPD 正余弦</td>
+<td>前后混淆锥（<code>+45°</code> 与 <code>+135°</code> 同 ITD）；靠头动 IMU 或视觉 ASD 消歧</td>
+</tr>
+<tr>
+<td><strong>一阶全景声 FOA（AmbiX）</strong></td>
+<td><code>4</code> 通道、<code>16～48 kHz</code></td>
+<td>$W_{\mathrm{FOA}}$ 梅尔谱 + 归一化三维有功声强矢量</td>
+<td>多强源完全时频重叠时合成声强偏折；靠时频掩码分离或高阶阵补强</td>
+</tr>
+<tr>
+<td><strong>SING 单麦微腔壳体</strong></td>
+<td><code>1</code> 通道、必须 <code>&gt;= 16 kHz</code></td>
+<td>标准单通道对数梅尔谱（自带 <code>2–7.5 kHz</code> 凹口）</td>
+<td>窄带纯音或 <code>8 kHz</code> 蓝牙截断致方位失明；受限频段回退多麦相位阵</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
-<h2 id="sec-18-4">18.4 [★★ 进阶选读] FOA 球谐 $\mathrm{SO}(3)$ 旋转等变与助听器 <code>≤ 5 ms</code> 声学延迟墙</h2>
-<p>本节聚焦可穿戴设备的两道硬物理约束：一是佩戴者转头时，如何借 $\mathrm{SO}(3)$ 群线性旋转保持三维声场与世界坐标系对齐；二是开放式助听器耳道中直达漏声与处理声叠加时，相对延迟如何决定梳状滤波凹口密度与双耳声像保真度（以下统一采用 <code>≤ 5 ms</code> 作为直通路径工程示例预算，并与练习 <code>E18-12</code> 保持一致）。</p>
-<h3 id="sec-18-4-1">18.4.1 [★★ 进阶选读] $\mathrm{SO}(3)$ Wigner-D 一阶旋转等变与头动稳定化</h3>
-<p>佩戴智能眼镜的用户向左转头 $45^\circ$ 时，原本在左方的发言人会跑进机载正前方，破坏多轮对话的声源身份绑定。一阶全景声天然构成三维旋转群 $\mathrm{SO}(3)$ 的线性表示：只需对 4 通道信号左乘一个由 IMU 姿态角决定的 $4\times 4$ 实正交矩阵，即可无损旋回世界坐标系（高阶 $n\ge 2$ 推导见<a href="23_appendix-advanced-math.html#sec-23-4">附录 C §23.4</a>）。</p>
-<p>任意三维刚体旋转由内禀 Z-Y-X 欧拉角（偏航 $\alpha_{\mathrm{yaw}}$、俯仰 $\beta_{\mathrm{pitch}}$、横滚 $\gamma_{\mathrm{roll}}$）参数化为特殊正交阵 $\mathbf{R} \in \mathrm{SO}(3)$：</p>
-<p id="eq-18-20" class="equation-anchor">$$\mathbf{R}(\alpha_{\mathrm{yaw}}, \beta_{\mathrm{pitch}}, \gamma_{\mathrm{roll}}) = \mathbf{R}_z(\alpha_{\mathrm{yaw}})\,\mathbf{R}_y(\beta_{\mathrm{pitch}})\,\mathbf{R}_x(\gamma_{\mathrm{roll}}), \qquad \mathbf{R}^\top \mathbf{R} = \mathbf{I}_3, \quad \det(\mathbf{R}) = +1. \tag{18-20}$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\mathbf{R}_z, \mathbf{R}_y, \mathbf{R}_x$ 依次为绕竖直、左右、前后轴的基本旋转矩阵，满足正交性与行列式 <code>+1</code> 保手性。</p>
-</blockquote>
-<p>因零阶标量 $W_{\mathrm{FOA}}$ 在旋转下不变，而 AmbiX 采用 ACN 序 $[W_{\mathrm{FOA}}, Y, Z, X]^\top$，右下角子块写成“三步夹心翻译” $\mathbf{P}_{\mathrm{ACN}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{ACN}}^\top$：从右向左作用时，① 最右边 $\mathbf{P}_{\mathrm{ACN}}^\top$ 先把 ACN 通道序 $(Y, Z, X)$ 排回常规笛卡尔序 $(X, Y, Z)$；② 中间 $\mathbf{R}$ 按日常 3D 几何完成旋转；③ 最左边 $\mathbf{P}_{\mathrm{ACN}}$ 再把结果换回 ACN 序 $(Y, Z, X)$。由此构造 $4\times 4$ 一阶 Wigner-D 旋转阵：</p>
-<p id="eq-18-21" class="equation-anchor">$$\mathbf{P}_{\mathrm{ACN}} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \qquad \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{P}_{\mathrm{ACN}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{ACN}}^\top \end{bmatrix} \in \mathrm{SO}(4). \tag{18-21}$$</p>
-<blockquote>
-<p><strong>符号速译与 <code>R_z(90°)</code> 分步手算</strong>：$\mathbf{P}_{\mathrm{ACN}}$ 负责坐标轴顺序对齐。以水平左转 $\alpha_{\mathrm{yaw}} = 90^\circ$、正前声源 $\mathbf{b} = [1, 0, 0, 1]^\top$（$W_{\mathrm{FOA}}=1, Y=0, Z=0, X=1$）为例，分三步手算：</p>
-<ol>
-<li><strong>笛卡尔旋转阵</strong>：$\mathbf{R}_z(90^\circ) = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$（把正前 $+x$ 转到正左 $+y$）。</li>
-<li><strong>夹心换序</strong>：$\mathbf{P}_{\mathrm{ACN}}\mathbf{R}_z(90^\circ)\mathbf{P}_{\mathrm{ACN}}^\top = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}$。</li>
-<li><strong>四通道相乘</strong>：$\mathbf{b}' = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \\ 0 & -1 & 0 & 0 \end{bmatrix}\begin{bmatrix} 1 \\ 0 \\ 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix}$，精确对应正左方向（$W_{\mathrm{FOA}}=1, Y=1, Z=0, X=0$），且 $W_{\mathrm{FOA}}$ 与 $Z$ 严格不变。</li>
-</ol>
-</blockquote>
-<p>用一句话区分“等变”与“不变”：转头 $90^\circ$ 时，声源箭头跟着转 $90^\circ$ 叫做<strong>等变</strong>（式 18-23），而总声能和房间混响程度纹丝不动叫做<strong>不变</strong>（式 18-24）。对 4 通道矩阵 $\mathbf{B}\in\mathbb{R}^{4\times N}$ 施加 $\mathbf{B}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}$，由正交性与 STFT 线性性推出三条精确代数与物理守恒律：</p>
-<p id="eq-18-22" class="equation-anchor">$$
-\begin{aligned}
-\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) &= \mathbf{I}_4, \qquad \det\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\bigr) = \det(\mathbf{R}) = +1, \\
-\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2 \mathbf{R}_1) &= \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\,\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1).
-\end{aligned} \tag{18-22}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：<a class="eq-ref" href="#eq-18-22">式 (18-22)</a> 保证旋转变换严格正交且满足群同态律，连续两次三维旋转等价于矩阵连乘。</p>
-</blockquote>
-<p id="eq-18-23" class="equation-anchor">$$\mathbf{I}_a\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}\bigr) = \operatorname{Re}\!\Bigl(W_{\mathrm{FOA}}^*\,(\mathbf{R}\mathbf{v})\Bigr) = \mathbf{R}\,\operatorname{Re}\!\bigl(W_{\mathrm{FOA}}^* \mathbf{v}\bigr) = \mathbf{R}\,\mathbf{I}_a(\mathbf{B}). \tag{18-23}$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：<a class="eq-ref" href="#eq-18-23">式 (18-23)</a> 表明有功声强矢量随声场做严格同步三维旋转（$\mathrm{SO}(3)$ 等变性）。</p>
-</blockquote>
-<p id="eq-18-24" class="equation-anchor">$$E(\mathbf{B}') = \frac{1}{2}\Bigl(|W_{\mathrm{FOA}}|^2 + \|\mathbf{R}\mathbf{v}\|_2^2\Bigr) = E(\mathbf{B}), \qquad \psi(\mathbf{B}') = 1 - \frac{\|\mathbf{R}\bar{\mathbf{I}}_a\|_2}{\bar{E}} = \psi(\mathbf{B}). \tag{18-24}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\mathbf{R}(\alpha_{\mathrm{yaw}},\beta_{\mathrm{pitch}},\gamma_{\mathrm{roll}})$</td>
-<td>姿态</td>
-<td>由偏航、俯仰、横滚三欧拉角合成的 3D 刚体旋转阵</td>
-<td>$\mathrm{SO}(3)\subset\mathbb{R}^{3\times 3}$，正交且 $\det = +1$</td>
-</tr>
-<tr>
-<td>$\mathbf{P}_{\mathrm{ACN}}$</td>
-<td>置换</td>
-<td>将笛卡尔轴序 $(X, Y, Z)$ 重排为 ACN 轴序 $(Y, Z, X)$ 的置换阵</td>
-<td>$\mathbb{R}^{3\times 3}$，满足 $\mathbf{P}_{\mathrm{ACN}}^\top \mathbf{P}_{\mathrm{ACN}} = \mathbf{I}_3$</td>
-</tr>
-<tr>
-<td>$\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$</td>
-<td>算子</td>
-<td>作用于 4 通道 AmbiX 信号的一阶 Wigner-D 块对角旋转阵</td>
-<td>$\mathrm{SO}(4)\subset\mathbb{R}^{4\times 4}$，保 $W_{\mathrm{FOA}}$ 不变</td>
-</tr>
-<tr>
-<td>$\mathbf{B},\; \mathbf{B}'$</td>
-<td>信号</td>
-<td>旋转前后的 4 通道时域（或频域）AmbiX 信号矩阵</td>
-<td>$\mathbb{R}^{4\times N}$，$\mathbf{B}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}$</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>符号速译与数值核验（<code>E18-11</code>）</strong>：正交阵保欧氏范数，故总声能密度 $E$ 与扩散度 $\psi$ 在任意三维旋转下严格不变。<code>E18-11</code> 对初始方向 <code>(35°, 15°)</code> 施加复合欧拉旋转，测得正交误差 <code>2.22e-16</code>、群同态误差 <code>1.11e-16</code>、声强等变误差 <code>8.66e-17</code>、声能与扩散度误差均为 <code>0.0</code>，方位精准旋至 <strong><code>(77.5524°, 39.8134°)</code></strong>。该变换可直接用于在线 IMU 头动补偿与免重录全向数据增强。</p>
-<p><strong>本小节失效边界</strong>：<a class="eq-ref" href="#eq-18-21">式 (18-21)</a> 要求 4 通道 FOA 物理共点且低于四面体胶囊的空间混叠截止频率（半径 <code>1.5 cm</code> 胶囊在 <code>&gt; 4～5 kHz</code> 出现有限差分偏差）；若 IMU 与音频帧时间戳失步超 <code>30～50 ms</code>，快速甩头时会引入方向拖影。</p>
-</blockquote>
-<h3 id="sec-18-4-2">18.4.2 [★★ 进阶选读] 开放式助听器的梳状滤波与低延迟神经增强</h3>
-<p>在开放式助听器或通透模式耳机中，环境直达声经通气孔直抵鼓膜（增益 $g_d$），处理通路声经麦克风、增强算法与受话器晚到 $\tau_p$ 秒（增益 $g_p$，在频域相当于乘上旋转相移因子 $e^{-\mathrm{j}2\pi f\tau_p}$）。在相差奇数个半周期的频率上，两路声反相抵消，在频谱上刻出等间距深沟——即<strong>前馈梳状滤波</strong>。</p>
-<p>两路相干叠加的连续频率传递函数与幅度响应为：</p>
-<p id="eq-18-25" class="equation-anchor">$$H_{\mathrm{comb}}(f; \tau_p) = g_d + g_p\,e^{-\mathrm{j} 2\pi f \tau_p}. \tag{18-25}$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$g_d, g_p$ 分别为直达漏声与处理通路幅度增益，$\tau_p$ 为两路相对群延迟（秒），$f$ 为频率（Hz）。</p>
-</blockquote>
-<p>展开欧拉公式并取模：</p>
-<p id="eq-18-26" class="equation-anchor">$$
-\begin{aligned}
-\bigl|H_{\mathrm{comb}}(f; \tau_p)\bigr| &= \sqrt{\bigl(g_d + g_p\cos(2\pi f \tau_p)\bigr)^2 + \bigl(-g_p\sin(2\pi f \tau_p)\bigr)^2} \\
-&= \sqrt{g_d^2 + g_p^2 + 2 g_d g_p \cos(2\pi f \tau_p)}.
-\end{aligned} \tag{18-26}
-$$</p>
-<blockquote>
-<p><strong>符号速译与峰谷过渡</strong>：式中余弦项取最大 $\cos(2\pi f\tau_p) = +1$ 时，根号内化为 $(g_d+g_p)^2$ 得相长波峰 $g_d+g_p$；取最小 $\cos(2\pi f\tau_p) = -1$ 时，根号内化为 $(g_d-g_p)^2$ 得相消波谷 $|g_d-g_p|$，此时相位必满足 $2\pi f\tau_p = (2m+1)\pi$。</p>
-</blockquote>
-<p>由此解出第 $m$ 道凹口频率、相邻凹口间距与理想峰谷染色深度：</p>
-<p id="eq-18-27" class="equation-anchor">$$
-\begin{aligned}
-f_{\mathrm{notch}, m} &= \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qquad \Delta f_{\mathrm{comb}} = \frac{1}{\tau_p}, \\
-D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}.
-\end{aligned} \tag{18-27}
-$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$H_{\mathrm{comb}}(f;\tau_p)$</td>
-<td>响应</td>
-<td>耳道直达漏声与处理通路声叠加后的前馈梳状传递函数</td>
-<td>复标量，频率 $f$ 单位为 Hz</td>
-</tr>
-<tr>
-<td>$g_d,\; g_p$</td>
-<td>增益</td>
-<td>直达漏声幅度增益与处理通路幅度增益</td>
-<td>正实标量（本节算例取 <code>1.0</code> 与 <code>0.85</code>）</td>
-</tr>
-<tr>
-<td>$\tau_p$</td>
-<td>延迟</td>
-<td>处理通路相对直达漏声的群延迟</td>
-<td>秒（常写为毫秒，公式代入须化为秒）</td>
-</tr>
-<tr>
-<td>$f_{\mathrm{notch},m},\; \Delta f_{\mathrm{comb}}$</td>
-<td>凹口</td>
-<td>第 $m$ 道反相相消凹口频率与相邻凹口等间距</td>
-<td>Hz，延迟越长则凹口越密集</td>
-</tr>
-<tr>
-<td>$D_{\mathrm{p2v}}$</td>
-<td>染色</td>
-<td>相长峰与相消谷之间的理想峰谷幅度差</td>
-<td>dB，仅由 $g_d, g_p$ 比值决定</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>符号速译与 $\tau_p = 2\,\mathrm{ms}$ 7 道凹口手算</strong>：取 $g_d=1.0, g_p=0.85$，理想峰谷深度恒为 $20\log_{10}(1.85/0.15) = \mathbf{21.82\ \mathrm{dB}}$（增益比决定深浅，延迟决定密疏）。将 $\tau_p = 2\,\mathrm{ms} = 0.002\,\mathrm{s}$ 代入<a class="eq-ref" href="#eq-18-27">式 (18-27)</a>：首凹口 $f_{\mathrm{notch},0} = \frac{1}{2\times 0.002} = 250\,\mathrm{Hz}$，凹口间距 $\Delta f_{\mathrm{comb}} = \frac{1}{0.002} = 500\,\mathrm{Hz}$，由此按 <code>500 Hz</code> 递增列出凹口为 <code>250, 750, 1250, 1750, 2250, 2750, 3250, 3750, 4250 Hz</code>——落入语音频带 <code>[300, 4000] Hz</code> 的正好是 <code>750</code> 至 <code>3750 Hz</code> 这 <strong><code>7</code></strong> 道。需注意，将延迟从 <code>5.000 ms</code> 微增至 <code>5.001 ms</code> 会把恰落 <code>300 Hz</code> 端点的凹口移出统计区间，仅凭端点进出不能断定听感突变；实际延迟偏好须结合配对听评（如 Súsonnudóttir 等人，<code>PubMed 39668739</code>）。下表列出 <code>E18-12</code> 五档及读图补充档 <code>1.5 ms</code>：</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 26（相对延迟 / 示例条件）"><table>
+<h2 id="sec-18-4">18.4 [★★ 进阶选读] 头动旋转接口、助听器 <code>≤ 5 ms</code> 延迟墙与双耳掩码</h2>
+<p>本节保留可穿戴场景对接大模型必须守住的三条物理边界，省略与姊妹书重叠的矩阵与欧拉公式冗长推导。</p>
+<h3 id="sec-18-4-1">18.4.1 FOA 球谐 $\mathrm{SO}(3)$ 旋转等变接口概览</h3>
+<p>佩戴智能眼镜向左转头时，机载坐标下的声源会同步跑偏，破坏多轮对话的身份绑定。一阶 FOA 天然构成三维旋转群 $\mathrm{SO}(3)$ 的线性表示：按 IMU 姿态角构造 $4 \times 4$ 块对角实正交矩阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ 左乘 4 通道信号，即可零失真把声场旋回世界坐标系（完整 Wigner-D 旋转矩阵推导与高阶 $n \ge 2$ 理论见姊妹书第 14 章与<a href="23_appendix-advanced-math.html#sec-23-4">附录 C §23.4</a>，数值验证见 <code>E18-11</code>）。工程上只需记住两条守恒律：有功声强矢量随声场做严格同步旋转（<strong>等变</strong>），而全向压力 $W_{\mathrm{FOA}}$、总声能密度 $E$ 与扩散度 $\psi$ 在任意三维转头下纹丝不动（<strong>不变</strong>）。失效边界在于四面体胶囊高频混叠（约 <code>&gt; 4～5 kHz</code>）以及 IMU 与音频帧时间戳失步（超 <code>30～50 ms</code> 会致甩头方向拖影）。</p>
+<h3 id="sec-18-4-2">18.4.2 开放式助听器的 <code>≤ 5 ms</code> 声学延迟墙与旁路架构</h3>
+<p>在开放式助听器或通透模式耳机中，环境直达漏声（增益 $g_d$）与经过麦克风、降噪算法晚到 $\tau_p$ 秒的处理声（增益 $g_p$）在耳道相干叠加，会在相差奇数个半周期的频点反相抵消，形成<strong>前馈梳状滤波</strong>（全套复传递函数展开见姊妹书第 15 章）。核心工程结论高度简洁——相邻凹口间距严格反比于相对延迟 $\tau_p$，峰谷染色深度仅取决于两路增益比：</p>
+<p id="eq-18-27" class="equation-anchor">$$f_{\mathrm{notch}, m} = \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qquad \Delta f_{\mathrm{comb}} = \frac{1}{\tau_p}, \qquad D_{\mathrm{p2v}} = 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}. \tag{18-27}$$</p>
+<p>其中 $f_{\mathrm{notch}, m}$ 为第 $m$ 道反相凹口频率，$\Delta f_{\mathrm{comb}}$ 为相邻凹口间距，$D_{\mathrm{p2v}}$ 为理想峰谷染色深度（仅由直达漏声增益 $g_d$ 与处理通路增益 $g_p$ 比值决定）。取 $g_d = 1.0, g_p = 0.85$ 时峰谷深恒为 <strong><code>21.8 dB</code></strong>，而延迟 $\tau_p$ 决定语音频带 <code>[300, 4000] Hz</code> 内的凹口疏密（<code>E18-12</code>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（相对延迟 / 典型系统形态）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">相对延迟 $\tau_p$</th>
-<th scope="col">示例条件</th>
-<th scope="col" style="text-align: right;">首凹口（Hz）</th>
+<th scope="col">典型系统形态</th>
 <th scope="col" style="text-align: right;">凹口间距（Hz）</th>
 <th scope="col" style="text-align: right;"><code>[300, 4000] Hz</code> 凹口数</th>
-<th scope="col"><code>≤ 5 ms</code> 预算检查</th>
+<th scope="col"><code>≤ 5 ms</code> 预算核验</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;"><strong><code>1.0 ms</code></strong></td>
-<td>短延迟 DSP</td>
-<td style="text-align: right;"><code>500.00</code></td>
-<td style="text-align: right;"><code>1,000.00</code></td>
+<td>短延迟硬件 DSP</td>
+<td style="text-align: right;"><code>1,000.0</code></td>
 <td style="text-align: right;"><strong><code>4</code></strong></td>
 <td>满足，余 <code>4 ms</code></td>
 </tr>
 <tr>
-<td style="text-align: right;"><code>1.5 ms</code></td>
-<td>补充读图示例</td>
-<td style="text-align: right;"><code>333.33</code></td>
-<td style="text-align: right;"><code>666.67</code></td>
-<td style="text-align: right;"><code>6</code></td>
-<td>满足，余 <code>3.5 ms</code></td>
-</tr>
-<tr>
 <td style="text-align: right;"><strong><code>2.0 ms</code></strong></td>
-<td>可穿戴低延迟前端</td>
-<td style="text-align: right;"><code>250.00</code></td>
-<td style="text-align: right;"><code>500.00</code></td>
+<td>非对称 STFT 低延迟前端</td>
+<td style="text-align: right;"><code>500.0</code></td>
 <td style="text-align: right;"><strong><code>7</code></strong></td>
 <td>满足，余 <code>3 ms</code></td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>5.0 ms</code></td>
-<td>恰好用完预算</td>
-<td style="text-align: right;"><code>100.00</code></td>
-<td style="text-align: right;"><code>200.00</code></td>
-<td style="text-align: right;"><code>19</code>（严格内部 <code>18</code>）</td>
-<td>满足，余 <code>0 ms</code></td>
+<td>直通预算红线</td>
+<td style="text-align: right;"><code>200.0</code></td>
+<td style="text-align: right;"><code>19</code></td>
+<td>恰好用完</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>12.0 ms</code></strong></td>
-<td>短帧 STFT 降噪</td>
-<td style="text-align: right;"><code>41.67</code></td>
-<td style="text-align: right;"><code>83.33</code></td>
+<td>常规短帧 STFT 降噪</td>
+<td style="text-align: right;"><code>83.3</code></td>
 <td style="text-align: right;"><strong><code>44</code></strong></td>
-<td>超出 <code>7 ms</code></td>
+<td>超出 <code>7 ms</code>（明显铁罐染色）</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>80.0 ms</code></strong></td>
-<td>假设等待一帧 Mimi</td>
-<td style="text-align: right;"><code>6.25</code></td>
-<td style="text-align: right;"><code>12.50</code></td>
+<td>等待一帧 Mimi 编解码</td>
+<td style="text-align: right;"><code>12.5</code></td>
 <td style="text-align: right;"><strong><code>296</code></strong></td>
-<td>超出 <code>75 ms</code></td>
+<td>远超预算，不宜置入直通路径</td>
 </tr>
 </tbody>
 </table></div>
-<p>若直通路径要求 <code>≤ 5 ms</code>，单帧 <code>20～80 ms</code> 的神经编解码器无法放进直通链路。Wu 与 Braun（<code>arXiv:2409.10358</code>）比较了非对称窗、可学习窗与未来帧预测：非对称 STFT 的诀窍在于“分析看长历史、合成切短尾窗”——分析时回看较长一段历史音频以保住频率分辨率且零未来等待，重建发声时仅用很短的尾窗叠加输出，从而将无前瞻 STFT 延迟压至短合成窗决定（$\tau_{\mathrm{STFT}} = L_{\mathrm{syn}}/f_s$，缩至 <code>1–2 ms</code>）。生产设计中将低延迟波束与掩码留在耳道直通路径，把较慢的场景识别与说话人选择置于旁路异步更新控制参数。</p>
+<p>因此 <code>20～80 ms</code> 帧移的神经编解码与大模型不适合直接串联进开放式耳道直通链路：直通路径须采用短合成窗非对称 STFT（<code>arXiv:2409.10358</code>，分析看长历史保频分、合成切 <code>1–2 ms</code> 短尾窗），把较慢的场景理解与说话人选择置于<strong>旁路异步更新</strong>控制参数。</p>
 <figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures/fig71_ch14_hearing_aid_comb_wall.png" title="点击查看原尺寸图"><img loading="lazy" alt="图71 开放式助听器的梳状滤波与示例预算。比较 1、2、5、12 ms 的凹口密度及不同路径的时延" src="../figures/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>图71 开放式助听器的梳状滤波与示例预算。比较 1、2、5、12 ms 的凹口密度及不同路径的时延</figcaption></figure>
-<blockquote>
-<p><strong><a class="fig-ref" href="#fig-71">图 71</a> 两步导读与试听对照（Group C）</strong>：① 左图 <code>(a)</code> 曲线峰谷深均为 <code>21.8 dB</code>，延迟从 <code>1 ms</code> 增至 <code>12 ms</code> 时语音频带凹口由 <code>4</code> 道增至 <code>44</code> 道；② 右图 <code>(b)</code> 在对数轴标出绿色 <code>&lt;5 ms</code> 余量区与 <code>5 ms</code> 红虚线边界，对比 <code>80 / 160 ms</code> 编解码帧移时间尺度。佩戴耳机调低音量试听 <a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">请使用上方 WAV 链接下载。</audio>（真实语音母源 <code>zh_female_clean.wav</code>，<code>3.20 s</code>、增益 <code>0.8339</code>、双耳 <code>-18.53 dBFS</code>）：前半 <code>[0.10, 1.432] s</code> 为 <code>12 ms</code> 延迟（<code>44</code> 道凹口，明显铁罐空洞染色），经静默段后 <code>[1.78, 3.102] s</code> 切为 <code>2 ms</code> 延迟（<code>7</code> 道凹口），音色立刻通透。</p>
-<p><strong>本小节失效边界</strong>：<a class="eq-ref" href="#eq-18-27">式 (18-27)</a> 成立的前提是两路相干且处理通路近似定增益纯延迟；当闭塞式耳塞使直达漏声极弱（$g_d \ll g_p$）时，峰谷差趋近于零，梳状染色消失。</p>
-</blockquote>
-<h3 id="sec-18-4-3">18.4.3 [★★ 进阶选读] Semantic Hearing 与共享双耳实数掩码</h3>
-<p><strong>Semantic Hearing</strong>（Veluri 等人，UIST 2023，<code>arXiv:2311.00320</code>）与 Clarity 助听挑战赛（CEC/CPC）提出用自然语言实时编程真实声场（如只留警笛与同伴说话声），同时保住声源三维来向。由于两个复数相除在极坐标下等于“模长相除、相位相减”，直接把左右耳复频谱相除便一次打包了声级差（ILD）与相位差（IPD）。在右耳目标频谱非零（$S_R[k,\ell] \neq 0$）的时频点上，目标声源的双耳传递函数比（ITF）定义为：</p>
-<p id="eq-18-28" class="equation-anchor">$$\mathrm{ITF}_{\mathrm{tgt}}[k, \ell] = \frac{S_L[k, \ell]}{S_R[k, \ell]} \implies \mathrm{ILD}_{\mathrm{tgt}}[k, \ell] = 20\log_{10}\left|\frac{S_L[k, \ell]}{S_R[k, \ell]}\right|, \quad \mathrm{IPD}_{\mathrm{tgt}}[k, \ell] = \angle\!\left(\frac{S_L[k, \ell]}{S_R[k, \ell]}\right). \tag{18-28}$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：<a class="eq-ref" href="#eq-18-28">式 (18-28)</a> 要求分母 $S_R[k,\ell] \neq 0$（计算 $\mathrm{ILD}_{\mathrm{tgt}}$ 同时要求 $S_L[k,\ell] \neq 0$）；在目标无声零能量点不做比值定义。</p>
-</blockquote>
-<p>融合双耳特征预测<strong>同一份非负实数掩码</strong> $M_{\mathrm{shared}}[k,\ell] \in [0, 1]$ 并同步乘以左右耳，则在 $M_{\mathrm{shared}}[k,\ell] > 0$ 且 $S_L[k,\ell] \neq 0,\ S_R[k,\ell] \neq 0$ 的有效点上掩码精确约去，目标声像零畸变：</p>
+<p><strong><a class="fig-ref" href="#fig-71">图 71</a></strong> 与试听 <a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">请使用上方 WAV 链接下载。</audio>（真实女声母源，统一增益 <code>0.8339</code>，请戴耳机调低音量）直观看听这一差距：前半 <code>12 ms</code> 延迟（<code>44</code> 道凹口）呈现明显空洞铁罐染色，后半切至 <code>2 ms</code>（<code>7</code> 道凹口）音色立刻通透；亦可直接运行 <code>.venv/bin/python scripts/omni_lab.py toy 11</code> 亲耳对比（闭塞式耳塞直达漏声 $g_d \ll g_p$ 时梳状染色消失）。</p>
+<h3 id="sec-18-4-3">18.4.3 Semantic Hearing 与共享双耳实数掩码</h3>
+<p><strong>Semantic Hearing</strong>（<code>arXiv:2311.00320</code>）用自然语言实时选择保留声源（如只留警笛与同伴说话声），同时须保住双耳声像不飘移。只要把双耳特征融合后预测<strong>同一份非负实数掩码</strong> $M_{\mathrm{shared}}[k,\ell] \in [0, 1]$ 并同步乘以左右耳复频谱 $S_L, S_R$，在非零有效时频点上掩码精确约去，目标双耳声级差与相位差偏移恒为零（<code>E18-13</code>）：</p>
 <p id="eq-18-29" class="equation-anchor">$$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{18-29}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$S_L[k,\ell],\; S_R[k,\ell]$</td>
-<td>观测</td>
-<td>目标声源在左右耳的 STFT 复频谱（定义 ITF 需 $S_R \neq 0$）</td>
-<td>$\mathbb{C}$，频点 $k$、帧 $\ell$</td>
-</tr>
-<tr>
-<td>$\mathrm{ITF}_{\mathrm{tgt}}[k,\ell]$</td>
-<td>比值</td>
-<td>目标声源左右耳复频谱之比（同时编码声级差与相位差）</td>
-<td>$\mathbb{C}$，要求 $S_R[k,\ell] \neq 0$</td>
-</tr>
-<tr>
-<td>$\mathrm{ILD}_{\mathrm{tgt}},\; \mathrm{IPD}_{\mathrm{tgt}}$</td>
-<td>线索</td>
-<td>目标在时频点处的双耳声级差与双耳相位差</td>
-<td>dB、弧度 $\in (-\pi, \pi]$</td>
-</tr>
-<tr>
-<td>$M_{\mathrm{shared}}[k,\ell]$</td>
-<td>掩码</td>
-<td>左右耳共享的同一份非负实数时频掩码</td>
-<td>实标量 $\in [0, 1]$，非零处精确约去</td>
-</tr>
-<tr>
-<td>$\Delta\mathrm{ILD},\; \Delta\mathrm{IPD}$</td>
-<td>畸变</td>
-<td>掩码增强前后目标双耳声级差与相位差的偏移量</td>
-<td>dB、弧度，共享掩码下恒为 <code>0</code></td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>手算对比与实测核验（<code>E18-13</code>）</strong>：设目标在某频点 $|S_L|=1.0,\ |S_R|=0.5$（真实 ILD 为 $20\log_{10}(1.0/0.5) = +6.02\ \mathrm{dB}$），对比共享掩码与独立分耳掩码的输出声像：</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 28（掩码策略 / 左右耳乘数）"><table>
-<thead>
-<tr>
-<th scope="col">掩码策略</th>
-<th scope="col" style="text-align: right;">左右耳乘数 $(M_L, M_R)$</th>
-<th scope="col" style="text-align: right;">输出幅值 $(\lvert\hat{S}_L\rvert, \lvert\hat{S}_R\rvert)$</th>
-<th scope="col" style="text-align: right;">输出 ILD</th>
-<th scope="col" style="text-align: right;">ILD 畸变 $\Delta\mathrm{ILD}$</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>共享实数掩码</strong></td>
-<td style="text-align: right;"><code>(0.6, 0.6)</code></td>
-<td style="text-align: right;"><code>(0.60, 0.30)</code></td>
-<td style="text-align: right;"><strong><code>+6.02 dB</code></strong></td>
-<td style="text-align: right;"><strong><code>+0.00 dB</code></strong>（零畸变）</td>
-</tr>
-<tr>
-<td>独立分耳掩码</td>
-<td style="text-align: right;"><code>(0.9, 0.3)</code></td>
-<td style="text-align: right;"><code>(0.90, 0.15)</code></td>
-<td style="text-align: right;"><code>+15.56 dB</code></td>
-<td style="text-align: right;"><strong><code>+9.54 dB</code></strong>（声像严重拉偏）</td>
-</tr>
-</tbody>
-</table></div>
-<p>在 <code>E18-13</code>（<code>-3.582 dB</code> 输入 SINR）全频段实测中，共享掩码将 SINR 提至 <strong><code>+4.741 dB</code></strong>（净增 <code>+8.323 dB</code>）且时频 ILD 误差仅 <strong><code>7.46e-8 dB</code></strong>（全局 <code>0.365 dB</code>）；独立掩码虽换得 <code>+6.082 dB</code> SINR，却引入 <strong><code>5.238 dB</code></strong> 时频 ILD 畸变（全局 <code>2.095 dB</code>）。</p>
-<blockquote>
-<p><strong>本小节失效边界</strong>：共享实数掩码按相同比例保留残余干扰相位，在强干扰完全时频重叠时降噪上限弱于双耳多通道维纳滤波（MWF-ITF，见姊妹书第 18 章），高要求助听设备常将二者级联。</p>
-</blockquote>
+<p>其中 $M_{\mathrm{shared}}[k,\ell] \in [0, 1]$ 为左右耳共用的实数掩码，$\mathrm{ITF}_{\mathrm{tgt}}$ 为目标声源左右耳传递函数比，$\Delta\mathrm{ILD}, \Delta\mathrm{IPD}$ 分别为增强前后的双耳声级差与相位差偏移。设某频点目标幅值为 $(\lvert S_L \rvert, \lvert S_R \rvert) = (1.0, 0.5)$（真实 ILD 为 <code>+6.02 dB</code>）：共享掩码 <code>(0.6, 0.6)</code> 输出 <code>(0.60, 0.30)</code>、保持 <code>+6.02 dB</code> 零畸变；而独立分耳掩码 <code>(0.9, 0.3)</code> 会把输出拉偏至 <code>+15.56 dB</code>（引入 <strong><code>+9.54 dB</code></strong> 声像畸变）。在 <code>E18-13</code>（<code>-3.58 dB</code> 输入 SINR）实测中，共享掩码将 SINR 提至 <code>+4.74 dB</code> 且几乎零 ILD 畸变；而左右独立分耳掩码虽换来 <code>+6.08 dB</code> SINR，却造成 <strong><code>5.24 dB</code></strong> 时频 ILD 畸变。在强干扰完全时频重叠场景，可将共享掩码与双耳多通道维纳滤波（MWF-ITF，见姊妹书第 18 章）级联。</p>
 <hr />
-<h2 id="sec-18-5">18.5 系统选型验收矩阵与 14 道零 GPU 练习</h2>
+<h2 id="sec-18-5">18.5 系统选型验收矩阵与独立习题册</h2>
 <h3 id="sec-18-5-1">18.5.1 五大真实声学场景的硬约束选型与失效红线总表</h3>
-<p>实验 <code>E18-14</code> 用 6 级固定路由规则为五大典型场景匹配前端—全模态栈（实际部署还须另计硬件 I/O 与缓冲开销），并将全章关键防错红线收束如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 29（部署场景与硬件约束 / 场景预算）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（部署场景与硬件约束 / 场景预算）"><table>
 <thead>
 <tr>
 <th scope="col">部署场景与硬件约束</th>
 <th scope="col">场景预算</th>
-<th scope="col">推荐栈 ID（<code>E18-14</code>）与架构要点</th>
+<th scope="col">推荐栈（<code>E18-14</code>）与架构要点</th>
 <th scope="col">关键防错与失效红线</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>1. 开放式助听器 / 通透耳机</strong><br>双耳 2～4 麦，通气耳道</td>
-<td><code>2.0 ms</code>（严于 <code>≤5 ms</code> 壁）</td>
-<td><code>ULTRA_LOW_LATENCY_HEARABLE</code>（算法 <code>1.3 ms</code>）：非对称 STFT 因果网络 + 共享双耳掩码</td>
-<td>核算剩余 <code>0.7 ms</code>，直通路径不等待 <code>20～80 ms</code> 编解码整帧；场景理解放旁路</td>
+<td><code>2.0 ms</code>（严于 <code>≤5 ms</code>）</td>
+<td>非对称 STFT 因果网络 + 共享双耳掩码（算法 <code>1.3 ms</code>）</td>
+<td>直通路径避免等待 <code>20～80 ms</code> 编解码整帧；场景理解放旁路</td>
 </tr>
 <tr>
 <td><strong>2. 远场智能音箱 / 会议室</strong><br>4～8 麦同步阵或 4 通道 FOA</td>
 <td><code>20～40 ms</code> 前端</td>
-<td><code>FOA_OR_ARRAY_SPATIAL_OMNI</code>（<code>20.0 ms</code>）：相干 PCM 域 AEC $\to$ WPE $\to$ MVDR / FOA 声强接入空间大模型</td>
-<td>坚持先线性阵列后编码（<code>60°</code> 相位抖动跌 <code>14.72 dB</code> SINR）；保留 4 通道保相，杜绝混缩单声道</td>
+<td>相干 PCM 域 AEC $\to$ WPE $\to$ MVDR / FOA 接入空间大模型</td>
+<td>坚持先阵列后编码（<code>60°</code> 抖动跌 <code>14.7 dB</code> SINR）；保留 4 通道保相，避免混缩单声道</td>
 </tr>
 <tr>
 <td><strong>3. 超轻单麦眼镜 / 胸针</strong><br>仅 1 支麦 + 物理微腔</td>
 <td><code>30～50 ms</code> 前端</td>
-<td><code>SING_MONAURAL_MICROSTRUCTURE</code>（<code>30.0 ms</code>）：<code>16 kHz</code> 宽带非对称壳体 + Whisper + LoRA LLM</td>
-<td>保住 <code>2–7.5 kHz</code> 宽带（避开 HFP <code>8 kHz</code> 截断）；面对纯音窄带源回退多麦阵列</td>
+<td>SING <code>16 kHz</code> 非对称壳体 + Whisper + LoRA LLM</td>
+<td>保住 <code>2–7.5 kHz</code> 宽带（避开 HFP <code>8 kHz</code>）；纯音窄带回退多麦阵</td>
 </tr>
 <tr>
 <td><strong>4. 手机免提全双工 Agent</strong><br>1～2 支麦 + 外放扬声器</td>
 <td><code>&lt;= 32 ms</code> 前端</td>
-<td><code>SINGLE_MIC_CONTINUOUS_GEN_SE_OA</code>（<code>32.0 ms</code>）：线性 AEC + 连续输入增强（LLaSE-G1 / MeanFlowSE / UniPASE）+ OA 回混（$\alpha \approx 0.5\text{–}0.7$）</td>
-<td>未联训 ASR 前不裸串激进谱减（防 OPD 伪影拉高 WER）；<code>-5 dB</code> 以下对生成增强加内容保真门控</td>
+<td>线性 AEC + 连续特征增强（LLaSE-G1 / MeanFlowSE）+ OA 回混 / Ch04 TSE-PSE</td>
+<td>裸串激进谱减致 OPD 推高 WER；强竞争人声与 <code>&lt;-5 dB</code> 改用 TSE/PSE 与保真门控</td>
 </tr>
 <tr>
-<td><strong>5. 百万小时离线语料清洗</strong><br>多卡 GPU/TPU 离线集群</td>
-<td>吞吐优先（极低 RTF）</td>
-<td><code>MIIPHER2_CORPUS_CLEANER</code>（<code>0.0 ms</code> 离线标记）：Miipher-2（冻结 USM + 并行适配器 + WaveFit，批 8 <code>RTF = 0.0078</code>）</td>
-<td>避开高 RTF 自回归模型拖垮集群；抽检 WER 与 <code>SIM-o</code> 防音素篡改</td>
+<td><strong>5. 百万小时离线语料清洗</strong><br>多卡 GPU/TPU 集群</td>
+<td>吞吐优先</td>
+<td>Miipher-2（冻结 USM + 并行适配器 + WaveFit，<code>RTF = 0.0078</code>）</td>
+<td>避开高 RTF 自回归模型；抽检 WER 与 <code>SIM-o</code> 防音素篡改</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-18-5-2">18.5.2 14 道零 GPU 练习（E18-01 ～ E18-14）与 8 段试听复现</h3>
-<p>全部 14 道练习由纯 NumPy 确定性脚本实现（算法核 <a href="../codes/chapters/ch15/core/spatial_foa_bridge.py"><code>spatial_foa_bridge.py</code></a>，入口 <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>，8 段 WAV 校验 <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a>），在仓库根目录运行以下命令可在 <code>0.5 s</code> 内全量复现：</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch15.chapter15_experiments
-.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
-</code></pre>
-<p>正文精选 <strong>5 道覆盖全章五条主线的核心练习</strong>（按统一坐标系与代码核验对齐），其余 <strong>9 道拓展练习</strong>收入下方折叠区。</p>
-<p><a id="e18-01"></a></p>
-<h4 id="e18-01-heading">E18-01：<code>[热身 · 纸笔与实验]</code> 姊妹书桥接 —— 4 麦 ULA 延迟求和与无失真 MVDR 对比</h4>
-<p><strong>题目</strong>：设 4 麦均匀线阵沿 $-y$ 轴从左向右排布（$y_m = -m d,\ m=0,1,2,3$），间距 $d = 0.04\,\mathrm{m}$、频率 $f = 2000\,\mathrm{Hz}$、声速 $c = 343\,\mathrm{m/s}$；目标位于正前 $\phi_s = 0^\circ$（$\sigma_s^2 = 1$）、强干扰位于左前 $\phi_i = +45^\circ$（$\sigma_i^2 = 1$，$\mathrm{SIR} = 0\,\mathrm{dB}$）、各麦白噪声 $\mathrm{SNR} = 20\,\mathrm{dB}$（$\sigma_n^2 = 0.01$）。按式 <a class="eq-ref" href="#eq-18-1">(18-1)</a>～<a class="eq-ref" href="#eq-18-2">(18-2)</a>（MVDR 对角加载 $10^{-6}$）计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对单麦及 DSB 的净增益。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
-<ul>
-<li><strong>提示与关键一步</strong>：导向矢量 $a_m(\phi) = \exp(-\mathrm{j}2\pi f m d \sin\phi / c)$，$\mathbf{a}_s = [1,1,1,1]^\top$，$\phi_i = +45^\circ$ 相邻相移约 <code>1.036 rad</code>。单麦 Mic-0 输出 $\mathrm{SINR}_{\mathrm{raw}} = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\,\mathrm{dB}}$。</li>
-<li><strong>最终答案</strong>：DSB 目标幅值 <code>1.0</code>、干扰残留功率 <code>0.1959</code>（<strong><code>-7.080 dB</code></strong>）、输出 $\mathrm{SINR}_{\mathrm{DSB}} = \mathbf{7.025\,\mathrm{dB}}$；MVDR 保持目标幅值 <strong><code>1.0000</code></strong> 零失真，在 <code>+45°</code> 挖出 <strong><code>-57.254 dB</code></strong> 深零陷，输出 SINR 达 <strong><code>25.076 dB</code></strong>，较单麦净增 <strong><code>+25.119 dB</code></strong>、较 DSB 净增 <strong><code>+18.051 dB</code></strong>。</li>
-</ul>
-</details>
-<p><a id="e18-04"></a></p>
-<h4 id="e18-04-heading">E18-04：<code>[挑战 ★ · 推导与实验]</code> 观测回混（OA）的单调信伪比规律与 U 型 WER 谷底</h4>
-<p><strong>题目</strong>：对 <code>E18-03</code> 的单麦非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施加<a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。校验式 <a class="eq-ref" href="#eq-18-8">(18-8)</a>～<a class="eq-ref" href="#eq-18-10">(18-10)</a> 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（%）下寻找最优混合系数 $\alpha^\star$。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
-<ul>
-<li><strong>提示与关键一步</strong>：原始观测伪影为零，故 $P_a(\alpha) = \alpha^2 P_a(1)$，全网格最大解析误差仅 <strong><code>1.42e-14</code></strong>；目标信伪比随回混比例 $1-\alpha$ 严格单调上升，从 $\alpha=1.0$ 的 <strong><code>12.2479 dB</code></strong> 升至 $\alpha=0.6$ 的 <strong><code>17.0890 dB</code></strong> 与 $\alpha=0.5$ 的 <code>18.771 dB</code>。</li>
-<li><strong>最终答案</strong>：纯原声（$\alpha=0.0$）代理 WER 为 <code>17.810%</code>，纯激进 SE（$\alpha=1.0$）反恶化至 <code>20.809%</code>；<strong>粗网格最优点 $\alpha^\star = 0.5$</strong> 将代理 WER 压至 <strong><code>13.094%</code></strong>、AB-SDR 达峰值 <strong><code>5.0684 dB</code></strong>（<a class="fig-ref" href="#fig-69">图 69</a>(b) 连续细扫在 $\alpha^\star = 0.47$ 处触底 <code>13.07%</code>）。</li>
-</ul>
-</details>
-<p><a id="e18-06"></a></p>
-<h4 id="e18-06-heading">E18-06：<code>[热身 · 纸笔与实验]</code> Miipher-2 百万小时清洗预算、MeanFlowSE 1-NFE 权衡与 URGENT 指标裂谷</h4>
-<p><strong>题目</strong>：（1）用 <code>64</code> 卡满载清洗 $1{,}000{,}000$ 小时语料（忽略 I/O 开销），对比批 8 <code>Miipher-2</code>（$\mathrm{RTF} = 0.0078$）与自回归增强模型（$\mathrm{RTF} = 0.15$）的总加速器小时、64 卡墙钟天数与加速比；并延展比较流式场景下 16 步扩散精修（单步耗时 <code>2.5 ms</code>、帧移 <code>20 ms</code>）与 <code>MeanFlowSE</code> 1-NFE 单步流匹配（同单步耗时）的实时率及延迟—幻觉权衡。（2）在 6 系统 URGENT 算例中，SI-SDR 为 <code>[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]</code> dB，模拟 MOS 为 <code>[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]</code>，求 Spearman 秩相关系数 $\rho_S$。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
-<ul>
-<li><strong>提示与关键一步</strong>：算力账为 $H_{\mathrm{GPU}} = H_{\mathrm{audio}}\times\mathrm{RTF}$，墙钟天数 $= H_{\mathrm{GPU}}/(64\times 24)$；无并列秩 Spearman 公式 $\rho_S = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$。</li>
-<li><strong>最终答案</strong>：① <code>Miipher-2</code> 需 <strong><code>7,800</code></strong> 加速器小时（<strong><code>5.08</code></strong> 天），自回归模型需 <strong><code>150,000</code></strong> 加速器小时（<strong><code>97.66</code></strong> 天），加速比 <strong><code>19.23×</code></strong>。流式延展对照：16 步扩散每 <code>20 ms</code> 块需 <code>40.0 ms</code>（$\mathrm{RTF}=2.0$ 无法实时），而 <code>MeanFlowSE</code> 1-NFE 单步仅需 <code>2.5 ms</code>（$\mathrm{RTF}=0.125$ 稳落实时区）并减少多步采样漂移，但 <code>-5 dB</code> 以下仍须配内容保真抽检。② 升序秩 $r_x=[6,5,4,3,2,1]$、$r_y=[1,2,5,6,4,3]$，$\sum d_i^2 = 52$，故 $\rho_S = 1 - 52/35 = -17/35 = \mathbf{-0.4857}$——重合成改变波形相位拉低 SI-SDR 却可能提升主观听感，评测须并查 WER、相似度与盲听。</li>
-</ul>
-</details>
-<p><a id="e18-09"></a></p>
-<h4 id="e18-09-heading">E18-09：<code>[实验 · 零 GPU]</code> 双耳混淆锥（ITD / ILD）对比 4 通道 FOA 单帧无歧义定位</h4>
-<p><strong>题目</strong>：按统一坐标系与<a class="eq-ref" href="#eq-18-11">式 (18-11)</a>（$a_{\mathrm{head}} = 0.0875\,\mathrm{m},\ c = 343\,\mathrm{m/s}$），手算左前/左后/右前两组对称方位角：（A）纸笔主算组 $\phi \in \{+45^\circ, +135^\circ, -45^\circ\}$；（B）配套实验脚本 <code>chapter15_experiments.py</code> 核验组 $\phi \in \{+30^\circ, +150^\circ, -60^\circ\}$ 的 Woodworth ITD 及前后混淆差。再用 4 虚拟扬声器（<code>seed=1409</code>、<code>4096</code> 点 <code>16 kHz</code> 白噪声）对比两组角度的双耳 ILD、单声道混缩 ILD，以及 4 通道 FOA 单帧分辨前后声源的结果。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
-<ul>
-<li><strong>提示与关键一步</strong>：系数 $a_{\mathrm{head}}/c \approx 0.2551\,\mathrm{ms}$。对 <code>+45°</code> 与 <code>+135°</code>，$\alpha_{\mathrm{lat}} = \pi/4$，算得 $\tau_{\mathrm{ITD}} = 0.2551\times(\pi/4 + \sqrt{2}/2) = \mathbf{+0.3807\,\mathrm{ms}}$；对 <code>+30°</code> 与 <code>+150°</code>，$\alpha_{\mathrm{lat}} = \pi/6$，算得 $0.2551\times(\pi/6 + 0.5) = \mathbf{+0.2611\,\mathrm{ms}}$。</li>
-<li><strong>最终答案</strong>：① <strong>混淆锥验证</strong>：两组前后 ITD 差均精确为 <strong><code>0.0 ms</code></strong>；镜像右前 <code>-45°</code> 得 <strong><code>-0.3807 ms</code></strong>，<code>-60°</code> 得 <strong><code>-0.4881 ms</code></strong>。② <strong>双耳 ILD 与单声道坍缩</strong>：白噪声在 $\pm 45^\circ$ 形成精确镜像 <strong><code>+4.688 dB</code> / <code>-4.688 dB</code></strong>（<code>ch15_05/06</code> 真实女声因高频占比略低为 <code>+3.166 dB</code> / <code>-3.166 dB</code>），在脚本核验组 $\pm 30^\circ$ 形成 <strong><code>+3.766 dB</code> / <code>-3.766 dB</code></strong>；单声道混缩均归零 <strong><code>0.000 dB</code></strong>。③ <strong>4 通道 FOA 破局</strong>：借 $\operatorname{Re}(W_{\mathrm{FOA}}^* X)$ 前正后负符号与<a class="eq-ref" href="#eq-18-15">式 (18-15)</a>，单帧精准分辨 <code>[45.0°, 135.0°]</code> 与脚本组 <strong><code>[30.0°, 150.0°]</code></strong>。</li>
-</ul>
-</details>
-<p><a id="e18-14"></a></p>
-<h4 id="e18-14-heading">E18-14：<code>[系统 · 选型与实验]</code> 五大真实声学场景的前端—全模态硬约束架构选型</h4>
-<p><strong>题目</strong>：依据 §18.5.1 的硬约束与 <code>select_frontend_omni_stack</code> 的 6 级路由优先级——① 开放式耳道或 $\le 5\,\mathrm{ms}$ 走 <code>1.3 ms</code> 助听栈（场景预算须 $\ge 1.5\,\mathrm{ms}$ 预留 <code>0.2 ms</code>）；② 离线清洗走 <code>0.0 ms</code> Miipher-2；③ $\ge 4$ 麦且定位走 <code>20.0 ms</code> 空间栈；④ 单麦定位走 <code>30.0 ms</code> SING；⑤ $\ge 2$ 麦走 <code>24.0 ms</code> 线性阵列栈（<code>LINEAR_ARRAY_PLUS_OA_OMNI</code>）；⑥ 单麦实时非空间默认走 <code>32.0 ms</code> 连续 SE+OA——为五大真实场景给出选中的栈 ID、算法延迟与可行性：</p>
-<ul>
-<li>（1）开放式助听器（预算 <code>2.0 ms</code>、2 麦、需定位）；（2）远场会议室（<code>40 ms</code>、4 麦、需定位）；（3）单麦可穿戴眼镜（<code>50 ms</code>、1 麦、需定位）；（4）免提手机全双工智能体（<code>40 ms</code>、1 麦、非空间）；（5）百万小时离线语料清洗。</li>
-</ul>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
-<ul>
-<li><strong>提示与关键一步</strong>：逐场景核对麦克风数、空间定位需求、开放式耳道标记与延迟预算，若 4 麦定位预算收紧至 <code>19.99 ms</code>（低于 <code>20.0 ms</code>）可行性闸门将翻转报警。</li>
-<li><strong>最终答案</strong>：（1）<strong><code>ULTRA_LOW_LATENCY_HEARABLE</code></strong>（<code>1.3 ms &lt;= 2.0 ms</code>，可行，余 <code>0.7 ms</code>）；（2）<strong><code>FOA_OR_ARRAY_SPATIAL_OMNI</code></strong>（<code>20.0 ms &lt;= 40 ms</code>，可行）；（3）<strong><code>SING_MONAURAL_MICROSTRUCTURE</code></strong>（<code>30.0 ms &lt;= 50 ms</code>，可行）；（4）<strong><code>SINGLE_MIC_CONTINUOUS_GEN_SE_OA</code></strong>（<code>32.0 ms &lt;= 40 ms</code>，可行）；（5）<strong><code>MIIPHER2_CORPUS_CLEANER</code></strong>（<code>0.0 ms</code> 离线标记，可行，按批 8 <code>RTF = 0.0078</code> 核算吞吐）。</li>
-</ul>
-</details>
-<details class="tutorial-disclosure">
-<summary>拓展练习：相位破坏、OPD 分解、FOA 定位、SING 微结构与助听器延迟墙（共 9 题）</summary>
+<h3 id="h3-配套动手微玩具与独立习题册-e18-01-e18-14-共-14-题">配套动手微玩具与独立习题册（E18-01 ～ E18-14，共 14 题）</h3>
 <blockquote>
-<p>收录题号：<code>E18-02</code>、<code>E18-03</code>、<code>E18-05</code>、<code>E18-07</code>、<code>E18-08</code>、<code>E18-10</code> 至 <code>E18-13</code>。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>14 道零 GPU 分阶练习（E18-01 ～ E18-14）</strong>已独立迁入《卷三》配套习题册。</p>
+<ul>
+<li><strong>10 秒可听崩塌微玩具（<code>toy11</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 11</code>，亲耳对比“过度降噪空洞与 2ms 梳状滤波”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 配套习题册（14 题）</a></li>
+<li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E18-01</code> 或 <code>check ch18</code></li>
+</ul>
 </blockquote>
-<p><a id="e18-02"></a></p>
-<h4 id="e18-02-heading">E18-02：<code>[实验 · 零 GPU]</code> 先阵列后编码与独立编解码相位破坏的级联次序</h4>
-<p>沿用 <a href="#e18-01">E18-01</a> 的 4 麦 MVDR 固定权重 $\mathbf{w}_{\mathrm{MVDR}}$，设波束前各麦经独立编解码注入均匀相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，$\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$（<code>300</code> 次试验，<code>seed=1402</code>），对照<a class="eq-ref" href="#eq-18-3">式 (18-3)</a> 统计各档平均 SINR 并求 <code>60°</code> 档跌落与泄漏。</p>
-<ul>
-<li><strong>参考答案</strong>：五档平均 SINR 依次为 <strong><code>25.076</code> / <code>20.556</code> / <code>16.845</code> / <code>10.355</code> / <code>5.823 dB</code></strong>；<code>60°</code> 档 SINR 跌落 <strong><code>14.721 dB</code></strong>（目标幅值跌至 <code>0.8598</code>），泄漏功率先平均再转分贝为 <strong><code>-10.0703 dB</code></strong>（对照式 <code>18-3</code>），先转分贝再平均为 <strong><code>-12.3774 dB</code></strong>（Jensen 差 <code>2.3071 dB</code>）。</li>
-</ul>
-<p><a id="e18-03"></a></p>
-<h4 id="e18-03-heading">E18-03：<code>[实验 · 零 GPU]</code> Iwamoto OPD 正交投影分解与 AB-SDR 伪影惩罚</h4>
-<p>在 <code>16 kHz</code>、$N = 4096$ 点单位均方根谐波语音 $\mathbf{s}$ 与 <code>+3 dB</code> 白噪声 $\mathbf{n}$（<code>seed=1403</code>）上，按式 <a class="eq-ref" href="#eq-18-4">(18-4)</a>～<a class="eq-ref" href="#eq-18-6">(18-6)</a>（$\lambda_{\mathrm{art}} = 10.0$）对比原始带噪 $\mathbf{y} = \mathbf{s} + \mathbf{n}$、线性 MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$ 与非线性 SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$ 的 SDR、AB-SDR 与勾股守恒误差。</p>
-<ul>
-<li><strong>参考答案</strong>：原始带噪与线性 MVDR 伪影功率均为 <strong><code>0.0</code></strong>，<code>SDR = AB-SDR</code> 依次为 <strong><code>3.0742 dB</code></strong> 与 <strong><code>13.0302 dB</code></strong>；非线性 SE 的 <code>SNR_res = 19.1744 dB</code>、标准 <code>SDR = 11.4455 dB</code>、<code>SAR_tgt = 12.2479 dB</code>（脚本 <code>nonlin_sar_db = 12.3001 dB</code>，二者为 BSS Eval 口径差：前者分子仅计 $P_t$，后者分子计入 $P_t + P_n$），但 <code>AB-SDR</code> 骤跌至 <strong><code>2.1606 dB</code></strong>（低于原始带噪）；勾股误差 <strong><code>9.09e-13</code></strong>、最大正交误差 <strong><code>8.35e-13</code></strong>。</li>
-</ul>
-<p><a id="e18-05"></a></p>
-<h4 id="e18-05-heading">E18-05：<code>[挑战 ★ · 推导与实验]</code> 生成式增强低信噪比音素幻觉悬崖对比</h4>
-<p>在 $\mathbb{R}^4$ 单位超球面 8 个音素原型与二元语法先验（<code>60</code> 句×<code>16</code> 帧，含 <code>35%</code> 专有名词/数字跳转，<code>seed=1405</code>）上，运行 <code>chapter15_experiments.py</code> 跨 $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$ 对比判别式 MMSE、硬离散输入 SELM（强 LM 权重 <code>1.35</code>）与连续高斯似然混合 LM（权重 <code>0.45</code>）的离流形 MSE、重建 MSE、PER 与幻觉率。</p>
-<ul>
-<li><strong>参考答案</strong>：<code>-5 dB</code> 下判别式离流形 MSE 为 <strong><code>0.1271</code></strong>（重建 <code>0.1851</code>），生成式离流形 MSE 恒为 <strong><code>0.0000</code></strong>（重建 <code>0.3917</code> / <code>0.2495</code>）；SELM 在 <code>-10 / -5 dB</code> 幻觉率高达 <strong><code>58.78%</code> / <code>48.22%</code></strong>（<code>-5 dB</code> PER <code>71.15%</code>），连续混合输入压降至 <strong><code>28.56%</code> / <code>15.11%</code></strong>（<code>-5 dB</code> PER <code>50.42%</code>），并在 <code>+5 dB</code> 以 <strong><code>2.60%</code></strong> PER（<code>0.00%</code> 幻觉）反超判别式 <code>2.92%</code>（SELM 仍为 <code>26.77%</code>）。</li>
-</ul>
-<p><a id="e18-07"></a></p>
-<h4 id="e18-07-heading">E18-07：<code>[实验 · 零 GPU]</code> AmbiX（ACN/SN3D）一阶全景声有功声强 3D 定位与扩散度</h4>
-<p>按式 <a class="eq-ref" href="#eq-18-12">(18-12)</a>～<a class="eq-ref" href="#eq-18-15">(18-15)</a>（Hann 窗 STFT，<code>N_FFT=512</code>、帧移 <code>256</code>，<code>seed=1407</code>），编码自由场平面波 $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ 并求反解 3D 到达角、最大大圆角误差与扩散度；再合成 <code>24</code> 源斐波那契球面各向同性漫反射场并求扩散度。</p>
-<ul>
-<li><strong>参考答案</strong>：三组自由场反解依次为 <strong><code>(45.0°, 0.0°)</code></strong>、<strong><code>(-60.0°, 30.0°)</code></strong>、<strong><code>(135.0°, -20.0°)</code></strong>，最大角误差精确 <strong><code>0.0000°</code></strong>，扩散度均为 <strong><code>0.0000</code></strong>；<code>24</code> 源球面各向同性漫反射场实测扩散度达 <strong><code>0.9783</code></strong>（精确 <code>0.978337</code>）。</li>
-</ul>
-<p><a id="e18-08"></a></p>
-<h4 id="e18-08-heading">E18-08：<code>[挑战 ★ · 推导与实验]</code> 单声道混缩空间坍缩与独立通道编码伪扩散度公式</h4>
-<p>对 $(45^\circ, 20^\circ)$ 处 <code>16 kHz</code>、<code>0.32 s</code> 声源（<code>seed=1408</code>）编码为 AmbiX FOA，依次验证完整 4 通道定位误差、仅留 $W_{\mathrm{FOA}}$ 与 $(160^\circ, -35^\circ)$ 的 $L_2$ 差及<a class="eq-ref" href="#eq-18-16">式 (18-16)</a> Fisher 信息、4 通道均值在 $(30^\circ, 15^\circ)$ 与 $(60^\circ, 15^\circ)$ 的 $L_2$ 差，以及 $\sigma_\phi \in \{0^\circ, 20^\circ, 45^\circ, 90^\circ\}$ 独立相位抖动伪扩散度对比<a class="eq-ref" href="#eq-18-18">式 (18-18)</a>。</p>
-<ul>
-<li><strong>参考答案</strong>：完整 4 通道定位误差 <strong><code>0.0000°</code></strong>、扩散度 <code>0.0000</code>；单留 $W_{\mathrm{FOA}}$ 波形 $L_2$ 差与 Fisher 信息均精确为 <strong><code>0.0</code></strong>；<code>30°</code> 与 <code>60°</code> 四通道均值 $L_2$ 差亦为 <strong><code>0.0</code></strong>；<code>45°</code> 抖动实测伪扩散度 <strong><code>0.1864</code></strong>（理论 <code>0.1894</code>），<code>90°</code> 抖动实测 <strong><code>0.5954</code></strong>，贴合理论值 $1 - 4/\pi^2 = \mathbf{0.5947}$。</li>
-</ul>
-<p><a id="e18-10"></a></p>
-<h4 id="e18-10-heading">E18-10：<code>[挑战 ★ · 推导与实验]</code> SING 单麦物理微结构定位与窄带/电话带宽失效边界</h4>
-<p>运行 <code>chapter15_experiments.py</code> 的 <code>E18-10</code>（式 <code>18-19</code> 三凹口单麦模型，<code>seed=1410</code>，8 扇区每区 25 次共 200 次，随机基线 <code>12.5%</code>），对比 <code>16 kHz</code> 宽带（<code>15 dB</code> SNR）、电话频谱代理（<code>&lt;=3.4 kHz</code>）与 <code>1 kHz</code> 窄带纯音的命中数、准确率与平均角误差 MAE。</p>
-<ul>
-<li><strong>参考答案</strong>：宽带命中 <code>196/200</code>（准确率 <strong><code>98.0%</code></strong>，MAE <strong><code>1.57°</code></strong>）；电话频谱代理命中 <code>117/200</code>（<strong><code>58.5%</code></strong>，MAE <strong><code>39.60°</code></strong>）；<code>1 kHz</code> 纯音命中 <code>24/200</code>（<strong><code>12.0%</code></strong>，接近随机 <code>12.5%</code>，MAE <strong><code>86.40°</code></strong>）。</li>
-</ul>
-<p><a id="e18-11"></a></p>
-<h4 id="e18-11-heading">E18-11：<code>[实验 · 零 GPU]</code> $\mathrm{SO}(3)$ Wigner-D 球谐旋转等变与能量不变性检验</h4>
-<p>对 $(35^\circ, 15^\circ)$ 处 <code>2048</code> 点 AmbiX FOA 信号（<code>seed=1411</code>），按式 <a class="eq-ref" href="#eq-18-20">(18-20)</a>～<a class="eq-ref" href="#eq-18-24">(18-24)</a> 构造内禀 Z-Y-X 旋转 $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ 与 $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ 及 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$，核验正交误差、行列式、群同态误差、声强等变误差、能量/扩散度不变误差与旋转后到达角。</p>
-<ul>
-<li><strong>参考答案</strong>：正交误差 <strong><code>2.22e-16</code></strong>、行列式 <strong><code>+1.0</code></strong>、群同态误差 <strong><code>1.11e-16</code></strong>、声强相对等变误差 <strong><code>8.66e-17</code></strong>、总声能与扩散度误差均为 <strong><code>0.0</code></strong>，到达角精准旋至 <strong><code>(77.5524°, 39.8134°)</code></strong>。</li>
-</ul>
-<p><a id="e18-12"></a></p>
-<h4 id="e18-12-heading">E18-12：<code>[实验 · 零 GPU]</code> 开放式助听器的梳状滤波与 5 ms 示例预算</h4>
-<p>在 $g_d = 1.0, g_p = 0.85$ 的前馈叠加模型式 <a class="eq-ref" href="#eq-18-25">(18-25)</a>～<a class="eq-ref" href="#eq-18-27">(18-27)</a> 下，针对相对延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 手算首凹口 $f_{\mathrm{notch},0}$、凹口间距 $\Delta f$、闭区间 <code>[300, 4000] Hz</code> 内凹口数及峰谷深度 $D_{\mathrm{p2v}}$，并判断是否满足 <code>≤5 ms</code> 预算。</p>
-<ul>
-<li><strong>参考答案</strong>：五档峰谷深恒为 <strong><code>21.82 dB</code></strong>。满足预算：<code>1 ms</code>（<code>500 / 1000 Hz</code>，<strong><code>4</code></strong> 道）、<code>2 ms</code>（<code>250 / 500 Hz</code>，<strong><code>7</code></strong> 道）、<code>5 ms</code>（<code>100 / 200 Hz</code>，闭区间 <strong><code>19</code></strong> 道，严格内部 <code>18</code> 道，余量 <code>0 ms</code>）；超出预算：<code>12 ms</code>（<code>41.67 / 83.33 Hz</code>，<strong><code>44</code></strong> 道）、<code>80 ms</code>（<code>6.25 / 12.50 Hz</code>，<strong><code>296</code></strong> 道，触发 <code>≥20 ms</code> 时间标记）。</li>
-</ul>
-<p><a id="e18-13"></a></p>
-<h4 id="e18-13-heading">E18-13：<code>[挑战 ★ · 推导与实验]</code> Semantic Hearing 共享双耳实数掩码对比独立分耳掩码</h4>
-<p>在 <code>16 kHz</code>、<code>0.40 s</code>（<code>24</code> 帧 STFT，<code>seed=1413</code>）双耳鸡尾酒会中（目标 <code>+45°</code> 参考 ILD <code>+3.279 dB</code>，干扰 <code>-40°</code>，混合输入 SINR <code>-3.582 dB</code>），按式 <a class="eq-ref" href="#eq-18-28">(18-28)</a>～<a class="eq-ref" href="#eq-18-29">(18-29)</a> 对比共享掩码 $M_{\mathrm{shared}}$ 与独立分耳维纳掩码 $M_L, M_R$ 的输出 SINR、全局 ILD 误差与时频加权 ILD 畸变。</p>
-<ul>
-<li><strong>参考答案</strong>：共享实数掩码将 SINR 提至 <strong><code>+4.741 dB</code></strong>（净增 <strong><code>+8.323 dB</code></strong>），时频点加权 ILD 畸变仅 <strong><code>7.46e-8 dB</code></strong>（全局 <code>0.365 dB</code>）；独立分耳掩码虽达 <strong><code>+6.082 dB</code></strong> SINR（高 <code>1.341 dB</code>），却把时频 ILD 畸变拉偏至 <strong><code>5.238 dB</code></strong>（全局 <code>2.095 dB</code>），严重撕裂声像。</li>
-</ul>
-</details>
-<blockquote>
-<p><strong>下一章阅读导航</strong>：完成空间声学前端与生成式语音增强衔接后，进入 <strong><a href="19_embodied-av-avatars-gui-agents.html">第 19 章：具身音视频、数字人驱动与 GUI 智能体</a></strong>，将三维听觉与唇动同步接入物理世界交互。</p>
-</blockquote>
-<hr />
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
 <ol>
-<li><strong>阵列衔接与 SE–ASR 失配</strong>：Luo &amp; Mesgarani (2019), <em>Conv-TasNet</em> (<code>arXiv:1809.07454</code>); Iwamoto et al. (2022), <em>OPD</em> (<code>arXiv:2201.06685</code>); Lu et al. (2022), <em>ESPnet-SE++</em> (<code>arXiv:2207.09514</code>); Ochiai et al. (2024), <em>AB-SDR</em> (<code>arXiv:2404.14860</code>).</li>
-<li><strong>远场会议基准与低延迟增强</strong>：Schröter et al. (2023), <em>DeepFilterNet3</em> (<code>arXiv:2305.08227</code>); Vinnikov et al. (2024), <em>NOTSOFAR-1</em> (<code>arXiv:2401.08887</code>); Cornell et al. (2024), <em>CHiME-8 DASR</em> (<code>arXiv:2407.16447</code>); Wu &amp; Braun (2024), <em>Ultra-Low Latency SE</em> (<code>arXiv:2409.10358</code>).</li>
-<li><strong>判别式与线性注意力骨干</strong>：Wang et al. (2023), <em>TF-GridNet</em> (<code>arXiv:2211.12433</code>); Shin et al. (2024), <em>SepReformer</em> (<code>arXiv:2406.05983</code>); Xu et al. (2025), <em>TIGER</em> (<code>arXiv:2410.01469</code>); Li et al. (2025), <em>FLASepformer</em> (<code>arXiv:2508.19528</code>).</li>
-<li><strong>连续扩散、流匹配与单步修复</strong>：Sawata et al. (Sony AI, 2023), <em>Diffiner</em> (<code>arXiv:2210.17287</code>); Wang et al. / Lee et al. (2025), <em>FlowSE</em> (<code>arXiv:2505.19476</code>, <code>arXiv:2508.06840</code>); Melechovsky et al. (2025), <em>SonicMaster</em> (<code>arXiv:2508.03448</code>); Wang et al. (2025), <em>MeanFlowSE</em> (<code>arXiv:2509.23299</code>).</li>
-<li><strong>生成式语音大模型、语料清洗与 URGENT</strong>：Wang et al. (2024), <em>SELM</em> (<code>arXiv:2312.09747</code>); Kang et al. (2025), <em>LLaSE-G1</em> (<code>arXiv:2503.00493</code>); Karita et al. (DeepMind, 2025), <em>Miipher-2</em> (<code>arXiv:2505.04457</code>); Yan et al. (Alibaba, 2025), <em>UniSE</em> (<code>arXiv:2510.20441</code>); Rong et al. (NJU, 2026), <em>UniPASE</em> (<code>arXiv:2604.14606</code>); Zhang et al. (2025–2026), <em>URGENT Challenges</em> (<code>arXiv:2506.01611</code>, <code>arXiv:2505.23212</code>, <code>arXiv:2601.13531</code>).</li>
-<li><strong>空间声学标准、双耳与可穿戴听觉</strong>：AES (2022), <em>AES69-2022 (SOFA 2.1)</em>; Veluri et al. (2023), <em>Semantic Hearing</em> (<code>arXiv:2311.00320</code>); Mishra, Roy et al. (2025), <em>SING</em> (<code>arXiv:2504.08907</code>).</li>
-<li><strong>空间音频大模型与 DCASE Stereo SELD</strong>：Zheng et al. (2024), <em>Spatial-AST &amp; BAT</em> (<code>arXiv:2402.01591</code>); Tang et al. (2024), <em>Can LLMs Understand Spatial Audio?</em> (<code>arXiv:2406.07914</code>); Devnani et al. (2024), <em>ELSA</em> (<code>arXiv:2409.11369</code>); Shimada et al. (2025), <em>DCASE 2025 Stereo SELD</em> (<code>arXiv:2507.12042</code>); Jiang et al. (2025), <em>Sci-Phi</em> (<code>arXiv:2510.05542</code>); Zhu et al. (2026), <em>Spatial-Omni</em> (<code>arXiv:2606.10738</code>); Wang et al. (2026), <em>SAID: Semantic Acoustic Imaging</em> (<code>arXiv:2609.31492</code>); Luo et al. (2026), <em>SAIL</em> (<code>arXiv:2609.34347</code>); Xiaomi Research (2026), <em>MiDashengLM-Spatial</em> (<code>arXiv:2610.11156</code>，代码与权重 Apache-2.0，训练数据以各自上游许可为准); Kim et al. (2026), <em>HLR-LLM</em> (<code>arXiv:2610.21588</code>).</li>
-<li><strong>空间音频生成与动态评测</strong>：Leng et al. (2022), <em>BinauralGrad</em> (<code>arXiv:2205.14807</code>); Sun et al. (2024), <em>SpatialSonic</em> (<code>arXiv:2410.10676</code>); Liu et al. (2025), <em>OmniAudio</em> (<code>arXiv:2504.14906</code>); Liang et al. (Meta, 2025), <em>BinauralFlow</em> (<code>arXiv:2505.22865</code>); Chen et al. (2025), <em>SAVVY</em> (<code>arXiv:2506.05414</code>); Xie et al. / Lin et al. (Meta, 2025–2026), <em>Directional Multi-Talker LLMs</em> (<code>arXiv:2506.14973</code>, <code>arXiv:2602.07211</code>); Chen et al. (2026), <em>Audible World Models</em> (<code>arXiv:2609.38444</code>); <em>MovingListenerBench</em> (<code>arXiv:2612.19604</code>).</li>
+<li><strong>姊妹书与 SE–ASR 衔接</strong>：姊妹书《麦克风阵列信号处理》第 4～9、14、15、18 章；Iwamoto et al. (2022), <em>OPD</em> (<code>arXiv:2201.06685</code>); Ochiai et al. (2024), <em>AB-SDR</em> (<code>arXiv:2404.14860</code>); Wu &amp; Braun (2024), <em>Ultra-Low Latency SE</em> (<code>arXiv:2409.10358</code>).</li>
+<li><strong>生成式语音增强、单步流匹配与 URGENT</strong>：SELM (<code>arXiv:2312.09747</code>); LLaSE-G1 (<code>arXiv:2503.00493</code>); Miipher-2 (<code>arXiv:2505.04457</code>); MeanFlowSE (<code>arXiv:2509.23299</code>); URGENT Challenges (<code>arXiv:2506.01611</code>, <code>2601.13531</code>).</li>
+<li><strong>空间声学、双耳与空间音频大模型</strong>：Semantic Hearing (<code>arXiv:2311.00320</code>); Spatial-AST (<code>arXiv:2402.01591</code>); ELSA (<code>arXiv:2409.11369</code>); SING (<code>arXiv:2504.08907</code>); DCASE 2025 Stereo SELD (<code>arXiv:2507.12042</code>); MiDashengLM-Spatial (<code>arXiv:2610.11156</code>); 完整 SE 与空间大模型年份谱系、基准与许可清册见<a href="../site/ecosystem.html">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="17_continuous-and-diffusion-audio-lm.html">← 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
     </footer>
   </main>
   </div>
@@ -1809,5 +834,8 @@ $$</p>
 <script defer src="assets/glossary_data.js"></script>
 <script defer src="assets/site.js"></script>
 <script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+
+<script>(function(){const ids={"e18-01": "ex18_spatial-array-enhancement-bridge.html#e18-01", "e18-02": "ex18_spatial-array-enhancement-bridge.html#e18-02", "e18-03": "ex18_spatial-array-enhancement-bridge.html#e18-03", "e18-04": "ex18_spatial-array-enhancement-bridge.html#e18-04", "e18-05": "ex18_spatial-array-enhancement-bridge.html#e18-05", "e18-06": "ex18_spatial-array-enhancement-bridge.html#e18-06", "e18-07": "ex18_spatial-array-enhancement-bridge.html#e18-07", "e18-08": "ex18_spatial-array-enhancement-bridge.html#e18-08", "e18-09": "ex18_spatial-array-enhancement-bridge.html#e18-09", "e18-10": "ex18_spatial-array-enhancement-bridge.html#e18-10", "e18-11": "ex18_spatial-array-enhancement-bridge.html#e18-11", "e18-12": "ex18_spatial-array-enhancement-bridge.html#e18-12", "e18-13": "ex18_spatial-array-enhancement-bridge.html#e18-13", "e18-14": "ex18_spatial-array-enhancement-bridge.html#e18-14"};function check(){const raw=location.hash.slice(1);if(!raw)return;let key=raw;try{key=decodeURIComponent(raw);}catch(_){}if(!Object.prototype.hasOwnProperty.call(ids,key))return;const hit=ids[key],dest=hit.includes('#')||hit.endsWith('.html')?new URL(hit,location.href).href:'#'+hit;location.replace(dest);}check();window.addEventListener('hashchange',check);})();</script>
 </body>
 </html>

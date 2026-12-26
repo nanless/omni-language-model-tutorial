@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="6dc64601d901">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
-<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -31,135 +32,123 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-25</p>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">
-<li><a href="index.html#course-cases">4 Counterexample Auditions &amp; 139 Bundled WAVs Map</a></li>
-<li><a href="ecosystem.html">Ecosystem &amp; 3-Track Cost Workbench</a></li>
-<li><a href="glossary.html">Interactive Glossary &amp; Symbol Disambiguation</a></li>
-</ul>
-<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
-<li><a href="index.html">Overview &amp; Navigation</a>
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
 </li>
-<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
 </li>
-</ul>
-<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
-<li><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
 </li>
-<li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
 </li>
-<li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 </li>
-<li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
 </li>
-</ul>
-<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
-<li><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
 </li>
-<li><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
 </li>
-<li><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
 </li>
-<li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
 </li>
-<li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
-</ul>
-<div class="nav-part">Part III: Real-Time Full-Duplex Dialogue &amp; End-to-End Voice Agents</div><ul class="nav-list">
-<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-</ul>
-<div class="nav-part">Part IV: Data Engineering, Multimodal Alignment &amp; Audio RL</div><ul class="nav-list">
-<li><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
 </li>
-<li><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
 </li>
-</ul>
-<div class="nav-part">Part V: Production Serving, Evaluation Sign-Off &amp; Safety Governance</div><ul class="nav-list">
-<li><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
-<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
 </li>
-</ul>
-<div class="nav-part">Part VI: Frontier Architectures &amp; Cross-Disciplinary Extensions</div><ul class="nav-list">
-<li><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
 </li>
-<li><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
 </li>
-<li><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
 </li>
-<li><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
 </li>
-</ul>
-<div class="nav-part">Appendices &amp; On-Demand Reference</div><ul class="nav-list">
-<li><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
 </li>
-<li><a href="22_appendix-guide.html" class="active">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html" class="active">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
 <ul class="toc-sub">
 <li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
-<li><a href="#sec-22-1">22.1 Reading-Route Pointer, 26-Document Assets, omni_lab.py &amp; Oral Gate Checks</a></li>
-<li><a href="#sec-22-1-1">22.1.1 26 Main Documents, 8 Source Handbooks &amp; Unified CLI scripts/omni_lab.py</a></li>
-<li><a href="#sec-22-1-2">22.1.2 Six Oral Gate-Promotion Self-Checks</a></li>
-<li><a href="#sec-22-2">22.2 Speech, Audio, and Omni Field Landscape Map (2020–2026)</a></li>
-<li><a href="#sec-22-2-1">22.2.1 Top Academic Conferences and Journals Navigation Map</a></li>
-<li><a href="#sec-22-2-2">22.2.2 Authoritative Benchmarks and Evaluation Ecosystem (Matched Anchors)</a></li>
-<li><a href="#sec-22-2-3">22.2.3 2020–2026 Evolution Timeline</a></li>
-<li><a href="#sec-22-2-4">22.2.4 Five-Tier Open-Source License Policy &amp; Commercial API Compliance (Single-Source Index)</a></li>
-<li><a href="#sec-22-2-5">22.2.5 Curated Primary Reading List (37 Essential Papers Across 7 Tracks)</a></li>
-<li><a href="#sec-22-3">22.3 Six-Layer End-to-End Voice &amp; Omni Fault Triage Tree (Symptom → Root Cause → Probe → Fix)</a></li>
-<li><a href="#sec-22-3-1">22.3.1 Quantitative Triage Criterion Equations (Synchronized with Ch 18/19 Notation)</a></li>
-<li><a href="#sec-22-3-2">22.3.2 Six-Layer Voice &amp; Omni Production Triage Matrix (24 Recurring Outages)</a></li>
-<li><a href="#sec-22-3-3">22.3.3 Four-Step On-Call Protocol &amp; Upstream Preemption Thresholds</a></li>
-<li><a href="#sec-22-4">22.4 Twelve Cross-Chapter Engineering Diagnostics &amp; Capstone Blueprint (E22-01–E22-12)</a></li>
-<li><a href="#sec-22-4-1">22.4.1 Layer 1–Layer 3 Cross-Chapter Diagnostics (E22-01–E22-06)</a></li>
-<li><a href="#sec-22-4-2">22.4.2 Layer 4–Layer 6 Cross-Chapter Diagnostics (E22-07–E22-12)</a></li>
-<li><a href="#sec-22-4-3">22.4.3 Layer-1 End-to-End Capstone Blueprint &amp; Four-Red-Lines Grading Rubric (Linked to HB-07)</a></li>
+<li><a href="#sec-22-1">22.1 Three Guided Tracks &amp; Unified CLI Command Card</a></li>
+<li><a href="#sec-22-1-1">22.1.1 Unified Semantic CLI scripts/omni_lab.py</a></li>
+<li><a href="#sec-22-1-2">22.1.2 Six Oral Gate Self-Checks</a></li>
+<li><a href="#sec-22-2">22.2 Single-Source Ecosystem Dashboard, Benchmarks &amp; Reading List</a></li>
+<li><a href="#sec-22-3">22.3 Six-Layer Fault Triage Tree (Symptom → Root Cause → Probe → Fix)</a></li>
+<li><a href="#sec-22-3-1">22.3.1 Core Quantitative Triage Equations (Synced with Ch 18/19)</a></li>
+<li><a href="#sec-22-3-2">22.3.2 Master Six-Layer Production Fault Table (24 Recurring Failure Modes)</a></li>
+<li><a href="#sec-22-3-3">22.3.3 Four-Step On-Call Protocol &amp; Upstream Preemption Gates</a></li>
+<li><a href="#sec-22-4">22.4 Cross-Chapter Diagnostic Workbook (Standalone Volume III)</a></li>
 </ul>
 </li>
-<li><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
 </ul>
-<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
-<li><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
-<li><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
-<li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
-<li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
-<li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a></li>
-<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
-</ul>
-<div class="nav-part">Full Browser Labs (6)</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ Bitrate-Distortion</a></li>
-<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
-<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
-<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</a></li>
-<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
-</ul>
-<div class="nav-part">Chapter Micro-Simulators (8)</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en">Sim-01 · Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Rotation</a></li>
-<li><a href="../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en">Sim-02 · HTK/Slaney Mel Filterbanks &amp; Dilated Conv Receptive Field</a></li>
-<li><a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en">Sim-04 · CTC Path Collapse &amp; RNN-T / TDT 2D Lattice DP Lab</a></li>
-<li><a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09 · Temperature Domain Mixing, Text-Replay ODE &amp; DPO vs SimPO Length Bias</a></li>
-<li><a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en">Sim-12 · Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</a></li>
-<li><a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13 · Three-Gen Watermarks, McAdams Anonymization &amp; Global Compliance Audit</a></li>
-<li><a href="../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en">Sim-14 · Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization &amp; σ-VAE Band Lab</a></li>
-<li><a href="../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en">Sim-16 · ITU-R BT.1359 Lip-Sync Perceptor &amp; Embodied Voice E-Stop Clearance Lab</a></li>
-</ul>
-</nav></details>
+</div></nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Labs</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">Full Browser Labs (6)</div><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">Chapter Micro-Simulators (8)</div><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Rotation</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney Mel Filterbanks &amp; Dilated Conv Receptive Field</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC Path Collapse &amp; RNN-T / TDT 2D Lattice DP Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">Temperature Domain Mixing, Text-Replay ODE &amp; DPO vs SimPO Length Bias</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">Three-Gen Watermarks, McAdams Anonymization &amp; Global Compliance Audit</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization &amp; σ-VAE Band Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 Lip-Sync Perceptor &amp; Embodied Voice E-Stop Clearance Lab</span></a></div></details><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a><a class="topnav-lang" href="../site/22_appendix-guide.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="Toggle beginner concise mode">Beginner</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/22_appendix-guide.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</span>
@@ -168,13 +157,12 @@ window.MathJax = {
         <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    <div class="beginner-banner" role="status"><span>Beginner concise mode active: advanced proofs and extended readings are hidden.</span><button type="button" class="page-tool-btn" data-toggle-beginner>Show full derivations</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
-      <h1>Appendix B: Study Paths, Field Map, Six-Layer Fault Triage &amp; Capstone</h1>
-<p>Mastering omni-modal, speech, and audio language models alongside real-time voice agents rarely works by reading linearly from page one to the end. Traditional DSP engineers know Fourier transforms and acoustic echo cancellation well, yet often stall on grouped-query attention, RL policy ratios, and multi-stream delay patterns. Conversely, text-only LLM engineers know scaled dot-product attention and memory rooflines, yet stumble over Bluetooth HFP narrowband cutoff, vocoder checkerboard aliasing, and full-duplex barge-in rollback.</p>
-<p>This appendix serves learners, algorithm researchers, and on-call engineers as an <strong>asset directory, six-layer fault triage manual, and capstone blueprint</strong>. §22.1 links back to the canonical reading-route hub (<code>00_overview.md</code>) while indexing all 26 core documents, 8 source handbooks, the <code>omni_lab.py</code> unified CLI, and oral gate checks; §22.2 maps top venues, benchmarks, seven-year waves, five-tier licensing, and 37 primary papers; §22.3 builds our <strong>first-minute quick-capture card and six-layer fault triage tree</strong> unifying three-tier V2V latency and ITU-R BT.1359 / EBU R37 AV sync; and §22.4 provides 12 cross-chapter diagnostics (<code>E22-01</code>–<code>E22-12</code>) plus our Layer-1 capstone specification and Four-Red-Lines rubric linked directly to <code>HB-07</code>.</p>
+      <h1>Appendix B: Track Picker Card &amp; Six-Layer Fault Triage Tree</h1>
+<p>This appendix is a desk-side <strong>track picker and fault-triage pocket card</strong>. Spend one minute in §22.1 picking the shortest path among three Guided Tracks before you start reading, or spend one minute in §22.3 walking the six-layer triage tree when production alarms fire. Static field timelines, venue tables, and paper lists now live in the interactive <a href="../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> (§22.2).</p>
 <blockquote>
-<p><strong>Zero-GPU Triage Engine &amp; Decoupled CLI</strong>: All six-layer attribution rules and 12 cross-chapter diagnostics are implemented in pure NumPy in <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> and cleanly decoupled via <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> into <strong>12 chapter diagnostic exercises (<code>--exercise E22-01..E22-12</code>)</strong> and <strong>8 on-call triage cards (<code>--triage-card C01..C08</code>)</strong>, all wired into the unified CLI <a href="../scripts/omni_lab.py"><code>scripts/omni_lab.py</code></a> (<code>list / run / audio</code>) that abstracts away underlying package names.</p>
+<p><strong>Zero-GPU Triage Engine &amp; Decoupled CLI</strong>: Every six-layer attribution rule and all 12 cross-chapter diagnostics are implemented in pure NumPy in <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>. <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> decouples them into <strong>12 chapter diagnostic exercises (<code>--exercise E22-01..E22-12</code>)</strong> and <strong>8 on-call triage cards (<code>--triage-card C01..C08</code>)</strong>, all wired into the unified CLI <a href="../scripts/omni_lab.py"><code>scripts/omni_lab.py</code></a>.</p>
 </blockquote>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
@@ -188,169 +176,106 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td>Track Picker, 26-Doc &amp; 8-Handbook Map, <code>omni_lab.py</code> &amp; Oral Quiz (<a href="#sec-22-1">§22.1</a>)</td>
-<td>—</td>
-<td>—</td>
-<td><code>omni_lab.py list --lang en</code></td>
-</tr>
-<tr>
-<td>2020–2026 Venues, Benchmarks, 5-Tier Licenses &amp; 37 Primary Papers (<a href="#sec-22-2">§22.2</a>)</td>
+<td>Three Guided Tracks, <code>omni-lab</code> commands &amp; oral gate checks (<a href="#sec-22-1">§22.1</a>)</td>
 <td>—</td>
 <td>Lab 5</td>
-<td><a href="#e22-01"><code>E22-01</code></a>–<a href="#e22-04"><code>E22-04</code></a></td>
+<td><code>omni_lab.py doctor / toy / check</code></td>
 </tr>
 <tr>
-<td>First-Minute Quick Card &amp; Six-Layer Triage Tree (Symptom→Cause→Probe→Fix, <a href="#sec-22-3">§22.3</a>)</td>
+<td>Single-source ecosystem dashboard, benchmarks &amp; papers (<a href="#sec-22-2">§22.2</a>)</td>
+<td>—</td>
+<td><a href="../site_en/ecosystem.html">Ecosystem Dashboard</a></td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+</tr>
+<tr>
+<td>First-minute quick card &amp; six-layer triage tree (<a href="#sec-22-3">§22.3</a>)</td>
 <td><a class="eq-ref" href="#eq-22-1">Eq. (22-1)</a>–<a class="eq-ref" href="#eq-22-8">Eq. (22-8)</a></td>
 <td><a class="fig-ref" href="#fig-141">Fig. 141</a>, <a class="fig-ref" href="#fig-84">Fig. 84</a>, Lab 4</td>
 <td><code>--triage-card C01..C08</code></td>
 </tr>
 <tr>
-<td>12 Cross-Chapter Diagnostics &amp; Capstone Architecture Blueprint (<a href="#sec-22-4">§22.4</a>)</td>
+<td>12 cross-chapter diagnostics standalone workbook (<a href="#sec-22-4">§22.4</a>)</td>
 <td><a class="eq-ref" href="#eq-22-1">Eq. (22-1)</a>–<a class="eq-ref" href="#eq-22-8">Eq. (22-8)</a></td>
-<td><a class="fig-ref" href="#fig-84">Fig. 84</a>, Lab 6</td>
-<td><code>--exercise E22-01..12</code></td>
+<td><a class="fig-ref" href="#fig-84">Fig. 84</a></td>
+<td><a href="ex22_appendix-guide.html#e22-01"><code>E22-01</code></a>–<a href="ex22_appendix-guide.html#e22-12"><code>E22-12</code></a></td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-22-1">22.1 Reading-Route Pointer, 26-Document Assets, <code>omni_lab.py</code> &amp; Oral Gate Checks</h2>
-<p>The canonical weekly schedules for all 26 documents live in Section 3 of <strong><a href="index.html">Overview &amp; Navigation</a></strong> (Tracks A–D and the <code>Gate 1A → 1B → 2a → 2b → Gate 3</code> prerequisite graph). Use this <strong>1-Minute Track Picker Card</strong> to jump straight in:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Learner Profile &amp; Goal / Recommended Track (Details in 00_overview.md §3))"><table>
+<h2 id="sec-22-1">22.1 Three Guided Tracks &amp; Unified CLI Command Card</h2>
+<p>Detailed week-by-week schedules for all 26 core documents live in Section 3 of <a href="00_overview.html">Overview &amp; Navigation</a> and <a href="../docs/learning-path.md"><code>docs/learning-path.md</code></a>. The card below distills them into <strong>three Guided Tracks</strong> so you can pick mandatory chapters and skip-able modules in one minute:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Guided Track / Target Reader)"><table>
 <thead>
 <tr>
-<th scope="col">Learner Profile &amp; Goal</th>
-<th scope="col">Recommended Track (Details in <code>00_overview.md</code> §3)</th>
-<th scope="col">Priority Starting Chapters</th>
-<th scope="col">Typical Ramp-Up</th>
+<th scope="col">Guided Track</th>
+<th scope="col">Target Reader</th>
+<th scope="col">Required Spine &amp; Hands-On Work</th>
+<th scope="col">Skip on First Pass</th>
+<th scope="col">Timeline &amp; Deliverable</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Product Architect / Executive Overview</strong></td>
-<td><strong>Track A (Weekend Architecture Sprint)</strong></td>
-<td><code>00a</code> → Ch 0 (Gate 1A) → Ch 1, 9–10, <code>11.2</code>, <code>14.2–14.3</code>, 15</td>
-<td><code>6–8 hours</code></td>
+<td><strong>Track 1 · 14-Day Core Sprint (<code>Omni-Mini</code>)</strong></td>
+<td>Beginners, cross-domain learners, architects</td>
+<td><a href="00_overview.html#omni-mini-14d">Overview</a> → <a href="00a_quickstart.html">00a Quickstart</a> → <a href="00_math-foundations.html">Ch 0–3</a> (signals &amp; codecs) → <a href="06_multistream-omni-architectures.html">Ch 6</a> (multi-stream) → <a href="09_full-duplex-dialogue.html">Ch 9</a> (full-duplex) → <a href="15_evaluation-benchmarks-selection.html">Ch 15</a> (eval red lines); 1 <code>omni-lab toy</code> per day</td>
+<td>All <code>[★★]</code> sections, collapsed proofs, Ch 17–20, App C</td>
+<td><code>14 days</code>: run 12 audible failure toys and read full omni architectures</td>
 </tr>
 <tr>
-<td><strong>Beginner / Speech Systems Engineer</strong></td>
-<td><strong>Track B (Core Spine Track)</strong></td>
-<td>Ch 0–16 core spine → <code>HB-07</code></td>
-<td><code>~6 weeks</code></td>
+<td><strong>Track 2 · Voice Agent &amp; Serving Engineering</strong></td>
+<td>Backend, RTC, text-LLM-to-speech, edge engineers</td>
+<td><code>00a</code> → acoustic section of <a href="00_math-foundations.html">Ch 0</a> → <a href="01_problem-definition.html">Ch 1</a> → <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (OLA/bitrate) → <a href="09_full-duplex-dialogue.html">Ch 9–10</a> (duplex/AEC/cost) → <a href="14_streaming-serving-edge.html">Ch 14</a> (serving/quant) → <a href="#sec-22-3">§22.3</a> triage tree → <a href="../workshops/README.md"><code>workshops/01..04/</code></a> &amp; <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></td>
+<td>Full discrete diffusion &amp; RL proofs; large-scale data crawling</td>
+<td><code>1–3 weeks</code>: ship sub-400 ms WebRTC Voice Agent, mixed quantization &amp; on-call triage</td>
 </tr>
 <tr>
-<td><strong>DSP or Text-LLM Background</strong></td>
-<td><strong>Track C (Dual-Background Fast Track)</strong></td>
-<td>Target Ch 3, 5–6, 9–14 directly (DSP adds Ch 18; LLM adds Ch 1–2) → <code>HB-07</code></td>
-<td><code>2–4 weeks</code></td>
-</tr>
-<tr>
-<td><strong>Researcher / Technical Lead</strong></td>
-<td><strong>Track D (Frontier Research Track)</strong></td>
-<td>Full spine + Ch 17–20 + App C + <code>HB-06</code></td>
-<td><code>10–14 weeks</code></td>
+<td><strong>Track 3 · Research &amp; Frontier Deep Dive</strong></td>
+<td>Graduate students, speech &amp; omni researchers</td>
+<td>Full spine <a href="00_math-foundations.html">Ch 0–16</a> (including <a href="11_data-engineering-and-multimodal-pretraining.html">Ch 11–13</a> data, SFT &amp; audio RL) → frontier <a href="17_continuous-and-diffusion-audio-lm.html">Ch 17–20</a> (diffusion, arrays, embodied, clinical) → <a href="23_appendix-advanced-math.html">App C</a> Gate-3 proofs → <a href="research/index.html">HB-01–HB-06</a></td>
+<td>Pick one focus area inside Ch 17–20 on first pass</td>
+<td><code>6–12 weeks</code>: bridge Gate-3 proofs to multi-GPU <code>ms-swift</code> / <code>verl-omni</code> runs</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-22-1-1">22.1.1 26 Main Documents, 8 Source Handbooks &amp; Unified CLI <code>scripts/omni_lab.py</code></h3>
 <blockquote>
-<p><strong>Canonical Repository Asset Baseline (2026-12-25 Freeze)</strong>: <strong>26</strong> main monograph documents (Overview, Quickstart, Chapters 0–20, and Appendices A–C), <strong>8</strong> Layer-2 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>268</strong> pinned upstream open-source repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>: 259 GitHub + 9 Hugging Face), <strong>18</strong> real audio master sources + <strong>9</strong> standalone LibriVox clips + <strong>18</strong> suites of <strong>112</strong> deterministic mechanism-verification WAVs, <strong>169</strong> bilingual figures (99 quant + 70 concept) plus <strong>39</strong> pairs of chapter instructional SVGs, <strong>99</strong> JSON verification reports, <strong>36</strong> pure-NumPy kernels, <strong>338</strong> runnable exercises, and <strong>14</strong> offline interactive tools (6 integrated labs + 8 chapter micro-simulators).</p>
-<p><strong>Math, Evidence &amp; Compiled Publication Baseline</strong>: <strong>485</strong> standard numbered equations (+ <strong>3</strong> grouped multi-tag blocks in Ch. 15, <strong>488</strong> real <code>\tag</code> display blocks), <strong>831</strong> active papers (including <strong>802</strong> supplemental readings), <strong>1,211</strong> benchmark fields, <strong>1,070</strong> evidence locks, <strong>7</strong> apples-to-apples SOTA matrices, <strong>29</strong> license traps (<code>L01–L29</code>), and thousand-page bilingual compiled PDFs (bundling complete multi-level outline bookmarks and offline vector math each; exact page counts, file sizes, and verification metadata for the current build live in <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/README_EN.md"><code>README_EN.md</code></a> and <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/docs/pdf-reading-check-en.md"><code>docs/pdf-reading-check-en.md</code></a>).</p>
+<p><strong>Four Traps for Text-Only LLM Engineers Moving to Speech</strong>: (1) <strong>Normalization phantoms</strong>—different ASR normalizers swing WER wildly while clean WER hides tone and emotion collapse (<code>E21-15</code>, Ch 15). (2) <strong>Window-inflated RTF</strong>—streaming $\mathrm{RTF}$ must divide by new hop $D_{\mathrm{hop}}$, never overlapping window $D_{\mathrm{win}}$ (<code>E21-08</code>). (3) <strong>Frame-rate KV explosion</strong>—a 15-minute <code>50 Hz</code> dialogue takes <code>5.49 GiB</code> per stream (<code>E22-06</code>). (4) <strong>Voice tax and forgetting</strong>—audio SFT without <code>15%–50%</code> text replay or backbone decoupling degrades text reasoning (Ch 11–12).</p>
 </blockquote>
-<p><strong>Unified Semantic CLI (<code>scripts/omni_lab.py</code>)</strong>: Because several chapters evolved past their original code package numbers (for example, Chapter 6 maps to <code>ch04</code> and Chapter 14 maps to <code>ch13</code>), invoke experiments by current chapter number, exercise ID, or triage card via <code>omni_lab.py</code>:</p>
-<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py list --lang en                 # List 26 chapters &lt;-&gt; packages &lt;-&gt; exercise prefixes &lt;-&gt; audio suites
-.venv/bin/python scripts/omni_lab.py run ch14 --list --lang en      # List all runnable exercises for Chapter 14 by current chapter number
-.venv/bin/python scripts/omni_lab.py run E22-09 --trace --lang en   # Run Appendix B Exercise 9 directly with step-by-step trace
-.venv/bin/python scripts/omni_lab.py run C01 --trace --lang en      # Run On-Call Triage Card C01 (L1 echo &amp; 3.4 kHz fricative wall)
-.venv/bin/python scripts/omni_lab.py audio all --lang en            # List all 18 suites (112 WAVs); pass ch14 for single-chapter guide
+<h3 id="sec-22-1-1">22.1.1 Unified Semantic CLI <code>scripts/omni_lab.py</code></h3>
+<p>Regardless of how underlying legacy package numbers map to chapters, run all study checks, audible toys, student fill-ins, and triage cards through <code>scripts/omni_lab.py</code> (installed as <code>omni-lab</code>):</p>
+<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor               # 10 s check of Python/NumPy, master WAVs &amp; 12 micro-toys
+.venv/bin/python scripts/omni_lab.py toy 02               # Run single-file audible collapse toy (01..12; --in WAV / --student)
+.venv/bin/python scripts/omni_lab.py check --progress     # Track student TODO progress (or check E22-09 / ch14)
+.venv/bin/python scripts/omni_lab.py workshop smoke       # Zero-GPU smoke test across all 17 checks in workshops/01..04
+.venv/bin/python scripts/omni_lab.py run C01 --trace      # Run on-call triage card C01..C08 (or run E22-09 --trace)
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang en # Print blind-listening guide (use `labs` for all 14 browser tools)
 </code></pre>
-<p>All 26 core documents, prerequisite gates, current exercise prefixes, and all 14 interactive tools grouped into six modules (see the full <a href="../assets/readme/lab/README_EN.md">Interactive Tools Index</a>):</p>
-<ul>
-<li><strong>Module 1 · Onboarding &amp; Math Bedrock</strong> (Zero-Barrier → Gate 1A): <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Ch 0</a> (Gates 1A–1B), <a href="01_problem-definition.html">Ch 1</a>; paired with <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en">Sim-01</a>, <code>quickstart</code>, and <code>E00</code>–<code>E01</code>.</li>
-<li><strong>Module 2 · Front-Ends, Codecs &amp; Omni Backbones</strong> (Gate 1B → 2b): <a href="02_acoustic-frontends-ssl.html">Ch 2</a> (Front-Ends/SSL), <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (Codecs), <a href="06_multistream-omni-architectures.html">Ch 6</a> (Multi-Stream Backbones); paired with <a href="../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en">Sim-02</a>, <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>, and <code>E02</code>, <code>E03</code>, <code>E06</code>.</li>
-<li><strong>Module 3 · Core Speech &amp; Audio-Visual Tasks</strong> (Gate 2b): <a href="04_asr-translation-speaker.html">Ch 4</a> (ASR/S2ST), <a href="05_tts-speech-generation.html">Ch 5</a> (TTS/Cloning), <a href="07_audio-understanding-reasoning.html">Ch 7</a> (Understanding/Reasoning), <a href="08_music-sfx-av-generation.html">Ch 8</a> (Music/SFX/AV); paired with <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en">Sim-04</a>, <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a>, and <code>E04</code>, <code>E05</code>, <code>E07</code>, <code>E08</code>.</li>
-<li><strong>Module 4 · Full-Duplex Dialogue &amp; Real-Time Voice Agents</strong> (Gate 2b): <a href="09_full-duplex-dialogue.html">Ch 9</a> (Full-Duplex), <a href="10_voice-agent-engineering.html">Ch 10</a> (Voice Agents &amp; Economics); paired with <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> and <code>E09</code>–<code>E10</code>.</li>
-<li><strong>Module 5 · Data Engineering, Post-Training Alignment, Serving &amp; Evaluation</strong> (Gate 2b + 3): <a href="11_data-engineering-and-multimodal-pretraining.html">Ch 11</a> (Data/Pretraining), <a href="12_multimodal-sft-and-preference.html">Ch 12</a> (Multimodal SFT &amp; Offline Preference), <a href="13_audio-reinforcement-learning.html">Ch 13</a> (Online Audio RL &amp; Duplex Alignment), <a href="14_streaming-serving-edge.html">Ch 14</a> (Serving/Quantization), <a href="15_evaluation-benchmarks-selection.html">Ch 15</a> (Four Red Lines/Selection); paired with <a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09</a>, <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en">Sim-12</a>, and <code>E11</code>–<code>E15</code>.</li>
-<li><strong>Module 6 · Five Frontier Extensions &amp; Three Appendices</strong> (Gate 3 on-demand): <a href="16_safety-watermarking-privacy.html">Ch 16</a> (Safety &amp; Watermarking), <a href="17_continuous-and-diffusion-audio-lm.html">Ch 17</a> (Continuous/Diffusion), <a href="18_spatial-array-enhancement-bridge.html">Ch 18</a> (Spatial Arrays), <a href="19_embodied-av-avatars-gui-agents.html">Ch 19</a> (Avatars &amp; Embodied AV), <a href="20_clinical-neuro-and-scientific-acoustics.html">Ch 20</a> (Clinical, Neural &amp; Scientific Acoustics), <a href="21_appendix-symbols-math.html">App A</a> / App B / <a href="23_appendix-advanced-math.html">App C</a>; paired with <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13</a>, <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en">Sim-14</a>, <a href="../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en">Sim-16</a>, <code>E16</code>–<code>E20</code>, <code>E21</code>–<code>E23</code>, and <code>C01</code>–<code>C08</code>.</li>
-</ul>
-<p>The table below binds all <strong>8 Layer-2 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> to their study milestones:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Handbook &amp; Direct Link / Trigger Milestone)"><table>
-<thead>
-<tr>
-<th scope="col">Handbook &amp; Direct Link</th>
-<th scope="col">Trigger Milestone</th>
-<th scope="col">Curated Upstream Repos &amp; Production Content</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong><a href="research/index.html">HB-00</a></strong> (Index &amp; Taxonomy)</td>
-<td>Onboarding &amp; planning</td>
-<td>268-repo 9-category master index, 5-tier license policy &amp; setup baseline</td>
-</tr>
-<tr>
-<td><strong><a href="research/01_codecs_and_tokenizers.html">HB-01</a></strong> (Front-Ends &amp; Codecs)</td>
-<td>After Chapters 2–3</td>
-<td>Mimi, S3, Qwen-TTS-12Hz, DualCodec, NeuCodec &amp; vocoder axis layouts</td>
-</tr>
-<tr>
-<td><strong><a href="research/02_asr_tts_and_omni_models.html">HB-02</a></strong> (Understanding &amp; Generation)</td>
-<td>After Chapters 4–8</td>
-<td>Qwen3-ASR/Omni, FunASR, CosyVoice 3, F5-TTS, SAM Audio &amp; LTX-2</td>
-</tr>
-<tr>
-<td><strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03</a></strong> (Data, Training &amp; RL)</td>
-<td>After Chapters 11–13</td>
-<td>Emilia/YODAS curation, MinHash dedup, <code>ms-swift</code> ZeRO-2/3, GRPO/GSPO</td>
-</tr>
-<tr>
-<td><strong><a href="research/04_serving_edge_and_voice_agents.html">HB-04</a></strong> (Serving &amp; Agents)</td>
-<td>After Chapters 9–10, 14</td>
-<td><code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>llama.cpp-omni</code>, Pipecat/LiveKit &amp; <code>Gander</code></td>
-</tr>
-<tr>
-<td><strong><a href="research/05_exercises_audio_and_labs.html">HB-05</a></strong> (Exercises &amp; Audio Map)</td>
-<td>Full repo reproduction</td>
-<td>Full map of 338 exercises, 139 bundled WAVs (112 contrast WAVs), 169 figures &amp; 36 pure-NumPy kernels</td>
-</tr>
-<tr>
-<td><strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong> (SOTA &amp; License Ledger)</td>
-<td>After Ch 15 &amp; pre-launch</td>
-<td>2026-12-25 snapshot of 7 SOTA matrices, <code>L01–L29</code> (29) traps &amp; 268-repo audit ledger</td>
-</tr>
-<tr>
-<td><strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong> (End-to-End Capstone)</td>
-<td>Post-spine launch sprint</td>
-<td><strong>Workshop 1</strong> (Sub-400 ms WebRTC Agent + MCP) &amp; <strong>Workshop 2</strong> (Bilingual Omni LoRA)</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-22-1-2">22.1.2 Six Oral Gate-Promotion Self-Checks</h3>
-<p>Before advancing to the next stage, close the book and answer these six questions aloud, then expand the reference answers to verify every calculation:</p>
+<h3 id="sec-22-1-2">22.1.2 Six Oral Gate Self-Checks</h3>
+<p>Before moving to the next gate, close the book and answer these six questions aloud before expanding the key:</p>
 <ol>
-<li><strong>Gate 1A→1B</strong>: Explain why 16 kHz sampling folds a 10 kHz tone to 6 kHz, and why <code>float16</code> logits above 11.1 require max subtraction.</li>
-<li><strong>Gate 1B→2a</strong>: Compute mentally why 32 layers, 8 KV heads, head dim 128 in FP16 occupy <code>128 KiB</code> per token, and why text-only 3D TMRoPE collapses to 1D RoPE.</li>
-<li><strong>Gate 2a→2b</strong>: Explain why skipping pre-shift on <code>[4,4,4,4]</code> FSQ kills 68.36% of codes, and why Mimi splits semantic and acoustic codebooks in parallel.</li>
-<li><strong>Gate 2b→Spine</strong>: Distinguish 3-frame CTC collapse on <code>a ∅ a</code> vs. <code>a a</code>, and compute OT-CFM straight-line endpoints at $w_{\mathrm{cfg}}=1$ vs. $w_{\mathrm{cfg}}=2$.</li>
-<li><strong>Part II→Part III</strong>: Explain why optimizing WER alone causes robotic drawling, why continual pretraining needs <code>~50%</code> text replay, and why a 5-state FSM needs <code>WAIT/DUAL</code>.</li>
-<li><strong>Part III→Gate 3 &amp; Capstone</strong>: Explain why single-stream H100 decoding uses under 0.5% compute FLOPs, and why 6-bit quantization leaves translation chrF flat while hurting emotion.</li>
+<li><strong>Gate 1A→1B</strong>: Why does 16 kHz sampling alias a 10 kHz tone to 6 kHz, and why must <code>float16</code> softmax subtract the max logit?</li>
+<li><strong>Gate 1B→2a</strong>: Verify by hand that 32 layers, 8 KV heads, head dim 128, and FP16 consume <code>128 KiB</code> per token. Why does pure-text 3D TMRoPE collapse to 1D RoPE?</li>
+<li><strong>Gate 2a→2b</strong>: Why does even-level FSQ <code>[4,4,4,4]</code> lose <code>68.36%</code> of its vocabulary without pre-shifting? Why does Mimi split semantic and acoustic codebooks?</li>
+<li><strong>Gate 2b→Core</strong>: Distinguish 3-frame CTC collapse of <code>a ∅ a</code> vs. <code>a a</code>, and compute OT-CFM extrapolation at $w_{\mathrm{cfg}}=1$ vs. $2$.</li>
+<li><strong>Part II→Part III</strong>: Why does a WER-only reward create robotic speech? Why does a full-duplex FSM need both <code>WAIT</code> and <code>DUAL</code> states?</li>
+<li><strong>Part III→Production</strong>: Why is single-stream H100 decode compute utilization <code>&lt; 0.5%</code>, and why can 6-bit quantization keep translation flat while hurting emotion?</li>
 </ol>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Six Oral Self-Check Reference Answers and Verification Keys (Click to Expand)</summary>
+<summary>Reference answers for the six oral gate checks (click to expand)</summary>
 <ol>
-<li><strong>Gate 1A→1B</strong>: At 16 kHz, Nyquist is 8 kHz, so 10 kHz aliases to $|10 - 16| = 6\ \mathrm{kHz}$. Because <code>float16</code> max finite value is $65{,}504$ ($\ln 65504 \approx 11.09$), subtracting the max logit prevents <code>exp</code> overflow (<code>E21-01</code>).</li>
-<li><strong>Gate 1B→2a</strong>: Storing both K and V at 2 B/element uses $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$ per token. Text-only coordinates $(t,t,t)$ increment identically, collapsing 3D rotation to 1D RoPE.</li>
-<li><strong>Gate 2a→2b</strong>: For $L=4$ ($h=1.5$), $1.5\tanh(z)\in(-1.5,1.5)$ rounds only to 3 levels, giving 4D dead-code rate $1-(3/4)^4 = 68.36\%$ (<code>E21-04</code>). Split-RVQ isolates gradients so acoustic loss does not crowd out semantics.</li>
-<li><strong>Gate 2b→Spine</strong>: CTC merges repeats first and drops $\varnothing$ second, so <code>a ∅ a</code> gives <code>"aa"</code> while <code>a a</code> gives <code>"a"</code> (<code>E21-11</code>). At $w_{\mathrm{cfg}}=2$, $\mathbf{v}_u + 2(\mathbf{v}_c - \mathbf{v}_u)$ extrapolates one extra difference vector beyond $\mathbf{v}_c$.</li>
-<li><strong>Part II→Part III</strong>: Single-metric WER invites Goodhart hacking—flattening prosody to appease a frozen ASR judge (<code>E22-08</code>). Roughly <code>50%</code> text replay counters continual-pretraining forgetting; <code>WAIT</code> buffers thinking pauses while <code>DUAL</code> filters "uh-huh/yeah" backchannels.</li>
-<li><strong>Part III→Gate 3</strong>: Single-stream decode streams full weights for 1 token, keeping arithmetic intensity <code>&lt;1 FLOP/B</code> (<code>&lt;0.4%</code> of H100's <code>295 FLOP/B</code> ridge point). Low-bit noise destroys fine prosodic cues, creating the Lexical Blindspot (Red Line 4).</li>
+<li>At 16 kHz, Nyquist is 8 kHz, so 10 kHz folds to $|10-16|=6\ \mathrm{kHz}$. <code>float16</code> overflows above $65{,}504$ ($\ln 65504\approx 11.09$), so max subtraction prevents <code>inf</code> (<code>E21-01</code>).</li>
+<li>Two tensors (K and V) at 2 bytes each give $2\times 32\times 8\times 128\times 2 = 128\ \mathrm{KiB}$ per token. Pure-text triples $(t,t,t)$ advance identically across all three axes, collapsing to 1D RoPE.</li>
+<li>With $L=4$ and half-width $1.5$, unshifted rounding covers only 3 bins, leaving $1-(3/4)^4=68.36\%$ dead codes (<code>E21-04</code>). Split-RVQ isolates gradients so acoustic fidelity does not crowd out semantics.</li>
+<li>CTC merges adjacent repeats before deleting $\varnothing$, so <code>a ∅ a</code> yields <code>"aa"</code> while <code>a a</code> yields <code>"a"</code> (<code>E21-11</code>). Setting $w_{\mathrm{cfg}}=2$ adds one extra conditional-minus-unconditional vector step.</li>
+<li>A WER-only reward invites Goodhart hacking that slows speech and flattens prosody (<code>E22-08</code>). <code>WAIT</code> absorbs thinking pauses while <code>DUAL</code> filters short backchannels to prevent false interruptions.</li>
+<li>Single-stream decode moves all weights for one token, yielding arithmetic intensity $\lt 1\ \mathrm{FLOP/B}\ll 295\ \mathrm{FLOP/B}$. Low-bit noise erases subtle high-frequency prosody cues and creates a lexical blindspot (Red Line 4).</li>
 </ol>
 </details>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en&embed=1" data-sim-title="Lab 5 Micro-Simulator: GRPO/GSPO Routing Variance, DiffRO Temp & WER Prosody Alignment">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en&embed=1" data-sim-title="Lab 5 Micro-Simulator: GRPO/GSPO Routing Variance, DiffRO Temperature & WER-Prosody Alignment">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Micro-Simulator: Lab 5 GRPO/GSPO Zero-Variance Collapse & Single-Metric WER Hacking
-      <span class="sim-embed-sub">Explore Chapter 13 and Triage Card C04: observe difficulty-skewed collapse rates and the WER-vs-MOS reward-hacking scissors gap</span>
+      Micro-Simulator: Lab 5 GRPO/GSPO Zero-Variance Collapse & Single-WER Hacking
+      <span class="sim-embed-sub">Explore difficulty-skew collapse rates and single-metric reward-hacking scissors from Ch 13 and triage card C04</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Launch Simulator</button>
@@ -361,356 +286,334 @@ window.MathJax = {
 </div>
 
 <hr />
-<h2 id="sec-22-2">22.2 Speech, Audio, and Omni Field Landscape Map (2020–2026)</h2>
-<h3 id="sec-22-2-1">22.2.1 Top Academic Conferences and Journals Navigation Map</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Venue / Journal / Community &amp; Cadence)"><table>
-<thead>
-<tr>
-<th scope="col">Venue / Journal</th>
-<th scope="col">Community &amp; Cadence</th>
-<th scope="col">Core Book Coverage</th>
-<th scope="col">What to Audit When Reading Papers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>ICASSP</strong></td>
-<td>IEEE SPS flagship (Spring / Fall DL)</td>
-<td>Codecs (<code>T-Mimi</code>), streaming ASR/TTS, array AEC, quantization, watermarking, clinical acoustics</td>
-<td>Acoustic physics limits, strict causal lookahead &amp; edge compute budgets</td>
-</tr>
-<tr>
-<td><strong>Interspeech</strong></td>
-<td>Largest dedicated speech conference (Summer / Spring DL)</td>
-<td>Speech SSL, low-bitrate tokenizers, zero-shot cloning, paralinguistics, full-duplex turns</td>
-<td>Phonetics, lexical tone stability, blind-test hygiene &amp; real channels</td>
-</tr>
-<tr>
-<td><strong>ASRU / SLT</strong></td>
-<td>Alternating IEEE workshops (Winter)</td>
-<td>Streaming transducers, LLM-ASR, S2ST, large-scale speech pipelines (YODAS)</td>
-<td>Systems engineering, open toolchains &amp; unified challenge baselines</td>
-</tr>
-<tr>
-<td><strong>NeurIPS / ICML / ICLR</strong></td>
-<td>Top three ML conferences</td>
-<td>Omni backbones, OT-CFM distillation, discrete diffusion, audio RL, AudioSAE, prompt separation</td>
-<td>Paradigm &amp; math advances; always audit acoustics against the Four Red Lines</td>
-</tr>
-<tr>
-<td><strong>ACL / EMNLP</strong></td>
-<td>Computational linguistics (Summer / Winter)</td>
-<td>Spoken dialogue (<code>SyncLLM</code>), VoiceBench, spoken reasoning, code-switching, tool calling</td>
-<td>Instruction following, Voice Tax gaps &amp; long-context logic benchmarks</td>
-</tr>
-<tr>
-<td><strong>WASPAA / DCASE / ISMIR</strong></td>
-<td>Acoustics, sound events &amp; music</td>
-<td>FOA spatial SELD, industrial anomaly detection (DCASE), SFX &amp; full-song generation</td>
-<td>Wideband non-speech audio, spatial soundfields &amp; musical structure</td>
-</tr>
-<tr>
-<td><strong>IEEE/ACM TASLP</strong></td>
-<td>Premier archival audio journal</td>
-<td>Complete proofs, cross-generation reproductions &amp; clinical acoustic confounder audits</td>
-<td>Generous page budget and rigorous proofs for building theoretical depth</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-22-2-2">22.2.2 Authoritative Benchmarks and Evaluation Ecosystem (Matched Anchors)</h3>
-<p>See <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a> for all <strong>7 apples-to-apples SOTA matrices</strong> and license boundaries:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Task Domain / Representative Benchmarks &amp; Toolkits)"><table>
-<thead>
-<tr>
-<th scope="col">Task Domain</th>
-<th scope="col">Representative Benchmarks &amp; Toolkits</th>
-<th scope="col">Core Metrics &amp; Direction</th>
-<th scope="col">Mandatory Pitfall Guard (Red Lines)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Neural Codecs</strong></td>
-<td><code>Codec-SUPERB</code>, <code>VERSA</code></td>
-<td>PESQ / STOI / UTMOS↑, dWER↓, SIM-o↑</td>
-<td>Pin codebook depth &amp; bitrate; never mix <code>SIM-r</code> (Red Line 2)</td>
-</tr>
-<tr>
-<td><strong>ASR &amp; Speakers</strong></td>
-<td><code>Open ASR</code>, LibriSpeech, <code>MeetEval</code></td>
-<td>WER / CER↓, DER↓, cpWER↓, RTFx↑</td>
-<td>Pin one normalizer script version (<code>E21-15</code>)</td>
-</tr>
-<tr>
-<td><strong>TTS &amp; Cloning</strong></td>
-<td><code>Seed-TTS-Eval</code>, <code>TTSDS2</code></td>
-<td>WER↓, SIM-o↑, Elo↑, TTFA↓</td>
-<td>High-fidelity UTMOS inversions; never compare cross-panel MOS</td>
-</tr>
-<tr>
-<td><strong>Understanding</strong></td>
-<td><code>MMAU-Pro</code>, <code>MMAR</code>, <code>VoiceGiraffe</code></td>
-<td>Acc↑, hour-long memory↑, WA/UA↑</td>
-<td>Guard against text-only shortcuts &amp; CoT inverted scaling (Ch 7)</td>
-</tr>
-<tr>
-<td><strong>Music &amp; AV</strong></td>
-<td><code>MusicCaps</code>, <code>VGGSound</code>, <code>fadtk</code></td>
-<td>$\mathrm{FAD}_\infty$↓, CLAP↑, DeSync↓, SI-SDRi↑</td>
-<td>Small-sample $1/n$ extrapolation &amp; PSD safety (§23.3)</td>
-</tr>
-<tr>
-<td><strong>Duplex &amp; Agents</strong></td>
-<td><code>Full-Duplex-Bench</code>, <code>VoiceBench</code>, <code>τ-Voice</code></td>
-<td>TOR / BC↑, Tool JSON Acc↑</td>
-<td>Static scores miss live timing; audit JSON collapse</td>
-</tr>
-<tr>
-<td><strong>AV Omni</strong></td>
-<td><code>OmniBench</code>, <code>WorldSense</code>, <code>OVO-Bench</code></td>
-<td>Cross-modal Acc↑, online memory↑</td>
-<td>Filter vision-only guessable pseudo-multimodal items</td>
-</tr>
-<tr>
-<td><strong>Safety &amp; Bioacoustics</strong></td>
-<td><code>ASVspoof 5</code>, <code>PartialSpoof</code>, <code>BEANS-Next</code></td>
-<td>EER↓, tIoU↑, ASR↓, watermark BER↓</td>
-<td>Report tIoU for splices; test watermark re-encoding survival</td>
-</tr>
-</tbody>
-</table></div>
+<h2 id="sec-22-2">22.2 Single-Source Ecosystem Dashboard, Benchmarks &amp; Reading List</h2>
 <blockquote>
-<p><strong>Metric Shorthand Key</strong>: <code>PESQ/STOI/UTMOS</code> track perceptual quality and intelligibility; <code>dWER</code> compares original vs. reconstructed transcription drift; <code>DER</code> measures diarization error, while <a href="04_asr-translation-speaker.html#sec-4-4-3"><code>cpWER</code></a> scores optimal concatenated speaker permutations; <code>SIM-o</code> anchors speaker cosine similarity to raw audio; <code>TOR/BC</code> track pause take-overs and backchannel pass-through; <code>EER/tIoU/BER</code> measure anti-spoofing equal error rate, forgery span IoU, and watermark bit error rate.</p>
+<p><strong>Single-Source Migration</strong>: Static 2020–2026 timelines, venue tables, benchmark lists, and the 37-paper reading table have moved to an interactive page auto-rendered from <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, eliminating stale copies inside this appendix:</p>
+<ul>
+<li><strong>Interactive model, benchmark, license, and 3-tier cost explorer</strong>: Open the <strong><a href="../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>.</li>
+<li><strong>Commercial license traffic lights &amp; <code>L01</code>–<code>L29</code> four-layer audit</strong>: Read <strong><a href="research/06_benchmarks_errata_and_licenses.html">Handbook 06 (<code>HB-06</code>)</a></strong> and <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Ch 15 §15.5</a>.</li>
+<li><strong>Five-paper starter set</strong>: <code>HuBERT</code> (<code>2106.07447</code>), <code>FSQ</code> (<code>2309.15505</code>), <code>Mimi/Moshi</code> (<code>2410.00037</code>), <code>Qwen2.5-Omni</code> (<code>2503.20215</code>), and <code>Gander</code> (<code>2609.08977</code>). All 831 active bibliography titles are archived in <a href="../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>.</li>
+</ul>
 </blockquote>
-<h3 id="sec-22-2-3">22.2.3 2020–2026 Evolution Timeline</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Evolution Wave / Window)"><table>
-<thead>
-<tr>
-<th scope="col">Evolution Wave</th>
-<th scope="col">Window</th>
-<th scope="col">Core Paradigm Breakthrough</th>
-<th scope="col">Representative Systems &amp; Papers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Wave 1: SSL &amp; Weakly Supervised Scale</strong></td>
-<td><code>2020–2022</code></td>
-<td>Masked prediction removes label bottlenecks; 680k-hour weak supervision unifies multilingual ASR</td>
-<td>wav2vec 2.0, HuBERT, WavLM, BEATs, Whisper, EnCodec</td>
-</tr>
-<tr>
-<td><strong>Wave 2: Discrete Audio LMs &amp; Flow Matching</strong></td>
-<td><code>2023–2024</code></td>
-<td>Audio tokenization plugs into AR LMs; straight OT-CFM paths replace 100-step diffusion</td>
-<td>VALL-E, AudioLM, MusicGen, DAC, SALMONN, Qwen2-Audio, F5-TTS, Emilia</td>
-</tr>
-<tr>
-<td><strong>Wave 3: Native Full-Duplex &amp; Thinker–Talker</strong></td>
-<td><code>2024.05–2025</code></td>
-<td>End-to-end duplex breaks the 300 ms barrier; 3D TMRoPE and decoupled backbones dominate</td>
-<td>GPT-4o, Moshi/Mimi, SyncLLM, GLM-4-Voice, CosyVoice 2, Qwen2.5/3-Omni, SAM Audio</td>
-</tr>
-<tr>
-<td><strong>Wave 4: Ultra-Low-Hz, Audio RL, Tokenizer-Free &amp; Dual-Brain Agents</strong></td>
-<td><code>2025.11–2026.12</code></td>
-<td>6.25–12.5 Hz causal tokens; audio RL aligns reasoning and timing; continuous/diffusion LMs and cerebellum–brain fencing productionize</td>
-<td>Step-Audio-R1, MiMo-Audio, Qwen-TTS-12Hz, ZipCodec, PersonaPlex-7B, MiniCPM-o 4.5, Qwen3.5/3.8-Omni, T-Mimi, VoxServe, VibeVoice, DIFFA-2, Gander, DuplexPO, <code>gemini-live-1/duplex-1</code>, <code>gemini-4-live</code>, <code>gpt-live-1.1/1.2</code>, Meta Muse Realtime Voice, Voxtral 3.1, ZONOS3-Small, <code>qwen3.8-omni-flash-realtime</code></td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-22-2-4">22.2.4 Five-Tier Open-Source License Policy &amp; Commercial API Compliance (Single-Source Index)</h3>
-<p>Before commercial launch, consult the <strong>five-tier open-source license policy</strong> maintained in <a href="15_evaluation-benchmarks-selection.html#sec-15-5-2">Chapter 15 §15.5.2</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a> (<code>permissive</code>, <code>weak_copyleft</code>, <code>strong_copyleft (GPL-3.0)</code>, <code>non_commercial</code>, <code>custom_commercial_terms</code>), layered with four-layer audits (code, weights, corpora, embedded dependencies) and synthetic watermarking rules (EU AI Act Art. 50, GB 45438-2025). The full ledger pins <strong>268 upstream repositories across 9 categories</strong> (<code>SOURCES.lock.json</code>) and <strong>29 license traps (<code>L01–L29</code>)</strong>.</p>
-<h3 id="sec-22-2-5">22.2.5 Curated Primary Reading List (37 Essential Papers Across 7 Tracks)</h3>
-<p>Beginners should start with the <strong><code>[Starter Top-5]</code></strong> (<code>HuBERT</code>, <code>FSQ</code>, <code>Mimi/Moshi</code>, <code>Qwen2.5-Omni</code>, <code>Gander</code>), then explore each thematic track alongside its pure-NumPy kernel:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Thematic Track / Essential Primary Papers &amp; Verified arXiv IDs)"><table>
-<thead>
-<tr>
-<th scope="col">Thematic Track</th>
-<th scope="col">Essential Primary Papers &amp; Verified arXiv IDs</th>
-<th scope="col">Chapters</th>
-<th scope="col">Core Reading Focus</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Front-Ends &amp; SSL</strong></td>
-<td>wav2vec 2.0 (<code>2006.11477</code>), HuBERT (<code>2106.07447</code>), WavLM (<code>2110.13900</code>)</td>
-<td>Ch 2</td>
-<td>Iterative discrete pseudo-labels, masked modeling &amp; denoising speaker disentanglement</td>
-</tr>
-<tr>
-<td><strong>Codecs &amp; Quantization</strong></td>
-<td>FSQ (<code>2309.15505</code>), Mimi/Moshi (<code>2410.00037</code>), SimVQ (<code>2411.02038</code>), Qwen-TTS-12Hz (<code>2601.15621</code>), ZipCodec (<code>2609.11642</code>)</td>
-<td>Ch 3</td>
-<td>Even-level pre-shift FSQ, Split-RVQ semantic distillation &amp; 6.25–12.5 Hz causal coding</td>
-</tr>
-<tr>
-<td><strong>Omni Backbones</strong></td>
-<td>Qwen2.5-Omni (<code>2503.20215</code>), Phi-4-Multimodal (<code>2503.01743</code>), Qwen3-Omni (<code>2509.17765</code>), MiMo-Audio (<code>2512.23808</code>), Qwen3.5-Omni (<code>2604.15804</code>)</td>
-<td>Ch 6</td>
-<td>Thinker–Talker decoupling, 3D TMRoPE wall clock, MoLoRA, Patch-ICL &amp; 3:1 hybrid attention</td>
-</tr>
-<tr>
-<td><strong>ASR, TTS &amp; Generation</strong></td>
-<td>CosyVoice 3 (<code>2505.17589</code>), Hibiki-Zero (<code>2602.11072</code>), Audio Flamingo 3 (<code>2507.08128</code>), Step-Audio-R1 (<code>2511.15848</code>), Meta SAM Audio (<code>2512.18099</code>), AudioSAE (<code>2602.05027</code>), LTX-2 (<code>2601.03233</code>)</td>
-<td>Ch 4–8</td>
-<td>Alignment-free S2ST, MGRD, dual-track promptable separation, AudioSAE &amp; joint AV diffusion</td>
-</tr>
-<tr>
-<td><strong>Full-Duplex &amp; Agents</strong></td>
-<td>SyncLLM (<code>2409.15594</code>), SALMONN-omni (<code>2505.17060</code>), PersonaPlex-7B (<code>2602.06053</code>), Full-Duplex L0–L3 Survey (<code>2606.19453</code>), Gander (<code>2609.08977</code>)</td>
-<td>Ch 9–10</td>
-<td>440 Hz prefill KV pinning, five-state interaction ontology &amp; cerebellum–brain fencing</td>
-</tr>
-<tr>
-<td><strong>Data, RL &amp; Serving</strong></td>
-<td>YODAS (<code>2406.00899</code>), DiffRO (<code>2507.05911</code>), GSPO (<code>2507.18071</code>), T-Mimi (<code>2601.20094</code>), VoxServe (<code>2602.00269</code>), DuplexPO (<code>2607.07148</code>), Quantization Paralinguistics (<code>2609.26823</code>)</td>
-<td>Ch 11–14</td>
-<td>Million-hour dedup, straight-through Gumbel-Softmax, sequence MoE stability, SM partitioning &amp; mixed precision</td>
-</tr>
-<tr>
-<td><strong>Eval &amp; Frontiers</strong></td>
-<td>SELM (<code>2312.09747</code>), <em>Mind the Gap!</em> (<code>2502.15919</code>), AudioSafetyBench (<code>2604.08867</code>), Redwing (<code>2609.33774</code>), BEANS-Next (<code>2610.10663</code>)</td>
-<td>Ch 15–20</td>
-<td>Arena bias, generative enhancement handoff, token-intrinsic watermarks &amp; bioacoustics</td>
-</tr>
-</tbody>
-</table></div>
 <hr />
-<h2 id="sec-22-3">22.3 Six-Layer End-to-End Voice &amp; Omni Fault Triage Tree (Symptom → Root Cause → Probe → Fix)</h2>
-<p>Voice pipelines obey strict physical causality: <strong>distortion injected at Layer 1 (bypassed echo reference, Bluetooth narrowband cutoff) propagates downstream disguised as "false VAD barge-in," "dropped ASR words," "emotion degradation," or "hallucinated LLM replies."</strong> When production alerts erupt, capture raw probe metrics within 60 seconds using the quick card below, then walk <strong><a class="fig-ref" href="#fig-141">Fig. 141</a></strong> left to right.</p>
-<h4 id="h4-first-minute-local-1-line-symptom-ca">First-Minute Local 1-Line Symptom Capture Quick Card</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Production Symptom / Priority Layer)"><table>
+<h2 id="sec-22-3">22.3 Six-Layer Fault Triage Tree (Symptom → Root Cause → Probe → Fix)</h2>
+<p>A voice pipeline is a strict causal physical chain. <strong>Distortions injected at Layer 1</strong> (such as a broken echo reference or Bluetooth narrowband cutoff) always masquerade downstream as false VAD barge-ins, dropped ASR words, lower emotion scores, or hallucinated replies. When alerts spike, grab raw probe telemetry in 60 seconds with the quick card below, then walk <strong><a class="fig-ref" href="#fig-141">Fig. 141</a></strong> from left to right.</p>
+<h4 id="h4-first-minute-one-line-local-probe-ca">First-Minute One-Line Local Probe Card</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Production Symptom / First Layer)"><table>
 <thead>
 <tr>
 <th scope="col">Production Symptom</th>
-<th scope="col">Priority Layer</th>
-<th scope="col">First-Minute Local 1-Line Command (Reproduces Probe &amp; Thresholds)</th>
-<th scope="col">Red-Line Trigger Threshold</th>
+<th scope="col">First Layer</th>
+<th scope="col">First-Minute Local Command (Reproduce Probe &amp; Threshold)</th>
+<th scope="col">Red-Line Trigger</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Self-interrupts 200 ms after speaking, or Bluetooth/phone fricatives blur</td>
+<td>Self-barge-in within 200 ms, or muffled fricatives on BT/PSTN</td>
 <td><strong>L1</strong></td>
-<td><code>.venv/bin/python scripts/omni_lab.py run C01 --trace --lang en</code> (also check gateway capture with <code>ffprobe -show_streams call.wav</code>)</td>
+<td><code>.venv/bin/python scripts/omni_lab.py run C01 --trace</code> (check call sample rate via <code>ffprobe -show_streams call.wav</code>)</td>
 <td>$\mathrm{ERLE}\lt 10\ \mathrm{dB}$ or effective BW $\le 4\ \mathrm{kHz}$</td>
 </tr>
 <tr>
-<td>Mandarin lexical tones flatten, or streaming playback clicks periodically</td>
+<td>Flat Mandarin tones, or periodic streaming "click" pops</td>
 <td><strong>L2</strong></td>
-<td><code>.venv/bin/python scripts/omni_lab.py run C02 --trace --lang en</code> (pair with <code>omni_lab.py audio ch03 --lang en</code> blind listening)</td>
+<td><code>.venv/bin/python scripts/omni_lab.py run C02 --trace</code> (blind-listen via <code>omni_lab.py toy 02</code> / <code>toy 03</code>)</td>
 <td>$f_0\ \mathrm{RMSE}>80\ \mathrm{cents}$ or $\mathrm{Click}_{\mathrm{dB}}>-30\ \mathrm{dB}$</td>
 </tr>
 <tr>
-<td>AV lip sync drifts after 3 s, or 15-min streams scramble</td>
+<td>AV lip-sync drifts after 3 s, or 15 min calls lose coherence</td>
 <td><strong>L3</strong></td>
-<td><code>.venv/bin/python scripts/omni_lab.py run C03 --trace --lang en</code></td>
-<td>Offset outside EBU R37 <code>[-60,+40] ms</code> or RoPE lag error</td>
+<td><code>.venv/bin/python scripts/omni_lab.py run C03 --trace</code></td>
+<td>Offset outside EBU R37 <code>[-60,+40] ms</code> or RoPE shift error</td>
 </tr>
 <tr>
-<td>Longer CoT scores worse, GRPO stalls, or TTS drones robotically</td>
+<td>Longer CoT hurts accuracy, GRPO stalls, or TTS sounds robotic</td>
 <td><strong>L4</strong></td>
-<td><code>.venv/bin/python scripts/omni_lab.py run C04 --trace --lang en</code></td>
-<td>Zero-var $>35\%$, $\alpha_{\mathrm{aud}}\lt 15\%$, or WER↓ while MOS collapses</td>
+<td><code>.venv/bin/python scripts/omni_lab.py run C04 --trace</code></td>
+<td>Zero-var $>35\%$, $\alpha_{\mathrm{aud}}\lt 15\%$, or WER down as MOS drops</td>
 </tr>
 <tr>
-<td>Repeats unplayed text after barge-in, stale tool leaks, or <code>&gt;1.3 s</code> pauses</td>
+<td>Repeats unplayed lines after barge-in, stale tools leak, or <code>&gt;1.3 s</code> stalls</td>
 <td><strong>L5</strong></td>
-<td><code>.venv/bin/python scripts/omni_lab.py run C05,C06 --trace --lang en</code></td>
-<td>$\rho_{\mathrm{phantom}}>15\%$, stale-gen leaks $>0$, or $p95>800\ \mathrm{ms}$</td>
+<td><code>.venv/bin/python scripts/omni_lab.py run C05,C06 --trace</code></td>
+<td>$\rho_{\mathrm{phantom}}>15\%$, stale tools $>0$, or $p95>800\ \mathrm{ms}$</td>
 </tr>
 <tr>
-<td>Offline RTF looks fine yet queues grow, quantized SER drops, or bills 5×</td>
+<td>Offline RTF passes yet live queues grow, SER drops, or bills jump <code>5×</code></td>
 <td><strong>L6</strong></td>
-<td><code>.venv/bin/python scripts/omni_lab.py run C07,C08 --trace --lang en</code></td>
-<td>$\mathrm{RTF}_{\mathrm{hop}}\ge 1.0$, SER drop $>3\ \mathrm{pp}$, or cache hit $\lt 40\%$</td>
+<td><code>.venv/bin/python scripts/omni_lab.py run C07,C08 --trace</code></td>
+<td>$\mathrm{RTF}_{\mathrm{hop}}\ge 1.0$, SER drop $>3\ \mathrm{pp}$, or cache $\lt 40\%$</td>
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-141" class="book-figure"><a class="figure-original" href="../figures_en/fig141_concept_six_layer_triage_map.png" title="Open full-size figure"><img loading="lazy" alt="Fig. 141 Six-Layer End-to-End Voice &amp; Omni Agent Fault Triage Topology" src="../figures_en/fig141_concept_six_layer_triage_map.png" /></a><figcaption>Fig. 141 Six-Layer End-to-End Voice &amp; Omni Agent Fault Triage Topology</figcaption></figure>
-<p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-141">Fig. 141</a> (Z-Shaped Six-Layer Triage Flow)</strong>:</p>
-<ol>
-<li><strong>Start at the left red entry gate</strong>: Run isolation probes strictly left to right along the physical signal chain. Advance on the green <code>Pass</code> arrow at each <strong><code>Probe OK?</code></strong> diamond; branch immediately down the red <code>Fail</code> arrow for targeted fixes.</li>
-<li><strong>Trace the Z-path across all six gates</strong>: Top row <code>L1 Capture &amp; AEC</code> → <code>L2 Front-End &amp; Codec</code> → <code>L3 Backbone &amp; TMRoPE</code>, returning along the bottom row <code>L4 Forgetting &amp; RL</code> → <code>L5 Duplex &amp; FSM</code> → <code>L6 Serving &amp; Quantization</code>. Launch only when all six gates turn green.</li>
-<li><strong>Verify 1:1 alignment</strong>: <strong><a class="fig-ref" href="#fig-141">Fig. 141</a></strong>, <strong><a class="fig-ref" href="#fig-84">Fig. 84</a>(a)</strong>, <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, and §22.3.2 share identical <code>L1–L6</code> names and causal precedence.</li>
-</ol>
-<h3 id="sec-22-3-1">22.3.1 Quantitative Triage Criterion Equations (Synchronized with Ch 18/19 Notation)</h3>
-<p>These eight equations power the automated on-call engine <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, each paired with inline symbols and a 30-second verification:</p>
-<p><strong>(1) Layer 1 echo self-trigger criterion &amp; high-frequency fricative retention</strong> (aligned with Ch 10 §10.3.3 and Appendix A ERLE power; array handoff in Ch 18 §18.1):</p>
+<figure id="fig-141" class="book-figure"><a class="figure-original" href="../figures_en/fig141_concept_six_layer_triage_map.png" title="Open full-size figure"><img loading="lazy" alt="Fig 141 Six-layer full-stack speech and omni voice-agent fault triage topology" src="../figures_en/fig141_concept_six_layer_triage_map.png" /></a><figcaption>Fig 141 Six-layer full-stack speech and omni voice-agent fault triage topology</figcaption></figure>
+<p><strong>How to read <a class="fig-ref" href="#fig-141">Fig. 141</a> (Z-shaped six-layer flowchart)</strong>: Walk the physical signal chain left to right, advancing only when each layer's <strong><code>Probe OK?</code></strong> diamond takes the green <code>Pass</code> branch and stopping immediately on red <code>Fail</code>. Follow the Z-path across the top row (<code>L1 Capture &amp; AEC → L2 Front-End &amp; Codec → L3 Backbone &amp; TMRoPE</code>) and bottom row (<code>L4 Forgetting &amp; RL → L5 Full-Duplex FSM → L6 Serving &amp; Quantization</code>). <a class="fig-ref" href="#fig-141">Fig. 141</a>, <a class="fig-ref" href="#fig-84">Fig. 84</a>(a), <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, and §22.3.2 share identical <code>L1–L6</code> layer names.</p>
+<h3 id="sec-22-3-1">22.3.1 Core Quantitative Triage Equations (Synced with Ch 18/19)</h3>
+<p>These eight equations define the numeric gates inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>:</p>
+<p><strong>(1) Layer 1 echo self-trigger criterion and high-frequency fricative retention</strong> (synced with Ch 10 §10.3.3 and Ch 18 §18.1):</p>
 <p id="eq-22-1" class="equation-anchor">$$P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10} \ge \theta_{\mathrm{vad}}, \qquad \eta_{\mathrm{fric}}(f_c) = \frac{\sum_{f_k \in [f_1, f_2],\, f_k \le f_c} |X[k]|^2}{\sum_{f_k \in [f_1, f_2]} |X[k]|^2} \tag{22-1}$$</p>
-<p>where $P_{\mathrm{ref}}$ is downlink loudspeaker reference power, $\mathrm{ERLE}_{\mathrm{dB}}$ is Echo Return Loss Enhancement, $\theta_{\mathrm{vad}}$ is uplink VAD threshold, $[f_1, f_2] = [4.0, 7.5]\ \mathrm{kHz}$ is the voiceless fricative band, $f_c$ is channel cutoff, and $|X[k]|^2$ is spectral power. <strong>30-second check</strong>: With $P_{\mathrm{ref}}=1.0, \theta_{\mathrm{vad}}=0.05$, healthy AEC (<code>24 dB</code>) gives $P_{\mathrm{echo}}=0.0040 \lt  0.05$; bypassed AEC (<code>3 dB</code>) jumps to $0.5012$ (<code>10×</code> above threshold, causing self-interruption); PSTN $f_c = 3.4\ \mathrm{kHz} \lt  4.0\ \mathrm{kHz}$ forces $\eta_{\mathrm{fric}} = 0$.</p>
-<p><strong>(2) Layer 2 tonal pitch RMSE in cents &amp; streaming chunk-boundary click level</strong> (aligned with Rule N6 lowercase $f_0$; power uses $10\log_{10}$, amplitude steps use $20\log_{10}$):</p>
+<p>where $P_{\mathrm{ref}}$ is loudspeaker reference power, $\mathrm{ERLE}_{\mathrm{dB}}$ is echo suppression depth, $\theta_{\mathrm{vad}}$ is the VAD threshold, $[f_1,f_2]=[4.0,7.5]\ \mathrm{kHz}$ is the unvoiced fricative band, $f_c$ is channel cutoff, and $|X[k]|^2$ is bin power (at <code>3 dB</code> bypassed AEC, $P_{\mathrm{echo}}=0.5012$ exceeds threshold by <code>10×</code>; PSTN $f_c=3.4\ \mathrm{kHz}$ yields $\eta_{\mathrm{fric}}=0$).</p>
+<p><strong>(2) Layer 2 tonal pitch cent error and streaming chunk-seam click level</strong>:</p>
 <p id="eq-22-2" class="equation-anchor">$$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log_2\frac{\hat{f}_0[t]}{f_0[t]}\right)^2}, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}\!\big\lvert y[M] - y[M-1]\big\rvert \tag{22-2}$$</p>
-<p>where $f_0[t], \hat{f}_0[t]$ are true and reconstructed frame-$t$ pitch ($\mathrm{Hz}$), $N$ is voiced frame count, $1200\ \mathrm{cents}=1$ octave, and $y[M], y[M-1]$ are adjacent samples across a chunk seam. <strong>30-second check</strong>: A phase-inverted step $|\Delta y| = |(-0.85)-0.85| = 1.70$ produces $\mathrm{Click}_{\mathrm{dB}} = +4.61\ \mathrm{dB}$; adding 10 ms complementary Hann OLA suppresses excess step level to <code>-54.04 dB</code>.</p>
-<p><strong>(3) Layer 3 3D TMRoPE integer truncation drift &amp; unified AV sync convention</strong> (synchronized with Ch 8 Eq. <code>(8-7)</code>, Ch 11 §11.4.2, and Ch 19 Eq. <code>(19-4)</code>):</p>
+<p>where $f_0[t],\hat{f}_0[t]$ are ground-truth and reconstructed pitch ($\mathrm{Hz}$), $N$ is voiced frame count, and $y[M],y[M-1]$ are adjacent samples across a chunk seam (a <code>1.70</code> phase flip spikes to <code>+4.61 dB</code>, whereas 10 ms complementary Hann OLA suppresses it to <code>-54.04 dB</code>).</p>
+<p><strong>(3) Layer 3 3D TMRoPE integer truncation drift and unified AV sync convention</strong> (synced with Ch 8 Eq. <code>8-7</code> and Ch 19 Eq. <code>19-4</code>):</p>
 <p id="eq-22-3" class="equation-anchor">$$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{22-3}$$</p>
-<p>where $k \in \mathbb{Z}_{\ge 0}$ indexes 2 fps video frames ($500\ \mathrm{ms}$ spacing) and $40\ \mathrm{ms}$ is the 3D TMRoPE wall-clock tick (exact spacing <code>12.5</code> ticks; flooring to <code>12</code> ticks loses <code>20 ms</code> per frame). <strong>30-second check</strong>: By frame $k=9$ (5 s), drift accumulates to $20\times 9 = 180\ \mathrm{ms}$—three times EBU R37's <code>60 ms</code> bound; rounding absolute wall-clock timestamps caps error at <code>20 ms</code>.</p>
-<blockquote>
-<p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: Ch 8 Eq. <code>(8-7)</code>, Ch 11, Ch 19 Eq. <code>(19-4)</code>, and this appendix all define <strong>audio lead</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags, positive = audio leads), yielding ITU-R BT.1359 detectability <code>[-125, +45] ms</code> and strict avatar EBU R37 <code>[-60, +40] ms</code>. Cross-correlation lag $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{AV}} \in [-45, +125]\ \mathrm{ms}$ simply flips the sign on the exact same asymmetric window.</p>
-</blockquote>
-<p><strong>(4) Layer 4 GRPO zero-variance collapse &amp; Audio-CoT attention dilution</strong> (synchronized with Ch 7 §7.4 and Ch 13 §13.2):</p>
+<p>where $k\in\mathbb{Z}_{\ge 0}$ indexes 2 fps video frames on a $40\ \mathrm{ms}$ TMRoPE wall clock (frame 9 at 5 s drifts by <code>180 ms</code>, triple the <code>60 ms</code> EBU R37 half-window). Throughout the book, audio lead is $\Delta_{\mathrm{AV}}=\Delta_{\mathrm{sync}}=t_{\mathrm{vid}}-t_{\mathrm{aud}}$ (ITU-R BT.1359 <code>[-125,+45] ms</code>, EBU R37 <code>[-60,+40] ms</code>), and cross-correlation lag is $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$.</p>
+<p><strong>(4) Layer 4 GRPO zero-variance collapse rate and Audio-CoT attention dilution</strong>:</p>
 <p id="eq-22-4" class="equation-anchor">$$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{22-4}$$</p>
-<p>where $p$ is per-rollout binary pass rate, $G$ is group size, $N_{\mathrm{aud}}$ is input audio token count, $L_{\mathrm{cot}}$ is text CoT length, and $\alpha_{\mathrm{aud}}$ is uniform-weight baseline audio attention share (actual attention can drop lower). <strong>30-second check</strong>: For $G=8$, $p=0.50 \implies P_{\mathrm{collapse}}=0.78\%$, while easy prompts $p=0.95 \implies 66.34\%$; for $N_{\mathrm{aud}}=100$ vs. $L_{\mathrm{cot}}=900$, $\alpha_{\mathrm{aud}}$ falls from <code>71.43%</code> (short CoT) to <code>10.00%</code>.</p>
-<p><strong>(5) Layer 5 faster-than-real-time phantom share &amp; generation-fencing predicate</strong> (synchronized with Ch 10 Eq. <code>(10-2)</code> and §10.3):</p>
+<p>where $p$ is single-sample pass rate, $G$ is group size, $N_{\mathrm{aud}}$ is audio token count, $L_{\mathrm{cot}}$ is chain-of-thought length, and $\alpha_{\mathrm{aud}}$ is equal-weight audio share (at $G=8,p=0.95$, collapse hits <code>66.34%</code>; at $N_{\mathrm{aud}}=100,L_{\mathrm{cot}}=900$, $\alpha_{\mathrm{aud}}$ drops to <code>10.00%</code>).</p>
+<p><strong>(5) Layer 5 faster-than-real-time phantom text ratio and task generation fencing</strong>:</p>
 <p id="eq-22-5" class="equation-anchor">$$\begin{aligned}
 \rho_{\mathrm{phantom}} &= \frac{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}} - t_{\mathrm{barge}}}{t_{\mathrm{barge}} / \mathrm{RTF}_{\mathrm{tts}}} = 1 - \mathrm{RTF}_{\mathrm{tts}}, \\
 \mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
 \end{aligned} \tag{22-5}$$</p>
-<p>where $\mathrm{RTF}_{\mathrm{tts}} \lt  1$ is streaming TTS real-time factor, $t_{\mathrm{barge}}$ is user barge-in time, and event $e=(j,r,b_{\mathrm{fork}})$ carries task status $\sigma_j$, read-only fork flag $b_{\mathrm{fork}}=1$, callback epoch $r$, and active generation $g_j$. <strong>30-second check</strong>: At $\mathrm{RTF}_{\mathrm{tts}}=0.15$, interrupting at $0.90\ \mathrm{s}$ finds $6.00\ \mathrm{s}$ already generated ($\rho_{\mathrm{phantom}} = 85\%$); pivoting to $g_j=2$ silently drops stale $r=1$ callbacks.</p>
-<p><strong>(6) Layer 5 serial multi-stage V2V variance decomposition</strong>: End-to-end serial latency $L_{\mathrm{V2V}}=\sum_{m=1}^M L_m$ must be summed before taking quantiles; with finite variances, independent stage variances add cleanly. Note that independent right-skewed stages do not strictly guarantee total median exceeds the sum of stage medians (for instance, two independent stages taking <code>1</code> with <code>90%</code> probability and <code>10</code> with <code>10%</code> both yield median <code>2</code> either way):</p>
-<p id="eq-22-6" class="equation-anchor">$$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{22-6}$$</p>
-<p>where $L_m$ is stage-$m$ random latency, $M$ is stage count (<code>5</code> for cascade), and $s_m^{\mathrm{var}}$ is stage-$m$ variance share. <strong>30-second check</strong>: In <code>E22-10</code> cascade $p95=1{,}297.0\ \mathrm{ms}$, LLM (<code>46.9%</code>) and VAD (<code>35.6%</code>) drive <code>82.5%</code> of total variance, while network RTT accounts for just <code>1.9%</code>.</p>
-<p><strong>(7) Layer 6 multi-turn prefix-cache miss $O(K^2)$ billing law</strong> (synchronized with Ch 10 §10.4, all prices in <code>USD</code>):</p>
+<p>where $\mathrm{RTF}_{\mathrm{tts}}\lt 1$ is streaming TTS real-time factor, $t_{\mathrm{barge}}$ is barge-in time, and event $e=(j,r,b_{\mathrm{fork}})$ carries task state $\sigma_j$, read-only bypass flag $b_{\mathrm{fork}}$, callback epoch $r$, and ledger epoch $g_j$ ($\mathrm{RTF}_{\mathrm{tts}}=0.15$ leaves <code>85%</code> unplayed phantom text).</p>
+<p><strong>(6) Layer 5 serial multi-stage V2V variance decomposition</strong> (sum independent stage latencies $L_{\mathrm{V2V}}=\sum_{m=1}^{M_{\mathrm{hop}}} L_m$ before taking quantiles):</p>
+<p id="eq-22-6" class="equation-anchor">$$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M_{\mathrm{hop}}}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{22-6}$$</p>
+<p>where $L_m$ is stage-$m$ latency, $M_{\mathrm{hop}}$ is serial stage count (<code>5</code> for cascade), and $s_m^{\mathrm{var}}$ is stage-$m$ variance share (in <code>E22-10</code>, cascade $p95=1{,}297.0\ \mathrm{ms}$ is <code>46.9%</code> LLM and <code>35.6%</code> VAD, totaling <code>82.5%</code>).</p>
+<p><strong>(7) Layer 6 quadratic $O(K^2)$ billing under prefix-cache invalidation</strong>:</p>
 <p id="eq-22-7" class="equation-anchor">$$\begin{aligned}
 C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
 C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\, p_{\mathrm{cache}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}
 \end{aligned} \tag{22-7}$$</p>
-<p>where $K$ is turn count, $\Delta N$ and $N_{\mathrm{out}}$ are new audio input and output tokens per turn, and $p_{\mathrm{in}}, p_{\mathrm{cache}}, p_{\mathrm{out}}$ are uncached input, cached input, and output prices (<code>USD/token</code>). <strong>30-second check</strong>: Across $K=20$ turns, cache misses rebill $20\times 21/2 = 210$ input chunks (vs. 20 fresh chunks), spiking cost from <code>0.0921 USD/min</code> to <code>0.5424 USD/min</code> (<code>5.89×</code>).</p>
-<p><strong>(8) Layer 6 commercial API vs. self-hosted GPU cluster monthly break-even volume</strong> (synchronized with Ch 10 §10.4, <code>USD</code>):</p>
+<p>where $K$ is turn count, $\Delta N,N_{\mathrm{out}}$ are added input and output tokens per turn, and $p_{\mathrm{in}},p_{\mathrm{cache}},p_{\mathrm{out}}$ are fresh-input, cached-input, and output unit prices (20 turns of cache misses inflate per-minute cost by <code>5.89×</code>).</p>
+<p><strong>(8) Layer 6 commercial API vs. self-hosted GPU monthly break-even volume</strong>:</p>
 <p id="eq-22-8" class="equation-anchor">$$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\mathrm{min/month}) \tag{22-8}$$</p>
-<p>where $F_{\mathrm{mo}}$ is monthly fixed cluster depreciation and ops cost (<code>USD</code>), $c_{\mathrm{api}}$ is blended API rate (<code>USD/min</code>), and $c_{\mathrm{self}}$ is self-hosted marginal compute cost (<code>USD/min</code>). <strong>30-second check</strong>: $F_{\mathrm{mo}}=18{,}000\ \mathrm{USD},\ c_{\mathrm{api}}=0.045\ \mathrm{USD/min},\ c_{\mathrm{self}}=0.005\ \mathrm{USD/min} \implies M^* = 18{,}000/0.04 = 450{,}000\ \mathrm{min/month}$.</p>
-<figure id="fig-84" class="book-figure"><a class="figure-original" href="../figures_en/fig84_appb_fault_triage_latency_budget.png" title="Open full-size figure"><img loading="lazy" alt="Fig. 84 Six-Layer Voice Agent Fault Attribution, Latency Budget &amp; Variance Decomposition" src="../figures_en/fig84_appb_fault_triage_latency_budget.png" /></a><figcaption>Fig. 84 Six-Layer Voice Agent Fault Attribution, Latency Budget &amp; Variance Decomposition</figcaption></figure>
-<p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-84">Fig. 84</a></strong>:</p>
-<ol>
-<li><strong>Locate the root layer in Panel <code>(a)</code></strong>: Columns show observed symptoms, rows show <code>L1–L6</code>, and shading shows attribution confidence (diagonal <code>0.92–0.98</code>). "Self-interruption echo" scores <code>0.95</code> at <code>L1</code> vs. <code>0.75</code> at <code>L5</code>, reminding engineers to clear <code>L1</code> echo before touching <code>L5</code> FSM thresholds.</li>
-<li><strong>Inspect the rust cascade bars in Panel <code>(b)</code> (<code>E22-10</code>)</strong>: Five-stage cascade hits $p95 = 1{,}297.0\ \mathrm{ms}$, with <code>82.5%</code> of total variance concentrated in LLM first-token (<code>46.9%</code>) and silence VAD (<code>35.6%</code>), while network RTT is only <code>1.9%</code>.</li>
-<li><strong>Avoid misreading the <code>72.8%</code> teal bar</strong>: Native full-duplex removes silence VAD wait and slashes $p95$ to <code>363.3 ms</code>. Because total variance shrinks by over an order of magnitude, unchanged network jitter surfaces as the largest remaining slice—network quality did not worsen.</li>
-</ol>
-<p>The table below unifies all <strong>three V2V latency benchmarks</strong> across the book (matching <a href="index.html">Overview</a> and <a href="10_voice-agent-engineering.html">Chapter 10</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Book V2V Benchmark Regime / Chapters &amp; Exercises)"><table>
+<p>where $F_{\mathrm{mo}}$ is monthly fixed GPU depreciation and MLOps payroll, and $c_{\mathrm{api}},c_{\mathrm{self}}$ are commercial API and self-hosted marginal per-minute costs (e.g., $18{,}000/(0.045-0.005)=450{,}000\ \mathrm{min/month}$).</p>
+<figure id="fig-84" class="book-figure"><a class="figure-original" href="../figures_en/fig84_appb_fault_triage_latency_budget.png" title="Open full-size figure"><img loading="lazy" alt="Fig 84 Six-layer voice-agent fault attribution latency budget and variance decomposition" src="../figures_en/fig84_appb_fault_triage_latency_budget.png" /></a><figcaption>Fig 84 Six-layer voice-agent fault attribution latency budget and variance decomposition</figcaption></figure>
+<p><strong>How to read <a class="fig-ref" href="#fig-84">Fig. 84</a></strong>: Start with heatmap <code>(a)</code> to isolate the upstream layer ("self-barge-in echo" scores <code>0.95</code> at <code>L1</code> vs. <code>0.75</code> at <code>L5</code>, so fix echo before tuning FSM thresholds). Next, read the rust-red cascade bar in <code>(b)</code> (<code>82.5%</code> of total variance comes from LLM first-chunk and silence VAD). Finally, avoid misreading the teal <code>72.8%</code> bar: full-duplex compresses $p95$ down to <code>363.3 ms</code> and shrinks total variance by over an order of magnitude, leaving unchanged network jitter as the largest residual share.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Book V2V Benchmark Scenario / Chapters &amp; Experiments)"><table>
 <thead>
 <tr>
-<th scope="col">Book V2V Benchmark Regime</th>
-<th scope="col">Chapters &amp; Exercises</th>
-<th scope="col">Representative Latencies</th>
-<th scope="col">Modeling Assumption &amp; Engineering Scope</th>
+<th scope="col">Book V2V Benchmark Scenario</th>
+<th scope="col">Chapters &amp; Experiments</th>
+<th scope="col">Representative Latency</th>
+<th scope="col">Modeling Assumption &amp; Scope</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Regime 1: 5-stage pedagogical sum</strong></td>
+<td><strong>Scenario 1: Five-stage didactic sum</strong></td>
 <td><a href="00a_quickstart.html">Quickstart</a>, <a href="01_problem-definition.html">Ch 1</a></td>
-<td>Cascade <code>1,150 ms</code> vs. Duplex <code>320 ms</code></td>
-<td>Static non-overlapping sum for order-of-magnitude intuition</td>
+<td>Cascade <code>1,150 ms</code> vs. full-duplex <code>320 ms</code></td>
+<td>Static sum without overlap for architecture intuition</td>
 </tr>
 <tr>
-<td><strong>Regime 2: 8-hop serial simulation</strong></td>
+<td><strong>Scenario 2: Eight-hop serial simulation</strong></td>
 <td><a href="10_voice-agent-engineering.html">Ch 10</a> <code>E10-01/02</code></td>
 <td>Sum of stage medians <code>785.0 ms</code></td>
-<td>6,000-trial simulation: end-to-end <code>p50=802.8 ms</code>, <code>p95=927.6 ms</code></td>
+<td>6,000-trial simulation: <code>p50=802.8 ms</code>, <code>p95=927.6 ms</code></td>
 </tr>
 <tr>
-<td><strong>Regime 3: Heavy-tail triage benchmark</strong></td>
+<td><strong>Scenario 3: Heavy-tail triage model</strong></td>
 <td>App B <code>E22-10</code>, <code>cascade_triage.py</code></td>
-<td>Cascade <code>p50/p95 = 1025.7/1297.0 ms</code>; Duplex <code>322.8/363.3 ms</code></td>
-<td>Lognormal heavy tails (cascade stage-median sum <code>1001.8 ms</code>)</td>
+<td>Cascade <code>p50/p95 = 1025.7/1297.0 ms</code>; duplex <code>322.8/363.3 ms</code></td>
+<td>Lognormal heavy tails (sum of cascade medians <code>1001.8 ms</code>)</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-22-3-2">22.3.2 Six-Layer Voice &amp; Omni Production Triage Matrix (24 Recurring Outages)</h3>
+<h3 id="sec-22-3-2">22.3.2 Master Six-Layer Production Fault Table (24 Recurring Failure Modes)</h3>
 <h4 id="h4-layer-1-acoustics-client-capture-ech">Layer 1: Acoustics, Client Capture, Echo Cancellation &amp; Transport Bandwidth</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Observable Production Symptom / True Root Cause)"><table>
+<thead>
+<tr>
+<th scope="col">Observable Production Symptom</th>
+<th scope="col">True Root Cause</th>
+<th scope="col">Minimal Localization Probe</th>
+<th scope="col">Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web client self-interrupts within 200 ms</td>
+<td>Chromium Bug 687574: WebAudio direct to <code>destination</code> bypasses AEC</td>
+<td>Compute stereo $\mathrm{ERLE}_{\mathrm{dB}}$ (healthy <code>&gt; 20 dB</code>, bypass <code>&lt; 5 dB</code>)</td>
+<td>Route via <code>MediaStreamAudioDestinationNode</code> to a DOM <code>&lt;audio&gt;</code> tag</td>
+</tr>
+<tr>
+<td>Bluetooth headset tanks ASR; /s, f, sh/ vanish</td>
+<td>Bidirectional mic triggers HFP/SCO (<code>8 kHz</code> CVSD / <code>16 kHz</code> mSBC + 150 ms lag)</td>
+<td>Check <code>AudioTrackSettings</code> sample rate &amp; energy above 3.4 kHz</td>
+<td>Switch to built-in mic + A2DP, or fine-tune on 8 kHz narrowband</td>
+</tr>
+<tr>
+<td>PSTN calls hurt digits, names, and emotion</td>
+<td>G.711 band-limits to $300\text{–}3400\ \mathrm{Hz}$, clipping fricatives &amp; harmonics</td>
+<td>Measure 4–7.5 kHz retention $\eta_{\mathrm{fric}}$ (PSTN <code>= 0.0</code>)</td>
+<td>Add 8 kHz bandpass &amp; $\mu$-law augmentation; enable hotwords &amp; confirmation</td>
+</tr>
+<tr>
+<td>iOS Safari main-thread jank causes crackling</td>
+<td>Legacy <code>ScriptProcessorNode</code> or missing <code>voiceChat</code> audio mode</td>
+<td>Measure callback jitter (<code>&gt; 30 ms</code>) and underrun counters</td>
+<td>Move to <code>AudioWorklet</code> + lock-free ring buffer; enable <code>AVAudioSession</code> voiceChat</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-layer-2-acoustic-front-end-neural-co">Layer 2: Acoustic Front-End, Neural Codecs &amp; Streaming Vocoders</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Observable Production Symptom / True Root Cause)"><table>
+<thead>
+<tr>
+<th scope="col">Observable Production Symptom</th>
+<th scope="col">True Root Cause</th>
+<th scope="col">Minimal Localization Probe</th>
+<th scope="col">Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean ASR/classification collapses after encoder swap</td>
+<td>HTK vs. Slaney Mel mismatch, or tiny silence floor $\varepsilon$ skewing CMVN</td>
+<td>Run <code>E21-02/03</code> to check feature MAE &amp; low $F_1$ shift</td>
+<td>Lock upstream Mel scale, area normalization, and <code>max(E, 1e-5)</code> floor</td>
+</tr>
+<tr>
+<td>Clear Mandarin words but flat, swapped tones</td>
+<td>Ultra-low-bitrate single-codebook semantic tokenizer erases $f_0$</td>
+<td>Run 4-tone probe for $\mathrm{RMSE}_{\mathrm{cents}}$ (collapse <code>&gt; 200 cents</code>)</td>
+<td>Add acoustic RVQ depth, use Split-RVQ, or condition explicitly on $f_0$ (Ch 3 §3.3.4)</td>
+</tr>
+<tr>
+<td>Streaming audio clicks every 80 ms</td>
+<td>Stateless chunked vocoder concatenated without state or overlap</td>
+<td>Measure seam first difference $\mathrm{Click}_{\mathrm{dB}}$ (unbuffered <code>&gt; 0 dB</code>)</td>
+<td>Keep causal conv ring buffers and apply 10–20 ms complementary Hann OLA</td>
+</tr>
+<tr>
+<td>Codec quality stalls with metallic ringing</td>
+<td>VQ dead codes <code>&gt; 60%</code>, unshifted even FSQ, or non-integer kernel/stride</td>
+<td>Check active codebook rate (<code>E21-04</code>) and high-freq spectral spikes</td>
+<td>Enable EMA dead-code reset / pre-shifted FSQ; set kernel to integer multiple of stride</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-layer-3-omni-llm-backbone-multi-stre">Layer 3: Omni LLM Backbone, Multi-Stream Scheduling, KV Cache &amp; TMRoPE</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Observable Production Symptom / True Root Cause)"><table>
+<thead>
+<tr>
+<th scope="col">Observable Production Symptom</th>
+<th scope="col">True Root Cause</th>
+<th scope="col">Minimal Localization Probe</th>
+<th scope="col">Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AV lip-sync and descriptions drift after 3 s</td>
+<td>3D TMRoPE integer floor truncation (2 fps uses 12 ticks instead of 12.5)</td>
+<td>Check 5 s+ skew $\Delta t_{\mathrm{skew}}$ against <code>[-60,+40] ms</code></td>
+<td>Quantize shared wall clock with <code>round(t_ms / 40)</code> and verify timestamps end-to-end</td>
+</tr>
+<tr>
+<td>Calls slow down, lose coherence, or OOM at 10–15 min</td>
+<td>50 Hz dual-stream KV bloat (<code>&gt; 5 GiB</code> at 15 min) or missing RoPE suffix shift</td>
+<td>Check KV bytes and post-eviction lag dot-product invariance (<code>E22-06</code>)</td>
+<td>Use 12.5 Hz codec + FP8 KV; apply RoPE suffix shift on sliding-window eviction</td>
+</tr>
+<tr>
+<td>Wiring Mimi to custom multi-stream LM outputs noise</td>
+<td><code>reshape</code> shreds <code>(B,Q,T)</code> vs. <code>(B,T,Q)</code>, or delay offsets mismatch</td>
+<td>Single-frame sine loopback (<code>E21-05</code>) to check decode SNR</td>
+<td>Force <code>np.swapaxes(codes, 1, 2)</code> everywhere and assert codebook/time axes</td>
+</tr>
+<tr>
+<td>Edge 32k long-audio recall fails</td>
+<td>Stale <code>rope_theta</code> $10^4$ instead of $10^6$, or GQA expanded with <code>tile</code></td>
+<td>Run <code>E21-13</code> long-lag dot product and <code>E21-14</code> GQA unit test</td>
+<td>Load <code>rope_theta</code> from config and expand KV heads with <code>repeat</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en&embed=1" data-sim-title="Lab 4 Micro-Simulator: Five-Stage Cascade vs. Full-Duplex Tail Latency & Barge-In Rollback">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Lab 4 Five-Stage V2V Tail Latency & Barge-In Rollback Lab
+      <span class="sim-embed-sub">Compare cascade vs. full-duplex p95 latency, sweep TTS RTF to measure phantom context, and test generation fencing with cards C05/C06</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Launch Simulator</button>
+      <a class="btn-link" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Fullscreen</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<h4 id="h4-layer-4-pretraining-forgetting-audio">Layer 4: Pretraining Forgetting, Audio Alignment, RL &amp; Hallucination Pathology</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Observable Production Symptom / True Root Cause)"><table>
+<thead>
+<tr>
+<th scope="col">Observable Production Symptom</th>
+<th scope="col">True Root Cause</th>
+<th scope="col">Minimal Localization Probe</th>
+<th scope="col">Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dictation works, but spoken math accuracy drops sharply</td>
+<td>Continued pretraining lacks text replay, triggering forgetting and voice tax</td>
+<td>Compare text vs. spoken accuracy on identical prompts</td>
+<td>Mix <code>~50%</code> text replay, use MoLoRA on frozen text paths, or decouple Thinker–Talker</td>
+</tr>
+<tr>
+<td>Longer CoT lowers MMAU/MMAR accuracy</td>
+<td>Audio-CoT inverse scaling: text reasoning dilutes audio attention</td>
+<td>Measure $\alpha_{\mathrm{aud}}$ and causal patching across CoT lengths (Ch 7)</td>
+<td>Cap thinking budget and distill acoustically grounded chains with MGRD</td>
+</tr>
+<tr>
+<td>Online audio GRPO stalls or sparse MoE diverges</td>
+<td>Skewed difficulty causes zero-variance groups; MoE routing blows up ratios</td>
+<td>Monitor zero-variance share, token-ratio spikes, and clip fraction</td>
+<td>Filter to $0.15 \lt  p \lt  0.85$ with continuous rewards; switch MoE to sequence-level GSPO</td>
+</tr>
+<tr>
+<td>TTS RL lowers WER yet speech sounds robotic</td>
+<td>Single-WER reward hacking slows pacing and flattens intonation for ASR</td>
+<td>Plot WER vs. blind MOS / emotion scissors (<code>E22-08</code>)</td>
+<td>Use multi-objective prosody/speaker/emotion rewards and tighter KL to $\pi_{\mathrm{ref}}$</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-layer-5-full-duplex-fsm-barge-in-rol">Layer 5: Full-Duplex FSM, Barge-In Rollback, Async Tools &amp; Transport</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Observable Production Symptom / True Root Cause)"><table>
+<thead>
+<tr>
+<th scope="col">Observable Production Symptom</th>
+<th scope="col">True Root Cause</th>
+<th scope="col">Minimal Localization Probe</th>
+<th scope="col">Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cuts user off on 300 ms pauses, or stops on "uh-huh"</td>
+<td>Energy-only 2-state VAD lacks <code>WAIT</code> pause buffer and <code>DUAL</code> backchannel state</td>
+<td>Measure <code>Pause TOR</code> and <code>BC False Interruption Rate</code></td>
+<td>Upgrade to 5-state duplex FSM + semantic EOT (<code>Smart-Turn</code>) and $K_{\mathrm{int}}\ge 2$ frames</td>
+</tr>
+<tr>
+<td>After barge-in, agent insists it finished point 3</td>
+<td>Faster-than-real-time TTS (<code>RTF=0.15</code>) leaves <code>85%</code> unplayed phantom text</td>
+<td>Diff server history vs. client played-ms stamp for $\rho_{\mathrm{phantom}}$</td>
+<td>Call <code>conversation.item.truncate</code> at client played-ms and flush playback queue</td>
+</tr>
+<tr>
+<td>3 s after switching to Wednesday flight, Tuesday returns</td>
+<td>Async slow tool callback lacks generation fencing and pollutes new turn</td>
+<td>Compare callback epoch against latest user-pivot epoch</td>
+<td>Add <code>TaskLedger</code> fence: bump $g_j\leftarrow g_j+1$ on pivot and drop $r\ne g_j$</td>
+</tr>
+<tr>
+<td>Every stage looks fast, yet turns stall <code>&gt; 1.3 s</code></td>
+<td>Serial right-skewed stages inflate $p95/p99$; packet loss lacks PLC</td>
+<td>Trace stereo OTel spans and decompose variance via <a class="eq-ref" href="#eq-22-6">Eq. (22-6)</a></td>
+<td>Attack top-2 variance drivers (LLM chunking &amp; VAD wait) via EOT or native duplex</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-layer-6-streaming-serving-heterogene">Layer 6: Streaming Serving, Heterogeneous Quantization, Edge &amp; Economics</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Observable Production Symptom / True Root Cause)"><table>
 <thead>
 <tr>
@@ -722,244 +625,45 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </thead>
 <tbody>
 <tr>
-<td>Browser agent self-interrupts ~200 ms after speaking</td>
-<td>Chromium Bug 687574: WebAudio direct to <code>audioContext.destination</code> bypasses browser AEC reference</td>
-<td>Record stereo and compute $\mathrm{ERLE}_{\mathrm{dB}}$ (healthy <code>&gt;20 dB</code>; bypassed <code>&lt;5 dB</code>)</td>
-<td>Route playback via <code>MediaStreamAudioDestinationNode</code> into DOM <code>&lt;audio&gt;</code> to restore AEC</td>
-</tr>
-<tr>
-<td>ASR degrades on Bluetooth headsets; <code>/s, f, sh/</code> vanish</td>
-<td>Bidirectional mic triggers Bluetooth HFP/SCO, dropping to 8 kHz CVSD or 16 kHz mSBC (+150 ms lag)</td>
-<td>Inspect <code>AudioTrackSettings</code> sample rate &amp; energy above <code>3.4 kHz</code></td>
-<td>Prompt switching to device mic + A2DP, or fine-tune for 8 kHz telephony</td>
-</tr>
-<tr>
-<td>PSTN telephony degrades digits, names, and emotion</td>
-<td>G.711 hard bandlimit $300\text{–}3400\ \mathrm{Hz}$ wipes out fricatives and upper harmonics</td>
-<td>Compute 4–7.5 kHz retention $\eta_{\mathrm{fric}}$ (PSTN equals <code>0.0</code>)</td>
-<td>Augment training with 8 kHz bandpass &amp; $\mu$-law; add hotwords &amp; confirmation turns</td>
-</tr>
-<tr>
-<td>iOS Safari main-thread stutters cause audio crackles</td>
-<td>Legacy main-thread <code>ScriptProcessorNode</code> or missing hardware <code>voiceChat</code> session mode</td>
-<td>Measure capture callback jitter (<code>&gt;30 ms</code>) and underrun count</td>
-<td>Migrate to <code>AudioWorklet</code> + lock-free ring buffer; enable <code>AVAudioSession</code> voiceChat</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-layer-2-acoustic-front-end-neural-co">Layer 2: Acoustic Front-End, Neural Codec &amp; Streaming Vocoder</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Observable Production Symptom / True Root Cause)"><table>
-<thead>
-<tr>
-<th scope="col">Observable Production Symptom</th>
-<th scope="col">True Root Cause</th>
-<th scope="col">Minimal Localization Probe</th>
-<th scope="col">Engineering Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Clean ASR/classification collapses after swapping encoder</td>
-<td>HTK vs. Slaney mismatch, or tiny Log-Mel floor $\varepsilon$ skewing CMVN</td>
-<td>Run <code>E21-02/03</code> to check feature MAE &amp; low $F_1$ peak bin</td>
-<td>Pin Mel scale, area-norm flag, and <code>max(E, 1e-5)</code> clamp to match checkpoint</td>
-</tr>
-<tr>
-<td>Reconstructed Mandarin sounds crisp yet tones flatten</td>
-<td>Ultra-low-bitrate single-codebook semantic bottleneck erases $f_0$ contours</td>
-<td>Measure 4-tone probe $\mathrm{RMSE}_{\mathrm{cents}}$ (collapse <code>&gt;200 cents</code>)</td>
-<td>Add acoustic RVQ depth, adopt Split-RVQ, or add explicit pitch tokens (Ch 3 §3.3.4)</td>
-</tr>
-<tr>
-<td>Streaming playback emits regular clicks every 80 ms</td>
-<td>Stateless chunk vocoding concatenated directly causes boundary phase steps</td>
-<td>Check seam first difference $\mathrm{Click}_{\mathrm{dB}}$ (unbuffered <code>&gt;0 dB</code>)</td>
-<td>Maintain causal conv ring-state caches across chunks + 10–20 ms Hann OLA</td>
-</tr>
-<tr>
-<td>Codec stalls with high-pitched metallic buzz</td>
-<td>VQ dead codes <code>&gt;60%</code>, unshifted even FSQ, or transposed conv kernel non-multiple of stride</td>
-<td>Check active codebook ratio (<code>E21-04</code>) &amp; periodic high-freq spikes</td>
-<td>Enable EMA dead-code reset / pre-shift FSQ; set upsample kernel multiple of stride</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-layer-3-omni-lm-backbone-multi-strea">Layer 3: Omni LM Backbone, Multi-Stream Scheduling, KV Cache &amp; TMRoPE</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Observable Production Symptom / True Root Cause)"><table>
-<thead>
-<tr>
-<th scope="col">Observable Production Symptom</th>
-<th scope="col">True Root Cause</th>
-<th scope="col">Minimal Localization Probe</th>
-<th scope="col">Engineering Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>AV lip sync &amp; visual descriptions drift after 3 s</td>
-<td>3D TMRoPE wall-clock coordinates floored instead of rounded (12 vs. 12.5 ticks at 2 fps)</td>
-<td>Check 5 s+ skew $\Delta t_{\mathrm{skew}}$ against EBU R37 <code>[-60,+40] ms</code></td>
-<td>Round shared wall-clock ticks <code>round(t_ms / 40)</code> and audit timestamps end-to-end</td>
-</tr>
-<tr>
-<td>Long 10–15 min calls suddenly slow, scramble, or OOM</td>
-<td>50 Hz dual-stream KV bloat (<code>&gt;5 GiB</code> in 15 min) or eviction missing suffix RoPE shift</td>
-<td>Audit KV bytes &amp; post-eviction lag-dot invariance (<code>E22-06</code>)</td>
-<td>Adopt 12.5 Hz + FP8 KV; apply suffix RoPE shift (<code>seq_add</code>) on eviction</td>
-</tr>
-<tr>
-<td>Wiring Mimi to custom multi-stream LM outputs white noise</td>
-<td><code>(B, Q, T)</code> vs. <code>(B, T, Q)</code> scrambled by <code>reshape</code> or misaligned delay offsets</td>
-<td>Single-frame sine codebook loopback (<code>E21-05</code>); check decoded SNR</td>
-<td>Enforce <code>np.swapaxes(codes, 1, 2)</code> globally and assert codebook/time dims</td>
-</tr>
-<tr>
-<td>Edge engine loses long-range recall at 32k context</td>
-<td>Legacy RoPE base $10^4$ used instead of $10^6$, or GQA expanded with <code>tile</code></td>
-<td>Run <code>E21-13</code> long-lag dot product &amp; <code>E21-14</code> GQA head group test</td>
-<td>Pin <code>rope_theta</code> verbatim from checkpoint config; expand KV heads with <code>repeat</code></td>
-</tr>
-</tbody>
-</table></div>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en&embed=1" data-sim-title="Lab 4 Micro-Simulator: Five-Stage Cascade vs. Native Full-Duplex V2V Tail & Barge-In Rollback">
-  <div class="sim-embed-bar">
-    <div class="sim-embed-info">
-      Micro-Simulator: Lab 4 Five-Stage V2V Tail Latency & Barge-In Rollback Lab
-      <span class="sim-embed-sub">Paired with Triage Cards C05/C06: compare cascade vs. duplex p95 distributions, vary TTS RTF for phantom share, and test generation fencing</span>
-    </div>
-    <div class="sim-embed-actions">
-      <button type="button" class="sim-activate-btn" aria-expanded="false">Launch Simulator</button>
-      <a class="btn-link" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Fullscreen</a>
-    </div>
-  </div>
-  <div class="sim-embed-stage"></div>
-</div>
-
-<h4 id="h4-layer-4-pretraining-forgetting-audio">Layer 4: Pretraining Forgetting, Audio Alignment, RL &amp; Hallucination Pathologies</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Observable Production Symptom / True Root Cause)"><table>
-<thead>
-<tr>
-<th scope="col">Observable Production Symptom</th>
-<th scope="col">True Root Cause</th>
-<th scope="col">Minimal Localization Probe</th>
-<th scope="col">Engineering Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Clean ASR works, yet spoken math reasoning drops sharply</td>
-<td>Continual pretraining lacked pure-text replay, triggering catastrophic forgetting &amp; Voice Tax</td>
-<td>Compare matched text vs. spoken accuracy gap and perplexity drift</td>
-<td>Mix <code>~50%</code> pure-text replay, freeze text via MoLoRA, or decouple Thinker–Talker</td>
-</tr>
-<tr>
-<td>Longer thinking chains lower MMAU/MMAR accuracy</td>
-<td>Audio-CoT inverted scaling: verbose text dilutes acoustic attention</td>
-<td>Measure $\alpha_{\mathrm{aud}}$ across CoT lengths &amp; causal patching (Ch 7)</td>
-<td>Cap redundant CoT budget and apply Modality-Grounded Reasoning Distillation (MGRD)</td>
-</tr>
-<tr>
-<td>Online audio GRPO stalls for thousands of steps; MoE diverges</td>
-<td>Skewed prompt difficulty causes zero-variance collapse ($p=0.95 \to 66.3\%$), or routing jitter spikes ratios</td>
-<td>Track zero-variance group rate, token ratio spikes, and clip rate</td>
-<td>Filter prompts to $0.15 \lt  p \lt  0.85$ with continuous rewards; use sequence GSPO for MoE</td>
-</tr>
-<tr>
-<td>Offline TTS WER drops after RL, yet audio sounds robotic</td>
-<td>Single-metric WER reward hacking slows speech and flattens prosody for frozen ASR</td>
-<td>Plot WER vs. blind MOS / emotion scissors curve (<code>E22-08</code>)</td>
-<td>Add composite prosody/speaker/emotion rewards and tighten KL anchor to $\pi_{\mathrm{ref}}$</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-layer-5-full-duplex-fsm-barge-in-rol">Layer 5: Full-Duplex FSM, Barge-In Rollback, Async Tools &amp; Real-Time Transport</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Observable Production Symptom / True Root Cause)"><table>
-<thead>
-<tr>
-<th scope="col">Observable Production Symptom</th>
-<th scope="col">True Root Cause</th>
-<th scope="col">Minimal Localization Probe</th>
-<th scope="col">Engineering Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cuts in during 300 ms pauses, or stops on "uh-huh/yeah"</td>
-<td>Energy-only 2-state VAD lacks <code>WAIT</code> pause buffer &amp; <code>DUAL</code> backchannel observation</td>
-<td>Measure <code>Pause TOR</code> and <code>BC False Interruption Rate</code></td>
-<td>Upgrade to 5-state FSM + semantic EOT (<code>Smart-Turn</code>) + $K_{\mathrm{int}}\ge 2$ frame gate</td>
-</tr>
-<tr>
-<td>After barge-in, agent insists it already read point 3</td>
-<td>Faster-than-real-time TTS (<code>RTF=0.15</code>) leaves <code>85%</code> unplayed phantom text in context</td>
-<td>Compare server history vs. client played-ms stamp to compute $\rho_{\mathrm{phantom}}$</td>
-<td>Issue <code>conversation.item.truncate</code> at client played-ms stamp &amp; flush playback queue</td>
-</tr>
-<tr>
-<td>3 s after pivoting to "Wednesday nonstop," old Tuesday flight returns</td>
-<td>Async slow tool callback lacks generation fencing, polluting the new turn</td>
-<td>Audit callback request epoch vs. latest user-pivot timestamp</td>
-<td>Add <code>TaskLedger</code> fence: increment $g_j\leftarrow g_j+1$ on pivot; silently drop $r\ne g_j$</td>
-</tr>
-<tr>
-<td>Every module looks fast, yet conversations freeze <code>&gt;1.3 s</code></td>
-<td>Serial right-skewed stages amplify $p95/p99$, compounded by missing PLC on drops</td>
-<td>Trace stereo OTel spans; decompose 5-stage variance via <a class="eq-ref" href="#eq-22-6">Eq. (22-6)</a></td>
-<td>Attack top-2 variance drivers (LLM chunking &amp; VAD wait) via EOT, speculation, or duplex</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-layer-6-streaming-serving-heterogene">Layer 6: Streaming Serving, Heterogeneous Quantization, Edge Deployment &amp; Economics</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Observable Production Symptom / True Root Cause)"><table>
-<thead>
-<tr>
-<th scope="col">Observable Production Symptom</th>
-<th scope="col">True Root Cause</th>
-<th scope="col">Minimal Localization Probe</th>
-<th scope="col">Engineering Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Offline <code>RTF=0.31</code>, yet live streams pile up timeouts</td>
-<td>Divided by overlapping window instead of hop (<code>E21-08</code>), or decode hits HBM wall</td>
+<td>Offline <code>RTF=0.31</code>, yet live streams accumulate lag</td>
+<td>Divided by overlapping window (<code>E21-08</code>), or decode hits HBM bandwidth wall</td>
 <td>Recompute hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$; check HBM util &amp; CUDA Graph</td>
 <td>Decouple Thinker–Talker, partition SMs, enable CUDA Graph, FP8 &amp; 12.5 Hz codec</td>
 </tr>
 <tr>
-<td>6/4-bit quantization keeps translation chrF flat while SER drops</td>
-<td>Violates heterogeneous rule: Lexical Blindspot (<code>2609.26823v2</code> 6-bit <code>-3.71 pp</code>) &amp; vocoder INT4 cliff</td>
-<td>Run emotion &amp; 4–7 kHz fricative probes (Red Line 4); audit Hessian sensitivity</td>
-<td>LLM FP8/INT8, encoder FP16/W4A8, vocoder final two layers &amp; head locked FP16/FP32</td>
+<td>6/4-bit quant keeps translation flat yet drops emotion</td>
+<td>Violates heterogeneous rule: 6-bit <code>-3.71 pp</code> blindspot &amp; INT4 vocoder cliff</td>
+<td>Run emotion &amp; 4–7 kHz fricative probes (Red Line 4); check Hessian</td>
+<td>LLM FP8/INT8, encoder FP16/W4A8, vocoder final two layers locked FP16/FP32</td>
 </tr>
 <tr>
-<td>Commercial Realtime API bills surge <code>5–6×</code> on long calls</td>
-<td>Dynamic per-turn timestamps or changing tool schemas break prefix cache (<code>O(K^2)</code> billing)</td>
-<td>Audit <code>cached_tokens</code> hit rate &amp; per-turn input token growth</td>
-<td>Freeze static system prompt prefix, move dynamic state to tail, or evaluate break-even</td>
+<td>Long-call commercial Realtime API bills jump <code>5–6×</code></td>
+<td>Per-turn timestamps or changing tools bust prefix cache (<code>O(K^2)</code> billing)</td>
+<td>Audit <code>cached_tokens</code> hit rate and per-turn input growth</td>
+<td>Freeze static prompt prefix, move dynamic state to tail, or compress window</td>
 </tr>
 <tr>
-<td>Self-hosted H100 cluster costs more than API after 6 months</td>
-<td>Fixed GPU depreciation &amp; MLOps payroll overlooked below break-even volume $M^*$</td>
-<td>Plug fully loaded costs into <a class="eq-ref" href="#eq-22-8">Eq. (22-8)</a>: typical <code>347k–1,119k min/mo</code> (<code>278k–1,071k min/mo</code> under <code>h_ha_0</code> if dual-GPU HA is amortized across workloads)</td>
-<td>Use cache-friendly API at low/mid scale; migrate to <code>vLLM-Omni / VoxServe</code> past $M^*$</td>
+<td>Self-hosted H100 cluster costs more than API</td>
+<td>Fixed depreciation and MLOps payroll overlooked below break-even $M^*$</td>
+<td>Plug into <a class="eq-ref" href="#eq-22-8">Eq. (22-8)</a>: typical <code>347k–1,119k min/mo</code> (<code>h_ha_0</code> lower bound <code>278k–1,071k</code>)</td>
+<td>Stay on cache-friendly API below $M^*$; migrate to <code>vLLM-Omni / VoxServe</code> above $M^*$</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-22-3-3">22.3.3 Four-Step On-Call Protocol &amp; Upstream Preemption Thresholds</h3>
-<p>Production alert storms often light up four or five alarms simultaneously. Follow this <strong>four-step localization protocol</strong> (matching <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>'s two-tier arbitration: <strong><code>L1</code> physical layer hard-preempts <code>L2–L6</code></strong>; when <code>L1</code> is clean, <code>L2–L6</code> rank by normalized severity):</p>
+<h3 id="sec-22-3-3">22.3.3 Four-Step On-Call Protocol &amp; Upstream Preemption Gates</h3>
+<p>When multiple linked alarms fire together, follow the four-step rule where <strong><code>L1</code> strictly hard-preempts <code>L2–L6</code></strong>, and clean-<code>L1</code> faults rank across <code>L2–L6</code> by normalized severity:</p>
 <ol>
-<li><strong>Step 1 (Lock L1)</strong>: Capture 30 s stereo audio at the edge gateway to compute $\mathrm{ERLE}_{\mathrm{dB}}$ and effective cutoff; if $\mathrm{ERLE}\lt 10\ \mathrm{dB}$ or bandwidth $\le 4\ \mathrm{kHz}$, freeze downstream tuning and fix the physical channel first.</li>
-<li><strong>Step 2 (Lock L2–L3)</strong>: Bypass the LLM with a minimal loopback probe injecting sine sweeps, 4-tone speech, and chunk seams to check Mel MAE, $f_0$ $\mathrm{RMSE}_{\mathrm{cents}}$, $\mathrm{Click}_{\mathrm{dB}}$, axis SNR, and RoPE shift error.</li>
-<li><strong>Step 3 (Lock L4–L5)</strong>: Inspect per-call OTel waterfalls via <a class="eq-ref" href="#eq-22-6">Eq. (22-6)</a>, verifying client played-ms truncation ($\rho_{\mathrm{phantom}}$) and tool callback epoch $r = g_j$.</li>
-<li><strong>Step 4 (Lock L6)</strong>: Recompute hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and HBM concurrency $C_{\max}$, run emotion/fricative probes before shipping quantization, and audit <code>cached_tokens</code> against $O(K^2)$ bill shocks.</li>
+<li><strong>Lock L1</strong>: Grab 30 s stereo audio at the edge gateway for $\mathrm{ERLE}_{\mathrm{dB}}$ and bandwidth cutoff. If $\mathrm{ERLE}\lt 10\ \mathrm{dB}$ or bandwidth $\le 4\ \mathrm{kHz}$, halt downstream tuning and fix physical capture first.</li>
+<li><strong>Lock L2–L3</strong>: Bypass the LLM with a minimal loopback probe to verify Mel MAE, 4-tone $\mathrm{RMSE}_{\mathrm{cents}}$, $\mathrm{Click}_{\mathrm{dB}}$, axis SNR, and RoPE shift error.</li>
+<li><strong>Lock L4–L5</strong>: Decompose per-call OTel spans via <a class="eq-ref" href="#eq-22-6">Eq. (22-6)</a>, and verify client played-ms truncation ($\rho_{\mathrm{phantom}}$) and tool callback epoch $r=g_j$.</li>
+<li><strong>Lock L6</strong>: Recompute hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and $C_{\max}$, gate quantization on emotion and fricative probes, and track <code>cached_tokens</code> against $O(K^2)$ misses.</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Layer / cascade_triage.py Production Alert Trigger)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Layer / cascade_triage.py Production Alert Trigger)"><table>
 <thead>
 <tr>
 <th scope="col">Layer</th>
 <th scope="col"><code>cascade_triage.py</code> Production Alert Trigger</th>
-<th scope="col">§22.4.3 Launch Release Gate</th>
+<th scope="col">Launch Release Gate</th>
 <th scope="col">Arbitration &amp; Probe Scope</th>
 </tr>
 </thead>
@@ -978,649 +682,48 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </tr>
 <tr>
 <td><strong>L3</strong></td>
-<td>AV offset outside <code>[-60, +40] ms</code>; KV $>0.85$ or RoPE bug</td>
+<td>AV offset outside <code>[-60, +40] ms</code>; KV <code>&gt; 0.85</code> or RoPE error</td>
 <td>Inside EBU R37 &amp; near-zero lag error</td>
 <td>Ranked in <code>L2–L6</code> by severity</td>
 </tr>
 <tr>
 <td><strong>L4</strong></td>
-<td>GRPO zero-var $>0.35$; $\Delta\mathrm{WER} \lt  -3\ \mathrm{pp}$ &amp; MOS drop $>0.35$</td>
+<td>GRPO zero-var <code>&gt; 0.35</code>; $\Delta\mathrm{WER} \lt  -3\ \mathrm{pp}$ &amp; MOS drop <code>&gt; 0.35</code></td>
 <td>Text drop $\le 1.5\ \mathrm{pp}$ &amp; blind test pass</td>
 <td>Audio-CoT $\alpha_{\mathrm{aud}} \lt  0.05$ offline <code>L4</code> probe</td>
 </tr>
 <tr>
 <td><strong>L5</strong></td>
-<td>Phantom $>0.15$ or stale tools $>0$; false barge-in $>25\%$; $p95 > 800\ \mathrm{ms}$</td>
-<td>Leaks $=0$; false barge-in $\lt 5\%$; $p95 \le 400\ \mathrm{ms}$</td>
+<td>Phantom <code>&gt; 0.15</code> or stale tools <code>&gt; 0</code>; false barge-in <code>&gt; 25%</code>; $p95 > 800\ \mathrm{ms}$</td>
+<td>Leaks <code>= 0</code>; false barge-in <code>&lt; 5%</code>; $p95 \le 400\ \mathrm{ms}$</td>
 <td>Ranked in <code>L2–L6</code> by severity</td>
 </tr>
 <tr>
 <td><strong>L6</strong></td>
-<td>$\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$; SER drop $>3\ \mathrm{pp}$ &amp; $\lvert\Delta\mathrm{WER}\rvert\lt 1.5$; cache $\lt 40\%$ &amp; $>0.12\ \mathrm{USD/min}$</td>
+<td>$\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$; SER drop <code>&gt; 3 pp</code> &amp; $\lvert\Delta\mathrm{WER}\rvert\lt 1.5$; cache <code>&lt; 40%</code> &amp; <code>&gt; 0.12 USD/min</code></td>
 <td>$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$; SER drop $\le 1.5\ \mathrm{pp}$; cache $\ge 80\%$</td>
 <td>Ranked in <code>L2–L6</code> by severity</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>On-Call Case Study: Quadruple Alert Storm Caused by Browser AEC Bypass</strong>
-After launching a web support agent, four alarms fired together: <code>60%</code> barge-in rate, ASR transcribing the agent's own speech, frequent context truncations, and <code>&gt;1.5 s</code> lag. Walking <a class="fig-ref" href="#fig-141">Fig. 141</a> at <code>L1</code>, the engineer recorded 30 s stereo audio and measured $\mathrm{ERLE} = 3\ \mathrm{dB} \lt  10\ \mathrm{dB}$. Tracing audio routing revealed WebAudio connected directly to <code>audioContext.destination</code>, bypassing Chromium AEC3. Re-routing through <code>MediaStreamAudioDestinationNode</code> into a DOM <code>&lt;audio&gt;</code> element restored ERLE to <code>24 dB</code> and cleared all four alarms at once.</p>
+<p><strong>On-Call Case Study: Quadruple Alert Storm from Browser AEC Bypass</strong>
+A newly launched web support agent tripped four alarms at once: <code>60%</code> barge-in rate, ASR transcribing the agent's own lines, frequent context truncations, and <code>&gt;1.5 s</code> lag. Following <a class="fig-ref" href="#fig-141">Fig. 141</a> at <code>L1</code>, the on-call engineer captured 30 s stereo audio and measured $\mathrm{ERLE}=3\ \mathrm{dB} \lt  10\ \mathrm{dB}$. WebAudio had been wired straight to <code>audioContext.destination</code>, bypassing Chromium AEC3. Routing playback through <code>MediaStreamAudioDestinationNode</code> into a DOM <code>&lt;audio&gt;</code> tag restored ERLE to <code>24 dB</code> and cleared all four alarms immediately.</p>
 </blockquote>
 <hr />
-<h2 id="sec-22-4">22.4 Twelve Cross-Chapter Engineering Diagnostics &amp; Capstone Blueprint (E22-01–E22-12)</h2>
-<p>This section provides 12 cross-chapter engineering diagnostics (2 per layer across L1–L6), all deterministically verified by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> and exposed through <a href="../scripts/omni_lab.py"><code>scripts/omni_lab.py</code></a>:</p>
-<ul>
-<li><strong>Run any single exercise 1:1</strong>: Execute <code>.venv/bin/python scripts/omni_lab.py run E22-01 --trace --lang en</code> (equivalent to <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-01 --trace --lang en</code>), strictly 1:1 with <code>E22-01..E22-12</code>.</li>
-<li><strong>Run any composite on-call triage card</strong>: Execute <code>.venv/bin/python scripts/omni_lab.py run C01 --trace --lang en</code> (equivalent to <code>--triage-card C01 --trace --lang en</code>); the 8 cards map as <code>C01→01/02</code>, <code>C02→03/04</code>, <code>C03→05/06</code>, <code>C04→07/08</code>, <code>C05→09</code>, <code>C06→10</code>, <code>C07→11</code>, and <code>C08→12</code> plus the 12-case master triage suite.</li>
-<li><strong>Listing behavior</strong>: Running <code>omni_lab.py run appendix_b --list --lang en</code> shows the backwards-compatible 8-card catalog (with the 8-card-to-12-exercise map appended); pass <code>--triage-card --list --lang en</code> for the pure <code>C01..C08</code> index.</li>
-</ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Exercise Tier / Chapter Exercise (--exercise 1:1))"><table>
-<thead>
-<tr>
-<th scope="col">Exercise Tier</th>
-<th scope="col">Chapter Exercise (<code>--exercise</code> 1:1)</th>
-<th scope="col">On-Call Card (<code>--triage-card</code>)</th>
-<th scope="col">Core Diagnostic Theme &amp; Cross-Chapter Span</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>[T1 Warmup]</strong></td>
-<td><a href="#e22-01">E22-01</a>, <a href="#e22-02">E22-02</a>, <a href="#e22-08">E22-08</a></td>
-<td><code>C01</code> (<code>01/02</code>), <code>C04</code> (<code>08</code>)</td>
-<td>AEC residual echo power, HFP/PSTN fricative wall, TTS WER-vs-MOS scissors</td>
-</tr>
-<tr>
-<td><strong>[T2 Derivation]</strong></td>
-<td><a href="#e22-04">E22-04</a>, <a href="#e22-05">E22-05</a>, <a href="#e22-07">E22-07</a>, <a href="#e22-09">E22-09</a>, <a href="#e22-12">E22-12</a></td>
-<td><code>C02</code> (<code>04</code>), <code>C03</code> (<code>05</code>), <code>C04</code> (<code>07</code>), <code>C05</code> (<code>09</code>), <code>C08</code> (<code>12</code>)</td>
-<td>Complementary Hann OLA, TMRoPE drift, GRPO collapse &amp; CoT, phantom fencing, $O(K^2)$ billing</td>
-</tr>
-<tr>
-<td><strong>[T3 Experiment]</strong></td>
-<td><a href="#e22-03">E22-03</a>, <a href="#e22-06">E22-06</a>, <a href="#e22-10">E22-10</a></td>
-<td><code>C02</code> (<code>03</code>), <code>C03</code> (<code>06</code>), <code>C06</code> (<code>10</code>)</td>
-<td>Tonal cents RMSE, 15-min sliding KV/RoPE shift, 5-stage tail variance decomposition</td>
-</tr>
-<tr>
-<td><strong>[T4 System]</strong></td>
-<td><a href="#e22-11">E22-11</a></td>
-<td><code>C07</code> (<code>11</code>)</td>
-<td>H100 bandwidth concurrency ceiling &amp; 3-subsystem heterogeneous mixed precision</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-22-4-1">22.4.1 Layer 1–Layer 3 Cross-Chapter Diagnostics (E22-01–E22-06)</h3>
-<p><a id="e22-01"></a></p>
-<h4 id="e22-01-heading">E22-01: <code>[T1 Warmup]</code> Layer 1 · Client AEC Bypass Self-Interruption &amp; Upstream Preemption</h4>
-<p><strong>Problem</strong>: Downlink speaker reference power is $P_{\mathrm{ref}} = 1.0$ ($0\ \mathrm{dB}$) and uplink VAD threshold is $\theta_{\mathrm{vad}} = 0.05$ ($-13\ \mathrm{dB}$). Using <a class="eq-ref" href="#eq-22-1">Eq. (22-1)</a>, compare residual echo power $P_{\mathrm{echo}}$ under healthy AEC ($\mathrm{ERLE}=24\ \mathrm{dB}$) vs. browser bypass ($\mathrm{ERLE}=3\ \mathrm{dB}$). If telemetry simultaneously flags a <code>60%</code> false backchannel interruption rate, which layer must the triage engine lock?</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Power decays by $10^{-\mathrm{ERLE}/10}$—every 10 dB drops power 10×, while 3 dB cuts power only in half.</li>
-<li><strong>Common pitfall</strong>: Jumping straight to L5 VAD thresholds on a 60% false-interrupt alert; by <a class="fig-ref" href="#fig-84">Fig. 84</a>(a) and L1 hard preemption, clear physical echo first.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>Healthy AEC gives $P_{\mathrm{echo}} = 10^{-2.4} \approx 0.003981 \lt  0.05$ (no VAD trigger); bypassed AEC gives $P_{\mathrm{echo}} = 10^{-0.3} \approx 0.501187 > 0.05$ (over 10× threshold, triggering continuous self-barge-in).</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Upstream physical hard preemption locks root cause to <code>L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS</code>. Verify with <code>omni_lab.py run E22-01 --trace --lang en</code> or <code>run C01 --trace --lang en</code>.</p>
-</details>
-<p><a id="e22-02"></a></p>
-<h4 id="e22-02-heading">E22-02: <code>[T1 Warmup]</code> Layer 1 · Bluetooth HFP &amp; PSTN 3.4 kHz Fricative Energy Wall</h4>
-<p><strong>Problem</strong>: Construct a $24\ \mathrm{kHz}$ test utterance with vowel peaks at $400 / 1{,}200\ \mathrm{Hz}$ and voiceless fricative peaks at $5{,}200 / 6{,}400\ \mathrm{Hz}$. Using <a class="eq-ref" href="#eq-22-1">Eq. (22-1)</a>, compute the $4.0\text{–}7.5\ \mathrm{kHz}$ fricative energy retention ratio $\eta_{\mathrm{fric}}$ across WebRTC ($24\ \mathrm{kHz}$), mSBC ($16\ \mathrm{kHz}$), and HFP/PSTN G.711 ($3.4\ \mathrm{kHz}$).</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Compare the fricative band $[4.0, 7.5]\ \mathrm{kHz}$ against each channel's effective cutoff (12 / 7.0 / 3.4 kHz).</li>
-<li><strong>Common pitfall</strong>: Mistaking 8 kHz sample rate for 8 kHz usable bandwidth—G.711 stops strictly at 3.4 kHz.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Audio Transport Link / Effective Bandwidth Limit)"><table>
-<thead>
-<tr>
-<th scope="col">Audio Transport Link</th>
-<th scope="col">Effective Bandwidth Limit</th>
-<th scope="col">$4.0\text{–}7.5\ \mathrm{kHz}$ Fricative Retention</th>
-<th scope="col">Perceptual &amp; ASR Impact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WebRTC Fullband ($24\ \mathrm{kHz}$)</td>
-<td>$12.0\ \mathrm{kHz}$</td>
-<td>$100.00\%$</td>
-<td>Voiceless fricatives fully intact</td>
-</tr>
-<tr>
-<td>Bluetooth mSBC ($16\ \mathrm{kHz}$)</td>
-<td>$7.0\text{–}8.0\ \mathrm{kHz}$</td>
-<td>$99.94\%$</td>
-<td>High-frequency fricatives nearly preserved</td>
-</tr>
-<tr>
-<td>Bluetooth HFP / PSTN ($8\ \mathrm{kHz}$)</td>
-<td>$3.4\ \mathrm{kHz}$</td>
-<td>$0.00\%$</td>
-<td><code>/s, f, sh/</code> wiped completely to zero</td>
-</tr>
-</tbody>
-</table></div>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>The $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, zeroing fricative energy completely and triggering <code>L1_ACOUSTIC_CLIENT / HFP_OR_PSTN_NARROWBAND</code>.</p>
-</details>
-<p><a id="e22-03"></a></p>
-<h4 id="e22-03-heading">E22-03: <code>[T3 Experiment]</code> Layer 2 · Ultra-Low-Bitrate Single-Codebook Tonal $f_0$ Collapse</h4>
-<p><strong>Problem</strong>: Let $u=n/19$ ($n=0,\ldots,19$), with Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) $f_0$ contours ($\mathrm{Hz}$) given by $220$, $150+85u$, $165-65\sin(\pi u)+15u$, and $250-120u$ (80-point mean $\bar f_0\approx 183.9446\ \mathrm{Hz}$). A 1-codebook bottleneck reconstructs $0.85\bar f_0 + 0.15 f_0$. Using <a class="eq-ref" href="#eq-22-2">Eq. (22-2)</a>, compare 1-codebook vs. Split-RVQ in $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, and 4-tone self-match count (single run <code>--exercise E22-03 --lang en</code> or <code>omni_lab.py run E22-03 --trace --lang en</code>; L2 card <code>--triage-card C02 --lang en</code>).</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Recall <a href="03_neural-codecs-tokenizers.html#e03-20">Chapter 3 <code>E03-20</code></a>. One semitone is 100 cents and one octave is 1,200 cents; flattening contours destroys slope discrimination.</li>
-<li><strong>Common pitfall</strong>: Checking only English WER/UTMOS while missing Mandarin tone confusions.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Codec Architecture / Pitch Error)"><table>
-<thead>
-<tr>
-<th scope="col">Codec Architecture</th>
-<th scope="col">Pitch Error $\mathrm{RMSE}_{\mathrm{cents}}$</th>
-<th scope="col">Relative Error Ratio</th>
-<th scope="col">4-Tone Template Self-Match</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1-Codebook Semantic Bottleneck</td>
-<td>$357.96\ \mathrm{cents}$</td>
-<td>$16.80\times$</td>
-<td>$2 / 4$ (severe tone confusion)</td>
-</tr>
-<tr>
-<td>Split-RVQ Acoustic Fidelity</td>
-<td>$21.31\ \mathrm{cents}$</td>
-<td>$1.00\times$</td>
-<td>$4 / 4$ (clean separation)</td>
-</tr>
-</tbody>
-</table></div>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Single-codebook error hits $357.96\ \mathrm{cents}$ (~3.6 semitones), misclassifying two tones at $16.80\times$ the Split-RVQ error ($21.31\ \mathrm{cents}$) and firing <code>L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE</code> (note: template self-matching is a diagnostic proxy, not a human perceptual threshold).</p>
-</details>
-<p><a id="e22-04"></a></p>
-<h4 id="e22-04-heading">E22-04: <code>[T2 Derivation]</code> Layer 2 · Streaming Vocoder Chunk Click &amp; Complementary Hann OLA</h4>
-<p><strong>Problem</strong>: A $24\ \mathrm{kHz}$ streaming vocoder splices $80\ \mathrm{ms}$ ($1{,}920$-sample) chunks statelessly with a $180^\circ$ phase flip ($+0.85 \to -0.85$) at the seam. Compute naive step size and $\mathrm{Click}_{\mathrm{dB}}$ via <a class="eq-ref" href="#eq-22-2">Eq. (22-2)</a>, then compare against a $10\ \mathrm{ms}$ ($240$-sample) complementary Hann window ($w_{\mathrm{in}}[n]=\sin^2(\frac{\pi n}{2L_{\mathrm{ola}}}),\ w_{\mathrm{out}}+w_{\mathrm{in}}\equiv 1$) in max step, reduction factor, and excess step dB.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Naive jump is $1.70$ and amplitude dB uses $20\log_{10}(1.70)$; complementary Hann OLA spreads the transition smoothly over 240 samples.</li>
-<li><strong>Common pitfall</strong>: Using $10\log_{10}$ on amplitude differences, which underreports <code>+2.30 dB</code>.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>Hard splicing yields $|\Delta y_{\mathrm{naive}}| = 1.7000 \implies \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}(1.70) \approx +4.61\ \mathrm{dB}$.</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Applying 10 ms complementary Hann OLA lowers max seam step to $0.04697$ (a $36.19\times$ reduction), with excess step above a continuous sine wave at $-54.04\ \mathrm{dB}$. Triggers <code>L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK</code>.</p>
-</details>
-<p><a id="e22-05"></a></p>
-<h4 id="e22-05-heading">E22-05: <code>[T2 Derivation]</code> Layer 3 · Multi-Stream Delay Pattern &amp; 3D TMRoPE Clock Drift Budget</h4>
-<p><strong>Problem</strong>: (1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$, and $4.0\ \mathrm{s}$ (50 frames), compare MusicGen staircase delay ($\Delta_q=q-1$) vs. Moshi 1-step delay in extra latency and total steps. (2) On a $40\ \mathrm{ms}$ grid with $2\ \mathrm{FPS}$ video (10 frames over 5 s), use <a class="eq-ref" href="#eq-22-3">Eq. (22-3)</a> to compare flooring (12 ticks/frame) vs. rounding against EBU R37 (<code>60 ms</code>).</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Staircase delay lags the final codebook by $Q-1=7$ steps; flooring loses 0.5 tick (<code>20 ms</code>) every frame, accumulating linearly across 9 intervals to 180 ms.</li>
-<li><strong>Common pitfall</strong>: Treating per-frame 20 ms flooring error as zero-mean jitter instead of systematic drift.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>(1) MusicGen adds $7\times 80 = 560.0\ \mathrm{ms}$ (57 total steps); Moshi cuts extra delay to $80.0\ \mathrm{ms}$. (2) <a class="eq-ref" href="#eq-22-3">Eq. (22-3)</a> gives frame-9 skew $\Delta t_{\mathrm{skew}}(9) = 20 \times 9 = 180.0\ \mathrm{ms} > 60\ \mathrm{ms}$.</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Flooring breaches EBU R37 by 3× within 5 s, whereas rounding wall-clock timestamps caps error at half a tick ($20.0\ \mathrm{ms}$). Triggers <code>L3_BACKBONE_KV_TMROPE / TMROPE_MULTICLOCK_DRIFT</code>.</p>
-</details>
-<p><a id="e22-06"></a></p>
-<h4 id="e22-06-heading">E22-06: <code>[T3 Experiment]</code> Layer 3 · Long-Call Dual-Stream KV Budget &amp; Sliding-Window RoPE Shift</h4>
-<p><strong>Problem</strong>: A 7B GQA backbone ($L_{\mathrm{lyr}}=32, n_{\mathrm{kv}}=8, d_k=128$, FP16, <code>128 KiB</code>/token) runs a $15\ \mathrm{min}$ ($900\ \mathrm{s}$) call. (1) Compute KV VRAM (<code>GiB</code>) at $50\ \mathrm{Hz}$ vs. $12.5\ \mathrm{Hz}$. (2) With $\theta_{\mathrm{base}}=10^6$, original key at <code>3,600</code> and query at <code>3,999</code> (lag <code>399</code>), evict 500 old tokens and compare dot-product error with vs. without <code>-500</code> suffix RoPE shifting.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Divide KiB by $1024^2$ for binary <code>GiB</code>; after dropping 500 keys, shift surviving indices by <code>-500</code> to preserve relative lag <code>399</code>.</li>
-<li><strong>Common pitfall</strong>: Dividing by $10^6$ for <code>GiB</code>, or evicting KV entries without calling <code>seq_add(-500)</code>.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>$$
-\mathrm{KV}_{50\ \mathrm{Hz}} = \frac{900 \times 50 \times 128}{1024^2} \approx 5.4932\ \mathrm{GiB}, \qquad \mathrm{KV}_{12.5\ \mathrm{Hz}} = \frac{5.4932}{4} \approx 1.3733\ \mathrm{GiB}.
-$$</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Running at 12.5 Hz slashes KV memory $4\times$. Applying <code>-500</code> suffix RoPE shift (key <code>3,100</code>, query <code>3,499</code>) holds dot-product error to $7.15 \times 10^{-14}$; skipping the shift distorts attention by $1.9429$ and fires <code>L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG</code>.</p>
-</details>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en&embed=1" data-sim-title="Lab 2 Micro-Simulator: Multi-Stream Delay Pattern & 3D TMRoPE Clock Drift">
-  <div class="sim-embed-bar">
-    <div class="sim-embed-info">
-      Micro-Simulator: Lab 2 Paired with Triage Card C03 — Delay Pattern & 3D TMRoPE Drift
-      <span class="sim-embed-sub">Match E22-05 and E22-06: toggle MusicGen vs. Moshi delay offsets and watch 40 ms integer flooring breach EBU R37 lip-sync bounds</span>
-    </div>
-    <div class="sim-embed-actions">
-      <button type="button" class="sim-activate-btn" aria-expanded="false">Launch Simulator</button>
-      <a class="btn-link" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Open Fullscreen</a>
-    </div>
-  </div>
-  <div class="sim-embed-stage"></div>
-</div>
-
-<h3 id="sec-22-4-2">22.4.2 Layer 4–Layer 6 Cross-Chapter Diagnostics (E22-07–E22-12)</h3>
-<p><a id="e22-07"></a></p>
-<h4 id="e22-07-heading">E22-07: <code>[T2 Derivation]</code> ★ Layer 4 · Audio-CoT Attention Dilution &amp; GRPO Zero-Variance Collapse</h4>
-<p><strong>Problem</strong>: (1) With GRPO group size $G=8$, use <a class="eq-ref" href="#eq-22-4">Eq. (22-4)</a> to compute zero-variance collapse rates on balanced ($p=0.50$) vs. skewed ($p=0.95$) prompts. (2) For $N_{\mathrm{aud}}=100$ audio tokens, compute baseline audio attention share $\alpha_{\mathrm{aud}}$ at short ($L_{\mathrm{cot}}=40$) vs. long ($L_{\mathrm{cot}}=900$) reasoning chains and identify the fault code.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Zero variance occurs iff all $G$ rollouts pass ($p^G$) or all fail ($(1-p)^G$); uniform share is $N_{\mathrm{aud}}/(N_{\mathrm{aud}}+L_{\mathrm{cot}})$.</li>
-<li><strong>Common pitfall</strong>: Dropping the all-fail term $(1-p)^G$, which halves the result at $p=0.50$.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>$P_{\mathrm{collapse}}(0.50, 8) = 2\times 0.5^8 \approx 0.78\%$; $P_{\mathrm{collapse}}(0.95, 8) = 0.95^8 + 0.05^8 \approx 66.34\%$.</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Difficulty skew zeroes advantages on nearly two-thirds of groups, while audio attention share drops from $100/140 \approx 71.43\%$ to $100/1000 = 10.00\%$, firing <code>L4_ALIGNMENT_RL_HALLUCINATION / GRPO_ZERO_VARIANCE_COLLAPSE</code>.</p>
-</details>
-<p><a id="e22-08"></a></p>
-<h4 id="e22-08-heading">E22-08: <code>[T1 Warmup]</code> ★ Layer 4 · TTS Single-Metric Reward Hacking &amp; Red Line 2 Alert</h4>
-<p><strong>Problem</strong>: A TTS RL run optimizes offline frozen-ASR WER alone: WER improves from $17.73\%$ to $2.87\%$, while human blind prosody MOS falls from $4.15$ to $3.27$. Compute both deltas and explain the Red Line 2 trigger and fix.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Subtract baseline from post-RL scores to expose the diverging proxy-vs-human scissors gap.</li>
-<li><strong>Common pitfall</strong>: Auto-shipping checkpoints from an offline WER dashboard without blind prosody gates.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>$\Delta\mathrm{WER} = 2.87\% - 17.73\% = -14.86\ \mathrm{pp}$, while blind MOS drops by $\Delta\mathrm{MOS} = 0.88$ points.</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Because $\Delta\mathrm{WER} \lt  -3.0\ \mathrm{pp}$ while prosody drops $> 0.35$, Red Line 2 fires <code>L4_ALIGNMENT_RL_HALLUCINATION / REWARD_HACKING_PROSODY_COLLAPSE</code>. Fix by adding composite prosody/emotion rewards, tightening KL anchoring, and gating launches on blind tests.</p>
-</details>
-<p><a id="e22-09"></a></p>
-<h4 id="e22-09-heading">E22-09: <code>[T2 Derivation]</code> ★ Layer 5 · Phantom Context Rollback &amp; <code>TaskLedger</code> Generation Fencing</h4>
-<p><strong>Problem</strong>: (1) Streaming TTS synthesizes ahead at $\mathrm{RTF}_{\mathrm{tts}}=0.15$ and the user barges in at $t_{\mathrm{barge}}=0.90\ \mathrm{s}$; use <a class="eq-ref" href="#eq-22-5">Eq. (22-5)</a> to find total generated audio and phantom share $\rho_{\mathrm{phantom}}$. (2) A user pivot advances epoch to $g=2$, after which a stale primary callback ($r=1$), read-only fork <code>"Baggage 23 kg"</code> ($b_{\mathrm{fork}}=1$), and new primary <code>"Wednesday nonstop"</code> ($r=2$) arrive; evaluate admission via <a class="eq-ref" href="#eq-22-5">Eq. (22-5)</a>.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: By $0.90\ \mathrm{s}$ playback, TTS has already generated $0.90 / 0.15 = 6.0\ \mathrm{s}$; admission uses $(b_{\mathrm{fork}}=1) \lor (r=g_j)$.</li>
-<li><strong>Common pitfall</strong>: Accidentally dropping valid read-only forks when the primary goal changes.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>With $6.00\ \mathrm{s}$ synthesized vs. $0.90\ \mathrm{s}$ heard, phantom share is $\rho_{\mathrm{phantom}} = 1 - 0.15 = 85.00\%$ (the trailing $5.10\ \mathrm{s}$ must be truncated at the played-ms stamp).</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>The fence blocks <code>1</code> stale primary callback ($r=1$) while admitting both <code>"Baggage 23 kg"</code> and <code>"Wednesday nonstop"</code>. Fires <code>L5_DUPLEX_ROLLBACK_TRANSPORT / BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE</code>.</p>
-</details>
-<p><a id="e22-10"></a></p>
-<h4 id="e22-10-heading">E22-10: <code>[T3 Experiment]</code> ★ Layer 5 · Five-Stage Cascade vs. Native Duplex V2V Tail Attribution</h4>
-<p><strong>Problem</strong>: Over $N=4{,}000$ seeded lognormal trials, five stage medians and log-stds are VAD (<code>380 ms, 0.22</code>), ASR (<code>160 ms, 0.25</code>), LLM (<code>260 ms, 0.35</code>), TTS (<code>140 ms, 0.25</code>), and Network (<code>60 ms, 0.30</code>). Compare cascade vs. native full-duplex $p50/p95/p99$, variance shares via <a class="eq-ref" href="#eq-22-6">Eq. (22-6)</a>, and $p95$ speedup.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Variances add across independent stages, whereas quantiles do not; check <a class="fig-ref" href="#fig-84">Fig. 84</a>(b) for the top variance drivers.</li>
-<li><strong>Common pitfall</strong>: Reading the 72.8% network slice in full-duplex as worse networking—total variance merely collapsed.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Voice Architecture / Sum of Stage)"><table>
-<thead>
-<tr>
-<th scope="col">Voice Architecture</th>
-<th scope="col">Sum of Stage $p50$</th>
-<th scope="col">End-to-End $p50$</th>
-<th scope="col">End-to-End $p95$</th>
-<th scope="col">End-to-End $p99$</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Five-Stage Cascade</td>
-<td>$1{,}001.8\ \mathrm{ms}$</td>
-<td>$1{,}025.7\ \mathrm{ms}$</td>
-<td>$1{,}297.0\ \mathrm{ms}$</td>
-<td>$1{,}445.3\ \mathrm{ms}$</td>
-</tr>
-<tr>
-<td>Native Full-Duplex S2S</td>
-<td>—</td>
-<td>$322.8\ \mathrm{ms}$</td>
-<td>$363.3\ \mathrm{ms}$</td>
-<td>$383.3\ \mathrm{ms}$</td>
-</tr>
-</tbody>
-</table></div>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>Cascade variance shares are LLM <code>46.9%</code> (<code>46.88%</code>), VAD <code>35.6%</code> (<code>35.63%</code>), ASR <code>8.3%</code> (<code>8.35%</code>), TTS <code>6.3%</code> (<code>6.27%</code>), and Network <code>1.9%</code> (<code>1.85%</code>; sum <code>98.98%</code> due to finite-sample covariance), with the top two exceeding <code>82.5%</code>. Full-duplex compresses $p95$ by $3.57\times$ safely below <code>400 ms</code>, flagging <code>L5_DUPLEX_ROLLBACK_TRANSPORT / V2V_TAIL_LATENCY_AMPLIFICATION</code>.</p>
-</details>
-<p><a id="e22-11"></a></p>
-<h4 id="e22-11-heading">E22-11: <code>[T4 System]</code> ★ Layer 6 · H100 Concurrency Ceiling &amp; 3-Subsystem Heterogeneous Precision</h4>
-<p><strong>Problem</strong>: (1) One H100 ($B_{\mathrm{HBM}}=3.35\ \mathrm{TB/s}$, <code>75%</code> util) serves <code>8,192</code>-token calls at $f_r=12.5\ \mathrm{Hz}$; compare concurrency $C_{\max}$ for 7B FP16 (weights <code>14 GB</code>, KV <code>1.0 GiB</code>) vs. 30B-A3B MoE FP8 (active <code>3.3 GB</code>, KV <code>0.5 GiB</code>). (2) With Hessian sensitivities $\mathbf{h}=[1,20,2000]$ and distortion proxy $\sum h_l 4^{-b_l}$, compare uniform 4-bit vs. heterogeneous <code>[4,8,16]</code>.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: One <code>80 ms</code> step provides <code>201.0 GB</code> effective bandwidth; convert <code>GiB</code> KV to decimal <code>GB</code> for matched units.</li>
-<li><strong>Common pitfall</strong>: Forgetting that large batches activate all <code>30 GB</code> of MoE experts under uniform routing.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>7B FP16 gives $C_{\max}=\lfloor (201.0-14.0)/1.07374 \rfloor = 174$ streams; 3.3B-active MoE FP8 gives $C_{\max}=\lfloor (201.0-3.3)/0.53687 \rfloor = 368$ streams (falling to <code>~318</code> when large batches activate all experts).</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p>$\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$ vs. $\mathcal{D}_{\mathrm{hetero}} = 1\cdot 4^{-4}+20\cdot 4^{-8}+2000\cdot 4^{-16} \approx 0.004212$, cutting distortion by $1{,}874.3\times$ (guarding against <code>QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF</code>).</p>
-</details>
-<p><a id="e22-12"></a></p>
-<h4 id="e22-12-heading">E22-12: <code>[T2 Derivation]</code> ★ Layer 6 · $O(K^2)$ Prefix-Cache Bill Shock &amp; Self-Hosted Break-Even</h4>
-<p><strong>Problem</strong>: (1) A $K=20$-turn, <code>10 min</code> call adds $\Delta N=750$ input and $N_{\mathrm{out}}=300$ output audio tokens per turn, priced per million tokens at <code>32 USD</code> fresh input, <code>0.40 USD</code> cached input, and <code>64 USD</code> output. Compute per-minute cost on cache hit vs. miss and their ratio via <a class="eq-ref" href="#eq-22-7">Eq. (22-7)</a>. (2) With blended API cost <code>0.045 USD/min</code>, self-hosted marginal cost <code>0.005 USD/min</code>, and monthly fixed spend <code>18,000 USD</code>, find break-even $M^*$ via <a class="eq-ref" href="#eq-22-8">Eq. (22-8)</a>.</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
-<ul>
-<li><strong>Key handle</strong>: Twenty turns replay $20\times 21/2 = 210$ input chunks (20 fresh + 190 cached history chunks); divide total USD by <code>10 min</code>.</li>
-<li><strong>Common pitfall</strong>: Injecting a live timestamp into the system prompt adds 5 tokens yet invalidates all 190 cached history chunks.</li>
-</ul>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
-<p>Cache hit costs <code>0.0921 USD/min</code>; cache miss jumps to <code>0.5424 USD/min</code> (<code>5.89×</code>, firing <code>QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK</code>).</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
-<p><a class="eq-ref" href="#eq-22-8">Eq. (22-8)</a> yields $M^* = 18{,}000 / (0.045 - 0.005) = 450{,}000.0\ \mathrm{min/month}$. In addition, <code>verify_appendix_b.py</code> validates 12 standard six-layer fault snapshots here, achieving <code>12/12</code> (<code>100%</code>) layer accuracy and <code>12/12</code> (<code>100%</code>) joint layer-and-code accuracy.</p>
-</details>
-<p>Summary of all 12 quantitative diagnostic anchors (aligned with the current 26-document numbering):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (ID / Layer)"><table>
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col">Layer</th>
-<th scope="col">Chapter Span</th>
-<th scope="col">Key Quantitative Verification Anchor</th>
-<th scope="col">Fault Code</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>E22-01</code></td>
-<td>Layer 1</td>
-<td>Ch 10, Ch 18</td>
-<td>Residual echo <code>0.0040</code> vs. <code>0.5012</code> (exceeds VAD trigger)</td>
-<td><code>AEC_REFERENCE_BYPASS</code></td>
-</tr>
-<tr>
-<td><code>E22-02</code></td>
-<td>Layer 1</td>
-<td>Ch 4, 7, 10</td>
-<td>Fricative retention: WebRTC <code>100%</code> / mSBC <code>99.94%</code> / HFP <code>0%</code></td>
-<td><code>HFP_OR_PSTN_NARROWBAND</code></td>
-</tr>
-<tr>
-<td><code>E22-03</code></td>
-<td>Layer 2</td>
-<td>Ch 3 §3.3.4</td>
-<td>4-tone $f_0$ error: <code>357.96</code> vs. <code>21.31 cents</code> (<code>16.8×</code>)</td>
-<td><code>CODEC_TONAL_F0_COLLAPSE</code></td>
-</tr>
-<tr>
-<td><code>E22-04</code></td>
-<td>Layer 2</td>
-<td>Ch 3, Ch 14</td>
-<td>Seam step <code>1.70</code> → OLA <code>0.047</code> (<code>36.19×</code> cut)</td>
-<td><code>VOCODER_CHUNK_BOUNDARY_CLICK</code></td>
-</tr>
-<tr>
-<td><code>E22-05</code></td>
-<td>Layer 3</td>
-<td>Ch 6, Ch 19</td>
-<td>TMRoPE floor 5 s skew <code>180 ms</code> vs. rounded <code>20 ms</code></td>
-<td><code>TMROPE_MULTICLOCK_DRIFT</code></td>
-</tr>
-<tr>
-<td><code>E22-06</code></td>
-<td>Layer 3</td>
-<td>Ch 6, Ch 14</td>
-<td>15-min KV <code>5.49</code> vs. <code>1.37 GiB</code>; RoPE shift err <code>7.15e-14</code></td>
-<td><code>KV_PRESSURE_OR_ROPE_SHIFT_BUG</code></td>
-</tr>
-<tr>
-<td><code>E22-07</code></td>
-<td>Layer 4</td>
-<td>Ch 7, Ch 13</td>
-<td>GRPO $p=0.95$ collapse <code>66.34%</code>; long CoT audio attn <code>10%</code></td>
-<td><code>GRPO_ZERO_VARIANCE_COLLAPSE</code></td>
-</tr>
-<tr>
-<td><code>E22-08</code></td>
-<td>Layer 4</td>
-<td>Ch 5, 13, 15</td>
-<td>WER drops <code>14.86 pp</code> while MOS collapses <code>-0.88</code> (Red Line 2)</td>
-<td><code>REWARD_HACKING_PROSODY_COLLAPSE</code></td>
-</tr>
-<tr>
-<td><code>E22-09</code></td>
-<td>Layer 5</td>
-<td>Ch 9, Ch 10</td>
-<td>Phantom share <code>85.0%</code>; fence drops <code>1</code> stale callback</td>
-<td><code>BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE</code></td>
-</tr>
-<tr>
-<td><code>E22-10</code></td>
-<td>Layer 5</td>
-<td>Ch 9, Ch 10</td>
-<td>Cascade <code>p95=1297 ms</code> (LLM <code>46.9%</code> + VAD <code>35.6%</code>) vs. Duplex <code>363 ms</code></td>
-<td><code>V2V_TAIL_LATENCY_AMPLIFICATION</code></td>
-</tr>
-<tr>
-<td><code>E22-11</code></td>
-<td>Layer 6</td>
-<td>Ch 3, Ch 14</td>
-<td>H100 streams <code>174</code> → <code>368</code>; heterogeneous cut <code>1874.3×</code></td>
-<td><code>QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF</code></td>
-</tr>
-<tr>
-<td><code>E22-12</code></td>
-<td>Layer 6</td>
-<td>Ch 10, Ch 14</td>
-<td>Cache miss spikes bill <code>5.89×</code>; break-even <code>450k min/mo</code></td>
-<td><code>QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK</code></td>
-</tr>
-</tbody>
-</table></div>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en&embed=1" data-sim-title="Lab 6 Micro-Simulator: Three-Subsystem Heterogeneous Quantization & VRAM Concurrency">
-  <div class="sim-embed-bar">
-    <div class="sim-embed-info">
-      Micro-Simulator: Lab 6 H100 Concurrency Ceiling & Heterogeneous Quantization
-      <span class="sim-embed-sub">Paired with Triage Card C07 and Capstone Track 2: compare 7B FP16 vs. MoE FP8 concurrency and vocoder tail-precision guards</span>
-    </div>
-    <div class="sim-embed-actions">
-      <button type="button" class="sim-activate-btn" aria-expanded="false">Launch Simulator</button>
-      <a class="btn-link" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Open Fullscreen</a>
-    </div>
-  </div>
-  <div class="sim-embed-stage"></div>
-</div>
-
-<h3 id="sec-22-4-3">22.4.3 Layer-1 End-to-End Capstone Blueprint &amp; Four-Red-Lines Grading Rubric (Linked to <code>HB-07</code>)</h3>
-<p>This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 30-minute cold-start checklist, and our unified <strong>Four-Red-Lines Pass/Fail Rubric</strong>. Full GPU commands live in <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Capstones</a></strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Hardware Tier / Applicable Track)"><table>
-<thead>
-<tr>
-<th scope="col">Hardware Tier</th>
-<th scope="col">Applicable Track</th>
-<th scope="col">Compute &amp; Budget Requirements</th>
-<th scope="col">Estimated Effort (M1→M4)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Tier 0 · Zero-GPU Dry Run</strong></td>
-<td>Track 1 dry run + all M1 baselines</td>
-<td>Any CPU laptop, <code>0 USD</code></td>
-<td>2–4 hours</td>
-</tr>
-<tr>
-<td><strong>Tier 1 · Cloud API Full Loop</strong></td>
-<td>Full Track 1 WebRTC Voice Agent</td>
-<td>CPU laptop + <code>~5 USD</code> Realtime API credit</td>
-<td>1–2 days</td>
-</tr>
-<tr>
-<td><strong>Tier 2 · Single-GPU Fine-Tuning</strong></td>
-<td>Track 2 LoRA SFT + quantized serving</td>
-<td>Single RTX 4090 (<code>24 GiB</code>) or A100 (<code>80 GiB</code>)</td>
-<td>2–4 days</td>
-</tr>
-</tbody>
-</table></div>
+<h2 id="sec-22-4">22.4 Cross-Chapter Diagnostic Workbook (Standalone Volume III)</h2>
 <blockquote>
-<p><strong>First-30-Minute Cold-Start Checklist</strong>:</p>
-<ol>
-<li>Run <code>.venv/bin/python scripts/omni_lab.py run appendix_b --lang en</code> (or <code>run C08 --trace --lang en</code>) to confirm all 12 fault snapshots pass;</li>
-<li>Open <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong> and complete Workshop 1's Tier 0 zero-cost dry run (<code>GenerationFence</code> &amp; <code>PhantomRollbackController</code>);</li>
-<li>Pick your hardware path: configure mic + API key for Track 1 WebRTC calling, or run Track 2's 10-sample overfit check on a 24 GiB GPU.</li>
-</ol>
+<p>To keep this pocket card focused without spoiling solutions inline, all <strong>12 zero-GPU exercises (<code>E22-01–E22-12</code>)</strong> live in Volume III.</p>
+<ul>
+<li><strong>Open full workbook &amp; solutions</strong>: <a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects Workbook (12 exercises)</a></li>
+<li><strong>Verify student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E22-01</code> or <code>check appendix_b</code></li>
+</ul>
 </blockquote>
-<h4 id="h4-capstone-track-1-sub-400-ms-webrtc-f">Capstone Track 1: Sub-400 ms WebRTC Full-Duplex Voice Agent (<code>HB-07 Workshop 1</code>)</h4>
-<p>Capture PCM in browser <code>AudioWorklet</code> and route downlink through <code>MediaStreamAudioDestinationNode</code> into DOM <code>&lt;audio&gt;</code> to engage AEC3. Connect via WebRTC SFU to <code>Pipecat</code> or <code>LiveKit</code> running <code>Silero VAD v5</code> alongside 7.6 MiB ONNX <code>Smart-Turn v3</code>. Offload slow tools to async <strong>Remote MCP</strong> (350 ms filler + 3.0 s heartbeat + <code>Gander</code> <code>GenerationFence</code>), and on barge-in send client played-ms <code>conversation.item.truncate</code> while flushing playback queues.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Segment &amp; Evidence Item / Baseline Components &amp; Anti-Failure Guards)"><table>
-<thead>
-<tr>
-<th scope="col">Segment &amp; Evidence Item</th>
-<th scope="col">Baseline Components &amp; Anti-Failure Guards</th>
-<th scope="col">Hard Pass Gate</th>
-<th scope="col">Probe &amp; Chapters</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Edge Stereo V2V Latency</strong></td>
-<td>WebRTC Opus + static prefix cache + streaming first chunk</td>
-<td>$p50 \le 320\ \mathrm{ms}$, <strong>$p95 \le 400\ \mathrm{ms}$</strong>, $p99 \le 550\ \mathrm{ms}$</td>
-<td>Edge stereo waveform timestamps (Ch 10)</td>
-</tr>
-<tr>
-<td><strong>Barge-In &amp; Backchannels</strong></td>
-<td>5-state FSM + <code>Smart-Turn v3</code> + consecutive frame gate</td>
-<td>Stop playback <strong>$\le 250\ \mathrm{ms}$</strong>; BC false cut <strong>$\lt  5\%$</strong></td>
-<td>Inject 10 "uh-huh/yeah" &amp; 10 barge-ins (Ch 9)</td>
-</tr>
-<tr>
-<td><strong>Echo &amp; Phantom Context</strong></td>
-<td>DOM <code>&lt;audio&gt;</code> AEC3 + played-ms truncation</td>
-<td>Single-talk <strong>$\mathrm{ERLE} \ge 20\ \mathrm{dB}$</strong>; phantom leaks <strong>$= 0$</strong></td>
-<td>Cross-corr ERLE + history diff (<code>E22-01/09</code>)</td>
-</tr>
-<tr>
-<td><strong>Async MCP &amp; Cache Economics</strong></td>
-<td><code>TaskLedger</code> fence $g_j$ + frozen static prefix</td>
-<td>Stale leaks over 5 pivots <strong>$= 0$</strong>; cache hit <strong>$\ge 80\%$</strong></td>
-<td>Delayed callbacks + <code>cached_tokens</code> (<code>E22-12</code>)</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-capstone-track-2-bilingual-curation-">Capstone Track 2: Bilingual Curation → <code>ms-swift</code> Omni LoRA SFT → Red-Lines Audit → Heterogeneous Serving (<code>HB-07 Workshop 2</code>)</h4>
-<ol>
-<li><strong>Data Curation &amp; Compliance Gate (Ch 11)</strong>: Assemble 500 bilingual ZH–EN dialogues; run SNR/DNSMOS filtering, acoustic shingle MinHash dedup (drop Jaccard $\ge 0.80$), and the four-layer license gate rejecting <code>NC</code> and <code>GPL-3.0</code> contamination.</li>
-<li><strong><code>ms-swift</code> Omni LoRA SFT (Ch 12–13)</strong>: Fine-tune Apache-2.0 <code>Qwen2.5-Omni-7B</code> (LoRA $r=16$, BF16) or <code>Qwen3-ASR-1.7B</code> with <strong>$\rho_{\mathrm{txt}}\approx 0.50$</strong> pure-text replay; set <code>ENABLE_AUDIO_OUTPUT=0</code> under DeepSpeed ZeRO-3 to avoid Talker stalls.</li>
-<li><strong>Four Red Lines &amp; Tonal Audit (Ch 15, Ch 3 §3.3.4, Ch 4 §4.2.5)</strong>: Evaluate bilingual MER, text-regression cap, 4-tone $f_0$ RMSE, paired CMOS blind listening, and raw-reference <code>SIM-o</code> on held-out sets.</li>
-<li><strong>Heterogeneous Quantization &amp; Dual Serving (Ch 14)</strong>: Serve in cloud via <code>vLLM-Omni / SGLang-Omni</code> (FP8 + decoupled Thinker–Talker) and on edge via <code>llama.cpp-omni / sherpa-onnx</code>, locking the final two vocoder layers to FP16/FP32 and verifying $\mathrm{RTF}_{\mathrm{hop}}$ and SER over a 10-min continuous stream.</li>
-</ol>
-<blockquote>
-<p><strong>Optional Specialization (Codec &amp; Watermark Audit Bench)</strong>: Swap Track 2's SFT for a cross-codec audit across at least 3 open codecs (Mimi, Qwen-TTS-12Hz, FSQ family) evaluating tonal $f_0$, FOA spatial fidelity, and re-encoding watermark survival (Chapters 3, 15, 16, 18 &amp; <code>HB-01</code>/<code>HB-06</code>) under the same rubric below.</p>
-</blockquote>
-<h4 id="h4-unified-four-red-lines-pass-fail-cap">Unified Four-Red-Lines Pass/Fail Capstone Grading Rubric</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Evaluation Pillar (Red Line) / Mandatory Quantitative Metrics)"><table>
-<thead>
-<tr>
-<th scope="col">Evaluation Pillar (Red Line)</th>
-<th scope="col">Mandatory Quantitative Metrics</th>
-<th scope="col">Pass Threshold</th>
-<th scope="col">Hard Fail Rejection</th>
-<th scope="col">Minimal Probe</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Red Line 1 · Blind Test &amp; Tones</strong></td>
-<td>Paired CMOS 95% CI lower bound; 4-tone $f_0$ RMSE</td>
-<td>CMOS LB <strong>$\ge -0.10$</strong>; $f_0$ <strong>$\lt  50\ \mathrm{cents}$</strong></td>
-<td>UTMOS-only or cross-panel MOS; $f_0 > 100\ \mathrm{cents}$</td>
-<td>Loudness-matched blind test + tone probe (<code>E22-03</code>)</td>
-</tr>
-<tr>
-<td><strong>Red Line 2 · ASR &amp; Cloning</strong></td>
-<td>Bilingual MER; text regression; <code>SIM-o</code></td>
-<td>MER improves; text drop <strong>$\le 1.5\ \mathrm{pp}$</strong>; <strong>$\mathrm{SIM\text{-}o} \ge 0.70$</strong></td>
-<td>Mixed <code>SIM-r</code> or unpinned text normalizer</td>
-<td>Single normalizer + raw embeddings (<code>E21-15</code>)</td>
-</tr>
-<tr>
-<td><strong>Red Line 3 · Streaming Latency</strong></td>
-<td>Hop $\mathrm{RTF}_{\mathrm{hop}}$; edge $p95\ L_{\mathrm{V2V}}$</td>
-<td><strong>$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$</strong>; Agent <strong>$p95 \le 400\ \mathrm{ms}$</strong></td>
-<td>Window-divided RTF; mean-only hiding $p95/p99$</td>
-<td>10-min stream stress + stereo capture (<code>E21-08/E22-10</code>)</td>
-</tr>
-<tr>
-<td><strong>Red Line 4 · Quant &amp; Prosody</strong></td>
-<td>Quantized SER drift; 4–7 kHz fricatives &amp; clicks</td>
-<td>SER drop <strong>$\le 1.5\ \mathrm{pp}$</strong>; zero periodic clicks</td>
-<td>Clean WER/chrF only, or full-INT4 vocoder</td>
-<td>Emotion probe + fricative spectrum &amp; seam diff (<code>E22-04/11</code>)</td>
-</tr>
-<tr>
-<td><strong>Compliance (<code>L01–L29</code>)</strong></td>
-<td>5-tier license SBOM; intrinsic watermark detection</td>
-<td><strong>0 <code>NC</code>/<code>GPL-3.0</code></strong> contamination; watermark survives re-encode</td>
-<td>Unaudited NC/GPL weights/data or missing watermark hook</td>
-<td><code>SOURCES.lock.json</code> &amp; <code>HB-06</code> + re-encode test</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Four-Milestone Delivery Ladder</strong>: <strong>M1 (Zero-GPU Baseline)</strong> passes single-chapter kernels plus <code>omni_lab.py run appendix_b --lang en</code> with an architecture budget; <strong>M2 (Single-Stream Prototype)</strong> launches live inference or LoRA SFT per <code>HB-07</code>; <strong>M3 (Counterexample Stress)</strong> injects at least 3 failure regimes (noise + backchannels, 8 kHz Bluetooth, 10-min KV eviction, or uniform 4-bit) to quantify defense gains; <strong>M4 (Launch Review)</strong> signs off every row of the rubric, license SBOM, and break-even model (Eq. <a class="eq-ref" href="#eq-22-7">(22-7)</a>–<a class="eq-ref" href="#eq-22-8">(22-8)</a>).</p>
-<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py run appendix_b --lang en
-.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --trace --lang en
-.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --triage-card C01 --trace --lang en
-</code></pre>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
     </footer>
   </main>
   </div>
@@ -1629,5 +732,8 @@ $$</p>
 <script defer src="assets/glossary_data.js"></script>
 <script defer src="assets/site.js"></script>
 <script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+
+<script>(function(){const ids={"e22-01": "ex22_appendix-guide.html#e22-01", "e22-02": "ex22_appendix-guide.html#e22-02", "e22-03": "ex22_appendix-guide.html#e22-03", "e22-04": "ex22_appendix-guide.html#e22-04", "e22-05": "ex22_appendix-guide.html#e22-05", "e22-06": "ex22_appendix-guide.html#e22-06", "e22-07": "ex22_appendix-guide.html#e22-07", "e22-08": "ex22_appendix-guide.html#e22-08", "e22-09": "ex22_appendix-guide.html#e22-09", "e22-10": "ex22_appendix-guide.html#e22-10", "e22-11": "ex22_appendix-guide.html#e22-11", "e22-12": "ex22_appendix-guide.html#e22-12"};function check(){const raw=location.hash.slice(1);if(!raw)return;let key=raw;try{key=decodeURIComponent(raw);}catch(_){}if(!Object.prototype.hasOwnProperty.call(ids,key))return;const hit=ids[key],dest=hit.includes('#')||hit.endsWith('.html')?new URL(hit,location.href).href:'#'+hit;location.replace(dest);}check();window.addEventListener('hashchange',check);})();</script>
 </body>
 </html>

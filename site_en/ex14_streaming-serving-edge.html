@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5" open>
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html" class="active">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex14_streaming-serving-edge.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</span>
+      <span class="lang-pill">
+        <a href="../site/ex14_streaming-serving-edge.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a> (<strong>18</strong> exercises: <code>E14-01–E14-17</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch14</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch14 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-14-6-3">14.6.3 18 Zero-GPU Exercises (E14-01–E14-18)</h3>
+<p>All 18 deterministic exercises reproduce offline via <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a> in <code>&lt; 0.5 s</code>:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch13.chapter13_experiments
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --check
+</code></pre>
+<p>The main text presents <strong>5 essential first-pass skeleton exercises</strong> (<code>E14-01</code>, <code>E14-04</code>, <code>E14-10</code>, <code>E14-12</code>, <code>E14-18</code>), while the remaining <strong>13 extended exercises</strong> sit in the collapsible drawer immediately below (all <code>E14-01..E14-18</code> anchors and reference numbers preserved).</p>
+<p><a id="e14-01"></a></p>
+<h4 id="e14-01-heading">E14-01 <code>[Warm-up · Pencil &amp; Paper]</code>: Prefill vs. Decode Roofline Arithmetic Intensity &amp; H100 Ridge Point</h4>
+<p>H100 SXM provides $3.35\ \mathrm{TB/s}$ HBM3 bandwidth with $989\ \mathrm{TFLOPS}$ (FP16) and $1979\ \mathrm{TFLOPS}$ (FP8) dense peak compute. Using Eq. <code>(14-1)</code> and <code>(14-2)</code>, compute both hardware ridge points $I^*$, then evaluate a $4096 \times 4096$ FP16 linear layer ($b_w = b_a = 2\ \mathrm{B}$) across single-stream decode ($B = 1, S_{\mathrm{step}} = 1$), batched decode ($B = 32, S_{\mathrm{step}} = 1$), and prefill ($B = 1, S_{\mathrm{step}} = 2048$) for arithmetic intensity, Tensor Core utilization, and regime. The script also reports RTX 4090 (<code>163.89 FLOP/B</code>) and Apple M4 Max (<code>59.34 FLOP/B</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Hint</strong>: For a square $d \times d$ layer with $b_w = b_a = 2$, Eq. <code>(14-2)</code> reduces to $I(M) = M / (1 + 2M/d)$.</li>
+<li><strong>Ridge points</strong>: $I_{\mathrm{FP16}}^* = 989 / 3.35 = \mathbf{295.22\ \mathrm{FLOP/B}}$; $I_{\mathrm{FP8}}^* = 1979 / 3.35 = \mathbf{590.75\ \mathrm{FLOP/B}}$.</li>
+<li><strong>Final answer</strong>: $M=1$ gives $I = \mathbf{0.9995\ \mathrm{FLOP/B}}$ (<strong><code>0.339%</code></strong> utilization, bandwidth-bound); $M=32$ gives $I = \mathbf{31.508\ \mathrm{FLOP/B}}$ (<code>10.67%</code>, still bandwidth-bound); $M=2048$ gives $I = \mathbf{1024.0\ \mathrm{FLOP/B}} > 295.22$ (<strong><code>100.0%</code></strong>, compute-bound). Common pitfall: omitting factor <code>2</code> for MACs or output activation writes.</li>
+</ul>
+</details>
+<p><a id="e14-04"></a></p>
+<h4 id="e14-04-heading">E14-04 <code>[Warm-up · Pencil &amp; Paper]</code>: Hop-Normalized RTF, WAV Header Trap &amp; ASG Speculative Speedup</h4>
+<p>A streaming service flushes a 44-byte WAV header at $14.0\ \mathrm{ms}$ while the first playable PCM frame arrives at $218.0\ \mathrm{ms}$. Eight subsequent chunks with hop $D_{\mathrm{hop}} = 80.0\ \mathrm{ms}$ take $[62, 68, 66, 146, 62, 60, 60, 60]\ \mathrm{ms}$. Using Eq. <code>(14-5)</code>, find the silent dead-air gap, mean RTF, RTFx, jitter MAD, and late-chunk / pause counts under <code>0 ms</code> and <code>45 ms</code> jitter buffers. Then use Eq. <code>(14-6)</code> with $K = 4,\ \gamma = 0.12$ to compare exact matching ($\alpha = 0.35$) versus ASG ($\alpha = 0.78$).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>WAV header &amp; latency snowball</strong>: Silent gap $218.0 - 14.0 = \mathbf{204.0\ \mathrm{ms}}$; mean <code>73.0 ms</code>, $\mathrm{RTF} = \mathbf{0.9125}$, $\mathrm{RTFx} = \mathbf{1.096\times}$, 7-gap mean <code>74.571 ms</code>, $\mathrm{Jitter}_{\mathrm{MAD}} = \mathbf{20.408\ \mathrm{ms}}$. At <code>0 ms</code> buffer, chunks 3–5 arrive <code>40 / 22 / 2 ms</code> past fixed deadlines (<strong><code>3</code></strong> late chunks; wait-and-shift player pauses <strong><code>1</code></strong> time for <code>40 ms</code>); a <code>45 ms</code> buffer zeroes both counts.</li>
+<li><strong>Speculative speedup</strong>: Round cost $1 + 4\times 0.12 = 1.48$; exact match $\mathbb{E}[L_{\mathrm{acc}}]=(1-0.35^5)/0.65=1.530 \Rightarrow \mathbf{1.034\times}$; ASG $\mathbb{E}[L_{\mathrm{acc}}]=(1-0.78^5)/0.22=3.233 \Rightarrow \mathbf{2.185\times}$.</li>
+</ul>
+</details>
+<p><a id="e14-10"></a></p>
+<h4 id="e14-10-heading">E14-10 <code>[Zero-GPU Lab + Hand Calc]</code>: Subsystem 3 — Vocoder Full-INT4 Snake Cliff &amp; <code>T-Mimi</code> Mixed Precision</h4>
+<p>Run <code>chapter13_experiments.py</code> for <code>E14-10</code> (<code>simulate_vocoder_quant_cliff</code>, $\alpha = 5.0$, Eq. <code>14-13</code>) comparing inner INT8 + tail FP32, full INT8, and full INT4 on SI-SDR and $\ge 3.5\ \mathrm{kHz}$ spur ratio. Also hand-compute Meta <code>T-Mimi</code>'s RTF and speedup on Galaxy S22 at <code>4.4 ms</code> per <code>80 ms</code> chunk (vs. CNN-Mimi's <code>42.1 ms</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Toy vocoder cliff</strong>: Inner INT8 + tail FP32 reaches <strong><code>41.54 dB</code></strong> SI-SDR (spurs <strong><code>-23.19 dB</code></strong>); full INT8 drops to <code>37.33 dB</code>; full INT4 plunges to <strong><code>12.45 dB</code></strong> with spurs surging to <strong><code>+6.37 dB</code></strong> (<code>+29.56 dB</code> worse).</li>
+<li><strong><code>T-Mimi</code> check</strong>: $\mathrm{RTF} = 4.4 / 80.0 = \mathbf{0.055}$ (<code>18.2×</code> real-time), achieving $42.1 / 4.4 = \mathbf{9.57\times}$ speedup over CNN-Mimi.</li>
+</ul>
+</details>
+<p><a id="e14-12"></a></p>
+<h4 id="e14-12-heading">E14-12 <code>[★ Advanced · Zero-GPU Lab]</code>: Curved Spiral Flow ODE Truncation Error &amp; <code>1.6-bit</code> Ternary Comparison</h4>
+<p>Run <code>chapter13_experiments.py</code> for <code>E14-12</code> on the 2D spiral field $\mathrm{d}(\mathbf{z} - \mathbf{z}_{\mathrm{tgt}})/\mathrm{d}\tau = (-\lambda \mathbf{I} + \omega \mathbf{J})(\mathbf{z} - \mathbf{z}_{\mathrm{tgt}})$ ($\omega = 2.4,\ \lambda = 1.6,\ \mathbf{z}_0 = [-1.2, 0.9]^\top,\ \mathbf{z}_{\mathrm{tgt}} = [1.0, 0.2]^\top$): compute the analytic $\tau=1$ endpoint and compare explicit Euler versus RK2 midpoint at 2 and 16 steps.</p>
+<p>Extension hand-check: compare <strong><code>KittenTTS 2</code></strong> (1.7B parameters at <code>1.6-bit</code> ternary, packing 5 weights/byte = <code>0.20 B/param</code>, full package <code>~492 MB</code> decimal) against keeping the <code>0.20B</code> vocoder in <strong>FP16</strong> (<code>2.0 B/param</code>) inside <code>E14-03</code>'s 9B stack, explaining why backbones tolerate ternary compression while vocoders must hold FP16.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Spiral ODE exact solution &amp; error</strong>: $e^{-1.6}\mathbf{R}(2.4)[-2.2, 0.7]^\top + [1.0, 0.2]^\top = \mathbf{[1.2321, -0.2042]^\top}$. Explicit Euler 2-step / 16-step errors are <strong><code>2.99541</code> / <code>0.13762</code></strong> (2-step amplification factor <code>1.217 &gt; 1</code>); RK2 midpoint 2-step / 16-step errors drop to <strong><code>0.61617</code> / <code>0.007787</code></strong>.</li>
+<li><strong><code>1.6-bit</code> ternary vs. vocoder FP16</strong>: 1.7B ternary raw weight mass is $1.7\times 10^9 \times 0.20 = 3.40\times 10^8\ \mathrm{B} \approx \mathbf{324.2\ \mathrm{MiB}}$ (<code>~492 MB</code> decimal / <code>~469 MiB</code> packaged, <code>&gt;6×</code> compression), whereas the 0.20B FP16 vocoder uses only $0.40\times 10^9 / 2^{30} = \mathbf{0.373\ \mathrm{GiB}}$ (<strong><code>6.17%</code></strong> of <code>6.035 GiB</code> total weights), cheaply avoiding Eq. <code>(14-13)</code>'s <code>Snake</code> buzz cliff.</li>
+</ul>
+</details>
+<p><a id="e14-18"></a></p>
+<h4 id="e14-18-heading">E14-18 <code>[Core · Pencil &amp; Paper]</code>: Edge 3-Thread Async Pipeline, PLE 3 GiB Phone Cap &amp; Cadence Calibration</h4>
+<p>Perform three edge omni system audits:</p>
+<ol>
+<li><code>llama.cpp-omni</code>'s 25 Hz Token2Wav sliding window uses <code>25</code> hop tokens plus <code>3</code> lookahead frames; compute total window length and algorithmic lookahead latency.</li>
+<li>Mirroring <strong>Gemma 3n E4B</strong> (and the Apache-2.0 <strong>Gemma 4 E4B</strong> audio subset under PLE offloading), suppose PLE reduces an 8B model to <code>4.0B</code> active INT4 parameters ($0.5\ \mathrm{B/param}$), plus decimal <code>390 MB</code> ($3.9\times 10^8\ \mathrm{B}$) of audio/vision encoders and <code>512 MiB</code> runtime buffers; verify in strict binary <code>GiB</code> ($2^{30}\ \mathrm{B}$) whether it fits under the <code>3.0 GiB</code> phone ceiling.</li>
+<li>With thread times LLM <code>240.0 ms</code>, TTS <code>140.0 ms</code>, and Token2Wav <code>110.0 ms</code>, compute serial time, 3-thread steady-state cadence, and throughput gain via Eq. <code>(14-22)</code>, and explain why steady-state cadence is not first-utterance <code>TTFA</code>.</li>
+</ol>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Token2Wav window</strong>: Total $25 + 3 = \mathbf{28}$ tokens, hop <code>25</code>; at 25 Hz (<code>40.0 ms</code>/frame), 3-frame lookahead latency is $3 \times 40.0 = \mathbf{120.0\ \mathrm{ms}}$.</li>
+<li><strong>PLE 3 GiB phone cap</strong>: $(4.0\times 10^9\times 0.5 + 3.9\times 10^8 + 512\times 2^{20}) / 2^{30} = 2.92687\times 10^9 / 1.07374\times 10^9 = \mathbf{2.726\ \mathrm{GiB}} \lt  3.0\ \mathrm{GiB}$, safely inside the smartphone budget.</li>
+<li><strong>3-thread async pipeline</strong>: Serial total $240.0 + 140.0 + 110.0 = \mathbf{490.0\ \mathrm{ms}}$; steady-state cadence $\max(240, 140, 110) = \mathbf{240.0\ \mathrm{ms}}$; steady-state gain $490.0 / 240.0 = \mathbf{2.042\times}$. <strong>Protocol note</strong>: <code>240.0 ms</code> is steady-state inter-chunk cadence once filled; the first chunk still traverses all three stages sequentially.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: Concurrency, VRAM, Quantization, Distillation, and Sliding KV (13 Problems)</summary>
+<blockquote>
+<p>Covered IDs: <code>E14-02</code>, <code>E14-03</code>, <code>E14-05</code> to <code>E14-09</code>, <code>E14-11</code>, <code>E14-13</code> to <code>E14-17</code>.</p>
+</blockquote>
+<p><a id="e14-02"></a></p>
+<h4 id="e14-02-heading">E14-02 <code>[Core · Pencil &amp; Paper]</code>: Single-GPU Real-Time Concurrency Ceiling Under HBM3 Bandwidth</h4>
+<p>Deploy a 32-layer, 8-KV-head ($d_k=128$) backbone on 1×H100 ($3.35\ \mathrm{TB/s},\ \eta_{\mathrm{bw}}=0.75$). Compute per-token FP16 KV and evaluate $C=1$ step time plus $C_{\max}^{\mathrm{BW}}$ via Eq. <code>(14-3)</code> for 10-minute calls across: (1) 7.6B dense FP16, 12.5 Hz, 8K; (2) 3.3B active MoE FP8 (FP8 KV), 12.5 Hz, 8K; (3) 7.6B dense FP16, 50 Hz dual-track, 60K.</p>
+<ul>
+<li><strong>Reference answer</strong>: Per-token KV is <strong><code>128.0 KiB</code></strong> (<code>64.0 KiB</code> FP8), effective BW <code>2512.5 GB/s</code>. (1) <strong><code>6.477 ms</code></strong>, cap <strong><code>173</code></strong> streams; (2) <strong><code>1.527 ms</code></strong>, cap <strong><code>368</code></strong> streams (80 GiB VRAM caps earlier at <code>~96</code>); (3) 20 ms budget <code>50.25 GB</code> collapses cap to <strong><code>4</code></strong> streams.</li>
+</ul>
+<p><a id="e14-03"></a></p>
+<h4 id="e14-03-heading">E14-03 <code>[Core · Pencil &amp; Paper]</code>: Dual-Stream Thinker–Talker Binary VRAM Ledger &amp; Context Token Tax</h4>
+<p>Using Eq. <code>(14-4)</code> in binary <code>MiB / GiB</code>, audit single-stream RAM for a 9B edge stack: 8B Thinker <code>Q4_K_M</code> (<code>0.56 B/param</code>, 36L, 8 KV heads, $d_k=128, S=8192$), FP16 Talker 0.35B (20L, 4 KV heads, $d_k=64, S=2048$), FP16 encoder 0.45B, FP16 vocoder 0.20B, FP16 KV, and <code>2560 MiB</code> runtime buffers; also count 10-minute tokens at 12.5 Hz half-duplex, 12.5 Hz full-duplex, and 50 Hz half-duplex.</p>
+<ul>
+<li><strong>Reference answer</strong>: Thinker weights <code>4.172 GiB</code> + other FP16 <code>1.863 GiB</code> = <strong><code>6.035 GiB</code></strong> (vocoder <code>0.373 GiB</code> = <strong><code>6.17%</code></strong>); Thinker KV <strong><code>1152.0 MiB</code></strong> (<code>0.0</code> diff vs. Ch. 0/1), Talker KV <strong><code>40.0 MiB</code></strong>; total <strong><code>9.699 GiB</code></strong> (fits 12 GiB). 10-min tokens: <strong><code>7,500</code> / <code>15,000</code> / <code>30,000</code></strong>.</li>
+</ul>
+<p><a id="e14-05"></a></p>
+<h4 id="e14-05-heading">E14-05 <code>[Warm-up · Pencil &amp; Paper]</code>: Disaggregated Serving Speedup Check &amp; Hidden-State IPC Inflation</h4>
+<p>Verify <code>vLLM-Omni</code>'s Qwen3-Omni TTFA cut from <code>426,078 ms</code> to <code>1,164 ms</code>, Qwen3-TTS speedup from HF <code>15,513 ms</code> to <code>64 ms</code>, and <code>SGLang-Omni</code> $\mathrm{RTFx}$ at $\mathrm{RTF} = 0.0513$; then compute 32-stream 12.5 Hz IPC bandwidth for 4096-D FP16 hidden states vs. 4 B IDs via Eq. <code>(14-7)</code>.</p>
+<ul>
+<li><strong>Reference answer</strong>: TTFA cut <strong><code>99.73%</code></strong>, Qwen3-TTS speedup <strong><code>242.39×</code></strong>, <code>SGLang-Omni</code> $\mathrm{RTFx} = \mathbf{19.49\times}$; $\mathrm{BW}_{\mathrm{hid}} = \mathbf{3.277\ \mathrm{MB/s}}$ vs. $\mathrm{BW}_{\mathrm{id}} = \mathbf{1.6\ \mathrm{KB/s}}$, exact ratio <strong><code>2048.0×</code></strong>.</li>
+</ul>
+<p><a id="e14-06"></a></p>
+<h4 id="e14-06-heading">E14-06 <code>[Core · Pencil &amp; Paper]</code>: <code>VoxServe</code> 132-SM Spatial Partitioning &amp; Three-Lane SLO Goodput</h4>
+<p>In Eq. <code>(14-8)</code>, set $S_{\mathrm{tot}}=132,\ R_{\mathrm{LM}}^0=58.8,\ \beta_{\mathrm{LM}}=0.55,\ R_{\mathrm{cod}}^0=160.0,\ \beta_{\mathrm{cod}}=0.82$, async $\eta_{\mathrm{host}}=1.0$ (sync <code>0.78</code>), 90% $\eta_{\mathrm{urg}}=0.97$, 99% at <code>0.917×</code> of 90%, and unpartitioned serial at <code>50.0 × 0.84</code> and <code>× 0.72</code>. Compare <code>132/0</code>, <code>116/16</code>, <code>100/32</code> async, and <code>100/32</code> sync.</p>
+<ul>
+<li><strong>Reference answer</strong>: <code>132/0</code> yields <strong><code>42.00 / 30.24 req/s</code></strong>; <code>116/16</code> codec bottleneck drops to <strong><code>27.50 req/s</code></strong>; <code>100/32</code> async peaks at <strong><code>48.56 / 44.53 req/s</code></strong> (<code>+47.3%</code> p99 vs. unpartitioned); <code>100/32</code> sync drops to <strong><code>37.87 / 34.73 req/s</code></strong>.</li>
+</ul>
+<p><a id="e14-07"></a></p>
+<h4 id="e14-07-heading">E14-07 <code>[Zero-GPU Lab]</code>: Symmetric/Asymmetric Uniform Quantization &amp; Per-Channel Outlier Rescue</h4>
+<p>Run <code>E14-07</code> (seed <code>1207</code>, Eq. <code>14-9</code>–<code>14-11</code>): check 4096-point sine symmetric INT8/INT4 SQNR against $6.02B+1.76\ \mathrm{dB}$, 2048-point ReLU symmetric vs. asymmetric INT4, and a $32\times 64$ weight matrix with a <code>12×</code> outlier channel under per-tensor vs. per-channel INT4.</p>
+<ul>
+<li><strong>Reference answer</strong>: 8-bit theory <strong><code>49.93 dB</code></strong>, measured <strong><code>49.95 dB</code></strong> (INT4 <strong><code>25.09 dB</code></strong>); ReLU INT4 symmetric <code>17.63 dB</code> → asymmetric <strong><code>24.31 dB</code></strong> (<code>+6.68 dB</code>); outlier matrix per-tensor <code>7.25 dB</code> → per-channel <strong><code>18.92 dB</code></strong> (<code>+11.66 dB</code>).</li>
+</ul>
+<p><a id="e14-08"></a></p>
+<h4 id="e14-08-heading">E14-08 <code>[Zero-GPU Lab]</code>: Subsystem 1 — LLM Backbone "Lexical Blindspot" Simulator</h4>
+<p>Run <code>E14-08</code> (seed <code>1208</code>, <code>simulate_llm_lexical_blindspot</code>) on 500 32D latent samples with lexical axis <code>±2.40</code> and emotion subspace <code>±0.36</code>, comparing FP16, 6-bit, and 4-bit (toy extrapolation).</p>
+<ul>
+<li><strong>Reference answer</strong>: FP16 lexical <code>100.0%</code>, emotion <code>89.0%</code>; 6-bit lexical delta <code>0.0 pp</code>, emotion <strong><code>-3.6 pp</code></strong>; 4-bit lexical still <code>0.0 pp</code>, emotion collapses <strong><code>-34.0 pp</code></strong>.</li>
+</ul>
+<p><a id="e14-09"></a></p>
+<h4 id="e14-09-heading">E14-09 <code>[Zero-GPU Lab]</code>: Subsystem 2 — Audio Encoder <code>W4A8</code> vs. <code>W4A4</code> High-Frequency Fricative Degradation</h4>
+<p>Run <code>E14-09</code> (seed <code>1209</code>, <code>simulate_encoder_w4a8_vs_w4a4</code>) on 8 dB SNR 16 kHz speech containing 4.5–6.5 kHz voiceless fricatives, comparing <code>W4A8</code> vs. <code>W4A4</code> on activation SQNR, SI-SDR, and $\ge 3.5\ \mathrm{kHz}$ fricative error.</p>
+<ul>
+<li><strong>Reference answer</strong>: <code>W4A8</code> achieves <strong><code>26.71 dB</code></strong> activation SQNR, <strong><code>26.57 dB</code></strong> SI-SDR, and <strong><code>-18.84 dB</code></strong> fricative error; <code>W4A4</code> collapses to <strong><code>8.59 dB</code></strong>, <strong><code>9.89 dB</code></strong>, and <strong><code>-2.06 dB</code></strong> (<code>+16.78 dB</code> worse).</li>
+</ul>
+<p><a id="e14-11"></a></p>
+<h4 id="e14-11-heading">E14-11 <code>[★ Advanced · Zero-GPU Lab]</code>: Second-Order Hessian Sensitivity &amp; DP Optimal Mixed Precision</h4>
+<p>Run <code>E14-11</code> (<code>hessian_mixed_precision_allocator</code>, Eq. <code>14-12</code>) on 4 equal-size layers with curvatures <code>[1, 2, 80, 2000]</code>, average budget $\bar{B} = 8.0$, and candidates <code>{4, 8, 16}</code> to find the DP optimum vs. uniform 8-bit.</p>
+<ul>
+<li><strong>Reference answer</strong>: Across 32 feasible allocations, <strong><code>[4, 4, 8, 16]</code></strong> minimizes total perturbation to <strong><code>0.408216</code></strong> vs. uniform 8-bit's <code>0.77091</code> (<strong><code>1.89×</code></strong> lower distortion at identical memory).</li>
+</ul>
+<p><a id="e14-13"></a></p>
+<h4 id="e14-13-heading">E14-13 <code>[★ Advanced · Lab + Hand Calc]</code>: MeanFlow PDE Identity, Shortcut Self-Consistency &amp; 1-Step LSD Speedup</h4>
+<p>Run <code>E14-13</code> (Eq. <code>14-16</code>–<code>14-18</code>) verifying MeanFlow residual at $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = (0.25, 0.75)$, Shortcut residual at $\delta=0.5$, and 1-step LSD / 2-step MeanFlow errors; also hand-compute streaming RTF at <code>3.2 ms/NFE</code> and <code>80.0 ms</code> hop for 16-step + $2\times$ CFG, 2-step distilled, and 1-step LSD.</p>
+<ul>
+<li><strong>Reference answer</strong>: MeanFlow residual <strong><code>6.36e-11</code></strong>, Shortcut residual <strong><code>0.0</code></strong>, 1-step LSD error <strong><code>2.29e-16</code></strong>, 2-step MeanFlow <strong><code>5.55e-17</code></strong>. Streaming RTF: 16-step + CFG (32 NFE) <strong><code>1.280</code></strong> (non-real-time) → 2-step <strong><code>0.080</code></strong> (<code>16.0×</code>) → 1-step LSD <strong><code>0.040</code></strong> (<strong><code>32.0×</code></strong>).</li>
+</ul>
+<p><a id="e14-14"></a></p>
+<h4 id="e14-14-heading">E14-14 <code>[★ Advanced · Lab + Hand Calc]</code>: <code>Triage</code> Pre-Prefill Closed-Form Linear Attention Pruning</h4>
+<p>Run <code>E14-14</code> (seed <code>1214</code>, <code>triage_closed_form_pruner</code>, Eq. <code>14-19</code>) on 12D features (300 calibration / 200 test), ridge $\lambda = 0.01$ (unpenalized intercept), keeping $\rho_{\mathrm{keep}} = 35.5\%$ (71/200 frames). Check test $R^2$, retained importance, reversed-label control, extended window from <code>22.0 min</code>, and quadratic attention FLOP reduction.</p>
+<ul>
+<li><strong>Reference answer</strong>: Test $R^2 = \mathbf{0.809}$, retained importance <strong><code>79.38%</code></strong> (reversed control <code>-0.942</code> and <code>34.62%</code>); effective window $22.0 / 0.355 = \mathbf{61.97\ \mathrm{min}}$, quadratic attention reduction $1 - 0.355^2 = \mathbf{87.4\%}$.</li>
+</ul>
+<p><a id="e14-15"></a></p>
+<h4 id="e14-15-heading">E14-15 <code>[★ Advanced · Zero-GPU Lab]</code>: <code>AudioTETRIS</code> Acoustic Geometric Transition Pruning vs. Uniform Striding</h4>
+<p>Run <code>E14-15</code> (seed <code>1215</code>, <code>audiotetris_transition_pruner</code>, Eq. <code>14-20</code>) on a 120-frame sequence containing 10 consonant bursts <code>[7, 16, 29, 43, 52, 67, 79, 88, 103, 113]</code> at <code>75.0%</code> pruning, comparing local transitions vs. uniform $4\times$ striding.</p>
+<ul>
+<li><strong>Reference answer</strong>: Uniform $4\times$ striding hits only <code>16 / 52 / 88</code> (<strong><code>30.0%</code></strong> recall, <code>31.62%</code> energy); Eq. <code>(14-20)</code> achieves <strong><code>100.0%</code></strong> recall (10/10 bursts, <strong><code>88.09%</code></strong> energy).</li>
+</ul>
+<p><a id="e14-16"></a></p>
+<h4 id="e14-16-heading">E14-16 <code>[★ Advanced · Hand Calc + Lab]</code>: <code>SPAR-K</code> Periodic Early Exit &amp; Layerwise <code>AudioKV</code> Compression</h4>
+<p>Using Eq. <code>(14-21)</code> and <code>(14-21b)</code> (<code>chapter13_experiments.py</code>): (1) on a 32-layer model over 120 frames ($L_{\mathrm{exit}}=16,\ \delta_{\mathrm{sh}}=0.06,\ \lambda_{\mathrm{kv}}=0.94,\ \kappa_{\mathrm{ref}}=0.08$), compare naive continuous exit vs. periodic full refresh ($P=4$) on peak drift and compute savings; (2) for a 32L, 8-KV-head, $d_k=128, S=16384$ FP16 cache keeping <code>25%</code> on the first 12 layers and <code>60%</code> on the last 20 layers, find compressed MiB and percent saved.</p>
+<ul>
+<li><strong>Reference answer</strong>: (1) Naive exit climbs toward <code>1.0</code> (120-frame peak <strong><code>0.9994</code></strong>), while <code>SPAR-K</code> steady-state peak stays <strong><code>0.1815</code></strong> (<strong><code>5.51×</code></strong> lower) with <strong><code>37.5%</code></strong> layer compute saved; (2) full <code>2048.0 MiB</code> shrinks to <code>15</code> effective layers = <strong><code>960.0 MiB</code></strong> (<strong><code>53.12%</code></strong> saved).</li>
+</ul>
+<p><a id="e14-17"></a></p>
+<h4 id="e14-17-heading">E14-17 <code>[Zero-GPU Lab + Hand Calc]</code>: <code>llama.cpp-omni</code> Sliding-Window KV Hysteresis Eviction &amp; RoPE Suffix Shift</h4>
+<p>With $N_{\mathrm{keep}}=256$ and watermarks <code>4000 / 3500</code>, stream 45 100-token multimodal units and hand-compute eviction count, cumulative discarded tokens, and final $n_{\mathrm{past}}$; then run <code>E14-17</code> (seed <code>1217</code>, 64D vectors, $m=3850, n=3610, N_{\mathrm{disc}}=600$) to verify Eq. <code>(14-23)</code> shift error vs. unshifted distortion.</p>
+<ul>
+<li><strong>Reference answer</strong>: Evictions fire at units 38 and 44 (<strong><code>2</code></strong> evictions, 6 units / <code>600</code> tokens each, cumulative <strong><code>1200</code></strong> discarded, offset <code>1200</code>), ending at $n_{\mathrm{past}} = \mathbf{3556}$; shifted dot-product error <strong><code>4.09e-13</code></strong>, unshifted phase-gap distortion <strong><code>2.6508</code></strong>.</li>
+</ul>
+</details>
+<blockquote>
+<p><strong>Next Chapter Navigation</strong>: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to <strong><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines &amp; System Selection</a></strong> to enforce the four audio evaluation red lines and four-layer commercial license sign-off.</p>
+</blockquote>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex13_audio-reinforcement-learning.html">← Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="ex15_evaluation-benchmarks-selection.html">Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

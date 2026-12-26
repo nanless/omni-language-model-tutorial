@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html" class="active">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex05_tts-speech-generation.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</span>
+      <span class="lang-pill">
+        <a href="../site/ex05_tts-speech-generation.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a> (<strong>18</strong> exercises: <code>E05-01–E05-18</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch05</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch05 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-5-5-3">5.5.3 Core Exercises (5 Core Inline, 13 Extended in Drawer)</h3>
+<p>Run both commands from the repository root to verify all 18 deterministic exercises in <code>&lt; 0.3 s</code> and audit all 6 shared-gain WAVs:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch06.chapter06_experiments
+.venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
+</code></pre>
+<p><a id="e05-01"></a></p>
+<h4 id="e05-01-heading">E05-01 (Core 1 · Hand Calculation): Stepwise AR Entropy Fingerprint &amp; Repetition-Aware Sampling</h4>
+<p><strong>Problem</strong>: On a 12-step sequence <code>[1,2,3,4,9,5,6,5,6,5,6,5]</code> over $V = 16$, each step puts $p_{\max}$ on one token and splits $(1-p_{\max})/15$ across the rest: steps <code>0–3</code> healthy ($0.72$), step <code>4</code> defocused ($0.14$), steps <code>5–11</code> 2-cycle loop ($0.96$). (1) Using Eq. (5-4), hand-compute $\ln 16$, entropies at steps <code>0 / 4 / 8</code>, and alarm indices; (2) given 8-token logits <code>[1.2, 4.5, 2.8, 0.5, 0.1, -0.4, 2.2, 0.0]</code> ($T_{\mathrm{temp}}=1.0$) and trailing history <code>[3, 1, 1]</code>, apply Eq. (5-6) with $M_{\max}=2, \lambda_{\mathrm{rep}}=1.5$ to compute token <code>1</code>'s probability before and after masking.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Closed-form entropy for a single peak with uniform tail is $H = -p\ln p - (1-p)\ln\frac{1-p}{15}$ (<code>nats</code>); two consecutive trailing <code>1</code>s trigger the hard mask directly.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$\ln 16 = \mathbf{2.7726\ \mathrm{nats}}$; entropies are <strong><code>1.3512</code></strong> (step 0), <strong><code>2.7339</code></strong> (step 4, high-entropy alarm <code>[4]</code>), and <strong><code>0.2763</code></strong> (step 8, triggering 2-gram loop alarms <code>[8, 9, 10, 11]</code>).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Pre-mask $P(1) = e^{4.5} / 123.231 = \mathbf{0.7305}$; hitting $M_{\max}=2$ sets $\tilde{z}_1 = -\infty$ so probability drops strictly to <strong><code>0.0</code></strong> (script also includes a $V=32$ cross-check).</p>
+</details>
+<p><a id="e05-04"></a></p>
+<h4 id="e05-04-heading">E05-04 (Core 2 · Hand Calculation): Streaming TTFA Waterfall &amp; Protocol Calibration</h4>
+<p><strong>Problem</strong>: Compute Eq. (5-7) TTFA and offline-to-streaming speedup for the four pedagogical parameterizations below, and explicitly state the boundary separating pedagogical splits from official measurements (official <code>Qwen3-TTS-12Hz 0.6B</code> = <code>93 + 4 = 97 ms</code>, <code>1.7B</code> = <code>97 + 4 = 101 ms</code>; <code>CosyVoice 2</code> = <code>150 ms</code>):</p>
+<ul>
+<li><strong>Qwen3-TTS-12Hz (pedagogical)</strong>: wait <code>1</code> token (<code>40 tps</code>), <code>1 × 48 ms</code> LM, <code>24 ms</code> decode, <code>0 ms</code> OLA;</li>
+<li><strong>FireRedTTS-2</strong>: wait <code>2</code> tokens (<code>40 tps</code>), <code>2 × 30 ms</code> LM, <code>22 ms</code> decode, <code>8 ms</code> OLA;</li>
+<li><strong>CosyVoice 2/3</strong>: wait <code>2</code> tokens (<code>40 tps</code>), <code>(5 + 3) × 7.5 ms</code> LM, <code>30 ms</code> decode, <code>10 ms</code> OLA;</li>
+<li><strong>Offline NAR</strong>: wait all <code>24</code> tokens (<code>30 tps</code>) plus <code>260 ms</code> ODE integration.</li>
+</ul>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Convert text waits first: <code>1/40 s = 25 ms</code>, <code>2/40 s = 50 ms</code>, <code>24/30 s = 800 ms</code>; include CosyVoice's 3 lookahead frames in first-packet LM generation (<code>5 + 3 = 8</code> frames).</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>The three streaming sums are <code>25 + 48 + 24 + 0 = 97.0 ms</code>, <code>50 + 60 + 22 + 8 = 140.0 ms</code>, and <code>50 + 60 + 30 + 10 = 150.0 ms</code>; note that Qwen3-TTS's official <code>0.6B</code> split is <code>93 ms</code> LM TTFP + <code>4 ms</code> causal decode.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Offline NAR totals $800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$, <strong><code>10.93×</code></strong> slower to start than <code>97.0 ms</code>.</p>
+</details>
+<p><a id="e05-05"></a></p>
+<h4 id="e05-05-heading">E05-05 (Core 3 · Hand Calculation): Masked OT-CFM Straight Path &amp; Infilling Gradient Check</h4>
+<p><strong>Problem</strong>: Given 4-frame, 2D mask $\mathbf{m}_{\mathrm{bin}} = [0, 0, 1, 1]$ and $\sigma_{\min} = 10^{-4}$: frame 2 has $\mathbf{x}_0 = [0.2, -0.6]^\top$, $\mathbf{x}_1 = [1.4, 0.8]^\top$, $\mathbf{v}_\theta = [1.0, 1.2]^\top$; frame 3 has $\mathbf{x}_0 = [-0.3, 0.4]^\top$, $\mathbf{x}_1 = [-0.8, 1.1]^\top$, $\mathbf{v}_\theta = [-0.6, 0.8]^\top$. Under Eqs. (5-9)–(5-10): (1) compute frame-2 $\psi_{0.5}$ and $\mathbf{u}_2$; (2) compute masked MSE and loss change when prompt predictions are set to <code>-100.0</code>; (3) verify analytic vs. finite-difference gradient at <code>(2, 0)</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Active scalar count is $\|\mathbf{m}_{\mathrm{bin}}\|_1 D = 2 \times 2 = 4$, giving derivative factor $2 / 4 = 0.5$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Frame 2 gives $\psi_{0.5} = \mathbf{[0.80001,\, 0.09997]^\top}$ and $\mathbf{u}_2 = \mathbf{[1.20002,\, 1.39994]^\top}$; frame 3 gives $\mathbf{u}_3 = [-0.50003,\, 0.70004]^\top$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Squared error sum <code>0.099970</code> divided by <code>4</code> yields <strong><code>0.024993</code></strong>; prompt perturbation delta is exactly <strong><code>0.0</code></strong>; analytic gradient <code>-0.10001</code> matches finite difference within <code>3.24 × 10⁻¹²</code>.</p>
+</details>
+<p><a id="e05-07"></a></p>
+<h4 id="e05-07-heading">E05-07 (Core 4 · Zero-GPU Lab): F5-TTS Sway Sampling ($s = -1.0$) Density &amp; Low-NFE Gain</h4>
+<p><strong>Problem</strong>: Compare uniform vs. Eq. (5-13) Sway Sampling ($s = -1.0$, i.e., $1 - \cos(\frac{\pi}{2}u)$) at $N = 8$: (1) hand-compute $\tau_1$ and the fraction of 7 interior nodes inside $\tau \in (0, 0.30)$; (2) run the zero-GPU lab on the wide four-vowel flow (seed <code>202606</code>, 32 trajectories) to verify 8-step Euler mean endpoint error reduction.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>Solving $1 - \cos(\frac{\pi}{2}u) \lt  0.30$ yields $u \lt  0.5064$, placing $u = 1/8 \dots 4/8$ (4 interior nodes) inside the early window.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>The first step compresses from <code>0.125</code> to $1 - \cos(\pi/16) = \mathbf{0.01921}$, doubling early interior node share from <code>2/7</code> (<code>28.57%</code>) to <code>4/7</code> (<strong><code>57.14%</code></strong>).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Mean 8-step Euler endpoint error falls from <code>0.36503</code> to <code>0.33934</code>—a <strong><code>7.04%</code></strong> error reduction at zero extra NFE.</p>
+</details>
+<p><a id="e05-08"></a></p>
+<h4 id="e05-08-heading">E05-08 (Core 5 · Zero-GPU Lab): CFG Scale Sweep &amp; MegaTTS 3 Dual-CFG</h4>
+<p><strong>Problem</strong>: (1) Run the zero-GPU Eq. (5-15) sweep over $w_{\mathrm{cfg}} \in \{0, 1, 2, 3, 5, 8\}$ on the 40%-ambiguous 2D formant flow, recording endpoint error, energy ratio, and clipping fraction; (2) hand-compute Eq. (5-16) Dual-CFG for unconditional <code>[0.2, -0.1]</code>, text-only <code>[1.0, -0.4]</code>, and joint <code>[1.3, -0.9]</code> at $w_{\mathrm{txt}}=2.0, w_{\mathrm{spk}}=3.0$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<p>For part (2), subtract the <strong>text-only velocity</strong> <code>[1.0, -0.4]</code> from the joint velocity before multiplying by $w_{\mathrm{spk}} = 3.0$.</p>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>Single-CFG traces a sharp U-curve: <code>2.6406</code> ($w_{\mathrm{cfg}}=0$), <code>0.1933</code> ($1$), optimal <strong><code>0.0179</code></strong> ($2$), rebounding to <strong><code>0.4990</code></strong> at $w_{\mathrm{cfg}}=8$ (<code>+2.58 dB</code> energy, <strong><code>47.06%</code></strong> clipping).</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Dual-CFG velocity equals $[0.2,-0.1]^\top + 2.0[0.8,-0.3]^\top + 3.0[0.3,-0.5]^\top = \mathbf{[2.7,\, -2.2]^\top}$.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Extended Exercises: Remaining 13 Tiered Labs & Solutions (E05-02, 03, 06, 09–18)</summary>
+<p><a id="e05-02"></a></p>
+<h4 id="e05-02-heading">E05-02: Cross-Attention Monotonicity, Skip Jumps &amp; Stutter Stall Probes</h4>
+<p><strong>Problem</strong> (zero-GPU lab): On a $T_y = 12, L_{\mathrm{txt}} = 6$ Gaussian attention matrix under Eq. (5-5), compare healthy reading, word skipping, and stuttering on diagonal focus, uncovered indices, jump steps, and stall steps.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Healthy speech scores <code>0.9026</code> focus with <code>[]</code> skips; skipping flags uncovered <code>[2, 3]</code> and jump <code>[5]</code>; stuttering flags stalled steps <code>[5, 6, 7, 8]</code> (<code>0.7250</code> focus).</p>
+</details>
+<p><a id="e05-03"></a></p>
+<h4 id="e05-03-heading">E05-03: In-Context Continuation vs. Global Speaker Prefix Cost Arithmetic</h4>
+<p><strong>Problem</strong> (hand calculation): With $L_{\mathrm{txt},p}=15, L_{\mathrm{txt},y}=20, D_p=5.0\ \mathrm{s}, D_y=4.0\ \mathrm{s}$, compute Eqs. (5-1)–(5-3) total steps and prompt shares at <code>75 / 25 / 12.5 Hz</code>, plus quadratic attention savings from switching <code>12.5 Hz</code> to $K_{\mathrm{spk}}=32$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Total steps are <code>710</code> (<code>54.93%</code> prompt), <code>260</code>, and <code>147</code> (<code>4.83×</code> shorter than <code>75 Hz</code>); a 32-token global prefix trims length to <code>102</code>, saving <code>51.85%</code> quadratic attention.</p>
+</details>
+<p><a id="e05-06"></a></p>
+<h4 id="e05-06-heading">E05-06: Euler vs. Midpoint Convergence Order &amp; Iso-NFE Audit on Curved 2D Flow</h4>
+<p><strong>Problem</strong> (zero-GPU lab): Integrate the four-vowel GMM marginal OT-CFM field (Eqs. 5-11 and 5-12) at $N \in \{8, 16, 32\}$ with Euler and RK2 Midpoint; verify empirical orders and iso-<code>NFE = 32</code> accuracy ratio.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Euler RMSEs are <code>0.135961 / 0.070153 / 0.035787</code> (order <code>0.971</code>); Midpoint gives <code>0.005540 / 0.001456 / 0.000373</code> (order <code>1.965</code>), beating Euler by <code>12.66×</code> at <code>NFE = 32</code>.</p>
+</details>
+<p><a id="e05-09"></a></p>
+<h4 id="e05-09-heading">E05-09: MaskGCT Cosine Iterative Unmasking vs. Linear Schedule</h4>
+<p><strong>Problem</strong> (hand calculation): For $L = 100, R = 8$, tabulate remaining masked counts and newly unmasked tokens per round for cosine $M_r = \mathrm{round}(100\cos(\frac{\pi r}{16}))$ vs. linear schedules.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Cosine remaining masks are <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>, unmasking <code>[2, 6, 9, 12, 15, 18, 18, 20]</code> (<code>8</code> tokens in rounds 1–2 vs. <code>38</code> in rounds 7–8); linear unmasks <code>[12, 13, 13, 12, 12, 13, 13, 12]</code>.</p>
+</details>
+<p><a id="e05-10"></a></p>
+<h4 id="e05-10-heading">E05-10: Pre-TTS Text Hygiene Sanitizer Audit</h4>
+<p><strong>Problem</strong> (zero-GPU lab): Pass the raw LLM Markdown snippet in <code>chapter06_experiments</code> (heading, bold <code>**Qwen3-TTS**</code>, version <code>v2.5</code>, <code>15.5%</code>, dual currencies <code>$1,250.50</code> and <code>¥98.5</code>, date <code>2026-12-07</code>, Markdown table, bare URL <code>https://example.com/docs/tts</code>, and 3-line Python code fence) through <code>sanitize_pre_tts_text</code> and audit symbol removal and pattern hits.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>All <code>23</code> unspeakable visual symbols drop to <code>0</code> (<code>100%</code> elimination), matching <code>1</code> code block, <code>1</code> URL, <code>1</code> date, <code>2</code> currencies, <code>1</code> percentage, <code>1</code> version number, and <code>3</code> Markdown layout lines cleanly into spoken prose.</p>
+</details>
+<p><a id="e05-11"></a></p>
+<h4 id="e05-11-heading">E05-11: Decoding <code>forbidden_tokens</code> Masking &amp; Exact Renormalization Identity</h4>
+<p><strong>Problem</strong> (hand calculation): On 6-token logits <code>[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]</code> (last four are forbidden Markdown symbols, $T_{\mathrm{temp}}=1.0$), apply Eq. (5-17) and check renormalization accuracy.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Forbidden tokens hold $P_{\mathcal{F}} = 0.65532$ and drop to <code>0.0</code>; token 0 (<code>hello</code>) rises from <code>0.22255</code> to <code>0.64566</code>, matching $0.22255 / (1 - 0.65532)$ to <code>5.55 × 10⁻¹⁷</code>.</p>
+</details>
+<p><a id="e05-12"></a></p>
+<h4 id="e05-12-heading">E05-12: Mandarin Polyphone Disambiguation &amp; <code>g2pW</code> Candidate-Masked Softmax</h4>
+<p><strong>Problem</strong> (hand calculation): (1) Assign pinyin to all 10 polyphones in the <code>E05-12</code> Mandarin benchmark sentence ("bank industry executes important reconstruction in parallel; principal feels joyful at a long concert"); (2) on 6-class logits <code>[-0.5, 1.4, 2.2, 0.3, 3.6, -1.0]</code>, compare unconstrained softmax vs. Eq. (5-18) constrained to <code>{1: 'xíng', 2: 'háng'}</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>The 10 readings are <code>háng, háng, xíng, xíng, zhòng, chóng, zhǎng, cháng, yuè, lè</code>; unconstrained softmax leaks <code>74.85%</code> onto illegal readings and picks <code>4</code>, whereas <code>g2pW</code> zeroes illegal mass and picks index <code>2</code> (<code>háng</code>, <code>69.00%</code>).</p>
+</details>
+<p><a id="e05-13"></a></p>
+<h4 id="e05-13-heading">E05-13: Hybrid Inline Pinyin Overrides for Unseen Proper Nouns</h4>
+<p><strong>Problem</strong> (zero-GPU lab): Run the inline pinyin parser on the <code>E05-13</code> Mandarin brand-name string containing two inline overrides (<code>[chóng]</code> and <code>[zhǎng]</code>) and check override counts and clean display-text recovery.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Exactly <code>2</code> phoneme overrides (<code>chóng</code> and <code>zhǎng</code>) fire while stripping inline brackets to recover clean display text losslessly.</p>
+</details>
+<p><a id="e05-14"></a></p>
+<h4 id="e05-14-heading">E05-14: NaturalSpeech 3 Attribute Factorization Orthogonality Probe</h4>
+<p><strong>Problem</strong> (zero-GPU lab): On seed <code>202606</code> ($N=128$), compute Eq. (5-19) normalized cross-correlation norm and linear ridge $R^2$ for disentangled vs. coupled embeddings.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Coupled embeddings show cross-correlation <code>0.3741</code> and mean $R^2 = 0.7590$; disentangled embeddings drop to <code>0.0827</code> and <code>0.0381</code> (<code>94.98%</code> leakage cut).</p>
+</details>
+<p><a id="e05-15"></a></p>
+<h4 id="e05-15-heading">E05-15: Multi-Speaker Podcast Overlap &amp; Cross-Turn Pitch Entrainment</h4>
+<p><strong>Problem</strong> (hand calculation): With S1 base <code>135.0 Hz</code>, S2 base <code>215.0 Hz</code>, $R_0 = 2.8\ \mathrm{words/s}$, and $\alpha_{\mathrm{ent}} = 0.25$, schedule 0-indexed turns 0–3: turn 0 S1 main 8 words ($\gamma=1.0$), turn 1 S2 2-word backchannel ($\gamma=1.25, \mathrm{FTO}=-700\ \mathrm{ms}$, ends before turn 0 finishes so main floor stays with S1), turn 2 S2 main 7 words ($\gamma=1.05, +220\ \mathrm{ms}$), turn 3 S1 6-word barge-in ($\gamma=1.10, -260\ \mathrm{ms}$). Compute total length, overlap ratio, and effective $f_0$ for turns 2 and 3 via Eq. (5-20).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Total length is <code>7,146.1 ms</code> with <code>571.4 + 260.0 = 831.4 ms</code> overlap (<code>11.63%</code>); effective $f_0$ is <code>195.0 Hz</code> on turn 2 (S2) and <code>150.0 Hz</code> on turn 3 (S1).</p>
+</details>
+<p><a id="e05-16"></a></p>
+<h4 id="e05-16-heading">E05-16: VoiceCraft Bidirectional Token Rearrangement Round-Trip</h4>
+<p><strong>Problem</strong> (hand calculation &amp; zero-GPU lab): Replace span <code>[3:5)</code> (2 frames) of a 10-frame, 4-codebook grid with 3 new frames under Eq. (5-21); report rearranged length, unedited prefix length, and restored length.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Rearranged layout <code>[L(3), MASK(1), R(5), MASK(1), E(2), END(1)]</code> has total length <code>13</code> and 10-frame bidirectional prefix; reinserting 3 new frames restores length <code>11</code> with bit-exact left/right context.</p>
+</details>
+<p><a id="e05-17"></a></p>
+<h4 id="e05-17-heading">E05-17: Segmentation-Free <code>GOP-SF</code> vs. Forced-Alignment GOP Under Boundary Shift</h4>
+<p><strong>Problem</strong> (hand calculation &amp; zero-GPU lab): On the 6-frame <code>/k/ /ae/ /t/</code> clip with <code>/k/</code> extended by 1 frame, hand-compute stale-window <code>[2, 4)</code> $\mathrm{GOP}_{\mathrm{FA}}$ (Eq. 5-22) and verify <code>GOP-SF</code> (Eqs. 5-23–5-24) on clean, mispronounced, and shifted cases.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5102}$ (false alarm); forward–backward occupancy error is <code>2.22 × 10⁻¹⁶</code>; <code>GOP-SF</code> scores <code>-0.01029</code> (clean), <code>-4.7633</code> (mispronounced <code>/e/</code>), and steady <strong><code>-0.00994</code></strong> (shifted).</p>
+</details>
+<p><a id="e05-18"></a></p>
+<h4 id="e05-18-heading">E05-18: TTS Reward-Hacking Audit &amp; <code>FlowTTS-GRPO</code> vs. <code>DiffusionNFT</code> Comparison</h4>
+<p><strong>Problem</strong> (hand calculation &amp; mechanism analysis): (1) Using §5.5.1's 4D interface ($\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$, loop count <code>loop</code>), score balanced speech (<code>WER 1.5% / SIM-o 0.78 / ρ=1.03 / loop=0</code>), a robotic hack (<code>0.5% / 0.35 / 1.65 / 0</code>), and a looping sample (<code>22% / 0.76 / 1.40 / 3</code>) under balanced <code>(0.45, 0.30, 0.15, 0.10)</code>, WER-heavy <code>(0.90, 0.04, 0.03, 0.03)</code>, and pure-WER <code>(1, 0, 0, 0)</code> weights; (2) without deriving RL policy formulas, compare <code>FlowTTS-GRPO</code> and <code>DiffusionNFT</code> on sampling cost, high-frequency fidelity, and guardrail requirements (derivations in <a href="13_audio-reinforcement-learning.html#sec-13-2-4">Chapter 13 §13.2.4</a>).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Final Answer</summary>
+<p>(1) Balanced weights give <strong><code>0.9186</code>, <code>0.7078</code>, <code>0.6661</code></strong>; WER-heavy weights give <code>0.9760</code>, <strong><code>0.9505</code></strong>, <code>0.7509</code> (hack sits <strong><code>0.6005</code></strong> above its <code>0.35</code> weakest dimension); pure WER lets the hack (<code>0.9950</code>) beat healthy speech (<code>0.9850</code>). (2) <code>FlowTTS-GRPO</code> consumes arbitrary non-differentiable external judges at the cost of multi-step stochastic SDE noise that can soften high frequencies; <code>DiffusionNFT</code> stays in forward velocity supervision to preserve few-step distillation and crisp highs but is sensitive to reward ranking quality—both need a worst-component floor.</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex04_asr-translation-speaker.html">← Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="ex06_multistream-omni-architectures.html">Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

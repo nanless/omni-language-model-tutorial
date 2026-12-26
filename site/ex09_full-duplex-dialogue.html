@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4" open>
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">全部 23 份习题册</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a></li>
+<li><a href="ex01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></li>
+<li><a href="ex04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a></li>
+<li><a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></li>
+<li><a href="ex09_full-duplex-dialogue.html" class="active">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
+<li><a href="ex10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a></li>
+<li><a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a></li>
+<li><a href="ex21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a></li>
+<li><a href="ex22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/ex09_full-duplex-dialogue.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 独立习题册 / 习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断</span>
+      <span class="lang-pill">
+        <a href="../site_en/ex09_full-duplex-dialogue.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>配套习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断</h1>
+<blockquote>
+<p>本文档为 <a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a> 的独立配套习题与零 GPU 分层解析（共 <strong>18</strong> 道题：E09-02 ～ E09-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<ul>
+<li><strong>返回主干正文</strong>：<a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
+<li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch09</code></li>
+<li><strong>运行全章实验核</strong>：<code>.venv/bin/python scripts/omni_lab.py run ch09 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-9-5-3">9.5.3 18 道零 GPU 练习（E09-01 ～ E09-18）</h3>
+<p>全章 18 道练习由纯 NumPy 零 GPU 脚本实现（核文件 <a href="../codes/chapters/ch11/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> 与 <a href="../codes/chapters/ch11/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>），在仓库根目录推荐优先使用 <code>omni_lab.py</code> 按现行题号单题追踪运行（<code>0.5 s</code> 内可一次性验真全部数值与 10 段立体声试听）：</p>
+<pre><code class="language-bash"># 主推：按现行题号单题运行并打印分步追踪（自动映射至 ch11 代码包）
+.venv/bin/python scripts/omni_lab.py run E09-05 --trace
+# 全章 18 题一键汇总与 10 段立体声试听校验
+.venv/bin/python scripts/omni_lab.py run ch09
+.venv/bin/python -m codes.chapters.ch11.chapter11_experiments
+.venv/bin/python -m codes.chapters.ch11.examples.generate_ch11_audio --check
+</code></pre>
+<p>正文直接列出 <strong>5 道核心必做题</strong>（涵盖尾挂延迟税、投机预生成、五态状态机、AEC 救场与幻影上下文回滚，其中 <code>E09-04</code>、<code>E09-07</code>、<code>E09-08</code> 题干已内嵌自包含物理算式，无需先翻第 10 章）；其余 <strong>13 道拓展与进阶练习</strong>折叠在文末抽屉中按需演练：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（四阶学习路线 / 题号分布）"><table>
+<thead>
+<tr>
+<th scope="col">四阶学习路线</th>
+<th scope="col">题号分布</th>
+<th scope="col">训练重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一阶 · 热身直觉</strong></td>
+<td><code>E09-02</code>、<code>E09-04</code>（正文）；<code>E09-01</code>、<code>E09-09</code>（拓展）</td>
+<td>200 ms TRP 节拍、VAD 尾挂税、投机预生成与 L0～L2 延迟地板</td>
+</tr>
+<tr>
+<td><strong>第二阶 · 核心门控</strong></td>
+<td><code>E09-05</code>、<code>E09-08</code>（正文）；<code>E09-03</code>、<code>E09-06</code>（拓展）</td>
+<td>五态 FSM、幻影上下文截断、自适应 EOT 与重叠分流</td>
+</tr>
+<tr>
+<td><strong>第三阶 · 架构仿真</strong></td>
+<td><code>E09-07</code>（正文）；<code>E09-10</code>、<code>E09-13</code>～<code>E09-16</code>（拓展）</td>
+<td>NLMS AEC（<code>~30 dB</code> 级 ERLE）、Moshi、TDM、SyncLLM 与 FDB 前沿</td>
+</tr>
+<tr>
+<td><strong>第四阶 ★ · 前沿合规</strong></td>
+<td><code>E09-11</code>、<code>E09-12</code>、<code>E09-17</code>、<code>E09-18</code>（拓展）</td>
+<td>KV 钉住与 <code>440 Hz</code> 哨兵、CTMC 矩阵指数、VAP 256 态与四层许可</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e09-02"></a></p>
+<h4 id="e09-02-heading">E09-02：<code>[核心 · 纸笔+零 GPU]</code> 声学 VAD 施密特迟滞与尾挂延迟税的刚性权衡</h4>
+<p>一条 $61$ 帧（帧移 $H_{\mathrm{ms}} = 20\ \mathrm{ms}$）语音概率序列依次包含：有效语音、$80\ \mathrm{ms}$（4 帧）塞音闭阻微断、续音、$240\ \mathrm{ms}$（12 帧）句中犹豫停顿、末尾语音与 $300\ \mathrm{ms}$ 最终静音。运行 <code>.venv/bin/python scripts/omni_lab.py run E09-02 --trace</code>（高门限 <code>0.65</code>、低门限 <code>0.35</code>、起音 <code>2</code> 帧），在 $N_{\mathrm{hang}} \in \{1, 5, 13\}$ 下统计触发端点数，并按式 (9-6) 计算尾挂延迟税。</p>
+<blockquote>
+<p><strong>做前直觉预判</strong>：要跨过 <code>12</code> 帧犹豫停顿，尾挂帧数必须严格多加 <code>1</code> 帧（<code>13</code> 帧），对应每句尾端固定多付超 <code>250 ms</code> 冷场税。</p>
+</blockquote>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
+<ul>
+<li><strong>提示</strong>：尾挂窗须<strong>严格大于</strong>间隙帧数才不会倒数归零误切（塞音占 4 帧，犹豫占 12 帧）。</li>
+<li><strong>最终答案</strong>：① $N_{\mathrm{hang}} = 1 \implies \Delta_{\mathrm{hang}} = \mathbf{20.0\ \mathrm{ms}}$，误切为 <strong><code>3</code></strong> 段；② $N_{\mathrm{hang}} = 5 \implies \mathbf{100.0\ \mathrm{ms}}$，跨过塞音但仍在犹豫处切为 <strong><code>2</code></strong> 段；③ $N_{\mathrm{hang}} = 13 \implies \mathbf{260.0\ \mathrm{ms}}$，收敛为 <strong><code>1</code></strong> 个完整端点，代价是每句尾端必多等 <code>260.0 ms</code>（常见误区是取 $N_{\mathrm{hang}}=12$，第 12 帧恰扣至 <code>0</code> 触发误切）。</li>
+</ul>
+</details>
+<p><a id="e09-04"></a></p>
+<h4 id="e09-04-heading">E09-04：<code>[核心 · 纸笔手算]</code> 投机预生成（<code>EagerEndOfTurn</code>）延迟收益与算力账本</h4>
+<p>某流式端点检测器在最终确认前 $\Delta_{\mathrm{eager}} = 180.0\ \mathrm{ms}$ 提前启动 LLM 投机预生成，已知 LLM 首 token 延迟 $T_{\mathrm{TTFT}} = 200.0\ \mathrm{ms}$；若用户续说须作废的投机预算为 $N_{\mathrm{spec}} = 12$ token（常规单轮回复 $N_{\mathrm{turn}} = 60$ token）。依据以下两条自包含物理算式（服务端完整分析另见第 10 章 §10.2.3）：</p>
+<ul>
+<li>期望延迟节省：$\mathbb{E}[\Delta T_{\mathrm{save}}] = p_{\mathrm{hit}}\min\!\big(\Delta_{\mathrm{eager}},\, T_{\mathrm{TTFT}}\big)$；</li>
+<li>期望额外算力浪费占比：$W_{\mathrm{spec}} = (1 - p_{\mathrm{hit}})\cdot (N_{\mathrm{spec}} / N_{\mathrm{turn}})$。</li>
+</ul>
+<p>分别核算命中率 $p_{\mathrm{hit}} = 0.78$ 与 $p_{\mathrm{hit}} = 0.50$ 时的期望延迟节省与算力浪费占比（运行 <code>.venv/bin/python scripts/omni_lab.py run E09-04 --trace</code>）。</p>
+<blockquote>
+<p><strong>做前直觉预判</strong>：高命中率（<code>78%</code>）时能省掉超 <code>140 ms</code> 首字延迟，而作废的短预生成仅占全轮 <code>20%</code>，整体额外算力浪费应压在 <code>5%</code> 以内。</p>
+</blockquote>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
+<ul>
+<li><strong>关键一步</strong>：单次命中可隐藏上限 $\min(180.0, 200.0) = 180.0\ \mathrm{ms}$；单次误判作废占比 $12/60 = 20.0\%$。</li>
+<li><strong>最终答案</strong>：$p_{\mathrm{hit}} = 0.78$ 时节省 <strong><code>140.4 ms</code></strong>（超 <code>140 ms</code> 体感提速）、浪费 <strong><code>4.4%</code></strong>（不足 <code>5%</code> 额外算力）；$p_{\mathrm{hit}} = 0.50$ 时节省 <strong><code>90.0 ms</code></strong>、浪费 <strong><code>10.0%</code></strong>。常见误区是在 $\Delta_{\mathrm{eager}} > T_{\mathrm{TTFT}}$ 时忘了取 $\min$ 而虚报节省。</li>
+</ul>
+</details>
+<p><a id="e09-05"></a></p>
+<h4 id="e09-05-heading">E09-05：<code>[核心 · 纸笔+零 GPU]</code> Lu 等人五态全双工 FSM 对比朴素二态 VAD 轨迹</h4>
+<p>在 <code>22</code> 拍（$t = 0\dots 21$，<code>80 ms</code>/帧）对话轨迹上运行 <code>.venv/bin/python scripts/omni_lab.py run E09-05 --trace</code>，依次安排：<code>320 ms</code> 犹豫停顿（$p_{\mathrm{eot}} = 0.20$）、完整句交权（$p_{\mathrm{eot}} = 0.88$）、播报期 <code>240 ms</code> 轻声回馈（$p^{\mathrm{int}} = 0.18$）及连续强打断（$p^{\mathrm{int}} = 0.85$，确认门限 $K_{\mathrm{int}} = 2$）。对比式 (9-3)～(9-4) 五态机与朴素二态 VAD 的出错次数。</p>
+<blockquote>
+<p><strong>做前直觉预判</strong>：五态机靠 <code>WAIT</code> 与 <code>DUAL</code> 缓冲应做到犹豫 <code>0</code> 误抢、回馈不断流，而强插须连满 <code>2</code> 帧才在 $t=20$ 触发清队列退让。</p>
+</blockquote>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
+<ul>
+<li><strong>最终答案</strong>：五态机完整覆盖 <code>IDLE / LISTEN / WAIT / SPEAK / DUAL</code>，在犹豫期达成 <strong><code>0</code> 次误抢</strong>（$c^{\mathrm{wait}}=4 \lt  8$），在回馈期完成 <strong><code>1</code> 次回馈穿越续说</strong>（$c^{\mathrm{ov}}=3 \le 6,\ c^{\mathrm{int}}=0$），在 $t=20$（$c^{\mathrm{int}}=2$）触发 <strong><code>1</code> 次退让回滚</strong>；朴素二态 VAD 出现 <strong><code>2</code> 帧犹豫误抢</strong>与 <strong><code>1</code> 次回馈骤停</strong>。把 <code>bargein_confirm_frames</code> 降为 <code>1</code> 虽快 <code>80 ms</code>，但偶发单帧杂音易误断。</li>
+</ul>
+</details>
+<p><a id="e09-07"></a></p>
+<h4 id="e09-07-heading">E09-07：<code>[核心 · 零 GPU 仿真]</code> 扬声器回声自打断环路与 NLMS AEC 救场</h4>
+<p>在 <code>16 kHz</code>、<code>1.60 s</code> 多径房间模型（种子 <code>907</code>，直达延迟 <code>18</code> 样点、增益 <code>0.42</code> + 两条反射；远端播报 <code>[0.05, 1.55] s</code>，近端用户 <code>1.05 s</code> 真打断）上运行 <code>simulate_echo_self_interruption</code>，串联带双讲检测（DTD）冻结的 <code>48</code> 抽头 NLMS 消除器（$\mu_{\mathrm{step}} = 0.60,\ \varepsilon = 10^{-4}$）。依据以下两条自包含物理算式（客户端冷启动分析另见第 10 章 §10.3.3）：</p>
+<ul>
+<li>残差与 NLMS 权更新：$e[n] = d[n] - \mathbf{w}^\top[n]\mathbf{x}[n]$，$\mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon} e[n]\mathbf{x}[n]$（双讲触发时冻结 $\mathbf{w}$）；</li>
+<li>纯回声窗抵消深度：$\mathrm{ERLE} = 10\log_{10}\!\big(\mathbb{E}[d^2[n]] / \mathbb{E}[e^2[n]]\big)$；</li>
+<li>符号对应：$d[n]$ 为麦克风近端采样，$\mathbf{x}[n]\in\mathbb{R}^L$ 为扬声器远端参考向量（$L=48$ 抽头），$\mathbf{w}[n]\in\mathbb{R}^L$ 为自适应滤波权向量，$e[n]$ 为抵消后残差信号。</li>
+</ul>
+<p>对比开启 AEC 前后在纯回声段 <code>[0.35, 1.00] s</code> 的虚假自打断帧数、ERLE 及真打断段检出帧数（帧移 <code>20 ms</code>，VAD 门限 <code>0.60</code>，运行 <code>.venv/bin/python scripts/omni_lab.py run E09-07 --trace</code>）。</p>
+<blockquote>
+<p><strong>做前直觉预判</strong>：无 AEC 时远端播音漏入麦克风必然把整段纯回声窗几乎全判成自打断；开启 DTD-NLMS AEC 后虚假自打断应清零且真插话不受伤。</p>
+</blockquote>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
+<ul>
+<li><strong>提示</strong>：纯回声段需迅速收敛压平漏声；<code>1.05 s</code> 用户真开口时 DTD 必须立刻冻结权重，防止把人声当误差抵消。</li>
+<li><strong>最终答案</strong>：无 AEC 时纯回声段触发 <strong><code>32</code> 帧虚假自打断</strong>；开启 DTD-NLMS AEC 后纯回声段取得 <strong><code>27.76 dB</code> ERLE</strong>，虚假自打断清零至 <strong><code>0</code> 帧</strong>，并在 <code>[1.09, 1.42] s</code> 完整保留 <strong><code>15</code> 帧</strong>真打断检出。</li>
+</ul>
+</details>
+<p><a id="e09-08"></a></p>
+<h4 id="e09-08-heading">E09-08：<code>[核心 · 纸笔手算]</code> 快于实时合成的幻影上下文陷阱与实播截断回滚</h4>
+<p>流式 TTS 以 $\mathrm{RTF} = 0.15$ 合成一条含 <code>18</code> 个英文词、总时长 $T_{\mathrm{audio}} = 8{,}000.0\ \mathrm{ms}$ 的播报；前 <code>5</code> 词截止于 <code>1,980 ms</code>，第 <code>6</code> 词中点位于 <code>2,090 ms</code>。用户在 $t_{\mathrm{barge}} = 2{,}000.0\ \mathrm{ms}$ 打断，清缓冲耗时 $t_{\mathrm{flush}} = 80.0\ \mathrm{ms}$。依据以下两条自包含物理算式（客户端截断协议另见<a href="10_voice-agent-engineering.html#sec-10-3-2">第 10 章 §10.3.2</a>）：</p>
+<ul>
+<li>合成墙壁耗时与实播截断时刻：$T_{\mathrm{wall}} = T_{\mathrm{audio}} \cdot \mathrm{RTF}$，$t_{\mathrm{end}} = t_{\mathrm{barge}} + t_{\mathrm{flush}}$；</li>
+<li>词中点已听判据：词起止 $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ 满足 $\frac{1}{2}(t_m^{\mathrm{start}} + t_m^{\mathrm{end}}) \le t_{\mathrm{end}}$ 记为已听保留，否则作为幻影词裁除。</li>
+</ul>
+<p>计算合成墙壁耗时、截断时刻 $t_{\mathrm{end}}$、已听词数、裁除幻影词数与防污染比例（运行 <code>.venv/bin/python scripts/omni_lab.py run E09-08 --trace</code>）。</p>
+<blockquote>
+<p><strong>做前直觉预判</strong>：<code>RTF = 0.15</code> 让 8 秒音频在 <code>1.2 s</code> 就全算完，而用户在 <code>2 s</code> 打断时其实只听了不到三分之一，未回滚的历史污染应高达七成左右。</p>
+</blockquote>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示 / 关键一步 / 最终答案</summary>
+<ul>
+<li><strong>最终答案</strong>：合成墙壁耗时 $T_{\mathrm{wall}} = 8{,}000.0 \times 0.15 = \mathbf{1{,}200.0\ \mathrm{ms}}$（比打断早 <code>800 ms</code> 即算完入队）；实播截断时刻 $t_{\mathrm{end}} = 2{,}000.0 + 80.0 = \mathbf{2{,}080.0\ \mathrm{ms}}$；前 <strong><code>5</code> 词</strong>保留，自第 <code>6</code> 词（<code>2,090 &gt; 2,080 ms</code>）起 <strong><code>13</code> 词</strong>为未听幻影词，截断回滚共防止 $13/18 = \mathbf{72.22\%}$ 历史污染。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure">
+<summary>拓展练习（13 题）：TRP、EOT、重叠、架构与前沿（E09-01/03/06/09–18）</summary>
+<p><a id="e09-01"></a></p>
+<h4 id="e09-01-heading">E09-01：<code>[热身 · 纸笔+零 GPU]</code> 人类 TRP 轮次间隔分布与 Levinson 认知悖论</h4>
+<p>在 $N = 2{,}000$ 轮模拟间隔（种子 <code>901</code>，<code>25 ms</code> 分箱）上运行 <code>simulate_human_trp_gap_stats</code>，统计众数、中位数、负偏移重叠占比与 $[0, 400]\ \mathrm{ms}$ 占比；按式 (9-1)～(9-2) 求 $T_{\mathrm{plan}}=600.0\ \mathrm{ms},\ T_{\mathrm{init}}=0,\ \Delta_{\mathrm{TRP}}=200.0\ \mathrm{ms}$ 时的提前量。</p>
+<ul>
+<li><strong>参考答案</strong>：众数 <strong><code>212.5 ms</code></strong>、中位数 <strong><code>190.5 ms</code></strong>、<code>0～400 ms</code> 占 <strong><code>77.0%</code></strong>（<code>0.7700</code>）、负偏移占 <strong><code>12.95%</code></strong>（<code>0.1295</code>）；前瞻提前量 $T_{\mathrm{lead}} = 600.0 - 200.0 = \mathbf{400.0\ \mathrm{ms}}$（占规划总耗时 <strong><code>66.67%</code></strong>；若规划升至 <code>800 ms</code> 则升至 <code>75%</code>）。</li>
+</ul>
+<p><a id="e09-03"></a></p>
+<h4 id="e09-03-heading">E09-03：<code>[核心 · 纸笔+零 GPU]</code> 固定声学静音计时对比语义/韵律自适应 EOT</h4>
+<p>按式 (9-7) 取 $\tau_{\min}=180\ \mathrm{ms},\ \tau_{\max}=1{,}200\ \mathrm{ms},\ \gamma=1.5,\ p_{\mathrm{eot}}=0.65 p_{\mathrm{sem}}+0.35 p_{\mathrm{pros}}$：手算完整问句（<code>0.90, 0.85</code>，静音 <code>320 ms</code>）与句中犹豫（<code>0.15, 0.20</code>，静音 <code>420 ms</code>）的超时与触发；在 $N=400$ 样本（种子 <code>903</code>，<code>evaluate_vad_vs_eot_roc</code>）对比固定 <code>400 ms</code> 计时与自适应 EOT。</p>
+<ul>
+<li><strong>参考答案</strong>：完整问句 $p_{\mathrm{eot}}=0.8825 \implies \tau_{\mathrm{end}}=\mathbf{221.08\ \mathrm{ms}}$（<code>320 &gt;= 221.08</code> 触发接话）；句中犹豫 $p_{\mathrm{eot}}=0.1675 \implies \tau_{\mathrm{end}}=\mathbf{954.78\ \mathrm{ms}}$（<code>420 &lt; 954.78</code> 继续等）。<code>400</code> 样本上固定计时 <code>AUC = 0.5895</code>、误截断 <strong><code>59.5%</code></strong>；自适应 EOT 达 <strong><code>AUC = 0.9918</code></strong>、误截断 <strong><code>3.0%</code></strong>，全部 <code>200</code> 个完整句平均配置窗 <strong><code>269.69 ms</code></strong>（实触发 <code>182</code> 条均 <strong><code>261.19 ms</code></strong>）。</li>
+</ul>
+<p><a id="e09-06"></a></p>
+<h4 id="e09-06-heading">E09-06：<code>[核心 · 纸笔手算]</code> 系统播报期四类重叠声学事件的联合判别</h4>
+<p>依式 (9-5)（阈值 <code>0.55</code>，前置门控 $\eta_{\mathrm{harm}} \lt  0.35 \to 0.05$、$\mathrm{SNR} \lt  3.0\ \mathrm{dB} \to 0.15$）判别四例：① 轻声回馈（<code>280 ms, 7.0, 0.92, 14.0 dB, 0.80</code>）；② 强力打断（<code>520 ms, 18.0, 0.05, 16.0 dB, 0.82</code>）；③ 远场旁白（<code>900 ms, 1.2 dB, 0.72</code>）；④ 咳嗽噪声（<code>190 ms, 22.0, 15.0 dB, 0.18</code>）。</p>
+<ul>
+<li><strong>参考答案</strong>：① <strong><code>0.0801</code></strong>（回馈词，保持双工续说）；② <strong><code>0.8554</code></strong>（真打断，退让并回滚）；③ <strong><code>0.15</code></strong>（SNR 拦截，旁白忽略）；④ <strong><code>0.05</code></strong>（谐波度拦截，瞬态噪声忽略）。</li>
+</ul>
+<p><a id="e09-09"></a></p>
+<h4 id="e09-09-heading">E09-09：<code>[热身 · 纸笔手算]</code> L0 ～ L2 全双工架构的端到端延迟地板账本</h4>
+<p>求和对比：① 典型 L0（<code>20+35+180+140+180+60+120+50</code>）；② 投机 L0（<code>20+25+90+60+95+30+65+40</code>）；③ L1 边车（<code>80+120+110+60</code>）；④ L2 Moshi（<code>12.5 Hz</code>, $\Delta_a=1$, 加 <code>40.0 ms</code> 开销）。求各延迟及 L0 与 L2 预算比。</p>
+<ul>
+<li><strong>参考答案</strong>：典型 L0 <strong><code>785.0 ms</code></strong>、投机 L0 <strong><code>425.0 ms</code></strong>、L1 <strong><code>370.0 ms</code></strong>、L2 Moshi 理论 <strong><code>160.0 ms</code></strong> / 预算 <strong><code>200.0 ms</code></strong>；预算加速比 $785.0 / 200.0 = \mathbf{3.925\times}$。</li>
+</ul>
+<p><a id="e09-10"></a></p>
+<h4 id="e09-10-heading">E09-10：<code>[实验 · 纸笔+零 GPU]</code> Moshi 12.5 Hz 双流偏移延迟与链式分解</h4>
+<p>在 Moshi（<code>12.5 Hz</code>、每路 <code>8</code> 码本、<code>2,048</code> 词表）按式 (9-11)～(9-14) 核算 $\Delta_a\in\{1,2\}$ 理论延迟、单路码率、总流数，并运行 <code>moshi_rq_step_probabilities</code>（种子 <code>910</code>）检验链式残差。</p>
+<ul>
+<li><strong>参考答案</strong>：$\Delta_a=1 \Rightarrow \mathbf{160.0\ \mathrm{ms}}$、$\Delta_a=2 \Rightarrow \mathbf{240.0\ \mathrm{ms}}$；单路码率 <strong><code>1,100 bps</code></strong>（<code>1.1 kbps</code>），并发总流 <strong><code>17</code></strong> 路；文本对数概率 <code>-5.86064941</code> 加 8 码本和 <code>-21.88616320</code> 得 <code>-27.74681261</code>，联合残差精确 <strong><code>0.0</code></strong>。</li>
+</ul>
+<p><a id="e09-11"></a></p>
+<h4 id="e09-11-heading">E09-11：<code>[挑战 ★ · 零 GPU]</code> PersonaPlex 永久 KV 钉住对比 FIFO 滑窗淘汰</h4>
+<p>在 $W=64,\ S_p=16,\ d_h=32$（种子 <code>911</code>，<code>personaplex_kv_pinning_attention</code>）按式 (9-15)～(9-17) 对比 $t\in\{24, 63, 80, 239\}$ 的提示注意力质量与人设余弦。</p>
+<ul>
+<li><strong>参考答案</strong>：窗内 $t=24, 63$ 相同（注意力 <code>0.718616 / 0.302610</code>，余弦 <code>0.978935 / 0.870378</code>）；越窗 $t=80, 239$ 时 FIFO 注意力归 <strong><code>0.0</code></strong>、余弦跌至 <strong><code>-0.121553</code> / <code>0.014141</code></strong>，KV 钉住保持 <strong><code>0.323659</code> / <code>0.271385</code></strong>，余弦维持 <strong><code>0.865233</code> / <code>0.877110</code></strong>（第 <code>64</code> 步剩 15 槽、第 <code>79</code> 步全逐出；若钉住 56 槽则对话仅余 8 槽）。</li>
+</ul>
+<p><a id="e09-12"></a></p>
+<h4 id="e09-12-heading">E09-12：<code>[挑战 ★ · 零 GPU]</code> PersonaPlex 440 Hz 纯正弦用户哨兵频谱分离度</h4>
+<p>在 <code>16 kHz</code>、<code>0.32 s</code> 下运行 <code>personaplex_440hz_sentinel_separation</code>（种子 <code>912</code>），按式 (9-18) 计算 <code>440 Hz</code> 纯正弦、高斯底噪（$\sigma=0.003$）与 <code>130 Hz</code> 谐波语音的 $C_{440}$、$\mathrm{SF}$ 与教学门控抢话概率（$z=1.8-4\min(r/0.15,1)-5.2C_{440}$）。</p>
+<ul>
+<li><strong>参考答案</strong>：<code>440 Hz</code> 哨兵 $C_{440}=\mathbf{0.999999},\ \mathrm{SF}=\mathbf{0.000000}$、概率 <strong><code>0.000611</code></strong>；底噪 $C_{440}=0.003730,\ \mathrm{SF}=0.574560$、概率 <strong><code>0.845765</code></strong>；谐波语音 $C_{440}=0.000272,\ \mathrm{SF}=0.033996$。注意幅度与频谱同时变化，不能全归因于频率。</li>
+</ul>
+<p><a id="e09-13"></a></p>
+<h4 id="e09-13-heading">E09-13：<code>[核心 · 纸笔手算]</code> MiniCPM-o 4.5 Omni-Flow 1 Hz 主动 TDM 账本</h4>
+<p>按式 (9-19) 设每 <code>1.0 s</code> 感知包 <code>64+10+2=76</code> token，后接 <code>1</code> 门控；<code>SPEAK</code> 另加 <code>5</code> 文本 token 并异步产出 <code>25</code> FSQ token。求 <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code> 6 秒总 KV、FSQ 及 <code>50%</code> 占空比每分钟增速。</p>
+<ul>
+<li><strong>参考答案</strong>：<code>LISTEN</code> 片 <code>77</code>、<code>SPEAK</code> 片 <code>82</code> KV token；6 秒共 <strong><code>477</code> KV token</strong> 与 <strong><code>75</code> FSQ token</strong>；<code>50%</code> 占空比均值 <code>79.5 tok/s</code>，折合 <strong><code>4,770.0</code> token/min</strong>。</li>
+</ul>
+<p><a id="e09-14"></a></p>
+<h4 id="e09-14-heading">E09-14：<code>[核心 · 纸笔手算]</code> SyncLLM 同步分块前瞻与广域网 RTT 吸收界</h4>
+<p>设 $T_c=200.0\ \mathrm{ms},\ T_{\mathrm{infer}}=45.0\ \mathrm{ms}$，按式 (9-20) 核算 $L_a\in\{1, 2\}$ 的 $\mathrm{RTT}_{\max}$ 及 <code>420 ms</code> 跨洋网欠载时长。</p>
+<ul>
+<li><strong>参考答案</strong>：$L_a=1 \implies \mathrm{RTT}_{\max}=\mathbf{310.0\ \mathrm{ms}}$，<code>420 ms</code> 欠载 <strong><code>55.0 ms</code></strong>；$L_a=2 \implies \mathrm{RTT}_{\max}=\mathbf{710.0\ \mathrm{ms}}$，<code>420 ms</code> 欠载 <strong><code>0.0 ms</code></strong>。</li>
+</ul>
+<p><a id="e09-15"></a></p>
+<h4 id="e09-15-heading">E09-15：<code>[核心 · 纸笔+零 GPU]</code> Freeze-Omni L1 零梯度侧头与 VoiceChat 并行工具减冷场</h4>
+<p>运行 <code>freeze_omni_l1_gate</code> 核验三态标签与主干梯度范数；按式 (9-21) 取 $T_{\mathrm{tool}}=1{,}400.0\ \mathrm{ms},\ T_{\mathrm{TTFP}}=180.0\ \mathrm{ms},\ T_{\mathrm{hold}}=1{,}100.0\ \mathrm{ms}$ 对比串行与并行垫话冷场。</p>
+<ul>
+<li><strong>参考答案</strong>：Freeze-Omni 正确输出 <code>CONTINUE_LISTEN / START_SPEAK / STOP_SPEAK_BARGEIN</code>，主干梯度范数严格 <strong><code>0.0</code></strong>；串行冷场 <strong><code>1,580.0 ms</code></strong>，并行冷场 <strong><code>480.0 ms</code></strong>，净减 <code>1,100.0 ms</code>（削减 <strong><code>69.62%</code></strong>）。</li>
+</ul>
+<p><a id="e09-16"></a></p>
+<h4 id="e09-16-heading">E09-16：<code>[核心 · 纸笔+零 GPU]</code> Full-Duplex-Bench 指标核算与帕累托前沿审计</h4>
+<p>本题分两步演练全双工评测：① 对 10 轮玩具记录运行 <code>compute_fdb_metrics</code>，条件为停顿抢话 <code>2/10</code>、回馈抢话 <code>1/10</code>、模型与真人回馈直方图 $P=(0.10,0.35,0.35,0.15,0.05)$ 与 $Q=(0.12,0.38,0.30,0.14,0.06)$、平滑 <code>9/10 @ 0.2022 s</code>、打断 <code>10/10 @ 0.37 s</code>、v1.5 续说 <code>9/10</code>；② 按图 49 五组数据（PersonaPlex 取实验版 <code>0.584, 0.070 s</code>）提取 <code>(Pause TOR, 平滑延迟)</code> 帕累托前沿。</p>
+<ul>
+<li><strong>参考答案</strong>：① <code>Pause TOR = 0.20</code>、<code>BC TOR = 0.10</code>、<code>BC JSD = 0.0029</code>（同分布精确 <code>0.0</code>）、<code>Smooth TOR = 0.90</code>（<code>0.2022 s</code>）、<code>Interrupt TOR = 1.00</code>（<code>0.3700 s</code>）、续说率 <code>90.0%</code>；② 非支配前沿为 <strong><code>PersonaPlex-7B</code></strong> 与 <strong><code>NemotronLabs-VoiceChat-11B</code></strong>（若换发布版 <code>0.358, 0.170 s</code> 仍构成前沿但延迟退至 <code>170 ms</code>）。</li>
+</ul>
+<p><a id="e09-17"></a></p>
+<h4 id="e09-17-heading">E09-17：<code>[挑战 ★ · 纸笔+零 GPU]</code> 四态 CTMC 轮次风险率演化</h4>
+<p>按式 (9-22)～(9-24) 离开率 <code>4.5, 2.0, 2.2, 5.0 s^-1</code>（互静转系统 <code>3.0</code>、重叠转用户 <code>2.8</code>），从 $\mathbf{p}(0)=(1,0,0,0)$ 手算驻留与竞争风险，并运行 <code>ctmc_turn_hazard_evolution</code> 核验 $t\in\{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$。</p>
+<ul>
+<li><strong>参考答案</strong>：驻留 <strong><code>0.222222 / 0.500000 / 0.454545 / 0.200000 s</code></strong>；首跳竞争风险：系统接话 <strong><code>0.666667</code></strong>、打断获胜 <strong><code>0.560000</code></strong>（<code>100 ms</code> 内首跳系统 <code>0.241581</code> vs 时点占用 <code>0.218172</code>）。演化分布：<code>0.10 s</code> <code>[0.660697, 0.110862, 0.218172, 0.010270]</code>、<code>0.20 s</code> <code>[0.472378, 0.171111, 0.327806, 0.028706]</code>、<code>0.50 s</code> <code>[0.273903, 0.241990, 0.414568, 0.069540]</code>、<code>2.00 s</code> <code>[0.229548, 0.290836, 0.393325, 0.086290]</code>；守恒误差 <code>3.77e-15</code>、ODE 残差 <code>1.45e-9</code>。</li>
+</ul>
+<p><a id="e09-18"></a></p>
+<h4 id="e09-18-heading">E09-18：<code>[挑战 ★ · 零 GPU+合规]</code> VAP 256 态投影守恒与全双工商用许可筛查</h4>
+<p>① 运行 <code>vap_projection_probabilities</code>（logits $1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$ 与镜像，按式 9-25 核算）；② 从 6 项组件（Silero-VAD、TEN-VAD、LiveKit-Turn-Detector、Smart-Turn-v3、PersonaPlex-7B、MiniCPM-o-4.5）筛出无竞业且无平台锁死的可商用组合。</p>
+<ul>
+<li><strong>参考答案</strong>：① 总和严格 <strong><code>1.000000</code></strong>；TRP 场景 $P_{\mathrm{shift}}=\mathbf{0.907412}$、$P_{\mathrm{hold}}=0.057039$（平局 <code>0.035549</code>），句中保持镜像翻转；② 剔除带非 OSI 竞业条款的 <code>TEN-VAD</code> 与绑定平台的 <code>LiveKit-Turn-Detector</code>，合规 4 项为 <strong><code>Silero-VAD</code></strong>、<strong><code>Smart-Turn-v3</code></strong>、<strong><code>PersonaPlex-7B</code></strong> 与 <strong><code>MiniCPM-o-4.5</code></strong>（另见 §9.5.2 许可表中的 <code>FireRedVAD</code> 及需审慎核查的 <code>OpenMDW v1.1</code> / <code>FACL</code> 边界）。</li>
+</ul>
+</details>
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
+<ol>
+<li><strong>200 ms 接话靠边听边预演</strong>：大脑规划需 <code>600 ms</code>，须提前 <code>400～450 ms</code> 并发构思；纯声学静音会陷入 <code>250 ms</code> 空可行域裂谷，须引入语义/韵律 EOT。</li>
+<li><strong>五态机 + 三计数器解两难</strong>：<code>WAIT</code> 缓冲犹豫、<code>DUAL</code> 穿越附和，连续意图与重叠封顶双保险裁决强插。</li>
+<li><strong>按场景选双工时钟并守住 AEC 与实播回滚</strong>：亚 <code>200 ms</code> 电话级选 Moshi / PersonaPlex-7B，<code>&lt;12 GiB</code> 端侧看听选 MiniCPM-o 4.5，外放必过 AEC、打断必做实播截断或自监听。</li>
+</ol>
+<p><strong>下一章阅读导航</strong>：进入 <strong><a href="10_voice-agent-engineering.html">第 10 章：端到端 Voice Agent 系统工程与成本经济学</a></strong>，落地 WebRTC/SIP 传输、AEC3、实播回滚与三轨账本（RL 打断校准见<a href="13_audio-reinforcement-learning.html#sec-13-3-1">第 13 章 §13.3.1</a>）。</p>
+</blockquote>
+<hr />
+    </div>
+    <nav class="pager" aria-label="习题册翻页"><a href="ex08_music-sfx-av-generation.html">← 习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="ex10_voice-agent-engineering.html">习题册 · 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

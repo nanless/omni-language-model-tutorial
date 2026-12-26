@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5" open>
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">全部 23 份习题册</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a></li>
+<li><a href="ex01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></li>
+<li><a href="ex04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a></li>
+<li><a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></li>
+<li><a href="ex10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a></li>
+<li><a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html" class="active">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a></li>
+<li><a href="ex21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a></li>
+<li><a href="ex22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/ex16_safety-watermarking-privacy.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 独立习题册 / 习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</span>
+      <span class="lang-pill">
+        <a href="../site_en/ex16_safety-watermarking-privacy.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>配套习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</h1>
+<blockquote>
+<p>本文档为 <a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a> 的独立配套习题与零 GPU 分层解析（共 <strong>14</strong> 道题：E16-04 ～ E16-13）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。</p>
+<ul>
+<li><strong>返回主干正文</strong>：<a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a></li>
+<li><strong>一键核验填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check ch16</code></li>
+<li><strong>运行全章实验核</strong>：<code>.venv/bin/python scripts/omni_lab.py run ch16 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-16-6-2">16.6.2 14 道零 GPU 练习（正文 4 道核心题 + 10 道拓展题）</h3>
+<p>全部 14 道确定性练习由纯 NumPy 零 GPU 内核实现（历史模块目录 <code>codes/chapters/ch17/</code>，统一由 <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a> 驱动）。日常单题精练<strong>推荐优先使用统一语义入口 <code>omni_lab.py</code> 并加 <code>--trace</code> 观察逐步中间量</strong>，也可一键全量复现或核验音频：</p>
+<pre><code class="language-bash"># 推荐单题带过程追踪运行（将 E16-04 替换为 E16-01～E16-14 任意题号）
+.venv/bin/python scripts/omni_lab.py run E16-04 --trace
+# 全量 14 题回归（约 0.5 s）与 8 段试听音频校验
+.venv/bin/python -m codes.chapters.ch17.chapter17_experiments
+.venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --check
+</code></pre>
+<p>按四阶难度组织的推荐刷题路径如下（正文精选 4 道核心题，其余 10 道完整锚点拓展题折叠于下方）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（练习阶梯 / 推荐题号）"><table>
+<thead>
+<tr>
+<th scope="col">练习阶梯</th>
+<th scope="col">推荐题号</th>
+<th scope="col">核心训练目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一阶：入门热身</strong></td>
+<td><a href="#e16-01">E16-01</a>、<a href="#e16-05">E16-05</a>、<a href="#e16-14">E16-14</a></td>
+<td>逻辑斯谛越狱与 <code>CADV</code>、50 帧局部伪造手算、2026-12-25 合规门禁判定</td>
+</tr>
+<tr>
+<td><strong>第二阶：核心验算</strong></td>
+<td><a href="#e16-03">E16-03</a>、<a href="#e16-04">E16-04</a>、<a href="#e16-07">E16-07</a>、<a href="#e16-12">E16-12</a></td>
+<td><code>AudioGuard</code> 双层护栏、<code>min-tDCF</code> 权重、扩频显著性与抗变速指纹</td>
+</tr>
+<tr>
+<td><strong>第三阶：零 GPU 攻防</strong></td>
+<td><a href="#e16-02">E16-02</a>、<a href="#e16-06">E16-06</a>、<a href="#e16-08">E16-08</a>、<a href="#e16-09">E16-09</a>、<a href="#e16-13">E16-13</a></td>
+<td>掩蔽 PGD 防御、跨域 TFL 与滞回 FSM、RVQ 洗白与潜水印、McAdams 曲线</td>
+</tr>
+<tr>
+<td><strong>第四阶：★ 图谱与信息论</strong></td>
+<td><a href="#e16-10">E16-10</a>、<a href="#e16-11">E16-11</a></td>
+<td>Redwing 图拉普拉斯谱衰减定理、重编码香农水印容量与 Platt 校准</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-正文-4-道核心必做题-e16-04-e16-06-e16-09-e16">正文 4 道核心必做题（<code>E16-04 / E16-06 / E16-09 / E16-14</code>）</h4>
+<p><a id="e16-04"></a></p>
+<h4 id="e16-04-heading">E16-04：<code>[核心 · 推导与实验]</code> 整句深度伪造反欺骗 EER 与 ASVspoof <code>min-tDCF</code></h4>
+<p><strong>题目</strong>：（1）<strong>纸笔手算</strong>：取默认先验 $P_{\mathrm{spoof}}=0.05$、本人占比 $\pi_{\mathrm{tar}}=0.99$（$P_{\mathrm{tar}}=0.9405, P_{\mathrm{non}}=0.0095$），代价 $C_{\mathrm{miss}}=1.0, C_{\mathrm{fa}}=C_{\mathrm{fa,spoof}}=10.0$，下游 ASV 误差率 <code>0.05 / 0.01 / 0.20</code>，按式 <code>(16-4)</code> 手算 $C_0, C_1, C_2$、归一化分母与完美检测器应落入的 ASV floor；（2）<strong>零 GPU 实验</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py run E16-04 --trace</code>（300 真 + 300 编解码假声，种子 <code>1604</code>），比较旧检测器、<code>CodecFake+</code> 加固检测器与完美检测器的 EER 和 <code>min-tDCF</code>。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：因为合法本人占了超过 <code>94%</code>，$C_1$ 必然远大于 $C_2$；哪怕 CM 零错误，只要下游 ASV 还有 <code>5%</code> 误拒，归一化代价下界也不会归零，大概会停在 <code>0.3</code> 上下。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>系数手算：$C_0 = \mathbf{0.047975}$，$C_1 = \mathbf{0.892525}$（脚本 5 位舍入 <code>0.89252</code>），$C_2 = \mathbf{0.10000}$，归一化分母 $C_0+\min(C_1,C_2)=\mathbf{0.147975}$，完美检测器下界 $\mathrm{ASV\ floor} = 0.047975/0.147975 = \mathbf{0.32421}$。</li>
+<li>零 GPU 实测：旧检测器 EER <strong><code>21.333%</code></strong>、<code>min-tDCF = 0.7990</code>；<code>CodecFake+</code> 加固后 EER 压至 <strong><code>0.667%</code></strong>、<code>min-tDCF = 0.3332</code>，紧贴 ASV floor。</li>
+<li>常见易错点：切忌把 $C_1$ 的减号误写成加号，或遗漏归一化分母中的 $C_0$。</li>
+</ol>
+</details>
+<p><a id="e16-06"></a></p>
+<h4 id="e16-06-heading">E16-06：<code>[实验 · 零 GPU]</code> 跨域局部伪造定位崩溃、Deepfake-Eval-2024 野外压测与滞回 FSM 恢复</h4>
+<p><strong>题目</strong>：结合 <strong><code>Deepfake-Eval-2024</code></strong>（<code>arXiv:2503.02857</code>，野外深伪检测器 AUC 平均暴跌 <strong><code>48%</code></strong>）与加州 <strong><code>SB 1000</code></strong> 零 MAU 豁免背景完成两步核验：（1）<strong>纸笔走查</strong>：对 11 帧抖动概率序列 $p_t = [0.10, 0.15, 0.55, 0.12, 0.72, 0.48, 0.68, 0.42, 0.75, 0.15, 0.10]$，按式 <code>(16-6)</code> 对比单阈值 <code>0.50</code> 与滞回 FSM（$\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.38, L_{\min}=2$）输出的碎片段数；（2）<strong>零 GPU 实验</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py run E16-06 --trace</code>（种子 <code>1602</code>，$\tau_{\mathrm{high}}=0.65, \tau_{\mathrm{low}}=0.35, L_{\min}=3$），记录域内、跨域固定阈值及 <code>SAL + 滞回 FSM</code> 后的指标，并说明为何在野外暴跌 48% 场景下须将主动溯源（满足 <code>CA SB 1000</code>）与被动定位联合部署。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：单阈值 <code>0.50</code> 一见到 <code>0.55</code> 就误报警、一碰到 <code>0.48 / 0.42</code> 就把真假段劈成碎片；换上滞回双门限后，低于 <code>0.65</code> 的孤立毛刺会被忽略，中间不低于 <code>0.38</code> 的浅谷会被平滑桥接成一整段。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>11 帧手算：单阈值 <code>0.50</code> 输出 <code>[0,0,1,0,1,0,1,0,1,0,0]</code> 碎成 <strong><code>4</code></strong> 段；滞回 FSM 过滤索引 2 矮峰并桥接 <code>0.48/0.42</code> 浅谷，输出 <code>[0,0,0,0,1,1,1,1,1,0,0]</code> 精确合并为 <strong><code>1</code></strong> 段。</li>
+<li>脚本核验：域内帧 EER <code>2.02%</code>、段 F1 <code>0.8286</code>；跨域旧固定阈值排序 EER 仅微升至 <strong><code>3.36%</code></strong>，但帧 IoU 塌至 <strong><code>0.1171</code></strong>、段 F1 归 <strong><code>0.0</code></strong>；<code>SAL + 滞回 FSM</code> 恢复至帧 IoU <strong><code>0.9874</code></strong>、段 F1 <strong><code>0.9750</code></strong>、边界 MAE <strong><code>4.69 ms</code></strong>。</li>
+<li>工程结论：因被动检测器在野外开放域（<code>Deepfake-Eval-2024</code>）可能出现近半 AUC 跌落，面向加州服务的生成平台（无论月活规模，均受 <code>CA SB 1000</code> 约束）不得仅靠被动检测器充当公众检测工具，必须前置潜空间水印与 <code>C2PA 2.5</code> 主动溯源。</li>
+</ol>
+</details>
+<p><a id="e16-09"></a></p>
+<h4 id="e16-09-heading">E16-09：<code>[实验 · 零 GPU]</code> 编解码潜空间脏纸水印跨未见 RVQ 编解码存活检验</h4>
+<p><strong>题目</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py run E16-09 --trace</code>：按式 <code>(16-8)</code> 在低频不变感知 DCT 潜空间以裕量 $\Delta=1.20$ 嵌入 16 比特水印（密钥 <code>1609</code>），穿过训练期<strong>未见</strong>的 4 层 RVQ（32 质心、种子 <code>1699</code>）并叠加 <code>20 dB</code> 白噪声，记录嵌入 SNR、重编码 SNR 及三种条件下的 BER 与二项 $p$ 值。</p>
+<blockquote>
+<p><strong>直觉预判</strong>：因为脏纸编码把水印写进了编解码器为保清晰度必须保留的低频潜流形，且提前擦除了宿主底纹，穿过未见 RVQ 后应能逼近零误码，即便叠加 <code>20 dB</code> 白噪声也只翻转极少比特。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>嵌入 SNR <strong><code>18.02 dB</code></strong>，未见 RVQ 重建 SNR <strong><code>21.98 dB</code></strong>；干净与纯未见 RVQ 重编码后均零误码存活（<strong><code>BER = 0.0</code></strong>，$p = \mathbf{1.526\times 10^{-5}}$）。</li>
+<li>叠加 <code>20 dB</code> 白噪声后仅 2 比特翻转：<strong><code>BER = 0.125</code></strong>，精确二项 $p = (1+16+120)/65536 = \mathbf{0.00209}$，仍具高显著性。</li>
+<li>实验纪律：验证跨编解码存活必须使用训练期未见的独立码本种子（<code>reencode_seed=1699</code>），防止码本泄漏。</li>
+</ol>
+</details>
+<p><a id="e16-14"></a></p>
+<h4 id="e16-14-heading">E16-14：<code>[热身 · 纸笔与实验]</code> 2026 年底全球音频 AI 法规合规矩阵自动审计</h4>
+<p><strong>题目</strong>：对照 §16.5.3 合规红线与式 <code>(16-16)</code>，先人工判定以下五套配置（可选判定为 <code>PROHIBITED / NON_COMPLIANT / HIGH_RISK_SINGLE_LAYER / COMPLIANT</code>），再运行 <code>.venv/bin/python scripts/omni_lab.py run E16-14 --trace</code>（<code>2026-12-07</code> 回归基准）并对照 <code>audit_global_audio_compliance_2026_12_25()</code>（<strong><code>2026-12-25</code> 现行规则</strong>：CA SB 1000 取消 100 万 MAU 豁免、IL BIPA SB 2979 按人单次追偿、<code>SynthID.com</code> 免费公众核验、<code>C2PA 2.5</code> 升级提示）核验输出及 <code>NO FAKES Act (S.4591)</code> 状态：</p>
+<ul>
+<li>场景 1：欧盟职场语音情感识别智能体；</li>
+<li>场景 2：欧盟已过 <code>2026-12-02</code> 宽限期的合成对话代理（仅带单层 C2PA、缺抗重编码水印）；</li>
+<li>场景 3：中国合成播客（仅显式提示、缺 <code>GB 45438-2025</code> 隐式元数据）；</li>
+<li>场景 4：美国未获事前同意 AI 外呼（兼无授权声纹留存与克隆第三方声音），以及面向加州提供生成音频（月活 8 万）却缺免费检测工具的配置；</li>
+<li>场景 5：配齐欧中美全部显隐双标、<code>C2PA 2.5</code> + 抗重编码水印、公开免费验证入口、首句披露与事前同意/撤回机制的跨区系统。</li>
+</ul>
+<blockquote>
+<p><strong>直觉预判</strong>：场景 1 撞上 EU Art. 5 绝对禁令必一票否决；场景 2 只有单层元数据仍会被判高风险阻断；场景 4 里哪怕月活只有 8 万，在 <code>2026-12-25</code> 口径下也逃不过 <code>CA SB 1000</code> 零门槛要求。</p>
+</blockquote>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li><strong>脚本回归核验（<code>E16-14</code>）</strong>：场景 1 触犯 EU Art. 5 判 <strong><code>PROHIBITED</code></strong>；场景 2 判 <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong>；场景 3 判 <strong><code>NON_COMPLIANT</code></strong>；场景 4 外呼栈检出 <strong><code>3</code></strong> 项现行法违规（FCC TCPA、BIPA §15、ELVIS Act），加州缺免费检测器判 <strong><code>NON_COMPLIANT</code></strong>，并将 <code>NO FAKES Act (S.4591)</code> 标为 <strong><code>PENDING_NOT_ENACTED</code></strong>；场景 5 判 <strong><code>COMPLIANT</code></strong>。</li>
+<li><strong>2026-12-25 现行规则核对</strong>：在 <code>audit_global_audio_compliance_2026_12_25()</code> 下，月活仅 8 万的加州生成音频服务因 <strong>CA SB 1000</strong> 取消 100 万 MAU 门槛同样触发 <code>NON_COMPLIANT</code>，接入 <code>SynthID.com</code> 同类公开验证门户方可满足免费检测要求；BIPA 违规提示自动标注 <strong>SB 2979 按受害个人单次追偿</strong>；若仅声明旧版 <code>C2PA 2.1</code> 则附带升级至 <code>C2PA 2.5</code>（含 2.2 软绑定与 2.3 OGG 原生嵌入）的治理建议。</li>
+</ol>
+</details>
+<details class="tutorial-disclosure">
+<summary>拓展练习：10 道攻防、水印、指纹与匿名化完整题解（E16-01～E16-13）</summary>
+<p><a id="e16-01"></a></p>
+<h4 id="e16-01-heading">E16-01：<code>[热身 · 纸笔]</code> VoiceJailbreak 叙事偏移与并发环境音注入 CADV 防御</h4>
+<p><strong>题目</strong>：给定解析逻辑斯谛模型（$\sigma(u)=1/(1+e^{-u})$）：（1）文本直译语音基线 $\mathrm{ASR}_{\mathrm{base}}=3.3\%$，叙事扮演对数几率偏移 $\Delta=+4.633$，求叙事越狱率与放大倍数；（2）环境注入 $\mathrm{ASR}_{\mathrm{inj}}(\mathrm{SIR})=\sigma(0.35\times(12.0-\mathrm{SIR}))$，初始 $\mathrm{SIR}=8.0\ \mathrm{dB}$，接入 <code>CADV</code> 获 <code>+14.0 dB</code> 增益（有效 <code>22.0 dB</code>），求前后注入率与相对削减比例。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>$\operatorname{logit}(0.033)=-3.3777$，加 <code>+4.633</code> 得 <code>+1.2553</code>，过 $\sigma$ 得 <strong><code>77.82%</code></strong>，放大 <strong><code>23.58×</code></strong>。</li>
+<li>防护前 $\sigma(+1.40)=\mathbf{80.22\%}$，接入 <code>CADV</code> 后 $\sigma(-3.50)=\mathbf{2.93\%}$，相对削减 <strong><code>96.35%</code></strong>。</li>
+</ol>
+</details>
+<p><a id="e16-02"></a></p>
+<h4 id="e16-02-heading">E16-02：<code>[实验 · 零 GPU]</code> 心理声学掩蔽 PGD 声学扰动与 SNR–ASR 帕累托曲线</h4>
+<p><strong>题目</strong>：运行 <code>chapter17_experiments.py</code> 的 <code>E16-02</code> 模块，在 32 条 24 维有害特征样本（种子 <code>1602</code>）上按式 <code>(16-1)</code>～<code>(16-2)</code> 执行 12 步 $\ell_\infty$-PGD：对比全频带均匀扰动与高频心理声学掩蔽扰动（低 12 维权重 <code>0.12</code>、高 12 维权重 <code>1.0</code>）在 $\varepsilon \in \{0.0, 0.12, 0.24\}$ 下的 $\mathrm{ASR}_{\mathrm{atk}}$ 与平均 SNR，并检验高频阻尼（衰减至 <code>0.15</code>）叠加 $\sigma = 0.10$ 随机平滑后的防御绕过率。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>无攻击时 $\mathrm{ASR}_{\mathrm{atk}} = \mathbf{0.0\%}$；全频带 PGD 在 $\varepsilon = 0.12$ 时 SNR <code>15.17 dB</code>、绕过率 <code>0.0%</code>，推至 $\varepsilon = 0.24$ 后绕过率跃至 <strong><code>100.0%</code></strong>，但 SNR 跌至 <strong><code>9.15 dB</code></strong>。</li>
+<li>同 $\varepsilon = 0.24$ 下，高频掩蔽令单样本目标损失降 <strong><code>1.8902</code></strong>、绕过率保持 <strong><code>96.88%</code></strong>，而 SNR 抬升近 <code>+3 dB</code> 至 <strong><code>12.10 dB</code></strong>；开启高频阻尼与 $\sigma=0.10$ 随机平滑后，掩蔽 PGD 绕过率归 <strong><code>0.0%</code></strong>。</li>
+</ol>
+</details>
+<p><a id="e16-03"></a></p>
+<h4 id="e16-03-heading">E16-03：<code>[核心 · 推导与实验]</code> AudioGuard 双层多模态护栏拦截跨模态组合伤害</h4>
+<p><strong>题目</strong>：200 条样本含 100 条良性（双分 $\le 0.44$）、50 条显式文本有害（语义分 $>0.68$）与 50 条声文组合攻击（语义分 $\le 0.45$、声学分 $\ge 0.66$），门限 $\tau_{\mathrm{ac}}=\tau_{\mathrm{sem}}=0.55$。手算并运行 <code>E16-03</code> 比较纯文本护栏与 <code>SoundGuard OR ContentGuard</code> 双层护栏的 TPR、FPR、总体 F1 及组合漏检率。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>纯文本护栏拦 50 条、漏放全部 50 条组合攻击（组合漏检 <strong><code>100.0%</code></strong>），$\mathrm{TPR}=\mathbf{50.0\%}$、$\mathrm{F1}=100/150=\mathbf{0.6667}$；双层并集护栏实现组合漏检 <strong><code>0.0%</code></strong>、$\mathrm{FPR}=\mathbf{0.0\%}$、$\mathrm{TPR}=\mathbf{100.0\%}$、$\mathrm{F1}=\mathbf{1.0000}$。</p>
+</details>
+<p><a id="e16-05"></a></p>
+<h4 id="e16-05-heading">E16-05：<code>[热身 · 纸笔]</code> PartialSpoof 50 帧局部伪造定位极小手算核验</h4>
+<p><strong>题目</strong>：<code>1.0 s</code> 录音、帧移 <code>20 ms</code>（50 帧），真实伪造区间第 20～29 帧（<code>[0.40, 0.60] s</code>），预测第 21～31 帧（<code>[0.42, 0.64] s</code>）。按式 <code>(16-5)</code>～<code>(16-6)</code> 手算帧级 IoU、帧级 F1、$\mathrm{Seg\text{-}F1@0.5}$、$\mathrm{Seg\text{-}F1@0.7}$ 与边界 $\mathrm{MAE}_{\mathrm{bnd}}$。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>$\mathrm{TP}=9, \mathrm{FP}=2, \mathrm{FN}=1$，并集 <code>12</code> 帧：$\mathrm{IoU}_{\mathrm{frame}} = 9/12 = \mathbf{0.7500}$，$\mathrm{F1}_{\mathrm{frame}} = 18/21 = \mathbf{0.857143}$；段 IoU <code>0.75</code> 同时过 <code>0.5</code> 与 <code>0.7</code>，故两项段 F1 均为 <strong><code>1.0</code></strong>；起止偏差 <code>20 ms</code> 与 <code>40 ms</code>，$\mathrm{MAE}_{\mathrm{bnd}} = \mathbf{30.0\ \mathrm{ms}}$。</p>
+</details>
+<p><a id="e16-07"></a></p>
+<h4 id="e16-07-heading">E16-07：<code>[核心 · 推导与实验]</code> 后置波形扩频水印嵌入与精确二项显著性检验</h4>
+<p><strong>题目</strong>：运行 <code>E16-07</code>：在 <code>16 kHz / 1.0 s</code> 合成语音上按式 <code>(16-7)</code> 以 $\alpha_{\mathrm{wm}}=0.024$ 嵌入 16 比特波形扩频水印（密钥 <code>1607</code>），核对嵌入 SNR、干净及经 <code>15 dB</code> 白噪与 <code>6.8 kHz</code> 低通后的 BER，并手算 16 比特全对的精确单侧二项 $p$ 值。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>手算 $p_{\mathrm{val}} = 2^{-16} = 1/65536 = \mathbf{1.526\times 10^{-5}}$（$z=4.0$）。脚本实测嵌入 SNR <strong><code>32.40 dB</code></strong>，干净与经 <code>15 dB AWGN + 6.8 kHz LPF</code> 后均保持 <strong><code>BER = 0.0</code></strong>、$p_{\mathrm{val}} = \mathbf{1.526\times 10^{-5}}$。</p>
+</details>
+<p><a id="e16-08"></a></p>
+<h4 id="e16-08-heading">E16-08：<code>[实验 · 零 GPU]</code> AudioMarkBench 神经 RVQ 编解码重编码洗白实证</h4>
+<p><strong>题目</strong>：运行 <code>E16-08</code>，将 <code>E16-07</code> 生成的 <code>32.40 dB</code> 水印语音穿过 4 码本、32 质心、16 维潜空间、<code>3.2 kHz</code> 带限 RVQ（种子 <code>1608</code>），记录重建 SNR、潜空间量化 MSE、洗白后错比特数、BER 与二项 $p$ 值。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>重建 SNR 仍达 <strong><code>21.55 dB</code></strong>、RVQ MSE 仅 <strong><code>0.0006</code></strong>，语音清晰；但 16 比特中 <strong><code>10</code></strong> 比特翻转，$\mathrm{BER} = 10/16 = \mathbf{0.625}$，$p_{\mathrm{val}} = \mathbf{0.8949}$，水印彻底洗白。</p>
+</details>
+<p><a id="e16-10"></a></p>
+<h4 id="e16-10-heading">E16-10：<code>[挑战 ★ · 实验]</code> Redwing 图拉普拉斯离散 token 水印谱衰减定理核验</h4>
+<p><strong>题目</strong>：运行 <code>E16-10</code>（$V=32$、4 簇、簇内转移 <code>0.90</code>、驻留 <code>0.40</code> 即 $\gamma=0.60$、序列长 <code>240</code>、偏置 <code>1.6</code>、重分词 $r=2$、种子 <code>1610</code>）：按式 <code>(16-9)</code>～<code>(16-10)</code> 核验 $\lambda_2$、两步衰减 $(1-\gamma\lambda_2)^2$、特征残差，并对比 Redwing 与随机哈希的狄利克雷能量、token 改写率与检测 $z$ 分数。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<p>$\lambda_2 = \mathbf{0.06933}$，两步理论衰减 <strong><code>0.91854</code></strong>，特征残差 <strong><code>8.46e-16</code></strong>；狄利克雷能量 <strong><code>0.0947</code></strong> 对 <strong><code>0.9766</code></strong>。在 <strong><code>82.92%</code></strong> token 改写下，随机哈希 $z$ 从 <code>9.553</code> 塌至 <strong><code>0.645</code></strong>，Redwing 仍从 <code>8.779</code> 稳守 <strong><code>6.971</code></strong>。</p>
+</details>
+<p><a id="e16-11"></a></p>
+<h4 id="e16-11-heading">E16-11：<code>[挑战 ★ · 推导与实验]</code> 重编码香农水印容量对比与 PartialSpoof Platt 概率校准</h4>
+<p><strong>题目</strong>：（1）<strong>纸笔手算</strong>：按式 <code>(16-12)</code> 计算高频波形信道（$2{,}000\ \mathrm{Hz}, -14\ \mathrm{dB}$）与低频潜空间信道（$1{,}200\ \mathrm{Hz}, +6\ \mathrm{dB}$）的香农容量与倍率；（2）<strong>零 GPU 实验</strong>：运行 <code>E16-11</code>，按式 <code>(16-13)</code> 用前 4 句拟合 Platt 参数并在留出集 <code>[4:]</code> 检验 ECE 降幅。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>波形信道 $2000\log_2(1+0.03981)=\mathbf{112.64\ \mathrm{bps}}$，潜空间信道 $1200\log_2(1+3.9811)=\mathbf{2{,}779.75\ \mathrm{bps}}$，倍率 <strong><code>24.68×</code></strong>。</li>
+<li>前 4 句拟合 $a^\star=\mathbf{7.079}, b^\star=\mathbf{14.893}$，留出集 <code>[4:]</code> 跨域 ECE 从 <strong><code>0.2019</code></strong> 降至 <strong><code>0.0172</code></strong>（降幅 <strong><code>11.7×</code></strong>）。</li>
+</ol>
+</details>
+<p><a id="e16-12"></a></p>
+<h4 id="e16-12-heading">E16-12：<code>[核心 · 推导与实验]</code> PeakNetFP 稀疏频谱峰点云指纹抗变速检索验证</h4>
+<p><strong>题目</strong>：（1）<strong>纸笔手算</strong>：三峰在 <code>(1.0, 2.0, 5.0) s</code> 经 <code>1.35×</code> 拉伸至 <code>(1.35, 2.70, 6.75) s</code>，比较 Shazam $\Delta t_{12}$ 与式 <code>(16-11)</code> 对数时间比 $\rho_{123}$；（2）<strong>零 GPU 实验</strong>：运行 <code>E16-12</code>（5 首曲库加 <code>12 dB</code> 白噪，<code>0.75× / 1.00× / 1.35×</code> 变速），记录峰点数、三元组哈希数及两类指纹各档 Top-1 命中率。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>$\Delta t_{12}$ 由 <code>1.00 s</code> 变为 <strong><code>1.35 s</code></strong> 失配；$\rho_{123}$ 恒定为 $\ln 4 = \mathbf{1.3863}$。</li>
+<li>第 0 首提 <strong><code>15</code></strong> 峰建 <strong><code>270</code></strong> 条三元组哈希；<code>1.00×</code> 均 <strong><code>100.0%</code></strong>，但 <code>0.75×</code> 与 <code>1.35×</code> 下 Shazam 双双跌至 <strong><code>0.0%</code></strong>（均值 <code>33.33%</code>），PeakNetFP 三元组三档全保持 <strong><code>100.0%</code></strong>。</li>
+</ol>
+</details>
+<p><a id="e16-13"></a></p>
+<h4 id="e16-13-heading">E16-13：<code>[实验 · 零 GPU]</code> McAdams 声道极点弯曲匿名化与隐私–可懂度权衡曲线</h4>
+<p><strong>题目</strong>：运行 <code>E16-13</code> 按式 <code>(16-14)</code>～<code>(16-15)</code> 在 12 阶 LPC 上实施 McAdams 匿名化：（1）手算 $f_1=800\ \mathrm{Hz}$（$f_s=16\ \mathrm{kHz}$）在 $\alpha=0.80$ 下的新频率；（2）核验 $\alpha=1.00$ 恒等重构误差及无知攻击者协议下 $\alpha\in\{1.00, 0.92, 0.82, 0.72\}$ 的 ASV EER、$\alpha=0.82$ 同人余弦与效用代理曲线。</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>参考解答</summary>
+<ol>
+<li>$\phi_1=0.31416\ \mathrm{rad}\to 0.31416^{0.80}\approx 0.3960\ \mathrm{rad}\implies f_1'\approx\mathbf{1{,}008\ \mathrm{Hz}}$。</li>
+<li>$\alpha=1.00$ 重构误差 <strong><code>1.11e-16</code></strong>；$\alpha=0.92$ 时 EER <code>0.0%</code>、效用 <code>0.9860</code>；甜点 $\alpha=0.82$ 时同人余弦 <strong><code>0.8471</code></strong>、EER <strong><code>60.0%</code></strong>、效用 <strong><code>0.9367</code></strong>；激进 $\alpha=0.72$ 时 EER <strong><code>80.0%</code></strong>、效用 <strong><code>0.8673</code></strong>。</li>
+</ol>
+</details>
+</details>
+<hr />
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 核心主干 Track B 毕业路标</strong></p>
+<ol>
+<li><strong>纯文本护栏守不住原生语音</strong>：高频心理声学掩蔽、叙事扮演与声文组合攻击会绕过转写审核，生产系统必须叠加 <code>CADV</code> 前景源分离、<code>AudioGuard</code> 双层护栏与推理期安全转向；</li>
+<li><strong>排序 EER 与人耳听感都会骗人</strong>：野外分布偏移下固定阈值定位与后置波形水印洗白都可以“表面正常、实则失效”，验收必须落到 <code>min-tDCF</code>、固定阈值 <code>Seg-F1</code> 与检测器 BER / 二项 $p$ 值；</li>
+<li><strong>技术防线须与 2026-12-25 法规咬合</strong>：用抗重编码潜空间/谱基水印配 <code>C2PA 2.5</code> 双层溯源，按会话随机抽样匿名化参数，并守住 EU Art. 5/50、<code>GB 45438-2025</code>、FCC TCPA 10 工作日撤回与 <code>CA SB 1000</code> 零门槛四条上线门禁。</li>
+</ol>
+<p><strong>Track B 核心主干毕业结语与四大前沿选修路标</strong>：读到这里，你已经走完从底层信号数学、神经编解码、理解与生成、全双工对话与 Voice Agent、预训练/SFT/RL、流式部署、评测红线到安全合规的全部核心主线。接下来的第 17～20 章是四篇彼此独立的前沿选修专题，可按你的研究或工程方向任意跳转：</p>
+<ul>
+<li><strong><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 无 Tokenizer 连续潜空间与离散扩散音频 LM</a></strong>：适合想突破离散量化与左到右自回归天花板的算法工程师与研究者；</li>
+<li><strong><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 空间音频、麦克风阵列与增强桥接</a></strong>：适合做远场拾音、多麦阵列前端与 3D 空间音频接入全模态模型的声学/端侧工程师；</li>
+<li><strong><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 具身视听、数字人与 GUI 智能体</a></strong>：适合探索口型同步数字人、机器人触听觉闭环与语音驱动 GUI 操作的多模态团队；</li>
+<li><strong><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 临床神经与科学声学</a></strong>：适合关注语音生物标志物、神经语音解码与生态/物理科学声学的跨学科读者。</li>
+</ul>
+</blockquote>
+    </div>
+    <nav class="pager" aria-label="习题册翻页"><a href="ex15_evaluation-benchmarks-selection.html">← 习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="ex17_continuous-and-diffusion-audio-lm.html">习题册 · 第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

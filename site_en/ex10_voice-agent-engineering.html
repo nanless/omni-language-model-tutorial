@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4" open>
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html" class="active">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex10_voice-agent-engineering.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</span>
+      <span class="lang-pill">
+        <a href="../site/ex10_voice-agent-engineering.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a> (<strong>18</strong> exercises: <code>E10-02–E10-18</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch10</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch10 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-10-6-2">10.6.2 18 Zero-GPU Exercises (E10-01–E10-18)</h3>
+<p>All 18 exercises run in pure NumPy without a GPU (<a href="../codes/chapters/ch12/core/latency_simulator.py"><code>latency_simulator.py</code></a>, <a href="../codes/chapters/ch12/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>). From the repository root, run the following commands to reproduce every number in <code>&lt;0.5 s</code> and verify byte-exact equality of all 6 WAV demos:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch12.chapter12_experiments
+.venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --check
+</code></pre>
+<p>The main text highlights 5 core production exercises (latency tail amplification, phantom rollback, and three-track cost / break-even); the remaining 13 tiered exercises are tucked inside the expandable drawer below.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Four-Tier Study Track / Exercise Range)"><table>
+<thead>
+<tr>
+<th scope="col">Four-Tier Study Track</th>
+<th scope="col">Exercise Range</th>
+<th scope="col">Core Engineering Objectives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1 · Intuition Warm-Up</strong></td>
+<td><code>E10-01</code>, <code>E10-03</code>, <code>E10-06</code>, <code>E10-12</code></td>
+<td>Paradigm latency floors, speculative chunking gains, <code>3.4 kHz</code> brick wall, cascade cost shares</td>
+</tr>
+<tr>
+<td><strong>Tier 2 · Transport &amp; Front-End Math</strong></td>
+<td><code>E10-02</code>, <code>E10-04</code>, <code>E10-05</code>, <code>E10-07</code>, <code>E10-08</code></td>
+<td>Right-skewed tail amplification, WebRTC vs. TCP HoL, causal PLC, $\mu$-law companding, NLMS AEC</td>
+</tr>
+<tr>
+<td><strong>Tier 3 · Rollback &amp; Three-Track Billing</strong></td>
+<td><code>E10-09</code>, <code>E10-10</code>, <code>E10-13</code>–<code>E10-15</code></td>
+<td>Millisecond phantom rollback, async tool scheduling, three-generation crossover, H100 break-even</td>
+</tr>
+<tr>
+<td><strong>Tier 4 ★ · Dual-Brain &amp; QA Forensics</strong></td>
+<td><code>E10-11</code>, <code>E10-16</code>–<code>E10-18</code></td>
+<td>Gander <code>TaskLedger</code> fencing, sub-100 ms speculative memory, 4-tier voice QA, stereo forensics</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e10-02"></a></p>
+<h4 id="e10-02-heading">E10-02: <code>[T2 Derivation · Paper + Zero-GPU Sim]</code> V2V Critical-Path Right-Skewed Tail Amplification &amp; SLA Compliance</h4>
+<p><strong>Problem</strong> (Pen-and-paper + zero-GPU simulation): An 8-hop typical cascade has per-hop $(f_i, m_i, \sigma_i)$ equal to $(20,10,0.25)$, $(20,20,0.30)$, $(90,70,0.35)$, $(60,75,0.35)$, $(90,100,0.40)$, $(25,30,0.30)$, $(60,60,0.35)$, and $(30,25,0.30)$ (<code>ms</code>). Using Eqs. <code>(10-3)</code>–<code>(10-5)</code>, compute the closed-form expected total latency and tail-hit probability, then run 6,000 Monte Carlo trials comparing typical cascade, 7-hop optimized cascade, and 4-hop Native S2S on <code>P50 / P95 / P99</code> and SLA pass rates.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint & Reference Solution</summary>
+<ol>
+<li><strong>Analytical mean &amp; tail-hit probability</strong>: Summing $f_i + m_i \exp(\sigma_i^2/2)$ yields $\mathbb{E}[L_{\mathrm{V2V}}] = \mathbf{810.0\ \mathrm{ms}}$ (<code>25.0 ms</code> above summed medians <code>785.0 ms</code>, matching simulated <code>809.5 ms</code>). With a 5% per-hop tail, 8-hop tail-hit probability is $1 - 0.95^8 = \mathbf{33.66\%}$, dropping to <code>18.55%</code> for 4-hop Native S2S.</li>
+<li><strong>Quantiles across architectures</strong>: Typical cascade gives <code>P50 = 802.8 ms</code>, <strong><code>P95 = 927.6 ms</code></strong> (<code>1.182×</code> summed medians), <code>P99 = 995.8 ms</code>, and only <strong><code>48.25%</code></strong> compliance under <code>&lt;= 800 ms</code>. Optimized 7-hop cascade reaches <code>P95 = 421.4 ms</code>; 4-hop Native S2S reaches <code>P50 = 297.8 ms</code>, <code>P95 = 343.9 ms</code>, and <strong><code>100.0%</code></strong> compliance under <code>&lt;= 500 ms</code>.</li>
+</ol>
+</details>
+<p><a id="e10-09"></a></p>
+<h4 id="e10-09-heading">E10-09: <code>[T3 Cost &amp; Rollback · Paper]</code> Phantom Context from Faster-Than-Real-Time Synthesis &amp; Millisecond Rollback</h4>
+<p><strong>Problem</strong> (Pen-and-paper): A 24-word confirmation spans <code>110</code> non-space characters (<code>34</code> in the first 6 words) at <code>333.3 ms/word</code>, with one Twilio <code>mark</code> every 4 words and $\mathrm{RTF} = 0.15$. The user interrupts at $t_{\mathrm{play}} = 2{,}150.0\ \mathrm{ms}$, freezing the cursor and confirmed marks. Using Eqs. <code>(10-10)</code>–<code>(10-11)</code>, compute total duration, wall-clock synthesis time, unplayed buffer, naive phantom-word ratio, retained words under both rollback rules, and single-turn TTS waste ratio.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint & Reference Solution</summary>
+<p>Total utterance length is <code>7,999.2 ms</code>, synthesized in <code>1,199.9 ms</code>, leaving <code>5,849.2 ms</code> buffered at barge-in. At $\theta_{\mathrm{cov}} = 50\%$, word 6 ends at <code>1,999.8 ms</code> (kept) and word 7 plays <code>45.1% &lt; 50%</code> (trimmed), retaining <strong><code>6</code> words</strong> (without truncation, <code>18/24 = 75.0%</code> remain phantom words). Under Twilio <code>mark</code>, only <code>m0</code> (words 1–4, ending <code>1,333.2 ms</code>) acknowledged, retaining <strong><code>4</code> words</strong>. Single-turn character waste is $(110 - 34)/34 = \mathbf{223.53\%}$.</p>
+</details>
+<p><a id="e10-13"></a></p>
+<h4 id="e10-13-heading">E10-13: <code>[T3 Cost &amp; Rollback · Paper + Script]</code> Native S2S Quadratic Context Billing, Cache-Miss Spike &amp; Dual-Layer Comparison</h4>
+<p><strong>Problem</strong> (Pen-and-paper + script verification): Using <code>gpt-realtime-2.1</code> list rates (audio in/cached/out <code>USD 32 / USD 0.40 / USD 64</code> per 1M tokens; text <code>USD 4 / USD 0.40 / USD 24</code>; system prompt <code>1,000</code> tokens) and Eqs. <code>(10-14)</code>–<code>(10-15)</code>, evaluate a 5-minute standard call (<code>1,200</code> fresh input audio tokens, <code>2,400</code> output audio tokens, <code>40</code> output text tokens per turn): (1) 10-turn cached vs. cache-miss per-minute cost and multiplier; (2) slicing the same audio into 25 cache-miss turns; (3) compare against <code>mini</code> cached (<code>USD 10 / USD 0.30 / USD 20</code>) and <code>gpt-live-1.1 / 1.2</code> dual-layer billing (audio front-end <code>USD 0.050/min</code> + assumed cached backend <code>USD 0.008/min</code>; <code>gpt-live-1.2</code> audiovisual front-end <code>USD 0.070/min</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint & Reference Solution</summary>
+<ol>
+<li><strong>10-turn hit vs. miss</strong>: Re-sent history totals <code>16,200</code> audio tokens. Cached total is <code>USD 0.21568</code> (<strong><code>USD 0.0431/min</code></strong>); cache-miss total is <code>USD 0.7600</code> (<strong><code>USD 0.1520/min</code></strong>, a <strong><code>3.52×</code></strong> jump).</li>
+<li><strong>25-turn fragmented miss</strong>: Re-sent history jumps to <code>300 × 144 = 43,200</code> tokens, totaling <code>USD 1.6840</code> (<strong><code>USD 0.3368/min</code></strong>, <code>7.81×</code> the 10-turn cached baseline).</li>
+<li><strong>Economy &amp; per-second dual-layer lines</strong>: <code>mini</code> cached costs <strong><code>USD 0.0134/min</code></strong>; <code>gpt-live-1.1 / 1.2</code> audio-only full stack runs <strong><code>USD 0.0580/min</code></strong> (<code>~USD 0.0780/min</code> audiovisual for <code>gpt-live-1.2</code>). In the script's 10-minute 20-turn check (<code>1,500</code> initial prompt, <code>150</code> output/turn), <code>gemini-4-live</code> is <code>USD 0.0540/min</code>, while <code>gpt-live</code> runs <code>USD 0.0563/min</code> with cached backend and <code>USD 0.0755/min</code> uncached.</li>
+</ol>
+</details>
+<p><a id="e10-14"></a></p>
+<h4 id="e10-14-heading">E10-14: <code>[T3 Cost &amp; Rollback · Paper + Zero-GPU Sim]</code> Three-Generation Full-Duplex Crossover Audit — Uncached Capping, 95% Implicit Cache &amp; Per-Second Flat Rate</h4>
+<p><strong>Problem</strong> (Pen-and-paper + zero-GPU simulation): (1) Audit earlier uncached S2S (<code>gemini-3.8-live</code> / <code>gemini-4-live</code> / <code>Nova 2.5 Sonic</code>, audio <code>USD 3 / USD 12</code>, text <code>USD 0.75 / USD 4.50</code>) on 30-second turns (<code>750</code> fresh input audio, <code>300</code> output audio, <code>80</code> output text tokens/turn, <code>1,000</code>-token system prompt): compute per-minute cost for 10 turns, 40 uncapped turns, 40 turns with <code>25,000 → 8,000</code> sliding-window capping (Eq. <code>(10-16)</code>), and 10 turns with <code>1 FPS</code> low-res video (<code>70 tok/frame</code>, <code>USD 1.00/1M</code>). (2) Using the <code>2026-12-25</code> snapshot, compare <code>gemini-live-1</code> (95% implicit cache) against linear per-second endpoints (<code>Meta Muse USD 0.02/min</code>, <code>gpt-live-1.2 USD 0.05/0.07/min</code>, <code>Grok Voice 3.0 USD 0.08/min</code>, <code>gemini-live-duplex-1 USD 0.09/0.105/min</code>), finding the exact turns where uncached billing overtakes <code>USD 0.058/min</code> (<code>gpt-live-1.2</code> audio full stack) and <code>USD 0.09/min</code> (<code>gemini-live-duplex-1</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint & Reference Solution</summary>
+<ol>
+<li><strong>Script verification (uncached &amp; capping)</strong>: Uncompressed per-minute closed form is <code>USD 0.01392 + 0.00315 × (K - 1)</code>. That yields <strong><code>USD 0.0423/min</code></strong> at 10 turns (<code>USD 0.02904/min</code> under tight <code>5,200→3,100</code> capping) and <strong><code>USD 0.1368/min</code></strong> at 40 turns. Enabling <code>25,000 → 8,000</code> capping cuts history from <code>819,000</code> to <code>527,450</code> tokens and reduces cost to <strong><code>USD 0.0930/min</code></strong> (<strong><code>31.98%</code></strong> saved). Adding 1 FPS video over 10 turns adds <strong><code>+USD 0.0231/min</code></strong> (<code>115,500</code> video tokens).</li>
+<li><strong>Three-generation crossovers</strong>: (a) Uncached billing overtakes <code>USD 0.058/min</code> at $K > 1 + (0.058 - 0.01392)/0.00315 \approx \mathbf{15}$ turns (<code>7.5 min</code>) and overtakes <code>USD 0.090/min</code> past $K > \mathbf{25.2}$ (turn 26, <code>13 min</code>). (b) With <code>gemini-live-1</code>'s <strong>95% implicit cache</strong>, per-turn history slope collapses to <code>0.00315 × 0.05 = USD 0.0001575/min</code>, putting 40-turn calls near <code>0.01392 + 39 × 0.0001575 ≈ USD 0.0201/min</code>—matching <code>Meta Muse</code> (<code>USD 0.02/min</code>) and eliminating long-session crossover risk.</li>
+</ol>
+</details>
+<p><a id="e10-15"></a></p>
+<h4 id="e10-15-heading">E10-15: <code>[T3 Cost &amp; Rollback · Paper]</code> Self-Hosted H100 HBM Ceiling, Dual-Convention Break-Even &amp; Permanent-Loss Boundary</h4>
+<p><strong>Problem</strong> (Pen-and-paper): Given an H100 80 GiB SXM at <code>USD 3.50/hr</code>, peak bandwidth <code>3.35 TB/s</code> (<code>65%</code> effective), <code>35%</code> diurnal utilization, <code>USD 15,000/mo</code> ops overhead, and <code>USD 0.006/min</code> FP8 variable cost, use Eqs. <code>(10-17)</code>–<code>(10-18)</code> to compute: (1) single-step read floor for <code>13.69 GiB</code> (<code>14.7 GB</code> decimal) FP16 weights; (2) pure compute rates for FP16 continuous duplex (<code>4.5</code> streams) vs. FP8 <code>vLLM-Omni</code> (<code>42</code> streams), the <code>50,000 min/mo</code> dual-GPU HA hardware floor, and why FP16 hits the permanent-loss boundary; (3) break-even monthly volume $M^*$ under both <code>dual_h100_ha_floor</code> (<code>USD 5,110/mo</code> floor) and <code>h_ha_0</code> (zero redundancy) against <code>USD 0.060 / 0.035 / 0.020/min</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint & Reference Solution</summary>
+<ol>
+<li><strong>Weight read &amp; pure compute</strong>: Weight read is $14.7 / (3.35 \times 1000 \times 0.65) \times 1000 = \mathbf{6.75\ \mathrm{ms}}$. FP16 pure compute is <strong><code>USD 0.0370/min</code></strong> (plus transport, it exceeds both <code>USD 0.035</code> and <code>USD 0.020/min</code>, hitting $c_{\mathrm{API}} \le c_{\mathrm{comp}} + c_{\mathrm{trans}}$ <strong>permanent loss</strong> with no finite break-even); FP8 pure compute is <strong><code>USD 0.0040/min</code></strong>; at <code>50,000 min/mo</code>, dual-GPU HA hardware alone costs <code>5,110 / 50,000 = USD 0.1022/min</code>.</li>
+<li><strong>Dual-convention break-even volumes</strong>:<ul>
+<li><strong><code>dual_h100_ha_floor</code> primary</strong> ($\lceil 20{,}110 / (c_{\mathrm{API}} - c_{\mathrm{trans}}) \rceil$): <code>USD 0.060/min</code> → <strong><code>346,915</code></strong>, <code>USD 0.035/min</code> → <strong><code>609,981</code></strong>, <code>USD 0.020/min</code> → <strong><code>1,119,197 min/mo</code></strong>;</li>
+<li><strong><code>h_ha_0</code> zero-redundancy</strong> ($15{,}000 / (c_{\mathrm{API}} - 0.006)$): <code>USD 0.060/min</code> → <strong><code>278k</code> (<code>277,778</code>)</strong>, <code>USD 0.035/min</code> → <strong><code>517k</code> (<code>517,241</code>)</strong>, <code>USD 0.020/min</code> → <strong><code>1,071k</code> (<code>1,071,429</code>) <code>min/mo</code></strong>.</li>
+</ul>
+</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Extended Exercises: Remaining 13 Tiered Zero-GPU Exercises & Reference Solutions (E10-01, 03–08, 10–12, 16–18)</summary>
+<p><a id="e10-01"></a></p>
+<h4 id="e10-01-heading">E10-01: <code>[T1 Warm-Up · Paper]</code> Median Latency Decomposition Across Three Voice Agent Paradigms</h4>
+<p><strong>Problem</strong>: Given per-hop $(f_i, m_i)$ for the 8-hop typical cascade, 7-hop optimized cascade, and 4-hop Native S2S (parameters in §10.6.2 and script), use Eq. <code>(10-3)</code> to sum medians for each architecture and find the percentage reduction of Native S2S over typical cascade.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Typical cascade <strong><code>785.0 ms</code></strong>, optimized cascade <strong><code>370.0 ms</code></strong>, Native S2S <strong><code>295.0 ms</code></strong>; relative reduction $1 - 295/785 = \mathbf{62.42\%}$.</p>
+</details>
+<p><a id="e10-03"></a></p>
+<h4 id="e10-03-heading">E10-03: <code>[T1 Warm-Up · Paper]</code> Speculative Pre-Generation &amp; First-Clause Streaming Chunking Gains</h4>
+<p><strong>Problem</strong>: With baseline <code>680 ms</code>, $\mathrm{TTFT} = 190\ \mathrm{ms}$, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, and $r_{\mathrm{spec}} = 0.65$, use Eq. <code>(10-6)</code> to compute expected time saved and compute multipliers at $p_{\mathrm{res}} = 10\%, 25\%$; use Eq. <code>(10-7)</code> to compare 4-word first-clause vs. 14-word full-sentence first audio ($r_{\mathrm{LLM}} = 35$, $\mathrm{TTFB} = 100\ \mathrm{ms}$, $\mathrm{RTF} = 0.15$, $r_{\mathrm{spk}} = 2.6$) and verify seamless handoff.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>At <code>10%</code> false alarm, savings are <strong><code>144.0 ms</code></strong> (<code>1.065×</code>); at <code>25%</code>, <strong><code>120.0 ms</code></strong> (<code>1.1625×</code>). Four-word chunking hits first audio at <strong><code>214.3 ms</code></strong> vs. <code>500.0 ms</code> full sentence (<strong><code>285.7 ms</code></strong> faster), and the <code>1,538.5 ms</code> playback window comfortably exceeds the <code>862.6 ms</code> needed for the remaining 10 words.</p>
+</details>
+<p><a id="e10-04"></a></p>
+<h4 id="e10-04-heading">E10-04: <code>[T2 Derivation · Zero-GPU Sim]</code> Packet-Loss Avalanche — WebRTC (UDP) vs. WebSocket (TCP Head-of-Line Blocking)</h4>
+<p><strong>Problem</strong>: Simulate 1,500 <code>20 ms</code> frames with <code>40 ms</code> one-way delay, <code>8 ms</code> jitter, <code>40 ms</code> UDP jitter buffer, and <code>200 ms</code> initial TCP RTO; compare <code>P95 / P99</code> and playout freezes (gaps <code>&gt; 50 ms</code>) at <code>2%</code> and <code>5%</code> loss.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>WebRTC (UDP) locks <code>P95</code> at <strong><code>80.0 ms</code></strong>. TCP jumps to <code>P95 = 208.0 ms</code> (<code>2.60×</code>) at <code>2%</code> loss, and <strong><code>P95 = 248.0 ms</code></strong> (<strong><code>3.10×</code></strong>), <code>P99 = 353.6 ms</code>, with <strong><code>61</code> freezes</strong> in 30 s at <code>5%</code> loss.</p>
+</details>
+<p><a id="e10-05"></a></p>
+<h4 id="e10-05-heading">E10-05: <code>[T2 Derivation · Zero-GPU Sim]</code> Zero-Fill vs. Causal Linear PLC Under 5% Burst Loss on 20 ms Opus Frames</h4>
+<p><strong>Problem</strong>: Apply 5% burst loss (6 frames) to 128 frames of 16 kHz synthetic speech; use Eq. <code>(10-8)</code> to compare zero-fill versus causal linear PLC on SNR, LSD, and boundary-click MSE.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Zero-fill gives SNR <code>13.50 dB</code> and LSD <code>0.79 dB</code>; causal linear PLC raises SNR to <strong><code>14.50 dB</code></strong> (<code>+1.00 dB</code>), cuts LSD to <strong><code>0.46 dB</code></strong>, and slashes boundary-click MSE by <strong><code>75.46%</code></strong> (<strong><code>98.26%</code></strong> on companion real-speech WAV).</p>
+</details>
+<p><a id="e10-06"></a></p>
+<h4 id="e10-06-heading">E10-06: <code>[T1 Warm-Up · Zero-GPU Sim]</code> Voiceless Fricative Destruction Under Bluetooth HFP/SCO &amp; PSTN 3.4 kHz Narrowband</h4>
+<p><strong>Problem</strong>: Measure original <code>[3.8, 7.6] kHz</code> fricative energy share on the 16 kHz probe signal, then compare fricative retention and attenuation after 7 kHz mSBC versus <code>3.4 kHz</code> PSTN/CVSD filtering.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Original fricative share is <strong><code>18.86%</code></strong>; 7 kHz mSBC retains <strong><code>100.0%</code></strong>; <code>3.4 kHz</code> PSTN/CVSD drops retention to <strong><code>0.0%</code></strong> (<code>-112.76 dB</code> at the $10^{-12}$ floor).</p>
+</details>
+<p><a id="e10-07"></a></p>
+<h4 id="e10-07-heading">E10-07: <code>[T2 Derivation · Paper + Zero-GPU Sim]</code> Dynamic Range Comparison — ITU-T G.711 $\mu$-law vs. 8-Bit Linear PCM</h4>
+<p><strong>Problem</strong>: Using Eq. <code>(10-9)</code> on an 8 kHz, 440 Hz sine wave at <code>-6.0 dBFS</code> (<code>0.50</code>) and <code>-32.0 dBFS</code> (<code>0.025</code>), compare SQNR between 8-bit linear PCM and $\mu$-law ($\mu = 255$).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>At <code>-6 dBFS</code>: linear <code>43.60 dB</code> vs. $\mu$-law <code>38.96 dB</code> (<code>-4.64 dB</code>). At <code>-32 dBFS</code>: linear <code>18.74 dB</code> vs. $\mu$-law <strong><code>36.23 dB</code></strong> (a <strong><code>+17.48 dB</code></strong> net gain).</p>
+</details>
+<p><a id="e10-08"></a></p>
+<h4 id="e10-08-heading">E10-08: <code>[T2 Derivation · Zero-GPU Sim]</code> Chromium Bug 687574 Echo Self-Barge-In &amp; NLMS Cold-Start Convergence</h4>
+<p><strong>Problem</strong>: Over 1 s of far-end playback with <code>24 ms</code> direct echo delay, <code>0.40</code> gain, and <code>0.045</code> RMS VAD threshold, compare false-barge-in rate at <code>0 dB</code> vs. <code>22 dB</code> ERLE; run Eq. <code>(10-12)</code> (step <code>0.18</code>) on a 4 kHz, 48-tap 3-path channel comparing first vs. final <code>250 ms</code> ERLE.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Missing reference yields <strong><code>53.19%</code></strong> false barge-in, dropping to <strong><code>0.0%</code></strong> with <code>22 dB</code> AEC3. NLMS averages <code>8.94 dB</code> over the first <code>250 ms</code> and converges to <strong><code>29.11 dB</code></strong> over the final <code>250 ms</code>.</p>
+</details>
+<p><a id="e10-10"></a></p>
+<h4 id="e10-10-heading">E10-10: <code>[T3 Cost &amp; Rollback · Zero-GPU Sim]</code> Three-Policy Async Non-Blocking Tool State Machine &amp; Timeout Fillers</h4>
+<p><strong>Problem</strong>: During playback, launch <code>c_crm</code> (<code>0 ms</code>, <code>SILENT</code>, returns <code>450 ms</code>), <code>c_flight</code> (<code>100 ms</code>, <code>WHEN_IDLE</code>, returns <code>900 ms</code>), <code>c_fraud</code> (<code>200 ms</code>, <code>INTERRUPT</code>, returns <code>1100 ms</code>), and <code>c_slow</code> (<code>1200 ms</code>, <code>WHEN_IDLE</code>, timeout <code>1500 ms</code>); trace all actions through sentence end at <code>3000 ms</code>.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>At <code>450 ms</code>, <code>c_crm</code> writes silently to context; at <code>900 ms</code>, <code>c_flight</code> queues; at <code>1100 ms</code>, <code>c_fraud</code> preempts immediately; at <code>2800 ms</code>, only <code>c_slow</code> (<code>1600 ms &gt;= 1500 ms</code>) triggers a filler; at <code>3000 ms</code>, <code>c_flight</code> flushes and speaks.</p>
+</details>
+<p><a id="e10-11"></a></p>
+<h4 id="e10-11-heading">E10-11: <code>[T4 Advanced · Paper]</code> Gander Cerebellum–Cerebrum Three Primitives &amp; <code>TaskLedger</code> Generation Fencing</h4>
+<p><strong>Problem</strong> (Pen-and-paper): Create <code>flight_search</code> ($g = 1$), then issue <code>task_send(fork)</code> followed by <code>task_send(main)</code>. Use Eq. <code>(10-2)</code> to adjudicate late main callback $r = 1$ vs. fresh $r = 2$; then use Eq. <code>(10-1)</code> to tally a 10-second trace (<code>listen:0, speak:8, speak:4, listen:0, interrupt:0, speak:12, listen:0, speak:6, listen:0, speak:9</code>) and compute $N_{\mathrm{tot}}$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p><code>fork</code> leaves $g = 1$, while <code>main</code> bumps $g = 2$; hence $r = 1 \implies \mathcal{A} = 0$ (blocked) and $r = 2 \implies \mathcal{A} = 1$ (admitted). Across 10 chunks: 4 <code>listen</code>, 5 <code>speak</code>, 1 <code>interrupt</code>, $N_{\mathrm{tot}} = \mathbf{39}$, averaging <code>7.8</code> tokens per <code>speak</code>.</p>
+</details>
+<p><a id="e10-12"></a></p>
+<h4 id="e10-12-heading">E10-12: <code>[T1 Warm-Up · Paper]</code> Cascaded Voice Agent Per-Minute Cost Breakdown &amp; High-Barge-In TTS Tax</h4>
+<p><strong>Problem</strong>: On the 5-minute, 10-turn baseline (<code>1,000</code>-token system prompt, <code>100</code> increment, <code>50</code> output/turn, <code>40%</code> talking, <code>850 chars/min</code>), use Eq. <code>(10-13)</code> to compute per-minute cost for Economy WebRTC (<code>20%</code> waste) and Standard PSTN (<code>20%</code> and <code>35%</code> waste).</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Economy WebRTC totals <strong><code>USD 0.0188/min</code></strong> (TTS <code>64.9%</code>, LLM <code>1.62%</code>). Standard PSTN at <code>20%</code> waste totals <strong><code>USD 0.0357/min</code></strong> (TTS <code>45.7%</code>, LLM <code>1.00%</code>), rising to <strong><code>USD 0.0377/min</code></strong> at <code>35%</code> waste.</p>
+</details>
+<p><a id="e10-16"></a></p>
+<h4 id="e10-16-heading">E10-16: <code>[T4 Advanced · Paper + Zero-GPU Sim]</code> <code>&lt;100 ms</code> Persistent Memory &amp; Partial-STT Speculative Prefetch Hit-Rate Model</h4>
+<p><strong>Problem</strong>: Given graph lookup median <code>155 ms</code> ($\sigma_{\ln} = 0.25$), <code>450 ms</code> speculative prefetch lead, and <code>1 ms</code> RAM read, use Eq. <code>(10-19)</code> to compute deterministic approximations, exact log-normal expectations, and 4,000-turn simulation results at <code>50%</code> and <code>85%</code> hit rates.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Deterministic approximation gives <strong><code>78.0 ms</code></strong> (<code>50%</code>) and <strong><code>24.1 ms</code></strong> (<code>85%</code>). Exact log-normal means are <code>80.46 ms</code> (<code>51.99%</code> under <code>100 ms</code>) and <code>24.84 ms</code> (<code>85.60%</code>); with seed 1016 over 4,000 turns at <code>85%</code>, median is <code>1.0 ms</code>, mean <strong><code>24.2 ms</code></strong>, and compliance <strong><code>85.95%</code></strong>.</p>
+</details>
+<p><a id="e10-17"></a></p>
+<h4 id="e10-17-heading">E10-17: <code>[T4 Advanced · Paper + Zero-GPU Sim]</code> 4-Tier Voice QA Pyramid Coverage &amp; Backchannel/Barge-In Confusion Matrix</h4>
+<p><strong>Problem</strong> (Pen-and-paper + zero-GPU simulation): Compute cumulative 4-tier coverage, and evaluate Eq. <code>(10-20)</code> at thresholds <code>0.35 / 0.55 / 0.80</code> on 200 backchannel scores $\mathcal{N}(0.32, 0.14^2)$ and 200 barge-in scores $\mathcal{N}(0.76, 0.12^2)$.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>Coverage climbs <code>25.0% → 50.0% → 75.0% → 100.0%</code>. Threshold <code>0.35</code> incurs <code>45.0%</code> false stops, <code>0.80</code> misses <code>60.0%</code> of barge-ins, and balanced <strong><code>0.55</code></strong> holds false stops to <strong><code>5.0%</code></strong> with <strong><code>96.5%</code></strong> barge-in recall.</p>
+</details>
+<p><a id="e10-18"></a></p>
+<h4 id="e10-18-heading">E10-18: <code>[T4 Advanced · Paper + Zero-GPU Sim]</code> Edge Dual-Channel Stereo Forensics &amp; Independent Energy Referee Clock</h4>
+<p><strong>Problem</strong> (Pen-and-paper + zero-GPU simulation): Given a 3.0 s stereo clip (16 kHz, <code>10 ms</code> hop, <code>0.03</code> RMS threshold) with user turn 1 <code>[0.20, 0.90] s</code>, agent turn 1 <code>[1.46, 2.32] s</code>, user barge-in <code>[2.10, 2.75] s</code>, and server OTel reporting <code>450 ms</code>, use Eq. <code>(10-21)</code> to compute true V2V, server blind spot, and barge-in stop latency.</p>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Solution</summary>
+<p>True V2V is <strong><code>560.0 ms</code></strong>, server OTel hidden buffer blind spot is $\Delta_{\mathrm{blind}} = \mathbf{110.0\ \mathrm{ms}}$, and both true barge-in stop latency and double-talk overlap equal <strong><code>220.0 ms</code></strong>.</p>
+</details>
+</details>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex09_full-duplex-dialogue.html">← Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="ex11_data-engineering-and-multimodal-pretraining.html">Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

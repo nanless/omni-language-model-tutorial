@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="6dc64601d901">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
-<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/v2_overrides.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -31,84 +32,110 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-25</p>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
-<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">
-<li><a href="../index.html#course-cases">4 Counterexample Auditions &amp; 139 Bundled WAVs Map</a></li>
-<li><a href="../ecosystem.html">Ecosystem &amp; 3-Track Cost Workbench</a></li>
-<li><a href="../glossary.html">Interactive Glossary &amp; Symbol Disambiguation</a></li>
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="../00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="../00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="../00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="../01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="../04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="../05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="../06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="../14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="../15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="../16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="../18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="../19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="../20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="../21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="../22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="../23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
+<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
+<li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="../glossary.html">📖 Interactive Glossary</a></li>
 </ul>
-<div class="nav-part">Part 0: Zero-GPU Entry &amp; Panoramic Navigation</div><ul class="nav-list">
-<li><a href="../index.html">Overview &amp; Navigation</a>
-</li>
-<li><a href="../00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
-</li>
-</ul>
-<div class="nav-part">Part I: Foundations, Problem Definition &amp; Audio Representations</div><ul class="nav-list">
-<li><a href="../00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
-</li>
-<li><a href="../01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
-</li>
-<li><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
-</li>
-<li><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
-</li>
-</ul>
-<div class="nav-part">Part II: Single-Stream Listen &amp; Speak to Unified Omni Backbone</div><ul class="nav-list">
-<li><a href="../04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
-</li>
-<li><a href="../05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
-</li>
-<li><a href="../06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
-</li>
-<li><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
-</li>
-<li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
-</li>
-</ul>
-<div class="nav-part">Part III: Real-Time Full-Duplex Dialogue &amp; End-to-End Voice Agents</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
-</li>
-<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
-</li>
-</ul>
-<div class="nav-part">Part IV: Data Engineering, Multimodal Alignment &amp; Audio RL</div><ul class="nav-list">
-<li><a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
-</li>
-<li><a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
-</li>
-<li><a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
-</li>
-</ul>
-<div class="nav-part">Part V: Production Serving, Evaluation Sign-Off &amp; Safety Governance</div><ul class="nav-list">
-<li><a href="../14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
-</li>
-<li><a href="../15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
-</li>
-<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
-</li>
-</ul>
-<div class="nav-part">Part VI: Frontier Architectures &amp; Cross-Disciplinary Extensions</div><ul class="nav-list">
-<li><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
-</li>
-<li><a href="../18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
-</li>
-<li><a href="../19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
-</li>
-<li><a href="../20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
-</li>
-</ul>
-<div class="nav-part">Appendices &amp; On-Demand Reference</div><ul class="nav-list">
-<li><a href="../21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
-</li>
-<li><a href="../22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
-</li>
-<li><a href="../23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
-</li>
-</ul>
-<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Source Handbooks</span></summary>
+<ul class="nav-list">
 <li><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
 <li><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
@@ -117,29 +144,11 @@ window.MathJax = {
 <li><a href="05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
-</ul>
-<div class="nav-part">Full Browser Labs (6)</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ Bitrate-Distortion</a></li>
-<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
-<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
-<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</a></li>
-<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
-</ul>
-<div class="nav-part">Chapter Micro-Simulators (8)</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en">Sim-01 · Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Rotation</a></li>
-<li><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en">Sim-02 · HTK/Slaney Mel Filterbanks &amp; Dilated Conv Receptive Field</a></li>
-<li><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en">Sim-04 · CTC Path Collapse &amp; RNN-T / TDT 2D Lattice DP Lab</a></li>
-<li><a href="../../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09 · Temperature Domain Mixing, Text-Replay ODE &amp; DPO vs SimPO Length Bias</a></li>
-<li><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en">Sim-12 · Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</a></li>
-<li><a href="../../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13 · Three-Gen Watermarks, McAdams Anonymization &amp; Global Compliance Audit</a></li>
-<li><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en">Sim-14 · Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization &amp; σ-VAE Band Lab</a></li>
-<li><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en">Sim-16 · ITU-R BT.1359 Lip-Sync Perceptor &amp; Embodied Voice E-Stop Clearance Lab</a></li>
-</ul>
-</nav></details>
+</ul></details>
+</div></nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html" aria-current="page"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Labs</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">Full Browser Labs (6)</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">Chapter Micro-Simulators (8)</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Rotation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney Mel Filterbanks &amp; Dilated Conv Receptive Field</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC Path Collapse &amp; RNN-T / TDT 2D Lattice DP Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">Temperature Domain Mixing, Text-Replay ODE &amp; DPO vs SimPO Length Bias</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">Three-Gen Watermarks, McAdams Anonymization &amp; Global Compliance Audit</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization &amp; σ-VAE Band Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 Lip-Sync Perceptor &amp; Embodied Voice E-Stop Clearance Lab</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a><a class="topnav-lang" href="../../site/research/07_capstone_voice_agent_and_omni_sft.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="Toggle beginner concise mode">Beginner</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><a class="topnav-link" href="../00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="../labs.html"><span>Labs</span></a><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/07_capstone_voice_agent_and_omni_sft.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="../index.html">Home</a> / Research Handbooks / HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span>
@@ -148,1759 +157,466 @@ window.MathJax = {
         <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    <div class="beginner-banner" role="status"><span>Beginner concise mode active: advanced proofs and extended readings are hidden.</span><button type="button" class="page-tool-btn" data-toggle-beginner>Show full derivations</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
       <h1>Handbook 07: End-to-End Full-Duplex Voice Agent &amp; Omni SFT Capstone (HB-07)</h1>
 <blockquote>
-<p><strong>Information Cutoff: 2026-12-25</strong>. Workshop 1 builds a WebRTC Voice Agent with non-blocking Remote MCP and targets a first response under 400 ms. Workshop 2 aims to retain 500 Mandarin and English clips for <code>ms-swift</code> LoRA tuning, the Four Red Lines audit, and quantized deployment in the cloud and at the edge.</p>
-<p><strong>Environment &amp; Evidence</strong>: Run commands inside isolated <code>uv</code> envs without modifying root zero-GPU <code>.venv</code>. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>); licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (268 locked repositories) and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> (<code>L01</code>–<code>L29</code>).</p>
+<p><strong>Beginner Four-Question Orientation Card</strong></p>
+<ul>
+<li><strong>When to read</strong>: Read this once you grasp core chapters and want to wire codecs, full-duplex dialogue, bilingual SFT, streaming serving, and watermarking into testable code.</li>
+<li><strong>What you gain</strong>: Run four real, importable repositories under <a href="../../workshops/README.md"><code>workshops/</code></a>, passing all 17 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.</li>
+<li><strong>10-minute minimal path</strong>: No GPU or cloud API key needed. Run <code>.venv/bin/python -m unittest discover -s workshops -v</code>, then execute all four <code>--mode cpu-offline</code> runners from §1.3.</li>
+<li><strong>What to skip first</strong>: If you only need one low-level module or training flag, read <code>HB-01</code>–<code>HB-06</code> first and return here for end-to-end integration.</li>
+</ul>
+<p><strong>Information cutoff: 2026-12-26</strong>. This handbook is the master guide to the top-level <a href="../../workshops/README.md"><code>workshops/</code></a> engineering suite, replacing bulky static Markdown listings. All logic, YAML configs, local loopback fixtures, and smoke tests run on disk against real bundled WAV audio.</p>
+<p><strong>Environment &amp; Evidence</strong>: Every <code>cpu-offline</code> path uses only the root <code>.venv</code> (Python stdlib + NumPy). GPU and real-time voice extensions run in separate <code>uv</code> venvs. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>), and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. Overview, Full-Book Map &amp; Acceptance Gates</h2>
-<p>This handbook assembles the standalone modules of Handbooks 01–06 into two shippable production loops, anchoring every step to the book's mathematical limits and evaluation gates.</p>
-<h3 id="sec-1-1">1.1 Two-Workshop Map Across All 26 Core Documents</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Capstone Stage / Chapters &amp; Handbooks Linked)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Capstone Stage</th>
-<th scope="col" style="text-align: left;">Chapters &amp; Handbooks Linked</th>
-<th scope="col" style="text-align: left;">Core Principle Verified</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Workshop 1 · 2.1–2.2</strong> WebRTC + VAD/EOT + MCP</td>
-<td style="text-align: left;"><code>Ch 0–02</code>, <code>Ch 4–05</code>, <code>Ch 9–10</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
-<td style="text-align: left;">20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Workshop 1 · 2.3–2.4</strong> Rollback, AEC3 &amp; QA</td>
-<td style="text-align: left;"><code>Ch 9–10</code>, <code>Ch 15</code>, <code>Ch 16</code>, <code>Ch 22</code></td>
-<td style="text-align: left;"><code>conversation.item.truncate</code> sync; ERLE check; prefix cache vs $O(K^2)$ cost</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Workshop 2 · 3.1</strong> Curation, MinHash &amp; License</td>
-<td style="text-align: left;"><code>Ch 2</code>, <code>Ch 4</code>, <code>Ch 11</code>, <code>Ch 15</code>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
-<td style="text-align: left;">DNSMOS/SNR knee; acoustic MinHash leak block; <code>L01</code>–<code>L29</code> 4-layer zero <code>NC</code>/<code>GPL-3.0</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Workshop 2 · 3.2</strong> <code>ms-swift</code> LoRA &amp; Replay</td>
-<td style="text-align: left;"><code>Ch 3–04</code>, <code>Ch 11</code>, <code>Ch 12–13</code>, <a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
-<td style="text-align: left;"><code>ρ_txt ≈ 0.50</code> Pareto knee curbs voice tax; <code>ENABLE_AUDIO_OUTPUT=0</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Workshop 2 · 3.3–3.4</strong> Red Lines &amp; Serving</td>
-<td style="text-align: left;"><code>Ch 7–08</code>, <code>Ch 14–15</code>, <code>Ch 16</code>, <code>Ch 3 §3.3.4</code>, <code>Ch 20–22</code></td>
-<td style="text-align: left;">Lexical-blindspot SER; tonal $f_0$ &amp; fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 &amp; edge</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-1-2">1.2 Hardware Tiers &amp; Hard Release Gates</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Hardware Tier / Typical Spec)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Hardware Tier</th>
-<th scope="col" style="text-align: left;">Typical Spec</th>
-<th scope="col" style="text-align: left;">Workshop 1 Scope</th>
-<th scope="col" style="text-align: left;">Workshop 2 Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Tier 0 · CPU Dry-Run</strong></td>
-<td style="text-align: left;">Laptop CPU (16 GiB RAM, zero API keys)</td>
-<td style="text-align: left;">§2.3–§2.5 zero-API-key dry-run loop (rollback + mock async MCP + synthetic stereo QA)</td>
-<td style="text-align: left;">§3.1–§3.3 zero-GPU dry runs for curation, MinHash, MER, Four Red Lines &amp; license audit</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 1 · Single 24 GiB</strong></td>
-<td style="text-align: left;">1×RTX 4090 / L4 / A10G</td>
-<td style="text-align: left;">Local ASR/TTS + full Workshop 1 loop</td>
-<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> LoRA (<code>r=16</code>, BF16) or <code>Qwen3-ASR-1.7B</code> SFT &amp; FP8</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 2 · Multi-GPU</strong></td>
-<td style="text-align: left;">2×48 GiB L40S / 2×80 GiB H100</td>
-<td style="text-align: left;">Multi-stream load &amp; dual-brain serving</td>
-<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> / <code>Fun-Audio-Chat-8B</code> ZeRO-2/3 + <code>vLLM-Omni</code>/<code>SGLang-Omni</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>If any release gate fails, block the launch. If the version is already deployed, roll it back.</p>
-<ul>
-<li><strong>Workshop 1</strong>: Edge stereo V2V <code>p50 &lt;= 320 ms</code>, <code>p95 &lt;= 400 ms</code>, <code>p99 &lt;= 550 ms</code>, barge-in stop <code>&lt;= 250 ms</code>, backchannel false-interruption <code>&lt; 5%</code>, single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix-cache hit <code>&gt;= 80%</code>.</li>
-<li><strong>Workshop 2</strong>: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI <code>&gt;= -0.05</code>; Red Line 2 pinned-normalizer bilingual <code>MER &lt;= 8.0%</code> and a gain of at least 1 pp, text drop <code>&lt;= 1.5 pp</code>, Mandarin $f_0 \lt  50\ \mathrm{cents}$, and <code>SIM-o &gt;= 0.75</code>; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ and <code>TTFA p95 &lt;= 400 ms</code>; Red Line 4 quantized SER drop <code>&lt;= 2.0 pp</code>, SI-SDR drop <code>&lt;= 1.5 dB</code>, and FP16/FP32 vocoder tails; Gate 5 zero <code>NC</code>/<code>GPL-3.0</code> and watermark survives transcoding.</li>
-</ul>
-<h3 id="sec-1-3">1.3 Beginner Preparation, Prerequisite Micro-Labs &amp; Workspace File Map</h3>
-<p>If this is your first full-duplex voice agent or omni fine-tuning build, spend 30 minutes in the root <code>.venv</code> (zero GPU, zero API keys) on four prerequisite drills and two browser labs before creating the workspace files:</p>
-<ul>
-<li><strong>Four zero-GPU micro-labs</strong>: Run <code>ch09</code> <code>E11-03</code> (MinHash LSH recall and dedup threshold), <code>ch10</code> <code>E12-02</code> (text-replay retention against voice tax), <code>ch11</code> <code>E09-02</code> (Schmitt VAD hysteresis bounds), and <code>ch12</code> <code>E10-05</code>; optionally run <code>generate_ch12_audio --custom-loss-rate 0.15</code> to hear PLC degradation at 15% packet loss (command index in <a href="05_exercises_audio_and_labs.html">HB-05</a>).</li>
-<li><strong>Two interactive browser labs</strong>: Open <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> to sweep <code>RTF_tts</code> and barge-in timing for phantom text share, then inspect <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a> for <code>INT4</code> vocoder-tail cliffs.</li>
-</ul>
-<p>To prevent import errors (such as running §2.2 before saving §2.3 and hitting <code>ModuleNotFoundError</code>), create your scratch workspace in the exact tree and <strong>save order</strong> below:</p>
-<pre><code class="language-text">~/omni-capstone/
-├── ws1/
-│   ├── phantom_rollback.py        # [SAVE FIRST] From §2.3; imported by voice_agent_mcp.py
-│   ├── stereo_forensics.py        # From §2.4; zero-API-key stereo V2V/ERLE/cache auditor
-│   ├── tier0_ws1_dry_run.py       # From §2.5; zero-API-key async MCP heartbeat &amp; 900 ms rollback harness
-│   └── voice_agent_mcp.py         # [RUN AFTER §2.3] From §2.2; Tier-1/2 live Pipecat WebRTC pipeline
-└── ws2/
-    ├── curate_bilingual.py        # From §3.1; quality/clip/MinHash/4-layer license gate
-    ├── qwen25_omni_bilingual_lora.yaml  # From §3.2; Stage 2 YAML (loads output/stage1_aligner)
-    ├── validate_mer_retention.py  # From §3.2; bilingual CJK+Latin token-level MER &amp; text-drop validator
-    └── audit_four_red_lines.py    # From §3.3; Four Red Lines + Gate 5 compliance release gate
+<h2 id="sec-1">1. Overview, Four-Workshop Topology &amp; Hardware Tiers</h2>
+<h3 id="sec-1-1">1.1 Four-Workshop End-to-End Pipeline</h3>
+<p>The four workshops chain <strong>full-duplex dialogue → acoustic &amp; Four-Red-Lines CI → curation, SFT &amp; stitching → streaming capacity &amp; safety gates</strong>, sharing real WAV resolution and <code>ws01</code>–<code>ws04</code> package setup in <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>:</p>
+<pre><code class="language-text">  [Real WAV Assets] assets/audio/v2/ (primary) ──▶ fallback assets/audio/real_voice/downloaded/ (18 x 16kHz PCM16)
+         │
+         ├──▶ Workshop 1 (01_voice_agent_duplex) ── Sub-400 ms Full-Duplex Voice Agent + Async MCP
+         │      Input ─▶ BargeInFenceProcessor (upstream barge-in / event_id dedup / GenerationFence)
+         │                   └─▶ LLM + Loopback MCP (0.35 s / 3.0 s filler heartbeat)
+         │                         └─▶ AssistantTurnAssembler (downstream streaming assembly / word timings / item_id)
+         │                               └─▶ TTS ─▶ Single-clock stereo forensics (ERLE&gt;=20dB + 300-400ms grey zone)
+         │
+         ├──▶ Workshop 2 (02_codec_eval_and_redlines) ── Codec Probes, Bilingual MER &amp; Four-Red-Lines CI
+         │      Real WAV ─▶ 4-tone f0 cents / 4-8kHz fricatives / SI-SDR + pinned MER/CER/WER word diff
+         │                   └─▶ Measured JSON ─▶ Four Red Lines + Gate 5 SBOM automated fail-closed audit
+         │
+         ├──▶ Workshop 3 (03_omni_sft_data_and_lora) ── Bilingual Curation, Anti-Forgetting SFT &amp; Talker Stitching
+         │      Real WAV dir ─▶ PCM16 clipping / SNR / 16x8 MinHash / 4-layer license ledger
+         │                   └─▶ 0% vs 50% text replay backprop ─▶ v0-*/checkpoint-N resolver &amp; Talker+Token2Wav stitch
+         │
+         └──▶ Workshop 4 (04_streaming_edge_and_safety) ── Streaming Capacity, Edge Fallback, Watermarks &amp; E-Stop
+                Hop RTF_hop / KV-FP8 VRAM ledger + spread/latent watermark RVQ wash + PartialSpoof/McAdams + AV/E-stop
 </code></pre>
-<blockquote>
-<p><strong>Save &amp; Import Order Note</strong>: Keep §2.3 <code>phantom_rollback.py</code> alongside §2.2 <code>voice_agent_mcp.py</code> in <code>ws1/</code> (or export <code>PYTHONPATH=~/omni-capstone/ws1</code>). Tier-0 runs need neither <code>pipecat-ai</code> nor cloud API keys—only the root <code>.venv</code> executes all six standalone Python checkpoints.</p>
-</blockquote>
-<h3 id="sec-1-4">1.4 Four-Stage Progression Roadmap &amp; Runnable Checkpoints</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Stage / Hardware &amp; Time)"><table>
+<h3 id="sec-1-2">1.2 Workshop Directory, Chapter Links &amp; Hardware Tiers</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Workshop / Code Directory)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Workshop</th>
+<th scope="col" style="text-align: left;">Code Directory</th>
+<th scope="col" style="text-align: left;">Linked Chapters &amp; Handbooks</th>
+<th scope="col" style="text-align: left;">Tier 0 (Laptop CPU, Free)</th>
+<th scope="col" style="text-align: left;">Tier 1 (24 GiB GPU) / Tier 2 (Multi-GPU)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>WS 1 · Duplex &amp; MCP</strong></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><code>Ch 9–10</code>, <code>Ch 22</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;">Loopback MCP + dual-processor barge-in + real WAV stereo forensics</td>
+<td style="text-align: left;">Pipecat / Daily WebRTC + local or cloud STT/LLM/TTS</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WS 2 · Codec &amp; Red-Lines CI</strong></td>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><code>Ch 3–4</code>, <code>Ch 15</code>, <a href="01_codecs_and_tokenizers.html">HB-01</a>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+<td style="text-align: left;">Real WAV 4-tone $f_0$ / fricatives / SI-SDR + bilingual MER + JSON CI</td>
+<td style="text-align: left;">Real codec outputs + paired human CMOS panel JSON</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WS 3 · Curation, SFT &amp; Stitch</strong></td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><code>Ch 11–13</code>, <a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
+<td style="text-align: left;">Real WAV curation/LSH/license + NumPy 0%/50% replay + mock shard stitch</td>
+<td style="text-align: left;"><code>ms-swift</code> two-stage <code>Qwen2.5-Omni-7B</code> LoRA + real Talker shard stitch</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WS 4 · Serving, Edge &amp; Safety</strong></td>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><code>Ch 14</code>, <code>Ch 16</code>, <code>Ch 19</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;">Hop <code>RTF_hop</code> + 24 GiB FP8 ledger + RVQ watermark wash + PartialSpoof/McAdams + E-stop</td>
+<td style="text-align: left;"><code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 + <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> edge fallback</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-1-3">1.3 Four-Stage Progression &amp; One-Command Verification</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Stage / Hardware &amp; Time)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Stage</th>
 <th scope="col" style="text-align: left;">Hardware &amp; Time</th>
-<th scope="col" style="text-align: left;">Required Scripts &amp; Inputs</th>
-<th scope="col" style="text-align: left;">Quantitative PASS Checkpoint</th>
-<th scope="col" style="text-align: left;">Common Blockers &amp; Back-Links</th>
+<th scope="col" style="text-align: left;">Commands &amp; Actions</th>
+<th scope="col" style="text-align: left;">Quantitative Pass Gate</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Stage A · Tier-0 Zero-Cost Dry-Run Loop</strong></td>
-<td style="text-align: left;">Laptop CPU, <code>&lt; 15 min</code> (root <code>.venv</code>)</td>
-<td style="text-align: left;">Run <code>phantom_rollback.py</code>, <code>stereo_forensics.py</code>, <code>tier0_ws1_dry_run.py</code>, <code>curate_bilingual.py</code>, <code>validate_mer_retention.py</code>, and <code>audit_four_red_lines.py</code></td>
-<td style="text-align: left;"><code>passed=true</code>, <code>dry_run_passed=true</code>, <code>curation_stats.kept=2</code>, <code>sft_passed=true</code>, <code>passing_candidate.approved=true</code>, <code>blocked_candidate.approved=false</code></td>
-<td style="text-align: left;">Missing <code>phantom_rollback.py</code> raises <code>ModuleNotFoundError</code>; use root <code>.venv</code> if <code>numpy</code> is missing</td>
+<td style="text-align: left;"><strong>Stage A · Offline CPU Loop</strong></td>
+<td style="text-align: left;">Laptop CPU, <code>&lt; 5 min</code></td>
+<td style="text-align: left;">Run full unit tests + all 4 <code>--mode cpu-offline</code> scripts</td>
+<td style="text-align: left;">All 17 smoke tests pass (<code>&lt; 5 s</code>); all 4 report <code>overall_passed = true</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Stage B · Fault Injection &amp; Fail-Closed Drills</strong></td>
-<td style="text-align: left;">Laptop CPU, <code>30–45 min</code></td>
-<td style="text-align: left;">Inject 4 faults: post-AEC echo <code>0.008 -&gt; 0.030</code>, <code>350 ms</code> overlap dead-zone probe, <code>CC-BY-NC-4.0</code> shard, and <code>vocoder_tail_dtype="INT4"</code></td>
-<td style="text-align: left;">Every auditor fails closed: <code>erle_db &lt; 20</code>, <code>gates.aec=false</code>, <code>license=1</code>, <code>rl4_artifact_probes=false</code>, <code>approved=false</code></td>
-<td style="text-align: left;"><code>300–400 ms</code> overlap bypasses FIR stats; review §2.4 note and <code>Ch 9</code></td>
+<td style="text-align: left;"><strong>Stage B · Fail-Closed Drills</strong></td>
+<td style="text-align: left;">Laptop CPU, <code>15–30 min</code></td>
+<td style="text-align: left;">Trigger WS 1 high echo, WS 2 INT4+NC taint, WS 3 0% replay &amp; missing shard, WS 4 overspeed E-stop</td>
+<td style="text-align: left;">Every fault probe blocks fail-closed and writes <code>300–400 ms</code> grey-zone JSON</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Stage C · Loopback Audio &amp; Single-GPU SFT</strong></td>
-<td style="text-align: left;">Headphones/loopback MCP or 1×24 GiB GPU, <code>0.5–1.5 days</code></td>
-<td style="text-align: left;"><code>ws1</code>: start <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2 order fixture then <code>voice_agent_mcp.py</code>; <code>ws2</code>: export <code>ENABLE_AUDIO_OUTPUT=0</code> and run Stage 1 warmup then Stage 2 LoRA</td>
-<td style="text-align: left;">Fixture returns <code>eta_minutes=18</code>; recorded stereo call <code>erle_db &gt;= 20</code>; Stage 2 YAML loads <code>output/stage1_aligner</code> with text drop <code>&lt;= 1.5 pp</code></td>
-<td style="text-align: left;">ZeRO-3 hang requires <code>ENABLE_AUDIO_OUTPUT=0</code> (<a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4); symlink <code>checkpoint-best</code></td>
+<td style="text-align: left;"><strong>Stage C · Loopback &amp; Single GPU</strong></td>
+<td style="text-align: left;">Headset / <code>1×24 GiB</code> GPU</td>
+<td style="text-align: left;">Run WS 1 loopback MCP &amp; local stack; run WS 3 Stage 1/2 YAMLs and shard stitcher</td>
+<td style="text-align: left;">Live stereo <code>ERLE &gt;= 20 dB</code>; Stage 2 loads Stage 1 <code>checkpoint-best</code>; text drop <code>&lt;= 1.5 pp</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Stage D · End-to-End Sign-Off &amp; Debrief</strong></td>
-<td style="text-align: left;">Single-GPU FP8 server + edge recording</td>
-<td style="text-align: left;">Re-assemble Talker/Token2Wav shards (or serve Thinker-only), launch §3.4 <code>vllm serve</code>, audit real stereo call logs, archive compliance dossier</td>
-<td style="text-align: left;"><code>v2v_ms p95 &lt;= 400 ms</code>, <code>TTFA p95 &lt;= 400 ms</code>, <code>RTF_hop &lt; 0.70</code>, Four Red Lines + Gate 5 green, untested scopes kept <code>"unverified"</code></td>
-<td style="text-align: left;">Missing Talker breaks <code>--omni</code>; watch <code>SIM-r</code> vs <code>SIM-o</code> and <code>hardware_playback</code> claims</td>
+<td style="text-align: left;"><strong>Stage D · Production Sign-Off</strong></td>
+<td style="text-align: left;">Single-GPU FP8 / Edge</td>
+<td style="text-align: left;">Serve <code>vllm serve --omni</code> and probe with WS 4 <code>--mode vllm-probe</code> &amp; <code>--mode onnx-edge</code></td>
+<td style="text-align: left;"><code>RTF_hop &lt; 0.70</code>, <code>TTFA p95 &lt;= 400 ms</code>, all 5 gates green, untested tiers <code>"unverified"</code></td>
 </tr>
 </tbody>
 </table></div>
+<p>Run Stage A from the repository root:</p>
+<pre><code class="language-bash"># Run all 17 smoke tests across all 4 workshops (root .venv uses unittest; pytest works in isolated envs)
+.venv/bin/python -m unittest discover -s workshops -v
+
+# Execute all 4 pure-CPU offline end-to-end loops (&lt; 5 s total against real bundled WAVs)
+.venv/bin/python workshops/01_voice_agent_duplex/src/run_agent.py --mode cpu-offline
+.venv/bin/python workshops/02_codec_eval_and_redlines/src/run_eval_suite.py --mode cpu-offline
+.venv/bin/python workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py --mode cpu-offline
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline
+</code></pre>
+<blockquote>
+<p><strong>Audio Asset Auto-Resolution &amp; Interactive Warm-Up</strong></p>
+<ul>
+<li><a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a> resolves <code>assets/audio/v2/</code> first and falls back transparently to the 18 bundled 16 kHz PCM16 masters in <a href="../../assets/audio/real_voice/downloaded/"><code>assets/audio/real_voice/downloaded/</code></a>.</li>
+<li>Build intuition before reading code with <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4: Duplex Latency &amp; Barge-In</a> (<code>RTF_tts</code> vs. phantom ratio) and <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6: Quantization VRAM &amp; Vocoder Distortion</a>.</li>
+</ul>
+</blockquote>
 <hr />
-<h2 id="sec-2">2. Workshop 1: Sub-400 ms Full-Duplex WebRTC Voice Agent with MCP</h2>
-<blockquote>
-<p><strong>Workshop 1 Pre-Flight &amp; Expected PASS Output</strong></p>
-<ul>
-<li><strong>Tier 0 Zero-Cost Dry Run (Recommended First Step, <code>&lt; 1 min</code>)</strong>: No cloud API keys needed—run §2.3 <code>phantom_rollback.py</code>, §2.4 stereo forensics, and §2.5 <code>tier0_ws1_dry_run.py</code> directly inside the root <code>.venv</code>.</li>
-<li><strong>Tier 1/2 Live WebRTC Call Pre-Flight</strong>: Install §2.1 dependencies in an isolated <code>uv</code> venv, populate <code>DAILY_*</code> / <code>DEEPGRAM_*</code> / <code>OPENAI_*</code> / <code>CARTESIA_*</code> in <code>.env</code>, <strong>save §2.3 as <code>ws1/phantom_rollback.py</code> first</strong> (imported by §2.2), start the local MCP server in Terminal 1 (<code>http://127.0.0.1:8765/mcp</code>), then run §2.2 <code>voice_agent_mcp.py</code> in Terminal 2.</li>
-<li><strong>Expected PASS Outputs (Verified Tier-0 Baselines)</strong>:</li>
-<li>§2.3 rollback payload: <code>generation_id = 1</code>, <code>truncate_event.audio_end_ms = 900</code>, <code>trimmed_assistant_turn</code> includes <code>"[interrupted at 900 ms]"</code>;</li>
-<li>§2.4 stereo forensics: <code>v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>erle_db = 21.58</code>, <code>cache_hit_ratio = 0.88</code>, <code>passed = true</code>;</li>
-<li>§2.5 dry-run harness: <code>fillers_emitted = ["Checking now."]</code>, <code>stale_mcp_result.status = "superseded"</code>, <code>fresh_mcp_result.status = "ok"</code>, <code>dry_run_passed = true</code>.</li>
-</ul>
-</blockquote>
-<p>This workshop uses a 100% permissive commercial stack: <code>Pipecat</code> (BSD-2-Clause), <code>Silero VAD v5</code> (MIT), <code>Smart-Turn v3</code> (BSD-2-Clause, 8 MB CPU ONNX), and <code>mcp</code> (MIT). Teams operating LiveKit SFU/SIP can swap to <code>livekit-agents</code> per <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.1, noting that <code>livekit/turn-detector</code> weights are restricted to LiveKit Agents.</p>
-<h3 id="sec-2-1">2.1 Isolated Environment Setup &amp; Pinned Versions (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
-uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
-uv pip install &quot;pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0&quot; \
-  &quot;mcp==1.27.0&quot; &quot;onnxruntime==1.21.1&quot; &quot;numpy==2.2.4&quot; &quot;soundfile==0.13.1&quot; \
-  &quot;opentelemetry-sdk==1.33.1&quot; &quot;python-dotenv==1.1.0&quot; &quot;pytest==8.3.5&quot; &quot;pytest-asyncio==0.26.0&quot;
-
-cat &lt;&lt;'EOF' &gt; .env
-DAILY_ROOM_URL=https://your-org.daily.co/capstone
-DAILY_TOKEN=&lt;token&gt;
-DEEPGRAM_API_KEY=&lt;key&gt;
-OPENAI_API_KEY=&lt;key&gt;
-CARTESIA_API_KEY=&lt;key&gt;
-MCP_SERVER_URL=http://127.0.0.1:8765/mcp
-EOF
-</code></pre>
-<h3 id="sec-2-2">2.2 Full-Duplex Pipeline, Wired Rollback &amp; Non-Blocking MCP (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> wires WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, §2.3's <code>PhantomRollbackController</code>, and async Remote MCP. <strong>Save §2.3 as <code>phantom_rollback.py</code> in the same directory before running this file (see §1.3 workspace tree).</strong></p>
-<p>Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback. If you extend this read-only lookup to request approval, follow HB-04 §4.2. After a redirect, supply the task generation saved at dispatch. The playback counter tracks a different event.</p>
-<p>The integration sketch requires an adapter. Assign one unique <code>item_id</code> when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client <code>played_ms</code> on the interruption frame. Reject stale <code>filler_generation</code> values at playback too. A trusted interruption always invalidates pending tools, even before playback. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
-from __future__ import annotations
-
-import asyncio
-import json
-import logging
-import os
-from dataclasses import dataclass
-from typing import Any
-
-try:
-    from phantom_rollback import PhantomRollbackController
-except ModuleNotFoundError as exc:
-    raise ModuleNotFoundError(
-        &quot;Save the §2.3 code block as phantom_rollback.py alongside voice_agent_mcp.py &quot;
-        &quot;(e.g. ws1/phantom_rollback.py) before running §2.2 (see HB-07 §1.3 &amp; §2.3).&quot;
-    ) from exc
-
-from dotenv import load_dotenv
-from mcp import ClientSession
-import httpx
-from mcp.client.streamable_http import streamable_http_client
-from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
-from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.audio.vad.vad_analyzer import VADParams
-from pipecat.frames.frames import Frame, InterruptionFrame, TTSSpeakFrame
-from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.worker import PipelineParams, PipelineWorker
-from pipecat.workers.runner import WorkerRunner
-from pipecat.processors.aggregators.llm_context import LLMContext
-from pipecat.processors.aggregators.llm_response_universal import (
-    LLMContextAggregatorPair,
-    LLMUserAggregatorParams,
-)
-from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
-from pipecat.services.cartesia.tts import CartesiaTTSService
-from pipecat.services.deepgram.stt import DeepgramSTTService
-from pipecat.services.llm_service import FunctionCallParams
-from pipecat.services.openai.llm import OpenAILLMService
-from pipecat.transports.daily.transport import DailyParams, DailyTransport
-from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
-from pipecat.turns.user_turn_strategies import UserTurnStrategies
-
-STATIC_PROMPT = &quot;Concise bilingual voice assistant. Reply in 1-2 spoken sentences.&quot;
-
-
-@dataclass
-class GenerationFence:
-    &quot;&quot;&quot;Monotonic epoch guard inspired by Gander (arXiv:2609.08977).&quot;&quot;&quot;
-
-    gen: int = 0
-
-    def bump(self) -&gt; int:
-        self.gen += 1
-        return self.gen
-
-
-class NonBlockingMCPBridge:
-    &quot;&quot;&quot;Dispatches Remote MCP calls with spoken heartbeats and barge-in rollback fencing.&quot;&quot;&quot;
-
-    def __init__(
-        self,
-        url: str,
-        fence: GenerationFence,
-        rollback: PhantomRollbackController,
-    ) -&gt; None:
-        self.url = url
-        self.fence = fence
-        self.rollback = rollback
-        self.worker: PipelineWorker | None = None
-
-    def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -&gt; tuple[int, dict[str, Any] | None]:
-        &quot;&quot;&quot;Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies.&quot;&quot;&quot;
-        if not item_id or item_id not in self.rollback.turns:
-            # A trusted interruption invalidates tools even before the first audio frame.
-            self.rollback.generation_id = self.fence.bump()
-            return self.fence.gen, None
-        truncate_event = self.rollback.on_barge_in(played_ms=played_ms, item_id=item_id)
-        if truncate_event is None:
-            return self.fence.gen, None
-        new_gen = self.fence.bump()
-        self.rollback.generation_id = new_gen
-        return new_gen, truncate_event
-
-    async def _invoke(self, name: str, args: dict[str, Any]) -&gt; str:
-        async with (httpx.AsyncClient(trust_env=False) as http,
-                    streamable_http_client(self.url, http_client=http) as (read_stream, write_stream, _)):
-            async with ClientSession(read_stream, write_stream) as session:
-                await session.initialize()
-                result = await session.call_tool(name, arguments=args)
-                if getattr(result, &quot;isError&quot;, False):
-                    raise RuntimeError(&quot;MCP tool failed&quot;)
-                return &quot; &quot;.join(getattr(chunk, &quot;text&quot;, str(chunk)) for chunk in result.content).strip()
-
-    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
-        await asyncio.sleep(0.35)
-        filler = &quot;Checking now.&quot;
-        while not tool_task.done() and call_gen == self.fence.gen:
-            if self.worker is not None:
-                frame = TTSSpeakFrame(filler)
-                frame.filler_generation = call_gen
-                await self.worker.queue_frame(frame)
-            filler = &quot;Still fetching.&quot;
-            await asyncio.sleep(3.0)
-
-    async def check_fixture(self) -&gt; None:
-        # Only against HB-04's isolated loopback mock.
-        data = await asyncio.wait_for(self._invoke(&quot;lookup_order_status&quot;, {&quot;order_id&quot;: &quot;demo&quot;}), 8.0)
-        result = json.loads(data)
-        if result.get(&quot;order_id&quot;) != &quot;demo&quot; or result.get(&quot;eta_minutes&quot;) != 18:
-            raise RuntimeError(&quot;Unexpected response from order fixture&quot;)
-
-    async def handle_tool(self, params: FunctionCallParams) -&gt; None:
-        call_gen = self.fence.gen
-        tool_task = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
-        heartbeat_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
-        outcome, data = &quot;ok&quot;, &quot;&quot;
-        try:
-            data = await asyncio.wait_for(tool_task, timeout=8.0)
-        except asyncio.TimeoutError:
-            outcome = &quot;timeout&quot;
-        except Exception:
-            outcome = &quot;error&quot;
-        finally:
-            heartbeat_task.cancel()
-            await asyncio.gather(heartbeat_task, return_exceptions=True)
-        current = call_gen == self.fence.gen
-        await params.result_callback({
-            &quot;generation_id&quot;: call_gen, &quot;outcome&quot;: outcome,
-            &quot;status&quot;: outcome if current else &quot;superseded&quot;,
-            &quot;data&quot;: data if current and outcome == &quot;ok&quot; else &quot;&quot;,
-        })
-
-
-class BargeInFenceProcessor(FrameProcessor):
-    &quot;&quot;&quot;Wires InterruptionFrame directly into PhantomRollbackController and LLMContext.&quot;&quot;&quot;
-
-    def __init__(
-        self,
-        bridge: NonBlockingMCPBridge,
-        rollback: PhantomRollbackController,
-        context: LLMContext,
-    ) -&gt; None:
-        super().__init__()
-        self.bridge = bridge
-        self.rollback = rollback
-        self.context = context
-
-    @staticmethod
-    def bind_playback(message, frame, item_id):
-        &quot;&quot;&quot;Call from the response adapter before dispatching the whole-reply frame.&quot;&quot;&quot;
-        if not item_id or message.get(&quot;role&quot;) != &quot;assistant&quot;:
-            raise ValueError(&quot;Expected an assistant message and stable playback ID&quot;)
-        if message.get(&quot;item_id&quot;) not in (None, item_id) or getattr(frame, &quot;item_id&quot;, None) not in (None, item_id):
-            raise ValueError(&quot;Conflicting playback ID&quot;)
-        frame.item_id = item_id
-        message[&quot;item_id&quot;] = item_id
-
-    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -&gt; bool:
-        item_id = truncate_event.get(&quot;item_id&quot;)
-        history = [m for m in self.rollback.history if m.get(&quot;item_id&quot;) == item_id]
-        targets = [m for m in self.context.messages
-                   if m.get(&quot;role&quot;) == &quot;assistant&quot; and m.get(&quot;item_id&quot;) == item_id]
-        if not item_id or len(history) != 1 or len(targets) != 1:
-            logging.warning(&quot;Missing or ambiguous playback binding; context unchanged&quot;)
-            return False
-        targets[0][&quot;content&quot;] = history[0][&quot;content&quot;]
-        return True
-
-    async def process_frame(self, frame: Frame, direction: FrameDirection) -&gt; None:
-        await super().process_frame(frame, direction)
-        if isinstance(frame, TTSSpeakFrame) and hasattr(frame, &quot;filler_generation&quot;):
-            if frame.filler_generation == self.bridge.fence.gen:
-                await self.push_frame(frame, direction)
-            return
-        if isinstance(frame, TTSSpeakFrame) and frame.text:
-            est_ms = max(400, int(len(frame.text) * 65))
-            # The response adapter must place the same stable ID on message and frame.
-            turn_id = getattr(frame, &quot;item_id&quot;, None)
-            if not isinstance(turn_id, str) or not turn_id or any(m.get(&quot;item_id&quot;) == turn_id for m in self.rollback.history):
-                logging.warning(&quot;Missing or duplicate playback ID; cannot bind this turn&quot;)
-            else:
-                self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
-        elif isinstance(frame, InterruptionFrame):
-            item_id = getattr(frame, &quot;item_id&quot;, None)
-            played_ms = getattr(frame, &quot;played_ms&quot;, None)
-            targets = [m for m in self.context.messages
-                       if m.get(&quot;role&quot;) == &quot;assistant&quot; and m.get(&quot;item_id&quot;) == item_id]
-            if (not isinstance(item_id, str) or item_id not in self.rollback.turns
-                    or len(targets) != 1 or type(played_ms) is not int or played_ms &lt; 0):
-                self.bridge.on_user_barge_in()
-                logging.warning(&quot;Tools invalidated; no unique playback event and clock for truncation&quot;)
-            else:
-                _, event = self.bridge.on_user_barge_in(played_ms=played_ms, item_id=item_id)
-                if event is not None:
-                    self._sync_truncated_assistant_message(event)
-        await self.push_frame(frame, direction)
-
-
-async def main() -&gt; None:
-    load_dotenv(override=True)
-    fence = GenerationFence()
-    rollback = PhantomRollbackController()
-    bridge = NonBlockingMCPBridge(os.environ[&quot;MCP_SERVER_URL&quot;], fence, rollback)
-    await bridge.check_fixture()  # Fail before opening audio if the local fixture is unavailable.
-    transport = DailyTransport(
-        os.environ[&quot;DAILY_ROOM_URL&quot;],
-        os.environ[&quot;DAILY_TOKEN&quot;],
-        &quot;CapstoneAgent&quot;,
-        DailyParams(
-            audio_in_enabled=True,
-            audio_out_enabled=True,
-        ),
-    )
-    # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
-    # Defaults to gpt-5-mini to avoid the gpt-4o family retiring 2027-01-14 (override via OPENAI_LLM_MODEL).
-    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=os.getenv(&quot;OPENAI_LLM_MODEL&quot;, &quot;gpt-5-mini&quot;))
-    llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
-    context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}])
-    strategies = UserTurnStrategies(
-        stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
-    )
-    user_params = LLMUserAggregatorParams(
-        user_turn_strategies=strategies,
-        vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
-    )
-    agg = LLMContextAggregatorPair(context, user_params=user_params)
-    pipeline = Pipeline(
-        [
-            transport.input(),
-            DeepgramSTTService(api_key=os.environ[&quot;DEEPGRAM_API_KEY&quot;]),
-            agg.user(),
-            BargeInFenceProcessor(bridge, rollback, context),
-            llm,
-            CartesiaTTSService(
-                api_key=os.environ[&quot;CARTESIA_API_KEY&quot;],
-                voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;,
-            ),
-            transport.output(),
-            agg.assistant(),
-        ]
-    )
-    worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
-    bridge.worker = worker
-    await WorkerRunner().run(worker)
-
-
-if __name__ == &quot;__main__&quot;:
-    asyncio.run(main())
-</code></pre>
-<blockquote>
-<p><strong>Pipecat Frame-Flow &amp; Timestamp Truncation Adaptation</strong>: In <code>main()</code> above, <code>BargeInFenceProcessor</code> sits upstream of <code>llm</code> so it intercepts <code>InterruptionFrame</code> and queued heartbeat fillers immediately, but it never observes downstream token-level <code>LLMTextFrame</code> chunks emitted by <code>llm</code> (and <code>agg.assistant()</code> sits after <code>transport.output()</code>). Production pipelines attach a downstream response assembler between <code>llm</code> and TTS to bind each turn's <code>item_id</code> before synthesis, and prefer word-level TTS alignment timestamps over character-proportional scaling (<code>len(text) * played_ms / total_ms</code>) so uneven prosody and CJK–English mixes do not drift.</p>
-</blockquote>
-<h3 id="sec-2-3">2.3 Phantom Context Rollback &amp; Client AEC / Barge-In (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, <code>E22-09</code> / Triage Card <code>C05</code>). <strong>Save the module below first as <code>ws1/phantom_rollback.py</code> (imported by §2.2 <code>voice_agent_mcp.py</code>)</strong>, or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
-from __future__ import annotations
-
-from dataclasses import dataclass, field
-import json
-import time
-from typing import Any
-
-
-@dataclass
-class PhantomRollbackController:
-    history: list[dict[str, Any]] = field(default_factory=list)
-    active: dict[str, Any] | None = None
-    generation_id: int = 0
-    turns: dict[str, dict[str, Any]] = field(default_factory=dict)
-    pending_truncations: list[dict[str, Any]] = field(default_factory=list)
-
-    def start_turn(
-        self,
-        item_id: str,
-        text: str,
-        total_ms: int,
-        started_at_s: float | None = None,
-    ) -&gt; None:
-        if not item_id or item_id in self.turns:
-            raise ValueError(&quot;Playback IDs must be unique&quot;)
-        self.active = {
-            &quot;id&quot;: item_id,
-            &quot;text&quot;: text,
-            &quot;ms&quot;: max(1, total_ms),
-            &quot;started_at_s&quot;: time.monotonic() if started_at_s is None else started_at_s,
-            &quot;cut&quot;: False,
-        }
-        self.turns[item_id] = self.active
-        self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
-
-    def elapsed_played_ms(self, now_s: float | None = None) -&gt; int:
-        if not self.active:
-            return 0
-        current_s = time.monotonic() if now_s is None else now_s
-        elapsed_ms = int(round(max(0.0, current_s - self.active[&quot;started_at_s&quot;]) * 1000.0))
-        return min(elapsed_ms, self.active[&quot;ms&quot;])
-
-    def on_barge_in(
-        self,
-        played_ms: int | None = None,
-        now_s: float | None = None,
-        *, item_id: str | None = None,
-    ) -&gt; dict[str, Any] | None:
-        # Only the single-turn standalone example can omit the ID.
-        turn = self.active if item_id is None and len(self.turns) == 1 else self.turns.get(item_id)
-        if not turn or turn[&quot;cut&quot;]:
-            return None
-        if played_ms is None:
-            if turn is not self.active:
-                return None
-            played_ms = self.elapsed_played_ms(now_s)
-        self.generation_id += 1
-        resolved_ms = played_ms
-        clamped_ms = max(0, min(int(resolved_ms), turn[&quot;ms&quot;]))
-        turn[&quot;cut&quot;] = True
-
-        total_chars = len(turn[&quot;text&quot;])
-        keep_chars = int(round(total_chars * (clamped_ms / float(turn[&quot;ms&quot;]))))
-        spoken_prefix = turn[&quot;text&quot;][:keep_chars].rstrip()
-        if keep_chars &lt; total_chars:
-            spoken_prefix = f&quot;{spoken_prefix} [interrupted at {clamped_ms} ms]&quot;.strip()
-
-        for msg in reversed(self.history):
-            if msg.get(&quot;item_id&quot;) == turn[&quot;id&quot;]:
-                msg[&quot;content&quot;] = spoken_prefix
-                break
-
-        truncate_event = {
-            &quot;type&quot;: &quot;conversation.item.truncate&quot;,
-            &quot;item_id&quot;: turn[&quot;id&quot;],
-            &quot;content_index&quot;: 0,
-            &quot;audio_end_ms&quot;: clamped_ms,
-        }
-        self.pending_truncations.append(truncate_event)
-        return truncate_event
-
-
-if __name__ == &quot;__main__&quot;:
-    controller = PhantomRollbackController()
-    controller.start_turn(
-        item_id=&quot;turn_001&quot;,
-        text=&quot;Your order 42 is scheduled for delivery tomorrow between nine and eleven.&quot;,
-        total_ms=6000,
-    )
-    event = controller.on_barge_in(played_ms=900)
-    assert event is not None and event[&quot;audio_end_ms&quot;] == 900
-    assert &quot;[interrupted at 900 ms]&quot; in controller.history[-1][&quot;content&quot;]
-    print(
-        json.dumps(
-            {
-                &quot;generation_id&quot;: controller.generation_id,
-                &quot;truncate_event&quot;: event,
-                &quot;trimmed_assistant_turn&quot;: controller.history[-1][&quot;content&quot;],
-            },
-            indent=2,
-        )
-    )
-</code></pre>
-<p>Close three client echo traps before launch (browser JS fix in <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3):</p>
-<ul>
-<li><strong>Chromium Bug 687574</strong>: Route <code>AudioWorklet</code> via <code>MediaStreamAudioDestinationNode</code> to a hidden unmuted (<code>muted=false</code>) <code>&lt;audio&gt;</code> element so <code>libwebrtc</code> AEC3 receives the speaker reference.</li>
-<li><strong>iOS Hardware AEC</strong>: Use <code>.playAndRecord</code> + <code>.voiceChat</code> + <code>.defaultToSpeaker</code> with a 1.5 s greeting ramp for filter convergence.</li>
-<li><strong>Bluetooth HFP</strong>: Recalibrate VAD noise floors on 8 kHz CVSD route switches and select narrowband-safe ASR.</li>
-</ul>
-<h3 id="sec-2-4">2.4 Stereo Forensics, 4-Tier QA &amp; Prefix-Cache Billing (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Server logs miss downlink transit and client audio buffers. Record dual-channel edge audio (<code>Ch0=user uplink</code>, <code>Ch1=agent downlink</code>) and run the Tier-0 CPU script below (uses <code>soundfile</code> when installed, with stdlib <code>wave</code> fallback).</p>
-<p>Use 20 ms frames on aligned uplink (post-AEC mic) and playback channels. Each non-backchannel segment needs a separate response. The teaching rule consumes reply onsets in time order. A gap over 2500 ms stays in the sample and blocks acceptance. Missing replies also block it. Linear percentiles use unrounded gaps. A null gate means untested. The duration heuristic cannot identify intent or match overlapping tasks. Replay with labeled events before interpreting live traffic.</p>
-<p>Measure ERLE with a synchronized pre-AEC microphone signal at the same gain in known quiet-user windows. Playback divided by residual power includes acoustic coupling. With tone amplitudes 0.096 and 0.008, ERLE is 20 log10(12), about 21.58 dB. Missing reference, silent residual or no valid window leaves ERLE unverified.</p>
-<p>Keep four separate records for synthetic checks, device replay, human calls and assistive technology. Each run needs the input, device and route, sample rate, clock, warm-up, network, event counts, failures and untested conditions. Obtain consent before human sessions, minimize retention, and set an owner and deadline for deletion. Only the synthetic fixture below has a local result. Two handoffs cannot establish production tail latency.</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Dual-channel stereo forensics &amp; prefix-cache cost auditor.&quot;&quot;&quot;
-from __future__ import annotations
-
-import json
-from pathlib import Path
-import wave
-
-import numpy as np
-
-
-def _read_stereo_wav(wav_path: str | Path) -&gt; tuple[np.ndarray, int]:
-    &quot;&quot;&quot;Load stereo audio as float64 in [-1, 1]; uses soundfile if installed, else stdlib wave.&quot;&quot;&quot;
-    try:
-        import soundfile as sf  # type: ignore[import-not-found]
-
-        wav, sample_rate = sf.read(str(wav_path), always_2d=True)
-        return np.asarray(wav, dtype=np.float64), int(sample_rate)
-    except ImportError:
-        with wave.open(str(wav_path), &quot;rb&quot;) as reader:
-            sample_rate = reader.getframerate()
-            n_channels = reader.getnchannels()
-            raw = reader.readframes(reader.getnframes())
-        pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
-        return pcm.reshape(-1, n_channels), sample_rate
-
-
-def _write_stereo_pcm16(wav_path: Path, stereo: np.ndarray, sample_rate: int) -&gt; None:
-    &quot;&quot;&quot;Write float stereo array (N, 2) in [-1, 1] to 16-bit PCM WAV using stdlib wave.&quot;&quot;&quot;
-    clipped = np.clip(stereo, -1.0, 1.0)
-    pcm16 = (clipped * 32767.0).astype(np.int16)
-    with wave.open(str(wav_path), &quot;wb&quot;) as writer:
-        writer.setnchannels(2)
-        writer.setsampwidth(2)
-        writer.setframerate(sample_rate)
-        writer.writeframes(pcm16.tobytes())
-
-
-def _frame_rms_db(signal: np.ndarray, hop_samples: int) -&gt; np.ndarray:
-    &quot;&quot;&quot;Compute per-frame RMS level in dBFS over non-overlapping hop_samples windows.&quot;&quot;&quot;
-    n_frames = len(signal) // hop_samples
-    frames = signal[: n_frames * hop_samples].reshape(n_frames, hop_samples)
-    mean_square = np.mean(frames * frames, axis=1) + 1e-12
-    return 20.0 * np.log10(np.sqrt(mean_square))
-
-
-def _active_segments(active_mask: np.ndarray, hop_ms: float) -&gt; list[tuple[float, float]]:
-    &quot;&quot;&quot;Convert a boolean frame activity mask into contiguous (start_ms, end_ms) intervals.&quot;&quot;&quot;
-    segments: list[tuple[float, float]] = []
-    start_idx: int | None = None
-    for idx, is_active in enumerate(active_mask):
-        if is_active and start_idx is None:
-            start_idx = idx
-        elif not is_active and start_idx is not None:
-            segments.append((start_idx * hop_ms, idx * hop_ms))
-            start_idx = None
-    if start_idx is not None:
-        segments.append((start_idx * hop_ms, len(active_mask) * hop_ms))
-    return segments
-
-
-def _window_mask(
-    n_frames: int,
-    hop_ms: float,
-    windows_ms: list[tuple[float, float]],
-) -&gt; np.ndarray:
-    &quot;&quot;&quot;Build a boolean frame mask selecting frame centers inside any [start_ms, end_ms) window.&quot;&quot;&quot;
-    frame_centers_ms = (np.arange(n_frames) + 0.5) * hop_ms
-    mask = np.zeros(n_frames, dtype=bool)
-    for start_ms, end_ms in windows_ms:
-        mask |= (frame_centers_ms &gt;= start_ms) &amp; (frame_centers_ms &lt; end_ms)
-    return mask
-
-
-def audit_stereo_call(
-    wav_path: str | Path,
-    usage: list[dict[str, int]],
-    minutes: float,
-    solo_windows_ms: list[tuple[float, float]] | None = None,
-    price_in_per_m: float = 32.0,
-    price_cache_per_m: float = 0.40,
-    price_out_per_m: float = 64.0,
-    *, pre_aec_echo: np.ndarray | None = None,
-) -&gt; dict[str, object]:
-    &quot;&quot;&quot;Audit edge-recorded stereo audio (Ch0=user, Ch1=agent) plus token-billing logs.&quot;&quot;&quot;
-    # Step 1: Load dual-channel audio and detect 20 ms speech segments above -38 dBFS.
-    wav, sample_rate = _read_stereo_wav(wav_path)
-    return audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms,
-                         price_in_per_m, price_cache_per_m, price_out_per_m,
-                         pre_aec_echo=pre_aec_echo)
-
-
-def handoff_gate(user_ends_ms, reply_starts_ms):
-    &quot;&quot;&quot;FIFO matching for annotated, ordered events. Each onset can be used once.&quot;&quot;&quot;
-    ends, replies = list(user_ends_ms), list(reply_starts_ms)
-    if any(isinstance(t, (bool, np.bool_)) or not isinstance(t, (int, float, np.integer, np.floating))
-           or not np.isfinite(t) or t &lt; 0 for t in ends + replies):
-        return {&quot;expected&quot;: len(ends), &quot;paired&quot;: 0, &quot;late&quot;: 0, &quot;missing&quot;: len(ends),
-                &quot;failed_percentiles&quot;: [&quot;p50&quot;, &quot;p95&quot;, &quot;p99&quot;], &quot;error&quot;: &quot;invalid_timestamp&quot;,
-                &quot;v2v_ms&quot;: dict.fromkeys((&quot;p50&quot;, &quot;p95&quot;, &quot;p99&quot;)), &quot;passed&quot;: False}
-    starts = iter(sorted(replies))
-    start = next(starts, None)
-    gaps, missing, late = [], 0, 0
-    for end in sorted(ends):
-        while start is not None and start &lt; end:
-            start = next(starts, None)
-        if start is None:
-            missing += 1
-            continue
-        gap = start - end
-        gaps.append(gap)
-        late += int(gap &gt; 2500)
-        start = next(starts, None)
-    limits = {&quot;p50&quot;: 320, &quot;p95&quot;: 400, &quot;p99&quot;: 550}
-    ranks = np.percentile(gaps, [50, 95, 99], method=&quot;linear&quot;) if gaps else [None] * 3
-    failed = [key for key, value in zip(limits, ranks)
-              if value is None or value &gt; limits[key]]
-    return {
-        &quot;expected&quot;: len(gaps) + missing, &quot;paired&quot;: len(gaps), &quot;late&quot;: late,
-        &quot;missing&quot;: missing, &quot;failed_percentiles&quot;: failed,
-        &quot;v2v_ms&quot;: {k: None if v is None else round(float(v), 1)
-                   for k, v in zip(limits, ranks)},
-        &quot;passed&quot;: not (failed or missing or late),
-    }
-
-
-def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
-                  price_in_per_m=32.0, price_cache_per_m=0.40, price_out_per_m=64.0,
-                  *, pre_aec_echo=None):
-    if wav.ndim != 2 or wav.shape[1] != 2 or not np.isfinite(wav).all():
-        raise ValueError(&quot;Expected finite (samples, 2) audio&quot;)
-    if sample_rate &lt;= 0 or sample_rate % 50 or not np.isfinite(minutes) or minutes &lt;= 0:
-        raise ValueError(&quot;Need integral 20 ms frames and positive billing duration&quot;)
-    hop_ms = 20.0
-    hop_samples = int(sample_rate * 0.02)
-    user_db = _frame_rms_db(wav[:, 0], hop_samples)
-    agent_db = _frame_rms_db(wav[:, 1], hop_samples)
-    user_active = user_db &gt; -38.0
-    agent_active = agent_db &gt; -38.0
-    user_segments = _active_segments(user_active, hop_ms)
-    agent_segments = _active_segments(agent_active, hop_ms)
-
-    # Step 2: Classify overlapping user speech into short backchannels vs. true barge-ins,
-    # and measure turn-handoff V2V latency only on non-backchannel user turns.
-    user_ends = []
-    barge_in_stop_ms: list[float] = []
-    backchannel_count = 0
-    backchannel_false_stops = 0
-
-    for user_start_ms, user_end_ms in user_segments:
-        utterance_ms = user_end_ms - user_start_ms
-        overlapping_agent_ends = [
-            agent_end_ms
-            for agent_start_ms, agent_end_ms in agent_segments
-            if agent_start_ms &lt; user_start_ms &lt; agent_end_ms
-        ]
-
-        is_backchannel = bool(overlapping_agent_ends) and (150.0 &lt;= utterance_ms &lt;= 300.0)
-        is_true_barge_in = bool(overlapping_agent_ends) and (utterance_ms &gt;= 400.0)
-
-        if is_backchannel:
-            backchannel_count += 1
-            remaining_agent_ms = overlapping_agent_ends[0] - user_start_ms
-            if remaining_agent_ms &lt; 400.0:
-                backchannel_false_stops += 1
-            continue
-
-        if is_true_barge_in:
-            stop_delay_ms = max(0.0, overlapping_agent_ends[0] - user_start_ms)
-            barge_in_stop_ms.append(stop_delay_ms)
-
-        user_ends.append(user_end_ms)
-
-    handoff = handoff_gate(user_ends, [start for start, _ in agent_segments])
-
-    # Step 3: use only independently annotated far-end solo windows.
-    solo = agent_active &amp; _window_mask(len(agent_db), hop_ms, solo_windows_ms or [])
-    erle_db = playback_ratio_db = None
-    if np.any(solo):
-        samples = wav[:len(solo) * hop_samples].reshape(-1, hop_samples, 2)[solo]
-        residual, playback = (np.mean(samples[..., ch]**2) for ch in (0, 1))
-        if residual &gt; 0 and playback &gt; 0:
-            playback_ratio_db = float(10 * np.log10(playback / residual))
-            if pre_aec_echo is not None:
-                ref = np.asarray(pre_aec_echo, dtype=np.float64)
-                if ref.shape != (len(wav),) or not np.isfinite(ref).all():
-                    raise ValueError(&quot;Expected aligned pre-AEC microphone echo&quot;)
-                before = ref[:len(solo) * hop_samples].reshape(-1, hop_samples)[solo]
-                power = np.mean(before**2)
-                if power &gt; 0:
-                    erle_db = float(10 * np.log10(power / residual))
-
-    # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
-    valid_usage = isinstance(usage, list) and bool(usage) and all(
-        isinstance(t, dict) and all(type(t.get(k)) is int and t[k] &gt;= 0
-                                   for k in (&quot;prompt_tokens&quot;, &quot;cached_tokens&quot;, &quot;output_tokens&quot;))
-        and t[&quot;cached_tokens&quot;] &lt;= t[&quot;prompt_tokens&quot;] for t in usage
-    )
-    cache_hit_ratio = cost_per_min_usd = None
-    if valid_usage:
-        prompt = sum(t[&quot;prompt_tokens&quot;] for t in usage)
-        cached = sum(t[&quot;cached_tokens&quot;] for t in usage)
-        output = sum(t[&quot;output_tokens&quot;] for t in usage)
-        if prompt:
-            cache_hit_ratio = cached / prompt
-            cost_per_min_usd = ((prompt - cached) * price_in_per_m + cached * price_cache_per_m
-                                + output * price_out_per_m) / (1e6 * minutes)
-
-    # Step 5: a missing probe cannot pass a release gate.
-    stop_p95 = (float(np.percentile(barge_in_stop_ms, 95, method=&quot;linear&quot;))
-                if barge_in_stop_ms else None)
-    fir = backchannel_false_stops / backchannel_count if backchannel_count else None
-    gates = {
-        &quot;handoff&quot;: handoff[&quot;passed&quot;],
-        &quot;barge&quot;: None if stop_p95 is None else stop_p95 &lt;= 250,
-        &quot;backchannel&quot;: None if fir is None else fir &lt; 0.05,
-        &quot;aec&quot;: None if erle_db is None else erle_db &gt;= 20,
-        &quot;cache&quot;: None if cache_hit_ratio is None else cache_hit_ratio &gt;= 0.80,
-    }
-    passed = all(value is True for value in gates.values())
-    return {
-        &quot;handoff&quot;: handoff, &quot;v2v_ms&quot;: handoff[&quot;v2v_ms&quot;], &quot;gates&quot;: gates,
-        &quot;barge_count&quot;: len(barge_in_stop_ms), &quot;backchannel_count&quot;: backchannel_count,
-        &quot;barge_stop_p95_ms&quot;: None if stop_p95 is None else round(stop_p95, 1),
-        &quot;backchannel_fir&quot;: None if fir is None else round(fir, 4),
-        &quot;playback_residual_db&quot;: None if playback_ratio_db is None else round(playback_ratio_db, 2),
-        &quot;erle_db&quot;: None if erle_db is None else round(erle_db, 2),
-        &quot;cache_hit_ratio&quot;: None if cache_hit_ratio is None else round(cache_hit_ratio, 4),
-        &quot;cost_per_min_usd&quot;: None if cost_per_min_usd is None else round(cost_per_min_usd, 4),
-        &quot;passed&quot;: passed,
-    }
-
-
-def demo_samples(sample_rate: int = 16000):
-    &quot;&quot;&quot;Generate a deterministic 6 s stereo call WAV on CPU for zero-API-key QA verification.&quot;&quot;&quot;
-    n_samples = int(6.0 * sample_rate)
-    t_sec = np.arange(n_samples, dtype=np.float64) / sample_rate
-    stereo = np.zeros((n_samples, 2), dtype=np.float64)
-
-    def add_tone(ch: int, start_s: float, end_s: float, freq_hz: float, amp: float) -&gt; None:
-        sl = slice(int(start_s * sample_rate), int(end_s * sample_rate))
-        stereo[sl, ch] += amp * np.sin(2.0 * np.pi * freq_hz * t_sec[sl])
-
-    # Turn 1: user speaks [0.20, 1.20]s -&gt; agent replies [1.46, 2.80]s (V2V = 260 ms)
-    add_tone(0, 0.20, 1.20, 320.0, 0.25)
-    add_tone(1, 1.46, 2.80, 440.0, 0.25)
-    # Pre-AEC mic echo amplitude 0.096, post-AEC 0.008. No live device here.
-    add_tone(0, 1.46, 2.80, 440.0, 0.008)
-    # Short backchannel &quot;uh-huh&quot; [2.00, 2.22]s (220 ms); agent keeps talking until 2.80s
-    add_tone(0, 2.00, 2.22, 300.0, 0.25)
-    # Turn 2: agent speaks [3.20, 4.16]s, user barges in [4.00, 4.70]s -&gt; agent stops in 160 ms
-    add_tone(1, 3.20, 4.16, 440.0, 0.25)
-    add_tone(0, 4.00, 4.70, 340.0, 0.25)
-    # Post-barge-in reply [4.94, 5.60]s (V2V = 240 ms)
-    add_tone(1, 4.94, 5.60, 440.0, 0.25)
-
-    pre_aec = 0.096 * np.sin(2 * np.pi * 440 * t_sec)
-    return stereo, pre_aec, [(1500.0, 1960.0), (2300.0, 2760.0)]
-
-
-def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000):
-    stereo, _, windows = demo_samples(sample_rate)
-    _write_stereo_pcm16(wav_path, stereo, sample_rate)
-    return windows
-
-
-if __name__ == &quot;__main__&quot;:
-    demo_usage = [
-        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
-        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
-        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
-    ]
-    stereo, before, windows = demo_samples()
-    report = audit_samples(stereo, 16000, demo_usage, 1.0, windows, pre_aec_echo=before)
-    report[&quot;validation&quot;] = {
-        &quot;simulation&quot;: {&quot;passed&quot;: report[&quot;passed&quot;], &quot;source&quot;: &quot;demo_samples&quot;,
-                       &quot;device&quot;: &quot;CPU&quot;, &quot;sample_rate&quot;: 16000, &quot;clock&quot;: &quot;sample index&quot;,
-                       &quot;warmup&quot;: &quot;none&quot;, &quot;network&quot;: &quot;none&quot;,
-                       &quot;faults&quot;: sum(v is False for v in report[&quot;gates&quot;].values())},
-        &quot;hardware_playback&quot;: &quot;unverified&quot;, &quot;human_conversation&quot;: &quot;unverified&quot;,
-        &quot;assistive_technology&quot;: &quot;unverified&quot;,
-    }
-    assert report[&quot;passed&quot;] is True
-    assert not handoff_gate([1000, 4000], [1200, 6520])[&quot;passed&quot;]
-    assert not audit_samples(stereo, 16000, demo_usage, 1.0, windows)[&quot;passed&quot;]
-    print(json.dumps(report, indent=2))
-</code></pre>
-<blockquote>
-<p><strong>Overlap <code>300–400 ms</code> Dead Zone</strong>: Inside <code>audit_samples</code>, overlapping user speech strictly between <code>300 ms</code> and <code>400 ms</code> triggers neither <code>is_backchannel</code> (<code>150–300 ms</code>) nor <code>is_true_barge_in</code> (<code>&gt;= 400 ms</code>), so it is omitted from backchannel FIR and barge-in stop-delay aggregates, yet still appends to <code>user_ends</code> and demands a fresh reply in <code>handoff_gate</code>. Production QA harnesses should log this grey zone separately with explicit intent labels rather than relying on duration thresholds alone.</p>
-</blockquote>
-<p>Wire this auditor into a 4-tier QA pyramid:</p>
-<ul>
-<li><strong>Tier 1 (PR, <code>&lt; 30 s</code>)</strong>: Unit-test rollback and <code>GenerationFence</code>; <strong>Tier 2 (nightly)</strong>: run fixed bilingual WAV fixtures with local Kokoro/Moonshine and <code>pytest-timeout</code>.</li>
-<li><strong>Tier 3 (pre-release)</strong>: Inject <code>tc netem</code> 2–5% loss on split backchannel vs barge-in suites; <strong>Tier 4 (prod)</strong>: align edge stereo recordings, OTel spans, and <code>cached_tokens</code> invoices.</li>
-</ul>
-<h3 id="sec-2-5">2.5 Tier-0 Zero-API-Key Local Dry-Run Harness (Workshop 1 CPU Verification)</h3>
-<p>Without paid cloud keys (Daily, Deepgram, OpenAI, or Cartesia), save <code>tier0_ws1_dry_run.py</code> below and run <code>.venv/bin/python tier0_ws1_dry_run.py</code> on CPU.</p>
-<p>This CPU fixture covers mock heartbeats, rollback at 900 ms and generation fencing. Run §2.4 separately for stereo QA. The fixture expects one event per interruption. Deduplicate retries by event ID before calling the handler. A second call advances the generation even when the history has already been truncated.</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy).&quot;&quot;&quot;
-from __future__ import annotations
-
-import asyncio
-from dataclasses import dataclass, field
-import json
-from typing import Any
-
-
-@dataclass
-class LocalGenerationFence:
-    gen: int = 0
-
-    def bump(self) -&gt; int:
-        self.gen += 1
-        return self.gen
-
-
-@dataclass
-class LocalPhantomRollback:
-    history: list[dict[str, Any]] = field(default_factory=list)
-    active: dict[str, Any] | None = None
-    generation_id: int = 0
-
-    def start_turn(self, item_id: str, text: str, total_ms: int) -&gt; None:
-        self.active = {&quot;id&quot;: item_id, &quot;text&quot;: text, &quot;ms&quot;: max(1, total_ms), &quot;cut&quot;: False}
-        self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
-
-    def on_barge_in(self, played_ms: int) -&gt; dict[str, Any] | None:
-        self.generation_id += 1
-        if not self.active or self.active[&quot;cut&quot;]:
-            return None
-        clamped_ms = max(0, min(played_ms, self.active[&quot;ms&quot;]))
-        self.active[&quot;cut&quot;] = True
-        keep = int(round(len(self.active[&quot;text&quot;]) * (clamped_ms / float(self.active[&quot;ms&quot;]))))
-        spoken = self.active[&quot;text&quot;][:keep].rstrip()
-        if keep &lt; len(self.active[&quot;text&quot;]):
-            spoken = f&quot;{spoken} [interrupted at {clamped_ms} ms]&quot;.strip()
-        for msg in reversed(self.history):
-            if msg.get(&quot;item_id&quot;) == self.active[&quot;id&quot;]:
-                msg[&quot;content&quot;] = spoken
-                break
-        return {
-            &quot;type&quot;: &quot;conversation.item.truncate&quot;,
-            &quot;item_id&quot;: self.active[&quot;id&quot;],
-            &quot;content_index&quot;: 0,
-            &quot;audio_end_ms&quot;: clamped_ms,
-        }
-
-
-class LocalMockMCPBridge:
-    &quot;&quot;&quot;In-process async mirror of NonBlockingMCPBridge for zero-API-key CPU dry runs.&quot;&quot;&quot;
-
-    def __init__(self, fence: LocalGenerationFence, rollback: LocalPhantomRollback) -&gt; None:
-        self.fence = fence
-        self.rollback = rollback
-        self.spoken_fillers: list[str] = []
-
-    def on_user_barge_in(self, played_ms: int) -&gt; tuple[int, dict[str, Any] | None]:
-        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
-        new_gen = self.fence.bump()
-        self.rollback.generation_id = new_gen
-        return new_gen, truncate_event
-
-    async def _mock_remote_tool(self, order_id: str, delay_s: float) -&gt; str:
-        await asyncio.sleep(delay_s)
-        return f&quot;order={order_id}, status=out_for_delivery, eta_min=18&quot;
-
-    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
-        # Compressed timings for sub-second dry run (production uses 0.35 s / 3.0 s).
-        for wait_s, filler in ((0.04, &quot;Checking now.&quot;), (0.18, &quot;Still fetching.&quot;)):
-            await asyncio.sleep(wait_s)
-            if not tool_task.done() and call_gen == self.fence.gen:
-                self.spoken_fillers.append(filler)
-
-    async def call_order_tool(self, order_id: str, delay_s: float) -&gt; dict[str, str]:
-        call_gen = self.fence.gen
-        tool_task = asyncio.create_task(self._mock_remote_tool(order_id, delay_s))
-        hb_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
-        try:
-            data = await asyncio.wait_for(tool_task, timeout=2.0)
-        finally:
-            hb_task.cancel()
-        still_current = call_gen == self.fence.gen
-        return {
-            &quot;status&quot;: &quot;ok&quot; if still_current else &quot;superseded&quot;,
-            &quot;data&quot;: data if still_current else &quot;&quot;,
-        }
-
-
-async def run_workshop1_dry_run() -&gt; dict[str, Any]:
-    fence = LocalGenerationFence()
-    rollback = LocalPhantomRollback()
-    bridge = LocalMockMCPBridge(fence, rollback)
-
-    # 1) Start a 6000 ms assistant response while launching a slow 0.16 s Remote MCP query.
-    rollback.start_turn(
-        item_id=&quot;turn_001&quot;,
-        text=&quot;Your order 42 is out for delivery and should arrive by five o'clock today.&quot;,
-        total_ms=6000,
-    )
-    stale_call = asyncio.create_task(bridge.call_order_tool(order_id=&quot;42&quot;, delay_s=0.16))
-
-    # 2) After 0.08 s (heartbeat already spoken), user barges in at client played_ms=900.
-    await asyncio.sleep(0.08)
-    new_gen, truncate_event = bridge.on_user_barge_in(played_ms=900)
-    stale_result = await stale_call
-
-    # 3) Next user request executes on the fresh generation epoch and succeeds cleanly.
-    fresh_result = await bridge.call_order_tool(order_id=&quot;99&quot;, delay_s=0.02)
-
-    assert &quot;Checking now.&quot; in bridge.spoken_fillers
-    assert truncate_event is not None and truncate_event[&quot;audio_end_ms&quot;] == 900
-    assert stale_result == {&quot;status&quot;: &quot;superseded&quot;, &quot;data&quot;: &quot;&quot;}
-    assert fresh_result[&quot;status&quot;] == &quot;ok&quot; and &quot;order=99&quot; in fresh_result[&quot;data&quot;]
-
-    return {
-        &quot;fillers_emitted&quot;: bridge.spoken_fillers,
-        &quot;barge_in_generation&quot;: new_gen,
-        &quot;truncate_event&quot;: truncate_event,
-        &quot;trimmed_history&quot;: rollback.history[-1][&quot;content&quot;],
-        &quot;stale_mcp_result&quot;: stale_result,
-        &quot;fresh_mcp_result&quot;: fresh_result,
-        &quot;dry_run_passed&quot;: True,
-    }
-
-
-if __name__ == &quot;__main__&quot;:
-    summary = asyncio.run(run_workshop1_dry_run())
-    print(json.dumps(summary, indent=2))
-</code></pre>
-<blockquote>
-<p><strong>Workshop 1 Common Failure Triage (If X Fails → Check Y)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
+<h2 id="sec-2">2. Four Workshops: Module Contracts &amp; Verified Baselines</h2>
+<h3 id="sec-2-1">2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent &amp; Async MCP (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Silero VAD MIT, Smart-Turn v3 BSD-2-Clause, MCP MIT) gated on four production SLOs: stereo V2V <code>p50 &lt;= 320 ms</code> / <code>p95 &lt;= 400 ms</code> / <code>p99 &lt;= 550 ms</code>, barge-in stop <code>p95 &lt;= 250 ms</code>, backchannel false interruption <code>&lt; 5%</code>, far-end single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix cache hit <code>&gt;= 80%</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">If X Fails</th>
-<th scope="col" style="text-align: left;">Check Y (First Diagnostics &amp; Immediate Fix)</th>
+<th scope="col" style="text-align: left;">Module File</th>
+<th scope="col" style="text-align: left;">Core Responsibility &amp; Engineering Contract</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">MCP connection refused or returns <code>"timeout"</code></td>
-<td style="text-align: left;">Verify Terminal 1 is running the local MCP server and <code>MCP_SERVER_URL</code> in <code>.env</code> includes the <code>/mcp</code> suffix; probe with <code>curl</code> before raising <code>timeout</code></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/rollback.py"><code>rollback.py</code></a></td>
+<td style="text-align: left;">Truncates unplayed phantom context using TTS word timestamps (<code>WordTiming</code>); deduplicates retries by <code>event_id</code>; rejects <code>float</code> or <code>bool</code> <code>played_ms</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Assistant self-interrupts at 200 ms with <code>erle_db &lt; 20 dB</code></td>
-<td style="text-align: left;">Browser WebAudio bypassed AEC3 (Chromium Bug 687574); add the hidden <code>&lt;audio&gt;</code> sink per <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3, or test on headphones first</td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/mcp_server_fixture.py"><code>mcp_server_fixture.py</code></a></td>
+<td style="text-align: left;">Standalone loopback order-lookup server from <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2 bound to <code>http://127.0.0.1:&lt;port&gt;/mcp</code> with zero-dependency JSON-RPC 2.0 and optional <code>FastMCP</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>backchannel_fir &gt;= 0.05</code> ("uh-huh" stops playback)</td>
-<td style="text-align: left;">Check whether <code>SileroVADAnalyzer</code> <code>stop_secs</code> was tuned too high or <code>LocalSmartTurnAnalyzerV3</code> semantic turn-stop strategy was omitted; see Schmitt hysteresis bounds in <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py"><code>duplex_pipeline.py</code></a></td>
+<td style="text-align: left;">Decoupled dual-processor topology: upstream <code>BargeInFenceProcessor</code> intercepts <code>InterruptionFrame</code> and stale fillers; downstream <code>AssistantTurnAssembler</code> aggregates <code>LLMTextFrame</code> with a unique <code>item_id</code></td>
 </tr>
 <tr>
-<td style="text-align: left;">Next turn claims unspoken text or plays stale MCP output</td>
-<td style="text-align: left;">Confirm <code>BargeInFenceProcessor</code> and a downstream <code>LLMTextFrame</code> response assembler bind matching <code>item_id</code>s, pass client <code>played_ms</code> (or word-level TTS timestamps) to <code>on_user_barge_in</code>, and increment <code>fence.gen</code></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/stereo_forensics.py"><code>stereo_forensics.py</code></a></td>
+<td style="text-align: left;">Aligns <code>zh_female_clean.wav</code> and <code>en_female_clean.wav</code> on one 16 kHz clock; logs <code>300–400 ms</code> grey-zone overlaps to JSON; blocks when $\mathrm{ERLE} \lt  20\ \mathrm{dB}$ or <code>pre_aec_echo</code> is missing</td>
 </tr>
 <tr>
-<td style="text-align: left;">Multi-turn bill spikes with <code>cache_hit_ratio &lt; 0.80</code></td>
-<td style="text-align: left;">Check whether <code>STATIC_PROMPT</code> interpolates timestamps or dynamic state per turn, busting prefix caching into $O(K^2)$ full-price re-billing</td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/run_agent.py"><code>run_agent.py</code></a> / <a href="../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py"><code>test_ws01_smoke.py</code></a></td>
+<td style="text-align: left;">Supports <code>--mode cpu-offline | local-open | cloud-pipecat</code> plus 5 smoke tests</td>
 </tr>
 </tbody>
 </table></div>
-</blockquote>
-<h3 id="sec-2-6">2.6 Workshop 1 Output Interpretation &amp; Step-by-Step Debugging Probes</h3>
-<p>Reading four key JSON numbers tells you immediately whether a failure sits in acoustics, interruption fencing, or billing:</p>
+<figure id="fig-159" class="book-figure"><a class="figure-original" href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" title="Open full-size figure"><img loading="lazy" alt="VAD Schmitt hysteresis and dual-threshold feasible region" src="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>VAD Schmitt hysteresis and dual-threshold feasible region</figcaption></figure>
 <ul>
-<li><strong><code>v2v_ms</code> percentiles (<code>p50=250.0</code>, <code>p95=259.0</code>, <code>p99=259.8</code>)</strong>: The synthetic fixture holds two non-backchannel handoffs (<code>260 ms</code> and <code>240 ms</code>), linearly interpolated inside thresholds; two samples cannot bound production tail latency, so <code>validation.human_conversation</code> remains <code>"unverified"</code>.</li>
-<li><strong><code>erle_db = 21.58</code> vs <code>playback_residual_db = 29.9</code></strong>: The former compares pre- vs post-AEC echo on the same microphone (<code>0.096</code> vs <code>0.008</code>, i.e., $20\log_{10} 12$); the latter includes acoustic path loss (<code>0.25</code> playback vs <code>0.008</code> residual). Omitting <code>pre_aec_echo</code> leaves <code>erle_db</code> as <code>null</code> and fails the gate.</li>
-<li><strong><code>barge_in_generation = 1</code> and <code>cost_per_min_usd = 0.0608</code></strong>: The epoch bump proves the stale MCP reply returned <code>status="superseded"</code>; the spend reflects an <code>88%</code> prefix-cache hit across <code>9000</code> prompt tokens.</li>
+<li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Three streamed chunks assemble into 18 words and truncate cleanly at <code>played_ms = 900</code> (5 words kept, phantom ratio <code>0.7222</code>), while duplicate <code>event_id</code> keeps <code>barge_in_generation = 1</code>. A slow lookup emits <code>"Checking now."</code> before being marked <code>status = "superseded"</code>, and the fresh turn returns <code>status = "ok"</code>. Stereo forensics on real WAVs measure <code>erle_db = 22.18</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>cache_hit_ratio = 0.88</code>, and <code>grey_zone_count = 1</code>; injecting high echo trips <code>aec_gate = false</code>.</li>
+<li><strong>Epistemic boundary &amp; client AEC</strong>: Offline reports keep <code>hardware_playback</code>, <code>human_conversation</code>, and <code>assistive_technology</code> marked <code>"unverified"</code>. On real browsers, route playback via <code>MediaStreamAudioDestinationNode</code> to an unmuted hidden <code>&lt;audio&gt;</code> element per <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 (Chromium Bug 687574); on iOS use <code>.playAndRecord</code> + <code>.voiceChat</code> with a <code>1.5 s</code> ramp; recalibrate VAD on 8 kHz Bluetooth HFP.</li>
+<li><strong>Tier 1/2 live upgrade</strong>: Install <code>pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0</code> and <code>mcp==1.27.0</code> in an isolated <code>uv</code> venv, populate <code>.env</code>, and verify with <code>run_agent.py --mode cloud-pipecat</code>.</li>
 </ul>
-<p>When debugging a failure, start with three minimal inspection probes before touching any threshold:</p>
-<ol>
-<li><strong>Inspect missing handoffs or the <code>300–400 ms</code> grey zone</strong>: If <code>handoff_gate</code> reports <code>missing &gt; 0</code> or <code>late &gt; 0</code>, print <code>user_segments</code>, <code>agent_segments</code>, and any overlap strictly inside <code>(300, 400)</code> ms inside <code>audit_samples</code> to separate dropped replies from the duration-heuristic dead zone.</li>
-<li><strong>Check <code>played_ms</code> strict type validation</strong>: In <code>BargeInFenceProcessor.process_frame</code>, verify <code>type(played_ms) is int</code>; passing a <code>float</code> (like <code>325.0</code>) or <code>bool</code> triggers the fail-safe path that bumps <code>fence.gen</code> to block tools without editing context history.</li>
-<li><strong>Check retry idempotency on <code>fence.gen</code></strong>: Call <code>bridge.on_user_barge_in(900)</code> twice in <code>tier0_ws1_dry_run.py</code> and confirm <code>fence.gen</code> increments on every call; production handlers must deduplicate retries by event ID upstream.</li>
-</ol>
-<hr />
-<h2 id="sec-3">3. Workshop 2: Bilingual Curation, Omni LoRA SFT &amp; Quantized Serving</h2>
-<blockquote>
-<p><strong>Workshop 2 Pre-Flight &amp; Expected PASS Output</strong></p>
-<ul>
-<li><strong>Tier 0 Zero-GPU Dry Run (Recommended First Step, <code>&lt; 1 min</code>)</strong>: Run §3.1 curation &amp; 4-layer license gate, §3.2 bilingual MER retention validator, and §3.3 Four Red Lines automated auditor directly in the root <code>.venv</code> to confirm data and compliance gates first.</li>
-<li><strong>Tier 1/2 Single/Multi-GPU Fine-Tuning Pre-Flight</strong>: Install §3.2 dependencies (<code>torch&gt;=2.5</code>, <code>ms-swift</code>, <code>qwen-omni-utils</code>) in an isolated <code>uv</code> venv, confirm <code>&gt;= 24 GiB</code> VRAM and <code>&gt;= 25 GiB</code> disk cache, and always set <code>ENABLE_AUDIO_OUTPUT=0</code>.</li>
-<li><strong>Expected PASS Outputs (Verified Tier-0 Baselines)</strong>:</li>
-<li>§3.1 curation &amp; license gate: <code>curation_stats = {"kept": 2, "quality": 1, "license": 1, "eval_leak": 1, "dup": 1}</code>, <code>jsonl_lines = 2</code>;</li>
-<li>§3.2 bilingual MER retention: <code>base_mer = 0.2105</code> drops to <code>sft_mer = 0.0</code>, <code>text_drop_pp = 0.8</code> (<code>&lt;= 1.5 pp</code>), <code>sft_passed = true</code>;</li>
-<li>§3.3 Four Red Lines + Gate 5: <code>passing_candidate.approved = true</code> (<code>rtf_hop = 0.525</code>, <code>ser_drop_pp = 1.2</code>, <code>si_sdr_drop_db = 0.8</code>), <code>blocked_candidate.approved = false</code> (flags <code>rl4_artifact_probes</code> and <code>gate5_compliance</code>).</li>
-</ul>
-</blockquote>
-<p>The goal is to retain 500 Mandarin and English clips after cleaning, deduplication and authorization checks. Allow for rejections when preparing candidates. The example uses six simulated records and keeps two. The <code>limit=500</code> argument caps the output count. Before §3.2, prepare both training manifests from independently reviewed data and verify the counts and audio paths.</p>
-<h3 id="sec-3-1">3.1 Bilingual Curation, Acoustic MinHash and Four-Layer License Checks (Target of 500 Retained Clips, <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Following <code>Ch 11</code> (<a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>) and Ch 12 <code>E12-04</code>/<code>E12-05</code>, prepare and check each record as follows.</p>
-<ul>
-<li><strong>Segmentation</strong>: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via <code>silero-vad</code> (MIT) plus <code>pyannote/speaker-diarization-3.1</code> (MIT) or <code>Streaming Sortformer v2</code> (CC-BY-4.0, <code>arXiv:2507.18446</code>).</li>
-<li><strong>ASR Alignment</strong>: Transcribe with <code>Qwen3-ASR-1.7B</code> (Apache-2.0, <code>arXiv:2601.21337</code>) or <code>faster-whisper</code> (MIT), dropping repetition loops.</li>
-<li><strong>Quality Gate</strong>: Enforce <code>DNSMOS OVRL &gt;= 3.0</code>, <code>SNR &gt;= 15 dB</code>, and clipping <code>&lt; 0.1%</code>.</li>
-<li><strong>Candidate retrieval</strong>. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with <code>build_index</code>. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall; see LSH S-curve and collapse in <a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>.</li>
-<li><strong>Coverage</strong>. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.</li>
-<li><strong>Ingestion and dependency checks</strong>. Keep <code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>) separate from original <code>Emilia</code>. Check the four fields from §11.2.2 against a reviewed record. The fixture below recognizes one fictitious permission ID and one matching set of metadata. For actual data, check scope, expiry and withdrawal for each clip independently. Audit code dependencies such as <code>Seed-VC</code> (<code>arXiv:2411.09943</code>) separately in the §3.3 SBOM. The example writes JSONL only.</li>
-</ul>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
-from __future__ import annotations
-
-import hashlib
-import json
-from pathlib import Path
-import tempfile
-from typing import Any
-
-import numpy as np
-
-# Fictional reviewed record for this dry run only. Load a trusted register in production.
-REVIEWED = {
-    &quot;demo-consent-001&quot;: {&quot;code&quot;: &quot;Apache-2.0&quot;, &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
-                         &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;},
-}
-
-
-def grams(tokens):
-    if len(tokens) &lt; 4:
-        raise ValueError(&quot;Expected at least four acoustic tokens&quot;)
-    return frozenset(tuple(tokens[i:i + 4]) for i in range(len(tokens) - 3))
-
-
-def clip_ok(rec):
-    n, clipped = rec.get(&quot;sample_count&quot;), rec.get(&quot;clipped_count&quot;)
-    return (type(n) is int and type(clipped) is int and
-            0 &lt;= clipped &lt;= n and 1000 * clipped &lt; n)
-
-
-def near(a, b):
-    # Exact Jaccard &gt;= 3/4 for this exercise, independent of the LSH knee.
-    return 4 * len(a &amp; b) &gt;= 3 * len(a | b)
-
-
-def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -&gt; np.ndarray:
-    shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
-    sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
-    for shingle in shingles:
-        raw = &quot;,&quot;.join(map(str, shingle)).encode(&quot;utf-8&quot;)
-        h0 = int.from_bytes(hashlib.blake2b(raw, digest_size=8).digest(), &quot;little&quot;)
-        for perm_idx in range(num_perm):
-            mixed = (h0 * (6364136223846793005 + 2 * perm_idx) + 1442695040888963407) &amp; ((1 &lt;&lt; 64) - 1)
-            val = np.uint64(mixed)
-            if val &lt; sig[perm_idx]:
-                sig[perm_idx] = val
-    return sig
-
-
-def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -&gt; list[tuple[int, bytes]]:
-    return [(band, sig[band * rows : (band + 1) * rows].astype(&quot;&lt;u8&quot;).tobytes()) for band in range(bands)]
-
-
-def build_index(sequences):
-    index = {}
-    for tokens in sequences:
-        group = grams(tokens)
-        for key in lsh_keys(minhash_sig(tokens)):
-            index.setdefault(key, set()).add(group)
-    return index
-
-
-def confirmed(keys, group, index):
-    return any(near(group, other) for key in keys for other in index.get(key, ()))
-
-
-def recall_probe(reference, probes):
-    index = build_index([reference])
-    actual, missed = 0, []
-    for pos, tokens in enumerate(probes):
-        if near(grams(reference), grams(tokens)):
-            actual += 1
-            if not confirmed(lsh_keys(minhash_sig(tokens)), grams(tokens), index):
-                missed.append(pos)
-    return {&quot;actual&quot;: actual, &quot;missed&quot;: missed}
-
-
-def license_violations(layers: object) -&gt; list[str]:
-    if not isinstance(layers, dict):
-        return [&quot;license_layers&quot;]
-    proof = layers.get(&quot;consent_proof&quot;)
-    if not isinstance(proof, str) or proof not in REVIEWED:
-        return [&quot;consent_proof&quot;]
-    expected = REVIEWED[proof]
-    bad = [key for key, value in expected.items() if layers.get(key) != value]
-    if layers.keys() - expected.keys() - {&quot;consent_proof&quot;}:
-        bad.append(&quot;unexpected field&quot;)
-    return bad
-
-
-def curate_manifest(
-    records: list[dict[str, Any]],
-    eval_bands: dict[tuple[int, bytes], set] | set[tuple[int, bytes]],
-    out_jsonl: Path,
-    limit: int = 500,
-) -&gt; dict[str, int]:
-    if isinstance(eval_bands, set):
-        if eval_bands:
-            raise ValueError(&quot;Bare keys cannot verify similarity; use build_index(tokens)&quot;)
-        eval_bands = {}
-    seen_bands = {}
-    kept_lines: list[str] = []
-    stats = {&quot;kept&quot;: 0, &quot;quality&quot;: 0, &quot;license&quot;: 0, &quot;eval_leak&quot;: 0, &quot;dup&quot;: 0}
-    for rec in records:
-        if len(kept_lines) &gt;= limit:
-            break
-        quality_ok = 3.0 &lt;= rec[&quot;duration_s&quot;] &lt;= 30.0 and rec[&quot;dnsmos_ovrl&quot;] &gt;= 3.0 and rec[&quot;snr_db&quot;] &gt;= 15.0
-        if not quality_ok or not clip_ok(rec):
-            stats[&quot;quality&quot;] += 1
-            continue
-        if license_violations(rec.get(&quot;license_layers&quot;)):
-            stats[&quot;license&quot;] += 1
-            continue
-        keys = lsh_keys(minhash_sig(rec[&quot;acoustic_tokens&quot;]))
-        group = grams(rec[&quot;acoustic_tokens&quot;])
-        if confirmed(keys, group, eval_bands):
-            stats[&quot;eval_leak&quot;] += 1
-            continue
-        if confirmed(keys, group, seen_bands):
-            stats[&quot;dup&quot;] += 1
-            continue
-        for key in keys:
-            seen_bands.setdefault(key, set()).add(group)
-        kept_lines.append(
-            json.dumps(
-                {
-                    &quot;messages&quot;: [
-                        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe and summarize intent.&quot;},
-                        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: rec[&quot;transcript&quot;]},
-                    ],
-                    &quot;audios&quot;: [rec[&quot;wav_path&quot;]],
-                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;],
-                             &quot;license_layers&quot;: rec[&quot;license_layers&quot;]},
-                },
-                ensure_ascii=False,
-            )
-        )
-        stats[&quot;kept&quot;] += 1
-    out_jsonl.parent.mkdir(parents=True, exist_ok=True)
-    out_jsonl.write_text(&quot;\n&quot;.join(kept_lines) + (&quot;\n&quot; if kept_lines else &quot;&quot;), encoding=&quot;utf-8&quot;)
-    return stats
-
-
-if __name__ == &quot;__main__&quot;:
-    clean_lic = {
-        &quot;code&quot;: &quot;Apache-2.0&quot;,
-        &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;,
-        &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;,
-        &quot;consent_proof&quot;: &quot;demo-consent-001&quot;,
-    }
-    nc_lic = dict(clean_lic, raw_audio_split=&quot;CC-BY-NC-4.0&quot;)
-    eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
-    eval_index = build_index([eval_tokens])
-    a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
-    probe = recall_probe(a, [a[:-1] + [88], a[:-1] + [101]])
-    assert probe == {&quot;actual&quot;: 2, &quot;missed&quot;: [1]}
-
-    demo_records = [
-        {
-            &quot;clip_id&quot;: &quot;zh_001&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/zh_001.wav&quot;,
-            &quot;sample_count&quot;: 83200, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
-            &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;en_002&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/en_002.wav&quot;,
-            &quot;sample_count&quot;: 76800, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 4.8, &quot;dnsmos_ovrl&quot;: 3.8, &quot;snr_db&quot;: 24.5,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [31, 32, 33, 34, 35, 36, 37, 38],
-            &quot;transcript&quot;: &quot;Please schedule a callback tomorrow at ten.&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;low_snr_003&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/low_003.wav&quot;,
-            &quot;sample_count&quot;: 96000, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 6.0, &quot;dnsmos_ovrl&quot;: 2.4, &quot;snr_db&quot;: 9.5,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [51, 52, 53, 54, 55, 56, 57, 58],
-            &quot;transcript&quot;: &quot;High-noise rejected clip&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;nc_taint_004&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/nc_004.wav&quot;,
-            &quot;sample_count&quot;: 80000, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.0, &quot;dnsmos_ovrl&quot;: 3.9, &quot;snr_db&quot;: 25.0,
-            &quot;license_layers&quot;: nc_lic, &quot;acoustic_tokens&quot;: [61, 62, 63, 64, 65, 66, 67, 68],
-            &quot;transcript&quot;: &quot;Non-commercial corpus sample&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;eval_leak_005&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/leak_005.wav&quot;,
-            &quot;sample_count&quot;: 88000, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.5, &quot;dnsmos_ovrl&quot;: 3.7, &quot;snr_db&quot;: 23.0,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: list(eval_tokens),
-            &quot;transcript&quot;: &quot;Leaked benchmark utterance&quot;,
-        },
-        {
-            &quot;clip_id&quot;: &quot;dup_006&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/dup_006.wav&quot;,
-            &quot;sample_count&quot;: 83200, &quot;clipped_count&quot;: 0,
-            &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
-            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
-            &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
-        },
-    ]
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        out_path = Path(tmp_dir) / &quot;curated_bilingual.jsonl&quot;
-        summary = curate_manifest(demo_records, eval_index, out_path, limit=500)
-        assert summary == {&quot;kept&quot;: 2, &quot;quality&quot;: 1, &quot;license&quot;: 1, &quot;eval_leak&quot;: 1, &quot;dup&quot;: 1}
-        print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
-</code></pre>
-<h3 id="sec-3-2">3.2 Multi-Stage <code>ms-swift</code> LoRA SFT &amp; Anti-Forgetting Text Replay (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Following the replay example in <code>E12-02</code> and the multi-stream SFT mask in <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png">Figure 166</a>, combine 500 retained clips with 500 authorized text instructions. Uniform sampling gives an expected text example fraction of $\rho_{\mathrm{txt}}=0.50$. Track the fraction of effective tokens separately because examples can differ in length.</p>
-<p>On Apache-2.0 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong> (<code>arXiv:2503.20215</code>), Stage 1 warms up the audio aligner into <code>output/stage1_aligner</code>, and Stage 2 loads that checkpoint directly for joint LoRA SFT.</p>
-<p>For ASR or voice-chat scopes, swap <code>--model</code> to Apache-2.0 <code>Qwen/Qwen3-ASR-1.7B</code> or <code>FunAudioLLM/Fun-Audio-Chat-8B</code> (<code>arXiv:2512.20156</code>). On 24 GiB GPUs or ZeRO-3, set <code>ENABLE_AUDIO_OUTPUT=0</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 to bypass the unused Talker and prevent deadlocks.</p>
-<pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
-# Load Stage 1 audio-aligner warmup checkpoint directly into Stage 2 LoRA SFT
-# (do NOT reload raw Qwen/Qwen2.5-Omni-7B or Stage 1 projector warmup is discarded).
-model: output/stage1_aligner
-tuner_type: lora
-torch_dtype: bfloat16
-dataset: [data/curated_bilingual_500.jsonl, data/commercial_text_replay_500.jsonl]
-split_dataset_ratio: 0.10
-num_train_epochs: 3
-per_device_train_batch_size: 1
-gradient_accumulation_steps: 16
-learning_rate: 1.0e-4
-warmup_ratio: 0.05
-lora_rank: 16
-lora_alpha: 32
-target_modules: all-linear
-freeze_vit: true
-freeze_aligner: false
-gradient_checkpointing: true
-max_length: 2048
-output_dir: output/qwen25_omni_bilingual_lora
-</code></pre>
-<pre><code class="language-bash">mkdir -p ~/omni-capstone/ws2 &amp;&amp; cd ~/omni-capstone/ws2
-uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
-uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.50&quot; \
-               &quot;qwen-omni-utils&gt;=0.0.9&quot; &quot;soundfile&quot; &quot;deepspeed&gt;=0.15&quot; &quot;ms-swift&quot;
-
-# Stage 1: Warm up audio aligner from base model (LLM and vision tower frozen)
-ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --model Qwen/Qwen2.5-Omni-7B \
-  --tuner_type full --dataset data/curated_bilingual_500.jsonl --torch_dtype bfloat16 \
-  --num_train_epochs 1 --freeze_llm true --freeze_vit true --freeze_aligner false \
-  --learning_rate 2e-4 --save_only_model true --output_dir output/stage1_aligner
-
-# Stage 2: Load output/stage1_aligner for joint LoRA SFT + 50% text replay, then merge
-ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --config qwen25_omni_bilingual_lora.yaml
-swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
-  --merge_lora true --output_dir output/qwen25_omni_merged
-</code></pre>
-<blockquote>
-<p><strong>Checkpoint Path Resolution &amp; Talker Re-Assembly Bridge</strong>: First, <code>ms-swift</code> writes checkpoints under versioned subdirectories (<code>output/stage1_aligner/v0-*/checkpoint-N</code>) and does not auto-create <code>checkpoint-best</code>, so resolve or symlink the selected checkpoint explicitly before feeding Stage 2 YAML or <code>swift export --adapters</code>. Second, because Stages 1 and 2 set <code>ENABLE_AUDIO_OUTPUT=0</code>, <code>output/qwen25_omni_merged</code> contains <strong>Thinker weights only</strong> with Talker and Token2Wav shards stripped (see <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4); before serving full speech output via <code>vllm serve --omni</code> in §3.4, re-assemble the untouched Talker and Token2Wav shards from <code>Qwen/Qwen2.5-Omni-7B</code> onto the merged Thinker directory, or launch Thinker-only text serving without <code>--omni</code>.</p>
-</blockquote>
-<p>Verify bilingual MER improvement and text-replay retention (<code>&lt;= 1.5 pp</code> text drop) before auditing:</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Post-SFT bilingual MER &amp; text-replay retention validator.&quot;&quot;&quot;
-from __future__ import annotations
-
-import json
-import re
-from decimal import Decimal
-
-
-def tokenize_bilingual(text: str) -&gt; list[str]:
-    &quot;&quot;&quot;Split CJK characters individually and keep alphanumeric Latin words intact.&quot;&quot;&quot;
-    return re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, text.lower())
-
-
-def levenshtein_distance(ref_tokens: list[str], hyp_tokens: list[str]) -&gt; int:
-    &quot;&quot;&quot;Compute exact token-level edit distance via standard dynamic programming.&quot;&quot;&quot;
-    prev_row = list(range(len(hyp_tokens) + 1))
-    for i, ref_tok in enumerate(ref_tokens, start=1):
-        curr_row = [i] + [0] * len(hyp_tokens)
-        for j, hyp_tok in enumerate(hyp_tokens, start=1):
-            sub_cost = 0 if ref_tok == hyp_tok else 1
-            curr_row[j] = min(
-                prev_row[j] + 1,          # deletion
-                curr_row[j - 1] + 1,      # insertion
-                prev_row[j - 1] + sub_cost,  # substitution / match
-            )
-        prev_row = curr_row
-    return prev_row[-1]
-
-
-def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float | None:
-    total_edits = 0
-    total_ref_tokens = 0
-    for ref_text, hyp_text in pairs:
-        ref_tokens = tokenize_bilingual(ref_text)
-        hyp_tokens = tokenize_bilingual(hyp_text)
-        total_edits += levenshtein_distance(ref_tokens, hyp_tokens)
-        total_ref_tokens += len(ref_tokens)
-    return total_edits / total_ref_tokens if total_ref_tokens else None
-
-
-def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -&gt; bool:
-    if any(v is None for v in (base_mer, sft_mer, base_txt, sft_txt)):
-        return False
-    bm, sm, bt, st = [Decimal(str(x)) for x in (base_mer, sft_mer, base_txt, sft_txt)]
-    return bm - sm &gt;= Decimal(&quot;0.01&quot;) and bt - st &lt;= Decimal(&quot;0.015&quot;)
-
-
-if __name__ == &quot;__main__&quot;:
-    # Unicode escapes exercise CJK character + Latin word tokenization while keeping source ASCII-clean.
-    ref_zh_en_1 = &quot;\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b order 42 \u7684\u72b6\u6001&quot;
-    hyp_zh_en_1 = &quot;\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b older 42 \u7684\u88c5\u6001&quot;
-    ref_zh_en_2 = &quot;\u5f00\u542f prefix cache \u964d\u4f4e\u5ef6\u8fdf&quot;
-    hyp_zh_en_2 = &quot;\u5f00\u542f pre fix cache \u964d\u4f4e\u5ef6\u8fdf&quot;
-    base_pairs = [(ref_zh_en_1, hyp_zh_en_1), (ref_zh_en_2, hyp_zh_en_2)]
-    sft_pairs = [(ref_zh_en_1, ref_zh_en_1), (ref_zh_en_2, ref_zh_en_2)]
-    base_mer = corpus_mer(base_pairs)
-    sft_mer = corpus_mer(sft_pairs)
-    passed = sft_passed(base_mer, sft_mer, base_txt=0.812, sft_txt=0.804)
-    assert passed is True
-    print(
-        json.dumps(
-            {
-                &quot;retention&quot;: {
-                    &quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
-                    &quot;base_mer&quot;: base_mer, &quot;sft_mer&quot;: sft_mer,
-                    &quot;base_txt&quot;: 0.812, &quot;sft_txt&quot;: 0.804,
-                },
-                &quot;base_mer&quot;: round(base_mer, 4),
-                &quot;sft_mer&quot;: round(sft_mer, 4),
-                &quot;text_drop_pp&quot;: round((0.812 - 0.804) * 100.0, 2),
-                &quot;sft_passed&quot;: passed,
-            },
-            indent=2,
-        )
-    )
-</code></pre>
-<h3 id="sec-3-3">3.3 Pre-Launch Four Red Lines &amp; Gate 5 Compliance Automated Audit (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Supply the unrounded <code>retention</code> object from §3.2 to <code>four_red_lines_audit</code>. Pin the candidate (including its baseline and quantization recipe) and suite (including both splits and normalizer) to the same IDs. Here the synthetic 4/19 to 0 case is reused. Rates are fractions, <code>mer_pct</code> is 100 times the final rate. A missing or mismatched record is unverified and blocks approval.</p>
-<p><code>approved</code> covers this workshop. Appendix B §22.4.3 has a separate 1.5 pp SER limit. If both limits apply, check <code>workshop_plus_appendix_ser</code> and assess the other appendix criteria separately, including end-to-end V2V. Missing the appendix pass line alone does not establish a mandatory rejection.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
+<h3 id="sec-2-2">2.2 Workshop 2: Codec Probes, Bilingual MER &amp; Four-Red-Lines CI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 compliance into file-driven CI: real WAV probes and a pinned normalizer write JSON artifacts first, and the auditor validates those files independently with zero hardcoded dummy metrics.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Gate (Canonical Book Order)</th>
-<th scope="col" style="text-align: left;">Required Quantitative Audit</th>
+<th scope="col" style="text-align: left;">Module File</th>
+<th scope="col" style="text-align: left;">Core Responsibility &amp; Engineering Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/mer_normalizer.py"><code>mer_normalizer.py</code></a></td>
+<td style="text-align: left;"><code>PinnedBilingualNormalizer</code> (<code>omni-bilingual-norm-v1.0</code> + SHA-256 fingerprint) applies identical NFKC and contraction rules to reference and hypothesis, outputting MER, CER, WER, and word-level DP diff</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/acoustic_probes.py"><code>acoustic_probes.py</code></a></td>
+<td style="text-align: left;">Reads <code>zh_four_tones.wav</code> and <code>zh_female_clean.wav</code> in pure NumPy to compute Mandarin 4-tone $f_0$ RMSE (cents), 4–8 kHz <code>fricative_keep</code>, and zero-mean SI-SDR (dB)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/redlines_ci.py"><code>redlines_ci.py</code></a></td>
+<td style="text-align: left;"><code>audit_metrics_file()</code> checks Red Lines 1–4 and Gate 5 from measured JSON, reporting both workshop SER <code>&lt;= 2.0 pp</code> and strict App B <code>&lt;= 1.5 pp</code> thresholds and blocking field conflicts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py"><code>run_eval_suite.py</code></a> / <a href="../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py"><code>test_ws02_smoke.py</code></a></td>
+<td style="text-align: left;">Supports <code>--mode cpu-offline</code> measurement and <code>--metrics-json &lt;path&gt;</code> auditing of external runs</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Gate / Evaluation Scope)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Gate</th>
+<th scope="col" style="text-align: left;">Evaluation Scope</th>
 <th scope="col" style="text-align: left;">Production CI Pass Threshold</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Red Line 1 · Blind Paired CMOS</strong> (<code>rl1_blind_cmos</code>)</td>
-<td style="text-align: left;">Reject cross-panel MOS; same-panel blind paired CMOS lower 95% CI</td>
-<td style="text-align: left;"><code>same_panel_blind == True</code> and <code>cmos_ci_low &gt;= -0.05</code></td>
+<td style="text-align: left;"><strong>Red Line 1 · Paired Blind CMOS</strong></td>
+<td style="text-align: left;">Same-panel blind CMOS (no cross-panel absolute MOS)</td>
+<td style="text-align: left;"><code>same_panel_blind == true</code> and <code>cmos_ci_low &gt;= -0.05</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Red Line 2 · Proxy / ASR / MER / Tonal &amp; <code>SIM-o</code></strong> (<code>rl2_proxy_mer_sim_o</code>)</td>
-<td style="text-align: left;">Pinned normalizer bilingual MER, Mandarin 4-tone $f_0$, raw <code>SIM-o</code> (never <code>SIM-r</code>), and judge flip</td>
-<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code> with ≥1 pp gain and ≤1.5 pp text loss, $f_0 \lt  50\ \mathrm{cents}$, <code>sim_o &gt;= 0.75</code>, <code>judge_flip &lt;= 0.15</code></td>
+<td style="text-align: left;"><strong>Red Line 2 · Proxies, MER &amp; <code>SIM-o</code></strong></td>
+<td style="text-align: left;">Pinned bilingual MER, text retention, 4-tone $f_0$, raw <code>SIM-o</code>, judge flip</td>
+<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code> (<code>&gt;= 1 pp</code> gain), text drop <code>&lt;= 1.5 pp</code>, $f_0 \lt  50\ \mathrm{cents}$, <code>sim_o &gt;= 0.75</code>, <code>judge_flip &lt;= 0.15</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Red Line 3 · Hop Streaming RTF &amp; Tail</strong> (<code>rl3_streaming_rtf</code>)</td>
-<td style="text-align: left;">Separate causal/streaming; hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and edge $p95$ TTFA</td>
+<td style="text-align: left;"><strong>Red Line 3 · Hop-Normalized RTF</strong></td>
+<td style="text-align: left;">New-hop $\mathrm{RTF}_{\mathrm{hop}}$ and edge $p95$ TTFA</td>
 <td style="text-align: left;">$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ and <code>ttfa_p95_ms &lt;= 400.0</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Red Line 4 · Quantization &amp; Artifact Probes</strong> (<code>rl4_artifact_probes</code>)</td>
-<td style="text-align: left;">Per lexical-blindspot (<code>2609.26823</code>), <code>T-Mimi</code> (<code>2601.20094</code>), and generative SE artifact bounds <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>, check INT4/INT8 SI-SDR, SER, and fricatives</td>
-<td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code>, <code>si_sdr_drop &lt;= 1.5 dB</code>, fricatives <code>&gt;= 90%</code>, FP16/FP32 tail</td>
+<td style="text-align: left;"><strong>Red Line 4 · Quant &amp; Artifact Probes</strong></td>
+<td style="text-align: left;">Lexical-blindspot SER drop, SI-SDR drop, 4–8 kHz fricatives, vocoder tail</td>
+<td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code> (App B <code>&lt;= 1.5 pp</code>), <code>si_sdr_drop &lt;= 1.5 dB</code>, fricatives <code>&gt;= 90%</code>, tail <code>FP16</code>/<code>FP32</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Gate 5 · 4-Layer License &amp; Watermark</strong> (<code>gate5_compliance</code>)</td>
-<td style="text-align: left;">Four-layer transitive license SBOM against <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> (zero <code>NC</code>/<code>GPL-3.0</code>) + MIT watermark (<code>WavMark</code>/<code>SilentCipher</code>) survival</td>
-<td style="text-align: left;"><code>sbom_violations == []</code> and watermark survives transcoding (EU AI Act Art. 50 / CA SB 1000 / GB 45438-2025; see <code>L29</code>)</td>
+<td style="text-align: left;"><strong>Gate 5 · License &amp; Watermark</strong></td>
+<td style="text-align: left;">Four-layer SBOM vs. <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> &amp; post-codec watermark</td>
+<td style="text-align: left;"><code>sbom_violations == []</code> and <code>watermark_survived == true</code></td>
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor.&quot;&quot;&quot;
-from __future__ import annotations
-
-import json
-import math
-from decimal import Decimal, InvalidOperation
-from typing import Any
-
-
-def retention_gate(m):
-    # Ratios in the input record, percentage points in the policy.
-    rec = m.get(&quot;retention&quot;)
-    if not isinstance(rec, dict):
-        return None
-    for key in (&quot;candidate&quot;, &quot;suite&quot;):
-        if not isinstance(m.get(key), str) or not m[key].strip() or m[key] != rec.get(key):
-            return None
-    try:
-        if any(type(rec[k]) not in (int, float) for k in (&quot;base_mer&quot;, &quot;sft_mer&quot;, &quot;base_txt&quot;, &quot;sft_txt&quot;)):
-            return None
-        bm, sm, bt, st = [Decimal(str(rec[k])) for k in
-                          (&quot;base_mer&quot;, &quot;sft_mer&quot;, &quot;base_txt&quot;, &quot;sft_txt&quot;)]
-        pct = Decimal(str(m[&quot;mer_pct&quot;]))
-        if not all(v.is_finite() for v in (bm, sm, bt, st, pct)):
-            return None
-        if min(bm, sm) &lt; 0 or not (0 &lt;= bt &lt;= 1 and 0 &lt;= st &lt;= 1):
-            return None
-        # Permit only floating conversion noise in the redundant display field.
-        canonical_pct = 100 * sm
-        if abs(pct - canonical_pct) &gt; Decimal(&quot;1e-14&quot;):
-            return None
-        return 100 * (bm - sm) &gt;= 1 and 100 * (bt - st) &lt;= Decimal(&quot;1.5&quot;) and canonical_pct &lt;= 8
-    except (KeyError, InvalidOperation):
-        return None
-
-
-def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
-    limits = {
-        &quot;cmos_ci_low&quot;: (-3, 3), &quot;mer_pct&quot;: (0, math.inf), &quot;tone_f0_cents&quot;: (0, math.inf),
-        &quot;sim_o&quot;: (-1, 1), &quot;judge_flip&quot;: (0, 1), &quot;compute_ms&quot;: (0, math.inf),
-        &quot;hop_ms&quot;: (0, math.inf), &quot;ttfa_p95_ms&quot;: (0, math.inf),
-        &quot;fp16_ser&quot;: (0, 1), &quot;quant_ser&quot;: (0, 1), &quot;fricative_keep&quot;: (0, 1),
-        &quot;fp16_si_sdr_db&quot;: (-math.inf, math.inf), &quot;quant_si_sdr_db&quot;: (-math.inf, math.inf),
-    }
-    invalid = [k for k, (lo, hi) in limits.items()
-               if type(m.get(k)) not in (int, float) or not math.isfinite(m[k])
-               or not lo &lt;= m[k] &lt;= hi or (k == &quot;hop_ms&quot; and m[k] == 0)]
-    invalid.extend(k for k in (&quot;same_panel_blind&quot;, &quot;watermark_survived&quot;, &quot;pinned_normalizer&quot;)
-                   if type(m.get(k)) is not bool)
-    if not isinstance(m.get(&quot;sbom_violations&quot;), list):
-        invalid.append(&quot;sbom_violations&quot;)
-    if not isinstance(m.get(&quot;vocoder_tail_dtype&quot;), str):
-        invalid.append(&quot;vocoder_tail_dtype&quot;)
-    if invalid:
-        return {&quot;approved&quot;: False, &quot;workshop_plus_appendix_ser&quot;: False,
-                &quot;invalid_fields&quot;: invalid, &quot;retention&quot;: None, &quot;gates&quot;: {}}
-    rtf_hop = float(m[&quot;compute_ms&quot;]) / float(m[&quot;hop_ms&quot;])
-    fp, quant = [Decimal(str(m[key])) for key in (&quot;fp16_ser&quot;, &quot;quant_ser&quot;)]
-    if not all(v.is_finite() and 0 &lt;= v &lt;= 1 for v in (fp, quant)):
-        raise ValueError(&quot;SER accuracies must be fractions in [0, 1]&quot;)
-    ser_drop_pp = (fp - quant) * 100
-    workshop_ser = ser_drop_pp &lt;= 2
-    appendix_ser = ser_drop_pp &lt;= Decimal(&quot;1.5&quot;)
-    retention = retention_gate(m)
-    si_sdr_drop_db = Decimal(str(m[&quot;fp16_si_sdr_db&quot;])) - Decimal(str(m[&quot;quant_si_sdr_db&quot;]))
-    gates = {
-        &quot;rl1_blind_cmos&quot;: (
-            m[&quot;same_panel_blind&quot;] is True and float(m[&quot;cmos_ci_low&quot;]) &gt;= -0.05
-        ),
-        &quot;rl2_proxy_mer_sim_o&quot;: (
-            m[&quot;pinned_normalizer&quot;] is True
-            and retention is True
-            and float(m[&quot;tone_f0_cents&quot;]) &lt; 50.0
-            and float(m[&quot;sim_o&quot;]) &gt;= 0.75
-            and float(m[&quot;judge_flip&quot;]) &lt;= 0.15
-        ),
-        &quot;rl3_streaming_rtf&quot;: (
-            rtf_hop &lt; 0.70 and float(m[&quot;ttfa_p95_ms&quot;]) &lt;= 400.0
-        ),
-        &quot;rl4_artifact_probes&quot;: (
-            workshop_ser
-            and si_sdr_drop_db &lt;= 1.5
-            and float(m[&quot;fricative_keep&quot;]) &gt;= 0.90
-            and str(m[&quot;vocoder_tail_dtype&quot;]).upper() in {&quot;FP16&quot;, &quot;FP32&quot;}
-        ),
-        &quot;gate5_compliance&quot;: (
-            m[&quot;sbom_violations&quot;] == [] and m[&quot;watermark_survived&quot;] is True
-        ),
-    }
-    return {
-        &quot;rtf_hop&quot;: round(rtf_hop, 4),
-        &quot;ser_drop_pp&quot;: round(float(ser_drop_pp), 2),
-        &quot;ser_limits&quot;: {&quot;workshop&quot;: workshop_ser, &quot;appendix_b&quot;: appendix_ser},
-        &quot;retention&quot;: retention,
-        &quot;workshop_plus_appendix_ser&quot;: all(gates.values()) and appendix_ser,
-        &quot;si_sdr_drop_db&quot;: round(float(si_sdr_drop_db), 2),
-        &quot;gates&quot;: gates,
-        &quot;approved&quot;: all(gates.values()),
-    }
-
-
-if __name__ == &quot;__main__&quot;:
-    passing_candidate = {
-        &quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
-        &quot;retention&quot;: {&quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
-                      &quot;base_mer&quot;: 4 / 19, &quot;sft_mer&quot;: 0, &quot;base_txt&quot;: 0.812, &quot;sft_txt&quot;: 0.804},
-        &quot;same_panel_blind&quot;: True, &quot;cmos_ci_low&quot;: -0.02,
-        &quot;pinned_normalizer&quot;: True, &quot;mer_pct&quot;: 0.0, &quot;tone_f0_cents&quot;: 31.5,
-        &quot;sim_o&quot;: 0.81, &quot;judge_flip&quot;: 0.08,
-        &quot;compute_ms&quot;: 42.0, &quot;hop_ms&quot;: 80.0, &quot;ttfa_p95_ms&quot;: 340.0,
-        &quot;fp16_ser&quot;: 0.78, &quot;quant_ser&quot;: 0.768,
-        &quot;fp16_si_sdr_db&quot;: 14.2, &quot;quant_si_sdr_db&quot;: 13.4,
-        &quot;fricative_keep&quot;: 0.94, &quot;vocoder_tail_dtype&quot;: &quot;FP16&quot;,
-        &quot;sbom_violations&quot;: [], &quot;watermark_survived&quot;: True,
-    }
-    blocked_candidate = dict(
-        passing_candidate,
-        quant_ser=0.67,  # -11 pp lexical-blindspot SER drop
-        vocoder_tail_dtype=&quot;INT4&quot;,
-        sbom_violations=[&quot;upstream_data=CC-BY-NC-4.0&quot;],
-    )
-    verdict_ok = four_red_lines_audit(passing_candidate)
-    verdict_bad = four_red_lines_audit(blocked_candidate)
-    assert verdict_ok[&quot;approved&quot;] is True
-    assert verdict_bad[&quot;approved&quot;] is False
-    assert not four_red_lines_audit(dict(passing_candidate, retention=None))[&quot;approved&quot;]
-    drop = dict(passing_candidate[&quot;retention&quot;], base_txt=0.81, sft_txt=0.78)
-    assert not four_red_lines_audit(dict(passing_candidate, retention=drop))[&quot;approved&quot;]
-    print(json.dumps({&quot;passing_candidate&quot;: verdict_ok, &quot;blocked_candidate&quot;: verdict_bad}, indent=2))
-</code></pre>
-<h3 id="sec-3-4">3.4 Production Quantized Deployment: Cloud FP8 &amp; Edge Fallback (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>After the audit passes, use FP8 only for the Thinker’s linear layers in the cloud. Keep the audio encoder and final vocoder layers in BF16/FP16 and provide local fallback for network jitter. Before running <code>--omni</code> with audio output below, ensure <code>output/qwen25_omni_merged</code> has its base Talker and Token2Wav shards re-assembled per §3.2 (or drop <code>--omni</code> for Thinker-only text serving):</p>
-<pre><code class="language-bash"># Cloud A: vLLM-Omni FP8 server + Prometheus SLO check (alert if TTFA p95 &gt; 400 ms)
-CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_merged \
-  --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
-curl -s http://127.0.0.1:8091/metrics | grep -E &quot;vllm:(time_to_first_token|gpu_cache_usage)&quot;
-
-# Cloud B: SGLang-Omni RadixAttention FP8 (multi-turn prefix reuse + /v1/realtime)
-CUDA_VISIBLE_DEVICES=0 python3 -m sglang_omni.launch_server \
-  --model-path output/qwen25_omni_merged --quantization fp8 --port 8092
-
-# Edge fallback: llama.cpp-omni (5-GGUF) and sherpa-onnx (Apache-2.0 CPU)
-~/src/llama.cpp-omni/build/bin/llama-omni-server \
-  -m ~/models/MiniCPM-o-4_5-gguf/MiniCPM-o-4_5-Q4_K_M.gguf --host 127.0.0.1 --port 8093
-sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
-  --decoder=decoder-epoch.onnx --joiner=joiner-epoch.int8.onnx test_bilingual.wav
-</code></pre>
-<blockquote>
-<p><strong>Workshop 2 Common Failure Triage (If X Fails → Check Y)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
+<ul>
+<li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Pinned normalizer measures <code>base_mer = 0.1818</code> (CER <code>0.0465</code> / WER <code>0.3636</code>) improving to <code>sft_mer = 0.0</code>. Real WAV probes measure FP16 baseline <code>SI-SDR = 19.20 dB</code>, $f_0$ <code>6.33 cents</code>, fricatives <code>1.0</code>; Thinker-FP8 + FP16 vocoder scores <code>SI-SDR = 18.30 dB</code> (<code>-0.90 dB</code>) and passes CI. The INT4 vocoder + narrowband + <code>CC-BY-NC-4.0</code> candidate drops to <code>SI-SDR = 13.99 dB</code> and <code>fricative_keep = 0.238</code>, tripping both Red Line 4 and Gate 5.</li>
+</ul>
+<h3 id="sec-2-3">2.3 Workshop 3: Bilingual Curation, Anti-Forgetting Tiny SFT &amp; Talker Stitching (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Workshop 3 covers real WAV curation, four-layer license gating, two-stage <code>ms-swift</code> LoRA fine-tuning, checkpoint resolution, and Talker shard stitching. On a laptop CPU (<code>~0.1 s</code>), real backpropagation reproduces <code>0%</code> text-replay forgetting vs. <code>50%</code> replay preservation.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Module &amp; Config File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">If X Fails</th>
-<th scope="col" style="text-align: left;">Check Y (First Diagnostics &amp; Immediate Fix)</th>
+<th scope="col" style="text-align: left;">Module &amp; Config File</th>
+<th scope="col" style="text-align: left;">Core Responsibility &amp; Engineering Contract</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>curate_manifest</code> rejects a clip under <code>license</code></td>
-<td style="text-align: left;">Check the four fields <code>code</code>, <code>teacher_weights</code>, <code>raw_audio_split</code> and <code>consent_proof</code> against the reviewed entry. Keep repository metadata such as <code>embedded_deps</code> outside this object.</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/configs/stage1_aligner.yaml"><code>stage1_aligner.yaml</code></a> / <a href="../../workshops/03_omni_sft_data_and_lora/configs/stage2_bilingual_lora.yaml"><code>stage2_bilingual_lora.yaml</code></a></td>
+<td style="text-align: left;">Stage 1 freezes LLM/vision to warm up the audio aligner; Stage 2 loads resolved Stage 1 <code>checkpoint-best</code> for <code>r = 16, alpha = 32</code> LoRA + 50% text replay (<code>ENABLE_AUDIO_OUTPUT=0</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZeRO-3 multi-GPU SFT deadlocks or hangs on step 1</td>
-<td style="text-align: left;">Verify <code>ENABLE_AUDIO_OUTPUT=0</code> is exported before <code>swift sft</code> to bypass the unused Talker branch (details in <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4)</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/curate_audio_pipeline.py"><code>curate_audio_pipeline.py</code></a></td>
+<td style="text-align: left;">Scans real WAVs for unscaled PCM16 clipping and frame SNR, runs 16×8 BLAKE2b-64 MinHash LSH + exact Jaccard <code>&gt;= 0.75</code> dedup and eval-leak blocking, and enforces four-layer licenses</td>
 </tr>
 <tr>
-<td style="text-align: left;">Stage 2 finishes yet audio aligner warmup gains vanish</td>
-<td style="text-align: left;">Check that <code>model:</code> in YAML points to <code>output/stage1_aligner</code>, not the raw base model (which silently discards Stage 1 weights)</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/tiny_projector_replay.py"><code>tiny_projector_replay.py</code></a></td>
+<td style="text-align: left;">Pure-NumPy shared backbone + audio projector backprop comparing <code>rho_txt = 0.0</code> vs. <code>rho_txt = 0.50</code> text forgetting under shifted audio SFT</td>
 </tr>
 <tr>
-<td style="text-align: left;">Bilingual MER improves but pure-text logic drops <code>&gt; 1.5 pp</code></td>
-<td style="text-align: left;">Check that <code>dataset</code> includes <code>commercial_text_replay_500.jsonl</code>. Inspect the sampled example mix and effective token counts, then tune replay on held-out data</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py"><code>resolve_and_stitch.py</code></a></td>
+<td style="text-align: left;">Resolves <code>ms-swift</code> <code>v0-*/checkpoint-N</code> into <code>checkpoint-best</code> symlink; stitches base <code>talker.*</code> and <code>token2wav.*</code> shards into merged Thinker weights with SHA-256 verification</td>
 </tr>
 <tr>
-<td style="text-align: left;">Red Line 4 fails (<code>ser_drop_pp &gt; 2.0</code> or metallic vocoder buzz)</td>
-<td style="text-align: left;">Check whether quantization accidentally pushed vocoder tail layers to <code>INT4</code> (keep <code>FP16</code>/<code>FP32</code>) or ran <code>W4A4</code> on the continuous audio encoder (verify in Lab 6 Tab <code>6A</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>swift export</code> misses <code>checkpoint-best</code> or <code>vllm serve --omni</code> errors on missing Talker</td>
-<td style="text-align: left;">Resolve <code>ms-swift</code> versioned <code>v0-*/checkpoint-N</code> subdirs via symlink; because <code>ENABLE_AUDIO_OUTPUT=0</code> exports Thinker weights only, re-assemble base Talker/Token2Wav shards or serve Thinker-only mode</td>
-</tr>
-<tr>
-<td style="text-align: left;">Cloud <code>vllm serve</code> hits OOM or <code>TTFA p95 &gt; 400 ms</code></td>
-<td style="text-align: left;">Verify <code>--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching</code> flags are set and concurrency fits within single-GPU HBM bandwidth</td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py"><code>run_sft_workflow.py</code></a> / <a href="../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py"><code>test_ws03_smoke.py</code></a></td>
+<td style="text-align: left;">Supports <code>--mode cpu-offline | gpu-ms-swift</code> plus 4 smoke tests</td>
 </tr>
 </tbody>
 </table></div>
-</blockquote>
-<h3 id="sec-3-5">3.5 Workshop 2 Output Interpretation &amp; Step-by-Step Debugging Probes</h3>
-<p>Checking four JSON fields immediately separates approximate-retrieval misses, schema mismatches, and quantization cliffs:</p>
+<figure id="fig-166" class="book-figure"><a class="figure-original" href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png" title="Open full-size figure"><img loading="lazy" alt="Multi-stream SFT masking and text replay anti-forgetting mechanism" src="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png" /></a><figcaption>Multi-stream SFT masking and text replay anti-forgetting mechanism</figcaption></figure>
 <ul>
-<li><strong><code>recall_probe = {"actual": 2, "missed": [1]}</code></strong>: Both probes hit exact Jaccard <code>6/8 = 0.75</code>, yet the probe ending in <code>101</code> misses all 16×8 LSH bands; approximate retrieval must pair with exact set confirmation and separate miss reporting.</li>
-<li><strong><code>base_mer = 0.2105</code> (<code>4/19</code>) and <code>text_drop_pp = 0.8</code></strong>: Two code-switched references span 19 tokens (single CJK characters plus intact Latin words/numbers) with 4 edits (<code>4/19 ≈ 0.2105</code>); the <code>0.8 pp</code> text drop stays inside <code>&lt;= 1.5 pp</code>, yielding <code>sft_passed = true</code>.</li>
-<li><strong><code>rtf_hop = 0.525</code> and <code>workshop_plus_appendix_ser</code></strong>: <code>42.0 / 80.0</code> sits under the <code>0.70</code> streaming limit; <code>workshop_plus_appendix_ser</code> jointly checks the workshop <code>2.0 pp</code> line and Appendix B's tighter <code>1.5 pp</code> SER limit.</li>
+<li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Scanning 10 bundled voice WAVs (last clip held out as leak anchor + 4 negative controls) yields <code>kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1</code> and transparently logs LSH recall probe <code>missed = [1]</code>. In <code>103.3 ms</code>, tiny NumPy backprop starts at <code>99.58%</code> text accuracy: <code>rho_txt = 0.0</code> hits <code>99.17%</code> audio but crashes text to <code>52.50%</code> (<code>-47.08 pp</code>), whereas <code>rho_txt = 0.50</code> hits <code>99.58%</code> audio and <code>100.0%</code> text. <code>resolve_and_stitch.py</code> blocks unstitched Thinker exports and validates all three towers after stitching.</li>
+<li><strong>Tier 1/2 GPU training</strong>: Install <code>torch&gt;=2.5</code>, <code>ms-swift</code>, <code>qwen-omni-utils</code>, and <code>deepspeed&gt;=0.15</code> in an isolated <code>uv</code> venv and run <code>run_sft_workflow.py --mode gpu-ms-swift</code> to emit the full two-stage <code>ENABLE_AUDIO_OUTPUT=0</code> training, resolution, and stitching pipeline.</li>
 </ul>
-<p>When diagnosing a rejected candidate, run three minimal inspection probes:</p>
-<ol>
-<li><strong>Diff <code>license_violations</code> against <code>REVIEWED</code></strong>: Print <code>license_violations(rec.get("license_layers"))</code> for any clip counted under <code>license</code> to spot unexpected extra keys or a <code>CC-BY-NC-4.0</code> split.</li>
-<li><strong>Separate <code>invalid_fields</code> from <code>retention is None</code></strong>: On <code>approved: false</code>, inspect <code>invalid_fields</code> first; if empty, check whether <code>retention</code> is <code>None</code> (for example, passing <code>mer_pct = 8.0</code> alongside <code>sft_mer = 0.0</code> breaks <code>abs(pct - 100 * sm) &lt;= 1e-14</code>).</li>
-<li><strong>Verify checkpoint symlinks and Talker shards</strong>: Before <code>swift export</code> or <code>vllm serve --omni</code>, run <code>ls -la output/stage1_aligner output/qwen25_omni_merged</code> to confirm <code>v0-*/checkpoint-N</code> is resolved and Thinker-only weights are not launched with <code>--omni</code>.</li>
-</ol>
-<hr />
-<h2 id="sec-4">4. Troubleshooting Playbook &amp; Extension Challenges</h2>
-<h3 id="sec-4-1">4.1 Workshop Failure Modes → Appendix B Triage Layers (<code>L0–L5</code>)</h3>
-<p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a> §22.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
+<h3 id="sec-2-4">2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks &amp; E-Stop Safety (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Workshop 4 audits pre-launch streaming capacity, watermark survival under neural codec washing, anti-spoofing/privacy trade-offs, and physical E-stop clearance, bridging cloud <code>vLLM-Omni</code>/<code>SGLang-Omni</code> FP8 to edge <code>sherpa-onnx</code>/<code>llama.cpp-omni</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Triage Layer (<code>L0–L5</code> ↔ App. B)</th>
-<th scope="col" style="text-align: left;">Observed Capstone Failure</th>
+<th scope="col" style="text-align: left;">Module File</th>
+<th scope="col" style="text-align: left;">Core Responsibility &amp; Engineering Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/streaming_rtf_bench.py"><code>streaming_rtf_bench.py</code></a></td>
+<td style="text-align: left;">Measures chunked hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and <code>TTFA</code> quantiles on real WAVs; computes binary <code>GiB</code> 10-min streaming concurrency for BF16 vs. Thinker-FP8 + KV-FP8 (FP16 vocoder)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/watermark_stress.py"><code>watermark_stress.py</code></a></td>
+<td style="text-align: left;">Compares 4–7 kHz spread-spectrum vs. 400–2800 Hz interleaved latent QIM watermarks on real WAVs under pure-NumPy 4-stage RVQ re-encoding</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/spoof_and_privacy.py"><code>spoof_and_privacy.py</code></a></td>
+<td style="text-align: left;">Splices <code>zh_female_clean.wav</code> and <code>zh_male_clean.wav</code> for PartialSpoof noise-floor localization; runs Levinson–Durbin LPC McAdams $\alpha$ anonymization sweep</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/av_estop_guard.py"><code>av_estop_guard.py</code></a></td>
+<td style="text-align: left;">Checks ITU-R BT.1359 <code>[-125, +45] ms</code>, EBU R37 <code>[-60, +40] ms</code>, and Qwen2.5/3-Omni clock grids under $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; mixes <code>ind_machine_fault_real.wav</code> for factory E-stop clearance</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py"><code>run_edge_gate.py</code></a> / <a href="../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py"><code>test_ws04_smoke.py</code></a></td>
+<td style="text-align: left;">Supports <code>--mode cpu-offline | onnx-edge | vllm-probe</code> plus 5 smoke tests</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Hop-normalized <code>RTF_hop p95 = 0.5160</code> (<code>&lt; 0.70</code>), <code>TTFA p95 = 262.6 ms</code> (<code>&lt;= 400 ms</code>). On a <code>24 GiB</code> GPU for 10-min calls, BF16 uses <code>16.39 GiB</code> weights (max <code>7</code> streams), while Thinker-FP8 + KV-FP8 (FP16 vocoder) drops weights to <code>9.31 GiB</code> (max <code>31</code> streams, <strong><code>4.43×</code></strong> concurrency). Under 4-stage RVQ washing, high-band spread-spectrum BER degrades from <code>0.0</code> to <code>0.5625</code> (washed out), whereas latent QIM holds <code>0.0625</code> (survived). PartialSpoof localizes a <code>[1100, 2200] ms</code> splice at <code>[1150, 1920] ms</code> (<code>IoU = 0.70</code>); McAdams $\alpha \in \{1.0, 0.90, 0.80, 0.72\}$ traces a monotonic shift-intelligibility curve; factory E-stop measures <code>SNR = 9.71 dB</code>, passing at <code>1.4 m/s</code> (<code>+0.2102 m</code> margin) and blocking at <code>2.4 m/s</code> (<code>-0.802 m</code>) or without ISO 13850 hardware E-stop.</li>
+<li><strong>Cloud serving &amp; edge fallback probe</strong>:</li>
+</ul>
+<pre><code class="language-bash"># Cloud FP8 serving (point to Workshop 3 stitched dir; drop --omni for text-only)
+CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
+  --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
+
+# Probe Prometheus TTFA/KV metrics and edge ONNX fallback with Workshop 4
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode vllm-probe
+.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode onnx-edge
+</code></pre>
+<hr />
+<h2 id="sec-3">3. Two Critical Engineering Pitfalls &amp; Six-Layer Triage Map</h2>
+<h3 id="sec-3-1">3.1 Pitfall 1: Single-Processor Break → Decoupled Upstream Fence &amp; Downstream Assembler</h3>
+<p>Early prototypes placed barge-in interception and turn registration inside a single upstream <code>BargeInFenceProcessor</code> ahead of the LLM. In real streaming pipelines, downstream <code>LLMTextFrame</code> chunks never flow back upstream, so <code>rollback.start_turn</code> misses real text, word timings, and <code>item_id</code> bindings, forcing crude character-ratio truncation.</p>
+<p><a href="../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py"><code>duplex_pipeline.py</code></a> closes this gap with a <strong>decoupled dual-processor topology</strong>:</p>
+<ol>
+<li><strong>Upstream <code>BargeInFenceProcessor</code> (user aggregator → LLM)</strong>: Captures <code>InterruptionFrame</code> immediately, deduplicates network retries by <code>event_id</code> so <code>GenerationFence</code> never double-increments, marks in-flight MCP calls <code>superseded</code>, and drops stale fillers.</li>
+<li><strong>Downstream <code>AssistantTurnAssembler</code> (LLM → TTS)</strong>: Aggregates real streamed <code>LLMTextFrame</code> chunks, attaches word timings and a unique <code>item_id</code>, writes both <code>LLMContext</code> and <code>PhantomRollbackController</code>, and forwards <code>TTSSpeakFrame</code>. When barge-in returns <code>item_id</code> and integer <code>played_ms</code>, truncation cuts cleanly on word boundaries.</li>
+</ol>
+<h3 id="sec-3-2">3.2 Pitfall 2: <code>ENABLE_AUDIO_OUTPUT=0</code> Missing Talker Shards → Auto-Resolve &amp; Stitch</h3>
+<p>Fine-tuning <code>Qwen2.5-Omni-7B</code> on <code>24 GiB</code> GPUs or under DeepSpeed ZeRO-3 requires <code>ENABLE_AUDIO_OUTPUT=0</code> so unused Talker weights do not deadlock gradient synchronization (see <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4). That guard triggers two deployment traps:</p>
+<ol>
+<li><strong>Checkpoint path drift</strong>: <code>ms-swift</code> writes timestamped <code>v0-YYYYMMDD-HHMMSS/checkpoint-N</code> folders without creating <code>checkpoint-best</code>, breaking hardcoded Stage 2 or export paths.</li>
+<li><strong>Missing audio towers</strong>: Merged weights contain only <code>thinker.*</code> tensors; launching <code>vllm serve --omni</code> crashes because <code>talker.*</code> and <code>token2wav.*</code> shards are absent.</li>
+</ol>
+<p><a href="../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py"><code>resolve_and_stitch.py</code></a> makes both bridges fail-closed: <code>resolve_swift_checkpoint()</code> parses <code>trainer_state.json</code> (<code>best_model_checkpoint</code>, or latest step) to refresh <code>checkpoint-best</code>, and <code>stitch_talker_and_token2wav()</code> copies base <code>talker.*</code> and <code>token2wav.*</code> shards under isolated filenames, restores <code>enable_audio_output = true</code>, and verifies every tower key and SHA-256.</p>
+<figure id="fig-162" class="book-figure"><a class="figure-original" href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png" title="Open full-size figure"><img loading="lazy" alt="Generative denoising and quantization artifact boundary" src="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>Generative denoising and quantization artifact boundary</figcaption></figure>
+<h3 id="sec-3-3">3.3 Workshop Fault Map to Appendix B Six-Layer Triage</h3>
+<p>Following upstream-physical-first attribution, map recurring failures straight to Appendix B (<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a> §22.3.2):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Triage Layer (L0–L5 ↔ App B) / Typical Failure)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Triage Layer (<code>L0–L5</code> ↔ App B)</th>
+<th scope="col" style="text-align: left;">Typical Failure</th>
 <th scope="col" style="text-align: left;">Appendix B Fault Code</th>
-<th scope="col" style="text-align: left;">Minimal Probe &amp; Immediate Fix</th>
+<th scope="col" style="text-align: left;">First Probe &amp; Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>L0</code> ↔ Layer 1</strong> Client Acoustics</td>
-<td style="text-align: left;">200 ms self-barge-in; Bluetooth fricatives lost</td>
+<td style="text-align: left;">200 ms self-barge-in; Bluetooth fricatives vanish</td>
 <td style="text-align: left;"><code>AEC_REFERENCE_BYPASS</code><br><code>HFP_OR_PSTN_NARROWBAND</code></td>
-<td style="text-align: left;">Check <code>ERLE &lt; 20 dB</code>; route via <code>MediaStreamAudioDestinationNode</code> to <code>&lt;audio&gt;</code>; phone mic</td>
+<td style="text-align: left;">Run WS 1 <code>stereo_forensics.py</code> (<code>ERLE &lt; 20 dB</code>); apply <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 <code>&lt;audio&gt;</code> fix</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L1</code> ↔ Layer 2</strong> Front-End / Vocoder</td>
-<td style="text-align: left;">80 ms clicks; flattened Mandarin tones</td>
+<td style="text-align: left;">Chunk clicks; flat tones or lost fricatives</td>
 <td style="text-align: left;"><code>VOCODER_CHUNK_BOUNDARY_CLICK</code><br><code>CODEC_TONAL_F0_COLLAPSE</code></td>
-<td style="text-align: left;">Measure $\mathrm{Click}_{\mathrm{dB}}$ &amp; $f_0$ $\mathrm{RMSE}_{\mathrm{cents}}$; add 10 ms Hann OLA &amp; RVQ</td>
+<td style="text-align: left;">Run WS 2 <code>acoustic_probes.py</code> for 4-tone $f_0$ &amp; 4–8 kHz energy; keep vocoder tail FP16</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L2</code> ↔ Layer 3</strong> Backbone &amp; KV</td>
-<td style="text-align: left;">OOM or gibberish past 10 min</td>
+<td style="text-align: left;">Long-call OOM or sliding-window drift</td>
 <td style="text-align: left;"><code>KV_PRESSURE_OR_ROPE_SHIFT_BUG</code></td>
-<td style="text-align: left;">Check <code>gpu_cache_usage</code>; enable FP8 KV &amp; shift RoPE via <code>llama_memory_seq_add</code></td>
+<td style="text-align: left;">Check WS 4 <code>streaming_rtf_bench.py</code> <code>GiB</code> ledger; enable FP8 KV &amp; prefix caching</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L3</code> ↔ Layer 4</strong> Data &amp; Alignment</td>
-<td style="text-align: left;">Post-SFT logic drop or robotic prosody</td>
+<td style="text-align: left;">Post-SFT text math crash or eval leakage</td>
 <td style="text-align: left;"><code>REWARD_HACKING_PROSODY_COLLAPSE</code></td>
-<td style="text-align: left;">Audit text retention; restore $\rho_{\mathrm{txt}}=0.50$ replay or MoLoRA freeze</td>
+<td style="text-align: left;">Run WS 3 <code>curate_audio_pipeline.py</code> &amp; <code>tiny_projector_replay.py</code>; restore 50% text replay</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L4</code> ↔ Layer 5</strong> Duplex &amp; Tools</td>
-<td style="text-align: left;">Claims unspoken clauses; late MCP reply</td>
+<td style="text-align: left;">Phantom context claims; stale MCP replies</td>
 <td style="text-align: left;"><code>BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE</code><br><code>V2V_TAIL_LATENCY_AMPLIFICATION</code></td>
-<td style="text-align: left;">Verify <code>audio_end_ms</code> &amp; <code>GenerationFence</code>; decompose top-2 OTel variance hops</td>
+<td style="text-align: left;">Verify WS 1 dual-processor <code>item_id</code>, <code>event_id</code> dedup, and <code>GenerationFence</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>L5</code> ↔ Layer 6</strong> Serving &amp; Billing</td>
-<td style="text-align: left;">Post-quant SER drop; 5× multi-turn bill</td>
+<td style="text-align: left;"><strong><code>L5</code> ↔ Layer 6</strong> Serving &amp; Cost</td>
+<td style="text-align: left;">Post-quant SER cliff; multi-turn bill surge</td>
 <td style="text-align: left;"><code>QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF</code><br><code>QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK</code></td>
-<td style="text-align: left;">Run Red Lines &amp; <code>cached_tokens</code> audit; keep vocoder tail FP16; freeze prefix</td>
+<td style="text-align: left;">Run WS 2 <code>redlines_ci.py</code> &amp; WS 1 cache audit; freeze static system prompt prefix</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-4-2">4.2 Four Extension Challenges</h3>
-<ol>
-<li><strong>Dual-Brain Upgrade</strong>: Move Workshop 1 to a <code>Gander</code>-style (<code>arXiv:2609.08977</code>) 1 s cerebellum + <code>faster-whisper</code> + 3-primitive MCP (<code>context_fetch</code>, <code>memory_search</code>, <code>share</code>).</li>
-<li><strong>Post-SFT Audio RL</strong>: Run <code>verl-omni</code>/<code>ms-swift</code> (<code>DAPO</code>, <code>DiffRO</code>, <code>DuplexPO</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a>) on merged Workshop 2 weights with difficulty filtering and prosody rewards.</li>
-<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 19), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and following avatar drift bounds in <a href="../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png"><code>fig164</code></a>, hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
-<li><strong>Anti-Spoofing &amp; Watermarks</strong>: Embed <code>WavMark</code>/<code>SilentCipher</code> (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with <code>AASIST</code>.</li>
-</ol>
-<h3 id="sec-4-3">4.3 Capstone Reflection Prompts &amp; Quantitative Acceptance Rubric</h3>
-<p>After completing Stages A–B (or advancing through Stages C–D), score your capstone artifacts against the six-dimension rubric below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Dimension / Red / Block)"><table>
+<hr />
+<h2 id="sec-4">4. Capstone Grading Rubric, Reflection &amp; Navigation</h2>
+<h3 id="sec-4-1">4.1 Six-Dimension Capstone Acceptance Rubric</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Dimension / Blocking Condition (Red))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Dimension</th>
-<th scope="col" style="text-align: left;">Red / Block</th>
-<th scope="col" style="text-align: left;">Tier-0/1 Pass</th>
-<th scope="col" style="text-align: left;">Production-Ready</th>
-<th scope="col" style="text-align: left;">Verification Artifact</th>
+<th scope="col" style="text-align: left;">Blocking Condition (Red)</th>
+<th scope="col" style="text-align: left;">Tier-0 CPU Pass Bar</th>
+<th scope="col" style="text-align: left;">Production-Ready Bar</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>1. Turn-Taking &amp; Phantom Rollback</strong></td>
-<td style="text-align: left;">Missing <code>item_id</code> binding, stale MCP playback, or drifted <code>audio_end_ms</code></td>
-<td style="text-align: left;"><code>dry_run_passed=true</code> and <code>stale_mcp_result.status="superseded"</code></td>
-<td style="text-align: left;">Live <code>v2v_ms p95 &lt;= 400 ms</code>, stop <code>p95 &lt;= 250 ms</code>, backchannel FIR <code>&lt; 5%</code></td>
-<td style="text-align: left;"><code>tier0_ws1_dry_run.py</code> &amp; stereo JSON report</td>
+<td style="text-align: left;"><strong>1. Duplex &amp; Rollback</strong></td>
+<td style="text-align: left;">Missing <code>AssistantTurnAssembler</code> or retry double-bumps epoch</td>
+<td style="text-align: left;">All 5 <code>ws01</code> tests pass; <code>barge_in_generation = 1</code>; stale MCP <code>superseded</code></td>
+<td style="text-align: left;">Live stereo <code>v2v_ms p95 &lt;= 400 ms</code>, barge-in <code>&lt;= 250 ms</code>, BC FIR <code>&lt; 5%</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>2. Client Acoustics &amp; Stereo ERLE</strong></td>
-<td style="text-align: left;">Missing <code>pre_aec_echo</code> marked pass, or <code>erle_db &lt; 20 dB</code> released</td>
-<td style="text-align: left;">Synthetic <code>erle_db = 21.58</code>, fails closed when residual hits <code>0.030</code></td>
-<td style="text-align: left;">Browser/iOS/Bluetooth HFP verified <code>ERLE &gt;= 20 dB</code> with route log</td>
-<td style="text-align: left;"><code>stereo_forensics.py</code> report &amp; stereo WAV</td>
+<td style="text-align: left;"><strong>2. Acoustic &amp; AEC Audit</strong></td>
+<td style="text-align: left;">Passes without <code>pre_aec_echo</code> or drops <code>300–400 ms</code> grey zone</td>
+<td style="text-align: left;">Real WAV <code>erle_db &gt;= 20 dB</code> passes; high echo blocks; grey zone logged</td>
+<td style="text-align: left;">Browser, iOS, and Bluetooth HFP verified <code>ERLE &gt;= 20 dB</code> with device matrix</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>3. Curation, MinHash &amp; 4-Layer License</strong></td>
-<td style="text-align: left;">Missing clipping counts, <code>CC-BY-NC-4.0</code> leak, or bare LSH keys</td>
-<td style="text-align: left;"><code>curation_stats.kept=2</code>, 4-layer match, <code>missed=[1]</code> reported</td>
-<td style="text-align: left;">500 reviewed clips checked for expiry/withdrawal plus SBOM audit</td>
-<td style="text-align: left;"><code>curated_bilingual.jsonl</code> &amp; license ledger</td>
+<td style="text-align: left;"><strong>3. Codec &amp; Red-Lines CI</strong></td>
+<td style="text-align: left;">Hardcodes fake dicts or passes <code>vocoder_tail_dtype = "INT4"</code></td>
+<td style="text-align: left;">Real WAV JSON drives <code>ws02</code> CI; bad quant &amp; NC taint fail-closed</td>
+<td style="text-align: left;">Holdout bilingual <code>MER &lt;= 8.0%</code> (<code>&gt;= 1 pp</code> gain) &amp; blind <code>CMOS &gt;= -0.05</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>4. Two-Stage LoRA &amp; Text Replay</strong></td>
-<td style="text-align: left;">Stage 2 reloads raw base weights, or text drop <code>&gt; 1.5 pp</code></td>
-<td style="text-align: left;"><code>base_mer=0.2105</code> → <code>0.0</code> with <code>text_drop_pp=0.8</code></td>
-<td style="text-align: left;">Held-out bilingual <code>MER &lt;= 8.0%</code>, <code>&gt;= 1 pp</code> gain, text drop <code>&lt;= 1.5 pp</code></td>
-<td style="text-align: left;"><code>qwen25_omni_bilingual_lora.yaml</code> &amp; retention log</td>
+<td style="text-align: left;"><strong>4. Curation, Replay &amp; Stitch</strong></td>
+<td style="text-align: left;">Missing clipping check, text drop <code>&gt; 1.5 pp</code>, or unstitched <code>--omni</code></td>
+<td style="text-align: left;">All 4 <code>ws03</code> tests pass; 0% vs. 50% replay reproduced; 3-tower stitch passes</td>
+<td style="text-align: left;">500 real clips license-audited; stitched 3-tower weights boot in <code>vllm serve</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>5. Four Red Lines &amp; Hetero Quantization</strong></td>
-<td style="text-align: left;"><code>vocoder_tail_dtype="INT4"</code> or <code>ser_drop_pp &gt; 2.0</code> approved</td>
-<td style="text-align: left;"><code>blocked_candidate</code> rejected; Appendix B <code>1.5 pp</code> checked</td>
-<td style="text-align: left;"><code>RTF_hop &lt; 0.70</code>, <code>TTFA p95 &lt;= 400 ms</code>, <code>SI-SDR</code> drop <code>&lt;= 1.5 dB</code>, watermark live</td>
-<td style="text-align: left;"><code>audit_four_red_lines.py</code> &amp; Prometheus scrape</td>
+<td style="text-align: left;"><strong>5. Serving, Watermark &amp; E-Stop</strong></td>
+<td style="text-align: left;">Misses 4-stage RVQ washout or uses voice to replace hardware E-stop</td>
+<td style="text-align: left;">All 5 <code>ws04</code> tests pass; <code>RTF_hop &lt; 0.70</code>; latent watermark survives; overspeed blocks</td>
+<td style="text-align: left;">Multi-stream Prometheus SLOs green; independent ISO 13850 hardware E-stop intact</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>6. Epistemic Honesty &amp; Unverified Disclosure</strong></td>
-<td style="text-align: left;">Claims live-human or device pass from synthetic fixtures</td>
-<td style="text-align: left;"><code>hardware_playback</code> and peer fields kept <code>"unverified"</code></td>
-<td style="text-align: left;">Synthetic/replay/human/assistive logs separated with deletion owner/date</td>
-<td style="text-align: left;">Capstone sign-off sheet &amp; run logs</td>
+<td style="text-align: left;"><strong>6. Epistemic Honesty</strong></td>
+<td style="text-align: left;">Claims offline simulations verify hardware or human trials</td>
+<td style="text-align: left;">Report marks <code>hardware_playback</code> &amp; 2 peers <code>"unverified"</code></td>
+<td style="text-align: left;">Synthetic, hardware, human, and assistive logs stored separately with retention rules</td>
 </tr>
 </tbody>
 </table></div>
-<p>Before signing off your capstone debrief, answer these four concise reflection prompts (2–3 sentences each) grounded in your own run outputs:</p>
+<h3 id="sec-4-2">4.2 Four Post-Capstone Reflection Questions</h3>
+<p>After running all four workshops, write 2–3 concise sentences per question grounded in your JSON outputs:</p>
 <ol>
-<li><strong>Approximate Retrieval &amp; Leak Misses (<code>Ch 11</code>)</strong>: Why did two probes with identical exact Jaccard <code>6/8</code> yield <code>missed: [1]</code> in <code>recall_probe</code>? In a real benchmark decontamination pipeline, why must you pair LSH candidates with exact set confirmation and report misses separately per held-out suite?</li>
-<li><strong>Character-Proportional Truncation Drift (<code>Ch 10</code> / <code>Ch 15</code>)</strong>: Under what code-switched or variable-prosody TTS conditions does <code>len(text) * (played_ms / total_ms)</code> in <code>PhantomRollbackController</code> misplace the cut? When you upgrade to word-level TTS timestamps, which IDs must still stay bound?</li>
-<li><strong>Talker Shards &amp; <code>ENABLE_AUDIO_OUTPUT=0</code> (<code>Ch 3</code> / <code>Ch 13</code> / <code>Ch 14</code>)</strong>: Why do single-GPU and ZeRO-3 runs require <code>ENABLE_AUDIO_OUTPUT=0</code>, and why does that setting strip speech output from §3.4's <code>vllm serve --omni</code>? What two valid paths close the loop before launch?</li>
-<li><strong>Synthetic Gates &amp; Epistemic Boundaries (<code>Ch 22</code>)</strong>: When <code>audit_samples</code> reports <code>simulation.passed = true</code>, which three real-world scopes remain strictly <code>"unverified"</code>? What stricter release check could you miss by inspecting <code>approved = true</code> without checking <code>workshop_plus_appendix_ser</code>?</li>
+<li><strong>Dual processors &amp; word timings (<code>Ch 10</code>)</strong>: Why can an upstream processor alone never capture streamed replies, and what drift do word timestamps fix compared to character-ratio truncation on bilingual speech?</li>
+<li><strong>Approximate LSH recall &amp; four-layer licensing (<code>Ch 11</code>)</strong>: Why can a probe with exact Jaccard <code>6/8</code> still trigger <code>missed = [1]</code> in WS 3 <code>recall_probe</code>, and how should exact verification pair with LSH?</li>
+<li><strong>Text replay &amp; Talker stitching (<code>Ch 12</code> / <code>HB-03</code>)</strong>: Why do <code>0%</code> and <code>50%</code> text replay diverge so starkly in WS 3, and what step is mandatory before serving a model trained with <code>ENABLE_AUDIO_OUTPUT=0</code>?</li>
+<li><strong>Physical safety &amp; evaluation red lines (<code>Ch 15–16</code> / <code>Ch 22</code>)</strong>: Why does high-band spread-spectrum watermarking collapse under 4-stage RVQ while latent subband QIM survives, and why can voice E-stop only assist an ISO 13850 hardware switch?</li>
 </ol>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 338 zero-GPU exercises, 18 real-audio masters / 112 contrastive WAVs, and 14 offline interactive tools (Labs 1–6 + 8 chapter micro-simulators): <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 268-repo 4-layer license ledger (<code>L01</code>–<code>L29</code>): <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
-<li>Companion core chapters: <a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>, <a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>, <a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>, <a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>, <a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>, and <a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a>; duplex replay logs live in <a href="../../docs/replay-duplex.md#english"><code>docs/replay-duplex.md</code></a>.</li>
-<li>Core acceptance figures: VAD Schmitt hysteresis bounds <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>, multi-stream SFT mask and anti-forgetting <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, and generative SE artifact bounds <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
+<li>Workshop codebase root: <a href="../../workshops/README.md"><code>workshops/README.md</code></a> and shared audio fixture <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>.</li>
+<li>Companion handbooks: codecs in <a href="01_codecs_and_tokenizers.html">HB-01</a>, training &amp; RL in <a href="03_training_sft_and_rl_recipes.html">HB-03</a>, serving &amp; AEC fixes in <a href="04_serving_edge_and_voice_agents.html">HB-04</a>, exercises &amp; 14 interactive tools in <a href="05_exercises_audio_and_labs.html">HB-05</a>, leaderboards &amp; four-layer licenses in <a href="06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="index.html">HB-00</a>.</li>
+<li>Linked core chapters: <a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>, <a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>, <a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>, <a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>, <a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>, <a href="../16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a>, <a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a>, and <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>.</li>
+<li>Interactive labs &amp; figures: <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>, <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, and <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>6dc64601d901</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
     </footer>
   </main>
   </div>
@@ -1909,5 +625,6 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <script defer src="../assets/glossary_data.js"></script>
 <script defer src="../assets/site.js"></script>
 <script defer src="../site_search.js"></script>
+<script defer src="../assets/v2_shell_enhancer.js"></script>
 </body>
 </html>

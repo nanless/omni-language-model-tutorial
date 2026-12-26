@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5" open>
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html" class="active">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex13_audio-reinforcement-learning.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</span>
+      <span class="lang-pill">
+        <a href="../site/ex13_audio-reinforcement-learning.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a> (<strong>8</strong> exercises: <code>E13-01–E13-08</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch13</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch13 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-13-4-3">13.4.3 8 Zero-GPU Hands-On Exercises (<code>E13-01</code>–<code>E13-08</code>)</h3>
+<p>The scripts reside in <code>codes/chapters/ch10/</code>; run <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --lang en --exercise E13-01</code> from the repository root to reproduce all 8 exercises (<code>E13-01</code>–<code>E13-08</code>) in seconds, paired with <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>. The main text displays 4 core exercises (<code>E13-01</code>–<code>E13-03</code> plus VRAM ledger <code>E13-07</code>), while the remaining 4 sit inside the extended drawer below.</p>
+<p><a id="e13-01"></a></p>
+<h4 id="e13-01-heading">E13-01: <code>[T3 Experiment · Zero-GPU Sim]</code> GRPO Group-Relative Advantage, Schulman KL &amp; Zero-Variance Tie Collapse</h4>
+<p>Given 4 three-token trajectories with rewards $\mathbf{r}=[1,1,0,0]$, old/reference log-probabilities <code>-2.0 / -2.05</code>, new shifts <code>[0.10,0.05,0]</code>, <code>[0.25,0,0]</code>, <code>[-0.10,0,0]</code>, <code>[-0.30,0,0]</code>, $\varepsilon_{\mathrm{clip}}=0.2$, and $\beta_{\mathrm{KL}}=0.04$, evaluate Eqs. <code>(13-5)</code>–<code>(13-6)</code> for advantages, objective, $k_3$, clipped fraction, all-tie gradient norm, and $G=8$ collapse rates at $p\in\{0.05, 0.50, 0.95\}$. Then predict how much the $p=0.95$ collapse rate drops when doubling $G$ to <code>16</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<ol>
+<li>Positive advantage clips only above $\rho > 1+\varepsilon_{\mathrm{clip}}$; negative advantage clips only below $\rho \lt  1-\varepsilon_{\mathrm{clip}}$.</li>
+<li>In Eq. <code>(13-5)</code>, $\rho_{\mathrm{ref}} = \pi_{\mathrm{ref}}/\pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>$\mu_R=0.5, \sigma_R=0.5 \implies \hat{\mathbf{A}}=[+1.0, +1.0, -1.0, -1.0]$; rollout 2 step 1 hits upper clip ($e^{0.25}=1.284$) and rollout 4 step 1 hits lower clip ($e^{-0.30}=0.741$), giving clipped fraction <code>2/12 = 16.67%</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Answer</summary>
+<p>$J = 0.053966$ and mean $k_3 = 0.008356$. With all-1 rewards, pure surrogate gradient norm is <code>0.0</code>, while keeping KL leaves an L2 norm of <code>0.0014741571</code> over the 12 per-log-prob derivatives (each $(0.04/12)[1-\exp(-0.05-d)]$). For $G=8$ Bernoulli prompts, collapse is <code>66.34%</code> at $p=0.05/0.95$ and <code>0.78%</code> at $p=0.50$ (2,000 Monte Carlo trials max error <code>0.0256</code>).</p>
+</details>
+<p><a id="e13-02"></a></p>
+<h4 id="e13-02-heading">E13-02: <code>[T3 Experiment · Zero-GPU Sim]</code> Single-Metric WER Reward Hacking &amp; Prosody Guardrails in Audio RL</h4>
+<p>Fix the starting point and reference anchor at $(0.10, 0)$ (initial Eq. <code>13-7</code> WER <code>17.73%</code>) and run 90 gradient-ascent steps at learning rate <code>0.45</code>, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<ol>
+<li>Compare how WER and simulated naturalness move before and after step 9.</li>
+<li>Isolating KL alone requires holding prosody weight fixed while sweeping $\beta_{\mathrm{KL}}$.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Optimization Regime / Final WER ())"><table>
+<thead>
+<tr>
+<th scope="col">Optimization Regime</th>
+<th scope="col" style="text-align: right;">Final WER ($\downarrow$)</th>
+<th scope="col" style="text-align: right;">Drawl Strength</th>
+<th scope="col" style="text-align: right;">Peak Sim Score</th>
+<th scope="col" style="text-align: right;">Final Sim Score ($\uparrow$)</th>
+<th scope="col" style="text-align: right;">Drawdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WER Proxy &amp; Weak KL</strong></td>
+<td style="text-align: right;"><code>2.87%</code></td>
+<td style="text-align: right;"><code>1.848</code></td>
+<td style="text-align: right;"><code>4.1488</code></td>
+<td style="text-align: right;"><code>3.2672</code></td>
+<td style="text-align: right;"><code>-0.8816</code></td>
+</tr>
+<tr>
+<td><strong>Combined Prosody + KL Guardrails</strong></td>
+<td style="text-align: right;"><code>4.36%</code></td>
+<td style="text-align: right;"><code>0.178</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong><code>4.4080</code></strong></td>
+<td style="text-align: right;">Monotonic rise</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Answer</summary>
+<p>After 90 steps, simulated naturalness reaches <code>3.2672</code> and <code>4.4080</code> respectively; because both prosody weight and KL change together, the contrast measures a combined intervention.</p>
+</details>
+<p><a id="e13-03"></a></p>
+<h4 id="e13-03-heading">E13-03: <code>[T3 Experiment · Zero-GPU Sim]</code> GSPO Sequence-Level Importance Ratios Against MoE Routing Jitter</h4>
+<p>Compare GRPO and GSPO via Eqs. <code>(13-8)</code>–<code>(13-9)</code> on a 2-sequence, 4-token hand example (shifts <code>[+1.20,-1.20,0.0002,0.0002]</code> and <code>[-0.90,+0.90,-0.0002,-0.0002]</code>) and 40 Monte Carlo batches ($G=8, L=128$, 10% flip rate, $\varepsilon_{\mathrm{clip}}=0.2$, $\varepsilon_{\mathrm{GSPO}}=4\times 10^{-4}$); predict the std reduction factor when quadrupling length to $L=512$ (seed <code>2026</code> measures <code>0.029723 → 0.014817</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<ol>
+<li>Average in log-space first so opposite-sign flips cancel before exponentiating to $s_j$.</li>
+<li>When sequence length changes, raise the clip endpoint to the $L$-th power to inspect the whole-sequence ratio.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>In the hand check, token-level ratio spikes to $e^{1.20} = \mathbf{3.3201}$ on step 1, while GSPO's sequence geometric mean stays at $e^{0.0001} = \mathbf{1.0001}$.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Answer</summary>
+<p>In the 128-token simulation, GRPO has std <code>0.9761</code>, peak <code>63.69</code>, and <code>4.31%</code> clipped tokens; GSPO cuts std <strong><code>32.8×</code></strong> to <strong><code>0.029723</code></strong>, caps peak at <strong><code>1.120405</code></strong>, and activates clipping on <strong><code>55.94%</code></strong> of sequences.</p>
+</details>
+<p><a id="e13-07"></a></p>
+<h4 id="e13-07-heading">E13-07: <code>[T4 Systems]</code> ★ BF16 Distributed VRAM Ledger for 7B Dense &amp; 30B-A3B MoE</h4>
+<p>Using Eq. <code>(13-15)</code> (<code>16 B</code>/param, $S=8192, B=1$ with checkpointing), compute per-GPU VRAM (<code>GiB</code>) and the 7B decimal static floor for 7B dense (32 layers, $d=4096$) across 1-GPU ZeRO-0, 4-GPU ZeRO-2/3, and 1-GPU 1.5% LoRA, plus 30B-A3B MoE (48 layers, $d=2048$, 88% experts) on 8 GPUs with <code>EP=4</code> + ZeRO-2; predict whether <code>EP=8</code> fits inside <code>80 GiB</code>.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
+<ol>
+<li>$1\ \mathrm{GiB} = 2^{30}\ \mathrm{B}$, so $112.0\ \mathrm{GB} \approx 104.31\ \mathrm{GiB}$.</li>
+<li>MoE $N_{\mathrm{loc}} = 30\mathrm{B}\times(0.12 + 0.88/4) = 10.2\mathrm{B}$, requiring <code>9 B</code>/param under <code>DP=2</code> ZeRO-2.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure details-keystep tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>Key Step</summary>
+<p>7B static <code>104.31 GiB</code> + activations <code>3.06 GiB</code> = <code>107.37 GiB</code> (ZeRO-0); 4-GPU ZeRO-2 <code>38.92 GiB</code>, ZeRO-3 <code>29.14 GiB</code>; 1.5% LoRA <code>14.41 + 3.06 = 17.47 GiB</code>; MoE <code>85.50 + 2.03 = 87.53 GiB</code>.</p>
+</details>
+<details class="tutorial-disclosure details-answer tutorial-solution">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>Reference Answer</summary>
+<p>The five tiers total <code>107.37 / 38.92 / 29.14 / 17.47 / 87.53 GiB</code> (7B static decimal floor <code>112.0 GB</code>); sharding non-expert states across all 8 GPUs saves another <code>~17.6 GiB</code>.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises (4): DiffRO Temp, DuplexPO, MGRD & Cross-Modal LR (E13-04/05/06/08)</summary>
+<p><a id="e13-04"></a></p>
+<h4 id="e13-04-heading">E13-04: <code>[T3 Experiment · Zero-GPU Sim]</code> DiffRO Straight-Through Gumbel-Softmax Analytical Gradient &amp; Temperature Trade-Off</h4>
+<p>On a DiffRO step ($V = 6$, frozen MTR embedding dimension $D = 4$, $\beta_{\mathrm{KL}} = 0.1$, Eqs. <code>13-10</code>–<code>13-11</code>), first check the soft-branch analytical Jacobian against central finite differences at $T_g = 0.8$; then across 350 draws compare REINFORCE (baseline variance <code>0.51733</code>) against Soft and straight-through (ST) estimators over $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ on variance reduction, bias, and direction cosine. <strong>Try Changing Parameters</strong>: lowering $T_g$ to <code>0.05</code> (seed <code>2026</code>, 350 draws) drives ST variance to <code>21.37021</code>, roughly <strong><code>41.31×</code></strong> worse than REINFORCE.</p>
+<ul>
+<li><strong>Key Insights</strong>: Separate Soft from ST (ST evaluates forward at hard one-hot vertices while differentiating through the soft Jacobian, raising variance above Soft at identical $T_g$); at cold temperatures, $O(T_g)$ near-tie probability times $O(1/T_g^2)$ squared gradients yields $O(1/T_g)$ divergence.</li>
+<li><strong>Reference Answer</strong>: At $T_g = 0.8$, soft-branch analytical vs. finite-difference max absolute error is <strong><code>1.03e-10</code></strong>. At $T_g=0.1$, Soft/ST variances reach <code>5.70</code> and <code>12.08</code> (<code>0.04×</code> reduction); $T_g=0.3$ hits the lowest finite-sample bias (<code>0.10326</code>, cosine <code>0.9821</code>); sweet spot $T_g=1.0$ achieves Soft/ST variances <code>0.10128</code> (<code>5.11×</code>) and <code>0.39613</code> (<code>1.31×</code>, bias <code>0.24030</code>, cosine <code>0.9707</code>); at $T_g=2.0$, ST reduction rises to <code>5.95×</code> at cosine <code>0.9558</code>.</li>
+</ul>
+<p><a id="e13-05"></a></p>
+<h4 id="e13-05-heading">E13-05: <code>[T4 Frontier]</code> ★ DuplexPO Critical-Window FCDR Zero Semantic Leakage &amp; Pareto Frontier</h4>
+<p>Given 4 ten-token full-duplex trajectories where only indices <code>{2, 3, 4}</code> belong to critical window $W_i$ (the rest are semantic content), with onset errors <code>[0, 1, 3, 6]</code>, stop tails <code>[0, 1, 4, 8]</code>, excess chatter <code>[0, 0, 1, 2]</code>, gates <code>(1, 0, 1)</code>, weights <code>(1.0, 0.8, 0.5, 0.25)</code>, and decay <code>0.35</code>, evaluate Eqs. <code>(13-12)</code>–<code>(13-13)</code> for FCDR, clipped advantages, outside leakage, in-window gradient norm, and 50-step yield vs. reasoning endpoints. <strong>Try Changing Parameters</strong>: fix the original 7 outside semantic indices in <code>semantic_eval_mask</code> and expand the training window to all 10 tokens to predict the max absolute surrogate derivative.</p>
+<ul>
+<li><strong>Key Insights</strong>: Since $m_{\mathrm{bc}}=0$, backchannel scores multiply by zero; all four rollout ratios lie inside <code>[0.9067, 1.0720]</code> without clipping, with in-window squared-ratio sums <code>3.01448143 / 2.93245955 / 2.87646581 / 2.90214127</code> and original outside maxima <code>1.04345382 / 1.06506640 / 1.04276351 / 1.00527856</code>.</li>
+<li><strong>Reference Answer</strong>: FCDR scores are <strong><code>[1.0000, 0.2047, -1.9001, -4.3775]</code></strong>, clipped standardized advantages are <strong><code>[+1.0881, +0.7066, -0.3031, -1.4916]</code></strong>, in-window gradient norm is <strong><code>0.085712</code></strong> (<code>0.08571</code>), and all 28 outside surrogate derivatives equal exact <strong><code>0.0</code></strong>. Expanding the training window lifts max absolute derivative on those original semantic positions to <strong><code>0.037487</code></strong> (without a fixed eval mask, the empty complement returns <code>None</code>). In the standalone 50-step teaching simulation (starting at <code>76.0% / 78.5%</code>), naive global RL ends at <code>97.09% / 69.08%</code>, whereas DuplexPO reaches <strong><code>99.38% / 78.12%</code></strong>, saving <strong><code>+9.04</code></strong> percentage points.</li>
+</ul>
+<p><a id="e13-06"></a></p>
+<h4 id="e13-06-heading">E13-06: <code>[T4 Frontier]</code> ★ MGRD Acoustic-Grounded Rejection Filtering &amp; Text-Shortcut Suppression</h4>
+<p>Among 8 audio long-CoT rollouts, 5 are answer-correct and well-formatted (first 3 grounded with scores <code>0.92, 0.85, 0.78</code>; next 2 text shortcuts scoring <code>0.22, 0.18</code>) and 3 are incorrect (scores <code>0.60, 0.30, 0.15</code>; last misformatted). Evaluate Eq. <code>(13-14)</code> at $\theta_g=0.65, \lambda_g=0.60, \lambda_{\mathrm{fmt}}=0.20$ comparing naive accuracy filtering against MGRD. <strong>Try Changing Parameters</strong>: raise $\lambda_g$ to <code>1.5</code> and check whether shortcut mean advantage flips negative.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Naive accuracy-only RLVR keeps <code>5</code> traces (<code>0</code> rejected, mean grounding <code>0.5900</code>) and gives identical <code>+0.7746</code> advantage to shortcuts and grounded traces alike. MGRD rejects both <code>2</code> shortcuts, retains <strong><code>3</code></strong> grounded traces (mean grounding <strong><code>0.8500</code></strong>), boosts grounded mean advantage to <strong><code>+0.9884</code></strong>, and cuts shortcut mean advantage to <strong><code>+0.3565</code></strong>. Raising $\lambda_g$ to <code>1.5</code> (inside valid window <code>1.33 &lt; λ_g &lt; 2.50</code>) flips shortcut mean advantage negative to <strong><code>-0.0611</code></strong>.</li>
+</ul>
+<p><a id="e13-08"></a></p>
+<h4 id="e13-08-heading">E13-08: <code>[T4 Systems]</code> ★ Differential Cross-Modal Learning Rates &amp; Global Gradient-Norm Clipping Stability</h4>
+<p>Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic blocks—projector curvature <code>4</code>, encoder <code>35</code>, pretrained LLM <code>180</code>, initial offsets <code>3.5 / 1.0 / 0.25</code>—contrasting uniform LR <code>0.08</code> (unclipped) against differential LRs <code>0.08 / 0.015 / 0.004</code> plus global clip <code>12.0</code>. <strong>Try Changing Parameters</strong>: raising only the LLM LR to <code>0.012</code> (past the $2/180 = 0.0111$ ceiling) sends the LLM branch back into oscillatory divergence.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Initial total loss is $\mathcal{L}_0 = 47.6250$, with stability ceilings $\eta \lt  2/H$ at <code>&lt;0.50</code>, <code>&lt;0.057</code>, and <code>&lt;0.0111</code>. Uniform <code>0.08</code> gives LLM factor <code>0.08 × 180 = 14.4 &gt;&gt; 2</code>, exploding max LLM step to <strong><code>3.24e+44</code></strong> within 40 steps; differential LRs plus global clipping (active across the first <code>7</code> steps) bound peak LLM step to <strong><code>0.0367</code></strong> and converge loss cleanly to <strong><code>0.0003</code></strong>.</li>
+</ul>
+</details>
+<hr />
+<p><strong>Handbook Handoff &amp; Next Chapter Navigation</strong>: Full multi-GPU recipes live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>, and formal proofs reside in <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1–§23.2</a> and <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>. Next, proceed to <strong><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization &amp; Edge Deployment</a></strong>.</p>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex12_multimodal-sft-and-preference.html">← Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="ex14_streaming-serving-edge.html">Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

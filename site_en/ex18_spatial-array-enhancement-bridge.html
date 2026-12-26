@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="fa44a244e0da">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+</li>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+</li>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g5">
+<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6" open>
+<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+<details class="nav-group nav-group--compact" open>
+<summary class="nav-group-summary"><span class="nav-group-title">All 23 Workbooks</span></summary>
+<ul class="nav-list">
+<li><a href="ex00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a></li>
+<li><a href="ex01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a></li>
+<li><a href="ex02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a></li>
+<li><a href="ex03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a></li>
+<li><a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a></li>
+<li><a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a></li>
+<li><a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></li>
+<li><a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a></li>
+<li><a href="ex08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a></li>
+<li><a href="ex09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a></li>
+<li><a href="ex10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a></li>
+<li><a href="ex11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a></li>
+<li><a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a></li>
+<li><a href="ex13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a></li>
+<li><a href="ex14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a></li>
+<li><a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a></li>
+<li><a href="ex16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a></li>
+<li><a href="ex17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a></li>
+<li><a href="ex18_spatial-array-enhancement-bridge.html" class="active">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></li>
+<li><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></li>
+<li><a href="ex21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a></li>
+<li><a href="ex22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a></li>
+</ul></details>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex18_spatial-array-enhancement-bridge.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</span>
+      <span class="lang-pill">
+        <a href="../site/ex18_spatial-array-enhancement-bridge.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Workbook: Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</h1>
+<blockquote>
+<p>Standalone zero-GPU exercises and step-by-step solutions for <a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a> (<strong>14</strong> exercises: <code>E18-01–E18-13</code>). In Edition 2.0, exercises are separated from the core text into Volume III.</p>
+<ul>
+<li><strong>Back to chapter</strong>: <a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></li>
+<li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch18</code></li>
+<li><strong>List chapter runners</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch18 --list</code></li>
+</ul>
+</blockquote>
+<hr />
+<h3 id="sec-18-5-2">18.5.2 14 Zero-GPU Exercises (E18-01 – E18-14) and 8-Clip Audition Verification</h3>
+<p>All 14 exercises run via deterministic pure NumPy (kernel <a href="../codes/chapters/ch15/core/spatial_foa_bridge.py"><code>spatial_foa_bridge.py</code></a>, runner <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>, 8-WAV verifier <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a>) in under <code>0.5 s</code> from the repository root:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch15.chapter15_experiments
+.venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
+</code></pre>
+<p>Five core exercises covering all five tracks appear inline below; the remaining nine extended exercises follow in the collapsible section.</p>
+<p><a id="e18-01"></a></p>
+<h4 id="e18-01-heading">E18-01: <code>[Warm-Up · Hand &amp; Script]</code> Sister-Book Bridge — 4-Mic ULA DSB vs. Distortionless MVDR</h4>
+<p><strong>Prompt</strong>: Take a 4-mic ULA along $-y$ ($y_m = -m d,\ m=0,1,2,3$) with $d = 0.04\,\mathrm{m}$, $f = 2{,}000\,\mathrm{Hz}$, $c = 343\,\mathrm{m/s}$, target at $\phi_s = 0^\circ$ ($\sigma_s^2 = 1$), interferer at $\phi_i = +45^\circ$ ($\sigma_i^2 = 1$, <code>SIR = 0 dB</code>), and white sensor noise <code>SNR = 20 dB</code> ($\sigma_n^2 = 0.01$). Using Eqs. <code>(18-1)</code>–<code>(18-2)</code> (MVDR diagonal loading $10^{-6}$), compute output SINR, target gain, and interferer attenuation for single Mic-0, DSB, and MVDR, plus MVDR's net gains over Mic-0 and DSB.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Hint &amp; Key Step</strong>: Steering vector $a_m(\phi) = \exp(-\mathrm{j}2\pi f m d \sin\phi / c)$ gives $\mathbf{a}_s = [1,1,1,1]^\top$ and step phase <code>~1.036 rad</code> at $\phi_i = +45^\circ$. Single Mic-0 gives $\mathrm{SINR}_{\mathrm{raw}} = 10\log_{10}\frac{1}{1+0.01} = \mathbf{-0.043\,\mathrm{dB}}$.</li>
+<li><strong>Final Answer</strong>: DSB maintains <code>1.0</code> target gain, leaves <code>0.1959</code> interferer power (<strong><code>-7.080 dB</code></strong>), and reaches $\mathrm{SINR}_{\mathrm{DSB}} = \mathbf{7.025\,\mathrm{dB}}$. MVDR holds exact <strong><code>1.0000</code></strong> target gain, carves a <strong><code>-57.254 dB</code></strong> deep null at <code>+45°</code>, and boosts output SINR to <strong><code>25.076 dB</code></strong> (<strong><code>+25.119 dB</code></strong> over Mic-0; <strong><code>+18.051 dB</code></strong> over DSB).</li>
+</ul>
+</details>
+<p><a id="e18-04"></a></p>
+<h4 id="e18-04-heading">E18-04: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Observation Adding (OA) Monotonic SAR Law and U-Shaped WER Valley</h4>
+<p><strong>Prompt</strong>: Apply Eq. <code>(18-7)</code> $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$ to <code>E18-03</code>'s single-mic nonlinear output across $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$. Verify Eqs. <code>(18-8)</code>–<code>(18-10)</code> ($\alpha^2$ artifact scaling and monotonic SAR), and find the optimal $\alpha^\star$ under $\lambda_{\mathrm{art}} = 10.0$ and proxy $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$ (<code>%</code>).</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Hint &amp; Key Step</strong>: Raw observation carries zero artifact, so $P_a(\alpha) = \alpha^2 P_a(1)$ holds across the grid to <strong><code>1.42e-14</code></strong>; target SAR rises monotonically with $1-\alpha$ from <strong><code>12.2479 dB</code></strong> ($\alpha=1.0$) to <strong><code>17.0890 dB</code></strong> ($\alpha=0.6$) and <code>18.771 dB</code> ($\alpha=0.5$).</li>
+<li><strong>Final Answer</strong>: Raw noisy ($\alpha=0.0$) scores <code>17.810%</code> proxy WER while pure aggressive SE ($\alpha=1.0$) worsens to <code>20.809%</code>; <strong>coarse-grid optimum $\alpha^\star = 0.5$</strong> hits <strong><code>13.094%</code></strong> WER and peak AB-SDR <strong><code>5.0684 dB</code></strong> (fine sweep in Fig. 69(b) bottoms at <code>13.07%</code> at $\alpha^\star = 0.47$).</li>
+</ul>
+</details>
+<p><a id="e18-06"></a></p>
+<h4 id="e18-06-heading">E18-06: <code>[Warm-Up · Hand &amp; Script]</code> Miipher-2 Million-Hour Budget, MeanFlowSE 1-NFE Tradeoff, and URGENT Rift</h4>
+<p><strong>Prompt</strong>: (1) Cleaning $1{,}000{,}000$ hours on <code>64</code> accelerators (ignoring I/O), compare batch-8 <code>Miipher-2</code> ($\mathrm{RTF} = 0.0078$) against an autoregressive enhancer ($\mathrm{RTF} = 0.15$) in accelerator-hours, 64-chip wall-clock days, and speedup; also contrast 16-step streaming diffusion (<code>2.5 ms/step</code>, <code>20 ms</code> hop) against <code>MeanFlowSE</code> 1-NFE (same step time). (2) On the 6-system URGENT example with SI-SDR <code>[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]</code> dB and simulated MOS <code>[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]</code>, compute Spearman rank correlation $\rho_S$.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Hint &amp; Key Step</strong>: Accelerator hours $= H_{\mathrm{audio}}\times\mathrm{RTF}$, wall days $= H_{\mathrm{GPU}}/(64\times 24)$; tie-free Spearman $\rho_S = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$.</li>
+<li><strong>Final Answer</strong>: (1) <code>Miipher-2</code> requires <strong><code>7,800</code></strong> accelerator-hours (<strong><code>5.08</code></strong> days) vs. <strong><code>150,000</code></strong> hours (<strong><code>97.66</code></strong> days) for AR—a <strong><code>19.23×</code></strong> speedup. Streaming extension: 16-step diffusion takes <code>40.0 ms</code> per <code>20 ms</code> hop ($\mathrm{RTF}=2.0$, non-real-time), whereas <code>MeanFlowSE</code> 1-NFE takes <code>2.5 ms</code> ($\mathrm{RTF}=0.125$, comfortably real-time) with less multi-step drift, though content checks remain mandatory below <code>-5 dB</code>. (2) Ascending ranks $r_x=[6,5,4,3,2,1]$, $r_y=[1,2,5,6,4,3]$ give $\sum d_i^2 = 52$ and $\rho_S = 1 - 52/35 = -17/35 = \mathbf{-0.4857}$—resynthesis phase changes penalize SI-SDR even when listening quality improves, so WER, similarity, and blind listening must be audited together.</li>
+</ul>
+</details>
+<p><a id="e18-09"></a></p>
+<h4 id="e18-09-heading">E18-09: <code>[Experiment · Zero-GPU]</code> Binaural Cone of Confusion (ITD / ILD) vs. Single-Frame 4-Channel FOA</h4>
+<p><strong>Prompt</strong>: Using our unified frame and Eq. <code>(18-11)</code> ($a_{\mathrm{head}} = 0.0875\,\mathrm{m},\ c = 343\,\mathrm{m/s}$), compute Woodworth ITD and front-back ambiguity for two angle sets: (A) hand-check set $\phi \in \{+45^\circ, +135^\circ, -45^\circ\}$; (B) script verification set (<code>chapter15_experiments.py</code>) $\phi \in \{+30^\circ, +150^\circ, -60^\circ\}$. Then compare binaural ILD (4 virtual loudspeakers, <code>seed=1409</code>, <code>4096</code>-sample <code>16 kHz</code> white noise), mono-downmix ILD, and single-frame 4-channel FOA disambiguation.</p>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Hint &amp; Key Step</strong>: Scale factor $a_{\mathrm{head}}/c \approx 0.2551\,\mathrm{ms}$. For <code>+45°</code> and <code>+135°</code>, $\alpha_{\mathrm{lat}} = \pi/4$ gives $\tau_{\mathrm{ITD}} = 0.2551(\pi/4 + \sqrt{2}/2) = \mathbf{+0.3807\,\mathrm{ms}}$; for <code>+30°</code> and <code>+150°</code>, $\alpha_{\mathrm{lat}} = \pi/6$ gives $\mathbf{+0.2611\,\mathrm{ms}}$.</li>
+<li><strong>Final Answer</strong>: (1) <strong>Cone of confusion</strong>: front-back ITD difference is identically <strong><code>0.0 ms</code></strong> in both sets; mirror right-front angles yield <strong><code>-0.3807 ms</code></strong> (<code>-45°</code>) and <strong><code>-0.4881 ms</code></strong> (<code>-60°</code>). (2) <strong>Binaural ILD &amp; mono collapse</strong>: white noise gives mirrored <strong><code>+4.688 dB</code> / <code>-4.688 dB</code></strong> at $\pm 45^\circ$ (real female speech in <code>ch15_05/06</code> yields <strong><code>+3.166 dB</code> / <code>-3.166 dB</code></strong> due to lower high-frequency energy) and <strong><code>+3.766 dB</code> / <code>-3.766 dB</code></strong> at $\pm 30^\circ$; mono downmix zeroes all to <strong><code>0.000 dB</code></strong>. (3) <strong>4-channel FOA resolution</strong>: the sign of $\operatorname{Re}(W_{\mathrm{FOA}}^* X)$ and Eq. <code>(18-15)</code> resolve <code>[45.0°, 135.0°]</code> and <strong><code>[30.0°, 150.0°]</code></strong> cleanly in one frame.</li>
+</ul>
+</details>
+<p><a id="e18-14"></a></p>
+<h4 id="e18-14-heading">E18-14: <code>[System · Selection &amp; Script]</code> Hard-Constraint Front-End-to-Omni Stack Routing Across Five Real Scenarios</h4>
+<p><strong>Prompt</strong>: Applying §18.5.1's constraints and <code>select_frontend_omni_stack</code>'s 6-level priority router—(1) open-fit or $\le 5\,\mathrm{ms}$ → <code>1.3 ms</code> hearable stack (requires budget $\ge 1.5\,\mathrm{ms}$ with <code>0.2 ms</code> margin); (2) offline cleaning → <code>0.0 ms</code> Miipher-2; (3) $\ge 4$ mics + spatial → <code>20.0 ms</code> spatial stack; (4) 1 mic + spatial → <code>30.0 ms</code> SING; (5) $\ge 2$ mics → <code>24.0 ms</code> linear array (<code>LINEAR_ARRAY_PLUS_OA_OMNI</code>); (6) 1 mic real-time non-spatial → <code>32.0 ms</code> continuous SE+OA—output stack ID, algorithmic latency, and feasibility for:</p>
+<ul>
+<li>(1) Open-fit hearing aid (<code>2.0 ms</code>, 2 mics, spatial); (2) Far-field meeting room (<code>40 ms</code>, 4 mics, spatial); (3) Single-mic smart glasses (<code>50 ms</code>, 1 mic, spatial); (4) Hands-free phone duplex agent (<code>40 ms</code>, 1 mic, non-spatial); (5) Million-hour offline corpus cleaning.</li>
+</ul>
+<details class="tutorial-disclosure details-hint tutorial-hint">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint / Key Step / Final Answer</summary>
+<ul>
+<li><strong>Hint &amp; Key Step</strong>: Check mic count, spatial flag, open-fit flag, and latency cap per scenario; tightening the 4-mic spatial budget to <code>19.99 ms</code> (<code>&lt; 20.0 ms</code>) flips the feasibility gate to false.</li>
+<li><strong>Final Answer</strong>: (1) <strong><code>ULTRA_LOW_LATENCY_HEARABLE</code></strong> (<code>1.3 ms &lt;= 2.0 ms</code>, feasible, <code>0.7 ms</code> margin); (2) <strong><code>FOA_OR_ARRAY_SPATIAL_OMNI</code></strong> (<code>20.0 ms &lt;= 40 ms</code>, feasible); (3) <strong><code>SING_MONAURAL_MICROSTRUCTURE</code></strong> (<code>30.0 ms &lt;= 50 ms</code>, feasible); (4) <strong><code>SINGLE_MIC_CONTINUOUS_GEN_SE_OA</code></strong> (<code>32.0 ms &lt;= 40 ms</code>, feasible); (5) <strong><code>MIIPHER2_CORPUS_CLEANER</code></strong> (<code>0.0 ms</code> offline tag, feasible; budget throughput at batch-8 <code>RTF = 0.0078</code>).</li>
+</ul>
+</details>
+<details class="tutorial-disclosure">
+<summary>Extended Exercises: Phase Destruction, OPD, FOA, SING, SO(3) & Comb Wall (9 Problems)</summary>
+<blockquote>
+<p>Covered IDs: <code>E18-02</code>, <code>E18-03</code>, <code>E18-05</code>, <code>E18-07</code>, <code>E18-08</code>, <code>E18-10</code> to <code>E18-13</code>.</p>
+</blockquote>
+<p><a id="e18-02"></a></p>
+<h4 id="e18-02-heading">E18-02: <code>[Experiment · Zero-GPU]</code> Array-Before-Codec Cascade Order and Independent-Codec Phase Destruction</h4>
+<p>Keeping <a href="#e18-01">E18-01</a>'s fixed 4-mic MVDR weights $\mathbf{w}_{\mathrm{MVDR}}$, inject independent uniform phase jitter $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$ across $\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$ (<code>300</code> trials, <code>seed=1402</code>). Compare against Eq. <code>(18-3)</code> and report the <code>60°</code> SINR drop and leakage.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Mean SINRs across the five levels are <strong><code>25.076</code> / <code>20.556</code> / <code>16.845</code> / <code>10.355</code> / <code>5.823 dB</code></strong>. At <code>60°</code>, SINR plunges <strong><code>14.721 dB</code></strong> (target gain drops to <code>0.8598</code>); mean linear leakage converts to <strong><code>-10.0703 dB</code></strong> (matching Eq. <code>18-3</code>) while per-trial dB mean is <strong><code>-12.3774 dB</code></strong> (<code>2.3071 dB</code> Jensen difference).</li>
+</ul>
+<p><a id="e18-03"></a></p>
+<h4 id="e18-03-heading">E18-03: <code>[Experiment · Zero-GPU]</code> Iwamoto OPD Decomposition and AB-SDR Artifact Penalty</h4>
+<p>On <code>16 kHz</code>, $N = 4096$ unit-RMS harmonic speech $\mathbf{s}$ and <code>+3 dB</code> white noise $\mathbf{n}$ (<code>seed=1403</code>), evaluate Eqs. <code>(18-4)</code>–<code>(18-6)</code> ($\lambda_{\mathrm{art}} = 10.0$) for raw $\mathbf{y} = \mathbf{s} + \mathbf{n}$, linear MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$, and nonlinear SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Raw noisy and linear MVDR have <strong><code>0.0</code></strong> artifact power, with <code>SDR = AB-SDR</code> equal to <strong><code>3.0742 dB</code></strong> and <strong><code>13.0302 dB</code></strong>. Nonlinear SE hits <code>SNR_res = 19.1744 dB</code>, standard <code>SDR = 11.4455 dB</code>, and <code>SAR_tgt = 12.2479 dB</code> (script <code>nonlin_sar_db = 12.3001 dB</code> uses the BSS Eval numerator $P_t + P_n$ vs. $P_t$), yet <code>AB-SDR</code> collapses to <strong><code>2.1606 dB</code></strong> (worse than raw); Pythagorean error is <strong><code>9.09e-13</code></strong> and max orthogonality error <strong><code>8.35e-13</code></strong>.</li>
+</ul>
+<p><a id="e18-05"></a></p>
+<h4 id="e18-05-heading">E18-05: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Generative SE Low-SNR Phoneme Hallucination Cliff</h4>
+<p>On 8 phoneme prototypes on the $\mathbb{R}^4$ unit sphere with a bigram prior (<code>60</code> utterances × <code>16</code> frames, <code>35%</code> proper-noun/digit jumps, <code>seed=1405</code>), sweep $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$ comparing discriminative MMSE, discrete-input SELM (<code>LM weight 1.35</code>), and continuous hybrid LM (<code>0.45</code>).</p>
+<ul>
+<li><strong>Reference Answer</strong>: At <code>-5 dB</code>, discriminative off-manifold MSE is <strong><code>0.1271</code></strong> (recon <code>0.1851</code>), while generative off-manifold MSE stays <strong><code>0.0000</code></strong> (recon <code>0.3917</code> / <code>0.2495</code>). Discrete SELM hallucinates <strong><code>58.78%</code> / <code>48.22%</code></strong> at <code>-10 / -5 dB</code> (<code>-5 dB</code> PER <code>71.15%</code>), whereas continuous hybrid cuts hallucination to <strong><code>28.56%</code> / <code>15.11%</code></strong> (<code>-5 dB</code> PER <code>50.42%</code>) and beats discriminative PER at <code>+5 dB</code> (<strong><code>2.60%</code></strong>, <code>0.00%</code> hallucination vs. <code>2.92%</code> discriminative and <code>26.77%</code> SELM).</li>
+</ul>
+<p><a id="e18-07"></a></p>
+<h4 id="e18-07-heading">E18-07: <code>[Experiment · Zero-GPU]</code> AmbiX (ACN/SN3D) FOA Active-Intensity 3D Localization and Diffuseness</h4>
+<p>Using Eqs. <code>(18-12)</code>–<code>(18-15)</code> (Hann STFT, <code>N_FFT=512</code>, hop <code>256</code>, <code>seed=1407</code>), encode free-field waves at $(\phi, \theta_{\mathrm{el}}) \in \{(45^\circ, 0^\circ), (-60^\circ, 30^\circ), (135^\circ, -20^\circ)\}$ and verify DOA error and diffuseness; then measure diffuseness of a 24-source Fibonacci-sphere isotropic diffuse field.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Free-field DOAs recover <strong><code>(45.0°, 0.0°)</code></strong>, <strong><code>(-60.0°, 30.0°)</code></strong>, and <strong><code>(135.0°, -20.0°)</code></strong> with <strong><code>0.0000°</code></strong> max error and <strong><code>0.0000</code></strong> diffuseness; the 24-source diffuse field measures <strong><code>0.9783</code></strong> (exact <code>0.978337</code>).</li>
+</ul>
+<p><a id="e18-08"></a></p>
+<h4 id="e18-08-heading">E18-08: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Mono-Downmix Spatial Collapse and Artificial Diffuseness Law</h4>
+<p>Encode a <code>16 kHz</code>, <code>0.32 s</code> source at <code>(45°, 20°)</code> (<code>seed=1408</code>) into AmbiX FOA; verify full 4-channel error, mono $W_{\mathrm{FOA}}$ $L_2$ difference against <code>(160°, -35°)</code> and Eq. <code>(18-16)</code> Fisher info, 4-channel mean $L_2$ difference between <code>(30°, 15°)</code> and <code>(60°, 15°)</code>, and artificial diffuseness for $\sigma_\phi \in \{0^\circ, 20^\circ, 45^\circ, 90^\circ\}$ vs. Eq. <code>(18-18)</code>.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Full 4-channel error <strong><code>0.0000°</code></strong>, diffuseness <code>0.0000</code>; mono $W_{\mathrm{FOA}}$ $L_2$ difference, Fisher info, and the <code>30°</code> vs. <code>60°</code> 4-channel mean difference are all <strong><code>0.0</code></strong>. Jitter at <code>45°</code> measures <strong><code>0.1864</code></strong> (theory <code>0.1894</code>), and <code>90°</code> measures <strong><code>0.5954</code></strong> (theory $1 - 4/\pi^2 = \mathbf{0.5947}$).</li>
+</ul>
+<p><a id="e18-10"></a></p>
+<h4 id="e18-10-heading">E18-10: <code>[Challenge ★ · Derivation &amp; Experiment]</code> SING Single-Mic Microstructure Sensing and Narrowband Failure</h4>
+<p>Run <code>E18-10</code> in <code>chapter15_experiments.py</code> (Eq. <code>18-19</code>, 3-notch single-mic model, <code>seed=1410</code>, 8 sectors × 25 trials = 200, chance <code>12.5%</code>) across <code>16 kHz</code> broadband (<code>15 dB</code> SNR), telephone proxy (<code>&lt;= 3.4 kHz</code>), and <code>1 kHz</code> pure tone.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Broadband hits <code>196/200</code> (<strong><code>98.0%</code></strong>, MAE <strong><code>1.57°</code></strong>); telephone proxy drops to <code>117/200</code> (<strong><code>58.5%</code></strong>, MAE <strong><code>39.60°</code></strong>); <code>1 kHz</code> pure tone collapses to <code>24/200</code> (<strong><code>12.0%</code></strong>, near <code>12.5%</code> chance, MAE <strong><code>86.40°</code></strong>).</li>
+</ul>
+<p><a id="e18-11"></a></p>
+<h4 id="e18-11-heading">E18-11: <code>[Experiment · Zero-GPU]</code> $\mathrm{SO}(3)$ Wigner-D Spherical-Harmonic Rotation Equivariance &amp; Energy Invariance</h4>
+<p>For a <code>2048</code>-sample AmbiX FOA signal from <code>(35°, 15°)</code> (<code>seed=1411</code>), build intrinsic Z–Y–X rotations $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ and $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ with $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ via Eqs. <code>(18-20)</code>–<code>(18-24)</code>, checking orthogonality, determinant, group homomorphism, intensity equivariance, energy/diffuseness invariance, and rotated DOA.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Orthogonality error <strong><code>2.22e-16</code></strong>, determinant <strong><code>+1.0</code></strong>, homomorphism error <strong><code>1.11e-16</code></strong>, intensity equivariance error <strong><code>8.66e-17</code></strong>, energy and diffuseness errors <strong><code>0.0</code></strong>, and rotated DOA <strong><code>(77.5524°, 39.8134°)</code></strong>.</li>
+</ul>
+<p><a id="e18-12"></a></p>
+<h4 id="e18-12-heading">E18-12: <code>[Experiment · Zero-GPU]</code> Open-Fit Hearing-Aid Comb Filtering and the 5 ms Illustrative Budget</h4>
+<p>Under Eqs. <code>(18-25)</code>–<code>(18-27)</code> ($g_d = 1.0, g_p = 0.85$), compute first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, notch count in closed <code>[300, 4000] Hz</code>, peak-to-valley depth $D_{\mathrm{p2v}}$, and <code>≤ 5 ms</code> pass/fail for $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$.</p>
+<ul>
+<li><strong>Reference Answer</strong>: Peak-to-valley depth stays <strong><code>21.82 dB</code></strong> across all delays. Passing: <code>1 ms</code> (<code>500 / 1000 Hz</code>, <strong><code>4</code></strong> notches), <code>2 ms</code> (<code>250 / 500 Hz</code>, <strong><code>7</code></strong>), <code>5 ms</code> (<code>100 / 200 Hz</code>, <strong><code>19</code></strong> closed / <code>18</code> strict interior, <code>0 ms</code> margin). Failing: <code>12 ms</code> (<code>41.67 / 83.33 Hz</code>, <strong><code>44</code></strong>), <code>80 ms</code> (<code>6.25 / 12.50 Hz</code>, <strong><code>296</code></strong>, triggers <code>≥20 ms</code> flag).</li>
+</ul>
+<p><a id="e18-13"></a></p>
+<h4 id="e18-13-heading">E18-13: <code>[Challenge ★ · Derivation &amp; Experiment]</code> Semantic Hearing Shared Binaural Real Mask vs. Independent Masks</h4>
+<p>On a <code>16 kHz</code>, <code>0.40 s</code> (<code>24</code>-frame STFT, <code>seed=1413</code>) binaural cocktail party (target at <code>+45°</code>, reference ILD <code>+3.279 dB</code>; interferer at <code>-40°</code>; input SINR <code>-3.582 dB</code>), compare shared mask $M_{\mathrm{shared}}$ against independent per-ear Wiener masks $M_L, M_R$ via Eqs. <code>(18-28)</code>–<code>(18-29)</code>.</p>
+<ul>
+<li><strong>Reference Answer</strong>: The shared real mask lifts SINR to <strong><code>+4.741 dB</code></strong> (<strong><code>+8.323 dB</code></strong> gain) with only <strong><code>7.46e-8 dB</code></strong> TF-weighted ILD distortion (<code>0.365 dB</code> global); independent per-ear masks achieve <strong><code>+6.082 dB</code></strong> SINR (<code>+1.341 dB</code> higher) but introduce <strong><code>5.238 dB</code></strong> TF ILD distortion (<code>2.095 dB</code> global), distorting spatial localization severely.</li>
+</ul>
+</details>
+<blockquote>
+<p><strong>Next Chapter</strong>: Having bridged physical spatial front ends and generative speech enhancement into omni-modal backbones, proceed to <strong><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></strong> to couple 3D hearing and lip sync with real-world physical and visual interaction.</p>
+</blockquote>
+<hr />
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex17_continuous-and-diffusion-audio-lm.html">← Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="ex19_embodied-av-avatars-gui-agents.html">Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fa44a244e0da</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="2d037ff48c17">
+<meta name="tutorial-source-digest" content="ce96b482d0ea">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-repo-root" content="../">
-<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(localStorage.getItem('omni_tutorial_beginner')==='1')document.documentElement.classList.add('beginner-mode');}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -31,135 +32,131 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-25</p>
+<p class="brand-sub">2.0 沉浸双语版 · 信息截止 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
-<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">
-<li><a href="index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>
-<li><a href="ecosystem.html">生态图谱与三轨成本看板</a></li>
-<li><a href="glossary.html">交互术语词典与符号消歧</a></li>
-</ul>
-<div class="nav-part">第 0 部分 · 零 GPU 入门与全景导览</div><ul class="nav-list">
-<li><a href="index.html">导读与导航</a>
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">速览</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">深研</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="g1">
+<summary class="nav-group-summary"><span class="nav-group-title">1 · 入门与声音底座</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">导读与导航</a>
 </li>
-<li><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南</a>
 </li>
-</ul>
-<div class="nav-part">第一部分 · 信号数学基石、问题定义与音频表征</div><ul class="nav-list">
-<li><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
+<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石</a>
 </li>
-<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a>
 </li>
-<li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</ul></details>
+<details class="nav-group" data-group="g2">
+<summary class="nav-group-summary"><span class="nav-group-title">2 · 听觉前端与编解码</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
 </li>
-<li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
 </li>
-</ul>
-<div class="nav-part">第二部分 · 单流听觉与发声能力到全模态多流主干</div><ul class="nav-list">
-<li><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</ul></details>
+<details class="nav-group" data-group="g3">
+<summary class="nav-group-summary"><span class="nav-group-title">3 · 核心任务与全模态主干</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
 </li>
-<li><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
+<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a>
 </li>
-<li><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
+<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>
 </li>
-<li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
 </li>
-<li><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
 </li>
-</ul>
-<div class="nav-part">第三部分 · 实时全双工对话与端到端 Voice Agent 系统</div><ul class="nav-list">
-<li><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</ul></details>
+<details class="nav-group" data-group="g4">
+<summary class="nav-group-summary"><span class="nav-group-title">4 · 全双工与 Voice Agent</span><span class="nav-group-count">2</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
 </li>
-<li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-</ul>
-<div class="nav-part">第四部分 · 大规模数据工程、监督对齐与音频强化学习</div><ul class="nav-list">
-<li><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</ul></details>
+<details class="nav-group" data-group="g5" open>
+<summary class="nav-group-summary"><span class="nav-group-title">5 · 训练对齐与生产部署</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="12_multimodal-sft-and-preference.html" class="active">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
+<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html" class="active">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a>
 <ul class="toc-sub">
-<li><a href="#h3-本章核心看点速查-看点-公式-配图-代码实验">本章核心看点速查（看点 → 公式 / 配图 / 代码实验）</a></li>
+<li><a href="#h3-本章核心导航">本章核心导航</a></li>
 <li><a href="#sec-12-1">12.1 多模态指令微调、遵循评估与反遗忘防线</a></li>
 <li><a href="#sec-12-1-1">12.1.1 承接预训练课程与多模态指令遵循诊断</a></li>
 <li><a href="#sec-12-1-2">12.1.2 “语音税”与灾难性遗忘的五大工程防线</a></li>
-<li><a href="#sec-12-1-3">12.1.3 文本回放遗忘动力学（ODE）与帕累托膝点</a></li>
+<li><a href="#sec-12-1-3">12.1.3 拔河直觉与工业实测：为什么全参续训要留约 50% 纯文本回放</a></li>
 <li><a href="#sec-12-2">12.2 合成口语对话、多流掩码与无填充序列打包</a></li>
 <li><a href="#sec-12-2-1">12.2.1 野生语料质量门禁衔接（回引第 11 章）</a></li>
 <li><a href="#sec-12-2-2">12.2.2 合成口语对话引擎与多流标签损失掩码</a></li>
 <li><a href="#sec-12-2-3">12.2.3 变长打包 varlen 块对角注意力与算力节约</a></li>
 <li><a href="#sec-12-3">12.3 离线偏好对齐：DPO 翻号陷阱、SimPO 校正与 KTO</a></li>
-<li><a href="#sec-12-3-1">12.3.1 DPO 闭式隐式奖励与 30 秒长语音时长翻号陷阱</a></li>
+<li><a href="#sec-12-3-1">12.3.1 DPO 核心直觉、闭式目标与 15 秒整数长语音翻号陷阱</a></li>
 <li><a href="#sec-12-3-2">12.3.2 SimPO 长度均值归一化校正与术语辨析</a></li>
 <li><a href="#sec-12-3-3">12.3.3 KTO 非配对前景理论偏好与损失厌恶</a></li>
-<li><a href="#sec-12-4">12.4 失效边界、选型与框架对照及零 GPU 练习（E12-01 ～ E12-10）</a></li>
-<li><a href="#sec-12-4-1">12.4.1 本章核心机制的一句话可证伪失效边界总账</a></li>
-<li><a href="#sec-12-4-2">12.4.2 工程选型矩阵与离线微调框架对照（含 LLaMA-Factory）</a></li>
-<li><a href="#sec-12-4-3">12.4.3 本章 10 道零 GPU 动手练习（E12-01 ～ E12-10）</a></li>
+<li><a href="#sec-12-4">12.4 失效边界、微调框架速查与动手实战</a></li>
+<li><a href="#sec-12-4-1">12.4.1 本章核心机制的五条可证伪失效边界总账</a></li>
+<li><a href="#sec-12-4-2">12.4.2 离线微调框架速查与可运行工作坊</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e12-01-e12-10-共-10-题">配套动手微玩具与独立习题册（E12-01 ～ E12-10，共 10 题）</a></li>
 <li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
 </ul>
 </li>
-<li><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
+<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a>
 </li>
+<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="g6">
+<summary class="nav-group-summary"><span class="nav-group-title">6 · 前沿专题与按需附录</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+</li>
+<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
 </ul>
-<div class="nav-part">第五部分 · 流式推理部署、评测选型与安全合规门禁</div><ul class="nav-list">
-<li><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
-</li>
-<li><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
-</li>
-<li><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a>
-</li>
-</ul>
-<div class="nav-part">第六部分 · 前沿架构演进与跨学科声学扩展</div><ul class="nav-list">
-<li><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
-</li>
-<li><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
-</li>
-<li><a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
-</li>
-<li><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
-</li>
-</ul>
-<div class="nav-part">附录与按需参考基准</div><ul class="nav-list">
-<li><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a>
-</li>
-<li><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
-</li>
-<li><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
-</li>
-</ul>
-<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
-<li><a href="research/index.html">源码与 GPU 复现研究手册总索引</a></li>
-<li><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
-<li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
-<li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
-<li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
-<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
-</ul>
-<div class="nav-part">综合浏览器实验室（6）</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
-<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
-<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
-<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
-<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
-</ul>
-<div class="nav-part">章节微模拟器（8）</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</a></li>
-<li><a href="../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · HTK/Slaney 梅尔滤波器与扩张卷积感受野</a></li>
-<li><a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</a></li>
-<li><a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</a></li>
-<li><a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</a></li>
-<li><a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</a></li>
-<li><a href="../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</a></li>
-<li><a href="../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</a></li>
-</ul>
-</nav></details>
+</div></nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><details class="topnav-dropdown" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="research/index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="research/01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="research/02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="research/03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="research/04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="research/05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="research/06_benchmarks_errata_and_licenses.html"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="research/07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a><a class="topnav-lang" href="../site_en/12_multimodal-sft-and-preference.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/12_multimodal-sft-and-preference.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</span>
@@ -168,192 +165,182 @@ window.MathJax = {
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <div class="beginner-banner" role="status"><span>当前为新手精简模式：已隐藏高阶推导证明与扩展阅读，可随时切回完整视图。</span><button type="button" class="page-tool-btn" data-toggle-beginner>切回完整推导</button></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
     <div class="content">
       <h1>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</h1>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引（资料截止：2026-12-25）</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，紧接 <a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章（音频数据工程、数据集治理与多模态预训练）</a>，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 6 章多流全模态主干、第 9 章全双工话轮与第 11 章阶段 1～3 预训练课程。本章聚焦无需在线采样的<strong>多模态 SFT、防遗忘文本回放、无填充变长打包与离线偏好对齐（DPO / SimPO / KTO）</strong>，配套 <strong>10 道纯 NumPy 零 GPU 练习（<code>E12-01</code>～<code>E12-10</code>）</strong>（统一归口 <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>）；多卡微调配置与双语 LoRA 实战流程见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>。</p>
+<p><strong>预计阅读耗时</strong>：首遍主干 <strong>30 分钟</strong>（顺读五大反遗忘防线、多流 SFT 掩码与纯整数 DPO/SimPO/KTO 心算）；二遍深潜 <strong>45 分钟</strong>（展开折叠推导并演练 <code>Sim-09</code> 与工作坊 <code>03_omni_sft_data_and_lora</code>）。</p>
+<p><strong>LLM 工程师快速差分通道</strong>：如果你已做过纯文本指令微调、LoRA 与 DPO/KTO 对齐，本章只需抓住 <strong>4 处音频独有增量</strong>：</p>
+<ul>
+<li><strong>增量 1（§12.1）</strong>：音频 SFT 会触发严重的“语音税”与文本智商回退（VERA 实测同一道数学题打字 <code>74.8%</code>、念出来仅 <code>6.1%</code>），选型必须在 <strong>MoLoRA 零掉分、自生成 KL 蒸馏、约 <code>50%</code> 文本回放</strong> 与 <strong>Thinker–Talker 解耦</strong> 之间按需取舍；</li>
+<li><strong>增量 2（§12.2）</strong>：多流 SFT 必须给用户话筒置 <code>0</code>、给助手 <code>&lt;PAD&gt;</code> 静音折半 <code>0.5</code>，并把第 1 层语义码本提权至 <strong><code>10 : 1</code></strong>（否则 7 层高熵声学残差会吞没 <code>88%</code> 音频梯度）；</li>
+<li><strong>增量 3（§12.3.1–§12.3.2）</strong>：音频天然存在长短悬殊的语速差异，未归一化总对数似然的 <strong>DPO 会把自然换气的好长句反向翻号打成负分</strong>，长短跨度大时必须切换 <strong>SimPO</strong> 按长度均分校正；</li>
+<li><strong>增量 4（§12.3.3）</strong>：线上客服与 TTS 最多的是孤立破音点踩日志而非成对胜负音频，<strong>KTO</strong> 直接把前景理论损失厌恶（负例 <code>1.33×</code> 重罚）用于非配对修复。</li>
+</ul>
+<p><strong>开篇小剧场：走出预训练后的两盆冷水</strong></p>
+<ul>
+<li><strong>同一道小学奥数题</strong>：打字输入时模型以 <strong><code>74.8%</code></strong> 的准确率稳稳答对；换成语音念出来，同一颗大脑的准确率却暴跌至 <strong><code>6.1%</code></strong>（VERA 实测“语音税”）。</li>
+<li><strong>同一条格式指令</strong>：你开口说“用 15 个字以内、按 JSON 槽位回复今天天气”，它却滔滔不绝唠叨 80 个字，还把右花括号忘得一干二净。</li>
+<li><strong>病根不在听不见，而在后训练没守住底盘</strong>：如何既把听觉与口语交互练出来，又不把原文本智力冲垮，正是本章的核心命题。</li>
+</ul>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（阅读轨道 / 建议覆盖范围）"><table>
-<thead>
-<tr>
-<th scope="col">阅读轨道</th>
-<th scope="col">建议覆盖范围</th>
-<th scope="col">配套练习与衔接指引</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>首遍主干轨（Track A / B 必修）</strong></td>
-<td>§12.1 五大反遗忘防线与文本回放 ODE → §12.2 多流掩码与 <code>varlen</code> 打包 → §12.3 离线 DPO / SimPO / KTO → §12.4</td>
-<td>优先完成 5 道核心题，联动 <a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09</a>，读完衔接 <a href="13_audio-reinforcement-learning.html#sec-13-1">第 13 章 §13.1</a></td>
-</tr>
-<tr>
-<td><strong>二遍深潜与实战轨（Track B 进阶 / D）</strong></td>
-<td>展开全章折叠推导证明 + 离线框架 <code>ms-swift</code> / <code>LLaMA-Factory</code> 对照与实操</td>
-<td>完成全部 10 道题，联动 <a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1</a>、<a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a></td>
-</tr>
-</tbody>
-</table></div>
-<p>走下 <a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章</a> 预训练流水线的音频基座，离可用语音助手还隔着第一道后训练关卡——<strong>SFT 灾难性遗忘与离线偏好失配</strong>。直接灌入语音指令会放大“语音税”，冲刷原文本推理能力；未归一化成对似然又会在长短语音上诱发翻号。本章按“守住原文本智力（§12.1）→ 无泄漏多流打包（§12.2）→ 离线偏好对齐（§12.3）→ 选型与练习（§12.4）”推进。</p>
-<h3 id="h3-本章核心看点速查-看点-公式-配图-代码实验">本章核心看点速查（看点 → 公式 / 配图 / 代码实验）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（本章要点 / 对应公式）"><table>
+<p>走下<a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>预训练流水线的音频基座，离可用语音助手还隔着第一道后训练关卡——<strong>SFT 灾难性遗忘与离线偏好失配</strong>。本章按“守住原文本智力（§12.1）→ 无泄漏多流打包（§12.2）→ 离线偏好对齐（§12.3）→ 选型与实战（§12.4）”推进，配套 10 道零 GPU 练习（统一归口 <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>）与端到端微调工作坊 <a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a>。</p>
+<h3 id="h3-本章核心导航">本章核心导航</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（本章要点 / 核心公式）"><table>
 <thead>
 <tr>
 <th scope="col">本章要点</th>
-<th scope="col">对应公式</th>
-<th scope="col">对应配图 / 微模拟器</th>
-<th scope="col">对应实验 / 练习</th>
+<th scope="col">核心公式</th>
+<th scope="col">配图 / 交互</th>
+<th scope="col">练习与实战</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>指令遵循评估、五大反遗忘防线与文本回放 ODE（<a href="#sec-12-1">§12.1</a>）</td>
-<td>式 <a class="eq-ref" href="#eq-12-1">(12-1)</a>、<a class="eq-ref" href="#eq-12-4">(12-4)</a>～<a class="eq-ref" href="#eq-12-5">(12-5)</a></td>
-<td><a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09</a>（衔接图 55）</td>
-<td><a href="#e12-01"><code>E12-01</code></a> ～ <a href="#e12-03"><code>E12-03</code></a></td>
+<td>语音税诊断、五大反遗忘防线与 <code>50%</code> 文本回放（<a href="#sec-12-1">§12.1</a>）</td>
+<td><a class="eq-ref" href="#eq-12-1">式 (12-1)</a>（折叠：(12-2)～(12-5)）</td>
+<td><a class="fig-ref" href="#fig-svg_ch12_replay_ode_knee">图 12-SVG-2</a>、<a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09</a></td>
+<td><code>E12-01</code> ～ <code>E12-03</code></td>
 </tr>
 <tr>
-<td>合成口语对话、多流损失掩码与 <code>varlen</code> 打包（<a href="#sec-12-2">§12.2</a>）</td>
-<td>式 <a class="eq-ref" href="#eq-12-6">(12-6)</a>～<a class="eq-ref" href="#eq-12-8">(12-8)</a></td>
-<td><a class="fig-ref" href="#fig-166">图 166</a>（衔接图 54、148）</td>
-<td><a href="#e12-04"><code>E12-04</code></a> ～ <a href="#e12-07"><code>E12-07</code></a></td>
+<td>合成口语对话、多流掩码与 <code>varlen</code> 打包（<a href="#sec-12-2">§12.2</a>）</td>
+<td>式 <a class="eq-ref" href="#eq-12-7">(12-7)</a> ～ <a class="eq-ref" href="#eq-12-8">(12-8)</a></td>
+<td><a class="fig-ref" href="#fig-166">图 166</a>（衔接图 148）</td>
+<td><code>E12-04</code> ～ <code>E12-07</code></td>
 </tr>
 <tr>
-<td>离线偏好对齐：DPO 翻号陷阱、SimPO 校正与 KTO（<a href="#sec-12-3">§12.3</a>）</td>
-<td>式 <a class="eq-ref" href="#eq-12-9">(12-9)</a>～<a class="eq-ref" href="#eq-12-12">(12-12)</a></td>
+<td>离线偏好：DPO 翻号陷阱、SimPO 校正与 KTO（<a href="#sec-12-3">§12.3</a>）</td>
+<td>式 <a class="eq-ref" href="#eq-12-9">(12-9)</a> ～ <a class="eq-ref" href="#eq-12-12">(12-12)</a></td>
 <td><a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">图 12-SVG</a>、<a class="fig-ref" href="#fig-157">图 157</a></td>
-<td><a href="#e12-08"><code>E12-08</code></a> ～ <a href="#e12-10"><code>E12-10</code></a></td>
+<td><code>E12-08</code> ～ <code>E12-10</code></td>
+</tr>
+<tr>
+<td>离线微调框架速查与可运行工作坊（<a href="#sec-12-4">§12.4</a>）</td>
+<td>—</td>
+<td><a href="../site/ecosystem.html">生态看板</a></td>
+<td><a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 </tr>
 </tbody>
 </table></div>
 <hr />
 <h2 id="sec-12-1">12.1 多模态指令微调、遵循评估与反遗忘防线</h2>
 <h3 id="sec-12-1-1">12.1.1 承接预训练课程与多模态指令遵循诊断</h3>
-<p><a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 §11.5（含图 122）</a> 已展开五阶段训练课程中的阶段 1～3 预训练蓝图。进入阶段 4 多模态指令微调（SFT）后，评测基准揭示了一项常见病理：在 ASR 与音频选择题上表现优异的模型，面对带字数限制、JSON 槽位或人设切换的口语复杂指令时，遵循率往往明显下滑。</p>
-<p>业界据此建立了两套诊断标尺与高效对齐路线：</p>
+<p><a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-5">第 11 章 §11.5（含图 122）</a>已经给出五阶段训练课程中的阶段 1～3 预训练蓝图。进入阶段 4 多模态指令微调（SFT）后，评测基准揭示了一个普遍现象：在 ASR 与音频选择题上拿高分的模型，一旦面对带字数上限、JSON 槽位或人设切换的口语复杂指令，遵循率往往大幅下滑。</p>
+<p>业界据此建立了两条排查与对齐主线：</p>
 <ul>
-<li><strong>指令遵循与遗忘定量标尺</strong>：<strong>IFEval-Audio</strong>（Gao et al., <code>arXiv:2505.16774</code>）将音频与文字指令配对，检验输出的格式与长度约束；<strong>Speech-IFEval</strong>（Lu et al., <code>arXiv:2505.19037</code>）则比较端到端语音模型与原文本级联系统，以遵循率相对差值量化遗忘。</li>
-<li><strong>高样本效率自蒸馏与全双工微调</strong>：<strong>SALAD</strong>（Cuervo et al., <code>arXiv:2510.13632</code>）挑选高不确定度样本配合跨模态教师蒸馏，以逾 10 倍更少的语音数据收窄语音与文本推理落差；<strong>DeSTA2.5-Audio</strong>（Lu et al., <code>arXiv:2507.02768</code>）利用 500 万条基座自生成音频问答对消除外部风格冲突；端侧模型 <strong>MiniCPM-o 4.5</strong>（Cui et al., <code>arXiv:2604.27393</code>）则在 1 Hz 视听时分复用模板上联合微调听看说三流交互。</li>
+<li><strong>配对音文遵循标尺</strong>：<strong>IFEval-Audio</strong>（<code>2505.16774</code>）与 <strong>Speech-IFEval</strong>（<code>2505.19037</code>）把同一条指令分别用文字与语音输入，直观量出格式与长度遵循率的退化幅度。</li>
+<li><strong>低冲突跨模态对齐</strong>：<strong>SALAD</strong>（<code>2510.13632</code>）与 <strong>DeSTA2.5-Audio</strong>（<code>2507.02768</code>）借助冻结文本基座自蒸馏减少外部风格冲突，端侧 <strong>MiniCPM-o 4.5</strong>（<code>2604.27393</code>）则在 <code>1 Hz</code> 视听时分模板上联合微调听看说三流交互。</li>
 </ul>
 <h3 id="sec-12-1-2">12.1.2 “语音税”与灾难性遗忘的五大工程防线</h3>
-<p>把听觉能力注入文本大语言模型时，会同时遇到三类耦合退化：<strong>语音税（Voice Tax）</strong>（同题语音提问准确率远低于文本提问，例如 VERA <code>arXiv:2509.26542</code> 观察到原生语音数学准确率可从 74.8% 骤降至 6.1%；VoiceBench <code>arXiv:2410.17196</code> 亦系统记录了这一落差）、<strong>灾难性遗忘</strong>（全参更新语音数据冲刷原有知识与安全边界）以及<strong>任务过拟合</strong>（长时训练短转写会压制长篇推理涌现）。</p>
-<p>工程实践沉淀出五道互补的反遗忘防线，分别落在参数隔离、缩放正则、目标分布、数据配比与模块拓扑五个层面：</p>
+<p>把听觉能力注入文本大语言模型时，会同时遭遇三类耦合退化：<strong>语音税（Voice Tax）</strong>（VERA <code>2509.26542</code> 实测数学准确率由 <code>74.8%</code> 跌至 <code>6.1%</code>；另见 VoiceBench <code>2410.17196</code>）、<strong>灾难性遗忘</strong>（全参音频梯度冲刷原有知识与安全边界）与<strong>任务过拟合</strong>（长训短转写压制长篇推理涌现）。工程实践沉淀出五道互补防线，分别卡在参数隔离、缩放正则、目标分布、数据配比与模块拓扑五个层面：</p>
 <ol>
-<li><strong>冻结骨干加模态专属适配器（MoLoRA）</strong>：<strong>Phi-4-Multimodal</strong>（<code>arXiv:2503.01743</code>）与 <strong>Freeze-Omni</strong>（<code>arXiv:2411.00774</code>）将文本主干 100% 锁定，仅在音频通路激活独立低秩矩阵 $\mathrm{LoRA}_A$ 与投影器；纯文本请求绕过音频支路，从代数结构上保证纯文本分布漂移精确为零。</li>
-<li><strong>SALMONN 激活微调（Activation Tuning）</strong>：LoRA 的等效权重为 $\mathbf{W}' = \mathbf{W} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}$——把原主干 $\mathbf{W}$ 想成播音员原声，低秩插件 $\mathbf{B}\mathbf{A}$ 想成外挂音频小喇叭，$\alpha / r$ 就是这块插件的<strong>外挂音量旋钮</strong>。<strong>SALMONN</strong>（<code>arXiv:2310.13289</code>）发现短转写过拟合只是旋钮开太大盖住了原主干：推理期把 $\alpha / r$ 临时拧回约 <code>2.0</code> 就能重新听见跨模态涌现，再自生成少量长回答以全缩放微调约 12 步，即可解除抑制。</li>
-<li><strong>自生成跨模态上下文蒸馏</strong>：外部人工答案与基座原生语言分布存在偏移。<strong>DiVA</strong>（<code>arXiv:2410.02678</code>）将音频对应转写输入冻结文本基座得到教师分布，用前向 KL 散度拉齐音频学生分布，仅约 3,500 小时通用语料便以不足百分之一算力超过早期全参模型；<strong>DeSTA2.5-Audio</strong> 进一步将其扩展到 <code>DeSTA-AQA5M</code>。</li>
-<li><strong>约 50% 纯文本回放</strong>：需要全参解冻以获取深度声学推理时，每批梯度须保持半数左右纯文本回放——<strong>Moshi</strong>（<code>arXiv:2410.00037</code>）阶段 1 保持 50% 纯文本，<strong>MiMo-Audio</strong>（<code>arXiv:2512.23808</code>）采用 2.6T 文本对 2.4T 音频（约 52% 文本），<strong>GLM-4-Voice</strong>（<code>arXiv:2412.02612</code>）则从网页文本合成音文交错流。</li>
-<li><strong>Thinker–Talker 解耦与稀疏 MoE</strong>：<strong>Qwen2.5-Omni</strong>（<code>arXiv:2503.20215</code>）与 <strong>Qwen3-Omni</strong>（<code>arXiv:2509.17765</code>）把语义规划留在 Thinker，将高频声学码本预测隔离到独立 Talker，阻断声学残差梯度反向冲刷核心语言表征。</li>
+<li><strong>防线 1 · 冻结骨干加模态专属适配器（MoLoRA）</strong>：把文本主干 <code>100%</code> 锁定，仅在音频通路激活独立低秩矩阵 $\mathrm{LoRA}_A$ 与投影器；纯文本请求绕过音频支路，从代数结构上保证纯文本分布漂移精确为零（代表：<strong>Phi-4-Multimodal</strong> <code>2503.01743</code>、<strong>Freeze-Omni</strong> <code>2411.00774</code>）。</li>
+<li><strong>防线 2 · SALMONN 激活微调（Activation Tuning）</strong>：LoRA 等效权重 $\mathbf{W}' = \mathbf{W} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}$ 就像播音员原声 $\mathbf{W}$ 外挂了一枚音量旋钮 $\alpha/r$ 的音频小喇叭。短转写过拟合只是旋钮开太大盖住了原声：推理期把 $\alpha/r$ 临时拧回约 <code>2.0</code> 即可重现跨模态涌现，再自生成少量长回答微调约 <code>12</code> 步即可解除抑制（<strong>SALMONN</strong> <code>2310.13289</code>）。</li>
+<li><strong>防线 3 · 自生成跨模态上下文蒸馏</strong>：外部人工答案与基座原生语言习惯存在风格冲突。把音频对应转写送进冻结文本基座生成教师软分布，再用前向 KL 拉齐音频学生分布，仅约 <code>3,500 h</code> 通用语料便能以极低算力反超早期全参模型（<strong>DiVA</strong> <code>2410.02678</code>、<strong>DeSTA2.5-Audio</strong> <code>2507.02768</code>）。</li>
+<li><strong>防线 4 · 约 <code>50%</code> 纯文本回放</strong>：需要全参解冻换取深层声学推理时，每批梯度须维持半数左右纯文本样本充当反向锚绳（<strong>Moshi</strong> <code>2410.00037</code>、<strong>MiMo-Audio</strong> <code>2512.23808</code>、<strong>GLM-4-Voice</strong> <code>2412.02612</code>）。</li>
+<li><strong>防线 5 · Thinker–Talker 解耦与稀疏 MoE</strong>：把语义思考留在 Thinker，把高频声学码本预测隔离进独立 Talker，阻断声学残差梯度反向冲刷核心语言权重（<strong>Qwen2.5/3-Omni</strong> <code>2503.20215</code> / <code>2509.17765</code>）。</li>
 </ol>
-<p>防线三（自生成跨模态上下文蒸馏）的逐 token 前向 KL 损失目标写作：</p>
+<p>防线 3（自生成跨模态上下文蒸馏）的逐 token 前向 KL 损失目标写作：</p>
 <p id="eq-12-1" class="equation-anchor">$$
 \mathcal{L}_{\mathrm{distill}}(\theta)
 = \frac{1}{L}\sum_{i=1}^{L} D_{\mathrm{KL}}\!\left(p_{\mathrm{ref}}\!\left(\cdot \mid \mathbf{X}_t, y_{\lt i}\right) \,\Big\|\, p_\theta\!\left(\cdot \mid \mathbf{X}_a, y_{\lt i}\right)\right)
 \tag{12-1}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（符号 / 角色）"><table>
+<p>其中 $\mathbf{X}_a, \mathbf{X}_t$ 分别是音频特征与同句转写文本嵌入，$y_{\lt i}$ 是回复前缀，$L$ 为回复长度，$p_{\mathrm{ref}}$ 是冻结文本教师的下一词分布，$p_\theta$ 是可训练音频学生分布。</p>
+<blockquote>
+<p><strong>15 秒手算看懂为何软概率不伤智力</strong>：假设天气回复只有 3 个候选词 <code>["晴", "阴", "雨"]</code>，冻结教师给 <code>[0.7, 0.2, 0.1]</code>，音频学生给 <code>[0.5, 0.3, 0.2]</code>。逐词求前向 KL 得 $0.7\ln(0.7/0.5) + 0.2\ln(0.2/0.3) + 0.1\ln(0.1/0.2) \approx \mathbf{0.085\ nats}$。硬标签会粗暴把 <code>"晴"</code> 推向 <code>1.0</code>、把合理次选 <code>"阴/雨"</code> 压成 <code>0</code>，直接改写原主干语感；前向 KL 只逼着耳朵对齐原大脑的整条软分布，文本主干纹丝不动。</p>
+</blockquote>
+<p>下表汇总五道防线在 <code>E12-03</code> 8 维线性探针上的同场对照与工程选型定位：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（防线与方案（E12-03 同场实测，基线文本 100%） / 文本准确率）"><table>
 <thead>
 <tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\theta$</td>
-<td>参数</td>
-<td>学生侧可训练参数（音频投影器、适配器或解冻权重）</td>
-<td>实参数向量 $\theta \in \mathbb{R}^{P}$</td>
-</tr>
-<tr>
-<td>$\mathbf{X}_a,\ \mathbf{X}_t$</td>
-<td>输入</td>
-<td>音频编码特征序列与同一条语音对应的文本转写嵌入序列</td>
-<td>$\mathbf{X}_a \in \mathbb{R}^{T_a \times d_{\mathrm{model}}}$，$\mathbf{X}_t \in \mathbb{R}^{T_t \times d_{\mathrm{model}}}$</td>
-</tr>
-<tr>
-<td>$y_{\lt i},\ \cdot,\ \mathcal{V}$</td>
-<td>条件</td>
-<td>第 $i$ 步前的回复前缀 $(y_1,\dots,y_{i-1})$、下一 token 占位符与共享词表</td>
-<td>$y_{\lt i} \in \mathcal{V}^{i-1}$，词表大小 $\lvert \mathcal{V} \rvert$</td>
-</tr>
-<tr>
-<td>$p_{\mathrm{ref}}(\cdot \mid \mathbf{X}_t, y_{\lt i})$</td>
-<td>基准</td>
-<td>冻结文本基座在第 $i$ 步输出的下一 token 教师概率分布</td>
-<td>词表单纯形 $\Delta^{\lvert \mathcal{V} \rvert - 1}$</td>
-</tr>
-<tr>
-<td>$p_\theta(\cdot \mid \mathbf{X}_a, y_{\lt i})$</td>
-<td>目标</td>
-<td>参数为 $\theta$ 的音频学生在第 $i$ 步输出的下一 token 概率分布</td>
-<td>词表单纯形 $\Delta^{\lvert \mathcal{V} \rvert - 1}$</td>
-</tr>
-<tr>
-<td>$L,\ D_{\mathrm{KL}}$</td>
-<td>损失</td>
-<td>目标回复长度与自然对数前向 KL 散度（分布重合时归零）</td>
-<td>$L \in \mathbb{Z}_{\ge 1}$（token）；$D_{\mathrm{KL}}, \mathcal{L}_{\mathrm{distill}} \ge 0$（单位：<code>nats</code>）</td>
-</tr>
-</tbody>
-</table></div>
-<p>当投影器把声学特征准确映射到等效文本隐空间时，$\mathcal{L}_{\mathrm{distill}}$ 趋近于零，原语言主干无需改动。下表汇总 <code>E12-03</code> 8 维线性探针（文本基线 <code>1.0000</code>）对五条路线的同场实测：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（反遗忘方案（E12-03 同场实测） / 文本准确率）"><table>
-<thead>
-<tr>
-<th scope="col">反遗忘方案（<code>E12-03</code> 同场实测）</th>
+<th scope="col">防线与方案（<code>E12-03</code> 同场实测，基线文本 <code>100%</code>）</th>
 <th scope="col" style="text-align: right;">文本准确率</th>
 <th scope="col" style="text-align: right;">音频准确率</th>
-<th scope="col" style="text-align: right;">分布漂移指标</th>
-<th scope="col">工程特点</th>
+<th scope="col">工程选型定位</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>朴素全参微调（无防线）</td>
-<td style="text-align: right;"><code>0.6750</code></td>
-<td style="text-align: right;"><code>0.7937</code></td>
-<td style="text-align: right;">严重文本掉分</td>
-<td>语音税最重</td>
+<td style="text-align: right;"><code>67.5%</code></td>
+<td style="text-align: right;"><code>79.4%</code></td>
+<td>语音税最重，不建议裸训</td>
 </tr>
 <tr>
-<td><code>50%</code> 纯文本回放</td>
-<td style="text-align: right;"><code>0.8438</code></td>
-<td style="text-align: right;"><code>0.6813</code></td>
-<td style="text-align: right;">显著缓释掉分</td>
-<td>适合全参深度续训</td>
+<td><strong>防线 1 · MoLoRA 冻结文本主干</strong></td>
+<td style="text-align: right;"><strong><code>100.0%</code></strong></td>
+<td style="text-align: right;"><code>73.8%</code></td>
+<td>纯文本零退化硬红线场景首选</td>
 </tr>
 <tr>
-<td>SALMONN 12 步激活微调</td>
-<td style="text-align: right;"><code>0.7688</code></td>
-<td style="text-align: right;"><code>0.7438</code></td>
-<td style="text-align: right;">轻度回调</td>
-<td>解除短转写过拟合</td>
+<td><strong>防线 2 · SALMONN 12 步激活微调</strong></td>
+<td style="text-align: right;"><code>76.9%</code></td>
+<td style="text-align: right;"><code>74.4%</code></td>
+<td>专治短转写过拟合导致的涌现休眠</td>
 </tr>
 <tr>
-<td><strong>MoLoRA 冻结文本主干</strong></td>
-<td style="text-align: right;"><strong><code>1.0000</code></strong></td>
-<td style="text-align: right;"><code>0.7375</code></td>
-<td style="text-align: right;">文本 KL 漂移 <strong><code>0.0</code></strong></td>
-<td>纯文本零退化硬保证</td>
-</tr>
-<tr>
-<td><strong>自生成 KL 蒸馏（式 <code>12-1</code>）</strong></td>
-<td style="text-align: right;"><strong><code>1.0000</code></strong></td>
-<td style="text-align: right;"><strong><code>0.8438</code></strong></td>
-<td style="text-align: right;">跨模态 KL <code>0.0774</code></td>
+<td><strong>防线 3 · 自生成 KL 蒸馏（式 <code>12-1</code>）</strong></td>
+<td style="text-align: right;"><strong><code>100.0%</code></strong></td>
+<td style="text-align: right;"><strong><code>84.4%</code></strong></td>
 <td>兼顾零文本掉分与高音频精度</td>
+</tr>
+<tr>
+<td><strong>防线 4 · <code>50%</code> 纯文本回放</strong></td>
+<td style="text-align: right;"><code>84.4%</code></td>
+<td style="text-align: right;"><code>68.1%</code></td>
+<td>需要全参解冻换深层听觉推理时的底线配比</td>
+</tr>
+<tr>
+<td><strong>防线 5 · Thinker–Talker 解耦</strong></td>
+<td style="text-align: right;">隔离零回冲</td>
+<td style="text-align: right;">高发声质量</td>
+<td>端到端语音生成大模型的架构标配</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-12-1-3">12.1.3 文本回放遗忘动力学（ODE）与帕累托膝点</h3>
-<p>多语料域的温度缩放混合调度（$p_d \propto N_d^{1/T_{\mathrm{mix}}}$）及其过采样倍率权衡已在 <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-5-3">第 11 章 §11.5.3（含图 55）</a> 完整推导，本节不再重复（公式复核见下方折叠卡片）。进入阶段 4 全参微调后，决定模型成败的核心旋钮是<strong>纯文本回放比例 $\rho \in [0, 1]$</strong>。</p>
+<h3 id="sec-12-1-3">12.1.3 拔河直觉与工业实测：为什么全参续训要留约 <code>50%</code> 纯文本回放</h3>
+<p>进入阶段 4 全参解冻微调时，模型权重每天都在经历一场<strong>持续的拔河</strong>：
+- <strong>向左拽的绳子（音频新任务，占比 $1 - \rho$）</strong>：每一批语音指令都在把共享注意力与前馈参数往声学特征和口语风格方向拉；只要训练步数拉长，哪怕每步只偏一点点，原本的数学逻辑与格式遵循也会被越拉越远。
+- <strong>向右拉的绳子（纯文本回放，占比 $\rho$）</strong>：混在同一批里的纯文本指令不断把共享参数往原语言低谷回拉；而且在原语言基座已经很熟的流域里，<strong>恢复速度通常快于遗忘速度</strong>，因此并不需要 <code>90%</code> 的文本回放就能稳住大部分底盘。</p>
+<p>这就解释了为什么工业界几套全参语音大模型的回放比例不约而同收敛到 <strong><code>50%</code> 左右</strong>——低回放（如 <code>5%</code>）在短短 100 步内看似波澜不惊，拉长到 1,000 步就会遭遇断崖掉分；回放拉到 <code>50%～55%</code> 时，既接住了绝大部分纯文本推理能力，又给音频留出了充足的吞吐配额：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（工业系统 / 实测对照 / 文本 vs 音频配比（））"><table>
+<thead>
+<tr>
+<th scope="col">工业系统 / 实测对照</th>
+<th scope="col">文本 vs 音频配比（$\rho$）</th>
+<th scope="col">架构定位与防遗忘结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Moshi</strong>（<code>arXiv:2410.00037</code>）</td>
+<td><strong><code>50%</code></strong> 纯文本 + <code>50%</code> 音频</td>
+<td>阶段 1 全参语音续训守住 Helium 7B 对话推理底盘</td>
+</tr>
+<tr>
+<td><strong>MiMo-Audio</strong>（<code>arXiv:2512.23808</code>）</td>
+<td><strong><code>52%</code></strong> 纯文本（<code>2.6T</code> 文本 / <code>2.4T</code> 音频）</td>
+<td>亿小时音频续训兼得音频 ICL 涌现与文本稳态</td>
+</tr>
+<tr>
+<td><strong><code>E12-02</code> 零回放反例（1,000 步）</strong></td>
+<td><code>0%</code> 纯文本（纯音频）</td>
+<td>文本准确率从 <code>78.0%</code> 暴跌至 <code>34.4%</code>（净掉 <code>43.7 pp</code>）</td>
+</tr>
+<tr>
+<td><strong><code>E12-02</code> 帕累托膝点（1,000 步）</strong></td>
+<td><strong><code>50%～55%</code></strong> 纯文本</td>
+<td>文本稳在 <code>64.5%～66.3%</code>、音频达 <code>76.1%～78.2%</code>，双模态调和均值见顶 <strong><code>70.9%</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>实务判断记住两条底线：如果业务要求纯文本基准<strong>绝对零掉分</strong>，不要靠全参拔河硬扛，直接选防线 1（MoLoRA）或防线 3（自生成 KL 蒸馏）；如果必须全参解冻，则把文本回放锁定在 <code>45%～55%</code> 区间，并在相同优化步数下分别审计数学、格式遵循与音频三套验证集。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>公式复核：温度缩放多域混合采样与过采样倍率（衔接第 11 章，供 E12-01 核验）</summary>
-<p>设有 $D$ 个语料域、规模 $\{N_d\}_{d=1}^{D} > 0$，在混合温度 $T_{\mathrm{mix}} > 0$ 下，对数稳定混合分布与相对过采样倍率、采样香农熵定义为（数值演示见 <code>E12-01</code>）：</p>
+<summary>选读：多域温度缩放与一阶线性遗忘-恢复教学模型（供 E12-01 与 E12-02 核验）</summary>
+<ol>
+<li><strong>多域温度缩放复核（衔接第 11 章 §11.5.3，供 <code>E12-01</code>）</strong>：对 $D$ 个语料域规模 $\{N_d\}_{d=1}^{D} > 0$ 与混合温度 $T_{\mathrm{mix}} > 0$：</li>
+</ol>
 <p id="eq-12-2" class="equation-anchor">$$
 p_d(T_{\mathrm{mix}})
 = \frac{N_d^{1/T_{\mathrm{mix}}}}{\sum_{d'=1}^{D} N_{d'}^{1/T_{\mathrm{mix}}}}
@@ -365,16 +352,14 @@ $$</p>
 H(p) = -\sum_{d=1}^{D} p_d(T_{\mathrm{mix}})\ln p_d(T_{\mathrm{mix}})
 \tag{12-3}
 $$</p>
-<p>其中，$N_d > 0$ 为第 $d$ 个语料域的原始规模（单位：token 或小时，各域同口径），$N_{\max} = \max_{d' \in \{1,\dots,D\}} N_{d'}$ 为最大域规模（用于 log-sum-exp 防上溢），混合温度 $T_{\mathrm{mix}} > 0$（无量纲）；采样概率 $p_d(T_{\mathrm{mix}}) \in (0, 1)$ 且 $\sum_{d=1}^{D} p_d = 1$（无量纲），相对自然占比的过采样倍率 $\kappa_d(T_{\mathrm{mix}}) > 0$（无量纲倍率，$\kappa_d = 1$ 表示不重加权），采样分布香农熵 $H(p) \in [0, \ln D]$（自然对数，单位：<code>nats</code>）。</p>
-<p>两域手算例 $N = [100, 1]$ 在 $T_{\mathrm{mix}} = 2$ 下得 $p_2 = 1/11 \approx 0.090909$、倍率 $\kappa_2 = 101/11 \approx 9.1818\times$；四域（<code>2600B / 1800B / 400B / 50B</code>）在 $T_{\mathrm{mix}} \in \{1, 2, 5\}$ 时方言份额为 <code>1.031% / 5.869% / 14.777%</code>，$T_{\mathrm{mix}} = 1000$ 距均匀分布 $L_1 = 0.001364$。训练预算为 $B$ 时，第 $d$ 域平均遍历 $E_d = B p_d / N_d$ 轮。</p>
-</details>
-<p><strong>直觉比喻</strong>：全参微调像一场拔河——每步右侧分成<strong>扣分项</strong> $-\gamma_f(1-\rho)(r_{\mathrm{txt}} - r_{\min})$（音频占比 $1-\rho$ 越大、离底线 $r_{\min}$ 越远，往低处拽得越狠）与<strong>补血项</strong> $+\gamma_r\rho(1 - r_{\mathrm{txt}})$（文本回放占比 $\rho$ 越大、离满血 <code>1</code> 越远，往回拉得越快）。当扣分等于补血（$\frac{dr_{\mathrm{txt}}}{ds} = 0$）时，解出动态平衡点 $r_{\mathrm{txt}}^{\infty}(\rho)$。</p>
-<h4 id="h4-核心式-1-文本回放防遗忘一阶线性-ode-与双模态闭式解-e12-02">核心式 1：文本回放防遗忘一阶线性 ODE 与双模态闭式解（<code>E12-02</code>）</h4>
+<ol start="2">
+<li><strong>一阶线性遗忘-恢复教学 ODE（供 <code>E12-02</code> 复算）</strong>：若把文本保留率 $r_{\mathrm{txt}}(s) \in [r_{\min}, 1]$ 的拔河过程理想化为一阶线性弛豫（遗忘率 $\gamma_f$、恢复率 $\gamma_r$、总弛豫率 $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$）：</li>
+</ol>
 <p id="eq-12-4" class="equation-anchor">$$
 \frac{d r_{\mathrm{txt}}}{ds} = -\gamma_f (1 - \rho)\left(r_{\mathrm{txt}} - r_{\min}\right) + \gamma_r \rho \left(1 - r_{\mathrm{txt}}\right)
 \tag{12-4}
 $$</p>
-<p>其中 $r_{\mathrm{txt}}(s)$ 为第 $s$ 步的归一化文本能力保留率，$\rho \in [0, 1]$ 为纯文本回放比例，$\gamma_f, \gamma_r > 0$ 分别为遗忘率与恢复率。令总弛豫速率 $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$，按距平衡点偏差指数衰减解出闭式解，并叠加音频习得曲线：</p>
+<p>令偏差 $u(s) = r_{\mathrm{txt}}(s) - r_{\mathrm{txt}}^{\infty}(\rho)$ 可得指数衰减闭式解与音频习得曲线：</p>
 <p id="eq-12-5" class="equation-anchor">$$
 \begin{aligned}
 r_{\mathrm{txt}}^{\infty}(\rho) &= \frac{\gamma_r \rho + \gamma_f (1 - \rho) r_{\min}}{\gamma_f (1 - \rho) + \gamma_r \rho}, \qquad
@@ -384,130 +369,15 @@ r_{\mathrm{txt}}(S) = r_{\mathrm{txt}}^{\infty}(\rho) + \left(1 - r_{\mathrm{txt
 \end{aligned}
 \tag{12-5}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$s,\ S$</td>
-<td>步数</td>
-<td>当前训练步与阶段 4 微调总优化步数</td>
-<td>$s \in [0, S]$，$S \in \mathbb{Z}_{\ge 1}$（单位：优化步）</td>
-</tr>
-<tr>
-<td>$r_{\mathrm{txt}}(s)$</td>
-<td>状态</td>
-<td>第 $s$ 步时的归一化文本能力保留率（初值 $r_{\mathrm{txt}}(0) = 1$）</td>
-<td>无量纲 $\in [r_{\min}, 1]$</td>
-</tr>
-<tr>
-<td>$\rho$</td>
-<td>调控</td>
-<td>每批训练中纯文本回放样本所占比例</td>
-<td>标量 $\in [0, 1]$</td>
-</tr>
-<tr>
-<td>$\gamma_f,\ \gamma_r,\ \gamma_a$</td>
-<td>系数</td>
-<td>音频遗忘速率、文本恢复速率与音频技能习得速率</td>
-<td>正标量（单位：每优化步）</td>
-</tr>
-<tr>
-<td>$\lambda_{\mathrm{tot}}$</td>
-<td>中间量</td>
-<td>总弛豫速率 $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$</td>
-<td>正标量（单位：每优化步），控制趋近稳态 $r_{\mathrm{txt}}^{\infty}$ 的快慢</td>
-</tr>
-<tr>
-<td>$r_{\min},\ \mathrm{Acc}_{\mathrm{floor}}$</td>
-<td>边界</td>
-<td>纯音频长训文本遗忘底线比率 $r_{\min} = \mathrm{Acc}_{\mathrm{floor}} / \mathrm{Acc}_{\mathrm{base}}$ 及对应底线准确率</td>
-<td>$r_{\min} \in (0, 1)$，$\mathrm{Acc}_{\mathrm{floor}} \in (0, \mathrm{Acc}_{\mathrm{base}})$</td>
-</tr>
-<tr>
-<td>$\mathrm{Acc}_{\mathrm{base}},\ \mathrm{Acc}_{\mathrm{ceil}}$</td>
-<td>基准</td>
-<td>原始纯文本基线准确率与目标音频任务理论上限</td>
-<td>无量纲比率 $\in (0, 1]$</td>
-</tr>
-<tr>
-<td>$\mathrm{Acc}_{\mathrm{txt}},\ \mathrm{Acc}_{\mathrm{aud}}$</td>
-<td>输出</td>
-<td>经 $S$ 步回放微调后的文本准确率与音频准确率</td>
-<td>无量纲比率，$\mathrm{Acc}_{\mathrm{txt}} \in [\mathrm{Acc}_{\mathrm{floor}}, \mathrm{Acc}_{\mathrm{base}}]$，$\mathrm{Acc}_{\mathrm{aud}} \in [0, \mathrm{Acc}_{\mathrm{ceil}})$</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>30 秒代入验算</strong>（<code>E12-02</code>）：取 $\mathrm{Acc}_{\mathrm{base}} = 0.78$、$\mathrm{Acc}_{\mathrm{floor}} = 0.30$（$r_{\min} \approx 0.3846$）、$\mathrm{Acc}_{\mathrm{ceil}} = 0.86$，$\gamma_f = 0.0024, \gamma_r = 0.0060, \gamma_a = 0.0048, S = 1000$，四档工况见下表（最优膝点 <strong><code>ρ* = 0.55</code></strong> 吻合 Moshi <code>50%</code> 与 MiMo-Audio <code>52%</code> 实测）：</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（纯文本回放 / 弛豫速率）"><table>
-<thead>
-<tr>
-<th scope="col">纯文本回放 $\rho$</th>
-<th scope="col" style="text-align: right;">弛豫速率 $\lambda_{\mathrm{tot}}$</th>
-<th scope="col" style="text-align: right;">平衡点 $r_{\mathrm{txt}}^{\infty}$</th>
-<th scope="col" style="text-align: right;">文本准确率 $\mathrm{Acc}_{\mathrm{txt}}$</th>
-<th scope="col" style="text-align: right;">音频准确率 $\mathrm{Acc}_{\mathrm{aud}}$</th>
-<th scope="col" style="text-align: right;">双模态调和均值</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>0.00</code>（纯音频）</td>
-<td style="text-align: right;"><code>0.00240</code></td>
-<td style="text-align: right;"><code>0.3846</code></td>
-<td style="text-align: right;"><strong><code>0.3435</code></strong>（掉 <code>0.4365</code>）</td>
-<td style="text-align: right;"><code>0.8529</code></td>
-<td style="text-align: right;"><code>0.4898</code></td>
-</tr>
-<tr>
-<td><code>0.50</code>（半回放）</td>
-<td style="text-align: right;"><code>0.00420</code></td>
-<td style="text-align: right;"><code>0.8242</code></td>
-<td style="text-align: right;"><strong><code>0.6449</code></strong></td>
-<td style="text-align: right;"><strong><code>0.7820</code></strong></td>
-<td style="text-align: right;"><code>0.7069</code></td>
-</tr>
-<tr>
-<td><strong><code>0.55</code>（最优膝点）</strong></td>
-<td style="text-align: right;"><code>0.00438</code></td>
-<td style="text-align: right;"><code>0.8483</code></td>
-<td style="text-align: right;"><strong><code>0.6631</code></strong></td>
-<td style="text-align: right;"><strong><code>0.7608</code></strong></td>
-<td style="text-align: right;"><strong><code>0.7086</code></strong></td>
-</tr>
-<tr>
-<td><code>1.00</code>（纯文本）</td>
-<td style="text-align: right;"><code>0.00600</code></td>
-<td style="text-align: right;"><code>1.0000</code></td>
-<td style="text-align: right;"><code>0.7800</code></td>
-<td style="text-align: right;"><code>0.0000</code></td>
-<td style="text-align: right;"><code>0.0000</code></td>
-</tr>
-</tbody>
-</table></div>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：偏差换元求解式 12-4 与严格凹性形成帕累托膝点的机理</summary>
-<ol>
-<li><strong>直观换元求解（免积分因子）</strong>：把<a class="eq-ref" href="#eq-12-4">式 (12-4)</a> 右侧按 $r_{\mathrm{txt}}$ 合并，写成 $\frac{d r_{\mathrm{txt}}}{ds} = -\lambda_{\mathrm{tot}}\bigl(r_{\mathrm{txt}} - r_{\mathrm{txt}}^{\infty}(\rho)\bigr)$。定义距稳态的偏差 $u(s) \triangleq r_{\mathrm{txt}}(s) - r_{\mathrm{txt}}^{\infty}(\rho)$，因 $r_{\mathrm{txt}}^{\infty}(\rho)$ 为常数，方程瞬间化为最基础的指数衰减 $\frac{du}{ds} = -\lambda_{\mathrm{tot}} u$，直接解出 $u(S) = u(0) e^{-\lambda_{\mathrm{tot}} S}$。代回初值 $u(0) = 1 - r_{\mathrm{txt}}^{\infty}(\rho)$ 与 $r_{\mathrm{txt}}(S) = r_{\mathrm{txt}}^{\infty}(\rho) + u(S)$，便得到<a class="eq-ref" href="#eq-12-5">式 (12-5)</a>。</li>
-<li><strong>严格凹性与膝点来源</strong>：令恢复遗忘比 $\eta_r = \gamma_r / \gamma_f$，改写稳态解为 $r_{\mathrm{txt}}^{\infty}(\rho) = r_{\min} + (1 - r_{\min})\frac{\eta_r \rho}{(1 - \rho) + \eta_r \rho}$。求二阶导得 $\frac{d^2 r_{\mathrm{txt}}^{\infty}}{d\rho^2} = (1 - r_{\min})\frac{-2\eta_r(\eta_r - 1)}{[1 + (\eta_r - 1)\rho]^3}$。只要恢复快于遗忘（$\eta_r > 1$，<code>E12-02</code> 中 $\eta_r = 2.5$），二阶导恒为负——文本保留率在低 $\rho$ 段陡升、越过 <code>0.50</code> 后迅速趋平，因此双模态调和均值自然在 <code>0.45～0.60</code> 间隆起平滑膝点（曲线形态参见 <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-5-3">第 11 章图 55</a>）。</li>
-</ol>
+<p>只要恢复快于遗忘（$\eta_r = \gamma_r / \gamma_f > 1$），稳态解 $r_{\mathrm{txt}}^{\infty}(\rho)$ 二阶导恒负、呈严格凹曲线，因此双模态调和均值自然在 <code>0.45～0.60</code> 间拱出平滑高原。注意此教学模型仅用于刻画趋势，真实掉分还取决于学习率与参数隔离策略。</p>
 </details>
-<blockquote>
-<p><strong>失效边界</strong>：固定 5% 文本回放并沿用 <code>E12-02</code> 速率，<a class="eq-ref" href="#eq-12-5">式 (12-5)</a> 给出 100 步文本降幅 9.65 个百分点、1000 步降幅 39.20 个百分点；是否触发严重遗忘取决于训练步数、学习率与参数是否隔离，不能仅凭回放比例低于 10% 推断掉分必超 15 个百分点。</p>
-</blockquote>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?embed=1" data-sim-title="Sim-09 真核实验室：多域温度配比与文本回放防遗忘 ODE 帕累托膝点">
+<figure id="fig-svg_ch12_replay_ode_knee" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch12_replay_ode_knee.svg" title="点击查看原尺寸图"><img alt="图 12-SVG-2：文本回放遗忘动力学帕累托膝点与五大防遗忘防线作用位置示意" src="../figures/svg/svg_ch12_replay_ode_knee.svg" /></a><figcaption>图 12-SVG-2：文本回放遗忘动力学帕累托膝点与五大防遗忘防线作用位置示意</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch12_replay_ode_knee">图 12-SVG-2</a> 导读</em>：① 左栏展示纯文本回放占比 $\rho$ 与双模态表现的对抗曲线——文本保留率在低 $\rho$ 段陡升后趋平，调和均值在 $\rho^* \approx 0.55$ 形成帕累托膝点；② <code>5%</code> 低回放在短步数内不易察觉，拉长步数就会断崖掉分；③ 右栏归纳五道防线在网络中的落点，方便按“零掉分 vs 全参深度推理”快速拍板。</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?embed=1" data-sim-title="Sim-09 真核实验室：多域温度配比与文本回放防遗忘帕累托膝点">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      微模拟器：Sim-09 真核实验室——多域温度混合与文本回放防遗忘帕累托膝点
-      <span class="sim-embed-sub">按需加载 · 实时拖动混合温度 T_mix、文本回放比 ρ_txt 与继续预训练步数 S（100–2000，固定 η_r = 2.5），切换冻结骨干（μ_iso = ∞，见第 11 章式 11-10）开关并在 Tab 3 实时演练长语音 DPO vs SimPO 长度偏置翻号</span>
+      微模拟器：Sim-09 真核实验室——多域温度混合、文本回放膝点与 DPO/SimPO 对照
+      <span class="sim-embed-sub">按需加载 · 实时拖动混合温度 T_mix、文本回放比 ρ_txt 与训练步数 S，切换冻结骨干开关，并在 Tab 3 演练长语音 DPO 翻号 vs SimPO 长度校正</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -518,32 +388,31 @@ $$</p>
 </div>
 
 <blockquote>
-<p><strong>独立全屏版</strong>：<a href="../assets/readme/lab/sim09_data_mix_replay.html">微模拟器 Sim-09：多域混合温度与文本回放防遗忘实验室</a>（零安装离线运行）。</p>
+<p><strong>Sim-09 互动体验</strong>：先切 Tab 2 点击 <strong><code>反例 B：零文本回放</code></strong>，观察文本保留率在 1,000 步内掉至 <code>34.4%</code>；把 $\rho_{\mathrm{txt}}$ 拖到 <strong><code>0.55</code></strong> 看到调和均值见顶 <strong><code>70.9%</code></strong>；再勾选 <strong><code>冻结骨干</code></strong> 确认掉分瞬间归零。学完 §12.3 后切 Tab 3 体验长语音 DPO 翻号与 SimPO 扶正（<a href="../assets/readme/lab/sim09_data_mix_replay.html">全屏打开 Sim-09</a>）。</p>
 </blockquote>
 <hr />
 <h2 id="sec-12-2">12.2 合成口语对话、多流掩码与无填充序列打包</h2>
 <h3 id="sec-12-2-1">12.2.1 野生语料质量门禁衔接（回引第 11 章）</h3>
-<p>大规模野生音频的六阶段清洗漏斗（Emilia-Pipe、Emilia2、YODAS v3、DuplexChat）、声学去重与四层商业许可门禁已在 <a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 §11.2–§11.4（含图 54）</a> 完整展开。进入阶段 4 微调前，只需对入库分片复核时长留存率与干净纯度（质量指标公式与 4,000 条门槛扫描详情收入下方折叠卡片，免与第 11 章重复铺陈）。</p>
+<p>六阶段野生清洗漏斗、声学去重与四层许可门禁已在<a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-3">第 11 章 §11.2–§11.4（含图 54）</a>完整展开。进入阶段 4 微调前，只需按每批入库切片复核时长留存率与纯度，严守 DNSMOS 门限拐点（<code>3.0</code>）并抽听拒集防误删轻声与方言（公式与 <code>E12-04/05</code> 核验见下方折叠卡片）。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>扩展复核：SFT 入库质量门禁指标与 DNSMOS 阈值扫描（衔接第 11 章图 54，供 E12-04 与 E12-05 核验）</summary>
-<p>记清洗前的原始入库片段集合为 $\mathcal{S}_0$，第 $k$ 级清洗闸门（$k = 1, \dots, 6$，对照 Emilia-Pipe <code>arXiv:2407.05361</code>）留存的片段集合为 $\mathcal{S}_k \subseteq \mathcal{S}_{k-1}$、留存条数为 $|\mathcal{S}_k| \ge 1$，第 $i$ 条片段时长为 $d_i > 0$（单位：<code>s</code>），干净指示量为 $c_i \in \{0, 1\}$（<code>1</code> 为干净、<code>0</code> 为污染）。时长留存率 $\eta_k \in [0, 1]$、有效纯度 $\mathrm{Prec}_k \in [0, 1]$ 与残余污染率 $\mathrm{Contam}_k \in [0, 1]$ 定义为：</p>
+<summary>扩展复核：SFT 入库质量门禁指标（供 E12-04 与 E12-05 核验）</summary>
+<p>记清洗前原始片段集合为 $\mathcal{S}_0$，第 $k$ 级清洗闸门（$k = 1, \dots, 6$）留存集合为 $\mathcal{S}_k \subseteq \mathcal{S}_{k-1}$，片段时长为 $d_i > 0$，干净指示量为 $c_i \in \{0, 1\}$：</p>
 <p id="eq-12-6" class="equation-anchor">$$
 \eta_k = \frac{\sum_{i \in \mathcal{S}_k} d_i}{\sum_{i \in \mathcal{S}_0} d_i}, \qquad
 \mathrm{Prec}_k = \frac{1}{|\mathcal{S}_k|}\sum_{i \in \mathcal{S}_k} c_i, \qquad
 \mathrm{Contam}_k = 1 - \mathrm{Prec}_k
 \tag{12-6}
 $$</p>
-<p>在 <code>E12-04</code> 与 <code>E12-05</code> 的 4,000 条模拟质量记录（原始总时长 <code>15.22 h</code>）上，六阶段筛后留存 <code>5.52 h</code>（时长留存率 <code>36.24%</code>），污染率从 <code>49.20%</code> 压至 <code>1.43%</code>（纯度 <code>98.57%</code>），留存平均 DNSMOS 升至 <code>3.598</code>、平均 WER 降至 <code>9.54%</code>。DNSMOS 门槛从 <code>2.5</code> 提到 <code>3.0</code> 仅损失 <code>3.52</code> 个百分点时长就将纯度从 <code>93.89%</code> 拉高至 <code>98.57%</code>；若继续抬至 <code>3.5</code> 或 <code>4.0</code>，留存时长骤降至 <code>21.65%</code> 与 <code>4.15%</code>，选门槛前须抽听被拒样本，防止误删方言与轻声语音。</p>
+<p>在 <code>E12-04/05</code> 的 4,000 条模拟记录（<code>15.2 h</code>）上，六关后留存 <code>36.2%</code> 时长、纯度 <code>98.6%</code>；门限推至 <code>3.5 / 4.0</code> 会使时长留存骤跌至 <code>21.7%</code> 与 <code>4.2%</code>。</p>
 </details>
 <h3 id="sec-12-2-2">12.2.2 合成口语对话引擎与多流标签损失掩码</h3>
-<p>真实世界很难直接收集大规模“助手多轮口语问答”、“中途打断恢复”与“声学思维链”双轨录音，当前 SFT 语料普遍依赖四步合成管线：① <strong>口语化改写</strong>（去除 Markdown 表格与代码块，注入停顿与回馈词，如 <strong>VoiceAssistant-400K</strong> <code>arXiv:2408.16725</code>、<strong>InstructS2S-200K</strong> <code>arXiv:2409.06666</code>）；② <strong>多音色渲染或纯 token 捷径</strong>（用户轮次用多样零样本克隆音色，助手固定人设音色；<strong>GLM-4-Voice</strong> 则直接用轻量模型从文本生成离散语音 token，跳过昂贵声码器）；③ <strong>双轨全双工混音</strong>（在统一时钟上对齐用户声道 $U(t)$ 与助手声道 $A(t)$，注入插话截断、短回馈与随机房间冲激响应 RIR 增强抗噪稳健性）；④ <strong>声学思维链与难例偏好对构造</strong>（如 <strong>Audio-Reasoner</strong> <code>arXiv:2503.02318</code> 的 120 万条 <code>CoTA</code> 与 <strong>Step-Audio-EditX</strong> <code>arXiv:2511.03601</code> 情感编辑对）。</p>
-<p>当双流、多码本数据进入自回归主干计算交叉熵时，<strong>损失掩码与码本加权</strong>直接决定梯度是否被静音与残差淹没。先看<strong>一行三块骨架</strong>，心里就有底：</p>
+<p>真实世界极难直接采集大规模“助手多轮口语问答 + 中途打断 + 声学思维链”双轨录音，当前 SFT 语料普遍靠四步合成流水线构造：① <strong>口语化改写</strong>（去掉 Markdown 表格与代码块，注入停顿与回馈词，如 <strong>VoiceAssistant-400K</strong> <code>2408.16725</code>、<strong>InstructS2S-200K</strong> <code>2409.06666</code>）；② <strong>多音色渲染或纯 token 捷径</strong>（用户轮次用多样音色，助手锁定统一人设音色；<strong>GLM-4-Voice</strong> 直接从文本生成离散语音 token 跳过声码器）；③ <strong>双轨全双工混音</strong>（在统一时钟上叠加用户与助手声道、插话截断与房间混响 RIR）；④ <strong>思维链与编辑偏好构造</strong>（如 <strong>Audio-Reasoner</strong> <code>2503.02318</code> 与 <strong>Step-Audio-EditX</strong> <code>2511.03601</code>）。</p>
+<p>当双流、多码本数据进入自回归主干算交叉熵时，<strong>损失掩码与码本加权</strong>直接决定梯度会不会被静音和声学残差淹没。先抓住一行骨架：</p>
 <blockquote>
-<p><strong>三块骨架</strong>：<code>总损失 = -(1 / 总有效权重) × 逐帧累加 [ ① 助手文本块 + 音频开关 × ( ② 第1层语义块 + ③ 第2..Q层残差声学块 ) ]</code></p>
+<p><strong>三块骨架</strong>：<code>总损失 = -(1 / 总有效权重) × 逐帧累加 [ ① 助手文本块 + 音频开关 × ( ② 第 1 层语义块 + ③ 第 2..Q 层声学残差块 ) ]</code></p>
 </blockquote>
-<p>读懂两条设计细节就全通了：第一，<strong>同一帧内遵循“先词 → 再语义 → 最后残差”的严格条件顺序</strong>——先看历史 $\mathcal{H}_{\lt t}$ 猜本帧文字 $W_t$，再把刚定好的 $W_t$ 塞进条件预测第 1 层语义码本 $\tilde{V}_{t,1}$，最后带着前 $q-1$ 层补齐高频声学细节 $\tilde{V}_{t,q}$；第二，<strong><code>&lt;PAD&gt;</code> 静音帧为何给 <code>0.5</code> 而不是 <code>0</code> 或 <code>1</code>？</strong> 给 <code>0</code> 会让模型学不会闭嘴停顿而一直抢话，给 <code>1</code> 又会让对话中大量静音帧稀释实词梯度，按 Moshi 经验折半给 <code>0.5</code> 刚好兼顾节拍与语义（用户话筒 $U_t$ 恒置 <code>0</code> 屏蔽）。</p>
-<h4 id="h4-核心式-2-多流标签损失掩码与阶段音频开关-e12-06">核心式 2：多流标签损失掩码与阶段音频开关（<code>E12-06</code>）</h4>
-<p>记多流自回归模型的策略条件概率为 $\pi_\theta$（与式 <code>12-1</code> 的学生分布 $p_\theta$ 同义，按全局规范 <code>N5</code> 统一记作 $\pi_\theta$），序列总步长为 $T$，顶部波浪号 <code>~</code> 表示沿码本层级施加固定时间延迟对齐后的音频 token 流（见第 6 章延迟模式）：</p>
+<p>三条铁律缺一不可：① <strong>用户话筒流 $U_t$ 掩码恒置 <code>0</code></strong>（那是外部条件输入，算损失只会白耗容量拟合用户背景噪声）；② <strong>助手 <code>&lt;PAD&gt;</code> 静音帧折半给 <code>0.5</code></strong>（给 <code>0</code> 模型学不会闭嘴停顿而疯狂抢话，给 <code>1</code> 大量静音又会稀释实词梯度，Moshi 实证折半 <code>0.5</code> 最稳）；③ <strong>第 1 层语义码本与残差码本按 <code>10 : 1</code> 加权</strong>。</p>
+<p>记多流自回归策略条件概率为 $\pi_\theta$，序列长 $T$，顶部波浪号 <code>~</code> 表示沿码本层级施加时间延迟后的音频 token 流（见第 6 章延迟模式）：</p>
 <p id="eq-12-7" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{ms}}(\theta)
@@ -557,239 +426,43 @@ Z_w &= \sum_{t=1}^{T}\alpha_{\mathrm{txt}}\, m_t^{\mathrm{txt}} + \mathbb{I}_{\m
 \end{aligned}
 \tag{12-7}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\pi_\theta$</td>
-<td>策略</td>
-<td>多流自回归模型的策略条件概率（与式 <code>12-1</code> 的 $p_\theta$ 同义）</td>
-<td>概率值 $\in (0, 1]$，取自然对数 $\ln\pi_\theta \le 0$（<code>nats</code>）</td>
-</tr>
-<tr>
-<td>$T,\ Q$</td>
-<td>维度</td>
-<td>对话序列总时间步与音频码本总层数</td>
-<td>正整数 $T \ge 1$，$Q \ge 1$</td>
-</tr>
-<tr>
-<td>$W_t,\ \tilde{V}_{t,q},\ \tilde{V}_{t,\lt q}$</td>
-<td>目标</td>
-<td>第 $t$ 步助手文本 token、第 $q$ 层延迟（<code>~</code>）音频码本 token 与前 $q - 1$ 层音频前缀 $(\tilde{V}_{t,1},\dots,\tilde{V}_{t,q-1})$</td>
-<td>离散索引，$q \in \{1,\dots,Q\}$；用户话筒 $U_t$ 掩码恒为 <code>0</code></td>
-</tr>
-<tr>
-<td>$\mathcal{H}_{\lt t}$</td>
-<td>输入</td>
-<td>第 $t$ 步之前的多流历史上下文（含用户话筒、助手文本与音频历史）</td>
-<td>严格因果上下文前缀</td>
-</tr>
-<tr>
-<td>$m_t^{\mathrm{txt}}$</td>
-<td>调控</td>
-<td>助手文本步掩码，正文词取 <code>1.0</code>，静音填充 <code>&lt;PAD&gt;</code> 折半取 <code>0.5</code></td>
-<td>标量 $\in \{0, 0.5, 1.0\}$</td>
-</tr>
-<tr>
-<td>$\alpha_{\mathrm{txt}},\ \alpha_{\mathrm{sem}},\ \alpha_{\mathrm{aco}}$</td>
-<td>调控</td>
-<td>文本流、第 1 层语义码本与第 $2..Q$ 层声学残差码本权重</td>
-<td>正标量，典型 <code>1 : 10 : 1</code></td>
-</tr>
-<tr>
-<td>$\mathbb{I}_{\mathrm{aud}}$</td>
-<td>开关</td>
-<td>阶段音频损失总开关（MiMo-Audio 阶段 1 取 <code>0</code>，阶段 2 起取 <code>1</code>）</td>
-<td>二值指示量 $\in \{0, 1\}$</td>
-</tr>
-<tr>
-<td>$Z_w$</td>
-<td>归一</td>
-<td>联合有效权重分母，统一标定文本与激活音频流的梯度总尺度</td>
-<td>正标量</td>
-</tr>
-</tbody>
-</table></div>
+<p>其中 $\mathcal{H}_{\lt t}$ 为因果多流历史，$W_t$ 为助手文本词，$m_t^{\mathrm{txt}} \in \{0, 0.5, 1\}$ 为文本静音掩码，$\tilde{V}_{t,1}$ 与 $\tilde{V}_{t,2..Q}$ 分别为第 1 层语义与后续 $Q-1$ 层残差码本，$\mathbb{I}_{\mathrm{aud}} \in \{0, 1\}$ 为阶段音频总开关（如 MiMo-Audio 阶段 1 关、阶段 2 开），权重常取 $\alpha_{\mathrm{txt}} : \alpha_{\mathrm{sem}} : \alpha_{\mathrm{aco}} = 1 : 10 : 1$，$Z_w$ 为联合有效权重分母。</p>
 <blockquote>
-<p><strong>30 秒代入验算</strong>：先看下表 4 步极小玩具例（$T = 4, Q = 3, \alpha_{\mathrm{txt}}=1, \alpha_{\mathrm{sem}}=10, \alpha_{\mathrm{aco}}=1, \mathbb{I}_{\mathrm{aud}}=1$）：联合分母 $Z_w = (1.0 + 0.5 + 1.0 + 0.5) + 4 \times (10 + 2 \times 1) = 3.0 + 48.0 = \mathbf{51.0}$，第 1 层语义码本独享音频内 $10 / 12 = \mathbf{83.33\%}$ 权重。再核 <code>E12-06</code> 的 8 码本算例（$Q = 8, T = 20$）：阶段 1 音频损精确为 <strong><code>0.0</code></strong>（文本损 <code>3.7085</code>）；阶段 2 开启后语义层占 $10 / (10 + 7) = \mathbf{58.82\%}$ 音频权重，将加权音频损从等权 <code>4.50774</code> 压低至 <code>3.72934</code>，联合总损失精确为 <strong><code>3.72846</code></strong>。</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（时间步 / 用户话筒流）"><table>
-<thead>
-<tr>
-<th scope="col">时间步 $t$</th>
-<th scope="col">用户话筒流 $U_t$</th>
-<th scope="col">助手文本流 $W_t$（$m_t^{\mathrm{txt}}$）</th>
-<th scope="col">语义码本 $\tilde{V}_{t,1}$（$\alpha_{\mathrm{sem}}$）</th>
-<th scope="col">声学残差 $\tilde{V}_{t,2..3}$（$\alpha_{\mathrm{aco}}$）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>t = 1</code></td>
-<td>话筒音频（<code>0</code> 屏蔽）</td>
-<td><code>"你好"</code>（<code>1.0</code>）</td>
-<td>语义 token（<code>10.0</code>）</td>
-<td>2 层残差（各 <code>1.0</code>）</td>
-</tr>
-<tr>
-<td><code>t = 2</code></td>
-<td>话筒音频（<code>0</code> 屏蔽）</td>
-<td><code>&lt;PAD&gt;</code>（<code>0.5</code> 降权）</td>
-<td>语义 token（<code>10.0</code>）</td>
-<td>2 层残差（各 <code>1.0</code>）</td>
-</tr>
-<tr>
-<td><code>t = 3</code></td>
-<td>话筒音频（<code>0</code> 屏蔽）</td>
-<td><code>"请问"</code>（<code>1.0</code>）</td>
-<td>语义 token（<code>10.0</code>）</td>
-<td>2 层残差（各 <code>1.0</code>）</td>
-</tr>
-<tr>
-<td><code>t = 4</code></td>
-<td>话筒音频（<code>0</code> 屏蔽）</td>
-<td><code>&lt;PAD&gt;</code>（<code>0.5</code> 降权）</td>
-<td>语义 token（<code>10.0</code>）</td>
-<td>2 层残差（各 <code>1.0</code>）</td>
-</tr>
-</tbody>
-</table></div>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：联合分母与分支诊断口径的拆分关系</summary>
-<p>单分支诊断值分别按 $\sum_t m_t^{\mathrm{txt}}$ 与 $T(\alpha_{\mathrm{sem}} + (Q-1)\alpha_{\mathrm{aco}})$ 独立归一化，因此总损失 $\mathcal{L}_{\mathrm{ms}}$ 正是两分支损失按各自有效权重占比的凸组合：文本分支权重占 $\frac{\sum_t \alpha_{\mathrm{txt}} m_t^{\mathrm{txt}}}{Z_w}$，音频分支占 $\frac{\mathbb{I}_{\mathrm{aud}} T(\alpha_{\mathrm{sem}} + (Q-1)\alpha_{\mathrm{aco}})}{Z_w}$。</p>
-</details>
-<blockquote>
-<p><strong>失效边界</strong>：若在 8 层以上 RVQ 多流模型中令所有码本等权（$\alpha_{\mathrm{sem}} = \alpha_{\mathrm{aco}} = 1$），其余 7 层高熵声学残差将占据 <code>87.5%</code> 音频梯度，导致词义连贯度退化与漏词频发。</p>
+<p><strong>15 秒整数心算（为何第 1 层语义必须 <code>10 : 1</code> 提权）</strong>：假设 8 层码本中，第 1 层语义已经学得不错（交叉熵 <code>3</code>），其余 7 层高熵声学细节还停在 <code>5</code>。</p>
+<ul>
+<li><strong>8 层等权平均</strong>：音频总损为 $(3 + 7 \times 5) / 8 = 38 / 8 = \mathbf{4.75}$，<strong><code>88%</code>（7/8）的梯度话语权全被声学残差霸占</strong>，模型忙着雕琢高频杂音却开始漏词！</li>
+<li><strong>改按 <code>10 : 1</code> 提权</strong>：第 1 层独享 $10 / (10 + 7) \approx \mathbf{59\%}$ 权重，音频总损立降至 $(10 \times 3 + 7 \times 5) / 17 = 65 / 17 \approx \mathbf{3.82}$，把逾半数梯度交回掌管词义与韵律骨架的语义层（<code>E12-06</code> 实测一致）。</li>
+</ul>
 </blockquote>
 <figure id="fig-166" class="book-figure"><a class="figure-original" href="../figures/fig166_concept_multistream_sft_mask_antiforget.png" title="点击查看原尺寸图"><img loading="lazy" alt="图166 多流 SFT 损失权重矩阵（式 12-7）与抑制语音税的五大反遗忘防线全局示意" src="../figures/fig166_concept_multistream_sft_mask_antiforget.png" /></a><figcaption>图166 多流 SFT 损失权重矩阵（式 12-7）与抑制语音税的五大反遗忘防线全局示意</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-166">图 166</a></strong>：① <strong>上半区 <code>(a)</code> 为什么把用户话筒行全部标灰为 <code>0.0</code>？</strong> 因为用户音频是外部条件输入而非模型要预测的目标，置零可防模型白耗容量去拟合用户端背景噪声；② <strong>同在音频流内，为何第 1 层语义行权重远高于下方残差层？</strong> 语义层掌管词义与韵律骨架，残差层熵高且多为高频细节，高权聚焦语义层才能保住可懂度；③ <strong>下半区 <code>(b)</code> 五道防线如何选型？</strong> 追求纯文本零掉分选 <code>MoLoRA</code> 或 <code>DeSTA</code> 自蒸馏，需要全参解冻换深层听觉推理则用 <code>50%</code> 文本回放加 <code>Thinker–Talker</code> 解耦。</p>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-166">图 166</a></strong>：① 上半区 <code>(a)</code> 用户话筒行全标灰为 <code>0.0</code>，防白耗容量拟合环境噪；② 音频流内第 1 层语义行权重远高于残差层，保住词义可懂度；③ 下半区 <code>(b)</code> 直观对照五道防线——求纯文本零掉分选 MoLoRA 或自蒸馏，求全参深层听觉推理则用 <code>50%</code> 文本回放配 Thinker–Talker 解耦。</p>
 <h3 id="sec-12-2-3">12.2.3 变长打包 <code>varlen</code> 块对角注意力与算力节约</h3>
-<p>顺序 <code>.tar</code> 流式分片（WebDataset / Lhotse Shar <code>arXiv:2110.12561</code>）与 <code>cu_seqlens</code> 块对角无泄漏掩码矩阵的存储 I/O 结构已在 <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-3-3">第 11 章 §11.3.3（含图 148）</a> 详述。进入阶段 4 变长口语对话微调，同一批次内常混杂 2 秒短回应与 40 秒长独白；若朴素补零对齐到最长样本，自注意力的二次复杂度 $O(L^2)$ 会把空填充放大成成倍的算力黑洞。</p>
-<p><strong>直觉比喻</strong>：把常规随机补零批想象成用 4 辆 100 座大巴去拉 <code>[10, 12, 15, 100]</code> 位乘客，3 辆大巴几乎空跑；而 FlashAttention <code>varlen</code> 打包是把所有乘客紧致坐进同一列车厢，再用隐形隔板（<code>cu_seqlens</code> 块对角掩码）隔开不同家庭，既满座又不串座。</p>
-<h4 id="h4-核心式-3-变长音频批填充浪费率与二次自注意力算力冗余比-e12-07">核心式 3：变长音频批填充浪费率与二次自注意力算力冗余比（<code>E12-07</code>）</h4>
-<p>每条时长为 $d_i$ 秒的音频经帧率 $f_r$ 离散化后，向上取整（不漏尾帧）得真实长度 $L_i = \lceil d_i f_r \rceil$，由此给出常规补零浪费与无填充打包的理论加速比：</p>
+<p>进入阶段 4 变长口语对话微调，同一批次常混着 2 秒短回应与 40 秒长独白。常规补零批就像<strong>派 4 辆 100 座大巴分别去拉 <code>[10, 12, 15, 100]</code> 位乘客</strong>，3 辆大巴几乎空跑；而 FlashAttention <code>varlen</code> 打包把乘客紧致坐进同一列车厢，再用隐形隔板（<code>cu_seqlens</code> 块对角掩码 + 分段重置 RoPE）隔开不同对话，既满座又不串座。</p>
+<p>每条时长 $d_i$ 秒的音频在帧率 $f_r$ 下对应长度 $L_i = \lceil d_i f_r \rceil$，补零浪费率与无填充打包的二次自注意力加速比如下：</p>
 <p id="eq-12-8" class="equation-anchor">$$
 W_{\mathrm{pad}} = 1 - \frac{\sum_{i=1}^{B} L_i}{B \cdot L_{\max}}, \qquad
 \mathrm{Speedup}_{\mathrm{attn}} = \frac{\sum_{b} B_b L_{\max, b}^{2}}{\sum_{i} L_i^{2}}
 \tag{12-8}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$d_i,\ f_r$</td>
-<td>输入</td>
-<td>第 $i$ 条音频时长与音频编解码离散帧率</td>
-<td>$d_i > 0$（单位：<code>s</code>），$f_r > 0$（单位：<code>Hz</code>，典型 <code>12.5</code> 或 <code>25</code>）</td>
-</tr>
-<tr>
-<td>$L_i$</td>
-<td>输入</td>
-<td>第 $i$ 条音频对话经帧率 $f_r$ 离散化后的真实 token 长度 $\lceil d_i f_r \rceil$</td>
-<td>正整数（token）</td>
-</tr>
-<tr>
-<td>$B,\ B_b$</td>
-<td>调控</td>
-<td>常规固定批次样本数与第 $b$ 个动态批次包含的样本数</td>
-<td>正整数</td>
-</tr>
-<tr>
-<td>$L_{\max},\ L_{\max, b}$</td>
-<td>状态</td>
-<td>当前批次内最长样本的长度（补零基准）</td>
-<td>正整数（token）</td>
-</tr>
-<tr>
-<td>$W_{\mathrm{pad}}$</td>
-<td>指标</td>
-<td>常规填充批中被无效 <code>&lt;PAD&gt;</code> 占用的 token 比例</td>
-<td>无量纲 $\in [0, 1)$</td>
-</tr>
-<tr>
-<td>$\mathrm{Speedup}_{\mathrm{attn}}$</td>
-<td>指标</td>
-<td>块对角无填充打包相对补零批释放的理论自注意力 FLOP 加速比</td>
-<td>标量 $\ge 1$</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>30 秒代入验算</strong>：4 条对话长度 <code>[10, 12, 15, 100]</code>（真实共 <code>137</code> token），补零膨胀至 <code>400</code> token，浪费 $W_{\mathrm{pad}} = 1 - 137/400 = \mathbf{65.75\%}$；注意力计算量由 $10^2 + 12^2 + 15^2 + 100^2 = 10{,}469$ 暴涨至 $4 \times 100^2 = 40{,}000$（冗余 <strong><code>3.82×</code></strong>）。<code>E12-07</code> 的 512 条重尾语料（1～45 s，<code>12.5 Hz</code>）三路线对比如下：</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（组批策略（E12-07，512 条 1–45 s 语料） / 填充浪费）"><table>
-<thead>
-<tr>
-<th scope="col">组批策略（<code>E12-07</code>，512 条 <code>1–45 s</code> 语料）</th>
-<th scope="col" style="text-align: right;">填充浪费 $W_{\mathrm{pad}}$</th>
-<th scope="col" style="text-align: right;">有效利用率</th>
-<th scope="col" style="text-align: right;">注意力 FLOP 加速</th>
-<th scope="col" style="text-align: right;">跨样本泄漏</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>固定 16 条补零批（基线）</td>
-<td style="text-align: right;"><code>68.49%</code></td>
-<td style="text-align: right;"><code>31.51%</code></td>
-<td style="text-align: right;"><code>1.00×</code></td>
-<td style="text-align: right;"><code>0.0</code></td>
-</tr>
-<tr>
-<td>Lhotse 8 桶动态分桶</td>
-<td style="text-align: right;"><code>20.21%</code></td>
-<td style="text-align: right;"><code>79.79%</code></td>
-<td style="text-align: right;"><code>3.87×</code></td>
-<td style="text-align: right;"><code>0.0</code></td>
-</tr>
-<tr>
-<td><strong>FlashAttention <code>varlen</code>（<code>2048</code> 容器）</strong></td>
-<td style="text-align: right;"><strong><code>0.90%</code></strong></td>
-<td style="text-align: right;"><strong><code>99.10%</code></strong></td>
-<td style="text-align: right;"><strong><code>6.53×</code></strong></td>
-<td style="text-align: right;"><strong><code>0.0</code></strong></td>
-</tr>
-</tbody>
-</table></div>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：块对角因果注意力掩码防跨话语串味的条件</summary>
-<p>将多条音频拼接为长度为 $L_{\mathrm{pack}} = \sum_{m=1}^{M} L_m$ 的 1D 序列后，须同步传递累积边界数组 $\mathrm{cu\_seqlens} = [0, L_1, L_1 + L_2, \dots, L_{\mathrm{pack}}]$ 与分段重置的位置索引（每条样本均从位置 $0$ 重新计数 RoPE 相位）。块对角掩码满足 $M_{p,q} = 1$ 当且仅当索引 $p, q$ 属于同一样本区间 $[c_{m-1}, c_m)$ 且 $q \le p$；其余跨样本位置在 Softmax 前置为 $-\infty$，从而保证不同对话间注意力权重之和精确为 <code>0.0</code>。</p>
-</details>
-<blockquote>
-<p><strong>失效边界</strong>：若在未正确传递 <code>cu_seqlens</code> 块对角掩码与分段位置编码重置的前提下直接拼接多条音频，跨样本注意力泄漏会把前一段无关录音的音色或底噪混入当前样本，引发严重的跨话语串味幻觉。</p>
-</blockquote>
+<p>其中 $B$ 为固定批次样本数、$L_{\max}$ 为批内最长序列，$B_b, L_{\max, b}$ 为第 $b$ 批的样本数与最长长度。</p>
+<p><strong>15 秒心算与 <code>E12-07</code> 实测</strong>：<code>[10, 12, 15, 100]</code> 有效共 <code>137</code> token，补齐到 400 token 浪费 <strong><code>66%</code></strong>，注意力计算量从约 <code>10,469</code> 暴涨至 <code>40,000</code>（虚耗 <strong><code>3.8×</code></strong>）。在 <code>E12-07</code> 的 512 条 <code>1–45 s</code> 重尾对话上，固定补零浪费 <code>68.5%</code>，Lhotse 8 桶分桶降至 <code>20.2%</code>（加速 <code>3.9×</code>），<strong>FlashAttention <code>varlen</code> 压到仅 <code>0.9%</code>（加速 <code>6.5×</code>）</strong>且跨样本泄漏为 <code>0</code>。切记打包必须传入 <code>cu_seqlens</code> 并分段重置位置编码，否则前一段无关录音的音色与底噪会直接串味到当前对话。</p>
 <hr />
 <h2 id="sec-12-3">12.3 离线偏好对齐：DPO 翻号陷阱、SimPO 校正与 KTO</h2>
-<p>经过阶段 4 监督微调后，自回归语音模型仍会受困于<strong>暴露偏差（Exposure Bias）</strong>：训练期教师强制始终提供真值前缀，推理期一旦某一帧声学 token 采样略偏，误差就会滚雪球放大为漏词、复读或干瘪语调。离线偏好优化无需部署昂贵的在线采样与实时裁判，就能直接从静态偏好数据中把模型推向更清晰、自然的发声分布。若需让模型在自主在线采样中探索更优的声学推理链，或把不可微的词错率与全双工插话延迟直接纳入策略梯度优化，请见下一章 <a href="13_audio-reinforcement-learning.html#sec-13-1">第 13 章 §13.1</a> 的统一在线强化学习框架与算法图谱。</p>
-<h3 id="sec-12-3-1">12.3.1 DPO 闭式隐式奖励与 30 秒长语音时长翻号陷阱</h3>
-<p><strong>直接偏好优化（DPO，Rafailov et al., <code>arXiv:2305.18290</code>）</strong> 把成对离线偏好 $(x, y_w, y_l)$ 直接转化为监督式二元分类损失，其中偏好序符号 <strong>$y_w \succ y_l$</strong> 精确定义为“在给定同一提示 $x$ 的条件下，人工或裁判判定候选输出 $y_w$（胜出）严格优于 $y_l$（落败）”。音频领域已涌现多条面向语音合成、音效与情感控制的 DPO 变体，次要分支汇总于下方折叠卡片。</p>
-<details class="tutorial-disclosure details-reading" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/></svg>扩展阅读：音频领域 6 条典型 DPO 变体与应用谱系</summary>
+<p>经过阶段 4 监督微调后，自回归语音模型仍受困于<strong>暴露偏差（Exposure Bias）</strong>：训练时每步都喂真值前缀，推理时只要某一帧声学 token 采样偏了一点，误差就会滚雪球变成漏词、复读或干瘪平调。离线偏好优化无需部署昂贵的在线采样与实时裁判，就能直接从静态偏好日志里把发声分布推向清晰自然。</p>
+<h3 id="sec-12-3-1">12.3.1 DPO 核心直觉、闭式目标与 15 秒整数长语音翻号陷阱</h3>
+<p><strong>直接偏好优化（DPO，Rafailov et al., <code>arXiv:2305.18290</code>）</strong> 把成对离线偏好 $(x, y_w, y_l)$（$y_w \succ y_l$ 表示同一提示 $x$ 下胜出语音优于落败语音）直接变成了简洁的二分类交叉熵，彻底省掉了独立奖励模型（RM）。</p>
+<p><strong>核心直觉：为什么 $\pi_{\mathrm{ref}}\exp(r/\beta)$ 一减就能扔掉裁判模型？</strong></p>
 <ol>
-<li><strong>SpeechAlign</strong>（<code>arXiv:2404.05600</code>）：以真实语音编码单元为 $y_w$、模型合成序列为 $y_l$，通过迭代偏好优化缩小训推分布差距。</li>
-<li><strong>Tango 2 / Diffusion-DPO</strong>（<code>arXiv:2404.09956</code>）：在合成 <code>Audio-alpaca</code> 偏好对上修复文本到音频扩散模型的声音事件缺失与顺序倒置。</li>
-<li><strong>Emo-DPO</strong>（<code>arXiv:2409.10157</code>）：构造目标情感演绎与中性演绎偏好对，实现比离散标签更细腻的副语言强弱控制。</li>
-<li><strong>INTP 与 FPO</strong>（<code>arXiv:2505.04113</code>、<code>arXiv:2502.02950</code>）：前者专攻绕口令与语码转换难例；后者针对“整句大多良好、唯独一词读错”改做词/片段级偏好优化。</li>
-<li><strong>Qwen2.5/3-Omni Talker 与 ARDM-DPO</strong>（<code>arXiv:2509.18928</code>）：前者将 DPO 用于 Talker 韵律稳态对齐，后者推广至自回归扩散混合轨迹。</li>
-<li><strong>表达力与风格可控偏好对齐</strong>：<strong>OpenOmni</strong>（<code>arXiv:2501.04561</code>）、<strong>Step-Audio-AQAA</strong>（<code>arXiv:2506.08967</code>）与 <strong>UltraVoice</strong>（<code>arXiv:2510.22588</code>）面向情绪、语速、音量与口音构建多风格口语偏好语料。</li>
+<li><strong>最优策略长什么样？</strong> 在“追高分 $r(x,y)$”与“别离老模型 $\pi_{\mathrm{ref}}$ 太远（KL 惩罚 $\beta_{\mathrm{DPO}}$）”之间找平衡，数学上唯一的全局最优解就是吉布斯重加权：</li>
 </ol>
-</details>
-<p><strong>三句人话读懂 DPO 灵魂</strong>：① <strong>相对增幅（隐式奖励）</strong>：$\ln\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$ 算的不是绝对好坏，而是新模型比冻结老参考模型“多喜欢这句话多少”；② <strong>二分类交叉熵</strong>：把胜者相对增幅减去败者相对增幅得到边距 $\Delta_{\mathrm{DPO}}$，塞进 $-\ln\sigma(\Delta_{\mathrm{DPO}})$ 做逻辑回归，逼着差值越拉越正；③ <strong>排反推力 $\sigma(-\Delta_{\mathrm{DPO}})$</strong>：梯度里乘着权重 $\sigma(-\Delta_{\mathrm{DPO}})$，一旦把胜败排反（$\Delta_{\mathrm{DPO}} \lt  0$），推力逼近满额 <code>1</code> 猛踩纠错，排对且拉开安全距后自动滑向 <code>0</code> 收手。</p>
-<h4 id="h4-核心式-4-dpo-闭式隐式奖励边距-损失函数与自适应梯度-e12-08">核心式 4：DPO 闭式隐式奖励边距、损失函数与自适应梯度（<code>E12-08</code>）</h4>
+<p>$$
+\pi^*(y \mid x) = \frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y \mid x)\,\exp\!\left(\frac{r(x, y)}{\beta_{\mathrm{DPO}}}\right)
+$$</p>
+<p>这句话用大白话讲透非常直白：最优策略 $\pi^*(y \mid x)$ 就是<strong>拿老模型概率 $\pi_{\mathrm{ref}}(y \mid x)$ 当底子，裁判给提示 $x$ 下候选回复 $y$ 打高分 $r(x,y)$ 时就乘一个大倍率 $\exp(r(x,y)/\beta_{\mathrm{DPO}})$，给低分就乘一个小倍率，最后除以全词表所有可能句子的配分总和 $Z(x)$ 把概率重新归一加回 <code>1</code>。</strong></p>
+<ol start="2">
+<li><strong>反过来算分，为什么 $Z(x)$ 刚好约掉？</strong> 两边取对数反解出裁判分数，得到 $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$。全词表总和 $Z(x)$ 原本根本算不出来，但 DPO <strong>只比同一题 $x$ 下胜句减败句的分数差</strong>——两句的 $\beta_{\mathrm{DPO}}\ln Z(x)$ 一模一样，<strong>一减刚好精确约掉</strong>！于是新旧模型的对数概率比自己就充当了“隐式裁判”。</li>
+</ol>
+<p>由此写下 DPO 的隐式奖励边距 $\Delta_{\mathrm{DPO}}$、损失函数与自适应梯度：</p>
 <p id="eq-12-9" class="equation-anchor">$$
 \begin{aligned}
 \Delta_{\mathrm{DPO}}(\theta; x, y_w, y_l)
@@ -800,126 +473,60 @@ $$</p>
 \end{aligned}
 \tag{12-9}
 $$</p>
-<p>式中定义隐式奖励 $r_\theta(x, y) = \beta_{\mathrm{DPO}} \ln\frac{\pi_\theta(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)}$（相差与 $y$ 无关的配分常数），$\Delta_{\mathrm{DPO}} = r_\theta(x, y_w) - r_\theta(x, y_l)$ 为胜出与落败语音的隐式奖励边距，$\mathcal{D}$ 为离线偏好数据分布，$\mathbb{E}[\cdot]$ 为对 $\mathcal{D}$ 取数学期望，$\sigma(u) = \frac{1}{1+e^{-u}}$ 为逻辑斯蒂 Sigmoid 函数。对当前策略的对数似然逐项求偏导，得到自适应加权梯度：</p>
 <p id="eq-12-10" class="equation-anchor">$$
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_w \mid x)} = -\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}}), \qquad
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_l \mid x)} = +\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}})
 \tag{12-10}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\mathcal{D},\ \mathbb{E}[\cdot]$</td>
-<td>数据</td>
-<td>离线成对偏好三元组 $(x, y_w, y_l)$ 的分布与对应数学期望算子</td>
-<td>静态离线偏好数据集</td>
-</tr>
-<tr>
-<td>$y_w \succ y_l$</td>
-<td>输入</td>
-<td>严格偏好序关系：给定提示 $x$ 时，胜出语音 $y_w$ 严格优于落败语音 $y_l$</td>
-<td>成对离散语音或文本序列</td>
-</tr>
-<tr>
-<td>$\pi_\theta,\ \pi_{\mathrm{ref}}$</td>
-<td>策略</td>
-<td>当前可训练策略与冻结的 SFT 参考策略的条件序列概率</td>
-<td>序列联合概率，取对数 $\ln\pi \le 0$（<code>nats</code>）</td>
-</tr>
-<tr>
-<td>$\beta_{\mathrm{DPO}}$</td>
-<td>调控</td>
-<td>KL 锚定温控系数，越大越贴紧参考策略</td>
-<td>正标量，典型 $0.1 \sim 0.5$</td>
-</tr>
-<tr>
-<td>$r_\theta(x, y)$</td>
-<td>奖励</td>
-<td>策略隐式奖励 $r_\theta(x, y) = \beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)}$（略去与 $y$ 无关的配分项）</td>
-<td>实标量（<code>nats</code> 尺度）</td>
-</tr>
-<tr>
-<td>$\Delta_{\mathrm{DPO}}$</td>
-<td>状态</td>
-<td>胜败隐式奖励边距 $r_\theta(x, y_w) - r_\theta(x, y_l)$，正值表示当前排序正确</td>
-<td>实标量（<code>nats</code> 尺度）</td>
-</tr>
-<tr>
-<td>$\sigma(u),\ \sigma(-\Delta_{\mathrm{DPO}})$</td>
-<td>函数</td>
-<td>逻辑斯蒂 Sigmoid $\sigma(u) = \frac{1}{1 + e^{-u}}$ 与自适应梯度倍率（排反趋近 <code>1</code>，大边距趋近 <code>0</code>）</td>
-<td>$\sigma(\cdot) \in (0, 1)$，满足 $1 - \sigma(u) = \sigma(-u)$</td>
-</tr>
-</tbody>
-</table></div>
+<p>其中 $\pi_\theta, \pi_{\mathrm{ref}}$ 为当前策略与冻结参考策略的序列联合概率，$\beta_{\mathrm{DPO}} > 0$（典型 <code>0.1～0.5</code>）控制紧贴参考的力度，$\sigma(u) = 1/(1+e^{-u})$ 为 Sigmoid 函数。梯度里的倍率 $\sigma(-\Delta_{\mathrm{DPO}})$ 非常聪明：一旦把胜败排反（$\Delta_{\mathrm{DPO}} \lt  0$），推力直逼满额 <code>1</code> 猛踩纠错；排对并拉开安全距后自动滑向 <code>0</code> 收手。</p>
+<p><strong>音频领域的致命坑：DPO 长语音时长翻号陷阱！</strong> 训练中常出现胜败两句的每步对数偏移<strong>同时为负</strong>（称为“似然位移”，优化器猛压败句时顺带拉低了相似词面的胜句概率）。因为整句对数似然等于<strong>把每一步的对数似然全部加起来</strong>，只要好语音因为自然换气、抑扬停顿而比急促抢读的差语音更长，就会发生荒谬的排序翻号！</p>
 <blockquote>
-<p><strong>30 秒代入验算（基础例 + 纯净长度比例触发的 30 秒翻号）</strong>：</p>
-<ol>
-<li><strong>基础验算</strong>：设 $\beta_{\mathrm{DPO}} = 0.25$，$\ln\pi_\theta(y_w) = -8.0$、$\ln\pi_{\mathrm{ref}}(y_w) = -9.5$、$\ln\pi_\theta(y_l) = -11.0$、$\ln\pi_{\mathrm{ref}}(y_l) = -10.5$，则隐式奖励为 $+0.375$ 与 $-0.125$，边距 $\Delta_{\mathrm{DPO}} = +0.50$，损失 $\ln(1 + e^{-0.50}) \approx \mathbf{0.474077}$，胜者梯度 $-0.25\,\sigma(-0.50) \approx \mathbf{-0.094385}$（<code>E12-08</code> 解析梯度与差分误差 <code>7.18e-11</code>，初始 $\pi_\theta = \pi_{\mathrm{ref}}$ 时损失精确等于 $\ln 2 \approx 0.693147$）。</li>
-<li><strong>30 秒纯净长度翻号手算（<code>25 Hz</code> 语义流，$\beta_{\mathrm{DPO}} = 0.1$）</strong>：取胜出句当前均似然 <code>-1.10</code>、参考 <code>-1.02</code>（每 token 相对参考偏移 <strong><code>-0.08</code></strong>），落败句当前 <code>-1.35</code>、参考 <code>-1.25</code>（每 token 偏移 <strong><code>-0.10</code></strong>，跌得更深）。<strong>当两者等长（15 s 对 15 s，<code>375 vs 375</code>）时</strong>，胜者总偏移 <code>-30.00</code> 优于败者 <code>-37.50</code>，边距 $\Delta_{\mathrm{DPO}} = 0.1 \times (-30.00 - (-37.50)) = \mathbf{+0.75 > 0}$（损失 <code>0.3869</code>），排序完全正确！但只要<strong>把胜者自然停顿拉长至 30 s（<code>750 vs 375</code>，长度比 <code>2.0×</code>）</strong>：① 未归一化总似然 <code>-825.00</code> 反比败者 <code>-506.25</code> 低 <code>318.75 nats</code>；② 胜者总偏移被长度拉大成 <code>-60.00</code>，边距越零翻号至 $\Delta_{\mathrm{DPO}} = 0.1 \times (-60.00 - (-37.50)) = \mathbf{-2.25 \lt  0}$（损失飙至 <code>2.3502</code>）！只要长度比超过临界值 $|-0.10|/|-0.08| = \mathbf{1.25\times}$，原本完全正确的排序就纯粹因长度比例越零翻号（与<a class="fig-ref" href="#fig-157">图 157</a> <code>&gt;1.227×</code> 越零翻号同源；<code>E12-08</code> 与<a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">图 12-SVG</a> 另演示参考反向偏移 <code>-0.08</code> 对 <code>+0.07</code> 进一步放大至 <code>-1.84</code> / <code>-8.625</code> 的极端失配）。</li>
-</ol>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（30 秒 vs 15 秒语音对（25 Hz，） / 长度（token））"><table>
+<p><strong>15 秒纯整数心算（彻底看透 DPO 翻号）</strong>：设 $\beta_{\mathrm{DPO}} = 1$（方便心算），假设<strong>好语音 $y_w$</strong> 发音流畅，每步相对参考只微跌 <strong><code>-1</code></strong>；<strong>差语音 $y_l$</strong> 吐字磕绊，每步跌得深一倍，为 <strong><code>-2</code></strong>。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（语音时长情景 / 好语音 （每步 -1））"><table>
 <thead>
 <tr>
-<th scope="col">30 秒 vs 15 秒语音对（<code>25 Hz</code>，$\beta_{\mathrm{DPO}}=0.1$）</th>
-<th scope="col" style="text-align: right;">长度（token）</th>
-<th scope="col" style="text-align: right;">当前均似然 / 总似然</th>
-<th scope="col" style="text-align: right;">参考均似然 / 每 token 偏移</th>
-<th scope="col" style="text-align: right;">相对参考总偏移</th>
-<th scope="col" style="text-align: right;">DPO 边距 $\Delta_{\mathrm{DPO}}$</th>
+<th scope="col">语音时长情景</th>
+<th scope="col">好语音 $y_w$（每步 <code>-1</code>）</th>
+<th scope="col">差语音 $y_l$（每步 <code>-2</code>）</th>
+<th scope="col" style="text-align: right;">DPO 边距 $\Delta_{\mathrm{DPO}}$（好 − 差）</th>
+<th scope="col">DPO 的真实动作</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>等长对照：胜 $y_w$ / 败 $y_l$（15 s vs 15 s）</td>
-<td style="text-align: right;"><code>375</code> / <code>375</code></td>
-<td style="text-align: right;"><code>-1.10</code> / <code>-1.35</code></td>
-<td style="text-align: right;"><code>-1.02</code> (<code>-0.08</code>) / <code>-1.25</code> (<code>-0.10</code>)</td>
-<td style="text-align: right;"><code>-30.00</code> / <code>-37.50</code></td>
-<td style="text-align: right;"><strong><code>+0.75</code></strong>（排序正确）</td>
+<td><strong>情景 A：等长（2 步 vs 2 步）</strong></td>
+<td>$2 \times (-1) = \mathbf{-2}$</td>
+<td>$2 \times (-2) = \mathbf{-4}$</td>
+<td style="text-align: right;">$(-2) - (-4) = \mathbf{+2}$</td>
+<td><strong>排对</strong>：奖励好语音、压制差语音</td>
 </tr>
 <tr>
-<td><strong>胜出长句 $y_w$（30 s 自然停顿）</strong></td>
-<td style="text-align: right;"><strong><code>750</code></strong></td>
-<td style="text-align: right;"><code>-1.10</code> / <strong><code>-825.00</code></strong></td>
-<td style="text-align: right;"><code>-1.02</code> / <strong><code>-0.08</code></strong></td>
-<td style="text-align: right;"><strong><code>-60.00</code></strong></td>
-<td style="text-align: right;"><strong><code>-2.25</code></strong>（<code>2.0× &gt; 1.25×</code> 翻号）</td>
+<td><strong>情景 B：好语音自然停顿拉长（4 步 vs 2 步）</strong></td>
+<td>$4 \times (-1) = \mathbf{-4}$</td>
+<td>$2 \times (-2) = \mathbf{-4}$</td>
+<td style="text-align: right;">$(-4) - (-4) = \mathbf{0}$</td>
+<td><strong>优势归零</strong>：更自然的好语音失去胜算</td>
 </tr>
 <tr>
-<td><strong>落败短句 $y_l$（15 s 急促抢读）</strong></td>
-<td style="text-align: right;"><code>375</code></td>
-<td style="text-align: right;"><code>-1.35</code> / <code>-506.25</code></td>
-<td style="text-align: right;"><code>-1.25</code> / <code>-0.10</code></td>
-<td style="text-align: right;"><code>-37.50</code></td>
-<td style="text-align: right;">损失升至 <code>2.3502</code></td>
+<td><strong>情景 C：好语音再多喘一口气（5 步 vs 2 步）</strong></td>
+<td>$5 \times (-1) = \mathbf{-5}$</td>
+<td>$2 \times (-2) = \mathbf{-4}$</td>
+<td style="text-align: right;">$(-5) - (-4) = \mathbf{-1 \lt  0}$</td>
+<td><strong>彻底翻号</strong>：DPO 反手重罚好语音、鼓励急促抢读！</td>
 </tr>
 </tbody>
 </table></div>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：吉布斯最优策略反解、梯度链式求导与似然位移防护</summary>
+<p><strong>一针见血</strong>：不是好语音变差了，而是每一步都在累加负数！步数一拉长，总分就被长度拖进深渊。在 25 Hz 离散语音里，30 秒生动讲述比 15 秒急促念稿多出整整 <code>375</code> 步，DPO 未归一化求和会系统性把模型逼成越说越快的“快进播报机”。</p>
+</blockquote>
+<details class="tutorial-disclosure details-reading" data-pdf-mode="open-compact">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/></svg>扩展阅读：音频 DPO 变体谱系与似然位移 NLL 锚定防护</summary>
 <ol>
-<li><strong>最优策略反解与配分抵消</strong>：令配分函数 $Z(x) = \sum_y \pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})$ 与吉布斯倾斜分布 $\pi^*(y\mid x) = \frac{1}{Z(x)}\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})$。KL 正则目标可改写为 $-\beta_{\mathrm{DPO}} D_{\mathrm{KL}}(\pi \| \pi^*) + \beta_{\mathrm{DPO}}\ln Z(x)$，由 KL 非负性知全局唯一最优策略即 $\pi^*$。两边取对数解得 $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$；代入布拉德利-特里胜率模型 $P(y_w \succ y_l \mid x) = \sigma(r(x, y_w) - r(x, y_l))$ 时，$\beta_{\mathrm{DPO}}\ln Z(x)$ 精确相消（完整变分推导见 <a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1</a>）。</li>
-<li><strong>梯度求导</strong>：因 $-\ln\sigma(u) = \ln(1 + e^{-u})$，求导得 $\frac{d}{du}(-\ln\sigma(u)) = -\frac{e^{-u}}{1 + e^{-u}} = -\sigma(-u)$，再乘 $\Delta_{\mathrm{DPO}}$ 对 $\ln\pi_\theta(y_w\mid x)$ 与 $\ln\pi_\theta(y_l\mid x)$ 的偏导 $\pm\beta_{\mathrm{DPO}}$，从而导出<a class="eq-ref" href="#eq-12-10">式 (12-10)</a>。</li>
-<li><strong>似然位移防护</strong>：<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 只约束胜败对数似然之差，可能同时拉低胜者与败者的绝对概率并诱发发声劣化。工程上常在 $\mathcal{L}_{\mathrm{DPO}}$ 中叠加轻量胜者 NLL 锚定项 $-\lambda_{\mathrm{NLL}}\frac{1}{|y_w|}\ln\pi_\theta(y_w\mid x)$ 锁住绝对似然下限。</li>
+<li><strong>音频 DPO 常见变体</strong>：<strong>SpeechAlign</strong>（<code>2404.05600</code>，真人 vs 合成迭代对齐）、<strong>Tango 2</strong>（<code>2404.09956</code>，音效扩散 DPO）、<strong>Emo-DPO</strong>（<code>2409.10157</code>，情感强弱控制）、<strong>FPO / INTP</strong>（<code>2502.02950</code> / <code>2505.04113</code>，词级/难例修错）、<strong>ARDM-DPO</strong>（<code>2509.18928</code>）以及 <strong>OpenOmni / Step-Audio-AQAA / UltraVoice</strong>（<code>2501.04561</code> / <code>2506.08967</code> / <code>2510.22588</code>）。</li>
+<li><strong>似然位移防护</strong>：因为<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 只看胜败之差，可能同时压低两者绝对概率，工程上常对胜出句追加轻量 NLL 锚定项 $-\lambda_{\mathrm{NLL}}\frac{1}{|y_w|}\ln\pi_\theta(y_w\mid x)$（完整变分推导见<a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1</a>）。</li>
 </ol>
 </details>
-<blockquote>
-<p><strong>失效边界</strong>：当音频偏好对存在显著时长差异且标注噪声或语速偏置使短句偏多时，未归一化的 DPO 总对数似然会放大长度偏差并压低长句绝对概率，训练后须用同内容不同语速对照组实测停顿与时长分布。</p>
-</blockquote>
 <h3 id="sec-12-3-2">12.3.2 SimPO 长度均值归一化校正与术语辨析</h3>
-<p>为了根治上述 30 秒长语音的时长翻号，同时省去把冻结参考模型 $\pi_{\mathrm{ref}}$ 常驻显存的高昂开销，<strong>简单偏好优化（SimPO，Meng et al., <code>arXiv:2405.14734</code>）</strong> 直接用<strong>按长度平均的对数似然</strong>充当隐式奖励，并设置显式正目标边距 $\gamma > 0$。</p>
-<p><strong>直觉比喻</strong>：比较一篇 30 秒朗诵和一段 15 秒抢读，如果把整段所有字的扣分加总，长朗诵天然吃亏；SimPO 改为比较“平均每个 token 的发声质量分”，再要求好语音至少比差语音高出一条明确的安全及格线 $\gamma$。</p>
-<h4 id="h4-核心式-5-simpo-长度均值归一化无参考偏好目标-e12-09">核心式 5：SimPO 长度均值归一化无参考偏好目标（<code>E12-09</code>）</h4>
+<p>怎么根治上表情景 B/C 的荒谬翻号？解法朴素得让人拍案叫绝：<strong>既然长短不一不能比总分，那就各自除以自己的步数，改比“每一步的平均分”！</strong> <strong>简单偏好优化（SimPO，Meng et al., <code>arXiv:2405.14734</code>）</strong> 直接用按长度归一化的平均对数似然当隐式奖励，再减去一条显式正安全及格线 $\gamma > 0$——不仅彻底免疫长度翻号，还顺手扔掉了占一半显存的冻结参考模型 $\pi_{\mathrm{ref}}$：</p>
 <p id="eq-12-11" class="equation-anchor">$$
 \mathcal{L}_{\mathrm{SimPO}}(\theta)
 = -\mathbb{E}_{(x, y_w, y_l)\sim\mathcal{D}}\!\left[
@@ -931,95 +538,20 @@ $$</p>
 \right]
 \tag{12-11}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\lvert y_w \rvert,\ \lvert y_l \rvert$</td>
-<td>归一</td>
-<td>胜出与落败语音各自的离散 token 序列长度</td>
-<td>正整数（token）</td>
-</tr>
-<tr>
-<td>$\frac{1}{\lvert y \rvert}\ln\pi_\theta(y\mid x)$</td>
-<td>状态</td>
-<td>序列长度归一化平均对数似然（与推理期逐 token 困惑度直接对齐）</td>
-<td>负实数（nats/token）</td>
-</tr>
-<tr>
-<td>$\beta_{\mathrm{SimPO}}$</td>
-<td>调控</td>
-<td>奖励缩放因子，控制 Sigmoid 斜率与有效梯度幅值</td>
-<td>正标量，典型 $2.0 \sim 2.5$</td>
-</tr>
-<tr>
-<td>$\gamma$</td>
-<td>调控</td>
-<td>显式目标安全边距，防止胜败仅靠微小噪声勉强过线就提前衰减梯度</td>
-<td>正标量 $\gamma > 0$，典型 $0.3 \sim 1.0$</td>
-</tr>
-<tr>
-<td>$\Delta_{\mathrm{SimPO}}$</td>
-<td>状态</td>
-<td>括号内净边距 $\frac{\beta_{\mathrm{SimPO}}}{\lvert y_w \rvert}\ln\pi_\theta(y_w\mid x) - \frac{\beta_{\mathrm{SimPO}}}{\lvert y_l \rvert}\ln\pi_\theta(y_l\mid x) - \gamma$</td>
-<td>实标量</td>
-</tr>
-</tbody>
-</table></div>
+<p>其中 $\lvert y_w \rvert, \lvert y_l \rvert$ 为胜败语音各自的 token 长度，$\beta_{\mathrm{SimPO}}$（典型 <code>2.0～2.5</code>）缩放斜率，$\gamma > 0$（典型 <code>0.3～1.0</code>）确保好语音至少比差语音高出一条明确的安全间隔，防止仅靠微弱噪声过线就提前停训。</p>
 <blockquote>
-<p><strong>30 秒代入验算（同一 30 秒长语音 SimPO 校正）</strong>：将上节因长度比翻号的 30 秒长语音（<code>|y_w| = 750</code>，总似然 <code>-825.0</code>）与 15 秒短语音（<code>|y_l| = 375</code>，总似然 <code>-506.25</code>）代入<a class="eq-ref" href="#eq-12-11">式 (12-11)</a>（$\beta_{\mathrm{SimPO}} = 2.0, \gamma = 0.3$），与 <code>E12-09</code> 的 <code>160 vs 80</code> 及 <code>320 vs 160</code> 结果严格恒等（缩放不变误差精确 <strong><code>0.0</code></strong>）：</p>
+<p><strong>15 秒纯整数心算（SimPO 一步扶正）</strong>：把刚才把 DPO 逼到翻号的那同一对语音原样搬进来——好语音每步 <code>-1</code>（无论 <code>2</code> 步、<code>4</code> 步还是 <code>5</code> 步），差语音每步 <code>-2</code>（<code>2</code> 步）：</p>
+<ul>
+<li><strong>好语音每步均分</strong>：$-5 / 5 = \mathbf{-1}$（不管多自然换气拉长，均分纹丝不动！）</li>
+<li><strong>差语音每步均分</strong>：$-4 / 2 = \mathbf{-2}$</li>
+<li><strong>SimPO 均分差</strong>：$(-1) - (-2) = \mathbf{+1}$ 永远稳稳为正！只要安全线 $\gamma \lt  \beta_{\mathrm{SimPO}}$，净边距永远锁定正值，长短差异再也骗不过优化器（<code>E12-09</code> 在 <code>160 vs 80</code> 与 <code>320 vs 160</code> 实测长度缩放完全不变）。</li>
+</ul>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（对齐算法（同一 30 s vs 15 s 语音对） / 胜者 奖励项）"><table>
-<thead>
-<tr>
-<th scope="col">对齐算法（同一 30 s vs 15 s 语音对）</th>
-<th scope="col" style="text-align: right;">胜者 $y_w$ 奖励项</th>
-<th scope="col" style="text-align: right;">败者 $y_l$ 奖励项</th>
-<th scope="col" style="text-align: right;">最终净边距 $\Delta$</th>
-<th scope="col">单对损失与排序</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>DPO（未归一化求和，$\beta=0.1$）</strong></td>
-<td style="text-align: right;"><code>-6.00</code>（总偏移 <code>-60.0</code>）</td>
-<td style="text-align: right;"><code>-3.75</code>（总偏移 <code>-37.5</code>）</td>
-<td style="text-align: right;"><strong><code>-2.25</code></strong>（翻号）</td>
-<td><code>2.3502</code>（错罚长优解）</td>
-</tr>
-<tr>
-<td><strong>SimPO（长度均值，$\beta=2.0, \gamma=0.3$）</strong></td>
-<td style="text-align: right;"><strong><code>-2.20</code></strong>（<code>-825/750×2</code>）</td>
-<td style="text-align: right;"><code>-2.70</code>（<code>-506.25/375×2</code>）</td>
-<td style="text-align: right;"><strong><code>+0.2000</code></strong>（扶正）</td>
-<td><strong><code>0.598139</code></strong>（排序正确）</td>
-</tr>
-</tbody>
-</table></div>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：SimPO 长度均衡梯度、边距阈值与同传术语辨析</summary>
-<ol>
-<li><strong>逐 token 尺度对齐的解析梯度</strong>：由 $\frac{d}{du}(-\ln\sigma(u)) = -\sigma(-u)$ 求偏导，胜出侧与落败侧对整句对数似然的偏导分别为 $-\frac{\beta_{\mathrm{SimPO}}}{|y_w|}\sigma(-\Delta_{\mathrm{SimPO}})$ 与 $+\frac{\beta_{\mathrm{SimPO}}}{|y_l|}\sigma(-\Delta_{\mathrm{SimPO}})$，各自除以自身长度使长短语音的单 token 梯度幅值严格对齐。</li>
-<li><strong>为何 $\gamma > 0$ 不可省略</strong>：去掉参考模型 $\pi_{\mathrm{ref}}$ 后，若取 $\gamma = 0$，胜者均对数似然仅高出 <code>0.01</code> 就会使边距转正并衰减更新推力；设 $\gamma > 0$ 可强迫模型至少拉开 $\gamma / \beta_{\mathrm{SimPO}}$ 的逐 token 质量安全间隔。</li>
-<li><strong>术语辨析（SimPO vs SimEvolve）</strong>：本节的 <strong>SimPO</strong>（<code>arXiv:2405.14734</code>）是无参考离线偏好优化算法；Tan 等人的同声传译两阶段强化学习论文初版名为 <code>SimPOTrans</code>（<code>arXiv:2610.35042v1</code>），第二版已更名为 <strong>SimEvolve</strong>（详见第 4 章 §4.3.4），两者属于完全不同的算法体系。</li>
-</ol>
-</details>
-<blockquote>
-<p><strong>失效边界</strong>：SimPO 移除了参考模型 $\pi_{\mathrm{ref}}$ 的 KL 锚定，在训练步数过长、学习率偏大或偏好数据覆盖面过窄时，更容易发生语调漂移与通用能力退化，生产中需配合早停与较小学习率。</p>
-</blockquote>
+<p>需要注意两点边界：① SimPO 移除了 $\pi_{\mathrm{ref}}$ 的 KL 锚定，步数过长或学习率偏大时更容易语调漂移，生产须配较小学习率与早停；② <strong>术语辨析</strong>：本节 <strong>SimPO</strong>（<code>2405.14734</code>）是离线偏好算法，而同传论文 <code>arXiv:2610.35042</code> 初版虽曾叫 <code>SimPOTrans</code>，现已更名为 <strong>SimEvolve</strong>（归口第 4 章 §4.3.4），两者毫无关联。</p>
 <figure id="fig-svg_ch12_dpo_vs_simpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch12_dpo_vs_simpo.svg" title="点击查看原尺寸图"><img alt="图 12-SVG 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比" src="../figures/svg/svg_ch12_dpo_vs_simpo.svg" /></a><figcaption>图 12-SVG 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">图 12-SVG</a></strong>：① <strong>左栏 DPO 为何把 30 秒长优解判成负边距？</strong> <code>25 Hz</code> 下长优解 $y_w$（<code>750 tok</code>）总似然 <code>-825.00</code> 比短劣解 $y_l$（<code>375 tok</code>、<code>-506.25</code>）低 <code>-318.75 nats</code>；<a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">图 12-SVG</a> 左栏展示了极端参考反向偏移 <code>-60.00</code> 对 <code>+26.25</code> 放大成 <code>-8.625</code>（与正文同向偏移 <code>-0.08/-0.10</code> 纯由 <code>2.0×</code> 长度翻号至 <code>-2.25</code> 共指同一根因）；② <strong>右栏 SimPO 如何扶正排序？</strong> 先除以各自长度将均值奖励拉回同一标尺（<code>-2.20</code> 对 <code>-2.70</code>），再扣 $\gamma = 0.30$ 得 $\Delta_{\mathrm{SimPO}} = +0.2000$；③ <strong>何时改用 SimPO？</strong> 语音时长跨度超 <code>1.5×</code> 或显存紧张无法常驻 $\pi_{\mathrm{ref}}$ 时优先选用，也可在 <strong><a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 Tab 3</a></strong> 实时拖动长度交互试算。</p>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">图 12-SVG</a></strong>：① 左栏 DPO 对 <code>25 Hz</code> 30 秒好语音（<code>750</code> token）与 15 秒差语音（<code>375</code> token）直接累加整句对数似然，长度多出一倍直接把原本更优的长语音拉成深度负边距；② 右栏 SimPO 各自除以长度回到逐 token 均值标尺（<code>-2.2</code> 对 <code>-2.7</code>），扣除安全线 $\gamma = 0.3$ 后边距稳稳扶正至 <strong><code>+0.20</code></strong>；③ 当业务语音时长跨度超 <code>1.5×</code> 或单卡显存吃紧时，优先改用 SimPO。</p>
 <h3 id="sec-12-3-3">12.3.3 KTO 非配对前景理论偏好与损失厌恶</h3>
-<p>线上语音客服与 TTS 生产日志里，最容易获取的是海量<strong>孤立二元反馈</strong>（用户对某条破音或错读点踩，或对某条回复点赞），却很难凑齐同一句提示的胜负两版音频。<strong>卡尼曼-特沃斯基优化（KTO，Ethayarajh et al., <code>arXiv:2402.01306</code>）</strong> 借鉴前景理论的<strong>损失厌恶</strong>原理——听众对一次刺耳破音的反感远大于对一次正常发音的愉悦——直接用单条标签 $(x, y, s \in \{+1, -1\})$ 完成策略对齐。</p>
-<p><strong>三句人话拆解 KTO 灵魂</strong>：① <strong>$z_0$ 动态及格线</strong>：用同批次平均对数似然比 $\max(0, \operatorname{sg}(\mathbb{E}[r_{\mathrm{KL}}]))$ 充当基准线，看单条语音比本批平均进步高出还是落后；② <strong>$1 - \sigma(\cdot)$ 前景理论有界损失</strong>：损失天然封顶在 $[0, \lambda]$，离群误标日志的导数自动滑向零，且对点踩负例挂 <code>1.33×</code> 厌恶重罚；③ <strong>括号反减统一方向</strong>：正例填 $r_{\mathrm{KL}} - z_0$（越高分损失越小），负例反过来填 $z_0 - r_{\mathrm{KL}}$（越低分损失越小），把“推高好音频、压低坏音频”统一成同一个递减损失。</p>
-<h4 id="h4-核心式-6-kto-非配对前景理论非对称损失函数-e12-10">核心式 6：KTO 非配对前景理论非对称损失函数（<code>E12-10</code>）</h4>
+<p>线上语音客服与 TTS 日志里，最容易拿到的是海量<strong>孤立二元反馈</strong>（用户给一条破音点踩，或给一条自然回答点赞），很难凑齐同一句话的胜负双版本。<strong>卡尼曼-特沃斯基优化（KTO，Ethayarajh et al., <code>arXiv:2402.01306</code>）</strong> 借前景理论的<strong>损失厌恶</strong>——听众对一次刺耳破音的反感远大于对一次正常发音的愉悦——直接用孤立单条标签 $(x, y, s \in \{+1, -1\})$ 完成对齐：</p>
 <p id="eq-12-12" class="equation-anchor">$$
 \mathcal{L}_{\mathrm{KTO}}(\theta)
 = \mathbb{E}_{(x, y, s)}\!\left[
@@ -1028,332 +560,154 @@ $$</p>
 \right]
 \tag{12-12}
 $$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（符号 / 角色）"><table>
-<thead>
-<tr>
-<th scope="col">符号</th>
-<th scope="col">角色</th>
-<th scope="col">中文人话</th>
-<th scope="col">维度与单位・取值范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$s \in \{+1, -1\}$</td>
-<td>输入</td>
-<td>单条语音的二元好坏反馈标签（<code>+1</code> 获赞正例，<code>-1</code> 点踩负例）</td>
-<td>非配对孤立标签</td>
-</tr>
-<tr>
-<td>$\mathbb{I}[\cdot]$</td>
-<td>算子</td>
-<td>示性函数（条件成立取 <code>1</code>，不成立取 <code>0</code>），按标签分流正负损失项</td>
-<td>二值标量 $\in \{0, 1\}$</td>
-</tr>
-<tr>
-<td>$r_{\mathrm{KL}}$</td>
-<td>状态</td>
-<td>单条样本相对参考策略的对数似然比 $\ln\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$</td>
-<td>实标量（<code>nats</code>）</td>
-</tr>
-<tr>
-<td>$\operatorname{sg}(\cdot)$</td>
-<td>算子</td>
-<td>停梯度算子（stop-gradient）：前向保持原值，反向传播梯度恒置 <code>0</code></td>
-<td>保持输入维度，阻断梯度回传</td>
-</tr>
-<tr>
-<td>$z_0$</td>
-<td>基准</td>
-<td>批次停梯度 KL 参考基线 $\max(0, \operatorname{sg}(\mathbb{E}[r_{\mathrm{KL}}]))$</td>
-<td>非负标量（<code>nats</code>），反向传播视为常数</td>
-</tr>
-<tr>
-<td>$\lambda_D,\ \lambda_U$</td>
-<td>调控</td>
-<td>正例增益权重与负例损失厌恶权重（满足 $\lambda_U > \lambda_D$）</td>
-<td>典型 $\lambda_D = 1.0, \lambda_U = 1.33$</td>
-</tr>
-<tr>
-<td>$\beta_{\mathrm{KTO}}$</td>
-<td>调控</td>
-<td>价值函数曲率温控系数</td>
-<td>正标量，典型 $0.1 \sim 0.5$</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>30 秒代入验算</strong>：取 $\beta_{\mathrm{KTO}} = 0.2, z_0 = 0.25, \lambda_D = 1.0, \lambda_U = 1.33$，下表拆解 1 条获赞音频与 1 条点踩破音的单条手算（损失厌恶将负例梯度放大 <code>33%</code>）。在 <code>E12-10</code> 的 6 条不平衡样本（2 正 4 负）上，正例均损 <code>0.487534</code>、负例均损 <code>0.631881</code>、全批均损 <strong><code>0.583765</code></strong>，固定 $z_0$ 停梯度后的解析梯度与有限差分误差仅 <strong><code>3.70e-11</code></strong>。</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（孤立日志样本（） / 对数比）"><table>
-<thead>
-<tr>
-<th scope="col">孤立日志样本（$\beta_{\mathrm{KTO}}=0.2, z_0=0.25$）</th>
-<th scope="col" style="text-align: right;">对数比 $r_{\mathrm{KL}}$</th>
-<th scope="col" style="text-align: right;">括号方向项</th>
-<th scope="col" style="text-align: right;">厌恶权重 $\lambda$</th>
-<th scope="col" style="text-align: right;">单条 KTO 损失</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>获赞正例（$s = +1$）</strong></td>
-<td style="text-align: right;"><code>+1.0</code></td>
-<td style="text-align: right;">$0.2\times(1.0 - 0.25) = +0.15$</td>
-<td style="text-align: right;"><code>1.00</code></td>
-<td style="text-align: right;"><strong><code>0.4626</code></strong>（推高似然）</td>
-</tr>
-<tr>
-<td><strong>点踩破音（$s = -1$）</strong></td>
-<td style="text-align: right;"><code>-1.0</code></td>
-<td style="text-align: right;">$0.2\times(0.25 - (-1.0)) = +0.25$</td>
-<td style="text-align: right;"><strong><code>1.33</code></strong></td>
-<td style="text-align: right;"><strong><code>0.5823</code></strong>（加权 <code>33%</code> 抑制）</td>
-</tr>
-</tbody>
-</table></div>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：KTO 有界抗噪梯度、类失衡区间与音频衍生路线</summary>
-<ol>
-<li><strong>有界抗噪导数与 $z_0$ 停止梯度</strong>：令 $u_i = \beta_{\mathrm{KTO}} s_i (r_{\mathrm{KL}} - z_0)$、$\lambda_i \in \{\lambda_D, \lambda_U\}$，固定 $z_0$ 求偏导得 $\frac{\partial\mathcal{L}_{\mathrm{KTO}}}{\partial\ln\pi_\theta(y_i\mid x_i)} = -\lambda_i \beta_{\mathrm{KTO}} s_i\,\sigma(u_i)(1 - \sigma(u_i))$。因为 $\sigma(u_i)(1 - \sigma(u_i)) \le 0.25$ 且在 $|u_i| \to \infty$ 时指数衰减，KTO 天然压制极端误标离群样本；若不对 $z_0$ 停止梯度，优化器会靠虚抬 $z_0$ 来压低负例损失。</li>
-<li><strong>类失衡安全带</strong>：当批次中正负样本数分别为 $n_D, n_U$ 时，有效权重比须保持在 $\frac{\lambda_D n_D}{\lambda_U n_U} \in [1,\, 4/3]$，否则多数类会淹没更新诱发塌缩。</li>
-<li><strong>音频扩展代表</strong>：<strong>TKTO</strong>（<code>arXiv:2510.05799</code>）从非配对数据估计 token 级权重，在日语歧义发音实验中报告字符错误率相对下降 54%；针对主观评分方差与多目标平衡还有 <strong>UNO</strong>（<code>arXiv:2406.00654</code>）、<strong>RIO</strong>（<code>arXiv:2407.02243</code>）、<strong>MPO</strong>（<code>arXiv:2509.00685</code>）以及更早期的 <strong>MusicRL</strong>（<code>arXiv:2402.04229</code>）与 <strong>Seed-TTS</strong>（<code>arXiv:2406.02430</code>）。</li>
-</ol>
-</details>
-<blockquote>
-<p><strong>失效边界</strong>：若非配对日志的正负样本比严重偏离 $\frac{\lambda_D n_D}{\lambda_U n_U} \in [1, 4/3]$ 而未同步重调 $\lambda_D / \lambda_U$，或忘记对基线 $z_0$ 施加停止梯度，KTO 训练会出现单边塌缩与发声失真。</p>
-</blockquote>
+<p>其中 $r_{\mathrm{KL}} = \ln\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$ 为单条对数似然比，$z_0 = \max(0, \operatorname{sg}(\mathbb{E}[r_{\mathrm{KL}}]))$ 为带停梯度（<code>sg</code>）的同批平均及格线，$\beta_{\mathrm{KTO}} \in [0.1, 0.5]$ 为温控系数，$\lambda_D = 1.0$、$\lambda_U = 1.33$ 为正例增益与负例厌恶权重。</p>
+<p><strong>三句人话吃透 KTO</strong>：① <strong>$z_0$ 当及格线</strong>（必须停梯度，否则优化器会虚抬 $z_0$ 偷懒）；② <strong>括号反减统一方向</strong>（正例求 $r_{\mathrm{KL}} - z_0$ 越大越好，负例求 $z_0 - r_{\mathrm{KL}}$ 越大越好，即把坏样本概率压得越低越好）；③ <strong>有界抗噪 + <code>1.33×</code> 重罚破音</strong>（损失封顶在 $[0, \lambda]$，极端误标日志梯度自动滑向 <code>0</code>，同时对点踩负例施加多出三分之一的厌恶惩罚）。</p>
+<p>在 <code>E12-10</code>（$\beta_{\mathrm{KTO}}=0.2, z_0=0.25$）中，获赞正例单条损失 <code>0.46</code>，点踩破音挂 <code>1.33</code> 权重达 <code>0.58</code>。生产落地须把正负有效权重比 $\frac{\lambda_D n_D}{\lambda_U n_U}$ 锁在 <strong><code>[1, 4/3]</code></strong> 安全带内防单边塌缩。在音频扩展方面，token 级 <strong>TKTO</strong>（<code>2510.05799</code>）在日语歧义发音实验中将 CER 相对压低 <code>54%</code>；针对主观评分方差与多目标平衡的代表工作还包括 <strong>UNO</strong>（<code>2406.00654</code>）、<strong>RIO</strong>（<code>2407.02243</code>）与 <strong>MPO</strong>（<code>2509.00685</code>）。</p>
 <figure id="fig-157" class="book-figure"><a class="figure-original" href="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" title="点击查看原尺寸图"><img loading="lazy" alt="图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线" src="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" /></a><figcaption>图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-157">图 157</a></strong>：① <strong>左栏 <code>(a)</code> 曲线在哪一处越过零线进入危险区？</strong> 红实线（未归一化总似然差）在时长比超过 <code>1.227×</code> 后跌破零线、至 <code>2.0×</code> 达 <code>-6.80</code>，而棕虚线（<code>E12-08</code> 含参考失配的 DPO 边距）在 <code>2.0×</code> 处亦深陷 <code>-1.84</code>；② <strong>绿线 SimPO 为何保持水平直线？</strong> 长度归一化完全消去了序列步数因子，边距恒稳在 <code>+0.20</code>；③ <strong>右栏 <code>(b)</code> 如何体现前景理论损失厌恶？</strong> 在相同偏离幅度下，红线（负例 $\lambda_U = 1.33$）始终高于蓝线（正例 $\lambda_D = 1.0$），精确对应正例 <code>0.4626</code> 与负例 <code>0.5823</code> 的手算差值。</p>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-157">图 157</a></strong>：① 左栏 <code>(a)</code> 展示同一对好坏语音随“胜/败长度比”拉大时的边距走势——DPO 曲线在长度比刚超 <code>1.23×</code> 就跌穿零线翻号，拖得越长罚得越惨；② 绿色 SimPO 曲线全程拉成水平直线，稳稳钉在 <code>+0.20</code> 彻底免疫时长差；③ 右栏 <code>(b)</code> 直观呈现前景理论的非对称性——同等偏离下，红色负例曲线（$\lambda_U = 1.33$）始终高于蓝色正例曲线（$\lambda_D = 1.0$），对破音错读施加更严厉的抑制。</p>
+<h4 id="h4-一页横向选型速查-dpo-simpo-kto">一页横向选型速查：<code>DPO / SimPO / KTO</code></h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（算法 / 数据形态）"><table>
+<thead>
+<tr>
+<th scope="col">算法</th>
+<th scope="col">数据形态</th>
+<th scope="col">是否需 $\pi_{\mathrm{ref}}$</th>
+<th scope="col">长度偏置与关键红线</th>
+<th scope="col">最适音频落地场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DPO</strong>（式 <code>12-9</code>）</td>
+<td>成对胜负 $(x, y_w, y_l)$</td>
+<td>需要（显存翻倍）</td>
+<td>时长差超 <code>1.25×</code> 易翻号；须配等长采样或胜者 NLL 锚定</td>
+<td>时长相近的韵律稳态微调、情感强弱排序</td>
+</tr>
+<tr>
+<td><strong>SimPO</strong>（式 <code>12-11</code>）</td>
+<td>成对胜负 $(x, y_w, y_l)$</td>
+<td><strong>免 $\pi_{\mathrm{ref}}$</strong>（省半显存）</td>
+<td><strong>零长度偏置</strong>；无 KL 锚定，须控学习率早停</td>
+<td>长短悬殊口语对话、显存吃紧的多模态离线对齐</td>
+</tr>
+<tr>
+<td><strong>KTO</strong>（式 <code>12-12</code>）</td>
+<td>孤立单条 $(x, y, \pm 1)$</td>
+<td>需要</td>
+<td>抗误标强；须对 $z_0$ 停梯度并锁 $\frac{\lambda_D n_D}{\lambda_U n_U}\in[1, 4/3]$</td>
+<td>线上客服/TTS 零散点赞点踩日志的破音修复</td>
+</tr>
+</tbody>
+</table></div>
 <p><a id="omni-mini-8a"></a></p>
 <blockquote>
-<p><strong>Omni-Mini 零 GPU 贯通站 8a / 9（Day 12 · 防语音税文本回放膝点与离线 DPO 梯度）</strong>
-承接 <a href="10_voice-agent-engineering.html#omni-mini-7">站 7</a>，本站用纯 NumPy 求解多模态微调期的纯文本回放帕累托膝点，并推算离线成对偏好 <code>DPO</code> 的隐式奖励边距与解析梯度（与第 13 章共享代码包 <code>ch10</code>）。</p>
-<ul>
-<li><strong>一键核验参考解</strong>：<code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E12-02</code> 与 <code>--exercise E12-08</code></li>
-<li><strong>零泄露动手填空</strong>：在 <code>codes/chapters/ch10/student/stubs.py</code> 中完成 <code>todo_e10_02_text_replay_pareto</code> 与 <code>todo_e10_08_dpo_margin_and_grad</code>，运行 <code>--mode student --check-student</code>。</li>
-<li><strong>下一站衔接</strong>：当目标变为不可微的 <code>WER</code> 或全双工打断窗口时，前往 <a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 · 站 8b</a> 切换至在线组采样强化学习。</li>
-</ul>
+<p><strong>Omni-Mini 零 GPU 贯通站 8a / 9（Day 12 · 文本回放膝点与 DPO 梯度）</strong>
+承接<a href="10_voice-agent-engineering.html#omni-mini-7">站 7</a>，运行 <code>python3 -m codes.chapters.ch10.chapter10_experiments --exercise E12-02</code> 与 <code>--exercise E12-08</code> 复现回放膝点与 DPO 边距；动手填空在 <code>codes/chapters/ch10/student/stubs.py</code> 完成 <code>todo_e10_02_text_replay_pareto</code> 与 <code>todo_e10_08_dpo_margin_and_grad</code> 并用 <code>--mode student --check-student</code> 验收，随后前往<a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 · 站 8b</a>。</p>
 </blockquote>
 <hr />
-<h2 id="sec-12-4">12.4 失效边界、选型与框架对照及零 GPU 练习（<code>E12-01</code> ～ <code>E12-10</code>）</h2>
-<h3 id="sec-12-4-1">12.4.1 本章核心机制的一句话可证伪失效边界总账</h3>
-<p>把多模态 SFT、变长打包与离线偏好对齐推向多卡训练前，按以下五条可证伪判据逐一核查：</p>
+<h2 id="sec-12-4">12.4 失效边界、微调框架速查与动手实战</h2>
+<h3 id="sec-12-4-1">12.4.1 本章核心机制的五条可证伪失效边界总账</h3>
 <ol>
-<li><strong>文本回放与遗忘</strong>：按相同更新步数比较回放比例与参数隔离方案，分别报告数学、指令遵循与音频任务分数变化；<code>E12-02</code> 的遗忘速率仅用于教学建模。</li>
-<li><strong>稀缺域重复暴露</strong>：结合训练预算与采样概率核算遍历轮数；若重复暴露增加而留出集指标下降，须排查训测模板重叠。</li>
-<li><strong>无块对角掩码的序列打包串味</strong>：把多条音频对话拼入同一长上下文而未正确传入 <code>cu_seqlens</code> 块对角掩码与分段位置重置时，跨样本注意力泄漏会引发跨话语音色与噪声串味。</li>
-<li><strong>DNSMOS 高门槛误杀</strong>：图 54 在 3.9 时仅留存 6.95% 时长、4.0 时仅留 4.15%，高门槛后须按声线、方言与情感分别核查多样性。</li>
-<li><strong>DPO 长度风险与 KTO 失衡</strong>：负边距提示当前排序失配，须用同内容不同语速样本检验训练后时长分布；KTO 批次有效权重比须锁在 <code>[1, 4/3]</code> 且对 $z_0$ 停止梯度。</li>
+<li><strong>全参回放不足</strong>：相同更新步数下须分别对比数学、格式遵循与音频三套验证集；全参 SFT 低回放（<code>&lt; 10%</code>）在长步数下极易触发严重语言遗忘。</li>
+<li><strong>多流码本等权</strong>：8 层 RVQ 音频若不给第 1 层语义码本提权（如 <code>10 : 1</code>），高熵残差会吞噬近九成梯度导致漏词吞字。</li>
+<li><strong>打包漏传 <code>cu_seqlens</code></strong>：未配块对角掩码与分段位置重置直接拼接多条对话，会引发跨话语音色与底噪串味。</li>
+<li><strong>DPO 时长分布失衡</strong>：未控长度比直接跑 DPO 会把自然长句翻号压成快进播报腔，上线前必用同内容不同语速对照集核验停顿分布。</li>
+<li><strong>KTO 权重失衡或未停梯度</strong>：批次有效正负权重比偏离 <code>[1, 4/3]</code> 或漏加 <code>sg(z_0)</code>，训练会出现单边塌缩与发声失真。</li>
 </ol>
-<h3 id="sec-12-4-2">12.4.2 工程选型矩阵与离线微调框架对照（含 <code>LLaMA-Factory</code>）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（业务场景与核心约束 / 推荐起点路线）"><table>
-<thead>
-<tr>
-<th scope="col">业务场景与核心约束</th>
-<th scope="col">推荐起点路线</th>
-<th scope="col">关键配置与防失效要点</th>
-<th scope="col">跨章与手册衔接</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>零文本掉分语音理解与 SFT</strong></td>
-<td>冻结主干 + MoLoRA 或自蒸馏（DiVA / DeSTA2.5 / SALAD）</td>
-<td>纯文本请求绕过音频适配器；用 <code>IFEval-Audio</code> / <code>Speech-IFEval</code> 审计遗忘</td>
-<td>第 11 章 §11.1；<a href="research/03_training_sft_and_rl_recipes.html">HB-03</a></td>
-</tr>
-<tr>
-<td><strong>全参多模态 SFT 与发声训练</strong></td>
-<td>约 50% 纯文本回放 + 多流掩码（式 <code>12-7</code>）+ <code>varlen</code> 打包</td>
-<td>语义码本加权、<code>PAD</code> 折半、强制传 <code>cu_seqlens</code> 防跨话语串味</td>
-<td>第 11 章 §11.5；<a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a></td>
-</tr>
-<tr>
-<td><strong>离线 TTS 与风格对话偏好对齐</strong></td>
-<td>长短差大或省显存选 <strong>SimPO</strong>；孤立日志选 <strong>KTO / TKTO</strong></td>
-<td>核对同内容语速分布；DPO 加轻量胜者 NLL 锚定防似然位移</td>
-<td>第 5 章四维奖励；第 13 章在线 RL</td>
-</tr>
-</tbody>
-</table></div>
-<p>下表汇总离线微调与偏好对齐阶段常用开源框架的分工定位；多卡安装、YAML 配方与端到端双语 LoRA 实操详见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（离线训练框架 / 原生音频与全模态覆盖）"><table>
+<h3 id="sec-12-4-2">12.4.2 离线微调框架速查与可运行工作坊</h3>
+<p>工程框架版本号与支持模型矩阵动态更新于<a href="../site/ecosystem.html">全景生态看板</a>，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 <strong><a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a></strong>（内含可运行脚本 <code>curate_audio_pipeline.py</code>、<code>tiny_projector_replay.py</code> 与 <code>run_sft_workflow.py</code>），多卡 YAML 配方见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（离线训练框架 / 核心定位）"><table>
 <thead>
 <tr>
 <th scope="col">离线训练框架</th>
-<th scope="col">原生音频与全模态覆盖</th>
-<th scope="col">核心离线微调与偏好能力</th>
-<th scope="col">典型选型边界</th>
+<th scope="col">核心定位</th>
+<th scope="col">适用起点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong><code>ms-swift</code></strong></td>
-<td>原生支持 Qwen2-Audio、Qwen2.5/3-Omni、MiniCPM-o 等家族</td>
-<td>全参/LoRA SFT、DPO / SimPO / KTO、多流打包</td>
-<td>全模态多卡 SFT 与双语对齐落地最快</td>
+<td>原生覆盖 Qwen2.5/3-Omni、MiniCPM-o 等全模态 SFT / DPO / SimPO / KTO</td>
+<td>多卡全模态对齐最快落地</td>
 </tr>
 <tr>
 <td><strong><code>LLaMA-Factory</code></strong></td>
-<td>面向多模态与语音适配器模型的低门槛 YAML 统一入口</td>
-<td>单卡/多卡 LoRA、QLoRA、DPO / SimPO / KTO、WebUI</td>
-<td>中小算力科研复现、单卡快速原型与离线偏好消融首选</td>
+<td>统一 YAML 与 WebUI 入口，覆盖 LoRA / QLoRA / DPO / SimPO / KTO</td>
+<td>中小算力科研复现与单卡快速消融</td>
 </tr>
 <tr>
 <td><strong><code>TRL</code></strong></td>
-<td>Hugging Face 轻量后训练组件，易与自定义音频编码器拼接</td>
-<td><code>SFTTrainer</code>、<code>DPOTrainer</code>、<code>CPO/SimPO</code>、<code>KTOTrainer</code></td>
-<td>自定义损失掩码或小规模可控实验验证</td>
+<td>Hugging Face 轻量 Trainer 族，便于魔改自定义损失掩码</td>
+<td>自定义多流掩码与偏好变体实验</td>
 </tr>
 <tr>
 <td><strong><code>Lhotse</code> + <code>SLAM-LLM</code></strong></td>
-<td>海量音频 Shar 分片、动态分桶与模块化 SpeechLM 编码器套件</td>
-<td><code>DynamicCutSampler</code>、编码器 + 投影器快速消融</td>
-<td>百万小时数据预处理层与轻量化学术实验</td>
+<td>百万小时 Shar 分片、动态分桶与模块化语音适配器套件</td>
+<td>数据预处理层与轻量化音频编码器消融</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-12-4-3">12.4.3 本章 10 道零 GPU 动手练习（<code>E12-01</code> ～ <code>E12-10</code>）</h3>
-<p>在仓库根目录执行以下命令，可在笔记本 CPU 上秒级确定性复现本章全部 10 道实验；脚本位于 <code>codes/chapters/ch10/</code>，使用 <code>--exercise E12-01</code> ～ <code>E12-10</code> 直接调用：</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --exercise E12-02
-</code></pre>
-<p>正文保留 5 道紧扣核心公式的主干练习（<code>E12-02</code>、<code>E12-06</code>、<code>E12-08</code>、<code>E12-09</code>、<code>E12-10</code>），其余 5 道分阶实验收于末段“拓展练习”折叠区。建议先手算或改参预测，再展开各题的提示与答案核对。</p>
-<p><a id="e12-02"></a></p>
-<h4 id="e12-02-heading">E12-02：<code>[T1 热身 · 脚本复核]</code> “语音税”文本回放动力学与帕累托膝点</h4>
-<p>利用式 <a class="eq-ref" href="#eq-12-4">(12-4)</a>～<a class="eq-ref" href="#eq-12-5">(12-5)</a> 的闭式动力学模型，取基础文本准确率 $0.78$、遗忘下限 $0.30$、音频上限 $0.86$，速率 $\gamma_f = 0.0024$、$\gamma_r = 0.0060$、$\gamma_a = 0.0048$，总步数 $S = 1000$。计算纯文本回放比 $\rho \in \{0, 0.50, 1.0\}$ 下的文本准确率、语音税掉分与音频准确率，并在细网格上定位调和均值最优回放比 $\rho^*$。</p>
-<p><strong>动手改参数预测</strong>：在 <code>voice_tax_replay_retention()</code> 中将总步数 $S$ 延长至 <code>5000</code>（或在 <a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09</a> Tab 2 中将步数滑块拉至上限 <code>2000</code>），观察 $\rho = 0$ 的文本准确率如何逼近遗忘底线 <code>0.30</code>。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
-<p>先换算归一化下限 $r_{\min} = 0.30 / 0.78 \approx 0.3846$，算完保留率 $r_{\mathrm{txt}}(S)$ 再乘回 $0.78$；调和均值 $2ab/(a+b)$ 在任一模态归零时精确塌陷至 <code>0</code>。</p>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
-<p>代入 $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r\rho$ 与 $S = 1000$ 得三点对照：$\rho = 0$ 时文本 <code>0.3435</code>（掉分 <code>0.4365</code>）、音频 <code>0.8529</code>；$\rho = 0.50$ 时文本 <code>0.6449</code>（掉分 <code>0.1351</code>）、音频 <code>0.7820</code>；$\rho = 1.0$ 时文本 <code>0.7800</code>（掉分 <code>0.0000</code>）、音频 <code>0.0000</code>。</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>在步长 <code>0.01</code> 的细网格上最大化双模态调和均值，最优帕累托膝点落在 <strong><code>ρ* = 0.55</code></strong>，联合调和得分达到峰值 <strong><code>0.7086</code></strong>。</p>
-</details>
-<p><a id="e12-06"></a></p>
-<h4 id="e12-06-heading">E12-06：<code>[T2 手推 · 纸笔手算+脚本复核]</code> 多流掩码交叉熵（Moshi 降权与 MiMo 阶段切换）</h4>
-<p>考虑 8 码本多流模型（步长 $T = 20$，文本词表 $32$，音频词表 $64$），其中 $50\%$ 文本步为静音填充并按 $0.5$ 降权；第 1 层语义码本权重 $\alpha_{\mathrm{sem}} = 10.0$，其余 7 层残差码本权重 $\alpha_{\mathrm{aco}} = 1.0$。按<a class="eq-ref" href="#eq-12-7">式 (12-7)</a> 对比阶段 1（关闭音频）与阶段 2（开启音频），并比较加权与等权（$\alpha_{\mathrm{sem}} = 1.0$）下的音频损失及语义权重占比。</p>
-<p><strong>动手改参数预测</strong>：在 <code>multistream_ce_loss_masked()</code> 中把 $\alpha_{\mathrm{sem}}$ 提高到 <code>100.0</code>，手算第 1 层语义码本在音频梯度中的权重占比。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
-<p>单步音频总权重为 $10 + 7 \times 1 = 17$，语义占比即 $10/17$；阶段 2 总损失按联合分母 $Z_w$ 汇总，分支诊断值则按各自分支总权重归一化。</p>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
-<p>阶段 1 文本加权损失为 <code>3.7085</code>，音频损失精确为 <code>0.0</code>；阶段 2 原始语义层损失 <code>3.03742</code>，其余 7 层平均 <code>4.71779</code>，语义层占音频权重 $10/17 = \mathbf{58.82\%}$。</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>阶段 2 加权音频损失降至 <strong><code>3.72934</code></strong>（等权时抬高至 <strong><code>4.50774</code></strong>），按<a class="eq-ref" href="#eq-12-7">式 (12-7)</a> 联合分母 $Z_w$ 核算的阶段 2 总损失精确为 <strong><code>3.72846</code></strong>。</p>
-</details>
-<p><a id="e12-08"></a></p>
-<h4 id="e12-08-heading">E12-08：<code>[T2 手推 · 纸笔手算+脚本复核]</code> DPO 解析梯度检验与音频时长偏差陷阱</h4>
-<p>考虑式 <a class="eq-ref" href="#eq-12-9">(12-9)</a>～<a class="eq-ref" href="#eq-12-10">(12-10)</a>，取 $\beta_{\mathrm{DPO}} = 0.2$，$\ln\pi_\theta(y_w) = -10.0$、$\ln\pi_\theta(y_l) = -14.0$、$\ln\pi_{\mathrm{ref}}(y_w) = -12.0$、$\ln\pi_{\mathrm{ref}}(y_l) = -13.0$，手算边距、损失与关于 $\ln\pi_\theta(y_w)$ 的梯度，并验算 $\pi_\theta = \pi_{\mathrm{ref}}$ 的精确损失。再考察 $2:1$ 时长对：长句 $160$ token（当前均似然 $-1.10$、参考 $-1.02$）对短句 $80$ token（当前 $-1.35$、参考 $-1.42$），取 $\beta_{\mathrm{DPO}} = 0.1$，核算未归一化总似然差与失配参考下的 DPO 边距与梯度。</p>
-<p><strong>动手改参数预测</strong>：在 <code>dpo_loss_and_grad()</code> 中将 $\beta_{\mathrm{DPO}}$ 从 <code>0.2</code> 放大到 <code>2.0</code>，观察边距放大 10 倍后梯度权重 $\sigma(-\Delta_{\mathrm{DPO}})$ 如何迅速趋零。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
-<p>隐式奖励差为 $(\ln\pi_\theta(y_w) - \ln\pi_{\mathrm{ref}}(y_w)) - (\ln\pi_\theta(y_l) - \ln\pi_{\mathrm{ref}}(y_l))$，注意不要把 $y_l$ 的两个负数减反；整句对数似然等于“长度乘以均对数似然”。</p>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
-<p>基础例边距 $\Delta_{\mathrm{DPO}} = 0.2 \times [(-10.0 - (-12.0)) - (-14.0 - (-13.0))] = \mathbf{0.600000}$；长短音频对当前总似然为 <code>-176.0</code> 对 <code>-108.0</code>（总似然反低 <code>68.0 nats</code>），参考总似然为 <code>-163.2</code> 对 <code>-113.6</code>。</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>基础例 DPO 损失 <strong><code>0.437488</code></strong>，解析梯度 $-0.2\,\sigma(-0.6) = \mathbf{-0.070869}$（与中心有限差分误差 <code>7.18e-11</code>）；$\pi_\theta = \pi_{\mathrm{ref}}$ 时损失精确等于 $\ln 2 = \mathbf{0.693147}$（误差 <code>0.0</code>）。长短对在参考失配下边距翻号至 <strong><code>-1.84</code></strong>，两偏导为 <strong><code>-0.086295</code></strong> 与 <strong><code>+0.086295</code></strong>。</p>
-</details>
-<p><a id="e12-09"></a></p>
-<h4 id="e12-09-heading">E12-09：<code>[T2 手推 · 纸笔手算+脚本复核]</code> SimPO 长度归一化奖励与精确缩放不变性</h4>
-<p>针对 <code>E12-08</code> 倒挂的长短音频对（$|y_w| = 160$ 总似然 $-176.0$，$|y_l| = 80$ 总似然 $-108.0$），按<a class="eq-ref" href="#eq-12-11">式 (12-11)</a> 取 $\beta_{\mathrm{SimPO}} = 2.0, \gamma = 0.3$，计算长度归一化奖励、边距与损失，并验证长度与对数似然同步倍增后损失是否严格不变。</p>
-<p><strong>动手改参数预测</strong>：在 <code>simpo_loss_and_grad()</code> 中将目标边距 $\gamma$ 从 <code>0.3</code> 提高到 <code>0.8</code>，预测 $\Delta_{\mathrm{SimPO}}$ 是否变负并加大梯度推力。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
-<p>先分别除以各自长度 $|y_w|$ 与 $|y_l|$ 再乘 $\beta_{\mathrm{SimPO}}$，最后减去目标边距 $\gamma$。</p>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
-<p>长度归一化奖励 $\hat{r}_w = 2.0 \times (-176.0 / 160) = \mathbf{-2.20}$，$\hat{r}_l = 2.0 \times (-108.0 / 80) = \mathbf{-2.70}$。</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>SimPO 净边距扶正为 <strong><code>+0.200000</code></strong>，损失 $\ln(1 + e^{-0.2}) = \mathbf{0.598139}$；长度与对数似然同步倍增（<code>-352.0 / 320</code> 对 <code>-216.0 / 160</code>）后逐 token 均值恒等，缩放不变误差精确为 <strong><code>0.0</code></strong>。</p>
-</details>
-<p><a id="e12-10"></a></p>
-<h4 id="e12-10-heading">E12-10：<code>[T2 手推 · 纸笔手算+脚本复核]</code> KTO 非成对偏好优化与前景理论损失厌恶梯度</h4>
-<p>现有 6 条非成对语音（前 2 条正例、后 4 条负例），策略对数似然 $[-8.0, -9.5, -11.0, -10.5, -13.0, -12.0]$，参考对数似然 $[-9.0, -9.5, -10.5, -11.5, -12.0, -11.5]$。按<a class="eq-ref" href="#eq-12-12">式 (12-12)</a> 取 $\beta_{\mathrm{KTO}} = 0.2$、$\lambda_D = 1.0$、$\lambda_U = 1.33$、$z_0 = 0.25$，计算总损失、正负例均损，并校验解析梯度精度。</p>
-<p><strong>动手改参数预测</strong>：在 <code>kto_loss_and_grad()</code> 中将 $\lambda_U$ 改为对称的 <code>1.0</code>，预测负例均损与总均损的下降幅度。</p>
-<details class="tutorial-disclosure details-hint tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>提示</summary>
-<p>正例在 Sigmoid 内填 $\beta_{\mathrm{KTO}}(r_i - z_0)$，负例填 $\beta_{\mathrm{KTO}}(z_0 - r_i)$；求偏导时基线 $z_0$ 停止梯度视为常数。</p>
-</details>
-<details class="tutorial-disclosure details-keystep tutorial-hint">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="8" r="2.5"/><path d="M8 8h5.5M11.5 8v2M13.2 8v1.5"/></svg>关键一步</summary>
-<p>对数似然比 $r_i = [+1.0, 0.0, -0.5, +1.0, -1.0, -0.5]$，2 条正例（$\lambda_D = 1.0$）平均损失为 <strong><code>0.487534</code></strong>。</p>
-</details>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>4 条负例（$\lambda_U = 1.33$）平均损失抬升至 <strong><code>0.631881</code></strong>，6 条总平均 KTO 损失为 <strong><code>0.583765</code></strong>；固定 $z_0$ 停止梯度后，解析梯度与中心有限差分的最大误差仅 <strong><code>3.70e-11</code></strong>。</p>
-</details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>拓展练习：其余 5 道分阶实验与参考解答（E12-01、E12-03、E12-04、E12-05、E12-07）</summary>
-<p><a id="e12-01"></a></p>
-<h4 id="e12-01-heading">E12-01：<code>[T1 热身 · 纸笔手算+脚本复核]</code> 温度缩放多域混合与稀缺方言过采样极限</h4>
-<p>按式 <a class="eq-ref" href="#eq-12-2">(12-2)</a>～<a class="eq-ref" href="#eq-12-3">(12-3)</a> 完成两项核算：① 二域手算例 $N = [100, 1]$ 在 $T_{\mathrm{mix}} = 2$ 下稀缺域占比与过采样倍数；② 四域语料（<code>2600B / 1800B / 400B / 50B</code>）在 $T_{\mathrm{mix}} \in \{1, 2, 5\}$ 下方言占比与倍率，及 $T_{\mathrm{mix}} = 1000$ 距均匀分布的 $L_1$ 误差（在 <code>temperature_scaled_mix()</code> 中调至 <code>0.5</code> 可观察头部集中）。</p>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>二域稀缺占比 <code>1/11 = 0.090909</code>，相对过采样倍率 <code>101/11 = 9.181818×</code>。四域方言占比依次为 <code>1.031%</code>（<code>1.0000×</code>）、<code>5.869%</code>（<code>5.6926×</code>）、<code>14.777%</code>（<code>14.3336×</code>）；$T_{\mathrm{mix}} = 1000$ 距均匀分布 $L_1$ 误差缩至 <code>0.001364</code>。</p>
-</details>
-<p><a id="e12-03"></a></p>
-<h4 id="e12-03-heading">E12-03：<code>[T1 热身 · 脚本复核]</code> 五大反遗忘防线的同场定量对照</h4>
-<p>在 160 个 8 维 4 分类模拟样本上（基础学习率 <code>0.15</code>，80 步；MoLoRA 秩 2 乘 <code>1.4</code>；SALMONN 折减 <code>0.35</code> 后 <code>3.5×</code> 速率追加 12 步；<a class="eq-ref" href="#eq-12-1">式 (12-1)</a> KL 蒸馏分支乘 <code>0.85 × 0.45</code>）比较五种防线的样本内表现（在 <code>molora_activation_distill_compare()</code> 中提高秩至 <code>4</code> 可观察拟合变化）。</p>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>朴素全参微调：文本 <code>0.6750</code> / 音频 <code>0.7937</code>；50% 文本回放：<code>0.8438</code> / <code>0.6813</code>；SALMONN 激活微调：<code>0.7688</code> / <code>0.7438</code>；MoLoRA 冻结主干：<code>1.0000</code> / <code>0.7375</code>（文本 KL 漂移精确 <code>0.0</code>）；自生成 KL 蒸馏：<code>1.0000</code> / <code>0.8438</code>（跨模态 KL <code>0.0774</code>）。</p>
-</details>
-<p><a id="e12-04"></a></p>
-<h4 id="e12-04-heading">E12-04：<code>[T1 热身 · 脚本复核]</code> Emilia-Pipe 六阶段野生音频清洗漏斗审计</h4>
-<p>在 4,000 条模拟质量记录（总时长 <code>15.22 h</code>）上按<a class="eq-ref" href="#eq-12-6">式 (12-6)</a> 模拟六阶段筛选（说话人纯度 <code>&gt;= 0.80</code>、时长 <code>3～30 s</code>、<code>WER &lt;= 25%</code>、<code>DNSMOS &gt;= 3.0</code>、<code>SNR &gt;= 10 dB</code>），核对留存率、纯度、污染率与声学指标（在 <code>emilia_quality_funnel_sim()</code> 中跳过 <code>S2</code> 可检验源分离收益）。</p>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>总时长由 <code>15.22 h</code> 精炼至 <code>5.52 h</code>（时长留存率 <code>36.24%</code>）；干净纯度从 <code>50.80%</code> 升至 <code>98.57%</code>，残余污染率从 <code>49.20%</code> 压至 <code>1.43%</code>；平均 DNSMOS 由 <code>2.932</code> 升至 <code>3.598</code>，留存平均 WER 为 <code>9.54%</code>。</p>
-</details>
-<p><a id="e12-05"></a></p>
-<h4 id="e12-05-heading">E12-05：<code>[T1 热身 · 脚本复核]</code> DNSMOS 质量门槛的产出率-纯度帕累托扫描</h4>
-<p>在 <code>E12-04</code> 同一批 4,000 条记录上将第 6 阶段 DNSMOS 门槛依次扫描为 <code>2.0 / 2.5 / 3.0 / 3.5 / 4.0</code>，对比留存率、纯度与平均 DNSMOS（用 <code>emilia_threshold_sweep()</code> 核算 <code>3.0 → 3.5</code> 边际代价）。</p>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>五档（时长留存率 / 干净纯度 / 平均 DNSMOS）依次为：<code>2.0</code> → <code>40.11% / 93.03% / 3.520</code>；<code>2.5</code> → <code>39.76% / 93.89% / 3.531</code>；<code>3.0</code> → <strong><code>36.24% / 98.57% / 3.598</code></strong>（拐点）；<code>3.5</code> → <code>21.65% / 100.00% / 3.806</code>；<code>4.0</code> → <code>4.15% / 100.00% / 4.155</code>。</p>
-</details>
-<p><a id="e12-07"></a></p>
-<h4 id="e12-07-heading">E12-07：<code>[T2 手推 · 纸笔手算+脚本复核]</code> Lhotse 动态分桶与 FlashAttention <code>varlen</code> 序列打包</h4>
-<p>在 512 条重尾对数正态音频（<code>1～45 s</code>，<code>12.5 Hz</code>）上按<a class="eq-ref" href="#eq-12-8">式 (12-8)</a> 对比固定 16 条补零批、Lhotse 8 桶动态分桶（单批上限 <code>120 s</code>）与 FlashAttention <code>varlen</code> 打包（<code>2048</code> token 容器 + <code>cu_seqlens</code> 块对角掩码），核算填充浪费率、自注意力 FLOP 加速比与跨样本泄漏（在 <code>lhotse_dynamic_bucket_and_varlen()</code> 中将桶数减为 <code>2</code> 可观察浪费回升）。</p>
-<details class="tutorial-disclosure details-answer tutorial-solution">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.4 8.2 7.2 10l3.6-3.8"/></svg>最终答案</summary>
-<p>朴素固定批：浪费 <code>68.49%</code>、有效率 <code>31.51%</code>、基准 <code>1.00×</code>；Lhotse 8 桶：浪费 <code>20.21%</code>、有效率 <code>79.79%</code>、提速 <code>3.87×</code>；FlashAttention <code>varlen</code> 打包：浪费 <strong><code>0.90%</code></strong>、有效率 <strong><code>99.10%</code></strong>、提速 <strong><code>6.53×</code></strong>，块对角掩码下跨样本注意力权重之和精确为 <strong><code>0.0</code></strong>。</p>
-</details>
-</details>
-<hr />
-<p><strong>实战手册衔接与下一章导航</strong>：</p>
+<p><strong>随仓实战工作坊导航（<a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a>）</strong>：该目录把第 11～12 章的数据质检、文本回放与轻量 LoRA 串联成零 GPU 可运行闭环，直接按以下三步跑通：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（脚本路径（workshops/03_omni_sft_data_and_lora/src/） / 核心工程动作）"><table>
+<thead>
+<tr>
+<th scope="col">脚本路径（<code>workshops/03_omni_sft_data_and_lora/src/</code>）</th>
+<th scope="col">核心工程动作</th>
+<th scope="col">对应本章知识点与验收信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>curate_audio_pipeline.py</code></td>
+<td>执行削波/重叠/DNSMOS 质量门禁与四层许可审查</td>
+<td>对应第 11 章 §11.2–§11.3 与本章 §12.2.1，确认拒集无误杀与零非商混入</td>
+</tr>
+<tr>
+<td><code>tiny_projector_replay.py</code></td>
+<td>对比 <code>0%</code> 零回放与 <code>50%</code> 纯文本回放的跨模态投影器/LoRA 训练</td>
+<td>对应 §12.1.2–§12.1.3，直观验证文本保留率与音频精度的拔河权衡</td>
+</tr>
+<tr>
+<td><code>run_sft_workflow.py</code></td>
+<td>一键串联清洗、分片打包、回放训练与离线指标验收</td>
+<td>对应 §12.2–§12.4，上线前输出同内容不同语速对照集的停顿与时长检查报告</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DPO / SimPO 上线前最小听测与分布核查清单</strong>：</p>
 <ul>
-<li><strong>多卡 SFT 与离线偏好实战</strong>：完整 <code>ms-swift</code> / <code>LLaMA-Factory</code> 微调配置见 <strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03</a></strong>，500 条双语 <code>Qwen2.5-Omni</code> LoRA 端到端全流程见 <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a></strong>；KL 正则变分最优策略证明归口 <strong><a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1</a></strong>。</li>
-<li><strong>下一章导航</strong>：离线偏好对齐简洁稳健，但上限受限于静态日志，模型无法自主采样探索更优的声学推理链或全双工插话时机。下一章进入 <strong><a href="13_audio-reinforcement-learning.html">第 13 章：在线音频强化学习、流匹配策略优化与全双工对齐</a></strong>，从三页极简 MDP 与统一在线策略方程起步（§13.1），系统攻克 GRPO / GSPO、音频原生流匹配与扩散 RL（<code>FlowTTS-GRPO</code>、<code>DiffusionNFT</code>）、DiffRO 与关键窗口全双工对齐 DuplexPO，并可联动离线浏览器实验室 <strong><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5（GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室）</a></strong> 直观对比离线与在线对齐行为。</li>
+<li><strong>同内容变速对照</strong>：准备 20 句同文本的“自然语速 + 合理换气”与“急促快读”对照音频，检查对齐后模型给自然长句的平均对数似然与抽样时长分布，确认未出现语速异常加快或吃字吞停顿；</li>
+<li><strong>胜者绝对似然监控</strong>：跑 DPO 时监控胜出句 $\ln\pi_\theta(y_w\mid x)$ 的趋势，若胜败同步大幅下滑，立刻加大胜者 NLL 锚定权重或调小学习率；</li>
+<li><strong>纯文本回归抽检</strong>：每一轮偏好或 SFT 检查点都跑一次纯文本数学与格式遵循回归集，确认语音税与灾难性遗忘被锁在业务红线内。</li>
 </ul>
-<hr />
+<h3 id="h3-配套动手微玩具与独立习题册-e12-01-e12-10-共-10-题">配套动手微玩具与独立习题册（E12-01 ～ E12-10，共 10 题）</h3>
+<blockquote>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>10 道零 GPU 分阶练习（E12-01 ～ E12-10）</strong>已独立迁入《卷三》配套习题册。</p>
+<ul>
+<li><strong>端到端可运行工作坊</strong>：进入 <a href="../workshops/03_omni_sft_data_and_lora/"><code>workshops/03_omni_sft_data_and_lora/</code></a> 跑通数据质检、投影器对齐与 <code>50%</code> 文本回放全流程；也可运行 <code>.venv/bin/python scripts/omni_lab.py toy 08</code> 体验分布保持微玩具。</li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 配套习题册（10 题）</a></li>
+<li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E12-02</code> 或 <code>check ch12</code></li>
+</ul>
+<p><strong>三句接力棒（带进第 13 章）</strong></p>
+<ol>
+<li><strong>本章已交付</strong>：五道反遗忘防线、语义优先的多流 SFT 掩码、零串味 <code>varlen</code> 打包，以及免疫长语音翻号的 SimPO/KTO 离线偏好对齐。</li>
+<li><strong>带去下一章的资产</strong>：一颗能听懂复杂格式指令、不丢文本智商、且在离线偏好对上发音稳健的音频 SFT 策略起点 $\pi_{\mathrm{ref}}$。</li>
+<li><strong>第 13 章要解的悬念</strong>：静态离线日志永远有天花板——如果我们要直接把不可微的词错率 WER、说话人相似度或全双工打断时机拿来在线强化，为什么跑了一晚 WER 压到 <code>3%</code> 的模型，一戴耳机却成了“机场念经机器人”？</li>
+</ol>
+</blockquote>
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
 <ol>
-<li><strong>多模态 SFT、指令遵循、防遗忘与流式打包</strong>：Żelasko, P. et al. (2021), <em>Lhotse</em> (<a href="https://arxiv.org/abs/2110.12561">arXiv:2110.12561</a>); Tang, C. et al. (2023), <em>SALMONN</em> (<a href="https://arxiv.org/abs/2310.13289">arXiv:2310.13289</a>); He, H. et al. (2024), <em>Emilia</em> (<a href="https://arxiv.org/abs/2407.05361">arXiv:2407.05361</a>); Xie, Z. &amp; Wu, C. (2024), <em>Mini-Omni &amp; VoiceAssistant-400K</em> (<a href="https://arxiv.org/abs/2408.16725">arXiv:2408.16725</a>); Fang, Q. et al. (2024), <em>LLaMA-Omni &amp; InstructS2S-200K</em> (<a href="https://arxiv.org/abs/2409.06666">arXiv:2409.06666</a>); Défossez, A. et al. (2024), <em>Moshi</em> (<a href="https://arxiv.org/abs/2410.00037">arXiv:2410.00037</a>); Held, W. et al. (2024), <em>DiVA</em> (<a href="https://arxiv.org/abs/2410.02678">arXiv:2410.02678</a>); Chen, Y. et al. (2024), <em>VoiceBench</em> (<a href="https://arxiv.org/abs/2410.17196">arXiv:2410.17196</a>); Wang, X. et al. (2024), <em>Freeze-Omni</em> (<a href="https://arxiv.org/abs/2411.00774">arXiv:2411.00774</a>); Zeng, A. et al. (2024), <em>GLM-4-Voice</em> (<a href="https://arxiv.org/abs/2412.02612">arXiv:2412.02612</a>); Abouelenin, A. et al. (2025), <em>Phi-4-Multimodal</em> (<a href="https://arxiv.org/abs/2503.01743">arXiv:2503.01743</a>); Xu, J. et al. (2025), <em>Qwen2.5-Omni</em> (<a href="https://arxiv.org/abs/2503.20215">arXiv:2503.20215</a>) &amp; <em>Qwen3-Omni</em> (<a href="https://arxiv.org/abs/2509.17765">arXiv:2509.17765</a>); Xie, Z. et al. (2025), <em>Audio-Reasoner</em> (<a href="https://arxiv.org/abs/2503.02318">arXiv:2503.02318</a>); Gao, Y. et al. (2025), <em>IFEval-Audio</em> (<a href="https://arxiv.org/abs/2505.16774">arXiv:2505.16774</a>); Lu, K.-H. et al. (2025), <em>Speech-IFEval</em> (<a href="https://arxiv.org/abs/2505.19037">arXiv:2505.19037</a>) &amp; <em>DeSTA2.5-Audio</em> (<a href="https://arxiv.org/abs/2507.02768">arXiv:2507.02768</a>); Lin, Y. et al. (2025), <em>VERA</em> (<a href="https://arxiv.org/abs/2509.26542">arXiv:2509.26542</a>); Cuervo, S. et al. (2025), <em>SALAD</em> (<a href="https://arxiv.org/abs/2510.13632">arXiv:2510.13632</a>); Xiaomi MiMo-Audio Core Team (2025), <em>MiMo-Audio</em> (<a href="https://arxiv.org/abs/2512.23808">arXiv:2512.23808</a>); Cui, J. et al. (2026), <em>MiniCPM-o 4.5</em> (<a href="https://arxiv.org/abs/2604.27393">arXiv:2604.27393</a>)。</li>
-<li><strong>离线偏好优化与音频生成对齐（DPO / SimPO / KTO）</strong>：Rafailov, R. et al. (2023), <em>Direct Preference Optimization</em> (<a href="https://arxiv.org/abs/2305.18290">arXiv:2305.18290</a>); Ethayarajh, K. et al. (2024), <em>KTO</em> (<a href="https://arxiv.org/abs/2402.01306">arXiv:2402.01306</a>); Cideron, G. et al. (2024), <em>MusicRL</em> (<a href="https://arxiv.org/abs/2402.04229">arXiv:2402.04229</a>); Zhang, D. et al. (2024), <em>SpeechAlign</em> (<a href="https://arxiv.org/abs/2404.05600">arXiv:2404.05600</a>); Majumder, N. et al. (2024), <em>Tango 2</em> (<a href="https://arxiv.org/abs/2404.09956">arXiv:2404.09956</a>); Meng, Y. et al. (2024), <em>SimPO</em> (<a href="https://arxiv.org/abs/2405.14734">arXiv:2405.14734</a>); Chen, C. et al. (2024), <em>UNO</em> (<a href="https://arxiv.org/abs/2406.00654">arXiv:2406.00654</a>); Anastassiou, P. et al. (2024), <em>Seed-TTS</em> (<a href="https://arxiv.org/abs/2406.02430">arXiv:2406.02430</a>); Hu, Y. et al. (2024), <em>RIO</em> (<a href="https://arxiv.org/abs/2407.02243">arXiv:2407.02243</a>); Gao, X. et al. (2024), <em>Emo-DPO</em> (<a href="https://arxiv.org/abs/2409.10157">arXiv:2409.10157</a>); Luo, R. et al. (2025), <em>OpenOmni</em> (<a href="https://arxiv.org/abs/2501.04561">arXiv:2501.04561</a>); <em>FPO</em> (<a href="https://arxiv.org/abs/2502.02950">arXiv:2502.02950</a>); <em>INTP</em> (<a href="https://arxiv.org/abs/2505.04113">arXiv:2505.04113</a>); Huang, A. et al. (2025), <em>Step-Audio-AQAA</em> (<a href="https://arxiv.org/abs/2506.08967">arXiv:2506.08967</a>); Xia, K. et al. (2025), <em>MPO</em> (<a href="https://arxiv.org/abs/2509.00685">arXiv:2509.00685</a>); <em>ARDM-DPO</em> (<a href="https://arxiv.org/abs/2509.18928">arXiv:2509.18928</a>); Kotoge, R. et al. (2025), <em>TKTO</em> (<a href="https://arxiv.org/abs/2510.05799">arXiv:2510.05799</a>); Tu, W. et al. (2025), <em>UltraVoice</em> (<a href="https://arxiv.org/abs/2510.22588">arXiv:2510.22588</a>); <em>Step-Audio-EditX</em> (<a href="https://arxiv.org/abs/2511.03601">arXiv:2511.03601</a>); Tan, H. et al. (2026), <em>SimEvolve</em>（原名 <code>SimPOTrans</code>，同声传译两阶段强化学习，区别于 SimPO，<a href="https://arxiv.org/abs/2610.35042">arXiv:2610.35042</a>）。</li>
+<li><strong>多模态 SFT、指令遵循与防遗忘</strong>：Żelasko et al. (2021), <em>Lhotse</em> (<a href="https://arxiv.org/abs/2110.12561">arXiv:2110.12561</a>); Tang et al. (2023), <em>SALMONN</em> (<a href="https://arxiv.org/abs/2310.13289">arXiv:2310.13289</a>); He et al. (2024), <em>Emilia</em> (<a href="https://arxiv.org/abs/2407.05361">arXiv:2407.05361</a>); Xie &amp; Wu (2024), <em>VoiceAssistant-400K</em> (<a href="https://arxiv.org/abs/2408.16725">arXiv:2408.16725</a>); Fang et al. (2024), <em>InstructS2S-200K</em> (<a href="https://arxiv.org/abs/2409.06666">arXiv:2409.06666</a>); Défossez et al. (2024), <em>Moshi</em> (<a href="https://arxiv.org/abs/2410.00037">arXiv:2410.00037</a>); Held et al. (2024), <em>DiVA</em> (<a href="https://arxiv.org/abs/2410.02678">arXiv:2410.02678</a>); Chen et al. (2024), <em>VoiceBench</em> (<a href="https://arxiv.org/abs/2410.17196">arXiv:2410.17196</a>)。</li>
+<li><strong>全模态防遗忘基座与指令标尺</strong>：Wang et al. (2024), <em>Freeze-Omni</em> (<a href="https://arxiv.org/abs/2411.00774">arXiv:2411.00774</a>); Zeng et al. (2024), <em>GLM-4-Voice</em> (<a href="https://arxiv.org/abs/2412.02612">arXiv:2412.02612</a>); Abouelenin et al. (2025), <em>Phi-4-Multimodal</em> (<a href="https://arxiv.org/abs/2503.01743">arXiv:2503.01743</a>); Xu et al. (2025), <em>Qwen2.5/3-Omni</em> (<a href="https://arxiv.org/abs/2503.20215">arXiv:2503.20215</a>, <a href="https://arxiv.org/abs/2509.17765">arXiv:2509.17765</a>); Xie et al. (2025), <em>Audio-Reasoner</em> (<a href="https://arxiv.org/abs/2503.02318">arXiv:2503.02318</a>); Gao et al. (2025), <em>IFEval-Audio</em> (<a href="https://arxiv.org/abs/2505.16774">arXiv:2505.16774</a>); Lu et al. (2025), <em>Speech-IFEval</em> &amp; <em>DeSTA2.5-Audio</em> (<a href="https://arxiv.org/abs/2505.19037">arXiv:2505.19037</a>, <a href="https://arxiv.org/abs/2507.02768">arXiv:2507.02768</a>); Lin et al. (2025), <em>VERA</em> (<a href="https://arxiv.org/abs/2509.26542">arXiv:2509.26542</a>); Cuervo et al. (2025), <em>SALAD</em> (<a href="https://arxiv.org/abs/2510.13632">arXiv:2510.13632</a>); MiMo-Audio Team (2025), <em>MiMo-Audio</em> (<a href="https://arxiv.org/abs/2512.23808">arXiv:2512.23808</a>); Cui et al. (2026), <em>MiniCPM-o 4.5</em> (<a href="https://arxiv.org/abs/2604.27393">arXiv:2604.27393</a>)。</li>
+<li><strong>离线偏好优化（DPO / SimPO / KTO）基础与音频扩展</strong>：Rafailov et al. (2023), <em>DPO</em> (<a href="https://arxiv.org/abs/2305.18290">arXiv:2305.18290</a>); Ethayarajh et al. (2024), <em>KTO</em> (<a href="https://arxiv.org/abs/2402.01306">arXiv:2402.01306</a>); Cideron et al. (2024), <em>MusicRL</em> (<a href="https://arxiv.org/abs/2402.04229">arXiv:2402.04229</a>); Zhang et al. (2024), <em>SpeechAlign</em> (<a href="https://arxiv.org/abs/2404.05600">arXiv:2404.05600</a>); Majumder et al. (2024), <em>Tango 2</em> (<a href="https://arxiv.org/abs/2404.09956">arXiv:2404.09956</a>); Meng et al. (2024), <em>SimPO</em> (<a href="https://arxiv.org/abs/2405.14734">arXiv:2405.14734</a>); Chen et al. (2024), <em>UNO</em> (<a href="https://arxiv.org/abs/2406.00654">arXiv:2406.00654</a>); Anastassiou et al. (2024), <em>Seed-TTS</em> (<a href="https://arxiv.org/abs/2406.02430">arXiv:2406.02430</a>)。</li>
+<li><strong>2024–2026 细粒度音频偏好对齐</strong>：Hu et al. (2024), <em>RIO</em> (<a href="https://arxiv.org/abs/2407.02243">arXiv:2407.02243</a>); Gao et al. (2024), <em>Emo-DPO</em> (<a href="https://arxiv.org/abs/2409.10157">arXiv:2409.10157</a>); Luo et al. (2025), <em>OpenOmni</em> (<a href="https://arxiv.org/abs/2501.04561">arXiv:2501.04561</a>); <em>FPO</em> (<a href="https://arxiv.org/abs/2502.02950">arXiv:2502.02950</a>); <em>INTP</em> (<a href="https://arxiv.org/abs/2505.04113">arXiv:2505.04113</a>); Huang et al. (2025), <em>Step-Audio-AQAA</em> (<a href="https://arxiv.org/abs/2506.08967">arXiv:2506.08967</a>); Xia et al. (2025), <em>MPO</em> (<a href="https://arxiv.org/abs/2509.00685">arXiv:2509.00685</a>); <em>ARDM-DPO</em> (<a href="https://arxiv.org/abs/2509.18928">arXiv:2509.18928</a>); Kotoge et al. (2025), <em>TKTO</em> (<a href="https://arxiv.org/abs/2510.05799">arXiv:2510.05799</a>); Tu et al. (2025), <em>UltraVoice</em> (<a href="https://arxiv.org/abs/2510.22588">arXiv:2510.22588</a>); <em>Step-Audio-EditX</em> (<a href="https://arxiv.org/abs/2511.03601">arXiv:2511.03601</a>); Tan et al. (2026), <em>SimEvolve</em>（原名 <code>SimPOTrans</code>，<a href="https://arxiv.org/abs/2610.35042">arXiv:2610.35042</a>）。</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="11_data-engineering-and-multimodal-pretraining.html">← 第 11 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2d037ff48c17</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ce96b482d0ea</code></div>
     </footer>
   </main>
   </div>
@@ -1362,5 +716,8 @@ $$</p>
 <script defer src="assets/glossary_data.js"></script>
 <script defer src="assets/site.js"></script>
 <script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+
+<script>(function(){const ids={"e12-01": "ex12_multimodal-sft-and-preference.html#e12-01", "e12-02": "ex12_multimodal-sft-and-preference.html#e12-02", "e12-03": "ex12_multimodal-sft-and-preference.html#e12-03", "e12-04": "ex12_multimodal-sft-and-preference.html#e12-04", "e12-05": "ex12_multimodal-sft-and-preference.html#e12-05", "e12-06": "ex12_multimodal-sft-and-preference.html#e12-06", "e12-07": "ex12_multimodal-sft-and-preference.html#e12-07", "e12-08": "ex12_multimodal-sft-and-preference.html#e12-08", "e12-09": "ex12_multimodal-sft-and-preference.html#e12-09", "e12-10": "ex12_multimodal-sft-and-preference.html#e12-10"};function check(){const raw=location.hash.slice(1);if(!raw)return;let key=raw;try{key=decodeURIComponent(raw);}catch(_){}if(!Object.prototype.hasOwnProperty.call(ids,key))return;const hit=ids[key],dest=hit.includes('#')||hit.endsWith('.html')?new URL(hit,location.href).href:'#'+hit;location.replace(dest);}check();window.addEventListener('hashchange',check);})();</script>
 </body>
 </html>
