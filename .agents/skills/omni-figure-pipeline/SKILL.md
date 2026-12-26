@@ -5,7 +5,8 @@ description: >-
   repository's 169 bilingual PNG figures, 39 bilingual pedagogical chapter SVGs,
   99 quantitative JSON reports, and 6 README SVGs. Activate when creating,
   editing, deleting, or debugging figures, PNG provenance digests, English
-  figure/SVG translations, or figure layout audits.
+  figure/SVG translations, or figure layout audits. Do not use for chapter
+  prose sync, audio/browser labs, or PDF/site builds.
 ---
 
 # Omni Figure Pipeline Runbook
@@ -51,7 +52,7 @@ Ground truth: **169 + 169** bilingual PNG figures (**99** quant: 44 Part 1 + 55 
    - `scripts/make_quant_part2.py:chapter_for_figure()`: resolves each figure's destination `code_pkg` directly from `scripts/book_manifest.json` (`_manifest_figure_code_pkgs()`), raising `ValueError` immediately for any unregistered figure filename. Always register new/split Part-2 figures in `scripts/book_manifest.json` before running the generator.
    - `scripts/quant_style.py` & macOS font-isolation rule: `register_system_cjk_fonts()` auto-discovers macOS Sequoia `AssetsV2` `PingFang.ttc` faces idempotently so isolated runtimes and `scripts/audit_figure_layout.py` share identical `PingFang SC` glyph metrics (`resolve_cjk_font()`). Rasterized matplotlib PNGs safely use `PingFang SC`, whereas embedded vector SVGs exported to PDF via Chrome MUST be temporarily bridged to `STHeiti` by `scripts/build_pdf.py` (stripping `PingFang SC`/`Songti SC`) to prevent Kangxi radical codepoint corruption (`U+2E80..U+2FDF`). Both `make_quant_part1.py` and `make_quant_part2.py` enforce `8.0 pt` (`DEFAULT_MIN_FONT_PT`) via `audit_figure_typography(fig)`, which requires non-empty `fig._suptitle`, font floor compliance, and `style_dual_axis()` for `twinx`. On macOS `PingFang SC`, bold uses weight `600` via `configure_quant_rcparams()` / `_resolve_bold_weight()`, auto-restored to `"bold"` in EN by `make_figures_en.py`.
    - Simulation, toy-model, and schematic quantitative panels must carry explicit bilingual on-figure epistemological badges (e.g., `（机理仿真）` / `(Mechanistic Sim.)`, `（蒙特卡洛仿真）` / `(Monte Carlo Sim.)`, `（教学示意）` / `(Illustrative)`), panel-scoped whenever empirical benchmarks share a canvas with mechanistic simulations.
-   - Call `prepare_print_layout` before saving the Chinese canvas. Reapply `apply_print_font_floor` after English labels are fitted. The target is 5.22 pt at 180 × 220 mm, with an independent check of both canvas and tight crop dimensions. A change to `quant_style.py` invalidates all 169 pairs including the 70 concept pairs.
+   - **Print font-floor enforcement (`scripts/quant_style.py`)**: call `prepare_print_layout` before saving the Chinese canvas. Reapply `apply_print_font_floor` after English labels are fitted. The target is 5.22 pt at 180 × 220 mm, with an independent check of both canvas and tight crop dimensions. A change to `quant_style.py` invalidates all 169 pairs including the 70 concept pairs.
 
 ## 3. Safe Runtime-Instrumented Pruning of `figure_en_translations.json`
 

@@ -1311,18 +1311,5 @@
       }
     ]
   },
-  "display_differences": {
-    "chapters/00_math-foundations.md": [
-      {
-        "sha256": "fd5a0b8cf36573a1a6ac123f32e4f74dbd4490c70ebdbd9a0a12c374a0616e93",
-        "reading": "仅 NOLA 与 COLA 标签的直立字体命令不同（\\text 与 \\mathrm），W_2[n] 条件与标签 (0-8) 完全一致。"
-      }
-    ],
-    "chapters/05_tts-speech-generation.md": [
-      {
-        "sha256": "6d224ad3d0ef0c192e6eb33148ba8449b77490065180a248db1e9e507a59f550",
-        "reading": "仅下括号记号下标连字符写法不同（txt\\_wait/LM\\_gen 与 txt-wait/LM-gen），TTFA 四段时延公式与标签 (5-7) 完全一致。"
-      }
-    ]
-  }
+  "display_differences": {}
 }

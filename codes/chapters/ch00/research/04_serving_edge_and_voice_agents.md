@@ -475,7 +475,7 @@ if __name__ == "__main__":
 
 ## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（资料截止：2026-12-25）
 
-下表按 `2026-12-25` 资料截止口径整理（保留各项软件具体历史核对日与版本说明不改动）。**12 月 9 日补充**。[LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) 对开源 Bazel 构建修复了 Metal 子图切分时的缓冲绑定超限。若 Gemma 4 E2B 在 Apple Silicon 报着色器编译错误，先区分自行编译的运行时和预编译包。0.20.1 的 Swift XCFramework 和 C API 归档已有该修复。
+下表按 `2026-12-25` 资料截止口径整理（保留各项软件具体历史核对日与版本说明不改动）。在 Apple Silicon 端侧构建上，[LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) 对开源 Bazel 构建修复了 Metal 子图切分时的缓冲绑定超限。若 Gemma 4 E2B 在 Apple Silicon 报着色器编译错误，先区分自行编译的运行时和预编译包。0.20.1 的 Swift XCFramework 和 C API 归档已有该修复。
 
 | 端侧运行时与仓库 | 底层后端与量化特性 | 核验代表模型与端侧实测表现 | 工程选型与硬件/许可提示 |
 | :--- | :--- | :--- | :--- |
@@ -719,12 +719,12 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 }
 ```
 
-**语音与原生音频 RAG 配方（对应第 10 章 `§10.5.1`）**：在同步 V2V 关键路径预算 `< 50–100 ms` 约束下，除配合 `Mem0` / `Zep/Graphiti`（`arXiv:2501.13956`）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：
+**语音与原生音频 RAG 配方（对应第 10 章 `§10.5`）**：在同步 V2V 关键路径预算 `< 50–100 ms` 约束下，除配合 `Mem0` / `Zep/Graphiti`（`arXiv:2501.13956`）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：
 
 - **双智能体投机语音 RAG（`VoiceAgentRAG`，`arXiv:2603.02206`）**：后台 *Slow Thinker* 根据对话预测后续问题，预取相关片段。前台 *Fast Talker* 先查语义缓存。命中时可跳过向量库，未命中时仍需同步检索，并将结果写回缓存。
 - **免 ASR 原生音频检索（`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`）**：`SpeechRAG` 将语音嵌入直接对齐至冻结 LLM 检索器；`WavRAG` 通过 `WavRetriever` 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；`Step-Audio 2`（`arXiv:2507.16632`）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。
 
-**Tier 1/2 状态机回归夹具**（四层 QA 与双声道取证见第 10 章 `§10.5.2`）。将下方脚本保存为 `test_duplex_qa.py`，运行 `pytest -q test_duplex_qa.py`，检查短回馈词保流、打断截断和过期回包拦截。每次打断只传入一次。若上游重试，须在调用前按事件号去重，否则一次打断会让代际递增两次。
+**Tier 1/2 状态机回归夹具**（四层 QA 与双声道取证见第 10 章 `§10.5`）。将下方脚本保存为 `test_duplex_qa.py`，运行 `pytest -q test_duplex_qa.py`，检查短回馈词保流、打断截断和过期回包拦截。每次打断只传入一次。若上游重试，须在调用前按事件号去重，否则一次打断会让代际递增两次。
 
 ```python
 # 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截

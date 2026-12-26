@@ -73,7 +73,7 @@ Lu et al. (`arXiv:2606.19453`) divide full-duplex spoken dialogue into **four ti
 ```text
 TDM interleaved timeline:  [User 1 | System 1 | User 2 | System 2 | User 3 | System 3]
 ```
-- **L3 (Shared continuous latent state)**: Incoming and outgoing audio causally update one shared continuous latent state without discrete chunk borders. As of mid-2026, L3 remains an open research frontier with no production system yet.
+- **L3 (Shared continuous latent state)**: Incoming and outgoing audio causally update one shared continuous latent state without discrete chunk borders. As of 2026-12-25, L3 remains an open research frontier with no production system yet.
 
 Testing interactive ability also requires checking whether a model keeps listening and watching after it acts. For example, [DuplexWorld-Omni](https://arxiv.org/html/2612.14354v1) unfolds tasks across three stages while mixing valid cues with distractions; getting one turn right does not guarantee the next action will adapt to a changed scene.
 

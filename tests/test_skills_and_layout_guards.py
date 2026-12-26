@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import itertools
 import math
 from pathlib import Path
 import re
@@ -52,8 +53,36 @@ RUNTIME_GITIGNORED_PATHS: frozenset[str] = frozenset({
 _SKILL_PATH_RE = re.compile(
     r"(?<![A-Za-z0-9_./-])((?:"
     + "|".join(re.escape(p) for p in SKILL_PATH_PREFIXES)
-    + r")[A-Za-z0-9_./*{}<>:@#?$%-]+)"
+    + r")(?:[A-Za-z0-9_./*<>:@#?$%-]|\{[A-Za-z0-9_.,-]*\})+)"
 )
+_SIMPLE_BRACE_RE = re.compile(r"\{([^{}]*)\}")
+
+
+def _expand_simple_brace_path(tok: str) -> list[str]:
+    """Expand simple comma-separated brace expressions like ``lab_core.{css,js}``.
+
+    Returns an empty list when braces are unbalanced, nested, contain range
+    expressions (``..``), or lack comma-separated alternatives.
+    """
+    if "{" not in tok and "}" not in tok:
+        return [tok]
+    parts: list[list[str]] = []
+    pos = 0
+    for m in _SIMPLE_BRACE_RE.finditer(tok):
+        prefix = tok[pos : m.start()]
+        if "{" in prefix or "}" in prefix:
+            return []
+        body = m.group(1)
+        if "," not in body or ".." in body:
+            return []
+        parts.append([prefix])
+        parts.append(body.split(","))
+        pos = m.end()
+    tail = tok[pos:]
+    if "{" in tail or "}" in tail:
+        return []
+    parts.append([tail])
+    return ["".join(combo) for combo in itertools.product(*parts)]
 
 
 def _parse_yaml_frontmatter(text: str) -> dict[str, str]:
@@ -142,31 +171,48 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
             with self.subTest(skill=md_path.parent.name):
                 fm = _parse_yaml_frontmatter(md_path.read_text(encoding="utf-8"))
                 self.assertEqual(fm.get("name"), md_path.parent.name)
-                self.assertTrue(fm.get("description", "").strip(), "Empty skill description")
+                desc = fm.get("description", "").strip()
+                self.assertTrue(desc, "Empty skill description")
+                self.assertLessEqual(
+                    len(desc),
+                    1024,
+                    f"Skill description exceeds 1024 chars ({len(desc)})",
+                )
+                self.assertNotIn("<", desc, "Skill description must not contain '<'")
+                self.assertNotIn(">", desc, "Skill description must not contain '>'")
 
     def test_all_workspace_skills_referenced_paths_exist(self) -> None:
         gitignore_text = (ROOT / ".gitignore").read_text(encoding="utf-8")
         missing: list[str] = []
         checked = 0
+        brace_expanded_checked = 0
         for md_path in sorted((ROOT / ".agents/skills").glob("*/SKILL.md")):
             text = md_path.read_text(encoding="utf-8")
             for raw in _SKILL_PATH_RE.findall(text):
                 tok = raw.split(":", 1)[0].split("#", 1)[0].split("?", 1)[0]
                 tok = tok.rstrip(".,;:)'\"`/")
                 if (
-                    any(ch in tok for ch in ("*", "{", "}", "<", ">", "..", "$"))
+                    any(ch in tok for ch in ("*", "<", ">", "..", "$"))
                     or any(ph in tok for ph in ("NN", "MM", "YYYY"))
                 ):
                     continue
-                checked += 1
-                if tok in RUNTIME_GITIGNORED_PATHS:
-                    self.assertIn(tok + "/", gitignore_text)
-                    self.assertTrue((ROOT / tok).parent.exists(), f"Missing parent for {tok}")
+                is_brace = "{" in tok or "}" in tok
+                candidates = _expand_simple_brace_path(tok) if is_brace else [tok]
+                if not candidates:
                     continue
-                if not (ROOT / tok).exists():
-                    missing.append(f"{md_path.relative_to(ROOT)} -> {tok} (from {raw!r})")
+                for cand in candidates:
+                    checked += 1
+                    if is_brace:
+                        brace_expanded_checked += 1
+                    if cand in RUNTIME_GITIGNORED_PATHS:
+                        self.assertIn(cand + "/", gitignore_text)
+                        self.assertTrue((ROOT / cand).parent.exists(), f"Missing parent for {cand}")
+                        continue
+                    if not (ROOT / cand).exists():
+                        missing.append(f"{md_path.relative_to(ROOT)} -> {cand} (from {raw!r})")
 
         self.assertGreater(checked, 100)
+        self.assertGreater(brace_expanded_checked, 0)
         self.assertEqual(missing, [], "Referenced paths missing on disk:\n" + "\n".join(missing))
 
     def test_audit_layout_annotation_arrow_shaft_excluded(self) -> None:

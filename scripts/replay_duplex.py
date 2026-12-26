@@ -228,11 +228,34 @@ try {
 def chrome_binary() -> str:
     """Locate the optional browser without importing the book-building toolchain."""
     override = os.environ.get("CHROME_BIN")
-    candidates = [override] if override else [
+    if override:
+        if Path(override).is_file():
+            return override
+        binary = shutil.which(override)
+        if binary:
+            return binary
+        raise SystemExit("Set CHROME_BIN to the Chrome or Chromium executable")
+    candidates: list[str] = [
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-        "google-chrome", "chromium", "chromium-browser", "chrome",
     ]
+    if os.name == "nt" or sys.platform.startswith("win"):
+        for root_dir in (
+            os.environ.get("PROGRAMFILES", r"C:\Program Files"),
+            os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
+            os.environ.get("LOCALAPPDATA", ""),
+        ):
+            if not root_dir:
+                continue
+            for rel_bin in (
+                Path("Google/Chrome/Application/chrome.exe"),
+                Path("Chromium/Application/chrome.exe"),
+                Path("Microsoft/Edge/Application/msedge.exe"),
+            ):
+                candidates.append(str(Path(root_dir) / rel_bin))
+    candidates.extend(["google-chrome", "chromium", "chromium-browser", "chrome", "msedge"])
     for name in candidates:
+        if Path(name).is_file():
+            return name
         binary = shutil.which(name)
         if binary:
             return binary

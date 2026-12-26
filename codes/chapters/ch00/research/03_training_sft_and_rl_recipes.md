@@ -365,7 +365,8 @@ swift rlhf \
 
 除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 12～13 章 `§13.2～13.3`）：
 
-- **连续流匹配在线 RL——`Flow-GRPO`（`arXiv:2505.05470`）与 `DanceGRPO`（`arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 `F5R-TTS` `arXiv:2504.02407` 底层机理）。
+- **音频原生连续流匹配与扩散 RL——`FlowTTS-GRPO`（`arXiv:2606.23190`，Interspeech 2026）与 `DiffusionNFT`（`arXiv:2509.16117`，ICLR 2026 Oral）**：`FlowTTS-GRPO` 将确定性流匹配 ODE 改写为边际等价的反向随机 SDE，借高斯探索噪声获得闭式步级对数似然，直接对接外部不可微 WER / `SIM-o` 组优势；`DiffusionNFT` 则跳过反向 SDE 撒噪，直接在前向速度监督目标上执行正拉负推隐式微调，高频擦音保真度更高且天然兼容少步蒸馏。
+- **跨模态流匹配先驱与早期语音探索——`Flow-GRPO`（`arXiv:2505.05470`）、`DanceGRPO`（`arXiv:2505.07818`）与 `F5R-TTS`（`arXiv:2504.02407`）**：前两者最初在文生图与视频领域建立 ODE→SDE 策略梯度桥接，`F5R-TTS` 较早探索了 Rectified Flow 语音合成的强化学习对齐；音频生产落地建议优先采用上述音频原生路线并配套声学护栏。
 - **少步分布匹配蒸馏 + 直接指标 RL——`DMOSpeech`（`arXiv:2410.11097`）与 `DMOSpeech 2`（`arXiv:2507.14988`）**：先以 `DMD2` 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。
 - **后 RLVR 反思与 Rubric 生成式奖励音频 RLHF**：`Omni-R1`（`arXiv:2505.09439`）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；**`Step-Audio-R1.5`**（`arXiv:2604.25719`，32B 权重闭源，区别于双脑流式的 `Step-Audio-R1.1`）进一步揭示**“可验证奖励陷阱”**——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 **Rubric 生成式奖励模型**执行音频 **RLHF**，8 项均分 `77.97`，含 `Big Bench Audio 98.30`、`MMSU 79.03`、`MMAU 77.90` 与 `Audio MC 41.15`。配套的 **`StepAudio 2.5`**（`arXiv:2605.23463`）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；**`Qwen3.5-Omni`**（`arXiv:2604.15804`）则以 **ARIA** 自适应速率交错对齐稳定流式语音生成。
 
@@ -412,7 +413,7 @@ python3 -m verl_omni.trainer.main_omni \
 | **ASR / 语码转换转写** | $\max(0, 1 - \mathrm{WER}(y, y^*))$ 或 $\mathbb{I}[\mathrm{WER} < \tau]$ | 语种脚本一致性惩罚 + `StepAudio 2.5` 可验证 MTP 约束 | 统一文本归一化规则，避免标点差异引发虚假梯度 |
 | **声音事件定位（SED）** | 时间区间交并比 $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$ | 事件集合 F1 + 严格 JSON 时间戳解析校验 | 毫秒级边界无法靠语言先验蒙对，强迫模型锚定声学帧 |
 | **多选题与开放式音频对话** | 客观题精确匹配 + **Rubric 生成式 RM**（韵律/共情/多轮连贯） | `<think>...</think><answer>...</answer>` + 长度惩罚 | 平衡分析准确度与自然口语交互，避开“答题机”退化 |
-| **零样本 TTS 与表达力** | 冻结 ASR WER + WavLM `SIM-o` + UTMOS / SER | 非言语发声 `NV-CER` 与时长异常惩罚 | 离散 token 优先用 `DiffRO` 可微直通梯度；连续流模型对接 `Flow-GRPO` / `DMOSpeech 2` |
+| **零样本 TTS 与表达力** | 冻结 ASR WER + WavLM `SIM-o` + UTMOS / SER | 非言语发声 `NV-CER` 与时长异常惩罚 | 离散 token 优先用 `DiffRO` 可微直通梯度；连续流模型优先对接音频原生 `FlowTTS-GRPO` / `DiffusionNFT` / `DMOSpeech 2` |
 | **全双工轮次控制（DuplexPO）** | 仅在动态关键窗口计算因子化对话奖励 `FCDR` | 分离“何时说/退让”与“说什么”两条奖励轴 | 防止模型靠一直沉默刷低误打断率，或靠强行抢话刷高信息量 |
 
 下方插件骨架无需 GPU 即可在纯 Python 环境中直接执行验收（附 `__main__` 样例对照）：

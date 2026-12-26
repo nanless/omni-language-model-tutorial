@@ -2,7 +2,7 @@
 
 [简体中文](learning-path.md) · [Orientation](../chapters_en/00_overview.md#sec-3) · [Script](../scripts/learning_path.py)
 
-> **Link note**: Chapter links on this page point directly to source paths `../chapters_en/*.md` for GitHub and local editors; the static site stager (`scripts/stage_pages.py`) rewrites them automatically to `../site_en/*.html` when building GitHub Pages.
+> **Link note**: Chapter links on this page point directly to source paths `../chapters_en/*.md` for GitHub and local editors; the static site stager (`scripts/stage_pages.py`) rewrites them automatically to `../site_en/*.html` when building GitHub Pages. Interactive browser-tool links append `?lang=en` so GitHub Pages (and local HTTP previews via `scripts/serve_site.py`) render in English by default; when opening a local `.html` file directly over `file://`, open the plain `.html` path and use the top-right language toggle.
 
 An assistant has enough audio to process an order request, and a lookup has succeeded. Should it read the result aloud? Predict what happens at each station, then identify the evidence still missing. Apply the same reasoning to a birdsong recording at the last stop.
 

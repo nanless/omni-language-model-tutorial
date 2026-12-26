@@ -1414,7 +1414,7 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
         '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
         '<nav class="sidebar-nav" aria-label="章节与实验导航">',
         '<div class="nav-part">交互工具与生态看板</div><ul class="nav-list">',
-        f'<li><a href="{prefix}index.html#course-cases">4 组反例试听与 112 段音频地图</a></li>',
+        f'<li><a href="{prefix}index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>',
         f'<li><a href="{prefix}ecosystem.html"' + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "") + '>生态图谱与三轨成本看板</a></li>',
         f'<li><a href="{prefix}glossary.html"' + (' class="active"' if (not in_research and current_html == "glossary.html") else "") + '>交互术语词典与符号消歧</a></li>',
         '</ul>',
@@ -2033,41 +2033,6 @@ WORKBENCH_CSS = """/* Shared styles for interactive glossary.html & ecosystem.ht
   color: #8C331D;
 }
 
-/* Inline glossary hover tooltip (fallback when site_shell.py is absent) */
-.omni-tooltip-pop {
-  position: fixed;
-  z-index: 950;
-  max-width: min(360px, calc(100vw - 24px));
-  background: #1C1E21;
-  color: #F6F4EF;
-  border-radius: 8px;
-  padding: .62rem .78rem;
-  font-size: .82rem;
-  line-height: 1.48;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .26);
-  pointer-events: none;
-}
-.omni-tooltip-pop strong { display: block; color: #F5CE89; margin-bottom: .2rem; }
-.omni-code-wrap { position: relative; }
-.omni-code-copy {
-  position: absolute;
-  top: 7px;
-  right: 8px;
-  padding: .18rem .52rem;
-  border: 1px solid var(--line, #DDD7CB);
-  border-radius: 5px;
-  background: rgba(255, 255, 255, .92);
-  color: var(--ink, #1C1E21);
-  font-size: .74rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.omni-code-copy:hover { border-color: var(--accent, #1F5A92); color: var(--accent, #1F5A92); }
-.hl-kw { color: #8B2B6E; font-weight: 600; }
-.hl-str { color: #1F6B4E; }
-.hl-com { color: #7C756A; font-style: italic; }
-.hl-num { color: #A64B17; }
-
 /* Dark-mode overrides for glossary.html & ecosystem.html workbenches */
 [data-theme="dark"] .wb-hero {
   background: linear-gradient(135deg, #1A222C 0%, #151B23 100%);
@@ -2144,11 +2109,6 @@ WORKBENCH_CSS = """/* Shared styles for interactive glossary.html & ecosystem.ht
 [data-theme="dark"] .ruler-tier--warn { background: rgba(233, 166, 77, 0.14); border-color: rgba(233, 166, 77, 0.36); }
 [data-theme="dark"] .ruler-tier--bad { background: rgba(240, 122, 106, 0.14); border-color: rgba(240, 122, 106, 0.36); }
 [data-theme="dark"] .ruler-redline { color: #F07A6A; border-top-color: #2A333E; }
-[data-theme="dark"] .omni-code-copy {
-  background: rgba(28, 36, 46, 0.94);
-  border-color: var(--line-strong, #3E4B5B);
-  color: var(--ink, #EAE6DC);
-}
 """
 
 FAVICON_SVG = (
@@ -2866,6 +2826,8 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "wb-chip" + (idx === sotaState.mIdx ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", idx === sotaState.mIdx ? "true" : "false");
         btn.textContent = (idx + 1) + ". " + m.title + " (" + m.total_rows + ")";
         btn.addEventListener("click", function () {
           sotaState.mIdx = idx;
@@ -2898,6 +2860,8 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
           var b = document.createElement("button");
           b.type = "button";
           b.className = "wb-chip" + (tidx === sotaState.tIdx ? " is-active" : "");
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", tidx === sotaState.tIdx ? "true" : "false");
           b.textContent = tbl.label + " (" + tbl.rows.length + ")";
           b.addEventListener("click", function () {
             sotaState.tIdx = tidx;
@@ -3404,18 +3368,20 @@ def sync_figures_assets(
     *,
     root: Path = ROOT,
     copy_png: bool = False,
+    copy_svg: bool = False,
 ) -> tuple[int, int]:
-    """Sync figures/svg/*.svg (always when present) and optionally figures/*.png into site/assets/figures/."""
+    """Optionally sync figures/svg/*.svg and figures/*.png into site/assets/figures/."""
     svg_copied = 0
     png_copied = 0
-    src_svg_dir = root / "figures" / "svg"
-    if src_svg_dir.is_dir():
-        dst_svg_dir = site_dir / "assets" / "figures" / "svg"
-        dst_svg_dir.mkdir(parents=True, exist_ok=True)
-        for p in sorted(src_svg_dir.glob("*.svg")):
-            if p.is_file():
-                shutil.copy2(p, dst_svg_dir / p.name)
-                svg_copied += 1
+    if copy_svg:
+        src_svg_dir = root / "figures" / "svg"
+        if src_svg_dir.is_dir():
+            dst_svg_dir = site_dir / "assets" / "figures" / "svg"
+            dst_svg_dir.mkdir(parents=True, exist_ok=True)
+            for p in sorted(src_svg_dir.glob("*.svg")):
+                if p.is_file():
+                    shutil.copy2(p, dst_svg_dir / p.name)
+                    svg_copied += 1
     if copy_png:
         src_png_dir = root / "figures"
         if src_png_dir.is_dir():

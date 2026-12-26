@@ -781,6 +781,8 @@ R_{\mathrm{MGRD}}(y_j \mid \mathbf{X}_a, y^*)
 \tag{13-14}
 $$
 
+**Symbol Quick-Key**: $\mathbf{X}_a$ denotes the input audio features, $\mathbf{X}_p$ the text prompt, and $y^*$ the ground-truth answer; $r_{\mathrm{acc}}$, $r_{\mathrm{ground}}$, and $r_{\mathrm{fmt}}$ score answer accuracy, acoustic grounding, and format compliance with weights $\lambda_g$ and $\lambda_{\mathrm{fmt}}$; $\theta_g$ is the grounding admission threshold and $\mathcal{D}_{\mathrm{ATT}}^{(m)}$ is the accepted self-distillation subset at outer iteration $m$.
+
 Two complementary checks score $r_{\mathrm{ground}}$ in practice: an acoustic evidence verifier checks timestamps, pitch cues, and sound events cited inside `<think>`, while a **counterfactual audio-masking test** blanks out $\mathbf{X}_a$ to leave text alone—if the reasoning chain still reaches the identical conclusion effortlessly, it is flagged as a text shortcut.
 
 **Exact operating window for `E13-06`**: Across the 8 trajectories, group mean reward is $\mu_R = 0.80 + 0.50\lambda_g$, the two shortcuts average `1.20 + 0.20 λ_g`, and the high-grounding wrong trace ($r_{\mathrm{acc}}=0, r_{\mathrm{ground}}=0.60$) scores `0.20 + 0.60 λ_g`. Turning shortcut mean advantage strictly negative requires $1.20 + 0.20\lambda_g < 0.80 + 0.50\lambda_g \iff \lambda_g > 4/3 \approx \mathbf{1.33}$ (at $\lambda_g=1.50$, shortcut advantage flips to **`-0.0611`** while grounded advantage climbs to `+1.1297`). Keeping the high-grounding wrong trace below lucky correct shortcuts requires $0.20 + 0.60\lambda_g < 1.20 + 0.20\lambda_g \iff \lambda_g < \mathbf{2.50}$, yielding exact window **`1.33 < λ_g < 2.50`**.

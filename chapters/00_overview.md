@@ -7,7 +7,7 @@
 > **前置与阅读指引**：信息截止日期：2026-12-25。全书 26 篇主文档、8 篇源码手册、268 个锁定上游开源仓、36 套纯 NumPy 内核、338 道练习、39 对章节教学 SVG + 169 张双语插图、18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段确定性对照 WAV 与 14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）均可在普通 CPU 笔记本上零 GPU 运行；模型接口状态、实验版本与实测日期分列标注，引用榜单或核算成本前请核对数据划分与输入条件。
 >
 > - **首次上手与听觉直觉**：先打开免安装的[实验室 1（压缩码率与失真）](../assets/readme/lab/lab01_mel_rvq_codec.html)与[实验室 4（全双工打断与延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html)（全部 14 枚离线交互工具见[交互工具总索引](../assets/readme/lab/README.md)），再花 15 分钟跑通[入门前哨](00a_quickstart.md)的第一个纯 NumPy 实验。
-> - **零基础逐符号公式读法**：全书 487 组编号公式均按固定节奏展开——先讲物理直觉，再逐一列出符号含义与单位，随后用极小手算例代入验算并写明失效边界；配合 39 对教学 SVG 与 14 套浏览器工具，遇到推导卡壳时可先看图与手算数字再回头读式子。
+> - **零基础逐符号公式读法**：全书 483 组标准编号公式（另含第 15 章 3 组并列式号块，共 486 处真实 `\tag` 显示式）均按固定节奏展开——先讲物理直觉，再逐一列出符号含义与单位，随后用极小手算例代入验算并写明失效边界；配合 39 对教学 SVG 与 14 套浏览器工具，遇到推导卡壳时可先看图与手算数字再回头读式子。
 > - **三大高频工具入口**：随读随查的[互动白话词典（glossary.html）](../site/glossary.html)（含源码版[151 词双语术语表](../docs/glossary.md)）；截至 2026-12-25 的[全景生态与三轨成本看板（ecosystem.html）](../site/ecosystem.html)，涵盖 268 仓许可体检、7 组同口径前沿基准（SOTA，当前公开最优水平）矩阵与停服/三轨计费；以及统一语义实验命令 `python3 scripts/omni_lab.py list`。
 
 ![全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent](../figures/svg/svg_overview_roadmap.svg)
@@ -81,7 +81,7 @@
 | 附录 B | [`22_appendix-guide.md`](22_appendix-guide.md)（查阅型） | 2 张编号图 | 领域地图、六级故障排障树、12 张值班诊断卡与综合实战验收规格 |
 | 附录 C | [`23_appendix-advanced-math.md`](23_appendix-advanced-math.md)（关卡 3 证明型） | 4 张编号图 + 3 张教学 SVG | 高阶证明工具箱：6 组零跳步推导、边界自测 `E23-01..06` 与机器核验 |
 
-8 篇源码与实战手册汇总在 [HB-00 总索引](../codes/chapters/ch00/research/README.md)：编解码源码（`HB-01`）、主流模型推理（`HB-02`）、多卡训练与 RL 配方（`HB-03`）、流式 Serving 与 Voice Agent（`HB-04`）、338 题与 112 段音频总表（`HB-05`）、榜单快照与许可审计（`HB-06`），以及 [HB-07 端到端全双工 Voice Agent 与全模态微调毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)；全部 268 个上游开源仓入口见[上游仓库索引](../codes/chapters/ch00/upstream/README.md)。
+8 篇源码与实战手册汇总在 [HB-00 总索引](../codes/chapters/ch00/research/README.md)：编解码源码（`HB-01`）、主流模型推理（`HB-02`）、多卡训练与 RL 配方（`HB-03`）、流式 Serving 与 Voice Agent（`HB-04`）、338 题与 139 段随仓 WAV 总表（`HB-05`）、榜单快照与许可审计（`HB-06`），以及 [HB-07 端到端全双工 Voice Agent 与全模态微调毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)；全部 268 个上游开源仓入口见[上游仓库索引](../codes/chapters/ch00/upstream/README.md)。
 
 <details>
 <summary>扩展阅读：贯穿全书的十条核心概念主线</summary>
@@ -211,7 +211,7 @@ python3 scripts/omni_lab.py list
 <a id="audio-assets"></a>
 
 <details>
-<summary>扩展阅读：全书 18 章 112 段试听音频总表（含 9 段真人朗读切片）</summary>
+<summary>扩展阅读：全书 18 章 139 段随仓试听音频总表（18 段母源 + 9 段 LibriVox + 112 段对照 WAV）</summary>
 
 下表按可听见的失效现象汇总全书 18 个章节的音频资产：18 段真实音频母源 + 9 段独立 LibriVox 切片 + 112 段确定性对照 WAV。命令行直接用 `scripts/omni_lab.py audio <chXX>` 按章号访问全部音频套件，无需手记底层代码目录名：
 
@@ -243,8 +243,8 @@ python3 scripts/omni_lab.py list
 <details>
 <summary>扩展阅读：初学者高频常见问题（FAQ）</summary>
 
-- **只有普通 CPU 笔记本能否学完整本书？** 可以。26 篇主文档、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、112 段音频、36 套纯 NumPy 内核与 338 道练习全部在普通 CPU 上秒级运行；仅需微调几十亿参数大模型或高并发部署时，再按 [HB-01～HB-07](../codes/chapters/ch00/research/README.md) 租用云端 GPU。
-- **数学或信号处理基础薄弱怎么起步？** 先听 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)直觉主线直接进[第 1 章](01_problem-definition.md)；准备学第 2 章再读关卡 1B，第 3～6 章就地学关卡 2a/2b，首遍直接跳过折叠证明与[附录 C](23_appendix-advanced-math.md)。正文 487 组编号公式都配齐物理直觉、逐符号释义与极小手算例，结合 39 对教学 SVG 与 14 套浏览器工具按需展开即可。
+- **只有普通 CPU 笔记本能否学完整本书？** 可以。26 篇主文档、14 枚离线交互工具（6 个综合实验室 + 8 枚章节微模拟器）、139 段随仓 WAV、36 套纯 NumPy 内核与 338 道练习全部在普通 CPU 上秒级运行；仅需微调几十亿参数大模型或高并发部署时，再按 [HB-01～HB-07](../codes/chapters/ch00/research/README.md) 租用云端 GPU。
+- **数学或信号处理基础薄弱怎么起步？** 先听 4 组反例、跑通[入门前哨](00a_quickstart.md)，再只读[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)直觉主线直接进[第 1 章](01_problem-definition.md)；准备学第 2 章再读关卡 1B，第 3～6 章就地学关卡 2a/2b，首遍直接跳过折叠证明与[附录 C](23_appendix-advanced-math.md)。正文 483 组标准编号公式（另含第 15 章 3 组并列式号块，共 486 处真实 `\tag`）都配齐物理直觉、逐符号释义与极小手算例，结合 39 对教学 SVG 与 14 套浏览器工具按需展开即可。
 - **只关心工程选型与 Voice Agent 落地看哪些章？** 直接走 **Track A（周末速览与工程选型）**：`00a` → 第 0 章关卡 1A 直觉 → 第 1、9～10、`11.2`、`14.2～14.3`、15 章，随时配合[全景生态看板](../site/ecosystem.html)与[附录 B §22.3](22_appendix-guide.md#sec-22-3)排障树。
 - **中英文版与术语词典怎样配合？** 每篇顶部均有中英一键切换，26 篇主文档、8 篇手册、169 张图与 14 枚交互工具编号严格同步；查缩写与符号消歧优先用[互动白话词典](../site/glossary.html)、[术语表原文](../docs/glossary.md)或[附录 A](21_appendix-symbols-math.md)。
 - **不同论文的字错率（WER）、主观平均意见分（MOS）与自动音质代理分（UTMOS）能直接比高低吗？** 不能直接排高低。文本归一化规则不同会让同一模型字错率差出数个百分点，听众面板差异也会造成 MOS 漂移；横向对比前须按[第 15 章四条评测红线](15_evaluation-benchmarks-selection.md)对齐测试集与同口径预算。

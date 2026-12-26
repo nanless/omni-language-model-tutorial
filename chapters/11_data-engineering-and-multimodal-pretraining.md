@@ -160,9 +160,9 @@ $$
 
 | 工程支柱角色 | 代表语料与核验出处 | 关键规模与声学形态 | 许可边界与工程注意 |
 |---|---|---|---|
-| **多语全频带与众包底座** | **YODAS v3**（`2609.29448`）、**Granary**（`2505.13404`）、**Common Voice v28.0**（`1912.06670`，`2026-12-14`） | YODAS v3 逾 110 万 h（48 kHz 立体声）；Granary ~100 万 h（25 欧语）；**Common Voice v28.0 覆盖 296 语种、42,540 h（逾 3,200 万条）** | YODAS `CC-BY-3.0`、Granary `CC-BY-4.0`、Common Voice **`CC0-1.0`**；须持续核查下架清单 |
+| **多语全频带与众包底座** | **YODAS v3**（`2609.29448`）、**Granary**（`2505.13404`）、**Common Voice v28.0**（`1912.06670`，`2026-12-14`） | YODAS v3 逾 110 万 h（48 kHz 立体声）；Granary ASR 约 643k h + 译至英语约 351k h（25 欧语，同段多任务不可直接相加去重）；**Common Voice v28.0 覆盖 296 语种、42,540 h（逾 3,200 万条）** | YODAS `CC-BY-3.0`、Granary **`YODAS-Granary CC-BY-3.0 / MOSEL CC-BY-4.0`**（原音频另核）、Common Voice **`CC0-1.0`**；须持续核查下架清单 |
 | **长上下文朗读与商用口语** | **LibriHeavy**（`2309.08105`）、**Emilia-YODAS**（`2501.15907`）、**The People's Speech**（`2111.09344`） | LibriHeavy 5 万 h 含大小写标点与前文；Emilia-YODAS 11.4 万+ h 精洗口语（24 kHz）；People's Speech 3 万+ h | LibriHeavy 与 `Emilia-YODAS/` 为 **`CC-BY-4.0`**；People's Speech 混含 `CC-BY-SA-4.0` 须剥离 |
-| **全双工、长播客与副语言** | **Emilia2**（`2611.13614`）、**DuplexChat**（`2607.04941`）、**NonSpeech7k**（DOI `10.1049/sil2.12233`）、**SynParaSpeech**（`2509.14946`） | Emilia2 22.9 万 h（44.1 kHz，含 477 万控制指令与 93.3 万非言语）；DuplexChat 41.5 万 h 双轨清单；NonSpeech7k 7,014 条真实人声；SynParaSpeech 118.75 h 中文时间戳副语言 | Emilia2 数据 `CC-BY-NC-4.0`；DuplexChat 清单 `MIT` 但不分发音频；NonSpeech7k `CC-BY-4.0` 须与合成库分账 |
+| **全双工、长播客与副语言** | **Emilia2**（`2611.13614`）、**DuplexChat**（`2607.04941`）、**NonSpeech7k**（DOI `10.1049/sil2.12233`）、**SynParaSpeech**（`2509.14946`） | Emilia2 22.9 万 h（44.1 kHz，含 477 万控制指令与 93.3 万非言语）；DuplexChat 41.5 万 h 双轨清单；NonSpeech7k 7,014 条真实人声；SynParaSpeech 118.75 h 中文时间戳副语言 | Emilia2 数据 `CC-BY-NC-4.0`；DuplexChat 清单 `MIT` 但不分发音频；NonSpeech7k **`CC-BY-NC-SA-4.0`（非商用）**，须与合成库分账 |
 | **环境声、长音频与声学推理** | **AudioSetCaps**（`2411.18953`）、**AudioSkills-XL** & **LongAudio-XL**（Audio Flamingo 3，`2507.08128`） | AudioSetCaps 190 万单库 / 600 万全集字幕；AudioSkills-XL ~1,000 万声学推理 QA；**LongAudio-XL** 覆盖 30 s～10 min 长音频（~100 万 QA） | AudioSet 底层 YouTube 链接衰减已超 15%～25%；AF3 系列数据为 **NVIDIA OneWay 非商用**（仅文本 QA，音源另抓） |
 | **对话 CoT 与全模态指令** | **COT-TTS**（`2609.22697`）、**Audio-CoT**（`2501.07246`）、**OmniInstruct**（`2409.15272`）、**AR-Omni-Instruct**（`2601.17761`）、**UltraVoice**（`2510.22588`） | **COT-TTS** 约 **9M 对话 CoT 合成样本**（含 1M 精选子集，源自 ~10 万 h 双语对话）；OmniInstruct 图文音三模态；AR-Omni-Instruct 单流任意到任意指令；UltraVoice 830+ h | UltraVoice `MIT`、VoiceAssistant-400K `Apache-2.0` 可商用；Audio-CoT 提示过长文本思考易致音频注意力稀释（第 7 章称倒置扩展） |
 
@@ -200,7 +200,7 @@ $$
 | **GigaSpeech** | `10,000.0` | `Academic-NonCommercial` · 否 | **`BLOCK`** | `0.00` | 商用禁用；换为 Granary / LibriHeavy / YODAS v3 |
 | **FSD50K** | `108.3` | 混合 `CC0/CC-BY/CC-BY-NC` · 通过 | **`CONDITIONAL`** | **`84.47`** | 逐条剥离约 `22%` `CC-BY-NC` 片段 |
 
-直接混训触发“逻辑与”污染（`naive_mix_commercial_safe = False`）。按表核算仅保留 `360 + 108.3 × 0.78 = 444.474 h`（`0.35%`），拦下 `127,477.826 h`；`E11-04` 取 `960 h` 基底时保留 `1,044.474 h`（`0.8127%`）。商用洁净推荐底座（每分片仍须逐一核验）：基础英文与长上下文选 `LibriHeavy` / `LibriSpeech train-960`（`CC-BY-4.0`）；多语口语选隔离路径 `Emilia-YODAS/` + `Common Voice v28.0`（`CC0-1.0`）+ `Granary`（`CC-BY-4.0`）；风格指令 SFT 选 `UltraVoice`（`MIT`）+ `VoiceAssistant-400K`（`Apache-2.0`）。
+直接混训触发“逻辑与”污染（`naive_mix_commercial_safe = False`）。按表核算仅保留 `360 + 108.3 × 0.78 = 444.474 h`（`0.35%`），拦下 `127,477.826 h`；`E11-04` 取 `960 h` 基底时保留 `1,044.474 h`（`0.8127%`）。商用洁净推荐底座（每分片仍须逐一核验）：基础英文与长上下文选 `LibriHeavy` / `LibriSpeech train-960`（`CC-BY-4.0`）；多语口语选隔离路径 `Emilia-YODAS/` + `Common Voice v28.0`（`CC0-1.0`）+ `Granary`（`YODAS-Granary CC-BY-3.0 / MOSEL CC-BY-4.0`，原音频另核）；风格指令 SFT 选 `UltraVoice`（`MIT`）+ `VoiceAssistant-400K`（`Apache-2.0`）。
 
 ---
 

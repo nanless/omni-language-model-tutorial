@@ -10,17 +10,17 @@
 
 ## 0. 初学者速查：任务、基准与许可边界（`2026-12-25`）
 
-从正文第 15 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定**六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯**，再按编号直达后文完整明细。
+从正文第 15 章跳转而来的读者，不必先从头翻阅 176 组（177 行）长表。先用下面三张速查卡在 60 秒内锁定**六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯**，再按编号直达后文完整明细。
 
 ### 0.1 六大赛道 60 秒选型速查卡（同步 `2026-12.json`）
 
 | 赛道 | 首选必跑防饱和基准 | 商用安全开源标杆（Apache-2.0 / MIT / CC-BY） | 闭源参考上限 | 第一避坑提示 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ASR 转写** | Open ASR（2026 9 集含 `URGENT24`）+ 中文 4 集 | `Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | 经典八集、6 月七集与 12 月九集分开比较 |
+| **ASR 转写** | Open ASR（2026 9 集含 `URGENT24`）+ 中文 4 集 | `Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3` | `Voxtral 3.1`（Transcribe 3.1） / `Scribe v3` | 经典八集、6 月七集与 12 月九集分开比较 |
 | **零样本 TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`、`CosyVoice 3`、`Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | 避开原版 Emilia NC 权重（`L05`）；只认 `SIM-o` |
 | **神经编解码** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`、`Qwen-TTS-12Hz`、`Mimi`、`NeuCodec` | — | 锁定同码率与严格因果延迟（如 80 ms） |
 | **音频理解推理** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`、`Fun-Audio-Chat-30B-A3B`、`MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | 标清 `MMAU v05.15.25` 版本并加纯文本消融 |
-| **全双工 / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | 按任务分别报告参数填写得分 |
+| **全双工 / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.2` / `gemini-live-1 & duplex-1` / `Meta Muse` / `Ava Zero` | 按任务分别报告参数填写得分 |
 | **音视频 / 增强** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`、`UniPASE`（SE）、`AudioSeal`/`WavMark`（MIT 水印） | `Gemini 3.1 Pro` / `SeedRealtime` | `Video-MME` 严分 `w/ audio`、`w/o sub` 与 `w/ sub` |
 
 ### 0.2 初学者必识 Top-10 商用洁净语料与 Top-10 防饱和基准速记表
@@ -28,12 +28,12 @@
 | 编号与类别 | Top-10 商用洁净语料（见 §1A） | 编号与类别 | Top-10 防饱和必跑基准（见 §1B） |
 | :--- | :--- | :--- | :--- |
 | `D01` / `D03` | **YODAS v3**（1.1M h 48 kHz CC-BY-3.0）与 **Granary**（ASR ~643k h / AST ~351k h，不可相加，25 欧语 CC-BY-3.0/4.0） | `B50` / `B67` | **Open ASR 9 集（含 `URGENT24`）** 与 **URGENT 2026 SE 挑战赛**（取代 VoiceBank） |
-| `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v25**（290 语种 CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
+| `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v28.0**（296 语种、42,540 h，CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
 | `D15` / `D24` | **AISHELL-1**（Apache-2.0 普通话）与 **LibriTTS-R/P**（24 kHz CC-BY-4.0 洁净 TTS） | `B06` / `B07` | **HalluAudio**（三模态幻觉）与 **VoiceGiraffe**（113 h 小时级长音频理解） |
 | `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 清单 MIT，不分发音频） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
 | `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | **$\tau^3$-Voice**（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
 
-**怎样估算可用时长。** D11（Common Voice v25.0）总量 41,792 小时，已核验 28,377 小时。只用已核验片段时，可计入总量的约 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。
+**怎样估算可用时长。** D11（Common Voice v28.0，2026-12-14）总量 42,540 小时，覆盖 296 语种、逾 3,200 万条；参照 v25.0 公开的完整已核验有效时长细分（总量 41,792 小时、已核验 28,377 小时），只用已核验片段时约占总量的 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。
 
 ### 0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）
 
@@ -63,7 +63,7 @@
 | **D08** | **LibriSpeech** | Panayotov et al., ICASSP 2015；`SLR12` | **~960–1,000 h**（`clean` / `other`）；EN；16 kHz | 经典 ASR 与编解码重建评估（`test-clean`） | **CC-BY-4.0**（可商用） | **`test-clean` ASR 已饱和（<1.5% WER）**，仅留作编解码与健全性基线 |
 | **D09** | **LibriSpeech-PC** | `arXiv:2310.02943`；OpenSLR `SLR145` | 标点与大小写恢复后，训练划分合计 873.84 h；EN；16 kHz | 在 LibriSpeech 上恢复大小写与标点的高质量转录变体 | **CC-BY-4.0**（可商用） | 专用于测试端到端 ASR 标点与大小写恢复能力 |
 | **D10** | **The People's Speech** | `arXiv:2111.09344`（NeurIPS 2021 D&B）；MLCommons | **~30,000+ h** 对齐语音；EN（多域）；16 kHz | 听证会、播客和 archive.org 等来源的多域英语 ASR | **CC-BY-4.0 与 CC-BY-SA-4.0**（**并非 CC0**） | 按子集保留许可与署名记录，发布改编材料前核查相同方式共享条款 |
-| **D11** | **Mozilla Common Voice** | `arXiv:1912.06670`；Mozilla Data Collective（v25.0+） | [朗读版 v25.0](https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md) 共 **41,792 h**，其中 **28,377 h** 已核验，290 语种 | 众包朗读 ASR、语种识别、口音公平性及 `Seed-TTS-Eval` EN 源 | **CC0-1.0（公共领域，可商用）** | 按版本区分总时长与核验时长，众包录音设备差异大 |
+| **D11** | **Mozilla Common Voice** | `arXiv:1912.06670`；Mozilla Data Collective（`v28.0`，`2026-12-14`） | **`v28.0`（`2026-12-14`）共 42,540 h、296 语种**（逾 3,200 万条）；[朗读版 v25.0](https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md) 完整已核验有效时长细分参考：总量 41,792 h、已核验 28,377 h、290 语种 | 众包朗读 ASR、语种识别、口音公平性及 `Seed-TTS-Eval` EN 源 | **CC0-1.0（公共领域，可商用）** | 按版本区分总时长与核验时长，众包录音设备差异大 |
 | **D12** | **GigaSpeech (v1)** | `arXiv:2106.06909`；GH `SpeechColab/GigaSpeech` | 共 **40,000 h**，其中 **10,000 h** 为高质量标注（XS～XL），EN，16 kHz | 播客、有声书与视频多域 ASR 语料 | 脚本 **Apache-2.0**；**底层音源为非商用/学术研究条款** | `test` 集位列 HF Open ASR 榜单，商用须排除且复核音源版权 |
 | **D13** | **GigaSpeech 2** | `arXiv:2406.11546`；HF [speechcolab/gigaspeech2](https://huggingface.co/datasets/speechcolab/gigaspeech2) | 原始转写 28,338.7 h，其中精修伪标 **22,015 h**；**泰/印尼/越**；16 kHz | 东南亚低资源多语自动爬取与多阶段伪标签精炼 ASR | 数据卡限定非商业研究和教学，音源版权另核 | 有效补足 Whisper/MLS 东南亚短板；原始分片含伪标噪声 |
 | **D14** | **WenetSpeech** | `arXiv:2110.03370`；GH `wenet-e2e/WenetSpeech` | **10,000+ h** 强标 + 2,400 h 弱标 + 10k h 无标；ZH；16 kHz | 普通话 10 域网络视频、播客与会议 ASR（`Test_Net`/`Test_Meeting`） | [项目许可页](https://wenet-e2e.github.io/WenetSpeech/)链接 **CC-BY-4.0**，另列非商业下载条件 | 音频版权归原权利人，须另核授权范围 |
@@ -103,7 +103,7 @@
 | 编号 | 数据集名称 | 权威出处（arXiv / DOI / URL） | 规模与语种 / 采样率 | 交互模态与核心标注 | 精确许可与商用边界 | 已知陷阱、污染与漂移警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D40** | **DuplexChat** | `arXiv:2607.04941`（东京大学 / AIST） | **415,357 h**（EN 282,634 h + JA 132,723 h） | 野生播客说话人分离构造的超大规模双轨全双工时间戳清单 | **时间戳清单 MIT（不分发音频；底层播客须逐源核验商用权）** | 规模达 Fisher 200 倍；仅分发元数据指针且分离偶有串音 |
-| **D41** | **Seamless Interaction** | `arXiv:2506.22554`（Meta AI） | **>4,000 h**（4,000+ 参与者）；EN | 面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注 | **Meta 研究许可（非商用 / 门控）** | 多模态社交交互与数字人驱动标杆（见正文第 11、18 章） |
+| **D41** | **Seamless Interaction** | `arXiv:2506.22554`（Meta AI） | **>4,000 h**（4,000+ 参与者）；EN | 面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注 | **Meta 研究许可（非商用 / 门控）** | 多模态社交交互与数字人驱动标杆（见正文第 9、19 章） |
 | **D42** | **WildTurn** | `arXiv:2608.28630` | **~2,981 h** 真实立体声对话；EN | 面对面与电话多轮对话，标注主动/被动轮次与回馈词风格 | 开放研究（核验代码/HF 发布页协议） | 弥合棚录 Fisher/CANDOR 与野外主动轮次交互鸿沟 |
 | **D43** | **Fisher English** | Cieri et al., LREC 2004 ([LDC2004S13](https://catalog.ldc.upenn.edu/LDC2004S13) + [LDC2005S13](https://catalog.ldc.upenn.edu/LDC2005S13)) | **~1,960 h**（~11,699 通双轨电话）；EN；**8 kHz** | 自发双轨电话对话；`Moshi` 与 `dGSLM` 奠基预训练语料 | **LDC 付费成员许可（受限）** | 8 kHz 窄带电话音质；衍生权重商用再分发须核查 LDC 条款 |
 | **D44** | **Switchboard-1** | Godfrey et al., ICASSP 1992（`LDC97S62`） | **~260 h**（~2,400 通双轨电话）；EN；**8 kHz** | 自发电话对话，含详尽不流畅、回馈词与轮次边界精标 | **LDC 付费成员许可（受限）** | 经典轮次预测（VAP）基准；1990 年代窄带电话声道 |
@@ -341,16 +341,16 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | 家族 | 代表系统 / 报告编号 | 核心架构、流式协议与安全护栏 | 核验定价、关键实测与生命周期边界 |
 | :--- | :--- | :--- | :--- |
-| **1. OpenAI** | GPT-4o System Card（`arXiv:2410.21276`）、[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)、[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1) | [ChatGPT Voice](https://help.openai.com/en/articles/20001274-chatgpt-voice) 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API。Realtime 依 token 计费，Live 按会话时长和后端用量分项计费。 | [API 停用表](https://developers.openai.com/api/docs/deprecations)列明 `tts-1`、`tts-1-hd` 与 `gpt-4o-mini-tts` 计划于 2027-01-06 停用，建议迁往 `gpt-realtime-2.1-mini`。先复查语音、延迟与计费。 |
-| **2. Google DeepMind** | Gemini 1.5（`2403.05530`）、2.5（`2507.06261`）、3.8 Live、[4 Live 与 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/) | 12 月 2 日公布的两个模型服务不同任务。对话助手用 `gemini-4-live`，语音同传用 `gemini-4-live-translate`。同传需另测译向、稳定前缀和回声条件。 | [12 月 10 日转写模型卡](https://deepmind.google/models/model-cards/gemini-transcribe-1/)另列 `gemini-transcribe-live-1`（流式电话）与 `gemini-transcribe-1`（批量最长 8 小时）。最多 8 人的说明限定在不足 15 分钟的录音。[单价按型号查](https://ai.google.dev/gemini-api/docs/pricing)。 |
+| **1. OpenAI** | GPT-4o System Card（`arXiv:2410.21276`）、[GPT-Realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)、[GPT-Live-1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1)、**`gpt-live-1.2`**（`2026-12-18`） | [ChatGPT Voice](https://help.openai.com/en/articles/20001274-chatgpt-voice) 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API：Realtime 依 token 计费；**`gpt-live-1.2`**（`2026-12-18`）在 `1.1` 基础上新增原生全双工实时视频与屏幕共享，按秒计费加独立后端 LLM（`Quip` 仅限消费端免费版，无开发者 API）。 | **`gpt-live-1.2`** 纯音 `$0.05/min`、音视 `$0.07/min`、待机 `$0.02/min` + 后端 LLM token。[API 停用表](https://developers.openai.com/api/docs/deprecations)列明 `tts-1`、`tts-1-hd` 与 `gpt-4o-mini-tts` 计划于 2027-01-06 停用，建议迁往 `gpt-realtime-2.1-mini`。先复查语音、延迟与计费。 |
+| **2. Google DeepMind** | Gemini 1.5（`2403.05530`）、2.5（`2507.06261`）、3.8 Live、[4 Live 与 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)、**`gemini-live-1` & `gemini-live-duplex-1`**（`2026-12-16`） | **`gemini-live-1`**（`2026-12-16` GA，Live Interactions `v1beta` WebRTC/WS，70+ 语种、2,000+ 音色）引入 **95% 隐式上下文缓存**；同日发布的 **`gemini-live-duplex-1`** 为真全双工音视频同辈模型。12 月 2 日公布的 `gemini-4-live` 与 `gemini-4-live-translate` 分别服务对话与同传。 | `gemini-live-1` 凭 95% 隐式缓存化解旧版无缓存重算（1 FPS 视频 `$0.015/min`）；`gemini-live-duplex-1` 按秒计费纯音 **`$0.09/min`**、音视 **`$0.105/min`**、待机 `$0.02/min` + 后台思考 token。[12 月 10 日转写模型卡](https://deepmind.google/models/model-cards/gemini-transcribe-1/)另列 `gemini-transcribe-live-1` 与 `gemini-transcribe-1`（最多 8 人限定在不足 15 分钟录音）。[单价按型号查](https://ai.google.dev/gemini-api/docs/pricing)。 |
 | **3. Amazon** | **Nova Sonic v1** → **Nova 2 Sonic** → **Nova 2.5 Sonic**（2026-10-05） | AWS Bedrock 统一语音编码器 + 多模态 LLM + 渲染器，经单条双向 RPC `InvokeModelWithBidirectionalStream` 支持原生打断、韵律自适应、可调停顿灵敏度（`low`/`medium`/`high`）及 Strands Bidi 异步非阻塞工具调用；**2.5 Sonic** 扩展至 **256K 上下文** / 64K 输出并覆盖 7 语种多语音色 | 音频 `$3/1M` 入 / `$12/1M` 出，文本 `$0.33/$2.75`（标准 10 轮约 **`$0.025–$0.042/min`**，2 与 2.5 同价）；在 MLS 与含噪 AMI 表现稳健 |
 | **4. Apple** | **AFM 2025**（`arXiv:2507.13575`）+ **SpeLangy**（`2510.20860`）/ **SALAD**（`2510.13632`）/ **DDSD** | **真值边界声明**：`arXiv:2507.13575` 仅涵盖**文本 + 视觉**架构，端侧 ~3B 采用跨层 KV 共享、2-bit QAT 与动态 LoRA，Private Cloud Compute 服务端采用并行轨稀疏混合专家 PT-MoE，**未公开原生端到端语音编解码器**。Apple 公开语音语言模型研究独立发布于 **`SpeLangy`**（3.8B 靠数据清洗在 Spoken QA 超越大 3× 模型 +10.2%）、**`SALAD`**（主动采样蒸馏，数据省 >10× 缓解遗忘）与 **`DDSD`**（设备定向语音检测） | 端侧 Swift Foundation Models 零 API 费；写作与架构引用须严格区分 `2507.13575` 视觉文本边界与 `SpeLangy`/`SALAD` 语音研究 |
-| **5. xAI** | **Grok Voice 3.0**（`grok-voice-think-fast-1.0`） | 原生双向全双工 S2S，暴露 OpenAI Realtime 兼容 WebSocket（`wss://api.x.ai/v1/realtime`），支持服务端 VAD、打断、电话 DTMF 按键识别、实时 Web/X 搜索与 Remote MCP，20–25+ 语种与 5 组表现力音色，支持企业零数据留存（ZDR） | 直连 API **`$0.08/min`**（特定美国区加收 10%）；$\tau^3$-Voice 达 **`67.3%`**（Retail 62.3 / Airline 66.0 / Telecom 73.7）；FDB v3 Pass@1 **`0.430`** |
-| **6. Mistral** | **Voxtral 3 商业栈**（2026-10-20） | 三组件企业混合栈：**① Transcribe 3** 含 Mini 4B / Small 4 双向编码与 Realtime 因果编码器，内置 Ada-RMS Norm 延迟条件与语义 VAD/EOT，支持 50+ 语种与关键词偏置；**② Mini TTS 3**（35+ 语种 / 50+ 方言，**~90 ms TTFA**，支持零样本与 30 分钟 Pro 克隆）；**③ Voice Agent SDK**（LiveKit WebRTC/SIP 与工具调用） | 欧盟云定价：Mini 离线 `$0.003–$0.0035/min`、Realtime `$0.008/min`、Mini TTS 3 `$13–$14.30 / 1M` 字符、完整 Agent 栈最高约 `$0.08/min`。开源兄弟仓须注意 `Voxtral-Mini-4B-Realtime-2602`（`2602.11298`）为 Apache-2.0，而 `Voxtral-4B-TTS-2603` 为 **CC-BY-NC-4.0** |
+| **5. xAI** | 现役 **Grok Voice 3.0**；另列已弃用 `grok-voice-think-fast-1.0` | 现役 `Grok Voice 3.0` 为原生双向全双工 S2S，暴露 OpenAI Realtime 兼容 WebSocket（`wss://api.x.ai/v1/realtime`），支持服务端 VAD、打断、电话 DTMF 按键识别、实时 Web/X 搜索与 Remote MCP，覆盖 20–25+ 语种与 5 组表现力音色，支持企业零数据留存（ZDR） | 现役 `Grok Voice 3.0` 直连 API **`$0.08/min`** + 文本注入 **`$0.004/条`**（特定美国区加收 10%），尚无同口径公开 $\tau^3$-Voice 榜单；历史 $\tau^3$-Voice **`67.3%`**（Retail 62.3 / Airline 66.0 / Telecom 73.7）与 FDB v3 Pass@1 **`0.430`** 仅属已于 `2026-10-14` 弃用的旧版 `grok-voice-think-fast-1.0`，绝不移花接木给现役 3.0 |
+| **6. Mistral** | **`Voxtral 3.1` 商业栈**（`2026-12-21`，替代 10 月 `Voxtral 3`） | 欧盟托管企业混合栈含四模型与 SDK：**① Transcribe 3.1** 含 Mini 3.1、Small 3.1 与 Realtime 3.1 因果编码器（`<500 ms` + 内置语义 VAD/EOT）；**② Mini TTS 3.1**（39 语种 / 43 音色 / **~90 ms TTFA** / AA Voice Arena #4）；**③ Voice Agent SDK**（LiveKit WebRTC/SIP 与工具调用） | 欧盟云定价：`Mini Transcribe 3.1` **`$0.0035/min`**、`Small 3.1` **`$0.004/min`**、`Realtime 3.1` **`$0.008/min`**、`Mini TTS 3.1` **`$13/1M` 字符**、完整 Agent 栈最高约 `$0.08/min`。开源兄弟仓须注意 `Voxtral-Mini-4B-Realtime-2602`（`2602.11298`）为 Apache-2.0，而 `Voxtral-4B-TTS-2603` 为 **CC-BY-NC-4.0** |
 | **7. ByteDance Seed** | **Seed-LiveInterpret 2.0**（`arXiv:2507.17527`）；**Seeduplex / SeedRealtime**（2026-08-05，官方博客） | **LiveInterpret 2.0** 以端到端全双工 MLLM + 两阶段 RL（细粒度延迟过程奖励 + 全局译文结果奖励）实现中英实时零样本音色克隆同传。**Seeduplex / SeedRealtime** 持续并行吞吐原始音频与 **~2 FPS 视频帧**，以视听语义联合推理取代独立外部 VAD，支持主动视觉插话 | [RealSI 表 1](https://arxiv.org/html/2507.17527v3) 中译英的语音到文本 FLAL 是 2.37 s。语音到语音中译英和英译中分别为 2.71 和 2.34 s。 |
 | **8. MiniMax** | **Speech 2.5 / Speech 2.6**（承袭 `Speech-02` `2505.07916`） | 面向语音智能体的流式 TTS 体系，扩至 **40+ 语种**，端到端流式目标 **<250 ms**；引入 **Fluent LoRA** ~10 s 抗不流畅即时音色克隆及内置原生文本正则化（直接解析 URL/电话/IP/日期/货币，无需脆弱前置正则） | **`$60 / 1M` 字符（Turbo）** 至 **`$100 / 1M` 字符（HD）**，支持长文本异步批处理与句级时间戳 |
 | **9. ElevenLabs** | **Eleven v4 / v4 Turbo**；**Scribe v3 / Live Medical**；**ElevenAgents** | **v4 系列**覆盖 **90+ 语种**、10,000 字符长窗、多人对话、行内情绪标签、IPA 音素与授权可控克隆（IVC/PVC）。**Scribe v3** 提供 90+ 语种实时/批处理转写、词级时间戳、说话人日志、非语音事件标记及临床专用 **`Live Medical`** 档位 | `v4 Turbo` 中位 TTFA **~100 ms**（`Flash v2.5` ~75 ms），`v4` 居 Voice Arena **>1,300 Elo**；TTS `$0.08/1k`（v4）/ `$0.04/1k`（Turbo）；`Scribe v3` **`$0.20–$0.38 / 音频小时`** |
-| **10. 生态下线与负证据护栏** | **Hume AI（EVI / Octave）**；**Meta Llama 4 Scout / Maverick** | **Hume AI** 已于 **`2026-11-13`（美东 00:01）永久停服** EVI 与 Octave TTS，转型表达测量接口，仅留作供应商锁定风险历史案例。**Meta Llama 4** 开源权重**不含原生音频输入编码器**（仅图+文），语音应用须外接编码塔或级联 ASR | 不可将 Hume AI 纳入新生产架构；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），杜绝引用被管理员撤回的预印本 |
+| **10. Meta 实时主力、生态下线与负证据护栏** | **`Meta Muse Realtime Voice`**（`2026-12-17`）；**Hume AI（EVI / Octave）**；**Meta Llama 4 Scout / Maverick** | **Meta `Muse Realtime Voice`**（`muse-realtime-voice-1.0`，`wss://api.meta.ai/v1/voice/realtime`）承接 Meta 实时语音主力线，支持前台原生 S2S 对话与异步后台任务委派（截至 `2026-12-25` 无 Llama 5 原生音频）；开源 **Llama 4** 权重**不含原生音频输入编码器**。**Hume AI** 已于 **`2026-11-13`（美东 00:01）永久停服** EVI 与 Octave TTS，仅作供应商锁定风险历史案例 | `Meta Muse Realtime Voice` 按分钟计费 **`$0.02/min`**；不可将 Hume AI 纳入新生产架构；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），杜绝引用被管理员撤回的预印本 |
 
 ### 2.2 2026 前沿七项定量实证档案（一手论文实时核验）
 
@@ -405,7 +405,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 自报 3.21，[MOSS 表 2 重测 3.19](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
 | **Mimi（16 / 8 / 6 层）**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.25 / 1.99 | 0.94 / 0.91 / 0.89 | 3.87·3.56·3.43 / 0.87·0.73·— | 8 层按 [Llasa 表 1](https://arxiv.org/html/2502.04128v1) 复测，WER 2.96%（HuBERT-Large）。[SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6) 另测 PESQ-WB 2.26、WER 3.24%。旧快照 WER 6.91% 见 [FlowTokenizer 表 8](https://aclanthology.org/2026.findings-acl.1622.pdf#page=13)，其 LibriSpeech 结果另见表 2。CC-BY-4.0 |
 | **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | WER 2.47（HuBERT-L；权重 NC `L05`） |
-| **XY-Tokenizer (8-RVQ)**（非因果） | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | 原论文子集 `2.49`；Seed-EN/ZH `2.14/2.24`（见 `source-authority.md`） |
+| **XY-Tokenizer (8-RVQ)**（非因果） | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | 原论文子集 `2.49`；Seed-EN/ZH `2.14/2.24`（见 [docs/source-authority.md](../../../../docs/source-authority.md)） |
 | **FocalCodec-S@50-65k**（因果 80 ms） | 50.0 Hz / 0.80 kbps | —（作者省略） | — | 3.85 / **0.970** | 3.68（Whisper-s） |
 | **ZipCodec**（因果 160 ms） | **6.25 Hz** / 0.80 kbps | —（作者省略） | — | **3.89** / 0.98（原表 Sim） | **2.83**（Whisper-s） |
 
@@ -442,15 +442,18 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | :--- | :--- | :---: | :--- |
 | **经济级 WebRTC 级联**（AssemblyAI + GPT-4o-mini + Aura-2） | WebRTC | **`$0.016–$0.020`** | TTS 占约 65%；文本 LLM 占比常 < 5% |
 | **标准 PSTN 级联**（Flux/Scribe v3 + GPT-5-mini + v4 Turbo + SIP） | PSTN/SIP | **`$0.035–$0.046`** | TTS（~40%）+ 电话中继（~25%）；高打断场景 TTS 浪费可增 15%–35% |
-| **Mistral `Voxtral 3` 欧盟级联 / Agent 栈** | WebRTC/SIP | **`$0.015–$0.080`** | Realtime STT `$0.008/min`，Mini TTS 3 `$13–$14.30/1M` 字符，全托管 Agent 最高约 `$0.08/min` |
+| **Mistral `Voxtral 3.1` 欧盟级联 / Agent 栈**（`2026-12-21`） | WebRTC/SIP | **`$0.015–$0.080`** | `Mini 3.1` `$0.0035/min`、`Small 3.1` `$0.004/min`、`Realtime 3.1` `$0.008/min`、`Mini TTS 3.1` `$13/1M` 字符，全托管 Agent 最高约 `$0.08/min` |
+| **Google `gemini-live-1`**（`2026-12-16` GA） | WebRTC/WS | **`~$0.0141–$0.020`**（10～40 轮，95% 隐式缓存） | Live Interactions `v1beta` 默认模型，**95% 隐式上下文缓存**化解二次方重算；1 FPS 视频 `$0.015/min` |
+| **Google `gemini-live-duplex-1`**（`2026-12-16`） | WebRTC/WS | **纯音 `$0.090` / 音视 `$0.105`**（待机 `$0.020`） | 真全双工音视频同辈模型，按秒线性计费 + 后台思考 token，长会话免 $O(K^2)$ 复利 |
 | **Google `gemini-4-live`**（2026-12-02） | WebRTC/WS | **`$0.029–$0.0423`**（单轮底价 `~$0.023`） | 0.39 s TTFA；与 `3.8-live` 同为 `$3/$12` 每百万音频 token，无缓存须配 `contextWindowCompression` |
 | **Google `gemini-3.8-live` / AWS `Nova 2.5 Sonic`** | WebRTC/SIP | **`$0.025–$0.0423`** | 音频单价收敛至 `$3 入 / $12 出` 每百万 token；Nova 2.5 扩至 256K 仍维持同价 |
-| **OpenAI `gpt-live-1.1`**（2026-11-19） | WebRTC/SIP | **全栈缓存 `~$0.058`**（前端 `$0.050` + 后端 token） | 前端仅含语音层（仅静音暂停态切 `$0.020` 待机）；后端委派 LLM 另按多轮 token 计费 |
-| **xAI `Grok Voice 3.0`** | WS（Realtime 兼容） | **`$0.080`** | 含 Web/X 搜索与 Remote MCP；特定美国区另加 10% 附加费 |
+| **OpenAI `gpt-live-1.2` / `1.1`**（`2026-12-18` / `11-19`） | WebRTC/SIP | **纯音 `$0.050`（含后端 `~$0.058`）/ 音视 `$0.070`（`~$0.078`）** | `1.2` 新增全双工实时视频与屏享（待机 `$0.020/min`）；后端委派 LLM 另按 token 计费，`Quip` 无 API |
+| **Meta `Muse Realtime Voice`**（`2026-12-17`） | WS | **`$0.020`** | `muse-realtime-voice-1.0`；按分钟线性计费，支持前台原生 S2S 与异步后台任务委派 |
+| **xAI `Grok Voice 3.0`** | WS（Realtime 兼容） | **`$0.080` + 文本注入 `$0.004/条`** | 含 ZDR、Web/X 搜索与 Remote MCP（特定美国区加收 10%）；区别于 `2026-10-14` 弃用的 `grok-voice-think-fast-1.0` |
 | **OpenAI `gpt-realtime-2.1`（前缀缓存命中）** | WebRTC | **`$0.043136`** | `E10-13` 的 5 分钟 10 轮算例，假定历史音频和重复系统提示全部命中。实际用量另计。 |
 | **OpenAI `gpt-realtime-2.1`（缓存全部失效）** | WebRTC | **`$0.1520`** | 同一算例按全价计入 16,200 个历史音频 token。总费用为命中情形的 `3.52×`，随轮数和用量改变。 |
 | **自建 PersonaPlex-7B FP16**（1×H100，35% 利用率） | WebRTC | **`$0.033–$0.042`** | HBM 带宽锁死单卡仅 4–5 路并发；不量化则无成本优势 |
-| **自建 `vLLM-Omni` FP8 解耦**（1×H100，35% 利用率，不含人力） | WebRTC | **`$0.0033–$0.0048`** | 单卡可扛 35–50 路并发；计入 `$15,000/月` 人力后，月通话量须跨过 **27.8 万 / 51.7 万 / 107.1 万分钟** 盈亏线 |
+| **自建 `vLLM-Omni` FP8 解耦**（1×H100，35% 利用率，不含人力） | WebRTC | **`$0.0033–$0.0048`** | 单卡可扛 35–50 路并发；盈亏平衡主口径 **`dual_h100_ha_floor`**（含双卡 HA 保底 `$5,110/月` + `$15,000/月` 人力，对齐 Ch10 §10.4.3）为 **34.7 万 / 61.0 万 / 111.9 万分钟/月**；无冗余下界 **`h_ha_0`**（仅计 `$15,000/月` 人力）为 **27.8 万 / 51.7 万 / 107.1 万分钟/月** |
 
 ---
 
@@ -499,7 +502,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **L05** | `F5-TTS` / `Spark-TTS` / `X-Codec 2.0` / `ZipVoice` / `LLaSE-G1` | MIT / Apache-2.0 | **训练语料与组件传递 NC 传染**：预训练权重继承原版 `Emilia` **CC-BY-NC-4.0 / NC-SA**；`ASLP-lab/LLaSE-G1` 虽为 Apache-2.0 代码，但底层依赖 `X-Codec 2.0` 非商用权重 | 不可商用受传染权重；改用全 Apache-2.0 洁净 **`NeuCodec`**、**`CosyVoice 3`**、**`Qwen3-TTS`** 或 **`VoxCPM2`** |
 | **L06** | `EnCodec` / `AudioCraft` / `MMAudio` / `FlowDec` / `Seamless` | MIT / CC-BY-NC-4.0 | **代码与权重分裂及全仓非商用**：`EnCodec`/`AudioCraft`/`MMAudio` 为 MIT 代码配 **CC-BY-NC-4.0** 权重（`SeamlessExpressive` 另设门控 NC）；**`FlowDec` 仓库代码与权重整体为 CC-BY-NC-4.0**（非 MIT 代码） | 仅作学术基线；对比 **`AudioSeal`、`WavMark`、`SilentCipher` 均已全 MIT 开源** |
 | **L07** | `livekit/turn-detector` | Apache-2.0 | **框架绑定权重协议**：LiveKit Model License 禁止脱离 LiveKit Agents 在第三方框架中独立调用 | 在 Pipecat 或自研 WebRTC 中，直接换用纯 **BSD-2-Clause** 的 **`pipecat-ai/smart-turn`（v3）** |
-| **L08** | `TEN-framework` / `TEN-VAD` | Apache-2.0 + 限制 | **非 OSI 附加条款**：禁止部署至终端设备，并限制与声网竞争或赋能竞品 | 须经法务专项评估；通用 VAD 首选纯 **MIT** 的 **`snakers4/silero-vad`** |
+| **L08** | `TEN-framework` / `TEN-VAD` | Apache-2.0 + 限制 | **非 OSI 附加条款**：禁止部署至终端设备，并限制与声网竞争或向竞品提供服务 | 须经法务专项评估；通用 VAD 首选纯 **MIT** 的 **`snakers4/silero-vad`** |
 | **L09** | `unslothai/unsloth` | Apache-2.0 / AGPL-3.0 | **核心与界面分裂**：训练核心包 `unsloth/*` 为 Apache-2.0，但 **Studio UI/CLI 为 AGPL-3.0** | 私有 SaaS 仅依赖核心 Python 包，彻底隔离 Studio UI 避免网络传染 |
 | **L10** | `LTX-2 / LTX-2.5` / `Fish Speech（S2-Pro vs Drama 3）` / `IndexTTS` / `Baichuan-Omni-1.5` | Apache-2.0 / 自定义 | **严格许可分层与营收/日活门槛**：**`Fish Audio S2-Pro` 采用 Fish Audio Research License，零免费商用额度（不要误标 `<$500k`）**；`Fish Audio Drama 3`、`fish-speech` 代码与 `realtime1-mini` 采用 **FACL v1.0/1.1**（合并年营收 `<$500k` 免费商用，禁止 Hosted Services）；`LTX-2 / LTX-2.5`（22B，LTX-2.x Community License rev. 2026-11-11）限合并主体及关联方 `<$10M ARR`（代码 Apache-2.0）；`IndexTTS` 含 Bilibili 规模与竞品条款；**`Baichuan-Omni-1.5` 限 `<1M DAU` 且须正式书面申请**（并非纯 Apache-2.0） | `S2-Pro` 不可直接商用；使用 `Drama 3`、`LTX-2/2.5` 或 `Baichuan-Omni-1.5` 时持续核对合并营收/DAU 与托管服务禁令，跨过门槛前提前采购商业授权 |
 | **L11** | `LivePortrait` / `Ditto` | MIT / Apache-2.0 | **内嵌第三方非商用依赖**：默认集成的 **InsightFace** 人脸与关键点权重仅限非商用研究 | 商用上线前须替换为商业洁净检测器（如 Apache-2.0/MIT MediaPipe） |

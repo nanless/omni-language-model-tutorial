@@ -28,6 +28,8 @@ SOURCE_SHA256 = {
     "sestinas_002_various_64kb.mp3": "78b087ff0d199f34fd2f9ba8752729b3fcddb8cd402c3e836dbed9f8e1071ad5",
     "sestinas_003_various_64kb.mp3": "b7c2b337c4e977adb6849d22c713f342086448bd3b340345f4400c017e99e062",
 }
+DOWNLOADED_SOURCE_MANIFESTS = ("speech_sources.json", "scene_sources.json")
+PURE_PHYSICS_GROUPS = frozenset({"ch00/aliasing_nyquist", "ch19/clinical_respiratory"})
 
 
 def source_match(source_dir: Path, row: dict, clip: bytes) -> dict:
@@ -192,6 +194,46 @@ def verify(raw: bytes, entry: dict, manifest: dict, real: bool) -> dict:
     return result
 
 
+def verify_downloaded_master(raw: bytes, entry: dict, manifest_name: str) -> dict:
+    """Verify one downloaded real-source master WAV under assets/audio/real_voice/downloaded/."""
+    digest = sha256(raw).hexdigest()
+    if digest != entry["sha256"]:
+        raise ValueError("Downloaded master WAV SHA-256 mismatch")
+    if entry.get("bytes", len(raw)) != len(raw):
+        raise ValueError("Downloaded master WAV size mismatch")
+    measured = measure_pcm(raw)
+    rate = entry.get("sample_rate")
+    channels = entry.get("channels")
+    bit_depth = entry.get("bit_depth", 16)
+    if (
+        type(rate) is not int
+        or type(channels) is not int
+        or rate != measured["rate"]
+        or channels != measured["channels"]
+        or rate != 16000
+        or channels != 1
+        or bit_depth != 16
+    ):
+        raise ValueError("Downloaded master PCM format mismatch")
+    duration = entry["duration_seconds"]
+    if (
+        type(duration) not in (int, float)
+        or not math.isfinite(duration)
+        or abs(duration * rate - measured["frames"]) > 0.5
+    ):
+        raise ValueError("Downloaded master duration mismatch")
+    fields = ("source_url", "license", "attribution", "original_title")
+    if not all(isinstance(entry.get(k), str) and entry[k].strip() for k in fields):
+        raise ValueError("Missing source_url, license, attribution or original_title")
+    return {
+        "sha256": digest,
+        **measured,
+        **{k: entry[k] for k in fields},
+        "kind": "downloaded_master",
+        "manifest": manifest_name,
+    }
+
+
 def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
     synthetic = sorted((root / "codes/chapters").glob("ch*/audio/MANIFEST.json"))
     recorded = root / "assets/audio/real_voice/MANIFEST.json"
@@ -228,13 +270,81 @@ def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
     actual = set((root / "codes/chapters").glob("*/audio/*.wav")) | set(recorded.parent.glob("*.wav"))
     if paths != actual:
         raise ValueError(f"WAV membership differs: {sorted(paths ^ actual)}")
+
+    downloaded_dir = recorded.parent / "downloaded"
+    downloaded_paths: set[Path] = set()
+    downloaded_rows: list[dict] = []
+    for manifest_name in DOWNLOADED_SOURCE_MANIFESTS:
+        mpath = downloaded_dir / manifest_name
+        if not mpath.is_file():
+            raise ValueError(f"Missing downloaded master manifest: {mpath}")
+        dmanifest = strict_json_loads(mpath.read_bytes())
+        dclips = dmanifest["clips"]
+        if len(dclips) != dmanifest["count"]:
+            raise ValueError(f"Downloaded clip count differs from manifest: {mpath}")
+        for entry in dclips:
+            name = entry.get("file")
+            if not isinstance(name, str) or Path(name).name != name or not name.endswith(".wav"):
+                raise ValueError(f"Invalid downloaded WAV name: {name!r}")
+            wav = downloaded_dir / name
+            if wav in downloaded_paths or wav.is_symlink():
+                raise ValueError(f"Duplicate or symlink downloaded WAV: {wav}")
+            downloaded_paths.add(wav)
+            try:
+                raw = wav.read_bytes()
+                drow = verify_downloaded_master(raw, entry, manifest_name)
+            except (ValueError, KeyError, TypeError, EOFError, wave.Error) as exc:
+                raise ValueError(f"{wav}: {exc}") from exc
+            downloaded_rows.append({"path": wav.relative_to(root).as_posix(), **drow})
+    actual_downloaded = set(downloaded_dir.glob("*.wav"))
+    if downloaded_paths != actual_downloaded:
+        raise ValueError(f"Downloaded WAV membership differs: {sorted(downloaded_paths ^ actual_downloaded)}")
+
     human = sum(r["kind"] == "recorded" for r in rows)
-    counts = {"synthetic_manifests": len(synthetic), "synthetic": len(rows) - human, "recorded": human}
-    if (len(synthetic), len(rows) - human, human) != (18, 112, 9):
+    chapter_comparison = len(rows) - human
+    pure_physics = sum(
+        r["kind"] == "synthetic" and r.get("group") in PURE_PHYSICS_GROUPS for r in rows
+    )
+    real_derived = chapter_comparison - pure_physics
+    downloaded_count = len(downloaded_rows)
+    real_voice_masters = human + downloaded_count
+    bundled_total = chapter_comparison + real_voice_masters
+    counts = {
+        "synthetic_manifests": len(synthetic),
+        "synthetic": chapter_comparison,
+        "recorded": human,
+        "downloaded_real_voice": downloaded_count,
+        "real_voice_masters": real_voice_masters,
+        "chapter_comparison": chapter_comparison,
+        "chapter_comparison_real_derived": real_derived,
+        "chapter_comparison_pure_physics": pure_physics,
+        "bundled_total": bundled_total,
+    }
+    if (len(synthetic), chapter_comparison, real_derived, pure_physics, human, downloaded_count, bundled_total) != (
+        18, 112, 108, 4, 9, 18, 139
+    ):
         raise ValueError(f"Unexpected edition inventory: {counts}")
-    report = {"counts": counts, "listening_panel": "unverified", "files": rows,
-              "gain_groups": len({r["group"] for r in rows if "group" in r}),
-              "matched_recordings": sum("source_check" in r for r in rows)}
+    report = {
+        "counts": counts,
+        "inventory_breakdown": {
+            "bundled_total": bundled_total,
+            "chapter_comparison": {
+                "total": chapter_comparison,
+                "real_derived": real_derived,
+                "pure_physics": pure_physics,
+            },
+            "real_voice_masters": {
+                "total": real_voice_masters,
+                "librivox": human,
+                "downloaded": downloaded_count,
+            },
+        },
+        "listening_panel": "unverified",
+        "files": rows,
+        "downloaded_real_voice_files": downloaded_rows,
+        "gain_groups": len({r["group"] for r in rows if "group" in r}),
+        "matched_recordings": sum("source_check" in r for r in rows),
+    }
     if report["gain_groups"] != 36:
         raise ValueError("Unexpected synthetic gain group count")
     if source_dir is not None:
@@ -250,4 +360,5 @@ if __name__ == "__main__":
     report = audit(source_dir=args.source_dir)
     if not args.json:
         report.pop("files")
+        report.pop("downloaded_real_voice_files")
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))

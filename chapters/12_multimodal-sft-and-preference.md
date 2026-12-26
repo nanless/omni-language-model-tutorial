@@ -160,7 +160,7 @@ $$
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Sim-09 真核实验室——多域温度混合与文本回放防遗忘帕累托膝点
-      <span class="sim-embed-sub">按需加载 · 实时拖动混合温度 T_mix、文本回放比 ρ_txt 与继续预训练步数 S（100–2000，固定 η_r = 2.5），切换冻结骨干（μ_iso = ∞）开关并在 Tab 3 实时演练长语音 DPO vs SimPO 长度偏置翻号</span>
+      <span class="sim-embed-sub">按需加载 · 实时拖动混合温度 T_mix、文本回放比 ρ_txt 与继续预训练步数 S（100–2000，固定 η_r = 2.5），切换冻结骨干（μ_iso = ∞，见第 11 章式 11-10）开关并在 Tab 3 实时演练长语音 DPO vs SimPO 长度偏置翻号</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>

@@ -183,7 +183,7 @@ def render_topbar(
     )
     if full_labs:
         full_lbl = f"Full Browser Labs ({len(full_labs)})" if english else f"综合浏览器实验室（{len(full_labs)}）"
-        lab_items.append(f'<div class="topnav-menu-group" style="{grp_style_first}">{escape(full_lbl)}</div>')
+        lab_items.append(f'<div class="topnav-menu-group" role="presentation" style="{grp_style_first}">{escape(full_lbl)}</div>')
         for idx, lab in enumerate(full_labs, start=1):
             lab_file = str(lab["file"]).lstrip("/")
             href = f"{repo_prefix}{lab_file}{lab_query}"
@@ -197,7 +197,7 @@ def render_topbar(
             )
     if micro_sims:
         sim_lbl = f"Chapter Micro-Simulators ({len(micro_sims)})" if english else f"章节微模拟器（{len(micro_sims)}）"
-        lab_items.append(f'<div class="topnav-menu-group" style="{grp_style_next}">{escape(sim_lbl)}</div>')
+        lab_items.append(f'<div class="topnav-menu-group" role="presentation" style="{grp_style_next}">{escape(sim_lbl)}</div>')
         for idx, sim in enumerate(micro_sims, start=1):
             sim_file = str(sim["file"]).lstrip("/")
             href = f"{repo_prefix}{sim_file}{lab_query}"

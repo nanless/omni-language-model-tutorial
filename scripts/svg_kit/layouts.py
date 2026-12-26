@@ -14,9 +14,79 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
+import re
 from typing import Any, Callable, Sequence
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
+
+_MATH_SUBSUP_RE = re.compile(
+    r"(?:_(?:\{([^{}]+)\}|([A-Za-z0-9]))|\^(?:\{([^{}]+)\}|([A-Za-z0-9])))"
+)
+
+
+def _render_math_inline_tspans(
+    text: str,
+    size: float,
+    *,
+    line_x: float | None = None,
+    line_dy: float | None = None,
+    prev_end_dy: float = 0.0,
+) -> tuple[str, float]:
+    """Render inline math subscripts/superscripts as flat <tspan dy=... font-size='75%'> nodes.
+
+    Returns ``(xml_inner, end_cur_dy)`` where ``end_cur_dy`` is the cumulative baseline shift
+    at the end of the line so a subsequent line can compensate its ``dy``.
+    """
+    matches = list(_MATH_SUBSUP_RE.finditer(text))
+    if not matches:
+        safe = xml_escape(text) if text else "&#160;"
+        if line_x is not None:
+            dy_val = 0.0 if line_dy is None else (line_dy - prev_end_dy)
+            return f'<tspan x="{_fmt(line_x)}" dy="{_fmt(dy_val)}">{safe}</tspan>', 0.0
+        return safe, 0.0
+
+    sub_y = round(size * 0.25, 2)
+    sup_y = -round(size * 0.34, 2)
+    parts: list[str] = []
+    cur_y = 0.0
+    pos = 0
+    first_span = True
+
+    def _emit(seg: str, target_y: float, is_script: bool) -> None:
+        nonlocal cur_y, first_span
+        attrs: list[str] = []
+        if first_span and line_x is not None:
+            attrs.append(f'x="{_fmt(line_x)}"')
+            base_dy = 0.0 if line_dy is None else (line_dy - prev_end_dy)
+            attrs.append(f'dy="{_fmt(base_dy + target_y)}"')
+            cur_y = target_y
+            first_span = False
+        else:
+            delta = target_y - cur_y
+            if abs(delta) > 1e-4:
+                attrs.append(f'dy="{_fmt(delta)}"')
+            cur_y = target_y
+            first_span = False
+        if is_script:
+            attrs.append('font-size="75%"')
+        attr_s = (" " + " ".join(attrs)) if attrs else ""
+        parts.append(f"<tspan{attr_s}>{xml_escape(seg)}</tspan>")
+
+    for m in matches:
+        if m.start() > pos:
+            _emit(text[pos : m.start()], 0.0, False)
+        sub_tok = m.group(1) or m.group(2)
+        sup_tok = m.group(3) or m.group(4)
+        if sub_tok is not None:
+            _emit(sub_tok, sub_y, True)
+        elif sup_tok is not None:
+            _emit(sup_tok, sup_y, True)
+        pos = m.end()
+
+    if pos < len(text):
+        _emit(text[pos:], 0.0, False)
+
+    return "".join(parts), cur_y
 
 # ---------------------------------------------------------------------------
 # Warm-Paper Color System & Typography
@@ -401,9 +471,10 @@ class SvgCanvas:
         mono: bool = False,
         serif: bool = False,
         baseline: str = "central",
+        math_sub_sup: bool = False,
     ) -> float:
         family = FONT_MONO if mono else (FONT_SERIF if serif else FONT_SANS)
-        safe = xml_escape(text)
+        inner = _render_math_inline_tspans(text, size)[0] if math_sub_sup else xml_escape(text)
         attrs = [
             f'x="{_fmt(x)}"',
             f'y="{_fmt(y)}"',
@@ -414,7 +485,7 @@ class SvgCanvas:
             f'dominant-baseline="{baseline}"',
             f'font-family="{xml_escape(family)}"',
         ]
-        self._elements.append(f'  <text {" ".join(attrs)}>{safe}</text>')
+        self._elements.append(f'  <text {" ".join(attrs)}>{inner}</text>')
         est_w = estimate_text_width(text, size, mono=mono, bold=(str(weight) in {"600", "700", "bold"}), safety=1.08)
         if anchor == "middle":
             x1, x2 = x - est_w / 2.0, x + est_w / 2.0
@@ -439,6 +510,7 @@ class SvgCanvas:
         mono: bool = False,
         serif: bool = False,
         v_align: str = "top",
+        math_sub_sup: bool = False,
     ) -> float:
         """Render wrapped lines as <text><tspan>...</tspan></text>; returns total height."""
         if not lines:
@@ -466,9 +538,20 @@ class SvgCanvas:
         tspans: list[str] = []
         max_w = 0.0
         is_bold = str(weight) in {"600", "700", "bold"}
+        prev_end_dy = 0.0
         for idx, line in enumerate(lines):
-            dy = "0" if idx == 0 else _fmt(step)
-            tspans.append(f'<tspan x="{_fmt(x)}" dy="{dy}">{xml_escape(line) if line else "&#160;"}</tspan>')
+            if math_sub_sup:
+                seg_xml, prev_end_dy = _render_math_inline_tspans(
+                    line,
+                    size,
+                    line_x=x,
+                    line_dy=0.0 if idx == 0 else step,
+                    prev_end_dy=prev_end_dy,
+                )
+                tspans.append(seg_xml)
+            else:
+                dy = "0" if idx == 0 else _fmt(step)
+                tspans.append(f'<tspan x="{_fmt(x)}" dy="{dy}">{xml_escape(line) if line else "&#160;"}</tspan>')
             w_i = estimate_text_width(line, size, mono=mono, bold=is_bold, safety=1.08)
             if w_i > max_w:
                 max_w = w_i
@@ -929,6 +1012,7 @@ class LayerStack:
         footer_color: str = "slate",
         width: float = 1120.0,
         pad_x: float = 22.0,
+        math_sub_sup: bool = False,
     ) -> None:
         self.title = title
         self.layers = list(layers)
@@ -943,6 +1027,7 @@ class LayerStack:
         self.footer_color = footer_color
         self.width = width
         self.pad_x = pad_x
+        self.math_sub_sup = math_sub_sup
 
     def render(self) -> tuple[str, SvgCanvas]:
         avail_w = self.width - 2 * self.pad_x
@@ -1000,6 +1085,7 @@ class LayerStack:
                 canvas.multiline_text(
                     lx + 12, y_pos + 29, layer_wrapped[orig_idx],
                     size=10.6, line_height=1.42, fill=PALETTE["ink_2"], anchor="start",
+                    math_sub_sup=self.math_sub_sup,
                 )
             if note_w > 0 and lyr.right_note:
                 nx = lx + 2 + box_w + 18.0

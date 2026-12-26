@@ -5,7 +5,8 @@ description: >-
   compliance via fetch_upstreams.py, commit-pinned upstream passage readings,
   date-stamped SOTA snapshots, benchmark cell verification, and the HB-06
   176-row dataset and benchmark catalog. Activate when modifying lockfiles,
-  upstream SHAs, snapshots, benchmark ledgers, or HB-06 tables.
+  upstream SHAs, snapshots, benchmark ledgers, or HB-06 tables. Do not use for
+  chapter style lint, figure generation, or PDF/site releases.
 ---
 
 # Omni Upstreams, Licensing & Benchmarks Runbook

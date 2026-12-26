@@ -19,8 +19,10 @@ sys.dont_write_bytecode = True
 import argparse
 import errno
 import functools
+import io
 import os
 import posixpath
+import threading
 import urllib.parse
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -30,6 +32,11 @@ from typing import BinaryIO
 CHUNK_SIZE = 64 * 1024  # 64 KiB streaming buffer
 _SCRIPT_PATH = Path(__file__).resolve()
 _DEFAULT_ROOT = _SCRIPT_PATH.parent.parent
+if str(_DEFAULT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_DEFAULT_ROOT))
+
+_GUIDE_RENDER_CACHE: dict[tuple[str, int], bytes] = {}
+_GUIDE_RENDER_LOCK = threading.Lock()
 
 EXPLICIT_MIME_TYPES: dict[str, str] = {
     ".html": "text/html; charset=utf-8",
@@ -239,6 +246,87 @@ class SiteRangeRequestHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def _try_render_guide_in_memory(self, resolved_path: str) -> tuple[bytes, float] | None:
+        """Render /docs/<stem>.html on demand from docs/<stem>.md to match staged GitHub Pages."""
+        target = Path(resolved_path)
+        try:
+            rel = target.relative_to(self._serve_root)
+        except ValueError:
+            return None
+        if len(rel.parts) != 2 or rel.parts[0] != "docs" or not rel.parts[1].endswith(".html"):
+            return None
+        stem = rel.parts[1][:-5]
+        try:
+            from scripts import stage_pages
+        except Exception:
+            return None
+        if stem not in stage_pages.GUIDES:
+            return None
+        md_path = (self._serve_root / "docs" / f"{stem}.md").resolve()
+        if not md_path.is_relative_to(self._serve_root) or not md_path.is_file():
+            return None
+        st = md_path.stat()
+        cache_key = (str(md_path), st.st_mtime_ns)
+        with _GUIDE_RENDER_LOCK:
+            cached = _GUIDE_RENDER_CACHE.get(cache_key)
+        if cached is not None:
+            return cached, st.st_mtime
+        html = stage_pages.render_guide_html(
+            stem,
+            base_dir=self._serve_root,
+            strict_evidence_search=False,
+        )
+        payload = html.encode("utf-8")
+        with _GUIDE_RENDER_LOCK:
+            for old_key in [k for k in _GUIDE_RENDER_CACHE if k[0] == str(md_path)]:
+                _GUIDE_RENDER_CACHE.pop(old_key, None)
+            _GUIDE_RENDER_CACHE[cache_key] = payload
+        return payload, st.st_mtime
+
+    def _send_stream_with_range(
+        self,
+        stream: BinaryIO,
+        *,
+        ctype: str,
+        file_size: int,
+        mtime: float,
+    ) -> BinaryIO | None:
+        try:
+            range_header = self.headers.get("Range")
+            if range_header is not None:
+                try:
+                    parsed_range = parse_byte_range(range_header, file_size)
+                except UnsatisfiableRangeError:
+                    stream.close()
+                    self._send_range_not_satisfiable(file_size)
+                    return None
+
+                if parsed_range is not None:
+                    start, end = parsed_range
+                    content_length = end - start + 1
+                    self._byte_range = (start, end)
+                    self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+                    self.send_header("Content-Length", str(content_length))
+                    self.send_header("Last-Modified", self.date_time_string(mtime))
+                    self.end_headers()
+                    return stream
+
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(file_size))
+            self.send_header("Last-Modified", self.date_time_string(mtime))
+            self.end_headers()
+            return stream
+        except Exception:
+            stream.close()
+            raise
+
     def send_head(self) -> BinaryIO | None:
         self._byte_range = None
         parsed = urllib.parse.urlsplit(self.path)
@@ -313,47 +401,25 @@ class SiteRangeRequestHandler(SimpleHTTPRequestHandler):
         try:
             f = open(path, "rb")
         except OSError:
+            rendered_guide = self._try_render_guide_in_memory(path)
+            if rendered_guide is not None:
+                payload, guide_mtime = rendered_guide
+                return self._send_stream_with_range(
+                    io.BytesIO(payload),
+                    ctype="text/html; charset=utf-8",
+                    file_size=len(payload),
+                    mtime=guide_mtime,
+                )
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return None
 
-        try:
-            fs = os.fstat(f.fileno())
-            file_size = fs.st_size
-            range_header = self.headers.get("Range")
-
-            if range_header is not None:
-                try:
-                    parsed_range = parse_byte_range(range_header, file_size)
-                except UnsatisfiableRangeError:
-                    f.close()
-                    self._send_range_not_satisfiable(file_size)
-                    return None
-
-                if parsed_range is not None:
-                    start, end = parsed_range
-                    content_length = end - start + 1
-                    self._byte_range = (start, end)
-                    self.send_response(HTTPStatus.PARTIAL_CONTENT)
-                    self.send_header("Content-Type", ctype)
-                    self.send_header("Accept-Ranges", "bytes")
-                    self.send_header("Cache-Control", "no-cache")
-                    self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
-                    self.send_header("Content-Length", str(content_length))
-                    self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
-                    self.end_headers()
-                    return f
-
-            self.send_response(HTTPStatus.OK)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("Content-Length", str(file_size))
-            self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
-            self.end_headers()
-            return f
-        except Exception:
-            f.close()
-            raise
+        fs = os.fstat(f.fileno())
+        return self._send_stream_with_range(
+            f,
+            ctype=ctype,
+            file_size=fs.st_size,
+            mtime=fs.st_mtime,
+        )
 
     def _stream_file(self, source: BinaryIO) -> None:
         if self._byte_range is not None:

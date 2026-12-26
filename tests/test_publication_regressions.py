@@ -1,13 +1,15 @@
-"""Permanent regression locks for EVERY real bug caught across Rounds 1, 2, 3, 4, and 5.
+"""Permanent publication regression locks across figures, course home/labs, and chapter parity.
 
-- Round 1: fig56 4.36% (not stale 4.46%), fig138 5 greenhouse assumptions, EN figure translation hygiene.
-- Round 2: README offline MathJax accuracy, Course Home SVG U+2225 removal & concise Panel 2 formula,
-  and Lab 04 `#latencyLegend` + initial ready-state log text.
-- Round 3: `00a_quickstart.md` byte-identical executable `first_omni_lab.py` (exact Q=1..8 SNR & TTFA),
-  25 ZH / 25 EN chapter structural parity (338 anchors, exact equation tags, 0 collapsed blockquote lists,
-  0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 of 21 denylisted arXiv IDs,
-  0 of 6 retired acronyms), `E21-10` fault attribution + L1 precedence, Ch. 13 `arXiv:2609.26823` Geng et al.,
-  Ch. 11 ZH `E11-11` threshold `0.86`, and Ch. 18 EN `E18-10/11` explicit meter-to-cm conversions.
+- Figure & translation regressions: fig56 4.36% (not stale 4.46%), fig138 5 greenhouse assumptions,
+  and EN figure translation hygiene.
+- Course home & lab regressions: README offline MathJax accuracy, Course Home SVG U+2225 removal
+  & concise Panel 2 formula, and Lab 04 `#latencyLegend` + initial ready-state log text.
+- Quickstart & parity regressions: `00a_quickstart.md` byte-identical executable `first_omni_lab.py`
+  (exact Q=1..8 SNR & TTFA), 26 ZH / 26 EN chapter structural parity (338 anchors, exact equation tags,
+  0 collapsed blockquote lists, 0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps,
+  0 of 21 denylisted arXiv IDs, 0 of 6 retired acronyms), `E21-10` fault attribution + L1 precedence,
+  Ch. 14 `arXiv:2609.26823` Geng et al., Ch. 9 ZH `E09-11` eviction boundary, and Ch. 19 EN `E19-10/11`
+  explicit meter-to-cm conversions.
 """
 from __future__ import annotations
 
@@ -83,8 +85,8 @@ def _find_snake_case_prose_dumps(markdown_text: str) -> list[tuple[int, str]]:
     return hits
 
 
-class TestRound1Regressions(unittest.TestCase):
-    """Locks in Round 1 figure numerical, conceptual, and EN translation fixes."""
+class TestFigureAndTranslationRegressions(unittest.TestCase):
+    """Locks in figure numerical, conceptual, and EN translation hygiene regressions."""
 
     def test_fig56_report_and_script_match_live_e11_12_simulation(self) -> None:
         from codes.chapters.ch10.core.grpo_dpo_diffro_toy import audio_reward_hacking_sim
@@ -150,8 +152,8 @@ class TestRound1Regressions(unittest.TestCase):
             self.assertNotIn("order projector", val.lower(), f"Mistranslation 'Order Projector' at {loc}: {val!r}")
 
 
-class TestRound2Regressions(unittest.TestCase):
-    """Locks in Round 2 README, Course Home SVG, and Lab 04 fixes."""
+class TestCourseHomeAndLabRegressions(unittest.TestCase):
+    """Locks in README, Course Home SVG, and interactive Lab 04 regressions."""
 
     def test_readmes_state_offline_mathjax_and_never_claim_online_cdn(self) -> None:
         zh = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -227,8 +229,8 @@ class TestRound2Regressions(unittest.TestCase):
         self.assertIn("renderLog();", lab04)
 
 
-class TestRound3Regressions(unittest.TestCase):
-    """Locks in Round 3 quickstart, bilingual chapter parity, triage, and targeted chapter fixes."""
+class TestQuickstartAndParityRegressions(unittest.TestCase):
+    """Locks in quickstart, bilingual chapter parity, triage, and targeted chapter regressions."""
 
     def test_00a_quickstart_first_omni_lab_byte_identical_and_exact_metrics(self) -> None:
         zh_md = (CHAPTERS_ZH / "00a_quickstart.md").read_text(encoding="utf-8")

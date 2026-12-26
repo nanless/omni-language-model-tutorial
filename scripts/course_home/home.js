@@ -84,13 +84,17 @@
     motionPreferenceChanged();
   }
 
-  // Mutual exclusion across all A/B audition players: never overlap clips, zero autoplay.
-  const clips = [...document.querySelectorAll(".course audio")];
-  for (const clip of clips) {
-    clip.addEventListener("play", () => {
-      for (const other of clips) {
-        if (other !== clip && !other.paused) other.pause();
-      }
-    });
+  // Mutual exclusion across all A/B audition players for standalone portable pages
+  // (skipped on the full site where site.js already manages global audio exclusivity).
+  if (!window.__omniAudioExclusiveBound) {
+    window.__omniAudioExclusiveBound = true;
+    const clips = [...document.querySelectorAll(".course audio")];
+    for (const clip of clips) {
+      clip.addEventListener("play", () => {
+        for (const other of clips) {
+          if (other !== clip && !other.paused) other.pause();
+        }
+      });
+    }
   }
 })();

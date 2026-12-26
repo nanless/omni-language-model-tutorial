@@ -46,6 +46,9 @@ FONT_SERIF_EN = "'Georgia', 'Times New Roman', serif"
 
 FORBIDDEN_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]")
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+MATH_SUBSUP_RE = re.compile(
+    r"(?:_(?:\{([^{}]+)\}|([A-Za-z0-9]))|\^(?:\{([^{}]+)\}|([A-Za-z0-9])))"
+)
 
 NARROW_CHARS = set("ilItfj.,:;!'|()[]{}/-` ")
 WIDE_CHARS = set("mwMW@%&")
@@ -274,6 +277,8 @@ def _apply_single_line_multiline_split(
     elem: ET.Element,
     lines: list[str],
     fs: float,
+    *,
+    math_sub_sup: bool = False,
 ) -> None:
     """Split a single-line <text> containing explicit \\n into vertically centered <tspan> lines."""
     x_attr = elem.attrib.get("x", "0")
@@ -284,11 +289,141 @@ def _apply_single_line_multiline_split(
     new_y = y_val - 0.5 * (n - 1) * lh
     elem.attrib["y"] = _format_num(new_y)
     elem.text = None
+    if math_sub_sup:
+        _populate_math_multiline_tspans(elem, lines, x_attr, lh, fs)
+        return
     for idx, ln in enumerate(lines):
         ts = ET.SubElement(elem, f"{{{SVG_NS}}}tspan")
         ts.attrib["x"] = x_attr
         ts.attrib["dy"] = "0" if idx == 0 else _format_num(lh)
         ts.text = ln
+
+
+def _has_inline_math_tspans(children: list[ET.Element]) -> bool:
+    return any(
+        ch.attrib.get("font-size", "").endswith("%") or ("x" not in ch.attrib)
+        for ch in children
+    )
+
+
+def _extract_math_tspan_lines(children: list[ET.Element]) -> tuple[list[str], bool]:
+    """Reconstruct logical lines (restoring _x / _{...} / ^x) from flat inline-math <tspan> nodes.
+
+    Returns ``(lines, is_multiline)`` where ``is_multiline`` is True iff line-breaking ``x``
+    attributes are present on the leading ``<tspan>`` of each line.
+    """
+    is_multiline = bool(children) and ("x" in children[0].attrib)
+    lines: list[str] = []
+    cur_parts: list[str] = []
+    cur_y = 0.0
+
+    for idx, ch in enumerate(children):
+        is_new_line = is_multiline and ("x" in ch.attrib) and idx > 0
+        if is_new_line:
+            lines.append("".join(cur_parts))
+            cur_parts = []
+            cur_y = 0.0
+
+        dy_val = _parse_float(ch.attrib.get("dy"), 0.0)
+        if not (is_multiline and ("x" in ch.attrib)):
+            cur_y += dy_val
+
+        txt = ch.text or ""
+        if ch.attrib.get("font-size", "").endswith("%"):
+            if cur_y > 0.1:
+                cur_parts.append(f"_{{{txt}}}" if len(txt) > 1 else f"_{txt}")
+            elif cur_y < -0.1:
+                cur_parts.append(f"^{{{txt}}}" if len(txt) > 1 else f"^{txt}")
+            else:
+                cur_parts.append(txt)
+        else:
+            cur_parts.append(txt)
+
+    if cur_parts or not lines:
+        lines.append("".join(cur_parts))
+    return lines, is_multiline
+
+
+def _append_math_line_tspans(
+    elem: ET.Element,
+    text: str,
+    fs: float,
+    *,
+    line_x: str | None = None,
+    line_dy: float | None = None,
+    prev_end_dy: float = 0.0,
+) -> float:
+    matches = list(MATH_SUBSUP_RE.finditer(text))
+    if not matches:
+        if line_x is None:
+            elem.text = text
+            return 0.0
+        ts = ET.SubElement(elem, f"{{{SVG_NS}}}tspan")
+        ts.attrib["x"] = line_x
+        dy_val = 0.0 if line_dy is None else (line_dy - prev_end_dy)
+        ts.attrib["dy"] = _format_num(dy_val)
+        ts.text = text
+        return 0.0
+
+    sub_y = round(fs * 0.25, 2)
+    sup_y = -round(fs * 0.34, 2)
+    cur_y = 0.0
+    pos = 0
+    first_span = True
+
+    def _emit(seg: str, target_y: float, is_script: bool) -> None:
+        nonlocal cur_y, first_span
+        ts = ET.SubElement(elem, f"{{{SVG_NS}}}tspan")
+        if first_span and line_x is not None:
+            ts.attrib["x"] = line_x
+            base_dy = 0.0 if line_dy is None else (line_dy - prev_end_dy)
+            ts.attrib["dy"] = _format_num(base_dy + target_y)
+            cur_y = target_y
+            first_span = False
+        else:
+            delta = target_y - cur_y
+            if abs(delta) > 1e-4:
+                ts.attrib["dy"] = _format_num(delta)
+            cur_y = target_y
+            first_span = False
+        if is_script:
+            ts.attrib["font-size"] = "75%"
+        ts.text = seg
+
+    for m in matches:
+        if m.start() > pos:
+            _emit(text[pos : m.start()], 0.0, False)
+        sub_tok = m.group(1) or m.group(2)
+        sup_tok = m.group(3) or m.group(4)
+        if sub_tok is not None:
+            _emit(sub_tok, sub_y, True)
+        elif sup_tok is not None:
+            _emit(sup_tok, sup_y, True)
+        pos = m.end()
+
+    if pos < len(text):
+        _emit(text[pos:], 0.0, False)
+
+    return cur_y
+
+
+def _populate_math_multiline_tspans(
+    elem: ET.Element,
+    lines: list[str],
+    x_attr: str,
+    dy_step: float,
+    fs: float,
+) -> None:
+    prev_end_dy = 0.0
+    for idx, ln in enumerate(lines):
+        prev_end_dy = _append_math_line_tspans(
+            elem,
+            ln,
+            fs,
+            line_x=x_attr,
+            line_dy=0.0 if idx == 0 else dy_step,
+            prev_end_dy=prev_end_dy,
+        )
 
 
 def translate_svg_file(
@@ -345,8 +480,14 @@ def translate_svg_file(
         tx = _parse_float(elem.attrib.get("x"), 0.0)
         ty = _parse_float(elem.attrib.get("y"), 0.0)
 
-        if not children:
-            txt = elem.text or ""
+        has_math = bool(children) and _has_inline_math_tspans(children)
+        if has_math:
+            extracted_lines, is_multiline_math = _extract_math_tspan_lines(children)
+        else:
+            extracted_lines, is_multiline_math = [], bool(children)
+
+        if (not children) or (has_math and not is_multiline_math):
+            txt = extracted_lines[0] if has_math else (elem.text or "")
             ov_map = svg_overrides.get(svg_name, {})
             has_ascii_ov = bool(txt and txt in ov_map)
             if not txt or (not FORBIDDEN_RE.search(txt) and not has_ascii_ov):
@@ -370,7 +511,11 @@ def translate_svg_file(
             if "\n" in en:
                 new_fs = float(st_ov.get("font_size", fs))
                 elem.attrib["font-size"] = _format_num(new_fs)
-                _apply_single_line_multiline_split(elem, [p.strip() for p in en.split("\n")], new_fs)
+                for ch in list(elem):
+                    elem.remove(ch)
+                _apply_single_line_multiline_split(
+                    elem, [p.strip() for p in en.split("\n")], new_fs, math_sub_sup=has_math
+                )
                 continue
 
             if "font_size" in st_ov:
@@ -407,9 +552,15 @@ def translate_svg_file(
                     new_fs = max(floor_fs, round(fs * scale * 4.0) / 4.0)
 
             elem.attrib["font-size"] = _format_num(new_fs)
-            elem.text = en
+            if has_math:
+                for ch in list(elem):
+                    elem.remove(ch)
+                elem.text = None
+                _append_math_line_tspans(elem, en, new_fs)
+            else:
+                elem.text = en
         else:
-            lines_zh = [(ch.text or "") for ch in children]
+            lines_zh = extracted_lines if has_math else [(ch.text or "") for ch in children]
             full_zh = _join_tspan_lines(lines_zh)
             if not FORBIDDEN_RE.search(full_zh):
                 continue
@@ -426,14 +577,21 @@ def translate_svg_file(
                 ty += float(st_ov["dy"])
                 elem.attrib["y"] = _format_num(ty)
 
-            orig_n = len(children)
+            orig_n = len(lines_zh)
             x_attr = children[0].attrib.get("x", elem.attrib.get("x", "0"))
             x_val = _parse_float(x_attr, tx)
             if "dx" in st_ov:
                 x_val += float(st_ov["dx"])
                 x_attr = _format_num(x_val)
 
-            orig_dy = _parse_float(children[1].attrib.get("dy"), fs * 1.42) if orig_n >= 2 else fs * 1.42
+            if orig_n >= 2:
+                second_line_el = next(
+                    (ch for idx, ch in enumerate(children) if idx > 0 and "x" in ch.attrib),
+                    children[1],
+                )
+                orig_dy = _parse_float(second_line_el.attrib.get("dy"), fs * 1.42)
+            else:
+                orig_dy = fs * 1.42
             orig_max_w = max(_estimate_width(ln, fs, mono=mono, bold=bold) for ln in lines_zh)
             vb_avail = _avail_width_in_box(x_val, anchor, vb_x, vb_w, pad=12.0)
             enc = _find_enclosing_rect(x_val, ty, rects)
@@ -444,17 +602,22 @@ def translate_svg_file(
                 rx, ry, rw, rh, _ = enc
                 pad = 6.0 if rw < 180.0 else 10.0
                 rect_avail = _avail_width_in_box(x_val, anchor, rx, rw, pad=pad)
-                wrap_w = min(vb_avail, rect_avail, max(orig_max_w * 1.12, rect_avail * 0.96))
+                if has_math and orig_n == 1 and rh > 60.0:
+                    # Spacious card body with inline math: reserve generous cross-platform right margin
+                    wrap_w = min(vb_avail, rect_avail - 28.0)
+                else:
+                    wrap_w = min(vb_avail, rect_avail, max(orig_max_w * 1.12, rect_avail * 0.96))
             else:
                 wrap_w = min(vb_avail, orig_max_w * 1.12)
 
             cand_fs = float(st_ov.get("font_size", fs))
+            allow_natural_wrap = bool(has_math and orig_n == 1 and enc is not None and enc[3] > 60.0)
             if "\n" in en:
                 en_lines = [p.strip() for p in en.split("\n")]
             else:
                 en_lines = _wrap_english_lines(en, wrap_w, cand_fs, mono=mono, bold=bold)
                 # Try modest font reduction to stay within original line budget
-                if "font_size" not in st_ov and len(en_lines) > orig_n:
+                if "font_size" not in st_ov and len(en_lines) > orig_n and not allow_natural_wrap:
                     min_try_fs = max(8.2, fs * 0.85)
                     try_fs = fs - 0.25
                     best_fs, best_lines = cand_fs, en_lines
@@ -477,6 +640,8 @@ def translate_svg_file(
             orig_span_h = (orig_n - 1) * orig_dy
             if len(en_lines) <= orig_n:
                 new_dy = round(min(orig_dy, cand_fs * (orig_dy / max(fs, 1.0))), 2)
+            elif allow_natural_wrap:
+                new_dy = round(cand_fs * 1.45, 2)
             else:
                 # Fit extra line within original vertical budget (+2px slack)
                 new_dy = round(max(cand_fs * 1.14, (orig_span_h + 2.0) / max(1, len(en_lines) - 1)), 2)
@@ -485,7 +650,7 @@ def translate_svg_file(
                 new_dy = float(st_ov["line_height"])
 
             # Re-center vertically if a 1-line boxed <tspan> (e.g. footer) wrapped onto multiple lines
-            if orig_n == 1 and len(en_lines) > 1 and enc is not None and "dy" not in st_ov:
+            if orig_n == 1 and len(en_lines) > 1 and enc is not None and "dy" not in st_ov and not allow_natural_wrap:
                 _, ery, _, erh, _ = enc
                 block_h = (len(en_lines) - 1) * new_dy
                 if block_h + cand_fs <= erh - 2.0:
@@ -495,11 +660,14 @@ def translate_svg_file(
             for ch in list(elem):
                 elem.remove(ch)
             elem.text = None
-            for idx, ln in enumerate(en_lines):
-                ts = ET.SubElement(elem, f"{{{SVG_NS}}}tspan")
-                ts.attrib["x"] = x_attr
-                ts.attrib["dy"] = "0" if idx == 0 else _format_num(new_dy)
-                ts.text = ln
+            if has_math:
+                _populate_math_multiline_tspans(elem, en_lines, x_attr, new_dy, cand_fs)
+            else:
+                for idx, ln in enumerate(en_lines):
+                    ts = ET.SubElement(elem, f"{{{SVG_NS}}}tspan")
+                    ts.attrib["x"] = x_attr
+                    ts.attrib["dy"] = "0" if idx == 0 else _format_num(new_dy)
+                    ts.text = ln
 
     # Serialize deterministically with XML declaration
     ET.indent(root, space="  ")
@@ -542,12 +710,17 @@ import { setTimeout as delay } from "node:timers/promises";
 const svgDir = resolve(process.argv[2]);
 const jsonOut = process.argv[3] ? resolve(process.argv[3]) : null;
 const chromeCandidates = [
+  process.env.CHROME_BIN,
   process.env.CHROME_PATH,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
   "/usr/bin/google-chrome",
   "/usr/bin/chromium",
   "/usr/bin/chromium-browser",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
 ].filter(Boolean);
 
 const chromePath = chromeCandidates.find(p => existsSync(p));
@@ -609,7 +782,7 @@ const proc = spawn(chromePath, [
   `--user-data-dir=${userDataDir}`,
   "--window-size=1280,1000",
   "about:blank",
-], { stdio: ["ignore", "pipe", "pipe"] });
+], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
 
 async function waitForDevTools(p, timeoutMs = 15000) {
   const start = Date.now();
@@ -659,15 +832,17 @@ class CDP {
   }
 }
 
-try {
-  const wsUrl = await waitForDevTools(port);
-  const cdp = new CDP(wsUrl);
-  await cdp.send("Page.enable");
-  await cdp.send("Runtime.enable");
-  await cdp.send("Page.navigate", { url: `file://${htmlPath}` });
-  await delay(1200);
+async function main() {
+  let cdp = null;
+  try {
+    const wsUrl = await waitForDevTools(port);
+    cdp = new CDP(wsUrl);
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Page.navigate", { url: `file://${htmlPath}` });
+    await delay(1200);
 
-  const evalExpr = `(() => {
+    const evalExpr = `(() => {
     const results = [];
     for (const wrap of document.querySelectorAll(".svg-wrap")) {
       const file = wrap.getAttribute("data-file");
@@ -785,37 +960,59 @@ try {
     return results;
   })()`;
 
-  const res = await cdp.send("Runtime.evaluate", {
-    expression: evalExpr,
-    returnByValue: true,
-  });
-  cdp.close();
+    const res = await cdp.send("Runtime.evaluate", {
+      expression: evalExpr,
+      returnByValue: true,
+    });
+    cdp.close();
+    cdp = null;
 
-  const report = res.result.value;
-  if (jsonOut) {
-    writeFileSync(jsonOut, JSON.stringify(report, null, 2), "utf-8");
-  }
-
-  let totalBounds = 0;
-  let totalOverlaps = 0;
-  let totalRectOv = 0;
-  for (const r of report) {
-    totalBounds += r.outOfBounds.length;
-    totalOverlaps += r.textOverlaps.length;
-    totalRectOv += r.rectOverflows.length;
-    if (r.outOfBounds.length || r.textOverlaps.length || r.rectOverflows.length) {
-      console.log(`[ISSUE] ${r.file}: bounds=${r.outOfBounds.length}, overlaps=${r.textOverlaps.length}, rectOverflows=${r.rectOverflows.length}`);
-      for (const b of r.outOfBounds) console.log("   OOB:", JSON.stringify(b));
-      for (const o of r.textOverlaps) console.log("   OVL:", JSON.stringify(o));
-      for (const rv of r.rectOverflows) console.log("   RECT:", JSON.stringify(rv));
+    const report = res.result.value;
+    if (jsonOut) {
+      writeFileSync(jsonOut, JSON.stringify(report, null, 2), "utf-8");
     }
+
+    let totalBounds = 0;
+    let totalOverlaps = 0;
+    let totalRectOv = 0;
+    for (const r of report) {
+      totalBounds += r.outOfBounds.length;
+      totalOverlaps += r.textOverlaps.length;
+      totalRectOv += r.rectOverflows.length;
+      if (r.outOfBounds.length || r.textOverlaps.length || r.rectOverflows.length) {
+        console.log(`[ISSUE] ${r.file}: bounds=${r.outOfBounds.length}, overlaps=${r.textOverlaps.length}, rectOverflows=${r.rectOverflows.length}`);
+        for (const b of r.outOfBounds) console.log("   OOB:", JSON.stringify(b));
+        for (const o of r.textOverlaps) console.log("   OVL:", JSON.stringify(o));
+        for (const rv of r.rectOverflows) console.log("   RECT:", JSON.stringify(rv));
+      }
+    }
+    console.log(`[SVG-CHROME-AUDIT] Checked ${report.length} SVGs: bounds=${totalBounds}, overlaps=${totalOverlaps}, rectOverflows=${totalRectOv}`);
+    process.exitCode = totalBounds > 0 || totalOverlaps > 0 ? 1 : 0;
+    return;
+  } finally {
+    if (cdp) {
+      try { cdp.close(); } catch {}
+    }
+    try { proc.stdout?.destroy(); } catch {}
+    try { proc.stderr?.destroy(); } catch {}
+    if (proc && proc.pid) {
+      if (process.platform !== "win32") {
+        try { process.kill(-proc.pid, "SIGTERM"); } catch {}
+        await delay(150);
+        try { process.kill(-proc.pid, "SIGKILL"); } catch {}
+      } else {
+        try { proc.kill("SIGTERM"); } catch {}
+        await delay(150);
+        try { proc.kill("SIGKILL"); } catch {}
+      }
+    }
+    try {
+      rmSync(tmpDir, { recursive: true, force: true, maxRetries: 4 });
+    } catch {}
   }
-  console.log(`[SVG-CHROME-AUDIT] Checked ${report.length} SVGs: bounds=${totalBounds}, overlaps=${totalOverlaps}, rectOverflows=${totalRectOv}`);
-  process.exit(totalBounds > 0 || totalOverlaps > 0 ? 1 : 0);
-} finally {
-  proc.kill("SIGKILL");
-  rmSync(tmpDir, { recursive: true, force: true });
 }
+
+await main();
 """
 
 

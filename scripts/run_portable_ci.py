@@ -246,6 +246,9 @@ def main(argv: list[str] | None = None) -> int:
     run_step("README SVGs Check", [py, "scripts/generate_readme_svgs.py", "--check"])
     run_step("English Chapter SVGs Check", [py, "scripts/make_svgs_en.py", "--check"])
     run_step("Audio Waveform Peaks Check", [py, "scripts/build_audio_peaks.py", "--check"])
+    run_step("Site Data Bundle Check", [py, "scripts/site_data_bundle.py", "--check"])
+    run_step("Real-Voice Fade & SHA Check", [py, "scripts/apply_real_voice_fade.py", "--check"])
+    run_step("Bilingual Glossary Sync Check", [py, "scripts/sync_glossary.py", "--check"])
 
     node_bin = shutil.which("node")
     if node_bin:

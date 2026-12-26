@@ -74,13 +74,13 @@ Consider $T_a=4$ frames, $Q=4$ codebooks (`CB1..CB4`), and $f_r=12.5\ \mathrm{Hz
 | $s=6$ | — | — | $t=4$ | $t=3$ | $t=3$ complete |
 | $s=7$ | — | — | — | $t=4$ | $t=4$ complete |
 
-**How do 4 emitted tokens feed back into one Transformer?** Sum their 4 embedding vectors elementwise into one $d_{\mathrm{llm}}$-dimensional vector: step $s=2$ feeds $\mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$, and 4 parallel heads jointly predict `c_{2,1}` and `c_{1,2}` (`CB2` already sees `c_{1,1}`); at $s=4$, `(4,1), (3,2), (2,3), (1,4)` emit together, completing frame 1.
+**How do 4 emitted tokens feed back into one Transformer?** Sum their 4 embedding vectors elementwise into one $d_{\mathrm{llm}}$-dimensional vector: step $s=2$ feeds $\mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$, and 4 parallel heads jointly predict $c_{2,1}$ and $c_{1,2}$ (`CB2` already sees $c_{1,1}$); at $s=4$, `(4,1), (3,2), (2,3), (1,4)` emit together, completing frame 1.
 
 ![Figure 6-SVG-1: Multi-Codebook Scheduling Comparison: 4×4 Delay Pattern Staircase vs. Thinker–Talker Decoupling](../figures_en/svg/svg_ch06_multistream_delay.svg)
 
 **Three Questions to Read the Vector Diagram Above**:
 
-1. **What does left panel `(a)` show?** Rows `CB1` through `CB4` stagger right by 1 slot each (horizontal axis `t=1..7` in the diagram corresponds to AR step `s=1..7` in the text, and row labels `d=0..3` correspond to offsets `\Delta_1..\Delta_4`); the solid column `t=4` ($s=4$) marks simultaneous emission `[a(4,1), a(3,2), a(2,3), a(1,4)]`, compressing $4T$ steps into $T+3$ while gray dashed `PAD` cells expose the $Q-1=3$ frame startup lag.
+1. **What does left panel `(a)` show?** Rows `CB1` through `CB4` stagger right by 1 slot each (horizontal axis `t=1..7` in the diagram corresponds to AR step `s=1..7` in the text, and row labels `d=0..3` correspond to offsets $\Delta_1..\Delta_4$); the solid column `t=4` ($s=4$) marks simultaneous emission `[a(4,1), a(3,2), a(2,3), a(1,4)]`, compressing $4T$ steps into $T+3$ while gray dashed `PAD` cells expose the $Q-1=3$ frame startup lag.
 2. **How does right panel `(b)` relate to `(a)`?** Panel `(a)` schedules multiple streams inside one backbone via staggering; panel `(b)` previews §6.3 Thinker–Talker decoupling—the Thinker handles reasoning and feeds conditioning along the teal arrow to a lightweight Talker (Qwen2.5-Omni passes hidden states $\mathbf{h}_t$ and text; Qwen3-Omni evolves to direct front-end features $\mathbf{Z}_{\mathrm{mm}}$ and discrete text), isolating acoustic gradients.
 3. **What design trade-off does this capture?** Single-backbone staggering optimizes structural simplicity; dual-brain decoupling protects text reasoning and enables disaggregated serving.
 
@@ -223,7 +223,7 @@ $$
 | $\Delta_{\mathrm{ac}}$ | Control | Frame lag applied solely to acoustic residual layers | Non-negative integer; Moshi uses $1$ or $2$ |
 | $L_{\mathrm{RQ}}$ | Target | Theoretical wait until all $Q$ layers of frame 1 are ready | Seconds (`s`), $(1+\Delta_{\mathrm{ac}})/f_r$ |
 
-> **30-Second Hand Calculation & Depth Bandwidth Ledger**: At $f_r=12.5\ \mathrm{Hz}$ and $\Delta_{\mathrm{ac}}=1$, beat $t=3$ (`240 ms`) computes $\mathbf{h}_3$ and $W_3$, then runs 8 Depth micro-steps emitting `c_{3,1}` and `c_{2,2..8}`—completing frame 1 in $(1+1)\times 80 = \mathbf{160\ \mathrm{ms}}$ (`480 ms` faster than linear delay). Memory bandwidth becomes the bottleneck (`E06-04`): one 6-layer set is $6\times 12\times 1024^2 \approx \mathbf{75.50\ \mathrm{M}}$ params, and giving each codebook step its own linear weights multiplies reads by $8\times$:
+> **30-Second Hand Calculation & Depth Bandwidth Ledger**: At $f_r=12.5\ \mathrm{Hz}$ and $\Delta_{\mathrm{ac}}=1$, beat $t=3$ (`240 ms`) computes $\mathbf{h}_3$ and $W_3$, then runs 8 Depth micro-steps emitting $c_{3,1}$ and $c_{2,2:8}$—completing frame 1 in $(1+1)\times 80 = \mathbf{160\ \mathrm{ms}}$ (`480 ms` faster than linear delay). Memory bandwidth becomes the bottleneck (`E06-04`): one 6-layer set is $6\times 12\times 1024^2 \approx \mathbf{75.50\ \mathrm{M}}$ params, and giving each codebook step its own linear weights multiplies reads by $8\times$:
 
 | Depth Weight Design (6 Layers, $d_{\mathrm{dep}}=1024$) | Parameters | BF16 Read per `80 ms` Frame | Single-Stream Bandwidth |
 |---|---:|---:|---:|
@@ -248,10 +248,10 @@ Notably, **MoshiVis** (`2503.15633`) adds vision to frozen Moshi via a ~206M gat
 
 **Three Steps to Read Figure 20**: (1) In panel `(a)`, Flatten surges to `6,000` steps at `60 s`, whereas Delay (`757`) and Moshi (`750`) compress length `7.9×`. (2) Panel `(b)` plots quadratic attention vs. startup latency: Flatten sits atop `(80 ms, 64.0×)`, while Moshi RQ lands at `(160 ms, 1.0×)`. (3) The red callout warns that bottom-left Parallel cheats by severing intra-frame coupling; the truly viable bottom-left design is conditional Qwen3 Talker+MTP (Multi-Token Prediction, §6.3).
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en&embed=1" data-sim-title="Sim-06 Interactive Lab: Multi-Stream Delay Pattern & TMRoPE Time Alignment">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en&embed=1" data-sim-title="Lab 2 / Sim-06 Interactive Lab: Multi-Stream Delay Pattern & TMRoPE Time Alignment">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Sim-06 Interactive Lab: Multi-Stream Delay Pattern &amp; TMRoPE Time Alignment
+      Lab 2 / Sim-06 Interactive Lab: Multi-Stream Delay Pattern &amp; TMRoPE Time Alignment
       <span class="sim-embed-sub">Switch between Flatten / Parallel / Delay / RQ-Transformer and compare Qwen2.5 (40 ms) vs. Qwen3 (80 ms) 3D wall-clock grids</span>
     </div>
     <div class="sim-embed-actions">
@@ -363,7 +363,7 @@ $$
 \end{aligned} \tag{6-15}
 $$
 
-> **Symbol Gloss**: $c_t^{\mathrm{sem}}$ is frame-$t$ discrete semantic code and $\mathbf{h}_t^{\mathrm{Whisper}}$ is continuous Whisper acoustics projected by $\mathbf{W}_{\mathrm{ac}}$ into $\mathbb{R}^{d_{\mathrm{llm}}}$, combining semantic structure with ambient audio fidelity.
+> **Symbol Gloss**: $c_t^{\mathrm{sem}}$ is frame-$t$ discrete semantic code and $\mathbf{h}_t^{\mathrm{Whisper}}$ is continuous Whisper acoustics projected by $\mathbf{W}_{\mathrm{ac}}$ into $\mathbb{R}^{d_{\mathrm{llm}}}$, combining semantic structure with ambient audio fidelity. Concretely, at one `12.5 Hz` (`80 ms`) step, an integer semantic code such as `42` looks up a `3,584`-d float vector (Qwen2.5-7B hidden width), while the `1,280`-d continuous Whisper vector is linearly projected via $\mathbf{W}_{\mathrm{ac}}$ to the same `3,584`-d width and added elementwise into one frame vector without lengthening the sequence.
 
 | Dimension | GLM-4-Voice (`2412.02612`) | Step-Audio (`2502.11946`) | Kimi-Audio (`2504.18425`) |
 |---|---|---|---|
@@ -907,8 +907,6 @@ Clear status boundaries for two frequently asked vendors (as of `2026-12-25`):
 - **Anthropic Claude**: Mid-December upgrades expanded consumer and Claude Code "Talk to Claude" voice mode across 50–60 languages, yet as of `2026-12-25` the public Messages API **still has no native audio I/O endpoint** and consumer voice remains cascaded.
 - **DeepSeek**: Launched standalone official ASR/TTS utility APIs in November, yet as of `2026-12-25` **has no native DeepSeek-Omni multimodal backbone**.
 - **Retired & non-public exclusions**: Sunset Hume EVI, legacy Gemini 2.0/2.5/3.1 Previews, and private Apple AFM are omitted from the active table and archived in [`ecosystem.html`](../site_en/ecosystem.html).
-
-The single-source ecosystem slice below synchronizes the `2026-12-25` audio-visual frontier across Web and PDF builds:
 
 <!-- ECOSYSTEM_SLICE: ch06 max=5 -->
 

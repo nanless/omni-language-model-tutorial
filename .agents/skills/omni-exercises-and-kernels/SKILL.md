@@ -5,17 +5,18 @@ description: >-
   teaching kernels (58 core/*.py modules), 23 cli_runner.py suites, 338 textbook
   exercises plus 4 CLI-only extensions, io_contracts.py, and non-circular
   verification oracles. Activate when editing chapter kernels, CLI runners,
-  exercise outputs, or numeric and transfer checks.
+  exercise outputs, or numeric and transfer checks. Do not use for browser
+  labs, figure layouts, or release packaging.
 ---
 
 # Omni Exercises & Zero-GPU Kernels Runbook
 
-Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), `codes/chapters/ch00/io_contracts.py`, and manifest-anchored textbook exercises (baseline **338** stably numbered textbook exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows in `scripts/review_exercises.py`; `min_exercises: 330` in `scripts/book_manifest.json` remains active in `scripts/quality_check.py` alongside exact 1:1 matching against `scripts/book_manifest.json` and live `<a id="eNN-MM">` anchors). Appendix B decouples its 12 textbook exercises (`--exercise E22-01..12`) from its 8 triage cards (`--triage-card C01..C08`).
+Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), `codes/chapters/ch00/io_contracts.py`, and manifest-anchored textbook exercises (baseline **338** stably numbered textbook exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows in `scripts/review_exercises.py`; `min_exercises: 338` in `scripts/book_manifest.json` remains active in `scripts/quality_check.py` alongside exact 1:1 matching against `scripts/book_manifest.json` and live `<a id="eNN-MM">` anchors). Appendix B decouples its 12 textbook exercises (`--exercise E22-01..12`) from its 8 triage cards (`--triage-card C01..C08`).
 
 ## 1. Inventory, Manifest Routing (`omni_lab.py`) & Architecture
 
 - Authoritative math lives in `codes/chapters/{ch00..ch19,appendix_a..c}/core/*.py`; each chapter exposes one runner (`chapter00_exercises.py`, `chapterNN_experiments.py`, or `verify_*.py`) built on `codes/chapters/ch00/cli_runner.py`.
-- **Unified semantic CLI routing (`omni_lab.py`)**: because 14 of 20 chapter code directories preserve pre-renumbering compatibility paths (`codes/chapters/ch*/` — notably **`ch12` and `ch13` both route to `code_pkg: ch10`** under `codes/chapters/ch10/`), do NOT physically rename those packages or assume a 1:1 `chNN -> codes/chapters/chNN` directory mapping. Instead, expose and route modern chapter/exercise IDs (`ch04 E04-01`, etc.) through `omni_lab.py` (under `scripts/`) backed by `scripts/book_manifest.json` (`code_pkg`), while keeping all `student/stubs.py`, CLI banners, and `--guide` labels aligned with current 26-chapter numbering.
+- **Unified semantic CLI routing (`omni_lab.py`)**: because 15 of 20 numbered chapters (`ch01..ch20`) preserve pre-renumbering compatibility paths (`codes/chapters/ch*/` — notably **`ch12` and `ch13` both route to `code_pkg: ch10`** under `codes/chapters/ch10/`), do NOT physically rename those packages or assume a 1:1 `chNN -> codes/chapters/chNN` directory mapping. Instead, expose and route modern chapter/exercise IDs (`ch04 E04-01`, etc.) through `omni_lab.py` (under `scripts/`) backed by `scripts/book_manifest.json` (`code_pkg`), while keeping all `student/stubs.py`, CLI banners, and `--guide` labels aligned with current 26-chapter numbering.
 - Shared strict JSON serialization, finite-float validation, and safe file writes live in `codes/chapters/ch00/io_contracts.py` (`strict_json_loads`, `write_json_report`).
 - Edit only the single canonical implementation in `core/*.py`—never duplicate kernel math inside figure scripts, audio generators, or test fixtures.
 - Interactive curriculum verifier: `scripts/learning_path.py` runs the 4-station interactive CLI verifier backed by `tests/test_learning_path.py`.
@@ -27,7 +28,7 @@ Every chapter CLI runner MUST satisfy all five invariants:
 - **Bilingual listing**: `--list` renders ZH cards; `--list --lang en` MUST emit **0 CJK characters** (enforced across all 23 suites by `tests/test_pedagogical_guardrails.py`).
 - **Traced & structured execution**: support `--exercise <ID> --trace` and `--json --lang en`. JSON output MUST preserve the exact registered `specs` key order and serialize strictly with `allow_nan=False` (finite values only).
 - **Zero-GPU & pure scientific stack**: use pure NumPy and the Python standard library only inside `.venv`, with fixed deterministic seeds so outputs are bit-reproducible across CPU platforms.
-- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **820**-test (**79**-suite) unittest run and portable CI remain fast offline.
+- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **840**-test (**80**-suite) unittest run and portable CI remain fast offline.
 - **Anchor & catalog parity**: every textbook `<a id="eNN-MM">` anchor in `chapters/*.md` and `chapters_en/*.md` MUST map 1:1 through `spec.textbook_ids` in `scripts/check_exercise_catalog.py`.
 - **Student fill-in workbench (`--mode {ref,student}`, `--check-student`, `--param KEY=VAL`)**: `codes/chapters/ch00/cli_runner.py` remains stdlib-only and defaults to `--mode ref`. Across `codes/chapters/chNN/student/stubs.py`, `--mode student --check-student` MUST exit `1` on incomplete/mismatching stubs with **zero oracle numeric leakage**, and `--param KEY=VAL` overrides must reject invalid keys or out-of-range values with exit code `2`.
 

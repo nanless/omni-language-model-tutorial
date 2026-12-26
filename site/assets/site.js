@@ -2,11 +2,13 @@
    omni-language-model-tutorial — Core Course Site Runtime
    - Strict escHtml() / fmtRich() isolation (never swallows <BOS>/<0>/<1>)
    - Dark mode & Beginner/Full mode toggles (localStorage persisted)
-   - All-path ensureArchiveOpenForTarget(el) + MathJax relayout
+   - All-path ensureArchiveOpenForTarget(el) + serialized MathJax relayout +
+     fitWideDisplayMath() + beforeprint/afterprint disclosure & math handling
+   - Canonical cross-language #hash preservation across language switchers
    - Interactive Canvas Waveform Audio Player (60fps rAF, readyState=0 seek,
      global mutex, 0.75x/1x/1.25x speed, Left/Right seek, file:// notice)
    - Inline Glossary & Symbol Hover/Click Tooltip
-   - Click-to-Activate Micro-Simulator (?embed=1) + On-This-Page TOC ScrollSpy
+   - Click-to-Activate Micro-Simulator (?embed=1) + Controls & Mobile Drawer
    ========================================================================== */
 (function (root) {
   "use strict";
@@ -14,6 +16,9 @@
   var IS_EN = /^en/i.test(document.documentElement.lang || "");
   var THEME_KEY = "omni_tutorial_theme";
   var BEGINNER_KEY = "omni_tutorial_beginner";
+  var CANONICAL_CROSS_LANG_HASH_RE =
+    /^#(?:sec-[A-Za-z0-9_-]+|eq-[A-Za-z0-9_-]+|fig-[A-Za-z0-9_-]+|e\d{2}[a-z]?-\d{2}|tab-[A-Za-z0-9_-]+|gl-[A-Za-z0-9_-]+|sym-[A-Za-z0-9_-]+|col-[A-Za-z0-9_-]+|course-[A-Za-z0-9_-]+|audio-assets|main-content)$/i;
+  root.__omniAudioExclusiveBound = true;
 
   /* ---------------- 1. Safe Escaping & Rich Formatting ---------------- */
 
@@ -178,7 +183,7 @@
       : (targetOpen ? "已展开本页全部推导与折叠块" : "已收起本页全部推导与折叠块"));
   }
 
-  /* ---------------- 3. All-Path ensureArchiveOpenForTarget + MathJax Reflow ---------------- */
+  /* ---------------- 3. All-Path ensureArchiveOpenForTarget + MathJax Reflow + Wide Math Fit ---------------- */
 
   var mathReflowChain = Promise.resolve();
   var mathPendingScopes = [];
@@ -187,10 +192,250 @@
   var mathStartupSettled = false;
   var mathStartupWatched = false;
 
-  function runFitWideDisplayMath() {
-    if (typeof window.fitWideDisplayMath === "function") {
-      try { window.fitWideDisplayMath(); } catch (_e) {}
+  var MATH_FIT_MIN_SCALE = 0.76;
+  var MATH_FIT_TARGET_TAG_GAP_PX = 16;
+  var MATH_FIT_MIN_TAG_GAP_PX = 14;
+  var mathFitScheduled = false;
+  var mathFitPrinting = false;
+
+  function syncMathScrollHint(container) {
+    var atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    var worst = null;
+    var lblSvgs = svg.querySelectorAll('svg[data-labels="true"]');
+    for (var i = 0; i < lblSvgs.length; i++) {
+      var lblSvg = lblSvgs[i];
+      var parentG = lblSvg.parentElement;
+      var tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      var bodyRect = tblSvg.getBoundingClientRect();
+      var labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      var gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = { tblSvg: tblSvg, lblSvg: lblSvg, bodyRect: bodyRect, labelRect: labelRect, gap: gap };
+      }
     }
+    if (worst) return worst;
+    var rows = svg.querySelectorAll('g[data-mml-node="mlabeledtr"]');
+    for (var r = 0; r < rows.length; r++) {
+      var children = Array.prototype.slice.call(rows[r].children);
+      var rects = [];
+      for (var c = 0; c < children.length; c++) {
+        if (children[c].getAttribute("data-mml-node") !== "mtd") continue;
+        var rect = children[c].getBoundingClientRect();
+        if (rect.width > 0) rects.push(rect);
+      }
+      if (rects.length < 2) continue;
+      rects.sort(function (a, b) { return a.left - b.left; });
+      var lRect = rects[rects.length - 1];
+      var bodyLeft = Infinity;
+      var bodyRight = -Infinity;
+      for (var bIdx = 0; bIdx < rects.length - 1; bIdx++) {
+        if (rects[bIdx].left < bodyLeft) bodyLeft = rects[bIdx].left;
+        if (rects[bIdx].right > bodyRight) bodyRight = rects[bIdx].right;
+      }
+      var bRect = { left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft };
+      var rowGap = lRect.left - bRect.right;
+      if (!worst || rowGap < worst.gap) {
+        worst = { tblSvg: null, lblSvg: null, bodyRect: bRect, labelRect: lRect, gap: rowGap };
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    var tblSvgs = svg.querySelectorAll('svg[data-table="true"]');
+    for (var i = 0; i < tblSvgs.length; i++) {
+      if (tblSvgs[i].dataset.origViewBox) {
+        tblSvgs[i].setAttribute("viewBox", tblSvgs[i].dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    var vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    var parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(function (v) { return !Number.isFinite(v); }) || parts[3] <= 0) {
+      return false;
+    }
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    var unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (mathFitPrinting) return 0;
+    var containers = Array.prototype.slice.call(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    var items = [];
+    for (var i = 0; i < containers.length; i++) {
+      var c = containers[i];
+      var svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      var anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({ c: c, svg: svg });
+    }
+    if (!items.length) return 0;
+
+    var plans = [];
+    var labeledItems = [];
+    for (var j = 0; j < items.length; j++) {
+      var item = items[j];
+      var cs = getComputedStyle(item.c);
+      var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      var availW = item.c.clientWidth - padX;
+      if (availW <= 40) continue;
+      var labeled = measureLabeledEquation(item.svg);
+      if (labeled) {
+        var outerR = item.svg.getBoundingClientRect();
+        var effW = Math.min(availW, outerR.width || availW);
+        var leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < MATH_FIT_TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          item.c.scrollWidth > item.c.clientWidth + 2
+        ) {
+          var neededW = Math.max(
+            outerR.width,
+            item.c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX)
+          );
+          var rawScale = (availW - 6) / Math.max(neededW, 1);
+          var scale = Math.max(MATH_FIT_MIN_SCALE, Math.min(1, rawScale));
+          plans.push({ c: item.c, svg: item.svg, scale: scale, availW: availW, isLabeled: true });
+          labeledItems.push({ c: item.c, svg: item.svg, scale: scale, availW: availW });
+        }
+        continue;
+      }
+      var naturalW = item.svg.getBoundingClientRect().width;
+      for (var ch = 0; ch < item.svg.children.length; ch++) {
+        var cw = item.svg.children[ch].getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        var plainScale = Math.max(MATH_FIT_MIN_SCALE, Math.min(1, (availW - 4) / naturalW));
+        plans.push({ c: item.c, svg: item.svg, scale: plainScale, availW: availW, isLabeled: false });
+      }
+    }
+
+    for (var p = 0; p < plans.length; p++) {
+      plans[p].c.style.setProperty("font-size", (plans[p].scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (var l = 0; l < labeledItems.length; l++) {
+      var lItem = labeledItems[l];
+      var lScale = lItem.scale;
+      for (var pass = 0; pass < 2; pass++) {
+        var afterOuter = lItem.svg.getBoundingClientRect();
+        var after = measureLabeledEquation(lItem.svg);
+        if (!after) break;
+        var afterLeft = after.bodyRect.left - afterOuter.left;
+        var afterOverflow = afterOuter.width > lItem.availW + 1 || lItem.c.scrollWidth > lItem.c.clientWidth + 2;
+        if (after.gap >= MATH_FIT_MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (lScale > MATH_FIT_MIN_SCALE) {
+          var denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          var targetSpan = afterOverflow ? (lItem.availW - 6) : (lItem.availW - 2 * MATH_FIT_TARGET_TAG_GAP_PX);
+          var ratio = targetSpan / denom;
+          var nextScale = Math.max(MATH_FIT_MIN_SCALE, Math.min(lScale - 0.01, lScale * ratio));
+          if (nextScale < lScale - 0.001) {
+            lScale = nextScale;
+            lItem.c.style.setProperty("font-size", (lScale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      var floorOuter = lItem.svg.getBoundingClientRect();
+      var floorPair = measureLabeledEquation(lItem.svg);
+      if (floorPair && floorPair.gap < MATH_FIT_MIN_TAG_GAP_PX) {
+        var leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        var asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          var shiftPx = Math.min(MATH_FIT_TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          var minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            lItem.svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (var s = 0; s < items.length; s++) {
+      var eqC = items[s].c;
+      var eqSvg = items[s].svg;
+      var eqAnchor = eqC.closest(".equation-anchor");
+      var pair = eqAnchor && measureLabeledEquation(eqSvg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(eqAnchor.id)) continue;
+      var width = eqC.clientWidth;
+      if (width < 48 || eqC.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      var oldWidth = eqSvg.style.width;
+      var oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(eqSvg);
+      eqAnchor.dataset.stackedTag = "(" + eqAnchor.id.slice(3) + ")";
+      eqSvg.style.width = (width - 6) + "px";
+      var box = pair.tblSvg.getBoundingClientRect();
+      var bounds = eqC.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete eqAnchor.dataset.stackedTag;
+        eqSvg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
+
+    for (var k = 0; k < items.length; k++) {
+      var cont = items[k].c;
+      if (cont.scrollWidth > cont.clientWidth + 2) {
+        cont.classList.add("math-scrollable");
+        if (!cont.hasAttribute("tabindex")) cont.setAttribute("tabindex", "0");
+        if (!cont.dataset.mathScrollBound) {
+          cont.dataset.mathScrollBound = "1";
+          (function (el) {
+            el.addEventListener("scroll", function () { syncMathScrollHint(el); }, { passive: true });
+          })(cont);
+        }
+        syncMathScrollHint(cont);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFitWideDisplayMath() {
+    if (mathFitScheduled || mathFitPrinting) return;
+    mathFitScheduled = true;
+    requestAnimationFrame(function () {
+      mathFitScheduled = false;
+      if (!mathFitPrinting) fitWideDisplayMath();
+    });
+  }
+
+  function runFitWideDisplayMath() {
+    try { fitWideDisplayMath(); } catch (_e) {}
   }
 
   function hasUnrenderedMath(scopeEl) {
@@ -242,6 +487,8 @@
         mathStartupSettled = true;
         if (mathPendingFull || mathPendingScopes.length) {
           scheduleMathReflowFlush();
+        } else {
+          scheduleFitWideDisplayMath();
         }
       };
       mjx.startup.promise.then(onSettled, onSettled);
@@ -369,14 +616,83 @@
     return true;
   }
 
+  function getCanonicalCrossLangHash() {
+    var raw = window.location.hash || "";
+    if (!raw || raw.length <= 1) return "";
+    var decoded = raw;
+    try { decoded = "#" + decodeURIComponent(raw.slice(1)); } catch (_e) {}
+    return CANONICAL_CROSS_LANG_HASH_RE.test(decoded) ? ("#" + encodeURIComponent(decoded.slice(1))) : "";
+  }
+
+  function syncCrossLangLinks() {
+    var safeHash = getCanonicalCrossLangHash();
+    var links = document.querySelectorAll(
+      ".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang], a.topnav-lang, a.course-lang"
+    );
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      var base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#")[0];
+      if (!base || base.charAt(0) === "#" || !isSafeHref(base)) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", safeHash ? (base + safeHash) : base);
+    }
+  }
+
+  function bindPrintAndMathFit() {
+    window.addEventListener("resize", scheduleFitWideDisplayMath);
+    if (document.fonts && typeof document.fonts.addEventListener === "function") {
+      document.fonts.addEventListener("loadingdone", scheduleFitWideDisplayMath);
+    }
+    window.addEventListener("beforeprint", function () {
+      mathFitPrinting = true;
+      document.querySelectorAll('mjx-container[display="true"]').forEach(function (c) {
+        c.style.removeProperty("font-size");
+        var anchor = c.closest(".equation-anchor");
+        if (anchor) delete anchor.dataset.stackedTag;
+        var svg = c.querySelector(":scope > svg");
+        if (svg) {
+          svg.style.removeProperty("width");
+          restoreLabeledViewBoxes(svg);
+        }
+        c.classList.remove("math-scrollable", "math-scrolled-end");
+      });
+      if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+        document.querySelectorAll("details:not(.sidebar-drawer):not(.topnav-dropdown)").forEach(function (d) {
+          if (!d.open) {
+            d.dataset.omniPrintOpened = "1";
+            d.open = true;
+          }
+        });
+      }
+    });
+    window.addEventListener("afterprint", function () {
+      mathFitPrinting = false;
+      if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+        document.querySelectorAll('details[data-omni-print-opened="1"]').forEach(function (d) {
+          d.open = false;
+          delete d.dataset.omniPrintOpened;
+        });
+      }
+      scheduleFitWideDisplayMath();
+    });
+  }
+
   function bindAnchorNavigation() {
     var handleHash = function () {
+      syncCrossLangLinks();
       var target = getHashTarget(window.location.hash);
       if (target) ensureArchiveOpenForTarget(target);
     };
     handleHash();
     window.addEventListener("hashchange", handleHash);
     document.addEventListener("click", function (e) {
+      var langLink = e.target && e.target.closest
+        ? e.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang], a.topnav-lang[hreflang], a.topnav-lang, a.course-lang")
+        : null;
+      if (langLink) {
+        syncCrossLangLinks();
+        return;
+      }
       var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
       if (!a) return;
       var href = a.getAttribute("href");
@@ -744,6 +1060,19 @@
     var audios = document.querySelectorAll("audio");
     if (!audios.length) return;
 
+    if (!document._omniAudioPlayMutexBound) {
+      document._omniAudioPlayMutexBound = true;
+      document.addEventListener("play", function (e) {
+        var target = e.target;
+        if (!target || target.tagName !== "AUDIO") return;
+        document.querySelectorAll("audio").forEach(function (other) {
+          if (other !== target && !other.paused) {
+            try { other.pause(); } catch (_e) {}
+          }
+        });
+      }, true);
+    }
+
     if (window.location.protocol === "file:" && !document.querySelector(".awp-file-warn")) {
       var warn = document.createElement("div");
       warn.className = "awp-file-warn";
@@ -994,6 +1323,17 @@
   /* ---------------- 6. Click-to-Activate Micro-Simulators ---------------- */
 
   var simHeightListenerBound = false;
+  var simResizeTimer = null;
+
+  function requestOpenSimHeights() {
+    document.querySelectorAll(".sim-embed-card.is-active .sim-embed-iframe").forEach(function (iframe) {
+      try {
+        if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: "omni-request-height" }, "*");
+        }
+      } catch (_e) {}
+    });
+  }
 
   function initSimEmbeds() {
     if (!simHeightListenerBound) {
@@ -1006,11 +1346,15 @@
         var frames = document.querySelectorAll(".sim-embed-iframe");
         for (var i = 0; i < frames.length; i++) {
           if (frames[i].contentWindow === e.source) {
-            var clamped = Math.min(Math.max(460, Math.ceil(h) + 16), 2800);
+            var clamped = Math.min(Math.max(460, Math.ceil(h) + 24), 8000);
             frames[i].style.height = clamped + "px";
             break;
           }
         }
+      });
+      window.addEventListener("resize", function () {
+        clearTimeout(simResizeTimer);
+        simResizeTimer = setTimeout(requestOpenSimHeights, 150);
       });
     }
 
@@ -1021,7 +1365,8 @@
       btn.addEventListener("click", function () {
         var active = card.classList.toggle("is-active");
         if (active) {
-          if (!stage.querySelector("iframe")) {
+          var existingIframe = stage.querySelector("iframe");
+          if (!existingIframe) {
             var rawSrc = card.dataset.simSrc || "";
             if (!isSafeHref(rawSrc)) return;
             var sep = rawSrc.indexOf("?") === -1 ? "?" : "&";
@@ -1045,6 +1390,12 @@
             });
             iframe.src = src;
             stage.appendChild(iframe);
+          } else {
+            try {
+              if (existingIframe.contentWindow) {
+                existingIframe.contentWindow.postMessage({ type: "omni-request-height" }, "*");
+              }
+            } catch (_e) {}
           }
           btn.textContent = IS_EN ? "Collapse Simulator" : "收起微模拟器";
           btn.setAttribute("aria-expanded", "true");
@@ -1056,9 +1407,9 @@
     });
   }
 
-  /* ---------------- 7. Right On-This-Page TOC ScrollSpy & Mobile Drawer ---------------- */
+  /* ---------------- 7. Topbar Controls & Mobile Drawer ---------------- */
 
-  function initPageTocAndControls() {
+  function initSiteControls() {
     // Bind topbar controls
     document.querySelectorAll("[data-toggle-theme]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1129,44 +1480,6 @@
         document.querySelectorAll("details.topnav-dropdown[open]").forEach(function (m) { m.open = false; });
       }
     });
-
-    // Populate or bind Right On-This-Page TOC ScrollSpy
-    var tocNav = document.querySelector(".page-toc");
-    var mainEl = document.querySelector("#main-content, .main");
-    if (tocNav && mainEl) {
-      var list = tocNav.querySelector(".page-toc-list");
-      var headings = mainEl.querySelectorAll("h2[id], h3[id]");
-      if (list && !list.children.length && headings.length) {
-        var frag = document.createDocumentFragment();
-        headings.forEach(function (h) {
-          var li = document.createElement("li");
-          var a = document.createElement("a");
-          a.className = "page-toc-link toc-lvl-" + (h.tagName === "H3" ? "3" : "2");
-          a.href = "#" + h.id;
-          a.textContent = (h.textContent || "").trim();
-          li.appendChild(a);
-          frag.appendChild(li);
-        });
-        list.appendChild(frag);
-      }
-      var tocLinks = Array.prototype.slice.call(tocNav.querySelectorAll(".page-toc-link"));
-      if (tocLinks.length && typeof IntersectionObserver === "function") {
-        var byId = Object.create(null);
-        tocLinks.forEach(function (a) {
-          var id = (a.getAttribute("href") || "").replace(/^#/, "");
-          if (id) byId[id] = a;
-        });
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) {
-            if (en.isIntersecting && byId[en.target.id]) {
-              tocLinks.forEach(function (a) { a.classList.remove("active"); });
-              byId[en.target.id].classList.add("active");
-            }
-          });
-        }, { rootMargin: "-12% 0px -75% 0px", threshold: 0 });
-        headings.forEach(function (h) { io.observe(h); });
-      }
-    }
   }
 
   /* ---------------- Boot ---------------- */
@@ -1181,8 +1494,11 @@
     applyTheme(savedTheme, false);
     applyBeginnerMode(savedBeginner, false);
 
-    initPageTocAndControls();
-    watchMathStartup();
+    initSiteControls();
+    bindPrintAndMathFit();
+    if (!watchMathStartup()) {
+      scheduleFitWideDisplayMath();
+    }
     bindAnchorNavigation();
     initAudioPlayers();
     initGlossaryTooltips();
@@ -1196,6 +1512,7 @@
     applyTheme: applyTheme,
     applyBeginnerMode: applyBeginnerMode,
     togglePageProofs: togglePageProofs,
+    fitWideDisplayMath: fitWideDisplayMath,
     ensureArchiveOpenForTarget: ensureArchiveOpenForTarget,
     jumpTo: jumpToTarget,
     pauseAllAudio: function () { pauseAllAudioExcept(null); },
@@ -1203,6 +1520,7 @@
   };
   root.escHtml = root.escHtml || escHtml;
   root.fmtRich = root.fmtRich || fmtRich;
+  root.fitWideDisplayMath = fitWideDisplayMath;
   root.ensureArchiveOpenForTarget = root.ensureArchiveOpenForTarget || ensureArchiveOpenForTarget;
 
   if (document.readyState === "loading") {

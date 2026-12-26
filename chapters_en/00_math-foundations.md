@@ -452,13 +452,19 @@ Chopping a waveform abruptly with a rectangular window creates sharp cliffs at b
 
 *Figure 89 Reading Guide: What to look for—three panels compare the time–frequency tiles carved by short ($5\ \mathrm{ms}$), standard ($25\ \mathrm{ms}$), and long ($64\ \mathrm{ms}$) windows; Axes—horizontal shows time resolution and vertical shows frequency resolution, with single-tile area locked by the uncertainty floor; Claim verified—no single window resolves both sharp transients and tight harmonics simultaneously, explaining why ASR favors $25\ \mathrm{ms}$ while vocoders require multi-resolution STFT losses.*
 
-To invert an STFT back to a waveform (`torch.istft` or Griffin–Lim), why multiply by $w[m]$ a **second time** during synthesis (forming $w^2[m]$) and overlap-add (**Weighted Overlap-Add, WOLA**), instead of simply dividing out the analysis window $w[m]$? First, a Hann window hits `0` at its endpoints, so direct division would explode by dividing by zero. Second, when a neural network edits a spectrogram, adjacent reconstructed frames no longer match seamlessly; multiplying by the window again fades each frame smoothly in and out to prevent audible clicks. The sliding overlap pattern looks like this (each block marks length $N_{\mathrm{win}}/4$):
+To invert an STFT back to a waveform (`torch.istft` or Griffin–Lim), why multiply by $w[m]$ a **second time** during synthesis (forming $w^2[m]$) and overlap-add (**Weighted Overlap-Add, WOLA**), instead of simply dividing out the analysis window $w[m]$? First, a Hann window hits `0` at its endpoints, so direct division would explode by dividing by zero. Second, when a neural network edits a spectrogram, adjacent reconstructed frames no longer match seamlessly; multiplying by the window again fades each frame smoothly in and out to prevent audible clicks. The sliding overlap pattern looks like this (each 8-slot frame represents $N_{\mathrm{win}}$, so every 2 slots equal $N_{\mathrm{win}}/4$):
 
 ```text
-50% overlap (H = N_win/2): Frame0 [====]       Frame2 [====]     (2 frames overlap, W_2 ripples)
-                               Frame1 [====]       Frame3 [====]
-75% overlap (H = N_win/4): Frame0 [====]   Frame1 [====]         (4 frames overlap, W_2 = 1.5)
-                             Frame2 [====]   Frame3 [====]
+50% overlap (H = N_win/2, shift 4 slots; 2 frames overlap, W_2 ripples):
+  Frame 0  [========]
+  Frame 1      [========]
+  Frame 2          [========]
+  Frame 3              [========]
+75% overlap (H = N_win/4, shift 2 slots; 4 frames overlap, W_2 = 1.5):
+  Frame 0  [========]
+  Frame 1    [========]
+  Frame 2      [========]
+  Frame 3        [========]
 ```
 
 Lossless waveform recovery therefore hinges on the **squared-window sum envelope** $W_2[n]$:
@@ -805,7 +811,7 @@ Because $\det(\mathbf{R}_{\Theta, m}^{(i)}) = \cos^2(m\theta_i) + \sin^2(m\theta
 
 > **Interactive Micro-Simulator**: The embedded pure-browser math kernel below lets you verify this chapter's three hardest concepts offline. Try two quick checks: (1) in the sampling panel, drag the input sine frequency past $f_s / 2$ and watch the FFT peak reflect across the Nyquist mirror back into low frequencies; (2) in the STFT and RoPE panels, slide the window from $4\ \mathrm{ms}$ (`64` samples) to $64\ \mathrm{ms}$ (`1024` samples) to see transient vs. harmonic sharpness trade off, then shift $(m, n)$ together and verify that the RoPE relative angle $(n-m)\theta_i$ and dot product remain constant.
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1&lang=en" data-sim-title="Ch00 Interactive Math Lab: Sampling Aliasing FFT · STFT Window Trade-Off · RoPE Complex Rotation">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1&lang=en" data-sim-title="Sim-01 Math Kernel Lab: Sampling Aliasing FFT · STFT Window Trade-Off · RoPE Complex Rotation">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Interactive Micro-Simulator: Sim-01 Math Kernel Lab — Sampling Aliasing FFT · STFT Window Trade-Off · RoPE Complex Rotation

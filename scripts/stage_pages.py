@@ -81,6 +81,30 @@ body {
   color: #B8B09E;
   user-select: none;
 }
+.guide-theme-btn {
+  margin-left: auto;
+  padding: 0.22rem 0.62rem;
+  border-radius: 5px;
+  border: 1px solid #B8B09E;
+  background: #FFFFFF;
+  color: #333E4A;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.guide-theme-btn:hover {
+  border-color: #1C4A86;
+  color: #1C4A86;
+  background: #E9F0FA;
+}
+.guide-theme-btn[aria-pressed="true"] {
+  background: #14191F;
+  color: #F6F4EE;
+  border-color: #14191F;
+}
 main.main {
   width: min(920px, calc(100% - 1.25rem));
   max-width: 920px;
@@ -131,6 +155,21 @@ html[data-theme="dark"] .guide-topbar a.guide-home:hover {
 html[data-theme="dark"] .guide-sep {
   color: #4E5B6B;
 }
+html[data-theme="dark"] .guide-theme-btn {
+  background: #171D25;
+  color: #C8D1DC;
+  border-color: #3E4B5B;
+}
+html[data-theme="dark"] .guide-theme-btn:hover {
+  border-color: #79AEF2;
+  color: #79AEF2;
+  background: rgba(121, 174, 242, 0.16);
+}
+html[data-theme="dark"] .guide-theme-btn[aria-pressed="true"] {
+  background: #EAE6DC;
+  color: #101419;
+  border-color: #EAE6DC;
+}
 html[data-theme="dark"] main.main {
   background: #171D25;
   border-color: #2A333E;
@@ -177,6 +216,7 @@ GUIDE_TOPBAR_HTML = (
     '<a href="../site/glossary.html">术语词典</a>'
     '<span class="guide-sep" aria-hidden="true">|</span>'
     '<a href="../site/ecosystem.html">生态看板</a>'
+    '<button type="button" class="guide-theme-btn" data-guide-theme-toggle aria-pressed="false">暗黑</button>'
     '</nav>'
     '</header>'
 )
@@ -191,8 +231,29 @@ GUIDE_TOPBAR_HTML_EN = (
     '<a href="../site_en/glossary.html">Glossary</a>'
     '<span class="guide-sep" aria-hidden="true">|</span>'
     '<a href="../site_en/ecosystem.html">Ecosystem</a>'
+    '<button type="button" class="guide-theme-btn" data-guide-theme-toggle aria-pressed="false">Dark</button>'
     '</nav>'
     '</header>'
+)
+
+GUIDE_THEME_TOGGLE_SCRIPT = (
+    "<script>(function(){"
+    "var btn=document.querySelector('[data-guide-theme-toggle]');"
+    "if(!btn)return;"
+    "var isEn=/^en/i.test(document.documentElement.lang||'');"
+    "function sync(t){"
+    "var dark=t==='dark';"
+    "document.documentElement.dataset.theme=dark?'dark':'light';"
+    "btn.setAttribute('aria-pressed',String(dark));"
+    "btn.textContent=isEn?(dark?'Light':'Dark'):(dark?'浅色':'暗黑');"
+    "}"
+    "sync(document.documentElement.dataset.theme==='dark'?'dark':'light');"
+    "btn.addEventListener('click',function(){"
+    "var next=document.documentElement.dataset.theme==='dark'?'light':'dark';"
+    "try{localStorage.setItem('omni_tutorial_theme',next);}catch(e){}"
+    "sync(next);"
+    "});"
+    "})();</script>"
 )
 
 ROOT_INDEX_HTML = (
@@ -350,6 +411,44 @@ def rewrite_guide_body(body: str) -> str:
     return body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
 
 
+def render_guide_html(
+    stem: str,
+    *,
+    base_dir: Path = ROOT,
+    strict_evidence_search: bool = True,
+) -> str:
+    """Render one of the 8 docs/*.md guides into standalone HTML (shared by stage_pages and serve_site)."""
+    if stem not in GUIDES:
+        raise KeyError(f"Unknown guide stem: {stem}")
+    language, title = GUIDES[stem]
+    from scripts.build_site import SITE_CSS, enhance_tables, render_markdown
+
+    md_path = base_dir / "docs" / f"{stem}.md"
+    body = render_markdown(md_path.read_text(encoding="utf-8"))
+    body = enhance_tables(rewrite_guide_body(body), english=(language == "en"))
+    if stem == "evidence-review":
+        from scripts.evidence_search import index_rows, render_search
+        if strict_evidence_search:
+            body = render_search(index_rows()) + body
+        else:
+            try:
+                body = render_search(index_rows()) + body
+            except Exception:
+                pass
+    return (
+        f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{title}</title>' + THEME_INIT_SCRIPT
+        + '<style>' + SITE_CSS + GUIDE_CHROME_CSS + '</style>'
+        '<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]}}</script>'
+        '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script></head><body>'
+        + (GUIDE_TOPBAR_HTML_EN if language == "en" else GUIDE_TOPBAR_HTML)
+        + '<main class="main">' + guide_links(body) + '</main>'
+        + GUIDE_THEME_TOGGLE_SCRIPT
+        + '</body></html>'
+    )
+
+
 def stage(directory: Path) -> None:
     if directory.exists() and any(directory.iterdir()):
         raise ValueError(f"Choose an empty staging directory: {directory}")
@@ -412,22 +511,10 @@ def stage(directory: Path) -> None:
         shutil.copy2(ROOT / audio / name, directory / audio / name)
 
     # Keep Markdown sources alongside the readable, fully local lesson pages.
-    from scripts.build_site import SITE_CSS, enhance_tables, render_markdown
-    for stem, (language, title) in GUIDES.items():
-        body = render_markdown((directory / "docs" / (stem + ".md")).read_text(encoding="utf-8"))
-        body = enhance_tables(rewrite_guide_body(body), english=(language == "en"))
-        if stem == "evidence-review":
-            from scripts.evidence_search import index_rows, render_search
-            body = render_search(index_rows()) + body
-        (directory / "docs" / (stem + ".html")).write_text(
-            f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{title}</title>' + THEME_INIT_SCRIPT
-            + '<style>' + SITE_CSS + GUIDE_CHROME_CSS + '</style>'
-            '<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]}}</script>'
-            '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script></head><body>'
-            + (GUIDE_TOPBAR_HTML_EN if language == "en" else GUIDE_TOPBAR_HTML)
-            + '<main class="main">' + guide_links(body) + '</main></body></html>', encoding="utf-8")
+    for stem in GUIDES:
+        (directory / "docs" / f"{stem}.html").write_text(
+            render_guide_html(stem, base_dir=directory), encoding="utf-8"
+        )
     for site in ("site", "site_en"):
         for f in (directory / site).rglob("*.html"):
             data = f.read_text(encoding="utf-8")

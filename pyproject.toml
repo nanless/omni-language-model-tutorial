@@ -77,4 +77,5 @@ scripts = [
   "verify_site_browser.mjs",
   "course_home/*",
   "course_home_en/*",
+  "vendor/mathjax-3.2.2/**",
 ]

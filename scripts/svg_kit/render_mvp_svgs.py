@@ -815,8 +815,8 @@ def build_ch03_low_fps_cliff() -> tuple[str, SvgCanvas]:
 def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
     # Formula banner at top of right panel
     c.rect(x, y, w, 38, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.1, rx=5)
-    c.text(x + w / 2.0, y + 12, "S_t = α_t·S_{t-1} + β_t·(v_t - α_t·S_{t-1}k_t)·k_t^T", size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(x + w / 2.0, y + 28, "直觉三步：按标签 k_t 查旧字 → 算(新字 - 旧字)差额 → 原地擦旧写新，显存恒定 O(1)", size=9.8, fill=PALETTE["ink_2"], anchor="middle")
+    c.text(x + w / 2.0, y + 12, "S_t = α_t·S_{t-1} + β_t·(v_t - α_t·S_{t-1}k_t)·k_t^T", size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+    c.text(x + w / 2.0, y + 28, "直觉三步：按标签 k_t 查旧字 → 算(新字 - 旧字)差额 → 原地擦旧写新，显存恒定 O(1)", size=9.8, fill=PALETTE["ink_2"], anchor="middle", math_sub_sup=True)
 
     # 3-Step numeric walkthrough on 2x2 magnetic blackboard (Slot 1: Beijing -> Shanghai; Slot 2: Tomorrow untouched!)
     step_y = y + 48
@@ -827,7 +827,7 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     # Step 1: Old blackboard S_{t-1}
     x1 = x
     c.rect(x1, step_y, bw, step_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
-    c.text(x1 + bw / 2.0, step_y + 15, "① 旧黑板 S_{t-1}", size=11.0, fill=PALETTE["ink"], weight=700, anchor="middle")
+    c.text(x1 + bw / 2.0, step_y + 15, "① 旧黑板 S_{t-1}", size=11.0, fill=PALETTE["ink"], weight=700, anchor="middle", math_sub_sup=True)
     # 2x2 grid
     gx1 = x1 + (bw - 144) / 2.0
     svg_grid_cells(
@@ -841,7 +841,7 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     )
     c.text(gx1 + 35, step_y + 100, "槽1:北京", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
     c.text(gx1 + 109, step_y + 100, "槽2:明天", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
-    c.text(x1 + bw / 2.0, step_y + 120, "固定 d_v × d_k 矩阵", size=9.2, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+    c.text(x1 + bw / 2.0, step_y + 120, "固定 d_v × d_k 矩阵", size=9.2, fill=PALETTE["ink_3"], anchor="middle", mono=True, math_sub_sup=True)
 
     # Arrow 1 -> 2
     c.line(x1 + bw + 2, step_y + step_h * 0.45, x1 + bw + gap - 2, step_y + step_h * 0.45, stroke=PALETTE["ink_2"], stroke_width=1.5, arrow_end="ink")
@@ -850,12 +850,12 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     x2 = x1 + bw + gap
     c.rect(x2, step_y, bw, step_h, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.15, rx=6)
     c.text(x2 + bw / 2.0, step_y + 15, "② 查旧算差 (α=1, β=1)", size=10.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(x2 + 10, step_y + 39, "标签键 k_t = [1, 0]^T", size=9.6, fill=PALETTE["ink_2"], mono=True)
-    c.text(x2 + 10, step_y + 58, "读旧 S_{t-1}k_t = [2, 4]^T", size=9.6, fill=PALETTE["ink_2"], mono=True)
-    c.text(x2 + 10, step_y + 77, "新值 v_t = [5, -2]^T (上海)", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True)
+    c.text(x2 + 10, step_y + 39, "标签键 k_t = [1, 0]^T", size=9.6, fill=PALETTE["ink_2"], mono=True, math_sub_sup=True)
+    c.text(x2 + 10, step_y + 58, "读旧 S_{t-1}k_t = [2, 4]^T", size=9.6, fill=PALETTE["ink_2"], mono=True, math_sub_sup=True)
+    c.text(x2 + 10, step_y + 77, "新值 v_t = [5, -2]^T (上海)", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True, math_sub_sup=True)
     c.rect(x2 + 8, step_y + 92, bw - 16, 34, fill="#FFFFFF", stroke=SEMANTIC["amber"]["fg"], stroke_width=1.0, rx=4)
-    c.text(x2 + bw / 2.0, step_y + 103, "差额 Δ = v_t - 旧值", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(x2 + bw / 2.0, step_y + 118, "= [5-2, -2-4] = [3, -6]^T", size=9.4, fill=PALETTE["ink"], weight=700, anchor="middle", mono=True)
+    c.text(x2 + bw / 2.0, step_y + 103, "差额 Δ = v_t - 旧值", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
+    c.text(x2 + bw / 2.0, step_y + 118, "= [5-2, -2-4] = [3, -6]^T", size=9.4, fill=PALETTE["ink"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
 
     # Arrow 2 -> 3
     c.line(x2 + bw + 2, step_y + step_h * 0.45, x2 + bw + gap - 2, step_y + step_h * 0.45, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.5, arrow_end="teal")
@@ -863,7 +863,7 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     # Step 3: Overwritten blackboard S_t
     x3 = x2 + bw + gap
     c.rect(x3, step_y, bw, step_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
-    c.text(x3 + bw / 2.0, step_y + 15, "③ 原地覆写 S_t", size=11.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(x3 + bw / 2.0, step_y + 15, "③ 原地覆写 S_t", size=11.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
     gx3 = x3 + (bw - 144) / 2.0
     svg_grid_cells(
         c, gx3, step_y + 30, 2, 2, 70, 28,
@@ -884,7 +884,15 @@ def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: flo
     c.rect(x, bot_y, w, bot_h, fill=SEMANTIC["red"]["tint"], stroke=SEMANTIC["red"]["border"], stroke_width=1.1, rx=6)
     c.text(x + 12, bot_y + 17, "对比反例与几何失效边界：", size=10.8, fill=SEMANTIC["red"]["dark"], weight=700)
     c.text(x + 12, bot_y + 36, "• 老式加性线性注意力不擦旧字，直接把上海加到北京上，槽 1 糊成 [2+5, 4-2] = [7, 2] 串音。", size=10.0, fill=PALETTE["ink_2"])
-    c.text(x + 12, bot_y + 54, "• 几何容量上限：d_k 维空间最多容纳 d_k 个正交槽，超长话题必斜向刮花 → 故须每 4 层留 1 层全 GQA！", size=10.0, fill=PALETTE["ink_2"])
+    c.multiline_text(
+        x + 12,
+        bot_y + 49,
+        ["• 几何容量上限：d_k 维空间最多容纳 d_k 个正交槽，超长话题必斜向刮花 → 故须每 4 层留 1 层全 GQA！"],
+        size=10.0,
+        line_height=1.45,
+        fill=PALETTE["ink_2"],
+        math_sub_sup=True,
+    )
 
 
 def build_ch06_gated_deltanet() -> tuple[str, SvgCanvas]:
@@ -928,6 +936,7 @@ def build_ch06_gated_deltanet() -> tuple[str, SvgCanvas]:
         footer="工程收益：3:1 混合骨干让 75% 层显存从 O(T) 降至 O(1)，同时由 25% 全注意力层承接“大海捞针”精确召回（对应 Ch06 式 6-28 与练习 E06-16）。",
         footer_color="teal",
         width=1140.0,
+        math_sub_sup=True,
     )
     return layout.render()
 

@@ -24,7 +24,6 @@ on:
       - 'dist/omni-lm-tutorial*.pdf'
       - 'assets/readme/**'
       - 'codes/chapters/**'
-      - 'tests/**'
   workflow_dispatch:
 
 permissions:

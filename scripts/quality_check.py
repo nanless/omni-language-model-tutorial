@@ -46,6 +46,7 @@ from scripts.manifest_utils import (
     authored_chapters,
     authored_figures,
     authored_labs,
+    authored_micro_simulators,
     authored_research,
     load_manifest,
     manifest_figure_html_ids,
@@ -1090,12 +1091,18 @@ def check_figures(manifest: dict, errors: list[str], *, root: Path = ROOT) -> No
 def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     floors = quality_floors(manifest)
     labs = authored_labs(manifest)
+    sims = authored_micro_simulators(manifest)
     if len(labs) < floors["min_browser_labs"]:
         errors.append(
             f"Expected >= {floors['min_browser_labs']} authored browser labs in scripts/book_manifest.json, got {len(labs)}"
         )
+    if len(sims) < floors["min_micro_simulators"]:
+        errors.append(
+            f"Expected >= {floors['min_micro_simulators']} authored micro-simulators in scripts/book_manifest.json, got {len(sims)}"
+        )
+    lab_dir = root / "assets" / "readme" / "lab"
     expected_lab_names = {Path(lab["file"]).name for lab in labs}
-    actual_lab_names = {p.name for p in (root / "assets" / "readme" / "lab").glob("lab*.html")}
+    actual_lab_names = {p.name for p in lab_dir.glob("lab*.html")}
     if actual_lab_names != expected_lab_names:
         missing = sorted(expected_lab_names - actual_lab_names)
         extra = sorted(actual_lab_names - expected_lab_names)
@@ -1103,25 +1110,41 @@ def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
             f"assets/readme/lab/lab*.html inventory differs from scripts/book_manifest.json "
             f"(actual={len(actual_lab_names)}, missing={missing[:5]}, extra={extra[:5]})"
         )
+    expected_sim_names = {Path(sim["file"]).name for sim in sims}
+    actual_sim_names = {p.name for p in lab_dir.glob("sim*.html")}
+    if actual_sim_names != expected_sim_names:
+        missing = sorted(expected_sim_names - actual_sim_names)
+        extra = sorted(actual_sim_names - expected_sim_names)
+        errors.append(
+            f"assets/readme/lab/sim*.html inventory differs from scripts/book_manifest.json "
+            f"(actual={len(actual_sim_names)}, missing={missing[:5]}, extra={extra[:5]})"
+        )
 
-    for lab in labs:
-        path = root / lab["file"]
-        if not path.is_file():
-            errors.append(f"Missing authored browser lab: {lab['file']}")
-            continue
-        text = path.read_text(encoding="utf-8")
-        if AUTOPLAY_ATTR_RE.search(text):
-            errors.append(f"Browser lab must not enable audio/video autoplay attribute: {lab['file']}")
-        for cdn in FORBIDDEN_CDN_SUBSTRINGS:
-            if cdn in text:
-                errors.append(f"Browser lab contains forbidden external CDN reference {cdn!r}: {lab['file']}")
-        inspector = SiteDomInspector()
-        inspector.feed(text)
-        inspector.close()
-        if inspector.external_asset_urls:
-            errors.append(
-                f"Browser lab loads external asset URLs {inspector.external_asset_urls[:3]}: {lab['file']}"
-            )
+    for tool_kind, entries in (("browser lab", labs), ("micro-simulator", sims)):
+        for entry in entries:
+            path = root / entry["file"]
+            if not path.is_file():
+                errors.append(f"Missing authored {tool_kind}: {entry['file']}")
+                continue
+            text = path.read_text(encoding="utf-8")
+            if AUTOPLAY_ATTR_RE.search(text):
+                errors.append(f"Authored {tool_kind} must not enable audio/video autoplay attribute: {entry['file']}")
+            for cdn in FORBIDDEN_CDN_SUBSTRINGS:
+                if cdn in text:
+                    errors.append(
+                        f"Authored {tool_kind} contains forbidden external CDN reference {cdn!r}: {entry['file']}"
+                    )
+            inspector = SiteDomInspector()
+            inspector.feed(text)
+            inspector.close()
+            if inspector.autoplay_elements:
+                errors.append(
+                    f"Authored {tool_kind} has autoplay attribute on {inspector.autoplay_elements}: {entry['file']}"
+                )
+            if inspector.external_asset_urls:
+                errors.append(
+                    f"Authored {tool_kind} loads external asset URLs {inspector.external_asset_urls[:3]}: {entry['file']}"
+                )
 
 
 def check_lockfile(manifest: dict, errors: list[str], *, root: Path = ROOT) -> int:
@@ -1218,14 +1241,15 @@ def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
 
 def check_pdf(manifest: dict, errors: list[str]) -> None:
     pdf_path = ROOT / "dist" / manifest["pdf_filename_zh"]
+    floors = quality_floors(manifest)
     verify_pdf_contract(
         pdf_path,
         manifest,
         errors,
         expected_lang="zh-CN",
         expected_font_size=16.0,
-        expected_min_pages=quality_floors(manifest).get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        expected_min_formulas=EXPECTED_PDF_MIN_FORMULAS,
+        expected_min_pages=floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
+        expected_min_formulas=floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
         expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
         html_builder=lambda d: build_pdf.build_combined_html(d, manifest),
         digest_fn=lambda: build_pdf.pdf_source_digest(manifest),
@@ -1262,7 +1286,8 @@ def main() -> int:
         f"QUALITY CHECK PASSED: {len(authored_chapters(manifest))} authored chapters, "
         f"{len(authored_research(manifest))} research handbooks, "
         f"{len(authored_figures(manifest))} ZH figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
-        f"{len(authored_labs(manifest))} labs, {wav_count} WAVs ({site_audio_total} site players), "
+        f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
+        f"{wav_count} WAVs ({site_audio_total} site players), "
         f"{total_exercises} exercises, {total_tags} equation tags, "
         f"{lockfile_total} lockfile repos, site/ & dist/{manifest['pdf_filename_zh']} verified."
     )

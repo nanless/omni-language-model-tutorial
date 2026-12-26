@@ -84,7 +84,11 @@ jobs:
           python scripts/generate_readme_svgs.py --check
           python scripts/make_svgs_en.py --check
           python scripts/build_audio_peaks.py --check
+          python scripts/site_data_bundle.py --check
+          python scripts/apply_real_voice_fade.py --check
+          python scripts/sync_glossary.py --check
           node assets/readme/lab/export-labs.mjs --check
+          node assets/readme/lab/check-labs-browser.mjs
           python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
       - name: Verify both sets of numbered figures and raw reports
         run: python scripts/portable_figure_report_checks.py

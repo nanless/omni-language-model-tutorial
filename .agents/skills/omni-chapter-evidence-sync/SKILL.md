@@ -4,7 +4,9 @@ description: >-
   Enforces 1:1 Chinese-English chapter parity, cryptographic citation/claim
   ledgers, editorial/notation lint, and anchor/language-bar synchronization.
   Activate when editing chapters, handbooks, citations, arXiv references,
-  benchmark tables, equations, or bilingual alignment metadata.
+  benchmark tables, equations, or bilingual alignment metadata. Do not use for
+  matplotlib figure rendering, zero-GPU kernel authoring, or full site/PDF
+  release pipelines.
 ---
 
 # Omni Chapter & Evidence Sync Runbook
@@ -15,9 +17,9 @@ Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-0
 
 Bilingual synchronization follows two explicit workflow stages tracked by `workflow_stage` (`"zh_rewrite" | "bilingual_release"`) and `scripts/run_portable_ci.py --profile zh-dev | full-release`:
 
-- **Phase A (`zh_rewrite` / `--profile zh-dev`)**: edit `chapters/*.md` and `codes/chapters/ch00/research/*.md` cleanly without blocking on immediate 1:1 EN mirroring (`scripts/bilingual_triage.py`, `scripts/review_bilingual.py`, and EN strict parity gates are deferred to Phase B). Preserve factual fidelity via `audit_fact_preservation.py` (under `scripts/`: checks per-chapter number+unit sets, citation-key sets, and Formula Diff Guard) plus `scripts/style_lint.py --strict` and `edition_cutoff_date: "2026-12-25"` cross-file consistency.
+- **Phase A (`zh_rewrite` / `--profile zh-dev`)**: edit `chapters/*.md` and `codes/chapters/ch00/research/*.md` cleanly without blocking on immediate 1:1 EN mirroring (`scripts/bilingual_triage.py`, `scripts/review_bilingual.py`, and EN strict parity gates are deferred to Phase B). Preserve factual fidelity via `scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` (MUST pass `--baseline-ref HEAD --mode check` to enable per-chapter number+unit diffing and Formula Diff Guard; omitting `--baseline-ref` skips Section `[C]` baseline diffing) plus `scripts/style_lint.py --strict` and `edition_cutoff_date: "2026-12-25"` cross-file consistency.
 - **Phase B (`bilingual_release` / `--profile full-release`)**: mirror every `chapters/*.md` change into `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`), restoring full 1:1 bilingual parity:
-  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (`scripts/book_manifest.json:quality_floors.min_equations: 200` remains active and strictly enforced by `scripts/quality_check{,_en}.py`, replacing the retired `520` floor).
+  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (`scripts/book_manifest.json:quality_floors.min_equations: 480` remains active and strictly enforced by `scripts/quality_check{,_en}.py`, replacing the retired `520` floor).
   - **H2 sections & equation notes**: `reports/bilingual_readings.json` tracks H2 section parity and SHA-256-keyed `display_differences` notes—whenever you add, remove, or rename an H2 heading in ANY chapter or `HB-00`–`HB-07` handbook (e.g., `HB-05` `codes/chapters/ch00/research{,_en}/05_exercises_audio_and_labs.md`), you MUST update `reports/bilingual_readings.json` in lockstep; `reports/bilingual_conditions.tsv` (`1,912` rows, archival snapshot from commit `f81f88c4`) is NOT a live sync target.
   - **EN interactive tool links & TeX CJK**: every EN Markdown link to any of the **14** offline interactive tools (`assets/readme/lab/lab0*.html` and `assets/readme/lab/sim*.html`) MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
 - **Single-chapter budget**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs.
@@ -72,9 +74,15 @@ Run full editorial, parity, and cryptographic ledger gates:
 # .venv/bin/python scripts/relocate_evidence_lines.py --apply --backup
 .venv/bin/python scripts/review_evidence.py --check
 .venv/bin/python scripts/bilingual_triage.py
+# Optional manual parity locator (not invoked inside scripts/run_portable_ci.py):
 .venv/bin/python scripts/review_bilingual.py
 .venv/bin/python scripts/benchmark_evidence.py
 .venv/bin/python scripts/review_benchmark_cells.py
+
+# 2b. Semantic fact preservation (MUST pass --baseline-ref HEAD --mode check to enable
+#     number+unit diffing & Formula Diff Guard) and Phase 2 conservation baseline verification
+.venv/bin/python scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check
+.venv/bin/python scripts/verify_phase2_conservation.py --verify --mode baseline --baseline reports/phase2_conservation_batch5.json
 
 # 3. Full ZH/EN publication gates & unit tests
 .venv/bin/python scripts/quality_check.py
@@ -82,6 +90,6 @@ Run full editorial, parity, and cryptographic ledger gates:
 .venv/bin/python -m unittest tests/test_claim_evidence.py tests/test_paper_readings.py tests/test_relocate_evidence_lines.py tests/test_style_lint_thresholds.py tests/test_bilingual_triage.py tests/test_pedagogical_guardrails.py tests/test_benchmark_sources.py tests/test_benchmark_followup.py
 ```
 
-### Phase 3 Extensions (`\tag{c-ka}` Sub-Tags & `real_voice` Anchors)
+## 5. Equation Sub-Tags (`\tag{c-ka}`) & Real Human Speech Anchors
 - **Alphanumeric Equation Sub-Tags**: Optional single-letter suffixes (`\tag{4-27a}`) are supported when inserting an equation between existing numbered tags without shifting downstream cross-references; `quality_check{,_en}.py` enforces consecutive monotonicity (`4-27 -> 4-27a -> 4-28`) and `build_site.py` emits `id="eq-4-27a"`.
 - **Real Human Speech Anchors**: Inline `.wav` links under `assets/audio/real_voice/` must belong to `assets/audio/real_voice/MANIFEST.json` (CC0 / Public Domain Mark 1.0), keep 1:1 ZH/EN `.audio-sample` parity, and label adjacent synthetic probes `[合成机理听觉示意]` / `[Synthetic Mechanistic Audio]`.

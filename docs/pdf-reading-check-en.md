@@ -21,8 +21,8 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 
 Both volumes were built on `2026-12-25`. The source digest identifies the inputs. Use the file SHA-256 to check downloaded bytes.
 
-- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,030 pages** · `575` bookmarks · `43.84 MiB` · `/SourceDigest: afd919d48656` · SHA-256 `e91599d8b75408255f46506a358c217f36bbb6fc1057795a849a796e1974b17e`
-- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,101 pages** · `575` bookmarks · `40.30 MiB` · `/SourceDigest: 4c686c7cb421` · SHA-256 `e59b7958fc25221232632a77373a8229282b5a1d44ad2ca55fd923b609610954`
+- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,030 pages** · `575` bookmarks · `43.88 MiB` · `/SourceDigest: 4017e3a4b0b1` · SHA-256 `10bd134b4dc521702390b1f1c71d748c524908b263f0a97781561b3bbc5524ec`
+- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,104 pages** · `575` bookmarks · `40.34 MiB` · `/SourceDigest: 638b0fb5a3fb` · SHA-256 `22cb09272ae4a6cff8e182a19631ff36b1b5f62ecc348397e54eea5f4ab8aa2b`
 
 The `2026-12-15` historical edition sampled both covers, Figure 16 on Chinese page 177, and Figure 52 on English page 736. The table below records earlier visual samples from `8ef26cc`. Its page numbers apply only to that revision.
 
@@ -40,10 +40,10 @@ Record the commit, build date, file hashes, page counts, sizes, operating system
 
 | Sample | Action and expected result | Chinese | English |
 |---|---|---|---|
-| Figure 125 and adjacent text, Chinese p. `654` and English p. `702` | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
-| Chapter 15, matrices 3 and 5, Chinese pp. `704–705` and English pp. `757–758` | Inspect both single-page 5-row pillar summary tables for header-to-cell associations, numeric alignment, and inline math legibility; confirm zero column clipping and accurate row-by-row screen-reader output. | Unverified | Unverified |
-| Section 14.2.3 and equations, Chinese p. `655` and English pp. `703–704` | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
-| Exercise `E09-08`, starting on Chinese p. `478` and English p. `509` | Check question, hints, and answers in order. Verify figure descriptions, expanded disclosures, and section destinations. | Unverified | Unverified |
-| Contents and last page, Chinese pp. `2–15` & p. `1,030`; English pp. `2–16` & p. `1,101` | Verify clickable right-aligned TOC page numbers and dotted leaders from p. 2 onward (100% matching bookmark destinations), zero narrow-column short-reference orphan wraps (`Ch. N`, `Gate 2b`, `App. C`), and clean closing continuity. | Unverified | Unverified |
+| Figure 125 and adjacent text, Chinese p. `654` and English p. `704` | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
+| Chapter 15, matrices 2–3 and 4–5, Chinese pp. `704–705` and English pp. `759–760` | Inspect both pillar summary table pages for header-to-cell associations, numeric alignment, and inline math legibility; confirm zero column clipping and accurate row-by-row screen-reader output. | Unverified | Unverified |
+| Section 14.2.3 and equations, Chinese pp. `655–656` and English pp. `705–707` | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
+| Exercise `E09-08`, Chinese pp. `478–479` and English p. `510` | Read the prompt, cross-chapter section link (`Chapter 10 §10.3.2`), and expanded solution disclosure in hierarchy order. | Unverified | Unverified |
+| Contents and last page, Chinese pp. `2–15` & p. `1,030`; English pp. `2–16` & p. `1,104` | Verify clickable right-aligned TOC page numbers and dotted leaders from p. 2 onward (100% matching bookmark destinations), zero narrow-column short-reference orphan wraps (`Ch. N`, `Gate 2b`, `App. C`), and clean closing continuity. | Unverified | Unverified |
 
 For failures, record the page, visible or spoken symptom, reproduction steps, and retest. In a disposable copy, remove one figure description or swap two formula descriptions. Confirm that the difference is detectable even when appearance is unchanged. File comparisons alone cannot certify screen-reader usability.

@@ -265,6 +265,11 @@ p {
   margin: 0.45rem 0;
 }
 
+code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .sub {
   color: var(--lab-muted);
   font-size: 0.91rem;
@@ -316,6 +321,10 @@ p {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
   margin-bottom: 1rem;
+}
+
+.grid-two > * {
+  min-width: 0;
 }
 
 section, .lab-card {

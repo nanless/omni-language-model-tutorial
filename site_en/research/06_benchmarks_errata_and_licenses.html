@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e941e6a74ba8">
+<meta name="tutorial-source-digest" content="27b3a6720ca8">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -36,7 +36,7 @@ window.MathJax = {
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">
-<li><a href="../index.html#course-cases">4 Counterexample Auditions &amp; 112-Clip Audio Map</a></li>
+<li><a href="../index.html#course-cases">4 Counterexample Auditions &amp; 139 Bundled WAVs Map</a></li>
 <li><a href="../ecosystem.html">Ecosystem &amp; 3-Track Cost Workbench</a></li>
 <li><a href="../glossary.html">Interactive Glossary &amp; Symbol Disambiguation</a></li>
 </ul>
@@ -139,7 +139,7 @@ window.MathJax = {
 </nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html" aria-current="page"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Labs</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">Full Browser Labs (6)</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a><div class="topnav-menu-group" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">Chapter Micro-Simulators (8)</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Rotation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney Mel Filterbanks &amp; Dilated Conv Receptive Field</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC Path Collapse &amp; RNN-T / TDT 2D Lattice DP Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">Temperature Domain Mixing, Text-Replay ODE &amp; DPO vs SimPO Length Bias</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">Three-Gen Watermarks, McAdams Anonymization &amp; Global Compliance Audit</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization &amp; σ-VAE Band Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 Lip-Sync Perceptor &amp; Embodied Voice E-Stop Clearance Lab</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/06_benchmarks_errata_and_licenses.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="Toggle beginner concise mode">Beginner</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="Research handbooks menu"><span>Handbooks</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">Source &amp; GPU Reproduction Handbooks Index</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">Neural Audio Codecs &amp; Speech Tokenizers</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR, TTS &amp; Open-Weight Omni Inference</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html" aria-current="page"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="Interactive browser labs menu"><span>Labs</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">Full Browser Labs (6)</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel Spectrogram &amp; RVQ Bitrate-Distortion</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">Multi-Stream Delay Pattern &amp; 3D TMRoPE</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">Full-Duplex Barge-In, Backchannels &amp; V2V Latency</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">Chapter Micro-Simulators (8)</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">Nyquist Aliasing FFT, STFT Window Trade-off &amp; RoPE Rotation</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney Mel Filterbanks &amp; Dilated Conv Receptive Field</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC Path Collapse &amp; RNN-T / TDT 2D Lattice DP Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">Temperature Domain Mixing, Text-Replay ODE &amp; DPO vs SimPO Length Bias</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">Code-Switching WER / CER / MER Normalization Traps &amp; Levenshtein Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">Three-Gen Watermarks, McAdams Anonymization &amp; Global Compliance Audit</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">Absorbing-Mask Parallel Unmasking, 1/τ ELBO Equalization &amp; σ-VAE Band Lab</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 Lip-Sync Perceptor &amp; Embodied Voice E-Stop Clearance Lab</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search (shortcut / or Ctrl+K)" aria-haspopup="dialog"><span>Search</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/06_benchmarks_errata_and_licenses.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="Toggle beginner concise mode">Beginner</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="../index.html">Home</a> / Research Handbooks / HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span>
@@ -157,7 +157,7 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-0">0. Quick reference for tasks, benchmarks and licensing (<code>2026-12-25</code>)</h2>
-<p>Readers jumping in from Chapter 15 do not need to scan 176 catalog rows first. Use the three cards below to lock in <strong>anti-saturation benchmarks, commercially clean open anchors, Top-10 must-know assets, and license red/yellow/green lights</strong> within 60 seconds, then jump by ID to the full ledgers.</p>
+<p>Readers jumping in from Chapter 15 do not need to scan 176 catalog entries (177 rows) first. Use the three cards below to lock in <strong>anti-saturation benchmarks, commercially clean open anchors, Top-10 must-know assets, and license red/yellow/green lights</strong> within 60 seconds, then jump by ID to the full ledgers.</p>
 <h3 id="sec-0-1">0.1 Six-Track 60-Second Selection Quick-Card (Synced to <code>2026-12.json</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Track / Primary Anti-Saturation Benchmarks)"><table>
 <thead>
@@ -174,7 +174,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>ASR Transcription</strong></td>
 <td style="text-align: left;">Open ASR (2026 9-set w/ <code>URGENT24</code>) + ZH 4-set</td>
 <td style="text-align: left;"><code>Cohere Transcribe 2</code>, <code>Granite 5.0 TurboCTC</code>, <code>Qwen3-ASR-1.7B</code>, <code>Parakeet-TDT v2/v3</code></td>
-<td style="text-align: left;"><code>Voxtral Transcribe 3</code> / <code>Scribe v3</code></td>
+<td style="text-align: left;"><code>Voxtral 3.1</code> (Transcribe 3.1) / <code>Scribe v3</code></td>
 <td style="text-align: left;">Separate the original eight sets, June seven sets and December nine sets</td>
 </tr>
 <tr>
@@ -202,7 +202,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Full-Duplex / Agent</strong></td>
 <td style="text-align: left;"><code>Full-Duplex-Bench v3</code> + $\tau^3$-Voice</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code> + <code>Pipecat</code> + <code>Silero VAD v5</code> + <code>Smart-Turn v3</code></td>
-<td style="text-align: left;"><code>gpt-live-1.1</code> / <code>gemini-4-live</code> / <code>Ava Zero</code></td>
+<td style="text-align: left;"><code>gpt-live-1.2</code> / <code>gemini-live-1 &amp; duplex-1</code> / <code>Meta Muse</code> / <code>Ava Zero</code></td>
 <td style="text-align: left;">Report PF by task</td>
 </tr>
 <tr>
@@ -233,7 +233,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><code>D07</code> / <code>D11</code></td>
-<td style="text-align: left;"><strong>LibriHeavy</strong> (50k h punctuated CC-BY-4.0) &amp; <strong>Common Voice v25</strong> (290 langs CC0)</td>
+<td style="text-align: left;"><strong>LibriHeavy</strong> (50k h punctuated CC-BY-4.0) &amp; <strong>Common Voice v28.0</strong> (296 langs, 42,540 h, CC0)</td>
 <td style="text-align: left;"><code>B02</code> / <code>B03</code></td>
 <td style="text-align: left;"><strong>MMAU-Pro</strong> (49 skills) &amp; <strong>MMAR</strong> (4-layer deep acoustic reasoning, ceiling-resistant)</td>
 </tr>
@@ -257,7 +257,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p><strong>Budgeting audio hours.</strong> D11 (Common Voice v25.0) reports 41,792 total hours and 28,377 validated hours. Only 67.9% enter a validated-only estimate. D40 indexes 415,357 hours but ships no audio. Count zero delivered hours for the manifest alone.</p>
+<p><strong>Budgeting audio hours.</strong> D11 (Common Voice v28.0, 2026-12-14) totals 42,540 hours across 296 languages (&gt;32M clips). Using v25.0's full validated breakdown (41,792 total hours and 28,377 validated hours) as reference, about 67.9% enters a validated-only estimate. D40 indexes 415,357 hours but ships no audio. Count zero delivered hours for the manifest alone.</p>
 <h3 id="sec-0-3">0.3 30-Second Commercial Compliance Traffic-Light Check (4 Layers: Code × Weights × Data × Embedded Deps)</h3>
 <blockquote>
 <p><strong>30-Second Pre-Launch Rule</strong>: A root <code>MIT</code> or <code>Apache-2.0</code> badge covers code only; commercial launches must clear all four layers (full <code>L01</code>–<code>L29</code> ledger in §3.3).</p>
@@ -377,8 +377,8 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D11</strong></td>
 <td style="text-align: left;"><strong>Mozilla Common Voice</strong></td>
-<td style="text-align: left;"><code>arXiv:1912.06670</code>; Mozilla Data Collective (v25.0+)</td>
-<td style="text-align: left;"><a href="https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md">Scripted Speech v25.0</a> covers <strong>41,792 h</strong> total, <strong>28,377 h</strong> validated, 290 languages</td>
+<td style="text-align: left;"><code>arXiv:1912.06670</code>; Mozilla Data Collective (<code>v28.0</code>, <code>2026-12-14</code>)</td>
+<td style="text-align: left;"><strong><code>v28.0</code> (<code>2026-12-14</code>) totals 42,540 h across 296 languages</strong> (&gt;32M clips); <a href="https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md">Scripted Speech v25.0</a> full validated breakdown reference: 41,792 h total, 28,377 h validated, 290 languages</td>
 <td style="text-align: left;">Crowdsourced read ASR, LID, demographic fairness, <code>Seed-TTS-Eval</code> EN source</td>
 <td style="text-align: left;"><strong>CC0-1.0 Universal (Public Domain — commercial OK)</strong></td>
 <td style="text-align: left;">Track collected and validated hours separately by release. Recording devices vary widely</td>
@@ -683,7 +683,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>&gt;4,000 h</strong> (4,000+ participants); EN</td>
 <td style="text-align: left;">Studio face-to-face HD AV dyadic dialogue w/ head/gaze/facial/gesture &amp; turns</td>
 <td style="text-align: left;"><strong>Meta Research License (non-commercial / gated)</strong></td>
-<td style="text-align: left;">Gold-standard multimodal social interaction &amp; avatar corpus (Chapters 11, 18)</td>
+<td style="text-align: left;">Gold-standard multimodal social interaction &amp; avatar corpus (Chapters 9, 19)</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D42</strong></td>
@@ -2177,15 +2177,15 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
-<td style="text-align: left;">GPT-4o System Card (<code>arXiv:2410.21276</code>), <a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>, <a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a></td>
-<td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> defaults to GPT-Live as of December 11. The older choices retired. Developers select an API separately. Realtime bills tokens. Live bills session duration plus backend use.</td>
-<td style="text-align: left;">The <a href="https://developers.openai.com/api/docs/deprecations">API schedule</a> lists <code>tts-1</code>, <code>tts-1-hd</code> and <code>gpt-4o-mini-tts</code> for shutdown on 2027-01-06. Retest voice, latency and billing with the suggested replacement <code>gpt-realtime-2.1-mini</code>.</td>
+<td style="text-align: left;">GPT-4o System Card (<code>arXiv:2410.21276</code>), <a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>, <a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a>, <strong><code>gpt-live-1.2</code></strong> (<code>2026-12-18</code>)</td>
+<td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> defaults to GPT-Live as of December 11 and older choices retired. Developers pick an API separately: Realtime bills tokens, while <strong><code>gpt-live-1.2</code></strong> (<code>2026-12-18</code>) adds native full-duplex video and screen sharing atop <code>1.1</code>, billing session seconds plus separate backend LLM tokens (<code>Quip</code> is consumer-only with no developer API).</td>
+<td style="text-align: left;"><strong><code>gpt-live-1.2</code></strong> bills <code>$0.05/min</code> audio-only, <code>$0.07/min</code> AV, and <code>$0.02/min</code> standby plus backend LLM tokens. The <a href="https://developers.openai.com/api/docs/deprecations">API schedule</a> lists <code>tts-1</code>, <code>tts-1-hd</code> and <code>gpt-4o-mini-tts</code> for shutdown on 2027-01-06; retest voice, latency and billing with <code>gpt-realtime-2.1-mini</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
-<td style="text-align: left;">Gemini 1.5 (<code>2403.05530</code>), 2.5 (<code>2507.06261</code>), 3.8 Live, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">4 Live and 4 Live Translate</a></td>
-<td style="text-align: left;">The December 2 release separates conversational <code>gemini-4-live</code> from <code>gemini-4-live-translate</code> for speech translation. Test each translation direction, prefix stability and echo conditions.</td>
-<td style="text-align: left;">The <a href="https://deepmind.google/models/model-cards/gemini-transcribe-1/">December 10 ASR card</a> separates <code>gemini-transcribe-live-1</code> for streaming calls from <code>gemini-transcribe-1</code> for recordings up to eight hours. The eight-speaker claim applies to recordings under 15 minutes. See <a href="https://ai.google.dev/gemini-api/docs/pricing">rates by model</a>.</td>
+<td style="text-align: left;">Gemini 1.5 (<code>2403.05530</code>), 2.5 (<code>2507.06261</code>), 3.8 Live, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">4 Live and 4 Live Translate</a>, <strong><code>gemini-live-1</code> &amp; <code>gemini-live-duplex-1</code></strong> (<code>2026-12-16</code>)</td>
+<td style="text-align: left;"><strong><code>gemini-live-1</code></strong> (<code>2026-12-16</code> GA, Live Interactions <code>v1beta</code> WebRTC/WS, 70+ langs, 2,000+ voices) introduces <strong>95% implicit context caching</strong>; launched alongside native full-duplex AV peer <strong><code>gemini-live-duplex-1</code></strong>. The December 2 release separately pairs conversational <code>gemini-4-live</code> with <code>gemini-4-live-translate</code>.</td>
+<td style="text-align: left;"><code>gemini-live-1</code> eliminates legacy uncached recompute via 95% implicit caching (<code>1 FPS</code> video <code>$0.015/min</code>); <code>gemini-live-duplex-1</code> bills per second at <strong><code>$0.09/min</code></strong> audio-only, <strong><code>$0.105/min</code></strong> AV, and <code>$0.02/min</code> standby plus background thinking tokens. The <a href="https://deepmind.google/models/model-cards/gemini-transcribe-1/">December 10 ASR card</a> covers <code>gemini-transcribe-live-1</code> and <code>gemini-transcribe-1</code> (8-speaker limit under 15 min). See <a href="https://ai.google.dev/gemini-api/docs/pricing">rates by model</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>3. Amazon</strong></td>
@@ -2201,15 +2201,15 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><strong>5. xAI</strong></td>
-<td style="text-align: left;"><strong>Grok Voice 3.0</strong> (<code>grok-voice-think-fast-1.0</code>)</td>
-<td style="text-align: left;">Native bidirectional full-duplex S2S exposed via an OpenAI-Realtime-compatible WebSocket (<code>wss://api.x.ai/v1/realtime</code>), offering server VAD, barge-in, telephony DTMF recognition, live Web/X Search, Remote MCP, 20–25+ languages, 5 expressive voices, and enterprise Zero Data Retention (ZDR)</td>
-<td style="text-align: left;">Direct API <strong><code>$0.08/min</code></strong> (+10% US regional surcharge where applicable); <strong><code>67.3%</code></strong> on $\tau^3$-Voice (Retail 62.3 / Airline 66.0 / Telecom 73.7); <strong><code>0.430</code></strong> FDB v3 Pass@1</td>
+<td style="text-align: left;">Active <strong>Grok Voice 3.0</strong>; deprecated <code>grok-voice-think-fast-1.0</code></td>
+<td style="text-align: left;">Active <code>Grok Voice 3.0</code> is a native bidirectional full-duplex S2S endpoint over an OpenAI-Realtime-compatible WebSocket (<code>wss://api.x.ai/v1/realtime</code>), offering server VAD, barge-in, telephony DTMF recognition, live Web/X Search, Remote MCP, 20–25+ languages, 5 expressive voices, and enterprise Zero Data Retention (ZDR)</td>
+<td style="text-align: left;">Active <code>Grok Voice 3.0</code> bills <strong><code>$0.08/min</code></strong> + <strong><code>$0.004/message</code></strong> for text injection (+10% US regional surcharge where applicable) and has no like-for-like public $\tau^3$-Voice listing; historical <strong><code>67.3%</code></strong> $\tau^3$-Voice (Retail 62.3 / Airline 66.0 / Telecom 73.7) and <strong><code>0.430</code></strong> FDB v3 Pass@1 belong solely to <code>grok-voice-think-fast-1.0</code> (deprecated <code>2026-10-14</code>) and must not be attributed to 3.0</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>6. Mistral</strong></td>
-<td style="text-align: left;"><strong>Voxtral 3 Commercial Stack</strong> (2026-10-20)</td>
-<td style="text-align: left;">Three-component enterprise hybrid stack: <strong>(1) Transcribe 3</strong> (Mini 4B / Small 4 bidirectional + Realtime causal encoder w/ Ada-RMS Norm latency conditioning &amp; built-in semantic VAD/EOT, 50+ langs &amp; keyphrase biasing); <strong>(2) Mini TTS 3</strong> (35+ langs / 50+ dialects, <strong>~90 ms TTFA</strong>, zero-shot &amp; 30-min Pro cloning); <strong>(3) Voice Agent SDK</strong> (LiveKit WebRTC/SIP + tool calling)</td>
-<td style="text-align: left;">EU cloud pricing: Mini batch <code>$0.003–$0.0035/min</code>, Realtime <code>$0.008/min</code>, Mini TTS 3 <code>$13–$14.30 / 1M</code> chars, full Voice Agent up to <code>~$0.08/min</code>. Open-weight split: <code>Voxtral-Mini-4B-Realtime-2602</code> (<code>2602.11298</code>) is Apache-2.0, while <code>Voxtral-4B-TTS-2603</code> is <strong>CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;"><strong><code>Voxtral 3.1</code> Commercial Stack</strong> (<code>2026-12-21</code>, supersedes Oct <code>Voxtral 3</code>)</td>
+<td style="text-align: left;">EU-hosted enterprise hybrid stack with four models + SDK: <strong>(1) Transcribe 3.1</strong> covering Mini 3.1, Small 3.1, and Realtime 3.1 causal encoder (<code>&lt;500 ms</code> + built-in semantic VAD/EOT); <strong>(2) Mini TTS 3.1</strong> (39 langs / 43 voices / <strong>~90 ms TTFA</strong> / AA Voice Arena #4); <strong>(3) Voice Agent SDK</strong> (LiveKit WebRTC/SIP + tool calling)</td>
+<td style="text-align: left;">EU cloud pricing: <code>Mini Transcribe 3.1</code> <strong><code>$0.0035/min</code></strong>, <code>Small 3.1</code> <strong><code>$0.004/min</code></strong>, <code>Realtime 3.1</code> <strong><code>$0.008/min</code></strong>, <code>Mini TTS 3.1</code> <strong><code>$13/1M</code> chars</strong>, full Voice Agent up to <code>~$0.08/min</code>. Open-weight split: <code>Voxtral-Mini-4B-Realtime-2602</code> (<code>2602.11298</code>) is Apache-2.0, while <code>Voxtral-4B-TTS-2603</code> is <strong>CC-BY-NC-4.0</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>7. ByteDance Seed</strong></td>
@@ -2230,10 +2230,10 @@ window.MathJax = {
 <td style="text-align: left;"><code>v4 Turbo</code> ~100 ms median TTFA (<code>Flash v2.5</code> ~75 ms); <code>v4</code> &gt;1,300 Elo on Voice Arena; TTS <code>$0.08/1k</code> (v4) / <code>$0.04/1k</code> (Turbo); <code>Scribe v3</code> <strong><code>$0.20–$0.38 / audio hour</code></strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>10. Lifecycle &amp; Negative Guardrails</strong></td>
-<td style="text-align: left;"><strong>Hume AI (EVI / Octave)</strong>; <strong>Meta Llama 4 Scout / Maverick</strong></td>
-<td style="text-align: left;"><strong>Hume AI permanently shut down EVI &amp; Octave TTS on <code>2026-11-13</code> (12:01 a.m. EST)</strong>, pivoting to Expression Measurement; retain strictly as a vendor-lock-in case study. <strong>Meta Llama 4</strong> open checkpoints contain <strong>NO native audio encoder</strong> (vision+text only); voice apps require an external audio encoder or ASR cascade</td>
-<td style="text-align: left;">Exclude Hume AI from all new production stacks; cite Meta's official blog/model card (2025-04) for Llama 4 and never cite the admin-removed preprint</td>
+<td style="text-align: left;"><strong>10. Meta Active Voice, Lifecycle &amp; Negative Guardrails</strong></td>
+<td style="text-align: left;"><strong><code>Meta Muse Realtime Voice</code></strong> (<code>2026-12-17</code>); <strong>Hume AI (EVI / Octave)</strong>; <strong>Meta Llama 4 Scout / Maverick</strong></td>
+<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong> (<code>muse-realtime-voice-1.0</code>, <code>wss://api.meta.ai/v1/voice/realtime</code>) carries Meta's active realtime voice line with foreground native S2S and async background task delegation (no Llama 5 native audio as of <code>2026-12-25</code>); open <strong>Llama 4</strong> weights contain <strong>NO native audio encoder</strong>. <strong>Hume AI permanently shut down EVI &amp; Octave TTS on <code>2026-11-13</code> (12:01 a.m. EST)</strong>; retain strictly as a vendor-lock-in case study</td>
+<td style="text-align: left;"><code>Meta Muse Realtime Voice</code> bills <strong><code>$0.02/min</code></strong>; exclude Hume AI from all new production stacks; cite Meta's official blog/model card (2025-04) for Llama 4 and never cite the admin-removed preprint</td>
 </tr>
 </tbody>
 </table></div>
@@ -2445,7 +2445,7 @@ window.MathJax = {
 <td style="text-align: center;">2.41</td>
 <td style="text-align: center;">0.91</td>
 <td style="text-align: center;">3.98 / 0.83</td>
-<td style="text-align: center;">Author subset <code>2.49</code>; Seed-EN/ZH <code>2.14/2.24</code> (<code>source-authority.md</code>)</td>
+<td style="text-align: center;">Author subset <code>2.49</code>; Seed-EN/ZH <code>2.14/2.24</code> (<a href="../../docs/source-authority.md#english">docs/source-authority.md</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>FocalCodec-S@50-65k</strong> (Causal 80 ms)</td>
@@ -2601,10 +2601,22 @@ window.MathJax = {
 <td style="text-align: left;">TTS (~40%) + telephony trunk (~25%); heavy barge-in adds 15%–35% TTS waste</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mistral <code>Voxtral 3</code> EU cascade / Agent stack</strong></td>
+<td style="text-align: left;"><strong>Mistral <code>Voxtral 3.1</code> EU cascade / Agent stack</strong> (<code>2026-12-21</code>)</td>
 <td style="text-align: left;">WebRTC/SIP</td>
 <td style="text-align: center;"><strong><code>$0.015–$0.080</code></strong></td>
-<td style="text-align: left;">Realtime STT <code>$0.008/min</code>, Mini TTS 3 <code>$13–$14.30/1M</code> chars, managed Agent up to <code>~$0.08/min</code></td>
+<td style="text-align: left;"><code>Mini 3.1</code> <code>$0.0035/min</code>, <code>Small 3.1</code> <code>$0.004/min</code>, <code>Realtime 3.1</code> <code>$0.008/min</code>, <code>Mini TTS 3.1</code> <code>$13/1M</code> chars, managed Agent up to <code>~$0.08/min</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google <code>gemini-live-1</code></strong> (<code>2026-12-16</code> GA)</td>
+<td style="text-align: left;">WebRTC/WS</td>
+<td style="text-align: center;"><strong><code>~$0.0141–$0.020</code></strong> (10–40 turns, 95% implicit cache)</td>
+<td style="text-align: left;">Production Live Interactions <code>v1beta</code> default; <strong>95% implicit context caching</strong> flattens quadratic recompute; <code>1 FPS</code> video <code>$0.015/min</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google <code>gemini-live-duplex-1</code></strong> (<code>2026-12-16</code>)</td>
+<td style="text-align: left;">WebRTC/WS</td>
+<td style="text-align: center;"><strong>Audio <code>$0.090</code> / AV <code>$0.105</code></strong> (standby <code>$0.020</code>)</td>
+<td style="text-align: left;">Native full-duplex AV peer billed linearly per second + background thinking tokens; immune to $O(K^2)$ compounding</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Google <code>gemini-4-live</code></strong> (2026-12-02)</td>
@@ -2619,16 +2631,22 @@ window.MathJax = {
 <td style="text-align: left;">Audio pricing converges at <code>$3 in / $12 out</code> per 1M tokens; Nova 2.5 keeps price at 256K ctx</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.1</code></strong> (2026-11-19)</td>
+<td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.2</code> / <code>1.1</code></strong> (<code>2026-12-18</code> / <code>11-19</code>)</td>
 <td style="text-align: left;">WebRTC/SIP</td>
-<td style="text-align: center;"><strong>Cached all-in <code>~$0.058</code></strong> (<code>$0.050</code> front + backend)</td>
-<td style="text-align: left;"><code>$0.050/min</code> covers voice frontend only (<code>$0.020</code> paused standby); delegated backend LLM tokens billed separately</td>
+<td style="text-align: center;"><strong>Audio <code>$0.050</code> (all-in <code>~$0.058</code>) / AV <code>$0.070</code> (<code>~$0.078</code>)</strong></td>
+<td style="text-align: left;"><code>1.2</code> adds native full-duplex video &amp; screen sharing (<code>$0.020/min</code> standby); delegated backend LLM billed separately (<code>Quip</code> has no API)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong> (<code>2026-12-17</code>)</td>
+<td style="text-align: left;">WS</td>
+<td style="text-align: center;"><strong><code>$0.020</code></strong></td>
+<td style="text-align: left;"><code>muse-realtime-voice-1.0</code>; flat per-minute native S2S foreground + async background task delegation</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>xAI <code>Grok Voice 3.0</code></strong></td>
 <td style="text-align: left;">WS (Realtime-compat)</td>
-<td style="text-align: center;"><strong><code>$0.080</code></strong></td>
-<td style="text-align: left;">Includes Web/X Search &amp; Remote MCP; +10% US regional surcharge where applicable</td>
+<td style="text-align: center;"><strong><code>$0.080</code> + <code>$0.004/msg</code> text injection</strong></td>
+<td style="text-align: left;">Includes ZDR, Web/X Search &amp; Remote MCP (+10% US regional surcharge where applicable); distinct from <code>grok-voice-think-fast-1.0</code> deprecated <code>2026-10-14</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code> (prefix cache hit)</strong></td>
@@ -2652,7 +2670,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Self-hosted <code>vLLM-Omni</code> FP8 disaggregated</strong> (1×H100, 35% util., excl. staff)</td>
 <td style="text-align: left;">WebRTC</td>
 <td style="text-align: center;"><strong><code>$0.0033–$0.0048</code></strong></td>
-<td style="text-align: left;">Sustains 35–50 streams/GPU; adding <code>$15,000/mo</code> MLOps labor sets breakeven at <strong>278k / 517k / 1.071M min/mo</strong></td>
+<td style="text-align: left;">Sustains 35–50 streams/GPU; primary <strong><code>dual_h100_ha_floor</code></strong> breakeven (dual-H100 <code>$5,110/mo</code> HA floor + <code>$15,000/mo</code> MLOps labor, aligned with Ch10 §10.4.3) is <strong>347k / 610k / 1.119M min/mo</strong>; no-redundancy <strong><code>h_ha_0</code></strong> lower bound (<code>$15,000/mo</code> labor only) is <strong>278k / 517k / 1.071M min/mo</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -3291,7 +3309,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>e941e6a74ba8</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>27b3a6720ca8</code></div>
     </footer>
   </main>
   </div>

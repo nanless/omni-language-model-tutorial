@@ -26,10 +26,11 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_chapters": 26,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
+    "min_micro_simulators": 8,
     "min_figures": 169,
     "min_quant_reports": 99,
-    "min_exercises": 330,
-    "min_equations": 200,
+    "min_exercises": 338,
+    "min_equations": 480,
     "pdf_min_pages": 0,
     "pdf_min_formulas": 0,
     "min_audio_wavs": 112,
@@ -91,6 +92,11 @@ def authored_research(manifest: dict | None = None) -> list[dict]:
 def authored_labs(manifest: dict | None = None) -> list[dict]:
     data = manifest or load_manifest()
     return [lab for lab in data["browser_labs"] if lab.get("authored")]
+
+
+def authored_micro_simulators(manifest: dict | None = None) -> list[dict]:
+    data = manifest or load_manifest()
+    return [sim for sim in data.get("micro_simulators", []) if sim.get("authored")]
 
 
 def authored_figures(manifest: dict | None = None) -> list[dict]:

@@ -839,7 +839,9 @@ def build_ch05_ttfa_waterfall() -> tuple[str, SvgCanvas]:
             st = color_token(scol)
             sw = max(xb(s1) - xb(s0), 3.0)
             c.rect(xb(s0), ry + 3, sw, b_row_h - 6, fill=st["fg"], stroke="none", rx=2.5, opacity=0.86)
-        c.text(xb(tot) + 8, ry + b_row_h / 2.0, r_lbl, size=9.8, fill=tok["dark"], weight=700, anchor="start", mono=True)
+        lbl_w_est = estimate_text_width(r_lbl, 9.8, mono=True, bold=True, safety=1.08)
+        lbl_x = (bx1 + 8.0) if (xb(tot) + 8.0 + lbl_w_est > bx1 - 2.0) else (xb(tot) + 8.0)
+        c.text(lbl_x, ry + b_row_h / 2.0, r_lbl, size=9.8, fill=tok["dark"], weight=700, anchor="start", mono=True)
 
     c.draw_footer(footer, bot_y + bot_h + 14.0, pad_x=pad_x, color="amber")
     return c.to_svg(), c

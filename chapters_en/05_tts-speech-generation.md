@@ -204,7 +204,7 @@ Even before hitting the hard cap, soft penalization slashes token `1` from `73.0
 Unlike Chapter 4 ASR, which waits for real-world sound to elapse, streaming TTS **Time-to-First-Audio (TTFA)** sums four exact wall-clock stages: buffering initial upstream text, generating the first speech chunk plus **lookahead frames $N_{\mathrm{la}}$** (peeking 2–3 frames ahead for natural coarticulation), running causal acoustic decoding, and applying **overlap-add (OLA)** cross-fading across chunk boundaries to prevent waveform jump clicks:
 
 $$
-\mathrm{TTFA} = \underbrace{1000\cdot\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}}}_{L_{\mathrm{txt\text{-}wait}}} + \underbrace{(N_{\mathrm{chunk}} + N_{\mathrm{la}})\,t_{\mathrm{LM}}}_{L_{\mathrm{LM\text{-}gen}}} + \underbrace{t_{\mathrm{dec}}}_{L_{\mathrm{dec}}} + \underbrace{t_{\mathrm{ola}}}_{L_{\mathrm{ola}}} \tag{5-7}
+\mathrm{TTFA} = \underbrace{1000\cdot\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}}}_{L_{\mathrm{txt\_wait}}} + \underbrace{(N_{\mathrm{chunk}} + N_{\mathrm{la}})\,t_{\mathrm{LM}}}_{L_{\mathrm{LM\_gen}}} + \underbrace{t_{\mathrm{dec}}}_{L_{\mathrm{dec}}} + \underbrace{t_{\mathrm{ola}}}_{L_{\mathrm{ola}}} \tag{5-7}
 $$
 
 | Symbol | Role | Plain-English Meaning | Dimension / Units & Range |
@@ -214,7 +214,7 @@ $$
 | $t_{\mathrm{LM}},\; t_{\mathrm{dec}},\; t_{\mathrm{ola}}$ | State | Per-frame LM time, causal decode time, and click-free OLA cross-fade buffer | Milliseconds (`ms`), all $\ge 0$ |
 | $\mathrm{TTFA}$ | Target | End-to-end startup latency from first token to first playable audio packet | Milliseconds (`ms`); interactive target `< 200 ms` |
 
-Fast startup means nothing if playback stutters on packet two. **Why do $N_{\mathrm{la}}$, $L_{\mathrm{txt\text{-}wait}}$, and $t_{\mathrm{ola}}$ all vanish in the steady-state real-time factor below?** That is a fundamental streaming law: once playback enters steady state, upstream text streams continuously in the background, OLA overlaps are pipelined, and the $N_{\mathrm{la}}$ lookahead frames generated for chunk $k$ roll straight into chunk $k+1$ for reuse. Each new chunk therefore only computes $N_{\mathrm{chunk}}$ fresh frames plus decode—as long as that compute takes less time than the newly playable duration $N_{\mathrm{chunk}}/f_r$ (Evaluation Red Line 3), playback never underruns:
+Fast startup means nothing if playback stutters on packet two. **Why do $N_{\mathrm{la}}$, $L_{\mathrm{txt\_wait}}$, and $t_{\mathrm{ola}}$ all vanish in the steady-state real-time factor below?** That is a fundamental streaming law: once playback enters steady state, upstream text streams continuously in the background, OLA overlaps are pipelined, and the $N_{\mathrm{la}}$ lookahead frames generated for chunk $k$ roll straight into chunk $k+1$ for reuse. Each new chunk therefore only computes $N_{\mathrm{chunk}}$ fresh frames plus decode—as long as that compute takes less time than the newly playable duration $N_{\mathrm{chunk}}/f_r$ (Evaluation Red Line 3), playback never underruns:
 
 $$
 \mathrm{RTF}_{\mathrm{steady}} = \frac{(N_{\mathrm{chunk}}\,t_{\mathrm{LM}} + t_{\mathrm{dec}})/1000}{N_{\mathrm{chunk}} / f_r} = \frac{f_r\,(t_{\mathrm{LM}} + t_{\mathrm{dec}}/N_{\mathrm{chunk}})}{1000} < 1 \tag{5-8}
@@ -224,7 +224,7 @@ $$
 
 > **30-Second Hand Calculation & Strict Protocol Separation (Must Read)**: Never mix **official measured protocols** with **pedagogical breakdowns**. Keep two official anchors clear: (1) `Qwen3-TTS-12Hz` (`arXiv:2601.15621` Table 2) logs vLLM V0 single-stream TTFA **`97 ms = 93 ms` (LM TTFP) + `4 ms` (causal decode)** on `0.6B` and **`101 ms = 97 + 4 ms`** on `1.7B` (zero lookahead, 4-frame = `320 ms` packet; vLLM-Omni H100/H200 hits `64 ms`); (2) `CosyVoice 2` (`arXiv:2412.10117`) logs `~150 ms` at 2-token lookahead (`160 ms` floor at 3-token lookahead). The table below compares `E05-04`'s four pedagogical Eq. (5-7) splits (CosyVoice's pedagogical split sets $N_{\mathrm{la}}=3$ under idealized step timing to match `150 ms`, not per-stage paper measurements):
 
-| System & Protocol Label | Text Wait $L_{\mathrm{txt\text{-}wait}}$ | First-Chunk LM $L_{\mathrm{LM\text{-}gen}}$ | Decode $t_{\mathrm{dec}}$ | OLA $t_{\mathrm{ola}}$ | Total TTFA (Speedup) |
+| System & Protocol Label | Text Wait $L_{\mathrm{txt\_wait}}$ | First-Chunk LM $L_{\mathrm{LM\_gen}}$ | Decode $t_{\mathrm{dec}}$ | OLA $t_{\mathrm{ola}}$ | Total TTFA (Speedup) |
 |---|---:|---:|---:|---:|---:|
 | **Qwen3-TTS-12Hz (pedagogical / official `93+4`)** | `25.0 ms` (1 tok) | `48.0 ms` (1 fr) | `24.0 ms` | `0.0 ms` | **`97.0 ms`** (**`10.93×`**) |
 | **FireRedTTS-2 (pedagogical)** | `50.0 ms` (2 tok) | `60.0 ms` (2 fr) | `22.0 ms` | `8.0 ms` | **`140.0 ms`** (`7.57×`) |

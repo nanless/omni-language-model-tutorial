@@ -287,7 +287,7 @@ def render_sidebar_en(
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
         '<div class="nav-part">Interactive Tools &amp; Ecosystem</div><ul class="nav-list">',
-        f'<li><a href="{prefix}index.html#course-cases">4 Counterexample Auditions &amp; 112-Clip Audio Map</a></li>',
+        f'<li><a href="{prefix}index.html#course-cases">4 Counterexample Auditions &amp; 139 Bundled WAVs Map</a></li>',
         f'<li><a href="{prefix}ecosystem.html"'
         + (' class="active"' if (not in_research and current_html == "ecosystem.html") else "")
         + '>Ecosystem &amp; 3-Track Cost Workbench</a></li>',
@@ -572,10 +572,13 @@ _SOTA_SUBTABLE_EN: dict[str, str] = {
     "revised_2026_9set_with_urgent24": "Revised 2026 9-Set (with URGENT24 Noise)",
     "same_harness_multilingual_qwen3_asr_tab3": "Same-Harness Multilingual (Qwen3-ASR Tab.3)",
     "same_harness_mandarin_4set_firered": "Same-Harness Mandarin 4-Set (FireRed)",
+    "hf_2026_06_26_7set_no_tedlium": "HF 2026-06 7-Set (excl. TEDLIUM)",
     "seed_tts_eval": "Seed-TTS-Eval Zero-Shot",
     "minimax_multilingual_tts_fish_s2": "Multilingual TTS Same-Harness",
     "edge_and_expressive_tts_2026": "2026 Edge & Expressive TTS",
     "emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy": "EmergentTTS-Eval Win Rate (vs. 2025-05 Baseline)",
+    "static_subjective_scores": "TTSDS2 Static Subjective Scores",
+    "artificial_analysis_voice_arena_2026_12": "Artificial Analysis Voice Arena (2026-12)",
     "signal_and_perceptual_table": "Signal Reconstruction & Perceptual Metrics",
     "librispeech_2026_transformer_codecs": "2026 Transformer Codecs",
     "specialized_and_continuous_codecs_2026": "Low-Frame-Rate & Continuous Latent Codecs",
@@ -589,6 +592,12 @@ _SOTA_SUBTABLE_EN: dict[str, str] = {
     "subtable_a_v2a_foley": "A. Video-to-Audio / Foley",
     "subtable_b_full_song_music": "B. Full-Song Music Generation",
     "subtable_c_prompted_separation_and_se": "C. Prompted Separation & SE",
+    "vggsound_mmaudio_tab1": "A1. VGGSound (MMAudio Tab.1)",
+    "thinksound_cot_tab1": "A2. ThinkSound CoT (Tab.1)",
+    "kling_audio_eval_and_moviegen_hunyuan": "A3. Kling / MovieGen / Hunyuan",
+    "vggsound_audiox_tab3": "A4. VGGSound (AudioX Tab.3)",
+    "wildsongbench_yue2_tab1_tab2": "B1. WildSongBench (YuE2 Tab.1/2)",
+    "ace_step_15_tab1_and_diffrhythm2": "B2. ACE-Step 1.5 / DiffRhythm 2",
 }
 
 
@@ -1015,6 +1024,33 @@ def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str)
 def _clean_sota_matrices_en(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
     strip_md = site_data_bundle._strip_md
     strip_deep = site_data_bundle._strip_md_deep
+
+    def _append_table_rows_en(t_key: str, t_label: str, row_list: list[Any], tables_acc: list[dict[str, Any]]) -> None:
+        if not (isinstance(row_list, list) and row_list and all(isinstance(r, dict) for r in row_list)):
+            return
+        cols: list[str] = []
+        rows: list[dict[str, Any]] = []
+        for row in row_list:
+            flat: dict[str, Any] = {}
+            for rk, rv in row.items():
+                if isinstance(rv, (dict, list)):
+                    flat[rk] = _strip_cjk(json.dumps(strip_deep(rv), ensure_ascii=False))
+                elif isinstance(rv, str):
+                    flat[rk] = _strip_cjk(strip_md(rv))
+                else:
+                    flat[rk] = rv
+                if rk not in cols:
+                    cols.append(rk)
+            rows.append(flat)
+        tables_acc.append(
+            {
+                "key": t_key,
+                "label": _strip_cjk(t_label),
+                "columns": cols,
+                "rows": rows,
+            }
+        )
+
     out: list[dict[str, Any]] = []
     for idx, (m_key, m_val) in enumerate(raw_matrices.items(), start=1):
         if not isinstance(m_val, dict):
@@ -1025,29 +1061,27 @@ def _clean_sota_matrices_en(raw_matrices: dict[str, Any]) -> list[dict[str, Any]
         for sub_key, sub_val in m_val.items():
             if sub_key == "protocol_8_elements":
                 continue
-            if isinstance(sub_val, list) and sub_val and all(isinstance(r, dict) for r in sub_val):
-                cols: list[str] = []
-                rows: list[dict[str, Any]] = []
-                for row in sub_val:
-                    flat: dict[str, Any] = {}
-                    for rk, rv in row.items():
-                        if isinstance(rv, (dict, list)):
-                            flat[rk] = _strip_cjk(json.dumps(strip_deep(rv), ensure_ascii=False))
-                        elif isinstance(rv, str):
-                            flat[rk] = _strip_cjk(strip_md(rv))
-                        else:
-                            flat[rk] = rv
-                        if rk not in cols:
-                            cols.append(rk)
-                    rows.append(flat)
-                tables.append(
-                    {
-                        "key": sub_key,
-                        "label": _SOTA_SUBTABLE_EN.get(sub_key, sub_key),
-                        "columns": cols,
-                        "rows": rows,
-                    }
-                )
+            if isinstance(sub_val, list):
+                _append_table_rows_en(sub_key, _SOTA_SUBTABLE_EN.get(sub_key, sub_key), sub_val, tables)
+            elif isinstance(sub_val, dict):
+                if isinstance(sub_val.get("entries"), list):
+                    _append_table_rows_en(sub_key, _SOTA_SUBTABLE_EN.get(sub_key, sub_key), sub_val["entries"], tables)
+                else:
+                    for nested_key, nested_val in sub_val.items():
+                        if isinstance(nested_val, dict) and isinstance(nested_val.get("entries"), list):
+                            _append_table_rows_en(
+                                f"{sub_key}__{nested_key}",
+                                _SOTA_SUBTABLE_EN.get(nested_key, nested_key),
+                                nested_val["entries"],
+                                tables,
+                            )
+                        elif isinstance(nested_val, list):
+                            _append_table_rows_en(
+                                f"{sub_key}__{nested_key}",
+                                _SOTA_SUBTABLE_EN.get(nested_key, nested_key),
+                                nested_val,
+                                tables,
+                            )
         out.append(
             {
                 "id": f"m{idx}",
@@ -1844,6 +1878,8 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "wb-chip" + (idx === sotaState.mIdx ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", idx === sotaState.mIdx ? "true" : "false");
         btn.textContent = (idx + 1) + ". " + m.title + " (" + m.total_rows + ")";
         btn.addEventListener("click", function () {
           sotaState.mIdx = idx;
@@ -1876,6 +1912,8 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
           var b = document.createElement("button");
           b.type = "button";
           b.className = "wb-chip" + (tidx === sotaState.tIdx ? " is-active" : "");
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", tidx === sotaState.tIdx ? "true" : "false");
           b.textContent = tbl.label + " (" + tbl.rows.length + ")";
           b.addEventListener("click", function () {
             sotaState.tIdx = tidx;
@@ -2375,18 +2413,20 @@ def sync_figures_en_assets(
     *,
     root: Path = ROOT,
     copy_png: bool = False,
+    copy_svg: bool = False,
 ) -> tuple[int, int]:
-    """Sync figures_en/svg/*.svg (when present) and optionally figures_en/*.png into site_en/assets/figures_en/."""
+    """Optionally sync figures_en/svg/*.svg and figures_en/*.png into site_en/assets/figures_en/."""
     svg_copied = 0
     png_copied = 0
-    src_svg_dir = root / "figures_en" / "svg"
-    if src_svg_dir.is_dir():
-        dst_svg_dir = site_dir / "assets" / "figures_en" / "svg"
-        dst_svg_dir.mkdir(parents=True, exist_ok=True)
-        for p in sorted(src_svg_dir.glob("*.svg")):
-            if p.is_file():
-                shutil.copy2(p, dst_svg_dir / p.name)
-                svg_copied += 1
+    if copy_svg:
+        src_svg_dir = root / "figures_en" / "svg"
+        if src_svg_dir.is_dir():
+            dst_svg_dir = site_dir / "assets" / "figures_en" / "svg"
+            dst_svg_dir.mkdir(parents=True, exist_ok=True)
+            for p in sorted(src_svg_dir.glob("*.svg")):
+                if p.is_file():
+                    shutil.copy2(p, dst_svg_dir / p.name)
+                    svg_copied += 1
     if copy_png:
         src_png_dir = root / "figures_en"
         if src_png_dir.is_dir():

@@ -28,6 +28,11 @@ BLOB = REPOSITORY + "/blob/main/"
 PAGES = "https://nanless.github.io/omni-language-model-tutorial/"
 
 AUTOPLAY_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
+AUDIO_PAGES_SRC_RE = re.compile(
+    r'<audio\b([^>]*?)\s+src="'
+    + re.escape(PAGES)
+    + r'(codes/chapters/[^"]+\.wav)"([^>]*)></audio>'
+)
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
 STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem)\.html(?:#[A-Za-z0-9_-]+)?")
@@ -114,6 +119,24 @@ def portable(template: str, css: str, script: str) -> str:
     body = re.sub(r'href="([^"]+)"', rewrite_href, template)
     body = re.sub(r'src="([^"]+)"', rewrite_src, body)
 
+    def add_audio_dual_source(match: re.Match[str]) -> str:
+        before, rel, after = match.group(1), match.group(2), match.group(3)
+        local_src = escape("../../" + rel, quote=True)
+        remote_src = escape(PAGES + rel, quote=True)
+        return (
+            f"<audio{before}{after}>"
+            f'<source src="{local_src}" type="audio/wav">'
+            f'<source src="{remote_src}" type="audio/wav">'
+            f"</audio>"
+        )
+
+    body, audio_count = AUDIO_PAGES_SRC_RE.subn(add_audio_dual_source, body)
+    expected_audio = len(re.findall(r"<audio\b", template))
+    if audio_count != expected_audio:
+        raise ValueError(
+            f"Expected {expected_audio} dual-source audio rewrites in portable ZH body, got {audio_count}"
+        )
+
     nav_overview = f'<a href="{escape(PAGES + "site/index.html", quote=True)}">全书导读</a>'
     if nav_overview not in body:
         raise ValueError("Expected top-nav overview link in portable ZH body")
@@ -125,7 +148,7 @@ def portable(template: str, css: str, script: str) -> str:
 
     bridge_old = (
         f'<a class="course-bridge-down" href="{escape(PAGES + "site/index.html", quote=True)}">'
-        "↓ 继续向下阅读：全书 26 篇详细导读、插图地图与 112 段音频总览</a>"
+        "↓ 继续向下阅读：全书 26 篇详细导读、插图地图与 139 段随仓音频总览</a>"
     )
     if bridge_old not in body:
         raise ValueError("Expected bottom bridge link in portable ZH body")

@@ -31,6 +31,8 @@ from scripts import build_pdf_en, build_site_en, language_bars, portable_figure_
 from scripts.manifest_utils import (
     authored_chapters,
     authored_figures,
+    authored_labs,
+    authored_micro_simulators,
     authored_research,
     load_manifest,
     quality_floors,
@@ -46,6 +48,7 @@ from scripts.quality_check import (
     TAG_RE,
     _count_site_audio_tags,
     build_denylist_regexes,
+    check_labs,
     check_markdown_hygiene,
     extract_markdown_wav_links,
     mask_fenced_code,
@@ -265,14 +268,15 @@ def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> No
 
 def check_pdf_en(manifest: dict, errors: list[str]) -> None:
     pdf_path = ROOT / "dist" / manifest["pdf_filename_en"]
+    floors = quality_floors(manifest)
     verify_pdf_contract(
         pdf_path,
         manifest,
         errors,
         expected_lang="en-US",
         expected_font_size=15.5,
-        expected_min_pages=quality_floors(manifest).get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        expected_min_formulas=EXPECTED_PDF_MIN_FORMULAS,
+        expected_min_pages=floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
+        expected_min_formulas=floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
         expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
         html_builder=lambda d: build_pdf_en.build_combined_html_en(d, manifest),
         digest_fn=lambda: build_pdf_en.pdf_en_source_digest(manifest),
@@ -286,6 +290,7 @@ def main() -> int:
     bar_docs = check_language_bars(manifest, errors)
     total_en_exercises, total_en_tags = check_chapters_en(manifest, errors)
     check_figures_en(manifest, errors)
+    check_labs(manifest, errors)
     check_site_en(manifest, errors)
     check_pdf_en(manifest, errors)
 
@@ -300,6 +305,7 @@ def main() -> int:
         f"ENGLISH QUALITY CHECK PASSED: {bar_docs} language-bar docs, "
         f"{len(authored_chapters(manifest))} EN chapters, {len(authored_research(manifest))} EN handbooks, "
         f"{len(authored_figures(manifest))} EN figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
+        f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{total_en_exercises} exercises, {total_en_tags} equation tags, {site_en_audio_total} site_en players, "
         f"site_en/ & dist/{manifest['pdf_filename_en']} verified."
     )

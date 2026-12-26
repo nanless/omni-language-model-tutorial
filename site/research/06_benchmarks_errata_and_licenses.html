@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e83bfdb8a6db">
+<meta name="tutorial-source-digest" content="2fd384b8f3a8">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -36,7 +36,7 @@ window.MathJax = {
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">交互工具与生态看板</div><ul class="nav-list">
-<li><a href="../index.html#course-cases">4 组反例试听与 112 段音频地图</a></li>
+<li><a href="../index.html#course-cases">4 组反例试听与 139 段随仓音频地图</a></li>
 <li><a href="../ecosystem.html">生态图谱与三轨成本看板</a></li>
 <li><a href="../glossary.html">交互术语词典与符号消歧</a></li>
 </ul>
@@ -139,7 +139,7 @@ window.MathJax = {
 </nav></details>
   </aside>
   <div class="page-col">
-  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html" aria-current="page"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>首页</span></a><details class="topnav-dropdown is-active" data-topnav-menu="handbooks"><summary class="topnav-btn" aria-label="实战手册菜单"><span>实战手册</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><a class="topnav-menu-item" role="menuitem" href="index.html"><span class="topnav-badge">HB-00</span><span class="topnav-item-title">源码与 GPU 复现研究手册总索引</span></a><a class="topnav-menu-item" role="menuitem" href="01_codecs_and_tokenizers.html"><span class="topnav-badge">HB-01</span><span class="topnav-item-title">神经音频编解码器与语音 Tokenizer 源码复现</span></a><a class="topnav-menu-item" role="menuitem" href="02_asr_tts_and_omni_models.html"><span class="topnav-badge">HB-02</span><span class="topnav-item-title">ASR、TTS 与全模态开源模型推理源码剖析</span></a><a class="topnav-menu-item" role="menuitem" href="03_training_sft_and_rl_recipes.html"><span class="topnav-badge">HB-03</span><span class="topnav-item-title">预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</span></a><a class="topnav-menu-item" role="menuitem" href="04_serving_edge_and_voice_agents.html"><span class="topnav-badge">HB-04</span><span class="topnav-item-title">流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span></a><a class="topnav-menu-item" role="menuitem" href="05_exercises_audio_and_labs.html"><span class="topnav-badge">HB-05</span><span class="topnav-item-title">338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</span></a><a class="topnav-menu-item" role="menuitem" href="06_benchmarks_errata_and_licenses.html" aria-current="page"><span class="topnav-badge">HB-06</span><span class="topnav-item-title">语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span></a><a class="topnav-menu-item" role="menuitem" href="07_capstone_voice_agent_and_omni_sft.html"><span class="topnav-badge">HB-07</span><span class="topnav-item-title">端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span></a></div></details><details class="topnav-dropdown" data-topnav-menu="labs"><summary class="topnav-btn" aria-label="交互实验室菜单"><span>实验室</span> <span class="topnav-caret" aria-hidden="true">▾</span></summary><div class="topnav-menu" role="menu"><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;">综合浏览器实验室（6）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><span class="topnav-badge topnav-badge--lab">Lab 1</span><span class="topnav-item-title">Mel 谱与 RVQ 比特率失真实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><span class="topnav-badge topnav-badge--lab">Lab 2</span><span class="topnav-item-title">多流延迟模式与 3D TMRoPE 时空同步实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab03_flow_matching_ode.html"><span class="topnav-badge topnav-badge--lab">Lab 3</span><span class="topnav-item-title">OT-CFM 流匹配、CFG 与少步蒸馏实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><span class="topnav-badge topnav-badge--lab">Lab 4</span><span class="topnav-item-title">全双工打断、回馈词与 V2V 延迟瀑布实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><span class="topnav-badge topnav-badge--lab">Lab 5</span><span class="topnav-item-title">GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><span class="topnav-badge topnav-badge--lab">Lab 6</span><span class="topnav-item-title">异构量化、显存预算与 FOA 空间坍缩实验室</span></a><div class="topnav-menu-group" role="presentation" style="padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);">章节微模拟器（8）</div><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html"><span class="topnav-badge topnav-badge--lab">Sim-01</span><span class="topnav-item-title">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim02_frontend_mel_rf.html"><span class="topnav-badge topnav-badge--lab">Sim-02</span><span class="topnav-item-title">HTK/Slaney 梅尔滤波器与扩张卷积感受野</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html"><span class="topnav-badge topnav-badge--lab">Sim-04</span><span class="topnav-item-title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划实验室</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim09_data_mix_replay.html"><span class="topnav-badge topnav-badge--lab">Sim-09</span><span class="topnav-item-title">温度缩放多域混合、文本回放遗忘 ODE 与 DPO/SimPO 长度偏置台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html"><span class="topnav-badge topnav-badge--lab">Sim-12</span><span class="topnav-item-title">中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim13_watermark_privacy.html"><span class="topnav-badge topnav-badge--lab">Sim-13</span><span class="topnav-item-title">三代水印抗 Codec 攻击、McAdams 声纹匿名化与全球合规审计台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim14_masked_diffusion_lm.html"><span class="topnav-badge topnav-badge--lab">Sim-14</span><span class="topnav-item-title">吸收态掩码并行解蔽、1/τ 考分拉平与 σ-VAE 双级带检核台</span></a><a class="topnav-menu-item" role="menuitem" href="../../assets/readme/lab/sim16_av_lipsync_estop.html"><span class="topnav-badge topnav-badge--lab">Sim-16</span><span class="topnav-item-title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</span></a></div></details><a class="topnav-link" href="../ecosystem.html"><span>生态图谱</span></a><a class="topnav-link" href="../glossary.html"><span>术语词典</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><span>全文搜索</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><button type="button" class="topnav-toggle-btn" data-toggle-beginner aria-pressed="false" aria-label="切换新手精简 / 完整推导模式">新手模式</button></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</span>
@@ -157,7 +157,7 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-0">0. 初学者速查：任务、基准与许可边界（<code>2026-12-25</code>）</h2>
-<p>从正文第 15 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定<strong>六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯</strong>，再按编号直达后文完整明细。</p>
+<p>从正文第 15 章跳转而来的读者，不必先从头翻阅 176 组（177 行）长表。先用下面三张速查卡在 60 秒内锁定<strong>六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯</strong>，再按编号直达后文完整明细。</p>
 <h3 id="sec-0-1">0.1 六大赛道 60 秒选型速查卡（同步 <code>2026-12.json</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（赛道 / 首选必跑防饱和基准）"><table>
 <thead>
@@ -174,7 +174,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>ASR 转写</strong></td>
 <td style="text-align: left;">Open ASR（2026 9 集含 <code>URGENT24</code>）+ 中文 4 集</td>
 <td style="text-align: left;"><code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code></td>
-<td style="text-align: left;"><code>Voxtral Transcribe 3</code> / <code>Scribe v3</code></td>
+<td style="text-align: left;"><code>Voxtral 3.1</code>（Transcribe 3.1） / <code>Scribe v3</code></td>
 <td style="text-align: left;">经典八集、6 月七集与 12 月九集分开比较</td>
 </tr>
 <tr>
@@ -202,7 +202,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>全双工 / Agent</strong></td>
 <td style="text-align: left;"><code>Full-Duplex-Bench v3</code> + $\tau^3$-Voice</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code> + <code>Pipecat</code> + <code>Silero VAD v5</code> + <code>Smart-Turn v3</code></td>
-<td style="text-align: left;"><code>gpt-live-1.1</code> / <code>gemini-4-live</code> / <code>Ava Zero</code></td>
+<td style="text-align: left;"><code>gpt-live-1.2</code> / <code>gemini-live-1 &amp; duplex-1</code> / <code>Meta Muse</code> / <code>Ava Zero</code></td>
 <td style="text-align: left;">按任务分别报告参数填写得分</td>
 </tr>
 <tr>
@@ -233,7 +233,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><code>D07</code> / <code>D11</code></td>
-<td style="text-align: left;"><strong>LibriHeavy</strong>（50k h 含标点 CC-BY-4.0）与 <strong>Common Voice v25</strong>（290 语种 CC0）</td>
+<td style="text-align: left;"><strong>LibriHeavy</strong>（50k h 含标点 CC-BY-4.0）与 <strong>Common Voice v28.0</strong>（296 语种、42,540 h，CC0）</td>
 <td style="text-align: left;"><code>B02</code> / <code>B03</code></td>
 <td style="text-align: left;"><strong>MMAU-Pro</strong>（49 技能）与 <strong>MMAR</strong>（四层深度声学推理，抗饱和）</td>
 </tr>
@@ -257,7 +257,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p><strong>怎样估算可用时长。</strong> D11（Common Voice v25.0）总量 41,792 小时，已核验 28,377 小时。只用已核验片段时，可计入总量的约 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。</p>
+<p><strong>怎样估算可用时长。</strong> D11（Common Voice v28.0，2026-12-14）总量 42,540 小时，覆盖 296 语种、逾 3,200 万条；参照 v25.0 公开的完整已核验有效时长细分（总量 41,792 小时、已核验 28,377 小时），只用已核验片段时约占总量的 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。</p>
 <h3 id="sec-0-3">0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）</h3>
 <blockquote>
 <p><strong>立项前 30 秒速判原则</strong>：开源仓库根目录的 <code>MIT</code> 或 <code>Apache-2.0</code> 仅覆盖代码层，商用必须同时查清四层许可（完整 <code>L01</code>–<code>L29</code> 详表见 §3.3）。</p>
@@ -377,8 +377,8 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D11</strong></td>
 <td style="text-align: left;"><strong>Mozilla Common Voice</strong></td>
-<td style="text-align: left;"><code>arXiv:1912.06670</code>；Mozilla Data Collective（v25.0+）</td>
-<td style="text-align: left;"><a href="https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md">朗读版 v25.0</a> 共 <strong>41,792 h</strong>，其中 <strong>28,377 h</strong> 已核验，290 语种</td>
+<td style="text-align: left;"><code>arXiv:1912.06670</code>；Mozilla Data Collective（<code>v28.0</code>，<code>2026-12-14</code>）</td>
+<td style="text-align: left;"><strong><code>v28.0</code>（<code>2026-12-14</code>）共 42,540 h、296 语种</strong>（逾 3,200 万条）；<a href="https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md">朗读版 v25.0</a> 完整已核验有效时长细分参考：总量 41,792 h、已核验 28,377 h、290 语种</td>
 <td style="text-align: left;">众包朗读 ASR、语种识别、口音公平性及 <code>Seed-TTS-Eval</code> EN 源</td>
 <td style="text-align: left;"><strong>CC0-1.0（公共领域，可商用）</strong></td>
 <td style="text-align: left;">按版本区分总时长与核验时长，众包录音设备差异大</td>
@@ -683,7 +683,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>&gt;4,000 h</strong>（4,000+ 参与者）；EN</td>
 <td style="text-align: left;">面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注</td>
 <td style="text-align: left;"><strong>Meta 研究许可（非商用 / 门控）</strong></td>
-<td style="text-align: left;">多模态社交交互与数字人驱动标杆（见正文第 11、18 章）</td>
+<td style="text-align: left;">多模态社交交互与数字人驱动标杆（见正文第 9、19 章）</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D42</strong></td>
@@ -2177,15 +2177,15 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
-<td style="text-align: left;">GPT-4o System Card（<code>arXiv:2410.21276</code>）、<a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>、<a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a></td>
-<td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API。Realtime 依 token 计费，Live 按会话时长和后端用量分项计费。</td>
-<td style="text-align: left;"><a href="https://developers.openai.com/api/docs/deprecations">API 停用表</a>列明 <code>tts-1</code>、<code>tts-1-hd</code> 与 <code>gpt-4o-mini-tts</code> 计划于 2027-01-06 停用，建议迁往 <code>gpt-realtime-2.1-mini</code>。先复查语音、延迟与计费。</td>
+<td style="text-align: left;">GPT-4o System Card（<code>arXiv:2410.21276</code>）、<a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">GPT-Realtime-2.1</a>、<a href="https://developers.openai.com/api/docs/models/gpt-live-1.1">GPT-Live-1.1</a>、<strong><code>gpt-live-1.2</code></strong>（<code>2026-12-18</code>）</td>
+<td style="text-align: left;"><a href="https://help.openai.com/en/articles/20001274-chatgpt-voice">ChatGPT Voice</a> 自 12 月 11 日起默认使用 GPT-Live，旧语音选项退出。开发者另选 API：Realtime 依 token 计费；<strong><code>gpt-live-1.2</code></strong>（<code>2026-12-18</code>）在 <code>1.1</code> 基础上新增原生全双工实时视频与屏幕共享，按秒计费加独立后端 LLM（<code>Quip</code> 仅限消费端免费版，无开发者 API）。</td>
+<td style="text-align: left;"><strong><code>gpt-live-1.2</code></strong> 纯音 <code>$0.05/min</code>、音视 <code>$0.07/min</code>、待机 <code>$0.02/min</code> + 后端 LLM token。<a href="https://developers.openai.com/api/docs/deprecations">API 停用表</a>列明 <code>tts-1</code>、<code>tts-1-hd</code> 与 <code>gpt-4o-mini-tts</code> 计划于 2027-01-06 停用，建议迁往 <code>gpt-realtime-2.1-mini</code>。先复查语音、延迟与计费。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
-<td style="text-align: left;">Gemini 1.5（<code>2403.05530</code>）、2.5（<code>2507.06261</code>）、3.8 Live、<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">4 Live 与 4 Live Translate</a></td>
-<td style="text-align: left;">12 月 2 日公布的两个模型服务不同任务。对话助手用 <code>gemini-4-live</code>，语音同传用 <code>gemini-4-live-translate</code>。同传需另测译向、稳定前缀和回声条件。</td>
-<td style="text-align: left;"><a href="https://deepmind.google/models/model-cards/gemini-transcribe-1/">12 月 10 日转写模型卡</a>另列 <code>gemini-transcribe-live-1</code>（流式电话）与 <code>gemini-transcribe-1</code>（批量最长 8 小时）。最多 8 人的说明限定在不足 15 分钟的录音。<a href="https://ai.google.dev/gemini-api/docs/pricing">单价按型号查</a>。</td>
+<td style="text-align: left;">Gemini 1.5（<code>2403.05530</code>）、2.5（<code>2507.06261</code>）、3.8 Live、<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">4 Live 与 4 Live Translate</a>、<strong><code>gemini-live-1</code> &amp; <code>gemini-live-duplex-1</code></strong>（<code>2026-12-16</code>）</td>
+<td style="text-align: left;"><strong><code>gemini-live-1</code></strong>（<code>2026-12-16</code> GA，Live Interactions <code>v1beta</code> WebRTC/WS，70+ 语种、2,000+ 音色）引入 <strong>95% 隐式上下文缓存</strong>；同日发布的 <strong><code>gemini-live-duplex-1</code></strong> 为真全双工音视频同辈模型。12 月 2 日公布的 <code>gemini-4-live</code> 与 <code>gemini-4-live-translate</code> 分别服务对话与同传。</td>
+<td style="text-align: left;"><code>gemini-live-1</code> 凭 95% 隐式缓存化解旧版无缓存重算（1 FPS 视频 <code>$0.015/min</code>）；<code>gemini-live-duplex-1</code> 按秒计费纯音 <strong><code>$0.09/min</code></strong>、音视 <strong><code>$0.105/min</code></strong>、待机 <code>$0.02/min</code> + 后台思考 token。<a href="https://deepmind.google/models/model-cards/gemini-transcribe-1/">12 月 10 日转写模型卡</a>另列 <code>gemini-transcribe-live-1</code> 与 <code>gemini-transcribe-1</code>（最多 8 人限定在不足 15 分钟录音）。<a href="https://ai.google.dev/gemini-api/docs/pricing">单价按型号查</a>。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>3. Amazon</strong></td>
@@ -2201,15 +2201,15 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><strong>5. xAI</strong></td>
-<td style="text-align: left;"><strong>Grok Voice 3.0</strong>（<code>grok-voice-think-fast-1.0</code>）</td>
-<td style="text-align: left;">原生双向全双工 S2S，暴露 OpenAI Realtime 兼容 WebSocket（<code>wss://api.x.ai/v1/realtime</code>），支持服务端 VAD、打断、电话 DTMF 按键识别、实时 Web/X 搜索与 Remote MCP，20–25+ 语种与 5 组表现力音色，支持企业零数据留存（ZDR）</td>
-<td style="text-align: left;">直连 API <strong><code>$0.08/min</code></strong>（特定美国区加收 10%）；$\tau^3$-Voice 达 <strong><code>67.3%</code></strong>（Retail 62.3 / Airline 66.0 / Telecom 73.7）；FDB v3 Pass@1 <strong><code>0.430</code></strong></td>
+<td style="text-align: left;">现役 <strong>Grok Voice 3.0</strong>；另列已弃用 <code>grok-voice-think-fast-1.0</code></td>
+<td style="text-align: left;">现役 <code>Grok Voice 3.0</code> 为原生双向全双工 S2S，暴露 OpenAI Realtime 兼容 WebSocket（<code>wss://api.x.ai/v1/realtime</code>），支持服务端 VAD、打断、电话 DTMF 按键识别、实时 Web/X 搜索与 Remote MCP，覆盖 20–25+ 语种与 5 组表现力音色，支持企业零数据留存（ZDR）</td>
+<td style="text-align: left;">现役 <code>Grok Voice 3.0</code> 直连 API <strong><code>$0.08/min</code></strong> + 文本注入 <strong><code>$0.004/条</code></strong>（特定美国区加收 10%），尚无同口径公开 $\tau^3$-Voice 榜单；历史 $\tau^3$-Voice <strong><code>67.3%</code></strong>（Retail 62.3 / Airline 66.0 / Telecom 73.7）与 FDB v3 Pass@1 <strong><code>0.430</code></strong> 仅属已于 <code>2026-10-14</code> 弃用的旧版 <code>grok-voice-think-fast-1.0</code>，绝不移花接木给现役 3.0</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>6. Mistral</strong></td>
-<td style="text-align: left;"><strong>Voxtral 3 商业栈</strong>（2026-10-20）</td>
-<td style="text-align: left;">三组件企业混合栈：<strong>① Transcribe 3</strong> 含 Mini 4B / Small 4 双向编码与 Realtime 因果编码器，内置 Ada-RMS Norm 延迟条件与语义 VAD/EOT，支持 50+ 语种与关键词偏置；<strong>② Mini TTS 3</strong>（35+ 语种 / 50+ 方言，<strong>~90 ms TTFA</strong>，支持零样本与 30 分钟 Pro 克隆）；<strong>③ Voice Agent SDK</strong>（LiveKit WebRTC/SIP 与工具调用）</td>
-<td style="text-align: left;">欧盟云定价：Mini 离线 <code>$0.003–$0.0035/min</code>、Realtime <code>$0.008/min</code>、Mini TTS 3 <code>$13–$14.30 / 1M</code> 字符、完整 Agent 栈最高约 <code>$0.08/min</code>。开源兄弟仓须注意 <code>Voxtral-Mini-4B-Realtime-2602</code>（<code>2602.11298</code>）为 Apache-2.0，而 <code>Voxtral-4B-TTS-2603</code> 为 <strong>CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;"><strong><code>Voxtral 3.1</code> 商业栈</strong>（<code>2026-12-21</code>，替代 10 月 <code>Voxtral 3</code>）</td>
+<td style="text-align: left;">欧盟托管企业混合栈含四模型与 SDK：<strong>① Transcribe 3.1</strong> 含 Mini 3.1、Small 3.1 与 Realtime 3.1 因果编码器（<code>&lt;500 ms</code> + 内置语义 VAD/EOT）；<strong>② Mini TTS 3.1</strong>（39 语种 / 43 音色 / <strong>~90 ms TTFA</strong> / AA Voice Arena #4）；<strong>③ Voice Agent SDK</strong>（LiveKit WebRTC/SIP 与工具调用）</td>
+<td style="text-align: left;">欧盟云定价：<code>Mini Transcribe 3.1</code> <strong><code>$0.0035/min</code></strong>、<code>Small 3.1</code> <strong><code>$0.004/min</code></strong>、<code>Realtime 3.1</code> <strong><code>$0.008/min</code></strong>、<code>Mini TTS 3.1</code> <strong><code>$13/1M</code> 字符</strong>、完整 Agent 栈最高约 <code>$0.08/min</code>。开源兄弟仓须注意 <code>Voxtral-Mini-4B-Realtime-2602</code>（<code>2602.11298</code>）为 Apache-2.0，而 <code>Voxtral-4B-TTS-2603</code> 为 <strong>CC-BY-NC-4.0</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>7. ByteDance Seed</strong></td>
@@ -2230,10 +2230,10 @@ window.MathJax = {
 <td style="text-align: left;"><code>v4 Turbo</code> 中位 TTFA <strong>~100 ms</strong>（<code>Flash v2.5</code> ~75 ms），<code>v4</code> 居 Voice Arena <strong>&gt;1,300 Elo</strong>；TTS <code>$0.08/1k</code>（v4）/ <code>$0.04/1k</code>（Turbo）；<code>Scribe v3</code> <strong><code>$0.20–$0.38 / 音频小时</code></strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>10. 生态下线与负证据护栏</strong></td>
-<td style="text-align: left;"><strong>Hume AI（EVI / Octave）</strong>；<strong>Meta Llama 4 Scout / Maverick</strong></td>
-<td style="text-align: left;"><strong>Hume AI</strong> 已于 <strong><code>2026-11-13</code>（美东 00:01）永久停服</strong> EVI 与 Octave TTS，转型表达测量接口，仅留作供应商锁定风险历史案例。<strong>Meta Llama 4</strong> 开源权重<strong>不含原生音频输入编码器</strong>（仅图+文），语音应用须外接编码塔或级联 ASR</td>
-<td style="text-align: left;">不可将 Hume AI 纳入新生产架构；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），杜绝引用被管理员撤回的预印本</td>
+<td style="text-align: left;"><strong>10. Meta 实时主力、生态下线与负证据护栏</strong></td>
+<td style="text-align: left;"><strong><code>Meta Muse Realtime Voice</code></strong>（<code>2026-12-17</code>）；<strong>Hume AI（EVI / Octave）</strong>；<strong>Meta Llama 4 Scout / Maverick</strong></td>
+<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong>（<code>muse-realtime-voice-1.0</code>，<code>wss://api.meta.ai/v1/voice/realtime</code>）承接 Meta 实时语音主力线，支持前台原生 S2S 对话与异步后台任务委派（截至 <code>2026-12-25</code> 无 Llama 5 原生音频）；开源 <strong>Llama 4</strong> 权重<strong>不含原生音频输入编码器</strong>。<strong>Hume AI</strong> 已于 <strong><code>2026-11-13</code>（美东 00:01）永久停服</strong> EVI 与 Octave TTS，仅作供应商锁定风险历史案例</td>
+<td style="text-align: left;"><code>Meta Muse Realtime Voice</code> 按分钟计费 <strong><code>$0.02/min</code></strong>；不可将 Hume AI 纳入新生产架构；Llama 4 仅引 Meta 官方博客与模型卡（2025-04），杜绝引用被管理员撤回的预印本</td>
 </tr>
 </tbody>
 </table></div>
@@ -2445,7 +2445,7 @@ window.MathJax = {
 <td style="text-align: center;">2.41</td>
 <td style="text-align: center;">0.91</td>
 <td style="text-align: center;">3.98 / 0.83</td>
-<td style="text-align: center;">原论文子集 <code>2.49</code>；Seed-EN/ZH <code>2.14/2.24</code>（见 <code>source-authority.md</code>）</td>
+<td style="text-align: center;">原论文子集 <code>2.49</code>；Seed-EN/ZH <code>2.14/2.24</code>（见 <a href="../../docs/source-authority.md">docs/source-authority.md</a>）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>FocalCodec-S@50-65k</strong>（因果 80 ms）</td>
@@ -2601,10 +2601,22 @@ window.MathJax = {
 <td style="text-align: left;">TTS（~40%）+ 电话中继（~25%）；高打断场景 TTS 浪费可增 15%–35%</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mistral <code>Voxtral 3</code> 欧盟级联 / Agent 栈</strong></td>
+<td style="text-align: left;"><strong>Mistral <code>Voxtral 3.1</code> 欧盟级联 / Agent 栈</strong>（<code>2026-12-21</code>）</td>
 <td style="text-align: left;">WebRTC/SIP</td>
 <td style="text-align: center;"><strong><code>$0.015–$0.080</code></strong></td>
-<td style="text-align: left;">Realtime STT <code>$0.008/min</code>，Mini TTS 3 <code>$13–$14.30/1M</code> 字符，全托管 Agent 最高约 <code>$0.08/min</code></td>
+<td style="text-align: left;"><code>Mini 3.1</code> <code>$0.0035/min</code>、<code>Small 3.1</code> <code>$0.004/min</code>、<code>Realtime 3.1</code> <code>$0.008/min</code>、<code>Mini TTS 3.1</code> <code>$13/1M</code> 字符，全托管 Agent 最高约 <code>$0.08/min</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google <code>gemini-live-1</code></strong>（<code>2026-12-16</code> GA）</td>
+<td style="text-align: left;">WebRTC/WS</td>
+<td style="text-align: center;"><strong><code>~$0.0141–$0.020</code></strong>（10～40 轮，95% 隐式缓存）</td>
+<td style="text-align: left;">Live Interactions <code>v1beta</code> 默认模型，<strong>95% 隐式上下文缓存</strong>化解二次方重算；1 FPS 视频 <code>$0.015/min</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google <code>gemini-live-duplex-1</code></strong>（<code>2026-12-16</code>）</td>
+<td style="text-align: left;">WebRTC/WS</td>
+<td style="text-align: center;"><strong>纯音 <code>$0.090</code> / 音视 <code>$0.105</code></strong>（待机 <code>$0.020</code>）</td>
+<td style="text-align: left;">真全双工音视频同辈模型，按秒线性计费 + 后台思考 token，长会话免 $O(K^2)$ 复利</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Google <code>gemini-4-live</code></strong>（2026-12-02）</td>
@@ -2619,16 +2631,22 @@ window.MathJax = {
 <td style="text-align: left;">音频单价收敛至 <code>$3 入 / $12 出</code> 每百万 token；Nova 2.5 扩至 256K 仍维持同价</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.1</code></strong>（2026-11-19）</td>
+<td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.2</code> / <code>1.1</code></strong>（<code>2026-12-18</code> / <code>11-19</code>）</td>
 <td style="text-align: left;">WebRTC/SIP</td>
-<td style="text-align: center;"><strong>全栈缓存 <code>~$0.058</code></strong>（前端 <code>$0.050</code> + 后端 token）</td>
-<td style="text-align: left;">前端仅含语音层（仅静音暂停态切 <code>$0.020</code> 待机）；后端委派 LLM 另按多轮 token 计费</td>
+<td style="text-align: center;"><strong>纯音 <code>$0.050</code>（含后端 <code>~$0.058</code>）/ 音视 <code>$0.070</code>（<code>~$0.078</code>）</strong></td>
+<td style="text-align: left;"><code>1.2</code> 新增全双工实时视频与屏享（待机 <code>$0.020/min</code>）；后端委派 LLM 另按 token 计费，<code>Quip</code> 无 API</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Meta <code>Muse Realtime Voice</code></strong>（<code>2026-12-17</code>）</td>
+<td style="text-align: left;">WS</td>
+<td style="text-align: center;"><strong><code>$0.020</code></strong></td>
+<td style="text-align: left;"><code>muse-realtime-voice-1.0</code>；按分钟线性计费，支持前台原生 S2S 与异步后台任务委派</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>xAI <code>Grok Voice 3.0</code></strong></td>
 <td style="text-align: left;">WS（Realtime 兼容）</td>
-<td style="text-align: center;"><strong><code>$0.080</code></strong></td>
-<td style="text-align: left;">含 Web/X 搜索与 Remote MCP；特定美国区另加 10% 附加费</td>
+<td style="text-align: center;"><strong><code>$0.080</code> + 文本注入 <code>$0.004/条</code></strong></td>
+<td style="text-align: left;">含 ZDR、Web/X 搜索与 Remote MCP（特定美国区加收 10%）；区别于 <code>2026-10-14</code> 弃用的 <code>grok-voice-think-fast-1.0</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code>（前缀缓存命中）</strong></td>
@@ -2652,7 +2670,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>自建 <code>vLLM-Omni</code> FP8 解耦</strong>（1×H100，35% 利用率，不含人力）</td>
 <td style="text-align: left;">WebRTC</td>
 <td style="text-align: center;"><strong><code>$0.0033–$0.0048</code></strong></td>
-<td style="text-align: left;">单卡可扛 35–50 路并发；计入 <code>$15,000/月</code> 人力后，月通话量须跨过 <strong>27.8 万 / 51.7 万 / 107.1 万分钟</strong> 盈亏线</td>
+<td style="text-align: left;">单卡可扛 35–50 路并发；盈亏平衡主口径 <strong><code>dual_h100_ha_floor</code></strong>（含双卡 HA 保底 <code>$5,110/月</code> + <code>$15,000/月</code> 人力，对齐 Ch10 §10.4.3）为 <strong>34.7 万 / 61.0 万 / 111.9 万分钟/月</strong>；无冗余下界 <strong><code>h_ha_0</code></strong>（仅计 <code>$15,000/月</code> 人力）为 <strong>27.8 万 / 51.7 万 / 107.1 万分钟/月</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -2792,7 +2810,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>L08</strong></td>
 <td style="text-align: left;"><code>TEN-framework</code> / <code>TEN-VAD</code></td>
 <td style="text-align: left;">Apache-2.0 + 限制</td>
-<td style="text-align: left;"><strong>非 OSI 附加条款</strong>：禁止部署至终端设备，并限制与声网竞争或赋能竞品</td>
+<td style="text-align: left;"><strong>非 OSI 附加条款</strong>：禁止部署至终端设备，并限制与声网竞争或向竞品提供服务</td>
 <td style="text-align: left;">须经法务专项评估；通用 VAD 首选纯 <strong>MIT</strong> 的 <strong><code>snakers4/silero-vad</code></strong></td>
 </tr>
 <tr>
@@ -3289,7 +3307,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>e83bfdb8a6db</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>2fd384b8f3a8</code></div>
     </footer>
   </main>
   </div>

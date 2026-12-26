@@ -36,7 +36,7 @@ def _physical(reader, size, offset):
     """Locate a top-level object from actual xref offsets, never stream contents."""
     if offset >= size:
         return {"kind": "end-of-file"}, None
-    # pypdf 6.19 exposes uncompressed object offsets grouped by generation.
+    # pypdf 6.21+ exposes uncompressed object offsets grouped by generation.
     offsets = sorted((pos, num, gen) for gen, entries in reader.xref.items()
                      for num, pos in entries.items() if num and pos > 0)
     previous = None
@@ -135,8 +135,12 @@ def records(reader):
     named = {str(k).removeprefix("/"): v for k, v in reader.named_destinations.items()}
     fingerprint = _resource_hash()
 
-    def destination(value):
+    def destination(value, action_type: str = ""):
         value = _resolve(value)
+        if action_type not in ("", "/GoTo"):
+            if isinstance(value, list):
+                return [None if isinstance(x, NullObject) else str(_resolve(x)) for x in value]
+            return str(value)
         if not isinstance(value, list):
             value = named[str(value).removeprefix("/")].dest_array
         return [numbers[value[0]], *[None if isinstance(x, NullObject) else str(_resolve(x)) for x in value[1:]]]
@@ -217,12 +221,13 @@ def records(reader):
         for j, annot in enumerate(_resolve(page.get("/Annots", []))):
             link = _resolve(annot)
             action = link["/A"] if "/A" in link else {}
+            action_type = "" if "/Dest" in link else str(_resolve(action.get("/S", "")))
             dest = link.get("/Dest", action.get("/D"))
             yield f"{key}/annotation/{j}", [
                 str(link.get("/Subtype")), str(_resolve(link.get("/Rect"))), str(link.get("/F", "")),
                 str(_resolve(link.get("/Contents", ""))), str(link.get("/StructParent", "")),
                 str(action.get("/S", "")), str(_resolve(action.get("/URI", ""))),
-                destination(dest) if dest is not None else None]
+                destination(dest, action_type) if dest is not None else None]
         resources = _resolve(page.get("/Resources", {}))
         for kind in ("/Font", "/XObject", "/ExtGState"):
             for name, ref in sorted(_resolve(resources.get(kind, {})).items()):

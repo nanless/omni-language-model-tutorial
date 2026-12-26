@@ -264,8 +264,7 @@ class TestStudentStubsExecutionAndZeroLeakage(unittest.TestCase):
             cli = _get_chapter_cli(ch)
             _, tasks = _load_student_package(ch)
             orig_student_tasks = getattr(cli, "student_tasks", None)
-            if orig_student_tasks is None:
-                self.skipTest(f"{ch} CLI does not expose student_tasks attribute yet")
+            self.assertIsNotNone(orig_student_tasks, f"{ch} CLI must expose student_tasks")
             patched = []
             for task in tasks:
                 spec = cli.spec_map[task.id]

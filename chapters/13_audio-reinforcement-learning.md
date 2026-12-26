@@ -781,6 +781,8 @@ R_{\mathrm{MGRD}}(y_j \mid \mathbf{X}_a, y^*)
 \tag{13-14}
 $$
 
+**符号速译**：$\mathbf{X}_a$ 为输入音频特征，$\mathbf{X}_p$ 为文本提示，$y^*$ 为标准答案；$r_{\mathrm{acc}}$、$r_{\mathrm{ground}}$、$r_{\mathrm{fmt}}$ 分别对应答案准确率、声学锚定度与格式合规分，$\lambda_g$ 与 $\lambda_{\mathrm{fmt}}$ 为后两项权重；$\theta_g$ 为声学锚定准入门槛，$\mathcal{D}_{\mathrm{ATT}}^{(m)}$ 为第 $m$ 轮筛选出的高锚定自蒸馏精选集。
+
 工程上度量 $r_{\mathrm{ground}}$ 有两条互补路径：声学证据校验器核对 `<think>` 引用的时间戳、音高与声学事件；**反事实遮音检验**抹空音频特征 $\mathbf{X}_a$ 仅留纯文本，若思考链仍能无障碍推出同结论则判为文本捷径。
 
 **`E13-06` 精确工作窗推导**：8 条轨迹组均值为 $\mu_R = 0.80 + 0.50\lambda_g$，两条捷径均分 `1.20 + 0.20 λ_g`，高锚定错题（$r_{\mathrm{acc}}=0, r_{\mathrm{ground}}=0.60$）得分 `0.20 + 0.60 λ_g`。令捷径均优势翻负须 $1.20 + 0.20\lambda_g < 0.80 + 0.50\lambda_g \iff \lambda_g > 4/3 \approx \mathbf{1.33}$（取 $\lambda_g=1.50$ 时翻负至 **`-0.0611`**，真声学升至 `+1.1297`）；防止高锚定错题反超蒙对题须 $0.20 + 0.60\lambda_g < 1.20 + 0.20\lambda_g \iff \lambda_g < \mathbf{2.50}$，得精确窗口 **`1.33 < λ_g < 2.50`**。

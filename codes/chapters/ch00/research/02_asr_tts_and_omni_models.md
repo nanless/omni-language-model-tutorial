@@ -6,7 +6,7 @@
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；上游仓库许可与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐，完整定量榜单统一归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
 >
-> **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.3](../../../../chapters/05_tts-speech-generation.md)。
+> **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.2](../../../../chapters/05_tts-speech-generation.md)。
 
 ---
 
@@ -485,7 +485,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 ### 5.0 2026-12-15～2026-12-25 新增旗舰模型与实时 API 速查索引（`[B-官方文档与论文]`）
 
-以下 8 组模型与 API 在 `2026-12-15` 至 `2026-12-25` 窗口发布或进入本版增量核查，供选型时与下方 §5.1～§5.3 现役谱系联查（详细定价与停服倒计时见 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [HB-06](06_benchmarks_errata_and_licenses.md)）：
+以下 8 组近期主力模型与 API（`2026-12` 发布窗口）供选型时与下方 §5.1～§5.3 现役谱系联查（详细定价与停服倒计时见 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [HB-06](06_benchmarks_errata_and_licenses.md)）：
 
 | 发布时间 | 模型 / API 家族 | 开源 / 许可口径 | 核心规格与赛道突破 | 对应正文 |
 | :---: | :--- | :--- | :--- | :---: |

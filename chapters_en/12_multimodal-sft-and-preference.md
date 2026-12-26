@@ -162,7 +162,7 @@ $$
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       Micro-Simulator: Sim-09 Kernel Lab — Multi-Domain Temperature Mixing and Text-Replay Anti-Forgetting Pareto Knee
-      <span class="sim-embed-sub">Load on demand · Drag mixing temperature T_mix, text-replay ratio ρ_txt, and continued-pretraining steps S (100–2000, fixed η_r = 2.5), toggle frozen backbone (μ_iso = ∞), and test long-audio DPO vs. SimPO sign flips in Tab 3</span>
+      <span class="sim-embed-sub">Load on demand · Drag mixing temperature T_mix, text-replay ratio ρ_txt, and continued-pretraining steps S (100–2000, fixed η_r = 2.5), toggle frozen backbone (μ_iso = ∞; see Chapter 11 Eq. 11-10), and test long-audio DPO vs. SimPO sign flips in Tab 3</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>

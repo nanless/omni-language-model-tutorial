@@ -26,7 +26,7 @@
 .venv/bin/python -m unittest tests.test_bilingual_triage tests.test_bilingual_examples
 ~~~
 
-每份文件的第 0 组是第一节前的导言，另有 207 个有标题的节。`sections` 包含每节两语的首见信息。`displays` 覆盖 483 对编号显示式与 117 对未编号显示式（共 600 对）。`tables` 提供 751 对表的位置和行数，表头计一行，分隔线不计。每条线索都能回到对应的源文件和节。
+每份文件的第 0 组是第一节前的导言，另有 207 个有标题的节。`sections` 包含每节两语的首见信息。`displays` 覆盖 483 对标准编号显示式与 117 对其余显示式（含第 15 章 3 组并列式号块，全书共 486 处真实 `\tag` 显示式，总计 600 对）。`tables` 提供 751 对表的位置和行数，表头计一行，分隔线不计。每条线索都能回到对应的源文件和节。
 
 1. 先读 `original` 队列的 `zh`、`en` 和原始标志。差异可能来自漏译，也可能只是前面多拆了一段。若数字顺序或题号在本节两侧都只出现一次，脚本会按先后顺序尝试重配，并保留原始和建议的两组行号。多条原始提示可以指向同一对重配位置。一个重配建议仍须核对主语及上下文。
 2. 优先查 `direction` 的正负、量纲、比较方向和必要条件，再查 `condition` 的假设与例外、`numbers` 的数值差异、`unpaired` 的单边段落或单边表行。`format` 和 `realigned` 表示规范写法或调整对位后当前规则不再报警，仍要检查两边的结论是否等强。`additional` 队列另列原流程未报出的顺序变化。例如调换两个变量的负号或把两列阈值交换，值的集合可保持不变。
@@ -67,6 +67,6 @@ The [reading table](../reports/bilingual_conditions.tsv) records 1,912 condition
 
 Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 5, line 554, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
 
-Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) cover 34 documents (207 section pairs, 483 tagged + 117 untagged = 600 display pairs, and 751 table pairs), pairing both headings with a claim and a limiting condition in Chinese. The 2 display notes use fingerprints of both TeX strings to detect stale observations.
+Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) cover 34 documents (207 section pairs, 483 standard numbered + 117 remaining display pairs, including 3 grouped multi-tag blocks in Ch. 15 for 486 real `\tag` display blocks and 600 display pairs total, and 751 table pairs), pairing both headings with a claim and a limiting condition in Chinese. The 2 display notes use fingerprints of both TeX strings to detect stale observations.
 
 Read the original locations before any suggested match. A unique numeric sequence can still identify unrelated claims. Prioritize sign, inequality, unit and implication differences. Inspect the separate additional queue for exchanges of values or operators that preserve the unordered totals. A successful structural check establishes neither translation equivalence nor source verification.

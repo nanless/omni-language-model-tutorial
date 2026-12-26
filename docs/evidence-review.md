@@ -12,7 +12,7 @@
 .venv/bin/python scripts/review_evidence.py --list-upstreams
 .venv/bin/python scripts/review_evidence.py --reference 2510.07978
 .venv/bin/python scripts/review_evidence.py --reference 2510.07978v1
-.venv/bin/python scripts/review_evidence.py --claim E15-08
+.venv/bin/python scripts/review_evidence.py --claim E15-08   # 现行题号别名，对应台账主键 E14-08（--claim E14-08 等价）
 .venv/bin/python scripts/review_evidence.py --list-claims
 .venv/bin/python scripts/review_evidence.py --coverage
 .venv/bin/python scripts/review_evidence.py --claim card-calibration
@@ -107,7 +107,7 @@ The `2026-12-15` baseline added 22 December 2026 papers and reports plus an earl
 
 ## 从编号到可核对的结论
 
-以 E15-08 为例，[VoiceAgentBench 第 3.2.2 节和表 3](https://arxiv.org/html/2510.07978v1)分列了三类任务。Qwen2.5-Omni 7B 的填参分数依次为 1.25%、0% 和 0.29%，取算术均值得到约 0.51%。单工具选择率 99.75% 只覆盖第一类。要估计选对工具之后的填参成功率，还需要同批查询的联合结果。
+以现行第 15 章习题 E15-08（对应命题台账主键 `E14-08`，`--claim E15-08` 与 `--claim E14-08` 均可直接查询）为例，[VoiceAgentBench 第 3.2.2 节和表 3](https://arxiv.org/html/2510.07978v1)分列了三类任务。Qwen2.5-Omni 7B 的填参分数依次为 1.25%、0% 和 0.29%，取算术均值得到约 0.51%。单工具选择率 99.75% 只覆盖第一类。要估计选对工具之后的填参成功率，还需要同批查询的联合结果。
 
 [题名索引](../reports/reference_titles.json)来自先前逐项读取的 arXiv 条目。程序按[全书清单](../scripts/book_manifest.json)重新定位双方主文与手册中的编号，从二级标题识别正文、延伸阅读和 HB-06 勘误区，同一行的相同拼写只记一次。禁用编号留在勘误区，不进入可用题录。查基础编号返回全部版本，带后缀时仅返回相应版本的命题和出现位置。其他拼写另列在 `other_spellings`，其中可能包含未注明版本的链接。
 
@@ -173,7 +173,7 @@ Read `verdict_at_review` against the passage at review time. A record can suppor
 
 Run the commands at the top from the repository root. Queries and checks are offline. The upstream list joins every lock entry with [reading notes and experiment records](../reports/upstream_readings.json). A passage may cover only the license header. A missing experiment means `not_run`, with data and dependencies assessed separately. An installation or a successful run cannot establish metric agreement. Use the fetcher's `--verify` to inspect local pins and `--dry-run` to preview selection. The C9-08 example above must fail without the required opt-in.
 
-The [title index](../reports/reference_titles.json) supports discovery. Search a base arXiv ID for all versions or a suffixed ID for that specific revision. Other spellings are listed separately. The [claim ledger](../reports/claim_readings.json) distinguishes a passage read during this review (`source_read`), an earlier reading (`prior_reading`), and insufficient evidence (`pending`). Unlisted assertions remain unassessed. Follow `--claim E15-08` to [Table 3](https://arxiv.org/html/2510.07978v1) to compare the three parameter-filling scores with the single-task selection score. Their denominators differ.
+The [title index](../reports/reference_titles.json) supports discovery. Search a base arXiv ID for all versions or a suffixed ID for that specific revision. Other spellings are listed separately. The [claim ledger](../reports/claim_readings.json) distinguishes a passage read during this review (`source_read`), an earlier reading (`prior_reading`), and insufficient evidence (`pending`). Unlisted assertions remain unassessed. Follow `--claim E15-08` (alias for primary ledger key `E14-08`; both `--claim E15-08` and `--claim E14-08` resolve directly) to [Table 3](https://arxiv.org/html/2510.07978v1) to compare the three parameter-filling scores with the single-task selection score. Their denominators differ.
 
 The checker validates local records and bilingual text locations. It cannot confirm external content, clinical suitability, license compliance, pricing or experiment results.
 

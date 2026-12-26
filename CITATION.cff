@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this tutorial, code kernels, or interactive labs, please cite it using the metadata below."
+title: "Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents"
+type: software
+authors:
+  - alias: nanless
+repository-code: "https://github.com/nanless/omni-language-model-tutorial"
+url: "https://nanless.github.io/omni-language-model-tutorial/site/"
+version: "2026-12-25"
+date-released: "2026-12-25"
+license: MIT
+keywords:
+  - speech-language-models
+  - omni-language-models
+  - voice-agent
+  - full-duplex-dialogue
+  - neural-audio-codec
+  - flow-matching
+  - bilingual-tutorial

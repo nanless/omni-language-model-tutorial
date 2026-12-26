@@ -6,7 +6,7 @@
 >
 > **Evidence Badges & Canonical Sources (Information cutoff: 2026-12-25)**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; upstream licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json) (268 locked repositories), while exhaustive quantitative matrices live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
 >
-> **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.3](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
+> **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.2](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
 
 ---
 
@@ -485,7 +485,7 @@ Match the language before the device and precision. [TranscribePsy2](https://hug
 
 ### 5.0 New Flagship Models & Realtime APIs (2026-12-15 to 2026-12-25) (`[B-Official Docs & Paper]`)
 
-The eight model and API families below launched or entered incremental verification between `2026-12-15` and `2026-12-25`. Cross-check them alongside the active §5.1–§5.3 catalogs (full pricing and deprecation schedules live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [HB-06](06_benchmarks_errata_and_licenses.md)):
+The eight late-2026 flagship model and API families below (`2026-12` release window) pair with the active §5.1–§5.3 catalogs (full pricing and deprecation schedules live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [HB-06](06_benchmarks_errata_and_licenses.md)):
 
 | Release Date | Model / API Family | Open / License Tier | Core Specs & Breakthroughs | Companion Chapters |
 | :---: | :--- | :--- | :--- | :---: |

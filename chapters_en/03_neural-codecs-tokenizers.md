@@ -348,10 +348,10 @@ $$
 
 **Three Questions to Read Figure 14** (`25 Hz` four-vowel log-Mel latents): (1) **Which curve leads the left panel?** Residual energy ratio falls along a decay envelope ($\rho = 0.63$) from roughly `30%` down to `1.2%`. (2) **What do the dual axes on the right show?** The blue left axis tracks cumulative SNR (`5.4 → 19.4 dB`) while cyan bars on the right axis show per-stage gain, with levels 1–2 delivering `51%` of the total lift. (3) **Why does this differ from `E03-08`'s linear gain?** Adjacent real speech frames are strongly correlated and concentrate energy in top principal components, whereas `E03-08`'s isotropic Gaussian vectors spread variance equally across all dimensions.
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1&lang=en" data-sim-title="Sim-03 Kernel Lab: RVQ / FSQ / Voxtral Hybrid Quantization & Measured Waveform SNR">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1&lang=en" data-sim-title="Lab 1 / Sim-03 Kernel Lab: RVQ / FSQ / Voxtral Hybrid Quantization & Measured Waveform SNR">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Micro-Simulator: Sim-03 Kernel Lab — RVQ / FSQ / Voxtral Hybrid Quantization &amp; Measured Waveform SNR
+      Lab 1 / Sim-03 Kernel Lab — RVQ / FSQ / Voxtral Hybrid Quantization &amp; Measured Waveform SNR
       <span class="sim-embed-sub">Load on demand · Drag RVQ depth Q and switch Mimi, X-Codec 2.0 FSQ, Voxtral 12.5 Hz hybrid, MiMo non-uniform, and VibeVoice 7.5 Hz presets to compute live waveform SNR</span>
     </div>
     <div class="sim-embed-actions">
@@ -960,7 +960,7 @@ $$
 
 <a id="omni-mini-2"></a>
 
-> **Micro-Simulator**: **Omni-Mini Zero-GPU Checkpoint 2 / 9 (Day 4 · RVQ & Bitrate Ledger)** — Continuing from [Chapter 2 Checkpoint 1b](02_acoustic-frontends-ssl.md#omni-mini-1b), first sweep codebook depth interactively in Sim-03 above, then run `python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08` and `--exercise E03-11`, and fill in the matching stubs in `codes/chapters/ch03/student/stubs.py`. Continue next to [Chapter 4 Checkpoint 3](04_asr-translation-speaker.md#omni-mini-3) for CTC transcription.
+> **Micro-Simulator**: **Omni-Mini Zero-GPU Checkpoint 2 / 9 (Day 4 · RVQ & Bitrate Ledger)** — Continuing from [Chapter 2 Checkpoint 1b](02_acoustic-frontends-ssl.md#omni-mini-1b), first sweep codebook depth interactively in Lab 1 / Sim-03 above, then run `python3 -m codes.chapters.ch03.chapter03_experiments --exercise E03-08` and `--exercise E03-11`, and fill in the matching stubs in `codes/chapters/ch03/student/stubs.py`. Continue next to [Chapter 4 Checkpoint 3](04_asr-translation-speaker.md#omni-mini-3) for CTC transcription.
 
 ---
 

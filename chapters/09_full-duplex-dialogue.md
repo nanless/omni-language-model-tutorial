@@ -493,7 +493,7 @@ $$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{<t}\right) =
 
 > **符号速译**：$\mathbf{x}_{<t}$ 为前 $t-1$ 拍完整双流历史；$P(W_t\mid \mathbf{h}_t)$ 为文本头分布；连乘项为深度子网逐码本的条件自回归分解。
 
-分子中的 **`1 + \Delta_a`** 拆成两段等待：`1` 帧是 Mimi 必须先收满一整帧 `80 ms` 声音才能输出语义码元的因果收音帧，加上 $\Delta_a$ 帧是等延迟声学码本补齐音色纹理的滞后帧。两者相加除以帧率 $f_r$，得到理论算法延迟地板：
+分子中的 **$1 + \Delta_a$** 拆成两段等待：`1` 帧是 Mimi 必须先收满一整帧 `80 ms` 声音才能输出语义码元的因果收音帧，加上 $\Delta_a$ 帧是等延迟声学码本补齐音色纹理的滞后帧。两者相加除以帧率 $f_r$，得到理论算法延迟地板：
 
 $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathrm{Hz}} = \mathbf{160\ \mathrm{ms}} \qquad (\Delta_a = 2 \Rightarrow 240\ \mathrm{ms}) \tag{9-14}$$
 
@@ -506,7 +506,7 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 按 `E09-10` 分三行核清 Moshi 的延迟、码率与概率账本：
 
 - **延迟地板账**：单帧时长 $1 / 12.5 = 80\ \mathrm{ms}$；微调取 $\Delta_a = 1$ 得理论地板 `80 × (1 + 1) =` **`160 ms`**（预训练 $\Delta_a = 2$ 为 `240 ms`）；[Moshi 官方说明](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/README.md#L37-L41)报告 NVIDIA L4 实测延迟低至 **`200 ms`**（含约 `40 ms` 未拆分计算与网络开销）。
-- **码率与流数账**：每码本 `2,048 = 2^{11}` 项即 `11 bit`，单路码率为 `12.5 帧/秒 × 8 码本 × 11 bit =` **`1,100 bps`（`1.1 kbps`）**；系统 8 路 + 用户 8 路 + 文本 1 路合计并发 **`17` 路**。
+- **码率与流数账**：每码本 $2{,}048 = 2^{11}$ 项即 `11 bit`，单路码率为 `12.5 帧/秒 × 8 码本 × 11 bit =` **`1,100 bps`（`1.1 kbps`）**；系统 8 路 + 用户 8 路 + 文本 1 路合计并发 **`17` 路**。
 - **链式概率账**：文本项对数概率 `-5.86064941` 加 8 码本和 `-21.88616320` 等于 `-27.74681261`，联合分解残差精确为 **`0.0`**（仅在各自 6 位舍入相加时出现末位差 `-27.746812` vs `-27.746813`）。
 
 > **失效边界**：若取退化极限 $\Delta_a = 0$，理论延迟虽压至 `80 ms`，却会丧失语义领先声学的前瞻协同导致韵律脱节；此外 Moshi 原版音色与人设锁死在权重内，无法运行时切换。
@@ -907,7 +907,7 @@ $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p
 
 #### E09-08：`[核心 · 纸笔手算]` 快于实时合成的幻影上下文陷阱与实播截断回滚
 
-流式 TTS 以 $\mathrm{RTF} = 0.15$ 合成一条含 `18` 个英文词、总时长 $T_{\mathrm{audio}} = 8{,}000.0\ \mathrm{ms}$ 的播报；前 `5` 词截止于 `1,980 ms`，第 `6` 词中点位于 `2,090 ms`。用户在 $t_{\mathrm{barge}} = 2{,}000.0\ \mathrm{ms}$ 打断，清缓冲耗时 $t_{\mathrm{flush}} = 80.0\ \mathrm{ms}$。依据以下两条自包含物理算式（客户端截断协议另见第 10 章 §10.3.2）：
+流式 TTS 以 $\mathrm{RTF} = 0.15$ 合成一条含 `18` 个英文词、总时长 $T_{\mathrm{audio}} = 8{,}000.0\ \mathrm{ms}$ 的播报；前 `5` 词截止于 `1,980 ms`，第 `6` 词中点位于 `2,090 ms`。用户在 $t_{\mathrm{barge}} = 2{,}000.0\ \mathrm{ms}$ 打断，清缓冲耗时 $t_{\mathrm{flush}} = 80.0\ \mathrm{ms}$。依据以下两条自包含物理算式（客户端截断协议另见[第 10 章 §10.3.2](10_voice-agent-engineering.md#sec-10-3-2)）：
 
 - 合成墙壁耗时与实播截断时刻：$T_{\mathrm{wall}} = T_{\mathrm{audio}} \cdot \mathrm{RTF}$，$t_{\mathrm{end}} = t_{\mathrm{barge}} + t_{\mathrm{flush}}$；
 - 词中点已听判据：词起止 $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ 满足 $\frac{1}{2}(t_m^{\mathrm{start}} + t_m^{\mathrm{end}}) \le t_{\mathrm{end}}$ 记为已听保留，否则作为幻影词裁除。

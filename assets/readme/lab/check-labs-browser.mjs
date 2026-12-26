@@ -9,9 +9,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
+const winChromeCandidates = process.platform === "win32"
+  ? [
+      process.env.PROGRAMFILES || "C:\\Program Files",
+      process.env["PROGRAMFILES(X86)"] || "C:\\Program Files (x86)",
+      process.env.LOCALAPPDATA || "",
+    ].filter(Boolean).flatMap(root => [
+      join(root, "Google", "Chrome", "Application", "chrome.exe"),
+      join(root, "Chromium", "Application", "chrome.exe"),
+      join(root, "Microsoft", "Edge", "Application", "msedge.exe"),
+    ])
+  : [];
 const chrome = process.env.CHROME_BIN || [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+  ...winChromeCandidates,
 ].find(existsSync);
 assert(chrome && existsSync(chrome), "Set CHROME_BIN to the Chrome executable.");
 const here = new URL(".", import.meta.url);

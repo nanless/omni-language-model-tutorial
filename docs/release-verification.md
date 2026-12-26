@@ -4,7 +4,7 @@
 
 教材构建要保留三种独立证据。教学数值由手算、外部原表或独立算法核对。站点和合订本的输入摘要用来判断材料是否同步。发布目录里的逐文件 SHA-256 用来确认传输后交付的整套文件。即使文件字节相同，也仍须单独检查内容是否正确。
 
-当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**39 对章节教学 SVG**、**99 份 JSON 数值报告**（729 条数值路径与 54 项领域预言机）、**2,930 项实时 SHA-256 校验**、**820 项单元测试（79 模块）**，以及 `2026-12-25` 正式双册合订本 PDF（中文 **1,030 页** / `43.84 MiB` / `575` 书签；英文 **1,101 页** / `40.30 MiB` / `575` 书签；视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
+当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**39 对章节教学 SVG**、**99 份 JSON 数值报告**（729 条数值路径与 54 项领域预言机）、**2,930 项实时 SHA-256 校验**、**840 项单元测试（80 模块）**，以及 `2026-12-25` 正式双册合订本 PDF（中文 **1,030 页** / `43.88 MiB` / `575` 书签；英文 **1,104 页** / `40.34 MiB` / `575` 书签；视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
 
 ## 1　修订前确定来源，分开实测与示例
 
@@ -46,6 +46,8 @@
 
 `build_pdf_both.py` 与 `run_portable_ci.py`（前两条命令）任何一步失败都要保留实际非零退出码。执行 `run_portable_ci.py` 时须区分数值精度失败与主机高负载时的墙钟超时。复测性能时记录设备、进程用时、墙钟与并行任务，不得删除耗时断言、缩小数据量或用 CPU 时间替换墙钟来让失败消失。
 
+运行全量 840 项单元测试时，跨环境 `skipped` 数量存在预期差异：作者本机 macOS 桌面环境（含按需字体与 POSIX 权限支持）为 `skipped=0`；无按需字体的 Linux/macOS CI 为 `skipped=1`；Windows CI 因额外跳过 1 项 POSIX 权限测试为 `skipped=2`。
+
 ## 3　发布与回退演练
 
 Pages 只上传暂存目录。工作流在上传前按文件和片段检查内部引用，把候选的精确文件清单另存为同一运行的独立附件。上一版文件副本与可信清单必须分别保留。记录包含生成时的提交和工作区跟踪文件状态。正式版本应来自干净提交。保留 CI 运行链接及附件，不能把尚未验收的快照登记为可回退版本。
@@ -61,12 +63,12 @@ Pages 只上传暂存目录。工作流在上传前按文件和片段检查内�
 
 Each release relies on three independent checks: hand- or source-verified instructional numbers, input digests confirming synced sites and bound PDFs, and per-file SHA-256 manifests for the staged bundle. Identical bytes still require content review.
 
-Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 39 paired chapter pedagogical SVGs, 99 JSON numerical reports (729 paths and 54 domain oracles), 2,930 live SHA-256 checks, 820 unit tests (79 modules), and the `2026-12-25` bound editions (Chinese: 1,030 pages / 43.84 MiB / 575 bookmarks; English: 1,101 pages / 40.30 MiB / 575 bookmarks). Log live hardware or listening checks separately in [audio-listening.md](audio-listening.md#english).
+Before rebuilding, run the local verification scripts in Section 1 from the repository root. The suite covers 169 bilingual figure pairs, 39 paired chapter pedagogical SVGs, 99 JSON numerical reports (729 paths and 54 domain oracles), 2,930 live SHA-256 checks, 840 unit tests (80 modules), and the `2026-12-25` bound editions (Chinese: 1,030 pages / 43.88 MiB / 575 bookmarks; English: 1,104 pages / 40.34 MiB / 575 bookmarks). Log live hardware or listening checks separately in [audio-listening.md](audio-listening.md#english).
 
 For figure layout audits, `scripts/audit_figure_layout.py --lang both --fail-on-error` is the baseline gate. Pass `--strict-font-floor` optionally for strict `< 4.5 pt` A4 effective print font checks, or `--only <figID> --errors-only` for a single figure.
 
 Rebuild upstream assets before both static sites, portable intros, and official bound PDFs (`build_pdf_both.py --build-date 2026-12-25`; `--fast` is draft-only), then record visual and screen-reader checks in [pdf-reading-check-en.md](pdf-reading-check-en.md). Both `build_pdf_both.py` and `run_portable_ci.py` must preserve actual non-zero exit codes.
 
-When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs.
+When `run_portable_ci.py` fails, separate numerical accuracy regressions from wall-clock timeouts under host load. Record hardware, process time, wall clock, and concurrent load on reruns instead of dropping timing assertions or shrinking inputs. Expected `skipped` counts across the 840-test suite vary by environment: `skipped=0` on the author's local macOS desktop, `skipped=1` on Linux/macOS CI runners without on-demand font packs, and `skipped=2` on Windows CI runners (which also skip one POSIX-permission test).
 
 Stage only the candidate bundle to GitHub Pages and archive its `release_record.py` manifest separately from the previous release. Verify rollback in an isolated directory with missing, modified, and extra file drills before switching live deployments.

@@ -160,6 +160,18 @@ function parseViewports(raw) {
 }
 
 function findChromeBinary(explicitPath) {
+  const winRoots = [
+    process.env.PROGRAMFILES || "C:\\Program Files",
+    process.env["PROGRAMFILES(X86)"] || "C:\\Program Files (x86)",
+    process.env.LOCALAPPDATA || "",
+  ].filter(Boolean);
+  const winCandidates = process.platform === "win32"
+    ? winRoots.flatMap(root => [
+        join(root, "Google", "Chrome", "Application", "chrome.exe"),
+        join(root, "Chromium", "Application", "chrome.exe"),
+        join(root, "Microsoft", "Edge", "Application", "msedge.exe"),
+      ])
+    : [];
   const candidates = [
     explicitPath,
     process.env.CHROME_BIN,
@@ -168,6 +180,7 @@ function findChromeBinary(explicitPath) {
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
+    ...winCandidates,
   ].filter(Boolean);
   for (const bin of candidates) {
     if (existsSync(bin)) return bin;

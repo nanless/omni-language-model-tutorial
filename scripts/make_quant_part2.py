@@ -2917,12 +2917,12 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
         "Qwen3.5-Omni-Plus": (-124, 6),
         "Gemini 3.1 Pro (Preview)": (-18, 16),
         "Qwen3.5-Omni-Flash": (8, -10),
-        "Qwen3-Omni-30B-A3B-Thinking": (-154, -2),
+        "Qwen3-Omni-30B-A3B-Thinking": (-138, 6),
         "Gemini 2.5 Pro": (-62, 18),
         "Fun-Audio-Chat-30B-A3B": (4, -36),
         "Qwen3-Omni-30B-A3B-Instruct": (-132, -16),
         "Fun-Audio-Chat-8B": (-98, -28),
-        "GPT-4o Audio (2412)": (-106, -4),
+        "GPT-4o Audio (2412)": (10, -5),
         "Kimi-Audio-7B-Instruct": (10, -4),
         "Qwen2.5-Omni-7B": (10, -4),
     }
@@ -2941,7 +2941,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
     ax.scatter([], [], marker="o", s=74, color=PALETTE["teal"], edgecolor="#111111", label="开源权重模型")
     ax.scatter([], [], marker="D", s=74, color=PALETTE["rust"], edgecolor="#111111", label="闭源商业旗舰 API")
     add_better_corner(ax, "up-right", "↗ 右上更优")
-    ax.set_xlim(62.8, 91.2)
+    ax.set_xlim(60.2, 91.2)
     ax.set_ylim(71.0, 98.0)
     ax.set_xlabel("MMAU 音频理解准确率（%，越高越好）")
     ax.set_ylabel("VoiceBench 口语交互综合分（0–100，越高越好）")
@@ -3004,14 +3004,14 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
     cod_offsets = {
         "Qwen-TTS-Tokenizer-12Hz (16-cb)": (12, 8),
         "Qwen3-TTS-Tokenizer-12Hz (16-cb)": (12, 8),
-        "Mimi (16-cb)": (-82, 18),
+        "Mimi (16-cb)": (-66, 10),
         "Mimi (8-cb, Moshi default)": (-110, -20),
         "Mimi (6-cb)": (-95, -20),
         "FireRedTTS-2 Tokenizer": (-72, -40),
         "X-Codec2 (FSQ 65536)": (12, -20),
         "DualCodec 12.5Hz (6-cb)": (14, 18),
         "BigCodec (159M)": (-64, 27),
-        "EnCodec-6k (Baseline)": (-18, 22),
+        "EnCodec-6k (Baseline)": (-32, 30),
         "DAC-4k (Baseline)": (-48, -10),
         "DAC-1k (Low-BR Baseline)": (-6, 18),
     }

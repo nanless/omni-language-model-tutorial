@@ -11,7 +11,7 @@
 .venv/bin/python scripts/review_exercises.py --verify --json
 ~~~
 
-> **章节编号与底层目录提示**：下方所有题号均采用**现行 26 章正文编号**（如第 11 章对应底层兼容目录 `ch09`、第 14 章对应 `ch13`、第 15 章对应 `ch14`、第 18 章对应 `ch15`、第 20 章对应 `ch19`；完整映射见 [HB-00](../codes/chapters/ch00/research/README.md) 与 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)）。直接按正文编号运行练习可使用统一 CLI 入口（如 `omni-lab run ch18 E18-09`）。
+> **章节编号与底层目录提示**：下方所有题号均采用**现行 26 章正文编号**（如第 11 章对应底层兼容目录 `ch09`、第 14 章对应 `ch13`、第 15 章对应 `ch14`、第 18 章对应 `ch15`、第 20 章对应 `ch19`；完整映射见 [HB-00](../codes/chapters/ch00/research/README.md) 与 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)）。直接按正文编号运行练习可使用统一语义入口（如 `.venv/bin/python scripts/omni_lab.py run E18-09` 或 `.venv/bin/python scripts/omni_lab.py run ch18 --exercise E18-09`；执行 `pip install -e . --no-deps` 后也可直接运行 `omni-lab run E18-09`）。
 
 例如，E06-01 的 100 帧、8 层、12.5 Hz 与扩展例的 300 帧、16 层、25 Hz 都要等 640 ms 才能拼齐首帧。若只核对这一个数，就无法辨认两个输入。先在 `worked_example` 下找出题面的展平步数 800 和延迟排程步数 107，再对照扩展字段中的 4,800 步和 315 步。换成 101 帧时，题面分支的延迟排程应增加一步。
 

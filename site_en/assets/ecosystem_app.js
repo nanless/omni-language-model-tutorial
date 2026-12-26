@@ -175,6 +175,8 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "wb-chip" + (idx === sotaState.mIdx ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", idx === sotaState.mIdx ? "true" : "false");
         btn.textContent = (idx + 1) + ". " + m.title + " (" + m.total_rows + ")";
         btn.addEventListener("click", function () {
           sotaState.mIdx = idx;
@@ -207,6 +209,8 @@
           var b = document.createElement("button");
           b.type = "button";
           b.className = "wb-chip" + (tidx === sotaState.tIdx ? " is-active" : "");
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", tidx === sotaState.tIdx ? "true" : "false");
           b.textContent = tbl.label + " (" + tbl.rows.length + ")";
           b.addEventListener("click", function () {
             sotaState.tIdx = tidx;

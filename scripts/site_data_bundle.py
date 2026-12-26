@@ -147,6 +147,7 @@ def _convert_tex_fragment(expr: str) -> str:
     s = expr or ""
     # Preserve escaped literal braces \{ and \} across TeX group stripping
     s = s.replace("\\{", "\x00LBRACE\x00").replace("\\}", "\x00RBRACE\x00")
+    s = re.sub(r"\^\s*\\top(?![A-Za-z])", "^T", s)
     # Math spacing commands
     s = s.replace("\\,", " ").replace("\\;", " ").replace("\\:", " ").replace("\\!", "").replace("\\ ", " ")
     # Named math operators (must run before generic \cmd stripping; avoid \b since '_' is \w)
@@ -1029,10 +1030,13 @@ def _clean_sota_matrices(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
         "revised_2026_9set_with_urgent24": "2026 修订 9 集（含 URGENT24 噪声）",
         "same_harness_multilingual_qwen3_asr_tab3": "多语同口径（Qwen3-ASR Tab.3）",
         "same_harness_mandarin_4set_firered": "中文 4 集同口径（FireRed）",
+        "hf_2026_06_26_7set_no_tedlium": "HF 2026-06 7 集（不含 TEDLIUM）",
         "seed_tts_eval": "Seed-TTS-Eval 零样本评测",
         "minimax_multilingual_tts_fish_s2": "多语种 TTS 同口径对照",
         "edge_and_expressive_tts_2026": "2026 端侧与表现力 TTS",
         "emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy": "EmergentTTS-Eval 胜率（2025-05 基线）",
+        "static_subjective_scores": "TTSDS2 静态主观校准分",
+        "artificial_analysis_voice_arena_2026_12": "Artificial Analysis 语音竞技场（2026-12）",
         "signal_and_perceptual_table": "信号重建与感知指标主表",
         "librispeech_2026_transformer_codecs": "2026 Transformer Codec",
         "specialized_and_continuous_codecs_2026": "低帧率与连续潜空间 Codec",
@@ -1046,7 +1050,39 @@ def _clean_sota_matrices(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
         "subtable_a_v2a_foley": "A. 视听拟音 V2A / Foley",
         "subtable_b_full_song_music": "B. 全曲音乐生成",
         "subtable_c_prompted_separation_and_se": "C. 提示分离与语音增强",
+        "vggsound_mmaudio_tab1": "A1. VGGSound (MMAudio 表 1)",
+        "thinksound_cot_tab1": "A2. ThinkSound CoT (表 1)",
+        "kling_audio_eval_and_moviegen_hunyuan": "A3. Kling / MovieGen / Hunyuan",
+        "vggsound_audiox_tab3": "A4. VGGSound (AudioX 表 3)",
+        "wildsongbench_yue2_tab1_tab2": "B1. WildSongBench (YuE2 表 1/2)",
+        "ace_step_15_tab1_and_diffrhythm2": "B2. ACE-Step 1.5 / DiffRhythm 2",
     }
+
+    def _append_table_rows(t_key: str, t_label: str, row_list: list[Any], tables_acc: list[dict[str, Any]]) -> None:
+        if not (isinstance(row_list, list) and row_list and all(isinstance(r, dict) for r in row_list)):
+            return
+        cols: list[str] = []
+        rows: list[dict[str, Any]] = []
+        for row in row_list:
+            flat: dict[str, Any] = {}
+            for rk, rv in row.items():
+                if isinstance(rv, (dict, list)):
+                    flat[rk] = json.dumps(_strip_md_deep(rv), ensure_ascii=False)
+                elif isinstance(rv, str):
+                    flat[rk] = _strip_md(rv)
+                else:
+                    flat[rk] = rv
+                if rk not in cols:
+                    cols.append(rk)
+            rows.append(flat)
+        tables_acc.append(
+            {
+                "key": t_key,
+                "label": t_label,
+                "columns": cols,
+                "rows": rows,
+            }
+        )
 
     out: list[dict[str, Any]] = []
     for idx, (m_key, m_val) in enumerate(raw_matrices.items(), start=1):
@@ -1058,30 +1094,27 @@ def _clean_sota_matrices(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
         for sub_key, sub_val in m_val.items():
             if sub_key == "protocol_8_elements":
                 continue
-            if isinstance(sub_val, list) and sub_val and all(isinstance(r, dict) for r in sub_val):
-                # Keep flat scalar columns for crisp interactive table rendering
-                cols: list[str] = []
-                rows: list[dict[str, Any]] = []
-                for row in sub_val:
-                    flat: dict[str, Any] = {}
-                    for rk, rv in row.items():
-                        if isinstance(rv, (dict, list)):
-                            flat[rk] = json.dumps(_strip_md_deep(rv), ensure_ascii=False)
-                        elif isinstance(rv, str):
-                            flat[rk] = _strip_md(rv)
-                        else:
-                            flat[rk] = rv
-                        if rk not in cols:
-                            cols.append(rk)
-                    rows.append(flat)
-                tables.append(
-                    {
-                        "key": sub_key,
-                        "label": subtable_labels.get(sub_key, sub_key),
-                        "columns": cols,
-                        "rows": rows,
-                    }
-                )
+            if isinstance(sub_val, list):
+                _append_table_rows(sub_key, subtable_labels.get(sub_key, sub_key), sub_val, tables)
+            elif isinstance(sub_val, dict):
+                if isinstance(sub_val.get("entries"), list):
+                    _append_table_rows(sub_key, subtable_labels.get(sub_key, sub_key), sub_val["entries"], tables)
+                else:
+                    for nested_key, nested_val in sub_val.items():
+                        if isinstance(nested_val, dict) and isinstance(nested_val.get("entries"), list):
+                            _append_table_rows(
+                                f"{sub_key}__{nested_key}",
+                                subtable_labels.get(nested_key, nested_key),
+                                nested_val["entries"],
+                                tables,
+                            )
+                        elif isinstance(nested_val, list):
+                            _append_table_rows(
+                                f"{sub_key}__{nested_key}",
+                                subtable_labels.get(nested_key, nested_key),
+                                nested_val,
+                                tables,
+                            )
         out.append(
             {
                 "id": f"m{idx}",

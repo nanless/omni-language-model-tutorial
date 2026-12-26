@@ -493,7 +493,7 @@ $$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{<t}\right) =
 
 > **Symbol Glossary**: $\mathbf{x}_{<t}$ is full dual-stream history through tick $t-1$; $P(W_t\mid \mathbf{h}_t)$ is the text head distribution; the product is the Depth Transformer's codebook-by-codebook conditional factorization.
 
-The numerator **`1 + \Delta_a`** splits cleanly into two mandatory waits: `1` causal capture frame so Mimi finishes ingesting `80 ms` of audio before emitting semantic tokens, plus $\Delta_a$ lag frames waiting for the delayed fine acoustic codebooks to complete timbre rendering. Dividing by frame rate $f_r$ yields the theoretical algorithmic floor:
+The numerator **$1 + \Delta_a$** splits cleanly into two mandatory waits: `1` causal capture frame so Mimi finishes ingesting `80 ms` of audio before emitting semantic tokens, plus $\Delta_a$ lag frames waiting for the delayed fine acoustic codebooks to complete timbre rendering. Dividing by frame rate $f_r$ yields the theoretical algorithmic floor:
 
 $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathrm{Hz}} = \mathbf{160\ \mathrm{ms}} \qquad (\Delta_a = 2 \Rightarrow 240\ \mathrm{ms}) \tag{9-14}$$
 
@@ -506,7 +506,7 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 Following `E09-10`, break Moshi's latency, bitrate, and probability accounting into three clear lines:
 
 - **Latency floor ledger**: Each frame lasts $1 / 12.5 = 80\ \mathrm{ms}$, so fine-tuned $\Delta_a = 1$ gives `80 × (1 + 1) =` **`160 ms`** (pretrained $\Delta_a = 2$ gives `240 ms`). The [official Moshi README](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/README.md#L37-L41) reports **`200 ms`** live latency on an NVIDIA L4 (including `~40 ms` unsplit compute and network overhead).
-- **Bitrate & stream ledger**: Each `2,048 = 2^{11}` codebook holds `11 bits`, so per-channel bitrate is `12.5 frames/s × 8 codebooks × 11 bits =` **`1,100 bps` (`1.1 kbps`)**, running `8 + 8 + 1 =` **`17` concurrent streams** in lockstep.
+- **Bitrate & stream ledger**: Each $2{,}048 = 2^{11}$ codebook holds `11 bits`, so per-channel bitrate is `12.5 frames/s × 8 codebooks × 11 bits =` **`1,100 bps` (`1.1 kbps`)**, running `8 + 8 + 1 =` **`17` concurrent streams** in lockstep.
 - **Chain log-prob ledger**: Text log-prob `-5.86064941` plus the 8-codebook sum `-21.88616320` equals `-27.74681261` with exact **`0.0`** residual (differing by 1 ULP only if each term is rounded to 6 decimals first: `-27.746812` vs. `-27.746813`).
 
 > **Failure Boundary**: Taking the degenerate limit $\Delta_a = 0$ cuts theoretical latency to `80 ms` but destroys semantic lookahead over acoustics, causing prosodic mismatch. Moreover, vanilla Moshi bakes voice and persona permanently into weights with no runtime prompt control.
@@ -907,7 +907,7 @@ Compare false self-interruption frames across pure echo `[0.35, 1.00] s`, ERLE, 
 
 #### E09-08: `[Core · Pen-and-Paper]` Faster-Than-Real-Time Phantom Context & Played-Time Rollback
 
-Streaming TTS at $\mathrm{RTF} = 0.15$ synthesizes an `18`-word English reply lasting $T_{\mathrm{audio}} = 8{,}000.0\ \mathrm{ms}$; the first `5` words finish by `1,980 ms`, while word `6` has midpoint `2,090 ms`. The user interrupts at $t_{\mathrm{barge}} = 2{,}000.0\ \mathrm{ms}$ with queue flush latency $t_{\mathrm{flush}} = 80.0\ \mathrm{ms}$. Using these two self-contained rules (client protocol details in Chapter 10 §10.3.2):
+Streaming TTS at $\mathrm{RTF} = 0.15$ synthesizes an `18`-word English reply lasting $T_{\mathrm{audio}} = 8{,}000.0\ \mathrm{ms}$; the first `5` words finish by `1,980 ms`, while word `6` has midpoint `2,090 ms`. The user interrupts at $t_{\mathrm{barge}} = 2{,}000.0\ \mathrm{ms}$ with queue flush latency $t_{\mathrm{flush}} = 80.0\ \mathrm{ms}$. Using these two self-contained rules (client protocol details in [Chapter 10 §10.3.2](10_voice-agent-engineering.md#sec-10-3-2)):
 
 - Synthesis wall time and actual playback cutoff: $T_{\mathrm{wall}} = T_{\mathrm{audio}} \cdot \mathrm{RTF}$, $t_{\mathrm{end}} = t_{\mathrm{barge}} + t_{\mathrm{flush}}$;
 - Word-midpoint heard rule: keep word span $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ if $\frac{1}{2}(t_m^{\mathrm{start}} + t_m^{\mathrm{end}}) \le t_{\mathrm{end}}$, otherwise prune as phantom context.

@@ -2033,7 +2033,7 @@ def verify_conservation(
                 elif wpath not in set(approved_deltas.get("audio", [])) and cw["sha256"] != bw["sha256"]:
                     errors.append(f"WAV bytes mutated without approved audio delta: {wpath}")
 
-    # 8. SOURCES.lock.json (251 pinned repositories with 40-lowercase-hex commit_sha)
+    # 8. SOURCES.lock.json (268 pinned repositories with 40-lowercase-hex commit_sha)
     b_repos = {r["id"]: r for r in baseline["sources_lock"]["repositories"]}
     c_repos = {r["id"]: r for r in current["sources_lock"]["repositories"]}
     if set(b_repos) != set(c_repos):

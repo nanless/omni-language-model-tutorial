@@ -1,23 +1,24 @@
 ---
 name: omni-audio-lab-authoring
 description: >-
-  Guides authoring, updating, and verifying the 18 real-audio master clips
-  (assets/audio/real_voice/downloaded/), 9 LibriVox real human voice clips, 18
-  pure-NumPy audio suites (112 WAVs; 139 bundled WAVs total), and 14 offline
-  bilingual interactive browser tools (6 Labs + 8 Sims). Activate when modifying
-  audio generators, WAV manifests, real-voice assets, listening walkthroughs, or
-  HTML browser labs and micro-simulators.
+  Guides authoring, updating, and verifying the 18 real-audio masters
+  (assets/audio/real_voice/downloaded/), 9 LibriVox human voice clips, 18
+  real-master-derived audio suites (112 comparison WAVs; 139 bundled WAVs
+  total), and 14 offline bilingual browser tools (6 Labs + 8 Sims). Activate
+  when modifying audio generators, WAV manifests, real-voice assets, listening
+  walkthroughs, or HTML labs/sims. Do not use for matplotlib figures, chapter
+  evidence sync, or PDF/CI releases.
 ---
 
 # Omni Audio & Browser Lab Authoring Runbook
 
-Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic pure-NumPy audio suites (**112** shared-gain comparison WAVs across **36** groups) = **139** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, **77.1 KiB**, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); semantic chapter router (`omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`; all **14** tools verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
+Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic audio suites (**112** shared-gain comparison WAVs across **36** groups: **108** real-master-derived + **4** pure physical-mechanism probes) = **139** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, **77.1 KiB**, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); semantic chapter router (`omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`; all **14** tools verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
 
-## 1. Pure-NumPy Synthetic Audio Suites (18 Generators, 112 WAVs)
+## 1. Real-Master-Derived Comparison WAVs (18 Generators, 112 WAVs)
 
-Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/`.
+Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/` (**108** clips deterministically processed from the 18 real-audio masters + **4** pure physical-mechanism probes = **112** comparison WAVs; **139** bundled WAVs total).
 
-All 18 suites record generator input digests. Chapter 0 lists explicit inputs. The other 17 use `codes/chapters/audio_inputs.py` to follow local imports. Run each generator’s `--check` after changing shared code. Lab 5 displays simulated scores. Lab 6 separates 50k-step ablations from final models and capacity estimates.
+All 18 suites record generator input digests. Chapter 0 lists explicit inputs. The other 17 use `codes/chapters/audio_inputs.py` to follow local imports. Run each generator’s `--check` after changing shared code.
 
 Mandatory contracts when authoring audio:
 
@@ -43,7 +44,7 @@ Mandatory contracts when authoring audio:
 
 - `assets/audio/real_voice/downloaded/` holds **18** bundled real-audio master clips (`10` voice + `8` scenes, `2.22 MiB`), and `assets/audio/real_voice/` holds **9** standalone LibriVox Public Domain Mark 1.0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`; together with the **112** suite WAVs the repository bundles **139** WAV clips total, while **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
 - Never re-license third-party audio or strip provenance fields from `MANIFEST.json`.
-- Audit synthetic PCM + recorded speech inventory (tone/artifact probes; pass `--source-dir` to compare archived MP3s with FFmpeg):
+- Audit real-master-derived comparison WAVs + recorded speech inventory (tone/artifact probes across 112 comparison WAVs + 9 LibriVox excerpts; pass `--source-dir` to compare archived MP3s with FFmpeg):
   ```bash
   .venv/bin/python scripts/audit_audio_inventory.py
   .venv/bin/python scripts/audit_audio_inventory.py --json
@@ -59,8 +60,8 @@ All **14** offline interactive tools share the common framework `assets/readme/l
 | `lab02_delay_pattern_tmrope.html` | Pure Canvas (`hasAudio: false` in `assets/readme/lab/export-labs.mjs`) | Delay pattern & TMRoPE timeline |
 | `lab03_flow_matching_ode.html` | PCM16 WAV-Blob (`blob:`) | OT-CFM NFE & CFG formant overshoot |
 | `lab04_duplex_latency_bargein.html` | WebAudio `AudioContext` (`BEEP_GAIN <= 0.1`) | Cascaded (1150 ms) vs duplex (320 ms) barge-in |
-| `lab05_grpo_diffro_alignment.html` | PCM16 WAV-Blob (`blob:`) | GRPO collapse, GSPO, DiffRO $T_g$, WER reward hacking |
-| `lab06_quantization_vram_spatial.html` | PCM16 WAV-Blob (`blob:`) | Outlier kurtosis INT4, hetero quantization, FOA stereo |
+| `lab05_grpo_diffro_alignment.html` | PCM16 WAV-Blob (`blob:`) | GRPO collapse, GSPO, DiffRO $T_g$, WER reward hacking (displays simulated scores) |
+| `lab06_quantization_vram_spatial.html` | PCM16 WAV-Blob (`blob:`) | Outlier kurtosis INT4, hetero quantization, FOA stereo (separates 50k-step ablations from final models and capacity estimates) |
 
 **8 chapter micro-simulators** (`assets/readme/lab/sim*.html`):
 - `sim01_math_sampling_stft_rope.html` (visual), `sim02_frontend_mel_rf.html` (visual), `sim04_ctc_rnnt_lattice.html` (visual), `sim09_data_mix_replay.html` (visual), `sim12_wer_cer_mer_diff.html` (visual), `sim13_watermark_privacy.html` (visual), `sim14_masked_diffusion_lm.html` (visual), and `sim16_av_lipsync_estop.html` (audio-enabled — the 6th audio tool alongside Labs 1/3/4/5/6).
@@ -71,7 +72,9 @@ Hard invariants for every lab edit:
 - **Zero autoplay**: NO `autoplay` attribute on `<audio>`/`<video>` and NO `AudioContext` oscillator starts during init (`player.paused === true`).
 - **Volume-safety banner**: every audio/WebAudio lab MUST render a visible `.vol-warn` volume-safety notice.
 - **Key counterexample switch + Tier A / Tier B rigor**: expose a counterexample toggle illustrating the failure mode with shared-gain synthesis. Strictly separate **Tier A** labs (real math/physics kernels cross-checked against Python `core/*.py` and `assets/readme/lab/export-labs.mjs` within `<= 1e-4`—never substitute hardcoded heuristic SNR formulas for real quantization measurements) from **Tier B** phenomenological system models (must display an explicit non-collapsible badge and state assumptions/equations visibly).
-- **Strict `?lang=en` bilingual parity**: when opened with `?lang=en`, assert ZERO stray CJK (`\p{Script=Han}`) in BOTH DOM text AND Canvas draw calls; ensure every EN chapter/site link appends `?lang=en`.
+- **Dark-theme active-state contrast (`--lab-on-accent` / `pal.onAccent`)**: keep CSS token `--lab-on-accent` in `assets/readme/lab/lab_core.css` (`#FFFFFF` light / `#101419` dark) synchronized with `pal.onAccent` in `assets/readme/lab/lab_core.js` so active controls and highlighted Canvas labels preserve high contrast in dark mode.
+- **Console warning/error fail gate (`assets/readme/lab/check-labs-browser.mjs`)**: headless Chrome CDP checks subscribe to both `Runtime.consoleAPICalled` and `Log.entryAdded` at `warning` and `error` levels—any console warning or error fails the run.
+- **Locale normalization & strict zero-CJK parity**: `assets/readme/lab/lab_core.js:normalizeLangTag()` normalizes `?lang=en`, `?lang=en-US`, and `?lang=zh-CN` (plus underscore variants) by prefix. When opened with `?lang=en` (or `?lang=en-US`), assert ZERO stray CJK (`\p{Script=Han}`) across ALL **6 Labs + 8 Sims** in BOTH DOM text AND Canvas draw calls; ensure every EN chapter/site link appends `?lang=en`.
 
 ## 4. Validation Gates
 
@@ -84,8 +87,9 @@ for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
   .venv/bin/python -m "$mod" --guide --lang en >/dev/null
 done
 
-# 2. Audit 121 tracked clips (112 synthetic PCM + 9 LibriVox recorded clips; the other 18 master clips
-#    are cataloged separately in assets/audio/real_voice/downloaded/{speech,scene}_sources.json) & ch11 duplex pins
+# 2. Audit 121 tracked clips (112 real-master-derived/mechanistic comparison WAVs: 108 real-master-derived
+#    + 4 pure physical-mechanism probes, plus 9 LibriVox recorded clips; the 18 master clips are cataloged
+#    separately in assets/audio/real_voice/downloaded/{speech,scene}_sources.json) & ch11 duplex pins
 .venv/bin/python scripts/audit_audio_inventory.py
 .venv/bin/python scripts/replay_duplex.py --check reports/replay_duplex.json
 

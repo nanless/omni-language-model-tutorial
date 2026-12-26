@@ -74,13 +74,13 @@ $$
 | $s=6$ | — | — | $t=4$ | $t=3$ | $t=3$ 完整就绪 |
 | $s=7$ | — | — | — | $t=4$ | $t=4$ 完整就绪 |
 
-**每步吐出 4 个码元，下一步怎样塞回同一个 Transformer？** 把 4 路嵌入向量逐元相加成一个 $d_{\mathrm{llm}}$ 维（语言主干隐藏维）向量即可：第 $s=2$ 步输入 $\mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$，顶部 4 个并行线性头同时预测 `c_{2,1}` 与 `c_{1,2}`（`CB2` 已看见刚生成的 `c_{1,1}`）；第 $s=4$ 步同步吐出 `(4,1), (3,2), (2,3), (1,4)`，首帧 4 层正式齐备。
+**每步吐出 4 个码元，下一步怎样塞回同一个 Transformer？** 把 4 路嵌入向量逐元相加成一个 $d_{\mathrm{llm}}$ 维（语言主干隐藏维）向量即可：第 $s=2$ 步输入 $\mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$，顶部 4 个并行线性头同时预测 $c_{2,1}$ 与 $c_{1,2}$（`CB2` 已看见刚生成的 $c_{1,1}$）；第 $s=4$ 步同步吐出 `(4,1), (3,2), (2,3), (1,4)`，首帧 4 层正式齐备。
 
 ![图 6-SVG-1 多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦](../figures/svg/svg_ch06_multistream_delay.svg)
 
 **三问读懂上面的矢量原理图**：
 
-1. **左面板 `(a)` 在看什么？** 4 行从 `CB1` 到 `CB4` 依次右移 1 格（图中横轴 `t=1..7` 对应正文自回归步 `s=1..7`，行标 `d=0..3` 对应偏移 `\Delta_1..\Delta_4`）；深色实心列 `t=4`（即 $s=4$）标出全通道同步预测步 `[a(4,1), a(3,2), a(2,3), a(1,4)]`，把串行 $4T$ 步压回 $T+3$ 步，左下灰色虚线 `PAD` 直观标出 $Q-1=3$ 帧启动延迟。
+1. **左面板 `(a)` 在看什么？** 4 行从 `CB1` 到 `CB4` 依次右移 1 格（图中横轴 `t=1..7` 对应正文自回归步 `s=1..7`，行标 `d=0..3` 对应偏移 $\Delta_1..\Delta_4$）；深色实心列 `t=4`（即 $s=4$）标出全通道同步预测步 `[a(4,1), a(3,2), a(2,3), a(1,4)]`，把串行 $4T$ 步压回 $T+3$ 步，左下灰色虚线 `PAD` 直观标出 $Q-1=3$ 帧启动延迟。
 2. **右面板 `(b)` 与左面板是什么关系？** 左图用单个主干靠错位阶梯编排多码本；右图预览 §6.3 的 Thinker–Talker 双脑解耦——大脑专注多模态理解与推理，沿青色单向箭头向轻量 Talker 供条件（Qwen2.5-Omni 传递隐态 $\mathbf{h}_t$ 与文本流，Qwen3-Omni 演进为直连前端特征 $\mathbf{Z}_{\mathrm{mm}}$ 与离散文本流），顺带隔离高频声学梯度。
 3. **这幅图支撑哪句判断？** 单主干错位追求结构极简，双脑解耦追求保护语言推理能力与拆分部署。
 
@@ -223,7 +223,7 @@ $$
 | $\Delta_{\mathrm{ac}}$ | 调控 | 仅加在声学残差层上的帧偏移 | 非负整数，Moshi 取 $1$ 或 $2$ 帧 |
 | $L_{\mathrm{RQ}}$ | 目标 | 首帧全部 $Q$ 层完整就绪的理论等待时长 | 单位秒（s），$(1+\Delta_{\mathrm{ac}})/f_r$ |
 
-> **30 秒代入验算与深度子网带宽账本**：取 $f_r=12.5\ \mathrm{Hz}$、$\Delta_{\mathrm{ac}}=1$。第 $t=3$ 拍（$240\ \mathrm{ms}$）时，时间主干输出 $\mathbf{h}_3$ 并预测 $W_3$，深度主干在帧内串行跑 8 微步，依次吐出第 3 帧语义码 `c_{3,1}` 与第 2 帧声学残差 `c_{2,2..8}`，首帧等待仅 $(1+1)\times 80=\mathbf{160\ \mathrm{ms}}$（比线性延迟直省 $480\ \mathrm{ms}$）。工程瓶颈在于权重搬运带宽（`E06-04`）：单套 6 层深度子网按每层约 $12 d_{\mathrm{dep}}^2$ 估算为 $6\times 12\times 1024^2 \approx \mathbf{75.50\ \mathrm{M}}$ 参数；为让每层码本各司其职，Moshi 给 8 个微步分配了 8 套独立线性层权重，搬运量随之放大 8 倍：
+> **30 秒代入验算与深度子网带宽账本**：取 $f_r=12.5\ \mathrm{Hz}$、$\Delta_{\mathrm{ac}}=1$。第 $t=3$ 拍（$240\ \mathrm{ms}$）时，时间主干输出 $\mathbf{h}_3$ 并预测 $W_3$，深度主干在帧内串行跑 8 微步，依次吐出第 3 帧语义码 $c_{3,1}$ 与第 2 帧声学残差 $c_{2,2:8}$，首帧等待仅 $(1+1)\times 80=\mathbf{160\ \mathrm{ms}}$（比线性延迟直省 $480\ \mathrm{ms}$）。工程瓶颈在于权重搬运带宽（`E06-04`）：单套 6 层深度子网按每层约 $12 d_{\mathrm{dep}}^2$ 估算为 $6\times 12\times 1024^2 \approx \mathbf{75.50\ \mathrm{M}}$ 参数；为让每层码本各司其职，Moshi 给 8 个微步分配了 8 套独立线性层权重，搬运量随之放大 8 倍：
 
 | 深度子网权重设计（6 层，$d_{\mathrm{dep}}=1024$） | 权重参数量 | BF16 单帧搬运量（每 `80 ms`） | 单路稳态显存带宽 |
 |---|---:|---:|---:|
@@ -248,10 +248,10 @@ $$
 
 **三步读懂图 20**：① 左图 (a) 在 $60\ \mathrm{s}$ 时展平红线直冲 `6,000` 步，Delay（`757`）与 Moshi（`750`）缩减 `7.9×`；② 右图 (b) 展示二次注意力倍率对首帧延迟的权衡，Flatten 挂顶 `(80 ms, 64.0×)`，Moshi RQ 回到 `(160 ms, 1.0×)`；③ 红框警示左下角 Parallel 为切断帧内依赖的“伪冠军”，真正可用的左下角方案是带帧内条件串行补齐的 Qwen3 Talker+MTP（Multi-Token Prediction 轻量多步预测子网，见 §6.3）。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab02_delay_pattern_tmrope.html?embed=1" data-sim-title="Lab 2 / Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐
+      Lab 2 / Sim-06 互动实验室：多流 Delay Pattern 排布与 TMRoPE 时间对齐
       <span class="sim-embed-sub">动手切换 Flatten / Parallel / Delay / RQ-Transformer，并对比 Qwen2.5 (40 ms) 与 Qwen3 (80 ms) 三维时钟网格</span>
     </div>
     <div class="sim-embed-actions">
@@ -363,7 +363,7 @@ $$
 \end{aligned} \tag{6-15}
 $$
 
-> **符号速译**：$c_t^{\mathrm{sem}}$ 为第 $t$ 帧离散语义码，$\mathbf{h}_t^{\mathrm{Whisper}}$ 为连续 Whisper 声学隐向量，$\mathbf{W}_{\mathrm{ac}}$ 将其投影到 $d_{\mathrm{llm}}$ 维后相加，兼顾语义对齐与环境声保真。
+> **符号速译**：$c_t^{\mathrm{sem}}$ 为第 $t$ 帧离散语义码，$\mathbf{h}_t^{\mathrm{Whisper}}$ 为连续 Whisper 声学隐向量，$\mathbf{W}_{\mathrm{ac}}$ 将其投影到 $d_{\mathrm{llm}}$ 维后相加，兼顾语义对齐与环境声保真。以单个 `12.5 Hz`（`80 ms`）时间步为例：离散整数码（如 `42`）经嵌入表查成一条 `3,584` 维浮点向量（Qwen2.5-7B 隐藏维），Whisper 输出的 `1,280` 维连续声学向量经线性层 $\mathbf{W}_{\mathrm{ac}}$ 投到同样 `3,584` 维后逐元素相加，合为同一帧的单一输入向量，不拉长序列长度。
 
 | 维度 | GLM-4-Voice (`2412.02612`) | Step-Audio (`2502.11946`) | Kimi-Audio (`2504.18425`) |
 |---|---|---|---|
@@ -911,8 +911,6 @@ $$
 - **Anthropic Claude**：12 月中旬大幅升级了消费端与 Claude Code “Talk to Claude” 双向语音模式（覆盖 50–60 语种），但截至 `2026-12-25` 公共 Messages API **仍无原生音频输入/输出端点**，消费端底层仍为级联方案。
 - **DeepSeek**：11 月上线了官方独立 ASR/TTS 工具 API，但截至 `2026-12-25` **尚无原生 DeepSeek-Omni 多模态基座**。
 - **已退市与非公开对照**：永久停服的 Hume EVI、历史预览版 Gemini 2.0/2.5/3.1 Preview 及无公开音频 API 的 Apple AFM 不列入现役主表，完整生命周期档案归档于 `ecosystem.html`。
-
-下面通过单源生态切片自动同步截至 `2026-12-25` 的音视频前沿代表榜单（保证 PDF 与 Web 静态自洽）：
 
 <!-- ECOSYSTEM_SLICE: ch06 max=5 -->
 

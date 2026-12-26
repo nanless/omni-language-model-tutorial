@@ -41,8 +41,8 @@
 
   .check-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.42rem .58rem; margin:.45rem 0; }
   .check-grid label.toggle { margin-top:0; min-height:36px; padding:.38rem .6rem; font-size:.82rem; }
-  .select-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .65rem; margin:.48rem 0; font-size:.84rem; }
-  .select-row select { font:inherit; padding:.26rem .54rem; border-radius:.34rem; border:1px solid var(--lab-line-strong); background:var(--lab-soft); color:var(--lab-ink); }
+  .select-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .65rem; margin:.48rem 0; font-size:.84rem; min-width:0; max-width:100%; }
+  .select-row select { font:inherit; padding:.26rem .54rem; border-radius:.34rem; border:1px solid var(--lab-line-strong); background:var(--lab-soft); color:var(--lab-ink); max-width:100%; min-width:0; width:100%; }
 
   .verdict-pill { display:inline-block; padding:.2rem .66rem; border-radius:999px; font-family:var(--lab-font-mono); font-weight:760; font-size:.82rem; }
   .verdict-COMPLIANT { background:var(--lab-green-soft); color:var(--lab-green); border:1px solid var(--lab-green-border); }

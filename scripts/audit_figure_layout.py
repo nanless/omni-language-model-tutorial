@@ -25,8 +25,14 @@ Agg renderer), runs 6 geometric and typography checks:
       overlapping any non-legend Text artist (including boxed badges/callouts,
       titles, ticks, or another Legend) by > 2px in both axes, plus badge-frame
       vs. text collisions.
-  (d) Axes Clipping & Canvas Overflow Check: flags clip_on=True in-axes Text
-      artists sliced at their Axes border (> 2px -> TEXT-CLIPPED ERROR).
+  (d) Axes Clipping, Scatter Bounds & Canvas Overflow Check: flags clip_on=True
+      in-axes Text artists sliced at their Axes border (> 2px -> TEXT-CLIPPED ERROR),
+      plotted data-coordinate scatter points falling outside xlim/ylim
+      (SCATTER-CLIPPED ERROR for small/named collections or >=10% clipped, WARN for
+      isolated large-cloud outliers), data-coordinate Annotation anchors outside
+      xlim/ylim (ANNOT-CLIPPED ERROR), and text annotations escaping the figure
+      canvas (CANVAS-OVERFLOW ERROR for Annotations or horizontal/top overflow, WARN
+      for bottom-margin Text notes).
   (e) Effective A4 PDF Print Font Size Floor: computes
       ``eff_pt = fontsize * min(7.087 / fig_w_in, 8.661 / fig_h_in)``
       and flags ``eff_pt < 4.5 pt`` (WARN by default, or ERROR with
@@ -60,6 +66,7 @@ import warnings
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.category as mcat
+from matplotlib.collections import PathCollection
 import matplotlib.container as mcontainer
 import matplotlib.legend as mlegend
 from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Rectangle
@@ -67,6 +74,7 @@ import matplotlib.pyplot as plt
 import matplotlib.text as mtext
 import matplotlib.ticker as mticker
 from matplotlib.transforms import Bbox
+import numpy as np
 from PIL import Image
 
 try:
@@ -905,6 +913,159 @@ def _check_text_clipping(
     return findings
 
 
+def _check_scatter_and_canvas_bounds(
+    fig: plt.Figure,
+    renderer: Any,
+    fig_name: str,
+    lang: str,
+    items: list[_TextItem],
+) -> list[LayoutFinding]:
+    """Check (d+): Scatter points clipped by xlim/ylim, out-of-axes Annotation anchors, and canvas overflow."""
+    findings: list[LayoutFinding] = []
+    fig_bb = fig.bbox
+
+    # 1. Data-coordinate scatter points falling outside xlim/ylim
+    for ax in _iter_all_axes(fig):
+        if not ax.get_visible() or not ax.axison:
+            continue
+        is_polar = getattr(ax, "name", "") == "polar"
+        x0, x1 = sorted(float(v) for v in ax.get_xlim())
+        y0, y1 = sorted(float(v) for v in ax.get_ylim())
+        dx = max(abs(x1 - x0), 1e-9)
+        dy = max(abs(y1 - y0), 1e-9)
+        ax_title = _snippet(ax.get_title() or "<axes>", 32)
+
+        for coll in getattr(ax, "collections", ()):
+            if not isinstance(coll, PathCollection) or not coll.get_visible():
+                continue
+            alpha = coll.get_alpha()
+            if alpha is not None and float(alpha) <= 0.0:
+                continue
+            if coll.get_offset_transform() != ax.transData:
+                continue
+            offs = coll.get_offsets()
+            if offs is None or len(offs) == 0:
+                continue
+            arr = np.asarray(offs, dtype=float)
+            if arr.ndim != 2 or arr.shape[1] < 2:
+                continue
+            finite = np.isfinite(arr[:, 0]) & np.isfinite(arr[:, 1])
+            arr = arr[finite]
+            if len(arr) == 0:
+                continue
+            if is_polar:
+                oob_mask = (arr[:, 1] < y0 - 1e-6 * dy) | (arr[:, 1] > y1 + 1e-6 * dy)
+            else:
+                oob_mask = (
+                    (arr[:, 0] < x0 - 1e-6 * dx)
+                    | (arr[:, 0] > x1 + 1e-6 * dx)
+                    | (arr[:, 1] < y0 - 1e-6 * dy)
+                    | (arr[:, 1] > y1 + 1e-6 * dy)
+                )
+            n_oob = int(np.sum(oob_mask))
+            if n_oob <= 0:
+                continue
+            n_tot = len(arr)
+            sev = "ERROR" if (n_tot <= 15 or (n_oob / n_tot) >= 0.10) else "WARN"
+            sample_pt = arr[oob_mask][0]
+            detail = (
+                f"axes={ax_title!r} has {n_oob}/{n_tot} scatter point(s) outside "
+                f"xlim=[{x0:.3g},{x1:.3g}], ylim=[{y0:.3g},{y1:.3g}] "
+                f"(sample=({sample_pt[0]:.3g}, {sample_pt[1]:.3g}))"
+            )
+            findings.append(LayoutFinding(fig_name, lang, "SCATTER-CLIPPED", sev, detail))
+
+    # 2. Annotation data anchors outside xlim/ylim + rendered Annotations escaping figure canvas
+    #    (inspect ALL visible Annotations directly, because Matplotlib's _check_xy() silently
+    #    suppresses rendering when xy is outside axes, and clip_on=True annotations whose text
+    #    floats outside axes bounds are filtered out of _collect_visible_texts!)
+    checked_annot_ids: set[int] = set()
+    for ann in fig.findobj(mtext.Annotation):
+        checked_annot_ids.add(id(ann))
+        if not ann.get_visible():
+            continue
+        alpha = ann.get_alpha()
+        if alpha is not None and float(alpha) <= 0.0:
+            continue
+        raw_txt = (ann.get_text() or "").strip()
+        if not raw_txt:
+            continue
+        ax = ann.axes
+        if ax is not None and ax.get_visible() and ax.axison and ann.xycoords == "data":
+            is_polar = getattr(ax, "name", "") == "polar"
+            x0, x1 = sorted(float(v) for v in ax.get_xlim())
+            y0, y1 = sorted(float(v) for v in ax.get_ylim())
+            dx = max(abs(x1 - x0), 1e-9)
+            dy = max(abs(y1 - y0), 1e-9)
+            try:
+                ax_x = float(ann.xy[0])
+                ax_y = float(ann.xy[1])
+            except Exception:
+                ax_x = ax_y = float("nan")
+            if math.isfinite(ax_x) and math.isfinite(ax_y):
+                out_xy = (
+                    (ax_y < y0 - 1e-6 * dy or ax_y > y1 + 1e-6 * dy)
+                    if is_polar
+                    else (
+                        ax_x < x0 - 1e-6 * dx
+                        or ax_x > x1 + 1e-6 * dx
+                        or ax_y < y0 - 1e-6 * dy
+                        or ax_y > y1 + 1e-6 * dy
+                    )
+                )
+                if out_xy:
+                    detail = (
+                        f"annotation:{_snippet(raw_txt)!r} anchor xy=({ax_x:.3g}, {ax_y:.3g}) "
+                        f"outside xlim=[{x0:.3g},{x1:.3g}], ylim=[{y0:.3g},{y1:.3g}]"
+                    )
+                    findings.append(LayoutFinding(fig_name, lang, "ANNOT-CLIPPED", "ERROR", detail))
+                    continue
+
+        if ann._check_xy(renderer):
+            try:
+                ann.update_positions(renderer)
+                bb = mtext.Text.get_window_extent(ann, renderer)
+                bp = ann.get_bbox_patch()
+                if bp is not None and bp.get_visible():
+                    pb = bp.get_window_extent(renderer)
+                    if float(pb.width) > 0.5 and float(pb.height) > 0.5:
+                        bb = _union_bbox(bb, pb)
+            except Exception:
+                continue
+            if float(bb.width) > 0.5 and float(bb.height) > 0.5:
+                ov_l = max(0.0, float(fig_bb.x0) - float(bb.x0))
+                ov_r = max(0.0, float(bb.x1) - float(fig_bb.x1))
+                ov_b = max(0.0, float(fig_bb.y0) - float(bb.y0))
+                ov_t = max(0.0, float(bb.y1) - float(fig_bb.y1))
+                if max(ov_l, ov_r, ov_b, ov_t) > BOX_OVERFLOW_PX:
+                    detail = (
+                        f"annotation:{_snippet(raw_txt)!r} escapes figure canvas "
+                        f"(ov_l={ov_l:.1f}px, ov_r={ov_r:.1f}px, ov_t={ov_t:.1f}px, ov_b={ov_b:.1f}px)"
+                    )
+                    findings.append(LayoutFinding(fig_name, lang, "CANVAS-OVERFLOW", "ERROR", detail))
+
+    # 3. Non-Annotation in-axes Text artists escaping figure canvas bounds (exclude 3D off-screen ticks)
+    for item in items:
+        if item.role not in ("text", "badge") or item.artist_id in checked_annot_ids:
+            continue
+        if item.owner_ax is None or getattr(item.owner_ax, "name", "") == "3d":
+            continue
+        bb = item.visual_bbox
+        ov_l = max(0.0, float(fig_bb.x0) - float(bb.x0))
+        ov_r = max(0.0, float(bb.x1) - float(fig_bb.x1))
+        ov_b = max(0.0, float(fig_bb.y0) - float(bb.y0))
+        ov_t = max(0.0, float(bb.y1) - float(fig_bb.y1))
+        if max(ov_l, ov_r, ov_b, ov_t) > BOX_OVERFLOW_PX:
+            sev = "ERROR" if max(ov_l, ov_r, ov_t) > BOX_OVERFLOW_PX else "WARN"
+            detail = (
+                f"{item.role}:{item.snippet!r} escapes figure canvas "
+                f"(ov_l={ov_l:.1f}px, ov_r={ov_r:.1f}px, ov_t={ov_t:.1f}px, ov_b={ov_b:.1f}px)"
+            )
+            findings.append(LayoutFinding(fig_name, lang, "CANVAS-OVERFLOW", sev, detail))
+
+    return findings
+
+
 def _legend_label(leg: mlegend.Legend) -> str:
     title = leg.get_title()
     if title is not None and title.get_text().strip():
@@ -1286,6 +1447,7 @@ def _audit_rendered_figure(
         _check_legend_and_badge_overlaps(fig, renderer, fig_name, lang, items, reported_pairs)
     )
     findings.extend(_check_text_clipping(fig, renderer, fig_name, lang, items))
+    findings.extend(_check_scatter_and_canvas_bounds(fig, renderer, fig_name, lang, items))
     findings.extend(
         _check_effective_font_floor(
             fig,

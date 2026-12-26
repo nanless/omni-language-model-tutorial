@@ -1335,7 +1335,7 @@ def _oracle_fig68(m: dict[str, Any], root: Path) -> None:
         + tier_counts.get("strong_copyleft", 0)
         + tier_counts.get("closed_api_metadata_only", 0)
     )
-    min_pinned = 251
+    min_pinned = 268
     manifest_candidate = root / BOOK_MANIFEST_REL
     if manifest_candidate.is_file():
         manifest_obj = strict_json_loads(validate_parent_chain(manifest_candidate).read_bytes())

@@ -7,7 +7,7 @@ client-side modal (`site_search.js`, provided by W1-S09 via
 (``site_en/``) static tutorial builds (``ISS-P1-04`` / Blueprint §4.3).
 
 Five indexed record categories:
-  1. ``chapter_section``  — All 25 authored chapters (intro + h2/h3 sections,
+  1. ``chapter_section``  — All 26 authored chapters (intro + h2/h3 sections,
                             prose, tables, and tagged equations).
   2. ``handbook_section`` — All 8 authored research handbooks (HB-00..HB-07).
   3. ``exercise``         — All 338 exercises (E00-01..E23-06) with dedicated
@@ -58,11 +58,11 @@ INDEX_ASSIGN_PREFIX = "window.OMNI_SITE_SEARCH_INDEX = "
 INDEX_ASSIGN_SUFFIX = ";\n"
 
 # Minimum coverage thresholds required by ISS-P1-04 / Blueprint §4.3.
-MIN_CHAPTERS = 25
+MIN_CHAPTERS = 26
 MIN_HANDBOOKS = 8
 MIN_GLOSSARY_TERMS = 151
 MIN_EXERCISES = 338
-MIN_LABS = 6
+MIN_LABS = 14
 
 # Forbidden URL schemes/substrings in offline bundles.
 FORBIDDEN_URL_SCHEMES = (
@@ -1665,6 +1665,10 @@ def verify_search_assets(
         errs.append("[site_search] index_sha256 mismatch (integrity check failed)")
 
     # Coverage thresholds
+    if counts.get("chapter_section", 0) < MIN_CHAPTERS:
+        errs.append(
+            f"[site_search] chapter_section count {counts.get('chapter_section', 0)} < {MIN_CHAPTERS}"
+        )
     if counts.get("glossary", 0) < MIN_GLOSSARY_TERMS:
         errs.append(f"[site_search] glossary count {counts.get('glossary', 0)} < {MIN_GLOSSARY_TERMS}")
     if counts.get("exercise", 0) < MIN_EXERCISES:

@@ -1057,10 +1057,23 @@ def sanitize_pdf_sim_embed_cards(html_body: str, *, english: bool = False) -> st
         desc = ""
         if sub_m:
             desc = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", sub_m.group(2)))).strip()
-            desc = re.sub(r"^(?:按需加载\s*[·:：]\s*|点击展开(?:即可)?\s*|On-demand\s*[·:]\s*)", "", desc, flags=re.I)
+            desc = re.sub(
+                r"^(?:(?:按需加载|Load\s+on\s+demand|On-demand)\s*[·:：]\s*"
+                r"|点击展开(?:即可)?\s*"
+                r"|After\s+expanding,?\s*"
+                r"|展开后请切换至[^，。；]+[，。；]?\s*)+",
+                "",
+                desc,
+                flags=re.I,
+            ).strip()
             max_len = 135 if english else 78
             if len(desc) > max_len:
-                desc = desc[: max_len - 1].rstrip(" ,;，；、。") + "…"
+                cut = desc[: max_len - 1]
+                if english and " " in cut and not desc[max_len - 1].isspace():
+                    word_cut = cut.rsplit(" ", 1)[0]
+                    if word_cut:
+                        cut = word_cut
+                desc = cut.rstrip(" ,;，；、。") + "…"
 
         parts = [
             '<div class="pdf-sim-card">',
@@ -1575,6 +1588,7 @@ _ZH_SHORT_REF_RE = re.compile(
     r"|关卡" + _HS + r"*[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*(?![A-Za-z0-9_])"
     r"|实验室" + _HS + r"*[1-6](?:" + _HS + r"*[–—\-~～]" + _HS + r"*[1-6])?(?![A-Za-z0-9_])"
     r"|(?<![A-Za-z0-9_\-])Sim[\-–— \t\u00a0]?(?:0[1-9]|1[0-6])(?![A-Za-z0-9_])"
+    r"|(?<![A-Za-z0-9_\-])SIM[\-–—][A-Za-z](?![A-Za-z0-9_\-])"
     r"|(?:图|表)" + _HS + r"*(?!(?:19|20)\d{2}\s*[年～~–—\-])\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?(?:[\-–—~～]\d+(?:\([a-z0-9]{1,3}\)|[A-Za-z])?)?(?![A-Za-z0-9_.])(?!" + _HS + r"*(?:张|幅|份|套|分钟|小时))"
     r"|(?:公式|(?<!公)式)" + _HS + r"*(?:\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\)(?:[–—\-~～]\(\d+(?:[a-z]?[-–—]\d+[a-z]?)?\))?|\d+[a-z]?[-–—]\d+[a-z]?(?:[–—\-~～]\d+[a-z]?[-–—]\d+[a-z]?)?)(?![A-Za-z0-9_.])"
     r"|(?<![A-Za-z0-9_\u4e00-\u9fff])[cC][hH]\d{1,2}" + _HS + r"*清单"
@@ -1594,6 +1608,7 @@ _EN_SHORT_REF_RE = re.compile(
     r"|Gates?" + _HS + r"+[1-5][A-Za-z]?(?:" + _HS + r"*[+–—\-~～]" + _HS + r"*[1-5][A-Za-z]?)*"
     r"|Labs?" + _HS + r"+[1-6](?:[\-–—~～][1-6])?(?!" + _HS + r"*\." + _HS + r"+[A-Z0-9])"
     r"|Sim[\-–— \t\u00a0]?(?:0[1-9]|1[0-6])"
+    r"|SIM[\-–—][A-Za-z](?!\-)"
     r"|[cC][hH]\d{1,2}" + _HS + r"+Manifest"
     r")(?![A-Za-z0-9_])"
 )
@@ -2239,7 +2254,25 @@ def find_chrome() -> str:
     mac_default = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     if mac_default.is_file():
         return str(mac_default)
-    for name in ("google-chrome", "chromium", "chromium-browser"):
+    if os.name == "nt" or sys.platform.startswith("win"):
+        win_roots = [
+            os.environ.get("PROGRAMFILES", r"C:\Program Files"),
+            os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
+            os.environ.get("LOCALAPPDATA", ""),
+        ]
+        win_rel_bins = (
+            Path("Google/Chrome/Application/chrome.exe"),
+            Path("Chromium/Application/chrome.exe"),
+            Path("Microsoft/Edge/Application/msedge.exe"),
+        )
+        for root_dir in win_roots:
+            if not root_dir:
+                continue
+            for rel_bin in win_rel_bins:
+                cand = Path(root_dir) / rel_bin
+                if cand.is_file():
+                    return str(cand)
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
         found = shutil.which(name)
         if found:
             return found
@@ -4450,7 +4483,8 @@ def contains_unrendered_math(text: str) -> bool:
         re.search(
             r"\\(?:begin|end|left|right|quad|qquad|frac|dfrac|tfrac|"
             r"mathbf|mathcal|sum_|prod_|int_|leq|geq|"
-            r"alpha|beta|gamma|theta|lambda|mu|sigma|omega|varepsilon)(?![A-Za-z])",
+            r"alpha|beta|gamma|theta|lambda|mu|sigma|omega|varepsilon|"
+            r"Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta)(?![A-Za-z])",
             cleaned,
         )
     )
@@ -5024,8 +5058,15 @@ def postprocess_and_validate_pdf(
 
     final_size = final_pdf.stat().st_size
     max_bytes = int(manifest["pdf_max_bytes"])
+    warn_bytes = int(manifest.get("pdf_warn_bytes") or 0)
     if final_size >= max_bytes:
         raise RuntimeError(f"PDF size {final_size} exceeds budget {max_bytes}")
+    if warn_bytes > 0 and final_size >= warn_bytes:
+        print(
+            f"[WARN] PDF size {final_size / (1024 * 1024):.2f} MiB ({final_size} bytes) "
+            f"exceeds pdf_warn_bytes={warn_bytes / (1024 * 1024):.2f} MiB "
+            f"(hard budget {max_bytes / (1024 * 1024):.2f} MiB): {final_pdf.name}"
+        )
 
     final_reader = PdfReader(str(final_pdf))
     if PDFInputIdentity.from_metadata(final_reader.metadata or {}) != identity:

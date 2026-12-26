@@ -26,6 +26,36 @@ STANDARD = re.compile(
 )
 WEB_LINK = re.compile(r"""https?://[^\s)\]<>\x60'"\u3000-\u303f\u4e00-\u9fff\uff01-\uff60]+""")
 
+# Historical renumbering aliases where claim_readings.json retains its immutable primary key.
+CLAIM_ID_ALIASES = {
+    "E15-08": "E14-08",
+}
+
+
+def resolve_claim(claim_id: str, claims: dict) -> tuple[str, dict]:
+    """Resolve an exact claim id, an explicit historical alias, or a unique word-bounded same_line/locator match."""
+    if claim_id in claims:
+        return claim_id, claims[claim_id]
+    alias_target = CLAIM_ID_ALIASES.get(claim_id)
+    if alias_target and alias_target in claims:
+        return alias_target, claims[alias_target]
+    token_re = re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(claim_id)}(?![A-Za-z0-9_-])")
+    same_line_hits = [
+        key for key, row in claims.items()
+        if any(isinstance(term, str) and token_re.search(term) for term in row.get("same_line", []))
+    ]
+    if len(same_line_hits) == 1:
+        key = same_line_hits[0]
+        return key, claims[key]
+    locator_hits = [
+        key for key, row in claims.items()
+        if isinstance(row.get("locator"), str) and token_re.search(row["locator"])
+    ]
+    if len(locator_hits) == 1:
+        key = locator_hits[0]
+        return key, claims[key]
+    raise KeyError(claim_id)
+
 
 def read_json(path):
     return strict_json_loads((ROOT / path).read_bytes())
@@ -380,7 +410,12 @@ def main():
                 if item and (not ref[2] or item["reference"] == ref[0]):
                     result["paper_reading"] = item
             elif args.claim or args.list_claims:
-                result = claims if args.list_claims else claims[args.claim]
+                if args.list_claims:
+                    result = claims
+                else:
+                    resolved_id, result = resolve_claim(args.claim, claims)
+                    if resolved_id != args.claim:
+                        print(f"[alias {args.claim} -> claim id {resolved_id}]", file=sys.stderr)
             elif args.coverage:
                 result = coverage(docs, hits, claims)
                 for base, reading in extra.items():

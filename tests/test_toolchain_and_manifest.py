@@ -167,7 +167,7 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(raw_floors["enforcement_profile"], "full-release")
         self.assertLess(raw_floors["min_equations"], 520)
         self.assertEqual(raw_floors["pdf_min_pages"], 950)
-        self.assertEqual(raw_floors["pdf_min_formulas"], 0)
+        self.assertEqual(raw_floors["pdf_min_formulas"], 10000)
         floors = quality_floors(m)
         for required_key in (
             "min_chapters",
