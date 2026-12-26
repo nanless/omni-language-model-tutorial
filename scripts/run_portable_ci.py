@@ -112,7 +112,65 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Forward --baseline-ref to audit_fact_preservation.py for Formula Diff Guard & numeric fact checks.",
     )
+    parser.add_argument(
+        "--require-figure-layout-audit",
+        action="store_true",
+        help=(
+            "Fail instead of skipping scripts/audit_figure_layout.py when the canonical authoring "
+            "font stack (PingFang SC + Helvetica Neue + condensed print-floor sans) is unavailable."
+        ),
+    )
     return parser
+
+
+CANONICAL_PRIMARY_CJK_FONT = "PingFang SC"
+CANONICAL_PRIMARY_EN_FONT = "Helvetica Neue"
+CANONICAL_CONDENSED_PRINT_SANS: tuple[str, ...] = (
+    "Arial Narrow",
+    "Liberation Sans Narrow",
+    "Roboto Condensed",
+)
+
+
+def canonical_figure_layout_font_status() -> tuple[bool, str]:
+    """Return (available, detail) for the canonical Matplotlib authoring font stack.
+
+    Headless cross-OS CI runners (ubuntu-latest, windows-latest, or macos-15 VMs without
+    on-demand MobileAsset PingFang.ttc) cannot reproduce PingFang SC + Helvetica Neue glyph
+    metrics when re-rendering all 338 PNGs live, so portable CI skips only the font-metric
+    live re-render step with an explicit diagnostic unless --require-figure-layout-audit is set.
+    """
+    import matplotlib.font_manager as fm
+    from scripts import quant_style as qs
+
+    qs.register_system_cjk_fonts()
+    faces = {f.name for f in fm.fontManager.ttflist}
+    cjk = qs.resolve_cjk_font()
+    missing: list[str] = []
+
+    if cjk != CANONICAL_PRIMARY_CJK_FONT or CANONICAL_PRIMARY_CJK_FONT not in faces:
+        missing.append(f"primary CJK '{CANONICAL_PRIMARY_CJK_FONT}' (resolved '{cjk}')")
+    if CANONICAL_PRIMARY_EN_FONT not in faces:
+        missing.append(f"primary EN '{CANONICAL_PRIMARY_EN_FONT}'")
+
+    condensed_matches = [name for name in CANONICAL_CONDENSED_PRINT_SANS if name in faces]
+    if not condensed_matches:
+        missing.append(
+            "condensed print-floor EN face ("
+            + " / ".join(f"'{n}'" for n in CANONICAL_CONDENSED_PRINT_SANS)
+            + ")"
+        )
+    elif not qs._PRINT_SANS or qs._PRINT_SANS[0] not in CANONICAL_CONDENSED_PRINT_SANS:
+        active_print = qs._PRINT_SANS[0] if qs._PRINT_SANS else "<none>"
+        missing.append(f"quant_style._PRINT_SANS[0] active condensed face (got '{active_print}')")
+
+    if missing:
+        return False, "missing " + "; ".join(missing)
+    return (
+        True,
+        f"canonical authoring fonts active (CJK='{cjk}', EN='{CANONICAL_PRIMARY_EN_FONT}', "
+        f"condensed='{condensed_matches[0]}')",
+    )
 
 
 def resolve_ci_profile(cli_profile: str, manifest: dict | None = None) -> str:
@@ -270,10 +328,24 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Evidence line relocation check", [py, "scripts/relocate_evidence_lines.py", "--check"])
     run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
     run_step("Portable Figure & 99-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
-    run_step(
-        "Bilingual Figure Layout & Typography Audit",
-        [py, "scripts/audit_figure_layout.py", "--lang", "both", "--fail-on-error"],
-    )
+    fonts_ok, fonts_detail = canonical_figure_layout_font_status()
+    if fonts_ok:
+        print(f"\n    [Figure Layout Audit Fonts] {fonts_detail}")
+        run_step(
+            "Bilingual Figure Layout & Typography Audit",
+            [py, "scripts/audit_figure_layout.py", "--lang", "both", "--fail-on-error"],
+        )
+    elif args.require_figure_layout_audit:
+        raise SystemExit(
+            "CI step failed: Bilingual Figure Layout & Typography Audit required but "
+            f"canonical authoring font stack unavailable ({fonts_detail})"
+        )
+    else:
+        print(
+            "\n>>> [Bilingual Figure Layout & Typography Audit] SKIPPED "
+            f"(non-canonical CI runner font stack: {fonts_detail}; "
+            "run on canonical authoring host or pass --require-figure-layout-audit to enforce)"
+        )
     run_step(
         "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
         [

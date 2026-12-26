@@ -396,6 +396,11 @@ class TestPhase0Toolchain(unittest.TestCase):
         with (
             mock.patch.object(run_portable_ci, "run_step", side_effect=lambda lbl, cmd: recorded.append((lbl, list(cmd)))),
             mock.patch.object(run_portable_ci, "run_lockfile_verify", return_value=None),
+            mock.patch.object(
+                run_portable_ci,
+                "canonical_figure_layout_font_status",
+                return_value=(True, "canonical authoring fonts active"),
+            ),
         ):
             rc = run_portable_ci.main(["--profile", "full-release"])
         self.assertEqual(rc, 0)
@@ -412,8 +417,45 @@ class TestPhase0Toolchain(unittest.TestCase):
                 and "--fail-on-error" in cmd
                 for cmd in cmds
             ),
-            "full-release CI must run scripts/audit_figure_layout.py --lang both --fail-on-error",
+            "full-release CI must run scripts/audit_figure_layout.py --lang both --fail-on-error when canonical fonts are available",
         )
+
+        # On headless CI runners missing the canonical authoring font stack, portable CI skips
+        # only the font-metric live re-render audit unless --require-figure-layout-audit is set.
+        recorded_headless: list[tuple[str, list[str]]] = []
+        with (
+            mock.patch.object(run_portable_ci, "run_step", side_effect=lambda lbl, cmd: recorded_headless.append((lbl, list(cmd)))),
+            mock.patch.object(run_portable_ci, "run_lockfile_verify", return_value=None),
+            mock.patch.object(
+                run_portable_ci,
+                "canonical_figure_layout_font_status",
+                return_value=(False, "missing primary CJK 'PingFang SC'"),
+            ),
+        ):
+            rc_headless = run_portable_ci.main(["--profile", "full-release"])
+        self.assertEqual(rc_headless, 0)
+        headless_cmds = [cmd for _lbl, cmd in recorded_headless]
+        self.assertTrue(
+            any("scripts/svg_kit/build_all.py" in cmd and "--check" in cmd for cmd in headless_cmds),
+            "headless full-release CI must still run scripts/svg_kit/build_all.py --check",
+        )
+        self.assertFalse(
+            any("scripts/audit_figure_layout.py" in cmd for cmd in headless_cmds),
+            "headless CI without canonical authoring fonts should skip live matplotlib layout re-render",
+        )
+
+        with (
+            mock.patch.object(run_portable_ci, "run_step", side_effect=lambda lbl, cmd: None),
+            mock.patch.object(run_portable_ci, "run_lockfile_verify", return_value=None),
+            mock.patch.object(
+                run_portable_ci,
+                "canonical_figure_layout_font_status",
+                return_value=(False, "missing primary CJK 'PingFang SC'"),
+            ),
+        ):
+            with self.assertRaises(SystemExit) as ctx:
+                run_portable_ci.main(["--profile", "full-release", "--require-figure-layout-audit"])
+        self.assertIn("canonical authoring font stack unavailable", str(ctx.exception))
 
 
 if __name__ == "__main__":

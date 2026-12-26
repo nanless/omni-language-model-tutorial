@@ -111,8 +111,9 @@ Run verification matching the active workflow profile (`zh-dev` during Phase A C
 #                             make_svgs_en.py --check, build_audio_peaks.py --check, site_data_bundle.py --check,
 #                             apply_real_voice_fade.py --check, sync_glossary.py --check, export-labs --check,
 #                             268-repo lockfile, benchmark/bilingual/figure/duplex/audio/evidence/exercise gates,
-#                             99 reports, audit_figure_layout.py --lang both --fail-on-error, dual Phase 2
-#                             conservation migration+baseline guards, all 80 unit test suites / 847 test cases,
+#                             99 reports, audit_figure_layout.py --lang both --fail-on-error (enforced whenever
+#                             the canonical authoring font stack is active, or forced via --require-figure-layout-audit),
+#                             dual Phase 2 conservation migration+baseline guards, all 80 unit test suites / 847 test cases,
 #                             ZH/EN quality_check)
 .venv/bin/python scripts/run_portable_ci.py --profile zh-dev
 .venv/bin/python scripts/run_portable_ci.py --profile full-release
