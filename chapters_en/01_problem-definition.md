@@ -405,8 +405,6 @@ This chapter boils down to four hard ledgers. Six modality domains plus L0–L3 
 
 We now know two non-negotiable constraints: we must compress tens of thousands of raw samples per second down to `12.5–50 Hz`, yet we cannot strip tone through a text slit. That raises our first hands-on engineering question: how do acoustic front-ends turn raw pressure waves into compact vectors that keep both speaker emotion and phonetic clarity? In [Chapter 2 (Acoustic Front-Ends & Self-Supervised Speech Encoders)](02_acoustic-frontends-ssl.md) next, we walk from hand-crafted Mel filterbanks through Whisper, HuBERT, and `12.5 Hz` AuT encoders—and listen directly to how overly coarse bands or aggressive downsampling erase crisp consonants.
 
-<a name="sec-1-5-2"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E01-02–E01-12, 12 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **12 zero-GPU exercises (`E01-02–E01-12`)** live in Volume III.

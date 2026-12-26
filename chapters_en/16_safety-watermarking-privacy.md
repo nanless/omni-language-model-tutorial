@@ -421,8 +421,6 @@ Rendered deterministically from real speech masters by [`generate_ch17_audio.py`
 
 </details>
 
-<a name="sec-16-6-2"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E16-04–E16-13, 14 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **14 zero-GPU exercises (`E16-04–E16-13`)** live in Volume III.

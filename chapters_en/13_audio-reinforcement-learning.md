@@ -576,8 +576,6 @@ Here $z \in \{0, 1, 2, 3\}$ is the ZeRO stage, $P_{\mathrm{DP}}$ and $P_{\mathrm
 | **Open Multi-Turn Spoken Dialogue** | **Three-pillar synergy**: RLVR + **AudioRubrics / Rubric RM RLHF** | Verify on `Audio MultiChallenge`; run on `TRL` / `verl-omni` |
 | **Masked Discrete Diffusion Audio** | **VRPO** (`LLaDA 1.5` / `DIFFA-2`) | Homed in [Ch. 17 §17.3](17_continuous-and-diffusion-audio-lm.md#sec-17-3) & [App. C §23.2](23_appendix-advanced-math.md#sec-23-2) |
 
-<a name="sec-13-4-3"></a>
-
 ### Hands-On Micro-Toy and Standalone Workbook (E13-01–E13-08, 8 Exercises)
 
 > To keep the core chapter focused on principles without spoiling solutions inline, all **8 zero-GPU exercises (`E13-01`–`E13-08`)** live in Volume III.

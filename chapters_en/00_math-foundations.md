@@ -490,8 +490,6 @@ Use the embedded offline simulator below to test all three Gate 1B mechanisms in
 
 With sampling, quantization, time-frequency transforms, causal convolutions, and attention in hand, we can zoom out from a single waveform to entire speech and omni-modal systems. In [Chapter 1](01_problem-definition.md) next, we start with two recordings of the exact same English sentence whose tones mean complete opposites, prove why error-free transcription still discards `81%` of speaker intent, and use rate-mismatch, KV-memory, and real-time-factor ledgers to map all six architectural paradigms cleanly.
 
-<a name="sec-0-3-2"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E00-01–E00-06, 8 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **8 zero-GPU exercises (`E00-01–E00-06`)** live in Volume III.

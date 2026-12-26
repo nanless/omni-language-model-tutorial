@@ -543,8 +543,6 @@ Verify the gain math in pure integers across two channels—channel 1 carrying t
 
 > **Baton → Chapter 5**: We have now completed the full single-stream listening stack—from the 5-frame `"book"` blank puzzle to flicker-free post-ASR text and hallucination-proof cocktail-party speaker extraction. Transcription is a many-to-one mapping that collapses acoustic variety into one text string; our next milestone flips the arrow completely. [Chapter 5 · Speech Synthesis, Zero-Shot Cloning, Flow Matching & Conversational TTS](05_tts-speech-generation.md) tackles the expressive one-to-many inverse problem—turning plain text plus a 3-second prompt into natural, low-latency, non-skipping human speech, paired with a Pre-TTS text layer strictly inverse to this chapter's post-ASR guardrails.
 
-<a name="sec-4-5-2"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E04-02–E04-20, 20 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E04-02–E04-20`)** live in Volume III.

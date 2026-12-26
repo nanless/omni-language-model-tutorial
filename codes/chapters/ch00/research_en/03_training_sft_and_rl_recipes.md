@@ -2,9 +2,16 @@
 
 🌐 [简体中文](../research/03_training_sft_and_rl_recipes.md) ｜ **English**
 
-> **Handbook Scope (Information cutoff: 2026-12-25)**: Companion to [Chapter 11](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md) (audio data engineering and multimodal pre-training), [Chapter 12](../../../../chapters_en/12_multimodal-sft-and-preference.md) (multimodal SFT and offline preference), [Chapter 13](../../../../chapters_en/13_audio-reinforcement-learning.md) (online audio RL and full-duplex alignment), and [Appendix C](../../../../chapters_en/23_appendix-advanced-math.md) `§23.1`. Structured in four progressive steps—**20-line Hello-World & flag red lines → core `ms-swift` source anatomy → production SFT, `verl-omni` RL & data-engineering recipes → postponed reference catalog & troubleshooting matrix**—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.
+> **Beginner Four-Question Orientation Card**
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repository URLs and four-layer licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end bilingual LoRA capstone, see [Handbook 07: Workshop 2](07_capstone_voice_agent_and_omni_sft.md).
+> - **When to read**: Read this after Chapters 11–13 when preparing to fine-tune `Qwen3-ASR` or `Qwen-Omni` on single or multi-GPU nodes, or to debug ZeRO-3 and GRPO runs.
+> - **What you gain**: Pass a 10-minute 3-clip single-GPU LoRA overfit check, master the `ENABLE_AUDIO_OUTPUT=0` deadlock fix, and apply GSPO/DAPO flags and sequence packing.
+> - **10-minute minimal path**: Run the 3-clip script in §1.1 to build `tiny_sft_3.jsonl` and train 30 `swift sft` steps (CPU-only readers can run the reward plugin in §3.2).
+> - **What to skip first**: If you only serve off-the-shelf models or build WebRTC voice agents, jump straight to `HB-02` or `HB-04`.
+
+> **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 11](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [Chapter 12](../../../../chapters_en/12_multimodal-sft-and-preference.md), [Chapter 13](../../../../chapters_en/13_audio-reinforcement-learning.md), and [Appendix C](../../../../chapters_en/23_appendix-advanced-math.md) `§23.1`. It progresses in four steps: **20-line Hello-World & flag red lines → `ms-swift` source anatomy → production SFT, `verl-omni` RL & data recipes → anti-forgetting diffs & multi-GPU troubleshooting**.
+>
+> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete training framework registries and four-layer licenses live in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) and [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end bilingual LoRA capstone, see [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md).
 
 ---
 
@@ -527,73 +534,11 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ---
 
-## 5. Postponed Reference Catalog: `ms-swift` Registry, Nine Training Frameworks & Troubleshooting Matrix
+## 5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting & Ecosystem Pointer
 
-Use these three lookup tables on demand to verify model type keys, compare license boundaries across nine training frameworks, and diagnose multi-GPU training failures.
+> **Single-Source Dashboard**: The complete `ms-swift` model family registry and four-layer license comparison across nine training frameworks (`TRL`, `OpenRLHF`, `ESPnet`, `SLAM-LLM`, `Amphion`, `WeNet`, `NeMo`, `LLaMA-Factory`, `Unsloth`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 4 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)**.
 
-### 5.1 Active Audio & Omni Model Family Registry in `ms-swift` (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
-
-Auditing `swift/model/models/` alongside 2025–2026 upstream ecosystems gives the active model matrix below, while collapsing legacy 2023–2024 checkpoints into a single compatibility row:
-
-| No. | Model Type Key | Source File / Ecosystem | Loader / Template Summary | Supported Modalities & Checkpoints | Key Dependencies & License Notes |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `qwen3_5_omni` | `modelscope/ms-swift` & `vllm-omni` | 3:1 Gated DeltaNet hybrid MoE + **ARIA** alignment | 4-modal 256K long-context (`Qwen3.5-Omni`, `arXiv:2604.15804`) | **Plus/Flash/Light are closed APIs**; compatible open variants require `transformers>=4.50` and current `qwen-omni-utils` |
-| 2 | `qwen3_omni_moe` | `swift/model/models/qwen.py` | `Qwen3OmniLoader` / `Qwen3OmniTemplate` | 4-modal MoE (30B-A3B Thinker / ~35.3B full bundle, Apache-2.0) | Requires `qwen-omni-utils>=0.0.9`; set `ENABLE_AUDIO_OUTPUT=0` under ZeRO-3 |
-| 3 | `qwen3_asr` | `swift/model/models/qwen.py` | `Qwen3ASR` loader & template | Multilingual ASR & timestamps (0.6B / 1.7B, Apache-2.0) | 12.5 Hz AuT encoder; native `transformers>=4.50` single-GPU flagship |
-| 4 | `qwen2_5_omni` | `swift/model/models/qwen.py` | `Qwen2_5OmniLoader` / `Qwen2_5OmniTemplate` | Text + image + audio + video (3B / 7B) | Requires `qwen-omni-utils` and `decord`; 7B is Apache-2.0, 3B weights are NC |
-| 5 | `minicpmo` | `swift/model/models/minicpm.py` | MiniCPM-o series loader & template | On-device AV full-duplex (MiniCPM-o 2.6 / 4.5) | Distinguish half-duplex dialogue templates from 1 Hz unit-sliced templates |
-| 6 | `step_audio` / `step_audio2_mini` | `swift/model/models/stepfun.py` | Step-Audio & Step-Audio 2 mini loaders | 8B native S2S dialogue and tool calling (Apache-2.0) | Lightweight native S2S baseline; note `Step-Audio-R1.5` (32B) weights are closed |
-| 7 | `gemma4` / `voxtral` | Upstream `ms-swift` / `trl` + `mistral-common` | Native audio encoder + causal streaming adapters | `Gemma 4` (`2607.02770`); `Voxtral-Mini-4B-Realtime` (`2602.11298`) | **Only Gemma 4 `E2B/E4B/12B Unified` support native audio** (26B/31B lack audio); both Apache-2.0 |
-| 8 | `qwen2_audio` | `swift/model/models/qwen.py` | `Qwen2AudioLoader` | Audio + text (Qwen2-Audio-7B-Instruct) | **Version isolation**: run strictly in Env A-Legacy (`transformers==4.48.*`) |
-| — | *Legacy 2023–2024* | `qwen.py` / `llama.py` / `mllm.py` / `internlm.py` | `qwen_audio`, `llama3_1_omni`, `megrez_omni`, `xcomposer2_5_ol_audio` | Early fixed-30 s audio or tri-modal checkpoints | Retained for backward compatibility; `llama3_1_omni` carries NC/Llama terms; start new jobs on rows 2–7 |
-
-### 5.2 Nine Open-Source Speech & Omni Training Frameworks Comparison (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
-
-Beyond `ms-swift` and `verl-omni`, open-source training spans full-stack speech suites (`ESPnet`, `WeNet`, `NeMo`), lightweight fine-tuning and codec stacks (`SLAM-LLM`, `Amphion`, `LLaMA-Factory`, `Unsloth`), and general post-training engines (**`TRL`**, **`OpenRLHF`**). Nine major frameworks are audited below against `SOURCES.lock.json` Cat 4 (16 locked repositories; edition dated `2026-12-25`):
-
-| Framework & Official Repo | Core Scope & Representative Models | Data & Distributed Features | License & Commercial Compliance Alerts | Recommended Use Case |
-| :--- | :--- | :--- | :--- | :--- |
-| **[huggingface/trl](https://github.com/huggingface/trl)** | Official HF post-training library (`SFTTrainer`, `DPOTrainer`, `GRPOTrainer` with multimodal audio processors) | Built-in `Dr. GRPO` / `DAPO` losses, PEFT LoRA, DeepSpeed, and vLLM rollout acceleration | Code Apache-2.0; inherits target model and dataset licenses | Fast audio SFT/DPO/GRPO prototyping with custom Python reward hooks |
-| **[OpenRLHF/OpenRLHF](https://github.com/OpenRLHF/OpenRLHF)** | Ray + vLLM + DeepSpeed distributed RLHF engine (including `OpenRLHF-M` multimodal pipelines) | Disaggregated or colocated Actor/Critic/RM/vLLM placement, Ring Attention, GRPO/RLOO/REINFORCE++ | Code Apache-2.0, commercial-friendly | 30B+ multi-node audio RLHF with generative rubric reward models |
-| **[espnet/espnet](https://github.com/espnet/espnet)** | Academic all-in-one speech suite (ASR, TTS, ST, SE, Codec, **ESPnet-SpeechLM**) | Kaldi-style multi-stage recipes integrated with `Lhotse` and VERSA eval | Code Apache-2.0; corpus and checkpoint licenses vary widely per recipe | Reproducing speech papers, training codecs, and standardized academic baselines |
-| **[X-LANCE/SLAM-LLM](https://github.com/X-LANCE/SLAM-LLM)** | Lightweight `Audio Encoder + Projector + LLM` research toolkit (SLAM-ASR / SLAM-Omni) | Modular PyTorch recipes for rapid Whisper/WavLM and projector swaps | Core MIT; **some third-party dataset sub-recipes carry GPL-3.0 notices** | Teaching labs and fast cross-modal projector ablations |
-| **[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion)** | Speech/music generation & data preprocessing stack (`DualCodec`, `MaskGCT`, `Vevo`, `Emilia-Pipe`) | Built-in wild-audio cleaning engine plus neural codecs and vocoders | Code MIT; **original Emilia & Emilia2 are CC-BY-NC-4.0; only `Emilia-YODAS` is CC-BY-4.0** | Custom codec R&D, singing conversion, and cleaning proprietary commercial audio |
-| **[wenet-e2e/wenet](https://github.com/wenet-e2e/wenet)** | Industrial unified streaming/offline ASR (U2/U2++ DCT Conformer, OSUM multitask speech) | Native WebDataset sharded streaming + production ONNX/C++ export | Code Apache-2.0, commercial-friendly | Enterprise low-latency streaming ASR and custom Chinese/dialect speech models |
-| **[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)** | Enterprise speech & multimodal suite (Parakeet-TDT, Canary, Streaming Sortformer) | Deep integration with `Lhotse` Shar, Megatron-Core, and FP8 training | Code Apache-2.0; **Parakeet v2/v3, Canary v2, Canary-Qwen-2.5B & Streaming Sortformer v2 are CC-BY-4.0 (v2.1 NVIDIA Open Model License, commercial OK); only offline Sortformer v1 & Canary v1 are NC** | Industrial ASR/diarization training feeding directly into TensorRT-LLM / Triton serving |
-| **[hiyouga/LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory)** | Low-barrier YAML-driven fine-tuning (Qwen2-Audio, Qwen2.5-Omni, MiniCPM-o) | Supports LoRA/QLoRA, DPO, PPO, DeepSpeed, and FSDP | Code Apache-2.0; inherits target model and dataset licenses | Teams standardized on YAML pipelines focusing on half-duplex multimodal SFT/DPO |
-| **[unslothai/unsloth](https://github.com/unslothai/unsloth)** | Single-GPU memory-optimized LoRA/QLoRA/GRPO (Whisper, Orpheus/CSM TTS, Gemma 3n/4) | Custom Triton kernels delivering up to 2× speedup and 70% VRAM reduction | **Split license**: core `unsloth/*` is Apache-2.0, while **Studio UI & CLI are AGPL-3.0** | Single-GPU fine-tuning of discrete-token TTS and compact multimodal models; keep Studio UI out of proprietary stacks |
-
-```python
-# Minimal TRL Dr. GRPO + DAPO Clip-Higher snippet (Env A: pip install "trl[vllm]" peft)
-from trl import GRPOConfig, GRPOTrainer
-
-grpo_args = GRPOConfig(
-    output_dir="output/audio_dr_grpo",
-    loss_type="dr_grpo",        # Dr. GRPO (2503.20783) removes length & std biases
-    scale_rewards=False,
-    epsilon=0.2,
-    epsilon_high=0.28,          # DAPO Clip-Higher (2503.14476) aids rare acoustic tokens
-    num_generations=8,
-    max_completion_length=1024,
-    beta=0.0,
-    bf16=True,
-    use_vllm=True,
-)
-# trainer = GRPOTrainer(model=model, processing_class=processor,
-#                       reward_funcs=[audio_temporal_rlvr_reward], args=grpo_args, train_dataset=ds)
-```
-
-```bash
-# Minimal OpenRLHF Ray + vLLM distributed audio RLHF/GRPO launch (dedicated OpenRLHF env)
-ray job submit --address="http://127.0.0.1:8265" -- \
-  python3 -m openrlhf.cli.train_ppo_ray \
-  --pretrain Qwen/Qwen2.5-Omni-7B \
-  --advantage_estimator group_norm \
-  --n_samples_per_prompt 8 --colocate_all_models --vllm_enable_sleep \
-  --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
-```
-
-### 5.3 Anti-Forgetting Config Diffs & Multi-GPU Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
+### 5.1 Anti-Forgetting Config Diffs & Multi-GPU Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
 
 Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 11](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md) `§11.5`, [Chapter 12](../../../../chapters_en/12_multimodal-sft-and-preference.md) `§12.1–12.2`, and [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png). The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:
 
@@ -622,6 +567,6 @@ Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Act
 
 - Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see [Chapter 11: Audio Data Engineering & Multimodal Pre-Training](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md).
 - Alignment math, post-RLVR Audio RLHF, and derivations: see [Chapter 12: Multimodal SFT & Offline Preference Optimization](../../../../chapters_en/12_multimodal-sft-and-preference.md), [Chapter 13: Online Audio Reinforcement Learning](../../../../chapters_en/13_audio-reinforcement-learning.md), and [Appendix C](../../../../chapters_en/23_appendix-advanced-math.md) `§23.1` (figures [`fig123`](../../../../figures_en/fig123_concept_audio_rl_taxonomy.png), [`fig124`](../../../../figures_en/fig124_concept_duplexpo_mgrd_windows.png), [`fig157`](../../../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png), [`fig158`](../../../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png), and [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png)).
-- End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see [Handbook 07: Workshop 2](07_capstone_voice_agent_and_omni_sft.md).
+- End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md).
 - Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see [Handbook 05](05_exercises_audio_and_labs.md) exercises `E12-01`–`E12-10` and `E13-01`–`E13-08` and Lab 5.
 - Upstream training framework and license ledger: see [`SOURCES.lock.json`](../SOURCES.lock.json) and [Handbook 06](06_benchmarks_errata_and_licenses.md).

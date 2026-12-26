@@ -724,8 +724,6 @@ Here $\mathrm{SNR}_{\mathrm{speech}}$ and $\mathrm{SNR}_{\mathrm{OOD}}$ denote m
 
 > **Baton → Chapter 4**: Together, Chapters 2 and 3 have built both foundations of omni-modal audio—continuous encoders for lossless listening and discrete codecs for fast, click-free synthesis. Now we step up from raw signal representations into our first full language-intelligence task: hearing words accurately from a live acoustic stream. [Chapter 4 · ASR, Post-ASR Text Layer, Simultaneous Translation & Speaker Intelligence](04_asr-translation-speaker.md) starts from a 5-frame `"book"` puzzle to unpack CTC, RNN-T, TDT, and LLM-ASR, builds hallucination-proof streaming text layers and simultaneous translation, and closes with cocktail-party target speaker extraction.
 
-<a name="sec-3-6-3"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E03-03–E03-20, 20 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E03-03–E03-20`)** live in Volume III.

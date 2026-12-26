@@ -2,9 +2,16 @@
 
 🌐 [简体中文](../research/04_serving_edge_and_voice_agents.md) ｜ **English**
 
-> **Handbook Scope (Information cutoff: 2026-12-25)**: Companion to [Chapter 9](../../../../chapters_en/09_full-duplex-dialogue.md) (full-duplex dialogue), [Chapter 10](../../../../chapters_en/10_voice-agent-engineering.md) (Voice Agent engineering), and [Chapter 14](../../../../chapters_en/14_streaming-serving-edge.md) (streaming serving and edge deployment), organized in four progressive steps—**20-line Hello-World & flag red lines → core upstream source anatomies (`MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`) → cloud serving & heterogeneous quantization recipes → postponed edge-runtime catalog & Voice Agent blueprints**—guiding you from a local streaming endpoint to a sub-400 ms WebRTC + MCP voice agent.
+> **Beginner Four-Question Orientation Card**
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repositories and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end sub-400 ms WebRTC + MCP production build, see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
+> - **When to read**: Read this after Chapters 9–10 and 14 when deploying streaming audio endpoints, compiling edge runtimes, or debugging barge-in and echo issues.
+> - **What you gain**: Serve an OpenAI-compatible streaming audio endpoint with live latency telemetry, and read the full-duplex source code of `MiniCPM-o 4.5`, `llama.cpp-omni`, and `Gander`.
+> - **10-minute minimal path**: Launch `vllm serve` per your GPU architecture in §1.1 (or `mlx_audio.server` from §6 on a laptop), then transcribe `ch00_pcm_16bit.wav` with the 20-line client.
+> - **What to skip first**: If you only need offline inference or fine-tuning, skip the C++ `llama.cpp-omni` walk-through (§3) and WebRTC blueprints (§7) until production deployment.
+
+> **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 9](../../../../chapters_en/09_full-duplex-dialogue.md), [Chapter 10](../../../../chapters_en/10_voice-agent-engineering.md), and [Chapter 14](../../../../chapters_en/14_streaming-serving-edge.md). It progresses in four steps: **20-line Hello-World & flag red lines → `MiniCPM-o 4.5`, `llama.cpp-omni` & `Gander` source anatomies → cloud serving & heterogeneous quantization recipes → Voice Agent blueprints**.
+>
+> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete edge-runtime taxonomies and four-layer licenses live in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) and [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end sub-400 ms WebRTC + MCP production build, see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
 
 ---
 
@@ -14,7 +21,7 @@ Before diving into tens of thousands of lines of full-duplex C++ and Python sour
 
 ### 1.1 20-Line Minimal Runnable Hello-World `[Tier 1 Single GPU]`
 
-Start an OpenAI-compatible audio server in Terminal 1. On a single GPU use `vllm serve`; on a `[Tier 0 CPU / Apple Silicon]` laptop, substitute `mlx_audio.server --port 8090` or `whisper.cpp` from §6:
+Start an OpenAI-compatible audio server in Terminal 1. On a single GPU, route precision by architecture: use `--quantization fp8` on `Ada / Hopper` (`sm_89+`, e.g., RTX 4090 / L4 / H100), and `--dtype bfloat16` (or Marlin W4A16/W8A16) on `Ampere` (`sm_80/86`, e.g., A800 / A100 / RTX 3090). On a `[Tier 0 CPU / Apple Silicon]` laptop, substitute `mlx_audio.server --port 8090` or `whisper.cpp` from §6:
 
 ```bash
 # Terminal 1 (Tier 1 Single GPU): serve FP8 real-time ASR (< 10 GiB VRAM)
@@ -477,37 +484,9 @@ if __name__ == "__main__":
 
 ---
 
-## 6. Postponed Reference Catalog: On-Device & Mobile Speech/Omni Runtimes (As of 2026-12-25)
+## 6. On-Device & Mobile Runtimes Pointer (Single-Source Dashboard)
 
-The table reflects the `2026-12-25` information cutoff while keeping per-runtime historical verification dates and release notes intact. On Apple Silicon, [LiteRT-LM 0.20.2](https://github.com/google-ai-edge/LiteRT-LM/releases/tag/v0.20.2) fixed excess Metal buffer bindings during GPU subgraph partitioning in open-source Bazel builds. If Gemma 4 E2B fails shader compilation on Apple Silicon, check whether the runtime came from source or a binary distribution. The 0.20.1 Swift XCFramework and C API archives already contained the fix.
-
-| Edge Runtime & Repo | Backend & Quantization Traits | Verified Models & Measured Performance | Engineering & Silicon / License Traps |
-| :--- | :--- | :--- | :--- |
-| **[ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp)** (MIT) | Zero-dependency C/C++ ggml core (Metal / CoreML ANE / CUDA / Vulkan / WASM) | Full Whisper family with `Q5_0`/`Q8_0` quantization, built-in VAD streaming, and word timestamps | Gold-standard zero-Python offline ASR engine for desktop and embedded devices |
-| **[ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)** (`libmtmd`, MIT) | Upstream unified C/C++ multimodal library (`libmtmd` + `llama-tts`) | Native audio/image encoders (Ultravox, Qwen2-Audio, Gemma 3n/4 audio, Whisper projectors) | Distinct from OpenBMB's full-duplex `llama.cpp-omni` fork; ideal for standard half-duplex edge multimodal apps |
-| **[SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper)** (MIT) | `CTranslate2` INT8/FP16 batched inference core | Up to 4× faster and lower VRAM than PyTorch Whisper (serves as `Gander`'s GPU 2 trusted ASR worker) | Top choice for cost-effective batched and streaming workstation/edge transcription |
-| **[Blaizzy/mlx-audio](https://github.com/Blaizzy/mlx-audio)** (MIT) | Zero-copy Apple Silicon unified memory with built-in OpenAI `/v1/realtime` server | Native **Qwen3-TTS-12Hz**, Kokoro, CSM, Dia, Whisper, Parakeet, Silero VAD; pair with `moshi-mlx` (4-bit) for M3 full-duplex | Avoid forcing INT4 onto Apple Neural Engine (ANE favors FP16/INT8 and falls back to Metal GPU on INT4) |
-| **[google-ai-edge/LiteRT](https://github.com/google-ai-edge/LiteRT)** (Apache-2.0) | Successor to TFLite (`LiteRT-LM`) for Android/iOS CPU/GPU/NPU | **Gemma 3n (E2B/E4B)** & **Gemma 4 (only `E2B/E4B/12B Unified` have native audio, Apache-2.0)**: active RAM capped at 1.5–3.0 GiB | Gemma 3n carries Gemma Terms of Use; upgrade to **Gemma 4** audio-capable sizes for pure Apache-2.0 |
-| **[k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)** (Apache-2.0) | C++ ONNX Runtime core + 12 language bindings (iOS/Android/RPi/RISC-V) | Streaming Zipformer (X-ASR), SenseVoice-Small, Parakeet, Kokoro-82M, Matcha-TTS, Silero VAD, diarization | Runtime is Apache-2.0, but audit the license of every exported ONNX model weight individually |
-| **[pytorch/executorch](https://github.com/pytorch/executorch)** (BSD-3-Clause) | Direct `torch.export` targeting XNNPACK, CoreML, Qualcomm QNN, and Vulkan | Official runners for Whisper, Gemma 3n, Voxtral, Parakeet, and compact edge TTS | Qualcomm Hexagon NPU often lacks native STFT/Mel ops; split into CPU front-end + NPU backbone |
-| **[alibaba/MNN](https://github.com/alibaba/MNN)** (Apache-2.0) | Ultra-lightweight C++ mobile engine (`MNN-LLM` / `MNN-Chat`) | Runs Qwen2.5-Omni, Qwen3-Omni, Qwen2-Audio, CosyVoice, and TaoAvatar natively on mobile devices (avatar sync drift in [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png)) | Strong option for deeply customized offline Android/iOS audio-visual assistants |
-| **[huggingface/transformers.js](https://github.com/huggingface/transformers.js)** (Apache-2.0) | ONNX Runtime Web + **WebGPU** shaders + IndexedDB offline cache | Zero-server browser execution of **Kokoro-82M** (24 kHz TTS), Whisper, Moonshine (27M, ~50 ms TTFT), and Silero VAD | Warn users of initial weight cache size and isolate audio I/O inside `AudioWorklet` off the UI thread |
-
-> **Edge TTS Commercial License Warnings (Handbook 06 Four-Layer Audit `L16`)**: Always separate code and weight licenses—**`Boson AI Higgs Audio v2/v3`** (`boson-ai/higgs-audio`) weights carry a **Non-Commercial / Creator Use Grant** prohibiting commercial API hosting or product embedding without a separate license; **`KittenTTS v2`** (`KittenML/KittenTTS`) uses Apache-2.0 code but **Stellon Labs Community License** weights (revenue/registration limits); **`Kyutai Pocket-TTS`** (`kyutai-labs/pocket-tts`) uses MIT code with **gated CC-BY-4.0** weights.
-
-```bash
-# Isolated recipe: local Qwen3-TTS-12Hz and OpenAI-compatible Realtime server on Apple Silicon
-pip install -U mlx-audio
-
-# Local 8-bit streaming synthesis with immediate playback (Apache-2.0 weights)
-mlx_audio.tts.generate \
-  --model mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit \
-  --text "Local streaming speech synthesis on Apple Silicon unified memory." \
-  --voice Vivian --lang_code English --play
-
-# Start local /v1/realtime audio server with Silero VAD
-mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-vad --start-ui
-```
+> **Single-Source Dashboard**: Quantization traits, hardware backends, and four-layer license boundaries across nine edge and mobile audio/omni runtimes (`whisper.cpp`, `llama.cpp`, `faster-whisper`, `mlx-audio`, `LiteRT-LM`, `sherpa-onnx`, `ExecuTorch`, `MNN`, `transformers.js`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)** (edge TTS license alerts in `L16`/`L22`). For fast Apple Silicon local testing, install `mlx-audio` in an isolated venv and run `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`.
 
 ---
 

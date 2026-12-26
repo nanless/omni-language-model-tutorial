@@ -476,8 +476,6 @@ In `E15-16`'s 12D benchmark (exact truth **`1.25`**), naive FAD at $n = 40$ spik
 | **5. Distributions & blind** | `fadtk` **$\mathrm{FAD}_\infty$**, 95% CI sample check | `n=40` FAD biased `>200%`; overlapping 600-vote Elo | Extrapolate $1/n$ with $R^2$; collect `~1,160` votes per 20 Elo |
 | **6. Legal & selection** | 4-layer $R_{\mathrm{sys}}$ + 3D Pareto frontier $\mathcal{P}^*$ | MIT shell hiding NC data; single-axis model ranking | Run fail-closed legal gate first, then pick your 3D paradigm corner |
 
-<a name="sec-15-8-2"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E15-01–E15-16, 16 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **16 zero-GPU exercises (`E15-01–E15-16`)** live in Volume III.

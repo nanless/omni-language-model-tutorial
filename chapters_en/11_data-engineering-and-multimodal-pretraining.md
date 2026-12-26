@@ -477,8 +477,6 @@ Here $\mathrm{Acc}_{\mathrm{txt}}$ and $\mathrm{Acc}_{\mathrm{aud}}$ are post-CP
 | **Recursive synthetic collapse** | Closed-loop pure synthetic iteration | Halves variance in 3 gens at 20% shrink → hold `25%–50%` human anchors + tail audits |
 | **Overheated $T_{\mathrm{mix}}$ & forgetting** | $T_{\mathrm{mix}} \ge 5$ or low text replay | Rare-pool memorization, `>39 pp` text drop → keep `1.5–3.0` and `45%–55%` text replay |
 
-<a name="sec-11-6-2"></a>
-
 ### Hands-On Micro-Toy and Standalone Workbook (E11-01–E11-08, 8 Exercises)
 
 > To keep the core chapter focused on principles without spoiling solutions inline, all **8 zero-GPU exercises (`E11-01`–`E11-08`)** live in Volume III.

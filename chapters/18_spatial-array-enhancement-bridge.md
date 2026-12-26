@@ -393,8 +393,6 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 | **4. 手机免提全双工 Agent**<br>1～2 支麦 + 外放扬声器 | `<= 32 ms` 前端 | 线性 AEC + 连续特征增强（LLaSE-G1 / MeanFlowSE）+ OA 回混 / Ch04 TSE-PSE | 裸串激进谱减致 OPD 推高 WER；强竞争人声与 `<-5 dB` 改用 TSE/PSE 与保真门控 |
 | **5. 百万小时离线语料清洗**<br>多卡 GPU/TPU 集群 | 吞吐优先 | Miipher-2（冻结 USM + 并行适配器 + WaveFit，`RTF = 0.0078`） | 避开高 RTF 自回归模型；抽检 WER 与 `SIM-o` 防音素篡改 |
 
-<a name="sec-18-5-2"></a>
-
 ### 配套动手微玩具与独立习题册（E18-01 ～ E18-14，共 14 题）
 
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **14 道零 GPU 分阶练习（E18-01 ～ E18-14）**已独立迁入《卷三》配套习题册。

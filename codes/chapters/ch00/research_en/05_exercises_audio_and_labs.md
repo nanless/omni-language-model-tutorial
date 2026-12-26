@@ -1,81 +1,93 @@
-# Handbook 05: Guide to 338 Zero-GPU Exercises, 18 Real-Audio Masters / 112 Contrastive WAVs & 14 Offline Interactive Tools (HB-05)
+# Handbook 05: Zero-GPU Hands-On Guide: 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools & 4 Workshops (HB-05)
 
 🌐 [简体中文](../research/05_exercises_audio_and_labs.md) ｜ **English**
 
-> **Scope (Information cutoff: 2026-12-25).** Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. All 18 chapter audio generators deterministically derive 112 contrastive WAVs from 18 bundled real-audio master clips (alongside nine separately indexed LibriVox excerpts), paired with 14 offline interactive tools (6 browser labs + 8 chapter micro-simulators) for listening and numerical checks.
+> **Beginner Four-Question Orientation Card**
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[C-Isolated GPU Recipe]`**; every path, exercise ID, CLI flag, and audio manifest is verified directly against the current repository tree.
+> - **When to read**: Read this when you only have an everyday laptop (no GPU) and want to hear acoustic failure modes, verify textbook formulas, finish student fill-ins, run 4 workshops, or launch interactive labs.
+> - **What you gain**: Master `scripts/omni_lab.py` (`doctor / toy / check / workshop / run / audio / labs`) to invoke all 12 micro-toys, 338 exercises, Audio Pack v2 (37 clips), 18 suites of 112 WAVs, 14 browser tools, and `workshops/01..04/`.
+> - **10-minute minimal path**: Run `.venv/bin/python scripts/omni_lab.py doctor`, play `omni_lab.py toy 02` to hear RVQ metallic artifacts, then open [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) or run `omni_lab.py workshop smoke`.
+> - **What to skip first**: If you are running multi-GPU fine-tuning or cloud serving, skip §6 maintainer contracts and return whenever you need a specific exercise ID, toy, or listening probe.
+
+> **Handbook Scope (Information cutoff: 2026-12-25)**: Master entry to the zero-GPU ecosystem—covering **12 single-file audible-failure micro-toys** ([`codes/toys/`](../../../toys/README.md)), **338 exercises & 36 pure-NumPy kernels** (23 runners), **Audio Pack v2** ([`assets/audio/v2/`](../../../../assets/audio/v2/README.md), 37 16 kHz clips) plus **18 real masters / 9 LibriVox clips / 18 suites of 112 WAVs**, **14 offline interactive tools**, and **4 zero-GPU-compatible workshops** ([`workshops/01..04/`](../../../../workshops/README.md)).
+>
+> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[C-Isolated GPU Recipe]`**. Every path, command, exercise ID, and manifest is verified directly against the repository tree.
 
 ---
 
-## 1. Learner Onboarding: Unified CLI Cheat Sheet & 30-Minute Route (`[A-Source Verified]`)
+## 1. Learner Onboarding: 30-Minute Route & Unified CLI Card (`[A-Source Verified]`)
 
-Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **338 exercises**, auditions all **112 real-source contrastive WAVs** (derived from **18 bundled real-audio master clips**), and opens all **14 offline interactive tools (6 browser labs + 8 chapter micro-simulators)** completely offline.
+Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **12 micro-toys**, **338 exercises**, and **4 workshop `cpu-offline` loops**, auditions **Audio Pack v2 + 112 WAVs**, and opens all **14 offline browser tools**.
 
-### 1.1 Unified Zero-GPU Runner CLI Cheat Sheet
+### 1.1 Only 30 Minutes? Four-Step Starter Route
 
-The [CLI runner](../cli_runner.py) covers the underlying compatibility packages (`ch00` through `ch19` and `appendix_a` through `appendix_c`) backing all 26 core documents. **Prefer the unified semantic CLI `omni-lab`** (routed automatically via `scripts/book_manifest.json` by current 26-document chapter ID so you never have to memorize compatibility package names); when invoking modules directly via `python -m codes.chapters.<code_pkg>.*`, run `--list` first to confirm local keys.
+1. **Minutes 0–5 (10 s check + first micro-toy)**: Run `.venv/bin/python scripts/omni_lab.py doctor` to verify Python/NumPy and audio masters, then run `.venv/bin/python scripts/omni_lab.py toy 02` to compare metallic `Q=1` RVQ against clean `Q=4`.
+2. **Minutes 5–15 (Two zero-install browser labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1→8`, and toggle the Mandarin four-tone counterexample. Next open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling.
+3. **Minutes 15–25 (Student fill-ins + `--trace`)**: Run `omni_lab.py toy 06 --student` to locate `stubs.py` exercises, fill them in, and verify with `omni_lab.py check E06-02` and `omni_lab.py run E11-01 --trace --lang en`.
+4. **Minutes 25–30 (End-to-end workshop smoke test)**: Run `.venv/bin/python scripts/omni_lab.py workshop smoke` to pass all 17 engineering smoke tests in `workshops/01..04/` in under 5 seconds.
 
-| Unified Entry / Flag | Syntax & Meaning | Typical Beginner Usage |
-| :--- | :--- | :--- |
-| **`scripts/omni_lab.py run <target>`** | Route by **current 26-chapter ID or exercise ID** to its compatibility package and run one exercise or chapter (supports `--trace`, `--json`, `--mode student`, `--list`; aliased as `omni-lab` after editable install) | `.venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en` or `run ch04 --list --lang en` |
-| **`scripts/omni_lab.py list`** | List all 26 core documents with current chapter IDs, compatibility packages, and exercise counts; use `labs` to list all 14 browser tools | `.venv/bin/python scripts/omni_lab.py list --lang en` or `labs --lang en` |
-| **`scripts/omni_lab.py audio <chID>`** | Run the chapter audio generator's blind audition guide (default `--guide`) or zero-write `--check` / `--list-only` by current chapter ID | `.venv/bin/python scripts/omni_lab.py audio ch09 --lang en` |
-| `--list` | List chapter exercises without running compute, showing tier, epistemic badge, and equations | Scan `[T1 Warmup]` and `[T2 Derivation]` items before running |
-| `-e` / `--exercise` | Run one or comma-separated IDs (case-insensitive, with close-match suggestions on typos) | `--exercise E11-01` or `-e E11-02,E11-03` |
-| `--tier` | Filter by difficulty tier: `1`=`T1 Warmup`, `2`=`T2 Derivation`, `3`=`T3 Code Lab`, `4`=`T4 System` | `--tier 1` to warm up, or `--tier 1,2` for hand-check alignment |
-| `--trace` | Print step-by-step pedagogical trace (`[Step 01]`) with scalars, units, and tensor shapes | Pair with a single exercise to match paper algebra line by line |
-| `--json` | Emit deterministic NumPy-safe JSON for scripted diffs or classroom autograding | `--exercise E11-06 --json` |
-| `--lang` | Switch terminal output language: `zh` (default Chinese) or `en` (English) | `--list --lang en` |
-| `-q` / `--quiet` | Execute silently and return the result dictionary without stdout printing | Used by unit tests and downstream teaching scripts |
-| `--mode` | Execution mode: `ref` (default reference) or `student` (zero-leakage fill-in workbench) | `--mode student --exercise E11-03` |
-| `--check-student` | Verify `codes/chapters/<code_pkg>/student/` (`STUDENT_TASKS`) fill-ins (exit code `1` on incomplete/mismatch, zero oracle leak) | `--mode student --check-student` |
-| `--param` | `KEY=VAL` parameter override (works in both `ref` and `student` modes; out-of-range exits `2`) | `--exercise E00-01 --param cf_db=15.0` |
+### 1.2 Unified Zero-GPU Runner CLI Card (`omni-lab`)
+
+Use the unified semantic CLI **`.venv/bin/python scripts/omni_lab.py`** (shortened to `omni-lab` after `pip install -e . --no-deps`). Driven by `scripts/book_manifest.json`, it exposes eight core subcommands:
 
 ```bash
 # 0. Create and activate the zero-GPU base environment at the repository root
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Recommended: unified semantic CLI scripts/omni_lab.py (routes by current 26-chapter/exercise ID; run pip install -e . --no-deps to enable `omni-lab`)
-.venv/bin/python scripts/omni_lab.py list --lang en                  # List all 26 core documents & compat packages
-.venv/bin/python scripts/omni_lab.py run ch04 --list --lang en       # Ch. 4 ASR exercise list (compat pkg ch05)
-.venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en    # Run Ch. 4 Ex. 1 with step-by-step trace
-.venv/bin/python scripts/omni_lab.py run E11-01 --json --lang en     # Run Ch. 11 Data Eng. Ex. 1 (compat pkg ch09)
-.venv/bin/python scripts/omni_lab.py audio ch09 --lang en            # Ch. 9 full-duplex audio guide (compat pkg ch11)
+# 1. Four flagship hands-on subcommands (health check / 12 toys / student grader / 4 workshops)
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 s check of Python/NumPy, player, masters & 12 toys
+.venv/bin/python scripts/omni_lab.py toy list                     # List 12 audible-collapse toys (toy 02 / --in WAV / --student)
+.venv/bin/python scripts/omni_lab.py check --progress             # Track student TODO completion (or check E06-02 / check ch03)
+.venv/bin/python scripts/omni_lab.py workshop list                # List 4 workshops (workshop smoke / workshop run 01)
 
-# 2. Direct module invocation: 15-minute quickstart demo and Chapter 0 foundational math exercises
-.venv/bin/python -m codes.chapters.ch00.quickstart_demo
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
-
-# 3. Direct module CLI demo (Chapter 11's 8 data-engineering & pretraining labs in compat pkg ch09)
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-01 --trace --lang en
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E11-03 --json --lang en
-# Student fill-in workbench (zero oracle leakage) and parameter overrides
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode student --check-student --lang en
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --mode ref --exercise E00-01 --param cf_db=15.0 --lang en
-
-# 4. Bilingual blind audition guide (--guide --lang {zh,en}) and zero-write integrity check (--check)
-# Current chapter <-> compat pkg: Ch. 6 (ch04), Ch. 11 (ch09), Ch. 12-13 (ch10), Ch. 14 (ch13)
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide --lang en
-.venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide --lang en
-.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide --lang zh
-.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide --lang en
-.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
+# 2. Chapter exercises, blind-listening guides & 14 interactive browser tools
+.venv/bin/python scripts/omni_lab.py list --lang en               # List all 26 core documents & compat packages (`labs` lists 14 tools)
+.venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en # Run one exercise with step-by-step trace (or run ch04 --list)
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang en         # Print Ch. 9 full-duplex listening guide (--check / all)
 ```
 
-> **Difficulty Tiers & Epistemic Badges**: `--list` prints two badge families on every exercise so beginners can separate production-ready algorithms from pedagogical mechanism demos.
->
-> - **Four Difficulty Tiers (`--tier 1|2|3|4`)**: `[T1 Warmup]` builds order-of-magnitude intuition; `[T2 Derivation]` cross-checks hand algebra; `[T3 Code Lab]` sweeps parameters to observe degradation; `[T4 System]` budgets cross-module latency, memory, and cost.
-> - **Three Epistemic Layers**: `[Exact Algorithm]` ports directly to PyTorch/C++ production code; `[Mechanistic Toy]` reproduces physical effects on small real signals or matrices; `[Stylized Model]` uses analytic response curves to illustrate paper trends for intuition only.
+| Subcommand / Flag | Scope & Arguments | Typical Usage |
+| :--- | :--- | :--- |
+| **`omni_lab.py doctor`** | 10 s check of Python, NumPy, audio player, real WAV masters, and 12 micro-toys (`--json`) | `omni_lab.py doctor` |
+| **`omni_lab.py toy <target>`** | Run 12 single-file micro-toys in `codes/toys/`: `list \| all \| 01..12` (`--in WAV`, `--out DIR`, `--student`) | `omni_lab.py toy 02 --in voice.wav` |
+| **`omni_lab.py check [<target>]`** | Grade `codes/chapters/<pkg>/student/stubs.py` fill-ins: `E??-??`, `chXX`, `all`, or `--progress` | `omni_lab.py check --progress` |
+| **`omni_lab.py workshop [cmd]`** | List, smoke-test, or run top-level `workshops/01..04/`: `list \| smoke \| run <01..04>` | `omni_lab.py workshop smoke` |
+| **`omni_lab.py run <target>`** | Run by chapter (`ch00..ch20`, `appendix_a..c`), exercise (`E??-??`), or triage card (`C01..C08`) with `--list`/`--tier`/`--trace`/`--json`/`--mode student`/`--param KEY=VAL` | `omni_lab.py run E11-01 --trace --lang en` |
+| **`omni_lab.py audio <chID>`** | Run chapter blind-listening guide or zero-write `--check` (`--lang zh\|en`, `--list-only`, `all`) | `omni_lab.py audio ch09 --lang en` |
+| **`omni_lab.py list` / `labs`** | Print all 26 chapter mappings or local URLs for all 14 offline browser tools | `omni_lab.py labs --lang en` |
 
-### 1.2 Only 30 Minutes? Three-Step Auditory & Lab Starter Route
+### 1.3 Twelve Karpathy-Style Audible-Collapse Micro-Toys (`codes/toys/`)
 
-1. **Minutes 0–10 (Two Zero-Install Browser Labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1->8`, and toggle the Mandarin four-tone counterexample; then open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling to see 1150 ms cascade cutoff vs. 320 ms full-duplex continuation.
-2. **Minutes 10–20**. Follow `--guide` for Chapter 6 (`ch04`) delayed echo, Chapter 11 (`ch09`) recursive collapse, Chapter 13 (`ch10`) frozen-ASR artifacts, and Chapter 14 (`ch13`) vocoder buzz.
-3. **Minutes 20–30 (Single-Exercise `--trace` Check)**: Run `.venv/bin/python scripts/omni_lab.py run E11-01 --trace --lang en` (equivalent to `chapter09_experiments --exercise E11-01 --trace --lang en`) and `quickstart_demo` (pipeline map in [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png)), matching every printed shape and decibel readout against the textbook equations.
+[`codes/toys/`](../../../toys/README.md) ships **12 pure-stdlib + NumPy, `<= 120`-line single-file scripts** that even run standalone outside the repo. Every A/B pair shares `-18 dBFS` export gain with 15 ms fades, accepts your own voice via `--in <wav>`, and connects to `stubs.py` fill-ins via `--student`:
+
+| ID | Standalone Script (`codes/toys/`) | Chapter | Audible-Failure A/B Contrast | `--student` Exercise |
+| :-: | :--- | :---: | :--- | :---: |
+| `01` | `toy01_aliasing_stft.py` | Ch. 0 | Nyquist aliasing fold + 4 ms vs. 128 ms STFT uncertainty smear | `E00-04` |
+| `02` | `toy02_rvq_metal.py` | Ch. 3 | Metallic `Q=1` RVQ vs. clean `Q=4` + 160 ms hard-cut seam clicks | `E03-08` |
+| `03` | `toy03_tonal_collapse.py` | Ch. 3 | Coarse semantic quantization flattening Mandarin 4-tone $f_0$ | `E03-03` |
+| `04` | `toy04_ctc_collapse.py` | Ch. 4 | Greedy CTC collapse vs. forward DP marginal + silence hallucination | `E04-02` |
+| `05` | `toy05_cfg_overshoot.py` | Ch. 5/8 | OT-CFM CFG muffled `w=1` vs. balanced `w=3` vs. clipped `w=8` | `E08-05` |
+| `06` | `toy06_delay_desync.py` | Ch. 6 | Misaligned multi-stream Delay Pattern ghosting vs. aligned stagger | `E06-02` |
+| `07` | `toy07_duplex_collision.py` | Ch. 9 | Stereo duplex: backchannel cutoff + echo self-barge-in vs. clean AEC | `E09-06` |
+| `08` | `toy08_data_collapse.py` | Ch. 11 | 8-gen recursive synthetic collapse vs. 50% real-speech anchor | `E11-06` |
+| `09` | `toy09_grpo_chanting.py` | Ch. 13 | WER-only GRPO robotic chanting vs. prosody + KL guardrails | `E13-01` |
+| `10` | `toy10_int4_vocoder_buzz.py` | Ch. 14 | INT4 vocoder tail metallic buzz vs. mixed-precision crisp fricatives | `E14-07` |
+| `11` | `toy11_spatial_comb_se.py` | Ch. 18 | Aggressive SE hollowing + 2 ms dual-mic comb-filter metallic ring | `E18-12` |
+| `12` | `toy12_watermark_wash.py` | Ch. 16/19 | Spread-spectrum watermark RVQ washout vs. latent survival + 120 ms AV skew | `E16-02` |
+
+### 1.4 Four Zero-GPU-Compatible Engineering Workshops (`workshops/01..04/`)
+
+[`workshops/`](../../../../workshops/README.md) provides four importable, unit-tested repositories supporting pure CPU offline loops (`--mode cpu-offline`), documented in **[HB-07](07_capstone_voice_agent_and_omni_sft.md)**:
+
+| Workshop Directory | Core Engineering Loop | Zero-GPU Runner |
+| :--- | :--- | :--- |
+| [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/) | Sub-400 ms dual-processor duplex (`BargeInFenceProcessor` + `AssistantTurnAssembler`), loopback MCP & stereo ERLE forensics | `omni_lab.py workshop run 01` |
+| [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/) | Real WAV 4-tone $f_0$ / fricatives / SI-SDR probes, pinned bilingual MER & file-driven Four Red Lines + Gate 5 CI | `omni_lab.py workshop run 02` |
+| [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/) | PCM16 clipping / MinHash LSH curation, 0% vs. 50% text-replay CPU backprop & Talker shard stitching | `omni_lab.py workshop run 03` |
+| [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/) | Hop `RTF_hop` / FP8 VRAM ledger, RVQ watermark washout, PartialSpoof/McAdams privacy & factory E-stop clearance | `omni_lab.py workshop run 04` |
+
+> **Direct Module Access & Difficulty / Epistemic Badges**: For single-file debugging, you can still invoke `python -m codes.chapters.<code_pkg>.*` (e.g., `codes.chapters.ch00.quickstart_demo`). `--list --lang en` labels four tiers (`T1 Warmup`, `T2 Derivation`, `T3 Code Lab`, `T4 System`) and three epistemic layers (`Exact Algorithm`, `Mechanistic Toy`, `Stylized Model`).
 
 ---
 
@@ -136,7 +148,7 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 
 ## 3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
 
-The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a unified **real-source master + deterministic DSP mechanism transform** architecture: **108 clips** start from the 18 real recordings and CWRU bearing vibration masters under `assets/audio/real_voice/downloaded/` and apply reproducible quantization, resampling, stream misalignment, noise mixing, packet loss, or spatial rendering for controlled A/B contrasts, alongside **4 pure physical mechanism demo WAVs** (2 Nyquist aliasing sweeps in Chapter 0 and 2 physically synthesized dry-cough/wheeze respiratory clips in Chapter 20). Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
+The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a **real-source master + deterministic DSP** architecture. Specifically, **108 clips** start from the 18 real recordings and CWRU vibration masters in `assets/audio/real_voice/downloaded/` and apply reproducible quantization, resampling, misalignment, noise, packet loss, or spatial transforms. The remaining **4 clips** are pure physical mechanism probes (2 Nyquist sweeps in Chapter 0 and 2 synthetic cough/wheeze clips in Chapter 20). Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
 
 The table below maps all **18 suites / 112 WAVs** by **current chapter**, compatibility directory, script path, and controlled auditory contrast; every single one of the **18/18** generators supports zero-write **`--check`** verification and 3-step **`--guide`** blind-audition cards (also routable via `.venv/bin/python scripts/omni_lab.py audio <chID> --lang en`):
 
@@ -180,12 +192,13 @@ Out-of-range values or pointing `--custom-out` at a canonical `audio/` directory
 
 ---
 
-## 4. Bundled Real-Audio Source Library (18 Master Clips + 9 LibriVox Excerpts & Admission Rules) (`[A-Source Verified]`)
+## 4. Bundled Audio Library & Audio Pack v2 (37 Modern Clips + 18 Real Masters + 9 Excerpts) (`[A-Source Verified]`)
 
-> **Inventory Boundary.** The repository ships two independently verified real-audio asset tiers that form a two-layer "real master → deterministic DSP → auditory contrast" pipeline alongside the 112 chapter WAVs (see [listening protocol](../../../../docs/audio-listening.md#english) and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md)):
+> **Inventory Boundary**: The repository manages three independently verified audio tiers without cross-overwrites (see [listening protocol](../../../../docs/audio-listening.md#english) and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md)):
 >
-> 1. **18 Bundled Real-Audio Master Clips (`assets/audio/real_voice/downloaded/`, 2,324,312 bytes / 2.22 MiB total)**: Uniform 16 kHz mono 16-bit PCM WAV. **10 Mandarin & English speech masters** ([`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json), 1.24 MiB) comprise 9 LibriVox Public Domain Mark 1.0 readings and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip; **8 real non-speech masters** ([`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json), 0.98 MiB) cover ESC-50 / Freesound CC0 rain and siren, Wikimedia Commons restaurant ambience, Bach piano, ceramic djembe, wild nightingale song, and 3:1 anti-aliased 16 kHz downsamples of CWRU Bearing Data Center 48 kHz drive-end healthy and outer-race fault vibrations. Complete per-file sources, licenses, and SHA-256 digests are registered in [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
-> 2. **9 Standalone LibriVox Speech Excerpts (`assets/audio/real_voice/`, 693,690 bytes / 0.66 MiB total)**: [`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) indexes 9 Public Domain Mark 1.0 2.4 s clips from `sestinas_1808_librivox`, verified separately from both the 112 chapter WAVs and the 18 master clips.
+> 1. **Audio Pack v2 ([`assets/audio/v2/`](../../../../assets/audio/v2/README.md), [`MANIFEST_V2.json`](../../../../assets/audio/v2/MANIFEST_V2.json), 37 indexed 16 kHz PCM16 WAVs)**: Combines **23 newly generated WAVs** with **14 read-only reused real public masters**. New files cover 5 strictly `3.200 s` Hero Clip dual-track assets (`hero/`) and 18 scene clips (`scenes/`: bilingual sarcasm, 4-emotion contrasts, stereo duplex turns, dense fricatives, factory E-stop, 120 BPM drums, and `0/+120 ms` AV sync). All entries carry three-tier provenance (`14` `real_public_archive`, `4` `real_derived_dsp`, `19` `controlled_tts_demo` explicitly marked synthetic), `-18.0 ± 1.5 dBFS` shared gain, and permissive licenses. Verify offline via `.venv/bin/python scripts/build_audio_pack_v2.py --check` and `.venv/bin/python scripts/audit_audio_v2.py`.
+> 2. **18 Bundled Real-Audio Master Clips (`assets/audio/real_voice/downloaded/`, 2,324,312 bytes / 2.22 MiB)**: Uniform 16 kHz mono 16-bit PCM WAV. **10 Mandarin & English speech masters** ([`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json), 1.24 MiB) include 9 LibriVox Public Domain Mark 1.0 clips and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip. **8 real non-speech masters** ([`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json), 0.98 MiB) cover ESC-50/Freesound CC0 rain and siren, restaurant ambience, Bach piano, djembe, wild nightingale, and 3:1 downsampled CWRU bearing vibrations. Full provenance and SHA-256 digests live in [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
+> 3. **9 Standalone LibriVox Excerpts (`assets/audio/real_voice/`, 693,690 bytes / 0.66 MiB)**: [`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) indexes 9 Public Domain Mark 1.0 2.4 s clips from `sestinas_1808_librivox`, verified separately from the 112 chapter WAVs, 18 masters, and Audio Pack v2.
 
 Beyond these 18 bundled master clips and 9 standalone excerpts, any future expansion of the planned 16 real short speech anchors specified in Chapter 15 (`§15.1.2`, excluded from current asset totals) must satisfy six hard admission gates before merge. Each 2–4 s anchor targets clean read speech, Mandarin tones, code-switching, noise, backchannels, or mild reverb:
 
@@ -230,7 +243,7 @@ node assets/readme/lab/export-labs.mjs --check --verbose
 node assets/readme/lab/check-labs-browser.mjs
 ```
 
-Verification scope is complementary: `export-labs.mjs` checks offline/no-CDN policy, the 14-tool switcher, and `?lang=en` zero-CJK across **all 14 interactive tools**, plus deterministic math and WAV invariants for the **6 full labs (`lab01`–`lab06`)**; [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips across all 14 tools inside a real headless browser.
+The two scripts have complementary scopes. `export-labs.mjs` checks offline/no-CDN policy, the 14-tool switcher, and `?lang=en` zero-CJK across **all 14 interactive tools**, plus deterministic math and WAV invariants for the **6 full labs (`lab01`–`lab06`)**. [`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips inside headless Chrome/Chromium.
 
 To run a standalone Node.js ↔ Python cross-check on one pure math kernel, extract `Lab2` from `<script id="lab-model">` and assert exact parity against `generalized_delay_schedule` in `ch04/core/delay_pattern.py`:
 
@@ -324,7 +337,7 @@ node assets/readme/lab/check-labs-browser.mjs
 ## Further Navigation
 
 - 15-minute quickstart pipeline and zero-GPU lab roadmap: see [`00a_quickstart.md`](../../../../chapters_en/00a_quickstart.md) and [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png).
-- Advance from zero-GPU exercises to end-to-end production capstones (Workshop 1: sub-400 ms WebRTC + MCP Voice Agent; Workshop 2: bilingual Omni LoRA fine-tuning and quantized serving): see [Handbook 07: End-to-End Voice Agent & Omni SFT Capstone](07_capstone_voice_agent_and_omni_sft.md).
+- Advance from zero-GPU exercises to end-to-end production capstones across all four runnable workshops (`workshops/01..04/`): see [Handbook 07: End-to-End Voice Agent & Omni SFT Capstone](07_capstone_voice_agent_and_omni_sft.md).
 - Single-source manifest for all 26 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`COVERAGE_EN.md`](../COVERAGE_EN.md); companion maintainer docs live in `docs/figure-evidence.md` and `docs/README.md`, with workspace skills at `.agents/skills/omni-audio-lab-authoring/SKILL.md`, `.agents/skills/omni-figure-pipeline/SKILL.md`, and `.agents/skills/omni-exercises-and-kernels/SKILL.md`.
 - Third-party components and real short speech anchor licenses: see [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
-- Evaluation red lines, 60-second beginner quick-card, quantitative snapshots, and four-layer license audit: see [Handbook 06: Corpora, Benchmarks, Licenses & Errata](06_benchmarks_errata_and_licenses.md).
+- Evaluation red lines, six-track selector, single-source leaderboards, and four-layer license audit: see [Handbook 06: Evaluation Methodology, Single-Source Leaderboards & Four-Layer License Ledger](06_benchmarks_errata_and_licenses.md).

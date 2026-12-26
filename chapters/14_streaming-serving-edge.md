@@ -525,8 +525,6 @@ $$
 | **组 B · 编码器（增益 `1.0008`）** | [安全档 `W4A8`](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) / [崩塌档 `W4A4`](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | 8 dB 含噪 SI-SDR `23.2 → 7.1 dB`，`W4A4` 把清齿擦音糊成粗糙沙噪 |
 | **组 C · ODE 蒸馏（增益 `1.1806`）** | [16 步参考](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) / [2 步 Euler 崩塌](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) / [2 步 MeanFlow](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | SI-SDR `-19.7 → +18.9 dB`，验证 `8×` 减步下的清晰还原 |
 
-<a name="sec-14-6-3"></a>
-
 ### 配套动手微玩具与独立习题册（E14-01 ～ E14-17，共 18 题）
 
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E14-01 ～ E14-17）**已独立迁入《卷三》配套习题册。

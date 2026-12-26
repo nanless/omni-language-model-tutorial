@@ -2,9 +2,16 @@
 
 🌐 [简体中文](../research/02_asr_tts_and_omni_models.md) ｜ **English**
 
-> **Handbook Scope**: Companion to [Chapter 4](../../../../chapters_en/04_asr-translation-speaker.md), [Chapter 5](../../../../chapters_en/05_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md), structured in four progressive steps—**20-line CPU Hello-World → line-by-line streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes & postponed model-lineage dictionary**—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.
+> **Beginner Four-Question Orientation Card**
 >
-> **Evidence Badges & Canonical Sources (Information cutoff: 2026-12-25)**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; upstream licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json) (268 locked repositories), while exhaustive quantitative matrices live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
+> - **When to read**: Read this after Chapters 4–8 when you want to run open-source ASR, TTS, audio-understanding, or separation models on a laptop or single GPU.
+> - **What you gain**: Run your first faster-than-real-time CPU speech synthesis script, and learn streaming caption stabilization, cross-modal projector shapes, and Thinker–Talker contracts.
+> - **10-minute minimal path**: Install only Env B (pure CPU) in §1 and run the 20-line `hello_pocket_tts.py` script to measure local `RTF < 1.0`.
+> - **What to skip first**: If your focus is fine-tuning or production serving, skip the eight task recipes in §4 and jump straight to `HB-03` or `HB-04`.
+
+> **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 4](../../../../chapters_en/04_asr-translation-speaker.md), [Chapter 5](../../../../chapters_en/05_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md). It progresses in four steps: **20-line CPU Hello-World → streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes**.
+>
+> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete four-layer license taxonomies, commercial API pricing, and Matrices 1–7 live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
 >
 > **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.2](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
 
@@ -220,7 +227,7 @@ Recipes below escalate from **Tier 0 CPU → Tier 1 Single 16–24 GiB GPU → T
 
 ### 4.1 `[Tier 0 CPU]` `Kyutai Pocket TTS` & `sherpa-onnx` Zero-GPU Loop
 
-- **`Kyutai Pocket TTS` (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)**: [`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts) (`arXiv:2509.06926`, MIT code; verify gated HF CC-BY-4.0 cloning weights); see §1 Hello-World for the complete runnable script.
+- **`Kyutai Pocket TTS` (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)**: [`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts) (`arXiv:2509.06926`, **MIT code / HF-gated `CC-BY-4.0` weights**, commercially permissible with attribution; see `HB-06` `L13`/`L22`). See §1 Hello-World for the complete runnable script.
 - **`sherpa-onnx` zero-GPU microphone dictation**: After installing `sherpa-onnx` and `sounddevice`, invoke `OnlineRecognizer.from_transducer` (`max_active_paths=8`) with `X-ASR` or Zipformer ONNX checkpoints for sub-200 ms offline streaming captions on a laptop CPU.
 
 ### 4.2 `[Tier 1 Single GPU]` `IBM Granite Speech 5.0 TurboCTC` (Apache-2.0 High-Throughput ASR)
@@ -479,80 +486,9 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 ---
 
-## 5. Postponed Reference Catalog: 2026 Flagship Four-Layer License & Architecture Taxonomy (As of 2026-12-25)
+## 5. Ecosystem Taxonomy, Benchmarks & Four-Layer Licenses (Single-Source Dashboard)
 
-Match the language before the device and precision. [TranscribePsy2](https://huggingface.co/blog/qvac/transcribepsy2) covers 25 European languages in its 0.6B version and eight in 250M-EU-sub. Compare latency and word error rate on their shared languages and the same device, then account for missing coverage. [Phonon](https://huggingface.co/blog/phonon-15-languages) now supports 15 languages for on-device synthesis (4.5M / 6.8M / 13M ultra-light models paired with a 2.7M codec, down to 11.5 MB total download size). Round-trip ASR errors probe intelligibility. Use paired listening to judge expression.
-
-### 5.0 New Flagship Models & Realtime APIs (2026-12-15 to 2026-12-25) (`[B-Official Docs & Paper]`)
-
-The eight late-2026 flagship model and API families below (`2026-12` release window) pair with the active §5.1–§5.3 catalogs (full pricing and deprecation schedules live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [HB-06](06_benchmarks_errata_and_licenses.md)):
-
-| Release Date | Model / API Family | Open / License Tier | Core Specs & Breakthroughs | Companion Chapters |
-| :---: | :--- | :--- | :--- | :---: |
-| `2026-12-16` | **Google `gemini-live-1` & `gemini-live-duplex-1`** | Closed commercial API | `gemini-live-1` (GA, Live Interactions `v1beta` WebRTC/WS, **95% implicit context caching**, 70+ languages / 2,000+ voices); `gemini-live-duplex-1` (native full-duplex AV peer, per-second billing: audio-only `$0.09/min`, AV `$0.105/min`, idle `$0.02/min` + background thinking tokens) | Ch. 6, 9, 10, 15, 19 |
-| `2026-12-18` | **OpenAI `gpt-live-1.2`** | Closed commercial API | Adds **native full-duplex live video & screen sharing** atop `1.1`, billed per second: audio-only `$0.05/min`, AV `$0.07/min`, idle `$0.02/min` (`Quip` remains consumer-only with no API) | Ch. 6, 10, 19 |
-| `2026-12-17` | **Meta `Muse Realtime Voice`** (`muse-realtime-voice-1.0`) | Closed commercial API | Primary Meta realtime voice line shifts to Muse (no Llama 5 audio as of `2026-12-25`); foreground native S2S + async background task delegation at `$0.02/min` | Ch. 6, 10 |
-| `2026-12-21` | **Mistral `Voxtral 3.1`** (four models) | Commercial API (succeeds Voxtral 3) | `Mini Transcribe 3.1` (`$0.0035/min`), `Small 3.1` (`$0.004/min`), `Realtime 3.1` (`<500 ms` + EOT, `$0.008/min`), `Mini TTS 3.1` (39 langs / 43 voices, `$13/1M` chars) | Ch. 4, 5, 10 |
-| `2026-12-22` | **Zyphra `ZONOS3-Small`** (+ `ZONOS3-Mini`) | **Apache-2.0** open weights | `61B` total / **`3.9B` active** (48-layer Gated DeltaNet + Global Attention + `44.1 kHz` ZAC 1 Codec) unifying TTS + ASR + Omni understanding + tool calling; `Mini` (`800M/100M`) runs on WebGPU/MLX/GGML | Ch. 5, 6 |
-| `2026-12-09/10` | **Meituan `LongCat-AudioDiT2`** | **MIT** open weights | NFT + DMDR 2-step distillation hits `33.6 RTFx`, Seed-TTS-Eval `ZH CER 1.08% / ZH SIM 0.822 / EN WER 1.31% / ZH-Hard 5.01%` | Ch. 5 |
-| `2026-10-26` / `12-14` | **Tencent `Hy-SimulMT-30B-A3B`** (+ `Hy-ASR 3.0`) | **Apache-2.0** open weights (S2ST) | `Hy-SimulMT-30B-A3B` open-weight realtime S2S simultaneous interpreting MoE; sibling `Hy-ASR 3.0` updated `2026-12-14` | Ch. 4 |
-| `2026-12` | **Ant `Ming-3.0`** (`Ming-3.0-audio-flash` / `Ming-3.0-tts`) | **MIT** open weights | `Ming-3.0-audio-flash` `126B` sparse MoE omni audio model paired with lightweight streaming `Ming-3.0-tts` (including `Tiny` streaming tier) | Ch. 5, 6, 14 |
-
-### 5.1 Open ASR 2026 Pareto Frontier & Speaker Diarization (Ch. 4, `[B-Official Docs & Paper]`)
-
-| Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **IBM Granite Speech 5.0 TurboCTC** | HF: `ibm-granite/granite-speech-5.0-470m-turboctc`<br>`arXiv:2609.20104` | Apache-2.0 | **Apache-2.0** (standard) | 470M pyramidal Conformer CTC (requires `transformers>=5.16.0`), **7-Set 5.72% / 9-Set 7.41% WER @ 21,435× RTFx (H200)**; separate `-nc` variant is non-commercial |
-| **Cohere Transcribe 2 / 2 Nano** | HF: `CohereLabs/cohere-transcribe-2.0` (2B / 450M) | Apache-2.0 | **Apache-2.0** | FastConformer + light decoder, 14 languages, **4.39%–4.97% EN WER**, toggleable Verbatim vs. Clean modes |
-| **Voxtral Realtime** | [mistralai/mistral-common](https://github.com/mistralai/mistral-common) + `vLLM`<br>`arXiv:2602.11298` (Speech `2507.13264`) | Apache-2.0 | **Apache-2.0** (Speech/Realtime) | 3.4B LM + 970M causal encoder DSM, <500 ms `/v1/realtime`; contrast sibling `Voxtral-4B-TTS` (`2603.25551`) under **CC-BY-NC-4.0** |
-| **Moonshine v2** | [moonshine-ai/moonshine](https://github.com/moonshine-ai/moonshine)<br>`arXiv:2602.12241` (v1 `2410.15608`) | MIT | **MIT** (EN & all streaming) | Ergodic Streaming Encoder decouples TTFT from utterance length for edge ASR; legacy non-streaming multilingual checkpoints use NC |
-| **FireRedASR2S** | [FireRedTeam/FireRedASR](https://github.com/FireRedTeam/FireRedASR)<br>`arXiv:2603.10420` (v1 `2501.14350`) | Apache-2.0 | Apache-2.0 | Unifies `FireRedASR2` (2.89% 4-set ZH CER / 11.55% 19 dialects) + `FireRedVAD` + `FireRedLID` + `FireRedPunc` |
-| **Qwen3-ASR / FunASR / X-ASR / sherpa-onnx** | [QwenLM/Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) (`2601.21337`)<br>[modelscope/FunASR](https://github.com/modelscope/FunASR) · [k2-fsa/icefall](https://github.com/k2-fsa/icefall) | Apache-2.0 / MIT | Apache-2.0 / FunASR Model Lic | `Qwen3-ASR` ships 0.6B/1.7B + forced aligner; `X-ASR` external Hub checkpoint `GilgameshWind/X-ASR-zh-en` exports directly to `sherpa-onnx` |
-| **VibeVoice-ASR** | [microsoft/VibeVoice](https://github.com/microsoft/VibeVoice)<br>`arXiv:2601.18184` | MIT | MIT | 7.5 Hz continuous tokens run single-pass hour-scale speaker-attributed ASR + joint diarization without chunk-stitching errors |
-| **Streaming Sortformer v2 / v2.1** | [NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)<br>`arXiv:2507.18446` (Granary `2505.13404` ecosystem) | Apache-2.0 | **v2: CC-BY-4.0**<br>**v2.1: NVIDIA Open Model Lic** | **License correction**: Both v2 and v2.1 allow **commercial use** (only offline v1 `2409.06656` was CC-BY-NC-4.0); >200× RTFx streaming |
-| **pyannote.audio, DiariZen & EEND** | [pyannote/pyannote-audio](https://github.com/pyannote/pyannote-audio) (`1911.01255`)<br>[BUTSpeechFIT/DiariZen](https://github.com/BUTSpeechFIT/DiariZen) (`2409.09408`) | MIT / Apache-2.0 | **pyannote 3.1: MIT**<br>**community-1: CC-BY-4.0**<br>**DiariZen (2026 weights): CC-BY-NC-4.0 (`L28`)** | **License correction**: Both `3.1` and `community-1` are HF-gated yet **commercially permissible** (not NC); `DiariZen` fuses WavLM + EEND (`1909.05952`), but its 2026 pretrained weights are **CC-BY-NC-4.0** (non-commercial; see `L28`) |
-
-### 5.2 Omni-Modal & Audio Understanding / Reasoning LMs (Ch. 6, 7, 9, 14, `[B-Official Docs & Paper]`)
-
-| Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Qwen3-Omni / Qwen3.5-Omni / Qwen3.8-Omni-Flash** | [QwenLM/Qwen3-Omni](https://github.com/QwenLM/Qwen3-Omni) (`2509.17765`)<br>`2604.15804` (3.5) · `2609.25611` (3.8) | Apache-2.0 | Qwen3-Omni: Apache-2.0<br>3.5/3.8: API + open harnesses | `Qwen3-Omni` ships Instruct/Thinking/Captioner (~35.3B full bundle); `3.5-Omni` (3:1 GDN MoE + ARIA, MMAU 82.2%); `3.8-Omni-Flash` (1M ctx, Daily-Omni 85.10%, `Qwen-MM-Plugins`/`Qwen-Live-Harness`) |
-| **Audio Flamingo 3 & Audio Flamingo Next (AF-Next)** | [NVIDIA/audio-flamingo](https://github.com/NVIDIA/audio-flamingo)<br>AF3 `2507.08128` · **AF-Next `2604.10905`** | MIT | **NVIDIA OneWay NC** | `AF-Next` scales to **30-min** audio + Temporal Audio CoT: MMAU **75.76%**, MMAR **63.0%**, MMAU-Pro **58.7%**; weights strictly non-commercial |
-| **Step-Audio-R1 / R1.1 / R1.5 & StepAudio 3** | [stepfun-ai/Step-Audio-R1](https://github.com/stepfun-ai/Step-Audio-R1) (`2511.15848`)<br>R1.5 `2604.25719` · StepAudio 3 `2609.14005`/`12945`/`16034` | Apache-2.0 | R1: Apache-2.0<br>R1.5: closed weights; check 3 cards | **Version split**: `R1.1` = Dual-Brain streaming; **`R1.5` (`2604.25719`)** = Audio RLHF escaping the RLVR trap. **`StepAudio 3`** spans `Realtime` (Think-While-Speaking, FDB 98.9), `Gen` (unified RVQ), and `Music` (`ABC-CoT`) |
-| **Fun-Audio-Chat (8B / 30B-A3B / Duplex)** | [FunAudioLLM/Fun-Audio-Chat](https://github.com/FunAudioLLM/Fun-Audio-Chat)<br>`arXiv:2512.20156` | Apache-2.0 | **Apache-2.0** | Dual-Resolution speech + Core-Cocktail; 8B scores VoiceBench 83.21%, 30B-A3B scores MMAU 77.9% / MMAU-Pro 59.9%; commercial-friendly |
-| **MiDashengLM Trilogy (Base 7B / Gen / Spatial)** | [xiaomi-research/dasheng-lm](https://github.com/xiaomi-research/dasheng-lm) (`2508.03983`)<br>Gen `2608.11804` · Spatial `2610.11156` | Apache-2.0 | **Apache-2.0** (all three) | Dasheng encoder + general audio captions (4× faster TTFT); `-Gen` adds AR flow-matching generation; `-Spatial` adds binaural DOA/distance/motion |
-| **LFM2 / LFM2.5 / LFM3-Audio** | [Liquid4All/liquid-audio](https://github.com/Liquid4All/liquid-audio)<br>`arXiv:2511.23404` | LFM Open Lic v1.0 | **LFM Open Lic v1.0 (10M USD revenue cap)** | Edge hybrid gated short-conv + GQA interleaved S2S (1.5B–2B + 74M `LiquidCodec`); free commercial only for orgs with **$\le$ 10M USD** annual revenue |
-| **Gemma 4 (Audio-Capable Subset)** | [google-deepmind/gemma](https://github.com/google-deepmind/gemma)<br>`arXiv:2607.02770` | Apache-2.0 | **Apache-2.0** | **Critical scope**: **ONLY `E2B`, `E4B`, and `12B Unified`** (encoder-free patches) support native audio; `26B-A4B` and `31B` are Vision+Text ONLY |
-
-### 5.3 TTS, Voice Conversion, V2A Foley & Music Generation Flagships (Ch. 5, 8, `[B-Official Docs & Paper]`)
-
-| Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Qwen3-TTS / CosyVoice 3** | [QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (`2601.15621`)<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice) (`2505.17589`) | Apache-2.0 | **Apache-2.0** | `Qwen3-TTS-12Hz` hits 97 ms TTFA; `CosyVoice 3` pairs 25 Hz FSQ + causal flow matching (keep 0.5B and 1.5B harnesses strictly separated) |
-| **Higgs Audio v2 / v3** | [boson-ai/higgs-audio](https://github.com/boson-ai/higgs-audio) | Custom | **Boson Community/NC + Llama 3 terms** | v2 (5.8B DualFFN) hits 75.7% emotion win rate; v3 (4B, 25 fps, 100+ langs) supports inline emotion/SFX tags and SGLang-Omni serving |
-| **Kyutai Pocket TTS (CALM)** | [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts)<br>`arXiv:2509.06926` | MIT | MIT (check gated CC-BY-4.0 cloning ckpts) | ~100M Continuous Audio LM running faster than real time purely on laptop CPU with voice-prompt cloning |
-| **Supertonic-3** | [supertone-oss-archive/supertonic](https://github.com/supertone-oss-archive/supertonic)<br>`arXiv:2503.23108` | MIT | **BigScience Open RAIL-M** | 66M–99M G2P-free flow-matching ONNX CPU TTS across 31+ languages; review RAIL-M use restrictions |
-| **Fish Audio S2-Pro & Drama 3** | [fishaudio/fish-speech](https://github.com/fishaudio/fish-speech)<br>S2 `2603.08823` · Drama 3 `2610.18010` | Apache-2.0 / FACL | **S2-Pro: Fish Audio Research License (0 free commercial quota)**<br>**Drama 3: FACL v1.0/1.1 (`<$500k` combined annual revenue, no Hosted Service)** | Keep four license tiers distinct: `S2-Pro` is non-commercial, `OpenAudio S1/S3 Pro` are closed APIs, and `Drama 3` targets multi-character dramatic dialogue synthesis |
-| **Vevo & Vevo2 / F5-TTS** | [open-mmlab/Amphion](https://github.com/open-mmlab/Amphion) (`2502.07243` / `2508.16332`)<br>[SWivid/F5-TTS](https://github.com/SWivid/F5-TTS) (`2410.06885`) | MIT | **CC-BY-NC-4.0** (Emilia lineage) | `Vevo` unifies zero-shot VC/TTS via self-supervised disentanglement (`Vevo2` adds singing); `F5-TTS` is the classic OT-CFM DiT baseline |
-| **MMAudio / ThinkSound / Kling-Foley** | [hkchengrex/MMAudio](https://github.com/hkchengrex/MMAudio) (`2412.15322`)<br>[QwenAudio/ThinkSound](https://github.com/QwenAudio/ThinkSound) (`2506.21448`)<br>Kling-Foley `2506.19774` | MIT / Apache-2.0 / Closed | **NC / Stability VAE trap** / Open eval | `MMAudio` jointly trains V2A flow matching; `ThinkSound` adds CoT V2A (watch Stability VAE license); `Kling-Foley` offers MM-DiT Foley + `Kling-Audio-Eval` |
-| **YuE2 / ACE-Step 1.5 / DiffRhythm 2 / Stable Audio Open Small** | [YuE](https://github.com/multimodal-art-projection/YuE) (`2609.33757`) · [ACE-Step-1.5](https://github.com/ace-step/ACE-Step-1.5) (`2602.00744`)<br>[DiffRhythm2](https://github.com/ASLP-lab/DiffRhythm2) (`2510.22950`) · [stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) (`2505.08175`) | Apache-2.0 / **MIT** | **ACE-Step 1.5: MIT**; YuE2 corp NC; **DiffRhythm 2 Apache-2.0 main ckpt + NC `MuQ-MuLan-large` dep (`L27`)**; Stable Audio <1M USD ARR | `YuE2` uses AR-NAR MoT symbolic score planning; `ACE-Step 1.5` pairs planning LM + DiT; `DiffRhythm 2` uses 5 Hz VAE + semi-AR Block Flow Matching (replace or strip default NC `MuQ-MuLan-large` dependency for commercial use; see `L27`); `Stable Audio Open Small` (341M) runs on phone CPU <8 s |
-| **Meta SAM Audio** | [facebookresearch/sam-audio](https://github.com/facebookresearch/sam-audio)<br>`arXiv:2512.18099` | **SAM License** | **SAM License (HF gated)** | 48 kHz DAC-VAE dual-track flow matching with text, visual, and span separation prompts |
-
----
-
-## 6. Canonical Quantitative Benchmark Pointer & `2026-12` Protocol Guardrails (`[B-Official Docs & Paper]`)
-
-To uphold single-source discipline and prevent silent drift across duplicated leaderboard tables, this handbook no longer duplicates full Open ASR, Seed-TTS-Eval, MMAU/MMAR, or audio-generation matrices. Consult the canonical sources directly:
-
-- **Machine-Readable Canonical Baseline**: [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) (Matrices 1–7 covering Open ASR, Seed-TTS / EmergentTTS, Neural Codecs, Audio Understanding & Reasoning, Full-Duplex & Voice Agents, Omni & Long Audio, and V2A/Music/Separation).
-- **Human-Readable Master Catalog**: [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06` §1A/§1B single-entity dataset & benchmark registries, §2 snapshots, and §3 four-layer license audit).
-
-When comparing reproduction runs against those canonical tables, enforce four 2026 protocol boundaries:
-
-1. **Open ASR Dual-Suite Split & 2026 Pareto Frontier**: Keep the legacy 8-dataset English average separate from the revised 2026 suite including noisy **URGENT24**. `IBM Granite Speech 5.0 TurboCTC` (`2609.20104`, paper 7-Set 5.72% / 2026 9-Set 7.41% WER @ 21,435× RTFx) and `Cohere Transcribe 2` (4.39%–4.97% WER) now define the open accuracy-throughput frontier.
-2. **CosyVoice 3 Cross-Harness Separation**: `Qwen3-TTS` (`2601.15621`) Tab. 5 reports `CosyVoice 3` RL at `1.45% EN / 0.71% ZH`, whereas the `VoxCPM` 1.5B harness reports `2.22% EN / 1.12% ZH / SIM-o 0.781`. Never merge metrics across different checkpoints (`0.5B` vs `1.5B`) or text normalizers on one row.
-3. **MMAU Split Versioning & 2026 Reasoning Baselines**: Original `test-mini` and revised `v05.15.25` diverge by 5–6 pp on identical checkpoints; lock split labels when comparing `Audio Flamingo Next` (MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%), `Fun-Audio-Chat-30B-A3B` (MMAU 77.9% / MMAU-Pro 59.9%), `MiDashengLM-7B`, `Qwen3.5/3.8-Omni`, and `StepAudio 3`; polyphonic event-counting blind spots are analyzed in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png).
-4. **Audio/Music Proxy Metric Red Line**: For V2A Foley (`MMAudio`, `ThinkSound`, `Kling-Foley`) and full-song generation (`YuE2`, `ACE-Step 1.5`, `DiffRhythm 2`), proxy metrics (`FAD`, `CLAP`, `DeSync`) never replace human blind listening or end-to-end AV offset audits.
+> **Single-Source Dashboard**: Full ASR, TTS, audio-understanding, omni, and audio-visual model taxonomies, four-layer open-source licenses (including `Kyutai Pocket TTS` MIT code / HF-gated `CC-BY-4.0` weights and `L01`–`L29` traps), and Matrices 1–7 live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)**. When comparing scores, keep Open ASR 8-set vs. 2026 9-set, CosyVoice 3 0.5B vs. 1.5B, and MMAU `v05.15.25` splits strictly separated, and never treat proxy metrics (`FAD`/`CLAP`/`DeSync`) as substitutes for human blind listening.
 
 ### Further Navigation
 

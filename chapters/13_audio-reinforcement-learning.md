@@ -554,8 +554,6 @@ $$
 | **开放式多轮口语对话** | **三元协同**：RLVR + **AudioRubrics / Rubric RM RLHF** | 以 `Audio MultiChallenge` 验收；配 `TRL` / `verl-omni` |
 | **掩码离散扩散音频** | **VRPO**（`LLaDA 1.5` / `DIFFA-2`） | 归口[第 17 章 §17.3](17_continuous-and-diffusion-audio-lm.md#sec-17-3)与[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2) |
 
-<a name="sec-13-4-3"></a>
-
 ### 配套动手微玩具与独立习题册（E13-01 ～ E13-08，共 8 题）
 
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E13-01 ～ E13-08）**已独立迁入《卷三》配套习题册。

@@ -523,8 +523,6 @@ The ledger below compares all five adapters on a **10-minute clip (`600 s`, `50 
 
 > **Baton → Chapter 3**: We have now compressed `16 kHz` continuous waveforms cleanly down to `12.5 Hz` or `6.25 Hz` vector streams that fit comfortably inside an LLM's context window. Yet a continuous encoder is strictly a one-way street—it lets the model hear, not speak back into crisp air pressure. [Chapter 3 · Neural Audio Codecs, Discrete Tokenizers, and Streaming Vocoders](03_neural-codecs-tokenizers.md) completes the return half of the bridge, turning continuous latents into discrete integer indices and synthesizing click-free speech in under `100 ms`.
 
-<a name="sec-2-5-3"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E02-01–E02-15, 16 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **16 zero-GPU exercises (`E02-01–E02-15`)** live in Volume III.

@@ -426,8 +426,6 @@ Framework versions and supported model matrices are kept live in the [Ecosystem 
 - **Winner likelihood monitor**: Track absolute $\ln\pi_\theta(y_w\mid x)$ during DPO; if both winner and loser fall sharply together, strengthen the winner NLL anchor or cut learning rate.
 - **Pure-text regression gate**: Run text math and format-adherence suites on every SFT or preference checkpoint to guarantee the voice tax stays inside product bounds.
 
-<a name="sec-12-4-3"></a>
-
 ### Hands-On Workshop and Standalone Workbook (E12-01–E12-10, 10 Exercises)
 
 > To keep the core chapter focused on principles without spoiling solutions inline, all **10 zero-GPU exercises (`E12-01`–`E12-10`)** live in Volume III.

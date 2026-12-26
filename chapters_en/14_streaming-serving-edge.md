@@ -554,8 +554,6 @@ Eight `16 kHz / 2.56 s` comparison WAVs are deterministically rendered from real
 | **Group B · Encoder (gain `1.0008`)** | [`W4A8` Safe](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) / [`W4A4` Collapse](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | 8 dB noisy SI-SDR `23.2 → 7.1 dB`; `W4A4` smears crisp sibilants into static |
 | **Group C · ODE Distill (gain `1.1806`)** | [16-Step Ref](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) / [2-Step Euler Collapse](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) / [2-Step MeanFlow](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | SI-SDR `-19.7 → +18.9 dB`; crisp synthesis at `8×` fewer steps |
 
-<a name="sec-14-6-3"></a>
-
 ### Hands-On Micro-Toys & Standalone Workbook (E14-01–E14-17, 18 Exercises)
 
 > To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **18 zero-GPU exercises (`E14-01–E14-17`)** live in Volume III.
