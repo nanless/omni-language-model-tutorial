@@ -21,6 +21,18 @@ from scripts.manifest_utils import load_manifest
 ROOT = Path(__file__).resolve().parent.parent
 SITE_ASSETS_SRC = Path(__file__).resolve().parent / "site_assets"
 SITE_ASSET_FILES: tuple[str, ...] = ("site.css", "site.js", "highlight.js")
+GITHUB_REPO_URL = "https://github.com/nanless/omni-language-model-tutorial"
+_GITHUB_ICON_SVG = (
+    '<svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" '
+    'fill="currentColor" aria-hidden="true">'
+    '<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 '
+    '0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 '
+    '1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 '
+    '0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 '
+    '1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 '
+    '3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 '
+    '8c0-4.42-3.58-8-8-8z"/></svg>'
+)
 
 # Pre-paint anti-FOUC theme & beginner-mode bootstrap (tiny inline snippet)
 _THEME_PREPAINT_JS = (
@@ -100,7 +112,7 @@ def render_topbar(
     Chinese left navigation strictly contains 5 items / 17 CJK characters:
         `首页` | `实战手册 ▾` | `实验室 ▾` | `生态图谱` | `术语词典`
     Right controls:
-        `全文搜索 /` | `EN` (or `ZH`) | `暗黑` | `新手模式`
+        `全文搜索 /` | `GitHub` | `EN` (or `ZH`) | `暗黑` | `新手模式`
     """
     english = str(lang).lower().startswith("en")
     prefix = _norm_prefix(rel_prefix)
@@ -134,6 +146,7 @@ def render_topbar(
         dark_aria = "Toggle dark theme"
         beginner_lbl = "Beginner"
         beginner_aria = "Toggle beginner concise mode"
+        github_aria = "Open GitHub repository (opens in a new tab)"
     else:
         nav_aria = "主导航"
         rail_label = "目录"
@@ -153,6 +166,7 @@ def render_topbar(
         dark_aria = "切换暗黑模式"
         beginner_lbl = "新手模式"
         beginner_aria = "切换新手精简 / 完整推导模式"
+        github_aria = "打开 GitHub 开源仓库（新标签页）"
 
     in_research = prefix == "../"
     hb_items: list[str] = []
@@ -244,6 +258,9 @@ def render_topbar(
         '<button type="button" class="topnav-search-btn" data-open-omni-search '
         f'aria-label="{escape(search_aria)}" aria-haspopup="dialog">'
         f'<span>{escape(search_lbl)}</span> <kbd>/</kbd></button>'
+        f'<a class="topnav-github" href="{escape(GITHUB_REPO_URL)}" target="_blank" '
+        f'rel="noopener noreferrer" aria-label="{escape(github_aria)}" title="GitHub">'
+        f'{_GITHUB_ICON_SVG}<span class="topnav-github-label">GitHub</span></a>'
         f'<a class="topnav-lang" href="{escape(counterpart_href)}" '
         f'lang="{escape(lang_code)}" hreflang="{escape(lang_code)}" '
         f'aria-label="{escape(lang_aria)}">{escape(lang_lbl)}</a>'

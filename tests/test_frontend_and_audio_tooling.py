@@ -418,6 +418,12 @@ class TestSiteShell(unittest.TestCase):
                 for lbl in expected_labels[lang]:
                     self.assertIn(lbl, html_out)
 
+                # Right-side GitHub repository link is present with safe external attributes
+                self.assertIn('class="topnav-github"', html_out)
+                self.assertIn(f'href="{site_shell.GITHUB_REPO_URL}"', html_out)
+                self.assertIn('target="_blank"', html_out)
+                self.assertIn('rel="noopener noreferrer"', html_out)
+
                 # Active tab marker on Glossary
                 glossary_tag, glossary_attrs = inspector.top_links_children[4]
                 self.assertEqual(glossary_tag, "a")

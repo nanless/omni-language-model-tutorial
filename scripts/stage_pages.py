@@ -216,6 +216,8 @@ GUIDE_TOPBAR_HTML = (
     '<a href="../site/glossary.html">术语词典</a>'
     '<span class="guide-sep" aria-hidden="true">|</span>'
     '<a href="../site/ecosystem.html">生态看板</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>'
     '<button type="button" class="guide-theme-btn" data-guide-theme-toggle aria-pressed="false">暗黑</button>'
     '</nav>'
     '</header>'
@@ -231,6 +233,8 @@ GUIDE_TOPBAR_HTML_EN = (
     '<a href="../site_en/glossary.html">Glossary</a>'
     '<span class="guide-sep" aria-hidden="true">|</span>'
     '<a href="../site_en/ecosystem.html">Ecosystem</a>'
+    '<span class="guide-sep" aria-hidden="true">|</span>'
+    '<a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub ↗</a>'
     '<button type="button" class="guide-theme-btn" data-guide-theme-toggle aria-pressed="false">Dark</button>'
     '</nav>'
     '</header>'
@@ -307,6 +311,7 @@ ROOT_INDEX_HTML = (
     '<a href="./site/ecosystem.html">生态图谱与成本看板</a>'
     '<a href="./site_en/glossary.html">EN Glossary</a>'
     '<a href="./site_en/ecosystem.html">EN Ecosystem</a>'
+    '<a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>'
     '</div></main></body></html>'
 )
 

@@ -362,7 +362,8 @@ body {
 }
 .topnav-search-btn,
 .topnav-toggle-btn,
-.topnav-lang {
+.topnav-lang,
+.topnav-github {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -382,7 +383,9 @@ body {
 }
 .topnav-search-btn:hover,
 .topnav-toggle-btn:hover,
-.topnav-lang:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+.topnav-lang:hover,
+.topnav-github:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+.topnav-github-icon { width: 14px; height: 14px; flex-shrink: 0; display: block; }
 .topnav-search-btn kbd {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1571,7 +1574,9 @@ html.omni-search-open body {
   .topnav-actions::-webkit-scrollbar { display: none; }
   .topnav-search-btn,
   .topnav-toggle-btn,
-  .topnav-lang { padding: 4px 7px; font-size: 12px; }
+  .topnav-lang,
+  .topnav-github { padding: 4px 7px; font-size: 12px; }
+  .topnav-github-label { display: none; }
   .topnav-search-btn kbd { display: none; }
   .omni-search-backdrop {
     padding: 12px 10px;
