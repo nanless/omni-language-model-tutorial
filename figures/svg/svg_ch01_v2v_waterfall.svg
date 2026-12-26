@@ -104,7 +104,7 @@
   <text x="512.73" y="342.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100ms</text>
   <rect x="542.82" y="311" width="36.1" height="44" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.3"/>
   <text x="560.87" y="325.96" font-size="8.8" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">网</text>
-  <text x="560.87" y="342.68" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
+  <text x="560.87" y="342.68" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
   <text x="588.92" y="333" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">叠加投机预生成可进一步压至 370–410 ms</text>
   <rect x="248" y="391" width="48.13" height="44" fill="#E6F4F5" rx="4" stroke="#0F6A73" stroke-width="1.3"/>
   <text x="272.07" y="405.96" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">编码</text>
@@ -114,7 +114,7 @@
   <text x="326.22" y="422.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100ms</text>
   <rect x="356.3" y="391" width="36.1" height="44" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.3"/>
   <text x="374.35" y="405.96" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码</text>
-  <text x="374.35" y="422.68" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
+  <text x="374.35" y="422.68" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
   <rect x="392.4" y="391" width="48.13" height="44" fill="#EFECE5" rx="4" stroke="#475569" stroke-width="1.3"/>
   <text x="416.47" y="405.96" font-size="9.8" fill="#26313E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">网络</text>
   <text x="416.47" y="422.68" font-size="9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80ms</text>
@@ -123,5 +123,5 @@
   <text x="609" y="482" font-size="10.6" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">严格线性端到端语音响应延迟 V2V（单位：ms，比例误差 0%）</text>
   <rect x="22" y="514" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="22" y="514" width="4.5" height="49" fill="#0F6A73" rx="2"/>
-  <text x="37" y="530.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">定量结论（对齐 Ch01 §1.4.2 与 E01-10）：传统级联 300+200+350+220+80 = 1,150 ms（噪声下 VAD 拖长可达 1,500 ms）；流式优化级联靠边听边译压至 ~550 ms（深度</tspan><tspan x="37" dy="15.9">投机 370–410 ms）；原生 S2S 内核仅 240 ms、含 80 ms 网络缓冲总计 320 ms，较传统级联提速 3.59×。</tspan></text>
+  <text x="37" y="530.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">端到端结论：传统级联 1,150 ms（300+200+350+220+80），流式级联压至 550 ms（深度投机 370–410 ms），原生全双工 S2S 仅 320 ms（内核 240 ms + 网络 80 ms），</tspan><tspan x="37" dy="15.9">较传统级联提速 3.59×。</tspan></text>
 </svg>

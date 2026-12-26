@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 408" width="1140" height="408" role="img" aria-label="Fig. 169 · From Cosine Scoring to Stable Softmax &amp; Asymmetric KL Divergence (Ch00 §0.1.3–0.1.4)">
-  <title>Fig. 169 · From Cosine Scoring to Stable Softmax &amp; Asymmetric KL Divergence (Ch00 §0.1.3–0.1.4)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 408" width="1140" height="408" role="img" aria-label="From Cosine Scoring to Stable Softmax and Asymmetric KL Divergence">
+  <title>From Cosine Scoring to Stable Softmax and Asymmetric KL Divergence</title>
   <desc>3-step LLM probability chain: vector similarity → temperature-scaled distribution → why SFT blurs timbre while RL sharpens clarity</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -30,13 +30,13 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="406.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Fig. 169 · From Cosine Scoring to Stable Softmax &amp; Asymmetric KL Divergence (Ch00 §0.1.3–0.1.4)</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">From Cosine Scoring to Stable Softmax and Asymmetric KL Divergence</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3-step LLM probability chain: vector similarity → temperature-scaled distribution → why SFT blurs timbre while RL sharpens clarity</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="344" height="264" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="342" height="30" fill="#0F6A73" rx="6" />
   <rect x="23" y="104" width="342" height="7" fill="#0F6A73" />
-  <text x="194" y="96" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">① Cosine Similarity &amp; Logits</text>
+  <text x="194" y="96" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1. Cosine Similarity &amp; Logits</text>
   <rect x="34" y="120" width="320" height="126" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="64" y1="220" x2="334" y2="220" stroke="#B8B09E" stroke-width="1" />
   <line x1="74" y1="228" x2="74" y2="136" stroke="#B8B09E" stroke-width="1" />
@@ -55,7 +55,7 @@
   <rect x="398" y="80" width="344" height="264" fill="#FFFFFF" rx="7" stroke="#E8C38A" stroke-width="1.35" />
   <rect x="399" y="81" width="342" height="30" fill="#B45309" rx="6" />
   <rect x="399" y="104" width="342" height="7" fill="#B45309" />
-  <text x="570" y="96" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">② Stable Softmax &amp; Temp. T</text>
+  <text x="570" y="96" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2. Stable Softmax &amp; Temperature T</text>
   <rect x="410" y="120" width="320" height="126" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <text x="487.5" y="134" font-size="9.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Low T=0.5 (Sharp)</text>
   <line x1="418" y1="224" x2="557" y2="224" stroke="#B8B09E" stroke-width="1" />
@@ -85,7 +85,7 @@
   <rect x="774" y="80" width="344" height="264" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="775" y="81" width="342" height="30" fill="#5B4B9A" rx="6" />
   <rect x="775" y="104" width="342" height="7" fill="#5B4B9A" />
-  <text x="946" y="96" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">③ Fwd KL vs. Rev KL (Bimodal)</text>
+  <text x="946" y="96" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3. Forward vs. Reverse KL (Bimodal)</text>
   <rect x="786" y="120" width="320" height="126" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="798" y1="224" x2="1094" y2="224" stroke="#B8B09E" stroke-width="1" />
   <path d="M 800 223.97 L 803.04 223.95 L 806.08 223.93 L 809.12 223.88 L 812.17 223.81 L 815.21 223.72 L 818.25 223.57 L 821.29 223.37 L 824.33 223.08 L 827.38 222.68 L 830.42 222.15 L 833.46 221.46 L 836.5 220.56 L 839.54 219.43 L 842.58 218.05 L 845.62 216.37 L 848.67 214.41 L 851.71 212.15 L 854.75 209.62 L 857.79 206.87 L 860.83 203.95 L 863.88 200.96 L 866.92 198 L 869.96 195.17 L 873 192.62 L 876.04 190.45 L 879.08 188.77 L 882.12 187.68 L 885.17 187.21 L 888.21 187.41 L 891.25 188.26 L 894.29 189.72 L 897.33 191.7 L 900.38 194.11 L 903.42 196.84 L 906.46 199.76 L 909.5 202.75 L 912.54 205.71 L 915.58 208.53 L 918.62 211.15 L 921.67 213.5 L 924.71 215.57 L 927.75 217.32 L 930.79 218.77 L 933.83 219.92 L 936.88 220.79 L 939.92 221.39 L 942.96 221.75 L 946 221.87 L 949.04 221.75 L 952.08 221.39 L 955.12 220.79 L 958.17 219.92 L 961.21 218.77 L 964.25 217.32 L 967.29 215.57 L 970.33 213.5 L 973.38 211.15 L 976.42 208.53 L 979.46 205.71 L 982.5 202.75 L 985.54 199.76 L 988.58 196.84 L 991.62 194.11 L 994.67 191.7 L 997.71 189.72 L 1000.75 188.26 L 1003.79 187.41 L 1006.83 187.21 L 1009.88 187.68 L 1012.92 188.77 L 1015.96 190.45 L 1019 192.62 L 1022.04 195.17 L 1025.08 198 L 1028.12 200.96 L 1031.17 203.95 L 1034.21 206.87 L 1037.25 209.62 L 1040.29 212.15 L 1043.33 214.41 L 1046.38 216.37 L 1049.42 218.05 L 1052.46 219.43 L 1055.5 220.56 L 1058.54 221.46 L 1061.58 222.15 L 1064.62 222.68 L 1067.67 223.08 L 1070.71 223.37 L 1073.75 223.57 L 1076.79 223.72 L 1079.83 223.81 L 1082.88 223.88 L 1085.92 223.93 L 1088.96 223.95 L 1092 223.97" fill="none" stroke="#14191F" stroke-width="2" />
@@ -100,5 +100,5 @@
   <text x="946" y="327" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">KL(P||Q) ≠ KL(Q||P)</text>
   <rect x="22" y="356" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
   <rect x="22" y="356" width="4.5" height="34" fill="#5B4B9A" rx="2" />
-  <text x="37" y="366.62" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Intuition: One utterance admits multiple valid prosodies (bimodal P); pure Forward KL / MSE yields a "blurry average" between modes, whereas Reverse KL / diffusion &amp; flow</tspan><tspan x="37" dy="12.77">matching locks cleanly onto a single mode.</tspan></text>
+  <text x="37" y="373" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Key insight: Multi-prosody speech is bimodal; forward KL averages across modes (muffled output), while reverse KL and flow matching lock onto one crisp mode.</tspan></text>
 </svg>

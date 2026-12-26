@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 826" width="1140" height="826" role="img" aria-label="野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点（Ch11 §11.3）">
-  <title>野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点（Ch11 §11.3）</title>
-  <desc>上栏严格对齐正文 S1→S6 乘性级联顺序（留存 36.1%）并独立标出 S7 去重；下栏揭示过严 DNSMOS 门槛对副语言语音的误杀拐点</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 826" width="1140" height="826" role="img" aria-label="野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点">
+  <title>野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点</title>
+  <desc>上栏按 S1→S6 乘性级联留存 36.1% 并单列 S7 去重；下栏揭示过严 DNSMOS 阈值对副语言语音的误杀拐点</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -14,8 +14,8 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="824.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点（Ch11 §11.3）</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">上栏严格对齐正文 S1→S6 乘性级联顺序（留存 36.1%）并独立标出 S7 去重；下栏揭示过严 DNSMOS 门槛对副语言语音的误杀拐点</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">野生音频六阶段清洗漏斗（S1–S6 + S7 去重）与 DNSMOS 误杀拐点</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">上栏按 S1→S6 乘性级联留存 36.1% 并单列 S7 去重；下栏揭示过严 DNSMOS 阈值对副语言语音的误杀拐点</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="1096" height="354" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="81" width="1094" height="32" fill="#0F6A73" rx="6"/>
@@ -123,7 +123,7 @@
   <circle cx="383.05" cy="548.98" r="4.5" fill="#B45309" stroke="#FFFFFF" stroke-width="1.4"/>
   <circle cx="526.58" cy="644.2" r="5" fill="#B42318" stroke="#FFFFFF" stroke-width="1.4"/>
   <circle cx="383.05" cy="688.1" r="4.2" fill="#B42318" stroke="#FFFFFF" stroke-width="1.2"/>
-  <text x="216.56" y="528.92" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">棚录朗读（C10: 3.85）</text>
+  <text x="216.56" y="528.92" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">棚录朗读（均值 3.85）</text>
   <text x="228.05" y="579.88" font-size="9.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">情感/笑声/咳嗽副语言</text>
   <text x="170.63" y="656.32" font-size="9.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">噪声残余率</text>
   <rect x="532.32" y="656.2" width="178" height="44" fill="#FFFFFF" rx="4" stroke="#E9A9A4" stroke-width="1.1"/>
@@ -146,5 +146,5 @@
   <text x="771.52" y="648.02" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="771.52" dy="0">主线取 3.0，副语言专轨放宽至 2.6 并用双 ASR 守门。</tspan></text>
   <rect x="22" y="768" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="22" y="768" width="4.5" height="34" fill="#0F6A73" rx="2"/>
-  <text x="37" y="785" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">分轨策略：先做 S2 BGM 分离挽救高价值口语；S5 通用朗读取 τ_dns = 3.0，情感/副语言轨放宽至 2.6，严防 τ_dns &gt; 3.5 一刀切误杀笑声与咳嗽。</tspan></text>
+  <text x="37" y="785" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">分轨原则：S2 先剥离配乐挽救口语；S5 朗读取 τ_dns = 3.0，情感与副语言轨放宽至 2.6，避开 &gt;3.5 误杀区。</tspan></text>
 </svg>

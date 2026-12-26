@@ -9,10 +9,11 @@ Features:
 3. Re-wraps multi-line English prose on word boundaries to fit the original
    card/container width and vertical budget, and gently scales font-size when
    single-line English labels exceed their container width.
-4. Enforces strict XML well-formedness, ZERO CJK/fullwidth/Chinese-quote glyphs,
-   and 1:1 filename parity with figures/svg/*.svg.
+4. Enforces strict XML well-formedness, ZERO CJK/fullwidth/Chinese-quote/circled-digit
+   glyphs (U+2460..U+2473), and 1:1 filename parity with figures/svg/*.svg.
 5. Supports --check for byte-identical idempotency verification and --chrome-audit
-   for real headless Google Chrome getBBox() bounds & overlap verification.
+   for real headless Google Chrome getBBox() bounds, overlap, overflow, minimum
+   readable font-size, and circled-digit verification.
 
 Usage (from repository root):
     .venv/bin/python scripts/make_svgs_en.py
@@ -44,7 +45,7 @@ ET.register_namespace("", SVG_NS)
 FONT_SANS_EN = "'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
 FONT_SERIF_EN = "'Georgia', 'Times New Roman', serif"
 
-FORBIDDEN_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]")
+FORBIDDEN_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019\u2460-\u2473]")
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 MATH_SUBSUP_RE = re.compile(
     r"(?:_(?:\{([^{}]+)\}|([A-Za-z0-9]))|\^(?:\{([^{}]+)\}|([A-Za-z0-9])))"
@@ -254,6 +255,111 @@ def _format_num(v: float) -> str:
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
+def _text_x_span(x: float, width: float, anchor: str) -> tuple[float, float]:
+    if anchor == "middle":
+        return (x - 0.5 * width, x + 0.5 * width)
+    if anchor == "end":
+        return (x - width, x)
+    return (x, x + width)
+
+
+def _split_into_two_lines(
+    text: str,
+    font_size: float,
+    *,
+    mono: bool = False,
+    bold: bool = False,
+) -> list[str]:
+    """Split English prose at a word boundary into two width-balanced lines."""
+    words = text.split()
+    if len(words) < 2:
+        return [text]
+    best_pair: tuple[str, str] = (words[0], " ".join(words[1:]))
+    best_score: tuple[float, float] = (float("inf"), float("inf"))
+    for idx in range(1, len(words)):
+        l1 = " ".join(words[:idx])
+        l2 = " ".join(words[idx:])
+        w1 = _estimate_width(l1, font_size, mono=mono, bold=bold)
+        w2 = _estimate_width(l2, font_size, mono=mono, bold=bold)
+        score = (max(w1, w2), abs(w1 - w2))
+        if score < best_score:
+            best_score = score
+            best_pair = (l1, l2)
+    return [best_pair[0], best_pair[1]]
+
+
+def _collect_text_slots(root: ET.Element) -> list[tuple[ET.Element, float, float, float, float]]:
+    """Collect approximate bounding slots (elem, x0, x1, y_top, y_bot) of all <text> nodes."""
+    slots: list[tuple[ET.Element, float, float, float, float]] = []
+    for elem in root.iter():
+        if _local_tag(elem.tag) != "text":
+            continue
+        fs = _parse_float(elem.attrib.get("font-size"), 11.0)
+        ff = elem.attrib.get("font-family", "")
+        fw = elem.attrib.get("font-weight", "")
+        mono = _is_mono_font(ff)
+        bold = _is_bold_weight(fw)
+        anchor = elem.attrib.get("text-anchor", "start")
+        tx = _parse_float(elem.attrib.get("x"), 0.0)
+        ty = _parse_float(elem.attrib.get("y"), 0.0)
+        children = list(elem)
+        if not children:
+            txt = elem.text or ""
+            w = _estimate_width(txt, fs, mono=mono, bold=bold)
+            x0, x1 = _text_x_span(tx, w, anchor)
+            slots.append((elem, x0, x1, ty - 0.85 * fs, ty + 0.25 * fs))
+        else:
+            has_math = _has_inline_math_tspans(children)
+            if has_math:
+                lines, is_ml = _extract_math_tspan_lines(children)
+            else:
+                lines, is_ml = [(ch.text or "") for ch in children], True
+            max_w = max((_estimate_width(ln, fs, mono=mono, bold=bold) for ln in lines), default=0.0)
+            x_val = _parse_float(children[0].attrib.get("x"), tx) if is_ml else tx
+            x0, x1 = _text_x_span(x_val, max_w, anchor)
+            if is_ml and len(lines) >= 2:
+                second_el = next(
+                    (ch for idx, ch in enumerate(children) if idx > 0 and "x" in ch.attrib),
+                    children[1],
+                )
+                dy = _parse_float(second_el.attrib.get("dy"), fs * 1.42)
+                y_bot = ty + (len(lines) - 1) * dy + 0.25 * fs
+            else:
+                y_bot = ty + 0.25 * fs
+            slots.append((elem, x0, x1, ty - 0.85 * fs, y_bot))
+    return slots
+
+
+def _can_fit_two_lines_in_card(
+    elem: ET.Element,
+    tx: float,
+    ty: float,
+    anchor: str,
+    max_line_w: float,
+    split_fs: float,
+    enc: tuple[float, float, float, float, float],
+    text_slots: list[tuple[ET.Element, float, float, float, float]],
+) -> bool:
+    """Return True if splitting a single-line <text> into 2 centered lines stays inside enc without colliding."""
+    rx, ry, rw, rh, _ = enc
+    lh = round(split_fs * 1.24, 2)
+    new_top = ty - 0.5 * lh - 0.85 * split_fs
+    new_bot = ty + 0.5 * lh + 0.25 * split_fs
+    if new_top < ry + 1.0 or new_bot > ry + rh - 1.0:
+        return False
+    cand_x0, cand_x1 = _text_x_span(tx, max_line_w, anchor)
+    margin = 1.5
+    for other, ox0, ox1, oy_top, oy_bot in text_slots:
+        if other is elem:
+            continue
+        if ox1 < cand_x0 - margin or ox0 > cand_x1 + margin:
+            continue
+        if oy_bot < new_top - margin or oy_top > new_bot + margin:
+            continue
+        return False
+    return True
+
+
 def _translate_lookup(
     zh: str,
     svg_name: str,
@@ -438,6 +544,7 @@ def translate_svg_file(
     root = ET.fromstring(raw_bytes)
     vb_x, vb_y, vb_w, vb_h = _parse_viewbox(root)
     rects = _collect_rects(root, vb_w, vb_h)
+    text_slots = _collect_text_slots(root)
     st_ov_map = style_overrides.get(svg_name, {})
 
     # 1. Root aria-label & lang
@@ -545,10 +652,51 @@ def translate_svg_file(
                 else:
                     target_w = min(vb_avail, max(zh_w * 1.32, zh_w + 30.0))
 
+                is_long_prose = len(en) >= 24
+                if is_header:
+                    floor_fs = min(fs, 11.0)
+                elif is_long_prose:
+                    floor_fs = min(fs, 8.8)
+                else:
+                    floor_fs = min(fs, 8.2)
+
                 new_fs = fs
                 if en_w > target_w and en_w > 1.0:
+                    # For over-wide single-line text in a taller card (>44px),
+                    # prefer balanced 2-line word-boundary wrapping over crushing below 8.8px.
+                    prose_floor = min(fs, 8.8)
+                    if (
+                        not is_header
+                        and enc is not None
+                        and enc[3] > 44.0
+                        and " " in en.strip()
+                        and _estimate_width(en, prose_floor, mono=mono, bold=bold) > target_w
+                    ):
+                        two_lines = _split_into_two_lines(en, fs, mono=mono, bold=bold)
+                        two_max_w_orig = max(
+                            _estimate_width(ln, fs, mono=mono, bold=bold) for ln in two_lines
+                        )
+                        if two_max_w_orig > target_w and two_max_w_orig > 1.0:
+                            split_fs = max(
+                                floor_fs,
+                                round(fs * (target_w / two_max_w_orig) * 4.0) / 4.0,
+                            )
+                        else:
+                            split_fs = fs
+                        two_max_w = max(
+                            _estimate_width(ln, split_fs, mono=mono, bold=bold) for ln in two_lines
+                        )
+                        if _can_fit_two_lines_in_card(
+                            elem, tx, ty, anchor, two_max_w, split_fs, enc, text_slots
+                        ):
+                            elem.attrib["font-size"] = _format_num(split_fs)
+                            for ch in list(elem):
+                                elem.remove(ch)
+                            _apply_single_line_multiline_split(
+                                elem, two_lines, split_fs, math_sub_sup=has_math
+                            )
+                            continue
                     scale = target_w / en_w
-                    floor_fs = min(fs, 8.2 if not is_header else 10.5)
                     new_fs = max(floor_fs, round(fs * scale * 4.0) / 4.0)
 
             elem.attrib["font-size"] = _format_num(new_fs)
@@ -611,6 +759,7 @@ def translate_svg_file(
                 wrap_w = min(vb_avail, orig_max_w * 1.12)
 
             cand_fs = float(st_ov.get("font_size", fs))
+            multi_floor_fs = min(fs, 8.8 if len(en) >= 24 else 8.5)
             allow_natural_wrap = bool(has_math and orig_n == 1 and enc is not None and enc[3] > 60.0)
             if "\n" in en:
                 en_lines = [p.strip() for p in en.split("\n")]
@@ -618,7 +767,7 @@ def translate_svg_file(
                 en_lines = _wrap_english_lines(en, wrap_w, cand_fs, mono=mono, bold=bold)
                 # Try modest font reduction to stay within original line budget
                 if "font_size" not in st_ov and len(en_lines) > orig_n and not allow_natural_wrap:
-                    min_try_fs = max(8.2, fs * 0.85)
+                    min_try_fs = max(multi_floor_fs, fs * 0.85)
                     try_fs = fs - 0.25
                     best_fs, best_lines = cand_fs, en_lines
                     while try_fs >= min_try_fs - 1e-6:
@@ -634,7 +783,7 @@ def translate_svg_file(
             # Ensure longest wrapped line still fits wrap_w
             longest_w = max(_estimate_width(ln, cand_fs, mono=mono, bold=bold) for ln in en_lines)
             if "font_size" not in st_ov and longest_w > wrap_w and longest_w > 1.0:
-                cand_fs = max(min(fs, 8.2), round(cand_fs * (wrap_w / longest_w) * 4.0) / 4.0)
+                cand_fs = max(multi_floor_fs, round(cand_fs * (wrap_w / longest_w) * 4.0) / 4.0)
 
             # Compute vertical line step so total block height does not exceed original
             orig_span_h = (orig_n - 1) * orig_dy
@@ -695,7 +844,9 @@ def validate_svg_xml(svg_name: str, xml_str: str) -> list[str]:
         start = max(0, m.start() - 25)
         end = min(len(xml_str), m.end() + 25)
         snippet = xml_str[start:end].replace("\n", " ")
-        errors.append(f"{svg_name}: forbidden CJK/fullwidth/quote char U+{ord(m.group(0)):04X} near {snippet!r}")
+        errors.append(
+            f"{svg_name}: forbidden CJK/fullwidth/quote/circled-digit char U+{ord(m.group(0)):04X} near {snippet!r}"
+        )
     return errors
 
 
@@ -709,6 +860,10 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const svgDir = resolve(process.argv[2]);
 const jsonOut = process.argv[3] ? resolve(process.argv[3]) : null;
+const minFontPx =
+  process.argv[4] !== undefined && process.argv[4] !== "" ? Number(process.argv[4]) : 8.0;
+const minProseFontPx =
+  process.argv[5] !== undefined && process.argv[5] !== "" ? Number(process.argv[5]) : 8.5;
 const chromeCandidates = [
   process.env.CHROME_BIN,
   process.env.CHROME_PATH,
@@ -843,6 +998,9 @@ async function main() {
     await delay(1200);
 
     const evalExpr = `(() => {
+    const MIN_FONT_PX = ${JSON.stringify(minFontPx)};
+    const MIN_PROSE_FONT_PX = ${JSON.stringify(minProseFontPx)};
+    const CIRCLED_RE = /[\\u2460-\\u2473]/g;
     const results = [];
     for (const wrap of document.querySelectorAll(".svg-wrap")) {
       const file = wrap.getAttribute("data-file");
@@ -855,6 +1013,7 @@ async function main() {
       };
       const rootCtm = svg.getScreenCTM();
       const invRoot = rootCtm ? rootCtm.inverse() : null;
+      const viewScaleY = rootCtm ? (Math.hypot(rootCtm.c, rootCtm.d) || 1.0) : 1.0;
       const toRoot = (el, bb) => {
         let x0 = bb.x, y0 = bb.y, x1 = bb.x + bb.width, y1 = bb.y + bb.height;
         const elCtm = el.getScreenCTM();
@@ -877,7 +1036,11 @@ async function main() {
       const outOfBounds = [];
       const textOverlaps = [];
       const rectOverflows = [];
+      const tinyTexts = [];
+      const circledDigits = [];
       const textBoxes = [];
+      let minFontSize = null;
+      let minFontText = null;
 
       // Collect candidate tight rects (pills / bars / cards)
       const rects = [];
@@ -893,6 +1056,43 @@ async function main() {
       for (const t of svg.querySelectorAll("text")) {
         const txt = (t.textContent || "").replace(/\\s+/g, " ").trim();
         if (!txt) continue;
+
+        // Check circled digits U+2460..U+2473 in rendered DOM text
+        const circledMatches = txt.match(CIRCLED_RE);
+        if (circledMatches) {
+          circledDigits.push({
+            text: txt.slice(0, 70),
+            chars: [...new Set(circledMatches)],
+          });
+        }
+
+        // Measure effective SVG font size and rendered viewport pixel size
+        const rawFs = parseFloat(window.getComputedStyle(t).fontSize);
+        let scaleY = 1.0;
+        const elCtm = t.getScreenCTM();
+        if (invRoot && elCtm) {
+          const m = invRoot.multiply(elCtm);
+          scaleY = Math.hypot(m.c, m.d) || 1.0;
+        }
+        const effFs = Number.isFinite(rawFs) ? rawFs * scaleY : NaN;
+        const renderedFs = Number.isFinite(effFs) ? effFs * viewScaleY : NaN;
+        if (Number.isFinite(effFs)) {
+          if (minFontSize === null || effFs < minFontSize) {
+            minFontSize = effFs;
+            minFontText = txt.slice(0, 70);
+          }
+          const threshold = txt.length >= 24 ? Math.max(MIN_FONT_PX, MIN_PROSE_FONT_PX) : MIN_FONT_PX;
+          if (effFs + 1e-3 < threshold) {
+            tinyTexts.push({
+              text: txt.slice(0, 70),
+              effFs: +effFs.toFixed(2),
+              renderedFs: Number.isFinite(renderedFs) ? +renderedFs.toFixed(2) : null,
+              len: txt.length,
+              threshold: +threshold.toFixed(2),
+            });
+          }
+        }
+
         let bb;
         try { bb = t.getBBox(); } catch { continue; }
         if (!bb || bb.width <= 0 || bb.height <= 0) continue;
@@ -952,9 +1152,13 @@ async function main() {
       results.push({
         file,
         textCount: textBoxes.length,
+        minFontSize: minFontSize !== null ? +minFontSize.toFixed(2) : null,
+        minFontText,
         outOfBounds,
         textOverlaps,
         rectOverflows,
+        tinyTexts,
+        circledDigits,
       });
     }
     return results;
@@ -975,19 +1179,49 @@ async function main() {
     let totalBounds = 0;
     let totalOverlaps = 0;
     let totalRectOv = 0;
+    let totalTiny = 0;
+    let totalCircled = 0;
+    let globalMinFs = null;
+    let globalMinFile = null;
     for (const r of report) {
       totalBounds += r.outOfBounds.length;
       totalOverlaps += r.textOverlaps.length;
       totalRectOv += r.rectOverflows.length;
-      if (r.outOfBounds.length || r.textOverlaps.length || r.rectOverflows.length) {
-        console.log(`[ISSUE] ${r.file}: bounds=${r.outOfBounds.length}, overlaps=${r.textOverlaps.length}, rectOverflows=${r.rectOverflows.length}`);
+      totalTiny += r.tinyTexts.length;
+      totalCircled += r.circledDigits.length;
+      if (r.minFontSize !== null && (globalMinFs === null || r.minFontSize < globalMinFs)) {
+        globalMinFs = r.minFontSize;
+        globalMinFile = r.file;
+      }
+      if (
+        r.outOfBounds.length ||
+        r.textOverlaps.length ||
+        r.rectOverflows.length ||
+        r.tinyTexts.length ||
+        r.circledDigits.length
+      ) {
+        console.log(
+          `[ISSUE] ${r.file}: bounds=${r.outOfBounds.length}, overlaps=${r.textOverlaps.length}, rectOverflows=${r.rectOverflows.length}, tinyTexts=${r.tinyTexts.length}, circledDigits=${r.circledDigits.length}, minFontSize=${r.minFontSize ?? "n/a"}`
+        );
         for (const b of r.outOfBounds) console.log("   OOB:", JSON.stringify(b));
         for (const o of r.textOverlaps) console.log("   OVL:", JSON.stringify(o));
         for (const rv of r.rectOverflows) console.log("   RECT:", JSON.stringify(rv));
+        for (const tt of r.tinyTexts) console.log("   TINY:", JSON.stringify(tt));
+        for (const cd of r.circledDigits) console.log("   CIRCLED:", JSON.stringify(cd));
       }
     }
-    console.log(`[SVG-CHROME-AUDIT] Checked ${report.length} SVGs: bounds=${totalBounds}, overlaps=${totalOverlaps}, rectOverflows=${totalRectOv}`);
-    process.exitCode = totalBounds > 0 || totalOverlaps > 0 ? 1 : 0;
+    const minSummary = globalMinFs !== null ? `${globalMinFs.toFixed(2)}px (${globalMinFile})` : "n/a";
+    console.log(
+      `[SVG-CHROME-AUDIT] Checked ${report.length} SVGs: bounds=${totalBounds}, overlaps=${totalOverlaps}, rectOverflows=${totalRectOv}, tinyTexts=${totalTiny}, circledDigits=${totalCircled}, globalMinFs=${minSummary}`
+    );
+    process.exitCode =
+      totalBounds > 0 ||
+      totalOverlaps > 0 ||
+      totalRectOv > 0 ||
+      totalTiny > 0 ||
+      totalCircled > 0
+        ? 1
+        : 0;
     return;
   } finally {
     if (cdp) {
@@ -1016,13 +1250,24 @@ await main();
 """
 
 
-def run_chrome_audit(svg_dir: Path, json_out: Path | None = None) -> int:
+def run_chrome_audit(
+    svg_dir: Path,
+    json_out: Path | None = None,
+    *,
+    min_font_px: float = 8.0,
+    min_prose_font_px: float = 8.5,
+) -> int:
     with tempfile.TemporaryDirectory(prefix="svg_en_chrome_") as td:
         script_path = Path(td) / "audit.mjs"
         script_path.write_text(CHROME_AUDIT_JS, encoding="utf-8")
-        cmd = ["node", str(script_path), str(svg_dir)]
-        if json_out is not None:
-            cmd.append(str(json_out))
+        cmd = [
+            "node",
+            str(script_path),
+            str(svg_dir),
+            str(json_out) if json_out is not None else "",
+            str(min_font_px),
+            str(min_prose_font_px),
+        ]
         proc = subprocess.run(cmd, check=False)
         return proc.returncode
 
@@ -1032,8 +1277,10 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Write generated English SVGs to figures_en/svg/ (default when --check is not set).")
     parser.add_argument("--check", action="store_true", help="Verify byte-identical idempotency against figures_en/svg/.")
     parser.add_argument("--extract-missing", type=Path, default=None, help="Dump missing Chinese keys to JSON file.")
-    parser.add_argument("--chrome-audit", action="store_true", help="Run real Chrome headless getBBox() bounds/overlap audit.")
+    parser.add_argument("--chrome-audit", action="store_true", help="Run real Chrome headless getBBox() bounds/overlap/font/circled-digit audit.")
     parser.add_argument("--audit-json", type=Path, default=None, help="Optional JSON report output path for --chrome-audit.")
+    parser.add_argument("--min-font-px", type=float, default=8.0, help="Minimum allowed SVG effective font size in px for --chrome-audit (default: 8.0).")
+    parser.add_argument("--min-prose-font-px", type=float, default=8.5, help="Minimum allowed SVG effective font size in px for long text (>=24 chars) in --chrome-audit (default: 8.5).")
     parser.add_argument("--only", type=str, default="", help="Comma-separated SVG filename substrings to process.")
     args = parser.parse_args()
 
@@ -1108,15 +1355,20 @@ def main() -> int:
                 mismatches += 1
         if mismatches:
             return 1
-        print(f"[EN-SVG] CHECK PASS: {len(rendered)}/{len(rendered)} English SVGs byte-identical, valid XML, 0 CJK/fullwidth.")
+        print(f"[EN-SVG] CHECK PASS: {len(rendered)}/{len(rendered)} English SVGs byte-identical, valid XML, 0 CJK/fullwidth/circled-digits.")
     else:
         DST_SVG_DIR.mkdir(parents=True, exist_ok=True)
         for name, xml_str in rendered.items():
             (DST_SVG_DIR / name).write_text(xml_str, encoding="utf-8")
-        print(f"[EN-SVG] Generated {len(rendered)} English SVGs into {DST_SVG_DIR.relative_to(ROOT)}/ (valid XML, 0 CJK/fullwidth).")
+        print(f"[EN-SVG] Generated {len(rendered)} English SVGs into {DST_SVG_DIR.relative_to(ROOT)}/ (valid XML, 0 CJK/fullwidth/circled-digits).")
 
     if args.chrome_audit:
-        return run_chrome_audit(DST_SVG_DIR, args.audit_json)
+        return run_chrome_audit(
+            DST_SVG_DIR,
+            args.audit_json,
+            min_font_px=args.min_font_px,
+            min_prose_font_px=args.min_prose_font_px,
+        )
 
     return 0
 

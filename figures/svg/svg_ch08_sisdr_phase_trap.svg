@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 627" width="1140" height="627" role="img" aria-label="SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱（Ch08 §8.4.2）">
-  <title>SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱（Ch08 §8.4.2）</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 616" width="1140" height="616" role="img" aria-label="SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱">
+  <title>SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱</title>
   <desc>左栏展示去尺度正交分解对增益 c≠0 严格不变（却对反相 c=−1 失察）；右栏实绘 1 ms = 90° 相移如何把 SI-SDR 砸进 −∞ dB</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
@@ -12,15 +12,15 @@
     <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="625.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="614.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2"/>
-  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱（Ch08 §8.4.2）</text>
+  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">SI-SDR 正交投影几何与 250 Hz 纯音 1 ms 相移归零陷阱</text>
   <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏展示去尺度正交分解对增益 c≠0 严格不变（却对反相 c=−1 失察）；右栏实绘 1 ms = 90° 相移如何把 SI-SDR 砸进 −∞ dB</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="539" height="462" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="81" width="537" height="30" fill="#0F6A73" rx="6"/>
   <rect x="23" y="104" width="537" height="7" fill="#0F6A73"/>
-  <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) SI-SDR 正交投影直角三角形（式 8-12）</text>
+  <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(a) SI-SDR 正交投影直角三角形</text>
   <rect x="34" y="128" width="515" height="266" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1"/>
   <path d="M 92 344 L 378 344 L 378 212 Z" fill="#E6F4F5" opacity="0.45"/>
   <line x1="76" y1="344" x2="527" y2="344" stroke="#B8B09E" stroke-width="1.2" stroke-dasharray="4,3"/>
@@ -46,7 +46,7 @@
   <text x="291.5" y="444" font-size="9.5" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">几何等价：SI-SDR = 10 log10(cot^2 θ)，仅取决于夹角 θ</text>
   <rect x="34" y="470" width="251.5" height="68" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.15"/>
   <text x="46" y="490" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">✓ 任意非零增益缩放不变</text>
-  <text x="46" y="510" font-size="9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">放大 3.7×（E08-14）分子分母同消 c^2，</text>
+  <text x="46" y="510" font-size="9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">放大 3.7× 时分子分母同消 c^2，</text>
   <text x="46" y="526" font-size="9" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">SI-SDR 变动精确为 0.0 dB。</text>
   <rect x="297.5" y="470" width="251.5" height="68" fill="#FFF6F5" rx="6" stroke="#E9A9A4" stroke-width="1.15"/>
   <text x="309.5" y="490" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">⚠ 极性盲区：反相 c = −1 不扣分</text>
@@ -111,7 +111,7 @@
   <text x="848.5" y="469" font-size="10.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">正交内积归零 → SI-SDR 断崖坍缩</text>
   <text x="848.5" y="492" font-size="9.4" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">⟨cos, sin⟩ = 0  ⇒  α* = 0  ⇒  SI-SDR = 10 log10(0 / ‖s_hat‖^2) = −∞ dB</text>
   <text x="848.5" y="515" font-size="9.3" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">人耳几乎听不出 1 ms 整体时移差异 → 生成式分轨切忌单凭 SI-SDR 判决</text>
-  <rect x="22" y="556" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
-  <rect x="22" y="556" width="4.5" height="49" fill="#B42318" rx="2"/>
-  <text x="37" y="572.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">工程启示：纯音相移 φ 即向量夹角 θ → SI-SDR = 10 log10(cot^2 θ)，极度依赖逐采样点相位对齐；生成式分轨模型即使听感完全无损，只要出现 1 ms（250 Hz 处 1/4 周</tspan><tspan x="37" dy="15.9">期）相移就会得 −∞ dB，必须搭配无参考感知裁判 SAJ 与盲听评测。</tspan></text>
+  <rect x="22" y="556" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
+  <rect x="22" y="556" width="4.5" height="34" fill="#B42318" rx="2"/>
+  <text x="37" y="573" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">SI-SDR = 10 log10(cot^2 θ) 极度依赖逐采样点相位对齐，1 ms（250 Hz 处 90°）相移即可归零至 −∞ dB，生成式分轨须辅以感知评测。</tspan></text>
 </svg>

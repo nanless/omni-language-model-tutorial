@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 622" width="1140" height="622" role="img" aria-label="3-Speaker Active Speaker Detection (ASD) Focus &amp; /p,b,m/ Viseme Collapse (Ch19 §19.3)">
-  <title>3-Speaker Active Speaker Detection (ASD) Focus &amp; /p,b,m/ Viseme Collapse (Ch19 §19.3)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 622" width="1140" height="622" role="img" aria-label="Three-Speaker Active Speaker Detection (ASD) Focus and Bilabial /p, b, m/ Viseme Collapse">
+  <title>Three-Speaker Active Speaker Detection (ASD) Focus and Bilabial /p, b, m/ Viseme Collapse</title>
   <desc>Left: Lip-sync correlation concentrates uniform prior onto Speaker 2 (+1.27 bit); Right: Why pure lip-reading hits a ~36% viseme ceiling</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -30,7 +30,7 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="620.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">3-Speaker Active Speaker Detection (ASD) Focus &amp; /p,b,m/ Viseme Collapse (Ch19 §19.3)</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Three-Speaker Active Speaker Detection (ASD) Focus and Bilabial /p, b, m/ Viseme Collapse</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: Lip-sync correlation concentrates uniform prior onto Speaker 2 (+1.27 bit); Right: Why pure lip-reading hits a ~36% viseme ceiling</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="574" height="468" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
@@ -99,10 +99,10 @@
   <line x1="814" y1="360" x2="918" y2="360" stroke="#821810" stroke-width="2" />
   <text x="866" y="396" font-size="10.6" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Vocal fold vibration &amp; velum position are hidden inside the mouth</text>
   <rect x="626" y="430" width="480" height="108" fill="#FAF8F3" rx="6" stroke="#E8C38A" stroke-width="1.3" />
-  <text x="640" y="454" font-size="11.2" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">AV-ASR Physical Boundary (§19.3.2)</text>
+  <text x="640" y="454" font-size="11.2" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">AV-ASR Physical Limit</text>
   <text x="640" y="484" font-size="10.25" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• At -15 dB SNR, pure lip-reading hits a ~36% error ceiling</text>
   <text x="640" y="512" font-size="9.25" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Pair with array DOA; disable lip branch at high SNR to save compute</text>
   <rect x="22" y="562" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
   <rect x="22" y="562" width="4.5" height="34" fill="#0F6A73" rx="2" />
-  <text x="37" y="579" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Boundary: Lip-audio alignment sharply cuts attribution entropy, but visemes cannot separate voicing/nasality at very low SNR without array DOA.</tspan></text>
+  <text x="37" y="579" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Audio-lip sync sharply narrows multi-speaker attribution, but cameras cannot see vocal folds or the velum—extreme low SNR still needs acoustic and array DOA cues.</tspan></text>
 </svg>

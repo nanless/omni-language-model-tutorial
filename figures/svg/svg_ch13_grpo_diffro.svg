@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 651" width="1140" height="651" role="img" aria-label="音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13）">
-  <title>音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13）</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 638" width="1140" height="638" role="img" aria-label="音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度">
+  <title>音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度</title>
   <desc>三面板打通零 Critic 组相对优势（G=4）、1 ± ε 裁剪安全窗，以及 Gumbel-ST 梯度旁路与连续流路线</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
@@ -12,9 +12,9 @@
     <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="649.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="636.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度（Ch13）</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">音频在线强化学习三核心机制：GRPO 组相对优势、概率比裁剪窗与 DiffRO 直通梯度</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">三面板打通零 Critic 组相对优势（G=4）、1 ± ε 裁剪安全窗，以及 Gumbel-ST 梯度旁路与连续流路线</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="354.67" height="486" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
@@ -121,7 +121,7 @@
   <text x="785.33" y="451.4" font-size="9.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="785.33" dy="0">免反向轨迹似然，直接在速度场做正负样本偏好优化。</tspan></text>
   <rect x="858.86" y="539.1" width="163.61" height="17.8" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1"/>
   <text x="940.67" y="548" font-size="9.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">可微旁路 + 连续流原生扩展</text>
-  <rect x="22" y="580" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
-  <rect x="22" y="580" width="4.5" height="49" fill="#0F6A73" rx="2"/>
-  <text x="37" y="596.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">路线分工：黑盒指标走 GRPO + 1±ε 裁剪（配合 DAPO/SAPO 防死区）；有冻结可微奖励器走 DiffRO 直通（T_g=0.5–1.0）；连续流匹配走 FlowTTS-GRPO 或</tspan><tspan x="37" dy="15.9">DiffusionNFT。</tspan></text>
+  <rect x="22" y="580" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="22" y="580" width="4.5" height="34" fill="#0F6A73" rx="2"/>
+  <text x="37" y="597" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">路线分工：黑盒指标用 GRPO 与 1±ε 裁剪；可微奖励器用 DiffRO 直通梯度；连续流模型选 FlowTTS-GRPO 或 DiffusionNFT。</tspan></text>
 </svg>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 658" width="1140" height="658" role="img" aria-label="AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s（Ch04 §4.4.1）">
-  <title>AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s（Ch04 §4.4.1）</title>
-  <desc>先将声纹嵌入归一化到单位圆去除音量差异，再硬塞角度惩罚 m ≈ 11.5° 拉开类间禁区，并乘半径 s 放大梯度</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 658" width="1140" height="658" role="img" aria-label="AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s">
+  <title>AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s</title>
+  <desc>将声纹嵌入归一化到单位圆去除音量差异，再施加角度惩罚 m ≈ 11.5° 拉开类间禁区，并乘半径 s 放大梯度</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -14,8 +14,8 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="656.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s（Ch04 §4.4.1）</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">先将声纹嵌入归一化到单位圆去除音量差异，再硬塞角度惩罚 m ≈ 11.5° 拉开类间禁区，并乘半径 s 放大梯度</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">将声纹嵌入归一化到单位圆去除音量差异，再施加角度惩罚 m ≈ 11.5° 拉开类间禁区，并乘半径 s 放大梯度</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="539" height="374" fill="#FFFFFF" rx="7" stroke="#E9A9A4" stroke-width="1.35"/>
   <rect x="23" y="81" width="537" height="32" fill="#B42318" rx="6"/>
@@ -61,6 +61,7 @@
   <path d="M 817.6 303.44 L 925.32 246.16 A 122 122 0 0 0 874.88 195.72 Z" fill="#F0EEF9" opacity="0.75"/>
   <line x1="817.6" y1="303.44" x2="855.3" y2="187.41" stroke="#B45309" stroke-width="1.6" stroke-dasharray="5,3"/>
   <line x1="817.6" y1="303.44" x2="779.9" y2="187.41" stroke="#B45309" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <path d="M 831.81 259.69 A 46 46 0 0 0 803.39 259.69" fill="none" stroke="#B45309" stroke-width="1.8"/>
   <text x="817.6" y="167.44" font-size="10.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">角度安全带 (+m 禁区)</text>
   <text x="817.6" y="241.44" font-size="11.5" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2m</text>
   <line x1="817.6" y1="303.44" x2="817.6" y2="181.44" stroke="#4E5A67" stroke-width="1.6" stroke-dasharray="4,3"/>
@@ -99,5 +100,5 @@
   <text x="622" y="561" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">尖锐分布提供强梯度，驱动嵌入向原型紧致收敛</text>
   <rect x="22" y="598" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="22" y="598" width="4.5" height="34" fill="#0F6A73" rx="2"/>
-  <text x="37" y="615" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">开集核身核心：普通 Softmax 隔开已知人即停手；AAM-Softmax 借 +m 迫使同人声纹紧致聚团，ReDimNet2 借此将 VoxCeleb1-O 压至 0.287% EER。</tspan></text>
+  <text x="37" y="615" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">普通 Softmax 分开已知类别即止步，AAM-Softmax 用角度安全带 +m 搭配半径放大 s 逼出紧致类簇，守住开集泛化边界。</tspan></text>
 </svg>

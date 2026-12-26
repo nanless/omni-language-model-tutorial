@@ -99,9 +99,9 @@ def build_ch01_dpi_prosody_funnel() -> tuple[str, SvgCanvas]:
     pad_x = 22.0
     avail_w = width - 2 * pad_x
 
-    title = "数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息（Ch01 §1.4.3）"
-    subtitle = "马尔可夫链 Y → X → Ŵ 中，ASR 纯文本窄缝强制截断语调、重音与叹息，导致互信息单调下降 I(Y; Ŵ) ≤ I(Y; X)"
-    footer = "核心法则：经文字窄缝丢失的韵律信息不可被下游 LLM 凭空恢复；消除语音税必须端到端直读完整声波表征 X。"
+    title = "数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息"
+    subtitle = "马尔可夫链 Y → X → Ŵ 中，ASR 纯文本窄缝截断语调、重音与叹息，导致互信息单调下降 I(Y; Ŵ) ≤ I(Y; X)"
+    footer = "经过纯文本窄缝丢失的语调与情绪无法被下游模型凭空恢复，端到端直读声学表征 X 才能保住完整意图。"
 
     top_h = 310.0
     bot_h = 148.0
@@ -238,9 +238,9 @@ def build_ch03_checkerboard_istft() -> tuple[str, SvgCanvas]:
     left_w = 576.0
     right_w = avail_w - left_w - col_gap
 
-    title = "声码器棋盘伪影“印章叠盖”机理 vs Vocos 频域 iSTFT 绕行（Ch03 §3.5.1）"
+    title = "声码器棋盘伪影“印章叠盖”机理 vs Vocos 频域 iSTFT 绕行"
     subtitle = "左：转置卷积 K=5, S=2 锯齿叠盖 vs K=4, S=2 齐平；右：Vocos 跳过时域上采样直出复谱"
-    footer = "法则：转置卷积须满足 S 整除 K（如 K=2S）并配 Snake；Vocos/HiFTNet 改在低帧率预测复谱加 iSTFT 彻底避开棋盘。"
+    footer = "转置卷积需满足 S 整除 K 以抹平叠盖周期，Vocos 与 HiFTNet 则直接预测复谱再做 iSTFT，从源头绕开棋盘伪影。"
 
     body_h = 468.0
     footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
@@ -372,9 +372,9 @@ def build_ch04_aam_softmax_hypersphere() -> tuple[str, SvgCanvas]:
     col_gap = 18.0
     col_w = (avail_w - col_gap) / 2.0
 
-    title = "AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s（Ch04 §4.4.1）"
-    subtitle = "先将声纹嵌入归一化到单位圆去除音量差异，再硬塞角度惩罚 m ≈ 11.5° 拉开类间禁区，并乘半径 s 放大梯度"
-    footer = "开集核身核心：普通 Softmax 隔开已知人即停手；AAM-Softmax 借 +m 迫使同人声纹紧致聚团，ReDimNet2 借此将 VoxCeleb1-O 压至 0.287% EER。"
+    title = "AAM-Softmax 超球面几何直觉：0 余量 Softmax vs 角度安全带 +m 与半径放大 s"
+    subtitle = "将声纹嵌入归一化到单位圆去除音量差异，再施加角度惩罚 m ≈ 11.5° 拉开类间禁区，并乘半径 s 放大梯度"
+    footer = "普通 Softmax 分开已知类别即止步，AAM-Softmax 用角度安全带 +m 搭配半径放大 s 逼出紧致类簇，守住开集泛化边界。"
 
     top_h = 374.0
     bot_h = 116.0
@@ -414,10 +414,11 @@ def build_ch04_aam_softmax_hypersphere() -> tuple[str, SvgCanvas]:
             c.path(_sector_path(cx, cy, r, 28.0, 62.0), fill=SEMANTIC["indigo"]["soft"], stroke="none", opacity=0.75, bounds=(cx - r, cy - r, cx + r, cy + r))
             pts1_deg = [124, 130, 134, 138, 143, 148]
             pts2_deg = [34, 40, 44, 49, 54, 58]
-            # Margin boundary rays at 108 deg and 72 deg
+            # Margin boundary rays at 108 deg and 72 deg + angular arc for 2m
             for bd in (72.0, 108.0):
                 ar = math.radians(bd)
                 c.line(cx, cy, cx + r * math.cos(ar), cy - r * math.sin(ar), stroke=SEMANTIC["amber"]["fg"], stroke_width=1.6, dash="5,3")
+            c.path(_arc_path(cx, cy, 46.0, 72.0, 108.0), fill="none", stroke=SEMANTIC["amber"]["fg"], stroke_width=1.8, bounds=(cx - 16.0, cy - 48.0, cx + 16.0, cy - 42.0))
             c.text(cx, cy - r - 14, "角度安全带 (+m 禁区)", size=10.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
             c.text(cx, cy - 62, "2m", size=11.5, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
         else:
@@ -508,9 +509,9 @@ def build_ch12_replay_ode_knee() -> tuple[str, SvgCanvas]:
     left_w = 576.0
     right_w = avail_w - left_w - col_gap
 
-    title = "文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点（Ch12 §12.1）"
-    subtitle = "左栏严格按式 (12-5) 绘制双模态准确率与调和均值曲线（最优膝点 ρ* = 0.55）；右栏定位五道防线在训练流中的精准层级"
-    footer = "工程选型：保护纯文本首选 MoLoRA 或自生成 KL 蒸馏（纯文本保持 1.000）；全参深度续训须保持约 50%–55% 纯文本回放并配 Thinker–Talker 解耦。"
+    title = "文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点"
+    subtitle = "左栏按文本回放动力学绘制双模态准确率与调和均值曲线（最优膝点 ρ* = 0.55）；右栏标出五道防线在训练流中的落点"
+    footer = "纯音频续训易跌入语言遗忘悬崖，全参训练需在 ρ ≈ 0.50–0.55 回放膝点配双脑解耦，或以 MoLoRA 与 KL 蒸馏锁定文本能力。"
 
     # Exact Ch12 §12.1.3 Eq. (12-5) parameters (E12-02)
     acc_base = 0.78
@@ -652,9 +653,9 @@ def build_ch19_asd_viseme_fusion() -> tuple[str, SvgCanvas]:
     left_w = 574.0
     right_w = avail_w - left_w - col_gap
 
-    title = "三人同框主动说话人检测（ASD）聚焦与双唇音 /p,b,m/ 同视素坍缩（Ch19 §19.3）"
+    title = "三人同框主动说话人检测（ASD）聚焦与双唇音 /p,b,m/ 同视素坍缩"
     subtitle = "左：唇动相关将均匀先验聚拢至 2 号（+1.27 bit）；右：纯唇读为何撞上 ~36% 同口型天花板"
-    footer = "融合边界：音唇对齐可大幅削减归属熵，但极低信噪比下同视素难分清浊鼻音，须联合阵列 DOA 校验。"
+    footer = "音唇同步可大幅压缩多人归属不确定度，而镜头看不见口腔内声带与软腭，极低信噪比下仍需声学与阵列方向角协同消歧。"
 
     # Exact Ch19 E19-06 verification
     p_vad = 0.92
@@ -793,7 +794,7 @@ def build_ch19_asd_viseme_fusion() -> tuple[str, SvgCanvas]:
     # Bottom Physical Ceiling Card
     cy_b = vy + vh + 16.0
     c.rect(rx, cy_b, rw, 108.0, fill=PALETTE["panel"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.3, rx=6)
-    c.text(rx + 14, cy_b + 24, "AV-ASR 物理边界（§19.3.2）", size=11.2, fill=SEMANTIC["amber"]["dark"], weight=700)
+    c.text(rx + 14, cy_b + 24, "AV-ASR 物理边界", size=11.2, fill=SEMANTIC["amber"]["dark"], weight=700)
     c.text(rx + 14, cy_b + 54, "• −15 dB 下纯唇读撞上 ~36% 错率天花板", size=10.6, fill=PALETTE["ink_2"])
     c.text(rx + 14, cy_b + 82, "• 联用阵列 DOA 校验；高 SNR 关唇读省算力", size=10.6, fill=PALETTE["ink_2"])
 
@@ -815,11 +816,11 @@ def build_ch23_smoothquant_migration() -> tuple[str, SvgCanvas]:
     c2_w = 356.0
     c3_w = avail_w - c1_w - c2_w - 2 * col_gap
 
-    title = "SmoothQuant 离群尖峰等价平滑迁移三栏图解（AppC §23.6.2）"
-    subtitle = "借数学恒等式 Y = (X·S⁻¹)(S·W) 将激活通道离群峰值（64）向平缓权重（1）迁移，双侧均衡至 8 / 8 实现无损 W8A8 量化"
-    footer = "适用边界：按 AM-GM 不等式取 s* = √(M_X/M_W) 使双侧最坏量程同降至 √(M_X·M_W)；工程配合 G=64/128 分组，声码器末层仍须锁死 FP16。"
+    title = "SmoothQuant 离群尖峰等价平滑迁移三栏图解"
+    subtitle = "借恒等式 Y = (X·S⁻¹)(S·W) 将激活通道离群峰值（64）向平缓权重（1）迁移，双侧均衡至 8 / 8 实现无损 W8A8 量化"
+    footer = "乘除同一对角因子 S 在输出完全不变的前提下把激活尖峰搬到平缓权重上，取 s* = √(M_X/M_W) 即可在双侧同时取得最小动态范围。"
 
-    body_h = 456.0
+    body_h = 468.0
     footer_lines = wrap_text(footer, avail_w - 28, font_size=11.0)
     footer_h = max(38.0, len(footer_lines) * 17.0 + 16.0)
     total_h = 84.0 + body_h + 14.0 + footer_h + 18.0
@@ -867,38 +868,133 @@ def build_ch23_smoothquant_migration() -> tuple[str, SvgCanvas]:
         header="(a) 迁移前：激活离群尖峰撑爆量程",
         color="red", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
-    draw_channel_bars(ix1, iy1 + 6, iw1, 188, "激活 X（通道 c4 极度离群）", [2.5, 3.0, 2.2, 64.0, 2.8, 3.2], 74.0, "red", 3, "M_X = 64")
-    draw_channel_bars(ix1, iy1 + 208, iw1, 162, "权重 W（全通道平缓均匀）", [0.8, 0.9, 0.7, 1.0, 0.85, 0.9], 10.0, "indigo", 3, "M_W = 1")
-    c.text(ix1 + iw1 / 2.0, iy1 + 392, "痛点：激活尖峰把其余通道压成 0", size=10.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    draw_channel_bars(ix1, iy1 + 6, iw1, 192, "激活 X（通道 c4 极度离群）", [2.5, 3.0, 2.2, 64.0, 2.8, 3.2], 74.0, "red", 3, "M_X = 64")
+    draw_channel_bars(ix1, iy1 + 210, iw1, 170, "权重 W（全通道平缓均匀）", [0.8, 0.9, 0.7, 1.0, 0.85, 0.9], 10.0, "indigo", 3, "M_W = 1")
+    c.text(ix1 + iw1 / 2.0, iy1 + 402, "痛点：激活尖峰把其余通道压成 0", size=10.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
 
     # ---------------- Col 2: Equivalent Diagonal Scaling Operator S^-1 / S ----------------
     c2_x = pad_x + c1_w + col_gap
     ix2, iy2, iw2, ih2 = c.card(
         c2_x, y_cur, c2_w, body_h,
-        header="(b) 等价对角迁移算子（数学恒等）",
+        header="(b) 等价对角迁移算子与平衡曲线",
         color="amber", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
     # Identity formula banner
-    c.rect(ix2, iy2 + 12, iw2, 66, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.5, rx=7)
-    c.text(ix2 + iw2 / 2.0, iy2 + 34, "Y = X · W = (X · S⁻¹)(S · W)", size=11.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(ix2 + iw2 / 2.0, iy2 + 58, "输出 Y 逐比特恒等 · 推理零额外开销", size=10.6, fill=PALETTE["ink_2"], anchor="middle")
+    c.rect(ix2, iy2 + 4, iw2, 46, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.4, rx=7)
+    c.text(ix2 + iw2 / 2.0, iy2 + 19, "Y = X · W = (X · S⁻¹)(S · W)", size=11.4, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text(ix2 + iw2 / 2.0, iy2 + 38, "输出逐元素恒等 · 推理零额外开销", size=10.5, fill=PALETTE["ink_2"], anchor="middle")
 
-    # Top migration arrow: X / s*
-    c.rect(ix2, iy2 + 100, iw2, 82, fill=SEMANTIC["red"]["tint"], stroke=SEMANTIC["red"]["border"], stroke_width=1.2, rx=7)
-    c.text(ix2 + iw2 / 2.0, iy2 + 124, "激活通道削峰：X̂_j = X_j / s*", size=11.2, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(ix2 + iw2 / 2.0, iy2 + 154, "64 ÷ 8 = 8（压降 8×，小通道复活）", size=10.8, fill=PALETTE["ink_2"], anchor="middle")
+    # Smooth scaling tradeoff curve plot: M_X(s) = 64/s vs M_W(s) = s on linear s in [1, 16]
+    plt_y = iy2 + 58.0
+    plt_h = 212.0
+    c.rect(ix2, plt_y, iw2, plt_h, fill=PALETTE["panel"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.2, rx=6)
+    c.text(ix2 + 10, plt_y + 15, "峰值平衡曲线（s ∈ [1, 16] 线性刻度）", size=10.6, fill=SEMANTIC["amber"]["dark"], weight=700)
 
-    # Center optimal s* card (AM-GM proof)
-    c.rect(ix2 + 18, iy2 + 200, iw2 - 36, 78, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.6, rx=7)
-    c.text(ix2 + iw2 / 2.0, iy2 + 226, "最优因子 s* = √(M_X / M_W)", size=11.4, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(ix2 + iw2 / 2.0, iy2 + 254, "s* = √(64 / 1) = 8  (AM-GM 极小)", size=10.8, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
+    px0 = ix2 + 38.0
+    px1 = ix2 + iw2 - 14.0
+    py_top = plt_y + 30.0
+    py_bot = plt_y + 176.0
 
-    # Bottom migration arrow: W * s*
-    c.rect(ix2, iy2 + 296, iw2, 82, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2, rx=7)
-    c.text(ix2 + iw2 / 2.0, iy2 + 320, "权重通道承接：Ŵ_j = s* · W_j", size=11.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
-    c.text(ix2 + iw2 / 2.0, iy2 + 350, "1 × 8 = 8（吸收难量化尖峰）", size=10.8, fill=PALETTE["ink_2"], anchor="middle")
+    def smx(s_val: float) -> float:
+        return px0 + ((s_val - 1.0) / 15.0) * (px1 - px0)
 
-    c.text(ix2 + iw2 / 2.0, iy2 + 398, "乘积守恒：M̂_X · M̂_W = 8 × 8 = 64", size=10.6, fill=PALETTE["ink_3"], weight=700, anchor="middle", mono=True)
+    def smy(m_val: float) -> float:
+        return py_bot - (m_val / 64.0) * (py_bot - py_top)
+
+    # Grid & ticks
+    for mv in (0, 16, 32, 48, 64):
+        yy = smy(float(mv))
+        c.line(px0, yy, px1, yy, stroke=PALETTE["grid"], stroke_width=0.9)
+        c.text(px0 - 6, yy, str(mv), size=10.5, fill=PALETTE["ink_3"], anchor="end", mono=True)
+    for sv in (1, 4, 8, 12, 16):
+        xx = smx(float(sv))
+        c.line(xx, py_top, xx, py_bot, stroke=PALETTE["grid"], stroke_width=0.9)
+        c.text(xx, py_bot + 13, str(sv), size=10.5, fill=SEMANTIC["green"]["dark"] if sv == 8 else PALETTE["ink_3"], weight=700 if sv == 8 else 400, anchor="middle", mono=True)
+
+    # Optimal vertical reference line at s* = 8
+    c.line(smx(8.0), py_top, smx(8.0), py_bot, stroke=SEMANTIC["green"]["fg"], stroke_width=1.3, dash="4,3")
+
+    # Axes
+    c.line(px0, py_top - 2, px0, py_bot, stroke=PALETTE["ink_2"], stroke_width=1.2)
+    c.line(px0, py_bot, px1 + 2, py_bot, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
+    c.text((px0 + px1) / 2.0, py_bot + 28, "缩放因子 s", size=10.5, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+
+    # Smooth curves: activation M_X / s = 64 / s (red) and weight M_W * s = s (indigo)
+    s_samples = [1.0 + 15.0 * i / 60.0 for i in range(61)]
+    pts_mx = [(smx(s_v), smy(64.0 / s_v)) for s_v in s_samples]
+    pts_mw = [(smx(s_v), smy(s_v)) for s_v in s_samples]
+    svg_polyline(c, pts_mx, stroke=SEMANTIC["red"]["fg"], stroke_width=2.3)
+    svg_polyline(c, pts_mw, stroke=SEMANTIC["indigo"]["fg"], stroke_width=2.2)
+
+    # Key points: start (1, 64), (1, 1) and optimal intersection (8, 8)
+    c.circle(smx(1.0), smy(64.0), 4.0, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
+    c.circle(smx(1.0), smy(1.0), 4.0, fill=SEMANTIC["indigo"]["fg"], stroke="#FFFFFF", stroke_width=1.2)
+    c.circle(smx(8.0), smy(8.0), 5.2, fill=SEMANTIC["green"]["fg"], stroke="#FFFFFF", stroke_width=1.5)
+
+    # Callout box in clean upper-right whitespace (s in [5.4, 15.6], M in [28, 61])
+    box_x = smx(5.6)
+    box_y = smy(61.0)
+    box_w = smx(15.7) - box_x
+    box_h = 74.0
+    c.rect(box_x, box_y, box_w, box_h, fill=PALETTE["surface"], stroke=SEMANTIC["green"]["border"], stroke_width=1.1, rx=5)
+    c.text(box_x + 8, box_y + 15, "— 激活峰值 64 / s", size=10.5, fill=SEMANTIC["red"]["dark"], weight=700)
+    c.text(box_x + 8, box_y + 35, "— 权重峰值 1 · s", size=10.5, fill=SEMANTIC["indigo"]["dark"], weight=700)
+    c.text(box_x + 8, box_y + 56, "谷底 s* = √64 = 8", size=10.5, fill=SEMANTIC["green"]["dark"], weight=700, mono=True)
+    # Leader line from optimal box to intersection (8, 8)
+    c.line(smx(8.0) + 18, box_y + box_h, smx(8.0) + 3, smy(8.0) - 5, stroke=SEMANTIC["green"]["fg"], stroke_width=1.2, dash="3,2")
+
+    # Energy-conserving arc migration card
+    mig_y = iy2 + 278.0
+    mig_h = 108.0
+    c.rect(ix2, mig_y, iw2, mig_h, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.2, rx=7)
+    c.text(ix2 + iw2 / 2.0, mig_y + 14, "能量守恒迁移弧线（M̂_X · M̂_W = 64）", size=10.6, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+
+    cap_w = 72.0
+    cap_h = 24.0
+    lx_cap = ix2 + 10.0
+    rx_cap = ix2 + iw2 - 10.0 - cap_w
+    y_top_cap = mig_y + 28.0
+    y_bot_cap = mig_y + 74.0
+    cx_m = ix2 + iw2 / 2.0
+
+    # Left capsules (before): X: 64, W: 1
+    c.rect(lx_cap, y_top_cap, cap_w, cap_h, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["fg"], stroke_width=1.2, rx=5)
+    c.text(lx_cap + cap_w / 2.0, y_top_cap + cap_h / 2.0, "X: 64", size=10.5, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    c.rect(lx_cap, y_bot_cap, cap_w, cap_h, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.2, rx=5)
+    c.text(lx_cap + cap_w / 2.0, y_bot_cap + cap_h / 2.0, "W: 1", size=10.5, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True)
+
+    # Right capsules (after): X_hat: 8, W_hat: 8
+    c.rect(rx_cap, y_top_cap, cap_w, cap_h, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.2, rx=5)
+    c.text(rx_cap + cap_w / 2.0, y_top_cap + cap_h / 2.0, "X̂: 8", size=10.5, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
+    c.rect(rx_cap, y_bot_cap, cap_w, cap_h, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.2, rx=5)
+    c.text(rx_cap + cap_w / 2.0, y_bot_cap + cap_h / 2.0, "Ŵ: 8", size=10.5, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
+
+    # Curved migration arrows: top flattens downward (÷8), bottom lifts upward (×8)
+    ax0 = lx_cap + cap_w + 4.0
+    ax1 = rx_cap - 4.0
+    y_top_arc = y_top_cap + 10.0
+    y_bot_arc = y_bot_cap + 14.0
+    c.path(
+        f"M {_fmt(ax0)} {_fmt(y_top_arc)} Q {_fmt(cx_m)} {_fmt(y_top_arc + 14.0)} {_fmt(ax1)} {_fmt(y_top_arc)}",
+        fill="none", stroke=SEMANTIC["red"]["fg"], stroke_width=2.0, arrow_end="red",
+        bounds=(ax0, y_top_arc, ax1, y_top_arc + 14.0),
+    )
+    c.text(cx_m, y_top_arc - 6.0, "÷ 8 压平", size=10.5, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+
+    c.path(
+        f"M {_fmt(ax0)} {_fmt(y_bot_arc)} Q {_fmt(cx_m)} {_fmt(y_bot_arc - 14.0)} {_fmt(ax1)} {_fmt(y_bot_arc)}",
+        fill="none", stroke=SEMANTIC["indigo"]["fg"], stroke_width=2.0, arrow_end="indigo",
+        bounds=(ax0, y_bot_arc - 14.0, ax1, y_bot_arc),
+    )
+    c.text(cx_m, y_bot_arc + 6.0, "× 8 抬升", size=10.5, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+
+    # Vertical energy transfer bridge linking flattened peak -> lifted weight
+    mid_y = (y_top_arc + y_bot_arc) / 2.0
+    c.line(cx_m, y_top_arc + 8.0, cx_m, y_bot_arc - 8.0, stroke=SEMANTIC["amber"]["fg"], stroke_width=1.6, dash="3,2", arrow_end="amber")
+    c.rect(cx_m - 30.0, mid_y - 9.0, 60.0, 18.0, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.1, rx=4)
+    c.text(cx_m, mid_y, "s* = 8", size=10.5, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+
+    c.text(ix2 + iw2 / 2.0, iy2 + 402, "AM-GM 最优：双侧最坏量程同降至 8", size=10.8, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
 
     # ---------------- Col 3: Post-Smoothing Balanced Channels (8 / 8) ----------------
     c3_x = c2_x + c2_w + col_gap
@@ -907,9 +1003,15 @@ def build_ch23_smoothquant_migration() -> tuple[str, SvgCanvas]:
         header="(c) 迁移后：双侧均衡皆易量化",
         color="green", fill=PALETTE["surface"], header_h=32.0, header_size=11.6,
     )
-    draw_channel_bars(ix3, iy3 + 6, iw3, 188, "平滑激活 X̂（峰值骤降 8×）", [2.5, 3.0, 2.2, 8.0, 2.8, 3.2], 12.0, "green", 3, "M̂_X = 8")
-    draw_channel_bars(ix3, iy3 + 208, iw3, 162, "平滑权重 Ŵ（仍在舒适区）", [0.8, 0.9, 0.7, 8.0, 0.85, 0.9], 12.0, "teal", 3, "M̂_W = 8")
-    c.text(ix3 + iw3 / 2.0, iy3 + 392, "收益：W8A8 / W4A8 稳定免掉点", size=10.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    draw_channel_bars(ix3, iy3 + 6, iw3, 192, "平滑激活 X̂（峰值骤降 8×）", [2.5, 3.0, 2.2, 8.0, 2.8, 3.2], 12.0, "green", 3, "M̂_X = 8")
+    draw_channel_bars(ix3, iy3 + 210, iw3, 170, "平滑权重 Ŵ（仍在舒适区）", [0.8, 0.9, 0.7, 8.0, 0.85, 0.9], 12.0, "teal", 3, "M̂_W = 8")
+    c.text(ix3 + iw3 / 2.0, iy3 + 402, "收益：W8A8 / W4A8 稳定免掉点", size=10.8, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+
+    # Inter-column flow arrows bridging (a) -> (b) -> (c)
+    c.line(pad_x + c1_w + 2.0, iy1 + 102.0, c2_x - 2.0, iy1 + 102.0, stroke=SEMANTIC["red"]["fg"], stroke_width=2.0, arrow_end="red")
+    c.line(pad_x + c1_w + 2.0, iy1 + 295.0, c2_x - 2.0, iy1 + 295.0, stroke=SEMANTIC["indigo"]["fg"], stroke_width=2.0, arrow_end="indigo")
+    c.line(c2_x + c2_w + 2.0, iy1 + 102.0, c3_x - 2.0, iy1 + 102.0, stroke=SEMANTIC["green"]["fg"], stroke_width=2.0, arrow_end="green")
+    c.line(c2_x + c2_w + 2.0, iy1 + 295.0, c3_x - 2.0, iy1 + 295.0, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.0, arrow_end="teal")
 
     c.draw_footer(footer, y_cur + body_h + 14.0, pad_x=pad_x, color="teal")
     return c.to_svg(), c

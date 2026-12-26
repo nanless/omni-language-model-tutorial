@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 651" width="1140" height="651" role="img" aria-label="Three Core Online Audio RL Mechanisms: GRPO Advantage, Ratio Clipping &amp; DiffRO Straight-Through (Ch13)">
-  <title>Three Core Online Audio RL Mechanisms: GRPO Advantage, Ratio Clipping &amp; DiffRO Straight-Through (Ch13)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 638" width="1140" height="638" role="img" aria-label="Audio Online RL: GRPO Group-Relative Advantage, Ratio Clipping &amp; DiffRO">
+  <title>Audio Online RL: GRPO Group-Relative Advantage, Ratio Clipping &amp; DiffRO</title>
   <desc>Three panels link critic-free group advantage (G=4), 1 ± ε trust clipping, and Gumbel-ST gradient bypass with continuous flow RL</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -28,9 +28,9 @@
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
     </marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="649.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="1138.5" height="636.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Three Core Online Audio RL Mechanisms: GRPO Advantage, Ratio Clipping &amp; DiffRO Straight-Through (Ch13)</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Audio Online RL: GRPO Group-Relative Advantage, Ratio Clipping &amp; DiffRO</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Three panels link critic-free group advantage (G=4), 1 ± ε trust clipping, and Gumbel-ST gradient bypass with continuous flow RL</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="354.67" height="486" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
@@ -114,9 +114,9 @@
   <text x="940.67" y="131" font-size="10" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">y_ST = y_hard + y_soft − sg(y_soft)</text>
   <rect x="775.33" y="146" width="330.67" height="196" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <rect x="785.33" y="158" width="185.17" height="40" fill="#E6F4F5" rx="5" stroke="#0F6A73" stroke-width="1.25" />
-  <text x="877.92" y="178" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="877.92" dy="0">1. Policy π_θ emits logits</tspan></text>
+  <text x="877.92" y="178" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="877.92" dy="0">1. Policy π_θ outputs logits</tspan></text>
   <rect x="785.33" y="222" width="185.17" height="42" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.25" />
-  <text x="877.92" y="243" font-size="9.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="877.92" dy="0">2. Hard sample y_hard (non-diff)</tspan></text>
+  <text x="877.92" y="243" font-size="9.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="877.92" dy="0">2. Hard sample y_hard (non-diff.)</tspan></text>
   <rect x="785.33" y="288" width="185.17" height="40" fill="#F0EEF9" rx="5" stroke="#5B4B9A" stroke-width="1.25" />
   <text x="877.92" y="308" font-size="9.6" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="877.92" dy="0">3. Frozen MTR (ASR / SER)</tspan></text>
   <line x1="877.92" y1="198" x2="877.92" y2="220" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-ink)" />
@@ -132,12 +132,12 @@
   <rect x="776.33" y="355" width="328.67" height="25" fill="#E7F4EE" rx="5" />
   <text x="940.67" y="367.5" font-size="10" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Continuous Flow / Diffusion RL Routes</text>
   <text x="785.33" y="394" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• FlowTTS-GRPO (ODE → SDE):</text>
-  <text x="785.33" y="411.8" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="785.33" dy="0">Rewrites ODE as reverse SDE to unlock step log-probs &amp; group search.</tspan></text>
+  <text x="785.33" y="411.8" font-size="9.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="785.33" dy="0">Reverse SDE unlocks step log-probs &amp; group search.</tspan></text>
   <text x="785.33" y="433.6" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• DiffusionNFT (Forward-Noise Finetuning):</text>
   <text x="785.33" y="451.4" font-size="9.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="785.33" dy="0">Skips reverse-trajectory likelihood; optimizes velocity field directly.</tspan></text>
   <rect x="858.86" y="539.1" width="163.61" height="17.8" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1" />
-  <text x="940.67" y="548" font-size="8.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Differentiable Bypass + Flow-Native RL</text>
-  <rect x="22" y="580" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
-  <rect x="22" y="580" width="4.5" height="49" fill="#0F6A73" rx="2" />
-  <text x="37" y="596.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Route split: GRPO + 1±ε clip (DAPO/SAPO) for black-box metrics; DiffRO ST (T_g=0.5-1.0) for frozen differentiable MTR; FlowTTS-GRPO or DiffusionNFT for continuous flow.</tspan></text>
+  <text x="940.67" y="548" font-size="8.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Differentiable Bypass + Flow-Native RL</text>
+  <rect x="22" y="580" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="580" width="4.5" height="34" fill="#0F6A73" rx="2" />
+  <text x="37" y="597" font-size="10.45" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Route division: use GRPO with 1±ε clipping for black-box metrics, DiffRO straight-through gradients for differentiable rewards, and FlowTTS-GRPO or DiffusionNFT for continuous flow models.</tspan></text>
 </svg>

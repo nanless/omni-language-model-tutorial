@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点（Ch12 §12.1）">
-  <title>文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点（Ch12 §12.1）</title>
-  <desc>左栏严格按式 (12-5) 绘制双模态准确率与调和均值曲线（最优膝点 ρ* = 0.55）；右栏定位五道防线在训练流中的精准层级</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点">
+  <title>文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点</title>
+  <desc>左栏按文本回放动力学绘制双模态准确率与调和均值曲线（最优膝点 ρ* = 0.55）；右栏标出五道防线在训练流中的落点</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -14,8 +14,8 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="624.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点（Ch12 §12.1）</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏严格按式 (12-5) 绘制双模态准确率与调和均值曲线（最优膝点 ρ* = 0.55）；右栏定位五道防线在训练流中的精准层级</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">文本回放防遗忘 ODE 帕累托膝点与五大反遗忘防线架构落点</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏按文本回放动力学绘制双模态准确率与调和均值曲线（最优膝点 ρ* = 0.55）；右栏标出五道防线在训练流中的落点</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="576" height="472" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="81" width="574" height="32" fill="#0F6A73" rx="6"/>
@@ -99,5 +99,5 @@
   <text x="778" y="515" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">阻断高频声学码本梯度反向冲刷 LLM</text>
   <rect x="22" y="566" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="22" y="566" width="4.5" height="34" fill="#0F6A73" rx="2"/>
-  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">工程选型：保护纯文本首选 MoLoRA 或自生成 KL 蒸馏（纯文本保持 1.000）；全参深度续训须保持约 50%–55% 纯文本回放并配 Thinker–Talker 解耦。</tspan></text>
+  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">纯音频续训易跌入语言遗忘悬崖，全参训练需在 ρ ≈ 0.50–0.55 回放膝点配双脑解耦，或以 MoLoRA 与 KL 蒸馏锁定文本能力。</tspan></text>
 </svg>

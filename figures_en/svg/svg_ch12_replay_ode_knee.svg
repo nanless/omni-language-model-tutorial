@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="Text Replay Anti-Forgetting ODE Pareto Knee &amp; Five Defenses Map (Ch12 §12.1)">
-  <title>Text Replay Anti-Forgetting ODE Pareto Knee &amp; Five Defenses Map (Ch12 §12.1)</title>
-  <desc>Left plots exact Eq. (12-5) bimodal accuracy &amp; harmonic mean (knee ρ* = 0.55); right maps five anti-forgetting defenses across training layers</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="Text-Replay Anti-Forgetting ODE Pareto Knee and Five-Defense Architecture Placement">
+  <title>Text-Replay Anti-Forgetting ODE Pareto Knee and Five-Defense Architecture Placement</title>
+  <desc>Left: text-replay dynamics plotting bimodal accuracy and harmonic mean (optimal knee ρ* = 0.55); right: placement of five anti-forgetting defenses in the training pipeline</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -30,8 +30,8 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="624.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Text Replay Anti-Forgetting ODE Pareto Knee &amp; Five Defenses Map (Ch12 §12.1)</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left plots exact Eq. (12-5) bimodal accuracy &amp; harmonic mean (knee ρ* = 0.55); right maps five anti-forgetting defenses across training layers</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Text-Replay Anti-Forgetting ODE Pareto Knee and Five-Defense Architecture Placement</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: text-replay dynamics plotting bimodal accuracy and harmonic mean (optimal knee ρ* = 0.55); right: placement of five anti-forgetting defenses in the training pipeline</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="576" height="472" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="574" height="32" fill="#0F6A73" rx="6" />
@@ -115,5 +115,5 @@
   <text x="778" y="515" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Blocks acoustic gradients from eroding LLM core</text>
   <rect x="22" y="566" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
   <rect x="22" y="566" width="4.5" height="34" fill="#0F6A73" rx="2" />
-  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Selection: Use MoLoRA or self-generated KL distillation for zero text loss (1.000); full-parameter continual training needs 50%-55% text replay plus Thinker-Talker decoupling.</tspan></text>
+  <text x="37" y="583" font-size="10.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Audio-only continual training risks a language-forgetting cliff; full fine-tuning pairs the ρ ≈ 0.50–0.55 replay knee with dual-brain decoupling, or uses MoLoRA and KL distillation to lock text capability.</tspan></text>
 </svg>

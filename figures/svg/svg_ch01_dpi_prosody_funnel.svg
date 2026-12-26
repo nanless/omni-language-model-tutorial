@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息（Ch01 §1.4.3）">
-  <title>数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息（Ch01 §1.4.3）</title>
-  <desc>马尔可夫链 Y → X → Ŵ 中，ASR 纯文本窄缝强制截断语调、重音与叹息，导致互信息单调下降 I(Y; Ŵ) ≤ I(Y; X)</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息">
+  <title>数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息</title>
+  <desc>马尔可夫链 Y → X → Ŵ 中，ASR 纯文本窄缝截断语调、重音与叹息，导致互信息单调下降 I(Y; Ŵ) ≤ I(Y; X)</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -14,8 +14,8 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="624.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息（Ch01 §1.4.3）</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">马尔可夫链 Y → X → Ŵ 中，ASR 纯文本窄缝强制截断语调、重音与叹息，导致互信息单调下降 I(Y; Ŵ) ≤ I(Y; X)</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">数据处理不等式三阶段漏斗：为何 0% 词错率仍会蒸发 81% 意图信息</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">马尔可夫链 Y → X → Ŵ 中，ASR 纯文本窄缝截断语调、重音与叹息，导致互信息单调下降 I(Y; Ŵ) ≤ I(Y; X)</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="1096" height="310" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="81" width="1094" height="32" fill="#0F6A73" rx="6"/>
@@ -69,5 +69,5 @@
   <text x="452.43" y="519" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.189 bit · 仅留 18.9% · 准确率封顶 75%</text>
   <rect x="22" y="566" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="22" y="566" width="4.5" height="34" fill="#0F6A73" rx="2"/>
-  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">核心法则：经文字窄缝丢失的韵律信息不可被下游 LLM 凭空恢复；消除语音税必须端到端直读完整声波表征 X。</tspan></text>
+  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">经过纯文本窄缝丢失的语调与情绪无法被下游模型凭空恢复，端到端直读声学表征 X 才能保住完整意图。</tspan></text>
 </svg>

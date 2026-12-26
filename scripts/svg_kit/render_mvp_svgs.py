@@ -26,18 +26,13 @@ from scripts.svg_kit.layouts import (
     CompareSplit,
     GraphEdge,
     GraphNode,
-    LayerStack,
-    MatrixCell,
-    MatrixGrid,
     NodeGraph,
     PipelineFlow,
     PipelineStage,
-    StackLayer,
     SvgCanvas,
-    TimelineMarker,
-    TimelineTrack,
-    TimelineTracks,
-    TrackSegment,
+    _fmt,
+    color_token,
+    estimate_text_width,
     svg_badge,
     svg_bars,
     svg_grid_cells,
@@ -183,7 +178,7 @@ def build_overview_roadmap() -> tuple[str, SvgCanvas]:
             "③ 理解、双工与对齐 (Ch07–13)",
             "④ 部署、门禁与前沿 (Ch14–20)",
         ],
-        subtitle="四列知识流严格按零先用后定义推进；配合 00a 15 分钟入门实验与附录 A–C 随时按需查表",
+        subtitle="四列知识流按零先用后定义推进，配合入门实验与附录按需查表",
         legend=[
             ("信号与表征", "teal"),
             ("编解码与主干", "amber"),
@@ -192,10 +187,10 @@ def build_overview_roadmap() -> tuple[str, SvgCanvas]:
             ("对齐与安全门禁", "red"),
         ],
         footer=(
-            "Track A · 周末速览与工程选型（6～8 小时）：00a → 第 0 章 1A → 第 1、9～10、11.2、14.2～14.3、15 章\n"
-            "Track B · 零基础核心主线（约 6 周）：00a → 第 0～16 章（首遍跳过进阶与证明）→ HB-07 端到端实战\n"
-            "Track C · DSP / LLM 精准直通（2～4 周）：直攻第 3、5～6、9～14 章（DSP 补 Ch18 · LLM 补 Ch1–2）→ HB-07\n"
-            "Track D · 前沿深研与全栈复现（10～14 周）：Track B ＋ 进阶节 ＋ 附录 C ＋ 第 17～20 章 ＋ HB-00～07"
+            "Track A 速览选型（6～8h）：入门实验 → 第 0–1、9–10、14–15 章  |  "
+            "Track B 零基础主线（约 6 周）：第 0–16 章 → 端到端实战\n"
+            "Track C DSP/LLM 直通（2～4 周）：第 3、5–6、9–14 章按背景补缺  |  "
+            "Track D 全栈深研（10～14 周）：Track B ＋ 进阶与第 17–20 章"
         ),
         footer_color="teal",
         width=1140.0,
@@ -265,7 +260,7 @@ def _glyph_vocoder_out(c: SvgCanvas, x: float, y: float, w: float, h: float) -> 
     c.rect(x + 8, bar_y, (w - 16) * 0.28, 10, fill=SEMANTIC["green"]["fg"], rx=2.5)
     c.text(x + 8 + (w - 16) * 0.31, bar_y + 5, "320 ms 全双工", size=8.8, fill=SEMANTIC["green"]["dark"], weight=700)
     c.rect(x + 8, bar_y + 14, w - 16, 8, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["border"], stroke_width=0.9, rx=2)
-    c.text(x + w / 2.0, bar_y + 18, "级联 1150 ms", size=8.2, fill=SEMANTIC["red"]["dark"], anchor="middle")
+    c.text(x + w / 2.0, bar_y + 18, "级联 1150 ms", size=8.6, fill=SEMANTIC["red"]["dark"], anchor="middle")
 
 
 def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
@@ -278,7 +273,7 @@ def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
             arrow_label="分帧",
             glyph_fn=_glyph_wave_sample,
             glyph_h=82.0,
-            phase="声学前端域 (Ch00 / Ch02)",
+            phase="声学前端域",
         ),
         PipelineStage(
             "② 帧特征与降采样",
@@ -288,7 +283,7 @@ def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
             arrow_label="量化",
             glyph_fn=_glyph_mel_frames,
             glyph_h=82.0,
-            phase="声学前端域 (Ch00 / Ch02)",
+            phase="声学前端域",
         ),
         PipelineStage(
             "③ 神经离散 Token",
@@ -298,7 +293,7 @@ def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
             arrow_label="建模",
             glyph_fn=_glyph_rvq_tokens,
             glyph_h=82.0,
-            phase="编解码与主干域 (Ch03 / Ch06)",
+            phase="编解码与主干域",
         ),
         PipelineStage(
             "④ 全模态 LM 推理",
@@ -308,7 +303,7 @@ def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
             arrow_label="还原",
             glyph_fn=_glyph_lm_stream,
             glyph_h=82.0,
-            phase="编解码与主干域 (Ch03 / Ch06)",
+            phase="编解码与主干域",
         ),
         PipelineStage(
             "⑤ 流式语音输出",
@@ -317,14 +312,14 @@ def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
             color="green",
             glyph_fn=_glyph_vocoder_out,
             glyph_h=82.0,
-            phase="实时交互域 (Ch09)",
+            phase="实时交互域",
         ),
     ]
     layout = PipelineFlow(
-        "声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线",
+        "声音怎样变成大模型的 Token 并说出口：快速上手全景流水线",
         stages,
-        subtitle="对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联全书从波形采样、离散压缩到低延迟发声的主干路径",
-        footer="动手观察锚点：先运行 00a 纯 NumPy 脚本（--q-max 1）对比 Q=8 → Q=1（1.20 → 0.15 kbps）的 Log-Mel 重建 SNR 暴跌（15.19 → 6.86 dB），再打开浏览器 Lab 1 亲耳听清“语义尚存但音色变闷”。",
+        subtitle="对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联波形采样、离散压缩到低延迟发声的主干路径",
+        footer="实验洞察：将残差级数从 Q=8 降至 Q=1（1.20 → 0.15 kbps），Log-Mel 重建 SNR 由 15.19 跌至 6.86 dB——语义尚存但音色明显发闷。",
         footer_color="green",
         width=1140.0,
         gap=28.0,
@@ -460,10 +455,10 @@ def build_ch00_quant_clipping() -> tuple[str, SvgCanvas]:
         ),
     ]
     layout = CompareSplit(
-        "图 168 · 声波均匀量化台阶、±Δ/2 锯齿误差与过载削波对比（Ch00 §0.1.2）",
+        "声波均匀量化台阶、±Δ/2 锯齿误差与过载削波对比",
         cols,
         subtitle="为什么 16-bit 录音既要足够位深压低本底台阶噪声，又不能把音量推满到 0 dBFS？三栏几何一眼看透",
-        footer="公式速记：满幅正弦波 SQNR = 6.02·B + 1.76 dB；若考虑人声波峰因数 CF ≈ 12 dB（较正弦 3 dB 高 9 dB），有效动态范围须预留对应净空。",
+        footer="核心公式：满幅正弦波 SQNR = 6.02·B + 1.76 dB；真实人声波峰因数约 12–15 dB，录音须预留净空防削波。",
         footer_color="teal",
         width=1140.0,
     )
@@ -573,10 +568,10 @@ def build_ch00_softmax_kl() -> tuple[str, SvgCanvas]:
         ),
     ]
     layout = PipelineFlow(
-        "图 169 · 从余弦打分到稳定 Softmax 与非对称 KL 散度一图通（Ch00 §0.1.3–0.1.4）",
+        "从余弦打分到稳定 Softmax 与非对称 KL 散度一图通",
         stages,
         subtitle="三步打通大模型最核心的概率链条：向量相似度 → 温度控制概率分布 → 为什么 SFT 容易音色发闷而 RL 能锐化清晰度",
-        footer="直觉锚点：语音同一句话有多种合法韵律（双峰 P）；仅用前向 KL / MSE 拟合易在两峰之间吐出“模糊平均音”，而反向 KL / 扩散流匹配能精准落入单峰。",
+        footer="核心直觉：多韵律语音分布呈双峰，前向 KL 易跨谷摊平导致音色发闷，反向 KL 与流匹配可锁定清晰单峰。",
         footer_color="indigo",
         width=1140.0,
         gap=32.0,
@@ -585,449 +580,1047 @@ def build_ch00_softmax_kl() -> tuple[str, SvgCanvas]:
 
 
 # ---------------------------------------------------------------------------
-# 5. figures/svg/svg_ch03_vq_rvq_fsq.svg — VQ vs RVQ vs FSQ vs Voxtral Hybrid
+# 5. figures/svg/svg_ch03_vq_rvq_fsq.svg — VQ vs RVQ vs FSQ vs Hybrid VQ+FSQ
 # ---------------------------------------------------------------------------
 
-def _glyph_vq(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
-    cx, cy = x + w * 0.50, y + h * 0.52
-    # Voronoi-like region lines
-    c.line(x + 12, cy + 4, x + w - 12, cy - 10, stroke=PALETTE["line"], stroke_width=1.0, dash="3,3")
-    c.line(cx - 4, y + 10, cx + 10, y + h - 10, stroke=PALETTE["line"], stroke_width=1.0, dash="3,3")
-    # Centroids
-    pts = [(x + w * 0.25, y + h * 0.30), (x + w * 0.72, y + h * 0.28), (x + w * 0.28, y + h * 0.74), (x + w * 0.75, y + h * 0.72)]
-    for i, (px, py) in enumerate(pts):
-        is_dead = i == 3
-        c.circle(px, py, 5.0, fill=PALETTE["line"] if is_dead else SEMANTIC["amber"]["soft"],
-                 stroke=PALETTE["muted"] if is_dead else SEMANTIC["amber"]["fg"], stroke_width=1.4)
-    # Input vector z_e snapping to nearest centroid
-    zx, zy = x + w * 0.56, y + h * 0.36
-    c.circle(zx, zy, 3.8, fill=SEMANTIC["red"]["fg"])
-    c.line(zx, zy, pts[1][0] - 5, pts[1][1] + 2, stroke=SEMANTIC["red"]["fg"], stroke_width=1.5, arrow_end="red")
-    c.text(zx - 6, zy + 11, "z_e", size=9.2, fill=SEMANTIC["red"]["dark"], weight=700, mono=True)
-    c.text(pts[3][0], pts[3][1] + 13, "死码", size=8.6, fill=PALETTE["muted"], anchor="middle")
+def _draw_vq_panel(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
+    """Column 1: Single-codebook VQ with Voronoi polygon cells and nearest-neighbor snap."""
+    # Coordinate backdrop
+    c.rect(x, y, w, h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
+    # 6 Voronoi vertices & polygon partitions covering [x+6, x+w-6] x [y+24, y+h-10]
+    x0, x1 = x + 6.0, x + w - 6.0
+    y0, y1 = y + 24.0, y + h - 10.0
+    pw, ph = x1 - x0, y1 - y0
+
+    # Key internal Voronoi junctions
+    j1 = (x0 + pw * 0.44, y0 + ph * 0.36)
+    j2 = (x0 + pw * 0.62, y0 + ph * 0.56)
+    j3 = (x0 + pw * 0.36, y0 + ph * 0.68)
+
+    # Highlighted hit Voronoi polygon (top-right cell)
+    hit_poly = [
+        (x0 + pw * 0.48, y0),
+        (x1, y0),
+        (x1, y0 + ph * 0.54),
+        j2,
+        j1,
+    ]
+    d_hit = "M " + " L ".join(f"{_fmt(px)} {_fmt(py)}" for px, py in hit_poly) + " Z"
+    c.path(d_hit, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.0, opacity=0.75, bounds=(x0, y0, x1, y1))
+
+    # Voronoi partition edges
+    edges_v = [
+        ((x0 + pw * 0.48, y0), j1),
+        ((x0, y0 + ph * 0.42), j1),
+        (j1, j2),
+        (j2, (x1, y0 + ph * 0.54)),
+        (j1, j3),
+        (j3, (x0, y0 + ph * 0.74)),
+        (j3, (x0 + pw * 0.42, y1)),
+        (j2, (x0 + pw * 0.68, y1)),
+    ]
+    d_edges = " ".join(
+        f"M {_fmt(a[0])} {_fmt(a[1])} L {_fmt(b[0])} {_fmt(b[1])}" for a, b in edges_v
+    )
+    c.path(d_edges, stroke=PALETTE["line_strong"], stroke_width=1.1, dash="4,3", bounds=(x0, y0, x1, y1))
+
+    # Centroids (5 active amber + 1 dead grey)
+    centroids = [
+        (x0 + pw * 0.22, y0 + ph * 0.20, False),
+        (x0 + pw * 0.76, y0 + ph * 0.27, False),  # target hit centroid
+        (x0 + pw * 0.18, y0 + ph * 0.56, False),
+        (x0 + pw * 0.52, y0 + ph * 0.80, False),
+        (x0 + pw * 0.18, y0 + ph * 0.86, False),
+        (x0 + pw * 0.83, y0 + ph * 0.78, True),   # dead code
+    ]
+    for idx, (px, py, is_dead) in enumerate(centroids):
+        if is_dead:
+            c.circle(px, py, 5.5, fill=PALETTE["surface"], stroke=PALETTE["muted"], stroke_width=1.3)
+            c.text(px, py + 14.0, "死码", size=9.0, fill=PALETTE["muted"], anchor="middle")
+        else:
+            is_hit = idx == 1
+            c.circle(
+                px, py, 6.2 if is_hit else 4.6,
+                fill=SEMANTIC["amber"]["fg"] if is_hit else SEMANTIC["amber"]["soft"],
+                stroke=SEMANTIC["amber"]["fg"], stroke_width=1.4,
+            )
+
+    # Input vector z_e snapping along curved vector arrow to nearest centroid e_k
+    zx, zy = x0 + pw * 0.56, y0 + ph * 0.42
+    tx, ty = centroids[1][0], centroids[1][1]
+    c.circle(zx, zy, 4.4, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.0)
+    ctrl_x, ctrl_y = (zx + tx) / 2.0 - 6.0, (zy + ty) / 2.0 - 14.0
+    c.path(
+        f"M {_fmt(zx + 3)} {_fmt(zy - 3)} Q {_fmt(ctrl_x)} {_fmt(ctrl_y)}, {_fmt(tx - 6)} {_fmt(ty + 4)}",
+        stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, arrow_end="red",
+        bounds=(min(zx, tx), min(zy, ty) - 14, max(zx, tx), max(zy, ty)),
+    )
+    c.text(zx - 10, zy + 11, "z_e", size=9.6, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+    c.text(tx + 14, ty + 1, "e_k", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="start", mono=True, math_sub_sup=True)
+    c.text(x + w / 2.0, y + 12, "argmin ||z_e - e_k||", size=9.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
 
 
-def _glyph_rvq(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
-    p0 = (x + 18, y + h - 18)
+def _draw_rvq_panel(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
+    """Column 2: Residual VQ with cascading residual vectors, shrinking error rings, and semantic/acoustic strip."""
+    c.rect(x, y, w, h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
+    c.text(x + w / 2.0, y + 12, "z ≈ q_1 + q_2 + … + q_Q", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+
+    # Vector cascade space
+    p0 = (x + 22.0, y + h - 52.0)
     p1 = (x + w * 0.54, y + h * 0.44)
-    p2 = (x + w * 0.76, y + h * 0.26)
-    p3 = (x + w * 0.84, y + h * 0.20)
-    c.line(p0[0], p0[1], p1[0], p1[1], stroke=SEMANTIC["teal"]["fg"], stroke_width=2.2, arrow_end="teal")
-    c.line(p1[0], p1[1], p2[0], p2[1], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.9, arrow_end="amber")
-    c.line(p2[0], p2[1], p3[0], p3[1], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.7, arrow_end="indigo")
-    c.circle(p3[0] + 4, p3[1] - 2, 3.8, fill=SEMANTIC["red"]["fg"])
-    c.text(x + w * 0.42, y + h * 0.78, "q=1 粗语义", size=9.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
-    c.text(x + w * 0.44, y + h * 0.24, "q=2 残差", size=9.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(x + w * 0.88, y + h * 0.50, "q=3..Q 细声学", size=8.6, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="end")
+    p2 = (x + w * 0.74, y + h * 0.28)
+    p3 = (x + w * 0.84, y + h * 0.22)
+    target = (x + w * 0.87, y + h * 0.19)
+
+    # Faint dashed direct vector 0 -> z
+    c.line(p0[0], p0[1], target[0], target[1], stroke=PALETTE["line_strong"], stroke_width=1.1, dash="4,3")
+
+    # Shrinking residual error circles centered at target (drawn via smooth Bezier/arc paths)
+    for rad, col_key in [(math.hypot(target[0] - p1[0], target[1] - p1[1]), "teal"),
+                         (math.hypot(target[0] - p2[0], target[1] - p2[1]), "amber")]:
+        pts_ring = []
+        for k in range(37):
+            ang = 2.0 * math.pi * k / 36.0
+            rx = target[0] + rad * math.cos(ang)
+            ry = target[1] + rad * math.sin(ang)
+            if x + 6 <= rx <= x + w - 6 and y + 22 <= ry <= y + h - 38:
+                pts_ring.append((rx, ry))
+            elif pts_ring:
+                svg_polyline(c, pts_ring, stroke=SEMANTIC[col_key]["border"], stroke_width=1.0, dash="3,3")
+                pts_ring = []
+        if len(pts_ring) >= 2:
+            svg_polyline(c, pts_ring, stroke=SEMANTIC[col_key]["border"], stroke_width=1.0, dash="3,3")
+
+    # Cascading residual vectors
+    c.circle(p0[0], p0[1], 3.2, fill=PALETTE["ink_3"])
+    c.line(p0[0], p0[1], p1[0] - 2, p1[1] + 2, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.4, arrow_end="teal")
+    c.line(p1[0], p1[1], p2[0] - 2, p2[1] + 2, stroke=SEMANTIC["amber"]["fg"], stroke_width=2.0, arrow_end="amber")
+    c.line(p2[0], p2[1], p3[0] - 1, p3[1] + 1, stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.8, arrow_end="indigo")
+    c.circle(target[0], target[1], 4.5, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.0)
+
+    c.text(p0[0] + 10, p0[1] + 10, "0", size=9.0, fill=PALETTE["ink_3"], mono=True)
+    c.text(target[0] + 2, target[1] - 11, "z", size=9.8, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    c.text((p0[0] + p1[0]) / 2.0 - 16, (p0[1] + p1[1]) / 2.0 - 10, "q_1 语义", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
+    c.text((p1[0] + p2[0]) / 2.0 - 18, (p1[1] + p2[1]) / 2.0 - 12, "r_1", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+    c.text(p2[0] + 16, p2[1] + 12, "r_2", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="start", mono=True, math_sub_sup=True)
+
+    # Bottom semantic / acoustic layering strip
+    sy = y + h - 28.0
+    sw = w - 16.0
+    c.rect(x + 8, sy, sw * 0.34, 20.0, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.1, rx=3.5)
+    c.text(x + 8 + sw * 0.17, sy + 10.0, "Q1 语义", size=9.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    c.rect(x + 8 + sw * 0.36, sy, sw * 0.64, 20.0, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.1, rx=3.5)
+    c.text(x + 8 + sw * 0.68, sy + 10.0, "Q2…Q 细声学残差", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
 
 
-def _glyph_fsq(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
-    # 5x3 regular lattice (implicit Cartesian grid, zero codebook table)
-    gx0, gy0 = x + 22, y + 18
-    dx = (w - 44) / 4.0
-    dy = (h - 38) / 2.0
+def _draw_fsq_panel(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
+    """Column 3: Implicit Grid FSQ with tanh compression curve + 5x3 integer lattice."""
+    c.rect(x, y, w, h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
+    c.text(x + w / 2.0, y + 12, "round(tanh(z)) 隐式格点", size=9.5, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
+
+    # Top sub-plot: smooth tanh(z) S-curve bounding (-inf, +inf) -> [-1, 1]
+    tx0, tx1 = x + 16.0, x + w - 16.0
+    ty0, ty1 = y + 24.0, y + 76.0
+    tmid = (ty0 + ty1) / 2.0
+    tamp = (ty1 - ty0) * 0.40
+    c.line(tx0, tmid, tx1, tmid, stroke=PALETTE["line_strong"], stroke_width=0.9)
+    c.line((tx0 + tx1) / 2.0, ty0, (tx0 + tx1) / 2.0, ty1, stroke=PALETTE["line"], stroke_width=0.9)
+    c.line(tx0, tmid - tamp, tx1, tmid - tamp, stroke=SEMANTIC["red"]["border"], stroke_width=0.9, dash="3,3")
+    c.line(tx0, tmid + tamp, tx1, tmid + tamp, stroke=SEMANTIC["red"]["border"], stroke_width=0.9, dash="3,3")
+    pts_tanh = []
+    for i in range(49):
+        u = i / 48.0
+        zv = -3.4 + 6.8 * u
+        pts_tanh.append((tx0 + u * (tx1 - tx0), tmid - tamp * math.tanh(zv)))
+    svg_polyline(c, pts_tanh, stroke=SEMANTIC["green"]["fg"], stroke_width=2.0)
+    c.text(tx1 - 2, tmid - tamp - 6, "+1", size=8.6, fill=SEMANTIC["red"]["dark"], anchor="end", mono=True)
+    c.text(tx0 + 2, tmid + tamp + 7, "-1", size=8.6, fill=SEMANTIC["red"]["dark"], anchor="start", mono=True)
+    c.text(tx0 + 4, ty0 + 7, "tanh 压缩", size=8.8, fill=SEMANTIC["green"]["dark"], weight=600)
+
+    # Down arrow connecting tanh -> integer lattice
+    c.line(x + w / 2.0, ty1 + 2, x + w / 2.0, ty1 + 18, stroke=SEMANTIC["green"]["fg"], stroke_width=1.4, arrow_end="green")
+
+    # Bottom main lattice: 5x3 regular integer grid
+    gx0, gy0 = x + 26.0, ty1 + 26.0
+    gw, gh = w - 52.0, h - (ty1 - y) - 50.0
+    dx = gw / 4.0
+    dy = gh / 2.0
     for r in range(3):
         c.line(gx0, gy0 + r * dy, gx0 + 4 * dx, gy0 + r * dy, stroke=PALETTE["line"], stroke_width=0.9)
     for col in range(5):
         c.line(gx0 + col * dx, gy0, gx0 + col * dx, gy0 + 2 * dy, stroke=PALETTE["line"], stroke_width=0.9)
+        c.text(gx0 + col * dx, gy0 + 2 * dy + 13, str(col - 2), size=8.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
     for r in range(3):
         for col in range(5):
             is_hit = (r == 1 and col == 3)
             c.circle(
                 gx0 + col * dx, gy0 + r * dy,
-                4.8 if is_hit else 3.2,
+                5.4 if is_hit else 3.4,
                 fill=SEMANTIC["green"]["fg"] if is_hit else SEMANTIC["green"]["soft"],
-                stroke=SEMANTIC["green"]["fg"], stroke_width=1.2,
+                stroke=SEMANTIC["green"]["fg"], stroke_width=1.25,
             )
-    zx, zy = gx0 + 2.65 * dx, gy0 + 1.32 * dy
-    c.circle(zx, zy, 3.5, fill=SEMANTIC["red"]["fg"])
-    c.line(zx, zy, gx0 + 3 * dx - 4, gy0 + 1 * dy + 4, stroke=SEMANTIC["red"]["fg"], stroke_width=1.4, arrow_end="red")
-    c.text(x + w / 2.0, y + h - 5, "round(tanh(z)) 逐维格点", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
+    # Continuous point snapping to nearest integer grid point
+    zx, zy = gx0 + 2.58 * dx, gy0 + 1.38 * dy
+    hx, hy = gx0 + 3 * dx, gy0 + 1 * dy
+    c.circle(zx, zy, 4.0, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=0.9)
+    c.path(
+        f"M {_fmt(zx + 3)} {_fmt(zy - 3)} Q {_fmt(zx + 14)} {_fmt(zy - 14)}, {_fmt(hx - 5)} {_fmt(hy + 5)}",
+        stroke=SEMANTIC["red"]["fg"], stroke_width=1.6, arrow_end="red",
+        bounds=(min(zx, hx), min(zy, hy), max(zx, hx), max(zy, hy)),
+    )
 
 
-def _glyph_voxtral_hybrid(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
-    # Split input -> Top Semantic VQ + Bottom Acoustic 36D FSQ -> 12.5 Hz joint frame
-    in_w = 42.0
-    mid_x = x + in_w + 18
-    br_w = w - in_w - 26
-    c.rect(x + 4, y + h * 0.34, in_w, h * 0.32, fill=PALETTE["surface"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=4)
-    c.text(x + 4 + in_w / 2.0, y + h * 0.50, "12.5Hz", size=8.6, fill=PALETTE["ink"], weight=700, anchor="middle", mono=True)
-    # Top branch: Semantic VQ
-    c.rect(mid_x, y + 8, br_w, h * 0.36, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.2, rx=4.5)
-    c.text(mid_x + br_w / 2.0, y + 8 + h * 0.18, "语义支路：1 级 VQ", size=9.3, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
-    # Bottom branch: Acoustic 36D FSQ
-    c.rect(mid_x, y + h * 0.54, br_w, h * 0.36, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.2, rx=4.5)
-    c.text(mid_x + br_w / 2.0, y + h * 0.72, "声学支路：36D FSQ", size=9.3, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
-    # Branch arrows
-    c.line(x + 4 + in_w, y + h * 0.44, mid_x - 3, y + 8 + h * 0.18, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.3, arrow_end="teal")
-    c.line(x + 4 + in_w, y + h * 0.56, mid_x - 3, y + h * 0.72, stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.3, arrow_end="indigo")
+def _draw_hybrid_panel(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
+    """Column 4: Hybrid VQ+FSQ dual-branch split and 12.5 Hz merge signal flow."""
+    c.rect(x, y, w, h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
+    c.text(x + w / 2.0, y + 12, "12.5 Hz 语义/声学双支路", size=9.5, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+
+    # Left input block + mini waveform
+    in_x, in_w = x + 8.0, 44.0
+    in_y, in_h = y + h * 0.36, 56.0
+    c.rect(in_x, in_y, in_w, in_h, fill=PALETTE["surface"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=4.5)
+    svg_wave(c, in_x + 4, in_y + 22, in_w - 8, 12.0, cycles=2.2, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.4, samples=36)
+    c.text(in_x + in_w / 2.0, in_y + 44, "帧特征", size=8.8, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+
+    # Middle dual branches
+    mid_x, mid_w = in_x + in_w + 22.0, 96.0
+    top_y, top_h = y + 32.0, 68.0
+    bot_y, bot_h = y + 122.0, 68.0
+
+    # Top branch: Semantic 1-level VQ with mini centroid cluster
+    c.rect(mid_x, top_y, mid_w, top_h, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.3, rx=5)
+    c.text(mid_x + mid_w / 2.0, top_y + 14, "语义 1 级 VQ", size=9.4, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    for cx_o, cy_o, hi in [(-24, 14, False), (0, 8, True), (24, 16, False), (-8, 28, False)]:
+        c.circle(mid_x + mid_w / 2.0 + cx_o, top_y + 24 + cy_o, 4.0 if hi else 3.0,
+                 fill=SEMANTIC["teal"]["fg"] if hi else "#FFFFFF", stroke=SEMANTIC["teal"]["fg"], stroke_width=1.1)
+
+    # Bottom branch: Acoustic 36D FSQ with mini 3x3 lattice
+    c.rect(mid_x, bot_y, mid_w, bot_h, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.3, rx=5)
+    c.text(mid_x + mid_w / 2.0, bot_y + 14, "声学 36D FSQ", size=9.4, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    gx = mid_x + mid_w / 2.0 - 18.0
+    gy = bot_y + 29.0
+    for r in range(3):
+        for col in range(3):
+            c.circle(gx + col * 18.0, gy + r * 13.0, 3.0 if (r == 1 and col == 2) else 2.2,
+                     fill=SEMANTIC["indigo"]["fg"] if (r == 1 and col == 2) else "#FFFFFF",
+                     stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.0)
+
+    # Right merge node: 12.5 Hz joint output
+    out_x = mid_x + mid_w + 20.0
+    out_w = max(38.0, x + w - out_x - 8.0)
+    out_y, out_h = y + h * 0.33, 72.0
+    c.rect(out_x, out_y, out_w, out_h, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.3, rx=5)
+    c.text(out_x + out_w / 2.0, out_y + 20, "联合", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    c.text(out_x + out_w / 2.0, out_y + 34, "Token", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True)
+    # Mini stacked token bar inside output
+    c.rect(out_x + 6, out_y + 46, out_w - 12, 8, fill=SEMANTIC["teal"]["fg"], rx=2)
+    c.rect(out_x + 6, out_y + 57, out_w - 12, 8, fill=SEMANTIC["indigo"]["fg"], rx=2)
+
+    # Smooth cubic Bezier split curves (input -> branches)
+    sx = in_x + in_w
+    sy_m = in_y + in_h / 2.0
+    c.path(
+        f"M {_fmt(sx)} {_fmt(sy_m - 6)} C {_fmt(sx + 11)} {_fmt(sy_m - 6)}, {_fmt(mid_x - 11)} {_fmt(top_y + top_h / 2.0)}, {_fmt(mid_x - 2)} {_fmt(top_y + top_h / 2.0)}",
+        stroke=SEMANTIC["teal"]["fg"], stroke_width=1.7, arrow_end="teal",
+        bounds=(sx, top_y, mid_x, sy_m),
+    )
+    c.path(
+        f"M {_fmt(sx)} {_fmt(sy_m + 6)} C {_fmt(sx + 11)} {_fmt(sy_m + 6)}, {_fmt(mid_x - 11)} {_fmt(bot_y + bot_h / 2.0)}, {_fmt(mid_x - 2)} {_fmt(bot_y + bot_h / 2.0)}",
+        stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.7, arrow_end="indigo",
+        bounds=(sx, sy_m, mid_x, bot_y + bot_h),
+    )
+    # Smooth cubic Bezier merge curves (branches -> output)
+    mx = mid_x + mid_w
+    oy_m = out_y + out_h / 2.0
+    c.path(
+        f"M {_fmt(mx)} {_fmt(top_y + top_h / 2.0)} C {_fmt(mx + 10)} {_fmt(top_y + top_h / 2.0)}, {_fmt(out_x - 10)} {_fmt(oy_m - 8)}, {_fmt(out_x - 2)} {_fmt(oy_m - 8)}",
+        stroke=SEMANTIC["teal"]["fg"], stroke_width=1.7, arrow_end="teal",
+        bounds=(mx, top_y, out_x, oy_m),
+    )
+    c.path(
+        f"M {_fmt(mx)} {_fmt(bot_y + bot_h / 2.0)} C {_fmt(mx + 10)} {_fmt(bot_y + bot_h / 2.0)}, {_fmt(out_x - 10)} {_fmt(oy_m + 8)}, {_fmt(out_x - 2)} {_fmt(oy_m + 8)}",
+        stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.7, arrow_end="indigo",
+        bounds=(mx, oy_m, out_x, bot_y + bot_h),
+    )
+    c.text(x + w / 2.0, y + h - 10, "12.5 Hz 汇合输出", size=9.0, fill=PALETTE["ink_3"], anchor="middle")
 
 
 def build_ch03_vq_rvq_fsq() -> tuple[str, SvgCanvas]:
-    cols = [
-        CompareColumn(
-            "① 单码本 VQ",
-            subtitle="单次最近邻 · 1 流极简",
-            glyph_fn=_glyph_vq,
-            glyph_h=112.0,
-            bullets=[
-                "每帧只查 1 次码本，LM 直接单流自回归预测（如 WavTokenizer / CosyVoice）。",
-                "须靠 EMA 更新与死码重启防码本坍塌；单码本难以兼顾超高音质与词表可控。",
-            ],
-            badge="零多流编排",
-            color="amber",
-        ),
-        CompareColumn(
-            "② 残差量化 RVQ",
-            subtitle="Q 级级联残差 · 弹性码率",
-            glyph_fn=_glyph_rvq,
-            glyph_h=112.0,
-            bullets=[
-                "第 1 级抓语义轮廓，后续各级逐层拟合剩余误差（EnCodec / Mimi Split-RVQ）。",
-                "支持码率裁剪与高保真重建，但后端 LM 须引入 Delay Pattern 或深度解码器。",
-            ],
-            badge="码率弹性高",
-            color="teal",
-        ),
-        CompareColumn(
-            "③ 隐式网格 FSQ",
-            subtitle="无需码本表 · 0% 死码",
-            glyph_fn=_glyph_fsq,
-            glyph_h=112.0,
-            bullets=[
-                "每维先有界压缩再四舍五入到固定整数格点，码本大小 = ∏ L_i（如 NVIDIA NanoCodec）。",
-                "无需辅助 commitment loss 与死码重启，利用率近 100%，但大码本组合数受维度约束。",
-            ],
-            badge="100% 码本利用",
-            color="green",
-        ),
-        CompareColumn(
-            "④ Voxtral 混合 VQ+FSQ",
-            subtitle="2603.25551 · 12.5 Hz 双支路",
-            glyph_fn=_glyph_voxtral_hybrid,
-            glyph_h=112.0,
-            bullets=[
-                "语义支路用 1 级 VQ 对齐语言内容，声学支路用 36 维 FSQ 无死码刻画音色与副语言。",
-                "规避深层 RVQ 逐级误差漂移，兼得语言模型易预测性与多语高保真声学细节。",
-            ],
-            badge="2026 混合新范式",
-            color="indigo",
-        ),
+    width, height = 1140.0, 502.0
+    pad_x, col_gap = 22.0, 14.0
+    title = "音频离散化四代范式：VQ · RVQ · FSQ · 混合"
+    subtitle = "码本查找、逐级残差、无表格点与双支路混合对比"
+    canvas = SvgCanvas(width, height, title=title, desc=subtitle)
+    y_cur = canvas.draw_header(title, subtitle, pad_x=pad_x)
+
+    specs = [
+        ("① 单码本 VQ", "amber", _draw_vq_panel, "1 流极简自回归", "需 EMA / 死码重启"),
+        ("② 残差量化 RVQ", "teal", _draw_rvq_panel, "Q 级弹性码率", "需 Delay / 深度解码"),
+        ("③ 隐式网格 FSQ", "green", _draw_fsq_panel, "无码本 · 0% 死码", "容量 = ∏ L_i"),
+        ("④ 混合 VQ + FSQ", "indigo", _draw_hybrid_panel, "语义 VQ + 36D FSQ", "Voxtral 12.5 Hz"),
     ]
-    layout = CompareSplit(
-        "神经音频离散化四代范式对照：单码本 VQ vs 残差 RVQ vs 隐式网格 FSQ vs Voxtral 混合（Ch03）",
-        cols,
-        subtitle="从有表最近邻查找、逐级残差逼近、无表规则格点到语义/声学异构混合，看清每种方案的几何机理与工程取舍",
-        footer="选型口诀：极简单流 TTS 选单码本/FSQ；全双工低码率弹性流选 Split-RVQ（如 Mimi 12.5 Hz）；高音质多语全模态重点关注混合 VQ+FSQ（Voxtral Codec）。",
-        footer_color="indigo",
-        width=1140.0,
-        col_gap=14.0,
+    avail_w = width - 2 * pad_x
+    col_w = (avail_w - 3 * col_gap) / 4.0
+    card_h = 346.0
+    glyph_h = 236.0  # >68% of card height dedicated to visual vector geometry
+
+    for idx, (hdr, col_key, draw_fn, pill1, pill2) in enumerate(specs):
+        cx = pad_x + idx * (col_w + col_gap)
+        ix, iy, iw, _ = canvas.card(
+            cx, y_cur, col_w, card_h,
+            header=hdr, color=col_key, fill=PALETTE["surface"],
+            header_h=30.0, header_size=12.0,
+        )
+        draw_fn(canvas, ix, iy, iw, glyph_h)
+        tok = color_token(col_key)
+        p1_y = iy + glyph_h + 10.0
+        canvas.rect(ix, p1_y, iw, 22.0, fill=tok["soft"], stroke=tok["border"], stroke_width=1.0, rx=4.5)
+        canvas.text(ix + iw / 2.0, p1_y + 11.0, pill1, size=9.6, fill=tok["dark"], weight=700, anchor="middle")
+        p2_y = p1_y + 27.0
+        canvas.rect(ix, p2_y, iw, 22.0, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=1.0, rx=4.5)
+        canvas.text(ix + iw / 2.0, p2_y + 11.0, pill2, size=9.4, fill=PALETTE["ink_2"], weight=600, anchor="middle", math_sub_sup=True)
+
+    canvas.draw_footer(
+        "选型：单流选 VQ/FSQ；全双工选 Split-RVQ（Mimi）；高保真多语选混合 VQ+FSQ。",
+        y_cur + card_h + 12.0,
+        pad_x=pad_x,
+        color="indigo",
     )
-    return layout.render()
+    return canvas.to_svg(), canvas
 
 
 # ---------------------------------------------------------------------------
-# 6. figures/svg/svg_ch03_low_fps_cliff.svg — Streaming 6.25 Hz Floor vs Offline 1.6-3.1 Hz
+# 6. figures/svg/svg_ch03_low_fps_cliff.svg — Hyperbolic Accumulation Curve + Timeline
 # ---------------------------------------------------------------------------
 
 def build_ch03_low_fps_cliff() -> tuple[str, SvgCanvas]:
-    tracks = [
-        TimelineTrack(
-            "50 Hz 传统高帧率",
-            "EnCodec / Whisper 前端\n20 ms/帧",
-            [
-                TrackSegment(0, 20, "20", color="slate"),
-                TrackSegment(22, 42, "", color="slate"),
-                TrackSegment(44, 64, "", color="slate"),
-                TrackSegment(66, 86, "20 ms/帧（序列过长：500 tok / 10 s）", color="slate"),
-            ],
-            color="slate",
-        ),
-        TimelineTrack(
-            "12.5 Hz 流式甜点",
-            "Mimi / Qwen3-TTS / Voxtral\n80 ms/帧",
-            [
-                TrackSegment(0, 80, "第 1 帧 80 ms", color="green"),
-                TrackSegment(82, 162, "第 2 帧 80 ms", color="green"),
-                TrackSegment(164, 244, "第 3 帧", color="green"),
-                TrackSegment(246, 326, "第 4 帧（兼顾低延迟与短序列）", color="green"),
-            ],
-            color="green",
-        ),
-        TimelineTrack(
-            "6.25–7.5 Hz 流式下界",
-            "VibeVoice 7.5 Hz / AuT 6.25 Hz",
-            [
-                TrackSegment(0, 133, "7.5 Hz = 133 ms", color="teal"),
-                TrackSegment(135, 295, "6.25 Hz = 160 ms", sublabel="逼近互动红线", color="amber"),
-            ],
-            color="amber",
-        ),
-        TimelineTrack(
-            "3.125 Hz 离线压缩",
-            "arXiv:2606.16969 · 仍可高质量重建",
-            [
-                TrackSegment(0, 320, "仅攒齐第 1 帧已耗 320 ms（已超全双工 TTFA 目标！）", sublabel="声学信息未塌陷，但实时流式不可接受", color="indigo"),
-                TrackSegment(324, 644, "第 2 帧 320 ms", color="indigo", dashed=True),
-            ],
-            color="indigo",
-        ),
-        TimelineTrack(
-            "1.56 Hz 极限离线",
-            "arXiv:2606.16969 · 640 ms/帧突破",
-            [
-                TrackSegment(0, 640, "单帧跨度 640 ms（长音频离线理解/检索可用，打破“6.25 Hz 音素碰撞悬崖”旧说）", sublabel="信息论可压至 1.6–3.1 Hz；制约全双工的是因果攒帧物理延迟", color="red", dashed=True),
-            ],
-            color="red",
-        ),
+    width, height = 1140.0, 532.0
+    pad_x, col_gap = 22.0, 18.0
+    title = "低帧率物理瓶颈：因果攒帧双曲线与节拍"
+    subtitle = "离线可达 1.56–3.125 Hz；流式止步 6.25–12.5 Hz 因攒帧延迟"
+    canvas = SvgCanvas(width, height, title=title, desc=subtitle)
+    y_cur = canvas.draw_header(title, subtitle, pad_x=pad_x)
+
+    avail_w = width - 2 * pad_x
+    left_w = 566.0
+    right_w = avail_w - left_w - col_gap
+    panel_h = 374.0
+
+    # --- Left panel: Real hyperbolic curve Δt = 1000 / f_r ---
+    lx, ly, lw, lh = canvas.card(
+        pad_x, y_cur, left_w, panel_h,
+        header="(a) 攒帧延迟 Δt = 1000 / f",
+        color="teal", fill=PALETTE["surface"], header_h=30.0, header_size=12.0,
+    )
+    px0, px1 = lx + 48.0, lx + lw - 16.0
+    py0, py1 = ly + 18.0, ly + lh - 34.0
+    f_min, f_max = 1.32, 58.0
+    t_max = 680.0
+
+    def to_x(f_hz: float) -> float:
+        return px0 + (math.log2(f_hz) - math.log2(f_min)) / (math.log2(f_max) - math.log2(f_min)) * (px1 - px0)
+
+    def to_y(ms: float) -> float:
+        return py1 - (ms / t_max) * (py1 - py0)
+
+    # Shaded regions: Red >320 ms timeout band & Green 6.25–12.5 Hz streaming safe zone
+    y_320 = to_y(320.0)
+    canvas.rect(px0, py0, px1 - px0, y_320 - py0, fill=SEMANTIC["red"]["tint"], stroke="none", opacity=0.75)
+    x_safe1, x_safe2 = to_x(6.25), to_x(12.5)
+    canvas.rect(x_safe1, py0, x_safe2 - x_safe1, py1 - py0, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["border"], stroke_width=1.0, opacity=0.65)
+    canvas.text((x_safe1 + x_safe2) / 2.0, py0 + 13, "流式安全区", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+
+    # Grid lines & ticks
+    for ms in (0, 80, 160, 320, 480, 640):
+        gy = to_y(ms)
+        canvas.line(px0, gy, px1, gy, stroke=PALETTE["grid"], stroke_width=0.9)
+        canvas.text(px0 - 6, gy, f"{ms}", size=8.8, fill=PALETTE["ink_3"], anchor="end", mono=True)
+    for f_tick, f_lbl in [(1.5625, "1.56"), (3.125, "3.125"), (6.25, "6.25"), (12.5, "12.5"), (25.0, "25"), (50.0, "50")]:
+        gx = to_x(f_tick)
+        canvas.line(gx, py0, gx, py1, stroke=PALETTE["grid"], stroke_width=0.9)
+        canvas.text(gx, py1 + 12, f_lbl, size=8.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+
+    # Axes
+    canvas.line(px0, py1, px1 + 4, py1, stroke=PALETTE["ink_2"], stroke_width=1.3, arrow_end="ink")
+    canvas.line(px0, py1, px0, py0 - 6, stroke=PALETTE["ink_2"], stroke_width=1.3, arrow_end="ink")
+    canvas.text((px0 + px1) / 2.0, py1 + 27, "帧率 f_r (Hz)", size=9.6, fill=PALETTE["ink_2"], weight=600, anchor="middle", math_sub_sup=True)
+    canvas.text(px0 - 4, py0 - 11, "Δt(ms)", size=9.2, fill=PALETTE["ink_2"], weight=700, anchor="middle", mono=True)
+
+    # 320 ms full-duplex red dashed threshold
+    canvas.line(px0, y_320, px1, y_320, stroke=SEMANTIC["red"]["fg"], stroke_width=1.6, dash="6,3")
+    canvas.text(px1 - 4, y_320 - 10, "320ms 红线", size=9.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="end")
+
+    # Real hyperbolic curve Δt = 1000 / f_r (area fill + crisp curve)
+    curve_pts: list[tuple[float, float]] = []
+    n_samples = 96
+    for i in range(n_samples + 1):
+        u = i / n_samples
+        f_val = 1.5625 * ((50.0 / 1.5625) ** u)
+        ms_val = 1000.0 / f_val
+        curve_pts.append((to_x(f_val), to_y(ms_val)))
+    area_d = (
+        f"M {_fmt(curve_pts[0][0])} {_fmt(py1)} L "
+        + " L ".join(f"{_fmt(px)} {_fmt(py)}" for px, py in curve_pts)
+        + f" L {_fmt(curve_pts[-1][0])} {_fmt(py1)} Z"
+    )
+    canvas.path(area_d, fill=SEMANTIC["teal"]["soft"], stroke="none", opacity=0.45, bounds=(px0, py0, px1, py1))
+    svg_polyline(canvas, curve_pts, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.5)
+
+    # Smooth curved callout leader emphasizing steep cliff in [1.56, 6.25] Hz
+    c_a, c_b = (to_x(2.2), to_y(540)), (to_x(4.2), to_y(370))
+    canvas.path(
+        f"M {_fmt(c_b[0] + 44)} {_fmt(c_b[1] - 42)} Q {_fmt(c_a[0] + 55)} {_fmt(c_a[1] + 10)}, {_fmt(c_a[0] + 6)} {_fmt(c_a[1] + 24)}",
+        stroke=SEMANTIC["red"]["fg"], stroke_width=1.3, dash="3,2", arrow_end="red",
+        bounds=(c_a[0], c_b[1] - 45, c_b[0] + 46, c_a[1] + 26),
+    )
+
+    # 5 exact anchor points on curve
+    anchors = [
+        (1.5625, 640.0, "1.56/640ms", "red", 10.0, 2.0, "start"),
+        (3.125, 320.0, "3.125/320ms", "indigo", 10.0, -12.0, "start"),
+        (6.25, 160.0, "6.25/160ms", "amber", 10.0, -12.0, "start"),
+        (12.5, 80.0, "12.5/80ms", "green", 10.0, -12.0, "start"),
+        (50.0, 20.0, "50/20ms", "slate", -6.0, -14.0, "end"),
     ]
-    layout = TimelineTracks(
-        "流式 6.25 Hz 攒帧物理下界 vs arXiv:2606.16969 离线 1.6–3.1 Hz 突破（Ch03）",
-        tracks,
-        t_min=0.0,
-        t_max=660.0,
-        ticks=[(0, "0 ms"), (80, "80 ms"), (160, "160 ms"), (320, "320 ms"), (480, "480 ms"), (640, "640 ms")],
-        markers=[
-            TimelineMarker(160.0, "6.25 Hz 单帧攒帧线 (160 ms)", color="amber"),
-            TimelineMarker(320.0, "全双工首响红线 (~320 ms)", color="red"),
-        ],
-        axis_label="严格线性单帧因果攒帧时长 Δt = 1000 / f_r (ms) — 未计入网络与模型推理耗时",
-        subtitle="关键理论纠偏：arXiv:2606.16969 证伪了“低于 6.25 Hz 必发音素碰撞悬崖”的旧假设；实时流式止步 6.25–12.5 Hz 的真正瓶颈是物理攒帧延迟",
-        legend=[
-            ("流式安全甜点 (80 ms)", "green"),
-            ("流式物理边界 (133–160 ms)", "amber"),
-            ("离线可行 / 流式超时 (320–640 ms)", "indigo"),
-            ("全双工延迟红线", "red"),
-        ],
-        footer="工程边界结论：实时全双工对话选 12.5 Hz（80 ms/帧）或 7.5/6.25 Hz（133–160 ms/帧）；离线长录音理解与摘要可借助 1.6–3.1 Hz 超低帧率大幅压缩上下文长度。",
-        footer_color="amber",
-        width=1140.0,
-        label_col_w=236.0,
-        row_h=64.0,
+    for f_pt, ms_pt, lbl, ckey, dx_o, dy_o, anc in anchors:
+        ax, ay = to_x(f_pt), to_y(ms_pt)
+        tok = color_token(ckey)
+        canvas.line(ax, ay, ax, py1, stroke=tok["border"], stroke_width=1.0, dash="3,2")
+        canvas.circle(ax, ay, 5.2, fill=tok["fg"], stroke="#FFFFFF", stroke_width=1.4)
+        canvas.text(ax + dx_o, ay + dy_o, lbl, size=9.2, fill=tok["dark"], weight=700, anchor=anc, mono=True)
+
+    # --- Right panel: Real-time timeline frame accumulation comparison (0 -> 640 ms) ---
+    rx0 = pad_x + left_w + col_gap
+    rx, ry, rw, rh = canvas.card(
+        rx0, y_cur, right_w, panel_h,
+        header="(b) 0→640 ms 攒帧节拍",
+        color="amber", fill=PALETTE["surface"], header_h=30.0, header_size=12.0,
     )
-    return layout.render()
+    tx0, tx1 = rx + 76.0, rx + rw - 10.0
+    tw = tx1 - tx0
+
+    def ms_to_x(ms: float) -> float:
+        return tx0 + (ms / 640.0) * tw
+
+    # Shared continuous speech waveform strip at top
+    wave_y = ry + 6.0
+    wave_h = 44.0
+    canvas.rect(tx0, wave_y, tw, wave_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=4)
+    canvas.text(rx + 4, wave_y + wave_h / 2.0, "原声波", size=9.6, fill=PALETTE["ink"], weight=700, anchor="start")
+    w_pts = []
+    w_mid = wave_y + wave_h / 2.0
+    for i in range(121):
+        u = i / 120.0
+        env = (0.35 + 0.65 * abs(math.sin(math.pi * 2.4 * u))) * (math.sin(math.pi * u) ** 0.35)
+        yv = w_mid - 15.5 * env * (0.65 * math.sin(2 * math.pi * 11.0 * u) + 0.35 * math.cos(2 * math.pi * 23.0 * u))
+        w_pts.append((tx0 + 4 + u * (tw - 8), yv))
+    svg_polyline(canvas, w_pts, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.5)
+
+    # Tracks layout
+    track_y0 = wave_y + wave_h + 12.0
+    row_h, row_gap = 36.0, 8.0
+    track_y1 = track_y0 + 5 * row_h + 4 * row_gap
+
+    # Vertical threshold guide lines behind bars
+    canvas.line(ms_to_x(160.0), track_y0 - 6, ms_to_x(160.0), track_y1 + 6, stroke=SEMANTIC["amber"]["fg"], stroke_width=1.3, dash="4,3")
+    canvas.line(ms_to_x(320.0), track_y0 - 6, ms_to_x(320.0), track_y1 + 6, stroke=SEMANTIC["red"]["fg"], stroke_width=1.5, dash="5,3")
+
+    rows_spec = [
+        ("50Hz", "20ms", "slate", 20.0, "序列过长"),
+        ("12.5Hz", "80ms", "green", 80.0, "实时吐字"),
+        ("6.25Hz", "160ms", "amber", 160.0, "流式下界"),
+        ("3.125Hz", "320ms", "indigo", 320.0, "触及红线"),
+        ("1.56Hz", "640ms", "red", 640.0, "离线长窗 · 重建可用"),
+    ]
+    for r_idx, (hz_lbl, ms_lbl, ckey, step_ms, note) in enumerate(rows_spec):
+        ty = track_y0 + r_idx * (row_h + row_gap)
+        tok = color_token(ckey)
+        canvas.rect(rx, ty + 2, 68.0, row_h - 4, fill=tok["tint"], stroke=tok["border"], stroke_width=1.0, rx=4)
+        canvas.text(rx + 34.0, ty + 12.5, hz_lbl, size=9.6, fill=tok["dark"], weight=700, anchor="middle", mono=True)
+        canvas.text(rx + 34.0, ty + 25.5, ms_lbl, size=8.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+        canvas.rect(tx0, ty + 4, tw, row_h - 8, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.8, rx=3.5)
+
+        if step_ms == 20.0:
+            for k in range(12):
+                bx = ms_to_x(k * 20.0) + 1.0
+                bw = (ms_to_x(20.0) - ms_to_x(0.0)) - 2.0
+                canvas.rect(bx, ty + 7, bw, row_h - 14, fill=tok["soft"], stroke=tok["fg"], stroke_width=0.9, rx=2)
+            canvas.text(ms_to_x(256.0), ty + row_h / 2.0, "…32帧(500/10s)", size=9.0, fill=tok["dark"], weight=600)
+        elif step_ms == 80.0:
+            for k in range(4):
+                bx = ms_to_x(k * step_ms) + 1.5
+                bw = (ms_to_x((k + 1) * step_ms) - ms_to_x(k * step_ms)) - 3.0
+                is_first = (k == 0)
+                canvas.rect(
+                    bx, ty + 6, bw, row_h - 12,
+                    fill=tok["fg"] if is_first else tok["soft"],
+                    stroke=tok["fg"], stroke_width=1.3, rx=4,
+                )
+                if is_first:
+                    canvas.text(bx + bw / 2.0, ty + row_h / 2.0, "80ms", size=9.0, fill="#FFFFFF", weight=700, anchor="middle", mono=True)
+                if k < 3:
+                    x_e1 = bx + bw
+                    x_e2 = ms_to_x((k + 2) * step_ms) - 1.5
+                    canvas.path(
+                        f"M {_fmt(x_e1)} {_fmt(ty + 6)} Q {_fmt((x_e1 + x_e2) / 2.0)} {_fmt(ty - 1)}, {_fmt(x_e2)} {_fmt(ty + 6)}",
+                        stroke=tok["border"], stroke_width=1.0, opacity=0.8,
+                        bounds=(x_e1, ty - 1, x_e2, ty + 7),
+                    )
+                    canvas.circle(x_e1, ty + row_h - 6, 2.2, fill=tok["fg"])
+            px_b = ms_to_x(480.0)
+            canvas.rect(px_b - 54, ty + 8, 108, 20, fill="#FFFFFF", stroke=tok["fg"], stroke_width=1.0, rx=10)
+            canvas.text(px_b, ty + 18, "实时吐字 · 连贯", size=9.0, fill=tok["dark"], weight=700, anchor="middle")
+        else:
+            n_blk = int(round(640.0 / step_ms))
+            for k in range(n_blk):
+                bx = ms_to_x(k * step_ms) + 1.5
+                bw = (ms_to_x((k + 1) * step_ms) - ms_to_x(k * step_ms)) - 3.0
+                is_first = (k == 0)
+                canvas.rect(
+                    bx, ty + 6, bw, row_h - 12,
+                    fill=tok["soft"],
+                    stroke=tok["fg"], stroke_width=1.3, rx=4,
+                    dash="4,3" if step_ms >= 320.0 else "",
+                )
+                if is_first:
+                    canvas.text(bx + bw / 2.0, ty + row_h / 2.0, note, size=9.4, fill=tok["dark"], weight=700, anchor="middle")
+                if step_ms <= 160.0 and k < n_blk - 1:
+                    x_e1 = bx + bw
+                    x_e2 = ms_to_x((k + 2) * step_ms) - 1.5
+                    canvas.path(
+                        f"M {_fmt(x_e1)} {_fmt(ty + 6)} Q {_fmt((x_e1 + x_e2) / 2.0)} {_fmt(ty - 1)}, {_fmt(x_e2)} {_fmt(ty + 6)}",
+                        stroke=tok["border"], stroke_width=1.0, opacity=0.8,
+                        bounds=(x_e1, ty - 1, x_e2, ty + 7),
+                    )
+                    canvas.circle(x_e1, ty + row_h - 6, 2.2, fill=tok["fg"])
+
+    # Linear time axis at bottom
+    axis_y = track_y1 + 8.0
+    canvas.line(tx0, axis_y, tx1 + 4, axis_y, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
+    for t_ms in (0, 160, 320, 480, 640):
+        tx = ms_to_x(t_ms)
+        canvas.line(tx, axis_y - 3, tx, axis_y + 3, stroke=PALETTE["ink_2"], stroke_width=1.0)
+        canvas.text(tx, axis_y + 13, f"{t_ms}", size=8.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+    canvas.text((tx0 + tx1) / 2.0, axis_y + 25, "时间 (ms)", size=9.2, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+
+    canvas.draw_footer(
+        "结论：arXiv:2606.16969 表明离线可压至 1.56–3.125 Hz；实时瓶颈在因果攒帧延迟而非音素碰撞。",
+        y_cur + panel_h + 12.0,
+        pad_x=pad_x,
+        color="amber",
+    )
+    return canvas.to_svg(), canvas
 
 
 # ---------------------------------------------------------------------------
-# 7. figures/svg/svg_ch06_gated_deltanet.svg — Gated DeltaNet Blackboard + 3:1 Stack
+# 7. figures/svg/svg_ch06_gated_deltanet.svg — 3:1 Stack + Memory Curve + Blackboard
 # ---------------------------------------------------------------------------
-
-def _side_deltanet_blackboard(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
-    # Formula banner at top of right panel
-    c.rect(x, y, w, 38, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.1, rx=5)
-    c.text(x + w / 2.0, y + 12, "S_t = α_t·S_{t-1} + β_t·(v_t - α_t·S_{t-1}k_t)·k_t^T", size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
-    c.text(x + w / 2.0, y + 28, "直觉三步：按标签 k_t 查旧字 → 算(新字 - 旧字)差额 → 原地擦旧写新，显存恒定 O(1)", size=9.8, fill=PALETTE["ink_2"], anchor="middle", math_sub_sup=True)
-
-    # 3-Step numeric walkthrough on 2x2 magnetic blackboard (Slot 1: Beijing -> Shanghai; Slot 2: Tomorrow untouched!)
-    step_y = y + 48
-    step_h = 136.0
-    gap = 14.0
-    bw = (w - 2 * gap) / 3.0
-
-    # Step 1: Old blackboard S_{t-1}
-    x1 = x
-    c.rect(x1, step_y, bw, step_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
-    c.text(x1 + bw / 2.0, step_y + 15, "① 旧黑板 S_{t-1}", size=11.0, fill=PALETTE["ink"], weight=700, anchor="middle", math_sub_sup=True)
-    # 2x2 grid
-    gx1 = x1 + (bw - 144) / 2.0
-    svg_grid_cells(
-        c, gx1, step_y + 30, 2, 2, 70, 28,
-        lambda r, col: (
-            ["2", "-1", "4", "3"][r * 2 + col],
-            SEMANTIC["amber"]["soft"] if col == 0 else SEMANTIC["teal"]["soft"],
-            SEMANTIC["amber"]["fg"] if col == 0 else SEMANTIC["teal"]["border"],
-        ),
-        gap=4.0, font_size=10.5,
-    )
-    c.text(gx1 + 35, step_y + 100, "槽1:北京", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(gx1 + 109, step_y + 100, "槽2:明天", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
-    c.text(x1 + bw / 2.0, step_y + 120, "固定 d_v × d_k 矩阵", size=9.2, fill=PALETTE["ink_3"], anchor="middle", mono=True, math_sub_sup=True)
-
-    # Arrow 1 -> 2
-    c.line(x1 + bw + 2, step_y + step_h * 0.45, x1 + bw + gap - 2, step_y + step_h * 0.45, stroke=PALETTE["ink_2"], stroke_width=1.5, arrow_end="ink")
-
-    # Step 2: Query old & compute delta for slot 1 (k_t = [1, 0]^T, v_t = [5, -2]^T)
-    x2 = x1 + bw + gap
-    c.rect(x2, step_y, bw, step_h, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.15, rx=6)
-    c.text(x2 + bw / 2.0, step_y + 15, "② 查旧算差 (α=1, β=1)", size=10.8, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
-    c.text(x2 + 10, step_y + 39, "标签键 k_t = [1, 0]^T", size=9.6, fill=PALETTE["ink_2"], mono=True, math_sub_sup=True)
-    c.text(x2 + 10, step_y + 58, "读旧 S_{t-1}k_t = [2, 4]^T", size=9.6, fill=PALETTE["ink_2"], mono=True, math_sub_sup=True)
-    c.text(x2 + 10, step_y + 77, "新值 v_t = [5, -2]^T (上海)", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True, math_sub_sup=True)
-    c.rect(x2 + 8, step_y + 92, bw - 16, 34, fill="#FFFFFF", stroke=SEMANTIC["amber"]["fg"], stroke_width=1.0, rx=4)
-    c.text(x2 + bw / 2.0, step_y + 103, "差额 Δ = v_t - 旧值", size=9.2, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
-    c.text(x2 + bw / 2.0, step_y + 118, "= [5-2, -2-4] = [3, -6]^T", size=9.4, fill=PALETTE["ink"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
-
-    # Arrow 2 -> 3
-    c.line(x2 + bw + 2, step_y + step_h * 0.45, x2 + bw + gap - 2, step_y + step_h * 0.45, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.5, arrow_end="teal")
-
-    # Step 3: Overwritten blackboard S_t
-    x3 = x2 + bw + gap
-    c.rect(x3, step_y, bw, step_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
-    c.text(x3 + bw / 2.0, step_y + 15, "③ 原地覆写 S_t", size=11.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
-    gx3 = x3 + (bw - 144) / 2.0
-    svg_grid_cells(
-        c, gx3, step_y + 30, 2, 2, 70, 28,
-        lambda r, col: (
-            ["5", "-1", "-2", "3"][r * 2 + col],
-            SEMANTIC["green"]["fg"] if col == 0 else SEMANTIC["teal"]["soft"],
-            SEMANTIC["green"]["fg"] if col == 0 else SEMANTIC["teal"]["border"],
-        ),
-        gap=4.0, font_size=10.5,
-    )
-    c.text(gx3 + 35, step_y + 100, "槽1:上海✓", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-    c.text(gx3 + 109, step_y + 100, "槽2:原样✓", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
-    c.text(x3 + bw / 2.0, step_y + 120, "旧值清零 · 槽 2 零串音", size=9.2, fill=SEMANTIC["green"]["dark"], weight=600, anchor="middle")
-
-    # Bottom contrast card: Additive Linear Attn vs DeltaNet + Capacity Boundary
-    bot_y = step_y + step_h + 14
-    bot_h = max(62.0, y + h - bot_y - 2)
-    c.rect(x, bot_y, w, bot_h, fill=SEMANTIC["red"]["tint"], stroke=SEMANTIC["red"]["border"], stroke_width=1.1, rx=6)
-    c.text(x + 12, bot_y + 17, "对比反例与几何失效边界：", size=10.8, fill=SEMANTIC["red"]["dark"], weight=700)
-    c.text(x + 12, bot_y + 36, "• 老式加性线性注意力不擦旧字，直接把上海加到北京上，槽 1 糊成 [2+5, 4-2] = [7, 2] 串音。", size=10.0, fill=PALETTE["ink_2"])
-    c.multiline_text(
-        x + 12,
-        bot_y + 49,
-        ["• 几何容量上限：d_k 维空间最多容纳 d_k 个正交槽，超长话题必斜向刮花 → 故须每 4 层留 1 层全 GQA！"],
-        size=10.0,
-        line_height=1.45,
-        fill=PALETTE["ink_2"],
-        math_sub_sup=True,
-    )
-
 
 def build_ch06_gated_deltanet() -> tuple[str, SvgCanvas]:
-    layers = [
-        StackLayer(
-            "第 1 层 · Gated DeltaNet",
-            "门控遗忘 α_t + 误差原地覆写；状态矩阵尺寸恒定，不随对话时长增长。",
-            right_note="O(1) 恒定状态",
-            color="teal",
-        ),
-        StackLayer(
-            "第 2 层 · Gated DeltaNet",
-            "继续沿 12.5 Hz 音频流增量刷新局部声学与话轮记忆，零 KV 膨胀。",
-            right_note="O(1) 恒定状态",
-            color="teal",
-        ),
-        StackLayer(
-            "第 3 层 · Gated DeltaNet",
-            "75% 骨干层数锁死固定显存，撑起 1 小时+ 长音频高并发推理。",
-            right_note="O(1) 恒定状态",
-            color="teal",
-        ),
-        StackLayer(
-            "第 4 层 · 全注意力 GQA（每 4 层 1 层）",
-            "保留 25% 精确跨段全局检索，承接超 d_k 正交槽容量后的精确回查。",
-            right_note="O(T) 精确 KV",
-            color="indigo",
-            dashed=True,
-        ),
-    ]
-    layout = LayerStack(
-        "Gated DeltaNet 定长磁力黑板原地覆写与 3:1 混合骨干层叠图（Ch06 式 6-28）",
-        layers,
-        subtitle="Qwen3.5/3.8-Omni 与 ZONOS3 核心长上下文机制：左看 3:1 层叠显存分工，右看 2×2 黑板 30 秒手算验算",
-        stack_heading="(a) 3:1 混合骨干重复模块（× N 组）",
-        direction="bottom_to_top",
-        side_heading="(b) 2×2 磁力黑板“查旧→算差→原地覆写”步进图解",
-        side_color="amber",
-        side_fn=_side_deltanet_blackboard,
-        left_ratio=0.45,
-        footer="工程收益：3:1 混合骨干让 75% 层显存从 O(T) 降至 O(1)，同时由 25% 全注意力层承接“大海捞针”精确召回（对应 Ch06 式 6-28 与练习 E06-16）。",
-        footer_color="teal",
-        width=1140.0,
-        math_sub_sup=True,
+    width, height = 1140.0, 536.0
+    pad_x, col_gap = 22.0, 18.0
+    title = "Gated DeltaNet：3:1 混合与黑板覆写"
+    subtitle = "75% 线性层锁死 O(1) 显存，25% 全注意力补全局检索"
+    canvas = SvgCanvas(width, height, title=title, desc=subtitle)
+    y_cur = canvas.draw_header(title, subtitle, pad_x=pad_x)
+
+    avail_w = width - 2 * pad_x
+    left_w = 472.0
+    right_w = avail_w - left_w - col_gap
+    panel_h = 378.0
+
+    # --- Left Panel: 3:1 Hybrid Layer Stack + Real O(1) vs O(T) Memory Chart ---
+    lx, ly, lw, lh = canvas.card(
+        pad_x, y_cur, left_w, panel_h,
+        header="(a) 3:1 层叠与显存曲线",
+        color="teal", fill=PALETTE["surface"], header_h=30.0, header_size=12.0,
     )
-    return layout.render()
+
+    # Top half: 4 stacked architectural blocks (L4 top -> L1 bottom, upward arrows)
+    blk_x, blk_w, blk_h, blk_gap = lx + 12.0, 286.0, 32.0, 11.0
+    stack_specs = [
+        ("L4 · Full Attn (GQA)", "indigo", True, "25% O(T)"),
+        ("L3 · DeltaNet", "teal", False, ""),
+        ("L2 · DeltaNet", "teal", False, ""),
+        ("L1 · DeltaNet", "teal", False, ""),
+    ]
+    blk_ys: list[float] = []
+    for idx, (lbl, ckey, is_dashed, rnote) in enumerate(stack_specs):
+        by = ly + 4.0 + idx * (blk_h + blk_gap)
+        blk_ys.append(by)
+        tok = color_token(ckey)
+        canvas.rect(
+            blk_x, by, blk_w, blk_h,
+            fill=tok["soft"], stroke=tok["fg"], stroke_width=1.35, rx=5.5,
+            dash="5,3" if is_dashed else "",
+        )
+        ix0, iy0 = blk_x + 10.0, by + 7.0
+        if is_dashed:
+            for r in range(3):
+                for col in range(3):
+                    fill_sq = tok["fg"] if col <= r else "#FFFFFF"
+                    canvas.rect(ix0 + col * 6.5, iy0 + r * 6.0, 5.2, 4.8, fill=fill_sq, stroke=tok["border"], stroke_width=0.5, rx=0.8)
+        else:
+            for r in range(2):
+                for col in range(2):
+                    canvas.rect(ix0 + col * 9.5, iy0 + r * 9.0, 8.0, 7.5, fill=tok["fg"] if col == 0 else "#FFFFFF", stroke=tok["fg"], stroke_width=0.7, rx=1.2)
+        canvas.text(blk_x + 38.0, by + blk_h / 2.0, lbl, size=10.4, fill=tok["dark"], weight=700, anchor="start")
+        if rnote:
+            svg_badge(canvas, blk_x + blk_w + 18.0, by + blk_h / 2.0, rnote, color=ckey, font_size=9.2, anchor="start")
+        if idx > 0:
+            cx_arr = blk_x + blk_w / 2.0
+            canvas.line(cx_arr, by - 1.5, cx_arr, by - blk_gap + 2.5, stroke=PALETTE["ink_2"], stroke_width=1.4, arrow_end="ink")
+
+    # Right curly brace grouping L1..L3 (75% O(1))
+    br_x = blk_x + blk_w + 8.0
+    br_y1, br_y2 = blk_ys[1] + 4.0, blk_ys[3] + blk_h - 4.0
+    br_ym = (br_y1 + br_y2) / 2.0
+    canvas.path(
+        f"M {_fmt(br_x)} {_fmt(br_y1)} C {_fmt(br_x + 10)} {_fmt(br_y1)}, {_fmt(br_x + 4)} {_fmt(br_ym)}, {_fmt(br_x + 14)} {_fmt(br_ym)} "
+        f"C {_fmt(br_x + 4)} {_fmt(br_ym)}, {_fmt(br_x + 10)} {_fmt(br_y2)}, {_fmt(br_x)} {_fmt(br_y2)}",
+        stroke=SEMANTIC["teal"]["fg"], stroke_width=1.6,
+        bounds=(br_x, br_y1, br_x + 14, br_y2),
+    )
+    svg_badge(canvas, br_x + 18.0, br_ym, "75% O(1)", color="teal", font_size=9.4, anchor="start")
+
+    # Bottom half: Memory vs Sequence Length T coordinate chart
+    cy0 = blk_ys[3] + blk_h + 24.0
+    cy1 = ly + lh - 26.0
+    cx0, cx1 = lx + 44.0, lx + lw - 16.0
+    canvas.rect(cx0, cy0, cx1 - cx0, cy1 - cy0, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=4)
+
+    for frac in (0.25, 0.5, 0.75):
+        gy = cy1 - frac * (cy1 - cy0)
+        canvas.line(cx0, gy, cx1, gy, stroke=PALETTE["grid"], stroke_width=0.8)
+
+    p_full_end = (cx1 - 8.0, cy0 + 12.0)
+    p_orig = (cx0, cy1 - 12.0)
+    p_hyb_end = (cx1 - 8.0, cy1 - 12.0 - 0.28 * (cy1 - cy0 - 24.0))
+    p_dn_end = (cx1 - 8.0, cy1 - 16.0)
+
+    canvas.path(
+        f"M {_fmt(p_orig[0])} {_fmt(p_orig[1])} L {_fmt(p_full_end[0])} {_fmt(p_full_end[1])} "
+        f"L {_fmt(p_hyb_end[0])} {_fmt(p_hyb_end[1])} Z",
+        fill=SEMANTIC["red"]["soft"], stroke="none", opacity=0.45,
+        bounds=(cx0, cy0, cx1, cy1),
+    )
+    canvas.path(
+        f"M {_fmt(cx0)} {_fmt(cy1)} L {_fmt(cx0)} {_fmt(cy1 - 16.0)} L {_fmt(p_dn_end[0])} {_fmt(p_dn_end[1])} L {_fmt(p_dn_end[0])} {_fmt(cy1)} Z",
+        fill=SEMANTIC["green"]["soft"], stroke="none", opacity=0.75,
+        bounds=(cx0, cy1 - 16.0, cx1, cy1),
+    )
+    canvas.path(
+        f"M {_fmt(p_orig[0])} {_fmt(p_orig[1])} L {_fmt(p_full_end[0])} {_fmt(p_full_end[1])}",
+        stroke=SEMANTIC["red"]["fg"], stroke_width=2.2, bounds=(cx0, cy0, cx1, cy1),
+    )
+    canvas.path(
+        f"M {_fmt(p_orig[0])} {_fmt(p_orig[1])} L {_fmt(p_hyb_end[0])} {_fmt(p_hyb_end[1])}",
+        stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.8, dash="5,3", bounds=(cx0, cy0, cx1, cy1),
+    )
+    canvas.path(
+        f"M {_fmt(cx0)} {_fmt(cy1 - 16.0)} L {_fmt(p_dn_end[0])} {_fmt(p_dn_end[1])}",
+        stroke=SEMANTIC["green"]["fg"], stroke_width=2.3, bounds=(cx0, cy1 - 18.0, cx1, cy1),
+    )
+    sav_x = cx0 + (cx1 - cx0) * 0.72
+    sav_y_top = p_orig[1] + 0.72 * (p_full_end[1] - p_orig[1])
+    sav_y_bot = p_orig[1] + 0.72 * (p_hyb_end[1] - p_orig[1])
+    canvas.line(sav_x, sav_y_top + 4, sav_x, sav_y_bot - 4, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.6, arrow_start="teal", arrow_end="teal")
+    canvas.text(sav_x + 6, (sav_y_top + sav_y_bot) / 2.0, "省75%", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700)
+
+    canvas.text(cx0 + (cx1 - cx0) * 0.42, cy0 + 28, "Full O(T)", size=9.2, fill=SEMANTIC["red"]["dark"], weight=700, mono=True)
+    canvas.text(cx1 - 12, p_hyb_end[1] - 9, "3:1", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="end", mono=True)
+    canvas.text(cx1 - 12, cy1 - 24, "Delta O(1)", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="end", mono=True)
+    canvas.line(cx0, cy1, cx1 + 4, cy1, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
+    canvas.line(cx0, cy1, cx0, cy0 - 6, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
+    canvas.text(cx0 - 6, cy0 + 6, "显存", size=9.2, fill=PALETTE["ink_2"], weight=700, anchor="end")
+    for frac, tlbl in [(0.0, "0"), (0.33, "16k"), (0.66, "64k"), (0.96, "128k")]:
+        canvas.text(cx0 + frac * (cx1 - cx0), cy1 + 11, tlbl, size=8.8, fill=PALETTE["ink_3"], anchor="middle", mono=True)
+    canvas.text((cx0 + cx1) / 2.0, cy1 + 22, "长度 T", size=9.2, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+
+    # --- Right Panel: 2x2 Magnetic Blackboard In-Place Overwrite ---
+    rx0 = pad_x + left_w + col_gap
+    rx, ry, rw, rh = canvas.card(
+        rx0, y_cur, right_w, panel_h,
+        header="(b) 2×2 黑板覆写 (α=β=1)",
+        color="amber", fill=PALETTE["surface"], header_h=30.0, header_size=12.0,
+    )
+
+    # Top concise update formula strip
+    canvas.rect(rx, ry, rw, 30.0, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.1, rx=5)
+    canvas.text(
+        rx + rw / 2.0, ry + 15.0,
+        "S_t = α_t·S_{t-1} + β_t·(v_t - S_{t-1}k_t)k_t^T",
+        size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True,
+    )
+
+    # Middle 3-step visual flow: Old Heatmap Matrix -> Residual Vector Op -> New Heatmap Matrix
+    flow_y = ry + 42.0
+    flow_h = 186.0
+    gap_f = 22.0
+    m_w = 162.0
+    mid_w = rw - 2 * m_w - 2 * gap_f
+
+    # Step 1: Old S_{t-1} = [[2, -1], [4, 3]]
+    x1 = rx
+    canvas.rect(x1, flow_y, m_w, flow_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.1, rx=6)
+    canvas.text(x1 + m_w / 2.0, flow_y + 16, "① S_{t-1}", size=10.6, fill=PALETTE["ink"], weight=700, anchor="middle", math_sub_sup=True)
+    gx1 = x1 + (m_w - 130.0) / 2.0
+    old_fills = [
+        [("#F5D09B", SEMANTIC["amber"]["fg"]), ("#D6ECEE", SEMANTIC["teal"]["border"])],
+        [("#E5A24C", SEMANTIC["amber"]["fg"]), ("#A6D5DA", SEMANTIC["teal"]["fg"])],
+    ]
+    old_vals = [["2", "-1"], ["4", "3"]]
+    svg_grid_cells(
+        canvas, gx1, flow_y + 38, 2, 2, 62.0, 44.0,
+        lambda r, col: (old_vals[r][col], old_fills[r][col][0], old_fills[r][col][1]),
+        gap=6.0, font_size=13.0,
+    )
+    canvas.text(gx1 + 31.0, flow_y + 148, "槽1:北京", size=9.4, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    canvas.text(gx1 + 99.0, flow_y + 148, "槽2:明天", size=9.4, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+
+    # Step 2: Visual Vector Residual (Old vs New -> Delta)
+    x2 = x1 + m_w + gap_f
+    canvas.rect(x2, flow_y, mid_w, flow_h, fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.15, rx=6)
+    canvas.text(x2 + mid_w / 2.0, flow_y + 16, "② 算差", size=10.6, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    canvas.text(x2 + mid_w / 2.0, flow_y + 34, "k_t=[1,0]^T", size=9.4, fill=PALETTE["ink_2"], anchor="middle", mono=True, math_sub_sup=True)
+
+    col_w_v = 44.0
+    vx1 = x2 + 12.0
+    vx2 = vx1 + col_w_v + 24.0
+    vx3 = vx2 + col_w_v + 24.0
+    vy0 = flow_y + 58.0
+    canvas.text(vx1 + col_w_v / 2.0, vy0 - 9, "v_t", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+    svg_grid_cells(canvas, vx1, vy0, 2, 1, col_w_v, 30.0,
+                   lambda r, _: (["5", "-2"][r], SEMANTIC["green"]["soft"], SEMANTIC["green"]["fg"]), gap=4.0, font_size=11.0)
+    canvas.circle(vx1 + col_w_v + 12.0, vy0 + 32.0, 8.5, fill="#FFFFFF", stroke=PALETTE["ink_2"], stroke_width=1.1)
+    canvas.text(vx1 + col_w_v + 12.0, vy0 + 32.0, "−", size=11.0, fill=PALETTE["ink"], weight=700, anchor="middle")
+    canvas.text(vx2 + col_w_v / 2.0, vy0 - 9, "旧", size=9.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle")
+    svg_grid_cells(canvas, vx2, vy0, 2, 1, col_w_v, 30.0,
+                   lambda r, _: (["2", "4"][r], "#F5D09B", SEMANTIC["amber"]["fg"]), gap=4.0, font_size=11.0)
+    canvas.circle(vx2 + col_w_v + 12.0, vy0 + 32.0, 8.5, fill="#FFFFFF", stroke=PALETTE["ink_2"], stroke_width=1.1)
+    canvas.text(vx2 + col_w_v + 12.0, vy0 + 32.0, "=", size=11.0, fill=PALETTE["ink"], weight=700, anchor="middle")
+    canvas.text(vx3 + col_w_v / 2.0, vy0 - 9, "Δ", size=9.4, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    svg_grid_cells(canvas, vx3, vy0, 2, 1, col_w_v, 30.0,
+                   lambda r, _: (["3", "-6"][r], SEMANTIC["red"]["soft"], SEMANTIC["red"]["fg"]), gap=4.0, font_size=11.0)
+    canvas.path(
+        f"M {_fmt(vx3 + col_w_v / 2.0)} {_fmt(vy0 + 68)} Q {_fmt(x2 + mid_w / 2.0)} {_fmt(flow_y + 158)}, {_fmt(vx1 + col_w_v / 2.0)} {_fmt(vy0 + 68)}",
+        stroke=SEMANTIC["amber"]["fg"], stroke_width=1.2, dash="3,2",
+        bounds=(vx1, vy0 + 68, vx3 + col_w_v, flow_y + 160),
+    )
+    canvas.text(x2 + mid_w / 2.0, flow_y + 166, "+ Δk_t^T", size=9.4, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+
+    # Step 3: New S_t = [[5, -1], [-2, 3]]
+    x3 = x2 + mid_w + gap_f
+    canvas.rect(x3, flow_y, m_w, flow_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.2, rx=6)
+    canvas.text(x3 + m_w / 2.0, flow_y + 16, "③ S_t", size=10.6, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
+    gx3 = x3 + (m_w - 130.0) / 2.0
+    new_fills = [
+        [(SEMANTIC["green"]["fg"], SEMANTIC["green"]["fg"]), ("#D6ECEE", SEMANTIC["teal"]["border"])],
+        [(SEMANTIC["green"]["fg"], SEMANTIC["green"]["fg"]), ("#A6D5DA", SEMANTIC["teal"]["fg"])],
+    ]
+    new_vals = [["5", "-1"], ["-2", "3"]]
+    svg_grid_cells(
+        canvas, gx3, flow_y + 38, 2, 2, 62.0, 44.0,
+        lambda r, col: (new_vals[r][col], new_fills[r][col][0], new_fills[r][col][1]),
+        gap=6.0, font_size=13.0,
+    )
+    canvas.text(gx3 + 31.0, flow_y + 148, "槽1:上海✓", size=9.4, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    canvas.text(gx3 + 99.0, flow_y + 148, "槽2:不变✓", size=9.4, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+
+    ay_mid = flow_y + flow_h * 0.46
+    canvas.path(
+        f"M {_fmt(x1 + m_w + 1)} {_fmt(ay_mid)} C {_fmt(x1 + m_w + 8)} {_fmt(ay_mid - 10)}, {_fmt(x2 - 8)} {_fmt(ay_mid - 10)}, {_fmt(x2 - 2)} {_fmt(ay_mid)}",
+        stroke=PALETTE["ink_2"], stroke_width=1.7, arrow_end="ink",
+        bounds=(x1 + m_w, ay_mid - 12, x2, ay_mid + 2),
+    )
+    canvas.path(
+        f"M {_fmt(x2 + mid_w + 1)} {_fmt(ay_mid)} C {_fmt(x2 + mid_w + 8)} {_fmt(ay_mid - 10)}, {_fmt(x3 - 8)} {_fmt(ay_mid - 10)}, {_fmt(x3 - 2)} {_fmt(ay_mid)}",
+        stroke=SEMANTIC["green"]["fg"], stroke_width=1.7, arrow_end="green",
+        bounds=(x2 + mid_w, ay_mid - 12, x3, ay_mid + 2),
+    )
+
+    # Bottom dual visual contrast: Additive Crosstalk vs Orthogonal Capacity
+    bot_y = flow_y + flow_h + 14.0
+    bot_h = max(84.0, ry + rh - bot_y - 2.0)
+    half_w = (rw - 12.0) / 2.0
+
+    canvas.rect(rx, bot_y, half_w, bot_h, fill=SEMANTIC["red"]["tint"], stroke=SEMANTIC["red"]["border"], stroke_width=1.1, rx=6)
+    svg_grid_cells(
+        canvas, rx + 12.0, bot_y + 16.0, 2, 2, 34.0, 24.0,
+        lambda r, col: (["7", "-1", "2", "3"][r * 2 + col], SEMANTIC["red"]["soft"] if col == 0 else PALETTE["surface"], SEMANTIC["red"]["fg"] if col == 0 else PALETTE["line"]),
+        gap=3.0, font_size=10.0,
+    )
+    canvas.text(rx + 94.0, bot_y + 30, "加性旧法反例", size=9.6, fill=SEMANTIC["red"]["dark"], weight=700)
+    canvas.text(rx + 94.0, bot_y + 52, "糊成 [7,2] 串音", size=9.2, fill=SEMANTIC["red"]["dark"], weight=600)
+
+    bx2 = rx + half_w + 12.0
+    canvas.rect(bx2, bot_y, half_w, bot_h, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.1, rx=6)
+    ox, oy = bx2 + 24.0, bot_y + bot_h - 16.0
+    canvas.line(ox, oy, ox + 52.0, oy, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.8, arrow_end="teal")
+    canvas.line(ox, oy, ox, oy - 50.0, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.8, arrow_end="teal")
+    canvas.line(ox, oy, ox + 42.0, oy - 36.0, stroke=SEMANTIC["red"]["fg"], stroke_width=1.7, dash="3,2", arrow_end="red")
+    canvas.path(
+        f"M {_fmt(ox + 22)} {_fmt(oy)} A 22 22 0 0 0 {_fmt(ox + 16)} {_fmt(oy - 15)}",
+        stroke=SEMANTIC["red"]["border"], stroke_width=1.2,
+        bounds=(ox, oy - 22, ox + 24, oy),
+    )
+    canvas.text(ox + 45.0, oy - 41.0, "k_3", size=8.8, fill=SEMANTIC["red"]["dark"], weight=700, mono=True, math_sub_sup=True)
+    canvas.text(bx2 + 94.0, bot_y + 30, "d_k 正交槽上限", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700, math_sub_sup=True)
+    canvas.text(bx2 + 94.0, bot_y + 52, "超容→配 GQA", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=600)
+
+    canvas.draw_footer(
+        "核心：原地擦旧写新锁死 O(1) 显存；每 4 层配 1 层 GQA 突破正交槽容量上限。",
+        y_cur + panel_h + 12.0,
+        pad_x=pad_x,
+        color="teal",
+    )
+    return canvas.to_svg(), canvas
 
 
 # ---------------------------------------------------------------------------
 # 8. figures/svg/svg_ch06_multistream_delay.svg — Delay Pattern 4x4 vs Thinker-Talker
 # ---------------------------------------------------------------------------
 
-def _side_thinker_talker(c: SvgCanvas, x: float, y: float, w: float, h: float) -> None:
-    # Top brain: Thinker (LLM)
-    th_h = 84.0
-    c.rect(x, y + 4, w, th_h, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.4, rx=6.5)
-    c.text(x + 12, y + 20, "大脑 · Thinker（大参数多模态 LLM，如 7B–30B）", size=11.4, fill=SEMANTIC["indigo"]["dark"], weight=700)
-    c.text(x + 12, y + 40, "• 统一理解音频 / 文本 / 视频输入，负责深层推理、工具调用与文本 token 生成。", size=10.1, fill=PALETTE["ink_2"])
-    c.text(x + 12, y + 58, "• 关键防线：隔离高频声学重建梯度，保护数学/代码推理免受“语音税”侵蚀。", size=10.1, fill=PALETTE["ink_2"])
-    svg_badge(c, x + w - 10, y + 20, "专注理解与推理", color="indigo", font_size=9.8, anchor="end")
-
-    # Stream interface arrow between Thinker and Talker
-    mid_y1 = y + 4 + th_h
-    mid_y2 = mid_y1 + 34
-    cx = x + w * 0.50
-    c.line(cx, mid_y1 + 2, cx, mid_y2 - 3, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.0, arrow_end="teal")
-    svg_badge(c, cx + 10, (mid_y1 + mid_y2) / 2.0, "隐状态 h_t + 实时文本流（单向隔离梯度）", color="teal", font_size=9.8, anchor="start", mono=False)
-
-    # Bottom mouth: Talker (Lightweight Speech Head + Vocoder)
-    tk_h = 84.0
-    c.rect(x, mid_y2, w, tk_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.4, rx=6.5)
-    c.text(x + 12, mid_y2 + 18, "小脑 / 发声口 · Talker（轻量语音头 + 因果声码器）", size=11.4, fill=SEMANTIC["green"]["dark"], weight=700)
-    c.text(x + 12, mid_y2 + 38, "• 边接收 Thinker 隐态边因果预测低帧率声学码本，支持首词即出声（低 TTFA）。", size=10.1, fill=PALETTE["ink_2"])
-    c.text(x + 12, mid_y2 + 56, "• 可独立量化与部署拆分（Thinker Prefill 算力密集 vs Talker 带宽密集）。", size=10.1, fill=PALETTE["ink_2"])
-    svg_badge(c, x + w - 10, mid_y2 + 18, "低延迟流式发声", color="green", font_size=9.8, anchor="end")
-
-    # Compact tradeoff strip at bottom
-    cmp_y = mid_y2 + tk_h + 12
-    cmp_h = max(46.0, y + h - cmp_y - 2)
-    c.rect(x, cmp_y, w, cmp_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.0, rx=5)
-    c.text(x + 10, cmp_y + 15, "架构选型对照（Delay Pattern vs Thinker–Talker）：", size=10.2, fill=PALETTE["ink"], weight=700)
-    c.text(x + 10, cmp_y + 33, "Delay 仅 1 个统一主干（极简、适合 Moshi/音乐）；Thinker–Talker 解耦最稳（Qwen-Omni 标配）。", size=9.8, fill=PALETTE["ink_2"])
-
-
 def build_ch06_multistream_delay() -> tuple[str, SvgCanvas]:
-    # 4 codebooks (q=1..4) x 7 autoregressive steps (s=1..7) showing classic 1-step Delay Pattern staircase
-    row_labels = ["CB1 语义 (Δ=0)", "CB2 残差 (Δ=1)", "CB3 残差 (Δ=2)", "CB4 细节 (Δ=3)"]
-    col_labels = ["s=1", "s=2", "s=3", "s=4", "s=5", "s=6", "s=7"]
-    row_colors = ["teal", "amber", "indigo", "green"]
+    width, height = 1140.0, 532.0
+    pad_x, col_gap = 22.0, 18.0
+    title = "多码本编排：Delay 4×4 阶梯 vs Thinker–Talker"
+    subtitle = "单主干错位并行（左）与思考/发声解耦（右）双路径对照"
+    canvas = SvgCanvas(width, height, title=title, desc=subtitle)
+    y_cur = canvas.draw_header(title, subtitle, pad_x=pad_x)
 
-    cells: list[list[MatrixCell]] = []
+    avail_w = width - 2 * pad_x
+    left_w = 566.0
+    right_w = avail_w - left_w - col_gap
+    panel_h = 374.0
+
+    # --- Left Panel: 4x4 Delay Pattern Staircase + Bezier Causal Arcs + Waveform Slices ---
+    lx, ly, lw, lh = canvas.card(
+        pad_x, y_cur, left_w, panel_h,
+        header="(a) Delay 4×4 阶梯 (Δ=q-1)",
+        color="teal", fill=PALETTE["surface"], header_h=30.0, header_size=12.0,
+    )
+    row_labels = ["CB1", "CB2", "CB3", "CB4"]
+    row_colors = ["teal", "amber", "indigo", "green"]
+    col_labels = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"]
+
+    gx0 = lx + 54.0
+    gy0 = ly + 22.0
+    cell_w, cell_h, gap_x, gap_y = 62.0, 38.0, 6.0, 11.0
+
+    s4_x = gx0 + 3 * (cell_w + gap_x)
+    canvas.rect(
+        s4_x - 4.0, gy0 - 18.0, cell_w + 8.0, 4 * cell_h + 3 * gap_y + 24.0,
+        fill=SEMANTIC["amber"]["tint"], stroke=SEMANTIC["amber"]["fg"], stroke_width=1.2, rx=6, dash="4,3",
+    )
+
+    for c_idx, clbl in enumerate(col_labels):
+        cx = gx0 + c_idx * (cell_w + gap_x) + cell_w / 2.0
+        canvas.text(
+            cx, gy0 - 9.0, clbl, size=9.8,
+            fill=SEMANTIC["amber"]["dark"] if c_idx == 3 else PALETTE["ink_2"],
+            weight=700, anchor="middle", mono=True,
+        )
+
+    centers: dict[tuple[int, int], tuple[float, float]] = {}
     for q in range(4):
-        row: list[MatrixCell] = []
+        ry = gy0 + q * (cell_h + gap_y)
+        canvas.text(gx0 - 10.0, ry + cell_h / 2.0, row_labels[q], size=9.6, fill=color_token(row_colors[q])["dark"], weight=700, anchor="end", mono=True)
         for s_idx in range(7):
+            cx = gx0 + s_idx * (cell_w + gap_x)
             src_frame = s_idx + 1 - q
             if src_frame < 1 or src_frame > 4:
-                row.append(MatrixCell("PAD", color="slate", filled=False, dashed=True))
+                canvas.rect(cx, ry, cell_w, cell_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=4, dash="3,3")
+                if q == 3 and s_idx == 0:
+                    canvas.text(cx + cell_w / 2.0, ry + cell_h / 2.0, "PAD", size=8.8, fill=PALETTE["muted"], anchor="middle", mono=True)
             else:
-                # Highlight the full active parallel column s=4 (index 3)
-                is_diag_step = (s_idx == 3)
-                row.append(
-                    MatrixCell(
-                        f"a({src_frame},{q+1})",
-                        color=row_colors[q],
-                        filled=is_diag_step,
-                        subtext="同步步" if is_diag_step else "",
-                    )
+                tok = color_token(row_colors[q])
+                is_sync = (s_idx == 3)
+                canvas.rect(
+                    cx, ry, cell_w, cell_h,
+                    fill=tok["fg"] if is_sync else tok["soft"],
+                    stroke=tok["fg"], stroke_width=1.35, rx=4.5,
                 )
-        cells.append(row)
+                canvas.text(
+                    cx + cell_w / 2.0, ry + cell_h / 2.0,
+                    f"a({src_frame},{q+1})", size=9.8,
+                    fill="#FFFFFF" if is_sync else tok["dark"],
+                    weight=700, anchor="middle", mono=True,
+                )
+                centers[(src_frame, q + 1)] = (cx + cell_w / 2.0, ry + cell_h / 2.0)
 
-    layout = MatrixGrid(
-        "多码本并行编排对照：Delay Pattern 4×4 阶梯对齐 vs Thinker–Talker 双脑解耦（Ch06）",
-        row_labels,
-        col_labels,
-        cells,
-        matrix_heading="(a) Delay Pattern 4×4 阶梯对齐（实心列 s=4 同步并行预测）",
-        matrix_note="每层码本依次右移 1 步（Δ = q - 1）：s=4 一步内并行吐出 [a(4,1), a(3,2), a(2,3), a(1,4)]，把串行 4×T 步压回 T+3 步；代价是额外 Q-1=3 帧启动延迟。",
-        side_heading="(b) Thinker–Talker 双脑解耦（Qwen2.5 / 3 / 3.5-Omni 范式）",
-        side_color="indigo",
-        side_fn=_side_thinker_talker,
-        left_ratio=0.51,
-        subtitle="解决 RVQ 多码本序列爆炸的两条主流架构路线：单主干错位并行（左）与理解/发声双系统解耦（右）",
-        legend=[
-            ("CB1 粗语义流", "teal"),
-            ("CB2–CB4 细声学残差流", "amber"),
-            ("启动/收尾空洞 PAD", "slate"),
-            ("双脑理解/推理主干", "indigo"),
-            ("低延迟发声头", "green"),
-        ],
-        footer="核心对比：Delay Pattern 用 1 套主干靠错位阶梯兼顾条件依赖与并行效率；Thinker–Talker 把语言推理与声学发声彻底解耦，兼顾防遗忘与拆分部署。",
-        footer_color="indigo",
-        width=1140.0,
-        cell_h=44.0,
+    # Smooth cubic Bezier causal dependency arcs: t=1 (solid red) & t=2 (dashed)
+    for q_from in (1, 2, 3):
+        p1 = centers[(1, q_from)]
+        p2 = centers[(1, q_from + 1)]
+        x1_a, y1_a = p1[0] + 10.0, p1[1] + cell_h / 2.0 - 1.0
+        x2_a, y2_a = p2[0] - 10.0, p2[1] - cell_h / 2.0 + 1.0
+        canvas.path(
+            f"M {_fmt(x1_a)} {_fmt(y1_a)} C {_fmt(x1_a + 18)} {_fmt(y1_a + 10)}, {_fmt(x2_a - 18)} {_fmt(y2_a - 10)}, {_fmt(x2_a)} {_fmt(y2_a)}",
+            stroke=SEMANTIC["red"]["fg"], stroke_width=1.8, arrow_end="red",
+            bounds=(x1_a, y1_a, x2_a, y2_a),
+        )
+    for q_from in (1, 2, 3):
+        p1 = centers[(2, q_from)]
+        p2 = centers[(2, q_from + 1)]
+        x1_a, y1_a = p1[0] + 10.0, p1[1] + cell_h / 2.0 - 1.0
+        x2_a, y2_a = p2[0] - 10.0, p2[1] - cell_h / 2.0 + 1.0
+        canvas.path(
+            f"M {_fmt(x1_a)} {_fmt(y1_a)} C {_fmt(x1_a + 18)} {_fmt(y1_a + 10)}, {_fmt(x2_a - 18)} {_fmt(y2_a - 10)}, {_fmt(x2_a)} {_fmt(y2_a)}",
+            stroke=PALETTE["ink_3"], stroke_width=1.1, dash="3,2", arrow_end="muted", opacity=0.7,
+            bounds=(x1_a, y1_a, x2_a, y2_a),
+        )
+
+    # Bottom acoustic waveform slices aligned to frames t1..t4
+    ws_y = gy0 + 4 * cell_h + 3 * gap_y + 18.0
+    ws_w = 4 * cell_w + 3 * gap_x
+    ws_h = 56.0
+    canvas.rect(gx0, ws_y, ws_w, ws_h, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=4.5)
+    canvas.text(gx0 - 10.0, ws_y + ws_h / 2.0, "声波", size=9.4, fill=PALETTE["ink_2"], weight=700, anchor="end")
+    w_pts = []
+    w_mid = ws_y + 24.0
+    for i in range(97):
+        u = i / 96.0
+        env = 0.45 + 0.55 * abs(math.sin(math.pi * 4.0 * u))
+        yv = w_mid - 15.0 * env * (0.65 * math.sin(2 * math.pi * 8.0 * u) + 0.35 * math.sin(2 * math.pi * 19.0 * u))
+        w_pts.append((gx0 + 4 + u * (ws_w - 8), yv))
+    svg_polyline(canvas, w_pts, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.5)
+    for k in range(4):
+        tx = gx0 + k * (cell_w + gap_x)
+        if k > 0:
+            canvas.line(tx - gap_x / 2.0, ws_y + 3, tx - gap_x / 2.0, ws_y + ws_h - 3, stroke=PALETTE["line_strong"], stroke_width=1.0, dash="3,2")
+        canvas.text(tx + cell_w / 2.0, ws_y + ws_h - 10, f"t{k+1}", size=9.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True)
+
+    bx_m = gx0 + ws_w + 12.0
+    bw_m = lx + lw - bx_m - 4.0
+    canvas.rect(bx_m, ws_y + 2, bw_m, 24.0, fill=SEMANTIC["amber"]["soft"], stroke=SEMANTIC["amber"]["border"], stroke_width=1.0, rx=4)
+    canvas.text(bx_m + bw_m / 2.0, ws_y + 14.0, "4T→T+3 步", size=9.4, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
+    canvas.rect(bx_m, ws_y + 30, bw_m, 24.0, fill=SEMANTIC["red"]["soft"], stroke=SEMANTIC["red"]["border"], stroke_width=1.0, rx=4)
+    canvas.text(bx_m + bw_m / 2.0, ws_y + 42.0, "启动 +3 帧", size=9.2, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle", mono=True)
+    canvas.text(lx + lw / 2.0, ws_y + ws_h + 18.0, "红弧：因果依赖 · 实心 s4 同步并行", size=9.4, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+
+    # --- Right Panel: True Information-Flow Architecture for Thinker–Talker ---
+    rx0 = pad_x + left_w + col_gap
+    rx, ry, rw, rh = canvas.card(
+        rx0, y_cur, right_w, panel_h,
+        header="(b) Thinker–Talker 信息流",
+        color="indigo", fill=PALETTE["surface"], header_h=30.0, header_size=12.0,
     )
-    return layout.render()
+
+    # 1. Top Thinker Brain Layer
+    th_y = ry + 14.0
+    in_x, in_w, in_h = rx + 4.0, 74.0, 82.0
+    canvas.rect(in_x, th_y + 6, in_w, in_h, fill=PALETTE["panel"], stroke=PALETTE["line_strong"], stroke_width=1.0, rx=5)
+    svg_wave(canvas, in_x + 6, th_y + 32, in_w - 12, 12.0, cycles=2.5, stroke=SEMANTIC["teal"]["fg"], stroke_width=1.4, samples=36)
+    canvas.rect(in_x + 10, th_y + 56, in_w - 20, 18, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["border"], stroke_width=0.8, rx=3)
+    canvas.text(in_x + in_w / 2.0, th_y + 65, "音/文/视", size=9.0, fill=SEMANTIC["indigo"]["dark"], weight=600, anchor="middle")
+
+    bk_x, bk_w, bk_h = in_x + in_w + 26.0, 178.0, 84.0
+    canvas.rect(bk_x + 8, th_y, bk_w, bk_h, fill=SEMANTIC["indigo"]["tint"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.0, rx=6)
+    canvas.rect(bk_x + 4, th_y + 4, bk_w, bk_h, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.1, rx=6)
+    canvas.rect(bk_x, th_y + 8, bk_w, bk_h, fill="#FFFFFF", stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.6, rx=6)
+    canvas.text(bk_x + bk_w / 2.0, th_y + 25, "Thinker 大脑", size=11.4, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    canvas.text(bk_x + bk_w / 2.0, th_y + 41, "LLM 主干", size=9.2, fill=PALETTE["ink_3"], anchor="middle")
+    att_y = th_y + 76.0
+    att_xs = [bk_x + 28.0 + k * 40.0 for k in range(4)]
+    for ax in att_xs:
+        canvas.circle(ax, att_y, 3.6, fill=SEMANTIC["indigo"]["fg"])
+    for i_a, j_a, lift in [(0, 1, 14), (1, 2, 14), (0, 2, 22), (1, 3, 22), (2, 3, 14)]:
+        xa, xb = att_xs[i_a], att_xs[j_a]
+        canvas.path(
+            f"M {_fmt(xa)} {_fmt(att_y - 3)} Q {_fmt((xa + xb) / 2.0)} {_fmt(att_y - lift)}, {_fmt(xb)} {_fmt(att_y - 3)}",
+            stroke=SEMANTIC["indigo"]["border"], stroke_width=1.2,
+            bounds=(xa, att_y - lift, xb, att_y),
+        )
+
+    canvas.path(
+        f"M {_fmt(in_x + in_w)} {_fmt(th_y + 48)} C {_fmt(in_x + in_w + 10)} {_fmt(th_y + 48)}, {_fmt(bk_x - 10)} {_fmt(th_y + 48)}, {_fmt(bk_x - 2)} {_fmt(th_y + 48)}",
+        stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.8, arrow_end="indigo",
+        bounds=(in_x + in_w, th_y + 44, bk_x, th_y + 52),
+    )
+
+    tx_s = bk_x + bk_w + 26.0
+    tw_s = rx + rw - tx_s - 4.0
+    canvas.path(
+        f"M {_fmt(bk_x + bk_w + 8)} {_fmt(th_y + 46)} C {_fmt(bk_x + bk_w + 16)} {_fmt(th_y + 46)}, {_fmt(tx_s - 10)} {_fmt(th_y + 46)}, {_fmt(tx_s - 2)} {_fmt(th_y + 46)}",
+        stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.7, arrow_end="indigo",
+        bounds=(bk_x + bk_w + 8, th_y + 42, tx_s, th_y + 50),
+    )
+    canvas.text(tx_s + tw_s / 2.0, th_y + 20, "文本流", size=9.6, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
+    tk_bw = (tw_s - 9.0) / 4.0
+    for k in range(4):
+        bx_t = tx_s + k * (tk_bw + 3.0)
+        canvas.rect(bx_t, th_y + 34, tk_bw, 26.0, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=1.1, rx=4)
+        canvas.text(bx_t + tk_bw / 2.0, th_y + 47, f"T_{k+1}", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True)
+    svg_badge(canvas, tx_s + tw_s / 2.0, th_y + 78, "语义推理", color="indigo", font_size=9.2, anchor="middle", mono=False)
+
+    # 2. Middle Bridge: Smooth Bezier h_t projection curves + Stop-Gradient Barrier
+    br_top = th_y + 94.0
+    br_bot = br_top + 86.0
+    br_mid = (br_top + br_bot) / 2.0
+
+    canvas.line(rx + 18.0, br_mid, rx + rw - 18.0, br_mid, stroke=SEMANTIC["red"]["border"], stroke_width=1.3, dash="6,4")
+    svg_badge(canvas, rx + rw - 16.0, br_mid, "梯度隔离", color="red", font_size=9.2, anchor="end", mono=False)
+
+    tk_x, tk_w, tk_h = rx + 12.0, 152.0, 92.0
+    tk_y = br_bot + 6.0
+    src_xs = [bk_x + 36.0, bk_x + 90.0, bk_x + 144.0]
+    dst_xs = [tk_x + 34.0, tk_x + 76.0, tk_x + 118.0]
+    for sx_b, dx_b in zip(src_xs, dst_xs):
+        canvas.path(
+            f"M {_fmt(sx_b)} {_fmt(br_top)} C {_fmt(sx_b)} {_fmt(br_mid + 4)}, {_fmt(dx_b)} {_fmt(br_mid - 4)}, {_fmt(dx_b)} {_fmt(tk_y - 3)}",
+            stroke=SEMANTIC["teal"]["fg"], stroke_width=1.8, arrow_end="teal",
+            bounds=(min(sx_b, dx_b), br_top, max(sx_b, dx_b), tk_y),
+        )
+    canvas.rect(rx + 150.0, br_mid - 13.0, 114.0, 26.0, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.2, rx=13)
+    canvas.text(rx + 207.0, br_mid, "隐态 h_t", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", math_sub_sup=True)
+
+    # 3. Bottom Talker Lightweight Acoustic Head + Causal Vocoder + Real-Time Speech Waveform
+    canvas.rect(tk_x + 4, tk_y - 4, tk_w, tk_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.0, rx=6)
+    canvas.rect(tk_x, tk_y, tk_w, tk_h, fill="#FFFFFF", stroke=SEMANTIC["green"]["fg"], stroke_width=1.6, rx=6)
+    canvas.text(tk_x + tk_w / 2.0, tk_y + 20, "Talker 声学", size=11.0, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+    for k in range(5):
+        canvas.rect(tk_x + 18.0 + k * 24.0, tk_y + 42, 18.0, 14.0, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.0, rx=2.5)
+    svg_badge(canvas, tk_x + tk_w / 2.0, tk_y + 74, "轻量拆分部署", color="green", font_size=9.0, anchor="middle", mono=False)
+
+    vc_x, vc_w, vc_h = tk_x + tk_w + 24.0, 82.0, 74.0
+    vc_y = tk_y + 9.0
+    canvas.path(
+        f"M {_fmt(tk_x + tk_w)} {_fmt(tk_y + 46)} C {_fmt(tk_x + tk_w + 8)} {_fmt(tk_y + 46)}, {_fmt(vc_x - 8)} {_fmt(vc_y + vc_h / 2.0)}, {_fmt(vc_x - 2)} {_fmt(vc_y + vc_h / 2.0)}",
+        stroke=SEMANTIC["green"]["fg"], stroke_width=1.8, arrow_end="green",
+        bounds=(tk_x + tk_w, vc_y, vc_x, tk_y + tk_h),
+    )
+    canvas.rect(vc_x, vc_y, vc_w, vc_h, fill=SEMANTIC["teal"]["soft"], stroke=SEMANTIC["teal"]["fg"], stroke_width=1.3, rx=6)
+    canvas.text(vc_x + vc_w / 2.0, vc_y + 17, "声码器", size=9.6, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle")
+    svg_bars(canvas, vc_x + 10, vc_y + 30, vc_w - 20, 36.0, [0.45, 0.85, 0.65, 1.0, 0.55], color="teal")
+
+    ow_x = vc_x + vc_w + 22.0
+    ow_w = rx + rw - ow_x - 4.0
+    ow_y, ow_h = tk_y + 2.0, 88.0
+    canvas.path(
+        f"M {_fmt(vc_x + vc_w)} {_fmt(vc_y + vc_h / 2.0)} L {_fmt(ow_x - 2)} {_fmt(vc_y + vc_h / 2.0)}",
+        stroke=SEMANTIC["green"]["fg"], stroke_width=1.8, arrow_end="green",
+        bounds=(vc_x + vc_w, vc_y + 30, ow_x, vc_y + 40),
+    )
+    canvas.rect(ow_x, ow_y, ow_w, ow_h, fill=SEMANTIC["green"]["tint"], stroke=SEMANTIC["green"]["border"], stroke_width=1.1, rx=5)
+    out_pts = []
+    out_mid = ow_y + 40.0
+    for i in range(96):
+        u = i / 95.0
+        env = (math.sin(math.pi * u) ** 0.45) * (0.45 + 0.55 * math.sin(math.pi * 3.0 * u) ** 2)
+        yv = out_mid - 24.0 * env * (0.60 * math.sin(2 * math.pi * 6.5 * u) + 0.40 * math.sin(2 * math.pi * 15.0 * u))
+        out_pts.append((ow_x + 6 + u * (ow_w - 12), yv))
+    canvas.line(ow_x + 6, out_mid, ow_x + ow_w - 6, out_mid, stroke=PALETTE["line"], stroke_width=0.9)
+    svg_polyline(canvas, out_pts, stroke=SEMANTIC["green"]["fg"], stroke_width=2.0)
+    canvas.text(ow_x + ow_w / 2.0, ow_y + ow_h - 13, "实时声波", size=9.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
+
+    canvas.draw_footer(
+        "权衡：Delay 单主干压平多码本步数；Thinker–Talker 解耦推理与发声，兼顾防遗忘与部署。",
+        y_cur + panel_h + 12.0,
+        pad_x=pad_x,
+        color="indigo",
+    )
+    return canvas.to_svg(), canvas
 
 
 # ---------------------------------------------------------------------------

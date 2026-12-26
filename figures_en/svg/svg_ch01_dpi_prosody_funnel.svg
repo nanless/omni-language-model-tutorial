@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent (Ch01 §1.4.3)">
-  <title>Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent (Ch01 §1.4.3)</title>
-  <desc>Along Y → X → Ŵ, the text-only ASR bottleneck strips pitch, stress, and sighs, forcing I(Y; Ŵ) ≤ I(Y; X)</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 626" width="1140" height="626" role="img" aria-label="Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent">
+  <title>Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent</title>
+  <desc>In Markov chain Y → X → Ŵ, the text-only ASR bottleneck strips tone, stress, and sighs, reducing mutual information: I(Y; Ŵ) ≤ I(Y; X)</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -30,8 +30,8 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="624.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent (Ch01 §1.4.3)</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Along Y → X → Ŵ, the text-only ASR bottleneck strips pitch, stress, and sighs, forcing I(Y; Ŵ) ≤ I(Y; X)</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Data Processing Inequality Funnel: Why 0% WER Still Loses 81% of Intent</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">In Markov chain Y → X → Ŵ, the text-only ASR bottleneck strips tone, stress, and sighs, reducing mutual information: I(Y; Ŵ) ≤ I(Y; X)</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="1096" height="310" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="1094" height="32" fill="#0F6A73" rx="6" />
@@ -85,5 +85,5 @@
   <text x="452.43" y="519" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.189 bit · 18.9% kept · 75% cap</text>
   <rect x="22" y="566" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
   <rect x="22" y="566" width="4.5" height="34" fill="#0F6A73" rx="2" />
-  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Rule: Prosody discarded at the text slit cannot be recovered by a downstream LLM; eliminating the Voice Tax requires reading full acoustic features X directly.</tspan></text>
+  <text x="37" y="583" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Prosody and emotion lost at the text bottleneck cannot be recovered downstream; reading acoustic features X end-to-end preserves full intent.</tspan></text>
 </svg>

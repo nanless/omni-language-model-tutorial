@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 728" width="1140" height="728" role="img" aria-label="3D Coords, AmbiX FOA Harmonics &amp; MVDR Null Beampattern (Ch18 §18.1 &amp; §18.3)">
-  <title>3D Coords, AmbiX FOA Harmonics &amp; MVDR Null Beampattern (Ch18 §18.1 &amp; §18.3)</title>
-  <desc>Left: right-handed coordinates (φ +left/−right, θ_el +up/−down) and AmbiX (W_FOA/Y/Z/X). Right: E18-01 4-mic MVDR holds 0 dB at 0° and −57.3 dB at +45° (floor −35 dB) vs. DSB −7.1 dB</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 702" width="1140" height="702" role="img" aria-label="Spatial Coordinates, AmbiX First-Order Ambisonics (FOA) Polarities, and MVDR Null Beampattern">
+  <title>Spatial Coordinates, AmbiX First-Order Ambisonics (FOA) Polarities, and MVDR Null Beampattern</title>
+  <desc>Left: right-handed coordinates (φ left+, θ_el up+) and AmbiX (W_FOA/Y/Z/X); Right: 4-mic MVDR beampattern (0 dB at 0°, −57.3 dB null at +45° vs. −7.1 dB DSB)</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -28,10 +28,10 @@
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
     </marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="726.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="1138.5" height="700.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">3D Coords, AmbiX FOA Harmonics &amp; MVDR Null Beampattern (Ch18 §18.1 &amp; §18.3)</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: right-handed coordinates (φ +left/−right, θ_el +up/−down) and AmbiX (W_FOA/Y/Z/X). Right: E18-01 4-mic MVDR holds 0 dB at 0° and −57.3 dB at +45° (floor −35 dB) vs. DSB −7.1 dB</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Spatial Coordinates, AmbiX First-Order Ambisonics (FOA) Polarities, and MVDR Null Beampattern</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: right-handed coordinates (φ left+, θ_el up+) and AmbiX (W_FOA/Y/Z/X); Right: 4-mic MVDR beampattern (0 dB at 0°, −57.3 dB null at +45° vs. −7.1 dB DSB)</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="576" height="548" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="574" height="30" fill="#0F6A73" rx="6" />
@@ -50,18 +50,18 @@
   <path d="M 252.88 253 Q 272.88 266, 286.88 257" fill="none" stroke="#0F6A73" stroke-width="1.5" marker-end="url(#arrow-teal)" />
   <path d="M 286.88 255 Q 304.88 234, 287.88 212" fill="none" stroke="#B45309" stroke-width="1.5" marker-end="url(#arrow-amber)" />
   <text x="284.88" y="162" font-size="9" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+z Up (θ_el=+90°)</text>
-  <text x="284.88" y="298" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">−z Down (θ_el=−90°)</text>
+  <text x="284.88" y="298" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">−z Down (θ_el=−90°)</text>
   <text x="184.88" y="280" font-size="9" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+x Front (φ=0°)</text>
   <text x="372.88" y="270" font-size="9" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+y Left (φ=+90°)</text>
-  <text x="202.88" y="222" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">−y Right (φ=−90°)</text>
+  <text x="202.88" y="222" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">−y Right (φ=−90°)</text>
   <text x="304.88" y="188" font-size="9.2" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Src u(φ, θ_el)</text>
-  <text x="256.88" y="277" font-size="8.6" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">φ +L / −R</text>
-  <text x="332.88" y="218" font-size="8.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">θ_el +Up/−Down</text>
-  <rect x="418" y="152" width="158" height="66" fill="#FFFFFF" rx="5" stroke="#B8B09E" stroke-width="1" />
-  <text x="426" y="166" font-size="8.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Unit dir vector u:</text>
-  <text x="426" y="182" font-size="8.4" fill="#144F34" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ux = cos θ_el cos φ</text>
-  <text x="426" y="196" font-size="8.4" fill="#0A4C53" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">uy = cos θ_el sin φ</text>
-  <text x="426" y="210" font-size="8.4" fill="#3E326E" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">uz = sin θ_el</text>
+  <text x="256.88" y="277" font-size="8.8" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">φ +L / −R</text>
+  <text x="332.88" y="218" font-size="8.8" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">θ_el +Up/−Down</text>
+  <rect x="412" y="152" width="166" height="68" fill="#FFFFFF" rx="5" stroke="#B8B09E" stroke-width="1" />
+  <text x="420" y="166" font-size="8.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Unit dir vector u:</text>
+  <text x="420" y="182" font-size="8.8" fill="#144F34" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ux = cos θ_el cos φ</text>
+  <text x="420" y="197" font-size="8.8" fill="#0A4C53" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">uy = cos θ_el sin φ</text>
+  <text x="420" y="212" font-size="8.8" fill="#3E326E" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">uz = sin θ_el</text>
   <rect x="34" y="334" width="271" height="137" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1" />
   <line x1="72.93" y1="410.72" x2="179.35" y2="410.72" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="126.14" y1="357.51" x2="126.14" y2="463.93" stroke="#DBD5C7" stroke-width="0.9" />
@@ -71,7 +71,7 @@
   <text x="202.02" y="378" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Gain = 1</text>
   <text x="202.02" y="398" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3D Omni</text>
   <text x="202.02" y="418" font-size="8.8" fill="#0A4C53" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">SO(3)-Invariant</text>
-  <text x="202.02" y="438" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W_FOA = S(k,l)</text>
+  <text x="202.02" y="438" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W_FOA = S(k,l)</text>
   <rect x="315" y="334" width="271" height="137" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1" />
   <line x1="353.93" y1="410.72" x2="460.35" y2="410.72" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="407.14" y1="357.51" x2="407.14" y2="463.93" stroke="#DBD5C7" stroke-width="0.9" />
@@ -83,7 +83,7 @@
   <text x="483.02" y="378" font-size="9.2" fill="#0A4C53" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left (+y): +1</text>
   <text x="483.02" y="398" font-size="9.2" fill="#803905" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Right (−y): −1</text>
   <text x="483.02" y="418" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Front/Back: 0</text>
-  <text x="483.02" y="438" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Y = uy·S</text>
+  <text x="483.02" y="438" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Y = uy·S</text>
   <rect x="34" y="481" width="271" height="137" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1" />
   <line x1="72.93" y1="557.72" x2="179.35" y2="557.72" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="126.14" y1="504.51" x2="126.14" y2="610.93" stroke="#DBD5C7" stroke-width="0.9" />
@@ -95,7 +95,7 @@
   <text x="202.02" y="525" font-size="9.2" fill="#3E326E" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Up (+z): +1</text>
   <text x="202.02" y="545" font-size="9.2" fill="#803905" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Down (−z): −1</text>
   <text x="202.02" y="565" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Horizontal: 0</text>
-  <text x="202.02" y="585" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Z = uz·S</text>
+  <text x="202.02" y="585" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Z = uz·S</text>
   <rect x="315" y="481" width="271" height="137" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1" />
   <line x1="353.93" y1="557.72" x2="460.35" y2="557.72" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="407.14" y1="504.51" x2="407.14" y2="610.93" stroke="#DBD5C7" stroke-width="0.9" />
@@ -107,11 +107,11 @@
   <text x="483.02" y="525" font-size="9.2" fill="#144F34" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Front (+x): +1</text>
   <text x="483.02" y="545" font-size="9.2" fill="#803905" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Back (−x): −1</text>
   <text x="483.02" y="565" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left/Right: 0</text>
-  <text x="483.02" y="585" font-size="8.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">X = ux·S</text>
+  <text x="483.02" y="585" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">X = ux·S</text>
   <rect x="616" y="80" width="502" height="548" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="617" y="81" width="500" height="30" fill="#5B4B9A" rx="6" />
   <rect x="617" y="104" width="500" height="7" fill="#5B4B9A" />
-  <text x="867" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) 4-Mic ULA Beampattern (E18-01: d=0.04 m, 2 kHz, MVDR vs. DSB)</text>
+  <text x="867" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) 4-Mic ULA Beampattern (d = 0.04 m, 2 kHz, MVDR vs. DSB)</text>
   <circle cx="867" cy="316" r="21.14" fill="none" stroke="#DBD5C7" stroke-width="1" />
   <circle cx="867" cy="316" r="63.43" fill="none" stroke="#DBD5C7" stroke-width="1" />
   <circle cx="867" cy="316" r="105.71" fill="none" stroke="#DBD5C7" stroke-width="1" />
@@ -124,14 +124,14 @@
   <line x1="867" y1="316" x2="719" y2="316" stroke="#ECE8DE" stroke-width="0.95" />
   <line x1="867" y1="316" x2="762.35" y2="420.65" stroke="#ECE8DE" stroke-width="0.95" />
   <line x1="867" y1="316" x2="867" y2="464" stroke="#ECE8DE" stroke-width="0.95" />
-  <rect x="884.95" y="325.95" width="38" height="13" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
-  <text x="887.95" y="332.95" font-size="8.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-30 dB</text>
-  <rect x="914.85" y="355.85" width="38" height="13" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
-  <text x="917.85" y="362.85" font-size="8.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-20 dB</text>
-  <rect x="944.75" y="385.75" width="38" height="13" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
-  <text x="947.75" y="392.75" font-size="8.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-10 dB</text>
-  <rect x="974.65" y="415.65" width="38" height="13" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
-  <text x="977.65" y="422.65" font-size="8.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 dB</text>
+  <rect x="884.95" y="325.95" width="42" height="14" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
+  <text x="887.95" y="332.95" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-30 dB</text>
+  <rect x="914.85" y="355.85" width="42" height="14" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
+  <text x="917.85" y="362.85" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-20 dB</text>
+  <rect x="944.75" y="385.75" width="42" height="14" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
+  <text x="947.75" y="392.75" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-10 dB</text>
+  <rect x="974.65" y="415.65" width="42" height="14" fill="#FFFFFF" rx="2" fill-opacity="0.88" />
+  <text x="977.65" y="422.65" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 dB</text>
   <text x="867" y="150" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">0° (Front Target)</text>
   <text x="754.35" y="201.35" font-size="8.8" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">+45° (Interferer)</text>
   <text x="981.65" y="203.35" font-size="8.8" fill="#333E4A" font-weight="500" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">−45°</text>
@@ -150,15 +150,15 @@
   <text x="674" y="507" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">MVDR Distortionless</text>
   <line x1="794" y1="507" x2="820" y2="507" stroke="#B45309" stroke-width="1.8" stroke-dasharray="5,3" />
   <text x="826" y="507" font-size="9.2" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Delay-and-Sum (DSB)</text>
-  <text x="1092" y="507" font-size="8.4" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Floor −35 dB</text>
+  <text x="1092" y="507" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Floor −35 dB</text>
   <line x1="640" y1="519" x2="1094" y2="519" stroke="#DBD5C7" stroke-width="0.9" />
   <rect x="640" y="525" width="454" height="34" fill="#F3FAF6" rx="5" stroke="#92CCB1" stroke-width="1.1" />
   <text x="650" y="542" font-size="9" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Target φ=0°: w^H a(0°) = 1.000 (0.0 dB)</text>
-  <text x="1084" y="542" font-size="8.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Amp &amp; Phase Kept</text>
+  <text x="1084" y="542" font-size="8.8" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Amp &amp; Phase Kept</text>
   <rect x="640" y="565" width="454" height="44" fill="#FFF6F5" rx="5" stroke="#E9A9A4" stroke-width="1.1" />
-  <text x="650" y="579" font-size="8.6" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Interferer φ=+45° Deep Null (E18-01: σ_i²=1, σ_n²=0.01, diag 10⁻⁶)</text>
+  <text x="650" y="579" font-size="8.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Deep null at φ=+45° interferer (σ_i²=1, σ_n²=0.01, diag load 10⁻⁶)</text>
   <text x="650" y="597" font-size="9.2" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MVDR: −57.3 dB (floor −35 dB) vs. DSB: −7.1 dB</text>
-  <rect x="22" y="642" width="1096" height="65.5" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
-  <rect x="22" y="642" width="4.5" height="65.5" fill="#5B4B9A" rx="2" />
-  <text x="37" y="658.85" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Physics Bridge: AmbiX (ACN [W_FOA, Y, Z, X] + SN3D) captures pressure and 3D velocity gradients at one point. Under E18-01 (M=4, d=0.04 m, f=2 kHz, c=343 m/s), 4-mic MVDR in</tspan><tspan x="37" dy="15.9">coherent PCM holds 0.0 dB at 0° and carves a −57.3 dB null at +45° (floor −35 dB) vs. DSB −7.1 dB; always run coherent array filtering before neural codecs.</tspan></text>
+  <rect x="22" y="642" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
+  <rect x="22" y="642" width="4.5" height="34" fill="#5B4B9A" rx="2" />
+  <text x="37" y="659" font-size="10.7" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Physical bridge: AmbiX captures pressure and 3D particle velocity; multi-mic MVDR gives 0 dB distortionless 0° gain and a deep +45° null in coherent PCM—always filter before neural coding.</tspan></text>
 </svg>
