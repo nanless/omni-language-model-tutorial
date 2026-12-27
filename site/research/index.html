@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -165,12 +165,12 @@ window.MathJax = {
 <p><strong>初学者四问导读卡</strong></p>
 <ul>
 <li><strong>什么时候看这篇</strong>：读完正文导读或准备把教科书公式落到微玩具、真实开源仓库、实战营、GPU 环境或端侧设备时，先从这里查路由。</li>
-<li><strong>看完能解决什么</strong>：3 分钟按手头硬件定位最合适的起步手册，并理清正文 26 章、12 套微玩具、Audio Pack v2、4 座实战营与底层代码目录的对应关系。</li>
+<li><strong>看完能解决什么</strong>：3 分钟按手头硬件定位最合适的起步手册，并理清正文 26 章、14 套微玩具、Audio Pack v2、4 座实战营与底层代码目录的对应关系。</li>
 <li><strong>10 分钟最小跑通路径</strong>：先在仓库根目录执行 <code>.venv/bin/python scripts/omni_lab.py doctor</code> 完成环境体检，再试跑 <code>omni_lab.py toy 02</code> 与 <code>omni_lab.py workshop smoke</code>；有 GPU 时再按 §4 建仓外隔离 <code>uv</code> 环境跳转目标手册。</li>
 <li><strong>什么情况可以先跳过</strong>：如果你已经知道要查哪篇专题手册（例如直接做编解码或微调排障），可跳过总览直奔 §3 表格里的对应链接。</li>
 </ul>
 </blockquote>
-<p>本目录存放全书 <strong>8 篇源码与 GPU 实战手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG 与 47 对系统架构框图 SVG、338 道可运行练习、14 套 Karpathy 式可听崩塌微玩具（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、4 座零 GPU 兼容端到端实战营（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）、Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核</strong>配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 <strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源渲染）。</p>
+<p>本目录存放全书 <strong>8 篇源码与 GPU 实战手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG 与 47 对系统架构框图 SVG、338 道可运行练习、14 套 Karpathy 式可听崩塌微玩具（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、4 座零 GPU 兼容端到端实战营（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）、Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、17 枚离线交互工具（6 个综合实验室 + 11 枚分章微仿真器）、268 个锁定上游仓库及 36 个纯 NumPy 内核</strong>配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 <strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源渲染）。</p>
 <blockquote>
 <p><strong>信息截止日期：2026-12-25</strong>。本目录核查截至 <code>2026-12-25</code> 发布的全双工 API 与开源模型，包括 <code>gemini-live-1/duplex-1</code>、<code>gpt-live-1.2</code>、<code>Meta Muse Realtime Voice</code>、<code>Voxtral 3.1</code>、<code>ZONOS3-Small</code>、<code>LongCat-AudioDiT2</code>、<code>Hy-SimulMT</code> 与 <code>Ming-3.0</code>。语音模型的接口状态、实验版本和实际测量日期分开标注。</p>
 <p><strong>统一语义命令行入口（<code>scripts/omni_lab.py</code> / <code>omni-lab</code>）与底层兼容代码目录速查</strong>：为保持历史测试与脚本导入稳定，物理目录名沿用初始编号，日常学习与验证统一推荐使用语义命令 <code>.venv/bin/python scripts/omni_lab.py &lt;doctor|toy|check|workshop|list|labs|run|audio&gt;</code>，无需记忆底层包偏移：</p>
@@ -364,7 +364,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html#sec-1"><code>05_exercises_audio_and_labs.md</code></a></td>
 <td style="text-align: left;">第 0～20 章与附录 A–C</td>
-<td style="text-align: left;"><code>omni-lab doctor/toy/check/workshop</code>、14 套微玩具、338 题 + 12 道 <code>CAP</code> 设计大题、Audio Pack v2（37 段）+ 112 段 WAV、14 枚浏览器工具与 4 座实战营</td>
+<td style="text-align: left;"><code>omni-lab doctor/toy/check/workshop</code>、14 套微玩具、338 题 + 12 道 <code>CAP</code> 设计大题、Audio Pack v2（37 段）+ 112 段 WAV、17 枚浏览器工具（6 综合 + 11 微仿真器）与 4 座实战营</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
@@ -385,7 +385,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-4">4. 环境隔离约定与常见安装排障</h2>
-<p>仓库根目录的 <code>.venv</code> 面向 <code>Python &gt;= 3.10</code>（推荐 <code>3.12+</code>），仅锁定零 GPU 轻量依赖，用于保障 12 套微玩具、338 道练习、4 座实战营 <code>--mode cpu-offline</code> 与离线构建的确定性。复现 PyTorch/CUDA、<code>vLLM-Omni</code>、<code>ms-swift</code>、<code>llama.cpp-omni</code> 或 <code>LiveKit</code>/<code>Pipecat</code> 时，请在仓库外创建独立 <code>uv</code> 环境，不要反向装进主 <code>.venv</code>：</p>
+<p>仓库根目录的 <code>.venv</code> 面向 <code>Python &gt;= 3.10</code>（推荐 <code>3.12+</code>），仅锁定零 GPU 轻量依赖，用于保障 14 套微玩具、338 道练习、4 座实战营 <code>--mode cpu-offline</code> 与离线构建的确定性。复现 PyTorch/CUDA、<code>vLLM-Omni</code>、<code>ms-swift</code>、<code>llama.cpp-omni</code> 或 <code>LiveKit</code>/<code>Pipecat</code> 时，请在仓库外创建独立 <code>uv</code> 环境，不要反向装进主 <code>.venv</code>：</p>
 <pre><code class="language-bash"># 在仓库外部创建隔离 GPU 复现环境（独立于根目录 .venv）
 uv venv ~/venvs/omni-layer2 --python 3.11
 source ~/venvs/omni-layer2/bin/activate
@@ -732,7 +732,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

@@ -206,6 +206,12 @@ Naive fixed batch: `68.49%` waste, `31.51%` utilization, `1.00×` baseline; Lhot
 
 ---
 
+> **If You Remember Only 3 Things**
+>
+> 1. **Prefer Isolation First, Replay Second Against Voice Tax & Forgetting**: To guarantee zero text regression, freeze the backbone (MoLoRA) or apply forward-KL self-distillation from frozen teacher probabilities (Eq. `12-1`); when full-parameter unfreezing is unavoidable, hold `50%–55%` pure-text replay at the Pareto knee (Eqs. `12-4`–`12-5`).
+> 2. **Multi-Stream SFT Uses Weights Against Hijacking & `cu_seqlens` Against Bleed**: Zero out user microphone tokens, halve text `<PAD>` to `0.5`, and give the semantic codebook a `10 : 1` weight advantage over residual layers (Eq. `12-7`); pack variable-length clips with FlashAttention `varlen` and per-segment RoPE resets (Eq. `12-8`).
+> 3. **Pick Offline Preference Losses by Data Shape & Length Ratio**: Once winner-loser durations diverge past `1.25×`, unnormalized DPO flips sign and penalizes good long utterances—switch to reference-free length-normalized **SimPO** (Eq. `12-11`); when production only logs unpaired thumbs-up/down feedback, use stop-gradient **KTO** (Eq. `12-12`).
+
 **Handbook Links & Next-Chapter Navigation**:
 
 - **Multi-GPU SFT & offline preference practice**: Complete `ms-swift` and `LLaMA-Factory` fine-tuning recipes live in **[HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2-2)**, and the 500-example bilingual `Qwen2.5-Omni` LoRA end-to-end walkthrough lives in **[HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03)**. The variational proof of the KL-regularized optimal policy is archived in **[Appendix C §23.1](../chapters_en/23_appendix-advanced-math.md#sec-23-1)**.

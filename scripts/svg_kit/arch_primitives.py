@@ -229,6 +229,129 @@ def measure_max_width(
     return max(w_zh, w_en)
 
 
+_NO_BREAK_START_ARCH = set("，。、；：！？）】》」』%.,;:!?)")
+_OPEN_BRACKETS_ARCH = set("（([【《「『")
+_TRAILING_PUNCT_ARCH_RE = re.compile(r"[，。、；：！？）】》」』.,;:!?)\s]+$")
+_HAN_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+_NUM_UNIT_TOKEN_RE = re.compile(
+    r"[(\[~<≤≥]{0,2}\d+(?:[.,\-–]\d+)?\s*(?:kHz|Hz|ms|kbps|GiB|MiB|fps|tok/s|%|(?:B|M)(?![A-Za-z0-9_]))\)?"
+)
+
+
+def _is_wide_char_arch(ch: str) -> bool:
+    code = ord(ch)
+    return (
+        0x2E80 <= code <= 0x9FFF
+        or 0xAC00 <= code <= 0xD7AF
+        or 0xF900 <= code <= 0xFAFF
+        or 0xFF00 <= code <= 0xFFEF
+        or 0x3000 <= code <= 0x303F
+    )
+
+
+def _tokenize_plain_arch(seg: str) -> list[str]:
+    """Split a non-protected text slice into wrappable tokens (CJK per-char, Latin per-word)."""
+    tokens: list[str] = []
+    buf: list[str] = []
+    for ch in seg:
+        if _is_wide_char_arch(ch):
+            if buf:
+                tokens.append("".join(buf))
+                buf.clear()
+            tokens.append(ch)
+        elif ch == " ":
+            if buf:
+                tokens.append("".join(buf))
+                buf.clear()
+            tokens.append(" ")
+        else:
+            buf.append(ch)
+    if buf:
+        tokens.append("".join(buf))
+    return tokens
+
+
+def _tokenize_for_wrap_arch(line: str) -> list[str]:
+    """Tokenize text while keeping number+unit spans atomic (no break between number and unit)."""
+    tokens: list[str] = []
+    pos = 0
+    for m in _NUM_UNIT_TOKEN_RE.finditer(line):
+        if m.start() > pos:
+            tokens.extend(_tokenize_plain_arch(line[pos : m.start()]))
+        tokens.append(m.group(0))
+        pos = m.end()
+    if pos < len(line):
+        tokens.extend(_tokenize_plain_arch(line[pos:]))
+    return tokens
+
+
+def _is_single_han_orphan(line: str) -> bool:
+    """Return True if a wrapped final line contains only a single Han character (+ optional trailing punct)."""
+    s = line.strip()
+    if not s:
+        return False
+    core = _TRAILING_PUNCT_ARCH_RE.sub("", s)
+    return len(core) == 1 and bool(_HAN_CHAR_RE.match(core))
+
+
+def _fix_zh_orphan_last_line(
+    para_lines: list[str],
+    effective_max: float,
+    *,
+    font_size: float,
+    mono: bool,
+    bold: bool,
+    safety: float,
+) -> list[str]:
+    """Eliminate single-character Chinese orphan on the final line of a wrapped paragraph."""
+    if len(para_lines) < 2 or not _is_single_han_orphan(para_lines[-1]):
+        return para_lines
+
+    prev = para_lines[-2]
+    last = para_lines[-1]
+
+    # Strategy 1: borrow 1 logical token (plus attached open-bracket or trailing '/') from prev line
+    prev_tokens = _tokenize_for_wrap_arch(prev)
+    while prev_tokens and prev_tokens[-1] == " ":
+        prev_tokens.pop()
+
+    if len(prev_tokens) >= 2:
+        borrow: list[str] = []
+        tok = prev_tokens.pop()
+        borrow.insert(0, tok)
+        # If the borrowed token is punctuation like '/' or '-', also pull the token right before it
+        if tok in {"/", "-", "–", "·"} and len(prev_tokens) >= 2:
+            borrow.insert(0, prev_tokens.pop())
+        # Never strand an opening bracket at the end of prev line
+        while prev_tokens and prev_tokens[-1] in _OPEN_BRACKETS_ARCH and len(prev_tokens) >= 2:
+            borrow.insert(0, prev_tokens.pop())
+
+        cand_prev = "".join(prev_tokens).rstrip()
+        # Preserve original joining (no extra space between Han chars; space if Latin-to-Latin)
+        borrowed_str = "".join(borrow).lstrip()
+        cand_last = borrowed_str + last.lstrip()
+
+        if (
+            cand_prev
+            and not _is_single_han_orphan(cand_prev)
+            and estimate_text_width(_strip_math_markup(cand_last), font_size, mono=mono, bold=bold, safety=safety)
+            <= effective_max
+        ):
+            out = list(para_lines)
+            out[-2] = cand_prev
+            out[-1] = cand_last
+            return out
+
+    # Strategy 2: safely merge into prev line only if real rendered width still fits comfortably
+    merged = prev.rstrip() + last.lstrip()
+    if estimate_text_width(_strip_math_markup(merged), font_size, mono=mono, bold=bold, safety=1.08) <= effective_max:
+        out = list(para_lines[:-1])
+        out[-1] = merged
+        return out
+
+    return para_lines
+
+
 def wrap_text_lang(
     text: BilingualText | None,
     max_width: float,
@@ -239,13 +362,68 @@ def wrap_text_lang(
     bold: bool = False,
     safety: float | None = None,
 ) -> list[str]:
-    """Wrap bilingual text safely for the target language."""
+    """Wrap bilingual text safely with number+unit protection and Chinese orphan avoidance."""
     raw = pick_text(text, lang)
     if not raw:
         return []
     if safety is None:
         safety = 1.16 if lang == "en" else 1.22
-    return wrap_text(raw, max_width, font_size=font_size, mono=mono, bold=bold, safety=safety)
+    effective_max = max(max_width, font_size * 3.0)
+    out: list[str] = []
+    for raw_para in raw.split("\n"):
+        if not raw_para:
+            out.append("")
+            continue
+        if estimate_text_width(_strip_math_markup(raw_para), font_size, mono=mono, bold=bold, safety=safety) <= effective_max:
+            out.append(raw_para)
+            continue
+        tokens = _tokenize_for_wrap_arch(raw_para)
+        para_lines: list[str] = []
+        cur = ""
+        for tok in tokens:
+            if not cur and tok == " ":
+                continue
+            cand = cur + tok
+            if estimate_text_width(_strip_math_markup(cand), font_size, mono=mono, bold=bold, safety=safety) <= effective_max:
+                cur = cand
+            else:
+                if cur and tok in _NO_BREAK_START_ARCH:
+                    cur = cand
+                    continue
+                if cur:
+                    # Avoid leaving a dangling opening bracket at line end
+                    if len(cur) >= 2 and cur[-1] in _OPEN_BRACKETS_ARCH:
+                        dangling = cur[-1]
+                        para_lines.append(cur[:-1].rstrip())
+                        cur = dangling + ("" if tok == " " else tok)
+                    else:
+                        para_lines.append(cur.rstrip())
+                        cur = "" if tok == " " else tok
+                else:
+                    cur = "" if tok == " " else tok
+                # Hard-split an extra-long unbroken token (e.g. long URL/identifier)
+                while (
+                    estimate_text_width(_strip_math_markup(cur), font_size, mono=mono, bold=bold, safety=safety)
+                    > effective_max
+                    and len(cur) > 4
+                ):
+                    est = estimate_text_width(_strip_math_markup(cur), font_size, mono=mono, bold=bold, safety=safety)
+                    cut = max(3, int(len(cur) * effective_max / est))
+                    para_lines.append(cur[:cut])
+                    cur = cur[cut:]
+        if cur:
+            para_lines.append(cur.rstrip())
+        if lang == "zh" or _HAN_CHAR_RE.search(raw_para):
+            para_lines = _fix_zh_orphan_last_line(
+                para_lines,
+                effective_max,
+                font_size=font_size,
+                mono=mono,
+                bold=bold,
+                safety=safety,
+            )
+        out.extend(para_lines)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -360,7 +538,7 @@ ROLE_LEGEND_LABELS: dict[str, T] = {
 LINE_LEGEND_LABELS: dict[str, T] = {
     "data": T("数据主干流", "Data Stream"),
     "control": T("控制/AEC/KV 钉住", "Control / AEC / KV Pin"),
-    "interrupt": T("打断/冻结/急停", "Interrupt / Freeze"),
+    "interrupt": T("打断/冻结/急停", "Interrupt"),
 }
 
 
@@ -1116,12 +1294,13 @@ def draw_arch_legend_bar(
         return y
 
     # Pre-layout into 1 or 2 rows inside a subtle pill bar
+    item_gap = 10.0 if lang == "en" else 14.0
     rows: list[list[tuple[str, str, str, float]]] = [[]]
     cur_w = 14.0
     max_row_w = avail_w - 14.0
     for etype, key, lbl in entries:
         swatch_w = 14.0 if etype == "role" else 24.0
-        item_w = swatch_w + 5.0 + measure_text(lbl, lang, font_size=font_size, bold=True) + 14.0
+        item_w = swatch_w + 5.0 + measure_text(lbl, lang, font_size=font_size, bold=True) + item_gap
         if rows[-1] and cur_w + item_w > max_row_w:
             rows.append([])
             cur_w = 14.0
@@ -1177,11 +1356,12 @@ def _estimate_legend_height(
     if not entries:
         return 0.0
     nrows = 1
+    item_gap = 10.0 if lang == "en" else 14.0
     cur_w = 14.0
     max_row_w = avail_w - 14.0
     for etype, lbl in entries:
         swatch_w = 14.0 if etype == "role" else 24.0
-        item_w = swatch_w + 5.0 + measure_text(lbl, lang, font_size=font_size, bold=True) + 14.0
+        item_w = swatch_w + 5.0 + measure_text(lbl, lang, font_size=font_size, bold=True) + item_gap
         if cur_w > 14.0 and cur_w + item_w > max_row_w:
             nrows += 1
             cur_w = 14.0
@@ -1242,7 +1422,10 @@ class ArchEdge:
     dst_port: str = "auto"  # auto | left | right | top | bottom
     u_offset: float = 26.0
     via_x: float | None = None
+    via_x_frac: float | None = None
     via_y: float | None = None
+    src_port_frac: float | None = None
+    dst_port_frac: float | None = None
     label_pos: float = 0.5
     pill_pos: float = 0.5
     bidirectional: bool = False
@@ -1268,7 +1451,9 @@ class ArchBlockDiagram:
         width: float = DEFAULT_ARCH_WIDTH,
         pad_x: float = 20.0,
         col_gap: float | None = None,
+        col_gaps_min: Sequence[float] | None = None,
         row_gap: float = 28.0,
+        row_gaps: Sequence[float] | None = None,
     ) -> None:
         self.title = title
         self.nodes = list(nodes)
@@ -1284,7 +1469,9 @@ class ArchBlockDiagram:
         self.width = float(width)
         self.pad_x = float(pad_x)
         self.col_gap = col_gap
+        self.col_gaps_min = list(col_gaps_min) if col_gaps_min is not None else None
         self.row_gap = float(row_gap)
+        self.row_gaps = list(row_gaps) if row_gaps is not None else None
 
     def _compute_col_gaps(self, ncols: int, inner_avail_w: float, node_map: dict[str, ArchNode]) -> list[float]:
         """Compute per-gap horizontal clearance sized to edge labels/tensor pills (Max-Width-of-Both)."""
@@ -1329,6 +1516,10 @@ class ArchBlockDiagram:
             if node_groups.get(edge.src, set()) != node_groups.get(edge.dst, set()):
                 need += 12.0
             gaps[gap_idx] = max(gaps[gap_idx], min(need, 118.0))
+
+        if self.col_gaps_min:
+            for i in range(min(len(gaps), len(self.col_gaps_min))):
+                gaps[i] = max(gaps[i], float(self.col_gaps_min[i]))
 
         # Ensure columns retain at least 132 px average width
         max_total_gaps = max(base_gap * (ncols - 1), inner_avail_w - ncols * 132.0)
@@ -1476,8 +1667,9 @@ class ArchBlockDiagram:
 
         row_y = [first_row_top]
         for r in range(1, nrows):
+            base_rg = float(self.row_gaps[r - 1]) if (self.row_gaps and r - 1 < len(self.row_gaps)) else self.row_gap
             gap_r = max(
-                self.row_gap,
+                base_rg,
                 group_ends_row.get(r - 1, 0.0) + group_starts_row.get(r, 0.0) + 16.0,
             )
             row_y.append(row_y[-1] + row_h[r - 1] + gap_r)
@@ -1579,12 +1771,15 @@ class ArchBlockDiagram:
             port_usage.setdefault((edge.dst, dp), []).append((d_key, idx, "dst"))
 
         port_coords: dict[tuple[int, str], tuple[float, float]] = {}
+        edge_by_idx = {idx: edge for idx, edge, _, _ in resolved_ports}
         for (nid, side), entries in port_usage.items():
             entries.sort(key=lambda t: (t[0], t[1]))
             nx, ny, nw, nh = pos[nid]
             k = len(entries)
             for rank, (_, e_idx, end_tag) in enumerate(entries):
-                frac = (rank + 1) / (k + 1)
+                edge_obj = edge_by_idx[e_idx]
+                explicit_frac = edge_obj.src_port_frac if end_tag == "src" else edge_obj.dst_port_frac
+                frac = float(explicit_frac) if explicit_frac is not None else ((rank + 1) / (k + 1))
                 if side == "right":
                     pt = (nx + nw + 1.0, ny + frac * nh)
                 elif side == "left":
@@ -1671,6 +1866,9 @@ class ArchBlockDiagram:
         for e_idx, edge, sp, dp in resolved_ports:
             x1, y1 = port_coords[(e_idx, "src")]
             x2, y2 = port_coords[(e_idx, "dst")]
+            via_x = edge.via_x
+            if via_x is None and edge.via_x_frac is not None:
+                via_x = x1 + float(edge.via_x_frac) * (x2 - x1)
             via_y = edge.via_y
             u_off = edge.u_offset
             if edge.routing == "u_top" and via_y is None:
@@ -1697,7 +1895,7 @@ class ArchBlockDiagram:
                 tensor_pill=edge.tensor_pill,
                 lang=lang,
                 routing=edge.routing,
-                via_x=edge.via_x,
+                via_x=via_x,
                 via_y=via_y,
                 u_offset=u_off,
                 label_pos=edge.label_pos,
@@ -1798,6 +1996,7 @@ class ArchTopologyCompare:
         pad_x: float = 20.0,
         lane_gap: float = 14.0,
         col_gap: float = 16.0,
+        link_gap_pad: float = 24.0,
     ) -> None:
         self.title = title
         self.systems = list(systems)
@@ -1813,6 +2012,7 @@ class ArchTopologyCompare:
         self.pad_x = float(pad_x)
         self.lane_gap = float(lane_gap)
         self.col_gap = float(col_gap)
+        self.link_gap_pad = float(link_gap_pad)
 
     def _effective_links(self, sys_obj: TopologySystem) -> list[CompareLink]:
         if sys_obj.links:
@@ -1942,12 +2142,13 @@ class ArchTopologyCompare:
                     gi = min(si, di)
                     need = base_gap
                     if lk.tensor_pill:
-                        need = max(need, measure_max_width(lk.tensor_pill, font_size=MIN_LABEL_FONT_SIZE, mono=True, bold=True) + 24.0)
+                        need = max(need, measure_max_width(lk.tensor_pill, font_size=MIN_LABEL_FONT_SIZE, mono=True, bold=True) + self.link_gap_pad)
                     if lk.label:
-                        need = max(need, measure_max_width(lk.label, font_size=MIN_LABEL_FONT_SIZE, bold=True) + 22.0)
-                    node_gaps[gi] = max(node_gaps[gi], min(need, 108.0))
+                        need = max(need, measure_max_width(lk.label, font_size=MIN_LABEL_FONT_SIZE, bold=True) + self.link_gap_pad)
+                    node_gaps[gi] = max(node_gaps[gi], min(need, 118.0))
 
-            max_gap_budget = max(base_gap * max(0, n - 1), chain_w - n * 108.0)
+            min_node_avg = 96.0 if self.link_gap_pad > 30.0 else 108.0
+            max_gap_budget = max(base_gap * max(0, n - 1), chain_w - n * min_node_avg)
             if sum(node_gaps) > max_gap_budget and sum(node_gaps) > 1.0:
                 sc = max_gap_budget / sum(node_gaps)
                 node_gaps = [max(20.0, g * sc) for g in node_gaps]

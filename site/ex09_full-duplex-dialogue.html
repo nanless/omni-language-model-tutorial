@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -399,6 +399,9 @@ window.MathJax = {
 <h2 id="h2-系统设计-capstone-cap-09">系统设计 Capstone（CAP-09）</h2>
 <p><a id="cap-09"></a></p>
 <h4 id="h4-cap-09-t5-系统设计大题-200-ms-级全双工外放通话端到端架">CAP-09 <code>[T5 · 系统设计大题]</code>：<code>200 ms</code> 级全双工外放通话端到端架构选型与打断/回声闭环设计</h4>
+<blockquote>
+<p><strong>回溯主章核心原理</strong>：结合 <a href="09_full-duplex-dialogue.html#sec-9-2">第 9 章 §9.2（声学 VAD、自适应 EOT 与前端防线）</a> 与 <a href="09_full-duplex-dialogue.html#sec-9-3">§9.3（旗舰全双工神经网络架构）</a> 完成架构权衡与指标核算。</p>
+</blockquote>
 <p><strong>业务场景与硬约束</strong>：你需要为一款支持“手机外放免提 + 实时查改机票订单”的商业语音助手设计全双工通话架构，核心验收场景锚定仓内三段立体声实录（回声 <a href="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav"><code>duplex_echo_self_interrupt_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_echo_self_interrupt_stereo.wav" src="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav">请使用上方 WAV 链接下载。</audio>、回馈 <a href="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav"><code>duplex_backchannel_hold_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_backchannel_hold_stereo.wav" src="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav">请使用上方 WAV 链接下载。</audio>、强插 <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">请使用上方 WAV 链接下载。</audio>）。业务提出五条硬红线：① 外放漏声 <code>-8 dB / +45 ms</code> 下纯回声段 <code>0</code> 次自打断；② 句中犹豫与口吃用户长达 <code>1.5 s</code> 的静默阻塞误截率 <code>&lt; 5%</code>，同时正常轮次交接延迟力争逼近 <code>200 ms</code> 级；③ 弱网 <code>RTT = 320 ms</code> 与后台查单耗时 <code>T_tool = 1,400 ms</code> 下无长冷场断音；④ 同时给出<strong>云端纯语音电话档</strong>与 <strong><code>16 GiB</code> 端侧视听档</strong>两套选型；⑤ 全栈组件须通过<strong>四层商用许可洁净筛查</strong>（详见 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a> 与 <a href="../site/ecosystem.html#tab-license">生态看板 · 许可矩阵</a>）。</p>
 <p><strong>请依次完成以下四项系统设计任务</strong>：</p>
 <ol>
@@ -453,7 +456,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex08_music-sfx-av-generation.html">← 习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="ex10_voice-agent-engineering.html">习题册 · 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

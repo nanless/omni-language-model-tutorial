@@ -534,6 +534,7 @@ const EMBED_FOCUS_TABS = {
   sim13: { query: "mc", tabId: "tab-mc", panelId: "panel-mc" },
   sim14: { query: "sigma", tabId: "tab-sigma", panelId: "panel-sigma" },
   sim16: { query: "estop", tabId: "tab-estop", panelId: "panel-estop" },
+  sim19: { query: "grpo", tabId: "tab-grpo", panelId: "panel-grpo" },
 };
 
 try {

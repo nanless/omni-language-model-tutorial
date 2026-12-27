@@ -199,7 +199,7 @@ $$
 **非自回归三路线 1-2-1 架构剖析**：
 
 - **一条演进主线**：三条路线共同甩掉了传统 TTS 脆弱的外部音素时长预测器与强制对齐，改在连续谱、离散码或轻量前馈空间里整句并行发声。
-- **两组关键对比**：① **连续直线流（`F5-TTS`）vs. 离散余弦解蔽（`MaskGCT`）**——`F5-TTS` 直接用 `<filler>` 占位符把文本拉齐到声学帧长，经 ConvNeXt V2 精修文本特征后由掩码 DiT 按 OT-CFM + Sway Sampling + Dual-CFG 积分（默认 32 NFE）再交 Vocos 出波形；`MaskGCT` 则全程留在离散域，分 Stage 1（文本 → 语义码）与 Stage 2（语义码 → 多层声学码）按余弦掩码率分轮并行解蔽，天然免疫自回归暴露偏差。② **少步蒸馏（`ZipVoice-Distill`）vs. 无扩散纯前馈（`Kokoro-82M`）**——当端侧算力吃紧时，`ZipVoice-Distill` 借平均速度蒸馏把流匹配压至 4 NFE 提速 `23.8×`，而 `Kokoro-82M`（Apache-2.0）则沿 StyleTTS 路线彻底省去多步 ODE 迭代，仅凭 82M 参数在纯 CPU 上跑出远超实时吞吐。
+- **两组关键对比**：① **连续直线流（`F5-TTS`）vs. 离散余弦解蔽（`MaskGCT`）**——`F5-TTS` 直接用 `<filler>` 占位符把文本拉齐到声学帧长，经 ConvNeXt V2 精修文本特征后由掩码 DiT 按 OT-CFM + Sway Sampling + Dual-CFG 积分（默认 32 NFE）再交 Vocos 出波形；`MaskGCT` 则全程留在离散域，分 Stage 1（文本 → 语义码）与 Stage 2（语义码 → 多层声学码）按余弦掩码率分轮并行解蔽，天然免疫自回归暴露偏差。② **少步蒸馏（`ZipVoice-Distill`）vs. 无扩散纯前馈（`Kokoro-82M`）**——当端侧算力吃紧时，`ZipVoice-Distill` 借平均速度蒸馏把流匹配压至 4 NFE 提速 `23.7×`，而 `Kokoro-82M`（Apache-2.0）则沿 StyleTTS 路线彻底省去多步 ODE 迭代，仅凭 82M 参数在纯 CPU 上跑出远超实时吞吐。
 - **一句选型边界**：追求高表现力离线零样本克隆选 `F5-TTS` / `MaskGCT` / `LongCat-AudioDiT2`；端侧低延迟与纯 CPU 商用基线优先 `ZipVoice-Distill`（4 NFE）或 `Kokoro-82M`（免 ODE、Apache-2.0）。
 
 近年非自回归与端侧 TTS 沿着“少步蒸馏”“免显式音素对齐”与“十兆级超轻端侧”三条线并行推进（完整谱系与四层许可矩阵归口 [`ecosystem.html#tab-repos`](../site/ecosystem.html#tab-repos)）：
@@ -562,12 +562,12 @@ $$
 
 > **下一章接力棒（`Ch 5 → Ch 6`）**：至此，你已把单流“听写（第 4 章）”与单流“发声（第 5 章）”彻底打通，也看清了流式首包与韵律保真的全部护栏。但如果把听、说、看装进同一个全模态大脑，单流自回归立刻会撞上多层码本排布、词表概率争夺与长对话显存爆炸三道新墙。下一章[第 6 章 · 多流自回归与统一全模态主干架构](06_multistream-omni-architectures.md)先从“原生早融合 vs 适配器拼接”第一性原理对决开篇，带你亲手拆解 Thinker–Talker 双脑解耦、3D TMRoPE 挂钟与定长磁力黑板。
 
-### 配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题）
+### 配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题，含 CAP-05）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E05-01 ～ E05-18）**收录于《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E05-01 ～ E05-18）**及独立系统设计大题 **`CAP-05`** 收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy05`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 05`，亲耳对比“OT-CFM 流匹配 CFG 过冲刺耳”（支持 `--in your_voice.wav`；`--student` 对应并校验[第 8 章 `E08-05`](../exercises/ex08_music-sfx-av-generation.md#e08-05)的双条件 CFG 速度场填空）。
-- **打开本章完整习题与分步解析**：[第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 配套习题册（18 题）](../exercises/ex05_tts-speech-generation.md)
+- **打开本章完整习题与分步解析**：[第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 配套习题册（18 题，含 CAP-05）](../exercises/ex05_tts-speech-generation.md)（直达 [CAP-05 系统设计大题](../exercises/ex05_tts-speech-generation.md#cap-05)）
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E05-01` 或 `check ch05`
 
 ## 延伸阅读与核心文献

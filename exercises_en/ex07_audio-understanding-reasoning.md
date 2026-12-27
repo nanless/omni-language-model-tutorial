@@ -476,6 +476,8 @@ AudioSAE reaches $R^2=\mathbf{0.9628},\ L_0=\mathbf{3.638},\ \mathrm{MCC}=\mathb
 
 #### CAP-07 `[T5 · System Design Capstone]`: Anti-Audio-Blind Acoustic Reasoning System for Sarcastic QA Auditing
 
+> **Back to Core Theory**: Review [Chapter 7 §7.3 Paralinguistics & Sarcasm](../chapters_en/07_audio-understanding-reasoning.md#sec-7-3) and [§7.4–§7.5 Acoustic Reasoning & Mechanistic Steering](../chapters_en/07_audio-understanding-reasoning.md#sec-7-4) before completing the architecture trade-offs and sizing budget.
+
 **Production Scenario & Hard Constraints**: A commercial customer-service QA platform audits `50,000` dual-channel complaint calls daily (`3–15 min` each). High-risk callers routinely deliver biting sarcasm beneath polite literal words—anchored by [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_ironic.wav) (*"Oh great, you really nailed it!"*)—while agent backgrounds occasionally include alarms or overlapping voices (see [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav)). Production sets three non-negotiable rules: (1) **clean commercial licensing** (exclude non-commercial `L12` weights; see [HB-06 §3.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3-3) and [Ecosystem Dashboard · License Matrix](../site_en/ecosystem.html#tab-license)); (2) sarcasm miss rate `< 8%` with `0` benign over-refusal drift; and (3) multi-hop acoustic reasoning backed by exact onset/offset timestamps.
 
 **Complete the following four system design deliverables in order**:

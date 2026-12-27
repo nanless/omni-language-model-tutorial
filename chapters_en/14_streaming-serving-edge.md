@@ -90,7 +90,7 @@ where $\eta_{\mathrm{bw}}$ is achievable bandwidth efficiency (typically `0.75`,
 
 Step 1 delivers a sharp lesson. Moving to 3.3B-active MoE + FP8 cuts single-stream step time from `6.5 ms` to `1.5 ms` and lifts the bandwidth cap to `368` streams. However, all 30B expert weights must still stay resident in VRAM (`27.9 GiB`). Leaving `4 GiB` for runtime buffers caps KV capacity at $\lfloor(80 - 27.9 - 4)/0.50\rfloor = \mathbf{96}$ streams. Production sizing must always take the smaller of both walls: $\min(C_{\max}^{\mathrm{BW}},\, C_{\max}^{\mathrm{VRAM}})$.
 
-![Figure 59 Roofline arithmetic intensity for omni Prefill vs. Decode and HBM bandwidth concurrency ceilings](../figures_en/fig59_ch12_prefill_decode_roofline.png)
+![Figure 59: Roofline arithmetic intensity for omni Prefill vs. Decode and HBM bandwidth concurrency ceilings](../figures_en/fig59_ch12_prefill_decode_roofline.png)
 
 **Reading Figure 59**: In panel `(a)`, single-stream decode sits deep on the bandwidth slope, `B=32` gains thirty-fold yet stays left of the ridge, and only long-audio prefill reaches the compute roof. In panel `(b)`, 12.5 Hz MoE FP8 reaches `368` bandwidth-limited streams while 50 Hz dual-track collapses to `4`, showing why lowering frame rate comes before tuning batch size.
 
@@ -200,7 +200,7 @@ $$
 
 where $B$ is concurrent streams, $f_r$ is frame rate, $d_{\mathrm{think}}$ is Thinker hidden dimension, and $b_h$ is bytes per hidden element. At $d_{\mathrm{think}} = 4096$ in FP16 ($b_h = 2\ \mathrm{B}$), transport traffic jumps by **`2,048×`**. Thirty-two `12.5 Hz` streams need only `1.6 KB/s` for IDs, but `3.3 MB/s` for continuous states—and thousand-stream clusters or added vision features reach `GB/s` scale. Cross-stage data planes therefore rely on **zero-copy shared memory (SHM), NVLink/NCCL, or RDMA (NIXL / Mooncake)** rather than JSON over HTTP.
 
-![Figure 125 Disaggregated multi-stage omni serving vs. VoxServe single-H100 132-SM spatial partitioning](../figures_en/fig125_concept_disaggregated_serving.png)
+![Figure 125: Disaggregated multi-stage omni serving vs. VoxServe single-H100 132-SM spatial partitioning](../figures_en/fig125_concept_disaggregated_serving.png)
 
 **Reading Figure 125**: Panel `(a)` isolates long prefill from real-time vocoding across three pools (35–50 FP8 streams run at roughly `0.004–0.006 USD/min` compute cost). Never mix multi-GPU concurrency isolation with single-stream chunking gains: on `1×A100`, `vLLM-Omni` cuts single-stream `Qwen3-Omni` first audio from offline `426 s` to `1,164 ms` (`RTF 0.21`) via micro-chunking and CUDA Graphs, whereas the `64 ms` anchor comes from standalone `Qwen3-TTS` on `1×H200`. Panel `(b)` shows the single-GPU answer for 1B–7B models where inter-GPU hops add needless overhead.
 
@@ -225,7 +225,7 @@ where $S_{\mathrm{LM}} + S_{\mathrm{cod}} = S_{\mathrm{tot}} = 132$, $R_{\mathrm
 | **`100/32 SM` (Synchronous Host)** | `50.5 / 50.1` | Host dispatch bubbles (`×0.78`) | `37.9 req/s` | `34.7 req/s` |
 | **`100/32 SM` (Async Optimal)** | `50.5 / 50.1` | Exact two-stage balance | **`48.6 req/s`** | **`44.5 req/s`** (`+47%`) |
 
-![Figure 60 VoxServe single-H100 SM spatial partitioning (100/32 SMs) and 200 ms TTFA throughput comparison](../figures_en/fig60_ch12_voxserve_sm_partition.png)
+![Figure 60: VoxServe single-H100 SM spatial partitioning (100/32 SMs) and 200 ms TTFA throughput comparison](../figures_en/fig60_ch12_voxserve_sm_partition.png)
 
 **Reading Figure 60**: Panel `(a)` peaks sharply at `100/32 SMs` where LM and codec rates match. Under a strict zero-stall `200 ms TTFA` SLO in panel `(b)`, naive serial serving falls to `4 req/s`, general single-GPU engines reach `10–12 req/s`, and `VoxServe` sustains **`44 req/s`** (`3.7×` over general engines). Note on Figure 125: the schematic card in Figure 125's bottom-right corner cites a simplified `34 req/s` figure for an imbalanced `116/16 SM` split, whereas the table above and `E14-06` apply Eq. `(14-8)` with full sublinear exponents and preemption overhead to get **`27.5 / 25.2 req/s`** (`90% / 99% SLO`); both confirm severe vocoder starvation under `116/16`. Once model weights plus KV exceed one GPU, fall back to §14.2.2 multi-GPU disaggregation.
 
@@ -304,7 +304,7 @@ $$
 
 where $N_l$ and $B_l$ are parameter count and bit-width of layer $l$, and $\Delta\mathcal{L}_l(B_l)$ is its induced loss increase.
 
-![Figure 126 Three-subsystem heterogeneous quantization sensitivity spectrum and safe precision boundaries](../figures_en/fig126_concept_hetero_quant_3subsystems.png)
+![Figure 126: Three-subsystem heterogeneous quantization sensitivity spectrum and safe precision boundaries](../figures_en/fig126_concept_hetero_quant_3subsystems.png)
 
 **Reading Figure 126**: The top precision bars mark three hard boundaries. Thinker backbones safely drop to FP8 or `W4A16`, audio encoders stop at `W4A8` (no 4-bit activations), and vocoders—despite holding only `1%–6%` of weights—must stay in FP16/FP32.
 
@@ -332,17 +332,17 @@ Continuous audio encoders (Whisper Encoder, Conformer, AuT) process loud vowels 
 
 ### 14.3.4 Subsystem 3: The Vocoder `Snake` Amplification Cliff & Three-Subsystem Law
 
-Step 3's metallic buzz comes straight from the vocoder tail. To preserve periodic speech harmonics, BigVGAN-class vocoders add a periodic activation `Snake` with frequency parameter $\alpha_{\mathrm{snk}}$ (abbreviated $\alpha \equiv \alpha_{\mathrm{snk}}$ inside the formula, `E14-10`):
+Step 3's metallic buzz comes straight from the vocoder tail. To preserve periodic speech harmonics, BigVGAN-class vocoders add a periodic activation `Snake` with frequency parameter $\alpha_{\mathrm{snk}}$ (`E14-10`):
 
 $$
-\mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x) \tag{14-13}
+\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x) = x + \frac{1}{\alpha_{\mathrm{snk}}}\sin^2(\alpha_{\mathrm{snk}} x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x) = 1 + \sin(2\alpha_{\mathrm{snk}} x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x) = 2\alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x) \tag{14-13}
 $$
 
-where $x$ is pre-activation amplitude and $\alpha \equiv \alpha_{\mathrm{snk}} > 0$ sets harmonic frequency. Expanding a small quantization error $\delta x$ to second order gives $(1 + \sin 2\alpha_{\mathrm{snk}} x)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2$. High-frequency channels ($\alpha_{\mathrm{snk}} = 5.0$) turn a tiny `0.05` INT4 rounding error into a $28.6^\circ$ phase shift: slope peaks nearly **double** error amplitude, while curvature peaks inject `25%` second-harmonic distortion spurs that upsample into piercing metallic buzz.
+where $x$ is pre-activation amplitude and $\alpha_{\mathrm{snk}} > 0$ sets harmonic frequency. Expanding a small quantization error $\delta x$ to second order gives $(1 + \sin 2\alpha_{\mathrm{snk}} x)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2$. High-frequency channels ($\alpha_{\mathrm{snk}} = 5.0$) turn a tiny `0.05` INT4 rounding error into a $28.6^\circ$ phase shift: slope peaks nearly **double** error amplitude, while curvature peaks inject `25%` second-harmonic distortion spurs that upsample into piercing metallic buzz.
 
 > **10-Second Mental Math: Why One Outlier Zeroes Out Fricative Channels Under Per-Tensor 4-Bit**
 >
-> Suppose four acoustic hidden channels hold `[100, 2, 1, 1]`, where channel 0 carries a loud vowel outlier and channels 1–3 carry faint voiceless fricatives. Under **per-tensor 4-bit** quantization with 8 signed half-range bins, the shared step stretches to $\Delta = 100 / 8 = \mathbf{12.5}$ (dead-zone radius $\Delta/2 = 6.25$). Rounding yields `round(100/12.5) = 8` (clamped to `+7`, reconstructing `87.5`) followed by `0, 0, 0`—dequantizing to **`[87.5, 0, 0, 0]`** and wiping all three fricative channels into zero. Switching to **per-channel 4-bit** gives each channel its own scale (`100/7, 2/7, 1/7, 1/7`), mapping every entry to `+7` and recovering **`[100, 2, 1, 1]`** without losing a single sibilant cue.
+> Suppose four acoustic hidden channels hold `[70, 2, 1, 1]`, where channel 0 carries a loud vowel outlier and channels 1–3 carry faint voiceless fricatives. Under symmetric **per-tensor 4-bit** quantization (`[-7, +7]`, dividing strictly by `7`), the shared step stretches to $\Delta = 70 / 7 = \mathbf{10}$ (dead-zone radius $\Delta/2 = 5$). Rounding yields `round(70/10) = +7` followed by `0, 0, 0`—dequantizing to **`[70, 0, 0, 0]`** and wiping all three fricative channels into zero. Switching to **per-channel 4-bit** gives each channel its own scale (`70/7, 2/7, 1/7, 1/7`), mapping every entry to `+7` and recovering **`[70, 2, 1, 1]`** without losing a single sibilant cue.
 
 Meta's **`T-Mimi`** (`arXiv:2601.20094`, 12 causal Transformer layers plus a linear waveform head) proves the mobile sweet spot under matched QAT (converged full-precision PESQ-WB reference `3.21`):
 
@@ -360,7 +360,7 @@ Meta's **`T-Mimi`** (`arXiv:2601.20094`, 12 causal Transformer layers plus a lin
 > .venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_en.wav
 > ```
 
-![Figure 61 Three-subsystem quantization ablations: LLM lexical blind spot, encoder W4A8/W4A4, and T-Mimi layer-wise QAT](../figures_en/fig61_ch12_hetero_quant_tmimi.png)
+![Figure 61: Three-subsystem quantization ablations: LLM lexical blind spot, encoder W4A8/W4A4, and T-Mimi layer-wise QAT](../figures_en/fig61_ch12_hetero_quant_tmimi.png)
 
 **Reading Figure 61**: Panel `(a)` confirms flat translation alongside a `-3.71 pp` emotion drop under 6-bit backbone compression. Panel `(b)` shows coarse encoder quantization amplifying noisy WER, and panel `(c)` aligns `T-Mimi` 24 kHz PESQ with `E14-10` 16 kHz SI-SDR to lock in the payoff of FP32 tail protection.
 
@@ -400,7 +400,7 @@ Standard flow matching learns instantaneous tangent velocity. Cutting a curved v
 
 > **Live Audition (Group C · Few-Step ODE Distillation, shared gain `1.1806`; lower volume first)**: Compare the [16-step midpoint reference](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav), the [naive 2-step Euler collapse](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) (SI-SDR `-19.7 dB`, muffled overshoot), and [2-step MeanFlow distillation](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) (SI-SDR `+18.9 dB`, crisp quality at `8×` fewer steps).
 
-![Figure 62 Few-step flow distillation quality across 1–32 NFE and streaming RTF / RTFx speedup](../figures_en/fig62_ch12_fewstep_distill_nfe.png)
+![Figure 62: Few-step flow distillation quality across 1–32 NFE and streaming RTF / RTFx speedup](../figures_en/fig62_ch12_fewstep_distill_nfe.png)
 
 **Reading Figure 62**: In panel `(a)`, undistilled OT-CFM + CFG falls off a cliff at `2 NFE`, whereas `IntMeanFlow` and `Kyutai LSD` hug the ceiling across the **`2–4 NFE` sweet spot**. In panel `(b)`, 16-step CFG (`32 NFE`) takes `102.4 ms`, breaching an `80 ms` hop (`RTF = 1.28`), while `2 NFE` cuts it to `RTF = 0.08` (`12.5×` real-time). Prefer `2–4 NFE` over 1-step in production to avoid slight wideband fricative dullness.
 
@@ -475,7 +475,7 @@ $$
 
 where $L_{\mathrm{sh}}$ and $L_{\mathrm{lyr}}$ are shallow and total layer counts, and $\rho_{\mathrm{sh}}, \rho_{\mathrm{dp}}$ are their KV retention fractions.
 
-![Figure 63 Time-axis dynamic token pruning (AudioTETRIS / Triage) vs. depth-axis periodic refresh (SPAR-K)](../figures_en/fig63_ch12_dynamic_token_pruning.png)
+![Figure 63: Time-axis dynamic token pruning (AudioTETRIS / Triage) vs. depth-axis periodic refresh (SPAR-K)](../figures_en/fig63_ch12_dynamic_token_pruning.png)
 
 **Reading Figure 63**: Dropping 75% of frames in panel `(a)` costs uniform subsampling `-28.3 pp`, whereas `Triage` and `AudioTETRIS` preserve key acoustic bursts. In panel `(b)`, naive early exit climbs toward `1.0`, while `SPAR-K`'s sawtooth refresh locks drift below `0.18`. Because `Triage` prunes query-agnostically, switch to `AudioScorer` or `A-PACK` when users ask follow-ups about faint background sounds.
 
@@ -514,7 +514,7 @@ $$
 
 where $m$ and $n$ are original query and key positions, $\mathbf{q}, \mathbf{k}$ are unrotated projections, and $\mathbf{R}(\cdot)$ is the orthogonal RoPE block-diagonal matrix.
 
-![Figure 127 llama.cpp-omni three-thread asynchronous pipeline Gantt chart and 4000/3500 dual-watermark sliding KV with RoPE coordinate shifting](../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png)
+![Figure 127: llama.cpp-omni three-thread asynchronous pipeline Gantt chart and 4000/3500 dual-watermark sliding KV with RoPE coordinate shifting](../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png)
 
 **Reading Figure 127**: Panel `(a)` shows three concurrent threads pacing steady output to `240 ms`. Panel `(b)` pairs pinned anchors, `4000/3500` hysteresis eviction, and backward RoPE shifts to support unbounded calls. Note on eviction granularity: Figure 127(b) shows an idealized token-level shift of `-500` (`4000 → 3500`, `llama_memory_seq_add(..., -500)`), whereas live multimodal runs and `E14-17` evict on whole `100-token` audio-visual unit boundaries (6 units, $N_{\mathrm{disc}}=600$) so no multimodal frame is cut in half. For M-RoPE or TMRoPE, shift the time axis synchronously, and persist evicted facts to external memory if long-term recall matters.
 
@@ -551,7 +551,7 @@ Edge deployments split cleanly into three RAM tiers (full runtime versions, size
 | **NVIDIA Jetson Orin / Thor** | `NVIDIA TensorRT-Edge-LLM`, TRT-LLM | Cloud-identical CUDA ecosystem; GPU-native STFT | Orin Nano `8 GiB` caps around `<= 4B`; 9B omni needs `32/64 GiB` |
 | **Cross-Vendor PC / Browser / CPU** | `whisper.cpp`, `sherpa-onnx`, `LiteRT-LM.js` | CUDA-free portability & local browser privacy | Browser quotas (`1–2 GiB`) require IndexedDB caching + `AudioWorklet` |
 
-![Figure 64 Edge and on-device multimodal RAM footprint vs. latency and llama.cpp-omni 4000/3500 sliding-window KV sawtooth](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
+![Figure 64: Edge and on-device multimodal RAM footprint vs. latency and llama.cpp-omni 4000/3500 sliding-window KV sawtooth](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
 
 **Reading Figure 64**: Panel `(a)` places `T-Mimi` (`65.5 MiB / 4.4 ms`), `Pocket-TTS` (`0.25 GiB / 200 ms`), and `Gemma 3n/4` (`2.2–3.1 GiB`) cleanly inside the `4 GiB` mobile line. Near the `16 GiB` laptop tier sits 9B full-duplex `llama.cpp-omni` (`MiniCPM-o 4.5`: `~6.5 GiB` 4-bit weights, `9.8–10.6 GiB` / `10–12 GiB` active dual-brain KV, fitting `16 GiB` edge devices). Panel `(b)` contrasts un-evicted OOM runaway against the `4000 → 3500` sawtooth loop. End-to-end cloud-to-edge recipes also appear in [`HB-07` Workshop 4](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-04).
 
@@ -595,13 +595,13 @@ Eight `16 kHz / 2.56 s` comparison WAVs are deterministically rendered from real
 | **Group B · Encoder (gain `1.0008`)** | [`W4A8` Safe](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav) / [`W4A4` Collapse](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) | 8 dB noisy SI-SDR `23.2 → 7.1 dB`; `W4A4` smears crisp sibilants into static |
 | **Group C · ODE Distill (gain `1.1806`)** | [16-Step Ref](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) / [2-Step Euler Collapse](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) / [2-Step MeanFlow](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) | SI-SDR `-19.7 → +18.9 dB`; crisp synthesis at `8×` fewer steps |
 
-### Hands-On Micro-Toys & Standalone Workbook (E14-01–E14-18, 18 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E14-01–E14-18, 18 Exercises, including CAP-14)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **18 zero-GPU exercises (`E14-01–E14-18`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **18 zero-GPU exercises (`E14-01–E14-18`)** and the standalone system design capstone **`CAP-14`** live in Volume III.
 >
 - **10-Second Audible Failure Micro-Toy (`toy 10`)**: Run `.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_en.wav` to hear vocoder INT4 metallic buzz vs. mixed-precision sibilant clarity (supports `--student`).
 - **End-to-End Offline Gate (Workshop 4)**: Run `.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline` to verify hop-normalized RTF, `24 GiB` FP8 budgets, and Chapter 16 safety gates in one pass.
-- **Open full workbook & solutions**: [Chapter 14: Streaming Serving, Distillation, Quantization & Edge Workbook (18 exercises)](../exercises_en/ex14_streaming-serving-edge.md)
+- **Open full workbook & solutions**: [Chapter 14: Streaming Serving, Distillation, Quantization & Edge Workbook (18 exercises, including CAP-14)](../exercises_en/ex14_streaming-serving-edge.md) · [CAP-14 System Design Capstone](../exercises_en/ex14_streaming-serving-edge.md#cap-14)
 - **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E14-01` or `check ch14`
 
 > **Chapter 14 Three-Sentence Handoff**

@@ -2,18 +2,19 @@
 name: omni-exercises-and-kernels
 description: >-
   Guides authoring, modifying, and verifying the 36 logical pure-NumPy zero-GPU
-  teaching kernels (58 core/*.py modules), 12 single-file micro-toys, 4
+  teaching kernels (58 core/*.py modules), 14 single-file micro-toys, 4
   workshops (20 smoke tests), 23 cli_runner.py suites, scripts/omni_lab.py
-  unified CLI router, 23+23 standalone exercise workbooks (338 textbook
-  exercises plus 4 CLI-only extensions), io_contracts.py, and non-circular
-  verification oracles. Activate when editing chapter kernels, micro-toys,
-  workshops, CLI runners, exercise outputs, or numeric and transfer checks. Do
-  not use for browser labs, figure layouts, or release packaging.
+  unified CLI router, 23+23 standalone exercise workbooks (338 CLI exercises
+  plus 4 CLI-only extensions and 12 standalone CAP-XX system-design capstones),
+  io_contracts.py, and non-circular verification oracles. Activate when editing
+  chapter kernels, micro-toys, workshops, CLI runners, exercise outputs, or
+  numeric and transfer checks. Do not use for browser labs, figure layouts, or
+  release packaging.
 ---
 
 # Omni Exercises & Zero-GPU Kernels Runbook
 
-Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **12** `<120`-line micro-toys (`codes/toys/`), **4** zero-GPU workshops (`workshops/`, **20** smoke tests), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), **23 + 23** standalone exercise workbooks (`exercises/` & `exercises_en/`, 332 chapter exercises + 6 Appendix C checks = **338** textbook exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows in `scripts/review_exercises.py`), **8** `scripts/omni_lab.py` subcommands (`list / labs / run / audio / doctor / toy / check / workshop`), `codes/chapters/ch00/io_contracts.py`, and `pyproject.toml` requiring only `numpy>=1.26` (Python `>=3.10`) for the core learning runtime (`min_exercises: 338` in `scripts/book_manifest.json` remains active in `scripts/quality_check.py`). Appendix B decouples its 12 textbook exercises (`--exercise E22-01..12`) from its 8 triage cards (`--triage-card C01..C08`).
+Ground truth: **36** logical pure-NumPy kernels (**58** `core/*.py` modules), **14** `<120`-line micro-toys (`codes/toys/toy01..14`, incl. `toy13` audio sarcasm and `toy14` evaluation traps), **4** zero-GPU workshops (`workshops/`, **20** smoke tests: `6+3+5+6`), **23** unified `cli_runner.py` suites (`ch00..ch19` and `appendix_a..c`), **23 + 23** standalone exercise workbooks (`exercises/` & `exercises_en/`, 332 chapter exercises + 6 Appendix C checks = **338** CLI exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows in `scripts/review_exercises.py`, plus **12** standalone `CAP-XX` system-design capstones `CAP-03/04/05/06/07/09/10/11/13/14/15/19` counted separately), **8** `scripts/omni_lab.py` subcommands (`list / labs / run / audio / doctor / toy / check / workshop`), `codes/chapters/ch00/io_contracts.py`, and `pyproject.toml` requiring only `numpy>=1.26` (Python `>=3.10`) for the core learning runtime (`min_exercises: 338` in `scripts/book_manifest.json` remains active in `scripts/quality_check.py`). Appendix B decouples its 12 textbook exercises (`--exercise E22-01..12`) from its 8 triage cards (`--triage-card C01..C08`).
 
 ## 1. Inventory, Manifest Routing (`omni_lab.py`) & Architecture
 
@@ -30,24 +31,24 @@ Every chapter CLI runner MUST satisfy all five invariants:
 - **Bilingual listing**: `--list` renders ZH cards; `--list --lang en` MUST emit **0 CJK characters** (enforced across all 23 suites by `tests/test_pedagogical_guardrails.py`).
 - **Traced & structured execution**: support `--exercise <ID> --trace` and `--json --lang en`. JSON output MUST preserve the exact registered `specs` key order and serialize strictly with `allow_nan=False` (finite values only).
 - **Zero-GPU & pure scientific stack**: use pure NumPy and the Python standard library only inside `.venv`, with fixed deterministic seeds so outputs are bit-reproducible across CPU platforms.
-- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **893**-test (**86**-suite) unittest run plus **4** workshops (**20** smoke tests) and portable CI remain fast offline.
+- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **896**-test (**86**-suite) unittest run plus **4** workshops (**20** smoke tests: `6+3+5+6`) and portable CI remain fast offline.
 - **Anchor & catalog parity**: every textbook `<a id="eNN-MM">` anchor across `exercises/*.md`, `exercises_en/*.md`, and Appendix C (`chapters{,_en}/23_appendix-advanced-math.md`) MUST map 1:1 through `spec.textbook_ids` in `scripts/check_exercise_catalog.py`.
 - **Student fill-in workbench (`--mode {ref,student}`, `--check-student`, `--param KEY=VAL`)**: `codes/chapters/ch00/cli_runner.py` remains stdlib-only and defaults to `--mode ref`. Across `codes/chapters/chNN/student/stubs.py`, `--mode student --check-student` MUST exit `1` on incomplete/mismatching stubs with **zero oracle numeric leakage**, and `--param KEY=VAL` overrides must reject invalid keys or out-of-range values with exit code `2`.
 
-## 2b. 12 Micro-Toys (<120 Lines), 4 Workshops & Standalone Exercise Workbooks
+## 2b. 14 Micro-Toys (<120 Lines), 4 Workshops & Standalone Exercise Workbooks
 
-- **12 Pure-NumPy Micro-Toys (`codes/toys/toy01..12_*.py`)**: single-file audible-failure scripts strictly `< 120` lines each (measured **101–119** lines), zero GPU (pure NumPy + stdlib), supporting `--in WAV`, `--out DIR`, `--student` fill-in verification, and `--lang {zh,en}` via `scripts/omni_lab.py toy <list|all|01..12>`; covered by `tests/test_toys_v2.py`.
-- **4 Zero-GPU Workshops (`workshops/`)**: `workshops/01_voice_agent_duplex/`, `workshops/02_codec_eval_and_redlines/`, `workshops/03_omni_sft_data_and_lora/`, and `workshops/04_streaming_edge_and_safety/` (**20** smoke tests total). **Important CI boundary**: `scripts/run_portable_ci.py` runs `tests/` (`86` suites / `893` cases) only and does **NOT** automatically execute `workshops/`—always run `.venv/bin/python scripts/omni_lab.py workshop smoke` (or `.venv/bin/python -m unittest discover -s workshops -v`) manually after editing workshops or before release.
-- **Standalone Exercise Workbooks (`exercises/` & `exercises_en/`, 23 + 23 files)**: `exercises/ex00..ex22*.md` and `exercises_en/ex00..ex22*.md` house all **332** chapter & Appendix A/B exercises (while the **6** Appendix C verification checks remain in `chapters{,_en}/23_appendix-advanced-math.md`, totaling **338** textbook exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows). **Extraction boundary**: `scripts/extract_exercises_v2.py` operates **strictly on Chinese `chapters/*.md -> exercises/ex*.md`** (updating `scripts/book_manifest.json`, `scripts/legacy_redirects.json`, and `exercises/README.md`) and does **NOT** process `exercises_en/`; mirror English workbook edits manually and verify 1:1 `<a id="eNN-MM">` anchor parity with `scripts/check_exercise_catalog.py`.
+- **14 Pure-NumPy Micro-Toys (`codes/toys/toy01..14_*.py`)**: single-file audible-failure scripts strictly `<= 120` lines each (including `codes/toys/toy13_sarcasm_audio_blind.py` and `codes/toys/toy14_eval_trap_norm_simr.py`), zero GPU (pure NumPy + stdlib), supporting `--in WAV`, `--out DIR`, `--student` fill-in verification, and `--lang {zh,en}` via `scripts/omni_lab.py toy <list|all|01..14>`; covered by `tests/test_toys_v2.py`.
+- **4 Zero-GPU Workshops (`workshops/`)**: `workshops/01_voice_agent_duplex/`, `workshops/02_codec_eval_and_redlines/`, `workshops/03_omni_sft_data_and_lora/`, and `workshops/04_streaming_edge_and_safety/` (**20** smoke tests total: `6+3+5+6`). **Important CI boundary**: `scripts/run_portable_ci.py` runs `tests/` (`86` suites / `896` cases) only and does **NOT** automatically execute `workshops/`—always run `.venv/bin/python scripts/omni_lab.py workshop smoke` (or `.venv/bin/python -m unittest discover -s workshops -v`) manually after editing workshops or before release.
+- **Standalone Exercise Workbooks (`exercises/` & `exercises_en/`, 23 + 23 files)**: `exercises/ex00..ex22*.md` and `exercises_en/ex00..ex22*.md` house all **332** chapter & Appendix A/B CLI exercises (while the **6** Appendix C verification checks remain in `chapters{,_en}/23_appendix-advanced-math.md`, totaling **338** CLI exercises + **4** CLI-only extensions `E11-09`–`E11-12` = **342** catalog rows; the workbooks also house **12** standalone `CAP-XX` system-design capstones `CAP-03/04/05/06/07/09/10/11/13/14/15/19`, counted separately). **Extraction boundary**: `scripts/extract_exercises_v2.py` operates **strictly on Chinese `chapters/*.md -> exercises/ex*.md`** (updating `scripts/book_manifest.json`, `scripts/legacy_redirects.json`, and `exercises/README.md`) and does **NOT** process `exercises_en/`; mirror English workbook edits manually and verify 1:1 `<a id="eNN-MM">` anchor parity with `scripts/check_exercise_catalog.py`.
 - **`scripts/omni_lab.py` 8-Subcommand Quick Reference**:
   - `list [--lang zh|en] [--json]` — print 26-chapter table with `code_pkg`, exercise prefix, and audio suite mapping;
-  - `labs [--lang zh|en] [--json]` — list all 14 browser tools (6 labs + 8 micro-simulators) with local preview URLs;
+  - `labs [--lang zh|en] [--json]` — list all 17 browser tools (6 labs + 11 micro-simulators) with local preview URLs;
   - `run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]` — route modern chapter/exercise/triage IDs to the underlying `cli_runner.py` suite;
   - `audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]` — inspect, verify, or print bilingual guides for the 18 chapter audio suites;
-  - `doctor [--json]` — offline health check for Python/NumPy, manifest, 18 real-audio master WAVs, 23 Audio Pack v2 WAVs, and micro-toys;
-  - `toy <list|all|01..12> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]` — run or verify student mode across the 12 micro-toys;
+  - `doctor [--json]` — offline health check for Python/NumPy, manifest, 18 real-audio master WAVs, 23 Audio Pack v2 WAVs, and 14 micro-toys;
+  - `toy <list|all|01..14> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]` — run or verify student mode across the 14 micro-toys;
   - `check [<E??-??|chXX|all>] [--progress] [--lang zh|en] [--json]` — verify student fill-in stubs and track completion progress;
-  - `workshop [list|smoke|run <name>] [--json]` — list, smoke-test (4 workshops / 20 tests), or run a zero-GPU workshop.
+  - `workshop [list|smoke|run <name>] [--json]` — list, smoke-test (4 workshops / 20 tests: `6+3+5+6`), or run a zero-GPU workshop.
 
 ## 3. Non-Circular Independent Verification
 

@@ -3446,6 +3446,8 @@ def build_search_index_payload(
             cur_id = ""
             cur_title = ""
             cur_lines: list[str] = []
+            pending_cap_id = ""
+            pending_cap_code = ""
 
             def _flush_md_exercise() -> None:
                 nonlocal cur_code, cur_id, cur_title, cur_lines
@@ -3470,12 +3472,20 @@ def build_search_index_payload(
                     ch_ids = ids_by_file.get(fallback_ch_html or "", set())
                     ex_url = f"{fallback_ch_html}#{cur_id}" if cur_id in ch_ids else (fallback_ch_html or "index.html")
 
+                cap_extra_kw: list[str] = []
+                if cur_code.startswith("CAP-"):
+                    cap_extra_kw = (
+                        ["Capstone", "System Design", "architecture"]
+                        if english
+                        else ["Capstone", "系统设计", "大题", "架构设计"]
+                    )
+
                 existing = exercise_by_code.get(cur_code)
                 if existing is not None:
                     merged_kw = _norm_ws(
                         " ".join(
                             dict.fromkeys(
-                                (existing.get("keywords") or "").split() + bold_hits[:8] + key_terms_md
+                                (existing.get("keywords") or "").split() + cap_extra_kw + bold_hits[:8] + key_terms_md
                             )
                         )
                     )
@@ -3495,7 +3505,7 @@ def build_search_index_payload(
                         "title": clean_title or cur_code,
                         "doc_title": ex_doc_title,
                         "url": ex_url,
-                        "keywords": _norm_ws(" ".join([cur_code, cur_id] + bold_hits[:8] + key_terms_md)),
+                        "keywords": _norm_ws(" ".join(dict.fromkeys([cur_code, cur_id] + cap_extra_kw + bold_hits[:8] + key_terms_md))),
                         "text": _truncate_text(plain_body or clean_title, EXERCISE_TEXT_LIMIT),
                     }
                     exercise_by_code[cur_code] = ex_rec
@@ -3507,18 +3517,56 @@ def build_search_index_payload(
                 cur_lines = []
 
             for raw_ln in md_lines:
-                h4_m = re.match(r"^####\s+(E\d{2}[a-z]?-\d{2})\b(.*)$", raw_ln.strip(), re.IGNORECASE)
+                stripped_ln = raw_ln.strip()
+                cap_anchor_m = re.match(r'^<a\s+id="(cap-\d{2})"\s*>\s*</a>$', stripped_ln, re.IGNORECASE)
+                if cap_anchor_m:
+                    _flush_md_exercise()
+                    pending_cap_id = cap_anchor_m.group(1).lower()
+                    pending_cap_code = pending_cap_id.upper()
+                    continue
+                cap_heading_m = re.match(r"^#{2,4}\s+(.*\b(CAP-\d{2})\b.*)$", stripped_ln, re.IGNORECASE)
+                if cap_heading_m:
+                    _flush_md_exercise()
+                    cur_code = cap_heading_m.group(2).upper()
+                    cur_id = pending_cap_id or cur_code.lower()
+                    cur_title = cap_heading_m.group(1).strip()
+                    cur_lines = []
+                    pending_cap_id = ""
+                    pending_cap_code = ""
+                    continue
+                if pending_cap_code and re.match(r"^#{2,4}\s+(.+)$", stripped_ln):
+                    _flush_md_exercise()
+                    cur_code = pending_cap_code
+                    cur_id = pending_cap_id or cur_code.lower()
+                    cur_title = re.sub(r"^#{2,4}\s+", "", stripped_ln).strip()
+                    cur_lines = []
+                    pending_cap_id = ""
+                    pending_cap_code = ""
+                    continue
+                h4_m = re.match(r"^####\s+(E\d{2}[a-z]?-\d{2})\b(.*)$", stripped_ln, re.IGNORECASE)
                 if h4_m:
                     _flush_md_exercise()
+                    pending_cap_id = ""
+                    pending_cap_code = ""
                     cur_code = h4_m.group(1).upper()
                     cur_id = cur_code.lower()
                     cur_title = f"{cur_code}{h4_m.group(2)}"
                     cur_lines = []
                 elif cur_code:
-                    if raw_ln.strip().startswith("## ") or raw_ln.strip().startswith("### "):
+                    if cur_code.startswith("CAP-"):
+                        if stripped_ln.startswith("## "):
+                            _flush_md_exercise()
+                        else:
+                            cur_lines.append(raw_ln)
+                    elif stripped_ln.startswith("## ") or stripped_ln.startswith("### "):
                         _flush_md_exercise()
                     else:
                         cur_lines.append(raw_ln)
+            if pending_cap_code and not cur_code:
+                cur_code = pending_cap_code
+                cur_id = pending_cap_id or cur_code.lower()
+                cur_title = cur_code
+                cur_lines = []
             _flush_md_exercise()
 
     # 2. Research handbook sections (from built research HTML)
@@ -3860,7 +3908,7 @@ def build_search_index_payload(
                 if str(t).strip()
             ]
 
-            anchor_id = ex_id if ex_id.lower().startswith("arch-") else f"arch-{ex_id}"
+            anchor_id = ex_id if re.match(r"^arch(?:-|\d)", ex_id, re.IGNORECASE) else f"arch-{ex_id}"
             arch_url = f"architectures.html#{anchor_id}"
 
             doc_prefix = "Architecture Museum" if english else "架构图鉴"
@@ -4323,7 +4371,7 @@ def verify_search_assets(
                 is_dynamic_spa_anchor = (
                     (target_path.name == "glossary.html" and re.match(r"^(?:gl-\d+|sym-\d+|col-\d+)$", frag))
                     or (target_path.name == "ecosystem.html" and re.match(r"^(?:tab-[a-z0-9-]+|eco-[a-z0-9-]+)$", frag))
-                    or (target_path.name == "architectures.html" and re.match(r"^(?:arch-[a-z0-9-]+|cat-[a-z0-9_-]+)$", frag, re.IGNORECASE))
+                    or (target_path.name == "architectures.html" and re.match(r"^(?:arch(?:-|\d)[a-z0-9-]*|cat-[a-z0-9_-]+)$", frag, re.IGNORECASE))
                 )
                 if not is_dynamic_spa_anchor and frag not in _collect_html_ids(target_path, ids_cache):
                     errs.append(

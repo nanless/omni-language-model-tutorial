@@ -119,16 +119,16 @@
   <line x1="839" y1="328.7" x2="862" y2="328.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="18" y="410.7" width="1104" height="54" fill="#FFFFFF" rx="6.5" stroke="#B42318" stroke-width="1.2"/>
   <text x="30" y="423.7" font-size="10.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">端到端首帧音频延迟预算拆分（总红线 TTFA &lt;= 200 ms，按首帧可播 PCM 计）</text>
-  <rect x="30" y="434.7" width="133" height="23" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
-  <text x="96.5" y="446.2" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">接入/分块 25 ms</text>
-  <rect x="165" y="434.7" width="295" height="23" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
-  <text x="312.5" y="446.2" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Encoder+Prefill 55 ms</text>
-  <rect x="462" y="434.7" width="241" height="23" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
-  <text x="582.5" y="446.2" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Thinker 首步 45 ms</text>
-  <rect x="705" y="434.7" width="295" height="23" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
-  <text x="852.5" y="446.2" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Talker+Vocoder 55 ms</text>
-  <rect x="1002" y="434.7" width="106" height="23" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
-  <text x="1055" y="446.2" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">缓冲 20 ms</text>
+  <rect x="30" y="434.7" width="257.2" height="23" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="158.6" y="446.2" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">接入/SFU 48 ms</text>
+  <rect x="289.2" y="434.7" width="149.2" height="23" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="363.8" y="446.2" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Encoder 28 ms</text>
+  <rect x="440.4" y="434.7" width="203.2" height="23" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="542" y="446.2" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Thinker 38 ms</text>
+  <rect x="645.6" y="434.7" width="268" height="23" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="779.6" y="446.2" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Talker+Voc 50 ms</text>
+  <rect x="915.6" y="434.7" width="192.4" height="23" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1011.8" y="446.2" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">网络/抖动缓冲 36 ms</text>
   <rect x="18" y="474.7" width="1104" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="30" y="483.2" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
   <text x="46" y="488.7" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
@@ -148,5 +148,5 @@
   <text x="778.38" y="488.7" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">打断/冻结/急停</text>
   <rect x="18" y="510.7" width="1104" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="18" y="510.7" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
-  <text x="32" y="525.85" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">选型红线：百亿级多机高并发选 vLLM-Omni / SGLang-Omni 三池解耦与控数分离；1B–7B 单卡严守 200 ms SLO 选 VoxServe 100/32 SM 切分；验收只认首帧可播 PCM（防 14</tspan><tspan x="32" dy="14.9">ms WAV 头骗局）。</tspan></text>
+  <text x="32" y="525.85" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">选型红线：百亿级多机高并发选 vLLM-Omni / SGLang-Omni 三池解耦与控数分离；1B–7B 单卡严守 200 ms SLO 选 VoxServe 100/32 SM 切分；验收只认首帧可播 PCM（防</tspan><tspan x="32" dy="14.9">14 ms WAV 头骗局）。</tspan></text>
 </svg>

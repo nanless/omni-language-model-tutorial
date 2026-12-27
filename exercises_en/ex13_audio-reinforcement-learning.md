@@ -155,15 +155,21 @@ Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic bloc
 
 </details>
 
----
-
-**Handbook Handoff & Next Chapter Navigation**: Full multi-GPU recipes live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2), and formal proofs reside in [Appendix C §23.1–§23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-1) and [Chapter 17 §17.3](../chapters_en/17_continuous-and-diffusion-audio-lm.md#sec-17-3). Next, proceed to **[Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization & Edge Deployment](../chapters_en/14_streaming-serving-edge.md)**.
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Group-Relative Online RL Drops the Critic Yet Faces Two Audio Traps**: GRPO with `ddof=0` cuts critic VRAM roughly in half, but suffers zero-variance all-tie collapse (use DAPO dynamic filtering or `Dr. GRPO`) and bare-WER monotone chanting (enforce prosody guardrails, multi-axis rewards, and independent blind listening).
+> 2. **Architecture & Representation Dictate the RL Method**: Sparse MoE demands sequence-level geometric-mean **GSPO** paired with SAPO/CISPO gates; discrete-token TTS favors vocoder-free **DiffRO** ($T_g \in [0.5, 1.0]$); continuous flow-matching TTS routes to native **`FlowTTS-GRPO`** or forward fine-tuning **`DiffusionNFT`**.
+> 3. **Close the `16 B`/Param VRAM Ledger Before Multi-GPU Launch**: Joint omni tuning with a conditional Talker head defaults to **DeepSpeed ZeRO-2** (avoiding ZeRO-3 `AllGather` deadlocks when ranks skip Talker), paired with cross-modal differential learning rates respecting $\eta < 2/H$.
+>
+> **Handbook Handoff & Next Chapter Navigation**: Once aligned, shipping to production racks hits three physical walls—**sub-`1%` H100 compute utilization waiting on memory bandwidth, concurrent first-packet spikes past `200 ms`, and metallic buzz from naive full-model 4-bit edge quantization**. Multi-GPU recipes live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2), and formal proofs reside in [Appendix C §23.1–§23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-1) and [Chapter 17 §17.3](../chapters_en/17_continuous-and-diffusion-audio-lm.md#sec-17-3). Next, proceed to **[Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization & Edge Deployment](../chapters_en/14_streaming-serving-edge.md)** to dismantle each serving bottleneck.
 
 ---
 
 <a id="cap-13"></a>
 
 ### CAP-13: `[System Design]` Anti-Forgetting SFT + Composite-Judge GRPO/DiffRO Post-Training Stack
+
+> **Back to Core Theory**: Review [Chapter 13 §13.2 Verifiable RL, Flow RL & DiffRO](../chapters_en/13_audio-reinforcement-learning.md#sec-13-2) and [§13.3 Full-Duplex Alignment & VRAM Ledger](../chapters_en/13_audio-reinforcement-learning.md#sec-13-3) before completing the architecture trade-offs and sizing budget.
 
 **Scenario & Hard Constraints**: You hold two pretrained omni bases—a 7B dense model and a 30B-A3B sparse MoE, both with decoupled Talker audio heads—plus `4×80 GiB` (dense) and `8×80 GiB` (MoE) nodes. Deliver a production speech LLM with natural long-form prosody, low WER, smooth barge-in yield, and zero text regression, using 200k multi-turn speech instructions, 50k preference pairs spanning `2.4×` duration ratios, and unpaired production glitch logs.
 

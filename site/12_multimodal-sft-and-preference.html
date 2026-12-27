@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -405,9 +405,15 @@ $$</p>
   {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;降水概率低于一成，不用带伞。&quot;}
 ]}
 </code></pre>
-<pre><code class="language-text">token 区间    : [system 系统提示] [user 第1轮 &lt;|audio|&gt; 帧] [assistant 第1轮回复] [user 第2轮 &lt;|audio|&gt; 帧] [assistant 第2轮回复]
-labels 掩码   : [-100, ..., -100] [-100, ..., -100]         [tok_1, ..., &lt;eos&gt;]   [-100, ..., -100]         [tok_k, ..., &lt;eos&gt;]
-损失计算状态  : 屏蔽 (weight=0)   屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)  屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)
+<pre><code class="language-text"># 系统提示与第 1 轮（系统提示与用户输入均屏蔽，仅助手回复计入损失）
+token : [system 提示] [user 第1轮 &lt;|audio|&gt;] [assistant 第1轮回复]
+label : [-100,...]    [-100, ..., -100]      [tok_1, ..., &lt;eos&gt;]
+loss  : 屏蔽 (0)      屏蔽 (不拟合用户声噪)   计入交叉熵 (weight=1)
+
+# 第 2 轮续接（同样仅对助手回复计算交叉熵）
+token : [user 第2轮 &lt;|audio|&gt; 帧] [assistant 第2轮回复]
+label : [-100, ..., -100]         [tok_k, ..., &lt;eos&gt;]
+loss  : 屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)
 </code></pre>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>扩展复核：SFT 入库质量门禁指标（供 E12-04 与 E12-05 核验）</summary>
@@ -718,7 +724,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_data-engineering-and-multimodal-pretraining.html">← 第 11 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

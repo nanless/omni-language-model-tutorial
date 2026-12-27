@@ -35,42 +35,42 @@
   <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Meta Monotonic</tspan><tspan x="34" dy="14.18">Soft-Attn</tspan></text>
   <rect x="34" y="155.4" width="117.16" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
   <text x="92.58" y="163.9" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">EMMA Read/Write</text>
-  <rect x="212" y="86.5" width="120.9" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="87.5" width="118.9" height="36.4" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="118.9" width="118.9" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="123.9" x2="331.9" y2="123.9" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="272.45" y="98.66" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="272.45" dy="0">Source Audio</tspan><tspan x="272.45" dy="14.08">Chunks</tspan></text>
+  <rect x="212" y="86.5" width="120.58" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="87.5" width="118.58" height="36.4" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="118.9" width="118.58" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="123.9" x2="331.58" y2="123.9" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="272.29" y="98.66" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="272.29" dy="0">Source Audio</tspan><tspan x="272.29" dy="14.08">Chunks</tspan></text>
   <text x="219.5" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">16 kHz chunked</tspan><tspan x="219.5" dy="14.07">audio</tspan></text>
-  <rect x="354.9" y="86.5" width="136.03" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="355.9" y="87.5" width="134.03" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="355.9" y="105.5" width="134.03" height="5" fill="#E6F4F5"/>
-  <line x1="355.9" y1="110.5" x2="489.92" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="422.91" y="99" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="422.91" dy="0">w2v-BERT 2.0</tspan></text>
-  <text x="362.4" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="362.4" dy="0">Multilingual causal</tspan><tspan x="362.4" dy="14.07">SSL</tspan></text>
-  <rect x="512.92" y="86.5" width="229.47" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="513.92" y="87.5" width="227.47" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="513.92" y="105.5" width="227.47" height="5" fill="#F0EEF9"/>
-  <line x1="513.92" y1="110.5" x2="741.4" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="627.66" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="627.66" dy="0">EMMA Monotonic Attn</tspan></text>
-  <text x="520.42" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520.42" dy="0">Dynamic READ/WRITE vs Wait-k</tspan></text>
-  <rect x="802.93" y="86.5" width="156" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
-  <rect x="803.93" y="87.5" width="154" height="23" fill="#FDF3E2" rx="5"/>
-  <rect x="803.93" y="105.5" width="154" height="5" fill="#FDF3E2"/>
-  <line x1="803.93" y1="110.5" x2="957.93" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="880.93" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="880.93" dy="0">T2U Unit Generator</tspan></text>
-  <text x="810.43" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="810.43" dy="0">Emits target speech</tspan><tspan x="810.43" dy="14.07">units</tspan></text>
-  <rect x="980.93" y="86.5" width="125.07" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="981.93" y="87.5" width="123.07" height="36.4" fill="#E7F4EE" rx="5"/>
-  <rect x="981.93" y="118.9" width="123.07" height="5" fill="#E7F4EE"/>
-  <line x1="981.93" y1="123.9" x2="1105" y2="123.9" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="1043.46" y="98.66" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1043.46" dy="0">Multilingual</tspan><tspan x="1043.46" dy="14.08">Vocoder</tspan></text>
-  <text x="988.43" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="988.43" dy="0">Renders target</tspan><tspan x="988.43" dy="14.07">speech</tspan></text>
-  <line x1="333.9" y1="126.7" x2="352.9" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <line x1="491.92" y1="126.7" x2="510.92" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <line x1="743.4" y1="126.7" x2="800.93" y2="126.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="748.98" y="118.7" width="46.37" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="772.16" y="126.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">WRITE</text>
-  <line x1="959.93" y1="126.7" x2="978.93" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="354.58" y="86.5" width="135.68" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="355.58" y="87.5" width="133.68" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="355.58" y="105.5" width="133.68" height="5" fill="#E6F4F5"/>
+  <line x1="355.58" y1="110.5" x2="489.26" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="422.42" y="99" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="422.42" dy="0">w2v-BERT 2.0</tspan></text>
+  <text x="362.08" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="362.08" dy="0">Multilingual causal</tspan><tspan x="362.08" dy="14.07">SSL</tspan></text>
+  <rect x="512.26" y="86.5" width="228.88" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="513.26" y="87.5" width="226.88" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="513.26" y="105.5" width="226.88" height="5" fill="#F0EEF9"/>
+  <line x1="513.26" y1="110.5" x2="740.13" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="626.69" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="626.69" dy="0">EMMA Monotonic Attn</tspan></text>
+  <text x="519.76" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="519.76" dy="0">Dynamic READ/WRITE vs Wait-k</tspan></text>
+  <rect x="803.66" y="86.5" width="155.59" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="804.66" y="87.5" width="153.59" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="804.66" y="105.5" width="153.59" height="5" fill="#FDF3E2"/>
+  <line x1="804.66" y1="110.5" x2="958.25" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="881.46" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="881.46" dy="0">T2U Unit Generator</tspan></text>
+  <text x="811.16" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="811.16" dy="0">Emits target speech</tspan><tspan x="811.16" dy="14.07">units</tspan></text>
+  <rect x="981.25" y="86.5" width="124.75" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="982.25" y="87.5" width="122.75" height="36.4" fill="#E7F4EE" rx="5"/>
+  <rect x="982.25" y="118.9" width="122.75" height="5" fill="#E7F4EE"/>
+  <line x1="982.25" y1="123.9" x2="1105" y2="123.9" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="1043.63" y="98.66" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1043.63" dy="0">Multilingual</tspan><tspan x="1043.63" dy="14.08">Vocoder</tspan></text>
+  <text x="988.75" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="988.75" dy="0">Renders target</tspan><tspan x="988.75" dy="14.07">speech</tspan></text>
+  <line x1="333.58" y1="126.7" x2="352.58" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="491.26" y1="126.7" x2="510.26" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="742.13" y1="126.7" x2="801.66" y2="126.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="748.71" y="118.7" width="46.37" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="771.9" y="126.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">WRITE</text>
+  <line x1="960.25" y1="126.7" x2="979.25" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="20" y="188.9" width="1100" height="104.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
   <rect x="21" y="189.9" width="178" height="102.4" fill="#F8F7FC" rx="6.5"/>
   <rect x="20" y="188.9" width="5" height="104.4" fill="#5B4B9E" rx="2.5"/>
@@ -79,42 +79,42 @@
   <text x="34" y="224.15" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Kyutai Dual-Stream S2ST</tspan></text>
   <rect x="34" y="269.8" width="135.58" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
   <text x="101.79" y="278.3" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Native Voice Match</text>
-  <rect x="212" y="200.9" width="136.56" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="201.9" width="134.56" height="36.4" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="233.3" width="134.56" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="238.3" x2="347.56" y2="238.3" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="280.28" y="213.06" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="280.28" dy="0">Source Audio</tspan><tspan x="280.28" dy="14.08">Stream</tspan></text>
+  <rect x="212" y="200.9" width="136.2" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="201.9" width="134.2" height="36.4" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="233.3" width="134.2" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="238.3" x2="347.2" y2="238.3" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="280.1" y="213.06" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="280.1" dy="0">Source Audio</tspan><tspan x="280.1" dy="14.08">Stream</tspan></text>
   <text x="219.5" y="249.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">24 kHz continuous</tspan><tspan x="219.5" dy="14.07">stream</tspan></text>
-  <rect x="370.56" y="200.9" width="149.24" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="371.56" y="201.9" width="147.24" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="371.56" y="219.9" width="147.24" height="5" fill="#E6F4F5"/>
-  <line x1="371.56" y1="224.9" x2="518.8" y2="224.9" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="445.18" y="213.4" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="445.18" dy="0">Mimi 12.5 Hz Enc</tspan></text>
-  <text x="378.06" y="235.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="378.06" dy="0">Source 8-CB live</tspan><tspan x="378.06" dy="14.07">stream</tspan></text>
-  <rect x="541.8" y="200.9" width="193.56" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="542.8" y="201.9" width="191.56" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="542.8" y="219.9" width="191.56" height="5" fill="#F0EEF9"/>
-  <line x1="542.8" y1="224.9" x2="734.36" y2="224.9" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="638.58" y="213.4" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="638.58" dy="0">Dual-Stream Backbone</tspan></text>
-  <text x="549.3" y="235.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="549.3" dy="0">Source + target inner text</tspan></text>
-  <rect x="810.76" y="200.9" width="130.92" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
-  <rect x="811.76" y="201.9" width="128.92" height="36.4" fill="#FDF3E2" rx="5"/>
-  <rect x="811.76" y="233.3" width="128.92" height="5" fill="#FDF3E2"/>
-  <line x1="811.76" y1="238.3" x2="940.67" y2="238.3" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="876.22" y="213.06" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="876.22" dy="0">Target Mimi</tspan><tspan x="876.22" dy="14.08">Codes</tspan></text>
-  <text x="818.26" y="249.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="818.26" dy="0">Sync 12.5 Hz 8-CB</tspan><tspan x="818.26" dy="14.07">out</tspan></text>
-  <rect x="963.67" y="200.9" width="142.33" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="964.67" y="201.9" width="140.33" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="964.67" y="219.9" width="140.33" height="5" fill="#E7F4EE"/>
-  <line x1="964.67" y1="224.9" x2="1105" y2="224.9" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="1034.84" y="213.4" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1034.84" dy="0">Mimi 24 kHz Dec</tspan></text>
-  <text x="971.17" y="235.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="971.17" dy="0">Preserves speaker</tspan><tspan x="971.17" dy="14.07">voice</tspan></text>
-  <line x1="349.56" y1="241.1" x2="368.56" y2="241.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <line x1="520.8" y1="241.1" x2="539.8" y2="241.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <line x1="736.36" y1="241.1" x2="808.76" y2="241.1" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="740.86" y="233.1" width="63.4" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="772.56" y="241.1" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text lead</text>
-  <line x1="942.67" y1="241.1" x2="961.67" y2="241.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="370.2" y="200.9" width="148.84" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="371.2" y="201.9" width="146.84" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="371.2" y="219.9" width="146.84" height="5" fill="#E6F4F5"/>
+  <line x1="371.2" y1="224.9" x2="518.04" y2="224.9" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="444.62" y="213.4" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="444.62" dy="0">Mimi 12.5 Hz Enc</tspan></text>
+  <text x="377.7" y="235.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="377.7" dy="0">Source 8-CB live</tspan><tspan x="377.7" dy="14.07">stream</tspan></text>
+  <rect x="541.04" y="200.9" width="193.04" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="542.04" y="201.9" width="191.04" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="542.04" y="219.9" width="191.04" height="5" fill="#F0EEF9"/>
+  <line x1="542.04" y1="224.9" x2="733.09" y2="224.9" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="637.57" y="213.4" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="637.57" dy="0">Dual-Stream Backbone</tspan></text>
+  <text x="548.54" y="235.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="548.54" dy="0">Source + target inner text</tspan></text>
+  <rect x="811.48" y="200.9" width="130.57" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="812.48" y="201.9" width="128.57" height="36.4" fill="#FDF3E2" rx="5"/>
+  <rect x="812.48" y="233.3" width="128.57" height="5" fill="#FDF3E2"/>
+  <line x1="812.48" y1="238.3" x2="941.05" y2="238.3" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="876.77" y="213.06" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="876.77" dy="0">Target Mimi</tspan><tspan x="876.77" dy="14.08">Codes</tspan></text>
+  <text x="818.98" y="249.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="818.98" dy="0">Sync 12.5 Hz 8-CB</tspan><tspan x="818.98" dy="14.07">out</tspan></text>
+  <rect x="964.05" y="200.9" width="141.95" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="965.05" y="201.9" width="139.95" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="965.05" y="219.9" width="139.95" height="5" fill="#E7F4EE"/>
+  <line x1="965.05" y1="224.9" x2="1105" y2="224.9" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="1035.03" y="213.4" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1035.03" dy="0">Mimi 24 kHz Dec</tspan></text>
+  <text x="971.55" y="235.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="971.55" dy="0">Preserves speaker</tspan><tspan x="971.55" dy="14.07">voice</tspan></text>
+  <line x1="349.2" y1="241.1" x2="368.2" y2="241.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="520.04" y1="241.1" x2="539.04" y2="241.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="735.09" y1="241.1" x2="809.48" y2="241.1" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="740.59" y="233.1" width="63.4" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="772.29" y="241.1" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text lead</text>
+  <line x1="943.05" y1="241.1" x2="962.05" y2="241.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="20" y="305.3" width="1100" height="132" fill="#FFFFFF" rx="6.5" stroke="#B8B09E" stroke-width="1.15"/>
   <rect x="21" y="306.3" width="1098" height="26" fill="#FAF8F3" rx="5.5"/>
   <line x1="20" y1="331.3" x2="1120" y2="331.3" stroke="#B8B09E" stroke-width="1"/>
@@ -140,18 +140,18 @@
   <rect x="20" y="449.3" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="32" y="457.8" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
   <text x="48" y="463.3" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
-  <rect x="150.15" y="457.8" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
-  <text x="166.15" y="463.3" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
-  <rect x="298.12" y="457.8" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
-  <text x="314.12" y="463.3" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
-  <rect x="433.11" y="457.8" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
-  <text x="449.11" y="463.3" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
-  <rect x="561.6" y="457.8" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
-  <text x="577.6" y="463.3" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
-  <line x1="674.69" y1="463.3" x2="695.69" y2="463.3" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
-  <text x="700.69" y="463.3" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
-  <line x1="792.74" y1="463.3" x2="813.74" y2="463.3" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <text x="818.74" y="463.3" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="146.15" y="457.8" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="463.3" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="457.8" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="463.3" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="457.8" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="463.3" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="457.8" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="463.3" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="463.3" x2="675.69" y2="463.3" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="463.3" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="463.3" x2="789.74" y2="463.3" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="463.3" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
   <rect x="20" y="487.3" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
   <rect x="20" y="487.3" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
   <text x="34" y="503.3" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Design split: SeamlessStreaming (EMMA) excels on broad multilingual coverage and reordering; Hibiki excels on low-latency native voice preservation.</tspan></text>

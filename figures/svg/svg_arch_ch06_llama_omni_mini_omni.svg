@@ -115,7 +115,7 @@
   <rect x="498.43" y="175.5" width="140.42" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
   <text x="568.64" y="183.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">v2 stop omni 命令打断</text>
   <line x1="954" y1="191.5" x2="954" y2="294.5" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="221.26" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">文本引导声学并行生成（</tspan><tspan x="964" dy="14.49">Batch-Parallel）；v2</tspan><tspan x="964" dy="14.49">加入 CLIP 视觉与 stop</tspan><tspan x="964" dy="14.49">omni 语义指令打断</tspan></text>
+  <text x="964" y="221.26" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">文本引导声学并行生成</tspan><tspan x="964" dy="14.49">（Batch-Parallel）；v2</tspan><tspan x="964" dy="14.49">加入 CLIP 视觉与 stop</tspan><tspan x="964" dy="14.49">omni 语义指令打断</tspan></text>
   <rect x="20" y="314.5" width="1100" height="54" fill="#FFFFFF" rx="6.5" stroke="#B8B09E" stroke-width="1.15"/>
   <rect x="21" y="315.5" width="1098" height="26" fill="#FAF8F3" rx="5.5"/>
   <line x1="20" y1="340.5" x2="1120" y2="340.5" stroke="#B8B09E" stroke-width="1"/>

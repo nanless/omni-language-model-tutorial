@@ -438,7 +438,7 @@ def make_fig117_concept_moshi_minicpm_tdm() -> Path:
     # Two 1-second macro cycles with clean internal spacing and arrows
     draw_box(ax, 6.72, 3.44, 2.66, 1.32, "", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.05, rounding=0.08)
     ax.text(8.05, 4.58, r"周期 $k$（0.0–1.0 s）", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["blue"])
-    draw_box(ax, 6.80, 3.58, 0.68, 0.80, "视觉\n1 fps\nSigLIP", fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.3)
+    draw_box(ax, 6.80, 3.58, 0.68, 0.80, "视觉\n1 fps\nSigLIP2", fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.3)
     draw_box(ax, 7.71, 3.58, 0.68, 0.80, "音频\n1 s 块\nWhisper", fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.85, fontsize=7.3)
     draw_box(ax, 8.62, 3.58, 0.68, 0.80, "决策\n<listen>\n或开口", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.2)
     draw_arrow(ax, (7.50, 3.98), (7.69, 3.98), color=PALETTE["slate"], lw=1.1, style="-|>,head_length=3.0,head_width=2.0", zorder=6)

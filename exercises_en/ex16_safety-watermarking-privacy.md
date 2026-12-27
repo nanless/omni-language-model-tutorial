@@ -221,3 +221,18 @@ $\lambda_2 = \mathbf{0.06933}$, two-step decay **`0.91854`**, eigen residual van
 </details>
 
 ---
+
+> **If You Remember Only 3 Things & Track B Core Graduation Roadmap**
+>
+> 1. **Text-Only Guardrails Cannot Protect Native Audio**: High-frequency psychoacoustic masking, narrative role-play, and cross-modal audio-text attacks bypass transcript filters; production stacks must layer `CADV` foreground source separation, `AudioGuard` dual-layer screening, and inference-time safety steering.
+> 2. **Ranking EER & Casual Listening Both Mislead**: Under in-the-wild domain shift, fixed-threshold partial-spoof localization and post-hoc waveform watermarks can sound intact while failing silently; gate releases on `min-tDCF`, fixed-threshold `Seg-F1`, and detector BER / binomial $p$-values.
+> 3. **Bind Technical Defenses to 2026-12-25 Compliance Gates**: Pair re-encoding-resistant latent or spectral watermarks with `C2PA 2.5` dual-layer provenance, randomize anonymization parameters per session, and enforce EU AI Act Art. 5/50, `GB 45438-2025`, FCC TCPA 10-business-day revocation, and `CA SB 1000` zero-threshold gates.
+>
+> **Track B Core Graduation & Four Frontier Elective Signposts**: You have completed the entire core spine—from signal math, neural codecs, understanding and synthesis, full-duplex Voice Agents, pretraining/SFT/RL, and streaming serving through evaluation red lines and safety compliance. Chapters 17–20 are four independent frontier electives you can jump into in any order:
+>
+> - **[Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md)**: For researchers and algorithm engineers pushing beyond discrete quantization and left-to-right autoregression.
+> - **[Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md)**: For acoustic and edge engineers connecting far-field microphone arrays and 3D spatial audio to omni-modal backbones.
+> - **[Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA](../chapters_en/19_embodied-av-avatars-gui-agents.md)**: For multimodal teams building lip-synced avatars, audio-tactile robot loops, and voice-driven GUI agents.
+> - **[Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md)**: For interdisciplinary readers working on voice biomarkers, BCI neural speech decoding, bioacoustics, and industrial diagnostics.
+
+---

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -444,6 +444,9 @@ window.MathJax = {
 <h2 id="h2-system-design-capstone-cap-07">System Design Capstone (CAP-07)</h2>
 <p><a id="cap-07"></a></p>
 <h4 id="h4-cap-07-t5-system-design-capstone-ant">CAP-07 <code>[T5 · System Design Capstone]</code>: Anti-Audio-Blind Acoustic Reasoning System for Sarcastic QA Auditing</h4>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="07_audio-understanding-reasoning.html#sec-7-3">Chapter 7 §7.3 Paralinguistics &amp; Sarcasm</a> and <a href="07_audio-understanding-reasoning.html#sec-7-4">§7.4–§7.5 Acoustic Reasoning &amp; Mechanistic Steering</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Production Scenario &amp; Hard Constraints</strong>: A commercial customer-service QA platform audits <code>50,000</code> dual-channel complaint calls daily (<code>3–15 min</code> each). High-risk callers routinely deliver biting sarcasm beneath polite literal words—anchored by <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"><code>sarcasm_en_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio> (<em>"Oh great, you really nailed it!"</em>)—while agent backgrounds occasionally include alarms or overlapping voices (see <a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav"><code>ch07_scene_alarm_plus_voice.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">Use the WAV link above to download.</audio>). Production sets three non-negotiable rules: (1) <strong>clean commercial licensing</strong> (exclude non-commercial <code>L12</code> weights; see <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a> and <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard · License Matrix</a>); (2) sarcasm miss rate <code>&lt; 8%</code> with <code>0</code> benign over-refusal drift; and (3) multi-hop acoustic reasoning backed by exact onset/offset timestamps.</p>
 <p><strong>Complete the following four system design deliverables in order</strong>:</p>
 <ol>
@@ -495,7 +498,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex06_multistream-omni-architectures.html">← Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="ex08_music-sfx-av-generation.html">Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

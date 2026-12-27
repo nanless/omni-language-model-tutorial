@@ -68,7 +68,7 @@ A caller says “That was fast” and then changes the order number. How would y
 
 After completing the four-station reasoning checks, follow the Edition 2.0 progressive zero-GPU hands-on ladder before moving to full capstone projects:
 
-- **Edition 2.0 four-step hands-on ladder**: Run `.venv/bin/python scripts/omni_lab.py doctor` for a 10-second environment check → experiment with the 12 `<120`-line audible micro-toys ([`codes/toys/`](../codes/toys/README_EN.md), command `.venv/bin/python scripts/omni_lab.py toy 01..12`) → work through the 23 standalone exercise workbooks ([`exercises_en/`](../exercises_en/README.md)) for derivations and numeric verification → complete the 4 zero-GPU workshops ([`workshops/01..04/`](../workshops/README_EN.md), smoke check `.venv/bin/python scripts/omni_lab.py workshop smoke`).
+- **Edition 2.0 four-step hands-on ladder**: Run `.venv/bin/python scripts/omni_lab.py doctor` for a 10-second environment check → experiment with the 14 `<120`-line audible micro-toys ([`codes/toys/`](../codes/toys/README_EN.md), command `.venv/bin/python scripts/omni_lab.py toy 01..14`, including `toy13` audio sarcasm and `toy14` evaluation traps) → work through the 23 standalone exercise workbooks ([`exercises_en/`](../exercises_en/README.md), 338 CLI exercises + 12 standalone `CAP-XX` system-design capstones) alongside the 17 interactive browser tools (6 labs + 11 micro-simulators) for derivations and numeric verification → complete the 4 zero-GPU workshops ([`workshops/01..04/`](../workshops/README_EN.md), 20 smoke tests: `6+3+5+6`, smoke check `.venv/bin/python scripts/omni_lab.py workshop smoke`).
 
 From there, deepen your implementation workflow in four steps:
 

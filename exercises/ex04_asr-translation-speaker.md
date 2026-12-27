@@ -332,6 +332,8 @@ SOT 序列为 `"hello please start <sc> sure okay <sc> thanks <eos>"`；`cpWER` 
 
 ## 系统设计 Capstone（CAP-04）：多语会议实时 ASR + 同声传译 + 说话人日志端到端架构与预算
 
+> **回溯主章核心原理**：结合 [第 4 章 §4.2（流式转写、热词偏置与后 ASR 文本层）](../chapters/04_asr-translation-speaker.md#sec-4-2) 与 [§4.4（说话人日志与目标说话人提取）](../chapters/04_asr-translation-speaker.md#sec-4-4) 完成架构权衡与指标核算。
+>
 > **定位说明**：本题为独立开放式系统设计综合题（不占用 `E04-01..E04-20` 练习编号），综合考查第 4 章流式识别、后 ASR 文本层、自适应同传与多说话人日志/目标提取的联合架构能力。
 
 ### 场景与硬性约束

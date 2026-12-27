@@ -276,6 +276,8 @@ Battery energy $E_{\mathrm{bat}} = 200\times 3.85 = \mathbf{770.0\ \mathrm{mWh}}
 
 ## System Design Capstone (CAP-19)
 
+> **Back to Core Theory**: Review [Chapter 19 §19.2 Talking Avatars & Lip-Sync Windows](../chapters_en/19_embodied-av-avatars-gui-agents.md#sec-19-2) and [§19.5 Embodied E-Stop Bypass Architecture](../chapters_en/19_embodied-av-avatars-gui-agents.md#sec-19-5) before completing the architecture trade-offs and sizing budget.
+
 ### Scenario & System Objectives (Continuing Case-09)
 
 Design an end-to-end **dual-track embodied audiovisual interaction system** for a noisy factory-floor service station. The front-end must handle industrial machinery noise and competing talkers; the interaction track drives a real-time `90 Hz` talking avatar for spoken Q&A; and the actuation track interfaces with a collaborative robot arm cruising at $v_0 = 1.0\ \mathrm{m/s}$ with maximum braking deceleration $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ and a human-robot safety clearance red line of $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$. Deliver a production-ready architecture specification satisfying four hard constraints:
@@ -297,5 +299,15 @@ Design an end-to-end **dual-track embodied audiovisual interaction system** for 
 | **4. Quantitative Fault Drills & Remediation** | **20 pts** | **Drill A (10 pts)**: Shows $\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$ sits near the BT.1359 `-125 ms` edge while breaching EBU R37 `-60 ms` by `60 ms`; explains that `LSE-C` only measures valley sharpness and hides constant offset; requires gating on both signed $\lvert\hat{\Delta}_{\mathrm{AV}}\rvert$ compliance and zero-shift $d(0)$ with shared-PTS holding.<br>**Drill B (10 pts)**: Calculates `730 ms` reaction coast **`73.0 cm`**, breaching the `40.0 cm` red line at **`t = 400 ms`** and halting only at `1,230 ms` after **`98.0 cm`** (**`58.0 cm`** overshoot); moves E-stop to a local hardware interrupt with automatic speed cap or safe brake latching on heartbeat loss or cloud timeout. |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Anchor Multi-Clock Systems to the Audio Master Clock as the Sole PTS Origin**: Talking avatars hold lip-sync residuals inside the `[-60, +40] ms` EBU R37 close-up window via hold buffering, eliminate minute-scale drift with dual-anchor time anchoring, and suppress barge-in twitching with `120 ms` raised-cosine damping.
+> 2. **Screen-Watching & GUI Agents Control Cost via Throttling & Safety via Confirmation Gates**: Adaptive sampling (`1.0 / 0.3 FPS`) with drop-oldest queues bounds visual token bills, while production execution enforces DOM/accessibility-first actions, in-flight rollback, and spoken hard confirmation before high-risk writes.
+> 3. **Never Delegate Embodied Safety Loops to Cloud LLMs or Action Chunks**: Contact transients above `2 kHz` cover visual-occlusion blind spots, and life-safety emergency stops must run over a `< 100 ms` local hardware bypass (layered with multimodal gasp/recoil preemption) so 1-second action chunks never cause physical collisions.
+>
+> **Next Chapter Navigation**: After physical-space avatars and embodied interaction, move to the final main-text frontier chapter, **[Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md)**, to see what physical laws govern speech foundation models once we leave the assumption of fluent, healthy adult airborne speech.
 
 ---

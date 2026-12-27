@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -352,11 +352,21 @@ window.MathJax = {
 </ul>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Continuous VAE + 1D DiT + OT-CFM / REPA Unify Wideband Audio Generation</strong>: AdaLN-Zero stabilizes deep diffusion transformers, $v$-prediction removes low-SNR singularities, OT-CFM compresses inference steps while REPA cuts training steps, and dual-condition guidance must stay within the $w_1 + w_2 \le 9$ clipping ceiling.</li>
+<li><strong>Long-Form Music &amp; AV Sync Require Structural Planning Plus Physical Clock Lock</strong>: Open-loop autoregression amplifies tempo drift quadratically with bar count, requiring hybrid LM + DiT grids; native audiovisual synthesis locks physical seconds via Scaled-RoPE ($r_v / r_a$) and validates against the signed asymmetric ITU-R window $[-125, +45]\ \mathrm{ms}$.</li>
+<li><strong>Dual-Track Conservative Separation Is an Offline High-Precision Route</strong>: SAM Audio pairs <code>464d</code> frame-level concatenation with dual-track mixture-conservation projection and <code>Best-of-8</code> (<code>256 NFE</code>) reranking to boost perceptual separation, yet high offline NFE cannot satisfy <code>&lt; 50 ms</code> live call budgets.</li>
+</ol>
+<p><strong>Next Chapter Navigation (Part II → Part III)</strong>: This wraps up Part II ("Single-Stream Understanding &amp; Synthesis, Multi-Stream Backbones, Audio Reasoning &amp; General Audio Generation", Chapters 5–8). Next, enter <strong>Part III: Real-Time Dialogue &amp; Agent Systems</strong> in <strong><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Natural Interruption</a></strong>—shifting from offline audio quality to <code>200 ms</code> telephone-grade listening, speaking, backchanneling, and barge-in.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex07_audio-understanding-reasoning.html">← Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="ex09_full-duplex-dialogue.html">Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

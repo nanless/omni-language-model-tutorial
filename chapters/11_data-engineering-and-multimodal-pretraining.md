@@ -501,12 +501,12 @@ $$
 | **递归合成塌缩** | 纯合成多代自循环 | 每代缩 `20%` 时 3 代腰斩 → 常留 `25%～50%` 真人锚点并监控尾部多样性 |
 | **过热温度与遗忘** | $T_{\mathrm{mix}} \ge 5$ 或低回放 | 稀缺域死记、文本掉分超 `39 pp` → 温度守 `1.5～3.0`，全参配 `45%～55%` 回放 |
 
-### 配套动手微玩具与独立习题册（E11-01 ～ E11-08，共 8 题）
+### 配套动手微玩具与独立习题册（E11-01 ～ E11-08，共 8 题，含 CAP-11）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E11-01 ～ E11-08）**收录于《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E11-01 ～ E11-08）**及独立系统设计大题 **`CAP-11`** 收录于《卷三》配套习题册。
 >
 > - **10 秒可听崩塌微玩具（`toy08`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 08`，亲耳对比“8 代递归合成数据模型塌缩 vs 50% 真人锚定”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
-> - **打开本章完整习题与分步解析**：[第 11 章 · 音频数据工程、数据集治理与多模态预训练 · 配套习题册（8 题）](../exercises/ex11_data-engineering-and-multimodal-pretraining.md)
+> - **打开本章完整习题与分步解析**：[第 11 章 · 音频数据工程、数据集治理与多模态预训练 · 配套习题册（8 题 + CAP-11）](../exercises/ex11_data-engineering-and-multimodal-pretraining.md) ｜ 直达 [CAP-11 系统设计大题](../exercises/ex11_data-engineering-and-multimodal-pretraining.md#cap-11)
 > - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E11-01` 或 `check ch11`
 
 > **三句接力棒（带进第 12 章）**

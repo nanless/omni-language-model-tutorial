@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -582,7 +582,7 @@ x_{\mathrm{mix}}[n]
 = x_{\mathrm{prim}}[n] + \gamma_{\mathrm{mix}}\, x_{\mathrm{sec}}[n], \qquad
 \rho_{\mathrm{ovl}} = \frac{L_{\mathrm{sec}}}{L_{\mathrm{prim}}} \lt  0.5
 $$</p>
-<p>缩放因子 $\gamma_{\mathrm{mix}} = \frac{\mathrm{RMS}_{\mathrm{prim}}}{\mathrm{RMS}_{\mathrm{sec}}} 10^{-\mathrm{SNR}_{\mathrm{mix}}/20}$ 直接由分贝定义反解：目标信噪比越高，干扰振幅压得越小。随后编码器听着混叠声波 $\mathbf{c}_t^{\mathrm{mix}}$，却只允许预测主说话人的干净伪标签 $z_t^{\mathrm{prim}}$：</p>
+<p>式中：$x_{\mathrm{mix}}[n]$ 为混叠后的输入波形，$x_{\mathrm{prim}}[n]$ 与 $x_{\mathrm{sec}}[n]$ 分别为主语音与干扰声波形，$L_{\mathrm{prim}}$ 与 $L_{\mathrm{sec}}$ 为两者有效时长，$\rho_{\mathrm{ovl}} \lt  0.5$ 强制干扰重叠占比低于一半；缩放因子 $\gamma_{\mathrm{mix}} = \frac{\mathrm{RMS}_{\mathrm{prim}}}{\mathrm{RMS}_{\mathrm{sec}}} 10^{-\mathrm{SNR}_{\mathrm{mix}}/20}$ 直接由分贝定义反解：目标信噪比越高，干扰振幅压得越小。随后编码器听着混叠声波 $\mathbf{c}_t^{\mathrm{mix}}$，却只允许预测主说话人的干净伪标签 $z_t^{\mathrm{prim}}$：</p>
 <p id="eq-2-9" class="equation-anchor">$$
 \mathcal{L}_{\mathrm{WavLM}}
 = -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}}
@@ -941,7 +941,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

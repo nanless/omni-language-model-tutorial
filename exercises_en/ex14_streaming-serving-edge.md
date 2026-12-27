@@ -214,6 +214,8 @@ With $N_{\mathrm{keep}}=256$ and watermarks `4000 / 3500`, stream 45 100-token m
 
 #### CAP-14 `[System Design · Capstone]`: H100 & Edge `200 ms` Three-Pool Serving and Heterogeneous Quantization Architecture
 
+> **Back to Core Theory**: Review [Chapter 14 §14.2 Stage Disaggregation & SM Partitioning](../chapters_en/14_streaming-serving-edge.md#sec-14-2) and [§14.3–§14.5 Heterogeneous Quantization & Edge Deployment](../chapters_en/14_streaming-serving-edge.md#sec-14-3) before completing the architecture trade-offs and sizing budget.
+
 **Engineering Scenario**: Design a cloud-edge streaming inference architecture for a live voice assistant team serving two target runtimes. First, a **cloud production rack** built on single-GPU `80 GiB` H100 nodes (scaling to multi-GPU pools) must hold **`TTFA <= 200 ms`** at `B = 32` concurrent streams (`8K` audio context), measured at the first playable PCM sample with at least `15 GiB` of VRAM headroom per card. Second, an **offline edge fallback** on a `16 GiB` laptop (plus a `<= 3 GiB` flagship phone profile) must sustain unbounded full-duplex dialogue without metallic buzz, smeared sibilants, or long-turn attention collapse.
 
 **Required Deliverables**:
@@ -239,6 +241,14 @@ With $N_{\mathrm{keep}}=256$ and watermarks `4000 / 3500`, stream 45 100-token m
 
 </details>
 
-> **Next Chapter Navigation**: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to **[Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines & System Selection](../chapters_en/15_evaluation-benchmarks-selection.md)** to enforce the four audio evaluation guardrails and four-layer commercial license sign-off.
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Decode Tracks Bandwidth, Concurrency Tracks the Tighter Wall & Real-Time Tracks Hop**: Single-stream autoregressive decoding is HBM bandwidth-bound (`< 1%` H100 compute utilization); cap concurrency at $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ using consistent decimal/binary units, and monitor first playable PCM (`TTFA`), hop-normalized `RTF`, and inter-chunk latency (`ICL`) to avoid the 44-byte WAV-header trap and latency snowballs.
+> 2. **Never Quantize All Three Subsystems Uniformly**: Thinker tolerates `FP8`, `Q4_K_M`, or 1.6-bit ternary (verify emotion retention); the audio encoder needs `W4A8` or dynamic `INT8` to prevent 4–7 kHz sibilant smearing; and the tiny `1%–6%` vocoder stays in **FP16** (or `T-Mimi` FP32 tail) to avoid the `Snake` metallic-buzz cliff.
+> 3. **Few-Step Flows, Dynamic Compute & Sliding KV Fit Omni Models on the Edge**: Use three-pool disaggregation or single-GPU `100/32 SM` partitioning in the cloud, `2–4 NFE` flow distillation with `SPAR-K` periodic full-depth refresh, and `4000/3500` dual-watermark sliding KV plus `-N_disc` RoPE backward rotation for unbounded on-device dialogue.
+>
+> **Next Chapter Navigation**: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to **[Chapter 15: Datasets, Quantitative Benchmarks, Evaluation Red Lines & System Selection](../chapters_en/15_evaluation-benchmarks-selection.md)** to disarm cross-panel `0.83`-point MOS drift, `+68 pp` unilateral normalizer WER bugs, and hidden L3/L4 license vetoes.
 
 ---

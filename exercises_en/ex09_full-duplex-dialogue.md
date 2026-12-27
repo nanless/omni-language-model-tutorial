@@ -221,8 +221,6 @@ Under §9.4's four-state CTMC turn-hazard model (mean sojourn $1/\lambda_i$, com
 
 </details>
 
-> **Next Chapter Navigation**: Continue directly to **[Chapter 10: End-to-End Voice Agent Engineering & Cost Economics](../chapters_en/10_voice-agent-engineering.md)** to build WebRTC/SIP resilience, client AEC3, played-millisecond rollback, and the three-track cost ledger. Online RL interruption calibration continues in [Chapter 13 §13.3.1 DuplexPO](../chapters_en/13_audio-reinforcement-learning.md#sec-13-3-1).
-
 ---
 
 ## System Design Capstone (CAP-09)
@@ -230,6 +228,8 @@ Under §9.4's four-state CTMC turn-hazard model (mean sojourn $1/\lambda_i$, com
 <a id="cap-09"></a>
 
 #### CAP-09 `[T5 · System Design Capstone]`: `200 ms`-Class Full-Duplex Speakerphone Architecture & Barge-In / Echo Closed-Loop Design
+
+> **Back to Core Theory**: Review [Chapter 9 §9.2 Adaptive EOT & Front-End Defenses](../chapters_en/09_full-duplex-dialogue.md#sec-9-2) and [§9.3 Full-Duplex Neural Architectures](../chapters_en/09_full-duplex-dialogue.md#sec-9-3) before completing the architecture trade-offs and sizing budget.
 
 **Production Scenario & Hard Constraints**: You are architecting a commercial voice assistant for hands-free speakerphone flight rebooking with live order queries. Core acceptance anchors on three repository stereo clips: echo isolation ([`duplex_echo_self_interrupt_stereo.wav`](../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav)), backchannel hold ([`duplex_backchannel_hold_stereo.wav`](../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav)), and firm barge-in yield ([`duplex_bargein_yield_stereo.wav`](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav)). Five hard constraints apply:
 
@@ -259,5 +259,15 @@ Under §9.4's four-state CTMC turn-hazard model (mean sojourn $1/\lambda_i$, com
 | **4. Four-Layer Commercial License Audit** | **20 pts** | Ship-ready picks: `Silero VAD (MIT)`, `FireRedVAD (Apache-2.0)`, `Smart-Turn v3 (BSD-2-Clause)`, `MiniCPM-o 4.5 (Apache-2.0)`, `PersonaPlex-7B (MIT + NVIDIA Open + Mimi CC-BY-4.0 credit)` (12 pts); flags restricted items: `TEN VAD` (non-OSI anti-compete/device terms), `LiveKit Turn Detector` (platform-locked), `Fish ATD` (FACL `< USD 500k` cap, bars hosted service), `VoiceChat` (`OpenMDW v1.1` requires legal sign-off) (8 pts). |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **`200 ms` Turn Handoffs Require Planning While Listening**: Human speech planning takes `~600 ms`, so the model must formulate responses `400–450 ms` ahead; pure acoustic silence thresholds trap systems inside a `250 ms` infeasible gap unless paired with semantic/prosodic EOT.
+> 2. **Five-State FSM + Three Counters Resolve the Barge-In Dilemma**: `WAIT` buffers mid-sentence hesitations, `DUAL` passes brief backchannels smoothly, and sustained intent plus an overlap cap jointly arbitrate hard interruptions.
+> 3. **Match Duplex Clocks to Hardware & Protect AEC and Played-ms Rollback**: Choose Moshi / PersonaPlex-7B for sub-`200 ms` telephony and MiniCPM-o 4.5 for `< 12 GiB` edge audiovisual interaction; route speakerphone audio through hardware-boundary AEC and truncate interrupted history strictly at played-ms or via Self-Listening.
+>
+> **Next Chapter Navigation**: Continue directly to **[Chapter 10: End-to-End Voice Agent Systems Engineering & Cost Economics](../chapters_en/10_voice-agent-engineering.md)** to implement WebRTC/SIP transport, client AEC3, played-millisecond rollback, and the three-track cost ledger (online RL interruption calibration continues in [Chapter 13 §13.3.1 DuplexPO](../chapters_en/13_audio-reinforcement-learning.md#sec-13-3-1)).
 
 ---

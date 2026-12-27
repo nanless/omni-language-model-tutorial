@@ -739,7 +739,7 @@ def build_arch_04_mimi_moss_focalcodec(lang: str = "zh") -> tuple[str, SvgCanvas
             "Plain guide: Splitting semantic CB1 and acoustic CB2..8 into parallel branches blocks gradient leakage across 12.5 Hz / 1.1 kbps causal streaming",
         ),
         width=DEFAULT_ARCH_WIDTH,
-        row_gap=16.0,
+        row_gap=34.0,
         col_weights=(0.86, 1.16, 1.32, 1.26, 1.05),
         nodes=[
             ArchNode(
@@ -891,6 +891,8 @@ def build_arch_04_mimi_moss_focalcodec(lang: str = "zh") -> tuple[str, SvgCanvas
                 label=T("余弦蒸馏", "Cos Distill"),
                 src_port="left",
                 dst_port="right",
+                src_port_frac=0.42,
+                dst_port_frac=0.28,
             ),
             ArchEdge(
                 src="cb2_8_ac",
@@ -908,6 +910,9 @@ def build_arch_04_mimi_moss_focalcodec(lang: str = "zh") -> tuple[str, SvgCanvas
                 routing="h_mid",
                 src_port="right",
                 dst_port="left",
+                src_port_frac=0.82,
+                dst_port_frac=0.30,
+                via_x_frac=0.30,
             ),
             ArchEdge(
                 src="cb2_8_ac",

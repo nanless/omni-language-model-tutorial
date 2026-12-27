@@ -209,3 +209,13 @@ Joint entropy **`2.044659 nats`**, mutual information **`0.521609 nats`**; both 
 </details>
 
 ---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Continuous Latents Rely on a Noise Corridor for Stability & One-Step Flow Maps for Speed**: Dropping discrete VQ is not free—$\sigma$-VAE must sit inside the corridor bounded by the Lyapunov stability floor and Shannon capacity ceiling to contain exposure bias, while LSD one-step flow maps remove the CPU NFE wall.
+> 2. **Discrete Diffusion Unlocks In-Place Editing & Block Diffusion Unlocks Streaming First-Packet Speed**: Absorbing masked diffusion uses bidirectional attention and $w(\tau_{\mathrm{mask}})$ weighting for parallel unmasking and zero-shot word insertion/deletion, while block diffusion pairs inter-block causal KV caching with intra-block bidirectional denoising to pull first-packet latency down from hundreds of milliseconds to tens of milliseconds.
+> 3. **Cut Estimator Variance Before Feeding Bidirectional Diffusion into DPO**: Plugging noisy ELBO estimates into a strictly convex DPO loss triggers Jensen inflation; VRPO maximizes distinct timesteps ($n_{\mathrm{mask}} = 1$) with antithetic pairs to cut variance nearly `6×` with zero extra forward passes.
+>
+> **Next Chapter Navigation**: If your stack handles far-field room reverberation, overlapped multi-talker capture, 3D spatial audio, or open-fit hearing-aid latency caps, continue to **[Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md)**; or jump directly to **[Chapter 19 (Talking Avatars & Embodied Audio-VLA)](../chapters_en/19_embodied-av-avatars-gui-agents.md)** or **[Chapter 20 (Clinical, Neural & Scientific Acoustics)](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md)**.
+
+---

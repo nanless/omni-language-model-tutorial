@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>Source &amp; GPU Reproduction Handbooks Index · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -170,7 +170,7 @@ window.MathJax = {
 <li><strong>What to skip first</strong>: If you already know which topic you need (such as codecs or SFT troubleshooting), jump straight to its link in §3.</li>
 </ul>
 </blockquote>
-<p>This directory houses all <strong>8 source-code and GPU practical handbooks</strong>. They pair with the book's <strong>26 core documents</strong>, <strong>169 bilingual figures</strong> with <strong>99 JSON reports</strong> (<code>729</code> paths / <code>54</code> oracles), <strong>45 chapter SVG pairs and 47 architecture SVG pairs</strong>, <strong>338 runnable exercises</strong>, <strong>14 Karpathy-style audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>), and <strong>4 zero-GPU-compatible workshops</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..04/</code></a>). Audio and interactive companions include <strong>Audio Pack v2</strong> (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, 37 16 kHz assets) plus <strong>18 real masters, 9 LibriVox clips, and 18 suites of 112 WAVs</strong>, <strong>14 offline browser tools</strong>, <strong>268 locked upstream repos</strong>, and <strong>36 pure-NumPy kernels</strong>. Full model lineages, SOTA matrices, and three-track cost comparisons live in the interactive <strong><a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</p>
+<p>This directory houses all <strong>8 source-code and GPU practical handbooks</strong>. They pair with the book's <strong>26 core documents</strong>, <strong>169 bilingual figures</strong> with <strong>99 JSON reports</strong> (<code>729</code> paths / <code>54</code> oracles), <strong>45 chapter SVG pairs and 47 architecture SVG pairs</strong>, <strong>338 runnable exercises</strong>, <strong>14 Karpathy-style audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>), and <strong>4 zero-GPU-compatible workshops</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..04/</code></a>). Audio and interactive companions include <strong>Audio Pack v2</strong> (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, 37 16 kHz assets) plus <strong>18 real masters, 9 LibriVox clips, and 18 suites of 112 WAVs</strong>, <strong>17 offline browser tools</strong>, <strong>268 locked upstream repos</strong>, and <strong>36 pure-NumPy kernels</strong>. Full model lineages, SOTA matrices, and three-track cost comparisons live in the interactive <strong><a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</p>
 <blockquote>
 <p><strong>Information cutoff: 2026-12-25</strong>. This catalog tracks full-duplex APIs and open weights released through <code>2026-12-25</code>, including <code>gemini-live-1/duplex-1</code>, <code>gpt-live-1.2</code>, <code>Meta Muse Realtime Voice</code>, <code>Voxtral 3.1</code>, <code>ZONOS3-Small</code>, <code>LongCat-AudioDiT2</code>, <code>Hy-SimulMT</code>, and <code>Ming-3.0</code>. API maturity, experimental tags, and measurement dates are recorded separately.</p>
 <p><strong>Unified Semantic CLI (<code>scripts/omni_lab.py</code> / <code>omni-lab</code>) &amp; Legacy Package Map</strong>: Physical directories preserve their original numbers for import stability. Use <code>.venv/bin/python scripts/omni_lab.py &lt;doctor|toy|check|workshop|list|labs|run|audio&gt;</code> in daily study so you never have to memorize offsets:</p>
@@ -364,7 +364,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html#sec-1"><code>05_exercises_audio_and_labs.md</code></a></td>
 <td style="text-align: left;">Ch 0–20 &amp; App A–C</td>
-<td style="text-align: left;"><code>omni-lab doctor/toy/check/workshop</code>, 14 micro-toys, 338 exercises + 12 <code>CAP</code> design problems, Audio Pack v2 (37 clips) + 112 WAVs, 14 labs &amp; 4 workshops</td>
+<td style="text-align: left;"><code>omni-lab doctor/toy/check/workshop</code>, 14 micro-toys, 338 exercises + 12 <code>CAP</code> design problems, Audio Pack v2 (37 clips) + 112 WAVs, 17 offline browser tools &amp; 4 workshops</td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
@@ -430,7 +430,7 @@ source ~/venvs/omni-layer2/bin/activate
 <li><strong><code>[D-Indexed Only]</code></strong>: Registered in <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> without local compilation or weight download yet.</li>
 </ul>
 <blockquote>
-<p><strong>Citation Verification &amp; Maintainer Governance</strong>: All 831 active arXiv citations are indexed in <a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>, <a href="../../reports/claim_readings.json"><code>claim_readings.json</code></a>, and <a href="../../reports/paper_readings.tsv"><code>paper_readings.tsv</code></a> (review protocol in <a href="../../docs/evidence-review.md#english"><code>docs/evidence-review.md</code></a>). Maintainer-only CI denylist rules—the 21 permanently banned arXiv IDs, 6 retired acronyms, 18 repo migrations, and citation errata—live exclusively in <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>.</p>
+<p><strong>Citation Verification &amp; Maintainer Governance</strong>: All 831 active arXiv citations are indexed in <a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>, <a href="../../reports/claim_readings.json"><code>claim_readings.json</code></a>, and <a href="../../reports/paper_readings.tsv"><code>paper_readings.tsv</code></a> (review protocol in <a href="../../docs/evidence-review.md#english"><code>docs/evidence-review.md</code></a>). Maintainer-only CI denylist rules—the 21 permanently banned arXiv IDs, 6 retired acronyms, 18 repo migrations, and citation errata—live exclusively in <strong><a href="../../docs/maintainers/denylist-and-governance.md#english"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>.</p>
 </blockquote>
 <h3 id="sec-5-1">5.1 Master Index of All 47 System Architecture Diagrams (<code>ARCH-01</code>–<code>ARCH-47</code>)</h3>
 <p>The tutorial ships <strong>47 native bilingual system architecture SVGs</strong> (31 in Vol. 1/Vol. 2 core chapters <code>ARCH-01..30</code> and <code>ARCH-47</code>, plus 16 in Vol. 2 handbooks <code>ARCH-31..46</code>). All diagrams follow a unified five-color role palette and three-line connector grammar for fast lookup across PDF, offline site, and GitHub:</p>
@@ -732,7 +732,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

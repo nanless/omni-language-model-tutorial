@@ -137,7 +137,7 @@
   <rect x="867.75" y="316" width="239.25" height="5" fill="#E7F4EE"/>
   <line x1="867.75" y1="321" x2="1107" y2="321" stroke="#92CCB1" stroke-width="0.85"/>
   <text x="987.38" y="309.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="987.38" dy="0">副语言情感与开放字幕</tspan></text>
-  <text x="874.75" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="874.75" dy="0">配合 SECap 切断词义捷径识别反讽语</tspan><tspan x="874.75" dy="14.07">气</tspan></text>
+  <text x="874.75" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="874.75" dy="0">配合 SECap 切断词义捷径识别反讽</tspan><tspan x="874.75" dy="14.07">语气</tspan></text>
   <line x1="987.38" y1="201" x2="987.38" y2="220" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="987.38" y1="276" x2="987.38" y2="295" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="916.04" y="416" width="142.66" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>

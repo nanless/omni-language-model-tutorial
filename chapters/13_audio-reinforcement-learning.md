@@ -24,7 +24,7 @@
 | 本章要点 | 核心公式 | 配图 / 交互 | 练习与微玩具 |
 |---|---|---|---|
 | 策略梯度直觉、统一主方程、裁剪与整数 GRPO（[§13.1](#sec-13-1)） | 式 (13-1) ～ (13-3) | 图 123、图 13-SVG | `E13-01` |
-| 零方差坍塌、念经投机、GSPO、DiffRO 与流匹配 RL（[§13.2](#sec-13-2)） | 式 (13-4) ～ (13-6)、(13-8) ～ (13-11b) | 图 56、图 151、图 57、图 158、Lab 5 | `omni_lab.py toy 09`、`E13-01`～`E13-04` |
+| 零方差坍塌、念经投机、GSPO、DiffRO 与流匹配 RL（[§13.2](#sec-13-2)） | 式 (13-4) ～ (13-11b) | 图 56、图 151、图 57、图 158、Lab 5 | `omni_lab.py toy 09`、`E13-01`～`E13-04` |
 | `[★★]` DuplexPO、MGRD、Rubric RLHF 与 `[★]` ZeRO 显存红线（[§13.3](#sec-13-3)） | 式 (13-12) ～ (13-15) | 图 58、图 124、图 13-SVG-2 | `E13-05` ～ `E13-08` |
 
 ---
@@ -596,12 +596,12 @@ Step t（DeepSpeed ZeRO-3 参数分片，Talker 权重跨 GPU 0 / GPU 1 切分�
 | **开放式多轮口语对话** | **三元协同**：RLVR + **AudioRubrics / Rubric RM RLHF** | 以 `Audio MultiChallenge` 验收；配 `TRL` / `verl-omni` |
 | **掩码离散扩散音频** | **VRPO**（`LLaDA 1.5` / `DIFFA-2`） | 归口[第 17 章 §17.3](17_continuous-and-diffusion-audio-lm.md#sec-17-3)与[附录 C §23.2](23_appendix-advanced-math.md#sec-23-2) |
 
-### 配套动手微玩具与独立习题册（E13-01 ～ E13-08，共 8 题）
+### 配套动手微玩具与独立习题册（E13-01 ～ E13-08，共 8 题，含 CAP-13）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E13-01 ～ E13-08）**收录于《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E13-01 ～ E13-08）**及独立系统设计大题 **`CAP-13`** 收录于《卷三》配套习题册。
 >
 > - **10 秒可听崩塌微玩具（`toy09`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 09`，亲耳对比“GRPO 唯 WER 念经与韵律护栏”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
-> - **打开本章完整习题与分步解析**：[第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 配套习题册（8 题）](../exercises/ex13_audio-reinforcement-learning.md)
+> - **打开本章完整习题与分步解析**：[第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 配套习题册（8 题，含 CAP-13）](../exercises/ex13_audio-reinforcement-learning.md)（直达 [CAP-13 系统设计大题](../exercises/ex13_audio-reinforcement-learning.md#cap-13)）
 > - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E13-01` 或 `check ch13`
 
 > **三句接力棒（带进第 14 章）**

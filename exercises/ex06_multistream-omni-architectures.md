@@ -540,6 +540,8 @@ ARIA 仅在 $(N_{\mathrm{sp}}+1)/N_{\mathrm{txt}}\le R_{\mathrm{global}}$ 时才
 
 ## 系统设计 Capstone（CAP-06）：多流全模态主干交错 vs. Thinker–Talker 选型与延迟/显存架构设计
 
+> **回溯主章核心原理**：结合 [第 6 章 §6.1（多流自回归因子分解）](../chapters/06_multistream-omni-architectures.md#sec-6-1) 与 [§6.3（Thinker–Talker 双系统与 3D TMRoPE）](../chapters/06_multistream-omni-architectures.md#sec-6-3) 完成架构权衡与指标核算。
+>
 > **定位说明**：本题为独立开放式系统设计综合题（不占用 `E06-01..E06-18` 练习编号），综合考查第 6 章原生早融合 vs. 双脑解耦选型、多码本排布、3D TMRoPE 同步、稀疏 MoE 显存核算与 `3:1` Gated DeltaNet 长窗部署能力。
 
 ### 场景与硬性约束

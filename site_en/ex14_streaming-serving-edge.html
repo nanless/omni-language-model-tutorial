@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -335,6 +335,9 @@ window.MathJax = {
 </details>
 <p><a id="cap-14"></a></p>
 <h4 id="h4-cap-14-system-design-capstone-h100-e">CAP-14 <code>[System Design · Capstone]</code>: H100 &amp; Edge <code>200 ms</code> Three-Pool Serving and Heterogeneous Quantization Architecture</h4>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="14_streaming-serving-edge.html#sec-14-2">Chapter 14 §14.2 Stage Disaggregation &amp; SM Partitioning</a> and <a href="14_streaming-serving-edge.html#sec-14-3">§14.3–§14.5 Heterogeneous Quantization &amp; Edge Deployment</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Engineering Scenario</strong>: Design a cloud-edge streaming inference architecture for a live voice assistant team serving two target runtimes. First, a <strong>cloud production rack</strong> built on single-GPU <code>80 GiB</code> H100 nodes (scaling to multi-GPU pools) must hold <strong><code>TTFA &lt;= 200 ms</code></strong> at <code>B = 32</code> concurrent streams (<code>8K</code> audio context), measured at the first playable PCM sample with at least <code>15 GiB</code> of VRAM headroom per card. Second, an <strong>offline edge fallback</strong> on a <code>16 GiB</code> laptop (plus a <code>&lt;= 3 GiB</code> flagship phone profile) must sustain unbounded full-duplex dialogue without metallic buzz, smeared sibilants, or long-turn attention collapse.</p>
 <p><strong>Required Deliverables</strong>:
 1. Build a <strong>7-stage <code>200 ms</code> first-packet time ledger</strong> and a <strong><code>B = 32</code> bandwidth-and-VRAM dual-wall budget</strong>. State the exact boundary between three-pool disaggregation (<code>vLLM-Omni / SGLang-Omni</code>) and single-GPU <code>VoxServe 100/32 SM</code> spatial partitioning, and justify zero-copy hidden-state transport across pools.
@@ -380,15 +383,22 @@ window.MathJax = {
 <li><strong>Self-assessment bands</strong>: <code>90–100</code> ready to ship; <code>75–89</code> tighten memory unit conversions or quantitative remediation parameters; <code>&lt; 75</code> review <a href="14_streaming-serving-edge.html#sec-14-2">Chapter 14 §14.2–§14.5</a> and recompute the dual ledger against <a href="../site_en/ecosystem.html#tab-ops"><code>ecosystem.html#tab-ops</code></a>.</li>
 </ul>
 </details>
+<hr />
 <blockquote>
-<p><strong>Next Chapter Navigation</strong>: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to <strong><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines &amp; System Selection</a></strong> to enforce the four audio evaluation guardrails and four-layer commercial license sign-off.</p>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Decode Tracks Bandwidth, Concurrency Tracks the Tighter Wall &amp; Real-Time Tracks Hop</strong>: Single-stream autoregressive decoding is HBM bandwidth-bound (<code>&lt; 1%</code> H100 compute utilization); cap concurrency at $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ using consistent decimal/binary units, and monitor first playable PCM (<code>TTFA</code>), hop-normalized <code>RTF</code>, and inter-chunk latency (<code>ICL</code>) to avoid the 44-byte WAV-header trap and latency snowballs.</li>
+<li><strong>Never Quantize All Three Subsystems Uniformly</strong>: Thinker tolerates <code>FP8</code>, <code>Q4_K_M</code>, or 1.6-bit ternary (verify emotion retention); the audio encoder needs <code>W4A8</code> or dynamic <code>INT8</code> to prevent 4–7 kHz sibilant smearing; and the tiny <code>1%–6%</code> vocoder stays in <strong>FP16</strong> (or <code>T-Mimi</code> FP32 tail) to avoid the <code>Snake</code> metallic-buzz cliff.</li>
+<li><strong>Few-Step Flows, Dynamic Compute &amp; Sliding KV Fit Omni Models on the Edge</strong>: Use three-pool disaggregation or single-GPU <code>100/32 SM</code> partitioning in the cloud, <code>2–4 NFE</code> flow distillation with <code>SPAR-K</code> periodic full-depth refresh, and <code>4000/3500</code> dual-watermark sliding KV plus <code>-N_disc</code> RoPE backward rotation for unbounded on-device dialogue.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to <strong><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Quantitative Benchmarks, Evaluation Red Lines &amp; System Selection</a></strong> to disarm cross-panel <code>0.83</code>-point MOS drift, <code>+68 pp</code> unilateral normalizer WER bugs, and hidden L3/L4 license vetoes.</p>
 </blockquote>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex13_audio-reinforcement-learning.html">← Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="ex15_evaluation-benchmarks-selection.html">Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

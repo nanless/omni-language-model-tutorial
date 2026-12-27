@@ -5,11 +5,11 @@
 > **Beginner Four-Question Orientation Card**
 >
 > - **When to read**: Read this once you grasp core chapters and want to wire codecs, full-duplex dialogue, bilingual SFT, streaming serving, and watermarking into testable code.
-> - **What you gain**: Run four real, importable repositories under [`workshops/`](../../../../workshops/README.md), passing all 20 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.
+> - **What you gain**: Run four real, importable repositories under [`workshops/`](../../../../workshops/README_EN.md), passing all 20 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.
 > - **10-minute minimal path**: No GPU or cloud API key needed. Run `.venv/bin/python -m unittest discover -s workshops -v`, then execute all four `--mode cpu-offline` runners from §1.3.
 > - **What to skip first**: If you only need one low-level module or training flag, read `HB-01`–`HB-06` first and return here for end-to-end integration.
 
-> **Information cutoff: 2026-12-25**. This handbook is the master guide to the top-level [`workshops/`](../../../../workshops/README.md) engineering suite, replacing bulky static Markdown listings. All logic, YAML configs, local loopback fixtures, and smoke tests run on disk against real bundled WAV audio.
+> **Information cutoff: 2026-12-25**. This handbook is the master guide to the top-level [`workshops/`](../../../../workshops/README_EN.md) engineering suite, replacing bulky static Markdown listings. All logic, YAML configs, local loopback fixtures, and smoke tests run on disk against real bundled WAV audio.
 >
 > **Environment & Evidence**: Every `cpu-offline` path uses only the root `.venv` (Python stdlib + NumPy). GPU and real-time voice extensions run in separate `uv` venvs. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`), and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json) and [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3) `L01`–`L29`.
 
@@ -77,7 +77,8 @@ Trace the shared audio bus across all four workshops. `workshops/conftest.py` re
 Run Stage A from the repository root:
 
 ```bash
-# Run all 20 smoke tests across all 4 workshops (root .venv uses unittest; pytest works in isolated envs)
+# Run all 20 smoke tests across all 4 workshops (unified CLI or unittest; pytest works in isolated envs)
+.venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s workshops -v
 
 # Execute all 4 pure-CPU offline end-to-end loops (< 5 s total against real bundled WAVs)
@@ -98,7 +99,7 @@ Run Stage A from the repository root:
 
 ## 2. Four Workshops: Module Contracts & Verified Baselines
 
-<a name="ws-01"></a>
+<a id="ws-01"></a>
 
 <a name="sec-2-1"></a>
 
@@ -112,7 +113,7 @@ Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Sile
 | [`mcp_server_fixture.py`](../../../../workshops/01_voice_agent_duplex/src/mcp_server_fixture.py) | Standalone loopback order-lookup server from [HB-04](04_serving_edge_and_voice_agents.md#sec-7-2) §7.2 bound to `http://127.0.0.1:<port>/mcp` with zero-dependency JSON-RPC 2.0 and optional `FastMCP` |
 | [`duplex_pipeline.py`](../../../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py) | Decoupled dual-processor topology: upstream `BargeInFenceProcessor` intercepts `InterruptionFrame` and stale fillers; downstream `AssistantTurnAssembler` aggregates `LLMTextFrame` with a unique `item_id` |
 | [`stereo_forensics.py`](../../../../workshops/01_voice_agent_duplex/src/stereo_forensics.py) | Aligns `zh_female_clean.wav` and `en_female_clean.wav` on one 16 kHz clock; logs `300–400 ms` grey-zone overlaps to JSON; blocks when $\mathrm{ERLE} < 20\ \mathrm{dB}$ or `pre_aec_echo` is missing |
-| [`run_agent.py`](../../../../workshops/01_voice_agent_duplex/src/run_agent.py) / [`test_ws01_smoke.py`](../../../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py) | Supports `--mode cpu-offline | local-open | cloud-pipecat` plus 5 smoke tests |
+| [`run_agent.py`](../../../../workshops/01_voice_agent_duplex/src/run_agent.py) / [`test_ws01_smoke.py`](../../../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py) | Supports `--mode cpu-offline | local-open | cloud-pipecat` plus 6 smoke tests |
 
 ![VAD Schmitt hysteresis and dual-threshold feasible region](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png)
 
@@ -120,7 +121,7 @@ Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Sile
 - **Epistemic boundary & client AEC**: Offline reports keep `hardware_playback`, `human_conversation`, and `assistive_technology` marked `"unverified"`. On real browsers, route playback via `MediaStreamAudioDestinationNode` to an unmuted hidden `<audio>` element per [HB-04](04_serving_edge_and_voice_agents.md#sec-7-3) §7.3 (Chromium Bug 687574); on iOS use `.playAndRecord` + `.voiceChat` with a `1.5 s` ramp; recalibrate VAD on 8 kHz Bluetooth HFP.
 - **Tier 1/2 live upgrade**: Install `pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0` and `mcp==1.27.0` in an isolated `uv` venv, populate `.env`, and verify with `run_agent.py --mode cloud-pipecat`.
 
-<a name="ws-02"></a>
+<a id="ws-02"></a>
 
 <a name="sec-2-2"></a>
 
@@ -133,7 +134,7 @@ Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 complianc
 | [`mer_normalizer.py`](../../../../workshops/02_codec_eval_and_redlines/src/mer_normalizer.py) | `PinnedBilingualNormalizer` (`omni-bilingual-norm-v1.0` + SHA-256 fingerprint) applies identical NFKC and contraction rules to reference and hypothesis, outputting MER, CER, WER, and word-level DP diff |
 | [`acoustic_probes.py`](../../../../workshops/02_codec_eval_and_redlines/src/acoustic_probes.py) | Reads `zh_four_tones.wav` and `zh_female_clean.wav` in pure NumPy to compute Mandarin 4-tone $f_0$ RMSE (cents), 4–8 kHz `fricative_keep`, and zero-mean SI-SDR (dB) |
 | [`redlines_ci.py`](../../../../workshops/02_codec_eval_and_redlines/src/redlines_ci.py) | `audit_metrics_file()` checks Red Lines 1–4 and Gate 5 from measured JSON, reporting both workshop SER `<= 2.0 pp` and strict App B `<= 1.5 pp` thresholds and blocking field conflicts |
-| [`run_eval_suite.py`](../../../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py) / [`test_ws02_smoke.py`](../../../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py) | Supports `--mode cpu-offline` measurement and `--metrics-json <path>` auditing of external runs |
+| [`run_eval_suite.py`](../../../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py) / [`test_ws02_smoke.py`](../../../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py) | Supports `--mode cpu-offline` measurement and `--metrics-json <path>` auditing of external runs plus 3 smoke tests |
 
 | Gate | Evaluation Scope | Production CI Pass Threshold |
 | :--- | :--- | :--- |
@@ -145,7 +146,7 @@ Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 complianc
 
 - **Verified CPU baseline (`--mode cpu-offline`)**: Pinned normalizer measures `base_mer = 0.1818` (CER `0.0465` / WER `0.3636`) improving to `sft_mer = 0.0`. Real WAV probes measure FP16 baseline `SI-SDR = 19.20 dB`, $f_0$ `6.33 cents`, fricatives `1.0`; Thinker-FP8 + FP16 vocoder scores `SI-SDR = 18.30 dB` (`-0.90 dB`) and passes CI. The INT4 vocoder + narrowband + `CC-BY-NC-4.0` candidate drops to `SI-SDR = 13.99 dB` and `fricative_keep = 0.238`, tripping both Red Line 4 and Gate 5.
 
-<a name="ws-03"></a>
+<a id="ws-03"></a>
 
 <a name="sec-2-3"></a>
 
@@ -159,14 +160,14 @@ Workshop 3 covers real WAV curation, four-layer license gating, two-stage `ms-sw
 | [`curate_audio_pipeline.py`](../../../../workshops/03_omni_sft_data_and_lora/src/curate_audio_pipeline.py) | Scans real WAVs for unscaled PCM16 clipping and frame SNR, runs 16×8 BLAKE2b-64 MinHash LSH + exact Jaccard `>= 0.75` dedup and eval-leak blocking, and enforces four-layer licenses |
 | [`tiny_projector_replay.py`](../../../../workshops/03_omni_sft_data_and_lora/src/tiny_projector_replay.py) | Pure-NumPy shared backbone + audio projector backprop comparing `rho_txt = 0.0` vs. `rho_txt = 0.50` text forgetting under shifted audio SFT |
 | [`resolve_and_stitch.py`](../../../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py) | Resolves `ms-swift` `v0-*/checkpoint-N` into `checkpoint-best` symlink; stitches base `talker.*` and `token2wav.*` shards into merged Thinker weights with SHA-256 verification |
-| [`run_sft_workflow.py`](../../../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py) / [`test_ws03_smoke.py`](../../../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py) | Supports `--mode cpu-offline | gpu-ms-swift` plus 4 smoke tests |
+| [`run_sft_workflow.py`](../../../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py) / [`test_ws03_smoke.py`](../../../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py) | Supports `--mode cpu-offline | gpu-ms-swift` plus 5 smoke tests |
 
 ![Multi-stream SFT masking and text replay anti-forgetting mechanism](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png)
 
 - **Verified CPU baseline (`--mode cpu-offline`)**: Scanning 10 bundled voice WAVs (last clip held out as leak anchor + 4 negative controls) yields `kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1` and transparently logs LSH recall probe `missed = [1]`. In `103.3 ms`, tiny NumPy backprop starts at `99.58%` text accuracy: `rho_txt = 0.0` hits `99.17%` audio but crashes text to `52.50%` (`-47.08 pp`), whereas `rho_txt = 0.50` hits `99.58%` audio and `100.0%` text. `resolve_and_stitch.py` blocks unstitched Thinker exports and validates all three towers after stitching.
 - **Tier 1/2 GPU training**: Install `torch>=2.5`, `ms-swift`, `qwen-omni-utils`, and `deepspeed>=0.15` in an isolated `uv` venv and run `run_sft_workflow.py --mode gpu-ms-swift` to emit the full two-stage `ENABLE_AUDIO_OUTPUT=0` training, resolution, and stitching pipeline.
 
-<a name="ws-04"></a>
+<a id="ws-04"></a>
 <a name="sec-2-4"></a>
 
 ### 2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks & E-Stop Safety (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
@@ -179,7 +180,7 @@ Workshop 4 audits pre-launch streaming capacity, watermark survival under neural
 | [`watermark_stress.py`](../../../../workshops/04_streaming_edge_and_safety/src/watermark_stress.py) | Compares 4–7 kHz spread-spectrum vs. 400–2800 Hz interleaved latent QIM watermarks on real WAVs under pure-NumPy 4-stage RVQ re-encoding |
 | [`spoof_and_privacy.py`](../../../../workshops/04_streaming_edge_and_safety/src/spoof_and_privacy.py) | Splices `zh_female_clean.wav` and `zh_male_clean.wav` for PartialSpoof noise-floor localization; runs Levinson–Durbin LPC McAdams $\alpha$ anonymization sweep |
 | [`av_estop_guard.py`](../../../../workshops/04_streaming_edge_and_safety/src/av_estop_guard.py) | Checks ITU-R BT.1359 `[-125, +45] ms`, EBU R37 `[-60, +40] ms`, and Qwen2.5/3-Omni clock grids under $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; mixes `ind_machine_fault_real.wav` for factory E-stop clearance |
-| [`run_edge_gate.py`](../../../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py) / [`test_ws04_smoke.py`](../../../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py) | Supports `--mode cpu-offline | onnx-edge | vllm-probe` plus 5 smoke tests |
+| [`run_edge_gate.py`](../../../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py) / [`test_ws04_smoke.py`](../../../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py) | Supports `--mode cpu-offline | onnx-edge | vllm-probe` plus 6 smoke tests |
 
 - **Verified CPU baseline (`--mode cpu-offline`)**: Hop-normalized `RTF_hop p95 = 0.5160` (`< 0.70`), `TTFA p95 = 262.6 ms` (`<= 400 ms`). On a `24 GiB` GPU for 10-min calls, BF16 uses `16.39 GiB` weights (max `7` streams), while Thinker-FP8 + KV-FP8 (FP16 vocoder) drops weights to `9.31 GiB` (max `31` streams, **`4.43×`** concurrency). Under 4-stage RVQ washing, high-band spread-spectrum BER degrades from `0.0` to `0.5625` (washed out), whereas latent QIM holds `0.0625` (survived). PartialSpoof localizes a `[1100, 2200] ms` splice at `[1150, 1920] ms` (`IoU = 0.70`); McAdams $\alpha \in \{1.0, 0.90, 0.80, 0.72\}$ traces a monotonic shift-intelligibility curve; factory E-stop measures `SNR = 9.71 dB`, passing at `1.4 m/s` (`+0.2102 m` margin) and blocking at `2.4 m/s` (`-0.802 m`) or without ISO 13850 hardware E-stop.
 - **Cloud serving & edge fallback probe**:
@@ -251,11 +252,11 @@ Following upstream-physical-first attribution, map recurring failures straight t
 
 | Dimension | Blocking Condition (Red) | Tier-0 CPU Pass Bar | Production-Ready Bar |
 | :--- | :--- | :--- | :--- |
-| **1. Duplex & Rollback** | Missing `AssistantTurnAssembler` or retry double-bumps epoch | All 5 `ws01` tests pass; `barge_in_generation = 1`; stale MCP `superseded` | Live stereo `v2v_ms p95 <= 400 ms`, barge-in `<= 250 ms`, BC FIR `< 5%` |
+| **1. Duplex & Rollback** | Missing `AssistantTurnAssembler` or retry double-bumps epoch | All 6 `ws01` tests pass; `barge_in_generation = 1`; stale MCP `superseded` | Live stereo `v2v_ms p95 <= 400 ms`, barge-in `<= 250 ms`, BC FIR `< 5%` |
 | **2. Acoustic & AEC Audit** | Passes without `pre_aec_echo` or drops `300–400 ms` grey zone | Real WAV `erle_db >= 20 dB` passes; high echo blocks; grey zone logged | Browser, iOS, and Bluetooth HFP verified `ERLE >= 20 dB` with device matrix |
-| **3. Codec & Red-Lines CI** | Hardcodes fake dicts or passes `vocoder_tail_dtype = "INT4"` | Real WAV JSON drives `ws02` CI; bad quant & NC taint fail-closed | Holdout bilingual `MER <= 8.0%` (`>= 1 pp` gain) & blind `CMOS >= -0.05` |
-| **4. Curation, Replay & Stitch** | Missing clipping check, text drop `> 1.5 pp`, or unstitched `--omni` | All 4 `ws03` tests pass; 0% vs. 50% replay reproduced; 3-tower stitch passes | 500 real clips license-audited; stitched 3-tower weights boot in `vllm serve` |
-| **5. Serving, Watermark & E-Stop** | Misses 4-stage RVQ washout or uses voice to replace hardware E-stop | All 5 `ws04` tests pass; `RTF_hop < 0.70`; latent watermark survives; overspeed blocks | Multi-stream Prometheus SLOs green; independent ISO 13850 hardware E-stop intact |
+| **3. Codec & Red-Lines CI** | Hardcodes fake dicts or passes `vocoder_tail_dtype = "INT4"` | All 3 `ws02` tests pass; real WAV JSON drives CI; bad quant & NC taint fail-closed | Holdout bilingual `MER <= 8.0%` (`>= 1 pp` gain) & blind `CMOS >= -0.05` |
+| **4. Curation, Replay & Stitch** | Missing clipping check, text drop `> 1.5 pp`, or unstitched `--omni` | All 5 `ws03` tests pass; 0% vs. 50% replay reproduced; 3-tower stitch passes | 500 real clips license-audited; stitched 3-tower weights boot in `vllm serve` |
+| **5. Serving, Watermark & E-Stop** | Misses 4-stage RVQ washout or uses voice to replace hardware E-stop | All 6 `ws04` tests pass; `RTF_hop < 0.70`; latent watermark survives; overspeed blocks | Multi-stream Prometheus SLOs green; independent ISO 13850 hardware E-stop intact |
 | **6. Epistemic Honesty** | Claims offline simulations verify hardware or human trials | Report marks `hardware_playback` & 2 peers `"unverified"` | Synthetic, hardware, human, and assistive logs stored separately with retention rules |
 
 <a name="sec-4-2"></a>
@@ -273,7 +274,7 @@ After running all four workshops, write 2–3 concise sentences per question gro
 
 ## Further Navigation
 
-- Workshop codebase root: [`workshops/README.md`](../../../../workshops/README.md) and shared audio fixture [`workshops/conftest.py`](../../../../workshops/conftest.py); per-workshop guides: [Workshop 1 README](../../../../workshops/01_voice_agent_duplex/README.md), [Workshop 2 README](../../../../workshops/02_codec_eval_and_redlines/README.md), [Workshop 3 README](../../../../workshops/03_omni_sft_data_and_lora/README.md), and [Workshop 4 README](../../../../workshops/04_streaming_edge_and_safety/README.md).
-- Companion handbooks: codecs in [HB-01](01_codecs_and_tokenizers.md#sec-1), training & RL in [HB-03](03_training_sft_and_rl_recipes.md#sec-1), serving & AEC fixes in [HB-04](04_serving_edge_and_voice_agents.md#sec-1), exercises & 14 interactive tools in [HB-05](05_exercises_audio_and_labs.md#sec-1), leaderboards & four-layer licenses in [HB-06](06_benchmarks_errata_and_licenses.md#sec-0), and [HB-00](README.md).
-- Linked core chapters: [`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md), [`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [`12_multimodal-sft-and-preference.md`](../../../../chapters_en/12_multimodal-sft-and-preference.md), [`14_streaming-serving-edge.md`](../../../../chapters_en/14_streaming-serving-edge.md), [`15_evaluation-benchmarks-selection.md`](../../../../chapters_en/15_evaluation-benchmarks-selection.md), [`16_safety-watermarking-privacy.md`](../../../../chapters_en/16_safety-watermarking-privacy.md), [`22_appendix-guide.md`](../../../../chapters_en/22_appendix-guide.md), and [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md).
+- Workshop codebase root: [`workshops/README_EN.md`](../../../../workshops/README_EN.md) and shared audio fixture [`workshops/conftest.py`](../../../../workshops/conftest.py); per-workshop guides: [Workshop 1 README](../../../../workshops/01_voice_agent_duplex/README.md), [Workshop 2 README](../../../../workshops/02_codec_eval_and_redlines/README.md), [Workshop 3 README](../../../../workshops/03_omni_sft_data_and_lora/README.md), and [Workshop 4 README](../../../../workshops/04_streaming_edge_and_safety/README.md).
+- Companion handbooks: codecs in [HB-01](01_codecs_and_tokenizers.md#sec-1), training & RL in [HB-03](03_training_sft_and_rl_recipes.md#sec-1), serving & AEC fixes in [HB-04](04_serving_edge_and_voice_agents.md#sec-1), exercises & 17 interactive tools in [HB-05](05_exercises_audio_and_labs.md#sec-1), leaderboards & four-layer licenses in [HB-06](06_benchmarks_errata_and_licenses.md#sec-0), and [HB-00](README.md).
+- Linked core chapters: [`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md), [`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [`12_multimodal-sft-and-preference.md`](../../../../chapters_en/12_multimodal-sft-and-preference.md), [`14_streaming-serving-edge.md`](../../../../chapters_en/14_streaming-serving-edge.md), [`15_evaluation-benchmarks-selection.md`](../../../../chapters_en/15_evaluation-benchmarks-selection.md), [`16_safety-watermarking-privacy.md`](../../../../chapters_en/16_safety-watermarking-privacy.md), [`22_appendix-guide.md`](../../../../chapters_en/22_appendix-guide.md), and [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md#english).
 - Interactive labs & figures: [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), [Lab 6](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png), [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png), and [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).

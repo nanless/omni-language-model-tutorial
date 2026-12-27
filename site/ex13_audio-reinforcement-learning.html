@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -334,6 +334,9 @@ window.MathJax = {
 <hr />
 <p><a id="cap-13"></a></p>
 <h3 id="h3-cap-13-综合系统设计-sft-防遗忘-grpo-diffro-复合">CAP-13：<code>[综合系统设计]</code> SFT 防遗忘 + GRPO/DiffRO 复合裁判后训练闭环设计</h3>
+<blockquote>
+<p><strong>回溯主章核心原理</strong>：结合 <a href="13_audio-reinforcement-learning.html#sec-13-1">第 13 章 §13.1（在线 RL 统一主方程与整数 GRPO）</a> 与 <a href="13_audio-reinforcement-learning.html#sec-13-3">§13.3（全双工对齐与分布式显存总账）</a> 完成架构权衡与指标核算。</p>
+</blockquote>
 <p><strong>业务场景与硬约束</strong>：团队手握 7B 稠密与 30B-A3B 稀疏 MoE 两版预训练全模态基座（均含解耦 Talker 音频输出头），拥有 <code>4×80 GiB</code>（稠密）与 <code>8×80 GiB</code>（MoE）训练节点，目标交付支持自然长语音表达、低 WER、可实时插话退让且纯文本智商不退化的生产语音大模型。业务同时积累了 20 万条多轮语音指令、5 万对长短跨度达 <code>2.4×</code> 的成对偏好录音，以及大量线上破音点踩日志。</p>
 <p><strong>设计交付要求</strong>：
 1. <strong>阶段 4 防遗忘 SFT 与多流掩码</strong>：选定反遗忘防线组合（MoLoRA / 自生成 KL 蒸馏 / <code>50%</code> 纯文本回放 / Thinker–Talker 解耦），给出多流 <code>labels = -100</code> 掩码、助手 <code>&lt;PAD&gt; = 0.5</code> 与语义:残差 <code>10:1</code> 权重配置，并说明如何防止跨话语串味。
@@ -392,7 +395,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex12_multimodal-sft-and-preference.html">← 习题册 · 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="ex14_streaming-serving-edge.html">习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

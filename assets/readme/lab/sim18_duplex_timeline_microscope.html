@@ -133,7 +133,7 @@
       </div>
       <div class="guide-step">
         <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">对比 80 ms 双流与块级/级联滞后</span></p>
-        <p class="guide-step-p" data-i18n="g2p">在「真打断让话」场景下，把游标停在 t=1450 ms 与 t=2400 ms，观察 Moshi、Freeze-Omni、GLM-4-Voice-Duplex、Duplex-Mamba、Qwen2.5-Omni 与级联基线的退让与首音阶梯。</p>
+        <p class="guide-step-p" data-i18n="g2p">在「真打断让话」场景下，把游标停在 t=1450 ms 与 t=2400 ms，观察 Moshi / PersonaPlex-7B、Freeze-Omni、MiniCPM-o 4.5、SALMONN-omni、FlexDuo + 半双工主干与 L0 级联基线的退让与首音阶梯。</p>
       </div>
       <div class="guide-step">
         <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">触发反例看实现鸿沟</span></p>
@@ -176,6 +176,7 @@
         <span class="badge" id="activeAudioMeta">Stereo 16 kHz PCM16 · L=User / R=Assistant</span>
       </div>
       <p class="audio-hero-note" id="activeAudioDesc">—</p>
+      <p class="audio-hero-note" id="audioWindowNote" data-i18n="audioWindowNote">窗口说明：真实立体声录音含完整多轮对话（5.6–6.8 s），下方显微镜聚焦核心 t = 0–3.2 s 交锋窗口。</p>
       <audio id="sceneAudio" controls preload="none" src="../../audio/v2/scenes/duplex_bargein_yield_stereo.wav" aria-label="当前场景真实立体声录音播放器" data-aria-zh="当前场景真实立体声录音播放器" data-aria-en="Active scenario real stereo audio player"></audio>
       <div class="vol-warn" style="margin:.35rem 0 .25rem" data-i18n="volWarn">静音安全说明：本页严格禁止自动播放音频。点击下方「播放游标」仅驱动 Canvas 模拟时间红线，不会触发音频发声；试听真实双声道录音请手动点击上方播放器并提前调低音量。</div>
       <div class="event-chips" id="eventChips" role="group" aria-label="关键事件时刻快捷跳转" data-aria-zh="关键事件时刻快捷跳转" data-aria-en="Key event timestamp shortcuts"></div>
@@ -192,27 +193,27 @@
       <div class="arch-grid" id="archGrid">
         <label class="arch-opt is-checked" for="chkMoshi">
           <input id="chkMoshi" type="checkbox" data-arch="moshi" checked>
-          <span><span class="arch-opt-name" data-i18n="archMoshi">Moshi (双流 80 ms 帧)</span><span class="arch-opt-sub" data-i18n="archMoshiSub">12.5 Hz 锁步 · 理论地板 160 ms</span></span>
+          <span><span class="arch-opt-name" data-i18n="archMoshi">Moshi / PersonaPlex-7B (双流 80 ms 帧)</span><span class="arch-opt-sub" data-i18n="archMoshiSub">12.5 Hz 锁步 · 理论地板 160 ms · 发布版 170 ms</span></span>
         </label>
         <label class="arch-opt is-checked" for="chkFreeze">
           <input id="chkFreeze" type="checkbox" data-arch="freeze" checked>
-          <span><span class="arch-opt-name" data-i18n="archFreeze">Freeze-Omni (三态块级控制)</span><span class="arch-opt-sub" data-i18n="archFreezeSub">冻结 Qwen2-7B · 双缓冲翻转</span></span>
+          <span><span class="arch-opt-name" data-i18n="archFreeze">Freeze-Omni (三态块级控制)</span><span class="arch-opt-sub" data-i18n="archFreezeSub">冻结 Qwen2-7B · 双缓冲翻转 · FDB 953 ms</span></span>
         </label>
-        <label class="arch-opt is-checked" for="chkGlm">
-          <input id="chkGlm" type="checkbox" data-arch="glm" checked>
-          <span><span class="arch-opt-name" data-i18n="archGlm">GLM-4-Voice-Duplex (快慢思考解耦)</span><span class="arch-opt-sub" data-i18n="archGlmSub">快门控拦截 + 慢语篇续答</span></span>
+        <label class="arch-opt is-checked" for="chkMinicpm">
+          <input id="chkMinicpm" type="checkbox" data-arch="minicpm" checked>
+          <span><span class="arch-opt-name" data-i18n="archMinicpm">MiniCPM-o 4.5 (1 Hz 主动 TDM + 子片急停)</span><span class="arch-opt-sub" data-i18n="archMinicpmSub">76 tok/s 视听包 · 异步 25 Hz FSQ + 子片急停</span></span>
         </label>
-        <label class="arch-opt is-checked" for="chkMamba">
-          <input id="chkMamba" type="checkbox" data-arch="mamba" checked>
-          <span><span class="arch-opt-name" data-i18n="archMamba">Duplex-Mamba (线性状态空间)</span><span class="arch-opt-sub" data-i18n="archMambaSub">25 Hz 连续流 · 潜态抑回声</span></span>
+        <label class="arch-opt is-checked" for="chkSalmonn">
+          <input id="chkSalmonn" type="checkbox" data-arch="salmonn" checked>
+          <span><span class="arch-opt-name" data-i18n="archSalmonn">SALMONN-omni (25 Hz Mamba 连续流)</span><span class="arch-opt-sub" data-i18n="archSalmonnSub">免码本连续特征 · thinking 潜态抑回声</span></span>
         </label>
-        <label class="arch-opt is-checked" for="chkQwen">
-          <input id="chkQwen" type="checkbox" data-arch="qwen" checked>
-          <span><span class="arch-opt-name" data-i18n="archQwen">Qwen2.5-Omni (Thinker-Talker)</span><span class="arch-opt-sub" data-i18n="archQwenSub">块级流式 + 外置 Idle 过滤</span></span>
+        <label class="arch-opt is-checked" for="chkFlexduo">
+          <input id="chkFlexduo" type="checkbox" data-arch="flexduo" checked>
+          <span><span class="arch-opt-name" data-i18n="archFlexduo">FlexDuo + 半双工主干 (外置 Idle 门控)</span><span class="arch-opt-sub" data-i18n="archFlexduoSub">外置滑窗网关 + Idle 过滤态降误打断 23.1%</span></span>
         </label>
         <label class="arch-opt is-checked" for="chkCascade">
           <input id="chkCascade" type="checkbox" data-arch="cascade" checked>
-          <span><span class="arch-opt-name" data-i18n="archCascade">Half-Duplex Cascade (基线)</span><span class="arch-opt-sub" data-i18n="archCascadeSub">L0 VAD 尾挂 + ASR→LLM→TTS</span></span>
+          <span><span class="arch-opt-name" data-i18n="archCascade">Half-Duplex Cascade (L0 级联基线)</span><span class="arch-opt-sub" data-i18n="archCascadeSub">L0 VAD 尾挂 + ASR→LLM→TTS (1,050 ms)</span></span>
         </label>
       </div>
     </div>
@@ -432,20 +433,20 @@ const Sim18 = (function () {
     {
       id: "moshi",
       frameMs: 80,
-      baseTtfaMs: 265,          // Ch09 FDB Moshi 7B smooth latency 265 ms (floor 160 ms)
+      baseTtfaMs: 265,          // Ch09 FDB Moshi 7B smooth latency 265 ms (PersonaPlex-v1 170 ms; floor 160 ms)
       baseYieldMs: 160,         // 2 frames @ 80 ms
-      bcSensitivity: 0.92,      // Original Moshi BC TOR = 1.00 (very sensitive unless high threshold)
+      bcSensitivity: 0.92,      // Original Moshi BC TOR = 1.00 (PersonaPlex-v1 improves to 0.27)
       baseFalseIntPct: 78,
-      aecImmunityPct: 24,       // No built-in echo path; needs hardware AEC
+      aecImmunityPct: 24,       // No built-in echo path; requires front-end hardware AEC
       jitterWeight: 0.55,
-      fdbRefZh: "Ch09 FDB: 265 ms / 打断 TOR 1.00 / 停顿 TOR 0.99",
-      fdbRefEn: "Ch09 FDB: 265 ms / Int TOR 1.00 / Pause TOR 0.99"
+      fdbRefZh: "Ch09 FDB: Moshi 265 ms / PersonaPlex-v1 170 ms (语义 4.29)",
+      fdbRefEn: "Ch09 FDB: Moshi 265 ms / PersonaPlex-v1 170 ms (Sem 4.29)"
     },
     {
       id: "freeze",
       frameMs: 160,
       baseTtfaMs: 953,          // Ch09 FDB Freeze-Omni smooth latency 953 ms
-      baseYieldMs: 310,         // Chunk accumulation + 3-state head buffer flip
+      baseYieldMs: 310,         // Chunk accumulation + 3-state head dual-buffer flip
       bcSensitivity: 0.58,      // Ch09 BC TOR 0.64
       baseFalseIntPct: 52,
       aecImmunityPct: 30,       // Requires front-end AEC
@@ -454,40 +455,40 @@ const Sim18 = (function () {
       fdbRefEn: "Ch09 FDB: 953 ms / Sem 3.62 / BC TOR 0.64"
     },
     {
-      id: "glm",
+      id: "minicpm",
       frameMs: 120,
-      baseTtfaMs: 420,          // Fast-slow decoupled control (VoiceChat / TDM regime)
-      baseYieldMs: 210,         // Fast gate yields rapidly while slow brain plans
-      bcSensitivity: 0.24,      // Strong semantic backchannel gate
+      baseTtfaMs: 390,          // Ch09 §9.3.6 MiniCPM-o 4.5 async 25 Hz FSQ 28-tok sliding window (~300-500 ms)
+      baseYieldMs: 210,         // Sub-chunk <|interrupt|> abort bypasses 1.0 s macro-unit boundary
+      bcSensitivity: 0.24,      // Brief backchannels stay below sub-chunk abort threshold
       baseFalseIntPct: 16,
-      aecImmunityPct: 48,       // Fast gate + mild spectral suppression
+      aecImmunityPct: 28,       // Ch09 §9.3.4/§9.3.6: requires front-end hardware AEC before Whisper input
       jitterWeight: 0.70,
-      fdbRefZh: "快门控 ~210 ms / 慢语篇首音 ~420 ms / 低误打断",
-      fdbRefEn: "Fast gate ~210 ms / Slow reply ~420 ms / Low false-int"
+      fdbRefZh: "Ch09 §9.3.4/§9.3.6: 1 Hz TDM + 子片急停 / 异步 FSQ ~300–500 ms",
+      fdbRefEn: "Ch09 §9.3.4/§9.3.6: 1 Hz TDM + sub-chunk abort / async FSQ ~300–500 ms"
     },
     {
-      id: "mamba",
-      frameMs: 40,              // 25 Hz continuous linear SSM (SALMONN-omni style)
-      baseTtfaMs: 310,
-      baseYieldMs: 190,
-      bcSensitivity: 0.18,      // Continuous thinking latent suppresses BC false halts
+      id: "salmonn",
+      frameMs: 40,              // Ch09 §9.3.5 SALMONN-omni 25 Hz Mamba continuous stream (codec-free)
+      baseTtfaMs: 310,          // CosyVoice2 streaming synthesis
+      baseYieldMs: 190,         // Thinking latent switches state rapidly on barge-in
+      bcSensitivity: 0.18,      // Continuous thinking latent holds playback across backchannels
       baseFalseIntPct: 12,
-      aecImmunityPct: 62,       // Continuous latent thinking resists mild-moderate echo
+      aecImmunityPct: 62,       // Thinking latent suppresses mild-moderate echo leak
       jitterWeight: 0.50,
-      fdbRefZh: "25 Hz Mamba 连续流 / thinking 潜态抗回声与弱副语言",
-      fdbRefEn: "25 Hz Mamba continuous / thinking latent resists echo"
+      fdbRefZh: "Ch09 §9.3.5/§9.3.6: 25 Hz Mamba 连续流 / thinking 潜态抑回声",
+      fdbRefEn: "Ch09 §9.3.5/§9.3.6: 25 Hz Mamba continuous / thinking latent resists echo"
     },
     {
-      id: "qwen",
-      frameMs: 200,             // Thinker-Talker chunked streaming + FlexDuo Idle sidecar
-      baseTtfaMs: 580,
-      baseYieldMs: 290,
-      bcSensitivity: 0.30,      // Idle state lowers BC false-int by 23.1%
-      baseFalseIntPct: 24,
-      aecImmunityPct: 38,
+      id: "flexduo",
+      frameMs: 200,             // Ch09 §9.3.3 FlexDuo SlidingWindow + Idle sidecar on half-duplex backbone
+      baseTtfaMs: 560,          // Chunked sidecar scheduling + half-duplex backbone turn switch
+      baseYieldMs: 280,         // External State Manager cut + rollback
+      bcSensitivity: 0.28,      // Dedicated Idle state lowers false-interrupt rate by 23.1%
+      baseFalseIntPct: 22,
+      aecImmunityPct: 36,       // Front-end AEC still required for strong speaker leak
       jitterWeight: 0.80,
-      fdbRefZh: "Thinker-Talker 流式块 + Idle 过滤态降误打断 23.1%",
-      fdbRefEn: "Thinker-Talker chunked + Idle filter (-23.1% false-int)"
+      fdbRefZh: "Ch09 §9.3.3: 外置 SlidingWindow + Idle 门控降误打断 23.1%",
+      fdbRefEn: "Ch09 §9.3.3: External SlidingWindow + Idle gate (-23.1% false-int)"
     },
     {
       id: "cascade",
@@ -744,7 +745,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       g1h: "先听真实立体声再看时间轴",
       g1p: "戴上双耳耳机（左耳用户、右耳助手），手动点击播放器试听 3 段 Audio Pack v2 真实录音，建立听觉直觉后再拖动时间游标。",
       g2h: "对比 80 ms 双流与块级/级联滞后",
-      g2p: "在「真打断让话」场景下，把游标停在 t=1450 ms 与 t=2400 ms，观察 Moshi、Freeze-Omni、GLM-4-Voice-Duplex、Duplex-Mamba、Qwen2.5-Omni 与级联基线的退让与首音阶梯。",
+      g2p: "在「真打断让话」场景下，把游标停在 t=1450 ms 与 t=2400 ms，观察 Moshi / PersonaPlex-7B、Freeze-Omni、MiniCPM-o 4.5、SALMONN-omni、FlexDuo + 半双工主干与 L0 级联基线的退让与首音阶梯。",
       g3h: "触发反例看实现鸿沟",
       g3p: "点选下方快捷反例：调低打断阈值看附和词误停，拉高 AEC 回声残余看外放自打断死循环，或调大网络抖动看弱网撞车。",
       ceBc: "反例 A：附和词过敏（阈值 0.20 误停冷场）",
@@ -761,22 +762,23 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       sc3K: "SCENE 3 · ECHO GUARD",
       sc3Name: "回声防自打断（扬声器外放漏声）",
       sc3Meta: "+45 ms 回声漏入 · 考验 AEC 防线",
+      audioWindowNote: "窗口说明：真实立体声录音含完整多轮对话（5.6–6.8 s），下方显微镜聚焦核心 t = 0–3.2 s 交锋窗口。",
       volWarn: "静音安全说明：本页严格禁止自动播放音频。点击下方「播放游标」仅驱动 Canvas 模拟时间红线，不会触发音频发声；试听真实双声道录音请手动点击上方播放器并提前调低音量。",
       archTitle: "架构复选对比（勾选任意组合，Canvas 与指标卡实时同步）",
       btnAllArch: "全选 6 架构",
       btnCoreArch: "精简 3 架构对比",
-      archMoshi: "Moshi (双流 80 ms 帧)",
-      archMoshiSub: "12.5 Hz 锁步 · 理论地板 160 ms",
+      archMoshi: "Moshi / PersonaPlex-7B (双流 80 ms 帧)",
+      archMoshiSub: "12.5 Hz 锁步 · 理论地板 160 ms · 发布版 170 ms",
       archFreeze: "Freeze-Omni (三态块级控制)",
-      archFreezeSub: "冻结 Qwen2-7B · 双缓冲翻转",
-      archGlm: "GLM-4-Voice-Duplex (快慢思考解耦)",
-      archGlmSub: "快门控拦截 + 慢语篇续答",
-      archMamba: "Duplex-Mamba (线性状态空间)",
-      archMambaSub: "25 Hz 连续流 · 潜态抑回声",
-      archQwen: "Qwen2.5-Omni (Thinker-Talker)",
-      archQwenSub: "块级流式 + 外置 Idle 过滤",
-      archCascade: "Half-Duplex Cascade (基线)",
-      archCascadeSub: "L0 VAD 尾挂 + ASR→LLM→TTS",
+      archFreezeSub: "冻结 Qwen2-7B · 双缓冲翻转 · FDB 953 ms",
+      archMinicpm: "MiniCPM-o 4.5 (1 Hz 主动 TDM + 子片急停)",
+      archMinicpmSub: "76 tok/s 视听包 · 异步 25 Hz FSQ + 子片急停",
+      archSalmonn: "SALMONN-omni (25 Hz Mamba 连续流)",
+      archSalmonnSub: "免码本连续特征 · thinking 潜态抑回声",
+      archFlexduo: "FlexDuo + 半双工主干 (外置 Idle 门控)",
+      archFlexduoSub: "外置滑窗网关 + Idle 过滤态降误打断 23.1%",
+      archCascade: "Half-Duplex Cascade (L0 级联基线)",
+      archCascadeSub: "L0 VAD 尾挂 + ASR→LLM→TTS (1,050 ms)",
       lblThresh: "打断判定阈值 θ_barge",
       hintThresh: "Ch09 Eq. (9-5) 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。",
       lblAec: "AEC 回声残余强度",
@@ -845,11 +847,11 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
         echo: "L: 扬声器回声漏入"
       },
       shortArch: {
-        moshi: ["Moshi", "80ms 双流"],
+        moshi: ["Moshi / P-Plex", "80ms 双流"],
         freeze: ["Freeze-Omni", "三态块控"],
-        glm: ["GLM-4-Duplex", "快慢解耦"],
-        mamba: ["Duplex-Mamba", "25Hz SSM"],
-        qwen: ["Qwen2.5-Omni", "Thinker-Talker"],
+        minicpm: ["MiniCPM-o 4.5", "1Hz TDM+急停"],
+        salmonn: ["SALMONN-omni", "25Hz Mamba"],
+        flexduo: ["FlexDuo Sidecar", "外置 Idle 门控"],
         cascade: ["Half-Duplex", "L0 级联基线"]
       },
       outcomes: {
@@ -878,7 +880,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       g1h: "Listen to Real Stereo Clips First",
       g1p: "Put on headphones (Left = User mic, Right = Assistant). Manually play the 3 Audio Pack v2 stereo recordings before scrubbing the timeline.",
       g2h: "Compare 80 ms Dual-Stream vs Chunked/Cascade",
-      g2p: "In True Barge-In, inspect t=1450 ms and t=2400 ms across Moshi, Freeze-Omni, GLM-4-Voice-Duplex, Duplex-Mamba, Qwen2.5-Omni, and Half-Duplex Cascade.",
+      g2p: "In True Barge-In, inspect t=1450 ms and t=2400 ms across Moshi / PersonaPlex-7B, Freeze-Omni, MiniCPM-o 4.5, SALMONN-omni, FlexDuo + Half-Duplex Backbone, and Half-Duplex Cascade.",
       g3h: "Trigger Counterexamples for the Realization Gap",
       g3p: "Use the quick counterexamples below: lower threshold to trigger backchannel false halts, raise AEC residual for echo self-interrupts, or inject 160 ms jitter.",
       ceBc: "Counterexample A: Backchannel Overshoot (Threshold 0.20)",
@@ -895,22 +897,23 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       sc3K: "SCENE 3 · ECHO GUARD",
       sc3Name: "Speaker Echo Self-Interrupt Guard",
       sc3Meta: "+45 ms Echo Leak · Stress-Test AEC",
+      audioWindowNote: "Window Note: Each real stereo recording contains a full multi-turn exchange (5.6–6.8 s); the timeline microscope below focuses on the core t = 0–3.2 s interaction window.",
       volWarn: "Audio Safety Notice: Automatic audio playback is strictly disabled (manual play only). Clicking Play Cursor only animates the Canvas red time line and never starts audio; lower volume before manually clicking the stereo audio controls above.",
       archTitle: "Architecture Comparison Checkboxes (Toggle any subset; Canvas & KPI cards sync live)",
       btnAllArch: "Select All 6",
       btnCoreArch: "Core 3 Compare",
-      archMoshi: "Moshi (Dual-Stream 80 ms Frame)",
-      archMoshiSub: "12.5 Hz lockstep · 160 ms algo floor",
+      archMoshi: "Moshi / PersonaPlex-7B (Dual-Stream 80 ms Frame)",
+      archMoshiSub: "12.5 Hz lockstep · 160 ms floor · v1 170 ms",
       archFreeze: "Freeze-Omni (3-State Chunk Control)",
-      archFreezeSub: "Frozen Qwen2-7B · Dual-buffer flip",
-      archGlm: "GLM-4-Voice-Duplex (Fast-Slow Decoupled)",
-      archGlmSub: "Fast gate yield + slow semantic plan",
-      archMamba: "Duplex-Mamba (Linear State-Space)",
-      archMambaSub: "25 Hz continuous · Latent echo guard",
-      archQwen: "Qwen2.5-Omni (Thinker-Talker)",
-      archQwenSub: "Chunked stream + external Idle filter",
-      archCascade: "Half-Duplex Cascade (Baseline)",
-      archCascadeSub: "L0 VAD hangover + ASR->LLM->TTS",
+      archFreezeSub: "Frozen Qwen2-7B · Dual-buffer flip · 953 ms",
+      archMinicpm: "MiniCPM-o 4.5 (1 Hz Active TDM + Sub-Chunk Abort)",
+      archMinicpmSub: "76 tok/s AV unit · Async 25 Hz FSQ + abort",
+      archSalmonn: "SALMONN-omni (25 Hz Mamba Continuous Stream)",
+      archSalmonnSub: "Codec-free stream · thinking latent echo guard",
+      archFlexduo: "FlexDuo + Half-Duplex Backbone (Sidecar Idle Gate)",
+      archFlexduoSub: "SlidingWindow sidecar + Idle gate (-23.1% false-int)",
+      archCascade: "Half-Duplex Cascade (L0 Cascade Baseline)",
+      archCascadeSub: "L0 VAD hangover + ASR->LLM->TTS (1,050 ms)",
       lblThresh: "Barge-In Decision Threshold θ_barge",
       hintThresh: "Ch09 Eq. (9-5) default 0.55; lower triggers backchannel false halts, higher causes barge-in collision.",
       lblAec: "AEC Echo Residual Strength",
@@ -979,11 +982,11 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
         echo: "L: Speaker Echo Leak"
       },
       shortArch: {
-        moshi: ["Moshi", "80ms Dual"],
+        moshi: ["Moshi / P-Plex", "80ms Dual"],
         freeze: ["Freeze-Omni", "3-State Chunk"],
-        glm: ["GLM-4-Duplex", "Fast-Slow"],
-        mamba: ["Duplex-Mamba", "25Hz SSM"],
-        qwen: ["Qwen2.5-Omni", "Thinker-Talker"],
+        minicpm: ["MiniCPM-o 4.5", "1Hz TDM+Abort"],
+        salmonn: ["SALMONN-omni", "25Hz Mamba"],
+        flexduo: ["FlexDuo Sidecar", "Sidecar Idle"],
         cascade: ["Half-Duplex", "L0 Baseline"]
       },
       outcomes: {
@@ -1050,7 +1053,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
   const state = {
     lang: Core.detectLang("zh"),
     sceneId: "bargein",
-    selectedArchs: ["moshi", "freeze", "glm", "mamba", "qwen", "cascade"],
+    selectedArchs: ["moshi", "freeze", "minicpm", "salmonn", "flexduo", "cascade"],
     threshold: 0.55,
     aecResidualPct: 15,
     jitterMs: 30,
@@ -1066,9 +1069,9 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
   const ARCH_LABEL_KEYS = {
     moshi: "archMoshi",
     freeze: "archFreeze",
-    glm: "archGlm",
-    mamba: "archMamba",
-    qwen: "archQwen",
+    minicpm: "archMinicpm",
+    salmonn: "archSalmonn",
+    flexduo: "archFlexduo",
     cascade: "archCascade"
   };
 
@@ -1645,8 +1648,8 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
     explain.className = haltedCount > 0 ? "note-box alert" : "note-box";
     if (state.sceneId === "backchannel") {
       explain.textContent = zh
-        ? `附和词保流截面（S_barge = ${sim.bargeScore.toFixed(2)} vs 阈值 θ = ${state.threshold.toFixed(2)}）：当前 ${sim.tracks.length} 条架构中有 ${haltedCount} 条发生附和误停冷场。调高阈值至 0.55–0.65 或启用带语篇/状态空间门控的架构（GLM-4-Voice-Duplex / Duplex-Mamba / Qwen2.5-Omni Idle）可显著压低误打断。`
-        : `Backchannel Hold Slice (S_barge = ${sim.bargeScore.toFixed(2)} vs θ = ${state.threshold.toFixed(2)}): ${haltedCount} of ${sim.tracks.length} active tracks falsely halted on the brief backchannel. Raising θ toward 0.55–0.65 or using semantic/SSM gates (GLM-4-Voice-Duplex / Duplex-Mamba / Qwen2.5-Omni Idle) preserves continuous playback.`;
+        ? `附和词保流截面（S_barge = ${sim.bargeScore.toFixed(2)} vs 阈值 θ = ${state.threshold.toFixed(2)}）：当前 ${sim.tracks.length} 条架构中有 ${haltedCount} 条发生附和误停冷场。调高阈值至 0.55–0.65 或启用带子片门控/潜态/Idle 过滤的架构（MiniCPM-o 4.5 / SALMONN-omni / FlexDuo）可显著压低误打断。`
+        : `Backchannel Hold Slice (S_barge = ${sim.bargeScore.toFixed(2)} vs θ = ${state.threshold.toFixed(2)}): ${haltedCount} of ${sim.tracks.length} active tracks falsely halted on the brief backchannel. Raising θ toward 0.55–0.65 or using sub-chunk/latent/Idle gates (MiniCPM-o 4.5 / SALMONN-omni / FlexDuo) preserves continuous playback.`;
     } else if (state.sceneId === "bargein") {
       const fastest = sim.tracks.reduce((a, b) => a.ttfaMs <= b.ttfaMs ? a : b, sim.tracks[0]);
       const slowest = sim.tracks.reduce((a, b) => a.ttfaMs >= b.ttfaMs ? a : b, sim.tracks[0]);
@@ -1748,7 +1751,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
     update();
   });
   document.getElementById("btnSelectCoreArch").addEventListener("click", () => {
-    state.selectedArchs = ["moshi", "glm", "cascade"];
+    state.selectedArchs = ["moshi", "minicpm", "cascade"];
     update();
   });
 

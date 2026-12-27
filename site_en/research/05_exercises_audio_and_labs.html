@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools &amp; 4 Workshops · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -160,21 +160,21 @@ window.MathJax = {
     </nav>
     <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
-      <h1>Handbook 05: Zero-GPU Hands-On Guide: 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools &amp; 4 Workshops (HB-05)</h1>
+      <h1>Handbook 05: Zero-GPU Hands-On Guide: 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops (HB-05)</h1>
 <blockquote>
 <p><strong>Beginner Four-Question Orientation Card</strong></p>
 <ul>
 <li><strong>When to read</strong>: Read this when you only have an everyday laptop (no GPU) and want to hear acoustic failure modes, verify textbook formulas, finish student fill-ins, run 4 workshops, or launch interactive labs.</li>
-<li><strong>What you gain</strong>: Master <code>scripts/omni_lab.py</code> (<code>doctor / toy / check / workshop / run / audio / labs</code>) to invoke all 12 micro-toys, 338 exercises, Audio Pack v2 (37 clips), 18 suites of 112 WAVs, 14 browser tools, and <code>workshops/01..04/</code>.</li>
+<li><strong>What you gain</strong>: Master <code>scripts/omni_lab.py</code> (<code>doctor / toy / check / workshop / run / audio / labs</code>) to invoke all 14 micro-toys, 338 exercises, Audio Pack v2 (37 clips), 18 suites of 112 WAVs, 17 browser tools, and <code>workshops/01..04/</code>.</li>
 <li><strong>10-minute minimal path</strong>: Run <code>.venv/bin/python scripts/omni_lab.py doctor</code>, play <code>omni_lab.py toy 02</code> to hear RVQ metallic artifacts, then open <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> or run <code>omni_lab.py workshop smoke</code>.</li>
 <li><strong>What to skip first</strong>: If you are running multi-GPU fine-tuning or cloud serving, skip §6 maintainer contracts and return whenever you need a specific exercise ID, toy, or listening probe.</li>
 </ul>
-<p><strong>Handbook Scope (Information cutoff: 2026-12-25)</strong>: Master entry to the zero-GPU ecosystem—covering <strong>12 single-file audible-failure micro-toys</strong> (<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>), <strong>338 exercises &amp; 36 pure-NumPy kernels</strong> (23 runners), <strong>Audio Pack v2</strong> (<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>, 37 16 kHz clips) plus <strong>18 real masters / 9 LibriVox clips / 18 suites of 112 WAVs</strong>, <strong>14 offline interactive tools</strong>, and <strong>4 zero-GPU-compatible workshops</strong> (<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>).</p>
+<p><strong>Handbook Scope (Information cutoff: 2026-12-25)</strong>: Master entry to the zero-GPU ecosystem—covering <strong>14 single-file audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>), <strong>338 exercises &amp; 36 pure-NumPy kernels</strong> (23 runners), <strong>Audio Pack v2</strong> (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, 37 16 kHz clips) plus <strong>18 real masters / 9 LibriVox clips / 18 suites of 112 WAVs</strong>, <strong>17 offline interactive tools</strong>, and <strong>4 zero-GPU-compatible workshops</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..04/</code></a>).</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Every path, command, exercise ID, and manifest is verified directly against the repository tree.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Learner Onboarding: 30-Minute Route &amp; Unified CLI Card (<code>[A-Source Verified]</code>)</h2>
-<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>12 micro-toys</strong>, <strong>338 exercises</strong>, and <strong>4 workshop <code>cpu-offline</code> loops</strong>, auditions <strong>Audio Pack v2 + 112 WAVs</strong>, and opens all <strong>14 offline browser tools</strong>.</p>
+<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>14 micro-toys</strong>, <strong>338 exercises</strong>, and <strong>4 workshop <code>cpu-offline</code> loops</strong>, auditions <strong>Audio Pack v2 + 112 WAVs</strong>, and opens all <strong>17 offline browser tools</strong>.</p>
 <h3 id="sec-1-1">1.1 Only 30 Minutes? Four-Step Starter Route</h3>
 <ol>
 <li><strong>Minutes 0–5 (10 s check + first micro-toy)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py doctor</code> to verify Python/NumPy and audio masters, then run <code>.venv/bin/python scripts/omni_lab.py toy 02</code> to compare metallic <code>Q=1</code> RVQ against clean <code>Q=4</code>.</li>
@@ -188,14 +188,14 @@ window.MathJax = {
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Four flagship hands-on subcommands (health check / 12 toys / student grader / 4 workshops)
-.venv/bin/python scripts/omni_lab.py doctor                       # 10 s check of Python/NumPy, player, masters &amp; 12 toys
-.venv/bin/python scripts/omni_lab.py toy list                     # List 12 audible-collapse toys (toy 02 / --in WAV / --student)
+# 1. Four flagship hands-on subcommands (health check / 14 toys / student grader / 4 workshops)
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 s check of Python/NumPy, player, masters &amp; 14 toys
+.venv/bin/python scripts/omni_lab.py toy list                     # List 14 audible-collapse toys (toy 02 / --in WAV / --student)
 .venv/bin/python scripts/omni_lab.py check --progress             # Track student TODO completion (or check E06-02 / check ch03)
 .venv/bin/python scripts/omni_lab.py workshop list                # List 4 workshops (workshop smoke / workshop run 01)
 
-# 2. Chapter exercises, blind-listening guides &amp; 14 interactive browser tools
-.venv/bin/python scripts/omni_lab.py list --lang en               # List all 26 core documents &amp; compat packages (`labs` lists 14 tools)
+# 2. Chapter exercises, blind-listening guides &amp; 17 interactive browser tools
+.venv/bin/python scripts/omni_lab.py list --lang en               # List all 26 core documents &amp; compat packages (`labs` lists 17 tools)
 .venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en # Run one exercise with step-by-step trace (or run ch04 --list)
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang en         # Print Ch. 9 full-duplex listening guide (--check / all)
 </code></pre>
@@ -210,12 +210,12 @@ pip install -r requirements.txt
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py doctor</code></strong></td>
-<td style="text-align: left;">10 s check of Python, NumPy, audio player, real WAV masters, and 12 micro-toys (<code>--json</code>)</td>
+<td style="text-align: left;">10 s check of Python, NumPy, audio player, real WAV masters, and 14 micro-toys (<code>--json</code>)</td>
 <td style="text-align: left;"><code>omni_lab.py doctor</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py toy &lt;target&gt;</code></strong></td>
-<td style="text-align: left;">Run 12 single-file micro-toys in <code>codes/toys/</code>: <code>list \| all \| 01..12</code> (<code>--in WAV</code>, <code>--out DIR</code>, <code>--student</code>)</td>
+<td style="text-align: left;">Run 14 single-file micro-toys in <code>codes/toys/</code>: <code>list \| all \| 01..14</code> (<code>--in WAV</code>, <code>--out DIR</code>, <code>--student</code>)</td>
 <td style="text-align: left;"><code>omni_lab.py toy 02 --in voice.wav</code></td>
 </tr>
 <tr>
@@ -240,13 +240,13 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py list</code> / <code>labs</code></strong></td>
-<td style="text-align: left;">Print all 26 chapter mappings or local URLs for all 14 offline browser tools</td>
+<td style="text-align: left;">Print all 26 chapter mappings or local URLs for all 17 offline browser tools</td>
 <td style="text-align: left;"><code>omni_lab.py labs --lang en</code></td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-1-3">1.3 Twelve Karpathy-Style Audible-Collapse Micro-Toys (<code>codes/toys/</code>)</h3>
-<p><a href="../../codes/toys/README.md"><code>codes/toys/</code></a> ships <strong>12 pure-stdlib + NumPy, <code>&lt;= 120</code>-line single-file scripts</strong> that even run standalone outside the repo. Every A/B pair shares <code>-18 dBFS</code> export gain with 15 ms fades, accepts your own voice via <code>--in &lt;wav&gt;</code>, and connects to <code>stubs.py</code> fill-ins via <code>--student</code>:</p>
+<h3 id="sec-1-3">1.3 Fourteen Karpathy-Style Audible-Collapse Micro-Toys (<code>codes/toys/</code>)</h3>
+<p><a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships <strong>14 pure-stdlib + NumPy, <code>&lt;= 120</code>-line single-file scripts</strong> that even run standalone outside the repo. Every A/B pair shares <code>-18 dBFS</code> export gain with 15 ms fades, accepts your own voice via <code>--in &lt;wav&gt;</code>, and connects to <code>stubs.py</code> fill-ins via <code>--student</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (ID / Standalone Script (codes/toys/))"><table>
 <thead>
 <tr>
@@ -359,10 +359,10 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Micro-Toys &amp; System-Design Capstone Note</strong>: <code>codes/toys/</code> has expanded to 14 single-file micro-toys aligned with Chapters 7 and 15 (adding <code>toy13</code> paralinguistic sarcasm and <code>toy14</code> evaluation traps; see <a href="../../codes/toys/README_EN.md"><code>codes/toys/README_EN.md</code></a>). The independent exercise series also adds 12 cross-chapter system design capstones (<code>CAP-03/04/05/06/07/09/10/11/13/14/15/19</code>) targeting end-to-end architecture trade-offs, full-duplex latency budgets, and capacity sizing, counted separately from the 338 chapter exercises in §2 below.</p>
+<p><strong>Micro-Toys &amp; System-Design Capstone Note</strong>: <a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships 14 single-file micro-toys (<code>01</code>–<code>14</code>), including <code>toy13</code> (paralinguistic sarcasm, Ch. 7) and <code>toy14</code> (evaluation traps, Ch. 15). Twelve core system chapters in Volume III also include standalone <code>[T5]</code> system design capstones targeting end-to-end architecture trade-offs, full-duplex latency budgets, and capacity sizing—<a href="../ex03_neural-codecs-tokenizers.html#cap-03"><code>CAP-03</code></a>, <a href="../ex04_asr-translation-speaker.html#cap-04"><code>CAP-04</code></a>, <a href="../ex05_tts-speech-generation.html#cap-05"><code>CAP-05</code></a>, <a href="../ex06_multistream-omni-architectures.html#cap-06"><code>CAP-06</code></a>, <a href="../ex07_audio-understanding-reasoning.html#cap-07"><code>CAP-07</code></a>, <a href="../ex09_full-duplex-dialogue.html#cap-09"><code>CAP-09</code></a>, <a href="../ex10_voice-agent-engineering.html#cap-10"><code>CAP-10</code></a>, <a href="../ex11_data-engineering-and-multimodal-pretraining.html#cap-11"><code>CAP-11</code></a>, <a href="../ex13_audio-reinforcement-learning.html#cap-13"><code>CAP-13</code></a>, <a href="../ex14_streaming-serving-edge.html#cap-14"><code>CAP-14</code></a>, <a href="../ex15_evaluation-benchmarks-selection.html#cap-15"><code>CAP-15</code></a>, and <a href="../ex19_embodied-av-avatars-gui-agents.html#cap-19"><code>CAP-19</code></a>—counted separately from the 338 chapter exercises in §2 below.</p>
 </blockquote>
 <h3 id="sec-1-4">1.4 Four Zero-GPU-Compatible Engineering Workshops (<code>workshops/01..04/</code>)</h3>
-<p><a href="../../workshops/README.md"><code>workshops/</code></a> provides four importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>:</p>
+<p><a href="../../workshops/README_EN.md"><code>workshops/</code></a> provides four importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Workshop Directory / Core Engineering Loop)"><table>
 <thead>
 <tr>
@@ -373,22 +373,22 @@ pip install -r requirements.txt
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
 <td style="text-align: left;">Sub-400 ms dual-processor duplex (<code>BargeInFenceProcessor</code> + <code>AssistantTurnAssembler</code>), loopback MCP &amp; stereo ERLE forensics</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 01</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
 <td style="text-align: left;">Real WAV 4-tone $f_0$ / fricatives / SI-SDR probes, pinned bilingual MER &amp; file-driven Four Red Lines + Gate 5 CI</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 02</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 <td style="text-align: left;">PCM16 clipping / MinHash LSH curation, 0% vs. 50% text-replay CPU backprop &amp; Talker shard stitching</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 03</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
 <td style="text-align: left;">Hop <code>RTF_hop</code> / FP8 VRAM ledger, RVQ watermark washout, PartialSpoof/McAdams privacy &amp; factory E-stop clearance</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 04</code></td>
 </tr>
@@ -809,7 +809,7 @@ pip install -r requirements.txt
 <blockquote>
 <p><strong>Inventory Boundary</strong>: The repository manages three independently verified audio tiers without cross-overwrites (see <a href="../../docs/audio-listening.md#english">listening protocol</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>):</p>
 <ol>
-<li><strong>Audio Pack v2 (<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>, <a href="../../assets/audio/v2/MANIFEST_V2.json"><code>MANIFEST_V2.json</code></a>, 37 indexed 16 kHz PCM16 WAVs)</strong>: Combines <strong>23 newly generated WAVs</strong> with <strong>14 read-only reused real public masters</strong>. New files cover 5 strictly <code>3.200 s</code> Hero Clip dual-track assets (<code>hero/</code>) and 18 scene clips (<code>scenes/</code>: bilingual sarcasm, 4-emotion contrasts, stereo duplex turns, dense fricatives, factory E-stop, 120 BPM drums, and <code>0/+120 ms</code> AV sync). All entries carry three-tier provenance (<code>14</code> <code>real_public_archive</code>, <code>4</code> <code>real_derived_dsp</code>, <code>19</code> <code>controlled_tts_demo</code> explicitly marked synthetic), <code>-18.0 ± 1.5 dBFS</code> shared gain, and permissive licenses. Verify offline via <code>.venv/bin/python scripts/build_audio_pack_v2.py --check</code> and <code>.venv/bin/python scripts/audit_audio_v2.py</code>.</li>
+<li><strong>Audio Pack v2 (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, <a href="../../assets/audio/v2/MANIFEST_V2.json"><code>MANIFEST_V2.json</code></a>, 37 indexed 16 kHz PCM16 WAVs)</strong>: Combines <strong>23 newly generated WAVs</strong> with <strong>14 read-only reused real public masters</strong>. New files cover 5 strictly <code>3.200 s</code> Hero Clip dual-track assets (<code>hero/</code>) and 18 scene clips (<code>scenes/</code>: bilingual sarcasm, 4-emotion contrasts, stereo duplex turns, dense fricatives, factory E-stop, 120 BPM drums, and <code>0/+120 ms</code> AV sync). All entries carry three-tier provenance (<code>14</code> <code>real_public_archive</code>, <code>4</code> <code>real_derived_dsp</code>, <code>19</code> <code>controlled_tts_demo</code> explicitly marked synthetic), <code>-18.0 ± 1.5 dBFS</code> shared gain, and permissive licenses. Verify offline via <code>.venv/bin/python scripts/build_audio_pack_v2.py --check</code> and <code>.venv/bin/python scripts/audit_audio_v2.py</code>.</li>
 <li><strong>18 Bundled Real-Audio Master Clips (<code>assets/audio/real_voice/downloaded/</code>, 2,324,312 bytes / 2.22 MiB)</strong>: Uniform 16 kHz mono 16-bit PCM WAV. <strong>10 Mandarin &amp; English speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>, 1.24 MiB) include 9 LibriVox Public Domain Mark 1.0 clips and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip. <strong>8 real non-speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>, 0.98 MiB) cover ESC-50/Freesound CC0 rain and siren, restaurant ambience, Bach piano, djembe, wild nightingale, and 3:1 downsampled CWRU bearing vibrations. Full provenance and SHA-256 digests live in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
 <li><strong>9 Standalone LibriVox Excerpts (<code>assets/audio/real_voice/</code>, 693,690 bytes / 0.66 MiB)</strong>: <a href="../../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a> indexes 9 Public Domain Mark 1.0 2.4 s clips from <code>sestinas_1808_librivox</code>, verified separately from the 112 chapter WAVs, 18 masters, and Audio Pack v2.</li>
 </ol>
@@ -824,9 +824,9 @@ pip install -r requirements.txt
 <li><strong>Read-only integrity checks</strong>: Once locked into <code>MANIFEST.json</code>, quality gates check disk bytes against recorded hashes to block accidental overwrites or re-encoding drift.</li>
 </ol>
 <hr />
-<h2 id="sec-5">5. 14 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 8 Micro-Simulators) &amp; Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p><code>assets/readme/lab/</code> ships <strong>14</strong> zero-build, zero-CDN bilingual offline interactive browser tools (sharing <code>lab_core.css</code> and <code>lab_core.js</code> in the same directory): <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>, §5.1)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)—plus <strong>8 real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim02</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim14</code>, <code>sim16</code>)</strong> listed in §5.3.</p>
-<p>All 14 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live <code>?lang=zh|en</code> and in-page language switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices across all 6 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sim-16), and at least one one-click <strong>"Critical Counterexample"</strong> toggle. Among the 6 full labs, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 14 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 18 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong> to prevent cognitive overload.</p>
+<h2 id="sec-5">5. 17 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 11 Micro-Simulators) &amp; Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p><code>assets/readme/lab/</code> ships <strong>17</strong> zero-build, zero-CDN bilingual offline interactive browser tools (sharing <code>lab_core.css</code> and <code>lab_core.js</code> in the same directory): <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>, §5.1)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)—plus <strong>11 real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim02</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim14</code>, <code>sim16</code>, <code>sim17</code>, <code>sim18</code>, <code>sim19</code>)</strong> listed in §5.3.</p>
+<p>All 17 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live <code>?lang=zh|en</code> and in-page language switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices across all 6 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sim-16), and at least one single-click <strong>"Critical Counterexample"</strong> toggle. Among the 6 full labs, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 14 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 18 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong> to prevent cognitive overload.</p>
 <h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs &amp; Critical Counterexamples</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
 <thead>
@@ -897,12 +897,12 @@ pip install -r requirements.txt
 <li><strong>Numerical and acoustic checks.</strong> The script checks preset SNR, delay schedules, KV memory, estimated CFG clipping, interruption states, tied GRPO rewards and GSPO variance. It also verifies simulated naturalness, local masked derivatives, T-Mimi Table 2 metrics at 50k steps and FOA mono downmixing.</li>
 <li><strong>Zero-CJK <code>?lang=en</code> bilingual check</strong>: Traverses every mode and counterexample under <code>?lang=en</code>, asserting <strong>0 stray CJK characters</strong> across <code>document.title</code>, <code>aria-label</code>s, DOM text/HTML, and every Canvas <code>fillText</code>/<code>strokeText</code> call.</li>
 </ol>
-<pre><code class="language-bash"># 1. Node VM contract verifier (offline/switcher/?lang=en 0-CJK across all 14 tools + deterministic math/WAV invariants on 6 labs)
+<pre><code class="language-bash"># 1. Node VM contract verifier (offline/switcher/?lang=en 0-CJK across all 17 tools + deterministic math/WAV invariants on 6 labs)
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 2. Headless Chrome/Chromium CDP integration check (390/1366 live rendering &amp; interactions across all 14 tools, zero npm deps)
+# 2. Headless Chrome/Chromium CDP integration check (390/1366 live rendering &amp; interactions across all 17 tools, zero npm deps)
 node assets/readme/lab/check-labs-browser.mjs
 </code></pre>
-<p>The two scripts have complementary scopes. <code>export-labs.mjs</code> checks offline/no-CDN policy, the 14-tool switcher, and <code>?lang=en</code> zero-CJK across <strong>all 14 interactive tools</strong>, plus deterministic math and WAV invariants for the <strong>6 full labs (<code>lab01</code>–<code>lab06</code>)</strong>. <a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips inside headless Chrome/Chromium.</p>
+<p>The two scripts have complementary scopes. <code>export-labs.mjs</code> checks offline/no-CDN policy, the 17-tool switcher, and <code>?lang=en</code> zero-CJK across <strong>all 17 interactive tools</strong>, plus deterministic math and WAV invariants for the <strong>6 full labs (<code>lab01</code>–<code>lab06</code>)</strong>. <a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips inside headless Chrome/Chromium.</p>
 <p>To run a standalone Node.js ↔ Python cross-check on one pure math kernel, extract <code>Lab2</code> from <code>&lt;script id="lab-model"&gt;</code> and assert exact parity against <code>generalized_delay_schedule</code> in <code>ch04/core/delay_pattern.py</code>:</p>
 <pre><code class="language-bash"># Extract Lab2 metrics in Node.js and verify exact parity in .venv/bin/python
 node --input-type=module -e '
@@ -932,8 +932,8 @@ assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
-<h3 id="sec-5-3">5.3 Eight Real-Kernel Chapter Micro-Simulators (14 Interactive Browser Tools Total, <code>[A-Source Verified]</code>)</h3>
-<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>8 lightweight real-kernel chapter micro-simulators</strong> (making <strong>14 interactive browser tools</strong> in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
+<h3 id="sec-5-3">5.3 Eleven Real-Kernel Chapter Micro-Simulators (17 Interactive Browser Tools Total, <code>[A-Source Verified]</code>)</h3>
+<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>11 lightweight real-kernel chapter micro-simulators</strong> (making <strong>17 interactive browser tools</strong> in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (ID &amp; File Path / Linked Chapters)"><table>
 <thead>
 <tr>
@@ -983,6 +983,21 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <td style="text-align: center;">Ch. 19</td>
 <td style="text-align: left;">ITU-R BT.1359 lip-sync perceptor and embodied robot voice emergency-stop braking clearance calculator</td>
 </tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-17</strong><br><a href="../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en"><code>sim17_audio_reasoning_sarcasm.html</code></a></td>
+<td style="text-align: center;">Ch. 7</td>
+<td style="text-align: left;">Paralinguistic sarcasm reasoning tuning $f_0$ contour, pause ratio, and breathiness to contrast Audio-Blind text shortcuts, Audio-CoT inverted scaling, and SARSteer steering</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-18</strong><br><a href="../../assets/readme/lab/sim18_duplex_timeline_microscope.html?lang=en"><code>sim18_duplex_timeline_microscope.html</code></a></td>
+<td style="text-align: center;">Ch. 9</td>
+<td style="text-align: left;">Millisecond-resolution 5-architecture full-duplex timeline microscope comparing cascade VAD, Moshi 12.5 Hz lockstep, MiniCPM-o 4.5 1 Hz TDM, Freeze-Omni/FlexDuo, and PersonaPlex under barge-in and backchannels</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-19</strong><br><a href="../../assets/readme/lab/sim19_serving_rl_step_sandbox.html?lang=en"><code>sim19_serving_rl_step_sandbox.html</code></a></td>
+<td style="text-align: center;">Ch. 13–14</td>
+<td style="text-align: left;">End-to-end 200 ms streaming latency budget, outlier-channel INT4/W4A16 quantization collapse vs. mixed-precision protection, and GRPO composite judge sandbox</td>
+</tr>
 </tbody>
 </table></div>
 <hr />
@@ -1004,7 +1019,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <pre><code class="language-bash"># 1. Run all unit tests (covering Chapters 0–20 compatibility packages ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 14 browser labs &amp; micro-simulators, layout/evidence audits, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 17 browser labs &amp; micro-simulators, layout/evidence audits, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
@@ -1032,7 +1047,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

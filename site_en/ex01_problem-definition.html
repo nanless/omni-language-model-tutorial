@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -389,11 +389,21 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Rate &amp; Memory Walls Lock the Frame-Rate Sweet Spot</strong>: Compressing audio sequence rate by <code>10×</code> cuts self-attention compute by <code>100×</code> and KV-cache VRAM by <code>10×</code> (Eqs. <code>1-4</code>, <code>1-5</code>), making <code>12.5 Hz</code> (<code>80 ms</code>/step) the mainstream real-time streaming balance point.</li>
+<li><strong>Real-Time Feasibility Tracks Hop Size, Not Window Length</strong>: To test whether a system runs in real time, the denominator must be the newly emitted hop $T_{\mathrm{hop}}$ per step (Eqs. <code>1-6</code>, <code>1-7</code>); native full-duplex cuts serial waiting and pulls turn response from <code>1,150 ms</code> down to <code>320 ms</code>.</li>
+<li><strong>The Core Dilemma of the Book (Sarcasm Distortion vs. Voice Tax)</strong>: A text-only cascade permanently loses <code>81.13%</code> of speaker intent under 25% sarcasm (Eq. <code>1-10</code>), while naive native speech pays a steep Voice Tax on deep reasoning—motivating dual-brain decoupled paradigms such as Thinker–Talker.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: If you jumped here straight after Gate 1A, loop back to <strong><a href="00_math-foundations.html#sec-0-2">Chapter 0 Gate 1B (§0.2)</a></strong> for time-frequency transforms, causal convolution, and attention first; then proceed to <strong><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, Self-Supervised Encoders &amp; Cross-Modal Projectors</a></strong> to trace how raw waveforms compress into continuous feature vectors.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex00_math-foundations.html">← Workbook · Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="ex02_acoustic-frontends-ssl.html">Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

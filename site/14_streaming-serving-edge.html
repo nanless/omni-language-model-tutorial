@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,7 +127,7 @@ window.MathJax = {
 <li><a href="#sec-14-6">14.6 部署决策卡、试听总账与配套习题</a></li>
 <li><a href="#sec-14-6-1">14.6.1 云端与端侧一页部署决策卡</a></li>
 <li><a href="#sec-14-6-2">14.6.2 试听音频总清单（同组共享增益校验）</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e14-01-e14-18-共-18-题">配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e14-01-e14-18-共-18-题-含">配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题，含 CAP-14）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -380,6 +380,7 @@ $$</p>
 \mathrm{Jitter}_{\mathrm{MAD}} = \frac{1}{N - 1}\sum_{i=2}^{N}\bigl|\mathrm{ICL}_i - \overline{\mathrm{ICL}}\bigr|, \qquad
 \mathrm{Goodput}_{\mathrm{SLO}} = \frac{\#\{\mathrm{TTFA} \le T_{\mathrm{SLO}} \;\land\; \mathrm{stalls} = 0\}}{T_{\mathrm{window}}} \tag{14-5}
 $$</p>
+<p>式中 $t_{\mathrm{arr},i}$ 为第 $i$ 块可播音频的到达时刻，$\mathrm{ICL}_i$ 与 $\overline{\mathrm{ICL}}$ 分别为相邻分块到达间隔及其均值，$N$ 为分块总数，$\mathrm{Jitter}_{\mathrm{MAD}}$ 为块间抖动均值绝对偏差，$T_{\mathrm{SLO}}$ 与 $T_{\mathrm{window}}$ 分别为首包红线与统计窗长，$\mathrm{Goodput}_{\mathrm{SLO}}$ 为满足首包与零卡顿约束的有效吞吐。</p>
 <p>看一段真实重现的 8 块耗时序列 <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>（每块帧移 <code>80 ms</code>）：平均耗时 <code>73 ms</code>，平均 <strong><code>RTF = 0.91 &lt; 1</code></strong>，表面看着很健康；但第 3 块遭遇一次 <code>146 ms</code> 的调度尖峰，不仅自己迟到 <code>+40 ms</code> 触发断音，还连累后面本该达标的第 4 块（<code>62 ms</code>）和第 5 块（<code>60 ms</code>）继续替它背债迟到 <code>+22 ms</code> 和 <code>+2 ms</code>，直到第 6 块才还清延迟债（加 <code>45 ms</code> 客户端抖动缓冲可吸收单次尖峰，但会等额抬高首包）。</p>
 <pre><code class="language-text">时间轴 (ms) : 218    298    378    458    538    618    698    778  &lt;-- 播放死线 (每 80 ms)
 块 0~2      : [====] [====] [====]                                   &lt;-- 稳态提前抵达
@@ -398,6 +399,7 @@ S_K &= \mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\mathbb{P}(L_{\mat
 S_{\mathrm{spec}}(\alpha, K, \gamma) &= \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} = \frac{1 - \alpha^{K+1}}{(1 - \alpha)(1 + K\gamma)}
 \end{aligned} \tag{14-6}
 $$</p>
+<p>式中 $L_{\mathrm{acc}}$ 为单轮投机被接受的步数，$S_K = \mathbb{E}[L_{\mathrm{acc}}]$ 为草稿长度 $K$ 下的期望接收步数，$\alpha \in [0, 1)$ 为单步独立接受率，$\gamma$ 为草稿单步相对主模型的耗时比，$S_{\mathrm{spec}}$ 为扣除草稿开销后的净加速比。</p>
 <p>离散语音码本里相邻码字听感几乎无差，传统精确索引匹配接受率只有 $\alpha = 0.35$，取 $K=4, \gamma=0.12$ 时净提速仅 <strong><code>1.03×</code></strong>（几乎白忙）；采用 <strong>声学相似群（ASG，PCG <code>arXiv:2511.13732</code>）</strong>把听感等价的邻近码字归组校验后，接受率跃升至 $\alpha = 0.78$，净提速立刻翻到 <strong><code>2.18×</code></strong>。同路线还延伸至全双工静音提前起草 <strong><code>Speculative Listening</code></strong>（<code>arXiv:2611.06982</code>，<code>95.3%</code> 静音块无改写，发言块提速 <code>2.6–2.8×</code>）与特征级 <strong><code>EAGLE-ASR</code></strong>（<code>arXiv:2610.13506</code>，Whisper 提速至 <code>1.9×</code>）。注意一旦并发拉高跨入算力受限区，并行校验不再免费，投机解码收益会迅速归零。</p>
 <hr />
 <h2 id="sec-14-2">14.2 Step 2：阶段解耦与单卡 SM 空间切分，把 p99 尾延迟摁回红线</h2>
@@ -587,14 +589,16 @@ $$</p>
 <p id="eq-14-9" class="equation-anchor">$$
 \mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil,\; -q_{\max},\; q_{\max}\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{sym}}\,\mathbf{Q} \tag{14-9}
 $$</p>
+<p>式中 $\mathbf{X}$ 为待量化张量，$\Delta_{\mathrm{sym}} = \max|\mathbf{X}|/q_{\max}$ 为对称步长，$q_{\max}=2^{B-1}-1$ 为对称最大整数刻度，$\mathbf{Q}$ 与 $\widehat{\mathbf{X}}$ 分别为量化整数与反量化重建张量。</p>
 <p id="eq-14-10" class="equation-anchor">$$
 \mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{asym}}} \right\rceil + z_p,\; 0,\; 2^B - 1\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{asym}}\,(\mathbf{Q} - z_p) \tag{14-10}
 $$</p>
-<p>其中 $q_{\max}=2^{B-1}-1$、$\Delta_{\mathrm{sym}}=\max|\mathbf{X}|/q_{\max}$；非对称模式把全部 <code>2^B</code> 个刻度铺满 $[x_{\min}, x_{\max}]$，对单侧 ReLU 激活白赚 <code>1 bit</code>（约 <code>6 dB</code> 精度，<code>E14-07</code> 从 <code>17.6 dB</code> 升至 <code>24.3 dB</code>）。</p>
+<p>其中 $\Delta_{\mathrm{asym}} = (x_{\max}-x_{\min})/(2^B-1)$ 与 $z_p$ 为非对称步长与整数零点，把全部 <code>2^B</code> 个刻度铺满 $[x_{\min}, x_{\max}]$，对单侧 ReLU 激活白赚 <code>1 bit</code>（约 <code>6 dB</code> 精度，<code>E14-07</code> 从 <code>17.6 dB</code> 升至 <code>24.3 dB</code>）。</p>
 <p>不用背四位小数，也不用重复第 0 章的均匀噪声积分——工程现场估算量化信噪比，只记一条 5 秒心算律（与<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a>同源，工程取整即为 <strong><code>6B + 5 - CF</code></strong>）：</p>
 <p id="eq-14-11" class="equation-anchor">$$
 \mathbb{E}\bigl[e^2\bigr] = \frac{\Delta_B^2}{12}, \qquad \mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \approx 6\,B + 5 - \mathrm{CF}_{\mathrm{dB}} \tag{14-11}
 $$</p>
+<p>式中 $\mathbb{E}[e^2]$ 为均匀量化均方误差，$\Delta_B$ 为 $B$ 比特量化步长，$x_j$ 与 $\hat{x}_j$ 为原始与反量化采样点，$\mathrm{SQNR}_{\mathrm{dB}}$ 为量化信噪比，$\mathrm{CF}_{\mathrm{dB}}$ 为信号波峰因数。</p>
 <p>这条公式一眼看穿人声为何天生怕低比特：<strong>正弦波</strong>像匀速荡秋千，波峰因数 $\mathrm{CF}_{\mathrm{dB}} \approx 3\ \mathrm{dB}$，8-bit 能拿到 $48+5-3 = \mathbf{50\ \mathrm{dB}}$；而<strong>真实语音</strong>像安静房间里突然拍桌子，强元音瞬间冲顶、轻擦音贴着地板，$\mathrm{CF}_{\mathrm{dB}}$ 高达 <strong><code>12～18 dB</code></strong>！代入 INT4（$B=4$）一算：$24 + 5 - 18 = \mathbf{11\ \mathrm{dB}}$——绝大多数精细齿音与气声全掉进了粗糙刻度缝里。</p>
 <p>如果还想把模型体积压到极致，<strong>1.6-bit 三值量化</strong>给出一条巧妙算术：把权重限在 $\{-1, 0, +1\}$ 三个数，5 个权重共有 $3^5 = 243 \le 256$ 种组合，恰好无损塞进 <code>1</code> 字节（8 bit），平均每参数恰好占 $8/5 = \mathbf{1.6\ \mathrm{bit}}$（<code>0.20 B/param</code>）。1.7B 参数的 <code>KittenTTS 2</code> 纯三值净重仅 <code>324 MiB</code>，加上分组缩放与高保真声学头整包约 <code>492 MB</code>（<code>~469 MiB</code>），不到同规模 FP16 体积（<code>3.17 GiB</code>）的六分之一。</p>
 <p><strong>为什么不能所有层平均分配比特？想想“平缓草地 vs 悬崖边”</strong>：</p>
@@ -602,6 +606,7 @@ $$</p>
 <p id="eq-14-12" class="equation-anchor">$$
 \min_{\{B_l\}} \sum_{l=1}^{L_{\mathrm{lyr}}} \Delta\mathcal{L}_l(B_l) \qquad \text{s.t.}\qquad \frac{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l B_l}{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l} \le \bar{B} \tag{14-12}
 $$</p>
+<p>式中 $L_{\mathrm{lyr}}$ 为网络总层数，$N_l$ 与 $B_l$ 分别为第 $l$ 层参数量与分配位宽，$\Delta\mathcal{L}_l(B_l)$ 为该层量化引起的损失增量，$\bar{B}$ 为全局平均比特预算上限。</p>
 <figure id="fig-126" class="book-figure"><a class="figure-original" href="../figures/fig126_concept_hetero_quant_3subsystems.png" title="点击查看原尺寸图"><img loading="lazy" alt="图126 全模态模型三子系统异构量化灵敏度谱与安全精度边界概念图" src="../figures/fig126_concept_hetero_quant_3subsystems.png" /></a><figcaption>图126 全模态模型三子系统异构量化灵敏度谱与安全精度边界概念图</figcaption></figure>
 <p><strong>看懂<a class="fig-ref" href="#fig-126">图 126</a></strong>：顶部精度条清晰标出三道安全红线——LLM 骨干可压至 FP8 / <code>W4A16</code>，编码器红线卡在 <code>W4A8</code>（激活禁碰 4-bit），而仅占全栈 <code>1%～6%</code> 权重的声码器必须守住 FP16/FP32。</p>
 <h3 id="sec-14-3-2">14.3.2 子系统一：LLM 骨干的“词义盲点”与旋转/KV 压缩</h3>
@@ -618,14 +623,14 @@ $$</p>
 </ul>
 </blockquote>
 <h3 id="sec-14-3-4">14.3.4 子系统三：声码器 <code>Snake</code> 放大悬崖、组 A 听诊与三子系统铁律</h3>
-<p>Step 3 里那阵刺耳的高频金属蜂鸣，元凶正是声码器末层。为了稳定还原人声周期性谐波，BigVGAN 等主流声码器在恒等映射上叠加了高频周期激活 <code>Snake</code>（频率参数记作 $\alpha_{\mathrm{snk}}$，下文公式简记 $\alpha \equiv \alpha_{\mathrm{snk}}$，<code>E14-10</code>）：</p>
+<p>Step 3 里那阵刺耳的高频金属蜂鸣，元凶正是声码器末层。为了稳定还原人声周期性谐波，BigVGAN 等主流声码器在恒等映射上叠加了高频周期激活 <code>Snake</code>（频率参数记作 $\alpha_{\mathrm{snk}}$，<code>E14-10</code>）：</p>
 <p id="eq-14-13" class="equation-anchor">$$
-\mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x) \tag{14-13}
+\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x) = x + \frac{1}{\alpha_{\mathrm{snk}}}\sin^2(\alpha_{\mathrm{snk}} x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x) = 1 + \sin(2\alpha_{\mathrm{snk}} x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_{\alpha_{\mathrm{snk}}}(x) = 2\alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x) \tag{14-13}
 $$</p>
-<p>对量化引入的微小偏差 $\delta x$ 做二阶展开：输出偏差约为 $(1 + \sin 2\alpha_{\mathrm{snk}} x)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2$。成也高频周期，败也相位放大——高频通道 $\alpha_{\mathrm{snk}} = 5.0$ 时，4-bit 带来的仅 <code>0.05</code> 舍入误差就被放大成 $28.6^\circ$ 相位漂移：斜率峰值处直接把噪声放大近 <strong><code>2×</code></strong>，曲率峰值处更凭空注入占原误差 <code>25%</code> 的<strong>二倍频谐波杂散</strong>，穿过上采样链变成耳朵里尖锐的金属蜂鸣！</p>
+<p>式中 $x$ 为激活输入标量，$\alpha_{\mathrm{snk}} > 0$ 为控制周期谐波密度的频率参数，一阶导数落在 $[0, 2]$ 之间而二阶曲率幅值随 $2\alpha_{\mathrm{snk}}$ 线性放大。对量化引入的微小偏差 $\delta x$ 做二阶展开：输出偏差约为 $(1 + \sin 2\alpha_{\mathrm{snk}} x)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2$。成也高频周期，败也相位放大——高频通道 $\alpha_{\mathrm{snk}} = 5.0$ 时，4-bit 带来的仅 <code>0.05</code> 舍入误差就被放大成 $28.6^\circ$ 相位漂移：斜率峰值处直接把噪声放大近 <strong><code>2×</code></strong>，曲率峰值处更凭空注入占原误差 <code>25%</code> 的<strong>二倍频谐波杂散</strong>，穿过上采样链变成耳朵里尖锐的金属蜂鸣！</p>
 <blockquote>
 <p><strong>10 秒整数口算：为何离群值一出现，逐张量 4-bit 就把擦音通道全压进死区</strong>
-设声学隐状态 4 个通道为 <code>[100, 2, 1, 1]</code>（通道 0 是强元音离群峰，通道 1–3 是弱清擦音）。① <strong>逐张量 4-bit</strong>：按有符号 4-bit 半幅 8 档算统一缩放步长 $\Delta = 100 / 8 = \mathbf{12.5}$（死区半径 $\Delta/2 = 6.25$）；四路依次取整得 <code>round(100/12.5)=8</code>（截断至 <code>+7</code> 还原 <code>87.5</code>）、<code>round(2/12.5)=0</code>、<code>round(1/12.5)=0</code>、<code>round(1/12.5)=0</code>——反量化结果 <strong><code>[87.5, 0, 0, 0]</code></strong>，3 个弱擦音通道被<strong>彻底抹零归入死区</strong>！② <strong>逐通道 4-bit</strong>：四路各自按本通道峰值配步长（<code>100/7, 2/7, 1/7, 1/7</code>），四路全落满档刻度 <code>+7</code>，反量化完整保住 <strong><code>[100, 2, 1, 1]</code></strong>，高频齿擦音分毫未丢。</p>
+设声学隐状态 4 个通道为 <code>[70, 2, 1, 1]</code>（通道 0 是强元音离群峰，通道 1–3 是弱清擦音）。① <strong>逐张量 4-bit</strong>：严格按<a class="eq-ref" href="#eq-14-9">式 (14-9)</a> 的对称满档 $q_{\max}=7$ 算统一缩放步长 $\Delta = 70 / 7 = \mathbf{10}$（死区半径 $\Delta/2 = 5$）；四路依次取整得 <code>round(70/10)=7</code>、<code>round(2/10)=0</code>、<code>round(1/10)=0</code>、<code>round(1/10)=0</code>——反量化结果 <strong><code>[70, 0, 0, 0]</code></strong>，3 个弱擦音通道被<strong>彻底抹零归入死区</strong>！② <strong>逐通道 4-bit</strong>：四路各自按本通道峰值除以 <code>7</code> 配步长（<code>70/7, 2/7, 1/7, 1/7</code>），四路全落满档刻度 <code>+7</code>，反量化完整保住 <strong><code>[70, 2, 1, 1]</code></strong>，高频齿擦音分毫未丢。</p>
 </blockquote>
 <p>Meta 的 <strong><code>T-Mimi</code></strong>（<code>arXiv:2601.20094</code>，12 层因果 Transformer + 线性波形头）用严格同条件分层 QAT 给出了端侧最优解（收敛态全精度参考 PESQ-WB <code>3.21</code>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（T-Mimi 逐层 QAT 配置 / 模型体积（MiB））"><table>
@@ -704,23 +709,28 @@ $$</p>
 <li><strong>1. 一致性模型（CoMoSpeech <code>2305.06908</code> / FlashSpeech <code>2404.14700</code>）</strong>：轨迹任意点直达终点并锁死端点恒等：
     <span id="eq-14-14" class="equation-anchor">$$
   f_\theta(\mathbf{z}_\tau, \tau) = f_\theta(\mathbf{z}_{\tau'}, \tau') \quad \forall\,\tau,\tau' \in [0, 1], \qquad f_\theta(\mathbf{z}_1, 1) = \mathbf{z}_1 \tag{14-14}
-  $$</span></li>
+  $$</span>
+    式中 $f_\theta$ 为一致性映射网络，$\mathbf{z}_\tau$ 与 $\mathbf{z}_{\tau'}$ 为同一 ODE 轨迹上任意两时刻的状态，$\mathbf{z}_1$ 为终点干净语音潜变量。</li>
 <li><strong>2. Rectified Flow + CFG 吸收（VoiceFlow <code>2309.05027</code> / ZipVoice <code>2506.13053</code>）</strong>：ZipVoice-Distill 4 NFE 在 H20 较 F5-TTS 32 NFE 提速 <code>23.7×</code>：
     <span id="eq-14-15" class="equation-anchor">$$
   \mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - (w_{\mathrm{cfg}} - 1)\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{14-15}
-  $$</span></li>
+  $$</span>
+    式中 $\mathbf{v}_{\mathrm{teach}}$ 为教师速度场，$\mathbf{c}$ 与 $\varnothing$ 分别为条件与空条件，$w_{\mathrm{cfg}}$ 为无分类器引导倍率，$\mathbf{v}_{\mathrm{cfg}}$ 为吸收后的目标速度。</li>
 <li><strong>3. Shortcut 模型（<code>2410.12557</code>）</strong>：大步均速等于两小步均速之平均：
     <span id="eq-14-16" class="equation-anchor">$$
   \mathbf{s}_\theta(\mathbf{z}_\tau, \tau, 2\delta) = \frac{1}{2}\Bigl[\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta) + \mathbf{s}_\theta\!\bigl(\mathbf{z}_\tau + \delta\,\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta),\; \tau + \delta,\; \delta\bigr)\Bigr] \tag{14-16}
-  $$</span></li>
+  $$</span>
+    式中 $\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta)$ 为起点状态 $\mathbf{z}_\tau$、时刻 $\tau$ 下跨步长 $\delta$ 的平均快捷速度预测。</li>
 <li><strong>4. MeanFlow 区间均速恒等式（<code>2505.13447</code>）与免 JVP <code>IntMeanFlow</code>（<code>2510.07979</code>）</strong>：对 $(\tau_{\mathrm{dst}}-\tau_{\mathrm{src}})\mathbf{u} = \int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}\,\mathrm{d}s$ 关于 $\tau_{\mathrm{src}}$ 求导得：
     <span id="eq-14-17" class="equation-anchor">$$
   \mathbf{u}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\!\left(\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v} + \frac{\partial \mathbf{u}}{\partial \tau_{\mathrm{src}}}\right) \tag{14-17}
-  $$</span></li>
+  $$</span>
+    式中 $\mathbf{u}$ 为区间 $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$ 的平均弦速度，$\mathbf{v}$ 为起点瞬时速度，$\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v}$ 为雅可比-向量积（JVP）全导数项。</li>
 <li><strong>5. 拉格朗日自蒸馏（LSD <code>2505.18825</code>）</strong>：免教师拟合端到端流映射 $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$，驱动 <code>CALM / Pocket-TTS</code>（<code>2509.06926</code>）：
     <span id="eq-14-18" class="equation-anchor">$$
   \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{14-18}
-  $$</span></li>
+  $$</span>
+    式中 $\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}$ 为从源时刻 $\tau_{\mathrm{src}}$ 直达目标时刻 $\tau_{\mathrm{dst}}$ 的端到端流映射，其对终点时刻的偏导与瞬时速度场 $\mathbf{v}$ 自洽一致。</li>
 </ul>
 </details>
 <h3 id="sec-14-4-2">14.4.2 长音频动态剪枝与 <code>SPAR-K</code> 周期刷新</h3>
@@ -731,22 +741,25 @@ $$</p>
 <li><strong><code>Triage</code> Prefill 前闭式岭回归剪枝</strong>（<code>arXiv:2609.38878</code>）：用音频编码器特征 $\mathbf{H}$ 离线拟合 LLM 注意力重要度 $\mathbf{a}$，保留 $\rho_{\mathrm{keep}}$ 比例帧即可将二次自注意力算力省去 $1 - \rho_{\mathrm{keep}}^2$（留 <code>35.5%</code> 帧即省 <strong><code>87.4%</code></strong> 注意力算力，把 Qwen2.5-Omni-3B 窗口从 <code>22 min</code> 扩至 <code>62 min</code>，<code>E14-14</code>）：
     <span id="eq-14-19" class="equation-anchor">$$
   \mathbf{w}^* = \bigl(\mathbf{H}^\top \mathbf{H} + \lambda \mathbf{I}\bigr)^{-1}\mathbf{H}^\top \mathbf{a}, \qquad \hat{a}_t = \mathbf{h}_t^\top \mathbf{w}^*, \qquad \Delta \mathrm{FLOP}_{\mathrm{attn}} = 1 - \rho_{\mathrm{keep}}^2 \tag{14-19}
-  $$</span></li>
+  $$</span>
+    式中 $\mathbf{w}^*$ 为岭回归重要度权向量，$\lambda$ 为正则项，$\hat{a}_t$ 为第 $t$ 帧特征 $\mathbf{h}_t$ 的预测重要度，$\rho_{\mathrm{keep}}$ 为帧保留比例，$\Delta\mathrm{FLOP}_{\mathrm{attn}}$ 为节省的二次注意力算力比例。</li>
 <li><strong><code>AudioTETRIS</code> 几何跳变筛选</strong>（<code>arXiv:2610.13600</code>）：平稳元音相邻帧差值近零，辅音爆发则在跳变 $g_t$ 上竖起尖峰（丢 <code>75%</code> 帧时，均匀 $4\times$ 抽帧仅召回 <code>30%</code> 辅音爆发，按式 <code>14-20</code> 筛选召回 <strong><code>100%</code></strong>，<code>E14-15</code>）：
     <span id="eq-14-20" class="equation-anchor">$$
   g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{14-20}
-  $$</span></li>
+  $$</span>
+    式中 $\mathbf{h}_{t-1}, \mathbf{h}_t, \mathbf{h}_{t+1}$ 为相邻三帧编码器隐向量，$g_t$ 为第 $t$ 帧前后二阶欧氏跳变幅值。</li>
 </ul>
 </details>
 <p>自回归生成如果全程在浅层早退，每步截断误差写进 KV 缓存后滚雪球发散。<strong><code>SPAR-K</code></strong>（<code>arXiv:2603.09215</code>）用周期刷新稳住声学漂移：<strong>每隔 $P$ 帧强制跑完全部深层，把漂移按 $\kappa_{\mathrm{ref}}$ 复位为 $e_t = \kappa_{\mathrm{ref}} e_{t-1}$；其余 $P-1$ 帧在浅层 $L_{\mathrm{exit}}$ 早退，按 $e_t = \lambda_{\mathrm{kv}} e_{t-1} + \delta_{\mathrm{sh}}$ 缓慢累积</strong>。由此解得周期稳态峰值漂移闭式解（<code>E14-16</code>）：</p>
 <p id="eq-14-21" class="equation-anchor">$$
 e_{\mathrm{peak}}^* = \frac{\delta_{\mathrm{sh}}\bigl(1 - \lambda_{\mathrm{kv}}^{P-1}\bigr)}{(1 - \lambda_{\mathrm{kv}})\bigl(1 - \kappa_{\mathrm{ref}}\lambda_{\mathrm{kv}}^{P-1}\bigr)} \tag{14-21}
 $$</p>
-<p>直觉与数值一眼明白：若从不刷新（$P\to\infty$），漂移一路爬向不动点 $\delta_{\mathrm{sh}}/(1-\lambda_{\mathrm{kv}}) = 1.0$；只要每隔 $P=4$ 帧做一次全深刷新（$\lambda_{\mathrm{kv}}=0.94,\ \delta_{\mathrm{sh}}=0.06,\ \kappa_{\mathrm{ref}}=0.08$），每走 3 步浅层刚爬到 <code>0.18</code> 就被立刻拉回 <code>0.014</code>，峰值漂移压低 <strong><code>5.5×</code></strong>，同时省下 <strong><code>37.5%</code></strong> 层计算。</p>
+<p>式中 $e_{\mathrm{peak}}^*$ 为周期稳态峰值漂移，$P$ 为全深刷新周期帧数，$\lambda_{\mathrm{kv}}$ 为单步 KV 漂移衰减率，$\delta_{\mathrm{sh}}$ 为浅层早退单步注入误差，$\kappa_{\mathrm{ref}}$ 为全深刷新复位系数。直觉与数值一眼明白：若从不刷新（$P\to\infty$），漂移一路爬向不动点 $\delta_{\mathrm{sh}}/(1-\lambda_{\mathrm{kv}}) = 1.0$；只要每隔 $P=4$ 帧做一次全深刷新（$\lambda_{\mathrm{kv}}=0.94,\ \delta_{\mathrm{sh}}=0.06,\ \kappa_{\mathrm{ref}}=0.08$），每走 3 步浅层刚爬到 <code>0.18</code> 就被立刻拉回 <code>0.014</code>，峰值漂移压低 <strong><code>5.5×</code></strong>，同时省下 <strong><code>37.5%</code></strong> 层计算。</p>
 <p>再叠加与深度轴正交的 <strong><code>AudioKV</code></strong>（<code>arXiv:2604.06694</code>，浅层只盯局部声学窗、深层保留长程语义），32 层里前 12 层留 <code>25%</code> KV、后 20 层留 <code>60%</code> KV，总缓存立省 <strong><code>53.1%</code></strong>（<code>2,048 → 960 MiB</code>）：</p>
 <p id="eq-14-21b" class="equation-anchor">$$
 \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L_{\mathrm{lyr}} - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L_{\mathrm{lyr}}} \tag{14-21b}
 $$</p>
+<p>式中 $M_{\mathrm{AudioKV}}$ 与 $M_{\mathrm{full}}$ 分别为分层剪枝后与全量 KV 显存，$L_{\mathrm{lyr}}$ 与 $L_{\mathrm{sh}}$ 分别为总层数与浅层数，$\rho_{\mathrm{sh}}$ 与 $\rho_{\mathrm{dp}}$ 分别为浅层与深层的 KV 保留比例。</p>
 <figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures/fig63_ch12_dynamic_token_pruning.png" title="点击查看原尺寸图"><img loading="lazy" alt="图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照" src="../figures/fig63_ch12_dynamic_token_pruning.png" /></a><figcaption>图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照</figcaption></figure>
 <p><strong>看懂<a class="fig-ref" href="#fig-63">图 63</a></strong>：左图 <code>(a)</code> 砍掉 75% 帧时，均匀降采样跌去 <code>-28.3 pp</code>，<code>Triage</code> 与 <code>AudioTETRIS</code> 稳住核心声学帧；右图 <code>(b)</code> 中朴素早退爬向 <code>1.0</code>，<code>SPAR-K</code> 锯齿状每 4 帧复位将漂移牢牢锁死在 <code>0.18</code> 以下。注意 <code>Triage</code> 属查询无关预剪枝，事后追问微弱背景音时宜换 <code>AudioScorer</code> 或 <code>A-PACK</code>。</p>
 <hr />
@@ -757,7 +770,7 @@ $$</p>
 <p id="eq-14-22" class="equation-anchor">$$
 T_{\mathrm{serial}} = T_{\mathrm{LLM}} + T_{\mathrm{TTS}} + T_{\mathrm{T2W}}, \qquad T_{\mathrm{pipe}} = \max\!\bigl(T_{\mathrm{LLM}},\, T_{\mathrm{TTS}},\, T_{\mathrm{T2W}}\bigr), \qquad G_{\mathrm{pipe}} = \frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}} \tag{14-22}
 $$</p>
-<p>为了防止长对话撑爆显存，端侧采用类似空调温控（<code>26℃</code> 开机、<code>24℃</code> 停机）的<strong>双水位滞回驱逐</strong>：永久锁死前 $N_{\mathrm{keep}}$ 个系统与音色锚点；每次上下文冲过 <code>4000</code> 高水位，就一次性弹出最老的整块多模态单元（如 $N_{\mathrm{disc}} = 600$）退回 <code>3500</code> 以下，避免每来一个 token 都拷贝内存。</p>
+<p>式中 $T_{\mathrm{LLM}}, T_{\mathrm{TTS}}, T_{\mathrm{T2W}}$ 分别为语言主干、声学 LM 与声码器单块耗时，$T_{\mathrm{serial}}$ 与 $T_{\mathrm{pipe}}$ 分别为串行总耗时与三线程流水稳态节拍，$G_{\mathrm{pipe}}$ 为流水吞吐加速比。为了防止长对话撑爆显存，端侧采用类似空调温控（<code>26℃</code> 开机、<code>24℃</code> 停机）的<strong>双水位滞回驱逐</strong>：永久锁死前 $N_{\mathrm{keep}}$ 个系统与音色锚点；每次上下文冲过 <code>4000</code> 高水位，就一次性弹出最老的整块多模态单元（如 $N_{\mathrm{disc}} = 600$）退回 <code>3500</code> 以下，避免每来一个 token 都拷贝内存。</p>
 <p>驱逐之后最容易踩的致命坑是<strong>漏移幸存键的 RoPE 角度</strong>。假设原来有 8 个槽位 <code>[0..7]</code>，锚点占 <code>[0,1]</code>，踢掉 <code>[2,3,4]</code>（$N_{\mathrm{disc}}=3$）后，新查询的槽位编号从 <code>8</code> 前移成 <code>5</code>，而老键 <code>6</code> 如果只搬内存不改角，相对距离会从 <code>+2</code> 瞬间反转成 <code>-1</code>（过去变成未来），注意力当场崩盘！必须对所有幸存键同步左乘逆旋转 $\mathbf{R}(-N_{\mathrm{disc}})$，由正交旋转群性质（<a href="00_math-foundations.html#sec-0-2-5">第 0 章 §0.2.5</a>）精确还原相对位置点积（<code>E14-17</code> 漏移会产生 <code>2.65</code> 相位畸变，同步左移后点积与驱逐前严格一致）：</p>
 <p id="eq-14-23" class="equation-anchor">$$
 \begin{aligned}
@@ -767,6 +780,7 @@ $$</p>
 &= \mathbf{q}^\top \mathbf{R}(n - m)\,\mathbf{k} = \bigl\langle \mathbf{R}(m)\mathbf{q},\; \mathbf{R}(n)\mathbf{k} \bigr\rangle
 \end{aligned} \tag{14-23}
 $$</p>
+<p>式中 $\mathbf{q}, \mathbf{k}$ 分别为查询与键向量，$m, n$ 为驱逐前的原始位置索引，$N_{\mathrm{disc}}$ 为单次滑窗驱逐的旧 token 数，$\mathbf{R}(\cdot)$ 为正交 RoPE 旋转矩阵。</p>
 <figure id="fig-127" class="book-figure"><a class="figure-original" href="../figures/fig127_concept_llamacpp_omni_sliding_kv.png" title="点击查看原尺寸图"><img loading="lazy" alt="图127 llama.cpp-omni 三线程异步流水线甘特图与 4000/3500 双水位滑动 KV + RoPE 坐标平移" src="../figures/fig127_concept_llamacpp_omni_sliding_kv.png" /></a><figcaption>图127 llama.cpp-omni 三线程异步流水线甘特图与 4000/3500 双水位滑动 KV + RoPE 坐标平移</figcaption></figure>
 <p><strong>看懂<a class="fig-ref" href="#fig-127">图 127</a></strong>：左栏 <code>(a)</code> 三队列并行把稳态节拍压到最慢级 <code>240 ms</code>；右栏 <code>(b)</code> 靠“永久锚点 + 4000/3500 滞回带 + RoPE 左移”支撑无限长通话。注：<a class="fig-ref" href="#fig-127">图 127</a> 右栏以纯 token 级恰好回落 <code>4000 → 3500</code> 的理想位移 <code>-500</code>（<code>llama_memory_seq_add(..., -500)</code>）作概念示意；而真实多模态运行与 <code>E14-17</code> 须按 <code>100-token</code> 完整音画单元边界整块对齐，防止切碎半帧多模态块，因此一次弹出 6 个单元（$N_{\mathrm{disc}}=600$）退至 <code>3500</code> 以下。注意多模态 M-RoPE/TMRoPE 须对时间维同步平移，且被驱逐出窗口的事实若未写入外部记忆即永久遗忘。</p>
 <h3 id="sec-14-5-2">14.5.2 端侧三条路线与超轻量锚点</h3>
@@ -957,13 +971,13 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-配套动手微玩具与独立习题册-e14-01-e14-18-共-18-题">配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e14-01-e14-18-共-18-题-含">配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题，含 CAP-14）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E14-01 ～ E14-18）</strong>收录于《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E14-01 ～ E14-18）</strong>及独立系统设计大题 <strong><code>CAP-14</code></strong> 收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy10</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_zh.wav</code>，亲耳对比“声码器末层 INT4 金属蜂鸣 vs 混合精度保擦音”（支持 <code>--student</code> 填坑验通）。</li>
 <li><strong>串联实战工坊（Workshop 4）</strong>：运行 <code>.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline</code>，一键联调流式帧移 RTF、24 GiB FP8 显存账本与第 16 章安全门禁。</li>
-<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 配套习题册（18 题）</a></li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 配套习题册（18 题，含 CAP-14）</a>（直达 <a href="ex14_streaming-serving-edge.html#cap-14">CAP-14 系统设计大题</a>）</li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E14-01</code> 或 <code>check ch14</code></li>
 </ul>
 <p><strong>本章 3 句接力棒</strong></p>
@@ -991,7 +1005,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_audio-reinforcement-learning.html">← 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

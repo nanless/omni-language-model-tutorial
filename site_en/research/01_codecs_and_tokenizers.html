@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -416,7 +416,19 @@ codes_wrong = codes_mimi.transpose(1, 2)          # Broken: (1, 25, 8) -&gt; mis
 </tr>
 </tbody>
 </table></div>
-<p>When wiring multi-repo pipelines, normalize all codes to <code>(B, Q, T)</code> at ingestion with <code>to_canonical_bqt</code>, blocking empty tensors, square <code>T == Q</code> ambiguity, and out-of-range vocabulary indices:</p>
+<p>When wiring multi-repo pipelines, the 10-line core usage snippet and 3-line square-tensor failure counterexample below cover 90% of day-to-day bridging needs:</p>
+<pre><code class="language-python"># Core usage: declare src_layout explicitly to normalize any repo output to (B, Q, T), then convert to (B, T, Q) as needed
+codes_bqt = to_canonical_bqt(mimi_codes, expected_q=8, vocab_size=2048, src_layout=&quot;BQT&quot;)
+codes_btq = bqt_to_btq(codes_bqt)  # matches MusicGen Delay / Qwen3 Talker (B, T, Q)
+moss_bqt = to_canonical_bqt(moss_codes, expected_q=8, vocab_size=1024, src_layout=&quot;QBT&quot;)
+
+# 3-line failure counterexample: 0.64 s audio (T=8) with Q=8 has shape (1, 8, 8); omitting src_layout fails closed immediately
+square_codes = torch.randint(0, 2048, (1, 8, 8))
+# to_canonical_bqt(square_codes, expected_q=8, vocab_size=2048)            # -&gt; ValueError: ambiguous square 3D shape
+safe_codes = to_canonical_bqt(square_codes, expected_q=8, vocab_size=2048, src_layout=&quot;BTQ&quot;)
+</code></pre>
+<details class="tutorial-disclosure">
+<summary>Expand: full defensive axis-normalization utility (with all boundary checks)</summary>
 <pre><code class="language-python">import torch
 
 
@@ -518,6 +530,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
     &quot;&quot;&quot;Convert to time-major (B, T, Q) matching MusicGen Delay and Qwen3 Talker frame layouts.&quot;&quot;&quot;
     return codes_bqt.transpose(1, 2).contiguous()
 </code></pre>
+</details>
 <hr />
 <h2 id="sec-3">3. Critical Flag Red-Line Table: Why Set It &amp; Failure Modes</h2>
 <p>Over half of auditory reproduction failures—pitch shifts, wrong playback speed, harsh highs, chunk clicks, or sudden reconstruction WER spikes—stem from parameter or contract mismatches rather than corrupted checkpoints. Guard these eight red lines:</p>
@@ -832,7 +845,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

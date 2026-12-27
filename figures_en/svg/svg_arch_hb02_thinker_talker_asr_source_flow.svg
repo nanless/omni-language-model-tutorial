@@ -35,35 +35,35 @@
   <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">server_mlx.py streaming</tspan></text>
   <rect x="34" y="155.4" width="128.35" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
   <text x="98.18" y="163.9" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">LCP + ForcedAlign</text>
-  <rect x="212" y="86.5" width="140.58" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="87.5" width="138.58" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="105.5" width="138.58" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="110.5" x2="351.58" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="282.29" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="282.29" dy="0">VAD Silence Gate</tspan></text>
+  <rect x="212" y="86.5" width="140.1" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="87.5" width="138.1" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="105.5" width="138.1" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="110.5" x2="351.1" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="282.05" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="282.05" dy="0">VAD Silence Gate</tspan></text>
   <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">vad.is_speech(chunk</tspan><tspan x="219.5" dy="14.07">_pcm)</tspan></text>
-  <rect x="417.01" y="86.5" width="145.24" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="418.01" y="87.5" width="143.24" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="418.01" y="105.5" width="143.24" height="5" fill="#E6F4F5"/>
-  <line x1="418.01" y1="110.5" x2="561.26" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="489.63" y="99" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="489.63" dy="0">AuT Audio Encoder</tspan></text>
-  <text x="424.51" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="424.51" dy="0">Streaming 12.5 Hz</tspan><tspan x="424.51" dy="14.07">features</tspan></text>
-  <rect x="590.26" y="86.5" width="150.72" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="591.26" y="87.5" width="148.72" height="36.4" fill="#F0EEF9" rx="5"/>
-  <rect x="591.26" y="118.9" width="148.72" height="5" fill="#F0EEF9"/>
-  <line x1="591.26" y1="123.9" x2="739.97" y2="123.9" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="665.62" y="98.66" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="665.62" dy="0">LCP Prefix</tspan><tspan x="665.62" dy="14.08">Stabilizer</tspan></text>
-  <text x="597.76" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="597.76" dy="0">4-step vote + CJK</tspan><tspan x="597.76" dy="14.07">sanitize</tspan></text>
-  <rect x="768.97" y="86.5" width="157.03" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="769.97" y="87.5" width="155.03" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="769.97" y="105.5" width="155.03" height="5" fill="#E7F4EE"/>
-  <line x1="769.97" y1="110.5" x2="925" y2="110.5" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="847.49" y="99" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="847.49" dy="0">ForcedAligner Output</tspan></text>
-  <text x="776.47" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="776.47" dy="0">Committed text + word</tspan><tspan x="776.47" dy="14.07">times</tspan></text>
-  <line x1="353.58" y1="126.7" x2="415.01" y2="126.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="358.08" y="118.7" width="52.44" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="384.29" y="126.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Skip sil</text>
-  <line x1="563.26" y1="126.7" x2="588.26" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <line x1="741.97" y1="126.7" x2="766.97" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="418.54" y="86.5" width="144.75" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="419.54" y="87.5" width="142.75" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="419.54" y="105.5" width="142.75" height="5" fill="#E6F4F5"/>
+  <line x1="419.54" y1="110.5" x2="562.29" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="490.92" y="99" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="490.92" dy="0">AuT Audio Encoder</tspan></text>
+  <text x="426.04" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="426.04" dy="0">Streaming 12.5 Hz</tspan><tspan x="426.04" dy="14.07">features</tspan></text>
+  <rect x="591.29" y="86.5" width="150.21" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="592.29" y="87.5" width="148.21" height="36.4" fill="#F0EEF9" rx="5"/>
+  <rect x="592.29" y="118.9" width="148.21" height="5" fill="#F0EEF9"/>
+  <line x1="592.29" y1="123.9" x2="740.5" y2="123.9" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="666.4" y="98.66" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="666.4" dy="0">LCP Prefix</tspan><tspan x="666.4" dy="14.08">Stabilizer</tspan></text>
+  <text x="598.79" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="598.79" dy="0">4-step vote + CJK</tspan><tspan x="598.79" dy="14.07">sanitize</tspan></text>
+  <rect x="769.5" y="86.5" width="156.5" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="770.5" y="87.5" width="154.5" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="770.5" y="105.5" width="154.5" height="5" fill="#E7F4EE"/>
+  <line x1="770.5" y1="110.5" x2="925" y2="110.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="847.75" y="99" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="847.75" dy="0">ForcedAligner Output</tspan></text>
+  <text x="777" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="777" dy="0">Committed text + word</tspan><tspan x="777" dy="14.07">times</tspan></text>
+  <line x1="353.1" y1="126.7" x2="416.54" y2="126.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="358.6" y="118.7" width="52.44" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="384.82" y="126.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Skip sil</text>
+  <line x1="564.29" y1="126.7" x2="589.29" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="742.5" y1="126.7" x2="767.5" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="954" y1="82.5" x2="954" y2="170.9" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="104.97" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">No CTC blank anchor;</tspan><tspan x="964" dy="14.49">front VAD stops silence</tspan><tspan x="964" dy="14.49">hallucination, LCP cuts</tspan><tspan x="964" dy="14.49">flicker</tspan></text>
   <rect x="20" y="186.9" width="1100" height="104.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
@@ -133,7 +133,7 @@
   <rect x="792.24" y="312.3" width="132.76" height="36.4" fill="#E7F4EE" rx="5"/>
   <rect x="792.24" y="343.7" width="132.76" height="5" fill="#E7F4EE"/>
   <line x1="792.24" y1="348.7" x2="925" y2="348.7" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="858.62" y="323.46" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858.62" dy="0">Code2Wav -&gt; 24</tspan><tspan x="858.62" dy="14.08">kHz</tspan></text>
+  <text x="858.62" y="323.46" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858.62" dy="0">Code2Wav -&gt;</tspan><tspan x="858.62" dy="14.08">24 kHz</tspan></text>
   <text x="798.74" y="359.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="798.74" dy="0">Slice text_ids + null</tspan><tspan x="798.74" dy="14.07">check</tspan></text>
   <line x1="388.41" y1="351.5" x2="413.41" y2="351.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="583.75" y1="351.5" x2="608.75" y2="351.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
@@ -180,18 +180,18 @@
   <rect x="20" y="514.7" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="32" y="523.2" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
   <text x="48" y="528.7" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
-  <rect x="150.15" y="523.2" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
-  <text x="166.15" y="528.7" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
-  <rect x="298.12" y="523.2" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
-  <text x="314.12" y="528.7" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
-  <rect x="433.11" y="523.2" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
-  <text x="449.11" y="528.7" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
-  <rect x="561.6" y="523.2" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
-  <text x="577.6" y="528.7" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
-  <line x1="674.69" y1="528.7" x2="695.69" y2="528.7" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
-  <text x="700.69" y="528.7" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
-  <line x1="792.74" y1="528.7" x2="813.74" y2="528.7" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <text x="818.74" y="528.7" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="146.15" y="523.2" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="528.7" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="523.2" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="528.7" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="523.2" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="528.7" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="523.2" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="528.7" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="528.7" x2="675.69" y2="528.7" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="528.7" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="528.7" x2="789.74" y2="528.7" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="528.7" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
   <rect x="20" y="552.7" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
   <rect x="20" y="552.7" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
   <text x="34" y="568.7" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Source checklist: verify VAD + LCP stall bounds for ASR, sync all 3 use_audio_in_video flags in Qwen3-Omni, and keep &lt;|endofprompt|&gt; + CFG &lt;= 2.5 in CosyVoice 3.</tspan></text>

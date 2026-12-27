@@ -75,23 +75,23 @@
   <text x="30" y="248.4" font-size="11" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Bottom · Track II: Absorbing Masked Discrete Diffusion (Full-Seq -&gt; Block-Causal KV Reuse)</text>
   <rect x="955.8" y="239.1" width="156.2" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
   <text x="1033.9" y="248.4" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MDLM / ReMDM / BD3-LM</text>
-  <rect x="30" y="267.4" width="385.2" height="162" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="31" y="268.4" width="383.2" height="23" fill="#E6F4F5" rx="5.5"/>
-  <rect x="31" y="285.9" width="383.2" height="5.5" fill="#E6F4F5"/>
-  <line x1="31" y1="291.4" x2="414.2" y2="291.4" stroke="#8BC5CB" stroke-width="0.9"/>
-  <text x="222.6" y="279.9" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="222.6" dy="0">Track II-A: DIFFA-2 (Understanding)</tspan></text>
+  <rect x="30" y="267.4" width="381.6" height="162" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="31" y="268.4" width="379.6" height="23" fill="#E6F4F5" rx="5.5"/>
+  <rect x="31" y="285.9" width="379.6" height="5.5" fill="#E6F4F5"/>
+  <line x1="31" y1="291.4" x2="410.6" y2="291.4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="220.8" y="279.9" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="220.8" dy="0">Track II-A: DIFFA-2 (Understanding)</tspan></text>
   <text x="39" y="303.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Whisper-Large-V3 dual adapter -&gt; LLaDA-8B</tspan><tspan x="39" dy="14.7">Absorbing [MASK] 1/τ ELBO + VRPO alignment</tspan><tspan x="39" dy="14.7">Full-seq bidirectional unmask (4 steps: 99.1%)</tspan><tspan x="39" dy="14.7">Limit: no KV reuse; 10.2 s TTFA hits 455.7 ms</tspan></text>
-  <rect x="142.85" y="404.6" width="159.49" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
-  <text x="222.6" y="413.9" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Understanding / No KV</text>
-  <rect x="433.2" y="267.4" width="470.8" height="162" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="434.2" y="268.4" width="468.8" height="23" fill="#E7F4EE" rx="5.5"/>
-  <rect x="434.2" y="285.9" width="468.8" height="5.5" fill="#E7F4EE"/>
-  <line x1="434.2" y1="291.4" x2="903" y2="291.4" stroke="#92CCB1" stroke-width="0.9"/>
-  <text x="668.6" y="279.9" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="668.6" dy="0">Track II-B: BD3-LM &amp; LLaDA-TTS (Block Streaming)</tspan></text>
-  <text x="442.2" y="303.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="442.2" dy="0">Fixed blocks (B=8-16): bidirectional intra-block (S=4)</tspan><tspan x="442.2" dy="14.7">Inter-block causal KV cache reuse; streams on block 1</tspan><tspan x="442.2" dy="14.7">LLaDA-TTS: freezes left/right context for in-place edit</tspan><tspan x="442.2" dy="14.7">10.24 s TTFA: 455.7 -&gt; 17.2 ms (26.5x faster)</tspan></text>
-  <rect x="581.2" y="404.6" width="174.81" height="18.6" fill="#E7F4EE" rx="4.2" stroke="#1F6F4A" stroke-width="1.05"/>
-  <text x="668.6" y="413.9" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Causal KV / TTFA 17.2 ms</text>
-  <line x1="416.2" y1="348.4" x2="431.2" y2="348.4" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="141.05" y="404.6" width="159.49" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="220.8" y="413.9" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Understanding / No KV</text>
+  <rect x="441.6" y="267.4" width="466.4" height="162" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="442.6" y="268.4" width="464.4" height="23" fill="#E7F4EE" rx="5.5"/>
+  <rect x="442.6" y="285.9" width="464.4" height="5.5" fill="#E7F4EE"/>
+  <line x1="442.6" y1="291.4" x2="907" y2="291.4" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="674.8" y="279.9" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="674.8" dy="0">Track II-B: BD3-LM &amp; LLaDA-TTS (Block Streaming)</tspan></text>
+  <text x="450.6" y="303.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="450.6" dy="0">Fixed blocks (B=8-16): bidirectional intra-block (S=4)</tspan><tspan x="450.6" dy="14.7">Inter-block causal KV cache reuse; streams on block 1</tspan><tspan x="450.6" dy="14.7">LLaDA-TTS: freezes left/right context for in-place edit</tspan><tspan x="450.6" dy="14.7">10.24 s TTFA: 455.7 -&gt; 17.2 ms (26.5x faster)</tspan></text>
+  <rect x="587.4" y="404.6" width="174.81" height="18.6" fill="#E7F4EE" rx="4.2" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="674.8" y="413.9" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Causal KV / TTFA 17.2 ms</text>
+  <line x1="412.6" y1="348.4" x2="439.6" y2="348.4" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
   <rect x="922" y="267.4" width="188" height="162" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.25"/>
   <rect x="923" y="268.4" width="186" height="22" fill="#F0EEF9" rx="5.5"/>
   <text x="1016" y="279.4" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Block-Causal Mask</text>
@@ -138,16 +138,16 @@
   <rect x="18" y="451.4" width="1104" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="30" y="459.9" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
   <text x="46" y="465.4" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
-  <rect x="177.97" y="459.9" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
-  <text x="193.97" y="465.4" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
-  <rect x="312.96" y="459.9" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
-  <text x="328.96" y="465.4" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
-  <rect x="441.45" y="459.9" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
-  <text x="457.45" y="465.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
-  <line x1="554.55" y1="465.4" x2="575.55" y2="465.4" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
-  <text x="580.55" y="465.4" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
-  <line x1="672.59" y1="465.4" x2="693.59" y2="465.4" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <text x="698.59" y="465.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="173.97" y="459.9" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="189.97" y="465.4" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="304.96" y="459.9" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="320.96" y="465.4" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="429.45" y="459.9" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="445.45" y="465.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="538.55" y1="465.4" x2="559.55" y2="465.4" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="564.55" y="465.4" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="652.59" y1="465.4" x2="673.59" y2="465.4" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="678.59" y="465.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
   <rect x="18" y="487.4" width="1104" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
   <rect x="18" y="487.4" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
   <text x="32" y="502.55" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">Selection: pick continuous latents (σ-VAE / 1-step LSD / VoxCPM2 48 kHz) for long-form high-fidelity streaming; pick masked discrete diffusion (BD3-LM B=8-16) for</tspan><tspan x="32" dy="14.9">in-place editing and parallel decoding.</tspan></text>

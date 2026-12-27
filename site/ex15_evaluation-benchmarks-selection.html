@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -347,6 +347,9 @@ window.MathJax = {
 </details>
 <p><a id="cap-15"></a></p>
 <h4 id="h4-cap-15-综合架构设计-capstone-防污染-抗共偏-四层许可合">CAP-15 <code>[综合架构设计 · Capstone]</code>：防污染、抗共偏、四层许可合规的全栈音频评测与选型平台设计</h4>
+<blockquote>
+<p><strong>回溯主章核心原理</strong>：结合 <a href="15_evaluation-benchmarks-selection.html#sec-15-2">第 15 章 §15.2（四条音频评测红线）</a> 与 <a href="15_evaluation-benchmarks-selection.html#sec-15-5">§15.5（开源四层许可证一票否决审计）</a> 完成架构权衡与指标核算。</p>
+</blockquote>
 <p><strong>工程情境</strong>：你需要为一家面向商业落地的语音与全模态团队搭建自动化发版评测与选型闸门平台，同时覆盖三条产品线——<strong>多语种企业会议 ASR</strong>、<strong>商用零样本配音 TTS</strong> 与 <strong>实时全双工客服 Agent</strong>。平台必须从数据入库、自动指标与盲听裁判、四层开源许可 CI 扫描到三维帕累托选型实现全流程可审计闭环。</p>
 <p><strong>设计交付要求</strong>：
 1. 设计测试集入库安检流水线：覆盖五类评测污染排查、说话人/设备/站点<strong>三隔离划分</strong>与<strong>类内正交去混杂投影</strong> $\mathbf{P}_\perp$，并规定音频对比组的共享导出增益纪律；
@@ -406,7 +409,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex14_streaming-serving-edge.html">← 习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="ex16_safety-watermarking-privacy.html">习题册 · 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

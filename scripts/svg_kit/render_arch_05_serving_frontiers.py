@@ -486,7 +486,7 @@ def build_arch25_serving(lang: str = "zh") -> tuple[str, ArchSvgCanvas]:
         T("范式 A · 跨卡三池物理隔离（vLLM-Omni / SGLang-Omni / TRT-LLM）", "Paradigm A: Cross-GPU Three-Pool Disaggregation (vLLM-Omni / SGLang-Omni / TRT-LLM)"),
         role="backbone",
         lang=lang,
-        right_badge=T("多机百亿并发 / 35–50 路 FP8", "Multi-GPU Fleet / 35-50 FP8"),
+        right_badge=T("多机百亿并发 / 35–50 路 FP8", "Multi-GPU Fleet / 35-50 streams FP8"),
         right_badge_role="backbone",
     )
     cx = PAD_X + 12.0
@@ -643,11 +643,11 @@ def build_arch25_serving(lang: str = "zh") -> tuple[str, ArchSvgCanvas]:
     bar_w = AVAIL_W - 24.0
     bar_h = budget_h - 31.0
     segs = [
-        (25, "input", T("接入/分块 25 ms", "Ingress 25 ms")),
-        (55, "encode", T("Encoder+Prefill 55 ms", "Enc+Prefill 55 ms")),
-        (45, "backbone", T("Thinker 首步 45 ms", "Thinker 45 ms")),
-        (55, "decode", T("Talker+Vocoder 55 ms", "Talker+Voc 55 ms")),
-        (20, "output", T("缓冲 20 ms", "Buf 20 ms")),
+        (48, "input", T("接入/SFU 48 ms", "Ingress/SFU 48 ms")),
+        (28, "encode", T("Encoder 28 ms", "Encoder 28 ms")),
+        (38, "backbone", T("Thinker 38 ms", "Thinker 38 ms")),
+        (50, "decode", T("Talker+Voc 50 ms", "Talker+Voc 50 ms")),
+        (36, "output", T("网络/抖动缓冲 36 ms", "Net/JB 36 ms")),
     ]
     sx = bar_x
     for ms, srole, slbl in segs:
@@ -871,7 +871,7 @@ def build_arch27_continuous_diffusion(lang: str = "zh") -> tuple[str, ArchSvgCan
         "Paradigm F Map: Tokenizer-Free Continuous Latent AR vs. Masked Discrete Diffusion",
     )
     subtitle = T(
-        "上栏：打破 RVQ 量化瓶的四条连续潜空间流派；下栏：全句并行解蔽理解与块间因果 KV 复用流式扩散",
+        "上栏：打破 RVQ 量化瓶颈的四条连续潜空间流派；下栏：全句并行解蔽理解与块间因果 KV 复用流式扩散",
         "Top: four continuous-latent AR families removing RVQ loss; Bottom: full-sequence masked understanding & block-causal KV streaming diffusion",
     )
     footer = T(
@@ -932,9 +932,10 @@ def build_arch27_continuous_diffusion(lang: str = "zh") -> tuple[str, ArchSvgCan
 
     # Bottom panel: 2 subsystems + compact 6x6 block-causal attention mask diagram on the far right
     mask_w = 188.0
-    gap_b = 18.0
-    b_left_w = (in_w - mask_w - 2.0 * gap_b) * 0.45
-    b_mid_w = (in_w - mask_w - 2.0 * gap_b) * 0.55
+    gap_b_arrow = 30.0
+    gap_b_mask = 14.0
+    b_left_w = (in_w - mask_w - gap_b_arrow - gap_b_mask) * 0.45
+    b_mid_w = (in_w - mask_w - gap_b_arrow - gap_b_mask) * 0.55
 
     p_diffa = _plan_card(
         T("路线 II-A · DIFFA-2（理解与全句解蔽）", "Track II-A: DIFFA-2 (Understanding)"),
@@ -1016,7 +1017,7 @@ def build_arch27_continuous_diffusion(lang: str = "zh") -> tuple[str, ArchSvgCan
         badge=T("理解 / 无 KV 复用", "Understanding / No KV"),
         lang=lang,
     )
-    bx1 = bx0 + b_left_w + gap_b
+    bx1 = bx0 + b_left_w + gap_b_arrow
     box_b = _draw_card(
         canvas,
         bx1,
@@ -1031,7 +1032,7 @@ def build_arch27_continuous_diffusion(lang: str = "zh") -> tuple[str, ArchSvgCan
     draw_bus_arrow(canvas, box_d[2] + 1.0, y_bin + bot_ch / 2.0, box_b[0] - 2.0, y_bin + bot_ch / 2.0, kind="control", routing="straight", lang=lang)
 
     # Mini 6x6 Block-Causal Staircase Attention Mask visual panel
-    mx0 = bx1 + b_mid_w + gap_b
+    mx0 = bx1 + b_mid_w + gap_b_mask
     canvas.rect(mx0, y_bin, mask_w, bot_ch, fill=PALETTE["surface"], stroke=ARCH_PALETTE["backbone"]["stroke"], stroke_width=1.25, rx=6.5)
     canvas.rect(mx0 + 1.0, y_bin + 1.0, mask_w - 2.0, 22.0, fill=ARCH_PALETTE["backbone"]["fill"], stroke="none", rx=5.5)
     canvas.text(

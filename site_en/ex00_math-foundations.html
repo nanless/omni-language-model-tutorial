@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -337,11 +337,21 @@ window.MathJax = {
 </ul>
 </details>
 </details>
+<hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Physical Floor of Audio Digitization</strong>: Sample above twice the highest signal frequency to prevent high-frequency aliasing foldback (Eq. <code>0-1</code>); each extra quantization bit reliably gains <code>6.02 dB</code> of SNR (Eq. <code>0-2</code>), and decibels must always return to the linear power domain before averaging.</li>
+<li><strong>Sequence Compression &amp; Causality Floor</strong>: Log-Mel spectrograms discard phase and compress frequency bands (Eq. <code>0-9</code>), forming an irreversible one-way map; streaming convolutions left-pad only, and causal attention adds $-\infty$ before Softmax to mask future steps (Eqs. <code>0-10</code>, <code>0-11</code>), because a wide historical receptive field never requires future lookahead latency.</li>
+<li><strong>Two Levers for Long-Audio VRAM Savings</strong>: Lowering the frame rate together with Grouped-Query Attention (GQA) cuts one-hour KV cache VRAM by <code>16×</code>; 1-D Rotary Position Embedding (RoPE) makes attention dot products depend solely on relative distance $n - m$ (Eq. <code>0-12</code>).</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: Carry these three mathematical rulers into <strong><a href="01_problem-definition.html">Chapter 1: From Waveforms to Omni-Modal Intelligence</a></strong> to distinguish the five speech system classes at a glance and quantify the 6,000× rate mismatch, six architectural paradigms, and the Voice Tax.</p>
+</blockquote>
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="00_math-foundations.html">← Back to Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="ex01_problem-definition.html">Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

@@ -40,7 +40,7 @@
   <rect x="213" y="105.5" width="109.84" height="5" fill="#FAF8F3"/>
   <line x1="213" y1="110.5" x2="322.84" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
   <text x="267.92" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="267.92" dy="0">梅尔频谱输入</tspan></text>
-  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">80/100 维对数梅</tspan><tspan x="219.5" dy="14.07">尔</tspan></text>
+  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">80/100 维对数</tspan><tspan x="219.5" dy="14.07">梅尔</tspan></text>
   <rect x="351.84" y="86.5" width="178.53" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
   <rect x="352.84" y="87.5" width="176.53" height="23" fill="#E6F4F5" rx="5"/>
   <rect x="352.84" y="105.5" width="176.53" height="5" fill="#E6F4F5"/>
@@ -77,7 +77,7 @@
   <rect x="213" y="204.5" width="149.8" height="5" fill="#FAF8F3"/>
   <line x1="213" y1="209.5" x2="362.8" y2="209.5" stroke="#CFC8BA" stroke-width="0.85"/>
   <text x="287.9" y="198" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="287.9" dy="0">Mel / EnCodec 潜态</tspan></text>
-  <text x="219.5" y="220.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">定帧率输入，无时域拉</tspan><tspan x="219.5" dy="14.07">长</tspan></text>
+  <text x="219.5" y="220.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">定帧率输入，无时域</tspan><tspan x="219.5" dy="14.07">拉长</tspan></text>
   <rect x="391.8" y="185.5" width="171.61" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
   <rect x="392.8" y="186.5" width="169.61" height="23" fill="#F0EEF9" rx="5"/>
   <rect x="392.8" y="204.5" width="169.61" height="5" fill="#F0EEF9"/>
@@ -114,7 +114,7 @@
   <rect x="213" y="303.5" width="132.02" height="5" fill="#FAF8F3"/>
   <line x1="213" y1="308.5" x2="345.02" y2="308.5" stroke="#CFC8BA" stroke-width="0.85"/>
   <text x="279.01" y="297" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="279.01" dy="0">OT-CFM 梅尔特征</tspan></text>
-  <text x="219.5" y="319.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">流匹配生成条件声学</tspan><tspan x="219.5" dy="14.07">谱</tspan></text>
+  <text x="219.5" y="319.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">流匹配生成条件声</tspan><tspan x="219.5" dy="14.07">学谱</tspan></text>
   <rect x="374.02" y="284.5" width="169.73" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
   <rect x="375.02" y="285.5" width="167.73" height="23" fill="#E6F4F5" rx="5"/>
   <rect x="375.02" y="303.5" width="167.73" height="5" fill="#E6F4F5"/>
@@ -163,13 +163,13 @@
   <rect x="589.36" y="406.25" width="161.33" height="5" fill="#FDF3E2"/>
   <line x1="589.36" y1="411.25" x2="750.7" y2="411.25" stroke="#E5BE84" stroke-width="0.85"/>
   <text x="670.03" y="399.75" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="670.03" dy="0">单步 1920x 因果解码</tspan></text>
-  <text x="595.86" y="422" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="595.86" dy="0">跳过 Mel 扩散与 OLA 窗</tspan><tspan x="595.86" dy="14.07">口</tspan></text>
+  <text x="595.86" y="422" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="595.86" dy="0">跳过 Mel 扩散与 OLA</tspan><tspan x="595.86" dy="14.07">窗口</tspan></text>
   <rect x="779.7" y="387.25" width="146.3" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
   <rect x="780.7" y="388.25" width="144.3" height="23" fill="#E7F4EE" rx="5"/>
   <rect x="780.7" y="406.25" width="144.3" height="5" fill="#E7F4EE"/>
   <line x1="780.7" y1="411.25" x2="925" y2="411.25" stroke="#92CCB1" stroke-width="0.85"/>
   <text x="852.85" y="399.75" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="852.85" dy="0">24 kHz 流式直出</tspan></text>
-  <text x="787.2" y="422" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="787.2" dy="0">单码帧 80 ms 即出首</tspan><tspan x="787.2" dy="14.07">包</tspan></text>
+  <text x="787.2" y="422" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="787.2" dy="0">单码帧 80 ms 即出</tspan><tspan x="787.2" dy="14.07">首包</tspan></text>
   <line x1="357.19" y1="420.75" x2="382.19" y2="420.75" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="561.36" y1="420.75" x2="586.36" y2="420.75" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="752.7" y1="420.75" x2="777.7" y2="420.75" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>

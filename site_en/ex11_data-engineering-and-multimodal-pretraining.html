@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -308,11 +308,20 @@ window.MathJax = {
 </ul>
 </details>
 <blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Escape the 100× Audio-Only Cold-Start Scaling Tax</strong>: Initialize from a pretrained text backbone, pair low-frame-rate semantic codebooks, and add cross-modal forward-KL distillation to bring compute efficiency back to text-scale economics.</li>
+<li><strong>Gate Ingestion on Four-Layer Licensing, the <code>3.0</code> Quality Knee &amp; Two-Tier Decontamination</strong>: Enforce <code>L1 code / L2 teacher weights / L3 raw audio / L4 consent</code> per shard; keep main <code>DNSMOS</code> near <code>3.0</code> so emotional paralinguistics survive; pair acoustic MinHash LSH with speaker-disjoint splits, and retain <code>25%–50%</code> human anchors in synthetic mixes to block prosody collapse.</li>
+<li><strong>Joint Training Relies on <code>varlen</code> Packing, Balanced Loss &amp; 50% Text Replay</strong>: Sequential shards plus <code>cu_seqlens</code> zero-pad packing eliminate ~70% padding waste; set $\gamma = 0.5$ to stop video token flooding, tune $T_{\mathrm{mix}} \in [1.5, 3.0]$ for scarce pools, and hold <code>45%–55%</code> pure-text replay during Stage-2 unfreezing (or freeze with MoLoRA).</li>
+</ol>
 <p><strong>Handbook Bridges and Next-Chapter Navigation</strong>: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and <code>ms-swift</code> LoRA execution, proceed to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a></strong>; consult the <strong><a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html#sec-1">HB-06 §1</a></strong> for the 88-corpus ledger and <strong><a href="research/03_training_sft_and_rl_recipes.html#sec-4">HB-03 §4</a></strong> for distributed curation scripts. Next, move into <strong><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization</a></strong>, followed by <strong><a href="13_audio-reinforcement-learning.html">Chapter 13</a></strong> on online audio reinforcement learning and full-duplex <code>DuplexPO</code>.</p>
 </blockquote>
 <hr />
 <p><a id="cap-11"></a></p>
 <h3 id="h3-cap-11-system-design-1m-hour-multimo">CAP-11: <code>[System Design]</code> 1M-Hour Multimodal Curation, Decontamination &amp; Lhotse Pretraining Pipeline</h3>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-3">Chapter 11 §11.3 Curation Funnel &amp; Packing</a> and <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-5">§11.5 Four-Modality Pretraining &amp; Mixing</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Scenario &amp; Hard Constraints</strong>: Your team acquired <code>1M hours</code> of multilingual web podcasts, BGM-backed speech, and dual-speaker short videos mixing <code>CC-BY-4.0</code> and <code>CC-BY-NC-4.0</code> sources. Starting from an existing 7B text backbone, design a commercially clean omni pretraining pipeline with four hard gates: zero non-commercial taint, quantified clean-hour yield, preserved emotional paralinguistics, and protected text reasoning with zero cross-clip bleed or eval leakage.</p>
 <p><strong>Deliverables</strong>:
 1. <strong>Four-Layer License Gate &amp; Dual-Track Curation</strong>: Define automated <code>L1–L4</code> CI manifest fields (reference <a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06 §3</a>), estimate net clean hours after <code>S1–S6</code> curation plus <code>S7</code> dedup on <code>1M h</code>, and set separate <code>DNSMOS</code> thresholds for general and expressive tracks.
@@ -371,7 +380,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex10_voice-agent-engineering.html">← Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="ex12_multimodal-sft-and-preference.html">Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

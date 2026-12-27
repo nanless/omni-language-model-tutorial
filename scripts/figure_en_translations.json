@@ -3399,7 +3399,7 @@
     "观测故障症状": "Observed symptom",
     "视 #512": "Vid #512",
     "视 $p_t = 25$": "Vid $p_t = 25$",
-    "视觉\n1 fps\nSigLIP": "Vision\n1 fps\nSigLIP",
+    "视觉\n1 fps\nSigLIP2": "Vision\n1 fps\nSigLIP2",
     "视觉\n状态变化": "Vision\nupdate",
     "视觉 0–2 s\n$p_t \\in [0, 50)$": "Vision 0–2 s\n$p_t \\in [0, 50)$",
     "视觉 2–4 s\n$p_t \\in [50, 100)$": "Vision 2–4 s\n$p_t \\in [50, 100)$",

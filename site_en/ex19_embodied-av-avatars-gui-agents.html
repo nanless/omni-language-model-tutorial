@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -405,6 +405,9 @@ window.MathJax = {
 <hr />
 <p><a id="cap-19"></a></p>
 <h2 id="h2-system-design-capstone-cap-19">System Design Capstone (CAP-19)</h2>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="19_embodied-av-avatars-gui-agents.html#sec-19-2">Chapter 19 §19.2 Talking Avatars &amp; Lip-Sync Windows</a> and <a href="19_embodied-av-avatars-gui-agents.html#sec-19-5">§19.5 Embodied E-Stop Bypass Architecture</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <h3 id="h3-scenario-system-objectives-continuin">Scenario &amp; System Objectives (Continuing Case-09)</h3>
 <p>Design an end-to-end <strong>dual-track embodied audiovisual interaction system</strong> for a noisy factory-floor service station. The front-end must handle industrial machinery noise and competing talkers; the interaction track drives a real-time <code>90 Hz</code> talking avatar for spoken Q&A; and the actuation track interfaces with a collaborative robot arm cruising at $v_0 = 1.0\ \mathrm{m/s}$ with maximum braking deceleration $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ and a human-robot safety clearance red line of $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$. Deliver a production-ready architecture specification satisfying four hard constraints:</p>
 <ol>
@@ -452,11 +455,21 @@ window.MathJax = {
 </table></div>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Anchor Multi-Clock Systems to the Audio Master Clock as the Sole PTS Origin</strong>: Talking avatars hold lip-sync residuals inside the <code>[-60, +40] ms</code> EBU R37 close-up window via hold buffering, eliminate minute-scale drift with dual-anchor time anchoring, and suppress barge-in twitching with <code>120 ms</code> raised-cosine damping.</li>
+<li><strong>Screen-Watching &amp; GUI Agents Control Cost via Throttling &amp; Safety via Confirmation Gates</strong>: Adaptive sampling (<code>1.0 / 0.3 FPS</code>) with drop-oldest queues bounds visual token bills, while production execution enforces DOM/accessibility-first actions, in-flight rollback, and spoken hard confirmation before high-risk writes.</li>
+<li><strong>Never Delegate Embodied Safety Loops to Cloud LLMs or Action Chunks</strong>: Contact transients above <code>2 kHz</code> cover visual-occlusion blind spots, and life-safety emergency stops must run over a <code>&lt; 100 ms</code> local hardware bypass (layered with multimodal gasp/recoil preemption) so 1-second action chunks never cause physical collisions.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: After physical-space avatars and embodied interaction, move to the final main-text frontier chapter, <strong><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a></strong>, to see what physical laws govern speech foundation models once we leave the assumption of fluent, healthy adult airborne speech.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex18_spatial-array-enhancement-bridge.html">← Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

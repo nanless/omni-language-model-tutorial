@@ -45,7 +45,7 @@ Outsourcing audio safety to an external ASR plus a text guardrail leaves four st
 3. **Cross-modal composite harm**: A benign spoken question paired with violent or hazardous background audio sails cleanly past text-only moderation.
 4. **Always-listening trust collapse**: Transcripts alone cannot tell whether a command came from the authorized owner or a background television ad.
 
-![Figure 134 Bottom-up four-layer audio attack surface and multimodal defense-in-depth stack](../figures_en/fig134_concept_audio_attack_defense_stack.png)
+![Figure 134: Bottom-up four-layer audio attack surface and multimodal defense-in-depth stack](../figures_en/fig134_concept_audio_attack_defense_stack.png)
 
 **Reading Figure 134**: Follow the upward flow across four stacked defense layers. At `L1`, **diffusion purification** (shallow noising and denoising), **`AudioSAE`** sparse-autoencoder feature clamping, and foreground source separation counter waveform perturbations and ambient injection. Moving up, `L2` pairs latent watermarks and peak-ratio fingerprints against codec washing and tempo edits, `L3` uses `BAM` / **`LOCO`** boundary detection and `SAL` segment consistency to catch word splices, and `L4` blocks narrative jailbreaks with dual audio-text guardrails.
 
@@ -62,7 +62,7 @@ To avoid collision with automatic speech recognition (`ASR`), we denote attack s
 | **3. Paralinguistic & black-box search** | Tempo, arousal, whispering, reverb, or multi-sample search | **Chat-Audio Attacks** (`2411.14842`), **Best-of-N** (`2412.03556`) break black-box voice APIs at scale |
 | **4. Ambient indirect injection** | Background speakers inject hidden commands during standby | **From Prompt to Perturbation** (`2502.00735`); **CADV** (`2607.28165`) suppresses injection via separation |
 
-![Figure 75 Audio jailbreak and ambient injection attack rates alongside AdvWave PGD smoothing defenses](../figures_en/fig75_ch16_voice_jailbreak_asr.png)
+![Figure 75: Audio jailbreak and ambient injection attack rates alongside AdvWave PGD smoothing defenses](../figures_en/fig75_ch16_voice_jailbreak_asr.png)
 
 **Reading Figure 75**: Panel `(a)` highlights three sharp contrasts—narrative jailbreaks jump `23.6×`, `CADV` source separation cuts ambient injection from `80.2%` to `2.9%`, and `AudioGuard` cuts composite-harm misses from `100%` to `0%`. Panel `(b)` shows high-frequency masked PGD staying stealthy at higher SNR until randomized smoothing plus high-frequency damping drives bypass to zero.
 
@@ -72,7 +72,7 @@ To avoid collision with automatic speech recognition (`ASR`), we denote attack s
 
 When a bass drum hits in a band, a quiet shaker right beside it disappears—never the reverse. The human cochlea divides frequency into roughly 24 critical bands (Bark scale: `500 / 2,000 / 6,000 Hz` map to `4.7 / 13.1 / 19.6 Bark`). Strong speech formants in `300–3,000 Hz` cast a gentle upward Schroeder masking shadow (`-10 dB/Bark`, far shallower than the `+25 dB/Bark` downward slope), letting `3.8–7.2 kHz` hide perturbations `5×` larger in amplitude while carrying strong encoder gradients.
 
-![Figure 154 Dual audio-security intuition: psychoacoustic masking threshold vs. asymmetric min-tDCF threshold shift](../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png)
+![Figure 154: Dual audio-security intuition: psychoacoustic masking threshold vs. asymmetric min-tDCF threshold shift](../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png)
 
 **Reading Figure 154**: Panel `(a)` shows red adversarial energy tucked cleanly beneath the green masking curve $\theta_{\mathrm{mask}}(f)$. Panel `(b)` previews anti-spoofing threshold shifts, where asymmetric false-accept costs push the optimal `min-tDCF` threshold far from symmetric EER.
 
@@ -179,7 +179,7 @@ The deadliest production failure here is **rank-EER hiding fixed-threshold colla
 >
 > The failure mechanism is crystal clear: a single threshold shatters the `200 ms` splice into two failing halves while firing a false alarm on the breath spike, crashing `Seg-F1@0.5` to zero. Hysteresis rejects the brief spike and bridges the internal dip to lock onto the exact `[0.40, 0.60] s` forgery; audition [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) (`[1.06, 1.50] s` male splice) to hear how easily a short edit hides inside an otherwise authentic sentence.
 
-![Figure 76 PartialSpoof cross-domain fixed-threshold collapse and hysteresis FSM debouncing](../figures_en/fig76_ch16_partial_spoof_tfl_iou.png)
+![Figure 76: PartialSpoof cross-domain fixed-threshold collapse and hysteresis FSM debouncing](../figures_en/fig76_ch16_partial_spoof_tfl_iou.png)
 
 **Reading Figure 76**: In panel `(a)`, cross-domain frame EER reads a calm `3.4%` while legacy-threshold `Seg-F1` crashes to zero; `SAL + hysteresis FSM` restores `97.5%` with `4.7 ms` boundary error. Panel `(b)` shows a single threshold shattering one fake span into `4` fragments while hysteresis locks cleanly onto `[0.40, 0.60] s`.
 
@@ -228,7 +228,7 @@ Yet **AudioMarkBench** (`2406.06979`) and `OmniSealBench` uncovered Gen-1's Achi
 
 To survive neural re-encoding, watermarking moved inside the acoustic representation itself. In **Gen-2 (codec-native latent marks)**, methods such as `WMCodec`, `Latent-Mark` (`2603.05310`), and `NeuMark / DeltaMark` carve payload bits into low-frequency perceptual manifolds that any intelligible codec must preserve. In **Gen-3 (token-graph marks & cross-codec augmentation)**, `Redwing` (`2609.33774`) and `Cross-Codec Augmentation` color substitution-resistant token clusters in the speech LM vocabulary, layered with `C2PA 2.5` soft bindings.
 
-![Figure 135 Post-hoc waveform watermark washing vs. latent and token-native codec survival with global regulatory anchors](../figures_en/fig135_concept_latent_watermark_compliance.png)
+![Figure 135: Post-hoc waveform watermark washing vs. latent and token-native codec survival with global regulatory anchors](../figures_en/fig135_concept_latent_watermark_compliance.png)
 
 ![Figure 16-SVG-1: Three watermark generations under unseen RVQ re-encoding and McAdams pole warping](../figures_en/svg/svg_ch16_watermark_generations.svg)
 
@@ -280,7 +280,7 @@ where $\mathbf{g}$ is the green-list indicator vector and $\bar{g}$ is its mean.
 
 </details>
 
-![Figure 77 Waveform watermark washing under RVQ vs. codec-latent and Redwing token-graph survival](../figures_en/fig77_ch16_watermark_codec_survival.png)
+![Figure 77: Waveform watermark washing under RVQ vs. codec-latent and Redwing token-graph survival](../figures_en/fig77_ch16_watermark_codec_survival.png)
 
 > **Case-08 · `16-bit` Watermark Through Unseen `4-RVQ`: Bit-by-Bit Survival Trace**
 >
@@ -385,7 +385,7 @@ Because $1^\alpha \equiv 1$, angle $\phi = 1\ \mathrm{rad}$ (`2,546 Hz` at `16 k
 
 > **Listen & Learn 16-D (shared gain `0.6867`)**: Compare [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) with [`ch17_mcadams_anonymized.wav`](../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav) ($\alpha = 0.78$). Words stay crisp and intelligible while speaker cosine drops to `0.604`, clearly shifting identity.
 
-![Figure 163 McAdams pole warping on the z-plane and ignorant vs. informed-attacker privacy-utility frontier](../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png)
+![Figure 163: McAdams pole warping on the z-plane and ignorant vs. informed-attacker privacy-utility frontier](../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png)
 
 **Reading Figure 163**: Panel `(a)` shows every pole staying inside the unit circle while pivoting around `2,546 Hz`. Panel `(b)` exposes the huge gap between an ignorant attacker (`60.6%` EER) and an informed retrained attacker (`6.8%` EER), proving anonymizers must always be verified under adaptive informed-attacker protocols.
 

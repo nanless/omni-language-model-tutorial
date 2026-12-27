@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -98,7 +98,7 @@ window.MathJax = {
 <li><a href="#sec-4-4-4">4.4.4 Cocktail-Party Target Speaker Extraction (TSE / PSE / AV-TSE) &amp; Anti-Hallucination</a></li>
 <li><a href="#sec-4-5">4.5 Failure-Boundary Ledger &amp; Workbook</a></li>
 <li><a href="#sec-4-5-1">4.5.1 Chapter Failure-Boundary Ledger</a></li>
-<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E04-01–E04-20, 20 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E04-01–E04-20, 20 Exercises, including CAP-04)</a></li>
 <li><a href="#h2-further-reading-core-references">Further Reading &amp; Core References</a></li>
 </ul>
 </li>
@@ -937,12 +937,12 @@ $$</p>
 <blockquote>
 <p><strong>Baton → Chapter 5</strong>: We have now completed the full single-stream listening stack—from the 5-frame <code>"book"</code> blank puzzle to flicker-free post-ASR text and hallucination-proof cocktail-party speaker extraction. Transcription is a many-to-one mapping that collapses acoustic variety into one text string; our next milestone flips the arrow completely. <a href="05_tts-speech-generation.html">Chapter 5 · Speech Synthesis, Zero-Shot Cloning, Flow Matching &amp; Conversational TTS</a> tackles the expressive one-to-many inverse problem—turning plain text plus a 3-second prompt into natural, low-latency, non-skipping human speech, paired with a Pre-TTS text layer strictly inverse to this chapter's post-ASR guardrails.</p>
 </blockquote>
-<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E04-01–E04-20, 20 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toys-standalone-workb">Hands-On Micro-Toys &amp; Standalone Workbook (E04-01–E04-20, 20 Exercises, including CAP-04)</h3>
 <blockquote>
-<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>20 zero-GPU exercises (<code>E04-01–E04-20</code>)</strong> live in Volume III.</p>
+<p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>20 zero-GPU exercises (<code>E04-01–E04-20</code>)</strong> and the standalone system design capstone <strong><code>CAP-04</code></strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible Collapse Micro-Toy (<code>toy04</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 04</code> to compare CTC greedy collapse against forward-DP marginalization and silence repetition hallucinations (supports <code>--in your_voice.wav</code> and <code>--student</code>).</li>
-<li><strong>Open full workbook &amp; solutions</strong>: <a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence Workbook (20 exercises)</a></li>
+<li><strong>Open full workbook &amp; solutions</strong>: <a href="ex04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence Workbook (20 exercises, including CAP-04)</a> · <a href="ex04_asr-translation-speaker.html#cap-04">CAP-04 System Design Capstone</a></li>
 <li><strong>Verify student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E04-01</code> or <code>check ch04</code></li>
 </ul>
 </blockquote>
@@ -958,7 +958,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

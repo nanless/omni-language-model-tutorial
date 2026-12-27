@@ -47,10 +47,10 @@ To hear conversational dead air and four more production failure modes right awa
 
 | Homepage Failure Contrast | Where to Listen | Broken Sound vs. Fixed Sound | Theory Chapter |
 |---|---|---|---|
-| **Case 01 · Hard-Cut Chunk Clicks** | Every `0.16 s` chunk seam | Sharp rhythmic *"tick, tick"* pops at boundaries (`16 ms` Hann OLA cuts jump amplitude `27.2×`) | [Ch. 3 §3.5.3](03_neural-codecs-tokenizers.md#sec-3-5-3) |
-| **Case 02 · Backchannel vs. Barge-In** | Headphones: left-ear user *"uh-huh"* vs. real cut-in | Good system holds dual stream on *"uh-huh"* and yields in `150 ms` on barge-in; bad system stutters on every *"uh-huh"* | [Ch. 9](09_full-duplex-dialogue.md) |
-| **Case 03 · Coarse Vocoder Quantization** | Vowel tails and sibilants | Full `INT4` adds constant high-frequency metallic buzz (mixed precision recovers `+27.3 dB`) | [Ch. 14](14_streaming-serving-edge.md) |
-| **Case 04 · Flattened Lexical Tones** | Four consecutive `/ma/` syllables | Pitch contour collapses to a flat line, blurring four distinct Mandarin words into one robotic syllable | [Ch. 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) |
+| **Clip 1 · Hard-Cut Chunk Clicks** | Every `0.16 s` chunk seam | Sharp rhythmic *"tick, tick"* pops at boundaries (`16 ms` Hann OLA cuts jump amplitude `27.2×`) | [Ch. 3 §3.5.3](03_neural-codecs-tokenizers.md#sec-3-5-3) |
+| **Clip 2 · Backchannel vs. Barge-In** | Headphones: left-ear user *"uh-huh"* vs. real cut-in | Good system holds dual stream on *"uh-huh"* and yields in `150 ms` on barge-in; bad system stutters on every *"uh-huh"* | [Ch. 9](09_full-duplex-dialogue.md) |
+| **Clip 3 · Coarse Vocoder Quantization** | Vowel tails and sibilants | Full `INT4` adds constant high-frequency metallic buzz (mixed precision recovers `+27.3 dB`) | [Ch. 14](14_streaming-serving-edge.md) |
+| **Clip 4 · Flattened Lexical Tones** | Four consecutive `/ma/` syllables | Pitch contour collapses to a flat line, blurring four distinct Mandarin words into one robotic syllable | [Ch. 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) |
 
 > **Three Recurring Acronyms in Plain English**:
 >

@@ -2919,8 +2919,8 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
     from scripts.asr_plot_data import INPUTS, points
     asr_entries = points(snap_root)
     asr_offsets = {
-        "Canary-Qwen-2.5B": (-32, -36),
-        "Granite-Speech-3.3-8B": (-92, -40),
+        "Canary-Qwen-2.5B": (4, -38),
+        "Granite-Speech-3.3-8B": (-92, -44),
         "Phi 4 Multimodal Instruct": (14, 18),
         "Parakeet-TDT v2": (-42, -38),
         "Parakeet-TDT v3": (-118, 22),
@@ -2952,8 +2952,8 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
                  if e["mmau_pct"] is not None and e["voicebench"] is not None]
     u_offsets = {
         "Qwen3.5-Omni-Plus": (-134, 4),
-        "Gemini 3.1 Pro (Preview)": (-8, 16),
-        "Qwen3.5-Omni-Flash": (-26, -24),
+        "Gemini 3.1 Pro (Preview)": (-8, 18),
+        "Qwen3.5-Omni-Flash": (14, -3),
         "Qwen3-Omni-30B-A3B-Thinking": (-146, 6),
         "Gemini 2.5 Pro": (-76, 18),
         "Fun-Audio-Chat-30B-A3B": (12, -14),
@@ -2982,7 +2982,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
     ax.scatter([], [], marker="o", s=74, color=PALETTE["teal"], edgecolor="#111111", label="开源权重模型")
     ax.scatter([], [], marker="D", s=74, color=PALETTE["rust"], edgecolor="#111111", label="闭源商业旗舰 API")
     add_better_corner(ax, "up-right", "↗ 右上更优")
-    ax.set_xlim(60.5, 90.0)
+    ax.set_xlim(60.5, 92.2)
     ax.set_ylim(71.5, 98.0)
     ax.set_xlabel("MMAU 音频理解准确率（%，越右越强）")
     ax.set_ylabel("VoiceBench 口语交互综合分（0–100，越上越强）")
@@ -3046,7 +3046,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
         "Mimi (16-cb)": (14, 6),
         "Mimi (8-cb, Moshi default)": (12, -10),
         "Mimi (6-cb)": (12, -12),
-        "FireRedTTS-2 Tokenizer": (-90, -14),
+        "FireRedTTS-2 Tokenizer": (-26, -28),
         "X-Codec2 (FSQ 65536)": (-12, -30),
         "DualCodec 12.5Hz (6-cb)": (-74, 12),
         "BigCodec (159M)": (-30, 26),

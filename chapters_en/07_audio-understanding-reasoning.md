@@ -322,9 +322,9 @@ Here $T_a$ denotes audio prefix key count, $s$ is the decode step, $\Delta_{\mat
 | `150` | `9.0` | `1,354` | `12.9%` | `35.9%` |
 | **`500`** | **`36.6`** | **`18,299`** | **`1.1%`** | **`13.8%`** |
 
-![Figure 7-SVG: Long-CoT audio attention dilution versus mean-pooling temporal order blindness](../figures_en/svg/svg_ch07_attn_dilution.svg)
+![Figure 7-SVG-1: Long-CoT audio attention dilution versus mean-pooling temporal order blindness](../figures_en/svg/svg_ch07_attn_dilution.svg)
 
-Figure 7-SVG contrasts exponential self-echo collapse (red), echo-free decay (dashed orange), and the ATT grounding floor (green $\ge 45\%$) on the left, while mirroring Eq. `(7-4)`'s order blindness ("laugh-then-scold" vs. "scold-then-laugh") on the right.
+Figure 7-SVG-1 contrasts exponential self-echo collapse (red), echo-free decay (dashed orange), and the ATT grounding floor (green $\ge 45\%$) on the left, while mirroring Eq. `(7-4)`'s order blindness ("laugh-then-scold" vs. "scold-then-laugh") on the right.
 
 Blending acoustic grounding $g(L_{\mathrm{cot}})$ with diminishing reasoning gain $p_{\mathrm{ideal}}(L_{\mathrm{cot}}) = p_0 + \Delta p_{\mathrm{reason}}(1 - e^{-L_{\mathrm{cot}}/L_0})$ against text-only guessing $p_{\mathrm{surr}} < p_0$ yields expected accuracy ($p_0=0.58,\; \Delta p_{\mathrm{reason}}=0.34,\; L_0=45,\; p_{\mathrm{surr}}=0.42$, `E07-11`):
 
@@ -513,7 +513,7 @@ In `E07-16`, $\gamma = 1.15$ cuts hallucination firing by `95%` with zero clean-
 > To keep the main text focused on core principles without spoiling answers inline, all **16 zero-GPU exercises (`E07-01 – E07-16`)** and the standalone system design capstone **`CAP-07`** live in Volume III.
 >
 - **10-Second Audible-Collapse Micro-Toy (`toy13`)**: Run `.venv/bin/python scripts/omni_lab.py toy 13` to hear identical wording (*"Oh great, you really nailed it!"*) flip from text-only Audio-Blind failure to accurate sarcasm detection using pitch $f_0$, pause ratio, and 4–8 kHz breathiness ratio (supports `--in your_voice.wav` and `--student` check for `E07-01`).
-- **Open full workbook & step-by-step solutions**: [Chapter 7: General Audio Understanding, Paralinguistics, Acoustic Reasoning & Mechanistic Interpretability Workbook (16 exercises + CAP-07)](../exercises_en/ex07_audio-understanding-reasoning.md)
+- **Open full workbook & step-by-step solutions**: [Chapter 7: General Audio Understanding, Paralinguistics, Acoustic Reasoning & Mechanistic Interpretability Workbook (16 exercises, including CAP-07)](../exercises_en/ex07_audio-understanding-reasoning.md) · [CAP-07 System Design Capstone](../exercises_en/ex07_audio-understanding-reasoning.md#cap-07)
 - **Check student implementation**: `.venv/bin/python scripts/omni_lab.py check E07-01` or `check ch07`
 
 ## Primary Sources & Further Reading

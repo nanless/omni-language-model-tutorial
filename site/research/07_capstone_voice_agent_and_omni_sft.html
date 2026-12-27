@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -280,7 +280,8 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合两座离线浏览器实验台建立直觉：</p>
-<pre><code class="language-bash"># 运行全部 4 营 20 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
+<pre><code class="language-bash"># 运行全部 4 营 20 项冒烟测试（推荐统一入口 omni_lab.py；也可直接用根 .venv unittest 或隔离环境 pytest）
+.venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s workshops -v
 
 # 依次执行 4 营纯 CPU 离线端到端闭环（总耗时 &lt; 5 s，自动读取随仓真实 WAV）
@@ -298,7 +299,7 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-2">2. 四大实战营总控入口与实跑验收</h2>
-<p><a name="ws-01"></a></p>
+<p><a id="ws-01"></a></p>
 <h3 id="sec-2-1">2.1 营 1：亚 400 ms 全双工 Voice Agent 与异步 MCP（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>营 1 采用 100% 商用宽松栈（Pipecat BSD-2-Clause + Silero VAD MIT + Smart-Turn v3 BSD-2-Clause + MCP MIT），聚焦四项通话硬门禁：双声道 V2V <code>p50 &lt;= 320 ms</code> / <code>p95 &lt;= 400 ms</code> / <code>p99 &lt;= 550 ms</code>、打断停播 <code>p95 &lt;= 250 ms</code>、回馈误停 <code>&lt; 5%</code>、独立远端单讲窗 $\mathrm{ERLE} \ge 20\ \mathrm{dB}$ 且前缀缓存命中 <code>&gt;= 80%</code>。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模块文件 / 核心职责与工程契约）"><table>
@@ -327,7 +328,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/run_agent.py"><code>run_agent.py</code></a> / <a href="../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py"><code>test_ws01_smoke.py</code></a></td>
-<td style="text-align: left;">支持 <code>--mode cpu-offline | local-open | cloud-pipecat</code> 三档运行与 5 项冒烟测试</td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline | local-open | cloud-pipecat</code> 三档运行与 6 项冒烟测试</td>
 </tr>
 </tbody>
 </table></div>
@@ -337,7 +338,7 @@ window.MathJax = {
 <li><strong>认识论边界与客户端回声治理</strong>：离线报告严格保留 <code>hardware_playback</code>、<code>human_conversation</code>、<code>assistive_technology</code> 三项为 <code>"unverified"</code>。浏览器实机需按 <a href="04_serving_edge_and_voice_agents.html#sec-7-3">HB-04</a> §7.3 通过 <code>MediaStreamAudioDestinationNode</code> 接隐藏且 <code>muted = false</code> 的 <code>&lt;audio&gt;</code> 修复 Chromium Bug 687574；iOS 设 <code>.playAndRecord</code> + <code>.voiceChat</code> 并前 <code>1.5 s</code> 渐强；蓝牙 HFP 切 8 kHz 时重标定 VAD 底噪。</li>
 <li><strong>Tier 1/2 实时环境升级</strong>：在独立 <code>uv</code> 环境中安装 <code>pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0</code> 与 <code>mcp==1.27.0</code>，配齐 <code>.env</code> 后运行 <code>run_agent.py --mode cloud-pipecat</code> 核对就绪清单。</li>
 </ul>
-<p><a name="ws-02"></a></p>
+<p><a id="ws-02"></a></p>
 <h3 id="sec-2-2">2.2 营 2：编解码听诊、双语 MER 与四红线 CI（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>营 2 把全书“四条音频评测红线”与第五合规门禁落为文件驱动自动化 CI：所有指标先由真实 WAV 声学探针与锁定归一化器计算并落盘 JSON，再交审计器独立读取校验，不使用写死假字典替代实测。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模块文件 / 核心职责与工程契约）"><table>
@@ -362,7 +363,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py"><code>run_eval_suite.py</code></a> / <a href="../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py"><code>test_ws02_smoke.py</code></a></td>
-<td style="text-align: left;">支持 <code>--mode cpu-offline</code> 实测落盘，及 <code>--metrics-json &lt;path&gt;</code> 审计外部评测 JSON</td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline</code> 实测落盘、<code>--metrics-json &lt;path&gt;</code> 审计外部评测 JSON 与 3 项冒烟测试</td>
 </tr>
 </tbody>
 </table></div>
@@ -405,7 +406,7 @@ window.MathJax = {
 <ul>
 <li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：锁定归一化器测得 <code>base_mer = 0.1818</code>（CER <code>0.0465</code> / WER <code>0.3636</code>）降至 <code>sft_mer = 0.0</code>；真实 WAV 探针测得 FP16 基线 <code>SI-SDR = 19.20 dB</code>、$f_0$ <code>6.33 cents</code>、擦音 <code>1.0</code>，Thinker-FP8 + FP16 声码器候选 <code>SI-SDR = 18.30 dB</code>（仅跌 <code>0.90 dB</code>）获 CI 放行；INT4 声码器叠加窄带与 <code>CC-BY-NC-4.0</code> 污染候选 <code>SI-SDR</code> 跌至 <code>13.99 dB</code>、擦音保留跌至 <code>0.238</code>，被红线 4 与第五门禁同时拦下。</li>
 </ul>
-<p><a name="ws-03"></a></p>
+<p><a id="ws-03"></a></p>
 <h3 id="sec-2-3">2.3 营 3：双语音频清洗、防遗忘微型 SFT 与 Talker 回拼（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>营 3 覆盖从真实 WAV 目录清洗、四层许可预检、两阶段 <code>ms-swift</code> LoRA 微调到检查点解析与 Talker 分片回拼的完整链路，并在纯 CPU 上用约 <code>0.1 s</code> 的真实梯度更新复现“0% 文本回放灾难性遗忘 vs 50% 文本回放保分”。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（模块与配置文件 / 核心职责与工程契约）"><table>
@@ -434,7 +435,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py"><code>run_sft_workflow.py</code></a> / <a href="../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py"><code>test_ws03_smoke.py</code></a></td>
-<td style="text-align: left;">支持 <code>--mode cpu-offline | gpu-ms-swift</code> 运行与 4 项冒烟测试</td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline | gpu-ms-swift</code> 运行与 5 项冒烟测试</td>
 </tr>
 </tbody>
 </table></div>
@@ -443,7 +444,7 @@ window.MathJax = {
 <li><strong>离线实测基线（<code>--mode cpu-offline</code>）</strong>：扫描 10 段随仓人声 WAV（末段留作评测泄露锚点，另注入 4 条负向控制探针），输出 <code>kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1</code> 并披露 LSH 漏检探针 <code>missed = [1]</code>；微型 NumPy 实验耗时 <code>103.3 ms</code>，基座纯文本准确率 <code>99.58%</code>，Stage 2 在 <code>rho_txt = 0.0</code> 时音频升至 <code>99.17%</code> 但文本骤降至 <code>52.50%</code>（遗忘 <code>47.08 pp</code>，未过 <code>&lt;= 1.5 pp</code> 门禁），改用 <code>rho_txt = 0.50</code> 后音频达 <code>99.58%</code> 且文本保持 <code>100.0%</code>；<code>resolve_and_stitch.py</code> 拦截未回拼 Thinker 目录并在回拼后校验三塔全绿。</li>
 <li><strong>Tier 1/2 单卡 / 多卡训练命令</strong>：在独立 <code>uv</code> 环境中装齐 <code>torch&gt;=2.5</code>、<code>ms-swift</code>、<code>qwen-omni-utils</code>、<code>deepspeed&gt;=0.15</code>，执行 <code>run_sft_workflow.py --mode gpu-ms-swift</code> 打印完整 <code>ENABLE_AUDIO_OUTPUT=0</code> 两阶段训练、自动解析与 Talker 回拼命令序列。</li>
 </ul>
-<p><a name="ws-04"></a></p>
+<p><a id="ws-04"></a></p>
 <h3 id="sec-2-4">2.4 营 4：流式压测、端侧回退、水印与急停安全门禁（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>营 4 负责上线前的流式容量核算、抗神经编解码洗白水印、反伪造隐私与物理安全急停净空校验，并衔接云端 <code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 与端侧 <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> 回退。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（模块文件 / 核心职责与工程契约）"><table>
@@ -472,7 +473,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py"><code>run_edge_gate.py</code></a> / <a href="../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py"><code>test_ws04_smoke.py</code></a></td>
-<td style="text-align: left;">支持 <code>--mode cpu-offline | onnx-edge | vllm-probe</code> 三档模式与 5 项冒烟测试</td>
+<td style="text-align: left;">支持 <code>--mode cpu-offline | onnx-edge | vllm-probe</code> 三档模式与 6 项冒烟测试</td>
 </tr>
 </tbody>
 </table></div>
@@ -571,7 +572,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 <tr>
 <td style="text-align: left;"><strong>1. 双工拓扑与回滚</strong></td>
 <td style="text-align: left;">缺下游 <code>AssistantTurnAssembler</code> 或重复事件误增代际</td>
-<td style="text-align: left;"><code>ws01</code> 5 项单测全绿、<code>barge_in_generation = 1</code>、旧 MCP 判 <code>superseded</code></td>
+<td style="text-align: left;"><code>ws01</code> 6 项单测全绿、<code>barge_in_generation = 1</code>、旧 MCP 判 <code>superseded</code></td>
 <td style="text-align: left;">实机双声道 <code>v2v_ms p95 &lt;= 400 ms</code>、打断停播 <code>&lt;= 250 ms</code>、回馈误停 <code>&lt; 5%</code></td>
 </tr>
 <tr>
@@ -583,19 +584,19 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 <tr>
 <td style="text-align: left;"><strong>3. 编解码与四红线 CI</strong></td>
 <td style="text-align: left;">CI 直接硬编码假字典，或放行 <code>vocoder_tail_dtype = "INT4"</code></td>
-<td style="text-align: left;">真实 WAV 探针落盘 JSON 驱动 <code>ws02</code> CI，拦截劣化与 NC 污染候选</td>
+<td style="text-align: left;"><code>ws02</code> 3 项单测全绿，真实 WAV 探针落盘 JSON 驱动 CI 拦截劣化与 NC 污染候选</td>
 <td style="text-align: left;">独立留出集双语 <code>MER &lt;= 8.0%</code>、改善 <code>&gt;= 1 pp</code>、同面板盲听 <code>CMOS &gt;= -0.05</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>4. 清洗、回放与回拼</strong></td>
 <td style="text-align: left;">削波缺失、纯文本退化 <code>&gt; 1.5 pp</code> 或未回拼 Talker 即启 <code>--omni</code></td>
-<td style="text-align: left;"><code>ws03</code> 4 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过</td>
+<td style="text-align: left;"><code>ws03</code> 5 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过</td>
 <td style="text-align: left;">真实 500 条音频逐条核实有效期与撤回状态，合并权重三塔通过 <code>vllm serve</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>5. 流式、水印与急停</strong></td>
 <td style="text-align: left;">4-stage RVQ 水印洗白未检出，或语音急停替代硬件按钮</td>
-<td style="text-align: left;"><code>ws04</code> 5 项单测全绿、<code>RTF_hop &lt; 0.70</code>、潜空间水印存活、超净空拦截</td>
+<td style="text-align: left;"><code>ws04</code> 6 项单测全绿、<code>RTF_hop &lt; 0.70</code>、潜空间水印存活、超净空拦截</td>
 <td style="text-align: left;">真实多路并发 Prometheus 监控达标，安全急停保留独立 ISO 13850 硬件回路</td>
 </tr>
 <tr>
@@ -618,7 +619,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
 <li>实战代码总入口：<a href="../../workshops/README.md"><code>workshops/README.md</code></a> 与共享音频解析夹具 <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>；各分营操作手册直达：<a href="../../workshops/01_voice_agent_duplex/README.md">营 1 README</a>、<a href="../../workshops/02_codec_eval_and_redlines/README.md">营 2 README</a>、<a href="../../workshops/03_omni_sft_data_and_lora/README.md">营 3 README</a> 与 <a href="../../workshops/04_streaming_edge_and_safety/README.md">营 4 README</a>。</li>
-<li>同系列研究手册：编解码见 <a href="01_codecs_and_tokenizers.html#sec-1">HB-01</a>、训练与 RL 见 <a href="03_training_sft_and_rl_recipes.html#sec-1">HB-03</a>、Serving 与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html#sec-1">HB-04</a>、练习与 14 枚交互工具见 <a href="05_exercises_audio_and_labs.html#sec-1">HB-05</a>、榜单与四层许可总账见 <a href="06_benchmarks_errata_and_licenses.html#sec-0">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
+<li>同系列研究手册：编解码见 <a href="01_codecs_and_tokenizers.html#sec-1">HB-01</a>、训练与 RL 见 <a href="03_training_sft_and_rl_recipes.html#sec-1">HB-03</a>、Serving 与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html#sec-1">HB-04</a>、练习与 17 枚交互工具见 <a href="05_exercises_audio_and_labs.html#sec-1">HB-05</a>、榜单与四层许可总账见 <a href="06_benchmarks_errata_and_licenses.html#sec-0">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
 <li>核心对应正文：<a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>、<a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>、<a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>、<a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>、<a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>、<a href="../16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a>、<a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a> 与 <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>。</li>
 <li>配套交互实验台与图示：<a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 双工延迟与打断</a>、<a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 量化显存与声码器失真</a>、VAD 施密特滞回 <a href="../../figures/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>、多流 SFT 防遗忘 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>、生成式降噪伪影 <a href="../../figures/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>。</li>
 </ul>
@@ -626,7 +627,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

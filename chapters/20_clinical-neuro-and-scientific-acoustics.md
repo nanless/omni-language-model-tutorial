@@ -304,14 +304,14 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 
 #### Case-12：CWRU 轴承故障希尔伯特包络解调与临床口吃阻塞挂起双轨走查
 
-为何取解析信号的模长就能一步脱掉高频金属共振载波？只需回忆高中三角恒等式 $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$：把带通滤波后的壳体共振写成 $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$，希尔伯特变换把余弦精准平移 $90^\circ$ 得到正交分支 $A(t)\sin(\omega_c t)$，二者取平方和再开根号便得到 $\sqrt{A^2(t)[\cos^2(\omega_c t)+\sin^2(\omega_c t)]} = \lvert A(t) \rvert$，高频载波 $\omega_c$ 瞬间消去，只留下每秒敲击 `107.4` 次的低频包络 $A(t)$。以 CWRU SKF 6205 轴承实测参数（`1,796 RPM ≈ 30 Hz`、9 滚珠、$d_b/D_p \approx 0.2034$，代入式 `20-12` 算得理论 $\mathrm{BPFO} \approx \mathbf{107.4\ \mathrm{Hz}}$）为例，下表将工业轴承外圈故障与临床口吃静默阻塞挂起并列走查：
+为何取解析信号的模长就能一步脱掉高频金属共振载波？只需回忆高中三角恒等式 $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$：把带通滤波后的壳体共振写成 $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$，希尔伯特变换把余弦精准平移 $90^\circ$ 得到正交分支 $A(t)\sin(\omega_c t)$，二者取平方和再开根号便得到 $\sqrt{A^2(t)[\cos^2(\omega_c t)+\sin^2(\omega_c t)]} = \lvert A(t) \rvert$，高频载波 $\omega_c$ 瞬间消去，只留下每秒敲击 `107.3` 次的低频包络 $A(t)$。以 CWRU SKF 6205 轴承实测参数为例——主轴转频 $f_{\mathrm{shaft}} = 1796/60 = 29.93\ \mathrm{Hz}$、9 滚珠、$d_b/D_p \approx 0.2034$，代入式 `20-12` 算得理论 $\mathrm{BPFO} \approx \mathbf{107.3\ \mathrm{Hz}}$——下表将工业轴承外圈故障与临床口吃静默阻塞挂起并列走查：
 
 | 走查阶段 | 轨道 A · 工业轴承外圈故障（CWRU `1,796 RPM` / 9 滚珠） | 轨道 B · 临床口吃静默阻塞挂起（式 20-2） |
 |---|---|---|
 | **阶段 1 · 原始输入** | 故障 `135.mat` RMS 达 `1.26 g`（健康 `97.mat` 为 `0.073 g`），直接低频 FFT 被主轴谐波淹没 | `0.00–0.46 s` 句首起音，流式语义判定未完结（$p_{\mathrm{cont}} = 0.90$） |
-| **阶段 2 · 窄带/固定假设失效** | `16 kHz / 80-Mel` 在 `6 kHz` 展宽 `6.7×` 糊平 `107.4 Hz` 调制边带 | `0.46–1.71 s` 出现 `1.25 s` 静默阻塞，固定 `600 ms` VAD 在 `1.06 s` 抢话切尾 |
+| **阶段 2 · 窄带/固定假设失效** | `16 kHz / 80-Mel` 在 `6 kHz` 展宽 `6.7×` 糊平 `107.3 Hz` 调制边带 | `0.46–1.71 s` 出现 `1.25 s` 静默阻塞，固定 `600 ms` VAD 在 `1.06 s` 抢话切尾 |
 | **阶段 3 · 物理定制破局** | `2～6.5 kHz` 带通分离共振载波，凭 $\cos^2+\sin^2=1$ 希尔伯特包络脱去载波 | 句法未完结叠口吃 SED 置信分按式 `(20-2)` 将挂起窗动态展宽至 **`2,000 ms`** |
-| **阶段 4 · 量化验收与闭环** | 去直流包络 FFT 在 **`107.8 Hz`** 锁定尖峰（吻合 `107.4 Hz`），`1× BPFO` SNR 由 `8.0 dB` 飙至 **`52.0 dB`** | 完整保住 `1.71–2.51 s` 延长音与后续词句，句尾 $p_{\mathrm{cont}}=0.05$ 回落 `670 ms` 交接 |
+| **阶段 4 · 量化验收与闭环** | 去直流包络 FFT 在 **`107.8 Hz`** 锁定尖峰（吻合 `107.3 Hz`），`1× BPFO` SNR 由 `8.0 dB` 飙至 **`52.0 dB`**（CWRU 真实故障录音实测口径，区别于 `E20-10` 教学合成核的 `6.5 → 38.6 dB`） | 完整保住 `1.71–2.51 s` 延长音与后续词句，句尾 $p_{\mathrm{cont}}=0.05$ 回落 `670 ms` 交接 |
 
 上述两类域偏移与宽带生物声学均可直接借本仓 9 段实存 WAV 听辨核验：工业轴承实测与衍生对照见 [`ind_machine_healthy_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav)、[`ind_machine_fault_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_fault_real.wav)、[`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) 与 [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav)；野生宽带鸟鸣参照见 [`bio_birdsong_real.wav`](../assets/audio/real_voice/downloaded/bio_birdsong_real.wav)；无障碍与呼吸声学探针见 [`ch19_stutter_block_prolong.wav`](../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav)、[`ch19_dysarthric_slurred.wav`](../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav)、[`ch19_respiratory_dry_cough.wav`](../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav) 与 [`ch19_respiratory_wheeze.wav`](../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav)。
 

@@ -77,7 +77,8 @@
 在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合两座离线浏览器实验台建立直觉：
 
 ```bash
-# 运行全部 4 营 20 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
+# 运行全部 4 营 20 项冒烟测试（推荐统一入口 omni_lab.py；也可直接用根 .venv unittest 或隔离环境 pytest）
+.venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s workshops -v
 
 # 依次执行 4 营纯 CPU 离线端到端闭环（总耗时 < 5 s，自动读取随仓真实 WAV）
@@ -98,7 +99,7 @@
 
 ## 2. 四大实战营总控入口与实跑验收
 
-<a name="ws-01"></a>
+<a id="ws-01"></a>
 
 <a name="sec-2-1"></a>
 
@@ -112,7 +113,7 @@
 | [`mcp_server_fixture.py`](../../../../workshops/01_voice_agent_duplex/src/mcp_server_fixture.py) | 整合自 [HB-04](04_serving_edge_and_voice_agents.md#sec-7-2) §7.2 的独立回环查单夹具，强制绑定 `http://127.0.0.1:<port>/mcp`，内置零依赖 JSON-RPC 2.0 服务端与可选 `FastMCP` 工厂 |
 | [`duplex_pipeline.py`](../../../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py) | 完整双处理器拓扑：上游 `BargeInFenceProcessor` 拦截 `InterruptionFrame` 与过期垫话，下游 `AssistantTurnAssembler` 在 LLM 与 TTS 之间组装流式 `LLMTextFrame` 并绑定唯一 `item_id` |
 | [`stereo_forensics.py`](../../../../workshops/01_voice_agent_duplex/src/stereo_forensics.py) | 读取 `zh_female_clean.wav` 与 `en_female_clean.wav` 在 16 kHz 单时钟对齐取证；将 `300～400 ms` 灰区重叠事件落盘为 JSON；当 $\mathrm{ERLE} < 20\ \mathrm{dB}$ 或缺少消除前参考时阻断放行 |
-| [`run_agent.py`](../../../../workshops/01_voice_agent_duplex/src/run_agent.py) / [`test_ws01_smoke.py`](../../../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py) | 支持 `--mode cpu-offline | local-open | cloud-pipecat` 三档运行与 5 项冒烟测试 |
+| [`run_agent.py`](../../../../workshops/01_voice_agent_duplex/src/run_agent.py) / [`test_ws01_smoke.py`](../../../../workshops/01_voice_agent_duplex/tests/test_ws01_smoke.py) | 支持 `--mode cpu-offline | local-open | cloud-pipecat` 三档运行与 6 项冒烟测试 |
 
 ![VAD 施密特滞回与双门限可行域边界](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)
 
@@ -120,7 +121,7 @@
 - **认识论边界与客户端回声治理**：离线报告严格保留 `hardware_playback`、`human_conversation`、`assistive_technology` 三项为 `"unverified"`。浏览器实机需按 [HB-04](04_serving_edge_and_voice_agents.md#sec-7-3) §7.3 通过 `MediaStreamAudioDestinationNode` 接隐藏且 `muted = false` 的 `<audio>` 修复 Chromium Bug 687574；iOS 设 `.playAndRecord` + `.voiceChat` 并前 `1.5 s` 渐强；蓝牙 HFP 切 8 kHz 时重标定 VAD 底噪。
 - **Tier 1/2 实时环境升级**：在独立 `uv` 环境中安装 `pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0` 与 `mcp==1.27.0`，配齐 `.env` 后运行 `run_agent.py --mode cloud-pipecat` 核对就绪清单。
 
-<a name="ws-02"></a>
+<a id="ws-02"></a>
 
 <a name="sec-2-2"></a>
 
@@ -133,7 +134,7 @@
 | [`mer_normalizer.py`](../../../../workshops/02_codec_eval_and_redlines/src/mer_normalizer.py) | `PinnedBilingualNormalizer`（版本 `omni-bilingual-norm-v1.0` + SHA-256 指纹）对参考与假设双边锁定 NFKC 与缩写展开，输出中英混说 MER、CER、WER 与逐词 DP diff |
 | [`acoustic_probes.py`](../../../../workshops/02_codec_eval_and_redlines/src/acoustic_probes.py) | 直接读取 `zh_four_tones.wav` 与 `zh_female_clean.wav`，用纯 NumPy 测普通话四声 $f_0$ RMSE（单位 cents）、4～8 kHz 擦音能量保留率（`fricative_keep`）与零均值 SI-SDR（dB） |
 | [`redlines_ci.py`](../../../../workshops/02_codec_eval_and_redlines/src/redlines_ci.py) | `audit_metrics_file()` 从实测 JSON 校验红线 1～4 与第五合规门禁，同时输出工坊 SER `<= 2.0 pp` 与附录 B `<= 1.5 pp` 双口径；遇 `mer_pct` 与 `retention.sft_mer` 口径冲突或缺失字段立即阻断 |
-| [`run_eval_suite.py`](../../../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py) / [`test_ws02_smoke.py`](../../../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py) | 支持 `--mode cpu-offline` 实测落盘，及 `--metrics-json <path>` 审计外部评测 JSON |
+| [`run_eval_suite.py`](../../../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py) / [`test_ws02_smoke.py`](../../../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py) | 支持 `--mode cpu-offline` 实测落盘、`--metrics-json <path>` 审计外部评测 JSON 与 3 项冒烟测试 |
 
 | 门禁编号 | 核心验收口径 | 生产 CI 放行阈值 |
 | :--- | :--- | :--- |
@@ -145,7 +146,7 @@
 
 - **离线实测基线（`--mode cpu-offline`）**：锁定归一化器测得 `base_mer = 0.1818`（CER `0.0465` / WER `0.3636`）降至 `sft_mer = 0.0`；真实 WAV 探针测得 FP16 基线 `SI-SDR = 19.20 dB`、$f_0$ `6.33 cents`、擦音 `1.0`，Thinker-FP8 + FP16 声码器候选 `SI-SDR = 18.30 dB`（仅跌 `0.90 dB`）获 CI 放行；INT4 声码器叠加窄带与 `CC-BY-NC-4.0` 污染候选 `SI-SDR` 跌至 `13.99 dB`、擦音保留跌至 `0.238`，被红线 4 与第五门禁同时拦下。
 
-<a name="ws-03"></a>
+<a id="ws-03"></a>
 
 <a name="sec-2-3"></a>
 
@@ -159,14 +160,14 @@
 | [`curate_audio_pipeline.py`](../../../../workshops/03_omni_sft_data_and_lora/src/curate_audio_pipeline.py) | 读取真实语音目录 WAV，按未缩放 PCM16 样点计算削波比例与帧能量 SNR，提取离散声学序列执行 16×8 BLAKE2b-64 MinHash LSH + 精确 Jaccard `>= 0.75` 去重及防评测泄露，并核验四层许可台账 |
 | [`tiny_projector_replay.py`](../../../../workshops/03_omni_sft_data_and_lora/src/tiny_projector_replay.py) | 纯 NumPy 共享骨干 + 音频投影器真实反向传播实验：对比 `rho_txt = 0.0` 与 `rho_txt = 0.50` 在分布偏移音频 SFT 下的纯文本遗忘幅度 |
 | [`resolve_and_stitch.py`](../../../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py) | 自动解析 `ms-swift` 的 `v0-*/checkpoint-N` 并维护 `checkpoint-best` 软链；将基座 `talker.*` 与 `token2wav.*` 分片回拼进 Thinker 合并目录并校验索引与 SHA-256 |
-| [`run_sft_workflow.py`](../../../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py) / [`test_ws03_smoke.py`](../../../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py) | 支持 `--mode cpu-offline | gpu-ms-swift` 运行与 4 项冒烟测试 |
+| [`run_sft_workflow.py`](../../../../workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py) / [`test_ws03_smoke.py`](../../../../workshops/03_omni_sft_data_and_lora/tests/test_ws03_smoke.py) | 支持 `--mode cpu-offline | gpu-ms-swift` 运行与 5 项冒烟测试 |
 
 ![多流 SFT 掩码与文本回放防遗忘机制](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)
 
 - **离线实测基线（`--mode cpu-offline`）**：扫描 10 段随仓人声 WAV（末段留作评测泄露锚点，另注入 4 条负向控制探针），输出 `kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1` 并披露 LSH 漏检探针 `missed = [1]`；微型 NumPy 实验耗时 `103.3 ms`，基座纯文本准确率 `99.58%`，Stage 2 在 `rho_txt = 0.0` 时音频升至 `99.17%` 但文本骤降至 `52.50%`（遗忘 `47.08 pp`，未过 `<= 1.5 pp` 门禁），改用 `rho_txt = 0.50` 后音频达 `99.58%` 且文本保持 `100.0%`；`resolve_and_stitch.py` 拦截未回拼 Thinker 目录并在回拼后校验三塔全绿。
 - **Tier 1/2 单卡 / 多卡训练命令**：在独立 `uv` 环境中装齐 `torch>=2.5`、`ms-swift`、`qwen-omni-utils`、`deepspeed>=0.15`，执行 `run_sft_workflow.py --mode gpu-ms-swift` 打印完整 `ENABLE_AUDIO_OUTPUT=0` 两阶段训练、自动解析与 Talker 回拼命令序列。
 
-<a name="ws-04"></a>
+<a id="ws-04"></a>
 <a name="sec-2-4"></a>
 
 ### 2.4 营 4：流式压测、端侧回退、水印与急停安全门禁（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
@@ -179,7 +180,7 @@
 | [`watermark_stress.py`](../../../../workshops/04_streaming_edge_and_safety/src/watermark_stress.py) | 在真实 WAV 上对比 4～7 kHz 高带扩频水印与 400～2800 Hz 交错子带潜空间 QIM 水印，经纯 NumPy 4-stage RVQ 重编码洗白测 BER |
 | [`spoof_and_privacy.py`](../../../../workshops/04_streaming_edge_and_safety/src/spoof_and_privacy.py) | 拼接 `zh_female_clean.wav` 与 `zh_male_clean.wav` 做 PartialSpoof 高频底噪断层定位；用纯 NumPy Levinson-Durbin LPC 实现 McAdams 系数 $\alpha$ 匿名化可懂度权衡扫描 |
 | [`av_estop_guard.py`](../../../../workshops/04_streaming_edge_and_safety/src/av_estop_guard.py) | 按 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 校验 ITU-R BT.1359 `[-125, +45] ms` 与 EBU R37 `[-60, +40] ms` 及 Qwen2.5/3-Omni 时钟网格；混合 `ind_machine_fault_real.wav` 实测车间信噪比与制动净空 |
-| [`run_edge_gate.py`](../../../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py) / [`test_ws04_smoke.py`](../../../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py) | 支持 `--mode cpu-offline | onnx-edge | vllm-probe` 三档模式与 5 项冒烟测试 |
+| [`run_edge_gate.py`](../../../../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py) / [`test_ws04_smoke.py`](../../../../workshops/04_streaming_edge_and_safety/tests/test_ws04_smoke.py) | 支持 `--mode cpu-offline | onnx-edge | vllm-probe` 三档模式与 6 项冒烟测试 |
 
 - **离线实测基线（`--mode cpu-offline`）**：流式帧移 `RTF_hop p95 = 0.5160`（`< 0.70`）、`TTFA p95 = 262.6 ms`（`<= 400 ms`）；`24 GiB` 单卡 10 分钟对话在 BF16 下权重占 `16.39 GiB`、最多 7 路并发，切至 Thinker-FP8 + KV-FP8（声码器保 FP16）后权重降至 `9.31 GiB`、最多支持 31 路（并发提升 `4.43×`）；经 4-stage RVQ 洗白后，高带扩频水印 BER 由 `0.0` 恶化至 `0.5625`（失效），潜空间子带 QIM 水印保持 `0.0625`（存活）；PartialSpoof 在 `[1100, 2200] ms` 拼接段定位到 `[1150, 1920] ms`（`IoU = 0.70`）；McAdams $\alpha \in \{1.0, 0.90, 0.80, 0.72\}$ 呈现单调声道偏移与可懂度权衡；车间语音急停实测 `SNR = 9.71 dB`，低速 `1.4 m/s` 净空裕度 `+0.2102 m` 放行，高速 `2.4 m/s`（裕度 `-0.802 m`）或缺少 ISO 13850 硬件急停时阻断放行。
 - **云边部署与探活命令**：
@@ -251,11 +252,11 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 | 评估维度 | 阻断条件（Red / Block） | Tier-0 CPU 达标线 | 生产就绪线（Production-Ready） |
 | :--- | :--- | :--- | :--- |
-| **1. 双工拓扑与回滚** | 缺下游 `AssistantTurnAssembler` 或重复事件误增代际 | `ws01` 5 项单测全绿、`barge_in_generation = 1`、旧 MCP 判 `superseded` | 实机双声道 `v2v_ms p95 <= 400 ms`、打断停播 `<= 250 ms`、回馈误停 `< 5%` |
+| **1. 双工拓扑与回滚** | 缺下游 `AssistantTurnAssembler` 或重复事件误增代际 | `ws01` 6 项单测全绿、`barge_in_generation = 1`、旧 MCP 判 `superseded` | 实机双声道 `v2v_ms p95 <= 400 ms`、打断停播 `<= 250 ms`、回馈误停 `< 5%` |
 | **2. 声学与回声取证** | 缺 `pre_aec_echo` 仍报合格，或 `300～400 ms` 灰区静默丢弃 | 真实 WAV `erle_db >= 20 dB` 放行、高回声阻断、灰区 JSON 落盘 | 浏览器 / iOS / 蓝牙 HFP 三端复测 `ERLE >= 20 dB` 并归档设备清单 |
-| **3. 编解码与四红线 CI** | CI 直接硬编码假字典，或放行 `vocoder_tail_dtype = "INT4"` | 真实 WAV 探针落盘 JSON 驱动 `ws02` CI，拦截劣化与 NC 污染候选 | 独立留出集双语 `MER <= 8.0%`、改善 `>= 1 pp`、同面板盲听 `CMOS >= -0.05` |
-| **4. 清洗、回放与回拼** | 削波缺失、纯文本退化 `> 1.5 pp` 或未回拼 Talker 即启 `--omni` | `ws03` 4 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过 | 真实 500 条音频逐条核实有效期与撤回状态，合并权重三塔通过 `vllm serve` |
-| **5. 流式、水印与急停** | 4-stage RVQ 水印洗白未检出，或语音急停替代硬件按钮 | `ws04` 5 项单测全绿、`RTF_hop < 0.70`、潜空间水印存活、超净空拦截 | 真实多路并发 Prometheus 监控达标，安全急停保留独立 ISO 13850 硬件回路 |
+| **3. 编解码与四红线 CI** | CI 直接硬编码假字典，或放行 `vocoder_tail_dtype = "INT4"` | `ws02` 3 项单测全绿，真实 WAV 探针落盘 JSON 驱动 CI 拦截劣化与 NC 污染候选 | 独立留出集双语 `MER <= 8.0%`、改善 `>= 1 pp`、同面板盲听 `CMOS >= -0.05` |
+| **4. 清洗、回放与回拼** | 削波缺失、纯文本退化 `> 1.5 pp` 或未回拼 Talker 即启 `--omni` | `ws03` 5 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过 | 真实 500 条音频逐条核实有效期与撤回状态，合并权重三塔通过 `vllm serve` |
+| **5. 流式、水印与急停** | 4-stage RVQ 水印洗白未检出，或语音急停替代硬件按钮 | `ws04` 6 项单测全绿、`RTF_hop < 0.70`、潜空间水印存活、超净空拦截 | 真实多路并发 Prometheus 监控达标，安全急停保留独立 ISO 13850 硬件回路 |
 | **6. 认识论边界披露** | 把离线仿真宣称为实机硬件或真人对话已通过 | 报告明确将 `hardware_playback` 等三项标为 `"unverified"` | 合成、硬件回放、真人会话与辅助技术四类记录分离归档并注明保留期限 |
 
 <a name="sec-4-2"></a>
@@ -274,6 +275,6 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 ## 延伸与关联导航
 
 - 实战代码总入口：[`workshops/README.md`](../../../../workshops/README.md) 与共享音频解析夹具 [`workshops/conftest.py`](../../../../workshops/conftest.py)；各分营操作手册直达：[营 1 README](../../../../workshops/01_voice_agent_duplex/README.md)、[营 2 README](../../../../workshops/02_codec_eval_and_redlines/README.md)、[营 3 README](../../../../workshops/03_omni_sft_data_and_lora/README.md) 与 [营 4 README](../../../../workshops/04_streaming_edge_and_safety/README.md)。
-- 同系列研究手册：编解码见 [HB-01](01_codecs_and_tokenizers.md#sec-1)、训练与 RL 见 [HB-03](03_training_sft_and_rl_recipes.md#sec-1)、Serving 与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md#sec-1)、练习与 14 枚交互工具见 [HB-05](05_exercises_audio_and_labs.md#sec-1)、榜单与四层许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md#sec-0) 及 [HB-00](README.md)。
+- 同系列研究手册：编解码见 [HB-01](01_codecs_and_tokenizers.md#sec-1)、训练与 RL 见 [HB-03](03_training_sft_and_rl_recipes.md#sec-1)、Serving 与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md#sec-1)、练习与 17 枚交互工具见 [HB-05](05_exercises_audio_and_labs.md#sec-1)、榜单与四层许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md#sec-0) 及 [HB-00](README.md)。
 - 核心对应正文：[`10_voice-agent-engineering.md`](../../../../chapters/10_voice-agent-engineering.md)、[`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)、[`12_multimodal-sft-and-preference.md`](../../../../chapters/12_multimodal-sft-and-preference.md)、[`14_streaming-serving-edge.md`](../../../../chapters/14_streaming-serving-edge.md)、[`15_evaluation-benchmarks-selection.md`](../../../../chapters/15_evaluation-benchmarks-selection.md)、[`16_safety-watermarking-privacy.md`](../../../../chapters/16_safety-watermarking-privacy.md)、[`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md) 与 [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md)。
 - 配套交互实验台与图示：[Lab 4 双工延迟与打断](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6 量化显存与声码器失真](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html)、VAD 施密特滞回 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)、多流 SFT 防遗忘 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)、生成式降噪伪影 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。

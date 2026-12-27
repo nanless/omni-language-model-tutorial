@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -185,7 +185,7 @@ window.MathJax = {
 <li><strong>The culprit is not hearing—it is post-training erosion</strong>: Teaching auditory compliance without washing away native text intelligence is the central mission of this chapter.</li>
 </ul>
 </blockquote>
-<p>A speech foundation model stepping off the <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a> pretraining conveyor belt still faces the first post-training gate: <strong>SFT catastrophic forgetting and offline preference mismatch</strong>. We move in four steps: protect base text intelligence (§12.1), build leak-free multi-stream packing (§12.2), land offline preference alignment (§12.3), and select frameworks and runnable workshops (§12.4). Ten zero-GPU exercises live in <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a> alongside the end-to-end runnable workshop <a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a>.</p>
+<p>A speech foundation model stepping off the <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a> pretraining conveyor belt still faces the first post-training gate: <strong>SFT catastrophic forgetting and offline preference mismatch</strong>. We move in four steps: protect base text intelligence (§12.1), build leak-free multi-stream packing (§12.2), land offline preference alignment (§12.3), and select frameworks and runnable workshops (§12.4). Ten zero-GPU exercises live in <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a> alongside the end-to-end runnable workshop <a href="../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a>.</p>
 <h3 id="h3-chapter-quick-index">Chapter Quick Index</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Core Equations)"><table>
 <thead>
@@ -219,7 +219,7 @@ window.MathJax = {
 <td>Offline frameworks &amp; runnable SFT/LoRA workshop (<a href="#sec-12-4">§12.4</a>)</td>
 <td>—</td>
 <td><a href="../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a></td>
-<td><a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td><a href="../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
 </tr>
 </tbody>
 </table></div>
@@ -629,7 +629,7 @@ $$</p>
 <li><strong>Imbalanced KTO batches or missing stop-gradient</strong>: Letting effective positive/negative ratio drift outside <code>[1, 4/3]</code> or dropping <code>sg(z_0)</code> drives one-sided collapse and audio distortion.</li>
 </ol>
 <h3 id="sec-12-4-2">12.4.2 Offline Fine-Tuning Frameworks and Runnable Workshop</h3>
-<p>Framework versions and supported model matrices are kept live in the <a href="../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard</a>. For hands-on curation, <code>50%</code> text replay, and lightweight LoRA without GPUs, open the bundled workshop <strong><a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></strong> (<code>curate_audio_pipeline.py</code>, <code>tiny_projector_replay.py</code>, and <code>run_sft_workflow.py</code>). Multi-GPU YAML configs live in <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>:</p>
+<p>Framework versions and supported model matrices are kept live in the <a href="../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard</a>. For hands-on curation, <code>50%</code> text replay, and lightweight LoRA without GPUs, open the bundled workshop <strong><a href="../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></strong> (<code>curate_audio_pipeline.py</code>, <code>tiny_projector_replay.py</code>, and <code>run_sft_workflow.py</code>). Multi-GPU YAML configs live in <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Offline Framework / Core Positioning)"><table>
 <thead>
 <tr>
@@ -661,7 +661,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Bundled Runnable Workshop (<a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a>)</strong>: Connects Chapters 11–12 curation, replay, and LoRA into a zero-GPU loop in three steps:</p>
+<p><strong>Bundled Runnable Workshop (<a href="../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a>)</strong>: Connects Chapters 11–12 curation, replay, and LoRA into a zero-GPU loop in three steps:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Script (workshops/03_omni_sft_data_and_lora/src/) / Core Action)"><table>
 <thead>
 <tr>
@@ -698,7 +698,7 @@ $$</p>
 <blockquote>
 <p>To keep the core chapter focused on principles without spoiling solutions inline, all <strong>10 zero-GPU exercises (<code>E12-01</code>–<code>E12-10</code>)</strong> live in Volume III.</p>
 <ul>
-<li><strong>End-to-end runnable workshop</strong>: Run <a href="../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a> for curation, projector alignment, and <code>50%</code> text replay, or run <code>.venv/bin/python scripts/omni_lab.py toy 08</code> to test distribution preservation.</li>
+<li><strong>End-to-end runnable workshop</strong>: Run <a href="../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a> for curation, projector alignment, and <code>50%</code> text replay, or run <code>.venv/bin/python scripts/omni_lab.py toy 08</code> to test distribution preservation.</li>
 <li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment Workbook (10 exercises)</a></li>
 <li><strong>Verify student code</strong>: <code>.venv/bin/python scripts/omni_lab.py check E12-02</code> or <code>check ch12</code></li>
 </ul>
@@ -720,7 +720,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_data-engineering-and-multimodal-pretraining.html">← Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

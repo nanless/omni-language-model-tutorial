@@ -482,7 +482,7 @@ $$
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **16 道零 GPU 分阶练习（E07-01 ～ E07-16）**及独立系统设计大题 **`CAP-07`** 收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy13`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 13`，亲耳对比同句“行啊，那你可真棒！”在纯文本失明（Audio-Blind）与声学副语言特征（基频 $f_0$、停顿占比与 4–8 kHz 气声比）下的反讽判定反转（支持 `--in your_voice.wav` 与 `--student` 验通 `E07-01`）。
-- **打开本章完整习题与分步解析**：[第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 配套习题册（16 题 + CAP-07）](../exercises/ex07_audio-understanding-reasoning.md)
+- **打开本章完整习题与分步解析**：[第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 配套习题册（16 题 + CAP-07）](../exercises/ex07_audio-understanding-reasoning.md) ｜ 直达 [CAP-07 系统设计大题](../exercises/ex07_audio-understanding-reasoning.md#cap-07)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E07-01` 或 `check ch07`
 
 ## 原始资料与延伸阅读

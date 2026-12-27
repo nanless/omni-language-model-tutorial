@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -544,8 +544,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-svg_ch07_attn_dilution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch07_attn_dilution.svg" title="Open full-size figure"><img alt="Figure 7-SVG: Long-CoT audio attention dilution versus mean-pooling temporal order blindness" src="../figures_en/svg/svg_ch07_attn_dilution.svg" /></a><figcaption>Figure 7-SVG: Long-CoT audio attention dilution versus mean-pooling temporal order blindness</figcaption></figure>
-<p><a class="fig-ref" href="#fig-svg_ch07_attn_dilution">Figure 7-SVG</a> contrasts exponential self-echo collapse (red), echo-free decay (dashed orange), and the ATT grounding floor (green $\ge 45\%$) on the left, while mirroring <a class="eq-ref" href="#eq-7-4">Eq. (7-4)</a>'s order blindness ("laugh-then-scold" vs. "scold-then-laugh") on the right.</p>
+<figure id="fig-svg_ch07_attn_dilution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch07_attn_dilution.svg" title="Open full-size figure"><img alt="Figure 7-SVG-1: Long-CoT audio attention dilution versus mean-pooling temporal order blindness" src="../figures_en/svg/svg_ch07_attn_dilution.svg" /></a><figcaption>Figure 7-SVG-1: Long-CoT audio attention dilution versus mean-pooling temporal order blindness</figcaption></figure>
+<p><a class="fig-ref" href="#fig-svg_ch07_attn_dilution">Figure 7-SVG-1</a> contrasts exponential self-echo collapse (red), echo-free decay (dashed orange), and the ATT grounding floor (green $\ge 45\%$) on the left, while mirroring <a class="eq-ref" href="#eq-7-4">Eq. (7-4)</a>'s order blindness ("laugh-then-scold" vs. "scold-then-laugh") on the right.</p>
 <p>Blending acoustic grounding $g(L_{\mathrm{cot}})$ with diminishing reasoning gain $p_{\mathrm{ideal}}(L_{\mathrm{cot}}) = p_0 + \Delta p_{\mathrm{reason}}(1 - e^{-L_{\mathrm{cot}}/L_0})$ against text-only guessing $p_{\mathrm{surr}} \lt  p_0$ yields expected accuracy ($p_0=0.58,\; \Delta p_{\mathrm{reason}}=0.34,\; L_0=45,\; p_{\mathrm{surr}}=0.42$, <code>E07-11</code>):</p>
 <p id="eq-7-8" class="equation-anchor">$$
 \mathrm{Acc}(L_{\mathrm{cot}}) = g(L_{\mathrm{cot}})\, p_{\mathrm{ideal}}(L_{\mathrm{cot}}) + \left(1 - g(L_{\mathrm{cot}})\right) p_{\mathrm{surr}}
@@ -796,7 +796,7 @@ $$</p>
 <p>To keep the main text focused on core principles without spoiling answers inline, all <strong>16 zero-GPU exercises (<code>E07-01 – E07-16</code>)</strong> and the standalone system design capstone <strong><code>CAP-07</code></strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible-Collapse Micro-Toy (<code>toy13</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 13</code> to hear identical wording (<em>"Oh great, you really nailed it!"</em>) flip from text-only Audio-Blind failure to accurate sarcasm detection using pitch $f_0$, pause ratio, and 4–8 kHz breathiness ratio (supports <code>--in your_voice.wav</code> and <code>--student</code> check for <code>E07-01</code>).</li>
-<li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, Paralinguistics, Acoustic Reasoning &amp; Mechanistic Interpretability Workbook (16 exercises + CAP-07)</a></li>
+<li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, Paralinguistics, Acoustic Reasoning &amp; Mechanistic Interpretability Workbook (16 exercises, including CAP-07)</a> · <a href="ex07_audio-understanding-reasoning.html#cap-07">CAP-07 System Design Capstone</a></li>
 <li><strong>Check student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E07-01</code> or <code>check ch07</code></li>
 </ul>
 </blockquote>
@@ -811,7 +811,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_multistream-omni-architectures.html">← Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

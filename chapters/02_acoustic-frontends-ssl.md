@@ -295,7 +295,7 @@ x_{\mathrm{mix}}[n]
 \rho_{\mathrm{ovl}} = \frac{L_{\mathrm{sec}}}{L_{\mathrm{prim}}} < 0.5
 $$
 
-缩放因子 $\gamma_{\mathrm{mix}} = \frac{\mathrm{RMS}_{\mathrm{prim}}}{\mathrm{RMS}_{\mathrm{sec}}} 10^{-\mathrm{SNR}_{\mathrm{mix}}/20}$ 直接由分贝定义反解：目标信噪比越高，干扰振幅压得越小。随后编码器听着混叠声波 $\mathbf{c}_t^{\mathrm{mix}}$，却只允许预测主说话人的干净伪标签 $z_t^{\mathrm{prim}}$：
+式中：$x_{\mathrm{mix}}[n]$ 为混叠后的输入波形，$x_{\mathrm{prim}}[n]$ 与 $x_{\mathrm{sec}}[n]$ 分别为主语音与干扰声波形，$L_{\mathrm{prim}}$ 与 $L_{\mathrm{sec}}$ 为两者有效时长，$\rho_{\mathrm{ovl}} < 0.5$ 强制干扰重叠占比低于一半；缩放因子 $\gamma_{\mathrm{mix}} = \frac{\mathrm{RMS}_{\mathrm{prim}}}{\mathrm{RMS}_{\mathrm{sec}}} 10^{-\mathrm{SNR}_{\mathrm{mix}}/20}$ 直接由分贝定义反解：目标信噪比越高，干扰振幅压得越小。随后编码器听着混叠声波 $\mathbf{c}_t^{\mathrm{mix}}$，却只允许预测主说话人的干净伪标签 $z_t^{\mathrm{prim}}$：
 
 $$
 \mathcal{L}_{\mathrm{WavLM}}

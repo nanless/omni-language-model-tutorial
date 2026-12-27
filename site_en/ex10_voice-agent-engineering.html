@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -371,6 +371,9 @@ window.MathJax = {
 <hr />
 <p><a id="cap-10"></a></p>
 <h3 id="h3-cap-10-system-design-end-to-end-cafe">CAP-10: <code>[System Design]</code> End-to-End Cafe Full-Duplex Voice Agent with Playback Rollback &amp; Idempotent MCP</h3>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="10_voice-agent-engineering.html#sec-10-1">Chapter 10 §10.1–§10.3 Orchestration, Playback Rollback &amp; AEC</a> and <a href="10_voice-agent-engineering.html#sec-10-4">§10.4 Three-Track Cost Economics</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Scenario &amp; Hard Constraints</strong>: Design a production full-duplex airline-rebooking Voice Agent across three client profiles: cafe Wi-Fi (<code>5%</code> packet loss), laptop speakerphone, and Bluetooth earbuds. The system must handle <code>2.5 s</code> flight-search queries and irreversible ticket-issuance writes at <code>100k min/mo</code> (<code>5 min</code> / <code>10 turns</code> per call), meeting <code>P95 &lt;= 500 ms</code> with zero phantom confirmation codes and zero duplicate charges.</p>
 <p><strong>Deliverables</strong>:
 1. <strong>Edge Media &amp; Orchestration</strong>: Choose the last-mile transport protocol, orchestration stack (LiveKit, Pipecat, TEN, or Unmute), and first-audio overlap tactics (<code>EagerEOT</code> plus short first-chunk TTS). Quantify tail-latency risk for an 8-hop cascade versus optimized or native paths.
@@ -425,11 +428,21 @@ window.MathJax = {
 </table></div>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Last-Mile Transport &amp; Multi-Hop Tails Dominate Perceived Responsiveness</strong>: Run wireless last-mile audio over WebRTC (UDP + Opus PLC/DRED) to avoid TCP head-of-line blocking; right-skewed 8-hop cascades inflate <code>P95/P99</code> tails sharply, so verify live latency with edge dual-channel stereo recordings rather than server-only logs.</li>
+<li><strong>Played-ms Rollback, Generation Fences &amp; Client AEC Are Non-Negotiable</strong>: Faster-than-real-time synthesis requires trimming unheard phantom words by client playback clocks; asynchronous tool queries need two-tier fillers and <code>TaskLedger</code> generation fences; browser speakerphones must avoid Chromium Bug 687574 to keep <code>ERLE &gt;= 25 dB</code>.</li>
+<li><strong>Close the Three-Track Cost Ledger Before Self-Hosting</strong>: Cascade bills concentrate in TTS and telephony relays, token-billed stacks spike <code>3.52×</code> whenever dynamic prefixes bust prompt caches, and dual-H100 HA self-hosting only pays off once FP8 decoupling reaches ~42 streams and volume crosses <code>347k–1,119k min/mo</code>.</li>
+</ol>
+<p><strong>Next Chapter Navigation (Major Inflection: Perimeter Engineering Hits Ceiling → Building the Foundation Model)</strong>: Part III (Chapters 9–10) pushes transport, client recovery, and unit economics around off-the-shelf models to their physical ceiling. To push latency, paralinguistic naturalness, and unit cost further, open the hood in Part IV ("Data Engineering, Pretraining &amp; Alignment") with <strong><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation, and Multimodal Pretraining</a></strong>.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex09_full-duplex-dialogue.html">← Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="ex11_data-engineering-and-multimodal-pretraining.html">Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

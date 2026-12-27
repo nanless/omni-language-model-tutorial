@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -389,6 +389,7 @@ window.MathJax = {
 <p><a id="cap-03"></a></p>
 <h2 id="h2-system-design-capstone-cap-03">System Design Capstone (CAP-03)</h2>
 <blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="03_neural-codecs-tokenizers.html#sec-3-3">Chapter 3 §3.3 Semantic-Acoustic Decoupling</a> and <a href="03_neural-codecs-tokenizers.html#sec-3-5">§3.5 Streaming Vocoders</a> before completing the architecture trade-offs and sizing budget.</p>
 <p><strong>Scope Note</strong>: This standalone <code>[T5]</code> system design capstone sits outside the CLI exercise IDs <code>E03-01</code>–<code>E03-20</code>. After finishing the five core drills above, spend 30–45 minutes sketching the block diagram, computing all three budgets, and walking through both fault injections on your own before expanding the 100-point rubric below.</p>
 </blockquote>
 <h3 id="h3-scenario-design-task-end-to-end-12-5">Scenario &amp; Design Task: End-to-End 12.5 Hz Streaming Codec &amp; Causal Vocoder Architecture</h3>
@@ -451,11 +452,21 @@ window.MathJax = {
 </table></div>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Three Guardrails for Discrete Quantization</strong>: Use the Straight-Through Estimator (STE) with symmetric pull-together losses (Eq. <code>3-5</code>) to preserve gradients; eliminate codebook collapse via EMA restarts, SimVQ, or lookup-free FSQ grids (Eq. <code>3-15</code>); add dedicated $f_0$ supervision for tonal languages like Mandarin to prevent four-tone flattening (Eq. <code>3-22</code>).</li>
+<li><strong>Parallel Semantic-Acoustic Decoupling &amp; Frame-Rate Boundaries</strong>: Mimi parallel Split-RVQ (Eq. <code>3-19</code>) and Voxtral hybrid VQ+FSQ (Eq. <code>3-14</code>) stop semantic and acoustic gradients from fighting; offline codecs can push past <code>6.25 Hz</code> down to <code>1.6–3.1 Hz</code>, whereas real-time full-duplex stays anchored at <code>12.5 Hz</code> (<code>80 ms</code>) due to physical frame-accumulation budgets.</li>
+<li><strong>Click-Free Vocoders &amp; Sub-100 ms First Packets</strong>: Enforce $S \mid K$ in transposed convolutions to eliminate checkerboard artifacts (Eq. <code>3-27</code>); strict causal ring buffers (Eq. <code>3-30</code>) paired with 16-codebook direct <code>Code2Wav</code> pull first-packet latency down to <code>97 ms</code>, while non-causal chunked decoding requires complementary Hann OLA (Eq. <code>3-31</code>) to remove seam clicks.</li>
+</ol>
+<p><strong>Next Chapter Navigation (Why Chapter 4 Returns to Chapter 2 While Chapters 5–6 Rely on Chapter 3)</strong>: Next, move to <strong><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text Layer, Simultaneous Translation &amp; Speaker Intelligence</a></strong>—because transcription only listens and never resynthesizes audio, production ASR loops back to Chapter 2's quantization-free continuous Mel and SSL front-ends. Once models must speak aloud in <strong><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching &amp; Conversational Synthesis</a></strong> and <strong><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni-Modal Backbone Architectures</a></strong>, this chapter's discrete codebooks and causal vocoders take center stage.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex02_acoustic-frontends-ssl.html">← Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="ex04_asr-translation-speaker.html">Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

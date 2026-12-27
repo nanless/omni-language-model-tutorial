@@ -300,6 +300,8 @@ Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5
 
 ## System Design Capstone (CAP-05): High-Concurrency Low-TTFA Zero-Shot Streaming TTS & Watermark Compliance
 
+> **Back to Core Theory**: Review [Chapter 5 §5.1–§5.2 Streaming TTS & OT-CFM](../chapters_en/05_tts-speech-generation.md#sec-5-1) and [§5.3 Pre-TTS Text Hygiene](../chapters_en/05_tts-speech-generation.md#sec-5-3) before completing the architecture trade-offs and sizing budget.
+
 > **Scope Note**: This is a standalone open-ended system-design capstone (separate from numbered exercises `E05-01–E05-18`). It integrates bidirectional streaming TTS, OT-CFM versus causal waveform decoding, Pre-TTS text hygiene, speaker authorization, and provenance watermarking from Chapter 5.
 
 ### Scenario & Hard Constraints

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 05 · 12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -160,21 +160,21 @@ window.MathJax = {
     </nav>
     <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
     <div class="content">
-      <h1>手册 05 · 零 GPU 实操总指南：12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营（HB-05）</h1>
+      <h1>手册 05 · 零 GPU 实操总指南：14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营（HB-05）</h1>
 <blockquote>
 <p><strong>初学者四问导读卡</strong></p>
 <ul>
 <li><strong>什么时候看这篇</strong>：手头只有普通笔记本（无 GPU），想马上动手听出声学崩塌、验证正文公式、完成学生填空实验、跑通 4 座实战营或在浏览器交互实验时看这篇。</li>
-<li><strong>看完能解决什么</strong>：学会用统一命令 <code>scripts/omni_lab.py</code>（<code>doctor / toy / check / workshop / run / audio / labs</code>）一键调起 12 套单文件微玩具、338 道纯 NumPy 练习、Audio Pack v2（37 段）、18 套 112 段对照 WAV、14 枚离线交互工具与 <code>workshops/01..04/</code> 真实实战营。</li>
+<li><strong>看完能解决什么</strong>：学会用统一命令 <code>scripts/omni_lab.py</code>（<code>doctor / toy / check / workshop / run / audio / labs</code>）一键调起 14 套单文件微玩具、338 道纯 NumPy 练习、Audio Pack v2（37 段）、18 套 112 段对照 WAV、17 枚离线交互工具（6 个综合实验室 + 11 枚分章微仿真器）与 <code>workshops/01..04/</code> 真实实战营。</li>
 <li><strong>10 分钟最小跑通路径</strong>：先执行 <code>.venv/bin/python scripts/omni_lab.py doctor</code> 完成 10 秒体检，再运行 <code>omni_lab.py toy 02</code> 亲耳听出 RVQ 金属电音，接着双击打开 <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 或运行 <code>omni_lab.py workshop smoke</code>。</li>
 <li><strong>什么情况可以先跳过</strong>：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号、跑某套微玩具或试听某章反例时再回查。</li>
 </ul>
-<p><strong>手册定位（信息截止日期：2026-12-25）</strong>。本手册是全书零 GPU 动手生态总入口：覆盖 <strong>12 套单文件可听崩塌微玩具</strong>（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、<strong>338 道正文练习与 36 个纯 NumPy 内核</strong>（23 套入口）、<strong>Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实母源 / 9 段 LibriVox 切片 / 18 套 112 段对照 WAV</strong>、<strong>14 枚离线交互浏览器工具</strong>，以及 <strong>4 座零 GPU 兼容实战营</strong>（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）。</p>
+<p><strong>手册定位（信息截止日期：2026-12-25）</strong>。本手册是全书零 GPU 动手生态总入口：覆盖 <strong>14 套单文件可听崩塌微玩具</strong>（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、<strong>338 道正文练习与 36 个纯 NumPy 内核</strong>（23 套入口）、<strong>Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实母源 / 9 段 LibriVox 切片 / 18 套 112 段对照 WAV</strong>、<strong>17 枚离线交互浏览器工具（6 个综合实验室 + 11 枚分章微仿真器）</strong>，以及 <strong>4 座零 GPU 兼容实战营</strong>（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部路径、命令、题号与音频清单均直接核验自本仓库当前代码树。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（<code>[A-一手源码核验]</code>）</h2>
-<p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <a href="../../requirements.txt"><code>requirements.txt</code></a> 锁定的基础包，即可离线跑通全部 <strong>12 套微玩具</strong>、<strong>338 道练习</strong>、<strong>4 座实战营 <code>cpu-offline</code> 闭环</strong>、盲听 <strong>Audio Pack v2 + 112 段受控 WAV</strong>，并在浏览器双击体验 <strong>14 枚离线交互工具</strong>。</p>
+<p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <a href="../../requirements.txt"><code>requirements.txt</code></a> 锁定的基础包，即可离线跑通全部 <strong>14 套微玩具</strong>、<strong>338 道练习</strong>、<strong>4 座实战营 <code>cpu-offline</code> 闭环</strong>、盲听 <strong>Audio Pack v2 + 112 段受控 WAV</strong>，并在浏览器双击体验 <strong>17 枚离线交互工具</strong>。</p>
 <h3 id="sec-1-1">1.1 只有 30 分钟？初学者四步起步路线</h3>
 <ol>
 <li><strong>第 0～5 分钟（10 秒体检 + 首套微玩具）</strong>：执行 <code>.venv/bin/python scripts/omni_lab.py doctor</code> 检查环境与母源音频，再跑 <code>.venv/bin/python scripts/omni_lab.py toy 02</code> 亲耳对比 RVQ <code>Q=1</code> 金属电音与 <code>Q=4</code> 清晰人声。</li>
@@ -188,14 +188,14 @@ window.MathJax = {
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 四大高阶实操子命令（环境体检 / 12 套微玩具 / 学生填空校验 / 4 座实战营）
-.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 12 微玩具
-.venv/bin/python scripts/omni_lab.py toy list                     # 列出 12 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
+# 1. 四大高阶实操子命令（环境体检 / 14 套微玩具 / 学生填空校验 / 4 座实战营）
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 14 套微玩具
+.venv/bin/python scripts/omni_lab.py toy list                     # 列出 14 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
 .venv/bin/python scripts/omni_lab.py check --progress             # 查看全书学生 TODO 填空进度（或 check E06-02 / check ch03）
 .venv/bin/python scripts/omni_lab.py workshop list                # 列出 4 座实战营（workshop smoke / workshop run 01）
 
-# 2. 章节练习、盲听导览与 14 枚交互工具路由
-.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射（labs 列出 14 枚浏览器工具）
+# 2. 章节练习、盲听导览与 17 枚交互工具路由
+.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射（labs 列出 17 枚浏览器工具）
 .venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 按现行题号运行单题并打印分步追踪（或 run ch04 --list）
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 查看第 9 章全双工盲听导览（支持 --check / all）
 </code></pre>
@@ -210,12 +210,12 @@ pip install -r requirements.txt
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py doctor</code></strong></td>
-<td style="text-align: left;">10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 12 套微玩具就绪状态（支持 <code>--json</code>）</td>
+<td style="text-align: left;">10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 14 套微玩具就绪状态（支持 <code>--json</code>）</td>
 <td style="text-align: left;"><code>omni_lab.py doctor</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py toy &lt;target&gt;</code></strong></td>
-<td style="text-align: left;">运行 <code>codes/toys/</code> 12 套单文件微玩具：<code>list \| all \| 01..12</code>，支持 <code>--in WAV</code> 传入本人录音、<code>--out DIR</code>、<code>--student</code></td>
+<td style="text-align: left;">运行 <code>codes/toys/</code> 14 套单文件微玩具：<code>list \| all \| 01..14</code>，支持 <code>--in WAV</code> 传入本人录音、<code>--out DIR</code>、<code>--student</code></td>
 <td style="text-align: left;"><code>omni_lab.py toy 02 --in voice.wav</code></td>
 </tr>
 <tr>
@@ -240,13 +240,13 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py list</code> / <code>labs</code></strong></td>
-<td style="text-align: left;">列出全书 26 篇章节映射或全部 14 枚离线交互工具本地访问 URL</td>
+<td style="text-align: left;">列出全书 26 篇章节映射或全部 17 枚离线交互工具本地访问 URL</td>
 <td style="text-align: left;"><code>omni_lab.py labs</code></td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-1-3">1.3 12 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（<code>codes/toys/</code>）</h3>
-<p><a href="../../codes/toys/README.md"><code>codes/toys/</code></a> 收录 <strong>12 套纯标准库 + NumPy、单文件 ≤ 120 行</strong>的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 <code>-18 dBFS</code> 增益与 15 ms 淡入淡出，并支持 <code>--in &lt;wav&gt;</code> 传入你自己的录音，或传 <code>--student</code> 直连对应章节 <code>stubs.py</code> 学生填空题：</p>
+<h3 id="sec-1-3">1.3 14 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（<code>codes/toys/</code>）</h3>
+<p><a href="../../codes/toys/README.md"><code>codes/toys/</code></a> 收录 <strong>14 套纯标准库 + NumPy、单文件 ≤ 120 行</strong>的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 <code>-18 dBFS</code> 增益与 15 ms 淡入淡出，并支持 <code>--in &lt;wav&gt;</code> 传入你自己的录音，或传 <code>--student</code> 直连对应章节 <code>stubs.py</code> 学生填空题：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（编号 / 单文件脚本（codes/toys/））"><table>
 <thead>
 <tr>
@@ -359,7 +359,7 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>微玩具与高阶系统设计大题扩展注记</strong>：<code>codes/toys/</code> 已随第 7、15 章同步扩展至 14 套单文件微玩具（新增 <code>toy13</code> 副语言反讽与 <code>toy14</code> 评测陷阱，见 <a href="../../codes/toys/README.md"><code>codes/toys/README.md</code></a>）；此外，独立习题体系另配套 12 道跨章综合系统设计大题（<code>CAP-03/04/05/06/07/09/10/11/13/14/15/19</code>），聚焦端到端架构权衡、全双工延迟预算与容量核算，与下方 §2 的 338 道分章基础练习分轨计数。</p>
+<p><strong>独立系统设计大题（12 题）</strong>：除下方 §2 的 338 道分章练习外，独立习题册另配 12 道跨章综合系统设计大题（不占 <code>E??-??</code> CLI 编号），聚焦架构权衡、全双工延迟预算与容量核算：<a href="../ex03_neural-codecs-tokenizers.html#cap-03">CAP-03</a>、<a href="../ex04_asr-translation-speaker.html#cap-04">CAP-04</a>、<a href="../ex05_tts-speech-generation.html#cap-05">CAP-05</a>、<a href="../ex06_multistream-omni-architectures.html#cap-06">CAP-06</a>、<a href="../ex07_audio-understanding-reasoning.html#cap-07">CAP-07</a>、<a href="../ex09_full-duplex-dialogue.html#cap-09">CAP-09</a>、<a href="../ex10_voice-agent-engineering.html#cap-10">CAP-10</a>、<a href="../ex11_data-engineering-and-multimodal-pretraining.html#cap-11">CAP-11</a>、<a href="../ex13_audio-reinforcement-learning.html#cap-13">CAP-13</a>、<a href="../ex14_streaming-serving-edge.html#cap-14">CAP-14</a>、<a href="../ex15_evaluation-benchmarks-selection.html#cap-15">CAP-15</a> 与 <a href="../ex19_embodied-av-avatars-gui-agents.html#cap-19">CAP-19</a>。</p>
 </blockquote>
 <h3 id="sec-1-4">1.4 顶层 4 座零 GPU 兼容真实实战营（<code>workshops/01..04/</code>）</h3>
 <p><a href="../../workshops/README.md"><code>workshops/</code></a> 提供 4 座可导入、可单测、支持纯 CPU 离线闭环（<code>--mode cpu-offline</code>）的端到端工程代码库，总控文档见 <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>：</p>
@@ -824,9 +824,9 @@ pip install -r requirements.txt
 <li><strong>只读完整性验证</strong>：真实锚点一经锁入 <code>MANIFEST.json</code>，由质量门禁校验磁盘字节与登记哈希一致，防止无意覆盖或重编码失真。</li>
 </ol>
 <hr />
-<h2 id="sec-5">5. 14 枚免安装离线交互浏览器工具（6 个综合实验室 + 8 枚微模拟器）与校验指南（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p><code>assets/readme/lab/</code> 目录已完整发布 <strong>14 枚</strong>零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 <code>lab_core.css</code> 与 <code>lab_core.js</code>）：<strong>6 个综合浏览器实验室（<code>lab01</code>～<code>lab06</code>，见 §5.1）</strong>——含 <strong>1 个 WebAudio <code>AudioContext</code>、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室</strong>（<code>lab02</code>）——以及 §5.3 所列的 <strong>8 枚真核章节微模拟器（<code>sim01</code>、<code>sim02</code>、<code>sim04</code>、<code>sim09</code>、<code>sim12</code>、<code>sim13</code>、<code>sim14</code>、<code>sim16</code>）</strong>。</p>
-<p>全部 14 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。在 6 个综合实验室中，<strong>Lab 5</strong> 划分为 <strong>4 个聚焦标签页</strong>逐一拆解音频强化学习四大算法，<strong>Lab 6</strong> 划分为 <strong><code>6A / 6B</code> 2 个聚焦标签页</strong>分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。</p>
+<h2 id="sec-5">5. 17 枚免安装离线交互浏览器工具（6 个综合实验室 + 11 枚分章微仿真器）与校验指南（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p><code>assets/readme/lab/</code> 目录完整收录 <strong>17 枚</strong>零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 <code>lab_core.css</code> 与 <code>lab_core.js</code>）：<strong>6 个综合浏览器实验室（<code>lab01</code>～<code>lab06</code>，见 §5.1）</strong>——含 <strong>1 个 WebAudio <code>AudioContext</code>、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室</strong>（<code>lab02</code>）——以及 §5.3 所列的 <strong>11 枚分章微仿真器（<code>sim01</code>、<code>sim02</code>、<code>sim04</code>、<code>sim09</code>、<code>sim12</code>、<code>sim13</code>、<code>sim14</code>、<code>sim16</code>、<code>sim17</code>、<code>sim18</code>、<code>sim19</code>）</strong>。</p>
+<p>全部 17 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。在 6 个综合实验室中，<strong>Lab 5</strong> 划分为 <strong>4 个聚焦标签页</strong>逐一拆解音频强化学习四大算法，<strong>Lab 6</strong> 划分为 <strong><code>6A / 6B</code> 2 个聚焦标签页</strong>分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。</p>
 <h3 id="sec-5-1">5.1 六大浏览器实验室与“关键反例”全景对照表</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编号与文件路径 / 难度与分页结构）"><table>
 <thead>
@@ -897,12 +897,12 @@ pip install -r requirements.txt
 <li><strong>数值与声学不变量</strong>。脚本检查预设 SNR、Delay Pattern 步数、KV 缓存、CFG 削波估计、打断状态机、GRPO 同分组和 GSPO 方差。另核对模拟自然度、局部掩码偏导、T-Mimi 表 2 的 50k 步指标和 FOA 单声道混缩。</li>
 <li><strong>双语零泄漏验收</strong>：以 <code>?lang=en</code> 遍历全部模式与反例开关，断言标题、DOM、<code>aria-label</code> 与所有 Canvas <code>fillText/strokeText</code> 输出均为 <strong>0 残留 CJK 字符</strong>。</li>
 </ol>
-<pre><code class="language-bash"># 1. Node VM 契约核验（覆盖全部 14 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
+<pre><code class="language-bash"># 1. Node VM 契约核验（覆盖全部 17 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 14 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
+# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 17 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
 node assets/readme/lab/check-labs-browser.mjs
 </code></pre>
-<p>两套脚本分工明确：<code>export-labs.mjs</code> 在沙盒 VM 中对<strong>全部 14 枚交互工具</strong>执行离线/零 CDN/14 工具切换器/<code>?lang=en</code> 零 CJK 校验，并对 <strong>6 个综合实验室（<code>lab01</code>–<code>lab06</code>）</strong>附加确定性数学核与 WAV 不变量校验；<a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> 则在真实无头 Chrome/Chromium 中检验全部 14 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。</p>
+<p>两套脚本分工明确：<code>export-labs.mjs</code> 在沙盒 VM 中对<strong>全部 17 枚交互工具</strong>执行离线/零 CDN/17 工具切换器/<code>?lang=en</code> 零 CJK 校验，并对 <strong>6 个综合实验室（<code>lab01</code>–<code>lab06</code>）</strong>附加确定性数学核与 WAV 不变量校验；<a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> 则在真实无头 Chrome/Chromium 中检验全部 17 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。</p>
 <p>如需针对单个纯数学核执行独立的 Node.js ↔ Python 跨语言逐项对拍，可直接抽取 <code>&lt;script id="lab-model"&gt;</code> 中的 <code>Lab2</code> 并与 <code>ch04/core/delay_pattern.py</code> 中的 <code>generalized_delay_schedule</code> 实时比对：</p>
 <pre><code class="language-bash"># Node.js 抽取 Lab2 导出指标，并由 .venv/bin/python 与纯 NumPy 核断言精确一致
 node --input-type=module -e '
@@ -932,8 +932,8 @@ assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
-<h3 id="sec-5-3">5.3 八枚真核章节微模拟器（全站共 14 枚交互式浏览器工具，<code>[A-一手源码核验]</code>）</h3>
-<p>除上述 6 枚综合浏览器实验室外，<code>assets/readme/lab/</code> 还内置 <strong>8 枚轻量真核章节微模拟器</strong>（全站共 <strong>14 枚交互式浏览器工具</strong>）。每枚微模拟器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 <code>?lang=en</code> 中英实时切换：</p>
+<h3 id="sec-5-3">5.3 11 枚分章微仿真器（共 17 枚交互工具，<code>[A-一手源码核验]</code>）</h3>
+<p>除上述 6 枚综合浏览器实验室外，<code>assets/readme/lab/</code> 还内置 <strong>11 枚分章微仿真器（共 17 枚交互工具）</strong>。每枚微仿真器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 <code>?lang=en</code> 中英实时切换：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（编号与文件路径 / 关联章节）"><table>
 <thead>
 <tr>
@@ -983,6 +983,21 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <td style="text-align: center;">第 19 章</td>
 <td style="text-align: left;">ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器</td>
 </tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-17</strong><br><a href="../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html"><code>sim17_audio_reasoning_sarcasm.html</code></a></td>
+<td style="text-align: center;">第 7 章</td>
+<td style="text-align: left;">副语言反讽声文融合边界、Audio-CoT 倒置扩展与 SARSteer 推理期干预仿真</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-18</strong><br><a href="../../assets/readme/lab/sim18_duplex_timeline_microscope.html"><code>sim18_duplex_timeline_microscope.html</code></a></td>
+<td style="text-align: center;">第 9 章</td>
+<td style="text-align: left;">全双工 5 类架构时间轴显微镜：回馈词保流、真实抢话让权与回声自打断逐帧对照</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-19</strong><br><a href="../../assets/readme/lab/sim19_serving_rl_step_sandbox.html"><code>sim19_serving_rl_step_sandbox.html</code></a></td>
+<td style="text-align: center;">第 13–14 章</td>
+<td style="text-align: left;">200 ms 推理延迟预算、三子系统离群值量化与 GRPO 复合裁判沙盒</td>
+</tr>
 </tbody>
 </table></div>
 <hr />
@@ -1004,7 +1019,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <pre><code class="language-bash"># 1. 运行全书单元测试（覆盖第 0～20 章兼容包 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、14 枚离线交互工具、版面/证据审计与双语 CI 门禁
+# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、17 枚离线交互工具、版面/证据审计与双语 CI 门禁
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
@@ -1032,7 +1047,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

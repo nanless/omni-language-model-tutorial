@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,7 +221,7 @@ window.MathJax = {
 <td>零基础跨行、本科生、产品/架构速览</td>
 <td><a href="00_overview.html#omni-mini-14d">导读</a> → <a href="00a_quickstart.html">00a 前哨</a> → <a href="00_math-foundations.html">Ch 0–3</a>（信号与编解码）→ <a href="06_multistream-omni-architectures.html">Ch 6</a>（多流主干）→ <a href="09_full-duplex-dialogue.html">Ch 9</a>（全双工）→ <a href="15_evaluation-benchmarks-selection.html">Ch 15</a>（评测红线）；每天配 1 个 <code>omni-lab toy</code> 微玩具</td>
 <td>全部 <code>[★★]</code> 进阶节、折叠证明卡、Ch 17–20 与附录 C</td>
-<td><code>14 天</code> 跑通 12 套可听崩塌实验，独立读懂全模态系统图纸</td>
+<td><code>14 天</code> 跑通 14 套可听崩塌实验，独立读懂全模态系统图纸</td>
 </tr>
 <tr>
 <td><strong>Track 2 · 工程与 Voice Agent 实战轨</strong></td>
@@ -244,12 +244,12 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-22-1-1">22.1.1 统一语义命令入口 <code>scripts/omni_lab.py</code></h3>
 <p>无论底层兼容代码包编号如何映射，日常学习、听觉对比、学生填空与排障统一通过 <code>scripts/omni_lab.py</code>（装包后简称 <code>omni-lab</code>）直达：</p>
-<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor               # 10 秒体检 Python/NumPy、母源 WAV 与 12 套微玩具
-.venv/bin/python scripts/omni_lab.py toy 02               # 运行单文件可听崩塌微玩具（01..12，支持 --in WAV / --student）
+<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor               # 10 秒体检 Python/NumPy、母源 WAV 与 14 套微玩具
+.venv/bin/python scripts/omni_lab.py toy 02               # 运行单文件可听崩塌微玩具（01..14，支持 --in WAV / --student）
 .venv/bin/python scripts/omni_lab.py check --progress     # 核验学生 TODO 填空进度（或 check E22-09 / ch14）
 .venv/bin/python scripts/omni_lab.py workshop smoke       # 零 GPU 运行 workshops/01..04 全部 20 项冒烟测试
 .venv/bin/python scripts/omni_lab.py run C01 --trace      # 直跑值班排障卡 C01..C08（或 run E22-09 --trace）
-.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh # 查看指定章节盲听导览（labs 列出 14 枚浏览器工具）
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh # 查看指定章节盲听导览（labs 列出 17 枚浏览器工具：6 综合 + 11 微仿真器）
 </code></pre>
 <h3 id="sec-22-1-2">22.1.2 六条关卡晋级口头自测</h3>
 <p>进入下一阶段前，合上教材口述以下六题再展开核对：</p>
@@ -712,6 +712,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <h5>实录一（L1 抢占）：蓝牙 HFP 3.4 kHz 截断 + WebRTC AEC Bug 687574</h5>
 <ul>
 <li><strong>报警红灯</strong>：网页蓝牙客服并发四灯——自打断 <code>60%</code>、ASR 识别助手台词、清擦音 <code>/s, f, sh/</code> 错字飙升、延迟超 <code>1.5 s</code>。</li>
+<li><strong>实听样本</strong>：<a href="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav"><code>duplex_echo_self_interrupt_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_echo_self_interrupt_stereo.wav" src="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav">请使用上方 WAV 链接下载。</audio>（AEC 旁路双声道自打断回环）与 <a href="../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav"><code>ch12_bluetooth_hfp_cvsd_8k.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch12_bluetooth_hfp_cvsd_8k.wav" src="../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav">请使用上方 WAV 链接下载。</audio>（蓝牙 HFP <code>8 kHz</code> 擦音截断对照）。</li>
 <li><strong>三步定位命令</strong>：① <code>omni_lab.py run C01 --trace</code>（L1 基线归因）；② <code>ffprobe -v error -show_entries stream=sample_rate,channels edge.wav</code>（查边缘真实采样率）；③ <code>omni_lab.py run E22-01,E22-02 --trace</code>（测 $\mathrm{ERLE}_{\mathrm{dB}}$ 与擦音保留比 $\eta_{\mathrm{fric}}$）。</li>
 <li><strong>根因方程与图指针</strong>：沿<strong><a class="fig-ref" href="#fig-141">图 141</a></strong> 执行 L1 抢占（联动<strong><a class="fig-ref" href="#fig-84">图 84</a>(a)</strong> 与 Ch 10 §10.3.3），代入<a class="eq-ref" href="#eq-22-1">式 (22-1)</a> 测得 $\mathrm{ERLE} = 3\ \mathrm{dB} \lt  10\ \mathrm{dB}$——WebAudio 直连 <code>audioContext.destination</code> 触发 Chromium Bug 687574 绕过 AEC3 参考，残余回声超 VAD 门限 <code>10×</code>；同时蓝牙双向麦降档 HFP <code>8 kHz</code>（$f_c = 3.4\ \mathrm{kHz}$）令 $\eta_{\mathrm{fric}} = 0$ 并增 <code>150 ms</code> 延迟。</li>
 <li><strong>修复闭环</strong>：按 <a href="research/04_serving_edge_and_voice_agents.html#sec-7-3">HB-04 §7.3</a> 经 <code>MediaStreamAudioDestinationNode</code> 绑至 DOM <code>&lt;audio&gt;</code> 恢复 AEC3（ERLE 升至 <code>24 dB</code>）；检出 HFP 后切机身麦 + A2DP 并混入 <code>8 kHz</code> 增强，四灯归零。</li>
@@ -719,6 +720,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <h5>实录二（L2–L3）：Mimi/Moshi <code>N9</code> 轴序错位 + 单边文本归一化幽灵 WER</h5>
 <ul>
 <li><strong>报警红灯</strong>：<code>12.5 Hz</code> Mimi 接自研 Moshi 主干后再生语音突现类白噪；回归却同报中文 WER 骤降 <code>12 pp</code>、英文暴涨 <code>+68 pp</code>。</li>
+<li><strong>实听样本</strong>：<a href="../codes/chapters/ch04/audio/ch04_multistream_misaligned.wav"><code>ch04_multistream_misaligned.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch04_multistream_misaligned.wav" src="../codes/chapters/ch04/audio/ch04_multistream_misaligned.wav">请使用上方 WAV 链接下载。</audio> vs <a href="../codes/chapters/ch04/audio/ch04_multistream_aligned.wav"><code>ch04_multistream_aligned.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch04_multistream_aligned.wav" src="../codes/chapters/ch04/audio/ch04_multistream_aligned.wav">请使用上方 WAV 链接下载。</audio>（多流码本错位重影与对齐基准）。</li>
 <li><strong>三步定位命令</strong>：① <code>omni_lab.py run E21-05 --trace</code>（$T=Q$ 正弦码本环回查 <code>reshape</code> 绞碎）；② <code>omni_lab.py run E21-15 --trace</code>（单边 vs. 双边归一化核幽灵 WER）；③ <code>omni_lab.py run C02,C03 --trace</code>（核 L2/L3 并对照 <a href="research/01_codecs_and_tokenizers.html#sec-2-3">HB-01 §2.3</a>）。</li>
 <li><strong>根因方程与图指针</strong>：对照 <a href="21_appendix-symbols-math.html#sec-21-2-3">附录 A §21.2.3</a> 第 5→6 级红灯 <code>N9</code> 与<strong>图 140</strong>，Mimi 输出 <code>(B, Q, T)</code> 而 LM 消费 <code>(B, T, Q)</code>；胶水层误用 <code>reshape</code> 换轴，在 <code>0.64 s</code>（$T=Q=8$）下同为 <code>(1, 8, 8)</code> 侥幸通过，上线后绞碎语义与声学码本；评测仅清洗参考侧触发 Ch 15 §15.3.1 幽灵 WER。</li>
 <li><strong>修复闭环</strong>：桥接层强制 <code>np.swapaxes(codes, 1, 2)</code> 并将 $T=Q$ 方形单测纳入 CI；评测锁死双边一致幂等归一化器并报双口径 WER，波形 SNR 与指标恢复一致。</li>
@@ -726,6 +728,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <h5>实录三（L5）：全双工幻影上下文 + 异步 MCP <code>turn_id</code> 竞态回执</h5>
 <ul>
 <li><strong>报警红灯</strong>：用户打断并改口“查周三直飞”，3 秒后助手先声称“已念完第三条规则”，又播报废弃“周二中转航班”（并发 L5 双灯）。</li>
+<li><strong>实听样本</strong>：<a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">请使用上方 WAV 链接下载。</audio>（立体声真实插话退让与实播截断位点参考）。</li>
 <li><strong>三步定位命令</strong>：① <code>omni_lab.py run C05,C06 --trace</code>（L5 幻影与代际排障）；② <code>omni_lab.py run E22-09 --trace</code>（算 $\rho_{\mathrm{phantom}}$）；③ <code>omni_lab.py workshop smoke</code>（复验 <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-01">HB-07 营 1</a> <code>GenerationFence</code> 与回滚控制器）。</li>
 <li><strong>根因方程与图指针</strong>：沿<strong><a class="fig-ref" href="#fig-141">图 141</a></strong> 锁 L5（联动 <strong>Lab 4</strong> 与 <a href="research/04_serving_edge_and_voice_agents.html#sec-4-2">HB-04 §4.2</a>），由<a class="eq-ref" href="#eq-22-5">式 (22-5)</a> 得快于实时 TTS（<code>RTF=0.15</code>）制造 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影；异步 MCP 迟到回执未检 $\mathrm{Accept}(e)$，旧 <code>turn_id</code>（$r \lt  g_j$）绕过取消态注入主对话流。</li>
 <li><strong>修复闭环</strong>：打断瞬间客户端清播队并上报实播毫秒戳，服务端执行 <code>conversation.item.truncate</code>；<code>TaskLedger</code> 改口递增 $g_j \leftarrow g_j + 1$ 拦截 $r \neq g_j$ 回执，5 轮压测泄漏双归零。</li>
@@ -733,6 +736,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <h5>实录四（L6）：长音频 Prefill 队头阻塞 + 声码器全 INT4 擦音蜂鸣</h5>
 <ul>
 <li><strong>报警红灯</strong>：离线报 <code>RTF = 0.31</code> 且 WER 持平，高并发持续推流后滞后线性积压，用户投诉情感发干伴高频金属擦音蜂鸣。</li>
+<li><strong>实听样本</strong>：<a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav"><code>ch13_vocoder_full_int4_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">请使用上方 WAV 链接下载。</audio> vs <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"><code>ch13_vocoder_mixed_int8_fp32tail.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">请使用上方 WAV 链接下载。</audio>（声码器全 INT4 金属蜂鸣与混合精度保护对照）。</li>
 <li><strong>三步定位命令</strong>：① <code>omni_lab.py run C07,C08 --trace</code>（L6 并发与量化归因）；② <code>omni_lab.py run E21-08,E22-11 --trace</code>（帧移重算 $\mathrm{RTF}_{\mathrm{hop}}$ 并检声码器 INT4 悬崖）；③ <code>omni_lab.py toy 08</code>（配合 <strong>Lab 6</strong> 与 <a href="research/04_serving_edge_and_voice_agents.html#sec-5-2">HB-04 §5.2</a> 试听核验）。</li>
 <li><strong>根因方程与图指针</strong>：沿<strong><a class="fig-ref" href="#fig-141">图 141</a></strong> 锁 L6，按 <a href="21_appendix-symbols-math.html#sec-21-2-2">附录 A 式 <code>(21-5)</code></a> 误除 <code>320 ms</code> 窗长掩盖了真实 $\mathrm{RTF}_{\mathrm{hop}} = 1.24 > 1.0$，且长音频 Prefill 阻塞短步 Decode 抬高 $c_s^2$，触发 <a href="23_appendix-advanced-math.html#sec-23-5">附录 C 式 <code>(23-47)</code></a> Kingman 重载尾延迟；声码器全 INT4 违背 <a href="23_appendix-advanced-math.html#sec-23-6">附录 C 式 <code>(23-59)</code></a> 海森 KKT 律，诱发 <code>4～7 kHz</code> 擦音蜂鸣。</li>
 <li><strong>修复闭环</strong>：按 <a href="research/04_serving_edge_and_voice_agents.html#sec-5-1">HB-04 §5.1</a> 启 Thinker–Talker 分离、分块 Prefill 与 CUDA Graph 将 $\mathrm{RTF}_{\mathrm{hop}}$ 压至 <code>&lt; 0.70</code>；异构量化锁 LLM FP8/W4A16、编码器 INT8、声码器末两层 FP16/FP32，10 分钟压测零积压且蜂鸣消除。</li>
@@ -750,7 +754,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
     <nav class="pager" aria-label="章节翻页"><a href="21_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱</a><a href="23_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

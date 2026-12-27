@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -336,6 +336,9 @@ window.MathJax = {
 </details>
 <p><a id="cap-14"></a></p>
 <h4 id="h4-cap-14-综合架构设计-capstone-h100-端侧-200-m">CAP-14 <code>[综合架构设计 · Capstone]</code>：H100 / 端侧 <code>200 ms</code> 预算三池 Serving 与混合量化系统设计</h4>
+<blockquote>
+<p><strong>回溯主章核心原理</strong>：结合 <a href="14_streaming-serving-edge.html#sec-14-2">第 14 章 §14.2（阶段解耦与单卡 SM 空间切分）</a> 与 <a href="14_streaming-serving-edge.html#sec-14-3">§14.3（三子系统异构量化铁律）</a> 完成架构权衡与指标核算。</p>
+</blockquote>
 <p><strong>工程情境</strong>：你需要为一家实时语音助手团队设计一套“云边协同”推理架构，同时交付两套运行环境：① <strong>云端生产机柜</strong>——基于单卡 H100 <code>80 GiB</code> 与多卡扩展，在 <code>B = 32</code> 路实时并发、8K 音频上下文下严守 <strong><code>TTFA &lt;= 200 ms</code></strong>（以首帧可播 PCM 计）且单卡显存留足 <code>&gt;= 15 GiB</code> 安全余量；② <strong>端侧离线回退</strong>——在 <code>16 GiB</code> 笔记本（或 <code>&lt;= 3 GiB</code> 旗舰手机子档）离线运行无限长全双工语音对话，不得出现金属蜂鸣、清擦音糊化或长对话相位崩塌。</p>
 <p><strong>设计交付要求</strong>：
 1. 给出云端 <strong>7 段 <code>200 ms</code> 首包时间账本</strong>与 <strong><code>B=32</code> 显存/带宽双墙核算</strong>，说明何时选跨卡三池解耦（<code>vLLM-Omni / SGLang-Omni</code>）、何时选单卡 <code>VoxServe 100/32 SM</code> 空间切分，以及跨池隐状态零拷贝传输理由；
@@ -395,7 +398,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex13_audio-reinforcement-learning.html">← 习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="ex15_evaluation-benchmarks-selection.html">习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

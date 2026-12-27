@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -317,11 +317,21 @@ window.MathJax = {
 <li><strong>Reference Answer</strong>: Initial total loss is $\mathcal{L}_0 = 47.6250$, with stability ceilings $\eta \lt  2/H$ at <code>&lt;0.50</code>, <code>&lt;0.057</code>, and <code>&lt;0.0111</code>. Uniform <code>0.08</code> gives LLM factor <code>0.08 × 180 = 14.4 &gt;&gt; 2</code>, exploding max LLM step to <strong><code>3.24e+44</code></strong> within 40 steps; differential LRs plus global clipping (active across the first <code>7</code> steps) bound peak LLM step to <strong><code>0.0367</code></strong> and converge loss cleanly to <strong><code>0.0003</code></strong>.</li>
 </ul>
 </details>
-<hr />
-<p><strong>Handbook Handoff &amp; Next Chapter Navigation</strong>: Full multi-GPU recipes live in <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>, and formal proofs reside in <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1–§23.2</a> and <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>. Next, proceed to <strong><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization &amp; Edge Deployment</a></strong>.</p>
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Group-Relative Online RL Drops the Critic Yet Faces Two Audio Traps</strong>: GRPO with <code>ddof=0</code> cuts critic VRAM roughly in half, but suffers zero-variance all-tie collapse (use DAPO dynamic filtering or <code>Dr. GRPO</code>) and bare-WER monotone chanting (enforce prosody guardrails, multi-axis rewards, and independent blind listening).</li>
+<li><strong>Architecture &amp; Representation Dictate the RL Method</strong>: Sparse MoE demands sequence-level geometric-mean <strong>GSPO</strong> paired with SAPO/CISPO gates; discrete-token TTS favors vocoder-free <strong>DiffRO</strong> ($T_g \in [0.5, 1.0]$); continuous flow-matching TTS routes to native <strong><code>FlowTTS-GRPO</code></strong> or forward fine-tuning <strong><code>DiffusionNFT</code></strong>.</li>
+<li><strong>Close the <code>16 B</code>/Param VRAM Ledger Before Multi-GPU Launch</strong>: Joint omni tuning with a conditional Talker head defaults to <strong>DeepSpeed ZeRO-2</strong> (avoiding ZeRO-3 <code>AllGather</code> deadlocks when ranks skip Talker), paired with cross-modal differential learning rates respecting $\eta \lt  2/H$.</li>
+</ol>
+<p><strong>Handbook Handoff &amp; Next Chapter Navigation</strong>: Once aligned, shipping to production racks hits three physical walls—<strong>sub-<code>1%</code> H100 compute utilization waiting on memory bandwidth, concurrent first-packet spikes past <code>200 ms</code>, and metallic buzz from naive full-model 4-bit edge quantization</strong>. Multi-GPU recipes live in <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>, and formal proofs reside in <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1–§23.2</a> and <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>. Next, proceed to <strong><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization &amp; Edge Deployment</a></strong> to dismantle each serving bottleneck.</p>
+</blockquote>
 <hr />
 <p><a id="cap-13"></a></p>
 <h3 id="h3-cap-13-system-design-anti-forgetting">CAP-13: <code>[System Design]</code> Anti-Forgetting SFT + Composite-Judge GRPO/DiffRO Post-Training Stack</h3>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="13_audio-reinforcement-learning.html#sec-13-2">Chapter 13 §13.2 Verifiable RL, Flow RL &amp; DiffRO</a> and <a href="13_audio-reinforcement-learning.html#sec-13-3">§13.3 Full-Duplex Alignment &amp; VRAM Ledger</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Scenario &amp; Hard Constraints</strong>: You hold two pretrained omni bases—a 7B dense model and a 30B-A3B sparse MoE, both with decoupled Talker audio heads—plus <code>4×80 GiB</code> (dense) and <code>8×80 GiB</code> (MoE) nodes. Deliver a production speech LLM with natural long-form prosody, low WER, smooth barge-in yield, and zero text regression, using 200k multi-turn speech instructions, 50k preference pairs spanning <code>2.4×</code> duration ratios, and unpaired production glitch logs.</p>
 <p><strong>Deliverables</strong>:
 1. <strong>Stage 4 Anti-Forgetting SFT &amp; Multi-Stream Masking</strong>: Select your anti-forgetting defenses (MoLoRA, self-generated KL distillation, <code>50%</code> pure-text replay, Thinker–Talker decoupling). Specify <code>labels = -100</code> masking, assistant <code>&lt;PAD&gt; = 0.5</code>, <code>10 : 1</code> semantic-to-residual weighting, and bleed-free packing.
@@ -380,7 +390,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex12_multimodal-sft-and-preference.html">← Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="ex14_streaming-serving-edge.html">Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -453,6 +453,9 @@ window.MathJax = {
 <h2 id="h2-系统设计-capstone-cap-07">系统设计 Capstone（CAP-07）</h2>
 <p><a id="cap-07"></a></p>
 <h4 id="h4-cap-07-t5-系统设计大题-面向反讽客服质检的防-audio-bl">CAP-07 <code>[T5 · 系统设计大题]</code>：面向反讽客服质检的防 Audio-Blind 声学推理系统设计</h4>
+<blockquote>
+<p><strong>回溯主章核心原理</strong>：结合 <a href="07_audio-understanding-reasoning.html#sec-7-3">第 7 章 §7.3（语音情感理解与副语言感知）</a> 与 <a href="07_audio-understanding-reasoning.html#sec-7-4">§7.4（声学推理与长思维链倒置扩展）</a> 完成架构权衡与指标核算。</p>
+</blockquote>
 <p><strong>业务场景与硬约束</strong>：某商业客服质检平台日处理 <code>50,000</code> 通双声道中文投诉录音（单通 <code>3～15 min</code>），核心痛点是高危客户常在字面上说出反话（典型如实存测试锚点 <a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav"><code>sarcasm_zh_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio> 的“行啊，那你可真棒！”），且坐席背景偶发警报或多人抢话（参考 <a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav"><code>ch07_scene_alarm_plus_voice.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">请使用上方 WAV 链接下载。</audio>）。业务要求：① <strong>商用许可洁净</strong>（排除非商用权重 <code>L12</code>，详见 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a> 与 <a href="../site/ecosystem.html#tab-license">生态看板 · 许可矩阵</a>）；② 反讽漏检率 <code>&lt; 8%</code> 且良性正常投诉过拒答漂移为 <code>0</code>；③ 支持多跳声学推理并给出精确起止时间戳证据。</p>
 <p><strong>请依次完成以下四项系统设计任务</strong>：</p>
 <ol>
@@ -504,7 +507,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex06_multistream-omni-architectures.html">← 习题册 · 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="ex08_music-sfx-av-generation.html">习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

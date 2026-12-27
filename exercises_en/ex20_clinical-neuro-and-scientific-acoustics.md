@@ -192,3 +192,19 @@ Fine-grained projection keeps effective rank **`16.00`** and reaches **`98.67%`*
 </details>
 
 ---
+
+> **If You Remember Only 3 Things, Main-Text Closing Note & Three-Appendix Guide**
+>
+> 1. **Leave the "Fluent Healthy Adult Airborne Speech" Assumption Behind—Inspect the Physical Interface First**: Stuttering blocks and slow dysarthria require adaptive hangover and unbounded streaming encoders, while clinical modeling must enforce speaker/device/site triple-isolation and within-class orthogonal projection to expose confounder shortcuts.
+> 2. **Neural BCI Speech Is Crossing Both Real-Time Synthesis & Privacy-Gating Thresholds**: `10 ms` intracortical direct synthesis and `80 ms` incremental ECoG unlock natural conversation, keyword-gated decoding guards private inner speech, and SPARC / Sylber 2.0 compress speech to `54 bps` through low-frequency articulatory kinematics.
+> 3. **Wideband Bioacoustics & Industrial Diagnostics Must Remove the `16 kHz / 80-Mel` Bottleneck First**: High-frequency birdsong and bearing sidebands require `>= 32 kHz` anti-aliased capture and Hilbert envelope demodulation, while operating-regime drift and heavy factory noise call for few-shot dual-center adaptation paired with far-field dual-mic reference cancellation.
+>
+> **Main-Text Closing Note**: Across Chapters 0–20, *Omni & Speech Language Model Tutorial* has traveled from signal and probability foundations through the core spine (Chapters 1–16: codecs, understanding, synthesis, full-duplex dialogue, Voice Agents, pretraining/SFT/RL, streaming serving, evaluation red lines, and safety compliance). Together with the four frontier extensions (Chapters 17–20), these chapters map modern speech and omni-modal agents from physical sound waves to real-world interaction. Keep carrying the same engineering discipline forward: intuition first, zero skipped formula steps, reproducible experiments, and falsifiable boundaries.
+>
+> **Quick Guide to the Three Appendices**:
+>
+> - **[Appendix A: Global Notation Standard (`N1–N9`) & Cross-Repo Tensor Axis Bridge](../chapters_en/21_appendix-symbols-math.md)**: Quick lookup for unified book notation and tensor-axis conventions across major open-source codebases.
+> - **[Appendix B: Track Picker Card, Experiment Directory & Six-Layer Fault Triage Tree](../chapters_en/22_appendix-guide.md)**: Role-specific review paths plus a unified index of all exercises, interactive labs, and audio/visual references.
+> - **[Appendix C: Gate-3 Advanced Mathematical Toolbox (On-Demand Proofs)](../chapters_en/23_appendix-advanced-math.md)**: Complete derivations for preference optimization, continuous-time discrete diffusion ELBOs, higher-order $\mathrm{SO}(3)$ Wigner-D equivariance, and front-end theory.
+
+---

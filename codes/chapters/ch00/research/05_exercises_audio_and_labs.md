@@ -1,15 +1,15 @@
-# 手册 05 · 零 GPU 实操总指南：12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营（HB-05）
+# 手册 05 · 零 GPU 实操总指南：14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营（HB-05）
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_audio_and_labs.md)
 
 > **初学者四问导读卡**
 >
 > - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手听出声学崩塌、验证正文公式、完成学生填空实验、跑通 4 座实战营或在浏览器交互实验时看这篇。
-> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / run / audio / labs`）一键调起 12 套单文件微玩具、338 道纯 NumPy 练习、Audio Pack v2（37 段）、18 套 112 段对照 WAV、14 枚离线交互工具与 `workshops/01..04/` 真实实战营。
+> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / run / audio / labs`）一键调起 14 套单文件微玩具、338 道纯 NumPy 练习、Audio Pack v2（37 段）、18 套 112 段对照 WAV、17 枚离线交互工具（6 个综合实验室 + 11 枚分章微仿真器）与 `workshops/01..04/` 真实实战营。
 > - **10 分钟最小跑通路径**：先执行 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒体检，再运行 `omni_lab.py toy 02` 亲耳听出 RVQ 金属电音，接着双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 或运行 `omni_lab.py workshop smoke`。
 > - **什么情况可以先跳过**：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号、跑某套微玩具或试听某章反例时再回查。
 
-> **手册定位（信息截止日期：2026-12-25）**。本手册是全书零 GPU 动手生态总入口：覆盖 **12 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)）、**338 道正文练习与 36 个纯 NumPy 内核**（23 套入口）、**Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实母源 / 9 段 LibriVox 切片 / 18 套 112 段对照 WAV**、**14 枚离线交互浏览器工具**，以及 **4 座零 GPU 兼容实战营**（[`workshops/01..04/`](../../../../workshops/README.md)）。
+> **手册定位（信息截止日期：2026-12-25）**。本手册是全书零 GPU 动手生态总入口：覆盖 **14 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)）、**338 道正文练习与 36 个纯 NumPy 内核**（23 套入口）、**Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实母源 / 9 段 LibriVox 切片 / 18 套 112 段对照 WAV**、**17 枚离线交互浏览器工具（6 个综合实验室 + 11 枚分章微仿真器）**，以及 **4 座零 GPU 兼容实战营**（[`workshops/01..04/`](../../../../workshops/README.md)）。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、命令、题号与音频清单均直接核验自本仓库当前代码树。
 
@@ -19,7 +19,7 @@
 
 ## 1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（`[A-一手源码核验]`）
 
-本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线跑通全部 **12 套微玩具**、**338 道练习**、**4 座实战营 `cpu-offline` 闭环**、盲听 **Audio Pack v2 + 112 段受控 WAV**，并在浏览器双击体验 **14 枚离线交互工具**。
+本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线跑通全部 **14 套微玩具**、**338 道练习**、**4 座实战营 `cpu-offline` 闭环**、盲听 **Audio Pack v2 + 112 段受控 WAV**，并在浏览器双击体验 **17 枚离线交互工具**。
 
 <a name="sec-1-1"></a>
 
@@ -41,33 +41,33 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 四大高阶实操子命令（环境体检 / 12 套微玩具 / 学生填空校验 / 4 座实战营）
-.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 12 微玩具
-.venv/bin/python scripts/omni_lab.py toy list                     # 列出 12 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
+# 1. 四大高阶实操子命令（环境体检 / 14 套微玩具 / 学生填空校验 / 4 座实战营）
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 14 套微玩具
+.venv/bin/python scripts/omni_lab.py toy list                     # 列出 14 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
 .venv/bin/python scripts/omni_lab.py check --progress             # 查看全书学生 TODO 填空进度（或 check E06-02 / check ch03）
 .venv/bin/python scripts/omni_lab.py workshop list                # 列出 4 座实战营（workshop smoke / workshop run 01）
 
-# 2. 章节练习、盲听导览与 14 枚交互工具路由
-.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射（labs 列出 14 枚浏览器工具）
+# 2. 章节练习、盲听导览与 17 枚交互工具路由
+.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射（labs 列出 17 枚浏览器工具）
 .venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 按现行题号运行单题并打印分步追踪（或 run ch04 --list）
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 查看第 9 章全双工盲听导览（支持 --check / all）
 ```
 
 | 子命令 / 标志 | 作用与参数写法 | 典型用法 |
 | :--- | :--- | :--- |
-| **`omni_lab.py doctor`** | 10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 12 套微玩具就绪状态（支持 `--json`） | `omni_lab.py doctor` |
-| **`omni_lab.py toy <target>`** | 运行 `codes/toys/` 12 套单文件微玩具：`list \| all \| 01..12`，支持 `--in WAV` 传入本人录音、`--out DIR`、`--student` | `omni_lab.py toy 02 --in voice.wav` |
+| **`omni_lab.py doctor`** | 10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 14 套微玩具就绪状态（支持 `--json`） | `omni_lab.py doctor` |
+| **`omni_lab.py toy <target>`** | 运行 `codes/toys/` 14 套单文件微玩具：`list \| all \| 01..14`，支持 `--in WAV` 传入本人录音、`--out DIR`、`--student` | `omni_lab.py toy 02 --in voice.wav` |
 | **`omni_lab.py check [<target>]`** | 校验 `codes/chapters/<pkg>/student/stubs.py` 填空实现；支持单题 `E??-??`、整章 `chXX`、`all` 与 `--progress` | `omni_lab.py check --progress` |
 | **`omni_lab.py workshop [cmd]`** | 列出、冒烟测试或运行顶层 `workshops/01..04/` 真实实战营：`list \| smoke \| run <01..04>` | `omni_lab.py workshop smoke` |
 | **`omni_lab.py run <target>`** | 按现行章号（`ch00..ch20`、`appendix_a..c`）、题号（`E??-??`）或排障卡（`C01..C08`）运行（支持 `--list`/`--tier`/`--trace`/`--json`/`--mode student`/`--param KEY=VAL`） | `omni_lab.py run E11-01 --trace` |
 | **`omni_lab.py audio <chID>`** | 运行指定章节音频盲听导览或零写入校验（支持 `--lang zh\|en` / `--check` / `--list-only` / `all`） | `omni_lab.py audio ch09 --lang zh` |
-| **`omni_lab.py list` / `labs`** | 列出全书 26 篇章节映射或全部 14 枚离线交互工具本地访问 URL | `omni_lab.py labs` |
+| **`omni_lab.py list` / `labs`** | 列出全书 26 篇章节映射或全部 17 枚离线交互工具本地访问 URL | `omni_lab.py labs` |
 
 <a name="sec-1-3"></a>
 
-### 1.3 12 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
+### 1.3 14 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
 
-[`codes/toys/`](../../../toys/README.md) 收录 **12 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
+[`codes/toys/`](../../../toys/README.md) 收录 **14 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
 
 | 编号 | 单文件脚本（`codes/toys/`） | 关联章节 | 可听崩塌 A/B 对照机制 | `--student` 对应题目 |
 | :-: | :--- | :---: | :--- | :---: |
@@ -86,7 +86,7 @@ pip install -r requirements.txt
 | `13` | `toy13_sarcasm_audio_blind.py` | 第 7 章 | 副语言反讽 vs Audio-Blind 纯文本失明（实时 $f_0$/停顿/气声反转） | `E07-01` |
 | `14` | `toy14_eval_trap_norm_simr.py` | 第 15 章 | 评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / `SIM-r` 染色反转 | `E15-01` |
 
-> **微玩具与高阶系统设计大题扩展注记**：`codes/toys/` 已随第 7、15 章同步扩展至 14 套单文件微玩具（新增 `toy13` 副语言反讽与 `toy14` 评测陷阱，见 [`codes/toys/README.md`](../../../toys/README.md)）；此外，独立习题体系另配套 12 道跨章综合系统设计大题（`CAP-03/04/05/06/07/09/10/11/13/14/15/19`），聚焦端到端架构权衡、全双工延迟预算与容量核算，与下方 §2 的 338 道分章基础练习分轨计数。
+> **独立系统设计大题（12 题）**：除下方 §2 的 338 道分章练习外，独立习题册另配 12 道跨章综合系统设计大题（不占 `E??-??` CLI 编号），聚焦架构权衡、全双工延迟预算与容量核算：[CAP-03](../../../../exercises/ex03_neural-codecs-tokenizers.md#cap-03)、[CAP-04](../../../../exercises/ex04_asr-translation-speaker.md#cap-04)、[CAP-05](../../../../exercises/ex05_tts-speech-generation.md#cap-05)、[CAP-06](../../../../exercises/ex06_multistream-omni-architectures.md#cap-06)、[CAP-07](../../../../exercises/ex07_audio-understanding-reasoning.md#cap-07)、[CAP-09](../../../../exercises/ex09_full-duplex-dialogue.md#cap-09)、[CAP-10](../../../../exercises/ex10_voice-agent-engineering.md#cap-10)、[CAP-11](../../../../exercises/ex11_data-engineering-and-multimodal-pretraining.md#cap-11)、[CAP-13](../../../../exercises/ex13_audio-reinforcement-learning.md#cap-13)、[CAP-14](../../../../exercises/ex14_streaming-serving-edge.md#cap-14)、[CAP-15](../../../../exercises/ex15_evaluation-benchmarks-selection.md#cap-15) 与 [CAP-19](../../../../exercises/ex19_embodied-av-avatars-gui-agents.md#cap-19)。
 
 <a name="sec-1-4"></a>
 
@@ -243,11 +243,11 @@ pip install -r requirements.txt
 
 <a name="sec-5"></a>
 
-## 5. 14 枚免安装离线交互浏览器工具（6 个综合实验室 + 8 枚微模拟器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
+## 5. 17 枚免安装离线交互浏览器工具（6 个综合实验室 + 11 枚分章微仿真器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-`assets/readme/lab/` 目录已完整发布 **14 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **8 枚真核章节微模拟器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`）**。
+`assets/readme/lab/` 目录完整收录 **17 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **11 枚分章微仿真器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`、`sim17`、`sim18`、`sim19`）**。
 
-全部 14 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
+全部 17 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
 
 <a name="sec-5-1"></a>
 
@@ -273,13 +273,13 @@ pip install -r requirements.txt
 3. **双语零泄漏验收**：以 `?lang=en` 遍历全部模式与反例开关，断言标题、DOM、`aria-label` 与所有 Canvas `fillText/strokeText` 输出均为 **0 残留 CJK 字符**。
 
 ```bash
-# 1. Node VM 契约核验（覆盖全部 14 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
+# 1. Node VM 契约核验（覆盖全部 17 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 14 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
+# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 17 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
 node assets/readme/lab/check-labs-browser.mjs
 ```
 
-两套脚本分工明确：`export-labs.mjs` 在沙盒 VM 中对**全部 14 枚交互工具**执行离线/零 CDN/14 工具切换器/`?lang=en` 零 CJK 校验，并对 **6 个综合实验室（`lab01`–`lab06`）**附加确定性数学核与 WAV 不变量校验；[`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) 则在真实无头 Chrome/Chromium 中检验全部 14 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。
+两套脚本分工明确：`export-labs.mjs` 在沙盒 VM 中对**全部 17 枚交互工具**执行离线/零 CDN/17 工具切换器/`?lang=en` 零 CJK 校验，并对 **6 个综合实验室（`lab01`–`lab06`）**附加确定性数学核与 WAV 不变量校验；[`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) 则在真实无头 Chrome/Chromium 中检验全部 17 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。
 
 如需针对单个纯数学核执行独立的 Node.js ↔ Python 跨语言逐项对拍，可直接抽取 `<script id="lab-model">` 中的 `Lab2` 并与 `ch04/core/delay_pattern.py` 中的 `generalized_delay_schedule` 实时比对：
 
@@ -315,9 +315,9 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 <a name="sec-5-3"></a>
 
-### 5.3 八枚真核章节微模拟器（全站共 14 枚交互式浏览器工具，`[A-一手源码核验]`）
+### 5.3 11 枚分章微仿真器（共 17 枚交互工具，`[A-一手源码核验]`）
 
-除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **8 枚轻量真核章节微模拟器**（全站共 **14 枚交互式浏览器工具**）。每枚微模拟器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
+除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **11 枚分章微仿真器（共 17 枚交互工具）**。每枚微仿真器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
 
 | 编号与文件路径 | 关联章节 | 核心真核互动机制与反例验证 |
 | :--- | :---: | :--- |
@@ -329,6 +329,9 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 | **Sim-13**<br>[`sim13_watermark_privacy.html`](../../../../assets/readme/lab/sim13_watermark_privacy.html) | 第 16 章 | 三代音频水印编解码攻击 BER、McAdams 极点角扭曲与 `2026-12-25` 全球合规清单 |
 | **Sim-14**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html) | 第 17 章 | 吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核 |
 | **Sim-16**<br>[`sim16_av_lipsync_estop.html`](../../../../assets/readme/lab/sim16_av_lipsync_estop.html) | 第 19 章 | ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器 |
+| **Sim-17**<br>[`sim17_audio_reasoning_sarcasm.html`](../../../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html) | 第 7 章 | 副语言反讽声文融合边界、Audio-CoT 倒置扩展与 SARSteer 推理期干预仿真 |
+| **Sim-18**<br>[`sim18_duplex_timeline_microscope.html`](../../../../assets/readme/lab/sim18_duplex_timeline_microscope.html) | 第 9 章 | 全双工 5 类架构时间轴显微镜：回馈词保流、真实抢话让权与回声自打断逐帧对照 |
+| **Sim-19**<br>[`sim19_serving_rl_step_sandbox.html`](../../../../assets/readme/lab/sim19_serving_rl_step_sandbox.html) | 第 13–14 章 | 200 ms 推理延迟预算、三子系统离群值量化与 GRPO 复合裁判沙盒 |
 
 ---
 
@@ -360,7 +363,7 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 # 1. 运行全书单元测试（覆盖第 0～20 章兼容包 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、14 枚离线交互工具、版面/证据审计与双语 CI 门禁
+# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、17 枚离线交互工具、版面/证据审计与双语 CI 门禁
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check

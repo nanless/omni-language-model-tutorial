@@ -278,6 +278,8 @@ $f_{\mathrm{eff}} = 0.25\times 1.0 + 0.75\times 0.3 = 0.475\ \mathrm{FPS}$，相
 
 ## 系统设计 Capstone（CAP-19）
 
+> **回溯主章核心原理**：结合 [第 19 章 §19.2（实时音频驱动数字人与双工阻尼）](../chapters/19_embodied-av-avatars-gui-agents.md#sec-19-2) 与 [§19.5（具身安全急停旁路）](../chapters/19_embodied-av-avatars-gui-agents.md#sec-19-5) 完成架构权衡与指标核算。
+
 ### 场景与系统目标（承接 Case-09）
 
 为一间高噪车间服务台设计一套**双轨具身视听交互系统**：前端面对车间机械噪声与多说话人干扰，交互侧须驱动 `90 Hz` 实时数字人面孔提供语音问答，执行侧则连接一台以 $v_0 = 1.0\ \mathrm{m/s}$ 巡航、最大制动减速度 $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ 的协作机械臂（人机安全净空红线 $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$）。请交付一份可落地的端到端架构设计文档，满足以下四项硬约束：

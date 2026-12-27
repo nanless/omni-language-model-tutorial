@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -347,11 +347,21 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Two Hidden Front-End Regression Traps</strong>: Mixing equal-peak HTK and equal-area Slaney filterbanks skews high-frequency white noise by <code>+8.1 dB</code> (Eq. <code>2-2</code>); pairing <code>128</code>-Mel with <code>N_fft = 400</code> creates four all-zero dead bands at low frequency; omitting a single left-pad in streaming convolution leaks future frames (Eq. <code>2-4</code>).</li>
+<li><strong>Never Blindly Tap the Top SSL Layer</strong>: wav2vec 2.0, HuBERT, and WavLM share a masked-prediction backbone where shallow layers retain timbre, mid-to-upper layers yield the purest phonemes, and the top layer regresses; probe layer by layer or fuse via learned layer weights (Eq. <code>2-10</code>), and pair polyphonic music or soundscapes with OpenBEATs, EAT, or MERT/MuQ.</li>
+<li><strong>Adapters Govern Rate and Memory</strong>: Fixed <code>12.5 Hz</code> projectors (frame-stacking MLP or causal Conv1D) balance frame alignment and streaming cost; switch to windowed Q-Former, CIF, or external cross-attention (Eq. <code>2-16</code>) when processing ultra-long recordings.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: Every front-end in this chapter emits <strong>continuous floating-point vectors</strong>—enough for an LLM to understand audio, yet not enough to speak back token by token. Advance to <strong><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Discrete Tokenizers, and Streaming Vocoders</a></strong> to learn how continuous audio compresses into discrete codebooks and reconstructs click-free waveforms.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex01_problem-definition.html">← Workbook · Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="ex03_neural-codecs-tokenizers.html">Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

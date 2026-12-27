@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -346,6 +346,9 @@ window.MathJax = {
 </details>
 <p><a id="cap-15"></a></p>
 <h4 id="h4-cap-15-system-design-capstone-anti-c">CAP-15 <code>[System Design · Capstone]</code>: Anti-Contamination, Bias-Resistant &amp; Four-Layer Licensed Audio Evaluation Platform</h4>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="15_evaluation-benchmarks-selection.html#sec-15-2">Chapter 15 §15.2 Evaluation Red Lines</a> and <a href="15_evaluation-benchmarks-selection.html#sec-15-5">§15.5 Four-Layer License Auditing &amp; Pareto Selection</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Engineering Scenario</strong>: Architect an automated release-evaluation and model-selection gate for a commercial speech and omni organization shipping three product lines—<strong>multilingual enterprise meeting ASR</strong>, <strong>commercial zero-shot dubbing TTS</strong>, and a <strong>real-time full-duplex support agent</strong>. Your platform must form an auditable loop from dataset admission and hybrid human-plus-auto judging through four-layer license CI scanning to 3D Pareto selection.</p>
 <p><strong>Required Deliverables</strong>:
 1. Design a dataset admission pipeline covering all five contamination checks, <strong>speaker/device/site triple-isolation splits</strong>, <strong>within-class orthogonal deconfounding</strong> $\mathbf{P}_\perp$, and a shared export-gain rule for audition groups.
@@ -392,11 +395,21 @@ window.MathJax = {
 </ul>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Hold the Four Evaluation Red Lines &amp; Eight-Element Protocol</strong>: Never stitch absolute MOS across panels (use same-panel CMOS/MUSHRA with 95% CI); never treat UTMOS, <code>SIM-r</code>, or single-order LLM judges as ground truth; never substitute sliding-window width for hop-normalized <code>RTF_hop</code>; and never let bare WER hide quantized emotion or sibilant loss.</li>
+<li><strong>Verify Metric Math Before Signing Off</strong>: Lock bilateral idempotent normalization, code-switched MER, and Paired Bootstrap for ASR; report <code>cpWER/tcpWER</code> on meetings; use <code>SIM-o</code> across cloning models; and extrapolate $\mathrm{FAD}_\infty$ via $1/n$ regression to remove small-sample variance tax.</li>
+<li><strong>Run Four-Layer Fail-Closed License Veto Before Pareto Selection</strong>: Audit <code>L1 code × L2 weights × L3 data lineage × L4 hidden dependencies</code> for every component (block on unknown provenance), eliminate infeasible candidates on hard constraints, and select on the non-dominated 3D Pareto frontier rather than ad-hoc linear weights.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: Passing accuracy and license gates still leaves one final release boundary—<strong>voice deepfake fraud, speaker-biometric privacy violations, acoustic prompt injection, and regulatory watermarking compliance (<code>GB 45438-2025</code> and EU AI Act Art. 50)</strong>. Proceed to <strong><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety Jailbreaks, Partial Forgery Localization, Neural Watermarking &amp; Privacy Governance</a></strong> to close the last production moat.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex14_streaming-serving-edge.html">← Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="ex16_safety-watermarking-privacy.html">Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

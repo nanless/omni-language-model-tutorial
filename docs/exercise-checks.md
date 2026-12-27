@@ -17,7 +17,7 @@
 
 ## 怎样看核验范围
 
-- 338 个正文题号加上 4 个纯命令行扩展，共 342 条映射。`E11-09`～`E11-12`（位于第 11 章底层兼容包 `ch09`）没有对应的正文题干。附录 B（第 22 篇）的一张合并卡可以服务两题，检查时按正文题号拆开对应字段。例如 `--id E22-03` 检查第二张卡的声调误差，`--id E22-04` 检查同一张卡的接缝。
+- 338 个正文 CLI 题号加上 4 个纯命令行扩展，共 342 条自动化校验映射（全书 23+23 册独立习题册另配 **12 道独立 `CAP-XX` 系统设计大题** `CAP-03/04/05/06/07/09/10/11/13/14/15/19`，开放架构设计按独立评分量规审阅，与 338 道 CLI 题分开计数）。`E11-09`～`E11-12`（位于第 11 章底层兼容包 `ch09`）没有对应的正文题干。附录 B（第 22 篇）的一张合并卡可以服务两题，检查时按正文题号拆开对应字段。例如 `--id E22-03` 检查第二张卡的声调误差，`--id E22-04` 检查同一张卡的接缝。
 - [核对表](../scripts/exercise_numeric_checks.py)手写期望值。每条记录给出核验依据、字段路径、期望值、实际值和绝对容差。`calculation` 用算式、计数或手算值，`fixture` 用固定种子、小例、表格或独立复算的参考值，`condition` 只验证边界条件或不变量。浮点容差按输出精度设置，布尔值与数字分开比较。
 - 默认核对 751 个指定字段。某题通过表明该组字段符合预期。它不能证明所有输出都正确，也不能代替完整证明、真人评测、外部榜单复测或许可审定。
 - `--transfer` 单独执行 57 个对照，覆盖 24 个题号（含全表 25 个标为`参数迁移`条目中的 15 个，另含 9 个扩展对照条目，如前哨、`E03-11`、`E14-01`、`E18-09` 等）。`E11-11` 的固定示例没有可换参的入口，迁移题单独从重复文本计数，默认回调的结果仍须用 `--verify` 核对。参见[换参条件](../scripts/exercise_transfer_checks.py)。
@@ -33,7 +33,7 @@ Run the commands above from the repository root. The first shows bilingual promp
 
 In E06-01 the paper example (100 frames, 8 codebooks, 12.5 Hz) and extension (300 frames, 16 codebooks, 25 Hz) both take 640 ms to assemble the first frame. Check 800 flattened and 107 delayed steps in `worked_example` separately from the extension's 4,800 and 315 steps. One extra input frame must add one delayed step.
 
-The 342 rows cover 338 current textbook IDs (26-chapter numbering) and four CLI-only cases in Ch 11 (`ch09`), `E11-09` through `E11-12`. The two exercises sharing an Appendix B card use different output fields. Use current textbook IDs with `--id`. For example, `E22-03` checks pitch and `E22-04` checks a seam in the second CLI card.
+The 342 automated catalog rows cover 338 current textbook CLI IDs (26-chapter numbering) and four CLI-only cases in Ch 11 (`ch09`), `E11-09` through `E11-12` (the 23+23 standalone workbooks also include **12 standalone `CAP-XX` system-design capstones** `CAP-03/04/05/06/07/09/10/11/13/14/15/19`, evaluated by design rubrics and counted separately from the 338 CLI exercises). The two exercises sharing an Appendix B card use different output fields. Use current textbook IDs with `--id`. For example, `E22-03` checks pitch and `E22-04` checks a seam in the second CLI card.
 
 The 751 checks report a field path, reference, observation and absolute tolerance. A `calculation` uses arithmetic or a count. A `fixture` checks a specific example or a recorded reference. A `condition` checks a boundary or invariant. A passing result covers only those fields. It cannot certify the proof, other parameters or real-world performance.
 

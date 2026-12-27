@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -309,6 +309,14 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things</strong></p>
+<ol>
+<li><strong>Prefer Isolation First, Replay Second Against Voice Tax &amp; Forgetting</strong>: To guarantee zero text regression, freeze the backbone (MoLoRA) or apply forward-KL self-distillation from frozen teacher probabilities (Eq. <code>12-1</code>); when full-parameter unfreezing is unavoidable, hold <code>50%–55%</code> pure-text replay at the Pareto knee (Eqs. <code>12-4</code>–<code>12-5</code>).</li>
+<li><strong>Multi-Stream SFT Uses Weights Against Hijacking &amp; <code>cu_seqlens</code> Against Bleed</strong>: Zero out user microphone tokens, halve text <code>&lt;PAD&gt;</code> to <code>0.5</code>, and give the semantic codebook a <code>10 : 1</code> weight advantage over residual layers (Eq. <code>12-7</code>); pack variable-length clips with FlashAttention <code>varlen</code> and per-segment RoPE resets (Eq. <code>12-8</code>).</li>
+<li><strong>Pick Offline Preference Losses by Data Shape &amp; Length Ratio</strong>: Once winner-loser durations diverge past <code>1.25×</code>, unnormalized DPO flips sign and penalizes good long utterances—switch to reference-free length-normalized <strong>SimPO</strong> (Eq. <code>12-11</code>); when production only logs unpaired thumbs-up/down feedback, use stop-gradient <strong>KTO</strong> (Eq. <code>12-12</code>).</li>
+</ol>
+</blockquote>
 <p><strong>Handbook Links &amp; Next-Chapter Navigation</strong>:</p>
 <ul>
 <li><strong>Multi-GPU SFT &amp; offline preference practice</strong>: Complete <code>ms-swift</code> and <code>LLaMA-Factory</code> fine-tuning recipes live in <strong><a href="research/03_training_sft_and_rl_recipes.html#sec-2-2">HB-03</a></strong>, and the 500-example bilingual <code>Qwen2.5-Omni</code> LoRA end-to-end walkthrough lives in <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a></strong>. The variational proof of the KL-regularized optimal policy is archived in <strong><a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1</a></strong>.</li>
@@ -319,7 +327,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex11_data-engineering-and-multimodal-pretraining.html">← Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="ex13_audio-reinforcement-learning.html">Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

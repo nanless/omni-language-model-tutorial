@@ -88,6 +88,8 @@ $$
 \frac{\partial \mathcal{L}_{\mathrm{rec}}}{\partial \mathbf{z}_{e,t}} = \frac{\partial \mathcal{L}_{\mathrm{rec}}}{\partial \mathbf{z}_{q,t}}
 $$
 
+式中 $\mathbf{z}_{e,t}$ 与 $\mathbf{z}_{q,t}$ 分别为第 $t$ 帧编码器连续输出与最近邻码字，$\operatorname{sg}[\cdot]$ 为停止梯度算子，$\mathbf{z}_{q,t}^{\mathrm{STE}}$ 为前向等价替换向量，$\mathcal{L}_{\mathrm{rec}}$ 为重建损失。
+
 > **15 秒整数心算**：设编码器输出 $\mathbf{z}_e = [3, 2]$，最近码字 $\mathbf{z}_q = [2, 2]$。前向计算 $\mathbf{z}_q^{\mathrm{STE}} = [3, 2] + ([2, 2] - [3, 2]) = \mathbf{[2, 2]}$，精确等于真码字；反向求导时 $\operatorname{sg}[\cdot]$ 导数为 `0`，下游梯度原样回传给编码器。之所以不走歪，是靠下式承诺损失把 $\mathbf{z}_e$ 紧紧拴在 $\mathbf{z}_q$ 附近。
 
 ![图98 VQ-VAE 前向离散不可微断点与反向直通估计、旋转技巧及 SimVQ 梯度流](../figures/fig98_concept_vq_ste_gradient.png)
@@ -128,6 +130,8 @@ H &= -\sum_{k:\, p_k > 0} p_k \ln p_k, \qquad \mathrm{PPL} = \exp(H) \in [1, V]
 \end{aligned} \tag{3-6}
 $$
 
+式中 $V$ 为码本大小，$p_k$ 为第 $k$ 个码字的经验命中概率，$U$ 为活跃利用率，$H$ 为经验信息熵，$\mathrm{PPL}$ 为有效困惑度。
+
 **（2）EMA 更新与死码过期重启（`E03-04`）**：计数跌破 $N_{\mathrm{dead}}$ 的冷码字直接替换为当批活跃编码向量（须同步重置 $N_k$ 与 $\mathbf{m}_k$）：
 
 $$
@@ -139,6 +143,8 @@ N_k^{(t)} &< N_{\mathrm{dead}} \implies \mathbf{e}_k^{(t)} \leftarrow \mathbf{z}
 \end{aligned} \tag{3-7}
 $$
 
+式中 $\gamma$ 为滑动衰减系数，$n_k^{(t)}$ 与 $N_k^{(t)}$ 分别为第 $k$ 个码字的当批与平滑命中计数，$\mathbf{m}_k^{(t)}$ 为平滑特征和，$\tilde{N}_k^{(t)}$ 为拉普拉斯平滑分母（$\varepsilon > 0$ 防除零），$N_{\mathrm{tot}}^{(t)} = \sum_k N_k^{(t)}$，$N_{\mathrm{dead}}$ 为死码重启门限，$\mathbf{z}_{e, r_k}$ 为随机抽取的当批活跃编码向量。
+
 **（3）SimVQ 线性重参数化（`arXiv:2411.02038`，`E03-05`）**：冻结基底 $\mathbf{C}$、只训共享矩阵 $\mathbf{W}$，单码字梯度通过格拉姆矩阵 $\mathbf{C}\mathbf{C}^\top$ 联动更新全部 $V$ 个码字：
 
 $$
@@ -147,6 +153,8 @@ $$
 \Delta \mathbf{C}_{\mathrm{eff}} &= -\eta\left(\mathbf{C}\mathbf{C}^\top\right)\mathbf{G}_{\mathrm{eff}}
 \end{aligned} \tag{3-8}
 $$
+
+式中 $\mathbf{C}$ 为冻结基底矩阵，$\mathbf{W}$ 为可训练共享线性变换，$\mathbf{C}_{\mathrm{eff}}$ 为等效码本矩阵，$\mathbf{G}_{\mathrm{eff}} = \partial \mathcal{L}/\partial \mathbf{C}_{\mathrm{eff}}$ 为对其的梯度，$\eta$ 为学习率。
 
 **（4）Rotation Trick 双 Householder 反射（`arXiv:2410.06424`，`E03-06`）**：记单位向量 $\hat{\mathbf{z}}_e, \hat{\mathbf{z}}_q$ 与角平分向量 $\hat{\mathbf{r}} = (\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q)/\|\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q\|_2$（对径退化时用正交向量 $\hat{\mathbf{u}}$ 补正交反射）：
 
@@ -308,12 +316,16 @@ $$
 \end{aligned} \tag{3-16}
 $$
 
+式中 $\mathbf{z}$ 为连续编码向量，$q(c \mid \mathbf{z})$ 为编码映射到离散码字 $c$ 的条件分布，$H(\cdot)$ 为信息熵，$\gamma > 0$ 为批边缘熵多样性权重。
+
 $$
 \begin{aligned}
 \hat{\mathbf{u}} &= \frac{1}{\sqrt{D_{\mathrm{fsq}}}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \\
 \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 &= 2 - \frac{2}{\sqrt{D_{\mathrm{fsq}}}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{D_{\mathrm{fsq}}}}\right)
 \end{aligned} \tag{3-17}
 $$
+
+式中 $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$ 为投影至单位球面的归一化特征，$D_{\mathrm{fsq}}$ 为二值球面维度，$\hat{\mathbf{u}}$ 为其内接超立方顶点上的球面二值量化向量。
 
 </details>
 
@@ -529,6 +541,8 @@ T_{\mathrm{frame}} &= \frac{1}{f_r}, \\
 \end{aligned} \tag{3-25}
 $$
 
+式中 $f_r$ 为编解码器帧率，$T_{\mathrm{frame}}$ 为单帧物理攒帧时长，$C_{\mathrm{attn}}(f_r)$ 为对应帧率下的二次自注意力计算量。
+
 > **15 秒整数心算**：帧率从 `50 Hz` 压 `4×` 到 `12.5 Hz`，注意力算力降至 **`1/16`**，单帧物理底线从 `20 ms` 升至 **`80 ms`**；压到 `6.25 Hz` 算力降至 **`1/64`**，但单帧底线升至 **`160 ms`**。
 
 > **关键纠偏：6.25 Hz 质量悬崖本质是“训练伪影（training artifact）”**。早期社区普遍误以为自然语速每秒约 10～15 个音素，一旦帧率跌破 `6.25 Hz` 就会撞上信息论“音素碰撞悬崖”。**`Probing Low Frame Rate`（`arXiv:2606.16969`）**系统排查后揭穿了真正的根因：**传统编解码器训练习惯按“固定短音频秒数”（例如固定 `1～2 s` 切片）切样本；在 `50 Hz` 下 `2 s` 切片包含 `100` 个 token，但压到 `6.25 Hz` 只剩 `12` 个 token，降到 `3.125 Hz` 更是只剩 `6` 个 token！** 序列骤减令解码器陷入严重的上下文饥饿，导致重建质量断崖下跌。**因此，训练超低帧率 Codec 必须改为“按 token 数量定切片长度”**（保证每个训练样本包含充足的 token 上下文，例如低帧率时拉长切片秒数）。一旦消除这一训练伪影，离线重建质量即可平滑下探至 **`1.6～3.1 Hz`** 而不坍塌。
@@ -713,6 +727,8 @@ $$
 \Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{SNR}_{\mathrm{OOD}} \tag{3-33}
 $$
 
+式中 $\mathrm{SNR}_{\mathrm{speech}}$ 与 $\mathrm{SNR}_{\mathrm{OOD}}$ 分别为域内语音与域外非语音信号的重建信噪比，$\Delta\mathrm{SNR}_{\mathrm{OOD}}$ 为域外退化跌落幅值。
+
 | 机制模块 | 一句话可证伪失效边界 | 工程替代 / 补救 |
 |---|---|---|
 | **朴素 VQ + STE** | 大词表（$V \ge 4096$）缺重启易致利用率 `<25%`，STE 忽略夹角偏差 | 改用 FSQ / BSQ，或配 SimVQ + Rotation Trick + EMA |
@@ -736,12 +752,12 @@ $$
 
 > **接力棒 → 第 4 章**：第 2 章与本章联手配齐了全模态听觉的“输入连续编码”与“输出离散编解码”两座底层地基，把声波与整数、连续向量之间的双向转换彻底打通。接下来我们正式走出底层信号表示，进入语言智能的第一场实战——单流怎么精准地“听”。下一章[第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能](04_asr-translation-speaker.md)将从“5 帧拼 `"book"` 撞墙”的直觉出发，拆透 CTC / RNN-T / TDT / LLM-ASR 四大听写范式、流式防幻觉文本层、实时同声传译，以及鸡尾酒会里的声纹注册目标说话人提取。
 
-### 配套动手微玩具与独立习题册（E03-01 ～ E03-20，共 20 题）
+### 配套动手微玩具与独立习题册（E03-01 ～ E03-20，共 20 题，含 CAP-03）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **20 道零 GPU 分阶练习（E03-01 ～ E03-20）**收录于《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **20 道零 GPU 分阶练习（E03-01 ～ E03-20）**及独立系统设计大题 **`CAP-03`** 收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy02` & `toy03`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 02` 对比 RVQ `Q=1` 金属电音与 `160 ms` 硬切喀哒声；运行 `.venv/bin/python scripts/omni_lab.py toy 03` 对比粗语义量化压平普通话四声 $f_0$（均支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
-- **打开本章完整习题与分步解析**：[第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 配套习题册（20 题）](../exercises/ex03_neural-codecs-tokenizers.md)
+- **打开本章完整习题与分步解析**：[第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 配套习题册（20 题，含 CAP-03）](../exercises/ex03_neural-codecs-tokenizers.md)（直达 [CAP-03 系统设计大题](../exercises/ex03_neural-codecs-tokenizers.md#cap-03)）
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E03-01` 或 `check ch03`
 
 ## 原始资料与延伸阅读

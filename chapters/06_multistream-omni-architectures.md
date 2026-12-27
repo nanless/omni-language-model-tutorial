@@ -816,12 +816,12 @@ $$
 
 > **下一章接力棒（`Ch 6 → Ch 7`）**：你现在已经把“听说合脑”的统一全模态主干、三维挂钟与定长显存底座彻底搭齐（若沿 `Omni-Mini` 实时实操线，可直接跳转[第 9 章站 6](09_full-duplex-dialogue.md#omni-mini-6)接入全双工打断）。顺着概念主线前行，光把声音送进大脑还远远不够——下一章[第 7 章 · 通用音频理解、情感副语言与声学推理](07_audio-understanding-reasoning.md)将直击全模态大脑的三重感知暗礁：为何全局池化会彻底抹平事件先后，为何字面反讽会劫持情绪判定，以及为何长 `<think>` 链反而让听觉准确率越想越低。
 
-### 配套动手微玩具与独立习题册（E06-01 ～ E06-18，共 18 题）
+### 配套动手微玩具与独立习题册（E06-01 ～ E06-18，共 18 题，含 CAP-06）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E06-01 ～ E06-18）**收录于《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E06-01 ～ E06-18）**及独立系统设计大题 **`CAP-06`** 收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy06`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 06`，亲耳对比“多流 Delay Pattern 错位重影”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
-- **打开本章完整习题与分步解析**：[第 6 章 · 多流自回归与统一全模态主干架构 · 配套习题册（18 题）](../exercises/ex06_multistream-omni-architectures.md)
+- **打开本章完整习题与分步解析**：[第 6 章 · 多流自回归与统一全模态主干架构 · 配套习题册（18 题 + CAP-06）](../exercises/ex06_multistream-omni-architectures.md) ｜ 直达 [CAP-06 系统设计大题](../exercises/ex06_multistream-omni-architectures.md#cap-06)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E06-01` 或 `check ch06`
 
 ## 延伸阅读与核心文献

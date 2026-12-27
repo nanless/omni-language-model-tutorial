@@ -74,7 +74,7 @@ Here $\mathbf{H}_1,\mathbf{H}_2$ are the modulated inputs to attention and FFN, 
 
 Writing $(\mathbf{1} + \boldsymbol{\gamma}_1)$ breaks the deadlock immediately. At step 0, $\mathbf{H}_1 = \mathrm{LN}(\mathbf{X}) \neq \mathbf{0}$ passes live features through attention, giving $\boldsymbol{\alpha}_1$ a non-zero gradient to crack the valve open; on the next step, $\boldsymbol{\gamma}_1$ begins learning normally. Check a single 2D frame $\mathbf{h}=[1, 3]^\top$ with $\boldsymbol{\gamma}=[0.5, -0.5]^\top$ and $\boldsymbol{\beta}=[2, -1]^\top$: affine-free $\mathrm{LN}$ subtracts mean `2` and divides by std `1` to yield `[-1, 1]`, scaling by `1 + γ = [1.5, 0.5]` gives `[-1.5, 0.5]`, and adding $\boldsymbol{\beta}$ lands cleanly at **`[0.5, -0.5]`** (`E08-01` confirms an exact identity Jacobian at step 0).
 
-![Figure 113 Left-to-right data flow of an audio flow-matching DiT showing AdaLN-Zero modulation buses, out-of-block Dual-CFG, and training-only REPA](../figures_en/fig113_concept_adaln_zero_dit.png)
+![Figure 113: Left-to-right data flow of an audio flow-matching DiT showing AdaLN-Zero modulation buses, out-of-block Dual-CFG, and training-only REPA](../figures_en/fig113_concept_adaln_zero_dit.png)
 
 Reading Figure 113 from left to right clarifies the three-stage layout. The left column pools flow time $\tau$, duration, and conditioning into the six modulation buses. The center block stays pure `AdaLN-Zero`—no extra cross-attention layers that would break the step-0 identity map, feeding text or video cues through modulation or sequence concatenation. The right column cleanly separates two out-of-block operations: inference runs Dual-CFG velocity combination and ODE integration outside the backbone, while training taps an early-middle layer for REPA alignment and strips that branch before deployment at zero runtime cost.
 
@@ -118,7 +118,7 @@ $$
 
 Here $\tilde{\mathbf{v}}_\theta$ is the guided velocity, $w_1$ scales the primary condition $\mathbf{c}_1$, and $w_2$ scales the conditional refinement $\mathbf{c}_2$. Think of scoring a film scene: first the drummer watches the silent cut to lock impact timing ($\mathbf{c}_1$), then the sound designer dials in drumhead texture from text ($\mathbf{c}_2$). Because the chain rule is non-commutative, **the tighter temporal anchor must occupy slot $\mathbf{c}_1$**. Dual-CFG costs 3 forward passes per step (`1.5×` single CFG). Pushing both sliders together drives correlated velocity vectors outside the VAE manifold, causing metallic treble clipping (`E08-05` fixes $w_1=3$ and manifold radius `3.5`: $w_2=1$ gives norm `2.6` cleanly, $w_2=6$ overshoots to `6.3`, and $w_2=10$ slams into `9.9`).
 
-![Figure 40 Dual-CFG two-condition Pareto contours and three-step velocity vector geometry](../figures_en/fig40_ch08_dual_cfg_pareto.png)
+![Figure 40: Dual-CFG two-condition Pareto contours and three-step velocity vector geometry](../figures_en/fig40_ch08_dual_cfg_pareto.png)
 
 Figure 40 maps the safe tuning zone clearly. On the left, the yellow diagonal $w_v=w_t$ shows single-scalar CFG capping out at `(3.6, 3.6)` before breaching the red dashed clipping boundary $w_v+w_t>9$. Decoupling the two axes lets the optimal red star reach `(w_v=4.4, w_t=2.7)`, matching the green vector on the right—maximizing visual timing lock without overdriving timbre. In production, hold $w_1+w_2\le 9$ and allocate the larger weight to the temporal anchor.
 
@@ -144,7 +144,7 @@ $$
 
 Here $\mathcal{L}_{\mathrm{CFM}}$ is the flow-matching velocity loss and $\lambda_{\mathrm{REPA}}$ weights the alignment term. Viewing $\mathbf{p}_t = h_\phi(\mathbf{h}_t^{(l)})$ as a 2D compass needle reveals its clean geometry: if the student points due north `(0, 1)` and the unit teacher points northeast `(0.71, 0.71)`, the cosine gradient `(-0.71, 0)` has dot product `0` with `(0, 1)`. Thus **REPA gently rotates the needle toward the teacher without stretching or squashing feature norms**, avoiding any fight with flow-matching scale (`E08-07` lifts mean cosine from `0.04` to `0.58` in 60 steps). Observe one placement rule: **never attach REPA to the final DiT layer**, which must remain dedicated to high-fidelity velocity prediction rather than high-level semantic pooling.
 
-![Figure 41 2D vector field comparing straight OT-CFM against curved diffusion truncation drift and REPA mid-layer alignment speedup](../figures_en/fig41_ch08_otcfm_vs_curved_dit.png)
+![Figure 41: 2D vector field comparing straight OT-CFM against curved diffusion truncation drift and REPA mid-layer alignment speedup](../figures_en/fig41_ch08_otcfm_vs_curved_dit.png)
 
 Figure 41 puts both speedups side by side. On the left, 4-step Euler along green OT-CFM hits the target star while the curved blue arc overshoots along its tangent to the red cross. On the right, parameterized training curves illustrate REPA's convergence acceleration: OT-CFM trims **inference steps**, REPA trims **training steps**, and together they form the backbone of modern 1D audio DiTs.
 
@@ -225,7 +225,7 @@ Compression is never free, however. At `160 BPM`, a rapid run of eight consecuti
 
 **Lock your ears onto a true tempo grid first (Audio Pack v2 real beat reference; lower volume before playing)**: Play [`music_120bpm_beat_real.wav`](../assets/audio/v2/scenes/music_120bpm_beat_real.wav), a real CC0 clay hand-drum track aligned strictly to `120 BPM` (`500 ms` per beat across 8 beats / `4.0 s`). That crisp pulse is what a zero-drift global grid feels like; by bar 96, a `276 ms` open-loop drift lands the downbeat squarely halfway between two beats.
 
-![Figure 42 Four-minute key/tempo consistency evolution and structured chorus-recurrence self-similarity matrix (mechanistic simulation)](../figures_en/fig42_ch08_music_longform_drift.png)
+![Figure 42: Four-minute key/tempo consistency evolution and structured chorus-recurrence self-similarity matrix (mechanistic simulation)](../figures_en/fig42_ch08_music_longform_drift.png)
 
 Figure 42 summarizes long-form coherence in two mechanistic views. On the left, unanchored open-loop AR (red dotted curve) collapses to `0.08` by minute four, while global planning + chunked flow matching (solid green curve) holds `0.86–0.94` end to end. On the right, because choruses C1 and C2 share a macro planning prototype, two symmetric dark-blue off-diagonal blocks `(C1, C2)` emerge cleanly in the self-similarity matrix. To verify whether a real music generator truly remembers its chorus, compare self-similarity matrices with and without the planner under identical prompts alongside blind human listening.
 
@@ -303,7 +303,7 @@ Streaming long video hits another subtle snag: the **Attention Sink**. Softmax f
 
 Figure 8-SVG-1 stacks internal clock alignment directly above the perceptual referee. In the top band, scaling `12.5 Hz` audio against `24 fps` video by `24 / 12.5 = 1.92` pins both timelines to the same physical ticks (`0.25 s`, `0.50 s`, `0.80 s`). In the bottom band, the asymmetric ITU-R and EBU R37 bounds show why internal locking matters—any positive drift quickly slams into the `+45 ms` early-audio wall (you can also inspect 3D rotary grids interactively in [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)).
 
-![Figure 43 ITU-R BT.1359 and EBU R37 asymmetric AV sync tolerance windows and cross-modal onset correlation curve (mechanistic simulation)](../figures_en/fig43_ch08_av_sync_offset_curve.png)
+![Figure 43: ITU-R BT.1359 and EBU R37 asymmetric AV sync tolerance windows and cross-modal onset correlation curve (mechanistic simulation)](../figures_en/fig43_ch08_av_sync_offset_curve.png)
 
 Pair Figure 43 with the two shared-gain listening sets below to hear a `+120 ms` sync slip firsthand (lower volume first):
 
@@ -342,7 +342,7 @@ $$
 
 Here $\mathbf{v}_\theta^{(v)}$ and $\mathbf{v}_\theta^{(a)}$ are the predicted video and audio velocities conditioned on prompt $\mathbf{c}$, and $\lambda_a$ is the audio loss weight. Pinning clean video ($\tau_v \equiv 1$) and training only the second term reduces Eq. `(8-10)` exactly to synchronized V2A Foley; setting $\lambda_a = 0$ reduces it to silent video generation. Even better, multi-speaker lip sync emerges without face detectors. All `448` spatial patches in one video frame share the same temporal index $p_v = r_v t_v$ while keeping distinct $(h, w)$ spatial coordinates, so time-axis RoPE cross-attention binds audio frame $t_a$ directly to whichever mouth or object is moving.
 
-![Figure 114 Native joint audio-visual generation (JAVG): heterogeneous latents, dual-tower phase-locked DiT (unified ITU-R BT.1359 sign), and offline vs. streaming decoding](../figures_en/fig114_concept_joint_av_ltx2.png)
+![Figure 114: Native joint audio-visual generation (JAVG): heterogeneous latents, dual-tower phase-locked DiT (unified ITU-R BT.1359 sign), and offline vs. streaming decoding](../figures_en/fig114_concept_joint_av_ltx2.png)
 
 Figure 114 traces the entire path from `~54×` token-imbalanced latents through the dual-tower phase-locked DiT to two deployment tracks. Offline high-fidelity production is anchored by **LTX-2.5** (`22B` unified AV DiT, community license capped at `USD 10M` annual revenue) and **OpenMOSS MOVA** (`32B` sparse MoE, `Apache-2.0`). Streaming low-latency deployment is represented by **OmniForcing** (`arXiv:2603.11647`), which combines block-causal distillation with Audio Sink tokens to reach `~25 FPS` and `~0.7 s` first-chunk latency on one GPU. Closed commercial systems and deprecated API statuses are tracked centrally in the [Ecosystem Dashboard · SOTA Table](../site_en/ecosystem.html#tab-sota).
 
@@ -384,7 +384,7 @@ Here $\mathbf{x}_1$ stacks clean target and residual latents, $\mathbf{z}_{\math
 
 At inference, SAM Audio disables CFG and runs a **16-step second-order Midpoint ODE**—each step probes halfway with the starting slope and re-evaluates at the midpoint, costing `16 × 2 = 32 NFE` per draw (`E08-13` shrinks error nearly `38×` relative to 4-step Euler). Sampling `k = 8` parallel candidates and reranking with a reference-free judge totals **`256 NFE`**.
 
-![Figure 115 Meta SAM Audio trimodal separation pipeline: multimodal encoding, dual-stem flow matching, and dual-stem decoding with reranking](../figures_en/fig115_concept_sam_audio_dual_stem.png)
+![Figure 115: Meta SAM Audio trimodal separation pipeline: multimodal encoding, dual-stem flow matching, and dual-stem decoding with reranking](../figures_en/fig115_concept_sam_audio_dual_stem.png)
 
 Figure 115 reads straight left to right. The left block encodes the 48 kHz mix plus visual, span, and text prompts, and the middle block feeds `464d` frame-aligned inputs into the dual-stem DiT with T5 cross-attention. On the right, the `256d` output splits into target and residual stems so **SAJ + CLAP** can pick the cleanest draw among 8 candidates. Walk the repository mixture [`ch08_mixture_sum.wav`](../codes/chapters/ch08/audio/ch08_mixture_sum.wav) (Bach piano + African hand drum; clean target [`ch08_chord_target.wav`](../codes/chapters/ch08/audio/ch08_chord_target.wav)) through SAM Audio's **end-to-end tensor and conservation pipeline** (audition the §8.4.2 soft-Wiener teaching proxy [`ch08_sam_separated_target.wav`](../codes/chapters/ch08/audio/ch08_sam_separated_target.wav)):
 
@@ -445,7 +445,7 @@ Here $\bar{Q}$ is the mean single-draw quality and $Q_{j^*}$ is the true quality
 
 The sharper hazard sits in $\rho$: on unusual instruments or heavy reverberation where the judge decouples from human ears ($\rho \to 0$), expected gain collapses to zero, burning `8×` compute or even picking distorted samples that game the judge.
 
-![Figure 44 Meta SAM Audio six-domain text-prompted separation SAJ/OVR scores and test-time Best-of-k diminishing returns](../figures_en/fig44_ch08_sam_audio_stem_snr.png)
+![Figure 44: Meta SAM Audio six-domain text-prompted separation SAJ/OVR scores and test-time Best-of-k diminishing returns](../figures_en/fig44_ch08_sam_audio_stem_snr.png)
 
 Figure 44(a) quotes six-domain paper averages where dual-stem `SAM Audio` (`SAJ 4.52 / OVR 4.09`) decisively beats single-stem `FlowSep` (`2.27 / 2.42`) and discriminative `AudioSep` (`2.67 / 2.85`). Panel (b) pins the diminishing-returns knee at `k = 8` (`256 NFE`): great for offline studio stems, yet far too heavy for `<50 ms` live call denoising (covered in [Chapter 18 §18.2](18_spatial-array-enhancement-bridge.md#sec-18-2)).
 

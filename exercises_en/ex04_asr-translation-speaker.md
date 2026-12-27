@@ -321,6 +321,8 @@ Standard MER counts 1 substitution + 1 insertion (`review → rui + wei`), givin
 
 ## System Design Capstone (CAP-04): Multilingual Live ASR, Simultaneous Translation & Diarization Architecture
 
+> **Back to Core Theory**: Review [Chapter 4 §4.2 Streaming ASR & Post-ASR Text](../chapters_en/04_asr-translation-speaker.md#sec-4-2) and [§4.3–§4.4 Simultaneous Translation & Diarization](../chapters_en/04_asr-translation-speaker.md#sec-4-3) before completing the architecture trade-offs and sizing budget.
+
 > **Scope Note**: This is a standalone open-ended system-design capstone (separate from numbered exercises `E04-01–E04-20`). It integrates streaming ASR, post-ASR text hygiene, adaptive simultaneous interpretation, and multi-talker diarization or target extraction from Chapter 4.
 
 ### Scenario & Hard Constraints

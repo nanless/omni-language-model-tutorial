@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 544.6" width="1140" height="544.6" role="img" aria-label="范式 F 全景：无 Tokenizer 连续潜空间 AR 与吸收态掩码离散扩散双路线">
   <title>范式 F 全景：无 Tokenizer 连续潜空间 AR 与吸收态掩码离散扩散双路线</title>
-  <desc>上栏：打破 RVQ 量化瓶的四条连续潜空间流派；下栏：全句并行解蔽理解与块间因果 KV 复用流式扩散</desc>
+  <desc>上栏：打破 RVQ 量化瓶颈的四条连续潜空间流派；下栏：全句并行解蔽理解与块间因果 KV 复用流式扩散</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -25,7 +25,7 @@
   <rect x="0.75" y="0.75" width="1138.5" height="543.1" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="18" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
   <text x="32" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="32" dy="0">范式 F 全景：无 Tokenizer 连续潜空间 AR 与吸收态掩码离散扩散双路线</tspan></text>
-  <text x="32" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">上栏：打破 RVQ 量化瓶的四条连续潜空间流派；下栏：全句并行解蔽理解与块间因果 KV 复用流式扩散</tspan></text>
+  <text x="32" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">上栏：打破 RVQ 量化瓶颈的四条连续潜空间流派；下栏：全句并行解蔽理解与块间因果 KV 复用流式扩散</tspan></text>
   <line x1="18" y1="62.5" x2="1122" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="18" y="74.5" width="1104" height="150.9" fill="#F8F7FC" rx="8" stroke="#5B4B9E" stroke-width="1.25"/>
   <rect x="19" y="75.5" width="1102" height="24" fill="#E2DDF4" rx="7"/>
@@ -75,23 +75,23 @@
   <text x="30" y="248.4" font-size="11" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">下栏 · 路线 II：吸收态掩码离散扩散（全句并行理解 -&gt; 分块阶梯因果 KV 复用）</text>
   <rect x="947.49" y="239.1" width="164.51" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
   <text x="1029.74" y="248.4" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MDLM / ReMDM / BD3-LM</text>
-  <rect x="30" y="267.4" width="385.2" height="162" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="31" y="268.4" width="383.2" height="23" fill="#E6F4F5" rx="5.5"/>
-  <rect x="31" y="285.9" width="383.2" height="5.5" fill="#E6F4F5"/>
-  <line x1="31" y1="291.4" x2="414.2" y2="291.4" stroke="#8BC5CB" stroke-width="0.9"/>
-  <text x="222.6" y="279.9" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="222.6" dy="0">路线 II-A · DIFFA-2（理解与全句解蔽）</tspan></text>
+  <rect x="30" y="267.4" width="381.6" height="162" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="31" y="268.4" width="379.6" height="23" fill="#E6F4F5" rx="5.5"/>
+  <rect x="31" y="285.9" width="379.6" height="5.5" fill="#E6F4F5"/>
+  <line x1="31" y1="291.4" x2="410.6" y2="291.4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="220.8" y="279.9" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="220.8" dy="0">路线 II-A · DIFFA-2（理解与全句解蔽）</tspan></text>
   <text x="39" y="303.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="39" dy="0">Whisper-Large-V3 双适配器 -&gt; LLaDA-8B</tspan><tspan x="39" dy="14.7">吸收态 [MASK] 1/τ 拉平 ELBO + VRPO 偏好对齐</tspan><tspan x="39" dy="14.7">全句双向并行置信度解蔽（4 步达 99.1%）</tspan><tspan x="39" dy="14.7">短板：全句改写致 KV 缓存失效，长句 TTFA 455.7 ms</tspan></text>
-  <rect x="162.68" y="404.6" width="119.83" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
-  <text x="222.6" y="413.9" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">理解 / 无 KV 复用</text>
-  <rect x="433.2" y="267.4" width="470.8" height="162" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="434.2" y="268.4" width="468.8" height="23" fill="#E7F4EE" rx="5.5"/>
-  <rect x="434.2" y="285.9" width="468.8" height="5.5" fill="#E7F4EE"/>
-  <line x1="434.2" y1="291.4" x2="903" y2="291.4" stroke="#92CCB1" stroke-width="0.9"/>
-  <text x="668.6" y="279.9" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="668.6" dy="0">路线 II-B · BD3-LM &amp; LLaDA-TTS（块扩散流式生成）</tspan></text>
-  <text x="442.2" y="303.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="442.2" dy="0">切分为定长块（B=8–16 帧）：块内双向并行去噪 S=4 步</tspan><tspan x="442.2" dy="14.7">块间严格因果永久固化历史 KV 缓存，首块完即刻发声</tspan><tspan x="442.2" dy="14.7">LLaDA-TTS：冻结左右语境原位换词编辑，零外围改动</tspan><tspan x="442.2" dy="14.7">10.24 s 语音 TTFA：455.7 -&gt; 17.2 ms（提速 26.5x）</tspan></text>
-  <rect x="559.39" y="404.6" width="218.43" height="18.6" fill="#E7F4EE" rx="4.2" stroke="#1F6F4A" stroke-width="1.05"/>
-  <text x="668.6" y="413.9" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">块间因果 KV / 流式 TTFA 17.2 ms</text>
-  <line x1="416.2" y1="348.4" x2="431.2" y2="348.4" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="160.88" y="404.6" width="119.83" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="220.8" y="413.9" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">理解 / 无 KV 复用</text>
+  <rect x="441.6" y="267.4" width="466.4" height="162" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="442.6" y="268.4" width="464.4" height="23" fill="#E7F4EE" rx="5.5"/>
+  <rect x="442.6" y="285.9" width="464.4" height="5.5" fill="#E7F4EE"/>
+  <line x1="442.6" y1="291.4" x2="907" y2="291.4" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="674.8" y="279.9" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="674.8" dy="0">路线 II-B · BD3-LM &amp; LLaDA-TTS（块扩散流式生成）</tspan></text>
+  <text x="450.6" y="303.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="450.6" dy="0">切分为定长块（B=8–16 帧）：块内双向并行去噪 S=4 步</tspan><tspan x="450.6" dy="14.7">块间严格因果永久固化历史 KV 缓存，首块完即刻发声</tspan><tspan x="450.6" dy="14.7">LLaDA-TTS：冻结左右语境原位换词编辑，零外围改动</tspan><tspan x="450.6" dy="14.7">10.24 s 语音 TTFA：455.7 -&gt; 17.2 ms（提速 26.5x）</tspan></text>
+  <rect x="565.59" y="404.6" width="218.43" height="18.6" fill="#E7F4EE" rx="4.2" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="674.8" y="413.9" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">块间因果 KV / 流式 TTFA 17.2 ms</text>
+  <line x1="412.6" y1="348.4" x2="439.6" y2="348.4" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
   <rect x="922" y="267.4" width="188" height="162" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.25"/>
   <rect x="923" y="268.4" width="186" height="22" fill="#F0EEF9" rx="5.5"/>
   <text x="1016" y="279.4" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">块扩散注意力掩码</text>

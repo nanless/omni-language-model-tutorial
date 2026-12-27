@@ -529,6 +529,8 @@ Unique feasible models: (1) **MiniCPM-o-4.5**; (2) **Qwen3-Omni-30B-A3B**; (3) *
 
 ## System Design Capstone (CAP-06): Interleaved Backbone vs. Thinker–Talker Selection, Latency & Single-GPU VRAM Design
 
+> **Back to Core Theory**: Review [Chapter 6 §6.1 Multi-Stream Factorization](../chapters_en/06_multistream-omni-architectures.md#sec-6-1) and [§6.3–§6.4 Thinker–Talker, TMRoPE & Sparse MoE](../chapters_en/06_multistream-omni-architectures.md#sec-6-3) before completing the architecture trade-offs and sizing budget.
+
 > **Scope Note**: This is a standalone open-ended system-design capstone (separate from numbered exercises `E06-01–E06-18`). It synthesizes native early fusion versus dual-brain decoupling, multi-codebook scheduling, 3D TMRoPE wall-clock sync, sparse MoE VRAM math, and `3:1` Gated DeltaNet long-context serving from Chapter 6.
 
 ### Scenario & Hard Constraints

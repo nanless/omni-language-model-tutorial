@@ -98,7 +98,7 @@ An isolated benchmark number without its evaluation protocol is almost impossibl
 
 ### 15.2.2 Four Non-Negotiable Audio Evaluation Guardrails
 
-![Figure 128 Visual proof of the four audio evaluation guardrails and the eight-element reporting foundation](../figures_en/fig128_concept_four_eval_redlines.png)
+![Figure 128: Visual proof of the four audio evaluation guardrails and the eight-element reporting foundation](../figures_en/fig128_concept_four_eval_redlines.png)
 
 **Reading Figure 128**: The top row exposes `+0.83` cross-panel MOS drift, high-MOS UTMOS inversion, and `52%` LLM-judge order flips. Bottom-left shows the 4× window-length RTF illusion, and bottom-right locks in the mandatory tone, emotion, and sibilant artifact probes.
 
@@ -167,7 +167,7 @@ Recall **Incident 1**: a banking customer says *"No, wire five hundred"*, and th
 
 Whisper's English normalizer triggers five recurring production distortions: (1) **ITN masking** (`"$500"` vs. `"five hundred dollars"`); (2) **punctuation blindness** (as above); (3) **whitespace tokenization merging unspaced CJK characters** in code-switched speech; (4) **asymmetric normalization** (cleaning only the hypothesis, not the reference); and (5) **hallucination loops blowing up micro-averaged WER**.
 
-![Figure 65 Five Whisper text normalizer traps and code-switched MER measurement bias](../figures_en/fig65_ch13_wer_normalizer_bias.png)
+![Figure 65: Five Whisper text normalizer traps and code-switched MER measurement bias](../figures_en/fig65_ch13_wer_normalizer_bias.png)
 
 **Reading Figure 65**: In panel `(a)`, five English utterances with one genuine error (`Boston → Austin`, true `3.03%`) score `62.5%` unnormalized, return to **`3.03%`** under matched bilateral cleaning, and explode to **`71.9%`** (`+68.8 pp` ghost error) when normalized on one side only. Panel `(b)` dissects a 6-unit code-switched prompt (`4` Chinese characters + `2` English words) where `Whisper` is misrecognized as `WavLM`: whitespace WER glues the characters into 3 chunks (`33.3%`), pure CER penalizes every Latin letter (`50.0%`), and only standard **MER** (`1/6`) reports the true **`16.7%`**. Always lock one idempotent script $\mathcal{N}(\mathcal{N}(x)) = \mathcal{N}(x)$ on both sides and report raw plus normalized scores.
 
@@ -208,7 +208,7 @@ where $\mathbf{e}_{\mathrm{ref}}, \mathbf{e}_{\mathrm{resyn}}, \mathbf{e}_{\math
 
 ![Figure 15-SVG-1: Geometric view of SIM-o vs. SIM-r coloration inversion on the unit hypersphere](../figures_en/svg/svg_ch15_sim_sphere_bias.svg)
 
-![Figure 66 Three audio evaluation guardrails: cross-panel MOS drift, UTMOS rank inversion, and SIM-r coloration reversal](../figures_en/fig66_ch13_proxy_vs_human_mos.png)
+![Figure 66: Three audio evaluation guardrails: cross-panel MOS drift, UTMOS rank inversion, and SIM-r coloration reversal](../figures_en/fig66_ch13_proxy_vs_human_mos.png)
 
 **Reading Figures 15-SVG-1 and 66**: Figure 15-SVG-1 visualizes how codec axis $\mathbf{c}$ bends the resynthesized reference toward the distorted sample, collapsing their angle. Figure 66 places cross-panel MOS drift (`+0.83`), near-human UTMOS inversion ($\rho = -1.00$ on Top-4), and `SIM-r` reversal side by side on one evidence wall.
 
@@ -268,7 +268,7 @@ Hugging Face's Open ASR Leaderboard has three **mutually incomparable** editions
 > | **5. Silence Hallucination & Audio Scenes (CHiME / AudioCaps)** | Silence-loop trigger [`ch05_silence_halluc_trigger.wav`](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) & alarm-plus-voice clip [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) | Watch insertion count $N_I$ breaching `100%` and verify non-speech event loyalty instead of hiding spikes inside micro-averages |
 > | **6. ASVspoof 5 / PartialSpoof (Anti-Spoof & TFL)** | `1.06–1.50 s` local male-voice splice: [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | Lock fixed-threshold `Seg-F1@0.5` and tandem `min-tDCF`; never let floating EER mask zeroed cross-domain localization |
 
-![Figure 67 December-2026 cross-task SOTA Pareto frontiers on natural ascending axes: (a) lower-right, (b) upper-right, (c) lower-left, (d) upper-left is better](../figures_en/fig67_ch13_sota_pareto_2026_12.png)
+![Figure 67: December-2026 cross-task SOTA Pareto frontiers on natural ascending axes: (a) lower-right, (b) upper-right, (c) lower-left, (d) upper-left is better](../figures_en/fig67_ch13_sota_pareto_2026_12.png)
 
 **Reading Figure 67**: All four panels keep natural ascending axes with no inverted scales, so the better corner differs by metric: `(a)` **↘ lower-right** (faster speed, lower WER), `(b)` **↗ upper-right**, `(c)` **↙ lower-left** (lower ZH/EN TTS error), and `(d)` **↖ upper-left** (lower bitrate, higher quality). In panel `(c)`, leading TTS systems already beat starred human-transcription error on clean read speech, confirming clean intelligibility is saturated—the real trade-offs live in the 3D space below.
 
@@ -352,7 +352,7 @@ It is equally important to separate copyleft from non-commercial terms. `GPL-3.0
 
 <!-- ECOSYSTEM_SLICE: ch15 max=5 -->
 
-![Figure 68 Four-layer open-source audio license risk matrix and 268-repository audit distribution](../figures_en/fig68_ch13_license_4layer_risk.png)
+![Figure 68: Four-layer open-source audio license risk matrix and 268-repository audit distribution](../figures_en/fig68_ch13_license_4layer_risk.png)
 
 **Reading Figure 68**: Panel `(a)` illustrates fail-closed veto propagation across rows. Panel `(b)` summarizes all **`268` locked upstream repositories** across this book: `201` default-pullable (197 permissive + 4 weak copyleft) and `67` gated under explicit authorization (65 non-commercial + 2 strong copyleft).
 
@@ -375,7 +375,7 @@ $$
 
 where $\mathcal{C}$ is the full candidate pool, $g_r(x) \le 0$ encodes hard constraint $r$, $\mathcal{F}$ is the feasible subset, and $\mathbf{f}$ is the vector of objectives to minimize. On a 4-candidate meeting-transcription drill, Step 1 rejects cloud-only `GPT-4o-Transcribe`, quarantines `Qwen3-ASR-1.7B` into `pending` (no Classic 8-set reading), and Step 2 eliminates `Whisper-large-v3` (`7.44%`, `145.5×`) because `Parakeet-TDT-0.6B v2` (`6.05%`, `3,386×`) dominates it on both error and speed—leaving `Parakeet v2` and `Canary-Qwen-2.5B` on the frontier.
 
-![Figure 129 Speech and omni system selection decision tree: hard-constraint gate followed by Yes/No branching](../figures_en/fig129_concept_selection_decision_tree.png)
+![Figure 129: Speech and omni system selection decision tree: hard-constraint gate followed by Yes/No branching](../figures_en/fig129_concept_selection_decision_tree.png)
 
 **Reading Figure 129**: The charcoal gate at the top immediately eliminates license, latency, RAM, and budget violations. The left branch splits real-time full-duplex systems by edge RAM (`< 8 GiB`) and cloud break-even volume (~`300k min/month`), while the right branch routes offline TTS and ASR onto clean commercial stacks.
 
@@ -466,7 +466,7 @@ where $n$ is sample count, $\widehat{\mathrm{FAD}}(n)$ is finite-sample FAD, $\m
 
 In `E15-16`'s 12D benchmark (exact truth **`1.25`**), naive FAD at $n = 40$ spikes to **`3.93`** (`+214%` bias), and even $n = 800$ stays biased at `1.46`. Linear $1/n$ extrapolation ($R^2 = 0.998$) recovers $\mathrm{FAD}_\infty = \mathbf{1.31}$, eliminating **`98%`** of absolute error.
 
-![Figure 160 Bradley-Terry Elo 95% bootstrap confidence intervals and 1/n linear extrapolation from finite FAD(n) to debiased FAD_inf](../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png)
+![Figure 160: Bradley-Terry Elo 95% bootstrap confidence intervals and 1/n linear extrapolation from finite FAD(n) to debiased FAD_inf](../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png)
 
 **Reading Figure 160**: Panel `(a)` flags overlapping Elo intervals immediately; panel `(b)` pulls $n = 40$ inflation cleanly back toward truth along one tight line. Both panels enforce one statistical baseline: **never treat finite-sample point estimates without confidence intervals or $1/n$ fit diagnostics as proof of model superiority.**
 
@@ -499,12 +499,12 @@ In `E15-16`'s 12D benchmark (exact truth **`1.25`**), naive FAD at $n = 40$ spik
 | **5. Distributions & blind** | `fadtk` **$\mathrm{FAD}_\infty$**, 95% CI sample check | `n=40` FAD biased `>200%`; overlapping 600-vote Elo | Extrapolate $1/n$ with $R^2$; collect `~1,160` votes per 20 Elo |
 | **6. Legal & selection** | 4-layer $R_{\mathrm{sys}}$ + 3D Pareto frontier $\mathcal{P}^*$ | MIT shell hiding NC data; single-axis model ranking | Run fail-closed legal gate first, then pick your 3D paradigm corner |
 
-### Hands-On Micro-Toys & Standalone Workbook (E15-01–E15-16, 16 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E15-01–E15-16, 16 Exercises, including CAP-15)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **16 zero-GPU exercises (`E15-01–E15-16`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **16 zero-GPU exercises (`E15-01–E15-16`)** and the standalone system design capstone **`CAP-15`** live in Volume III.
 >
 - **10-Second Evaluation-Trap Micro-Toy (`toy 14`)**: Run `.venv/bin/python scripts/omni_lab.py toy 14` to reproduce and disarm three core evaluation traps—asymmetric ghost WER, silence-loop hallucination past `100%`, and `SIM-r` coloration inversion (bound to `E15-01` / `ch14::todo_e14_01_levenshtein_wer_cer`; supports `--in your_voice.wav` and `--student`).
-- **Open full workbook & solutions**: [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection Workbook (16 exercises)](../exercises_en/ex15_evaluation-benchmarks-selection.md)
+- **Open full workbook & solutions**: [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection Workbook (16 exercises, including CAP-15)](../exercises_en/ex15_evaluation-benchmarks-selection.md) · [CAP-15 System Design Capstone](../exercises_en/ex15_evaluation-benchmarks-selection.md#cap-15)
 - **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E15-01` or `check ch15`
 
 > **Chapter 15 Three-Sentence Handoff**

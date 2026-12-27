@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -94,7 +94,7 @@ window.MathJax = {
 <li><a href="#sec-5-5">5.5 失效模式总览、奖励接口（零 RL 推导）与独立习题册</a></li>
 <li><a href="#sec-5-5-1">5.5.1 向上游 RL 暴露的四维奖励接口与流匹配后训练衔接</a></li>
 <li><a href="#sec-5-5-2">5.5.2 全章五组核心机制可证伪失效边界总表</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e05-01-e05-18-共-18-题">配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e05-01-e05-18-共-18-题-含">配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题，含 CAP-05）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -331,7 +331,7 @@ $$</p>
 <p><strong>非自回归三路线 1-2-1 架构剖析</strong>：</p>
 <ul>
 <li><strong>一条演进主线</strong>：三条路线共同甩掉了传统 TTS 脆弱的外部音素时长预测器与强制对齐，改在连续谱、离散码或轻量前馈空间里整句并行发声。</li>
-<li><strong>两组关键对比</strong>：① <strong>连续直线流（<code>F5-TTS</code>）vs. 离散余弦解蔽（<code>MaskGCT</code>）</strong>——<code>F5-TTS</code> 直接用 <code>&lt;filler&gt;</code> 占位符把文本拉齐到声学帧长，经 ConvNeXt V2 精修文本特征后由掩码 DiT 按 OT-CFM + Sway Sampling + Dual-CFG 积分（默认 32 NFE）再交 Vocos 出波形；<code>MaskGCT</code> 则全程留在离散域，分 Stage 1（文本 → 语义码）与 Stage 2（语义码 → 多层声学码）按余弦掩码率分轮并行解蔽，天然免疫自回归暴露偏差。② <strong>少步蒸馏（<code>ZipVoice-Distill</code>）vs. 无扩散纯前馈（<code>Kokoro-82M</code>）</strong>——当端侧算力吃紧时，<code>ZipVoice-Distill</code> 借平均速度蒸馏把流匹配压至 4 NFE 提速 <code>23.8×</code>，而 <code>Kokoro-82M</code>（Apache-2.0）则沿 StyleTTS 路线彻底省去多步 ODE 迭代，仅凭 82M 参数在纯 CPU 上跑出远超实时吞吐。</li>
+<li><strong>两组关键对比</strong>：① <strong>连续直线流（<code>F5-TTS</code>）vs. 离散余弦解蔽（<code>MaskGCT</code>）</strong>——<code>F5-TTS</code> 直接用 <code>&lt;filler&gt;</code> 占位符把文本拉齐到声学帧长，经 ConvNeXt V2 精修文本特征后由掩码 DiT 按 OT-CFM + Sway Sampling + Dual-CFG 积分（默认 32 NFE）再交 Vocos 出波形；<code>MaskGCT</code> 则全程留在离散域，分 Stage 1（文本 → 语义码）与 Stage 2（语义码 → 多层声学码）按余弦掩码率分轮并行解蔽，天然免疫自回归暴露偏差。② <strong>少步蒸馏（<code>ZipVoice-Distill</code>）vs. 无扩散纯前馈（<code>Kokoro-82M</code>）</strong>——当端侧算力吃紧时，<code>ZipVoice-Distill</code> 借平均速度蒸馏把流匹配压至 4 NFE 提速 <code>23.7×</code>，而 <code>Kokoro-82M</code>（Apache-2.0）则沿 StyleTTS 路线彻底省去多步 ODE 迭代，仅凭 82M 参数在纯 CPU 上跑出远超实时吞吐。</li>
 <li><strong>一句选型边界</strong>：追求高表现力离线零样本克隆选 <code>F5-TTS</code> / <code>MaskGCT</code> / <code>LongCat-AudioDiT2</code>；端侧低延迟与纯 CPU 商用基线优先 <code>ZipVoice-Distill</code>（4 NFE）或 <code>Kokoro-82M</code>（免 ODE、Apache-2.0）。</li>
 </ul>
 <p>近年非自回归与端侧 TTS 沿着“少步蒸馏”“免显式音素对齐”与“十兆级超轻端侧”三条线并行推进（完整谱系与四层许可矩阵归口 <a href="../site/ecosystem.html#tab-repos"><code>ecosystem.html#tab-repos</code></a>）：</p>
@@ -754,12 +754,12 @@ $$</p>
 <p><strong>Omni-Mini 零 GPU 贯通站 4 / 9（Day 6 · 单流发声贯通）</strong>：承接<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 · 站 3</a>，先在 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 观察 OT-CFM 与 CFG 过冲，再运行 <code>.venv/bin/python -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> 与 <code>--mode student --check-student</code> 补全 <code>codes/chapters/ch06/student/stubs.py</code>；完成后前往<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 · 站 5</a>。</p>
 <p><strong>下一章接力棒（<code>Ch 5 → Ch 6</code>）</strong>：至此，你已把单流“听写（第 4 章）”与单流“发声（第 5 章）”彻底打通，也看清了流式首包与韵律保真的全部护栏。但如果把听、说、看装进同一个全模态大脑，单流自回归立刻会撞上多层码本排布、词表概率争夺与长对话显存爆炸三道新墙。下一章<a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构</a>先从“原生早融合 vs 适配器拼接”第一性原理对决开篇，带你亲手拆解 Thinker–Talker 双脑解耦、3D TMRoPE 挂钟与定长磁力黑板。</p>
 </blockquote>
-<h3 id="h3-配套动手微玩具与独立习题册-e05-01-e05-18-共-18-题">配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e05-01-e05-18-共-18-题-含">配套动手微玩具与独立习题册（E05-01 ～ E05-18，共 18 题，含 CAP-05）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E05-01 ～ E05-18）</strong>收录于《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E05-01 ～ E05-18）</strong>及独立系统设计大题 <strong><code>CAP-05</code></strong> 收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy05</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 05</code>，亲耳对比“OT-CFM 流匹配 CFG 过冲刺耳”（支持 <code>--in your_voice.wav</code>；<code>--student</code> 对应并校验<a href="ex08_music-sfx-av-generation.html#e08-05">第 8 章 <code>E08-05</code></a>的双条件 CFG 速度场填空）。</li>
-<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 配套习题册（18 题）</a></li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 配套习题册（18 题，含 CAP-05）</a>（直达 <a href="ex05_tts-speech-generation.html#cap-05">CAP-05 系统设计大题</a>）</li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E05-01</code> 或 <code>check ch05</code></li>
 </ul>
 </blockquote>
@@ -774,7 +774,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="04_asr-translation-speaker.html">← 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

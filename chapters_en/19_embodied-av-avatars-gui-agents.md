@@ -200,7 +200,7 @@ Here, taking $\alpha \to 0^+$ recovers the unbounded random walk $t\sigma^2$, wh
 
 **Figure 164** plots 60-second linear variance blowup against steady-state convergence ($\alpha = 0.15$ cuts RMSE by `20.4×`) alongside the latency-expressiveness frontier on the right. Specifically, panel `(b)` maps four representative reference systems across the spectrum: offline pixel DiT models cluster on the right for cinematic full-body motion and lighting, including `Hallo3` (~`1,800 ms`), `Sonic` (~`2,400 ms`), and `OmniHuman-1.5` (~`3,400 ms`). Mid-tier streaming diffusion includes the `40 FPS` facial-streaming prototype `VASA-1` (~`170 ms`) alongside `500 ms`-class duplex stacks, whereas 3DGS and implicit-keypoint pipelines sit on the far left inside the `40 ms` EBU R37 green band. During large head turns or abrupt lighting shifts, overly rigid static anchors can cause facial ghosting—refresh local keyframe anchors on demand.
 
-#### Case-09 Act II: One-Second Talking-Avatar Frame-by-Frame Trace & Four-Clip Audition
+#### Case-09 Part I: One-Second Talking-Avatar Frame-by-Frame Trace & Four-Clip Audition
 
 Continuing our real-time embodied **Case-09** scenario, the system must play a `1.0 s` spoken answer across `t = 0–1,000 ms` while driving synchronized lip motion under our unified convention $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$, checked strictly against **ITU-R BT.1359 `[-125, +45] ms`** and **EBU R37 `[-60, +40] ms`**. Assuming first TTS audio arrives at `t = 140 ms`, the table below traces `2-D` pixel video diffusion (`> 350 ms` chunk render, taken as `380 ms`) against `3DGS / Blendshape 90 Hz` (`11.1 ms/frame`, `< 45 ms` total render, taken as `28 ms`):
 
@@ -436,7 +436,7 @@ Combining a startled gasp with body recoil triggers at `240 ms`—**`320 ms`** a
 > |---|---|---|
 > | [`estop_urgent_en.wav`](../assets/audio/v2/scenes/estop_urgent_en.wav) | `0.45 s` onset, `+3.0 dB` active SNR over real CWRU bearing fault | Hear how metallic industrial impulse noise masks a terse emergency command, illustrating why local keyword bypasses must trigger within tens of milliseconds (illustrative acoustic scenario only; does not certify physical robot stop time) |
 
-#### Case-09 Act III: 1,500 ms Robot-Arm E-Stop Hand-Calculation Timeline & Three-Clip Audition
+#### Case-09 Part II: 1,500 ms Robot-Arm E-Stop Hand-Calculation Timeline & Three-Clip Audition
 
 Closing **Case-09** on the factory floor, a collaborative robot arm cruises toward an operator at $v_0 = \mathbf{1.0\ \mathrm{m/s}}$ with maximum braking deceleration $a_{\mathrm{brake}} = \mathbf{2.0\ \mathrm{m/s^2}}$ and a **`40.0 cm`** safety clearance red line. The mechanical deceleration distance is fixed at $d_{\mathrm{decel}} = v_0^2 / (2 a_{\mathrm{brake}}) = 1.0^2 / 4.0 = \mathbf{25.0\ \mathrm{cm}}$ (`500 ms` braking). Across `0–1,500 ms`, compare a local hardware E-stop bypass (`35 ms` total trigger) against cloud semantic routing plus action-chunk blocking (`730 ms` total trigger):
 
@@ -478,12 +478,12 @@ Before shipping any wearable or embodied multi-clock stack, audit three pass/fai
 | **Live Screen & Voice-to-GUI** | Fixed high-FPS capture blows token budgets; queued stale frames misplace clicks; ungated voice triggers irreversible payments or deletes | Use `1.0 / 0.3 FPS` adaptive sampling + drop-old policy; prefer DOM/ARIA with E2E fallback; enforce verbal confirmation + reverse rollback |
 | **Embodied E-Stop & Smart Glasses** | `1 s` chunks plus cloud latency stretch stop distance to `33.4–50.9 cm` past `15 cm` clearance; always-on glasses die in `27.9 min` | Wire local hardware E-stop bypass with multimodal early warning and ISO/TS 15066 calibration; run `8%` edge-gated cloud wakeup on glasses |
 
-### Hands-On Micro-Toy & Standalone Workbook (E19-01–E19-12, 12 Exercises)
+### Hands-On Micro-Toy & Standalone Workbook (E19-01–E19-12, 12 Exercises, including CAP-19)
 
-> To keep the main text focused on core principles without inline solution spoilers, all **12 zero-GPU exercises (`E19-01–E19-12`)** live in Volume III.
+> To keep the main text focused on core principles without inline solution spoilers, all **12 zero-GPU exercises (`E19-01–E19-12`)** and the standalone system design capstone **`CAP-19`** live in Volume III.
 >
 - **10-Second Audible Failure Micro-Toy (Cross-Chapter Reused `toy12`)**: Run `.venv/bin/python scripts/omni_lab.py toy 12` (supports `--in your_voice.wav`). Note that passing `--student` checks Chapter 16's `E16-02` audio SNR stub; for this chapter's `120 ms` A/V desync and E-stop experiments, audition the 7 WAV clips above, open `Sim-16`, and run `check ch19` below.
-- **Open Full Workbook & Solutions**: [Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA Workbook (12 exercises + CAP-19)](../exercises_en/ex19_embodied-av-avatars-gui-agents.md)
+- **Open Full Workbook & Solutions**: [Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA Workbook (12 exercises, including CAP-19)](../exercises_en/ex19_embodied-av-avatars-gui-agents.md) · [CAP-19 System Design Capstone](../exercises_en/ex19_embodied-av-avatars-gui-agents.md#cap-19)
 - **Auto-Grade Student Fill-Ins**: `.venv/bin/python scripts/omni_lab.py check E19-01` or `check ch19`
 
 ## Further Reading & Core References

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -367,13 +367,13 @@ window.MathJax = {
 <li><strong>Reference Answer</strong>: (1) Exact sum <strong><code>1.000000</code></strong>; TRP scene yields $P_{\mathrm{shift}}=\mathbf{0.907412}$, $P_{\mathrm{hold}}=0.057039$ (tie <code>0.035549</code>), mirroring cleanly in the hold scene; (2) excluding non-OSI anti-compete <code>TEN-VAD</code> and platform-locked <code>LiveKit-Turn-Detector</code> leaves 4 compliant picks: <strong><code>Silero-VAD</code></strong>, <strong><code>Smart-Turn-v3</code></strong>, <strong><code>PersonaPlex-7B</code></strong>, and <strong><code>MiniCPM-o-4.5</code></strong> (see also <code>FireRedVAD</code> and <code>OpenMDW v1.1</code> / <code>FACL</code> boundaries in §9.5.2).</li>
 </ul>
 </details>
-<blockquote>
-<p><strong>Next Chapter Navigation</strong>: Continue directly to <strong><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Cost Economics</a></strong> to build WebRTC/SIP resilience, client AEC3, played-millisecond rollback, and the three-track cost ledger. Online RL interruption calibration continues in <a href="13_audio-reinforcement-learning.html#sec-13-3-1">Chapter 13 §13.3.1 DuplexPO</a>.</p>
-</blockquote>
 <hr />
 <h2 id="h2-system-design-capstone-cap-09">System Design Capstone (CAP-09)</h2>
 <p><a id="cap-09"></a></p>
 <h4 id="h4-cap-09-t5-system-design-capstone-200">CAP-09 <code>[T5 · System Design Capstone]</code>: <code>200 ms</code>-Class Full-Duplex Speakerphone Architecture &amp; Barge-In / Echo Closed-Loop Design</h4>
+<blockquote>
+<p><strong>Back to Core Theory</strong>: Review <a href="09_full-duplex-dialogue.html#sec-9-2">Chapter 9 §9.2 Adaptive EOT &amp; Front-End Defenses</a> and <a href="09_full-duplex-dialogue.html#sec-9-3">§9.3 Full-Duplex Neural Architectures</a> before completing the architecture trade-offs and sizing budget.</p>
+</blockquote>
 <p><strong>Production Scenario &amp; Hard Constraints</strong>: You are architecting a commercial voice assistant for hands-free speakerphone flight rebooking with live order queries. Core acceptance anchors on three repository stereo clips: echo isolation (<a href="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav"><code>duplex_echo_self_interrupt_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_echo_self_interrupt_stereo.wav" src="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav">Use the WAV link above to download.</audio>), backchannel hold (<a href="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav"><code>duplex_backchannel_hold_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_backchannel_hold_stereo.wav" src="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav">Use the WAV link above to download.</audio>), and firm barge-in yield (<a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio>). Five hard constraints apply:</p>
 <ul>
 <li><strong>Echo immunity</strong>: <code>0</code> self-interruptions under <code>-8 dB / +45 ms</code> speaker leakage.</li>
@@ -428,11 +428,21 @@ window.MathJax = {
 </table></div>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong><code>200 ms</code> Turn Handoffs Require Planning While Listening</strong>: Human speech planning takes <code>~600 ms</code>, so the model must formulate responses <code>400–450 ms</code> ahead; pure acoustic silence thresholds trap systems inside a <code>250 ms</code> infeasible gap unless paired with semantic/prosodic EOT.</li>
+<li><strong>Five-State FSM + Three Counters Resolve the Barge-In Dilemma</strong>: <code>WAIT</code> buffers mid-sentence hesitations, <code>DUAL</code> passes brief backchannels smoothly, and sustained intent plus an overlap cap jointly arbitrate hard interruptions.</li>
+<li><strong>Match Duplex Clocks to Hardware &amp; Protect AEC and Played-ms Rollback</strong>: Choose Moshi / PersonaPlex-7B for sub-<code>200 ms</code> telephony and MiniCPM-o 4.5 for <code>&lt; 12 GiB</code> edge audiovisual interaction; route speakerphone audio through hardware-boundary AEC and truncate interrupted history strictly at played-ms or via Self-Listening.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: Continue directly to <strong><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Systems Engineering &amp; Cost Economics</a></strong> to implement WebRTC/SIP transport, client AEC3, played-millisecond rollback, and the three-track cost ledger (online RL interruption calibration continues in <a href="13_audio-reinforcement-learning.html#sec-13-3-1">Chapter 13 §13.3.1 DuplexPO</a>).</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex08_music-sfx-av-generation.html">← Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="ex10_voice-agent-engineering.html">Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

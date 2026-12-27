@@ -5,11 +5,11 @@
 > **初学者四问导读卡**
 >
 > - **什么时候看这篇**：读完正文导读或准备把教科书公式落到微玩具、真实开源仓库、实战营、GPU 环境或端侧设备时，先从这里查路由。
-> - **看完能解决什么**：3 分钟按手头硬件定位最合适的起步手册，并理清正文 26 章、12 套微玩具、Audio Pack v2、4 座实战营与底层代码目录的对应关系。
+> - **看完能解决什么**：3 分钟按手头硬件定位最合适的起步手册，并理清正文 26 章、14 套微玩具、Audio Pack v2、4 座实战营与底层代码目录的对应关系。
 > - **10 分钟最小跑通路径**：先在仓库根目录执行 `.venv/bin/python scripts/omni_lab.py doctor` 完成环境体检，再试跑 `omni_lab.py toy 02` 与 `omni_lab.py workshop smoke`；有 GPU 时再按 §4 建仓外隔离 `uv` 环境跳转目标手册。
 > - **什么情况可以先跳过**：如果你已经知道要查哪篇专题手册（例如直接做编解码或微调排障），可跳过总览直奔 §3 表格里的对应链接。
 
-本目录存放全书 **8 篇源码与 GPU 实战手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG 与 47 对系统架构框图 SVG、338 道可运行练习、14 套 Karpathy 式可听崩塌微玩具（[`codes/toys/`](../../../toys/README.md)）、4 座零 GPU 兼容端到端实战营（[`workshops/01..04/`](../../../../workshops/README.md)）、Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核**配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 单源渲染）。
+本目录存放全书 **8 篇源码与 GPU 实战手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG 与 47 对系统架构框图 SVG、338 道可运行练习、14 套 Karpathy 式可听崩塌微玩具（[`codes/toys/`](../../../toys/README.md)）、4 座零 GPU 兼容端到端实战营（[`workshops/01..04/`](../../../../workshops/README.md)）、Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、17 枚离线交互工具（6 个综合实验室 + 11 枚分章微仿真器）、268 个锁定上游仓库及 36 个纯 NumPy 内核**配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 单源渲染）。
 
 > **信息截止日期：2026-12-25**。本目录核查截至 `2026-12-25` 发布的全双工 API 与开源模型，包括 `gemini-live-1/duplex-1`、`gpt-live-1.2`、`Meta Muse Realtime Voice`、`Voxtral 3.1`、`ZONOS3-Small`、`LongCat-AudioDiT2`、`Hy-SimulMT` 与 `Ming-3.0`。语音模型的接口状态、实验版本和实际测量日期分开标注。
 
@@ -61,7 +61,7 @@
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md#sec-1) | 第 4～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md#sec-1) | 第 11～13 章 | 3 样本过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse` 与排障 | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md#sec-1) | 第 9～10、14 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化与 `LiveKit`/`Pipecat`/MCP | 已发布 |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md#sec-1) | 第 0～20 章与附录 A–C | `omni-lab doctor/toy/check/workshop`、14 套微玩具、338 题 + 12 道 `CAP` 设计大题、Audio Pack v2（37 段）+ 112 段 WAV、14 枚浏览器工具与 4 座实战营 | 已发布 |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md#sec-1) | 第 0～20 章与附录 A–C | `omni-lab doctor/toy/check/workshop`、14 套微玩具、338 题 + 12 道 `CAP` 设计大题、Audio Pack v2（37 段）+ 112 段 WAV、17 枚浏览器工具（6 综合 + 11 微仿真器）与 4 座实战营 | 已发布 |
 | **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0) | 第 15 章及全书 | 60 秒赛道选型与红绿灯、评测防漂移方法论、安全护栏与隐私匿名、`L01`–`L29` 四层许可审计总账，直连 `ecosystem.html` | 已发布 |
 | **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md#sec-1) | 第 9～16 章与附录 B | 顶层 [`workshops/01..04/`](../../../../workshops/README.md) 4 座实战营总控手册：全双工 MCP、红线 CI、双语清洗 SFT 回拼与流式水印急停 | 已发布 |
 
@@ -69,7 +69,7 @@
 
 ## 4. 环境隔离约定与常见安装排障
 
-仓库根目录的 `.venv` 面向 `Python >= 3.10`（推荐 `3.12+`），仅锁定零 GPU 轻量依赖，用于保障 12 套微玩具、338 道练习、4 座实战营 `--mode cpu-offline` 与离线构建的确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请在仓库外创建独立 `uv` 环境，不要反向装进主 `.venv`：
+仓库根目录的 `.venv` 面向 `Python >= 3.10`（推荐 `3.12+`），仅锁定零 GPU 轻量依赖，用于保障 14 套微玩具、338 道练习、4 座实战营 `--mode cpu-offline` 与离线构建的确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请在仓库外创建独立 `uv` 环境，不要反向装进主 `.venv`：
 
 ```bash
 # 在仓库外部创建隔离 GPU 复现环境（独立于根目录 .venv）

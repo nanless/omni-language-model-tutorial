@@ -241,9 +241,13 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 
 $$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m, \qquad \mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m \tag{16-9}$$
 
+式中 $\mathbf{P}_{\mathrm{retok}}$ 为重编码懒惰随机游走转移矩阵，$r$ 为重编码轮数，$\gamma \in (0, 1]$ 为替换游走权重，$\lambda_m$ 与 $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$ 为对称归一化图拉普拉斯的特征值与广义特征模式。
+
 选择最小非平凡特征值 $\lambda_2$（Fiedler 特征值）对应的切分作为绿表，可使归一化狄利克雷平滑能量最小化（同簇近邻几乎同色）：
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2}, \qquad \tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1} \tag{16-10}$$
+
+式中 $\mathbf{g}$ 为绿表指示向量，$\bar{g}$ 为其均值，$\tilde{\mathbf{g}}$ 为去均值后的零均值切分向量，$\mathbf{L}_{\mathrm{sym}}$ 为对称归一化图拉普拉斯矩阵，$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 为归一化狄利克雷平滑能量。
 
 在 `E16-10`（$V=32, \gamma=0.60, r=2$）中，$\lambda_2 = 0.069$，两步谱留存高达 `91.9%`，狄利克雷能量仅 `0.095`（随机哈希高达 `0.977`）。注意任何声学/token 水印都无法抵御“先转成文字再用别人音色重读”的语义重述洗白，须配合平台调用日志与 `C2PA 2.5` 互补。
 
@@ -336,9 +340,11 @@ $$\hat{p}_t = \sigma(a\,z_t + b), \qquad \mathrm{ECE} = \sum_{m=1}^{B}\frac{|\ma
 
 $$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}), \qquad \tilde{A}(z) = \prod_{k=1}^{P}(1 - \tilde{p}_k z^{-1}) \tag{16-14}$$
 
+式中 $X_\ell(e^{\mathrm{j}\omega})$ 与 $\hat{X}_\ell(e^{\mathrm{j}\omega})$ 分别为第 $\ell$ 帧原始与匿名化频谱，$A(z)$ 与 $\tilde{A}(z)$ 为原 $P$ 阶 LPC 与极点弯曲后分析多项式，$\tilde{p}_k$ 为极角弯曲后的新极点。
+
 $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos_{+}\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-15}$$
 
-式中 $X_\ell(e^{\mathrm{j}\omega})$ 与 $\hat{X}_\ell(e^{\mathrm{j}\omega})$ 为第 $\ell$ 帧原始与匿名化频谱，$A(z), \tilde{A}(z)$ 为原 $P$ 阶 LPC 与极点弯曲后多项式，$\tilde{p}_k$ 为弯曲极点，$\lambda_{\mathrm{env}}$ 为时域能量包络相关 $\rho_{\mathrm{env}}$ 与活跃帧梅尔余弦 $\cos_+$ 的权重（默认 `0.55`），$\mathrm{Utility}(\alpha)$ 为可懂度效用代理。
+式中 $\mathbf{x}$ 与 $\hat{\mathbf{x}}_\alpha$ 分别为原始与系数 $\alpha$ 匿名化波形，$\lambda_{\mathrm{env}}$ 为时域能量包络相关 $\rho_{\mathrm{env}}$ 与活跃帧梅尔余弦 $\cos_+$ 的权重（默认 `0.55`），$\mathrm{Utility}(\alpha)$ 为可懂度效用代理。
 
 因为 $1^\alpha \equiv 1$，角度 $\phi = 1\ \mathrm{rad}$（`16 kHz` 下 `2,546 Hz`）是不动枢纽：取 $\alpha = 0.80$ 时，低频 $F_1$ 由 `800 Hz` 外扩至 **`1,008 Hz`**，高频 $F_3$ 由 `3,200 Hz` 内收至 **`3,057 Hz`**，这种非均匀挤压比线性变调更难逆转。$\alpha=1$ 时精确还原原声；取 $\alpha = 0.82$ 时无知攻击者 EER 升至 `60%` 且效用守住 `0.94`。但**千万不可在生产线上写死同一个 $\alpha$**——知情攻击者用相同变换重训声纹模型即可把 EER 瞬间击穿至 **`6.8%`**，必须按会话随机抽样 $\alpha \sim \mathcal{U}[0.76, 0.90]$ 或升级神经解耦匿名器。
 
@@ -362,6 +368,8 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 各法域具体条款的实时生效排期、修订追踪与待决法案进度（涵盖欧盟 EU AI Act Art. 5/50、中国 GB 45438-2025、美国 FCC TCPA、加州 CA SB 1000、伊利诺伊 BIPA、田纳西 ELVIS 与联邦 NO FAKES 法案等动态条目）统一维护于动态法务台账 [**`ecosystem.html#tab-license`**](../site/ecosystem.html#tab-license) 与 [`HB-06 §3.4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-4)，正文不再堆砌易过时的生效日历表，而是提炼为发版流水线可直接自动校验的**四条不变合规红线布尔与门**（缺一即阻断，`E16-14`）：
 
 $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge G_{\mathrm{consent}} \wedge G_{\mathrm{guard}} \tag{16-16}$$
+
+式中 $\mathcal{G}_{\mathrm{ship}} \in \{0, 1\}$ 为总发版放行布尔门，由场景禁令 $G_{\mathrm{ban}}$、双层溯源 $G_{\mathrm{prov}}$、授权撤回 $G_{\mathrm{consent}}$ 与声学护栏 $G_{\mathrm{guard}}$ 四项布尔条件按逻辑与 $\wedge$ 联合判定，任一项为 `0` 即阻断发版。
 
 | 门禁变量 | 工程红线要求（跨法域稳定原则） | 阻断条件与典型放行动作 |
 |---|---|---|
@@ -433,7 +441,7 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 
 > **本章 3 句接力棒**
 >
-> 1. 承接第 15 章的评测与许可闸门，本章为全书核心主干（卷一）补齐了抗越狱、局部防伪、抗重编码水印与跨法域四红线的最后一块上线拼图。
+> 1. 承接第 15 章的评测与许可闸门，本章构成全书核心主干（卷一）上线前的安全、防伪与合规防线。
 > 2. 永远记住三条安全铁律：单靠转写审文字挡不住声学攻击、第一代波形水印过神经 Codec 会静默洗白、上线前必须用“双层溯源 + 知情攻击者匿名验收 + 四红线布尔与门”锁死发版。
 > 3. 至此你已打通从底层声波到全模态安全上线的完整主干——若想继续探索实时扩散与零样本高表现力前沿、三维空间音频、具身视听控制或临床生物声学，请翻开《卷二》前沿扩展篇（[第 17 章](17_continuous-and-diffusion-audio-lm.md)起）。
 

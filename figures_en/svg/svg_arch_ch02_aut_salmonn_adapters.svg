@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 548.7" width="1140" height="548.7" role="img" aria-label="Audio Frontend-to-LLM Projectors: AuT, SALMONN, and Voxtral + 5 Adapters">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 528.7" width="1140" height="528.7" role="img" aria-label="Audio Frontend-to-LLM Projectors: AuT, SALMONN, and Voxtral + 5 Adapters">
   <title>Audio Frontend-to-LLM Projectors: AuT, SALMONN, and Voxtral + 5 Adapters</title>
   <desc>Plain guide: Compressing 100 Hz Mel frames into LLM tokens—comparing native Conv2D stem, dual-encoder Q-Former, and 0 ms causal adapters</desc>
   <defs>
@@ -22,7 +22,7 @@
     <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
     <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="547.2" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="527.2" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
   <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Audio Frontend-to-LLM Projectors: AuT, SALMONN, and Voxtral + 5 Adapters</tspan></text>
   <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Plain guide: Compressing 100 Hz Mel frames into LLM tokens—comparing native Conv2D stem, dual-encoder Q-Former, and 0 ms causal adapters</tspan></text>
@@ -35,32 +35,32 @@
   <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Native 3x Conv2D</tspan></text>
   <rect x="34" y="156" width="103.4" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
   <text x="85.7" y="164.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 / 6.25 Hz</text>
-  <rect x="212" y="86.5" width="166" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="87.5" width="164" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="105.5" width="164" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="110.5" x2="377" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="295" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="295" dy="0">100 Hz Mel Dyn Win</tspan></text>
-  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Dynamic duration (no 30s</tspan><tspan x="219.5" dy="14.07">pad); (B,100T,128) fp32</tspan></text>
-  <rect x="486" y="86.5" width="166" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="487" y="87.5" width="164" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="487" y="105.5" width="164" height="5" fill="#E6F4F5"/>
-  <line x1="487" y1="110.5" x2="651" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <rect x="212" y="86.5" width="159.33" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="87.5" width="157.33" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="105.5" width="157.33" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="110.5" x2="370.33" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="291.67" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291.67" dy="0">100 Hz Mel Dyn Win</tspan></text>
+  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Dynamic duration (no</tspan><tspan x="219.5" dy="14.07">30s pad); (B,100T,128)</tspan><tspan x="219.5" dy="14.07">fp32</tspan></text>
+  <rect x="489.33" y="86.5" width="159.33" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="490.33" y="87.5" width="157.33" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="490.33" y="105.5" width="157.33" height="5" fill="#E6F4F5"/>
+  <line x1="490.33" y1="110.5" x2="647.67" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
   <text x="569" y="99" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="569" dy="0">3x Conv2D + Chunk TF</tspan></text>
-  <text x="493.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="493.5" dy="0">8x stem -&gt; 12.5 Hz</tspan><tspan x="493.5" dy="14.07">(80ms); RF=165ms, 70ms</tspan><tspan x="493.5" dy="14.07">LA</tspan></text>
-  <rect x="760" y="86.5" width="166" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="761" y="87.5" width="164" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="761" y="105.5" width="164" height="5" fill="#F0EEF9"/>
-  <line x1="761" y1="110.5" x2="925" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="843" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="843" dy="0">Light Proj -&gt; LLM</tspan></text>
-  <text x="767.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="767.5" dy="0">T_a -&gt; D_llm (6.25Hz</tspan><tspan x="767.5" dy="14.07">opt); 10 min -&gt; 7,500 tok</tspan></text>
-  <line x1="379" y1="127" x2="484" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="394.61" y="112.22" width="73.79" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="431.5" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="431.5" dy="0">3x Conv2D</tspan><tspan x="431.5" dy="11.78">(8x)</tspan></text>
-  <line x1="653" y1="127" x2="758" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="656.13" y="112.22" width="98.74" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="705.5" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="705.5" dy="0">(B,12.5T,D_a</tspan><tspan x="705.5" dy="11.78">) bf16</tspan></text>
+  <text x="496.83" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="496.83" dy="0">8x stem -&gt; 12.5 Hz</tspan><tspan x="496.83" dy="14.07">(80ms); RF=165ms, 70ms</tspan><tspan x="496.83" dy="14.07">LA</tspan></text>
+  <rect x="766.67" y="86.5" width="159.33" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="767.67" y="87.5" width="157.33" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="767.67" y="105.5" width="157.33" height="5" fill="#F0EEF9"/>
+  <line x1="767.67" y1="110.5" x2="925" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="846.33" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="846.33" dy="0">Light Proj -&gt; LLM</tspan></text>
+  <text x="774.17" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="774.17" dy="0">T_a -&gt; D_llm (6.25Hz</tspan><tspan x="774.17" dy="14.07">opt); 10 min -&gt; 7,500</tspan><tspan x="774.17" dy="14.07">tok</tspan></text>
+  <line x1="372.33" y1="127" x2="487.33" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="376.5" y="118.75" width="106.67" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="429.83" y="127" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3x Conv2D (8x)</text>
+  <line x1="649.67" y1="127" x2="764.67" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="654.18" y="112.22" width="105.97" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="707.17" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="707.17" dy="0">(B,12.5T,D_a)</tspan><tspan x="707.17" dy="11.78">bf16</tspan></text>
   <line x1="954" y1="82.5" x2="954" y2="171.5" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="105.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">10-min KV: 953.5 MiB</tspan><tspan x="964" dy="14.49">(15.6x FLOP cut); 6.25</tspan><tspan x="964" dy="14.49">Hz halves KV to 484.8</tspan><tspan x="964" dy="14.49">MiB.</tspan></text>
+  <text x="964" y="105.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">10-min KV: 953.5 MiB</tspan><tspan x="964" dy="14.49">(15.6x FLOP cut);</tspan><tspan x="964" dy="14.49">6.25 Hz halves KV to</tspan><tspan x="964" dy="14.49">484.8 MiB.</tspan></text>
   <rect x="20" y="189.5" width="1100" height="105" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
   <rect x="21" y="190.5" width="178" height="103" fill="#F8F7FC" rx="6.5"/>
   <rect x="20" y="189.5" width="5" height="105" fill="#5B4B9E" rx="2.5"/>
@@ -69,30 +69,30 @@
   <text x="34" y="224.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Whisper+BEATs+QF</tspan></text>
   <rect x="34" y="271" width="110.63" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
   <text x="89.32" y="279.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W=17 -&gt; ~3.0 Hz</text>
-  <rect x="212" y="201.5" width="166" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="202.5" width="164" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="220.5" width="164" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="225.5" x2="377" y2="225.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="295" y="214" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="295" dy="0">Whisper + BEATs Dual</tspan></text>
+  <rect x="212" y="201.5" width="161.68" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="202.5" width="159.68" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="220.5" width="159.68" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="225.5" x2="372.68" y2="225.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="292.84" y="214" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="292.84" dy="0">Whisper + BEATs Dual</tspan></text>
   <text x="219.5" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Whisper 50Hz speech +</tspan><tspan x="219.5" dy="14.07">BEATs audio frame</tspan><tspan x="219.5" dy="14.07">concat</tspan></text>
-  <rect x="486" y="201.5" width="166" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="487" y="202.5" width="164" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="487" y="220.5" width="164" height="5" fill="#E6F4F5"/>
-  <line x1="487" y1="225.5" x2="651" y2="225.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="569" y="214" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="569" dy="0">Window Q-Former</tspan></text>
-  <text x="493.5" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="493.5" dy="0">W=17 frames (0.34s),</tspan><tspan x="493.5" dy="14.07">Nq=1 cross-attn (~5.1M)</tspan></text>
-  <rect x="760" y="201.5" width="166" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="761" y="202.5" width="164" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="761" y="220.5" width="164" height="5" fill="#F0EEF9"/>
-  <line x1="761" y1="225.5" x2="925" y2="225.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="843" y="214" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="843" dy="0">Compact LLM Prefix</tspan></text>
-  <text x="767.5" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="767.5" dy="0">(B, 3T, D_llm) bf16; 10</tspan><tspan x="767.5" dy="14.07">min -&gt; 1,765 tokens</tspan></text>
-  <line x1="379" y1="242" x2="484" y2="242" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="382.13" y="227.22" width="98.74" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="431.5" y="236.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="431.5" dy="0">(B,50T,D_w+D</tspan><tspan x="431.5" dy="11.78">_b)</tspan></text>
-  <line x1="653" y1="242" x2="758" y2="242" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="657.01" y="234" width="96.97" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="705.5" y="242" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">17x Query Comp</text>
+  <rect x="491.68" y="201.5" width="161.68" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="492.68" y="202.5" width="159.68" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="492.68" y="220.5" width="159.68" height="5" fill="#E6F4F5"/>
+  <line x1="492.68" y1="225.5" x2="652.35" y2="225.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="572.51" y="214" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="572.51" dy="0">Window Q-Former</tspan></text>
+  <text x="499.18" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="499.18" dy="0">W=17 frames (0.34s),</tspan><tspan x="499.18" dy="14.07">Nq=1 cross-attn (~5.1M)</tspan></text>
+  <rect x="764.32" y="201.5" width="161.68" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="765.32" y="202.5" width="159.68" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="765.32" y="220.5" width="159.68" height="5" fill="#F0EEF9"/>
+  <line x1="765.32" y1="225.5" x2="925" y2="225.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="845.16" y="214" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="845.16" dy="0">Compact LLM Prefix</tspan></text>
+  <text x="771.82" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="771.82" dy="0">(B, 3T, D_llm) bf16; 10</tspan><tspan x="771.82" dy="14.07">min -&gt; 1,765 tokens</tspan></text>
+  <line x1="374.68" y1="242" x2="489.68" y2="242" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="379.19" y="227.22" width="105.97" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="432.18" y="236.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="432.18" dy="0">(B,50T,D_w+D_</tspan><tspan x="432.18" dy="11.78">b)</tspan></text>
+  <line x1="654.35" y1="242" x2="762.32" y2="242" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="659.85" y="234" width="96.97" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="708.34" y="242" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">17x Query Comp</text>
   <line x1="954" y1="197.5" x2="954" y2="286.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="227.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">10-min KV: 236.6 MiB</tspan><tspan x="964" dy="14.49">(253x cut); &gt;0.3s blurs</tspan><tspan x="964" dy="14.49">syllables, pads silence.</tspan></text>
   <rect x="20" y="304.5" width="1100" height="105" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
@@ -103,50 +103,50 @@
   <text x="34" y="339.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">0 ms Causal + 5 Types</tspan></text>
   <rect x="34" y="386" width="140.24" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
   <text x="104.12" y="394.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 ms LA · 5 Adapters</text>
-  <rect x="212" y="316.5" width="168.79" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="317.5" width="166.79" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="335.5" width="166.79" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="340.5" x2="379.79" y2="340.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="296.39" y="329" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296.39" dy="0">Voxtral Causal Stem</tspan></text>
+  <rect x="212" y="316.5" width="164.79" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="317.5" width="162.79" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="335.5" width="162.79" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="340.5" x2="375.79" y2="340.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="294.39" y="329" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="294.39" dy="0">Voxtral Causal Stem</tspan></text>
   <text x="219.5" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">2L Causal Stem(50Hz) +</tspan><tspan x="219.5" dy="14.07">32L 15s SWA, 0 ms LA</tspan></text>
-  <rect x="488.79" y="316.5" width="168.79" height="81" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
-  <rect x="489.79" y="317.5" width="166.79" height="23" fill="#FDF3E2" rx="5"/>
-  <rect x="489.79" y="335.5" width="166.79" height="5" fill="#FDF3E2"/>
-  <line x1="489.79" y1="340.5" x2="656.57" y2="340.5" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="573.18" y="329" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="573.18" dy="0">5 Projector Families</tspan></text>
-  <text x="496.29" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="496.29" dy="0">1.Stack-MLP 2.Causal</tspan><tspan x="496.29" dy="14.07">Conv1D 3.Q-Former 4.CIF</tspan><tspan x="496.29" dy="14.07">5.Gated XATTN</tspan></text>
-  <rect x="757.21" y="316.5" width="168.79" height="81" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="758.21" y="317.5" width="166.79" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="758.21" y="335.5" width="166.79" height="5" fill="#E7F4EE"/>
-  <line x1="758.21" y1="340.5" x2="925" y2="340.5" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="841.61" y="329" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="841.61" dy="0">T_audio -&gt; D_llm Out</tspan></text>
-  <text x="764.71" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="764.71" dy="0">Voxtral r=4 MLP -&gt; 12.5</tspan><tspan x="764.71" dy="14.07">Hz; CIF ~3.5Hz; XATTN</tspan><tspan x="764.71" dy="14.07">0-pfx</tspan></text>
-  <line x1="381.79" y1="357" x2="486.79" y2="357" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="384.92" y="342.22" width="98.74" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="434.29" y="351.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="434.29" dy="0">(B,50T,1280)</tspan><tspan x="434.29" dy="11.78">bf16</tspan></text>
-  <line x1="658.57" y1="357" x2="755.21" y2="357" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <rect x="663.07" y="349" width="87.64" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="706.89" y="357" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Strict Causal</text>
+  <rect x="494.79" y="316.5" width="164.79" height="81" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="495.79" y="317.5" width="162.79" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="495.79" y="335.5" width="162.79" height="5" fill="#FDF3E2"/>
+  <line x1="495.79" y1="340.5" x2="658.57" y2="340.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="577.18" y="329" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="577.18" dy="0">5 Projector Families</tspan></text>
+  <text x="502.29" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="502.29" dy="0">1.Stack-MLP 2.Causal</tspan><tspan x="502.29" dy="14.07">Conv1D 3.Q-Former 4.CIF</tspan><tspan x="502.29" dy="14.07">5.Gated XATTN</tspan></text>
+  <rect x="761.21" y="316.5" width="164.79" height="81" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="762.21" y="317.5" width="162.79" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="762.21" y="335.5" width="162.79" height="5" fill="#E7F4EE"/>
+  <line x1="762.21" y1="340.5" x2="925" y2="340.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="843.61" y="329" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="843.61" dy="0">T_audio -&gt; D_llm Out</tspan></text>
+  <text x="768.71" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="768.71" dy="0">Voxtral r=4 MLP -&gt;</tspan><tspan x="768.71" dy="14.07">12.5 Hz; CIF ~3.5Hz;</tspan><tspan x="768.71" dy="14.07">XATTN 0-pfx</tspan></text>
+  <line x1="377.79" y1="357" x2="492.79" y2="357" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="385.92" y="342.22" width="98.74" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="435.29" y="351.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="435.29" dy="0">(B,50T,1280)</tspan><tspan x="435.29" dy="11.78">bf16</tspan></text>
+  <line x1="660.57" y1="357" x2="759.21" y2="357" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="666.07" y="349" width="87.64" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="709.89" y="357" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Strict Causal</text>
   <line x1="954" y1="312.5" x2="954" y2="401.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="342.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">10-min KV: MLP 953.5;</tspan><tspan x="964" dy="14.49">CIF 278.5; XATTN 16 MiB</tspan><tspan x="964" dy="14.49">(+ext static KV).</tspan></text>
-  <rect x="20" y="421.5" width="1100" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="421.5" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="32" y="430" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
   <text x="48" y="435.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
-  <rect x="150.15" y="430" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
-  <text x="166.15" y="435.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
-  <rect x="298.12" y="430" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
-  <text x="314.12" y="435.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
-  <rect x="433.11" y="430" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
-  <text x="449.11" y="435.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
-  <rect x="561.6" y="430" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
-  <text x="577.6" y="435.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
-  <line x1="674.69" y1="435.5" x2="695.69" y2="435.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
-  <text x="700.69" y="435.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
-  <line x1="792.74" y1="435.5" x2="813.74" y2="435.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <text x="818.74" y="435.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
-  <line x1="32" y1="455.5" x2="53" y2="455.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <text x="58" y="455.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
-  <rect x="20" y="479.5" width="1100" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
-  <rect x="20" y="479.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
-  <text x="34" y="494.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: r-x prefix compression yields r-x KV and r^2-x attention savings; yet external gated XATTN hurts deep multi-hop reasoning (Audio Flamingo 3 returned to prefix</tspan><tspan x="34" dy="14.9">MLP).</tspan></text>
+  <rect x="146.15" y="430" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="435.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="430" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="435.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="430" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="435.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="430" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="435.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="435.5" x2="675.69" y2="435.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="435.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="435.5" x2="789.74" y2="435.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="435.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="943.88" y1="435.5" x2="964.88" y2="435.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="969.88" y="435.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="459.5" width="1100" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="459.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="474.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: r-x prefix compression yields r-x KV and r^2-x attention savings; yet external gated XATTN hurts deep multi-hop reasoning (Audio Flamingo 3 returned to prefix</tspan><tspan x="34" dy="14.9">MLP).</tspan></text>
 </svg>

@@ -190,9 +190,15 @@ $$
 ```
 
 ```text
-token 区间    : [system 系统提示] [user 第1轮 <|audio|> 帧] [assistant 第1轮回复] [user 第2轮 <|audio|> 帧] [assistant 第2轮回复]
-labels 掩码   : [-100, ..., -100] [-100, ..., -100]         [tok_1, ..., <eos>]   [-100, ..., -100]         [tok_k, ..., <eos>]
-损失计算状态  : 屏蔽 (weight=0)   屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)  屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)
+# 系统提示与第 1 轮（系统提示与用户输入均屏蔽，仅助手回复计入损失）
+token : [system 提示] [user 第1轮 <|audio|>] [assistant 第1轮回复]
+label : [-100,...]    [-100, ..., -100]      [tok_1, ..., <eos>]
+loss  : 屏蔽 (0)      屏蔽 (不拟合用户声噪)   计入交叉熵 (weight=1)
+
+# 第 2 轮续接（同样仅对助手回复计算交叉熵）
+token : [user 第2轮 <|audio|> 帧] [assistant 第2轮回复]
+label : [-100, ..., -100]         [tok_k, ..., <eos>]
+loss  : 屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)
 ```
 
 <details data-pdf-mode="open-compact"><summary>扩展复核：SFT 入库质量门禁指标（供 E12-04 与 E12-05 核验）</summary>

@@ -43,20 +43,20 @@
   <div class="sim-embed-stage"></div>
 </div>
 
-如果想一次听完延迟冷场与另四类高频线上故障，可打开 [Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与首页 [4 组精选 A/B 失效对照](../site/index.html#course-play)（全部 14 枚离线交互工具见[`assets/readme/lab/README.md`](../assets/readme/lab/README.md)）：
+如果想一次听完延迟冷场与另四类高频线上故障，可打开 [Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与首页 [4 组精选 A/B 失效对照](../site/index.html#course-play)（全部 17 枚离线交互工具见[`assets/readme/lab/README.md`](../assets/readme/lab/README.md)）：
 
 | 首页失效对照 | 重点听哪几秒 | 坏掉的声音像什么（vs 修复后） | 对应原理章节 |
 |---|---|---|---|
-| **Case 01 · 分块硬切爆音** | 每隔 `0.16 s` 的拼接节拍 | 接缝处反复蹦出刺耳“哒、哒”咔哒声（改用 `16 ms` Hann OLA 后突跳降 `27.2×`） | [第 3 章 §3.5.3](03_neural-codecs-tokenizers.md#sec-3-5-3) |
-| **Case 02 · 附和 vs 真插话** | 戴耳机，左耳用户“嗯”与真抢话瞬间 | 好系统遇轻声附和保持双流讲完、遇真插话 `150 ms` 停嘴；坏系统被“嗯”反复打断 | [第 9 章](09_full-duplex-dialogue.md) |
-| **Case 03 · 声码器粗量化** | 通听元音尾音与齿擦音 | 全 `INT4` 伴随持续高频金属电流蜂鸣（混合精度回升 `+27.3 dB`） | [第 14 章](14_streaming-serving-edge.md) |
-| **Case 04 · 四声被压平** | 依次听四个 `/ma/` 音节 | 音高曲线拉成恒定直线，“妈、麻、马、骂”混成一个平板机器音 | [第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) |
+| **速听 1 · 分块硬切爆音** | 每隔 `0.16 s` 的拼接节拍 | 接缝处反复蹦出刺耳“哒、哒”咔哒声（改用 `16 ms` Hann OLA 后突跳降 `27.2×`） | [第 3 章 §3.5.3](03_neural-codecs-tokenizers.md#sec-3-5-3) |
+| **速听 2 · 附和 vs 真插话** | 戴耳机，左耳用户“嗯”与真抢话瞬间 | 好系统遇轻声附和保持双流讲完、遇真插话 `150 ms` 停嘴；坏系统被“嗯”反复打断 | [第 9 章](09_full-duplex-dialogue.md) |
+| **速听 3 · 声码器粗量化** | 通听元音尾音与齿擦音 | 全 `INT4` 伴随持续高频金属电流蜂鸣（混合精度回升 `+27.3 dB`） | [第 14 章](14_streaming-serving-edge.md) |
+| **速听 4 · 四声被压平** | 依次听四个 `/ma/` 音节 | 音高曲线拉成恒定直线，“妈、麻、马、骂”混成一个平板机器音 | [第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) |
 
 > **三个高频缩写一句话白话注**：**FSQ（有限标量量化，Finite Scalar Quantization）**不用训练字典，而是给每一维特征画上几格固定刻度尺并直接四舍五入，天生没有闲置死码；**OLA（重叠相加，Overlap-Add）**在相邻两块音频接缝处留出短暂重叠区，前块淡出、后块淡入平滑过渡，用来消除硬切咔哒声；**INT4（4 比特整数量化）**把原本占 16 比特小数的模型权重压缩成仅 16 档的 4 比特粗整数，大幅省显存，但放进敏感声码器层易引发高频电流杂音。
 
 ### 第二步：3 分钟装好 `.venv` 并跑通 `omni-lab doctor` 与 `toy 01 / 02`
 
-本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/`（纯 NumPy 核心代码与 `HB-00`–`HB-07` 位于 `codes/chapters/`，14 套单文件可听微玩具位于 `codes/toys/`）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
+本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/`（纯 NumPy 核心代码与 `HB-00`–`HB-07` 位于 `codes/chapters/`，14 套单文件可听微玩具位于 `codes/toys/`）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 17 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
 
 仅做零 GPU 学习、运行微玩具与 338 道纯 NumPy 练习时，只需用 `pip install -e .` 安装 `pyproject.toml` 声明的轻量核心依赖（仅需 `numpy>=1.26`）；如需离线重绘插图、构建课程站或导出 PDF，再安装根目录 `requirements.txt` 锁定的六个轻量包（`numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools`），全程无需 PyTorch 或 GPU。在仓库根目录确认 Python 为 `3.10+`（推荐 `3.12+`）后，按平台执行安装与一键体检（Windows PowerShell 将首行换为 `py -3.12 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
 
@@ -213,7 +213,7 @@ print(f"TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {r
 
 ## 3. 实验台自检与选定起步点
 
-如果你准备在浏览器里畅听全书随仓 WAV、拖动音频进度条并交互操作全部 14 枚浏览器工具，可以在仓库根目录启动本地 HTTP 206 预览服务，再打开 `http://127.0.0.1:8877/site/index.html`：
+如果你准备在浏览器里畅听全书随仓 WAV、拖动音频进度条并交互操作全部 17 枚浏览器工具（6 个综合实验室 + 11 枚分章微仿真器），可以在仓库根目录启动本地 HTTP 206 预览服务，再打开 `http://127.0.0.1:8877/site/index.html`：
 
 ```bash
 .venv/bin/python scripts/serve_site.py

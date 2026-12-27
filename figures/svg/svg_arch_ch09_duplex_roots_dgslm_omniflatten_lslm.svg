@@ -74,30 +74,30 @@
   <text x="34" y="217.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">微块展平单序列</tspan><tspan x="34" dy="14.18">(2410.17799)</tspan></text>
   <rect x="34" y="256" width="102.16" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
   <text x="85.08" y="264.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GPT 架构零改动</text>
-  <rect x="212" y="197.5" width="89.24" height="67" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="198.5" width="87.24" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="216.5" width="87.24" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="221.5" x2="300.24" y2="221.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="256.62" y="210" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="256.62" dy="0">用户语音流</tspan></text>
-  <text x="219.5" y="232.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">切块</tspan><tspan x="219.5" dy="14.07">U</tspan><tspan dy="2.62" font-size="75%">chunk</tspan></text>
-  <rect x="329.24" y="197.5" width="128.64" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="330.24" y="198.5" width="126.64" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="330.24" y="216.5" width="126.64" height="5" fill="#E6F4F5"/>
-  <line x1="330.24" y1="221.5" x2="456.88" y2="221.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="393.56" y="210" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="393.56" dy="0">CosyVoice 码本</tspan></text>
-  <text x="336.74" y="232.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="336.74" dy="0">语义音频离散码</tspan></text>
-  <rect x="485.88" y="197.5" width="258.43" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="486.88" y="198.5" width="256.43" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="486.88" y="216.5" width="256.43" height="5" fill="#F0EEF9"/>
-  <line x1="486.88" y1="221.5" x2="743.31" y2="221.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="615.1" y="210" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="615.1" dy="0">微块展平 -&gt; Qwen2</tspan></text>
-  <text x="493.38" y="232.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="493.38" dy="0">[U</tspan><tspan dy="2.62" font-size="75%">chunk</tspan><tspan dy="-2.62">, W</tspan><tspan dy="2.62" font-size="75%">sys</tspan><tspan dy="-2.62">(2), S</tspan><tspan dy="2.62" font-size="75%">sys</tspan><tspan dy="-2.62">(10)]</tspan></text>
-  <rect x="772.31" y="197.5" width="153.69" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
-  <rect x="773.31" y="198.5" width="151.69" height="23" fill="#FDF3E2" rx="5"/>
-  <rect x="773.31" y="216.5" width="151.69" height="5" fill="#FDF3E2"/>
-  <line x1="773.31" y1="221.5" x2="925" y2="221.5" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="849.16" y="210" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="849.16" dy="0">OT-CFM + HiFi-GAN</tspan></text>
-  <text x="779.81" y="232.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="779.81" dy="0">流匹配声学还原</tspan></text>
+  <rect x="212" y="203" width="89.24" height="56" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="204" width="87.24" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="222" width="87.24" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="227" x2="300.24" y2="227" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="256.62" y="215.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="256.62" dy="0">用户语音流</tspan></text>
+  <text x="219.5" y="237.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">切块 U</tspan><tspan dy="2.62" font-size="75%">chunk</tspan></text>
+  <rect x="329.24" y="203" width="128.64" height="56" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="330.24" y="204" width="126.64" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="330.24" y="222" width="126.64" height="5" fill="#E6F4F5"/>
+  <line x1="330.24" y1="227" x2="456.88" y2="227" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="393.56" y="215.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="393.56" dy="0">CosyVoice 码本</tspan></text>
+  <text x="336.74" y="237.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="336.74" dy="0">语义音频离散码</tspan></text>
+  <rect x="485.88" y="203" width="258.43" height="56" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="486.88" y="204" width="256.43" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="486.88" y="222" width="256.43" height="5" fill="#F0EEF9"/>
+  <line x1="486.88" y1="227" x2="743.31" y2="227" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="615.1" y="215.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="615.1" dy="0">微块展平 -&gt; Qwen2</tspan></text>
+  <text x="493.38" y="237.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="493.38" dy="0">[U</tspan><tspan dy="2.62" font-size="75%">chunk</tspan><tspan dy="-2.62">, W</tspan><tspan dy="2.62" font-size="75%">sys</tspan><tspan dy="-2.62">(2), S</tspan><tspan dy="2.62" font-size="75%">sys</tspan><tspan dy="-2.62">(10)]</tspan></text>
+  <rect x="772.31" y="203" width="153.69" height="56" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="773.31" y="204" width="151.69" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="773.31" y="222" width="151.69" height="5" fill="#FDF3E2"/>
+  <line x1="773.31" y1="227" x2="925" y2="227" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="849.16" y="215.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="849.16" dy="0">OT-CFM + HiFi-GAN</tspan></text>
+  <text x="779.81" y="237.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="779.81" dy="0">流匹配声学还原</tspan></text>
   <line x1="302.24" y1="231" x2="327.24" y2="231" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="458.88" y1="231" x2="483.88" y2="231" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="745.31" y1="231" x2="770.31" y2="231" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
@@ -111,37 +111,37 @@
   <text x="34" y="325.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">听-说双通道融合</tspan><tspan x="34" dy="14.18">(2408.02622)</tspan></text>
   <rect x="34" y="364" width="87.58" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
   <text x="77.79" y="372.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">中层融合最优</text>
-  <rect x="212" y="305.8" width="114.64" height="66.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="306.8" width="112.64" height="36.4" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="338.2" width="112.64" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="343.2" x2="325.64" y2="343.2" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="269.32" y="317.96" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="269.32" dy="0">上轨听 / 下轨</tspan><tspan x="269.32" dy="14.08">说</tspan></text>
-  <text x="219.5" y="353.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">麦流 || 系统历史</tspan></text>
-  <rect x="354.64" y="305.8" width="145.23" height="66.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="355.64" y="306.8" width="143.23" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="355.64" y="324.8" width="143.23" height="5" fill="#E6F4F5"/>
-  <line x1="355.64" y1="329.8" x2="498.87" y2="329.8" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="427.26" y="318.3" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="427.26" dy="0">流式 SSL 连续特征</tspan></text>
-  <text x="362.14" y="340.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="362.14" dy="0">上轨听通道免量化</tspan></text>
-  <rect x="574.34" y="305.8" width="160.16" height="66.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="575.34" y="306.8" width="158.16" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="575.34" y="324.8" width="158.16" height="5" fill="#F0EEF9"/>
-  <line x1="575.34" y1="329.8" x2="733.49" y2="329.8" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="654.42" y="318.3" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="654.42" dy="0">TF 中层融合主干</tspan></text>
-  <text x="581.84" y="340.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="581.84" dy="0">下轨离散 AR + 听注入</tspan></text>
-  <rect x="806.88" y="305.8" width="119.12" height="66.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="807.88" y="306.8" width="117.12" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="807.88" y="324.8" width="117.12" height="5" fill="#E7F4EE"/>
-  <line x1="807.88" y1="329.8" x2="925" y2="329.8" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="866.44" y="318.3" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="866.44" dy="0">播报 / 打断停播</tspan></text>
-  <text x="814.38" y="340.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="814.38" dy="0">检测抢话即停输出</tspan></text>
-  <line x1="327.64" y1="339" x2="352.64" y2="339" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <line x1="500.87" y1="339" x2="572.34" y2="339" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="506.41" y="331" width="60.39" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="536.61" y="339" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">中层融合</text>
-  <line x1="735.49" y1="339" x2="804.88" y2="339" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <rect x="739.99" y="331" width="60.39" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="770.19" y="339" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">打断停播</text>
+  <rect x="212" y="305.5" width="113.79" height="67" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="306.5" width="111.79" height="36.4" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="337.9" width="111.79" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="342.9" x2="324.79" y2="342.9" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="268.9" y="317.66" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="268.9" dy="0">上轨听 / 下</tspan><tspan x="268.9" dy="14.08">轨说</tspan></text>
+  <text x="219.5" y="353.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">麦流 || 系统历史</tspan></text>
+  <rect x="353.79" y="305.5" width="144.15" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="354.79" y="306.5" width="142.15" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="354.79" y="324.5" width="142.15" height="5" fill="#E6F4F5"/>
+  <line x1="354.79" y1="329.5" x2="496.95" y2="329.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="425.87" y="318" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="425.87" dy="0">流式 SSL 连续特征</tspan></text>
+  <text x="361.29" y="340.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="361.29" dy="0">上轨听通道免量化</tspan></text>
+  <rect x="574.41" y="305.5" width="158.97" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="575.41" y="306.5" width="156.97" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="575.41" y="324.5" width="156.97" height="5" fill="#F0EEF9"/>
+  <line x1="575.41" y1="329.5" x2="732.38" y2="329.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="653.89" y="318" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="653.89" dy="0">TF 中层融合主干</tspan></text>
+  <text x="581.91" y="340.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="581.91" dy="0">下轨离散 AR + 听注入</tspan></text>
+  <rect x="807.77" y="305.5" width="118.23" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="808.77" y="306.5" width="116.23" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="808.77" y="324.5" width="116.23" height="5" fill="#E7F4EE"/>
+  <line x1="808.77" y1="329.5" x2="925" y2="329.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="866.88" y="318" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="866.88" dy="0">播报 / 打断停播</tspan></text>
+  <text x="815.27" y="340.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="815.27" dy="0">检测抢话即停</tspan><tspan x="815.27" dy="14.07">输出</tspan></text>
+  <line x1="326.79" y1="339" x2="351.79" y2="339" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="498.95" y1="339" x2="572.41" y2="339" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="505.48" y="331" width="60.39" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="535.68" y="339" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">中层融合</text>
+  <line x1="734.38" y1="339" x2="805.77" y2="339" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="739.88" y="331" width="60.39" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="770.07" y="339" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">打断停播</text>
   <line x1="954" y1="298.5" x2="954" y2="379.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="324.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">听通道在 TF 中层汇入说</tspan><tspan x="964" dy="14.49">通道，兼顾实时打断与生</tspan><tspan x="964" dy="14.49">成质量。</tspan></text>
   <rect x="20" y="399.5" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>

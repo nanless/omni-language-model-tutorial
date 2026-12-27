@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -608,7 +608,7 @@ $$</p>
 <figure id="fig-svg_ch20_bearing_bpfo_envelope" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg" title="Open full-size figure"><img alt="Figure 20-SVG-3: Rolling-element bearing outer-race spall geometry (SKF 6205 BPFO) and three-stage Hilbert envelope demodulation chain" src="../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg" /></a><figcaption>Figure 20-SVG-3: Rolling-element bearing outer-race spall geometry (SKF 6205 BPFO) and three-stage Hilbert envelope demodulation chain</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-svg_ch20_bearing_bpfo_envelope">Figure 20-SVG-3</a></strong> diagrams the SKF 6205 bearing alongside the <code>band-pass -&gt; Hilbert envelope -&gt; envelope FFT</code> chain: red <code>135.mat</code> rings sharply at <code>107.8 Hz</code> and its <code>2× / 3×</code> harmonics while green healthy <code>97.mat</code> stays flat.</p>
 <h4 id="h4-case-12-dual-track-walkthrough-of-cw">Case-12: Dual-Track Walkthrough of CWRU Bearing Hilbert Envelope Demodulation &amp; Clinical Stutter Hangover</h4>
-<p>Why does taking the modulus of the analytic signal strip away a high-frequency metallic carrier in one step? Recall the trigonometric identity $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$: writing the band-passed housing resonance as $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$, the Hilbert transform phase-shifts the cosine by $90^\circ$ into $A(t)\sin(\omega_c t)$, so taking the Euclidean magnitude yields $\sqrt{A^2(t)[\cos^2(\omega_c t) + \sin^2(\omega_c t)]} = \lvert A(t) \rvert$—canceling $\omega_c$ cleanly and exposing the <code>107.4 Hz</code> impact envelope $A(t)$. Using CWRU SKF 6205 specs (<code>1,796 RPM ≈ 30 Hz</code>, <code>9</code> balls, $d_b / D_p \approx 0.2034$, giving theoretical $\mathrm{BPFO} \approx \mathbf{107.4\ \mathrm{Hz}}$ via Eq. 20-12), the table below traces industrial bearing diagnostics alongside clinical stutter hangover:</p>
+<p>Why does taking the modulus of the analytic signal strip away a high-frequency metallic carrier in one step? Recall the trigonometric identity $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$: writing the band-passed housing resonance as $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$, the Hilbert transform phase-shifts the cosine by $90^\circ$ into $A(t)\sin(\omega_c t)$, so taking the Euclidean magnitude yields $\sqrt{A^2(t)[\cos^2(\omega_c t) + \sin^2(\omega_c t)]} = \lvert A(t) \rvert$—canceling $\omega_c$ cleanly and exposing the <code>107.3 Hz</code> impact envelope $A(t)$. Using CWRU SKF 6205 specs (<code>1,796 RPM</code>, $f_{\mathrm{shaft}} = 1796/60 = 29.93\ \mathrm{Hz}$, <code>9</code> balls, $d_b / D_p \approx 0.2034$, giving theoretical $\mathrm{BPFO} \approx \mathbf{107.3\ \mathrm{Hz}}$ via Eq. 20-12), the table below traces industrial bearing diagnostics alongside clinical stutter hangover:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Walkthrough Stage / Track A · Industrial Bearing Fault (CWRU 1,796 RPM / 9 Balls))"><table>
 <thead>
 <tr>
@@ -625,7 +625,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Stage 2 · Preset Failure</strong></td>
-<td><code>16 kHz / 80-Mel</code> widens <code>6.7×</code> at <code>6 kHz</code>, smearing <code>107.4 Hz</code> modulation sidebands</td>
+<td><code>16 kHz / 80-Mel</code> widens <code>6.7×</code> at <code>6 kHz</code>, smearing <code>107.3 Hz</code> modulation sidebands</td>
 <td><code>0.46–1.71 s</code> (<code>1.25 s</code>) silent block triggers premature <code>600 ms</code> fixed-VAD barge-in at <code>1.06 s</code></td>
 </tr>
 <tr>
@@ -635,7 +635,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Stage 4 · Verification</strong></td>
-<td>Zero-mean envelope FFT locks onto <strong><code>107.8 Hz</code></strong> (matching <code>107.4 Hz</code>); <code>1× BPFO</code> SNR jumps <code>8.0 -&gt; 52.0 dB</code></td>
+<td>Zero-mean envelope FFT locks onto <strong><code>107.8 Hz</code></strong> (matching <code>107.3 Hz</code>); <code>1× BPFO</code> SNR jumps <code>8.0 -&gt; 52.0 dB</code> (CWRU real-recording basis; <code>E20-10</code> synthetic probe yields <code>6.5 -&gt; 38.6 dB</code>)</td>
 <td>Preserves <code>1.71–2.51 s</code> prolongation and completion; drops cleanly back to <code>670 ms</code> at $p_{\mathrm{cont}} = 0.05$</td>
 </tr>
 </tbody>
@@ -796,7 +796,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_embodied-av-avatars-gui-agents.html">← Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

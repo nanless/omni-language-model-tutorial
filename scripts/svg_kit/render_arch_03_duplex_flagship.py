@@ -210,12 +210,13 @@ def build_arch16_moshi_personaplex(lang: str = "zh") -> tuple[str, ArchSvgCanvas
         ),
         col_weights=[0.95, 1.05, 1.28, 1.32, 1.05],
         row_gap=28.0,
+        row_gaps=(28.0, 40.0),
         nodes=[
             # Row 0: PersonaPlex-7B Three-Cut Overlay (aligned directly above injection targets)
             ArchNode(
                 id="pp_tone",
                 role="accent_green",
-                title=T("[2] 预填 440 Hz 纯音哨兵", "[2] 440 Hz Prefill Sentinel"),
+                title=T("[1] 预填 440 Hz 纯音哨兵", "[1] 440 Hz Prefill Sentinel"),
                 lines=(
                     T("预填期用户轨纯音占位", "User-track prefill tone"),
                     T("注：仅稳分布，非单因降抢话", "Note: stabilizes dist only"),
@@ -228,7 +229,7 @@ def build_arch16_moshi_personaplex(lang: str = "zh") -> tuple[str, ArchSvgCanvas
             ArchNode(
                 id="pp_prompt",
                 role="accent_green",
-                title=T("[1] 音色+角色混合 Prompt", "[1] Voice+Role Prompt"),
+                title=T("[2] 音色+角色混合 Prompt", "[2] Voice+Role Prompt"),
                 lines=(
                     T("音频轨填目标音色", "Audio: target voice"),
                     T("文本轨填角色指令", "Text: role prompt"),
@@ -409,8 +410,9 @@ def build_arch17_minicpmo45_tdm(lang: str = "zh") -> tuple[str, ArchSvgCanvas]:
             "每秒 76 tok 因果感知包无阻塞入 KV，首步门控决断听/说；异步 TTS 不占主干 KV，子片级红线快路径秒级急停",
             "76 tok/s causal <unit> packets enter KV non-blocking; async TTS stays off backbone KV with sub-chunk interrupt",
         ),
-        col_weights=[1.15, 1.38, 1.08, 1.15, 0.90],
-        row_gap=20.0,
+        col_weights=[1.14, 1.34, 1.06, 1.14, 0.88],
+        col_gaps_min=(0.0, 68.0, 82.0, 0.0),
+        row_gap=34.0,
         nodes=[
             # Col 0: Dual-modal encoders
             ArchNode(
@@ -541,7 +543,7 @@ def build_arch17_minicpmo45_tdm(lang: str = "zh") -> tuple[str, ArchSvgCanvas]:
             ArchEdge("t2w", "spk", kind="data", tensor_pill="24 kHz"),
             # Interrupt fast path from audio stream / backbone to async threads
             ArchEdge("aud_enc", "fast_int", kind="interrupt", routing="u_bottom", label=T("强插检测触发子片级急停", "Barge-in triggers sub-chunk halt")),
-            ArchEdge("fast_int", "tts_lm", kind="interrupt", label=T("截断", "Abort")),
+            ArchEdge("fast_int", "tts_lm", kind="interrupt", label=T("截断", "Abort"), routing="h_mid", via_x_frac=0.35),
             ArchEdge("fast_int", "t2w", kind="interrupt", label=T("清队", "Flush")),
         ],
         footer=T(
@@ -569,6 +571,7 @@ def build_arch18_sidecar_freeze_vita_flexduo(lang: str = "zh") -> tuple[str, Arc
         ),
         mode="lanes",
         lane_gap=11.0,
+        link_gap_pad=38.0,
         systems=[
             TopologySystem(
                 name=T("Freeze-Omni", "Freeze-Omni"),
@@ -582,7 +585,7 @@ def build_arch18_sidecar_freeze_vita_flexduo(lang: str = "zh") -> tuple[str, Arc
                         role="encode",
                         title=T("12.5 Hz 编码器", "12.5 Hz Encoder"),
                         lines=(T("~350M 流式收音", "~350M streaming"),),
-                        width_weight=0.94,
+                        width_weight=1.12,
                     ),
                     CompareNode(
                         id="fo_llm",
@@ -590,27 +593,27 @@ def build_arch18_sidecar_freeze_vita_flexduo(lang: str = "zh") -> tuple[str, Arc
                         title=T("冻结 Qwen2-7B", "Frozen Qwen2-7B"),
                         lines=(T("权重冻结零遗忘", "Frozen, zero forget"),),
                         dashed=True,
-                        width_weight=0.96,
+                        width_weight=1.06,
                     ),
                     CompareNode(
                         id="fo_head",
                         role="backbone",
                         title=T("三态头 + 双缓冲", "3-State + 2-Buf"),
-                        lines=(T("听/播/停读写翻转", "Listen/Speak/Stop"),),
-                        width_weight=1.06,
+                        lines=(T("听/播/停读写翻转", "Listen / Speak / Stop"),),
+                        width_weight=1.04,
                     ),
                     CompareNode(
                         id="fo_dec",
                         role="decode",
                         title=T("~120M AR + TiCodec", "~120M AR + TiCodec"),
                         lines=(T("Prefix KV · 40 tok/s", "Prefix KV · 40 tok/s"),),
-                        width_weight=1.06,
+                        width_weight=0.96,
                     ),
                 ],
                 links=(
                     CompareLink("fo_enc", "fo_llm", kind="data", tensor_pill="12.5 Hz"),
-                    CompareLink("fo_llm", "fo_head", kind="interrupt", label=T("红线冻结", "Frozen")),
-                    CompareLink("fo_head", "fo_dec", kind="control", label=T("读写翻转", "Buf Flip")),
+                    CompareLink("fo_llm", "fo_head", kind="interrupt", label=T("冻结", "Frozen")),
+                    CompareLink("fo_head", "fo_dec", kind="control", label=T("翻转", "Flip")),
                 ),
                 summary=T(
                     "保住文本智力（3.62/5），但跨块攒帧致平滑延迟 953 ms。",
@@ -629,34 +632,34 @@ def build_arch18_sidecar_freeze_vita_flexduo(lang: str = "zh") -> tuple[str, Arc
                         role="input",
                         title=T("常开音视频流", "Always-On AV"),
                         lines=(T("免唤醒持续监听", "Wake-free capture"),),
-                        width_weight=0.9,
+                        width_weight=0.88,
                     ),
                     CompareNode(
                         id="vi_tok",
                         role="encode",
                         title=T("状态词 <1>/<2>", "State <1>/<2>"),
                         lines=(T("<1> 有效 / <2> 滤噪", "<1> Query / <2> Noise"),),
-                        width_weight=1.04,
+                        width_weight=1.02,
                     ),
                     CompareNode(
                         id="vi_dual",
                         role="backbone",
                         title=T("双实例 A 播 || B 听", "Inst A Speak || B Listen"),
                         lines=(T("A 播报同时 B 判新输入", "A speaks while B checks"),),
-                        width_weight=1.18,
+                        width_weight=1.14,
                     ),
                     CompareNode(
                         id="vi_out",
                         role="output",
                         title=T("红线热切接管", "Hot-Swap Output"),
-                        lines=(T("停 A 播报，B 接管答", "Halt A, B takes over"),),
-                        width_weight=0.94,
+                        lines=(T("停 A 播报，B 接管作答", "Halt A, B takes over"),),
+                        width_weight=1.06,
                     ),
                 ],
                 links=(
                     CompareLink("vi_in", "vi_tok", kind="data"),
                     CompareLink("vi_tok", "vi_dual", kind="control", label="<1>/<2>"),
-                    CompareLink("vi_dual", "vi_out", kind="interrupt", label=T("角色互换", "Swap")),
+                    CompareLink("vi_dual", "vi_out", kind="interrupt", label=T("热切", "Swap")),
                 ),
                 summary=T(
                     "双推理实例并行热切，免改单模型内部结构，代价是 2x 显存。",
@@ -675,21 +678,21 @@ def build_arch18_sidecar_freeze_vita_flexduo(lang: str = "zh") -> tuple[str, Arc
                         role="input",
                         title=T("Sliding Window", "Sliding Window"),
                         lines=(T("流式滑窗收帧", "Rolling audio"),),
-                        width_weight=0.94,
+                        width_weight=0.92,
                     ),
                     CompareNode(
                         id="fd_mgr",
                         role="encode",
                         title=T("Context / State Mgr", "Context / State Mgr"),
                         lines=(T("外置状态与上下文调度", "External state router"),),
-                        width_weight=1.12,
+                        width_weight=1.10,
                     ),
                     CompareNode(
                         id="fd_idle",
                         role="accent_green",
                         title=T("Idle 静默过滤态", "Idle Filter State"),
                         lines=(T("吸收附和与背景杂音", "Absorbs BC & noise"),),
-                        width_weight=1.04,
+                        width_weight=1.02,
                     ),
                     CompareNode(
                         id="fd_llm",
@@ -701,8 +704,8 @@ def build_arch18_sidecar_freeze_vita_flexduo(lang: str = "zh") -> tuple[str, Arc
                 ],
                 links=(
                     CompareLink("fd_win", "fd_mgr", kind="data"),
-                    CompareLink("fd_mgr", "fd_idle", kind="control", label=T("三态过滤", "3-State")),
-                    CompareLink("fd_idle", "fd_llm", kind="control", label=T("外置直连", "Pluggable")),
+                    CompareLink("fd_mgr", "fd_idle", kind="control", label=T("三态", "3-State")),
+                    CompareLink("fd_idle", "fd_llm", kind="control", label=T("直连", "Plug")),
                 ),
                 summary=T(
                     "三组件可挂接任意半双工模型，引入 Idle 态让误打断直降 23.1%。",
@@ -849,6 +852,7 @@ def build_arch20_duplex_control_stack(lang: str = "zh") -> tuple[str, ArchSvgCan
             "AEC ref cancels echo, Schmitt VAD stabilizes frames, dual EOT/VAP+stutter hold gates turns, red flush & green feedback close the loop",
         ),
         col_weights=[0.98, 0.96, 1.32, 1.14, 1.14],
+        col_gaps_min=(0.0, 0.0, 0.0, 114.0),
         row_gap=18.0,
         nodes=[
             # Col 0: Mic + AEC
@@ -971,12 +975,29 @@ def build_arch20_duplex_control_stack(lang: str = "zh") -> tuple[str, ArchSvgCan
             ArchEdge("vad", "eot_wav", kind="data"),
             ArchEdge("eot_txt", "fsm", kind="data", label="p_{sem}"),
             ArchEdge("eot_wav", "fsm", kind="data", label="p_{pros}/VAP"),
-            ArchEdge("fsm", "play_ctl", kind="interrupt", label="Cancel/Flush"),
+            ArchEdge(
+                "fsm",
+                "play_ctl",
+                kind="interrupt",
+                label="Cancel/Flush",
+                src_port="right",
+                dst_port="left",
+                src_port_frac=0.16,
+                dst_port_frac=0.28,
+                routing="h_mid",
+                via_x_frac=0.14,
+            ),
             ArchEdge(
                 "fsm",
                 "play_ctl",
                 kind="control",
                 label="AdaptDuplex",
+                src_port="right",
+                dst_port="left",
+                src_port_frac=0.58,
+                dst_port_frac=0.76,
+                routing="h_mid",
+                via_x_frac=0.86,
             ),
             ArchEdge("play_ctl", "speaker", kind="data", src_port="bottom", dst_port="top"),
             ArchEdge(

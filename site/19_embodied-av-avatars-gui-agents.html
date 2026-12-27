@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -135,7 +135,7 @@ window.MathJax = {
 <li><a href="#sec-19-5-4">19.5.4 智能眼镜端云协同门控要点</a></li>
 <li><a href="#sec-19-6">19.6 失效边界总表与独立习题册</a></li>
 <li><a href="#sec-19-6-1">19.6.1 全章核心机制失效边界总表</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e19-01-e19-12-共-12-题">配套动手微玩具与独立习题册（E19-01 ～ E19-12，共 12 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e19-01-e19-12-共-12-题-含">配套动手微玩具与独立习题册（E19-01 ～ E19-12，共 12 题，含 CAP-19）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -488,7 +488,7 @@ $$</p>
 <p>其中 $\alpha \to 0^+$ 时精确退回开环随机游走 $t\sigma^2$，$\alpha \to 1^-$ 时稳态漂移最小却会把角色姿态死锁在原照而丧失表现力。代入 <code>25 FPS</code> 持续 <code>60 s</code>（$t=1{,}500$ 帧）、$\sigma=0.025$、$\alpha=0.18$：开环自回归末帧理论漂移飙至 <strong><code>0.968</code></strong>（<code>E19-04</code> 实测 <code>1.005</code>），双锚点稳态上界仅 <strong><code>0.044</code></strong>（实测 <code>0.045</code>），漂移压低 <strong><code>22.2×</code></strong>。</p>
 <figure id="fig-164" class="book-figure"><a class="figure-original" href="../figures/fig164_ch18_avatar_drift_and_paradigms.png" title="点击查看原尺寸图"><img loading="lazy" alt="图164 60 秒自回归数字人开环漂移方差发散对比双锚点时间强制稳态收敛及三大架构路线延迟-表现力对照" src="../figures/fig164_ch18_avatar_drift_and_paradigms.png" /></a><figcaption>图164 60 秒自回归数字人开环漂移方差发散对比双锚点时间强制稳态收敛及三大架构路线延迟-表现力对照</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-164">图 164</a></strong> 对比了 60 秒下开环方差线性发散与双锚点稳态锁死（图中展示 $\alpha=0.15$ 档压低 RMSE <code>20.4×</code>），右栏并列三大路线在首帧延迟与全身表现力之间的折中。其中<a class="fig-ref" href="#fig-164">图 164</a>(b) 标出的四项典型系统定位如下：离线像素 DiT 端汇聚了专注影视级全身动作与光影表现的 <code>Hallo3</code>（约 <code>1,800 ms</code>）、<code>Sonic</code>（约 <code>2,400 ms</code>）与 <code>OmniHuman-1.5</code>（约 <code>3,400 ms</code>），中段实时流式扩散阵营则包含 40 FPS 级表情流式原型 <code>VASA-1</code>（约 <code>170 ms</code>）及 <code>500 ms</code> 级双工流式方案，最左侧则是直接落入 <code>40 ms</code> EBU R37 绿带的 3DGS 与隐式关键点方案。若角色出现大角度转身或剧烈换光，过强静态锚点会诱发五官重影，需按需刷新局部关键帧锚点。</p>
-<h4 id="h4-case-09-第二幕-1-秒数字人两路线逐帧走查与四段实听对照">Case-09 第二幕：1 秒数字人两路线逐帧走查与四段实听对照</h4>
+<h4 id="h4-case-09-上半场-1-秒数字人两路线逐帧走查与四段实听对照">Case-09 上半场：1 秒数字人两路线逐帧走查与四段实听对照</h4>
 <p>承接实时具身交互的 <strong>Case-09</strong> 场景：系统要在 <code>t = 0～1,000 ms</code> 内同步播出一句 <code>1.0 s</code> 应答语音并驱动数字人口型，全链路严格按全仓统一的 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 核验 <strong>ITU-R BT.1359 安全窗 <code>[-125, +45] ms</code></strong> 与 <strong>EBU R37 特写严格窗 <code>[-60, +40] ms</code></strong>。下表逐拍对照“2D 像素视频扩散（块渲染耗时 <code>&gt; 350 ms</code>，取 <code>380 ms</code>）”与“3DGS / Blendshape 90 Hz（单帧 <code>11.1 ms</code>，总渲染 <code>&lt; 45 ms</code>，取 <code>28 ms</code>）”两条路线（假定 TTS 首包于 <code>t = 140 ms</code> 到达）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（墙钟时刻 / 路线 A：2D 扩散（380 ms 渲染，不持音直发音频））"><table>
 <thead>
@@ -828,8 +828,8 @@ $$</p>
 </tbody>
 </table></div>
 </blockquote>
-<h4 id="h4-case-09-第三幕-1-500-ms-机械臂急停口算时间线与三段实听">Case-09 第三幕：1,500 ms 机械臂急停口算时间线与三段实听对照</h4>
-<p>承接 <strong>Case-09</strong> 物理安全收官一幕：协作机械臂以 $v_0 = \mathbf{1.0\ \mathrm{m/s}}$ 巡航逼近操作员，伺服最大制动减速度 $a_{\mathrm{brake}} = \mathbf{2.0\ \mathrm{m/s^2}}$，人机安全净空红线设为 <strong><code>40.0 cm</code></strong>。据此先算出固定的纯机械匀减速滑行距离 $d_{\mathrm{decel}} = v_0^2 / (2a_{\mathrm{brake}}) = 1.0^2 / 4.0 = \mathbf{25.0\ \mathrm{cm}}$，对应减速耗时 <code>500 ms</code>。在 <code>0～1,500 ms</code> 窗口内，对比本地硬件急停旁路（总触发 <code>35 ms</code>）与云端语义路由加动作块等待（总触发 <code>730 ms</code>）：</p>
+<h4 id="h4-case-09-下半场-1-500-ms-机械臂急停口算时间线与三段实听">Case-09 下半场：1,500 ms 机械臂急停口算时间线与三段实听对照</h4>
+<p>承接 <strong>Case-09</strong> 物理安全下半场：协作机械臂以 $v_0 = \mathbf{1.0\ \mathrm{m/s}}$ 巡航逼近操作员，伺服最大制动减速度 $a_{\mathrm{brake}} = \mathbf{2.0\ \mathrm{m/s^2}}$，人机安全净空红线设为 <strong><code>40.0 cm</code></strong>。据此先算出固定的纯机械匀减速滑行距离 $d_{\mathrm{decel}} = v_0^2 / (2a_{\mathrm{brake}}) = 1.0^2 / 4.0 = \mathbf{25.0\ \mathrm{cm}}$，对应减速耗时 <code>500 ms</code>。在 <code>0～1,500 ms</code> 窗口内，对比本地硬件急停旁路（总触发 <code>35 ms</code>）与云端语义路由加动作块等待（总触发 <code>730 ms</code>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（时刻区间 / 方案 A：本地硬件急停旁路（35 ms 触发））"><table>
 <thead>
 <tr>
@@ -917,12 +917,12 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-配套动手微玩具与独立习题册-e19-01-e19-12-共-12-题">配套动手微玩具与独立习题册（E19-01 ～ E19-12，共 12 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e19-01-e19-12-共-12-题-含">配套动手微玩具与独立习题册（E19-01 ～ E19-12，共 12 题，含 CAP-19）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>12 道零 GPU 分阶练习（E19-01 ～ E19-12）</strong>收录于《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>12 道零 GPU 分阶练习（E19-01 ～ E19-12）</strong>及独立系统设计大题 <strong><code>CAP-19</code></strong> 收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（跨章复用 <code>toy12</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 12</code>（支持 <code>--in your_voice.wav</code>）。注意附加 <code>--student</code> 时校验的是第 16 章 <code>E16-02</code> 音频信噪比填空；本章 <code>120 ms</code> 音画失步与急停实验请直接收听上文 7 段实听 WAV，并联动 <code>Sim-16</code> 与下方 <code>check ch19</code>。</li>
-<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 配套习题册（12 题 + CAP-19）</a></li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 配套习题册（12 题 + CAP-19）</a> ｜ 直达 <a href="ex19_embodied-av-avatars-gui-agents.html#cap-19">CAP-19 系统设计大题</a></li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E19-01</code> 或 <code>check ch19</code></li>
 </ul>
 </blockquote>
@@ -936,7 +936,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

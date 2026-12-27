@@ -17,7 +17,7 @@
 > - **Same formatting prompt**: You ask aloud for today's weather in under 15 words as a JSON object. The assistant rambles for 80 words and drops the closing brace completely.
 > - **The culprit is not hearing—it is post-training erosion**: Teaching auditory compliance without washing away native text intelligence is the central mission of this chapter.
 
-A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-multimodal-pretraining.md) pretraining conveyor belt still faces the first post-training gate: **SFT catastrophic forgetting and offline preference mismatch**. We move in four steps: protect base text intelligence (§12.1), build leak-free multi-stream packing (§12.2), land offline preference alignment (§12.3), and select frameworks and runnable workshops (§12.4). Ten zero-GPU exercises live in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py) alongside the end-to-end runnable workshop [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md).
+A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-multimodal-pretraining.md) pretraining conveyor belt still faces the first post-training gate: **SFT catastrophic forgetting and offline preference mismatch**. We move in four steps: protect base text intelligence (§12.1), build leak-free multi-stream packing (§12.2), land offline preference alignment (§12.3), and select frameworks and runnable workshops (§12.4). Ten zero-GPU exercises live in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py) alongside the end-to-end runnable workshop [`workshops/03_omni_sft_data_and_lora/`](../workshops/README_EN.md).
 
 ### Chapter Quick Index
 
@@ -26,7 +26,7 @@ A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-
 | Voice tax, five anti-forgetting defenses, and `50%` text replay ([§12.1](#sec-12-1)) | Eq. (12-1) (folded: (12-2)–(12-5)) | Fig. 12-ARCH-1, Fig. 12-SVG-1, [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | `E12-01`–`E12-03` |
 | Synthetic dialogue, multi-stream masks, and `varlen` packing ([§12.2](#sec-12-2)) | Eqs. (12-7)–(12-8) | Fig. 166 (links to Fig. 148) | `E12-04`–`E12-07` |
 | Offline preferences: DPO sign flip, SimPO fix, and KTO ([§12.3](#sec-12-3)) | Eqs. (12-9)–(12-12) | Fig. 12-SVG-2, Fig. 157 | `E12-08`–`E12-10` |
-| Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html#tab-sota) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
+| Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html#tab-sota) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README_EN.md) |
 
 ---
 
@@ -428,7 +428,7 @@ Figure 157(a) tracks margin as the winner-to-loser duration ratio climbs: DPO cr
 
 ### 12.4.2 Offline Fine-Tuning Frameworks and Runnable Workshop
 
-Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-repos). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03):
+Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-repos). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README_EN.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03):
 
 | Offline Framework | Core Positioning | Best Starting Point |
 |---|---|---|
@@ -437,7 +437,7 @@ Framework versions and supported model matrices are kept live in the [Ecosystem 
 | **`TRL`** | Lightweight Hugging Face trainers for custom loss overrides | Custom multi-stream masks and preference variants |
 | **`Lhotse` + `SLAM-LLM`** | Million-hour Shar sharding, bucketing, and modular speech adapters | Data preprocessing pipelines and lightweight encoder tests |
 
-**Bundled Runnable Workshop ([`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md))**: Connects Chapters 11–12 curation, replay, and LoRA into a zero-GPU loop in three steps:
+**Bundled Runnable Workshop ([`workshops/03_omni_sft_data_and_lora/`](../workshops/README_EN.md))**: Connects Chapters 11–12 curation, replay, and LoRA into a zero-GPU loop in three steps:
 
 | Script (`workshops/03_omni_sft_data_and_lora/src/`) | Core Action | Chapter Link & Acceptance Signal |
 |---|---|---|
@@ -455,7 +455,7 @@ Framework versions and supported model matrices are kept live in the [Ecosystem 
 
 > To keep the core chapter focused on principles without spoiling solutions inline, all **10 zero-GPU exercises (`E12-01`–`E12-10`)** live in Volume III.
 >
-> - **End-to-end runnable workshop**: Run [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) for curation, projector alignment, and `50%` text replay, or run `.venv/bin/python scripts/omni_lab.py toy 08` to test distribution preservation.
+> - **End-to-end runnable workshop**: Run [`workshops/03_omni_sft_data_and_lora/`](../workshops/README_EN.md) for curation, projector alignment, and `50%` text replay, or run `.venv/bin/python scripts/omni_lab.py toy 08` to test distribution preservation.
 > - **Open full workbook & step-by-step solutions**: [Chapter 12: Multimodal SFT, Anti-Forgetting Defenses & Offline Preference Alignment Workbook (10 exercises)](../exercises_en/ex12_multimodal-sft-and-preference.md)
 > - **Verify student code**: `.venv/bin/python scripts/omni_lab.py check E12-02` or `check ch12`
 

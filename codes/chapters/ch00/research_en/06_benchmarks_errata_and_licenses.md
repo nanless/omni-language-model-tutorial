@@ -9,7 +9,7 @@
 > - **10-minute minimal path**: Scan the three quick-reference tables in §0 for initial screening, then open the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-wizard)** to filter all 88 datasets, 88 benchmarks, 7 SOTA matrices, and three-track costs.
 > - **What to skip first**: If you are just starting with waveforms, codecs, or inference scripts, start with `HB-05` (micro-toys and hands-on labs) or `HB-01`/`HB-02` and return before model selection.
 
-> **Single-Source Architecture (Information cutoff: 2026-12-25)**: Rather than duplicating fast-aging pricing tables and 176-row corpus lists in Markdown, this handbook focuses on **evaluation methodology, saturated-baseline warnings, anti-drift guardrails, and the `L01`–`L29` four-layer open-source license ledger**. All dynamic tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json) in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)**. Maintainer CI rules (the 21 banned arXiv IDs and citation errata) live exclusively in **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**.
+> **Single-Source Architecture (Information cutoff: 2026-12-25)**: Rather than duplicating fast-aging pricing tables and 176-row corpus lists in Markdown, this handbook focuses on **evaluation methodology, saturated-baseline warnings, anti-drift guardrails, and the `L01`–`L29` four-layer open-source license ledger**. All dynamic tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json) in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)**. Maintainer CI rules (the 21 banned arXiv IDs and citation errata) live exclusively in **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md#english)**.
 >
 > **Evidence Scope**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[B-Official Docs & Paper]`**. Always verify split names, text normalizers, and hardware concurrency before citing benchmark numbers.
 
@@ -23,7 +23,7 @@ Pick the shortest route for your immediate task:
 
 - **Paper evaluation**: Lock unsaturated benchmarks in §0.1, review the seven saturated baselines in §1.2, and pull apples-to-apples rows from the [Ecosystem Dashboard](../../../../site_en/ecosystem.html#tab-sota) ([`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)).
 - **Commercial sign-off**: Filter red-light NC/GPL items with §0.3, check every dependency against `L01`–`L29` in §3.3, and shortlist clean corpora from §0.2.
-- **Citation audit or repo maintenance**: Open [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md) and [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
+- **Citation audit or repo maintenance**: Open [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md#english) and [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
 
 <a name="sec-0-1"></a>
 
@@ -330,7 +330,7 @@ Alongside the regulatory timeline, the diagram outlines two pre-launch engineeri
 
 All 831 verified arXiv entries live in [`reports/reference_titles.json`](../../../../reports/reference_titles.json). Always confirm primary PDF versions and table numbers rather than copying arXiv IDs from secondary summaries.
 
-> **Maintainer Governance Ledger**: The **21 permanently banned arXiv IDs, 6 retired acronyms, high-confusion paper corrections, technical specification disambiguations, and 18 upstream repo migrations** live exclusively in **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**, guarded automatically by `scripts/audit_fact_preservation.py` and `scripts/style_lint.py`.
+> **Maintainer Governance Ledger**: The **21 permanently banned arXiv IDs, 6 retired acronyms, high-confusion paper corrections, technical specification disambiguations, and 18 upstream repo migrations** live exclusively in **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md#english)**, guarded automatically by `scripts/audit_fact_preservation.py` and `scripts/style_lint.py`.
 
 ---
 
@@ -338,4 +338,4 @@ All 831 verified arXiv entries live in [`reports/reference_titles.json`](../../.
 
 - Interactive leaderboards, 88 datasets / 88 benchmarks explorer, and three-track cost calculator: **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)** (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)).
 - Evaluation math, Four Red Lines, and selection trees: [Chapter 15](../../../../chapters_en/15_evaluation-benchmarks-selection.md) ([`fig128`](../../../../figures_en/fig128_concept_four_eval_redlines.png), [`fig129`](../../../../figures_en/fig129_concept_selection_decision_tree.png), [`fig160`](../../../../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png)) and [Chapter 16](../../../../chapters_en/16_safety-watermarking-privacy.md).
-- Companion benchmark authority and governance docs: [`docs/benchmark-sources.md`](../../../../docs/benchmark-sources.md), [`docs/source-authority.md`](../../../../docs/source-authority.md#english), [`docs/evidence-review.md`](../../../../docs/evidence-review.md), and [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md).
+- Companion benchmark authority and governance docs: [`docs/benchmark-sources.md`](../../../../docs/benchmark-sources.md#english), [`docs/source-authority.md`](../../../../docs/source-authority.md#english), [`docs/evidence-review.md`](../../../../docs/evidence-review.md#english), and [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md#english).

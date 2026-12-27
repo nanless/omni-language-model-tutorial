@@ -489,6 +489,8 @@ AudioSAE 达 $R^2=\mathbf{0.9628},\ L_0=\mathbf{3.638},\ \mathrm{MCC}=\mathbf{0.
 
 #### CAP-07 `[T5 · 系统设计大题]`：面向反讽客服质检的防 Audio-Blind 声学推理系统设计
 
+> **回溯主章核心原理**：结合 [第 7 章 §7.3（语音情感理解与副语言感知）](../chapters/07_audio-understanding-reasoning.md#sec-7-3) 与 [§7.4（声学推理与长思维链倒置扩展）](../chapters/07_audio-understanding-reasoning.md#sec-7-4) 完成架构权衡与指标核算。
+
 **业务场景与硬约束**：某商业客服质检平台日处理 `50,000` 通双声道中文投诉录音（单通 `3～15 min`），核心痛点是高危客户常在字面上说出反话（典型如实存测试锚点 [`sarcasm_zh_ironic.wav`](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav) 的“行啊，那你可真棒！”），且坐席背景偶发警报或多人抢话（参考 [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav)）。业务要求：① **商用许可洁净**（排除非商用权重 `L12`，详见 [HB-06 §3.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3) 与 [生态看板 · 许可矩阵](../site/ecosystem.html#tab-license)）；② 反讽漏检率 `< 8%` 且良性正常投诉过拒答漂移为 `0`；③ 支持多跳声学推理并给出精确起止时间戳证据。
 
 **请依次完成以下四项系统设计任务**：

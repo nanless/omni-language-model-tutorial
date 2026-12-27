@@ -68,7 +68,7 @@
 
 完成四站判断练习后，可沿 2.0 渐进动手路径从零 GPU 起步并衔接综合实战：
 
-- **2.0 四步渐进主线**：先用 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒环境自检 → 依次试跑 12 套 `<120` 行可听微玩具（[`codes/toys/`](../codes/toys/README.md)，命令 `.venv/bin/python scripts/omni_lab.py toy 01..12`）→ 结合 23 册独立习题册（[`exercises/`](../exercises/README.md)）完成手算与数值核对 → 跑通 4 营零 GPU 实战营（[`workshops/01..04/`](../workshops/README.md)，冒烟命令 `.venv/bin/python scripts/omni_lab.py workshop smoke`）。
+- **2.0 四步渐进主线**：先用 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒环境自检 → 依次试跑 14 套 `<120` 行可听微玩具（[`codes/toys/`](../codes/toys/README.md)，命令 `.venv/bin/python scripts/omni_lab.py toy 01..14`，含 `toy13` 音频反讽与 `toy14` 评测陷阱）→ 结合 23 册独立习题册（[`exercises/`](../exercises/README.md)，338 道 CLI 习题 + 12 道独立 `CAP-XX` 系统设计大题）与 17 枚交互工具（6 综合实验室 + 11 微仿真器）完成手算与数值核对 → 跑通 4 营零 GPU 实战营（[`workshops/01..04/`](../workshops/README.md)，20 项冒烟测试：`6+3+5+6`，冒烟命令 `.venv/bin/python scripts/omni_lab.py workshop smoke`）。
 
 在此基础上，再按以下四步深入章节代码与端到端工程：
 

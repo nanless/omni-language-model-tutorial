@@ -197,3 +197,13 @@ Over 60 trials ($Q\sim\mathcal{N}(10.0, 2.5^2)\ \mathrm{dB}$, seed `816`), predi
 </details>
 
 ---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Continuous VAE + 1D DiT + OT-CFM / REPA Unify Wideband Audio Generation**: AdaLN-Zero stabilizes deep diffusion transformers, $v$-prediction removes low-SNR singularities, OT-CFM compresses inference steps while REPA cuts training steps, and dual-condition guidance must stay within the $w_1 + w_2 \le 9$ clipping ceiling.
+> 2. **Long-Form Music & AV Sync Require Structural Planning Plus Physical Clock Lock**: Open-loop autoregression amplifies tempo drift quadratically with bar count, requiring hybrid LM + DiT grids; native audiovisual synthesis locks physical seconds via Scaled-RoPE ($r_v / r_a$) and validates against the signed asymmetric ITU-R window $[-125, +45]\ \mathrm{ms}$.
+> 3. **Dual-Track Conservative Separation Is an Offline High-Precision Route**: SAM Audio pairs `464d` frame-level concatenation with dual-track mixture-conservation projection and `Best-of-8` (`256 NFE`) reranking to boost perceptual separation, yet high offline NFE cannot satisfy `< 50 ms` live call budgets.
+>
+> **Next Chapter Navigation (Part II → Part III)**: This wraps up Part II ("Single-Stream Understanding & Synthesis, Multi-Stream Backbones, Audio Reasoning & General Audio Generation", Chapters 5–8). Next, enter **Part III: Real-Time Dialogue & Agent Systems** in **[Chapter 9: Full-Duplex Dialogue, Turn-Taking & Natural Interruption](../chapters_en/09_full-duplex-dialogue.md)**—shifting from offline audio quality to `200 ms` telephone-grade listening, speaking, backchanneling, and barge-in.
+
+---

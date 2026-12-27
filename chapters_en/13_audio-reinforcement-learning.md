@@ -24,7 +24,7 @@ Picking up from [Chapter 12](12_multimodal-sft-and-preference.md), we build from
 | Chapter Highlight | Core Equations | Figures / Interactive | Exercises & Micro-Toy |
 |---|---|---|---|
 | Policy-gradient intuition, master equation, clipping, and integer GRPO ([§13.1](#sec-13-1)) | Eqs. (13-1)–(13-3) | Fig. 123, Fig. 13-ARCH-1, Fig. 13-SVG-1 | `E13-01` |
-| Zero-variance collapse, chant-bot hacking, GSPO, DiffRO, and flow RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-6), (13-8)–(13-11b) | Fig. 56, Fig. 151, Fig. 57, Fig. 158, Lab 5 | `omni_lab.py toy 09`, `E13-01`–`E13-04` |
+| Zero-variance collapse, chant-bot hacking, GSPO, DiffRO, and flow RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-11b) | Fig. 56, Fig. 151, Fig. 57, Fig. 158, Lab 5 | `omni_lab.py toy 09`, `E13-01`–`E13-04` |
 | `[★★]` DuplexPO, MGRD, Rubric RLHF & `[★]` ZeRO VRAM red lines ([§13.3](#sec-13-3)) | Eqs. (13-12)–(13-15) | Fig. 58, Fig. 124, Fig. 13-SVG-2 | `E13-05`–`E13-08` |
 
 ---
@@ -614,12 +614,12 @@ Step t (DeepSpeed ZeRO-3 parameter sharding: Talker weights split across GPU 0 /
 | **Open Multi-Turn Spoken Dialogue** | **Three-pillar synergy**: RLVR + **AudioRubrics / Rubric RM RLHF** | Verify on `Audio MultiChallenge`; run on `TRL` / `verl-omni` |
 | **Masked Discrete Diffusion Audio** | **VRPO** (`LLaDA 1.5` / `DIFFA-2`) | Homed in [Ch. 17 §17.3](17_continuous-and-diffusion-audio-lm.md#sec-17-3) & [App. C §23.2](23_appendix-advanced-math.md#sec-23-2) |
 
-### Hands-On Micro-Toy and Standalone Workbook (E13-01–E13-08, 8 Exercises)
+### Hands-On Micro-Toy and Standalone Workbook (E13-01–E13-08, 8 Exercises, including CAP-13)
 
-> To keep the core chapter focused on principles without spoiling solutions inline, all **8 zero-GPU exercises (`E13-01`–`E13-08`)** live in Volume III.
+> To keep the core chapter focused on principles without spoiling solutions inline, all **8 zero-GPU exercises (`E13-01`–`E13-08`)** and the standalone system design capstone **`CAP-13`** live in Volume III.
 >
 > - **10-Second Audible Hacking Micro-Toy (`toy 09`)**: Run `.venv/bin/python scripts/omni_lab.py toy 09` to hear bare-WER chanting versus prosody-guarded speech (supports `--in your_voice.wav` and `--student`).
-> - **Open full workbook & step-by-step solutions**: [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment Workbook (8 exercises)](../exercises_en/ex13_audio-reinforcement-learning.md)
+> - **Open full workbook & step-by-step solutions**: [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment Workbook (8 exercises, including CAP-13)](../exercises_en/ex13_audio-reinforcement-learning.md) · [CAP-13 System Design Capstone](../exercises_en/ex13_audio-reinforcement-learning.md#cap-13)
 > - **Verify student code**: `.venv/bin/python scripts/omni_lab.py check E13-01` or `check ch13`
 
 > **Three-Sentence Handoff to Chapter 14**

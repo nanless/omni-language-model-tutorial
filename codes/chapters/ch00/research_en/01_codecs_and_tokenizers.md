@@ -204,7 +204,21 @@ Use [Appendix A §21.2](../../../../chapters_en/21_appendix-symbols-math.md#sec-
 | Segments | C1-03 `0e2d0aed`, EnCodec returns a list of `(codes,scale)` pairs. Keep each optional scale and segment order, with `(B,Q,T)` inside each pair. |
 | Decode | C3-02 `022e286b`, Qwen crops by valid mask, transposes and returns one matrix per clip. Retain the list for the wrapper. A batched decoder requires padding on the time axis and valid lengths for trimming. |
 
-When wiring multi-repo pipelines, normalize all codes to `(B, Q, T)` at ingestion with `to_canonical_bqt`, blocking empty tensors, square `T == Q` ambiguity, and out-of-range vocabulary indices:
+When wiring multi-repo pipelines, the 10-line core usage snippet and 3-line square-tensor failure counterexample below cover 90% of day-to-day bridging needs:
+
+```python
+# Core usage: declare src_layout explicitly to normalize any repo output to (B, Q, T), then convert to (B, T, Q) as needed
+codes_bqt = to_canonical_bqt(mimi_codes, expected_q=8, vocab_size=2048, src_layout="BQT")
+codes_btq = bqt_to_btq(codes_bqt)  # matches MusicGen Delay / Qwen3 Talker (B, T, Q)
+moss_bqt = to_canonical_bqt(moss_codes, expected_q=8, vocab_size=1024, src_layout="QBT")
+
+# 3-line failure counterexample: 0.64 s audio (T=8) with Q=8 has shape (1, 8, 8); omitting src_layout fails closed immediately
+square_codes = torch.randint(0, 2048, (1, 8, 8))
+# to_canonical_bqt(square_codes, expected_q=8, vocab_size=2048)            # -> ValueError: ambiguous square 3D shape
+safe_codes = to_canonical_bqt(square_codes, expected_q=8, vocab_size=2048, src_layout="BTQ")
+```
+
+<details><summary>Expand: full defensive axis-normalization utility (with all boundary checks)</summary>
 
 ```python
 import torch
@@ -308,6 +322,8 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
     """Convert to time-major (B, T, Q) matching MusicGen Delay and Qwen3 Talker frame layouts."""
     return codes_bqt.transpose(1, 2).contiguous()
 ```
+
+</details>
 
 ---
 

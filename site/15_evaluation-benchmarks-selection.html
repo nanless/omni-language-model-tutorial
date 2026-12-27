@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -131,7 +131,7 @@ window.MathJax = {
 <li><a href="#sec-15-7-3">15.7.3 事故四复盘：小样本 FAD 抽样抖动税与减偏 $\mathrm{FAD}_\infty$（E15-16）</a></li>
 <li><a href="#sec-15-8">15.8 上线验收速查、失效边界与配套习题</a></li>
 <li><a href="#sec-15-8-1">15.8.1 六维上线验收防错速查表</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e15-01-e15-16-共-16-题">配套动手微玩具与独立习题册（E15-01 ～ E15-16，共 16 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e15-01-e15-16-共-16-题-含">配套动手微玩具与独立习题册（E15-01 ～ E15-16，共 16 题，含 CAP-15）</a></li>
 <li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
 </ul>
 </li>
@@ -1029,12 +1029,12 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-配套动手微玩具与独立习题册-e15-01-e15-16-共-16-题">配套动手微玩具与独立习题册（E15-01 ～ E15-16，共 16 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e15-01-e15-16-共-16-题-含">配套动手微玩具与独立习题册（E15-01 ～ E15-16，共 16 题，含 CAP-15）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>16 道零 GPU 分阶练习（E15-01 ～ E15-16）</strong>收录于《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>16 道零 GPU 分阶练习（E15-01 ～ E15-16）</strong>及独立系统设计大题 <strong><code>CAP-15</code></strong> 收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒评测陷阱微玩具（<code>toy14</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 14</code>，亲手复现并拆除本章三大评测暗雷——单边归一化幽灵 WER、静音复读突破 <code>100%</code> 上界与 <code>SIM-r</code> 染色反转（绑定 <code>E15-01</code> / <code>ch14::todo_e14_01_levenshtein_wer_cer</code>，支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
-<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 配套习题册（16 题）</a></li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 配套习题册（16 题 + CAP-15）</a> ｜ 直达 <a href="ex15_evaluation-benchmarks-selection.html#cap-15">CAP-15 系统设计大题</a></li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E15-01</code> 或 <code>check ch15</code></li>
 </ul>
 <p><strong>本章 3 句接力棒</strong></p>
@@ -1061,7 +1061,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_streaming-serving-edge.html">← 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

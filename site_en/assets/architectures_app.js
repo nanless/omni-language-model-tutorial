@@ -82,14 +82,15 @@
   function normalizeAnchorId(rawId) {
     var s = String(rawId || "").trim();
     if (!s) return "";
-    return /^arch-/i.test(s) ? s : ("arch-" + s);
+    return /^arch(?:-|\d)/i.test(s) ? s : ("arch-" + s);
   }
 
   function normalizeExhibit(raw, index) {
     var r = raw && typeof raw === "object" ? raw : {};
     var id = String(r.id || ("exhibit-" + (index + 1))).trim();
     var code = String(r.code || id.toUpperCase()).trim();
-    var kind = normText(r.kind || (/^arch/i.test(code) ? "arch" : "fig"));
+    var rawKind = normText(r.kind);
+    var kind = (rawKind === "svg" || rawKind === "arch" || /^arch/i.test(code)) ? "arch" : "fig";
     var slotsRaw = r.compare_slots && typeof r.compare_slots === "object" ? r.compare_slots : {};
     var compareSlots = {};
     for (var i = 0; i < COMPARE_SLOT_KEYS.length; i++) {
@@ -394,18 +395,23 @@
 
     var exList = Array.isArray(exhibits) ? exhibits : [];
     var stripped = low.indexOf("arch-") === 0 ? low.slice(5) : low;
+    var compactLow = low.replace(/^arch-/, "arch");
     for (var i = 0; i < exList.length; i++) {
       var ex = exList[i];
       if (!ex) continue;
       var idLow = String(ex.id || "").toLowerCase();
       var anchorLow = normalizeAnchorId(ex.id || "").toLowerCase();
       var codeLow = String(ex.code || "").toLowerCase();
+      var compactCode = codeLow.replace(/^arch-/, "arch");
       if (
         low === anchorLow ||
         low === idLow ||
         low === codeLow ||
+        low === ("arch-" + idLow) ||
         stripped === idLow ||
-        stripped === codeLow
+        stripped === codeLow ||
+        stripped === anchorLow ||
+        compactLow === compactCode
       ) {
         return { type: "exhibit", id: ex.id, anchorId: normalizeAnchorId(ex.id) };
       }
@@ -612,8 +618,15 @@
       lbDragging: false,
       lbStartX: 0,
       lbStartY: 0,
-      lastTrigger: null
+      lastTrigger: null,
+      lastCompareTrigger: null
     };
+
+    function syncBodyScrollLock() {
+      if (!doc || !doc.body || !doc.body.style) return;
+      var locked = Boolean(state.drawerOpen || (lbBackdrop && !lbBackdrop.hidden));
+      doc.body.style.overflow = locked ? "hidden" : "";
+    }
 
     clearNode(container);
     var shell = doc.createElement("div");
@@ -925,6 +938,7 @@
 
       lbBackdrop.setAttribute("aria-modal", "true");
       lbBackdrop.hidden = false;
+      syncBodyScrollLock();
       if (typeof lbCloseBtn.focus === "function") {
         try { lbCloseBtn.focus(); } catch (_e) {}
       }
@@ -936,6 +950,7 @@
       lbBackdrop.removeAttribute("aria-modal");
       state.lightboxId = "";
       clearNode(lbMediaWrap);
+      syncBodyScrollLock();
       if (state.lastTrigger && typeof state.lastTrigger.focus === "function") {
         try { state.lastTrigger.focus(); } catch (_e) {}
       }
@@ -1003,7 +1018,7 @@
       var idx = state.compareIds.indexOf(exhibitId);
       if (idx !== -1) {
         state.compareIds.splice(idx, 1);
-        if (state.compareIds.length === 0) state.drawerOpen = false;
+        if (state.compareIds.length === 0) closeCompare();
         renderAll();
         return true;
       }
@@ -1016,16 +1031,26 @@
       return true;
     }
 
-    function openCompare() {
+    function openCompare(triggerEl) {
       if (!state.compareIds.length) return;
+      if (!state.drawerOpen) {
+        state.lastCompareTrigger = triggerEl || doc.activeElement || null;
+      }
       state.drawerOpen = true;
       renderCompareDrawer();
+      syncBodyScrollLock();
     }
 
     function closeCompare() {
+      var wasOpen = state.drawerOpen || !drawerBackdrop.hidden;
       state.drawerOpen = false;
       drawerBackdrop.hidden = true;
       drawerBackdrop.removeAttribute("aria-modal");
+      syncBodyScrollLock();
+      if (wasOpen && state.lastCompareTrigger && typeof state.lastCompareTrigger.focus === "function") {
+        try { state.lastCompareTrigger.focus(); } catch (_e) {}
+      }
+      state.lastCompareTrigger = null;
     }
 
     function renderCompareDock() {
@@ -1079,7 +1104,9 @@
       openBtn.type = "button";
       openBtn.className = "arch-dock-primary";
       openBtn.textContent = L.compareOpenBtn(state.compareIds.length);
-      openBtn.addEventListener("click", openCompare);
+      openBtn.addEventListener("click", function () {
+        openCompare(openBtn);
+      });
 
       var clearBtn = doc.createElement("button");
       clearBtn.type = "button";
@@ -1193,6 +1220,7 @@
       if (!state.drawerOpen || !state.compareIds.length) {
         drawerBackdrop.hidden = true;
         drawerBackdrop.removeAttribute("aria-modal");
+        syncBodyScrollLock();
         return;
       }
       var exA = exhibitById[state.compareIds[0]] || null;
@@ -1200,6 +1228,7 @@
       if (!exA) {
         drawerBackdrop.hidden = true;
         drawerBackdrop.removeAttribute("aria-modal");
+        syncBodyScrollLock();
         return;
       }
 
@@ -1639,6 +1668,9 @@
       closeLightbox: closeLightbox,
       applyHash: applyHash,
       destroy: function () {
+        state.drawerOpen = false;
+        lbBackdrop.hidden = true;
+        syncBodyScrollLock();
         doc.removeEventListener("keydown", onKeyDown);
         if (win && typeof win.removeEventListener === "function") {
           win.removeEventListener("hashchange", onHashChange);
@@ -1658,6 +1690,7 @@
     escHtml: escHtml,
     isSafeHref: isSafeHref,
     detectLang: detectLang,
+    normalizeAnchorId: normalizeAnchorId,
     normalizeVolume: normalizeVolume,
     normalizeExhibit: normalizeExhibit,
     filterExhibits: filterExhibits,

@@ -5,17 +5,18 @@ description: >-
   (assets/audio/real_voice/downloaded/), 9 LibriVox human voice clips, 18
   real-master-derived audio suites (112 comparison WAVs), Audio Pack v2 (23
   dedicated teaching WAVs under assets/audio/v2/{hero,scenes}/ verified by
-  scripts/audit_audio_v2.py; 162 bundled WAVs total), waveform peaks
-  (assets/audio/audio_peaks.json), local HTTP 206 preview (scripts/serve_site.py),
-  and 14 offline bilingual browser tools (9 audio-enabled, 7 with Audio Pack v2
-  strips, supporting ?embed=1&tab=). Activate when modifying audio generators,
-  WAV manifests, real-voice assets, listening walkthroughs, or HTML labs/sims.
-  Do not use for matplotlib figures, chapter evidence sync, or PDF/CI releases.
+  scripts/audit_audio_v2.py; 162 bundled WAVs total; 308 audio players per
+  site), waveform peaks (assets/audio/audio_peaks.json), local HTTP 206 preview
+  (scripts/serve_site.py), and 17 offline bilingual browser tools (6 labs plus
+  11 micro-simulators, 9 audio-enabled, 7 with Audio Pack v2 strips, supporting
+  ?embed=1&tab=). Activate when modifying audio generators, WAV manifests,
+  real-voice assets, listening walkthroughs, or HTML labs/sims. Do not use for
+  matplotlib figures, chapter evidence sync, or PDF/CI releases.
 ---
 
 # Omni Audio & Browser Lab Authoring Runbook
 
-Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic audio suites (**112** shared-gain comparison WAVs across **36** groups: **108** real-master-derived + **4** pure physical-mechanism probes) + **Audio Pack v2** (**23** dedicated teaching WAVs under `assets/audio/v2/{hero,scenes}/` — 5 hero + 18 scenes, with `assets/audio/v2/MANIFEST_V2.json` indexing **37** clips incl. **14** reused real masters) = **162** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, `89.8 KiB` across 162 WAVs, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); 8-subcommand semantic CLI router (`scripts/omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html` + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`; **9** audio-enabled: Labs 1/3/4/5/6 + Sim-01/02/13/16, of which **7** carry `hasV2Audio: true` Audio Pack v2 audition strips: `lab01/03/04/05` + `sim02/13/16`, all supporting `?embed=1&tab=<name>` and verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
+Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic audio suites (**112** shared-gain comparison WAVs across **36** groups: **108** real-master-derived + **4** pure physical-mechanism probes) + **Audio Pack v2** (**23** dedicated teaching WAVs under `assets/audio/v2/{hero,scenes}/` — 5 hero + 18 scenes, with `assets/audio/v2/MANIFEST_V2.json` indexing **37** clips incl. **14** reused real masters) = **162** total bundled WAV clips (**308** `<audio>` players per static site: 12 homepage + 262 chapters + 6 handbooks + 5 workbooks + 23 labs hub) + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, `89.8 KiB` across 162 WAVs, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); 8-subcommand semantic CLI router (`scripts/omni_lab.py` backed by `book_manifest:code_pkg`); **17** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html` + **11** chapter micro-simulators `assets/readme/lab/sim01..sim19_*.html`, incl. `sim17_audio_reasoning_sarcasm.html`, `sim18_duplex_timeline_microscope.html`, and `sim19_serving_rl_step_sandbox.html`; **9** audio-enabled: Labs 1/3/4/5/6 + Sim-01/02/13/16, of which **7** carry `hasV2Audio: true` Audio Pack v2 audition strips: `lab01/03/04/05` + `sim02/13/16`, all supporting `?embed=1&tab=<name>` and verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
 
 ## 1. Real-Master-Derived Comparison WAVs (18 Generators, 112 WAVs)
 
@@ -67,9 +68,9 @@ Mandatory contracts when authoring audio:
   .venv/bin/python scripts/audit_audio_v2.py
   ```
 
-## 3. Offline Bilingual Browser Tools: 6 Labs + 8 Micro-Simulators (`assets/readme/lab/`)
+## 3. Offline Bilingual Browser Tools: 6 Labs + 11 Micro-Simulators (`assets/readme/lab/`)
 
-All **14** offline interactive tools share the common framework `assets/readme/lab/lab_core.{css,js}` (packaged by `scripts/stage_pages.py`) and support `?embed=1&tab=<name>` focused embedding. Across the 14 tools, **9** include interactive audio playback or Audio Pack v2 audition strips (**Labs 1, 3, 4, 5, 6** + **Sim-01, 02, 13, 16**), while Lab 2 and the remaining 4 micro-simulators (Sim-04, 09, 12, 14) are pure Canvas/DOM visualizations:
+All **17** offline interactive tools share the common framework `assets/readme/lab/lab_core.{css,js}` (packaged by `scripts/stage_pages.py`) and support `?embed=1&tab=<name>` focused embedding. Across the 17 tools, **9** include interactive audio playback or Audio Pack v2 audition strips (**Labs 1, 3, 4, 5, 6** + **Sim-01, 02, 13, 16**), while Lab 2 and the remaining 7 micro-simulators (Sim-04, 09, 12, 14, 17, 18, 19) are pure Canvas/DOM visualizations:
 
 | Lab File | Audio Mode | Primary Cross-Checked Mechanism |
 |---|---|---|
@@ -80,9 +81,9 @@ All **14** offline interactive tools share the common framework `assets/readme/l
 | `lab05_grpo_diffro_alignment.html` | PCM16 WAV-Blob (`blob:`) + Audio Pack v2 sarcasm strips | GRPO collapse, GSPO, DiffRO $T_g$, WER reward hacking (displays simulated scores) |
 | `lab06_quantization_vram_spatial.html` | PCM16 WAV-Blob (`blob:`) + WebAudio StereoPanner | Outlier kurtosis INT4, hetero quantization, FOA stereo (separates 50k-step ablations from final models and capacity estimates) |
 
-**8 chapter micro-simulators** (`assets/readme/lab/sim*.html`):
-- Audio/Audio Pack v2 enabled (4): `sim01_math_sampling_stft_rope.html` (WebAudio aliasing playback), `sim02_frontend_mel_rf.html` (Audio Pack v2 sibilant/cafe strips), `sim13_watermark_privacy.html` (Audio Pack v2 clean vs +5 dB strips), and `sim16_av_lipsync_estop.html` (beat demo + Audio Pack v2 120 BPM & E-stop strips).
-- Visual-only (4): `sim04_ctc_rnnt_lattice.html`, `sim09_data_mix_replay.html`, `sim12_wer_cer_mer_diff.html`, and `sim14_masked_diffusion_lm.html`.
+**11 chapter micro-simulators** (`assets/readme/lab/sim*.html`):
+- Audio/Audio Pack v2 enabled (4): `assets/readme/lab/sim01_math_sampling_stft_rope.html` (WebAudio aliasing playback), `assets/readme/lab/sim02_frontend_mel_rf.html` (Audio Pack v2 sibilant/cafe strips), `assets/readme/lab/sim13_watermark_privacy.html` (Audio Pack v2 clean vs +5 dB strips), and `assets/readme/lab/sim16_av_lipsync_estop.html` (beat demo + Audio Pack v2 120 BPM & E-stop strips).
+- Visual-only (7): `assets/readme/lab/sim04_ctc_rnnt_lattice.html`, `assets/readme/lab/sim09_data_mix_replay.html`, `assets/readme/lab/sim12_wer_cer_mer_diff.html`, `assets/readme/lab/sim14_masked_diffusion_lm.html`, `assets/readme/lab/sim17_audio_reasoning_sarcasm.html`, `assets/readme/lab/sim18_duplex_timeline_microscope.html`, and `assets/readme/lab/sim19_serving_rl_step_sandbox.html`.
 
 Hard invariants for every lab edit:
 
@@ -92,7 +93,7 @@ Hard invariants for every lab edit:
 - **Key counterexample switch + Tier A / Tier B rigor**: expose a counterexample toggle illustrating the failure mode with shared-gain synthesis. Strictly separate **Tier A** labs (real math/physics kernels cross-checked against Python `core/*.py` and `assets/readme/lab/export-labs.mjs` within `<= 1e-4`—never substitute hardcoded heuristic SNR formulas for real quantization measurements) from **Tier B** phenomenological system models (must display an explicit non-collapsible badge and state assumptions/equations visibly).
 - **Dark-theme active-state contrast (`--lab-on-accent` / `pal.onAccent`)**: keep CSS token `--lab-on-accent` in `assets/readme/lab/lab_core.css` (`#FFFFFF` light / `#101419` dark) synchronized with `pal.onAccent` in `assets/readme/lab/lab_core.js` so active controls and highlighted Canvas labels preserve high contrast in dark mode.
 - **Console warning/error fail gate (`assets/readme/lab/check-labs-browser.mjs`)**: headless Chrome CDP checks subscribe to both `Runtime.consoleAPICalled` and `Log.entryAdded` at `warning` and `error` levels—any console warning or error fails the run.
-- **Locale normalization & strict zero-CJK parity**: `assets/readme/lab/lab_core.js:normalizeLangTag()` normalizes `?lang=en`, `?lang=en-US`, and `?lang=zh-CN` (plus underscore variants) by prefix. When opened with `?lang=en` (or `?lang=en-US`), assert ZERO stray CJK (`\p{Script=Han}`) across ALL **6 Labs + 8 Sims** in BOTH DOM text AND Canvas draw calls; ensure every EN chapter/site link appends `?lang=en`.
+- **Locale normalization & strict zero-CJK parity**: `assets/readme/lab/lab_core.js:normalizeLangTag()` normalizes `?lang=en`, `?lang=en-US`, and `?lang=zh-CN` (plus underscore variants) by prefix. When opened with `?lang=en` (or `?lang=en-US`), assert ZERO stray CJK (`\p{Script=Han}`) across ALL **6 Labs + 11 Sims** in BOTH DOM text AND Canvas draw calls; ensure every EN chapter/site link appends `?lang=en`.
 
 ## 4. Validation Gates
 
@@ -116,10 +117,10 @@ done
 .venv/bin/python scripts/audit_audio_inventory.py
 .venv/bin/python scripts/replay_duplex.py --check reports/replay_duplex.json
 
-# 3. Verify all 14 offline interactive tools (6 labs + 8 micro-simulators) in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
+# 3. Verify all 17 offline interactive tools (6 labs + 11 micro-simulators) in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
 node assets/readme/lab/export-labs.mjs --check --verbose
 
-# 4. Run headless Chrome CDP checks across all 14 interactive tools (6 labs + 8 sims) + full-site HTTP 206 / SVG / interactive verification
+# 4. Run headless Chrome CDP checks across all 17 interactive tools (6 labs + 11 sims) + full-site HTTP 206 / SVG / interactive verification
 node assets/readme/lab/check-labs-browser.mjs
 # With scripts/serve_site.py running on 127.0.0.1:8877 (always pass all 3 viewports explicitly):
 # node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html --viewports 1440x900,1280x800,390x844

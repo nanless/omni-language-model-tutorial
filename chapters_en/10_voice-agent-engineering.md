@@ -92,7 +92,7 @@ Do not pick an orchestration framework by demo flashiness. Production uptime res
 
 When an agent needs both full-duplex interruption grace and reliable multi-step async tools, open reference architecture **`Gander`** (`arXiv:2609.08977`; line-by-line source dissection in [HB-04 §4](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-4)) provides a textbook three-part split. A MiniCPM-o 4.5 **streaming forebrain** runs `1 s` causal audiovisual blocks inside a `128 s` sliding window, while a pluggable **async backbrain** executes slow lookups and writes. Between them sits a **`TaskLedger` generation fence** that prevents stale callbacks from talking over revised user intents.
 
-![Figure 119 Gander forebrain-backbrain dual-system architecture and TaskLedger generation fence](../figures_en/fig119_concept_gander_dual_brain.png)
+![Figure 119: Gander forebrain-backbrain dual-system architecture and TaskLedger generation fence](../figures_en/fig119_concept_gander_dual_brain.png)
 
 Reading Figure 119 left to right: the green forebrain ticks once per second, emitting a `listen / speak / interrupt` control token before streaming text to its speech head while passing verified ASR transcripts to tool sidecars:
 
@@ -135,7 +135,7 @@ A traveler on café Wi-Fi finishes *"tomorrow at 10 AM"* right as the router gli
 
 During bulk file downloads, TCP quickly collects three duplicate ACKs for fast retransmit. Voice streams emit one tiny packet every `20 ms`, so losing two packets stalls TCP into a conservative retransmission timeout (RTO $\ge 200\ \mathrm{ms}$). Dropping `#3` holds packets `#4–#12`—a full **`180 ms`** of fresh speech—hostage in the queue, causing an audible freeze followed by a garbled burst. By contrast, **WebRTC (UDP + Opus PLC)** lets local Packet Loss Concealment bridge `#3` smoothly in `20 ms` while playing `#4–#8` right on schedule.
 
-![Figure 149 Single-packet loss (#3 dropped at 120 ms RTT) voice stream comparison: TCP head-of-line blocking vs. WebRTC UDP + Opus PLC](../figures_en/fig149_concept_webrtc_udp_vs_tcp_hol.png)
+![Figure 149: Single-packet loss (#3 dropped at 120 ms RTT) voice stream comparison: TCP head-of-line blocking vs. WebRTC UDP + Opus PLC](../figures_en/fig149_concept_webrtc_udp_vs_tcp_hol.png)
 
 Under `5%` wireless loss in `E10-04`, the gap is stark: WebRTC pins `P95` at **`80 ms`**, while WebSocket (TCP) explodes to **`248 ms` `P95`** (**`3.1×`**) and **`354 ms` `P99`**, injecting **`61` audible freezes** in a 30-second call! That dictates a strict transport division of labor:
 
@@ -195,7 +195,7 @@ Here $\alpha$ is the single-hop tail exceedance rate and $M$ is the serial hop c
 
 Decomposing total variance by hop ($s_m^{\mathrm{var}} = \operatorname{Var}(L_m)/\operatorname{Var}(L_{\mathrm{V2V}})$) fingers the culprit instantly: **`llm_ttft` alone accounts for `47.1%` of total jitter**, followed by `asr_finalize` (`19.2%`), `vad_semantic_eot` (`16.7%`), and `tts_ttfb` (`12.3%`). Those top four hops represent **`95.3%`** of variance while the remaining four contribute just `4.7%`—optimize the top four first instead of micro-tuning packet framing! Note the boundary of Eq. `(10-4)`: shared upstream congestion (positive covariance) or cold-start bimodal spikes push real `P99` even higher.
 
-![Figure 50 End-to-end V2V latency waterfalls and quantile tail amplification across standard cascades, optimized speculative cascades, and native S2S](../figures_en/fig50_ch10_v2v_latency_waterfall.png)
+![Figure 50: End-to-end V2V latency waterfalls and quantile tail amplification across standard cascades, optimized speculative cascades, and native S2S](../figures_en/fig50_ch10_v2v_latency_waterfall.png)
 
 Figure 50 shows the fix visually: panel (a) cuts `785 ms` standard cascades to `370 ms` via optimization and `295 ms` with native S2S, while panel (b) pulls the red tail curve safely back from the `1,000 ms` hang-up cliff.
 
@@ -238,7 +238,7 @@ Two acoustic distortions lurk behind Tickets #1 and #3: **packet-loss clicks** a
 
 </details>
 
-![Figure 51 Comparison of 20 ms packet-loss PLC repair and Bluetooth HFP / PSTN 3.4 kHz narrowband fricative loss](../figures_en/fig51_ch10_plc_hfp_spectrum_loss.png)
+![Figure 51: Comparison of 20 ms packet-loss PLC repair and Bluetooth HFP / PSTN 3.4 kHz narrowband fricative loss](../figures_en/fig51_ch10_plc_hfp_spectrum_loss.png)
 
 Figure 51(a) shows uncompensated loss diving below `PESQ = 3.0` at `1%–5%` loss while Opus DRED holds `3.25+` at `20%`. Panel (b)'s pink fricative band reveals how the `3.4 kHz` wall wipes out high-frequency cues—lost harmonics cannot be guessed back reliably afterward, requiring telephony-tuned ASR, explicit digit confirmation, and wideband G.722/Opus negotiation wherever supported.
 
@@ -291,7 +291,7 @@ $$
 
 Here $C_{\mathrm{synth}}$ is synthesized characters and $C_{\mathrm{heard}}$ is actually played characters.
 
-> **Production JSON Diff Walkthrough (22-char pre-generated reply truncated to 8 chars on barge-in)**: Suppose turn `turn_id = 14` streams a 22-character confirmation (`"Wed 10AM, code 839201."`, total playback `6.6 s` at `300 ms/char`) inside `1.1 s` of synthesis. The caller cuts in right after character 8 (`played_ms = 2,420 ms`) with *"No, move it to Thursday afternoon!"* Under Eq. `(10-10)` with $\theta_{\mathrm{cov}} = 50\%$, character 8 ends at `2,400 ms` and stays, while character 9 played only `20 / 300 = 6.7% < 50%` and is cut along with the 14-character phantom tail. Bumping `turn_id` to `15` simultaneously drops the stale MCP callback.
+> **Case-02 · Production JSON Diff Walkthrough (22-char pre-generated reply truncated to 8 chars on barge-in)**: Suppose turn `turn_id = 14` streams a 22-character confirmation (`"Wed 10AM, code 839201."`, total playback `6.6 s` at `300 ms/char`) inside `1.1 s` of synthesis. The caller cuts in right after character 8 (`played_ms = 2,420 ms`) with *"No, move it to Thursday afternoon!"* Under Eq. `(10-10)` with $\theta_{\mathrm{cov}} = 50\%$, character 8 ends at `2,400 ms` and stays, while character 9 played only `20 / 300 = 6.7% < 50%` and is cut along with the 14-character phantom tail. Bumping `turn_id` to `15` simultaneously drops the stale MCP callback.
 
 ```diff
 --- before_rollback (unrolled: 14 phantom chars left in context)
@@ -345,7 +345,7 @@ Use this review table to catch ordering violations before they ship:
 | **Evict GPU KV cache *without* downcasting old audio to text** | Next turn re-prefills full raw audio history, spiking both latency and token bills | Binds audio-to-text downcast, fact summary, and KV eviction at one post-barrier commit point |
 | **Run lock-free sliding-window trimming during live playback** | Races with barge-in rollback, corrupting turn boundaries, speaker roles, or tool receipts | EOT write lock suspends compaction until rollback finalizes and releases the barrier |
 
-![Figure 120 Post-barge-in context rollback state machine by played milliseconds and phantom token purging](../figures_en/fig120_concept_bargein_rollback_state.png)
+![Figure 120: Post-barge-in context rollback state machine by played milliseconds and phantom token purging](../figures_en/fig120_concept_bargein_rollback_state.png)
 
 Figure 120(a) closes Ticket #2 by tracing a `4.0 s` reply interrupted at `1,600 ms` through four rollback stages (purging `60%` phantom text). Panel (b) leads straight into Ticket #3—the miswired browser audio path that severs echo cancellation.
 
@@ -451,7 +451,7 @@ $$
 
 Here $I_{\mathrm{hist}}^{\mathrm{comp}}(K)$ is the compressed cumulative history token count past trigger turn $K_c$.
 
-![Figure 52 Three-track billing curves (uncached O(K^2) dashed warning, 95% cached near-linear solid, and flat per-second line) and unit-cost profiles](../figures_en/fig52_ch10_quadratic_billing_curves.png)
+![Figure 52: Three-track billing curves (uncached O(K^2) dashed warning, 95% cached near-linear solid, and flat per-second line) and unit-cost profiles](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 
 Figure 52 visualizes how the three billing tracks diverge: uncached or cache-busted calls (dashed) climb steeply with turn count $K$, high-hit prefix caching (solid green/gold) flattens the slope, and per-second billing (flat horizontal line) stays completely immune to turn count. Plug current vendor rates directly into [ecosystem.html Tab 2](../site_en/ecosystem.html#tab-pricing) or Lab 4 below.
 
@@ -499,7 +499,7 @@ Here $C_{\mathrm{GPU}}$ is hourly GPU cost, $K_{\max}(\mathrm{SLA})$ is SLA-safe
 
 Below that threshold—say a startup running `50,000` minutes/month—the dual-GPU HA floor alone destroys unit economics. Regulated banks, hospitals, and agencies self-host at low volume for data residency, domain fine-tuning, or immunity to external API outages, never for headline cost savings.
 
-![Figure 53 Self-hosted H100 FP16 vs. decoupled FP8 vLLM-Omni breakeven curves as a function of monthly call minutes](../figures_en/fig53_ch10_selfhost_breakeven_scale.png)
+![Figure 53: Self-hosted H100 FP16 vs. decoupled FP8 vLLM-Omni breakeven curves as a function of monthly call minutes](../figures_en/fig53_ch10_selfhost_breakeven_scale.png)
 
 Figure 53(a) contrasts both trajectories starkly: FP16 lockstep stays trapped above the permanent-loss floor, while decoupled FP8 batching steadily undercuts commercial tiers as volume scales. Panel (b) proves that jumping from `4.5` to `42` streams per GPU is what slashes marginal compute by nearly 10×.
 
@@ -511,7 +511,7 @@ Figure 53(a) contrasts both trajectories starkly: FP16 lockstep stays trapped ab
 
 With latency, transactions, echo, and unit economics aligned, two final pillars keep a production Voice Agent trustworthy month after month: **cross-session memory that never stalls first audio**, and a **4-tier automated voice QA pyramid** that exposes server-side blind spots. As *Mind the Gap!* (`arXiv:2502.15919`) proved, static text benchmarks poorly predict real interactive voice quality—every release needs real dual-channel audio regression.
 
-![Figure 121 Voice Agent 4-tier automated voice QA pyramid and dual-channel stereo forensic feedback loop](../figures_en/fig121_concept_voice_agent_4tier_qa.png)
+![Figure 121: Voice Agent 4-tier automated voice QA pyramid and dual-channel stereo forensic feedback loop](../figures_en/fig121_concept_voice_agent_4tier_qa.png)
 
 Figure 121 arranges QA by rising cost—zero-API-cost text and local synthetic audio CI at the bottom, noisy weak-network adversarial simulations pre-release, and synchronized edge stereo recording in production—with the bottom green feedback loop turning anonymized production incidents into permanent regression fixtures.
 
@@ -575,12 +575,12 @@ On `E10-18`'s dual-track ruler, true first audio at `560 ms` minus server OTel's
 | **Unstable Prefix or Uncapped Long Calls** | Short single-turn chats | Dynamic timestamps bust cache (`3.5×` 10-turn cost spike); uncapped 40-turn audio scales as $O(K^2)$ | Freeze static prefixes, enable sliding-window capping, or pick high-cache / per-second tracks ([ecosystem.html Tab 2](../site_en/ecosystem.html#tab-pricing)) |
 | **Low-Volume FP16 Self-Hosting** | Non-financial data-residency mandates | H100 FP16 holds only `~4.5` streams (permanent loss); far below `~670k min/mo` breakeven, HA floors blow up unit cost | Validate on commercial APIs first; migrate to decoupled FP8 batching only past breakeven |
 
-### Hands-On Micro-Toys & Standalone Workbook (E10-01 – E10-18, 18 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E10-01 – E10-18, 18 Exercises, including CAP-10)
 
-> To keep the core chapter focused on physical intuition without spoiling answers inline, all **18 zero-GPU exercises (`E10-01 – E10-18`)** live in Volume III.
+> To keep the core chapter focused on physical intuition without spoiling answers inline, all **18 zero-GPU exercises (`E10-01 – E10-18`)** and the standalone system design capstone **`CAP-10`** live in Volume III.
 >
 - **10-second audible failure micro-toy (`toy07`)**: Run `.venv/bin/python scripts/omni_lab.py toy 07` to compare full-duplex barge-in rollback and echo forensics firsthand (supports `--in your_voice.wav` and `--student` checks).
-- **Open full workbook & step-by-step solutions**: [Chapter 10: End-to-End Voice Agent Engineering & Economics Workbook (18 exercises)](../exercises_en/ex10_voice-agent-engineering.md)
+- **Open full workbook & step-by-step solutions**: [Chapter 10: End-to-End Voice Agent Engineering & Economics Workbook (18 exercises, including CAP-10)](../exercises_en/ex10_voice-agent-engineering.md) · [CAP-10 System Design Capstone](../exercises_en/ex10_voice-agent-engineering.md#cap-10)
 - **Check student stubs by ID**: `.venv/bin/python scripts/omni_lab.py check E10-01` or `check ch10`
 
 > **3-Sentence Relay Baton (handing off to [Chapter 11: Data Engineering & Multimodal Pretraining](11_data-engineering-and-multimodal-pretraining.md))**:

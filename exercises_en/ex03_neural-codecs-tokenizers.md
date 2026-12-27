@@ -332,6 +332,8 @@ Coarse single-table semantic VQ keeps just `2.40%` pitch variance, giving RMSE `
 
 ## System Design Capstone (CAP-03)
 
+> **Back to Core Theory**: Review [Chapter 3 §3.3 Semantic-Acoustic Decoupling](../chapters_en/03_neural-codecs-tokenizers.md#sec-3-3) and [§3.5 Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md#sec-3-5) before completing the architecture trade-offs and sizing budget.
+
 > **Scope Note**: This standalone `[T5]` system design capstone sits outside the CLI exercise IDs `E03-01`–`E03-20`. After finishing the five core drills above, spend 30–45 minutes sketching the block diagram, computing all three budgets, and walking through both fault injections on your own before expanding the 100-point rubric below.
 
 ### Scenario & Design Task: End-to-End 12.5 Hz Streaming Codec & Causal Vocoder Architecture
@@ -359,5 +361,15 @@ Suppose you are designing the audio tokenization and streaming synthesis stack f
 | **5. Failure Boundaries & Architecture Trade-Offs** | 15 | States why production uses asymmetric "continuous input + discrete output", `<1 kbps` breathiness/tone floor, and why offline token-count cropping breaks `6.25 Hz` while live clock locks at `12.5 Hz` (cross-checked via [`HB-01 §3`](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-3) and [`ecosystem.html`](../site_en/ecosystem.html#tab-sota)) | Confuses offline `2606.16969` crop artifact with live physical clock delay (-5); omits OOD music/fricative degradation (-5) |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Three Guardrails for Discrete Quantization**: Use the Straight-Through Estimator (STE) with symmetric pull-together losses (Eq. `3-5`) to preserve gradients; eliminate codebook collapse via EMA restarts, SimVQ, or lookup-free FSQ grids (Eq. `3-15`); add dedicated $f_0$ supervision for tonal languages like Mandarin to prevent four-tone flattening (Eq. `3-22`).
+> 2. **Parallel Semantic-Acoustic Decoupling & Frame-Rate Boundaries**: Mimi parallel Split-RVQ (Eq. `3-19`) and Voxtral hybrid VQ+FSQ (Eq. `3-14`) stop semantic and acoustic gradients from fighting; offline codecs can push past `6.25 Hz` down to `1.6–3.1 Hz`, whereas real-time full-duplex stays anchored at `12.5 Hz` (`80 ms`) due to physical frame-accumulation budgets.
+> 3. **Click-Free Vocoders & Sub-100 ms First Packets**: Enforce $S \mid K$ in transposed convolutions to eliminate checkerboard artifacts (Eq. `3-27`); strict causal ring buffers (Eq. `3-30`) paired with 16-codebook direct `Code2Wav` pull first-packet latency down to `97 ms`, while non-causal chunked decoding requires complementary Hann OLA (Eq. `3-31`) to remove seam clicks.
+>
+> **Next Chapter Navigation (Why Chapter 4 Returns to Chapter 2 While Chapters 5–6 Rely on Chapter 3)**: Next, move to **[Chapter 4: ASR, Post-ASR Text Layer, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md)**—because transcription only listens and never resynthesizes audio, production ASR loops back to Chapter 2's quantization-free continuous Mel and SSL front-ends. Once models must speak aloud in **[Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis](../chapters_en/05_tts-speech-generation.md)** and **[Chapter 6: Multi-Stream Autoregressive & Unified Omni-Modal Backbone Architectures](../chapters_en/06_multistream-omni-architectures.md)**, this chapter's discrete codebooks and causal vocoders take center stage.
 
 ---

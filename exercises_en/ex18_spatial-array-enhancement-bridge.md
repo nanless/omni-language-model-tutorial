@@ -172,6 +172,14 @@ On a `16 kHz`, `0.40 s` (`24`-frame STFT, `seed=1413`) binaural cocktail party (
 
 </details>
 
-> **Next Chapter**: Having bridged physical spatial front ends and generative speech enhancement into omni-modal backbones, proceed to **[Chapter 19: Talking Avatars, Voice-to-GUI & Embodied Audio-VLA](../chapters_en/19_embodied-av-avatars-gui-agents.md)** to couple 3D hearing and lip sync with real-world physical and visual interaction.
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Run Coherent Linear Array Processing Before Neural Codecs**: Just `60°` of independent per-channel codec phase jitter scatters `31.6%` of interferer energy, collapsing MVDR's `-57.25 dB` null and slashing SINR by `14.72 dB`.
+> 2. **Guard Single-Mic Denoisers Against OPD Artifacts & Generative SE Against Low-SNR Hallucinations**: When ASR is not jointly fine-tuned, observation adding ($\alpha \approx 0.5\text{–}0.7$) attenuates orthogonal projection distortion as $\alpha^2$; below `-5 dB` SNR, preserve continuous acoustic features and audit WER, speaker similarity, and blind listening together.
+> 3. **Never Downmix Spatial Audio to Mono & Keep Wearable Passthrough `<= 5 ms` with Shared Masks**: Four-channel FOA breaks the front-back cone of confusion in a single frame via $W_{\mathrm{FOA}}^* X$, while open-fit hearing aids must keep low-latency beamforming and shared binaural real masks on the direct path and offload slow semantic understanding to a sidecar branch.
+>
+> **Next Chapter Navigation**: Having bridged physical spatial front ends and generative speech enhancement into omni-modal backbones, proceed to **[Chapter 19: Extension III — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA](../chapters_en/19_embodied-av-avatars-gui-agents.md)** to couple 3D hearing, lip sync, and hardware E-stop safety with real-world physical and visual interaction.
 
 ---

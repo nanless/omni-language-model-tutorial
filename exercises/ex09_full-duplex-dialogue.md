@@ -251,6 +251,8 @@
 
 #### CAP-09 `[T5 · 系统设计大题]`：`200 ms` 级全双工外放通话端到端架构选型与打断/回声闭环设计
 
+> **回溯主章核心原理**：结合 [第 9 章 §9.2（声学 VAD、自适应 EOT 与前端防线）](../chapters/09_full-duplex-dialogue.md#sec-9-2) 与 [§9.3（旗舰全双工神经网络架构）](../chapters/09_full-duplex-dialogue.md#sec-9-3) 完成架构权衡与指标核算。
+
 **业务场景与硬约束**：你需要为一款支持“手机外放免提 + 实时查改机票订单”的商业语音助手设计全双工通话架构，核心验收场景锚定仓内三段立体声实录（回声 [`duplex_echo_self_interrupt_stereo.wav`](../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav)、回馈 [`duplex_backchannel_hold_stereo.wav`](../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav)、强插 [`duplex_bargein_yield_stereo.wav`](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav)）。业务提出五条硬红线：① 外放漏声 `-8 dB / +45 ms` 下纯回声段 `0` 次自打断；② 句中犹豫与口吃用户长达 `1.5 s` 的静默阻塞误截率 `< 5%`，同时正常轮次交接延迟力争逼近 `200 ms` 级；③ 弱网 `RTT = 320 ms` 与后台查单耗时 `T_tool = 1,400 ms` 下无长冷场断音；④ 同时给出**云端纯语音电话档**与 **`16 GiB` 端侧视听档**两套选型；⑤ 全栈组件须通过**四层商用许可洁净筛查**（详见 [HB-06 §3.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3) 与 [生态看板 · 许可矩阵](../site/ecosystem.html#tab-license)）。
 
 **请依次完成以下四项系统设计任务**：

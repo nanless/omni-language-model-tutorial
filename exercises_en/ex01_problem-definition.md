@@ -275,3 +275,13 @@ Keep absolute drop (`pp`), retention $A_{\mathrm{voice}}/A_{\mathrm{text}}$, and
 </details>
 
 ---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Rate & Memory Walls Lock the Frame-Rate Sweet Spot**: Compressing audio sequence rate by `10×` cuts self-attention compute by `100×` and KV-cache VRAM by `10×` (Eqs. `1-4`, `1-5`), making `12.5 Hz` (`80 ms`/step) the mainstream real-time streaming balance point.
+> 2. **Real-Time Feasibility Tracks Hop Size, Not Window Length**: To test whether a system runs in real time, the denominator must be the newly emitted hop $T_{\mathrm{hop}}$ per step (Eqs. `1-6`, `1-7`); native full-duplex cuts serial waiting and pulls turn response from `1,150 ms` down to `320 ms`.
+> 3. **The Core Dilemma of the Book (Sarcasm Distortion vs. Voice Tax)**: A text-only cascade permanently loses `81.13%` of speaker intent under 25% sarcasm (Eq. `1-10`), while naive native speech pays a steep Voice Tax on deep reasoning—motivating dual-brain decoupled paradigms such as Thinker–Talker.
+>
+> **Next Chapter Navigation**: If you jumped here straight after Gate 1A, loop back to **[Chapter 0 Gate 1B (§0.2)](../chapters_en/00_math-foundations.md#sec-0-2)** for time-frequency transforms, causal convolution, and attention first; then proceed to **[Chapter 2: Acoustic Front-Ends, Self-Supervised Encoders & Cross-Modal Projectors](../chapters_en/02_acoustic-frontends-ssl.md)** to trace how raw waveforms compress into continuous feature vectors.
+
+---

@@ -269,3 +269,13 @@ At $\gamma=0.0$, $\tanh(0)=0$ yields exact **`0.0`** drift; at $\gamma=0.8$, $\t
 </details>
 
 ---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Two Hidden Front-End Regression Traps**: Mixing equal-peak HTK and equal-area Slaney filterbanks skews high-frequency white noise by `+8.1 dB` (Eq. `2-2`); pairing `128`-Mel with `N_fft = 400` creates four all-zero dead bands at low frequency; omitting a single left-pad in streaming convolution leaks future frames (Eq. `2-4`).
+> 2. **Never Blindly Tap the Top SSL Layer**: wav2vec 2.0, HuBERT, and WavLM share a masked-prediction backbone where shallow layers retain timbre, mid-to-upper layers yield the purest phonemes, and the top layer regresses; probe layer by layer or fuse via learned layer weights (Eq. `2-10`), and pair polyphonic music or soundscapes with OpenBEATs, EAT, or MERT/MuQ.
+> 3. **Adapters Govern Rate and Memory**: Fixed `12.5 Hz` projectors (frame-stacking MLP or causal Conv1D) balance frame alignment and streaming cost; switch to windowed Q-Former, CIF, or external cross-attention (Eq. `2-16`) when processing ultra-long recordings.
+>
+> **Next Chapter Navigation**: Every front-end in this chapter emits **continuous floating-point vectors**—enough for an LLM to understand audio, yet not enough to speak back token by token. Advance to **[Chapter 3: Neural Audio Codecs, Discrete Tokenizers, and Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md)** to learn how continuous audio compresses into discrete codebooks and reconstructs click-free waveforms.
+
+---

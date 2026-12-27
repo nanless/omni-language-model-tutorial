@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -108,7 +108,7 @@ window.MathJax = {
 <li><a href="#sec-6-5-3">6.5.3 Failure Boundary</a></li>
 <li><a href="#sec-6-6">6.6 Failure-Boundary Summary &amp; Standalone Workbook (E06-01 – E06-18)</a></li>
 <li><a href="#sec-6-6-1">6.6.1 Chapter-Wide Mechanism Failure-Boundary Matrix</a></li>
-<li><a href="#h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E06-01 – E06-18, 18 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E06-01 – E06-18, 18 Exercises, including CAP-06)</a></li>
 <li><a href="#h2-further-reading-core-references">Further Reading &amp; Core References</a></li>
 </ul>
 </li>
@@ -1186,12 +1186,12 @@ $$</p>
 <blockquote>
 <p><strong>Baton Pass (<code>Ch 6 → Ch 7</code>)</strong>: You now have the complete unified omni backbone—multi-stream scheduling, 3D wall-clock synchronization, and constant-memory hybrid recurrence (for the live <code>Omni-Mini</code> hands-on track, you may jump straight to <a href="09_full-duplex-dialogue.html#omni-mini-6">Chapter 9 Station 6</a> for full-duplex barge-in). Along the core conceptual path, feeding audio into a unified brain is only half the battle. <a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, Paralinguistic Emotion &amp; Acoustic Reasoning</a> confronts three hidden perceptual traps: why global pooling erases event order, why literal text hijacks sarcasm detection, and why longer <code>&lt;think&gt;</code> chains make acoustic reasoning less accurate.</p>
 </blockquote>
-<h3 id="h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E06-01 – E06-18, 18 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E06-01 – E06-18, 18 Exercises, including CAP-06)</h3>
 <blockquote>
-<p>To keep the main text focused on core principles without spoiling answers inline, all <strong>18 zero-GPU exercises (<code>E06-01 – E06-18</code>)</strong> live in Volume III.</p>
+<p>To keep the main text focused on core principles without spoiling answers inline, all <strong>18 zero-GPU exercises (<code>E06-01 – E06-18</code>)</strong> and the standalone system design capstone <strong><code>CAP-06</code></strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible-Collapse Micro-Toy (<code>toy06</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 06</code> to audition multi-stream Delay Pattern ghosting firsthand (supports <code>--in your_voice.wav</code> and <code>--student</code>).</li>
-<li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures Workbook (18 exercises)</a></li>
+<li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures Workbook (18 exercises, including CAP-06)</a> · <a href="ex06_multistream-omni-architectures.html#cap-06">CAP-06 System Design Capstone</a></li>
 <li><strong>Check student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E06-01</code> or <code>check ch06</code></li>
 </ul>
 </blockquote>
@@ -1206,7 +1206,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_tts-speech-generation.html">← Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

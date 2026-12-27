@@ -136,6 +136,12 @@ Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mat
 
 </details>
 
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Escape the 100× Audio-Only Cold-Start Scaling Tax**: Initialize from a pretrained text backbone, pair low-frame-rate semantic codebooks, and add cross-modal forward-KL distillation to bring compute efficiency back to text-scale economics.
+> 2. **Gate Ingestion on Four-Layer Licensing, the `3.0` Quality Knee & Two-Tier Decontamination**: Enforce `L1 code / L2 teacher weights / L3 raw audio / L4 consent` per shard; keep main `DNSMOS` near `3.0` so emotional paralinguistics survive; pair acoustic MinHash LSH with speaker-disjoint splits, and retain `25%–50%` human anchors in synthetic mixes to block prosody collapse.
+> 3. **Joint Training Relies on `varlen` Packing, Balanced Loss & 50% Text Replay**: Sequential shards plus `cu_seqlens` zero-pad packing eliminate ~70% padding waste; set $\gamma = 0.5$ to stop video token flooding, tune $T_{\mathrm{mix}} \in [1.5, 3.0]$ for scarce pools, and hold `45%–55%` pure-text replay during Stage-2 unfreezing (or freeze with MoLoRA).
+>
 > **Handbook Bridges and Next-Chapter Navigation**: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and `ms-swift` LoRA execution, proceed to **[HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03)**; consult the **[Ecosystem Dashboard](../site_en/ecosystem.html#tab-license)** and **[HB-06 §1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-1)** for the 88-corpus ledger and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-4)** for distributed curation scripts. Next, move into **[Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization](../chapters_en/12_multimodal-sft-and-preference.md)**, followed by **[Chapter 13](../chapters_en/13_audio-reinforcement-learning.md)** on online audio reinforcement learning and full-duplex `DuplexPO`.
 
 ---
@@ -143,6 +149,8 @@ Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mat
 <a id="cap-11"></a>
 
 ### CAP-11: `[System Design]` 1M-Hour Multimodal Curation, Decontamination & Lhotse Pretraining Pipeline
+
+> **Back to Core Theory**: Review [Chapter 11 §11.3 Curation Funnel & Packing](../chapters_en/11_data-engineering-and-multimodal-pretraining.md#sec-11-3) and [§11.5 Four-Modality Pretraining & Mixing](../chapters_en/11_data-engineering-and-multimodal-pretraining.md#sec-11-5) before completing the architecture trade-offs and sizing budget.
 
 **Scenario & Hard Constraints**: Your team acquired `1M hours` of multilingual web podcasts, BGM-backed speech, and dual-speaker short videos mixing `CC-BY-4.0` and `CC-BY-NC-4.0` sources. Starting from an existing 7B text backbone, design a commercially clean omni pretraining pipeline with four hard gates: zero non-commercial taint, quantified clean-hour yield, preserved emotional paralinguistics, and protected text reasoning with zero cross-clip bleed or eval leakage.
 

@@ -261,6 +261,8 @@ True V2V is **`560.0 ms`**, server OTel hidden buffer blind spot is $\Delta_{\ma
 
 ### CAP-10: `[System Design]` End-to-End Cafe Full-Duplex Voice Agent with Playback Rollback & Idempotent MCP
 
+> **Back to Core Theory**: Review [Chapter 10 §10.1–§10.3 Orchestration, Playback Rollback & AEC](../chapters_en/10_voice-agent-engineering.md#sec-10-1) and [§10.4 Three-Track Cost Economics](../chapters_en/10_voice-agent-engineering.md#sec-10-4) before completing the architecture trade-offs and sizing budget.
+
 **Scenario & Hard Constraints**: Design a production full-duplex airline-rebooking Voice Agent across three client profiles: cafe Wi-Fi (`5%` packet loss), laptop speakerphone, and Bluetooth earbuds. The system must handle `2.5 s` flight-search queries and irreversible ticket-issuance writes at `100k min/mo` (`5 min` / `10 turns` per call), meeting `P95 <= 500 ms` with zero phantom confirmation codes and zero duplicate charges.
 
 **Deliverables**:
@@ -283,5 +285,15 @@ True V2V is **`560.0 ms`**, server OTel hidden buffer blind spot is $\Delta_{\ma
 | **5. Three-Track Ledger & QA Loop** | 25 pts | Show `100k min/mo` sits far below the dual-H100 HA breakeven (`~350k–670k+ min/mo`) and reject early self-hosting; freeze static system prefixes against `3.5×` cache-bust spikes; wire 4-tier voice QA and edge stereo forensics ([HB-07 Workshop 1](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-01)) | Use bare hourly GPU rent to recommend immediate FP16 self-hosting, or omit dual-channel stereo forensics (`>= 12` pts off) |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Last-Mile Transport & Multi-Hop Tails Dominate Perceived Responsiveness**: Run wireless last-mile audio over WebRTC (UDP + Opus PLC/DRED) to avoid TCP head-of-line blocking; right-skewed 8-hop cascades inflate `P95/P99` tails sharply, so verify live latency with edge dual-channel stereo recordings rather than server-only logs.
+> 2. **Played-ms Rollback, Generation Fences & Client AEC Are Non-Negotiable**: Faster-than-real-time synthesis requires trimming unheard phantom words by client playback clocks; asynchronous tool queries need two-tier fillers and `TaskLedger` generation fences; browser speakerphones must avoid Chromium Bug 687574 to keep `ERLE >= 25 dB`.
+> 3. **Close the Three-Track Cost Ledger Before Self-Hosting**: Cascade bills concentrate in TTS and telephony relays, token-billed stacks spike `3.52×` whenever dynamic prefixes bust prompt caches, and dual-H100 HA self-hosting only pays off once FP8 decoupling reaches ~42 streams and volume crosses `347k–1,119k min/mo`.
+>
+> **Next Chapter Navigation (Major Inflection: Perimeter Engineering Hits Ceiling → Building the Foundation Model)**: Part III (Chapters 9–10) pushes transport, client recovery, and unit economics around off-the-shelf models to their physical ceiling. To push latency, paralinguistic naturalness, and unit cost further, open the hood in Part IV ("Data Engineering, Pretraining & Alignment") with **[Chapter 11: Audio Data Engineering, Dataset Curation, and Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md)**.
 
 ---

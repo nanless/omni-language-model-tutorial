@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -108,7 +108,7 @@ window.MathJax = {
 <li><a href="#sec-6-5-3">6.5.3 失效边界</a></li>
 <li><a href="#sec-6-6">6.6 失效边界总表与独立习题册（E06-01 ～ E06-18）</a></li>
 <li><a href="#sec-6-6-1">6.6.1 全章核心机制失效边界速查</a></li>
-<li><a href="#h3-配套动手微玩具与独立习题册-e06-01-e06-18-共-18-题">配套动手微玩具与独立习题册（E06-01 ～ E06-18，共 18 题）</a></li>
+<li><a href="#h3-配套动手微玩具与独立习题册-e06-01-e06-18-共-18-题-含">配套动手微玩具与独立习题册（E06-01 ～ E06-18，共 18 题，含 CAP-06）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -1134,12 +1134,12 @@ $$</p>
 <blockquote>
 <p><strong>下一章接力棒（<code>Ch 6 → Ch 7</code>）</strong>：你现在已经把“听说合脑”的统一全模态主干、三维挂钟与定长显存底座彻底搭齐（若沿 <code>Omni-Mini</code> 实时实操线，可直接跳转<a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章站 6</a>接入全双工打断）。顺着概念主线前行，光把声音送进大脑还远远不够——下一章<a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言与声学推理</a>将直击全模态大脑的三重感知暗礁：为何全局池化会彻底抹平事件先后，为何字面反讽会劫持情绪判定，以及为何长 <code>&lt;think&gt;</code> 链反而让听觉准确率越想越低。</p>
 </blockquote>
-<h3 id="h3-配套动手微玩具与独立习题册-e06-01-e06-18-共-18-题">配套动手微玩具与独立习题册（E06-01 ～ E06-18，共 18 题）</h3>
+<h3 id="h3-配套动手微玩具与独立习题册-e06-01-e06-18-共-18-题-含">配套动手微玩具与独立习题册（E06-01 ～ E06-18，共 18 题，含 CAP-06）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E06-01 ～ E06-18）</strong>收录于《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>18 道零 GPU 分阶练习（E06-01 ～ E06-18）</strong>及独立系统设计大题 <strong><code>CAP-06</code></strong> 收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy06</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 06</code>，亲耳对比“多流 Delay Pattern 错位重影”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
-<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 · 配套习题册（18 题）</a></li>
+<li><strong>打开本章完整习题与分步解析</strong>：<a href="ex06_multistream-omni-architectures.html">第 6 章 · 多流自回归与统一全模态主干架构 · 配套习题册（18 题 + CAP-06）</a> ｜ 直达 <a href="ex06_multistream-omni-architectures.html#cap-06">CAP-06 系统设计大题</a></li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E06-01</code> 或 <code>check ch06</code></li>
 </ul>
 </blockquote>
@@ -1154,7 +1154,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="05_tts-speech-generation.html">← 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

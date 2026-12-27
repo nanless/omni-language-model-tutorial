@@ -582,12 +582,12 @@ Verify the gain math in pure integers across two channels—channel 1 carrying t
 
 > **Baton → Chapter 5**: We have now completed the full single-stream listening stack—from the 5-frame `"book"` blank puzzle to flicker-free post-ASR text and hallucination-proof cocktail-party speaker extraction. Transcription is a many-to-one mapping that collapses acoustic variety into one text string; our next milestone flips the arrow completely. [Chapter 5 · Speech Synthesis, Zero-Shot Cloning, Flow Matching & Conversational TTS](05_tts-speech-generation.md) tackles the expressive one-to-many inverse problem—turning plain text plus a 3-second prompt into natural, low-latency, non-skipping human speech, paired with a Pre-TTS text layer strictly inverse to this chapter's post-ASR guardrails.
 
-### Hands-On Micro-Toys & Standalone Workbook (E04-01–E04-20, 20 Exercises)
+### Hands-On Micro-Toys & Standalone Workbook (E04-01–E04-20, 20 Exercises, including CAP-04)
 
-> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E04-01–E04-20`)** live in Volume III.
+> To keep the core chapter focused on intuition and principles without spoiling solutions inline, all **20 zero-GPU exercises (`E04-01–E04-20`)** and the standalone system design capstone **`CAP-04`** live in Volume III.
 >
 - **10-Second Audible Collapse Micro-Toy (`toy04`)**: Run `.venv/bin/python scripts/omni_lab.py toy 04` to compare CTC greedy collapse against forward-DP marginalization and silence repetition hallucinations (supports `--in your_voice.wav` and `--student`).
-- **Open full workbook & solutions**: [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence Workbook (20 exercises)](../exercises_en/ex04_asr-translation-speaker.md)
+- **Open full workbook & solutions**: [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence Workbook (20 exercises, including CAP-04)](../exercises_en/ex04_asr-translation-speaker.md) · [CAP-04 System Design Capstone](../exercises_en/ex04_asr-translation-speaker.md#cap-04)
 - **Verify student implementation**: `.venv/bin/python scripts/omni_lab.py check E04-01` or `check ch04`
 
 ## Further Reading & Core References

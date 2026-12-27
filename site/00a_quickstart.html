@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>入门前哨：15 分钟零 GPU 上手与学习路线指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -191,7 +191,7 @@ window.MathJax = {
   <div class="sim-embed-stage"></div>
 </div>
 
-<p>如果想一次听完延迟冷场与另四类高频线上故障，可打开 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）</a> 与首页 <a href="../site/index.html#course-play">4 组精选 A/B 失效对照</a>（全部 14 枚离线交互工具见<a href="../assets/readme/lab/README.md"><code>assets/readme/lab/README.md</code></a>）：</p>
+<p>如果想一次听完延迟冷场与另四类高频线上故障，可打开 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）</a> 与首页 <a href="../site/index.html#course-play">4 组精选 A/B 失效对照</a>（全部 17 枚离线交互工具见<a href="../assets/readme/lab/README.md"><code>assets/readme/lab/README.md</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（首页失效对照 / 重点听哪几秒）"><table>
 <thead>
 <tr>
@@ -203,25 +203,25 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td><strong>Case 01 · 分块硬切爆音</strong></td>
+<td><strong>速听 1 · 分块硬切爆音</strong></td>
 <td>每隔 <code>0.16 s</code> 的拼接节拍</td>
 <td>接缝处反复蹦出刺耳“哒、哒”咔哒声（改用 <code>16 ms</code> Hann OLA 后突跳降 <code>27.2×</code>）</td>
 <td><a href="03_neural-codecs-tokenizers.html#sec-3-5-3">第 3 章 §3.5.3</a></td>
 </tr>
 <tr>
-<td><strong>Case 02 · 附和 vs 真插话</strong></td>
+<td><strong>速听 2 · 附和 vs 真插话</strong></td>
 <td>戴耳机，左耳用户“嗯”与真抢话瞬间</td>
 <td>好系统遇轻声附和保持双流讲完、遇真插话 <code>150 ms</code> 停嘴；坏系统被“嗯”反复打断</td>
 <td><a href="09_full-duplex-dialogue.html">第 9 章</a></td>
 </tr>
 <tr>
-<td><strong>Case 03 · 声码器粗量化</strong></td>
+<td><strong>速听 3 · 声码器粗量化</strong></td>
 <td>通听元音尾音与齿擦音</td>
 <td>全 <code>INT4</code> 伴随持续高频金属电流蜂鸣（混合精度回升 <code>+27.3 dB</code>）</td>
 <td><a href="14_streaming-serving-edge.html">第 14 章</a></td>
 </tr>
 <tr>
-<td><strong>Case 04 · 四声被压平</strong></td>
+<td><strong>速听 4 · 四声被压平</strong></td>
 <td>依次听四个 <code>/ma/</code> 音节</td>
 <td>音高曲线拉成恒定直线，“妈、麻、马、骂”混成一个平板机器音</td>
 <td><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a></td>
@@ -232,7 +232,7 @@ window.MathJax = {
 <p><strong>三个高频缩写一句话白话注</strong>：<strong>FSQ（有限标量量化，Finite Scalar Quantization）</strong>不用训练字典，而是给每一维特征画上几格固定刻度尺并直接四舍五入，天生没有闲置死码；<strong>OLA（重叠相加，Overlap-Add）</strong>在相邻两块音频接缝处留出短暂重叠区，前块淡出、后块淡入平滑过渡，用来消除硬切咔哒声；<strong>INT4（4 比特整数量化）</strong>把原本占 16 比特小数的模型权重压缩成仅 16 档的 4 比特粗整数，大幅省显存，但放进敏感声码器层易引发高频电流杂音。</p>
 </blockquote>
 <h3 id="h3-第二步-3-分钟装好-venv-并跑通-omni-lab-doctor-">第二步：3 分钟装好 <code>.venv</code> 并跑通 <code>omni-lab doctor</code> 与 <code>toy 01 / 02</code></h3>
-<p>本仓库只需先认清 5 个顶层目录：<code>chapters/</code>（26 篇中文主文档，英文在 <code>chapters_en/</code>）、<code>exercises/</code>（对应独立习题册）、<code>codes/</code>（纯 NumPy 核心代码与 <code>HB-00</code>–<code>HB-07</code> 位于 <code>codes/chapters/</code>，14 套单文件可听微玩具位于 <code>codes/toys/</code>）、<code>assets/audio/v2/</code> 与 <code>assets/readme/lab/</code>（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 <code>scripts/</code>（统一入口 <code>omni_lab.py</code> 与本地预览服务）。</p>
+<p>本仓库只需先认清 5 个顶层目录：<code>chapters/</code>（26 篇中文主文档，英文在 <code>chapters_en/</code>）、<code>exercises/</code>（对应独立习题册）、<code>codes/</code>（纯 NumPy 核心代码与 <code>HB-00</code>–<code>HB-07</code> 位于 <code>codes/chapters/</code>，14 套单文件可听微玩具位于 <code>codes/toys/</code>）、<code>assets/audio/v2/</code> 与 <code>assets/readme/lab/</code>（Audio Pack v2 试听资产与 17 枚浏览器工具），以及 <code>scripts/</code>（统一入口 <code>omni_lab.py</code> 与本地预览服务）。</p>
 <p>仅做零 GPU 学习、运行微玩具与 338 道纯 NumPy 练习时，只需用 <code>pip install -e .</code> 安装 <code>pyproject.toml</code> 声明的轻量核心依赖（仅需 <code>numpy&gt;=1.26</code>）；如需离线重绘插图、构建课程站或导出 PDF，再安装根目录 <code>requirements.txt</code> 锁定的六个轻量包（<code>numpy</code>、<code>matplotlib</code>、<code>Markdown</code>、<code>pypdf</code>、<code>pillow</code>、<code>fonttools</code>），全程无需 PyTorch 或 GPU。在仓库根目录确认 Python 为 <code>3.10+</code>（推荐 <code>3.12+</code>）后，按平台执行安装与一键体检（Windows PowerShell 将首行换为 <code>py -3.12 -m venv .venv</code>，后续 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>）：</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -e .
 # 如需构建静态站、重绘插图或导出 PDF，再补装全量零 GPU 出版依赖：
@@ -488,7 +488,7 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
 </table></div>
 <hr />
 <h2 id="sec-3">3. 实验台自检与选定起步点</h2>
-<p>如果你准备在浏览器里畅听全书随仓 WAV、拖动音频进度条并交互操作全部 14 枚浏览器工具，可以在仓库根目录启动本地 HTTP 206 预览服务，再打开 <code>http://127.0.0.1:8877/site/index.html</code>：</p>
+<p>如果你准备在浏览器里畅听全书随仓 WAV、拖动音频进度条并交互操作全部 17 枚浏览器工具（6 个综合实验室 + 11 枚分章微仿真器），可以在仓库根目录启动本地 HTTP 206 预览服务，再打开 <code>http://127.0.0.1:8877/site/index.html</code>：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/serve_site.py
 </code></pre>
 <p>离开入门前哨前，用下面 4 条命令做一次完整验通（详细分轨与 4 周路线见<a href="00_overview.html#sec-3">导读第 3 节</a>，338 题与音频清单见 <a href="research/05_exercises_audio_and_labs.html#sec-2"><code>HB-05</code></a>）：</p>
@@ -513,7 +513,7 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
     <nav class="pager" aria-label="章节翻页"><a href="00_overview.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

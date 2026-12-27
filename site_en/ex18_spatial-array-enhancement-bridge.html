@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -304,15 +304,22 @@ window.MathJax = {
 <li><strong>Reference Answer</strong>: The shared real mask lifts SINR to <strong><code>+4.741 dB</code></strong> (<strong><code>+8.323 dB</code></strong> gain) with only <strong><code>7.46e-8 dB</code></strong> TF-weighted ILD distortion (<code>0.365 dB</code> global); independent per-ear masks achieve <strong><code>+6.082 dB</code></strong> SINR (<code>+1.341 dB</code> higher) but introduce <strong><code>5.238 dB</code></strong> TF ILD distortion (<code>2.095 dB</code> global), distorting spatial localization severely.</li>
 </ul>
 </details>
+<hr />
 <blockquote>
-<p><strong>Next Chapter</strong>: Having bridged physical spatial front ends and generative speech enhancement into omni-modal backbones, proceed to <strong><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></strong> to couple 3D hearing and lip sync with real-world physical and visual interaction.</p>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Run Coherent Linear Array Processing Before Neural Codecs</strong>: Just <code>60°</code> of independent per-channel codec phase jitter scatters <code>31.6%</code> of interferer energy, collapsing MVDR's <code>-57.25 dB</code> null and slashing SINR by <code>14.72 dB</code>.</li>
+<li><strong>Guard Single-Mic Denoisers Against OPD Artifacts &amp; Generative SE Against Low-SNR Hallucinations</strong>: When ASR is not jointly fine-tuned, observation adding ($\alpha \approx 0.5\text{–}0.7$) attenuates orthogonal projection distortion as $\alpha^2$; below <code>-5 dB</code> SNR, preserve continuous acoustic features and audit WER, speaker similarity, and blind listening together.</li>
+<li><strong>Never Downmix Spatial Audio to Mono &amp; Keep Wearable Passthrough <code>&lt;= 5 ms</code> with Shared Masks</strong>: Four-channel FOA breaks the front-back cone of confusion in a single frame via $W_{\mathrm{FOA}}^* X$, while open-fit hearing aids must keep low-latency beamforming and shared binaural real masks on the direct path and offload slow semantic understanding to a sidecar branch.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: Having bridged physical spatial front ends and generative speech enhancement into omni-modal backbones, proceed to <strong><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></strong> to couple 3D hearing, lip sync, and hardware E-stop safety with real-world physical and visual interaction.</p>
 </blockquote>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex17_continuous-and-diffusion-audio-lm.html">← Workbook · Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="ex19_embodied-av-avatars-gui-agents.html">Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

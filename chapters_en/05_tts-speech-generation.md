@@ -209,7 +209,7 @@ Figure 92 summarizes the geometry: curved diffusion paths force tiny steps, stra
 **Three-Track Non-Autoregressive 1-2-1 Architecture Dissection**:
 
 - **One evolutionary thread**: All three tracks discard brittle external phoneme-duration aligners and synthesize full utterances in parallel across continuous spectrograms, discrete codes, or lightweight feed-forward features.
-- **Two decisive contrasts**: First, **continuous straight flows (`F5-TTS`) vs. discrete cosine unmasking (`MaskGCT`)**. `F5-TTS` pads text to acoustic frame length with `<filler>` tokens, refines text via ConvNeXt V2, integrates a masked DiT with OT-CFM + Sway Sampling + Dual-CFG (32 NFE default), and vocodes with Vocos. `MaskGCT` stays fully discrete, unmasking Stage 1 (text to semantic codes) and Stage 2 (semantic to acoustic codes) over cosine rounds with complete immunity to AR exposure bias. Second, **few-step distillation (`ZipVoice-Distill`) vs. diffusion-free feed-forward (`Kokoro-82M`)**. Under tight edge budgets, `ZipVoice-Distill` compresses flow matching to 4 NFE via mean-velocity distillation (`23.8×` speedup), while `Kokoro-82M` (Apache-2.0) follows StyleTTS to skip ODE iterations altogether and run well faster than real time on CPU alone.
+- **Two decisive contrasts**: First, **continuous straight flows (`F5-TTS`) vs. discrete cosine unmasking (`MaskGCT`)**. `F5-TTS` pads text to acoustic frame length with `<filler>` tokens, refines text via ConvNeXt V2, integrates a masked DiT with OT-CFM + Sway Sampling + Dual-CFG (32 NFE default), and vocodes with Vocos. `MaskGCT` stays fully discrete, unmasking Stage 1 (text to semantic codes) and Stage 2 (semantic to acoustic codes) over cosine rounds with complete immunity to AR exposure bias. Second, **few-step distillation (`ZipVoice-Distill`) vs. diffusion-free feed-forward (`Kokoro-82M`)**. Under tight edge budgets, `ZipVoice-Distill` compresses flow matching to 4 NFE via mean-velocity distillation (`23.7×` speedup), while `Kokoro-82M` (Apache-2.0) follows StyleTTS to skip ODE iterations altogether and run well faster than real time on CPU alone.
 - **One selection boundary**: Choose `F5-TTS`, `MaskGCT`, or `LongCat-AudioDiT2` for expressive offline zero-shot cloning; choose `ZipVoice-Distill` (4 NFE) or `Kokoro-82M` (ODE-free, Apache-2.0) for low-latency CPU or edge commercial baselines.
 
 Recent NAR and edge TTS advances follow three tracks: few-step distillation, aligner-free infilling, and sub-15 MB on-device synthesis (full lineage and four-layer licenses in [`ecosystem.html#tab-repos`](../site_en/ecosystem.html#tab-repos)):
@@ -576,12 +576,12 @@ Flow-matching post-training consumes this interface in two ways. **`FlowTTS-GRPO
 
 > **Baton Pass (`Ch 5 → Ch 6`)**: You have now closed the loop on single-stream listening (Chapter 4) and single-stream speaking (Chapter 5), complete with startup budgets and prosody guardrails. Packing listening, speaking, and vision into a single omni-modal brain immediately hits three new walls: multi-codebook scheduling, vocabulary probability contention, and long-dialogue KV-cache explosion. [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](06_multistream-omni-architectures.md) opens with the first-principles showdown between native early fusion and adapter bridging, then dissects Thinker–Talker decoupling, 3D TMRoPE clocks, and constant-memory linear recurrence.
 
-### Hands-On Micro-Toy & Standalone Workbook (E05-01 – E05-18, 18 Exercises)
+### Hands-On Micro-Toy & Standalone Workbook (E05-01 – E05-18, 18 Exercises, including CAP-05)
 
-> To keep the main text focused on core principles without spoiling answers inline, all **18 zero-GPU exercises (`E05-01 – E05-18`)** live in Volume III.
+> To keep the main text focused on core principles without spoiling answers inline, all **18 zero-GPU exercises (`E05-01 – E05-18`)** and the standalone system design capstone **`CAP-05`** live in Volume III.
 >
 - **10-Second Audible-Collapse Micro-Toy (`toy05`)**: Run `.venv/bin/python scripts/omni_lab.py toy 05` to audition OT-CFM CFG clipping firsthand (supports `--in your_voice.wav`; `--student` maps to and checks the dual-condition CFG velocity stub in [Chapter 8 `E08-05`](../exercises_en/ex08_music-sfx-av-generation.md#e08-05)).
-- **Open full workbook & step-by-step solutions**: [Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis Workbook (18 exercises)](../exercises_en/ex05_tts-speech-generation.md)
+- **Open full workbook & step-by-step solutions**: [Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis Workbook (18 exercises, including CAP-05)](../exercises_en/ex05_tts-speech-generation.md) · [CAP-05 System Design Capstone](../exercises_en/ex05_tts-speech-generation.md#cap-05)
 - **Check student implementation**: `.venv/bin/python scripts/omni_lab.py check E05-01` or `check ch05`
 
 ## Further Reading & Core References

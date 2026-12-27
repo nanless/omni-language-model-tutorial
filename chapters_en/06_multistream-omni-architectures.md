@@ -824,12 +824,12 @@ Closed omni APIs eliminate multi-GPU operations, yet strict data-residency polic
 
 > **Baton Pass (`Ch 6 → Ch 7`)**: You now have the complete unified omni backbone—multi-stream scheduling, 3D wall-clock synchronization, and constant-memory hybrid recurrence (for the live `Omni-Mini` hands-on track, you may jump straight to [Chapter 9 Station 6](09_full-duplex-dialogue.md#omni-mini-6) for full-duplex barge-in). Along the core conceptual path, feeding audio into a unified brain is only half the battle. [Chapter 7: General Audio Understanding, Paralinguistic Emotion & Acoustic Reasoning](07_audio-understanding-reasoning.md) confronts three hidden perceptual traps: why global pooling erases event order, why literal text hijacks sarcasm detection, and why longer `<think>` chains make acoustic reasoning less accurate.
 
-### Hands-On Micro-Toy & Standalone Workbook (E06-01 – E06-18, 18 Exercises)
+### Hands-On Micro-Toy & Standalone Workbook (E06-01 – E06-18, 18 Exercises, including CAP-06)
 
-> To keep the main text focused on core principles without spoiling answers inline, all **18 zero-GPU exercises (`E06-01 – E06-18`)** live in Volume III.
+> To keep the main text focused on core principles without spoiling answers inline, all **18 zero-GPU exercises (`E06-01 – E06-18`)** and the standalone system design capstone **`CAP-06`** live in Volume III.
 >
 - **10-Second Audible-Collapse Micro-Toy (`toy06`)**: Run `.venv/bin/python scripts/omni_lab.py toy 06` to audition multi-stream Delay Pattern ghosting firsthand (supports `--in your_voice.wav` and `--student`).
-- **Open full workbook & step-by-step solutions**: [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures Workbook (18 exercises)](../exercises_en/ex06_multistream-omni-architectures.md)
+- **Open full workbook & step-by-step solutions**: [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures Workbook (18 exercises, including CAP-06)](../exercises_en/ex06_multistream-omni-architectures.md) · [CAP-06 System Design Capstone](../exercises_en/ex06_multistream-omni-architectures.md#cap-06)
 - **Check student implementation**: `.venv/bin/python scripts/omni_lab.py check E06-01` or `check ch06`
 
 ## Further Reading & Core References

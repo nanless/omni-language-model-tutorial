@@ -25,9 +25,9 @@ This directory indexes **18 active companion documents and data assets + 1 histo
 
 | 子目录入口 / Subdirectory Entry | 语种 / Lang | 用途 / Scope & Purpose |
 |---|---|---|
-| [exercises/README.md](../exercises/README.md) · [exercises_en/README.md](../exercises_en/README.md) | 中英双语 / Bilingual | 23 + 23 册独立习题册（卷三，338 道正文稳定编号题）/ 23 + 23 standalone exercise workbooks (Vol. III, 338 numbered exercises). |
-| [codes/toys/README.md](../codes/toys/README.md) · [codes/toys/README_EN.md](../codes/toys/README_EN.md) | 中英双语 / Bilingual | 12 套 `<120` 行可听反例微玩具（配 `omni_lab.py toy 01..12`）/ 12 audible-collapse micro-toys (`<120` lines each, via `omni_lab.py toy 01..12`). |
-| [workshops/README.md](../workshops/README.md) · [workshops/README_EN.md](../workshops/README_EN.md) | 中英双语 / Bilingual | 4 营零 GPU 端到端实战营（20 项冒烟测试，`omni_lab.py workshop smoke`）/ 4 zero-GPU end-to-end workshops (20 smoke checks via `omni_lab.py workshop smoke`). |
+| [exercises/README.md](../exercises/README.md) · [exercises_en/README.md](../exercises_en/README.md) | 中英双语 / Bilingual | 23 + 23 册独立习题册（卷三，338 道 CLI 习题 + 12 道独立 `CAP-XX` 系统设计大题，分开计数）/ 23 + 23 standalone exercise workbooks (Vol. III, 338 CLI exercises + 12 standalone `CAP-XX` system-design capstones, counted separately). |
+| [codes/toys/README.md](../codes/toys/README.md) · [codes/toys/README_EN.md](../codes/toys/README_EN.md) | 中英双语 / Bilingual | 14 套 `<120` 行可听反例微玩具（配 `omni_lab.py toy 01..14`，含 `toy13` 音频反讽与 `toy14` 评测陷阱）/ 14 audible-collapse micro-toys (`<120` lines each, via `omni_lab.py toy 01..14`, including `toy13` audio sarcasm and `toy14` evaluation traps). |
+| [workshops/README.md](../workshops/README.md) · [workshops/README_EN.md](../workshops/README_EN.md) | 中英双语 / Bilingual | 4 营零 GPU 端到端实战营（20 项冒烟测试：`6+3+5+6`，`omni_lab.py workshop smoke`）/ 4 zero-GPU end-to-end workshops (20 smoke checks: `6+3+5+6`, via `omni_lab.py workshop smoke`). |
 | [assets/audio/v2/README.md](../assets/audio/v2/README.md) · [assets/audio/v2/README_EN.md](../assets/audio/v2/README_EN.md) | 中英双语 / Bilingual | Audio Pack v2 教学音频资产包（索引 37 段含 23 段新建 WAV 与 14 段复用真实母源）/ Audio Pack v2 pedagogical audio catalog (37 indexed clips: 23 new WAVs + 14 reused real masters). |
 
 ---
@@ -44,7 +44,7 @@ This directory indexes **18 active companion documents and data assets + 1 histo
 |---|---|---|
 | [source-authority.md](source-authority.md) | 中英双语 / Bilingual | 编解码器、`T-Mimi` 量化与 `vLLM-Omni` 延迟三口径全仓唯一事实源（随站点发布包同步打包） / Cross-repo SSOT ledger for codec, quantization, and serving latency metrics (packaged with the static site bundle). |
 | [benchmark-sources.md](benchmark-sources.md) | 中英双语 / Bilingual | 七组 SOTA 矩阵 1,211 字段、88 语料与 88 基准的原表核对指南（随站点发布包同步打包） / Primary-table verification guide for the 7 SOTA matrices (1,211 fields), 88 datasets, and 88 benchmarks (packaged with the static site bundle). |
-| [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 45 对章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 45 bilingual chapter SVGs. |
+| [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 92 对双语 SVG（45 对教学示意图 + 47 对原生架构图 `svg_arch_*.svg`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 92 bilingual SVG pairs (45 pedagogical + 47 native architecture `svg_arch_*.svg`). |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
 | [beginner_qa.json](beginner_qa.json) | 中英双语 JSON | 96 条初学者高频自然语言问答索引数据，供静态课程站检索与 `sync_ssot_artifacts.py` 校验 / 96-question bilingual natural-language search dataset powering the static site and validated by `sync_ssot_artifacts.py`. |
 | [maintainers/denylist-and-governance.md](maintainers/denylist-and-governance.md) | 中英双语 / Bilingual | 维护者治理总账：21 个永久禁用 arXiv 编号、6 个退役缩写、易错编号正解与 18 组上游仓库规范迁移路径 / Maintainer governance ledger: 21 denylisted arXiv IDs, 6 retired acronyms, disambiguation table, and 18 canonical repo migrations. |
@@ -54,12 +54,12 @@ This directory indexes **18 active companion documents and data assets + 1 histo
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
 | [bilingual-review.md](bilingual-review.md) | 中英双语 / Bilingual | 双语 205 对二级节、463 对显示式、272 对表格与条件/方向线索的分诊复核规程 / Bilingual 205-section, 463-display, 272-table, and condition/direction triage playbook. |
-| [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照）核验说明 / Verification manual for 342 exercise mappings, 751 numeric checks, and 57 transfer controls. |
+| [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | 338 道正文 CLI 练习 + 4 道 CLI 扩展（751 数值项与 57 迁移对照；另配 12 道独立 `CAP-XX` 系统设计大题分开计数）核验说明 / Verification manual for 342 CLI exercise mappings (751 numeric checks, 57 transfer controls), alongside 12 standalone `CAP-XX` system-design capstones counted separately. |
 | [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | 三卷精装 PDF（6 册 + 2 份兼容主册）构建比对方法与物理页视觉/读屏抽查记录（中文主本）/ Three-volume PDF (6 volumes + 2 compatible main files) build comparison and physical page inspection log (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for three-volume PDF build comparison and per-release reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25（1.0 基线）勘误清单、18 段真实音频母源明细及 2.0 架构与资产演进总表 / 2026-12-25 (1.0 baseline) errata, 18 real audio masters, and Edition 2.0 evolution summary. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验、45 对 SVG、140 份（70 对）双语语言栏、86 套 / 893 项单测与 4 营 20 项冒烟）、本地双进程三卷正式 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks, 45 SVG pairs, 140 bilingual language bars / 70 pairs, 86 suites / 893 tests + 4 workshops / 20 smoke tests), isolated dual-process local three-volume PDF build, staging, and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验、92 对 SVG、140 份（70 对）双语语言栏、86 套 / 896 项单测与 4 营 20 项冒烟，默认 `--strict-deep-links` / `--strict-fragments`）、本地双进程三卷正式 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks, 92 SVG pairs, 140 bilingual language bars / 70 pairs, 86 suites / 896 tests + 4 workshops / 20 smoke tests, default `--strict-deep-links` / `--strict-fragments`), isolated dual-process local three-volume PDF build, staging, and rollback playbook. |
 
 ### 4. `reports/` 机器可读证据台账（核心 13 份） · Machine-Readable Evidence Ledgers
 

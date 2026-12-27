@@ -154,7 +154,7 @@
           </div>
           <div class="slider-block">
             <div class="slider-head">
-              <label for="latFrontendRange" data-i18n="lblLatFrontend">2. 前端 VAD/AEC</label>
+              <label for="latFrontendRange" data-i18n="lblLatFrontend">2. 上行 SFU/前端</label>
               <output id="latFrontendVal">14 ms</output>
             </div>
             <input id="latFrontendRange" type="range" min="2" max="50" step="1" value="14">
@@ -189,7 +189,7 @@
           </div>
           <div class="slider-block full-span">
             <div class="slider-head">
-              <label for="latNetRange" data-i18n="lblLatNet">7. 网络传输 + Jitter Buffer</label>
+              <label for="latNetRange" data-i18n="lblLatNet">7. 下行网络+JB/PLC</label>
               <output id="latNetVal">40 ms</output>
             </div>
             <input id="latNetRange" type="range" min="5" max="150" step="1" value="40">
@@ -231,16 +231,16 @@
             <p class="kpi-gloss" data-i18n="gTotalLat">实时红线 ≤ 200 ms（7 段严格串联求和）。</p>
           </div>
           <div class="kpi-card good" id="cardQuantSqnr">
-            <p class="kpi-label" data-i18n="kQuantSqnr">激活量化 SQNR / 死区</p>
+            <p class="kpi-label" data-i18n="kQuantSqnr">等效输出 SQNR / 死区</p>
             <p class="kpi-val" id="outQuantSqnr">—</p>
             <p class="kpi-sub" id="subQuantSqnr">—</p>
-            <p class="kpi-gloss" data-i18n="gQuantSqnr">SQNR &lt; 15 dB 或死区 &gt; 25% 触发清擦音失真。</p>
+            <p class="kpi-gloss" data-i18n="gQuantSqnr">W4A16-AWQ 仅权重量化 4-bit（激活保 FP16）；Naive-INT4 对权重与激活双 4-bit 逐张量截断。</p>
           </div>
           <div class="kpi-card info" id="cardVram">
             <p class="kpi-label" data-i18n="kVram">单卡显存占用 (80 GiB)</p>
             <p class="kpi-val" id="outVram">—</p>
             <p class="kpi-sub" id="subVram">—</p>
-            <p class="kpi-gloss" data-i18n="gVram">权重常驻 + B 路 KV Cache + 4 GiB 运行缓冲。</p>
+            <p class="kpi-gloss" data-i18n="gVram">当前显存表按 9B 稠密全模态（7.6B Thinker + 1.4B Audio）估算，区别于 Ch14 Case-06 30B-A3B MoE 的 58.6 GiB。</p>
           </div>
         </div>
 
@@ -822,29 +822,29 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
       t2k: "TAB 2 · CH13 强化学习对齐",
       t2n: "GRPO 4-Rollout 复合裁判",
       m1Head: "Tab 1 / 200 ms 端到端延迟预算、异常值通道量化与显存容量墙（Ch14）",
-      m1Note: "全双工实时通话中，从用户收尾到耳机响起首帧可播 PCM 须卡在 200 ms 红线内；同时，音频激活常在少数通道出现 10× 以上离群尖峰。若对全模型粗暴套用逐张量 Naive-INT4，统一缩放步长会被离群尖峰撑爆，把其余 90%+ 正常与清擦音通道全部压进零死区；改用 FP8-E4M3 或激活感知 W4A16-AWQ 方可兼顾显存并发与高保真音质。",
+      m1Note: "全双工实时通话中，从用户收尾到耳机响起首帧可播 PCM 须卡在 200 ms 红线内；同时，音频激活常在少数通道出现 10× 以上离群尖峰。Naive-INT4 对权重与激活执行双 4-bit 逐张量截断，统一缩放步长会被离群尖峰撑爆并把正常弱擦音通道压进零死区；W4A16-AWQ 仅压权重为 4-bit 而保持激活 FP16，与 FP8-E4M3 同属高保真方案。注：当前显存表按 9B 稠密全模态（7.6B Thinker + 1.4B Audio）估算，区别于 Ch14 Case-06 30B-A3B MoE 的 58.6 GiB。",
       spBalanced: "预设 1：稳态低延迟 188 ms + FP8-E4M3",
       spCase06: "预设 2：Ch14 Case-06 精确 200 ms 闭合",
       spAwq: "预设 3：高并发 B=96 + W4A16-AWQ 保护",
       spBf16Oom: "预设 4：BF16 + B=72 撞击 80 GiB 显存墙",
       hLatSliders: "7 段端到端延迟预算滑块（目标总和 ≤ 200 ms）",
       lblLatFrame: "1. 采集分帧",
-      lblLatFrontend: "2. 前端 VAD/AEC",
+      lblLatFrontend: "2. 上行 SFU/前端",
       lblLatCodec: "3. Codec/编码器",
       lblLatTtft: "4. TTFT 首字计算",
       lblLatTalker: "5. Talker 首块生成",
       lblLatVocoder: "6. 声码器解码",
-      lblLatNet: "7. 网络传输 + Jitter Buffer",
+      lblLatNet: "7. 下行网络+JB/PLC",
       hQuantCtrl: "精度模式、异常值通道比例与并发路数",
       lblOutlier: "异常值激活通道比例（尖峰幅度 14× 基线）",
       hintOutlier: "比例越高，激活张量波峰因数 CF 越大；逐张量 Naive-INT4 的量化死区半径随峰值线性膨胀。",
       lblConc: "并发实时通话路数 B（单卡 80 GiB · 8K 上下文）",
       kTotalLat: "端到端总延迟 TTFA",
       gTotalLat: "实时红线 ≤ 200 ms（7 段严格串联求和）。",
-      kQuantSqnr: "激活量化 SQNR / 死区",
-      gQuantSqnr: "SQNR < 15 dB 或死区 > 25% 触发清擦音失真。",
+      kQuantSqnr: "等效输出 SQNR / 死区",
+      gQuantSqnr: "W4A16-AWQ 仅权重量化 4-bit（激活保 FP16）；Naive-INT4 对权重与激活双 4-bit 逐张量截断。",
       kVram: "单卡显存占用 (80 GiB)",
-      gVram: "权重常驻 + B 路 KV Cache + 4 GiB 运行缓冲。",
+      gVram: "当前显存表按 9B 稠密全模态（7.6B Thinker + 1.4B Audio）估算，区别于 Ch14 Case-06 30B-A3B MoE 的 58.6 GiB。",
       thPrecMode: "精度模式",
       thPrecSqnr: "SQNR / 误差 RMSE",
       thPrecDead: "死区抹零率",
@@ -914,29 +914,29 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
       t2k: "TAB 2 · CH13 AUDIO RL ALIGNMENT",
       t2n: "GRPO 4-Rollout Composite Judge",
       m1Head: "Tab 1 / 200 ms End-to-End Latency Budget, Outlier Quantization & VRAM Wall (Ch14)",
-      m1Note: "Full-duplex voice serving must deliver the first playable PCM frame within 200 ms. Meanwhile, speech activations exhibit 10x+ outlier spikes in a tiny subset of channels: naive per-tensor INT4 stretches the global step size to fit the spike, collapsing normal and fricative channels into zero, whereas FP8-E4M3 or activation-aware W4A16-AWQ preserves both acoustics and concurrency.",
+      m1Note: "Full-duplex voice serving must deliver the first playable PCM frame within 200 ms. Meanwhile, speech activations exhibit 10x+ outlier spikes in a tiny subset of channels: Naive-INT4 applies per-tensor 4-bit clipping to both weights and activations, stretching the global step and zeroing weak fricatives, whereas W4A16-AWQ quantizes weights to 4-bit while keeping activations in FP16 (just like FP8-E4M3 protects dynamic range). Note: This VRAM table models a 9B dense omni stack (7.6B Thinker + 1.4B Audio), distinct from Ch14 Case-06's 58.6 GiB for 30B-A3B MoE.",
       spBalanced: "Preset 1: Low-Latency 188 ms + FP8-E4M3",
       spCase06: "Preset 2: Ch14 Case-06 Exact 200 ms Closure",
       spAwq: "Preset 3: High Concurrency B=96 + W4A16-AWQ",
       spBf16Oom: "Preset 4: BF16 + B=72 Hits 80 GiB VRAM Wall",
       hLatSliders: "7-Stage End-to-End Latency Sliders (Target Sum <= 200 ms)",
       lblLatFrame: "1. Capture & Framing",
-      lblLatFrontend: "2. Frontend VAD/AEC",
+      lblLatFrontend: "2. Uplink SFU / Frontend",
       lblLatCodec: "3. Codec / Encoder",
       lblLatTtft: "4. Thinker TTFT",
       lblLatTalker: "5. Talker First Chunk",
       lblLatVocoder: "6. Vocoder Decode",
-      lblLatNet: "7. Network + Jitter Buffer",
+      lblLatNet: "7. Downlink + JB / PLC",
       hQuantCtrl: "Precision Mode, Outlier Channel Ratio & Concurrency",
       lblOutlier: "Outlier Activation Channel Ratio (14x Peak Spikes)",
       hintOutlier: "Higher outlier ratios raise crest factor CF; per-tensor Naive-INT4 dead-zone expands linearly with peak magnitude.",
       lblConc: "Concurrent Live Streams B (Single 80 GiB GPU · 8K Ctx)",
       kTotalLat: "End-to-End TTFA",
       gTotalLat: "Real-time red line <= 200 ms (7 serial stages).",
-      kQuantSqnr: "Activation SQNR / Dead-Zone",
-      gQuantSqnr: "SQNR < 15 dB or dead-zone > 25% degrades fricatives.",
+      kQuantSqnr: "Effective Output SQNR / Dead-Zone",
+      gQuantSqnr: "W4A16-AWQ quantizes weights to 4-bit (activations stay FP16); Naive-INT4 clips both weights & activations per-tensor to 4-bit.",
       kVram: "Single-GPU VRAM (80 GiB)",
-      gVram: "Resident weights + B-stream KV Cache + 4 GiB overhead.",
+      gVram: "Models a 9B dense omni stack (7.6B Thinker + 1.4B Audio), distinct from Ch14 Case-06's 58.6 GiB for 30B-A3B MoE.",
       thPrecMode: "Precision Mode",
       thPrecSqnr: "SQNR / Error RMSE",
       thPrecDead: "Dead-Zone Zeroed",
@@ -1034,7 +1034,7 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
       state.outlierPct = 2.0;
       state.concurrencyB = 32;
     } else if (key === "case06") {
-      state.lat = { frame: 20, frontend: 16, codec: 28, ttft: 38, talker: 38, vocoder: 14, net: 46 };
+      state.lat = { frame: 20, frontend: 28, codec: 28, ttft: 38, talker: 38, vocoder: 12, net: 36 };
       state.prec = "fp8";
       state.outlierPct = 2.5;
       state.concurrencyB = 32;
@@ -1113,8 +1113,13 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
   function drawServingCanvas(latRes, qRes) {
     const canvas = document.getElementById("servingCanvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
+    const W = 720, H = 430;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const p = Core.getCanvasPalette();
+    const isDark = Core.getTheme() === "dark";
     const zh = state.lang === "zh";
 
     ctx.fillStyle = p.bg;
@@ -1144,18 +1149,27 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
     ctx.fillRect(xSlo, by, bx + bw - xSlo, bh);
     ctx.restore();
 
-    const stageMeta = [
+    const stageMeta = isDark ? [
+      { k: "frame", color: "#2DD4BF", zh: "采集", en: "Cap" },
+      { k: "frontend", color: "#38BDF8", zh: "上行SFU", en: "SFU" },
+      { k: "codec", color: "#A78BFA", zh: "编码", en: "Enc" },
+      { k: "ttft", color: "#FBBF24", zh: "TTFT", en: "TTFT" },
+      { k: "talker", color: "#FB923C", zh: "Talker", en: "Talk" },
+      { k: "vocoder", color: "#4ADE80", zh: "声码", en: "Voc" },
+      { k: "net", color: "#60A5FA", zh: "下行+JB", en: "DL+JB" }
+    ] : [
       { k: "frame", color: "#0F6A73", zh: "采集", en: "Cap" },
-      { k: "frontend", color: "#2D8A7B", zh: "VAD/AEC", en: "VAD" },
+      { k: "frontend", color: "#176B5E", zh: "上行SFU", en: "SFU" },
       { k: "codec", color: "#5B4B9A", zh: "编码", en: "Enc" },
-      { k: "ttft", color: "#B45309", zh: "TTFT", en: "TTFT" },
-      { k: "talker", color: "#D97706", zh: "Talker", en: "Talk" },
+      { k: "ttft", color: "#9A4A04", zh: "TTFT", en: "TTFT" },
+      { k: "talker", color: "#B45309", zh: "Talker", en: "Talk" },
       { k: "vocoder", color: "#1F6F4A", zh: "声码", en: "Voc" },
-      { k: "net", color: "#3B6EA5", zh: "网络+JB", en: "Net" }
+      { k: "net", color: "#255387", zh: "下行+JB", en: "DL+JB" }
     ];
 
     let accMs = 0;
     const barY = by + 10, barH = 34;
+    const barLabelInk = isDark ? "#0B1016" : "#FFFFFF";
     stageMeta.forEach(st => {
       const dur = latRes.breakdown[st.k];
       const x1 = xMs(accMs);
@@ -1167,7 +1181,7 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
       ctx.lineWidth = 1;
       ctx.strokeRect(x1, barY, segW, barH);
       if (segW >= 34) {
-        ctx.fillStyle = "#FFFFFF";
+        ctx.fillStyle = barLabelInk;
         ctx.font = "bold 9.5px ui-monospace, monospace";
         ctx.textAlign = "center";
         ctx.fillText(`${dur}`, x1 + segW / 2, barY + 21);
@@ -1450,8 +1464,13 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
   function drawGrpoCanvas(grpo) {
     const canvas = document.getElementById("grpoCanvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
+    const W = 720, H = 430;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const p = Core.getCanvasPalette();
+    const isDark = Core.getTheme() === "dark";
     const zh = state.lang === "zh";
 
     ctx.fillStyle = p.bg;
@@ -1506,7 +1525,13 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
 
     const colW = tw / 4;
     const barW = Math.min(72, colW * 0.48);
-    const colors = {
+    const colors = isDark ? {
+      wer: "#2DD4BF",
+      sim: "#A78BFA",
+      mos: "#4ADE80",
+      hack: "#F87171",
+      kl: "#FBBF24"
+    } : {
       wer: "#0F6A73",
       sim: "#5B4B9A",
       mos: "#1F6F4A",
@@ -1665,10 +1690,13 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
       const xa = xA(a);
       const barLeft = Math.min(midX, xa);
       const barWidth = Math.max(2, Math.abs(xa - midX));
-      let fillColor = a >= 0 ? p.green : p.red;
-      if (idx === 2 && a > 0.05) fillColor = p.red;       // Hack getting positive gradient = danger!
-      else if (idx === 3 && a > 0.15) fillColor = p.amber; // Drift getting positive gradient = warning!
-      else if (idx === 1 && a > 0.5) fillColor = p.amber;
+      const cGood = isDark ? "#4ADE80" : p.green;
+      const cBad = isDark ? "#F87171" : p.red;
+      const cWarn = isDark ? "#FBBF24" : p.amber;
+      let fillColor = a >= 0 ? cGood : cBad;
+      if (idx === 2 && a > 0.05) fillColor = cBad;       // Hack getting positive gradient = danger!
+      else if (idx === 3 && a > 0.15) fillColor = cWarn; // Drift getting positive gradient = warning!
+      else if (idx === 1 && a > 0.5) fillColor = cWarn;
 
       if (Math.abs(a) > 1e-4) {
         ctx.fillStyle = fillColor;
@@ -1875,10 +1903,10 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
     }
 
     setRichParagraphs(document.getElementById("mathBody"), zh ? [
-      [{ b: "• Tab 1 · 200 ms 预算与异常值量化（Ch14 Case-06, Eq. 14-4, 14-9, 14-11）：" }, { code: "TTFA = Σ_{k=1}^{7} t_k ≤ 200 ms" }, "；逐张量对称 INT4 步长 ", { code: "Δ = max|X| / 7" }, "，死区半径 ", { code: "Δ/2" }, "，量化信噪比 ", { code: "SQNR_dB = 10·log10(Σ x² / Σ (x̂ - x)²) ≈ 6B + 5 - CF_dB" }, "；单卡显存 ", { code: "M_VRAM = M_W + B · M_KV(8K) + 4.0 GiB ≤ 80 GiB" }, "。"],
+      [{ b: "• Tab 1 · 200 ms 预算与异常值量化（Ch14 Case-06, Eq. 14-4, 14-9, 14-11）：" }, { code: "TTFA = Σ_{k=1}^{7} t_k ≤ 200 ms" }, "（Case-06 精确闭合 ", { code: "20 + 28 + 28 + 38 + 38 + 12 + 36 = 200 ms" }, "）；", { code: "W4A16-AWQ" }, " 仅将权重量化为 4-bit 并保持激活为 FP16（按显著通道缩放保护离群峰值），而 ", { code: "Naive-INT4" }, " 对权重与激活均作逐张量对称 4-bit 截断（步长 ", { code: "Δ = max|X| / 7" }, "、死区半径 ", { code: "Δ/2" }, "），等效输出 ", { code: "SQNR_dB = 10·log10(Σ x² / Σ (x̂ - x)²) ≈ 6B + 5 - CF_dB" }, "；单卡显存 ", { code: "M_VRAM = M_W + B · M_KV(8K) + 4.0 GiB ≤ 80 GiB" }, "（本沙盒显存表按 9B 稠密全模态 7.6B Thinker + 1.4B Audio 估算，区别于 Ch14 Case-06 30B-A3B MoE 的 58.6 GiB）。"],
       [{ b: "• Tab 2 · GRPO 复合回报与组内相对优势（Ch13 Eq. 13-3–13-5）：" }, { code: "r_i = w_WER·(1-WER_i) + w_SIM·SIM_i + w_MOS·MOS_i - λ_hack·p_hack,i - β·KL_i" }, "；组内均值 ", { code: "μ = (1/4)Σ r_i" }, "，总体标准差 ", { code: "σ = √((1/4)Σ (r_i - μ)²)" }, "（ddof=0），相对优势 ", { code: "A_i = (r_i - μ) / (σ + 10⁻⁸)" }, "，恒满足 ", { code: "Σ A_i = 0" }, "。"]
     ] : [
-      [{ b: "• Tab 1 · 200 ms Budget & Outlier Quantization (Ch14 Case-06, Eqs. 14-4, 14-9, 14-11): " }, { code: "TTFA = sum_{k=1..7} t_k <= 200 ms" }, "; per-tensor symmetric INT4 step ", { code: "Delta = max|X| / 7" }, " with dead-zone radius ", { code: "Delta / 2" }, ", ", { code: "SQNR_dB = 10 log10(sum x^2 / sum (x_hat - x)^2) ~ 6B + 5 - CF_dB" }, "; VRAM ", { code: "M_VRAM = M_W + B * M_KV(8K) + 4.0 GiB <= 80 GiB" }, "."],
+      [{ b: "• Tab 1 · 200 ms Budget & Outlier Quantization (Ch14 Case-06, Eqs. 14-4, 14-9, 14-11): " }, { code: "TTFA = sum_{k=1..7} t_k <= 200 ms" }, " (Case-06 exact closure ", { code: "20 + 28 + 28 + 38 + 38 + 12 + 36 = 200 ms" }, "); ", { code: "W4A16-AWQ" }, " quantizes weights only to 4-bit while keeping activations in FP16 with salient-channel scaling, whereas ", { code: "Naive-INT4" }, " applies per-tensor symmetric 4-bit clipping to both weights and activations (step ", { code: "Delta = max|X| / 7" }, ", dead-zone radius ", { code: "Delta / 2" }, "), effective output ", { code: "SQNR_dB = 10 log10(sum x^2 / sum (x_hat - x)^2) ~ 6B + 5 - CF_dB" }, "; VRAM ", { code: "M_VRAM = M_W + B * M_KV(8K) + 4.0 GiB <= 80 GiB" }, " (this sandbox models a 9B dense omni stack: 7.6B Thinker + 1.4B Audio, distinct from Ch14 Case-06's 58.6 GiB for 30B-A3B MoE)."],
       [{ b: "• Tab 2 · GRPO Composite Reward & Group Advantage (Ch13 Eqs. 13-3–13-5): " }, { code: "r_i = w_WER*(1-WER_i) + w_SIM*SIM_i + w_MOS*MOS_i - lambda_hack*p_hack,i - beta*KL_i" }, "; group mean ", { code: "mu = (1/4) sum r_i" }, ", population std ", { code: "sigma = sqrt((1/4) sum (r_i - mu)^2)" }, " (ddof=0), relative advantage ", { code: "A_i = (r_i - mu) / (sigma + 1e-8)" }, ", with ", { code: "sum A_i = 0" }, "."]
     ]);
 
@@ -2028,8 +2056,8 @@ if (typeof window !== "undefined") window.Sim19 = Sim19;
       themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
     }
     const langBtn = document.getElementById("langBtn");
-    langBtn.lang = isEn ? "zh-CN" : "en";
-    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.lang = "en";
+    langBtn.textContent = isEn ? "ZH Mode" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
 
     document.querySelectorAll("[data-i18n]").forEach(el => {

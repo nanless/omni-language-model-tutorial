@@ -1081,14 +1081,15 @@ def build_arch_40_minicpmo45_gateway_worker_deploy(lang: str = "zh") -> tuple[st
     )
 
     avail_w = W - 2 * PAD_X
-    # 4 columns: Client (185) | Gateway (250) | Worker (275) | Backend (324) + 3 gaps of 22 = 1100
-    c_gap = 22.0
-    w1, w2, w3 = 186.0, 248.0, 274.0
-    w4 = avail_w - w1 - w2 - w3 - 3 * c_gap  # 326.0
+    # 4 columns: Client | Gateway | Worker | Backend with extra corridor between Worker and Backend
+    c_gap = 20.0
+    c_gap_wb = 28.0
+    w1, w2, w3 = 186.0, 244.0, 266.0
+    w4 = avail_w - w1 - w2 - w3 - 2 * c_gap - c_gap_wb  # 336.0
     x1 = PAD_X
     x2 = x1 + w1 + c_gap
     x3 = x2 + w2 + c_gap
-    x4 = x3 + w3 + c_gap
+    x4 = x3 + w3 + c_gap_wb
 
     # Col 1: Browser Client
     n_cli = _measure_card(
@@ -1176,7 +1177,7 @@ def build_arch_40_minicpmo45_gateway_worker_deploy(lang: str = "zh") -> tuple[st
         badge=T("单卡 ~21.5 GiB", "1xGPU ~21.5 GiB"),
         body_size=9.9,
     )
-    t_gap = 8.0
+    t_gap = 24.0
     tw = (bk_in_w - t_gap) / 2.0
     n_bk_tts = _measure_card(
         tw,
@@ -1266,13 +1267,24 @@ def build_arch_40_minicpmo45_gateway_worker_deploy(lang: str = "zh") -> tuple[st
     draw_bus_arrow(canvas, x2 + w2 + 1.0, y_gw_mid, x3 - 2.0, y_gw_mid, kind="data", lang=lang, routing="straight", bidirectional=True)
     y_bk_mid = (bk_llm_b[1] + bk_llm_b[3]) / 2.0
     draw_bus_arrow(canvas, x3 + w3 + 1.0, y_bk_mid, x4 - 2.0, y_bk_mid, kind="data", lang=lang, routing="straight", bidirectional=True)
-    # Interrupt red arrow from Worker break_event -> Backend tts/t2w flush
-    draw_bus_arrow(canvas, wk_brk_b[2] + 1.0, (wk_brk_b[1] + wk_brk_b[3]) / 2.0, x4 - 2.0, t_y + t_row_h * 0.62, kind="interrupt", lang=lang, routing="h_mid")
+    # Interrupt red arrow from Worker break_event -> Backend tts_thread (centered in wide inter-tier corridor)
+    brk_via_x = x3 + w3 + c_gap_wb / 2.0
+    draw_bus_arrow(
+        canvas,
+        wk_brk_b[2] + 1.0,
+        (wk_brk_b[1] + wk_brk_b[3]) / 2.0,
+        bk_tts_b[0] - 2.0,
+        t_y + t_row_h * 0.56,
+        kind="interrupt",
+        lang=lang,
+        routing="h_mid",
+        via_x=brk_via_x,
+    )
 
     # Fault-restart boundary indicators below the 4 tiers
     fy = y0 + main_h + 10.0
     stateless_w = w1 + c_gap + w2
-    stateful_w = w3 + c_gap + w4
+    stateful_w = w3 + c_gap_wb + w4
     _draw_inline_pill(
         canvas,
         x1,

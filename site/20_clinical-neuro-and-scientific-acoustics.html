@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="5665cceaf118">
+<meta name="tutorial-source-digest" content="85764f0cbb67">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -590,7 +590,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <figure id="fig-svg_ch20_bearing_bpfo_envelope" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" title="点击查看原尺寸图"><img alt="图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链" src="../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" /></a><figcaption>图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-svg_ch20_bearing_bpfo_envelope">图 20-SVG3</a></strong> 完整呈现了 SKF 6205 轴承剖面与“高频带通 $\to$ 希尔伯特包络 $\to$ 包络谱 FFT”三阶解调链：红线 <code>135.mat</code> 在 <code>107.8 Hz</code> 及 <code>2× / 3×</code> 谐波处尖峰林立，而健康绿虚线贴近平坦底噪。</p>
 <h4 id="h4-case-12-cwru-轴承故障希尔伯特包络解调与临床口吃阻塞挂起双轨">Case-12：CWRU 轴承故障希尔伯特包络解调与临床口吃阻塞挂起双轨走查</h4>
-<p>为何取解析信号的模长就能一步脱掉高频金属共振载波？只需回忆高中三角恒等式 $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$：把带通滤波后的壳体共振写成 $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$，希尔伯特变换把余弦精准平移 $90^\circ$ 得到正交分支 $A(t)\sin(\omega_c t)$，二者取平方和再开根号便得到 $\sqrt{A^2(t)[\cos^2(\omega_c t)+\sin^2(\omega_c t)]} = \lvert A(t) \rvert$，高频载波 $\omega_c$ 瞬间消去，只留下每秒敲击 <code>107.4</code> 次的低频包络 $A(t)$。以 CWRU SKF 6205 轴承实测参数（<code>1,796 RPM ≈ 30 Hz</code>、9 滚珠、$d_b/D_p \approx 0.2034$，代入式 <code>20-12</code> 算得理论 $\mathrm{BPFO} \approx \mathbf{107.4\ \mathrm{Hz}}$）为例，下表将工业轴承外圈故障与临床口吃静默阻塞挂起并列走查：</p>
+<p>为何取解析信号的模长就能一步脱掉高频金属共振载波？只需回忆高中三角恒等式 $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$：把带通滤波后的壳体共振写成 $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$，希尔伯特变换把余弦精准平移 $90^\circ$ 得到正交分支 $A(t)\sin(\omega_c t)$，二者取平方和再开根号便得到 $\sqrt{A^2(t)[\cos^2(\omega_c t)+\sin^2(\omega_c t)]} = \lvert A(t) \rvert$，高频载波 $\omega_c$ 瞬间消去，只留下每秒敲击 <code>107.3</code> 次的低频包络 $A(t)$。以 CWRU SKF 6205 轴承实测参数为例——主轴转频 $f_{\mathrm{shaft}} = 1796/60 = 29.93\ \mathrm{Hz}$、9 滚珠、$d_b/D_p \approx 0.2034$，代入式 <code>20-12</code> 算得理论 $\mathrm{BPFO} \approx \mathbf{107.3\ \mathrm{Hz}}$——下表将工业轴承外圈故障与临床口吃静默阻塞挂起并列走查：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（走查阶段 / 轨道 A · 工业轴承外圈故障（CWRU 1,796 RPM / 9 滚珠））"><table>
 <thead>
 <tr>
@@ -607,7 +607,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 <tr>
 <td><strong>阶段 2 · 窄带/固定假设失效</strong></td>
-<td><code>16 kHz / 80-Mel</code> 在 <code>6 kHz</code> 展宽 <code>6.7×</code> 糊平 <code>107.4 Hz</code> 调制边带</td>
+<td><code>16 kHz / 80-Mel</code> 在 <code>6 kHz</code> 展宽 <code>6.7×</code> 糊平 <code>107.3 Hz</code> 调制边带</td>
 <td><code>0.46–1.71 s</code> 出现 <code>1.25 s</code> 静默阻塞，固定 <code>600 ms</code> VAD 在 <code>1.06 s</code> 抢话切尾</td>
 </tr>
 <tr>
@@ -617,7 +617,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 <tr>
 <td><strong>阶段 4 · 量化验收与闭环</strong></td>
-<td>去直流包络 FFT 在 <strong><code>107.8 Hz</code></strong> 锁定尖峰（吻合 <code>107.4 Hz</code>），<code>1× BPFO</code> SNR 由 <code>8.0 dB</code> 飙至 <strong><code>52.0 dB</code></strong></td>
+<td>去直流包络 FFT 在 <strong><code>107.8 Hz</code></strong> 锁定尖峰（吻合 <code>107.3 Hz</code>），<code>1× BPFO</code> SNR 由 <code>8.0 dB</code> 飙至 <strong><code>52.0 dB</code></strong>（CWRU 真实故障录音实测口径，区别于 <code>E20-10</code> 教学合成核的 <code>6.5 → 38.6 dB</code>）</td>
 <td>完整保住 <code>1.71–2.51 s</code> 延长音与后续词句，句尾 $p_{\mathrm{cont}}=0.05$ 回落 <code>670 ms</code> 交接</td>
 </tr>
 </tbody>
@@ -779,7 +779,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
     <nav class="pager" aria-label="章节翻页"><a href="19_embodied-av-avatars-gui-agents.html">← 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="21_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
     </footer>
   </main>
   </div>

@@ -499,12 +499,12 @@ Here $\mathrm{Acc}_{\mathrm{txt}}$ and $\mathrm{Acc}_{\mathrm{aud}}$ are post-CP
 | **Recursive synthetic collapse** | Closed-loop pure synthetic iteration | Halves variance in 3 gens at 20% shrink → hold `25%–50%` human anchors + tail audits |
 | **Overheated $T_{\mathrm{mix}}$ & forgetting** | $T_{\mathrm{mix}} \ge 5$ or low text replay | Rare-pool memorization, `>39 pp` text drop → keep `1.5–3.0` and `45%–55%` text replay |
 
-### Hands-On Micro-Toy and Standalone Workbook (E11-01–E11-08, 8 Exercises)
+### Hands-On Micro-Toy and Standalone Workbook (E11-01–E11-08, 8 Exercises, including CAP-11)
 
-> To keep the core chapter focused on principles without spoiling solutions inline, all **8 zero-GPU exercises (`E11-01`–`E11-08`)** live in Volume III.
+> To keep the core chapter focused on principles without spoiling solutions inline, all **8 zero-GPU exercises (`E11-01`–`E11-08`)** and the standalone system design capstone **`CAP-11`** live in Volume III.
 >
 > - **10-Second Audible Collapse Micro-Toy (`toy 08`)**: Run `.venv/bin/python scripts/omni_lab.py toy 08` to hear 8-generation synthetic collapse versus `50%` human anchoring (supports `--in your_voice.wav` and `--student`).
-> - **Open full workbook & step-by-step solutions**: [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining Workbook (8 exercises)](../exercises_en/ex11_data-engineering-and-multimodal-pretraining.md)
+> - **Open full workbook & step-by-step solutions**: [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining Workbook (8 exercises, including CAP-11)](../exercises_en/ex11_data-engineering-and-multimodal-pretraining.md) · [CAP-11 System Design Capstone](../exercises_en/ex11_data-engineering-and-multimodal-pretraining.md#cap-11)
 > - **Verify student code**: `.venv/bin/python scripts/omni_lab.py check E11-01` or `check ch11`
 
 > **Three-Sentence Handoff to Chapter 12**

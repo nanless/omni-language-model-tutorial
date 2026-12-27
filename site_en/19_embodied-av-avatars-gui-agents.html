@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -135,7 +135,7 @@ window.MathJax = {
 <li><a href="#sec-19-5-4">19.5.4 Edge-Cloud Gating Essentials for Smart Glasses</a></li>
 <li><a href="#sec-19-6">19.6 Failure-Boundary Ledger &amp; Standalone Workbook</a></li>
 <li><a href="#sec-19-6-1">19.6.1 Chapter-Wide Failure-Boundary Summary</a></li>
-<li><a href="#h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E19-01–E19-12, 12 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E19-01–E19-12, 12 Exercises, including CAP-19)</a></li>
 <li><a href="#h2-further-reading-core-references">Further Reading &amp; Core References</a></li>
 </ul>
 </li>
@@ -498,7 +498,7 @@ $$</p>
 <p>Here, taking $\alpha \to 0^+$ recovers the unbounded random walk $t\sigma^2$, while $\alpha \to 1^-$ freezes pose to the reference photo. At <code>25 FPS</code> over <code>60 s</code> ($t = 1{,}500$ frames) with $\sigma = 0.025$ and $\alpha = 0.18$, open-loop drift climbs to <strong><code>0.968</code></strong> (<code>E19-04</code> measured <code>1.005</code>), whereas dual-anchor forcing caps drift at <strong><code>0.044</code></strong> (measured <code>0.045</code>)—a <strong><code>22.2×</code></strong> reduction.</p>
 <figure id="fig-164" class="book-figure"><a class="figure-original" href="../figures_en/fig164_ch18_avatar_drift_and_paradigms.png" title="Open full-size figure"><img loading="lazy" alt="Figure 164: 60-second open-loop autoregressive avatar drift divergence versus dual-anchor temporal forcing steady-state convergence and latency-expressiveness trade-off across three rendering paradigms" src="../figures_en/fig164_ch18_avatar_drift_and_paradigms.png" /></a><figcaption>Figure 164: 60-second open-loop autoregressive avatar drift divergence versus dual-anchor temporal forcing steady-state convergence and latency-expressiveness trade-off across three rendering paradigms</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-164">Figure 164</a></strong> plots 60-second linear variance blowup against steady-state convergence ($\alpha = 0.15$ cuts RMSE by <code>20.4×</code>) alongside the latency-expressiveness frontier on the right. Specifically, panel <code>(b)</code> maps four representative reference systems across the spectrum: offline pixel DiT models cluster on the right for cinematic full-body motion and lighting, including <code>Hallo3</code> (~<code>1,800 ms</code>), <code>Sonic</code> (~<code>2,400 ms</code>), and <code>OmniHuman-1.5</code> (~<code>3,400 ms</code>). Mid-tier streaming diffusion includes the <code>40 FPS</code> facial-streaming prototype <code>VASA-1</code> (~<code>170 ms</code>) alongside <code>500 ms</code>-class duplex stacks, whereas 3DGS and implicit-keypoint pipelines sit on the far left inside the <code>40 ms</code> EBU R37 green band. During large head turns or abrupt lighting shifts, overly rigid static anchors can cause facial ghosting—refresh local keyframe anchors on demand.</p>
-<h4 id="h4-case-09-act-ii-one-second-talking-av">Case-09 Act II: One-Second Talking-Avatar Frame-by-Frame Trace &amp; Four-Clip Audition</h4>
+<h4 id="h4-case-09-part-i-one-second-talking-av">Case-09 Part I: One-Second Talking-Avatar Frame-by-Frame Trace &amp; Four-Clip Audition</h4>
 <p>Continuing our real-time embodied <strong>Case-09</strong> scenario, the system must play a <code>1.0 s</code> spoken answer across <code>t = 0–1,000 ms</code> while driving synchronized lip motion under our unified convention $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$, checked strictly against <strong>ITU-R BT.1359 <code>[-125, +45] ms</code></strong> and <strong>EBU R37 <code>[-60, +40] ms</code></strong>. Assuming first TTS audio arrives at <code>t = 140 ms</code>, the table below traces <code>2-D</code> pixel video diffusion (<code>&gt; 350 ms</code> chunk render, taken as <code>380 ms</code>) against <code>3DGS / Blendshape 90 Hz</code> (<code>11.1 ms/frame</code>, <code>&lt; 45 ms</code> total render, taken as <code>28 ms</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Wall Clock / Route A: 2-D Diffusion (380 ms render, unheld audio))"><table>
 <thead>
@@ -855,7 +855,7 @@ $$</p>
 </tbody>
 </table></div>
 </blockquote>
-<h4 id="h4-case-09-act-iii-1-500-ms-robot-arm-e">Case-09 Act III: 1,500 ms Robot-Arm E-Stop Hand-Calculation Timeline &amp; Three-Clip Audition</h4>
+<h4 id="h4-case-09-part-ii-1-500-ms-robot-arm-e">Case-09 Part II: 1,500 ms Robot-Arm E-Stop Hand-Calculation Timeline &amp; Three-Clip Audition</h4>
 <p>Closing <strong>Case-09</strong> on the factory floor, a collaborative robot arm cruises toward an operator at $v_0 = \mathbf{1.0\ \mathrm{m/s}}$ with maximum braking deceleration $a_{\mathrm{brake}} = \mathbf{2.0\ \mathrm{m/s^2}}$ and a <strong><code>40.0 cm</code></strong> safety clearance red line. The mechanical deceleration distance is fixed at $d_{\mathrm{decel}} = v_0^2 / (2 a_{\mathrm{brake}}) = 1.0^2 / 4.0 = \mathbf{25.0\ \mathrm{cm}}$ (<code>500 ms</code> braking). Across <code>0–1,500 ms</code>, compare a local hardware E-stop bypass (<code>35 ms</code> total trigger) against cloud semantic routing plus action-chunk blocking (<code>730 ms</code> total trigger):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Time Window / Plan A: Local Hardware E-Stop Bypass (35 ms trigger))"><table>
 <thead>
@@ -944,12 +944,12 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E19-01–E19-12, 12 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E19-01–E19-12, 12 Exercises, including CAP-19)</h3>
 <blockquote>
-<p>To keep the main text focused on core principles without inline solution spoilers, all <strong>12 zero-GPU exercises (<code>E19-01–E19-12</code>)</strong> live in Volume III.</p>
+<p>To keep the main text focused on core principles without inline solution spoilers, all <strong>12 zero-GPU exercises (<code>E19-01–E19-12</code>)</strong> and the standalone system design capstone <strong><code>CAP-19</code></strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible Failure Micro-Toy (Cross-Chapter Reused <code>toy12</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 12</code> (supports <code>--in your_voice.wav</code>). Note that passing <code>--student</code> checks Chapter 16's <code>E16-02</code> audio SNR stub; for this chapter's <code>120 ms</code> A/V desync and E-stop experiments, audition the 7 WAV clips above, open <code>Sim-16</code>, and run <code>check ch19</code> below.</li>
-<li><strong>Open Full Workbook &amp; Solutions</strong>: <a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA Workbook (12 exercises + CAP-19)</a></li>
+<li><strong>Open Full Workbook &amp; Solutions</strong>: <a href="ex19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA Workbook (12 exercises, including CAP-19)</a> · <a href="ex19_embodied-av-avatars-gui-agents.html#cap-19">CAP-19 System Design Capstone</a></li>
 <li><strong>Auto-Grade Student Fill-Ins</strong>: <code>.venv/bin/python scripts/omni_lab.py check E19-01</code> or <code>check ch19</code></li>
 </ul>
 </blockquote>
@@ -963,7 +963,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_spatial-array-enhancement-bridge.html">← Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

@@ -255,6 +255,8 @@ Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \
 
 #### CAP-15 `[System Design · Capstone]`: Anti-Contamination, Bias-Resistant & Four-Layer Licensed Audio Evaluation Platform
 
+> **Back to Core Theory**: Review [Chapter 15 §15.2 Evaluation Red Lines](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-2) and [§15.5 Four-Layer License Auditing & Pareto Selection](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-5) before completing the architecture trade-offs and sizing budget.
+
 **Engineering Scenario**: Architect an automated release-evaluation and model-selection gate for a commercial speech and omni organization shipping three product lines—**multilingual enterprise meeting ASR**, **commercial zero-shot dubbing TTS**, and a **real-time full-duplex support agent**. Your platform must form an auditable loop from dataset admission and hybrid human-plus-auto judging through four-layer license CI scanning to 3D Pareto selection.
 
 **Required Deliverables**:
@@ -279,5 +281,15 @@ Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \
 - **Self-assessment bands**: `90–100` ready to ship; `75–89` tighten statistical power floors or transitive L1–L4 dependency tracing; `< 75` review [Chapter 15 §15.2–§15.7](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-2) and run `omni_lab.py toy 14` to reproduce each evaluation trap.
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Hold the Four Evaluation Red Lines & Eight-Element Protocol**: Never stitch absolute MOS across panels (use same-panel CMOS/MUSHRA with 95% CI); never treat UTMOS, `SIM-r`, or single-order LLM judges as ground truth; never substitute sliding-window width for hop-normalized `RTF_hop`; and never let bare WER hide quantized emotion or sibilant loss.
+> 2. **Verify Metric Math Before Signing Off**: Lock bilateral idempotent normalization, code-switched MER, and Paired Bootstrap for ASR; report `cpWER/tcpWER` on meetings; use `SIM-o` across cloning models; and extrapolate $\mathrm{FAD}_\infty$ via $1/n$ regression to remove small-sample variance tax.
+> 3. **Run Four-Layer Fail-Closed License Veto Before Pareto Selection**: Audit `L1 code × L2 weights × L3 data lineage × L4 hidden dependencies` for every component (block on unknown provenance), eliminate infeasible candidates on hard constraints, and select on the non-dominated 3D Pareto frontier rather than ad-hoc linear weights.
+>
+> **Next Chapter Navigation**: Passing accuracy and license gates still leaves one final release boundary—**voice deepfake fraud, speaker-biometric privacy violations, acoustic prompt injection, and regulatory watermarking compliance (`GB 45438-2025` and EU AI Act Art. 50)**. Proceed to **[Chapter 16: Audio Safety Jailbreaks, Partial Forgery Localization, Neural Watermarking & Privacy Governance](../chapters_en/16_safety-watermarking-privacy.md)** to close the last production moat.
 
 ---

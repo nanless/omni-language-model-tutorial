@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9e5948999d0d">
+<meta name="tutorial-source-digest" content="fe964afe0568">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -94,7 +94,7 @@ window.MathJax = {
 <li><a href="#sec-5-5">5.5 Failure-Mode Summary, Reward Interface (Zero RL Derivation) &amp; Workbook</a></li>
 <li><a href="#sec-5-5-1">5.5.1 Four-Dimensional Reward Interface for Upstream RL &amp; Flow Post-Training</a></li>
 <li><a href="#sec-5-5-2">5.5.2 Chapter-Wide Falsifiable Failure-Boundary Matrix</a></li>
-<li><a href="#h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E05-01 – E05-18, 18 Exercises)</a></li>
+<li><a href="#h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E05-01 – E05-18, 18 Exercises, including CAP-05)</a></li>
 <li><a href="#h2-further-reading-core-references">Further Reading &amp; Core References</a></li>
 </ul>
 </li>
@@ -338,7 +338,7 @@ $$</p>
 <p><strong>Three-Track Non-Autoregressive 1-2-1 Architecture Dissection</strong>:</p>
 <ul>
 <li><strong>One evolutionary thread</strong>: All three tracks discard brittle external phoneme-duration aligners and synthesize full utterances in parallel across continuous spectrograms, discrete codes, or lightweight feed-forward features.</li>
-<li><strong>Two decisive contrasts</strong>: First, <strong>continuous straight flows (<code>F5-TTS</code>) vs. discrete cosine unmasking (<code>MaskGCT</code>)</strong>. <code>F5-TTS</code> pads text to acoustic frame length with <code>&lt;filler&gt;</code> tokens, refines text via ConvNeXt V2, integrates a masked DiT with OT-CFM + Sway Sampling + Dual-CFG (32 NFE default), and vocodes with Vocos. <code>MaskGCT</code> stays fully discrete, unmasking Stage 1 (text to semantic codes) and Stage 2 (semantic to acoustic codes) over cosine rounds with complete immunity to AR exposure bias. Second, <strong>few-step distillation (<code>ZipVoice-Distill</code>) vs. diffusion-free feed-forward (<code>Kokoro-82M</code>)</strong>. Under tight edge budgets, <code>ZipVoice-Distill</code> compresses flow matching to 4 NFE via mean-velocity distillation (<code>23.8×</code> speedup), while <code>Kokoro-82M</code> (Apache-2.0) follows StyleTTS to skip ODE iterations altogether and run well faster than real time on CPU alone.</li>
+<li><strong>Two decisive contrasts</strong>: First, <strong>continuous straight flows (<code>F5-TTS</code>) vs. discrete cosine unmasking (<code>MaskGCT</code>)</strong>. <code>F5-TTS</code> pads text to acoustic frame length with <code>&lt;filler&gt;</code> tokens, refines text via ConvNeXt V2, integrates a masked DiT with OT-CFM + Sway Sampling + Dual-CFG (32 NFE default), and vocodes with Vocos. <code>MaskGCT</code> stays fully discrete, unmasking Stage 1 (text to semantic codes) and Stage 2 (semantic to acoustic codes) over cosine rounds with complete immunity to AR exposure bias. Second, <strong>few-step distillation (<code>ZipVoice-Distill</code>) vs. diffusion-free feed-forward (<code>Kokoro-82M</code>)</strong>. Under tight edge budgets, <code>ZipVoice-Distill</code> compresses flow matching to 4 NFE via mean-velocity distillation (<code>23.7×</code> speedup), while <code>Kokoro-82M</code> (Apache-2.0) follows StyleTTS to skip ODE iterations altogether and run well faster than real time on CPU alone.</li>
 <li><strong>One selection boundary</strong>: Choose <code>F5-TTS</code>, <code>MaskGCT</code>, or <code>LongCat-AudioDiT2</code> for expressive offline zero-shot cloning; choose <code>ZipVoice-Distill</code> (4 NFE) or <code>Kokoro-82M</code> (ODE-free, Apache-2.0) for low-latency CPU or edge commercial baselines.</li>
 </ul>
 <p>Recent NAR and edge TTS advances follow three tracks: few-step distillation, aligner-free infilling, and sub-15 MB on-device synthesis (full lineage and four-layer licenses in <a href="../site_en/ecosystem.html#tab-repos"><code>ecosystem.html#tab-repos</code></a>):</p>
@@ -763,12 +763,12 @@ $$</p>
 <p><strong>Omni-Mini Zero-GPU Station 4 / 9 (Day 6 · Single-Stream Speaking Loop)</strong>: Continuing from <a href="04_asr-translation-speaker.html#omni-mini-3">Chapter 4 Station 3</a>, inspect OT-CFM and CFG overshoot in <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a>, then run <code>python3 -m codes.chapters.ch06.chapter06_experiments --exercise E05-07</code> and <code>--mode student --check-student</code> to finish <code>codes/chapters/ch06/student/stubs.py</code>. Next stop: <a href="06_multistream-omni-architectures.html#omni-mini-5">Chapter 6 Station 5</a>.</p>
 <p><strong>Baton Pass (<code>Ch 5 → Ch 6</code>)</strong>: You have now closed the loop on single-stream listening (Chapter 4) and single-stream speaking (Chapter 5), complete with startup budgets and prosody guardrails. Packing listening, speaking, and vision into a single omni-modal brain immediately hits three new walls: multi-codebook scheduling, vocabulary probability contention, and long-dialogue KV-cache explosion. <a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a> opens with the first-principles showdown between native early fusion and adapter bridging, then dissects Thinker–Talker decoupling, 3D TMRoPE clocks, and constant-memory linear recurrence.</p>
 </blockquote>
-<h3 id="h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E05-01 – E05-18, 18 Exercises)</h3>
+<h3 id="h3-hands-on-micro-toy-standalone-workbo">Hands-On Micro-Toy &amp; Standalone Workbook (E05-01 – E05-18, 18 Exercises, including CAP-05)</h3>
 <blockquote>
-<p>To keep the main text focused on core principles without spoiling answers inline, all <strong>18 zero-GPU exercises (<code>E05-01 – E05-18</code>)</strong> live in Volume III.</p>
+<p>To keep the main text focused on core principles without spoiling answers inline, all <strong>18 zero-GPU exercises (<code>E05-01 – E05-18</code>)</strong> and the standalone system design capstone <strong><code>CAP-05</code></strong> live in Volume III.</p>
 <ul>
 <li><strong>10-Second Audible-Collapse Micro-Toy (<code>toy05</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 05</code> to audition OT-CFM CFG clipping firsthand (supports <code>--in your_voice.wav</code>; <code>--student</code> maps to and checks the dual-condition CFG velocity stub in <a href="ex08_music-sfx-av-generation.html#e08-05">Chapter 8 <code>E08-05</code></a>).</li>
-<li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching &amp; Conversational Synthesis Workbook (18 exercises)</a></li>
+<li><strong>Open full workbook &amp; step-by-step solutions</strong>: <a href="ex05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching &amp; Conversational Synthesis Workbook (18 exercises, including CAP-05)</a> · <a href="ex05_tts-speech-generation.html#cap-05">CAP-05 System Design Capstone</a></li>
 <li><strong>Check student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E05-01</code> or <code>check ch05</code></li>
 </ul>
 </blockquote>
@@ -783,7 +783,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_asr-translation-speaker.html">← Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
     </footer>
   </main>
   </div>

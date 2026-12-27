@@ -247,3 +247,13 @@ The first four stages yield $(R_1,S_1)=(7,1) \to (10,2) \to (24,8) \to (144,64)$
 </details>
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Physical Floor of Audio Digitization**: Sample above twice the highest signal frequency to prevent high-frequency aliasing foldback (Eq. `0-1`); each extra quantization bit reliably gains `6.02 dB` of SNR (Eq. `0-2`), and decibels must always return to the linear power domain before averaging.
+> 2. **Sequence Compression & Causality Floor**: Log-Mel spectrograms discard phase and compress frequency bands (Eq. `0-9`), forming an irreversible one-way map; streaming convolutions left-pad only, and causal attention adds $-\infty$ before Softmax to mask future steps (Eqs. `0-10`, `0-11`), because a wide historical receptive field never requires future lookahead latency.
+> 3. **Two Levers for Long-Audio VRAM Savings**: Lowering the frame rate together with Grouped-Query Attention (GQA) cuts one-hour KV cache VRAM by `16×`; 1-D Rotary Position Embedding (RoPE) makes attention dot products depend solely on relative distance $n - m$ (Eq. `0-12`).
+>
+> **Next Chapter Navigation**: Carry these three mathematical rulers into **[Chapter 1: From Waveforms to Omni-Modal Intelligence](../chapters_en/01_problem-definition.md)** to distinguish the five speech system classes at a glance and quantify the 6,000× rate mismatch, six architectural paradigms, and the Voice Tax.

@@ -493,12 +493,12 @@ $$
 | **5. 分布与盲测** | `fadtk` **$\mathrm{FAD}_\infty$** + 95% CI 样本量校验 | 40 样本 FAD 正偏 `>200%`、600 场区间重叠瞎排榜 | 多档 $1/n$ 外推报 $R^2$；辨 20 Elo 备足 `~1,160` 场 |
 | **6. 法律与选型** | 四层许可 $R_{\mathrm{sys}}$ + 三维帕累托前沿 $\mathcal{P}^*$ | 只看 MIT 壳子漏 NC 语料、单轴排名漏三维权衡 | 先四层 Fail-Closed 闸门，再按三维角点定范式 |
 
-### 配套动手微玩具与独立习题册（E15-01 ～ E15-16，共 16 题）
+### 配套动手微玩具与独立习题册（E15-01 ～ E15-16，共 16 题，含 CAP-15）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **16 道零 GPU 分阶练习（E15-01 ～ E15-16）**收录于《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **16 道零 GPU 分阶练习（E15-01 ～ E15-16）**及独立系统设计大题 **`CAP-15`** 收录于《卷三》配套习题册。
 >
 - **10 秒评测陷阱微玩具（`toy14`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 14`，亲手复现并拆除本章三大评测暗雷——单边归一化幽灵 WER、静音复读突破 `100%` 上界与 `SIM-r` 染色反转（绑定 `E15-01` / `ch14::todo_e14_01_levenshtein_wer_cer`，支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
-- **打开本章完整习题与分步解析**：[第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 配套习题册（16 题）](../exercises/ex15_evaluation-benchmarks-selection.md)
+- **打开本章完整习题与分步解析**：[第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 配套习题册（16 题 + CAP-15）](../exercises/ex15_evaluation-benchmarks-selection.md) ｜ 直达 [CAP-15 系统设计大题](../exercises/ex15_evaluation-benchmarks-selection.md#cap-15)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E15-01` 或 `check ch15`
 
 > **本章 3 句接力棒**
