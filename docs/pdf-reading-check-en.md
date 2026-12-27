@@ -22,16 +22,16 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 All six PDF/UA volumes use the `2026-12-25` edition cutoff and build date. Two default compatible main files ([`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) and [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)) are emitted alongside the series and are byte-identical to their respective Volume I files.
 
 - **Chinese three-volume total**: **901 pages** · `42.31 MiB` · `735` bookmarks · `8,005` `/Formula` nodes · `min_CTM=0.7500` across all volumes
-- **English three-volume total**: **936 pages** · `36.78 MiB` · `735` bookmarks · `8,170` `/Formula` nodes · `min_CTM=0.7500` across all volumes
+- **English three-volume total**: **936 pages** · `36.79 MiB` · `735` bookmarks · `8,170` `/Formula` nodes · `min_CTM=0.7500` across all volumes
 
 | Language & Volume | Output Path | Pages | Size | Bookmarks | `/Formula` | `min_CTM` | `/SourceDigest` | SHA-256 (verified baseline) |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | Chinese Vol. I (byte-identical to `dist/omni-lm-tutorial.pdf`) | [`dist/omni-lm-tutorial-vol1.pdf`](../dist/omni-lm-tutorial-vol1.pdf) | **406** | `24.65 MiB` | `427` | `3,517` | `0.7500` | `835da572d623` | `f44d26889f8cac09e66b9a2fe54adf04945a68e60c2c215e4ba47afdace10a20` |
-| Chinese Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **219** | `9.06 MiB` | `232` | `973` | `0.7500` | `bb04bd3eb6a2` | `ce428afbb9050d1f669da06bf9ae8ec03f994d00f61161641c772b580e4d7513` |
-| Chinese Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **276** | `8.60 MiB` | `76` | `3,515` | `0.7500` | `1348cacf8b23` | `68726155907db4c9ec6b435cf1a2ec329a058fe1d55cb684958f40e21421cb30` |
+| Chinese Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **219** | `9.06 MiB` | `232` | `973` | `0.7500` | `22472c394bd5` | `4cadc5b143a980589938ca0afa53d0020001e25ff5898b71a5ec10de087fcc59` |
+| Chinese Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **276** | `8.60 MiB` | `76` | `3,515` | `0.7500` | `b37f37413eef` | `4031c2360d09fbc6c200f7d100c8a76f88be6da14e17c991f3691617c8604d7e` |
 | English Vol. I (byte-identical to `dist/omni-lm-tutorial-en.pdf`) | [`dist/omni-lm-tutorial-en-vol1.pdf`](../dist/omni-lm-tutorial-en-vol1.pdf) | **438** | `21.75 MiB` | `427` | `3,733` | `0.7500` | `6e2032f16a11` | `7ad0a4ac26bfba9f8122c80933b3ded11fdf4f201a05728662d5c898a394464b` |
-| English Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **226** | `7.57 MiB` | `232` | `939` | `0.7500` | `49b8ed8e0b55` | `fa37ce25da35bb9269b6fc6332627e26c3c6bd0d4c83572d17b285557117e3c0` |
-| English Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **270** | `7.47 MiB` | `76` | `3,498` | `0.7500` | `7deefc742ff6` | `47d5e4b9ac618b9d046239ff07bc2205c1461d2c82c4668dcb6db4524e2886a0` |
+| English Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **226** | `7.57 MiB` | `232` | `939` | `0.7500` | `c9c654edbabb` | `2ad1bb4d6605566b2de182814739a434f6599e8eec4ea0799389f094ee087ce8` |
+| English Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **272** | `7.47 MiB` | `76` | `3,498` | `0.7500` | `8c2ed5e7b63e` | `64836b75a5f4a2ec31cf7ed2b7b1b11ececdf58c756bafc001b15e1fcfabb3d8` |
 
 > **Digest note**: `/SourceDigest` identifies the build inputs, and SHA-256 verifies downloaded bytes. After any final rebuild following manuscript edits, record the exact digests measured on the release commit.
 

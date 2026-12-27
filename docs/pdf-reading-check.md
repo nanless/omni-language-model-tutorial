@@ -22,16 +22,16 @@
 本套三卷精装出版物信息截止与构建日期均为 `2026-12-25`，共交付 **6 册分卷正式 PDF/UA**，并同步生成 **2 份默认兼容主册**（[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) 与 [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)），与各自语种的卷一逐字节一致。
 
 - **中文三卷合计**：**901 页** · `42.31 MiB` · `735` 书签 · `8,005` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
-- **英文三卷合计**：**936 页** · `36.78 MiB` · `735` 书签 · `8,170` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
+- **英文三卷合计**：**936 页** · `36.79 MiB` · `735` 书签 · `8,170` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
 
 | 语种与分卷 | 文件路径 | 页数 | 体积 | 书签 | `/Formula` | `min_CTM` | `/SourceDigest` | SHA-256（当前已验基线） |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | 中文卷一（同默认兼容主册 `dist/omni-lm-tutorial.pdf`） | [`dist/omni-lm-tutorial-vol1.pdf`](../dist/omni-lm-tutorial-vol1.pdf) | **406** | `24.65 MiB` | `427` | `3,517` | `0.7500` | `835da572d623` | `f44d26889f8cac09e66b9a2fe54adf04945a68e60c2c215e4ba47afdace10a20` |
-| 中文卷二（前沿与源码手册） | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **219** | `9.06 MiB` | `232` | `973` | `0.7500` | `bb04bd3eb6a2` | `ce428afbb9050d1f669da06bf9ae8ec03f994d00f61161641c772b580e4d7513` |
-| 中文卷三（习题与速查参考） | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **276** | `8.60 MiB` | `76` | `3,515` | `0.7500` | `1348cacf8b23` | `68726155907db4c9ec6b435cf1a2ec329a058fe1d55cb684958f40e21421cb30` |
+| 中文卷二（前沿与源码手册） | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **219** | `9.06 MiB` | `232` | `973` | `0.7500` | `22472c394bd5` | `4cadc5b143a980589938ca0afa53d0020001e25ff5898b71a5ec10de087fcc59` |
+| 中文卷三（习题与速查参考） | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **276** | `8.60 MiB` | `76` | `3,515` | `0.7500` | `b37f37413eef` | `4031c2360d09fbc6c200f7d100c8a76f88be6da14e17c991f3691617c8604d7e` |
 | 英文卷一（同默认兼容主册 `dist/omni-lm-tutorial-en.pdf`） | [`dist/omni-lm-tutorial-en-vol1.pdf`](../dist/omni-lm-tutorial-en-vol1.pdf) | **438** | `21.75 MiB` | `427` | `3,733` | `0.7500` | `6e2032f16a11` | `7ad0a4ac26bfba9f8122c80933b3ded11fdf4f201a05728662d5c898a394464b` |
-| 英文卷二（Frontiers & Handbooks） | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **226** | `7.57 MiB` | `232` | `939` | `0.7500` | `49b8ed8e0b55` | `fa37ce25da35bb9269b6fc6332627e26c3c6bd0d4c83572d17b285557117e3c0` |
-| 英文卷三（Workbook & Reference） | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **270** | `7.47 MiB` | `76` | `3,498` | `0.7500` | `7deefc742ff6` | `47d5e4b9ac618b9d046239ff07bc2205c1461d2c82c4668dcb6db4524e2886a0` |
+| 英文卷二（Frontiers & Handbooks） | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **226** | `7.57 MiB` | `232` | `939` | `0.7500` | `c9c654edbabb` | `2ad1bb4d6605566b2de182814739a434f6599e8eec4ea0799389f094ee087ce8` |
+| 英文卷三（Workbook & Reference） | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **272** | `7.47 MiB` | `76` | `3,498` | `0.7500` | `8c2ed5e7b63e` | `64836b75a5f4a2ec31cf7ed2b7b1b11ececdf58c756bafc001b15e1fcfabb3d8` |
 
 > **指纹更新说明**：`/SourceDigest` 用于核对输入源，SHA-256 用于核对下载字节。源码调整后执行终编重出 6 册 PDF 时，以当前发布提交的实测指纹为准。
 

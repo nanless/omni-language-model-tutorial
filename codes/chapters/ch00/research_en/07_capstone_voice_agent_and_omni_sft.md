@@ -5,7 +5,7 @@
 > **Beginner Four-Question Orientation Card**
 >
 > - **When to read**: Read this once you grasp core chapters and want to wire codecs, full-duplex dialogue, bilingual SFT, streaming serving, and watermarking into testable code.
-> - **What you gain**: Run four real, importable repositories under [`workshops/`](../../../../workshops/README.md), passing all 17 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.
+> - **What you gain**: Run four real, importable repositories under [`workshops/`](../../../../workshops/README.md), passing all 20 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.
 > - **10-minute minimal path**: No GPU or cloud API key needed. Run `.venv/bin/python -m unittest discover -s workshops -v`, then execute all four `--mode cpu-offline` runners from §1.3.
 > - **What to skip first**: If you only need one low-level module or training flag, read `HB-01`–`HB-06` first and return here for end-to-end integration.
 
@@ -55,7 +55,7 @@ The four workshops chain **full-duplex dialogue → acoustic & Four-Red-Lines CI
 
 | Stage | Hardware & Time | Commands & Actions | Quantitative Pass Gate |
 | :--- | :--- | :--- | :--- |
-| **Stage A · Offline CPU Loop** | Laptop CPU, `< 5 min` | Run full unit tests + all 4 `--mode cpu-offline` scripts | All 17 smoke tests pass (`< 5 s`); all 4 report `overall_passed = true` |
+| **Stage A · Offline CPU Loop** | Laptop CPU, `< 5 min` | Run full unit tests + all 4 `--mode cpu-offline` scripts | All 20 smoke tests pass (`< 5 s`); all 4 report `overall_passed = true` |
 | **Stage B · Fail-Closed Drills** | Laptop CPU, `15–30 min` | Trigger WS 1 high echo, WS 2 INT4+NC taint, WS 3 0% replay & missing shard, WS 4 overspeed E-stop | Every fault probe blocks fail-closed and writes `300–400 ms` grey-zone JSON |
 | **Stage C · Loopback & Single GPU** | Headset / `1×24 GiB` GPU | Run WS 1 loopback MCP & local stack; run WS 3 Stage 1/2 YAMLs and shard stitcher | Live stereo `ERLE >= 20 dB`; Stage 2 loads Stage 1 `checkpoint-best`; text drop `<= 1.5 pp` |
 | **Stage D · Production Sign-Off** | Single-GPU FP8 / Edge | Serve `vllm serve --omni` and probe with WS 4 `--mode vllm-probe` & `--mode onnx-edge` | `RTF_hop < 0.70`, `TTFA p95 <= 400 ms`, all 5 gates green, untested tiers `"unverified"` |
@@ -63,7 +63,7 @@ The four workshops chain **full-duplex dialogue → acoustic & Four-Red-Lines CI
 Run Stage A from the repository root:
 
 ```bash
-# Run all 17 smoke tests across all 4 workshops (root .venv uses unittest; pytest works in isolated envs)
+# Run all 20 smoke tests across all 4 workshops (root .venv uses unittest; pytest works in isolated envs)
 .venv/bin/python -m unittest discover -s workshops -v
 
 # Execute all 4 pure-CPU offline end-to-end loops (< 5 s total against real bundled WAVs)

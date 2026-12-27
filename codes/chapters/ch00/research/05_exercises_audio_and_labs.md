@@ -24,7 +24,7 @@
 1. **第 0～5 分钟（10 秒体检 + 首套微玩具）**：执行 `.venv/bin/python scripts/omni_lab.py doctor` 检查环境与母源音频，再跑 `.venv/bin/python scripts/omni_lab.py toy 02` 亲耳对比 RVQ `Q=1` 金属电音与 `Q=4` 清晰人声。
 2. **第 5～15 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”。
 3. **第 15～25 分钟（学生填坑 + 单题 `--trace`）**：执行 `omni_lab.py toy 06 --student` 定位 `stubs.py` 填空题，补全后跑 `omni_lab.py check E06-02` 与 `omni_lab.py run E11-01 --trace`。
-4. **第 25～30 分钟（端到端实战营冒烟）**：执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 在 5 秒内验通 `workshops/01..04/` 全套 17 项工程冒烟测试。
+4. **第 25～30 分钟（端到端实战营冒烟）**：执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 在 5 秒内验通 `workshops/01..04/` 全套 20 项工程冒烟测试。
 
 ### 1.2 统一零 GPU 运行器 CLI 速查卡（`omni-lab`）
 

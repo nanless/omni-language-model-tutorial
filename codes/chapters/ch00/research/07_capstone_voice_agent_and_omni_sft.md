@@ -5,7 +5,7 @@
 > **初学者四问导读卡**
 >
 > - **什么时候看这篇**：已掌握全书基础原理，准备把语音编解码、全双工交互、双语微调、流式部署与安全水印串成可测试工程闭环时看这篇。
-> - **看完能解决什么**：直接上手仓库顶层 [`workshops/`](../../../../workshops/README.md) 的 4 套真实可导入代码库，先在纯 CPU 根 `.venv` 里 3 秒跑通全套 17 项单测与 4 营离线自检，再按需升级至单卡或多卡生产部署。
+> - **看完能解决什么**：直接上手仓库顶层 [`workshops/`](../../../../workshops/README.md) 的 4 套真实可导入代码库，先在纯 CPU 根 `.venv` 里 3 秒跑通全套 20 项单测与 4 营离线自检，再按需升级至单卡或多卡生产部署。
 > - **10 分钟最小跑通路径**：无需 GPU 或云端 API Key，在仓库根目录先执行 `.venv/bin/python -m unittest discover -s workshops -v`，再按第 2 节依次运行 4 营 `--mode cpu-offline` 命令行。
 > - **什么情况可以先跳过**：若仅需查阅单一底层模块的源码或训练参数，可先阅读 `HB-01`～`HB-06`，等做整机系统集成与上线验收时再回到本总控手册。
 
@@ -55,7 +55,7 @@
 
 | 阶段 | 硬件与耗时 | 必跑命令与动作 | 量化通关判据（PASS Checkpoint） |
 | :--- | :--- | :--- | :--- |
-| **Stage A · 零费用离线闭环** | 笔记本 CPU，`< 5 min` | 运行全量单测 + 4 营 `--mode cpu-offline` | 17 项冒烟测试全绿（总耗时 `< 5 s`），4 营 `overall_passed = true` |
+| **Stage A · 零费用离线闭环** | 笔记本 CPU，`< 5 min` | 运行全量单测 + 4 营 `--mode cpu-offline` | 20 项冒烟测试全绿（总耗时 `< 5 s`），4 营 `overall_passed = true` |
 | **Stage B · 红灯反证演练** | 笔记本 CPU，`15–30 min` | 检查营 1 高回声残余、营 2 INT4+NC 污染、营 3 0% 回放遗忘与缺分片、营 4 高速急停 | 所有故障探针均触发 fail-closed 拦截，并落盘 `300～400 ms` 灰区 JSON |
 | **Stage C · 本地环回与单卡联调** | 耳机 / `1×24 GiB` GPU | 启动营 1 独立 MCP 与本地语音栈；按营 3 两份 YAML 执行 Stage 1/2 微调与分片回拼 | 实机双声道 `ERLE >= 20 dB`；Stage 2 正确加载 Stage 1 `checkpoint-best` 且文本退化 `<= 1.5 pp` |
 | **Stage D · 生产量化与安全签收** | 单卡 FP8 / 端侧设备 | 跑 `vllm serve --omni` 并以营 4 `--mode vllm-probe` 与 `--mode onnx-edge` 巡检 | `RTF_hop < 0.70`、`TTFA p95 <= 400 ms`、四红线与第五门禁全绿、未测项标 `"unverified"` |
@@ -63,7 +63,7 @@
 在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合两座离线浏览器实验台建立直觉：
 
 ```bash
-# 运行全部 4 营 17 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
+# 运行全部 4 营 20 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
 .venv/bin/python -m unittest discover -s workshops -v
 
 # 依次执行 4 营纯 CPU 离线端到端闭环（总耗时 < 5 s，自动读取随仓真实 WAV）

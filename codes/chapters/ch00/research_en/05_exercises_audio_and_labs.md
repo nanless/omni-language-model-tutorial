@@ -24,7 +24,7 @@ Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"**
 1. **Minutes 0–5 (10 s check + first micro-toy)**: Run `.venv/bin/python scripts/omni_lab.py doctor` to verify Python/NumPy and audio masters, then run `.venv/bin/python scripts/omni_lab.py toy 02` to compare metallic `Q=1` RVQ against clean `Q=4`.
 2. **Minutes 5–15 (Two zero-install browser labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1→8`, and toggle the Mandarin four-tone counterexample. Next open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling.
 3. **Minutes 15–25 (Student fill-ins + `--trace`)**: Run `omni_lab.py toy 06 --student` to locate `stubs.py` exercises, fill them in, and verify with `omni_lab.py check E06-02` and `omni_lab.py run E11-01 --trace --lang en`.
-4. **Minutes 25–30 (End-to-end workshop smoke test)**: Run `.venv/bin/python scripts/omni_lab.py workshop smoke` to pass all 17 engineering smoke tests in `workshops/01..04/` in under 5 seconds.
+4. **Minutes 25–30 (End-to-end workshop smoke test)**: Run `.venv/bin/python scripts/omni_lab.py workshop smoke` to pass all 20 engineering smoke tests in `workshops/01..04/` in under 5 seconds.
 
 ### 1.2 Unified Zero-GPU Runner CLI Card (`omni-lab`)
 

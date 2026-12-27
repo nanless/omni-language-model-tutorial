@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="088fed73a206">
+<meta name="tutorial-source-digest" content="ab39b2483a31">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -164,7 +164,7 @@ window.MathJax = {
 <p><strong>初学者四问导读卡</strong></p>
 <ul>
 <li><strong>什么时候看这篇</strong>：已掌握全书基础原理，准备把语音编解码、全双工交互、双语微调、流式部署与安全水印串成可测试工程闭环时看这篇。</li>
-<li><strong>看完能解决什么</strong>：直接上手仓库顶层 <a href="../../workshops/README.md"><code>workshops/</code></a> 的 4 套真实可导入代码库，先在纯 CPU 根 <code>.venv</code> 里 3 秒跑通全套 17 项单测与 4 营离线自检，再按需升级至单卡或多卡生产部署。</li>
+<li><strong>看完能解决什么</strong>：直接上手仓库顶层 <a href="../../workshops/README.md"><code>workshops/</code></a> 的 4 套真实可导入代码库，先在纯 CPU 根 <code>.venv</code> 里 3 秒跑通全套 20 项单测与 4 营离线自检，再按需升级至单卡或多卡生产部署。</li>
 <li><strong>10 分钟最小跑通路径</strong>：无需 GPU 或云端 API Key，在仓库根目录先执行 <code>.venv/bin/python -m unittest discover -s workshops -v</code>，再按第 2 节依次运行 4 营 <code>--mode cpu-offline</code> 命令行。</li>
 <li><strong>什么情况可以先跳过</strong>：若仅需查阅单一底层模块的源码或训练参数，可先阅读 <code>HB-01</code>～<code>HB-06</code>，等做整机系统集成与上线验收时再回到本总控手册。</li>
 </ul>
@@ -251,7 +251,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Stage A · 零费用离线闭环</strong></td>
 <td style="text-align: left;">笔记本 CPU，<code>&lt; 5 min</code></td>
 <td style="text-align: left;">运行全量单测 + 4 营 <code>--mode cpu-offline</code></td>
-<td style="text-align: left;">17 项冒烟测试全绿（总耗时 <code>&lt; 5 s</code>），4 营 <code>overall_passed = true</code></td>
+<td style="text-align: left;">20 项冒烟测试全绿（总耗时 <code>&lt; 5 s</code>），4 营 <code>overall_passed = true</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Stage B · 红灯反证演练</strong></td>
@@ -274,7 +274,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合两座离线浏览器实验台建立直觉：</p>
-<pre><code class="language-bash"># 运行全部 4 营 17 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
+<pre><code class="language-bash"># 运行全部 4 营 20 项冒烟测试（根 .venv 使用 unittest；已装 pytest 的隔离环境可用 pytest workshops/）
 .venv/bin/python -m unittest discover -s workshops -v
 
 # 依次执行 4 营纯 CPU 离线端到端闭环（总耗时 &lt; 5 s，自动读取随仓真实 WAV）
@@ -616,7 +616,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>088fed73a206</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>ab39b2483a31</code></div>
     </footer>
   </main>
   </div>

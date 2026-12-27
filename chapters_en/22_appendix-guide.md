@@ -41,7 +41,7 @@ Regardless of how underlying legacy package numbers map to chapters, run all stu
 .venv/bin/python scripts/omni_lab.py doctor               # 10 s check of Python/NumPy, master WAVs & 12 micro-toys
 .venv/bin/python scripts/omni_lab.py toy 02               # Run single-file audible collapse toy (01..12; --in WAV / --student)
 .venv/bin/python scripts/omni_lab.py check --progress     # Track student TODO progress (or check E22-09 / ch14)
-.venv/bin/python scripts/omni_lab.py workshop smoke       # Zero-GPU smoke test across all 17 checks in workshops/01..04
+.venv/bin/python scripts/omni_lab.py workshop smoke       # Zero-GPU smoke test across all 20 checks in workshops/01..04
 .venv/bin/python scripts/omni_lab.py run C01 --trace      # Run on-call triage card C01..C08 (or run E22-09 --trace)
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang en # Print blind-listening guide (use `labs` for all 14 browser tools)
 ```

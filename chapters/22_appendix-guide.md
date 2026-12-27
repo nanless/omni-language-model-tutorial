@@ -41,7 +41,7 @@
 .venv/bin/python scripts/omni_lab.py doctor               # 10 秒体检 Python/NumPy、母源 WAV 与 12 套微玩具
 .venv/bin/python scripts/omni_lab.py toy 02               # 运行单文件可听崩塌微玩具（01..12，支持 --in WAV / --student）
 .venv/bin/python scripts/omni_lab.py check --progress     # 核验学生 TODO 填空进度（或 check E22-09 / ch14）
-.venv/bin/python scripts/omni_lab.py workshop smoke       # 零 GPU 运行 workshops/01..04 全部 17 项冒烟测试
+.venv/bin/python scripts/omni_lab.py workshop smoke       # 零 GPU 运行 workshops/01..04 全部 20 项冒烟测试
 .venv/bin/python scripts/omni_lab.py run C01 --trace      # 直跑值班排障卡 C01..C08（或 run E22-09 --trace）
 .venv/bin/python scripts/omni_lab.py audio ch09 --lang zh # 查看指定章节盲听导览（labs 列出 14 枚浏览器工具）
 ```

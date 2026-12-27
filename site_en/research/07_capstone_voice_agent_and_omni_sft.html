@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="316aafe1cdad">
+<meta name="tutorial-source-digest" content="27cc8b883832">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -164,7 +164,7 @@ window.MathJax = {
 <p><strong>Beginner Four-Question Orientation Card</strong></p>
 <ul>
 <li><strong>When to read</strong>: Read this once you grasp core chapters and want to wire codecs, full-duplex dialogue, bilingual SFT, streaming serving, and watermarking into testable code.</li>
-<li><strong>What you gain</strong>: Run four real, importable repositories under <a href="../../workshops/README.md"><code>workshops/</code></a>, passing all 17 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.</li>
+<li><strong>What you gain</strong>: Run four real, importable repositories under <a href="../../workshops/README.md"><code>workshops/</code></a>, passing all 20 unit tests and 4 offline loops in under 5 seconds on a laptop CPU before scaling to GPUs.</li>
 <li><strong>10-minute minimal path</strong>: No GPU or cloud API key needed. Run <code>.venv/bin/python -m unittest discover -s workshops -v</code>, then execute all four <code>--mode cpu-offline</code> runners from §1.3.</li>
 <li><strong>What to skip first</strong>: If you only need one low-level module or training flag, read <code>HB-01</code>–<code>HB-06</code> first and return here for end-to-end integration.</li>
 </ul>
@@ -251,7 +251,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Stage A · Offline CPU Loop</strong></td>
 <td style="text-align: left;">Laptop CPU, <code>&lt; 5 min</code></td>
 <td style="text-align: left;">Run full unit tests + all 4 <code>--mode cpu-offline</code> scripts</td>
-<td style="text-align: left;">All 17 smoke tests pass (<code>&lt; 5 s</code>); all 4 report <code>overall_passed = true</code></td>
+<td style="text-align: left;">All 20 smoke tests pass (<code>&lt; 5 s</code>); all 4 report <code>overall_passed = true</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Stage B · Fail-Closed Drills</strong></td>
@@ -274,7 +274,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>Run Stage A from the repository root:</p>
-<pre><code class="language-bash"># Run all 17 smoke tests across all 4 workshops (root .venv uses unittest; pytest works in isolated envs)
+<pre><code class="language-bash"># Run all 20 smoke tests across all 4 workshops (root .venv uses unittest; pytest works in isolated envs)
 .venv/bin/python -m unittest discover -s workshops -v
 
 # Execute all 4 pure-CPU offline end-to-end loops (&lt; 5 s total against real bundled WAVs)
@@ -616,7 +616,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>316aafe1cdad</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>27cc8b883832</code></div>
     </footer>
   </main>
   </div>

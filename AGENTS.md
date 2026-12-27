@@ -15,7 +15,7 @@
 
 全仓配套交付 **338 道可运行练习**、**12 套 `<120` 行微玩具（`codes/toys/`）**、**4 营零 GPU 实战营（`workshops/01..04/`，20 项冒烟测试）**、**86 套 / 893 项单元测试（`tests/`）**、**443 处正文 `\tag` 编号公式（门禁下限 `min_equations: 420`）**、**45 对章节教学 SVG + 169 对双语编号 PNG**（99 定量 + 70 概念）、**99 份分图 JSON 数值核验报告**，以及 **162 段随仓 WAV**——包含 18 段真实音频母源 `assets/audio/real_voice/downloaded/` `2.22 MiB`、9 段独立 LibriVox 切片 `0.66 MiB`、18 套 112 段共享增益对照 WAV 与 23 段 Audio Pack v2 专有教学 WAV，`assets/audio/v2/MANIFEST_V2.json` 共索引 37 段含 14 段复用真实母源，`assets/audio/audio_peaks.json` 体积 `89.8 KiB`，另列 16 段真实锚点规范。
 
-交互与离线出版物覆盖 **14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器，其中 9 枚含音频/Audio Pack v2 听诊条：Lab 1/3/4/5/6 + Sim-01/02/13/16，全部支持 `?embed=1&tab=<name>`）**、**61 活页/站 + 28 重定向 = 89 HTML** 离线课程站（含 `00_overview.html`、`labs.html`、`ex00..ex22*.html`、6-Tab 生态看板、96 问自然语言搜索与每站 **212 个 `<audio>` 播放器**）、**138 份双语语言栏文档**，以及 2026-12-25 三卷精装双语 PDF/UA-1 出版物。`dist/` 共入库 8 份 PDF（6 册三卷 + 2 份默认兼容主册）：中文三卷合计 `901 页 / 42.31 MiB / 735 书签 / 8,005 公式`，卷一 `dist/omni-lm-tutorial-vol1.pdf` 并同步 `dist/omni-lm-tutorial.pdf` 为 `406 页 / 24.65 MiB`，卷二 `219 页 / 9.06 MiB`，卷三 `276 页 / 8.60 MiB`；英文三卷合计 `936 页 / 36.78 MiB / 735 书签 / 8,170 公式`，卷一 `dist/omni-lm-tutorial-en-vol1.pdf` 并同步 `dist/omni-lm-tutorial-en.pdf` 为 `438 页 / 21.75 MiB`，卷二 `226 页 / 7.57 MiB`，卷三 `272 页 / 7.47 MiB`。
+交互与离线出版物覆盖 **14 枚离线双语交互浏览器工具（6 个综合实验室 + 8 枚章节微模拟器，其中 9 枚含音频/Audio Pack v2 听诊条：Lab 1/3/4/5/6 + Sim-01/02/13/16，全部支持 `?embed=1&tab=<name>`）**、**61 活页/站 + 28 重定向 = 89 HTML** 离线课程站（含 `00_overview.html`、`labs.html`、`ex00..ex22*.html`、6-Tab 生态看板、96 问自然语言搜索与每站 **212 个 `<audio>` 播放器**）、**138 份双语语言栏文档**，以及 2026-12-25 三卷精装双语 PDF/UA-1 出版物。`dist/` 共入库 8 份 PDF（6 册三卷 + 2 份默认兼容主册）：中文三卷合计 `901 页 / 42.31 MiB / 735 书签 / 8,005 公式`，卷一 `dist/omni-lm-tutorial-vol1.pdf` 并同步 `dist/omni-lm-tutorial.pdf` 为 `406 页 / 24.65 MiB`，卷二 `219 页 / 9.06 MiB`，卷三 `276 页 / 8.60 MiB`；英文三卷合计 `936 页 / 36.79 MiB / 735 书签 / 8,170 公式`，卷一 `dist/omni-lm-tutorial-en-vol1.pdf` 并同步 `dist/omni-lm-tutorial-en.pdf` 为 `438 页 / 21.75 MiB`，卷二 `226 页 / 7.57 MiB`，卷三 `272 页 / 7.47 MiB`。
 
 每章正文均同时交付四项内容：
 
@@ -46,7 +46,7 @@
 所有命令均在仓库根目录使用 `.venv`（`pyproject.toml` 核心仅依赖 `numpy>=1.26`、Python `>=3.10`；出版与构建 5 包位于 `.[publish]`）执行：
 
 ```bash
-# 1. 运行一键体检、微玩具、实战营冒烟测试与全量单元测试（86 套 / 893 项 + 4 营 / 17 项）
+# 1. 运行一键体检、微玩具、实战营冒烟测试与全量单元测试（86 套 / 893 项 + 4 营 / 20 项）
 .venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py workshop smoke

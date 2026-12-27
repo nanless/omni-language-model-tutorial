@@ -98,7 +98,7 @@
 | [`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)、[`build_pdf_both.py`](build_pdf_both.py) | 构建中英标签化三卷 A4 出版 PDF：支持 `--volume vol1_core\|vol2_frontiers_handbooks\|vol3_workbook_reference\|all\|legacy` 及默认兼容主册（`dist/` 共入库 8 份 PDF）；本地正式构建用独立双进程并行，`build_pdf_both.py` 限无状态 CI | `dist/combined*.html`（Git 忽略）、`dist/omni-lm-tutorial-vol{1,2,3}.pdf`、`dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`、[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)、[`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
 | [`verify_pdf_math_preflight.py`](verify_pdf_math_preflight.py) | 只读 TeX 语法与本地 MathJax 3.2.2 预检器：在无头 Chrome 打印前拦截双上下标、未登记中文公式标注及 `<merror>` 节点 | 只读预检报告（不写入 `dist/`） |
 | [`pdf_input_identity.py`](pdf_input_identity.py)、[`publication_inputs.py`](publication_inputs.py) | 汇总网页与 PDF 共享输入依赖；在打印前后核对规范 HTML 与源摘要，写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate` 防止源产物漂移 | 供站点、PDF 构建器与门禁导入 |
-| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 当前三卷入库基线（`2026-12-25`）：中文三卷合计 `901 页 / 42.31 MiB`（卷一 `406`、卷二 `219`、卷三 `276`），英文三卷合计 `936 页 / 36.78 MiB`（卷一 `438`、卷二 `226`、卷三 `270`）。完整核对记录见 PDF 阅读清单 |
+| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 当前三卷入库基线（`2026-12-25`）：中文三卷合计 `901 页 / 42.31 MiB`（卷一 `406`、卷二 `219`、卷三 `276`），英文三卷合计 `936 页 / 36.79 MiB`（卷一 `438`、卷二 `226`、卷三 `272`）。完整核对记录见 PDF 阅读清单 |
 | [`compare_pdf_editions.py`](compare_pdf_editions.py) | 对比同一语种两份构建版 PDF 的字节差异与关键阅读性指标，供跨宿主机重印复核 | 输出对比摘要报告 |
 | [`stage_pages.py`](stage_pages.py)、[`release_record.py`](release_record.py) | 按 GitHub Pages 发布口径组装离线站点包并核对站内相对链接，生成不可变发布清单与校验记录 | `_pages/` 暂存包、`release-record.json` |
 | [`evidence_search.py`](evidence_search.py)（配 [`evidence_search.html`](evidence_search.html)） | 将已登记的一手阅读证据索引渲染为离线自包含检索页，由 `stage_pages.py` 打包入 `_pages/`（不由 `build_site*.py` 写入 `site/` 或 `site_en/`） | 供 `stage_pages.py` 打包入 `_pages/` |
@@ -132,7 +132,7 @@
 | [`verify_site_browser.mjs`](verify_site_browser.mjs) | 零第三方依赖真实浏览器 CDP 自动化验收脚本（Node 22+）：验证 `serve_site.py` 的 HTTP `206 Partial Content` / `416` / `403`、零 JS 报错与零外链 CDN、`1440×900` 与 `1280×800` 零横向溢出、SVG 越界/文本重叠、裸露 Markdown/尖括号吞字及搜索弹窗 | `node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html` |
 | [`learning_path.py`](learning_path.py)、[`listening_panel.py`](listening_panel.py) | 独立教学辅助：交互式重演 4 个导学定位案例；准备离线盲听文件夹或分析固定真实母源衍生对照 WAV 实验 | 按需从 CLI 调用 |
 
-[`tests/`](../tests/) 目录下的 **86 个 `test_*.py` 套件（893 项单元测试）**按四层职责划分（另含 [`workshops/`](../workshops/README.md) 4 套 / 17 项实战营冒烟测试）：
+[`tests/`](../tests/) 目录下的 **86 个 `test_*.py` 套件（893 项单元测试）**按四层职责划分（另含 [`workshops/`](../workshops/README.md) 4 套 / 20 项实战营冒烟测试）：
 
 | 测试分层 | 套件数 | 代表文件与覆盖范围 |
 |---|---:|---|
