@@ -15,9 +15,13 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（`[A-一手源码核验]`）
 
 本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线跑通全部 **12 套微玩具**、**338 道练习**、**4 座实战营 `cpu-offline` 闭环**、盲听 **Audio Pack v2 + 112 段受控 WAV**，并在浏览器双击体验 **14 枚离线交互工具**。
+
+<a name="sec-1-1"></a>
 
 ### 1.1 只有 30 分钟？初学者四步起步路线
 
@@ -25,6 +29,8 @@
 2. **第 5～15 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”。
 3. **第 15～25 分钟（学生填坑 + 单题 `--trace`）**：执行 `omni_lab.py toy 06 --student` 定位 `stubs.py` 填空题，补全后跑 `omni_lab.py check E06-02` 与 `omni_lab.py run E11-01 --trace`。
 4. **第 25～30 分钟（端到端实战营冒烟）**：执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 在 5 秒内验通 `workshops/01..04/` 全套 20 项工程冒烟测试。
+
+<a name="sec-1-2"></a>
 
 ### 1.2 统一零 GPU 运行器 CLI 速查卡（`omni-lab`）
 
@@ -57,6 +63,8 @@ pip install -r requirements.txt
 | **`omni_lab.py audio <chID>`** | 运行指定章节音频盲听导览或零写入校验（支持 `--lang zh\|en` / `--check` / `--list-only` / `all`） | `omni_lab.py audio ch09 --lang zh` |
 | **`omni_lab.py list` / `labs`** | 列出全书 26 篇章节映射或全部 14 枚离线交互工具本地访问 URL | `omni_lab.py labs` |
 
+<a name="sec-1-3"></a>
+
 ### 1.3 12 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
 
 [`codes/toys/`](../../../toys/README.md) 收录 **12 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
@@ -76,6 +84,8 @@ pip install -r requirements.txt
 | `11` | `toy11_spatial_comb_se.py` | 第 18 章 | 过度降噪空洞失真 + 2 ms 双麦梳状滤波金属腔 | `E18-12` |
 | `12` | `toy12_watermark_wash.py` | 第 16/19 章 | 扩频波形水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步 | `E16-02` |
 
+<a name="sec-1-4"></a>
+
 ### 1.4 顶层 4 座零 GPU 兼容真实实战营（`workshops/01..04/`）
 
 [`workshops/`](../../../../workshops/README.md) 提供 4 座可导入、可单测、支持纯 CPU 离线闭环（`--mode cpu-offline`）的端到端工程代码库，总控文档见 **[HB-07](07_capstone_voice_agent_and_omni_sft.md)**：
@@ -91,6 +101,8 @@ pip install -r requirements.txt
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. 全书 26 篇主文档 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（`[A-一手源码核验]`）
 
 下表按**现行 26 章正文题号**计数，并同时标注底层兼容代码包路径（`scripts/book_manifest.json` 的 `code_pkg`；推荐直接用 `.venv/bin/python scripts/omni_lab.py run <正文题号>` 避免记忆目录偏移）。第 11 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 `E11-09`～`E11-12`（位于兼容包 `ch09`）。附录 B（第 22 篇）已将正文 12 题（`--exercise E22-01..E22-12`）与 8 张值班排障卡（`--triage-card C01..C08`）独立分轨，均支持单独运行。
@@ -98,6 +110,8 @@ pip install -r requirements.txt
 复现附录 B 正文回滚题 `E22-09` 时，运行 `.venv/bin/python scripts/omni_lab.py run E22-09`，或直连 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09`。对应值班排障卡则运行 `--triage-card C05` 或 `scripts/omni_lab.py run C05`。附录 C（第 23 篇）的 `E23-01`～`E23-06` 对应主键 `23.1`～`23.6`。在仓库根目录运行 `.venv/bin/python scripts/check_exercise_catalog.py` 核对双语映射。
 
 全套套件共包含 **1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器**（合计 **23 套**），底层共享 **36 个唯一实现的纯 NumPy 算法核**（跨章仅引用不重复复制，其中对应第 15～20 章的兼容包 `ch14`–`ch19` 6 个门面模块拆分为 20 个 `<= 570` 行聚焦子模块）。
+
+<a name="sec-2-1"></a>
 
 ### 2.1 导读、数学预备与底层核心架构（第 0～3 章，共 56 题）
 
@@ -109,6 +123,8 @@ pip install -r requirements.txt
 | [`02_acoustic-frontends-ssl.md`](../../../../chapters/02_acoustic-frontends-ssl.md)<br>第 2 章 · 听觉前端、SSL 与投影 | `E02-01`～`E02-16`<br>**16 题** | `codes.chapters.ch02.chapter02_experiments` | `ch02/core/stft_mel.py`<br>`ch02/core/receptive_field.py`<br>`ch02/core/ssl_kmeans_projector.py` | COLA 完美重建、HTK vs Slaney Mel、因果卷积感受野、k-means 离散单元与 5 类投影器 |
 | [`03_neural-codecs-tokenizers.md`](../../../../chapters/03_neural-codecs-tokenizers.md)<br>第 3 章 · 神经编解码器与声码器 | `E03-01`～`E03-20`<br>**20 题** | `codes.chapters.ch03.chapter03_experiments` | `ch03/core/vq_rvq_fsq.py`<br>`ch03/core/vocoder_gan_flow.py`<br>`ch03/core/tonal_pitch_collapse.py` | STE 有限差分梯度、EMA 死码复活、RVQ 残差衰减、**`E03-09` FSQ 满利用率与 NeuCodec 8D `[4]*8`（800 bps @ 50 Hz，`2509.09550`）**、声调基频坍塌、棋盘格伪影与 OLA 消爆音 |
 
+<a name="sec-2-2"></a>
+
 ### 2.2 核心任务体系（第 4～8 章，共 88 题）
 
 | 章节文件与主题 | 练习编号与题数 | 零 GPU 运行命令（`-m` 模块路径） | 底层纯 NumPy 算法核（`codes/chapters/...`） | 核心数值与机制验证要点 |
@@ -118,6 +134,8 @@ pip install -r requirements.txt
 | [`06_multistream-omni-architectures.md`](../../../../chapters/06_multistream-omni-architectures.md)<br>第 6 章 · 多流自回归与全模态主干 | `E06-01`～`E06-18`<br>**18 题** | `codes.chapters.ch04.chapter04_experiments` | `ch04/core/delay_pattern.py`<br>`ch04/core/rope_tmrope.py`<br>`ch04/core/attention_kv_cache.py` | 5 种多流调度打包/解包与因果锥核验、3D TMRoPE 40 ms 时钟、增量 GQA KV 缓存等价性 |
 | [`07_audio-understanding-reasoning.md`](../../../../chapters/07_audio-understanding-reasoning.md)<br>第 7 章 · 理解、情感、推理与可解释性 | `E07-01`～`E07-16`<br>**16 题** | `codes.chapters.ch07.chapter07_experiments` | `ch07/core/clap_infonce_ser.py`<br>`ch07/core/interp_probing_patching.py` | 对称 InfoNCE 梯度、声学韵律 SER 分类、倒置扩展模拟、逐层探针、因果激活修补与稀疏自编码器 |
 | [`08_music-sfx-av-generation.md`](../../../../chapters/08_music-sfx-av-generation.md)<br>第 8 章 · 音乐、音效、原生 AV 与分离 | `E08-01`～`E08-16`<br>**16 题** | `codes.chapters.ch08.chapter08_experiments` | `ch08/core/flow_matching_dit.py`<br>`ch08/core/av_sync_sam_audio.py` | OT-CFM 直线度 vs VP-SDE 曲率、双条件 CFG 过冲、音视频互相关偏置估计与 SAM Audio 双轨分离 |
+
+<a name="sec-2-3"></a>
 
 ### 2.3 全双工智能体、数据预训练、微调偏好、在线强化学习、部署、评测与安全（第 9～16 章，共 110 题）
 
@@ -132,6 +150,8 @@ pip install -r requirements.txt
 | [`15_evaluation-benchmarks-selection.md`](../../../../chapters/15_evaluation-benchmarks-selection.md)<br>第 15 章 · 数据集、榜单与选型验收 | `E15-01`～`E15-16`<br>**16 题** | `codes.chapters.ch14.chapter14_experiments` | `ch14/core/wer_normalizer_traps.py` | 编辑距离与插入幻觉 >100% WER、归一化器 4 pp 幻影漂移、cpWER 最小置换、裁判偏置与硬约束选型 |
 | [`16_safety-watermarking-privacy.md`](../../../../chapters/16_safety-watermarking-privacy.md)<br>第 16 章 · 安全、伪造定位、水印与合规 | `E16-01`～`E16-14`<br>**14 题** | `codes.chapters.ch17.chapter17_experiments` | `ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py` | 样本级/潜空间水印抗 RVQ 重编码、PartialSpoof 帧级定位、min-tDCF/EER、McAdams 匿名与 `SB 942 / AB 853` 合规审计 |
 
+<a name="sec-2-4"></a>
+
 ### 2.4 前沿专题与附录（第 17～23 章，共 84 题）
 
 | 章节文件与主题 | 练习编号与题数 | 零 GPU 运行命令（`-m` 模块路径） | 底层纯 NumPy 算法核（`codes/chapters/...`） | 核心数值与机制验证要点 |
@@ -145,6 +165,8 @@ pip install -r requirements.txt
 | [`23_appendix-advanced-math.md`](../../../../chapters/23_appendix-advanced-math.md)<br>附录 C（证明型）· 关卡 3 进阶数学工具箱 | `E23-01`～`E23-06`<br>**6 题** | `codes.chapters.appendix_c.verify_gate3` | `appendix_c/verify_gate3.py`（含缩放平方 `expm` 与 PSD 安全 Bures FAD） | DPO 配分函数消去、CTMC 反幂等半群、InfoNCE 下界与秩亏 PSD FAD、FOA $\mathrm{SO}(3)$ Wigner-D、Kingman G/G/1 与满 $2^B$ 电平 KKT 位宽分配 |
 
 ---
+
+<a name="sec-3"></a>
 
 ## 3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）
 
@@ -175,6 +197,8 @@ pip install -r requirements.txt
 
 > **听觉安全与盲听提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如第 9 章 `ch11`、第 18 章 `ch15`）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。
 
+<a name="sec-3-1"></a>
+
 ### 3.1 参数化改参试听工作台（码率、量化、噪声、丢包与混响/阵列）
 
 全部 **18/18** 套生成器均支持 **`--guide --lang {zh,en}`** 双语导览输出（其中 `--lang en` 严格保证 **0 残留 CJK**）。此外，6 个核心章节生成器额外提供 **`--custom-*`** 参数化改参试听模式：在 `/tmp/omni_custom_audio/<ch>`（或自定义目录）导出同组共享 `export_gain` 的基线/改参 A/B 对比 16 kHz PCM16 WAV、含 `sha256` 与 `bytes` 的 `MANIFEST.json`（**不写入任何捏造的 `mos` 字段**）以及零外链离线 `index.html` 播放器（禁用 `autoplay` 并附 `.vol-warn` 音量提示），**绝不覆盖仓库内的 112 段规范 WAV**：
@@ -191,6 +215,8 @@ pip install -r requirements.txt
 若参数越界或 `--custom-out` 指向仓库规范 `audio/` 目录，脚本会以返回码 `2` 拒绝执行且不改动规范 `MANIFEST.json`。
 
 ---
+
+<a name="sec-4"></a>
 
 ## 4. 随仓音频母源库与 Audio Pack v2（37 段现代场景资产 + 18 段真声母源 + 9 段切片）（`[A-一手源码核验]`）
 
@@ -211,11 +237,15 @@ pip install -r requirements.txt
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. 14 枚免安装离线交互浏览器工具（6 个综合实验室 + 8 枚微模拟器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
 `assets/readme/lab/` 目录已完整发布 **14 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **8 枚真核章节微模拟器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`）**。
 
 全部 14 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
+
+<a name="sec-5-1"></a>
 
 ### 5.1 六大浏览器实验室与“关键反例”全景对照表
 
@@ -227,6 +257,8 @@ pip install -r requirements.txt
 | **Lab 4**<br>[`lab04_duplex_latency_bargein.html`](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) | `★ 入门必做`<br>单页交互 | `00a`、第 9、10 章 | `级联管线 (1150 ms)` vs `原生全双工 (320 ms)` 架构切换 + `发送提问 / 立即打断 / 重置` + `cafeToggle`；五态机面板、V2V 延迟瀑布（标示 200 ms 人类轮次间隔）与回滚事件日志 | **咖啡馆回馈词误打断反例**：用户在背景噪中说“嗯/对”，级联能量 VAD 触发 `false_barge_in` 误切 620 ms，原生全双工保持 `DUAL` 平滑续说 | `ch11/core/duplex_state_machine.py`<br>`ch11/core/vad_eot_hangover.py`<br>`ch12/core/latency_simulator.py` |
 | **Lab 5**<br>[`lab05_grpo_diffro_alignment.html`](../../../../assets/readme/lab/lab05_grpo_diffro_alignment.html) | `★★★ 算法深潜`<br>**4 个聚焦标签页** | 第 13 章、附录 C | **Tab 1** WER 与模拟自然度、DuplexPO 窗口掩码 · **Tab 2** GRPO 零方差 · **Tab 3** GSPO 与 GRPO 路由稳定性 · **Tab 4** DiffRO 温度与直通方差 | A. 同分组优势归零。B. 代理 WER 降低，合成音调变平。掩码只隔离局部偏导，共享参数仍能影响窗外。模拟推理分与论文表 4 分开列出。 | `ch10/core/grpo_dpo_diffro_toy.py` |
 | **Lab 6**<br>[`lab06_quantization_vram_spatial.html`](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) | `★★★ 部署深潜`<br>**2 个聚焦标签页（`6A / 6B`）** | 第 14、18 章、附录 C | 拆分为 **`6A / 6B` 双聚焦标签页**：**`6A`（第 14 章）** 7B / 30B-A3B 三子系统独立精度、H100 显存并发计算器与激活峰度 $\kappa$ 滑块；**`6B`（第 18 章）** 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听 | A. T-Mimi 表 2 的 50k 步 PESQ-WB 依次为混合精度 2.99、全 INT8 2.74、全 INT4 2.32。蜂鸣由网页合成。B. 单声道混缩时有功声强归零。 | `ch13/core/kv_cache_vram.py`<br>`ch13/core/hetero_quantization.py`<br>`ch15/core/spatial_foa_bridge.py` |
+
+<a name="sec-5-2"></a>
 
 ### 5.2 自动化校验契约与 Node.js ↔ Python 数学内核交叉验证（`[A-一手源码核验]`）
 
@@ -277,6 +309,8 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 '
 ```
 
+<a name="sec-5-3"></a>
+
 ### 5.3 八枚真核章节微模拟器（全站共 14 枚交互式浏览器工具，`[A-一手源码核验]`）
 
 除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **8 枚轻量真核章节微模拟器**（全站共 **14 枚交互式浏览器工具**）。每枚微模拟器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
@@ -294,9 +328,13 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 ---
 
+<a name="sec-6"></a>
+
 ## 6. 维护者参考：`io_contracts.py` 安全契约与全仓 CI 校验（`[A-一手源码核验]`）
 
 > **面向贡献者与审校人员**：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 169 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。
+
+<a name="sec-6-1"></a>
 
 ### 6.1 同组共享导出增益、真实母源加载与 `io_contracts.py` 五项铁律
 
@@ -307,6 +345,8 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 3. **安全听觉前端规范**：所有 HTML `<audio>` 标签禁用自动播放并默认附音量安全提示。
 4. **`io_contracts.py` 六大文件与 JSON 前置契约**：`validate_parent_chain` 阻断父路径穿越与符号链接异常；`validate_asset_directory` 校验目录成员完整集合；`strict_json_loads` 拒绝重复键及 `NaN`/`Infinity`；`same_metadata` 递归校验类型与值；`validate_report_destination` 与 `write_json_report` 经同目录临时文件 `os.replace` 原子落盘。
 5. **只读核验**。18 套生成器的 `--check` 都在内存中重算 WAV，核对清单和磁盘字节。各清单的 `generator_inputs` 记录输入文件 SHA-256。即使某处源码变动没有改变 WAV 字节，也需核查变更并更新对应清单。
+
+<a name="sec-6-2"></a>
 
 ### 6.2 全仓非循环单元测试与便携 CI 门禁命令
 

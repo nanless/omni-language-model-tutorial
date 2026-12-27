@@ -1,11 +1,11 @@
-"""Workshop 1: Fixed two-processor full-duplex pipeline with non-blocking MCP.
+"""Workshop 1: Two-processor full-duplex pipeline with non-blocking MCP.
 
-Fixes the HB-07 single-processor topology gap:
+Decoupled upstream/downstream processor topology:
 - Upstream ``BargeInFenceProcessor`` (placed BEFORE the LLM) intercepts
   ``InterruptionFrame`` immediately, deduplicates by ``event_id``, invalidates
   in-flight MCP calls, drops stale filler frames, and truncates ``LLMContext``.
 - Downstream ``AssistantTurnAssembler`` (placed BETWEEN the LLM and TTS)
-  actually observes streamed ``LLMTextFrame`` chunks, assembles each turn with
+  observes streamed ``LLMTextFrame`` chunks, assembles each turn with
   a unique ``item_id`` and word-level timestamps, registers it with
   ``PhantomRollbackController`` and ``LLMContext``, and forwards the bound
   ``TTSSpeakFrame`` downstream to TTS/output.
@@ -268,8 +268,9 @@ class StreamingLLMStub(FrameProcessor):
 class AssistantTurnAssembler(FrameProcessor):
     """Downstream processor (between LLM and TTS) assembling streamed LLM chunks.
 
-    Fixes the HB-07 wiring gap where an upstream-only processor never observed
-    ``LLMTextFrame`` chunks emitted downstream by the LLM.
+    Observes ``LLMTextFrame`` chunks emitted downstream by the LLM, binds each
+    completed turn to a unique ``item_id`` and word timings across ``LLMContext``
+    and ``PhantomRollbackController``, and emits ``TTSSpeakFrame`` to TTS.
     """
 
     def __init__(

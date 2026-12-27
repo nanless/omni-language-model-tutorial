@@ -2,9 +2,10 @@
 """Validate and synchronize v2 bilingual SSOT artifacts (symbols, glossary, beginner Q&A).
 
 Capabilities:
-  1. Validate ``schema/symbols_ssot.json``, ``schema/glossary_ssot.json``, and
-     ``docs/beginner_qa.json`` against repository sources (``docs/glossary.md``,
-     ``chapters/*.md``, ``chapters_en/*.md``, and interactive lab IDs).
+  1. Validate ``schema/symbols_ssot.json``, ``schema/glossary_ssot.json``,
+     ``schema/architectures_ssot.json``, and ``docs/beginner_qa.json`` against
+     repository sources (``docs/glossary.md``, ``chapters/*.md``,
+     ``chapters_en/*.md``, figure assets, and interactive lab IDs).
   2. Render ``schema/symbols_ssot.json`` into a clean Markdown quick-reference
      table fragment (ZH or EN) ready for Appendix A or chapter embeds.
   3. Export a deterministic, XSS-safe web bundle (``ssot_v2_data.js`` plus
@@ -77,6 +78,45 @@ QA_REQUIRED_FIELDS = (
     "related_lab",
     "related_toy",
 )
+
+ARCHITECTURE_REQUIRED_FIELDS = (
+    "id",
+    "code",
+    "kind",
+    "asset_zh",
+    "asset_en",
+    "category",
+    "volume",
+    "title_zh",
+    "title_en",
+    "summary_zh",
+    "summary_en",
+    "systems",
+    "compare_slots",
+    "chapter_href_zh",
+    "chapter_href_en",
+    "hb_href_zh",
+    "hb_href_en",
+    "tags_zh",
+    "tags_en",
+)
+
+ARCHITECTURE_COMPARE_SLOT_FIELDS = (
+    "input_zh",
+    "input_en",
+    "rate_zh",
+    "rate_en",
+    "backbone_zh",
+    "backbone_en",
+    "output_zh",
+    "output_en",
+    "boundary_zh",
+    "boundary_en",
+)
+
+VALID_ARCHITECTURE_KINDS = frozenset({"png", "svg"})
+VALID_ARCHITECTURE_VOLUMES = frozenset({"Vol.1", "Vol.2"})
+CJK_CHAR_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
 
 RED_TEAM_REQUIRED_SYMBOL_IDS = (
     "tau_flow",
@@ -383,13 +423,177 @@ def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[
     return errors
 
 
+def _has_cjk(text: str) -> bool:
+    return bool(CJK_CHAR_RE.search(text))
+
+
+def validate_architectures_ssot(root: Path = ROOT) -> list[str]:
+    """Validate schema/architectures_ssot.json structure, assets, categories, and EN CJK cleanliness."""
+    arch_path = root / "schema" / "architectures_ssot.json"
+    if not arch_path.is_file():
+        return [f"Missing required SSOT file: {arch_path}"]
+
+    try:
+        arch_data = load_json(arch_path)
+    except Exception as exc:
+        return [f"architectures_ssot: invalid JSON ({exc})"]
+
+    if not isinstance(arch_data, dict):
+        return ["architectures_ssot: top-level value must be a JSON object"]
+
+    errors: list[str] = []
+    for top_k in ("schema_version", "cutoff_date"):
+        val = arch_data.get(top_k)
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f"architectures_ssot: {top_k!r} must be a non-empty string")
+
+    categories = arch_data.get("categories")
+    category_ids: set[str] = set()
+    if not isinstance(categories, list) or not categories:
+        errors.append("architectures_ssot: 'categories' must be a non-empty list")
+    else:
+        for idx, cat in enumerate(categories):
+            if not isinstance(cat, dict):
+                errors.append(f"architectures_ssot.categories[{idx}]: entry must be an object")
+                continue
+            for ck in ("id", "zh", "en"):
+                cval = cat.get(ck)
+                if not isinstance(cval, str) or not cval.strip():
+                    errors.append(f"architectures_ssot.categories[{idx}]: {ck!r} must be a non-empty string")
+            cid = cat.get("id")
+            if isinstance(cid, str) and cid.strip():
+                if cid in category_ids:
+                    errors.append(f"architectures_ssot: duplicate category id {cid!r}")
+                category_ids.add(cid)
+            cen = cat.get("en")
+            if isinstance(cen, str) and _has_cjk(cen):
+                errors.append(f"architectures_ssot.categories[{cid or idx}]: 'en' contains CJK characters")
+
+    exhibits = arch_data.get("exhibits")
+    if not isinstance(exhibits, list) or not exhibits:
+        errors.append("architectures_ssot: 'exhibits' must be a non-empty list")
+        return errors
+
+    zh_anchors = _load_chapter_anchors(root / "chapters")
+    en_anchors = _load_chapter_anchors(root / "chapters_en")
+    seen_ids: set[str] = set()
+    seen_codes: set[str] = set()
+
+    for idx, ex in enumerate(exhibits):
+        if not isinstance(ex, dict):
+            errors.append(f"architectures_ssot.exhibits[{idx}]: entry must be an object")
+            continue
+        eid = ex.get("id")
+        label = eid if isinstance(eid, str) and eid.strip() else str(idx)
+
+        for key in ARCHITECTURE_REQUIRED_FIELDS:
+            if key not in ex:
+                errors.append(f"architectures_ssot[{label}]: missing required key {key!r}")
+
+        if isinstance(eid, str) and eid.strip():
+            if eid in seen_ids:
+                errors.append(f"architectures_ssot: duplicate exhibit id {eid!r}")
+            seen_ids.add(eid)
+        else:
+            errors.append(f"architectures_ssot[{idx}]: 'id' must be a non-empty string")
+
+        code = ex.get("code")
+        if isinstance(code, str) and code.strip():
+            if code in seen_codes:
+                errors.append(f"architectures_ssot: duplicate exhibit code {code!r}")
+            seen_codes.add(code)
+        else:
+            errors.append(f"architectures_ssot[{label}]: 'code' must be a non-empty string")
+
+        kind = ex.get("kind")
+        if kind not in VALID_ARCHITECTURE_KINDS:
+            errors.append(f"architectures_ssot[{label}]: invalid kind {kind!r} (expected one of {sorted(VALID_ARCHITECTURE_KINDS)})")
+
+        volume = ex.get("volume")
+        if volume not in VALID_ARCHITECTURE_VOLUMES:
+            errors.append(f"architectures_ssot[{label}]: invalid volume {volume!r} (expected one of {sorted(VALID_ARCHITECTURE_VOLUMES)})")
+
+        category = ex.get("category")
+        if not isinstance(category, str) or category not in category_ids:
+            errors.append(f"architectures_ssot[{label}]: category {category!r} not in categories")
+
+        for req_str_k in (
+            "asset_zh",
+            "asset_en",
+            "title_zh",
+            "title_en",
+            "summary_zh",
+            "summary_en",
+            "chapter_href_zh",
+            "chapter_href_en",
+        ):
+            val = ex.get(req_str_k)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"architectures_ssot[{label}]: {req_str_k!r} must be a non-empty string")
+
+        for opt_str_k in ("hb_href_zh", "hb_href_en"):
+            val = ex.get(opt_str_k)
+            if not isinstance(val, str):
+                errors.append(f"architectures_ssot[{label}]: {opt_str_k!r} must be a string")
+
+        for asset_k in ("asset_zh", "asset_en"):
+            rel_asset = ex.get(asset_k)
+            if isinstance(rel_asset, str) and rel_asset.strip():
+                asset_file = root / rel_asset
+                if not asset_file.is_file():
+                    errors.append(f"architectures_ssot[{label}]: {asset_k} file does not exist: {rel_asset}")
+
+        for list_k in ("systems", "tags_zh", "tags_en"):
+            val = ex.get(list_k)
+            if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
+                errors.append(f"architectures_ssot[{label}]: {list_k!r} must be a non-empty list of non-empty strings")
+
+        slots = ex.get("compare_slots")
+        if not isinstance(slots, dict):
+            errors.append(f"architectures_ssot[{label}]: 'compare_slots' must be an object")
+        else:
+            for sk in ARCHITECTURE_COMPARE_SLOT_FIELDS:
+                sval = slots.get(sk)
+                if not isinstance(sval, str) or not sval.strip():
+                    errors.append(f"architectures_ssot[{label}]: compare_slots.{sk} must be a non-empty string")
+                elif sk.endswith("_en") and _has_cjk(sval):
+                    errors.append(f"architectures_ssot[{label}]: compare_slots.{sk} contains CJK characters")
+
+        for en_str_k in ("asset_en", "title_en", "summary_en", "chapter_href_en", "hb_href_en"):
+            val = ex.get(en_str_k)
+            if isinstance(val, str) and _has_cjk(val):
+                errors.append(f"architectures_ssot[{label}]: {en_str_k!r} contains CJK characters")
+
+        tags_en = ex.get("tags_en")
+        if isinstance(tags_en, list):
+            for tag in tags_en:
+                if isinstance(tag, str) and _has_cjk(tag):
+                    errors.append(f"architectures_ssot[{label}]: tags_en entry {tag!r} contains CJK characters")
+
+        systems = ex.get("systems")
+        if isinstance(systems, list):
+            for sys_name in systems:
+                if isinstance(sys_name, str) and _has_cjk(sys_name):
+                    errors.append(f"architectures_ssot[{label}]: systems entry {sys_name!r} contains CJK characters")
+
+        for href_k, anchor_map in (("chapter_href_zh", zh_anchors), ("chapter_href_en", en_anchors)):
+            href = ex.get(href_k, "")
+            if isinstance(href, str) and "#" in href and anchor_map:
+                page, anchor = href.split("#", 1)
+                if page in anchor_map and anchor not in anchor_map[page]:
+                    errors.append(f"architectures_ssot[{label}]: {href_k} unknown anchor #{anchor} in {page}")
+
+    return errors
+
+
 def validate_all_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
     symbols_path = root / "schema" / "symbols_ssot.json"
     glossary_path = root / "schema" / "glossary_ssot.json"
     qa_path = root / "docs" / "beginner_qa.json"
+    arch_path = root / "schema" / "architectures_ssot.json"
 
     errors: list[str] = []
-    for p in (symbols_path, glossary_path, qa_path):
+    for p in (symbols_path, glossary_path, qa_path, arch_path):
         if not p.is_file():
             errors.append(f"Missing required SSOT file: {p}")
     if errors:
@@ -402,11 +606,18 @@ def validate_all_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
     errors.extend(validate_symbols_ssot(symbols_data))
     errors.extend(validate_glossary_ssot(glossary_data, root=root))
     errors.extend(validate_beginner_qa(qa_data, root=root))
+    arch_errors = validate_architectures_ssot(root=root)
+    errors.extend(arch_errors)
+
+    arch_data: dict[str, Any] = {}
+    if not arch_errors:
+        arch_data = load_json(arch_path)
 
     return errors, {
         "symbols": symbols_data,
         "glossary": glossary_data,
         "beginner_qa": qa_data,
+        "architectures": arch_data,
     }
 
 
@@ -481,7 +692,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Validate all three SSOT artifacts and exit non-zero on error.",
+        help="Validate all four SSOT artifacts and exit non-zero on error.",
     )
     parser.add_argument(
         "--render-symbols-md",
@@ -522,10 +733,12 @@ def main(argv: list[str] | None = None) -> int:
         "symbols": len(datasets["symbols"]["symbols"]),
         "glossary_terms": len(datasets["glossary"]["terms"]),
         "beginner_qa": len(datasets["beginner_qa"]["items"]),
+        "architectures": len(datasets["architectures"].get("exhibits", [])),
     }
     print(
         f"sync_ssot_artifacts: OK | symbols={counts['symbols']} | "
-        f"glossary={counts['glossary_terms']} | beginner_qa={counts['beginner_qa']}"
+        f"glossary={counts['glossary_terms']} | beginner_qa={counts['beginner_qa']} | "
+        f"architectures={counts['architectures']}"
     )
     return 0
 

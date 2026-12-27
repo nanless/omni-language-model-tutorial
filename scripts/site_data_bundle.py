@@ -2318,6 +2318,324 @@ def parse_labs_bundle_data(
 
 
 # ---------------------------------------------------------------------------
+# 4. Interactive Architecture Gallery & Comparison Bundle (architectures_data.js)
+# ---------------------------------------------------------------------------
+
+
+def _normalize_arch_asset_path(
+    raw_path: str,
+    *,
+    lang: str,
+    from_zh_fallback: bool = False,
+) -> str:
+    """Normalize an exhibit figure path relative to site/ (zh) or site_en/ (en)."""
+    p = (raw_path or "").strip()
+    if not p or not _is_safe_url(p):
+        return ""
+    while p.startswith("./"):
+        p = p[2:]
+    p = p.lstrip("/")
+    if lang == "en":
+        if p.startswith("../figures_en/"):
+            return p
+        if p.startswith("figures_en/"):
+            return f"../{p}"
+        if p.startswith("../figures/"):
+            if from_zh_fallback:
+                return f"../figures_en/{p[len('../figures/'):]}"
+            return p
+        if p.startswith("figures/"):
+            if from_zh_fallback:
+                return f"../figures_en/{p[len('figures/'):]}"
+            return f"../{p}"
+        if p.startswith("../"):
+            return p
+        return f"../figures_en/{p}"
+
+    if p.startswith("../figures/"):
+        return p
+    if p.startswith("figures/"):
+        return f"../{p}"
+    if p.startswith("../"):
+        return p
+    return f"../figures/{p}"
+
+
+def _localize_arch_value(obj: Any, *, lang: str) -> Any:
+    """Recursively localize bilingual dict/list fields and strip Markdown markers."""
+    if isinstance(obj, str):
+        return _strip_md(obj)
+    if isinstance(obj, list):
+        return [_localize_arch_value(v, lang=lang) for v in obj]
+    if isinstance(obj, dict):
+        # Pure bilingual leaf {"zh": ..., "en": ...}
+        if obj and set(obj.keys()).issubset({"zh", "en"}):
+            chosen = obj.get(lang)
+            if chosen is None and lang == "zh":
+                chosen = obj.get("en", "")
+            elif chosen is None:
+                chosen = ""
+            return _localize_arch_value(chosen, lang=lang)
+
+        out: dict[str, Any] = {}
+        suffix_keep = f"_{lang}"
+        suffix_drop = "_en" if lang == "zh" else "_zh"
+        bases_with_keep = {
+            k[: -len(suffix_keep)]
+            for k in obj
+            if isinstance(k, str) and k.endswith(suffix_keep) and len(k) > len(suffix_keep)
+        }
+        for k, v in obj.items():
+            if not isinstance(k, str):
+                continue
+            if k.endswith(suffix_drop) and len(k) > len(suffix_drop):
+                # Never emit *_zh keys into English output; drop opposite-lang suffix keys
+                continue
+            if k.endswith(suffix_keep) and len(k) > len(suffix_keep):
+                base = k[: -len(suffix_keep)]
+                out[base] = _localize_arch_value(v, lang=lang)
+                continue
+            if k in bases_with_keep:
+                continue
+            out[k] = _localize_arch_value(v, lang=lang)
+        return out
+    return obj
+
+
+def _pick_bilingual_str(
+    item: dict[str, Any],
+    base: str,
+    *,
+    lang: str,
+    fallback_keys: tuple[str, ...] = (),
+) -> str:
+    """Pick a localized string field from an exhibit/category dict cleanly."""
+    candidates: list[str] = [f"{base}_{lang}", base, *fallback_keys]
+    if lang == "zh":
+        candidates.append(f"{base}_en")
+    for key in candidates:
+        val = item.get(key)
+        if val is not None and str(val).strip():
+            return _strip_md(str(val))
+    return ""
+
+
+def _pick_bilingual_tags(item: dict[str, Any], *, lang: str) -> list[str]:
+    raw_tags = item.get(f"tags_{lang}")
+    if raw_tags is None:
+        raw_tags = item.get("tags")
+    if raw_tags is None and lang == "zh":
+        raw_tags = item.get("tags_en")
+    if isinstance(raw_tags, str):
+        parts = [p.strip() for p in re.split(r"[,;，；]+", raw_tags) if p.strip()]
+    elif isinstance(raw_tags, list):
+        parts = [str(p) for p in raw_tags if p is not None and str(p).strip()]
+    else:
+        parts = []
+    return [_strip_md(p) for p in parts if _strip_md(p)]
+
+
+def _assert_zero_cjk_text(text: str, context: str) -> None:
+    """Raise ValueError if any CJK or fullwidth punctuation appears in an EN artifact."""
+    m = _CJK_STRIP_RE.search(text)
+    if m:
+        start = max(0, m.start() - 32)
+        end = min(len(text), m.end() + 32)
+        snippet = text[start:end]
+        raise ValueError(f"Stray CJK character detected in {context}: {snippet!r}")
+
+
+def parse_architectures_bundle_data(
+    *,
+    root: Path = ROOT,
+    lang: str = "zh",
+) -> dict[str, Any]:
+    """Compile schema/architectures_ssot.json into a lightweight frontend architectures bundle.
+
+    Gracefully returns an empty canonical structure if ``schema/architectures_ssot.json``
+    has not yet been generated during parallel wave execution.
+    """
+    norm_lang = (lang or "zh").strip().lower()
+    if norm_lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported lang for architectures bundle: {lang!r}")
+
+    ssot_path = root / "schema" / "architectures_ssot.json"
+    raw = json.loads(ssot_path.read_text(encoding="utf-8")) if ssot_path.is_file() else {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"Invalid architectures_ssot.json root type: {type(raw).__name__}")
+
+    cutoff_date = str(raw.get("cutoff_date") or resolve_cutoff_date(None, root=root)).strip()
+    schema_version = str(raw.get("schema_version") or "1.0.0").strip()
+
+    exhibits: list[dict[str, Any]] = []
+    cat_counts: dict[str, int] = {}
+    vol_counts: dict[str, int] = {}
+    kind_counts: dict[str, int] = {}
+
+    for raw_ex in raw.get("exhibits") or []:
+        if not isinstance(raw_ex, dict):
+            continue
+        ex_id = _strip_md(str(raw_ex.get("id") or ""))
+        code = _strip_md(str(raw_ex.get("code") or ""))
+        kind = _strip_md(str(raw_ex.get("kind") or ""))
+        category = _strip_md(str(raw_ex.get("category") or ""))
+        vol_raw = raw_ex.get("volume")
+        volume: int | str = vol_raw if isinstance(vol_raw, int) else _strip_md(str(vol_raw or ""))
+
+        raw_asset = raw_ex.get(f"asset_{norm_lang}") or raw_ex.get("asset") or ""
+        from_zh_fb = False
+        if norm_lang == "en" and not str(raw_asset).strip() and raw_ex.get("asset_zh"):
+            raw_asset = raw_ex.get("asset_zh")
+            from_zh_fb = True
+        asset = _normalize_arch_asset_path(
+            str(raw_asset or ""),
+            lang=norm_lang,
+            from_zh_fallback=from_zh_fb,
+        )
+
+        title = _pick_bilingual_str(raw_ex, "title", lang=norm_lang)
+        summary = _pick_bilingual_str(raw_ex, "summary", lang=norm_lang)
+
+        ch_href_raw = str(
+            raw_ex.get(f"chapter_href_{norm_lang}") or raw_ex.get("chapter_href") or ""
+        ).strip()
+        chapter_href = ch_href_raw if _is_safe_url(ch_href_raw) else ""
+
+        hb_href_raw = str(
+            raw_ex.get(f"hb_href_{norm_lang}") or raw_ex.get("hb_href") or ""
+        ).strip()
+        hb_href = hb_href_raw if _is_safe_url(hb_href_raw) else ""
+
+        raw_systems = raw_ex.get("systems")
+        if isinstance(raw_systems, str):
+            systems: Any = [_strip_md(raw_systems)] if _strip_md(raw_systems) else []
+        elif raw_systems is None:
+            systems = []
+        else:
+            systems = _localize_arch_value(raw_systems, lang=norm_lang)
+
+        raw_slots = raw_ex.get("compare_slots")
+        compare_slots = (
+            _localize_arch_value(raw_slots, lang=norm_lang)
+            if isinstance(raw_slots, (dict, list))
+            else {}
+        )
+        tags = _pick_bilingual_tags(raw_ex, lang=norm_lang)
+
+        if category:
+            cat_counts[category] = cat_counts.get(category, 0) + 1
+        vol_key = str(volume) if volume != "" else ""
+        if vol_key:
+            vol_counts[vol_key] = vol_counts.get(vol_key, 0) + 1
+        if kind:
+            kind_counts[kind] = kind_counts.get(kind, 0) + 1
+
+        exhibits.append(
+            {
+                "id": ex_id,
+                "code": code,
+                "kind": kind,
+                "asset": asset,
+                "category": category,
+                "volume": volume,
+                "title": title,
+                "summary": summary,
+                "systems": systems,
+                "compare_slots": compare_slots,
+                "chapter_href": chapter_href,
+                "hb_href": hb_href,
+                "tags": tags,
+            }
+        )
+
+    categories: list[dict[str, Any]] = []
+    for raw_cat in raw.get("categories") or []:
+        if isinstance(raw_cat, str):
+            cid = _strip_md(raw_cat)
+            if cid:
+                categories.append(
+                    {
+                        "id": cid,
+                        "label": cid,
+                        "count": cat_counts.get(cid, 0),
+                    }
+                )
+        elif isinstance(raw_cat, dict):
+            cid = _strip_md(str(raw_cat.get("id") or ""))
+            label = (
+                _pick_bilingual_str(
+                    raw_cat,
+                    "label",
+                    lang=norm_lang,
+                    fallback_keys=(f"title_{norm_lang}", f"name_{norm_lang}", "title", "name"),
+                )
+                or cid
+            )
+            cat_entry: dict[str, Any] = {
+                "id": cid,
+                "label": label,
+                "count": cat_counts.get(cid, 0),
+            }
+            desc = _pick_bilingual_str(raw_cat, "description", lang=norm_lang)
+            if desc:
+                cat_entry["description"] = desc
+            categories.append(cat_entry)
+
+    payload: dict[str, Any] = {
+        "schema": SCHEMA_VERSION,
+        "schema_version": schema_version,
+        "lang": norm_lang,
+        "cutoff_date": cutoff_date,
+        "counts": {
+            "exhibits": len(exhibits),
+            "categories": len(categories),
+            "by_category": cat_counts,
+            "by_volume": vol_counts,
+            "by_kind": kind_counts,
+        },
+        "categories": categories,
+        "exhibits": exhibits,
+    }
+    payload["bundle_sha256"] = _canonical_sha256(
+        {k: v for k, v in payload.items() if k != "bundle_sha256"}
+    )
+
+    if norm_lang == "en":
+        _assert_zero_cjk_text(
+            json.dumps(payload, ensure_ascii=False, sort_keys=True),
+            "architectures_data.js (EN payload)",
+        )
+    return payload
+
+
+def build_architectures_bundle(
+    out_dir: Path,
+    *,
+    root: Path = ROOT,
+    lang: str = "zh",
+) -> dict[str, Any]:
+    """Compile and write architectures_data.js (window.OMNI_ARCHITECTURES_DATA) into out_dir."""
+    norm_lang = (lang or "zh").strip().lower()
+    payload = parse_architectures_bundle_data(root=root, lang=norm_lang)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    comment = (
+        "Interactive architecture gallery & comparison bundle"
+        if norm_lang == "zh"
+        else "English interactive architecture gallery & comparison bundle"
+    )
+    js_text = serialize_window_bundle(
+        "OMNI_ARCHITECTURES_DATA",
+        payload,
+        comment=comment,
+    )
+    if norm_lang == "en":
+        _assert_zero_cjk_text(js_text, "architectures_data.js (EN JS)")
+    (out_dir / "architectures_data.js").write_text(js_text, encoding="utf-8")
+    return payload
+
+
+# ---------------------------------------------------------------------------
 # Build & Check Entrypoints
 # ---------------------------------------------------------------------------
 
@@ -2327,8 +2645,13 @@ def build_data_bundles(
     *,
     manifest: dict[str, Any] | None = None,
     root: Path = ROOT,
+    include_architectures: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Compile and write glossary_data.js, ecosystem_data.js, labs_data.js into assets_dir."""
+    """Compile and write glossary_data.js, ecosystem_data.js, labs_data.js into assets_dir.
+
+    When ``include_architectures=True``, also writes ``architectures_data.js`` and
+    includes the ``"architectures"`` key in the returned mapping.
+    """
     if manifest is None:
         manifest = json.loads((root / "scripts" / "book_manifest.json").read_text(encoding="utf-8"))
     assets_dir.mkdir(parents=True, exist_ok=True)
@@ -2361,11 +2684,18 @@ def build_data_bundles(
         ),
         encoding="utf-8",
     )
-    return {
+    built: dict[str, dict[str, Any]] = {
         "glossary": glossary_payload,
         "ecosystem": ecosystem_payload,
         "labs": labs_payload,
     }
+    if include_architectures:
+        built["architectures"] = build_architectures_bundle(
+            assets_dir,
+            root=root,
+            lang="zh",
+        )
+    return built
 
 
 def check_data_bundles(*, root: Path = ROOT) -> list[str]:
@@ -2504,6 +2834,47 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         js_en = serialize_window_bundle("OMNI_GLOSSARY_DATA", gl_en, comment="glossary_data.js (EN)")
         if _CJK_STRIP_RE.search(js_en):
             errors.append("EN glossary_data.js contains stray CJK characters")
+
+    # Optional architectures gallery SSOT check (activated as soon as schema/architectures_ssot.json lands)
+    arch_ssot_path = root / "schema" / "architectures_ssot.json"
+    if arch_ssot_path.is_file():
+        arch_bundles: dict[str, dict[str, Any]] = {}
+        for arch_lang in ("zh", "en"):
+            try:
+                arch_payload = parse_architectures_bundle_data(root=root, lang=arch_lang)
+            except Exception as exc:
+                errors.append(f"failed to compile architectures bundle ({arch_lang}): {exc}")
+                continue
+            arch_bundles[arch_lang] = arch_payload
+            bundle_label = f"architectures_data.js ({arch_lang.upper()})"
+            for leak in _scan_raw_md(arch_payload, bundle_label)[:10]:
+                errors.append(f"raw markdown leak in {leak}")
+            js_arch = serialize_window_bundle(
+                "OMNI_ARCHITECTURES_DATA",
+                arch_payload,
+                comment=bundle_label,
+            )
+            if "</script" in js_arch.lower() or "<script" in js_arch.lower():
+                errors.append(f"{bundle_label} contains unescaped <script> tag")
+            if "\u2028" in js_arch or "\u2029" in js_arch:
+                errors.append(f"{bundle_label} contains raw line/paragraph separator")
+            if arch_lang == "en" and _CJK_STRIP_RE.search(js_arch):
+                errors.append("EN architectures_data.js contains stray CJK characters")
+            expected_prefix = "../figures_en/" if arch_lang == "en" else "../figures/"
+            for ex in arch_payload.get("exhibits") or []:
+                asset_val = str(ex.get("asset") or "")
+                if asset_val and not asset_val.startswith(expected_prefix):
+                    errors.append(
+                        f"{bundle_label} exhibit {ex.get('id')!r} asset {asset_val!r} "
+                        f"does not start with {expected_prefix!r}"
+                    )
+        if "zh" in arch_bundles and "en" in arch_bundles:
+            zh_n = arch_bundles["zh"]["counts"]["exhibits"]
+            en_n = arch_bundles["en"]["counts"]["exhibits"]
+            if zh_n != en_n:
+                errors.append(
+                    f"EN/ZH architectures exhibit count mismatch: EN={en_n} vs ZH={zh_n}"
+                )
 
     return errors
 

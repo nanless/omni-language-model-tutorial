@@ -121,7 +121,10 @@ def render_topbar(
 
     if counterpart_href is None:
         other_site = "site" if english else "site_en"
-        target_name = current_html or "index.html"
+        if cur_page == "architectures.html" or (not cur_page and active == "architectures"):
+            target_name = "architectures.html"
+        else:
+            target_name = current_html or "index.html"
         counterpart_href = f"{repo_prefix}{other_site}/{target_name}"
 
     if english:
@@ -157,7 +160,9 @@ def render_topbar(
         dark_aria = "切换暗黑模式"
         github_aria = "打开 GitHub 开源仓库（新标签页）"
 
-    if not active:
+    if cur_page == "architectures.html" and active in ("", "home"):
+        active = "architectures"
+    elif not active:
         if cur_page == "index.html":
             active = "home"
         elif cur_page == "00_overview.html":

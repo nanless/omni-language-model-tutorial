@@ -15,9 +15,13 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20-Line Runnable Hello-World, Environment Isolation & Flag Red Lines `[Tier 1 Single GPU]`
 
 Many beginners launch multi-GPU fine-tuning straight onto 20,000 clips, only to discover hours later that `<audio>` placeholders never expanded, paths broke, or memory overflowed. Start with a **10-minute single-GPU overfit sanity check** on three bundled repo WAVs: once 30 steps drive `train_loss` below `0.1`, you have verified audio resampling, feature projection, token alignment, and backpropagation end to end.
+
+<a name="sec-1-1"></a>
 
 ### 1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)
 
@@ -63,6 +67,8 @@ CUDA_VISIBLE_DEVICES=0 swift sft \
 
 > **Zero-GPU Reader Alternative `[Tier 0 CPU]`**: On a CPU-only laptop, run the self-contained `audio_temporal_rlvr_reward` fixture at the bottom of §3.2, or run `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments` to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.
 
+<a name="sec-1-2"></a>
+
 ### 1.2 Isolated GPU Training Environments & Hardware VRAM Baselines (`[C-Isolated GPU Recipe]`)
 
 The root `.venv` locks six zero-GPU packages so all 338 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting `transformers` versions: modern `Qwen3-ASR`, `Qwen2.5-Omni`, and `Qwen3-Omni` need `transformers>=4.50`, whereas legacy `Qwen2-Audio-7B` pins `transformers==4.48.*`. Split environments by model family with `uv`:
@@ -103,6 +109,8 @@ The table below summarizes measured GPU counts and per-GPU VRAM baselines so you
 | **Qwen2.5-Omni-7B Multimodal GRPO/DAPO** | `ms-swift` `swift rlhf` + ZeRO-2 | BF16, LoRA, `G=8`, `max_length=8192` | 4×50 GiB | 8-way long completion activations and policy ratio buffers |
 | **GSPO / SAPO Sequence-Level Full RL** | `ms-swift` / `verl-omni` + vLLM | BF16, colocated vLLM, `sleep_level=1`, `G=16` | 8×80 GiB | 16-way 8k CoT rollouts and KV-cache footprint |
 
+<a name="sec-1-3"></a>
+
 ### 1.3 Critical Flag Red-Line Table: Why Set It & Failure Modes
 
 Before copying any 30-line production CLI below, understand these eight switches that separate stable convergence from silent deadlocks or catastrophic forgetting:
@@ -120,9 +128,13 @@ Before copying any 30-line production CLI below, understand these eight switches
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. Core Upstream Source Anatomy & Training Recipes for `modelscope/ms-swift` (`[A-Source Verified]`)
 
 Every file path, class name, environment variable, and CLI flag below is verified line by line against upstream [`modelscope/ms-swift`](https://github.com/modelscope/ms-swift) (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under `swift/model/models/` and `swift/template/templates/` for `swift sft`, `megatron sft`, and `swift rlhf` (the full 8-family registry is postponed to §5.1 as a lookup table).
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Reward Routing & Group Advantage Anatomy in `grpo_algorithm.py` (`[A-Source Verified]`)
 
@@ -150,6 +162,8 @@ def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: in
 ```
 
 Reading those 15 lines immediately reveals why §2.6 introduces **DAPO** (dynamically filtering `std == 0` all-pass/all-fail groups) and **Dr. GRPO** (removing the `std_r` denominator bias).
+
+<a name="sec-2-2"></a>
 
 ### 2.2 Modern Single-GPU Audio / Omni LoRA Fine-Tuning Recipes (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
@@ -194,6 +208,8 @@ Custom audio SFT datasets follow JSONL format with `<audio>` placeholders inside
 {"messages": [{"role": "user", "content": "<audio>Transcribe this utterance and classify the speaker's emotion."}, {"role": "assistant", "content": "Transcript: The flight has been delayed by two more hours.\nEmotion: angry"}], "audios": ["/data/wavs/clip_001.wav"]}
 ```
 
+<a name="sec-2-3"></a>
+
 ### 2.3 Four-Modal Omni DeepSpeed ZeRO-2 Joint SFT Recipe (`[A-Source Verified]`)
 
 When a single batch mixes text, image, audio, and video samples, video frame counts and resolution caps dominate peak activation memory. The verified 4×35 GiB script `examples/train/multimodal/omni/sft.sh` caps `VIDEO_MAX_PIXELS`, `FPS_MAX_FRAMES`, and `MAX_PIXELS` via environment variables and trains all four modalities under `--deepspeed zero2`:
@@ -234,6 +250,8 @@ swift sft \
 
 Two companion scripts in the same repository are directly reusable: `examples/train/packing/qwen2_5_omni.sh` enables sequence packing to eliminate padding waste on short multimodal clips, and `examples/export/quantize/omni/gptq.sh` exports GPTQ-quantized Thinker backbones post-SFT without degrading the acoustic front-end or vocoder.
 
+<a name="sec-2-4"></a>
+
 ### 2.4 Line-by-Line Mechanics of the DeepSpeed ZeRO-3 `ENABLE_AUDIO_OUTPUT=0` Trap (`[A-Source Verified]`)
 
 Both `examples/train/multimodal/omni/sft.sh` (line 5) and `docs/source/Instruction/Command-line-parameters.md` (line 890) warn that **training Qwen2.5-Omni or Qwen3-Omni under DeepSpeed ZeRO-3 requires `ENABLE_AUDIO_OUTPUT=0` (or `False`)**. Omitting this flag causes deadlocks, gradient-sync timeouts, or `AssertionError` crashes on multi-GPU runs.
@@ -269,6 +287,8 @@ def get_model(self, model_dir: str, config, processor, model_kwargs):
 
 - **Training Thinker with ZeRO-3 or Megatron-Core**: Always prepend `ENABLE_AUDIO_OUTPUT=0` so `from_pretrained()` skips loading `talker` and `token2wav` entirely. At inference time, restore speech generation by attaching the trained LoRA adapter to the full base checkpoint containing Talker, or overwrite the Thinker shard inside the full directory with merged weights.
 - **When end-to-end Talker fine-tuning is genuinely required**: Never enable ZeRO-3 along the `use_submodel_func(base_model, 'thinker')` path. Use a decoupled two-stage curriculum—train Thinker first, freeze it, then align Talker speech tokens with a dedicated script (see `Gander`'s Stage 1 / Stage 2 split in Handbook 04).
+
+<a name="sec-2-5"></a>
 
 ### 2.5 Three Parallelism Recipes for Qwen3-Omni-30B-A3B MoE (`[A-Source Verified]`)
 
@@ -319,6 +339,8 @@ megatron sft \
 Four switches govern MoE stability and speed: `--moe_permute_fusion true` and `--moe_grouped_gemm true` fuse routing with grouped GEMMs, while `--moe_shared_expert_overlap true` hides cross-GPU traffic behind compute. Add `--moe_aux_loss_coeff 1e-3` to prevent audio-token expert collapse, and enable `--cross_entropy_loss_fusion true` to avoid large-vocabulary logit memory spikes.
 
 When scaling this recipe across nodes, satisfy Megatron-Core's `WORLD_SIZE == DP * PP * TP` and `EP` divisibility constraints strictly. Note also that `--sequence_parallel true` requires `TP > 1` (it is a no-op or rejected at `TP=1`), and audio or AV sequences longer than 8k tokens require `--context_parallel_size` to stay within activation VRAM limits.
+
+<a name="sec-2-6"></a>
 
 ### 2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO & 2026 Post-RLVR Recipes (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
@@ -380,9 +402,13 @@ Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks re
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. Distributed Multimodal RL: `verl` & `verl-omni` Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 At 30B+ MoE scale or multi-node AV rollout lengths, generation often consumes over 70% of wall-clock time. ByteDance's `verl-project/verl` (formerly `volcengine/verl`, Apache-2.0) and its official omni extension `verl-project/verl-omni` (Apache-2.0) decouple FSDP/Megatron training from asynchronous `vllm-omni` rollouts via HybridFlow.
+
+<a name="sec-3-1"></a>
 
 ### 3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with `verl-omni` (`[C-Isolated GPU Recipe]`)
 
@@ -411,6 +437,8 @@ python3 -m verl_omni.trainer.main_omni \
   trainer.total_training_steps=100 \
   trainer.default_local_dir="./checkpoints/qwen3_omni_rlvr"
 ```
+
+<a name="sec-3-2"></a>
 
 ### 3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (`[B-Official Docs & Paper]`)
 
@@ -460,9 +488,13 @@ if __name__ == "__main__":
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. Large-Scale Audio Data Engineering: `Emilia-Pipe`, `Lhotse` & `varlen` Packing (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (`TWIST` `2305.13009`, `AudioPaLM` `2306.12925`). See [Chapter 11](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md) for scaling-law bit penalties ([`fig155`](../../../../figures_en/fig155_ch09_scaling_laws_bit_penalty.png)), LSH dedup and synthetic collapse ([`fig156`](../../../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png)), the Emilia curation funnel ([`fig54`](../../../../figures_en/fig54_ch11_emilia_data_funnel.png)), and the five-stage training roadmap ([`fig122`](../../../../figures_en/fig122_concept_five_stage_training.png)); this section gives runnable CLI and loader recipes.
+
+<a name="sec-4-1"></a>
 
 ### 4.1 `Emilia-Pipe` CLI Recipe & Commercial-Clean `Emilia-YODAS` Isolation (`[C-Isolated GPU Recipe]`)
 
@@ -491,6 +523,8 @@ ds = load_dataset(
 print(next(iter(ds["train"])).keys())
 '
 ```
+
+<a name="sec-4-2"></a>
 
 ### 4.2 `Lhotse` Dynamic Duration Bucketing, `WebDataset` Shards & `varlen` Packing (`[C-Isolated GPU Recipe]`)
 
@@ -535,9 +569,13 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting & Ecosystem Pointer
 
 > **Single-Source Dashboard**: The complete `ms-swift` model family registry and four-layer license comparison across nine training frameworks (`TRL`, `OpenRLHF`, `ESPnet`, `SLAM-LLM`, `Amphion`, `WeNet`, `NeMo`, `LLaMA-Factory`, `Unsloth`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 4 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)**.
+
+<a name="sec-5-1"></a>
 
 ### 5.1 Anti-Forgetting Config Diffs & Multi-GPU Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
 

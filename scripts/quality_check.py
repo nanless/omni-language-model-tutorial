@@ -19,6 +19,7 @@ and anti-regression verifier covering:
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -110,8 +111,23 @@ MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
 MD_ZH_SVG_RE = re.compile(r"\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_EN_SVG_RE = re.compile(r"\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_ANY_FIG_SVG_RE = re.compile(r"\.\./figures(?:_en)?/[^\s)\"']*\.svg")
+HB_ZH_SVG_RE = re.compile(r"\.\./\.\./\.\./\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
+HB_EN_SVG_RE = re.compile(r"\.\./\.\./\.\./\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
+HB_ANY_FIG_SVG_RE = re.compile(r"(?:\.\./)+figures(?:_en)?/[^\s)\"']*\.svg")
 MD_WAV_LINK_RE = re.compile(r"\]\(\s*([^)\s]+\.wav)\s*\)")
 EXERCISE_ID_SPLIT_RE = re.compile(r"^e(\d{2}[a-z]?)-(\d{2})$")
+HB_ANCHOR_TAG_RE = re.compile(r'<a\s+(?:id|name)="((?:sec|ws)-[A-Za-z0-9_-]+)"')
+HB_HEADING_NUM_RE = re.compile(r"^#{1,6}\s+(\d+[a-z]?(?:\.\d+)*)\b", re.M)
+HB_NUMBERED_FILE_RE = re.compile(r"^0[1-7]_[^/]+\.md$")
+ECOSYSTEM_VALID_TABS: frozenset[str] = frozenset({
+    "tab-wizard",
+    "tab-pricing",
+    "tab-sota",
+    "tab-license",
+    "tab-metrics",
+    "tab-ops",
+    "tab-repos",
+})
 
 # Legacy synthetic WAVs superseded by Audio Pack v2 (retained on disk for backward compatibility).
 LEGACY_V2_SUPERSEDED_SYNTH_WAVS: frozenset[str] = frozenset({
@@ -418,6 +434,147 @@ def check_markdown_relative_links(path: Path, text: str, display_path: str, erro
         resolved = (path.parent / rel_path).resolve()
         if not resolved.exists():
             errors.append(f"Broken relative link in {display_path}: {target}")
+
+
+def collect_handbook_anchors(research_dir: Path, manifest: dict) -> dict[str, set[str]]:
+    """Collect valid `#sec-*` and `#ws-*` anchor IDs for all numbered research handbooks (`01..07_*.md`).
+
+    Combines explicit `<a id|name="sec-...|ws-...">` tags with numbered Markdown headings
+    (`^#{1,6} N(.M)*`) using the same `sec-<dotted-to-dash>` convention as `build_site.heading_id_for`.
+    """
+    anchors: dict[str, set[str]] = {}
+    for hb in authored_research(manifest):
+        fname = hb["file"]
+        if not HB_NUMBERED_FILE_RE.fullmatch(fname):
+            continue
+        hb_path = research_dir / fname
+        if not hb_path.is_file():
+            anchors[fname] = set()
+            continue
+        masked = mask_fenced_code(hb_path.read_text(encoding="utf-8"))
+        ids = set(HB_ANCHOR_TAG_RE.findall(masked))
+        for num in HB_HEADING_NUM_RE.findall(masked):
+            ids.add("sec-" + num.replace(".", "-"))
+        anchors[fname] = ids
+    return anchors
+
+
+def _is_handbook_target(path: Path, rel_path: str, hb_files: set[str]) -> str | None:
+    """Return handbook basename if `rel_path` targets a numbered handbook in the same language tree."""
+    if not rel_path:
+        return None
+    base = Path(rel_path).name
+    if base not in hb_files:
+        return None
+    # Skip cross-language switcher links (e.g. research/01_*.md -> ../research_en/01_*.md).
+    parent_name = path.parent.name
+    norm_rel = rel_path.replace("\\", "/")
+    if parent_name == "research" and "research_en/" in norm_rel:
+        return None
+    if parent_name == "research_en" and "research/" in norm_rel:
+        return None
+    resolved_parent = (path.parent / rel_path).resolve().parent.name
+    if resolved_parent not in {"research", "research_en"}:
+        return None
+    return base
+
+
+def extract_deep_link_anchors(
+    path: Path,
+    text: str,
+    hb_files: set[str],
+) -> list[tuple[str, str, str]]:
+    """Extract ordered `(kind, target_basename, fragment)` deep links to numbered HBs and `ecosystem.html`."""
+    math_ranges = [(m.start(), m.end()) for m in _MATH_SPAN_RE.finditer(text)]
+    ranges = _merge_ranges(code_block_ranges(text) + math_ranges)
+    starts = [a for a, _ in ranges]
+    ends = [b for _, b in ranges]
+    found: list[tuple[str, str, str]] = []
+    for match in MD_LINK_RE.finditer(text):
+        if _inside_sorted_ranges(starts, ends, match.start()):
+            continue
+        target = match.group(1)
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        parsed = urlsplit(target)
+        rel_path = parsed.path
+        frag = parsed.fragment
+        hb_base = _is_handbook_target(path, rel_path, hb_files)
+        if hb_base is not None:
+            found.append(("hb", hb_base, frag))
+        elif Path(rel_path).name == "ecosystem.html":
+            found.append(("ecosystem", "ecosystem.html", frag))
+    return found
+
+
+def check_handbook_and_ecosystem_anchors(
+    path: Path,
+    text: str,
+    display_path: str,
+    hb_anchors: dict[str, set[str]],
+    errors: list[str],
+    *,
+    valid_ecosystem_tabs: frozenset[str] = ECOSYSTEM_VALID_TABS,
+) -> dict[str, int]:
+    """Validate that links to numbered HBs (`01..07_*.md`) carry valid `#sec-*`/`#ws-*` anchors
+    and links to `ecosystem.html` carry valid `#tab-*` anchors.
+    """
+    stats = {
+        "hb_bare": 0,
+        "hb_invalid": 0,
+        "hb_valid": 0,
+        "eco_bare": 0,
+        "eco_invalid": 0,
+        "eco_valid": 0,
+    }
+    hb_files = set(hb_anchors.keys())
+    math_ranges = [(m.start(), m.end()) for m in _MATH_SPAN_RE.finditer(text)]
+    ranges = _merge_ranges(code_block_ranges(text) + math_ranges)
+    starts = [a for a, _ in ranges]
+    ends = [b for _, b in ranges]
+
+    for match in MD_LINK_RE.finditer(text):
+        if _inside_sorted_ranges(starts, ends, match.start()):
+            continue
+        target = match.group(1)
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        parsed = urlsplit(target)
+        rel_path = parsed.path
+        frag = parsed.fragment
+
+        hb_base = _is_handbook_target(path, rel_path, hb_files)
+        if hb_base is not None:
+            if not frag:
+                stats["hb_bare"] += 1
+                errors.append(
+                    f"Bare handbook link missing #sec-*/#ws-* anchor in {display_path}: {target}"
+                )
+            elif not (frag.startswith("sec-") or frag.startswith("ws-")) or frag not in hb_anchors.get(hb_base, set()):
+                stats["hb_invalid"] += 1
+                errors.append(
+                    f"Invalid handbook anchor #{frag} for {hb_base} in {display_path}: {target}"
+                )
+            else:
+                stats["hb_valid"] += 1
+            continue
+
+        if Path(rel_path).name == "ecosystem.html":
+            if not frag:
+                stats["eco_bare"] += 1
+                errors.append(
+                    f"Bare ecosystem.html link missing #tab-* anchor in {display_path}: {target}"
+                )
+            elif not frag.startswith("tab-") or frag not in valid_ecosystem_tabs:
+                stats["eco_invalid"] += 1
+                errors.append(
+                    f"Invalid ecosystem.html anchor #{frag} (valid: {sorted(valid_ecosystem_tabs)}) "
+                    f"in {display_path}: {target}"
+                )
+            else:
+                stats["eco_valid"] += 1
+
+    return stats
 
 
 def check_markdown_hygiene(
@@ -808,6 +965,8 @@ def verify_site_contract(
         check_legacy_redirects(site_dir, errors, english=is_en_site)
         legacy_redirects = set(build_site.LEGACY_HTML_REDIRECTS)
         standalone_pages = {"index.html", "00_overview.html", "labs.html", "ecosystem.html", "glossary.html"}
+        if (site_dir / "architectures.html").is_file():
+            standalone_pages.add("architectures.html")
         for sp in sorted(standalone_pages):
             if not (site_dir / sp).is_file():
                 errors.append(f"Missing standalone site page: {site_label}/{sp}")
@@ -1149,7 +1308,14 @@ def verify_pdf_contract(
 # ---------------------------------------------------------------------------
 
 
-def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
+def check_chapters(
+    manifest: dict,
+    errors: list[str],
+    *,
+    root: Path = ROOT,
+    strict_deep_links: bool = False,
+    deep_link_stats: dict[str, int] | None = None,
+) -> tuple[int, int]:
     floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
     exercise_docs = authored_exercise_docs(manifest)
@@ -1209,6 +1375,21 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
         )
 
     deny_arxiv_re, retired_re = build_denylist_regexes(manifest)
+    hb_anchors = collect_handbook_anchors(research_dir, manifest)
+    dl_errors: list[str] = []
+    dl_totals = {
+        "hb_bare": 0,
+        "hb_invalid": 0,
+        "hb_valid": 0,
+        "eco_bare": 0,
+        "eco_invalid": 0,
+        "eco_valid": 0,
+    }
+
+    def _merge_dl_stats(part: dict[str, int]) -> None:
+        for k, v in part.items():
+            dl_totals[k] = dl_totals.get(k, 0) + v
+
     total_tags = 0
     seen_exercises: set[str] = set()
     total_exercises = 0
@@ -1256,6 +1437,9 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
                     f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
+        _merge_dl_stats(
+            check_handbook_and_ecosystem_anchors(path, text, display, hb_anchors, dl_errors)
+        )
 
     for ex_doc in exercise_docs:
         path = exercise_doc_path(ex_doc, english=False, root=root)
@@ -1276,6 +1460,9 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
                     f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
+        _merge_dl_stats(
+            check_handbook_and_ecosystem_anchors(path, text, display, hb_anchors, dl_errors)
+        )
 
     if exercise_docs:
         for prefix, nums in sorted(anchors_by_prefix.items()):
@@ -1312,7 +1499,29 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             errors.append(f"Missing research handbook: {display}")
             continue
         text = path.read_text(encoding="utf-8")
+        masked_hb = mask_fenced_code(text)
+        for svg_ref in HB_ANY_FIG_SVG_RE.findall(masked_hb):
+            m_svg = HB_ZH_SVG_RE.fullmatch(svg_ref)
+            if not m_svg:
+                errors.append(
+                    f"Non-allowlisted ZH handbook SVG path (must use ../../../../figures/svg/*.svg) "
+                    f"in {display}: {svg_ref!r}"
+                )
+                continue
+            svg_file = root / "figures" / "svg" / m_svg.group(1)
+            if not svg_file.is_file():
+                errors.append(
+                    f"Missing ZH handbook SVG asset on disk for {display}: figures/svg/{m_svg.group(1)}"
+                )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
+        _merge_dl_stats(
+            check_handbook_and_ecosystem_anchors(path, text, display, hb_anchors, dl_errors)
+        )
+
+    if deep_link_stats is not None:
+        deep_link_stats.update(dl_totals)
+    if strict_deep_links:
+        errors.extend(dl_errors)
 
     return total_exercises, total_tags
 
@@ -1529,8 +1738,23 @@ def check_pdf(
     verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="ZH PDF")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     from scripts.manifest_utils import validate_chapter_code_pkg
+
+    parser = argparse.ArgumentParser(
+        description="Publication quality gate for omni-language-model-tutorial (Chinese edition)."
+    )
+    parser.add_argument(
+        "--strict-deep-links",
+        action="store_true",
+        help="Fail on bare or invalid #sec-*/#ws-* handbook links and ecosystem.html #tab-* links.",
+    )
+    parser.add_argument(
+        "--chapters-only",
+        action="store_true",
+        help="Run only chapter/exercise/handbook & code-pkg checks (skip figures/labs/lockfile/site/PDF).",
+    )
+    args = parser.parse_args(argv)
 
     manifest = load_manifest()
     errors: list[str] = []
@@ -1539,18 +1763,42 @@ def main() -> int:
             validate_chapter_code_pkg(ch, root=ROOT)
         except ValueError as exc:
             errors.append(str(exc))
-    total_exercises, total_tags = check_chapters(manifest, errors)
-    check_figures(manifest, errors)
-    check_labs(manifest, errors)
-    lockfile_total = check_lockfile(manifest, errors)
-    check_site(manifest, errors)
-    check_pdf(manifest, errors)
+    deep_link_stats: dict[str, int] = {}
+    total_exercises, total_tags = check_chapters(
+        manifest,
+        errors,
+        strict_deep_links=args.strict_deep_links,
+        deep_link_stats=deep_link_stats,
+    )
+    lockfile_total = 0
+    if not args.chapters_only:
+        check_figures(manifest, errors)
+        check_labs(manifest, errors)
+        lockfile_total = check_lockfile(manifest, errors)
+        check_site(manifest, errors)
+        check_pdf(manifest, errors)
+
+    dl_mode = "STRICT" if args.strict_deep_links else "AUDIT"
+    print(
+        f"[deep-links:{dl_mode}] HB(valid={deep_link_stats.get('hb_valid', 0)}, "
+        f"bare={deep_link_stats.get('hb_bare', 0)}, invalid={deep_link_stats.get('hb_invalid', 0)}) | "
+        f"ecosystem(valid={deep_link_stats.get('eco_valid', 0)}, "
+        f"bare={deep_link_stats.get('eco_bare', 0)}, invalid={deep_link_stats.get('eco_invalid', 0)})"
+    )
 
     if errors:
         print(f"=== QUALITY CHECK FAILED ({len(errors)} issue(s)) ===", file=sys.stderr)
         for err in errors:
             print(f"  [FAIL] {err}", file=sys.stderr)
         return 1
+
+    if args.chapters_only:
+        print(
+            f"QUALITY CHECK PASSED (--chapters-only): {len(authored_chapters(manifest))} authored chapters, "
+            f"{len(authored_research(manifest))} research handbooks, "
+            f"{total_exercises} exercises, {total_tags} equation tags verified."
+        )
+        return 0
 
     wav_count = len(list((ROOT / "codes" / "chapters").glob("ch*/audio/*.wav")))
     site_audio_total, _ = _count_site_audio_tags(ROOT / "site")

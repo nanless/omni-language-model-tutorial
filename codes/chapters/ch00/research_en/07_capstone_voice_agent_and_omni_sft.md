@@ -15,7 +15,11 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. Overview, Four-Workshop Topology & Hardware Tiers
+
+<a name="sec-1-1"></a>
 
 ### 1.1 Four-Workshop End-to-End Pipeline
 
@@ -42,6 +46,8 @@ The four workshops chain **full-duplex dialogue → acoustic & Four-Red-Lines CI
                 Hop RTF_hop / KV-FP8 VRAM ledger + spread/latent watermark RVQ wash + PartialSpoof/McAdams + AV/E-stop
 ```
 
+<a name="sec-1-2"></a>
+
 ### 1.2 Workshop Directory, Chapter Links & Hardware Tiers
 
 | Workshop | Code Directory | Linked Chapters & Handbooks | Tier 0 (Laptop CPU, Free) | Tier 1 (24 GiB GPU) / Tier 2 (Multi-GPU) |
@@ -50,6 +56,8 @@ The four workshops chain **full-duplex dialogue → acoustic & Four-Red-Lines CI
 | **WS 2 · Codec & Red-Lines CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/README.md) | `Ch 3–4`, `Ch 15`, [HB-01](01_codecs_and_tokenizers.md), [HB-06](06_benchmarks_errata_and_licenses.md) | Real WAV 4-tone $f_0$ / fricatives / SI-SDR + bilingual MER + JSON CI | Real codec outputs + paired human CMOS panel JSON |
 | **WS 3 · Curation, SFT & Stitch** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | `Ch 11–13`, [HB-03](03_training_sft_and_rl_recipes.md) | Real WAV curation/LSH/license + NumPy 0%/50% replay + mock shard stitch | `ms-swift` two-stage `Qwen2.5-Omni-7B` LoRA + real Talker shard stitch |
 | **WS 4 · Serving, Edge & Safety** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | `Ch 14`, `Ch 16`, `Ch 19`, [HB-04](04_serving_edge_and_voice_agents.md) | Hop `RTF_hop` + 24 GiB FP8 ledger + RVQ watermark wash + PartialSpoof/McAdams + E-stop | `vLLM-Omni` / `SGLang-Omni` FP8 + `sherpa-onnx` / `llama.cpp-omni` edge fallback |
+
+<a name="sec-1-3"></a>
 
 ### 1.3 Four-Stage Progression & One-Command Verification
 
@@ -80,9 +88,13 @@ Run Stage A from the repository root:
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. Four Workshops: Module Contracts & Verified Baselines
 
 <a name="ws-01"></a>
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent & Async MCP (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -103,6 +115,8 @@ Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Sile
 - **Tier 1/2 live upgrade**: Install `pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0` and `mcp==1.27.0` in an isolated `uv` venv, populate `.env`, and verify with `run_agent.py --mode cloud-pipecat`.
 
 <a name="ws-02"></a>
+
+<a name="sec-2-2"></a>
 
 ### 2.2 Workshop 2: Codec Probes, Bilingual MER & Four-Red-Lines CI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -126,6 +140,8 @@ Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 complianc
 - **Verified CPU baseline (`--mode cpu-offline`)**: Pinned normalizer measures `base_mer = 0.1818` (CER `0.0465` / WER `0.3636`) improving to `sft_mer = 0.0`. Real WAV probes measure FP16 baseline `SI-SDR = 19.20 dB`, $f_0$ `6.33 cents`, fricatives `1.0`; Thinker-FP8 + FP16 vocoder scores `SI-SDR = 18.30 dB` (`-0.90 dB`) and passes CI. The INT4 vocoder + narrowband + `CC-BY-NC-4.0` candidate drops to `SI-SDR = 13.99 dB` and `fricative_keep = 0.238`, tripping both Red Line 4 and Gate 5.
 
 <a name="ws-03"></a>
+
+<a name="sec-2-3"></a>
 
 ### 2.3 Workshop 3: Bilingual Curation, Anti-Forgetting Tiny SFT & Talker Stitching (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
@@ -174,7 +190,11 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. Two Critical Engineering Pitfalls & Six-Layer Triage Map
+
+<a name="sec-3-1"></a>
 
 ### 3.1 Pitfall 1: Single-Processor Break → Decoupled Upstream Fence & Downstream Assembler
 
@@ -184,6 +204,8 @@ Early prototypes placed barge-in interception and turn registration inside a sin
 
 1. **Upstream `BargeInFenceProcessor` (user aggregator → LLM)**: Captures `InterruptionFrame` immediately, deduplicates network retries by `event_id` so `GenerationFence` never double-increments, marks in-flight MCP calls `superseded`, and drops stale fillers.
 2. **Downstream `AssistantTurnAssembler` (LLM → TTS)**: Aggregates real streamed `LLMTextFrame` chunks, attaches word timings and a unique `item_id`, writes both `LLMContext` and `PhantomRollbackController`, and forwards `TTSSpeakFrame`. When barge-in returns `item_id` and integer `played_ms`, truncation cuts cleanly on word boundaries.
+
+<a name="sec-3-2"></a>
 
 ### 3.2 Pitfall 2: `ENABLE_AUDIO_OUTPUT=0` Missing Talker Shards → Auto-Resolve & Stitch
 
@@ -195,6 +217,8 @@ Fine-tuning `Qwen2.5-Omni-7B` on `24 GiB` GPUs or under DeepSpeed ZeRO-3 require
 [`resolve_and_stitch.py`](../../../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py) makes both bridges fail-closed: `resolve_swift_checkpoint()` parses `trainer_state.json` (`best_model_checkpoint`, or latest step) to refresh `checkpoint-best`, and `stitch_talker_and_token2wav()` copies base `talker.*` and `token2wav.*` shards under isolated filenames, restores `enable_audio_output = true`, and verifies every tower key and SHA-256.
 
 ![Generative denoising and quantization artifact boundary](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png)
+
+<a name="sec-3-3"></a>
 
 ### 3.3 Workshop Fault Map to Appendix B Six-Layer Triage
 
@@ -211,7 +235,11 @@ Following upstream-physical-first attribution, map recurring failures straight t
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. Capstone Grading Rubric, Reflection & Navigation
+
+<a name="sec-4-1"></a>
 
 ### 4.1 Six-Dimension Capstone Acceptance Rubric
 
@@ -223,6 +251,8 @@ Following upstream-physical-first attribution, map recurring failures straight t
 | **4. Curation, Replay & Stitch** | Missing clipping check, text drop `> 1.5 pp`, or unstitched `--omni` | All 4 `ws03` tests pass; 0% vs. 50% replay reproduced; 3-tower stitch passes | 500 real clips license-audited; stitched 3-tower weights boot in `vllm serve` |
 | **5. Serving, Watermark & E-Stop** | Misses 4-stage RVQ washout or uses voice to replace hardware E-stop | All 5 `ws04` tests pass; `RTF_hop < 0.70`; latent watermark survives; overspeed blocks | Multi-stream Prometheus SLOs green; independent ISO 13850 hardware E-stop intact |
 | **6. Epistemic Honesty** | Claims offline simulations verify hardware or human trials | Report marks `hardware_playback` & 2 peers `"unverified"` | Synthetic, hardware, human, and assistive logs stored separately with retention rules |
+
+<a name="sec-4-2"></a>
 
 ### 4.2 Four Post-Capstone Reflection Questions
 

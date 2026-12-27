@@ -15,9 +15,13 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20 行可运行 Hello-World、环境隔离与关键参数红线
 
 在深入阅读数万行全双工 C++/Python 源码之前，先用一个 20 行客户端脚本亲手跑通本地音频 Serving 接口，并测出真实端到端延迟。
+
+<a name="sec-1-1"></a>
 
 ### 1.1 20 行最小可运行 Hello-World `[Tier 1 单卡 GPU]`
 
@@ -64,6 +68,8 @@ print(f"[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f} ms 
 
 > **预期转写对照说明**：`ch00_pcm_16bit.wav`（`2.0 s`，16 kHz）截取自仓库真实中文普通话女声母源 [`assets/audio/real_voice/downloaded/zh_female_clean.wav`](../../../../assets/audio/real_voice/downloaded/zh_female_clean.wav)（`3.76 s`，完整句为“就在天空中也显出将到新年的气象来。”）的 `0.10 s～2.10 s` 前半段，因此返回 `text` 应为该句的前半段中文（末尾受 `2.0 s` 截断影响可能略有差异）。若想核对完整整句转写，可直接将脚本中的 `AUDIO_PATH` 换为完整母源 `assets/audio/real_voice/downloaded/zh_female_clean.wav`。
 
+<a name="sec-1-2"></a>
+
 ### 1.2 隔离环境约定（`[C-隔离环境复现配方]`）
 
 仓库根目录的 `.venv` 仅锁定 6 个零 GPU 基础包。复现本手册的 PyTorch/CUDA 云端服务、C++ 端侧编译、Apple Silicon MLX 或 LiveKit/Pipecat/MCP 实时语音智能体时，请按运行时类别拆分独立环境：
@@ -82,6 +88,8 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
                "mcp" "pytest" "pytest-asyncio" "python-dotenv"
 ```
 
+<a name="sec-1-3"></a>
+
 ### 1.3 关键参数红线表：为什么设它与设错的故障后果
 
 下表提炼 Serving、端侧全双工与实时 Voice Agent 中最容易引发线上故障的 7 条红线参数：
@@ -98,9 +106,13 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. `MiniCPM-o 4.5`：1 Hz TDM 控制词表与全双工主循环源码剖析（`[A-一手源码核验]`）
 
 本节逐行核验 OpenBMB 合并上游代码仓 [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V)（`C2-03`，Apache-2.0，整合 `MiniCPM-o` 基础源码）、独立仓 [`OpenBMB/MiniCPM-o`](https://github.com/OpenBMB/MiniCPM-o)（`C2-49`，并列锁定）与官方三层演示服务仓 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo)（`C6-19`）。`MiniCPM-o 4.5`（9B）整合四大子模块：视觉侧为 27 层 `SigLIP2`（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 `Whisper-medium`（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 `Qwen3-8B`，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。
+
+<a name="sec-2-1"></a>
 
 ### 2.1 `added_tokens.json` 1 Hz TDM 控制 token 全表（`[A-一手源码核验]`）
 
@@ -121,6 +133,8 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 | **韵律与音色控制** | <code>&lt;&#124;emotion_{start,end}&#124;&gt;</code> (`151710`/`151711`)、<code>&lt;&#124;speed_{start,end}&#124;&gt;</code> (`151712`/`151713`)<br><code>&lt;&#124;pitch_{start,end}&#124;&gt;</code> (`151714`/`151715`)、<code>&lt;&#124;timbre_7&#124;&gt;</code>～<code>&lt;&#124;timbre_31&#124;&gt;</code> (`151723`～`151747`) | 控制情感、语速、基频轮廓与离散音色锚点 |
 
 </details>
+
+<a name="sec-2-2"></a>
 
 ### 2.2 流式音频编码、1 秒全双工循环与热切换源码解剖（`[A-一手源码核验]`）
 
@@ -167,6 +181,8 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 
 在单卡部署形态上，`modeling_minicpmo_unified.py` 中的统一入口 `MiniCPMO` 组合 `DuplexCapability`，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 `0.5 s/unit`）上支持单工对话、半双工、全模态全双工与纯音频全双工的 **< 0.1 ms 热切换**。`HalfDuplexView` 另通过 `save_speculative_snapshot`（L1623）与 `restore_speculative_snapshot`（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。
 
+<a name="sec-2-3"></a>
+
 ### 2.3 Gateway / Worker / Backend 三层生产服务拓扑（`[A-一手源码核验]`）
 
 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo) 将高并发会话路由与重型 GPU 计算彻底分层：
@@ -177,9 +193,13 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. `llama.cpp-omni`：15k 行 C++ 端侧全模态运行时剖析（`[A-一手源码核验]`）
 
 本地 `llama.cpp-omni/tools/omni/`（锁定提交 `OpenBMB/llama.cpp-omni @ a64932ec61`，`C5-09`）将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。
+
+<a name="sec-3-1"></a>
 
 ### 3.1 五路 GGUF 权重切分与纯 C++ Token2Wav 管线（`[A-一手源码核验]`）
 
@@ -193,6 +213,8 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 | **#4 TTS（声学 LM）** | `convert_hf_to_gguf.py --outtype f16` | 20 层 768 维 TTS LM<br>F16（`emb_code` 与 `head_code` 为 6562×768） | 自回归预测 25 Hz 离散声学码本，并带 RAS 重复循环检测 |
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2 层 ggml MLP（`4096 → 768 → 768`，ReLU） | 在 `omni.cpp` 中通过 `projector_forward` 将 LLM 隐态映射至 TTS 嵌入空间 |
 | **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>头文件 2,322 行（`@ a64932ec61`）：`init_from_prompt_cache_gguf` / `feed_window` | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
+
+<a name="sec-3-2"></a>
 
 ### 3.2 三线程异步队列、双水位滑窗 KV 与 RoPE 平移源码解剖（`[A-一手源码核验]`）
 
@@ -229,6 +251,8 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, 
 
 > **架构与单元边界限制**：`llama_memory_seq_rm` 配合 `llama_memory_seq_add(-n_discard)` 仅适用于纯 RoPE 注意力主干（如 Qwen3-8B），在包含线性注意力或 SSM 递推状态的混合架构（如 Qwen3.5-Omni 的 3:1 Gated DeltaNet）上无法直接局部平移。此外，驱逐区间必须严格对齐完整的 `<unit>...</unit>` 边界，以免截断跨模态起止符导致状态机错位。
 
+<a name="sec-3-3"></a>
+
 ### 3.3 CoreML / ANE 视觉卸载与本地编译配方（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
 核验 `tools/omni/CMakeLists.txt` 与 `tools/omni/coreml/omni_coreml.mm`，在 macOS 编译时传入 `-DENABLE_COREML=ON` 会自动链接 `Foundation`、`CoreML` 与 `Accelerate`（启用 `-fobjc-arc`），将 FP16 视觉模型 `.mlmodelc`（`coreml_minicpmo45_vit_all_f16`）直接卸载至 Apple Neural Engine 执行。
@@ -250,9 +274,13 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. `Gander` 源码与 2026 神经全双工 / 投机聆听配方（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
 常规端到端语音模型若直接承担复杂代码检索、网页操作或多步外部 API 编排，长耗时工具调用会卡死实时听觉循环；反之，纯级联架构又缺乏原生看听打断直觉。公开仓库 [`Omni-Interaction-Gander/Omni-Interaction-Agent`](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent)（Apache-2.0，`arXiv:2609.08977`）给出了开源社区最清晰的 **Cerebellum–Cerebrum（小脑-大脑）双系统分离式**参考实现，由 `minicpm_ft/mcpmft/`（流式小脑）与 `gander_runtime/gander_runtime/`（26 模块编排运行时）组成。
+
+<a name="sec-4-1"></a>
 
 ### 4.1 1 秒因果小脑与解耦 Thinker–Talker（`[A-一手源码核验]`）
 
@@ -265,6 +293,8 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 - **控制先行解码**。核对发布版轨迹时，把 `tool` 计入控制值。复算第 10 章练习时，只统计 `listen`、`speak`、`interrupt`，另记工具调用。
 - **两阶段训练与解耦部署（`detached_talker.py`、`freeze.py`、`s3_target.py`）**。第一阶段仅训练 LLM 与音频投影器，交互控制损失的权重为 **1.5**。第二阶段冻结 Thinker，用对齐的 S3 目标训练 TTS 投影器与解码器。发布版部署模板用 GPU 0 跑 Thinker，GPU 1 跑解耦的 Talker，GPU 2 跑受管 `faster-whisper-large-v3` ASR。
 - **无外置记忆模型的任务板上下文（`context_slate`）**：小脑保留最多 **128 个历史单元**与 **1,500 个前序上下文 token**（训练过滤上限 16,384 token 且不截断），默认运行在 `context_slate` 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。
+
+<a name="sec-4-2"></a>
 
 ### 4.2 三原语前脑契约、`TaskLedger` 代际围栏源码解剖与 Stdio MCP（`[A-一手源码核验]`）
 
@@ -325,6 +355,8 @@ CUDA_VISIBLE_DEVICES=2 python -m gander_runtime.asr_process    --model faster-wh
 python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:9002 --asr 127.0.0.1:9003
 ```
 
+<a name="sec-4-3"></a>
+
 ### 4.3 2026 神经全双工、投机聆听与神经声学前端配方（`[B-官方文档与论文]`）
 
 除 1 Hz 分片架构外，2025–2026 神经全双工与声学前端在视觉耦合、非阻塞动作通道、播放锚定与零训练加速四个维度实现关键突破（理论公式见正文第 9 章与第 14 章）：
@@ -342,9 +374,13 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
 **版本核对（2026-12-15）**。[vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) 已正式发布；对应的 [vLLM-Omni 0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1) 是 12 月 12 日发布的候选版。以下配方固定使用两个项目的 0.34.0。记录实际解析出的依赖版本和显卡驱动，在独立环境验证后再迁移。表内历史测试见第 14 章，不能当成新版本的复测结果。
+
+<a name="sec-5-1"></a>
 
 ### 5.1 五大云端 Serving 引擎架构对照与启动配方（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -372,6 +408,8 @@ curl --fail --silent --show-error http://127.0.0.1:8091/v1/models
 ```
 
 > 按 [0.34.0 官方启动示例](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/user_guide/examples/online_serving/qwen3_omni/)启动后，对照[设备映射](https://github.com/vllm-project/vllm-omni/blob/v0.34.0/vllm_omni/deploy/qwen3_omni_moe.yaml)检查阶段 0 在设备 0，阶段 1 和 2 在设备 1。平台覆盖项可能改变分配。自定义部署使用 `--deploy-config`。检查[最终配置](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/configuration/stage_configs/)，任一阶段解析为 `model_runner: v1` 都会导致启动失败。测时请发送真实音频请求，分别记录首个可解码音频块和实际播放时刻。
+
+<a name="sec-5-2"></a>
 
 ### 5.2 异构量化守则、命令清单与少步流蒸馏锚点（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -496,15 +534,21 @@ if __name__ == "__main__":
 
 ---
 
+<a name="sec-6"></a>
+
 ## 6. 端侧与移动端运行时全景入口（单源看板）
 
 > **单一事实源直达**：九大端侧与移动端语音/全模态运行时（`whisper.cpp`、`llama.cpp`、`faster-whisper`、`mlx-audio`、`LiteRT-LM`、`sherpa-onnx`、`ExecuTorch`、`MNN`、`transformers.js`）的量化特性、硬件后端与四层许可边界已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md)**（端侧 TTS 许可警示见 `L16` / `L22`）。Apple Silicon 笔记本快速本地联调可在隔离环境安装 `mlx-audio` 后运行 `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`。
 
 ---
 
+<a name="sec-7"></a>
+
 ## 7. Voice Agent 编排蓝图、MCP、语音 RAG 与自动化 QA（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
 端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS `VoiceProcessingIO`、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文第 10 章 `§10.3.3` 与 `§10.5` 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。
+
+<a name="sec-7-1"></a>
 
 ### 7.1 `LiveKit Agents`、`Pipecat + Smart-Turn v3` 与 `Kyutai Unmute` 蓝图（`[C-隔离环境复现配方]`）
 
@@ -629,6 +673,8 @@ export KYUTAI_LLM_MODEL="Qwen/Qwen3-32B"
 docker compose up --build
 ```
 
+<a name="sec-7-2"></a>
+
 ### 7.2 面向 Voice Agent 的 Model Context Protocol（MCP）实战蓝图（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
 [`modelcontextprotocol/python-sdk`](https://github.com/modelcontextprotocol/python-sdk)（**MIT**）统一了语音智能体的动态工具与资源发现接口，省去跨框架重复维护 JSON Schema 包装层的开销。三大主流栈已实现原生接入：
@@ -688,6 +734,8 @@ OPENAI_REALTIME_MCP_SESSION_UPDATE = {
 if __name__ == "__main__":
     mcp_srv.run(transport="streamable-http")
 ```
+
+<a name="sec-7-3"></a>
 
 ### 7.3 客户端 AEC 修复、Voice/Audio RAG 与自动化 QA 夹具（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 

@@ -15,6 +15,8 @@
 
 ---
 
+<a name="sec-0"></a>
+
 ## 0. 初学者速查：任务、基准与许可边界（`2026-12-25`）
 
 按当前目标走最短路径：
@@ -22,6 +24,8 @@
 - **做论文评测**：看 §0.1 锁定防饱和基准 → 对照 §1 评测方法论避开 7 项饱和旧基线 → 打开 [全景生态看板](../../../../site/ecosystem.html) 读取 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 同口径基线。
 - **做商用立项**：扫 §0.3 三十秒红绿灯排除 NC/GPL 禁入项 → 按 `L01`–`L29` 核验 §3.3 四层许可总账 → 需商用洁净语料时参考 §0.2 与看板过滤。
 - **做引用核验或仓库维护**：直达 [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md) 与 [`docs/source-authority.md`](../../../../docs/source-authority.md)。
+
+<a name="sec-0-1"></a>
 
 ### 0.1 六大赛道 60 秒选型速查卡（同步 `2026-12.json`）
 
@@ -33,6 +37,8 @@
 | **音频理解推理** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`、`Fun-Audio-Chat-30B-A3B`、`MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | 标清 `MMAU v05.15.25` 版本并加纯文本消融 |
 | **全双工 / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.2` / `gemini-live-1 & duplex-1` / `Meta Muse` / `Ava Zero` | 区分 `user_sim_v1.1` 与 `v1.0` 版本并分报参数填写分 |
 | **音视频 / 增强** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`、`UniPASE`（SE）、`AudioSeal`/`WavMark`（MIT 水印） | `Gemini 3.1 Pro` / `SeedRealtime` | `Video-MME` 严分 `w/ audio`、`w/o sub` 与 `w/ sub` |
+
+<a name="sec-0-2"></a>
 
 ### 0.2 Top-10 商用洁净语料与 Top-10 防饱和基准速记表
 
@@ -46,6 +52,8 @@
 
 > **新手预算时长提醒**：标称总时长不一定等于可直接训练的有效音频时长。例如 Common Voice 已核验片段约占总量 67.9%，而 DuplexChat 的 415k h 清单本身不包含音频文件，须另按源链接核权获取。
 
+<a name="sec-0-3"></a>
+
 ### 0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）
 
 > **立项前 30 秒速判原则**：开源仓库根目录的 `MIT` 或 `Apache-2.0` 仅覆盖代码层，商用必须同时查清四层许可（完整 `L01`–`L29` 详表见 §3.3）。
@@ -56,9 +64,13 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 语料、基准评测方法论与单源生态看板入口（`[B-官方文档与论文]`）
 
 > **交互式全量明细直达（单源自动渲染）**：全书核验的 **88 项权威语料**（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 **88 项权威评测基准**（1,211 项基准字段）统一归口至单一机器源 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，并在 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)** 提供按赛道、许可、采样率与指标类型的实时检索与对比。
+
+<a name="sec-1-1"></a>
 
 ### 1.1 音频评测八要素与四条不可妥协红线
 
@@ -68,6 +80,8 @@
 2. **代理指标绝不等同真人盲听**：`UTMOS`、`FAD` 与 LLM 裁判均存在系统偏差；音色克隆跨模型须锁死相对原声的 `SIM-o`（禁用同编解码重建 `SIM-r`）；ASR/TTS 须双边锁定同一版本文本归一化器（防制造幽灵 WER 漂移）。
 3. **严格区分 `streaming`、`strictly causal` 与帧移实时率**：流式实时因子必须按**新增帧移时长** $D_{\mathrm{hop}}$ 归一化（$\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} < 1$），标明前瞻帧数 $N_{\mathrm{look}}$、硬件 SKU 与并发路数。
 4. **伪影探针强制核查**：低码率量化、降噪与端侧压缩后，除干净 WER 外必须同步核查普通话四声 $f_0$、4–8 kHz 擦音保留率与副语言情感跌落（防量化词义盲点）。
+
+<a name="sec-1-2"></a>
 
 ### 1.2 七项饱和/历史基线警示表（`[Historical / Sanity Baseline Only]`）
 
@@ -85,6 +99,8 @@
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. 闭源系统、定量榜单与三轨成本防漂移方法论（`[B-官方文档与论文]`）
 
 > **单一事实源与实时计算器直达**：十大闭源家族 / 17 套系统卡、2026–2027 Q1 停服与涨价排期、7 大同口径 SOTA 榜单（Matrix 1–7）以及全量 STT/TTS/S2S 商业 API 与自建 GPU 单位成本表，统一由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 驱动渲染至 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（Tab 1–Tab 4，含实时三轨滑块核算器与停服倒计时）；交互式双 H100 HA 盈亏平衡测算亦可直达 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html)。
@@ -96,6 +112,8 @@
 3. **核验负证据与能力边界**：截至 `2026-12-25`，开源 **Meta Llama 4** 权重不含原生音频编码器（且无 Llama 5 原生音频）；**Apple AFM（`2507.13575`）** 仅涵盖文本与视觉（语音研究见独立论文 `SpeLangy`/`SALAD`）；**Gemma 4** 仅 `E2B`/`E4B`/`12B Unified` 支持原生音频。
 4. **防停服与涨价踩雷**：架构评审前在 [全景生态看板](../../../../site/ecosystem.html) Tab 4 核对各厂商最新退市排期、旧版接口停服与调价公告，并为闭源实时接口预留开源自托管回退路径。
 5. **同口径三轨成本核算**：统一按标准 5 分钟 10 轮负载、前缀缓存命中率（防 $O(K^2)$ 失效放大 `3.5×–5.9×`）与自建双 H100 HA 固定成本（主口径 `dual_h100_ha_floor` 盈亏平衡约 **34.7 万～111.9 万分钟/月**；无冗余下界 `h_ha_0` 约 **27.8 万～107.1 万分钟/月**）决策自建或买 API。
+
+<a name="sec-2-1"></a>
 
 ### 2.1 七大定量榜单矩阵导航（映射至 `reports/snapshots/2026-12.json` 与 `ecosystem.html`）
 
@@ -109,6 +127,8 @@
 | **Matrix 6 · 音视频全模态** | Tab 2 · `WorldSense` / `Daily-Omni` / `Video-MME` | 跨模态准确率 $\uparrow$ | `Video-MME` 严分 `w/ audio`、`w/o sub` 与 `w/ sub`，检查是否排除纯看画面可猜题 |
 | **Matrix 7 · 音乐、V2A 与分离** | Tab 2 · `VGGSound` / `MusicCaps` / `URGENT` | $\mathrm{FAD}_\infty$ $\downarrow$、CLAP / SI-SDRi $\uparrow$、DeSync $\downarrow$ | 代理指标不替代真人盲听与端到端音画偏移核验；小样本 FAD 须报无偏外推 |
 
+<a name="sec-2-2"></a>
+
 ### 2.2 商业 API 与自建 GPU 三轨选型决策速查（2026-12 口径）
 
 | 选型轨道 | 典型架构与代表栈 | 适用月通话量与业务特征 | 成本与运维关注焦点 |
@@ -116,6 +136,8 @@
 | **轨道 A · 经济级 WebRTC 级联** | 流式 STT + 轻量 LLM + 低延迟 TTS（或欧盟 `Voxtral 3.1` 栈） | `< 30 万 min/mo`，重工具调用可控性与审计追踪 | TTS 占成本主力（约 40%–65%），高打断场景须计入预合成浪费并启用代际围栏 |
 | **轨道 B · 原生实时全双工 API** | `gemini-live-1 / duplex-1`、`gpt-live-1.2`、`Meta Muse`、`Nova 2.5 Sonic` | 强调 `< 400 ms` 自然打断、视频/屏享或低运维冷启动 | 优先检查前缀缓存与按秒线性计费，防范无缓存 $O(K^2)$ 账单飙升并持续跟踪即将退市接口 |
 | **轨道 C · 自建解耦 `vLLM-Omni` FP8** | Thinker-FP8 + KV-FP8 + FP16 声码器（双 H100 HA 保底） | 持续跨越 `34.7 万～111.9 万 min/mo` 盈亏点或数据不出域 | 声码器末层锁 FP16 防量化蜂鸣，持续监控帧移 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 与副语言盲测 |
+
+<a name="sec-2-3"></a>
 
 ### 2.3 全书扩展模型与长尾系统对照索引表（88 项单源检索目录）
 
@@ -214,9 +236,13 @@
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. 开源仓库四层许可审计与二十九类高危陷阱（`L01`–`L29`，`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
 仅凭 GitHub 根目录 `LICENSE` 徽章判断商用合规性极易埋下法务风险。本仓库 [`SOURCES.lock.json`](../SOURCES.lock.json) 配套稀疏拉取工具 [`upstream/fetch_upstreams.py`](../upstream/fetch_upstreams.py)，对全书登记的上游仓库统一执行**四层审计**：**① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可**。
+
+<a name="sec-3-1"></a>
 
 ### 3.1 `SOURCES.lock.json` 五级许可拉取策略（268 锁定仓库）
 
@@ -224,11 +250,15 @@
 
 须区分“源码只读检出”与“商业生产部署”：`Amphion` 与 `LivePortrait` 源码为 MIT，但商用其配套 `Emilia` 权重（`L05`）或默认 `InsightFace` 检测器（`L11`）仍会触发非商用传染。
 
+<a name="sec-3-2"></a>
+
 ### 3.2 三项重大“误判非商用”纠偏（商用洁净确认）
 
 1. **`NVIDIA Streaming Sortformer v2 / v2.1` 与 `Canary-Qwen-2.5B`**：`v2` 与 `Canary-Qwen-2.5B` 为 **`CC-BY-4.0`**，`v2.1` 为 **`NVIDIA Open Model License`**，均允许商用（仅早期离线 `Sortformer v1` 与 `Canary v1` 为 `CC-BY-NC-4.0`）。
 2. **`pyannote/speaker-diarization-3.1` 与 `community-1`**：`3.1` 为 **`MIT`**，`community-1` 为 **`CC-BY-4.0`**。HF 门控鉴权属于合规追踪，**不等同于非商用限制**。
 3. **`Emilia-YODAS`（`2501.15907`，114k+ h）**：采用 **`CC-BY-4.0`**；只要在管线中彻底隔离原版非商用 `Emilia` 分片，即可作商业洁净 TTS 底座。
+
+<a name="sec-3-3"></a>
 
 ### 3.3 二十九类高危四层开源许可陷阱总账（`L01`–`L29`）
 
@@ -264,6 +294,8 @@
 | **L28** | `DiariZen`（2026 权重） | MIT / Apache-2.0 / NC | 代码宽松，但 2026 预训练权重因上游数据/主干条款采用 `CC-BY-NC-4.0` | 商业日志优先选 `Streaming Sortformer v2/v2.1` 或 `pyannote 3.1 / community-1` |
 | **L29** | `美欧音频 AI 溯源与生物特征法规` | 法定合规 | 加州 **SB 1000**（2026-09-30）废除 SB 942 的 100 万 MAU 门槛；伊利诺伊 **BIPA SB 2979** 按人单次计罚；**EU AI Act Art. 50** 指引（2026-07-20）+ **C2PA 2.5** + **FCC TCPA** 10 工作日撤回规则 | 面向美欧用户的合成与声纹服务同步落地机器可读水印/C2PA 溯源、同意留痕与 10 工作日退订闭环 |
 
+<a name="sec-3-4"></a>
+
 ### 3.4 全球音频 AI 合规与标识法规排期速查（承接正文第 16 章 §16.5.3）
 
 下表汇总正文第 16 章引用的跨法域音频 AI 合规与溯源排期基线（截至 `2026-12-25`，与 `codes/chapters/ch17/core/privacy_fingerprint.py` 及交互工具 `Sim-13` 严格同口径），并由 `scripts/site_data_bundle.py` 自动同步至 **[全景生态看板（ecosystem.html）#tab-license](../../../../site/ecosystem.html#tab-license)** 底部法规排期面板。本表为工程合规速查而非正式法律意见，未颁布法案一律标明当前立法进程，不编造未核实条文号。
@@ -279,6 +311,8 @@
 | **REG-07** | 美国联邦（US Federal） | `美国联邦 NO FAKES Act`（S.4591 / H.R.8915 立法进程） | **立法审议中（未颁布成法）**（`2026-06-18` 获参议院司法委员会通过，截至 `2026-12-25` 仍待国会全院程序） | 拟建立联邦层面的数字声音与肖像复制权及类 DMCA 通知—下架机制；当前仅作立法预警，不按已生效成文法执行阻断 | 提前预留声音权利核验、克隆黑名单与快速通知—下架工单接口，持续跟踪美国国会最终表决进展 |
 
 ---
+
+<a name="sec-4"></a>
 
 ## 4. 引用核验与维护者治理入口
 

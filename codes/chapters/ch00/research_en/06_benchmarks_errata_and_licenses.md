@@ -15,6 +15,8 @@
 
 ---
 
+<a name="sec-0"></a>
+
 ## 0. Quick Reference: Tasks, Benchmarks & Commercial Boundaries (`2026-12-25`)
 
 Pick the shortest route for your immediate task:
@@ -22,6 +24,8 @@ Pick the shortest route for your immediate task:
 - **Paper evaluation**: Lock unsaturated benchmarks in §0.1, review the seven saturated baselines in §1.2, and pull apples-to-apples rows from the [Ecosystem Dashboard](../../../../site_en/ecosystem.html) ([`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)).
 - **Commercial sign-off**: Filter red-light NC/GPL items with §0.3, check every dependency against `L01`–`L29` in §3.3, and shortlist clean corpora from §0.2.
 - **Citation audit or repo maintenance**: Open [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md) and [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
+
+<a name="sec-0-1"></a>
 
 ### 0.1 Six-Track Benchmark & Model Selector (Synced with `2026-12.json`)
 
@@ -33,6 +37,8 @@ Pick the shortest route for your immediate task:
 | **Understanding / Reasoning** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`, `Fun-Audio-Chat-30B-A3B`, `MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | Pin `MMAU v05.15.25` and run text-only ablations |
 | **Full-Duplex / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.2` / `gemini-live-1 & duplex-1` / `Meta Muse` / `Ava Zero` | Separate `user_sim_v1.1` vs. `v1.0` and report argument-fill scores |
 | **AV / Enhancement** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`, `UniPASE` (SE), `AudioSeal`/`WavMark` (MIT watermarks) | `Gemini 3.1 Pro` / `SeedRealtime` | Separate `Video-MME` `w/ audio`, `w/o sub`, and `w/ sub` |
+
+<a name="sec-0-2"></a>
 
 ### 0.2 Top-10 Commercially Clean Corpora & Top-10 Unsaturated Benchmarks
 
@@ -46,6 +52,8 @@ Pick the shortest route for your immediate task:
 
 > **Effective-Hours Caution**: Nominal hours rarely equal trainable audio hours. Roughly `67.9%` of Common Voice is validated, and DuplexChat's `415k h` MIT manifest ships URLs without audio files—verify source rights before downloading.
 
+<a name="sec-0-3"></a>
+
 ### 0.3 Commercial Compliance Traffic-Light Checklist (Code × Weights × Data × Dependencies)
 
 > **Four-Layer Rule**: A root `MIT` or `Apache-2.0` badge covers code only. Commercial sign-off requires auditing all four layers (full `L01`–`L29` ledger in §3.3):
@@ -56,9 +64,13 @@ Pick the shortest route for your immediate task:
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. Corpus & Benchmark Evaluation Methodology (`[B-Official Docs & Paper]`)
 
 > **Interactive Full Registry (Single Source)**: All **88 verified corpora** (ASR/ST, TTS/emotion, full-duplex dialogue, music/SFX/AV, clinical/scientific) and **88 verified benchmarks** (`1,211` fields) live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and render live with track, license, sample-rate, and metric filters in the **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)**.
+
+<a name="sec-1-1"></a>
 
 ### 1.1 Eight Reporting Elements & Four Audio Evaluation Red Lines
 
@@ -68,6 +80,8 @@ Every quantitative audio claim must specify eight elements—**dataset and split
 2. **Proxy metrics never replace human listening**: `UTMOS`, `FAD`, and LLM judges carry systematic bias. Anchor cross-model voice cloning to raw-audio `SIM-o` (never reconstructed `SIM-r`), and pin identical text normalizers on both reference and hypothesis.
 3. **Separate `streaming`, `strictly causal`, and hop-normalized `RTF`**: Normalize real-time factor strictly by **new hop duration** ($\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} < 1$), stating lookahead $N_{\mathrm{look}}$, GPU SKU, and concurrent streams.
 4. **Always run artifact probes**: After quantization, enhancement, or low-bitrate coding, audit Mandarin four-tone $f_0$, 4–8 kHz fricative retention, and emotion SER alongside clean WER.
+
+<a name="sec-1-2"></a>
 
 ### 1.2 Seven Saturated or Legacy Baselines (`[Historical / Sanity Baseline Only]`)
 
@@ -85,6 +99,8 @@ These seven classics are saturated or structurally flawed in 2026; keep them for
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. Closed Systems, SOTA Matrices & Three-Track Cost Anti-Drift Rules (`[B-Official Docs & Paper]`)
 
 > **Single Source & Live Cost Calculator**: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) inside **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
@@ -96,6 +112,8 @@ Enforce five anti-drift guardrails whenever reading leaderboards, closed APIs, o
 3. **Verify negative evidence**: As of `2026-12-25`, open **Meta Llama 4** weights include no native audio encoder (and there is no Llama 5 audio); **Apple AFM (`2507.13575`)** is text+vision only (speech lives in `SpeLangy`/`SALAD`); **Gemma 4** supports native audio on `E2B`/`E4B`/`12B Unified` only.
 4. **Check deprecation timelines before sign-off**: Inspect Tab 4 of the [Ecosystem Dashboard](../../../../site_en/ecosystem.html) for sunset dates (OpenAI 2027 Q1 retirements, Google `lyria-realtime-exp` shutdown, `gemini-3.8-flash-tts` 2027-01-01 repricing, and Hume AI EVI permanent sunset).
 5. **Compare three tracks on one workload**: Normalize around a 5-minute 10-turn call, account for prefix-cache hit rates (avoiding `3.5×–5.9×` $O(K^2)$ miss bills), and include dual-H100 HA fixed costs (`dual_h100_ha_floor` break-even **`347k–1,119k min/mo`**; unredundant `h_ha_0` floor **`278k–1,071k min/mo`**).
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Seven Quantitative SOTA Matrices (Mapped to `2026-12.json` & `ecosystem.html`)
 
@@ -109,6 +127,8 @@ Enforce five anti-drift guardrails whenever reading leaderboards, closed APIs, o
 | **Matrix 6 · Omni Audio-Visual** | Tab 2 · `WorldSense` / `Daily-Omni` / `Video-MME` | Cross-modal accuracy $\uparrow$ | Split `Video-MME` (`w/ audio`, `w/o sub`, `w/ sub`) and verify audio necessity |
 | **Matrix 7 · Music, V2A & SE** | Tab 2 · `VGGSound` / `MusicCaps` / `URGENT` | $\mathrm{FAD}_\infty$ $\downarrow$, CLAP / SI-SDRi $\uparrow$, DeSync $\downarrow$ | Pair proxies with blind listening and AV offset checks; report unbiased $\mathrm{FAD}_\infty$ |
 
+<a name="sec-2-2"></a>
+
 ### 2.2 Commercial API vs. Self-Hosted Three-Track Decision Guide (`2026-12`)
 
 | Track | Reference Stack | Best Monthly Volume & Fit | Cost & Ops Watchlist |
@@ -116,6 +136,8 @@ Enforce five anti-drift guardrails whenever reading leaderboards, closed APIs, o
 | **Track A · Budget WebRTC Cascade** | Streaming STT + light LLM + fast TTS (or EU `Voxtral 3.1`) | `< 300k min/mo`; strict tool auditability | TTS drives 40%–65% of cost; factor barge-in waste and enforce generation fencing |
 | **Track B · Native Full-Duplex API** | `gemini-live-1 / duplex-1`, `gpt-live-1.2`, `Meta Muse`, `Nova 2.5 Sonic` | Sub-400 ms barge-in, live video/screen share, fast launch | Audit prefix caching and per-second billing; guard against $O(K^2)$ misses and 2027 Q1 sunsets |
 | **Track C · Self-Hosted `vLLM-Omni` FP8** | Thinker-FP8 + KV-FP8 + FP16 vocoder (dual-H100 HA) | Sustained `347k–1,119k+ min/mo` or strict data residency | Lock vocoder tail at FP16, keep $\mathrm{RTF}_{\mathrm{hop}} < 0.70$, and run paralinguistic blind checks |
+
+<a name="sec-2-3"></a>
 
 ### 2.3 Extended Book-Wide Model, Framework & Benchmark Reference Index (88 Entries)
 
@@ -214,9 +236,13 @@ Long-tail models, frameworks, and specialized benchmarks cited across Chapters 1
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. Four-Layer Open-Source License Audit & 29 Traps (`L01`–`L29`, `[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
 Checking only a GitHub root `LICENSE` badge invites compliance failures. [`SOURCES.lock.json`](../SOURCES.lock.json) and its sparse fetcher [`upstream/fetch_upstreams.py`](../upstream/fetch_upstreams.py) audit four layers across every tracked repository: **code license × weight license × upstream training data inheritance × bundled third-party dependencies**.
+
+<a name="sec-3-1"></a>
 
 ### 3.1 Five-Tier Fetch Policy in `SOURCES.lock.json` (268 Pinned Repositories)
 
@@ -224,11 +250,15 @@ Checking only a GitHub root `LICENSE` badge invites compliance failures. [`SOURC
 
 Separate read-only code checkout from production deployment: `Amphion` and `LivePortrait` have MIT code, yet shipping their pretrained `Emilia` weights (`L05`) or default `InsightFace` detector (`L11`) still triggers non-commercial restrictions.
 
+<a name="sec-3-2"></a>
+
 ### 3.2 Three Major Commercial-Clean Corrections (Not Non-Commercial)
 
 1. **`NVIDIA Streaming Sortformer v2 / v2.1` & `Canary-Qwen-2.5B`**: `v2` and `Canary-Qwen-2.5B` use **`CC-BY-4.0`**, and `v2.1` uses the **`NVIDIA Open Model License`**—all commercially permissible (only legacy offline `Sortformer v1` and `Canary v1` were `CC-BY-NC-4.0`).
 2. **`pyannote/speaker-diarization-3.1` & `community-1`**: `3.1` is **`MIT`** and `community-1` is **`CC-BY-4.0`**. Hugging Face token gating tracks acceptance and **does not make weights non-commercial**.
 3. **`Emilia-YODAS` (`2501.15907`, 114k+ h)**: Licensed under **`CC-BY-4.0`**. Isolating it from original non-commercial `Emilia` shards yields a clean commercial TTS corpus.
+
+<a name="sec-3-3"></a>
 
 ### 3.3 Master Ledger of 29 Four-Layer License Traps (`L01`–`L29`)
 
@@ -264,6 +294,8 @@ Separate read-only code checkout from production deployment: `Amphion` and `Live
 | **L28** | `DiariZen` (2026 weights) | MIT / Apache-2.0 / NC | Permissive code, but 2026 pretrained weights are `CC-BY-NC-4.0` | Use `Streaming Sortformer v2/v2.1` or `pyannote 3.1 / community-1` commercially |
 | **L29** | `US / EU Audio AI Provenance & Biometrics` | Statutory law | CA **SB 1000** (`2026-09-30`) drops SB 942's 1M MAU floor; IL **BIPA SB 2979** caps per-person damages; **EU AI Act Art. 50** (`2026-07-20`) + **C2PA 2.5** + **FCC TCPA** 10-day opt-out | Ship machine-readable watermarks / C2PA provenance, consent logs, and 10-business-day opt-out |
 
+<a name="sec-3-4"></a>
+
 ### 3.4 Global Audio AI Compliance & Labeling Regulatory Timeline (Synced with Ch16 §16.5.3)
 
 The table below tracks cross-jurisdiction audio AI compliance and provenance milestones referenced in Chapter 16 (as of `2026-12-25`, aligned with `codes/chapters/ch17/core/privacy_fingerprint.py` and `Sim-13`). It compiles via `scripts/site_data_bundle.py` into the regulatory schedule panel at the bottom of **[Ecosystem Dashboard (`ecosystem.html#tab-license`)](../../../../site_en/ecosystem.html#tab-license)**. This quick reference is engineering guidance rather than formal legal advice; pending bills explicitly preserve legislative status without inventing unverified statute numbers.
@@ -279,6 +311,8 @@ The table below tracks cross-jurisdiction audio AI compliance and provenance mil
 | **REG-07** | United States Federal (US Federal) | `US Federal NO FAKES Act` (S.4591 / H.R.8915 legislative track) | **Pending (Not Enacted)** (passed Senate Judiciary `2026-06-18`; pending full Congressional action as of `2026-12-25`) | Proposes a federal right over digital voice/visual replicas with DMCA-style notice-and-takedown workflows; tracked as a compliance advisory rather than enacted law | Prepare voice-rights verification, speaker blocklists, and rapid notice-and-takedown ticket hooks while tracking final Congressional status |
 
 ---
+
+<a name="sec-4"></a>
 
 ## 4. Citation Verification & Maintainer Governance Pointer
 

@@ -17,6 +17,8 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20-Line Runnable Hello-World & Environment Baselines `[Tier 0 CPU]`
 
 You do not need an 80 GiB GPU node for your first open-source speech inference run. With the ~100M-parameter **`Kyutai Pocket TTS`** (Continuous Audio Language Model, CALM, `arXiv:2509.06926`), any ordinary laptop CPU synthesizes natural speech faster than real time and reports the live real-time factor `RTF`.
@@ -83,9 +85,13 @@ Once your laptop loop works, pick your next model tier using the memory budget m
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. Core Upstream Source Anatomy: Streaming ASR, Projectors & Thinker–Talker (`[A-Source Verified]`)
 
 Black-box API calls produce outputs, but reading core upstream code is how you diagnose production failures. This section walks line by line through three locally audited mechanisms: a streaming ASR anti-flicker stabilizer, three audio-to-LLM cross-modal projectors, and the `Qwen3-Omni` / `CosyVoice 3` front-end contracts.
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Streaming ASR Anti-Flicker Stabilizer & VAD Silence Gate (`qwen3-asr-streaming` & `sherpa-asr-mic`)
 
@@ -131,6 +137,8 @@ class StreamingCaptionStabilizer:
 ```
 
 > **Sticky-Prefix Deadlock Failure Mode**: Because this teaching stabilizer accepts only hypotheses starting strictly with `self.raw_prefix`, any later window revision inside `self.raw_prefix` triggers the `if not partial.startswith(self.raw_prefix):` branch to clear `history` and emit nothing for the rest of the utterance. Production streaming captioners avoid this deadlock via fuzzy suffix re-anchoring or lag-bounded commits.
+
+<a name="sec-2-2"></a>
 
 ### 2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (`funasr/models/llm_asr/adaptor.py`)
 
@@ -180,6 +188,8 @@ Four locally source-verified streaming ASR codebases (contrasted with adaptive w
 3. **Cross-Modal Projector Trade-Offs**: `Linear` frame stacking yields the sharpest timestamps, zero-padded `Transformer` blends local context, and `QFormer` maximizes compression at softer alignment boundaries.
 4. **Partial Anti-Flicker & Reduplication Guard**: Stabilize live UI captions with a 4-frame majority vote / LCP filter, and protect natural lexical reduplications (such as Mandarin *manman kan* or English *bye-bye*) when collapsing duplicate streaming tokens.
 
+<a name="sec-2-3"></a>
+
 ### 2.3 `Qwen3-Omni` Thinker–Talker Three-Point Contract & `CosyVoice 3` Front-End
 
 In [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni), the full Instruct bundle pairs a **30.5B Thinker** (3.3B active MoE) with **Talker (3B-A0.3B) + AuT (~0.6B) + ViT + 5L MTP + Code2Wav** (totaling **~35.3B parameters**). Its inference chain carries one notoriously fragile three-point flag coupling:
@@ -196,6 +206,8 @@ Loading `Qwen3-Omni-30B-A3B-Thinking` (which ships without a Talker) or passing 
 In [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (`CosyVoice 3`), `<|endofprompt|>` separates the system style instruction from the reference audio transcript, while inline pinyin annotations (such as `[háng][zhǎng]`) override ambiguous polyphones before the LLM generates 25 Hz 8D FSQ semantic tokens rendered by chunk-aware causal OT-CFM + HiFTNet at 24 kHz.
 
 ---
+
+<a name="sec-3"></a>
 
 ## 3. Critical Flag Red-Line Table & High-Frequency Troubleshooting
 
@@ -221,14 +233,20 @@ Mastering these eight inference switches prevents 90% of silent outputs, garbled
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. Hardware-Tiered Isolated Reproduction Recipes Across Eight Tasks (`[C-Isolated GPU Recipe]`)
 
 Recipes below escalate from **Tier 0 CPU → Tier 1 Single 16–24 GiB GPU → Tier 2 Multi-GPU 80 GiB**. The bundled [`codes/chapters/ch00/audio/ch00_pcm_16bit.wav`](../audio/ch00_pcm_16bit.wav) (16 kHz) works for API smoke tests; swap in clean human speech WAVs for real transcription and voice cloning.
+
+<a name="sec-4-1"></a>
 
 ### 4.1 `[Tier 0 CPU]` `Kyutai Pocket TTS` & `sherpa-onnx` Zero-GPU Loop
 
 - **`Kyutai Pocket TTS` (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)**: [`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts) (`arXiv:2509.06926`, **MIT code / HF-gated `CC-BY-4.0` weights**, commercially permissible with attribution; see `HB-06` `L13`/`L22`). See §1 Hello-World for the complete runnable script.
 - **`sherpa-onnx` zero-GPU microphone dictation**: After installing `sherpa-onnx` and `sounddevice`, invoke `OnlineRecognizer.from_transducer` (`max_active_paths=8`) with `X-ASR` or Zipformer ONNX checkpoints for sub-200 ms offline streaming captions on a laptop CPU.
+
+<a name="sec-4-2"></a>
 
 ### 4.2 `[Tier 1 Single GPU]` `IBM Granite Speech 5.0 TurboCTC` (Apache-2.0 High-Throughput ASR)
 
@@ -262,6 +280,8 @@ print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 ```
 
 > **CTC API Distinction**: `AutoModelForCTC.generate()` above is specific to Granite 5.0 TurboCTC's `transformers>=5.16.0` wrapper; standard Hugging Face CTC classes such as `Wav2Vec2ForCTC` do not implement `.generate()` and instead require `model(**inputs).logits.argmax(-1)` followed by CTC blank/repeat collapse.
+
+<a name="sec-4-3"></a>
 
 ### 4.3 `[Tier 1 Single GPU]` `CosyVoice 3` & `F5-TTS` (Zero-Shot Cloning & Flow-Matching TTS)
 
@@ -299,6 +319,8 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 ```
+
+<a name="sec-4-4"></a>
 
 ### 4.4 `[Tier 1 Single GPU]` `MiDashengLM-7B` & `Audio Flamingo Next (AF-Next)` (Long-Audio Understanding)
 
@@ -363,6 +385,8 @@ print(reply)
 
 > If running the legacy LLaVA repository CLI, always include the required `--conv-mode auto` flag: `python llava/cli/infer_audio.py --model-base nvidia/audio-flamingo-3 --conv-mode auto --media sample_scene.wav --text "..."`.
 
+<a name="sec-4-5"></a>
+
 ### 4.5 `[Tier 1 Single GPU]` `Meta SAM Audio`, `MMAudio` & `ACE-Step 1.5` (Separation, V2A & Music)
 
 - **`Meta SAM Audio` (SAM License, HF gated)**: [`facebookresearch/sam-audio`](https://github.com/facebookresearch/sam-audio) (`arXiv:2512.18099`), 48 kHz DAC-VAE dual-track flow matching with 16-step Midpoint ODE and $k=8$ candidate reranking:
@@ -412,6 +436,8 @@ uv sync
 python cli.py --configure --config song_config.toml
 python cli.py --config song_config.toml
 ```
+
+<a name="sec-4-6"></a>
 
 ### 4.6 `[Tier 2 Multi-GPU 80 GiB]` `Qwen3-Omni-30B-A3B` & `Step-Audio-R1` (33B)
 
@@ -485,6 +511,8 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 > For open-weight Apache-2.0 speech-to-speech dialogue, see **`Fun-Audio-Chat`** ([`FunAudioLLM/Fun-Audio-Chat`](https://github.com/FunAudioLLM/Fun-Audio-Chat), `arXiv:2512.20156`), running `examples/infer_s2s.py` or a local web service on a single 24 GiB GPU.
 
 ---
+
+<a name="sec-5"></a>
 
 ## 5. Ecosystem Taxonomy, Benchmarks & Four-Layer Licenses (Single-Source Dashboard)
 

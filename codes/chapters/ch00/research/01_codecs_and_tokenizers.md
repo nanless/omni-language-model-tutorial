@@ -15,6 +15,8 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20 行可运行 Hello-World `[Tier 0 CPU 可跑]`
 
 先跳过庞大的模型选型表，在普通笔记本 CPU 上直接跑通一个真实的神经音频编解码闭环。本仓库已自带 2.0 s 确定性测试音频 [`codes/chapters/ch00/audio/ch00_pcm_16bit.wav`](../audio/ch00_pcm_16bit.wav)（16 kHz），重采样至 24 kHz 后恰好为 `48,000 = 25 × 1920` 个采样点，零残余帧即可送入 `kyutai/mimi` 编码并还原对比波形。
@@ -78,9 +80,13 @@ with torch.no_grad():
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. 核心源码逐行解剖：Split-RVQ、8D FSQ 与轴序桥接（`[A-一手源码核验]`）
 
 跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把正文第 3 章的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Mimi 因果 SEANet 与 Split-RVQ（`kyutai-labs/moshi`）
 
@@ -120,6 +126,8 @@ class SplitResidualVectorQuantizerAnatomy(torch.nn.Module):
 
 > **为什么不直接把语义量化后的残差传给声学 RVQ？** 经典串行 RVQ 中，第 1 级强行拟合 WavLM 语义特征会丢弃大量说话人基频与音色信息，导致后续声学支路在扭曲的残差坐标系上反复补偿；Split-RVQ 让两条支路拥有各自独立的输入/输出线性投影，在解耦语义与音色的同时仍支持推理期任意截断 `n_q`。
 
+<a name="sec-2-2"></a>
+
 ### 2.2 NeuCodec 与 S3 Tokenizer 的 8D FSQ 源码解剖
 
 如果不想在语言模型里维护 8 层或 16 层延迟码本，另一种主流路线是用 **有限标量量化（FSQ）** 把连续潜态直接压进单流平坦词表。[`neuphonic/neucodec`](https://github.com/neuphonic/neucodec)（8D `[4]*8`，词表 `65,536`）与 [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) 的 S3 Tokenizer v2/v3（8D `[3]*8`，词表 `6,561`）核心逻辑完全无须维护可学习码表向量，整个量化与打包只需十余行代码（对应 [`ch03/core/vq_rvq_fsq.py`](../../ch03/core/vq_rvq_fsq.py) 中的 `fsq_encode_decode`）：
@@ -149,6 +157,8 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
 FSQ 逐轴取整，省去最近邻检索和可学习码表。编码器仍可能把大量样本映到同一格。复现时可在同一批输入上同时统计出现过的码字数和码字熵。这里每个坐标占两位，翻转一位只改变一个坐标。波形失真还取决于该位的权重和解码器对这个坐标的敏感度。
 
 实际跨库复现时还须盯住两处易踩细节：一是字节序方向——上文 `strides = ...flip(0)` 一行采用大端步长，而 `neucodec` 与 `vector-quantize-pytorch` 均采用小端打包 `cumprod([1, *levels[:-1]])`，混用大小端解包会把 8 个坐标静默反转；二是偶数级取整偏移——当 `L=4` 时，`torch.round(0 + 1.5)` 按“四舍六入五留双”落到 `2`，会在零点引入半格不对称，复现权重时须沿用 Mentzer 等人的偶数级偏置与收缩约定。
+
+<a name="sec-2-3"></a>
 
 ### 2.3 张量轴序桥接与静默转置故障演示（`N9`）
 
@@ -315,6 +325,8 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. 关键参数红线表：为什么设它与设错的故障后果
 
 工程复现中超过一半的听感异常（变调、语速异常、高频刺耳、分块咔哒声或重建 WER 骤升）并非权重损坏，而是关键参数或契约错配所致。下表总结 8 条高频红线：
@@ -334,11 +346,15 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. 七大编解码器隔离环境最小复现配方（`[C-隔离环境复现配方]`）
 
 > **新手选读提示（首选 1 套 vs 其余按需查表）**：不必一次装齐全部 7 套环境。初次上手只需跑通 **§4.1 Mimi**（单 `transformers` 依赖、CPU 可跑），即可完整理解因果编码与截断码本；其余 **§4.2～§4.7** 视具体业务按需独立建 venv 查表运行——商用单码本优先看 **§4.7 NeuCodec**，中文流式 TTS 看 **§4.2 S3 Tokenizer** 或 **§4.4 Qwen-TTS-12Hz**，通用音频全能因果看 **§4.6 MOSS-Audio-Tokenizer**。
 
 先在教材根目录执行 `export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"`，再切换目录。各段独立导入[输入模块](../handbook_inputs.py)，在加载权重前解析随书 WAV 或 `OMNI_WAV` 指定的绝对路径。需要转换波形时，在隔离环境安装相配的 Torch 与 torchaudio。§4.2 仅提取 token。
+
+<a name="sec-4-1"></a>
 
 ### 4.1 Mimi（Kyutai 12.5 Hz 因果 Split-RVQ）
 
@@ -380,6 +396,8 @@ with torch.no_grad():
 
 > **流式分块状态与环形缓存要点**：即便每个分块严格按 `1920` 采样点的整数倍切分，在循环里反复调用无状态 `model.encode(chunk)` 仍会在块边界产生爆音与潜态漂移——因为 SEANet 因果卷积缓存与 8 层 Transformer 的 250 帧 KV 环形缓存每次都会归零重启。实时流式推理必须开启跨块状态保持：官方 `moshi` 包在 `with mimi.streaming(batch_size=1):` 上下文中逐帧步进；Hugging Face 路径需在每次调用间显式透传 `padding_cache` 与 `encoder_past_key_values`，并在解码端首包按因果 `ConvTranspose1d` 群延迟裁剪前导样本，才能对齐逐块波形相位。
 
+<a name="sec-4-2"></a>
+
 ### 4.2 S3 Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）
 
 - **官方仓库**：[`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) · 独立轻量封装：[`xingchensong/S3Tokenizer`](https://github.com/xingchensong/S3Tokenizer)（Apache-2.0）
@@ -413,6 +431,8 @@ print(f"[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab<=6561, rate≈25
 # 注：S3 Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
 ```
 
+<a name="sec-4-3"></a>
+
 ### 4.3 X-Codec 2.0（50 Hz 单码本 65,536 词表 FSQ）
 
 - **官方仓库**：[`zhenye234/X-Codec-2.0`](https://github.com/zhenye234/X-Codec-2.0) · Hub：[`HKUSTAudio/xcodec2`](https://huggingface.co/HKUSTAudio/xcodec2) · 论文：`arXiv:2502.04128`
@@ -442,6 +462,8 @@ print(f"[X-Codec 2.0] codes={tuple(vq_code.shape)}, 50 Hz × 16 bits = 0.80 kbps
 sf.write("out_xcodec2.wav", recon, 16000)
 ```
 
+<a name="sec-4-4"></a>
+
 ### 4.4 Qwen-TTS-Tokenizer-12Hz（12.5 Hz 16 码本因果 Code2Wav）
 
 - **官方仓库**：[`QwenLM/Qwen3-TTS`](https://github.com/QwenLM/Qwen3-TTS) · Hugging Face：`Qwen/Qwen3-TTS-Tokenizer-12Hz`
@@ -469,6 +491,8 @@ for item in qwen_rows_to_bqt(enc.audio_codes):
 wavs, sr = tokenizer.decode(enc)
 sf.write("out_qwen_12hz.wav", wavs[0], sr)  # sr == 24000
 ```
+
+<a name="sec-4-5"></a>
 
 ### 4.5 FocalCodec 与 FocalCodec-Stream（单码本 BSQ，0.16～0.80 kbps）
 
@@ -499,6 +523,8 @@ with torch.no_grad():
 print(f"[FocalCodec] codes={tuple(toks.shape)}, BSQ single stream")
 sf.write("out_focalcodec.wav", recon, 16000)
 ```
+
+<a name="sec-4-6"></a>
 
 ### 4.6 MOSS-Audio-Tokenizer（12.5 Hz 无卷积纯因果 Transformer，Apache-2.0）
 
@@ -540,6 +566,8 @@ with torch.no_grad():
         sf.write(f"out_moss_q{n_q}.wav", audio_np, model.sampling_rate)
 ```
 
+<a name="sec-4-7"></a>
+
 ### 4.7 NeuCodec（50 Hz 8D FSQ 无 NC 污染商用单码本，800 bps）
 
 - **官方仓库**：[`neuphonic/neucodec`](https://github.com/neuphonic/neucodec) · 论文：`arXiv:2509.09550`（Julian et al., Neuphonic）
@@ -572,11 +600,15 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. 全景选型、Pareto 榜单与四层开源许可入口（单源看板）
 
 > **单一事实源直达**：全部编解码器与 SSL 编码器全景谱系、LibriSpeech `test-clean` / 超低码率 Pareto 定量榜单以及四层开源许可（代码 × 权重 × 上游数据 × 依赖）已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染），商用许可红绿灯与 `L01`–`L29` 陷阱详表见 **[HB-06](06_benchmarks_errata_and_licenses.md)**，权威重测口径见 [`docs/source-authority.md`](../../../../docs/source-authority.md)。
 
 ---
+
+<a name="sec-6"></a>
 
 ## 6. 工程选型速查清单
 

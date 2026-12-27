@@ -28,13 +28,26 @@ import json
 import math
 from pathlib import Path
 import re
-import subprocess
 import sys
-import tempfile
 from typing import Any
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.svg_kit.build_all import (
+    NATIVE_BILINGUAL_SVGS,
+    get_native_bilingual_svgs,
+    verify_native_en,
+)
+from scripts.svg_kit.chrome_audit import (
+    CHROME_AUDIT_JS,
+    DEFAULT_MIN_FONT_PX,
+    DEFAULT_MIN_PROSE_FONT_PX,
+    run_chrome_audit,
+)
+
 SRC_SVG_DIR = ROOT / "figures" / "svg"
 DST_SVG_DIR = ROOT / "figures_en" / "svg"
 TRANSLATIONS_PATH = ROOT / "scripts" / "svg_en_translations.json"
@@ -850,439 +863,27 @@ def validate_svg_xml(svg_name: str, xml_str: str) -> list[str]:
     return errors
 
 
-CHROME_AUDIT_JS = r"""
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import net from "node:net";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
-
-const svgDir = resolve(process.argv[2]);
-const jsonOut = process.argv[3] ? resolve(process.argv[3]) : null;
-const minFontPx =
-  process.argv[4] !== undefined && process.argv[4] !== "" ? Number(process.argv[4]) : 8.0;
-const minProseFontPx =
-  process.argv[5] !== undefined && process.argv[5] !== "" ? Number(process.argv[5]) : 8.5;
-const chromeCandidates = [
-  process.env.CHROME_BIN,
-  process.env.CHROME_PATH,
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-].filter(Boolean);
-
-const chromePath = chromeCandidates.find(p => existsSync(p));
-if (!chromePath) {
-  console.error("[SVG-AUDIT] Chrome/Chromium not found.");
-  process.exit(2);
-}
-
-const files = readdirSync(svgDir).filter(f => f.endsWith(".svg")).sort();
-if (!files.length) {
-  console.error("[SVG-AUDIT] No SVG files found in", svgDir);
-  process.exit(2);
-}
-
-function getFreePort() {
-  return new Promise((res, rej) => {
-    const srv = net.createServer();
-    srv.listen(0, "127.0.0.1", () => {
-      const addr = srv.address();
-      srv.close(() => res(addr.port));
-    });
-    srv.on("error", rej);
-  });
-}
-
-const tmpDir = mkdtempSync(join(tmpdir(), "svg-chrome-audit-"));
-const htmlPath = join(tmpDir, "audit.html");
-const blocks = files.map(f => {
-  const raw = readFileSync(join(svgDir, f), "utf-8").replace(/^<\?xml[^>]*\?>\s*/i, "");
-  return `<div class="svg-wrap" data-file="${f}">${raw}</div>`;
-}).join("\n");
-
-const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<style>
-  body { margin: 0; padding: 16px; background: #fff; }
-  .svg-wrap { margin-bottom: 16px; width: 1140px; }
-  .svg-wrap > svg { display: block; width: 1140px; height: auto; }
-</style>
-</head>
-<body>
-${blocks}
-</body>
-</html>`;
-writeFileSync(htmlPath, html, "utf-8");
-
-const port = await getFreePort();
-const userDataDir = join(tmpDir, "profile");
-mkdirSync(userDataDir, { recursive: true });
-
-const proc = spawn(chromePath, [
-  "--headless=new",
-  "--disable-gpu",
-  "--no-sandbox",
-  "--disable-dev-shm-usage",
-  `--remote-debugging-port=${port}`,
-  `--user-data-dir=${userDataDir}`,
-  "--window-size=1280,1000",
-  "about:blank",
-], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-
-async function waitForDevTools(p, timeoutMs = 15000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const resp = await fetch(`http://127.0.0.1:${p}/json/list`);
-      if (resp.ok) {
-        const list = await resp.json();
-        const page = list.find(t => t.type === "page" && t.webSocketDebuggerUrl);
-        if (page) return page.webSocketDebuggerUrl;
-      }
-    } catch {}
-    await delay(120);
-  }
-  throw new Error("Chrome DevTools did not start in time");
-}
-
-class CDP {
-  constructor(wsUrl) {
-    this.ws = new WebSocket(wsUrl);
-    this.id = 0;
-    this.pending = new Map();
-    this.ready = new Promise((res, rej) => {
-      this.ws.addEventListener("open", res);
-      this.ws.addEventListener("error", rej);
-    });
-    this.ws.addEventListener("message", ev => {
-      const msg = JSON.parse(ev.data);
-      if (msg.id && this.pending.has(msg.id)) {
-        const { res, rej } = this.pending.get(msg.id);
-        this.pending.delete(msg.id);
-        if (msg.error) rej(new Error(msg.error.message));
-        else res(msg.result);
-      }
-    });
-  }
-  async send(method, params = {}) {
-    await this.ready;
-    const id = ++this.id;
-    return new Promise((res, rej) => {
-      this.pending.set(id, { res, rej });
-      this.ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-  close() {
-    try { this.ws.close(); } catch {}
-  }
-}
-
-async function main() {
-  let cdp = null;
-  try {
-    const wsUrl = await waitForDevTools(port);
-    cdp = new CDP(wsUrl);
-    await cdp.send("Page.enable");
-    await cdp.send("Runtime.enable");
-    await cdp.send("Page.navigate", { url: `file://${htmlPath}` });
-    await delay(1200);
-
-    const evalExpr = `(() => {
-    const MIN_FONT_PX = ${JSON.stringify(minFontPx)};
-    const MIN_PROSE_FONT_PX = ${JSON.stringify(minProseFontPx)};
-    const CIRCLED_RE = /[\\u2460-\\u2473]/g;
-    const results = [];
-    for (const wrap of document.querySelectorAll(".svg-wrap")) {
-      const file = wrap.getAttribute("data-file");
-      const svg = wrap.querySelector("svg");
-      const vb = {
-        x: svg.viewBox.baseVal.x,
-        y: svg.viewBox.baseVal.y,
-        w: svg.viewBox.baseVal.width,
-        h: svg.viewBox.baseVal.height,
-      };
-      const rootCtm = svg.getScreenCTM();
-      const invRoot = rootCtm ? rootCtm.inverse() : null;
-      const viewScaleY = rootCtm ? (Math.hypot(rootCtm.c, rootCtm.d) || 1.0) : 1.0;
-      const toRoot = (el, bb) => {
-        let x0 = bb.x, y0 = bb.y, x1 = bb.x + bb.width, y1 = bb.y + bb.height;
-        const elCtm = el.getScreenCTM();
-        if (invRoot && elCtm) {
-          const m = invRoot.multiply(elCtm);
-          const pts = [
-            [bb.x, bb.y],
-            [bb.x + bb.width, bb.y],
-            [bb.x, bb.y + bb.height],
-            [bb.x + bb.width, bb.y + bb.height],
-          ].map(([cx, cy]) => [m.a * cx + m.c * cy + m.e, m.b * cx + m.d * cy + m.f]);
-          x0 = Math.min(...pts.map(p => p[0]));
-          x1 = Math.max(...pts.map(p => p[0]));
-          y0 = Math.min(...pts.map(p => p[1]));
-          y1 = Math.max(...pts.map(p => p[1]));
-        }
-        return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, area: Math.max(0, x1 - x0) * Math.max(0, y1 - y0) };
-      };
-
-      const outOfBounds = [];
-      const textOverlaps = [];
-      const rectOverflows = [];
-      const tinyTexts = [];
-      const circledDigits = [];
-      const textBoxes = [];
-      let minFontSize = null;
-      let minFontText = null;
-
-      // Collect candidate tight rects (pills / bars / cards)
-      const rects = [];
-      for (const r of svg.querySelectorAll("rect")) {
-        const bb = r.getBBox();
-        if (bb.width < 18 || bb.height < 12) continue;
-        if (bb.width >= vb.w - 6 && bb.height >= vb.h - 6) continue;
-        const b = toRoot(r, bb);
-        rects.push({ el: r, ...b });
-      }
-      rects.sort((a, b) => a.area - b.area);
-
-      for (const t of svg.querySelectorAll("text")) {
-        const txt = (t.textContent || "").replace(/\\s+/g, " ").trim();
-        if (!txt) continue;
-
-        // Check circled digits U+2460..U+2473 in rendered DOM text
-        const circledMatches = txt.match(CIRCLED_RE);
-        if (circledMatches) {
-          circledDigits.push({
-            text: txt.slice(0, 70),
-            chars: [...new Set(circledMatches)],
-          });
-        }
-
-        // Measure effective SVG font size and rendered viewport pixel size
-        const rawFs = parseFloat(window.getComputedStyle(t).fontSize);
-        let scaleY = 1.0;
-        const elCtm = t.getScreenCTM();
-        if (invRoot && elCtm) {
-          const m = invRoot.multiply(elCtm);
-          scaleY = Math.hypot(m.c, m.d) || 1.0;
-        }
-        const effFs = Number.isFinite(rawFs) ? rawFs * scaleY : NaN;
-        const renderedFs = Number.isFinite(effFs) ? effFs * viewScaleY : NaN;
-        if (Number.isFinite(effFs)) {
-          if (minFontSize === null || effFs < minFontSize) {
-            minFontSize = effFs;
-            minFontText = txt.slice(0, 70);
-          }
-          const threshold = txt.length >= 24 ? Math.max(MIN_FONT_PX, MIN_PROSE_FONT_PX) : MIN_FONT_PX;
-          if (effFs + 1e-3 < threshold) {
-            tinyTexts.push({
-              text: txt.slice(0, 70),
-              effFs: +effFs.toFixed(2),
-              renderedFs: Number.isFinite(renderedFs) ? +renderedFs.toFixed(2) : null,
-              len: txt.length,
-              threshold: +threshold.toFixed(2),
-            });
-          }
-        }
-
-        let bb;
-        try { bb = t.getBBox(); } catch { continue; }
-        if (!bb || bb.width <= 0 || bb.height <= 0) continue;
-        const b = toRoot(t, bb);
-        const tol = 2.0;
-        if (b.x0 < vb.x - tol || b.y0 < vb.y - tol || b.x1 > vb.x + vb.w + tol || b.y1 > vb.y + vb.h + tol) {
-          outOfBounds.push({
-            text: txt.slice(0, 70),
-            bbox: [+b.x0.toFixed(1), +b.y0.toFixed(1), +b.x1.toFixed(1), +b.y1.toFixed(1)],
-            viewBox: [+vb.x.toFixed(1), +vb.y.toFixed(1), +vb.w.toFixed(1), +vb.h.toFixed(1)],
-          });
-        }
-        textBoxes.push({ el: t, text: txt.slice(0, 70), ...b });
-
-        // Check if text anchor center lies inside a tight pill/header/card rect and overflows horizontally
-        const cx = 0.5 * (b.x0 + b.x1);
-        const cy = 0.5 * (b.y0 + b.y1);
-        const enc = rects.find(r => cx >= r.x0 && cx <= r.x1 && cy >= r.y0 && cy <= r.y1);
-        if (enc) {
-          const ovL = enc.x0 - b.x0;
-          const ovR = b.x1 - enc.x1;
-          const ovT = enc.y0 - b.y0;
-          const ovB = b.y1 - enc.y1;
-          const maxOv = Math.max(ovL, ovR, ovT, ovB);
-          if (maxOv > 2.5) {
-            rectOverflows.push({
-              text: txt.slice(0, 70),
-              maxOv: +maxOv.toFixed(1),
-              ov: [+ovL.toFixed(1), +ovR.toFixed(1), +ovT.toFixed(1), +ovB.toFixed(1)],
-              textBBox: [+b.x0.toFixed(1), +b.y0.toFixed(1), +b.x1.toFixed(1), +b.y1.toFixed(1)],
-              rectBBox: [+enc.x0.toFixed(1), +enc.y0.toFixed(1), +enc.x1.toFixed(1), +enc.y1.toFixed(1)],
-            });
-          }
-        }
-      }
-
-      for (let i = 0; i < textBoxes.length; i++) {
-        for (let j = i + 1; j < textBoxes.length; j++) {
-          const a = textBoxes[i], b = textBoxes[j];
-          if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-          const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
-          const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
-          if (ox <= 2.0 || oy <= 2.0) continue;
-          const minArea = Math.min(a.area, b.area);
-          const ratio = minArea > 0 ? (ox * oy) / minArea : 0;
-          if (ratio > 0.12) {
-            textOverlaps.push({
-              textA: a.text,
-              textB: b.text,
-              overlapPx: [+ox.toFixed(1), +oy.toFixed(1)],
-              ratio: +ratio.toFixed(3),
-            });
-          }
-        }
-      }
-
-      results.push({
-        file,
-        textCount: textBoxes.length,
-        minFontSize: minFontSize !== null ? +minFontSize.toFixed(2) : null,
-        minFontText,
-        outOfBounds,
-        textOverlaps,
-        rectOverflows,
-        tinyTexts,
-        circledDigits,
-      });
-    }
-    return results;
-  })()`;
-
-    const res = await cdp.send("Runtime.evaluate", {
-      expression: evalExpr,
-      returnByValue: true,
-    });
-    cdp.close();
-    cdp = null;
-
-    const report = res.result.value;
-    if (jsonOut) {
-      writeFileSync(jsonOut, JSON.stringify(report, null, 2), "utf-8");
-    }
-
-    let totalBounds = 0;
-    let totalOverlaps = 0;
-    let totalRectOv = 0;
-    let totalTiny = 0;
-    let totalCircled = 0;
-    let globalMinFs = null;
-    let globalMinFile = null;
-    for (const r of report) {
-      totalBounds += r.outOfBounds.length;
-      totalOverlaps += r.textOverlaps.length;
-      totalRectOv += r.rectOverflows.length;
-      totalTiny += r.tinyTexts.length;
-      totalCircled += r.circledDigits.length;
-      if (r.minFontSize !== null && (globalMinFs === null || r.minFontSize < globalMinFs)) {
-        globalMinFs = r.minFontSize;
-        globalMinFile = r.file;
-      }
-      if (
-        r.outOfBounds.length ||
-        r.textOverlaps.length ||
-        r.rectOverflows.length ||
-        r.tinyTexts.length ||
-        r.circledDigits.length
-      ) {
-        console.log(
-          `[ISSUE] ${r.file}: bounds=${r.outOfBounds.length}, overlaps=${r.textOverlaps.length}, rectOverflows=${r.rectOverflows.length}, tinyTexts=${r.tinyTexts.length}, circledDigits=${r.circledDigits.length}, minFontSize=${r.minFontSize ?? "n/a"}`
-        );
-        for (const b of r.outOfBounds) console.log("   OOB:", JSON.stringify(b));
-        for (const o of r.textOverlaps) console.log("   OVL:", JSON.stringify(o));
-        for (const rv of r.rectOverflows) console.log("   RECT:", JSON.stringify(rv));
-        for (const tt of r.tinyTexts) console.log("   TINY:", JSON.stringify(tt));
-        for (const cd of r.circledDigits) console.log("   CIRCLED:", JSON.stringify(cd));
-      }
-    }
-    const minSummary = globalMinFs !== null ? `${globalMinFs.toFixed(2)}px (${globalMinFile})` : "n/a";
-    console.log(
-      `[SVG-CHROME-AUDIT] Checked ${report.length} SVGs: bounds=${totalBounds}, overlaps=${totalOverlaps}, rectOverflows=${totalRectOv}, tinyTexts=${totalTiny}, circledDigits=${totalCircled}, globalMinFs=${minSummary}`
-    );
-    process.exitCode =
-      totalBounds > 0 ||
-      totalOverlaps > 0 ||
-      totalRectOv > 0 ||
-      totalTiny > 0 ||
-      totalCircled > 0
-        ? 1
-        : 0;
-    return;
-  } finally {
-    if (cdp) {
-      try { cdp.close(); } catch {}
-    }
-    try { proc.stdout?.destroy(); } catch {}
-    try { proc.stderr?.destroy(); } catch {}
-    if (proc && proc.pid) {
-      if (process.platform !== "win32") {
-        try { process.kill(-proc.pid, "SIGTERM"); } catch {}
-        await delay(150);
-        try { process.kill(-proc.pid, "SIGKILL"); } catch {}
-      } else {
-        try { proc.kill("SIGTERM"); } catch {}
-        await delay(150);
-        try { proc.kill("SIGKILL"); } catch {}
-      }
-    }
-    try {
-      rmSync(tmpDir, { recursive: true, force: true, maxRetries: 4 });
-    } catch {}
-  }
-}
-
-await main();
-"""
-
-
-def run_chrome_audit(
-    svg_dir: Path,
-    json_out: Path | None = None,
-    *,
-    min_font_px: float = 8.0,
-    min_prose_font_px: float = 8.5,
-) -> int:
-    with tempfile.TemporaryDirectory(prefix="svg_en_chrome_") as td:
-        script_path = Path(td) / "audit.mjs"
-        script_path.write_text(CHROME_AUDIT_JS, encoding="utf-8")
-        cmd = [
-            "node",
-            str(script_path),
-            str(svg_dir),
-            str(json_out) if json_out is not None else "",
-            str(min_font_px),
-            str(min_prose_font_px),
-        ]
-        proc = subprocess.run(cmd, check=False)
-        return proc.returncode
-
-
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate and audit English SVG diagrams.")
     parser.add_argument("--write", action="store_true", help="Write generated English SVGs to figures_en/svg/ (default when --check is not set).")
     parser.add_argument("--check", action="store_true", help="Verify byte-identical idempotency against figures_en/svg/.")
     parser.add_argument("--extract-missing", type=Path, default=None, help="Dump missing Chinese keys to JSON file.")
     parser.add_argument("--chrome-audit", action="store_true", help="Run real Chrome headless getBBox() bounds/overlap/font/circled-digit audit.")
     parser.add_argument("--audit-json", type=Path, default=None, help="Optional JSON report output path for --chrome-audit.")
-    parser.add_argument("--min-font-px", type=float, default=8.0, help="Minimum allowed SVG effective font size in px for --chrome-audit (default: 8.0).")
-    parser.add_argument("--min-prose-font-px", type=float, default=8.5, help="Minimum allowed SVG effective font size in px for long text (>=24 chars) in --chrome-audit (default: 8.5).")
+    parser.add_argument(
+        "--min-font-px",
+        type=float,
+        default=DEFAULT_MIN_FONT_PX,
+        help="Minimum allowed SVG effective font size in px for legacy SVGs in --chrome-audit (default: 8.0).",
+    )
+    parser.add_argument(
+        "--min-prose-font-px",
+        type=float,
+        default=DEFAULT_MIN_PROSE_FONT_PX,
+        help="Minimum allowed SVG effective font size in px for legacy long text (>=24 chars) in --chrome-audit (default: 8.5).",
+    )
     parser.add_argument("--only", type=str, default="", help="Comma-separated SVG filename substrings to process.")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not TRANSLATIONS_PATH.exists():
         print(f"[EN-SVG] ERROR: missing translation table {TRANSLATIONS_PATH}", file=sys.stderr)
@@ -1293,16 +894,22 @@ def main() -> int:
     svg_overrides: dict[str, dict[str, str]] = payload.get("svg_overrides", {})
     style_overrides: dict[str, dict[str, dict[str, Any]]] = payload.get("style_overrides", {})
 
+    native_svgs = NATIVE_BILINGUAL_SVGS or get_native_bilingual_svgs()
+
     src_files = sorted(SRC_SVG_DIR.glob("*.svg"))
+    only_tokens: list[str] = []
     if args.only:
-        tokens = [t.strip() for t in args.only.split(",") if t.strip()]
-        src_files = [f for f in src_files if any(tok in f.name for tok in tokens)]
+        only_tokens = [t.strip() for t in args.only.split(",") if t.strip()]
+        src_files = [f for f in src_files if any(tok in f.name for tok in only_tokens)]
+
+    skipped_native = [f.name for f in src_files if f.name in native_svgs]
+    legacy_src_files = [f for f in src_files if f.name not in native_svgs]
 
     missing: list[tuple[str, str]] = []
     rendered: dict[str, str] = {}
     val_errors: list[str] = []
 
-    for src in src_files:
+    for src in legacy_src_files:
         xml_str = translate_svg_file(src, exact, svg_overrides, style_overrides, missing)
         rendered[src.name] = xml_str
         val_errors.extend(validate_svg_xml(src.name, xml_str))
@@ -1353,21 +960,67 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 mismatches += 1
+
+        native_checked = 0
+        if native_svgs and (not only_tokens or skipped_native):
+            native_checked, native_errors = verify_native_en(out_dir=DST_SVG_DIR)
+            if only_tokens:
+                allowed = set(skipped_native)
+                native_errors = [
+                    err for err in native_errors if err.split(":", 1)[0].strip() in allowed
+                ]
+                native_checked = len(skipped_native)
+            for err in native_errors:
+                print(f"[EN-SVG] CHECK FAILED (native-bilingual): {err}", file=sys.stderr)
+                mismatches += 1
+
         if mismatches:
             return 1
-        print(f"[EN-SVG] CHECK PASS: {len(rendered)}/{len(rendered)} English SVGs byte-identical, valid XML, 0 CJK/fullwidth/circled-digits.")
+        total_checked = len(rendered) + native_checked
+        if native_checked:
+            print(
+                f"[EN-SVG] CHECK PASS: {total_checked}/{total_checked} English SVGs "
+                f"({len(rendered)} legacy translated + {native_checked} native-bilingual) "
+                f"byte-identical, valid XML, 0 CJK/fullwidth/circled-digits."
+            )
+        else:
+            print(
+                f"[EN-SVG] CHECK PASS: {len(rendered)}/{len(rendered)} English SVGs "
+                f"byte-identical, valid XML, 0 CJK/fullwidth/circled-digits."
+            )
     else:
         DST_SVG_DIR.mkdir(parents=True, exist_ok=True)
         for name, xml_str in rendered.items():
             (DST_SVG_DIR / name).write_text(xml_str, encoding="utf-8")
-        print(f"[EN-SVG] Generated {len(rendered)} English SVGs into {DST_SVG_DIR.relative_to(ROOT)}/ (valid XML, 0 CJK/fullwidth/circled-digits).")
+        try:
+            dst_display = DST_SVG_DIR.relative_to(ROOT).as_posix()
+        except ValueError:
+            dst_display = str(DST_SVG_DIR)
+        if skipped_native:
+            print(
+                f"[EN-SVG] Generated {len(rendered)} legacy English SVGs into {dst_display}/ "
+                f"(skipped {len(skipped_native)} native-bilingual SVG(s) managed by scripts/svg_kit/build_all.py; "
+                f"valid XML, 0 CJK/fullwidth/circled-digits)."
+            )
+        else:
+            print(
+                f"[EN-SVG] Generated {len(rendered)} English SVGs into {dst_display}/ "
+                f"(valid XML, 0 CJK/fullwidth/circled-digits)."
+            )
 
     if args.chrome_audit:
+        try:
+            dst_label = DST_SVG_DIR.relative_to(ROOT).as_posix()
+        except ValueError:
+            dst_label = str(DST_SVG_DIR)
         return run_chrome_audit(
             DST_SVG_DIR,
             args.audit_json,
             min_font_px=args.min_font_px,
             min_prose_font_px=args.min_prose_font_px,
+            check_circled_digits=True,
+            html_lang="en",
+            label=f"en:{dst_label}",
         )
 
     return 0

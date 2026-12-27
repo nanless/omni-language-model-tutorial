@@ -1339,7 +1339,7 @@ def parse_ecosystem_bundle_en(
     root: Path = ROOT,
     labs_count: int = 14,
 ) -> dict[str, Any]:
-    """Build strictly-English ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json."""
+    """Build strictly-English ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json + HB-06."""
     cutoff = edition_cutoff_date(manifest)
     strip_md = site_data_bundle._strip_md
 
@@ -1439,6 +1439,35 @@ def parse_ecosystem_bundle_en(
         ),
     }
 
+    regulations: list[dict[str, Any]] = []
+    for r in site_data_bundle.parse_hb06_regulations(root=root):
+        regulations.append(
+            {
+                "id": _strip_cjk(str(r.get("id") or "")),
+                "status": _strip_cjk(str(r.get("status") or "")),
+                "jurisdiction_en": _strip_cjk(str(r.get("jurisdiction_en") or "")),
+                "statute_en": _strip_cjk(str(r.get("statute_en") or "")),
+                "effective_en": _strip_cjk(str(r.get("effective_en") or "")),
+                "scope_en": _strip_cjk(str(r.get("scope_en") or "")),
+                "action_en": _strip_cjk(str(r.get("action_en") or "")),
+                "chapter_ref": _strip_cjk(str(r.get("chapter_ref") or "")),
+            }
+        )
+
+    extended_catalog: list[dict[str, Any]] = []
+    for item in site_data_bundle.parse_hb06_extended_catalog(root=root):
+        extended_catalog.append(
+            {
+                "id": _strip_cjk(str(item.get("id") or "")),
+                "name": _strip_cjk(str(item.get("name") or "")),
+                "chapter": _strip_cjk(str(item.get("chapter") or "")),
+                "category_en": _strip_cjk(str(item.get("category_en") or "")),
+                "source_en": _strip_cjk(str(item.get("source_en") or "")),
+                "license_en": _strip_cjk(str(item.get("license_en") or "")),
+                "summary_en": _strip_cjk(str(item.get("summary_en") or "")),
+            }
+        )
+
     payload: dict[str, Any] = {
         "schema": site_data_bundle.SCHEMA_VERSION,
         "lang": "en",
@@ -1449,6 +1478,8 @@ def parse_ecosystem_bundle_en(
             "sota_matrices": len(sota_matrices),
             "sota_rows": sum(m["total_rows"] for m in sota_matrices),
             "license_gotchas": len(license_gotchas),
+            "regulations": len(regulations),
+            "extended_catalog": len(extended_catalog),
             "api_lifecycle": len(api_lifecycle),
             "metric_rulers": len(_METRIC_RULERS_EN),
             "interactive_labs": labs_count,
@@ -1461,6 +1492,8 @@ def parse_ecosystem_bundle_en(
         "repos": repos,
         "sota_matrices": sota_matrices,
         "license_gotchas": license_gotchas,
+        "regulations": regulations,
+        "extended_catalog": extended_catalog,
         "api_lifecycle": api_lifecycle,
         "pricing_tracks": pricing_tracks,
         "metric_rulers": _METRIC_RULERS_EN,

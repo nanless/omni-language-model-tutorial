@@ -134,6 +134,7 @@ class FileLintReport:
     four_col_symbol_table_count: int = 0
     long_sentence_count: int = 0
     max_sentence_words: int = 0
+    where_fragment_count: int = 0
     findings: list[Finding] = field(default_factory=list)
 
     @property
@@ -159,6 +160,7 @@ class FileLintReport:
             "four_col_symbol_table_count": self.four_col_symbol_table_count,
             "long_sentence_count": self.long_sentence_count,
             "max_sentence_words": self.max_sentence_words,
+            "where_fragment_count": self.where_fragment_count,
             "error_count": self.error_count,
             "warning_count": self.warning_count,
             "counts_by_rule": self.counts_by_rule(),
@@ -309,6 +311,65 @@ def _iter_prose_sentences(masked_no_refs: str) -> list[tuple[int, str, int]]:
     return results
 
 
+QUOTED_SPAN_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”')
+WHERE_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“(])|(?<=[.!?])\s*$")
+WHERE_START_RE = re.compile(r"^Where\s+\S")
+
+
+def check_where_sentence_fragments(text: str) -> list[tuple[int, str]]:
+    """Detect standalone prose sentence fragments starting with capitalized `Where ...`.
+
+    Excludes fenced/<pre> code blocks, display math (`$$...$$`), reference sections,
+    Markdown tables, headings, HTML/image/langbar lines, inline code, and verbatim
+    quoted strings. Interrogative sentences ending in `?` (e.g., `Where is ...?`)
+    are permitted.
+    """
+    masked = mask_reference_sections(mask_code_blocks(text))
+    masked = _mask_preserving_newlines(masked, DISPLAY_MATH_RE)
+    hits: list[tuple[int, str]] = []
+
+    for line_no, raw_line in enumerate(masked.splitlines(), 1):
+        stripped = raw_line.strip()
+        if not stripped or LANGBAR_EXEMPT_RE.match(stripped):
+            continue
+        # Strip leading blockquote markers; skip empty blockquote lines
+        if stripped.startswith(">"):
+            stripped = re.sub(r"^(?:>\s*)+", "", stripped).strip()
+            if not stripped:
+                continue
+        # Skip structural non-prose lines (headings, tables, rules, HTML tags, images, math fences)
+        if re.match(
+            r"^(?:#{1,6}\s|\||---+$|\*\*\*+$|___+$|<|!\[|🌐|\$\$)",
+            stripped,
+        ) or TABLE_SEP_RE.match(stripped):
+            continue
+        # Strip bullet/numbered list prefix so list-item prose is still checked
+        prose = re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", stripped)
+        # Skip whole-line verbatim quotes
+        if re.fullmatch(r'["“].*["”]', prose):
+            continue
+        # Mask verbatim quoted spans and inline math/code so decimals/quotes don't confuse sentence splitting
+        scan = QUOTED_SPAN_RE.sub(" QUOTE ", prose)
+        scan = MD_LINK_RE.sub(r"\1", scan)
+        scan = URL_RE.sub(" ", scan)
+        scan = HTML_TAG_RE.sub(" ", scan)
+        scan = INLINE_MATH_OR_CODE_RE.sub(" TOKEN ", scan)
+        scan = ABBR_RE.sub("ABBR", scan)
+        scan = DECIMAL_RE.sub("_", scan)
+
+        for sent in WHERE_SENT_SPLIT_RE.split(scan):
+            s = sent.strip()
+            if not s or not WHERE_START_RE.match(s):
+                continue
+            # Allow genuine interrogative sentences ending with '?'
+            if s.endswith("?"):
+                continue
+            hits.append((line_no, _compact(prose)))
+            break
+
+    return hits
+
+
 def lint_english_text(
     text: str,
     display_path: str,
@@ -316,6 +377,7 @@ def lint_english_text(
     max_sentence_words: int = DEFAULT_MAX_SENTENCE_WORDS,
     max_callouts: int = DEFAULT_MAX_CALLOUTS,
     max_four_col_symbol_tables: int = DEFAULT_MAX_FOUR_COL_SYMBOL_TABLES,
+    strict_fragments: bool = False,
 ) -> FileLintReport:
     report = FileLintReport(path=display_path)
     raw_lines = text.splitlines()
@@ -440,6 +502,21 @@ def lint_english_text(
             )
         )
 
+    # 9. Standalone `Where ...` sentence fragments (enforced as hard errors when --strict-fragments is set)
+    where_frags = check_where_sentence_fragments(text)
+    report.where_fragment_count = len(where_frags)
+    if strict_fragments:
+        for line_no, snippet in where_frags:
+            report.findings.append(
+                Finding(
+                    display_path,
+                    line_no,
+                    "where_fragment",
+                    "error",
+                    f"Standalone 'Where ...' sentence fragment: {snippet}",
+                )
+            )
+
     return report
 
 
@@ -449,6 +526,7 @@ def lint_file(
     max_sentence_words: int = DEFAULT_MAX_SENTENCE_WORDS,
     max_callouts: int = DEFAULT_MAX_CALLOUTS,
     max_four_col_symbol_tables: int = DEFAULT_MAX_FOUR_COL_SYMBOL_TABLES,
+    strict_fragments: bool = False,
 ) -> FileLintReport:
     try:
         display = str(path.resolve().relative_to(ROOT.resolve()))
@@ -460,6 +538,7 @@ def lint_file(
         max_sentence_words=max_sentence_words,
         max_callouts=max_callouts,
         max_four_col_symbol_tables=max_four_col_symbol_tables,
+        strict_fragments=strict_fragments,
     )
 
 
@@ -501,6 +580,7 @@ def summarize_reports(reports: list[FileLintReport]) -> dict[str, Any]:
         "total_callouts": sum(r.callout_count for r in reports),
         "total_four_col_symbol_tables": sum(r.four_col_symbol_table_count for r in reports),
         "total_long_sentences": sum(r.long_sentence_count for r in reports),
+        "total_where_fragments": sum(r.where_fragment_count for r in reports),
         "counts_by_rule": dict(sorted(rule_totals.items())),
     }
 
@@ -523,6 +603,11 @@ def main(argv: list[str] | None = None) -> int:
         "--strict-budget",
         action="store_true",
         help="With --strict, also fail on callout density or 4-col symbol table budget warnings.",
+    )
+    parser.add_argument(
+        "--strict-fragments",
+        action="store_true",
+        help="Fail with hard errors on standalone 'Where ...' sentence fragments in prose.",
     )
     parser.add_argument(
         "--json",
@@ -570,6 +655,7 @@ def main(argv: list[str] | None = None) -> int:
             max_sentence_words=args.max_sentence_words,
             max_callouts=args.max_callouts,
             max_four_col_symbol_tables=args.max_four_col_symbol_tables,
+            strict_fragments=args.strict_fragments,
         )
         for t in targets
     ]
@@ -582,7 +668,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"prose_lint_en: checked {summary['files_checked']} file(s) | "
             f"errors={summary['total_errors']} | warnings={summary['total_warnings']} | "
-            f"callouts={summary['total_callouts']} | 4col_sym_tables={summary['total_four_col_symbol_tables']}"
+            f"callouts={summary['total_callouts']} | 4col_sym_tables={summary['total_four_col_symbol_tables']} | "
+            f"where_fragments={summary['total_where_fragments']}"
         )
         if summary["counts_by_rule"]:
             parts = [f"{k}={v}" for k, v in summary["counts_by_rule"].items()]
@@ -600,6 +687,8 @@ def main(argv: list[str] | None = None) -> int:
                     for f in r.findings:
                         print(f"      L{f.line} [{f.severity}:{f.rule}] {f.detail}")
 
+    if args.strict_fragments and summary["total_where_fragments"] > 0:
+        return 1
     if args.strict:
         if summary["total_errors"] > 0:
             return 1

@@ -20,6 +20,7 @@ and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
 """
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 import re
 import sys
@@ -42,8 +43,12 @@ from scripts.manifest_utils import (
 )
 from scripts.quality_check import (
     ALL_TAG_RE,
+    ECOSYSTEM_VALID_TABS,
     EXERCISE_ANCHOR_RE,
     EXERCISE_ID_SPLIT_RE,
+    HB_ANY_FIG_SVG_RE,
+    HB_EN_SVG_RE,
+    HB_ZH_SVG_RE,
     MD_ANY_FIG_SVG_RE,
     MD_EN_FIG_RE,
     MD_EN_SVG_RE,
@@ -52,8 +57,11 @@ from scripts.quality_check import (
     TAG_RE,
     _count_site_audio_tags,
     build_denylist_regexes,
+    check_handbook_and_ecosystem_anchors,
     check_labs,
     check_markdown_hygiene,
+    collect_handbook_anchors,
+    extract_deep_link_anchors,
     extract_markdown_wav_links,
     mask_fenced_code,
     normalize_bilingual_wav_rel,
@@ -85,7 +93,14 @@ def check_language_bars(manifest: dict, errors: list[str]) -> int:
     return doc_count
 
 
-def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
+def check_chapters_en(
+    manifest: dict,
+    errors: list[str],
+    *,
+    root: Path = ROOT,
+    strict_deep_links: bool = False,
+    deep_link_stats: dict[str, int] | None = None,
+) -> tuple[int, int]:
     floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
     exercise_docs = authored_exercise_docs(manifest)
@@ -143,6 +158,45 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
         )
 
     deny_arxiv_re, retired_re = build_denylist_regexes(manifest)
+    en_hb_anchors = collect_handbook_anchors(research_en_dir, manifest)
+    hb_files = set(en_hb_anchors.keys())
+    dl_errors: list[str] = []
+    dl_totals = {
+        "hb_bare": 0,
+        "hb_invalid": 0,
+        "hb_valid": 0,
+        "eco_bare": 0,
+        "eco_invalid": 0,
+        "eco_valid": 0,
+        "parity_mismatches": 0,
+    }
+
+    def _audit_en_deep_links(
+        en_path: Path,
+        en_body: str,
+        zh_path: Path,
+        zh_body: str,
+        display_path: str,
+    ) -> None:
+        part = check_handbook_and_ecosystem_anchors(
+            en_path,
+            en_body,
+            display_path,
+            en_hb_anchors,
+            dl_errors,
+            valid_ecosystem_tabs=ECOSYSTEM_VALID_TABS,
+        )
+        for k, v in part.items():
+            dl_totals[k] = dl_totals.get(k, 0) + v
+        en_seq = extract_deep_link_anchors(en_path, en_body, hb_files)
+        zh_seq = extract_deep_link_anchors(zh_path, zh_body, hb_files) if zh_path.is_file() else []
+        if en_seq != zh_seq:
+            dl_totals["parity_mismatches"] += 1
+            dl_errors.append(
+                f"Deep-link anchor sequence mismatch vs ZH in {display_path}: "
+                f"EN={len(en_seq)} vs ZH={len(zh_seq)}"
+            )
+
     total_en_tags = 0
     seen_en_exercises: set[str] = set()
     total_en_exercises = 0
@@ -244,6 +298,7 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             )
 
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+        _audit_en_deep_links(path, body_no_bar, zh_path, zh_text, display)
 
     for ex_doc in exercise_docs:
         path = exercise_doc_path(ex_doc, english=True, root=root)
@@ -274,6 +329,7 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
         referenced_en_figs.update(MD_EN_FIG_RE.findall(body_no_bar))
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+        _audit_en_deep_links(path, body_no_bar, zh_path, zh_text, display)
 
     if exercise_docs:
         for prefix, nums in sorted(en_anchors_by_prefix.items()):
@@ -303,6 +359,7 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             f"got total={total_en_exercises}, unique={len(seen_en_exercises)}"
         )
 
+    zh_research_dir = root / "codes" / "chapters" / "ch00" / "research"
     for hb in research:
         hb_path = research_en_dir / hb["file"]
         display = f"codes/chapters/ch00/research_en/{hb['file']}"
@@ -315,7 +372,40 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             errors.append(
                 f"Stray CJK characters ({len(hb_cjk)}) in {display}: {''.join(hb_cjk[:12])!r}"
             )
+        hb_masked = mask_fenced_code(hb_body)
+        if "../../../../figures/" in hb_masked:
+            errors.append(
+                f"Unconverted ../../../../figures/ path (must use ../../../../figures_en/) in {display}"
+            )
+        for svg_ref in HB_ANY_FIG_SVG_RE.findall(hb_masked):
+            m_svg = HB_EN_SVG_RE.fullmatch(svg_ref)
+            if not m_svg:
+                errors.append(
+                    f"Non-allowlisted EN handbook SVG path (must use ../../../../figures_en/svg/*.svg) "
+                    f"in {display}: {svg_ref!r}"
+                )
+                continue
+            svg_file = root / "figures_en" / "svg" / m_svg.group(1)
+            if not svg_file.is_file():
+                errors.append(
+                    f"Missing EN handbook SVG asset on disk for {display}: figures_en/svg/{m_svg.group(1)}"
+                )
+        zh_hb_path = zh_research_dir / hb["file"]
+        zh_hb_text = zh_hb_path.read_text(encoding="utf-8") if zh_hb_path.is_file() else ""
+        zh_hb_svgs = HB_ZH_SVG_RE.findall(mask_fenced_code(zh_hb_text))
+        en_hb_svgs = HB_EN_SVG_RE.findall(hb_masked)
+        if en_hb_svgs != zh_hb_svgs:
+            errors.append(
+                f"Embedded handbook SVG mismatch vs ZH in {display}: "
+                f"EN={en_hb_svgs} vs ZH={zh_hb_svgs}"
+            )
         check_markdown_hygiene(hb_path, hb_body, display, deny_arxiv_re, retired_re, errors)
+        _audit_en_deep_links(hb_path, hb_body, zh_hb_path, zh_hb_text, display)
+
+    if deep_link_stats is not None:
+        deep_link_stats.update(dl_totals)
+    if strict_deep_links:
+        errors.extend(dl_errors)
 
     return total_en_exercises, total_en_tags
 
@@ -396,21 +486,60 @@ def check_pdf_en(
     verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="EN PDF")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="English-edition publication quality gate for omni-language-model-tutorial."
+    )
+    parser.add_argument(
+        "--strict-deep-links",
+        action="store_true",
+        help="Fail on bare/invalid #sec-*/#ws-* handbook links, ecosystem.html #tab-* links, or ZH!=EN anchor parity.",
+    )
+    parser.add_argument(
+        "--chapters-only",
+        action="store_true",
+        help="Run only language bars and EN chapter/exercise/handbook checks (skip figures/labs/site/PDF).",
+    )
+    args = parser.parse_args(argv)
+
     manifest = load_manifest()
     errors: list[str] = []
     bar_docs = check_language_bars(manifest, errors)
-    total_en_exercises, total_en_tags = check_chapters_en(manifest, errors)
-    check_figures_en(manifest, errors)
-    check_labs(manifest, errors)
-    check_site_en(manifest, errors)
-    check_pdf_en(manifest, errors)
+    deep_link_stats: dict[str, int] = {}
+    total_en_exercises, total_en_tags = check_chapters_en(
+        manifest,
+        errors,
+        strict_deep_links=args.strict_deep_links,
+        deep_link_stats=deep_link_stats,
+    )
+    if not args.chapters_only:
+        check_figures_en(manifest, errors)
+        check_labs(manifest, errors)
+        check_site_en(manifest, errors)
+        check_pdf_en(manifest, errors)
+
+    dl_mode = "STRICT" if args.strict_deep_links else "AUDIT"
+    print(
+        f"[deep-links-en:{dl_mode}] HB(valid={deep_link_stats.get('hb_valid', 0)}, "
+        f"bare={deep_link_stats.get('hb_bare', 0)}, invalid={deep_link_stats.get('hb_invalid', 0)}) | "
+        f"ecosystem(valid={deep_link_stats.get('eco_valid', 0)}, "
+        f"bare={deep_link_stats.get('eco_bare', 0)}, invalid={deep_link_stats.get('eco_invalid', 0)}) | "
+        f"parity_mismatches={deep_link_stats.get('parity_mismatches', 0)}"
+    )
 
     if errors:
         print(f"=== ENGLISH QUALITY CHECK FAILED ({len(errors)} issue(s)) ===", file=sys.stderr)
         for err in errors:
             print(f"  [FAIL] {err}", file=sys.stderr)
         return 1
+
+    if args.chapters_only:
+        print(
+            f"ENGLISH QUALITY CHECK PASSED (--chapters-only): {bar_docs} language-bar docs, "
+            f"{len(authored_chapters(manifest))} EN chapters, {len(authored_research(manifest))} EN handbooks, "
+            f"{total_en_exercises} exercises, {total_en_tags} equation tags verified."
+        )
+        return 0
 
     site_en_audio_total, _ = _count_site_audio_tags(ROOT / "site_en")
     print(

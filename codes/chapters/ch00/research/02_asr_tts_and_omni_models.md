@@ -17,6 +17,8 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20 行可运行 Hello-World 与环境基线 `[Tier 0 CPU 可跑]`
 
 初学者第一次接触开源语音推理，不必先申请双卡 80 GiB 机器。用仅约 100M 参数的 **`Kyutai Pocket TTS`**（连续音频语言模型 CALM，`arXiv:2509.06926`），在任意普通笔记本 CPU 上即可超过实时速度合成自然语音，并直观量测实时因子 `RTF`。
@@ -89,9 +91,13 @@ print(
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. 核心源码逐行解剖：流式 ASR、投影器与 Thinker–Talker（`[A-一手源码核验]`）
 
 黑盒 API 调用只能让你跑出结果，读懂关键源码才能定位线上故障。本节逐行解剖三处本地一手核验源码：流式 ASR 去闪烁稳定器、三类音频-LLM 跨模态投影器，以及全模态 Thinker–Talker 与 `CosyVoice 3` 的关键契约。
+
+<a name="sec-2-1"></a>
 
 ### 2.1 流式 ASR 防闪烁稳定器与 VAD 静音门控（`qwen3-asr-streaming` & `sherpa-asr-mic`）
 
@@ -139,6 +145,8 @@ class StreamingCaptionStabilizer:
 ```
 
 > **前缀粘滞死锁边界**：上述教学版稳定器只接受严格以 `self.raw_prefix` 开头的增量假设；一旦滑窗 Encoder-LLM 在后续分块中回改了已提交前缀内的任意字符，`if not partial.startswith(self.raw_prefix):` 分支就会清空 `history` 并在该句余下时间内持续返回空临时串，形成粘滞死锁。生产流式字幕通常改用模糊后缀重锚定，或采用有界延迟提交来打破死锁。
+
+<a name="sec-2-2"></a>
 
 ### 2.2 三类音频-LLM 跨模态投影器维度对比（`funasr/models/llm_asr/adaptor.py`）
 
@@ -188,6 +196,8 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 3. **跨模态投影器选型**：`Linear` 帧拼接最简且时间戳最尖锐；补零 `Transformer` 兼顾局部上下文；`QFormer` token 压缩率最高但时间对齐更平滑。
 4. **局部字幕防闪烁与叠词保护**：在 UI 展示层保留 4 帧滑动多数票与最长公共前缀锁定，并在清洗相邻重复汉字时加入自然叠词白名单（如“慢慢看”），避免破坏语义。
 
+<a name="sec-2-3"></a>
+
 ### 2.3 `Qwen3-Omni` Thinker–Talker 三处契约与 `CosyVoice 3` 声学前端
 
 在 [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni) 中，完整 Instruct 套件由 **30.5B Thinker**（3.3B 激活 MoE）与 **Talker（3B-A0.3B）+ AuT（~0.6B）+ ViT + 5L MTP + Code2Wav** 组成（总计约 **35.3B 参数**）。其推理调用链存在一处极易出错的三级耦合：
@@ -204,6 +214,8 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 在 [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice)（`CosyVoice 3`）中，文本侧先用 `<|endofprompt|>` 将系统风格提示与参考音转写切开，再允许在目标文本中直接插入行内拼音标签（如 `[háng][zhǎng]`）绕过常规多音字预测，随后由 LLM 生成 25 Hz 8D FSQ 语义 token，交由块感知因果 OT-CFM + HiFTNet 渲染为 24 kHz 波形。
 
 ---
+
+<a name="sec-3"></a>
 
 ## 3. 关键参数红线表与高频排障清单
 
@@ -229,14 +241,20 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. 按硬件阶梯编排的八大任务隔离复现配方（`[C-隔离环境复现配方]`）
 
 本节按 **Tier 0 纯 CPU → Tier 1 单卡 16–24 GiB GPU → Tier 2 多卡 80 GiB GPU** 由轻到重排列全部核心任务脚本。仓库自带的 [`codes/chapters/ch00/audio/ch00_pcm_16bit.wav`](../audio/ch00_pcm_16bit.wav)（16 kHz）可直接用于接口冒烟测试，真实听写与音色克隆请替换为清晰人声 WAV。
+
+<a name="sec-4-1"></a>
 
 ### 4.1 `[Tier 0 CPU]` `Kyutai Pocket TTS` 与 `sherpa-onnx` 零 GPU 闭环
 
 - **`Kyutai Pocket TTS`（CALM 连续音频 LM，~100M 纯 CPU 超实时）**：[`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts)（`arXiv:2509.06926`，**代码 MIT、权重门控 `CC-BY-4.0`**，需 HF 同意条目并保留署名，允许商用，见 `HB-06` `L13`），完整运行脚本见 §1 Hello-World。
 - **`sherpa-onnx` 零 GPU 麦克风流式听写**：安装 `sherpa-onnx` 与 `sounddevice` 后，直接调用 `OnlineRecognizer.from_transducer`（`max_active_paths=8`）配 `X-ASR` 或 Zipformer ONNX 权重，即可在普通笔记本 CPU 上实现亚 200 ms 离线流式字幕。
+
+<a name="sec-4-2"></a>
 
 ### 4.2 `[Tier 1 单卡 GPU]` `IBM Granite Speech 5.0 TurboCTC`（Apache-2.0 超高吞吐 ASR）
 
@@ -270,6 +288,8 @@ print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 ```
 
 > **接口差异说明**：上例中的 `AutoModelForCTC.generate()` 是 `Granite 5.0 TurboCTC` 在 `transformers>=5.16.0` 下的专属封装；若替换为 `Wav2Vec2ForCTC` 等标准 Hugging Face CTC 模型，仍须手动取 `model(**inputs).logits.argmax(-1)` 并执行 CTC 空白符与重复帧折叠。
+
+<a name="sec-4-3"></a>
 
 ### 4.3 `[Tier 1 单卡 GPU]` `CosyVoice 3` 与 `F5-TTS`（零样本克隆与流匹配发声）
 
@@ -307,6 +327,8 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 ```
+
+<a name="sec-4-4"></a>
 
 ### 4.4 `[Tier 1 单卡 GPU]` `MiDashengLM-7B` 与 `Audio Flamingo Next (AF-Next)`（长音频理解）
 
@@ -371,6 +393,8 @@ print(reply)
 
 > 如需运行旧版 LLaVA 仓库脚本，须补齐必需参数 `--conv-mode auto`：`python llava/cli/infer_audio.py --model-base nvidia/audio-flamingo-3 --conv-mode auto --media sample_scene.wav --text "..."`。
 
+<a name="sec-4-5"></a>
+
 ### 4.5 `[Tier 1 单卡 GPU]` `Meta SAM Audio`、`MMAudio` 与 `ACE-Step 1.5`（分离、V2A 与音乐）
 
 - **`Meta SAM Audio`（SAM License，HF 门控）**：[`facebookresearch/sam-audio`](https://github.com/facebookresearch/sam-audio)（`arXiv:2512.18099`），48 kHz DAC-VAE 双轨流匹配 + 16 步 Midpoint ODE 与 $k=8$ 候选重排：
@@ -420,6 +444,8 @@ uv sync
 python cli.py --configure --config song_config.toml
 python cli.py --config song_config.toml
 ```
+
+<a name="sec-4-6"></a>
 
 ### 4.6 `[Tier 2 多卡 80 GiB]` `Qwen3-Omni-30B-A3B` 与 `Step-Audio-R1`（33B）
 
@@ -493,6 +519,8 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 > 同类开源全双工语音对话推荐关注 Apache-2.0 的 **`Fun-Audio-Chat`**（`arXiv:2512.20156`），详见 [`FunAudioLLM/Fun-Audio-Chat`](https://github.com/FunAudioLLM/Fun-Audio-Chat)，单卡 24 GiB VRAM 即可运行 `examples/infer_s2s.py` 或 Web 服务。
 
 ---
+
+<a name="sec-5"></a>
 
 ## 5. 全景模型谱系、权威榜单与四层许可入口（单源看板）
 

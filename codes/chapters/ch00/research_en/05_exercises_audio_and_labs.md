@@ -15,9 +15,13 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. Learner Onboarding: 30-Minute Route & Unified CLI Card (`[A-Source Verified]`)
 
 Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **12 micro-toys**, **338 exercises**, and **4 workshop `cpu-offline` loops**, auditions **Audio Pack v2 + 112 WAVs**, and opens all **14 offline browser tools**.
+
+<a name="sec-1-1"></a>
 
 ### 1.1 Only 30 Minutes? Four-Step Starter Route
 
@@ -25,6 +29,8 @@ Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"**
 2. **Minutes 5–15 (Two zero-install browser labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1→8`, and toggle the Mandarin four-tone counterexample. Next open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling.
 3. **Minutes 15–25 (Student fill-ins + `--trace`)**: Run `omni_lab.py toy 06 --student` to locate `stubs.py` exercises, fill them in, and verify with `omni_lab.py check E06-02` and `omni_lab.py run E11-01 --trace --lang en`.
 4. **Minutes 25–30 (End-to-end workshop smoke test)**: Run `.venv/bin/python scripts/omni_lab.py workshop smoke` to pass all 20 engineering smoke tests in `workshops/01..04/` in under 5 seconds.
+
+<a name="sec-1-2"></a>
 
 ### 1.2 Unified Zero-GPU Runner CLI Card (`omni-lab`)
 
@@ -57,6 +63,8 @@ pip install -r requirements.txt
 | **`omni_lab.py audio <chID>`** | Run chapter blind-listening guide or zero-write `--check` (`--lang zh\|en`, `--list-only`, `all`) | `omni_lab.py audio ch09 --lang en` |
 | **`omni_lab.py list` / `labs`** | Print all 26 chapter mappings or local URLs for all 14 offline browser tools | `omni_lab.py labs --lang en` |
 
+<a name="sec-1-3"></a>
+
 ### 1.3 Twelve Karpathy-Style Audible-Collapse Micro-Toys (`codes/toys/`)
 
 [`codes/toys/`](../../../toys/README.md) ships **12 pure-stdlib + NumPy, `<= 120`-line single-file scripts** that even run standalone outside the repo. Every A/B pair shares `-18 dBFS` export gain with 15 ms fades, accepts your own voice via `--in <wav>`, and connects to `stubs.py` fill-ins via `--student`:
@@ -76,6 +84,8 @@ pip install -r requirements.txt
 | `11` | `toy11_spatial_comb_se.py` | Ch. 18 | Aggressive SE hollowing + 2 ms dual-mic comb-filter metallic ring | `E18-12` |
 | `12` | `toy12_watermark_wash.py` | Ch. 16/19 | Spread-spectrum watermark RVQ washout vs. latent survival + 120 ms AV skew | `E16-02` |
 
+<a name="sec-1-4"></a>
+
 ### 1.4 Four Zero-GPU-Compatible Engineering Workshops (`workshops/01..04/`)
 
 [`workshops/`](../../../../workshops/README.md) provides four importable, unit-tested repositories supporting pure CPU offline loops (`--mode cpu-offline`), documented in **[HB-07](07_capstone_voice_agent_and_omni_sft.md)**:
@@ -91,6 +101,8 @@ pip install -r requirements.txt
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. Canonical Map of 26 Core Documents, 338 Exercises & 36 Pure-NumPy Kernels (`[A-Source Verified]`)
 
 The table counts **current 26-chapter textbook IDs** while listing each underlying compatibility package (`code_pkg` in `scripts/book_manifest.json`; prefer `.venv/bin/python scripts/omni_lab.py run <EID> --lang en` to avoid memorizing offsets). Chapter 11 has eight numbered exercises and four CLI-only extensions `E11-09` through `E11-12` (in `ch09`). Appendix B (Document 22) separates its 12 textbook exercises (`--exercise E22-01..E22-12`) from 8 on-call triage cards (`--triage-card C01..C08`), each runnable standalone.
@@ -98,6 +110,8 @@ The table counts **current 26-chapter textbook IDs** while listing each underlyi
 For the Appendix B rollback exercise `E22-09`, run `.venv/bin/python scripts/omni_lab.py run E22-09 --lang en` (or directly `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --lang en`; its matching triage card is `--triage-card C05` or `scripts/omni_lab.py run C05 --lang en`). Appendix C (Document 23) maps `E23-01` through `E23-06` to `23.1` through `23.6`. Verify both editions with `.venv/bin/python scripts/check_exercise_catalog.py`.
 
 The complete workbench spans **1 foundational script + 19 chapter runners + 3 appendix verifiers** (**23 suites total**), backed by **36 unique pure-NumPy logical kernels** imported across chapters without duplication. The 6 facade modules in compatibility packages `ch14`–`ch19` (Chapters 15–20) are factored into 20 focused `<= 570`-line sub-modules.
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Overview, Math Foundations & Core Architectures (Chapters 0–3: 56 Exercises)
 
@@ -109,6 +123,8 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 | [`02_acoustic-frontends-ssl.md`](../../../../chapters_en/02_acoustic-frontends-ssl.md)<br>Ch. 2: Front-Ends, SSL & Projectors | `E02-01`–`E02-16`<br>**16 items** | `codes.chapters.ch02.chapter02_experiments` | `ch02/core/stft_mel.py`<br>`ch02/core/receptive_field.py`<br>`ch02/core/ssl_kmeans_projector.py` | COLA perfect reconstruction, HTK vs. Slaney Mel, causal conv receptive fields, k-means units, 5 projector types |
 | [`03_neural-codecs-tokenizers.md`](../../../../chapters_en/03_neural-codecs-tokenizers.md)<br>Ch. 3: Neural Codecs & Vocoders | `E03-01`–`E03-20`<br>**20 items** | `codes.chapters.ch03.chapter03_experiments` | `ch03/core/vq_rvq_fsq.py`<br>`ch03/core/vocoder_gan_flow.py`<br>`ch03/core/tonal_pitch_collapse.py` | STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, **`E03-09` full FSQ utilization & NeuCodec 8D `[4]*8` (800 bps @ 50 Hz, `2509.09550`)**, tonal pitch collapse, checkerboard artifacts, OLA de-clicking |
 
+<a name="sec-2-2"></a>
+
 ### 2.2 Core Speech & Auditory Tasks (Chapters 4–8: 88 Exercises)
 
 | Chapter File & Topic | Exercise IDs & Count | Zero-GPU Command (`-m` Module Path) | Underlying Pure-NumPy Kernel (`codes/chapters/...`) | Core Numerical & Mechanistic Checks |
@@ -118,6 +134,8 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 | [`06_multistream-omni-architectures.md`](../../../../chapters_en/06_multistream-omni-architectures.md)<br>Ch. 6: Multi-Stream & Omni Backbones | `E06-01`–`E06-18`<br>**18 items** | `codes.chapters.ch04.chapter04_experiments` | `ch04/core/delay_pattern.py`<br>`ch04/core/rope_tmrope.py`<br>`ch04/core/attention_kv_cache.py` | Pack/unpack & causal cones for 5 schedules, 3D TMRoPE 40 ms clock, incremental GQA KV-cache equivalence |
 | [`07_audio-understanding-reasoning.md`](../../../../chapters_en/07_audio-understanding-reasoning.md)<br>Ch. 7: Understanding, SER & Reasoning | `E07-01`–`E07-16`<br>**16 items** | `codes.chapters.ch07.chapter07_experiments` | `ch07/core/clap_infonce_ser.py`<br>`ch07/core/interp_probing_patching.py` | Symmetric InfoNCE gradients, acoustic-prosodic SER, inverted scaling toy, layer probing, causal activation patching, sparse autoencoder |
 | [`08_music-sfx-av-generation.md`](../../../../chapters_en/08_music-sfx-av-generation.md)<br>Ch. 8: Music, SFX, Native AV & Separation | `E08-01`–`E08-16`<br>**16 items** | `codes.chapters.ch08.chapter08_experiments` | `ch08/core/flow_matching_dit.py`<br>`ch08/core/av_sync_sam_audio.py` | OT-CFM straightness vs. VP-SDE curvature, dual-condition CFG overshoot, AV cross-correlation offset, SAM Audio dual-track separation |
+
+<a name="sec-2-3"></a>
 
 ### 2.3 Full-Duplex, Voice Agents, Pretraining, SFT, Online Audio RL, Serving, Evaluation & Safety (Chapters 9–16, 110 Exercises)
 
@@ -132,6 +150,8 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 | [`15_evaluation-benchmarks-selection.md`](../../../../chapters_en/15_evaluation-benchmarks-selection.md)<br>Ch. 15: Benchmarks, Red Lines & Selection | `E15-01`–`E15-16`<br>**16 items** | `codes.chapters.ch14.chapter14_experiments` | `ch14/core/wer_normalizer_traps.py` | Edit distance & >100% insertion WER, 4 pp normalizer phantom shift, cpWER min-permutation, judge bias, constraint-tree selection |
 | [`16_safety-watermarking-privacy.md`](../../../../chapters_en/16_safety-watermarking-privacy.md)<br>Ch. 16: Safety, Spoof, Watermarks & Law | `E16-01`–`E16-14`<br>**14 items** | `codes.chapters.ch17.chapter17_experiments` | `ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py` | Waveform vs. latent watermark survival through RVQ re-encoding, PartialSpoof localization, min-tDCF/EER, McAdams anonymization & `SB 942 / AB 853` audit |
 
+<a name="sec-2-4"></a>
+
 ### 2.4 Frontier Extensions & Appendices (Chapters 17–23, 84 Exercises)
 
 | Chapter File & Topic | Exercise IDs & Count | Zero-GPU Command (`-m` Module Path) | Underlying Pure-NumPy Kernel (`codes/chapters/...`) | Core Numerical & Mechanistic Checks |
@@ -145,6 +165,8 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 | [`23_appendix-advanced-math.md`](../../../../chapters_en/23_appendix-advanced-math.md)<br>App. C (Proofs): Gate 3 Math Toolbox | `E23-01`–`E23-06`<br>**6 items** | `codes.chapters.appendix_c.verify_gate3` | `appendix_c/verify_gate3.py` (scaling-and-squaring Taylor `expm` & PSD-safe Bures FAD) | DPO partition cancellation, CTMC anti-idempotent semigroup, InfoNCE & rank-deficient PSD FAD, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, full-$2^B$ KKT bit allocation |
 
 ---
+
+<a name="sec-3"></a>
 
 ## 3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
 
@@ -175,6 +197,8 @@ The table below maps all **18 suites / 112 WAVs** by **current chapter**, compat
 
 > **Listening Safety & Blind-Audition Tip**: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (Ch. 9 `ch11`, Ch. 18 `ch15`); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.
 
+<a name="sec-3-1"></a>
+
 ### 3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss & Reverb/Array)
 
 All **18/18** audio generators now support **`--guide --lang {zh,en}`** bilingual walkthroughs (`--lang en` strictly emits **0 CJK characters**). In addition, six core generators expose **`--custom-*`** tweak-and-listen flags that export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified `MANIFEST.json` (`sha256` and `bytes`, **zero fabricated `mos` keys**), and an offline zero-CDN `index.html` player (no `autoplay`, visible `.vol-warn` banner) to `/tmp/omni_custom_audio/<ch>` **without touching the 112 canonical WAVs**:
@@ -191,6 +215,8 @@ All **18/18** audio generators now support **`--guide --lang {zh,en}`** bilingua
 Out-of-range values or pointing `--custom-out` at a canonical `audio/` directory are refused with exit code `2`, leaving canonical manifests untouched.
 
 ---
+
+<a name="sec-4"></a>
 
 ## 4. Bundled Audio Library & Audio Pack v2 (37 Modern Clips + 18 Real Masters + 9 Excerpts) (`[A-Source Verified]`)
 
@@ -211,11 +237,15 @@ Beyond these 18 bundled master clips and 9 standalone excerpts, any future expan
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. 14 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 8 Micro-Simulators) & Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
 `assets/readme/lab/` ships **14** zero-build, zero-CDN bilingual offline interactive browser tools (sharing `lab_core.css` and `lab_core.js` in the same directory): **6 full browser labs (`lab01`–`lab06`, §5.1)**—1 WebAudio `AudioContext` lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (`lab02`)—plus **8 real-kernel chapter micro-simulators (`sim01`, `sim02`, `sim04`, `sim09`, `sim12`, `sim13`, `sim14`, `sim16`)** listed in §5.3.
 
 All 14 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live `?lang=zh|en` and in-page language switching over `file://`, autoplay disabled with locked shared export gain and volume notices across all 6 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sim-16), and at least one one-click **"Critical Counterexample"** toggle. Among the 6 full labs, **Lab 5** organizes the four audio-RL algorithms into **4 focused tabs**, and **Lab 6** splits Chapter 14 heterogeneous quantization VRAM (`6A`) from Chapter 18 FOA spatial acoustics (`6B`) across **2 focused tabs** to prevent cognitive overload.
+
+<a name="sec-5-1"></a>
 
 ### 5.1 Complete Matrix of 6 Browser Labs & Critical Counterexamples
 
@@ -227,6 +257,8 @@ All 14 interactive tools share four engineering guarantees: accessible high-cont
 | **Lab 4**<br>[`lab04_duplex_latency_bargein.html`](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) | `★ Beginner Essential`<br>Single page | `00a`, Ch. 9, 10 | `Cascade (1150 ms)` vs. `Native Full-Duplex (320 ms)` switch + Send / Barge-In / Reset + `cafeToggle`; five-state FSM readout, V2V waterfall (200 ms human gap), and rollback event log | **Cafe-noise backchannel false cutoff**: user says "uh-huh / yeah" in cafe noise; cascaded energy VAD fires `false_barge_in` and truncates 620 ms, while native full-duplex holds `DUAL` smoothly | `ch11/core/duplex_state_machine.py`<br>`ch11/core/vad_eot_hangover.py`<br>`ch12/core/latency_simulator.py` |
 | **Lab 5**<br>[`lab05_grpo_diffro_alignment.html`](../../../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) | `★★★ Deep Dive`<br>**4 Focused Tabs** | Ch. 13, App. C | **Tab 1** WER, simulated naturalness and DuplexPO masking · **Tab 2** GRPO zero variance · **Tab 3** GSPO and GRPO routing stability · **Tab 4** DiffRO temperature and straight-through variance | A. Tied rewards give zero advantages. B. Proxy WER falls while synthesized pitch flattens. Masking affects local derivatives. Shared weights can still affect outside positions. Simulated reasoning scores are separate from Table 4. | `ch10/core/grpo_dpo_diffro_toy.py` |
 | **Lab 6**<br>[`lab06_quantization_vram_spatial.html`](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) | `★★★ Serving Deep Dive`<br>**2 Focused Tabs (`6A / 6B`)** | Ch. 14, 18, App. C | **`6A / 6B` split tabs**: **`6A` (Ch. 14)** 7B / 30B-A3B per-subsystem precision & H100 VRAM concurrency calculator + activation kurtosis slider; **`6B` (Ch. 18)** draggable 2D azimuth compass, AmbiX FOA active intensity, and binaural stereo playback | A. At 50k steps, T-Mimi Table 2 gives PESQ-WB of 2.99 for mixed precision, 2.74 for all INT8 and 2.32 for all INT4. The page synthesizes the buzz. B. Mono downmix removes active intensity. | `ch13/core/kv_cache_vram.py`<br>`ch13/core/hetero_quantization.py`<br>`ch15/core/spatial_foa_bridge.py` |
+
+<a name="sec-5-2"></a>
 
 ### 5.2 Automated Verification Contract & Node.js ↔ Python Parity (`[A-Source Verified]`)
 
@@ -277,6 +309,8 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 '
 ```
 
+<a name="sec-5-3"></a>
+
 ### 5.3 Eight Real-Kernel Chapter Micro-Simulators (14 Interactive Browser Tools Total, `[A-Source Verified]`)
 
 Complementing the 6 full browser labs above, `assets/readme/lab/` ships **8 lightweight real-kernel chapter micro-simulators** (making **14 interactive browser tools** in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual `?lang=en` switching:
@@ -294,9 +328,13 @@ Complementing the 6 full browser labs above, `assets/readme/lab/` ships **8 ligh
 
 ---
 
+<a name="sec-6"></a>
+
 ## 6. Maintainer Reference: `io_contracts.py` Safety Contracts & Repo-Wide CI (`[A-Source Verified]`)
 
 > **For Contributors & Reviewers**: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.
+
+<a name="sec-6-1"></a>
 
 ### 6.1 Shared Export Gain, Real-Source Loader & Five Iron Laws of `io_contracts.py`
 
@@ -307,6 +345,8 @@ Chapter 0 and compatibility packages `ch02`–`ch06` load real master WAVs under
 3. **Safe playback markup**: All HTML `<audio>` players disable autoplay and display a volume safety notice by default.
 4. **Six filesystem & JSON contracts in `io_contracts.py`**: `validate_parent_chain` blocks path traversal and symlinks; `validate_asset_directory` enforces exact directory membership; `strict_json_loads` rejects duplicate keys and `NaN`/`Infinity`; `same_metadata` verifies recursive type/value equality; `validate_report_destination` and `write_json_report` publish atomically via same-directory temp files plus `os.replace`.
 5. **Read-only checks.** All 18 generators support `--check` to reproduce WAVs in memory and compare manifests and on-disk bytes. Each manifest records SHA-256 digests in `generator_inputs`. Review input changes and update the affected manifest even when the WAV bytes remain identical.
+
+<a name="sec-6-2"></a>
 
 ### 6.2 Non-Circular Unit Tests & Portable CI Gate Commands
 

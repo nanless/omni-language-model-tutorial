@@ -1,0 +1,709 @@
+{
+  "schema_version": "1.0",
+  "cutoff_date": "2026-12-25",
+  "categories": [
+    {
+      "id": "paradigms",
+      "zh": "全模态范式与黑盒契约",
+      "en": "Omni Paradigms & API Contracts"
+    },
+    {
+      "id": "frontends",
+      "zh": "听觉前端与自监督表征",
+      "en": "Acoustic Frontends & SSL"
+    },
+    {
+      "id": "codecs",
+      "zh": "神经编解码与声码器",
+      "en": "Neural Codecs & Vocoders"
+    },
+    {
+      "id": "asr_speaker",
+      "zh": "ASR、同传与说话人",
+      "en": "ASR, S2ST & Speaker Intelligence"
+    },
+    {
+      "id": "tts",
+      "zh": "TTS 与对话发声",
+      "en": "TTS & Conversational Synthesis"
+    },
+    {
+      "id": "omni_backbone",
+      "zh": "多流全模态主干",
+      "en": "Multistream Omni Backbones"
+    },
+    {
+      "id": "understanding",
+      "zh": "音频理解与声学推理",
+      "en": "Audio Understanding & Reasoning"
+    },
+    {
+      "id": "media_gen",
+      "zh": "音乐、配音与提示分离",
+      "en": "Music, Foley & Prompted Separation"
+    },
+    {
+      "id": "full_duplex",
+      "zh": "全双工对话与打断",
+      "en": "Full-Duplex Dialogue & Turn-Taking"
+    },
+    {
+      "id": "voice_agent",
+      "zh": "Voice Agent 与实时工程",
+      "en": "Voice Agent & Realtime Engineering"
+    },
+    {
+      "id": "training_rl",
+      "zh": "数据、SFT 与音频强化学习",
+      "en": "Data, SFT & Audio RL"
+    },
+    {
+      "id": "serving_frontiers",
+      "zh": "流式推理、安全与前沿跨界",
+      "en": "Serving, Safety & Frontiers"
+    }
+  ],
+  "exhibits": [
+    {
+      "id": "fig93-five-model-boundaries",
+      "code": "FIG-93",
+      "kind": "png",
+      "asset_zh": "figures/fig93_concept_five_model_boundaries.png",
+      "asset_en": "figures_en/fig93_concept_five_model_boundaries.png",
+      "category": "paradigms",
+      "volume": "Vol.1",
+      "title_zh": "五类语音/全模态系统边界与 L0–L3 全双工层级",
+      "title_en": "Five Audio/Omni Model Boundaries & L0-L3 Full-Duplex Hierarchy",
+      "summary_zh": "左半幅并列拆清 ALM、SLM、SDM、OLM 与系统级 Voice Agent 的输入输出边界；右半幅刻画双工控制权如何从外部脚本（L0）一路下沉至同步双流（L2）与共享连续潜态（L3）。",
+      "summary_en": "Left panels separate I/O boundaries across ALM, SLM, SDM, OLM, and system-level Voice Agents; right panels trace duplex control from external orchestration (L0) down to synchronized dual-stream backbones (L2) and shared continuous latents (L3).",
+      "systems": [
+        "SALMONN",
+        "Qwen2-Audio",
+        "Audio Flamingo 3",
+        "Spirit-LM",
+        "GLM-4-Voice",
+        "Moshi",
+        "PersonaPlex",
+        "Qwen3-Omni",
+        "MiniCPM-o 4.5"
+      ],
+      "compare_slots": {
+        "input_zh": "按层级递增：ALM 接通用音频+文本；SDM 接双路用户/系统口语；OLM 接文本+音频+图文视频；Voice Agent 叠加 WebRTC/AEC 与工具状态",
+        "input_en": "Scales by tier: ALM takes general audio + text; SDM takes dual user/system speech; OLM adds vision/video; Voice Agents add WebRTC/AEC and tool state",
+        "rate_zh": "覆盖 L0 轮次切换、L1 分块时分（如 1 Hz TDM）、L2 同步双流（12.5 Hz）至 L3 无切片连续潜态",
+        "rate_en": "Spans L0 turn switching, L1 chunked TDM (e.g., 1 Hz), L2 synchronized dual streams (12.5 Hz), and L3 unchunked continuous latents",
+        "backbone_zh": "从单向理解 LLM 演进到语音续写 LM、双流对话主干、全模态 OLM 及含外部工具与护栏的完整工程系统",
+        "backbone_en": "Evolves from understanding-only LLMs to speech LMs, dual-stream dialogue backbones, native OLMs, and tool-equipped realtime agent systems",
+        "output_zh": "ALM 仅出文本；SLM/SDM 输出语音或语-文双流；OLM 流式输出文+音；Voice Agent 额外产出工具调用与系统动作",
+        "output_en": "ALM emits text only; SLM/SDM emit speech or speech-text streams; OLM streams text and audio; Voice Agents also trigger tool calls and actions",
+        "boundary_zh": "只出文本不算全模态，播音时闭麦不构成全双工；截至 2026-12-25，L3 共享连续潜态仍属前沿探索，尚无量产系统",
+        "boundary_en": "Text-only systems are not omni, and half-duplex mic muting is not full-duplex; as of 2026-12-25, L3 shared continuous-latent duplex remains research-only"
+      },
+      "chapter_href_zh": "01_problem-definition.html#sec-1-1-2",
+      "chapter_href_en": "01_problem-definition.html#sec-1-1-2",
+      "hb_href_zh": "research/06_benchmarks_errata_and_licenses.html#sec-0-1",
+      "hb_href_en": "research/06_benchmarks_errata_and_licenses.html#sec-0-1",
+      "tags_zh": [
+        "概念边界",
+        "ALM",
+        "SLM",
+        "SDM",
+        "OLM",
+        "全双工分级",
+        "Voice Agent"
+      ],
+      "tags_en": [
+        "taxonomy",
+        "ALM",
+        "SLM",
+        "SDM",
+        "OLM",
+        "full-duplex-levels",
+        "voice-agent"
+      ]
+    },
+    {
+      "id": "fig94-six-paradigms-io",
+      "code": "FIG-94",
+      "kind": "png",
+      "asset_zh": "figures/fig94_concept_six_paradigms_io.png",
+      "asset_en": "figures_en/fig94_concept_six_paradigms_io.png",
+      "category": "paradigms",
+      "volume": "Vol.1",
+      "title_zh": "六大架构范式（范式 A–F）信号拓扑与速率契约对照",
+      "title_en": "Six Architectural Paradigms (A-F): Signal Topologies & Rate Contracts",
+      "summary_zh": "上排展示如何逐步拆除级联管线（范式 A）的纯文本窄门，经连续听觉（范式 B）走向单流交错发声（范式 C）；下排对比多流深度子网（范式 D）、Thinker–Talker 双脑解耦（范式 E）与连续潜空间扩散流（范式 F）。",
+      "summary_en": "Top row traces removing the text bottleneck of cascaded pipelines (Paradigm A) through continuous encoders (B) to single-stream interleaved speech-text AR (C); bottom row contrasts multistream RQ backbones (D), decoupled Thinker-Talker (E), and continuous-latent diffusion/flow (F).",
+      "systems": [
+        "Cascade ASR-LLM-TTS",
+        "Whisper",
+        "AuT",
+        "GLM-4-Voice",
+        "Moshi",
+        "Qwen3-Omni",
+        "VibeVoice"
+      ],
+      "compare_slots": {
+        "input_zh": "覆盖语音到语音（范式 A）、连续音频+文本（范式 B）、单流/多流离散音频码（范式 C–E）与连续音频潜向量（范式 F）",
+        "input_en": "Covers speech-to-speech cascades (A), continuous audio + text (B), single/multi-stream discrete audio tokens (C-E), and continuous audio latents (F)",
+        "rate_zh": "10 分钟录音主干步数从级联约 2,400 步升至 12.5 Hz 原生主干约 7,500 步；范式 F 取决于分块与去噪步数",
+        "rate_en": "A 10-minute recording takes ~2,400 backbone steps in cascades vs. ~7,500 steps at 12.5 Hz in native backbones; Paradigm F scales with chunking and denoising steps",
+        "backbone_zh": "六路主干对照：串行三段式、编码器+适配、单流 AR、时间-深度双层 Transformer、Thinker–Talker 双脑 MoE 与连续潜空间扩散",
+        "backbone_en": "Compares serial 3-stage pipelines, encoder+adapter LLMs, single-stream AR, Temporal+Depth Transformers, Thinker-Talker dual-brain MoE, and continuous diffusion",
+        "output_zh": "从仅出文本（范式 B）到低码率单码本发声（范式 C）、多码本因果直出波形（范式 D/E）及免量化连续声学潜态（范式 F）",
+        "output_en": "Ranges from text-only output (B) to single-codebook speech (C), multi-codebook causal waveforms (D/E), and quantization-free continuous latents (F)",
+        "boundary_zh": "级联零语音税但文本窄门丢副语言且 TTFA 达 0.7–1.5 s；越逼近原生全双工与零量化失真，调度复杂度与防遗忘成本越高",
+        "boundary_en": "Cascades avoid speech-tax forgetting but lose prosody at the text bottleneck (0.7-1.5 s TTFA); native duplex and quantization-free designs raise scheduling and anti-forgetting costs"
+      },
+      "chapter_href_zh": "01_problem-definition.html#sec-1-3-2",
+      "chapter_href_en": "01_problem-definition.html#sec-1-3-2",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-2",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-2",
+      "tags_zh": [
+        "六大范式",
+        "级联瓶颈",
+        "速率契约",
+        "语音税",
+        "Thinker-Talker",
+        "连续潜空间"
+      ],
+      "tags_en": [
+        "six-paradigms",
+        "cascade-bottleneck",
+        "rate-contract",
+        "speech-tax",
+        "thinker-talker",
+        "continuous-latent"
+      ]
+    },
+    {
+      "id": "fig97-five-adapters",
+      "code": "FIG-97",
+      "kind": "png",
+      "asset_zh": "figures/fig97_concept_five_adapters.png",
+      "asset_en": "figures_en/fig97_concept_five_adapters.png",
+      "category": "frontends",
+      "volume": "Vol.1",
+      "title_zh": "五类跨模态音频适配器张量形状与帧率压缩对照",
+      "title_en": "Five Cross-Modal Audio Adapters: Tensor Shapes & Frame-Rate Compression",
+      "summary_zh": "以同一段 10 秒 50 Hz（500 帧、约 25 字）语音为锚点，直观追踪帧拼接 MLP、步长卷积/池化、窗口 Q-Former、CIF 变长压缩与门控交叉注意力的输出 token 数与前缀显存开销。",
+      "summary_en": "Tracks an identical 10 s, 50 Hz (500-frame, ~25-character) utterance through Frame-Stack MLP, Strided Conv/Pool, Window Q-Former, adaptive CIF C-Former, and Gated Cross-Attention to compare output token counts and KV prefix cost.",
+      "systems": [
+        "SLAM-ASR",
+        "Voxtral Realtime",
+        "Qwen2-Audio",
+        "Qwen3-Omni AuT",
+        "SALMONN",
+        "X-LLM",
+        "Audio Flamingo"
+      ],
+      "compare_slots": {
+        "input_zh": "统一锚点：10 s 语音经听觉编码器输出的 50 Hz 连续特征张量 (B, 500, d_a)",
+        "input_en": "Shared anchor: 50 Hz continuous encoder features (B, 500, d_a) from a 10 s utterance",
+        "rate_zh": "帧拼接/步长卷积 4x 压至 12.5 Hz（125 token）；Window Q-Former 约 3 Hz（~30 token）；CIF 随语速变长（~25 token）；XATTN 前缀增量 0",
+        "rate_en": "Frame-Stack and Strided Conv compress 4x to 12.5 Hz (125 tokens); Window Q-Former to ~3 Hz (~30 tokens); CIF adapts to ~25 tokens; XATTN adds 0 prefix tokens",
+        "backbone_zh": "按时间对齐刚性划分：固定时钟投影（MLP / 因果 Conv1D）、查询瓶颈（Q-Former）、声学积分器（CIF）与层间门控交叉注意力",
+        "backbone_en": "Groups by temporal alignment: fixed-clock projection (MLP / causal Conv1D), query bottlenecks (Q-Former), acoustic integration (CIF), and gated cross-attention",
+        "output_zh": "与 LLM 隐维对齐的连续音频前缀序列 (B, T', d_llm)，或外置交叉注意力键值状态",
+        "output_en": "LLM-aligned continuous audio prefix sequences (B, T', d_llm) or external cross-attention key-value states",
+        "boundary_zh": "压缩越狠省显存但削弱细粒度时间戳对齐；CIF 对静音和语速变化敏感，Q-Former 压缩至 ~3 Hz 后难以支撑逐词级精确定位",
+        "boundary_en": "Aggressive downsampling cuts KV memory at the expense of fine timestamp alignment; CIF is sensitive to silence/rate shifts, while ~3 Hz Q-Former weakens word-level localization"
+      },
+      "chapter_href_zh": "02_acoustic-frontends-ssl.html#sec-2-4",
+      "chapter_href_en": "02_acoustic-frontends-ssl.html#sec-2-4",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-2-2",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-2-2",
+      "tags_zh": [
+        "跨模态适配器",
+        "帧拼接MLP",
+        "因果卷积",
+        "Q-Former",
+        "CIF",
+        "交叉注意力",
+        "帧率压缩"
+      ],
+      "tags_en": [
+        "cross-modal-adapter",
+        "frame-stack-mlp",
+        "strided-conv",
+        "q-former",
+        "cif",
+        "cross-attention",
+        "downsampling"
+      ]
+    },
+    {
+      "id": "fig99-mimi-split-rvq",
+      "code": "FIG-99",
+      "kind": "png",
+      "asset_zh": "figures/fig99_concept_split_rvq_mimi.png",
+      "asset_en": "figures_en/fig99_concept_split_rvq_mimi.png",
+      "category": "codecs",
+      "volume": "Vol.1",
+      "title_zh": "串联 RVQ 梯度冲突与 Mimi 因果并行 Split-RVQ 解耦",
+      "title_en": "Serial RVQ Gradient Interference vs. Mimi Causal Parallel Split-RVQ",
+      "summary_zh": "上栏揭示 SpeechTokenizer 式串联 RVQ 中语义蒸馏压爆首级残差的梯度冲突；下栏展示 Mimi 将 1 级语义 VQ（CB0）与 7 级声学 RVQ（CB1–7）并行拆轨、仅训练期用 WavLM-L6 蒸馏的严格因果设计。",
+      "summary_en": "Top panel shows how serial semantic distillation in SpeechTokenizer inflates the first residual and hurts reconstruction; bottom panel illustrates Mimi's strictly causal Split-RVQ separating 1 semantic VQ (CB0) from 7 parallel acoustic RVQ levels (CB1-7) with train-only WavLM-L6 distillation.",
+      "systems": [
+        "Mimi",
+        "SpeechTokenizer",
+        "SEANet",
+        "WavLM-Large"
+      ],
+      "compare_slots": {
+        "input_zh": "24 kHz 单声道 PCM 波形 (B, 1, 24000T)，每帧对应 1,920 采样点（80 ms）",
+        "input_en": "24 kHz mono PCM waveform (B, 1, 24000T), with 1,920 samples (80 ms) per frame",
+        "rate_zh": "12.5 Hz 帧率，8 码本（1 语义 + 7 声学，每码本 2,048 词表 / 11 bit），合 1.1 kbps",
+        "rate_en": "12.5 Hz frame rate across 8 codebooks (1 semantic + 7 acoustic, V=2,048 / 11 bits each), totaling 1.1 kbps",
+        "backbone_zh": "因果 SEANet（步长 4,5,6,8 + 8 层 Transformer + ÷2 下采样）输出 512d 隐态，经并行投影送入 Split-RVQ",
+        "backbone_en": "Causal SEANet (strides 4,5,6,8 + 8-layer Transformer + /2 downsampling) outputs 512d latents into parallel Split-RVQ branches",
+        "output_zh": "语义码本 CB0 (B, 1, 12.5T) 与声学码本 CB1–7 (B, 7, 12.5T)，两路重构求和后经因果解码器还原 24 kHz 波形",
+        "output_en": "Semantic CB0 (B, 1, 12.5T) plus acoustic CB1-7 (B, 7, 12.5T), summed before causal waveform decoding at 24 kHz",
+        "boundary_zh": "离线非因果 WavLM-L6 教师仅在训练期批改 CB0 并在上线推理彻底退出，既保严格因果 80 ms 帧移，又避免串联梯度打架压低 PESQ",
+        "boundary_en": "Non-causal WavLM-L6 supervises CB0 only during training and is discarded at inference, preserving strict 80 ms causal streaming without serial-RVQ PESQ degradation"
+      },
+      "chapter_href_zh": "03_neural-codecs-tokenizers.html#sec-3-3-1",
+      "chapter_href_en": "03_neural-codecs-tokenizers.html#sec-3-3-1",
+      "hb_href_zh": "research/01_codecs_and_tokenizers.html#sec-2-1",
+      "hb_href_en": "research/01_codecs_and_tokenizers.html#sec-2-1",
+      "tags_zh": [
+        "Mimi",
+        "Split-RVQ",
+        "语义声学解耦",
+        "WavLM蒸馏",
+        "因果编解码",
+        "12.5Hz"
+      ],
+      "tags_en": [
+        "mimi",
+        "split-rvq",
+        "semantic-acoustic-decoupling",
+        "wavlm-distillation",
+        "causal-codec",
+        "12.5hz"
+      ]
+    },
+    {
+      "id": "fig100-code2wav-vs-dit",
+      "code": "FIG-100",
+      "kind": "png",
+      "asset_zh": "figures/fig100_concept_code2wav_vs_dit.png",
+      "asset_en": "figures_en/fig100_concept_code2wav_vs_dit.png",
+      "category": "codecs",
+      "volume": "Vol.1",
+      "title_zh": "两阶段滑窗 DiT 流匹配声码 vs. 零前瞻因果直解 Code2Wav",
+      "title_en": "Two-Stage Sliding-Window DiT Detokenizer vs. Zero-Lookahead Causal Code2Wav",
+      "summary_zh": "对比两阶段滑窗 DiT（攒齐前瞻块再跑 10 步 ODE 生梅尔谱转 BigVGAN）与 Qwen3-Omni / Qwen3-TTS-12Hz 零前瞻因果直解 Code2Wav（把音色前移进 16 码本，单步卷积直出 24 kHz 波形）。",
+      "summary_en": "Contrasts two-stage sliding-window DiT detokenizers (lookahead chunk buffering + 10-step ODE + BigVGAN) with zero-lookahead causal Code2Wav (moving timbre into 16 codebooks for single-step 24 kHz waveform synthesis).",
+      "systems": [
+        "Qwen2.5-Omni",
+        "Qwen3-Omni",
+        "Qwen3-TTS-Tokenizer-12Hz",
+        "Code2Wav",
+        "CosyVoice 2",
+        "BigVGAN",
+        "HiFTNet"
+      ],
+      "compare_slots": {
+        "input_zh": "左路接上游单流语义 token (B, 1, T)；右路接 5 层 MTP 补齐的 16 码本 12.5 Hz 多流离散码",
+        "input_en": "Left takes single-stream semantic tokens (B, 1, T); right takes 16-codebook 12.5 Hz streams completed by a 5-layer MTP head",
+        "rate_zh": "两阶段滑窗 DiT 需攒块与 10 步 ODE（典型约 500 ms；CosyVoice 2 压至 2–3 token 前瞻约 150 ms）；Code2Wav 12.5 Hz 单步首包 97 ms",
+        "rate_en": "Sliding-window DiT requires chunk lookahead + 10 ODE steps (~500 ms; CosyVoice 2 reaches ~150 ms with 2-3 token lookahead); Code2Wav achieves 97 ms first-packet latency at 12.5 Hz",
+        "backbone_zh": "分块滑窗 DiT（OT-CFM）+ 梅尔声码器（BigVGAN/HiFTNet）对比轻量零前瞻纯因果卷积解码器 Code2Wav",
+        "backbone_en": "Chunked sliding-window OT-CFM DiT + mel vocoder (BigVGAN/HiFTNet) vs. lightweight zero-lookahead causal convolutional Code2Wav",
+        "output_zh": "流式 24 kHz PCM 波形（Code2Wav 收到首帧即单步直出 1,920 个采样点）",
+        "output_en": "Streaming 24 kHz PCM audio (Code2Wav emits 1,920 samples directly on the very first frame)",
+        "boundary_zh": "DiT 开 CFG 算力近翻倍且有前瞻下限，但对单流稀疏语义补全弹性强；Code2Wav 彻底砍掉 ODE 与前瞻，但要求上游多码本完整承载音色与声学细节",
+        "boundary_en": "DiT with CFG nearly doubles compute and incurs lookahead floors but recovers rich acoustics from sparse semantic tokens; Code2Wav removes ODE/lookahead but relies on upstream multi-codebooks carrying full timbre"
+      },
+      "chapter_href_zh": "03_neural-codecs-tokenizers.html#sec-3-5-2",
+      "chapter_href_en": "03_neural-codecs-tokenizers.html#sec-3-5-2",
+      "hb_href_zh": "research/01_codecs_and_tokenizers.html#sec-4-4",
+      "hb_href_en": "research/01_codecs_and_tokenizers.html#sec-4-4",
+      "tags_zh": [
+        "Code2Wav",
+        "滑窗DiT",
+        "Detokenizer",
+        "流式声码器",
+        "首包延迟",
+        "零前瞻"
+      ],
+      "tags_en": [
+        "code2wav",
+        "sliding-window-dit",
+        "detokenizer",
+        "streaming-vocoder",
+        "ttfa",
+        "zero-lookahead"
+      ]
+    },
+    {
+      "id": "fig102-qwen3-omni",
+      "code": "FIG-102",
+      "kind": "png",
+      "asset_zh": "figures/fig102_concept_thinker_talker_qwen3.png",
+      "asset_en": "figures_en/fig102_concept_thinker_talker_qwen3.png",
+      "category": "omni_backbone",
+      "volume": "Vol.1",
+      "title_zh": "Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态双脑架构",
+      "title_en": "Qwen3-Omni Sparse MoE Thinker-Talker Dual-Brain Architecture",
+      "summary_zh": "完整呈现 AuT（12.5 Hz）与视觉编码器经 80 ms 交错 TMRoPE 汇入 Thinker（30.5B-A3.3B），再以离散文本与底层多模态特征双路旁路直连 Talker（3B-A0.3B）→ 5L MTP → 因果 Code2Wav 的端到端流。",
+      "summary_en": "Maps the full Qwen3-Omni dataflow: 12.5 Hz AuT and vision encoders interleave via 80 ms TMRoPE into the Thinker MoE (30.5B-A3.3B), which drives the Talker MoE (3B-A0.3B) through both discrete text and direct low-level multimodal feature bridges into 5L MTP and causal Code2Wav.",
+      "systems": [
+        "Qwen3-Omni",
+        "Thinker-Talker",
+        "AuT",
+        "TMRoPE",
+        "Code2Wav"
+      ],
+      "compare_slots": {
+        "input_zh": "文本 + 12.5 Hz AuT 连续音频编码 + Qwen3-VL 视觉编码（基于 SigLIP2-So400m 初始化），经 80 ms 交错 TMRoPE 对齐",
+        "input_en": "Text + 12.5 Hz AuT continuous audio features + Qwen3-VL vision features (SigLIP2-So400m initialized) aligned via 80 ms interleaved TMRoPE",
+        "rate_zh": "听觉入口与发声出口统一 12.5 Hz（80 ms/帧），官方端到端音频首包延迟约 234 ms",
+        "rate_en": "Unified 12.5 Hz (80 ms/frame) clock across audio input and speech output, reaching ~234 ms official end-to-end TTFA",
+        "backbone_zh": "稀疏 MoE 双脑解耦：Thinker（30.5B-A3.3B）专注多模态推理与文本；Talker（3B-A0.3B）接离散词+底层特征直连，配 5 层 MTP 补全剩余 15 码本",
+        "backbone_en": "Decoupled sparse MoE dual brain: Thinker (30.5B-A3.3B) handles reasoning/text while Talker (3B-A0.3B) fuses discrete text + low-level multimodal features and a 5-layer MTP head",
+        "output_zh": "同步流式文本 + 16 码本 12.5 Hz 语音码经因果卷积 Code2Wav 直出 24 kHz 波形",
+        "output_en": "Synchronized streaming text + 16-codebook 12.5 Hz speech tokens decoded via causal Code2Wav into 24 kHz PCM",
+        "boundary_zh": "双脑解耦将文本智力语音税压至近零且旁路保住反讽语气间距；但双脑异步流式推理在打断瞬间须严格对齐缓冲与状态回滚",
+        "boundary_en": "Dual-brain decoupling drives text-intelligence speech tax near zero and preserves sarcasm cues via the feature bridge, but barge-in requires strict cross-brain buffer synchronization"
+      },
+      "chapter_href_zh": "06_multistream-omni-architectures.html#sec-6-3-1",
+      "chapter_href_en": "06_multistream-omni-architectures.html#sec-6-3-1",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-2-3",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-2-3",
+      "tags_zh": [
+        "Qwen3-Omni",
+        "Thinker-Talker",
+        "稀疏MoE",
+        "AuT",
+        "TMRoPE",
+        "MTP",
+        "Code2Wav"
+      ],
+      "tags_en": [
+        "qwen3-omni",
+        "thinker-talker",
+        "sparse-moe",
+        "aut",
+        "tmrope",
+        "mtp",
+        "code2wav"
+      ]
+    },
+    {
+      "id": "fig107-ar-cfm-maskgct",
+      "code": "FIG-107",
+      "kind": "png",
+      "asset_zh": "figures/fig107_concept_ar_vs_cfm_maskgct.png",
+      "asset_en": "figures_en/fig107_concept_ar_vs_cfm_maskgct.png",
+      "category": "tts",
+      "volume": "Vol.1",
+      "title_zh": "零样本语音合成三大架构对照：AR、OT-CFM 直线流与 MaskGCT",
+      "title_en": "Three Zero-Shot TTS Architectures: AR, Parallel OT-CFM Flow & MaskGCT",
+      "summary_zh": "在同一 3 秒参考音与目标文本输入下，从左到右并排对比离散自回归 AR（流式自然但有暴露偏差）、并行 OT-CFM（整句直线速度场积分）与非自回归 MaskGCT（余弦掩码迭代解蔽离散码）。",
+      "summary_en": "Compares three zero-shot TTS backbones side by side on a 3 s voice prompt and target text: autoregressive discrete AR (low-latency streaming with exposure bias), parallel OT-CFM straight-line flow matching, and iterative cosine-masked MaskGCT.",
+      "systems": [
+        "Qwen3-TTS-12Hz",
+        "CosyVoice 3",
+        "F5-TTS",
+        "MaskGCT",
+        "E2 TTS"
+      ],
+      "compare_slots": {
+        "input_zh": "3 s 参考语音提示（音色/韵律克隆）+ 待合成目标文本序列",
+        "input_en": "3 s reference speech prompt (timbre/prosody cloning) + target text sequence",
+        "rate_zh": "离散 AR 可按 12.5–25 Hz 首包低延迟流式（97–150 ms）；整句 OT-CFM 与 MaskGCT 需多步迭代（典型 10–32 步）后整句产出",
+        "rate_en": "Discrete AR streams at 12.5-25 Hz (97-150 ms TTFA); full-utterance OT-CFM and MaskGCT run multi-step parallel refinement (typically 10-32 steps)",
+        "backbone_zh": "三条路线：离散自回归 LM（纯 Codec AR 或混合分块流匹配）、并行 OT-CFM 连续速度场 DiT 与并行 Masked Generative Transformer",
+        "backbone_en": "Three families: discrete AR LM (pure codec AR or hybrid chunked CFM), parallel continuous OT-CFM DiT, and parallel masked generative Transformer",
+        "output_zh": "离散多码本语音 token 或连续梅尔/声学潜态，经因果声码器或神经声码器还原 24 kHz 语音",
+        "output_en": "Discrete multi-codebook tokens or continuous mel/acoustic latents decoded into 24 kHz speech",
+        "boundary_zh": "AR 韵律自然且最易流式但存在暴露偏差致复读漏字（需 RAS/RL 约束）；整句 OT-CFM 与 MaskGCT 抗复读且时长可控，但难以原生超低延迟首包流式",
+        "boundary_en": "AR yields natural prosody and tight streaming but suffers exposure-bias repeats/skips (needing RAS/RL); full-utterance OT-CFM and MaskGCT avoid repeats but trade off ultra-low first-packet latency"
+      },
+      "chapter_href_zh": "05_tts-speech-generation.html#sec-5-1-2",
+      "chapter_href_en": "05_tts-speech-generation.html#sec-5-1-2",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-4-3",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-4-3",
+      "tags_zh": [
+        "零样本TTS",
+        "自回归AR",
+        "OT-CFM",
+        "MaskGCT",
+        "暴露偏差",
+        "流匹配"
+      ],
+      "tags_en": [
+        "zero-shot-tts",
+        "autoregressive",
+        "ot-cfm",
+        "maskgct",
+        "exposure-bias",
+        "flow-matching"
+      ]
+    },
+    {
+      "id": "fig108-pre-tts-text-hygiene",
+      "code": "FIG-108",
+      "kind": "png",
+      "asset_zh": "figures/fig108_concept_pre_tts_text_hygiene.png",
+      "asset_en": "figures_en/fig108_concept_pre_tts_text_hygiene.png",
+      "category": "tts",
+      "volume": "Vol.1",
+      "title_zh": "实时发声前 TTS 文本卫生四级管线与 Post-ASR ITN 互逆对称",
+      "title_en": "Four-Stage Pre-TTS Text Hygiene Pipeline & Post-ASR ITN Symmetry",
+      "summary_zh": "串联解码期禁词掩码（forbidden_tokens / 口语对齐）、NSW 非标准词规整、候选约束多音字消歧与流式分句四级防线，并标明其与第 4 章 Post-ASR 逆文本规整（ITN）的严格互逆对称。",
+      "summary_en": "Chains four realtime pre-TTS defenses—decoding-time forbidden-token masking, NSW text normalization, constrained polyphone disambiguation, and streaming chunking—highlighting strict inverse symmetry with Chapter 4 Post-ASR ITN.",
+      "systems": [
+        "MiniCPM-o",
+        "vLLM",
+        "CosyVoice 3",
+        "IndexTTS",
+        "WeTextProcessing"
+      ],
+      "compare_slots": {
+        "input_zh": "LLM 实时流式输出的原始书面文本（含 Markdown 星号、表格、URL、金额缩写与中文多音字）",
+        "input_en": "Raw streaming LLM text containing Markdown symbols, tables, URLs, numeric abbreviations, and polyphones",
+        "rate_zh": "毫秒级逐 token / 逐短句流式前置管线，与 LLM 解码与 TTS 合成并行流水执行",
+        "rate_en": "Sub-millisecond token/clause streaming front-end pipelined directly between LLM decoding and TTS synthesis",
+        "backbone_zh": "四级确定性+模型协同：Logit=-inf 禁词掩码/口语偏好对齐、FST 规则 NSW 规整、候选掩码 Softmax+内联拼音覆写、韵律边界流式分句",
+        "backbone_en": "Four hybrid stages: logit=-inf forbidden-token masking / spoken alignment, FST NSW normalization, masked-softmax polyphone disambiguation + inline pinyin overrides, and prosodic chunking",
+        "output_zh": "无格式噪声、读音确定、停顿边界清晰的口语发音串与拼音标注，直接喂入流式 TTS",
+        "output_en": "Clean spoken text with unambiguous pronunciation and clause boundaries ready for streaming TTS",
+        "boundary_zh": "跳过文本卫生会令 TTS 朗读星号/表格或把“银行行长”误读为 xíng；须与 Post-ASR ITN 成对做端到端回归测试防符号漂移",
+        "boundary_en": "Skipping text hygiene causes TTS to read Markdown/URLs verbatim or mispronounce polyphones; production deployments require paired regression tests with Post-ASR ITN"
+      },
+      "chapter_href_zh": "05_tts-speech-generation.html#sec-5-3-2",
+      "chapter_href_en": "05_tts-speech-generation.html#sec-5-3-2",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-2-3",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-2-3",
+      "tags_zh": [
+        "文本卫生",
+        "forbidden_tokens",
+        "NSW规整",
+        "多音字消歧",
+        "流式分句",
+        "ITN互逆"
+      ],
+      "tags_en": [
+        "text-hygiene",
+        "forbidden-tokens",
+        "nsw-normalization",
+        "polyphone-disambiguation",
+        "streaming-chunking",
+        "itn-symmetry"
+      ]
+    },
+    {
+      "id": "fig111-step-audio-r1-mgrd",
+      "code": "FIG-111",
+      "kind": "png",
+      "asset_zh": "figures/fig111_concept_inverted_scaling_mgrd.png",
+      "asset_en": "figures_en/fig111_concept_inverted_scaling_mgrd.png",
+      "category": "understanding",
+      "volume": "Vol.1",
+      "title_zh": "音频思维链倒置扩展病灶（TSR）与 Step-Audio-R1 MGRD 模态锚定蒸馏",
+      "title_en": "Text-Surrogate Reasoning Failure (TSR) vs. Step-Audio-R1 MGRD Iterative Distillation",
+      "summary_zh": "以反讽句“行啊，那你可真棒！”为例，拆解长思维链如何引发音频注意力坍塌（65% → 13% → 2%）并被字面词带偏，以及 Step-Audio-R1 用冷启动 → 双门控锚定筛选 → 迭代 SFT+GRPO（MGRD）恢复声学推理的闭环。",
+      "summary_en": "Uses a sarcastic utterance to show how lengthy text chains collapse audio attention (65% -> 13% -> 2%) into literal misjudgments (TSR), and how Step-Audio-R1 restores acoustic grounding via three-stage MGRD (cold start -> dual-gated filtering -> iterative SFT+GRPO).",
+      "systems": [
+        "Step-Audio-R1",
+        "MGRD",
+        "Audio-DeepThinker",
+        "AudioRubrics-7B",
+        "Audio-R1"
+      ],
+      "compare_slots": {
+        "input_zh": "带副语言线索（语调低沉、拖长、叹气）的原始语音与音频理解/推理问题",
+        "input_en": "Raw audio carrying paralinguistic cues (flat/drawn-out tone, sighs) paired with auditory reasoning queries",
+        "rate_zh": "推理期长思维链步数从 s=20 扩至 s=400；MGRD 经多轮离线采样筛选 + 在线 GRPO 迭代收敛",
+        "rate_en": "Tracks reasoning trajectories from s=20 to s=400 steps; MGRD iterates offline dual-gated rollout filtering with online SFT+GRPO",
+        "backbone_zh": "音频编码器 + 33B 级推理 LLM 主干（Step-Audio-R1），以模态锚定双门控奖励防止纯文本替代思考",
+        "backbone_en": "Audio encoder + 33B reasoning LLM backbone (Step-Audio-R1) trained with modality-grounded dual-gate filtering and GRPO",
+        "output_zh": "显式引用声学证据的 <think> 推理链与校准后的副语言/情感判断结论",
+        "output_en": "Acoustically grounded <think> reasoning traces citing vocal cues alongside calibrated paralinguistic answers",
+        "boundary_zh": "无模态锚定约束时，延长音频 CoT 会触发倒置扩展（想得越长越听不见声学细节）；长时多跳与音视频冲突仍需时间戳锚定与专门回归评测",
+        "boundary_en": "Without modality grounding, longer audio CoT triggers inverted scaling as attention drifts to text; long-horizon multi-hop and A/V conflicts still require timestamp grounding"
+      },
+      "chapter_href_zh": "07_audio-understanding-reasoning.html#sec-7-4-3",
+      "chapter_href_en": "07_audio-understanding-reasoning.html#sec-7-4-3",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-4-6",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-4-6",
+      "tags_zh": [
+        "Step-Audio-R1",
+        "MGRD",
+        "倒置扩展",
+        "TSR病灶",
+        "反讽识别",
+        "音频推理",
+        "GRPO"
+      ],
+      "tags_en": [
+        "step-audio-r1",
+        "mgrd",
+        "inverted-scaling",
+        "tsr-failure",
+        "sarcasm",
+        "audio-reasoning",
+        "grpo"
+      ]
+    },
+    {
+      "id": "fig114-joint-av-ltx2",
+      "code": "FIG-114",
+      "kind": "png",
+      "asset_zh": "figures/fig114_concept_joint_av_ltx2.png",
+      "asset_en": "figures_en/fig114_concept_joint_av_ltx2.png",
+      "category": "media_gen",
+      "volume": "Vol.1",
+      "title_zh": "原生联合音视频生成（JAVG）异构潜态与双塔锁相 DiT 架构",
+      "title_en": "Native Joint Audio-Visual Generation (JAVG): Heterogeneous Latents & Dual-Tower Phase-Locked DiT",
+      "summary_zh": "展示如何用模态隔离 QKV/AdaLN 与物理时钟缩放 RoPE 弥合 24 fps 视频与 25 Hz 音频约 54 倍潜态体量差，并在 ITU-R BT.1359 统一同步符号下派生离线高质量（LTX-2.5 / MOVA）与流式低延迟（OmniForcing）两条路线。",
+      "summary_en": "Shows how modality-isolated QKV/AdaLN and physical-clock Scaled-RoPE bridge a ~54x latent volume gap between 24 fps video and 25 Hz stereo audio under unified ITU-R BT.1359 sync bounds, supporting both offline (LTX-2.5 / MOVA) and streaming (OmniForcing) decoders.",
+      "systems": [
+        "LTX-2.5",
+        "OpenMOSS MOVA",
+        "OmniForcing",
+        "T5"
+      ],
+      "compare_slots": {
+        "input_zh": "文本剧本与提示（台词、动作、环境音经 T5 编码）+ 异构噪声潜态（2 s 视频约 2.7k 块 vs. 2 s 音频 50 帧）",
+        "input_en": "T5-encoded script/prompts (dialogue, action, ambience) + heterogeneous noise latents (~2.7k video patches vs. 50 audio frames per 2 s)",
+        "rate_zh": "视频 24 fps（8x 时域压缩为 6 潜步/2 s）与 25 Hz 1D 立体声 Audio VAE 沿物理时钟对齐，遵循 ITU-R BT.1359 [-125 ms, +45 ms] 同步窗",
+        "rate_en": "24 fps video (8x temporal compression) phase-locked to 25 Hz 1D stereo Audio VAE on physical time within the ITU-R BT.1359 [-125 ms, +45 ms] sync window",
+        "backbone_zh": "双塔锁相联合 DiT（独立 QKV/AdaLN 防视觉淹没音频 + 双向跨模态注意力与 3D/1D 物理时钟 RoPE）；代表规模 22B（LTX-2.5）与 32B MoE（MOVA）",
+        "backbone_en": "Dual-tower phase-locked DiT with isolated QKV/AdaLN, bidirectional cross-modal attention, and physical-clock RoPE (22B LTX-2.5, 32B MoE MOVA)",
+        "output_zh": "同步唇动与环境拟音的原生音视频流；固定干净视频时退化为 V2A 配音，关音频项则退化为无声视频",
+        "output_en": "Synchronized lip-synced video and stereo foley/dialogue; fixing clean video degenerates cleanly to V2A foley, while zeroing audio yields silent video",
+        "boundary_zh": "AV-Phys Bench 实测显示镜头突变、反物理常识提示易诱发视觉先验压倒声音，超过 10 s 的流式长生成仍须专项测试同步漂移",
+        "boundary_en": "AV-Phys Bench shows abrupt cuts and counter-physical prompts trigger visual-prior dominance, and streaming runs beyond 10 s still require long-horizon sync-drift regression checks"
+      },
+      "chapter_href_zh": "08_music-sfx-av-generation.html#sec-8-3-3",
+      "chapter_href_en": "08_music-sfx-av-generation.html#sec-8-3-3",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-4-5",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-4-5",
+      "tags_zh": [
+        "JAVG",
+        "LTX-2.5",
+        "MOVA",
+        "OmniForcing",
+        "双塔DiT",
+        "Scaled-RoPE",
+        "音画同步"
+      ],
+      "tags_en": [
+        "javg",
+        "ltx-2.5",
+        "mova",
+        "omniforcing",
+        "dual-tower-dit",
+        "scaled-rope",
+        "av-sync"
+      ]
+    },
+    {
+      "id": "fig115-sam-audio-dual-stem",
+      "code": "FIG-115",
+      "kind": "png",
+      "asset_zh": "figures/fig115_concept_sam_audio_dual_stem.png",
+      "asset_en": "figures_en/fig115_concept_sam_audio_dual_stem.png",
+      "category": "media_gen",
+      "volume": "Vol.1",
+      "title_zh": "Meta SAM Audio 三模态统一提示音频分离双轨架构",
+      "title_en": "Meta SAM Audio Trimodal Prompted Audio Separation Dual-Stem Pipeline",
+      "summary_zh": "从左到右呈现 48 kHz 混音与视觉掩码（SAM 2）、时间跨度及 T5 文本三模态条件编码，经 464 维帧对齐双轨流匹配 DiT（16 步 Midpoint ODE，32 NFE/条），最后双轨解码并由 SAJ+CLAP 从 8 条候选中重排择优。",
+      "summary_en": "Walks left-to-right from 48 kHz mixture encoding plus visual masks (SAM 2), span markers, and T5 text prompts through a 464d frame-aligned dual-stem flow-matching DiT (16-step Midpoint ODE, 32 NFE/candidate) into target/residual decoding and SAJ+CLAP Best-of-8 reranking.",
+      "systems": [
+        "Meta SAM Audio",
+        "DAC-VAE",
+        "SAM 2",
+        "T5-base",
+        "SAJ",
+        "CLAP"
+      ],
+      "compare_slots": {
+        "input_zh": "48 kHz 混音（DAC-VAE 25 Hz 128d 潜态）+ 可组合三模态提示：视觉掩码（SAM 2）、时间跨度（Span）与 T5-base 文本描述",
+        "input_en": "48 kHz mixture (25 Hz 128d DAC-VAE latents) + composable prompts: visual masks (SAM 2), temporal spans, and frozen T5-base text",
+        "rate_zh": "25 Hz 严格帧对齐通道拼接（464d 输入）；单候选 16 步二阶中点 ODE（无 CFG，32 NFE），默认并行 Best-of-8 重排合 256 NFE",
+        "rate_en": "25 Hz frame-aligned channel concat (464d input); 16-step Midpoint ODE without CFG (32 NFE/candidate), defaulting to Best-of-8 reranking (256 NFE total)",
+        "backbone_zh": "500M / 1B / 3B（12 / 16 / 22 层）双轨流匹配 DiT，T5 文本走每层独立 Cross-Attention，训练期早中层挂接 AED 辅助对齐损失",
+        "backbone_en": "500M / 1B / 3B (12 / 16 / 22 layers) dual-stem flow-matching DiT with per-layer T5 Cross-Attention and train-time AED auxiliary alignment loss",
+        "output_zh": "256d 潜态对半切分为目标轨（Target 128d）与残余轨（Residual 128d），经 DAC-VAE 还原 48 kHz 双轨波形并经 SAJ+CLAP 择优",
+        "output_en": "256d latent split equally into target (128d) and residual (128d) stems, decoded to 48 kHz waveforms and reranked by SAJ + CLAP",
+        "boundary_zh": "生成式双轨输出不天然保证严格逐样点相加守恒，且 256 NFE 重排带来高离线算力开销，不适合超低延迟实时流式降噪",
+        "boundary_en": "Generative dual-stem synthesis does not inherently enforce exact sample-wise mixture conservation, and 256-NFE Best-of-8 reranking is compute-heavy for ultra-low-latency live streaming"
+      },
+      "chapter_href_zh": "08_music-sfx-av-generation.html#sec-8-4-1",
+      "chapter_href_en": "08_music-sfx-av-generation.html#sec-8-4-1",
+      "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-4-5",
+      "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-4-5",
+      "tags_zh": [
+        "SAM-Audio",
+        "提示音频分离",
+        "三模态条件",
+        "双轨流匹配",
+        "Midpoint-ODE",
+        "Best-of-k重排"
+      ],
+      "tags_en": [
+        "sam-audio",
+        "prompted-separation",
+        "trimodal-conditioning",
+        "dual-stem-flow",
+        "midpoint-ode",
+        "best-of-k-reranking"
+      ]
+    },
+    {
+      "id": "fig119-gander-dual-brain",
+      "code": "FIG-119",
+      "kind": "png",
+      "asset_zh": "figures/fig119_concept_gander_dual_brain.png",
+      "asset_en": "figures_en/fig119_concept_gander_dual_brain.png",
+      "category": "voice_agent",
+      "volume": "Vol.1",
+      "title_zh": "Gander 小脑–大脑双系统与 TaskLedger 代际围栏架构",
+      "title_en": "Gander Forebrain-Backbrain Dual System & TaskLedger Generation Fence",
+      "summary_zh": "用 1 秒因果视听小脑（基于 MiniCPM-o 4.5）处理实时倾听、回馈与 200 ms 抢话退让，由后置大脑异步执行 2–15 秒慢工具，并在两者之间立起 TaskLedger 代际围栏精准拦截改口后迟到的旧任务回调。",
+      "summary_en": "Pairs a 1 s causal audiovisual forebrain (built on MiniCPM-o 4.5) for live listening, backchannels, and 200 ms barge-in yield with an async backbrain for 2-15 s external tools, guarded by a TaskLedger generation fence that blocks stale callbacks after mid-flight user corrections.",
+      "systems": [
+        "Gander",
+        "MiniCPM-o 4.5",
+        "TaskLedger"
+      ],
+      "compare_slots": {
+        "input_zh": "实时 1 s 因果视听流（128 s 滑动窗口）+ 旁路高精 ASR 可信文本与外部异步 API 回调事件",
+        "input_en": "Live 1 s causal audio-video chunks (128 s sliding window) + side-channel high-accuracy ASR transcripts and async tool callbacks",
+        "rate_zh": "小脑快环 1 Hz 因果节拍（抢话约 200 ms 退让）；大脑慢环异步执行耗时 2–15 s 的检索与写操作，互不阻塞",
+        "rate_en": "Fast forebrain runs on a 1 Hz causal tick (~200 ms barge-in yield); slow backbrain runs 2-15 s queries and writes asynchronously without stalling foreground speech",
+        "backbone_zh": "MiniCPM-o 4.5 驱动的流式小脑 + 可插拔异步大脑 LLM + 三原语状态机 TaskLedger（task_start / task_send / task_resolve）",
+        "backbone_en": "MiniCPM-o 4.5 streaming forebrain + pluggable async backbrain LLM + three-primitive TaskLedger state machine (task_start / task_send / task_resolve)",
+        "output_zh": "每秒产出 listen/speak/interrupt 控制符与即时口语承接；通过代际围栏核验的最新任务结果回注前台播报",
+        "output_en": "Per-second listen/speak/interrupt control tokens and immediate spoken acknowledgments, plus generation-verified tool results injected back to speech",
+        "boundary_zh": "主重定向必须原子递增代际 g_j 并拒绝旧代际回调，而只读 fork 不改主代际；若外部写操作缺乏幂等键或审批确认，仅靠代际拦截仍无法回滚已落库副作用",
+        "boundary_en": "Main redirects atomically bump generation g_j to drop stale callbacks while read-only forks keep g_j intact; external writes still need idempotency keys and approval gates because fencing alone cannot undo committed side effects"
+      },
+      "chapter_href_zh": "10_voice-agent-engineering.html#sec-10-1-3",
+      "chapter_href_en": "10_voice-agent-engineering.html#sec-10-1-3",
+      "hb_href_zh": "research/04_serving_edge_and_voice_agents.html#sec-4",
+      "hb_href_en": "research/04_serving_edge_and_voice_agents.html#sec-4",
+      "tags_zh": [
+        "Gander",
+        "小脑大脑双系统",
+        "TaskLedger",
+        "代际围栏",
+        "异步工具调用",
+        "全双工VoiceAgent"
+      ],
+      "tags_en": [
+        "gander",
+        "dual-brain",
+        "task-ledger",
+        "generation-fence",
+        "async-tools",
+        "full-duplex-agent"
+      ]
+    }
+  ]
+}

@@ -1702,3 +1702,52 @@ class NodeGraph:
         if self.footer:
             canvas.draw_footer(self.footer, y_cur + graph_h + 14.0, pad_x=self.pad_x, color=self.footer_color)
         return canvas.to_svg(), canvas
+
+
+# ---------------------------------------------------------------------------
+# svg_kit v2 Bridge: Native Bilingual System Architecture Layout Engine
+# ---------------------------------------------------------------------------
+
+from .arch_primitives import (  # noqa: E402,F401
+    ACCENT_GREEN,
+    ACCENT_RED,
+    ARCH_BANNED_TERMS,
+    ARCH_PALETTE,
+    ArchBlockDiagram,
+    ArchEdge,
+    ArchNode,
+    ArchSvgCanvas,
+    ArchTopologyCompare,
+    BUS_STYLES,
+    BilingualText,
+    CIRCLED_DIGIT_RE,
+    CJK_RE,
+    CompareLink,
+    CompareNode,
+    DEFAULT_ARCH_WIDTH,
+    DimensionRow,
+    FONT_SANS_EN,
+    FONT_SANS_ZH,
+    FONT_SERIF_EN,
+    FONT_SERIF_ZH,
+    LINE_LEGEND_LABELS,
+    MIN_BODY_FONT_SIZE,
+    MIN_LABEL_FONT_SIZE,
+    ROLE_LEGEND_LABELS,
+    SubsystemGroup,
+    T,
+    TopologySystem,
+    bus_style,
+    draw_arch_badge,
+    draw_arch_legend_bar,
+    draw_bus_arrow,
+    draw_tensor_pill,
+    font_family_for,
+    measure_max_width,
+    measure_text,
+    pick_both,
+    pick_text,
+    role_style,
+    validate_arch_svg,
+    wrap_text_lang,
+)

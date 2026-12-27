@@ -15,7 +15,11 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 总览、四营串联架构与硬件分级
+
+<a name="sec-1-1"></a>
 
 ### 1.1 四营端到端系统拓扑
 
@@ -42,6 +46,8 @@
                 帧移 RTF_hop / KV-FP8 显存账本 + 扩频/潜空间水印 RVQ 洗白 + PartialSpoof/McAdams + AV/急停净空
 ```
 
+<a name="sec-1-2"></a>
+
 ### 1.2 四营选型、全书映射与三档硬件分级
 
 | 实战营 | 真实代码目录 | 串联章节与手册 | Tier 0（笔记本 CPU，零费用） | Tier 1（单卡 24 GiB）/ Tier 2（多卡集群） |
@@ -50,6 +56,8 @@
 | **营 2 · 编解码与红线 CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/README.md) | `Ch 3–4`、`Ch 15`、[HB-01](01_codecs_and_tokenizers.md)、[HB-06](06_benchmarks_errata_and_licenses.md) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI | 接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果 |
 | **营 3 · 清洗、SFT 与回拼** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | `Ch 11–13`、[HB-03](03_training_sft_and_rl_recipes.md) | 真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼 | `ms-swift` 两阶段微调 `Qwen2.5-Omni-7B` 并回拼真实 Talker 分片 |
 | **营 4 · 流式、端侧与安全** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | `Ch 14`、`Ch 16`、`Ch 19`、[HB-04](04_serving_edge_and_voice_agents.md) | 帧移 `RTF_hop` + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空 | `vLLM-Omni` / `SGLang-Omni` FP8 压测 + `sherpa-onnx` / `llama.cpp-omni` 端侧回退 |
+
+<a name="sec-1-3"></a>
 
 ### 1.3 四阶段渐进通关路线与一键全局验通
 
@@ -80,9 +88,13 @@
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. 四大实战营总控入口与实跑验收
 
 <a name="ws-01"></a>
+
+<a name="sec-2-1"></a>
 
 ### 2.1 营 1：亚 400 ms 全双工 Voice Agent 与异步 MCP（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -103,6 +115,8 @@
 - **Tier 1/2 实时环境升级**：在独立 `uv` 环境中安装 `pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0` 与 `mcp==1.27.0`，配齐 `.env` 后运行 `run_agent.py --mode cloud-pipecat` 核对就绪清单。
 
 <a name="ws-02"></a>
+
+<a name="sec-2-2"></a>
 
 ### 2.2 营 2：编解码听诊、双语 MER 与四红线 CI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -126,6 +140,8 @@
 - **离线实测基线（`--mode cpu-offline`）**：锁定归一化器测得 `base_mer = 0.1818`（CER `0.0465` / WER `0.3636`）降至 `sft_mer = 0.0`；真实 WAV 探针测得 FP16 基线 `SI-SDR = 19.20 dB`、$f_0$ `6.33 cents`、擦音 `1.0`，Thinker-FP8 + FP16 声码器候选 `SI-SDR = 18.30 dB`（仅跌 `0.90 dB`）获 CI 放行；INT4 声码器叠加窄带与 `CC-BY-NC-4.0` 污染候选 `SI-SDR` 跌至 `13.99 dB`、擦音保留跌至 `0.238`，被红线 4 与第五门禁同时拦下。
 
 <a name="ws-03"></a>
+
+<a name="sec-2-3"></a>
 
 ### 2.3 营 3：双语音频清洗、防遗忘微型 SFT 与 Talker 回拼（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
@@ -174,7 +190,11 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. 两大核心工程暗坑解析与六级排障速查
+
+<a name="sec-3-1"></a>
 
 ### 3.1 暗坑一：单处理器拓扑断链 → 上游打断围栏与下游回复组装器解耦
 
@@ -184,6 +204,8 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 1. **上游 `BargeInFenceProcessor`（位于用户聚合器与 LLM 之间）**：第一时间截获 `InterruptionFrame`，按 `event_id` 执行幂等去重防止网络重试双倍递增 `GenerationFence`，即时使在途 MCP 工具调用返回 `superseded`，并丢弃携带旧 `filler_generation` 的过期垫话帧。
 2. **下游 `AssistantTurnAssembler`（位于 LLM 与 TTS 之间）**：真实接收 LLM 下游流式吐出的 `LLMTextFrame` 分片，聚合整轮文本并绑定词级时间戳与全局唯一 `item_id`，同步写入 `LLMContext` 与 `PhantomRollbackController` 后再推送 `TTSSpeakFrame`。当客户端打断携 `item_id` 与实测整数 `played_ms` 回传时，系统按词边界精准截断未播幻影。
+
+<a name="sec-3-2"></a>
 
 ### 3.2 暗坑二：`ENABLE_AUDIO_OUTPUT=0` 缺失 Talker 分片 → 自动解析与分片回拼
 
@@ -195,6 +217,8 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 [`resolve_and_stitch.py`](../../../../workshops/03_omni_sft_data_and_lora/src/resolve_and_stitch.py) 将两步桥接自动化并做成 fail-closed 门禁：`resolve_swift_checkpoint()` 优先读取 `trainer_state.json` 的 `best_model_checkpoint`（否则取最高版本与步数）并刷新 `checkpoint-best` 软链；合并 LoRA 后，`stitch_talker_and_token2wav()` 在隔离文件名前缀下把原基座 `talker.*` 与 `token2wav.*` 分片、索引表及 `enable_audio_output = true` 回拼至统一目录，并对三塔键位、引用分片存在性与 SHA-256 做完整性复核。
 
 ![生成式降噪与量化伪影边界](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)
+
+<a name="sec-3-3"></a>
 
 ### 3.3 实战高频故障与附录 B 六级排障映射
 
@@ -211,7 +235,11 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. 毕业验收量表、反思自检与延伸导航
+
+<a name="sec-4-1"></a>
 
 ### 4.1 六维毕业验收量表
 
@@ -223,6 +251,8 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 | **4. 清洗、回放与回拼** | 削波缺失、纯文本退化 `> 1.5 pp` 或未回拼 Talker 即启 `--omni` | `ws03` 4 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过 | 真实 500 条音频逐条核实有效期与撤回状态，合并权重三塔通过 `vllm serve` |
 | **5. 流式、水印与急停** | 4-stage RVQ 水印洗白未检出，或语音急停替代硬件按钮 | `ws04` 5 项单测全绿、`RTF_hop < 0.70`、潜空间水印存活、超净空拦截 | 真实多路并发 Prometheus 监控达标，安全急停保留独立 ISO 13850 硬件回路 |
 | **6. 认识论边界披露** | 把离线仿真宣称为实机硬件或真人对话已通过 | 报告明确将 `hardware_playback` 等三项标为 `"unverified"` | 合成、硬件回放、真人会话与辅助技术四类记录分离归档并注明保留期限 |
+
+<a name="sec-4-2"></a>
 
 ### 4.2 毕业复盘四问
 

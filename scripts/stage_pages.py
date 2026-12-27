@@ -623,6 +623,7 @@ def stage(directory: Path) -> None:
             shutil.copy2(source, dest)
 
     optional_patterns = (
+        "schema/architectures_ssot.json",
         "workshops/*/*/*.md",
         "workshops/*/README.md",
         "workshops/*/pyproject.toml",

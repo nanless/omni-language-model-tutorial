@@ -15,9 +15,13 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20-Line Runnable Hello-World, Environment Isolation & Flag Red Lines
 
 Before diving into tens of thousands of lines of full-duplex C++ and Python source code, launch a local OpenAI-compatible audio serving endpoint and measure end-to-end latency with a 20-line client script.
+
+<a name="sec-1-1"></a>
 
 ### 1.1 20-Line Minimal Runnable Hello-World `[Tier 1 Single GPU]`
 
@@ -60,6 +64,8 @@ Expected terminal output (after warmup, a 2.0 s clip on localhost typically comp
 
 > **Expected transcription note**: `ch00_pcm_16bit.wav` (`2.0 s`, 16 kHz) is sliced from the `0.10 s–2.10 s` prefix of the bundled Mandarin speech source [`assets/audio/real_voice/downloaded/zh_female_clean.wav`](../../../../assets/audio/real_voice/downloaded/zh_female_clean.wav) (`3.76 s`). The returned `text` therefore covers the opening half of that sentence; switch `AUDIO_PATH` to the full source file to check the complete utterance.
 
+<a name="sec-1-2"></a>
+
 ### 1.2 Environment Isolation (`[C-Isolated GPU Recipe]`)
 
 The repository root `.venv` locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat/MCP voice-agent runtimes into dedicated environments:
@@ -78,6 +84,8 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
                "mcp" "pytest" "pytest-asyncio" "python-dotenv"
 ```
 
+<a name="sec-1-3"></a>
+
 ### 1.3 Critical Flag Red-Line Table: Why Set It & Failure Modes
 
 These seven flags account for the most common production outages across serving, edge full-duplex engines, and live voice agents:
@@ -94,9 +102,13 @@ These seven flags account for the most common production outages across serving,
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. `MiniCPM-o 4.5`: 1 Hz TDM Control Vocabulary & Full-Duplex Main Loop Anatomy (`[A-Source Verified]`)
 
 This section audits OpenBMB's consolidated upstream [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V) (`C2-03`, Apache-2.0), the standalone repository [`OpenBMB/MiniCPM-o`](https://github.com/OpenBMB/MiniCPM-o) (`C2-49`, pinned in parallel), and the three-tier demo server [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo) (`C6-19`). `MiniCPM-o 4.5` (9B) unites a 27-layer `SigLIP2` vision tower, `Whisper-medium` audio tower (stride-5 pooling, 1.0 s slices), `Qwen3-8B` backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Complete `added_tokens.json` 1 Hz TDM Control Token Table (`[A-Source Verified]`)
 
@@ -111,6 +123,8 @@ Auditing `MiniCPMO45/added_tokens.json` confirms that full-duplex turn control l
 | **Full-Duplex Turn Primitives** | <code>&lt;&#124;listen&#124;&gt;</code> (`151705`), <code>&lt;&#124;speak&#124;&gt;</code> (`151706`), <code>&lt;&#124;interrupt&#124;&gt;</code> (`151707`)<br><code>&lt;&#124;vad_start&#124;&gt;</code> (`151708`), <code>&lt;&#124;vad_end&#124;&gt;</code> (`151709`) | First decision per 1 s slice: continue listening silently, start speaking, or yield to user barge-in |
 | **Turn & Chunk Markers** | <code>&lt;&#124;turn_bos&#124;&gt;</code> (`151716`), <code>&lt;&#124;turn_eos&#124;&gt;</code> (`151717`), <code>&lt;&#124;chunk_eos&#124;&gt;</code> (`151718`)<br><code>&lt;&#124;chunk_bos&#124;&gt;</code> (`151719`), <code>&lt;&#124;chunk_tts_bos&#124;&gt;</code> (`151720`), <code>&lt;&#124;chunk_tts_eos&#124;&gt;</code> (`151721`) | Synchronizes chunked text generation clocks with chunked TTS acoustic synthesis |
 | **Prosody & Timbre Control** | <code>&lt;&#124;emotion_{start,end}&#124;&gt;</code> (`151710`/`151711`), <code>&lt;&#124;speed_{start,end}&#124;&gt;</code> (`151712`/`151713`)<br><code>&lt;&#124;pitch_{start,end}&#124;&gt;</code> (`151714`/`151715`), <code>&lt;&#124;timbre_7&#124;&gt;</code>–<code>&lt;&#124;timbre_31&#124;&gt;</code> (`151723`–`151747`) | Steers emotion, speaking rate, pitch contour, and discrete timbre anchors |
+
+<a name="sec-2-2"></a>
 
 ### 2.2 Streaming Audio Encoding, 1 s Full-Duplex Loop & Hot Mode Switching Anatomy (`[A-Source Verified]`)
 
@@ -157,6 +171,8 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 
 For single-GPU deployment, `MiniCPMO` in `modeling_minicpmo_unified.py` composes `DuplexCapability` on one GPU (~21.5 GiB VRAM; ~`0.5 s/unit` compiled on A100), hot-switching in **< 0.1 ms** among simplex chat, half-duplex, omni full-duplex, and audio-only full-duplex. `HalfDuplexView` adds `save_speculative_snapshot` (L1623) and `restore_speculative_snapshot` (L1725) for low-cost rollback on false half-duplex interruptions.
 
+<a name="sec-2-3"></a>
+
 ### 2.3 Gateway / Worker / Backend Three-Tier Serving Topology (`[A-Source Verified]`)
 
 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo) cleanly decouples high-concurrency session routing from heavy GPU inference:
@@ -167,9 +183,13 @@ For single-GPU deployment, `MiniCPMO` in `modeling_minicpmo_unified.py` composes
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. `llama.cpp-omni`: 15k-Line C++ Edge Omni Runtime Analysis (`[A-Source Verified]`)
 
 Local `llama.cpp-omni/tools/omni/` (pinned commit `OpenBMB/llama.cpp-omni @ a64932ec61`, `C5-09`) reimplements the full real-time AV full-duplex MiniCPM-o 4.5 stack in ~15,000 lines of Python-free C++/ggml code, delivering sub-second interaction on Apple Silicon laptops with 16 GiB+ unified memory or a single RTX 4090.
+
+<a name="sec-3-1"></a>
 
 ### 3.1 Five-GGUF Weight Split & Pure-C++ Token2Wav Pipeline (`[A-Source Verified]`)
 
@@ -183,6 +203,8 @@ Verified in `tools/omni/convert/run_convert.sh`, `surgery.py` partitions the Hug
 | **#4 TTS (Acoustic LM)** | `convert_hf_to_gguf.py --outtype f16` | 20-layer 768D TTS LM<br>F16 (`emb_code` & `head_code`: 6562×768) | Autoregressively emits 25 Hz discrete acoustic tokens with RAS repetition-loop detection |
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2-layer ggml MLP (`4096 → 768 → 768`, ReLU) | Runs `projector_forward` in `omni.cpp` to bridge LLM hidden states into TTS embedding space |
 | **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>(header 2,322 lines, `init_from_prompt_cache_gguf` / `feed_window @ a64932ec61`) | Pure C++/ggml CosyVoice2 causal CFM DiT + UpsampleConformerV2 + HiFT | Fast path `init_from_prompt_cache_gguf()` + `feed_window()`: **28-token sliding window** (**25 main + 3 lookahead**, seeded with 3 silence tokens `4218`, stride 25); optional GPU fallback `pyt2w/token2wav_service.py` (~3.3 GiB VRAM) |
+
+<a name="sec-3-2"></a>
 
 ### 3.2 Three-Thread Async Queues, Hysteresis Sliding KV & RoPE Shift Anatomy (`[A-Source Verified]`)
 
@@ -219,6 +241,8 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, 
 
 > **Architecture & Unit-Boundary Limits**: `llama_memory_seq_rm` plus `llama_memory_seq_add(-n_discard)` applies only to pure RoPE attention backbones (such as Qwen3-8B) and breaks on hybrid linear-attention/SSM layers (such as Qwen3.5-Omni's 3:1 Gated DeltaNet). Eviction spans must also align strictly to whole `<unit>...</unit>` boundaries so modal delimiters are never orphaned.
 
+<a name="sec-3-3"></a>
+
 ### 3.3 CoreML / ANE Vision Offload & Local Build Recipe (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
 Verified in `tools/omni/CMakeLists.txt` and `tools/omni/coreml/omni_coreml.mm`, building on macOS with `-DENABLE_COREML=ON` links `Foundation`, `CoreML`, and `Accelerate` (`-fobjc-arc`) to offload FP16 vision `.mlmodelc` (`coreml_minicpmo45_vit_all_f16`) onto the Apple Neural Engine.
@@ -240,9 +264,13 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. `Gander` Source & 2026 Neural Full-Duplex / Speculative Listening Recipes (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
 Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes. [`Omni-Interaction-Gander/Omni-Interaction-Agent`](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent) (Apache-2.0, `arXiv:2609.08977`) implements the clearest open **Cerebellum–Cerebrum split** across `minicpm_ft/mcpmft/` (streaming cerebellum) and `gander_runtime/gander_runtime/` (26-module orchestration runtime).
+
+<a name="sec-4-1"></a>
 
 ### 4.1 1-Second Causal Cerebellum & Detached Thinker–Talker (`[A-Source Verified]`)
 
@@ -255,6 +283,8 @@ The [release README](https://github.com/Omni-Interaction-Gander/Omni-Interaction
 - **Control-first decoding.** Count `tool` as a control value when inspecting a release trace. For the Chapter 10 exercise, count only `listen`, `speak` and `interrupt`, and record tool calls separately.
 - **Two-stage training and deployment (`detached_talker.py`, `freeze.py`, `s3_target.py`).** Train the LLM and audio projector first, weighting the interaction-control loss by **1.5**. Then freeze the Thinker and train the TTS projector and decoder on aligned S3 targets. The release template assigns GPU 0 to the Thinker, GPU 1 to the detached Talker and GPU 2 to managed `faster-whisper-large-v3` ASR.
 - **Zero-external-memory task slate (`context_slate`)**: Retains up to **128 history units** and **1,500 prior context tokens** (16,384-token training filter without truncation), maintaining active background task summaries directly on the live context slate without calling an external memory LM.
+
+<a name="sec-4-2"></a>
 
 ### 4.2 Three-Primitive Forebrain Contract, `TaskLedger` Fencing Anatomy & Stdio MCP (`[A-Source Verified]`)
 
@@ -315,6 +345,8 @@ CUDA_VISIBLE_DEVICES=2 python -m gander_runtime.asr_process    --model faster-wh
 python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:9002 --asr 127.0.0.1:9003
 ```
 
+<a name="sec-4-3"></a>
+
 ### 4.3 2026 Neural Full-Duplex, Speculative Listening & Acoustic Front-End Recipes (`[B-Official Docs & Paper]`)
 
 Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and zero-retraining acceleration (formal equations in Chapters 11 and 13):
@@ -332,9 +364,13 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. Cloud Serving Engines, Flow Distillation & Heterogeneous Quantization CLI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 **Version check, 2026-12-15.** [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) is a final release. The corresponding [vLLM-Omni 0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1) shipped on December 12 as a release candidate. The recipes below pin both projects to 0.34.0. Record resolved dependencies and GPU drivers, then test upgrades in isolation. Chapter 14 gives historical benchmarks. Those numbers do not measure these releases.
+
+<a name="sec-5-1"></a>
 
 ### 5.1 Five Production Cloud Serving Engines & Launch Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -362,6 +398,8 @@ curl --fail --silent --show-error http://127.0.0.1:8091/v1/models
 ```
 
 > Follow the [0.34.0 launch example](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/user_guide/examples/online_serving/qwen3_omni/). Check the [device map](https://github.com/vllm-project/vllm-omni/blob/v0.34.0/vllm_omni/deploy/qwen3_omni_moe.yaml) for stage 0 on device 0 and stages 1 and 2 on device 1. Platform overrides can change placement. Use `--deploy-config` for custom deployments. Check the [resolved profile](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/configuration/stage_configs/). Any `model_runner: v1` stage prevents startup. Time a real request and distinguish the first decodable audio chunk from actual playback.
+
+<a name="sec-5-2"></a>
 
 ### 5.2 Heterogeneous Quantization Rules, CLI Recipes & Few-Step Flow Distillation Anchors (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -486,15 +524,21 @@ if __name__ == "__main__":
 
 ---
 
+<a name="sec-6"></a>
+
 ## 6. On-Device & Mobile Runtimes Pointer (Single-Source Dashboard)
 
 > **Single-Source Dashboard**: Quantization traits, hardware backends, and four-layer license boundaries across nine edge and mobile audio/omni runtimes (`whisper.cpp`, `llama.cpp`, `faster-whisper`, `mlx-audio`, `LiteRT-LM`, `sherpa-onnx`, `ExecuTorch`, `MNN`, `transformers.js`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)** (edge TTS license alerts in `L16`/`L22`). For fast Apple Silicon local testing, install `mlx-audio` in an isolated venv and run `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`.
 
 ---
 
+<a name="sec-7"></a>
+
 ## 7. Voice Agent Blueprints, MCP, Voice RAG & Automated QA (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (`AudioWorklet`, Bluetooth HFP, iOS `VoiceProcessingIO`, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in Chapter 10 `§10.3.3` and `§10.5`; below are runnable blueprints.
+
+<a name="sec-7-1"></a>
 
 ### 7.1 `LiveKit Agents`, `Pipecat + Smart-Turn v3` & `Kyutai Unmute` Blueprints (`[C-Isolated GPU Recipe]`)
 
@@ -619,6 +663,8 @@ export KYUTAI_LLM_MODEL="Qwen/Qwen3-32B"
 docker compose up --build
 ```
 
+<a name="sec-7-2"></a>
+
 ### 7.2 Model Context Protocol (MCP) for Voice Agents (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 [`modelcontextprotocol/python-sdk`](https://github.com/modelcontextprotocol/python-sdk) (**MIT**) standardizes dynamic tool and resource discovery across voice frameworks without bespoke JSON wrappers. Three major ecosystems support native MCP wiring:
@@ -678,6 +724,8 @@ OPENAI_REALTIME_MCP_SESSION_UPDATE = {
 if __name__ == "__main__":
     mcp_srv.run(transport="streamable-http")
 ```
+
+<a name="sec-7-3"></a>
 
 ### 7.3 Client AEC Fix, Voice/Audio RAG & Automated QA Harness (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 

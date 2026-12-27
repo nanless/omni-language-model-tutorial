@@ -15,6 +15,8 @@
 
 ---
 
+<a name="sec-1"></a>
+
 ## 1. 20-Line Runnable Hello-World `[Tier 0 CPU]`
 
 Skip the large selection matrices for now and run a real neural audio codec round-trip on an ordinary laptop CPU. The repo bundles a 2.0 s deterministic test clip [`codes/chapters/ch00/audio/ch00_pcm_16bit.wav`](../audio/ch00_pcm_16bit.wav) (16 kHz); resampled to 24 kHz, it yields exactly `48,000 = 25 × 1920` samples—zero trailing remainder—ready for `kyutai/mimi` encoding and waveform reconstruction.
@@ -74,9 +76,13 @@ Expected terminal output (exact integer IDs may vary slightly by checkpoint revi
 
 ---
 
+<a name="sec-2"></a>
+
 ## 2. Core Upstream Source Anatomy: Split-RVQ, 8D FSQ & Axis Bridging (`[A-Source Verified]`)
 
 After running a black-box call, open two canonical upstream codebases to map Chapter 3's equations directly onto live tensor flows: **Mimi Split-RVQ** (low-frame-rate multi-codebook standard) and **NeuCodec / S3 Tokenizer 8D FSQ** (codebook-free flat single-stream standard).
+
+<a name="sec-2-1"></a>
 
 ### 2.1 Mimi Causal SEANet & Split-RVQ (`kyutai-labs/moshi`)
 
@@ -116,6 +122,8 @@ class SplitResidualVectorQuantizerAnatomy(torch.nn.Module):
 
 > **Why not feed the semantic residual into the acoustic RVQ?** In classical serial RVQ, forcing level 1 to match WavLM semantic features discards speaker pitch and timbre, forcing later acoustic stages to compensate inside a warped residual coordinate system. Split-RVQ gives both branches independent input and output linear projections, disentangling semantics from timbre while retaining arbitrary `n_q` truncation at inference time.
 
+<a name="sec-2-2"></a>
+
 ### 2.2 8D FSQ Source Anatomy in NeuCodec & S3 Tokenizer
 
 To avoid managing 8 or 16 delayed codebooks inside a language model, the alternative paradigm uses **Finite Scalar Quantization (FSQ)** to compress continuous latents into a single flat vocabulary. [`neuphonic/neucodec`](https://github.com/neuphonic/neucodec) (8D `[4]*8`, vocab `65,536`) and S3 Tokenizer v2/v3 in [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (8D `[3]*8`, vocab `6,561`) need no learnable codebook vectors at all (matching [`ch03/core/vq_rvq_fsq.py`](../../ch03/core/vq_rvq_fsq.py)`::fsq_encode_decode`):
@@ -145,6 +153,8 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
 FSQ rounds each axis independently, avoiding nearest-neighbor search and a learned codebook. Many inputs can still map to one cell. Measure both the number of active codes and their entropy on the same batch. Here each coordinate occupies two bits, so a single bit flip affects one coordinate. Waveform distortion depends on the bit position and the sensitivity of the decoder to that coordinate.
 
 Watch two subtle implementation details when bridging across repos: first, the `strides = ...flip(0)` line packs digits big-endian, whereas `neucodec` and `vector-quantize-pytorch` pack **little-endian** via `cumprod([1, *levels[:-1]])`—unpacking NeuCodec IDs with a big-endian stride silently reverses all eight coordinates. Second, for even `L=4`, `torch.round(0 + 1.5)` applies round-half-to-even (`-> 2`), creating a zero-point asymmetry unless you match the Mentzer et al. even-level offset and contraction convention.
+
+<a name="sec-2-3"></a>
 
 ### 2.3 Cross-Repo Tensor Axis Bridging & Silent Transposition Failure Demo (`N9`)
 
@@ -295,6 +305,8 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 
 ---
 
+<a name="sec-3"></a>
+
 ## 3. Critical Flag Red-Line Table: Why Set It & Failure Modes
 
 Over half of auditory reproduction failures—pitch shifts, wrong playback speed, harsh highs, chunk clicks, or sudden reconstruction WER spikes—stem from parameter or contract mismatches rather than corrupted checkpoints. Guard these eight red lines:
@@ -314,9 +326,13 @@ Over half of auditory reproduction failures—pitch shifts, wrong playback speed
 
 ---
 
+<a name="sec-4"></a>
+
 ## 4. Minimal Isolated-Environment Recipes for Seven Codecs (`[C-Isolated GPU Recipe]`)
 
 Start at the tutorial root. Run `export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"` before changing directories. Each recipe imports its own [input helpers](../handbook_inputs.py), resolves the bundled file or an absolute path in `OMNI_WAV` before loading weights, and reads no state from §1. Install matching Torch and torchaudio builds for waveform conversion. §4.2 stops at tokens.
+
+<a name="sec-4-1"></a>
 
 ### 4.1 Mimi (Kyutai 12.5 Hz Causal Split-RVQ)
 
@@ -358,6 +374,8 @@ with torch.no_grad():
 
 > **Causal Streaming Ring-Buffer & Chunk Alignment Mechanics**: Even when every chunk is an exact integer multiple of `1,920` samples, looping stateless `model.encode(chunk)` still introduces boundary clicks and corrupted latents because the SEANet causal convolution caches and the 8-layer Transformer's 250-frame KV ring buffer reset to zero on each call. Production streaming must persist state across chunks: use `with mimi.streaming(batch_size=1):` in the official `moshi` package, or thread `padding_cache` and `encoder_past_key_values` across Hugging Face calls while trimming the causal `ConvTranspose1d` group-delay lead samples on decoder startup.
 
+<a name="sec-4-2"></a>
+
 ### 4.2 S3 Tokenizer / CosyVoice 3 (25 Hz Supervised 8D FSQ)
 
 - **Official Repo**: [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) · Standalone lightweight wrapper: [`xingchensong/S3Tokenizer`](https://github.com/xingchensong/S3Tokenizer) (Apache-2.0)
@@ -391,6 +409,8 @@ print(f"[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab<=6561, rate~25 H
 # Note: S3 Tokenizer retains linguistic semantics only; pair with a speaker prompt in flow matching for 24 kHz wav
 ```
 
+<a name="sec-4-3"></a>
+
 ### 4.3 X-Codec 2.0 (50 Hz Single-Codebook 65,536-Vocab FSQ)
 
 - **Official Repo**: [`zhenye234/X-Codec-2.0`](https://github.com/zhenye234/X-Codec-2.0) · Hub: [`HKUSTAudio/xcodec2`](https://huggingface.co/HKUSTAudio/xcodec2) · Paper: `arXiv:2502.04128`
@@ -420,6 +440,8 @@ print(f"[X-Codec 2.0] codes={tuple(vq_code.shape)}, 50 Hz x 16 bits = 0.80 kbps"
 sf.write("out_xcodec2.wav", recon, 16000)
 ```
 
+<a name="sec-4-4"></a>
+
 ### 4.4 Qwen-TTS-Tokenizer-12Hz (12.5 Hz 16-Codebook Causal Code2Wav)
 
 - **Official Repo**: [`QwenLM/Qwen3-TTS`](https://github.com/QwenLM/Qwen3-TTS) · Hugging Face: `Qwen/Qwen3-TTS-Tokenizer-12Hz`
@@ -447,6 +469,8 @@ for item in qwen_rows_to_bqt(enc.audio_codes):
 wavs, sr = tokenizer.decode(enc)
 sf.write("out_qwen_12hz.wav", wavs[0], sr)  # sr == 24000
 ```
+
+<a name="sec-4-5"></a>
 
 ### 4.5 FocalCodec & FocalCodec-Stream (Single-Codebook BSQ, 0.16–0.80 kbps)
 
@@ -477,6 +501,8 @@ with torch.no_grad():
 print(f"[FocalCodec] codes={tuple(toks.shape)}, BSQ single stream")
 sf.write("out_focalcodec.wav", recon, 16000)
 ```
+
+<a name="sec-4-6"></a>
 
 ### 4.6 MOSS-Audio-Tokenizer (12.5 Hz CNN-Free Causal Transformer, Apache-2.0)
 
@@ -518,6 +544,8 @@ with torch.no_grad():
         sf.write(f"out_moss_q{n_q}.wav", audio_np, model.sampling_rate)
 ```
 
+<a name="sec-4-7"></a>
+
 ### 4.7 NeuCodec (50 Hz 8D FSQ NC-Free Commercial Single-Codebook, 800 bps)
 
 - **Official Repo**: [`neuphonic/neucodec`](https://github.com/neuphonic/neucodec) · Paper: `arXiv:2509.09550` (Julian et al., Neuphonic)
@@ -550,11 +578,15 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ---
 
+<a name="sec-5"></a>
+
 ## 5. Ecosystem Selection, Pareto Leaderboards & Four-Layer Licenses (Single-Source Dashboard)
 
 > **Single-Source Dashboard**: Full codec and SSL encoder taxonomies, LibriSpeech `test-clean` and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 and [`SOURCES.lock.json`](../SOURCES.lock.json)). Check commercial traffic lights and `L01`–`L29` traps in **[HB-06](06_benchmarks_errata_and_licenses.md)**, and authoritative retest protocols in [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
 
 ---
+
+<a name="sec-6"></a>
 
 ## 6. Engineering Selection Checklist
 
