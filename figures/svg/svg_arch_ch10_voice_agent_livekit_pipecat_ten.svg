@@ -28,8 +28,8 @@
   <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">20 ms WebRTC 媒体面接入四大编排框架，耦合异步幂等 MCP 与预取记忆，由红色打断总线触发实播时钟 played_ms 三元回滚事务</tspan></text>
   <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="20" y="124.5" width="516.84" height="309.8" fill="#F2FAFB" rx="9" stroke="#2A7B88" stroke-width="1.25" stroke-dasharray="6,3.5"/>
-  <rect x="28" y="129.5" width="149.25" height="17.5" fill="#D4ECEE" rx="4"/>
-  <text x="35" y="138.3" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">边缘传输与编排控制面</text>
+  <rect x="379.58" y="129.5" width="149.25" height="17.5" fill="#D4ECEE" rx="4"/>
+  <text x="386.58" y="138.3" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">边缘传输与编排控制面</text>
   <rect x="626.42" y="124.5" width="493.58" height="309.8" fill="#F8F7FC" rx="9" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
   <rect x="634.42" y="129.5" width="216.88" height="17.5" fill="#E2DDF4" rx="4"/>
   <text x="641.42" y="138.3" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">流式推理、记忆旁路与异步工具面</text>

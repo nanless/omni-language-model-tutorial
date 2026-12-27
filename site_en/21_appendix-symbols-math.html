@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -726,7 +726,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-21-2">21.2 Cross-Repository Tensor Axis Order &amp; Convention Bridge (N9)</h2>
 <p>When gluing together open-source audio components, the nastiest production bugs rarely raise shape exceptions. Instead, <strong>shapes match by coincidence while acoustic semantics are silently scrambled</strong>.</p>
-<figure id="fig-140" class="book-figure"><a class="figure-original" href="../figures_en/fig140_concept_tensor_axis_bridge.png" title="Open full-size figure"><img loading="lazy" alt="Fig 140 Cross-repository audio tensor axis order, flow-time direction, and CFG bridge topology" src="../figures_en/fig140_concept_tensor_axis_bridge.png" /></a><figcaption>Fig 140 Cross-repository audio tensor axis order, flow-time direction, and CFG bridge topology</figcaption></figure>
+<figure id="fig-140" class="book-figure"><a class="figure-original" href="../figures_en/fig140_concept_tensor_axis_bridge.png" title="Open full-size figure"><img loading="lazy" alt="Figure 140: Cross-repository audio tensor axis order, flow-time direction, and CFG bridge topology" src="../figures_en/fig140_concept_tensor_axis_bridge.png" /></a><figcaption>Figure 140: Cross-repository audio tensor axis order, flow-time direction, and CFG bridge topology</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-140">Fig. 140</a></strong>: Scan the top row's four high-risk boundaries first—Mel transpose with <code>center=False</code>, mandatory <code>swapaxes</code> between <code>(B,Q,T)</code> and <code>(B,T,Q)</code> plus <code>repeat</code> for GQA, sign-flipped velocity between forward $\tau$ and reverse $\tau_{\mathrm{rev}}$ alongside $\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$, and FuMa-to-AmbiX reordering with complementary OLA. Next, match the middle-row assertions against the red failure boxes. Finally, wire <code>F = N_fft/2 + 1</code>, <code>cu_seqlens</code> packing isolation, and the $T = Q$ unit test directly into CI.</p>
 <h3 id="sec-21-2-1">21.2.1 Major Audio &amp; Omni Open-Source Tensor Axis Reference</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Object / Book Axis Order)"><table>
@@ -1085,7 +1085,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_clinical-neuro-and-scientific-acoustics.html">← Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

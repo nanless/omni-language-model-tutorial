@@ -1242,8 +1242,8 @@ def build_ch15_sim_sphere_bias() -> tuple[str, SvgCanvas]:
     c.line(ix2 + 16, red_y + 32, ix2 + iw2 - 14, red_y + 32, stroke=SEMANTIC["red"]["border"], stroke_width=0.9)
 
     rules = [
-        "① 跨模型榜单只认 SIM-o：生成语音必须直接与未经过编解码器的原始参考 e_ref 算余弦。",
-        "② 严禁混用口径：把自家 SIM-r（含染色红利）与竞品 SIM-o 并排对比属于典型病态榜单。",
+        "① 跨模型榜单只认 SIM-o：生成语音必须直接与未经过\n编解码器的原始参考 e_ref 算余弦。",
+        "② 严禁混用口径：把自家 SIM-r（含染色红利）\n与竞品 SIM-o 并排对比属于典型病态榜单。",
         "③ 极端退化警示：即使目标音色彻底丢失（SIM-o = 0.00），共同染色仍可把 SIM-r 刷至 0.78。",
         "④ 唯一合规用途：SIM-r 仅限固定同一 Codec 内部的消融诊断，且必须同步披露 SIM-o。",
     ]

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="85764f0cbb67">
+<meta name="tutorial-source-digest" content="a81b374b0b6d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -442,11 +442,22 @@ window.MathJax = {
 </tbody>
 </table></div>
 </details>
+<hr />
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
+<ol>
+<li><strong>直线流匹配与 CFG 甜点区间</strong>：OT-CFM 用直线轨迹替代弯曲扩散路径，以个位数步数完成高保真声学映射；无分类器引导须守住 $w_{\mathrm{cfg}} \in [2.0, 3.0]$ 甜点（或改用 Dual-CFG 与少步蒸馏），过高权重会把共振峰推穿 <code>0 dBFS</code> 触发刺耳削波。</li>
+<li><strong>双向流式首包与稳态 RTF 硬账</strong>：端到端首包延迟由等词、首块生成、声码解码与 OLA 四段相加（式 <code>5-7</code>），切忌按整句标点切分把等词拖到半秒；稳态 $\mathrm{RTF}$ 分母必须按新增可播时长核算（式 <code>5-8</code>），不可把复用前瞻帧算作产出。</li>
+<li><strong>文本卫生、反卡带与声纹安全护栏</strong>：上线前严格拆分展示流与播报流，解码期以 <code>forbidden_tokens</code> 掩码阻断非法符号（式 <code>5-17</code>），结合步级熵监控与 RAS 软惩罚破除复读卡带；商用克隆必须配声纹核身与不可感知水印，并区分 <code>SIM-o</code> 与 <code>SIM-r</code> 防止声码器染色虚高分数。</li>
+</ol>
+<p><strong>下一章阅读导航</strong>：至此，单流“听写（第 4 章）”与单流“发声（第 5 章）”均已闭环。把听、说、看装进同一个大脑后，模型将直面多码本排布、跨模态时钟对齐与长对话 KV 显存墙。接下来进入 <strong><a href="06_multistream-omni-architectures.html">第 6 章：多流自回归与统一全模态主干架构</a></strong>，系统拆解原生早融合、Thinker–Talker 双脑解耦、3D TMRoPE 挂钟与混合线性注意力架构。</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex04_asr-translation-speaker.html">← 习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="ex06_multistream-omni-architectures.html">习题册 · 第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
     </footer>
   </main>
   </div>

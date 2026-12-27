@@ -149,7 +149,7 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 
 When gluing together open-source audio components, the nastiest production bugs rarely raise shape exceptions. Instead, **shapes match by coincidence while acoustic semantics are silently scrambled**.
 
-![Fig 140 Cross-repository audio tensor axis order, flow-time direction, and CFG bridge topology](../figures_en/fig140_concept_tensor_axis_bridge.png)
+![Figure 140: Cross-repository audio tensor axis order, flow-time direction, and CFG bridge topology](../figures_en/fig140_concept_tensor_axis_bridge.png)
 
 **How to read Fig. 140**: Scan the top row's four high-risk boundaries first—Mel transpose with `center=False`, mandatory `swapaxes` between `(B,Q,T)` and `(B,T,Q)` plus `repeat` for GQA, sign-flipped velocity between forward $\tau$ and reverse $\tau_{\mathrm{rev}}$ alongside $\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$, and FuMa-to-AmbiX reordering with complementary OLA. Next, match the middle-row assertions against the red failure boxes. Finally, wire `F = N_fft/2 + 1`, `cu_seqlens` packing isolation, and the $T = Q$ unit test directly into CI.
 

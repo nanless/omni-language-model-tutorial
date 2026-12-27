@@ -341,3 +341,15 @@ A customer-support and interactive podcast platform must deploy a zero-shot stre
 | **5. Evaluation & Anti-Hacking Governance** | `10` | Refuses cross-panel absolute MOS comparisons, separates `SIM-o` from `SIM-r`, and enforces a four-dimensional minimum guardrail during post-training alignment to block robotic WER hacking. |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Straight-Path Flow Matching & the CFG Sweet Spot**: OT-CFM replaces curved diffusion paths with straight velocity fields for few-step synthesis. Keep classifier-free guidance inside $w_{\mathrm{cfg}} \in [2.0, 3.0]$—or switch to Dual-CFG and CFG-free distillation—because higher weights push formants past `0 dBFS` into harsh clipping.
+> 2. **Bidirectional Streaming TTFA & Honest Steady RTF**: First-audio latency sums text wait, first-chunk generation, vocoding, and OLA (Eq. `5-7`), so avoid full-sentence punctuation buffering that stalls playback. Always divide steady $\mathrm{RTF}$ by newly playable hop duration rather than overlapping lookahead windows (Eq. `5-8`).
+> 3. **Text Hygiene, Anti-Stutter Decoding & Voiceprint Governance**: Separate display text from speech text, mask `forbidden_tokens` during decoding (Eq. `5-17`), and monitor step entropy with RAS penalties to stop repetition loops. Pair zero-shot cloning with speaker verification, imperceptible watermarking, and `SIM-o` over `SIM-r` to prevent vocoder-coloration bias.
+>
+> **Next Chapter Navigation**: With single-stream listening (Chapter 4) and speaking (Chapter 5) closed end to end, unifying hearing, speech, and vision inside one backbone introduces multi-codebook scheduling, cross-modal clocks, and long-context KV limits. Advance to **[Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](../chapters_en/06_multistream-omni-architectures.md)** to master early fusion, Thinker–Talker decoupling, 3D TMRoPE wall clocks, and hybrid linear recurrence.
+
+---

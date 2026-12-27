@@ -419,6 +419,7 @@ def build_arch21_voice_agent_livekit_pipecat_ten(lang: str = "zh") -> tuple[str,
                 role="encode",
                 pad_top=21.0,
                 pad_bottom=6.0,
+                title_align="right",
             ),
             SubsystemGroup(
                 id="grp_brain",
@@ -606,6 +607,7 @@ def build_arch22_lhotse_varlen_5stage_pretrain(lang: str = "zh") -> tuple[str, A
                 role="backbone",
                 pad_top=22.0,
                 pad_bottom=7.0,
+                title_align="center",
             ),
         ],
         edges=[
@@ -627,7 +629,7 @@ def build_arch22_lhotse_varlen_5stage_pretrain(lang: str = "zh") -> tuple[str, A
             ),
         ],
         col_weights=[1.0, 1.0, 1.0, 1.0, 1.0],
-        row_gap=28.0,
+        row_gap=56.0,
         footer=T(
             "前后接力边界：野生清洗与去重（S1-S7）归 svg_ch11_data_funnel；本管线专攻吞吐与课程调度，严禁过采样 T_mix>3.0 撞穿 4 轮过拟合红线。",
             "Handoff boundary: S1-S7 cleaning lives in svg_ch11_data_funnel; this pipeline governs I/O throughput and curriculum (keep T_mix <= 3.0 to avoid >4-epoch overfit).",
@@ -894,6 +896,7 @@ def build_arch24_audio_rl_verl_diffro_duplexpo(lang: str = "zh") -> tuple[str, A
                 role="decode",
                 pad_top=22.0,
                 pad_bottom=6.0,
+                title_align="center",
             ),
         ],
         edges=[
@@ -908,7 +911,7 @@ def build_arch24_audio_rl_verl_diffro_duplexpo(lang: str = "zh") -> tuple[str, A
                 tensor_pill=T("策略权重 θ 同步 + KL 锚定参考分布 π_ref（防语音崩塌）", "Sync policy weights θ + KL anchor π_ref (prevents speech collapse)"),
             ),
             ArchEdge("diffro", "rollout", kind="control", src_port="top", dst_port="bottom", routing="v_mid", label=T("离散 Token 直通", "Token ST"), label_pos=0.68),
-            ArchEdge("flow_rl", "judge", kind="control", src_port="top", dst_port="bottom", routing="v_mid", label=T("连续轨迹/速度", "Flow traj."), label_pos=0.50),
+            ArchEdge("flow_rl", "judge", kind="control", src_port="top", dst_port="bottom", src_port_frac=0.79, routing="v_mid", label=T("连续轨迹/速度", "Flow traj."), label_pos=0.50),
             ArchEdge("duplex_mgrd", "grpo", kind="interrupt", src_port="top", dst_port="bottom", routing="straight", label=T("窗/锚定门控", "Window/Ground gate")),
         ],
         col_weights=[1.0, 1.0, 1.0, 1.05],

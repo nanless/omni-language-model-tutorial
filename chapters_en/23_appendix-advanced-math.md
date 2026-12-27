@@ -163,7 +163,7 @@ $$
 
 **Symbols**: $\Delta_{j,t}=\ln(\pi_\theta/\pi_{\mathrm{old}})$ is per-step log-ratio, $\sigma_{\mathrm{jit}}^2$ is per-token routing jitter variance, and $L$ is sequence length (the final approximation holds when $\sigma_{\mathrm{jit}}^2/L\ll 1$). At $L=64$ with `15%` spike tokens, GSPO shrinks log variance by **`69.1×`** and linear variance by **`249.5×`**. Group-relative advantages $\hat{A}_j=(r_j-\mu_R)/(\sigma_R+\delta)$ always sum to zero across a group, giving zero pure-advantage gradient on all-tied rollouts; full-duplex **DuplexPO** weights barge-in windows by timing advantage and content windows by semantic advantage.
 
-![Fig 85 Token-level GRPO vs sequence-level GSPO importance ratio variance compression and Schulman k_3 vs k_1 divergence estimator nonnegativity and variance reduction](../figures_en/fig85_appc_grpo_gspo_ratio_variance.png)
+![Figure 85: Token-level GRPO vs sequence-level GSPO importance ratio variance compression and Schulman k_3 vs k_1 divergence estimator nonnegativity and variance reduction](../figures_en/fig85_appc_grpo_gspo_ratio_variance.png)
 
 **How to read Fig. 85**: In `(a)`, `15%` MoE jitter tokens push GRPO ratio variance to `0.444` (`249.5×` spike), whereas GSPO geometric mean $s_j$ holds variance at `0.0018` inside `[0.8, 1.2]`. In `(b)`, $k_3$ stays strictly nonnegative and cuts estimator variance by `62.5×` relative to $k_1$.
 
@@ -787,7 +787,7 @@ $$
 
 **Numerical check**: Constant rates $\lambda_{\mathrm{usr}}=1.2\ \mathrm{s}^{-1}$ and $\lambda_{\mathrm{sys}}=2.8\ \mathrm{s}^{-1}$ yield $S(t)=e^{-4t}$ and $P(\text{sys wins})=2.8/4=\mathbf{0.7}$. Across a `250 ms` observation window, silence survival is $S(0.25)=e^{-1}\approx\mathbf{0.3679}$ and system takeover probability is $0.7(1-e^{-1})\approx\mathbf{0.4425}$.
 
-![Fig 86 G/G/1 Kingman heavy-traffic tail latency divergence and four-state turn-taking CTMC probability evolution](../figures_en/fig86_appc_ctmc_gg1_tail_latency.png)
+![Figure 86: G/G/1 Kingman heavy-traffic tail latency divergence and four-state turn-taking CTMC probability evolution](../figures_en/fig86_appc_ctmc_gg1_tail_latency.png)
 
 **How to read Fig. 86**: Left `(a)` marks the avalanche region above $\rho_{\mathrm{util}}>0.80$ (`19.0×` jump from `0.50` to `0.95`) and the halving gain of deterministic M/D/1. Right `(b)` overlays four-state cyclic CTMC trajectories (solid) with pre-departure silence survival (dashed).
 
@@ -930,7 +930,7 @@ Take LLM backbone, audio encoder, and vocoder tail sizes `[7000, 300, 40]` milli
 | **Compact integer (Tier 3)** | `[5, 8, 12]` | `37,880` | `6.9189` | `6.20×` | Feasible (needs 12-bit packing) |
 | **Mainstream serving (Tier 4)** | `[4, 8, 16]` | `31,040` | `27.4170` | `1.56×` | Feasible (saves `29.5%` VRAM; `W4A16+INT8+FP16`) |
 
-![Fig 87 Per-subsystem Hessian sensitivity KKT optimal bit allocation and heavy-tailed outlier activation SQNR cliff](../figures_en/fig87_appc_hessian_quant_sensitivity.png)
+![Figure 87: Per-subsystem Hessian sensitivity KKT optimal bit allocation and heavy-tailed outlier activation SQNR cliff](../figures_en/fig87_appc_hessian_quant_sensitivity.png)
 
 **How to read Fig. 87**: Left `(a)` trims the LLM backbone slightly (`6.0b` to `5.89b`) to fund `7.89b` on the encoder and `11.89b` on the vocoder tail, slashing second-order loss by `20.4×`. Right `(b)` compares equal-variance Gaussian activations (kurtosis `2.98`) against heavy-tailed mixture activations (kurtosis `34.14`), where 4-bit SQNR falls from `16.13 dB` to `4.90 dB` (**`11.23 dB`** drop).
 
@@ -989,7 +989,7 @@ For (1), use the KKT optimal bit difference $\Delta B^* = \frac{1}{2}\log_2(\rho
 
 Dozens of equations across this monograph converge onto three unified pillars. First, energy and phase conservation govern time-frequency and spherical-harmonic space (Gates 1A/1B + §23.4). Second, quantization, mutual-information bounds, and optimal transport anchor information bottlenecks (Gates 2a/2b + §23.2–§23.3). Third, online variance control, stochastic turn dynamics, and second-order curvature allocation govern post-training and serving (§23.1, §23.5–§23.6).
 
-![Fig 142 Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters](../figures_en/fig142_concept_gate3_math_unification.png)
+![Figure 142: Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters](../figures_en/fig142_concept_gate3_math_unification.png)
 
 **How to read Fig. 142**: The base row lists the four foundational gates (`1A`, `1B`, `2a`, `2b`). The middle row links all six Gate-3 toolboxes (§23.1–§23.6) directly to their home chapters and four frontier extensions, with dashed lines marking queueing tail-latency reuse in streaming serving (Ch 14). Run `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` from the repository root to verify all six modules in `0.08 s`:
 

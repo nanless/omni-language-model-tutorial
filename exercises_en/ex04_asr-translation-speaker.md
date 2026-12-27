@@ -362,3 +362,15 @@ A multinational enterprise must deploy an on-premises live captioning and biling
 | **5. Evaluation & Operational Governance** | `10` | Locks one shared text normalizer across models, refuses to mix `8-Set` and `9-Set` scores, and maintains a clean-speech regression suite to guard against hotword false positives. |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Decoding Alignment & Silence Hallucination Guardrails**: Run CTC prefix beam search to sum equivalent alignments instead of greedy empty-string collapse (Eq. `4-2`), and bound per-step emissions and skips in RNN-T/TDT. Pair ungated AED or LLM-ASR with neural VAD, disabled noisy carry-over, and subspace projection (Eq. `4-8`) to stop silent repetition loops.
+> 2. **Post-ASR Text Layer & Safe Hotword Biasing**: Freeze streaming hypotheses with longest-common-prefix `LCP` stabilization to prevent flicker (Eq. `4-9`), and enforce `REQUIRE-ITN` / `FORBID-ITN` rules so idioms never corrupt into digits. Use trie-backed rollback or top-$K$ retrieval for hotwords rather than stuffing hundreds of terms into prompts.
+> 3. **Simultaneous Translation & Multi-Speaker Evaluation Floor**: Measure simultaneous lag with cheat-resistant `LAAL` plus `BLASER 2.0`, and adopt `AlignAtt` or `EMMA` for SOV verb waiting. Replace single-speaker clustering with powerset diarization, time-constrained `tcpWER`, and bilingual `MER`, while training target extraction with target-silent negatives to block phantom speech.
+>
+> **Next Chapter Navigation**: You have now completed the single-stream listening pipeline across ASR, post-ASR text processing, simultaneous translation, and target speaker extraction. Transcription solves a many-to-one mapping from waveforms to text; next, reverse direction in **[Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis](../chapters_en/05_tts-speech-generation.md)** to turn text and a 3-second reference clip into low-latency, expressive, stutter-free speech.
+
+---

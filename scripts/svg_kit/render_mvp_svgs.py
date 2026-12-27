@@ -307,7 +307,7 @@ def build_00a_wave_to_token() -> tuple[str, SvgCanvas]:
         ),
         PipelineStage(
             "⑤ 流式语音输出",
-            "因果声码器边吐码边合成波形；原生全双工首响 320 ms，较传统级联 1150 ms 提速 3.59×。",
+            "因果声码器边吐码边合成\n波形；原生全双工\n首响 320 ms，较传统\n级联 1150 ms 提速 3.59×。",
             badge="TTFA 320 ms",
             color="green",
             glyph_fn=_glyph_vocoder_out,

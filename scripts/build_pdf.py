@@ -2203,12 +2203,14 @@ class _NowrapProtectedRangeParser(HTMLParser):
         *,
         protect_anchors: bool = True,
         protect_inline_code: bool = True,
+        protect_nowrap_spans: bool = True,
     ) -> None:
         super().__init__(convert_charrefs=False)
         self._html = html_text
         self._offsets = _line_start_offsets(html_text)
         self._protect_anchors = protect_anchors
         self._protect_inline_code = protect_inline_code
+        self._protect_nowrap_spans = protect_nowrap_spans
         self._stack: list[tuple[str, int]] = []
         self.protected_ranges: list[tuple[int, int]] = []
         self.tag_ranges: list[tuple[int, int]] = []
@@ -2232,7 +2234,14 @@ class _NowrapProtectedRangeParser(HTMLParser):
             return False
         classes = set(class_val.split())
         if classes & _NOWRAP_PROTECTED_CLASSES:
-            return True
+            if (
+                not self._protect_nowrap_spans
+                and tag == "span"
+                and classes == {"tutorial-nowrap-ref"}
+            ):
+                pass
+            else:
+                return True
         if self._protect_anchors and tag == "a" and (classes & _NOWRAP_PROTECTED_ANCHOR_CLASSES):
             return True
         return False
@@ -2575,6 +2584,110 @@ def _protect_prefixed_anchor_refs(html_body: str, *, english: bool) -> str:
     return _wrap_unmasked_anchor_matches(stage, _ANCHOR_SUBFIG_SUFFIX_REF_RE)
 
 
+_EQ_RANGE_MAX_VISIBLE_CHARS = max(MAX_NOWRAP_VISIBLE_CHARS, 28)
+_EQ_RANGE_SEP_PAT = r"\s*(?:[～~–—\-]|&ndash;|&mdash;)\s*"
+_EQ_ANCHOR_TAG_PAT = (
+    r'<a\b[^>]*\bclass=(?:"[^"]*\beq-ref\b[^"]*"|\'[^\']*\beq-ref\b[^\']*\')[^>]*>[^<]{1,24}</a>'
+)
+_EQ_HYPHEN_PAREN_NUM_PAT = r"(?:\(\d{1,2}[a-z]?[-–—]\d{1,3}[a-z]?\)|（\d{1,2}[a-z]?[-–—]\d{1,3}[a-z]?）)"
+_EQ_ANY_PAREN_NUM_PAT = r"(?:\(\d{1,2}[a-z]?(?:[-–—]\d{1,3}[a-z]?)?\)|（\d{1,2}[a-z]?(?:[-–—]\d{1,3}[a-z]?)?）)"
+_EQ_PREFIX_PAT = r"(?:公式|(?<!公)式|(?<![A-Za-z0-9_\-])(?:Eqs?\.?|Equations?))"
+_EQ_UNWRAPPED_RANGE_RE = re.compile(
+    r"(?:" + _EQ_PREFIX_PAT + r"[ \t\u00a0]*)?"
+    + _EQ_ANCHOR_TAG_PAT
+    + _EQ_RANGE_SEP_PAT
+    + r"(?:" + _EQ_ANCHOR_TAG_PAT + r"|" + _EQ_HYPHEN_PAREN_NUM_PAT + r")"
+)
+_EQ_LEFT_SPAN_CONTENT_RE = re.compile(
+    r"^(?:"
+    + r"(?:" + _EQ_PREFIX_PAT + r"[ \t\u00a0]*)?" + _EQ_ANCHOR_TAG_PAT
+    + r"|"
+    + _EQ_PREFIX_PAT + r"[ \t\u00a0]*" + _EQ_ANY_PAREN_NUM_PAT
+    + r")$"
+)
+_EQ_SPAN_OPEN = '<span class="tutorial-nowrap-ref">'
+_EQ_SPAN_CLOSE = "</span>"
+_EQ_HALF_WRAPPED_RANGE_RE = re.compile(
+    r'<span class="tutorial-nowrap-ref">(?P<left>(?:[^<]|<a\b[^>]*>[^<]*</a>){1,260})</span>'
+    r"(?P<sep>" + _EQ_RANGE_SEP_PAT + r")"
+    r"(?P<right>"
+    + _EQ_ANCHOR_TAG_PAT
+    + r"|"
+    + _EQ_HYPHEN_PAREN_NUM_PAT
+    + r'|<span class="tutorial-nowrap-ref">(?:'
+    + _EQ_ANCHOR_TAG_PAT
+    + r"|"
+    + _EQ_HYPHEN_PAREN_NUM_PAT
+    + r")</span>"
+    + r")"
+)
+
+
+def _protect_eq_ref_ranges(html_body: str) -> str:
+    """Keep cross-anchor and partially-linked equation ranges inside one non-nested tutorial-nowrap-ref span."""
+    if "eq-ref" not in html_body:
+        return html_body
+
+    # Pass A: wrap unwrapped cross-anchor (`<a> ～ <a>`) and anchor+plain-number (`<a> ～ (13-15)`) ranges.
+    parser_a = _NowrapProtectedRangeParser(html_body, protect_anchors=False)
+    parser_a.feed(html_body)
+    parser_a.finalize()
+    masked_a = _mask_char_ranges(html_body, parser_a.protected_ranges + parser_a.comment_ranges)
+    out_a: list[str] = []
+    cursor_a = 0
+    for m in _EQ_UNWRAPPED_RANGE_RE.finditer(masked_a):
+        start, end = m.span()
+        if "\x00" in m.group(0):
+            continue
+        raw = html_body[start:end]
+        if "tutorial-nowrap-ref" in raw:
+            continue
+        vis = unescape(HTML_TAG_RE.sub("", raw))
+        if len(vis) > _EQ_RANGE_MAX_VISIBLE_CHARS:
+            continue
+        out_a.append(html_body[cursor_a:start])
+        out_a.append(f"{_EQ_SPAN_OPEN}{raw}{_EQ_SPAN_CLOSE}")
+        cursor_a = end
+    cur = html_body if cursor_a == 0 else ("".join(out_a) + html_body[cursor_a:])
+
+    # Pass B: merge half-wrapped equation ranges (e.g. `<span ...>式 (13-12)</span> ～ <a class="eq-ref">(13-15)</a>`
+    # or `<span ...>Eqs. <a class="eq-ref">(13-4)</a></span>–(13-11b)`) into a single non-nested nowrap span.
+    if "tutorial-nowrap-ref" not in cur:
+        return cur
+    parser_b = _NowrapProtectedRangeParser(
+        cur, protect_anchors=False, protect_nowrap_spans=False
+    )
+    parser_b.feed(cur)
+    parser_b.finalize()
+    masked_b = _mask_char_ranges(cur, parser_b.protected_ranges + parser_b.comment_ranges)
+    out_b: list[str] = []
+    cursor_b = 0
+    for m in _EQ_HALF_WRAPPED_RANGE_RE.finditer(masked_b):
+        start, end = m.span()
+        if "\x00" in m.group(0):
+            continue
+        left = cur[m.start("left") : m.end("left")]
+        sep = cur[m.start("sep") : m.end("sep")]
+        right = cur[m.start("right") : m.end("right")]
+        if not _EQ_LEFT_SPAN_CONTENT_RE.fullmatch(left):
+            continue
+        if right.startswith(_EQ_SPAN_OPEN) and right.endswith(_EQ_SPAN_CLOSE):
+            right = right[len(_EQ_SPAN_OPEN) : -len(_EQ_SPAN_CLOSE)]
+        merged = f"{left}{sep}{right}"
+        if "tutorial-nowrap-ref" in merged:
+            continue
+        vis = unescape(HTML_TAG_RE.sub("", merged))
+        if len(vis) > _EQ_RANGE_MAX_VISIBLE_CHARS:
+            continue
+        out_b.append(cur[cursor_b:start])
+        out_b.append(f"{_EQ_SPAN_OPEN}{merged}{_EQ_SPAN_CLOSE}")
+        cursor_b = end
+    if cursor_b == 0:
+        return cur
+    out_b.append(cur[cursor_b:])
+    return "".join(out_b)
+
+
 _TABLE_CELL_RE = re.compile(r"(<(?:td|th)\b[^>]*>)(.*?)(</(?:td|th)>)", re.S | re.I)
 _TABLE_TIME_UNIT_RE = re.compile(
     r"(?<![A-Za-z0-9_.])(?:(?<!\d)[+\-\u2212])?\d+(?:\.\d+)?[ \t\u00a0]*(?:ms|s)\b(?![A-Za-z0-9_])"
@@ -2694,6 +2807,7 @@ def protect_pdf_short_references(html_body: str, *, english: bool = False) -> st
         cursor = end
     stage1 = cur if cursor == 0 else ("".join(out) + cur[cursor:])
     stage2 = _protect_prefixed_anchor_refs(stage1, english=english)
+    stage2 = _protect_eq_ref_ranges(stage2)
     return _protect_table_time_units(stage2)
 
 

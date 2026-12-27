@@ -52,7 +52,7 @@ Landing-page templates, CSS, and interactive scripts live in [`course_home/`](co
 | [`build_markdown_helpers.py`](build_markdown_helpers.py) | Shared Markdown code-fence, math, and ordered-list indentation boundary shield (prevents `<ol start="2">` splits on 3-space continuations), heading anchor stripper, and TeX CJK punctuation checker | Imported by builders and linters |
 | [`shared_content_render.py`](shared_content_render.py) | Pure Markdown, disclosure, equation-anchor, and figure-reference renderers shared by Web and PDF builds, isolated from site-only navigation so site edits never invalidate PDF digests | Imported by `build_site.py` and `build_pdf.py` |
 | [`omni_lab.py`](omni_lab.py) | Unified semantic CLI router exposing **8 subcommands** (`list`, `labs`, `run`, `audio`, `doctor`, `toy`, `check`, `workshop`) for all 26 chapters, 14 micro-toys (`toy01..14`), 4 workshops, and 17 browser tools via `book_manifest.json` (`code_pkg`) | `omni_lab.py list|labs|run|audio|doctor|toy|check|workshop` |
-| [`sync_glossary.py`](sync_glossary.py) | Synchronizes and validates the 151-term bilingual table, `## English` section in [`docs/glossary.md`](../docs/glossary.md), and Appendix A `§21.3` parity | `--write` updates; `--check` verifies read-only |
+| [`sync_glossary.py`](sync_glossary.py) | Synchronizes and validates the 151-term bilingual table, `## English` section in [`docs/glossary.md`](../docs/glossary.md#english), and Appendix A `§21.3` parity | `--write` updates; `--check` verifies read-only |
 
 ### 2. Numbered Figures, Architecture SVGs, and English Figure Pipeline
 

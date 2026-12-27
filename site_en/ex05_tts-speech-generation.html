@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -436,11 +436,22 @@ window.MathJax = {
 </tbody>
 </table></div>
 </details>
+<hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Straight-Path Flow Matching &amp; the CFG Sweet Spot</strong>: OT-CFM replaces curved diffusion paths with straight velocity fields for few-step synthesis. Keep classifier-free guidance inside $w_{\mathrm{cfg}} \in [2.0, 3.0]$—or switch to Dual-CFG and CFG-free distillation—because higher weights push formants past <code>0 dBFS</code> into harsh clipping.</li>
+<li><strong>Bidirectional Streaming TTFA &amp; Honest Steady RTF</strong>: First-audio latency sums text wait, first-chunk generation, vocoding, and OLA (Eq. <code>5-7</code>), so avoid full-sentence punctuation buffering that stalls playback. Always divide steady $\mathrm{RTF}$ by newly playable hop duration rather than overlapping lookahead windows (Eq. <code>5-8</code>).</li>
+<li><strong>Text Hygiene, Anti-Stutter Decoding &amp; Voiceprint Governance</strong>: Separate display text from speech text, mask <code>forbidden_tokens</code> during decoding (Eq. <code>5-17</code>), and monitor step entropy with RAS penalties to stop repetition loops. Pair zero-shot cloning with speaker verification, imperceptible watermarking, and <code>SIM-o</code> over <code>SIM-r</code> to prevent vocoder-coloration bias.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: With single-stream listening (Chapter 4) and speaking (Chapter 5) closed end to end, unifying hearing, speech, and vision inside one backbone introduces multi-codebook scheduling, cross-modal clocks, and long-context KV limits. Advance to <strong><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a></strong> to master early fusion, Thinker–Talker decoupling, 3D TMRoPE wall clocks, and hybrid linear recurrence.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex04_asr-translation-speaker.html">← Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="ex06_multistream-omni-architectures.html">Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

@@ -28,139 +28,139 @@
   <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Plain guide: From 30 s block AED to duration-skipping TDT, single-pass parallel TurboCTC, and 12.5 Hz LLM-ASR with alignment and gating</tspan></text>
   <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="20" y="74.5" width="1100" height="91" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="75.5" width="178" height="89" fill="#FCFBF8" rx="6.5"/>
+  <rect x="21" y="75.5" width="182.97" height="89" fill="#FCFBF8" rx="6.5"/>
   <rect x="20" y="74.5" width="5" height="91" fill="#A89F91" rx="2.5"/>
-  <line x1="198" y1="75.5" x2="198" y2="164.5" stroke="#CFC8BA" stroke-width="1"/>
+  <line x1="202.97" y1="75.5" x2="202.97" y2="164.5" stroke="#CFC8BA" stroke-width="1"/>
   <text x="34" y="94.5" font-size="12" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Whisper (AED)</tspan></text>
   <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">30s Block + Prompt</tspan></text>
   <rect x="34" y="142" width="136.28" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
   <text x="102.14" y="150.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">50 Hz · 8-Set 7.44%</text>
-  <rect x="212" y="86.5" width="173.87" height="67" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="87.5" width="171.87" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="105.5" width="171.87" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="110.5" x2="384.87" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="298.94" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="298.94" dy="0">30s Pad Mel + Conv</tspan></text>
-  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">100Hz Mel pad 30s -&gt;</tspan><tspan x="219.5" dy="14.07">(B,1500,1280)</tspan></text>
-  <rect x="503.87" y="86.5" width="173.87" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="504.87" y="87.5" width="171.87" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="504.87" y="105.5" width="171.87" height="5" fill="#F0EEF9"/>
-  <line x1="504.87" y1="110.5" x2="676.74" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="590.81" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="590.81" dy="0">Prompt + AED Decode</tspan></text>
-  <text x="511.37" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="511.37" dy="0">&lt;|lang|&gt;&lt;|task|&gt;&lt;|ts|&gt;</tspan><tspan x="511.37" dy="14.07">global AR</tspan></text>
-  <rect x="752.13" y="86.5" width="173.87" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
-  <rect x="753.13" y="87.5" width="171.87" height="23" fill="#FDF3E2" rx="5"/>
-  <rect x="753.13" y="105.5" width="171.87" height="5" fill="#FDF3E2"/>
-  <line x1="753.13" y1="110.5" x2="925" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="839.06" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="839.06" dy="0">3-Guard Text Output</tspan></text>
-  <text x="759.63" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="759.63" dy="0">zlib&gt;2.4+no_speech+temp;</tspan><tspan x="759.63" dy="14.07">silence loops</tspan></text>
-  <line x1="386.87" y1="120" x2="501.87" y2="120" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="391.04" y="111.75" width="106.67" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
-  <text x="444.37" y="120" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">50Hz Global KV</text>
-  <line x1="678.74" y1="120" x2="750.13" y2="120" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <rect x="685.89" y="112" width="57.1" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="714.44" y="120" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fallback</text>
+  <rect x="216.97" y="86.5" width="172.22" height="67" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="217.97" y="87.5" width="170.22" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="217.97" y="105.5" width="170.22" height="5" fill="#FAF8F3"/>
+  <line x1="217.97" y1="110.5" x2="388.18" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="303.07" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="303.07" dy="0">30s Pad Mel + Conv</tspan></text>
+  <text x="224.47" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="224.47" dy="0">100Hz Mel pad 30s -&gt;</tspan><tspan x="224.47" dy="14.07">(B,1500,1280)</tspan></text>
+  <rect x="507.18" y="86.5" width="172.22" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="508.18" y="87.5" width="170.22" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="508.18" y="105.5" width="170.22" height="5" fill="#F0EEF9"/>
+  <line x1="508.18" y1="110.5" x2="678.4" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="593.29" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="593.29" dy="0">Prompt + AED Decode</tspan></text>
+  <text x="514.68" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="514.68" dy="0">&lt;|lang|&gt;&lt;|task|&gt;&lt;|ts|&gt;</tspan><tspan x="514.68" dy="14.07">global AR</tspan></text>
+  <rect x="753.78" y="86.5" width="172.22" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="754.78" y="87.5" width="170.22" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="754.78" y="105.5" width="170.22" height="5" fill="#FDF3E2"/>
+  <line x1="754.78" y1="110.5" x2="925" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="839.89" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="839.89" dy="0">3-Guard Text Output</tspan></text>
+  <text x="761.28" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="761.28" dy="0">zlib&gt;2.4+no_speech+temp;</tspan><tspan x="761.28" dy="14.07">silence loops</tspan></text>
+  <line x1="390.18" y1="120" x2="505.18" y2="120" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="394.35" y="111.75" width="106.67" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="447.68" y="120" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">50Hz Global KV</text>
+  <line x1="680.4" y1="120" x2="751.78" y2="120" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="687.54" y="112" width="57.1" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="716.09" y="120" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fallback</text>
   <line x1="954" y1="82.5" x2="954" y2="157.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="112.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Strong zero-shot base;</tspan><tspan x="964" dy="14.49">30s pad slows clips.</tspan></text>
   <rect x="20" y="172.5" width="1100" height="91" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="173.5" width="178" height="89" fill="#F2FAFB" rx="6.5"/>
+  <rect x="21" y="173.5" width="182.97" height="89" fill="#F2FAFB" rx="6.5"/>
   <rect x="20" y="172.5" width="5" height="91" fill="#2A7B88" rx="2.5"/>
-  <line x1="198" y1="173.5" x2="198" y2="262.5" stroke="#8BC5CB" stroke-width="1"/>
+  <line x1="202.97" y1="173.5" x2="202.97" y2="262.5" stroke="#8BC5CB" stroke-width="1"/>
   <text x="34" y="192.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Parakeet-TDT</tspan></text>
   <text x="34" y="207.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">FastConf 8x + Skip</tspan></text>
   <rect x="34" y="240" width="125.09" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
   <text x="96.54" y="248.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · 14,320x</text>
-  <rect x="212" y="184.5" width="172.8" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="213" y="185.5" width="170.8" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="213" y="203.5" width="170.8" height="5" fill="#E6F4F5"/>
-  <line x1="213" y1="208.5" x2="383.8" y2="208.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="298.4" y="197" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="298.4" dy="0">FastConformer 8x</tspan></text>
-  <text x="219.5" y="219.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">100Hz Mel-&gt;12.5Hz;</tspan><tspan x="219.5" dy="14.07">(B,12.5T,1024)</tspan></text>
-  <rect x="502.8" y="184.5" width="172.8" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="503.8" y="185.5" width="170.8" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="503.8" y="203.5" width="170.8" height="5" fill="#F0EEF9"/>
-  <line x1="503.8" y1="208.5" x2="674.6" y2="208.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="589.2" y="197" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="589.2" dy="0">TDT Dual Joiner</tspan></text>
-  <text x="510.3" y="219.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="510.3" dy="0">P_tok*P_dur; d in {0..4}</tspan><tspan x="510.3" dy="14.07">skips frames</tspan></text>
-  <rect x="753.2" y="184.5" width="172.8" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="754.2" y="185.5" width="170.8" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="754.2" y="203.5" width="170.8" height="5" fill="#E7F4EE"/>
-  <line x1="754.2" y1="208.5" x2="925" y2="208.5" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="839.6" y="197" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="839.6" dy="0">Text + Word Stamps</tspan></text>
-  <text x="760.7" y="219.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="760.7" dy="0">9-Set 6.95% (8-Set</tspan><tspan x="760.7" dy="14.07">6.32%); blank d&gt;=1</tspan></text>
-  <line x1="385.8" y1="218" x2="500.8" y2="218" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="410.02" y="203.22" width="66.56" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="443.3" y="212.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="443.3" dy="0">(t,u) 2D</tspan><tspan x="443.3" dy="11.78">Lattice</tspan></text>
-  <line x1="676.6" y1="218" x2="751.2" y2="218" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="683.37" y="210" width="61.06" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="713.9" y="218" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3.5x Skip</text>
+  <rect x="216.97" y="184.5" width="171.15" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="217.97" y="185.5" width="169.15" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="217.97" y="203.5" width="169.15" height="5" fill="#E6F4F5"/>
+  <line x1="217.97" y1="208.5" x2="387.11" y2="208.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="302.54" y="197" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="302.54" dy="0">FastConformer 8x</tspan></text>
+  <text x="224.47" y="219.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="224.47" dy="0">100Hz Mel-&gt;12.5Hz;</tspan><tspan x="224.47" dy="14.07">(B,12.5T,1024)</tspan></text>
+  <rect x="506.11" y="184.5" width="171.15" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="507.11" y="185.5" width="169.15" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="507.11" y="203.5" width="169.15" height="5" fill="#F0EEF9"/>
+  <line x1="507.11" y1="208.5" x2="676.26" y2="208.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="591.68" y="197" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="591.68" dy="0">TDT Dual Joiner</tspan></text>
+  <text x="513.61" y="219.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="513.61" dy="0">P_tok*P_dur; d in {0..4}</tspan><tspan x="513.61" dy="14.07">skips frames</tspan></text>
+  <rect x="754.85" y="184.5" width="171.15" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="755.85" y="185.5" width="169.15" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="755.85" y="203.5" width="169.15" height="5" fill="#E7F4EE"/>
+  <line x1="755.85" y1="208.5" x2="925" y2="208.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="840.43" y="197" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="840.43" dy="0">Text + Word Stamps</tspan></text>
+  <text x="762.35" y="219.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="762.35" dy="0">9-Set 6.95% (8-Set</tspan><tspan x="762.35" dy="14.07">6.32%); blank d&gt;=1</tspan></text>
+  <line x1="389.11" y1="218" x2="504.11" y2="218" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="413.33" y="203.22" width="66.56" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="446.61" y="212.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="446.61" dy="0">(t,u) 2D</tspan><tspan x="446.61" dy="11.78">Lattice</tspan></text>
+  <line x1="678.26" y1="218" x2="752.85" y2="218" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="685.02" y="210" width="61.06" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="715.56" y="218" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3.5x Skip</text>
   <line x1="954" y1="180.5" x2="954" y2="255.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="203.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Fast streaming w/</tspan><tspan x="964" dy="14.49">stamps; weaker</tspan><tspan x="964" dy="14.49">prompts.</tspan></text>
   <rect x="20" y="270.5" width="1100" height="105" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="271.5" width="178" height="103" fill="#FFF9F0" rx="6.5"/>
+  <rect x="21" y="271.5" width="182.97" height="103" fill="#FFF9F0" rx="6.5"/>
   <rect x="20" y="270.5" width="5" height="105" fill="#B87314" rx="2.5"/>
-  <line x1="198" y1="271.5" x2="198" y2="374.5" stroke="#E5BE84" stroke-width="1"/>
+  <line x1="202.97" y1="271.5" x2="202.97" y2="374.5" stroke="#E5BE84" stroke-width="1"/>
   <text x="34" y="290.5" font-size="12" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Granite TurboCTC</tspan></text>
   <text x="34" y="305.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Single-Pass NAR</tspan></text>
   <rect x="34" y="352" width="106.67" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
   <text x="87.33" y="360.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">470M · 21,435x</text>
-  <rect x="212" y="282.5" width="159.33" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="213" y="283.5" width="157.33" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="213" y="301.5" width="157.33" height="5" fill="#E6F4F5"/>
-  <line x1="213" y1="306.5" x2="370.33" y2="306.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="291.67" y="295" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291.67" dy="0">Pyramid Conformer</tspan></text>
-  <text x="219.5" y="317.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Multi-stage stride;</tspan><tspan x="219.5" dy="14.07">zero AR decode loop</tspan></text>
-  <rect x="489.33" y="282.5" width="159.33" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="490.33" y="283.5" width="157.33" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="490.33" y="301.5" width="157.33" height="5" fill="#F0EEF9"/>
-  <line x1="490.33" y1="306.5" x2="647.67" y2="306.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="569" y="295" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="569" dy="0">Single-Pass CTC</tspan></text>
-  <text x="496.83" y="317.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="496.83" dy="0">Frame-sync</tspan><tspan x="496.83" dy="14.07">vocab+blank; monotonic</tspan><tspan x="496.83" dy="14.07">U&lt;=T</tspan></text>
-  <rect x="766.67" y="282.5" width="159.33" height="81" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="767.67" y="283.5" width="157.33" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="767.67" y="301.5" width="157.33" height="5" fill="#E7F4EE"/>
-  <line x1="767.67" y1="306.5" x2="925" y2="306.5" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="846.33" y="295" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="846.33" dy="0">Fast Batch / Align</tspan></text>
-  <text x="774.17" y="317.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="774.17" dy="0">9-Set EN 7.41%</tspan><tspan x="774.17" dy="14.07">(21,435x); hal &lt; 3%</tspan></text>
-  <line x1="372.33" y1="323" x2="487.33" y2="323" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="394.92" y="308.22" width="69.83" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="429.83" y="317.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="429.83" dy="0">Parallel</tspan><tspan x="429.83" dy="11.78">Logits</tspan></text>
-  <line x1="649.67" y1="323" x2="764.67" y2="323" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="654.18" y="308.22" width="105.97" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="707.17" y="317.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="707.17" dy="0">Collapse/Dedu</tspan><tspan x="707.17" dy="11.78">p</tspan></text>
+  <rect x="216.97" y="282.5" width="157.68" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="217.97" y="283.5" width="155.68" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="217.97" y="301.5" width="155.68" height="5" fill="#E6F4F5"/>
+  <line x1="217.97" y1="306.5" x2="373.64" y2="306.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="295.8" y="295" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="295.8" dy="0">Pyramid Conformer</tspan></text>
+  <text x="224.47" y="317.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="224.47" dy="0">Multi-stage stride;</tspan><tspan x="224.47" dy="14.07">zero AR decode loop</tspan></text>
+  <rect x="492.64" y="282.5" width="157.68" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="493.64" y="283.5" width="155.68" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="493.64" y="301.5" width="155.68" height="5" fill="#F0EEF9"/>
+  <line x1="493.64" y1="306.5" x2="649.32" y2="306.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="571.48" y="295" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="571.48" dy="0">Single-Pass CTC</tspan></text>
+  <text x="500.14" y="317.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="500.14" dy="0">Frame-sync</tspan><tspan x="500.14" dy="14.07">vocab+blank; monotonic</tspan><tspan x="500.14" dy="14.07">U&lt;=T</tspan></text>
+  <rect x="768.32" y="282.5" width="157.68" height="81" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="769.32" y="283.5" width="155.68" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="769.32" y="301.5" width="155.68" height="5" fill="#E7F4EE"/>
+  <line x1="769.32" y1="306.5" x2="925" y2="306.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="847.16" y="295" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="847.16" dy="0">Fast Batch / Align</tspan></text>
+  <text x="775.82" y="317.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="775.82" dy="0">9-Set EN 7.41%</tspan><tspan x="775.82" dy="14.07">(21,435x); hal &lt; 3%</tspan></text>
+  <line x1="375.64" y1="323" x2="490.64" y2="323" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="398.23" y="308.22" width="69.83" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="433.14" y="317.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="433.14" dy="0">Parallel</tspan><tspan x="433.14" dy="11.78">Logits</tspan></text>
+  <line x1="651.32" y1="323" x2="766.32" y2="323" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="670.29" y="308.22" width="77.05" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="708.82" y="317.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="708.82" dy="0">Collapse/</tspan><tspan x="708.82" dy="11.78">Dedup</tspan></text>
   <line x1="954" y1="278.5" x2="954" y2="367.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="315.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Batch throughput</tspan><tspan x="964" dy="14.49">ceiling; weaker context.</tspan></text>
   <rect x="20" y="382.5" width="1100" height="91" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="383.5" width="178" height="89" fill="#F3FAF6" rx="6.5"/>
+  <rect x="21" y="383.5" width="182.97" height="89" fill="#F3FAF6" rx="6.5"/>
   <rect x="20" y="382.5" width="5" height="91" fill="#1F6F4A" rx="2.5"/>
-  <line x1="198" y1="383.5" x2="198" y2="472.5" stroke="#92CCB1" stroke-width="1"/>
+  <line x1="202.97" y1="383.5" x2="202.97" y2="472.5" stroke="#92CCB1" stroke-width="1"/>
   <text x="34" y="402.5" font-size="12" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Qwen3-ASR (1.7B)</tspan></text>
   <text x="34" y="417.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">AuT+LLM+Align+Gate</tspan></text>
   <rect x="34" y="450" width="150.73" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
   <text x="109.37" y="458.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · 9-Set 6.15%</text>
-  <rect x="212" y="394.5" width="164.1" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="213" y="395.5" width="162.1" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="213" y="413.5" width="162.1" height="5" fill="#E6F4F5"/>
-  <line x1="213" y1="418.5" x2="375.1" y2="418.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="294.05" y="407" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="294.05" dy="0">AuT 12.5Hz + Proj</tspan></text>
-  <text x="219.5" y="429.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Dyn Mel-&gt;(B,12.5T,D);</tspan><tspan x="219.5" dy="14.07">concat p_ctx</tspan></text>
-  <rect x="490.8" y="394.5" width="164.1" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="491.8" y="395.5" width="162.1" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="491.8" y="413.5" width="162.1" height="5" fill="#F0EEF9"/>
-  <line x1="491.8" y1="418.5" x2="653.9" y2="418.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="572.85" y="407" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="572.85" dy="0">LLM + ForcedAlign</tspan></text>
-  <text x="498.3" y="429.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="498.3" dy="0">30 langs+22 dialects;</tspan><tspan x="498.3" dy="14.07">0.6B NAR aligner</tspan></text>
-  <rect x="761.9" y="394.5" width="164.1" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="762.9" y="395.5" width="162.1" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="762.9" y="413.5" width="162.1" height="5" fill="#E7F4EE"/>
-  <line x1="762.9" y1="418.5" x2="925" y2="418.5" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="843.95" y="407" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="843.95" dy="0">LCP + Silence Gate</tspan></text>
-  <text x="769.4" y="429.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="769.4" dy="0">VAD anti-hallucination +</tspan><tspan x="769.4" dy="14.07">LCP + ITN</tspan></text>
-  <line x1="377.1" y1="428" x2="488.8" y2="428" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="381.6" y="419.75" width="102.7" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
-  <text x="432.95" y="428" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5Hz Prefix</text>
-  <line x1="655.9" y1="428" x2="759.9" y2="428" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="661.4" y="420" width="93.01" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="707.9" y="428" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LCP+VAD Gate</text>
+  <rect x="216.97" y="394.5" width="162.44" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="217.97" y="395.5" width="160.44" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="217.97" y="413.5" width="160.44" height="5" fill="#E6F4F5"/>
+  <line x1="217.97" y1="418.5" x2="378.41" y2="418.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="298.19" y="407" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="298.19" dy="0">AuT 12.5Hz + Proj</tspan></text>
+  <text x="224.47" y="429.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="224.47" dy="0">Dyn Mel-&gt;(B,12.5T,D);</tspan><tspan x="224.47" dy="14.07">concat p_ctx</tspan></text>
+  <rect x="494.11" y="394.5" width="162.44" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="495.11" y="395.5" width="160.44" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="495.11" y="413.5" width="160.44" height="5" fill="#F0EEF9"/>
+  <line x1="495.11" y1="418.5" x2="655.55" y2="418.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="575.33" y="407" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="575.33" dy="0">LLM + ForcedAlign</tspan></text>
+  <text x="501.61" y="429.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="501.61" dy="0">30 langs+22 dialects;</tspan><tspan x="501.61" dy="14.07">0.6B NAR aligner</tspan></text>
+  <rect x="763.56" y="394.5" width="162.44" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="764.56" y="395.5" width="160.44" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="764.56" y="413.5" width="160.44" height="5" fill="#E7F4EE"/>
+  <line x1="764.56" y1="418.5" x2="925" y2="418.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="844.78" y="407" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="844.78" dy="0">LCP + Silence Gate</tspan></text>
+  <text x="771.06" y="429.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="771.06" dy="0">VAD anti-hallucination +</tspan><tspan x="771.06" dy="14.07">LCP + ITN</tspan></text>
+  <line x1="380.41" y1="428" x2="492.11" y2="428" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="384.91" y="419.75" width="102.7" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="436.26" y="428" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5Hz Prefix</text>
+  <line x1="657.55" y1="428" x2="761.56" y2="428" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="663.05" y="420" width="93.01" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="709.55" y="428" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LCP+VAD Gate</text>
   <line x1="954" y1="390.5" x2="954" y2="465.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="413.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Best multilingual</tspan><tspan x="964" dy="14.49">accuracy; needs VAD</tspan><tspan x="964" dy="14.49">gate.</tspan></text>
   <rect x="20" y="485.5" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>

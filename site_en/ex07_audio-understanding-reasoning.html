@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -494,11 +494,21 @@ window.MathJax = {
 </table></div>
 </details>
 <hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Order-Preserving Frame Rates Anchor Counting &amp; Localization</strong>: Global temporal mean pooling collapses $A \to B$ and $B \to A$ into identical vectors (Eq. <code>7-4</code>), and coarse sampling misses brief acoustic pulses. Keep <code>&gt;= 12.5 Hz</code> order-preserving frames in the backbone and zoom into timestamps with high-rate <code>replay_segment</code> inspection.</li>
+<li><strong>Paralinguistic Sarcasm Requires Bounding Text Priors</strong>: When literal phrasing contradicts vocal tone, an excessive text-fusion weight $\alpha$ flips the decision to text alone (Eq. <code>7-6</code>). Combine speaker normalization, dual-granularity paralinguistic cues, same-sentence sarcasm pairs, and joint WA/UA/Macro-F1 reporting to catch minority-class misses.</li>
+<li><strong>Ground Audio Chains of Thought &amp; Orthogonalize Safety Steering</strong>: Ungrounded <code>&lt;think&gt;</code> chains dilute audio attention and trigger inverted scaling (Eqs. <code>7-7</code>–<code>7-8</code>), requiring acoustic re-anchoring floors. When steering hallucinations with AudioSAE or refusal vectors, project updates orthogonal to the benign subspace (Eq. <code>7-13</code>) and cap suppression strength to protect clean ASR.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: You have now completed the full audio-comprehension arc across soundscape understanding, paralinguistic sarcasm, grounded acoustic reasoning, and mechanistic steering. Understanding naturally turns into creation; continue to <strong><a href="08_music-sfx-av-generation.html">Chapter 8: Music, Sound Effects &amp; Unified Audiovisual Generation</a></strong> to repurpose CLAP scoring and frame-rate bounds into rerankers and quality rulers for multi-track music, spatial SFX, and millisecond-locked audiovisual DiTs.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex06_multistream-omni-architectures.html">← Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="ex08_music-sfx-av-generation.html">Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

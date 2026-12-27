@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -318,7 +318,7 @@ $$</p>
 \end{aligned} \tag{23-12}
 $$</p>
 <p><strong>Symbols</strong>: $\Delta_{j,t}=\ln(\pi_\theta/\pi_{\mathrm{old}})$ is per-step log-ratio, $\sigma_{\mathrm{jit}}^2$ is per-token routing jitter variance, and $L$ is sequence length (the final approximation holds when $\sigma_{\mathrm{jit}}^2/L\ll 1$). At $L=64$ with <code>15%</code> spike tokens, GSPO shrinks log variance by <strong><code>69.1×</code></strong> and linear variance by <strong><code>249.5×</code></strong>. Group-relative advantages $\hat{A}_j=(r_j-\mu_R)/(\sigma_R+\delta)$ always sum to zero across a group, giving zero pure-advantage gradient on all-tied rollouts; full-duplex <strong>DuplexPO</strong> weights barge-in windows by timing advantage and content windows by semantic advantage.</p>
-<figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" title="Open full-size figure"><img loading="lazy" alt="Fig 85 Token-level GRPO vs sequence-level GSPO importance ratio variance compression and Schulman k_3 vs k_1 divergence estimator nonnegativity and variance reduction" src="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>Fig 85 Token-level GRPO vs sequence-level GSPO importance ratio variance compression and Schulman k_3 vs k_1 divergence estimator nonnegativity and variance reduction</figcaption></figure>
+<figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" title="Open full-size figure"><img loading="lazy" alt="Figure 85: Token-level GRPO vs sequence-level GSPO importance ratio variance compression and Schulman k_3 vs k_1 divergence estimator nonnegativity and variance reduction" src="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>Figure 85: Token-level GRPO vs sequence-level GSPO importance ratio variance compression and Schulman k_3 vs k_1 divergence estimator nonnegativity and variance reduction</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-85">Fig. 85</a></strong>: In <code>(a)</code>, <code>15%</code> MoE jitter tokens push GRPO ratio variance to <code>0.444</code> (<code>249.5×</code> spike), whereas GSPO geometric mean $s_j$ holds variance at <code>0.0018</code> inside <code>[0.8, 1.2]</code>. In <code>(b)</code>, $k_3$ stays strictly nonnegative and cuts estimator variance by <code>62.5×</code> relative to $k_1$.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Derivation & counterexample: Gumbel-Max identity and straight-through limit bias (Eq. 23-13)</summary>
@@ -810,7 +810,7 @@ $$</p>
 S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t \tag{23-50}
 $$</p>
 <p><strong>Numerical check</strong>: Constant rates $\lambda_{\mathrm{usr}}=1.2\ \mathrm{s}^{-1}$ and $\lambda_{\mathrm{sys}}=2.8\ \mathrm{s}^{-1}$ yield $S(t)=e^{-4t}$ and $P(\text{sys wins})=2.8/4=\mathbf{0.7}$. Across a <code>250 ms</code> observation window, silence survival is $S(0.25)=e^{-1}\approx\mathbf{0.3679}$ and system takeover probability is $0.7(1-e^{-1})\approx\mathbf{0.4425}$.</p>
-<figure id="fig-86" class="book-figure"><a class="figure-original" href="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" title="Open full-size figure"><img loading="lazy" alt="Fig 86 G/G/1 Kingman heavy-traffic tail latency divergence and four-state turn-taking CTMC probability evolution" src="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" /></a><figcaption>Fig 86 G/G/1 Kingman heavy-traffic tail latency divergence and four-state turn-taking CTMC probability evolution</figcaption></figure>
+<figure id="fig-86" class="book-figure"><a class="figure-original" href="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" title="Open full-size figure"><img loading="lazy" alt="Figure 86: G/G/1 Kingman heavy-traffic tail latency divergence and four-state turn-taking CTMC probability evolution" src="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" /></a><figcaption>Figure 86: G/G/1 Kingman heavy-traffic tail latency divergence and four-state turn-taking CTMC probability evolution</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-86">Fig. 86</a></strong>: Left <code>(a)</code> marks the avalanche region above $\rho_{\mathrm{util}}>0.80$ (<code>19.0×</code> jump from <code>0.50</code> to <code>0.95</code>) and the halving gain of deterministic M/D/1. Right <code>(b)</code> overlays four-state cyclic CTMC trajectories (solid) with pre-departure silence survival (dashed).</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Extension: Non-homogeneous Weibull pause hazard and Fenton–Wilkinson tail convolution (Eqs. 23-51–23-52)</summary>
@@ -959,7 +959,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-87" class="book-figure"><a class="figure-original" href="../figures_en/fig87_appc_hessian_quant_sensitivity.png" title="Open full-size figure"><img loading="lazy" alt="Fig 87 Per-subsystem Hessian sensitivity KKT optimal bit allocation and heavy-tailed outlier activation SQNR cliff" src="../figures_en/fig87_appc_hessian_quant_sensitivity.png" /></a><figcaption>Fig 87 Per-subsystem Hessian sensitivity KKT optimal bit allocation and heavy-tailed outlier activation SQNR cliff</figcaption></figure>
+<figure id="fig-87" class="book-figure"><a class="figure-original" href="../figures_en/fig87_appc_hessian_quant_sensitivity.png" title="Open full-size figure"><img loading="lazy" alt="Figure 87: Per-subsystem Hessian sensitivity KKT optimal bit allocation and heavy-tailed outlier activation SQNR cliff" src="../figures_en/fig87_appc_hessian_quant_sensitivity.png" /></a><figcaption>Figure 87: Per-subsystem Hessian sensitivity KKT optimal bit allocation and heavy-tailed outlier activation SQNR cliff</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-87">Fig. 87</a></strong>: Left <code>(a)</code> trims the LLM backbone slightly (<code>6.0b</code> to <code>5.89b</code>) to fund <code>7.89b</code> on the encoder and <code>11.89b</code> on the vocoder tail, slashing second-order loss by <code>20.4×</code>. Right <code>(b)</code> compares equal-variance Gaussian activations (kurtosis <code>2.98</code>) against heavy-tailed mixture activations (kurtosis <code>34.14</code>), where 4-bit SQNR falls from <code>16.13 dB</code> to <code>4.90 dB</code> (<strong><code>11.23 dB</code></strong> drop).</p>
 <p><a id="sec-23-6-4"></a></p>
 <h3 id="sec-23-6-2">23.6.2 SmoothQuant Equivalent Outlier Channel Smoothing</h3>
@@ -994,7 +994,7 @@ $$</p>
 <hr />
 <h2 id="sec-23-7">23.7 Gate-3 Mathematical Unification &amp; Zero-GPU Verification Summary</h2>
 <p>Dozens of equations across this monograph converge onto three unified pillars. First, energy and phase conservation govern time-frequency and spherical-harmonic space (Gates 1A/1B + §23.4). Second, quantization, mutual-information bounds, and optimal transport anchor information bottlenecks (Gates 2a/2b + §23.2–§23.3). Third, online variance control, stochastic turn dynamics, and second-order curvature allocation govern post-training and serving (§23.1, §23.5–§23.6).</p>
-<figure id="fig-142" class="book-figure"><a class="figure-original" href="../figures_en/fig142_concept_gate3_math_unification.png" title="Open full-size figure"><img loading="lazy" alt="Fig 142 Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters" src="../figures_en/fig142_concept_gate3_math_unification.png" /></a><figcaption>Fig 142 Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters</figcaption></figure>
+<figure id="fig-142" class="book-figure"><a class="figure-original" href="../figures_en/fig142_concept_gate3_math_unification.png" title="Open full-size figure"><img loading="lazy" alt="Figure 142: Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters" src="../figures_en/fig142_concept_gate3_math_unification.png" /></a><figcaption>Figure 142: Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-142">Fig. 142</a></strong>: The base row lists the four foundational gates (<code>1A</code>, <code>1B</code>, <code>2a</code>, <code>2b</code>). The middle row links all six Gate-3 toolboxes (§23.1–§23.6) directly to their home chapters and four frontier extensions, with dashed lines marking queueing tail-latency reuse in streaming serving (Ch 14). Run <code>.venv/bin/python -m codes.chapters.appendix_c.verify_gate3</code> from the repository root to verify all six modules in <code>0.08 s</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Proof Module &amp; Self-Check / Core Theorems Verified)"><table>
 <thead>
@@ -1096,7 +1096,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="22_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

@@ -14,7 +14,7 @@
 
 When translating equations into production code, the costliest bugs stem from **FP16 overflow, silence log underflow, scale mismatch, axis scrambling, sign flips, and evaluation drift**. Each drill below contrasts the broken baseline against the canonical fix and is deterministically verified by [`verify_appendix_a.py`](../codes/chapters/appendix_a/verify_appendix_a.py).
 
-![Fig. 83 Error Magnitude Comparison Across 15 Recurring Audio and Omni Numerical/Convention Traps](../figures_en/fig83_appa_numerical_traps_error.png)
+![Figure 83: Error Magnitude Comparison Across 15 Recurring Audio and Omni Numerical/Convention Traps](../figures_en/fig83_appa_numerical_traps_error.png)
 
 **Three-Step Guide to Fig. 83**:
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -597,11 +597,22 @@ window.MathJax = {
 </tbody>
 </table></div>
 </details>
+<hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Early Fusion vs. Dual-Brain Decoupling &amp; Voice-Tax Control</strong>: One shared vocabulary pits text against dense audio gradients and degrades coding or math reasoning. Thinker–Talker decoupling uses <code>detach()</code> to keep text reasoning tax-free and unlock heterogeneous quantization, provided interrupted speech writes back the client's played prefix.</li>
+<li><strong>Codebook Scheduling Sets First-Packet Lag &amp; 3D TMRoPE Locks Time</strong>: Linear delay across $Q=8$ codebooks stretches first-frame wait to <code>640 ms</code>, whereas RQ-Transformer or <code>5L</code> MTP cuts it back to <code>160–234 ms</code>. Round-robin <code>80 ms</code> TMRoPE locks <code>1:1</code> with <code>12.5 Hz</code> audio frames and stretches temporal reach past <code>47</code> minutes.</li>
+<li><strong>Total Parameters Set VRAM &amp; Hybrid Recurrence Tames Long Contexts</strong>: MoE memory depends on total parameters rather than active ones, and high concurrency drives expert union bandwidth toward dense reads. A <code>3:1</code> Gated DeltaNet cuts video-audio KV cache by <code>75%</code>, while quantization must match GPU architecture (<code>BF16</code> or Marlin <code>W4A16/W8A16</code> on <code>sm_80</code>, avoiding native FP8).</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: You now hold the complete unified omni backbone across multi-stream scheduling, 3D wall clocks, and long-context memory budgets. Feeding audio into a unified brain is only half the problem; move to <strong><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, Paralinguistic Emotion &amp; Acoustic Reasoning</a></strong> to confront order-erasing pooling, literal-text sarcasm hijacking, and inverted scaling in ungrounded audio chains of thought.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex05_tts-speech-generation.html">← Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="ex07_audio-understanding-reasoning.html">Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

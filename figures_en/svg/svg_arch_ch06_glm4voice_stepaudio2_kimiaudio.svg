@@ -38,7 +38,7 @@
   <rect x="33" y="152" width="239.25" height="5" fill="#E6F4F5"/>
   <line x1="33" y1="157" x2="272.25" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
   <text x="152.62" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="152.62" dy="0">Whisper Mid Single-VQ</tspan></text>
-  <text x="40" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">12.5 Hz | 16,384 vocab, ultra-low 175</tspan><tspan x="40" dy="14.07">bps</tspan></text>
+  <text x="40" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">12.5 Hz | 16,384 vocab, ultra-low</tspan><tspan x="40" dy="14.07">175 bps</tspan></text>
   <rect x="32" y="222" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
   <rect x="33" y="223" width="239.25" height="23" fill="#F0EEF9" rx="5"/>
   <rect x="33" y="241" width="239.25" height="5" fill="#F0EEF9"/>

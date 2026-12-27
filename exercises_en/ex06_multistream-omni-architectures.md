@@ -572,3 +572,15 @@ An ed-tech and smart-hardware team must ship two live audiovisual interaction pr
 | **5. High-Concurrency & Fallback Governance** | `10` | Accounts for MoE union-of-experts bandwidth saturation $1 - (1 - k/E)^B$ at high concurrency $B$, plus an open self-hosted fallback plan against closed-API outages or data-residency limits. |
 
 </details>
+
+---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Early Fusion vs. Dual-Brain Decoupling & Voice-Tax Control**: One shared vocabulary pits text against dense audio gradients and degrades coding or math reasoning. Thinker–Talker decoupling uses `detach()` to keep text reasoning tax-free and unlock heterogeneous quantization, provided interrupted speech writes back the client's played prefix.
+> 2. **Codebook Scheduling Sets First-Packet Lag & 3D TMRoPE Locks Time**: Linear delay across $Q=8$ codebooks stretches first-frame wait to `640 ms`, whereas RQ-Transformer or `5L` MTP cuts it back to `160–234 ms`. Round-robin `80 ms` TMRoPE locks `1:1` with `12.5 Hz` audio frames and stretches temporal reach past `47` minutes.
+> 3. **Total Parameters Set VRAM & Hybrid Recurrence Tames Long Contexts**: MoE memory depends on total parameters rather than active ones, and high concurrency drives expert union bandwidth toward dense reads. A `3:1` Gated DeltaNet cuts video-audio KV cache by `75%`, while quantization must match GPU architecture (`BF16` or Marlin `W4A16/W8A16` on `sm_80`, avoiding native FP8).
+>
+> **Next Chapter Navigation**: You now hold the complete unified omni backbone across multi-stream scheduling, 3D wall clocks, and long-context memory budgets. Feeding audio into a unified brain is only half the problem; move to **[Chapter 7: General Audio Understanding, Paralinguistic Emotion & Acoustic Reasoning](../chapters_en/07_audio-understanding-reasoning.md)** to confront order-erasing pooling, literal-text sarcasm hijacking, and inverted scaling in ungrounded audio chains of thought.
+
+---

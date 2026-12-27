@@ -234,7 +234,7 @@ _OPEN_BRACKETS_ARCH = set("（([【《「『")
 _TRAILING_PUNCT_ARCH_RE = re.compile(r"[，。、；：！？）】》」』.,;:!?)\s]+$")
 _HAN_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 _NUM_UNIT_TOKEN_RE = re.compile(
-    r"[(\[~<≤≥]{0,2}\d+(?:[.,\-–]\d+)?\s*(?:kHz|Hz|ms|kbps|GiB|MiB|fps|tok/s|%|(?:B|M)(?![A-Za-z0-9_]))\)?"
+    r"[(\[~<≤≥]{0,2}\d+(?:[.,\-–]\d+)?\s*(?:kHz|Hz|ms|kbps|bps|GiB|MiB|fps|FPS|tok/s|min|b/fr|bit/帧|层|%|(?:B|M)(?![A-Za-z0-9_]))\)?"
 )
 
 
@@ -387,7 +387,7 @@ def wrap_text_lang(
             if estimate_text_width(_strip_math_markup(cand), font_size, mono=mono, bold=bold, safety=safety) <= effective_max:
                 cur = cand
             else:
-                if cur and tok in _NO_BREAK_START_ARCH:
+                if cur and (tok in _NO_BREAK_START_ARCH or (tok and tok[0] in _NO_BREAK_START_ARCH)):
                     cur = cand
                     continue
                 if cur:
@@ -401,18 +401,53 @@ def wrap_text_lang(
                         cur = "" if tok == " " else tok
                 else:
                     cur = "" if tok == " " else tok
-                # Hard-split an extra-long unbroken token (e.g. long URL/identifier)
+                # Hard-split an extra-long unbroken token (e.g. long URL/tensor shape)
                 while (
                     estimate_text_width(_strip_math_markup(cur), font_size, mono=mono, bold=bold, safety=safety)
                     > effective_max
                     and len(cur) > 4
                 ):
                     est = estimate_text_width(_strip_math_markup(cur), font_size, mono=mono, bold=bold, safety=safety)
-                    cut = max(3, int(len(cur) * effective_max / est))
+                    cut = max(3, min(len(cur) - 1, int(len(cur) * effective_max / est)))
+                    # Prefer breaking cleanly right after a delimiter (comma/slash/hyphen) when available
+                    delim_cut = -1
+                    for sep in (",", "/", "-", "·"):
+                        pos_sep = cur.rfind(sep, 3, cut + 1)
+                        if pos_sep >= 3 and pos_sep + 1 < len(cur):
+                            delim_cut = max(delim_cut, pos_sep + 1)
+                    if delim_cut >= 3:
+                        cut = delim_cut
+                    # Never leave a closing bracket or forbidden line-start punctuation at the start of the next line
+                    while cut > 3 and cut < len(cur) and cur[cut] in _NO_BREAK_START_ARCH:
+                        cut -= 1
+                    if cut < len(cur) and cur[cut] in _NO_BREAK_START_ARCH:
+                        # Token cannot be split without stranding a closing bracket; keep intact
+                        break
                     para_lines.append(cur[:cut])
                     cur = cur[cut:]
         if cur:
             para_lines.append(cur.rstrip())
+        # Safety pass: never leave a line starting with a stray closing parenthesis/bracket
+        if len(para_lines) >= 2:
+            fixed_lines: list[str] = [para_lines[0]]
+            for ln in para_lines[1:]:
+                stripped_ln = ln.lstrip()
+                if stripped_ln and stripped_ln[0] in {")", "）"}:
+                    prev_ln = fixed_lines[-1]
+                    # Prefer pulling the trailing comma/space-separated segment from prev_ln onto ln
+                    split_idx = max(prev_ln.rfind(","), prev_ln.rfind(" "), prev_ln.rfind("/"))
+                    if split_idx >= 2 and split_idx < len(prev_ln) - 1:
+                        moved = prev_ln[split_idx + 1 :]
+                        fixed_lines[-1] = prev_ln[: split_idx + 1].rstrip()
+                        fixed_lines.append(moved + stripped_ln)
+                    else:
+                        fixed_lines[-1] = prev_ln.rstrip() + stripped_ln[0]
+                        rest = stripped_ln[1:].lstrip()
+                        if rest:
+                            fixed_lines.append(rest)
+                else:
+                    fixed_lines.append(ln)
+            para_lines = fixed_lines
         if lang == "zh" or _HAN_CHAR_RE.search(raw_para):
             para_lines = _fix_zh_orphan_last_line(
                 para_lines,
@@ -1406,6 +1441,7 @@ class SubsystemGroup:
     pad_x: float = 10.0
     pad_top: float = 26.0
     pad_bottom: float = 10.0
+    title_align: Literal["left", "center", "right"] = "left"
 
 
 @dataclass
@@ -1704,6 +1740,7 @@ class ArchBlockDiagram:
 
         # 1) Draw SubsystemGroup containers behind nodes & arrows
         group_rects: list[tuple[float, float, float, float]] = []
+        group_pill_obstacles: list[tuple[float, float, float, float]] = []
         for g in self.groups:
             rects = [pos[nid] for nid in g.node_ids if nid in pos]
             if not rects:
@@ -1724,11 +1761,24 @@ class ArchBlockDiagram:
                 rx=9.0,
                 dash="6,3.5" if g.dashed else "",
             )
-            # Corner title pill
+            # Corner / aligned title pill
             g_title = pick_text(g.title, lang)
-            gt_w = measure_text(g_title, lang, font_size=10.2, bold=True) + 14.0
-            canvas.rect(gx1 + 8.0, gy1 + 5.0, min(gt_w, gx2 - gx1 - 16.0), 17.5, fill=st["header_bg"], stroke="none", rx=4.0)
-            canvas.text(gx1 + 15.0, gy1 + 13.8, g_title, size=10.2, fill=st["text"], weight=700, anchor="start")
+            gt_w = min(measure_text(g_title, lang, font_size=10.2, bold=True) + 14.0, gx2 - gx1 - 16.0)
+            if g.title_align == "right":
+                right_limit = gx2 - 8.0
+                if g.badge:
+                    badge_w = measure_text(g.badge, lang, font_size=9.5, mono=True, bold=True) + 20.0
+                    right_limit -= badge_w
+                pill_x = max(gx1 + 8.0, right_limit - gt_w)
+            elif g.title_align == "center":
+                pill_x = max(gx1 + 8.0, min(gx2 - 8.0 - gt_w, (gx1 + gx2 - gt_w) / 2.0))
+            else:
+                pill_x = gx1 + 8.0
+            pill_y = gy1 + 5.0
+            pill_h = 17.5
+            canvas.rect(pill_x, pill_y, gt_w, pill_h, fill=st["header_bg"], stroke="none", rx=4.0)
+            canvas.text(pill_x + 7.0, pill_y + 8.8, g_title, size=10.2, fill=st["text"], weight=700, anchor="start")
+            group_pill_obstacles.append((pill_x, pill_y, pill_x + gt_w, pill_y + pill_h))
             if g.badge:
                 draw_arch_badge(canvas, gx2 - 8.0, gy1 + 13.8, g.badge, role=g.role, lang=lang, font_size=9.5, anchor="end")
             group_rects.append((gx1, gy1, gx2, gy2))
@@ -1862,7 +1912,7 @@ class ArchBlockDiagram:
         top_group_y = min((r[1] for r in group_rects), default=min_node_y)
         bot_group_y = max((r[3] for r in group_rects), default=max_node_y)
 
-        drawn_label_obs = list(node_obstacles)
+        drawn_label_obs = list(node_obstacles) + list(group_pill_obstacles)
         for e_idx, edge, sp, dp in resolved_ports:
             x1, y1 = port_coords[(e_idx, "src")]
             x2, y2 = port_coords[(e_idx, "dst")]
@@ -1997,6 +2047,7 @@ class ArchTopologyCompare:
         lane_gap: float = 14.0,
         col_gap: float = 16.0,
         link_gap_pad: float = 24.0,
+        header_w: float | None = None,
     ) -> None:
         self.title = title
         self.systems = list(systems)
@@ -2013,6 +2064,7 @@ class ArchTopologyCompare:
         self.lane_gap = float(lane_gap)
         self.col_gap = float(col_gap)
         self.link_gap_pad = float(link_gap_pad)
+        self.header_w = float(header_w) if header_w is not None else None
 
     def _effective_links(self, sys_obj: TopologySystem) -> list[CompareLink]:
         if sys_obj.links:
@@ -2119,7 +2171,17 @@ class ArchTopologyCompare:
         avail_w = self.width - 2.0 * self.pad_x
 
         has_right_summary = any(s.summary is not None for s in self.systems)
-        left_w = 178.0
+        if self.header_w is not None:
+            left_w = self.header_w
+        else:
+            max_badge_w = 0.0
+            for sys_obj in self.systems:
+                if sys_obj.highlight_badge:
+                    bw_both = measure_max_width(sys_obj.highlight_badge, font_size=9.5, mono=True, bold=True) + 12.0
+                    max_badge_w = max(max_badge_w, bw_both)
+            # Badge starts at pad_x + 14.0; keep >= 10 px clearance from vertical divider at pad_x + left_w
+            needed_left = (14.0 + max_badge_w + 10.0) if max_badge_w > 0.0 else 178.0
+            left_w = max(178.0, min(244.0, needed_left))
         right_w = 166.0 if has_right_summary else 0.0
         chain_pad_x = 14.0
         chain_x0 = self.pad_x + left_w + chain_pad_x

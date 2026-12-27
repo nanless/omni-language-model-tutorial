@@ -31,8 +31,8 @@
   <rect x="28" y="129.5" width="372.82" height="17.5" fill="#E2DDF4" rx="4"/>
   <text x="35" y="138.3" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干在线可验证强化学习闭环（verl-omni / GRPO-GSPO）</text>
   <rect x="20" y="290.6" width="1100" height="150.1" fill="#FFF9F0" rx="9" stroke="#B87314" stroke-width="1.25" stroke-dasharray="6,3.5"/>
-  <rect x="28" y="295.6" width="149.25" height="17.5" fill="#F8E5C5" rx="4"/>
-  <text x="35" y="304.4" font-size="10.2" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">三大音频原生特化路线</text>
+  <rect x="495.37" y="295.6" width="149.25" height="17.5" fill="#F8E5C5" rx="4"/>
+  <text x="502.37" y="304.4" font-size="10.2" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">三大音频原生特化路线</text>
   <rect x="30" y="146.5" width="204.17" height="122.1" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.45"/>
   <rect x="31" y="147.5" width="202.17" height="24" fill="#FAF8F3" rx="6"/>
   <rect x="31" y="165.5" width="202.17" height="6" fill="#FAF8F3"/>
@@ -111,9 +111,9 @@
   <path d="M 132.08 311.1 L 132.08 296.6 Q 132.08 290.6 138.08 290.6 L 406.64 290.6 Q 412.64 290.6 412.64 284.6 L 412.64 270.1" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
   <rect x="271.05" y="282.6" width="103.61" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
   <text x="322.86" y="290.6" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">离散 Token 直通</text>
-  <path d="M 552.79 311.1 L 552.79 296.6 Q 552.79 290.6 558.79 290.6 L 686.95 290.6 Q 692.95 290.6 692.95 284.6 L 692.95 270.1" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
-  <rect x="576.74" y="282.6" width="92.25" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="622.87" y="290.6" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">连续轨迹/速度</text>
+  <path d="M 693.29 311.1 L 693.29 290.6 L 692.95 290.6 L 692.95 270.1" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="647.17" y="292.85" width="92.25" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="693.29" y="300.85" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">连续轨迹/速度</text>
   <line x1="1002.81" y1="311.1" x2="1002.81" y2="270.1" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
   <rect x="962.99" y="282.6" width="79.65" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
   <text x="1002.81" y="290.6" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">窗/锚定门控</text>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="85764f0cbb67">
+<meta name="tutorial-source-digest" content="a81b374b0b6d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -603,11 +603,22 @@ window.MathJax = {
 </tbody>
 </table></div>
 </details>
+<hr />
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
+<ol>
+<li><strong>早融合 vs. 双脑解耦与语音税隔离</strong>：单一共享词表易引发文本与高频音频梯度争夺并拖累代码和数学推理；Thinker–Talker 双脑经 <code>detach()</code> 截断反向梯度，既守住纯文本推理零语音税，又允许主干与发声头分档异构量化，但打断时须按客户端实播时钟回写大脑上下文。</li>
+<li><strong>多码本排布决定首包延迟，3D TMRoPE 锁定物理时钟</strong>：线性延迟在 $Q=8$ 码本下会把首帧拖到 <code>640 ms</code>，改用 RQ-Transformer 或 <code>5L</code> MTP 同帧串行补齐可将首包压回 <code>160–234 ms</code>；交错 <code>80 ms</code> TMRoPE 既与 <code>12.5 Hz</code> 音频帧 <code>1:1</code> 锁相，又把时间波长延展至 <code>47</code> 分钟以上。</li>
+<li><strong>显存看总参、长窗靠混合线性注意力、量化按架构分流</strong>：MoE 显存由总参数而非活跃参数决定，高并发下专家并集激活会逼近全量带宽；<code>3:1</code> Gated DeltaNet 可直接削减 <code>75%</code> 长视频 KV 显存，选型须结合算力架构分流（<code>sm_80</code> 用 <code>BF16</code> 或 Marlin <code>W4A16/W8A16</code>，勿盲启原生 FP8）。</li>
+</ol>
+<p><strong>下一章阅读导航</strong>：到这里，统一全模态主干的多流调度、挂钟对齐与长窗显存账已全部闭环。把声音送进统一大脑只是起点，接下来进入 <strong><a href="07_audio-understanding-reasoning.html">第 7 章：通用音频理解、副语言情感、音频推理与可解释性</a></strong>，直面三大感知暗坑——全局池化抹杀事件先后顺序、文字先验劫持反讽判断，以及无锚定长思维链越想越偏的逆缩放陷阱。</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex05_tts-speech-generation.html">← 习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="ex07_audio-understanding-reasoning.html">习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
     </footer>
   </main>
   </div>

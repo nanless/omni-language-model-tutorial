@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -204,7 +204,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-22-1">22.1 Three Guided Tracks &amp; Unified CLI Command Card</h2>
-<p>Detailed week-by-week schedules for all 26 core documents live in Section 3 of <a href="00_overview.html">Overview &amp; Navigation</a> and <a href="../docs/learning-path.md"><code>docs/learning-path.md</code></a>. The card below distills them into <strong>three Guided Tracks</strong> so you can pick mandatory chapters and skip-able modules in one minute:</p>
+<p>Detailed week-by-week schedules for all 26 core documents live in Section 3 of <a href="00_overview.html">Overview &amp; Navigation</a> and <a href="../docs/learning-path-en.md"><code>docs/learning-path-en.md</code></a>. The card below distills them into <strong>three Guided Tracks</strong> so you can pick mandatory chapters and skip-able modules in one minute:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Guided Track / Target Reader)"><table>
 <thead>
 <tr>
@@ -348,7 +348,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-141" class="book-figure"><a class="figure-original" href="../figures_en/fig141_concept_six_layer_triage_map.png" title="Open full-size figure"><img loading="lazy" alt="Fig 141 Six-layer full-stack speech and omni voice-agent fault triage topology" src="../figures_en/fig141_concept_six_layer_triage_map.png" /></a><figcaption>Fig 141 Six-layer full-stack speech and omni voice-agent fault triage topology</figcaption></figure>
+<figure id="fig-141" class="book-figure"><a class="figure-original" href="../figures_en/fig141_concept_six_layer_triage_map.png" title="Open full-size figure"><img loading="lazy" alt="Figure 141: Six-layer full-stack speech and omni voice-agent fault triage topology" src="../figures_en/fig141_concept_six_layer_triage_map.png" /></a><figcaption>Figure 141: Six-layer full-stack speech and omni voice-agent fault triage topology</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-141">Fig. 141</a> (Z-shaped six-layer flowchart)</strong>: Walk the physical signal chain left to right, advancing only when each layer's <strong><code>Probe OK?</code></strong> diamond takes the green <code>Pass</code> branch and stopping immediately on red <code>Fail</code>. Follow the Z-path across the top row (<code>L1 Capture &amp; AEC → L2 Front-End &amp; Codec → L3 Backbone &amp; TMRoPE</code>) and bottom row (<code>L4 Forgetting &amp; RL → L5 Full-Duplex FSM → L6 Serving &amp; Quantization</code>). <a class="fig-ref" href="#fig-141">Fig. 141</a>, <a class="fig-ref" href="#fig-84">Fig. 84</a>(a), <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, and §22.3.2 share identical <code>L1–L6</code> layer names.</p>
 <h3 id="sec-22-3-1">22.3.1 Core Quantitative Triage Equations (Synced with Ch 18/19)</h3>
 <p>These eight equations define the numeric gates inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>:</p>
@@ -382,7 +382,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <p><strong>(8) Layer 6 commercial API vs. self-hosted GPU monthly break-even volume</strong>:</p>
 <p id="eq-22-8" class="equation-anchor">$$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\mathrm{min/month}) \tag{22-8}$$</p>
 <p>where $F_{\mathrm{mo}}$ is monthly fixed GPU depreciation and MLOps payroll, and $c_{\mathrm{api}},c_{\mathrm{self}}$ are commercial API and self-hosted marginal per-minute costs (e.g., $18{,}000/(0.045-0.005)=450{,}000\ \mathrm{min/month}$).</p>
-<figure id="fig-84" class="book-figure"><a class="figure-original" href="../figures_en/fig84_appb_fault_triage_latency_budget.png" title="Open full-size figure"><img loading="lazy" alt="Fig 84 Six-layer voice-agent fault attribution latency budget and variance decomposition" src="../figures_en/fig84_appb_fault_triage_latency_budget.png" /></a><figcaption>Fig 84 Six-layer voice-agent fault attribution latency budget and variance decomposition</figcaption></figure>
+<figure id="fig-84" class="book-figure"><a class="figure-original" href="../figures_en/fig84_appb_fault_triage_latency_budget.png" title="Open full-size figure"><img loading="lazy" alt="Figure 84: Six-layer voice-agent fault attribution latency budget and variance decomposition" src="../figures_en/fig84_appb_fault_triage_latency_budget.png" /></a><figcaption>Figure 84: Six-layer voice-agent fault attribution latency budget and variance decomposition</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-84">Fig. 84</a></strong>: Start with heatmap <code>(a)</code> to isolate the upstream layer ("self-barge-in echo" scores <code>0.95</code> at <code>L1</code> vs. <code>0.75</code> at <code>L5</code>, so fix echo before tuning FSM thresholds). Next, read the rust-red cascade bar in <code>(b)</code> (<code>82.5%</code> of total variance comes from LLM first-chunk and silence VAD). Finally, avoid misreading the teal <code>72.8%</code> bar: full-duplex compresses $p95$ down to <code>363.3 ms</code> and shrinks total variance by over an order of magnitude, leaving unchanged network jitter as the largest residual share.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Book V2V Benchmark Scenario / Chapters &amp; Experiments)"><table>
 <thead>
@@ -750,7 +750,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

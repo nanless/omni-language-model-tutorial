@@ -1912,7 +1912,7 @@
     "三人同框主动说话人检测（ASD）聚焦与双唇音 /p,b,m/ 同视素坍缩": "Three-Speaker Active Speaker Detection (ASD) Focus and Bilabial /p, b, m/ Viseme Collapse",
     "音唇同步可大幅压缩多人归属不确定度，而镜头看不见口腔内声带与软腭，极低信噪比下仍需声学与阵列方向角协同消歧。": "Audio-lip sync sharply narrows multi-speaker attribution, but cameras cannot see vocal folds or the velum—extreme low SNR still needs acoustic and array DOA cues.",
     "ZOH 跨速率相位抖动账本": "ZOH Cross-Rate Phase-Jitter Ledger",
-    "安全红线：15 cm 净空下纯机械制动仅需 2.45 cm，端侧直通（65 ms）4.73 cm 稳停并留足 10.27 cm 裕度，云端动作块队列（885 ms）将滑行 33.43 cm 撞穿红线。": "Safety redline: within 15 cm clearance, mechanical braking takes 2.45 cm and on-device direct stop (65 ms) halts at 4.73 cm (10.27 cm margin), while cloud action-chunk queuing (885 ms) coasts 33.43 cm past the limit.",
+    "安全红线：15 cm 净空下纯机械制动仅需 2.45 cm，端侧直通（65 ms）4.73 cm 稳停并留足 10.27 cm 裕度，云端动作块队列（885 ms）将滑行 33.43 cm 撞穿红线。": "Safety redline: within 15 cm clearance, mechanical braking takes 2.45 cm and on-device direct stop (65 ms) halts at 4.73 cm (10.27 cm margin),\nwhile cloud action-chunk queuing (885 ms) coasts 33.43 cm past the limit.",
     "语音急停三阶段与制动公式": "Voice E-Stop: 3 Phases & Braking Formula",
     "跨速率非整数倍重采样相位抖动与具身机械臂语音急停安全净空轨迹": "Non-Integer Cross-Rate Resampling Phase Jitter and Embodied Robot Arm Voice E-Stop Clearance",
     "临床与伦理边界：皮层内微电极以单神经元分辨率实现了 10 ms 帧级语调合成与无声内心言语解码，神经密码词门控为可控交互划定了关键隐私边界。": "Clinical & ethical boundary: intracortical microelectrodes achieve single-neuron 10 ms prosodic synthesis and silent inner-speech decoding, while neural passphrases enforce an essential privacy gate.",

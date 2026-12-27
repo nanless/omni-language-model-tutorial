@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="85764f0cbb67">
+<meta name="tutorial-source-digest" content="a81b374b0b6d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -503,11 +503,21 @@ window.MathJax = {
 </table></div>
 </details>
 <hr />
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
+<ol>
+<li><strong>保序高帧率编码是事件计数与定位的底线</strong>：全局时间均值池化会把 $A \to B$ 与 $B \to A$ 压成完全相同的向量（式 <code>7-4</code>），低帧率也会漏掉短促脉冲；生产理解管线须保留 <code>&gt;= 12.5 Hz</code> 保序帧序列，并在细粒度时间定位时按需调用高频 <code>replay_segment</code> 复听放大。</li>
+<li><strong>副语言反讽必须压住纯文本先验</strong>：当文字字面极性与声学语调相悖时，过高的文本融合权重 $\alpha$ 会直接翻转语义判定（式 <code>7-6</code>）；须配合说话人归一化、双粒度副语言特征与同句反讽对回归，并同报 WA、UA 与 Macro-F1 防止类别不平衡掩盖漏检。</li>
+<li><strong>长音频思维链须锚定声学证据，且安全转向须正交投影</strong>：无锚定的长 <code>&lt;think&gt;</code> 链会不断稀释音频注意力并触发越想越错的逆缩放（式 <code>7-7</code>–<code>7-8</code>），须配合音频回看锚点维持下界；基于 AudioSAE 或表征转向抑制幻觉时，须把拒绝向量投影到良性子空间正交补（式 <code>7-13</code>）并严守干预强度上限，避免误伤正常语音识别。</li>
+</ol>
+<p><strong>下一章阅读导航</strong>：至此，从宽带声景理解、副语言反讽到声学推理与机理转向的“听懂世界”主线已完整闭合。理解之后自然迈向创造——接下来进入 <strong><a href="08_music-sfx-av-generation.html">第 8 章：音乐生成、音效合成与统一音视频联合生成</a></strong>，把本章的 CLAP 语义对齐与帧率边界直接化作生成模型的重排器与质量标尺，拆解 DiT 如何合成多轨音乐、空间音效与毫秒锁相音视频。</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex06_multistream-omni-architectures.html">← 习题册 · 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="ex08_music-sfx-av-generation.html">习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
     </footer>
   </main>
   </div>

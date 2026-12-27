@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="85764f0cbb67">
+<meta name="tutorial-source-digest" content="a81b374b0b6d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -451,11 +451,22 @@ window.MathJax = {
 </tbody>
 </table></div>
 </details>
+<hr />
+<blockquote>
+<p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
+<ol>
+<li><strong>解码架构与静音幻觉护栏</strong>：CTC 须按合并边际和做前缀束搜索防贪心空串塌缩（式 <code>4-2</code>），RNN-T / TDT 须限单帧最大吐字与最大跳步；未门控 AED 与 LLM-ASR 在长静音下注意力失锚，须靠神经 VAD、关闭噪声续写及正交补投影（式 <code>4-8</code>）压制复读幻觉。</li>
+<li><strong>后 ASR 文本层与热词防偏置</strong>：流式上屏靠最长公共前缀 <code>LCP</code> 冻结稳定词根消除闪烁（式 <code>4-9</code>），数字改写须严格区分 <code>REQUIRE-ITN</code> 与 <code>FORBID-ITN</code> 避免误伤习惯用语；热词偏置应采用前缀树回滚或检索召回，不可往 Prompt 硬塞数百条热词。</li>
+<li><strong>同传延迟与重叠说话人评测底线</strong>：同传延迟改用抗作弊的 <code>LAAL</code> 与语义 <code>BLASER 2.0</code>，并通过 <code>AlignAtt</code> / <code>EMMA</code> 解决 SOV 句尾动词盲区；多人重叠场景下须弃用单人聚类并升级为幂集日志、带时间容差的 <code>tcpWER</code> 与中英 <code>MER</code>，目标提取须混入目标静默负样本杜绝闭嘴过提取。</li>
+</ol>
+<p><strong>下一章阅读导航</strong>：至此，单流“怎么听”的识别、后处理、同传与目标提纯链路已全部打通。听写是将多变声波归约到唯一文字的多对一问题，接下来进入 <strong><a href="05_tts-speech-generation.html">第 5 章：语音合成、零样本克隆、流匹配与对话式发声</a></strong>，翻转方向直面一对多发声逆问题——只凭 3 秒参考音，用自回归离散流与直线流匹配稳定生成低延迟、自然且不卡带的人声。</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex03_neural-codecs-tokenizers.html">← 习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="ex05_tts-speech-generation.html">习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>85764f0cbb67</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
     </footer>
   </main>
   </div>

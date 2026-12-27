@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 528.1" width="1140" height="528.1" role="img" aria-label="Three Neural Codec Lineages: EnCodec/DAC, S3/X-Codec 2.0, and Voxtral Codec">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 542.1" width="1140" height="542.1" role="img" aria-label="Three Neural Codec Lineages: EnCodec/DAC, S3/X-Codec 2.0, and Voxtral Codec">
   <title>Three Neural Codec Lineages: EnCodec/DAC, S3/X-Codec 2.0, and Voxtral Codec</title>
   <desc>Plain guide: From multi-level RVQ (harder for LMs) to semantic single-stream FSQ and hybrid 1-sem-VQ + 36D unpacked-FSQ designs</desc>
   <defs>
@@ -22,131 +22,131 @@
     <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
     <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="526.6" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="540.6" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
   <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Three Neural Codec Lineages: EnCodec/DAC, S3/X-Codec 2.0, and Voxtral Codec</tspan></text>
   <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Plain guide: From multi-level RVQ (harder for LMs) to semantic single-stream FSQ and hybrid 1-sem-VQ + 36D unpacked-FSQ designs</tspan></text>
   <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
-  <rect x="20" y="74.5" width="1100" height="91" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="75.5" width="178" height="89" fill="#F2FAFB" rx="6.5"/>
-  <rect x="20" y="74.5" width="5" height="91" fill="#2A7B88" rx="2.5"/>
-  <line x1="198" y1="75.5" x2="198" y2="164.5" stroke="#8BC5CB" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1100" height="105" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="75.5" width="210.13" height="103" fill="#F2FAFB" rx="6.5"/>
+  <rect x="20" y="74.5" width="5" height="105" fill="#2A7B88" rx="2.5"/>
+  <line x1="230.13" y1="75.5" x2="230.13" y2="178.5" stroke="#8BC5CB" stroke-width="1"/>
   <text x="34" y="94.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Gen 1 · Acoustic RVQ</tspan></text>
   <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">EnCodec / DAC Residual</tspan></text>
-  <rect x="34" y="142" width="176.38" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
-  <text x="122.19" y="150.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">50-86 Hz · 8-9cb · 4-7.8k</text>
-  <rect x="212" y="86.5" width="167.19" height="67" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="87.5" width="165.19" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="105.5" width="165.19" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="110.5" x2="378.19" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="295.6" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="295.6" dy="0">SEANet Conv + Snake</tspan></text>
-  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">EnCodec 24k/75Hz causal;</tspan><tspan x="219.5" dy="14.07">DAC Snake + L2-sphere</tspan></text>
-  <rect x="497.19" y="86.5" width="167.19" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="498.19" y="87.5" width="165.19" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="498.19" y="105.5" width="165.19" height="5" fill="#F0EEF9"/>
-  <line x1="498.19" y1="110.5" x2="663.39" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="580.79" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="580.79" dy="0">8-9 lvl RVQ + Drop</tspan></text>
-  <text x="504.69" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="504.69" dy="0">Residual r_q = r</tspan><tspan dy="2.62" font-size="75%">q-1</tspan><tspan dy="-2.62">-q_q;</tspan><tspan x="504.69" dy="14.07">V=1024/cb, GAN loss</tspan></text>
-  <rect x="758.81" y="86.5" width="167.19" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
-  <rect x="759.81" y="87.5" width="165.19" height="23" fill="#FDF3E2" rx="5"/>
-  <rect x="759.81" y="105.5" width="165.19" height="5" fill="#FDF3E2"/>
-  <line x1="759.81" y1="110.5" x2="925" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="842.4" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="842.4" dy="0">High-Fidelity Decode</tspan></text>
-  <text x="766.31" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="766.31" dy="0">(B,Q,T) int32 cb-first;</tspan><tspan x="766.31" dy="14.07">DAC 4k PESQ 2.72 / 44k</tspan></text>
-  <line x1="380.19" y1="120" x2="495.19" y2="120" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="384.71" y="105.22" width="105.97" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="437.69" y="114.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="437.69" dy="0">(B,50-86,512)</tspan><tspan x="437.69" dy="11.78">fp32</tspan></text>
-  <line x1="665.39" y1="120" x2="756.81" y2="120" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <rect x="670.89" y="112" width="80.42" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="711.1" y="120" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Hard for LM</text>
-  <line x1="954" y1="82.5" x2="954" y2="157.5" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="98.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">LM trade-off: 8-9</tspan><tspan x="964" dy="14.49">streams need delay/RQ</tspan><tspan x="964" dy="14.49">heads; 1 kbps drops</tspan><tspan x="964" dy="14.49">PESQ to 1.13.</tspan></text>
-  <rect x="20" y="175.5" width="1100" height="105" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="176.5" width="178" height="103" fill="#F8F7FC" rx="6.5"/>
-  <rect x="20" y="175.5" width="5" height="105" fill="#5B4B9E" rx="2.5"/>
-  <line x1="198" y1="176.5" x2="198" y2="279.5" stroke="#B9B0DE" stroke-width="1"/>
-  <text x="34" y="195.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Gen 2 · Semantic FSQ</tspan></text>
-  <text x="34" y="210.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">S3 / X-Codec 2.0</tspan></text>
-  <rect x="34" y="257" width="154.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
-  <text x="111.35" y="265.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25-50 Hz · 1-cb · 0.8k</text>
-  <rect x="212" y="187.5" width="168.52" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
-  <rect x="213" y="188.5" width="166.52" height="23" fill="#E6F4F5" rx="5"/>
-  <rect x="213" y="206.5" width="166.52" height="5" fill="#E6F4F5"/>
-  <line x1="213" y1="211.5" x2="379.52" y2="211.5" stroke="#8BC5CB" stroke-width="0.85"/>
-  <text x="296.26" y="200" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296.26" dy="0">ASR / WavLM Guided</tspan></text>
-  <text x="219.5" y="222.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">S3: ASR sem 25/50Hz;</tspan><tspan x="219.5" dy="14.07">X-Codec 2.0: WavLM+ac</tspan></text>
-  <rect x="470.97" y="187.5" width="168.52" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="471.97" y="188.5" width="166.52" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="471.97" y="206.5" width="166.52" height="5" fill="#F0EEF9"/>
-  <line x1="471.97" y1="211.5" x2="638.48" y2="211.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="555.23" y="200" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="555.23" dy="0">Single-Codebook FSQ</tspan></text>
-  <text x="478.47" y="222.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="478.47" dy="0">[4]^8 grid V=65,536; 16</tspan><tspan x="478.47" dy="14.07">b/fr, 0 dead codes</tspan></text>
-  <rect x="757.48" y="187.5" width="168.52" height="81" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="758.48" y="188.5" width="166.52" height="23" fill="#E7F4EE" rx="5"/>
-  <rect x="758.48" y="206.5" width="166.52" height="5" fill="#E7F4EE"/>
-  <line x1="758.48" y1="211.5" x2="925" y2="211.5" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="841.74" y="200" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="841.74" dy="0">Flat 1-Stream -&gt; LLM</tspan></text>
-  <text x="764.98" y="222.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="764.98" dy="0">(B,T,1) int32 drop-in;</tspan><tspan x="764.98" dy="14.07">0.80k, PESQ 2.43 / WER</tspan><tspan x="764.98" dy="14.07">2.47%</tspan></text>
-  <line x1="381.52" y1="228" x2="468.97" y2="228" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="387.02" y="220" width="76.45" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="425.24" y="228" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sem Anchor</text>
-  <line x1="640.48" y1="228" x2="755.48" y2="228" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="652.23" y="213.22" width="91.51" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="697.98" y="222.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="697.98" dy="0">(B,25-50,1)</tspan><tspan x="697.98" dy="11.78">int32</tspan></text>
-  <line x1="954" y1="183.5" x2="954" y2="272.5" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="213.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Easiest drop-in for text</tspan><tspan x="964" dy="14.49">LMs; 50 Hz runs long and</tspan><tspan x="964" dy="14.49">mostly offline.</tspan></text>
-  <rect x="20" y="290.5" width="1100" height="118.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
-  <rect x="21" y="291.5" width="178" height="116.4" fill="#F3FAF6" rx="6.5"/>
-  <rect x="20" y="290.5" width="5" height="118.4" fill="#1F6F4A" rx="2.5"/>
-  <line x1="198" y1="291.5" x2="198" y2="407.9" stroke="#92CCB1" stroke-width="1"/>
-  <text x="34" y="310.5" font-size="12" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Gen 3 · Hybrid</tspan><tspan x="34" dy="15.84">VQ+FSQ</tspan></text>
-  <text x="34" y="341.59" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Voxtral Dual-Branch</tspan></text>
-  <rect x="34" y="385.4" width="176.38" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
-  <text x="122.19" y="393.9" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · 1VQ+36D · 2.14k</text>
-  <rect x="212" y="302.5" width="164.61" height="94.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
-  <rect x="213" y="303.5" width="162.61" height="23" fill="#FAF8F3" rx="5"/>
-  <rect x="213" y="321.5" width="162.61" height="5" fill="#FAF8F3"/>
-  <line x1="213" y1="326.5" x2="375.61" y2="326.5" stroke="#CFC8BA" stroke-width="0.85"/>
-  <text x="294.31" y="315" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="294.31" dy="0">12.5 Hz Causal Enc</tspan></text>
-  <text x="219.5" y="337.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">24 kHz -&gt; 12.5 Hz</tspan><tspan x="219.5" dy="14.07">(80 ms); (B,12.5T,D) bf16</tspan></text>
-  <rect x="490.52" y="302.5" width="164.61" height="94.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
-  <rect x="491.52" y="303.5" width="162.61" height="23" fill="#F0EEF9" rx="5"/>
-  <rect x="491.52" y="321.5" width="162.61" height="5" fill="#F0EEF9"/>
-  <line x1="491.52" y1="326.5" x2="654.14" y2="326.5" stroke="#B9B0DE" stroke-width="0.85"/>
-  <text x="572.83" y="315" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="572.83" dy="0">1 Sem-VQ + 36D FSQ</tspan></text>
-  <text x="498.02" y="337.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="498.02" dy="0">Sem 1x8192 VQ (7.6%) +</tspan><tspan x="498.02" dy="14.07">Ac 36x21 FSQ (1976 bps)</tspan></text>
-  <rect x="761.39" y="302.5" width="164.61" height="94.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
-  <rect x="762.39" y="303.5" width="162.61" height="36.4" fill="#E7F4EE" rx="5"/>
-  <rect x="762.39" y="334.9" width="162.61" height="5" fill="#E7F4EE"/>
-  <line x1="762.39" y1="339.9" x2="925" y2="339.9" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="843.69" y="314.66" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="843.69" dy="0">Sem LM + Parallel</tspan><tspan x="843.69" dy="14.08">Head</tspan></text>
-  <text x="768.89" y="350.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="768.89" dy="0">Main LM models 7.6%</tspan><tspan x="768.89" dy="14.07">bits; parallel head fills</tspan><tspan x="768.89" dy="14.07">36D</tspan></text>
-  <line x1="377.61" y1="349.7" x2="488.52" y2="349.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="383.35" y="341.45" width="99.44" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
-  <text x="433.07" y="349.7" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">13b + 158b/fr</text>
-  <line x1="656.14" y1="349.7" x2="759.39" y2="349.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="664.87" y="341.7" width="85.78" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="707.76" y="349.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sem/Ac Split</text>
-  <line x1="954" y1="298.5" x2="954" y2="400.9" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="327.96" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">12.5 Hz causal</tspan><tspan x="964" dy="14.49">streaming; cleanly</tspan><tspan x="964" dy="14.49">splits linguistic and</tspan><tspan x="964" dy="14.49">acoustic heads.</tspan></text>
-  <rect x="20" y="420.9" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
-  <rect x="32" y="429.4" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
-  <text x="48" y="434.9" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
-  <rect x="146.15" y="429.4" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
-  <text x="162.15" y="434.9" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
-  <rect x="290.12" y="429.4" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
-  <text x="306.12" y="434.9" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
-  <rect x="421.11" y="429.4" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
-  <text x="437.11" y="434.9" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
-  <rect x="545.6" y="429.4" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
-  <text x="561.6" y="434.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
-  <line x1="654.69" y1="434.9" x2="675.69" y2="434.9" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
-  <text x="680.69" y="434.9" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
-  <line x1="768.74" y1="434.9" x2="789.74" y2="434.9" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <text x="794.74" y="434.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
-  <line x1="943.88" y1="434.9" x2="964.88" y2="434.9" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <text x="969.88" y="434.9" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
-  <rect x="20" y="458.9" width="1100" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
-  <rect x="20" y="458.9" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
-  <text x="34" y="474.05" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: Bitrate R = f_r * sum(log2 V_q); FSQ removes dead codes yet still needs entropy checks against center collapse; high PESQ does not guarantee low LM generation</tspan><tspan x="34" dy="14.9">dWER.</tspan></text>
+  <rect x="34" y="156" width="176.38" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="122.19" y="164.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">50-86 Hz · 8-9cb · 4-7.8k</text>
+  <rect x="244.13" y="86.5" width="156.48" height="81" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="245.13" y="87.5" width="154.48" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="245.13" y="105.5" width="154.48" height="5" fill="#FAF8F3"/>
+  <line x1="245.13" y1="110.5" x2="399.62" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="322.38" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="322.38" dy="0">SEANet Conv + Snake</tspan></text>
+  <text x="251.63" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="251.63" dy="0">EnCodec 24k/75Hz</tspan><tspan x="251.63" dy="14.07">causal; DAC Snake +</tspan><tspan x="251.63" dy="14.07">L2-sphere</tspan></text>
+  <rect x="518.62" y="86.5" width="156.48" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="519.62" y="87.5" width="154.48" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="519.62" y="105.5" width="154.48" height="5" fill="#F0EEF9"/>
+  <line x1="519.62" y1="110.5" x2="674.1" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="596.86" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596.86" dy="0">8-9 lvl RVQ + Drop</tspan></text>
+  <text x="526.12" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="526.12" dy="0">Residual r_q = r</tspan><tspan dy="2.62" font-size="75%">q-1</tspan><tspan dy="-2.62">-q_q;</tspan><tspan x="526.12" dy="14.07">V=1024/cb, GAN loss</tspan></text>
+  <rect x="769.52" y="86.5" width="156.48" height="81" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="770.52" y="87.5" width="154.48" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="770.52" y="105.5" width="154.48" height="5" fill="#FDF3E2"/>
+  <line x1="770.52" y1="110.5" x2="925" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="847.76" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="847.76" dy="0">High-Fidelity Decode</tspan></text>
+  <text x="777.02" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="777.02" dy="0">(B,Q,T) int32 cb-first;</tspan><tspan x="777.02" dy="14.07">DAC 4k PESQ 2.72 / 44k</tspan></text>
+  <line x1="401.62" y1="127" x2="516.62" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="406.13" y="112.22" width="105.97" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="459.12" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="459.12" dy="0">(B,50-86,512)</tspan><tspan x="459.12" dy="11.78">fp32</tspan></text>
+  <line x1="676.1" y1="127" x2="767.52" y2="127" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="681.6" y="119" width="80.42" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="721.81" y="127" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Hard for LM</text>
+  <line x1="954" y1="82.5" x2="954" y2="171.5" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="105.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">LM trade-off: 8-9</tspan><tspan x="964" dy="14.49">streams need delay/RQ</tspan><tspan x="964" dy="14.49">heads; 1 kbps drops</tspan><tspan x="964" dy="14.49">PESQ to 1.13.</tspan></text>
+  <rect x="20" y="189.5" width="1100" height="105" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="190.5" width="210.13" height="103" fill="#F8F7FC" rx="6.5"/>
+  <rect x="20" y="189.5" width="5" height="105" fill="#5B4B9E" rx="2.5"/>
+  <line x1="230.13" y1="190.5" x2="230.13" y2="293.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="34" y="209.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Gen 2 · Semantic FSQ</tspan></text>
+  <text x="34" y="224.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">S3 / X-Codec 2.0</tspan></text>
+  <rect x="34" y="271" width="154.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="111.35" y="279.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25-50 Hz · 1-cb · 0.8k</text>
+  <rect x="244.13" y="201.5" width="157.8" height="81" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="245.13" y="202.5" width="155.8" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="245.13" y="220.5" width="155.8" height="5" fill="#E6F4F5"/>
+  <line x1="245.13" y1="225.5" x2="400.94" y2="225.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="323.04" y="214" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="323.04" dy="0">ASR / WavLM Guided</tspan></text>
+  <text x="251.63" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="251.63" dy="0">S3: ASR sem 25/50Hz;</tspan><tspan x="251.63" dy="14.07">X-Codec 2.0: WavLM+ac</tspan></text>
+  <rect x="492.39" y="201.5" width="157.8" height="81" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="493.39" y="202.5" width="155.8" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="493.39" y="220.5" width="155.8" height="5" fill="#F0EEF9"/>
+  <line x1="493.39" y1="225.5" x2="649.2" y2="225.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="571.29" y="214" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="571.29" dy="0">Single-Codebook FSQ</tspan></text>
+  <text x="499.89" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="499.89" dy="0">[4]^8 grid V=65,536;</tspan><tspan x="499.89" dy="14.07">16 b/fr, 0 dead codes</tspan></text>
+  <rect x="768.2" y="201.5" width="157.8" height="81" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="769.2" y="202.5" width="155.8" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="769.2" y="220.5" width="155.8" height="5" fill="#E7F4EE"/>
+  <line x1="769.2" y1="225.5" x2="925" y2="225.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="847.1" y="214" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="847.1" dy="0">Flat 1-Stream -&gt; LLM</tspan></text>
+  <text x="775.7" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="775.7" dy="0">(B,T,1) int32 drop-in;</tspan><tspan x="775.7" dy="14.07">0.80k, PESQ 2.43 / WER</tspan><tspan x="775.7" dy="14.07">2.47%</tspan></text>
+  <line x1="402.94" y1="242" x2="490.39" y2="242" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="408.44" y="234" width="76.45" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="446.67" y="242" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sem Anchor</text>
+  <line x1="651.2" y1="242" x2="766.2" y2="242" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="662.94" y="227.22" width="91.51" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="708.7" y="236.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="708.7" dy="0">(B,25-50,1)</tspan><tspan x="708.7" dy="11.78">int32</tspan></text>
+  <line x1="954" y1="197.5" x2="954" y2="286.5" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="227.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Easiest drop-in for text</tspan><tspan x="964" dy="14.49">LMs; 50 Hz runs long and</tspan><tspan x="964" dy="14.49">mostly offline.</tspan></text>
+  <rect x="20" y="304.5" width="1100" height="118.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="305.5" width="210.13" height="116.4" fill="#F3FAF6" rx="6.5"/>
+  <rect x="20" y="304.5" width="5" height="118.4" fill="#1F6F4A" rx="2.5"/>
+  <line x1="230.13" y1="305.5" x2="230.13" y2="421.9" stroke="#92CCB1" stroke-width="1"/>
+  <text x="34" y="324.5" font-size="12" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Gen 3 · Hybrid VQ+FSQ</tspan></text>
+  <text x="34" y="339.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Voxtral Dual-Branch</tspan></text>
+  <rect x="34" y="399.4" width="176.38" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="122.19" y="407.9" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · 1VQ+36D · 2.14k</text>
+  <rect x="244.13" y="316.5" width="153.9" height="94.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="245.13" y="317.5" width="151.9" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="245.13" y="335.5" width="151.9" height="5" fill="#FAF8F3"/>
+  <line x1="245.13" y1="340.5" x2="397.04" y2="340.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="321.09" y="329" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="321.09" dy="0">12.5 Hz Causal Enc</tspan></text>
+  <text x="251.63" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="251.63" dy="0">24 kHz -&gt; 12.5 Hz</tspan><tspan x="251.63" dy="14.07">(80 ms); (B,12.5T,D)</tspan><tspan x="251.63" dy="14.07">bf16</tspan></text>
+  <rect x="511.94" y="316.5" width="153.9" height="94.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="512.94" y="317.5" width="151.9" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="512.94" y="335.5" width="151.9" height="5" fill="#F0EEF9"/>
+  <line x1="512.94" y1="340.5" x2="664.85" y2="340.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="588.9" y="329" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="588.9" dy="0">1 Sem-VQ + 36D FSQ</tspan></text>
+  <text x="519.44" y="351.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="519.44" dy="0">Sem 1x8192 VQ (7.6%) +</tspan><tspan x="519.44" dy="14.07">Ac 36x21 FSQ</tspan><tspan x="519.44" dy="14.07">(1976 bps)</tspan></text>
+  <rect x="772.1" y="316.5" width="153.9" height="94.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="773.1" y="317.5" width="151.9" height="36.4" fill="#E7F4EE" rx="5"/>
+  <rect x="773.1" y="348.9" width="151.9" height="5" fill="#E7F4EE"/>
+  <line x1="773.1" y1="353.9" x2="925" y2="353.9" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="849.05" y="328.66" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="849.05" dy="0">Sem LM + Parallel</tspan><tspan x="849.05" dy="14.08">Head</tspan></text>
+  <text x="779.6" y="364.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="779.6" dy="0">Main LM models 7.6%</tspan><tspan x="779.6" dy="14.07">bits; parallel head fills</tspan><tspan x="779.6" dy="14.07">36D</tspan></text>
+  <line x1="399.04" y1="363.7" x2="509.94" y2="363.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="404.77" y="355.45" width="99.44" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="454.49" y="363.7" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">13b + 158b/fr</text>
+  <line x1="666.85" y1="363.7" x2="770.1" y2="363.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="675.58" y="355.7" width="85.78" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="718.47" y="363.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sem/Ac Split</text>
+  <line x1="954" y1="312.5" x2="954" y2="414.9" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="341.96" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">12.5 Hz causal</tspan><tspan x="964" dy="14.49">streaming; cleanly</tspan><tspan x="964" dy="14.49">splits linguistic and</tspan><tspan x="964" dy="14.49">acoustic heads.</tspan></text>
+  <rect x="20" y="434.9" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="443.4" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="448.9" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="443.4" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="448.9" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="443.4" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="448.9" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="443.4" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="448.9" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="443.4" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="448.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="448.9" x2="675.69" y2="448.9" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="448.9" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="448.9" x2="789.74" y2="448.9" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="448.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="943.88" y1="448.9" x2="964.88" y2="448.9" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="969.88" y="448.9" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="472.9" width="1100" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="472.9" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
+  <text x="34" y="488.05" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: Bitrate R = f_r * sum(log2 V_q); FSQ removes dead codes yet still needs entropy checks against center collapse; high PESQ does not guarantee low LM generation</tspan><tspan x="34" dy="14.9">dWER.</tspan></text>
 </svg>

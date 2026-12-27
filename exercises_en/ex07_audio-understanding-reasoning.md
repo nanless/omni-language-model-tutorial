@@ -502,3 +502,13 @@ AudioSAE reaches $R^2=\mathbf{0.9628},\ L_0=\mathbf{3.638},\ \mathrm{MCC}=\mathb
 </details>
 
 ---
+
+> **If You Remember Only 3 Things & Next Chapter Navigation**
+>
+> 1. **Order-Preserving Frame Rates Anchor Counting & Localization**: Global temporal mean pooling collapses $A \to B$ and $B \to A$ into identical vectors (Eq. `7-4`), and coarse sampling misses brief acoustic pulses. Keep `>= 12.5 Hz` order-preserving frames in the backbone and zoom into timestamps with high-rate `replay_segment` inspection.
+> 2. **Paralinguistic Sarcasm Requires Bounding Text Priors**: When literal phrasing contradicts vocal tone, an excessive text-fusion weight $\alpha$ flips the decision to text alone (Eq. `7-6`). Combine speaker normalization, dual-granularity paralinguistic cues, same-sentence sarcasm pairs, and joint WA/UA/Macro-F1 reporting to catch minority-class misses.
+> 3. **Ground Audio Chains of Thought & Orthogonalize Safety Steering**: Ungrounded `<think>` chains dilute audio attention and trigger inverted scaling (Eqs. `7-7`–`7-8`), requiring acoustic re-anchoring floors. When steering hallucinations with AudioSAE or refusal vectors, project updates orthogonal to the benign subspace (Eq. `7-13`) and cap suppression strength to protect clean ASR.
+>
+> **Next Chapter Navigation**: You have now completed the full audio-comprehension arc across soundscape understanding, paralinguistic sarcasm, grounded acoustic reasoning, and mechanistic steering. Understanding naturally turns into creation; continue to **[Chapter 8: Music, Sound Effects & Unified Audiovisual Generation](../chapters_en/08_music-sfx-av-generation.md)** to repurpose CLAP scoring and frame-rate bounds into rerankers and quality rulers for multi-track music, spatial SFX, and millisecond-locked audiovisual DiTs.
+
+---

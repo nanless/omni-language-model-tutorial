@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="fe964afe0568">
+<meta name="tutorial-source-digest" content="8546267e873c">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -445,11 +445,22 @@ window.MathJax = {
 </tbody>
 </table></div>
 </details>
+<hr />
+<blockquote>
+<p><strong>If You Remember Only 3 Things &amp; Next Chapter Navigation</strong></p>
+<ol>
+<li><strong>Decoding Alignment &amp; Silence Hallucination Guardrails</strong>: Run CTC prefix beam search to sum equivalent alignments instead of greedy empty-string collapse (Eq. <code>4-2</code>), and bound per-step emissions and skips in RNN-T/TDT. Pair ungated AED or LLM-ASR with neural VAD, disabled noisy carry-over, and subspace projection (Eq. <code>4-8</code>) to stop silent repetition loops.</li>
+<li><strong>Post-ASR Text Layer &amp; Safe Hotword Biasing</strong>: Freeze streaming hypotheses with longest-common-prefix <code>LCP</code> stabilization to prevent flicker (Eq. <code>4-9</code>), and enforce <code>REQUIRE-ITN</code> / <code>FORBID-ITN</code> rules so idioms never corrupt into digits. Use trie-backed rollback or top-$K$ retrieval for hotwords rather than stuffing hundreds of terms into prompts.</li>
+<li><strong>Simultaneous Translation &amp; Multi-Speaker Evaluation Floor</strong>: Measure simultaneous lag with cheat-resistant <code>LAAL</code> plus <code>BLASER 2.0</code>, and adopt <code>AlignAtt</code> or <code>EMMA</code> for SOV verb waiting. Replace single-speaker clustering with powerset diarization, time-constrained <code>tcpWER</code>, and bilingual <code>MER</code>, while training target extraction with target-silent negatives to block phantom speech.</li>
+</ol>
+<p><strong>Next Chapter Navigation</strong>: You have now completed the single-stream listening pipeline across ASR, post-ASR text processing, simultaneous translation, and target speaker extraction. Transcription solves a many-to-one mapping from waveforms to text; next, reverse direction in <strong><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching &amp; Conversational Synthesis</a></strong> to turn text and a 3-second reference clip into low-latency, expressive, stutter-free speech.</p>
+</blockquote>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex03_neural-codecs-tokenizers.html">← Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="ex05_tts-speech-generation.html">Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>fe964afe0568</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>8546267e873c</code></div>
     </footer>
   </main>
   </div>

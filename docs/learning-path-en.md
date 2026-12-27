@@ -20,7 +20,7 @@ Enter A, B or C and press Return. The second round changes one condition per sta
 
 Keep three columns for each round. Write **your prediction, what the result establishes and what you still need to measure**. Read the explanations below after trying the questions.
 
-## 1　Synthesize a vowel. When is the first group complete?
+## 1 Synthesize a vowel. When is the first group complete?
 
 Start by converting samples to milliseconds. Run the quickstart module and compare it with the [response budget](../chapters_en/01_problem-definition.md#sec-1-4-2).
 
@@ -33,7 +33,7 @@ The default two-frame group advances by 20 ms. The first window spans 25 ms and 
 
 **If you see 63 groups**, check the codebook. The four-frame quickstart module and `quickstart_demo` both give 63 groups. The former defaults to eight entries per stage and the latter uses four. Frame count alone cannot distinguish them.
 
-## 2　Interrupt a lookup. What happens to a late result?
+## 2 Interrupt a lookup. What happens to a late result?
 
 Start with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and [interruptions](../chapters_en/09_full-duplex-dialogue.md#sec-9-2). Distinguish [playback rollback](../chapters_en/10_voice-agent-engineering.md#sec-10-3-2) from [task generations](../exercises_en/ex10_voice-agent-engineering.md#e10-11). Lower the volume before listening. Follow Part III directly in natural `Ch09 → Ch10` order: master `Ch09` turn-taking and barge-in before `Ch10` generation-id rollback, then connect online RL alignment in Part IV `Ch13 §13.3.1 DuplexPO`.
 
@@ -44,7 +44,7 @@ Chunks end at 300 and 500 ms. Playback stops at 350 ms. Keeping only fully ackno
 
 **If the old order plays after a stop**, check both queued speech and the callback generation. Exercise `E10-11` demonstrates the rule with flight changes. Here the old order result arrives after the new result.
 
-## 3　Do perfect transcripts guarantee correct intent?
+## 3 Do perfect transcripts guarantee correct intent?
 
 Review the [sarcasm example](../exercises_en/ex01_problem-definition.md#e01-11) and [paralinguistic cues](../chapters_en/07_audio-understanding-reasoning.md#sec-7-3). The two literal polarities are equally likely. Sarcasm independently flips intent. The transcript is perfect. Compare the success rates of trusting the words and reversing their polarity.
 
@@ -52,7 +52,7 @@ At 25% sarcasm, trusting the words gives 75% accuracy. At 50%, either rule gives
 
 **If an experiment beats this bound**, check independence and look for speaker cues shared by the training and test sets. The bound depends on the stated distribution.
 
-## 4　What can a spectral peak tell us about a field recording?
+## 4 What can a spectral peak tell us about a field recording?
 
 Read about [sampling](../chapters_en/00_math-foundations.md#sec-0-1-1) and [birdsong aliasing](../exercises_en/ex20_clinical-neuro-and-scientific-acoustics.md#e20-08). The chapter uses a 6200 Hz tone, which folds to 1800 Hz at 8 kHz. Here a one-second cosine at an integer frequency stands in for a bird call. The script compares the spectral peak with the folding formula under direct sampling without an anti-alias filter.
 

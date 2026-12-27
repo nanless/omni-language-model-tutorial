@@ -21,7 +21,7 @@ This appendix is a desk-side **track picker and fault-triage pocket card**. Spen
 
 ## 22.1 Three Guided Tracks & Unified CLI Command Card
 
-Detailed week-by-week schedules for all 26 core documents live in Section 3 of [Overview & Navigation](00_overview.md) and [`docs/learning-path.md`](../docs/learning-path.md). The card below distills them into **three Guided Tracks** so you can pick mandatory chapters and skip-able modules in one minute:
+Detailed week-by-week schedules for all 26 core documents live in Section 3 of [Overview & Navigation](00_overview.md) and [`docs/learning-path-en.md`](../docs/learning-path-en.md). The card below distills them into **three Guided Tracks** so you can pick mandatory chapters and skip-able modules in one minute:
 
 | Guided Track | Target Reader | Required Spine & Hands-On Work | Skip on First Pass | Timeline & Deliverable |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ A voice pipeline is a strict causal physical chain. **Distortions injected at La
 | Repeats unplayed lines after barge-in, stale tools leak, or `>1.3 s` stalls | **L5** | `.venv/bin/python scripts/omni_lab.py run C05,C06 --trace` | $\rho_{\mathrm{phantom}}>15\%$, stale tools $>0$, or $p95>800\ \mathrm{ms}$ |
 | Offline RTF passes yet live queues grow, SER drops, or bills jump `5×` | **L6** | `.venv/bin/python scripts/omni_lab.py run C07,C08 --trace` | $\mathrm{RTF}_{\mathrm{hop}}\ge 1.0$, SER drop $>3\ \mathrm{pp}$, or cache $<40\%$ |
 
-![Fig 141 Six-layer full-stack speech and omni voice-agent fault triage topology](../figures_en/fig141_concept_six_layer_triage_map.png)
+![Figure 141: Six-layer full-stack speech and omni voice-agent fault triage topology](../figures_en/fig141_concept_six_layer_triage_map.png)
 
 **How to read Fig. 141 (Z-shaped six-layer flowchart)**: Walk the physical signal chain left to right, advancing only when each layer's **`Probe OK?`** diamond takes the green `Pass` branch and stopping immediately on red `Fail`. Follow the Z-path across the top row (`L1 Capture & AEC → L2 Front-End & Codec → L3 Backbone & TMRoPE`) and bottom row (`L4 Forgetting & RL → L5 Full-Duplex FSM → L6 Serving & Quantization`). Fig. 141, Fig. 84(a), [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py), and §22.3.2 share identical `L1–L6` layer names.
 
@@ -180,7 +180,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 where $F_{\mathrm{mo}}$ is monthly fixed GPU depreciation and MLOps payroll, and $c_{\mathrm{api}},c_{\mathrm{self}}$ are commercial API and self-hosted marginal per-minute costs (e.g., $18{,}000/(0.045-0.005)=450{,}000\ \mathrm{min/month}$).
 
-![Fig 84 Six-layer voice-agent fault attribution latency budget and variance decomposition](../figures_en/fig84_appb_fault_triage_latency_budget.png)
+![Figure 84: Six-layer voice-agent fault attribution latency budget and variance decomposition](../figures_en/fig84_appb_fault_triage_latency_budget.png)
 
 **How to read Fig. 84**: Start with heatmap `(a)` to isolate the upstream layer ("self-barge-in echo" scores `0.95` at `L1` vs. `0.75` at `L5`, so fix echo before tuning FSM thresholds). Next, read the rust-red cascade bar in `(b)` (`82.5%` of total variance comes from LLM first-chunk and silence VAD). Finally, avoid misreading the teal `72.8%` bar: full-duplex compresses $p95$ down to `363.3 ms` and shrinks total variance by over an order of magnitude, leaving unchanged network jitter as the largest residual share.
 

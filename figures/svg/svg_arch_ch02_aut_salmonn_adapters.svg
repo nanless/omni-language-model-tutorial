@@ -57,8 +57,8 @@
   <rect x="391.11" y="112.22" width="77.46" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
   <text x="429.83" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="429.83" dy="0">3x Conv2D</tspan><tspan x="429.83" dy="11.78">(8x)</tspan></text>
   <line x1="649.67" y1="127" x2="764.67" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="655.22" y="112.22" width="103.88" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="707.17" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="707.17" dy="0">(B,12.5T,D_a</tspan><tspan x="707.17" dy="11.78">) bf16</tspan></text>
+  <rect x="666.71" y="112.22" width="80.91" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="707.17" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="707.17" dy="0">(B,12.5T,</tspan><tspan x="707.17" dy="11.78">D_a) bf16</tspan></text>
   <line x1="954" y1="82.5" x2="954" y2="171.5" stroke="#DBD5C7" stroke-width="1"/>
   <text x="964" y="105.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">10 min KV: 953.5 MiB</tspan><tspan x="964" dy="14.49">(降 15.6x 算力)；</tspan><tspan x="964" dy="14.49">6.25 Hz 再减半至</tspan><tspan x="964" dy="14.49">484.8 MiB。</tspan></text>
   <rect x="20" y="189.5" width="1100" height="118.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
@@ -66,7 +66,7 @@
   <rect x="20" y="189.5" width="5" height="118.4" fill="#5B4B9E" rx="2.5"/>
   <line x1="198" y1="190.5" x2="198" y2="306.9" stroke="#B9B0DE" stroke-width="1"/>
   <text x="34" y="209.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">SALMONN 双编码器</tspan></text>
-  <text x="34" y="224.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">Whisper+BEATs+Q-Form</tspan><tspan x="34" dy="14.18">er</tspan></text>
+  <text x="34" y="224.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">Whisper+BEATs+Q-</tspan><tspan x="34" dy="14.18">Former</tspan></text>
   <rect x="34" y="284.4" width="116.48" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
   <text x="92.24" y="292.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W=17 -&gt; ~3.0 Hz</text>
   <rect x="212" y="201.5" width="161.68" height="94.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
@@ -88,8 +88,8 @@
   <text x="845.16" y="214" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="845.16" dy="0">极短前缀直入 LLM</tspan></text>
   <text x="771.82" y="236.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="771.82" dy="0">(B, 3T, D_llm) bf16 拼</tspan><tspan x="771.82" dy="14.07">接；10 min 压至 1,765</tspan><tspan x="771.82" dy="14.07">tok</tspan></text>
   <line x1="374.68" y1="248.7" x2="489.68" y2="248.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="380.23" y="233.92" width="103.88" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="432.18" y="242.81" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="432.18" dy="0">(B,50T,D_w+D</tspan><tspan x="432.18" dy="11.78">_b)</tspan></text>
+  <rect x="395.55" y="233.92" width="73.26" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
+  <text x="432.18" y="242.81" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="432.18" dy="0">(B,50T,</tspan><tspan x="432.18" dy="11.78">D_w+D_b)</tspan></text>
   <line x1="654.35" y1="248.7" x2="762.32" y2="248.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
   <rect x="667.28" y="240.7" width="82.12" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
   <text x="708.34" y="248.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">查询压缩 17x</text>
